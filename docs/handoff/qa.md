@@ -7,27 +7,26 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-18 06:3x UTC)
+## RESUME HERE (12-18 10:0x UTC)
 
-**v0.4.103 shipped** (952cf3e56d; lead counts it shipped 05:5x). Smoke: macOS GO (sha, 0.4.103, opens, MACDIFF 0/190); release run
-50215000266 success, Restart jobs 0.4.102 -> 0.4.103 "updated through the update card's Restart, document reopened" on macOS 154916553176,
-Linux ...101, Windows ...087 (logs /root/qa-scratch/relchk-I9DK/). **Open:** qa-rel0103's final line (compat/rel-0.4.103-install.log
-"RELSMOKE-DONE") -> send to lead.
+**v0.4.103 shipped** (952cf3e56d). qa-rel0103 ended "RELSMOKE-DONE NO-GO hook doc did not open; glyph 10/12": both rechecked, GO stands
+(lead 08:4x): the release app opens cf-snap-hook locally and on vibe2 with the same harness; glyph 10/12 > 0.4.102's 8/12 (goff-del = old
+baseline). rel0103.sh now keeps the hook app.log (~/tmp/qa/hook-app.log on vibe2).
 
-**17:00 cut (lead): needs on main + A/B'd** (1) bool's slab revert e96019439e: DONE, clean on ymini (Shells = v0.4.102 +-5 ms).
-(2) core FILLET4-LOFTCOPY-SPEED fix (8774a9c9c7, queued a22ea705): unit qa-f4green fires on the first green with subject "core: only a
-two-section ball loft lofts copies of its sections" -> compat/f4green.log (Fillet 4 vs 0.4.102 1140; branch measured 1143). Send lead + core,
-then mark TICKETS FILLET4-LOFTCOPY-SPEED fixed. (3) psui DIM-PLACE-PICKS-CURVE (TICKETS 7889b2cd15): when psui's fix lands, rescore
-`uis-q.sh <tag> 'hm1217-flow--t[0-9]+|hm1217-dimslope2-s05--t[0-9]+' 4` on the first green with it (flow 598/598 on 2f8e1b83 = bar).
-FILLET4 + FILLET8 fixed on green 74bd71c195 (TICKETS e2f5ab3fe9, 285a8bb703). 17:00 now waits only on DIM-PLACE (psui d11d4ba7). Main red 06:05-~06:50 (GCC 13, lead's 74bd71c195).
+**17:00 cut: all three items clean** (lead 10:0x). Bool slab revert e96019439e A/B'd; FILLET4 fixed (green 74bd71c195, 1150 vs 1149 ms,
+e2f5ab3fe9); FILLET8 fixed (same green, 141 vs 139 ms, 285a8bb703); DIM-PLACE fixed (green 35c4e48722, hm1217-flow 2/2, 23715a1744).
+NEXT for 17:00: the usual pre-cut verdict + A/B on the newest green that afternoon (cut-auto timers 15:45/16:50; no emptyq4 part starts
+15:50-17:30).
 
-**Scoring queue** (uis-q.sh units, run in name order after the previous is idle, each on the newest green; logs suites/<tag>.log
-UIS-RESULT): qa-uis-edit1218 (hm1218-edit t1+t2), qa-uis-escsk1218 (escsel-sk on a green with 7c9ed53491), qa-uis-kbracket1218
-(bracket t1+t2), qa-uis-parx1218 (psui d9257b89 -> to psui), qa-uis-selhov2 (selhov-ps retake, waits for green with psui eac04d9787),
-qa-uis-zarcs1218 (arcs-sk), qa-uis-zarcsf1218 (arcs t1+t2; live's Revolve 1 errors as recorded), qa-uis-zpat1218 (14 patclick a-g -> skasm + live2).
-Fillet/Chamfer pre-typed radius = live's per-account remembered value (TICKETS l.4011): score as artefact until psui implements the
-app-wide remembered value (lead 06:2x), then drop the exception. Done: escdist 2/2 630/630; dsq1218 on 3ddbbc049b 12/16 (flow regressed ->
-DIM-PLACE ticket; dimslope2 s05 still step 135; psui PENDING logged, lead passes it on).
+**New tickets today:** P1 FACE-MENU-LAST-FEATURE (psui; really thin-face pick reach, psui's finding; live2 thinreach takes queued),
+P2 SKETCH-LINE-FROM-EDGE-VERTICAL (skasm, bracket s211; skasm PENDING 262k), P1 DIM-PICK-SLOPE5 (psui, dimslope2-s05 s134, d84d25ea4f; tell
+psui). Scores: edit1218 538/562 (seeded), kbracket 624/678 (seeded), escsk 2/2 228/228, dimplace 2/4 1488/1496.
+
+**Queue units** (uis-q.sh, name order, newest green): qa-uis-parx1218 (-> psui), qa-uis-selhov2 (gated eac04d9787), qa-uis-zarcs1218,
+qa-uis-zarcsf1218, qa-uis-zglyphs1218 (-> live2), qa-uis-zpat1218 (-> skasm + live2), qa-uis-zthin1218 (-> psui + live2). live2's hovcomb
+(ee6d068f9f) is scored by psui first. uiscore.sh 09:2x: shards = min(3, takes) (an empty shard replays every scenario).
+**emptyq4** (qa-uip-emptyq4): the 515 non-matching emptyq3 scenarios rerun on green 71d4ef71; on its EMPTYQ3-DONE summary file only what
+still differs, by owner, sketch first.
 
 **Remembered dialog values (lead 06:4x): DONE 07:0x.** bin/seedopen.py (wired into uiscore.sh, SEEDOPEN lines in each log) puts live's
 opening Fillet/Chamfer value into our recorded field from the dialog's opening step until the take edits that field. hm1218-edit 0/2,
@@ -38,10 +37,6 @@ drop seedopen.py (the field then becomes a real check).
 `{"fillet": {"length:metric": {"radius": "4.5 mm"}}}`), which tools/ui-parity/run.py writes into the run's feature_settings.json. Switch
 seedopen.py from editing our recorded states to writing that key into the take copy before the replay (live's opening values), so the replay
 checks that our dialog really opens with it. Then rescore edit1218.
-
-**Speed P0s filed today:** FILLET8-KNIFE-SPEED (core 218a79814b, TICKETS 31970fe11e), FILLET4-LOFTCOPY-SPEED (core d0be36772b,
-e4f478610d). c2-fan-blade-sweep Extrude 8: flat vs v0.4.102 on ymini; lead: check vs v0.4.89 after the smoke (needs a 0.4.89 CLI built on
-ymini, ab2sha.sh build fn); if flat, drop as vibex9 one-pass noise.
 
 **emptyq3 -> emptyq4** (lead 08:0x): emptyq3 finished on old green ccbaf442 (196/711 match; 71 unrun). Before filing, the 515
 non-matching (incl. the 71) rerun on green 71d4ef71: unit qa-uip-emptyq4 (bin/uip-emptyq3.sh with LIST=suites/1218-0808-71d4ef71-emptyq4/list.txt,
