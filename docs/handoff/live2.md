@@ -4,7 +4,7 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (01:1x UTC 12-18) lists/gens in /root/live2-scratch/l24 (c286-c313); agent_status first: >200k -> notes via the lead
+## NOW (03:3x UTC 12-18) lists/gens in /root/live2-scratch/l24 (c286-c313); agent_status first: >200k -> notes via the lead
 - QUEUED today (lead reports lands): dimreach 2fc55a14 (main), tcnt 5ecc6541, nout 9cf5f38617, dimreach-old ca4117e8ce, recttile
   c9869624a0, walkmidsq 09854cb20a. ON MAIN: dragst (6 files = 10 cells x 2 valid takes; lead + qa told; qa 9/10 =, cell i -> skasm
   SKETCH-DRAG-CARRY-SEL) + escsel. Answered today: core Move face (c307, own doc live2 core movface scratch; case 2 live FULL slab 56408.605,
@@ -18,12 +18,21 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
 - DONE 12-18 psui 12-17 21:10 row: 2c9c47be95 (ext6 TANGENT r 3.6995; parx PARALLEL; parx-hid1 none) + 2ff71d6197 (parxr routed round: none). Rule: another
   sketch's line is a reference only once hovered. psui told; REQUESTS answered. DONE core impeller #38 (FS evaluate still 429 -> custom feature via REST:
   bin/impfs.mjs + l24/c315/imp-feature.fs, results in the part DESCRIPTION; live/core/impeller-fillet-1218/index.md): step5 13 faces 441301.157 evVolume,
-  fillets 6a/6b (overflow off AND on) all FILLET_ADJOINING_EDGE_NOT_FILLETED; answered core. NEXT: /root/lead-scratch/relay/live2-c153-0750.md newest: core 6c on L2.
-- IN FLIGHT lead 12-18 sessions (l24/c314/gen.py; 2 takes each; sticky -> L4; per-step recorder; tell qa when each lands): hm1218-bracket (t1 rerun queued
-  unit l24-s4b after l24-s4a; 1st t1 broke: Fillet field is 'Radius' + back-left edge hidden in iso, FIXED in gen.py), hm1218-arcs t1 DONE rc=0 but SEED
-  WRONG: after the axis 'q' the next Line stays CONSTRUCTION (bottom line cons) -> Trim did nothing, Revolve 1 error; fix gen (q again / draw the axis last)
-  then retake; hm1218-edit t1 running in l24-s4a. L2: hm1218-arcs-sk t1 DONE (same cons issue), t2 running (l24-s2a). Readers: c313/sum.py pattern;
-  check rt/out/<n>.json steps ok:false + state.sketch.geometry / state.dialog.title/titleState at shots. Then t2s on L4, put.json, land, tell qa.
+  fillets 6a/6b (overflow off AND on) all FILLET_ADJOINING_EDGE_NOT_FILLETED; answered core.
+- 12-18 03:3x STATE (resume here). DONE: core 6c (7 concave edges z=-4, all 7 r3 FILLET_FAILED overflow off+on; index.md "6c"; core told);
+  bool Rings regen (Shell 1 211/209/211 ms, Shell 2 6/7/6; shell-fuzz-1217/index.md; bin/regen1218.mjs); edit t1 queued 6668a15c86, bracket t1
+  3ddbbc049b (qa told both; qa scores via its units). Live fact: q toggles the SELECTION and the Line tool's construction state; a line drawn after
+  q stays construction until another tool (lead told -> psui). arcs seed FIXED (bottom line first, then q + axis, then Tangent arc): arcs-sk t1
+  (rt/out) has only the axis construction, 288 steps ok; live: Trim click 2 at (20,22.5) trims NOTHING (cross line keeps (20,0)-(20,25.13),
+  orphan point (20,-4.81) left by click 1), drag of the cross line at (20,10) does not move it (same in the old arcs t1) -> say so in its Live text.
+- IN FLIGHT L2 (chained units): l24-s2c (arcs-sk t2) -> l24-6d (core 6d: c315/imp-feature.fs modes 7/8 = Move face the loft x=0 cap 40 mm -X
+  instead of the tube; 7 = all concave z=-4 edges, 8 = the 2 tube lines; MODES=7,8 takes 6d-t1/6d-t2, logs c315/6d-t?.log, out c315/out-6d-t?.json;
+  marker 'IMP6D rc=' in run.log) -> l24-bs (bool REQUESTS 02:58: 8 fuzz Shell cases + bf37 case A hollow; c318/bs.mjs + meas.fs custom feature,
+  out c318/out-t1.json, log bs-t1.log, marker 'BOOLSHELL rc='). 6d results -> core AND lead (relay "core #38 capture 6d"; record step-5 faces:
+  expect EXTRUDED 2x410 + 3x2107 mm2; per case status, volume, fillet faces near x 0..10). bool results -> shell-fuzz-1217/index.md + bool.
+- IN FLIGHT L4 (l24-s4c, list c314/l4c.txt): selhov-ps t1 DONE (setup 26 steps: Fillet r5 committed + undone; f0 dialog Radius 5 mm OK), t2 running;
+  then bracket t2, edit t2, arcs t1, arcs t2. LAND selhov-ps t1+t2 with PUT_OVERWRITE=1 (seed on main differs), send qa the sha (qa rescoring both).
+  Then put.json + land per session (c314/put-*.json pattern; Live text from rt/out state), tell qa (ce028be9) each sha.
 - RECORDER: run.mjs writes <out>/<name>.jsonl per step; SIGTERM -> .partial.json; RESUME_FROM=k reruns setup_steps then >=k; c302/merge.py joins.
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
 - put.py refuses when main's seed differs (PUT_OVERWRITE=1). Chains: wait on count > base (base = count BEFORE the predecessor). Recorder 12-14.1 list.submenu (DECISIONS e67545864e).
