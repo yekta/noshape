@@ -34,6 +34,10 @@ pub mod viewport {
     /// preview's front-left / right faces, over live's preview colours.
     pub const PICKED_REGION: u32 = 0xcd9d3c;
     pub const PICKED_REGION_ALPHA: f32 = 0.34;
+    /// A selected region of the sketch being edited: live hm1218-hovcomb-sk S1c (246,204,122) over its selected grey
+    /// fill on the Top plane (behaviours "Selected region" `#f5c97a`-ish).
+    pub const SKETCH_REGION_SELECTED: u32 = 0xf9bd3f;
+    pub const SKETCH_REGION_SELECTED_ALPHA: f32 = 0.6;
     /// A selected datum plane: filled amber over its own fill, outlined in
     /// solid selection amber (live selection/01: (253,211,133) inside a
     /// 2 px #ffa90a border, Top view, over the plane's (245,248,250)).

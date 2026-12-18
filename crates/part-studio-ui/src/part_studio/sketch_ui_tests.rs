@@ -7289,6 +7289,28 @@ fn a_plane_picked_in_a_dialog_is_lighter_than_a_selected_plane(cx: &mut TestAppC
     assert_eq!(fills, [vec![crate::theme::viewport::PLANE_SELECTED_ALPHA], vec![crate::theme::viewport::PLANE_PICKED_ALPHA]]);
 }
 
+/// A selected region of the sketch being edited is filled amber, (246,204,122) over the Top plane (live
+/// hm1218-hovcomb-sk S1c); a region picked outside its sketch keeps the picked region's tint.
+#[gpui::test]
+fn a_selected_region_of_the_edited_sketch_is_filled_amber(cx: &mut TestAppContext) {
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] }
+    ] });
+    let (window, view) = part_studio_from(cx, "edit-region-fill", Some(start));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let fills = cx.update(|cx| {
+        let v = view.read(cx);
+        let built = v.built.as_ref().expect("a scene");
+        let sk = &v.display.sketches[0];
+        let region = Reference::SketchRegion { sketch: sk.feature, key: sk.regions[0].key.clone() };
+        [None, Some(sk.feature)].map(|editing_sketch| {
+            let scene = crate::scene_builder::with_highlights(built, &v.display, std::slice::from_ref(&region), None, &[], Vec::new(), crate::scene_builder::Highlighting { editing_sketch, ..Default::default() }, v.gpu.uploader());
+            scene.instances[built.static_instances..].iter().filter(|i| !i.region_tint && matches!(i.drawable, noshape_render::Drawable::Mesh(_))).map(|i| i.color[3]).collect::<Vec<f32>>()
+        })
+    });
+    assert_eq!(fills, [vec![], vec![crate::theme::viewport::SKETCH_REGION_SELECTED_ALPHA]]);
+}
+
 /// Live 1993 (b): Edit healthy moment on a broken chip (the Fillet moved above its Extrude) opens the Repair panel at
 /// the last moment the pick held, the one before the move.
 #[gpui::test]

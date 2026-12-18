@@ -1636,11 +1636,13 @@ pub struct Highlighting<'a> {
     pub faces_hovered: bool,
     /// Lit as hovered with the hovered reference (a hovered text's strokes: live sketch-hover-text-states #fcc484).
     pub hovered_too: &'a [Reference],
+    /// The sketch being edited: its selected regions take the sketch's amber fill, not a picked region's tint.
+    pub editing_sketch: Option<FeatureId>,
 }
 
 #[allow(clippy::too_many_arguments)]
 pub fn with_highlights(built: &BuiltScene, display: &StudioDisplay, selection: &[Reference], hover: Option<&Reference>, accent: &[Reference], extra: Vec<Instance>, mode: Highlighting, up: &Uploader) -> Scene {
-    let Highlighting { errors, dialog, untinted_parts, untinted_faces, regions_outlined, curves_hovered, faces_hovered, hovered_too } = mode;
+    let Highlighting { errors, dialog, untinted_parts, untinted_faces, regions_outlined, curves_hovered, faces_hovered, hovered_too, editing_sketch } = mode;
     let _t = noshape_render::perf::scope("s.with_highlights");
     let mut scene = Scene { instances: built.scene.instances[..built.static_instances].to_vec(), states: vec![0; built.picks.len() + 1], clip: built.scene.clip, clip_extra: built.scene.clip_extra.clone(), clip_selected: built.scene.clip_selected, clip_hovered: [false; 3], compare: built.scene.compare, preview_mix: built.scene.preview_mix, section_interference: built.scene.section_interference, hover_outline: false, hover_outline_rgb: None, body_outline: false, body_outline_rgb: None, no_occlusion: built.scene.no_occlusion };
     let mut overlay_pts = PointData::default();
@@ -1718,13 +1720,17 @@ pub fn with_highlights(built: &BuiltScene, display: &StudioDisplay, selection: &
             }
             if !hovered && !regions_outlined {
                 let n: [f32; 3] = sk.frame.normal.as_vec3().into();
+                let editing = editing_sketch == Some(*sketch);
                 let fill = if error {
                     [c[0], c[1], c[2], 0.3]
+                } else if editing {
+                    let k = theme::lin(theme::viewport::SKETCH_REGION_SELECTED);
+                    [k[0], k[1], k[2], theme::viewport::SKETCH_REGION_SELECTED_ALPHA]
                 } else {
                     let k = theme::lin(theme::viewport::PICKED_REGION);
                     [k[0], k[1], k[2], theme::viewport::PICKED_REGION_ALPHA]
                 };
-                overlay_regions.push((MeshData { positions: reg.positions.clone(), normals: vec![n; reg.positions.len()], pick_ids: vec![0; reg.positions.len()], indices: reg.indices.clone() }, fill, !error, !error));
+                overlay_regions.push((MeshData { positions: reg.positions.clone(), normals: vec![n; reg.positions.len()], pick_ids: vec![0; reg.positions.len()], indices: reg.indices.clone() }, fill, !error, !error && !editing));
             }
         }
         // A hovered or selected datum plane (live behaviours "icons2
