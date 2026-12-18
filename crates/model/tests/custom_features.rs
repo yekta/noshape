@@ -5165,3 +5165,60 @@ fn a_shelled_round_sweep_meets_exactly_at_its_joints() {
     // The outer walls keep the sweep's names.
     assert!(solid.faces.iter().filter(|n| hose.faces.contains(n)).count() >= walls);
 }
+
+const LOFT_CAP_MOVED: &str = r#"
+annotation { "Feature Type Name" : "Loft cap moved" }
+export const loftCapMoved = defineFeature(function(context is Context, id is Id, definition is map)
+    precondition
+    {
+        annotation { "Name" : "Step" }
+        isInteger(definition.step, { (unitless) : [0, 2, 2] } as IntegerBoundSpec);
+    }
+    {
+        const mm = millimeter;
+        const S = qBodyType(qCreatedBy(id, EntityType.BODY), BodyType.SOLID);
+        const skA = newSketchOnPlane(context, id + "skA", { "sketchPlane" : plane(vector(0, 0, 0) * mm, vector(1, 0, 0), vector(0, 1, 0)) });
+        skArc(skA, "top", { "start" : vector(-21.19, -9.355) * mm, "mid" : vector(0, -1.5) * mm, "end" : vector(21.19, -9.355) * mm });
+        skArc(skA, "rest", { "start" : vector(21.19, -9.355) * mm, "mid" : vector(0, -66.5) * mm, "end" : vector(-21.19, -9.355) * mm });
+        skSolve(skA);
+        const skB = newSketchOnPlane(context, id + "skB", { "sketchPlane" : XY_PLANE });
+        skLineSegment(skB, "l1", { "start" : vector(10, 30) * mm, "end" : vector(10, -30) * mm });
+        skLineSegment(skB, "l2", { "start" : vector(10, 30) * mm, "end" : vector(82.4, 30) * mm });
+        skLineSegment(skB, "l3", { "start" : vector(10, -30) * mm, "end" : vector(82.4, -30) * mm });
+        skArc(skB, "a", { "start" : vector(82.4, -30) * mm, "mid" : vector(130, 0) * mm, "end" : vector(82.4, 30) * mm });
+        skSolve(skB);
+        loft(context, id + "loft", { "bodyType" : ExtendedToolBodyType.SOLID, "operationType" : NewBodyOperationType.NEW,
+            "sheetProfilesArray" : [{ "sheetProfileEntities" : qSketchRegion(id + "skA") }, { "sheetProfileEntities" : qSketchRegion(id + "skB") }],
+            "startCondition" : LoftEndDerivativeType.NORMAL_TO_PROFILE, "startMagnitude" : 1, "endCondition" : LoftEndDerivativeType.DEFAULT });
+        if (definition.step >= 1)
+        {
+            fCuboid(context, id + "plate", { "corner1" : vector(-44, -40, -4) * mm, "corner2" : vector(140, 40, 0) * mm });
+            opBoolean(context, id + "u1", { "tools" : S, "operationType" : BooleanOperationType.UNION });
+        }
+        if (definition.step >= 2)
+            opMoveFace(context, id + "mf", { "moveFaces" : qContainsPoint(qOwnedByBody(S, EntityType.FACE), vector(0, 0, -34) * mm), "transform" : transform(vector(-40, 0, 0) * mm) });
+        opDeleteBodies(context, id + "del", { "entities" : qUnion([qCreatedBy(id + "skA"), qCreatedBy(id + "skB")]) });
+    });
+"#;
+
+/// live2 6d: a loft leaving its arc profile normal to it (opLoft's derivativeInfo: the ends were left free, 226730
+/// mm³), unioned with a plate, then its cap moved 40 mm along its normal (OCCT's offset left two scraps: a null part).
+/// Live's volumes at each step.
+#[test]
+fn a_loft_normal_to_its_profile_with_its_cap_moved() {
+    let fx = Fixture::new(&studio(LOFT_CAP_MOVED));
+    let mut ps = PartStudio::new();
+    for (step, live) in [(0, 279499.071), (1, 310251.540), (2, 441309.891)] {
+        let mut f = ps.new_feature(&fx.ty("loftCapMoved"), &fx.units).unwrap();
+        f.params.set("step", expr(&step.to_string()));
+        ps.features = vec![f];
+        let mut reg = Regenerator::new();
+        let r = fx.regen(&mut reg, &ps);
+        assert_ok(&r);
+        assert_eq!(r.context.bodies.len(), 1, "step {step}");
+        let b = &r.context.bodies[0];
+        let v = b.shape.volume().unwrap() * 1e9;
+        // (A fitted surface: within 0.02% of live's.)
+        assert!(b.shape.is_valid() && (v - live).abs() < live * 2e-4, "step {step}: {v} mm³");
+    }
+}

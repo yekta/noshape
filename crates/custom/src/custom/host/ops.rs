@@ -1804,6 +1804,23 @@ fn op_loft(i: &mut Interp, a: Vec<Value>) -> R<Value> {
     }
     // `bodyType` is a ToolBodyType (SOLID / SURFACE).
     let solid = def_enum(&def, "bodyType").is_none_or(|t| &*t != "SURFACE");
+    // loft.fs createProfileConditions: per end profile, a direction to leave along (or across), or the faces to match.
+    let mut ends = Vec::new();
+    for d in def.get("derivativeInfo").as_array().iter().flat_map(|v| v.iter()) {
+        let at = def_number(d, "profileIndex").unwrap_or(0.0) as usize;
+        let m = def_number(d, "magnitude").unwrap_or(1.0);
+        let faces = match d.get("adjacentFaces") {
+            Value::Undefined => Vec::new(),
+            q => evaluate_refs(i, &cx, q)?,
+        };
+        let end = match vec3_of(d.get("vector")) {
+            Some(v) if def_bool(d, "tangentToPlane", false) => k::LoftEnd::AcrossDirection(m, v.normalize()),
+            Some(v) => k::LoftEnd::AlongDirection(m, v.normalize()),
+            None if !faces.is_empty() => k::LoftEnd::Match(m, def_bool(d, "matchCurvature", false)),
+            None => continue,
+        };
+        ends.push((at, end, faces));
+    }
     run_op(i, &cx, &id, "LOFT_FAILED", |ev| {
         let mut shapes = Vec::new();
         for s in &sections {
@@ -1829,7 +1846,16 @@ fn op_loft(i: &mut Interp, a: Vec<Value>) -> R<Value> {
         if shapes.len() < 2 {
             return Err(super::code_error("LOFT_TWO_PROFILES"));
         }
-        let res = k::loft(&shapes, &k::LoftOptions { solid, ..Default::default() })?;
+        let mut opts = k::LoftOptions { solid, ..Default::default() };
+        for (at, end, faces) in &ends {
+            let faces: Vec<Shape> = ev.resolve_faces(faces).iter().map(|&(bi, fi)| ev.face_shape(bi, fi)).collect::<FResult<_>>()?;
+            match *at {
+                0 => (opts.start, opts.start_faces) = (*end, faces),
+                n if n + 1 == shapes.len() => (opts.end, opts.end_faces) = (*end, faces),
+                _ => {}
+            }
+        }
+        let res = k::loft(&shapes, &opts)?;
         let names = fresh_names(ev, &res.shape);
         let kind = solid_kind(&res.shape);
         add_bodies(ev, vec![NamedShape::new(res.shape, names)], kind)
@@ -2957,12 +2983,9 @@ fn op_move_face(i: &mut Interp, a: Vec<Value>) -> R<Value> {
                 .then(|| shapes.iter().map(|s| s.face_plane().ok().flatten().map(|p| p.unit_normal()).filter(|n| (n.dot(t.normalize()).abs() - 1.0).abs() < 1e-6).map(|n| n.dot(t))).collect::<Option<Vec<f64>>>())
                 .flatten();
             match each {
+                // (As the feature: OCCT's offset left a lofted part's moved cap a null shape, live2 6d.)
                 Some(each) => {
-                    let body = ev.ctx.bodies[bi].clone();
-                    let res = k::offset_faces_each(&body.shape, &shapes, &each).map_err(|e| FeatureError::new(format!("Move face failed: {e}")))?;
-                    let offset_role = |n: &Name| Role::Offset(n.clone());
-                    let names = ev.name_result(&[&body.shape_names()], &res.history, &res.shape, &BTreeMap::new(), Some(&offset_role));
-                    ev.replace_body(bi, res.shape, names);
+                    crate::regen::features::direct::translate_planes(ev, bi, &fs, &shapes, &each, "Could not transform selected faces as requested.")?;
                     offset = true;
                 }
                 None => crate::regen::features::direct::move_rigid(ev, bi, &fs, &m)?,

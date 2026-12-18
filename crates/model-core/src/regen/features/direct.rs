@@ -649,7 +649,6 @@ pub fn move_face(ev: &mut EvalCtx) -> FResult<()> {
             offset_by_booleans(ev, bi, &faces, dist).map_err(|_| fe(failed_msg))?;
             continue;
         }
-        let mut fills = Vec::new();
         let res = match translate_dir {
             None => match k::offset_faces(&body.shape, &shapes, dist) {
                 Ok(r) if r.shape.is_valid() && r.shape.count(ShapeType::Solid) > 0 => r,
@@ -692,28 +691,13 @@ pub fn move_face(ev: &mut EvalCtx) -> FResult<()> {
                     }
                     continue;
                 }
-                fills = notch_fills(&body.shape, &shapes, &each);
-                match k::offset_faces_each(&body.shape, &shapes, &each) {
-                    Ok(r) if r.shape.is_valid() && r.shape.count(ShapeType::Solid) > 0 => r,
-                    // As Offset: booleans when every face moves the same way
-                    // (else a face moved through the far side came out invalid).
-                    _ if each.iter().all(|e| (e - each[0]).abs() < 1e-12) => {
-                        offset_by_booleans(ev, bi, &faces, each[0]).map_err(|_| fe(failed_msg))?;
-                        if !fills.is_empty() {
-                            fuse_fills(ev, bi, &body.faces[faces[0]], fills).map_err(|_| fe(failed_msg))?;
-                        }
-                        continue;
-                    }
-                    _ => return err(failed_msg),
-                }
+                translate_planes(ev, bi, &faces, &shapes, &each, failed_msg)?;
+                continue;
             }
         };
         let offset_role = |n: &Name| Role::Offset(n.clone());
         let names = ev.name_result(&[&body.shape_names()], &res.history, &res.shape, &BTreeMap::new(), Some(&offset_role));
         ev.replace_body(bi, res.shape, names);
-        if !fills.is_empty() {
-            fuse_fills(ev, bi, &body.faces[faces[0]], fills).map_err(|_| fe(failed_msg))?;
-        }
     }
     // A part moved to nothing (live mf-side-through: a side offset the part's length in) fails. (Its volume by the
     // plain estimate first: the exact one took 135 ms of a threaded screw's Move face.)
@@ -922,6 +906,27 @@ fn notch_fills(body: &Shape, shapes: &[Shape], each: &[f64]) -> Vec<Shape> {
         fills.extend(fill().unwrap_or_default());
     }
     fills
+}
+
+/// Planes translated along their normals, each by its distance: OCCT's offset (their neighbours follow), else booleans
+/// when every plane moves the same way (a face moved through the far side came out invalid); [`notch_fills`] added.
+pub fn translate_planes(ev: &mut EvalCtx, bi: usize, faces: &[usize], shapes: &[Shape], each: &[f64], failed_msg: &str) -> FResult<()> {
+    let body = ev.ctx.bodies[bi].clone();
+    let fills = notch_fills(&body.shape, shapes, each);
+    // (Valid, but in pieces: a lofted part's cap moved along its normal left two scraps, live2 6d.)
+    match k::offset_faces_each(&body.shape, shapes, each) {
+        Ok(r) if r.shape.is_valid() && r.shape.count(ShapeType::Solid) == body.shape.count(ShapeType::Solid) => {
+            let offset_role = |n: &Name| Role::Offset(n.clone());
+            let names = ev.name_result(&[&body.shape_names()], &r.history, &r.shape, &BTreeMap::new(), Some(&offset_role));
+            ev.replace_body(bi, r.shape, names);
+        }
+        _ if each.iter().all(|e| (e - each[0]).abs() < 1e-12) => offset_by_booleans(ev, bi, faces, each[0]).map_err(|_| fe(failed_msg))?,
+        _ => return err(failed_msg),
+    }
+    if !fills.is_empty() {
+        fuse_fills(ev, bi, &body.faces[faces[0]], fills).map_err(|_| fe(failed_msg))?;
+    }
+    Ok(())
 }
 
 /// The prisms of [`notch_fills`] added to the moved part.
