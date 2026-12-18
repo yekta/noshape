@@ -260,3 +260,14 @@ Lead order 00:3x: don't wait. Use the UI or REST GET/POST (no FS) and ping every
   midpoint POINT (getType 9; state.js reports EDGE owner null: reader mislabel), elsewhere the line; on a selected line a midpoint click removes the line
   when the pointer comes along it, adds the point when it comes from elsewhere. Live: Escape does not clear a 3D selection; an empty click cleared 1 of 5.
   l24/c262 (gen.py cases -> body.fs; bin/lkapi.mjs REST via lane page). Scratch doc ed7bc3ac (keep until core is done, then delete).
+
+## moved 12-18 09:2x
+- DONE 12-18 00:1x: dimslope2 ef7b0b18, hovreach e6ed6281 (hover reach = pick reach; pick+Esc then 1 px stays unlit), selhov+sktface 6350968d
+  (psui, qa, lead told; qa scores all via unit qa-uis1218a). Lane docs: 123 leftover take copies deleted (bin/delcopies.mjs, start empty/block/... Copy N).
+- DONE 12-18: escdist b431e426 (after Dimension pick+Esc the line stays unlit until the pointer has LEFT its reach; along it never; psui told, =
+  its psui-dsq rule). spldrag a-d f744efb4 (end-point drag moves only that point; other fit points + both stored derivatives kept; knots centripetal,
+  handles = P0+D0*h1/3, Pn-Dn*hn/3 to 0.001 mm; skasm told; skasm may ask lead for ARM-drag seeds (s101 moved inner points)).
+- DONE 12-18 psui 12-17 21:10 row: 2c9c47be95 (ext6 TANGENT r 3.6995; parx PARALLEL; parx-hid1 none) + 2ff71d6197 (parxr routed round: none). Rule: another
+  sketch's line is a reference only once hovered. psui told; REQUESTS answered. DONE core impeller #38 (FS evaluate still 429 -> custom feature via REST:
+  bin/impfs.mjs + l24/c315/imp-feature.fs, results in the part DESCRIPTION; live/core/impeller-fillet-1218/index.md): step5 13 faces 441301.157 evVolume,
+  fillets 6a/6b (overflow off AND on) all FILLET_ADJOINING_EDGE_NOT_FILLETED; answered core.

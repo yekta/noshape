@@ -10,15 +10,6 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   SKETCH-DRAG-CARRY-SEL) + escsel. Answered today: core Move face (c307, own doc live2 core movface scratch; case 2 live FULL slab 56408.605,
   ours notch 55544.765), bool shell 0.1 mm sliver (c309; index.md shell-fuzz-1217; KGeC kept on KFmC side only). FS evaluate 429 since 22:40: use
   bodydetails/massproperties/tessellatedfaces (bin/c307mp, c309geo).
-- DONE 12-18 00:1x: dimslope2 ef7b0b18, hovreach e6ed6281 (hover reach = pick reach; pick+Esc then 1 px stays unlit), selhov+sktface 6350968d
-  (psui, qa, lead told; qa scores all via unit qa-uis1218a). Lane docs: 123 leftover take copies deleted (bin/delcopies.mjs, start empty/block/... Copy N).
-- DONE 12-18: escdist b431e426 (after Dimension pick+Esc the line stays unlit until the pointer has LEFT its reach; along it never; psui told, =
-  its psui-dsq rule). spldrag a-d f744efb4 (end-point drag moves only that point; other fit points + both stored derivatives kept; knots centripetal,
-  handles = P0+D0*h1/3, Pn-Dn*hn/3 to 0.001 mm; skasm told; skasm may ask lead for ARM-drag seeds (s101 moved inner points)).
-- DONE 12-18 psui 12-17 21:10 row: 2c9c47be95 (ext6 TANGENT r 3.6995; parx PARALLEL; parx-hid1 none) + 2ff71d6197 (parxr routed round: none). Rule: another
-  sketch's line is a reference only once hovered. psui told; REQUESTS answered. DONE core impeller #38 (FS evaluate still 429 -> custom feature via REST:
-  bin/impfs.mjs + l24/c315/imp-feature.fs, results in the part DESCRIPTION; live/core/impeller-fillet-1218/index.md): step5 13 faces 441301.157 evVolume,
-  fillets 6a/6b (overflow off AND on) all FILLET_ADJOINING_EDGE_NOT_FILLETED; answered core.
 - 12-18 04:4x STATE (resume here; see 05:5x below). DONE: core 6c + 6d (index.md; core parked #38). bool Rings regen + 8 fuzz Shells (live OK 08f5/26e0/2ada/ae90,
   "Could not shell part with selections." 0b0f/8ec1/c82c/e7f1; bf37 case A NOT hollow; shell-fuzz-1217/index.md; REQUESTS answered; lead relays to
   bool). QUEUED: 62283f24 selhov-ps retake t1+t2 + bracket t2 + edit t2 (on main); b80bb456 arcs-sk t1+t2; 2ad9c64b arcs t1+t2 (qa told each; qa
@@ -48,12 +39,6 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   the selected region; S6 model face unlit, edge lit), land 6 takes, tell psui direct + qa.
 - QUEUE NEXT: (a) bool 07:35 REQUESTS '34128 case B' (line ~11115): evVolume + result faces by type with area + STEP to
   /root/bool-scratch/live-steps/34128-result.step (case 1 import 1b21da33 cleared for live). (b) lead's 'first-studio layout row' (find in REQUESTS).
-- IN FLIGHT (08:1x 12-18) hm1218-thinreach (psui 06:57 P1, c324/gen.py; L4 unit l24-s4q: t2 after it): t1 done, c324/sum.py <take>
-  (hover id + px distance from each step's camera); lit bbox by pixel diff vs <stage>-base. JIB = chamfer/fillet face (face menu), top face from 8 px;
-  ch3 >8 px confounded by the box top edges; rebate edge only at 2 px. When t2 is in: put.json, land, tell psui (via lead if >200k) + qa.
-- IN FLIGHT hm1218-hovcomb-sk/ps (psui 07:24 hover-combined-1218, 3 takes, c325/gen.py, c325/sum.py): L2 unit l24-s2r runs t1..t3,
-  then l24-s2s re-takes sk/ps t1 (S5 moved to iso + world targets: in n view Front plane wins; P4 transparent dialog OK'd, P4 moved last).
-  Then put.json, land, tell psui + qa. t1 notes: label selects (pixel only, readers blind to dims), S7 third line unlit, S6 model face unlit, P2 box selects 0.6 s after release, no face relight.
 - RECORDER: run.mjs writes <out>/<name>.jsonl per step; SIGTERM -> .partial.json; RESUME_FROM=k reruns setup_steps then >=k; c302/merge.py joins.
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
 - put.py refuses when main's seed differs (PUT_OVERWRITE=1). Chains: wait on count > base (base = count BEFORE the predecessor). Recorder 12-14.1 list.submenu (DECISIONS e67545864e).
