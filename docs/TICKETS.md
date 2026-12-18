@@ -4,6 +4,21 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## skasm 12-18 07:3x: a spline's end handle arm dragged along its line reshapes the spline unlike live (hexdrag s101); owner skasm
+- [ ] P2 **SPLINE-ARM-DRAG-RESHAPE (skasm)** (lead 12-18 06:0x: 2 h fit box, no fit). Live (live2 294237b77e,
+  hm1218-armdrag2-{e3,f3,e5,f5}, t1 and t2 identical; the start handle's tip is selected, then the end arm is dragged from its
+  middle): the end point, the end tip and the selected start tip move by exactly the drag; the start point and every inner
+  fit point move too (e3: start (10.19,20.24)->(12.60,17.96), middle (25.06,35.11)->(27.64,35.27)); the start derivative
+  turns toward the new tip, its length kept within 4 %; the end derivative keeps its direction, scaled 0.94-0.98 by the
+  knot change. hexdrag s101 (nothing selected): live moves the start and the inner points and keeps the start derivative.
+  Ours keeps the fit points and scales both derivatives (s101: 1.09).
+  Ruled out (largest fit-point miss over the 4 seeds): an affine map of the fit points 3.2 / 5.6 mm; one minimum-change
+  solve of the fit points and the derivatives, Cartesian at any weight 2.3-9 mm; of the B-spline control points 4.4-10.7
+  mm; of the curve sampled by parameter 8-16 mm, by closest point 9-15 mm; derivatives as length and angle 0.4-1.7 mm, as
+  log length and angle 0.2-0.6 mm. Closest: length-and-angle derivatives solved at each pointer step (10-40 steps, angle
+  weight ~44 mm^2/rad^2) 0.12-0.54 mm: the right shape, not exact, and it leaves s101's start still where live moves it.
+  Next if raised: live takes with nothing selected, and one sketch read per mouse move, to pin the solver's path.
+
 ## qa 12-18 07:0x: a face's right-click menu names the feature that created it, live the last feature that changed it (hm1218-edit s157); owner psui
 - [ ] **P1 FACE-MENU-LAST-FEATURE (psui; core if the face's last-changing feature isn't in the model's naming)** (qa; hm1218-edit t1+t2 on
   green c485e03ce6 with live's Fillet/Chamfer opening values seeded: 0/2, 538/562 states, the only difference). Box (0,0)-(50,30) h15 with a
