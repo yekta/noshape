@@ -9200,6 +9200,17 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
         }
         pts = more;
       }
+      // (At most 200 of a long trace's points, evenly: 34128's 1432 gave its curves on the faces as many poles, the wall's
+      // volume and its checks 4x slower; every 8th fits within 9 nm of all of them, as all do.)
+      if (pts.size() > 200)
+      {
+        const size_t        m = (pts.size() + 199) / 200;
+        std::vector<gp_Pnt> th;
+        for (size_t k = 0; k + 1 < pts.size(); k += m)
+          th.push_back(pts[k]);
+        th.push_back(pts.back());
+        pts = th;
+      }
       NCollection_Array1<gp_Pnt> q(1, (int)pts.size());
       NCollection_Array1<double> pr(1, (int)pts.size());
       pr(1) = 0;
