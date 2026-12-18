@@ -12,10 +12,15 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   bodydetails/massproperties/tessellatedfaces (bin/c307mp, c309geo).
 - DONE 12-18 00:1x: dimslope2 ef7b0b18, hovreach e6ed6281 (hover reach = pick reach; pick+Esc then 1 px stays unlit), selhov+sktface 6350968d
   (psui, qa, lead told; qa scores all via unit qa-uis1218a). Lane docs: 123 leftover take copies deleted (bin/delcopies.mjs, start empty/block/... Copy N).
-- RUNNING (lead 12-18 order): 1) hm1218-escdist-t1/t2 (c311/gen.py; units l24-e2/l24-e4): after a Dimension pick + Esc, a01..a16 k px along the line,
-  b01..b16 k px away then back; read hlog cur per cell -> psui. 2) hm1218-spldrag-a..d t1/t2 (c312/gen.py; skasm SPLINE-END-DRAG REQUESTS 12-17 23:56;
-  units l24-p2/l24-p4 after e2/e4): state sketch.geometry spline points + derivatives before/after -> skasm. 3) remaining hover x state cells, oldest first.
-  Open: psui 12-17 21:10 REQUESTS (rim592 ext6 retake + b590n8 PARALLEL) not mine so far: asked lead.
+- DONE 12-18: escdist b431e426 (after Dimension pick+Esc the line stays unlit until the pointer has LEFT its reach; along it never; psui told, =
+  its psui-dsq rule). spldrag a-d f744efb4 (end-point drag moves only that point; other fit points + both stored derivatives kept; knots centripetal,
+  handles = P0+D0*h1/3, Pn-Dn*hn/3 to 0.001 mm; skasm told; skasm may ask lead for ARM-drag seeds (s101 moved inner points)).
+- IN FLIGHT psui 12-17 21:10 row (c313/gen.py, sum.py <out> 140; units l24-r2/r4): hm1218-ext6 t1/t2 DONE: TANGENT r 3.6995 (true tangent)
+  from the click to OK, both takes; rim592's r 4.2111 TANGENT does not reproduce (it held from click to OK there too, not a settle issue).
+  hm1218-parx t1/t2 DONE: PARALLEL again; JFF = Sketch 1's line (hover (8,3) -> JFF); on the way from the Top click px (1222,568) to (-55,60)
+  the pointer lights IB, JFF, JFB; JFF lit ~4 s at the 2nd click (inference reference). hm1218-parx-hid1--t1 (Sketch 1 hidden) RUNNING on L2.
+  TODO: read hid1; put.json + land 5 takes; tell psui; propose a cell routing the pointer around Sketch 1 (visible) to test 'woken by hover'.
+- NEXT: remaining hover x state cells (interaction-feel l.854+), oldest first; arm-drag seeds if lead asks.
 - RECORDER (lead 12-17): uip/run.mjs appends each step to <out>/<name>.jsonl (flushed), SIGTERM writes <name>.partial.json,
   RESUME_FROM=k reruns the seed's setup_steps then steps >= k (same .jsonl); c302/merge.py <out>/<name> joins them. Backup /root/live2-scratch/tmp/run.bak-1217.mjs. Verified live (jsonl == json 166/166; SIGTERM partial written).
 - NEXT after: more uncaptured hover x state cells (matrix l.854+). Old sweep c301 parts (lines on the Front plane) NOT to land. Scratch doc: REST-delete leftover tabs of killed takes (dimslope timeouts, s00 t2, s05/s30 t1, s15 t2) when idle.
