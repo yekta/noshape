@@ -2,44 +2,32 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-17 17:18 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-18 01:40 UTC.
 
-## RESUME HERE (12-17 23:10 UTC)
-- LANDING: stack e032f8953d + 5ea7d413ba + 524432cb4c (family fix, T2 + work bound, SHELLS_KNOWN 1b21/e114 per lead
-  (a)) QUEUED (unit bool-land-fam, /root/bool-scratch/land-fam.out); the lead reports the land.
-- bool-batch on top, ONE gate for all three: gate-v4 "ce" on 7d152a3160 (unit bool-gate-ce, /root/bool-scratch/
-  gate-ce.out, started 23:08, ~3 h; first line checked: sha 7d152a3160). Earlier gates "speed"/"ell" were stopped for it.
-  - fb0d94a883 speed: no ours on many-slab fuses with free-form simple slabs (1b21 5.7 -> 4.4 s Mac).
-  - ce135aaf44 by_quadrics: ellipse pcurves on offset cylinders interpolated (interpolated_pcurve() in add_pcurve);
-    T1 shell::a_tilted_counterbore_step_shells_directly.
-  - 7d152a3160 by_quadrics: quad::split_crossed_rim (removed plane's rim whose offset loop crosses its own: a kept
-    face meeting it concavely; rim = face less offset loop + the offset loop less the face, reversed, via one ReShape,
-    history merged); T1 shell::a_removed_face_meeting_a_kept_one_concavely_shells_directly; planes_and_slabs_agree's
-    "a rim past its removed face (quadrics)" now builds = OCCT's offset (volume + face count), test updated.
-  x86 (vibex9) shell:: T1s all pass with the three. On pass (knurl-only CHECK = pass): land after the stack lands
-  (rebase, stat, `git diff --name-only origin/main HEAD | xargs touch -c`, land.sh unit, NOSHAPE_LAND_QUEUE_HOST=vibe2).
-  gate-v4.sh takes the WORKTREE NAME (bool-batch) + full sha.
-- (B) PARKED (lead 12-17 23:17): live keeps a partial sliver at 1b21's hole (20,-20) top: TICKETS
-  SHELL-PARTIAL-VANISH-SLIVER (P2) has live's faces and the build outline.
-- DONE 12-17: face-count check = live's import splits a pinched face (P3 IMPORT-SPLIT-PINCHED-FACE); seams internal
-  only (no display polyline -> no hover/pick; ops/FeatureScript counts use shown_topology), noted in that ticket.
-- NOW (12-18 00:20): SPEED-SHELL-96-SLABS. Mac (bool-mt, 1b21 faces 11+12, 1 mm, Auto) on the stack 7d152a3160:
-  Shell 2.42 s (Mac under the slot; the ticket's 4.4 s was the speed gate's run), result 18615.457 mm³ / 48 faces.
-  quadrics fails in 36 ms, slabs 2314 ms: tools 78, not ours 129, fuse_tree 1.17 s (succeeds), fuse lap 1388, then
-  about 700 ms of checks + common + unify. sp2e levels (ms, faces after): 96->48 134 (598), 48->24 240 (590), 24->12
-  147 (585), 12->6 223 (567), 6->3 128 (504), 3->1 196 (290), 2->1 97 (333); compose 4; common 548; unify 66. The time
-  is spread over the levels, so pairing alone can't make it 10x faster. The common (548 ms) is the biggest single step.
-  Tried X_FLAT_POINT (bool-mt): merge a plane-plane edge whose offset is a point (edge 15 = kept face 5 x REMOVED
-  face 13, offset length 2e-17) into one vertex, as the tangent case at "A tangent edge whose two corners are one".
-  It gets past edge 15, then: split_crossed_rim "loops overlapping", repair "a new edge's way not found", the wall
-  invalid at many places, including the (20,-20) sliver (B), which is on 1b21's body at every thickness. So the
-  direct route for 1b21 needs (B) (parked) first: NOT a cheap speed fix. Next: from the level timings, decide on
-  spatial pairing in fuse_tree (pairs now in list order) and on trimming the 700 ms of checks; report to the lead
-  with "direct builder needs (B)" as the decision point.
-  bool-mt: branch bool-mt-speed = 7d152a3160 + env-gated X_FLAT_POINT / X_TREE_T (never land); the older
-  experiments are kept as commit bool-mt-exp ("WIP bool-mt experiments"). Scripts .sp1.sh / .sp2.sh (dumped_shell_probe,
-  case in ~/noshape-host/bool-keep/sp2).
-- GATE "ce" (7d152a3160): built 23:44 (2118 s), shards done 1643 s at ~00:15; read gate-ce.out for "== GATE DONE".
+## RESUME HERE (12-18 01:40 UTC)
+- P0 DONE for the release (lead 12-18 01:0x): a03a1d1d29's slab-route work bound (ScopedWork turns OCCT's parallel
+  pair intersections off) ran the WHOLE slab route serially: cli-draft-segv Shell 7 +1176 ms, delete-crash Shell 1
+  +638, fillet2-segv Shell 3 +257 (qa, ymini). v0.4.103 cut with reverts cd8b004b57 c175317844 1c80bbe0c7 (branch
+  bool-rel-revert, worktree bool-rel: remove when the release ships).
+- FIX FOR MAIN (worktree bool-slabfix, detached 8dc6d3331d = the ce stack + fix; f6a58c1d39 = the fix on main
+  2c9c47be95): the plain attempt unbounded, only the from-outside retry under ScopedWork(SLAB_WORK); T2
+  a_96_slab_fuzz_shell_stays_well_inside_the_slab_work_bound range 1.355-1.656 M (Mac 1.508 M). Mac: dumps of the 3
+  Shells (ymini ~/noshape-host/bool-keep/p0set: ds7 dc0-2 fs0-2) at the revert build's times, same volumes; shell::
+  T1s 51 pass. NEXT: gate it (gate-v4 bool-slabfix 8dc6d3331d...) right after "ce"; land after ce lands; tell qa the
+  sha (lead) so the 3 docs are A/B'd on main.
+- GATE "ce" (7d152a3160, bool-batch detached there): replays done ~01:50; read gate-ce.out for "== GATE DONE". On pass
+  (knurl-only CHECK = pass): land from bool-batch (rebase, stat, touch -c, land.sh unit, NOSHAPE_LAND_QUEUE_HOST=vibe2).
+- THEN SURVEY (lead 12-18 00:2x, ruling on SPEED-SHELL-96-SLABS): route + time of every Shell (shell corpus, the 9
+  parity models with a Shell, qa's 190 user docs; no private), slab Shells > 100 ms and what blocks by_quadrics on
+  each; same blocker (incl. sliver B) for most -> unpark (B), scattered -> general slab cuts (common, late levels).
+  Ready on vibe2 ~/tmp/bool: sv-corpus.sh (each corpus case alone, NOSHAPE_SHELL_DEBUG; needs kbin-sv = the gate's
+  kernel all-* copied), sv-rank.py + svdocs/ (190 qa docs; needs a release noshape-cli at the stack: build in the
+  gate tree bool-batch-gate via rb.sh), local sv-an.py / sv-corpus-an.py. Previous gate's corpus: 132 ok (63 slabs, 57
+  of them >= 100 ms), 79 err. Parity Shell models: /root/bool-scratch/sv-parity-shells.txt (NOSHAPE_PARITY_ONLY list).
+- Earlier: (B) PARKED (TICKETS SHELL-PARTIAL-VANISH-SLIVER, P2); IMPORT-SPLIT-PINCHED-FACE (P3, seams internal only).
+- SPEED-SHELL-96-SLABS (12-18 00:20): 1b21 Mac 2.42 s; slabs: fuse_tree levels 100-240 ms each, common 548, unify 66;
+  direct route needs (B) (X_FLAT_POINT experiment: gets past edge 15, then the sliver). bool-mt branch bool-mt-speed
+  (X_FLAT_POINT / X_TREE_T probes, never land), bool-mt-exp older probes; bool-mt now detached at 8dc6d3331d.
 - Slab-route side finding ticketed: SHELL-SLABS-TILTED-STEP (P2).
 - PLAN 0.1 mm (12-17 21:20 UTC, sent to the lead, not started): build the inner wall directly instead of fusing slabs.
   0. First: why BRepOffset_MakeOffset (route "offset") refuses 1b21 0.1 mm in 1 ms (NOSHAPE_SHELL_DEBUG reason). If a
