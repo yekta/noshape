@@ -42,8 +42,9 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   run.mjs logs per-move times in step.mt (12-18.4, psui).
 - DONE 12-18 18h: hm1218-vars a-e t1/t2 QUEUED ab5b3dba (with a/b/c; t1=t2). d: 2 sketches share VS #w (box 0..80x0..200.55 -> 85 wide). e: bar above #w:
   row menu 7 rows (no Rename), dblclick no dialog, '#w' in a sketch above it offers only 'New variable…', dim keeps 39.928; qa queued scoring (varsA/B).
-- IN FLIGHT hm1218-boxwin (psui BOX-WINDOW-HIDDEN-EDGES; spec relay live2-c153-0750.md '17:2x'): gen c335/gen.py (239 steps, block start, L2 as hovcomb-ps),
-  c335/js/topo.js (FS edge ids+ends, vertex px via W2S3/CAPCAM). Probe unit l24-boxwin-probe (rt/sc/hm1218-boxwin--probe.json); then t1+t2 on L2, put, land, psui.
+- DONE 12-18 19h: hm1218-boxwin t1/t2 QUEUED 34eb2b88 + boxwin-corner t1/t2 QUEUED ae7f9dea (psui told; c335 gen.py/gencorner.py/sum.py/js/topo.js).
+  Rule: a L->R window takes edges+faces wholly inside, hidden or not; s50's JHh = box corner on its projection. Live Escape keeps the selection: clear with Space.
+  First boxwin takes (Escape-only clear) kept in c335/bad/. Queue empty; asked lead for the next item.
 
 - RECORDER: run.mjs writes <out>/<name>.jsonl per step; SIGTERM -> .partial.json; RESUME_FROM=k reruns setup_steps then >=k; c302/merge.py joins.
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
