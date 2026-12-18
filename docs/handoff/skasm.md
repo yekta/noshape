@@ -1,11 +1,28 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-18 06:15 UTC. Read docs/DECISIONS.md
+Updated 2026-12-18 11:07 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 12-18 09:15 UTC (NEXT: GLYPHS (lead 08:2x, user report "click that concentric thing and it's moving"), then
+### STATE 12-18 11:07 UTC (NEXT: finish GLYPHS P0 (rp96 result, land, tell qa), then P2 SKETCH-TANGENT-ARC-END-VERTICAL (qa
+    44d23cca5f: hm1218-arcs-sk s79 both takes 232/566, ours adds VERTICAL to a tangent arc ending straight above its
+    start, live none; blocks the arcs session), then SKETCH-CONSTRAINT-PICKS-163-200; emptyq3 when qa files it)
+- GLYPHS: committed in skasm-mac as 89a04bffee on green 40a38bc83 (live2's scenarios landed as d8423aeda3, local
+  cherry-pick dropped). Fixes, each with a test: (a) snap-concentric tile by the centre (glyph_entities Concentric
+  point+external -> the point); (b) tangent arc Tangent on arc + copy on line (tangent_arc_of: arc shares an end, no
+  radius/offset); (c) sketch_reach_pick: an own point on a reference-only external point (Origin, snapped hole centre)
+  wins; (d) origin_over_part (Select only; Dimension keeps the x edge, feel test) + click path takes a lit Origin
+  before model_edge_at. Scene T1s a_snapped_centres_concentric_and_a_tangent_arcs_glyphs_are_lives,
+  a_jittery_click_on_a_glyph_moves_no_geometry; psui a_click_on_a_centre_snapped_..., a_click_on_the_origin_under_....
+  Full psui sketch ui_tests ran (only the 2 since-fixed failures); t194 filtered 89/89 ok. rp96 (hm1218-glyphs t1/t2 on
+  89a04bffee) was running at handoff: ~/tmp/skasm/rp96.log, vibex9 ~/tmp/skasm/rp96/ (prints binary sha). Then
+  git diff --stat origin/main...HEAD, land.sh, tell qa.
+- rp94 rescore: 30/31 match; only us162-trim s60 (entities 4/5): live's two Line clicks at correct px (projection
+  checked) drew nothing; looks like a live artefact -> ask lead for a retake decision, don't fit.
+- Moved to psui by qa: SKETCH-PARALLEL-OTHER-SKETCH-WAKE.
+
+### OLD STATE 12-18 09:15 UTC (NEXT: GLYPHS (lead 08:2x, user report "click that concentric thing and it's moving"), then
     SKETCH-CONSTRAINT-PICKS-163-200 / SKETCH-USE-PROJECT-162-197 leftovers; emptyq3 sketch takes the moment qa files them)
 - GLYPHS: live2 hm1218-glyphs t1/t2 (60f4f5cc90, queued by live2; cherry-picked locally in skasm-mac as 763b330611:
   DROP it before land.sh if live2's hasn't landed). rp95 on green 71d4ef715 (binary sha256 2ead46abc475b6d7): both
