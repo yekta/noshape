@@ -21,12 +21,23 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-17 17:18 UT
   gate-v4.sh takes the WORKTREE NAME (bool-batch) + full sha.
 - (B) PARKED (lead 12-17 23:17): live keeps a partial sliver at 1b21's hole (20,-20) top: TICKETS
   SHELL-PARTIAL-VANISH-SLIVER (P2) has live's faces and the build outline.
-- NOW (lead 12-17 23:17), in order: (1) P1 check: is our face 3 one face where live's import has two (KFmC + JFO)
-  an import bug? io.cpp has no unify; the STEP sent to live has 41 ADVANCED_FACEs (ours 41, live 42), so live splits
-  it. FOUND (pinch_probe, pn1.out): face 3's loops come within 0.11 um at (14.0, -20.2, 7.55) and ~2 um at
-  (26.0, -20.2, 7.57), exactly where live's KFmC (z <= 7.456) and JFO (z >= 7.451) meet: live's import (Parasolid)
-  splits a face pinched within tolerance. 0f8/ca43/86905: face counts = live (40/40/13); edges 106/114 vs live 98/106,
-  8 cylinders each (consistent with Parasolid's no-seam count). Ticketed P3 IMPORT-SPLIT-PINCHED-FACE (lead); seams internal only (checked). (2) SPEED-SHELL-96-SLABS.
+- DONE 12-17: face-count check = live's import splits a pinched face (P3 IMPORT-SPLIT-PINCHED-FACE); seams internal
+  only (no display polyline -> no hover/pick; ops/FeatureScript counts use shown_topology), noted in that ticket.
+- NOW (12-18 00:20): SPEED-SHELL-96-SLABS. Mac (bool-mt, 1b21 faces 11+12, 1 mm, Auto) on the stack 7d152a3160:
+  Shell 2.42 s (Mac under the slot; the ticket's 4.4 s was the speed gate's run), result 18615.457 mm³ / 48 faces.
+  quadrics fails in 36 ms, slabs 2314 ms: tools 78, not ours 129, fuse_tree 1.17 s (succeeds), fuse lap 1388, then
+  about 700 ms of checks + common + unify. Running: sp2e (X_TREE_T per-level fuse timing + compose) -> /root/bool-scratch/sp2.out.
+  Tried X_FLAT_POINT (bool-mt): merge a plane-plane edge whose offset is a point (edge 15 = kept face 5 x REMOVED
+  face 13, offset length 2e-17) into one vertex, as the tangent case at "A tangent edge whose two corners are one".
+  It gets past edge 15, then: split_crossed_rim "loops overlapping", repair "a new edge's way not found", the wall
+  invalid at many places, including the (20,-20) sliver (B), which is on 1b21's body at every thickness. So the
+  direct route for 1b21 needs (B) (parked) first: NOT a cheap speed fix. Next: from the level timings, decide on
+  spatial pairing in fuse_tree (pairs now in list order) and on trimming the 700 ms of checks; report to the lead
+  with "direct builder needs (B)" as the decision point.
+  bool-mt: branch bool-mt-speed = 7d152a3160 + env-gated X_FLAT_POINT / X_TREE_T (never land); the older
+  experiments are kept as commit bool-mt-exp ("WIP bool-mt experiments"). Scripts .sp1.sh / .sp2.sh (dumped_shell_probe,
+  case in ~/noshape-host/bool-keep/sp2).
+- GATE "ce" (7d152a3160): built 23:44 (2118 s), shards done 1643 s at ~00:15; read gate-ce.out for "== GATE DONE".
 - Slab-route side finding ticketed: SHELL-SLABS-TILTED-STEP (P2).
 - PLAN 0.1 mm (12-17 21:20 UTC, sent to the lead, not started): build the inner wall directly instead of fusing slabs.
   0. First: why BRepOffset_MakeOffset (route "offset") refuses 1b21 0.1 mm in 1 ms (NOSHAPE_SHELL_DEBUG reason). If a
