@@ -50,6 +50,15 @@ Done, no code: LASTVAL (Fillet radius / Chamfer distance remembered on OK) alrea
 REMEMBER_PREVIOUS_VALUE hints, tests in sketch_ui_tests (only_radius_and_measurement_carry_and_a_cancel_remembers_nothing).
 Replay seed: scenario key "remembered" (tools/ui-parity/run.py -> feature_settings.json + NOSHAPE_UI_REMEMBERED).
 
+START-VIEW-SCALE (TICKETS "qa 12-17 14:39"), lead 07:4x: (a) do now, after thinreach: only fields-bo128-pin-sub-offset-61
+differs, from its `f` (step 7): live recorded it with a 381 px wider feature list (graphics 1292 px vs 1673; 0.338893/0.261872 =
+1673/1292), the other 10 measure-matrix takes match at 0.357036. Fix in run.py: pass live's canvas width (recorded_canvas_width)
+as an env the app reads in app-core ui.rs left_panel_w's default under the UI script (list width = 206 + 1673 - canvas), test.
+(b) P3 (mark in TICKETS with the next land, with "(a) harness, (b) P3, lead 12-18 07:4x"): live's new document's first Part
+Studio opens 247.88 mm tall vs 243.97 (ours, other studios, 2432 empty takes). No magic factor: first check whether live's first
+studio has a shorter graphics area at open (banner / toast / bar) via a REQUESTS row; match the layout if so.
+hover-combined-1218 (REQUESTS 12-18 07:3x) runs on live2 L2 as hm1218-hovcomb-sk / -ps (3 takes each); score when in.
+
 Waiting: qa P1 FACE-MENU-LAST-FEATURE (TICKETS 29a8001717), hm1218-edit s157. It's a pick difference, not ownership:
 live picked the 1 mm chamfer cone face (JJF; lit band r 6.2-7.7 mm, pixel-checked) 7.62 px from the pointer over the top
 face (computed from the take's camera). Ours takes the top face. Live2 batch hm1218-thinreach (REQUESTS 12-18 06:57):
