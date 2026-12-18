@@ -5,9 +5,30 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 
 ## NOW
 
-### STATE 12-18 07:35 UTC (NEXT: qa emptyq3 sketch takes (95) once filed by owner; ahead of older replay sets)
-- QUEUED 24f9fc3b (skasm-mac): a sketch pattern of 2+ entities commits on an empty click unless a circle is among them
-  (live2 hm1218-patclick a-g; fixes sk37-linear-pattern-rect-then-dim s37). Mac scene 519 ok, clippy clean.
+### STATE 12-18 09:15 UTC (NEXT: GLYPHS (lead 08:2x, user report "click that concentric thing and it's moving"), then
+    SKETCH-CONSTRAINT-PICKS-163-200 / SKETCH-USE-PROJECT-162-197 leftovers; emptyq3 sketch takes the moment qa files them)
+- GLYPHS: live2 hm1218-glyphs t1/t2 (60f4f5cc90, queued by live2; cherry-picked locally in skasm-mac as 763b330611:
+  DROP it before land.sh if live2's hasn't landed). rp95 on green 71d4ef715 (binary sha256 2ead46abc475b6d7): both
+  takes 252/393, first diff s135. Live tiles (gly.js, live step 127): 7 tiles, px rect/anchor listed there. Ours:
+  a) concentric tiles of a circle whose centre SNAPPED onto a model circle centre (Concentric{a: centre point, b:
+     external}) sit by the centre, up-left, in live; ours put them left of the circle -> clicks s135/s149 hit the
+     circle / a model edge, rclick Delete s354 deleted the circle (live: only the constraint). WIP 6f179f752c
+     (skasm-mac): glyph_entities puts point+external Concentric at the point; gconc GPU fixture switched to the
+     Concentric tool's form {a: circle, b: edge} (that capture used the tool). Needs a T1 (glyph at centre, Delete
+     removes only the constraint) + rerun.
+  b) s177 click (916,330) = left icon of live tile 3 at the line's middle: [HORIZONTAL, TANGENT(copy of the arc's)],
+     row centred 20 px above the mid; live also shows the arc's tangent at the arc mid (tile 6, 20 px left). Ours: only
+     H there? -> FACE picked. Check ours via ~/tmp/skasm/dbg-glyphs-test.rs (scratch test printing glyphs; paste into
+     sketch_mode tests, run t190.sh on vibex9/Mac). Tangent{a,..} => vec![a] today.
+  c) s241/s297 click on the snapped circle's centre point (15.145,20.239): live selects the point, ours nothing.
+  d) s271/s339 click at the Origin (0,0): live Origin VERTEX, ours a model EDGE.
+  Ours never moved geometry in either take (clicks/drags on tiles). Jitter: scene Glyph drag has below_drag_start;
+  the overlay (psui sketch.rs ~6910) hands the press to geometry only on a tile's clear margin (glyph_yields_to).
+  Add a jitter-click T1 on a glyph by a point (tile next to the centre). Coordinate overlay changes with psui.
+- rp94 (constraint-picks + use-project rescore, 31 seeds): part A 16/16 MATCH (cc192-tangent-ellipse-circle,
+  cn163/cn195 refusals all fixed); part B (sc149..cq197, 15) was still queued on vibex9 slot: read
+  ~/tmp/skasm/rp94.log / vibex9 ~/tmp/skasm/rp94/.
+- 24f9fc3b LANDED (pattern empty click). Arm drag: P2 SPLINE-ARM-DRAG-RESHAPE (4c83acc92f), lead: leave it.
 - LANDED earlier: preach, salign-c, SKETCH-DIM-CONCENTRIC (qa closed, flow 598/598), text box corners,
   SKETCH-DRAG-CARRY-SEL 7c9ed53491 (qa 755/755; escsel-sk also matches on my build, psui's rr14 binary was stale).
 - rp69 set: 15/16 match (sk37 fixed by 24f9fc3b). spldrag a-d (live2: an end-point drag moves only that point): 4/4
