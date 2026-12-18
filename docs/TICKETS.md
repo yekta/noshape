@@ -255,7 +255,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   fillet retries; the gap is the Error itself. compat/800b8f77.txt, alerts 12:47 / 15:05.
 
 ## qa 12-17 14:39: view scale differs from live at two starts (psui 12-17: separate from NORMAL-TO-RECENTRE); owner psui
-- [ ] P3 **START-VIEW-SCALE (psui)** (lead 12-18 07:4x: (a) is a harness fix, psui-svs: run.py gives a take's list width to the
+- [x] P3 **START-VIEW-SCALE (psui)** (closed 12-18: (a) landed 309d6b4d96; (b) matches: a new document fits at 243.974 mm in live and ours, the 247.877 mm is the recorder template's (live2 live/view/first-studio-1218), noted in the template-start seeds; lead 12-18 07:4x: (a) is a harness fix, psui-svs: run.py gives a take's list width to the
   app, so fields-bo128's 1292 px area (live's 587 px list) replays at live's scale; (b) P3, waiting on live2's new-document layout
   capture, no scale factor) Camera right after `n`, emptyq2's recordings (green 296ec557): the target and direction match, but
   ours zooms differently. "dxf-fix-file" start (dxf485-insert-fix steps 4 and 18, sketch-insert-dxf-select-row step 4): mmPerPixel live 0.279771 /
