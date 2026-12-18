@@ -417,6 +417,11 @@ pub fn last_shell_path() -> String {
     ffi::last_shell_path()
 }
 
+/// The steps of work this thread's last slab route (the "slabs" path) took, counted the same on every machine.
+pub fn last_slab_work() -> u64 {
+    ffi::last_slab_work()
+}
+
 /// Hollow a solid like Parasolid's shell: offsets of the kept faces are
 /// extended until they meet (faces whose offset vanishes disappear, walls that
 /// overlap merge), removed faces leave an opening. `faces` may be empty (closed
