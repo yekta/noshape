@@ -10,15 +10,11 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   SKETCH-DRAG-CARRY-SEL) + escsel. Answered today: core Move face (c307, own doc live2 core movface scratch; case 2 live FULL slab 56408.605,
   ours notch 55544.765), bool shell 0.1 mm sliver (c309; index.md shell-fuzz-1217; KGeC kept on KFmC side only). FS evaluate 429 since 22:40: use
   bodydetails/massproperties/tessellatedfaces (bin/c307mp, c309geo).
-- RUNNING: dimslope2 (c305) s30/s45 t1 (L2 l24-s22) / t2 (L4 l24-s24), end ~23:50. Done t1 = t2: picked above/below px 0deg 6/5, 5deg 7/5,
-  15deg 8(30%) 7(60%)/6; LIT only at 2 px everywhere. TODO: s30/s45 sum (python3 c305/sum.py t1|t2), put.json, land 10 takes, REQUESTS psui 19:18.
-- RECONCILE (lead 23:0x): dimreach hlog lit at 5-6 px (= picked) vs dimslope2 lit only 2 px. Same tool (d), dwell (40 + 600 ms jump), first pick.
-  Differences: dimreach arrives from an empty spot 50-290 px away (lit ~26 ms after the jump); dimslope2 moves 1 px from the previous probe,
-  where a click had PICKED the line, then Escape x2 + d (no relight at 3-6 px). Probe hm1217-hovreach-t1/t2 (c308/gen.py, 4 px above the 0 deg
-  line, cells a0 select-far, a dim-far, b walk 1 px/30 ms from 12 px, f from 3 px no click, e pick+Esc then far, c pick+Esc then 1 px)
-  queued FIRST in c306/l2.txt / l4.txt (units l24-h2/l24-h4 start when s22/s24 end). Read: per cell hlog cur after the last hover
-  (rt/out/hm1217-hovreach-tN.json); then tell lead + psui which rule holds (hover reach change or not), and qualify dimslope2's "lit 2 px".
-- THEN (same units): hm1217-selhov-ps + hm1217-sktface-sk t1/t2 (c306/gen.py; lead's next hover x state cells): read c300/sum.py, land, psui/qa.
+- DONE 00:0x: dimslope2 10 takes queued ef7b0b18 (t1=t2; picked 0deg 6/5 .. 30-45deg 8/6-7, lit only 2 px = artefact). hovreach t1=t2 queued
+  e6ed6281: hover reach = pick reach (lit at 4 px from far, walk 1 px, select or d); only pick+Esc then a 1 px step stays unlit. Told lead (psui >200k, via lead).
+  REQUESTS psui 19:18 row still to answer (DIMENSION-REACH-SLOPE). Optional cell: how far the pointer must leave after pick+Esc to relight.
+- RUNNING: hm1217-sktface-sk t1 (L2 l24-h2) / selhov-ps t2 + sktface-sk t2 (L4 l24-h4), then selhov-ps t1 on L4 (l24-h4b; Fillet sticky = L4
+  only, L2 refused it). Read with c300/sum.py, land, tell psui/qa.
 - RECORDER (lead 12-17): uip/run.mjs appends each step to <out>/<name>.jsonl (flushed), SIGTERM writes <name>.partial.json,
   RESUME_FROM=k reruns the seed's setup_steps then steps >= k (same .jsonl); c302/merge.py <out>/<name> joins them. Backup /root/live2-scratch/tmp/run.bak-1217.mjs. Verified live (jsonl == json 166/166; SIGTERM partial written).
 - NEXT after: more uncaptured hover x state cells (matrix l.854+). Old sweep c301 parts (lines on the Front plane) NOT to land. Scratch doc: REST-delete leftover tabs of killed takes (dimslope timeouts, s00 t2, s05/s30 t1, s15 t2) when idle.
