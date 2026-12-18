@@ -2,46 +2,32 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-18 03:48 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-18 08:03 UTC.
 
-## RESUME HERE (12-18 06:45 UTC)
-- ORDER (lead 12-18 06:0x): 1. REVERT of a03a1d1d29 QUEUED dd844b0b (worktree bool-revert, 4 commits: ce's 3 + the
-  revert; out /root/bool-scratch/land-revert.out). When it lands: main sha to the lead AND qa (roster.md ids) to
-  re-time cli-draft-hang + the Shell docs on ymini. 2. Re-gate 8dc6d3331d with a03a1d1d29 re-applied under it (on the
-  new main); stop gate "fix" (unit bool-gate-fix, evidence only, vs f9be53330) before starting it. 3. PARTIAL VANISH
-  (below), gate before landing. 4. CUT-FADING-TOOL-ADDS (P2; vibe2 ~/agents/core-keep/th-tool0). Then live2's 8
-  cases (live builds 08f5 26e0 2ada ae90: match; fails 0b0f 8ec1 c82c e7f1 "Could not shell part with selections":
-  refuse so; bf37 case A NOT hollow in live, evVolume 40310; shell-fuzz-1217/index.md), grouped slab fuses (1 day).
-  qa may send a fan-blade Extrude 8 slowdown (44 -> 258 ms since v0.4.89).
-- G++-13 RULE (lead 06:3x): main was red 06:05 from ce's shell.cpp:5377 `return ip.Curve();` (handle<Geom2d_BSpline
-  Curve> -> handle<Geom2d_Curve> copy-init; lead fixed 74bd71c195). Compile kernel with g++-13 before EVERY land with
-  C++ (memory gcc13-before-landing: vibex9, own target, /opt/occt). 8dc6 adds no handle conversions; WIP's made direct.
-- ce stack: QUEUED 6865d01c earlier (gate passed); folded into the revert job if not landed. Remove bool-batch after.
-- LESSON: a gate's run worktree is <worktree>-gate: never remove it while its gate runs.
-- Worktrees: bool-batch (ce), bool-revert, bool-slabfix (+ -gate while gate "fix" runs), bool-mt, bool-handoff.
-- PARTIAL VANISH WIP (bool-mt, detached 8dc6d3331d, uncommitted; X_CROSS debug XC/XE/XV/XP/XX/XL/XW/XS/XU prints
-  still in: strip before commit; saved /root/bool-scratch/partial-vanish-wip.diff, 736 lines at 06:35 + later edits):
-  - 34128 (1b21 face 22 at 0.1 mm) diagnosis: plane' (face 4) is a ring between chamfer' (2) and bore' (9); it stays
-    on the wall only on the top arc between the crossings X (22.6797,-14.5201,4.4047) and X' (17.32 mirror), 5.36 mm;
-    chamfer' meets bore' directly over the other ~35 mm. X is ONE clean root (XV sampling: third offset linear,
-    0.02 um/um = 1.2 deg grazing, no other roots within 120 um): the "two traced roots" were FALSE (polyline crossing
-    of the wall's own edge through X, reach 1.1 um at 1.2 deg). Lead's "take the two traced roots" idea dropped.
-  - Fixes in WIP: (a) trace skips edges within reach of its start until it has left their reach (`leaving`);
-    (b) an edge crossing found within 2 steps of a known point of b, c and that edge's face ends there (arrival side
-    of the same grazing); (c) split_all's between-two-crossings rule not where the piece's own curve leaves the wall
-    the other way (own_stays; it dropped the top 4-9 piece); (d) march cap max(400, 2*size/step) (the 2-9 edge is 1431
-    steps; traces 99 ms dry + 600 ms redo: SPEED to look at); (e) NEW pass before the faces are made again: a seam
-    whose one end no edge meets any more is run along its parameter line to the nearest new edge, that made edge
-    split there (pcurves on both faces) -- chamfer' and bore' seams; (f) loop tracer: on a closed non-periodic face
-    (extended offset) a loop back at its start vertex but a seam span away in 2D isn't closed (seam_side).
-  - NOW: faces rebuild (2: 7 edges, 4: 2, 9: 7, one loop each) but BRepCheck: edge at (13.905,-20.17,7.84) (the 2-9
-    piece between the two seam splits) InvalidCurveOnSurface + SameParameter (8/11) on bore'; bore' wire
-    self-intersecting (18); plane' unorientable (27). Suspect the middle 2-9 piece's pcurve on bore' is a period off
-    the seam's branch (cylinder seam u = 2pi), or the halves' Range/pcurve split; check pcurve ends vs the seam lines.
-  - Earlier WIP parts (kept): trace's way by the third face's offset edges off the wall; split_all drop rule needs one
-    third face; the chamfer offset's seam two pcurves + beside() unwrap (34128 status 32 fixed). All 52 shell:: T1s +
-    a_partly_vanishing_tilted_ring_shells_directly passed BEFORE (a)-(f): rerun .t1.sh.
-  - Scripts in bool-mt: .s36.sh (34128, X_CROSS), .t1.sh (T1s), .cc.sh (compile errors only), .rg1.sh.
+## RESUME HERE (12-18 08:03 UTC)
+- ORDER (lead 12-18 07:0x): 1. RE-GATE running: gate "refix" (unit bool-gate-refix, out
+  /root/bool-scratch/gate-refix.out, started 06:49, built 07:43) of bool-slabfix fdbc8d9659 = main 7f4bb3fca7 +
+  5d2cc36d43 (revert of the revert e96019439e: a03a1d1d29 + 1b21 fixes back) + 8dc6d3331d cherry-picked. g++-13 kernel
+  build of it CLEAN (06:5x vibex9). On pass: squash the two into one (only after a clean rebase), diff --stat, touch -c,
+  land.sh unit (NOSHAPE_LAND_QUEUE_HOST=vibe2); send qa the main sha (re-time cli-draft-segv/-hang Shells). Never
+  remove bool-slabfix-gate while it runs. 2. PARTIAL VANISH: committed 4880f427d5 in worktree bool-pv (on top of
+  fdbc8d9659), g++-13 CLEAN; gate it right after refix (rebase onto main once slabfix lands, then gate-v4 bool-pv
+  <sha> pv), then land. 3. CUT-FADING-TOOL-ADDS (P2; vibe2 ~/agents/core-keep/th-tool0). Then live2's 8 cases
+  (match 08f5 26e0 2ada ae90; refuse 0b0f 8ec1 c82c e7f1 "Could not shell part with selections"; bf37 case A NOT
+  hollow, evVolume 40310), grouped slab fuses (1 day). qa may send a fan-blade Extrude 8 slowdown (44 -> 258 ms).
+- G++-13 RULE (lead 06:3x): compile kernel with g++-13 before EVERY land with C++ (vibex9 via rb.sh
+  ~/agents/bool-keep/gcc13-sp.sh, own target deleted after). Revert e96019439e landed 05:42; qa's A/B clean.
+- PARTIAL VANISH (34128 = 1b21 face 22 at 0.1 mm, live case B 83 f 3174.773 massprops): ours 82 f 3175.151 (1.2e-4),
+  quadrics, 766 ms Mac. Last fixes: the new edge's pcurve on a face closed by a seam on a NON-periodic surface
+  (chamfer', v 0.57..48) jumped across the domain near the seam (7 um off): make_edge unwraps its points by the seam's
+  two curves (side) like a period; the seam pass (e) moves the half past the seam line back by a side; pieces' tolerance
+  from their own deviation. X_CROSS debug stripped; trace's both-ways block folded into off_way_in; the tangent-ext try
+  stops its traces on the first try's stop. T1 a_fuzz_shell_with_a_partly_vanishing_step_ring_builds_directly added;
+  53 shell T1s pass (Mac). REQUESTS 07:35: live2 asked for case B's evVolume + faces by type (the one-face gap).
+  SPEED follow-up: the first try's 2-9 trace (1431 steps on the free-form chamfer') is 690 ms of the 766 (live 36 ms);
+  file as a ticket when pv lands.
+- Worktrees: bool-batch (untracked files, remove by hand later), bool-gate-base (gate main side), bool-slabfix(-gate),
+  bool-pv, bool-mt (Mac runs; scripts .s36.sh .t1.sh .ts.sh), bool-handoff. Removed: bool-batch-gate, bool-revert.
 - SURVEY SENT (12-18 02:45, stack 7d152a3160). PARITY (9 models with a Shell, 12 Shells, Mac): 0 slab; quadrics 7
   (rings Shell 1 318 ms live -, impeller Gehaeuse 109 vs 29, parting-line 41 vs 13, snap-hook 21 vs 6, rest <= 5),
   regions 4 (<= 24 ms), offset 1. CORPUS (211, vibe2 x86 at load ~47, each case alone; 1b21 16.0 s there vs 4.4 Mac):
