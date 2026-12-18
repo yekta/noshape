@@ -1238,55 +1238,62 @@ fn a_click_on_a_centre_snapped_to_a_model_circles_centre_selects_it(cx: &mut Tes
     assert_eq!(picked, vec![centre], "the circle's centre selected");
 }
 
-/// Live2 hm1218-glyphs s270: in a sketch on the part's top, with no tool, a click on the Origin, under the part's corner
-/// there (the GPU's pick an edge through it), takes the Origin, not the edge (the Dimension tool takes the x edge there:
-/// feel's the_dimension_tool_on_the_origin_corner_takes_the_x_edge).
+/// Live2 hm1218-glyphs s270: in a sketch on the part's top seen from below, with no tool, a click on the Origin at the
+/// part's corner there (the GPU's pick an edge through it) takes the Origin, not the edge. Seen from above, the part's
+/// top hides the Origin: the edge (live dov357-origin-plain-click: the x EDGE).
 #[gpui::test]
-fn a_click_on_the_origin_under_a_parts_corner_takes_the_origin(cx: &mut TestAppContext) {
-    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
-    let (window, view) = part_studio_from(cx, "origin-under-corner", Some(starts["block"].clone()));
-    wait_until(cx, window, |cx| view.read(cx).display.bodies.iter().any(|b| b.kind == noshape_model::display::BodyKind::Solid) && !view.read(cx).ui_busy());
-    let vp = cx.update(|cx| view.read(cx).viewport.clone());
-    vp.update(cx, |vp, cx| {
-        let size = vp.size();
-        vp.camera.set_view(noshape_render::StandardView::Top);
-        vp.camera.fit_sphere(glam::DVec3::new(0.020, 0.015, 0.005), 0.040, size.x / size.y);
-        vp.request_frame(cx);
-    });
-    draw(cx, window);
-    let top = cx.update(|cx| {
-        let v = view.read(cx);
-        let (o, d) = v.viewport.read(cx).ray(v.viewport.read(cx).project(glam::DVec3::new(0.020, 0.015, 0.010)).unwrap());
-        noshape_model::interaction::entities_along_ray(&v.display, o, d, 0.0, &|_| false, 8).into_iter().find(|h| matches!(h.reference, Reference::Face(_))).expect("the top face").reference
-    });
-    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
-        v.selection = vec![top];
-        v.start_feature("sketch", w, cx);
-    }))
-    .unwrap();
-    draw(cx, window);
-    wait_until(cx, window, |cx| view.read(cx).sketch.is_some() && !view.read(cx).ui_busy());
-    let (at, edge) = cx.update(|cx| {
-        let v = view.read(cx);
-        let body = v.display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).unwrap();
-        let corner = |p: &[f32; 3]| p[0].abs() < 1e-6 && p[1].abs() < 1e-6 && (p[2] - 0.010).abs() < 1e-6;
-        let r = body.edge_refs.iter().zip(&body.mesh.edges).find(|(_, pl)| corner(&pl[0]) || pl.last().is_some_and(corner)).expect("an edge at the top corner").0;
-        (v.viewport.read(cx).project(glam::DVec3::ZERO).unwrap(), v.built.as_ref().unwrap().picks.ids_for(r).first().copied().expect("the edge is pickable"))
-    });
-    cx.update_window(window, |_, w, cx| {
-        view.update(cx, |v, cx| {
-            let vp = v.viewport.clone();
-            vp.update(cx, |vp, _| vp.place_pointer(at));
-            v.on_viewport_event(&vp, &ViewportEvent::PointerMove { position: at, modifiers: Modifiers::default() }, w, cx);
-            v.on_viewport_event(&vp, &ViewportEvent::Hover(Some(edge)), w, cx);
-            v.on_viewport_event(&vp, &ViewportEvent::ToolDown { position: at, modifiers: Modifiers::default(), click_count: 1 }, w, cx);
-            v.on_viewport_event(&vp, &ViewportEvent::ToolUp { position: at, modifiers: Modifiers::default() }, w, cx);
+fn a_click_on_the_origin_at_a_parts_corner_takes_the_origin_unless_the_part_hides_it(cx: &mut TestAppContext) {
+    for (view_from, z, origin) in [(noshape_render::StandardView::Bottom, 0.0f32, true), (noshape_render::StandardView::Top, 0.010, false)] {
+        let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+        let (window, view) = part_studio_from(cx, if origin { "origin-under-corner-below" } else { "origin-under-corner-above" }, Some(starts["block"].clone()));
+        wait_until(cx, window, |cx| view.read(cx).display.bodies.iter().any(|b| b.kind == noshape_model::display::BodyKind::Solid) && !view.read(cx).ui_busy());
+        let vp = cx.update(|cx| view.read(cx).viewport.clone());
+        vp.update(cx, |vp, cx| {
+            let size = vp.size();
+            vp.camera.set_view(view_from);
+            vp.camera.fit_sphere(glam::DVec3::new(0.020, 0.015, 0.005), 0.040, size.x / size.y);
+            vp.request_frame(cx);
+        });
+        draw(cx, window);
+        let top = cx.update(|cx| {
+            let v = view.read(cx);
+            let (o, d) = v.viewport.read(cx).ray(v.viewport.read(cx).project(glam::DVec3::new(0.020, 0.015, 0.010)).unwrap());
+            let faces: Vec<Reference> = noshape_model::interaction::entities_along_ray(&v.display, o, d, 0.0, &|_| false, 8).into_iter().filter(|h| matches!(h.reference, Reference::Face(_))).map(|h| h.reference).collect();
+            (if origin { faces.last() } else { faces.first() }).cloned().expect("the top face")
+        });
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+            v.selection = vec![top];
+            v.start_feature("sketch", w, cx);
+        }))
+        .unwrap();
+        draw(cx, window);
+        wait_until(cx, window, |cx| view.read(cx).sketch.is_some() && !view.read(cx).ui_busy());
+        let (at, edge) = cx.update(|cx| {
+            let v = view.read(cx);
+            let body = v.display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).unwrap();
+            let corner = |p: &[f32; 3]| p[0].abs() < 1e-6 && p[1].abs() < 1e-6 && (p[2] - z).abs() < 1e-6;
+            let r = body.edge_refs.iter().zip(&body.mesh.edges).find(|(_, pl)| corner(&pl[0]) || pl.last().is_some_and(corner)).expect("an edge at the corner").0;
+            (v.viewport.read(cx).project(glam::DVec3::ZERO).unwrap(), v.built.as_ref().unwrap().picks.ids_for(r).first().copied().expect("the edge is pickable"))
+        });
+        cx.update_window(window, |_, w, cx| {
+            view.update(cx, |v, cx| {
+                let vp = v.viewport.clone();
+                vp.update(cx, |vp, _| vp.place_pointer(at));
+                v.on_viewport_event(&vp, &ViewportEvent::PointerMove { position: at, modifiers: Modifiers::default() }, w, cx);
+                v.on_viewport_event(&vp, &ViewportEvent::Hover(Some(edge)), w, cx);
+                v.on_viewport_event(&vp, &ViewportEvent::ToolDown { position: at, modifiers: Modifiers::default(), click_count: 1 }, w, cx);
+                v.on_viewport_event(&vp, &ViewportEvent::ToolUp { position: at, modifiers: Modifiers::default() }, w, cx);
+            })
         })
-    })
-    .unwrap();
-    draw(cx, window);
-    let got = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().model_selection.clone());
-    assert_eq!(got, vec![Reference::Origin], "the Origin, not the edge");
+        .unwrap();
+        draw(cx, window);
+        let got = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().model_selection.clone());
+        if origin {
+            assert_eq!(got, vec![Reference::Origin], "from below, the Origin, not the edge");
+        } else {
+            assert!(matches!(got.as_slice(), [Reference::Edge(_)]), "from above, an edge, not the Origin: {got:?}");
+        }
+    }
 }
 
 /// Live2 hm1218-glyphs s177-191 (te150h-c7-glyphs): Show constraints on, a line's tile sits on the right of the line as

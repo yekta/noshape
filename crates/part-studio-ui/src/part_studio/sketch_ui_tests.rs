@@ -7,7 +7,7 @@ use crate::doc_model::DocModel;
 use crate::gpu::Gpu;
 use crate::sketch_mode::{ConstraintTool, Tool};
 use crate::viewport::ViewportEvent;
-use glam::DVec2;
+use glam::{DVec2, DVec3};
 use gpui_kit::{AnyWindowHandle, AppContext as _, Bounds, Entity, Focusable as _, IntoElement, Keystroke, Modifiers, InteractiveElement as _, ParentElement as _, Point, Render, Styled as _, TestAppContext, Window, WindowBounds, WindowOptions, div, px, size};
 use noshape_model::reference::{DatumPlane, Reference};
 
@@ -3168,6 +3168,53 @@ fn a_model_edge_taken_into_a_sketch_measures_as_itself(cx: &mut TestAppContext) 
     let want = ((y1 - y0).powi(2) + h * h).sqrt() * 1e3;
     let got: f64 = first("value").parse().unwrap_or(f64::NAN);
     assert!((got - want).abs() < 2e-3 && h.abs() > 1e-3, "{got} mm, want {want} (the edge {h} m off the sketch)");
+}
+
+/// Live2 hm1218-glyphs s325, s339: a part's corner or the Origin off the sketch plane, taken in alone by a tool (the
+/// Dimension tool's first click), reads as a point where it is, not its projection on the sketch ("Point" Z 0.000 for
+/// the plate's bottom corner and the Origin under a sketch on its top).
+#[gpui::test]
+fn a_lone_model_corner_or_origin_a_tool_took_reads_where_it_is(cx: &mut TestAppContext) {
+    for origin in [false, true] {
+        let (window, view, _, _) = block_part(cx, if origin { "sketch-origin-3d-readout" } else { "sketch-corner-3d-readout" });
+        let (far, corner, at) = cx.update(|cx| {
+            let v = view.read(cx);
+            let b = v.display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).expect("the part");
+            let m = &b.mesh;
+            let top = m.positions.iter().map(|p| p[2]).max_by(|a, b| a.abs().total_cmp(&b.abs())).expect("positions");
+            let flat = |(first, count): &(u32, u32)| m.indices[*first as usize..(*first + *count) as usize].iter().all(|i| (m.positions[*i as usize][2] - top).abs() < 1e-7);
+            let far = m.face_ranges.iter().position(flat).map(|i| b.face_refs[i].clone()).expect("the face away from Top");
+            let off = |p: &&[f32; 3]| p[2].abs() < 1e-7 && (p[0].abs() > 1e-6 || p[1].abs() > 1e-6);
+            let (corner, p) = if origin {
+                (Reference::Origin, [0.0; 3])
+            } else {
+                let p = m.vertices.iter().find(off).expect("a corner on Top, off the Origin");
+                (b.vertex_refs[m.vertices.iter().position(|q| q == p).unwrap()].clone(), *p)
+            };
+            (far, corner, DVec3::new(f64::from(p[0]), f64::from(p[1]), f64::from(p[2])))
+        });
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+            v.selection = vec![far.clone()];
+            v.start_feature("sketch", w, cx);
+        }))
+        .unwrap();
+        cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+        draw(cx, window);
+        wait_until(cx, window, |cx| view.read(cx).sketch.is_some() && !view.read(cx).ui_busy());
+        let (window, view) = sketch_in_tool(cx, window, view, Tool::Line);
+        keys(cx, window, &["escape"]);
+        let taken = cx.update(|cx| view.update(cx, |v, cx| v.external_entity(&corner, false, true, cx))).expect("taken in");
+        cx.update(|cx| view.update(cx, |v, cx| { v.sketch.as_mut().unwrap().selection = vec![taken]; cx.notify(); }));
+        draw(cx, window);
+        cx.run_until_parked();
+        draw(cx, window);
+        let state = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+        let r = state["measure"]["readout"].as_array().cloned().unwrap_or_default();
+        let value = |i: usize| r.get(i).and_then(|x| x["value"].as_str()).and_then(|t| t.parse::<f64>().ok()).unwrap_or(f64::NAN);
+        assert_eq!(r.first().and_then(|x| x["name"].as_str()), Some("Point"), "{corner:?}: {r:?}");
+        let got = DVec3::new(value(1), value(2), value(3));
+        assert!(got.distance(at * 1e3) < 2e-3, "{corner:?}: {got} mm, want {} (the sketch on the face {far:?})", at * 1e3);
+    }
 }
 
 /// Live sketch-delete-key-dimensioned s16: a line dimensioned (Enter, Esc, Esc), then clicked at its middle, is selected.

@@ -1421,21 +1421,52 @@ impl PartStudioView {
         near.and_then(pick_of).or_else(|| self.sketch_region_pick_at(p)).or_else(|| vp.pick_at_pointer_without(&sketch_own).flatten())
     }
 
-    /// With no tool, the shown Origin in place of a part's edge or corner the GPU picked under it (live2 hm1218-glyphs
-    /// s270: in a sketch on the plate's top, a click on the Origin below its corner takes the Origin, not an edge there;
-    /// the Dimension tool takes the edge, feel's the_dimension_tool_on_the_origin_corner_takes_the_x_edge).
+    /// The shown Origin in place of a part's edge or corner the GPU picked under it, unless the part is in front of it
+    /// (live2 hm1218-glyphs s270 and s339, seen from below the plate: a click with no tool or the Dimension tool takes
+    /// the Origin; live dov357-origin-*, seen from above: the x edge on the top face,
+    /// feel's the_dimension_tool_on_the_origin_corner_takes_the_x_edge).
     fn origin_over_part(&self, id: Option<u32>, cx: &App) -> Option<u32> {
-        if self.sketch.as_ref()?.tool != Tool::Select {
-            return None;
-        }
+        self.sketch.as_ref()?;
         let built = self.built.as_ref()?;
         let t = built.picks.get(id?)?;
-        if !matches!(t.kind, crate::scene_builder::PickKind::Vertex | crate::scene_builder::PickKind::Edge) || !self.opts.show_origin {
+        let vp = self.viewport.read(cx);
+        let at = vp.pointer_position();
+        if !matches!(t.kind, crate::scene_builder::PickKind::Vertex | crate::scene_builder::PickKind::Edge) || !self.origin_under(t, at, cx) {
             return None;
         }
-        let vp = self.viewport.read(cx);
-        let at = vp.project(DVec3::ZERO)?;
-        (at.distance(vp.pointer_position()) <= super::behaviors::ORIGIN_COVER_PX).then(|| built.picks.ids_for(&Reference::Origin).first().copied()).flatten()
+        let (o, d) = vp.ray(at);
+        let d = d.normalize_or_zero();
+        let px = (vp.ray(at + DVec2::X).0 - o).length();
+        let cover = super::behaviors::ORIGIN_COVER_PX * px;
+        let front = self.part_pick_depth(&t.reference, o, d, cover).is_some_and(|x| x < (-o).dot(d) - cover);
+        if front {
+            return None;
+        }
+        built.picks.ids_for(&Reference::Origin).first().copied()
+    }
+
+    /// How far along the ray `o + t d` (`d` a unit vector) the part's edge or corner `r` comes nearest the eye within
+    /// `tol` of the ray.
+    fn part_pick_depth(&self, r: &Reference, o: DVec3, d: DVec3, tol: f64) -> Option<f64> {
+        let p = |a: &[f32; 3]| DVec3::new(f64::from(a[0]), f64::from(a[1]), f64::from(a[2]));
+        let near = |q: DVec3| {
+            let t = (q - o).dot(d);
+            ((q - o - d * t).length() <= tol).then_some(t)
+        };
+        let body = |b: &&noshape_model::display::BodyDisplay| b.vertex_refs.contains(r) || b.edge_refs.contains(r);
+        let b = self.display.bodies.iter().find(body)?;
+        if let Some(i) = b.vertex_refs.iter().position(|v| v == r) {
+            return near(p(b.mesh.vertices.get(i)?));
+        }
+        let line = b.mesh.edges.get(b.edge_refs.iter().position(|e| e == r)?)?;
+        let closest = |a: DVec3, e: DVec3| {
+            let u = e - a;
+            let (uu, ud) = (u.length_squared(), u.dot(d));
+            let den = uu - ud * ud;
+            let s = if den > 1e-18 { (ud * (a - o).dot(d) - u.dot(a - o)) / den } else { 0.0 };
+            a + u * s.clamp(0.0, 1.0)
+        };
+        line.windows(2).flat_map(|w| [p(&w[0]), p(&w[1]), closest(p(&w[0]), p(&w[1]))]).filter_map(near).reduce(f64::min)
     }
 
     /// What Trim takes at plane point `p`: a lone point in reach, else the nearest curve in reach.
@@ -5832,10 +5863,10 @@ impl PartStudioView {
         let ed = self.sketch.as_ref()?;
         let (mut picks, mut model) = (ed.readout_entities(), self.model_picks());
         let data = self.sketch_data(cx)?;
-        // A model edge or vertex a tool picked measures as itself, not its projection (live
+        // A model edge, vertex or the Origin a tool picked measures as itself, not its projection (live
         // sk36-use-edge-dim-line-then-resize s26: an edge 10 mm above the sketch and a line, "Parallel dist" 18.117).
         let linked = |e: &noshape_sketch::EntityId| {
-            data.sketch.entity(*e).filter(|x| x.reference_only).and_then(|_| data.external_refs.get(&e.0)).filter(|r| matches!(r, Reference::Edge(_) | Reference::Vertex(_))).cloned()
+            data.sketch.entity(*e).filter(|x| x.reference_only).and_then(|_| data.external_refs.get(&e.0)).filter(|r| matches!(r, Reference::Edge(_) | Reference::Vertex(_) | Reference::Origin)).cloned()
         };
         let moved: Vec<Reference> = picks.iter().filter_map(linked).collect();
         picks.retain(|e| linked(e).is_none());
@@ -5845,8 +5876,10 @@ impl PartStudioView {
                 model.push(r);
             }
         }
-        // (Two model picks alone, one of them taken in by a tool, measure together.)
-        if mixed && (model.is_empty() || (picks.is_empty() && !(any_moved && model.len() > 1))) {
+        // (Two model picks alone, one of them taken in by a tool, measure together; so does a lone corner a tool took,
+        // or the Origin, where it is: live2 hm1218-glyphs s325 and s339, Z 0.000 under a sketch on the plate's top.)
+        let lone_corner = matches!(model.as_slice(), [Reference::Vertex(_) | Reference::Origin]);
+        if mixed && (model.is_empty() || (picks.is_empty() && !(any_moved && (model.len() > 1 || lone_corner)))) {
             return None;
         }
         if model.is_empty() && picks.is_empty() {

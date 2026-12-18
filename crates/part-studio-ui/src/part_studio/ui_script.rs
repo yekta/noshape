@@ -649,8 +649,21 @@ impl PartStudioView {
             return Some(json!({ "readout": readout, "panel": null }));
         }
         let (label, text) = all.into_iter().next()?;
-        let readout = match (label.as_str(), ed.readout_entities().as_slice()) {
-            ("Point", [e]) => {
+        // Measured as outside a sketch, as shown: a model vertex a tool took reads where it is, not its projection (live2
+        // hm1218-glyphs s325).
+        let shown = match text.split("  ").collect::<Vec<_>>()[..] {
+            [x, y, z] if label == "Point" && self.sketch_mixed_readout(cx).is_some() => x.strip_prefix("X ").zip(y.strip_prefix("Y ")).zip(z.strip_prefix("Z ")).map(|((x, y), z)| [x, y, z].map(str::to_string)),
+            _ => None,
+        };
+        let readout = match (label.as_str(), ed.readout_entities().as_slice(), shown) {
+            ("Point", _, Some([x, y, z])) => {
+                let axis = |name: &str, t: String| {
+                    let (value, units) = split(t);
+                    json!({ "name": name, "value": value, "units": units })
+                };
+                vec![json!({ "name": label, "value": "", "units": "" }), axis("svg-icon-XYZ-Icons-AlongX", x), axis("svg-icon-XYZ-Icons-AlongY", y), axis("svg-icon-XYZ-Icons-AlongZ", z)]
+            }
+            ("Point", [e], _) => {
                 let w = ed.frame.to_world(data.sketch.point(*e).or_else(|| data.sketch.spline_arm_tip(*e))?);
                 let axis = |name: &str, x: f64| {
                     let (value, units) = split(self.measure_fmt(noshape_units::Quantity::new(x, noshape_units::Dim::LENGTH), cx));
