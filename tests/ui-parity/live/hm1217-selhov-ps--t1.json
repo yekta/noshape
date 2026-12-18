@@ -1,6 +1,6 @@
 {
  "scenario": "hm1217-selhov-ps--t1",
- "recorded": "2026-12-18T00:14:19.029Z",
+ "recorded": "2026-12-18T02:58:19.543Z",
  "app": {
   "name": "live",
   "version": "web runtime 4c2d0459d25659e861f8",
@@ -14,7 +14,7 @@
  "live": {
   "document": "060c0461ca301a2c112f155e",
   "workspace": "96663039d748842f7c25efc6",
-  "element": "ed8c98f4587608960f3af963",
+  "element": "452fa430665b10fb77318fec",
   "start": "block",
   "startElement": "d0643b8ab31b96fd21acb45e",
   "runner": "live2 .nstate-uip-4.json"
@@ -102,7 +102,7 @@
     "key": "shift+7"
    },
    "ok": true,
-   "ti": 32793,
+   "ti": 34787,
    "pointer": {
     "at": [
      1000,
@@ -111,7 +111,7 @@
     "hover": [],
     "element": "div.navbar-document-and-workspace-names.os-row"
    },
-   "tdown": 32801,
+   "tdown": 34793,
    "state": {
     "focus": {
      "kind": "none"
@@ -187,8 +187,8 @@
     },
     "measure": null
    },
-   "t": 34748,
-   "te": 34749,
+   "t": 36702,
+   "te": 36703,
    "shot": "hm1217-selhov-ps--t1-s01.png"
   },
   {
@@ -199,7 +199,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 35046,
+   "ti": 36977,
    "state": {
     "focus": {
      "kind": "none"
@@ -275,8 +275,8 @@
     },
     "measure": null
    },
-   "t": 38111,
-   "te": 38111
+   "t": 39993,
+   "te": 39993
   },
   {
    "step": 3,
@@ -285,7 +285,7 @@
     "key": "f"
    },
    "ok": true,
-   "ti": 38111,
+   "ti": 39994,
    "pointer": {
     "at": [
      1000,
@@ -294,7 +294,7 @@
     "hover": [],
     "element": "div.navbar-document-and-workspace-names.os-row"
    },
-   "tdown": 38116,
+   "tdown": 39998,
    "state": {
     "focus": {
      "kind": "none"
@@ -370,8 +370,8 @@
     },
     "measure": null
    },
-   "t": 40000,
-   "te": 40000,
+   "t": 41877,
+   "te": 41877,
    "shot": "hm1217-selhov-ps--t1-s03.png"
   },
   {
@@ -382,7 +382,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 40222,
+   "ti": 42078,
    "state": {
     "focus": {
      "kind": "none"
@@ -458,8 +458,8 @@
     },
     "measure": null
    },
-   "t": 43626,
-   "te": 43626
+   "t": 45437,
+   "te": 45437
   },
   {
    "step": 5,
@@ -471,8 +471,8 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 43626,
-   "tmove": 43675,
+   "ti": 45437,
+   "tmove": 45496,
    "moves": 1,
    "at": [
     1560,
@@ -557,8 +557,8 @@
     },
     "measure": null
    },
-   "t": 48364,
-   "te": 48364,
+   "t": 50157,
+   "te": 50157,
    "shot": "hm1217-selhov-ps--t1-s05.png"
   },
   {
@@ -569,7 +569,7 @@
     "ms": 300
    },
    "ok": true,
-   "ti": 48593,
+   "ti": 50380,
    "state": {
     "focus": {
      "kind": "none"
@@ -645,17 +645,3926 @@
     },
     "measure": null
    },
-   "t": 50728,
-   "te": 50728
+   "t": 52538,
+   "te": 52538
   },
   {
    "step": 7,
+   "do": {
+    "do": "click",
+    "on": {
+     "edge": [
+      40,
+      15,
+      10
+     ]
+    }
+   },
+   "ok": true,
+   "ti": 52538,
+   "tmove": 52597,
+   "moves": 2,
+   "hover": [
+    "JHd"
+   ],
+   "tdown": 54782,
+   "at": [
+    1216,
+    526
+   ],
+   "atExact": [
+    1216.472749998356,
+    526.0317457523296
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "POINT",
+       "owner": "Part 1",
+       "id": "JHd",
+       "of": "EDGE"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Point",
+       "value": "",
+       "units": ""
+      },
+      {
+       "name": "svg-icon-XYZ-Icons-AlongX",
+       "value": "40.000",
+       "units": "mm"
+      },
+      {
+       "name": "svg-icon-XYZ-Icons-AlongY",
+       "value": "15.000",
+       "units": "mm"
+      },
+      {
+       "name": "svg-icon-XYZ-Icons-AlongZ",
+       "value": "10.000",
+       "units": "mm"
+      }
+     ],
+     "panel": null
+    }
+   },
+   "t": 56866,
+   "te": 56866,
+   "shot": "hm1217-selhov-ps--t1-s07.png"
+  },
+  {
+   "step": 8,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700
+   },
+   "ok": true,
+   "ti": 57073,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "POINT",
+       "owner": "Part 1",
+       "id": "JHd",
+       "of": "EDGE"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Point",
+       "value": "",
+       "units": ""
+      },
+      {
+       "name": "svg-icon-XYZ-Icons-AlongX",
+       "value": "40.000",
+       "units": "mm"
+      },
+      {
+       "name": "svg-icon-XYZ-Icons-AlongY",
+       "value": "15.000",
+       "units": "mm"
+      },
+      {
+       "name": "svg-icon-XYZ-Icons-AlongZ",
+       "value": "10.000",
+       "units": "mm"
+      }
+     ],
+     "panel": null
+    }
+   },
+   "t": 59587,
+   "te": 59587
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Fillet"
+    }
+   },
+   "ok": true,
+   "ti": 59588,
+   "tmove": 59623,
+   "moves": 2,
+   "tdown": 61599,
+   "at": [
+    411,
+    58
+   ],
+   "atExact": [
+    410.515625,
+    58
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Entities to fillet",
+     "dialog": "Fillet 1"
+    },
+    "dialog": {
+     "title": "Fillet 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Edge",
+       "selected": true
+      },
+      {
+       "label": "Full round",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Entities to fillet",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Tangent propagation",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      },
+      {
+       "label": "Measurement",
+       "kind": "enum",
+       "text": "Radius",
+       "state": "ok"
+      },
+      {
+       "label": "Control",
+       "kind": "enum",
+       "text": "Distance",
+       "state": "ok"
+      },
+      {
+       "label": "Radius",
+       "kind": "number",
+       "text": "1 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Asymmetric",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Partial fillet",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Variable fillet",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Allow edge overflow",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      },
+      {
+       "label": "Smooth fillet corners",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Fillet 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Edge",
+        "selected": true
+       },
+       {
+        "label": "Full round",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Entities to fillet",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Tangent propagation",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       },
+       {
+        "label": "Measurement",
+        "kind": "enum",
+        "text": "Radius",
+        "state": "ok"
+       },
+       {
+        "label": "Control",
+        "kind": "enum",
+        "text": "Distance",
+        "state": "ok"
+       },
+       {
+        "label": "Radius",
+        "kind": "number",
+        "text": "1 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Asymmetric",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Partial fillet",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Variable fillet",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Allow edge overflow",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       },
+       {
+        "label": "Smooth fillet corners",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 63863,
+   "te": 63863,
+   "shot": "hm1217-selhov-ps--t1-s09.png"
+  },
+  {
+   "step": 10,
+   "do": {
+    "do": "wait",
+    "until": "dialog"
+   },
+   "ok": true,
+   "ti": 64114,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Entities to fillet",
+     "dialog": "Fillet 1"
+    },
+    "dialog": {
+     "title": "Fillet 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Edge",
+       "selected": true
+      },
+      {
+       "label": "Full round",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Entities to fillet",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Tangent propagation",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      },
+      {
+       "label": "Measurement",
+       "kind": "enum",
+       "text": "Radius",
+       "state": "ok"
+      },
+      {
+       "label": "Control",
+       "kind": "enum",
+       "text": "Distance",
+       "state": "ok"
+      },
+      {
+       "label": "Radius",
+       "kind": "number",
+       "text": "1 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Asymmetric",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Partial fillet",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Variable fillet",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Allow edge overflow",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      },
+      {
+       "label": "Smooth fillet corners",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Fillet 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Edge",
+        "selected": true
+       },
+       {
+        "label": "Full round",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Entities to fillet",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Tangent propagation",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       },
+       {
+        "label": "Measurement",
+        "kind": "enum",
+        "text": "Radius",
+        "state": "ok"
+       },
+       {
+        "label": "Control",
+        "kind": "enum",
+        "text": "Distance",
+        "state": "ok"
+       },
+       {
+        "label": "Radius",
+        "kind": "number",
+        "text": "1 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Asymmetric",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Partial fillet",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Variable fillet",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Allow edge overflow",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       },
+       {
+        "label": "Smooth fillet corners",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 68423,
+   "te": 68423
+  },
+  {
+   "step": 11,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200
+   },
+   "ok": true,
+   "ti": 68424,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Entities to fillet",
+     "dialog": "Fillet 1"
+    },
+    "dialog": {
+     "title": "Fillet 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Edge",
+       "selected": true
+      },
+      {
+       "label": "Full round",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Entities to fillet",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Tangent propagation",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      },
+      {
+       "label": "Measurement",
+       "kind": "enum",
+       "text": "Radius",
+       "state": "ok"
+      },
+      {
+       "label": "Control",
+       "kind": "enum",
+       "text": "Distance",
+       "state": "ok"
+      },
+      {
+       "label": "Radius",
+       "kind": "number",
+       "text": "1 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Asymmetric",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Partial fillet",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Variable fillet",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Allow edge overflow",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      },
+      {
+       "label": "Smooth fillet corners",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Fillet 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Edge",
+        "selected": true
+       },
+       {
+        "label": "Full round",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Entities to fillet",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Tangent propagation",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       },
+       {
+        "label": "Measurement",
+        "kind": "enum",
+        "text": "Radius",
+        "state": "ok"
+       },
+       {
+        "label": "Control",
+        "kind": "enum",
+        "text": "Distance",
+        "state": "ok"
+       },
+       {
+        "label": "Radius",
+        "kind": "number",
+        "text": "1 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Asymmetric",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Partial fillet",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Variable fillet",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Allow edge overflow",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       },
+       {
+        "label": "Smooth fillet corners",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 71491,
+   "te": 71491
+  },
+  {
+   "step": 12,
+   "do": {
+    "do": "click",
+    "on": {
+     "field": "Radius"
+    }
+   },
+   "ok": true,
+   "ti": 71491,
+   "tmove": 71542,
+   "moves": 2,
+   "tdown": 72760,
+   "at": [
+    361,
+    269
+   ],
+   "atExact": [
+    360.8828125,
+    268.640625
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": "Radius",
+     "text": "1 mm",
+     "selection": [
+      0,
+      4
+     ],
+     "all": true,
+     "dialog": "Fillet 1"
+    },
+    "dialog": {
+     "title": "Fillet 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Edge",
+       "selected": true
+      },
+      {
+       "label": "Full round",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Entities to fillet",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Tangent propagation",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      },
+      {
+       "label": "Measurement",
+       "kind": "enum",
+       "text": "Radius",
+       "state": "ok"
+      },
+      {
+       "label": "Control",
+       "kind": "enum",
+       "text": "Distance",
+       "state": "ok"
+      },
+      {
+       "label": "Radius",
+       "kind": "number",
+       "text": "1 mm",
+       "focused": true,
+       "state": "ok"
+      },
+      {
+       "label": "Asymmetric",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Partial fillet",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Variable fillet",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Allow edge overflow",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      },
+      {
+       "label": "Smooth fillet corners",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Fillet 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Edge",
+        "selected": true
+       },
+       {
+        "label": "Full round",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Entities to fillet",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Tangent propagation",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       },
+       {
+        "label": "Measurement",
+        "kind": "enum",
+        "text": "Radius",
+        "state": "ok"
+       },
+       {
+        "label": "Control",
+        "kind": "enum",
+        "text": "Distance",
+        "state": "ok"
+       },
+       {
+        "label": "Radius",
+        "kind": "number",
+        "text": "1 mm",
+        "focused": true,
+        "state": "ok"
+       },
+       {
+        "label": "Asymmetric",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Partial fillet",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Variable fillet",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Allow edge overflow",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       },
+       {
+        "label": "Smooth fillet corners",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 74707,
+   "te": 74707,
+   "shot": "hm1217-selhov-ps--t1-s12.png"
+  },
+  {
+   "step": 13,
+   "do": {
+    "do": "key",
+    "key": "mod+a"
+   },
+   "ok": true,
+   "ti": 74985,
+   "pointer": {
+    "at": [
+     360,
+     268
+    ],
+    "hover": [],
+    "element": "input.os-param-number.dropdown-source"
+   },
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": "Radius",
+     "text": "1 mm",
+     "selection": [
+      0,
+      4
+     ],
+     "all": true,
+     "dialog": "Fillet 1"
+    },
+    "dialog": {
+     "title": "Fillet 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Edge",
+       "selected": true
+      },
+      {
+       "label": "Full round",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Entities to fillet",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Tangent propagation",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      },
+      {
+       "label": "Measurement",
+       "kind": "enum",
+       "text": "Radius",
+       "state": "ok"
+      },
+      {
+       "label": "Control",
+       "kind": "enum",
+       "text": "Distance",
+       "state": "ok"
+      },
+      {
+       "label": "Radius",
+       "kind": "number",
+       "text": "1 mm",
+       "focused": true,
+       "state": "ok"
+      },
+      {
+       "label": "Asymmetric",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Partial fillet",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Variable fillet",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Allow edge overflow",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      },
+      {
+       "label": "Smooth fillet corners",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Fillet 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Edge",
+        "selected": true
+       },
+       {
+        "label": "Full round",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Entities to fillet",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Tangent propagation",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       },
+       {
+        "label": "Measurement",
+        "kind": "enum",
+        "text": "Radius",
+        "state": "ok"
+       },
+       {
+        "label": "Control",
+        "kind": "enum",
+        "text": "Distance",
+        "state": "ok"
+       },
+       {
+        "label": "Radius",
+        "kind": "number",
+        "text": "1 mm",
+        "focused": true,
+        "state": "ok"
+       },
+       {
+        "label": "Asymmetric",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Partial fillet",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Variable fillet",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Allow edge overflow",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       },
+       {
+        "label": "Smooth fillet corners",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 76988,
+   "te": 76988,
+   "shot": "hm1217-selhov-ps--t1-s13.png"
+  },
+  {
+   "step": 14,
+   "do": {
+    "do": "type",
+    "text": "5"
+   },
+   "ok": true,
+   "ti": 77220,
+   "tdown": 77220,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": "Radius",
+     "text": "5",
+     "selection": [
+      1,
+      1
+     ],
+     "all": false,
+     "dialog": "Fillet 1"
+    },
+    "dialog": {
+     "title": "Fillet 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Edge",
+       "selected": true
+      },
+      {
+       "label": "Full round",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Entities to fillet",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Tangent propagation",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      },
+      {
+       "label": "Measurement",
+       "kind": "enum",
+       "text": "Radius",
+       "state": "ok"
+      },
+      {
+       "label": "Control",
+       "kind": "enum",
+       "text": "Distance",
+       "state": "ok"
+      },
+      {
+       "label": "Radius",
+       "kind": "number",
+       "text": "5",
+       "focused": true,
+       "state": "ok"
+      },
+      {
+       "label": "Asymmetric",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Partial fillet",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Variable fillet",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Allow edge overflow",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      },
+      {
+       "label": "Smooth fillet corners",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Fillet 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Edge",
+        "selected": true
+       },
+       {
+        "label": "Full round",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Entities to fillet",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Tangent propagation",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       },
+       {
+        "label": "Measurement",
+        "kind": "enum",
+        "text": "Radius",
+        "state": "ok"
+       },
+       {
+        "label": "Control",
+        "kind": "enum",
+        "text": "Distance",
+        "state": "ok"
+       },
+       {
+        "label": "Radius",
+        "kind": "number",
+        "text": "5",
+        "focused": true,
+        "state": "ok"
+       },
+       {
+        "label": "Asymmetric",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Partial fillet",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Variable fillet",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Allow edge overflow",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       },
+       {
+        "label": "Smooth fillet corners",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 79208,
+   "te": 79208,
+   "shot": "hm1217-selhov-ps--t1-s14.png"
+  },
+  {
+   "step": 15,
+   "do": {
+    "do": "key",
+    "key": "Enter"
+   },
+   "ok": true,
+   "ti": 79441,
+   "pointer": {
+    "at": [
+     360,
+     268
+    ],
+    "hover": [],
+    "element": "input.os-param-number.dropdown-source"
+   },
+   "tdown": 79451,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": "Radius",
+     "text": "5 mm",
+     "selection": [
+      0,
+      4
+     ],
+     "all": true,
+     "dialog": "Fillet 1"
+    },
+    "dialog": {
+     "title": "Fillet 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Edge",
+       "selected": true
+      },
+      {
+       "label": "Full round",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Entities to fillet",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Tangent propagation",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      },
+      {
+       "label": "Measurement",
+       "kind": "enum",
+       "text": "Radius",
+       "state": "ok"
+      },
+      {
+       "label": "Control",
+       "kind": "enum",
+       "text": "Distance",
+       "state": "ok"
+      },
+      {
+       "label": "Radius",
+       "kind": "number",
+       "text": "5 mm",
+       "focused": true,
+       "state": "ok"
+      },
+      {
+       "label": "Asymmetric",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Partial fillet",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Variable fillet",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Allow edge overflow",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      },
+      {
+       "label": "Smooth fillet corners",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Fillet 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Edge",
+        "selected": true
+       },
+       {
+        "label": "Full round",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Entities to fillet",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Tangent propagation",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       },
+       {
+        "label": "Measurement",
+        "kind": "enum",
+        "text": "Radius",
+        "state": "ok"
+       },
+       {
+        "label": "Control",
+        "kind": "enum",
+        "text": "Distance",
+        "state": "ok"
+       },
+       {
+        "label": "Radius",
+        "kind": "number",
+        "text": "5 mm",
+        "focused": true,
+        "state": "ok"
+       },
+       {
+        "label": "Asymmetric",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Partial fillet",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Variable fillet",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Allow edge overflow",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       },
+       {
+        "label": "Smooth fillet corners",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 81407,
+   "te": 81407,
+   "shot": "hm1217-selhov-ps--t1-s15.png"
+  },
+  {
+   "step": 16,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500
+   },
+   "ok": true,
+   "ti": 81670,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": "Radius",
+     "text": "5 mm",
+     "selection": [
+      0,
+      4
+     ],
+     "all": true,
+     "dialog": "Fillet 1"
+    },
+    "dialog": {
+     "title": "Fillet 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Edge",
+       "selected": true
+      },
+      {
+       "label": "Full round",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Entities to fillet",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Tangent propagation",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      },
+      {
+       "label": "Measurement",
+       "kind": "enum",
+       "text": "Radius",
+       "state": "ok"
+      },
+      {
+       "label": "Control",
+       "kind": "enum",
+       "text": "Distance",
+       "state": "ok"
+      },
+      {
+       "label": "Radius",
+       "kind": "number",
+       "text": "5 mm",
+       "focused": true,
+       "state": "ok"
+      },
+      {
+       "label": "Asymmetric",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Partial fillet",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Variable fillet",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Allow edge overflow",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      },
+      {
+       "label": "Smooth fillet corners",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Fillet 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Edge",
+        "selected": true
+       },
+       {
+        "label": "Full round",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Entities to fillet",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Tangent propagation",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       },
+       {
+        "label": "Measurement",
+        "kind": "enum",
+        "text": "Radius",
+        "state": "ok"
+       },
+       {
+        "label": "Control",
+        "kind": "enum",
+        "text": "Distance",
+        "state": "ok"
+       },
+       {
+        "label": "Radius",
+        "kind": "number",
+        "text": "5 mm",
+        "focused": true,
+        "state": "ok"
+       },
+       {
+        "label": "Asymmetric",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Partial fillet",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Variable fillet",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Allow edge overflow",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       },
+       {
+        "label": "Smooth fillet corners",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 85013,
+   "te": 85013
+  },
+  {
+   "step": 17,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "ok"
+    }
+   },
+   "ok": true,
+   "ti": 85014,
+   "tmove": 85072,
+   "moves": 2,
+   "tdown": 86026,
+   "at": [
+    424,
+    93
+   ],
+   "atExact": [
+    424,
+    93
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "error",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 88029,
+   "te": 88029,
+   "shot": "hm1217-selhov-ps--t1-s17.png"
+  },
+  {
+   "step": 18,
+   "do": {
+    "do": "wait",
+    "until": "regenerated"
+   },
+   "ok": true,
+   "ti": 88261,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "error",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 92627,
+   "te": 92627
+  },
+  {
+   "step": 19,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500
+   },
+   "ok": true,
+   "ti": 92627,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "error",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 95945,
+   "te": 95945
+  },
+  {
+   "step": 20,
+   "do": {
+    "do": "key",
+    "key": "mod+z"
+   },
+   "ok": true,
+   "ti": 95946,
+   "pointer": {
+    "at": [
+     424,
+     93
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 95951,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": true
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 97825,
+   "te": 97825,
+   "shot": "hm1217-selhov-ps--t1-s20.png"
+  },
+  {
+   "step": 21,
+   "do": {
+    "do": "wait",
+    "until": "regenerated"
+   },
+   "ok": true,
+   "ti": 98079,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": true
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 102480,
+   "te": 102480
+  },
+  {
+   "step": 22,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500
+   },
+   "ok": true,
+   "ti": 102481,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": true
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 105802,
+   "te": 105802
+  },
+  {
+   "step": 23,
+   "do": {
+    "do": "key",
+    "key": "Escape"
+   },
+   "ok": true,
+   "ti": 105802,
+   "pointer": {
+    "at": [
+     424,
+     93
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 105808,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": true
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 109171,
+   "te": 109171,
+   "shot": "hm1217-selhov-ps--t1-s23.png"
+  },
+  {
+   "step": 24,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700
+   },
+   "ok": true,
+   "ti": 109415,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": true
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 111997,
+   "te": 111997
+  },
+  {
+   "step": 25,
+   "do": {
+    "do": "click",
+    "on": {
+     "empty": true
+    }
+   },
+   "ok": true,
+   "ti": 111997,
+   "tmove": 112034,
+   "moves": 2,
+   "tdown": 114647,
+   "at": [
+    1560,
+    960
+   ],
+   "atExact": [
+    1560,
+    960
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": true
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 116610,
+   "te": 116610,
+   "shot": "hm1217-selhov-ps--t1-s25.png"
+  },
+  {
+   "step": 26,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700
+   },
+   "ok": true,
+   "ti": 116858,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": true
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 119378,
+   "te": 119378
+  },
+  {
+   "step": 27,
+   "do": {
+    "do": "key",
+    "key": "shift+7"
+   },
+   "ok": true,
+   "ti": 119378,
+   "pointer": {
+    "at": [
+     1560,
+     960
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 119384,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": true
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 121254,
+   "te": 121254,
+   "shot": "hm1217-selhov-ps--t1-s27.png"
+  },
+  {
+   "step": 28,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200
+   },
+   "ok": true,
+   "ti": 121489,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": true
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 124540,
+   "te": 124540
+  },
+  {
+   "step": 29,
+   "do": {
+    "do": "key",
+    "key": "f"
+   },
+   "ok": true,
+   "ti": 124540,
+   "pointer": {
+    "at": [
+     1560,
+     960
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 124546,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": true
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 126417,
+   "te": 126417,
+   "shot": "hm1217-selhov-ps--t1-s29.png"
+  },
+  {
+   "step": 30,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500
+   },
+   "ok": true,
+   "ti": 126676,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": true
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 130001,
+   "te": 130001
+  },
+  {
+   "step": 31,
+   "do": {
+    "do": "hover",
+    "on": {
+     "empty": true
+    },
+    "ms": 1200
+   },
+   "ok": true,
+   "ti": 130002,
+   "tmove": 130037,
+   "moves": 1,
+   "at": [
+    1560,
+    960
+   ],
+   "atExact": [
+    1560,
+    960
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": true
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 132871,
+   "te": 132871,
+   "shot": "hm1217-selhov-ps--t1-s31.png"
+  },
+  {
+   "step": 32,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 300
+   },
+   "ok": true,
+   "ti": 133101,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": true
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.57735,
+      0.57735,
+      -0.57735
+     ],
+     "up": [
+      -0.408248,
+      0.408248,
+      0.816497
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      90,
+      -90,
+      90
+     ],
+     "width_mm": 485.654,
+     "height_mm": 257.196,
+     "mmPerPixel": 0.290289,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 135222,
+   "te": 135222
+  },
+  {
+   "step": 33,
    "do": {
     "do": "shot",
     "name": "base"
    },
    "ok": true,
-   "ti": 50729,
+   "ti": 135222,
    "shot": "/root/live2-scratch/l24/ev/shots/hm1217-selhov-ps--t1-base.png",
    "state": {
     "focus": {
@@ -698,7 +4607,7 @@
     "partsHeading": "Parts (1)",
     "undo": {
      "undo": false,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -732,11 +4641,11 @@
     },
     "measure": null
    },
-   "t": 52758,
-   "te": 52759
+   "t": 137282,
+   "te": 137282
   },
   {
-   "step": 8,
+   "step": 34,
    "do": {
     "do": "click",
     "on": {
@@ -748,13 +4657,13 @@
     }
    },
    "ok": true,
-   "ti": 52759,
-   "tmove": 52811,
+   "ti": 137282,
+   "tmove": 137342,
    "moves": 2,
    "hover": [
     "JHV"
    ],
-   "tdown": 55054,
+   "tdown": 139597,
    "at": [
     1156,
     533
@@ -810,7 +4719,7 @@
     "partsHeading": "Parts (1)",
     "undo": {
      "undo": false,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -853,19 +4762,19 @@
      "panel": null
     }
    },
-   "t": 57101,
-   "te": 57101,
-   "shot": "hm1217-selhov-ps--t1-s08.png"
+   "t": 141675,
+   "te": 141675,
+   "shot": "hm1217-selhov-ps--t1-s34.png"
   },
   {
-   "step": 9,
+   "step": 35,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 700
    },
    "ok": true,
-   "ti": 57316,
+   "ti": 141964,
    "state": {
     "focus": {
      "kind": "none"
@@ -913,7 +4822,7 @@
     "partsHeading": "Parts (1)",
     "undo": {
      "undo": false,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -956,11 +4865,11 @@
      "panel": null
     }
    },
-   "t": 59875,
-   "te": 59875
+   "t": 144509,
+   "te": 144510
   },
   {
-   "step": 10,
+   "step": 36,
    "do": {
     "do": "hover",
     "on": {
@@ -969,8 +4878,8 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 59876,
-   "tmove": 59907,
+   "ti": 144510,
+   "tmove": 144552,
    "moves": 1,
    "at": [
     1560,
@@ -1027,7 +4936,7 @@
     "partsHeading": "Parts (1)",
     "undo": {
      "undo": false,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -1070,19 +4979,19 @@
      "panel": null
     }
    },
-   "t": 63699,
-   "te": 63699,
-   "shot": "hm1217-selhov-ps--t1-s10.png"
+   "t": 148398,
+   "te": 148398,
+   "shot": "hm1217-selhov-ps--t1-s36.png"
   },
   {
-   "step": 11,
+   "step": 37,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 300
    },
    "ok": true,
-   "ti": 63907,
+   "ti": 148657,
    "state": {
     "focus": {
      "kind": "none"
@@ -1130,7 +5039,7 @@
     "partsHeading": "Parts (1)",
     "undo": {
      "undo": false,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -1173,17 +5082,17 @@
      "panel": null
     }
    },
-   "t": 66055,
-   "te": 66055
+   "t": 150808,
+   "te": 150808
   },
   {
-   "step": 12,
+   "step": 38,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/c267/js/selraw.js"
    },
    "ok": true,
-   "ti": 66055,
+   "ti": 150808,
    "js": {
     "sel": [
      {
@@ -1252,7 +5161,7 @@
     "partsHeading": "Parts (1)",
     "undo": {
      "undo": false,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -1295,18 +5204,18 @@
      "panel": null
     }
    },
-   "t": 67920,
-   "te": 67920,
-   "shot": "hm1217-selhov-ps--t1-s12.png"
+   "t": 152740,
+   "te": 152740,
+   "shot": "hm1217-selhov-ps--t1-s38.png"
   },
   {
-   "step": 13,
+   "step": 39,
    "do": {
     "do": "shot",
     "name": "sel"
    },
    "ok": true,
-   "ti": 68122,
+   "ti": 152997,
    "shot": "/root/live2-scratch/l24/ev/shots/hm1217-selhov-ps--t1-sel.png",
    "state": {
     "focus": {
@@ -1355,7 +5264,7 @@
     "partsHeading": "Parts (1)",
     "undo": {
      "undo": false,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -1398,11 +5307,11 @@
      "panel": null
     }
    },
-   "t": 70164,
-   "te": 70165
+   "t": 155020,
+   "te": 155020
   },
   {
-   "step": 14,
+   "step": 40,
    "do": {
     "do": "hover",
     "on": {
@@ -1415,8 +5324,8 @@
     "ms": 1000
    },
    "ok": true,
-   "ti": 70165,
-   "tmove": 70221,
+   "ti": 155020,
+   "tmove": 155066,
    "moves": 1,
    "hover": [
     "JHK"
@@ -1476,7 +5385,7 @@
     "partsHeading": "Parts (1)",
     "undo": {
      "undo": false,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -1519,20 +5428,20 @@
      "panel": null
     }
    },
-   "t": 74879,
-   "te": 74879,
-   "shot": "hm1217-selhov-ps--t1-s14.png"
+   "t": 159655,
+   "te": 159655,
+   "shot": "hm1217-selhov-ps--t1-s40.png"
   },
   {
-   "step": 15,
+   "step": 41,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/c242/js/hlog.js"
    },
    "ok": true,
-   "ti": 75104,
+   "ti": 159859,
    "js": {
-    "now": 65892.80000019073,
+    "now": 148617.5,
     "mv": [],
     "ch": [],
     "cur": "JHK|JHV|"
@@ -1584,7 +5493,7 @@
     "partsHeading": "Parts (1)",
     "undo": {
      "undo": false,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -1627,18 +5536,18 @@
      "panel": null
     }
    },
-   "t": 77085,
-   "te": 77085,
-   "shot": "hm1217-selhov-ps--t1-s15.png"
+   "t": 161696,
+   "te": 161696,
+   "shot": "hm1217-selhov-ps--t1-s41.png"
   },
   {
-   "step": 16,
+   "step": 42,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/c267/js/selraw.js"
    },
    "ok": true,
-   "ti": 77346,
+   "ti": 161896,
    "js": {
     "sel": [
      {
@@ -1724,7 +5633,7 @@
     "partsHeading": "Parts (1)",
     "undo": {
      "undo": false,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -1767,18 +5676,18 @@
      "panel": null
     }
    },
-   "t": 79252,
-   "te": 79252,
-   "shot": "hm1217-selhov-ps--t1-s16.png"
+   "t": 163782,
+   "te": 163782,
+   "shot": "hm1217-selhov-ps--t1-s42.png"
   },
   {
-   "step": 17,
+   "step": 43,
    "do": {
     "do": "shot",
     "name": "k1-ownerface-top"
    },
    "ok": true,
-   "ti": 79523,
+   "ti": 164064,
    "shot": "/root/live2-scratch/l24/ev/shots/hm1217-selhov-ps--t1-k1-ownerface-top.png",
    "state": {
     "focus": {
@@ -1827,7 +5736,7 @@
     "partsHeading": "Parts (1)",
     "undo": {
      "undo": false,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -1870,11 +5779,11 @@
      "panel": null
     }
    },
-   "t": 81591,
-   "te": 81591
+   "t": 166156,
+   "te": 166156
   },
   {
-   "step": 18,
+   "step": 44,
    "do": {
     "do": "hover",
     "on": {
@@ -1883,8 +5792,8 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 81591,
-   "tmove": 81623,
+   "ti": 166156,
+   "tmove": 166194,
    "moves": 1,
    "at": [
     1560,
@@ -1941,7 +5850,7 @@
     "partsHeading": "Parts (1)",
     "undo": {
      "undo": false,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -1984,19 +5893,19 @@
      "panel": null
     }
    },
-   "t": 85628,
-   "te": 85628,
-   "shot": "hm1217-selhov-ps--t1-s18.png"
+   "t": 171010,
+   "te": 171010,
+   "shot": "hm1217-selhov-ps--t1-s44.png"
   },
   {
-   "step": 19,
+   "step": 45,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 300
    },
    "ok": true,
-   "ti": 85862,
+   "ti": 171241,
    "state": {
     "focus": {
      "kind": "none"
@@ -2044,7 +5953,7 @@
     "partsHeading": "Parts (1)",
     "undo": {
      "undo": false,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -2087,11 +5996,11 @@
      "panel": null
     }
    },
-   "t": 88028,
-   "te": 88028
+   "t": 173374,
+   "te": 173374
   },
   {
-   "step": 20,
+   "step": 46,
    "do": {
     "do": "hover",
     "on": {
@@ -2104,8 +6013,8 @@
     "ms": 1000
    },
    "ok": true,
-   "ti": 88028,
-   "tmove": 88071,
+   "ti": 173375,
+   "tmove": 173418,
    "moves": 1,
    "hover": [
     "JHC"
@@ -2165,7 +6074,7 @@
     "partsHeading": "Parts (1)",
     "undo": {
      "undo": false,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -2208,89 +6117,101 @@
      "panel": null
     }
    },
-   "t": 92723,
-   "te": 92723,
-   "shot": "hm1217-selhov-ps--t1-s20.png"
+   "t": 178046,
+   "te": 178046,
+   "shot": "hm1217-selhov-ps--t1-s46.png"
   },
   {
-   "step": 21,
+   "step": 47,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/c242/js/hlog.js"
    },
    "ok": true,
-   "ti": 92948,
+   "ti": 178265,
    "js": {
-    "now": 83735.89999961853,
+    "now": 167023.19999980927,
     "mv": [
      [
-      79709.5999994278,
+      163027,
       1208.538818359375,
       610.0520629882812
      ],
      [
-      79725.89999961853,
+      163044,
       1201.5096435546875,
       603.0531005859375
      ],
      [
-      79743.19999980927,
+      163060.5999994278,
       1194.4803466796875,
       596.0541381835938
      ],
      [
-      79759.5,
+      163076.89999961853,
       1187.451171875,
       589.05517578125
      ],
      [
-      79776,
+      163093.0999994278,
       1180.421875,
       582.0562133789062
      ],
      [
-      79792.5999994278,
+      163111.79999923706,
       1173.3927001953125,
       575.0572509765625
      ],
      [
-      79810.5,
+      163127.29999923706,
       1166.363525390625,
       568.0582885742188
      ],
      [
-      79827.30000019073,
+      163144,
       1159.334228515625,
       561.059326171875
      ],
      [
-      79843.19999980927,
+      163160.29999923706,
       1152.3050537109375,
       554.0603637695312
      ],
      [
-      79860.0999994278,
+      163176.79999923706,
       1145.2757568359375,
       547.0614013671875
      ],
      [
-      79877.0999994278,
+      163196.5,
       1138.24658203125,
       540.0624389648438
      ],
      [
-      79893.5999994278,
+      163210.29999923706,
       1131.2174072265625,
       533.0634765625
      ]
     ],
     "ch": [
      [
-      72554.80000019073,
+      155113.79999923706,
       "|JHV|"
      ],
      [
-      79957,
+      155265.29999923706,
+      "JHZ|JHV|"
+     ],
+     [
+      155658.79999923706,
+      "JCC|JHV|"
+     ],
+     [
+      156114,
+      "|JHV|"
+     ],
+     [
+      163357.5,
       "JHC|JHV|"
      ]
     ],
@@ -2343,7 +6264,7 @@
     "partsHeading": "Parts (1)",
     "undo": {
      "undo": false,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -2386,18 +6307,18 @@
      "panel": null
     }
    },
-   "t": 94812,
-   "te": 94812,
-   "shot": "hm1217-selhov-ps--t1-s21.png"
+   "t": 180097,
+   "te": 180097,
+   "shot": "hm1217-selhov-ps--t1-s47.png"
   },
   {
-   "step": 22,
+   "step": 48,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/c267/js/selraw.js"
    },
    "ok": true,
-   "ti": 95052,
+   "ti": 180318,
    "js": {
     "sel": [
      {
@@ -2483,7 +6404,7 @@
     "partsHeading": "Parts (1)",
     "undo": {
      "undo": false,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -2526,18 +6447,18 @@
      "panel": null
     }
    },
-   "t": 96923,
-   "te": 96923,
-   "shot": "hm1217-selhov-ps--t1-s22.png"
+   "t": 182155,
+   "te": 182155,
+   "shot": "hm1217-selhov-ps--t1-s48.png"
   },
   {
-   "step": 23,
+   "step": 49,
    "do": {
     "do": "shot",
     "name": "k2-ownerface-front"
    },
    "ok": true,
-   "ti": 97141,
+   "ti": 182359,
    "shot": "/root/live2-scratch/l24/ev/shots/hm1217-selhov-ps--t1-k2-ownerface-front.png",
    "state": {
     "focus": {
@@ -2586,7 +6507,7 @@
     "partsHeading": "Parts (1)",
     "undo": {
      "undo": false,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -2629,11 +6550,11 @@
      "panel": null
     }
    },
-   "t": 99228,
-   "te": 99228
+   "t": 184389,
+   "te": 184389
   },
   {
-   "step": 24,
+   "step": 50,
    "do": {
     "do": "hover",
     "on": {
@@ -2642,8 +6563,8 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 99229,
-   "tmove": 99271,
+   "ti": 184390,
+   "tmove": 184439,
    "moves": 1,
    "at": [
     1560,
@@ -2700,7 +6621,7 @@
     "partsHeading": "Parts (1)",
     "undo": {
      "undo": false,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -2743,19 +6664,19 @@
      "panel": null
     }
    },
-   "t": 104000,
-   "te": 104001,
-   "shot": "hm1217-selhov-ps--t1-s24.png"
+   "t": 188571,
+   "te": 188571,
+   "shot": "hm1217-selhov-ps--t1-s50.png"
   },
   {
-   "step": 25,
+   "step": 51,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 300
    },
    "ok": true,
-   "ti": 104251,
+   "ti": 188774,
    "state": {
     "focus": {
      "kind": "none"
@@ -2803,7 +6724,7 @@
     "partsHeading": "Parts (1)",
     "undo": {
      "undo": false,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -2846,11 +6767,11 @@
      "panel": null
     }
    },
-   "t": 106421,
-   "te": 106421
+   "t": 190916,
+   "te": 190916
   },
   {
-   "step": 26,
+   "step": 52,
    "do": {
     "do": "hover",
     "on": {
@@ -2863,8 +6784,8 @@
     "ms": 1000
    },
    "ok": true,
-   "ti": 106421,
-   "tmove": 106459,
+   "ti": 190917,
+   "tmove": 190965,
    "moves": 1,
    "hover": [
     "JHM"
@@ -2924,7 +6845,7 @@
     "partsHeading": "Parts (1)",
     "undo": {
      "undo": false,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -2967,117 +6888,89 @@
      "panel": null
     }
    },
-   "t": 111041,
-   "te": 111041,
-   "shot": "hm1217-selhov-ps--t1-s26.png"
+   "t": 195490,
+   "te": 195490,
+   "shot": "hm1217-selhov-ps--t1-s52.png"
   },
   {
-   "step": 27,
+   "step": 53,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/c242/js/hlog.js"
    },
    "ok": true,
-   "ti": 111272,
+   "ti": 195722,
    "js": {
-    "now": 102061,
+    "now": 184479,
     "mv": [
      [
-      98008.5999994278,
+      180476,
       1253.2806396484375,
       626.8042602539062
      ],
      [
-      98025.39999961853,
+      180492.89999961853,
       1246.61279296875,
       619.5608520507812
      ],
      [
-      98041.69999980927,
+      180510.39999961853,
       1239.945068359375,
       612.3174438476562
      ],
      [
-      98058.69999980927,
+      180526,
       1233.2772216796875,
       605.0740966796875
      ],
      [
-      98075.0999994278,
+      180544.79999923706,
       1226.609375,
       597.8306884765625
      ],
      [
-      98091.5999994278,
+      180559.5999994278,
       1219.941650390625,
       590.5872802734375
      ],
      [
-      98108.39999961853,
+      180576.19999980927,
       1213.2738037109375,
       583.3439331054688
      ],
      [
-      98126.0999994278,
+      180592.0999994278,
       1206.60595703125,
       576.1005249023438
      ],
      [
-      98143,
+      180609.5,
       1199.9381103515625,
       568.8571166992188
      ],
      [
-      98158.5,
+      180625.5,
       1193.2703857421875,
       561.61376953125
      ],
      [
-      98175.5,
+      180642.5,
       1186.6025390625,
       554.370361328125
      ],
      [
-      98192.5999994278,
+      180659.39999961853,
       1179.9346923828125,
       547.126953125
      ]
     ],
     "ch": [
      [
-      90121.5,
+      173252.79999923706,
       "|JHV|"
      ],
      [
-      90246.19999980927,
-      "JHR|JHV|"
-     ],
-     [
-      90390.30000019073,
-      "JHI|JHV|"
-     ],
-     [
-      90518,
-      "|JHV|"
-     ],
-     [
-      90601.80000019073,
-      "JDC|JHV|"
-     ],
-     [
-      90969.5,
-      "|JHV|"
-     ],
-     [
-      91068.69999980927,
-      "JCC|JHV|"
-     ],
-     [
-      91156.69999980927,
-      "|JHV|"
-     ],
-     [
-      98324.89999961853,
+      180732.69999980927,
       "JHM|JHV|"
      ]
     ],
@@ -3130,7 +7023,7 @@
     "partsHeading": "Parts (1)",
     "undo": {
      "undo": false,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -3173,18 +7066,18 @@
      "panel": null
     }
    },
-   "t": 113158,
-   "te": 113158,
-   "shot": "hm1217-selhov-ps--t1-s27.png"
+   "t": 197601,
+   "te": 197601,
+   "shot": "hm1217-selhov-ps--t1-s53.png"
   },
   {
-   "step": 28,
+   "step": 54,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/c267/js/selraw.js"
    },
    "ok": true,
-   "ti": 113375,
+   "ti": 197890,
    "js": {
     "sel": [
      {
@@ -3270,7 +7163,7 @@
     "partsHeading": "Parts (1)",
     "undo": {
      "undo": false,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -3313,18 +7206,18 @@
      "panel": null
     }
    },
-   "t": 115253,
-   "te": 115253,
-   "shot": "hm1217-selhov-ps--t1-s28.png"
+   "t": 199730,
+   "te": 199730,
+   "shot": "hm1217-selhov-ps--t1-s54.png"
   },
   {
-   "step": 29,
+   "step": 55,
    "do": {
     "do": "shot",
     "name": "k3-endvertex"
    },
    "ok": true,
-   "ti": 115476,
+   "ti": 199960,
    "shot": "/root/live2-scratch/l24/ev/shots/hm1217-selhov-ps--t1-k3-endvertex.png",
    "state": {
     "focus": {
@@ -3373,7 +7266,7 @@
     "partsHeading": "Parts (1)",
     "undo": {
      "undo": false,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -3416,11 +7309,11 @@
      "panel": null
     }
    },
-   "t": 117546,
-   "te": 117546
+   "t": 201949,
+   "te": 201949
   },
   {
-   "step": 30,
+   "step": 56,
    "do": {
     "do": "hover",
     "on": {
@@ -3429,8 +7322,8 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 117546,
-   "tmove": 117580,
+   "ti": 201949,
+   "tmove": 201980,
    "moves": 1,
    "at": [
     1560,
@@ -3487,7 +7380,7 @@
     "partsHeading": "Parts (1)",
     "undo": {
      "undo": false,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -3530,19 +7423,19 @@
      "panel": null
     }
    },
-   "t": 121987,
-   "te": 121987,
-   "shot": "hm1217-selhov-ps--t1-s30.png"
+   "t": 206307,
+   "te": 206307,
+   "shot": "hm1217-selhov-ps--t1-s56.png"
   },
   {
-   "step": 31,
+   "step": 57,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 300
    },
    "ok": true,
-   "ti": 122195,
+   "ti": 206579,
    "state": {
     "focus": {
      "kind": "none"
@@ -3590,7 +7483,7 @@
     "partsHeading": "Parts (1)",
     "undo": {
      "undo": false,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -3633,11 +7526,11 @@
      "panel": null
     }
    },
-   "t": 124403,
-   "te": 124403
+   "t": 208754,
+   "te": 208754
   },
   {
-   "step": 32,
+   "step": 58,
    "do": {
     "do": "hover",
     "on": {
@@ -3650,8 +7543,8 @@
     "ms": 1000
    },
    "ok": true,
-   "ti": 124403,
-   "tmove": 124436,
+   "ti": 208755,
+   "tmove": 208799,
    "moves": 1,
    "hover": [
     "JHd"
@@ -3711,7 +7604,7 @@
     "partsHeading": "Parts (1)",
     "undo": {
      "undo": false,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -3754,105 +7647,105 @@
      "panel": null
     }
    },
-   "t": 129035,
-   "te": 129035,
-   "shot": "hm1217-selhov-ps--t1-s32.png"
+   "t": 213376,
+   "te": 213376,
+   "shot": "hm1217-selhov-ps--t1-s58.png"
   },
   {
-   "step": 33,
+   "step": 59,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/c242/js/hlog.js"
    },
    "ok": true,
-   "ti": 129278,
+   "ti": 213609,
    "js": {
-    "now": 120066.19999980927,
+    "now": 202366.19999980927,
     "mv": [
      [
-      115991.89999961853,
+      198326,
       1283.9512939453125,
       611.2755126953125
      ],
      [
-      116008.0999994278,
+      198343.69999980927,
       1277.81689453125,
       603.5260620117188
      ],
      [
-      116024.39999961853,
+      198359.39999961853,
       1271.6824951171875,
       595.7766723632812
      ],
      [
-      116040.69999980927,
+      198376.89999961853,
       1265.548095703125,
       588.0272216796875
      ],
      [
-      116058.19999980927,
+      198392.89999961853,
       1259.4136962890625,
       580.2777709960938
      ],
      [
-      116075,
+      198409.5999994278,
       1253.279296875,
       572.5283203125
      ],
      [
-      116091.0999994278,
+      198425.5,
       1247.144775390625,
       564.7789306640625
      ],
      [
-      116107.30000019073,
+      198442.69999980927,
       1241.0103759765625,
       557.0294799804688
      ],
      [
-      116124.5999994278,
+      198459.69999980927,
       1234.8759765625,
       549.280029296875
      ],
      [
-      116141,
+      198476.89999961853,
       1228.7415771484375,
       541.5306396484375
      ],
      [
-      116158.30000019073,
+      198494,
       1222.607177734375,
       533.7811889648438
      ],
      [
-      116175.5,
+      198527.69999980927,
       1216.4727783203125,
       526.03173828125
      ]
     ],
     "ch": [
      [
-      108383.0999994278,
+      190754.29999923706,
       "JHO|JHV|"
      ],
      [
-      108484.89999961853,
+      190845.39999961853,
       "|JHV|"
      ],
      [
-      108579.5999994278,
+      190930.89999961853,
       "JHZ|JHV|"
      ],
      [
-      108678.80000019073,
+      191030.0999994278,
       "JCC|JHV|"
      ],
      [
-      108989.69999980927,
+      191341.5999994278,
       "|JHV|"
      ],
      [
-      116288.69999980927,
+      198673.0999994278,
       "JHd|JHV|"
      ]
     ],
@@ -3905,7 +7798,7 @@
     "partsHeading": "Parts (1)",
     "undo": {
      "undo": false,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -3948,18 +7841,18 @@
      "panel": null
     }
    },
-   "t": 131156,
-   "te": 131156,
-   "shot": "hm1217-selhov-ps--t1-s33.png"
+   "t": 215448,
+   "te": 215448,
+   "shot": "hm1217-selhov-ps--t1-s59.png"
   },
   {
-   "step": 34,
+   "step": 60,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/c267/js/selraw.js"
    },
    "ok": true,
-   "ti": 131361,
+   "ti": 215709,
    "js": {
     "sel": [
      {
@@ -4045,7 +7938,7 @@
     "partsHeading": "Parts (1)",
     "undo": {
      "undo": false,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -4088,18 +7981,18 @@
      "panel": null
     }
    },
-   "t": 133248,
-   "te": 133248,
-   "shot": "hm1217-selhov-ps--t1-s34.png"
+   "t": 217569,
+   "te": 217569,
+   "shot": "hm1217-selhov-ps--t1-s60.png"
   },
   {
-   "step": 35,
+   "step": 61,
    "do": {
     "do": "shot",
     "name": "k4-otheredge"
    },
    "ok": true,
-   "ti": 133480,
+   "ti": 217818,
    "shot": "/root/live2-scratch/l24/ev/shots/hm1217-selhov-ps--t1-k4-otheredge.png",
    "state": {
     "focus": {
@@ -4148,7 +8041,7 @@
     "partsHeading": "Parts (1)",
     "undo": {
      "undo": false,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -4191,11 +8084,11 @@
      "panel": null
     }
    },
-   "t": 135544,
-   "te": 135544
+   "t": 219861,
+   "te": 219861
   },
   {
-   "step": 36,
+   "step": 62,
    "do": {
     "do": "hover",
     "on": {
@@ -4204,8 +8097,8 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 135545,
-   "tmove": 135585,
+   "ti": 219861,
+   "tmove": 219897,
    "moves": 1,
    "at": [
     1560,
@@ -4262,7 +8155,7 @@
     "partsHeading": "Parts (1)",
     "undo": {
      "undo": false,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -4305,19 +8198,19 @@
      "panel": null
     }
    },
-   "t": 140517,
-   "te": 140517,
-   "shot": "hm1217-selhov-ps--t1-s36.png"
+   "t": 224539,
+   "te": 224539,
+   "shot": "hm1217-selhov-ps--t1-s62.png"
   },
   {
-   "step": 37,
+   "step": 63,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 300
    },
    "ok": true,
-   "ti": 140756,
+   "ti": 224764,
    "state": {
     "focus": {
      "kind": "none"
@@ -4365,7 +8258,7 @@
     "partsHeading": "Parts (1)",
     "undo": {
      "undo": false,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -4408,11 +8301,11 @@
      "panel": null
     }
    },
-   "t": 142960,
-   "te": 142960
+   "t": 226919,
+   "te": 226919
   },
   {
-   "step": 38,
+   "step": 64,
    "do": {
     "do": "hover",
     "on": {
@@ -4425,8 +8318,8 @@
     "ms": 1000
    },
    "ok": true,
-   "ti": 142960,
-   "tmove": 143005,
+   "ti": 226919,
+   "tmove": 226966,
    "moves": 1,
    "hover": [
     "JHO"
@@ -4486,7 +8379,7 @@
     "partsHeading": "Parts (1)",
     "undo": {
      "undo": false,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -4529,109 +8422,109 @@
      "panel": null
     }
    },
-   "t": 147593,
-   "te": 147593,
-   "shot": "hm1217-selhov-ps--t1-s38.png"
+   "t": 231567,
+   "te": 231567,
+   "shot": "hm1217-selhov-ps--t1-s64.png"
   },
   {
-   "step": 39,
+   "step": 65,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/c242/js/hlog.js"
    },
    "ok": true,
-   "ti": 147812,
+   "ti": 231851,
    "js": {
-    "now": 138599.89999961853,
+    "now": 220611.29999923706,
     "mv": [
      [
-      134541.5,
+      216458.69999980927,
       1285.17822265625,
       624.076171875
      ],
      [
-      134557.89999961853,
+      216474.79999923706,
       1278.9322509765625,
       616.4415283203125
      ],
      [
-      134575.5999994278,
+      216495.29999923706,
       1272.686279296875,
       608.8069458007812
      ],
      [
-      134591.5,
+      216510.69999980927,
       1266.4403076171875,
       601.1723022460938
      ],
      [
-      134609.39999961853,
+      216524.79999923706,
       1260.1944580078125,
       593.5376586914062
      ],
      [
-      134624.80000019073,
+      216541.79999923706,
       1253.948486328125,
       585.9030151367188
      ],
      [
-      134643.39999961853,
+      216558.5999994278,
       1247.7025146484375,
       578.2683715820312
      ],
      [
-      134658,
+      216575.5,
       1241.45654296875,
       570.6337890625
      ],
      [
-      134673.89999961853,
+      216591.79999923706,
       1235.2105712890625,
       562.9991455078125
      ],
      [
-      134691,
+      216608.69999980927,
       1228.964599609375,
       555.364501953125
      ],
      [
-      134708.89999961853,
+      216624.5999994278,
       1222.71875,
       547.7298583984375
      ],
      [
-      134724.39999961853,
+      216641.0999994278,
       1216.4727783203125,
       540.09521484375
      ]
     ],
     "ch": [
      [
-      126563.19999980927,
+      208793,
       "|JHV|"
      ],
      [
-      126761.5999994278,
+      208898.79999923706,
       "JHZ|JHV|"
      ],
      [
-      126924.39999961853,
+      209008.5,
       "JCC|JHV|"
      ],
      [
-      127322.30000019073,
+      209355,
       "|JHV|"
      ],
      [
-      127431.5999994278,
+      209476.0999994278,
       "JDC|JHV|"
      ],
      [
-      127522.80000019073,
+      209578.5,
       "|JHV|"
      ],
      [
-      134854.5999994278,
+      216772.29999923706,
       "JHO|JHV|"
      ]
     ],
@@ -4684,7 +8577,7 @@
     "partsHeading": "Parts (1)",
     "undo": {
      "undo": false,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -4727,18 +8620,18 @@
      "panel": null
     }
    },
-   "t": 149684,
-   "te": 149684,
-   "shot": "hm1217-selhov-ps--t1-s39.png"
+   "t": 233732,
+   "te": 233732,
+   "shot": "hm1217-selhov-ps--t1-s65.png"
   },
   {
-   "step": 40,
+   "step": 66,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/c267/js/selraw.js"
    },
    "ok": true,
-   "ti": 149892,
+   "ti": 233961,
    "js": {
     "sel": [
      {
@@ -4824,7 +8717,7 @@
     "partsHeading": "Parts (1)",
     "undo": {
      "undo": false,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -4867,18 +8760,18 @@
      "panel": null
     }
    },
-   "t": 151728,
-   "te": 151728,
-   "shot": "hm1217-selhov-ps--t1-s40.png"
+   "t": 235982,
+   "te": 235982,
+   "shot": "hm1217-selhov-ps--t1-s66.png"
   },
   {
-   "step": 41,
+   "step": 67,
    "do": {
     "do": "shot",
     "name": "k5-otherface-right"
    },
    "ok": true,
-   "ti": 151926,
+   "ti": 236278,
    "shot": "/root/live2-scratch/l24/ev/shots/hm1217-selhov-ps--t1-k5-otherface-right.png",
    "state": {
     "focus": {
@@ -4927,7 +8820,7 @@
     "partsHeading": "Parts (1)",
     "undo": {
      "undo": false,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -4970,11 +8863,11 @@
      "panel": null
     }
    },
-   "t": 153971,
-   "te": 153971
+   "t": 238409,
+   "te": 238409
   },
   {
-   "step": 42,
+   "step": 68,
    "do": {
     "do": "hover",
     "on": {
@@ -4983,8 +8876,8 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 153972,
-   "tmove": 154006,
+   "ti": 238410,
+   "tmove": 238446,
    "moves": 1,
    "at": [
     1560,
@@ -5041,7 +8934,7 @@
     "partsHeading": "Parts (1)",
     "undo": {
      "undo": false,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -5084,19 +8977,19 @@
      "panel": null
     }
    },
-   "t": 158221,
-   "te": 158221,
-   "shot": "hm1217-selhov-ps--t1-s42.png"
+   "t": 242843,
+   "te": 242843,
+   "shot": "hm1217-selhov-ps--t1-s68.png"
   },
   {
-   "step": 43,
+   "step": 69,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 300
    },
    "ok": true,
-   "ti": 158448,
+   "ti": 243118,
    "state": {
     "focus": {
      "kind": "none"
@@ -5144,7 +9037,7 @@
     "partsHeading": "Parts (1)",
     "undo": {
      "undo": false,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -5187,11 +9080,11 @@
      "panel": null
     }
    },
-   "t": 160647,
-   "te": 160648
+   "t": 245273,
+   "te": 245273
   },
   {
-   "step": 44,
+   "step": 70,
    "do": {
     "do": "hover",
     "on": {
@@ -5204,8 +9097,8 @@
     "ms": 1000
    },
    "ok": true,
-   "ti": 160648,
-   "tmove": 160692,
+   "ti": 245274,
+   "tmove": 245319,
    "moves": 1,
    "hover": [
     "JHV"
@@ -5265,7 +9158,7 @@
     "partsHeading": "Parts (1)",
     "undo": {
      "undo": false,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -5308,97 +9201,97 @@
      "panel": null
     }
    },
-   "t": 165404,
-   "te": 165404,
-   "shot": "hm1217-selhov-ps--t1-s44.png"
+   "t": 250067,
+   "te": 250067,
+   "shot": "hm1217-selhov-ps--t1-s70.png"
   },
   {
-   "step": 45,
+   "step": 71,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/c242/js/hlog.js"
    },
    "ok": true,
-   "ti": 165617,
+   "ti": 250346,
    "js": {
-    "now": 156403.80000019073,
+    "now": 239105.5999994278,
     "mv": [
      [
-      152390.5,
+      235008.79999923706,
       1183.544189453125,
       581.947265625
      ],
      [
-      152406.39999961853,
+      235024.29999923706,
       1176.57275390625,
       574.9462890625
      ],
      [
-      152424.0999994278,
+      235040.89999961853,
       1169.601318359375,
       567.9453125
      ],
      [
-      152440.89999961853,
+      235057.5,
       1162.6298828125,
       560.9443359375
      ],
      [
-      152457.30000019073,
+      235073.79999923706,
       1155.6585693359375,
       553.943359375
      ],
      [
-      152472.5,
+      235090.89999961853,
       1148.6871337890625,
       546.9423828125
      ],
      [
-      152489.80000019073,
+      235106.79999923706,
       1141.7156982421875,
       539.94140625
      ],
      [
-      152506.39999961853,
+      235123.89999961853,
       1134.7442626953125,
       532.9404296875
      ],
      [
-      152524.5999994278,
+      235141.5999994278,
       1127.77294921875,
       525.939453125
      ],
      [
-      152540.80000019073,
+      235158.19999980927,
       1120.801513671875,
       518.9384765625
      ],
      [
-      152557.69999980927,
+      235174.19999980927,
       1113.830078125,
       511.9375
      ],
      [
-      152574.39999961853,
+      235191.69999980927,
       1106.858642578125,
       504.9365234375
      ]
     ],
     "ch": [
      [
-      144825.80000019073,
+      227231.5,
       "JHZ|JHV|"
      ],
      [
-      144955.0999994278,
+      227397.5999994278,
       "JCC|JHV|"
      ],
      [
-      145297.89999961853,
+      227803.39999961853,
       "|JHV|"
      ],
      [
-      152671,
+      235312.5,
       "JHV|JHV|"
      ]
     ],
@@ -5451,7 +9344,7 @@
     "partsHeading": "Parts (1)",
     "undo": {
      "undo": false,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -5494,18 +9387,18 @@
      "panel": null
     }
    },
-   "t": 167493,
-   "te": 167493,
-   "shot": "hm1217-selhov-ps--t1-s45.png"
+   "t": 252204,
+   "te": 252204,
+   "shot": "hm1217-selhov-ps--t1-s71.png"
   },
   {
-   "step": 46,
+   "step": 72,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/c267/js/selraw.js"
    },
    "ok": true,
-   "ti": 167731,
+   "ti": 252470,
    "js": {
     "sel": [
      {
@@ -5591,7 +9484,7 @@
     "partsHeading": "Parts (1)",
     "undo": {
      "undo": false,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -5634,18 +9527,18 @@
      "panel": null
     }
    },
-   "t": 169574,
-   "te": 169574,
-   "shot": "hm1217-selhov-ps--t1-s46.png"
+   "t": 254364,
+   "te": 254364,
+   "shot": "hm1217-selhov-ps--t1-s72.png"
   },
   {
-   "step": 47,
+   "step": 73,
    "do": {
     "do": "shot",
     "name": "k6-seledge-self"
    },
    "ok": true,
-   "ti": 169771,
+   "ti": 254627,
    "shot": "/root/live2-scratch/l24/ev/shots/hm1217-selhov-ps--t1-k6-seledge-self.png",
    "state": {
     "focus": {
@@ -5694,7 +9587,7 @@
     "partsHeading": "Parts (1)",
     "undo": {
      "undo": false,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -5737,11 +9630,11 @@
      "panel": null
     }
    },
-   "t": 171784,
-   "te": 171784
+   "t": 256752,
+   "te": 256752
   },
   {
-   "step": 48,
+   "step": 74,
    "do": {
     "do": "hover",
     "on": {
@@ -5750,8 +9643,8 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 171784,
-   "tmove": 171814,
+   "ti": 256752,
+   "tmove": 256796,
    "moves": 1,
    "at": [
     1560,
@@ -5808,7 +9701,7 @@
     "partsHeading": "Parts (1)",
     "undo": {
      "undo": false,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -5851,19 +9744,19 @@
      "panel": null
     }
    },
-   "t": 176166,
-   "te": 176166,
-   "shot": "hm1217-selhov-ps--t1-s48.png"
+   "t": 262438,
+   "te": 262438,
+   "shot": "hm1217-selhov-ps--t1-s74.png"
   },
   {
-   "step": 49,
+   "step": 75,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 300
    },
    "ok": true,
-   "ti": 176367,
+   "ti": 262726,
    "state": {
     "focus": {
      "kind": "none"
@@ -5911,7 +9804,7 @@
     "partsHeading": "Parts (1)",
     "undo": {
      "undo": false,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -5954,11 +9847,11 @@
      "panel": null
     }
    },
-   "t": 178536,
-   "te": 178536
+   "t": 264881,
+   "te": 264881
   },
   {
-   "step": 50,
+   "step": 76,
    "do": {
     "do": "click",
     "on": {
@@ -5966,10 +9859,10 @@
     }
    },
    "ok": true,
-   "ti": 178536,
-   "tmove": 178575,
+   "ti": 264881,
+   "tmove": 264928,
    "moves": 2,
-   "tdown": 181331,
+   "tdown": 267740,
    "at": [
     411,
     58
@@ -6030,7 +9923,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "4.5 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -6114,7 +10007,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "4.5 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -6237,19 +10130,19 @@
     },
     "measure": null
    },
-   "t": 184059,
-   "te": 184059,
-   "shot": "hm1217-selhov-ps--t1-s50.png"
+   "t": 269997,
+   "te": 269997,
+   "shot": "hm1217-selhov-ps--t1-s76.png"
   },
   {
-   "step": 51,
+   "step": 77,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 2000
    },
    "ok": true,
-   "ti": 184276,
+   "ti": 270248,
    "state": {
     "focus": {
      "kind": "field",
@@ -6302,7 +10195,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "4.5 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -6386,7 +10279,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "4.5 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -6509,17 +10402,17 @@
     },
     "measure": null
    },
-   "t": 188164,
-   "te": 188164
+   "t": 274090,
+   "te": 274090
   },
   {
-   "step": 52,
+   "step": 78,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/c267/js/selraw.js"
    },
    "ok": true,
-   "ti": 188164,
+   "ti": 274090,
    "js": {
     "sel": [
      {
@@ -6593,7 +10486,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "4.5 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -6677,7 +10570,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "4.5 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -6800,18 +10693,18 @@
     },
     "measure": null
    },
-   "t": 190072,
-   "te": 190073,
-   "shot": "hm1217-selhov-ps--t1-s52.png"
+   "t": 275947,
+   "te": 275947,
+   "shot": "hm1217-selhov-ps--t1-s78.png"
   },
   {
-   "step": 53,
+   "step": 79,
    "do": {
     "do": "shot",
     "name": "f0-fillet-open"
    },
    "ok": true,
-   "ti": 190353,
+   "ti": 276241,
    "shot": "/root/live2-scratch/l24/ev/shots/hm1217-selhov-ps--t1-f0-fillet-open.png",
    "state": {
     "focus": {
@@ -6865,7 +10758,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "4.5 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -6949,7 +10842,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "4.5 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -7072,11 +10965,11 @@
     },
     "measure": null
    },
-   "t": 192453,
-   "te": 192453
+   "t": 278356,
+   "te": 278356
   },
   {
-   "step": 54,
+   "step": 80,
    "do": {
     "do": "hover",
     "on": {
@@ -7089,8 +10982,8 @@
     "ms": 1000
    },
    "ok": true,
-   "ti": 192453,
-   "tmove": 192523,
+   "ti": 278357,
+   "tmove": 278396,
    "moves": 1,
    "hover": [
     "JHV"
@@ -7155,7 +11048,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "4.5 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -7239,7 +11132,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "4.5 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -7362,101 +11255,117 @@
     },
     "measure": null
    },
-   "t": 197757,
-   "te": 197757,
-   "shot": "hm1217-selhov-ps--t1-s54.png"
+   "t": 283528,
+   "te": 283528,
+   "shot": "hm1217-selhov-ps--t1-s80.png"
   },
   {
-   "step": 55,
+   "step": 81,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/c242/js/hlog.js"
    },
    "ok": true,
-   "ti": 198062,
+   "ti": 283875,
    "js": {
-    "now": 188850.19999980927,
+    "now": 272632.5999994278,
     "mv": [
      [
-      184639,
+      268439.89999961853,
       1014.572265625,
       445.7039489746094
      ],
      [
-      184655.19999980927,
+      268457,
       1022.9619140625,
       451.0887451171875
      ],
      [
-      184672.0999994278,
+      268473.89999961853,
       1031.3515625,
       456.4735107421875
      ],
      [
-      184688.5999994278,
+      268489.89999961853,
       1039.7413330078125,
       461.8582763671875
      ],
      [
-      184705.80000019073,
+      268506.69999980927,
       1048.1309814453125,
       467.2430725097656
      ],
      [
-      184721.30000019073,
+      268522.5,
       1056.5206298828125,
       472.6278381347656
      ],
      [
-      184739,
+      268539.5,
       1064.9102783203125,
       478.01263427734375
      ],
      [
-      184756.69999980927,
+      268557.39999961853,
       1073.2999267578125,
       483.39739990234375
      ],
      [
-      184772.5,
+      268573.5999994278,
       1081.689697265625,
       488.78216552734375
      ],
      [
-      184788.5,
+      268589.19999980927,
       1090.079345703125,
       494.1669616699219
      ],
      [
-      184806,
+      268606.89999961853,
       1098.468994140625,
       499.5517272949219
      ],
      [
-      184822.0999994278,
+      268623.5999994278,
       1106.858642578125,
       504.9365234375
      ]
     ],
     "ch": [
      [
-      162786.69999980927,
+      245779.5999994278,
       "|JHV|"
      ],
      [
-      162871.80000019073,
+      245885.69999980927,
       "JHC|JHV|"
      ],
      [
-      162981.80000019073,
+      246041.5,
       "JHR|JHV|"
      ],
      [
-      163120.80000019073,
+      246262.19999980927,
       "|JHV|"
      ],
      [
-      184956.0999994278,
+      246553,
+      "JDC|JHV|"
+     ],
+     [
+      247024.5999994278,
+      "|JHV|"
+     ],
+     [
+      247165.5,
+      "JCC|JHV|"
+     ],
+     [
+      247295.69999980927,
+      "|JHV|"
+     ],
+     [
+      268788.79999923706,
       "JHV|JHV|"
      ]
     ],
@@ -7514,7 +11423,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "4.5 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -7598,7 +11507,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "4.5 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -7721,18 +11630,18 @@
     },
     "measure": null
    },
-   "t": 199972,
-   "te": 199972,
-   "shot": "hm1217-selhov-ps--t1-s55.png"
+   "t": 285751,
+   "te": 285751,
+   "shot": "hm1217-selhov-ps--t1-s81.png"
   },
   {
-   "step": 56,
+   "step": 82,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/c267/js/selraw.js"
    },
    "ok": true,
-   "ti": 200225,
+   "ti": 286030,
    "js": {
     "sel": [
      {
@@ -7823,7 +11732,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "4.5 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -7907,7 +11816,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "4.5 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -8030,18 +11939,18 @@
     },
     "measure": null
    },
-   "t": 202157,
-   "te": 202157,
-   "shot": "hm1217-selhov-ps--t1-s56.png"
+   "t": 287917,
+   "te": 287917,
+   "shot": "hm1217-selhov-ps--t1-s82.png"
   },
   {
-   "step": 57,
+   "step": 83,
    "do": {
     "do": "shot",
     "name": "f1-picked-edge"
    },
    "ok": true,
-   "ti": 202399,
+   "ti": 288185,
    "shot": "/root/live2-scratch/l24/ev/shots/hm1217-selhov-ps--t1-f1-picked-edge.png",
    "state": {
     "focus": {
@@ -8095,7 +12004,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "4.5 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -8179,7 +12088,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "4.5 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -8302,11 +12211,11 @@
     },
     "measure": null
    },
-   "t": 204473,
-   "te": 204473
+   "t": 290311,
+   "te": 290311
   },
   {
-   "step": 58,
+   "step": 84,
    "do": {
     "do": "hover",
     "on": {
@@ -8315,8 +12224,8 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 204473,
-   "tmove": 204504,
+   "ti": 290311,
+   "tmove": 290349,
    "moves": 1,
    "at": [
     1560,
@@ -8378,7 +12287,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "4.5 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -8462,7 +12371,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "4.5 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -8585,19 +12494,19 @@
     },
     "measure": null
    },
-   "t": 208567,
-   "te": 208567,
-   "shot": "hm1217-selhov-ps--t1-s58.png"
+   "t": 294717,
+   "te": 294717,
+   "shot": "hm1217-selhov-ps--t1-s84.png"
   },
   {
-   "step": 59,
+   "step": 85,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 300
    },
    "ok": true,
-   "ti": 208820,
+   "ti": 295034,
    "state": {
     "focus": {
      "kind": "field",
@@ -8650,7 +12559,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "4.5 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -8734,7 +12643,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "4.5 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -8857,11 +12766,11 @@
     },
     "measure": null
    },
-   "t": 210981,
-   "te": 210981
+   "t": 297313,
+   "te": 297313
   },
   {
-   "step": 60,
+   "step": 86,
    "do": {
     "do": "hover",
     "on": {
@@ -8874,8 +12783,8 @@
     "ms": 1000
    },
    "ok": true,
-   "ti": 210981,
-   "tmove": 211017,
+   "ti": 297314,
+   "tmove": 297369,
    "moves": 1,
    "hover": [
     "JHK"
@@ -8940,7 +12849,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "4.5 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -9024,7 +12933,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "4.5 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -9147,89 +13056,89 @@
     },
     "measure": null
    },
-   "t": 215677,
-   "te": 215677,
-   "shot": "hm1217-selhov-ps--t1-s60.png"
+   "t": 302236,
+   "te": 302236,
+   "shot": "hm1217-selhov-ps--t1-s86.png"
   },
   {
-   "step": 61,
+   "step": 87,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/c242/js/hlog.js"
    },
    "ok": true,
-   "ti": 215981,
+   "ti": 302631,
    "js": {
-    "now": 206771.5999994278,
+    "now": 291393.29999923706,
     "mv": [
      [
-      202638.89999961853,
+      287108.69999980927,
       1238.488037109375,
       581.2333984375
      ],
      [
-      202654.5999994278,
+      287123.0999994278,
       1232.0577392578125,
       573.6580810546875
      ],
      [
-      202670.69999980927,
+      287140,
       1225.6275634765625,
       566.082763671875
      ],
      [
-      202688,
+      287156,
       1219.197265625,
       558.5074462890625
      ],
      [
-      202704.5,
+      287174.19999980927,
       1212.76708984375,
       550.9320678710938
      ],
      [
-      202721.39999961853,
+      287190.29999923706,
       1206.3367919921875,
       543.3567504882812
      ],
      [
-      202738.19999980927,
+      287206.69999980927,
       1199.9066162109375,
       535.7814331054688
      ],
      [
-      202754.69999980927,
+      287222.39999961853,
       1193.476318359375,
       528.2061157226562
      ],
      [
-      202771.39999961853,
+      287239.19999980927,
       1187.046142578125,
       520.6307373046875
      ],
      [
-      202788.39999961853,
+      287255.5999994278,
       1180.6158447265625,
       513.055419921875
      ],
      [
-      202805.0999994278,
+      287272.19999980927,
       1174.1856689453125,
       505.4801025390625
      ],
      [
-      202820.80000019073,
+      287289.19999980927,
       1167.75537109375,
       497.9047546386719
      ]
     ],
     "ch": [
      [
-      195381,
+      279203.5999994278,
       "|JHV|"
      ],
      [
-      202893.19999980927,
+      287388,
       "JHK|JHV|"
      ]
     ],
@@ -9287,7 +13196,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "4.5 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -9371,7 +13280,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "4.5 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -9494,18 +13403,18 @@
     },
     "measure": null
    },
-   "t": 217852,
-   "te": 217852,
-   "shot": "hm1217-selhov-ps--t1-s61.png"
+   "t": 304485,
+   "te": 304485,
+   "shot": "hm1217-selhov-ps--t1-s87.png"
   },
   {
-   "step": 62,
+   "step": 88,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/c267/js/selraw.js"
    },
    "ok": true,
-   "ti": 218101,
+   "ti": 304725,
    "js": {
     "sel": [
      {
@@ -9596,7 +13505,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "4.5 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -9680,7 +13589,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "4.5 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -9803,18 +13712,18 @@
     },
     "measure": null
    },
-   "t": 219982,
-   "te": 219982,
-   "shot": "hm1217-selhov-ps--t1-s62.png"
+   "t": 306616,
+   "te": 306616,
+   "shot": "hm1217-selhov-ps--t1-s88.png"
   },
   {
-   "step": 63,
+   "step": 89,
    "do": {
     "do": "shot",
     "name": "f2-ownerface-top"
    },
    "ok": true,
-   "ti": 220202,
+   "ti": 306893,
    "shot": "/root/live2-scratch/l24/ev/shots/hm1217-selhov-ps--t1-f2-ownerface-top.png",
    "state": {
     "focus": {
@@ -9868,7 +13777,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "4.5 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -9952,7 +13861,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "4.5 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -10075,11 +13984,11 @@
     },
     "measure": null
    },
-   "t": 222286,
-   "te": 222286
+   "t": 309027,
+   "te": 309027
   },
   {
-   "step": 64,
+   "step": 90,
    "do": {
     "do": "hover",
     "on": {
@@ -10088,8 +13997,8 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 222286,
-   "tmove": 222318,
+   "ti": 309027,
+   "tmove": 309069,
    "moves": 1,
    "at": [
     1560,
@@ -10151,7 +14060,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "4.5 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -10235,7 +14144,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "4.5 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -10358,19 +14267,19 @@
     },
     "measure": null
    },
-   "t": 226647,
-   "te": 226647,
-   "shot": "hm1217-selhov-ps--t1-s64.png"
+   "t": 313603,
+   "te": 313603,
+   "shot": "hm1217-selhov-ps--t1-s90.png"
   },
   {
-   "step": 65,
+   "step": 91,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 300
    },
    "ok": true,
-   "ti": 226922,
+   "ti": 313921,
    "state": {
     "focus": {
      "kind": "field",
@@ -10423,7 +14332,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "4.5 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -10507,7 +14416,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "4.5 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -10630,11 +14539,11 @@
     },
     "measure": null
    },
-   "t": 229078,
-   "te": 229078
+   "t": 316146,
+   "te": 316146
   },
   {
-   "step": 66,
+   "step": 92,
    "do": {
     "do": "hover",
     "on": {
@@ -10647,8 +14556,8 @@
     "ms": 1000
    },
    "ok": true,
-   "ti": 229078,
-   "tmove": 229111,
+   "ti": 316147,
+   "tmove": 316203,
    "moves": 1,
    "hover": [
     "JHd"
@@ -10713,7 +14622,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "4.5 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -10797,7 +14706,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "4.5 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -10920,97 +14829,97 @@
     },
     "measure": null
    },
-   "t": 233667,
-   "te": 233667,
-   "shot": "hm1217-selhov-ps--t1-s66.png"
+   "t": 320897,
+   "te": 320897,
+   "shot": "hm1217-selhov-ps--t1-s92.png"
   },
   {
-   "step": 67,
+   "step": 93,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/c242/js/hlog.js"
    },
    "ok": true,
-   "ti": 233940,
+   "ti": 321261,
    "js": {
-    "now": 224727.5999994278,
+    "now": 310026.69999980927,
     "mv": [
      [
-      220637,
+      305805.39999961853,
       1283.9512939453125,
       611.2755126953125
      ],
      [
-      220653.5999994278,
+      305823,
       1277.81689453125,
       603.5260620117188
      ],
      [
-      220670.19999980927,
+      305838.39999961853,
       1271.6824951171875,
       595.7766723632812
      ],
      [
-      220687.30000019073,
+      305855.5999994278,
       1265.548095703125,
       588.0272216796875
      ],
      [
-      220704.39999961853,
+      305871.5999994278,
       1259.4136962890625,
       580.2777709960938
      ],
      [
-      220720,
+      305888.5999994278,
       1253.279296875,
       572.5283203125
      ],
      [
-      220737.89999961853,
+      305905.79999923706,
       1247.144775390625,
       564.7789306640625
      ],
      [
-      220754.5999994278,
+      305921.89999961853,
       1241.0103759765625,
       557.0294799804688
      ],
      [
-      220771,
+      305937.5999994278,
       1234.8759765625,
       549.280029296875
      ],
      [
-      220786.80000019073,
+      305954.19999980927,
       1228.7415771484375,
       541.5306396484375
      ],
      [
-      220803.5,
+      305972,
       1222.607177734375,
       533.7811889648438
      ],
      [
-      220820.19999980927,
+      305988.69999980927,
       1216.4727783203125,
       526.03173828125
      ]
     ],
     "ch": [
      [
-      213271.69999980927,
+      297987.69999980927,
       "|JHV|"
      ],
      [
-      213405.19999980927,
+      298177.0999994278,
       "JHZ|JHV|"
      ],
      [
-      213517.30000019073,
+      298359.79999923706,
       "|JHV|"
      ],
      [
-      220979.19999980927,
+      306172.5999994278,
       "JHd|JHV|"
      ]
     ],
@@ -11068,7 +14977,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "4.5 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -11152,7 +15061,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "4.5 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -11275,18 +15184,18 @@
     },
     "measure": null
    },
-   "t": 235846,
-   "te": 235846,
-   "shot": "hm1217-selhov-ps--t1-s67.png"
+   "t": 323136,
+   "te": 323136,
+   "shot": "hm1217-selhov-ps--t1-s93.png"
   },
   {
-   "step": 68,
+   "step": 94,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/c267/js/selraw.js"
    },
    "ok": true,
-   "ti": 236062,
+   "ti": 323390,
    "js": {
     "sel": [
      {
@@ -11377,7 +15286,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "4.5 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -11461,7 +15370,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "4.5 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -11584,18 +15493,18 @@
     },
     "measure": null
    },
-   "t": 237938,
-   "te": 237938,
-   "shot": "hm1217-selhov-ps--t1-s68.png"
+   "t": 325292,
+   "te": 325292,
+   "shot": "hm1217-selhov-ps--t1-s94.png"
   },
   {
-   "step": 69,
+   "step": 95,
    "do": {
     "do": "shot",
     "name": "f3-otheredge"
    },
    "ok": true,
-   "ti": 238179,
+   "ti": 325575,
    "shot": "/root/live2-scratch/l24/ev/shots/hm1217-selhov-ps--t1-f3-otheredge.png",
    "state": {
     "focus": {
@@ -11649,7 +15558,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "4.5 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -11733,7 +15642,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "4.5 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -11856,11 +15765,11 @@
     },
     "measure": null
    },
-   "t": 240291,
-   "te": 240291
+   "t": 327714,
+   "te": 327714
   },
   {
-   "step": 70,
+   "step": 96,
    "do": {
     "do": "hover",
     "on": {
@@ -11869,8 +15778,8 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 240292,
-   "tmove": 240335,
+   "ti": 327715,
+   "tmove": 327755,
    "moves": 1,
    "at": [
     1560,
@@ -11932,7 +15841,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "4.5 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -12016,7 +15925,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "4.5 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -12139,19 +16048,19 @@
     },
     "measure": null
    },
-   "t": 244574,
-   "te": 244574,
-   "shot": "hm1217-selhov-ps--t1-s70.png"
+   "t": 332365,
+   "te": 332365,
+   "shot": "hm1217-selhov-ps--t1-s96.png"
   },
   {
-   "step": 71,
+   "step": 97,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 300
    },
    "ok": true,
-   "ti": 244829,
+   "ti": 332695,
    "state": {
     "focus": {
      "kind": "field",
@@ -12204,7 +16113,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "4.5 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -12288,7 +16197,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "4.5 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -12411,11 +16320,11 @@
     },
     "measure": null
    },
-   "t": 246975,
-   "te": 246975
+   "t": 334916,
+   "te": 334916
   },
   {
-   "step": 72,
+   "step": 98,
    "do": {
     "do": "hover",
     "on": {
@@ -12428,8 +16337,8 @@
     "ms": 1000
    },
    "ok": true,
-   "ti": 246976,
-   "tmove": 247012,
+   "ti": 334916,
+   "tmove": 334956,
    "moves": 1,
    "hover": [
     "JHF"
@@ -12494,7 +16403,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "4.5 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -12578,7 +16487,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "4.5 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -12701,101 +16610,101 @@
     },
     "measure": null
    },
-   "t": 251614,
-   "te": 251614,
-   "shot": "hm1217-selhov-ps--t1-s72.png"
+   "t": 339558,
+   "te": 339558,
+   "shot": "hm1217-selhov-ps--t1-s98.png"
   },
   {
-   "step": 73,
+   "step": 99,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/c242/js/hlog.js"
    },
    "ok": true,
-   "ti": 251882,
+   "ti": 339850,
    "js": {
-    "now": 242670.80000019073,
+    "now": 328607.19999980927,
     "mv": [
      [
-      238553.39999961853,
+      324487.0999994278,
       1253.2806396484375,
       626.8042602539062
      ],
      [
-      238570.69999980927,
+      324503.89999961853,
       1246.61279296875,
       619.5608520507812
      ],
      [
-      238587,
+      324520.5999994278,
       1239.945068359375,
       612.3174438476562
      ],
      [
-      238602.89999961853,
+      324537.5,
       1233.2772216796875,
       605.0740966796875
      ],
      [
-      238619.5,
+      324553.89999961853,
       1226.609375,
       597.8306884765625
      ],
      [
-      238636.5999994278,
+      324571.39999961853,
       1219.941650390625,
       590.5872802734375
      ],
      [
-      238654,
+      324587.89999961853,
       1213.2738037109375,
       583.3439331054688
      ],
      [
-      238669.39999961853,
+      324603.39999961853,
       1206.60595703125,
       576.1005249023438
      ],
      [
-      238687.0999994278,
+      324621,
       1199.9381103515625,
       568.8571166992188
      ],
      [
-      238703.30000019073,
+      324637.5999994278,
       1193.2703857421875,
       561.61376953125
      ],
      [
-      238720.5,
+      324653.5,
       1186.6025390625,
       554.370361328125
      ],
      [
-      238736.5,
+      324671.69999980927,
       1179.9346923828125,
       547.126953125
      ]
     ],
     "ch": [
      [
-      231153,
+      316531.29999923706,
       "JHO|JHV|"
      ],
      [
-      231282,
+      316708.5,
       "|JHV|"
      ],
      [
-      231405.89999961853,
+      316867.69999980927,
       "JHZ|JHV|"
      ],
      [
-      231528.69999980927,
+      317036.89999961853,
       "|JHV|"
      ],
      [
-      238950.69999980927,
+      324919.29999923706,
       "JHF|JHV|"
      ]
     ],
@@ -12853,7 +16762,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "4.5 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -12937,7 +16846,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "4.5 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -13060,18 +16969,18 @@
     },
     "measure": null
    },
-   "t": 253769,
-   "te": 253769,
-   "shot": "hm1217-selhov-ps--t1-s73.png"
+   "t": 341721,
+   "te": 341721,
+   "shot": "hm1217-selhov-ps--t1-s99.png"
   },
   {
-   "step": 74,
+   "step": 100,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/c267/js/selraw.js"
    },
    "ok": true,
-   "ti": 253988,
+   "ti": 342009,
    "js": {
     "sel": [
      {
@@ -13162,7 +17071,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "4.5 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -13246,7 +17155,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "4.5 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -13369,18 +17278,18 @@
     },
     "measure": null
    },
-   "t": 255865,
-   "te": 255865,
-   "shot": "hm1217-selhov-ps--t1-s74.png"
+   "t": 343872,
+   "te": 343872,
+   "shot": "hm1217-selhov-ps--t1-s100.png"
   },
   {
-   "step": 75,
+   "step": 101,
    "do": {
     "do": "shot",
     "name": "f4-endvertex"
    },
    "ok": true,
-   "ti": 256097,
+   "ti": 344135,
    "shot": "/root/live2-scratch/l24/ev/shots/hm1217-selhov-ps--t1-f4-endvertex.png",
    "state": {
     "focus": {
@@ -13434,7 +17343,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "4.5 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -13518,7 +17427,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "4.5 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -13641,11 +17550,11 @@
     },
     "measure": null
    },
-   "t": 258189,
-   "te": 258189
+   "t": 346259,
+   "te": 346259
   },
   {
-   "step": 76,
+   "step": 102,
    "do": {
     "do": "hover",
     "on": {
@@ -13654,8 +17563,8 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 258189,
-   "tmove": 258228,
+   "ti": 346260,
+   "tmove": 346299,
    "moves": 1,
    "at": [
     1560,
@@ -13717,7 +17626,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "4.5 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -13801,7 +17710,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "4.5 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -13924,19 +17833,19 @@
     },
     "measure": null
    },
-   "t": 262482,
-   "te": 262482,
-   "shot": "hm1217-selhov-ps--t1-s76.png"
+   "t": 350768,
+   "te": 350768,
+   "shot": "hm1217-selhov-ps--t1-s102.png"
   },
   {
-   "step": 77,
+   "step": 103,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 300
    },
    "ok": true,
-   "ti": 262743,
+   "ti": 351086,
    "state": {
     "focus": {
      "kind": "field",
@@ -13989,7 +17898,7 @@
       {
        "label": "Radius",
        "kind": "number",
-       "text": "4.5 mm",
+       "text": "5 mm",
        "focused": false,
        "state": "ok"
       },
@@ -14073,7 +17982,7 @@
        {
         "label": "Radius",
         "kind": "number",
-        "text": "4.5 mm",
+        "text": "5 mm",
         "focused": false,
         "state": "ok"
        },
@@ -14196,17 +18105,17 @@
     },
     "measure": null
    },
-   "t": 264899,
-   "te": 264899
+   "t": 353300,
+   "te": 353300
   },
   {
-   "step": 78,
+   "step": 104,
    "do": {
     "do": "key",
     "key": "Escape"
    },
    "ok": true,
-   "ti": 264900,
+   "ti": 353300,
    "pointer": {
     "at": [
      1560,
@@ -14215,7 +18124,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 264907,
+   "tdown": 353310,
    "state": {
     "focus": {
      "kind": "none"
@@ -14257,7 +18166,7 @@
     "partsHeading": "Parts (1)",
     "undo": {
      "undo": false,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -14291,19 +18200,19 @@
     },
     "measure": null
    },
-   "t": 268436,
-   "te": 268436,
-   "shot": "hm1217-selhov-ps--t1-s78.png"
+   "t": 356936,
+   "te": 356936,
+   "shot": "hm1217-selhov-ps--t1-s104.png"
   },
   {
-   "step": 79,
+   "step": 105,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 700
    },
    "ok": true,
-   "ti": 268631,
+   "ti": 357233,
    "state": {
     "focus": {
      "kind": "none"
@@ -14345,7 +18254,7 @@
     "partsHeading": "Parts (1)",
     "undo": {
      "undo": false,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -14379,11 +18288,11 @@
     },
     "measure": null
    },
-   "t": 271165,
-   "te": 271165
+   "t": 359860,
+   "te": 359860
   },
   {
-   "step": 80,
+   "step": 106,
    "do": {
     "do": "click",
     "on": {
@@ -14391,10 +18300,10 @@
     }
    },
    "ok": true,
-   "ti": 271166,
-   "tmove": 271192,
+   "ti": 359860,
+   "tmove": 359912,
    "moves": 2,
-   "tdown": 271493,
+   "tdown": 360241,
    "at": [
     1560,
     960
@@ -14444,7 +18353,7 @@
     "partsHeading": "Parts (1)",
     "undo": {
      "undo": false,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -14478,19 +18387,19 @@
     },
     "measure": null
    },
-   "t": 273387,
-   "te": 273387,
-   "shot": "hm1217-selhov-ps--t1-s80.png"
+   "t": 362216,
+   "te": 362216,
+   "shot": "hm1217-selhov-ps--t1-s106.png"
   },
   {
-   "step": 81,
+   "step": 107,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 700
    },
    "ok": true,
-   "ti": 273587,
+   "ti": 362481,
    "state": {
     "focus": {
      "kind": "none"
@@ -14532,7 +18441,7 @@
     "partsHeading": "Parts (1)",
     "undo": {
      "undo": false,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -14566,11 +18475,11 @@
     },
     "measure": null
    },
-   "t": 276130,
-   "te": 276130
+   "t": 365033,
+   "te": 365033
   },
   {
-   "step": 82,
+   "step": 108,
    "do": {
     "do": "hover",
     "on": {
@@ -14579,8 +18488,8 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 276130,
-   "tmove": 276166,
+   "ti": 365033,
+   "tmove": 365078,
    "moves": 1,
    "at": [
     1560,
@@ -14631,7 +18540,7 @@
     "partsHeading": "Parts (1)",
     "undo": {
      "undo": false,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -14665,19 +18574,19 @@
     },
     "measure": null
    },
-   "t": 279038,
-   "te": 279038,
-   "shot": "hm1217-selhov-ps--t1-s82.png"
+   "t": 368019,
+   "te": 368019,
+   "shot": "hm1217-selhov-ps--t1-s108.png"
   },
   {
-   "step": 83,
+   "step": 109,
    "do": {
     "do": "wait",
     "until": "ms",
     "ms": 300
    },
    "ok": true,
-   "ti": 279272,
+   "ti": 368318,
    "state": {
     "focus": {
      "kind": "none"
@@ -14719,7 +18628,7 @@
     "partsHeading": "Parts (1)",
     "undo": {
      "undo": false,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -14753,17 +18662,17 @@
     },
     "measure": null
    },
-   "t": 281429,
-   "te": 281429
+   "t": 370563,
+   "te": 370564
   },
   {
-   "step": 84,
+   "step": 110,
    "do": {
     "do": "js",
     "file": "/root/live2-scratch/l24/c267/js/selraw.js"
    },
    "ok": true,
-   "ti": 281429,
+   "ti": 370564,
    "js": {
     "sel": [],
     "pre": []
@@ -14809,7 +18718,7 @@
     "partsHeading": "Parts (1)",
     "undo": {
      "undo": false,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -14843,18 +18752,18 @@
     },
     "measure": null
    },
-   "t": 283257,
-   "te": 283257,
-   "shot": "hm1217-selhov-ps--t1-s84.png"
+   "t": 372490,
+   "te": 372490,
+   "shot": "hm1217-selhov-ps--t1-s110.png"
   },
   {
-   "step": 85,
+   "step": 111,
    "do": {
     "do": "shot",
     "name": "end"
    },
    "ok": true,
-   "ti": 283474,
+   "ti": 372755,
    "shot": "/root/live2-scratch/l24/ev/shots/hm1217-selhov-ps--t1-end.png",
    "state": {
     "focus": {
@@ -14897,7 +18806,7 @@
     "partsHeading": "Parts (1)",
     "undo": {
      "undo": false,
-     "redo": false
+     "redo": true
     },
     "message": null,
     "tooltip": null,
@@ -14931,11 +18840,11 @@
     },
     "measure": null
    },
-   "t": 285466,
-   "te": 285466
+   "t": 374890,
+   "te": 374890
   }
  ],
- "t0_epoch_ms": 1797552826347,
+ "t0_epoch_ms": 1797562664852,
  "account": {
   "reset": [],
   "now": {
