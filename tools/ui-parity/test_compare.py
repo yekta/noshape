@@ -253,3 +253,10 @@ _l = {"steps": [{"step": 1, "do": {"do": "hover", "on": {"menu": "Collapse"}, "m
 assert run.compare(_l, {"steps": [{"step": 1, "state": {"list": _sub}}]})[2] is None
 _l["steps"][0]["state"]["list"] = {**_fm, "rows": ["Suppress", "Collapse", "Delete"]}
 assert run.compare(_l, {"steps": [{"step": 1, "state": {"list": _sub}}]})[2] is not None
+
+# A rolled-back Variable feature: live's reader gives its name's template (live2 hm1218-vars-e s81), ours its name.
+_sel = lambda owner, kind="FEATURE": {"selection": {"count": 1, "items": [{"kind": kind, "owner": owner}]}}
+_l = {"steps": [{"step": 1, "state": _sel("###name = #value")}]}
+assert run.compare(_l, {"steps": [{"step": 1, "state": _sel("Variable 1")}]})[2] is None
+assert run.compare(_l, {"steps": [{"step": 1, "state": _sel("Variable 1", "FACE")}]})[2] is not None
+assert run.compare({"steps": [{"step": 1, "state": _sel("Sketch 1")}]}, {"steps": [{"step": 1, "state": _sel("Variable 1")}]})[2] is not None

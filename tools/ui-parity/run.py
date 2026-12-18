@@ -2093,6 +2093,20 @@ def assembly_read_as_part_studio(a, b):
     return b
 
 
+def variable_template_owner(a, b):
+    """Live's reader names a rolled-back Variable feature by its name's template, never filled in (live2 hm1218-vars-e
+    s81-89: "###name = #value"); ours by the feature's name."""
+    sa, sb = (x.get("selection") if isinstance(x, dict) else None for x in (a, b))
+    if not (isinstance(sa, dict) and isinstance(sb, dict)):
+        return b
+    ia, ib = sa.get("items") or [], sb.get("items") or []
+    if len(ia) != len(ib) or not any(isinstance(x, dict) and x.get("owner") == "###name = #value" for x in ia):
+        return b
+    items = [dict(y, owner=x["owner"]) if isinstance(x, dict) and isinstance(y, dict) and x.get("owner") == "###name = #value"
+             and x.get("kind") == y.get("kind") == "FEATURE" else y for x, y in zip(ia, ib)]
+    return dict(b, selection=dict(sb, items=items))
+
+
 def old_reader_measure_panel(a, b):
     """Live's older recorder (key-bracket-measure, 11-07) read neither the Part Studio's Measure panel nor its rows:
     `dialog` and `measure` null with the panel's field focused. Ours' panel reads null against it."""
@@ -2439,6 +2453,7 @@ def compare(live, ours, whole_document=True):
         b = empty_feature_list(a, b)
         b = assembly_read_as_part_studio(a, b)
         b = old_reader_measure_panel(a, b)
+        b = variable_template_owner(a, b)
         b = old_reader_insert_view(a, b)
         b = old_drawing_menu_without_change_to_version(a, b, live.get("recorded"))
         b = clicked_caret(a, b, step)
