@@ -38,7 +38,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   624/678 states, both stop here). Extrude of a 60x40 plate; Sketch 2 on its top face; `l`, click the back edge's midpoint (30,40), click
   (30,30). Live adds MIDPOINT + VERTICAL; ours MIDPOINT + PERPENDICULAR (to the back edge). The opposite case is in ev1211 (row "PERPENDICULAR /
   ours VERTICAL"): together they pin which one live prefers when a line is both vertical and perpendicular to the edge it starts on.
-- [ ] **P2 SKETCH-PARALLEL-OTHER-SKETCH-WAKE (skasm)** (qa; hm1218-parx t1+t2 on green 40a38bc83e: 3/5, 872/910 states, both stop at
+- [ ] **P2 SKETCH-PARALLEL-OTHER-SKETCH-WAKE (psui)** (qa; psui owns it (its b2ec2a78ca, on green 40a38bc83e, was meant to pass s161; parxr passes, parx not); hm1218-parx t1+t2 on green 40a38bc83e: 3/5, 872/910 states, both stop at
   s161; parx-hid1 and parxr t1+t2 match). psui's rim592 question: a new Sketch 7 on Top (Sketches 1-6 shown), `l`, line (-55,60) ->
   (-30,85). On the way from the Top click to the first point the pointer crosses Sketch 1's line (5,0)-(15,10) (live lights IB, JFF, JFB);
   at the second click JFF stays lit ~4 s. Live adds PARALLEL to that 45.39-degree line (end (-29.91,85.40), not (-29.74,85.23)); ours adds
