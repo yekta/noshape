@@ -22,7 +22,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   builds 04d616e04f and 38a7f94e4e; A/B each against v0.4.103. Not bool's 93095f96e9 (not in 008910b4).
 
 ## qa 12-18 14:50: cli-draft-hang Shells 2x-4x slower with bool's slab route bound back (93095f96e9); holds the 17:00 cut; owner bool
-- [ ] **P0 SHELL-SLAB-BOUND-SPEED (bool)** (qa; macOS release CLIs on ymini, featymini.sh <sha> 0.4.103 ticket <doc> 5, log
+- [x] fixed (qa 19:4x: revert 2f643c17c0 on green f007f5c176 vs v0.4.103, cli-draft-hang total +2%; re-apply 3a37c41e99 landed 19:15, qa A/Bs it) **P0 SHELL-SLAB-BOUND-SPEED (bool)** (qa; macOS release CLIs on ymini, featymini.sh <sha> 0.4.103 ticket <doc> 5, log
   /root/qa-scratch/compat/shd4.log). Green b491c67208 vs v0.4.103, cli-draft-hang: total 10379 -> 18890 ms; Shell 4 2038 -> 7805 ms,
   Shell 2 1456 -> 3389, Shell 5 2580 -> 3235, Shell 3 1861 -> 1948. Flat (within 4 ms): cli-draft-segv Shell 7, cli-delete-crash
   Shell 1/2, cli-fillet2-segv Shell 2/3. The 17:00 candidate stays b7c866ef42 (without 93095f96e9).
@@ -191,7 +191,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   in bool-mt). The pinch is fuzz-made; other imports' face counts = live (0f8 40, ca43 40, 86905 13). Their edge counts
   differ by the seams only (106/114 vs live 98/106, 8 cylinders each): seams internal only (no display polyline, so no
   hover or pick; ops/FeatureScript counts use shown_topology, without seams).
-- [ ] P2 **SHELL-PARTIAL-VANISH-SLIVER (bool)** (lead 12-17 23:17, parked; live onshape-research/live/bool/shell-fuzz-1217
+- [x] fixed (bool 5965053eaf, with a7434becbe) P2 **SHELL-PARTIAL-VANISH-SLIVER (bool)** (lead 12-17 23:17, parked; live onshape-research/live/bool/shell-fuzz-1217
   "c1 sliver", raw/c1-sliver-*.json): 1b21da33's picks at 0.1 mm (live OK, 84 faces, 3170.947 mm³); ours by_quadrics
   "the wall is invalid", then slabs. At hole (20, -20) top, a tilted plane ring (n (0, -0.5, -0.866), 0.001-0.08 mm wide)
   lies between the r6 bore and a ruled B-spline (the tube top's chamfer up to r7). Live: two faces, KFmC (+y) and JFO (-y)
