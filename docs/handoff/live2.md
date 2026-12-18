@@ -38,8 +38,9 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   vperp2: PERP iff start edge lit at the end: first line after opening a sketch (live doesn't clear the hover) or end <=9.9 px from the edge;
   else V/H (camera, length, in/out don't matter). Lines <7 px make none; mod+z with nothing to undo drops the sketch plane (c337/bad v1).
   wake: 1 move + 400 ms rest doesn't wake A (no PARALLEL); passing over A (f) does. patdir: direction from leftmost point, tie lowest, 25 mm +x.
-- IN FLIGHT hm1218-wake2 (unit l24-wake2, L2, c338/p2.txt): cases with A woken by 4 small moves + a1 one-move control. Then
-  python3 c338/sum.py hm1218-wake2--t1/t2, put (c338 put2), commit, land; tell skasm + qa + lead.
+- DONE 12-18 22h: hm1218-wake2 + hm1218-wake3 QUEUED 16dbf038 (t1=t2; c338 put2.json, c340 gen/put; 9694252e on main; qa + lead told, skasm >200k via lead).
+  A line wakes for PARALLEL only when the pointer moves ALONG it while over it (walk off end/mid at 21 deg, 3.5 mm along then jump); rests, 4-move
+  approach + rest, end rest + jump, crossing or leaving at right angles: no PARALLEL. Next: lead decides (ask skasm/psui what live blocks them).
 
 - RECORDER: run.mjs writes <out>/<name>.jsonl per step; SIGTERM -> .partial.json; RESUME_FROM=k reruns setup_steps then >=k; c302/merge.py joins.
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
