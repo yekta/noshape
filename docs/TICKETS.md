@@ -4,6 +4,15 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## core 12-18 04:0x: a fading round's tool cut into trunk-hanger's part ADDS volume; owner bool
+- [ ] P2 **CUT-FADING-TOOL-ADDS (bool)** (lead 12-18, from c2-genesis-trunk-hanger "1.5" stage 2 WIP). vibe2
+  ~/agents/core-keep/th-tool0: body.brep (the part before the final Cut), tool0.brep (a round fading to a point: lofted
+  ball sections, 0.3184 mm³, tolerance 1e-7), mirror tool11.brep, README, probes t5.cpp / t6.cpp. OCCT
+  BRepAlgoAPI_Cut(body, tool0): valid, removes -178.5923 mm³ (adds), 2 negative-area faces (pieces of the body's B-spline
+  face 21 and plane 45); tool 11 removes 0.3267 (right); fuzzy 1e-6 fails. Tool 0 moved 1 um: +x -0.0081, -x -0.0588,
+  +y -0.0068, -y FAILS, +z -0.1551, -z +0.3149 (right). Its first section is a 3e-5 mm² ball resting on the body's faces;
+  live builds such tools as they are (no dropping sections). Blocks the 58-tool Cut of "1.5" (BOPAlgo_AlertBuilderFailed).
+
 ## core 12-18 03:4x: c2-impeller-loft's Fillet (#38) fails where live's hands over from the tube to the loft; owner core
 - [ ] P1 **FIL38-TUBE-LOFT-HANDOVER (core)** (lead 12-18, parked after a time-boxed hour + 3 live captures). Feature #38,
   r3 round of the underside edges where #37's tube (Move face 2) meets the loft. Ours: "Unfilleted edge overlapped by
