@@ -4,6 +4,13 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## qa 12-18 04:10: c2-hunting-knife Fillet 8 141 -> 260 ms since 218a79814b (shipped in v0.4.103); owner core
+- [ ] **P0 FILLET8-KNIFE-SPEED (core)** (qa, lead 12-18 03:5x: P0, fix in the next cut). Corpus c2-hunting-knife, Fillet 8 alone, macOS release
+  CLIs on ymini (featms, median of 3-5): v0.4.102 141 ms, 952cf3e56d (v0.4.103) 260 ms (+119, x1.84); whole doc 1.15 -> 1.25 s (AB5). Bisect
+  over the 12 engine commits v0.4.102..800b8f77: 361e900ae6 140 ms (good), 218a79814b 261 ms (first bad: "knifehandle's Fillet 1 built
+  directly round its handle..."), eb77a15f88 / 5f6ad0e52e 258-261 ms. Rerun: /root/qa-scratch/bin/featymini.sh <full sha> 0.4.102 corpus
+  c2-hunting-knife; log /root/qa-scratch/compat/bis-f8.log.
+
 ## core 12-18 04:0x: a fading round's tool cut into trunk-hanger's part ADDS volume; owner bool
 - [ ] P2 **CUT-FADING-TOOL-ADDS (bool)** (lead 12-18, from c2-genesis-trunk-hanger "1.5" stage 2 WIP). vibe2
   ~/agents/core-keep/th-tool0: body.brep (the part before the final Cut), tool0.brep (a round fading to a point: lofted
