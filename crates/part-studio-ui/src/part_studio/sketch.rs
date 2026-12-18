@@ -1172,6 +1172,11 @@ impl PartStudioView {
             // Inside a region straight out from the curve, not a square round the pointer: live2 11-17's slanted iso
             // lines light to 7 px across them, 8 gives the region (a square's reach is ~9.6 px across a 30° line).
             (None, Some(_)) if d.text_of_entity(e).is_some() => true,
+            // A circle's or an arc's rim by its true distance from that point, not the square: live2 hm1217-flow s123
+            // placed #d at 8.1 px inside a rim at 48°, which the square's corner reaches.
+            (None, Some(m)) if ed.tool == Tool::Dimension && matches!(d.sketch.kind(e), Some(noshape_sketch::EntityKind::Circle | noshape_sketch::EntityKind::Arc)) => {
+                d.sketch.screen_distance_to(e, dim_at(p), &m).is_some_and(|x| x <= curve_r)
+            }
             (None, Some(m)) if ed.tool == Tool::Dimension => d.sketch.screen_box_distance_to(e, dim_at(p), &m).is_some_and(|x| x <= curve_r),
             (None, Some(m)) if ed.tool != Tool::Select || self.sketch_region_pick_at(p).is_some() => {
                 d.sketch.screen_distance_to(e, p, &m).is_some_and(|x| x <= curve_r)

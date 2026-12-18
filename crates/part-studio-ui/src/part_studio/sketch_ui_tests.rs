@@ -2587,6 +2587,67 @@ fn the_dimension_tool_picks_a_rim_or_a_line_to_6_px_above_and_5_below(cx: &mut T
     }
 }
 
+/// Live2 hm1217-flow s121-s123 (2 takes alike, 3.627 px/mm): the Dimension tool picks circle 1, then the click 8.1 px
+/// inside circle 2's rim at 48° places circle 1's diameter (value box open); the square that reaches a 45° line 8 px
+/// off doesn't reach a rim there.
+#[gpui::test]
+fn the_dimension_placement_click_inside_a_rim_at_48_degrees_places_the_dimension(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "dim-place-rim", Tool::Circle);
+    // Normal to the sketch, as live's `n`.
+    cx.update(|cx| view.read(cx).viewport.clone()).update(cx, |vp, cx| {
+        vp.camera.set_view(noshape_render::StandardView::Top);
+        vp.request_frame(cx);
+    });
+    draw(cx, window);
+    click(cx, window, &view, (300., 400.));
+    click(cx, window, &view, (318., 400.));
+    click(cx, window, &view, (500., 400.));
+    click(cx, window, &view, (561.65, 400.));
+    keys(cx, window, &["escape", "escape"]);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Dimension, w, cx))).unwrap();
+    draw(cx, window);
+    // Each circle and its centre and radius on screen.
+    let ((small, small_at, small_r), (big, centre, rim)) = cx.update(|cx| {
+        let v = view.read(cx);
+        let d = v.sketch_data(cx).unwrap();
+        let mut rims: Vec<_> = d.sketch.entities().filter_map(|e| match d.sketch.curve(e.id) {
+            Some(noshape_sketch::Curve2::Circle { center, radius }) => {
+                let c = on_screen_in(v, center, cx).unwrap();
+                Some((e.id, c, (on_screen_in(v, center + DVec2::X * radius, cx).unwrap() - c).length()))
+            }
+            _ => None,
+        }).collect();
+        rims.sort_by(|a, b| a.2.total_cmp(&b.2));
+        (rims[0], rims[1])
+    });
+    assert!((rim - 61.65).abs() < 5.0 && (small_r - 18.0).abs() < 1.0, "the circles' radii on screen: {small_r} and {rim} px");
+    let reach = |cx: &mut TestAppContext, at: DVec2| cx.update(|cx| {
+        let v = view.read(cx);
+        let (o, ex, ey) = v.sketch.as_ref().unwrap().screen_map.unwrap();
+        v.in_sketch_reach(big, o + ex * at.x + ey * at.y, cx)
+    });
+    // Live's pixel offset from circle 2's centre (35.87, -39.76): 8.1 px inside its 61.65 px rim.
+    let place = centre + DVec2::new(35.87, -39.76).normalize() * (rim - 8.1);
+    let inside = |px: f64| centre + (place - centre).normalize() * (rim - px);
+    let why = |cx: &mut TestAppContext, at: DVec2| cx.update(|cx| {
+        let v = view.read(cx);
+        let ed = v.sketch.as_ref().unwrap();
+        let (o, ex, ey) = ed.screen_map.unwrap();
+        let q = o + ex * at.x + ey * at.y;
+        let d = v.sketch_data(cx).unwrap();
+        let Some(noshape_sketch::Curve2::Circle { center, radius }) = d.sketch.curve(big) else { unreachable!() };
+        let m = ed.screen_metric().unwrap();
+        format!("at {at} plane {q}: off the rim {} px, screen {:?}, box {:?}, wpp {}, ex {ex} ey {ey}", ((q - center).length() - radius) / ed.world_per_px, d.sketch.screen_distance_to(big, q, &m).map(|x| x / ed.world_per_px), d.sketch.screen_box_distance_to(big, q, &m).map(|x| x / ed.world_per_px), ed.world_per_px)
+    });
+    let msg = format!("{} / {}", why(cx, inside(4.0)), why(cx, inside(8.1)));
+    assert_eq!([4.0, 8.1].map(|px| reach(cx, inside(px))), [true, false], "circle 2's rim reached 4 px inside it at 48°, not 8.1: {msg}");
+    click(cx, window, &view, (small_at.x + small_r * std::f64::consts::FRAC_1_SQRT_2, small_at.y - small_r * std::f64::consts::FRAC_1_SQRT_2));
+    assert_eq!(cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().tool_picks()), vec![small], "s121: circle 1 picked");
+    click(cx, window, &view, (place.x, place.y));
+    assert!(cx.update(|cx| view.read(cx).dim_input.is_some()), "s123: the click places circle 1's dimension, its value box open");
+    assert_eq!(cx.update(|cx| view.read(cx).selection.len()), 0, "s123: nothing selected");
+}
+
 /// Live2 hm1217-hovreach (2 takes alike): with the Dimension tool a line lights 4 px off it after a hover (f: arriving
 /// at 3 px, then 1 px on), but after a pick at 3 px, Esc x2 and d, the 1 px step on lights nothing (c); away to an empty
 /// spot and back it lights again (e).
