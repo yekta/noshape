@@ -3043,3 +3043,81 @@ fn a_selected_edge_keeps_its_selection_while_its_neighbours_preselect(cx: &mut T
     let cells = [([10., 0., 10.], Pre::Selected), ([20., 15., 10.], Pre::Face), ([40., 15., 10.], Pre::Edge(1)), ([40., 0., 10.], Pre::Edge(2))];
     hover_all(cx, &cells, true);
 }
+
+/// live2 hm1217-sktface-sk, hm1218-facelit (t1 = t2 each): in a sketch on the block's top face, with no tool the front
+/// and right faces preselect; with Line, Corner rectangle or Center point circle (and in the middle of the first line)
+/// no face does. A line drawn, Escape ends the tool and the top, front and right faces light.
+#[gpui::test]
+fn a_drawing_tool_on_an_empty_sketch_preselects_no_face(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "sktface-sk", Some(starts["block"].clone()));
+    wait_until(cx, window, |cx| view.read(cx).display.bodies.iter().any(|b| b.kind == noshape_model::display::BodyKind::Solid) && !view.read(cx).ui_busy());
+    block_isometric(cx, window, &view);
+    let pointer = Pointer::new(cx, window, &view);
+    let at = |cx: &mut TestAppContext, p: [f64; 3]| cx.update(|cx| view.read(cx).viewport.read(cx).project(glam::DVec3::from_array(p) / 1000.0).unwrap());
+    let p = at(cx, [20., 15., 10.]);
+    pointer.move_to(cx, &view, p);
+    let top = cx.update(|cx| view.read(cx).hover.clone());
+    assert!(matches!(top, Some(Reference::Face(_))), "the top face, got {top:?}");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        v.selection = vec![top.clone().unwrap()];
+        v.start_feature("sketch", w, cx);
+    })).unwrap();
+    draw(cx, window);
+    wait_until(cx, window, |cx| view.read(cx).sketch.is_some() && !view.read(cx).ui_busy());
+    block_isometric(cx, window, &view);
+    let empty = DVec2::new(12.0, 12.0);
+    let faces = [[20., 0., 5.], [40., 15., 5.]];
+    let hovered = |cx: &mut TestAppContext, target: [f64; 3]| {
+        pointer.move_to(cx, &view, empty);
+        let p = at(cx, target);
+        pointer.move_to(cx, &view, p);
+        cx.update(|cx| view.read(cx).hover.clone())
+    };
+    let mut wrong = Vec::new();
+    for f in faces {
+        let h = hovered(cx, f);
+        if !matches!(h, Some(Reference::Face(_))) {
+            wrong.push(format!("no tool {f:?}: want the face, got {h:?}"));
+        }
+    }
+    use crate::sketch_mode::Tool;
+    for tool in [Tool::Line, Tool::CornerRect, Tool::Circle] {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(tool, w, cx))).unwrap();
+        draw(cx, window);
+        for f in [[20., 15., 10.], [20., 0., 5.], [40., 15., 5.]] {
+            let h = hovered(cx, f);
+            if matches!(h, Some(Reference::Face(_))) {
+                wrong.push(format!("{tool:?} {f:?}: no face, got {h:?}"));
+            }
+        }
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(tool, w, cx))).unwrap();
+        draw(cx, window);
+    }
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Line, w, cx))).unwrap();
+    draw(cx, window);
+    let p = at(cx, [5., 5., 10.]);
+    pointer.click(cx, &view, p);
+    for f in [[20., 0., 5.], [20., 15., 10.]] {
+        let h = hovered(cx, f);
+        if matches!(h, Some(Reference::Face(_))) {
+            wrong.push(format!("mid-line {f:?}: no face, got {h:?}"));
+        }
+    }
+    let p = at(cx, [30., 25., 10.]);
+    pointer.click(cx, &view, p);
+    let lines = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).sketch_data(cx).map(|d| d.sketch.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Line).count()));
+    let drawn = lines(cx);
+    keys(cx, window, &["escape"]);
+    assert_eq!((drawn, cx.update(|cx| view.read(cx).sketch.as_ref().map(|s| s.tool))), (Some(1), Some(Tool::Select)), "a line, and Escape ends the tool");
+    for f in [[20., 0., 5.], [40., 15., 5.], [10., 20., 10.]] {
+        let h = hovered(cx, f);
+        // The top face lights as the sketch's piece of it (live of468-use-face).
+        if !matches!(h, Some(Reference::Face(_) | Reference::SketchRegion { .. })) {
+            wrong.push(format!("after a line {f:?}: want the face, got {h:?}"));
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}

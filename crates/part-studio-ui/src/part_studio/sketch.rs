@@ -1857,8 +1857,11 @@ impl PartStudioView {
         // Live (live2 11-17 tools-planes): while a drawing tool is active no plane or region pre-highlights, before the
         // first click and mid-shape alike; sketch entities, the origin, model edges / vertices and faces do (live2
         // hover-gaps-1211: the face sketched on lights with the Line tool).
+        // A model face lights only once the sketch has something drawn in it (live2 hm1218-facelit: none before the first
+        // line, all after it, jump and walk alike; hm1217-sktface-sk, hover-gaps-1211).
+        let unlit_face = matches!(r, Some(Reference::Face(_))) && self.sketch_data(cx).is_some_and(|d| d.sketch.entities().next().is_none());
         let drawing = self.sketch.as_ref().is_some_and(|s| s.tool.draws())
-            && matches!(r, Some(Reference::Plane(_) | Reference::FeaturePlane(_) | Reference::ConstructionPlane { .. } | Reference::SketchRegion { .. }));
+            && (unlit_face || matches!(r, Some(Reference::Plane(_) | Reference::FeaturePlane(_) | Reference::ConstructionPlane { .. } | Reference::SketchRegion { .. })));
         if drawing || (!use_face && r.as_ref().is_some_and(|r| self.is_own_sketch_plane(r, cx))) {
             if self.hover.take().is_some() {
                 self.refresh_scene(false, cx);

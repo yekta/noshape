@@ -11629,10 +11629,10 @@ fn use_inside_the_sketchs_own_face_uses_its_outline(cx: &mut TestAppContext) {
     assert_eq!((lines, message), (4, None), "{hovered}");
 }
 
-/// Live2 hover-gaps-1211 (sketch on the block's top, `l`): with the Line tool the face being sketched on lights under
-/// the pointer (#FFC685), as with no tool.
+/// Live2 hm1218-facelit (t1 = t2; sketch on the block's top, `l`): with the Line tool and nothing drawn the face being
+/// sketched on doesn't light; a line drawn, Escape ends the tool and the face lights as the sketch's piece of it.
 #[gpui::test]
-fn the_line_tool_lights_the_face_being_sketched_on(cx: &mut TestAppContext) {
+fn the_face_being_sketched_on_lights_once_a_line_is_drawn_and_the_tool_ended(cx: &mut TestAppContext) {
     let Some(_gpu) = feel::gpu_pointer() else { return };
     RENDERING.set(true);
     let (window, view, _, _, _, _) = sketch_on_top_face(cx, "line-own-face", Tool::Line);
@@ -11645,16 +11645,25 @@ fn the_line_tool_lights_the_face_being_sketched_on(cx: &mut TestAppContext) {
         body.face_refs.iter().find(|r| v.frame_of_ref(r).is_some_and(|f| (f.origin - frame.origin).dot(frame.normal).abs() < 1e-9 && f.normal.dot(frame.normal).abs() > 0.999)).expect("the top face").clone()
     });
     let pointer = feel::Pointer::new(cx, window, &view);
-    pointer.move_to(cx, &view, p + DVec2::new(0.0, 6.0));
-    pointer.move_to(cx, &view, p);
-    pointer.frames(cx, &view);
-    let (hover, raw) = cx.update(|cx| {
-        let v = view.read(cx);
-        let gpu = v.ui.sketch_gpu_hover;
-        let refs = gpu.map(|(g, r)| [g, r].map(|i| i.and_then(|i| v.built.as_ref()?.picks.get(i).map(|t| t.reference.clone()))));
-        (v.hover.clone(), format!("{refs:?}"))
-    });
-    assert_eq!(hover, Some(top), "the face under the pointer lit with the Line tool (picked {raw})");
+    let hover = |cx: &mut TestAppContext| {
+        pointer.move_to(cx, &view, p + DVec2::new(0.0, 6.0));
+        pointer.move_to(cx, &view, p);
+        pointer.frames(cx, &view);
+        cx.update(|cx| {
+            let v = view.read(cx);
+            let gpu = v.ui.sketch_gpu_hover;
+            let refs = gpu.map(|(g, r)| [g, r].map(|i| i.and_then(|i| v.built.as_ref()?.picks.get(i).map(|t| t.reference.clone()))));
+            (v.hover.clone(), format!("{refs:?}"))
+        })
+    };
+    let (before, raw) = hover(cx);
+    assert_eq!(before, None, "nothing lit before a line is drawn (picked {raw})");
+    click(cx, window, &view, (p.x - 60.0, p.y - 40.0));
+    click(cx, window, &view, (p.x - 20.0, p.y - 40.0));
+    keys(cx, window, &["escape"]);
+    assert_eq!(cx.update(|cx| view.read(cx).sketch.as_ref().map(|s| s.tool)), Some(Tool::Select), "Escape ends the tool");
+    let (after, raw) = hover(cx);
+    assert!(matches!(after, Some(Reference::SketchRegion { .. })) || after == Some(top), "the face under the pointer lit (picked {raw})");
 }
 
 /// Live of468-use-face: in a sketch on the block's top, a click inside the face selects it (the sketch's face, its
