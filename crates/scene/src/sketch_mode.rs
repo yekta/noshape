@@ -463,6 +463,11 @@ pub struct GlyphInfo {
 /// vertical. Live draws its inferences 15 px wide (woolsthorpe INFERENCE_POINT_SIZE_PX / INFERENCE_LINE_WIDTH_PX) and
 /// picks the pointer's pixel (INFERENCE_PICK_RADIUS_PX 0).
 const INFERENCE_PX: f64 = 7.5;
+/// A Tangent arc's start keeps its H/V with the end when the tool's first move from it stays this near (live2
+/// ta1218-vert f20: 17.9 px keeps, f21: 20.9 px drops)...
+const TANGENT_START_NEAR_PX: f64 = 19.5;
+/// ...or its arc sweeps within these degrees (f22: 86.3 drops, f24: 88.6 keeps; f26: 100.4 keeps, f: 102.7 drops).
+const TANGENT_START_SWEEP_DEG: (f64, f64) = (87.5, 101.5);
 /// How near the last line's end a first click aligns with it, on screen ([`SketchEditor::last_line_end`]: 3 mm, 11 px,
 /// does, 10 mm doesn't).
 const LAST_LINE_END_PX: f64 = 15.0;
@@ -808,6 +813,9 @@ pub struct SketchEditor {
     pub cursor: Option<DVec2>,
     /// The pointer's place before its last move elsewhere.
     prev_cursor: Option<DVec2>,
+    /// Whether the Tangent arc tool's first move from its start left the start's H/V with the end asleep
+    /// ([`TANGENT_START_NEAR_PX`], [`TANGENT_START_SWEEP_DEG`]).
+    tangent_start_aside: Option<bool>,
     /// Where the pointer was before its move to the first click of the tool's shape.
     click_from: Option<DVec2>,
     /// A draw tool started while the pointer rests: nothing is drawn at it until it moves (live shortcuts-sk-1118).
@@ -1904,6 +1912,7 @@ impl SketchEditor {
             last_line_end: None,
             cursor: None,
             prev_cursor: None,
+            tangent_start_aside: None,
             click_from: None,
             inference: None,
             snap_target: std::cell::Cell::new(None),
@@ -2416,6 +2425,8 @@ impl SketchEditor {
         // start on a line's end, the end HORIZONTAL with it).
         let own_start = if self.tangent_mode || !matches!(self.tool, Tool::Line | Tool::MidpointLine | Tool::Polygon | Tool::TangentArc) {
             self.chain_end.or_else(|| first_snap().filter(|_| self.tool != Tool::Arc3))
+        } else if self.tool == Tool::TangentArc && self.tangent_start_aside == Some(true) {
+            self.chain_end
         } else {
             None
         };
@@ -2728,6 +2739,18 @@ impl SketchEditor {
             self.snap_target.set(Some(t));
         }
         best
+    }
+
+    /// Whether the Tangent arc tool's first move, from its start `from` to `p`, leaves the start's H/V with the end
+    /// asleep: farther than [`TANGENT_START_NEAR_PX`] and its arc's sweep outside [`TANGENT_START_SWEEP_DEG`].
+    fn tangent_start_left_aside(&self, sk: &Sketch, from: EntityId, p: DVec2) -> Option<bool> {
+        let mut tmp = sk.clone();
+        let ids = tmp.tangent_arc(from, p).ok()?;
+        let Some(Curve2::Arc { start_angle, end_angle, .. }) = ids.curves.first().and_then(|e| tmp.curve(*e)) else { return None };
+        let sweep = (end_angle - start_angle).rem_euclid(TAU).to_degrees();
+        let seen = sk.point(from).map(|s| self.screen_metric().map_or((p - s).length(), |m| m.len(p - s)))?;
+        let (lo, hi) = TANGENT_START_SWEEP_DEG;
+        Some(seen > self.world_per_px * TANGENT_START_NEAR_PX && !(lo..=hi).contains(&sweep))
     }
 
     /// A circle's radius point tangent to a sketch line (its infinite line) or a circle or arc (its full circle): the
@@ -3147,6 +3170,15 @@ impl SketchEditor {
         let last = self.cursor;
         if last != Some(p) {
             self.prev_cursor = last;
+        }
+        if self.tool == Tool::TangentArc
+            && !self.tangent_mode
+            && self.tangent_start_aside.is_none()
+            && self.clicks.len() == 1
+            && self.clicks[0].pos != p
+            && let Some(from) = self.chain_end
+        {
+            self.tangent_start_aside = self.tangent_start_left_aside(&data.sketch, from, p);
         }
         self.pointer_rests &= self.cursor == Some(p);
         self.dim_pick_rests &= self.cursor == Some(p);
@@ -5769,6 +5801,7 @@ impl SketchEditor {
                 if self.chain_end.is_none() {
                     self.chain_end = Some(from);
                     self.clicks = vec![click];
+                    self.tangent_start_aside = None;
                     return EditOutcome::redraw();
                 }
                 match sk.tangent_arc(from, click.pos) {
@@ -21266,6 +21299,7 @@ mod tests {
             d.sketch.add_line(v(0.0, 0.0), v(0.0, 0.02));
             ed.set_tool(tool);
             click(&mut ed, &mut d, v(0.0, 0.02));
+            ed.pointer_move(&mut d, v(-0.0005, 0.0215), false, false);
             click(&mut ed, &mut d, v(-0.02, 0.02));
             if tool == Tool::Arc3 {
                 click(&mut ed, &mut d, v(-0.01, 0.03));
@@ -21285,6 +21319,39 @@ mod tests {
         click(&mut ed, &mut d, v(0.0, 0.02));
         click(&mut ed, &mut d, v(-0.02, 0.02));
         assert!(d.sketch.constraints().any(|c| c.kind.name() == "Horizontal"));
+    }
+
+    /// Live2 ta1218-vert (3.6 px/mm): a tangent arc from a line's end (30,0) to (30,20) keeps VERTICAL with its start
+    /// when the tool's first move from it stays within 19.5 px (f20: 17.9 px keeps, f21: 20.9 drops) or its arc sweeps
+    /// 87.5°-101.5° (f22: 86.3° drops; f24, f23, f26: 88.6°, 93.5°, 100.4° keep; f: 102.7° drops); farther off its
+    /// tangent (f7: 143°) or along it (f8, f9: 53°, 30°) it drops. The arc is the same each time.
+    #[test]
+    fn a_tangent_arcs_start_aligns_with_its_end_only_after_a_first_move_near_or_a_quarter_arc_off() {
+        let mm = |x: f64, y: f64| v(x * 3.6 * PX, y * 3.6 * PX);
+        let takes = [
+            ((34.8, 1.3), true),
+            ((35.6, 1.5), false),
+            ((38.0, 7.5), false),
+            ((38.0, 7.8), true),
+            ((38.0, 8.5), true),
+            ((38.0, 9.6), true),
+            ((38.0, 10.0), false),
+            ((32.0, 6.0), false),
+            ((42.0, 6.0), false),
+            ((41.28, 3.02), false),
+        ];
+        for (first, keeps) in takes {
+            let (mut ed, mut d) = editor(Tool::Select);
+            d.sketch.add_line(mm(0.0, 0.0), mm(30.0, 0.0));
+            ed.set_tool(Tool::TangentArc);
+            click(&mut ed, &mut d, mm(30.0, 0.0));
+            ed.pointer_move(&mut d, mm(first.0, first.1), false, false);
+            ed.pointer_move(&mut d, mm(30.0, 20.0), false, false);
+            click(&mut ed, &mut d, mm(30.0, 20.0));
+            assert_eq!(count(&d, EntityKind::Arc), 1, "{first:?}");
+            let kinds: Vec<&str> = d.sketch.constraints().map(|c| c.kind.name()).collect();
+            assert_eq!(kinds.contains(&"Vertical"), keeps, "first move to {first:?}: {kinds:?}");
+        }
     }
 
     #[test]
