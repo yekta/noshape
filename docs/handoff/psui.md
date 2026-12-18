@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-18 18:48 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-18 20:15 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -32,48 +32,45 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-18 18:48 UTC
-Landed today: DIM-PLACE, psui-fl, psui-svs, psui-anim, psui-thin, psui-linelit, psui-vmenu 9652e1f24e + c7a3e3db52 + 9ca7324ef6,
-psui-walk 64a7f0ed10, psui-vt469 3a07e9ecf9 (VT469 closed; worktree removed). qa rescores on its own once each queued item is on a
-green (its list: vt469, edit s275 + mface-menu, hovcomb-sk, dimslope2-s05; vars d/e after 8f5656d7). qa 18:3x: hm1218-edit +
-thinreach-rb 1132/1150, s243 and s277 now =; edit s275 (moved face menu) waits for e1972df7.
+## STATE 2026-12-18 20:15 UTC
+Landed today: DIM-PLACE, psui-fl, -svs, -anim, -thin, -linelit, -vmenu, -walk 64a7f0ed10, -vt469 3a07e9ecf9, region owner
+ff9fdc196d, DIM-PICK-SLOPE5 e666742d57, moved-face menu d2d6b1d10e, rolled-back Variable 0a97b38807 (worktrees all removed; qa
+rescores each on a green by itself).
 
 Queued (check by subject in origin/main's log; then remove the worktree by exact name + vibex9/vibe2/ymini copies):
-- psui-hovcomb a3a360a3: a new sketch's region reads as a FACE of the sketch (ui_script.rs `own` only SketchEntity). hovcomb-sk s105.
-- psui-dimslope 954a0ece: Dimension tool takes a line within a 10.5 x 12.2 px box (sketch_mode dim_box_meets_segment). DIM-PICK-SLOPE5.
-- psui-vmenu e1972df7: a moved face's menu names Extrude 1, no Move face row (menus.rs fn unmoved). hm1218-edit s275, mface-menu.
-- psui-vars 8f5656d7: a suppressed / rolled-back Variable row has no Rename (mod.rs suppressed||rolled_back branch, `variable`);
-  a new sketch's # list uses its dialog's index (scope.rs sketch_variables: e.index when the sketch isn't in the list). Test
-  a_rolled_back_variable_is_not_renamed_nor_listed_above_the_bar. live2 hm1218-vars (ab5b3dba): a double-click on a rolled-back
-  row only selects (already =).
+- psui-hovnav 72ad8226 "an orbit drops the hover at its first move; replays rest at a drag's start as long as live did":
+  viewport.rs Drag::Nav start set_hover(None) (hovcomb-ps P3; test feel::an_orbit_lights_nothing_while_held, fails without);
+  run.py live_press_rests -> NOSHAPE_UI_LIVE_PRESS_MS, ui_script.rs live_press_rest(): a drag waits live's tdown-tmove (<=2 s)
+  before its press (hovcomb-ps P2: live's Front plane lit at the press; ours pressed 60 ms after arriving, nothing lit).
+- psui-parxcpu (land.sh precheck running 20:1x, log /root/psui-scratch/land-parxcpu.log; re-run land.sh from the worktree if it
+  didn't queue): SKETCH-PARALLEL-OTHER-SKETCH-WAKE. sketch.rs unpicked_sketch_line_snap: while no pick covers the pointer
+  (vp.pick_at_pointer_without None), another shown coplanar sketch's line within 6.75 px snaps like a lit one. Cause (parxg
+  nav trace, green f1e5316ee5, 3 apps on vibex9): the walk's moves reached the app 160-500 ms apart and no hover changed during
+  it. Test ui_tests::another_sketchs_line_crossed_before_any_pick_wakes; full part-studio-ui lib otherwise 1305 passed.
 
-In flight on vibex9 (slot queue, all mine, in this order; background tasks die with the session: check `ssh vibex9 '~/bin/slot --status'`):
-1. hcs: hovcomb-ps/-sk t1 with NOSHAPE_UI_SHOTS (/root/psui-scratch/uiprs.sh) on psui-rr's build (459a4bb6d) -> vibex9
-   tmp/psui/hcs-ps/, hcs-sk/ (shots/NN.png). Compare looks with /root/psui-scratch/hccmp.py <live take json> <ours json>
-   <our shots dir> <live shots dir /root/live2-scratch/l24/ev/shots> (80x80 crop round the pointer, colour classes); scp what's
-   needed. Cells: the "Not measured yet" S1-S7 / P1-P5 list in interaction-feel.md "Hover x selection state". Untested script:
-   check its step-number mapping (our NN.png vs live's 1-based steps) first.
-2. parxl: parx t1,t2,t1 at once on psui-rr's OLD build (lacks c7a3e3db52): a rough baseline only.
-3. parxg: parx t1,t2,t1 at once on green f1e5316ee5 (vibex9 tmp/psui/noshape-green, /root/psui-scratch/uiprg.sh) with
-   NOSHAPE_NAV_TRACE -> tmp/psui/parxg-N/nav.jsonl (mouse_move inputs + highlight changes with t_ms).
+In flight: vibex9 slot ticket hcg: hovcomb-sk t1 on green (tmp/psui/noshape-green, /root/psui-scratch/uiprgs.sh: nav trace +
+shots) -> vibex9 tmp/psui/hcg-sk/{nav.jsonl,shots/NN.png}. Log /root/psui-scratch/hcg.log. (Lead removed psui-rr's vibex9
+target 19:47; the replay uses the green binary, no build.)
 
-SKETCH-PARALLEL-OTHER-SKETCH-WAKE (qa 18:4x, green cfb784d3af: parx 0/2, both s161 no PARALLEL; mine alone matched 180/180):
-on the walk from the Top click [1222,568] to (-55,60) [883,301] live lights IB, JFF, JFB ~230-360 ms each (step 159 hlog). Ours
-wakes a line when the GPU hover (edge_seen, sketch_mode ~3478) stays on it >= EDGE_WAKE_REST 60 ms across moves (~3185), or
-wake_rested_edge. With the Line tool the viewport picks on every move (pick_on_move); suspicion: under load the picks return late
-or coalesce and skip the line. Read parxg's nav.jsonl: are JFF/IB hovers there, for how long? Fix candidates: a CPU reach test of
-sketch_lines on each move, or keep acquiring time from the pick's request time. qa's runner (vibe2 ~/agents/qa/src run.py, 12-15)
-lacks live_move_times; parx has no mt, so pacing is the app's 34 ms default either way.
+hovcomb look compare (hcs, psui-rr old build; copies in /root/psui-scratch/hcs/): /root/psui-scratch/hcwhole.py <live json>
+<ours json> <our shots> <live shots> prints whole-viewport colour-class counts per named shot. Our shot NN.png = live step NN+1.
+Our window is 1920x1080, live's page 1919x992: px don't match, so crops need our pointer px from the nav trace (hccmp.py
+assumes live's px: wrong). Our replay JSON has no pointer px. Divergence: ps s57 (box 3 vs 2 edges = BOX-WINDOW-HIDDEN-EDGES),
+sk s105 (region owner, now landed). Open cells:
+- S5n-normal-sketch2-line-nosel (sk s320-326): at world (60,0,15) live lights the Front plane (JCC, outline orange 254,198,134);
+  ours lights nothing. Live draws Sketch 2's line (0,0,208) blue, ours (0,0,0) black (= "shown-sketch line look" item).
+- S1c (sk s104-118): the selected region's fill live (246,204,122) (2457 px of a 60 px crop); ours to measure at our px.
+- S7-two-selected-third-hovered: live sel 69 / yel 76, ours sel 174 / yel 3. S6-chain-model-edge: live 54 hover px, ours 0.
+- P4-dialog: live 140 hover px, ours 0; P4-transparent blue 3955 vs 1632 (timing?).
+- S4 held drags: live small hover/yellow counts at arc endpoint/arc, ours 0.
 
-BOX-WINDOW-HIDDEN-EDGES (P2): capture asked in /root/lead-scratch/relay/live2-c153-0750.md "17:2x: psui -> live2: hm1218-boxwin"
-(7 windows, 2 takes); live2 started it 18:0x. hovcomb-ps s57: live 3 edges JHN, JHh (hidden, 54 px past the box), JHt; ours 2.
-
-dimslope2-s05 s23 (3 apps): start_point_pending's 250 ms rest is load-sensitive; recheck in the next loaded replay.
-Local disk 83% (18:1x): my remaining worktrees are queued lands (psui-hovcomb, -dimslope, -vmenu, -vars) + psui-rr, psui-handoff.
+BOX-WINDOW-HIDDEN-EDGES (P2): live2 delivered (live2-cov commit 34eb2b887a "box windows over hidden edges of the iso block");
+read it next after S5n.
+dimslope2-s05 s23 (3 apps): start_point_pending's 250 ms rest is load-sensitive; recheck in a loaded replay.
+Local disk 81% (19:5x). Worktrees: psui-hovnav, psui-parxcpu (queued), psui-rr (replay-only, old 459a4bb6d), psui-handoff.
 
 Next:
-1. parxg trace -> fix SKETCH-PARALLEL-OTHER-SKETCH-WAKE.
-2. hcs look compare -> fix differing combined-state cells (P0).
-3. hm1218-boxwin when live2 delivers.
-4. START-VIEW-SCALE (b) P3. Later: emptyq3/4 psui rows, escdist-t2 s23, hm1218-qprobe replay, tdel-dt-n1 menus, nout replay,
-   rr12 rev591 s77, shown-sketch line through-face look.
+1. hcg trace -> S5n (Front plane not lit; sketch line colour), then S1c fill, then the other open cells above.
+2. hm1218-boxwin -> BOX-WINDOW-HIDDEN-EDGES fix.
+3. START-VIEW-SCALE (b) P3. Later: emptyq3/4 psui rows, escdist-t2 s23, hm1218-qprobe replay, tdel-dt-n1 menus, nout replay,
+   rr12 rev591 s77.
