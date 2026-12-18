@@ -34,15 +34,10 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
 - DONE 12-18 19h: hm1218-boxwin t1/t2 QUEUED 34eb2b88 + boxwin-corner t1/t2 QUEUED ae7f9dea (psui told; c335 gen.py/gencorner.py/sum.py/js/topo.js).
   Rule: a L->R window takes edges+faces wholly inside, hidden or not; s50's JHh = box corner on its projection. Live Escape keeps the selection: clear with Space.
   First boxwin takes (Escape-only clear) kept in c335/bad/.
-- IN FLIGHT hm1218-vperp (lead 19h, skasm P2 SKETCH-LINE-FROM-EDGE-VERTICAL; 2 takes, t1=t2; land the pair, then tell skasm + qa (agent_status first)).
-  gen c336/gen.py (420 steps, L4: Extrude sticky): plate 60x40 + 30-deg rect at (100,0), extruded 10; Sketch 2 on top face: L1-L5 plate-edge lines
-  (back mid / 15 / end / side mid / front mid), R1-R4 turned plate (perp / vertical from edge mids), S1 line from a SKETCH line's midpoint, S2 crossing
-  line (ev1211-trim s25 / sketch-line-from-midpoint s9: live PERPENDICULAR, both reference SKETCH lines, not model edges = item 5 answer to check),
-  A1-A3 tangent semicircle (jump / 8-step click / walked) as skasm's failed land: test a_bracket_drawn_step_by_step_as_live (part-studio-ui
-  sketch_ui_tests.rs ~16040) expects +Horizontal on the arc end; skasm's rule (<=19.5 px first move or 87.5-101.5 deg) dropped it (vibe2
-  ~/land/results/*skasm-vert-f90979cd.out). NOT the hm1218-bracket take (it has no tangent arc). sk35 drag-end s18: first move 15 px, 180 deg.
-  Unit l24-vperp runs t1 then t2 (c336/p.txt). Then python3 c336/sum.py hm1218-vperp--t1 (added constraints per case + arc moves), compare t2,
-  put text, put.py, commit, land.sh; report skasm (ad626e1e) + qa + lead.
+- DONE 12-18 20h: hm1218-vperp t1/t2 QUEUED 10a21501 (t1=t2 constraints + hover ids; c336 gen/sum/put.json; skasm + qa told). Line from edge mid that is
+  both V/H and perp: PERPENDICULAR iff the start edge is still highlighted at the end (back edge L1/L2, turned R1/R3, sketch lines S1/S2);
+  else VERTICAL/HORIZONTAL (front L5, side L4, R2/R4). Tangent semicircle: HORIZONTAL only when walked (A3); jump 73 px / click 72 px: none.
+  skasm's failing check is Rust test a_bracket_drawn_step_by_step_as_live (no tangent arc in the hm1218-bracket take).
 
 - RECORDER: run.mjs writes <out>/<name>.jsonl per step; SIGTERM -> .partial.json; RESUME_FROM=k reruns setup_steps then >=k; c302/merge.py joins.
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
