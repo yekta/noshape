@@ -29,11 +29,11 @@ Fillet/Chamfer pre-typed radius = live's per-account remembered value (TICKETS l
 app-wide remembered value (lead 06:2x), then drop the exception. Done: escdist 2/2 630/630; dsq1218 on 3ddbbc049b 12/16 (flow regressed ->
 DIM-PLACE ticket; dimslope2 s05 still step 135; psui PENDING logged, lead passes it on).
 
-**Remembered dialog values (lead 06:4x):** a dialog's opening value (Fillet/Chamfer radius) is an input of the take, not a check. NEXT:
-in the replay/score (my scripts only: uiscore.sh / its scorer step), where live's dialog opens with a value, put live's opening value into
-our field and score on (hm1218-edit step 104: live t1 4.5 mm / t2 1 mm, ours 5 mm; edit 0/2, 470/562 on c485e03ce6 stops there; bracket
-Fillet 1; selhov-ps). Then rescore edit1218 + bracket. Once psui's app-wide remembered value lands: seed our stored values from live's
-opening values in setup, and the field becomes a real check.
+**Remembered dialog values (lead 06:4x): DONE 07:0x.** bin/seedopen.py (wired into uiscore.sh, SEEDOPEN lines in each log) puts live's
+opening Fillet/Chamfer value into our recorded field from the dialog's opening step until the take edits that field. hm1218-edit 0/2,
+538/562 on c485e03ce6 (was 470); the only difference is s157's face menu -> P1 FACE-MENU-LAST-FEATURE (psui, 29a8001717). Bracket and
+selhov-ps get the seeding when their units run. Once psui's app-wide remembered value lands: seed our stored values in setup instead and
+drop seedopen.py (the field then becomes a real check).
 
 **Speed P0s filed today:** FILLET8-KNIFE-SPEED (core 218a79814b, TICKETS 31970fe11e), FILLET4-LOFTCOPY-SPEED (core d0be36772b,
 e4f478610d). c2-fan-blade-sweep Extrude 8: flat vs v0.4.102 on ymini; lead: check vs v0.4.89 after the smoke (needs a 0.4.89 CLI built on
