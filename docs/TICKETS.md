@@ -4,6 +4,15 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## qa 12-18 05:2x: Dimension tool's placement click picks a second curve instead of placing the dimension (hm1217-flow s123, since 976f87fe92); owner psui
+- [ ] **P0 DIM-PLACE-PICKS-CURVE (psui)** (qa; hm1217-flow was 2/2, 598/598 on green 2f8e1b83; on green 3ddbbc049b, with psui's 976f87fe92 screen-square
+  pick, 0/2 at step 123, 123/299 states). Sketch 1, Dimension tool: s121 click at sketch (23.54, 18.54) selects line JFR (live and ours: count 1).
+  s123 click at (30, 26) to place the dimension. Live: the dimension is placed and its value box opens (selection 0, focus "other"); `#d` then
+  types into it. Ours: the click adds a second SKETCH_ENTITY to the selection (count 2), no dimension, focus "none". Probably the wider square
+  reaches a curve near (30, 26) where live's pick doesn't. Same rescore: dimslope2 s00/s15/s30/s45 now 8/8, hovreach 2/2, escdist 2/2;
+  dimslope2-s05 still step 135 .selection.count live 1 / ours 0. Takes tests/ui-parity/hm1217-flow--t1/-t2; our states
+  /root/qa-scratch/suites/dsq1218/out/; rerun: bin/uiscore.sh <tag> 'hm1217-flow--t[0-9]+' 2.
+
 ## qa 12-18 05:03: cli-draft-hang Fillet 4 1142 -> 2509 ms since d0be36772b (main, not in v0.4.103); owner core
 - [ ] **P0 FILLET4-LOFTCOPY-SPEED (core)** (qa, lead 12-18 05:0x). Ticket doc cli-draft-hang, Fillet 4 alone, macOS release CLIs on ymini
   (featms, median of 3): v0.4.102 1142 ms, 2f8e1b83 1152, psui b2ec2a78ca 1163 (good), 2ad9c64b89 2509 ms (+1.37 s, x2.2). The only engine
