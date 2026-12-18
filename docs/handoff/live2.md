@@ -39,14 +39,12 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   step in each ps take, backups *.withok; P4 transparent face preselects 10-245 ms). psui scores. hm1218-linelit t1=t2 f05db79580 (c328/gen.py,
   c328/sum.py): under an ACTIVE Line tool no model face lights, mid-chain or after Escape + l (Escape ends the tool); psui changed ours to match.
   REQUESTS rows 06:11, 06:57, 07:24, 07:30, 07:35 answered. Note: a step's sketch tool is state.sketch.tool (not state.sketchTool).
-- NEXT (lead 10:1x, relay live2-c153-0750.md): hm1218-snapprio, the user's "snapping glitches". Synthetic only, 2 takes, then skasm (snap rules) + qa.
-  Sketch on a model face with crowded inference candidates: arc centre ~5 px from a line end; a midpoint near two model edges' intersection;
-  a model vertex near a sketch endpoint; a tangent-arc end near a model edge midpoint; the Origin near a line end. Line tool walks over each
-  cluster in 1-2 px steps (which candidate lights + which constraint the click adds, per step); clicks + drags (endpoint dropped on a crowded
-  spot; fast vs slow mouse); zoom fit + one closer. Plan: new dir c329. Inference reader = l24/b45/js/infhook.js (breakpoint on woolsthorpe
-  getInference, logs window.__ilog) + infread.js. BUT infhook moves the mouse (DECISIONS 42ca3ca1fe: js only reads): make a read-only copy that
-  only sets the breakpoint (the walk's hover steps trigger getInference). Per step also skall.js (constraints after each click), hlog, shot.
-- QUEUE after snapprio: empty.
+- DONE 12-18 12:4x: hm1218-snapprio t1=t2 9f153b1817 (c329/gen.py, sum2.py, tab.py <out name> = per-cluster table; read-only inference hook
+  c329/js/infarm.js + infwrap.js, wraps getInference on the prototype; reads/waits/shots/keys quick (3893 steps ~72 min). Snap reach ~8-10 px; first
+  candidate held past the midpoint (~6-7 px at fit); model vertex beats a sketch MIDPOINT; clicks/drops take the lit one. skasm + qa + lead told.
+  ta1218-vert a-h,f1-f6 x2 1c2174ca52 (c330/gen.py, vs.py; skasm SKETCH-TANGENT-ARC-END-VERTICAL): VERTICAL kept from (38,8) (any rest), dropped
+  via (38,10) (straight or swept); lead relays (skasm >200k). L2 signed out ~10:50 (broke t1 run 1): relogin2.sh 2. closeextra is /root/live2-scratch/bin.
+- QUEUE: empty.
 - RECORDER: run.mjs writes <out>/<name>.jsonl per step; SIGTERM -> .partial.json; RESUME_FROM=k reruns setup_steps then >=k; c302/merge.py joins.
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
 - put.py refuses when main's seed differs (PUT_OVERWRITE=1). Chains: wait on count > base (base = count BEFORE the predecessor). Recorder 12-14.1 list.submenu (DECISIONS e67545864e).
