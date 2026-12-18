@@ -973,11 +973,34 @@ impl PartStudioView {
             ed.sketch_lines.get_or_init(|| other_sketch_lines(&self.display, &ed.frame, ed.feature));
         }
         let own = matches!(&self.hover, Some(Reference::SketchEntity { sketch, .. }) if Some(*sketch) == self.sketch.as_ref().map(|ed| ed.feature));
-        let lit = self.unhovered_snap(self.hover.as_ref().and_then(|r| self.model_snap_of(r, cursor, vp)), own, cursor, vp);
+        let lit = self.unhovered_snap(self.hover.as_ref().and_then(|r| self.model_snap_of(r, cursor, vp)), own, cursor, vp).or_else(|| self.unpicked_sketch_line_snap(cursor, vp));
         if matches!(lit, Some(ExternalSnap::Vertex { .. } | ExternalSnap::Edge { midpoint: true, .. })) {
             return lit;
         }
         self.centre_snap(cursor, vp).or(lit)
+    }
+
+    /// Another shown sketch's line in the plane within a shown curve's reach of the pointer (live arc-reach-1203: 6.75 px)
+    /// while no pick covers the pointer yet: on a loaded host the moves come 300 ms apart and each GPU answer after the
+    /// next move, so a line crossed on the way never lit (live2 hm1218-parx s161, PARALLEL to Sketch 1's line).
+    fn unpicked_sketch_line_snap(&self, cursor: DVec2, vp: &Viewport) -> Option<ExternalSnap> {
+        if vp.pick_at_pointer_without(&|_| false).is_some() {
+            return None;
+        }
+        let ed = self.sketch.as_ref()?;
+        let at = vp.project(ed.frame.to_world(cursor))?;
+        let (r, _) = ed
+            .sketch_lines
+            .get()?
+            .iter()
+            .filter_map(|(r, a, z)| {
+                let (a, z) = (vp.project(ed.frame.to_world(*a))?, vp.project(ed.frame.to_world(*z))?);
+                let t = ((at - a).dot(z - a) / (z - a).length_squared().max(1e-12)).clamp(0.0, 1.0);
+                Some((r, (a + (z - a) * t).distance(at)))
+            })
+            .filter(|&(_, d)| d <= 6.75)
+            .min_by(|x, y| x.1.total_cmp(&y.1))?;
+        self.model_snap_of(r, cursor, vp)
     }
 
     /// A circular model edge's centre in the sketch's plane within a point's 15 px square of the pointer.

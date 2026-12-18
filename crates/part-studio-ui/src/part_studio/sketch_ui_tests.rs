@@ -817,6 +817,43 @@ fn a_circle_pastes_into_another_sketch_under_the_pointer(cx: &mut TestAppContext
     assert_eq!(constraints, 0, "no constraint added");
 }
 
+/// Live2 hm1218-parx s157-s161 on a loaded host (qa, green cfb784d3af): Sketch 1's line crossed on the way with the
+/// moves 300 ms apart and no GPU answer before the next move still wakes, and a line drawn along it takes PARALLEL.
+/// (No pick covers the pointer here: the test window has no GPU.)
+#[gpui::test]
+fn another_sketchs_line_crossed_before_any_pick_wakes(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "sk-parx-unpicked", Tool::Line);
+    click(cx, window, &view, (600., 400.));
+    click(cx, window, &view, (690., 360.));
+    keys(cx, window, &["escape"]);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.finish_sketch(w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).sketch.is_none());
+    let (window, view) = sketch_in(cx, window, view, Tool::Line);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).sketch.is_some());
+    let mv = |cx: &mut TestAppContext, at: (f64, f64)| {
+        let at = DVec2::new(at.0, at.1);
+        cx.update_window(window, |_, w, cx| {
+            view.update(cx, |v, cx| {
+                let vp = v.viewport.clone();
+                vp.update(cx, |vp, _| vp.place_pointer(at));
+                v.on_viewport_event(&vp, &ViewportEvent::PointerMove { position: at, modifiers: Modifiers::default() }, w, cx);
+            })
+        })
+        .unwrap();
+    };
+    // Across the line a third along it (not its middle), each spot held 80 ms.
+    for at in [(625., 375.), (630., 386.67), (635., 398.)] {
+        mv(cx, at);
+        std::thread::sleep(std::time::Duration::from_millis(80));
+    }
+    let woken = cx.update(|cx| view.read(cx).sketch.as_ref().is_some_and(|ed| ed.woken_edge.is_some()));
+    assert!(woken, "Sketch 1's line woken by the pass");
+    click(cx, window, &view, (467., 533.));
+    mv(cx, (548., 497.));
+    let got = cx.update(|cx| view.read(cx).sketch.as_ref().and_then(|ed| ed.inference.as_ref().map(|i| (i.kind, i.position))));
+    assert!(got.is_some_and(|(k, _)| k == noshape_sketch::InferenceKind::Parallel), "{got:?}");
+}
+
 /// Live sh419-edit-plane-top-face s11: in the sketch, its plane field clicked, then another plane picked: the field
 /// takes it and lets go (defocusFilledSketchPlaneQLV), after the sketch moves to the new plane too.
 #[gpui::test]
