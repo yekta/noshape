@@ -2,28 +2,38 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-18 01:40 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-18 02:48 UTC.
 
-## RESUME HERE (12-18 01:40 UTC)
-- P0 DONE for the release (lead 12-18 01:0x): a03a1d1d29's slab-route work bound (ScopedWork turns OCCT's parallel
-  pair intersections off) ran the WHOLE slab route serially: cli-draft-segv Shell 7 +1176 ms, delete-crash Shell 1
-  +638, fillet2-segv Shell 3 +257 (qa, ymini). v0.4.103 cut with reverts cd8b004b57 c175317844 1c80bbe0c7 (branch
-  bool-rel-revert, worktree bool-rel: remove when the release ships).
-- FIX FOR MAIN (worktree bool-slabfix, detached 8dc6d3331d = the ce stack + fix; f6a58c1d39 = the fix on main
-  2c9c47be95): the plain attempt unbounded, only the from-outside retry under ScopedWork(SLAB_WORK); T2
-  a_96_slab_fuzz_shell_stays_well_inside_the_slab_work_bound range 1.355-1.656 M (Mac 1.508 M). Mac: dumps of the 3
-  Shells (ymini ~/noshape-host/bool-keep/p0set: ds7 dc0-2 fs0-2) at the revert build's times, same volumes; shell::
-  T1s 51 pass. NEXT: gate it (gate-v4 bool-slabfix 8dc6d3331d...) right after "ce"; land after ce lands; tell qa the
-  sha (lead) so the 3 docs are A/B'd on main.
-- GATE "ce" (7d152a3160, bool-batch detached there): replays done ~01:50; read gate-ce.out for "== GATE DONE". On pass
-  (knurl-only CHECK = pass): land from bool-batch (rebase, stat, touch -c, land.sh unit, NOSHAPE_LAND_QUEUE_HOST=vibe2).
-- THEN SURVEY (lead 12-18 00:2x, ruling on SPEED-SHELL-96-SLABS): route + time of every Shell (shell corpus, the 9
-  parity models with a Shell, qa's 190 user docs; no private), slab Shells > 100 ms and what blocks by_quadrics on
-  each; same blocker (incl. sliver B) for most -> unpark (B), scattered -> general slab cuts (common, late levels).
-  Ready on vibe2 ~/tmp/bool: sv-corpus.sh (each corpus case alone, NOSHAPE_SHELL_DEBUG; needs kbin-sv = the gate's
-  kernel all-* copied), sv-rank.py + svdocs/ (190 qa docs; needs a release noshape-cli at the stack: build in the
-  gate tree bool-batch-gate via rb.sh), local sv-an.py / sv-corpus-an.py. Previous gate's corpus: 132 ok (63 slabs, 57
-  of them >= 100 ms), 79 err. Parity Shell models: /root/bool-scratch/sv-parity-shells.txt (NOSHAPE_PARITY_ONLY list).
+## RESUME HERE (12-18 02:48 UTC)
+- LEAD ORDER (12-18 02:4x), in turn: 1. c2-rings-loft Shell 1 (ours 318 ms Mac, quadrics) vs live: live2 reads live's
+  per-feature times ~03:10 (reply + shell-fuzz-1217/index.md); fix only if ours >= 100 ms AND >= 2x live. 2. Corpus
+  Shells failing EVERY route where live builds them = P1 gaps, cases with live numbers first (77 fail here, 42 of them
+  "Parasolid has no cavity" = live fails too; list /root/bool-scratch/sv-err.txt; a grep of onshape-research/live for
+  their hashes was running, background, redo: known live numbers in "LIVE numbers" below: bf37, 34128, ca43, ea88,
+  8690 family). 3. Then grouped slab fuses (under 64 slabs the time is OCCT's ONE fuse: draft-segv 7 fuse 2.0 of 2.4
+  s), time-boxed to ONE day. Land gates as they pass.
+- GATE "ce" (7d152a3160, bool-batch detached there; unit bool-gate-ce): suite + replays done ~02:30, last parts
+  (shells/speed/verdict) running; read gate-ce.out for "== GATE DONE". On pass (knurl-only CHECK = pass): land from
+  bool-batch (git fetch, rebase origin/main, stat (family commits drop), touch -c, land.sh unit NOSHAPE_LAND_QUEUE_HOST
+  =vibe2). THEN gate the fix: `bash /root/bool-scratch/gate-v4.sh bool-slabfix <full sha of 8dc6d3331d> fix` (unit
+  bool-gate-fix). On pass land it (after ce), then tell qa (via lead) the main sha for featms A/B of draft-segv 7,
+  delete-crash 1, fillet2-segv 3.
+- P0 DONE for the release: a03a1d1d29's work bound ran the whole slab route serially (ScopedWork turns OCCT's parallel
+  pairs off). v0.4.103 = 2f8e1b83 + reverts cd8b004b57 c175317844 1c80bbe0c7 (branch bool-rel-revert, worktree
+  bool-rel: remove after the release). FIX 8dc6d3331d (worktree bool-slabfix; f6a58c1d39 = same on old main):
+  plain attempt unbounded, only the from-outside retry under ScopedWork; T2 range 1.355-1.656 M (Mac 1.508 M); Mac:
+  the 3 Shells' dumps (ymini bool-keep/p0set) at the revert build's times, same volumes; shell:: T1s 51 pass.
+- SURVEY SENT (12-18 02:45, stack 7d152a3160). PARITY (9 models with a Shell, 12 Shells, Mac): 0 slab; quadrics 7
+  (rings Shell 1 318 ms live -, impeller Gehaeuse 109 vs 29, parting-line 41 vs 13, snap-hook 21 vs 6, rest <= 5),
+  regions 4 (<= 24 ms), offset 1. CORPUS (211, vibe2 x86 at load ~47, each case alone; 1b21 16.0 s there vs 4.4 Mac):
+  slabs 60, regions 52, quadrics 18, offset 4, failed 77. Slab/offset >= 100 ms x86: 57 (170.8 s). Blockers [n, x86
+  s]: wall invalid BRepCheck 32/22 small synthetic [17, 5.0]; corner offsets don't meet [9, 4.6]; collapsing fillet
+  [7, 8.9]; free-form normal undefined/folds [7, 63.5]; offset edge vanishes = 1b21 family [5, 44.3]; sphere/torus/
+  cone collapse [5, 5.6]; two removed faces meet [2, 33.1]; kept tangent to removed [2, 3.1]; flat rim [2, 2.3];
+  offsets cross [1, 0.3]. Logs /root/bool-scratch/svlogs (per case), sv-corpus-an.py; vibe2 ~/tmp/bool/{sv,kbin-sv,
+  svdocs} (delete when done); Mac outputs ~/noshape-host/tmp/bool-sv; qa docs run (sv-rank.py) NOT done (lead
+  dropped it).
+- bool-mt detached at 8dc6d3331d (bool-mt-speed / bool-mt-exp keep the probes).
 - Earlier: (B) PARKED (TICKETS SHELL-PARTIAL-VANISH-SLIVER, P2); IMPORT-SPLIT-PINCHED-FACE (P3, seams internal only).
 - SPEED-SHELL-96-SLABS (12-18 00:20): 1b21 Mac 2.42 s; slabs: fuse_tree levels 100-240 ms each, common 548, unify 66;
   direct route needs (B) (X_FLAT_POINT experiment: gets past edge 15, then the sliver). bool-mt branch bool-mt-speed
