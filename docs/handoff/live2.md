@@ -44,7 +44,10 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   candidate held past the midpoint (~6-7 px at fit); model vertex beats a sketch MIDPOINT; clicks/drops take the lit one. skasm + qa + lead told.
   ta1218-vert a-h,f1-f6 x2 1c2174ca52 (c330/gen.py, vs.py; skasm SKETCH-TANGENT-ARC-END-VERTICAL): VERTICAL kept from (38,8) (any rest), dropped
   via (38,10) (straight or swept); lead relays (skasm >200k). L2 signed out ~10:50 (broke t1 run 1): relogin2.sh 2. closeextra is /root/live2-scratch/bin.
-- QUEUE: empty.
+- NEXT (lead 12:5x): hm1218-vars (user: a sketch dim bound to a variable kept the old value). 1 Variable Studio #w=80 mm; Part Studio sketch dim = #w;
+  extrude. 2 #w -> 85 in the VS, back: dim label (sketch closed + reopened) + part size. 3 repeat with a Part Studio #variable feature before the sketch,
+  #w*2, one variable in two sketches, rollback bar above the variable feature. 4 undo/redo of the change. 2 takes -> qa + psui/skasm. Start from seed
+  tab378-insert-vs-undo.json (+ > Create Variable Studio); plan dir c331.
 - RECORDER: run.mjs writes <out>/<name>.jsonl per step; SIGTERM -> .partial.json; RESUME_FROM=k reruns setup_steps then >=k; c302/merge.py joins.
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
 - put.py refuses when main's seed differs (PUT_OVERWRITE=1). Chains: wait on count > base (base = count BEFORE the predecessor). Recorder 12-14.1 list.submenu (DECISIONS e67545864e).
