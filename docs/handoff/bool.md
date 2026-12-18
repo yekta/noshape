@@ -25,7 +25,9 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-18 20:4x UT
   (26e0 4126 vs 27430 mm3) refused at the final area check after 28 s / 15 s. A fail-fast was tried and DROPPED: exact
   t/2t facing planes occur in 14 corpus cases slabs builds (1b21da33 too); area share overlaps (fail 0.49-0.51, build up
   to 0.80). Tried diff /root/bool-scratch/walls-coincide-tried.diff.
-- NOW: grouped slab fuses (<= 1 day); then qa's fan-blade Extrude 8 (44 -> 258 ms).
+- NOW: grouped slab fuses (<= 1 day; its plan was not in this handoff: recover it from the archive / SPEED-SHELL-96-SLABS
+  (1b21's 96 slabs: one fuse declined, tree fuse 100-240 ms a level) before starting); then qa's fan-blade Extrude 8
+  (44 -> 258 ms). g++-13 on 3db4dba171 RUNNING 21:5x (unit bool-gcc13-fan, /root/bool-scratch/gcc13-fan.out, "gcc13 rc N").
 - Scripts in bool-ring: .sv8r.sh [-x: NOSHAPE_SHELL_WALLS_AT=-1, needs the tried diff] [-n no build] <cases> (kbin in
   vibex9 ~/tmp/bool/sv8r), .svallr.sh (corpus with that kbin; logs sv8r/all), .ringt1.sh (shell T1s + warnings),
   .svin.sh (input volumes, needs the SHELL_CORPUS_IN print). Edges dump: kbin kernel_core::brep_edges_probe
