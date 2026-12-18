@@ -11091,12 +11091,13 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
           gp_Pnt2d           uv;
           if (BOPTools_AlgoTools3D::PointInFace(f, q, uv, new IntTools_Context()) != 0)
             continue;
+          // (The wall first: a point outside it is rare, the part's classifier then; each ~0.5 ms on 34128's B-splines.)
           const gp_XYZ p = q.XYZ() - normal_at(f, q).XYZ() * (0.5 * thickness);
-          in_part.Perform(gp_Pnt(p), 1e3 * tol);
-          if (in_part.State() != TopAbs_IN)
-            continue;
           in_wall.Perform(gp_Pnt(p), 1e3 * tol);
-          if (in_wall.State() == TopAbs_OUT)
+          if (in_wall.State() != TopAbs_OUT)
+            continue;
+          in_part.Perform(gp_Pnt(p), 1e3 * tol);
+          if (in_part.State() == TopAbs_IN)
           {
             if (dbg)
               std::fprintf(stderr, "quadrics: half a wall in from face %d, at %.4f %.4f %.4f, not in the wall\n", i, p.X() * 1e3, p.Y() * 1e3, p.Z() * 1e3);
