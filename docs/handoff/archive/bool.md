@@ -3,6 +3,57 @@
 Dated notes moved out of docs/handoff/bool.md on 11-15 (lead: handoffs are current state only). Newest first;
 nobody reads this by default. bool2's section is in docs/handoff/archive/bool2.md (bool2 moved it).
 
+
+## Moved 12-18 03:50 UTC: the 0.1 mm plan and its 12-17 state
+- PLAN 0.1 mm (12-17 21:20 UTC, sent to the lead, not started): build the inner wall directly instead of fusing slabs.
+  0. First: why BRepOffset_MakeOffset (route "offset") refuses 1b21 0.1 mm in 1 ms (NOSHAPE_SHELL_DEBUG reason). If a
+     precondition, not a real failure, the offset route may already build it: cheapest.
+  1. Else extend by_quadrics (our direct builder) to free-form faces: each kept face's inner face is its offset
+     (analytic for quadrics, Geom_OffsetSurface for B-splines). An edge between TANGENT faces needs no intersection:
+     the inner edge is the edge moved along the shared normal, exact at any thickness (this is the case that breaks
+     OCCT's slab fuse). Only non-tangent edges intersect neighbouring offset surfaces (GeomAPI_IntSS). Removed faces
+     close with side walls as by_quadrics does now; the wall is result = outer cut inner (or sewn directly).
+  2. Order: after quadrics, before slabs; slabs stay the fallback. Targets: 1b21 picks 0.1 mm 84 f 3170.947, 0.5 mm
+     73 f 15544.014; 0f8/ca43 80 f; 1 mm unchanged (49 f 18598.695). Also expected faster than slabs (no 92-slab fuse).
+  FOUND (0), 12-17 21:54 UTC, Mac bool-mt .vs19-21 (vs19-21.out): route "offset" = BRepOffset THROWS (a real failure,
+  1-4 ms). by_quadrics already offsets 1b21's B-spline faces; it refuses the picks only on "two removed faces meet"
+  (faces 11+12 adjacent, shell.cpp ~5811). With face 12 alone at 0.1 mm it builds the whole wall (offsets, corners,
+  edges, faces) and fails only "the wall is invalid": BRepCheck face status 27/22/32 at x=20 mm, y=+-20, z=+-9.8/
+  +-11.5 mm (8 corners), edges InvalidCurveOnSurface/SameParameter (8/11); "repair: no crossing found". At 1 mm face
+  12 alone it refuses "an offset edge vanishes" (edge 15, planes 5/13). So (1) becomes: by_quadrics with removed
+  faces meeting + those corners, not a new free-form builder.
+  STATE 12-17 22:10 UTC (lead: removed-faces first, then the corners; each through the bool gate):
+  - X_RR (bool-mt: skip the "two removed faces meet" refusal; the edge between two removed faces = the original
+    edge, both at offset 0): 1b21 picks 0.1 mm then reach the same invalid wall as face 12 alone. 0.5/1 mm stop
+    earlier, "an offset edge vanishes or turns round" (edge 52 faces 13/28; at 1 mm face 12 alone edge 15 faces
+    5/13): a short opening edge whose offset shrinks to a point. Not testable alone till the corners build.
+  - The corners: body = 4 counterbored holes along z at (20, +-20) mm, top and bottom: r=6 and r=7 cylinders joined
+    by a plane tilted 30 deg (normal (0,+-0.5,+-0.866)); at hole (20,-20,top) the step is a tiny plane (face 3,
+    2.85 mm2) + a degree 1x8 B-spline (face 1). Wall (NOSHAPE_SHELL_DUMP quadrics-invalid.brep, probe
+    shell::body_faces_probe in bool-mt, X_NEAR=1): invalid faces = the r=6.1 offset cylinders (all 4 holes), the r=6.9
+    ones (3 holes), and face 7 (tilted plane's offset at the B-spline hole, NEGATIVE area). Bad edges = ellipses
+    (GeomAbs 2) tilted plane x offset cylinder, curve-on-surface 3-8 um off (tol 0.11 um). Invalid at 0.1-0.4 mm
+    alike (general, not thin). ShapeFix FixSameParameter (X_FIX_SP) and refit_loose_pcurves (X_REFIT) on the wall
+    don't make it valid: the wires there are wrong, not only tolerances. Next: read how by_quadrics builds the
+    ellipse edges / their pcurves on the offset cylinders and face 7's wire (GeomAPI_IntSS at shell.cpp ~6841/7067).
+  - 12-17 22:45 CAUSE + FIX (synthetic tilted_counterbore(), bool-mt .cb1-7): GeomProjLib::Curve2d of the closed
+    ellipse on the offset cylinder ran 3 um off (tol 0.1 um); status 27 on those faces is only BRepCheck_Analyzer's
+    follow-on of the edge failures. Fix ce135aaf44 (above). 1b21 face 12 at 0.4 mm still invalid, 2 other causes
+    (bool-mt X_FACE_DEV prints faces' wires, .cb8 -> cb8.out):
+    (A) removed face 12 is a thin L strip (1 x 33 mm along the slope at x 59-60 + 3.15 x 60 mm); its end edge at
+        (60, 10.43, -1.93) mm (1 mm, uv u=0.13102) meets kept face 27 (perpendicular) CONCAVELY: 27's offset lands
+        0.4 mm past face 12's end, the band's inner loop crosses its outer (IntersectingWires 22). Probe
+        shell::concave_removed_end_probe (a step block, lower top removed) checks whether quadrics does this case.
+    (B) hole (20,-20,top): the step ring there is a B-spline (face 1, ruled, seam 1.2 mm) + tiny plane face 3; the
+        offset B-spline face's wire is one rim + the seam edge both ways (the other rim missing: NotClosed 28), and
+        face 3's offset has 2 wires (closed B-spline + 2 ellipse arcs) BadOrientationOfSubshape 32.
+  - Mac scripts .vs19-27 (bool-mt), outputs /root/bool-scratch/vs19-27.out. bool-mt experiments (env-gated): X_RR,
+    X_FIX_SP, X_REFIT, X_EDGE_DEV, X_NO_SPLIT_FREE, X_TREE_DUMP, offset error print.
+  - Slab route at 0.15/0.4 mm returns a too-small plain result (60.8 / 2527 mm3) but by_slabs' check catches it
+    (the overshoot retry runs, then fails): no wrong result reaches the user.
+  Not chosen: our brep Boolean for the thin pairs (both failing pairs hold a B-spline slab; brep is planes/cylinders/
+  cones only, free-form Booleans are a far bigger build); per-neighbourhood fuse (still OCCT on the same tangent pairs).
+
 ## Moved 12-13 10:22 UTC (the 12-13 04:19 resume and the kh Fillet 3 notes)
 
 ## PREVIOUS RESUME (12-13 04:19)

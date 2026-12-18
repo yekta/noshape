@@ -2,22 +2,47 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-18 02:48 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-18 03:48 UTC.
 
-## RESUME HERE (12-18 02:48 UTC)
-- LEAD ORDER (12-18 02:4x), in turn: 1. c2-rings-loft Shell 1 (ours 318 ms Mac, quadrics) vs live: live2 reads live's
-  per-feature times ~03:10 (reply + shell-fuzz-1217/index.md); fix only if ours >= 100 ms AND >= 2x live. 2. Corpus
-  Shells failing EVERY route where live builds them = P1 gaps, cases with live numbers first (77 fail here, 42 of them
-  "Parasolid has no cavity" = live fails too; list /root/bool-scratch/sv-err.txt; a grep of onshape-research/live for
-  their hashes was running, background, redo: known live numbers in "LIVE numbers" below: bf37, 34128, ca43, ea88,
-  8690 family). 3. Then grouped slab fuses (under 64 slabs the time is OCCT's ONE fuse: draft-segv 7 fuse 2.0 of 2.4
-  s), time-boxed to ONE day. Land gates as they pass.
-- GATE "ce" (7d152a3160, bool-batch detached there; unit bool-gate-ce): suite + replays done ~02:30, last parts
-  (shells/speed/verdict) running; read gate-ce.out for "== GATE DONE". On pass (knurl-only CHECK = pass): land from
-  bool-batch (git fetch, rebase origin/main, stat (family commits drop), touch -c, land.sh unit NOSHAPE_LAND_QUEUE_HOST
-  =vibe2). THEN gate the fix: `bash /root/bool-scratch/gate-v4.sh bool-slabfix <full sha of 8dc6d3331d> fix` (unit
-  bool-gate-fix). On pass land it (after ce), then tell qa (via lead) the main sha for featms A/B of draft-segv 7,
-  delete-crash 1, fillet2-segv 3.
+## RESUME HERE (12-18 03:48 UTC)
+- ORDER (lead 12-18 03:xx): 1. PARTIAL VANISH (34128 = P1 gap; ticket SHELL-PARTIAL-VANISH-SLIVER, now P1), gate it
+  like the rest. 2. TICKETS CUT-FADING-TOOL-ADDS (P2, from core; case vibe2 ~/agents/core-keep/th-tool0). 3. Then
+  the next corpus gap from live2's 8-case results (REQUESTS "bool 2026-12-18 02:58 UTC", answers into
+  shell-fuzz-1217/index.md) and bf37 case A's hollow check. 4. Grouped slab fuses, one day at most. Rings Shell 1
+  CLOSED: live 211 ms vs ours 318 (1.5x), Shell 2 live 6 vs 24: under the bar (lead agreed).
+- GATE "ce" (7d152a3160, worktree bool-batch detached there, unit bool-gate-ce): waited for vibe2's slot behind qa's
+  nightly-slot 02:41-03:45, now running its "saved" part; read /root/bool-scratch/gate-ce.out for "== GATE DONE".
+  On pass (knurl-only CHECK = pass): land from bool-batch (fetch, rebase origin/main, stat: family commits drop,
+  touch -c, land.sh unit NOSHAPE_LAND_QUEUE_HOST=vibe2). THEN gate the fix: `bash /root/bool-scratch/gate-v4.sh
+  bool-slabfix <full sha of 8dc6d3331d> fix` (unit bool-gate-fix); on pass land it, then the main sha to qa (via
+  the lead) for the A/B of draft-segv 7, delete-crash 1, fillet2-segv 3.
+- CORPUS TRIAGE (77 fail; sv-err.txt): 42 "no cavity" + 22 "can't shell/offset" = refusals in live's words; ea88 live
+  makes no part; 8690 live fails too; 34128 = P1 (live 83 f 3174.773, 36 ms); bf37 live 40309.664 = 4.9 under the
+  body (hollow? asked); 8 no live numbers (08f5 0b0f 26e0 2ada 8ec1 ae90 c82c e7f1; synthetic: the shellcorpus is
+  NOSHAPE_DUMP_OPS dumps of core's CLI fuzz seeds 3000-3029; STEPs in /root/bool-scratch/live-steps).
+- PARTIAL VANISH WIP (bool-mt, detached 8dc6d3331d, uncommitted; saved /root/bool-scratch/partial-vanish-wip.diff):
+  - Synthetic thin_tilted_ring(a, k, t) (tests/shell.rs): tilted plane ring between an r6 bore and a near-coaxial
+    cone, a 1 um at +y; t > 0 = the exact cavity from offset primitives. T1
+    a_partly_vanishing_tilted_ring_shells_directly (t 0.1 and 0.4: volume 1e-4, Boolean differences both ways ~0,
+    18 faces). Before the fix: quadrics "the wall is invalid" (IntersectingWires on the ring's offset), offset and
+    slabs fail. After: 0.1 mm built 901.6872 (exact 901.6961; the Booleans show the solids coincide: integration
+    noise on the fitted edge; the exact's extra 0.155 mm2 cone strip is the reference Boolean's choice where cone'
+    and bore' are < 1 um apart). 0.4 mm and all shell:: T1s: run bool-mac-t1 -> /root/bool-scratch/t1pv.out.
+  - Fix (shell.cpp repair): (1) trace(): both ways on the wall at a crossing -> the way the third face's offset's
+    edges with b/c leave the wall (inline step loop; TODO fold into off_way taking (S, in): trace runs on threads
+    with its own surface copies, off_way uses sf). (2) off_way() + split_all: a piece on the wall between two
+    crossings that leaves both the way the crossings' other curves leave the wall is dropped (the ring's inner
+    ellipse piece over the vanish). Gate before landing (each by_quadrics change through the bool gate).
+  - 34128 itself (1b21 face 22, 0.1 mm) still fails: "repair: no crossing found". The hole (20, -20) there is a TUBE
+    top: r6 bore (face 8) + tilted plane ring face 3 (2.85 mm2, outer wire = closed B-spline = chamfer face 1, inner =
+    2 ellipse halves) + B-spline chamfer face 1 (periodic, seam) down to the r7 wall (face 0). In the invalid wall
+    (Mac s35, probe wall_faces_probe in the WIP; dump via NOSHAPE_SHELL_DUMP): the B-spline's offset face (Offset
+    surface) is status 32 BadOrientationOfSubshape (area garbage 5.97e9: its loop inverted, pcurves/seam on the offset
+    B-spline?) and the plane's offset (3.26 mm2) status 22, its B-spline' wire and ellipse wire crossing unseen by the
+    crossing finder (Geom2dAPI on pcurves; free-form third surface: check solve3_grad / "not on all three"). Next:
+    the B-spline' face's orientation first, then why the crossings aren't found.
+  - 1b21 picks (faces 11 12) at 0.1/0.5 mm still refused earlier ("two removed faces meet"); 1 mm unchanged (48 f).
+  - Mac scripts in bool-mt: .tr3.sh (synthetic, THIN_ONLY), .s34.sh (34128 + picks), .s35.sh (dump + faces), .t1.sh.
 - P0 DONE for the release: a03a1d1d29's work bound ran the whole slab route serially (ScopedWork turns OCCT's parallel
   pairs off). v0.4.103 = 2f8e1b83 + reverts cd8b004b57 c175317844 1c80bbe0c7 (branch bool-rel-revert, worktree
   bool-rel: remove after the release). FIX 8dc6d3331d (worktree bool-slabfix; f6a58c1d39 = same on old main):
@@ -39,54 +64,6 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-18 02:48 UT
   direct route needs (B) (X_FLAT_POINT experiment: gets past edge 15, then the sliver). bool-mt branch bool-mt-speed
   (X_FLAT_POINT / X_TREE_T probes, never land), bool-mt-exp older probes; bool-mt now detached at 8dc6d3331d.
 - Slab-route side finding ticketed: SHELL-SLABS-TILTED-STEP (P2).
-- PLAN 0.1 mm (12-17 21:20 UTC, sent to the lead, not started): build the inner wall directly instead of fusing slabs.
-  0. First: why BRepOffset_MakeOffset (route "offset") refuses 1b21 0.1 mm in 1 ms (NOSHAPE_SHELL_DEBUG reason). If a
-     precondition, not a real failure, the offset route may already build it: cheapest.
-  1. Else extend by_quadrics (our direct builder) to free-form faces: each kept face's inner face is its offset
-     (analytic for quadrics, Geom_OffsetSurface for B-splines). An edge between TANGENT faces needs no intersection:
-     the inner edge is the edge moved along the shared normal, exact at any thickness (this is the case that breaks
-     OCCT's slab fuse). Only non-tangent edges intersect neighbouring offset surfaces (GeomAPI_IntSS). Removed faces
-     close with side walls as by_quadrics does now; the wall is result = outer cut inner (or sewn directly).
-  2. Order: after quadrics, before slabs; slabs stay the fallback. Targets: 1b21 picks 0.1 mm 84 f 3170.947, 0.5 mm
-     73 f 15544.014; 0f8/ca43 80 f; 1 mm unchanged (49 f 18598.695). Also expected faster than slabs (no 92-slab fuse).
-  FOUND (0), 12-17 21:54 UTC, Mac bool-mt .vs19-21 (vs19-21.out): route "offset" = BRepOffset THROWS (a real failure,
-  1-4 ms). by_quadrics already offsets 1b21's B-spline faces; it refuses the picks only on "two removed faces meet"
-  (faces 11+12 adjacent, shell.cpp ~5811). With face 12 alone at 0.1 mm it builds the whole wall (offsets, corners,
-  edges, faces) and fails only "the wall is invalid": BRepCheck face status 27/22/32 at x=20 mm, y=+-20, z=+-9.8/
-  +-11.5 mm (8 corners), edges InvalidCurveOnSurface/SameParameter (8/11); "repair: no crossing found". At 1 mm face
-  12 alone it refuses "an offset edge vanishes" (edge 15, planes 5/13). So (1) becomes: by_quadrics with removed
-  faces meeting + those corners, not a new free-form builder.
-  STATE 12-17 22:10 UTC (lead: removed-faces first, then the corners; each through the bool gate):
-  - X_RR (bool-mt: skip the "two removed faces meet" refusal; the edge between two removed faces = the original
-    edge, both at offset 0): 1b21 picks 0.1 mm then reach the same invalid wall as face 12 alone. 0.5/1 mm stop
-    earlier, "an offset edge vanishes or turns round" (edge 52 faces 13/28; at 1 mm face 12 alone edge 15 faces
-    5/13): a short opening edge whose offset shrinks to a point. Not testable alone till the corners build.
-  - The corners: body = 4 counterbored holes along z at (20, +-20) mm, top and bottom: r=6 and r=7 cylinders joined
-    by a plane tilted 30 deg (normal (0,+-0.5,+-0.866)); at hole (20,-20,top) the step is a tiny plane (face 3,
-    2.85 mm2) + a degree 1x8 B-spline (face 1). Wall (NOSHAPE_SHELL_DUMP quadrics-invalid.brep, probe
-    shell::body_faces_probe in bool-mt, X_NEAR=1): invalid faces = the r=6.1 offset cylinders (all 4 holes), the r=6.9
-    ones (3 holes), and face 7 (tilted plane's offset at the B-spline hole, NEGATIVE area). Bad edges = ellipses
-    (GeomAbs 2) tilted plane x offset cylinder, curve-on-surface 3-8 um off (tol 0.11 um). Invalid at 0.1-0.4 mm
-    alike (general, not thin). ShapeFix FixSameParameter (X_FIX_SP) and refit_loose_pcurves (X_REFIT) on the wall
-    don't make it valid: the wires there are wrong, not only tolerances. Next: read how by_quadrics builds the
-    ellipse edges / their pcurves on the offset cylinders and face 7's wire (GeomAPI_IntSS at shell.cpp ~6841/7067).
-  - 12-17 22:45 CAUSE + FIX (synthetic tilted_counterbore(), bool-mt .cb1-7): GeomProjLib::Curve2d of the closed
-    ellipse on the offset cylinder ran 3 um off (tol 0.1 um); status 27 on those faces is only BRepCheck_Analyzer's
-    follow-on of the edge failures. Fix ce135aaf44 (above). 1b21 face 12 at 0.4 mm still invalid, 2 other causes
-    (bool-mt X_FACE_DEV prints faces' wires, .cb8 -> cb8.out):
-    (A) removed face 12 is a thin L strip (1 x 33 mm along the slope at x 59-60 + 3.15 x 60 mm); its end edge at
-        (60, 10.43, -1.93) mm (1 mm, uv u=0.13102) meets kept face 27 (perpendicular) CONCAVELY: 27's offset lands
-        0.4 mm past face 12's end, the band's inner loop crosses its outer (IntersectingWires 22). Probe
-        shell::concave_removed_end_probe (a step block, lower top removed) checks whether quadrics does this case.
-    (B) hole (20,-20,top): the step ring there is a B-spline (face 1, ruled, seam 1.2 mm) + tiny plane face 3; the
-        offset B-spline face's wire is one rim + the seam edge both ways (the other rim missing: NotClosed 28), and
-        face 3's offset has 2 wires (closed B-spline + 2 ellipse arcs) BadOrientationOfSubshape 32.
-  - Mac scripts .vs19-27 (bool-mt), outputs /root/bool-scratch/vs19-27.out. bool-mt experiments (env-gated): X_RR,
-    X_FIX_SP, X_REFIT, X_EDGE_DEV, X_NO_SPLIT_FREE, X_TREE_DUMP, offset error print.
-  - Slab route at 0.15/0.4 mm returns a too-small plain result (60.8 / 2527 mm3) but by_slabs' check catches it
-    (the overshoot retry runs, then fails): no wrong result reaches the user.
-  Not chosen: our brep Boolean for the thin pairs (both failing pairs hold a B-spline slab; brep is planes/cylinders/
-  cones only, free-form Booleans are a far bigger build); per-neighbourhood fuse (still OCCT on the same tangent pairs).
 - LIVE numbers (shell-fuzz-1217): 1b21 1 mm 49 f 18598.695; its picks 0.5 mm 73 f 15544.014, 0.1 mm 84 f 3170.947
   (all 22-27 ms); bf37 52 f 118 e 40309.664 (only 4.9 under the body's 40314.591: asked live2 whether it hollowed);
   34128 83 f 3174.773; 0f8 80 f 3178.177; ca43 80 f 3178.213 (9-36 ms). 0f8/ca43 are synthetic (core's fuzz seeds
