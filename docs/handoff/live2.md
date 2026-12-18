@@ -4,7 +4,7 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (04:4x UTC 12-18) lists/gens in /root/live2-scratch/l24 (c286-c313); agent_status first: >200k -> notes via the lead
+## NOW (05:2x UTC 12-18) lists/gens in /root/live2-scratch/l24 (c286-c313); agent_status first: >200k -> notes via the lead
 - QUEUED today (lead reports lands): dimreach 2fc55a14 (main), tcnt 5ecc6541, nout 9cf5f38617, dimreach-old ca4117e8ce, recttile
   c9869624a0, walkmidsq 09854cb20a. ON MAIN: dragst (6 files = 10 cells x 2 valid takes; lead + qa told; qa 9/10 =, cell i -> skasm
   SKETCH-DRAG-CARRY-SEL) + escsel. Answered today: core Move face (c307, own doc live2 core movface scratch; case 2 live FULL slab 56408.605,
@@ -27,11 +27,13 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   Live (t1=t2): Trim cuts the cross line to (20,0)-(20,20); drags of the cross line (MIDPOINT on (20,0)) and corner (10,20) move nothing;
   arcs Revolve: region click (15,10) preselects JGC but selects NOTHING (ch []), Revolve 1 error (cause unknown; qa treats a mismatch as open question).
   q toggles the selection and the Line tool's construction state (psui told via lead).
-- IN FLIGHT skasm ARM SEEDS (REQUESTS l.11034): c319/gen.py -> hm1218-armdrag2-{e3,f3,e5,f5}--t1/t2 (L4 l24-s4g: e3,f3; L2 l24-s2g: e5,f5).
-  The END arm points INTO the curve (tip = end - D/(3(n-1)), behaviours 48949); press = arm middle, drag 10 mm along +D / across.
-  Old hm1218-armdrag-* (pressed end + 0.6*D/(3(n-1)), OUTSIDE) picked nothing, moved nothing: do not land; armscan-3 t1 (outward scan) same.
-  When done: per take sel/pre at tip-hover and arm-hover, before/after fit points + derivatives (state.sketch geometry); land + tell skasm
-  (agent_status first) + answer REQUESTS l.11034.
+- DONE 12-18 05:1x: skasm ARM SEEDS 294237b7 (hm1218-armdrag2-*; arm points INTO the curve, tip = end - D/(3(n-1)); arm middle = JFF;
+  drag moves end ~10 mm + start/inner points + start derivative; skasm told; REQUESTS l.11034 answered). Old hm1218-armdrag-*/armscan: never land.
+  psui 05:01 facelit fd16e1dc (Line tool: faces light only after a line is drawn, jump or walk; lead relayed to psui; REQUESTS answered).
+- IN FLIGHT L2 l24-s2h: skasm 04:0x PATTERN-EMPTY-CLICK-MANY, c320/gen.py -> hm1218-patclick-{a,b,c,d}--t1/t2 (list c320/l2.txt).
+  Summary: python3 c320/sum.py <names> (tool + entity count drawn/preview/after-click/2s/esc). So far (t1 = t2): (a) rectangle, nothing typed:
+  COMMITS (4 -> 13, tool ends); (b) circle + line, `3` + Enter: does NOT commit (tool stays, 2; Escape -> 2). Pending c (L, nothing typed), d (rect, `3`, no Enter).
+  When done: put.json (Live text per case) + land + tell skasm (agent_status first; >200k -> lead) + answer REQUESTS "skasm 12-18 04:0x".
 - RECORDER: run.mjs writes <out>/<name>.jsonl per step; SIGTERM -> .partial.json; RESUME_FROM=k reruns setup_steps then >=k; c302/merge.py joins.
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
 - put.py refuses when main's seed differs (PUT_OVERWRITE=1). Chains: wait on count > base (base = count BEFORE the predecessor). Recorder 12-14.1 list.submenu (DECISIONS e67545864e).
