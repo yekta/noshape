@@ -26,6 +26,14 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-18 08:03 UT
   53 shell T1s pass (Mac). REQUESTS 07:35: live2 asked for case B's evVolume + faces by type (the one-face gap).
   SPEED follow-up: the first try's 2-9 trace (1431 steps on the free-form chamfer') is 690 ms of the 766 (live 36 ms);
   file as a ticket when pv lands.
+- CUT-FADING-TOOL-ADDS findings (08:2x; probes /root/bool-scratch/t7-t10.cpp, case on vibex9 ~/tmp/bool/tt, link with
+  all /opt/occt/lib/libTK*.a in --start-group): op_boolean takes path "occt", adds 88.9 mm3 (raw OCCT 178.6), valid,
+  2 inside-out split faces (body 21 B-spline and plane 44 pieces). Tool0's tip faces nearly coincide with the body's
+  (f4 0.9 um off face 21, 3.4 um off plane 44; f5 3.3 um off 44; tolerance 0.1 um); tool11 likewise (0.8 um) but cuts
+  right. Fails: fuzzy (<=1e-7 same, 3e-7 removes 0, >=1e-6 fails), glue shift/full (~0), scale 1+1e-6..3e-4, cells,
+  common (empty) then cut, tip trimmed (rest still removes 0.02 of 0.318). Sent to lead 08:22 as decision needed: (a)
+  core: tool faces on the part's own surfaces or pushed >=10 um past them; (b) bool: a cut with negative-area split
+  faces -> error, not a wrong part.
 - Worktrees: bool-batch (untracked files, remove by hand later), bool-gate-base (gate main side), bool-slabfix(-gate),
   bool-pv, bool-mt (Mac runs; scripts .s36.sh .t1.sh .ts.sh), bool-handoff. Removed: bool-batch-gate, bool-revert.
 - SURVEY SENT (12-18 02:45, stack 7d152a3160). PARITY (9 models with a Shell, 12 Shells, Mac): 0 slab; quadrics 7
