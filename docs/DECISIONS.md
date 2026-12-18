@@ -438,3 +438,7 @@ BSURF-TANGENT-SPEED: singularities' Boundary surface went 415 -> 1176 ms with co
 ## 2026-12-17 18:5x: Fillet with smooth edges among the picks (dock, core)
 - The user's dock (built and saved in live) shows live keeps a smooth picked edge in a mixed pick: its saved names match the result that keeps them (v0.4.102). Until a live capture shows otherwise, a mixed pick keeps its smooth edges in the operation as v0.4.102 did; only a pick of smooth edges alone fails with "Could not fillet smooth edges." (fillet-smooth-mix-1217's "dropped" is re-checked on a synthetic analogue: a groove round's tangent edges picked with the rim's sharp edges).
 - The smoothness test samples along the whole edge, not one point.
+
+## 2026-12-18 08:2x: Tools whose faces nearly touch the part; wrong parts never pass silently (bool, core; CUT-FADING-TOOL-ADDS)
+- Tools we build ourselves (fillet/round tools, fading tips) put the faces they share with the part exactly on the part's own surfaces, or push them past by at least 10 µm (the usual tool overshoot). No faces 0.1–10 µm off the part: OCCT's cut goes wrong over the whole tool there (trunk-hanger tool 0 adds 178.6 mm³). Owner: core.
+- A Boolean whose result has inside-out split faces (negative area) never returns that part. It retries on the next route, and errors with the feature's message only if every route fails. The check covers split faces only, so it stays cheap. Owner: bool, after partial vanish.
