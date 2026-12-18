@@ -4,6 +4,13 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## qa 12-18 17:07: every Shell 10-26% slower than v0.4.103 on 008910b4 (v0.4.104); owner bool
+- [ ] **P1 SHELL-DRIFT-SINCE-103 (bool)** (qa, lead 17:1x; macOS release CLIs on ymini, median of 5, featymini.sh <sha> 0.4.103 ticket <doc> 5,
+  log /root/qa-scratch/compat/cutab.log). 008910b4 vs v0.4.103: cli-draft-hang Shell 2 1368 -> 1725 ms (+26%, crosses 20% + 0.1 s),
+  Shell 4 2000 -> 2302, Shell 5 2630 -> 2865 (total 10304 -> 11960); cli-shell-hang-pre Shell 5 2321 -> 2627, Shell 2 728 -> 857
+  (total 3624 -> 4042); cli-shell-gpf Shell 3 1279 -> 1348; cli-draft-hang2 Draft 7 2899 -> 3217. Suspects (lead): the direct Shell
+  builds 04d616e04f and 38a7f94e4e; A/B each against v0.4.103. Not bool's 93095f96e9 (not in 008910b4).
+
 ## qa 12-18 14:50: cli-draft-hang Shells 2x-4x slower with bool's slab route bound back (93095f96e9); holds the 17:00 cut; owner bool
 - [ ] **P0 SHELL-SLAB-BOUND-SPEED (bool)** (qa; macOS release CLIs on ymini, featymini.sh <sha> 0.4.103 ticket <doc> 5, log
   /root/qa-scratch/compat/shd4.log). Green b491c67208 vs v0.4.103, cli-draft-hang: total 10379 -> 18890 ms; Shell 4 2038 -> 7805 ms,
