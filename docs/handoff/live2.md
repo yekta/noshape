@@ -44,10 +44,13 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
 - DONE 12-18 15h: thinreach-rb t1 retaken with hlogs before the right-clicks (qa; wall+step preselect edge JHV); hm1218-mface-menu t1/t2 (psui,
   c334, 94c56a72c4: moved face/edge/top menus all 'Edit Extrude 1…'). Recorder: docui clears __nav2vc on doc_tab (12-18.3, stale camera after a tab trip);
   run.mjs logs per-move times in step.mt (12-18.4, psui).
-- IN FLIGHT hm1218-vars (lead 12:5x; 2 takes -> qa + psui/skasm): c331/gen.py seeds a..e t1/t2 queued on L4 (unit l24-vars-all, list c331/pall.txt).
-  a--t1 good: box follows #w (80x60x10 -> 85 -> undo 80 -> redo 85 -> 90; first dim scales the rectangle to 80x60). skall/dimtxt read the STORED
-  params (always 80): use pixels: sketch shots' right edge column (x px = 1083 + mm/0.275365 at that camera) and the label glyph (ASCII dump showed 80/85/90).
-  dimtxt.js now also scans viewer uiElements for label strings (from b--t1 on). Summarize with c331/sum.py <name>, then put + report.
+- IN FLIGHT hm1218-vars (lead; 2 takes -> qa + psui/skasm): a/b/c t1+t2 LANDED-QUEUED 085fdc4cf4 (t1=t2; box follows #w; first dim scales rect to 80x60).
+  d (S2 moved to (0,80)-(40,100)) and e (redesigned: rolled above #w -> #w row menu, dblclick = no dialog in live, new Sketch 2 dim #w above its definition;
+  roll to end; #w 85; reopen both) run on L4: units l24-vars-all (d/e t2) then l24-vars-re (d/e t1, list c331/pre.txt). Old bad outs c331/bad/.
+  When both units are inactive: python3 c331/sum.py <name>; python3 c331/pix.py <name> (sketch edge mm from shots; skall/dimtxt show STORED 80, ignore);
+  write c331/put-de.json (texts like put-abc.json), put.py, commit, land; report qa + psui + skasm (<=5 lines, agent_status first) + lead.
+- NEXT (lead 17:2x): hm1218-boxwin, BOX-WINDOW-HIDDEN-EDGES for psui: 7 box windows on the hovcomb-ps block, 2 takes; spec in
+  /root/lead-scratch/relay/live2-c153-0750.md section '2026-12-18 17:2x: psui -> live2: hm1218-boxwin'.
 
 - RECORDER: run.mjs writes <out>/<name>.jsonl per step; SIGTERM -> .partial.json; RESUME_FROM=k reruns setup_steps then >=k; c302/merge.py joins.
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
