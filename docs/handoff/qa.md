@@ -28,15 +28,11 @@ qa-uis-zarcsf1218, qa-uis-zglyphs1218 (-> live2), qa-uis-zpat1218 (-> skasm + li
 **emptyq4** (qa-uip-emptyq4): the 515 non-matching emptyq3 scenarios rerun on green 71d4ef71; on its EMPTYQ3-DONE summary file only what
 still differs, by owner, sketch first.
 
-**Remembered dialog values (lead 06:4x): DONE 07:0x.** bin/seedopen.py (wired into uiscore.sh, SEEDOPEN lines in each log) puts live's
-opening Fillet/Chamfer value into our recorded field from the dialog's opening step until the take edits that field. hm1218-edit 0/2,
-538/562 on c485e03ce6 (was 470); the only difference is s157's face menu -> P1 FACE-MENU-LAST-FEATURE (psui, 29a8001717). Bracket and
-selhov-ps get the seeding when their units run. Once psui's app-wide remembered value lands: seed our stored values in setup instead and
-drop seedopen.py (the field then becomes a real check).
-**NEXT (lead 07:1x):** psui's remembered value is already on main, with a replay hook: the scenario JSON key `"remembered"` (e.g.
-`{"fillet": {"length:metric": {"radius": "4.5 mm"}}}`), which tools/ui-parity/run.py writes into the run's feature_settings.json. Switch
-seedopen.py from editing our recorded states to writing that key into the take copy before the replay (live's opening values), so the replay
-checks that our dialog really opens with it. Then rescore edit1218.
+**Remembered dialog values (lead 06:4x, 07:1x): switched 09:5x.** uiscore.sh now runs `bin/seedopen.py --remember <take copy> <live>`
+before the replay: live's first Fillet/Chamfer opening values (Radius/Width/Second radius; Distance/Distance 1/2/Angle) go into the take
+copy's `"remembered"` key (length:metric / length:imperial / angle:Degree; values the take already has stay), SEEDREM lines in each log. Our
+recorded states are no longer edited, so the field is a real check. The old in-place mode (SEEDOPEN, edit1218 538/562 on c485e03ce6) is
+kept in the script, unused. Rescore of edit + bracket queued as qa-uis-zzrem1218; selhov2 (gated on eac04d9787) gets it too.
 
 **emptyq3 -> emptyq4** (lead 08:0x): emptyq3 finished on old green ccbaf442 (196/711 match; 71 unrun). Before filing, the 515
 non-matching (incl. the 71) rerun on green 71d4ef71: unit qa-uip-emptyq4 (bin/uip-emptyq3.sh with LIST=suites/1218-0808-71d4ef71-emptyq4/list.txt,
