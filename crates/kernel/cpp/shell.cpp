@@ -146,6 +146,7 @@
 #include <Geom_ToroidalSurface.hxx>
 #include <Geom_SphericalSurface.hxx>
 #include <functional>
+#include <numeric>
 #include <GeomProjLib.hxx>
 #include <GeomAdaptor_Curve.hxx>
 #include <Extrema_LocateExtPC.hxx>
@@ -5936,6 +5937,25 @@ struct QuadStopped
 {
 };
 
+// The triangulations of a polygon of vertices `poly` (a corner's faces in their order round it), each its triangles.
+std::vector<std::vector<std::array<int, 3>>> triangulations(const std::vector<int>& poly)
+{
+  const size_t n = poly.size();
+  if (n < 3)
+    return {{}};
+  std::vector<std::vector<std::array<int, 3>>> out;
+  for (size_t i = 1; i + 1 < n; ++i)
+    for (const auto& l : triangulations(std::vector<int>(poly.begin(), poly.begin() + (long)i + 1)))
+      for (const auto& r : triangulations(std::vector<int>(poly.begin() + (long)i, poly.end())))
+      {
+        std::vector<std::array<int, 3>> t = l;
+        t.insert(t.end(), r.begin(), r.end());
+        t.push_back({poly[0], poly[i], poly[n - 1]});
+        out.push_back(t);
+      }
+  return out;
+}
+
 // `tangent_ext`: free-form faces' offsets extended past their edges along their tangents, not by their own polynomials;
 // `continued_any` set where a face's polynomials were, `why` to the reason it failed.
 bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double thickness, double sign, Built& out,
@@ -6535,6 +6555,12 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     // (Both flat rims' ends at a vertex where every face is tangent to the removed one (a round's corner touching it at
     // a point): the second corner the vertex itself, the bridge straight down to the offsets' corner, both rims'.)
     bool at_vertex = false;
+    // (A fan's corner: one of a vertex's where more planes' offsets don't meet in a point, its bridge from corner
+    // `from` (-1: the vertex's first) and `ends` the edges ending at it; e1 / w1 the hinge's / wall's edge on the from
+    // side of its corners, e2 / w2 its other.)
+    bool fan     = false;
+    int  from    = -1;
+    int  ends[2] = {-1, -1};
   };
   std::vector<SplitCorner> splits;
   std::vector<int>         vsplit(nv + 1, -1);
@@ -6566,9 +6592,24 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
         pl.n                  = ci.Axis().Direction().XYZ();
         pl.c                  = pl.n.Dot(ci.Location().XYZ());
         const quad::Surf* s3[3] = {&sf[(size_t)a], &sf[(size_t)third], &pl};
-        x = V.XYZ() - n_at(a) * t - n_at(third) * (third >= 0 && kept[(size_t)third] ? t : 0.0);
-        if (third < 0 || !quad::solve3(s3, x, size))
+        const gp_XYZ x0 = V.XYZ() - n_at(a) * t - n_at(third) * (third >= 0 && kept[(size_t)third] ? t : 0.0);
+        x               = x0;
+        if (third < 0)
           return "a tangent circle's corner not found";
+        if (!quad::solve3(s3, x, size))
+        {
+          // (The third face tangent to the circle at the vertex: the offset circle crosses its offset to either side,
+          // √(2 r t) along the edge from a start that is singular; 26e0's wall touching a round's top circle.)
+          gp_Pnt     p;
+          gp_Vec     d;
+          const bool at0 = c.Value(c.FirstParameter()).Distance(V) <= c.Value(c.LastParameter()).Distance(V);
+          c.D1(at0 ? c.FirstParameter() : c.LastParameter(), p, d);
+          if (d.Magnitude() < 1e-12)
+            return "a tangent circle's corner not found";
+          x = x0 + d.Normalized().XYZ() * ((at0 ? 1.0 : -1.0) * std::sqrt(2.0 * ci.Radius() * t));
+          if (!quad::solve3(s3, x, size))
+            return "a tangent circle's corner not found";
+        }
       }
       else if (c.GetType() == GeomAbs_Line)
       {
@@ -7117,7 +7158,175 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
         x -= n_at(f) * (kept[(size_t)f] ? t / (double)fs.size() * 3.0 : 0.0);
       }
       if (!quad::solve_all(all, x, size))
-        return no("a corner of more faces whose offsets don't meet in a point");
+      {
+        // Planes: corners where three offsets meet, a fan of triangles over the faces round the vertex, joined by
+        // edges where two not round it meet (ae90's groove reaching a chamfer under its top: three corners on the
+        // top's offset). The one fan whose faces' outlines turn as their own do round the vertex, none else.
+        const int k = (int)fs.size();
+        if (find(i) != i || k > 6 || std::any_of(fs.begin(), fs.end(), [&](int f) { return !kept[(size_t)f] || sf[(size_t)f].kind != GeomAbs_Plane; })
+            || std::any_of(es.begin(), es.end(), [&](int e) { return degen[(size_t)e] || gone[(size_t)e] || group[(size_t)e] != 0 || rimt[(size_t)e]; }))
+          return no("a corner of more faces whose offsets don't meet in a point");
+        // The faces in their order round the vertex: cf[j] and cf[j + 1] across edge ce[j], d[j] its way from it.
+        std::vector<int> cf{efi[(size_t)es[0]][0]}, ce;
+        for (int at = es[0]; (int)ce.size() < k;)
+        {
+          ce.push_back(at);
+          const int nf = efi[(size_t)at][0] == cf.back() ? efi[(size_t)at][1] : efi[(size_t)at][0];
+          if (nf == cf[0])
+            break;
+          cf.push_back(nf);
+          const auto nx = std::find_if(es.begin(), es.end(), [&](int e) { return e != at && (efi[(size_t)e][0] == nf || efi[(size_t)e][1] == nf); });
+          if (nx == es.end())
+            break;
+          at = *nx;
+        }
+        if ((int)cf.size() != k || (int)ce.size() != k)
+          return no("a corner of more faces not in a ring");
+        std::vector<gp_XYZ> d, n;
+        for (int j = 0; j < k; ++j)
+        {
+          BRepAdaptor_Curve ec(TopoDS::Edge(edges(ce[(size_t)j])));
+          gp_Pnt            p0;
+          gp_Vec            d0;
+          const bool        at0 = ec.Value(ec.FirstParameter()).Distance(V) <= ec.Value(ec.LastParameter()).Distance(V);
+          ec.D1(at0 ? ec.FirstParameter() : ec.LastParameter(), p0, d0);
+          if (d0.Magnitude() < 1e-12)
+            return no("a corner of more faces whose offsets don't meet in a point");
+          d.push_back((at0 ? d0 : -d0).Normalized().XYZ());
+          n.push_back(gp_Vec(n_at(cf[(size_t)j])).Normalized().XYZ());
+        }
+        std::vector<int> poly(k);
+        std::iota(poly.begin(), poly.end(), 0);
+        const auto all_t = triangulations(poly);
+        // A face's triangles in order from its edge before to its edge after.
+        auto chain = [&](const std::vector<std::array<int, 3>>& tr, int j) {
+          const int        fp = (j + k - 1) % k, fn = (j + 1) % k;
+          std::vector<int> out;
+          auto has = [&](int m, int q) { return tr[(size_t)m][0] == q || tr[(size_t)m][1] == q || tr[(size_t)m][2] == q; };
+          for (int m = 0; m < (int)tr.size() && out.empty(); ++m)
+            if (has(m, j) && has(m, fp))
+              out.push_back(m);
+          for (int prev = fp; !out.empty() && !has(out.back(), fn);)
+          {
+            const auto& c  = tr[(size_t)out.back()];
+            const int   nx = c[0] != j && c[0] != prev ? c[0] : c[1] != j && c[1] != prev ? c[1] : c[2];
+            int         m  = 0;
+            while (m < (int)tr.size() && (m == out.back() || !has(m, j) || !has(m, nx)))
+              ++m;
+            if (m == (int)tr.size() || out.size() > tr.size())
+              return std::vector<int>{};
+            prev = nx;
+            out.push_back(m);
+          }
+          return out;
+        };
+        // The turning along an outline in a face of normal `nf`; false where it doubles back or a side vanishes.
+        auto turning = [&](const std::vector<gp_XYZ>& P, const gp_XYZ& nf, double& sum) {
+          sum = 0;
+          for (size_t m = 1; m + 1 < P.size(); ++m)
+          {
+            const gp_XYZ a = P[m] - P[m - 1], b = P[m + 1] - P[m];
+            if (a.Modulus() <= 10 * tol || b.Modulus() <= 10 * tol)
+              return false;
+            const double ang = std::atan2(nf.Dot(a.Crossed(b)), a.Dot(b));
+            if (std::abs(ang) > M_PI - 1e-3)
+              return false;
+            sum += ang;
+          }
+          return true;
+        };
+        const double                    arm = 1e3 * t;
+        int                             found = 0;
+        std::vector<std::array<int, 3>> fan;
+        std::vector<gp_XYZ>             fc;
+        for (const auto& tr : all_t)
+        {
+          std::vector<gp_XYZ> cs;
+          bool                ok = true;
+          for (const auto& c : tr)
+          {
+            gp_XYZ y = V.XYZ() - (n[(size_t)c[0]] + n[(size_t)c[1]] + n[(size_t)c[2]]) * t;
+            const quad::Surf* s3[3] = {&sf[(size_t)cf[(size_t)c[0]]], &sf[(size_t)cf[(size_t)c[1]]], &sf[(size_t)cf[(size_t)c[2]]]};
+            ok = ok && std::abs(n[(size_t)c[0]].Dot(n[(size_t)c[1]].Crossed(n[(size_t)c[2]]))) > 1e-6 && quad::solve3(s3, y, size);
+            cs.push_back(y);
+          }
+          for (int j = 0; ok && j < k; ++j)
+          {
+            const std::vector<int> ch = chain(tr, j);
+            if (ch.empty())
+            {
+              ok = false;
+              break;
+            }
+            const gp_XYZ&          din = d[(size_t)((j + k - 1) % k)];
+            const gp_XYZ&          dout = d[(size_t)j];
+            std::vector<gp_XYZ>    P{cs[(size_t)ch.front()] + din * arm};
+            for (int m : ch)
+              P.push_back(cs[(size_t)m]);
+            P.push_back(cs[(size_t)ch.back()] + dout * arm);
+            double s0 = 0, s1 = 0;
+            ok = turning({V.XYZ() + din * arm, V.XYZ(), V.XYZ() + dout * arm}, n[(size_t)j], s0) && turning(P, n[(size_t)j], s1)
+                 && std::abs(s1 - s0) < 1e-3;
+          }
+          if (!ok)
+            continue;
+          if (++found > 1)
+            break;
+          fan = tr;
+          fc  = cs;
+        }
+        if (found != 1)
+          return no("a corner of more faces whose offsets don't meet in a point");
+        // The first triangle's corner the vertex's; the others split from it across the fan's inner edges.
+        x = fc[0];
+        std::vector<int> split_of(fan.size(), -1);
+        std::vector<int> todo{0};
+        vsplit[(size_t)i] = (int)splits.size();
+        for (size_t q = 0; q < todo.size(); ++q)
+        {
+          const int p = todo[q];
+          for (int m = 0; m < (int)fan.size(); ++m)
+          {
+            if (m == 0 || split_of[(size_t)m] >= 0)
+              continue;
+            std::vector<int> both;
+            for (int a : fan[(size_t)p])
+              if (a == fan[(size_t)m][0] || a == fan[(size_t)m][1] || a == fan[(size_t)m][2])
+                both.push_back(a);
+            if (both.size() != 2)
+              continue;
+            SplitCorner sp;
+            sp.v     = i;
+            sp.fan   = true;
+            sp.from  = p == 0 ? -1 : split_of[(size_t)p];
+            sp.hinge = cf[(size_t)both[0]];
+            sp.wall  = cf[(size_t)both[1]];
+            sp.pb    = fc[(size_t)m];
+            int nends  = 0;
+            for (int j = 0; j < k; ++j)
+            {
+              const auto& c   = fan[(size_t)m];
+              auto        has = [&](int q2) { return c[0] == q2 || c[1] == q2 || c[2] == q2; };
+              if (has(j) && has((j + 1) % k) && nends < 2)
+                sp.ends[nends++] = ce[(size_t)j];
+            }
+            for (const int side : {0, 1})
+            {
+              const int              j  = both[(size_t)side];
+              const std::vector<int> ch = chain(fan, j);
+              const auto             ip = std::find(ch.begin(), ch.end(), p), im = std::find(ch.begin(), ch.end(), m);
+              const bool             fw = ip < im;
+              (side ? sp.w1 : sp.e1) = fw ? ce[(size_t)((j + k - 1) % k)] : ce[(size_t)j];
+              (side ? sp.w2 : sp.e2) = fw ? ce[(size_t)j] : ce[(size_t)((j + k - 1) % k)];
+            }
+            split_of[(size_t)m] = (int)splits.size();
+            splits.push_back(sp);
+            todo.push_back(m);
+          }
+        }
+        if (dbg)
+          std::fprintf(stderr, "quadrics: a fan of %d corners at %.4f %.4f %.4f mm\n", (int)fan.size(), V.X() * 1e3, V.Y() * 1e3, V.Z() * 1e3);
+      }
     }
     else if (fs.size() == 2 && std::any_of(es.begin(), es.end(), [&](int e) { return seam[(size_t)e] != 0; }))
     {
@@ -7244,7 +7453,10 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
   // An edge's end at vertex v (by its index): the second corner of a split one for its e2 and w2.
   auto second = [&](int e, int v) {
     for (const int k : {vsplit[(size_t)v], vsplit2[(size_t)v]})
-      if (k >= 0 && (e == splits[(size_t)k].e2 || e == splits[(size_t)k].w2))
+      if (k >= 0 && !splits[(size_t)k].fan && (e == splits[(size_t)k].e2 || e == splits[(size_t)k].w2))
+        return k;
+    for (int k = vsplit[(size_t)v]; k >= 0 && k < (int)splits.size() && splits[(size_t)k].fan && splits[(size_t)k].v == v; ++k)
+      if (e == splits[(size_t)k].ends[0] || e == splits[(size_t)k].ends[1])
         return k;
     return -1;
   };
@@ -8019,7 +8231,8 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
   // The split corners' edges: on the hinge's and the wall's offsets, from the first corner to the second.
   for (SplitCorner& sp : splits)
   {
-    const gp_Pnt A = gp_Pnt(pts[(size_t)sp.v]), B = gp_Pnt(sp.pb);
+    const gp_Pnt         A  = gp_Pnt(sp.from >= 0 ? splits[(size_t)sp.from].pb : pts[(size_t)sp.v]), B = gp_Pnt(sp.pb);
+    const TopoDS_Vertex& va = sp.from >= 0 ? splits[(size_t)sp.from].vb : vx[(size_t)sp.v];
     if (sp.rim)
     {
       // A flat rim's end: across the wall's offset along the rim's plane, straight (a planar wall's).
@@ -8080,10 +8293,10 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       return no("a split corner's edge not found");
     if (off > 1e3 * tol)
     {
-      bld.UpdateVertex(vx[(size_t)sp.v], 1.05 * off);
+      bld.UpdateVertex(va, 1.05 * off);
       bld.UpdateVertex(sp.vb, 1.05 * off);
     }
-    BRepBuilderAPI_MakeEdge mk(c, vx[(size_t)sp.v], sp.vb, u0, u1);
+    BRepBuilderAPI_MakeEdge mk(c, va, sp.vb, u0, u1);
     if (!mk.IsDone())
       return no("a split corner's edge failed");
     sp.bridge = mk.Edge();

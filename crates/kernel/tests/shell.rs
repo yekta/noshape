@@ -1128,6 +1128,21 @@ fn a_hole_rims_round_vanishes_in_a_thicker_wall() {
     assert_eq!(r.count(ShapeType::Face), 22);
 }
 
+/// The shell corpus's ae90ae72 (live2's fuzz Shells, face 4 removed, 0.1 mm inward): live 2501.403 mm³ (evVolume) in 54
+/// faces. Where a groove reaches the chamfer under the top, its corner's five planes (two of them one plane) have offsets
+/// meeting in no point: three corners on the top's offset, two short edges between them. The slab route failed.
+#[test]
+fn a_grooves_corner_at_a_chamfer_offsets_to_three_corners() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell");
+    let s = read_brep(&dir.join("corpus-ae90-input.brep")).unwrap();
+    set_working_scale(1000.0).unwrap();
+    let r = shell_solid(&s, &[s.faces()[4].clone()], 0.0001, ShellSide::Inside, ShellMethod::Auto).expect("the shell").shape;
+    assert!(r.is_valid());
+    let v = vol(&r) * 1e9;
+    assert!((v - 2501.403).abs() < 0.05, "{v} mm³");
+    assert_eq!(r.count(ShapeType::Face), 54);
+}
+
 /// Bool sweep seed 1420: two fused cylinders, hollowed 2.3622 mm outward. Unify threw on the cylinders put on one
 /// frame; the shell is built from the unframed fuse, as OCCT's offset builds it (21824.262 mm³, 12 faces).
 #[test]
