@@ -4,6 +4,12 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## qa 12-18 14:50: cli-draft-hang Shells 2x-4x slower with bool's slab route bound back (93095f96e9); holds the 17:00 cut; owner bool
+- [ ] **P0 SHELL-SLAB-BOUND-SPEED (bool)** (qa; macOS release CLIs on ymini, featymini.sh <sha> 0.4.103 ticket <doc> 5, log
+  /root/qa-scratch/compat/shd4.log). Green b491c67208 vs v0.4.103, cli-draft-hang: total 10379 -> 18890 ms; Shell 4 2038 -> 7805 ms,
+  Shell 2 1456 -> 3389, Shell 5 2580 -> 3235, Shell 3 1861 -> 1948. Flat (within 4 ms): cli-draft-segv Shell 7, cli-delete-crash
+  Shell 1/2, cli-fillet2-segv Shell 2/3. The 17:00 candidate stays b7c866ef42 (without 93095f96e9).
+
 ## bool 12-18 09:5x: live splits a face whose loops touch at a point on import, ours keeps one face; owner core
 - [ ] P2 **IMPORT-SPLIT-TOUCHING-LOOPS (core)** (lead 12-18 09:5x). Shell corpus 1b21da33 (synthetic): live's import has
   42 faces, ours 41. Its step ring's inner and outer loops touch at (14,-20) and (26,-20). Live makes that ring two
