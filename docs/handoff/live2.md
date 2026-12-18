@@ -19,7 +19,7 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   sketch's line is a reference only once hovered. psui told; REQUESTS answered. DONE core impeller #38 (FS evaluate still 429 -> custom feature via REST:
   bin/impfs.mjs + l24/c315/imp-feature.fs, results in the part DESCRIPTION; live/core/impeller-fillet-1218/index.md): step5 13 faces 441301.157 evVolume,
   fillets 6a/6b (overflow off AND on) all FILLET_ADJOINING_EDGE_NOT_FILLETED; answered core.
-- 12-18 04:4x STATE (resume here). DONE: core 6c + 6d (index.md; core parked #38). bool Rings regen + 8 fuzz Shells (live OK 08f5/26e0/2ada/ae90,
+- 12-18 04:4x STATE (resume here; see 05:5x below). DONE: core 6c + 6d (index.md; core parked #38). bool Rings regen + 8 fuzz Shells (live OK 08f5/26e0/2ada/ae90,
   "Could not shell part with selections." 0b0f/8ec1/c82c/e7f1; bf37 case A NOT hollow; shell-fuzz-1217/index.md; REQUESTS answered; lead relays to
   bool). QUEUED: 62283f24 selhov-ps retake t1+t2 + bracket t2 + edit t2 (on main); b80bb456 arcs-sk t1+t2; 2ad9c64b arcs t1+t2 (qa told each; qa
   scores via units). Remembered-radius artefact (bracket/edit Fillet before typing): qa scores it as TICKETS l.4011, no retakes.
@@ -30,10 +30,10 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
 - DONE 12-18 05:1x: skasm ARM SEEDS 294237b7 (hm1218-armdrag2-*; arm points INTO the curve, tip = end - D/(3(n-1)); arm middle = JFF;
   drag moves end ~10 mm + start/inner points + start derivative; skasm told; REQUESTS l.11034 answered). Old hm1218-armdrag-*/armscan: never land.
   psui 05:01 facelit fd16e1dc (Line tool: faces light only after a line is drawn, jump or walk; lead relayed to psui; REQUESTS answered).
-- IN FLIGHT L2 l24-s2h: skasm 04:0x PATTERN-EMPTY-CLICK-MANY, c320/gen.py -> hm1218-patclick-{a,b,c,d}--t1/t2 (list c320/l2.txt).
-  Summary: python3 c320/sum.py <names> (tool + entity count drawn/preview/after-click/2s/esc). So far (t1 = t2): (a) rectangle, nothing typed:
-  COMMITS (4 -> 13, tool ends); (b) circle + line, `3` + Enter: does NOT commit (tool stays, 2; Escape -> 2). Pending c (L, nothing typed), d (rect, `3`, no Enter).
-  When done: put.json (Live text per case) + land + tell skasm (agent_status first; >200k -> lead) + answer REQUESTS "skasm 12-18 04:0x".
+- DONE 12-18 05:46: skasm PATTERN-EMPTY-CLICK-MANY 67335031 (hm1218-patclick-{a..f}--t1/t2, c320/gen.py ONLY=<letters>; t1 = t2 all;
+  skasm + qa told (qa-uis-zpat1218); REQUESTS answered). Empty click commits for a rect (nothing / `3` / `3`+Enter) and an L chain; does NOT
+  commit for circle + line (`3`+Enter or nothing). Enter never commits. Two disjoint lines untested (offered to skasm).
+- 12-18 05:5x: queue empty (relay + REQUESTS checked; core 6c/6d done earlier).
 - RECORDER: run.mjs writes <out>/<name>.jsonl per step; SIGTERM -> .partial.json; RESUME_FROM=k reruns setup_steps then >=k; c302/merge.py joins.
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
 - put.py refuses when main's seed differs (PUT_OVERWRITE=1). Chains: wait on count > base (base = count BEFORE the predecessor). Recorder 12-14.1 list.submenu (DECISIONS e67545864e).
