@@ -7420,6 +7420,19 @@ fn a_moved_corner_names_the_feature_that_made_it(cx: &mut TestAppContext) {
     draw(cx, window);
     let labels = cx.update(|cx| view.read(cx).context_menu.as_ref().map(|(_, m, _)| m.read(cx).labels()).unwrap_or_default());
     assert_eq!(labels[..4], ["Edit Extrude 1…", "Edit Sketch 1…", "Show dimensions", "Show dependencies of Extrude 1…"], "{labels:?}");
+    // The moved face itself: Extrude 1's menu, no Move face 1 row (live2 hm1218-mface-menu t1/t2).
+    view.update(cx, |v, cx| v.close_context_menu(cx));
+    let face = cx.update(|cx| {
+        let v = view.read(cx);
+        let moved = v.studio(cx).unwrap().features.iter().find(|f| f.name == "Move face 1").unwrap().id;
+        let b = v.display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).expect("the part");
+        b.face_refs.iter().find(|r| matches!(r, Reference::Face(n) if n.creator() == Some(moved))).cloned().unwrap_or_else(|| panic!("the moved face: {:?}", b.face_refs))
+    });
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.open_context_menu(Some(noshape_scene::builder::PickTarget { reference: face, kind: noshape_scene::builder::PickKind::Face, anchor: None }), gpui_kit::point(px(600.), px(400.)), w, cx))).unwrap();
+    draw(cx, window);
+    let labels = cx.update(|cx| view.read(cx).context_menu.as_ref().map(|(_, m, _)| m.read(cx).labels()).unwrap_or_default());
+    assert_eq!(labels[..2], ["Edit Extrude 1…", "Edit Sketch 1…"], "{labels:?}");
+    assert!(!labels.iter().any(|l| l.contains("Move face")), "{labels:?}");
 }
 
 /// Live2 hm1218-thinreach-rb s277 (qa FACE-MENU-LAST-FEATURE): a 1 mm rebate cut along the block's front top edge by

@@ -45,7 +45,7 @@ impl PartStudioView {
     pub(super) fn creating_feature(&self, r: &Reference, cx: &App) -> Option<FeatureId> {
         match r {
             Reference::SketchEntity { sketch, .. } | Reference::SketchRegion { sketch, .. } => Some(*sketch),
-            Reference::Face(n) => n.creator(),
+            Reference::Face(n) => unmoved(n, self.studio(cx)?).creator(),
             Reference::Edge(n) | Reference::Vertex(n) => made_by(n, self.studio(cx)?),
             Reference::Body(b) => Some(b.feature),
             Reference::FeaturePlane(f) => Some(*f),
@@ -3573,7 +3573,18 @@ fn made_by(n: &noshape_model::reference::TopoName, ps: &noshape_model::partstudi
         _ => return super::edge_creator(n, ps),
     };
     let order = |f: &FeatureId| ps.features.iter().position(|x| x.id == *f);
-    let blend = faces.iter().filter(|f| matches!(f.root(), TopoName::Face { role: Role::Blend(_), .. })).filter_map(|f| f.creator()).max_by_key(order);
+    let faces: Vec<&TopoName> = faces.iter().map(|f| unmoved(f, ps)).collect();
+    let blend = faces.iter().filter(|f| matches!(f, TopoName::Face { role: Role::Blend(_), .. })).filter_map(|f| f.creator()).max_by_key(order);
     // (Creators the list doesn't hold, a derived or context feature's, come first.)
     blend.or_else(|| faces.iter().filter_map(|f| f.creator()).min_by_key(order))
+}
+
+/// A face as it was before any Move face moved it: Move face keeps the faces it moves (live2 hm1218-mface-menu: the moved
+/// face's menu is Extrude 1's, with no Move face 1 row).
+fn unmoved<'a>(f: &'a noshape_model::reference::TopoName, ps: &noshape_model::partstudio::PartStudio) -> &'a noshape_model::reference::TopoName {
+    use noshape_model::reference::{Role, TopoName};
+    match f.root() {
+        TopoName::Face { feature, role: Role::Offset(was) } if ps.feature(*feature).is_some_and(|g| g.type_id == "moveFace") => unmoved(was, ps),
+        r => r,
+    }
 }
