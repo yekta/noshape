@@ -37,8 +37,15 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   (vibe2 ~/tmp/core/chfi, imp37b.brep). Re-check after MOVE-FACE-EXTEND.
 - [ ] P1 **MOVE-FACE-EXTEND (core)** (live2 6d, c315/out-6d-t*.json): Move face TRANSLATE 40 mm -X of the synthetic loft's
   x=0 cap: live extends the loft's own faces (12 faces, 27 edges, 441309.891 mm³; tube line + transition spline one
-  edge, 56.439 mm); ours adds EXTRUDED pieces (17 faces, 441256.42). On #37 live does extrude pieces. Next item after
-  trunk-hanger's tool fix.
+  edge, 56.439 mm); ours adds EXTRUDED pieces (17 faces, 441256.42). Impeller Move face 2 (#37) fits the rule (extend
+  neighbours with |n.d| = 0, the rest stay and are trimmed): live extends the plate's planes, trims the B-spline
+  neighbour (|n.d| 0.75); it makes no pieces of its own (the tube's are EXTRUDE-SKETCH-CURVE-FACES below).
+- [ ] P1 **EXTRUDE-SKETCH-CURVE-FACES (core)** (lead 12-18, linked to FIL38-TUBE-LOFT-HANDOVER): c2-impeller-loft's
+  "Extrude impellerraum" (#31): live gives one EXTRUDED face per sketch curve of the tube (3x2107.329 + 1846.206, seams
+  at y +-21.19 z -9.35 and y +-23.55 z -56.4), ours one CYLINDER 8168.141 (same area); at Extrude 6 live 59 faces, ours
+  45 (the inner wall's pieces merged too). Likely why #38's fillet sees other edges. Before changing it, count the
+  parity documents whose face counts change (persistent naming). Live faces:
+  /root/core-scratch/c2-impeller-loft-live.jsonl.bak-core-0650.
 
 ## bool 12-17 22:4x: the slab route's tilted counterbore Shell 0.025 % small; owner bool
 - [ ] P3 **IMPORT-SPLIT-PINCHED-FACE (bool)** (lead 12-17 23:2x): live's STEP import splits a face whose two loops come
