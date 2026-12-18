@@ -43,6 +43,10 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   (-30,85). On the way from the Top click to the first point the pointer crosses Sketch 1's line (5,0)-(15,10) (live lights IB, JFF, JFB);
   at the second click JFF stays lit ~4 s. Live adds PARALLEL to that 45.39-degree line (end (-29.91,85.40), not (-29.74,85.23)); ours adds
   no constraint. A line of another sketch, woken by passing over it, is a parallel reference in live.
+- [ ] **P2 SKETCH-TANGENT-ARC-END-VERTICAL (skasm)** (qa; hm1218-arcs-sk t1+t2 on green 309d6b4d96: 0/2, 232/566 states, both stop at
+  s79). Sketch 1 on Top: line (10,0)-(30,0), construction line x=0, Tangent arc from (30,0): hover (38,10) 300 ms, hover (30,20) 700 ms,
+  click (30,20). Same arc (centre (30,10.12), r 10.12) in both; live adds TANGENT only, ours also VERTICAL (6 constraints live / 7 ours):
+  a tangent arc's end straight above its start takes no vertical inference in live.
 
 ## qa 12-18 07:0x: a face's right-click menu names the feature that created it, live the last feature that changed it (hm1218-edit s157); owner psui
 - [ ] **P1 FACE-MENU-LAST-FEATURE (psui; core if the face's last-changing feature isn't in the model's naming)** (qa; hm1218-edit t1+t2 on
