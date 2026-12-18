@@ -7,43 +7,42 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-18 03:0x UTC)
-FIRST: re-arm the waiter: `bash /root/qa-scratch/bin/wait4.sh` (background, timeout 7200000; one at a time; after editing its unit list
-TaskStop the old one; add a unit with sed `<last>; do` -> `<last> <new>; do`). Output: line 1 time, then diffs; line N (>4) = unit N-4 of
-its `for u in` list (decode with `grep -oE '^[0-9]+c'`, the c matters); the lines after the units: loop.log, uipdepq, NETSTORE count,
-GREEN <sha>, abmac-holds.txt lines. Last units: ... qa-uis1218a qa-abgreen qa-uisesc qa-fill2chk qa-dsegv qa-bisds qa-feat3 qa-dsq
-qa-rel103ok qa-abshell qa-rel103ok2 qa-rel0103 qa-mac0103 qa-uis-edit1218. Notes: /root/qa-scratch/scores-1212.txt (tail = state).
-- v0.4.103: GO sent 02:3x on release/v0.4.103 952cf3e56d (= 2f8e1b83 + bool's revert of a03a1d1d29's slab work bound; engine code
-  byte-identical to 9c52b92be6 except skasm's two sketch commits). Evidence: Shell A/B 35/35 ok on both Macs (compat/abmac-rest-952cf3e5.txt;
-  fillet2-segv 1.67->1.67, draft-segv 1.14->1.23, delete-crash 0.87->0.88 s); 161 non-Shell rows ok from 2f8e1b83 (abmac-rest-2f8e1b83.txt,
-  its 3 holds were the Shells); OKERR 0: dock/AWD SAME 416 each, 34 Shell docs (compat/rel103ok.txt), 2f8e1b83 compat 0 over 194 (vs v0.4.102),
-  NETSTORE 7/7. Diffs: Error->Error rewording (core's, expected) + cli-shell-gpf Part 2 89/238/145 vs 88/235/143 (+0.3 mm3; on main since
-  800b8f77; sent to core as info, core checks 5f6ad0e52e first; no live count known).
-  NEXT: lead tags when release CI 50202302685 is green and messages qa. Units qa-rel0103 (bin/rel0103.sh: Linux install, app opens, relstatus
-  + OKERR vs v0.4.102, self-check vs a qa build of 952cf3e5, hook doc, varfollow, glyph takes, release.yml run found by tag: verify + restart
-  jobs PREV 0.4.102 -> 0.4.103, screenshots) and qa-mac0103 (bin/mac0103.sh) already wait for the published assets. Log
-  compat/rel-0.4.103-install.log ("RELSMOKE-DONE GO|NO-GO ...") and rel-0.4.103-mac.log. Report both to the lead.
-- bool's real fix for main: 8dc6d3331d (not landed; bool gate ~3 h after its "ce" gate). When bool sends the main sha: featymini.sh on ymini
-  for cli-draft-segv (Shell 7, v0.4.102 1054 ms), cli-delete-crash (Shell 1, 708), cli-fillet2-segv (Shell 3, 380) vs 0.4.102; to bool + lead.
-  Cause (bool): the bound turned off OCCT's parallel pair intersections. bin/bis-ds.sh (stopped) / dsegv.sh / feat3.sh logs in compat/.
-- dimslope2 rescore: unit qa-dsq = green-after.sh "subj:psui: the Dimension tool picks a curve through a screen square round the pointer"
-  -> bin/dsq.sh -> uiscore.sh dsq1218 (hm1217-flow t1/t2, all 10 dimslope2, hovreach, escdist; 16 takes) -> suites/dsq1218.log UIS-RESULT.
-  Before it (68cc7b99d9): dimslope2 0/6 scored, all .selection.count live 1 / ours 0; s30/s45 were capped (uiscore part cap now 4800 s).
-  Send to psui (was at 200k: PENDING line in scores-1212) + lead; flow 598/598 on 2f8e1b83 is the bar.
-- selhov ps retake: live2 retakes hm1217-selhov-ps--t1/t2 with a setup Fillet at 5 mm (old takes: step 50 dialog radius live 4.5 / ours 5 mm =
-  the account's last-used radius, like TICKETS l.4011). live2 sends the queue sha; then `bin/uis-q.sh selhov2 'hm1217-selhov-ps--t[0-9]+' 2`
-  as a unit after that sha is on main (same file names: check the sha is in origin/main first). sktface 2/2, hovreach 2/2 already match.
-- hm1218-edit--t1 (live2, queued 6668a15c86): unit qa-uis-edit1218 (bin/uis-q.sh: waits for other qa uiscore runs, then uiscore).
-  bracket + arcs takes follow from live2: queue each with uis-q.sh <tag> '<ERE>' <n>.
-- qa-uisesc (escdist, uiscore escdist) may still be running: read suites/escdist.log UIS-RESULT, send to psui + live2 + lead.
-- emptyq3 (unit qa-uip-emptyq3, bin/uip-emptyq3.sh): the 711 non-matching scenarios of emptyq2 rerun on green ccbaf442, run dir
-  suites/1217-2129-ccbaf442-emptyq3, 5 parts on vibex9 via qaslot. On EMPTYQ3-DONE: file the still-differing rows in TICKETS by owner,
-  sketch rows to skasm first (skasm waits), report to the lead. emptyq2: 3738/4449 match, 230 not run, 481 differ.
-- cut-verdict.sh 12-18: a HOLD reused from an abmac-rest queue is re-confirmed once on ymini (abymini.sh), that A/B decides (bak .bak-1218).
-  landdock.sh takes `sha:<commit>` (release-branch commits). New scripts: ab2sha.sh (two commits on ymini), ab-shell.sh, rel103ok.sh.
-- Accepted: cli-suppress-segv Shell 2 Ok->Error (da69d11dd5); cli-delete-gpf Chamfer 4 / Shell 5 (lead 12-17 17:1x).
-- TIMING RULE: no timing on vibex9; A/Bs on ymini (abymini.sh, featymini.sh) and ymini2 (abmac.sh); ymini's whole-doc AB5 can scatter
-  too: use featymini per-feature times to decide. ymini CLIs ~/noshape-host/agents/qa-bisect2/cli/<full sha>. Release CLIs build on vibe2.
+## RESUME HERE (12-18 06:3x UTC)
+
+**v0.4.103 shipped** (952cf3e56d; lead counts it shipped 05:5x). Smoke: macOS GO (sha, 0.4.103, opens, MACDIFF 0/190); release run
+50215000266 success, Restart jobs 0.4.102 -> 0.4.103 "updated through the update card's Restart, document reopened" on macOS 154916553176,
+Linux ...101, Windows ...087 (logs /root/qa-scratch/relchk-I9DK/). **Open:** qa-rel0103's final line (compat/rel-0.4.103-install.log
+"RELSMOKE-DONE") -> send to lead.
+
+**17:00 cut (lead): needs on main + A/B'd** (1) bool's slab revert e96019439e: DONE, clean on ymini (Shells = v0.4.102 +-5 ms).
+(2) core FILLET4-LOFTCOPY-SPEED fix (8774a9c9c7, queued a22ea705): unit qa-f4green fires on the first green with subject "core: only a
+two-section ball loft lofts copies of its sections" -> compat/f4green.log (Fillet 4 vs 0.4.102 1140; branch measured 1143). Send lead + core,
+then mark TICKETS FILLET4-LOFTCOPY-SPEED fixed. (3) psui DIM-PLACE-PICKS-CURVE (TICKETS 7889b2cd15): when psui's fix lands, rescore
+`uis-q.sh <tag> 'hm1217-flow--t[0-9]+|hm1217-dimslope2-s05--t[0-9]+' 4` on the first green with it (flow 598/598 on 2f8e1b83 = bar).
+FILLET8-KNIFE-SPEED (core 967f9e9030, Fillet 8 141 -> 145 ms) also queued; mark fixed when on main. Main red 06:05-~06:50 (GCC 13, lead's 74bd71c195).
+
+**Scoring queue** (uis-q.sh units, run in name order after the previous is idle, each on the newest green; logs suites/<tag>.log
+UIS-RESULT): qa-uis-edit1218 (hm1218-edit t1+t2), qa-uis-escsk1218 (escsel-sk on a green with 7c9ed53491), qa-uis-kbracket1218
+(bracket t1+t2), qa-uis-parx1218 (psui d9257b89 -> to psui), qa-uis-selhov2 (selhov-ps retake, waits for green with psui eac04d9787),
+qa-uis-zarcs1218 (arcs-sk), qa-uis-zarcsf1218 (arcs t1+t2; live's Revolve 1 errors as recorded), qa-uis-zpat1218 (14 patclick a-g -> skasm + live2).
+Fillet/Chamfer pre-typed radius = live's per-account remembered value (TICKETS l.4011): score as artefact until psui implements the
+app-wide remembered value (lead 06:2x), then drop the exception. Done: escdist 2/2 630/630; dsq1218 on 3ddbbc049b 12/16 (flow regressed ->
+DIM-PLACE ticket; dimslope2 s05 still step 135; psui PENDING logged, lead passes it on).
+
+**Speed P0s filed today:** FILLET8-KNIFE-SPEED (core 218a79814b, TICKETS 31970fe11e), FILLET4-LOFTCOPY-SPEED (core d0be36772b,
+e4f478610d). c2-fan-blade-sweep Extrude 8: flat vs v0.4.102 on ymini; lead: check vs v0.4.89 after the smoke (needs a 0.4.89 CLI built on
+ymini, ab2sha.sh build fn); if flat, drop as vibex9 one-pass noise.
+
+**emptyq3** (qa-uip-emptyq3, suites/1217-2129-ccbaf442-emptyq3): on EMPTYQ3-DONE file still-differing rows in TICKETS by owner (sketch
+rows -> skasm first), report to lead.
+
+**bool's main fix**: superseded by the revert e96019439e (A/B'd). **Disk**: remove worktrees qa-bisect + qa-bisect2 by exact name once
+qa-rel0103 and the ymini A/Bs are done (lead OK'd keeping them until then).
+
+**Script changes 12-18:** cut-auto.sh skips a candidate at or below the latest release tag (lead 06:2x; .bak-1218); wait4.sh fires on
+/root/green/SHA only, not red commits (.bak-0617); new: bis-f8.sh, bis-f4.sh, f8fix.sh, f4fix.sh, f4base.sh, f4green.sh, shrev.sh,
+featymini-f4.sh (featms filtered to Fillet 4). Timing only on ymini (featymini/abymini), never vibex9. Waiter: `bash bin/wait4.sh` in the
+background (re-arm after each fire; decode lines with the `for u in` list).
 
 ## Open rows to verify when their owner names a fix (rerun the takes, mark [x] with the commit)
 - psui: PRESELECT-FILLS-FRAME-GROUPS (regression, ft63-preselect), ADDED-ARRAY-ITEM-SUMMARY-AND-FIELDS, ADDED-ARRAY-ITEM-FOCUS,
