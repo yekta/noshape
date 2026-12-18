@@ -2503,7 +2503,7 @@ impl SketchEditor {
         if self.no_point_snap {
             all.retain(|i| i.kind != InferenceKind::Endpoint);
         }
-        if let Some(i) = self.woken_edge_perpendicular(p, anchor) {
+        if let Some(i) = self.woken_edge_perpendicular(p, anchor).or_else(|| self.woken_sketch_line_parallel(p, anchor)) {
             all.push(i);
             all.sort_by(|x, y| x.priority.cmp(&y.priority).then(x.distance.total_cmp(&y.distance)));
         } else if let Some(square) = self.square_to_woken_level_edge(anchor)
@@ -3157,12 +3157,13 @@ impl SketchEditor {
             }
             let on = data.sketch.pick_on_screen(p, self.world_per_px * 9.0, self.screen_metric().as_ref()).is_some();
             self.last_move = Some((now, on));
-            // A model edge wakes once rested on (live sketch-gaps 1c), the pointer on it until this move.
+            // A model edge wakes once rested on (live sketch-gaps 1c), the pointer on it until this move; so does another
+            // shown sketch's line (live2 hm1218-parx: crossed on the way, 228 ms lit).
             let seen = self.edge_seen.take();
             match self.edge_acquiring.take() {
                 Some((r, since)) if seen.as_ref() == Some(&r) => {
                     if now.duration_since(since) >= EDGE_WAKE_REST
-                        && let Some(Some((a, z))) = self.model_lines.get().map(|l| l.iter().find(|l| l.0 == r).map(|l| (l.1, l.2)))
+                        && let Some((a, z)) = self.model_lines.get().into_iter().chain(self.sketch_lines.get()).flatten().find(|l| l.0 == r).map(|l| (l.1, l.2))
                     {
                         self.woken_edge = Some((r.clone(), a, z));
                     }
@@ -3719,6 +3720,43 @@ impl SketchEditor {
             reference: Some(a),
             constraints: vec![AutoConstraint::PerpendicularTo(WOKEN_EDGE)],
             distance: seen,
+            priority: 2,
+        })
+    }
+
+    /// A woken line of another sketch's parallel through the anchor, within an in-sketch line's parallel reach (live2
+    /// hm1218-parx: Sketch 1's line crossed on the way gives PARALLEL; routed round it, parxr, nothing). A model edge
+    /// gives none (live2 wake-parallel).
+    fn woken_sketch_line_parallel(&self, p: DVec2, anchor: Option<DVec2>) -> Option<Inference> {
+        let (a, (r, s, e)) = (anchor?, self.woken_edge.as_ref()?);
+        if !self.sketch_lines.get().is_some_and(|l| l.iter().any(|x| x.0 == *r)) || !matches!(self.tool, Tool::Line) {
+            return None;
+        }
+        let dir = (*e - *s).try_normalize()?;
+        let d = p - a;
+        // (A level or plumb line adds nothing over Horizontal and Vertical; nor a start on the line.)
+        if dir.x.abs() < 1e-9 || dir.y.abs() < 1e-9 || (a - *s).perp_dot(dir).abs() <= 1e-9 * (1.0 + a.length()) {
+            return None;
+        }
+        let metric = self.screen_metric();
+        let seen = |v: DVec2| metric.as_ref().map_or(v.length(), |m| m.len(v));
+        let tol = match metric {
+            Some(_) => (noshape_sketch::inference::PARALLEL_REACH_PX * self.world_per_px / seen(d)).min(1.0).asin().min(noshape_sketch::inference::PARALLEL_REACH_DEG.to_radians()),
+            None if self.exact_inference => 1e-9,
+            None => 3f64.to_radians(),
+        };
+        let u = if d.dot(dir) < 0.0 { -dir } else { dir };
+        if d.perp_dot(u).atan2(d.dot(u)).abs() > tol {
+            return None;
+        }
+        let foot = a + u * d.dot(u);
+        Some(Inference {
+            kind: InferenceKind::Parallel,
+            position: foot,
+            entity: None,
+            reference: Some(a),
+            constraints: vec![AutoConstraint::ParallelTo(WOKEN_EDGE)],
+            distance: seen(p - foot),
             priority: 2,
         })
     }
@@ -22982,6 +23020,44 @@ mod tests {
         assert!(d.sketch.entities().any(|e| e.kind() == EntityKind::Line && !e.construction && e.id != a && e.id != b), "the next line solid");
     }
 
+    /// Live2 hm1218-qprobe: `q` on a selected line makes it construction and lights the button; Escape keeps both; a
+    /// second `q` turns both back and the next line is solid. `q` with nothing selected makes the next line
+    /// construction, and Escape out of Line ends the mode.
+    #[test]
+    fn q_toggles_a_selected_line_and_the_mode_as_live() {
+        let (mut ed, mut d) = editor(Tool::Select);
+        let l = d.sketch.add_line(v(0.0, -0.01), v(0.0, 0.05));
+        ed.selection = vec![l];
+        assert!(ed.toggle_construction(&mut d));
+        assert!(d.sketch.entity(l).unwrap().construction && ed.construction_shown(&d));
+        ed.cancel();
+        assert_eq!(ed.selection, vec![l], "Escape keeps the line selected");
+        assert!(ed.construction_shown(&d), "and the button lit");
+        assert!(ed.toggle_construction(&mut d));
+        assert!(!d.sketch.entity(l).unwrap().construction && !ed.construction_shown(&d), "a second q turns both back");
+        let line_from = |ed: &mut SketchEditor, d: &mut SketchData, a: DVec2, b: DVec2| {
+            let before: Vec<EntityId> = d.sketch.entities().map(|e| e.id).collect();
+            ed.set_tool(Tool::Line);
+            click(ed, d, a);
+            click(ed, d, b);
+            let id = d.sketch.entities().find(|e| e.kind() == EntityKind::Line && !before.contains(&e.id)).unwrap().id;
+            while ed.tool != Tool::Select {
+                ed.cancel();
+            }
+            id
+        };
+        let solid = line_from(&mut ed, &mut d, v(0.01, 0.0), v(0.03, 0.0));
+        assert!(!d.sketch.entity(solid).unwrap().construction, "the line after the second q is solid");
+        assert!(!ed.construction_shown(&d));
+        ed.selection.clear();
+        assert!(!ed.toggle_construction(&mut d));
+        assert!(ed.construction_shown(&d), "q with nothing selected lights the button");
+        let cons = line_from(&mut ed, &mut d, v(0.01, 0.01), v(0.03, 0.01));
+        assert!(d.sketch.entity(cons).unwrap().construction, "and the next line is construction");
+        assert!(!ed.construction_shown(&d), "Escape out of Line ends the mode");
+        assert!(!d.sketch.entity(l).unwrap().construction && !d.sketch.entity(solid).unwrap().construction);
+    }
+
     /// Live2 tx161-majority-1211, cq173-mixed-q: the button lights only when all of the selection is construction.
     #[test]
     fn the_construction_button_lights_for_construction_alone() {
@@ -25388,6 +25464,44 @@ mod tests {
             let i = ed.inference.clone().expect("an inference");
             let want = if perpendicular { (InferenceKind::Perpendicular, vec![AutoConstraint::PerpendicularTo(WOKEN_EDGE)]) } else { (InferenceKind::Horizontal, vec![AutoConstraint::HorizontalLine]) };
             assert_eq!((i.kind, i.constraints), want, "from {start}");
+        }
+    }
+
+    /// Live2 hm1218-parx / -parxr: a line of another shown sketch the pointer crossed after `l` wakes, and a line drawn
+    /// about along it takes PARALLEL to it (end (-29.91, 85.40)); routed round it, the line takes nothing and ends at the
+    /// pointer. A model edge along it gives no PARALLEL (live2 wake-parallel).
+    #[test]
+    fn a_line_of_another_sketch_gives_parallel_only_once_hovered() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let line = noshape_model::reference::Reference::SketchEntity { sketch: FeatureId(9), entity: 3 };
+        let (s, e) = (mm(5.2319, 0.0), mm(15.1451, 10.0508));
+        let (start, pointer) = (mm(-54.7977, 60.1673), mm(-29.74, 85.23));
+        // (hovered, a sketch's line rather than a model edge, PARALLEL)
+        for (hovered, sketch, parallel) in [(true, true, true), (false, true, false), (true, false, false)] {
+            let (mut ed, mut d) = editor(Tool::Line);
+            ed.world_per_px = 0.275365e-3;
+            let lines = if sketch { &ed.sketch_lines } else { &ed.model_lines };
+            assert!(lines.set(vec![(line.clone(), s, e)]).is_ok());
+            if hovered {
+                let on = (s + e) * 0.5;
+                ed.pointer_move(&mut d, on, false, false);
+                ed.apply_external_snap(ExternalSnap::Edge { position: on, tangent: (e - s).normalize(), reference: line.clone(), midpoint: false });
+                std::thread::sleep(EDGE_WAKE_REST + std::time::Duration::from_millis(10));
+                ed.pointer_move(&mut d, on + mm(-30.0, 20.0), false, false);
+                assert_eq!(ed.woken_edge.as_ref().map(|w| &w.0), Some(&line), "woken by the pass");
+            }
+            click(&mut ed, &mut d, start);
+            ed.pointer_move(&mut d, pointer, false, false);
+            let i = ed.inference.clone();
+            let what = format!("hovered {hovered}, sketch {sketch}: {i:?}");
+            if !parallel {
+                assert!(i.is_none_or(|i| i.kind != InferenceKind::Parallel), "{what}");
+                continue;
+            }
+            let i = i.expect("an inference");
+            assert_eq!((i.kind, i.constraints.clone()), (InferenceKind::Parallel, vec![AutoConstraint::ParallelTo(WOKEN_EDGE)]), "{what}");
+            assert!((i.position - mm(-29.9134, 85.3971)).length() < 0.5 * ed.world_per_px, "live's end: {what}");
+            assert_eq!(ed.needs_woken_edge(), Some(&line), "the click uses it");
         }
     }
 

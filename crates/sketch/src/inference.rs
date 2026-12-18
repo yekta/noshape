@@ -307,13 +307,13 @@ pub const DIRECTION_REACH_PX2: f64 = 360.0;
 /// woken line's length (live2, the new line's end off: 5.3, 6.5, 6.6, 7.6 px take it, 8.7, 9.4, 11 don't; 18212f97
 /// ev1213-sketch-250px-ref-woken-then-76px-line-4deg-off, 0464861b3e -second-line-{7,8}deg-off-parallel (6.1 / 7.0 deg
 /// as clicked, 71 px), ev1213-sketch-{250,76}px-line-woken-then-*).
-const PARALLEL_REACH_PX: f64 = 8.0;
+pub const PARALLEL_REACH_PX: f64 = 8.0;
 /// Square to the chain's last line: the new line's end within this many px of the perpendicular, whatever its length
 /// (live2 zz-line-perp-reach-jump-L200 / -L100: 8 px off snaps at 200 and 100 px, 10, 13 and 16 px off at 200 don't).
 const CHAIN_PERPENDICULAR_REACH_PX: f64 = 9.0;
 /// The most a line can be off a woken line's direction and take PARALLEL (a short line's reach: live2 7048979df9, a 40
 /// px line about 10 deg off a 40 px one takes it, 15.4 deg doesn't).
-const PARALLEL_REACH_DEG: f64 = 15.0;
+pub const PARALLEL_REACH_DEG: f64 = 15.0;
 /// A line shorter than this on screen rested on at its midpoint wakes the midpoint, not its direction: no PARALLEL to
 /// it (live2 733b98ab19 ev1213-sketch-40px-line-woken-then-*: its middle hovered, a 40 px line nothing from 3 to 12
 /// deg; b598df894e, 7048979df9: hovered a quarter along, PARALLEL at 4, 6.5 and 10 deg; ev1214: 48, 58 and 68 px
