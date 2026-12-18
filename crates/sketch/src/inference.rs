@@ -321,6 +321,10 @@ pub const PARALLEL_REACH_DEG: f64 = 15.0;
 pub const SHORT_LINE_PX: f64 = 44.5;
 /// How much less than the snap radius a point or a circle's rim reaches to the pointer's left, in px.
 pub const POINTER_RIGHT_SHORT_PX: f64 = 1.5;
+/// Whether `v` on screen (a target from the pointer) is no farther than `left` to the pointer's left, the edge in.
+pub fn left_within(v: DVec2, left: f64) -> bool {
+    v.x >= -left * (1.0 + 1e-9)
+}
 /// The snap radius `InferenceContext::snap_radius` stands for, in px (the editor's).
 const SNAP_RADIUS_PX: f64 = 7.5;
 /// A line started this near a held line square to it (px), or this near its midpoint, is Perpendicular to it (live
@@ -384,8 +388,9 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
     // it (live/feel/sketch-snaps.json: INFERENCE_POINT_SIZE_PX 15; 7 px straight out, 9–10 diagonally, not 8 / 11).
     // (Less with the pointer to its right: a target reaches 6 px to the pointer's left, live2 bc5d877260, 33962d4c,
     // 2398c1a3: a circle's centre 7.3 px left, 7 above, 7 below, 5.8 right of the pointer's snaps, 6.95 px right of it
-    // doesn't; a circle's rim 5.4 px left of the pointer snaps, 6.3 doesn't.)
-    let left_ok = |v: DVec2| ctx.screen.is_none_or(|m| (m.0 * v).x > -(r - POINTER_RIGHT_SHORT_PX * r / SNAP_RADIUS_PX));
+    // doesn't; a circle's rim 5.4 px left of the pointer snaps, 6.3 doesn't; hm1218-snapprio s2199: a line's end 6 px
+    // left of it stays, the edge in.)
+    let left_ok = |v: DVec2| ctx.screen.is_none_or(|m| left_within(m.0 * v, r - POINTER_RIGHT_SHORT_PX * r / SNAP_RADIUS_PX));
     let in_point = |v: DVec2, headless: f64| match ctx.screen {
         Some(m) => m.box_len(v) < r && left_ok(v),
         None => v.length() <= headless,

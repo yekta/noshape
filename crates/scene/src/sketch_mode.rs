@@ -2810,7 +2810,7 @@ impl SketchEditor {
         let left = r - self.world_per_px * noshape_sketch::inference::POINTER_RIGHT_SHORT_PX;
         let reach = |at: DVec2| match self.screen_metric() {
             Some(m) if origin => m.box_len(q - at) < r * noshape_sketch::inference::ORIGIN_SCREEN_REACH,
-            Some(m) => m.box_len(q - at) < r && (m.0 * (q - at)).x > -left,
+            Some(m) => m.box_len(q - at) < r && noshape_sketch::inference::left_within(m.0 * (q - at), left),
             None => (q - at).length() <= r * noshape_sketch::inference::POINT_REACH,
         };
         (0..=32).map(|k| f64::from(k) / 32.0).find(|t| reach(a.lerp(p, *t))).unwrap_or(1.0)
@@ -22302,6 +22302,31 @@ mod tests {
         };
         assert_eq!(snapped(px(-1.4, 0.8)), (true, false), "first move: the vertex");
         assert_eq!(snapped(px(-2.4, 1.8)), (false, true), "the vertex out of reach: the start");
+    }
+
+    /// Live hm1218-snapprio close zoom s2199 (11.25 px/mm): a Line start walked up and right from 4 px off a line's end
+    /// stays on it at 6 px to its right, 4 px above, though the plumb below an arc's centre crosses that line's level
+    /// there.
+    #[test]
+    fn a_held_line_end_stays_6_px_to_the_pointers_left() {
+        let mm = |x: f64, y: f64| v(x, y) * (PX / 0.088883);
+        let (mut ed, mut d) = editor(Tool::Line);
+        ed.screen_map = Some((DVec2::ZERO, v(PX, 0.0), v(0.0, -PX)));
+        d.sketch.add_arc(mm(15.0785, 21.2089), mm(19.0209, 21.0652), mm(15.11, 25.1538));
+        d.sketch.add_arc(mm(5.6042, 16.4711), mm(4.0886, 12.1769), mm(1.0666, 16.0878));
+        for (a, b) in [((1.0666, 1.1555), (8.1772, 5.0663)), ((10.1326, 10.0437), (4.0886, 12.1769)), ((20.0875, -11.9992), (28.0869, -17.8654)), ((32.1755, 29.0646), (46.0412, 29.0646)), ((39.1084, 1.1555), (32.1755, 6.1329))] {
+            d.sketch.add_line(mm(a.0, a.1), mm(b.0, b.1));
+        }
+        let line = d.sketch.add_line(mm(8.1772, 20.1764), mm(14.0435, 20.1764));
+        let end = d.sketch.entity(line).map(|e| e.point_refs()[1]).expect("end");
+        // (The arc's centre rested on earlier: its plumb is woken.)
+        ed.pointer_move(&mut d, mm(15.0785, 21.2089), false, false);
+        ed.pointer_move(&mut d, mm(20.0, 25.0), false, false);
+        // (6 px as the app's view measures it, a hair over the pixel grid's.)
+        for (x, y) in [(4.0, 3.0), (5.0, 4.0), (6.0 * (1.0 + 1e-10), 4.0)] {
+            ed.pointer_move(&mut d, mm(14.0435, 20.1764) + v(x * PX, y * PX), false, false);
+            assert_eq!(ed.inference.as_ref().and_then(|i| i.entity), Some(end), "the line's end held {x} px right of it");
+        }
     }
 
     /// A line's own vertical lets go where it lit, 8 px off plumb (live si451-reach-hv: 0-6 px, gone at 8; ui-parity
