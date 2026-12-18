@@ -12,6 +12,9 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   Revolve… / Section view… / View normal to / Export as DXF/DWG… / Add appearance to face…). Ours: "Edit Extrude 1…", "Edit Sketch 1…",
   "Show dimensions", "Show dependencies of Extrude 1…", "New sketch…", "Offset plane…", "Extrude…", "Revolve…", …, "Delete Extrude 1".
   Live2's take notes "Chamfer 1 owns it now". The vertex menu (s171, after the same features) matches.
+  **psui 07:2x: a pick difference, not a naming one.** Live picked Chamfer 1's cone face (hover JJF, highlight at r 6.2-7.7 mm) from a pointer
+  7.62 px off the cone's outer rim, over the top face; the same pixel after roll-back (s182) gives the top face. Ours has no rule letting a thin
+  face reach that far. psui asked live2 for the reach curve (REQUESTS) and will add the rule + a test from s157. Nothing for core.
 
 ## qa 12-18 05:2x: Dimension tool's placement click picks a second curve instead of placing the dimension (hm1217-flow s123, since 976f87fe92); owner psui
 - [ ] **P0 DIM-PLACE-PICKS-CURVE (psui)** (qa; hm1217-flow was 2/2, 598/598 on green 2f8e1b83; on green 3ddbbc049b, with psui's 976f87fe92 screen-square
