@@ -1,24 +1,25 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-18 00:41 UTC. Read docs/DECISIONS.md
+Updated 2026-12-18 06:15 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 12-18 00:41 UTC (NEXT: rp91 results (rp69 set); then qa emptyq3 sketch takes (95) once qa files them by owner; then rerun rp86 tdel)
-- LANDED: ae75289503 preach, 6851627133 salign-c, 9ecafb2966 SKETCH-DIM-CONCENTRIC, a260a1a940 text box corners,
-  7c9ed53491 SKETCH-DRAG-CARRY-SEL (the across-only carry stays for a selected level/plumb line joined to other curves;
-  a lone line follows the whole drag). qa confirmed DRAG-CARRY-SEL 755/755 on green 2f8e1b83 (6 dragst + psui
-  rect-side); hm1217-flow rerun pending on qa's side (9ecafb2966 is in 2f8e1b83).
-- HEXDRAG PARKED (lead 12-17 23:5x): rp90 DBG-ARM shows the pick matches live (s100 arm 64 "beside", 7.40 vs 7.38 px;
-  s101 end to (45.16,-8.95) as live). The diff is the reshape: live moves the inner fit points and the start (y -29.88
-  -> -30.79), keeps the start derivative, scales the end one 0.96; ours keeps fit points, scales both 1.09. Waits for
-  live2 REQUESTS "skasm 12-17 23:56 SPLINE-END-DRAG" (4 seeds x 2 takes). Debug patch ~/tmp/skasm/dbg-arm.patch
-  (git apply in skasm-mac; never commit).
-- rp91 (unit skasm-rp91, log ~/tmp/skasm/rp91.log): build HEAD on vibex9, replay the rp69 set in two slot parts
-  (rp91a/rp91b outputs on vibex9 ~/tmp/skasm/).
-- rp86 tdel x12 rerun due (corner fix landed); tdel-dt-n1 is psui's (context menu row).
-- Lead: qa's emptyq3 sketch takes (95) come before older replay sets once qa files them by owner.
+### STATE 12-18 06:15 UTC (NEXT: arm-drag fit, time-boxed 2 h from 12-18 06:15 (lead); then qa emptyq3 sketch takes (95) once filed by owner)
+- QUEUED 24f9fc3b (skasm-mac): a sketch pattern of 2+ entities commits on an empty click unless a circle is among them
+  (live2 hm1218-patclick a-g; fixes sk37-linear-pattern-rect-then-dim s37). Mac scene 519 ok, clippy clean.
+- LANDED earlier: preach, salign-c, SKETCH-DIM-CONCENTRIC (qa closed, flow 598/598), text box corners,
+  SKETCH-DRAG-CARRY-SEL 7c9ed53491 (qa 755/755; escsel-sk also matches on my build, psui's rr14 binary was stale).
+- rp69 set: 15/16 match (sk37 fixed by 24f9fc3b). spldrag a-d (live2: an end-point drag moves only that point): 4/4
+  match on green e9535e74b8.
+- ARM-DRAG FIT (hexdrag s101; lead: 2 h box, then a P2 ticket with seeds + what was ruled out): seeds
+  tests/ui-parity/live/hm1218-armdrag2-{e3,f3,e5,f5}--t1 (on main after 294237b77e; before/after fit points + derivatives
+  extracted in ~/tmp/skasm/arm-*.json). Live2: tip = end - D/(3(n-1)); centripetal knots, derivatives per unit of the
+  normalised parameter; the arm's middle is a third entity; the end moves the full drag, its derivative keeps direction
+  (x0.94-0.98); start, inner points and start derivative move; not a similarity. Ruled out: affine map of the fit points
+  (5-pt residual 3.2 / 5.6 mm). Try: min-change on control points (lead first), least-squares min change of fit points +
+  derivatives with the grabbed arm point following the pointer, the curve parameter held at the grab point.
+- Debug patch for the arm pick: ~/tmp/skasm/dbg-arm.patch (never commit).
 - Mac clippy: incremental dirs break ("failed to move dependency graph"): run clippy with CARGO_INCREMENTAL=0
   (t179/t180.sh). Mac slot is shared with psui: runs may wait 20+ min.
 - Scripts ~/tmp/skasm: t180.sh (scene lib + clippy), t181.sh (dbg GPU test), rp85-89.sh, pick-hunks.py (split one
