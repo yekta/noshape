@@ -1,31 +1,27 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-18 14:44 UTC. Read docs/DECISIONS.md
+Updated 2026-12-18 20:29 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 12-18 17:12 UTC (NEXT: rp100 (qa snapprio chunks k1-k6, k3d on the skasm-mac binary; ~/tmp/skasm/rp100.log,
-    vibex9 ~/tmp/skasm/rp100/run-*.log) then rp101 (glyphs t1/t2 on b80811cea8, chained, ~/tmp/skasm/rp101.log) ->
-    if clean, land skasm-mac (f6cf77eff3 + b80811cea8), tell qa; then qa close-zoom s2199/s3177 (inside snapprio k4..;
-    see rp100); then P2 SKETCH-PATTERN-DIRECTION-ANCHOR; then emptyq3. Lead: replay snapprio only as qa's chunks
-    (the full take times out on the debug build).)
-- GLYPHS P0 LANDED 9f13c43e. Fix-forward b80811cea8 (psui agreed): origin_over_part not Select-only, Origin only when
-  origin_under and the picked edge/corner is not nearer the eye (hm1218 camera looks UP from below: s339 Origin; dov357
-  from above: x edge); sketch_measure_key: a lone tool-taken Vertex or Origin measures as itself (s325/s339 Z 0.000);
-  ui_script reads a mixed Point from its text. rp99 (before the Origin part): 387/393, only s339 readout Z left -> fixed.
-  Tests: a_click_on_the_origin_at_a_parts_corner_takes_the_origin_unless_the_part_hides_it (glyph feel),
-  a_lone_model_corner_or_origin_a_tool_took_reads_where_it_is (sketch_ui, sketch on the far face). t203/t205 passed.
-- P1 SKETCH-SNAP-PRIORITY-CROWDED committed f6cf77eff3 in skasm-mac; t202 (scene lib 526) passed; rp98 replaying
-  snapprio t1/t2 (vibex9 ~/tmp/skasm/rp98/run-*.log). Rule: held point stays while in reach; else first to come into
-  reach along the move (33 samples), then rank (centre/model vertex 0, curve end 1, Origin 2), then nearer; a tool's
-  first move ranks; a model vertex beats a sketch midpoint at once (c2, qa s3827). Fit ~/tmp/skasm/snapsim9.py
-  `7.5 99 1 hyb2 0` (t1/t2 244/252).
-- qa close-zoom (86f5a2c9b8): s3827 fixed above; s2199 ours adds VERTICAL at the end click (24.3,27.3), s3177 adds
-  PARALLEL beside TANGENT at (-9.4,23.3): wake issues. Chunks /root/qa-scratch/suites/snapprio/chunks (k4-k6, .map =
-  original step), ours /root/qa-scratch/suites/zzzsnapB/out.
-- SKETCH-TANGENT-ARC-END-VERTICAL QUEUED f90979cd (6349aa0a67, from skasm-vert; t201 scene lib 522 passed). Remove
-  vibex9 ~/agents/skasm-vert/target once it lands.
+### STATE 12-18 20:29 UTC (NEXT: wait for the lead's land results (b39aff32 tangent arc, skasm-mac snapprio+glyph);
+    tell qa when snapprio lands; then qa close-zoom k4 s305 / k5 s559 (below); then P2 SKETCH-LINE-FROM-EDGE-VERTICAL
+    with live2 hm1218-vperp (10a21501); then P2 SKETCH-PATTERN-DIRECTION-ANCHOR; then emptyq3; live2 hm1218-vars d/e
+    (ab5b3dba) to check. Replay snapprio only as qa's chunks.)
+- QUEUED b39aff32 (skasm-vert): tangent arc VERTICAL rule (f90979cd) + dc0a92b661 bracket test walks the arc as sk35
+  s23 (first move 4 mm; live2 vperp: a 73 px jump takes no HORIZONTAL). f90979cd alone FAILED 18:25 on that test.
+  Full part-studio-ui lib t206 1300/1300. Remove vibex9 ~/agents/skasm-vert/target once it lands.
+- QUEUING skasm-mac (rebased): 5530863db1 P1 SKETCH-SNAP-PRIORITY-CROWDED + 573cd9e560 glyph fix-forward (Origin at a
+  part corner unless hidden; a lone tool-taken corner/Origin reads where it is). rp101 glyphs t1/t2 393/393 match.
+  rp100 snapprio chunks vs qa green baselines: k1 212->215 (first diff 302->556), k3d 111->112, k4/k5/k6 same
+  (225/223/180), k2 209, k3 174 (qa's stopped at undo.redo). Snap rule: held point stays while in reach; else first
+  into reach along the move, then rank (centre/model vertex, curve end, Origin), then nearer.
+- qa close-zoom, pre-existing (in qa's baseline too): k4 s305 (orig s2199): Line start hover walk at (14.5,20.5):
+  ours starts at (15.08,20.18) VERTICAL under the arc centre + on the line, live takes the line end (14.04,20.18).
+  k5 s559 (orig s3177): end click (-9.4,23.3): ours PARALLEL to line (20.09,-12)-(28.09,-17.87) (1.3 deg off), live
+  none: that line is woken in ours (woken_curves keeps 10 across tool restarts and undo); find what woke it.
+  Chunks /root/qa-scratch/suites/snapprio/chunks (+.map), ours vibex9 ~/tmp/skasm/rp100/*.json (state per step).
 - Moved to psui by qa: SKETCH-PARALLEL-OTHER-SKETCH-WAKE.
 - LANDED earlier: preach, salign-c, SKETCH-DIM-CONCENTRIC (qa closed, flow 598/598), text box corners,
   SKETCH-DRAG-CARRY-SEL 7c9ed53491 (qa 755/755; escsel-sk also matches on my build, psui's rr14 binary was stale).
