@@ -91,7 +91,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   ours adds PARALLEL beside TANGENT; s3827 drag of (28,-18) onto (39.5,29.5): live COINCIDENT, ours MIDPOINT.
 
 ## qa 12-18 07:0x: a face's right-click menu names the feature that created it, live the last feature that changed it (hm1218-edit s157); owner psui
-- [ ] **P1 FACE-MENU-LAST-FEATURE (psui; core if the face's last-changing feature isn't in the model's naming)** (qa; hm1218-edit t1+t2 on
+- [x] **P1 FACE-MENU-LAST-FEATURE (psui; core if the face's last-changing feature isn't in the model's naming)** VERIFIED (qa 12-18 22:0x, green 92a5c9d2c9 with d2d6b1d10e: hm1218-edit + hm1218-mface-menu t1+t2 4/4, 832/832). (qa; hm1218-edit t1+t2 on
   green c485e03ce6 with live's Fillet/Chamfer opening values seeded: 0/2, 538/562 states, the only difference). Box (0,0)-(50,30) h15 with a
   r6 hole at (25,15); Fillet 1 r4; Chamfer 1 1 mm on the hole's top rim. Right-click on the top face (25,5,15). Live: "Edit Chamfer 1…",
   "Show dependencies of Chamfer 1…", "Fillet…", "Chamfer…", "Hide Part 1", …, "Delete Chamfer 1" (no New sketch… / Offset plane… / Extrude… /
