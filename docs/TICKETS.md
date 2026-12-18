@@ -28,7 +28,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   tube variant agrees. Production takes the quadrics route first (after ce135aaf44), so only a fallback to the slabs shows it.
 
 ## qa 12-17 22:1x: a selected horizontal line carried by an end drag moves only vertically (hm1217-dragst-sk cell i); owner skasm
-- [ ] **SKETCH-DRAG-CARRY-SEL (skasm)** (qa, live2's hover x state cells, lead P0; green ccbaf4427a, live's click pixels; 4/6 dragst takes match,
+- [x] closed 12-18 00:41: fixed by 7c9ed53491 (green 2f8e1b83: 6 dragst takes + ev1213-sketch-rect-side-selected-drag-corner, 7/7, 755/755 states). **SKETCH-DRAG-CARRY-SEL (skasm)** (qa, live2's hover x state cells, lead P0; green ccbaf4427a, live's click pixels; 4/6 dragst takes match,
   686/728 states). Sketch on the block's top face: line 1 (5.16, 10.04)-(25.06, 10.04) HORIZONTAL, line 2 (5.16, 20.18)-(20.09, 25.15). Line 1
   selected (click at (9,10)), then line 2's free end dragged from (20,25) to (21,10) and released. Live: nothing lights, no constraint, line 1
   moves with the drag by the full delta (1.07, -15.11) mm to (6.22, -5.07)-(26.13, -5.07); line 2's end at (21.15, 10.04). Ours: line 2's end
