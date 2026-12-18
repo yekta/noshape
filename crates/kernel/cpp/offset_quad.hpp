@@ -14,6 +14,7 @@
 #include <gp_Ax3.hxx>
 #include <gp_Pnt.hxx>
 #include <gp_Pnt2d.hxx>
+#include <gp_Vec2d.hxx>
 #include <gp_XYZ.hxx>
 
 namespace noshape::quad {
@@ -37,6 +38,10 @@ struct Surf
   // (The nearest foot over the whole surface, its search grid built once: solve3_damped.)
   mutable std::shared_ptr<GeomAPI_ProjectPointOnSurf> nearest;
   double                                              own[4] = {0, 0, 0, 0}; // the face's own parameters' box
+  // (A face closed by a seam on a surface that isn't periodic: one of the seam's curves' points and the way to the
+  // other's, the face's parameters going round there.)
+  gp_Pnt2d seam_at;
+  gp_Vec2d seam_side{0, 0};
   // (Points over the face's own patch, made when first asked for: the start of a foot with no last one.)
   mutable std::shared_ptr<const std::vector<std::pair<gp_XYZ, gp_Pnt2d>>> grid;
 };

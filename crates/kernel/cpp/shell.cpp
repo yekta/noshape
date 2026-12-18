@@ -4237,7 +4237,15 @@ double eval_grad_near(const Surf& q, const gp_XYZ& p, gp_XYZ& g, double scale, b
   {
     gp_Pnt2d uv = q.hint;
     if ((found = newton_foot(q.base, p, uv)))
+    {
+      // (Past a seam the surface runs on, not round, its run a little off the face's other side: the foot there
+      // (34128's chamfer, 4 um off a third of its length on, the new edge along it kinked where it came back).)
+      if (const double sd2 = q.seam_side.SquareMagnitude(); sd2 > 0)
+        if (const double a = std::floor(gp_Vec2d(q.seam_at, uv).Dot(q.seam_side) / sd2); a != 0)
+          if (gp_Pnt2d w = uv.Translated(-a * q.seam_side); newton_foot(q.base, p, w))
+            uv = w;
       q.hint = uv;
+    }
   }
   const double e = found ? eval_grad(q, p, g) : 1e300;
   if (!q.general || (found && std::abs(e) > 1e299))
@@ -5955,6 +5963,19 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       double u0, u1, v0, v1;
       BRepTools::UVBounds(f, u0, u1, v0, v1);
       q.own[0] = u0, q.own[1] = u1, q.own[2] = v0, q.own[3] = v1;
+      if (!q.base->IsUPeriodic() && !q.base->IsVPeriodic())
+        for (TopExp_Explorer x(f, TopAbs_EDGE); x.More(); x.Next())
+        {
+          const TopoDS_Edge& e = TopoDS::Edge(x.Current());
+          if (!BRep_Tool::IsClosed(e, f))
+            continue;
+          double                          e0, e1, r0, r1;
+          const occ::handle<Geom2d_Curve> cf = BRep_Tool::CurveOnSurface(TopoDS::Edge(e.Oriented(TopAbs_FORWARD)), f, e0, e1);
+          const occ::handle<Geom2d_Curve> cr = BRep_Tool::CurveOnSurface(TopoDS::Edge(e.Oriented(TopAbs_REVERSED)), f, r0, r1);
+          if (!cf.IsNull() && !cr.IsNull())
+            q.seam_at = cf->Value(e0), q.seam_side = gp_Vec2d(q.seam_at, cr->Value(e0));
+          break;
+        }
       // (The face's own surface, for the fold check: an extension's curvature on the bounds is the extension's.)
       const occ::handle<Geom_Surface> own = q.base;
       // A B-spline extended past its bounds (tangentially, its own parameters kept): an outward wall's corner and
