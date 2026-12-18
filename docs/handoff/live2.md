@@ -42,7 +42,7 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   A line wakes for PARALLEL only when the pointer moves ALONG it while over it (walk off end/mid at 21 deg, 3.5 mm along then jump); rests, 4-move
   approach + rest, end rest + jump, crossing or leaving at right angles: no PARALLEL. 
 - IN FLIGHT 12-18 22h (lead): ask skasm, psui, core what live capture blocks them; order: user areas (snapping, Dimension tool, glyphs,
-  variables), then interaction feel, then rest. psui ASKED (reply pending). core + skasm were compacting: ask after their resume (agent_status).
+  variables), then interaction feel, then rest. psui ANSWERED: only 11145 Make transparent (P2) blocks it; close 11139 (mface-menu answered); P3 START-VIEW-SCALE (b) new-doc layout last. core + skasm were compacting: ask after their resume (agent_status).
   Open REQUESTS.md (unanswered): psui 11139 moved face's menu, psui 11145 Make transparent dialog closes?, core 11127 impeller #31 faces,
   skasm 12-12/12-15 rows 10706-10823 (dt157, drw431, tx161, row-48 wake rows: wake3 answers most, Offset construction circle).
 
