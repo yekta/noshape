@@ -2,9 +2,9 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-18 18:33 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-18 18:48 UTC.
 
-## RESUME HERE (12-18 18:33 UTC)
+## RESUME HERE (12-18 18:48 UTC)
 - P0 SHELL-SLAB-BOUND-SPEED: revert LANDED 2f643c17c0 (17:55); qa sent the sha, its A/B `qa-rvab` (ymini) runs on the
   first green with it. RE-APPLY + GATE STEP QUEUED bb186a92 (bool-sb2: 9f4f5ee467 gate times cli-draft-hang Shells 2-5
   + draft-segv Shell 7 by release/main/branch CLIs; bb186a926c slab bound back, fuse two at a time ONLY past 64 slabs;
@@ -13,16 +13,16 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-18 18:33 UT
 - P1 SHELL-DRIFT-SINCE-103 CLOSED (fdfb6513f0: Mac load; qa's own CLIs on ymini within 1%).
 - MAC TIMING LOCK (DECISIONS 19df281646 / 4af7d71211): every Mac timing run under `python3 ~/noshape-host/tlock.py
   <cmd>` (no flock(1) on macOS). ymini (qa's CLIs, ssh ymini) and ymini2 (rb-ymini.sh, bool-mt) are DIFFERENT Macs.
-- PV: gate "pv" (unit bool-gate-pv, /root/bool-scratch/gate-pv.out, sha 0af932acd3) still running at 18:3x (saved-doc
-  shards). When GATE DONE passes: rebase bool-pv (c14926195e partial vanish + 1ed1f62392 34128 seam) on origin/main
-  (sb2 may conflict in shell.cpp: check), g++-13, touch -c, land.sh; land AS GATED (lead). TICKETS
-  SHELL-PARTIAL-VANISH-SLIVER done (docs-only, unit ho50 or later).
-- NEXT GATE = bool-io + 34128 rest together (lead 18:1x/18:3x): after pv lands, rebase bool-io (d1d1b29d81 (b) inside-out
-  -> fuzzy retry -> fail_op, DECISIONS 40a38bc83e; currently on the old revert + gate step) on main, cherry-pick from
-  bool-mt 37c61be2cc (repair make_edge: Newton foot first, same points), 4c6313ce41 (thin check: wall first, part only
-  where outside; same verdict), 901f03c113 (new edges fitted through <= 200 trace points: CHANGES geometry within tol).
-  34128 Shell 222 -> ~122 ms (Mac; live 36: under the bar). 708 kernel tests pass (Mac). Gate needs 0 new differences
-  in every corpus + parity56, the Shell timing step, then g++-13, land, qa the sha.
+- PV: gate PASSED (knurl-only CHECK; replay 0 new differences, crate tests pass, cf-spur-gear 0.94x). Rebased on main
+  (82108577cd + 1d935e8777, clean), g++-13 rc 0; land.sh IN FLIGHT 18:4x (precheck) (unit bool-land-pv ->
+  /root/bool-scratch/land-pv.out; read its QUEUED line). When it lands: qa the sha; TICKETS SHELL-PARTIAL-VANISH-SLIVER
+  done (docs-only, next handoff unit ho51).
+- NEXT GATE = bool-io + 34128 rest (lead: 0 new differences in every corpus + parity56, Shell timing step, g++-13): stack
+  READY in bool-io on pv's old head 1ed1f62392: ebaae3cb5b (b) inside-out -> fuzzy retry -> fail_op (DECISIONS
+  40a38bc83e), 9f4026faff Newton foot first in the repair's make_edge (same points), 1a3b445186 thin check wall first
+  (same verdict), 434a9d0657 new edges through <= 200 trace points (changes geometry within tol). (Originals in bool-mt:
+  37c61be2cc 4c6313ce41 901f03c113.) 34128 Shell 222 -> ~122 ms Mac (live 36: under the bar); 708 kernel tests pass.
+  After pv and sb2 land: rebase bool-io on origin/main (shell.cpp: check conflicts), gate-v4.sh bool-io <full sha> io.
 - Then live2's 8 cases (match 08f5 26e0 2ada ae90; refuse 0b0f 8ec1 c82c e7f1 "Could not shell part with selections";
   bf37 case A NOT hollow 40310), grouped slab fuses (<= 1 day), qa's fan-blade Extrude 8 (44 -> 258 ms).
 - Worktrees: bool-sb2 (queued), bool-gt + bool-rv2 (landed via sb2/revert: remove), bool-b491 (detached; remove + its
