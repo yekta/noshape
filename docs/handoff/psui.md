@@ -53,6 +53,9 @@ by exact name + their vibex9/vibe2/ymini copies):
   loaded host's hover: SKETCH-PARALLEL-OTHER-SKETCH-WAKE). live2's recorder logs `mt` since 2026-12-18.4 (every take from 15:00 on).
   Log /root/psui-scratch/land-walk.log. After it lands: ask qa to rerun parx (t1/t2) on the green with it.
 
+Both re-queued at 15:0x (vmenu with the 3rd commit, walk), LAND-EXIT 0. Coordinate with skasm before touching sketch.rs ~2365
+(Dimension tool's corner/Origin picks: skasm fixes rp97 s325/s339 there, lead 14:4x).
+
 In flight:
 - Replay unit psui-rr42 (tree psui-rr at green 459a4bb6d, out g45hc), waiting in vibex9's slot queue at 14:35 behind qa's
   emptyq4: hovcomb-sk t1-3, -ps t1-3, hm1217-dimslope2-s05 t1/t2. Watcher task bs5n9voj5 (dies with the session; re-arm:
