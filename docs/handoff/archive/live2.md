@@ -281,3 +281,8 @@ Lead order 00:3x: don't wait. Use the UI or REST GET/POST (no FS) and ping every
   candidate held past the midpoint (~6-7 px at fit); model vertex beats a sketch MIDPOINT; clicks/drops take the lit one. skasm + qa + lead told.
   ta1218-vert a-h,f1-f6 x2 1c2174ca52 (c330/gen.py, vs.py; skasm SKETCH-TANGENT-ARC-END-VERTICAL): VERTICAL kept from (38,8) (any rest), dropped
   via (38,10) (straight or swept); lead relays (skasm >200k). L2 signed out ~10:50 (broke t1 run 1): relogin2.sh 2. closeextra is /root/live2-scratch/bin.
+
+- DONE 12-18 13-14h: ta1218-vert f7-f26 one-take splits (b7c866ef42 9ecb273b53 56250e969a 6d44b125de): VERTICAL kept if 1st move <~19 px or its arc
+  sweeps ~87-101.5 deg (skasm has it). thinreach-rb t1+t2 (true 1 mm rebate, c324/genrb.py) in 9ecb273b53. core impeller #31 -> live/core/impeller-ex31-1218
+  (c332, FS at rollback). ev1215-probe-config-switch-undo-button-2 retaken (ba74d40dd6; old take hit the tab bug). Recorder docui.js fixed (RECORDER 12-18.1/.2):
+  off-screen doc tabs scrolled in; doc_tab 'Part Studio 1' -> the run's copy first (lane 4 doc has its own 'Part Studio 1' tab).

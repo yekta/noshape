@@ -37,10 +37,6 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   Top plane +-75 too; cause unknown, psui: not needed); camera hook ruled out (wheel notch undoes exactly). psui fixes replay starts (P3).
 - DONE 12-18 10-12h: hovcomb (ee6d068f9f, d2b4ac1bd9), linelit f05db79580, snapprio 9f153b1817 (c329: tab.py, infarm/infwrap read-only
   getInference hook; quick reads), ta1218-vert a-h,f1-f6 1c2174ca52 (c330/gen.py, vs.py). L2 sign-out: relogin2.sh 2; closeextra in live2-scratch/bin.
-- DONE 12-18 13-14h: ta1218-vert f7-f26 one-take splits (b7c866ef42 9ecb273b53 56250e969a 6d44b125de): VERTICAL kept if 1st move <~19 px or its arc
-  sweeps ~87-101.5 deg (skasm has it). thinreach-rb t1+t2 (true 1 mm rebate, c324/genrb.py) in 9ecb273b53. core impeller #31 -> live/core/impeller-ex31-1218
-  (c332, FS at rollback). ev1215-probe-config-switch-undo-button-2 retaken (ba74d40dd6; old take hit the tab bug). Recorder docui.js fixed (RECORDER 12-18.1/.2):
-  off-screen doc tabs scrolled in; doc_tab 'Part Studio 1' -> the run's copy first (lane 4 doc has its own 'Part Studio 1' tab).
 - DONE 12-18 15h: thinreach-rb t1 retaken with hlogs before the right-clicks (qa; wall+step preselect edge JHV); hm1218-mface-menu t1/t2 (psui,
   c334, 94c56a72c4: moved face/edge/top menus all 'Edit Extrude 1…'). Recorder: docui clears __nav2vc on doc_tab (12-18.3, stale camera after a tab trip);
   run.mjs logs per-move times in step.mt (12-18.4, psui).
