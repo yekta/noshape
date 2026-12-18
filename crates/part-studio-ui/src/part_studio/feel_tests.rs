@@ -2961,3 +2961,85 @@ fn a_planes_click_at_an_edge_midpoint_takes_the_edge_point(cx: &mut TestAppConte
     let want = |ty| (ty, vec!["midpoint", "edge"], Some("Edge point".to_string()));
     assert_eq!(got, vec![want("LINE_POINT"), want("LINE_ANGLE")], "(type, Entities after a click at the midpoint then 10 mm along, the first chip)");
 }
+
+/// The block in live's Isometric fit (live2 hm1217-selhov-ps / -sktface-sk: shift+7, f), drawn.
+fn block_isometric(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>) {
+    cx.update(|cx| view.read(cx).viewport.clone()).update(cx, |vp, cx| {
+        let size = vp.size();
+        vp.camera.set_view(noshape_render::StandardView::Isometric);
+        vp.camera.fit_sphere(glam::DVec3::new(0.020, 0.015, 0.005), 0.040, size.x / size.y);
+        vp.request_frame(cx);
+    });
+    draw(cx, window);
+}
+
+/// live2 hm1217-selhov-ps (t1 = t2): with the block's top front edge selected, the top, front and right faces, the front
+/// top right corner and the selected edge itself each preselect as hovered, the selection kept; at the top right edge's
+/// midpoint live draws its midpoint mark (a ~10 px ringed disc, 0 px of it in Fillet). In Fillet, the edge in its field,
+/// the same, but the edge's midpoint gives the plain edge and the corner its upright edge.
+#[gpui::test]
+fn a_selected_edge_keeps_its_selection_while_its_neighbours_preselect(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "selhov-ps", Some(starts["block"].clone()));
+    wait_until(cx, window, |cx| view.read(cx).display.bodies.iter().any(|b| b.kind == noshape_model::display::BodyKind::Solid) && !view.read(cx).ui_busy());
+    block_isometric(cx, window, &view);
+    let pointer = Pointer::new(cx, window, &view);
+    let at = |cx: &mut TestAppContext, p: [f64; 3]| cx.update(|cx| view.read(cx).viewport.read(cx).project(glam::DVec3::from_array(p) / 1000.0).unwrap());
+    let empty = DVec2::new(12.0, 12.0);
+    let p = at(cx, [30., 0., 10.]);
+    pointer.click(cx, &view, p);
+    let sel = cx.update(|cx| view.read(cx).selection.clone());
+    assert!(matches!(sel.as_slice(), [Reference::Edge(_)]), "the top front edge selected, got {sel:?}");
+    let edge = sel[0].clone();
+    #[derive(Debug, Clone, Copy, PartialEq)]
+    enum Pre {
+        Face,
+        Vertex,
+        /// The plain edge along axis n.
+        Edge(usize),
+        /// The midpoint of the edge along axis n.
+        Mid(usize),
+        Selected,
+    }
+    let hover_all = |cx: &mut TestAppContext, cells: &[([f64; 3], Pre)], fillet: bool| {
+        let mut wrong = Vec::new();
+        for (target, want) in cells {
+            pointer.move_to(cx, &view, empty);
+            let p = at(cx, *target);
+            pointer.move_to(cx, &view, p);
+            let (hover, kept) = cx.update(|cx| {
+                let v = view.read(cx);
+                let kept = match &v.edit {
+                    Some(e) if fillet => e.dialog.read(cx).selected_refs() == [edge.clone()],
+                    _ => v.selection == [edge.clone()],
+                };
+                (v.hover.clone(), kept)
+            });
+            let along = |r: &Reference, axis: usize| cx.update(|cx| view.read(cx).edge_midpoint_along(r)).is_some_and(|(_, d)| d.to_array()[axis].abs() > 0.99);
+            let ok = match (want, &hover) {
+                (Pre::Face, Some(Reference::Face(_))) | (Pre::Vertex, Some(Reference::Vertex(_))) => true,
+                (Pre::Edge(axis), Some(r @ Reference::Edge(_))) => along(r, *axis),
+                (Pre::Mid(axis), Some(Reference::Implicit { on, inference: noshape_model::reference::Inference::Midpoint })) => matches!(**on, Reference::Edge(_)) && along(on, *axis),
+                (Pre::Selected, Some(h)) => *h == edge,
+                _ => false,
+            };
+            if !ok || !kept {
+                let near = cx.update(|cx| {
+                    let v = view.read(cx);
+                    let built = v.built.as_ref().unwrap();
+                    v.viewport.read(cx).ids_near_pointer(3.0).into_iter().filter_map(|i| built.picks.get(i)).map(|t| format!("{:?} {:?}", t.kind, t.reference)).collect::<Vec<_>>()
+                });
+                wrong.push(format!("{} {target:?}: want {want:?}, hover {hover:?}, selection kept {kept}; near: {near:#?}", if fillet { "Fillet" } else { "no tool" }));
+            }
+        }
+        assert!(wrong.is_empty(), "{wrong:#?}");
+    };
+    let cells = [([20., 15., 10.], Pre::Face), ([20., 0., 5.], Pre::Face), ([40., 0., 10.], Pre::Vertex), ([40., 15., 10.], Pre::Mid(1)), ([40., 15., 5.], Pre::Face), ([10., 0., 10.], Pre::Selected)];
+    hover_all(cx, &cells, false);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("fillet", w, cx))).unwrap();
+    draw(cx, window);
+    let cells = [([10., 0., 10.], Pre::Selected), ([20., 15., 10.], Pre::Face), ([40., 15., 10.], Pre::Edge(1)), ([40., 0., 10.], Pre::Edge(2))];
+    hover_all(cx, &cells, true);
+}

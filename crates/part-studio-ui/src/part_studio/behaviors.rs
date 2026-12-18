@@ -3820,7 +3820,12 @@ impl PartStudioView {
         let pixel = self.ui.pointer?.floor();
         let in_pixel = |q: glam::DVec3| vp.project(q).is_some_and(|s| s.floor() == pixel);
         let p3 = |a: [f32; 3]| glam::DVec3::new(f64::from(a[0]), f64::from(a[1]), f64::from(a[2]));
-        let polyline = |r: &Reference| self.display.bodies.iter().find_map(|b| b.mesh.edges.get(b.edge_refs.iter().position(|x| x == r)?));
+        // (Under a feature's preview, the model before it first: live2 hm1217-selhov-ps, Fillet's preview rounding the
+        // front top edge held in its field, the corner it took off still preselects its upright, which the preview
+        // shortens.)
+        let before = self.ui.preview_before.as_deref().map(|d| d.bodies.as_slice()).unwrap_or_default();
+        let bodies = || before.iter().chain(&self.display.bodies);
+        let polyline = |r: &Reference| bodies().find_map(|b| b.mesh.edges.get(b.edge_refs.iter().position(|x| x == r)?));
         let corner = match t.kind {
             PickKind::Vertex => t.anchor.filter(|&q| in_pixel(q))?,
             PickKind::Edge => {
@@ -3829,7 +3834,7 @@ impl PartStudioView {
             }
             _ => return None,
         };
-        let vertex = self.display.bodies.iter().find_map(|b| b.vertex_refs.get(b.mesh.vertices.iter().position(|q| p3(*q).distance(corner) <= 1e-6)?))?;
+        let vertex = bodies().find_map(|b| b.vertex_refs.get(b.mesh.vertices.iter().position(|q| p3(*q).distance(corner) <= 1e-6)?))?;
         if kind_matches(PickKind::Vertex, vertex, filter) {
             return None;
         }
@@ -3840,13 +3845,20 @@ impl PartStudioView {
         };
         let toward_eye = -vp.camera.forward();
         let built = self.built.as_ref()?;
+        let feature = self.edit.as_ref()?.dialog.read(cx).feature.id;
+        let through_corner = before
+            .iter()
+            .flat_map(|b| b.edge_refs.iter())
+            .filter(|r| !made_by(r, feature) && far_end(r).is_some())
+            .map(|r| PickTarget { reference: r.clone(), kind: PickKind::Edge, anchor: None });
         vp.ids_near_pointer(3.0)
             .into_iter()
-            .filter_map(|i| built.picks.get(i))
+            .filter_map(|i| built.picks.get(i).cloned())
+            .chain(through_corner)
             .filter(|e| e.kind == PickKind::Edge && kind_matches(e.kind, &e.reference, filter) && self.field_takes(e, cx) == Some(true))
             .filter_map(|e| Some((far_end(&e.reference)?.dot(toward_eye), e)))
             .max_by(|a, b| a.0.total_cmp(&b.0))
-            .map(|(_, e)| e.clone())
+            .map(|(_, e)| e)
     }
 
     /// Whether the active dialog field refuses the model entity a pick id stands for (faces, edges and vertices only;
