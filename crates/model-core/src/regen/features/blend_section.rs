@@ -4222,11 +4222,13 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
                     *q -= t * (*q - p).dot(t);
                 }
             }
-            // (A jump, found as it happens: the rest of the balls not rolled for nothing.)
+            // (A jump, found as it happens: the rest of the balls not rolled for nothing. A ball keeping pace with the edge
+            // goes on: knifehandle's Fillet 1 past its cap's bump at 1.04 times the edge's step; c2-hunting-knife's Fillet
+            // 8's at 2.5 and 3.2 times, two lofts then declined anyway.)
             let along = |c: DVec3, q: DVec3| c.length() / q.length().max(scale * 1e-9);
             if let ([.., a, b], [.., pa, pb]) = (centres.as_slice(), centres_at.as_slice())
                 && (centre - *b).length() > 4.0 * (*b - *a).length() + scale * 1e-9
-                && along(centre - *b, p - *pb) > 4.0 * along(*b - *a, *pb - *pa).max(1.0)
+                && along(centre - *b, p - *pb) > 2.0 * along(*b - *a, *pb - *pa).max(1.0)
             {
                 return Err(fail("the rolling balls jump along the edge"));
             }
