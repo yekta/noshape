@@ -4,6 +4,26 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## core 12-18 03:4x: c2-impeller-loft's Fillet (#38) fails where live's hands over from the tube to the loft; owner core
+- [ ] P1 **FIL38-TUBE-LOFT-HANDOVER (core)** (lead 12-18, parked after a time-boxed hour + 3 live captures). Feature #38,
+  r3 round of the underside edges where #37's tube (Move face 2) meets the loft. Ours: "Unfilleted edge overlapped by
+  fillet."; live OK. OCCT ChFi walking fails (StripeStatus 2) where the tube's underside line (22.6 deg V) runs tangent
+  onto F17, the loft's 63 mm² B-spline transition (19x4 poles, the R32.5 circle's top arc to the line x 10 on Top); the
+  3 mm ball's tube-side contact at x 0 (z -9.28, y +-21.1) lands on F16, the loft's side (111x4 poles), not adjacent to
+  the edge. r 0.3 passes. Live's #37 tube is per loft face EXTRUDED pieces (3x2107.329 + 2x409.863, seams y +-21.19)
+  where ours is one cylinder (52 faces, live 63); live's #38 hands over across those seams (cylinder round 286.28 mm²
+  x -40..0.01, a 4.501 EXTRUDED sliver, hand-over pieces 9.439 / 9.310 / 0.12 / 0.10, then a 540.834 round along the
+  loft). Synthetics (live/core/impeller-fillet-1218, live2): loft circle -> U, plate, rod or Move face cap -40 mm, then
+  r3 on the concave z=-4 edges. Live fails all of them: 6a/6b tube lines alone "Adjoining edge not filleted." (ours
+  "Unfilleted edge overlapped by fillet.": side T1 to do with the fix), 6c the 7 edges FILLET_FAILED, 6d (Move face of
+  the cap) 5 edges FILLET_FAILED. So no synthetic reproduces live's success yet; 6d showed the Move face gap
+  MOVE-FACE-EXTEND below, which may be the root. Probes: core-probe worktree probe_loft_fillet; OCCT probes chfi.cpp
+  (vibe2 ~/tmp/core/chfi, imp37b.brep). Re-check after MOVE-FACE-EXTEND.
+- [ ] P1 **MOVE-FACE-EXTEND (core)** (live2 6d, c315/out-6d-t*.json): Move face TRANSLATE 40 mm -X of the synthetic loft's
+  x=0 cap: live extends the loft's own faces (12 faces, 27 edges, 441309.891 mm³; tube line + transition spline one
+  edge, 56.439 mm); ours adds EXTRUDED pieces (17 faces, 441256.42). On #37 live does extrude pieces. Next item after
+  trunk-hanger's tool fix.
+
 ## bool 12-17 22:4x: the slab route's tilted counterbore Shell 0.025 % small; owner bool
 - [ ] P3 **IMPORT-SPLIT-PINCHED-FACE (bool)** (lead 12-17 23:2x): live's STEP import splits a face whose two loops come
   within tolerance; ours keeps it whole. 1b21da33.step (41 ADVANCED_FACEs; ours 41, live 42): the tilted plane ring at
