@@ -1117,7 +1117,9 @@ arrives along a 6 px-step walk; ours scored 12-11):
 | Extrude field, any hover | lit 48–111 ms after the last move once warm, field empty or a face picked; the first hovers after the dialog opens take 157–223 ms; an edge hover lights its face (page clock, live/psui/extrude-field-timing-1211; the ~290–310 ms of 12-11 was CDP polling) | = on the test clock (`extrudes_field_lights_a_hover_as_quick_as_the_part_studio`: warm, empty, a face picked and an edge each within the pause live takes, 5 average picks; the edge lights its face) | = |
 | Sketch, Line tool idle, sketch line hovered (off its midpoint) | the line lights: orange band, the blue line through it, 6 / 6 takes (jump, walk across, walk along) (live/psui/psui-q-1211) | = (`sk_a_drawing_tool_over_a_line_lights_it_without_a_preview_dot`) | = |
 | Sketch, Line tool / no tool, model edge hovered | edge band #FFC685, the same with and without the tool | = (`line_tool_drops_a_selected_model_edge_and_hovers_it_as_live`) | = |
-| Sketch, Line tool, the face being sketched on hovered | the face lights (#FFC685) | the sketch's piece of the face lit as no face; now the face (`the_line_tool_lights_the_face_being_sketched_on`) | ≠ → = (fixed psui 12-11, queued) |
+| Sketch, Line tool, the face being sketched on hovered | an empty sketch: no face lights under any drawing tool (jump or walk); after a line and the Escape that ends the tool, the face lights (live2 hm1218-facelit: the Escape left no tool, which hover-gaps-1211's "Line tool" cells also had); a drawing tool with lines drawn: not measured (REQUESTS 12-18 ~06:0x) | = (`a_drawing_tool_on_an_empty_sketch_preselects_no_face`, `the_face_being_sketched_on_lights_once_a_line_is_drawn_and_the_tool_ended`) | = (psui 4e633c63, queued 12-18) |
+| Part Studio, a view animation (`n`, a pan step) under a resting pointer | what passes under the pointer lights as the view moves, ~230 ms each (live2 hm1218-parx, t1 = t2) | = (`a_view_animation_lights_what_passes_under_the_resting_pointer`) | = (psui dd25338a, queued 12-18) |
+| Part Studio, a 1 mm chamfer's cone face next to the face under the pointer | live took the cone face 7.62 px from the pointer (hm1218-edit s156/157, pixel-checked) | ours takes the face under the pointer | ≠ (qa FACE-MENU-LAST-FEATURE; live2 hm1218-thinreach measures the reach) |
 | Sketch, `r` pressed with a line selected | the selection is cleared when the tool starts | = (`choosing_a_drawing_tool_clears_the_selection`) | = |
 | Sketch, Rectangle / Circle / Line tool (idle or drawing), line / model edge / line midpoint hovered | the entity lit, plus an inference badge that follows the pointer: a 20 × 15–16 px box, fill #A4B2BA, square corners, no border, at +19..+38 / +24..+39 px from the hotspot, drawn under the sketch line; inside, centred in x 3 px above its middle, a 14 × 4 px —■— (two 4 × 2 px bars #6C7377, 1 px gaps, a 4 × 4 square with a 2 × 2 #353536 core); on a line's endpoint the diagonal coincident mark instead; nothing over a bare face; the same pixels with every tool (live/psui/psui-q-1211 (2b)) | the coincident glyph on a line; now —■— on a line and its midpoint, the diagonal mark on an end (`rectangle_on_a_line_shows_lives_point_on_curve_badge`, `rectangle_at_a_lines_midpoint_shows_the_on_curve_badge`) | ≠ → = (fixed psui 12-11, queued) |
 
@@ -1137,6 +1139,13 @@ through the target; timings are live's page clock, last pointermove → the pres
 | Sketch, Line tool on, with a line or point selected before `l` | the tool start clears the selection; hovering then gives the plain hover look (line core #C79B96, ±2 #FFC685; point core #AD869D) | = (`choosing_a_drawing_tool_clears_the_selection`) | = |
 | Sketch, Line tool on, a dimension label hovered | nothing: no tan box, the text black on the background | = (`a_glyph_tile_and_a_dimension_label_hover_alike_under_a_selection_or_a_tool`) | = |
 | Sketch, Line tool on, a constraint tile hovered | yellow #FCDA7F, as with no tool | = (`a_glyph_tile_and_a_dimension_label_hover_alike_under_a_selection_or_a_tool`) | = |
+
+Not measured yet (REQUESTS 12-18 "hover-combined-1218", behind hm1218-thinreach): sketch: S1 a region hovered (nothing / a
+line / the region selected), S2 a selected dimension's label hovered, S3 the Dimension tool's second-pick candidate, S4
+the look under an endpoint drag, S5 another shown sketch's line, S6 the Line tool mid-chain over a line / point / midpoint /
+model face / model edge, S7 two lines selected; Part Studio: P1 two faces selected, P2 during a box drag and after it, P3
+during a right-drag orbit and after it, P4 a part made transparent (and Alt), P5 a feature dialog before a field is
+clicked and while its manipulator is dragged.
 
 ## Timing (live2 (j), 917bbff2: ev1214-timing-view-tooltip-hover-dialog, ev1214-timing-section-on-off; psui 12-14)
 
