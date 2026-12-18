@@ -5374,7 +5374,7 @@ occ::handle<Geom2d_Curve> interpolated_pcurve(const occ::handle<Geom_Curve>& c3,
   ip.Perform();
   if (!ip.IsDone())
     return nullptr;
-  return ip.Curve();
+  return occ::handle<Geom2d_Curve>(ip.Curve());
 }
 
 // Edge `ne`'s curve on face `nf` (an offset of `of`, its surface the offset of `of`'s in the same frame): projected,
