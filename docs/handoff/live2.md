@@ -4,7 +4,7 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (04:0x UTC 12-19) lists/gens in /root/live2-scratch/l24 (c286-c313); agent_status first: >200k -> notes via the lead
+## NOW (04:4x UTC 12-19) lists/gens in /root/live2-scratch/l24 (c286-c313); agent_status first: >200k -> notes via the lead
 - QUEUED today (lead reports lands): dimreach 2fc55a14 (main), tcnt 5ecc6541, nout 9cf5f38617, dimreach-old ca4117e8ce, recttile
   c9869624a0, walkmidsq 09854cb20a. ON MAIN: dragst (6 files = 10 cells x 2 valid takes; lead + qa told; qa 9/10 =, cell i -> skasm
   SKETCH-DRAG-CARRY-SEL) + escsel. Answered today: core Move face (c307, own doc live2 core movface scratch; case 2 live FULL slab 56408.605,
@@ -33,11 +33,10 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
 - DONE 12-18 22h: hm1218-wake2 + hm1218-wake3 QUEUED 16dbf038 (t1=t2; c338 put2.json, c340 gen/put; 9694252e on main; qa + lead told, skasm >200k via lead).
   A line wakes for PARALLEL only when the pointer moves ALONG it while over it (walk off end/mid at 21 deg, 3.5 mm along then jump); rests, 4-move
   approach + rest, end rest + jump, crossing or leaving at right angles: no PARALLEL. 
-- NEXT (lead 12-19 04h): interaction-feel matrix (docs/parity/interaction-feel.md, psui P0). Uncaptured rows = its 'Not measured yet' list
-  (sketch S1 region hovered, S2 selected dim label, S3 Dimension 2nd-pick candidate, S4 endpoint drag, S5 other sketch's line, S6 Line mid-chain,
-  S7 two lines selected; PS P1 two faces, P2 box drag, P3 right-drag orbit, P4 transparent+Alt, P5 dialog before field / manipulator drag). Agree batch 1
-  with psui (>200k: via lead), 2 takes t1=t2, scratch docs; land, tell psui + qa. Lanes idle.
-- DONE 12-19 04h (lead: user 'a point I can't select'): hm1219-pointpick{,-model,-glyph}--t1/t2 QUEUED d94d1431 (t1=t2; c344 gena/genb/geng.py,
+- DONE 12-19 04:4x (lead: interaction-feel matrix): its 'Not measured yet' S1-S7/P1-P5 list was stale: all on main as hm1218-hovcomb-sk/ps t1-t3 + transp a-c;
+  psui writes the rows (lead relay). S7 retake hm1219-s7sel + probe hm1219-s7stuck QUEUED 5b5f6ddd (c345 gen/genp/sum.py, put.json; t1=t2): with 1-2 lines
+  selected (shift or plain click; plain click adds) lines light 52-132 ms after rest; hovcomb's dark L3 is a live dead-hover failure (after some walks onto L1), not a target.
+- DONE 12-19 04h (lead: user 'a point I can't select'): hm1219-pointpick{,-model,-glyph}--t1/t2 ON MAIN 0563df9e1c (t1=t2; c344 gena/genb/geng.py,
   sum.py, selx.js = mt/h$ ids + getSketchEntityId; dpx targets need keepTag for hover readback). Tiles swallow the pointer <=~14 px from centre;
   Use line end on a model corner unpickable (vertex wins); points win from 8-9 px (square), centres 7; box then 1st click ignored. qa told, skasm/psui via lead.
 - DONE 12-19 01h (lead: user areas): hm1219-dimdraw QUEUED 53c5252f, hm1219-hooksnap QUEUED 736da602, hm1219-dimdraw2 QUEUED 90150a70
