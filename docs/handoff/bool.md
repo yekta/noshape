@@ -2,9 +2,9 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-19 06:3x UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-19 09:5x UTC.
 
-## RESUME HERE (12-19 06:3x UTC)
+## RESUME HERE (12-19 09:5x UTC)
 - LANDED: bool-io (7617d940a1..5a14026324), P0 REVERT of sb2 baa52e93fa (21497e46 8 -> 23-31 s, 72 -> 74 faces),
   ukt 394e63206a (Union Keep tools copied parts apart). QUEUED 06:23: walls 655aadca (gate rc 3 knurl-only; rebased
   without sb2; 54 shell T1s, g++-13 rc 0; clippy err_expect fixed as a let-else in a_fuzz_shell_live_refuses_fails).
@@ -23,9 +23,22 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-19 06:3x UT
   s) into the Shell timing lines, and a corpus shell whose result moves from main's is a CHECK (gains are info).
 - bool-ukt (e4b74b36be): Union with Keep tools copied parts apart from the rest (qa emptyq5 bu486-union-apart-l live 5
   parts, ours 7; core forwarded). Lead: land NOW after full model-core + model tests (unit bool-ukt-full, uktf.out).
-- PARKED P2 SHELL-EXACT-T-WALLS (DECISIONS 6e72f9837d / 31815d6f9c): 26e0, 08f5; fail-fast dropped
-  (/root/bool-scratch/walls-coincide-tried.diff).
-- NOW: land slabg, then sb3, as their gates pass; then f1eca02211 on sb3; ask the lead next.
+- STACK GATE: sb3 + f24a82e4c1 (f1eca02211 redone on sb3: free-form slabs < 64 to OCCT at once; 211/211 corpus results
+  as sb3, abf39e20 33.8 -> 25.6 s; 53 T1s, g++-13 rc 0), worktree bool-ffs, unit bool-gate-sb3ff (after slabg's),
+  gate-sb3ff.out. Lead: stack is fine; not green on main by 15:30 -> it goes in the next cut after 17:00.
+- NOW P2 SHELL-EXACT-T-WALLS (lead 12-19 07:0x; own worktree bool-exactt on f24a82e4c1, gate with the next batch
+  after sb3 lands). Live (shell-fuzz-1217 index.md): 08f5dc590ba5b8e8 t 0.5 face 9 -> 9015.733 mm3 33 f; 26e07a19 t 1
+  face 3 -> 27430.013 38 f (ours equal already, but 32-52 s: slab tools 21 s + fuse 9 s; quadrics: "a tangent
+  circle's corner not found"). 08f5: a tray of 0.5 mm walls, the floor tilted 0.5-1.5; live hollows only the floor
+  where > 1 mm. Ours fails (slabs 3475 mm3 union). Found: every slab right; OCCT's fuse of them loses walls where
+  slabs coincide (outer/inner faces' slabs of a t wall; the bosses' hole and outer cylinder halves, seams apart;
+  corner fillers inside slabs). WIP 8da27e49be (X_ probes): drop_contained_tools (boundary points of each tool in
+  the union of bigger ones; 11 of 34 dropped) -> union 9021 but the tree fuse's union invalid (void shells, slivers)
+  and the common invalid. Growing slabs (X_SLAB_GROW) no help. Probe test shell::x_fuse_one_by_one (X_TOOLS=dumped
+  tools, X_ORDER, X_ALL, X_PAIRS); .xt.sh "<cases>" "<grow|->" [-n] [occt]. NEXT: either fix the union (one fuse
+  of the kept tools in good order gave 9022.01 + a -0.03 sliver) or make quadrics take coincident offsets
+  (it fails 08f5 "the wall is invalid" at 59.5 0 10.25).
+- QUEUE: land slabg (gate ~10:10; drop walls' old 5e392a298f in the rebase), then the sb3 stack; exactt.
 - Scripts: bool-slabg .slabg.sh .svallg.sh .fbt.sh .mt.sh .ringt1.sh; bool-rv .rvt.sh (T1s + 21497e46 x3);
   /root/bool-scratch/slabperf.sh <case> (vibex9 perf). Cleanup: worktrees bool-rv (landed), bool-sb2, bool-pv, bool-ring,
   gate dirs; vibex9 ~/tmp/bool/{sv8,sv8r,svin,slabg,fbt,rv,rvall,sb3}; failed old units.
