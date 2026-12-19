@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-19 23:10 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-19 23:56 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -33,42 +33,38 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-19 23:10 UTC
+## STATE 2026-12-19 23:56 UTC
 Landed today: interaction-feel rows 9839647240; isorow ad8e865001 + e290933fa0; vars-a 5ba2dbeb17; extend selection
 253d22c4d1; Extend picked-line colour 0ed32eaeaa; hover pause floor bb2e0d513a; Split middle mark 989082450c; spline tip
 disc 33b1e74cc3; glyph click clears a plane 7a7d5363bb; parallel plane 5b2baf8e13; box click 947d1f2472 + 121dc4d57b;
 planesk iso pick_through 5625f3dbaa; pattern pick + slot refused 996fcb6443; Plane row FACE cf6f39637e; empty click
 after a pattern handle drag a no-op a68b3f9f08; Transform with nothing picked has no handles d137c8f48f.
 patseed replay on 449a9126: 7/9, the 2 misses (d t2 s50, d1 t1 s61) are the long-drag lane split: lead counts them as
-matching. TELL QA (it was at 224k at 22:15, skipped): patseed's 2 misses count as matches; rescore pointpick (9fba09ec),
-sktools2 slot (12bae308), transform3 (f0504155), hovcomb-sk s354 (psui-s354) once green.
+matching. TELL QA (it was at 224k at 22:15, skipped): patseed's 2 misses count as matches; boxhist's score line below;
+rescore pointpick (a93f4c162a), transform3 (d5ae3db1ec), and once green sktools2 slot (12bae308), hovcomb-sk s354
+(6a5970b5), boxhist (psui-boxwin).
 
+Landed since: pointpick a93f4c162a (psui-pp3), Transform zero boxes d5ae3db1ec (psui-xfbox); both worktrees removed.
 Queued (fix forward from the same worktree on a failure, then remove the worktree everywhere by exact name):
-- 9fba09ec (psui-pp3, land-pp3.log): Use on a model corner away from the sketch origin makes a point (pointpick model
-  s71); a point's tile with Show constraints on is hit where it stands between pixels (glyph s192, s280).
 - 12bae308 (psui-slot, land-slot3.log; carries 0eea8f85 + bd4da470): each slot its own Ø (s162); a joined curve clicked
   during a slot preview joins it, outer corner rounded; a chain of lines' slot built as live (line_chain_slot).
-- f0504155 (psui-xfbox, land-xfbox.log): Transform drags that move nothing leave their box: the X arrow dragged across
-  opens "0 mm" (unmoved now = pointer travel under DRAG_START_PX, not an unchanged offset); a ring drag that snaps to 0
-  keeps "0 deg" (xf_rotate_box). transform3 B s78/s89 and D s184. (The press at (10,-30) is ON the X arrow's shaft:
-  the anchor is the line's start, 56 px left; no body-drag rule was needed.)
 - 6a5970b5 (psui-s354, land-s354.log): a hovered point's row (Show constraints off, pointer within 8 px) sits
-  at (+22.5, -35) (live2 hovcomb354 b/c (+22,-36)/(+23,-35); tile offset = lo × 20 px); no pointer stays (4,-40)
-  (skasm point glyph placement: screen space, iso and top alike); a point hovered < POINT_PASS 120 ms and left leaves
-  no lingering row (ui.hover_began). Tests: glyph/hover/linger/corner filter 393 pass.
-- psui-boxhist (land-boxhist.log, sha in that log): live2 28a85e41: after a ±30 px crossing box an empty click drops only
-  what the box added (BoxClick::Added), keeping what was selected before (n0/p7 KEEP, n1/n2 CLEAR). Scene 545 pass,
-  psui "box" 95 pass. pointpick's 1-empty-click case (box added P7, KEEP) stays open until after sktools4 (live2).
-  (Live box1 click1 on P7 after a ±30 window box deselected P7 in 6/8 boxhist takes; ours swallows it (BoxClick::On,
-  boxclick takes): note for qa, not changed.)
-
-transform3 s78 focus (lead 23:0x, skasm's replay): live focuses the "0 mm" input, all selected: f0504155 covers it
-(the replay build predates it).
+  at (+22.5, -35) (live2 hovcomb354 b/c); no pointer stays (4,-40); a point hovered < POINT_PASS 120 ms and left leaves
+  no lingering row (ui.hover_began).
+- ef5b70b9 (psui-boxhist) + psui-boxwin (land-boxwin.log, re-landing after a collapsible-if clippy fix; its stack
+  carries ef5b70b9): live2 28a85e41 box history. After a ±30 px crossing box an empty click drops only what the box
+  added (BoxClick::Added; n0/p7 KEEP, n1/n2 CLEAR). After a ±30 px window box the next click acts at once (lead 23:3x:
+  follow boxhist box1, 6/8 takes; BoxClick::On removed); ±15 px boxes still swallow the next click, empty or not
+  (boxclick2). Scene 545, psui box/click 258 pass. pointpick's 1-empty-click case stays open until after sktools4.
+  SCORE LINE boxhist: box1-click1 on P7 deselects in 6/8 takes (n2 t2, p7 t1 keep it): ours follows the 6, so the
+  other 2 are expected misses (lead ruling), not regressions.
+- psui-xff (land-xff.log): GPUI test a_transform_arrow_dragged_across_leaves_a_focused_zero_box (transform3 B s78:
+  the X arrow dragged 10 mm along plane y: box MoveX, focused, "0 mm"). s78's focus "other" (lead 23:0x) = that box,
+  fixed by d5ae3db1ec; skasm's replay build predated it.
 sktools3 p4 replay (449a9126, ours in /root/psui-scratch/p4/, live in qa-scratch/suites/…sktools3/takes/live-*): 4/10,
-976/1270. transform s56: already fixed by 391491fed5 (18:47, after the replay build). use s70 (skasm's per the list below, but note): after the front edge is used, a click at its
+976/1270. transform s56: already fixed by 391491fed5 (18:47, after the replay build). use s70 (skasm's: lead 23:3x, skasm checks live's 2nd entity, may file a live2 retake): after the front edge is used, a click at its
 middle (20,0) makes a midpoint point in live 12-19 (Show constraints off, t1=t2); live use-convert 11-23 re-used the
-edge there (ours, test use_over_a_used_edges_glyph_lights_the_glyph_not_the_edge): conflicting, ask the lead for a
-retake. Others (skasm): intersect s47 message, crect s83, arect s91, cparc s109. ellipse/conic/arc3/circ3 match.
+edge there (ours, test use_over_a_used_edges_glyph_lights_the_glyph_not_the_edge). Others (skasm): intersect s47 message, crect s83, arect s91, cparc s109. ellipse/conic/arc3/circ3 match.
 Hover/preview rows still to compare with shots (sktcmp.py / hovcmp.py, ours +(242,90); shots get overwritten per
 scenario: single takes).
 skasm owns transform3 s51 constraints, chaincorner, wakefirst.
@@ -77,5 +73,5 @@ Open rows: picked-line core blend (live's Extend band shows the line faintly in 
 colours (live core (208,176,144), ours flat (240,192,128)); fillet corner reach 7-10 px; S4 held-start / released-back;
 S5 band width (needs a capture). Compare scripts sktcmp.py / hovcmp.py.
 hovcomb-ps s262 a live seed gap. emptyq5 (low): /root/qa-scratch/suites/emptyq5-psui.txt.
-Worktrees: psui-pp3, psui-slot, psui-xfbox, psui-s354, psui-boxhist (landing), psui-sk (replay-only at origin/main), psui-rr, psui-handoff.
+Worktrees: psui-slot, psui-s354, psui-boxhist, psui-boxwin, psui-xff (landing), psui-sk (replay-only at origin/main), psui-rr, psui-handoff.
 Then: parx 3-app repro, escdist-t2 s23, hm1218-qprobe, tdel-dt-n1, nout, rr12 rev591 s77.
