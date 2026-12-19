@@ -28,6 +28,8 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   1st takes: start on corner (40,0) COINCIDENT, no infread) then splhandle (c353, SPLINE-HANDLE-DRAG 3 states x 3 drags + undo). boxclick result:
   psui direct + 1 line to lead. Then sktools3 (c349 gen.py/sum3.py; use/intersect/transform/conic/arc3 --v done, use fixed to (12,0) edge pick;
   Transform: drag/typed don't move geometry, probe with c349/js/txt.js) then sktools4 (c350 gen.py, 13 seeds, v-2/v-4 lists, qv-*.sh). L2 relogin2.sh if 401.
+  AFTER splhandle, BEFORE sktools3 (lead 12-19): PLANE-IN-SKETCH for psui (psui files REQUESTS): sketch on block top face + offset plane ABOVE (parallel) +
+  slanted plane BEHIND (iso view); hover + click each, 2 takes: parallel vs behind refusal (follows pointpick-model s27 Top plane dark). New dir c354.
 - DONE 12-19 07:1x (lead: hm1219-sktools, user sketching): 16 takes trim/trimdrag/extend/extend2/extend3/fillet/offset/mirror t1/t2 QUEUED 102d9e5a (t1=t2;
   c346 gensk/genb/genc.py, sumsk.py (geometry from skall: state.sketch lags one action), put.py). Extend = 2 clicks (pick, then the end moves to the 2nd click's
   projection; snaps + COINCIDENT on a curve). Drag-trim trims all crossed. Fillet: corner lights 7-10 px; LENGTH dim on a filleted side -> DISTANCE. Offset 5 mm below, no flip.
