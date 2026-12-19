@@ -809,6 +809,46 @@ fn a_circles_rim_just_below_its_centres_glyph_lights_the_circle(cx: &mut TestApp
     }
 }
 
+/// Live2 hm1219-pointpick-glyph s192, s280 (Show constraints on): a point's tile stands 17 px up-left of the point between
+/// pixels, and it is hit there: 3.6 px right of it the pointer is on its margin.
+#[gpui::test]
+fn a_points_tile_is_hit_where_it_stands_between_pixels(cx: &mut TestAppContext) {
+    RENDERING.set(true);
+    let (window, view) = sketch_with(cx, "glyph-tile-float", Tool::Point);
+    click(cx, window, &view, (450.4, 300.3));
+    keys(cx, window, &["escape"]);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Select, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let (point, fix) = cx
+        .update(|cx| {
+            view.update(cx, |v, cx| {
+                v.with_sketch(cx, |_, data| {
+                    let point = data.sketch.entities().find(|e| e.kind() == noshape_sketch::EntityKind::Point && !crate::sketch_mode::is_origin(&data.sketch, e.id)).expect("the point").id;
+                    (point, data.sketch.add_constraint(noshape_sketch::ConstraintKind::Fix { entity: point }).unwrap())
+                })
+            })
+        })
+        .expect("in a sketch");
+    cx.update(|cx| view.update(cx, |v, cx| {
+        let ed = v.sketch.as_mut().unwrap();
+        ed.set_show_constraints(true);
+        ed.cursor = None;
+        cx.notify();
+    }));
+    draw(cx, window);
+    let (tile, at) = cx.update(|cx| {
+        let v = view.read(cx);
+        let ed = v.sketch.as_ref().unwrap();
+        let at = v.viewport.read(cx).project(ed.frame.to_world(v.sketch_data(cx).unwrap().sketch.point(point).unwrap())).unwrap();
+        let tile = v.ui.glyph_boxes.iter().find(|b| b.0 == fix).map(|b| DVec2::new(f64::from(b.2), f64::from(b.3))).expect("the Fix tile");
+        (tile, at)
+    });
+    assert!(at.x.fract().abs() > 0.05 || at.y.fract().abs() > 0.05, "the point between pixels: {at:?}");
+    assert!((tile - (at - DVec2::splat(27.0))).length() < 0.01, "tile {tile:?}, point {at:?}");
+    let on_margin = cx.update(|cx| view.read(cx).glyph_margin_under(tile + DVec2::new(23.6, 10.0), None));
+    assert_eq!(on_margin, Some(fix), "3.6 px right of the tile");
+}
+
 /// Live constraint-glyphs-1209 (Show constraints on): a constraint is drawn once, on its first entity (an Equal of two
 /// lines only in the first line's row), and an arc's row is centred 20 px out from its middle along the radius.
 #[gpui::test]

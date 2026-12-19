@@ -2034,9 +2034,10 @@ impl PartStudioView {
         // The GPU hover result arrives after PointerMove. Refresh Use
         // here as well, so stopping on an edge still previews it.
         if self.sketch.as_ref().is_some_and(|s| s.tool == Tool::Use) {
-            // A model vertex (the sketch origin's too) offers the edge under the pointer (live sketch-tools-1123
-            // use-convert: on the origin vertex the bottom edge lit; qa SKT-USE-HOVER).
-            if matches!(r, Some(Reference::Vertex(_) | Reference::Origin))
+            // The sketch origin, or a model vertex on it, offers the edge under the pointer (live sketch-tools-1123
+            // use-convert: on the origin vertex the bottom edge lit; qa SKT-USE-HOVER); any other vertex is used as a point
+            // (live2 hm1219-pointpick-model s71).
+            if r.as_ref().is_some_and(|r| *r == Reference::Origin || self.vertex_on_sketch_origin(r, cx))
                 && let Some(e) = self.model_edge_at(vp.read(cx).pointer_position(), cx)
             {
                 r = Some(e);
@@ -3930,9 +3931,20 @@ impl PartStudioView {
     /// edge's end is what the click selects, not that edge).
     fn lit_vertex_at(&self, position: DVec2, cx: &App) -> Option<Reference> {
         let r = self.hover.clone().filter(|r| matches!(r, Reference::Vertex(_)))?;
-        let at = self.display.bodies.iter().find_map(|b| b.vertex_refs.iter().position(|v| *v == r).and_then(|i| b.mesh.vertices.get(i)))?;
-        let p = self.vp().read(cx).project(DVec3::new(f64::from(at[0]), f64::from(at[1]), f64::from(at[2])))?;
-        (p.distance(position) <= 12.0).then_some(r)
+        (self.model_vertex_on_screen(&r, cx)?.distance(position) <= 12.0).then_some(r)
+    }
+
+    /// Where the model vertex `r` is drawn on screen.
+    fn model_vertex_on_screen(&self, r: &Reference, cx: &App) -> Option<DVec2> {
+        let at = self.display.bodies.iter().find_map(|b| b.vertex_refs.iter().position(|v| v == r).and_then(|i| b.mesh.vertices.get(i)))?;
+        self.vp().read(cx).project(DVec3::new(f64::from(at[0]), f64::from(at[1]), f64::from(at[2])))
+    }
+
+    /// A model vertex drawn on the sketch's origin.
+    fn vertex_on_sketch_origin(&self, r: &Reference, cx: &App) -> bool {
+        let Some(ed) = &self.sketch else { return false };
+        let (Some(v), Some(o)) = (self.model_vertex_on_screen(r, cx), self.vp().read(cx).project(ed.frame.origin)) else { return false };
+        v.distance(o) <= 2.0
     }
 
     /// The nearest model face under `position`.
@@ -6989,7 +7001,13 @@ impl PartStudioView {
                 );
                 continue;
             }
-            boxes.push((cid, gent, bx, by));
+            // A point's tile with Show constraints on is hit where it stands, between pixels (live2 hm1219-pointpick-glyph
+            // s192, s280: the pointer 3.6 px right of the concentric and midpoint tiles at x .4 and .2 lit them).
+            if leader {
+                boxes.push((cid, gent, x + dx, y + dy));
+            } else {
+                boxes.push((cid, gent, bx, by));
+            }
             let selected = ed.selected_constraints.contains(&cid);
             let hovered = ed.hover_constraint == Some(cid);
             // (Red whether or not Show errors is ticked: live errors-1118's Sketch HV, unticked.)

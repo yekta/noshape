@@ -11900,6 +11900,38 @@ fn use_on_a_corner_from_above_offers_an_edge_across_the_screen(cx: &mut TestAppC
     assert!(span.max_element() > 20.0 && span.x >= span.y, "{edge:?}: on screen {span:?}, an edge running across it (live: the edge along x)");
 }
 
+/// Live2 hm1219-pointpick-model s71 (t1 = t2): in a sketch on the block's top face, Use on a corner of that face away from
+/// the sketch's origin uses the corner as a point, not an edge through it.
+#[gpui::test]
+fn use_on_a_corner_away_from_the_sketch_origin_uses_a_point(cx: &mut TestAppContext) {
+    let (window, view, _, _, _, _) = sketch_on_top_face(cx, "use-corner-point", Tool::Use);
+    let (p, pick) = cx.update(|cx| {
+        let v = view.read(cx);
+        let frame = v.sketch.as_ref().unwrap().frame;
+        let body = v.display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).unwrap();
+        let (r, at) = body.vertex_refs.iter().zip(&body.mesh.vertices).map(|(r, q)| (r, glam::DVec3::new(q[0] as f64, q[1] as f64, q[2] as f64)))
+            .find(|(_, q)| (*q - frame.origin).dot(frame.normal).abs() < 1e-9 && q.distance(frame.origin) > 1e-3).expect("a top corner off the origin");
+        let pick = v.built.as_ref().unwrap().picks.ids_for(r).first().copied().expect("the corner is pickable");
+        (v.viewport.read(cx).project(at).expect("the corner on screen"), pick)
+    });
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            let vp = v.viewport.clone();
+            vp.update(cx, |vp, _| vp.place_pointer(p));
+            v.on_viewport_event(&vp, &ViewportEvent::PointerMove { position: p, modifiers: Modifiers::default() }, w, cx);
+            v.on_viewport_event(&vp, &ViewportEvent::Hover(Some(pick)), w, cx);
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    click(cx, window, &view, (p.x, p.y));
+    let kinds = cx.update(|cx| {
+        let d = view.read(cx).sketch_data(cx).unwrap();
+        d.sketch.entities().filter(|e| e.external).map(|e| e.kind()).collect::<Vec<_>>()
+    });
+    assert_eq!(kinds, vec![noshape_sketch::EntityKind::Point], "live: one used point");
+}
+
 /// qa FLOW-USE-OWN-FACE-REFUSED (live behaviours "Use (u) on the face projected only its 4 outer edges"): in a sketch
 /// on the block's top face, Use with the pointer inside that face uses its outer loop.
 #[gpui::test]
