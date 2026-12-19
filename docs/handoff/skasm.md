@@ -16,6 +16,9 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   tool-start end doesn't wake": breaks live2 a_line_passed_over_wakes_parallel_up_to_8_px (44 deg walk off the end
   wakes) and wake3 f: reverted. Candidates (Shift held at s53's click, undo from s203, a woken cap) asked of the lead as
   a live2 capture (3 variants). k5 HELD until it comes.
+- qa wake8 on 29ece80fc1 (/root/qa-scratch/suites/zzzzzzzzzzzzzzzzzzzzzzzzzwake8/): wake/wake2 s155 and wake3 s135 live
+  VERTICAL / ours PARALLEL (likely the same far-line wake: check with live2's capture); vperp2 s429 live MIDPOINT / ours
+  COINCIDENT (849/858, tail only).
 - NEXT: sktools rows from rp115 (relay /root/lead-scratch/relay/live2-c153-0750.md newest skasm section), k1 s556,
   k3d t2 s104, k4 s789, vperp s211, emptyq5 sketch rows.
 
