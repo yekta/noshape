@@ -256,6 +256,9 @@ const PREHIGHLIGHT_SPEED_THRESHOLD: f64 = 0.15;
 const FRAME_CACHE_LEN: usize = 3;
 const PAUSED_PREHIGHLIGHT_MULTIPLIER: f64 = 5.0;
 const PAUSED_PREHIGHLIGHT_MAX_MS: f64 = 250.0;
+/// The pause never shorter than this (DECISIONS 058d5a867a: live lights 52–132 ms after the pointer rests; a fast
+/// pick's 5 × 2–5 ms lit lines a quick approach only crossed, live2 hm1218-hovcomb-sk s354).
+const PAUSED_PREHIGHLIGHT_MIN_MS: f64 = 50.0;
 
 /// A left press becomes a drag (a box) once the pointer is this far from it, device px (live: 3 px drags, 2 doesn't;
 /// halfway, as a pixel ratio's positions aren't whole; LEFT_MOUSE_DRAG_DISTANCE_TOLERANCE has no `_PX`, so it isn't
@@ -291,7 +294,7 @@ fn right_release_opens_menu(path: f64, scale: f64, held: Duration) -> bool {
 /// InputHandler `onMouseMove`: a move of `dist` px `ms` after the previous
 /// one (none for the first move) pre-highlights at once below the speed
 /// threshold (`None`); faster, the pick waits for the pointer to pause,
-/// min(5 × average pick time, 250 ms).
+/// 5 × average pick time, within 50–250 ms (at once before any pick was timed).
 fn prehighlight_delay(dist: f64, ms: Option<f64>, avg_pick_ms: f64) -> Option<Duration> {
     let speed = match ms {
         Some(ms) if ms > 0.0 => dist / ms,
@@ -300,7 +303,11 @@ fn prehighlight_delay(dist: f64, ms: Option<f64>, avg_pick_ms: f64) -> Option<Du
     if speed < PREHIGHLIGHT_SPEED_THRESHOLD {
         return None;
     }
-    Some(Duration::from_secs_f64((avg_pick_ms.max(0.0) * PAUSED_PREHIGHLIGHT_MULTIPLIER).min(PAUSED_PREHIGHLIGHT_MAX_MS) / 1000.0))
+    // No pick timed yet: at once, as live's negative average.
+    if avg_pick_ms < 0.0 {
+        return Some(Duration::ZERO);
+    }
+    Some(Duration::from_secs_f64((avg_pick_ms * PAUSED_PREHIGHLIGHT_MULTIPLIER).clamp(PAUSED_PREHIGHLIGHT_MIN_MS, PAUSED_PREHIGHLIGHT_MAX_MS) / 1000.0))
 }
 
 /// Onshape's `averagePickDuration`: the first pick as is, then
@@ -4043,11 +4050,13 @@ mod prehighlight_tests {
     fn prehighlight_waits_for_a_pause_as_live() {
         // 2 px per 16 ms (0.125 px/ms): at once, as live's slow runs.
         assert_eq!(prehighlight_delay(2.0, Some(16.0), 4.0), None);
-        // 40 px per 16 ms: 5 × the average pick, capped at 250 ms.
-        assert_eq!(prehighlight_delay(40.0, Some(16.0), 4.0), Some(Duration::from_millis(20)));
+        // 40 px per 16 ms: 5 × the average pick, within 50–250 ms.
+        assert_eq!(prehighlight_delay(40.0, Some(16.0), 4.0), Some(Duration::from_millis(50)));
+        assert_eq!(prehighlight_delay(40.0, Some(16.0), 20.0), Some(Duration::from_millis(100)));
         assert_eq!(prehighlight_delay(40.0, Some(16.0), 270.0), Some(Duration::from_millis(250)));
-        // The first move is infinitely fast; no pick yet reads as 0 ms.
+        // The first move is infinitely fast; no pick timed yet: at once.
         assert_eq!(prehighlight_delay(1.0, None, -1.0), Some(Duration::ZERO));
+        assert_eq!(prehighlight_delay(1.0, None, 0.0), Some(Duration::from_millis(50)));
         assert_eq!(average_pick_ms(-1.0, 10.0), 10.0);
         assert!((average_pick_ms(10.0, 20.0) - 12.0).abs() < 1e-12);
     }

@@ -5130,7 +5130,8 @@ fn lit_after_walk(cx: &mut TestAppContext, m: &Matrix, p: DVec2) -> (Option<u64>
         vcx.simulate_event(gpui_kit::MouseMoveEvent { position: at, pressed_button: None, modifiers: Modifiers::default() });
     }
     let avg = cx.update(|cx| m.pointer.vp.read(cx).average_pick_ms());
-    let bound = (avg.max(0.0) * 5.0).min(250.0).ceil() as u64 + 20;
+    // As the viewport's pause: 5 × the average pick within 50–250 ms (DECISIONS 058d5a867a), at once before any pick.
+    let bound = if avg < 0.0 { 0.0 } else { (avg * 5.0).clamp(50.0, 250.0) }.ceil() as u64 + 20;
     for t in (0..=800).step_by(10) {
         let started = std::time::Instant::now();
         cx.update(|cx| m.pointer.vp.update(cx, |v, cx| v.request_frame(cx)));
