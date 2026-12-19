@@ -6380,7 +6380,11 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
         const quad::Surf* s3[3] = {&sf[(size_t)a], &sf[(size_t)third], &pl};
         x = V.XYZ() - n_at(a) * t - n_at(third) * (third >= 0 && kept[(size_t)third] ? t : 0.0);
         if (third < 0 || !quad::solve3(s3, x, size))
+        {
+          if (std::getenv("X_SLAB_LIST"))
+            std::fprintf(stderr, "X tangent circle corner at %.4f %.4f %.4f mm: a %d (type %d kept %d) third %d (type %d kept %d), r %.4f mm, start %.4f %.4f %.4f\n", V.X() * 1e3, V.Y() * 1e3, V.Z() * 1e3, a, (int)sf[(size_t)a].kind, (int)kept[(size_t)a], third, third >= 0 ? (int)sf[(size_t)third].kind : -1, third >= 0 ? (int)kept[(size_t)third] : -1, ci.Radius() * 1e3, x.X() * 1e3, x.Y() * 1e3, x.Z() * 1e3);
           return "a tangent circle's corner not found";
+        }
       }
       else if (c.GetType() == GeomAbs_Line)
       {
