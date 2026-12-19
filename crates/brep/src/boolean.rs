@@ -5042,6 +5042,12 @@ impl Ctx<'_> {
     /// Where 3D point `p` (not on any of solid `s`'s faces) is against solid `s`, by a ray's crossings, `band` the
     /// tolerance between `p`'s argument and `s`'s.
     fn ray_state(&self, p: DVec3, s: usize, band: f64) -> R<State> {
+        self.ray_state_with(p, s, band, true)
+    }
+
+    /// [`Ctx::ray_state`]; with `edges` false a point on a face's surface beside its boundary, within the band, is off
+    /// that face (the last resort when nothing else settles it).
+    fn ray_state_with(&self, p: DVec3, s: usize, band: f64, edges: bool) -> R<State> {
         // (Then the other way (a point 3 um below a knurl's end, every ray up passing a groove's corner there).)
         const DIRS: [DVec3; 8] = [
             DVec3::new(0.5773502691896258, 0.5773502691896258, 0.5773502691896258),
@@ -5109,11 +5115,20 @@ impl Ctx<'_> {
                         if !free::ray_meets(p, r, g.lo, g.hi) {
                             continue;
                         }
-                        let mut raw = free::ray_hits(ns, g.patches.get_or_init(|| free::cached_grouped(g)), g.uvbox, p, r);
+                        // (A torus exactly; any other by its patches.)
+                        let torus = match **ns {
+                            crate::freeform::FreeSurface::Torus { o, x, y, z, major, minor } => Some((o, x, y, z, major, minor)),
+                            _ => None,
+                        };
+                        let mut raw = match &torus {
+                            Some(tr) => free::torus_ray_hits(tr, g.uvbox, p, r).into_iter().filter(|&(_, t)| boxes_meet(p + r * t, p + r * t, g.lo, g.hi, GREY * tol)).collect(),
+                            None => free::ray_hits(ns, g.patches.get_or_init(|| free::cached_grouped(g)), g.uvbox, p, r),
+                        };
                         // (Every crossing behind the point, the point within the face's box: Newton's from its own place
                         // on the face too (a chamfer tool's strip 6 um off a spline face, the crossing 31 um ahead
                         // missed for one 1.8 mm behind, the strip taken as inside: c2-impeller-loft).)
-                        if !raw.is_empty()
+                        if torus.is_none()
+                            && !raw.is_empty()
                             && raw.iter().all(|h| h.1 < 0.0)
                             && boxes_meet(p, p, g.lo, g.hi, tol)
                             && let Some(h) = free::ray_hit_near(ns, g.uvbox, p, r, g.uv_of(p))
@@ -5150,7 +5165,10 @@ impl Ctx<'_> {
                     // (Within the tolerance: on the face. Past it, within the grey band, a crossing as any other: a sheet
                     // metal part's flange 20 um off a tool's face (tolerance 1e-5) declined, OCCT keeping them apart.)
                     if t.abs() <= tol {
-                        if distance_with(g.to2(p), gb, gs) > tol && inside_with(g.to2(p), gb, gs) {
+                        // (Or on its boundary within the tolerance: no ray says which side (26e07a19's ring slab's bore
+                        // 10 um off a torus slab's corner edge, every ray through that edge, one crossing dropped).)
+                        let near = distance_with(g.to2(p), gb, gs) <= tol;
+                        if (edges && near) || (!near && inside_with(g.to2(p), gb, gs)) {
                             return Err(Decline("a piece's point on another solid's face"));
                         }
                         continue;
@@ -7462,8 +7480,9 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
                 }
             }
             // (Near an edge within its and the face's own tolerances too: a 31 um sliver of a Shell slab's face bounded
-            // by 1e-7 edges, its middle 8 um in, is clearly in.)
-            if dist <= tol && cx.near_bound(f, r.inside)? {
+            // by 1e-7 edges, its middle 8 um in, is clearly in. A face not split is its one piece, however thin (26e07a19's
+            // slab union's 11 um cone strip).)
+            if split && dist <= tol && cx.near_bound(f, r.inside)? {
                 return Err(Decline("a piece's point near its face's boundary"));
             }
             if !inside2(r.inside, closed.get_or_init(|| cx.closed_bound(f)).as_deref().map_err(|e| *e)?) {
@@ -7607,7 +7626,21 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
     // (Points of piece `pi` other than its own: on the way from it to points of its sides, a band clear of them.)
     let other_points = |pi: usize| -> Vec<DVec3> {
         let f = pieces[pi].face;
-        let Ok(outline) = pieces[pi].loops.iter().flatten().map(|&(sg, _)| cx.c2_of(f, &sedges[sg].seg, 0, None)).collect::<R<Vec<C2>>>() else { return Vec::new() };
+        // (Its curves as its face's: of its own edges by their curves on it, a seam's both copies (26e07a19's torus band
+        // a whole turn round, one copy twice collapsed it).)
+        let mut seen: HashSet<usize> = HashSet::default();
+        let Ok(outline) = pieces[pi]
+            .loops
+            .iter()
+            .flatten()
+            .map(|&(sg, _)| {
+                let own = sedges[sg].origins.iter().copied().find(|&e| cx.faces[f].edges.iter().any(|x| x.0 == e));
+                cx.c2_of(f, &sedges[sg].seg, usize::from(!seen.insert(sg)), own)
+            })
+            .collect::<R<Vec<C2>>>()
+        else {
+            return Vec::new();
+        };
         let q0 = cx.faces[f].to2(pieces[pi].inside);
         let mut out = Vec::new();
         for c in &outline {
@@ -7693,6 +7726,13 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
             if d.abs() < 1.0 - 1e-4 || !vs.iter().all(|&v| free::surface_distance(gf, v) <= GREY * tol) {
                 return None;
             }
+            // (Held by that face: its point inside its bound, or it and its vertices within the band of it (not 26e07a19's
+            // 42 um sliver beside a cap's edge, a vertex 42 um off it).)
+            let gb = cx.bound(g).ok()?;
+            let held = |x: DVec3| inside2(gf.to2(x), gb) || distance2(gf.to2(x), gb) <= tol;
+            if !inside2(gf.to2(q), gb) && !(held(q) && vs.iter().all(|&v| held(v))) {
+                continue;
+            }
             let st = if d > 0.0 { State::OnSame } else { State::OnOpposite };
             if found.is_some_and(|x| x != st) {
                 return None;
@@ -7746,7 +7786,7 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
             by_curves.entry(piece_key(p)).or_default().push(pi);
         }
     }
-    let state_at = |pi: usize, at: DVec3| -> R<Vec<(usize, State)>> {
+    let state_at_with = |pi: usize, at: DVec3, edges: bool| -> R<Vec<(usize, State)>> {
         let f = pieces[pi].face;
         let s = cx.faces[f].solid;
         let arg = cx.faces[f].arg;
@@ -7848,7 +7888,7 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
                 // (In a cut, a tool's piece outside every object isn't kept whatever it is against another tool: on
                 // that tool's face by the rays (a 3 um strip of a knurl groove's flank outside the cylinder, between
                 // its corner edge and the cylinder's section, 0.6 um from another groove's flank) it is as outside.)
-                None => match cx.ray_state(at, t, tol) {
+                None => match cx.ray_state_with(at, t, tol, edges) {
                     Err(Decline(w))
                         if w == "a piece's point on another solid's face"
                             && op == Op::Cut
@@ -7868,6 +7908,7 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
         }
         Ok(states)
     };
+    let state_at = |pi: usize, at: DVec3| state_at_with(pi, at, true);
     // (With the arrangement the same under a rotation: the pieces of one period by rays, every other piece as the
     // one its point turns back into (on the face its face turns back to, the solids likewise); any not found by
     // rays too.)
@@ -7908,8 +7949,11 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
                 }
             }
         }
+        // (Last, its point beside a face's boundary within the band taken as off that face (26e07a19's 42 um slivers of
+        // corner slabs beside a cylinder slab's cap, 19.5 um off its edge).)
+        let beside = || state_at_with(pi, pieces[pi].inside, false);
         if settles(pi) {
-            return r;
+            return beside().or(r);
         }
         // (Its point on another solid's face where no section settles it: a face touching it, tangent there (a
         // straight edge's plane against a revolved face, c2-housing-draft's Rotieren 1). Other points of a plane's
@@ -7926,6 +7970,9 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
             if sts.len() >= 2 && sts.windows(2).all(|w| w[0] == w[1]) {
                 return Ok(sts[0].clone());
             }
+        }
+        if let Ok(st) = beside() {
+            return Ok(st);
         }
         doomed.store(true, std::sync::atomic::Ordering::Relaxed);
         r
