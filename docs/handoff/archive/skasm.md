@@ -5586,3 +5586,20 @@ sketch-slot-on-arc + /root/skasm-scratch/used.txt), add sketch-offset-open-chain
     closed region its two curves bound gives none); REQUESTS entry withdrawn. TO RESCORE (rp14 has 2 of its takes).
   - Rescores queued: rp11 (sc181/sc183 + sh455/hs442), rp12 (SKETCH-DRAW-EDGE-CASES 15 takes, row stale), rp13 (DEPTH-1429
     drawing takes dr443 + si451; every diff there has a fix in code). Outputs vibex9:tmp/skasm/rpN.out ('^score done').
+
+### STATE 12-19 09:30 UTC (newest; supersedes the blocks below where they differ)
+- LANDED fcce4d93 (09:02): own-line model corner (k4 s649), runner dpx-once (k4 s647, k2 s284), rim TANGENT to a
+  model edge's line (dimdraw/dimdraw2 s76), model corner on the Origin ranks as the Origin (k3 s302: the Line's first
+  move ties on reach, a vertex ranked above a line's end). Lead + qa told; qa rescoring dimdraw, dimdraw2, snapA.
+- QUEUED 5b46d3ef (2 commits, skasm-mac): Point tool's last point doesn't wake (hooksnap s126); the point under the
+  pointer as a drawing tool starts doesn't wake on the first move off it, only after a rest (patdir-2 s21; live2
+  2abf6100 / 7799c1fec6 tests now age last_move after the hover, as ev1215). Scene 536/536, clippy clean.
+  WHEN IT LANDS: tell qa its landed sha (they gate hooksnap + patdir-2 rescores on it).
+- dimdraw t1 s25 in rp113 (ours VERTICAL with line 1's end): same wake as patdir-2; 5b46d3ef covers it.
+- NEXT k5 s559 = snapA k3 s392: ours PARALLEL to the far free line (20,-12)-(28,-18) on all 10 end clicks
+  (-9.4,23.3) of k5; live end free at the pointer. Line woken somewhere before; rp114 (vibex9 ~/tmp/skasm/rp114,
+  UIP_DUMP: "woken" per step) has k3 + k5: find the step it wakes, compare with live. Woken list: wake() caps 10;
+  set_tool keeps woken_curves (06d42861cf).
+- Then: hm1219-sktools rows (relay /root/lead-scratch/relay/live2-c153-0750.md newest skasm section; rp115 replays
+  the 8 t1 takes into vibex9 ~/tmp/skasm/rp115), k1 s556, k3d t2 s104, k4 s789, vperp s211, emptyq5 sketch rows.
+

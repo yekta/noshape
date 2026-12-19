@@ -1,45 +1,35 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-19 09:59 UTC. Read docs/DECISIONS.md
+Updated 2026-12-19 11:49 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 12-19 09:59 UTC (newest; supersedes the blocks below where they differ)
-- skasm-mac: 5b46d3ef QUEUED (hooksnap s126 + patdir-2 s21); 5c11dd77fa COMMITTED, not queued: over own geometry a
-  model corner in its square before the hovered model edge (REAL k2 s284 cause; the runner fix didn't move k2; lead +
-  qa corrected). Lead: land it once rp115 shows k2 + k4 clean. rp115 (unit skasm-rp115, vibex9 ~/tmp/skasm/rp115,
-  log ~/tmp/skasm/rp115.log) = k2, k4 chunks then the 8 sktools t1 takes; its build includes 5c11dd77fa.
-- WHEN 5b46d3ef / 5c11dd77fa LAND: send qa the landed shas (they gate hooksnap, patdir-2, snapA rescores on them).
-- rp114: k3 now first diff s392 (= qa's), k5 s559: both PARALLEL to line A (20,-12)-(28,-18), entity 14, woken at s53
-  (walk off its end at `l`, 20 deg off A). Live never adds PARALLEL/PERPENDICULAR in k3/k5. Tried "walk off the
-  tool-start end doesn't wake": breaks live2 a_line_passed_over_wakes_parallel_up_to_8_px (44 deg walk off the end
-  wakes) and wake3 f: reverted. Candidates (Shift held at s53's click, undo from s203, a woken cap) asked of the lead as
-  a live2 capture (3 variants). k5 HELD until it comes.
-- qa wake8 on 29ece80fc1 (/root/qa-scratch/suites/zzzzzzzzzzzzzzzzzzzzzzzzzwake8/): wake/wake2 s155 and wake3 s135 live
-  VERTICAL / ours PARALLEL (likely the same far-line wake: check with live2's capture); vperp2 s429 live MIDPOINT / ours
-  COINCIDENT (849/858, tail only).
-- RESUME (lead): live2's unwake answer for k5 s559 is in /root/lead-scratch/relay/ (newest skasm section): Shift
-  doesn't unwake; Escape + undo + a new Line run does; unwake2 (separating the three) running. sktools2 rows there too.
-  rp115 results: waiter output / ~/tmp/skasm/rp115.log (then land 5c11dd77fa if k2 + k4 clean).
-- NEXT: sktools rows from rp115 (relay /root/lead-scratch/relay/live2-c153-0750.md newest skasm section), k1 s556,
-  k3d t2 s104, k4 s789, vperp s211, emptyq5 sketch rows.
-
-### STATE 12-19 09:30 UTC (newest; supersedes the blocks below where they differ)
-- LANDED fcce4d93 (09:02): own-line model corner (k4 s649), runner dpx-once (k4 s647, k2 s284), rim TANGENT to a
-  model edge's line (dimdraw/dimdraw2 s76), model corner on the Origin ranks as the Origin (k3 s302: the Line's first
-  move ties on reach, a vertex ranked above a line's end). Lead + qa told; qa rescoring dimdraw, dimdraw2, snapA.
-- QUEUED 5b46d3ef (2 commits, skasm-mac): Point tool's last point doesn't wake (hooksnap s126); the point under the
-  pointer as a drawing tool starts doesn't wake on the first move off it, only after a rest (patdir-2 s21; live2
-  2abf6100 / 7799c1fec6 tests now age last_move after the hover, as ev1215). Scene 536/536, clippy clean.
-  WHEN IT LANDS: tell qa its landed sha (they gate hooksnap + patdir-2 rescores on it).
-- dimdraw t1 s25 in rp113 (ours VERTICAL with line 1's end): same wake as patdir-2; 5b46d3ef covers it.
-- NEXT k5 s559 = snapA k3 s392: ours PARALLEL to the far free line (20,-12)-(28,-18) on all 10 end clicks
-  (-9.4,23.3) of k5; live end free at the pointer. Line woken somewhere before; rp114 (vibex9 ~/tmp/skasm/rp114,
-  UIP_DUMP: "woken" per step) has k3 + k5: find the step it wakes, compare with live. Woken list: wake() caps 10;
-  set_tool keeps woken_curves (06d42861cf).
-- Then: hm1219-sktools rows (relay /root/lead-scratch/relay/live2-c153-0750.md newest skasm section; rp115 replays
-  the 8 t1 takes into vibex9 ~/tmp/skasm/rp115), k1 s556, k3d t2 s104, k4 s789, vperp s211, emptyq5 sketch rows.
+### STATE 12-19 11:49 UTC (newest; supersedes the blocks below where they differ)
+- skasm-mac (NOT queued yet, on top of QUEUED 5b46d3ef): d496cdf530 came_from = lines the pointer sat on at `l` whose
+  perpendicular reach its FIRST move stays in (preach s6-s12 PERP; trimdrag s87, fillet s67 VERTICAL; click_from gone,
+  PERPENDICULAR_*_REACH_PX pub); 96209e880b pixel-x point VERTICAL only for the sketch's 2nd curve (extend s51,
+  extend2 s39, extend3 s51); 2a17f10f25 set_tool ending a drawing tool keeps only the HOVERED woken curve (live2
+  unwake2 728187762a: Escape / undo / tool switch clear a walk-woken line, chain clicks don't; 06d42861cf hovered middle
+  kept). Scene 540/540, clippy clean (vibex9). Each test verified failing without its rule.
+- rp116 (vibex9 ~/tmp/skasm/rp116, log ~/tmp/skasm/rp116.log; build = d496cdf530 only): trimdrag s87 -> s149 (149/162);
+  fillet/offset/mirror + 9 preach takes still running. NEXT: rp117 with all three commits: snapchunks k5 + k3, sktools
+  extend/extend2/extend3, unwake2 x9, wake/wake2/wake3, preach x9, ev1213-sketch-backwards-3deg-*; then land the 3
+  commits (git diff --stat, land.sh) if preach stays green and the target rows move.
+- 5c11dd77fa DROPPED (parked on branch skasm-k2-own): rp115 k2 still s284 with it. Real k2 s284 (runner fix in): the
+  START click (282, dpx -1,-1): live takes the model corner (40,0) 5.4 px off over line EfNx's start (39.11,1.16) 2.9 px
+  off; live infread seq over hovers 277-280 = COINC end, PERP/inf, none, COINC corner (ours: end lit throughout).
+  Decision/capture needed (lead): per-step lit target at k2 277-282.
+- offset s18 / mirror s18: normal view chain (-60,0)->(-45,0)->(-45,-15): live PERPENDICULAR, ours VERTICAL. Mined 20
+  normal-view chain corners (chainmine.py, ~/tmp/skasm): all others VERTICAL/HORIZONTAL (bk471, om155, ev1214-*, pl468,
+  sk546...); only these two (start left of the Origin on its level, second segment DOWN) + vperp s328 (model) PERP.
+  Capture needed: same chain off the Origin's level / going up.
+- trim s196 (junction trim of L4 at (40,20)): live adds coincCurves + coinc1 + coinc2 AND removes kex8.trimCoi (L1's end
+  on L4, from s165) = net +2; ours +3 (keeps it). Fix in crates/sketch/src/tools.rs trim_near/point_at_cut: a cut at an
+  existing point that was Coincident ON the trimmed curve swaps that for the point-point one. Probe needs exact
+  geometry (L5 through the junction).
+- k4 s789 unchanged (rp115). WHEN 5b46d3ef LANDS: send qa its landed sha.
+- NEXT after rp117: trim s196, k1 s556, k3d t2 s104, vperp2 s429, vperp s211, emptyq5 sketch rows, sktools2 rows.
 
 ### STATE 12-19 06:05 UTC (NEXT: rp107c (vperp s211 trace: vibex9 ~/agents/skasm-keep/rp107, its .stderr, grep
     "UI-SCRIPT step 2(09|11)"); k5 s559 + k3 s302 (TANGENT vs PARALLEL survive wake3: trace them as rp111 did k4); k4
