@@ -7625,7 +7625,8 @@ impl SketchEditor {
                 }
             }
             // Live2 glyph-select: one glyph at a time, a click (Shift too) on another replaces it and drops the selected
-            // curves and points; Shift+click on the selected one deselects it.
+            // curves and points, and a selected plane (live2 hm1219-pointpick-glyph s126, t1 = t2); Shift+click on the
+            // selected one deselects it.
             Some(DragState::Glyph { moved: true, .. }) => EditOutcome::changed(),
             Some(DragState::Glyph { constraint, entity, .. }) if self.show_constraints && self.constraint_glyphs(data).iter().any(|g| g.constraint == constraint && g.entity == entity && g.inert) => EditOutcome::none(),
             Some(DragState::Glyph { constraint, additive, .. }) => {
@@ -7635,6 +7636,7 @@ impl SketchEditor {
                     self.selected_constraints = vec![constraint];
                     self.selection.clear();
                     self.selected_regions.clear();
+                    self.model_selection.clear();
                 }
                 EditOutcome::redraw()
             }
@@ -22421,7 +22423,7 @@ mod tests {
     }
 
     /// Live2 glyph-select (11-17): one constraint glyph selected at a time: a click (Shift too) on another replaces it
-    /// and Delete takes only that one; a glyph click drops a selected line and a line click drops the glyph;
+    /// and Delete takes only that one; a glyph click drops a selected line (and plane) and a line click drops the glyph;
     /// Shift+click on the selected glyph and a click on empty space deselect it.
     #[test]
     fn constraint_glyphs_select_one_at_a_time_as_lives() {
@@ -22453,8 +22455,10 @@ mod tests {
         // A glyph click drops a selected line; a line click drops the glyph.
         let line = d.sketch.entities().find(|e| e.kind() == EntityKind::Line).map(|e| e.id).unwrap();
         ed.selection = vec![line];
+        ed.model_selection = vec![noshape_model::reference::Reference::Plane(noshape_model::reference::DatumPlane::Front)];
         glyph(&mut ed, &mut d, (perp, pe), false);
         assert!(ed.selection.is_empty() && ed.selected_constraints == vec![perp], "the glyph click drops the line");
+        assert!(ed.model_selection.is_empty(), "and a selected plane (live2 hm1219-pointpick-glyph s126)");
         let Some(Curve2::Line { a, b }) = d.sketch.curve(line) else { panic!() };
         let mid = (a + b) * 0.5;
         ed.pointer_move(&mut d, mid, false, false);
