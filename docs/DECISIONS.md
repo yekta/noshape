@@ -474,3 +474,7 @@ When a change splits a face that stored references name (core SNC: impeller sket
 ## 2026-12-19 08:3x: hover lights after a rest of at least ~50 ms
 
 Our fast-move hover pause (Onshape's 5 × the average pick time) is floored at ~50 ms: with our fast picks it was 10–25 ms, so a line lit mid-approach and its glyph row landed under the click, where live lights 52–132 ms after the pointer rests (live2 hm1219-s7sel; psui s354/S2). The floor is behaviour parity, not a slowdown target.
+
+## 2026-12-19 08:5x: topology changes to saved documents go behind a legacy flag (amends 9371ddf52a)
+
+A change that alters the topology saved documents were built on (core SNC: imprinted arcs splitting a sketch circle's side face) goes behind a ScopeRule legacy flag, as legacy_stub_joints: documents saved before it keep the old topology and every stored reference; new documents (and live imports) get live's topology. Split names can't keep later split ordinals once topology changes (impeller Delete face 2), so 9371ddf52a's naming/lookup approach is dropped for this case. Lands with the saved-doc corpus, the affected saved copies at 0 differences, and full parity.
