@@ -4,7 +4,15 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-19 09:5x UTC.
 
-## RESUME HERE (12-19 09:5x UTC)
+## RESUME HERE (12-19 13:0x UTC)
+- P0 FIRST (lead 13:0x): Windows CI red in my test regen::eval::cut_again_tests::
+  a_cut_leaving_edges_on_3_faces_is_done_again_with_the_parts_tolerance (21c3137d33): run 50470302266 on e290933fa,
+  job "Windows x86_64 (MSVC) / Test 1": unwrap of OperationFailed("boolean failed: a face of the result came out
+  inside out") at eval.rs:2577 (boolean.cpp:12510 = 7617d940a1's inside-out check). Passes on Linux and in the 06:26
+  run (e90fdd82c3); kernel commits between: cb49ef73a5 (core fillet), 6e4de3204e (walls). Run 50486955821 shows if it
+  repeats. Fix it, or a tolerance band valid on all 3 OSes (never the kernel's last digits). Check with gh run view.
+- Lead 12:5x: slabg (3e31d80f) in the 17:00 cut if on main before 15:30; the sb3 stack goes in the 05:00 cut.
+  EXACT-T: keep on the containment test; any change in faces or volume vs live needs a live check before landing.
 - LANDED: bool-io (7617d940a1..5a14026324), P0 REVERT of sb2 baa52e93fa (21497e46 8 -> 23-31 s, 72 -> 74 faces),
   ukt 394e63206a (Union Keep tools copied parts apart). QUEUED 06:23: walls 655aadca (gate rc 3 knurl-only; rebased
   without sb2; 54 shell T1s, g++-13 rc 0; clippy err_expect fixed as a let-else in a_fuzz_shell_live_refuses_fails).
