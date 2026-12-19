@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-19 04:10 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-19 08:30 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -33,45 +33,36 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-19 07:05 UTC
-Landed: dimdraw fix 3e5c5673b4 (qa has the sha; verify replay on it matches live: lit as hover when hovered/selected/in
-its box, unlit after Enter). transp a/b/c and vars-c/d/e all match on green (qa). psui-dimlit removed everywhere.
-QUEUED f2a40900 (worktree psui-isorow): the Line tool mid-chain shows the Coincident glyph over a line and a bare
-midpoint bar at a midpoint (was the #A4B2BA on-curve badge; live2 hm1218-hovcomb-ps S6, 3 takes); test
-an_isometric_lines_glyph_row_leaves_the_pointer_on_the_line. Lands -> tell qa; remove psui-isorow.
+## STATE 2026-12-19 08:30 UTC
+Landed: rows 9839647240 (interaction-feel: hovcomb sk/ps table after sketch-feel-1211, sktools table after it).
+psui-isorow (NOT landed: f2a40900 failed a_square_to_the_last_segment_crossing_a_lit_model_edge, expected on-curve):
+rebased, commit 89c3e633dc on top: that test expects ["perpendicular","coincident"]; a_drag_across_a_face_keeps_the_fillet_field
+(CI flake, job 155625022337: left (none, 1)) waits for !animating, holds the press on vp.set_clock test clock (+60 ms),
+prints the selection on failure. 5x loop on vibex9 -> /root/psui-scratch/iso3.log; green -> land.sh from psui-isorow
+(same name folds the old job) -> tell qa the sha (hovcomb-ps S6) -> remove psui-isorow.
 
-hovcomb (all 12 "Not measured yet" rows have takes on main: hovcomb-sk t1-t3 = S1-S5, S7; hovcomb-ps t1-t3 = P1-P5, S6;
-live2 relay 04:10): write the rows into docs/parity/interaction-feel.md (replace the stale "Not measured yet" paragraph
-after the sketch-feel-1211 table), then fix differing cells.
-- Compare: `python3 /root/psui-scratch/hovcmp.py <seed> /root/live2-scratch/l24/ev/shots <our shots|-> [filter]` (each
-  named shot vs its stage's -base shot; ours mapped +(242,90)). One scenario per replay out dir (shots are per step and
-  overwrite). Replay on green: /root/psui-scratch/uiprgl.sh (green copy ~/tmp/psui/noshape-green, NOSHAPE_UIP_LOGS=1).
-- ps t1 (ours on 3e5c5673b4, 304/308): P1, P2, P3, P5 match; P4 hovered transparent face ≈ (outline #FFC685 both);
-  S6 fixed by f2a40900; s262 is a seed gap (live's Make transparent dialog closes with no step: asked live2 in the relay,
-  psui 06:18 section, with a snap-glyph-by-tool request). Our view cube never shows in replay shots (live's turns while
-  orbiting): unchecked.
-- sk t1: qa's first diff s354 (hovcomb-sk on abceeae0e0, 1083/1137): S5 iso view, click L1 at (25,10,0) selects nothing
-  (live: L1). Ours: a yellow glyph tile sits on L1 under the pointer and takes the click (#FAB601 after). A straight hover
-  places the row 39 px off (test passes), so likely another line's lingering row from the 3-move approach. Replay with
-  UI-SCRIPT logs running -> ~/tmp/psui/hovcsk (log /root/psui-scratch/hovcsk-rp.log); then the sk rows.
-- S7: live2 retake 5b5f6ddd (hm1219-s7sel/s7stuck): L3 lights 52-132 ms after rest, selection kept; the dark L3 is a
-  live hover failure (not a target). Plain click adds in a sketch (D): check ours.
+Lead 08:3x order (DECISIONS 058d5a867a):
+1. qa vars-a s153-158 (user-reported): with a sketch open, a variable set to 90 in the Variable Studio, back on the
+   Part Studio tab: live redraws the sketch at once (width 90); ours keeps 85 until OK. mod.rs ~633 DocEvent::TabChanged
+   is_vars -> schedule_regen only; the open sketch's draft keeps its values. Re-evaluate the draft's dimension
+   expressions (model-core regen/features/sketch.rs ~200: ev.eval_text(expr.text) -> set_value) with
+   sketch_variables(cx) and re-solve, then refresh. Test + tell qa.
+2. Fast-move hover pause floor ~50 ms (ruling: live lights 52-132 ms after rest). app-core viewport.rs
+   prehighlight_delay (5 x avg pick, ours ~10-25 ms). Fixes hovcomb-sk s354 (the 3-move approach runs along L1 in iso:
+   L1 lit at move 2, its glyph row placed there, the click lands on its Horizontal tile) and likely S2 (tile under the
+   pointer walking up L2). Replay hovcomb-sk after; qa rescore.
+3. Extend (sktools extend3): into empty space ours shows no preview and the 2nd click doesn't move the end (live: the
+   preview follows the pointer's foot; extend_target supports it, so check why: maybe state after E1 differs); the
+   picked line lit orange (live: unchanged); preview 2-3 px vs live 7 px. Trim span colours: live = hover band with
+   the core showing (208,176,144); ours flat 5 px (240,192,128). Fillet corner reach 7-10 px: needs our per-step hover.
+Other ≠ in the rows: S4 held-start (check the replay's press-to-move time first), S4 released-back (ours relights the
+endpoint), S5 normal-view band width (needs a capture). Replays: /root/psui-scratch/sk-{trim,fillet,extend3},
+/root/psui-scratch/hovcsk (shots + UI-SCRIPT stderr); compare with /root/psui-scratch/sktcmp.py (each shot vs the last
+non-hover shot) or hovcmp.py. sktools first state diffs are skasm's (constraints).
 
-dimdraw left: t1 first diff s76 is skasm's (circle tangent to a line's extension; skasm has it). Sketch-line hover band:
-live 4 rows at a half-pixel line (#F9C68B edge, 2 core, edge), ours 6 (AA 5 px); an older live capture had 5 at a pixel
-centre: live's band seems un-antialiased; needs a capture at known offsets before changing the general look.
-dimdraw2 (circle/arc length) when it lands. lin-pp hovered: ours lights points, live none.
+dimdraw left: s76 skasm's (fix 7cc1f8ffd7; qa rescores dimdraw/dimdraw2 once green). hovcomb-ps 912/924 (s262 a live
+seed gap, asked live2). Hover band width needs a capture. emptyq5 (low): /root/qa-scratch/suites/emptyq5-psui.txt.
+Worktrees: psui-isorow (to land), psui-rr + psui-sk (replay-only, at main), psui-ifeel (landed: remove), psui-handoff.
 
-Other: qa emptyq5 first diffs (48, low priority): /root/qa-scratch/suites/emptyq5-psui.txt; mostly core's (dialog
-titleState, regen messages): sort by owner first.
-Worktrees: psui-isorow (queued), psui-rr (replay-only), psui-handoff.
-
-Lead 07:1x: live2's hm1219-sktools (queued 102d9e5a) is in the relay file: psui takes the hover/preview rows (trim
-segment lighting, fillet corner reach 7-10 px, extend preview) once it is on main.
-
-Next:
-1. hovcsk replay -> s354 cause + fix; sk rows; write all hovcomb rows into interaction-feel.md; tell qa per fix.
-2. f2a40900 lands -> qa; remove psui-isorow. S7 retake check. live2's answers (relay).
-3. sktools hover/preview rows (trim segment lit, fillet corner reach 7-10 px, extend preview).
-4. Hover band width (after a capture). dimdraw2. parx 3-app repro. emptyq5 triage. Later: escdist-t2 s23, hm1218-qprobe,
-   tdel-dt-n1, nout, rr12 rev591 s77.
+Next after the three: S7 retake check (plain click adds in a sketch), dimdraw2, parx 3-app repro, escdist-t2 s23,
+hm1218-qprobe, tdel-dt-n1, nout, rr12 rev591 s77.
