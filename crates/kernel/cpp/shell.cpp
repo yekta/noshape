@@ -14001,9 +14001,11 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       // Very many slabs, free-form faces' among them: OCCT's two at a time, pairs in parallel (1b21da33's 96: OCCT's
       // one fuse serial, failing after 12-19 s on x86, two at a time 4.5-7 s; ours marches their offset surfaces for
       // 1.3 s before declining). Else one fuse (21497e46's 93 slabs of planes and cylinders: OCCT's 8 s, two at a time
-      // 23-31 s and short of a slab).
-      const bool many = tools.Extent() >= 64 && t_slab_free_form;
-      const bool one  = !many && quick_boolean(0, first, rest, bop_parallel(), fu_out, fu_hist, true, which);
+      // 23-31 s and short of a slab). Fewer with free-form ones: OCCT's at once (ours declined each such fuse of the
+      // shell corpus, after up to 5.3 s: abf39e20's 40 slabs).
+      const bool       many = tools.Extent() >= 64 && t_slab_free_form;
+      const QuickWhich own  = t_slab_free_form && which == QuickWhich::Either ? QuickWhich::Occt : which;
+      const bool       one  = !many && quick_boolean(0, first, rest, bop_parallel(), fu_out, fu_hist, true, own);
       // (Fewer, OCCT's one fuse failing: no fuse two at a time, which failed too on each such Shell of qa's
       // cli-draft-hang at 2-4x the time: 93095f96e9.)
       if (!one && !many)
