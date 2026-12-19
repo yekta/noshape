@@ -57,6 +57,59 @@ fn a_left_lines_glyphs_go_when_the_linger_ends(cx: &mut TestAppContext) {
 /// Live2 feel-1417 (Show constraints off): a hovered line's glyph row is placed once, ~40 px off the line by the spot
 /// where the hover started (not the line's middle), and stays there while the pointer slides along the line; moving
 /// straight off the line from that spot reaches its first glyph: the glyph lights and the line stays lit as its partner.
+/// Live2 hm1218-hovcomb-sk S5 (s353): Show constraints off, in the isometric view, a line hovered straight at its middle
+/// shows its row off the line, clear of the pointer, and the click there selects the line (Length in the Measure).
+#[gpui::test]
+fn an_isometric_lines_glyph_row_leaves_the_pointer_on_the_line(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view) = sketch_with(cx, "glyph-row-iso", Tool::CornerRect);
+    click(cx, window, &view, (450., 300.));
+    click(cx, window, &view, (750., 420.));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Select, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let vp = cx.update(|cx| view.read(cx).viewport.clone());
+    vp.update(cx, |vp, cx| {
+        vp.camera.set_view(noshape_render::StandardView::Isometric);
+        vp.request_frame(cx);
+    });
+    draw(cx, window);
+    // Each line's middle on screen and its first glyph's constraint (a rectangle's sides: Horizontal / Vertical / Parallel…).
+    let lines: Vec<(noshape_sketch::EntityId, DVec2, noshape_sketch::ConstraintId)> = cx.update(|cx| {
+        let v = view.read(cx);
+        let ed = v.sketch.as_ref().expect("sketch mode");
+        let data = v.sketch_data(cx).expect("sketch data");
+        let vp = v.viewport.read(cx);
+        let glyphs = ed.constraint_glyphs(&data);
+        data.sketch
+            .entities()
+            .filter_map(|e| match data.sketch.curve(e.id) {
+                Some(noshape_sketch::Curve2::Line { a, b }) => {
+                    let first = glyphs.iter().find(|g| g.entity == e.id && !g.on_point && g.offset.is_none())?.constraint;
+                    Some((e.id, vp.project(ed.frame.to_world((a + b) / 2.0))?, first))
+                }
+                _ => None,
+            })
+            .collect()
+    });
+    assert!(lines.len() >= 3, "the rectangle's sides with a glyph of their own: {}", lines.len());
+    let pointer = Pointer::new(cx, window, &view);
+    let mut got = Vec::new();
+    for (line, mid, first) in lines {
+        pointer.move_to(cx, &view, DVec2::new(1100.0, 700.0));
+        pointer.move_to(cx, &view, mid);
+        let spot = pointer.window_point(cx, mid);
+        let selector: &'static str = Box::leak(format!("glyph-{}-{}", first.0, line.0).into_boxed_str());
+        let glyph = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(selector).map(|b| b.center());
+        let off = glyph.map(|g| (f32::from(g.x - spot.x).powi(2) + f32::from(g.y - spot.y).powi(2)).sqrt().round());
+        pointer.click(cx, &view, mid);
+        let selected = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().selection.contains(&line));
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("space");
+        got.push((off.is_some_and(|d| (30.0..50.0).contains(&d)), selected, off));
+    }
+    assert!(got.iter().all(|g| g.0 && g.1), "each side's row 30-50 px off its middle, the click selecting the side: {got:?}");
+}
+
 #[gpui::test]
 fn a_hovered_lines_glyphs_wait_by_the_pointer(cx: &mut TestAppContext) {
     let Some(_gpu) = gpu_pointer() else { return };

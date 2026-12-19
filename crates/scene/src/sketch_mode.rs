@@ -3111,6 +3111,15 @@ impl SketchEditor {
         }
         let Some(inf) = &self.inference else { return Vec::new() };
         let mut icons = inference_icons(inf, matches!(self.external_snap, Some(ExternalSnap::Edge { midpoint: false, .. })));
+        // The Line tool mid-chain: on a curve the Coincident glyph, at a midpoint (a model edge's too) the bare —■—, each in
+        // the faint box, no badge (live2 hm1218-hovcomb-ps S6, 3 takes).
+        if self.tool == Tool::Line && !self.clicks.is_empty() {
+            let mid = inf.kind == InferenceKind::Midpoint || inf.constraints.iter().any(|c| matches!(c, AutoConstraint::MidpointOf(_))) || matches!(self.external_snap, Some(ExternalSnap::Edge { midpoint: true, .. }));
+            for i in icons.iter_mut().filter(|i| **i == "on-curve") {
+                *i = if mid { "midpoint-bar" } else { "coincident" };
+            }
+            icons.dedup();
+        }
         // A model point snapped to that lies on the sketch's horizontal or vertical axis shows that alignment too
         // (live qa walk 1 w4-vertex: × and —; qa FEEL-LINE-SNAP-MODEL-LOOK). The click links the point; nothing more.
         if let Some(ExternalSnap::Vertex { position, .. } | ExternalSnap::Centre { position, .. } | ExternalSnap::Edge { position, midpoint: true, .. }) = &self.external_snap {
@@ -22668,6 +22677,22 @@ mod tests {
             ed.pointer_move(&mut d, mm(9.0, 20.0), false, false);
             assert!(ed.snap_icons().is_empty(), "{tool:?} off it: {:?}", ed.snap_icons());
         }
+    }
+
+    /// Live2 hm1218-hovcomb-ps S6 (3 takes): the Line tool mid-chain shows the Coincident glyph over a line and the bare
+    /// —■— at its midpoint, not the point-on-curve badge Rectangle and Circle show before their first click.
+    #[test]
+    fn a_line_chain_over_a_line_shows_coincident_and_at_its_midpoint_the_bare_bar() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let (mut ed, mut d) = editor(Tool::Line);
+        d.sketch.add_line(mm(5.0, 5.0), mm(20.0, 5.0));
+        click(&mut ed, &mut d, mm(5.0, 22.0));
+        let mut got = Vec::new();
+        for at in [mm(8.0, 5.0), mm(12.5, 5.0), mm(20.0, 5.0)] {
+            ed.pointer_move(&mut d, at, false, false);
+            got.push(ed.snap_icons());
+        }
+        assert_eq!(got, vec![vec!["coincident"], vec!["midpoint-bar"], vec!["coincident"]]);
     }
 
     /// Live sk23 ta-3 (SKT-TANGENT-ARC-DOT): Tangent arc shows no point at the pointer before its start is picked.

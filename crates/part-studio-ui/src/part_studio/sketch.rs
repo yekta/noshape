@@ -7132,7 +7132,11 @@ impl PartStudioView {
                     .gap_0p5()
                     .children(icons.into_iter().map(|i| {
                         let cell = div().w(px(20.)).bg(gpui_kit::rgba_static(0xffffff66)).flex().justify_center();
-                        if i == "on-curve" { cell.h(px(16.)).bg(gpui_kit::rgb_static(0xa4b2ba)).items_start().pt(px(3.)).child(on_curve_badge()) } else { cell.h(px(20.)).items_center().child(icon_px(i, 18.0, gpui_kit::rgb_static(0x333333))) }
+                        match i {
+                            "on-curve" => cell.h(px(16.)).bg(gpui_kit::rgb_static(0xa4b2ba)).items_start().pt(px(3.)).child(on_curve_badge()),
+                            "midpoint-bar" => cell.h(px(20.)).items_center().child(on_curve_badge()),
+                            _ => cell.h(px(20.)).items_center().child(icon_px(i, 18.0, gpui_kit::rgb_static(0x333333))),
+                        }
                     }))
                     .into_any_element(),
             );
