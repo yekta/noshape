@@ -22,6 +22,10 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (the wake s155 family); crect s83 entities[1] live "construction point" / ours "line"; use s70 entities live 2 /
   ours 1; intersect s47 message: ours "Click a model face that crosses the sketch plane", live null; transform3 s78
   focus.kind live "other" / ours "none" (psui's, probably).
+- qa rerun of f5b183d3 (green eefd95b3b7, 12/22): hooksnap now fails at s327, point x live 32.3523 / ours 31.3076 in
+  t1 and t2; extend s151 and extend2 s144 differ on selection.count, live 1 / ours 0. unwake2 chain, esc1, esc2,
+  toolsw, undo and undol match; chain2 s51, chain3 s55 and ctrl s63 are older diffs. transform3's old s51 diff (an extra
+  VERTICAL on the 4th line) is gone; its first diff is now s78.
 - Lead (22:3x): no fit for f4's turned rule or p26 until live2's CORNER-TURNED and P26-FAR captures (after sktools4).
 - splhandle s103 (qa, green): the unselected tip dropped at (19,9) gets VERTICAL with its own spline end (20,0); live
   adds nothing. The rule is in point_drop_target (arc_end/handle-tip): fit its reach.
