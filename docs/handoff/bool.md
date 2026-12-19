@@ -35,7 +35,11 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-19 09:5x UT
   corner fillers inside slabs). WIP 8da27e49be (X_ probes): drop_contained_tools (boundary points of each tool in
   the union of bigger ones; 11 of 34 dropped) -> union 9021 but the tree fuse's union invalid (void shells, slivers)
   and the common invalid. Growing slabs (X_SLAB_GROW) no help. Probe test shell::x_fuse_one_by_one (X_TOOLS=dumped
-  tools, X_ORDER, X_ALL, X_PAIRS); .xt.sh "<cases>" "<grow|->" [-n] [occt]. NEXT: either fix the union (one fuse
+  tools, X_ORDER, X_ALL, X_PAIRS); .xt.sh "<cases>" "<grow|->" [-n] [occt]. 11:1x: UNSOUND as is: on 26e07a19 it
+  drops 10 of 73 and the result goes 27410 mm3 74 f (live 27430.013 38 f): boundary sampling misses what sticks out.
+  Biggest-first order + dropping slivers (tried, reverted) didn't help 08f5 in the route (its one fuse still fails
+  the slab check, the tree's union broken). Lead: 26e07a19's 32-52 s is a gap to close before landing; time it
+  against live in the same run. NEXT: either fix the union (one fuse
   of the kept tools in good order gave 9022.01 + a -0.03 sliver) or make quadrics take coincident offsets
   (it fails 08f5 "the wall is invalid" at 59.5 0 10.25).
 - QUEUE: land slabg (gate ~10:10; drop walls' old 5e392a298f in the rebase), then the sb3 stack; exactt.
