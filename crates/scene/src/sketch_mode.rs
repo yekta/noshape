@@ -10090,14 +10090,6 @@ impl SketchEditor {
                 points.points.push(PointSprite { position: w(q), color: SNAP_SQUARE_COLOR, pick_id: 0, size: 9.0, style: on_top, _pad: 0 });
             }
         }
-        // Split marker on the hovered curve.
-        if self.tool == Tool::Split
-            && let (Some(h), Some(c)) = (self.hover, self.cursor)
-            && data.sketch.curve(h).is_some()
-            && let Some((q, _)) = self.split_point(&data.sketch, h, c)
-        {
-            points.points.push(PointSprite { position: w(q), color: guide_color, pick_id: 0, size: 9.0, style: on_top, _pad: 0 });
-        }
         // Pattern / transform previews.
         if self.tool.is_pattern() && !self.selection.is_empty() {
             let tol = self.world_per_px;
@@ -10400,6 +10392,15 @@ impl SketchEditor {
         }
         if let Some((_, q, Drop::Merge | Drop::Midpoint)) = self.drag_snap {
             snap_square(q);
+        }
+        // Split: a line's middle under the pointer shows the square round the lit midpoint; elsewhere no mark, the hovered
+        // curve lit whole (live2 hm1219-sktools2-split hov-L-cross, hov-L-15, hov-circle).
+        if self.tool == Tool::Split
+            && let (Some(h), Some(c)) = (self.hover, self.cursor)
+            && let Some((q, true)) = self.split_point(&data.sketch, h, c)
+        {
+            snap_square(q);
+            points.points.push(PointSprite { position: w(q), color: crate::palette::rgb8(crate::palette::viewport::PREHIGHLIGHT), pick_id: 0, size: 9.0, style: on_top, _pad: 0 });
         }
         // Profile inspector issues: red markers, the focused one larger with its curves.
         let issue_red = [0xbd, 0x30, 0x39, 255];
@@ -25078,6 +25079,22 @@ mod tests {
             assert!(ends.iter().any(|q| (*q - cut).length() < 1e-9), "cut at {cut}: {ends:?}");
             assert_eq!(midpoints(&d), mids, "MIDPOINT of the ends at the middle only");
             assert!(matches!(d.sketch.solve().status, noshape_sketch::SolveStatus::Solved), "consistent");
+        }
+    }
+
+    /// Live2 hm1219-sktools2-split (t1 = t2): Split hovering a line by its middle shows the snap square round the lit
+    /// midpoint; elsewhere on the line no mark at all (the line is lit whole).
+    #[test]
+    fn split_marks_only_a_lines_middle() {
+        let (mut ed, mut d) = editor(Tool::Split);
+        let line = d.sketch.add_line(v(0.0, 0.0), v(200.0 * PX, 0.0));
+        for (at, marked) in [(v(100.0 * PX, 1.0 * PX), true), (v(50.0 * PX, 1.0 * PX), false)] {
+            ed.pointer_move(&mut d, at, false, false);
+            ed.hover = Some(line);
+            let (lines, points) = ed.overlay(&d, &noshape_units::UnitPrefs::default());
+            let sides = lines.segments.iter().filter(|s| s.color == SNAP_SQUARE_COLOR).count();
+            let dots: Vec<_> = points.points.iter().filter(|p| p.size >= 9.0).map(|p| (f64::from(p.position[0]) / PX).round()).collect();
+            assert_eq!((sides, dots), if marked { (4, vec![100.0]) } else { (0, vec![]) }, "at {at:?}: square sides, marks");
         }
     }
 
