@@ -1,0 +1,6139 @@
+{
+ "name": "hm1219-pointpick-model--t1",
+ "about": "Block 40x30x10 (start block), Sketch 2 on its top face, n, Show constraints off (lead 12-19, user: a point I can't select; synthetic, never the user's file). Before any sketch content: hover/click the model vertex (40,30) and the front top edge at (12,0). Then Point tool: (40,30) on the vertex, (12,0) on the edge, lone (55,15); Use (u) on the vertex (40,0) and on the left edge (0,15) (projected line (0,0)-(0,30)). Each target hovered (hlog + selx.js: preselection/selection with getSketchEntityId), clicked, pointer moved away, then a click on empty space clears; approaches in 20..0 px steps (2 px then 1 px) along named screen directions (step hover ids). Then the sketch is closed and the same targets probed in the Part Studio (top view, then iso shift+7 f). Live (t1 = t2: identical summaries, c344/sum.py). Sketch 2 on the block's top face (z 10), n, f. BEFORE any sketch content the model vertex (40,30) lights + selects as Part 1 VERTEX, the front top edge at (12,0) as Part 1 EDGE. Point tool: (40,30) lands on the vertex, (12,0) on the edge at (12.09,0), lone (54.93,15.2); Use (u) on the vertex (40,0) gives a point there; Use on the left edge gives a line (0,0)-(0,30). SKETCH MODE: the point on the vertex, the point on the edge, the Use point and the lone point each light and select themselves (SKETCH_ENTITY, not the model vertex/edge); the Use LINE's end at (0,30) cannot be picked there: hover lights Part 1 VERTEX and a click selects the vertex. APPROACH (20..0 px, the target stays lit from): point on vertex w 8 (top edge JHl at 20) / ne 11 (dpx (8,-8)); point on edge w 9 (edge at 20) / s 8; Use point w 8 (edge at 20) / se 11; Use line end s 6, nw 10: Part 1 VERTEX both ways (left edge JHt at 20), never the line's end; lone point w 9. PART STUDIO (sketch closed, same camera): the sketch points still win over the model vertex/edge: hover + click give the sketch point (point on vertex, on edge, Use point, lone); the Use line end at (0,30) and the bare corner (0,0) give Part 1 VERTEX. Clicks there ADD to the selection and a click on an already selected item removes it; the 'empty' spot (-14,-12) is on the Top plane, so those clicks toggled Top PLANE in and out. Approach in the Part Studio: point on vertex w 7, point on edge w 8, Use point w 7. ISO (shift+7, f): same winners (sketch points over vertex/edge; vertex at the Use line end); clicks toggle the earlier picks out.",
+ "area": "sketch",
+ "source": "live2 12-19 (lead: hm1219-pointpick)",
+ "start": "block",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Show constraints",
+    "set": false
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1300
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/cam10.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   },
+   "ms": 500,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ]
+   },
+   "ms": 900,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "sk0-vertex-40-30-hover"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "sk0-vertex-40-30-click"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   },
+   "ms": 700,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "sk0-vertex-40-30-sel-away"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   },
+   "ms": 500,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ]
+   },
+   "ms": 900,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "sk0-edge-12-0-hover"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "sk0-edge-12-0-click"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   },
+   "ms": 700,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "sk0-edge-12-0-sel-away"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Point"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ]
+   },
+   "ms": 600,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ]
+   },
+   "ms": 600,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     55,
+     15,
+     10
+    ]
+   },
+   "ms": 600,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     55,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "key",
+   "key": "u"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ]
+   },
+   "ms": 700,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     0,
+     15,
+     10
+    ]
+   },
+   "ms": 700,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     0,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1300
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   },
+   "ms": 600,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/cam10.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "sk-setup"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   },
+   "ms": 500,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ]
+   },
+   "ms": 900,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "sk-pt-on-vertex-40-30-hover"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "sk-pt-on-vertex-40-30-click"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   },
+   "ms": 700,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "sk-pt-on-vertex-40-30-sel-away"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   },
+   "ms": 500,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ]
+   },
+   "ms": 900,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "sk-pt-on-edge-12-0-hover"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "sk-pt-on-edge-12-0-click"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   },
+   "ms": 700,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "sk-pt-on-edge-12-0-sel-away"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   },
+   "ms": 500,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ]
+   },
+   "ms": 900,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "sk-use-pt-40-0-hover"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "sk-use-pt-40-0-click"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   },
+   "ms": 700,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "sk-use-pt-40-0-sel-away"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   },
+   "ms": 500,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     0,
+     30,
+     10
+    ]
+   },
+   "ms": 900,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "sk-use-line-end-0-30-hover"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     0,
+     30,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "sk-use-line-end-0-30-click"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   },
+   "ms": 700,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "sk-use-line-end-0-30-sel-away"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   },
+   "ms": 500,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     55,
+     15,
+     10
+    ]
+   },
+   "ms": 900,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "sk-lone-55-15-hover"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     55,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "sk-lone-55-15-click"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   },
+   "ms": 700,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "sk-lone-55-15-sel-away"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   },
+   "ms": 600,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ],
+    "dpx": [
+     -20,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ],
+    "dpx": [
+     -18,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ],
+    "dpx": [
+     -16,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ],
+    "dpx": [
+     -14,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ],
+    "dpx": [
+     -12,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ],
+    "dpx": [
+     -10,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ],
+    "dpx": [
+     -9,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ],
+    "dpx": [
+     -8,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ],
+    "dpx": [
+     -7,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ],
+    "dpx": [
+     -6,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ],
+    "dpx": [
+     -5,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ],
+    "dpx": [
+     -4,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ],
+    "dpx": [
+     -3,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ],
+    "dpx": [
+     -2,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ],
+    "dpx": [
+     -1,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ],
+    "dpx": [
+     0,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "sk-pt-on-vertex-40-30-appr-w"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   },
+   "ms": 600,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ],
+    "dpx": [
+     14,
+     -14
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ],
+    "dpx": [
+     13,
+     -13
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ],
+    "dpx": [
+     11,
+     -11
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ],
+    "dpx": [
+     10,
+     -10
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ],
+    "dpx": [
+     8,
+     -8
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ],
+    "dpx": [
+     7,
+     -7
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ],
+    "dpx": [
+     6,
+     -6
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ],
+    "dpx": [
+     6,
+     -6
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ],
+    "dpx": [
+     5,
+     -5
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ],
+    "dpx": [
+     4,
+     -4
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ],
+    "dpx": [
+     4,
+     -4
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ],
+    "dpx": [
+     3,
+     -3
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ],
+    "dpx": [
+     2,
+     -2
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ],
+    "dpx": [
+     1,
+     -1
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ],
+    "dpx": [
+     1,
+     -1
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ],
+    "dpx": [
+     0,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "sk-pt-on-vertex-40-30-appr-ne"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   },
+   "ms": 500,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   },
+   "ms": 600,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ],
+    "dpx": [
+     -20,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ],
+    "dpx": [
+     -18,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ],
+    "dpx": [
+     -16,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ],
+    "dpx": [
+     -14,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ],
+    "dpx": [
+     -12,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ],
+    "dpx": [
+     -10,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ],
+    "dpx": [
+     -9,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ],
+    "dpx": [
+     -8,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ],
+    "dpx": [
+     -7,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ],
+    "dpx": [
+     -6,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ],
+    "dpx": [
+     -5,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ],
+    "dpx": [
+     -4,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ],
+    "dpx": [
+     -3,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ],
+    "dpx": [
+     -2,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ],
+    "dpx": [
+     -1,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ],
+    "dpx": [
+     0,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "sk-pt-on-edge-12-0-appr-w"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   },
+   "ms": 600,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ],
+    "dpx": [
+     0,
+     20
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ],
+    "dpx": [
+     0,
+     18
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ],
+    "dpx": [
+     0,
+     16
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ],
+    "dpx": [
+     0,
+     14
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ],
+    "dpx": [
+     0,
+     12
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ],
+    "dpx": [
+     0,
+     10
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ],
+    "dpx": [
+     0,
+     9
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ],
+    "dpx": [
+     0,
+     8
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ],
+    "dpx": [
+     0,
+     7
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ],
+    "dpx": [
+     0,
+     6
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ],
+    "dpx": [
+     0,
+     5
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ],
+    "dpx": [
+     0,
+     4
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ],
+    "dpx": [
+     0,
+     3
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ],
+    "dpx": [
+     0,
+     2
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ],
+    "dpx": [
+     0,
+     1
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ],
+    "dpx": [
+     0,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "sk-pt-on-edge-12-0-appr-s"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   },
+   "ms": 500,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   },
+   "ms": 600,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ],
+    "dpx": [
+     -20,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ],
+    "dpx": [
+     -18,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ],
+    "dpx": [
+     -16,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ],
+    "dpx": [
+     -14,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ],
+    "dpx": [
+     -12,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ],
+    "dpx": [
+     -10,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ],
+    "dpx": [
+     -9,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ],
+    "dpx": [
+     -8,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ],
+    "dpx": [
+     -7,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ],
+    "dpx": [
+     -6,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ],
+    "dpx": [
+     -5,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ],
+    "dpx": [
+     -4,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ],
+    "dpx": [
+     -3,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ],
+    "dpx": [
+     -2,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ],
+    "dpx": [
+     -1,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ],
+    "dpx": [
+     0,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "sk-use-pt-40-0-appr-w"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   },
+   "ms": 600,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ],
+    "dpx": [
+     14,
+     14
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ],
+    "dpx": [
+     13,
+     13
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ],
+    "dpx": [
+     11,
+     11
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ],
+    "dpx": [
+     10,
+     10
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ],
+    "dpx": [
+     8,
+     8
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ],
+    "dpx": [
+     7,
+     7
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ],
+    "dpx": [
+     6,
+     6
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ],
+    "dpx": [
+     6,
+     6
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ],
+    "dpx": [
+     5,
+     5
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ],
+    "dpx": [
+     4,
+     4
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ],
+    "dpx": [
+     4,
+     4
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ],
+    "dpx": [
+     3,
+     3
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ],
+    "dpx": [
+     2,
+     2
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ],
+    "dpx": [
+     1,
+     1
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ],
+    "dpx": [
+     1,
+     1
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ],
+    "dpx": [
+     0,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "sk-use-pt-40-0-appr-se"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   },
+   "ms": 500,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   },
+   "ms": 600,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     0,
+     30,
+     10
+    ],
+    "dpx": [
+     0,
+     20
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     0,
+     30,
+     10
+    ],
+    "dpx": [
+     0,
+     18
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     0,
+     30,
+     10
+    ],
+    "dpx": [
+     0,
+     16
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     0,
+     30,
+     10
+    ],
+    "dpx": [
+     0,
+     14
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     0,
+     30,
+     10
+    ],
+    "dpx": [
+     0,
+     12
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     0,
+     30,
+     10
+    ],
+    "dpx": [
+     0,
+     10
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     0,
+     30,
+     10
+    ],
+    "dpx": [
+     0,
+     9
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     0,
+     30,
+     10
+    ],
+    "dpx": [
+     0,
+     8
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     0,
+     30,
+     10
+    ],
+    "dpx": [
+     0,
+     7
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     0,
+     30,
+     10
+    ],
+    "dpx": [
+     0,
+     6
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     0,
+     30,
+     10
+    ],
+    "dpx": [
+     0,
+     5
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     0,
+     30,
+     10
+    ],
+    "dpx": [
+     0,
+     4
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     0,
+     30,
+     10
+    ],
+    "dpx": [
+     0,
+     3
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     0,
+     30,
+     10
+    ],
+    "dpx": [
+     0,
+     2
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     0,
+     30,
+     10
+    ],
+    "dpx": [
+     0,
+     1
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     0,
+     30,
+     10
+    ],
+    "dpx": [
+     0,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "sk-use-line-end-0-30-appr-s"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   },
+   "ms": 600,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     0,
+     30,
+     10
+    ],
+    "dpx": [
+     -14,
+     -14
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     0,
+     30,
+     10
+    ],
+    "dpx": [
+     -13,
+     -13
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     0,
+     30,
+     10
+    ],
+    "dpx": [
+     -11,
+     -11
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     0,
+     30,
+     10
+    ],
+    "dpx": [
+     -10,
+     -10
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     0,
+     30,
+     10
+    ],
+    "dpx": [
+     -8,
+     -8
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     0,
+     30,
+     10
+    ],
+    "dpx": [
+     -7,
+     -7
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     0,
+     30,
+     10
+    ],
+    "dpx": [
+     -6,
+     -6
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     0,
+     30,
+     10
+    ],
+    "dpx": [
+     -6,
+     -6
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     0,
+     30,
+     10
+    ],
+    "dpx": [
+     -5,
+     -5
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     0,
+     30,
+     10
+    ],
+    "dpx": [
+     -4,
+     -4
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     0,
+     30,
+     10
+    ],
+    "dpx": [
+     -4,
+     -4
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     0,
+     30,
+     10
+    ],
+    "dpx": [
+     -3,
+     -3
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     0,
+     30,
+     10
+    ],
+    "dpx": [
+     -2,
+     -2
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     0,
+     30,
+     10
+    ],
+    "dpx": [
+     -1,
+     -1
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     0,
+     30,
+     10
+    ],
+    "dpx": [
+     -1,
+     -1
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     0,
+     30,
+     10
+    ],
+    "dpx": [
+     0,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "sk-use-line-end-0-30-appr-nw"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   },
+   "ms": 500,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   },
+   "ms": 600,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     55,
+     15,
+     10
+    ],
+    "dpx": [
+     -20,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     55,
+     15,
+     10
+    ],
+    "dpx": [
+     -18,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     55,
+     15,
+     10
+    ],
+    "dpx": [
+     -16,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     55,
+     15,
+     10
+    ],
+    "dpx": [
+     -14,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     55,
+     15,
+     10
+    ],
+    "dpx": [
+     -12,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     55,
+     15,
+     10
+    ],
+    "dpx": [
+     -10,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     55,
+     15,
+     10
+    ],
+    "dpx": [
+     -9,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     55,
+     15,
+     10
+    ],
+    "dpx": [
+     -8,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     55,
+     15,
+     10
+    ],
+    "dpx": [
+     -7,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     55,
+     15,
+     10
+    ],
+    "dpx": [
+     -6,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     55,
+     15,
+     10
+    ],
+    "dpx": [
+     -5,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     55,
+     15,
+     10
+    ],
+    "dpx": [
+     -4,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     55,
+     15,
+     10
+    ],
+    "dpx": [
+     -3,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     55,
+     15,
+     10
+    ],
+    "dpx": [
+     -2,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     55,
+     15,
+     10
+    ],
+    "dpx": [
+     -1,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     55,
+     15,
+     10
+    ],
+    "dpx": [
+     0,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "sk-lone-55-15-appr-w"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   },
+   "ms": 500,
+   "jump": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   },
+   "ms": 600,
+   "jump": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "ps-setup"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   },
+   "ms": 500,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ]
+   },
+   "ms": 900,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "ps-pt-on-vertex-40-30-hover"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "ps-pt-on-vertex-40-30-click"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   },
+   "ms": 700,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "ps-pt-on-vertex-40-30-sel-away"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   },
+   "ms": 500,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ]
+   },
+   "ms": 900,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "ps-pt-on-edge-12-0-hover"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "ps-pt-on-edge-12-0-click"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   },
+   "ms": 700,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "ps-pt-on-edge-12-0-sel-away"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   },
+   "ms": 500,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ]
+   },
+   "ms": 900,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "ps-use-pt-40-0-hover"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "ps-use-pt-40-0-click"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   },
+   "ms": 700,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "ps-use-pt-40-0-sel-away"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   },
+   "ms": 500,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     0,
+     30,
+     10
+    ]
+   },
+   "ms": 900,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "ps-use-line-end-0-30-hover"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     0,
+     30,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "ps-use-line-end-0-30-click"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   },
+   "ms": 700,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "ps-use-line-end-0-30-sel-away"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   },
+   "ms": 500,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     55,
+     15,
+     10
+    ]
+   },
+   "ms": 900,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "ps-lone-55-15-hover"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     55,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "ps-lone-55-15-click"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   },
+   "ms": 700,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "ps-lone-55-15-sel-away"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   },
+   "ms": 500,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     0,
+     0,
+     10
+    ]
+   },
+   "ms": 900,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "ps-vertex-0-0-hover"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     0,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "ps-vertex-0-0-click"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   },
+   "ms": 700,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "ps-vertex-0-0-sel-away"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   },
+   "ms": 600,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ],
+    "dpx": [
+     -20,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ],
+    "dpx": [
+     -18,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ],
+    "dpx": [
+     -16,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ],
+    "dpx": [
+     -14,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ],
+    "dpx": [
+     -12,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ],
+    "dpx": [
+     -10,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ],
+    "dpx": [
+     -9,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ],
+    "dpx": [
+     -8,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ],
+    "dpx": [
+     -7,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ],
+    "dpx": [
+     -6,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ],
+    "dpx": [
+     -5,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ],
+    "dpx": [
+     -4,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ],
+    "dpx": [
+     -3,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ],
+    "dpx": [
+     -2,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ],
+    "dpx": [
+     -1,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ],
+    "dpx": [
+     0,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "ps-pt-on-vertex-40-30-appr-w"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   },
+   "ms": 500,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   },
+   "ms": 600,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ],
+    "dpx": [
+     -20,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ],
+    "dpx": [
+     -18,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ],
+    "dpx": [
+     -16,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ],
+    "dpx": [
+     -14,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ],
+    "dpx": [
+     -12,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ],
+    "dpx": [
+     -10,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ],
+    "dpx": [
+     -9,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ],
+    "dpx": [
+     -8,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ],
+    "dpx": [
+     -7,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ],
+    "dpx": [
+     -6,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ],
+    "dpx": [
+     -5,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ],
+    "dpx": [
+     -4,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ],
+    "dpx": [
+     -3,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ],
+    "dpx": [
+     -2,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ],
+    "dpx": [
+     -1,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ],
+    "dpx": [
+     0,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "ps-pt-on-edge-12-0-appr-w"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   },
+   "ms": 500,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   },
+   "ms": 600,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ],
+    "dpx": [
+     -20,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ],
+    "dpx": [
+     -18,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ],
+    "dpx": [
+     -16,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ],
+    "dpx": [
+     -14,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ],
+    "dpx": [
+     -12,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ],
+    "dpx": [
+     -10,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ],
+    "dpx": [
+     -9,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ],
+    "dpx": [
+     -8,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ],
+    "dpx": [
+     -7,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ],
+    "dpx": [
+     -6,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ],
+    "dpx": [
+     -5,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ],
+    "dpx": [
+     -4,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ],
+    "dpx": [
+     -3,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ],
+    "dpx": [
+     -2,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ],
+    "dpx": [
+     -1,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ],
+    "dpx": [
+     0,
+     0
+    ],
+    "keepTag": true
+   },
+   "ms": 250,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "ps-use-pt-40-0-appr-w"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -14,
+     -12,
+     10
+    ]
+   },
+   "ms": 500,
+   "jump": true
+  },
+  {
+   "do": "key",
+   "key": "shift+7"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1300
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -30,
+     -30,
+     10
+    ]
+   },
+   "ms": 600,
+   "jump": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "iso-setup"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -30,
+     -30,
+     10
+    ]
+   },
+   "ms": 500,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ]
+   },
+   "ms": 900,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "iso-pt-on-vertex-40-30-hover"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     40,
+     30,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "iso-pt-on-vertex-40-30-click"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -30,
+     -30,
+     10
+    ]
+   },
+   "ms": 700,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "iso-pt-on-vertex-40-30-sel-away"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     -30,
+     -30,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -30,
+     -30,
+     10
+    ]
+   },
+   "ms": 500,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ]
+   },
+   "ms": 900,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "iso-pt-on-edge-12-0-hover"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     12,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "iso-pt-on-edge-12-0-click"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -30,
+     -30,
+     10
+    ]
+   },
+   "ms": 700,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "iso-pt-on-edge-12-0-sel-away"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     -30,
+     -30,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -30,
+     -30,
+     10
+    ]
+   },
+   "ms": 500,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ]
+   },
+   "ms": 900,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "iso-use-pt-40-0-hover"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     40,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "iso-use-pt-40-0-click"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -30,
+     -30,
+     10
+    ]
+   },
+   "ms": 700,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "iso-use-pt-40-0-sel-away"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     -30,
+     -30,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -30,
+     -30,
+     10
+    ]
+   },
+   "ms": 500,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     0,
+     30,
+     10
+    ]
+   },
+   "ms": 900,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "iso-use-line-end-0-30-hover"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     0,
+     30,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "iso-use-line-end-0-30-click"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -30,
+     -30,
+     10
+    ]
+   },
+   "ms": 700,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "iso-use-line-end-0-30-sel-away"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     -30,
+     -30,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -30,
+     -30,
+     10
+    ]
+   },
+   "ms": 500,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     55,
+     15,
+     10
+    ]
+   },
+   "ms": 900,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "iso-lone-55-15-hover"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     55,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "iso-lone-55-15-click"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -30,
+     -30,
+     10
+    ]
+   },
+   "ms": 700,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "iso-lone-55-15-sel-away"
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     -30,
+     -30,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  }
+ ]
+}
