@@ -2867,20 +2867,28 @@ impl SketchEditor {
         out
     }
 
-    /// A circle's radius point tangent to another sketch's line in the plane, as to a hovered one (within 6 px of the
-    /// touch point), off the line too (live hms1215-none-c, -line-c s35: the rim 20 mm below Sketch 1's line x = 30,
-    /// on its line: TANGENT).
+    /// A circle's radius point tangent to another sketch's line or a model edge in the plane, as to a hovered one, off
+    /// the line too, the touch point within a point's reach of the pointer: its square, shorter to the pointer's left
+    /// (live hms1215-none-c, -line-c s35: the rim 20 mm below Sketch 1's line x = 30, on its line: TANGENT, 7 px right
+    /// of it not; hm1219-dimdraw s76: the block's x = 0 edge 30 mm past its end 7 px right of the pointer: TANGENT).
     fn sketch_line_tangent(&mut self, p: DVec2) {
         if !self.radius_point() || self.inference.is_some() || self.shift_held {
             return;
         }
         let centre = self.clicks[0].pos;
-        let feet = self.sketch_lines.get().into_iter().flatten().filter_map(|(r, a, z)| {
+        let r = self.world_per_px * INFERENCE_PX;
+        let left = r - self.world_per_px * noshape_sketch::inference::POINTER_RIGHT_SHORT_PX;
+        let metric = self.screen_metric();
+        let within = |v: DVec2| match metric {
+            Some(m) => m.box_len(v) < r && noshape_sketch::inference::left_within(m.0 * v, left),
+            None => v.length() <= left,
+        };
+        let feet = self.model_lines.get().into_iter().chain(self.sketch_lines.get()).flatten().filter_map(|(r, a, z)| {
             let t = (*z - *a).try_normalize()?;
             let foot = *a + t * (centre - *a).dot(t);
             Some((r, t, foot, (p - foot).length()))
         });
-        let near = feet.filter(|x| x.3 <= self.world_per_px * 6.0 && (x.2 - centre).length() > 1e-9);
+        let near = feet.filter(|x| within(x.2 - p) && (x.2 - centre).length() > 1e-9);
         let Some((reference, tangent, foot)) = near.min_by(|a, b| a.3.total_cmp(&b.3)).map(|x| (x.0.clone(), x.1, x.2)) else { return };
         self.inference = Some(Inference { kind: InferenceKind::Tangent, position: foot, entity: None, reference: None, constraints: Vec::new(), distance: 0.0, priority: 0 });
         self.external_snap = Some(ExternalSnap::Edge { position: foot, tangent, reference, midpoint: false });
@@ -16152,6 +16160,27 @@ mod tests {
             let at = ed.inference.as_ref().filter(|i| i.kind == InferenceKind::Tangent).map(|i| i.position);
             let snap = matches!(ed.external_snap, Some(ExternalSnap::Edge { midpoint: false, .. }));
             assert_eq!((at.is_some_and(|q| (q - mm(30.0, 25.0)).length() < 1e-9), snap), (tangent, tangent), "{off_px} px off");
+        }
+    }
+
+    /// Live hm1219-dimdraw s76 (Top, 3.632 px/mm): a circle centred (-9.913, -29.877), its rim clicked 7 px left of the
+    /// block's x = 0 edge (y 0 to 30), 30 mm past its end: TANGENT to the edge, r 9.913; the edge 7 px left of the
+    /// pointer, nothing (hms1215).
+    #[test]
+    fn a_circle_rim_short_of_a_model_edges_extension_is_tangent_to_it_as_live_dimdraw() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let wpp = 1e-3 / 3.632;
+        let edge = noshape_model::reference::Reference::SketchEntity { sketch: FeatureId(9), entity: 3 };
+        for (x, tangent) in [(-1.927, true), (1.927, false)] {
+            let (mut ed, mut d) = editor(Tool::Circle);
+            ed.world_per_px = wpp;
+            ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+            assert!(ed.model_lines.set(vec![(edge.clone(), mm(0.0, 0.0), mm(0.0, 30.0))]).is_ok());
+            let centre = mm(-9.913 + if tangent { 0.0 } else { 2.0 * 9.913 }, -29.877);
+            click(&mut ed, &mut d, centre);
+            ed.pointer_move(&mut d, mm(x, -29.877), false, false);
+            let at = ed.inference.as_ref().filter(|i| i.kind == InferenceKind::Tangent).map(|i| i.position);
+            assert_eq!(at.is_some_and(|q| (q - mm(0.0, -29.877)).length() < 1e-9), tangent, "{x}: {:?}", ed.inference);
         }
     }
 
