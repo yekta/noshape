@@ -1,27 +1,22 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-19 19:20 UTC. Read docs/DECISIONS.md
+Updated 2026-12-19 20:14 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 12-19 19:20 UTC (newest)
-- skasm-mac (not landed) = 3e0db2369b hooksnap s126, 979de276ca second-line VERTICAL, aab51e3fc6 unwake on a1b1eb837c
-  (5ec9c56f1b came_from DROPPED by the lead; backup branch agent/skasm-mac-pre-drop). Lead: land it once trimdrag,
-  fillet and backwards-3deg are rerun, then `git rebase --onto agent/skasm-mac 49eaf6ad7c` in skasm-trim and land
-  cf6cabce62 (trim s196); tell qa the shas.
-- rp124 (vibex9 ~/tmp/skasm/rp124, stack): backwards-3deg first-end + tool-off-on match; short-hover s18 constraints
-  live 1 / ours 2; trimdrag s87 and fillet s67 live V / ours PERP (exactly what the dropped 5ec9c56f1b fixed);
-  preach-s10-hov, sk553 and green extend/extend2 (rp124g) still running. rp125 (auto after rp124, ~/tmp/skasm/rp125g):
-  the same three fails on green. Same on green -> land (not regressions).
-- skasm-chain (rebased on skasm-mac, scene 540/540, clippy clean, not landed): 68c12414d7 wakefirst (the point the
-  pointer was on at `l`, woken by the first move, sleeps when line 2 starts >= 64 px from it, 54/62 px stay b/c/h, 68
-  px sleep f/g/i; or level with its line's other end, a), 18a9d0e42e splhandle unselected test. NOTE the lead's
-  "line length" reading is wrong: f and i are 10 mm lines; the walk distance separates. Land after skasm-mac.
-- chaincorner: WAITING for live2 takes j0 (jump, no rest), j2 (jump + 150 ms), w5 (walk + 500 ms) of chaincorner a.
-  live2: older takes' clicks are walks + 150 ms (V), a's hovers rest 250 ms + settle (PERP), so jump vs walk is likely
-  the factor and the 5 broken unit tests simulate walked clicks with jumps (fix them with walks if j0 = PERP, w5 = V).
-  The jump-rule code is saved in ~/tmp/skasm/chain-wip (sketch_mode.rs, inference.rs, full.diff; local).
+### STATE 12-19 20:14 UTC (newest)
+- QUEUED 02004bfe (skasm-mac: hooksnap s126, second-line VERTICAL, unwake; 5ec9c56f1b dropped) and 99a3f69b (skasm-trim:
+  trim s196, an unused `l2` fixed). trimdrag s87, fillet s67, backwards short-hover s18 fail identically on green
+  (rp125g): not regressions. qa told to rerun hooksnap, extend/extend2, unwake2, trim after the land.
+- skasm-chain = 68c12414d7 wakefirst, 18a9d0e42e splhandle test, 64cd02e8a4 came_from refit (5ec9's first-move reach +
+  heading within 30 deg of the line: preach <= 22 deg PERP, sk553 38 deg V; test covers trimdrag, fillet, sk553 walk).
+  scene 541/541, clippy clean, app built 19:44 (vibex9 ~/agents/skasm-chain/target). rp126 (~/tmp/skasm/rp126, log
+  rp126.log): trimdrag, fillet, sk553, preach s6/s8/s12/s10-hov/s8-off, backwards short-hover, wakefirst a-i (scenarios
+  ~/agents/skasm-keep/wfsc). Clean -> land.sh from skasm-chain.
+- chaincorner: live2 3d266002 j0/j2/w5/k0/j0e ALL PERP (jump/rest not the factor). V seeds: ev1212 chain
+  (10,5)-(30,5)-(30,20) and d, both at +x. Asked live2 for e1 (ev1212 exact, now), e2 (a at +x), e3 (d off the Origin),
+  e4 (a mirrored). Jump-rule WIP in local ~/tmp/skasm/chain-wip (probably obsolete).
 - splhandle s103 (qa, green): the unselected tip dropped at (19,9) gets VERTICAL with its own spline end (20,0), live
   nothing: the arc_end/handle-tip rule in point_drop_target (~7321, live spline-image-1125 (3)): fit its reach.
 - came_from refit (checks preach-s10-hov s25 V, sk553 s25 V, trimdrag s87 V, fillet s67 V, preach s6-s12 PERP).
