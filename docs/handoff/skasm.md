@@ -5,9 +5,20 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 
 ## NOW
 
-### STATE 12-19 03:15 UTC (NEXT: rp107b (vperp s211 trace), rp108 (k4 chunk + vperp t1), rp109 (snapA k1 k2 k3 k3d) on
-    vibex9 (one binary: 804cc0dff3 + tangent run + k4 vertex); land the k4 commit if k4 s649 passes; tell qa when
-    04687541 lands (they queue arcs/arcs-sk/vperp); then hooksnap, dimdraw, emptyq5. Snapprio only as qa's chunks.)
+### STATE 12-19 06:05 UTC (NEXT: rp107c (vperp s211 trace: vibex9 ~/agents/skasm-keep/rp107, its .stderr, grep
+    "UI-SCRIPT step 2(09|11)"); k5 s559 + k3 s302 (TANGENT vs PARALLEL survive wake3: trace them as rp111 did k4); k4
+    reach decision from the lead; tell qa when 04687541 lands; then hooksnap, dimdraw, emptyq5.)
+- vibex9 ~/tmp is pruned (snapchunks vanished 04:xx): chunks + live takes now in ~/agents/skasm-keep/snapchunks (from
+  qa's suites zzzzzzzzzzzzzzzzzsnapA/B takes; ~/tmp/skasm/snapchunks is a symlink to it); vpcut in skasm-keep too.
+- rp108-111 (binary 804cc0dff3 + 04687541 + k4 vertex commit): k4 231/233 (was 227) first diff still s649; k6 s485
+  same (COINCIDENT vs MIDPOINT); k5 s559 TANGENT/PARALLEL (223/233); k1 s556 count 3/4 (215/231); k2 s284 x 32.18/30.58
+  (213/231); k3 s302 TANGENT/PARALLEL (169/184; qa had s392 before wake3: check); k3d t2 s104 x 15.08/14.04 (112/117);
+  vperp t1 216/421 s211 unchanged.
+- k4 s649/s647 (rp111 snap trace, vibex9 ~/tmp/skasm/rp111): start click pointer (1166,198) vp px, midpoint 2.5 px
+  off; block corner (40,30) at ~(1173.5,190.0) = box 8.0 px / 11 px Euclid at 0.0889 mm/px; plane_vertex_snap's box is
+  7.5 so model snap None. Live took the corner. One seed at the edge: DECISION asked of the lead (vertex reach 8 box?).
+  The `own` change (0607880637) is still right (live picks the corner with the pointer over the own line) but not
+  enough alone; held, not queued.
 - LANDED: aec09ebe (3ac45fd89e snapprio, 2d066d4618 glyph); ae7a366e (5e856df7de k4 s305, ed69f33144 patdir; close P2
   SKETCH-PATTERN-DIRECTION-ANCHOR once qa's patdir rescore passes); a8a3daab as 804cc0dff3 (vperp2 + wake3; qa told
   03:1x, rescoring vperp2/wake/wake2/wake3 + snapA on the first green with it).
