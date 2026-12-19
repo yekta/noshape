@@ -5,7 +5,7 @@ use noshape_model::configuration::ConfigValues;
 use noshape_model::display::{FeatureStatus, PlaneFrame};
 use noshape_model::params::{ParamValue, ParamValues};
 use noshape_model::partstudio::PartStudio;
-use noshape_model::reference::{DatumPlane, FeatureId, Reference};
+use noshape_model::reference::{DatumPlane, FeatureId, Inference, Reference};
 use noshape_model::regen::{RegenOptions, RegenResult, Regenerator};
 use noshape_model::sketch_feature::SketchData;
 use noshape_units::{ExprValue, UnitPrefs};
@@ -623,4 +623,32 @@ fn planes_on_a_block_lie_as_live() {
         }
     }
     assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
+/// Live (live2 hm1219-planesk s31): a Line angle plane on an "Edge point" alone fails (a point has no axis to turn
+/// about); with a line it builds.
+#[test]
+fn line_angle_on_an_edge_point_fails() {
+    let mut s = Studio::new();
+    block(&mut s);
+    let r = s.ok();
+    let v = |x: f64, y: f64, z: f64| DVec3::new(mm(x), mm(y), mm(z));
+    let edge = edge_between(&r, v(0.0, 0.0, 20.0), v(40.0, 0.0, 20.0));
+    let side = edge_between(&r, v(40.0, 0.0, 0.0), v(40.0, 0.0, 20.0));
+    let point = Reference::Implicit { on: Box::new(side), inference: Inference::Midpoint };
+    let mut add = |refs: Vec<Reference>| {
+        s.plane(move |p| {
+            p.set("cplaneType", en("LINE_ANGLE"));
+            p.set("entities", qs(refs));
+        })
+    };
+    let alone = add(vec![point.clone()]);
+    let with_edge = add(vec![edge, point]);
+    let r = s.regen();
+    let st = r.display.feature_state(alone).unwrap();
+    assert_eq!(
+        (st.status, st.message.as_deref(), st.faulty.clone()),
+        (FeatureStatus::Error, Some("Line-Angle plane requires a reference line and a point, plane, or axis."), vec!["entities".to_string()])
+    );
+    assert_eq!(r.display.feature_state(with_edge).unwrap().status, FeatureStatus::Ok);
 }

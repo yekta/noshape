@@ -4,7 +4,7 @@
 
 use crate::display::PlaneFrame;
 use crate::params::{ParamValue, ParamValues};
-use crate::reference::{DatumPlane, FeatureId, Reference};
+use crate::reference::{DatumPlane, FeatureId, Inference, Reference};
 use crate::regen::context::{Context, PlaneEntity};
 use crate::regen::eval::{EvalCtx, FResult, err_at};
 use glam::{DMat3, DMat4, DQuat, DVec2, DVec3};
@@ -106,6 +106,8 @@ enum Kind {
 fn kind(ctx: &Context, r: &Reference) -> Kind {
     match r {
         Reference::Vertex(_) | Reference::Origin | Reference::MeshPoint { .. } => Kind::Vertex,
+        // An "Edge point" is a point, not a mate connector with an axis (live2 hm1219-planesk: Line angle on one fails).
+        Reference::Implicit { on, inference: Inference::Midpoint } if matches!(**on, Reference::Edge(_)) => Kind::Vertex,
         Reference::MateConnector { .. } | Reference::Implicit { .. } => Kind::Connector,
         Reference::Edge(_) => Kind::Edge,
         Reference::Face(_) | Reference::Plane(_) | Reference::FeaturePlane(_) | Reference::ConstructionPlane { .. } | Reference::SketchRegion { .. } => Kind::Face,
