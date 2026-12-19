@@ -22,11 +22,15 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   not repeatable, left out) and hm1219-unwake QUEUED 8df3d93168 (c348; skasm k5 s559: walk-off wake survives plain/Shift start click, not Esc+undo+new l).
   qa told directly; skasm/psui via lead (>200k). unwake LANDED f126859d0b; unwake2 QUEUED dc51644c37 (c348 gen2.py/put2.py, 18 takes: only a Line
   tool end clears a wake (Esc, mod+z, tool switch); chains/clicks don't). skasm + qa told 11:3x.
-- NOW 12-19 17:2x (lead order): QUEUED sktools3 202cb0bb24, transform3 5f6f4a0d (typed sketch Transform pending until the Sketch OK, Escape
-  discards; c357), patseed 200ff10d + d1-d3 c31e0f74 (c358; L4 long-drag split noted as lane-dependent, lead: don't chase). wakefirst DONE:
-  32 takes QUEUED 2cc2df6779 (c356/put.json): woken = b,c,h (line 1 10 mm), not = a,f,g,i,g2,f3,i2 (15 mm; g2/f3/i2 on the exact row) ->
-  sent to the lead 17:2x for skasm. NEXT: sktools4: --v DONE 18:56 (13/13 valid, sum3.py), t1/t2 RUNNING since
-  18:4x (units l24-pp-s4t2/4, c350/t-2.txt t-4.txt, ~13 min/take): compare t1=t2, write c350/put.json, land, report to the lead, relay. L2 relogin2.sh if 401.
+- NOW 12-19 22:48: QUEUED today: sktools3 202cb0bb24, transform3 5f6f4a0d, patseed 200ff10d + c31e0f74, wakefirst 2cc2df6779,
+  chaincorner j0/j2/w5/k0/j0e 3d266002 + e1-e4 44b42f29 + f1-f4/narrow w63,w66,p26,p34 78c6e9a9 (PERP only corner at -x AND line 1
+  rightward; runner ignores hover ms, zero-distance pointermoves reach the page ~250 ms before every press; c359/c361), hovcomb354 a-c
+  09492b67 (c360), boxhist n0/n1/n2/p7 28a85e41 (c362: KEEP if P7 selected before the box, CLEAR if the box added it). All reported.
+  RUNNING: sktools4 t1/t2 remainder (19 takes, units l24-pp-cf2/4 -> lists c350/t-2r4.txt t-4r4.txt; wait c350/wt.sh). --v 13/13 valid.
+  Then: compare t1=t2 (c349/sum3.py per take), RETAKE dimpc--t1 and fix--t2 if bad (a stray e1 run hit both lanes ~19:45 for 9 s),
+  write c350/put.json, land, report to the lead, relay skasm/psui/qa. NEXT queued after: boxhist pp1/pp2 (pointpick's steps, 1 vs 2
+  no-op empty clicks before the box; units l24-pp-pp2/4 wait on cf; c362/gen2.py): report KEEP/CLEAR to psui via the lead (lead 22:4x: after sktools4).
+  Preempt pattern: c359/pre*.sh (wait one take, stop OWN unit, run list, rebuild remainder). L2 relogin2.sh if 401.
 - DONE 12-19 07:1x (lead: hm1219-sktools, user sketching): 16 takes trim/trimdrag/extend/extend2/extend3/fillet/offset/mirror t1/t2 QUEUED 102d9e5a (t1=t2;
   c346 gensk/genb/genc.py, sumsk.py (geometry from skall: state.sketch lags one action), put.py). Extend = 2 clicks (pick, then the end moves to the 2nd click's
   projection; snaps + COINCIDENT on a curve). Drag-trim trims all crossed. Fillet: corner lights 7-10 px; LENGTH dim on a filleted side -> DISTANCE. Offset 5 mm below, no flip.
