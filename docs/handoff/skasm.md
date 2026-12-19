@@ -5,8 +5,8 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 
 ## NOW
 
-### STATE 12-19 07:40 UTC (newest; supersedes the 06:05 block below where they differ)
-- LANDED: tangent run as ef0a845f4d (qa told 07:0x: queue arcs, arcs-sk, vperp).
+### STATE 12-19 07:11 UTC (newest; supersedes the 06:05 block below where they differ)
+- LANDED: tangent run as ef0a845f4d (qa told: queue arcs, arcs-sk, vperp).
 - skasm-mac stack (not queued): 04687541c8 (= ef0a845f4d, rebase drops it), 0607880637 (own-line model corner,
   HELD), dbd248d55b (RUNNER: ui_script `whole` snapped to live's `at` which already holds `dpx`, then `locate` added
   dpx again: |dpx| <= 1.5 px doubled; k4 s647 + k2 s284 were this, not the vertex box), 7cc1f8ffd7 (circle rim
@@ -25,7 +25,7 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   rp113 (chained after rp112: patdir-2, dimdraw t1, k2 with SNAP_TRACE + DUMP, ~/tmp/skasm/rp113) traces it.
 - dimdraw s76 (blocks psui's dimdraw): live TANGENT is to the block's x=0 edge extension (r 9.913 = |cx|), the
   pointer 7 px left of it; hms1215's 7 px-right case says not. 7cc1f8ffd7 fixes; rp113 confirms.
-- Queue after: hooksnap s126 (qa 07:3x: third Point click snaps onto earlier points, live free), live2
+- Queue after: hooksnap s126 (qa: third Point click snaps onto earlier points, live free), live2
   hm1219-sktools rows (trim, extend, fillet, offset, mirror; relay newest skasm section), vperp s211 (rp107c),
   dimdraw2 checks, emptyq5 sketch rows.
 
