@@ -1130,7 +1130,7 @@ pub struct SketchEditor {
     /// Curves the cursor passed over while drawing, and points it rested on (wake-up inferences).
     pub woken: Vec<EntityId>,
     /// The curves among [`Self::woken`]: a hovered line stays woken when the tool goes off and on (live2 06d42861cf
-    /// ev1213-sketch-backwards-3deg-hover-then-tool-off-and-on), its points don't.
+    /// ev1213-sketch-backwards-3deg-hover-then-tool-off-and-on), its points don't, nor a line the pointer is off.
     woken_curves: Vec<EntityId>,
     /// The next click doesn't snap onto existing points (the agent API's `apart`: the parity translator draws an end live
     /// keeps apart from a point it lies on, only coincident with a curve).
@@ -2258,6 +2258,13 @@ impl SketchEditor {
         self.otf_typing = false;
         // (Ending a line keeps no woken point for the next: live2 ev1213-sketch-strokes-*, ae84c8d6db, e144ee5ae2; a
         // hovered line stays woken, 06d42861cf.)
+        // (Ending the tool keeps only the line under the pointer: live2 hm1219-unwake2 esc1, esc2, toolsw, undo, chain,
+        // a line woken by the walk off its end, then Escape, a tool switch or undo away from it, gives no PARALLEL;
+        // chain3, the next chain's clicks, keeps it.)
+        if previous != Tool::Select && self.tool != previous {
+            let hovered = self.hover;
+            self.woken_curves.retain(|e| hovered == Some(*e));
+        }
         let curves = &self.woken_curves;
         self.woken.retain(|e| curves.contains(e));
         self.woken_mids.clear();
@@ -15388,6 +15395,55 @@ mod tests {
                     assert!(point_pairs.is_empty(), "construction {construction}, {mode}, {off_px} px, above the end {above_end}: {point_pairs:?}");
                 }
             }
+        }
+    }
+
+    /// Live2 hm1219-unwake2 (Top, 3.6 px/mm): line A (20, -12)-(28, -18), another line, Escape twice, `l`; a rest on A's
+    /// end and a walk off it to (10, 10) wake A: the line from there to (35.2, -8.9) is PARALLEL to it (ctrl). Escape and
+    /// `l` (esc1) or another tool and `l` (toolsw) after the walk clear it. (The walk here leaves A's middle, which wakes
+    /// it here as the walk off its end does in the takes.)
+    #[test]
+    fn a_line_woken_by_a_walk_off_it_doesnt_outlast_the_tool() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let wpp = 1e-3 / 3.617;
+        let walk = |ed: &mut SketchEditor, d: &mut SketchData, p: DVec2| {
+            let from = ed.cursor.unwrap_or(p);
+            let n = ((p - from).length() / (10.0 * ed.world_per_px)).ceil().max(1.0);
+            for k in 1..=n as u32 {
+                let q = from + (p - from) * (f64::from(k) / n);
+                ed.pointer_move(d, q, false, false);
+                ed.hover = d.sketch.pick(q, ed.world_per_px * 4.0);
+            }
+        };
+        for (case, parallel) in [("ctrl", true), ("esc1", false), ("toolsw", false)] {
+            let (mut ed, mut d) = editor(Tool::Line);
+            ed.world_per_px = wpp;
+            ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+            click(&mut ed, &mut d, mm(20.0, -12.0));
+            click(&mut ed, &mut d, mm(28.0, -18.0));
+            let a = d.sketch.entities().find(|e| d.sketch.curve(e.id).is_some()).map(|e| e.id).expect("line A");
+            ed.cancel();
+            ed.set_tool(Tool::Line);
+            click(&mut ed, &mut d, mm(-30.0, 20.0));
+            click(&mut ed, &mut d, mm(-15.0, 28.0));
+            ed.cancel();
+            ed.set_tool(Tool::Line);
+            ed.pointer_move(&mut d, mm(24.0, -15.0), false, false);
+            ed.hover = d.sketch.pick(mm(24.0, -15.0), wpp * 4.0);
+            walk(&mut ed, &mut d, mm(10.0, 10.0));
+            match case {
+                "esc1" => _ = ed.cancel(),
+                "toolsw" => ed.set_tool(Tool::Circle),
+                _ => {}
+            }
+            if ed.tool != Tool::Line {
+                ed.set_tool(Tool::Line);
+            }
+            click(&mut ed, &mut d, mm(10.0, 10.0));
+            walk(&mut ed, &mut d, mm(35.2, -8.9));
+            click(&mut ed, &mut d, mm(35.2, -8.9));
+            let got = d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Parallel { a: x, b: y } if x == a || y == a));
+            assert_eq!(got, parallel, "{case}: PARALLEL to A");
         }
     }
 
