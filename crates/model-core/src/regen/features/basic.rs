@@ -117,7 +117,11 @@ pub fn boolean(ev: &mut EvalCtx) -> FResult<()> {
             if let Some(saved) = kept
                 && ev.ctx.bodies.len() < before
             {
-                let made: Vec<NamedShape> = ev.ctx.bodies.iter().filter(|b| !saved.iter().any(|s| std::sync::Arc::ptr_eq(s, b))).map(|b| NamedShape { shape: b.shape.clone(), names: b.shape_names() }).collect();
+                // (The pieces that hold two or more of the parts: a part apart from the rest comes back alone, kept as it
+                // was and not copied (live bu486-union-apart-l: 5 parts, the 4 tools and the touching pair's union).)
+                let roots: Vec<std::collections::HashSet<_>> = inputs.iter().map(|b| b.faces.iter().map(|n| n.root()).collect()).collect();
+                let merged = |b: &crate::regen::context::Body| roots.iter().filter(|r| b.faces.iter().any(|n| r.contains(n.root()))).count() >= 2;
+                let made: Vec<NamedShape> = ev.ctx.bodies.iter().filter(|b| !saved.iter().any(|s| std::sync::Arc::ptr_eq(s, b)) && merged(b)).map(|b| NamedShape { shape: b.shape.clone(), names: b.shape_names() }).collect();
                 let kind = picked.first().and_then(|&i| saved.get(i)).map_or(crate::display::BodyKind::Solid, |b| b.kind);
                 ev.ctx.bodies = saved;
                 for (i, m) in made.into_iter().enumerate() {

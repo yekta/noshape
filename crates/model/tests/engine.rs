@@ -2195,6 +2195,19 @@ fn union_keep_tools_makes_a_new_part() {
     assert!(ps.iter().any(|p| (p.2 - 9178.097245).abs() < 1e-4), "the union stays: {ps:?}");
 }
 
+/// Union with ☑ Keep tools of parts some apart (live bu486-union-apart-l: four parts, two touching, five after it): the
+/// touching ones' union is the one new part; a part apart from the rest isn't copied.
+#[test]
+fn union_keep_tools_copies_no_part_apart() {
+    let (mut t, [p1, p2, p3]) = qa5_bool();
+    let before = parts(&t.ok());
+    t.add("booleanBodies", &[("operationType", en("UNION")), ("tools", q(vec![Reference::Body(p1), Reference::Body(p2), Reference::Body(p3)])), ("keepTools", b(true))]);
+    let ps = parts(&t.ok());
+    assert_eq!(ps.len(), 4, "{ps:?}");
+    assert_eq!(ps[..3], before[..], "the tools stay: {ps:?}");
+    assert!((ps[3].2 - 9178.097245).abs() < 1e-4, "{ps:?}");
+}
+
 /// Intersect of two parts that don't touch (Part 1 and Part 3): with ☑ Keep tools nothing changes (qa5 INT2);
 /// without it both parts go, with no message (live errors-1123 intersect-no-overlap).
 #[test]
