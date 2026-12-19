@@ -1,11 +1,20 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-19 20:15 UTC. Read docs/DECISIONS.md
+Updated 2026-12-19 21:34 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 12-19 20:15 UTC (newest)
+### STATE 12-19 21:34 UTC (newest)
+- NEXT (lead 21:4x, live2 78c6e9a9; rows in the relay file "21:4x live2 -> skasm"): REFIT skasm-chain BEFORE landing:
+  (1) START_WOKE_KEEP_PX 65 -> 67 (w63, w66 woken; f/g/i 68 sleep: bracket 66-68); fix its doc + test doc ("68 px").
+  (2) CAME_FROM_MAX_DEG 30 -> 24 (preach s12 22 deg PERP; p26, p34 V: bracket 22-26); doc names preach s12 + p26.
+  (3) chaincorner: PERP only when the corner is at -x AND line 1 runs rightward (a-c); leftward at -x (f2) or any +x
+  (e1-e4, d, ev1212) VERTICAL; height / Origin distance irrelevant. Fit in inference.rs's chain rule (square_near
+  "From its end (a chain)"): far end (line 1's start) x < corner x < 0 -> PERP; test rows a-c, d, e1-e4, f1-f4. The
+  5 older tests (all at +x) should stay green; old jump-rule WIP (~/tmp/skasm/chain-wip) obsolete.
+  Then scene + sketch tests, clippy, rebuild app, replay chaincorner a-d/e/f + rp126 set, land.sh from skasm-chain.
+- rp126 results (chain branch, 64 px/30 deg build): read ~/tmp/skasm/rp126/run-*.log on vibex9 (first diff line each).
 - QUEUED 02004bfe (skasm-mac: hooksnap s126, second-line VERTICAL, unwake; 5ec9c56f1b dropped) and 99a3f69b (skasm-trim:
   trim s196, an unused `l2` fixed). trimdrag s87, fillet s67, backwards short-hover s18 fail identically on green
   (rp125g): not regressions. qa told to rerun hooksnap, extend/extend2, unwake2, trim after the land.
