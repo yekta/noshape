@@ -35,12 +35,9 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
 - DONE 12-18 22h: hm1218-wake2 + hm1218-wake3 QUEUED 16dbf038 (t1=t2; c338 put2.json, c340 gen/put; 9694252e on main; qa + lead told, skasm >200k via lead).
   A line wakes for PARALLEL only when the pointer moves ALONG it while over it (walk off end/mid at 21 deg, 3.5 mm along then jump); rests, 4-move
   approach + rest, end rest + jump, crossing or leaving at right angles: no PARALLEL. 
-- IN FLIGHT 12-19 01h (lead: user areas): hm1219-dimdraw QUEUED 53c5252f (c342 gen.py/sum.py/pix.py; circle pick missed: circle snapped r 9.913;
-  arc then its endpoint = 'A dimension cannot be added between a curve and one of its points.'); hm1219-hooksnap QUEUED 736da602 (c343 gen/sum;
-  setup snapped: eye r 5.232/9.087, slot r10, points onto the slot cap; drags k-n started off the snapped points: read skall if asked).
-  RUNNING units l24-dimdraw2-2/-4 (c342/gen2.py: circle on-edge pick + its right-click menu, arc length end,end,arc, arc+endpoint exact):
-  when done check fails (sum.py-style), put.json (write the Live text), land, then tell skasm + qa (+ psui via the lead if >200k).
-  Told: skasm + qa (dimdraw + hooksnap); psui >200k -> via lead.
+- DONE 12-19 01h (lead: user areas): hm1219-dimdraw QUEUED 53c5252f, hm1219-hooksnap QUEUED 736da602, hm1219-dimdraw2 QUEUED 90150a70
+  (c342 gen.py/gen2.py/sum.py/pix.py, c343 gen/sum; circle = DIAMETER, menu has no r/d switch; arc length = end,end,arc; arc+endpoint error;
+  hooksnap setup snapped (eye r 5.232, slot r10, points onto the cap); drags k-n started off the snapped points). skasm + qa told, psui via lead.
 - DONE 12-19 00h (lead: what blocks the others in live): psui only Make transparent -> hm1218-transp-{a,b,c} t1/t2 QUEUED 8b51ca62
   (c341: gen.py/sum.py/put.json; dialog never closes by itself, Escape closes; view-cube click keeps it, one Escape closes menu+dialog;
   hovcomb-ps s262 close = recorder's click-ok fallback (view-cube click + Escape)); psui told + agreed, qa via lead (>200k).
