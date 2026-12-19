@@ -18,6 +18,9 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   Chamfer 3 134 / 134 / 244 ms (+110, +82%); Fillet 8 6 / 5 / 57 ms (+51, a note: under 0.1 s); total 9808 / 9748 / 9930 ms. Same on
   804cc0dff3, 7617d940a1 and the 05:00 candidate abceeae0e0 (Chamfer 3 243 ms). The Chamfer runs the new check before its round or the
   check repeats work; Shells unchanged.
+  qa 06:1x, same commit, the 05:00 cut's speed hold (cut skipped): cli-suppress-segv 1.18 -> 3.54 s vs v0.4.104 (ymini2, alternating
+  median of 5); on ymini (log compat/bissupp.log) Fillet 5 38 ms on 263615d0bb -> 2401 ms on 1d20689cbf (total 1102 -> 3480 ms vs
+  v0.4.103). Fillet 5 is Error 'Unfilleted edge overlapped by fillet.' before and after: the time goes to a failing Fillet.
 
 ## qa 12-18 19:3x: each tab keeps its own undo/redo in live; ours loses the Variable Studio's redo after a Part Studio edit (hm1218-vars-a); owner psui
 - [ ] P2 **UNDO-PER-TAB-VARS (psui)** (qa; live2 takes d55dc3554a, green f1e5316ee5, unit qa-uis-zzzzzzzzvarsA, vars a-c 2/6, 600/770;
