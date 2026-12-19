@@ -2,32 +2,33 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-19 19:5x UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-19 20:2x UTC.
 
-## RESUME HERE (12-19 19:3x UTC)
-- sb3 stack QUEUED 19:34 as 70999930 (bool-ffs, 2 commits rebased on main; 05:00 cut). Gate f24a82e4c rc 3 knurl-only:
-  replays 4906 -> 4906 taken, differing 71 -> 71; model suite 164 -> 164; saved docs unchanged; shells built only
-  on the branch 1b21da33 2286404a df69bc43, now as OCCT's 99b55ec9 abf39e20 e1140496; 21497e46 main 10325 ms, branch
-  10184 ms (lead's sb2 check: no slowdown). Once it lands: remove worktree bool-ffs, vibe2 ~/agents/bool-ffs.
-  Removed: vibe2 ~/agents/bool-ffs-gate, local bool-ffs-gate (19:3x).
-- Windows P0 LANDED 6d12110b56 (worktree bool-win2 removed); the lead runs CI and reports Windows. If still red: look
-  at the fuzzy cut there (test cut_again_tests::a_cut_leaving_edges_on_3_faces_...).
+## RESUME HERE (12-19 20:2x UTC)
+- sb3 stack LANDED (27f6f3f2b5, 91c85390f4); bool-ffs + vibe2 copies removed. Windows P0 LANDED 6d12110b56.
+- GATE RUNNING: bool-clip 8d42f1bc89 (rebased on main 0ad6468ed), unit bool-gate-clip (vibe2, started 20:19, waited
+  for another gate), /root/bool-scratch/gate-clip.out ("== GATE DONE rc N"; knurl-only rc 3 = pass). gate-v4.sh takes
+  the WORKTREE NAME (bool-clip), not a path. Clean -> land.sh unit, report, then the torus stages.
 - READY, NOT QUEUED: bool-clip b8d7c7cbbf (on the sb3 stack f24a82e4c1): clip_behind_openings skips a slab whose
   tight box in the opening plane's frame is in front of it (> -1e-6 (1 + size)). 26e07a19: one torus slab's OCCT cut
   took 20 s, changed nothing; Shell 32 -> 10.5 s, live's 27430.013 mm3 38 f. Corpus vs the stack (vibex9 ~/tmp/bool/
   {ffsb,clip}/cases.txt): 210/211 identical, 26e07a19 err (took too long) -> ok as live. 53 shell T1s, g++-13 rc 0.
   NEXT once 70999930 lands: rebase on main, its own gate (lead 18:1x), then land.
-- NOW (lead 12-19 19:5x, outranks EXACT-T): OUR BOOLEAN LEARNS TORI, staged like the Shell builder; each stage
-  the full gate at 0 OCCT differences (corpus + parity56); report blockers if stage 1 needs more than ~a day.
-  1. torus-plane and torus-cylinder intersections, axes coaxial or perpendicular (all else declined);
-  2. fusing torus slabs;
-  3. 26e07a19's speed (10.5 s on bool-clip = OCCT's one fuse of its 73 slabs 8.3 s, ours declining on the torus
-     slabs in 0.7 s; live 14 ms).
-  Why not quadrics: 26e07a19's torus top circle (r 18 mm on the ceiling z=18, torus at 20 -20 8, R 18 r 10) kisses
-  the wall line y=-38 at a vertex between two zero-angle cusp faces (6, 22); offset 1 mm the wall goes to y=-39, the
-  circle stays r 18: the cusps open, the faces merge, the vertex goes: a topology change quadrics can't follow.
-  bool-exactt 2d2078cbc4: the tangent circle's plane moved with the offset + an on-circle Newton (sound, unproven on
-  the corpus) and an X vertex print.
+- NOW (lead 12-19 19:5x, outranks EXACT-T): OUR BOOLEAN AND TORI, staged; each stage the full gate at 0 OCCT
+  differences (corpus + parity56); report blockers if stage 1 needs more than ~a day. Stages (lead): 1. torus-plane /
+  torus-cylinder (coaxial or perpendicular), 2. torus slabs' fuse, 3. 26e07a19's speed.
+  FOUND (20:2x): ours does NOT decline 26e07a19's 73-slab fuse for tori (they are free-form already, marched): it
+  builds it and declines "a non-manifold result" (0.7 s), then OCCT's one fuse 6.4-8.3 s. Cause 1 (FIXED in WIP): ring
+  slab 16's bore (cylinder r 6, z 8-9, at 20 20) 10 um off torus slab 14's corner (torus R 18 r 12 at 20 20 8 meeting
+  its y=20 cap), its point (26 20 8.5) taken In: ray_state dropped the crossing within the band (2e-5) because the
+  point is on that face's trim edge. Fix: such a point -> Decline("a piece's point on another solid's face") so the
+  fallbacks (tangent_side, lies_on, sloped_side) decide; plus exact ray-torus hits (free::torus_ray_hits, quartic,
+  angles wrapped to the face's turn). Cause 2 (NEXT): 41.7 um slivers at x 0..0.0417, y +-28/29, z 1/19 (quadrics'
+  "one tangent edge" corners), faces 198/208/251/306/309/312/316/378/381/384/388 (X nm1). WIP bool-exactt 83c030958e
+  (X_NM probes in boolean.rs: nm1/nm2/nm3, X piece, X argface, X state, X ray: strip before landing; .xt.sh exports
+  X_NM). Each fix needs the whole corpus (svall.sh) + the gate: the edge-point decline changes a general path.
+  Why not quadrics: 26e07a19's torus top circle kisses the wall line at a vertex between two cusp faces; offset, the
+  cusps open (topology change). bool-exactt 2d2078cbc4: tangent circle's plane moved with the offset + on-circle Newton.
 - EXACT-T containment (bool-exactt 5e9266dc01, opt-in X_DEDUPE): EXACT now (points only rule a tool out; cut by the
   bigger tools, in if what's left is films under 1e-3 t thick). 08f5: the same 11 of 34 dropped (the sampling was
   right there), union 9021.15, common 9020.3 invalid (live 9015.733): still fails. 26e07a19: only 4 of 73 truly in,
@@ -49,7 +50,7 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-19 19:5x UT
   X_ALL, X_PAIRS, X_FUZZY, X_GLUE); .xt.sh "<cases>" "<grow|->" [-n] [occt] (vibex9 ~/tmp/bool/xt). NEXT: a sound
   containment test (or fix the union: one fuse of the kept tools in good order gave 9022.01 + a -0.03 sliver), or
   quadrics taking coincident offsets (fails 08f5 "the wall is invalid" at 59.5 0 10.25).
-- Worktrees: bool-exactt (WIP), bool-ffs (queued), bool-clip (ready), bool-sb3, bool-handoff; branches bool-win2/bool-winfix stale. Removed
+- Worktrees: bool-exactt (WIP), bool-clip (gating), bool-sb3, bool-handoff; branches bool-win2/bool-winfix stale. Removed
   16:3x (lead, disk 83%): bool-slabg(-gate), bool-walls, bool-ring, bool-mt, bool-batch (their dot-scripts gone).
 - G++-13 RULE (lead 06:3x): compile kernel with g++-13 before EVERY land with C++ (vibex9 via rb.sh
   ~/agents/bool-keep/gcc13-sp.sh, own target deleted after).
