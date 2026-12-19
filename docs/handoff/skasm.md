@@ -16,7 +16,9 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   vperp t1 216/421 s211 unchanged.
 - k4 s649/s647 (rp111 snap trace, vibex9 ~/tmp/skasm/rp111): start click pointer (1166,198) vp px, midpoint 2.5 px
   off; block corner (40,30) at ~(1173.5,190.0) = box 8.0 px / 11 px Euclid at 0.0889 mm/px; plane_vertex_snap's box is
-  7.5 so model snap None. Live took the corner. One seed at the edge: DECISION asked of the lead (vertex reach 8 box?).
+  7.5 so model snap None. Live took the corner. LEAD 06:1x: set the vertex box from live2 hm1219-pointpick seed B (on
+  main 0563df9e1c; model corners in sketch mode; texts in c344/put.json; sketch points measured ~8-9 px straight on,
+  10-11 px diagonal); ask live2 for a corner-reach capture only if seed B lacks model vertices from several directions.
   The `own` change (0607880637) is still right (live picks the corner with the pointer over the own line) but not
   enough alone; held, not queued.
 - LANDED: aec09ebe (3ac45fd89e snapprio, 2d066d4618 glyph); ae7a366e (5e856df7de k4 s305, ed69f33144 patdir; close P2
