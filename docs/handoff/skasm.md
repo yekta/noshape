@@ -30,6 +30,9 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   unless the chain's first point is ON the Origin (d: VERTICAL). Level and direction don't matter; line 3 is always
   HORIZONTAL. That explains offset/mirror s18 PERP vs our VERTICAL: fit our normal-view corner rule to it (the 20 VERTICAL
   corners from chainmine.py should all start on the Origin; check). snapk2 retake with infread queued after psui's boxclick.
+- qa arcs2 on 3349e80f88 (1502/2038, takes /root/qa-scratch/suites/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzarcs2/): arcs and
+  arcs-sk pass s78, next s235 (after Esc + 4-notch zoom out, drag sketch (20,10)->(24,10) over 20 moves: live keeps
+  geometry[0] start x 30, ours moves it to 35.04; arcs 267/315, arcs-sk 268/283). vperp s211 VERTICAL/PERP (known).
 - Next: k1 s556 (snapchunks k1: no ours run yet; live s552 shows arcs + line, COINCIDENT/TANGENT), k3d t2 s104, then as below.
 
 ### STATE 12-19 11:49 UTC (newest; supersedes the blocks below where they differ)
