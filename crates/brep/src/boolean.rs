@@ -5109,11 +5109,20 @@ impl Ctx<'_> {
                         if !free::ray_meets(p, r, g.lo, g.hi) {
                             continue;
                         }
-                        let mut raw = free::ray_hits(ns, g.patches.get_or_init(|| free::cached_grouped(g)), g.uvbox, p, r);
+                        // (A torus exactly; any other by its patches.)
+                        let torus = match **ns {
+                            crate::freeform::FreeSurface::Torus { o, x, y, z, major, minor } => Some((o, x, y, z, major, minor)),
+                            _ => None,
+                        };
+                        let mut raw = match &torus {
+                            Some(tr) => free::torus_ray_hits(tr, g.uvbox, p, r).into_iter().filter(|&(_, t)| boxes_meet(p + r * t, p + r * t, g.lo, g.hi, GREY * tol)).collect(),
+                            None => free::ray_hits(ns, g.patches.get_or_init(|| free::cached_grouped(g)), g.uvbox, p, r),
+                        };
                         // (Every crossing behind the point, the point within the face's box: Newton's from its own place
                         // on the face too (a chamfer tool's strip 6 um off a spline face, the crossing 31 um ahead
                         // missed for one 1.8 mm behind, the strip taken as inside: c2-impeller-loft).)
-                        if !raw.is_empty()
+                        if torus.is_none()
+                            && !raw.is_empty()
                             && raw.iter().all(|h| h.1 < 0.0)
                             && boxes_meet(p, p, g.lo, g.hi, tol)
                             && let Some(h) = free::ray_hit_near(ns, g.uvbox, p, r, g.uv_of(p))
@@ -5149,8 +5158,14 @@ impl Ctx<'_> {
                     }
                     // (Within the tolerance: on the face. Past it, within the grey band, a crossing as any other: a sheet
                     // metal part's flange 20 um off a tool's face (tolerance 1e-5) declined, OCCT keeping them apart.)
+                    if t.abs() <= tol && std::env::var_os("X_NM").is_some() && (p - DVec3::new(0.026, 0.020, 0.0085)).length() < 1e-7 && self.solids[s].arg == 14 {
+                        eprintln!("X ray {r:.3} face {f} t {:.5} mm within tol {:.3e}: dist {:.3e} inside {}", t * 1e3, tol, distance_with(g.to2(p), gb, gs), inside_with(g.to2(p), gb, gs));
+                    }
                     if t.abs() <= tol {
-                        if distance_with(g.to2(p), gb, gs) > tol && inside_with(g.to2(p), gb, gs) {
+                        // (Or on its boundary within the tolerance: no ray says which side (26e07a19's ring slab's bore
+                        // 10 um off a torus slab's corner edge, every ray through that edge, one crossing dropped).)
+                        let d = distance_with(g.to2(p), gb, gs);
+                        if d <= tol || inside_with(g.to2(p), gb, gs) {
                             return Err(Decline("a piece's point on another solid's face"));
                         }
                         continue;
@@ -5162,6 +5177,9 @@ impl Ctx<'_> {
                     let q = std::iter::once(q0).chain(turns.iter().flat_map(|&d| [q0 + d, q0 - d])).find(|&q| inside_with(q, gb, gs)).unwrap_or(q0);
                     if distance_with(q, gb, gs) <= GREY * tol {
                         continue 'dirs;
+                    }
+                    if std::env::var_os("X_NM").is_some() && (p - DVec3::new(0.026, 0.020, 0.0085)).length() < 1e-7 && self.solids[s].arg == 14 {
+                        eprintln!("X ray {r:.3} face {f} t {:.5} mm q {q:.4} inside {} dist {:.3e}", t * 1e3, inside_with(q, gb, gs), distance_with(q, gb, gs));
                     }
                     if inside_with(q, gb, gs) {
                         odd = !odd;
@@ -5175,6 +5193,9 @@ impl Ctx<'_> {
             // count and the nearest crossing's side disagree; another ray.)
             if nearest.is_some_and(|(_, f, q)| (self.normal_at(f, q).dot(r) > 0.0) != odd) {
                 continue 'dirs;
+            }
+            if std::env::var_os("X_NM").is_some() && (p - DVec3::new(0.026, 0.020, 0.0085)).length() < 1e-7 && self.solids[s].arg == 14 {
+                eprintln!("X ray {r:.3} odd {odd}");
             }
             return Ok(if odd { State::In } else { State::Out });
         }
@@ -8131,6 +8152,10 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
                 _ => None,
             },
         };
+        if std::env::var_os("X_NM").is_some() && [111, 114, 115].contains(&pieces[pi].face) {
+            let p = pieces[pi].inside * 1e3;
+            eprintln!("X state piece {pi} face {} inside {p:.4} keep {:?} states {:?} ons {:?}", pieces[pi].face, keep[pi], states.iter().map(|&(t, st)| (cx.solids[t].arg, st)).collect::<Vec<_>>(), ons.iter().map(|&(t, st)| (cx.solids[t].arg, st)).collect::<Vec<_>>());
+        }
     }
     // Coincident pieces: each goes to the first argument's (each has one, split the same way).
     let mut by_key: HashMap<Vec<usize>, (usize, usize)> = HashMap::default();
@@ -8212,6 +8237,32 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
     }
     // (A cone's apex is used once; a sheet's edges any way.)
     if !sheets && uses.iter().any(|(&s, u)| !matches!(sedges[s].seg.g, Geo::Apex { .. }) && (u[0] != u[1] || u[0] == 0)) {
+        if std::env::var_os("X_NM").is_some() {
+            for (&s, u) in uses.iter().filter(|(s, u)| !matches!(sedges[**s].seg.g, Geo::Apex { .. }) && (u[0] != u[1] || u[0] == 0)) {
+                let (a, b) = (cx.p(sedges[s].seg.v[0]) * 1e3, cx.p(sedges[s].seg.v[1]) * 1e3);
+                let fs: Vec<u32> = kept.iter().filter(|&&p| pieces[p].loops.iter().flatten().any(|x| x.0 == s)).map(|&p| pieces[p].face as u32).collect();
+                eprintln!("X nm1 uses {u:?} from {a:.4} to {b:.4} faces {fs:?} geo {:?}", std::mem::discriminant(&sedges[s].seg.g));
+                for &f in &fs {
+                    let g = &cx.faces[f as usize];
+                    eprintln!("X   face {f} arg {} index {} {:?} box {:.4} {:.4}", g.arg, g.index, args[g.arg as usize].faces[g.index as usize].surface, g.lo * 1e3, g.hi * 1e3);
+                }
+            }
+        }
+        if std::env::var_os("X_NM").is_some() {
+            for g in cx.faces.iter().filter(|g| (14..=16).contains(&g.arg)) {
+                eprintln!("X argface {} {} uvbox {:?} box {:.4} {:.4} {:?}", g.arg, g.index, g.uvbox, g.lo * 1e3, g.hi * 1e3, args[g.arg as usize].faces[g.index as usize].surface);
+            }
+            let near = |q: DVec3| ((q.x - 0.020).hypot(q.y - 0.020) - 0.006).abs() < 1e-6 && (q.z > 0.0079 && q.z < 0.0091);
+            for (pi, pc) in pieces.iter().enumerate() {
+                let on: Vec<(usize, bool)> = pc.loops.iter().flatten().copied().filter(|&(s, _)| near(cx.p(sedges[s].seg.v[0])) && near(cx.p(sedges[s].seg.v[1]))).collect();
+                if on.is_empty() {
+                    continue;
+                }
+                let g = &cx.faces[pc.face];
+                let ends: Vec<String> = on.iter().map(|&(s, r)| format!("s{s}{} {:.3}->{:.3}", if r { "r" } else { "" }, cx.p(sedges[s].seg.v[0]) * 1e3, cx.p(sedges[s].seg.v[1]) * 1e3)).collect();
+                eprintln!("X piece {pi} face {} arg {} index {} keep {:?} inner {:?} {:?} edges {:?}", pc.face, g.arg, g.index, keep[pi], pc.inner, args[g.arg as usize].faces[g.index as usize].surface, ends);
+            }
+        }
         return Err(Decline("a non-manifold result"));
     }
     // Seams: an edge one face uses both ways; any other edge two faces once each, or four where two solids touch
@@ -8230,6 +8281,10 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
         let one = |e: usize| shared.edge((cx.edges[e].arg, cx.edges[e].index));
         let whole_pair = o.iter().map(|&e| cx.edges[e].arg).collect::<HashSet<u32>>().len() > 1 && o.iter().all(|&e| edge_pieces[e].len() == 1) && !o.iter().all(|&e| one(e) == one(o[0]));
         let Some(pairs) = (users.len() == 4 && u[0] == 2 && !whole_pair).then(|| across_material(&cx, &sedges[s].seg, s, &users, &pieces, &keep)).flatten() else {
+            if std::env::var_os("X_NM").is_some() {
+                let (a, b) = (cx.p(sedges[s].seg.v[0]) * 1e3, cx.p(sedges[s].seg.v[1]) * 1e3);
+                eprintln!("X nm2 uses {u:?} users {} whole_pair {whole_pair} from {a:.4} to {b:.4} faces {:?}", users.len(), users.iter().map(|&p| pieces[p].face).collect::<Vec<_>>());
+            }
             return Err(Decline("a non-manifold result"));
         };
         touching.extend(pairs);
@@ -8273,6 +8328,9 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
         faces.sort_unstable();
         let inside_two = faces[0] == faces[1] && faces[2] == faces[3];
         if inside_two && shell(two[0][0], &mut comp) == shell(two[1][0], &mut comp) {
+            if std::env::var_os("X_NM").is_some() {
+                eprintln!("X nm3 faces {faces:?}");
+            }
             return Err(Decline("a non-manifold result"));
         }
     }
