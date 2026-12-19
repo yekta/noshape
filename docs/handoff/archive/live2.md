@@ -306,3 +306,6 @@ Lead order 00:3x: don't wait. Use the UI or REST GET/POST (no FS) and ping every
 - DONE 12-18 19h: hm1218-boxwin t1/t2 QUEUED 34eb2b88 + boxwin-corner t1/t2 QUEUED ae7f9dea (psui told; c335 gen.py/gencorner.py/sum.py/js/topo.js).
   Rule: a L->R window takes edges+faces wholly inside, hidden or not; s50's JHh = box corner on its projection. Live Escape keeps the selection: clear with Space.
   First boxwin takes (Escape-only clear) kept in c335/bad/.
+
+- DONE (09:1x 12-18) hm1218-glyphs t1/t2 60f4f5cc90 (qa scoring; skasm replays). hm1218-thinreach t1=t2 8949eff5ad + text fix cc64dca6e2
+  (psui: hovered JIB = the outer rim EDGE, not the cone; 'rebate' collapsed: (50,1) snapped to (50,0), Extrude 2 lowered the whole top 1 mm). psui + qa told.
