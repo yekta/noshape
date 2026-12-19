@@ -815,23 +815,18 @@ pub enum PickList {
     Regions,
 }
 
-/// The click a box selection just made do nothing (live2 hm1219-boxclick, -boxclick2, t1 = t2): any click after a
-/// small box (both sides under [`SMALL_BOX_PX`]); after a bigger window box, a click on what it picked. After a bigger
-/// crossing box an empty click drops only what the box added (live2 hm1219-boxhist n0/p7 keep, n1/n2 clear).
+/// The click a box selection just made do nothing (live2 hm1219-boxclick2, t1 = t2): any click after a small box (both
+/// sides under [`SMALL_BOX_PX`]); after a bigger window box the next click acts at once (live2 hm1219-boxhist box1, 6 of 8
+/// takes). After a bigger crossing box an empty click drops only what the box added (boxhist n0/p7 keep, n1/n2 clear).
 #[derive(Clone, Debug, PartialEq)]
 pub enum BoxClick {
     Any,
-    On(Vec<EntityId>),
     Added(Vec<EntityId>),
 }
 
 impl BoxClick {
-    pub fn swallows(&self, clicked: Option<EntityId>) -> bool {
-        match self {
-            BoxClick::Any => true,
-            BoxClick::On(picked) => clicked.is_some_and(|e| picked.contains(&e)),
-            BoxClick::Added(_) => false,
-        }
+    pub fn swallows(&self) -> bool {
+        matches!(self, BoxClick::Any)
     }
 }
 
@@ -7589,7 +7584,7 @@ impl SketchEditor {
         }
         let after_box = self.after_box.take();
         let out = match self.drag.take() {
-            Some(DragState::Pending { entity, .. }) if after_box.as_ref().is_some_and(|b| b.swallows(Some(entity))) => EditOutcome::none(),
+            Some(DragState::Pending { .. }) if after_box.as_ref().is_some_and(BoxClick::swallows) => EditOutcome::none(),
             Some(DragState::Pending { entity, .. }) => {
                 // A curve or point clicked drops a selected constraint glyph (live2 glyph-select (b)).
                 self.selected_constraints.retain(|c| data.sketch.constraint(*c).is_some_and(|k| k.kind.is_dimension()));
@@ -7696,7 +7691,6 @@ impl SketchEditor {
                     // A curve's own points (its ends, a circle's centre) come with it, not as picks of their own (live
                     // sketch-mirror-preselected-batch: a line and a circle boxed, 2 selected); a lone point is one.
                     let owned: std::collections::HashSet<EntityId> = data.sketch.entities().filter(|e| e.kind() != EntityKind::Point).flat_map(|e| e.point_refs()).collect();
-                    let mut picked = Vec::new();
                     let mut added = Vec::new();
                     for e in data.sketch.entities() {
                         // (Nor is the Origin: live sk28-offset-loop-drag s32, a box from it picked its two lines.)
@@ -7708,17 +7702,14 @@ impl SketchEditor {
                         let hit = inside || (crossing && crosses_box(&pts, lo, hi));
                         if hit && self.box_remove {
                             self.selection.retain(|x| *x != e.id);
-                        } else if hit {
-                            picked.push(e.id);
-                            if !self.selection.contains(&e.id) {
-                                self.selection.push(e.id);
-                                added.push(e.id);
-                            }
+                        } else if hit && !self.selection.contains(&e.id) {
+                            self.selection.push(e.id);
+                            added.push(e.id);
                         }
                     }
                     let small = (hi - lo).max_element() < SMALL_BOX_PX * px;
-                    self.after_box = Some(if small { BoxClick::Any } else if crossing { BoxClick::Added(added) } else { BoxClick::On(picked) });
-                } else if after_box.as_ref().is_some_and(|b| b.swallows(None)) {
+                    self.after_box = if small { Some(BoxClick::Any) } else { crossing.then_some(BoxClick::Added(added)) };
+                } else if after_box.as_ref().is_some_and(BoxClick::swallows) {
                     // An empty click after a small box does nothing.
                 } else if let Some(r) = self.model_press.take() {
                     if let Some(i) = self.model_selection.iter().position(|x| *x == r) {
@@ -19922,22 +19913,23 @@ mod tests {
         assert!(ed.selection.contains(&a) && ed.selection.contains(&b), "{:?}", ed.selection);
     }
 
-    /// Live2 hm1219-boxclick and -boxclick2 (t1 = t2): after a ±15 px box the next click does nothing, on what it
-    /// picked or on empty space; after a ±30 px one only a click on what a window box picked does.
+    /// Live2 hm1219-boxclick2 (t1 = t2): after a ±15 px box the next click does nothing, on what it picked or on empty
+    /// space; after a ±30 px window box the next click acts at once (live2 hm1219-boxhist box1, 6 of 8 takes).
     #[test]
-    fn the_click_after_a_box_select_does_nothing_after_a_small_box_or_on_what_a_window_picked() {
+    fn the_click_after_a_box_select_does_nothing_after_a_small_box() {
         let (mut ed, mut d) = editor(Tool::Select);
         let p = d.sketch.add_point(v(0.02, 0.02));
         let q = v(0.02, 0.02);
         let (s30, s15) = (DVec2::splat(30.0 * PX), DVec2::splat(15.0 * PX));
         let empty = v(0.04, 0.0);
-        // Window ±30, the point clicked: nothing; again: deselected (box1).
+        // Window ±30, the point clicked: deselected at once; again: selected (boxhist box1).
         drag(&mut ed, &mut d, q - s30, q + s30);
         assert_eq!(ed.selection, vec![p], "window box");
         click(&mut ed, &mut d, q);
-        assert_eq!(ed.selection, vec![p], "box1 click 1: still selected");
+        assert!(ed.selection.is_empty(), "box1 click 1: deselected");
         click(&mut ed, &mut d, q);
-        assert!(ed.selection.is_empty(), "box1 click 2: deselected");
+        assert_eq!(ed.selection, vec![p], "box1 click 2: selected again");
+        ed.selection.clear();
         // Window ±30, empty clicked: cleared at once (a).
         drag(&mut ed, &mut d, q - s30, q + s30);
         click(&mut ed, &mut d, empty);

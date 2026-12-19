@@ -2539,7 +2539,7 @@ impl PartStudioView {
                                 return true;
                             }
                             None if plane.is_some() => ed.model_press = plane,
-                            None if !ed.model_selection.is_empty() && !ed.after_box.as_ref().is_some_and(|b| b.swallows(None)) => {
+                            None if !ed.model_selection.is_empty() && !ed.after_box.as_ref().is_some_and(crate::sketch_mode::BoxClick::swallows) => {
                                 ed.model_selection.clear();
                                 self.refresh_scene(false, cx);
                             }
