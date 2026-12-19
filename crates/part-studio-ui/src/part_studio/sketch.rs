@@ -1077,10 +1077,15 @@ impl PartStudioView {
     /// What the snap is with `hovered` the hover's own (none over the open sketch's own geometry, `own`): a point
     /// outside the sketch on its plane (another sketch's, live 11-17 sketch-snap-1117: lit at 6–7 px along x, a circle's
     /// centre at 5–8, its 15 px square, where the GPU's 5 px point pick lit it at 5 / 4) beats an edge; then the
-    /// hovered snap; then an edge on the plane.
+    /// hovered snap; then an edge on the plane. Over the sketch's own geometry only a model vertex on the plane, which
+    /// the sketch's points then rank against (live hm1218-snapprio c2 s649: the block's corner, not the midpoint of the
+    /// line the pointer is on).
     fn unhovered_snap(&self, hovered: Option<ExternalSnap>, own: bool, cursor: DVec2, vp: &Viewport) -> Option<ExternalSnap> {
-        if own || matches!(hovered, Some(ExternalSnap::Vertex { .. })) {
+        if matches!(hovered, Some(ExternalSnap::Vertex { .. })) {
             return hovered;
+        }
+        if own {
+            return hovered.or_else(|| self.plane_vertex_snap(cursor, vp));
         }
         // (Of the hovered edge and another on the plane, the nearer on screen: live ev1213-face-sketch-line-start-2p5-off-
         // model-corner, the top edge 3.6 px away, not the side 4.9 px away the GPU lit.)
