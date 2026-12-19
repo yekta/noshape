@@ -315,3 +315,12 @@ Lead order 00:3x: don't wait. Use the UI or REST GET/POST (no FS) and ping every
   Top plane +-75 too; cause unknown, psui: not needed); camera hook ruled out (wheel notch undoes exactly). psui fixes replay starts (P3).
 - DONE 12-18 10-12h: hovcomb (ee6d068f9f, d2b4ac1bd9), linelit f05db79580, snapprio 9f153b1817 (c329: tab.py, infarm/infwrap read-only
   getInference hook; quick reads), ta1218-vert a-h,f1-f6 1c2174ca52 (c330/gen.py, vs.py). L2 sign-out: relogin2.sh 2; closeextra in live2-scratch/bin.
+- DONE 12-18 18h: hm1218-vars a-e t1/t2 QUEUED ab5b3dba (with a/b/c; t1=t2). d: 2 sketches share VS #w (box 0..80x0..200.55 -> 85 wide). e: bar above #w:
+  row menu 7 rows (no Rename), dblclick no dialog, '#w' in a sketch above it offers only 'New variable…', dim keeps 39.928; qa queued scoring (varsA/B).
+- DONE 12-18 21h: hm1218-vperp2 + hm1218-wake + hm1218-patdir-1..6 QUEUED 9694252e (t1=t2; c337/c338/c339 gen+sum+put.json; skasm, qa, lead told).
+  vperp2: PERP iff start edge lit at the end: first line after opening a sketch (live doesn't clear the hover) or end <=9.9 px from the edge;
+  else V/H (camera, length, in/out don't matter). Lines <7 px make none; mod+z with nothing to undo drops the sketch plane (c337/bad v1).
+  wake: 1 move + 400 ms rest doesn't wake A (no PARALLEL); passing over A (f) does. patdir: direction from leftmost point, tie lowest, 25 mm +x.
+- DONE 12-18 22h: hm1218-wake2 + hm1218-wake3 QUEUED 16dbf038 (t1=t2; c338 put2.json, c340 gen/put; 9694252e on main; qa + lead told, skasm >200k via lead).
+  A line wakes for PARALLEL only when the pointer moves ALONG it while over it (walk off end/mid at 21 deg, 3.5 mm along then jump); rests, 4-move
+  approach + rest, end rest + jump, crossing or leaving at right angles: no PARALLEL. 

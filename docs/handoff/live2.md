@@ -18,19 +18,19 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   Live (t1=t2): Trim cuts the cross line to (20,0)-(20,20); drags of the cross line (MIDPOINT on (20,0)) and corner (10,20) move nothing;
   arcs Revolve: region click (15,10) preselects JGC but selects NOTHING (ch []), Revolve 1 error (cause unknown; qa treats a mismatch as open question).
   q toggles the selection and the Line tool's construction state (psui told via lead).
-- DONE 12-18 18h: hm1218-vars a-e t1/t2 QUEUED ab5b3dba (with a/b/c; t1=t2). d: 2 sketches share VS #w (box 0..80x0..200.55 -> 85 wide). e: bar above #w:
-  row menu 7 rows (no Rename), dblclick no dialog, '#w' in a sketch above it offers only 'New variable…', dim keeps 39.928; qa queued scoring (varsA/B).
-- DONE 12-18 21h: hm1218-vperp2 + hm1218-wake + hm1218-patdir-1..6 QUEUED 9694252e (t1=t2; c337/c338/c339 gen+sum+put.json; skasm, qa, lead told).
-  vperp2: PERP iff start edge lit at the end: first line after opening a sketch (live doesn't clear the hover) or end <=9.9 px from the edge;
-  else V/H (camera, length, in/out don't matter). Lines <7 px make none; mod+z with nothing to undo drops the sketch plane (c337/bad v1).
-  wake: 1 move + 400 ms rest doesn't wake A (no PARALLEL); passing over A (f) does. patdir: direction from leftmost point, tie lowest, 25 mm +x.
-- DONE 12-18 22h: hm1218-wake2 + hm1218-wake3 QUEUED 16dbf038 (t1=t2; c338 put2.json, c340 gen/put; 9694252e on main; qa + lead told, skasm >200k via lead).
-  A line wakes for PARALLEL only when the pointer moves ALONG it while over it (walk off end/mid at 21 deg, 3.5 mm along then jump); rests, 4-move
-  approach + rest, end rest + jump, crossing or leaving at right angles: no PARALLEL. 
 - DONE 12-19 10:4x: hm1219-sktools2 LANDED 86d6011912 (c347: gen.py, sum2.py = sumsk + construction/spline, put.py; 20 takes t1=t2; cpat2 centre drag
   not repeatable, left out) and hm1219-unwake QUEUED 8df3d93168 (c348; skasm k5 s559: walk-off wake survives plain/Shift start click, not Esc+undo+new l).
   qa told directly; skasm/psui via lead (>200k). unwake LANDED f126859d0b; unwake2 QUEUED dc51644c37 (c348 gen2.py/put2.py, 18 takes: only a Line
-  tool end clears a wake (Esc, mod+z, tool switch); chains/clicks don't). skasm + qa told 11:3x. Queue empty.
+  tool end clears a wake (Esc, mod+z, tool switch); chains/clicks don't). skasm + qa told 11:3x.
+- NEXT (lead 12-19 11:4x; report when EACH is queued; relay format as sktools: geometry/constraints -> skasm, hover/preview -> psui; 2 takes t1=t2, scratch, synthetic):
+  1 hm1219-sktools3 (new dir c349, reuse c347/gen.py helpers + sum2.py): Use (model edge + face loop; start "block"), Intersect, Transform (drag + typed),
+  Ellipse, Conic (rho), Center point arc, 3 point arc, 3 point circle, Center point rectangle, Aligned rectangle: preview while moving, what lights,
+  each click's pick, constraints/dims added, what ends the tool. Tool titles in takes: "3 point arc", "Center point arc", "Center point circle",
+  "3 point circle", "Corner rectangle", "Center point rectangle", "Aligned rectangle", "Ellipse", "Conic", "Use", "Intersect", "Transform" (flyouts via
+  {"tool":<shown>,"menu":<row>} if a direct click fails; validate with --v takes first).
+  2 hm1219-sktools4: constraint tools Coincident, Concentric, Tangent, Equal, Midpoint, Perpendicular, Parallel, Symmetric, Normal, Fix: pick order +
+  refused picks, hover lights, preselection applies at once?, which entity moves (1st or 2nd), what ends the tool; plus Dimension: angular between 2
+  lines (pointer quadrant), radius/diameter toggle on a circle, point-to-circle (centre vs near/far edge).
 - DONE 12-19 07:1x (lead: hm1219-sktools, user sketching): 16 takes trim/trimdrag/extend/extend2/extend3/fillet/offset/mirror t1/t2 QUEUED 102d9e5a (t1=t2;
   c346 gensk/genb/genc.py, sumsk.py (geometry from skall: state.sketch lags one action), put.py). Extend = 2 clicks (pick, then the end moves to the 2nd click's
   projection; snaps + COINCIDENT on a curve). Drag-trim trims all crossed. Fillet: corner lights 7-10 px; LENGTH dim on a filleted side -> DISTANCE. Offset 5 mm below, no flip.
