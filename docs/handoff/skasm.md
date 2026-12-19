@@ -26,6 +26,10 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   selected mid point moves by the drag delta. The ends move inward (s148 start +9.4, end -7.1; s156 +5.0/-6.1), which
   we can't explain yet; ours translates the whole selected spline. Lead: first read hm1218-armdrag2-{e3,f3,e5,f5}
   (dragging a spline's end) for how live reshapes.
+- live2 chain corner (hm1219-chaincorner-{a,b,c,d}, queued 9fa706fcfa, t1 = t2): the corner of an L chain is PERP
+  unless the chain's first point is ON the Origin (d: VERTICAL). Level and direction don't matter; line 3 is always
+  HORIZONTAL. That explains offset/mirror s18 PERP vs our VERTICAL: fit our normal-view corner rule to it (the 20 VERTICAL
+  corners from chainmine.py should all start on the Origin; check). snapk2 retake with infread queued after psui's boxclick.
 - Next: k1 s556 (snapchunks k1: no ours run yet; live s552 shows arcs + line, COINCIDENT/TANGENT), k3d t2 s104, then as below.
 
 ### STATE 12-19 11:49 UTC (newest; supersedes the blocks below where they differ)
