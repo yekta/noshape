@@ -1155,6 +1155,8 @@ pub struct SketchEditor {
     /// arrives on it, not while it stays (live ui-parity revolve-dialog-axis, sketch-mirror-undo-midway: the corner the
     /// pointer rests on when Line starts gives no alignment).
     snapped_point: Option<EntityId>,
+    /// The point the Point tool placed last: it doesn't wake (live hm1219-hooksnap s126).
+    placed_point: Option<EntityId>,
     /// The straight model edge the pointer is on while drawing, and since when ([`EDGE_WAKE_REST`]); the edge snapped
     /// since the last move.
     edge_acquiring: Option<(noshape_model::reference::Reference, std::time::Instant)>,
@@ -2117,6 +2119,7 @@ impl SketchEditor {
             start_mid_links: Vec::new(),
             opened_below: None,
             snapped_point: None,
+            placed_point: None,
             no_point_snap: false,
             edge_acquiring: None,
             edge_seen: None,
@@ -2168,6 +2171,7 @@ impl SketchEditor {
         // Pressing the active tool's key again toggles back to select.
         let previous = self.tool;
         self.polygon_readout = None;
+        self.placed_point = None;
         self.tool = if self.tool == tool && tool != Tool::Select { Tool::Select } else { tool };
         if (previous == Tool::Line || self.tool.draws()) && self.tool != Tool::Line {
             self.line_ends = None;
@@ -3488,8 +3492,11 @@ impl SketchEditor {
             // wakeupInferenceSource, no rest time: a 10 ms rest or a slow pass wakes it) and stays woken for the line.
             let snapped = self.inference.as_ref().filter(|i| matches!(i.kind, InferenceKind::Endpoint | InferenceKind::Center)).and_then(|i| i.entity).filter(|e| is_point(&data.sketch, *e));
             // (Not the point a Line chain just placed under the pointer: inside one chain no point aligns with an
-            // earlier one, live2 0d7bf4d745, e6ca3bf75b ev1213-sketch-chain-*.)
-            if let Some(e) = snapped.filter(|e| self.snapped_point != Some(*e) && !(self.tool == Tool::Line && self.chain_end == Some(*e))) {
+            // earlier one, live2 0d7bf4d745, e6ca3bf75b ev1213-sketch-chain-*; nor the Point tool's last point, live
+            // hm1219-hooksnap s126: a third point clicked 3 px off plumb below the first, snapped onto by the second,
+            // only on the circle.)
+            let placed = |e: EntityId| (self.tool == Tool::Line && self.chain_end == Some(e)) || (self.tool == Tool::Point && self.placed_point == Some(e));
+            if let Some(e) = snapped.filter(|e| self.snapped_point != Some(*e) && !placed(*e)) {
                 self.wake(e);
             }
             self.snapped_point = snapped;
@@ -5607,6 +5614,7 @@ impl SketchEditor {
                 let pid = sk.add_point(click.pos);
                 let autos = click.inference.as_ref().map(|i| i.constraints.clone()).unwrap_or_default();
                 Self::apply_auto(sk, pid, None, &autos);
+                self.placed_point = Some(pid);
                 self.finish_create(data, &[pid]);
                 EditOutcome::changed()
             }
@@ -22773,6 +22781,31 @@ mod tests {
         };
         assert_eq!(snapped(px(-1.4, 0.8)), (true, false), "first move: the vertex");
         assert_eq!(snapped(px(-2.4, 1.8)), (false, true), "the vertex out of reach: the start");
+    }
+
+    /// Live hm1219-hooksnap s126 (3.8 px/mm): Point tool, a point on a circle, a second snapped onto it, a third 3 px off
+    /// its plumb takes no VERTICAL with it; a point there before the tool, snapped onto, does level the third.
+    #[test]
+    fn the_point_tools_last_point_snapped_onto_doesnt_wake() {
+        let mm = |x: f64, y: f64| v(x, y) * (PX * 3.8);
+        let first = mm(31.2488, 49.4738);
+        let vertical = |ed: &SketchEditor| ed.inference.as_ref().is_some_and(|i| i.constraints.iter().any(|c| matches!(c, AutoConstraint::VerticalWith(_))));
+        let (mut ed, mut d) = editor(Tool::Point);
+        ed.screen_map = Some((DVec2::ZERO, v(PX, 0.0), v(0.0, -PX)));
+        d.sketch.add_circle(mm(0.0, 72.0), (first - mm(0.0, 72.0)).length());
+        click(&mut ed, &mut d, first);
+        click(&mut ed, &mut d, mm(31.5, 50.5));
+        ed.pointer_move(&mut d, mm(30.5, 52.0), false, false);
+        assert!(!vertical(&ed), "the tool's last point: {:?}", ed.inference);
+
+        let (mut ed, mut d) = editor(Tool::Point);
+        ed.screen_map = Some((DVec2::ZERO, v(PX, 0.0), v(0.0, -PX)));
+        d.sketch.add_circle(mm(0.0, 72.0), (first - mm(0.0, 72.0)).length());
+        d.sketch.add_point(first);
+        ed.pointer_move(&mut d, mm(40.0, 30.0), false, false);
+        ed.pointer_move(&mut d, mm(31.5, 50.5), false, false);
+        ed.pointer_move(&mut d, mm(30.5, 52.0), false, false);
+        assert!(vertical(&ed), "a point from before: {:?}", ed.inference);
     }
 
     /// Live hm1218-snapprio k3 s302 (5.6 px/mm): a Line tool's first move half a pixel from a line's end, the block's
