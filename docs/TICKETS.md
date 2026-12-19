@@ -4,8 +4,16 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## core 12-19 05:5x: a failing chamfer runs op_chamfer 4× (cli-draft-hang's Chamfer 3, 242 ms); owner core
+- [ ] P2 **CHAMFER-FAIL-RETRIES (core)** (lead ruling on CHAMFER3-SMOOTH-CHECK-SPEED). cli-draft-hang (a qa fuzz doc, no live copy):
+  Chamfer 3 fails "Distance of chamfer on face too large." after 4 op_chamfer calls (blend.scaled 147 ms, blend.checked.retry 106 ms, 9 retries;
+  NOSHAPE_KERNEL_PROFILE=1). A chamfer that fails should fail once, not try every scale and retry.
+
 ## qa 12-19 05:2x: cli-draft-hang Chamfer 3 134 -> 244 ms with core's up-front smooth-pick check (1d20689cbf); owner core
-- [ ] **P0 CHAMFER3-SMOOTH-CHECK-SPEED (core)** (qa; lead 05:0x: a P0 ticket, not a cut hold: the document total is +1.6%). ymini,
+- [x] closed (core 05:5x, lead ruling: a correct behaviour change. 1d20689cbf leaves Fillet 8's smooth pick out, as live fillet-smooth-mix-1217, so
+  Fillet 8 goes from ERROR "Unfilleted edge overlapped by fillet." to OK, and Chamfer 3 fails on a part with one more round. With Fillet 8
+  suppressed, Chamfer 3 takes 133 ms on 263615d0bb and 134 on main (ymini2, tlock.py, alternating, 5 rounds). Kernel profile: op_chamfer runs
+  4× on main, 3× before. The failing chamfer's retries: P2 CHAMFER-FAIL-RETRIES) **P0 CHAMFER3-SMOOTH-CHECK-SPEED (core)** (qa; lead 05:0x: a P0 ticket, not a cut hold: the document total is +1.6%). ymini,
   release CLIs, alternating, median of 5 (log /root/qa-scratch/compat/bisch3.log): v0.4.103 / 263615d0bb (1d20689cbf^) / 1d20689cbf:
   Chamfer 3 134 / 134 / 244 ms (+110, +82%); Fillet 8 6 / 5 / 57 ms (+51, a note: under 0.1 s); total 9808 / 9748 / 9930 ms. Same on
   804cc0dff3, 7617d940a1 and the 05:00 candidate abceeae0e0 (Chamfer 3 243 ms). The Chamfer runs the new check before its round or the
