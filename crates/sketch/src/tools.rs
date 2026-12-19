@@ -1311,13 +1311,19 @@ impl Sketch {
     /// ellipse: positive = inward). Outer corners get arcs centered on the
     /// original vertex; inner corners are trimmed to the intersection.
     pub fn offset(&mut self, ids: &[EntityId], distance: f64) -> Result<EditResult> {
+        self.offset_rounding(ids, distance, false)
+    }
+
+    /// [`Self::offset`]; with `round`, two lines' outer corner gets an arc too (a slot round a chain, live2
+    /// hm1219-sktools2-slot s193: its outer corner rounded), not the Offset tool's sharp corner.
+    fn offset_rounding(&mut self, ids: &[EntityId], distance: f64, round: bool) -> Result<EditResult> {
         if distance == 0.0 {
             return Err(SketchError::OperationFailed("offset distance must be non-zero".into()));
         }
         let tol = self.tool_tol();
         let mut res = EditResult::default();
         for chain in self.chains(ids) {
-            self.offset_chain(&chain.0, chain.1, distance, tol, &mut res)?;
+            self.offset_chain(&chain.0, chain.1, distance, tol, round, &mut res)?;
         }
         Ok(res)
     }
@@ -1343,8 +1349,8 @@ impl Sketch {
                 continue;
             }
             let chain: Vec<EntityId> = items.iter().map(|x| x.0).collect();
-            let left = self.offset(&chain, h)?;
-            let right = self.offset(&chain, -h)?;
+            let left = self.offset_rounding(&chain, h, true)?;
+            let right = self.offset_rounding(&chain, -h, true)?;
             let mut made: Vec<EntityId> = left.created.iter().chain(right.created.iter()).copied().filter(|e| self.kind(*e).is_some_and(|k| k != EntityKind::Point)).collect();
             if !closed {
                 // Live, as for one line: the end cap's Ø sets the width, the
@@ -1469,7 +1475,19 @@ impl Sketch {
         out
     }
 
-    fn offset_chain(&mut self, items: &[(EntityId, bool)], closed: bool, d: f64, tol: f64, res: &mut EditResult) -> Result<()> {
+    /// The chain turns from `a` into `b` toward the side `d` offsets to (an inner corner).
+    fn turns_toward(&self, a: (EntityId, bool), b: (EntityId, bool), d: f64) -> bool {
+        let tan = |(id, fwd): (EntityId, bool), at_end: bool| -> DVec2 {
+            let Some(c) = self.curve(id) else { return DVec2::ZERO };
+            let (lo, hi) = c.domain();
+            let t = if at_end == fwd { hi } else { lo };
+            let d1 = c.tangent(t);
+            (if fwd { d1 } else { -d1 }).normalize_or_zero()
+        };
+        tan(a, true).perp_dot(tan(b, false)) * d > 1e-12
+    }
+
+    fn offset_chain(&mut self, items: &[(EntityId, bool)], closed: bool, d: f64, tol: f64, round: bool, res: &mut EditResult) -> Result<()> {
         #[derive(Clone)]
         enum Off {
             Line { a: DVec2, b: DVec2 },
@@ -1585,8 +1603,10 @@ impl Sketch {
             let vpt = verts[k].unwrap();
             let v = self.point(vpt).unwrap();
             // Two lines (live, qa4 OFF-CORNER): extended to meet at a sharp
-            // corner, outside or inside alike.
-            if let (Off::Line { a: a1, b: b1 }, Off::Line { a: a2, b: b2 }) = (&offs[k].1, &offs[k2].1) {
+            // corner, outside or inside alike (rounded outside with `round`).
+            if let (Off::Line { a: a1, b: b1 }, Off::Line { a: a2, b: b2 }) = (&offs[k].1, &offs[k2].1)
+                && (!round || self.turns_toward(items[k], items[k2], d))
+            {
                 let (d1, d2) = (*b1 - *a1, *b2 - *a2);
                 let den = d1.perp_dot(d2);
                 if den.abs() > 1e-12 * d1.length() * d2.length() {

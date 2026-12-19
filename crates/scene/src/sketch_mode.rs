@@ -1748,6 +1748,13 @@ pub const SPLIT_SECOND_POINT: &str = "Select a second point to split closed curv
 pub const CONSTRAINT_NEEDS_SKETCH: &str = "A constraint must involve something from the sketch.";
 /// Slot on a closed curve (live sketch-slot-on-circle).
 pub const SLOT_REFUSED: &str = "A slot could not be created for the selected curve.";
+
+/// Curve `c` shares an end with one of `curves`.
+fn joins(sk: &Sketch, c: EntityId, curves: &[EntityId]) -> bool {
+    let ends = |e: EntityId| sk.endpoints(e).map(|(a, b)| [a, b].into_iter().filter_map(|p| sk.point(p)).collect::<Vec<_>>()).unwrap_or_default();
+    let mine = ends(c);
+    curves.iter().filter(|x| **x != c).any(|x| ends(*x).iter().any(|q| mine.iter().any(|m| m.distance(*q) < 1e-9)))
+}
 pub const CIRCLE_REFUSED: &str = "The circle could not be created with selected points.";
 pub const DIM_NOT_NEGATIVE: &str = "This dimension can't be negative";
 /// Live's warning when the picked items can't be dimensioned.
@@ -4469,6 +4476,14 @@ impl SketchEditor {
                 });
                 // A click on the pending slot's own curve only commits it (live sketch-slot-on-spline s12: nothing selected after).
                 let hovered = hovered.filter(|h| !(self.slot_pending() && self.selection.contains(h)));
+                // A curve joined to the previewed ones adds itself: one slot goes round the chain (live2
+                // hm1219-sktools2-slot s181; behaviours "Slot on a connected chain": each pick adds one segment).
+                if let Some(h) = hovered.filter(|h| self.pending_slot.as_ref().is_some_and(|p| !p.1.is_empty()) && joins(&data.sketch, *h, &self.selection)) {
+                    let mut ids = std::mem::take(&mut self.selection);
+                    ids.push(h);
+                    self.pending_slot = None;
+                    return self.make_slots(data, &ids);
+                }
                 let ids: Vec<EntityId> = if self.selection.is_empty() || self.slot_pending() { hovered.into_iter().collect() } else { std::mem::take(&mut self.selection) };
                 self.make_slots(data, &ids)
             }
@@ -5562,6 +5577,10 @@ impl SketchEditor {
         }
         *data = preview;
         self.finish_create(data, &created);
+        // (A refusal's message goes with the next slot made: live2 hm1219-sktools2-slot s162.)
+        if self.message.as_deref() == Some(SLOT_REFUSED) {
+            self.message = None;
+        }
         EditOutcome::changed()
     }
 
@@ -16953,6 +16972,26 @@ mod tests {
         let dia = d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Diameter { .. })).count();
         let equal = d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Equal { .. })).count();
         assert_eq!((dia, equal), (2, 0), "a Ø each, no EQUAL");
+    }
+
+    /// Live2 hm1219-sktools2-slot s174-s193 (t1 = t2): with a chain's first line previewed, a click on the line joined to
+    /// it adds it; the next click commits one slot round both. A refused slot's message goes with the next slot made.
+    #[test]
+    fn a_joined_curve_clicked_during_a_slot_preview_joins_the_slot() {
+        let (mut ed, mut d) = editor(Tool::Slot);
+        let a = d.sketch.add_line(v(0.0, 0.025), v(0.02, 0.025));
+        let b = d.sketch.add_line(v(0.02, 0.025), v(0.03, 0.04));
+        let (ae, bs) = (d.sketch.endpoints(a).unwrap().1, d.sketch.endpoints(b).unwrap().0);
+        d.sketch.add_constraint(ConstraintKind::Coincident { a: ae, b: bs }).unwrap();
+        ed.message = Some(SLOT_REFUSED.into());
+        click(&mut ed, &mut d, v(0.01, 0.025));
+        click(&mut ed, &mut d, v(0.025, 0.0325));
+        assert!(ed.slot_pending() && ed.selection == vec![a, b], "both picked, still a preview: {:?}", ed.selection);
+        assert_eq!(count(&d, EntityKind::Arc), 0, "nothing committed yet");
+        click(&mut ed, &mut d, v(0.01, 0.028));
+        let made: Vec<_> = d.sketch.entities().filter(|e| e.kind() != EntityKind::Point).map(|e| (e.kind(), d.sketch.endpoints(e.id).and_then(|(p, q)| Some((d.sketch.point(p)?, d.sketch.point(q)?))))).collect();
+        assert_eq!(count(&d, EntityKind::Arc), 3, "one slot round the chain: two caps and the outer corner: {made:?}");
+        assert_eq!(ed.message, None, "the refusal's message gone");
     }
 
     /// Live sketch-slot-on-spline s12: a second click on the picked curve commits its slot, nothing left selected and
