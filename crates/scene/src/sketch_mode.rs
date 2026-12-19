@@ -16992,6 +16992,18 @@ mod tests {
         let made: Vec<_> = d.sketch.entities().filter(|e| e.kind() != EntityKind::Point).map(|e| (e.kind(), d.sketch.endpoints(e.id).and_then(|(p, q)| Some((d.sketch.point(p)?, d.sketch.point(q)?))))).collect();
         assert_eq!(count(&d, EntityKind::Arc), 3, "one slot round the chain: two caps and the outer corner: {made:?}");
         assert_eq!(ed.message, None, "the refusal's message gone");
+        let n = |f: fn(&ConstraintKind) -> bool| d.sketch.constraints().filter(|c| f(&c.kind)).count();
+        let counts = [
+            n(|k| matches!(k, ConstraintKind::Coincident { .. })),
+            n(|k| matches!(k, ConstraintKind::Tangent { .. })),
+            n(|k| matches!(k, ConstraintKind::Offset { .. })),
+            n(|k| matches!(k, ConstraintKind::Diameter { .. })),
+            n(|k| matches!(k, ConstraintKind::Equal { .. } | ConstraintKind::OffsetPair { .. })),
+        ];
+        assert_eq!(counts, [11, 6, 6, 1, 0], "live: +10 COINCIDENT (and the chain's own), 6 TANGENT, 6 OFFSET, the Ø, no EQUAL");
+        let report = d.sketch.solve();
+        let width = d.sketch.constraints().find(|c| matches!(c.kind, ConstraintKind::Diameter { .. })).unwrap().id;
+        assert!(report.is_solved() && !report.redundant.contains(&width), "the slot solves, its width drives: {:?}", report.redundant);
     }
 
     /// Live sketch-slot-on-spline s12: a second click on the picked curve commits its slot, nothing left selected and

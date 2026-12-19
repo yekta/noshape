@@ -526,7 +526,7 @@ fn slot_around_a_chain_follows_it() {
     let l1 = sk.add_line_between(a, b).unwrap();
     let l2 = sk.add_line_between(b, c).unwrap();
     let (curves, caps) = sk.slot_chains(&[l1, l2], 2.0).unwrap();
-    assert_eq!(caps.len(), 2);
+    assert_eq!(caps.len(), 1, "as round one line, only the end cap takes the width (live2 hm1219-sktools2-slot s193)");
     assert!(sk.solve().is_solved());
     let regions = sk.regions();
     assert_eq!(regions.len(), 1, "one closed slot profile (the solid centerline dangles inside)");
