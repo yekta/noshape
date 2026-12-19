@@ -12,6 +12,11 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   unwake plain/shift s46 PARALLEL, unwake2 chain2 s51, chain3 s55, ctrl s63): no regressions. Second half (preach
   s9-s12, extend 1-3, trimdrag, fillet, backwards-3deg) in the slot since 17:02. Then rp123 (auto, after rp119): sktools2
   point/split/spline t1 on stack + green (~/tmp/skasm/rp123, rp123g).
+- 17:5x LEAD DECIDED: 5ec9c56f1b DROPPED (backup branch agent/skasm-mac-pre-drop). skasm-mac = 3e0db2369b, 979de276ca,
+  aab51e3fc6 (scene 538/538, clippy clean, app built 17:54). rp124 (vibex9 ~/tmp/skasm/rp124, log rp124.log; one slot
+  ticket): trimdrag, fillet, backwards-3deg x3, preach-s10-hov, sk553 on the stack; extend/extend2 on green (rp124g).
+  Clean -> land.sh from skasm-mac, then `git rebase --onto agent/skasm-mac 49eaf6ad7c` in skasm-trim and land
+  cf6cabce62; tell qa the shas. Refit came_from separately (checks: preach-s10-hov s25, sk553 s25).
 - Ticket 2 second half DONE (rp119): preach s6-s12, s8-off, s10-off, extend3 match; preach-s10-hov s25 live VERTICAL /
   ours PERP (likely 5ec9c56f1b came_from: replay on green to confirm); extend s151 / extend2 s144 selection.count live 1
   / ours 0 (check green; selection = maybe psui). trimdrag, fillet, backwards-3deg x3 have no run log: rerun them.
