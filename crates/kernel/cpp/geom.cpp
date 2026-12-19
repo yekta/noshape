@@ -58,7 +58,7 @@
 #include <gp_Cylinder.hxx>
 #include <gp_Elips.hxx>
 #include <gp_Lin.hxx>
-#include <IntCurvesFace_ShapeIntersector.hxx>
+#include <IntCurvesFace_Intersector.hxx>
 #include <IntCurveSurface_TransitionOnCurve.hxx>
 #include <TopoDS_Iterator.hxx>
 #include <gp_Sphere.hxx>
@@ -2634,36 +2634,152 @@ double angle_between(const OcShape& a, const OcShape& b)
   return ang;
 }
 
+// The faces of a shape as OCCT's IntCurvesFace_ShapeIntersector visits them, each face's box and its intersector,
+// built when a line first passes that box (the shape intersector built and asked every face: c2-fan-blade-sweep's
+// Extrude 8, 112 lines at its 13 blades' faces, 178 ms of its 217).
+struct LineHits
+{
+  std::vector<TopoDS_Face>                                faces;
+  std::vector<Bnd_Box>                                    boxes;
+  std::vector<std::unique_ptr<IntCurvesFace_Intersector>> its;
+  size_t                                                  last = SIZE_MAX; // the face line_meets met last
+};
+
+// Whether the segment p + t d, t in [t0, t1], misses the box.
+static bool segment_misses(const Bnd_Box& b, const gp_Pnt& p, const gp_Dir& d, double t0, double t1)
+{
+  if (b.IsVoid())
+    return true;
+  if (b.IsOpen())
+    return false;
+  double lo[3], hi[3];
+  b.Get(lo[0], lo[1], lo[2], hi[0], hi[1], hi[2]);
+  const double o[3] = {p.X(), p.Y(), p.Z()}, v[3] = {d.X(), d.Y(), d.Z()};
+  for (int k = 0; k < 3; ++k)
+  {
+    if (std::abs(v[k]) < 1e-300)
+    {
+      if (o[k] < lo[k] || o[k] > hi[k])
+        return true;
+      continue;
+    }
+    double a = (lo[k] - o[k]) / v[k], c = (hi[k] - o[k]) / v[k];
+    if (a > c)
+      std::swap(a, c);
+    t0 = std::max(t0, a);
+    t1 = std::min(t1, c);
+    if (t0 > t1)
+      return true;
+  }
+  return false;
+}
+
+// `s`'s faces, boxes and intersectors, loaded once (under its line lock).
+static LineHits& line_hits_of(const OcShape& s)
+{
+  if (!s.myLineHits)
+  {
+    auto loaded = std::make_shared<LineHits>();
+    for (TopExp_Explorer e(s.shape, TopAbs_FACE); e.More(); e.Next())
+    {
+      loaded->faces.push_back(TopoDS::Face(e.Current()));
+      loaded->boxes.emplace_back();
+      Bnd_Box& b = loaded->boxes.back();
+      face_box(e.Current(), b);
+      // (A crossing classified on the face's boundary within its 2D tolerance can lie a little past it.)
+      if (!b.IsVoid())
+        b.Enlarge(Precision::Confusion() + 1e-6 * std::sqrt(b.SquareExtent()));
+    }
+    loaded->its.resize(loaded->faces.size());
+    s.myLineHits = loaded;
+  }
+  return *s.myLineHits;
+}
+
+// Face `i`'s intersector run on the segment `line` [0, len]; false where it failed.
+static bool line_face(LineHits& lh, size_t i, const gp_Lin& line, double len)
+{
+  std::unique_ptr<IntCurvesFace_Intersector>& fi = lh.its[i];
+  if (!fi)
+    fi = std::make_unique<IntCurvesFace_Intersector>(lh.faces[i], Precision::Confusion());
+  fi->Perform(line, 0.0, len);
+  return fi->IsDone();
+}
+
+static gp_Lin checked_line(P3 p, P3 dir, double len)
+{
+  const gp_Vec d(dir.x, dir.y, dir.z);
+  if (d.Magnitude() < 1e-12 || !(len > 0))
+    fail_invalid("line needs a direction and a length");
+  return gp_Lin(to_pnt(p), gp_Dir(d));
+}
+
 // The line p + t dir (t in [0, len]) against the faces of s: per crossing
 // t, the transition (1 into the material, -1 out of it, 0 tangent) and
 // whether it is on a face's boundary (1) or inside the face (0).
 rust::Vec<double> line_crossings(const OcShape& s, P3 p, P3 dir, double len)
 {
   require_non_null(s.shape, "shape");
-  const gp_Vec d(dir.x, dir.y, dir.z);
-  if (d.Magnitude() < 1e-12 || !(len > 0))
-    fail_invalid("line needs a direction and a length");
-  const LockedSection locked_section_902;
+  const gp_Lin                line = checked_line(p, dir, len);
+  const LockedSection         locked_section_902;
   std::lock_guard<std::mutex> g(s.myLineLock);
-  if (!s.myLineHits)
+  LineHits&                   lh = line_hits_of(s);
+  // (Per face in the shape's order, then by t, as the shape intersector's SortResult.)
+  struct Hit
   {
-    auto loaded = std::make_shared<IntCurvesFace_ShapeIntersector>();
-    loaded->Load(s.shape, Precision::Confusion());
-    s.myLineHits = loaded;
+    double w, tr, on;
+  };
+  std::vector<Hit> hits;
+  for (size_t i = 0; i < lh.faces.size(); ++i)
+  {
+    if (segment_misses(lh.boxes[i], line.Location(), line.Direction(), 0.0, len))
+      continue;
+    if (!line_face(lh, i, line, len))
+      fail_op("line intersection failed");
+    const IntCurvesFace_Intersector& fi = *lh.its[i];
+    for (int k = 1; k <= fi.NbPnt(); ++k)
+    {
+      const IntCurveSurface_TransitionOnCurve t = fi.Transition(k);
+      hits.push_back({fi.WParameter(k), t == IntCurveSurface_In ? 1.0 : t == IntCurveSurface_Out ? -1.0 : 0.0, fi.State(k) == TopAbs_ON ? 1.0 : 0.0});
+    }
   }
-  IntCurvesFace_ShapeIntersector& it = *s.myLineHits;
-  it.Perform(gp_Lin(to_pnt(p), gp_Dir(d)), 0.0, len);
-  if (!it.IsDone())
-    fail_op("line intersection failed");
+  std::stable_sort(hits.begin(), hits.end(), [](const Hit& a, const Hit& b) { return a.w < b.w; });
   rust::Vec<double> out;
-  for (int i = 1; i <= it.NbPnt(); ++i)
+  for (const Hit& h : hits)
   {
-    out.push_back(it.WParameter(i));
-    const IntCurveSurface_TransitionOnCurve t = it.Transition(i);
-    out.push_back(t == IntCurveSurface_In ? 1.0 : t == IntCurveSurface_Out ? -1.0 : 0.0);
-    out.push_back(it.State(i) == TopAbs_ON ? 1.0 : 0.0);
+    out.push_back(h.w);
+    out.push_back(h.tr);
+    out.push_back(h.on);
   }
   return out;
+}
+
+// Whether the line p + t dir (t in [0, len]) crosses or touches a face of s: the face the last line met first, then
+// the others until one is met (Up to next's probes, a dozen lines each through all of c2-fan-blade-sweep's blades:
+// every crossing of each cost Extrude 8 178 ms of its 217).
+bool line_meets(const OcShape& s, P3 p, P3 dir, double len)
+{
+  require_non_null(s.shape, "shape");
+  const gp_Lin                line = checked_line(p, dir, len);
+  const LockedSection         locked_section_903;
+  std::lock_guard<std::mutex> g(s.myLineLock);
+  LineHits&                   lh = line_hits_of(s);
+  const auto                  meets = [&](size_t i) {
+    if (segment_misses(lh.boxes[i], line.Location(), line.Direction(), 0.0, len))
+      return false;
+    if (!line_face(lh, i, line, len))
+      fail_op("line intersection failed");
+    return lh.its[i]->NbPnt() > 0;
+  };
+  if (lh.last < lh.faces.size() && meets(lh.last))
+    return true;
+  for (size_t i = 0; i < lh.faces.size(); ++i)
+    if (i != lh.last && meets(i))
+    {
+      lh.last = i;
+      return true;
+    }
+  return false;
 }
 
 RayClassifier::RayClassifier(const ShapeIMap& faces, std::vector<Bnd_Box> boxes, double tol, double band)

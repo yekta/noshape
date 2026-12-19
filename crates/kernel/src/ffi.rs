@@ -596,6 +596,7 @@ pub(crate) mod ffi {
         fn angle_between(a: &OcShape, b: &OcShape) -> Result<f64>;
         fn classify_point(solid: &OcShape, p: P3, tol: f64) -> Result<i8>;
         fn line_crossings(s: &OcShape, p: P3, dir: P3, len: f64) -> Result<Vec<f64>>;
+        fn line_meets(s: &OcShape, p: P3, dir: P3, len: f64) -> Result<bool>;
 
         // ---- construction
         fn make_vertex(p: P3) -> Result<UniquePtr<OcShape>>;

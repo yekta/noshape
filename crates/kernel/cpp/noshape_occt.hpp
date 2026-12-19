@@ -20,11 +20,11 @@
 #include <NCollection_List.hxx>
 #include <TopoDS_Shape.hxx>
 
-class IntCurvesFace_ShapeIntersector; // geom.cpp line_crossings
 class BRepClass3d_SolidClassifier;    // geom.cpp classify_point
 namespace noshape {
 class RayClassifier; // internal.hpp, classify_point
 struct UnifyScope;   // internal.hpp, the unify
+struct LineHits;     // geom.cpp line_crossings
 }
 
 #include <chrono>
@@ -689,11 +689,11 @@ public:
     return mySurface;
   }
 
-  // The loaded line intersector of line_crossings (geom.cpp): building it
-  // costs more than a crossing, and std's probes cast hundreds of lines at
-  // one body. Its Perform keeps results inside: used under the lock.
-  mutable std::mutex                                       myLineLock;
-  mutable std::shared_ptr<IntCurvesFace_ShapeIntersector> myLineHits;
+  // The faces' boxes and loaded line intersectors of line_crossings (geom.cpp): building one costs more than a
+  // crossing, and std's probes cast hundreds of lines at one body. Their Perform keeps results inside: used under
+  // the lock.
+  mutable std::mutex                myLineLock;
+  mutable std::shared_ptr<LineHits> myLineHits;
 
   // The loaded point classifier of classify_point (geom.cpp), likewise:
   // Extrude's auto scope classifies a tool's vertices against one part.
@@ -941,6 +941,7 @@ bool                     shapes_touch_meshed(const OcShape& meshed, double defl,
 double                   angle_between(const OcShape& a, const OcShape& b);
 int8_t                   classify_point(const OcShape& solid, P3 p, double tol);
 rust::Vec<double>        line_crossings(const OcShape& s, P3 p, P3 dir, double len);
+bool                     line_meets(const OcShape& s, P3 p, P3 dir, double len);
 
 // ---- construction (build.cpp)
 std::unique_ptr<OcShape> make_vertex(P3 p);

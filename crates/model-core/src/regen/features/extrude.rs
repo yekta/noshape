@@ -323,7 +323,7 @@ fn next_meets_all(ev: &EvalCtx, profile: &k::Shape, dir: DVec3, target: &k::Shap
             if !f.contains_point(p, 1e-9).unwrap_or(false) {
                 continue;
             }
-            if target.line_crossings(p, dir, len)?.is_empty() {
+            if !target.line_meets(p, dir, len)? {
                 return err("Up to next termination problem, consider switching it to up to part.");
             }
         }

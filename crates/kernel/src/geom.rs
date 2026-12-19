@@ -540,6 +540,12 @@ impl Shape {
         Ok(v.as_chunks::<3>().0.iter().map(|c| (c[0], c[1] as i8, c[2] != 0.0)).collect())
     }
 
+    /// Whether the line `p + t dir` (t in `[0, len]`, `dir` normalised) crosses or touches a face of the shape
+    /// (`line_crossings` not empty), stopping at the first face it meets.
+    pub fn line_meets(&self, p: DVec3, dir: DVec3, len: f64) -> Result<bool> {
+        ck(ffi::line_meets(self.raw(), p3(p), p3(dir), len))
+    }
+
     /// Classify a point against a solid.
     pub fn classify_point(&self, p: DVec3, tolerance: f64) -> Result<PointClass> {
         Ok(match ck(ffi::classify_point(self.raw(), p3(p), tolerance))? {
