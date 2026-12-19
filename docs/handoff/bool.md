@@ -2,7 +2,7 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-19 19:3x UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-19 19:5x UTC.
 
 ## RESUME HERE (12-19 19:3x UTC)
 - sb3 stack QUEUED 19:34 as 70999930 (bool-ffs, 2 commits rebased on main; 05:00 cut). Gate f24a82e4c rc 3 knurl-only:
@@ -17,11 +17,17 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-19 19:3x UT
   took 20 s, changed nothing; Shell 32 -> 10.5 s, live's 27430.013 mm3 38 f. Corpus vs the stack (vibex9 ~/tmp/bool/
   {ffsb,clip}/cases.txt): 210/211 identical, 26e07a19 err (took too long) -> ok as live. 53 shell T1s, g++-13 rc 0.
   NEXT once 70999930 lands: rebase on main, its own gate (lead 18:1x), then land.
-- 26e07a19's remaining 10.5 s: OCCT's one fuse of its 73 slabs 7.7 s (ours declines in ~0.7 s), common 1.4 s; live
-  14 ms by a direct build. Quadrics fails at (20, -38, 18) mm: tangent_corner on a torus's r 18 mm circle (face a 5
-  torus, third 7 plane, start 20 -39 19): solve3 singular there (a tangency, a double root?). NEXT for its speed: a
-  corner found on the offset circle where solve3's Jacobian is singular (min |third| along the circle), then see
-  what quadrics hits next. Probe: X_SLAB_LIST prints "X tangent circle corner" (bool-exactt 28a4293d4a).
+- NOW (lead 12-19 19:5x, outranks EXACT-T): OUR BOOLEAN LEARNS TORI, staged like the Shell builder; each stage
+  the full gate at 0 OCCT differences (corpus + parity56); report blockers if stage 1 needs more than ~a day.
+  1. torus-plane and torus-cylinder intersections, axes coaxial or perpendicular (all else declined);
+  2. fusing torus slabs;
+  3. 26e07a19's speed (10.5 s on bool-clip = OCCT's one fuse of its 73 slabs 8.3 s, ours declining on the torus
+     slabs in 0.7 s; live 14 ms).
+  Why not quadrics: 26e07a19's torus top circle (r 18 mm on the ceiling z=18, torus at 20 -20 8, R 18 r 10) kisses
+  the wall line y=-38 at a vertex between two zero-angle cusp faces (6, 22); offset 1 mm the wall goes to y=-39, the
+  circle stays r 18: the cusps open, the faces merge, the vertex goes: a topology change quadrics can't follow.
+  bool-exactt 2d2078cbc4: the tangent circle's plane moved with the offset + an on-circle Newton (sound, unproven on
+  the corpus) and an X vertex print.
 - EXACT-T containment (bool-exactt 5e9266dc01, opt-in X_DEDUPE): EXACT now (points only rule a tool out; cut by the
   bigger tools, in if what's left is films under 1e-3 t thick). 08f5: the same 11 of 34 dropped (the sampling was
   right there), union 9021.15, common 9020.3 invalid (live 9015.733): still fails. 26e07a19: only 4 of 73 truly in,
