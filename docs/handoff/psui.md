@@ -66,8 +66,12 @@ Other: qa emptyq5 first diffs (48, low priority): /root/qa-scratch/suites/emptyq
 titleState, regen messages): sort by owner first.
 Worktrees: psui-isorow (queued), psui-rr (replay-only), psui-handoff.
 
+Lead 07:1x: live2's hm1219-sktools (queued 102d9e5a) is in the relay file: psui takes the hover/preview rows (trim
+segment lighting, fillet corner reach 7-10 px, extend preview) once it is on main.
+
 Next:
 1. hovcsk replay -> s354 cause + fix; sk rows; write all hovcomb rows into interaction-feel.md; tell qa per fix.
 2. f2a40900 lands -> qa; remove psui-isorow. S7 retake check. live2's answers (relay).
-3. Hover band width (after a capture). dimdraw2. parx 3-app repro. emptyq5 triage. Later: escdist-t2 s23, hm1218-qprobe,
+3. sktools hover/preview rows (trim segment lit, fillet corner reach 7-10 px, extend preview).
+4. Hover band width (after a capture). dimdraw2. parx 3-app repro. emptyq5 triage. Later: escdist-t2 s23, hm1218-qprobe,
    tdel-dt-n1, nout, rr12 rev591 s77.
