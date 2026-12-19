@@ -42,6 +42,11 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   moved too; read selx before each drag, clicks toggle). First fix, from the seeds: an unselected spline's handle drag
   moves only that handle (check that ours doesn't already do that). The selected case still needs a rule fitted from the
   splhandle numbers plus s148/s156; don't guess (lead hold).
+- rp117 (12-19, timed out after ticket 1; ticket 2 never ran): k5 MATCH 233/233; k3 s466 TANGENT/COINCIDENT (179/184,
+  was s302). REGRESSION: wake s33, wake2 s43, wake3 s33 live HORIZONTAL / ours VERTICAL (38/367, 48/413, 38/437). Find
+  which of 75ba961e78 / 604e00dc1e / d6c2ff4c07 does it (604e00dc1e's second-line VERTICAL rule or the unwake is most
+  likely); fix, then rerun wake* plus ticket 2 (unwake, unwake2, preach, extend, trimdrag, fillet, backwards-3deg)
+  in chunks of 90 min or less. Not landable until then.
 - Next: k1 s556 (snapchunks k1: no ours run yet; live s552 shows arcs + line, COINCIDENT/TANGENT), k3d t2 s104, then as below.
 
 ### STATE 12-19 11:49 UTC (newest; supersedes the blocks below where they differ)
