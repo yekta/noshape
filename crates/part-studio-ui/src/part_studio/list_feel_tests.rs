@@ -2072,6 +2072,23 @@ fn the_selected_origin_reads_as_its_feature(cx: &mut TestAppContext) {
     assert_eq!(s["selection"]["items"], serde_json::json!([{ "kind": "FEATURE", "owner": null }]));
 }
 
+/// Live2 hm1219-planesk s67 (and import24-stl-split-plane s37): a Plane feature's selected row reads as its plane, a
+/// face no part owns; an Extrude's as its feature.
+#[gpui::test]
+fn a_selected_plane_row_reads_as_a_face(cx: &mut TestAppContext) {
+    let l = studio(cx, "plane-row-kind", 1.0);
+    for (name, want) in [("Plane 1", serde_json::json!({ "kind": "FACE", "owner": null })), ("Extrude 1", serde_json::json!({ "kind": "FEATURE", "owner": "Extrude 1" }))] {
+        cx.update(|cx| {
+            l.view.update(cx, |v, cx| {
+                let id = v.studio(cx).expect("studio").features.iter().find(|f| f.name == name).expect("feature").id;
+                v.selected_features = vec![id];
+            })
+        });
+        let s = cx.update_window(l.window, |_, w, cx| l.view.read(cx).ui_state(w, cx)).unwrap();
+        assert_eq!(s["selection"]["items"], serde_json::json!([want]), "{name}");
+    }
+}
+
 /// live2 fl-autoscroll-1118: the drop slot is picked only by a move, so a list scrolling under a still pointer (the
 /// autoscroll) carries the insertion line away with its rows and a release without moving drops at that line, not at
 /// the row now under the pointer. Sketch 2 dragged to the top half of Sketch 10, the list (60 sketches) scrolled 5

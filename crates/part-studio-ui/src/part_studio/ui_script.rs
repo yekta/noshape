@@ -263,7 +263,15 @@ impl PartStudioView {
             .collect();
         // Feature rows in pick order among the picks (live mmq-07: Mate connector 1's row, then Part 1).
         if picked.is_none() {
-            let rows: Vec<Value> = self.selected_features.iter().filter(|f| !self.selection.contains(&Reference::Feature(**f))).map(|f| json!({ "kind": "FEATURE", "owner": feature_name(*f) })).collect();
+            // A Plane feature's row reads as its plane, a face no part owns (live2 hm1219-planesk s67, import24-stl-split-plane
+            // s37).
+            let plane = |f: &FeatureId| self.display.planes.iter().any(|p| p.reference == Reference::FeaturePlane(*f));
+            let rows: Vec<Value> = self
+                .selected_features
+                .iter()
+                .filter(|f| !self.selection.contains(&Reference::Feature(**f)))
+                .map(|f| if plane(f) { json!({ "kind": "FACE", "owner": Value::Null }) } else { json!({ "kind": "FEATURE", "owner": feature_name(*f) }) })
+                .collect();
             let at = self.ui.feature_pick_at.min(items.len());
             items.splice(at..at, rows);
         }
