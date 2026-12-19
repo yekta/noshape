@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-19 01:25 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-19 04:10 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -33,30 +33,33 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-19 01:25 UTC
-Landed 12-18 late (all in green 7a7c362b0, qa rescoring hovcomb-sk/-ps x3, vars c/d/e): S1c fill 66e32c330e, box corner +
-empty .features 7858bed11e, runner held-move from drag start 69abe421b6 (hovcomb-sk S4 + hovcomb-ps P5 were this runner bug),
-vars-e scorer (rolled-back Variable owner "###name = #value") 6e6618ee4b, START-VIEW-SCALE closed 61b317d7fa (template camera
-artefact noted in the 10 dxf-fix-file/imp377 seeds). Worktrees of these removed (local + hosts).
+## STATE 2026-12-19 04:10 UTC
+Landed overnight (qa told 03:1x; vars-a + transp a/b/c rescore on the first green with them): box corner end-inside 57d4f5895e
+(fixes the fillet-drag red seen on 263615d0b), per-tab Redo 456ea7b388, camera-menu Esc d26a207f14. Their worktrees removed.
 
-Queued (check by subject in origin/main's log, then tell qa the shas, remove worktree by exact name + vibex9/vibe2/ymini copies):
-- psui-camesc d173ef3b "one Esc on the camera menu closes it and an open Isolate / Make transparent (live2 hm1218-transp-c)".
-- psui-filldrag (land log /root/psui-scratch/land-filldrag.log; sha there): 2 commits:
-  "a window takes a line through its corner only with an end inside" (cause of main red 23:45 on 7858bed11 and the failed
-  undotab land 430d651d: an edge along the window's diagonal through both corners; fillet-drag test now holds its press 60 ms)
-  + "each tab keeps its own Redo…" (UNDO-PER-TAB-VARS, vars-a; qa waits for its sha). Then also remove psui-undotab.
+dimdraw (live2 hm1219-dimdraw, 53c5252f; live shots /root/live2-scratch/l24/ev/shots/hm1219-dimdraw--t1-<name>.png, 1919x992):
+- Compare: `python3 /root/psui-scratch/dimcmp.py tests/ui-parity/hm1219-dimdraw--t1.json <live shots> <our shots> [filter]`.
+  Our NOSHAPE_UI_SHOTS are per step (<step+1>.png); ours = live + (242, 90) px (window offset, same 5.625 px/mm); live's
+  plane outline moves once a dimension exists (rows ~208/830: ignored by the ROI).
+- Matched already: placement, hover/selected/placed colours, value box (blue/grey, green ✓ in both).
+- QUEUED 9f570cd3 (worktree psui-dimlit) "a dimension's lines light as hovered (hovered, selected, in its box) and go unlit
+  on Enter; the Dimension tool's model-edge pick lights the edge": dimension_lit() curves marked HOVER (was a flat 3 px
+  PREHIGHLIGHT overlay / amber in the box / yellow on re-edit); commit_dimension's exact-text Enter now refresh_scene (the
+  line stayed amber after Enter); linked_model_ref maps reference-only picks to their Edge/Vertex. Send qa the sha.
+- Verify replay running: release build of psui-dimlit + replay t1 on vibex9 -> ~/tmp/psui/dimdraw2r (log
+  /root/psui-scratch/dimdraw-rp2.log); fetch shots, rerun dimcmp (editing/placed-tool/hovered/edge-h1 rows).
+- Left: hovered/picked sketch line 6 px wide in ours vs 4 px live (core 2 + 1 AA each side; ours adds an outer
+  (250,223,192) row): general hover look, own fix. circ: live made none (pick 2 mm inside the rim), ours made one: wait
+  for live2's hm1219-dimdraw2 (circle/arc length). lin-pp hovered: ours lights points accO 100, live none.
 
-Findings: hovcomb-ps P4 (c) was a recorder artefact (live2: stray view-cube click + Escape); qa dropped it. live2 transp seeds
-hm1218-transp-{a,b,c} queued 8b51ca62: replay them (face px (1131,533) opaque (103,127,140), transparent (195,205,212)).
-parx s161 (qa zzzzzzzzzzzzzparx3, 3-app shards on vibe2): still 0 PARALLEL with bcb8c1218a; my 1-app replay matched. The CPU
-fallback runs only when no GPU pick covers the pointer: reproduce 3 apps at once with nav trace on vibex9 (uiprt.sh = uiprgs.sh
-with the worktree's release app). My release build there sat 2 h in the slot queue (qa emptyq5) and was killed: retry.
-Local disk 83% (noshape-wt 61 GB, not mine). Worktrees: psui-camesc, psui-filldrag, psui-undotab, psui-rr (replay-only), psui-handoff.
+Other: qa emptyq5 first diffs for psui (low priority, 48 rows): /root/qa-scratch/suites/emptyq5-psui.txt (mostly
+dialog titleState / messages: many look like core's regen results: sort by owner first).
+live2 plan for interaction-feel "Not measured yet" rows: relay /root/lead-scratch/relay/live2-c153-0750.md, newest psui
+section (batch 1 S7/P1/S1/S6/S5 being captured, batch 2 after): read and amend there if needed.
+Worktrees: psui-dimlit (queued), psui-rr (replay-only, at origin/main), psui-handoff.
 
 Next:
-1. TOP (lead 01:2x, user "the dimension tool isn't drawn properly"): live2 hm1219-dimdraw (queued 53c5252f), each dimension in
-   every state; notes /root/lead-scratch/relay/live2-c153-0750.md section "live2 → psui: hm1219-dimdraw". Measure ours against
-   those shots once it lands (colours, value box size/font). Circle/arc-length follow-up capture still running.
-2. filldrag/camesc lands -> qa shas (vars-a); remove worktrees.
-3. Re-replay hovcomb-sk/-ps on a green with 69abe421b6 (qa is rescoring; take their results), then the S7, S6 cells; transp seeds.
-4. parx 3-app repro. Later: emptyq rows (qa files), escdist-t2 s23, hm1218-qprobe, tdel-dt-n1 menus, nout, rr12 rev591 s77.
+1. dimdraw verify replay -> any remaining diffs; 9f570cd3 lands -> qa sha (they rescore dimdraw on it); remove psui-dimlit.
+2. Line hover width 6 -> 4 px (check the hover-look tests/captures first). dimdraw2 when it lands.
+3. live2's feel-row batches (relay file) as they land; hovcomb-sk/-ps rescores from qa; transp seeds replay.
+4. parx 3-app repro (uiprt.sh). emptyq5 triage. Later: escdist-t2 s23, hm1218-qprobe, tdel-dt-n1, nout, rr12 rev591 s77.
