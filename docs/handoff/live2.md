@@ -22,15 +22,12 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   not repeatable, left out) and hm1219-unwake QUEUED 8df3d93168 (c348; skasm k5 s559: walk-off wake survives plain/Shift start click, not Esc+undo+new l).
   qa told directly; skasm/psui via lead (>200k). unwake LANDED f126859d0b; unwake2 QUEUED dc51644c37 (c348 gen2.py/put2.py, 18 takes: only a Line
   tool end clears a wake (Esc, mod+z, tool switch); chains/clicks don't). skasm + qa told 11:3x.
-- NEXT (lead 12-19 11:4x; report when EACH is queued; relay format as sktools: geometry/constraints -> skasm, hover/preview -> psui; 2 takes t1=t2, scratch, synthetic):
-  1 hm1219-sktools3 (new dir c349, reuse c347/gen.py helpers + sum2.py): Use (model edge + face loop; start "block"), Intersect, Transform (drag + typed),
-  Ellipse, Conic (rho), Center point arc, 3 point arc, 3 point circle, Center point rectangle, Aligned rectangle: preview while moving, what lights,
-  each click's pick, constraints/dims added, what ends the tool. Tool titles in takes: "3 point arc", "Center point arc", "Center point circle",
-  "3 point circle", "Corner rectangle", "Center point rectangle", "Aligned rectangle", "Ellipse", "Conic", "Use", "Intersect", "Transform" (flyouts via
-  {"tool":<shown>,"menu":<row>} if a direct click fails; validate with --v takes first).
-  2 hm1219-sktools4: constraint tools Coincident, Concentric, Tangent, Equal, Midpoint, Perpendicular, Parallel, Symmetric, Normal, Fix: pick order +
-  refused picks, hover lights, preselection applies at once?, which entity moves (1st or 2nd), what ends the tool; plus Dimension: angular between 2
-  lines (pointer quadrant), radius/diameter toggle on a circle, point-to-circle (centre vs near/far edge).
+- NOW 12-19 12:3x (lead order): chaincorner QUEUED 9fa706fcfa (c351; skasm+lead told: PERP unless chain starts ON Origin -> VERTICAL).
+  Units in order per lane (L2 t1, L4 t2): l24-pp-bx* boxclick (c352: psui first click after box select; js/evlog.js logs mouseup.detail/click;
+  recorder release = Playwright mouse.up clickCount 1) -> l24-pp-sh* (c353/q-*.sh): snapk2 retake (c351 gen.py, pre=S[:98]+S[817:1000], infarm armed;
+  1st takes: start on corner (40,0) COINCIDENT, no infread) then splhandle (c353, SPLINE-HANDLE-DRAG 3 states x 3 drags + undo). boxclick result:
+  psui direct + 1 line to lead. Then sktools3 (c349 gen.py/sum3.py; use/intersect/transform/conic/arc3 --v done, use fixed to (12,0) edge pick;
+  Transform: drag/typed don't move geometry, probe with c349/js/txt.js) then sktools4 (c350 gen.py, 13 seeds, v-2/v-4 lists, qv-*.sh). L2 relogin2.sh if 401.
 - DONE 12-19 07:1x (lead: hm1219-sktools, user sketching): 16 takes trim/trimdrag/extend/extend2/extend3/fillet/offset/mirror t1/t2 QUEUED 102d9e5a (t1=t2;
   c346 gensk/genb/genc.py, sumsk.py (geometry from skall: state.sketch lags one action), put.py). Extend = 2 clicks (pick, then the end moves to the 2nd click's
   projection; snaps + COINCIDENT on a curve). Drag-trim trims all crossed. Fillet: corner lights 7-10 px; LENGTH dim on a filleted side -> DISTANCE. Offset 5 mm below, no flip.
