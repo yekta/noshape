@@ -29,6 +29,10 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   a_chain_corner_jumped_to_is_perpendicular_unless_the_chain_starts_on_the_origin (a-d + ev1212 walked). Run
   ~/tmp/skasm/tcc.sh via rb.sh (scene lib, sketch); expect the wakefirst test b to fail until that fit is redone.
   Then replay chaincorner a-d + ev1212-sketch-chain-* + preach + sk553 on the built app before committing.
+  RESULT: its test passes, but jump-alone is too broad: 5 older live-backed tests break (a_chain_square_to_its_level_
+  segment_is_vertical, a_chain_closing_level_onto_a_model_edge_is_horizontal, a_line_drawn_from_anothers_end_stays_...,
+  drops_onto_curves_points_and_an_own_start_as_live, line_strokes_after_a_line_match_live2_takes). Their seeds jump to a
+  corner and get V; check whether they lack chaincorner's 500 ms hover rest before the click (the rest may be the factor).
 - Lead order next (in skasm-chain, stacked): chaincorner 9fa706fcfa (PERP except V when the chain starts ON the Origin;
   older walked ev1212-sketch-chain-* takes are V off the Origin: check), snapk2 be38452899 (entry-lit target stays lit;
   k2 s284), splhandle 75640da0ad (unselected case passes: test an_unselected_splines_end_handle_drags_alone uncommitted
