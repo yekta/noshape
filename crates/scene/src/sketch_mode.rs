@@ -3571,6 +3571,12 @@ impl SketchEditor {
         self.mirror_axis.filter(|a| self.tool == Tool::Mirror && self.selection.contains(a))
     }
 
+    /// Extend's picked curve, drawn in its own colour rather than the selection's (live hm1219-sktools-extend3
+    /// E1-to-V3-pick: yellow-green over its core while selected).
+    pub fn shown_extend_line(&self) -> Option<EntityId> {
+        self.extend_from.filter(|_| self.tool == Tool::Extend)
+    }
+
     /// No click of the current tool placed yet.
     pub fn clicks_empty(&self) -> bool {
         self.clicks.is_empty()
@@ -18126,9 +18132,11 @@ mod tests {
         assert_eq!(ed.selection, vec![x], "the line reached");
         click(&mut ed, &mut data, v(0.03 - 2.0 * PX, 0.10));
         assert_eq!((ed.extend_from, ed.selection.clone()), (Some(l2), vec![x, l2]), "the pick added");
+        assert_eq!(ed.shown_extend_line(), Some(l2), "drawn yellow-green, not as selected");
         click(&mut ed, &mut data, v(0.04, 0.10));
         assert!((data.sketch.curve(l2).unwrap().end_point() - v(0.04, 0.10)).length() < 1e-9, "extended into empty space");
         assert_eq!((ed.extend_from, ed.selection.clone()), (None, vec![]), "nothing selected");
+        assert_eq!(ed.shown_extend_line(), None);
     }
 
     #[test]

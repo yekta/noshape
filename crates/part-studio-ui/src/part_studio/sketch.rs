@@ -2733,8 +2733,8 @@ impl PartStudioView {
         let f = ed.feature;
         let data = self.sketch_data(cx);
         selection.clear();
-        let mirror_line = ed.shown_mirror_line();
-        selection.extend(ed.selection.iter().filter(|e| Some(**e) != mirror_line).map(|e| Reference::SketchEntity { sketch: f, entity: e.0 }));
+        let own_colour = [ed.shown_mirror_line(), ed.shown_extend_line()];
+        selection.extend(ed.selection.iter().filter(|e| !own_colour.contains(&Some(**e))).map(|e| Reference::SketchEntity { sketch: f, entity: e.0 }));
         selection.extend(ed.selected_regions.iter().map(|k| Reference::SketchRegion { sketch: f, key: k.clone() }));
         selection.extend(ed.model_selection.iter().cloned());
         accent.clear();
