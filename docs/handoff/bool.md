@@ -2,15 +2,30 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-19 16:4x UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-19 18:0x UTC.
 
-## RESUME HERE (12-19 16:4x UTC)
+## RESUME HERE (12-19 18:0x UTC)
 - P0 Windows CI (lead 13:0x) QUEUED 16:48 as c3764169 (worktree bool-win2): MSVC's exact cut of asm-isaac-ball's
   Extrude 27 (test cut_again_tests::a_cut_leaving_edges_on_3_faces_..., data isaac-extrude27-cut.bin) fails "a face
   inside out" where Linux/macOS leave edges on 3 faces (neither cb49ef73a5 nor 6e4de3204e touches the Boolean). Fix:
   boolean_into_with cuts again with parts_tolerance when the exact cut FAILS too (cut_again_keeps(.., None, ..));
   the test takes either exact form, still live's 2 parts 10028.278 +-0.5 mm3. Linux ok; Windows proof = next CI run
   (gh run list; job "Windows x86_64 (MSVC) / Test 1"). If still red: look at the fuzzy cut there.
+- READY, NOT QUEUED: bool-clip b8d7c7cbbf (on the sb3 stack f24a82e4c1): clip_behind_openings skips a slab whose
+  tight box in the opening plane's frame is in front of it (> -1e-6 (1 + size)). 26e07a19: one torus slab's OCCT cut
+  took 20 s, changed nothing; Shell 32 -> 10.5 s, live's 27430.013 mm3 38 f. Corpus vs the stack (vibex9 ~/tmp/bool/
+  {ffsb,clip}/cases.txt): 210/211 identical, 26e07a19 err (took too long) -> ok as live. 53 shell T1s, g++-13 rc 0.
+  Gate it with the next batch after sb3 lands (lead), rebased on main.
+- 26e07a19's remaining 10.5 s: OCCT's one fuse of its 73 slabs 7.7 s (ours declines in ~0.7 s), common 1.4 s; live
+  14 ms by a direct build. Quadrics fails at (20, -38, 18) mm: tangent_corner on a torus's r 18 mm circle (face a 5
+  torus, third 7 plane, start 20 -39 19): solve3 singular there (a tangency, a double root?). NEXT for its speed: a
+  corner found on the offset circle where solve3's Jacobian is singular (min |third| along the circle), then see
+  what quadrics hits next. Probe: X_SLAB_LIST prints "X tangent circle corner" (bool-exactt 28a4293d4a).
+- EXACT-T containment (bool-exactt 5e9266dc01, opt-in X_DEDUPE): EXACT now (points only rule a tool out; cut by the
+  bigger tools, in if what's left is films under 1e-3 t thick). 08f5: the same 11 of 34 dropped (the sampling was
+  right there), union 9021.15, common 9020.3 invalid (live 9015.733): still fails. 26e07a19: only 4 of 73 truly in,
+  and dropping them makes its common FAIL (it passes with all 73): so no dedupe by default; 08f5's problem is the
+  fuse/common of the 23 left (a 1 mm wall at x 59-60 = 2t, slabs meeting on a plane; 2 inside-out union solids).
 - slabg LANDED (e2433b3b84, 61c69370c6 ...); walls LANDED 6e4de3204e.
 - STACK GATE RUNNING: sb3 bac17f3171 + f24a82e4c1 (free-form slabs < 64 to OCCT at once; 211/211 corpus as sb3,
   abf39e20 33.8 -> 25.6 s; 53 T1s, g++-13 rc 0), worktree bool-ffs, unit bool-gate-sb3ff (vibe2, started 14:06,
@@ -32,7 +47,7 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-19 16:4x UT
   X_ALL, X_PAIRS, X_FUZZY, X_GLUE); .xt.sh "<cases>" "<grow|->" [-n] [occt] (vibex9 ~/tmp/bool/xt). NEXT: a sound
   containment test (or fix the union: one fuse of the kept tools in good order gave 9022.01 + a -0.03 sliver), or
   quadrics taking coincident offsets (fails 08f5 "the wall is invalid" at 59.5 0 10.25).
-- Worktrees: bool-exactt (WIP), bool-ffs (gated), bool-win2 (queued), bool-sb3, bool-handoff, gate dirs. Removed
+- Worktrees: bool-exactt (WIP), bool-ffs (gated), bool-win2 (queued), bool-clip (ready), bool-sb3, bool-handoff, gate dirs. Removed
   16:3x (lead, disk 83%): bool-slabg(-gate), bool-walls, bool-ring, bool-mt, bool-batch (their dot-scripts gone).
 - G++-13 RULE (lead 06:3x): compile kernel with g++-13 before EVERY land with C++ (vibex9 via rb.sh
   ~/agents/bool-keep/gcc13-sp.sh, own target deleted after).
