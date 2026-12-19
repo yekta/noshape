@@ -7413,6 +7413,9 @@ namespace {
 // OCCT fails.
 using BlendBuild = std::function<bool(double scale, TopoDS_Shape& out, HHist& h)>;
 
+// Whether the last fillet built on this thread ran out of its bound of work (build_fillet_bounded).
+static thread_local bool t_fillet_spent = false;
+
 bool valid_shape(const TopoDS_Shape& s)
 {
   if (s.IsNull() || !TopExp_Explorer(s, TopAbs_FACE).More())
@@ -7751,6 +7754,7 @@ std::pair<TopoDS_Shape, HHist> checked_blend(const TopoDS_Shape& input, const Bl
   {
     const KernelTimer timer("blend.checked.first");
     // (Already built as it is and failed, at this very scale: OCCT would fail the same, the retries next.)
+    t_fillet_spent = false;
     ok = !failed_already && build(1.0, r, h);
   }
   catch (const Standard_Failure&)
@@ -7769,6 +7773,9 @@ std::pair<TopoDS_Shape, HHist> checked_blend(const TopoDS_Shape& input, const Bl
     if (ok && valid_shape(r))
       return {r, h};
   }
+  // A fillet that ran out of its work runs out again at the retries' scales (cli-suppress-segv's Fillet 5: 1.7 s of them).
+  if (!ok && t_fillet_spent)
+    fail_op(std::string(what) + " failed: out of work");
   if (!blend_retries())
     fail_op(std::string(what) + (ok ? " gave an invalid solid" : " failed"));
   // Inside out: the retries come out so too (c2-surf-intro's car Fillet 1: three of them, 300 ms), the repair first.
@@ -9710,6 +9717,7 @@ constexpr uint64_t FILLET_WORK = 50000;
 static bool build_fillet_bounded(BRepFilletAPI_MakeFillet& mk)
 {
   const ScopedWork work(t_fillet_work != 0 ? t_fillet_work : FILLET_WORK);
+  t_fillet_spent = false;
   try
   {
     mk.Build();
@@ -9719,6 +9727,7 @@ static bool build_fillet_bounded(BRepFilletAPI_MakeFillet& mk)
     if (!work.w.hit)
       throw;
   }
+  t_fillet_spent = work.w.hit;
   if (std::getenv("NOSHAPE_WORK_TRACE"))
     std::fprintf(stderr, "work: fillet %llu steps%s\n", (unsigned long long)work.w.used, work.w.hit ? " (spent)" : "");
   return !work.w.hit && mk.IsDone();

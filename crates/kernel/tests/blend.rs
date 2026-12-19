@@ -292,6 +292,19 @@ fn a_fillet_past_its_work_bound_fails_and_the_next_one_builds() {
     assert!(r.is_valid() && (vol_mm3(&r) - want).abs() < 1e-6 * want, "{} vs {want}", vol_mm3(&r));
 }
 
+/// A checked fillet whose build runs out of its work isn't built again at the retries' scales, which run out the same
+/// (cli-suppress-segv's Fillet 5: 1.7 s of them): with its overflow check put off it fails saying so, the caller's own
+/// fallbacks next; given its work, the same fillet fails as before (R6 on a 10 mm block, live refuses it).
+#[test]
+fn a_checked_fillet_out_of_work_fails_without_its_retries() {
+    setup();
+    let b = bx([0.0; 3], [40.0, 20.0, 10.0]);
+    let stopped = with_fillet_work(1, || with_fillet_overflow_deferred(|| fillet_checked(&b, &b.edges(), &[6.0 * MM])));
+    assert!(stopped.as_ref().is_err_and(|e| e.to_string().contains("out of work")), "{:?}", stopped.map(|r| vol_mm3(&r.shape)));
+    let failed = with_fillet_overflow_deferred(|| fillet_checked(&b, &b.edges(), &[6.0 * MM]));
+    assert!(failed.as_ref().is_err_and(|e| !e.to_string().contains("out of work")), "{:?}", failed.map(|r| vol_mm3(&r.shape)));
+}
+
 /// A draft's result checked where it changed (the drafted faces and their neighbours) is valid as the whole part is;
 /// an index past the part's faces is not.
 #[test]

@@ -1196,6 +1196,8 @@ fn fillet_in(ev: &mut EvalCtx) -> FResult<()> {
                     on_extended.set(true);
                     Ok(r)
                 }
+                // (Out of work on the supports carried on: on the body's own as well, cli-suppress-segv's Fillet 5.)
+                Some(Err(e)) if e.to_string().contains("out of work") => Err(e),
                 _ => {
                     on_extended.set(false);
                     on(&body.shape)
