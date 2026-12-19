@@ -41,10 +41,11 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
 - DONE 12-18 22h: hm1218-wake2 + hm1218-wake3 QUEUED 16dbf038 (t1=t2; c338 put2.json, c340 gen/put; 9694252e on main; qa + lead told, skasm >200k via lead).
   A line wakes for PARALLEL only when the pointer moves ALONG it while over it (walk off end/mid at 21 deg, 3.5 mm along then jump); rests, 4-move
   approach + rest, end rest + jump, crossing or leaving at right angles: no PARALLEL. 
-- IN FLIGHT 12-18 22h (lead): ask skasm, psui, core what live capture blocks them; order: user areas (snapping, Dimension tool, glyphs,
-  variables), then interaction feel, then rest. psui ANSWERED: only 11145 Make transparent (P2) blocks it; close 11139 (mface-menu answered); P3 START-VIEW-SCALE (b) new-doc layout last. core + skasm were compacting: ask after their resume (agent_status).
-  Open REQUESTS.md (unanswered): psui 11139 moved face's menu, psui 11145 Make transparent dialog closes?, core 11127 impeller #31 faces,
-  skasm 12-12/12-15 rows 10706-10823 (dt157, drw431, tx161, row-48 wake rows: wake3 answers most, Offset construction circle).
+- DONE 12-19 00h (lead: what blocks the others in live): psui only Make transparent -> hm1218-transp-{a,b,c} t1/t2 QUEUED 8b51ca62
+  (c341: gen.py/sum.py/put.json; dialog never closes by itself, Escape closes; view-cube click keeps it, one Escape closes menu+dialog;
+  hovcomb-ps s262 close = recorder's click-ok fallback (view-cube click + Escape)); psui told + agreed, qa via lead (>200k).
+  skasm: only the s47 tie, already answered 12-15 (8cee04a57c); core: nothing. REQUESTS.md: 9 rows closed, no open live rows left.
+  START-VIEW-SCALE (b) = first-studio-1218 (psui asked the lead to close it).
 
 - RECORDER: run.mjs writes <out>/<name>.jsonl per step; SIGTERM -> .partial.json; RESUME_FROM=k reruns setup_steps then >=k; c302/merge.py joins.
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
