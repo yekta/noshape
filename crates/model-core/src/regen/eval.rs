@@ -1418,7 +1418,20 @@ impl<'a> EvalCtx<'a> {
             // whose joined slabs need the unification this function does
             // below anyway (big plate PERF1).
             let opts = &if op == k::BooleanOp::Cut && near_shapes.len() >= 64 { k::BooleanOptions { unify: true, ..*opts } } else { *opts };
-            let mut res = run(opts)?;
+            // A cut of a part whose edges are some um off its faces can fail where another OS's leaves edges on 3 faces
+            // (asm-isaac-ball's a04711 Extrude 27 inside out on Windows): cut again with the parts' tolerance.
+            let mut res = match run(opts) {
+                Ok(r) => r,
+                Err(e) => {
+                    let again = (op == k::BooleanOp::Cut && target.kind == BodyKind::Solid && !k::thread_cancelled())
+                        .then(|| parts_tolerance(&target.shape, &near_shapes))
+                        .flatten()
+                        .and_then(|fuzzy| run(&k::BooleanOptions { fuzzy, ..*opts }).ok())
+                        .filter(|r| cut_again_keeps(&target.shape, None, &r.shape));
+                    let Some(r) = again else { return Err(e.into()) };
+                    r
+                }
+            };
             if k::thread_cancelled() {
                 return Err(FeatureError::new("cancelled"));
             }
@@ -1492,7 +1505,7 @@ impl<'a> EvalCtx<'a> {
                 && let Some(fuzzy) = parts_tolerance(&target.shape, &near_shapes)
             {
                 let r = run(&k::BooleanOptions { fuzzy, ..*opts })?;
-                if cut_again_keeps(&target.shape, &res.shape, &r.shape) {
+                if cut_again_keeps(&target.shape, Some(&res.shape), &r.shape) {
                     res = r;
                     pinched = false;
                 }
@@ -2390,10 +2403,10 @@ fn parts_tolerance(target: &Shape, tools: &[Shape]) -> Option<f64> {
 }
 
 /// Whether a cut done again with the parts' tolerance replaces the exact one: valid, manifold, and removing what the
-/// exact cut did (within 10%) unless that one is invalid.
-fn cut_again_keeps(target: &Shape, exact: &Shape, again: &Shape) -> bool {
+/// exact cut did (within 10%) unless that one failed or is invalid.
+fn cut_again_keeps(target: &Shape, exact: Option<&Shape>, again: &Shape) -> bool {
     let volume = |s: &Shape| s.volume().unwrap_or(0.0);
-    let removed_alike = !exact.is_valid() || (volume(again) - volume(exact)).abs() <= 0.1 * (volume(target) - volume(exact)).abs() + 1e-9;
+    let removed_alike = exact.is_none_or(|exact| !exact.is_valid() || (volume(again) - volume(exact)).abs() <= 0.1 * (volume(target) - volume(exact)).abs() + 1e-9);
     again.count(ShapeType::Solid) > 0 && again.is_valid() && !non_manifold(again) && removed_alike
 }
 
@@ -2567,18 +2580,18 @@ mod cut_again_tests {
 
     /// asm-isaac-ball's a04711 Extrude 27: its part's edges are 5 um off its faces (Extrude 14's fuzzy re-fuse); the exact
     /// cut leaves a loop of edges on 3 faces round the cut's end; cut again with the parts' tolerance it gives live's two
-    /// parts (2749.463 + 7278.815 mm3).
+    /// parts (2749.463 + 7278.815 mm3). On Windows the exact cut fails instead (a face inside out).
     #[test]
     fn a_cut_leaving_edges_on_3_faces_is_done_again_with_the_parts_tolerance() {
         let inputs = Shape::from_bin_bytes(include_bytes!("../../tests/data/isaac-extrude27-cut.bin")).unwrap();
         let parts = inputs.children();
         let (target, tools) = (parts[0].children().remove(0), parts[1].children());
         let opts = BooleanOptions { parallel: true, ..Default::default() };
-        let exact = boolean(BooleanOp::Cut, std::slice::from_ref(&target), &tools, &opts).unwrap();
-        assert!(non_manifold(&exact.shape) && !non_manifold(&target));
+        let exact = boolean(BooleanOp::Cut, std::slice::from_ref(&target), &tools, &opts).ok().map(|r| r.shape);
+        assert!(exact.as_ref().is_none_or(non_manifold) && !non_manifold(&target));
         let fuzzy = parts_tolerance(&target, &tools).unwrap();
         let again = boolean(BooleanOp::Cut, std::slice::from_ref(&target), &tools, &BooleanOptions { fuzzy, ..opts }).unwrap();
-        assert!(cut_again_keeps(&target, &exact.shape, &again.shape));
+        assert!(cut_again_keeps(&target, exact.as_ref(), &again.shape));
         assert_eq!(again.shape.count(ShapeType::Solid), 2);
         let volume = again.shape.volume().unwrap() * 1e9;
         assert!((volume - 10028.278).abs() < 0.5, "{volume}");
