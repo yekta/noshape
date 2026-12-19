@@ -2,32 +2,38 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-18 20:4x UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-19 01:4x UTC.
 
-## RESUME HERE (12-18 21:5x UTC)
+## RESUME HERE (12-19 01:4x UTC)
 - GATES (one at a time, chained units): bool-gate-io (a4adcc8469 = (b) inside-out retry + 3 34128 speed commits; out
-  /root/bool-scratch/gate-io.out, started 19:01, in its last stage) -> bool-gate-walls (8e2706ebd8b5acad9ceda3c9405131fe2b76d2f2,
-  gate-walls.out) -> bool-gate-ring (3db4dba1713a2dba1d8e6b79a52ff2939468d9c0, gate-ring.out). Each: "== GATE DONE rc N",
-  0 new differences (every corpus + parity56), Shell timing step; knurl-only CHECK passes. g++-13 PASSED on io, walls,
-  2ada (gcc13-ring.out); rerun g++-13 on 3db4dba171 (the fan) before its land.
+  /root/bool-scratch/gate-io.out, started 19:01; 01:4x in its LAST part, the Shell timing step; the 6.5 h were slot
+  waits behind qa's jobs on vibe2, lead told) -> bool-gate-walls (8e2706ebd8b5acad9ceda3c9405131fe2b76d2f2,
+  gate-walls.out) -> bool-gate-slabg (3b49604129c6b6bda8fc3d342a3ee339e879f141 in worktree bool-slabg, gate-slabg.out;
+  REPLACES the ring gate, lead OK). Each: "== GATE DONE rc N", 0 new differences (every corpus + parity56), Shell
+  timing step; knurl-only CHECK passes. Waits on them are bash until-loops (re-arm after a compaction).
 - LAND ORDER: bool-io first (rebase on main, diff --stat, touch -c, land.sh unit), qa + lead the sha; then bool-walls
-  rebased onto it (lead: land as soon as clean; c82c 11 s -> 67 ms, 0 corpus cases lost); then bool-ring.
-- bool-ring = 8e2706ebd8 (walls) + ca4d9cb8b4 (2ada ring collapse, debug stripped: 27197.729 mm3, 22 f; live 21 f, its
-  import 1.04 mm3 bigger: within 0.014) + 3db4dba171 (FAN CORNERS: a corner of 4-6 kept planes whose offsets meet in no
-  point -> the one triangulation of its face ring whose faces' outlines turn as the originals (|sum - sum0| < 1e-3, no
-  side < 10 tol, no turn > pi - 1e-3); exactly one or refuse; SplitCorner.fan/from/ends, bridges along diagonals; ae90
-  2501.401 mm3 vs live 2501.403, 54 f = live (edges 156 vs live 146, unexplained). Also tangent_corner's solve3 retried
-  from sqrt(2 r t) along the edge when the third face touches the circle (26e0)). Corpus: only 2ada and ae90 changed
-  (svallr.out / svallf.out vs svall-walls.out). 56 shell T1s pass (+ a_grooves_corner_at_a_chamfer_offsets_to_three_corners,
-  data corpus-ae90-input.brep, synthetic fuzz seed).
+  rebased onto it (lead: land as soon as clean; c82c 11 s -> 67 ms); then bool-slabg (walls drops out on rebase).
+- bool-slabg (on bool-ring's 3db4dba171) = 8e2706ebd8 walls + ca4d9cb8b4 2ada ring collapse + 3db4dba171 ae90 FAN
+  CORNERS + f1eca02211 SLAB FUSE: free-form slabs (< 64) go to OCCT at once (ours declined all 8 such fuses of the 47
+  slab-route corpus Shells, built all 28 others; 211 corpus cases unchanged; abf3 22.3 -> 18.0 s, 84e1 23.6 -> 18.3)
+  + 3b49604129 FAN-BLADE Extrude 8 220 -> 43-62 ms (live 11): kernel line_meets (first face met, last one first) for
+  Up to next's probe (core's extrude.rs one line; lead told core), line_crossings asks only faces in the segment's
+  box (1800 parity-model lines identical to OCCT's shape intersector). g++-13 rc 0 on f1eca02211 (gcc13-slabg.out);
+  on 3b49604129 + model tests "next up_to" RUNNING (unit bool-slabg-chk2: slabg-mt.out, gcc13-slabg2.out).
+  Shell T1s 56 pass (slabg-t1.out). 2ada: 27197.729 mm3 22 f (live 21 f); ae90 2501.401 vs live 2501.403, 54 f.
+- GROUPED SLAB FUSES DROPPED (lead OK): spatial groups 2-16 no faster than OCCT's tree, wrong unions on 0540 (groups
+  2/4). Probe data /root/bool-scratch/slabg.out, slabg2.out (47 cases: ours ok/declined, times, free-form flag).
+  Possible next: the tree beats OCCT's one fuse 1.2-2.4x (abf3 14.2 vs 8.3 s) but was reverted once (93095f96e9:
+  cli-draft-hang failed at 2-4x); ours declines 64+ non-free-form fuses after 2.7-4.3 s (13655, 21497, 5e01, 82ac, c7ec).
+- Scripts in bool-slabg: .slabg.sh (probe build + cases, kbin vibex9 ~/tmp/bool/slabg), .svallg.sh (corpus,
+  logs slabg/all; compare to /root/bool-scratch/svallf.out), .fbt.sh (ops release + fan-blade x3, ~/tmp/bool/fbt),
+  .mt.sh, .ringt1.sh. perf flat profile: /root/bool-scratch/slabperf.sh <case> (vibex9).
 - PARKED P2 SHELL-EXACT-T-WALLS (DECISIONS 6e72f9837d, amended 31815d6f9c): 26e0 (2 mm plate at 1 mm) and 08f5 (0.5 mm
   tray walls at 0.5) have offsets coinciding with opposite faces; live builds them. Slabs builds a valid but wrong part
   (26e0 4126 vs 27430 mm3) refused at the final area check after 28 s / 15 s. A fail-fast was tried and DROPPED: exact
   t/2t facing planes occur in 14 corpus cases slabs builds (1b21da33 too); area share overlaps (fail 0.49-0.51, build up
   to 0.80). Tried diff /root/bool-scratch/walls-coincide-tried.diff.
-- NOW: grouped slab fuses (<= 1 day; its plan was not in this handoff: recover it from the archive / SPEED-SHELL-96-SLABS
-  (1b21's 96 slabs: one fuse declined, tree fuse 100-240 ms a level) before starting); then qa's fan-blade Extrude 8
-  (44 -> 258 ms). g++-13 on 3db4dba171 RUNNING 21:5x (unit bool-gcc13-fan, /root/bool-scratch/gcc13-fan.out, "gcc13 rc N").
+- NOW: after the gates land: queue empty except cleanup; ask the lead for the next item.
 - Scripts in bool-ring: .sv8r.sh [-x: NOSHAPE_SHELL_WALLS_AT=-1, needs the tried diff] [-n no build] <cases> (kbin in
   vibex9 ~/tmp/bool/sv8r), .svallr.sh (corpus with that kbin; logs sv8r/all), .ringt1.sh (shell T1s + warnings),
   .svin.sh (input volumes, needs the SHELL_CORPUS_IN print). Edges dump: kbin kernel_core::brep_edges_probe
