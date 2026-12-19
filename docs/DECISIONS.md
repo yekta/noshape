@@ -462,3 +462,7 @@ User 12-19: route agents to the Macs. Each Mac keeps ONE 6-job slot at nice 19 (
 ## 2026-12-19 05:1x: shared kernel topology/naming code needs bool's gate
 
 A change to kernel code every part goes through (common.cpp shown_topology, face joining, naming) is not a one-feature function: it lands only after bool's gate (tools/bool/gate.sh <sha>: every corpus + parity56 at 0 new differences, Shell timing step) plus full parity at 0 new differences, kernel/model tests and g++-13. The author runs the gate (core may run gate.sh itself, in vibe2's slot after bool's queued gates).
+
+## 2026-12-19 07:3x: a slowdown from a parity behaviour change is not a cut hold
+
+When a feature is slower only because a parity fix changed its input (the same input on the old build is just as slow, shown like for like), it doesn't hold a cut: qa records it in the verdict with the like-for-like numbers, and the waste, if any, is a P2 ticket. Example: cli-suppress-segv Fillet 5 (smooth picks left out per live fillet-smooth-mix-1217; the parent given the same 3 sharp edges takes 2423 ms; with core-f5 633 ms). Work that fails anyway must still stop at its bound (core-f5's skip of retries that run out too).
