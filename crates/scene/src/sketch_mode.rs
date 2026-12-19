@@ -816,11 +816,13 @@ pub enum PickList {
 }
 
 /// The click a box selection just made do nothing (live2 hm1219-boxclick, -boxclick2, t1 = t2): any click after a
-/// small box (both sides under [`SMALL_BOX_PX`]); after a bigger window box, a click on what it picked.
+/// small box (both sides under [`SMALL_BOX_PX`]); after a bigger window box, a click on what it picked. After a bigger
+/// crossing box an empty click drops only what the box added (live2 hm1219-boxhist n0/p7 keep, n1/n2 clear).
 #[derive(Clone, Debug, PartialEq)]
 pub enum BoxClick {
     Any,
     On(Vec<EntityId>),
+    Added(Vec<EntityId>),
 }
 
 impl BoxClick {
@@ -828,6 +830,7 @@ impl BoxClick {
         match self {
             BoxClick::Any => true,
             BoxClick::On(picked) => clicked.is_some_and(|e| picked.contains(&e)),
+            BoxClick::Added(_) => false,
         }
     }
 }
@@ -7694,6 +7697,7 @@ impl SketchEditor {
                     // sketch-mirror-preselected-batch: a line and a circle boxed, 2 selected); a lone point is one.
                     let owned: std::collections::HashSet<EntityId> = data.sketch.entities().filter(|e| e.kind() != EntityKind::Point).flat_map(|e| e.point_refs()).collect();
                     let mut picked = Vec::new();
+                    let mut added = Vec::new();
                     for e in data.sketch.entities() {
                         // (Nor is the Origin: live sk28-offset-loop-drag s32, a box from it picked its two lines.)
                         if owned.contains(&e.id) || is_origin(&data.sketch, e.id) {
@@ -7708,11 +7712,12 @@ impl SketchEditor {
                             picked.push(e.id);
                             if !self.selection.contains(&e.id) {
                                 self.selection.push(e.id);
+                                added.push(e.id);
                             }
                         }
                     }
                     let small = (hi - lo).max_element() < SMALL_BOX_PX * px;
-                    self.after_box = if small { Some(BoxClick::Any) } else { (!crossing).then_some(BoxClick::On(picked)) };
+                    self.after_box = Some(if small { BoxClick::Any } else if crossing { BoxClick::Added(added) } else { BoxClick::On(picked) });
                 } else if after_box.as_ref().is_some_and(|b| b.swallows(None)) {
                     // An empty click after a small box does nothing.
                 } else if let Some(r) = self.model_press.take() {
@@ -7732,6 +7737,8 @@ impl SketchEditor {
                         self.note_pick(PickList::Regions);
                         self.selected_regions.push(r);
                     }
+                } else if let Some(BoxClick::Added(added)) = &after_box {
+                    self.selection.retain(|e| !added.contains(e));
                 } else {
                     self.selection.clear();
                     self.selected_constraints.clear();
@@ -19955,6 +19962,28 @@ mod tests {
         assert!(ed.selection.is_empty(), "(c) empty click 2: cleared");
         click(&mut ed, &mut d, q);
         assert_eq!(ed.selection, vec![p], "a click with no box before it selects at once");
+    }
+
+    /// Live2 hm1219-boxhist (t1 = t2): after a ±30 px crossing box an empty click keeps a point selected before the box
+    /// (n0, p7) and clears one the box added (n1, n2); the click after that clears as usual.
+    #[test]
+    fn an_empty_click_after_a_crossing_box_drops_only_what_the_box_added() {
+        let (mut ed, mut d) = editor(Tool::Select);
+        let p = d.sketch.add_point(v(0.02, 0.02));
+        let r = d.sketch.add_point(v(0.021, 0.019));
+        let q = v(0.02, 0.02);
+        let s30 = DVec2::splat(30.0 * PX);
+        let empty = v(0.04, 0.0);
+        ed.selection = vec![p];
+        drag(&mut ed, &mut d, q + s30, q - s30);
+        assert_eq!(ed.selection, vec![p, r], "the box adds the second point");
+        click(&mut ed, &mut d, empty);
+        assert_eq!(ed.selection, vec![p], "the empty click keeps the point selected before the box (n0, p7)");
+        click(&mut ed, &mut d, empty);
+        assert!(ed.selection.is_empty(), "the next empty click clears it");
+        drag(&mut ed, &mut d, q + s30, q - s30);
+        click(&mut ed, &mut d, empty);
+        assert!(ed.selection.is_empty(), "both added by the box: cleared (n1, n2)");
     }
 
     #[test]
