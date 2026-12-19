@@ -436,8 +436,12 @@ fn menu_row_matches(name: &str, row: &str) -> bool {
 /// Where target `t` shows now, `"dpx": [dx, dy]` pixels off it as live's runner takes it (live2
 /// ev1214-session-flange-edit-history s106: Fillet 1 dropped 6 px above Circular pattern 1's row middle).
 fn locate(t: &Value, studio: &Studio, assembly: &Option<Entity<crate::assembly_view::AssemblyView>>, drawing: &Option<Entity<crate::drawing_view::DrawingEditor>>, cx: &App) -> Result<Point<Pixels>, String> {
-    let d = t.get("dpx").and_then(Value::as_array).map(|a| [0, 1].map(|k| a.get(k).and_then(Value::as_f64).unwrap_or(0.) as f32));
-    locate_target(t, studio, assembly, drawing, cx).map(|p| d.map_or(p, |[x, y]| p + point(px(x), px(y))))
+    locate_target(t, studio, assembly, drawing, cx).map(|p| p + dpx(t))
+}
+
+fn dpx(t: &Value) -> Point<Pixels> {
+    let d = t.get("dpx").and_then(Value::as_array).map_or([0.; 2], |a| [0, 1].map(|k| a.get(k).and_then(Value::as_f64).unwrap_or(0.) as f32));
+    point(px(d[0]), px(d[1]))
 }
 
 fn locate_target(t: &Value, studio: &Studio, assembly: &Option<Entity<crate::assembly_view::AssemblyView>>, drawing: &Option<Entity<crate::drawing_view::DrawingEditor>>, cx: &App) -> Result<Point<Pixels>, String> {
@@ -666,20 +670,24 @@ fn locate_target(t: &Value, studio: &Studio, assembly: &Option<Entity<crate::ass
     // `at` (recorder 11-26.1). That exact target is noted: a point on the model at its projection; the triad, drawn
     // where the last face pick landed, at that pick's exact point (live2's runner: the triad at the pick's world
     // point); an empty spot at a whole pixel ([1560, 960]).
+    // Live's `at` already holds the step's `dpx`, which [`locate`] adds after: matched with it on, and taken off again
+    // (hm1218-snapprio k4 s647: a 1 px offset taken twice put the pointer past the model corner live picked).
     let floor = |p: Point<Pixels>| point(px(f32::from(p.x).floor()), px(f32::from(p.y).floor()));
     let empty = t.get("empty").is_some();
     let rounded = t.get("sketch_point").is_some() && sketch_points_round();
+    let d = dpx(t);
     let whole = |p: Point<Pixels>| {
+        let p = p + d;
         if rounded {
             let at = live_click(p).unwrap_or_else(|| point(px(f32::from(p.x).round()), px(f32::from(p.y).round())));
             noshape_app_core::ui_script::set_exact_pointer(Some(at));
-            return at;
+            return at - d;
         }
         let p = live_exact(p).unwrap_or(p);
         let at = floor(p);
         let same_pick = noshape_app_core::ui_script::exact_pointer().filter(|e| floor(*e) == at && p == at);
         noshape_app_core::ui_script::set_exact_pointer(if empty { None } else { same_pick.or(Some(p)) });
-        at
+        at - d
     };
     // Live's recorder clicking "empty" at its fixed pixel in the graphics too: there, where a readout over it keeps
     // the selection (mea44-faces-edges s43: the two-pick readout reaches x 1560).
