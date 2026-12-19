@@ -33,6 +33,10 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 - qa arcs2 on 3349e80f88 (1502/2038, takes /root/qa-scratch/suites/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzarcs2/): arcs and
   arcs-sk pass s78, next s235 (after Esc + 4-notch zoom out, drag sketch (20,10)->(24,10) over 20 moves: live keeps
   geometry[0] start x 30, ours moves it to 35.04; arcs 267/315, arcs-sk 268/283). vperp s211 VERTICAL/PERP (known).
+- live2 snapk2 retake (be38452899, hm1219-snapk2-a/b; t1=t2, a=b): the target lit on ENTRY stays lit while the pointer
+  steps in (sticky). Entering at dpx -4 gives the model corner (40,0) (ext vertex) and it stays lit at -3..-1 and at the
+  press. Entering from -5 or farther gives the line end V6a.start (39.108,1.155). The approach from -30 lights the line end
+  from -10 to +3 px, then the corner from +4 to +8. Fix for k2 s284: hold the entry target while the pointer steps in.
 - Next: k1 s556 (snapchunks k1: no ours run yet; live s552 shows arcs + line, COINCIDENT/TANGENT), k3d t2 s104, then as below.
 
 ### STATE 12-19 11:49 UTC (newest; supersedes the blocks below where they differ)
