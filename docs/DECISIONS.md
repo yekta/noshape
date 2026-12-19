@@ -454,3 +454,7 @@ Every timing run on a Mac (qa's featms/cut A/B, core's and bool's A/Bs, any agen
 
 Shelling where a wall is exactly t (or 2t) thick, so an offset coincides with the opposite face (fuzz 26e0, 08f5), is parked as P2 SHELL-EXACT-T-WALLS (bool). First the slab route must fail fast there: detect the coincident offset up front and give the error in well under a second instead of 28 s of failing fuses. Then grouped slab fuses.
 Amended 21:4x: no sound early test exists (a t/2t check lost 14 corpus builds incl. 1b21da33; the slab route builds both and only the final kept-area check refuses), so no fail-fast; grouped slab fuses next, and the P2 fix makes them fast.
+
+## 2026-12-19 00:2x: the Macs take agents' default builds (user)
+
+User 12-19: route agents to the Macs. Each Mac keeps ONE 6-job slot at nice 19 (half the Mac; never more). rb-hosts: psui* → ymini, core* and skasm* → ymini2; bool stays on vibe2, qa and the rest on vibex9. When a Mac's slot queue (~/noshape-host/slotq) is 2+ deep, use NOSHAPE_RB_HOST=vibex9. Linux-only work stays on Linux whatever the default: private docs (vibe2/local only), ui-parity replays and app shots (vibex9), x86 numbers matching CI.
