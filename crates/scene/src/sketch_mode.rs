@@ -5700,6 +5700,9 @@ impl SketchEditor {
                     // (Not among model edges in the plane: live sk547-two-selected-esc-tool on a block's face and
                     // ev1214-session-hover-on-selected on the Front plane through one give none.)
                     && self.model_lines.get().is_none_or(|l| l.is_empty())
+                    // (Only the sketch's second curve: live2 hm1219-sktools-extend s51, extend2 s39, a third or fourth
+                    // level line right after one the same at both points' pixel x takes none.)
+                    && sk.entities().filter(|e| !e.external && sk.curve(e.id).is_some()).count() == 2
                 {
                     let _ = sk.add_constraint(ConstraintKind::Vertical { a: q, b: Some(b) });
                 }
@@ -15235,6 +15238,26 @@ mod tests {
             let Some(Curve2::Arc { radius, .. }) = d.sketch.curve(a) else { panic!("assertion: an arc") };
             assert!((radius - 0.003).abs() < 1e-6, "{radius}");
         }
+    }
+
+    /// Live2 hm1219-sktools-extend2 s39 (Top, 3.6 px/mm): after a vertical line, a level one and Escape twice, a level
+    /// line with both points at its points' pixel x takes no point VERTICAL (extend s51: the fourth line, the same).
+    #[test]
+    fn a_third_line_over_the_last_ones_points_takes_no_vertical() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let wpp = 1e-3 / 3.617;
+        let (mut ed, mut d) = editor(Tool::Line);
+        ed.world_per_px = wpp;
+        ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+        for (a, b) in [((95.001, -9.7755), (95.001, 15.0074)), ((70.2181, 5.0943), (80.1313, 5.0943)), ((70.2181, 25.1959), (80.1313, 25.1959))] {
+            click(&mut ed, &mut d, mm(a.0, a.1));
+            click(&mut ed, &mut d, mm(b.0, b.1));
+            ed.cancel();
+            ed.cancel();
+            ed.set_tool(Tool::Line);
+        }
+        let pairs: Vec<_> = d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Vertical { b: Some(_), .. })).map(|c| c.kind.clone()).collect();
+        assert!(pairs.is_empty(), "{pairs:?}");
     }
 
     /// Live2 2c8f8ecd87, 1ccf3e4d40 (Top, 3.6 px/mm): a line (10.19, 5.09)-(30.01, 5.09), then Escape once or twice
