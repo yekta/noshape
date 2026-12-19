@@ -773,6 +773,9 @@ fn a_drag_across_a_face_keeps_the_fillet_field(cx: &mut TestAppContext) {
     let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
     vcx.simulate_event(MouseMoveEvent { position: from, pressed_button: None, modifiers: Modifiers::default() });
     vcx.simulate_event(MouseDownEvent { button: MouseButton::Left, position: from, modifiers: Modifiers::default(), click_count: 1, first_mouse: false });
+    // Held past the viewport's 50 ms (its real clock) before moving, as live's press was: moves all sent within it
+    // stay a click (a fast host).
+    std::thread::sleep(std::time::Duration::from_millis(60));
     for k in 1..=15 {
         let p = from + (to - from) * (k as f32 / 15.);
         vcx.simulate_event(MouseMoveEvent { position: p, pressed_button: Some(MouseButton::Left), modifiers: Modifiers::default() });

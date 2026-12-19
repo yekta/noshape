@@ -101,7 +101,11 @@ impl Shape {
             if self.points.iter().all(|p| r.contains(*p)) {
                 return true;
             }
-            return self.triangles.is_empty() && self.segments.iter().any(|(a, b)| r.hits_segment(*a, *b)) && self.segments.iter().all(|(a, b)| r.leaves_at_corners(*a, *b));
+            // (With an end inside: a line along the window's diagonal through both corners isn't taken, live
+            // gd457-fillet-drag s7-s13.)
+            return self.triangles.is_empty()
+                && self.points.iter().any(|p| r.contains(*p))
+                && self.segments.iter().all(|(a, b)| r.leaves_at_corners(*a, *b));
         }
         // A line is picked at its drawn width, so a crossing box reaches it from that close (live fl221-two-edges-drag:
         // a 5 px box dragged from an edge takes that edge, not the face beside it).
@@ -223,6 +227,8 @@ mod tests {
         for (x, y) in [(100.0, 96.0), (100.0, 104.0), (96.0, 100.0), (104.0, 100.0)] {
             assert!(!edge.taken(&rect(0.0, 0.0, x, y), false), "corner at ({x}, {y})");
         }
+        let through = Shape { points: vec![v(-50.0, -50.0), v(150.0, 150.0)], segments: vec![(v(-50.0, -50.0), v(150.0, 150.0))], triangles: Vec::new() };
+        assert!(!through.taken(&rect(0.0, 0.0, 100.0, 100.0), false), "through both corners, no end inside");
         let face = Shape { points: vec![v(50.0, 70.0), v(150.0, 130.0), v(50.0, 130.0)], segments: Vec::new(), triangles: vec![[v(50.0, 70.0), v(150.0, 130.0), v(50.0, 130.0)]] };
         assert!(!face.taken(&rect(0.0, 0.0, 100.0, 100.0), false), "a face is taken only wholly inside");
     }
