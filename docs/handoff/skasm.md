@@ -5,34 +5,40 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 
 ## NOW
 
-### STATE 12-19 01:50 UTC (NEXT: t221 (scene lib, tangent run) -> part-studio-ui lib -> commit + land after a8a3daab;
-    tell qa when a8a3daab lands (rescore vperp2/wake/wake23/vperp); then k4 s649, rp107 (vperp s211), hooksnap,
-    dimdraw. Replay snapprio only as qa's chunks.)
-- LANDED: aec09ebe (3ac45fd89e snapprio, 2d066d4618 glyph); ae7a366e (5e856df7de k4 s305 6 px left reach, ed69f33144
-  patdir; close P2 SKETCH-PATTERN-DIRECTION-ANCHOR once qa's patdir rescore passes).
-- QUEUED a8a3daab 01:4x (skasm-mac, 1 commit 0eeeed498c-rebased): vperp2 (PERPENDICULAR to a woken level/plumb edge only
-  while woken_edge_lit: pointer within EDGE_LIT_PX 11 of it, or the sketch's first Line started within 11 px) + wake3 (a
-  sketch line wakes only on a move along it from over it; a Line STARTED on a line wakes that line (wake_curve), the
-  matrix's from-a-line/perpendicular and 55afb12348 "on the line"). Matrix row wake/sketch-line/parallel now arrives
-  along the line (rest C(10,-40) then C(20,0)). t220: scene 532/532, matrix ok, part-studio-ui 1310/1310.
-  OPEN: wake3 j (3.5 mm along a short line from its midpoint then a jump wakes it in live; our middle box 7.5 px and
-  end box leave no step that wakes): left out of the test.
-- UNCOMMITTED in skasm-mac (on top of a8a3daab): tangent run (qa arcs-sk s78, vperp s371 = A2): the Tangent arc's
+### STATE 12-19 03:15 UTC (NEXT: rp107b (vperp s211 trace), rp108 (k4 chunk + vperp t1), rp109 (snapA k1 k2 k3 k3d) on
+    vibex9 (one binary: 804cc0dff3 + tangent run + k4 vertex); land the k4 commit if k4 s649 passes; tell qa when
+    04687541 lands (they queue arcs/arcs-sk/vperp); then hooksnap, dimdraw, emptyq5. Snapprio only as qa's chunks.)
+- LANDED: aec09ebe (3ac45fd89e snapprio, 2d066d4618 glyph); ae7a366e (5e856df7de k4 s305, ed69f33144 patdir; close P2
+  SKETCH-PATTERN-DIRECTION-ANCHOR once qa's patdir rescore passes); a8a3daab as 804cc0dff3 (vperp2 + wake3; qa told
+  03:1x, rescoring vperp2/wake/wake2/wake3 + snapA on the first green with it).
+- vperp2 + wake3 notes: PERPENDICULAR to a woken level/plumb edge only while woken_edge_lit (pointer within EDGE_LIT_PX
+  11, or the sketch's first Line started within 11 px); a sketch line wakes only on a move along it from over it; a Line
+  STARTED on a line wakes it (wake_curve). OPEN row: wake3 j (3.5 mm along a short line from its midpoint then a jump
+  wakes it in live; our middle box 7.5 px + end box leave no waking step; never woke, not a regression).
+- QUEUED 04687541 03:1x (tangent run, below).
+- COMMITTED, not queued: 0607880637 k4 s649 (part-studio-ui sketch.rs unhovered_snap: over own geometry, hovered or
+  plane_vertex_snap; sketch_mode's vertex_over_point then ranks the corner over the line's midpoint). t223 part-studio-ui
+  1310/1310. Lands only after rp108 shows s649 passing (requeue from skasm-mac with 04687541 below it if still queued).
+- tangent run (04687541) (qa arcs-sk s78, vperp s371 = A2): the Tangent arc's
   start H/V decision is taken at the end of the FIRST STRAIGHT RUN from the start (tangent_run: dir, end, turned; a move
   > TANGENT_RUN_TURN_DEG 30 off ends it), provisional on every run move. Live's recorder walks hovers in 10 px steps,
   so "first event" was always near. Fits all 11 ta1218-vert takes + s78 + vperp A1/A2/A3 (checked by script; exit-point
-  reading fails f20). Test gains walked variants + straight-to-end. Edit script ~/tmp/skasm/trun_edit.py; t221 running.
+  reading fails f20). Test gains walked variants + straight-to-end. t221 scene 532/532, t222 part-studio-ui 1310/1310.
 - vperp s211 (rp106): R2, a vertical line from the turned plate's edge midpoint (92.5,12.99): ours MIDPOINT +
   PERPENDICULAR at x 92.673 (vertical), live MIDPOINT + VERTICAL. Perpendicular to WHAT is unknown (no slanted edge
   fits a vertical line): rp107 (vibex9, cut scenario ~/tmp/skasm/vpcut, NOSHAPE_SNAP_TRACE=1) waits on vibex9's slot.
-- k4 s649: block corner (40,30) vs the midpoint of line (32,29)-(46,29) (cluster c2): over the own line,
-  unhovered_snap (part-studio-ui sketch.rs ~1082) returns only the hovered snap, so plane_vertex_snap never runs. Try
-  offering it when `own` (then sketch_mode's midpoint-gives-way-to-Vertex applies); check matrix + k4 chunk replay.
 - live2 new (12-19): hm1219-hooksnap (736da602; setup snaps first: r6 eye radius took the shank x, 2 points 1.6 mm apart
   merged on the slot cap, cap snaps from ~1.35 mm; probes; drags k-n skall before/after); hm1219-dimdraw (53c5252f) +
   dimdraw2 (90150a70): circle picked on -> DIAMETER, arc length = end, end, arc (pi r), arc then its endpoint -> error
   "A dimension cannot be added between a curve and one of its points." Menus/value box = psui.
-- qa baselines (sk1218 6e72f9837d 5/16, wake23 7a7c362b0b 0/4): all covered by ed69f33144 (patdir) or a8a3daab.
+- qa baselines (sk1218 6e72f9837d 5/16, wake23 7a7c362b0b 0/4): covered by ed69f33144 (patdir) or 804cc0dff3.
+- qa snapA (7a7c362b0b, 710/763; out /root/qa-scratch/suites/zzzzzzzzzzzzzzzzzsnapA/out): k1 s556 count live 3 ours 4;
+  k2 s284 geometry[7] end x live 32.1755 ours 30.5756; k3 s392 live TANGENT ours PARALLEL; k3d t2 s104 geometry[5] end
+  x live 15.0785 ours 14.0435. rp109 replays them on the wake3 build first.
+- qa emptyq5 (8f275a8754, low priority; list /root/qa-scratch/suites/emptyq5-skasm.txt): bo128 x7 s12 (no pin
+  constraint, wall start x 86.74 vs 6.65), el466/ea167 ellipse x7 (major axis 0.2-3 mm after drags), cc184 + ea167-trim
+  extra entity, ce438 entities null vs ["circle"], dxf485 arc vs circle, dt157/ev1211 point x. Replay on a current
+  build first. bend-relief x5 = sheet metal (parked; told qa).
 - s47 (TANGENT+HORIZONTAL over PERPENDICULAR+HORIZONTAL): already on main (c8f758308b); live2 8cee04a57c 6 takes all
   tangent. live2 closed my other REQUESTS rows (dt157, drw431, tx161, row 48 x3, Offset polygon circle).
 - rp103 vars d/e: told the lead (psui area).
