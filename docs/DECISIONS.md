@@ -466,3 +466,7 @@ A change to kernel code every part goes through (common.cpp shown_topology, face
 ## 2026-12-19 07:3x: a slowdown from a parity behaviour change is not a cut hold
 
 When a feature is slower only because a parity fix changed its input (the same input on the old build is just as slow, shown like for like), it doesn't hold a cut: qa records it in the verdict with the like-for-like numbers, and the waste, if any, is a P2 ticket. Example: cli-suppress-segv Fillet 5 (smooth picks left out per live fillet-smooth-mix-1217; the parent given the same 3 sharp edges takes 2423 ms; with core-f5 633 ms). Work that fails anyway must still stop at its bound (core-f5's skip of retries that run out too).
+
+## 2026-12-19 08:1x: a face that splits keeps its references through its pieces
+
+When a change splits a face that stored references name (core SNC: impeller sketch-circle side → 4 pieces), the pieces are named Split{parent: old name, k}, and a reference to the old name resolves to all its pieces (as live's Move face 1 picks all 4). The lookup that strips splits at every depth is a last resort, used only where nothing resolves today, so existing documents don't change. Lands only with the saved-doc corpus, the saved copies of the affected docs and full parity at 0 new differences.
