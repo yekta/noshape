@@ -12487,6 +12487,30 @@ fn sketch_on_top_face(cx: &mut TestAppContext, name: &str, tool: Tool) -> (AnyWi
     (window, view, edge, pick, a, b)
 }
 
+/// Live2 hm1219-pointpick-model s27 (t1 = t2): in a sketch on the block's top face, with a model edge selected, the Top
+/// plane under the pointer off the block (parallel to the sketch, below it) stays dark and a click there clears the
+/// selection.
+#[gpui::test]
+fn a_plane_parallel_to_the_sketch_neither_lights_nor_takes_a_click(cx: &mut TestAppContext) {
+    let (window, view, edge, ..) = sketch_on_top_face(cx, "parallel-plane", Tool::Select);
+    let top = cx.update(|cx| view.read(cx).built.as_ref().unwrap().picks.ids_for(&Reference::Plane(DatumPlane::Top)).first().copied().expect("the Top plane's pick"));
+    cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().model_selection = vec![edge.clone()]));
+    let at = DVec2::new(30.0, 30.0);
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            let vp = v.viewport.clone();
+            vp.update(cx, |vp, _| vp.place_pointer(at));
+            v.on_viewport_event(&vp, &ViewportEvent::PointerMove { position: at, modifiers: Modifiers::default() }, w, cx);
+            v.on_viewport_event(&vp, &ViewportEvent::Hover(Some(top)), w, cx);
+        });
+    })
+    .unwrap();
+    draw(cx, window);
+    assert_eq!(cx.update(|cx| view.read(cx).hover.clone()), None, "the Top plane stays dark");
+    click(cx, window, &view, (at.x, at.y));
+    assert!(cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().model_selection.is_empty()), "the click clears the edge");
+}
+
 /// The block's centre on the sketch plane (its first corner sits on the origin, so the origin can't tell an edge's inside).
 fn block_centre(cx: &mut TestAppContext, view: &Entity<PartStudioView>) -> DVec2 {
     cx.update(|cx| {

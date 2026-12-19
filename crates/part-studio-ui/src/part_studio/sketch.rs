@@ -1978,7 +1978,10 @@ impl PartStudioView {
         // entities, the origin and model edges / vertices do. Faces light once Escape ends the tool.
         let drawing = self.sketch.as_ref().is_some_and(|s| s.tool.draws())
             && matches!(r, Some(Reference::Face(_) | Reference::Plane(_) | Reference::FeaturePlane(_) | Reference::ConstructionPlane { .. } | Reference::SketchRegion { .. }));
-        if drawing || (!use_face && r.as_ref().is_some_and(|r| self.is_own_sketch_plane(r, cx))) {
+        // (Nor a plane parallel to it: live2 hm1219-pointpick-model s27, t1 = t2: in a sketch on the block's top face the Top
+        // plane under the pointer stays dark and the click clears the selection.)
+        let parallel = r.as_ref().is_some_and(|r| self.parallel_to_sketch_plane(r));
+        if drawing || parallel || (!use_face && r.as_ref().is_some_and(|r| self.is_own_sketch_plane(r, cx))) {
             if self.hover.take().is_some() {
                 self.refresh_scene(false, cx);
             }
@@ -3088,6 +3091,13 @@ impl PartStudioView {
         self.reference_plane(r).is_some_and(|f| {
             f.normal.cross(ed.frame.normal).length() < 1e-9 && (f.origin - ed.frame.origin).dot(ed.frame.normal).abs() < 1e-9
         })
+    }
+
+    /// Whether `r` is a datum or feature plane parallel to the open sketch's plane (its own included).
+    fn parallel_to_sketch_plane(&self, r: &Reference) -> bool {
+        let Some(ed) = self.sketch.as_ref() else { return false };
+        matches!(r, Reference::Plane(_) | Reference::FeaturePlane(_) | Reference::ConstructionPlane { .. })
+            && self.reference_plane(r).is_some_and(|f| f.normal.cross(ed.frame.normal).length() < 1e-9)
     }
 
     /// Whether the open sketch's lines `picks` (all lines) lie in plane `r`.
