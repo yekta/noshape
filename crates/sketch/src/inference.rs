@@ -332,8 +332,8 @@ const SNAP_RADIUS_PX: f64 = 7.5;
 /// the midpoint, Vertical at 31.2 px). Beside the segment, not past an end, the line's reach is 24.1 px (live
 /// te150-trim-middle: Perpendicular at 24.0 px); past an end it is shorter (live sketch-coincident-constraint: 19.2 px
 /// from the end, Perpendicular; ev1214-sketch-fillet-separate-lines s18: 21.1 px from it, 11 px off the line, Vertical).
-const PERPENDICULAR_LINE_REACH_PX: f64 = 20.2;
-const PERPENDICULAR_BESIDE_REACH_PX: f64 = 24.1;
+pub const PERPENDICULAR_LINE_REACH_PX: f64 = 20.2;
+pub const PERPENDICULAR_BESIDE_REACH_PX: f64 = 24.1;
 const PERPENDICULAR_MID_REACH_PX: f64 = 30.0;
 /// The reach of a line the pointer came straight from ([`InferenceContext::came_from`]): live2 hm1217-preach s12 is
 /// Perpendicular 43.6 px off; nothing farther is recorded.

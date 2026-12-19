@@ -477,6 +477,9 @@ const LAST_LINE_END_PX: f64 = 15.0;
 /// How near the point a Line tool's first move woke a line's start goes for it to stay woken, on screen (live2
 /// hm1219-wakefirst: 54 and 62 px stay, b, c, h; 68 px sleeps, f, g, i; the midpoint of that bracket).
 const START_WOKE_KEEP_PX: f64 = 65.0;
+/// How far off a line the pointer may head as Line starts on it for the line to count as come from (live2 hm1217-preach
+/// s12: 22 deg, Perpendicular; sk553-trim-drag-slow-fit s25: 38 deg, Vertical; the midpoint of that bracket).
+const CAME_FROM_MAX_DEG: f64 = 30.0;
 /// How far from a curve, on screen, a sketch tool's pointer reaches it (live2 11-17 hover-p0: a line lights to 7 px, 8
 /// gives the region or plane).
 pub const CURVE_REACH_PX: f64 = 7.8;
@@ -868,8 +871,9 @@ pub struct SketchEditor {
     /// The point and the model vertex snapped to before the pointer's last move (`live_point_pick`).
     held_point: Option<EntityId>,
     held_vertex: Option<DVec2>,
-    /// Where the pointer was before its move to the first click of the tool's shape.
-    click_from: Option<DVec2>,
+    /// The lines the pointer was on as Line started that its first move stayed within the perpendicular reach of
+    /// ([`InferenceContext::came_from`]).
+    came_from: Vec<EntityId>,
     /// A draw tool started while the pointer rests: nothing is drawn at it until it moves (live shortcuts-sk-1118).
     pointer_rests: bool,
     /// Where the pointer was as a drawing tool started: the point there wakes once the pointer rests on sketch
@@ -1990,7 +1994,7 @@ impl SketchEditor {
             moved_in_tool: false,
             held_point: None,
             held_vertex: None,
-            click_from: None,
+            came_from: Vec::new(),
             inference: None,
             snap_target: std::cell::Cell::new(None),
             draft_solved: false,
@@ -2206,6 +2210,7 @@ impl SketchEditor {
             self.start_point_pending = self.cursor.filter(|_| self.tool.draws());
             self.tool_start_at = self.start_point_pending;
             self.start_woke = None;
+            self.came_from.clear();
             self.last_move = None;
         }
         // Choosing a drawing tool or Dimension clears the selection (live: L with a line selected deselects it;
@@ -2486,17 +2491,27 @@ impl SketchEditor {
         }
     }
 
-    /// The lines within reach of the pointer before its move to a Line's start click ([`InferenceContext::came_from`]).
-    fn line_came_from(&self, sk: &Sketch) -> Vec<EntityId> {
-        let Some(q) = self.click_from.filter(|_| self.tool == Tool::Line && self.clicks.len() == 1 && self.chain_end.is_none()) else { return Vec::new() };
-        let m = self.screen_metric();
+    fn line_came_from(&self) -> Vec<EntityId> {
+        if self.tool != Tool::Line || self.clicks.len() != 1 || self.chain_end.is_some() {
+            return Vec::new();
+        }
+        self.came_from.clone()
+    }
+
+    /// The lines under the pointer at `at` as Line started whose perpendicular reach its first move, to `p`, stays in,
+    /// heading within [`CAME_FROM_MAX_DEG`] of the line (live2 hm1217-preach s6-s12: off the line's end in two moves, the
+    /// first 11 to 22 px beside it, 22 deg off it at most; sktools-trimdrag s87: one move 29 px off it, sktools-fillet
+    /// s67: 25 px past its end, sk553-trim-drag-slow-fit s25: a walk 38 deg off it, Vertical).
+    fn lines_left(&self, sk: &Sketch, at: DVec2, p: DVec2) -> Vec<EntityId> {
+        let m = self.screen_metric().unwrap_or(noshape_sketch::ScreenMetric(glam::DMat2::IDENTITY));
         sk.entities()
-            .filter_map(|e| match sk.curve(e.id) {
-                Some(c @ Curve2::Line { .. }) => {
-                    let off = q - c.closest(q).1;
-                    (m.as_ref().map_or(off.length(), |m| m.len(off)) <= self.world_per_px * INFERENCE_PX).then_some(e.id)
-                }
-                _ => None,
+            .filter_map(|e| {
+                let Some(Curve2::Line { a, b }) = sk.curve(e.id) else { return None };
+                let on = m.len(at - m.closest_on_segment(a, b, at)) <= self.world_per_px * INFERENCE_PX;
+                let along = (p - a).dot(b - a) / (b - a).length_squared();
+                let reach = if (0.0..=1.0).contains(&along) { noshape_sketch::inference::PERPENDICULAR_BESIDE_REACH_PX } else { noshape_sketch::inference::PERPENDICULAR_LINE_REACH_PX };
+                let heading = (p - at).normalize_or_zero().perp_dot((b - a).normalize()).abs() <= CAME_FROM_MAX_DEG.to_radians().sin();
+                (on && heading && m.len(p - m.closest_on_segment(a, b, p)) <= self.world_per_px * reach).then_some(e.id)
             })
             .collect()
     }
@@ -2551,7 +2566,7 @@ impl SketchEditor {
             screen: self.screen_metric(),
             opened_below: self.opened_below,
             start_aligned: self.tool == Tool::Line && self.chain_end.is_none() && self.line_start_aligned(),
-            came_from: self.line_came_from(sk),
+            came_from: self.line_came_from(),
         };
         let mut all = noshape_sketch::infer(sk, p, &ctx);
         // (A woken quadrant wins over its ellipse's centre on the same row or column: live pg164-ell-trim, the start
@@ -3519,6 +3534,11 @@ impl SketchEditor {
             // only on the circle.)
             let placed = |e: EntityId| (self.tool == Tool::Line && self.chain_end == Some(e)) || (self.tool == Tool::Point && self.placed_point == Some(e));
             let start_at = self.tool_start_at.take();
+            if self.tool != Tool::Line || self.chain_end.is_some() {
+                self.came_from.clear();
+            } else if let Some(at) = start_at {
+                self.came_from = self.lines_left(&data.sketch, at, p);
+            }
             if let Some(e) = snapped.filter(|e| self.snapped_point != Some(*e) && !placed(*e)) {
                 self.wake(e);
                 // (Only the point the pointer was on when the tool started: one walked onto later stays woken, live2
@@ -4153,9 +4173,6 @@ impl SketchEditor {
     }
 
     pub fn tool_down(&mut self, data: &mut SketchData, p: DVec2, hovered: Option<EntityId>, shift: bool, double_click: bool) -> EditOutcome {
-        if self.clicks.is_empty() {
-            self.click_from = self.prev_cursor;
-        }
         if self.text_dialog_open() {
             return EditOutcome::none();
         }
@@ -25841,8 +25858,8 @@ mod tests {
     }
 
     /// Live2 hm1217-preach s6-s12 (Show constraints on, n): after a line (0, 0)-(40, 0) ends at (40, 0), a Line started
-    /// straight from there 6 to 12 mm below it, at x 10, and ended above it is PERPENDICULAR to it; with a rest at (10, -25)
-    /// first (s10-hov), 10 mm below is VERTICAL.
+    /// straight from there 6 to 12 mm below it, at x 10, in two moves (the first halfway), and ended above it is
+    /// PERPENDICULAR to it; with a rest at (10, -25) first (s10-hov), 10 mm below is VERTICAL.
     #[test]
     fn a_line_started_straight_from_a_line_is_perpendicular_to_it_up_to_12_mm_off() {
         let px = 0.275365e-3;
@@ -25858,12 +25875,47 @@ mod tests {
                 ed.pointer_move(&mut d, mm(10.0, -25.0), false, false);
             }
             let before = d.sketch.constraints().count();
+            ed.pointer_move(&mut d, ed.cursor.unwrap_or(mm(40.0, 0.0)).lerp(mm(10.19, -s), 0.5), false, false);
             click(&mut ed, &mut d, mm(10.19, -s));
             click(&mut ed, &mut d, mm(10.0, 10.0));
             let kinds: Vec<_> = d.sketch.constraints().skip(before).map(|c| c.kind.clone()).collect();
             let perp = kinds.iter().any(|k| matches!(k, ConstraintKind::Perpendicular { .. }));
             let vertical = kinds.iter().any(|k| matches!(k, ConstraintKind::Vertical { .. }));
             assert_eq!((perp, vertical), (perpendicular, !perpendicular), "s {s}, rest {rest}: {kinds:?}");
+        }
+    }
+
+    /// Live2 hm1219-sktools-trimdrag s87 (3.6 px/mm): after a line (0, 30)-(60, 30), Escape twice and `l` with the pointer
+    /// on its end, one move to (15, 22), 29 px under it, starts a line ended above it: VERTICAL, not PERPENDICULAR;
+    /// sktools-fillet s67: one move from (50, -55), a line's end, to (55, -50), 25 px past it, the same; sk553-trim-drag-
+    /// slow-fit s25: a walk in 10 px steps 38 deg off the line, from (37, 10) to (28, 3), the same.
+    #[test]
+    fn a_line_started_one_move_beyond_the_reach_of_the_line_left_is_vertical() {
+        let wpp = 1e-3 / 3.617;
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        for (from, to, start, end, walk) in [
+            ((0.0, 30.0), (60.0, 30.0), (15.0, 22.0), (15.0, 38.0), false),
+            ((40.0, -55.0), (50.0, -55.0), (55.0, -50.0), (55.0, -40.0), false),
+            ((3.0, 10.0), (37.0, 10.0), (28.0, 3.0), (28.0, 27.0), true),
+        ] {
+            let (mut ed, mut d) = editor(Tool::Line);
+            ed.world_per_px = wpp;
+            ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+            click(&mut ed, &mut d, mm(from.0, from.1));
+            click(&mut ed, &mut d, mm(to.0, to.1));
+            ed.cancel();
+            ed.cancel();
+            ed.set_tool(Tool::Line);
+            let before = d.sketch.constraints().count();
+            let (a, b) = (mm(to.0, to.1), mm(start.0, start.1));
+            let n = if walk { ((b - a).length() / (10.0 * wpp)).ceil() as i32 } else { 0 };
+            for k in 1..n {
+                ed.pointer_move(&mut d, a.lerp(b, f64::from(k) / f64::from(n)), false, false);
+            }
+            click(&mut ed, &mut d, b);
+            click(&mut ed, &mut d, mm(end.0, end.1));
+            let kinds: Vec<_> = d.sketch.constraints().skip(before).map(|c| c.kind.clone()).collect();
+            assert!(kinds.iter().any(|k| matches!(k, ConstraintKind::Vertical { .. })) && !kinds.iter().any(|k| matches!(k, ConstraintKind::Perpendicular { .. })), "{start:?}: {kinds:?}");
         }
     }
 
