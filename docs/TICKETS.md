@@ -4,6 +4,13 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## qa 12-19 05:2x: cli-draft-hang Chamfer 3 134 -> 244 ms with core's up-front smooth-pick check (1d20689cbf); owner core
+- [ ] **P0 CHAMFER3-SMOOTH-CHECK-SPEED (core)** (qa; lead 05:0x: a P0 ticket, not a cut hold: the document total is +1.6%). ymini,
+  release CLIs, alternating, median of 5 (log /root/qa-scratch/compat/bisch3.log): v0.4.103 / 263615d0bb (1d20689cbf^) / 1d20689cbf:
+  Chamfer 3 134 / 134 / 244 ms (+110, +82%); Fillet 8 6 / 5 / 57 ms (+51, a note: under 0.1 s); total 9808 / 9748 / 9930 ms. Same on
+  804cc0dff3, 7617d940a1 and the 05:00 candidate abceeae0e0 (Chamfer 3 243 ms). The Chamfer runs the new check before its round or the
+  check repeats work; Shells unchanged.
+
 ## qa 12-18 19:3x: each tab keeps its own undo/redo in live; ours loses the Variable Studio's redo after a Part Studio edit (hm1218-vars-a); owner psui
 - [ ] P2 **UNDO-PER-TAB-VARS (psui)** (qa; live2 takes d55dc3554a, green f1e5316ee5, unit qa-uis-zzzzzzzzvarsA, vars a-c 2/6, 600/770;
   b matches; t1 = t2). hm1218-vars-a: #w 85 -> 80 by mod+z in Variable Studio 1 (s100 undo/redo true/true), to Part Studio 1 (s103
