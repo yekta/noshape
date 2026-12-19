@@ -12492,6 +12492,16 @@ TopoDS_Shape clip_behind_openings(const TopoDS_Shape& slab, const TopoDS_Face& f
       // A wall deep behind the opening (its box in its plane), and a wall past its edges shared with this face only
       // (live keeps Shell 5's corner past its opening's other edge).
       gp_Ax3 ax(pl.Location(), n);
+      // Nothing of a slab in front of the plane lies behind it (26e07a19's torus slab touching it: OCCT's cut took
+      // 20 s and left it as it was).
+      {
+        gp_Trsf to;
+        to.SetTransformation(ax);
+        Bnd_Box b;
+        BRepBndLib::AddOptimal(r.Moved(TopLoc_Location(to)), b, false, false);
+        if (!b.IsVoid() && b.CornerMin().Z() > -1e-6 * (1 + size))
+          continue;
+      }
       auto   box2 = [&](const TopoDS_Shape& sh) {
         std::array<double, 4> b{1e300, -1e300, 1e300, -1e300};
         for (TopExp_Explorer ee(sh, TopAbs_EDGE); ee.More(); ee.Next())
