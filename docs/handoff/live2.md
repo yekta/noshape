@@ -22,12 +22,11 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   not repeatable, left out) and hm1219-unwake QUEUED 8df3d93168 (c348; skasm k5 s559: walk-off wake survives plain/Shift start click, not Esc+undo+new l).
   qa told directly; skasm/psui via lead (>200k). unwake LANDED f126859d0b; unwake2 QUEUED dc51644c37 (c348 gen2.py/put2.py, 18 takes: only a Line
   tool end clears a wake (Esc, mod+z, tool switch); chains/clicks don't). skasm + qa told 11:3x.
-- NOW 12-19 13:0x (lead order): chaincorner QUEUED 9fa706fcfa; boxclick QUEUED 813d42722f (c352: release = mouseup detail 1 + click event, recorder fine;
-  1st click after box no-op 3 of 4, psui/lead/qa told). Units per lane (L2 t1, L4 t2): l24-pp-sh* (c353/q-*.sh): snapk2 retake (c351 gen.py,
-  pre=S[:98]+S[817:1000], infarm armed) then splhandle (c353, 3 states x 3 drags + undo) -> l24-pp-pk* PLANE-IN-SKETCH hm1219-planesk (c354 gen.py:
-  Plane1 offset Top 20, Plane2 line angle 30 on edge (20,0,0); pre-sketch hover probes, then sketch on top face n/iso: vertex preselected, hover+click
-  P1/P2 (4 tilt guesses x up/dn)/Front points). Then sktools3 (c349 gen.py/sum3.py; use/intersect/transform/conic/arc3 --v done; ellipse/cparc/circ3/
-  crect/arect --v pending; Transform: probe with c349/js/txt.js) then sktools4 (c350 gen.py, 13 seeds, v-2/v-4 lists, qv-*.sh). L2 relogin2.sh if 401.
+- NOW 12-19 14:3x (lead order): QUEUED boxclick 813d42722f, snapk2 be38452899, splhandle 75640da0ad, boxclick2 9542ef1f09 (c355), planesk e799422854
+  (c354; Plane tool is sticky -> L4 only; Escape doesn't clear sel in sketch); all relayed (psui/skasm/qa/lead). RUNNING sktools3 t1 (L2 unit l24-pp-s3t2,
+  c349/t-1.txt) and t2 (L4 l24-pp-s3t4 after crect/arect --v l24-pp-s3v4); summarize with c349/sum3.py <name>, put.json, land, report lead + relay
+  skasm/psui + qa. Transform: drag body (10,0)->(10,10) gives value box '0 mm'; typed 15 + Enter moves the box 15 mm in x but skall unchanged; takes add a
+  2nd Enter. Then sktools4 (c350 gen.py, 13 seeds, qv-2.sh/qv-4.sh for --v first). L2 relogin2.sh if 401.
 - DONE 12-19 07:1x (lead: hm1219-sktools, user sketching): 16 takes trim/trimdrag/extend/extend2/extend3/fillet/offset/mirror t1/t2 QUEUED 102d9e5a (t1=t2;
   c346 gensk/genb/genc.py, sumsk.py (geometry from skall: state.sketch lags one action), put.py). Extend = 2 clicks (pick, then the end moves to the 2nd click's
   projection; snaps + COINCIDENT on a curve). Drag-trim trims all crossed. Fillet: corner lights 7-10 px; LENGTH dim on a filleted side -> DISTANCE. Offset 5 mm below, no flip.
