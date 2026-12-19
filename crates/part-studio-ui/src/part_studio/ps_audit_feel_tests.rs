@@ -554,6 +554,26 @@ fn the_camera_menu_greys_no_row_not_even_previous_view_at_a_start(cx: &mut TestA
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
 
+/// Live2 hm1218-transp-c: with Make transparent open, a click on the view cube's menu opens it and leaves the part
+/// transparent; one Esc closes both, and the part is opaque again.
+#[gpui::test]
+fn one_escape_closes_the_camera_menu_and_make_transparent(cx: &mut TestAppContext) {
+    let (window, view, _, _) = block_part(cx, "camera-menu-transparent");
+    let part = cx.update(|cx| Reference::Body(view.read(cx).display.bodies.first().expect("the part").id.clone()));
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.selection = vec![part];
+            v.isolate(crate::part_studio::behaviors::IsolateMode::Transparent, w, cx);
+        })
+    })
+    .unwrap();
+    assert!(click_on(cx, window, "camera-menu"), "no camera menu button");
+    let open = |cx: &mut TestAppContext| cx.update(|cx| (crate::os_menu::ui_state(cx).is_some(), view.read(cx).ui.isolate.is_some()));
+    assert_eq!(open(cx), (true, true), "(the camera menu, Make transparent) after the click");
+    keys(cx, window, &["escape"]);
+    assert_eq!(open(cx), (false, false), "(the camera menu, Make transparent) after one Esc");
+}
+
 /// Live 10-27 (PANEL-BLEED follow-up): over a new Revolve at its default place, Shift+D's Dihedral panel opens at the
 /// same top-left corner and width (220), 226 high (empty), shorter than the dialog, so the Revolve's bottom rows stay visible.
 #[gpui::test]

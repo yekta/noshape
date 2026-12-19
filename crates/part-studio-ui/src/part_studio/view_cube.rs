@@ -134,7 +134,13 @@ impl PartStudioView {
                 // widget's right edge + 1.
                 let at = this.ui.cube_origin.map(|o| point(o.x + px(WIDGET_PX + 1.), o.y + px(156.))).unwrap_or_default();
                 let view = view.clone();
-                let menu = crate::os_menu::OsMenu::build(window, cx, move |m, window, cx| crate::camera_menu::build(m.camera(), state, &view, Self::on_camera_action, window, cx));
+                // One Esc closes the menu and an open Isolate / Make transparent with it (live2 hm1218-transp-c).
+                let panel = view.downgrade();
+                let menu = crate::os_menu::OsMenu::build(window, cx, move |m, window, cx| {
+                    crate::camera_menu::build(m.camera(), state, &view, Self::on_camera_action, window, cx).after_escape(move |w, cx| {
+                        panel.update(cx, |v, cx| v.exit_isolate(w, cx)).ok();
+                    })
+                });
                 this.ui.camera_menu = Some(menu.downgrade());
                 crate::os_menu::open_anchored(at, Anchor::TopRight, menu, window, cx);
             }));
