@@ -2999,6 +2999,46 @@ fn a_transform_arrows_box_opens_while_held_and_stays_after_enter(cx: &mut TestAp
     assert_eq!(after, held, "Enter: the value kept and focused");
 }
 
+/// Live2 hm1219-transform3 B s78 (t1 = t2): the X arrow dragged straight across (the line not moving) leaves its box
+/// open on release, "0 mm", focused (live: the input focused, its text all selected).
+#[gpui::test]
+fn a_transform_arrow_dragged_across_leaves_a_focused_zero_box(cx: &mut TestAppContext) {
+    use crate::sketch_mode::PatternHandle as H;
+    let (window, view) = sketch_with(cx, "sketch-xf-arrow-across", Tool::Line);
+    let at = |cx: &mut TestAppContext, x: f64, y: f64| on_screen(cx, &view, DVec2::new(x, y));
+    let (a, b) = (at(cx, 0.005, 0.005), at(cx, 0.035, 0.005));
+    click(cx, window, &view, (a.x, a.y));
+    click(cx, window, &view, (b.x, b.y));
+    keys(cx, window, &["escape", "escape"]);
+    let line = cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.entities().find(|e| e.kind() == noshape_sketch::EntityKind::Line).map(|e| e.id).unwrap());
+    cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().selection = vec![line]));
+    sketch_in_tool(cx, window, view.clone(), Tool::Transform);
+    draw(cx, window);
+    let arrow = cx.update(|cx| {
+        let v = view.read(cx);
+        let d = v.sketch_data(cx).unwrap();
+        v.sketch.as_ref().unwrap().pattern_handles(&d.sketch).into_iter().find(|(h, _)| *h == H::MoveX).map(|(_, q)| q).expect("the X arrow")
+    });
+    let from = on_screen(cx, &view, arrow);
+    let send = |cx: &mut TestAppContext, ev: ViewportEvent| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| { let vp = v.viewport.clone(); v.on_viewport_event(&vp, &ev, w, cx); })).unwrap();
+        draw(cx, window);
+    };
+    send(cx, ViewportEvent::PointerMove { position: from, modifiers: Modifiers::default() });
+    send(cx, ViewportEvent::ToolDown { position: from, modifiers: Modifiers::default(), click_count: 1 });
+    // (10 mm along the plane's y, as the take's (10, -30) -> (10, -20).)
+    let to = on_screen(cx, &view, arrow + DVec2::new(0.0, 0.01));
+    for k in 1..=20 {
+        send(cx, ViewportEvent::ToolDrag { position: from + (to - from) * (k as f64 / 20.0) });
+    }
+    send(cx, ViewportEvent::ToolUp { position: to, modifiers: Modifiers::default() });
+    let got = cx.update_window(window, |_, w, cx| {
+        let v = view.read(cx);
+        v.ui_ref().and_then(|u| u.count_edit.as_ref()).map(|e| (e.0, e.1.read(cx).focus_handle(cx).is_focused(w), e.1.read(cx).value().to_string()))
+    }).unwrap();
+    assert_eq!(got, Some((H::MoveX, true, "0 mm".to_string())), "released: the X arrow's box, focused, 0 mm");
+}
+
 /// Live qa1210-tr171-yarrow-drag-log (tr171-default-yarrow-empty): a line picked by a click, Transform, its Y arrow
 /// dragged and released, then an empty click: Transform stays on with the move pending (the sketch as it was), and ✓
 /// applies it (y 10.4612 -> 20.0612 for 10 mm of travel).
