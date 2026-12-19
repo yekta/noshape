@@ -33,35 +33,33 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-19 10:14 UTC
-Landed today: interaction-feel rows 9839647240; isorow ad8e865001 + e290933fa0 (Line tool mid-chain Coincident glyph;
-fillet-drag test on a test clock); vars-a 5ba2dbeb17 (an open sketch re-evaluates its dimension expressions and
-re-solves on a Variable Studio TabChanged: sketch.rs reevaluate_draft_dimensions, mod.rs is_vars). qa rescores vars-a
-and hovcomb-ps on the first green with them and reports.
+## STATE 2026-12-19 11:0x UTC
+Landed today: interaction-feel rows 9839647240; isorow ad8e865001 + e290933fa0; vars-a 5ba2dbeb17 (open sketch
+re-evaluates its dimension expressions on a Variable Studio TabChanged); extend selection 253d22c4d1 (a pick adds to the
+selection, empty-space end clears it). qa rescores vars-a + hovcomb-ps on the first green with them and reports.
 
-Queued: psui-ext dea5404e: an Extend pick adds the line to the selection; an end extended into empty space leaves
-nothing selected (live2 hm1219-sktools-extend3, t1 = t2; the old te151 "stays selected" unit test replaced).
+Queued: psui-ext a3eb4987dd (log /root/psui-scratch/land-ext2.log): Extend's picked line out of the selection highlight
+(shown_extend_line), so its yellow-green `wide` band shows, not orange. Live's band shows the blue line faintly in its
+core (190,200,146); ours is a flat 4 px band: follow-up (the scene has no QUERY state for curves). After it lands:
+remove psui-ext (worktree + hosts).
 
-In flight: psui-floor (uncommitted, viewport.rs): the fast-move prehighlight pause clamped to 50-250 ms
-(PAUSED_PREHIGHLIGHT_MIN_MS, ruling DECISIONS 058d5a867a). app-core tests ok; part-studio-ui "hover feel prehighlight"
-on vibex9 -> /root/psui-scratch/floor1.log (slow: hundreds of tests). Green -> commit, land, then replay hovcomb-sk
-(s354, S2) with uiprgl.sh and ask qa to rescore.
+In flight: psui-floor (UNCOMMITTED, viewport.rs + hover_matrix_tests.rs): fast-move prehighlight pause clamped to
+50-250 ms (PAUSED_PREHIGHLIGHT_MIN_MS), at once while no pick was timed yet (avg < 0; the floor there broke 2 feel
+tests); lit_after_walk's bound mirrors it. First run: 394 ok, 5 failed (those, now fixed); rerun
+/root/psui-scratch/floor2.log: app-core 3 ok, the 5 ok; assembly-ui "hover feel" still running (task b4b8x74fr). Green
+-> commit ("psui: a fast move's hover waits at least 50 ms ... DECISIONS 058d5a867a"), touch -c, land from psui-floor,
+then replay hovcomb-sk (s354, S2) with uiprgl.sh once green has it; ask qa to rescore.
 
-Extend findings (extend3 replay with logs: /root/psui-scratch/ext3l, ours.json = our states):
-- E1's preview matches live (~2 px, (68,156,205)); the "7 px" earlier was a bbox. Not a gap.
+Extend findings (extend3, /root/psui-scratch/ext3l: ours.json + stderr):
+- E1's preview matches live (~2 px, (68,156,205)). Not a gap.
 - E2/E5 "no preview into empty space" is downstream of s51: drawing E2 (70,25)->(80,25) ours adds a VERTICAL between
-  E2's end and E1's end (live adds none); after E1 extends to V3 all three ends sit at x 89. That is skasm's
-  inference (reported via the lead; skasm was past 200k).
-- Still open: the picked line lit (ours QUERY_HOVER / SELECTION colour while picked; check live's pick shot again),
-  trim span colours (live band with the core (208,176,144); ours flat (240,192,128)), fillet corner reach 7-10 px.
-Other open rows: S4 held-start (check the replay's press-to-move time), S4 released-back (ours relights the endpoint),
-S5 normal-view band width (needs a capture). Replays: /root/psui-scratch/sk-{trim,fillet,extend3}, hovcsk; compare
-with sktcmp.py / hovcmp.py.
+  E2's end and E1's end (live none); after E1 extends to V3 all three ends sit at x 89. skasm's inference (told the
+  lead; skasm was past 200k).
+Open rows: trim span colours (live band with core (208,176,144), ours flat (240,192,128)), fillet corner reach
+7-10 px, S4 held-start / released-back, S5 band width (needs a capture). Compare scripts sktcmp.py / hovcmp.py.
 
-dimdraw left: s76 skasm's (qa rescores once green). hovcomb-ps s262 a live seed gap. emptyq5 (low):
-/root/qa-scratch/suites/emptyq5-psui.txt.
-Worktrees: psui-floor (in flight), psui-ext (queued), psui-rr + psui-sk (replay-only), psui-handoff. psui-ifeel was
-removed locally; hosts never had it.
-
-Next: S7 retake check (plain click adds in a sketch), dimdraw2, parx 3-app repro, escdist-t2 s23, hm1218-qprobe,
-tdel-dt-n1, nout, rr12 rev591 s77.
+Lead 11:0x: next take live2's sktools2 hover/preview rows (relay file): Split lights the whole curve, spline handles
+hoverable while unselected, the Q construction toggle.
+dimdraw left: s76 skasm's. hovcomb-ps s262 a live seed gap. emptyq5 (low): /root/qa-scratch/suites/emptyq5-psui.txt.
+Worktrees: psui-floor (in flight), psui-ext (queued), psui-rr + psui-sk (replay-only), psui-handoff.
+Then: S7 retake check, dimdraw2, parx 3-app repro, escdist-t2 s23, hm1218-qprobe, tdel-dt-n1, nout, rr12 rev591 s77.
