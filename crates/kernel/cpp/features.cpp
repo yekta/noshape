@@ -9646,9 +9646,10 @@ static void finish_blend_faces(const TopoDS_Shape& input, TopoDS_Shape& r, HHist
   rim_seams_off_joints(input, r, h);
 }
 
-// Whether an edge left out, under a quarter of the round's radius long, meets the end of one rounded edge: a step the
-// as-is round's corners overshoot (a user's dock: R 0.38 over a 0.08 mm step), so the working scale's is built. Not
-// where two rounded edges meet beside it (the dock's Halka Round, whose as-is round is kept).
+// Whether an edge left out, under a quarter of the round's radius long, meets the end of one rounded edge, or the far
+// end of a left-out edge under 1.25 r from it with no rounded edge there: a step the as-is round's corners overshoot (a
+// user's dock: R 0.38 over a 0.08 mm step, 0.41 mm on from Rib Round Dizi's groove rims), so the working scale's is
+// built. Not where two rounded edges meet beside it (the dock's Halka Round, whose as-is round is kept).
 static bool short_step_beside(const TopoDS_Shape& input, const std::vector<TopoDS_Edge>& edges, double r)
 {
   ShapeIMap chosen;
@@ -9656,23 +9657,45 @@ static bool short_step_beside(const TopoDS_Shape& input, const std::vector<TopoD
     chosen.Add(e);
   ShapeAncMap ve;
   TopExp::MapShapesAndUniqueAncestors(input, TopAbs_VERTEX, TopAbs_EDGE, ve);
+  const auto rounded_at = [&](const TopoDS_Shape& v) {
+    int n = 0;
+    if (const ShapeList* es = ve.Seek(v))
+      for (ShapeList::Iterator it(*es); it.More(); it.Next())
+        n += chosen.Contains(it.Value()) ? 1 : 0;
+    return n;
+  };
+  const auto short_left_out = [&](const TopoDS_Shape& v, const TopoDS_Shape& from) {
+    if (const ShapeList* es = ve.Seek(v))
+      for (ShapeList::Iterator it(*es); it.More(); it.Next())
+      {
+        const TopoDS_Edge& x = TopoDS::Edge(it.Value());
+        if (chosen.Contains(x) || x.IsSame(from) || BRep_Tool::Degenerated(x))
+          continue;
+        if (GCPnts_AbscissaPoint::Length(BRepAdaptor_Curve(x)) < 0.25 * r)
+          return true;
+      }
+    return false;
+  };
   for (const TopoDS_Edge& e : edges)
     for (TopExp_Explorer v(e, TopAbs_VERTEX); v.More(); v.Next())
     {
       const ShapeList* es = ve.Seek(v.Current());
-      if (es == nullptr)
+      if (es == nullptr || rounded_at(v.Current()) != 1)
         continue;
-      int rounded = 0;
-      for (ShapeList::Iterator it(*es); it.More(); it.Next())
-        rounded += chosen.Contains(it.Value()) ? 1 : 0;
-      if (rounded != 1)
-        continue;
+      if (short_left_out(v.Current(), TopoDS_Shape()))
+        return true;
+      const gp_Pnt p = BRep_Tool::Pnt(TopoDS::Vertex(v.Current()));
       for (ShapeList::Iterator it(*es); it.More(); it.Next())
       {
         const TopoDS_Edge& x = TopoDS::Edge(it.Value());
         if (chosen.Contains(x) || BRep_Tool::Degenerated(x))
           continue;
-        if (GCPnts_AbscissaPoint::Length(BRepAdaptor_Curve(x)) < 0.25 * r)
+        TopoDS_Vertex a, b;
+        TopExp::Vertices(x, a, b);
+        const TopoDS_Vertex& w = a.IsSame(v.Current()) ? b : a;
+        if (w.IsNull() || w.IsSame(v.Current()) || p.Distance(BRep_Tool::Pnt(w)) >= 1.25 * r || rounded_at(w) != 0)
+          continue;
+        if (short_left_out(w, x))
           return true;
       }
     }

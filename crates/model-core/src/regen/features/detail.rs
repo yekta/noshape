@@ -833,17 +833,6 @@ fn in_onshape_words(r: FResult<()>, message: &str) -> FResult<()> {
 
 pub fn fillet(ev: &mut EvalCtx) -> FResult<()> {
     let mut r = in_onshape_words(fillet_in(ev), "Failed to fillet selections.");
-    // Smooth edges alone, whatever else fails: live hm1215-fillet-a s146, a Fillet on Fillet 1's tangent edge reads
-    // "Could not fillet smooth edges." with its field ok.
-    if let Err(e) = &mut r
-        && picks_smooth_edges_only(ev)
-    {
-        e.message = "Could not fillet smooth edges.".into();
-        e.faulty.clear();
-        e.faulty_items.clear();
-        ev.error_refs.clear();
-        return r;
-    }
     if let Err(e) = &mut r
         && e.message == "Failed to fillet selections."
     {
@@ -857,27 +846,6 @@ pub fn fillet(ev: &mut EvalCtx) -> FResult<()> {
         }
     }
     r
-}
-
-fn picks_smooth_edges_only(ev: &EvalCtx) -> bool {
-    let refs = ev.query("entities");
-    if refs.iter().any(|r| matches!(r, crate::reference::Reference::Face(_))) {
-        return false;
-    }
-    let (smooth, picked) = smooth_picks(ev);
-    picked > 0 && smooth == picked
-}
-
-/// How many of the picked edges are smooth (their faces tangent all along), of how many.
-fn smooth_picks(ev: &EvalCtx) -> (usize, usize) {
-    let edges: Vec<crate::reference::Reference> = ev.query("entities").iter().filter(|r| !matches!(r, crate::reference::Reference::Face(_))).cloned().collect();
-    let picked = ev.resolve_edges(&edges);
-    let smooth = picked.iter().filter(|&&(bi, ei)| {
-        let Some(body) = ev.ctx.bodies.get(bi) else { return false };
-        let ef = body.shape.edge_faces().unwrap_or_default();
-        super::detail_a::smooth_all_along(&body.shape, &body.shape.faces(), &ef, ei)
-    });
-    (smooth.count(), picked.len())
 }
 
 /// The picks a failed blend blames at regeneration: a lone pick (live errors-1123 too big: its entry red), none of
@@ -900,7 +868,7 @@ fn attempted_round(ev: &mut EvalCtx) {
     let Some(r) = r.ok().filter(|&r| r > 0.0) else { return };
     let refs = ev.query("entities");
     let mut mesh = crate::display::MeshBuffers::default();
-    for (bi, edges) in by_body(sharp_of_picked_faces(ev, refs)) {
+    for (bi, edges) in by_body(sharp_and_smooth_picks(ev, refs).0) {
         let Some(body) = ev.ctx.bodies.get(bi) else { continue };
         let (Ok(ef), all, faces) = (body.shape.edge_faces(), body.shape.edges(), body.shape.faces()) else { continue };
         for e in edges {
@@ -968,8 +936,6 @@ fn attempted_round(ev: &mut EvalCtx) {
     }
 }
 
-/// A smooth edge picked with others is rounded with them (the user's dock: Rib Round Dizi's 8 with its 8 sharp ones,
-/// built and saved in live).
 fn fillet_in(ev: &mut EvalCtx) -> FResult<()> {
     if ev.is("filletType", "FULL_ROUND") {
         // A round that fails on its faces blames all three fields (live ev1212-fillet-full-round-undo-redo s80-83: the
@@ -983,6 +949,17 @@ fn fillet_in(ev: &mut EvalCtx) -> FResult<()> {
     if refs.is_empty() {
         return crate::regen::eval::err_at(&["entities"], "Select edges or faces to fillet.");
     }
+    // Smooth edges alone, whatever else is wrong: live hm1215-fillet-a s146, a Fillet on Fillet 1's tangent edge reads
+    // "Could not fillet smooth edges." with its field ok. Tested before the round, not after it fails on a part it
+    // already changed (cli-suppress-stall Fillet 9: two sharp picks of four read as smooth ones).
+    let faces_only = refs.iter().all(|r| matches!(r, crate::reference::Reference::Face(_)));
+    let (sharp, smooth) = sharp_and_smooth_picks(ev, refs);
+    if sharp.is_empty() && !smooth.is_empty() && !refs.iter().any(|r| matches!(r, crate::reference::Reference::Face(_))) {
+        return Err(crate::regen::eval::FeatureError::new("Could not fillet smooth edges."));
+    }
+    // Smooth picks among sharp ones are left out up front, not after a failure (live fillet-smooth-mix-1217: a smooth
+    // edge with the block's back edge at 25 mm, or with the front edge at 4.5 mm without propagation, builds as the
+    // other edge alone; a retry doubled failing fillets' time on c2-impeller-loft).
     let circular = !ev.is("crossSection", "CONIC") && !ev.is("crossSection", "CURVATURE");
     let width = ev.is("blendControlType", "WIDTH");
     let radius = if width {
@@ -1020,11 +997,7 @@ fn fillet_in(ev: &mut EvalCtx) -> FResult<()> {
             None
         }
     };
-    let faces_only = refs.iter().all(|r| matches!(r, crate::reference::Reference::Face(_)));
-    if picks_smooth_edges_only(ev) {
-        return Err(crate::regen::eval::FeatureError::new("Could not fillet smooth edges."));
-    }
-    let groups = by_body(sharp_of_picked_faces(ev, refs));
+    let groups = by_body(sharp);
     // Live (qa5 DER13): edges that are all gone read like an empty field.
     if groups.is_empty() {
         return crate::regen::eval::err_at(&["entities"], "Select edges or faces to fillet.");
@@ -1593,25 +1566,23 @@ fn param_on_edge(edge: &k::Shape, info: &k::EdgeInfo, p: glam::DVec3) -> Option<
 /// Variable fillet: Onshape's `vertexSettings` (vertex + radius) and
 /// `pointOnEdgeSettings` (edge, position, radius); a plain `vertices` query
 /// takes the main radius. Edges are filleted one at a time, found again by name.
-/// The edges a fillet's picks stand for, but a picked face's where it meets its neighbour tangentially all along (live
-/// 2202: cf-surface-pattern's Fillet 1 leaves the picked top's 0° edge to Extrude 6's cut face as it is and blends its
-/// sharp ones); a picked edge is kept, smooth or not. Only the edges picked are tested, not all of a part's
-/// (cli-draft-hang's Fillet 4: 1.1 s became 3.1).
-fn sharp_of_picked_faces(ev: &EvalCtx, refs: &[crate::reference::Reference]) -> Vec<(usize, usize)> {
+/// Edges as (body, edge) indices.
+type EdgePicks = Vec<(usize, usize)>;
+
+/// The edges a fillet's picks stand for, less those whose faces meet tangentially all along, and the picked edges among
+/// those. A picked face's smooth edges are left as they are (live 2202: cf-surface-pattern's Fillet 1 leaves the picked
+/// top's 0° edge to Extrude 6's cut face as it is and blends its sharp ones). Only the edges picked are tested, not all of
+/// a part's (cli-draft-hang's Fillet 4: 1.1 s became 3.1).
+fn sharp_and_smooth_picks(ev: &EvalCtx, refs: &[crate::reference::Reference]) -> (EdgePicks, EdgePicks) {
     let edges: Vec<crate::reference::Reference> = refs.iter().filter(|r| !matches!(r, crate::reference::Reference::Face(_))).cloned().collect();
     let picked = ev.resolve_edges(&edges);
     let mut topology: BTreeMap<usize, (Vec<k::Shape>, Vec<Vec<u32>>)> = BTreeMap::new();
-    ev.resolve_edges(refs)
-        .into_iter()
-        .filter(|&(bi, ei)| {
-            if picked.contains(&(bi, ei)) {
-                return true;
-            }
-            let body = &ev.ctx.bodies[bi];
-            let (faces, ef) = topology.entry(bi).or_insert_with(|| (body.shape.faces(), body.shape.edge_faces().unwrap_or_default()));
-            !super::detail_a::smooth_all_along(&body.shape, faces, ef, ei)
-        })
-        .collect()
+    let (sharp, smooth): (EdgePicks, EdgePicks) = ev.resolve_edges(refs).into_iter().partition(|&(bi, ei)| {
+        let body = &ev.ctx.bodies[bi];
+        let (faces, ef) = topology.entry(bi).or_insert_with(|| (body.shape.faces(), body.shape.edge_faces().unwrap_or_default()));
+        !super::detail_a::smooth_all_along(&body.shape, faces, ef, ei)
+    });
+    (sharp, smooth.into_iter().filter(|p| picked.contains(p)).collect())
 }
 
 /// An edge (by name, and its ends: two edges can share a name) and its variable law.

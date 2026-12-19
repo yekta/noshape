@@ -1792,10 +1792,8 @@ fn a_smooth_edge_among_fillet_picks_is_dropped() {
 }
 
 /// Live fillet-smooth-mix-1217: the smooth edge with the back edge at 25 mm, or the front edge at 4.5 mm without tangent
-/// propagation, builds as the other edge alone; ours, rounding the smooth edge too, fails (TICKETS
-/// FILLET-SMOOTH-MIX-RETRY: a retry without the smooth picks doubled failing fillets' time).
+/// propagation, builds as the other edge alone (rounding the smooth edge too fails).
 #[test]
-#[ignore = "T1 held: TICKETS FILLET-SMOOTH-MIX-RETRY (P1)"]
 fn a_smooth_edge_with_a_25_mm_back_round_is_dropped() {
     smooth_mix_as_alone(DVec3::new(mm(20.0), mm(30.0), mm(10.0)), "25 mm", true, 7537.54);
     smooth_mix_as_alone(DVec3::new(mm(20.0), 0.0, mm(10.0)), "4.5 mm", false, 11782.73);

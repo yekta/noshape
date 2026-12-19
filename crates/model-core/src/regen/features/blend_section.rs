@@ -5552,8 +5552,15 @@ pub fn rims_overflow(rims: &Rims, shape: &Shape, sizes: &[f64], kind: RimBlend) 
                 }
             };
             let on_plane = rim.plane.contains_point(p + (tp - p) * (1.0 - 1e-6), scale * 1e-9).unwrap_or(false);
-            // (A lone rim's round meeting something cut in its wall is OCCT's, as live's: motor-mount-jack's Fillet 1.)
-            let on_wall = !shared || rim.wall.contains_point(rim.onto_wall(p + (tw - p) * reach), scale * 1e-9).unwrap_or(false);
+            // (A lone rim's round meeting something cut in its wall is OCCT's, as live's: motor-mount-jack's Fillet 1. OCCT's
+            // face classifier can call a point well inside the wall outside it: then the wall is there if the solid is on
+            // its inner side and not its outer, the dock's Rib Round Dizi at 45° on a wall its grooves cross the seam of.)
+            let on_wall = !shared || {
+                let q = rim.onto_wall(p + (tw - p) * reach);
+                let class = |d: f64| shape.classify_point(q + n_w * (d * scale * 1e-5), scale * 1e-9).ok();
+                rim.wall.contains_point(q, scale * 1e-9).unwrap_or(false)
+                    || (class(-1.0) == Some(k::PointClass::Inside) && class(1.0) == Some(k::PointClass::Outside))
+            };
             if !on_plane || !on_wall {
                 return true;
             }
