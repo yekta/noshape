@@ -4,31 +4,28 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-19 20:2x UTC.
 
-## RESUME HERE (12-19 20:2x UTC)
-- sb3 stack LANDED (27f6f3f2b5, 91c85390f4); bool-ffs + vibe2 copies removed. Windows P0 LANDED 6d12110b56.
-- GATE RUNNING: bool-clip 8d42f1bc89 (rebased on main 0ad6468ed), unit bool-gate-clip (vibe2, started 20:19, waited
-  for another gate), /root/bool-scratch/gate-clip.out ("== GATE DONE rc N"; knurl-only rc 3 = pass). gate-v4.sh takes
-  the WORKTREE NAME (bool-clip), not a path. Clean -> land.sh unit, report, then the torus stages.
-- READY, NOT QUEUED: bool-clip b8d7c7cbbf (on the sb3 stack f24a82e4c1): clip_behind_openings skips a slab whose
-  tight box in the opening plane's frame is in front of it (> -1e-6 (1 + size)). 26e07a19: one torus slab's OCCT cut
-  took 20 s, changed nothing; Shell 32 -> 10.5 s, live's 27430.013 mm3 38 f. Corpus vs the stack (vibex9 ~/tmp/bool/
-  {ffsb,clip}/cases.txt): 210/211 identical, 26e07a19 err (took too long) -> ok as live. 53 shell T1s, g++-13 rc 0.
-  NEXT once 70999930 lands: rebase on main, its own gate (lead 18:1x), then land.
-- NOW (lead 12-19 19:5x, outranks EXACT-T): OUR BOOLEAN AND TORI, staged; each stage the full gate at 0 OCCT
-  differences (corpus + parity56); report blockers if stage 1 needs more than ~a day. Stages (lead): 1. torus-plane /
-  torus-cylinder (coaxial or perpendicular), 2. torus slabs' fuse, 3. 26e07a19's speed.
-  FOUND (20:2x): ours does NOT decline 26e07a19's 73-slab fuse for tori (they are free-form already, marched): it
-  builds it and declines "a non-manifold result" (0.7 s), then OCCT's one fuse 6.4-8.3 s. Cause 1 (FIXED in WIP): ring
-  slab 16's bore (cylinder r 6, z 8-9, at 20 20) 10 um off torus slab 14's corner (torus R 18 r 12 at 20 20 8 meeting
-  its y=20 cap), its point (26 20 8.5) taken In: ray_state dropped the crossing within the band (2e-5) because the
-  point is on that face's trim edge. Fix: such a point -> Decline("a piece's point on another solid's face") so the
-  fallbacks (tangent_side, lies_on, sloped_side) decide; plus exact ray-torus hits (free::torus_ray_hits, quartic,
-  angles wrapped to the face's turn). Cause 2 (NEXT): 41.7 um slivers at x 0..0.0417, y +-28/29, z 1/19 (quadrics'
-  "one tangent edge" corners), faces 198/208/251/306/309/312/316/378/381/384/388 (X nm1). WIP bool-exactt 83c030958e
-  (X_NM probes in boolean.rs: nm1/nm2/nm3, X piece, X argface, X state, X ray: strip before landing; .xt.sh exports
-  X_NM). Each fix needs the whole corpus (svall.sh) + the gate: the edge-point decline changes a general path.
-  Why not quadrics: 26e07a19's torus top circle kisses the wall line at a vertex between two cusp faces; offset, the
-  cusps open (topology change). bool-exactt 2d2078cbc4: tangent circle's plane moved with the offset + on-circle Newton.
+## RESUME HERE (12-19 23:2x UTC)
+- GATE RUNNING: bool-clip 8d42f1bc89 (on main 0ad6468ed), unit bool-gate-clip on vibe2, /root/bool-scratch/gate-clip.out
+  ("== GATE DONE rc N"; knurl-only rc 3 = pass; lock 22:03, built 22:57). gate-v4.sh takes the WORKTREE NAME. Clean ->
+  rebase, land.sh unit bool-land-clip, report, remove bool-clip + its vibe2 copies. clip_behind_openings skips a slab
+  whose tight box in the opening plane's frame is in front of it: 26e07a19's slab tools 36 s -> 0.1 s.
+- NEXT GATE: bool-tor26 3ed63af74b (crates/brep only, on main eefd95b3b7): 26e07a19's 73-slab fuse and the common by
+  ours (fuse 0.6 s vs OCCT's 8 s, common 0.3 vs 1.3 s; Shell 1.35 s with the clip fix, live 14 ms, 27430.013 mm3 38 f
+  as live). Changes: exact ray-torus crossings (free::torus_ray_hits); ray_state_with(edges): a point within the band of
+  a face's trim edge declines to the fallbacks (tangent_side, lies_on, sloped_side, other points), and as the last resort
+  (`beside`) is off that face (main's old rule); lies_on only on a face holding the piece (point in its bound, or point
+  and vertices within the band); an unsplit thin face is its one piece (no "near its face's boundary" decline);
+  other_points builds the piece's outline from its own edges' curves, a seam's both copies. Corpus (vibex9
+  ~/tmp/bool/tor26/cases.txt vs clip/): 125 ok in both identical (volume, faces, path, history); flips only main's walls
+  (11 -> err) and ring (2ada, ae90 -> ok). brep tests ok; kernel release tests: /root/bool-scratch/kt-tor26.out.
+  Gate after bool-clip's (one at a time; brep needs 0 OCCT differences on corpus + parity56), land, report.
+- AFTER tor26 LANDS (lead 23:2x): profile 26e07a19's 1.35 s (live 14 ms), send the lead the top three costs.
+- Cause notes (26e07a19): the band is one 2e-5 (slab fuses keep the Boolean's one band; torus slabs and the faces
+  sharing the part's fillet edges have 1e-5). Cause 1: ring slab's bore 10 um off a torus slab's corner edge (point
+  taken In). Cause 2 (from cause 1's first fix): 41.7 um corner slivers' caps 19.5 um off a cylinder slab's cap edge
+  taken On by lies_on. Common: an 11 um cone strip of the union (unsplit); the part's torus band z 8-9 a whole turn,
+  its outline collapsed (seam once). WIP + X_NM probes: bool-exactt 095d6441f5, .xt.sh there.
+- sb3 LANDED (27f6f3f2b5, 91c85390f4); Windows P0 LANDED 6d12110b56; ho68 LANDED 792df9bfdb.
 - EXACT-T containment (bool-exactt 5e9266dc01, opt-in X_DEDUPE): EXACT now (points only rule a tool out; cut by the
   bigger tools, in if what's left is films under 1e-3 t thick). 08f5: the same 11 of 34 dropped (the sampling was
   right there), union 9021.15, common 9020.3 invalid (live 9015.733): still fails. 26e07a19: only 4 of 73 truly in,
@@ -50,7 +47,7 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-19 20:2x UT
   X_ALL, X_PAIRS, X_FUZZY, X_GLUE); .xt.sh "<cases>" "<grow|->" [-n] [occt] (vibex9 ~/tmp/bool/xt). NEXT: a sound
   containment test (or fix the union: one fuse of the kept tools in good order gave 9022.01 + a -0.03 sliver), or
   quadrics taking coincident offsets (fails 08f5 "the wall is invalid" at 59.5 0 10.25).
-- Worktrees: bool-exactt (WIP), bool-clip (gating), bool-sb3, bool-handoff; branches bool-win2/bool-winfix stale. Removed
+- Worktrees: bool-exactt (WIP), bool-clip (gating), bool-tor26 (next gate), bool-sb3 (landed: remove), bool-handoff; branches bool-win2/bool-winfix stale. Removed
   16:3x (lead, disk 83%): bool-slabg(-gate), bool-walls, bool-ring, bool-mt, bool-batch (their dot-scripts gone).
 - G++-13 RULE (lead 06:3x): compile kernel with g++-13 before EVERY land with C++ (vibex9 via rb.sh
   ~/agents/bool-keep/gcc13-sp.sh, own target deleted after).
