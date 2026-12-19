@@ -18,8 +18,6 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   Live (t1=t2): Trim cuts the cross line to (20,0)-(20,20); drags of the cross line (MIDPOINT on (20,0)) and corner (10,20) move nothing;
   arcs Revolve: region click (15,10) preselects JGC but selects NOTHING (ch []), Revolve 1 error (cause unknown; qa treats a mismatch as open question).
   q toggles the selection and the Line tool's construction state (psui told via lead).
-- DONE 12-18 10-12h: hovcomb (ee6d068f9f, d2b4ac1bd9), linelit f05db79580, snapprio 9f153b1817 (c329: tab.py, infarm/infwrap read-only
-  getInference hook; quick reads), ta1218-vert a-h,f1-f6 1c2174ca52 (c330/gen.py, vs.py). L2 sign-out: relogin2.sh 2; closeextra in live2-scratch/bin.
 - DONE 12-18 18h: hm1218-vars a-e t1/t2 QUEUED ab5b3dba (with a/b/c; t1=t2). d: 2 sketches share VS #w (box 0..80x0..200.55 -> 85 wide). e: bar above #w:
   row menu 7 rows (no Rename), dblclick no dialog, '#w' in a sketch above it offers only 'New variable…', dim keeps 39.928; qa queued scoring (varsA/B).
 - DONE 12-18 21h: hm1218-vperp2 + hm1218-wake + hm1218-patdir-1..6 QUEUED 9694252e (t1=t2; c337/c338/c339 gen+sum+put.json; skasm, qa, lead told).
