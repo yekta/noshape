@@ -7,29 +7,36 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-18 21:3x UTC)
+## RESUME HERE (12-19 00:1x UTC)
 Waiter: `bash /root/qa-scratch/bin/wait4.sh` (run_in_background, decode per Tools; re-arm after each fire; TaskStop before re-arming
 after a unit-list edit). Log of every result: /root/qa-scratch/scores-1212.txt.
-- **05:00 cut**: green f007f5c176 (bool revert 2f643c17c0) A/B vs v0.4.103 CLEAN (draft-hang +2%, fillet2-segv Shell 2 +3%),
-  sent to lead + bool; lead: the cut takes whichever green the 03:45 compat + A/B clear. **qa-sb2ab** (rvab.sh, full output now)
-  runs on the first green with bool a7434becbe (covers sb2 3a37c41e99 + pv 5965053eaf/a7434becbe): send lead + bool, name Shell + doc
-  for any slower Shell. Timers qa-cut-0345/0450 do compat + verdict.
-- **v0.4.104**: after the lead tags (release CI 50345764082), 3-OS install + in-app update smoke (as rel0103).
-- **Gated rescores (units qa-uis-*, start on their own; uis-q.sh now skips units still waiting at their gate)**:
-  zzzzzzzzzmface (edit+mface-menu, psui d2d6b1d10e), zzzzzzzzzhovc (hovcomb-sk), zzzzzzzzzdslope (dimslope2-s05),
-  zzzzzzzzzzvarsde (vars d/e, 0a97b38807): all on green 8f275a8754, running in turn. zzzzzzzzzzzzhovps (hovcomb-ps t1/t2 P2/P3,
-  psui 9b70ded501), zzzzzzzzzzzzzparx3 (parx, psui CPU fallback bcb8c1218a), zzzzzzzzzzzzzzarcs (arcs, arcs-sk, vperp; skasm
-  3a82d63253): wait for a green. Report to the owner; close/verify rows in TICKETS.
-- **Next from psui** (rescore when on main + green): 477c712b (box window + run.py counts live's empty Variable Studio .features as
-  null: vars-c/d, hovcomb-ps s57), 6e980ae4 (hovcomb-sk S1c), UNDO-PER-TAB-VARS (vars-a s118/s120/s130/s154; TICKETS 8f275a8754).
-- **qa-uip-emptyq5**: the 159 emptyq4 scenarios that never ran (part-1 list upload bug, fixed in uip-emptyq3.sh) on 8f275a8754.
-  emptyq4: 51/515 (with emptyq3: 247/711). When done: group first diffs by owner, file/route.
-- Results today (evening): vt469-delete-used-13 24/24 (VT469-FILTER-ESCAPE-LIT closed 6a1545ffc5); parx still s161 on cfb784d3af
-  (psui: load-related, hence bcb8c1218a); vars a-c 2/6, d/e 0/4 (known items above); hm1218-vperp 0/2 330/842 -> skasm tickets
-  da69bec314 (PERP vs V/H at s160/177/211/245/387, PARALLEL s228, extra HORIZONTAL on tangent arc ends s343/s372).
-- Tools changed today: uiscore.sh syncs main's tools/ui-parity to vibe2 before each replay (vibe2's run.py was 12-15);
-  bin/alldiffs.py <live> <ours> [max] lists every scored difference (slow on 400+ step takes: count per click instead);
-  featymini tail -40, rvab.sh keeps every line.
+- **05:00 cut**: candidate green 92a5c9d2c9 (lead 22:0x): Shell A/B vs v0.4.103 CLEAN (qa-sb2ab2, every row: no Shell > +4 ms; totals
+  draft-hang 9754/9749, draft-segv 1072/1076, delete-crash 848/848, fillet2 1648/1650, shell-hang-pre 1867/1866). Newer green
+  6e72f9837d adds only psui/skasm sketch UI + docs (no engine). Timers qa-cut-0345 (compat) + qa-cut-0450 (verdict) run on their own.
+  c2-surf-workshop-pipe Bsurf Top/Bottom Ok->Info is EXPECTED (core 0a47f3e0a1, live INFO; WORKSHOP-PIPE-BSURF-RELAXED): in
+  compat/accepted.txt (lead). Compat loop 8f275a87: same alert lines as f1e5316e, no unaccepted Ok->Error.
+- **v0.4.104 DONE**: 3-OS install + update 0.4.103->0.4.104 GO (run 50361449845; compat/rel-0.4.104-evidence), lead confirmed.
+- **Gated rescores (qa-uis-*, start on their own, uis-q.sh runs them in name order)**: zzzzzzzzzzzzzzzsk1218 (live2 9694252e on main:
+  hm1218-vperp2, -wake, -patdir-1..6, 16 takes -> skasm), zzzzzzzzzzzzzzzzwake23 (live2 16dbf038: wake2/3, 4 takes -> skasm, waits
+  for main), zzzzzzzzzzzzzzzzzsnapA/B (TL=suites/snapprio/chunks-noundo, k1-k3d / k4-k6) + zzzzzzzzzzzzzzzzzzglyphs (hm1218-glyphs)
+  gated on green with skasm 2d066d4618 (also has snapprio 3ac45fd89e) -> skasm, zzzzzzzzzzzzzzzzzzztransp (hm1218-transp-a/b/c
+  t1/t2, live2 8b51ca62, waits for main) -> psui.
+- **psui fixes queued (psui sends final shas; then gate units)**: 0df4fae4 runner: held rel_px moves from the drag's start ->
+  rescore hovcomb-sk (3 takes, s266 cascade) AND hovcomb-ps P5 s148 (depth 32.7 vs 22); 38f3d108 run.py "###name = #value" owner
+  -> vars-e; 477c712b (box window, .features [] == null) -> vars-c/d, hovcomb-ps s57; 6e980ae4 hovcomb-sk S1c; 430d651d (ask psui
+  which takes). parx: 1-app 180/180, fails only in 3-app shards (pick answers with something else); psui reproducing 3-app with
+  nav trace; rescore on its fix. UNDO-PER-TAB-VARS (vars-a) in test.
+- **Dropped from scoring (lead 00:1x)**: hovcomb-ps P4 s261-264 "Make transparent closes by itself" = recorder artefact (click-ok
+  fallback's Escape closed it; live keeps it open). START-VIEW-SCALE (b) closed as matching (template-start camera scale = recorder
+  artefact).
+- **Results tonight**: DIM-PICK-SLOPE5 [x] (6ad00426ec), FACE-MENU-LAST-FEATURE [x] (2c50f39ac6); varsde 604/666 (only scorer
+  items above); hovc 888/1137 (runner bug); hovps 450/616 (P2/P3 ok; s57 477c712b, P5 runner, P4 artefact, S6 line (5,5)-(20,5)
+  live HORIZONTAL / ours PERPENDICULAR -> skasm); parx3 322/360 unchanged; arcs on 6e72f9837d 792/2038: arcs/arcs-sk only s78
+  +VERTICAL (tangent arc (30,0)->(30,20) with hover jumps), vperp s343 fixed, s371 +HORIZONTAL left, PERP-vs-H/V clicks
+  (s159/176/210/227/244/386) = skasm's next (SKETCH-LINE-FROM-EDGE-VERTICAL). All sent to owners.
+- **qa-uip-emptyq5**: 159 emptyq4 leftovers on 8f275a8754, still running. When done: group first diffs by owner, file/route.
+- Tools changed: featms.py prints every row (was top 8: hid totals/faster Shells; .bak-2155), featymini tail -300; accepted.txt
+  +pipe Bsurf (.bak-1218pipe); uiscore.sh syncs main's tools/ui-parity to vibe2; bin/alldiffs.py <live> <ours> [max].
 
 ## Earlier (12-18 10:0x UTC)
 
