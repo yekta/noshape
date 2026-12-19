@@ -436,7 +436,7 @@ impl PartStudioView {
         let drop_editor = |this: &mut Self, cx: &mut Context<Self>| {
             if let Some(ed) = this.sketch.take() {
                 this.doc.update(cx, |d, _| d.sketch_fillet_radius = Some(ed.fillet_radius));
-                (this.opts.editing_sketch, this.opts.sketch_plane, this.opts.sketch_dragging) = (None, None, false);
+                (this.opts.editing_sketch, this.opts.sketch_plane, this.opts.sketch_normal, this.opts.sketch_dragging) = (None, None, None, false);
                 this.viewport.update(cx, |vp, _| vp.tool_captures_left = false);
             }
         };
@@ -519,6 +519,7 @@ impl PartStudioView {
         self.place_sketch_frame(plane.as_ref(), cx);
         self.update_conflicts();
         (self.opts.editing_sketch, self.opts.sketch_plane) = (Some(id), plane);
+        self.opts.sketch_normal = self.sketch.as_ref().map(|ed| ed.frame.normal);
         self.viewport.update(cx, |vp, _| vp.tool_captures_left = true);
         // A sketch on the flat: drawn in the flat view (live 2468: it zooms to the flat).
         if let Some(fvp) = self.flat_sketch_vp(cx) {
@@ -539,7 +540,7 @@ impl PartStudioView {
             (self.ui.sketch_hover_held_at, self.ui.sketch_hover_held_by_esc, self.ui.sketch_hover_spent) = (None, false, None);
             self.doc.update(cx, |d, _| d.sketch_fillet_radius = Some(ed.fillet_radius));
             self.dim_input = None;
-            (self.opts.editing_sketch, self.opts.sketch_plane, self.opts.sketch_dragging) = (None, None, false);
+            (self.opts.editing_sketch, self.opts.sketch_plane, self.opts.sketch_normal, self.opts.sketch_dragging) = (None, None, None, false);
             // Live: "Sketch could not be solved." and "A constraint must involve something from the sketch." go when
             // the sketch closes.
             if self.message.as_ref().is_some_and(|(_, m)| m == crate::sketch_mode::SKETCH_NOT_SOLVED || m == crate::sketch_mode::CONSTRAINT_NEEDS_SKETCH) {

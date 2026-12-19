@@ -12511,6 +12511,66 @@ fn a_plane_parallel_to_the_sketch_neither_lights_nor_takes_a_click(cx: &mut Test
     assert!(cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().model_selection.is_empty()), "the click clears the edge");
 }
 
+/// Live2 hm1219-planesk (t1 = t2): in iso, where the Top plane (parallel to a sketch on the block's top face) lies over
+/// another plane, the pointer goes through it: the plane behind lights and a click adds it.
+#[gpui::test]
+fn in_iso_the_plane_behind_a_plane_parallel_to_the_sketch_lights_and_takes_a_click(cx: &mut TestAppContext) {
+    let Some(_gpu) = feel::gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view, ..) = sketch_on_top_face(cx, "parallel-plane-iso", Tool::Select);
+    let vp = cx.update(|cx| view.read(cx).viewport.clone());
+    vp.update(cx, |vp, cx| {
+        vp.camera.set_view(noshape_render::StandardView::Isometric);
+        vp.request_frame(cx);
+    });
+    draw(cx, window);
+    // A point of Top off the block whose ray, past the block, meets another (non-parallel) plane first.
+    let (at, want) = cx.update(|cx| {
+        let v = view.read(cx);
+        let vp = v.viewport.read(cx);
+        let n = v.sketch.as_ref().unwrap().frame.normal;
+        let body = v.display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).unwrap();
+        let (lo, hi) = body.mesh.positions.iter().fold((DVec3::splat(f64::MAX), DVec3::splat(f64::MIN)), |(lo, hi), p| {
+            let p = DVec3::new(p[0] as f64, p[1] as f64, p[2] as f64);
+            (lo.min(p), hi.max(p))
+        });
+        let through_block = |o: DVec3, d: DVec3| {
+            let (t1, t2) = ((lo - o) / d, (hi - o) / d);
+            let (near, far) = (t1.min(t2).max_element(), t1.max(t2).min_element());
+            near <= far && far > 0.0
+        };
+        let top = v.display.planes.iter().find(|q| q.reference == Reference::Plane(DatumPlane::Top)).unwrap();
+        let in_rect = |q: &noshape_model::display::PlaneDisplay, w: DVec3| {
+            let l = q.frame.to_local(w) - q.center;
+            l.x.abs() < q.half_width * 0.95 && l.y.abs() < q.half_height * 0.95
+        };
+        let mut found = None;
+        for (u, w) in (0..7).flat_map(|i| (0..7).map(move |j| (-0.9 + 0.3 * f64::from(i), -0.9 + 0.3 * f64::from(j)))) {
+            let Some(at) = vp.project(top.corner(u, w)) else { continue };
+            let (o, d) = vp.ray(at);
+            if through_block(o, d) {
+                continue;
+            }
+            let first = v.display.planes.iter()
+                .filter(|q| !q.hidden && q.frame.normal.cross(n).length() > 1e-6)
+                .filter_map(|q| q.frame.intersect_ray(o, d).filter(|w| in_rect(q, *w)).map(|w| ((w - o).dot(d), q.reference.clone())))
+                .min_by(|a, b| a.0.total_cmp(&b.0));
+            if let Some((_, r)) = first {
+                found = Some((at, r));
+                break;
+            }
+        }
+        found.expect("a point of Top over another plane")
+    });
+    let pointer = feel::Pointer::new(cx, window, &view);
+    pointer.move_to(cx, &view, at + DVec2::new(0.0, 6.0));
+    pointer.move_to(cx, &view, at);
+    pointer.frames(cx, &view);
+    assert_eq!(cx.update(|cx| view.read(cx).hover.clone()), Some(want.clone()), "the plane behind Top lights");
+    pointer.click(cx, &view, at);
+    assert!(cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().model_selection.contains(&want)), "the click adds it");
+}
+
 /// The block's centre on the sketch plane (its first corner sits on the origin, so the origin can't tell an edge's inside).
 fn block_centre(cx: &mut TestAppContext, view: &Entity<PartStudioView>) -> DVec2 {
     cx.update(|cx| {

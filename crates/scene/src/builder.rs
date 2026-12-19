@@ -642,6 +642,9 @@ pub struct SceneOptions {
     /// The open sketch's own plane: its fill takes no pick, so what lies behind it does (live sketch-hover-over-d s96:
     /// a click on an empty spot of a sketch on Top lights and takes the Front plane behind it).
     pub sketch_plane: Option<Reference>,
+    /// The open sketch's normal: a plane parallel to the sketch takes no pick either, what lies behind it does (live2
+    /// hm1219-planesk, t1 = t2: Plane 1 above a sketch on a top face never lights, Front or Right behind it do).
+    pub sketch_normal: Option<DVec3>,
     /// Isolate › Show internal geometry (live asm/isolate-1122): the isolated parts drawn again over the see-through
     /// ones (`front_bodies`), which show through them only as faint edges (`faint_through_bodies`).
     pub front_bodies: Vec<noshape_model::BodyId>,
@@ -1114,7 +1117,8 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
             let outline_alpha = theme::pick(theme::viewport::PLANE_OUTLINE_ALPHA, theme::viewport_dark::PLANE_OUTLINE_ALPHA) * if opts.faint_planes { FAINT_PLANE_ALPHA } else { 1.0 };
             if !opts.faint_planes {
                 let fill = Instance::new(Drawable::Mesh(up.upload_mesh(&mesh))).with_color([fill[0], fill[1], fill[2], theme::pick(theme::viewport::PLANE_FILL_ALPHA, theme::viewport_dark::PLANE_FILL_ALPHA)]).ignore_clip().unlit().layer(5);
-                scene.instances.push(if opts.sketch_plane.as_ref() == Some(&pl.reference) { fill.pick_through() } else { fill });
+                let parallel = opts.sketch_normal.is_some_and(|n| f.normal.cross(n).length() < 1e-9);
+                scene.instances.push(if parallel || opts.sketch_plane.as_ref() == Some(&pl.reference) { fill.pick_through() } else { fill });
             }
             scene.instances.push(Instance::new(Drawable::Lines(up.upload_lines(&border))).with_color([outline[0], outline[1], outline[2], outline_alpha]).ignore_clip().pick_behind().layer(5));
             // Its name in the plane at the top-left corner, inside: over the
