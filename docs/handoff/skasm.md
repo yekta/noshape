@@ -19,6 +19,9 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 - qa wake8 on 29ece80fc1 (/root/qa-scratch/suites/zzzzzzzzzzzzzzzzzzzzzzzzzwake8/): wake/wake2 s155 and wake3 s135 live
   VERTICAL / ours PARALLEL (likely the same far-line wake: check with live2's capture); vperp2 s429 live MIDPOINT / ours
   COINCIDENT (849/858, tail only).
+- RESUME (lead): live2's unwake answer for k5 s559 is in /root/lead-scratch/relay/ (newest skasm section): Shift
+  doesn't unwake; Escape + undo + a new Line run does; unwake2 (separating the three) running. sktools2 rows there too.
+  rp115 results: waiter output / ~/tmp/skasm/rp115.log (then land 5c11dd77fa if k2 + k4 clean).
 - NEXT: sktools rows from rp115 (relay /root/lead-scratch/relay/live2-c153-0750.md newest skasm section), k1 s556,
   k3d t2 s104, k4 s789, vperp s211, emptyq5 sketch rows.
 
