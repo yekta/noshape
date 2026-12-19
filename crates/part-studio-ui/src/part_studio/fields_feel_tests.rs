@@ -747,9 +747,14 @@ fn a_drag_across_a_face_keeps_the_fillet_field(cx: &mut TestAppContext) {
     cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
     wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("fillet", w, cx))).unwrap();
-    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    // No camera animation left to move the view under the drag (a loaded host's load fit), and the press rules on a
+    // test clock: the hold is the test's, not the host's.
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).viewport.read(cx).animating());
+    let clock = std::rc::Rc::new(std::cell::Cell::new(std::time::Instant::now()));
+    let c = clock.clone();
     view.update(cx, |v, cx| {
         v.viewport.update(cx, |vp, cx| {
+            vp.set_clock(move || c.get());
             let size = vp.size();
             vp.camera.fit_sphere(glam::DVec3::new(0.020, 0.015, 0.005), 0.040, size.x / size.y);
             vp.request_frame(cx);
@@ -758,9 +763,10 @@ fn a_drag_across_a_face_keeps_the_fillet_field(cx: &mut TestAppContext) {
     draw(cx, window);
     let focus = |cx: &mut TestAppContext| {
         let s = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
-        (s["focus"]["kind"].as_str().map(str::to_string), s["selection"]["count"].as_u64())
+        ((s["focus"]["kind"].as_str().map(str::to_string), s["selection"]["count"].as_u64()), s["selection"].to_string())
     };
-    assert_eq!(focus(cx), (Some("field".to_string()), Some(0)), "Entities to fillet active at the opening");
+    let (now, picked) = focus(cx);
+    assert_eq!(now, (Some("field".to_string()), Some(0)), "Entities to fillet active at the opening ({picked})");
     let pointer = super::feel::Pointer::new(cx, window, &view);
     let at = |cx: &mut TestAppContext, p: glam::DVec3| {
         let local = cx.update(|cx| view.read(cx).viewport.read(cx).project(p).unwrap());
@@ -773,9 +779,8 @@ fn a_drag_across_a_face_keeps_the_fillet_field(cx: &mut TestAppContext) {
     let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
     vcx.simulate_event(MouseMoveEvent { position: from, pressed_button: None, modifiers: Modifiers::default() });
     vcx.simulate_event(MouseDownEvent { button: MouseButton::Left, position: from, modifiers: Modifiers::default(), click_count: 1, first_mouse: false });
-    // Held past the viewport's 50 ms (its real clock) before moving, as live's press was: moves all sent within it
-    // stay a click (a fast host).
-    std::thread::sleep(std::time::Duration::from_millis(60));
+    // Held past the viewport's 50 ms before moving, as live's press was: moves all sent within it stay a click.
+    clock.set(clock.get() + std::time::Duration::from_millis(60));
     for k in 1..=15 {
         let p = from + (to - from) * (k as f32 / 15.);
         vcx.simulate_event(MouseMoveEvent { position: p, pressed_button: Some(MouseButton::Left), modifiers: Modifiers::default() });
@@ -783,7 +788,8 @@ fn a_drag_across_a_face_keeps_the_fillet_field(cx: &mut TestAppContext) {
     vcx.simulate_event(MouseUpEvent { button: MouseButton::Left, position: to, modifiers: Modifiers::default(), click_count: 1 });
     draw(cx, window);
     wait_until(cx, window, |cx| !view.read(cx).ui_busy());
-    assert_eq!(focus(cx), (Some("field".to_string()), Some(0)), "the drag picks nothing and the field keeps the keyboard");
+    let (now, picked) = focus(cx);
+    assert_eq!(now, (Some("field".to_string()), Some(0)), "the drag picks nothing and the field keeps the keyboard ({picked})");
 }
 
 /// Live gd457-extrude-drag s11: a box dragged in a new Extrude that picks nothing leaves its Faces field the keyboard;
