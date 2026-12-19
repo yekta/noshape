@@ -2273,6 +2273,8 @@ TopoDS_Face offset_out(const TopoDS_Face& f, const gp_Pnt& p, const gp_Dir& n, d
 
 TopoDS_Shape slab(const TopoDS_Face& f, double d, const TopoDS_Shape& src, SourceMap& sources)
 {
+  if (std::getenv("X_SLAB_GROW"))
+    d += (d < 0 ? -1 : 1) * std::atof(std::getenv("X_SLAB_GROW"));
   gp_Pnt p;
   gp_Dir n;
   BRepAdaptor_Surface s(f);
@@ -12402,6 +12404,121 @@ void refit_loose_pcurves(const TopoDS_Shape& r, const TopoDS_Shape& solid)
   }
 }
 
+// Points on a solid's boundary: its vertices, along its edges and over its faces (a grid in each face's parameters).
+std::vector<gp_Pnt> boundary_points(const TopoDS_Shape& s)
+{
+  std::vector<gp_Pnt> pts;
+  for (TopExp_Explorer v(s, TopAbs_VERTEX); v.More(); v.Next())
+    pts.push_back(BRep_Tool::Pnt(TopoDS::Vertex(v.Current())));
+  for (TopExp_Explorer e(s, TopAbs_EDGE); e.More(); e.Next())
+  {
+    if (BRep_Tool::Degenerated(TopoDS::Edge(e.Current())))
+      continue;
+    const BRepAdaptor_Curve c(TopoDS::Edge(e.Current()));
+    for (int i = 1; i < 8; ++i)
+      pts.push_back(c.Value(c.FirstParameter() + (c.LastParameter() - c.FirstParameter()) * i / 8));
+  }
+  for (TopExp_Explorer x(s, TopAbs_FACE); x.More(); x.Next())
+  {
+    const TopoDS_Face& f = TopoDS::Face(x.Current());
+    double             u0, u1, v0, v1;
+    BRepTools::UVBounds(f, u0, u1, v0, v1);
+    const BRepAdaptor_Surface sf(f, false);
+    BRepTopAdaptor_FClass2d   in(f, 1e-9);
+    constexpr int             n = 12;
+    for (int i = 0; i < n; ++i)
+      for (int j = 0; j < n; ++j)
+      {
+        const gp_Pnt2d uv(u0 + (u1 - u0) * (i + 0.5) / n, v0 + (v1 - v0) * (j + 0.5) / n);
+        if (in.Perform(uv) == TopAbs_IN)
+          pts.push_back(sf.Value(uv.X(), uv.Y()));
+      }
+  }
+  return pts;
+}
+
+// The slabs and fillers inside others left out of the fuse: where a wall is exactly as thick as the shell, the slabs
+// of its two faces are one (08f5's 0.5 mm walls at 0.5 mm: the outer faces' slabs hold the inner ones', the bosses'
+// holes' halves their outer cylinders' halves, the corners' fillers too), and OCCT's fuse of them lost most of the
+// walls (union 3475 mm³ of 9022) or gave pieces apart. Smallest first, each in the bigger ones only, so none goes for
+// another gone for it.
+void drop_contained_tools(ShapeList& tools, double t, bool dbg)
+{
+  std::vector<TopoDS_Shape> ts;
+  std::vector<Bnd_Box>      boxes;
+  std::vector<double>       vols;
+  for (ShapeList::Iterator it(tools); it.More(); it.Next())
+  {
+    ts.push_back(it.Value());
+    Bnd_Box b;
+    BRepBndLib::AddOptimal(it.Value(), b, false, false);
+    boxes.push_back(b);
+    vols.push_back(volume_of(it.Value()));
+  }
+  const double        tol = 1e-3 * t;
+  std::vector<size_t> order(ts.size());
+  std::iota(order.begin(), order.end(), size_t(0));
+  std::sort(order.begin(), order.end(), [&](size_t a, size_t b) { return vols[a] != vols[b] ? vols[a] < vols[b] : a > b; });
+  std::vector<std::unique_ptr<BRepClass3d_SolidClassifier>> cls(ts.size());
+  std::vector<bool>                                         gone(ts.size(), false);
+  int                                                       dropped = 0;
+  for (size_t k = 0; k < order.size(); ++k)
+  {
+    const size_t b = order[k];
+    if (boxes[b].IsVoid())
+      continue;
+    std::vector<size_t> by;
+    for (size_t m = k + 1; m < order.size(); ++m)
+    {
+      const size_t a = order[m];
+      Bnd_Box      grown = boxes[a];
+      grown.Enlarge(tol);
+      if (!gone[a] && !boxes[a].IsVoid() && !grown.IsOut(boxes[b]))
+        by.push_back(a);
+    }
+    if (by.empty())
+      continue;
+    bool inside = true;
+    for (const gp_Pnt& p : boundary_points(ts[b]))
+    {
+      bool in_one = false;
+      for (const size_t a : by)
+      {
+        Bnd_Box grown = boxes[a];
+        grown.Enlarge(tol);
+        if (grown.IsOut(p))
+          continue;
+        if (!cls[a])
+          cls[a] = std::make_unique<BRepClass3d_SolidClassifier>(ts[a]);
+        cls[a]->Perform(p, tol);
+        if ((in_one = cls[a]->State() != TopAbs_OUT))
+          break;
+      }
+      if (!in_one)
+      {
+        if (std::getenv("X_SLAB_LIST") && by.size() < 6)
+          std::fprintf(stderr, "X tool %zu not in %zu tools: %.5f %.5f %.5f mm out\n", b, by.size(), p.X() * 1e3, p.Y() * 1e3, p.Z() * 1e3);
+        inside = false;
+        break;
+      }
+    }
+    if (!inside)
+      continue;
+    gone[b] = true;
+    ++dropped;
+    if (std::getenv("X_SLAB_LIST"))
+      std::fprintf(stderr, "X dropped tool %zu (%.4f mm3)\n", b, vols[b] * 1e9);
+  }
+  if (dropped == 0)
+    return;
+  tools.Clear();
+  for (size_t i = 0; i < ts.size(); ++i)
+    if (!gone[i])
+      tools.Append(ts[i]);
+  if (dbg)
+    std::fprintf(stderr, "slabs: %d tools inside others left out\n", dropped);
+}
+
 thread_local uint32_t t_slab_redos = 0;
 
 bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t,
@@ -12541,6 +12658,12 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       if (!s.IsNull() && t_simple_slabs > simple && free_form(f))
         t_slab_free_form = true;
       // A slab that can't be built otherwise is a convex blend thinner than the wall: its neighbours' slabs cover it.
+      if (!s.IsNull() && std::getenv("X_SLAB_LIST"))
+      {
+        GProp_GProps g;
+        BRepGProp::SurfaceProperties(p, g);
+        std::fprintf(stderr, "X slab: face type %d area %.4f mm2 at %.3f %.3f %.3f: volume %.4f mm3\n", (int)BRepAdaptor_Surface(p).GetType(), g.Mass() * 1e6, g.CentreOfMass().X() * 1e3, g.CentreOfMass().Y() * 1e3, g.CentreOfMass().Z() * 1e3, volume_of(s) * 1e9);
+      }
       if (!s.IsNull())
         tools.Append(s);
       else if (std::getenv("NOSHAPE_SHELL_DEBUG"))
@@ -12989,6 +13112,11 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
   lap("tools");
   if (tools.IsEmpty())
     return false;
+  if (!std::getenv("X_NO_DEDUPE"))
+  {
+    drop_contained_tools(tools, t, dbg);
+    lap("contained tools");
+  }
   // Each on a copy of its own, sharing nothing with the part or each other (the provenance of its faces with it):
   // the shell corpus's 211 shells as before (outcomes and volumes to 1e-9), 15 % faster in all, the slowest fuses
   // 1.5-1.8x (SHELL-SLOW).
@@ -13704,10 +13832,69 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
           std::fprintf(stderr, "slabs: the fuse widened a vertex: %s\n", shared ? "shared, kept" : "put back");
       }
     }
+    // (A solid of the union inside out, apart from the rest: a sliver the fuse made of slabs meeting exactly (08f5's
+    // -0.03 mm³ where its 0.5 mm walls meet), nothing of the wall; it made the common with the part invalid.)
+    if (!pocket && !std::getenv("X_KEEP_INSIDE_OUT"))
+    {
+      TopoDS_Compound kept_solids;
+      BRep_Builder    kb;
+      kb.MakeCompound(kept_solids);
+      int n = 0, out = 0;
+      for (TopExp_Explorer so(union_, TopAbs_SOLID); so.More(); so.Next(), ++n)
+      {
+        GProp_GProps g;
+        BRepGProp::VolumeProperties(so.Current(), g);
+        if (g.Mass() < 0)
+          ++out;
+        else
+          kb.Add(kept_solids, so.Current());
+      }
+      if (out > 0 && out < n)
+      {
+        union_ = n - out == 1 ? TopoDS_Shape(TopExp_Explorer(kept_solids, TopAbs_SOLID).Current()) : TopoDS_Shape(kept_solids);
+        if (dbg)
+          std::fprintf(stderr, "slabs: %d inside-out solids of the union left out\n", out);
+      }
+    }
     lap("fuse");
     t_slab_fused = !pocket;
     if (dbg)
       std::fprintf(stderr, "slabs: %d tools, union volume %.6g\n", tools.Extent(), volume_of(union_));
+    if (std::getenv("X_SLAB_LIST"))
+    {
+      for (TopExp_Explorer so(union_, TopAbs_SOLID); so.More(); so.Next())
+      {
+        std::fprintf(stderr, "X union solid: volume %.4f mm3 valid %d\n", volume_of(so.Current()) * 1e9, (int)BRepCheck_Analyzer(so.Current()).IsValid());
+        for (TopExp_Explorer sh(so.Current(), TopAbs_SHELL); sh.More(); sh.Next())
+        {
+          int nf = 0;
+          for (TopExp_Explorer fx(sh.Current(), TopAbs_FACE); fx.More(); fx.Next())
+            ++nf;
+          GProp_GProps g;
+          BRepGProp::VolumeProperties(sh.Current(), g);
+          std::fprintf(stderr, "X   shell: %d faces, volume %.4f mm3, closed %d\n", nf, g.Mass() * 1e9, (int)BRep_Tool::IsClosed(sh.Current()));
+        }
+      }
+      int ti = 0;
+      for (ShapeList::Iterator it(tools); it.More(); it.Next(), ++ti)
+      {
+        GProp_GProps g;
+        BRepGProp::VolumeProperties(it.Value(), g);
+        BRepClass3d_SolidClassifier cl(union_, g.CentreOfMass(), 1e-7);
+        std::fprintf(stderr, "X tool %d: volume %.4f mm3 centre %.3f %.3f %.3f: %s\n", ti, g.Mass() * 1e9, g.CentreOfMass().X() * 1e3, g.CentreOfMass().Y() * 1e3, g.CentreOfMass().Z() * 1e3, cl.State() == TopAbs_IN ? "in" : cl.State() == TopAbs_ON ? "ON" : "OUT");
+      }
+      if (std::getenv("X_TOOLS_OUT"))
+      {
+        TopoDS_Compound cc;
+        BRep_Builder    bb;
+        bb.MakeCompound(cc);
+        for (ShapeList::Iterator it(tools); it.More(); it.Next())
+          bb.Add(cc, it.Value());
+        BRepTools::Write(cc, std::getenv("X_TOOLS_OUT"));
+      }
+      if (std::getenv("X_UNION_OUT"))
+        BRepTools::Write(union_, std::getenv("X_UNION_OUT"));
+    }
     if (!pocket && sign < 0)
     {
       ShapeList a1, a2;

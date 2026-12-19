@@ -2218,3 +2218,48 @@ fn a_fuzz_shell_with_a_partly_vanishing_step_ring_builds_directly() {
     assert!(r.is_valid());
     assert!((vol(&r) * 1e9 - 3174.773).abs() < 2e-4 * 3174.773, "{} mm³", vol(&r) * 1e9);
 }
+
+/// (Experiment, never lands.) X_TOOLS=<compound brep>: fuses its solids one at a time, printing the volume after each.
+#[test]
+#[ignore = "probe"]
+fn x_fuse_one_by_one() {
+    let Ok(p) = std::env::var("X_TOOLS") else { return };
+    let c = read_brep(std::path::Path::new(&p)).unwrap();
+    set_working_scale(1000.0).unwrap();
+    let ts = c.solids();
+    if let Ok(i) = std::env::var("X_PAIRS") {
+        let i: usize = i.parse().unwrap();
+        for (j, t) in ts.iter().enumerate() {
+            if j == i {
+                continue;
+            }
+            match fuse(&ts[i], t) {
+                Ok(r) => println!("X pair {i}+{j}: {:.4} mm3 (sum {:.4})", r.shape.volume().unwrap() * 1e9, (ts[i].volume().unwrap() + t.volume().unwrap()) * 1e9),
+                Err(e) => println!("X pair {i}+{j}: {e}"),
+            }
+        }
+        return;
+    }
+    let order: Vec<usize> = std::env::var("X_ORDER").map(|o| o.split(',').map(|x| x.parse().unwrap()).collect()).unwrap_or_else(|_| (0..ts.len()).collect());
+    if std::env::var("X_ALL").is_ok() {
+        let sel: Vec<Shape> = order.iter().map(|&i| ts[i].clone()).collect();
+        let t0 = std::time::Instant::now();
+        match fuse_all(&sel, &BooleanOptions { parallel: true, ..Default::default() }) {
+            Ok(r) => println!("X all: {:.4} mm3 solids {:?} in {} ms", r.shape.volume().unwrap() * 1e9, r.shape.solids().iter().map(|s| (s.volume().unwrap() * 1e9 * 1e4).round() / 1e4).collect::<Vec<_>>(), t0.elapsed().as_millis()),
+            Err(e) => println!("X all: {e} in {} ms", t0.elapsed().as_millis()),
+        }
+        return;
+    }
+    let mut u = ts[order[0]].clone();
+    let mut sum = 0.0;
+    for &i in &order {
+        sum += ts[i].volume().unwrap();
+        if i != order[0] {
+            let fz: f64 = std::env::var("X_FUZZY").map(|v| v.parse().unwrap()).unwrap_or(0.0);
+            let gl = if std::env::var("X_GLUE").is_ok() { Glue::Shift } else { Glue::Off };
+            u = boolean(BooleanOp::Fuse, std::slice::from_ref(&u), std::slice::from_ref(&ts[i]), &BooleanOptions { fuzzy: fz, glue: gl, ..Default::default() }).unwrap().shape;
+        }
+        println!("X after {i}: union {:.4} mm3 (tool {:.4})", u.volume().unwrap() * 1e9, ts[i].volume().unwrap() * 1e9);
+    }
+    println!("X sum {:.4}", sum * 1e9);
+}
