@@ -475,11 +475,11 @@ const TANGENT_START_SWEEP_DEG: (f64, f64) = (87.5, 101.5);
 /// does, 10 mm doesn't).
 const LAST_LINE_END_PX: f64 = 15.0;
 /// How near the point a Line tool's first move woke a line's start goes for it to stay woken, on screen (live2
-/// hm1219-wakefirst: 54 and 62 px stay, b, c, h; 68 px sleeps, f, g, i; the midpoint of that bracket).
-const START_WOKE_KEEP_PX: f64 = 65.0;
+/// hm1219-wakefirst b, c, h and narrow-w63, w66: up to 66 px stay; f, g, i: 68 px sleeps; the midpoint of that bracket).
+const START_WOKE_KEEP_PX: f64 = 67.0;
 /// How far off a line the pointer may head as Line starts on it for the line to count as come from (live2 hm1217-preach
-/// s12: 22 deg, Perpendicular; sk553-trim-drag-slow-fit s25: 38 deg, Vertical; the midpoint of that bracket).
-const CAME_FROM_MAX_DEG: f64 = 30.0;
+/// s12: 22 deg, Perpendicular; narrow-p26: 26 deg, Vertical; the midpoint of that bracket).
+const CAME_FROM_MAX_DEG: f64 = 24.0;
 /// How far from a curve, on screen, a sketch tool's pointer reaches it (live2 11-17 hover-p0: a line lights to 7 px, 8
 /// gives the region or plane).
 pub const CURVE_REACH_PX: f64 = 7.8;
@@ -5712,7 +5712,9 @@ impl SketchEditor {
                     // plumb with the other end of its line (live2 hm1219-wakefirst f, g, i; a: that end on the Origin).
                     if let Some(e) = self.start_woke.take() {
                         let at = sk.point(e).unwrap_or(click.pos);
-                        let far = self.screen_metric().map_or((click.pos - at).length(), |m| m.len(click.pos - at)) > self.world_per_px * START_WOKE_KEEP_PX;
+                        // (The pointer's distance, not the snapped start's: f's start snaps level with the Origin, 65 px off.)
+                        let off = self.press_at.unwrap_or(click.pos) - at;
+                        let far = self.screen_metric().map_or(off.length(), |m| m.len(off)) > self.world_per_px * START_WOKE_KEEP_PX;
                         let ends: Vec<DVec2> = sk.entities().filter(|x| matches!(sk.curve(x.id), Some(Curve2::Line { .. }))).filter_map(|x| sk.endpoints(x.id)).filter_map(|(a, b)| if a == e { sk.point(b) } else if b == e { sk.point(a) } else { None }).collect();
                         let level = click.inference.as_ref().is_some_and(|i| i.constraints.iter().filter(|c| matches!(c, AutoConstraint::HorizontalWith(_) | AutoConstraint::VerticalWith(_))).filter_map(auto_target).filter_map(|t| if t == noshape_sketch::ORIGIN { Some(DVec2::ZERO) } else { sk.point(t) }).any(|t| ends.iter().any(|o| (*o - t).length() < 1e-9)));
                         if far || level {
@@ -22955,13 +22957,14 @@ mod tests {
         assert_eq!(snapped(px(-2.4, 1.8)), (false, true), "the vertex out of reach: the start");
     }
 
-    /// Live2 hm1219-wakefirst (Top, 3.6 px/mm): line 1, Escape twice, `l` with the pointer on its end; the walk to line
-    /// 2's start wakes that end, so line 2's end clicked at its level takes a HORIZONTAL with it (b, c, h), unless line
-    /// 2 starts 68 px or more from it (f, g, i) or level with line 1's other end (a: on the Origin).
+    /// Live2 hm1219-wakefirst (Top, 3.63 px/mm): line 1, Escape twice, `l` with the pointer on its end; the walk to
+    /// line 2's start wakes that end, so line 2's end clicked at its level takes a HORIZONTAL with it (b, c, h;
+    /// narrow-w63, w66: 63 and 66 px off), unless line 2 starts 68 px or more from it (f, g, i, g2) or level with line
+    /// 1's other end (a: on the Origin).
     #[test]
     fn the_point_a_line_tools_first_move_woke_sleeps_when_the_line_starts_far_from_it() {
         let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
-        let wpp = 1e-3 / 3.6;
+        let wpp = 0.275365e-3;
         for (name, l1, start, end, woken) in [
             ("a", (mm(0.0, 0.0), mm(0.0, 10.0508)), mm(10.0, -1.0), mm(10.0, 10.0508), false),
             ("b", (mm(5.0, 0.0), mm(5.0, 10.0508)), mm(15.0, -1.0), mm(15.0, 10.0508), true),
@@ -22970,6 +22973,9 @@ mod tests {
             ("g", (mm(5.0, 0.0), mm(5.0, 15.01)), mm(15.0, -1.0), mm(15.0, 15.28), false),
             ("h", (mm(5.0, 5.0), mm(5.0, 10.0508)), mm(15.0, -1.0), mm(15.0, 10.0508), true),
             ("i", (mm(0.0, 5.0), mm(0.0, 15.01)), mm(10.0, -1.0), mm(10.0, 15.28), false),
+            ("g2", (mm(5.0, 0.0), mm(5.0, 15.0)), mm(15.0, -1.0), mm(15.0, 15.0), false),
+            ("w63", (mm(5.0, 0.0), mm(5.0, 10.0)), mm(15.038, -4.335), mm(15.038, 10.05), true),
+            ("w66", (mm(5.0, 0.0), mm(5.0, 10.0)), mm(15.516, -5.018), mm(15.516, 10.05), true),
         ] {
             let (mut ed, mut d) = editor(Tool::Line);
             ed.world_per_px = wpp;
@@ -25888,15 +25894,17 @@ mod tests {
     /// Live2 hm1219-sktools-trimdrag s87 (3.6 px/mm): after a line (0, 30)-(60, 30), Escape twice and `l` with the pointer
     /// on its end, one move to (15, 22), 29 px under it, starts a line ended above it: VERTICAL, not PERPENDICULAR;
     /// sktools-fillet s67: one move from (50, -55), a line's end, to (55, -50), 25 px past it, the same; sk553-trim-drag-
-    /// slow-fit s25: a walk in 10 px steps 38 deg off the line, from (37, 10) to (28, 3), the same.
+    /// slow-fit s25: a walk in 10 px steps 38 deg off the line, from (37, 10) to (28, 3), the same; narrow-p34: one move
+    /// halfway, 34 deg off the line, the same.
     #[test]
     fn a_line_started_one_move_beyond_the_reach_of_the_line_left_is_vertical() {
         let wpp = 1e-3 / 3.617;
         let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
-        for (from, to, start, end, walk) in [
-            ((0.0, 30.0), (60.0, 30.0), (15.0, 22.0), (15.0, 38.0), false),
-            ((40.0, -55.0), (50.0, -55.0), (55.0, -50.0), (55.0, -40.0), false),
-            ((3.0, 10.0), (37.0, 10.0), (28.0, 3.0), (28.0, 27.0), true),
+        for (from, to, start, end, n) in [
+            ((0.0, 30.0), (60.0, 30.0), (15.0, 22.0), (15.0, 38.0), 1),
+            ((40.0, -55.0), (50.0, -55.0), (55.0, -50.0), (55.0, -40.0), 1),
+            ((3.0, 10.0), (37.0, 10.0), (28.0, 3.0), (28.0, 27.0), 5),
+            ((0.0, 0.0), (40.0, 0.0), (27.564, -8.388), (27.564, 10.0), 2),
         ] {
             let (mut ed, mut d) = editor(Tool::Line);
             ed.world_per_px = wpp;
@@ -25908,7 +25916,6 @@ mod tests {
             ed.set_tool(Tool::Line);
             let before = d.sketch.constraints().count();
             let (a, b) = (mm(to.0, to.1), mm(start.0, start.1));
-            let n = if walk { ((b - a).length() / (10.0 * wpp)).ceil() as i32 } else { 0 };
             for k in 1..n {
                 ed.pointer_move(&mut d, a.lerp(b, f64::from(k) / f64::from(n)), false, false);
             }
@@ -25916,6 +25923,40 @@ mod tests {
             click(&mut ed, &mut d, mm(end.0, end.1));
             let kinds: Vec<_> = d.sketch.constraints().skip(before).map(|c| c.kind.clone()).collect();
             assert!(kinds.iter().any(|k| matches!(k, ConstraintKind::Vertical { .. })) && !kinds.iter().any(|k| matches!(k, ConstraintKind::Perpendicular { .. })), "{start:?}: {kinds:?}");
+        }
+    }
+
+    /// Live2 hm1219-chaincorner (Top, 3.63 px/mm): a chain's second line, square to the first, is PERPENDICULAR to it
+    /// when the corner is at -x and line 1 runs rightward (a-c, f1, f3, f4), VERTICAL when line 1 runs leftward (f2) or
+    /// the corner is at +x (d, e1-e4).
+    #[test]
+    fn a_chains_corner_line_is_perpendicular_only_off_a_rightward_line_ending_at_minus_x() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let wpp = 1e-3 / 3.63;
+        for (name, pts, perp) in [
+            ("a", [(-60.0, 0.0), (-45.0, 0.0), (-45.0, -15.0)], true),
+            ("b", [(-60.0, 5.0), (-45.0, 5.0), (-45.0, -10.0)], true),
+            ("c", [(-60.0, 0.0), (-45.0, 0.0), (-45.0, 15.0)], true),
+            ("d", [(0.0, 0.0), (15.0, 0.0), (15.0, -15.0)], false),
+            ("e1", [(10.0, 5.0), (30.0, 5.0), (30.0, 20.0)], false),
+            ("e2", [(45.0, 0.0), (60.0, 0.0), (60.0, -15.0)], false),
+            ("e3", [(5.0, 0.0), (20.0, 0.0), (20.0, -15.0)], false),
+            ("e4", [(60.0, 0.0), (45.0, 0.0), (45.0, -15.0)], false),
+            ("f1", [(-30.0, 0.0), (-15.0, 0.0), (-15.0, -15.0)], true),
+            ("f2", [(-45.0, 0.0), (-60.0, 0.0), (-60.0, -15.0)], false),
+            ("f3", [(-20.0, 0.0), (-5.0, 0.0), (-5.0, -15.0)], true),
+            ("f4", [(-60.0, 20.0), (-45.0, 20.0), (-45.0, 5.0)], true),
+        ] {
+            let (mut ed, mut d) = editor(Tool::Line);
+            ed.world_per_px = wpp;
+            ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+            for (x, y) in pts {
+                click(&mut ed, &mut d, mm(x, y));
+            }
+            let kinds: Vec<_> = d.sketch.constraints().map(|c| c.kind.clone()).collect();
+            let has_perp = kinds.iter().any(|k| matches!(k, ConstraintKind::Perpendicular { .. }));
+            let has_vertical = kinds.iter().any(|k| matches!(k, ConstraintKind::Vertical { b: None, .. }));
+            assert_eq!((has_perp, has_vertical), (perp, !perp), "{name}: {kinds:?}");
         }
     }
 

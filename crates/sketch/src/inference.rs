@@ -656,9 +656,13 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                     if mid.length() <= on {
                         return newest_of_its_direction(sk, ctx, w, t);
                     }
-                    // From its end (a chain): Vertical (live sketch-line-chain).
-                    if (la - a).length() <= on || (lb - a).length() <= on {
+                    // From its end (a chain): Vertical (live sketch-line-chain), but Perpendicular from the end of a line drawn
+                    // rightward with that end at -x (live2 hm1219-chaincorner a-c, f1, f3, f4; leftward f2 or at +x e1-e4: Vertical).
+                    if (la - a).length() <= on {
                         return false;
+                    }
+                    if (lb - a).length() <= on {
+                        return lb.x < 0.0 && la.x < lb.x;
                     }
                     // From a point off it (a chain's end 15 px over a held edge): Vertical (live hist25-chain-in-sketch).
                     if ctx.anchor_point.is_some() && !starts_on(w) {
