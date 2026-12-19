@@ -5,6 +5,23 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 
 ## NOW
 
+### STATE 12-19 12:10 UTC (newest)
+- rp116's local waiter was killed at its time limit, but its replays finished on vibex9 (fillet s203 x 27.01/26.35;
+  trimdrag s149 HORIZONTAL/COINCIDENT; offset/mirror s18 PERP/VERTICAL). rp117 runs in background bupc3b9pe:
+  log ~/tmp/skasm/rp117.log, out vibex9 ~/tmp/skasm/rp117. If clean, land skasm-mac (3e0db2369b 6d2fbe86a7 75ba961e78
+  604e00dc1e d6c2ff4c07) and tell qa the shas.
+- trim s196: worktree /root/projects/noshape-wt/skasm-trim (branch agent/skasm-trim, on d6c2ff4c07), uncommitted.
+  tools.rs drop_own_end_coincidents (end of trim_near): a point Coincident on the trimmed curve that became an end of
+  a piece loses that constraint (ours had 8 COINCIDENT vs live 7, geometry equal). Test
+  tests/tools.rs a_trim_ending_a_line_at_a_point_coincident_on_it_drops_that_coincident. Running ~/tmp/skasm/ttrim.sh
+  on vibex9 (log ~/tmp/skasm/ttrim.log). If green, commit it, cherry-pick onto skasm-mac after rp117 lands (or stack it).
+- sktools2 s148 (spline handle drag): ON HOLD by the lead until live2's SPLINE-HANDLE-DRAG capture (in REQUESTS.md). Don't
+  change the handle drag before it. Live keeps the undragged derivative exact, the tip lands on the cursor, and the
+  selected mid point moves by the drag delta. The ends move inward (s148 start +9.4, end -7.1; s156 +5.0/-6.1), which
+  we can't explain yet; ours translates the whole selected spline. Lead: first read hm1218-armdrag2-{e3,f3,e5,f5}
+  (dragging a spline's end) for how live reshapes.
+- Next: k1 s556 (snapchunks k1: no ours run yet; live s552 shows arcs + line, COINCIDENT/TANGENT), k3d t2 s104, then as below.
+
 ### STATE 12-19 11:49 UTC (newest; supersedes the blocks below where they differ)
 - skasm-mac (NOT queued yet, on top of QUEUED 5b46d3ef): d496cdf530 came_from = lines the pointer sat on at `l` whose
   perpendicular reach its FIRST move stays in (preach s6-s12 PERP; trimdrag s87, fillet s67 VERTICAL; click_from gone,
