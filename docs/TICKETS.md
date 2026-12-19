@@ -17,7 +17,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   NOSHAPE_KERNEL_PROFILE=1). A chamfer that fails should fail once, not try every scale and retry.
 
 ## qa 12-19 06:1x: cli-suppress-segv Fillet 5 38 -> 2401 ms with core's 1d20689cbf, a Fillet that fails either way; owner core
-- [ ] **P0 FILLET5-SUPPRESS-SEGV-SPEED (core)** (qa; the 05:00 cut's speed hold, cut skipped; lead 06:2x: P0, stays open while
+- [x] **P0 FILLET5-SUPPRESS-SEGV-SPEED (core)** (closed qa 12-19 10:4x: cb49ef73a5 on ymini vs v0.4.104: Fillet 5 39 -> 634 ms, doc 1130 -> 1748 ms, every other feature within 23 ms; the rest is parity (parent 263615d0bb with the same 3 sharp edges 2423 ms, DECISIONS 5110cf25b7, compat/speed-parity.txt), open as P2 FILLET-FAIL-BOUND-SPEED) (qa; the 05:00 cut's speed hold, cut skipped; lead 06:2x: P0, stays open while
   CHAMFER3-SMOOTH-CHECK-SPEED closes as a behaviour change). cli-suppress-segv 1.18 -> 3.54 s vs v0.4.104 (ymini2, alternating median
   of 5, every run 3.53-3.55 vs 1.17-1.18). On ymini (release CLIs, log /root/qa-scratch/compat/bissupp.log): Fillet 5 38 ms on 263615d0bb
   (1d20689cbf^) -> 2401 ms on 1d20689cbf; document total 1102 -> 3480 ms vs v0.4.103. Fillet 5 is Error 'Unfilleted edge overlapped by
