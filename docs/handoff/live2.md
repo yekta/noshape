@@ -4,7 +4,7 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (04:4x UTC 12-19) lists/gens in /root/live2-scratch/l24 (c286-c313); agent_status first: >200k -> notes via the lead
+## NOW (07:1x UTC 12-19) lists/gens in /root/live2-scratch/l24 (c286-c313); agent_status first: >200k -> notes via the lead
 - QUEUED today (lead reports lands): dimreach 2fc55a14 (main), tcnt 5ecc6541, nout 9cf5f38617, dimreach-old ca4117e8ce, recttile
   c9869624a0, walkmidsq 09854cb20a. ON MAIN: dragst (6 files = 10 cells x 2 valid takes; lead + qa told; qa 9/10 =, cell i -> skasm
   SKETCH-DRAG-CARRY-SEL) + escsel. Answered today: core Move face (c307, own doc live2 core movface scratch; case 2 live FULL slab 56408.605,
@@ -18,10 +18,6 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   Live (t1=t2): Trim cuts the cross line to (20,0)-(20,20); drags of the cross line (MIDPOINT on (20,0)) and corner (10,20) move nothing;
   arcs Revolve: region click (15,10) preselects JGC but selects NOTHING (ch []), Revolve 1 error (cause unknown; qa treats a mismatch as open question).
   q toggles the selection and the Line tool's construction state (psui told via lead).
-- DONE 12-18 09:2x: bool 34128 case B (c326/b.mjs; live bool/shell-fuzz-1217 "34128 case B"): 83 faces, evVolume 3175.141, spline JFG + offset JGG at
-  the hole (20,-20); STEP /root/bool-scratch/live-steps/34128-result.step; bool told. 09:37: psui first-studio row (live view/first-studio-1218, c327):
-  Create > Document first studio fits 243.974 mm = added tab; 247.877 = the recorder's doc-new TEMPLATE copy (uip/template.json "live2 uip template mm",
-  Top plane +-75 too; cause unknown, psui: not needed); camera hook ruled out (wheel notch undoes exactly). psui fixes replay starts (P3).
 - DONE 12-18 10-12h: hovcomb (ee6d068f9f, d2b4ac1bd9), linelit f05db79580, snapprio 9f153b1817 (c329: tab.py, infarm/infwrap read-only
   getInference hook; quick reads), ta1218-vert a-h,f1-f6 1c2174ca52 (c330/gen.py, vs.py). L2 sign-out: relogin2.sh 2; closeextra in live2-scratch/bin.
 - DONE 12-18 18h: hm1218-vars a-e t1/t2 QUEUED ab5b3dba (with a/b/c; t1=t2). d: 2 sketches share VS #w (box 0..80x0..200.55 -> 85 wide). e: bar above #w:
@@ -33,8 +29,11 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
 - DONE 12-18 22h: hm1218-wake2 + hm1218-wake3 QUEUED 16dbf038 (t1=t2; c338 put2.json, c340 gen/put; 9694252e on main; qa + lead told, skasm >200k via lead).
   A line wakes for PARALLEL only when the pointer moves ALONG it while over it (walk off end/mid at 21 deg, 3.5 mm along then jump); rests, 4-move
   approach + rest, end rest + jump, crossing or leaving at right angles: no PARALLEL. 
+- DONE 12-19 07:1x (lead: hm1219-sktools, user sketching): 16 takes trim/trimdrag/extend/extend2/extend3/fillet/offset/mirror t1/t2 QUEUED 102d9e5a (t1=t2;
+  c346 gensk/genb/genc.py, sumsk.py (geometry from skall: state.sketch lags one action), put.py). Extend = 2 clicks (pick, then the end moves to the 2nd click's
+  projection; snaps + COINCIDENT on a curve). Drag-trim trims all crossed. Fillet: corner lights 7-10 px; LENGTH dim on a filleted side -> DISTANCE. Offset 5 mm below, no flip.
 - DONE 12-19 04:4x (lead: interaction-feel matrix): its 'Not measured yet' S1-S7/P1-P5 list was stale: all on main as hm1218-hovcomb-sk/ps t1-t3 + transp a-c;
-  psui writes the rows (lead relay). S7 retake hm1219-s7sel + probe hm1219-s7stuck QUEUED 5b5f6ddd (c345 gen/genp/sum.py, put.json; t1=t2): with 1-2 lines
+  psui writes the rows (lead relay). S7 retake hm1219-s7sel + probe hm1219-s7stuck ON MAIN 5b5f6ddd (c345 gen/genp/sum.py, put.json; t1=t2): with 1-2 lines
   selected (shift or plain click; plain click adds) lines light 52-132 ms after rest; hovcomb's dark L3 is a live dead-hover failure (after some walks onto L1), not a target.
 - DONE 12-19 04h (lead: user 'a point I can't select'): hm1219-pointpick{,-model,-glyph}--t1/t2 ON MAIN 0563df9e1c (t1=t2; c344 gena/genb/geng.py,
   sum.py, selx.js = mt/h$ ids + getSketchEntityId; dpx targets need keepTag for hover readback). Tiles swallow the pointer <=~14 px from centre;
