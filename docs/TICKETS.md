@@ -4,6 +4,13 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## core 12-19 07:1x: a failing fillet spends OCCT's whole 50k-step work bound once (cli-suppress-segv's Fillet 5, 633 ms); owner core
+- [ ] P2 **FILLET-FAIL-BOUND-SPEED (core)** (lead 12-19 06:5x, after the P0 FILLET5-SUPPRESS-SEGV-SPEED fix in core-f5: no retries once
+  out of work, 2393 -> 633 ms on ymini2, tlock, 5 rounds; like for like, 1d20689cbf^ with the same 3 sharp picks takes 2423 ms). What is
+  left is one OCCT MakeFillet (blend.checked.first) running to FILLET_WORK = 50000 steps (the kernel tests' most is 5410) before the
+  overflow check fails it "Unfilleted edge overlapped by fillet.". Find a cheaper sign before the build, or a bound that scales with the
+  edges, without failing a fillet that builds. Doc: ~/qa/tickets/cli-suppress-segv.noshape (vibe2, vibex9).
+
 ## core 12-19 05:5x: a failing chamfer runs op_chamfer 4× (cli-draft-hang's Chamfer 3, 242 ms); owner core
 - [ ] P2 **CHAMFER-FAIL-RETRIES (core)** (lead ruling on CHAMFER3-SMOOTH-CHECK-SPEED). cli-draft-hang (a qa fuzz doc, no live copy):
   Chamfer 3 fails "Distance of chamfer on face too large." after 4 op_chamfer calls (blend.scaled 147 ms, blend.checked.retry 106 ms, 9 retries;
