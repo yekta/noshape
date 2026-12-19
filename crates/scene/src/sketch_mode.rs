@@ -23622,6 +23622,24 @@ mod tests {
         assert!(((d.sketch.point(h0).unwrap() - d.sketch.point(start).unwrap()).length() - 0.008).abs() < 1e-9);
     }
 
+    /// Live2 hm1219-splhandle (Top): with nothing selected, dragging a spline's end handle tip moves only that handle:
+    /// the tip lands on the pointer, the spline's ends and its other handle stay.
+    #[test]
+    fn an_unselected_splines_end_handle_drags_alone() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let (mut ed, mut d) = editor(Tool::Select);
+        let s = d.sketch.add_fit_spline_with_handles(&[mm(-10.0, 0.0), mm(5.0, 10.0), mm(20.0, 0.0)]).unwrap();
+        let (h0, h1) = d.sketch.entity(s).unwrap().spline_handles().unwrap();
+        let (a, b) = d.sketch.endpoints(s).unwrap();
+        let tip = |d: &SketchData, h: EntityId| d.sketch.point(h).unwrap();
+        let before = [d.sketch.point(a).unwrap(), d.sketch.point(b).unwrap(), tip(&d, h0)];
+        let from = tip(&d, h1);
+        drag(&mut ed, &mut d, from, mm(12.0, 12.0));
+        let after = [d.sketch.point(a).unwrap(), d.sketch.point(b).unwrap(), tip(&d, h0)];
+        assert!((tip(&d, h1) - mm(12.0, 12.0)).length() < 1e-9, "the tip on the pointer");
+        assert!(before.iter().zip(after).all(|(x, y)| (*x - y).length() < 1e-9), "ends and the other handle stay: {before:?} -> {after:?}");
+    }
+
     /// Live skdim18-circle-circle-previews s29: two free circles' horizontal centre distance, the sketch's first
     /// dimension, 25.1728 -> 30 mm scales both ×1.19176, radii too, about their box's centre with the rims in it.
     /// Live2 ev1212-sketch-arc-dimension-type-enter s23 (qa P3 EV1212-SKETCH-ARC-RADIUS-DIM-SOLVE-SHIFT): a free 3-point
