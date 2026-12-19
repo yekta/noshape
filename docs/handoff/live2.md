@@ -29,7 +29,8 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   approach + rest, end rest + jump, crossing or leaving at right angles: no PARALLEL. 
 - DONE 12-19 10:4x: hm1219-sktools2 LANDED 86d6011912 (c347: gen.py, sum2.py = sumsk + construction/spline, put.py; 20 takes t1=t2; cpat2 centre drag
   not repeatable, left out) and hm1219-unwake QUEUED 8df3d93168 (c348; skasm k5 s559: walk-off wake survives plain/Shift start click, not Esc+undo+new l).
-  qa told directly; skasm/psui via lead (>200k). Queue empty.
+  qa told directly; skasm/psui via lead (>200k). unwake LANDED f126859d0b; unwake2 QUEUED dc51644c37 (c348 gen2.py/put2.py, 18 takes: only a Line
+  tool end clears a wake (Esc, mod+z, tool switch); chains/clicks don't). skasm + qa told 11:3x. Queue empty.
 - DONE 12-19 07:1x (lead: hm1219-sktools, user sketching): 16 takes trim/trimdrag/extend/extend2/extend3/fillet/offset/mirror t1/t2 QUEUED 102d9e5a (t1=t2;
   c346 gensk/genb/genc.py, sumsk.py (geometry from skall: state.sketch lags one action), put.py). Extend = 2 clicks (pick, then the end moves to the 2nd click's
   projection; snaps + COINCIDENT on a curve). Drag-trim trims all crossed. Fillet: corner lights 7-10 px; LENGTH dim on a filleted side -> DISTANCE. Offset 5 mm below, no flip.
