@@ -2,69 +2,42 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-19 09:5x UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-19 16:4x UTC.
 
-## RESUME HERE (12-19 13:0x UTC)
-- P0 FIRST (lead 13:0x): Windows CI red in my test regen::eval::cut_again_tests::
-  a_cut_leaving_edges_on_3_faces_is_done_again_with_the_parts_tolerance (21c3137d33): run 50470302266 on e290933fa,
-  job "Windows x86_64 (MSVC) / Test 1": unwrap of OperationFailed("boolean failed: a face of the result came out
-  inside out") at eval.rs:2577 (boolean.cpp:12510 = 7617d940a1's inside-out check). Passes on Linux and in the 06:26
-  run (e90fdd82c3); kernel commits between: cb49ef73a5 (core fillet), 6e4de3204e (walls). Run 50486955821 shows if it
-  repeats. Fix it, or a tolerance band valid on all 3 OSes (never the kernel's last digits). Check with gh run view.
-- Lead 12:5x: slabg (3e31d80f) in the 17:00 cut if on main before 15:30; the sb3 stack goes in the 05:00 cut.
-  EXACT-T: keep on the containment test; any change in faces or volume vs live needs a live check before landing.
-- LANDED: bool-io (7617d940a1..5a14026324), P0 REVERT of sb2 baa52e93fa (21497e46 8 -> 23-31 s, 72 -> 74 faces),
-  ukt 394e63206a (Union Keep tools copied parts apart). QUEUED 06:23: walls 655aadca (gate rc 3 knurl-only; rebased
-  without sb2; 54 shell T1s, g++-13 rc 0; clippy err_expect fixed as a let-else in a_fuzz_shell_live_refuses_fails).
-- 05:00 cut SKIPPED (core's Fillet NO-GO); next cut 17:00. Lead: land sb3 once its gate is clean (qa's 17:00 A/B covers).
-- GATES (chained units, vibe2): bool-gate-slabg (5b0bcac77243f395cb838a1460fac5163765131d, gate-slabg.out, RUNNING
-  since 06:03) -> bool-gate-sb3 (bac17f3171c1453312da24667123749875f57691, gate-sb3.out). Knurl-only CHECK passes.
-  slabg holds walls' OLD commit 5e392a298f (the .err().expect() clippy error): drop it when rebasing (walls on main).
-- bool-slabg RESTACKED on the revert (old tip kept as branch bool-slabg-old): io x4 + walls + 2ada ring + ae90 fan
-  corners + 3b49604129 fan-blade Extrude 8 (220 -> 43-62 ms, live 11; core told about extrude.rs). f1eca02211 (free-form
-  slabs to OCCT at once) DROPPED from it: it edited sb2's 64-slab lines; redo on top of sb3 once sb3 lands. Checks:
-  56 shell T1s, model "next up_to" 30, g++-13 rc 0.
-- bool-sb3 (bac17f3171) = sb2 re-applied, two at a time only for >= 64 slabs WITH free-form ones (1b21da33's kind), and
-  no second tree on a union that was two at a time already. Whole corpus vs main (vibex9 ~/tmp/bool/{sb3,rvall}/
-  cases.txt, script /root/bool-scratch/svall.sh NAME): 208 identical (21497e46, 26e07a19 too), +1b21da33 +2286404a +df69;
-  ok total 307 vs 308 s. 53 T1s, g++-13 rc 0. Its gate-host.py: corpus_speed times 21497e46 main vs branch (12.4/12.3
-  s) into the Shell timing lines, and a corpus shell whose result moves from main's is a CHECK (gains are info).
-- bool-ukt (e4b74b36be): Union with Keep tools copied parts apart from the rest (qa emptyq5 bu486-union-apart-l live 5
-  parts, ours 7; core forwarded). Lead: land NOW after full model-core + model tests (unit bool-ukt-full, uktf.out).
-- STACK GATE: sb3 + f24a82e4c1 (f1eca02211 redone on sb3: free-form slabs < 64 to OCCT at once; 211/211 corpus results
-  as sb3, abf39e20 33.8 -> 25.6 s; 53 T1s, g++-13 rc 0), worktree bool-ffs, unit bool-gate-sb3ff (after slabg's),
-  gate-sb3ff.out. Lead: stack is fine; not green on main by 15:30 -> it goes in the next cut after 17:00.
+## RESUME HERE (12-19 16:4x UTC)
+- P0 Windows CI (lead 13:0x) QUEUED 16:48 as c3764169 (worktree bool-win2): MSVC's exact cut of asm-isaac-ball's
+  Extrude 27 (test cut_again_tests::a_cut_leaving_edges_on_3_faces_..., data isaac-extrude27-cut.bin) fails "a face
+  inside out" where Linux/macOS leave edges on 3 faces (neither cb49ef73a5 nor 6e4de3204e touches the Boolean). Fix:
+  boolean_into_with cuts again with parts_tolerance when the exact cut FAILS too (cut_again_keeps(.., None, ..));
+  the test takes either exact form, still live's 2 parts 10028.278 +-0.5 mm3. Linux ok; Windows proof = next CI run
+  (gh run list; job "Windows x86_64 (MSVC) / Test 1"). If still red: look at the fuzzy cut there.
+- slabg LANDED (e2433b3b84, 61c69370c6 ...); walls LANDED 6e4de3204e.
+- STACK GATE RUNNING: sb3 bac17f3171 + f24a82e4c1 (free-form slabs < 64 to OCCT at once; 211/211 corpus as sb3,
+  abf39e20 33.8 -> 25.6 s; 53 T1s, g++-13 rc 0), worktree bool-ffs, unit bool-gate-sb3ff (vibe2, started 14:06,
+  replays at 16:xx), gate-sb3ff.out (ends "== GATE DONE rc N"; knurl-only rc 3 = pass). Clean -> rebase bool-ffs on
+  origin/main, diff --stat, touch -c, land.sh unit; lead: goes in the 05:00 cut. Then remove bool-ffs and vibe2's
+  ~/agents/bool-ffs-gate (lead 16:2x, disk).
 - NOW P2 SHELL-EXACT-T-WALLS (lead 12-19 07:0x; own worktree bool-exactt on f24a82e4c1, gate with the next batch
-  after sb3 lands). Live (shell-fuzz-1217 index.md): 08f5dc590ba5b8e8 t 0.5 face 9 -> 9015.733 mm3 33 f; 26e07a19 t 1
+  after sb3 lands). Lead 12:5x: keep on the containment test; any change in faces or volume vs live needs a live check
+  before landing. Live (shell-fuzz-1217 index.md): 08f5dc590ba5b8e8 t 0.5 face 9 -> 9015.733 mm3 33 f; 26e07a19 t 1
   face 3 -> 27430.013 38 f (ours equal already, but 32-52 s: slab tools 21 s + fuse 9 s; quadrics: "a tangent
-  circle's corner not found"). 08f5: a tray of 0.5 mm walls, the floor tilted 0.5-1.5; live hollows only the floor
-  where > 1 mm. Ours fails (slabs 3475 mm3 union). Found: every slab right; OCCT's fuse of them loses walls where
-  slabs coincide (outer/inner faces' slabs of a t wall; the bosses' hole and outer cylinder halves, seams apart;
-  corner fillers inside slabs). WIP 8da27e49be (X_ probes): drop_contained_tools (boundary points of each tool in
-  the union of bigger ones; 11 of 34 dropped) -> union 9021 but the tree fuse's union invalid (void shells, slivers)
-  and the common invalid. Growing slabs (X_SLAB_GROW) no help. Probe test shell::x_fuse_one_by_one (X_TOOLS=dumped
-  tools, X_ORDER, X_ALL, X_PAIRS); .xt.sh "<cases>" "<grow|->" [-n] [occt]. 11:1x: UNSOUND as is: on 26e07a19 it
-  drops 10 of 73 and the result goes 27410 mm3 74 f (live 27430.013 38 f): boundary sampling misses what sticks out.
-  Biggest-first order + dropping slivers (tried, reverted) didn't help 08f5 in the route (its one fuse still fails
-  the slab check, the tree's union broken). Lead: 26e07a19's 32-52 s is a gap to close before landing; time it
-  against live in the same run. NEXT: either fix the union (one fuse
-  of the kept tools in good order gave 9022.01 + a -0.03 sliver) or make quadrics take coincident offsets
-  (it fails 08f5 "the wall is invalid" at 59.5 0 10.25).
-- slabg QUEUED 12:5x as 3e31d80f (gate rc 3 knurl-only; rebased --onto main past walls' old 5e392a298f; 56 T1s, 30 model, g++-13 ok). walls LANDED 6e4de3204e. QUEUE: the sb3 stack (gate started 12:25, ~18:30), then exactt.
-- Scripts: bool-slabg .slabg.sh .svallg.sh .fbt.sh .mt.sh .ringt1.sh; bool-rv .rvt.sh (T1s + 21497e46 x3);
-  /root/bool-scratch/slabperf.sh <case> (vibex9 perf). Cleanup: worktrees bool-rv (landed), bool-sb2, bool-pv, bool-ring,
-  gate dirs; vibex9 ~/tmp/bool/{sv8,sv8r,svin,slabg,fbt,rv,rvall,sb3}; failed old units.
-- Scripts in bool-ring: .sv8r.sh [-x: NOSHAPE_SHELL_WALLS_AT=-1, needs the tried diff] [-n no build] <cases> (kbin in
-  vibex9 ~/tmp/bool/sv8r), .svallr.sh (corpus with that kbin; logs sv8r/all), .ringt1.sh (shell T1s + warnings),
-  .svin.sh (input volumes, needs the SHELL_CORPUS_IN print). Edges dump: kbin kernel_core::brep_edges_probe
-  NOSHAPE_BREP_EDGES=<brep>. rb.sh keeps mtimes: touch edited files before each run.
-- Worktrees: bool-io (+ bool-io-gate: keep while its gate runs), bool-walls (+ gate dir), bool-ring (+ gate dir),
-  bool-sb2 + bool-pv (LANDED: remove; vibex9 ~/agents/bool-pv), bool-mt (detached at 901f03c113; old diff /root/bool-scratch/bool-mt-old.diff),
-  bool-handoff, bool-batch, bool-gate-base / bool-pv-gate (gate dirs).
+  circle's corner not found"; lead: a gap to close before landing, time it against live in the same run). 08f5: a
+  tray of 0.5 mm walls, the floor tilted 0.5-1.5; live hollows only the floor where > 1 mm. Ours fails (slabs 3475 mm3
+  union). Found: every slab right; OCCT's fuse of them loses walls where slabs coincide (outer/inner faces' slabs of
+  a t wall; the bosses' hole and outer cylinder halves, seams apart; corner fillers inside slabs). WIP 8da27e49be (X_
+  probes): drop_contained_tools (boundary points of each tool in the union of bigger ones; 11 of 34 dropped) -> union
+  9021 but the tree fuse's union invalid (void shells, slivers) and the common invalid. UNSOUND as is: on 26e07a19
+  it drops 10 of 73 and gives 27410 mm3 74 f (boundary sampling misses what sticks out). X_SLAB_GROW, fuzzy, glue,
+  biggest-first + dropping slivers: no help. Probe test shell::x_fuse_one_by_one (X_TOOLS=dumped tools, X_ORDER,
+  X_ALL, X_PAIRS, X_FUZZY, X_GLUE); .xt.sh "<cases>" "<grow|->" [-n] [occt] (vibex9 ~/tmp/bool/xt). NEXT: a sound
+  containment test (or fix the union: one fuse of the kept tools in good order gave 9022.01 + a -0.03 sliver), or
+  quadrics taking coincident offsets (fails 08f5 "the wall is invalid" at 59.5 0 10.25).
+- Worktrees: bool-exactt (WIP), bool-ffs (gated), bool-win2 (queued), bool-sb3, bool-handoff, gate dirs. Removed
+  16:3x (lead, disk 83%): bool-slabg(-gate), bool-walls, bool-ring, bool-mt, bool-batch (their dot-scripts gone).
 - G++-13 RULE (lead 06:3x): compile kernel with g++-13 before EVERY land with C++ (vibex9 via rb.sh
-  ~/agents/bool-keep/gcc13-sp.sh, own target deleted after). Revert e96019439e landed 05:42; qa's A/B clean.
-- Worktrees: bool-batch (untracked files, remove by hand later), bool-gate-base (gate main side), bool-slabfix(-gate),
-  bool-pv, bool-mt (Mac runs; scripts .s36.sh .t1.sh .ts.sh), bool-handoff. Removed: bool-batch-gate, bool-revert.
+  ~/agents/bool-keep/gcc13-sp.sh, own target deleted after).
+- Scripts: /root/bool-scratch/svall.sh NAME (whole corpus on vibex9 -> ~/tmp/bool/NAME/cases.txt), ringt1.sh (shell
+  T1s), slabperf.sh <case>. Cleanup later: vibex9 ~/tmp/bool/{ffs,sb3b,xt,sv8,sv8r,svin,slabg,fbt,rv,rvall,sb3}.
 - SURVEY SENT (12-18 02:45, stack 7d152a3160). PARITY (9 models with a Shell, 12 Shells, Mac): 0 slab; quadrics 7
   (rings Shell 1 318 ms live -, impeller Gehaeuse 109 vs 29, parting-line 41 vs 13, snap-hook 21 vs 6, rest <= 5),
   regions 4 (<= 24 ms), offset 1. CORPUS (211, vibe2 x86 at load ~47, each case alone; 1b21 16.0 s there vs 4.4 Mac):
@@ -75,11 +48,10 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-19 09:5x UT
   offsets cross [1, 0.3]. Logs /root/bool-scratch/svlogs (per case), sv-corpus-an.py; vibe2 ~/tmp/bool/{sv,kbin-sv,
   svdocs} (delete when done); Mac outputs ~/noshape-host/tmp/bool-sv; qa docs run (sv-rank.py) NOT done (lead
   dropped it).
-- bool-mt detached at 8dc6d3331d (bool-mt-speed / bool-mt-exp keep the probes).
 - Earlier: (B) PARKED (TICKETS SHELL-PARTIAL-VANISH-SLIVER, P2); IMPORT-SPLIT-PINCHED-FACE (P3, seams internal only).
 - SPEED-SHELL-96-SLABS (12-18 00:20): 1b21 Mac 2.42 s; slabs: fuse_tree levels 100-240 ms each, common 548, unify 66;
   direct route needs (B) (X_FLAT_POINT experiment: gets past edge 15, then the sliver). bool-mt branch bool-mt-speed
-  (X_FLAT_POINT / X_TREE_T probes, never land), bool-mt-exp older probes; bool-mt now detached at 8dc6d3331d.
+  (X_FLAT_POINT / X_TREE_T probes, never land), bool-mt-exp older probes (branches kept; local worktree removed 12-19).
 - Slab-route side finding ticketed: SHELL-SLABS-TILTED-STEP (P2).
 - LIVE numbers (shell-fuzz-1217): 1b21 1 mm 49 f 18598.695; its picks 0.5 mm 73 f 15544.014, 0.1 mm 84 f 3170.947
   (all 22-27 ms); bf37 52 f 118 e 40309.664 (only 4.9 under the body's 40314.591: asked live2 whether it hollowed);
@@ -90,7 +62,7 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-19 09:5x UT
   after 900 ms (code read, not watched in the app).
 - Mac tree bool-mt: detached 158529542e + accessor/T1 copies + probes + skip + X_NO_SPLIT_FREE + X_TREE_DUMP (old WIP
   saved /root/bool-scratch/bool-mt-old-1900.diff). Scripts .vs14 (1b21 laps), .vs15-18 (0.1 mm dumps / pair probe).
-- Repro: Mac bool-mt scripts above; x86 bool-batch .x86m.sh (family + 1b21 picks at 0.5/0.1; needs the probes diff
+- Repro: Mac bool-mt scripts above; x86 bool-batch .x86m.sh (worktree removed 12-19; family + 1b21 picks at 0.5/0.1; needs the probes diff
   applied: apply, start rb.sh, revert after the sync). Family members other than 1b21/ea88/8690 only on vibe2/vibex9.
 - Later: SHELL-TWO-VALENT-VERTEX, SHELL-LIP-BEHIND-REMOVED-FACES, SLAB-REDO-NEAR-EMPTY; cleanup worktrees bool-bench,
   Mac bool-keep dirs, vibex9 ~/tmp/bool (perf1.data), /root/bool-scratch/t31, vibe2 ~/tmp/bool c1-05/c1-01.
