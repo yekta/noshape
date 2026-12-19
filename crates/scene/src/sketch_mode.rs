@@ -809,6 +809,26 @@ pub enum PickList {
     Regions,
 }
 
+/// The click a box selection just made do nothing (live2 hm1219-boxclick, -boxclick2, t1 = t2): any click after a
+/// small box (both sides under [`SMALL_BOX_PX`]); after a bigger window box, a click on what it picked.
+#[derive(Clone, Debug, PartialEq)]
+pub enum BoxClick {
+    Any,
+    On(Vec<EntityId>),
+}
+
+impl BoxClick {
+    pub fn swallows(&self, clicked: Option<EntityId>) -> bool {
+        match self {
+            BoxClick::Any => true,
+            BoxClick::On(picked) => clicked.is_some_and(|e| picked.contains(&e)),
+        }
+    }
+}
+
+/// Live2 hm1219-boxclick2: ±15 px boxes take the next click, ±30 px ones don't.
+const SMALL_BOX_PX: f64 = 45.0;
+
 pub struct SketchEditor {
     pub feature: FeatureId,
     pub frame: PlaneFrame,
@@ -914,8 +934,8 @@ pub struct SketchEditor {
     box_end: Option<DVec2>,
     /// Ctrl held during the box selection: it removes from the selection.
     pub box_remove: bool,
-    /// A box selection just ended: the next click changes nothing (live2 hm1219-boxclick, t1 = t2).
-    pub after_box: bool,
+    /// A box selection just ended: the next click it makes do nothing.
+    pub after_box: Option<BoxClick>,
     /// Point snapped to while dragging a point (constrained on release).
     drag_snap: Option<(EntityId, DVec2, Drop)>,
     /// A dragged point's model edge under the pointer (the view finds it; no sketch target in reach): on release the
@@ -1984,7 +2004,7 @@ impl SketchEditor {
             drag_with: None,
             box_end: None,
             box_remove: false,
-            after_box: false,
+            after_box: None,
             drag_snap: None,
             drag_external: None,
             picks: Vec::new(),
@@ -7472,9 +7492,9 @@ impl SketchEditor {
                 self.xf_offset += a * (q - at).dot(a);
             }
         }
-        let after_box = std::mem::take(&mut self.after_box);
+        let after_box = self.after_box.take();
         let out = match self.drag.take() {
-            Some(DragState::Pending { .. }) if after_box => EditOutcome::none(),
+            Some(DragState::Pending { entity, .. }) if after_box.as_ref().is_some_and(|b| b.swallows(Some(entity))) => EditOutcome::none(),
             Some(DragState::Pending { entity, .. }) => {
                 // A curve or point clicked drops a selected constraint glyph (live2 glyph-select (b)).
                 self.selected_constraints.retain(|c| data.sketch.constraint(*c).is_some_and(|k| k.kind.is_dimension()));
@@ -7581,6 +7601,7 @@ impl SketchEditor {
                     // A curve's own points (its ends, a circle's centre) come with it, not as picks of their own (live
                     // sketch-mirror-preselected-batch: a line and a circle boxed, 2 selected); a lone point is one.
                     let owned: std::collections::HashSet<EntityId> = data.sketch.entities().filter(|e| e.kind() != EntityKind::Point).flat_map(|e| e.point_refs()).collect();
+                    let mut picked = Vec::new();
                     for e in data.sketch.entities() {
                         // (Nor is the Origin: live sk28-offset-loop-drag s32, a box from it picked its two lines.)
                         if owned.contains(&e.id) || is_origin(&data.sketch, e.id) {
@@ -7591,14 +7612,17 @@ impl SketchEditor {
                         let hit = inside || (crossing && crosses_box(&pts, lo, hi));
                         if hit && self.box_remove {
                             self.selection.retain(|x| *x != e.id);
-                        } else if hit && !self.selection.contains(&e.id) {
-                            self.selection.push(e.id);
+                        } else if hit {
+                            picked.push(e.id);
+                            if !self.selection.contains(&e.id) {
+                                self.selection.push(e.id);
+                            }
                         }
                     }
-                    self.after_box = true;
-                } else if after_box {
-                    // The first click after a box select does nothing, on what it selected or on empty space (live2
-                    // hm1219-boxclick boxes 1, 3 and 4; box 2's empty click cleared at once).
+                    let small = (hi - lo).max_element() < SMALL_BOX_PX * px;
+                    self.after_box = if small { Some(BoxClick::Any) } else { (!crossing).then_some(BoxClick::On(picked)) };
+                } else if after_box.as_ref().is_some_and(|b| b.swallows(None)) {
+                    // An empty click after a small box does nothing.
                 } else if let Some(r) = self.model_press.take() {
                     if let Some(i) = self.model_selection.iter().position(|x| *x == r) {
                         self.model_selection.remove(i);
@@ -19612,26 +19636,45 @@ mod tests {
         assert!(ed.selection.contains(&a) && ed.selection.contains(&b), "{:?}", ed.selection);
     }
 
-    /// Live2 hm1219-boxclick (t1 = t2): the first click after a box select changes nothing, on the boxed point or on
-    /// empty space; the next one does.
+    /// Live2 hm1219-boxclick and -boxclick2 (t1 = t2): after a ±15 px box the next click does nothing, on what it
+    /// picked or on empty space; after a ±30 px one only a click on what a window box picked does.
     #[test]
-    fn the_first_click_after_a_box_select_does_nothing() {
+    fn the_click_after_a_box_select_does_nothing_after_a_small_box_or_on_what_a_window_picked() {
         let (mut ed, mut d) = editor(Tool::Select);
         let p = d.sketch.add_point(v(0.02, 0.02));
-        let l = d.sketch.add_line(v(0.0, 0.03), v(0.01, 0.03));
-        drag(&mut ed, &mut d, v(0.02, 0.02) - DVec2::splat(30.0 * PX), v(0.02, 0.02) + DVec2::splat(30.0 * PX));
-        assert_eq!(ed.selection, vec![p], "window box 1");
-        click(&mut ed, &mut d, v(0.02, 0.02));
-        assert_eq!(ed.selection, vec![p], "box 1 click 1: still selected");
-        click(&mut ed, &mut d, v(0.02, 0.02));
-        assert!(ed.selection.is_empty(), "box 1 click 2: deselected");
-        drag(&mut ed, &mut d, v(0.012, 0.032), v(0.004, 0.028));
-        assert_eq!(ed.selection, vec![l], "crossing box over the line");
-        click(&mut ed, &mut d, v(0.04, 0.0));
-        assert_eq!(ed.selection, vec![l], "box 4 empty click 1: nothing");
-        click(&mut ed, &mut d, v(0.04, 0.0));
-        assert!(ed.selection.is_empty(), "box 4 empty click 2: cleared");
-        click(&mut ed, &mut d, v(0.02, 0.02));
+        let q = v(0.02, 0.02);
+        let (s30, s15) = (DVec2::splat(30.0 * PX), DVec2::splat(15.0 * PX));
+        let empty = v(0.04, 0.0);
+        // Window ±30, the point clicked: nothing; again: deselected (box1).
+        drag(&mut ed, &mut d, q - s30, q + s30);
+        assert_eq!(ed.selection, vec![p], "window box");
+        click(&mut ed, &mut d, q);
+        assert_eq!(ed.selection, vec![p], "box1 click 1: still selected");
+        click(&mut ed, &mut d, q);
+        assert!(ed.selection.is_empty(), "box1 click 2: deselected");
+        // Window ±30, empty clicked: cleared at once (a).
+        drag(&mut ed, &mut d, q - s30, q + s30);
+        click(&mut ed, &mut d, empty);
+        assert!(ed.selection.is_empty(), "(a) cleared at once");
+        // Crossing ±30: empty (box2) and the point (b) take the first click.
+        drag(&mut ed, &mut d, q + s30, q - s30);
+        click(&mut ed, &mut d, empty);
+        assert!(ed.selection.is_empty(), "box2 cleared at once");
+        drag(&mut ed, &mut d, q + s30, q - s30);
+        click(&mut ed, &mut d, q);
+        assert!(ed.selection.is_empty(), "(b) deselected at once");
+        // ±15, window or crossing: the next click does nothing (box3, box4, (c)).
+        drag(&mut ed, &mut d, q - s15, q + s15);
+        click(&mut ed, &mut d, q);
+        assert_eq!(ed.selection, vec![p], "box3 click 1: still selected");
+        click(&mut ed, &mut d, q);
+        assert!(ed.selection.is_empty(), "box3 click 2: deselected");
+        drag(&mut ed, &mut d, q + s15, q - s15);
+        click(&mut ed, &mut d, empty);
+        assert_eq!(ed.selection, vec![p], "(c) empty click 1: nothing");
+        click(&mut ed, &mut d, empty);
+        assert!(ed.selection.is_empty(), "(c) empty click 2: cleared");
+        click(&mut ed, &mut d, q);
         assert_eq!(ed.selection, vec![p], "a click with no box before it selects at once");
     }
 
