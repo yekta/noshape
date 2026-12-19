@@ -37,6 +37,11 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   steps in (sticky). Entering at dpx -4 gives the model corner (40,0) (ext vertex) and it stays lit at -3..-1 and at the
   press. Entering from -5 or farther gives the line end V6a.start (39.108,1.155). The approach from -30 lights the line end
   from -10 to +3 px, then the corner from +4 to +8. Fix for k2 s284: hold the entry target while the pointer steps in.
+- live2 SPLINE-HANDLE-DRAG (75640da0ad, hm1219-splhandle t1/t2): with NOTHING selected an end-handle drag moves only the
+  handle (tip on the pointer; start and end stay). Only with a selection do the ends move (start inward 3.5-9 mm, end
+  moved too; read selx before each drag, clicks toggle). First fix, from the seeds: an unselected spline's handle drag
+  moves only that handle (check that ours doesn't already do that). The selected case still needs a rule fitted from the
+  splhandle numbers plus s148/s156; don't guess (lead hold).
 - Next: k1 s556 (snapchunks k1: no ours run yet; live s552 shows arcs + line, COINCIDENT/TANGENT), k3d t2 s104, then as below.
 
 ### STATE 12-19 11:49 UTC (newest; supersedes the blocks below where they differ)
