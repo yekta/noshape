@@ -21,6 +21,10 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   line 2's start out of reach), h ((5,5)-(5,10)). Origin rule overturned (b, f, g all snap line 2's start H to the
   Origin). Height-15 cases have a 1 px seed confound: g2/f3/i2 retakes due ~17:45. Lead: hold the fit. Code + test
   (a_line_start_level_with_the_origin_...) uncommitted in skasm-chain; b fails with it.
+- WAKEFIRST NEXT (lead, 2cc2df6779 = 32 takes, g2/f3/i2 confound-free): a 10 mm line 1 wakes (b, c, h), a 15 mm one
+  doesn't (f, g, i, g2, f3, i2), any start/x; a (10 mm, start snaps to Origin) is the exception, keep it as a check. Fit
+  line 1's length or the pointer's px distance from line 1's end on the walk to line 2's start; DROP the Origin-only
+  rule (start_woke unwake in the Line first-click branch) in skasm-chain; land with the chain work.
 - unwake s46 (older diff): live wakes line A by a 900 ms rest on its end then a 14-step walk 21 deg off its reversed
   direction (PARALLEL later); ours blocks it in left_end (sketch_mode.rs ~3410, d04b242b27 ev1213 hover-first-line-start).
 - 17:08 chaincorner IN PROGRESS (skasm-chain, uncommitted, together with the held wakefirst code: split before
