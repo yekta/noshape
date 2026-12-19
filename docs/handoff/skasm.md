@@ -23,6 +23,12 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (a_line_start_level_with_the_origin_...) uncommitted in skasm-chain; b fails with it.
 - unwake s46 (older diff): live wakes line A by a 900 ms rest on its end then a 14-step walk 21 deg off its reversed
   direction (PARALLEL later); ours blocks it in left_end (sketch_mode.rs ~3410, d04b242b27 ev1213 hover-first-line-start).
+- 17:08 chaincorner IN PROGRESS (skasm-chain, uncommitted, together with the held wakefirst code: split before
+  committing): ctx.jumped (editor field `jumped`, set in pointer_move: last move > 2 INFERENCE_PX on screen); inference.rs
+  chain rule returns ctx.jumped && far end not at the Origin (PERP). Test
+  a_chain_corner_jumped_to_is_perpendicular_unless_the_chain_starts_on_the_origin (a-d + ev1212 walked). Run
+  ~/tmp/skasm/tcc.sh via rb.sh (scene lib, sketch); expect the wakefirst test b to fail until that fit is redone.
+  Then replay chaincorner a-d + ev1212-sketch-chain-* + preach + sk553 on the built app before committing.
 - Lead order next (in skasm-chain, stacked): chaincorner 9fa706fcfa (PERP except V when the chain starts ON the Origin;
   older walked ev1212-sketch-chain-* takes are V off the Origin: check), snapk2 be38452899 (entry-lit target stays lit;
   k2 s284), splhandle 75640da0ad (unselected case passes: test an_unselected_splines_end_handle_drags_alone uncommitted
