@@ -14,7 +14,13 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   tools.rs drop_own_end_coincidents (end of trim_near): a point Coincident on the trimmed curve that became an end of
   a piece loses that constraint (ours had 8 COINCIDENT vs live 7, geometry equal). Test
   tests/tools.rs a_trim_ending_a_line_at_a_point_coincident_on_it_drops_that_coincident. Running ~/tmp/skasm/ttrim.sh
-  on vibex9 (log ~/tmp/skasm/ttrim.log). If green, commit it, cherry-pick onto skasm-mac after rp117 lands (or stack it).
+  on vibex9 (log ~/tmp/skasm/ttrim.log). RESULT: WRONG as is: it breaks onshape_ux::trimming_both_arms_of_a_cross_leaves_
+  one_coincident_at_the_corner (0 Coincidents, want 1). Our shared end point's point-on-curve Coincident stands in for
+  live's point-point one, so live's s196 'coinc1' replaces trimCoi. Ours' extra Coincident is elsewhere, probably at the
+  (40,20) junction (L2/L5 end/new piece start). NEXT: rebuild the s196 history in a T1 (lines (0,0)-(60,0), (0,20)-
+  (60,20), (15,-10)-(15,30), (40,-10)-(40,30), (25,5)-(55,35), circle at (15,0); trims s165 (50,0), s172 (4,0),
+  s184 L5 at (40,20), s196 L4 at (40,20)), print constraints with entities, and drop the real duplicate. Revert
+  drop_own_end_coincidents.
 - sktools2 s148 (spline handle drag): ON HOLD by the lead until live2's SPLINE-HANDLE-DRAG capture (in REQUESTS.md). Don't
   change the handle drag before it. Live keeps the undragged derivative exact, the tip lands on the cursor, and the
   selected mid point moves by the drag delta. The ends move inward (s148 start +9.4, end -7.1; s156 +5.0/-6.1), which
