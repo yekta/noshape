@@ -921,8 +921,8 @@ pub struct SketchEditor {
     pub drag_external: Option<ExternalSnap>,
     /// Entities picked so far for a constraint/dimension tool.
     picks: Vec<(EntityId, DVec2)>,
-    /// What the dimension whose value box is open measures: still lit as picked until the box closes (live
-    /// workflows-1122 01 s16-19: the side stays orange).
+    /// What the dimension whose value box is open measures: still lit until the box closes (live workflows-1122 01
+    /// s16-19: the side stays orange; as hovered, live2 hm1219-dimdraw editing).
     picks_placed: Vec<(EntityId, DVec2)>,
     /// A pick the pointer hasn't moved off yet: no dimension preview (live workflows-1122 01 s15: no value at the
     /// pointer right after the first pick).
@@ -10210,6 +10210,9 @@ impl SketchEditor {
             let picks = self.tool_picks();
             related.retain(|e| !picks.contains(e));
         }
+        // A dimension's curves light as hovered instead (marked in the scene).
+        let dim_lit = self.dimension_lit(data);
+        related.retain(|e| !dim_lit.contains(e));
         // The glyph under the pointer, selected or not, and every selected dimension (live sketch/27, 1956, 2203–2217;
         // hs442-sel-glyph-hover, hs442-sel-dim-hover): their entities turn pre-highlight orange, over a selection too
         // (hs442-multi-sel-hover glyph); `constraint_masters` secondary yellow. A selected glyph off the pointer lights
@@ -10232,7 +10235,7 @@ impl SketchEditor {
         if !hover_roles.is_empty() {
             let picks = self.tool_picks();
             related.retain(|e| !hover_roles.iter().any(|(h, _)| h == e) || picks.contains(e) || self.mirror_axis == Some(*e));
-            for (e, master) in &hover_roles {
+            for (e, master) in hover_roles.iter().filter(|(e, master)| *master || !dim_lit.contains(e)) {
                 let color = if *master { [0xf2, 0xff, 0x80, 255] } else { crate::palette::rgb8(crate::palette::viewport::PREHIGHLIGHT) };
                 if is_point(&data.sketch, *e) {
                     if let Some(p) = data.sketch.point(*e) {
@@ -10480,7 +10483,7 @@ impl SketchEditor {
         self.picks.iter().map(|p| p.0).collect()
     }
 
-    /// What the new dimension whose value box is open measures (lit as picked until the box closes).
+    /// What the new dimension whose value box is open measures (lit until the box closes).
     pub fn dim_box_picks(&self) -> Vec<EntityId> {
         if !self.dim_edit.as_ref().is_some_and(|d| d.created) {
             return Vec::new();
@@ -10491,6 +10494,25 @@ impl SketchEditor {
     /// Whether the snap aligns with the Origin: it lights as hovered (live s6-spline-esc s6-8, the peach disc).
     pub fn inference_lights_origin(&self, sk: &Sketch) -> bool {
         self.inference.as_ref().is_some_and(|i| i.constraints.iter().any(|c| matches!(c, AutoConstraint::HorizontalWith(p) | AutoConstraint::VerticalWith(p) if *p == noshape_sketch::ORIGIN || is_origin(sk, *p))))
+    }
+
+    /// The curves of the dimension under the pointer, of a selected one and of one whose value box is open, new or
+    /// opened again: lit as hovered (the caller marks them), the curve's own hover look (live2 hm1219-dimdraw t1 = t2:
+    /// hovered, selected, editing and edit2 all core (204,161,112), as the line hovered before its pick).
+    pub fn dimension_lit(&self, data: &SketchData) -> Vec<EntityId> {
+        let sk = &data.sketch;
+        let dims = self.hover_constraint.iter().chain(&self.selected_constraints).copied().chain(self.dim_edit.iter().map(|d| d.constraint));
+        let mut lit: Vec<EntityId> = Vec::new();
+        for c in dims {
+            let Some(k) = sk.constraint(c).filter(|k| k.kind.is_dimension()) else { continue };
+            let masters = constraint_masters(&k.kind, sk);
+            for e in k.kind.entities() {
+                if !masters.contains(&e) && !lit.contains(&e) && sk.entity(e).is_some_and(|x| x.kind() != EntityKind::Point) {
+                    lit.push(e);
+                }
+            }
+        }
+        lit
     }
 
     /// The curves the snap relates to, lit as hovered (the caller marks them): a parallel / perpendicular / tangent's
@@ -21065,11 +21087,11 @@ mod tests {
         assert!(yellow_lines >= 2, "{l1:?} {l2:?} yellow");
     }
 
-    /// Live workflow 32 step 42 (qa FEEL-DIM-SELECTED-REF-LINE-YELLOW): a selected dimension with the pointer still on
-    /// it lights its line pre-highlight orange, not the selection's translucent yellow; the pointer off, orange still
-    /// (live hs442-sel-dim-hover base / off: #FFC685).
+    /// Live workflow 32 step 42 (qa FEEL-DIM-SELECTED-REF-LINE-YELLOW): a selected dimension, the pointer on it or off,
+    /// lights its line as hovered, not the selection's translucent yellow (live hs442-sel-dim-hover; live2 hm1219-dimdraw
+    /// selected and selected-away: the hovered line's own pixels, core (204,161,112), no flat orange over it).
     #[test]
-    fn a_selected_dimension_hovered_lights_its_line_orange() {
+    fn a_selected_dimension_lights_its_line_as_hovered() {
         let (mut ed, mut d) = editor(Tool::Select);
         let line = d.sketch.add_line(v(0.0, 0.0), v(0.04, 0.0));
         let cid = d.sketch.add_constraint(ConstraintKind::Length { curve: line, value: 0.04 }).unwrap();
@@ -21078,11 +21100,11 @@ mod tests {
         let halo = [0xf2, 0xff, 0x80, 150];
         let looks = |ed: &SketchEditor| {
             let (lines, _) = ed.overlay(&d, &noshape_units::UnitPrefs::default());
-            (lines.segments.iter().any(|s| s.color == orange && s.width >= 3.0), lines.segments.iter().any(|s| s.color == halo))
+            (ed.dimension_lit(&d) == vec![line], lines.segments.iter().any(|s| s.color == orange && s.width >= 3.0), lines.segments.iter().any(|s| s.color == halo))
         };
         let off = looks(&ed);
         ed.hover_constraint = Some(cid);
-        assert_eq!((off, looks(&ed)), ((true, false), (true, false)), "(orange, yellow) selected, then hovered too");
+        assert_eq!((off, looks(&ed)), ((true, false, false), (true, false, false)), "(lit as hovered, flat orange, yellow) selected, then hovered too");
     }
 
     #[test]
@@ -24017,7 +24039,8 @@ mod tests {
     }
 
     /// Live hs442-sel-glyph-hover / hs442-sel-dim-hover: a selected glyph leaves its line unlit until the pointer is on
-    /// it, then lights it pre-highlight orange; a selected dimension's line is orange all along.
+    /// it, then lights it pre-highlight orange; a selected dimension's line is lit as hovered all along (the scene marks
+    /// it, live2 hm1219-dimdraw selected-away).
     #[test]
     fn a_selected_glyph_lights_its_line_only_under_the_pointer() {
         let (mut ed, mut d) = editor(Tool::Select);
@@ -24036,7 +24059,7 @@ mod tests {
         let hovered = lit(&ed, &d);
         ed.hover_constraint = None;
         ed.selected_constraints = vec![len];
-        assert_eq!((base, hovered, lit(&ed, &d)), ((false, false), (true, false), (true, false)), "(orange, yellow): selected glyph, hovered, selected dimension");
+        assert_eq!((base, hovered, (lit(&ed, &d), ed.dimension_lit(&d))), ((false, false), (true, false), ((false, false), vec![line])), "(orange, yellow): selected glyph, hovered; selected dimension (with its lit line)");
     }
 
     #[test]

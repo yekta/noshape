@@ -2702,11 +2702,13 @@ impl PartStudioView {
         selection.extend(ed.selected_regions.iter().map(|k| Reference::SketchRegion { sketch: f, key: k.clone() }));
         selection.extend(ed.model_selection.iter().cloned());
         accent.clear();
-        // Live (sketch/12): what the Dimension tool measures shows selected
-        // (amber) while the dimension is placed, and while its value box is open (workflows-1122 01 s16-19).
-        let tool_picks = if ed.tool == Tool::Dimension { [ed.tool_picks(), ed.dim_box_picks()].concat() } else { Vec::new() };
-        selection.extend(tool_picks.iter().map(|e| Reference::SketchEntity { sketch: f, entity: e.0 }));
-        accent.extend(ed.lit_picks(data.as_deref()).iter().filter(|e| !tool_picks.contains(e)).map(|e| Reference::SketchEntity { sketch: f, entity: e.0 }));
+        // Live (sketch/12): what the Dimension tool measures shows selected (amber) while the dimension is placed; with
+        // its value box open it lights as hovered (live2 hm1219-dimdraw editing), as a hovered dimension's curves do.
+        let tool_picks = if ed.tool == Tool::Dimension { ed.tool_picks() } else { Vec::new() };
+        // A model edge or vertex it picked lights as itself (live2 hm1219-dimdraw edge-h1: the part's front edge amber).
+        selection.extend(tool_picks.iter().map(|e| data.as_deref().and_then(|d| linked_model_ref(d, *e)).unwrap_or(Reference::SketchEntity { sketch: f, entity: e.0 })));
+        let dim_lit = data.as_deref().map(|d| ed.dimension_lit(d)).unwrap_or_default();
+        accent.extend(ed.lit_picks(data.as_deref()).iter().filter(|e| !tool_picks.contains(e) && !dim_lit.contains(e)).map(|e| Reference::SketchEntity { sketch: f, entity: e.0 }));
         let Some(data) = data else { return Vec::new() };
         // A selected text lights its strokes (live sketch-hover-text-states #fca808); the text is selected as its box lines.
         let glyphs = self.text_glyphs(&data, selection);
@@ -3521,6 +3523,8 @@ impl PartStudioView {
             } else {
                 window.focus(&self.focus, cx);
             }
+            // What it measured goes unlit at once, the pointer still (live2 hm1219-dimdraw placed-tool).
+            self.refresh_scene(false, cx);
             cx.notify();
             return;
         }
@@ -8763,6 +8767,11 @@ fn sketch_screen_map(vp: &crate::viewport::Viewport, ed: &crate::sketch_mode::Sk
 /// Live's hover text for a value box's refused text (value-box-look-1123): why the text doesn't evaluate ("Enter a valid
 /// expression.", "Syntax error in expression."), else the range with the value in the workspace units ("Enter a value
 /// between 0 and 1000000. Current value is -3.").
+/// The model edge or vertex a reference-only sketch entity was taken from (a tool's pick lights it, not its copy).
+pub(super) fn linked_model_ref(data: &SketchData, e: noshape_sketch::EntityId) -> Option<Reference> {
+    data.sketch.entity(e).filter(|x| x.reference_only).and_then(|_| data.external_refs.get(&e.0)).filter(|r| matches!(r, Reference::Edge(_) | Reference::Vertex(_))).cloned()
+}
+
 fn otf_error_tip(text: &str, dim: noshape_units::Dim, units: &noshape_units::UnitPrefs, vars: &dyn noshape_units::VariableScope) -> String {
     let text = noshape_model::quantity_text::commit_text(text.trim().trim_start_matches('=').trim(), dim, units, vars);
     match noshape_units::evaluate_as(&text, dim, units, vars) {

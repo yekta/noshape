@@ -2616,6 +2616,31 @@ fn line_then_dimension_tool(cx: &mut TestAppContext, name: &str) -> (AnyWindowHa
     (window, view)
 }
 
+/// Live2 hm1219-dimdraw lin-line (t1 = t2): the line a new length measures lights as hovered while its value box is open
+/// (its core (204,161,112), not the picked amber) and goes back to black once Enter places it, the tool still on.
+#[gpui::test]
+fn a_new_dimensions_line_lights_as_hovered_in_its_box_and_goes_unlit_on_enter(cx: &mut TestAppContext) {
+    let (window, view) = line_then_dimension_tool(cx, "dim-box-lit");
+    click(cx, window, &view, (570., 380.));
+    click(cx, window, &view, (570., 440.));
+    draw(cx, window);
+    let flags = |cx: &mut TestAppContext| {
+        cx.update(|cx| {
+            let v = view.read(cx);
+            let (d, ed) = (v.sketch_data(cx).unwrap(), v.sketch.as_ref().unwrap());
+            let line = d.sketch.entities().find(|e| e.kind() == noshape_sketch::EntityKind::Line).unwrap().id;
+            let scene = v.viewport.read(cx).scene();
+            let st = v.built.as_ref().unwrap().picks.ids_for(&Reference::SketchEntity { sketch: ed.feature, entity: line.0 }).iter().fold(0, |a, &id| a | scene.states.get(id as usize).copied().unwrap_or(0));
+            [noshape_render::state::SELECTED, noshape_render::state::HOVER, noshape_render::state::ACCENT].map(|f| st & f != 0)
+        })
+    };
+    let open = (cx.update(|cx| view.read(cx).dim_input.is_some()), flags(cx));
+    keys(cx, window, &["enter"]);
+    draw(cx, window);
+    let placed = (cx.update(|cx| view.read(cx).dim_input.is_some()), flags(cx));
+    assert_eq!([open, placed], [(true, [false, true, false]), (false, [false, false, false])], "(box open, [selected, hovered, accent]) in the box, after Enter");
+}
+
 /// Live2 hm1217-dimreach (a, b, c1): the Dimension tool picks a circle's rim and a line to 6 px above them, not 7, and to
 /// 5 px below, not 6 (hm1217-flow s123: 7.77 px inside the rim places the other circle's diameter).
 #[gpui::test]

@@ -1885,12 +1885,12 @@ impl PartStudioView {
             }
         }
         // The curves a sketch tool's snap relates to light as hovered (live hover-matrix-1121 sk/inference-on-line-at),
-        // and what a dragged point would land on.
+        // what a dragged point would land on, and a hovered, selected or edited dimension's curves.
         if let Some(ed) = &self.sketch
             && let Some(data) = self.sketch_data(cx)
         {
-            for e in ed.inference_lit(&data.sketch).into_iter().chain(ed.drop_lit()) {
-                for &id in built.picks.ids_for(&Reference::SketchEntity { sketch: ed.feature, entity: e.0 }) {
+            for e in ed.inference_lit(&data.sketch).into_iter().chain(ed.drop_lit()).chain(ed.dimension_lit(&data)) {
+                for &id in built.picks.ids_for(&sketch::linked_model_ref(&data, e).unwrap_or(Reference::SketchEntity { sketch: ed.feature, entity: e.0 })) {
                     scene.add_flag(id, noshape_render::state::HOVER);
                 }
             }
