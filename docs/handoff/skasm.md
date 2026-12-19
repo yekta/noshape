@@ -1,9 +1,23 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-19 09:30 UTC. Read docs/DECISIONS.md
+Updated 2026-12-19 09:59 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
+
+### STATE 12-19 09:59 UTC (newest; supersedes the blocks below where they differ)
+- skasm-mac: 5b46d3ef QUEUED (hooksnap s126 + patdir-2 s21); 5c11dd77fa COMMITTED, not queued: over own geometry a
+  model corner in its square before the hovered model edge (REAL k2 s284 cause; the runner fix didn't move k2; lead +
+  qa corrected). Lead: land it once rp115 shows k2 + k4 clean. rp115 (unit skasm-rp115, vibex9 ~/tmp/skasm/rp115,
+  log ~/tmp/skasm/rp115.log) = k2, k4 chunks then the 8 sktools t1 takes; its build includes 5c11dd77fa.
+- WHEN 5b46d3ef / 5c11dd77fa LAND: send qa the landed shas (they gate hooksnap, patdir-2, snapA rescores on them).
+- rp114: k3 now first diff s392 (= qa's), k5 s559: both PARALLEL to line A (20,-12)-(28,-18), entity 14, woken at s53
+  (walk off its end at `l`, 20 deg off A). Live never adds PARALLEL/PERPENDICULAR in k3/k5. Tried "walk off the
+  tool-start end doesn't wake": breaks live2 a_line_passed_over_wakes_parallel_up_to_8_px (44 deg walk off the end
+  wakes) and wake3 f: reverted. Candidates (Shift held at s53's click, undo from s203, a woken cap) asked of the lead as
+  a live2 capture (3 variants). k5 HELD until it comes.
+- NEXT: sktools rows from rp115 (relay /root/lead-scratch/relay/live2-c153-0750.md newest skasm section), k1 s556,
+  k3d t2 s104, k4 s789, vperp s211, emptyq5 sketch rows.
 
 ### STATE 12-19 09:30 UTC (newest; supersedes the blocks below where they differ)
 - LANDED fcce4d93 (09:02): own-line model corner (k4 s649), runner dpx-once (k4 s647, k2 s284), rim TANGENT to a
