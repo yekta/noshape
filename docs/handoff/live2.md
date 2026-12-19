@@ -27,10 +27,9 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
 - DONE 12-18 22h: hm1218-wake2 + hm1218-wake3 QUEUED 16dbf038 (t1=t2; c338 put2.json, c340 gen/put; 9694252e on main; qa + lead told, skasm >200k via lead).
   A line wakes for PARALLEL only when the pointer moves ALONG it while over it (walk off end/mid at 21 deg, 3.5 mm along then jump); rests, 4-move
   approach + rest, end rest + jump, crossing or leaving at right angles: no PARALLEL. 
-- NEXT (lead 12-19 07:2x): hm1219-sktools2 (same method as c346: gensk.py helpers, sumsk.py, 2 takes t1=t2, scratch doc, synthetic sketch): 1 Slot (Offset menu 'Slot';
-  3-point variant if offered), 2 polygon (tool 'Inscribed polygon'; circumscribed, side count field = <N> label by the pointer), 3 construction q (on a selection
-  and mid-tool), 4 Split (Trim menu 'Split') at a point, 5 sketch Linear/Circular pattern (canvas count/spacing labels, direction pick), 6 Point on a curve and at
-  an intersection, 7 Spline through points + end tangency handles. Prior live: ev1211-slot/polygon/split/pattern/spline/construction takes. Land, tell skasm/psui (via lead if >200k) + qa.
+- DONE 12-19 10:4x: hm1219-sktools2 LANDED 86d6011912 (c347: gen.py, sum2.py = sumsk + construction/spline, put.py; 20 takes t1=t2; cpat2 centre drag
+  not repeatable, left out) and hm1219-unwake QUEUED 8df3d93168 (c348; skasm k5 s559: walk-off wake survives plain/Shift start click, not Esc+undo+new l).
+  qa told directly; skasm/psui via lead (>200k). Queue empty.
 - DONE 12-19 07:1x (lead: hm1219-sktools, user sketching): 16 takes trim/trimdrag/extend/extend2/extend3/fillet/offset/mirror t1/t2 QUEUED 102d9e5a (t1=t2;
   c346 gensk/genb/genc.py, sumsk.py (geometry from skall: state.sketch lags one action), put.py). Extend = 2 clicks (pick, then the end moves to the 2nd click's
   projection; snaps + COINCIDENT on a curve). Drag-trim trims all crossed. Fillet: corner lights 7-10 px; LENGTH dim on a filleted side -> DISTANCE. Offset 5 mm below, no flip.
