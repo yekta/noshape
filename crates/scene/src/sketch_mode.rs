@@ -1025,6 +1025,9 @@ pub struct SketchEditor {
     /// The Text dialog's "Convert to expression" state.
     pub text_expression: bool,
     pub pattern_count: usize,
+    /// An entity was picked while the pattern tool was on (live2 hm1219-sktools2-cpat, -lpat: then an empty click
+    /// commits a circle with another entity).
+    pub pattern_picked: bool,
     pub pattern_distance: f64,
     pub pattern_angle: f64,
     pub pattern_second_count: usize,
@@ -2051,6 +2054,7 @@ impl SketchEditor {
             editing_text: None,
             text_expression: false,
             pattern_count: 3,
+            pattern_picked: false,
             pattern_distance: 0.02,
             pattern_angle: 0.0,
             pattern_second_count: 1,
@@ -2176,6 +2180,7 @@ impl SketchEditor {
         if self.tool != previous {
             self.trim_dropped.clear();
             self.offset_centre_shown = false;
+            self.pattern_picked = false;
             self.pattern_label_wpp = self.world_per_px;
             self.pointer_rests = self.tool.draws();
             self.start_point_pending = self.cursor.filter(|_| self.tool.draws());
@@ -4549,12 +4554,15 @@ impl SketchEditor {
                         } else {
                             self.selection.push(e);
                         }
+                        self.pattern_picked = true;
                     }
-                    // A pattern of two or more entities keeps the tool, nothing made; one entity commits (live
-                    // pattern-click-1128: a line or a circle alone commits; two circles, an arc and a circle, a circle
-                    // and a line stay, Linear and Circular alike; live2 hm1218-patclick: a rectangle, an L chain or
-                    // two separate lines commit, typed count or not).
+                    // A preselected pattern of two or more entities keeps the tool, nothing made; one entity commits
+                    // (live pattern-click-1128: a line or a circle alone commits; two circles, an arc and a circle, a
+                    // circle and a line stay, Linear and Circular alike; live2 hm1218-patclick: a rectangle, an L chain
+                    // or two separate lines commit, typed count or not). One picked in the tool commits (live2
+                    // hm1219-sktools2-cpat, -lpat: a circle preselected, a point or a line picked).
                     None if matches!(self.tool, Tool::LinearPattern | Tool::CircularPattern)
+                        && !self.pattern_picked
                         && self.selection.len() > 1
                         && self.selection.iter().any(|e| matches!(data.sketch.curve(*e), Some(Curve2::Circle { .. }))) => {}
                     // A paste's copy not moved yet: white space ends Transform, the copy staying (live
@@ -5461,13 +5469,17 @@ impl SketchEditor {
             return if committed { EditOutcome::changed() } else { EditOutcome::redraw() };
         }
         let mut preview = data.clone();
-        let out = self.make_slots_in(&mut preview, &curves);
-        if let Some(created) = out {
-            self.pending_slot = Some((preview, created));
-            // Live (ui-parity sketch-slot-on-line): the picked curves stay
-            // selected until the slot commits.
-            self.selection = curves;
-        }
+        let message = self.message.clone();
+        // Live (ui-parity sketch-slot-on-line): the picked curves stay selected until the slot commits; a slot that
+        // can't be made is refused by the next click (live2 hm1219-sktools2-slot s131, s143: an arc too tight for it).
+        self.pending_slot = Some(match self.make_slots_in(&mut preview, &curves) {
+            Some(created) => (preview, created),
+            None => {
+                self.message = message;
+                (data.clone(), Vec::new())
+            }
+        });
+        self.selection = curves;
         if committed { EditOutcome::changed() } else { EditOutcome::redraw() }
     }
 
@@ -15100,6 +15112,23 @@ mod tests {
         assert_eq!(ed.message.as_deref(), Some(SLOT_REFUSED));
     }
 
+    /// Live2 hm1219-sktools2-slot s131, s143 (t1 = t2): an arc too tight for the slot is picked, no message; the next
+    /// click refuses it.
+    #[test]
+    fn a_slot_too_wide_for_an_arc_is_refused_on_the_next_click() {
+        let (mut ed, mut d) = editor(Tool::Slot);
+        ed.slot_width = 0.02;
+        let arc = d.sketch.add_arc(v(0.0, 0.0), v(0.005, 0.0), v(-0.005, 0.0));
+        let before = d.sketch.entities().count();
+        click(&mut ed, &mut d, v(0.0, 0.005));
+        assert_eq!(ed.selection, vec![arc], "picked");
+        assert!(ed.message.is_none() && ed.slot_pending());
+        click(&mut ed, &mut d, v(0.0, 0.008));
+        assert_eq!(d.sketch.entities().count(), before, "nothing made");
+        assert!(ed.selection.is_empty());
+        assert_eq!(ed.message.as_deref(), Some(SLOT_REFUSED));
+    }
+
     /// Live's slot glyphs (qa5 sketch tools): a coincident at each of the 6
     /// joints, 4 tangents (on the caps only), 3 offsets at the end cap.
     #[test]
@@ -16973,6 +17002,34 @@ mod tests {
                 let made = d.sketch.entities().count() > before;
                 let want = if two { (false, tool, 2) } else { (true, Tool::Select, 0) };
                 assert_eq!((made, ed.tool, ed.selection.len()), want, "{tool:?}, {name}");
+            }
+        }
+    }
+
+    /// Live2 hm1219-sktools2-cpat, -lpat (t1 = t2): a circle preselected and a point or a line picked in the tool
+    /// commit on an empty click, the tool ending and the selection cleared.
+    #[test]
+    fn a_circle_with_an_entity_picked_in_the_pattern_tool_commits_on_an_empty_click() {
+        for tool in [Tool::LinearPattern, Tool::CircularPattern] {
+            for other in ["point", "line"] {
+                let (mut ed, mut d) = editor(tool);
+                ed.selection.push(d.sketch.add_circle(v(0.0, 0.0), 0.003));
+                let at = match other {
+                    "point" => {
+                        d.sketch.add_point(v(0.03, -0.01));
+                        v(0.03, -0.01)
+                    }
+                    _ => {
+                        d.sketch.add_line(v(0.02, -0.02), v(0.04, -0.02));
+                        v(0.03, -0.02)
+                    }
+                };
+                click(&mut ed, &mut d, at);
+                assert_eq!(ed.selection.len(), 2, "{tool:?}, {other}: picked");
+                let before = d.sketch.entities().count();
+                click(&mut ed, &mut d, v(0.06, 0.04));
+                assert!(d.sketch.entities().count() > before, "{tool:?}, {other}: made");
+                assert_eq!((ed.tool, ed.selection.len()), (Tool::Select, 0), "{tool:?}, {other}");
             }
         }
     }
