@@ -31,6 +31,10 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   s78 only: tangent arc from (30,0), hover jumps (38,10) then (30,20), click: live COINCIDENT+TANGENT, ours +VERTICAL
   (check how the 19.5 px first-move rule reads a jump with no path). vperp s371 extra HORIZONTAL (s343 fixed); PERP
   vs H/V s159 s176 s210 s227 (live PERP, ours PARALLEL: check wake3) s244 s386 = vperp2, rescore after it lands.
+- rp106 (vperp2 only, no wake3): vperp2 t1 849/858, first diff s429 (live MIDPOINT / ours COINCIDENT); hovcomb-ps t1
+  s184-s239 fixed, first diff s262 Make transparent dialog (psui); vperp t1 216/421, first diff s211 live VERTICAL / ours
+  PERPENDICULAR (still a lit-edge case: check). t217 (~/tmp/skasm/t217.log) = scene lib + matrix rerun after a test
+  compile fix (t216 never compiled).
 - k4 s649 (next): start click (39.5,29.5)+(-1,+1) px after a walk from (-4,4) px: live COINCIDENT at (40,30) (no
   sketch entity there: a model vertex, 4 px off), ours MIDPOINT of line (32.18,29.06)-(46.04,29.06) 0.7 px off. Likely
   the app offers no vertex snap while the pointer is over the own sketch line (unhovered_snap `own`); the midpoint-gives-
