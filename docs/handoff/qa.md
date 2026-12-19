@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-18 03:0x)
+# QA handoff (agent qa; current state only, updated 2026-12-19 22:4x)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,85 +7,37 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-19 00:1x UTC)
-Waiter: `bash /root/qa-scratch/bin/wait4.sh` (run_in_background, decode per Tools; re-arm after each fire; TaskStop before re-arming
-after a unit-list edit). Log of every result: /root/qa-scratch/scores-1212.txt.
-- **05:00 cut**: candidate green 92a5c9d2c9 (lead 22:0x): Shell A/B vs v0.4.103 CLEAN (qa-sb2ab2, every row: no Shell > +4 ms; totals
-  draft-hang 9754/9749, draft-segv 1072/1076, delete-crash 848/848, fillet2 1648/1650, shell-hang-pre 1867/1866). Newer green
-  6e72f9837d adds only psui/skasm sketch UI + docs (no engine). Timers qa-cut-0345 (compat) + qa-cut-0450 (verdict) run on their own.
-  c2-surf-workshop-pipe Bsurf Top/Bottom Ok->Info is EXPECTED (core 0a47f3e0a1, live INFO; WORKSHOP-PIPE-BSURF-RELAXED): in
-  compat/accepted.txt (lead). Compat loop 8f275a87: same alert lines as f1e5316e, no unaccepted Ok->Error.
-- **v0.4.104 DONE**: 3-OS install + update 0.4.103->0.4.104 GO (run 50361449845; compat/rel-0.4.104-evidence), lead confirmed.
-- **Gated rescores (qa-uis-*, start on their own, uis-q.sh runs them in name order)**: zzzzzzzzzzzzzzzsk1218 (live2 9694252e on main:
-  hm1218-vperp2, -wake, -patdir-1..6, 16 takes -> skasm), zzzzzzzzzzzzzzzzwake23 (live2 16dbf038: wake2/3, 4 takes -> skasm, waits
-  for main), zzzzzzzzzzzzzzzzzsnapA/B (TL=suites/snapprio/chunks-noundo, k1-k3d / k4-k6) + zzzzzzzzzzzzzzzzzzglyphs (hm1218-glyphs)
-  gated on green with skasm 2d066d4618 (also has snapprio 3ac45fd89e) -> skasm, zzzzzzzzzzzzzzzzzzztransp (hm1218-transp-a/b/c
-  t1/t2, live2 8b51ca62, waits for main) -> psui.
-- **psui fixes queued (psui sends final shas; then gate units)**: 0df4fae4 runner: held rel_px moves from the drag's start ->
-  rescore hovcomb-sk (3 takes, s266 cascade) AND hovcomb-ps P5 s148 (depth 32.7 vs 22); 38f3d108 run.py "###name = #value" owner
-  -> vars-e; 477c712b (box window, .features [] == null) -> vars-c/d, hovcomb-ps s57; 6e980ae4 hovcomb-sk S1c; 430d651d (ask psui
-  which takes). parx: 1-app 180/180, fails only in 3-app shards (pick answers with something else); psui reproducing 3-app with
-  nav trace; rescore on its fix. UNDO-PER-TAB-VARS (vars-a) in test.
-- **Dropped from scoring (lead 00:1x)**: hovcomb-ps P4 s261-264 "Make transparent closes by itself" = recorder artefact (click-ok
-  fallback's Escape closed it; live keeps it open). START-VIEW-SCALE (b) closed as matching (template-start camera scale = recorder
-  artefact).
-- **Results tonight**: DIM-PICK-SLOPE5 [x] (6ad00426ec), FACE-MENU-LAST-FEATURE [x] (2c50f39ac6); varsde 604/666 (only scorer
-  items above); hovc 888/1137 (runner bug); hovps 450/616 (P2/P3 ok; s57 477c712b, P5 runner, P4 artefact, S6 line (5,5)-(20,5)
-  live HORIZONTAL / ours PERPENDICULAR -> skasm); parx3 322/360 unchanged; arcs on 6e72f9837d 792/2038: arcs/arcs-sk only s78
-  +VERTICAL (tangent arc (30,0)->(30,20) with hover jumps), vperp s343 fixed, s371 +HORIZONTAL left, PERP-vs-H/V clicks
-  (s159/176/210/227/244/386) = skasm's next (SKETCH-LINE-FROM-EDGE-VERTICAL). All sent to owners.
-- **qa-uip-emptyq5**: 159 emptyq4 leftovers on 8f275a8754, still running. When done: group first diffs by owner, file/route.
-- Tools changed: featms.py prints every row (was top 8: hid totals/faster Shells; .bak-2155), featymini tail -300; accepted.txt
-  +pipe Bsurf (.bak-1218pipe); uiscore.sh syncs main's tools/ui-parity to vibe2; bin/alldiffs.py <live> <ours> [max].
-
-## Earlier (12-18 10:0x UTC)
-
-**v0.4.103 shipped** (952cf3e56d). qa-rel0103 ended "RELSMOKE-DONE NO-GO hook doc did not open; glyph 10/12": both rechecked, GO stands
-(lead 08:4x): the release app opens cf-snap-hook locally and on vibe2 with the same harness; glyph 10/12 > 0.4.102's 8/12 (goff-del = old
-baseline). rel0103.sh now keeps the hook app.log (~/tmp/qa/hook-app.log on vibe2).
-
-**17:00 cut: all three items clean** (lead 10:0x). Bool slab revert e96019439e A/B'd; FILLET4 fixed (green 74bd71c195, 1150 vs 1149 ms,
-e2f5ab3fe9); FILLET8 fixed (same green, 141 vs 139 ms, 285a8bb703); DIM-PLACE fixed (green 35c4e48722, hm1217-flow 2/2, 23715a1744).
-NEXT for 17:00: the usual pre-cut verdict + A/B on the newest green that afternoon (cut-auto timers 15:45/16:50; no emptyq4 part starts
-15:50-17:30). Lead 13:1x: bool d4c2bd6a (Shell slab bound back + the 8dc6 fix, ~14:00 on main) touches the Shells that held
-the earlier cut: unit qa-shd4 (bin/shd4-gate.sh -> shd4.sh, log compat/shd4.log) A/Bs cli-draft-segv Shell 7, cli-delete-crash Shell 1,
-cli-fillet2-segv Shell 2/3, cli-draft-hang vs v0.4.103 on ymini (featms, 5 runs) once it is on a green. Not done by the pre-cut: the
-candidate is a green from before d4c2bd6a.
-Lead 14:0x: also core 2969ace3 ("core: an imported face whose loops touch is split into the areas they bound", slow: +72 ms import
-check, 75-200 ms per split part) only with core's fix-forward. Candidate = the newest green with neither, or with d4c2bd6a + clean shd4.
-Scoring today (scores-1212.txt): parx 3/5 (SKETCH-PARALLEL-OTHER-SKETCH-WAKE psui; rescore queued qa-uis-zzzparx2), selhov-ps 2/2,
-arcs/arcs-sk 0/2 s79 (SKETCH-TANGENT-ARC-END-VERTICAL skasm), glyphs 0/2 s135 (skasm GLYPHS P0, rescore when it lands), patclick 12/14
-(SKETCH-PATTERN-DIRECTION-ANCHOR skasm), thinreach 0/2 (all reach stages match; rb stage degenerate in live, retake
-hm1218-thinreach-rb queued qa-uis-zzzzthinrb). snapprio (3893 steps/take) chunked by bin/chunktake.py into suites/snapprio/chunks
-(TL= local-takes mode of uiscore.sh), units qa-uis-zzzsnapA/B. Edit+bracket rescore with the remembered seed: qa-uis-zzrem1218.
-
-**New tickets today:** P1 FACE-MENU-LAST-FEATURE (psui; really thin-face pick reach, psui's finding; live2 thinreach takes queued),
-P2 SKETCH-LINE-FROM-EDGE-VERTICAL (skasm, bracket s211; skasm PENDING 262k), P1 DIM-PICK-SLOPE5 (psui, dimslope2-s05 s134, d84d25ea4f; tell
-psui). Scores: edit1218 538/562 (seeded), kbracket 624/678 (seeded), escsk 2/2 228/228, dimplace 2/4 1488/1496.
-
-**Queue units** (uis-q.sh, name order, newest green): qa-uis-parx1218 (-> psui), qa-uis-selhov2 (gated eac04d9787), qa-uis-zarcs1218,
-qa-uis-zarcsf1218, qa-uis-zglyphs1218 (-> live2), qa-uis-zpat1218 (-> skasm + live2), qa-uis-zthin1218 (-> psui + live2). live2's hovcomb
-(ee6d068f9f) is scored by psui first. uiscore.sh 09:2x: shards = min(3, takes) (an empty shard replays every scenario).
-**emptyq4** (qa-uip-emptyq4): the 515 non-matching emptyq3 scenarios rerun on green 71d4ef71; on its EMPTYQ3-DONE summary file only what
-still differs, by owner, sketch first.
-
-**Remembered dialog values (lead 06:4x, 07:1x): switched 09:5x.** uiscore.sh now runs `bin/seedopen.py --remember <take copy> <live>`
-before the replay: live's first Fillet/Chamfer opening values (Radius/Width/Second radius; Distance/Distance 1/2/Angle) go into the take
-copy's `"remembered"` key (length:metric / length:imperial / angle:Degree; values the take already has stay), SEEDREM lines in each log. Our
-recorded states are no longer edited, so the field is a real check. The old in-place mode (SEEDOPEN, edit1218 538/562 on c485e03ce6) is
-kept in the script, unused. Rescore of edit + bracket queued as qa-uis-zzrem1218; selhov2 (gated on eac04d9787) gets it too.
-
-**emptyq3 -> emptyq4** (lead 08:0x): emptyq3 finished on old green ccbaf442 (196/711 match; 71 unrun). Before filing, the 515
-non-matching (incl. the 71) rerun on green 71d4ef71: unit qa-uip-emptyq4 (bin/uip-emptyq3.sh with LIST=suites/1218-0808-71d4ef71-emptyq4/list.txt,
-4 parts <= 85 min, summary.txt "EMPTYQ3-DONE ..."). Then file only what still differs, by owner, sketch rows -> skasm first; report to lead.
-
-**bool's main fix**: superseded by the revert e96019439e (A/B'd). **Disk**: remove worktrees qa-bisect + qa-bisect2 by exact name once
-qa-rel0103 and the ymini A/Bs are done (lead OK'd keeping them until then).
-
-**Script changes 12-18:** cut-auto.sh skips a candidate at or below the latest release tag (lead 06:2x; .bak-1218); wait4.sh fires on
-/root/green/SHA only, not red commits (.bak-0617); new: bis-f8.sh, bis-f4.sh, f8fix.sh, f4fix.sh, f4base.sh, f4green.sh, shrev.sh,
-featymini-f4.sh (featms filtered to Fillet 4). Timing only on ymini (featymini/abymini), never vibex9. Waiter: `bash bin/wait4.sh` in the
-background (re-arm after each fire; decode lines with the `for u in` list).
+## RESUME HERE (12-19 22:4x UTC)
+Waiter: `bash /root/qa-scratch/bin/wait4.sh` (run_in_background, timeout 7200000; decode per Tools; re-arm after each fire; TaskStop
+before re-arming after a unit-list edit). Counters: 1-4 SPD30REL/mac alerts/cut-auto compat/qa cut (qa-alerts), then NU units, NU+5
+loop.log, NU+6 UIPDEPQ, NU+7 NETSTORE count (new compat run), NU+8 /root/green/SHA (new green), NU+9 abmac-holds. Every result and
+PENDING line: /root/qa-scratch/scores-1212.txt. agent_status right before every message_agent; >200k -> PENDING line, not a message.
+- **05:00 cut (12-20)**: 17:00 cut SKIPPED (lead: Windows T1 cut_again red since 09:22; gate unit qa-cut1650-gate deferred it, done).
+  bool's Windows fix 6d12110b56 green on 3 OS (run 50514378192); CI 21:21 run 50541226815 green too. Candidate = 6d12110b56 or the
+  newest 3-OS green without a held commit (compat/cut-holds; sb3 holds came off 17:30), which now has bool sb3 S1 27f6f3f2b5 + S2
+  91c85390f4 and core SNC. Timers qa-cut-0345 (check: picks, builds, compat) and qa-cut-0450 (verdict) run on their own; never stop
+  them. Compat 6d12110b vs 0.4.89 already COMPAT-DONE (NETSTORE 7/7, 2 known alerts: cli-delete-crash Fillet 3 message,
+  cli-suppress-stall Mirror 10 Info). After 04:50 read compat/cut-1220-04xx.txt + /tmp/lead/qa-alerts, send the lead <=5 lines.
+- **cli-suppress-segv (lead 19:1x)**: cut-verdict.sh now always A/Bs it vs v0.4.104 and names "cli-suppress-segv vs v0.4.104: a -> b s"
+  in the verdict (.bak1219). compat/speed-parity.txt lists it as PARITY SLOWDOWN (DECISIONS 5110cf25b7: Fillet 5 smooth picks left out,
+  parent 2423 ms like for like; core-f5 cb49ef73a5 634 ms vs 39 ms, doc 1130 -> 1748 ms on ymini). Valid only with cb49ef73a5 in the
+  candidate (b064afec lacked it: never pick it).
+- **Gated rescores (qa-uis-*, uis-q.sh runs them in name order)**: zz..skmac (hooksnap t1/t2, sktools-extend/extend2 t1, unwake2 18;
+  gate subj "clears a woken line unless the pointer is on it" = skasm 02004bfe) -> skasm; zz..zsktrim (sktools-trim t1/t2; subj
+  "drops that end's Coincident on the trimmed line" = 99a3f69b) -> skasm.
+- **Waiting on shas, then queue**: psui psui-pp3 (pointpick model s71 Use-corner + glyph s192/s280 tile) -> rerun pointpick-glyph/model;
+  psui-slot 12bae308 (slot s162 2nd-slot EQUAL; s181 chain slot next) -> rerun sktools2-slot; psui hovcomb-sk s354 (probe running);
+  skasm stack (3e0db2369b, 60d306c24c, 49eaf6ad7c; 5ec9c56f1b maybe dropped) -> snapA/snapB/sktools/unwake/wake/dimdraw t2;
+  skasm splhandle (tip-to-own-end VERTICAL reach), snapk2 s297 (k2 entry target, target x 32.1755), sktools3 five (arect s91, cparc
+  s109, crect s83, intersect s47, use s70), unwake plain/shift s46 (no PARALLEL along walk); live2 pointpick s842 retake (contradicts
+  boxclick s195-201).
+- **PENDING skasm (was at cap)**: transform3 on 449a9126a9 0/2 152/546: setup s51, 4th line (-60,-30)-(-40,-30) ours +VERTICAL (8 vs
+  7, pixel-x VERTICAL rule 2c8f8ecd87 on a 4th curve) masks the Transform; later .focus diffs (typed "0 mm" field). psui 391491fed5
+  (Transform pick without manipulator) landed after; rerun transform3 when skasm fixes s51.
+- **Results today (all sent)**: varsa2 2/2 (vars-a closed); hovps3 912/924 (only s262 live seed gap); snapB3 635/652; sktools2 4/20 ->
+  sktools2b 8/10 (patterns all match, slot s162); sktools3 8/18 (transform excluded); unwake 2/6; unwake2 12/18; pointpick2 4/10
+  (boxclick/boxclick2 match); hovsk2 s354 sel 1/0; ext3 masked by skasm 604e00dc1e; snapk2 0/4; splhandle 0/2.
+- Units this session: qa-winfix-watch (done), qa-cut1650-gate (done; bin/cut1650-gate.sh), qa-stackhold-on/off timers (sb3, done).
 
 ## Open rows to verify when their owner names a fix (rerun the takes, mark [x] with the commit)
 - psui: PRESELECT-FILLS-FRAME-GROUPS (regression, ft63-preselect), ADDED-ARRAY-ITEM-SUMMARY-AND-FIELDS, ADDED-ARRAY-ITEM-FOCUS,
