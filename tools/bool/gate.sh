@@ -220,8 +220,9 @@ bo=-; no=-
 say "built in $(( $(date +%s) - t0 )) s; running"
 
 # The branch's own tests of the crates the Boolean reaches, as the land queue runs them (a model test catches what no
-# corpus has: a round's torus split at its seam, 11-12): the kernel's, the model's, model-core's.
-tests="export CARGO_BUILD_JOBS=$cj; cargo test --release -p noshape-kernel --test all && cargo test --release -p noshape-model --test all && cargo test --release -p noshape-model-core --lib"
+# corpus has: a round's torus split at its seam, 11-12): the kernel's, the model's, model-core's. Also the T2 that keeps
+# the 96-slab Shell's work well inside its bound (an OCCT patch that adds steps fails here, not in a user's Shell).
+tests="export CARGO_BUILD_JOBS=$cj; cargo test --release -p noshape-kernel --test all && cargo test --release -p noshape-kernel --test all shell::a_96_slab_fuzz_shell_stays_well_inside_the_slab_work_bound -- --ignored --exact && cargo test --release -p noshape-model --test all && cargo test --release -p noshape-model-core --lib"
 # (Beside the run, not before it: 11 min of a 40-min warm gate.)
 (cd "$wt_new" && NOSHAPE_RB_HOST=$host tools/tiers/rb.sh bash -c "$tests" > "$scratch/gate-tests.log" 2>&1) & ptests=$!
 

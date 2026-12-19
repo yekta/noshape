@@ -7660,6 +7660,7 @@ bool fuse_tree(const std::vector<TopoDS_Shape>& all, const BoolOpts& opts, TopoD
   std::vector<TopoDS_Shape>       level = all;
   std::vector<std::vector<Stage>> stages;
   const std::atomic<bool>*        flag = t_cancel;
+  WorkBudget* const               work = t_work;
   while (level.size() > 1)
   {
     // (A level's pairs at once, each fuse on one thread, as the slab glue's (a third off cli-fillet2-segv's Shell 2
@@ -7668,8 +7669,24 @@ bool fuse_tree(const std::vector<TopoDS_Shape>& all, const BoolOpts& opts, TopoD
     std::vector<TopoDS_Shape> next(np);
     std::vector<Stage>        st(np);
     std::vector<char>         ok(np, 0);
-    const auto                fuse_pair = [&](int j) {
+    // Under a work bound the pairs' steps count towards it wherever they run, and the first pair failing stops the rest.
+    std::atomic<uint64_t> steps{0};
+    std::atomic<bool>     failed{false};
+    const uint64_t        left      = work == nullptr || work->used >= work->limit ? 0 : work->limit - work->used;
+    const auto            fuse_pair = [&](int j) {
       const std::vector<TopoDS_Shape> pair{level[2 * (size_t)j], level[2 * (size_t)j + 1]};
+      WorkBudget                      share;
+      share.limit  = left;
+      share.shared = &steps;
+      share.stop   = &failed;
+      WorkBudget* const before = t_work;
+      struct Back
+      {
+        WorkBudget* const before;
+        ~Back() { t_work = before; }
+      } back{before};
+      if (work != nullptr && np > 1)
+        t_work = &share;
       try
       {
         BRepAlgoAPI_Fuse f;
@@ -7680,19 +7697,29 @@ bool fuse_tree(const std::vector<TopoDS_Shape>& all, const BoolOpts& opts, TopoD
           f.SetRunParallel(false);
         build_with(f, flag);
         if (cancelled(flag) || f.HasErrors() || !f.IsDone())
+        {
+          failed.store(true);
           return;
+        }
         st[(size_t)j]   = stage_of(pair, new BRepTools_History(to_list(pair), f));
         next[(size_t)j] = f.Shape();
         ok[(size_t)j]   = 1;
       }
       catch (const Standard_Failure&)
       {
+        failed.store(true);
       }
     };
     if (np > 1)
       OSD_Parallel::For(0, (int)np, fuse_pair);
     else
       fuse_pair(0);
+    if (work != nullptr && np > 1)
+    {
+      work->used += steps.load();
+      if (work->used > work->limit)
+        work->hit = true;
+    }
     if (cancelled(flag) || std::find(ok.begin(), ok.end(), 0) != ok.end())
       return false;
     if (level.size() % 2 == 1)
