@@ -466,6 +466,9 @@ const INFERENCE_PX: f64 = 7.5;
 /// A Tangent arc's start keeps its H/V with the end when the tool's first move from it stays this near (live2
 /// ta1218-vert f20: 17.9 px keeps, f21: 20.9 px drops)...
 const TANGENT_START_NEAR_PX: f64 = 19.5;
+/// A move this far off the Tangent arc's first run from its start ends the run (ta1218-vert, arcs-sk s78: the walk
+/// toward the end turns 78-89 degrees; the recorder's whole-pixel steps stray a few).
+const TANGENT_RUN_TURN_DEG: f64 = 30.0;
 /// ...or its arc sweeps within these degrees (f22: 86.3 drops, f24: 88.6 keeps; f26: 100.4 keeps, f: 102.7 drops).
 const TANGENT_START_SWEEP_DEG: (f64, f64) = (87.5, 101.5);
 /// How near the last line's end a first click aligns with it, on screen ([`SketchEditor::last_line_end`]: 3 mm, 11 px,
@@ -831,9 +834,11 @@ pub struct SketchEditor {
     pub cursor: Option<DVec2>,
     /// The pointer's place before its last move elsewhere.
     prev_cursor: Option<DVec2>,
-    /// Whether the Tangent arc tool's first move from its start left the start's H/V with the end asleep
+    /// Whether the Tangent arc tool's first straight run from its start left the start's H/V with the end asleep
     /// ([`TANGENT_START_NEAR_PX`], [`TANGENT_START_SWEEP_DEG`]).
     tangent_start_aside: Option<bool>,
+    /// That run: its direction on screen, its end, and whether the pointer has turned off it.
+    tangent_run: Option<(DVec2, DVec2, bool)>,
     /// Where the pointer's last move started, `None` for the tool's first move (`live_point_pick`).
     path_from: Option<DVec2>,
     moved_in_tool: bool,
@@ -1942,6 +1947,7 @@ impl SketchEditor {
             cursor: None,
             prev_cursor: None,
             tangent_start_aside: None,
+            tangent_run: None,
             path_from: None,
             moved_in_tool: false,
             held_point: None,
@@ -3251,14 +3257,26 @@ impl SketchEditor {
         if last != Some(p) {
             self.prev_cursor = last;
         }
+        // The first straight run from the start decides, at its end where the pointer turns (live2 ta1218-vert: a hover
+        // the recorder walks in 10 px steps is one move; qa arcs-sk s78, hm1218-vperp A2: a walk straight to the end).
         if self.tool == Tool::TangentArc
             && !self.tangent_mode
-            && self.tangent_start_aside.is_none()
+            && !self.tangent_run.is_some_and(|r| r.2)
             && self.clicks.len() == 1
             && self.clicks[0].pos != p
             && let Some(from) = self.chain_end
         {
-            self.tangent_start_aside = self.tangent_start_left_aside(&data.sketch, from, p);
+            let m = self.screen_metric().unwrap_or(noshape_sketch::ScreenMetric(glam::DMat2::IDENTITY));
+            let start = data.sketch.point(from).unwrap_or(self.clicks[0].pos);
+            if let Some(dir) = (m.0 * (p - self.tangent_run.map_or(start, |r| r.1))).try_normalize() {
+                match self.tangent_run {
+                    Some((u, end, _)) if dir.dot(u) < TANGENT_RUN_TURN_DEG.to_radians().cos() => self.tangent_run = Some((u, end, true)),
+                    run => {
+                        self.tangent_run = Some((run.map_or(dir, |r| r.0), p, false));
+                        self.tangent_start_aside = self.tangent_start_left_aside(&data.sketch, from, p);
+                    }
+                }
+            }
         }
         if last != Some(p) {
             self.path_from = last.filter(|_| self.moved_in_tool);
@@ -5947,6 +5965,7 @@ impl SketchEditor {
                     self.chain_end = Some(from);
                     self.clicks = vec![click];
                     self.tangent_start_aside = None;
+                    self.tangent_run = None;
                     return EditOutcome::redraw();
                 }
                 match sk.tangent_arc(from, click.pos) {
@@ -21583,6 +21602,38 @@ mod tests {
             assert_eq!(count(&d, EntityKind::Arc), 1, "{first:?}");
             let kinds: Vec<&str> = d.sketch.constraints().map(|c| c.kind.name()).collect();
             assert_eq!(kinds.contains(&"Vertical"), keeps, "first move to {first:?}: {kinds:?}");
+        }
+        // The same hovers walked in 10 px steps of whole pixels, as live's recorder moves (qa arcs-sk s78: (38, 10)).
+        let walk = |ed: &mut SketchEditor, d: &mut SketchData, a: DVec2, b: DVec2| {
+            let n = ((b - a).length() / (10.0 * PX)).ceil().max(1.0);
+            for k in 1..=n as u32 {
+                let q = a + (b - a) * (f64::from(k) / n);
+                ed.pointer_move(d, (q / PX).round() * PX, false, false);
+            }
+        };
+        for (first, keeps) in takes {
+            let (mut ed, mut d) = editor(Tool::Select);
+            d.sketch.add_line(mm(0.0, 0.0), mm(30.0, 0.0));
+            ed.set_tool(Tool::TangentArc);
+            click(&mut ed, &mut d, mm(30.0, 0.0));
+            walk(&mut ed, &mut d, mm(30.0, 0.0), mm(first.0, first.1));
+            walk(&mut ed, &mut d, mm(first.0, first.1), mm(30.0, 20.0));
+            click(&mut ed, &mut d, mm(30.0, 20.0));
+            let kinds: Vec<&str> = d.sketch.constraints().map(|c| c.kind.name()).collect();
+            assert_eq!(kinds.contains(&"Vertical"), keeps, "walked to {first:?}: {kinds:?}");
+        }
+        // Straight to the end, in one move or walked, it drops (hm1218-vperp A1, A2).
+        for walked in [false, true] {
+            let (mut ed, mut d) = editor(Tool::Select);
+            d.sketch.add_line(mm(0.0, 0.0), mm(30.0, 0.0));
+            ed.set_tool(Tool::TangentArc);
+            click(&mut ed, &mut d, mm(30.0, 0.0));
+            if walked {
+                walk(&mut ed, &mut d, mm(30.0, 0.0), mm(30.0, 20.0));
+            }
+            click(&mut ed, &mut d, mm(30.0, 20.0));
+            let kinds: Vec<&str> = d.sketch.constraints().map(|c| c.kind.name()).collect();
+            assert!(!kinds.contains(&"Vertical"), "straight, walked {walked}: {kinds:?}");
         }
     }
 
