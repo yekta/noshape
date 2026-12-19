@@ -1051,6 +1051,8 @@ pub struct SketchEditor {
     xf_scale_box: Option<DVec2>,
     /// The arrow last dragged and where its distance's box stays (live sk2-1121 transform: a box after the drag).
     xf_move_box: Option<(PatternHandle, DVec2)>,
+    /// The ring was dragged: its box stays, at 0 deg too (live hm1219-transform3 d: a sweep under 2.5 degrees reads "0 deg").
+    xf_rotate_box: bool,
     /// An arrow's or the square's press: where, and the move then (the drag adds the pointer's travel since: live
     /// sk2-1121 transform, a press on the Y shaft dragged 10 mm moved 9.9 mm).
     xf_grab: Option<(DVec2, DVec2)>,
@@ -2077,6 +2079,7 @@ impl SketchEditor {
             xf_scale: 1.0,
             xf_scale_box: None,
             xf_move_box: None,
+            xf_rotate_box: false,
             xf_grab: None,
             xf_turn_grab: None,
             xf_scale_grab: None,
@@ -2408,6 +2411,7 @@ impl SketchEditor {
             self.xf_scale = 1.0;
             self.xf_scale_box = None;
             self.xf_move_box = None;
+            self.xf_rotate_box = false;
             self.set_tool(Tool::Select);
             return true;
         }
@@ -7503,12 +7507,13 @@ impl SketchEditor {
         self.drag_held.clear();
         self.drag_with = None;
         // An arrow clicked, not dragged, opens no box (live sketch-entity-copy-paste: the click after a paste on its
-        // triad leaves the focus on the canvas).
-        let unmoved = |h: &PatternHandle| matches!(h, PatternHandle::MoveX | PatternHandle::MoveY) && self.xf_grab.is_some_and(|(_, at)| at == self.xf_offset);
+        // triad leaves the focus on the canvas); dragged across it, it opens at "0 mm" (live hm1219-transform3 b).
+        let unmoved = |h: &PatternHandle| matches!(h, PatternHandle::MoveX | PatternHandle::MoveY) && self.xf_grab.is_some_and(|(at, _)| self.below_drag_start(p - at));
         if let Some(DragState::Handle(h @ (PatternHandle::Rotate | PatternHandle::Scale | PatternHandle::MoveX | PatternHandle::MoveY))) = &self.drag
             && !unmoved(h)
         {
             self.xf_released = Some(*h);
+            self.xf_rotate_box |= *h == PatternHandle::Rotate;
             if *h == PatternHandle::Scale {
                 self.xf_scale_box = self.cursor.map(|c| c + DVec2::new(XF_SCALE_BOX_FROM_POINTER.0, XF_SCALE_BOX_FROM_POINTER.1) * self.world_per_px);
             }
@@ -7946,6 +7951,7 @@ impl SketchEditor {
                     self.xf_scale = 1.0;
                     self.xf_scale_box = None;
                     self.xf_move_box = None;
+                    self.xf_rotate_box = false;
                 }
                 self.selection.clear();
                 EditOutcome::changed()
@@ -8254,7 +8260,7 @@ impl SketchEditor {
                 // the anchor (rotate) or where the drag left it (scale).
                 let dragging = |h: PatternHandle| matches!(self.drag, Some(DragState::Handle(d)) if d == h);
                 let off = |o: (f64, f64)| DVec2::new(o.0, o.1) * px;
-                if self.xf_angle.abs() > 1e-12 {
+                if self.xf_angle.abs() > 1e-12 || self.xf_rotate_box {
                     let at = match self.cursor.filter(|_| dragging(PatternHandle::Rotate)) {
                         Some(c) => c + off(XF_ROTATE_BOX_FROM_POINTER),
                         None => m + off(XF_ROTATE_BOX_AFTER),
@@ -17642,6 +17648,47 @@ mod tests {
         ed.tool_up(&mut d, head);
         assert_eq!(ed.xf_released, None);
         assert!(!ed.pattern_value_labels(&d.sketch).iter().any(|x| x.0 == PatternHandle::MoveY), "no box");
+    }
+
+    /// Live hm1219-transform3 b and d: the X arrow dragged across (nothing moves) leaves a "0 mm" box; the ring dragged
+    /// under half a 5 degree step leaves a "0 deg" box.
+    #[test]
+    fn transform_drags_that_move_nothing_leave_a_zero_box() {
+        let (mut ed, mut d) = editor(Tool::Select);
+        ed.selection = vec![d.sketch.add_line(v(0.0, -0.03), v(0.02, -0.03))];
+        ed.set_tool(Tool::Transform);
+        ed.apply_preselection(&mut d);
+        let px = ed.world_per_px;
+        let m = ed.pattern_center + ed.xf_offset;
+        let label = |ed: &SketchEditor, d: &SketchData, h: PatternHandle| ed.pattern_value_labels(&d.sketch).into_iter().find(|x| x.0 == h);
+        let on_shaft = m + v(56.0, 0.0) * px;
+        assert_eq!(ed.handle_at(&d.sketch, on_shaft), Some(PatternHandle::MoveX));
+        ed.tool_down(&mut d, on_shaft, None, false, false);
+        for i in 1..=20 {
+            ed.tool_drag(&mut d, on_shaft + v(0.0, 56.0 * f64::from(i) / 20.0) * px);
+        }
+        ed.tool_up(&mut d, on_shaft + v(0.0, 56.0) * px);
+        assert_eq!(ed.xf_released, Some(PatternHandle::MoveX), "the box opens for typing");
+        assert!(ed.xf_offset.length() < 1e-12, "nothing moves: {:?}", ed.xf_offset);
+        assert!(label(&ed, &d, PatternHandle::MoveX).is_some_and(|x| x.2.abs() < 1e-12), "a 0 mm box");
+        ed.set_pattern_value(PatternHandle::MoveX, 0.015);
+        assert!(label(&ed, &d, PatternHandle::MoveX).is_some_and(|x| (x.2 - 0.015).abs() < 1e-12), "typed: 15 mm");
+
+        let (mut ed, mut d) = editor(Tool::Select);
+        ed.selection = vec![d.sketch.add_line(v(-0.06, -0.03), v(-0.04, -0.03))];
+        ed.set_tool(Tool::Transform);
+        ed.apply_preselection(&mut d);
+        let m = ed.pattern_center + ed.xf_offset;
+        let on_ring = m + v(105.5, 6.1) * px;
+        assert_eq!(ed.handle_at(&d.sketch, on_ring), Some(PatternHandle::Rotate));
+        ed.tool_down(&mut d, on_ring, None, false, false);
+        for i in 1..=20 {
+            ed.tool_drag(&mut d, on_ring + v(56.0 * f64::from(i) / 20.0, 0.0) * px);
+        }
+        ed.tool_up(&mut d, on_ring + v(56.0, 0.0) * px);
+        assert_eq!(ed.xf_released, Some(PatternHandle::Rotate));
+        assert_eq!(ed.xf_angle, 0.0);
+        assert!(label(&ed, &d, PatternHandle::Rotate).is_some(), "a 0 deg box");
     }
 
     /// live2's combined snaps (feel/combo.json, 0.2507 mm a pixel, mm here): a chain's next end where two zones cross
