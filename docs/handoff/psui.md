@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-19 14:19 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-19 18:48 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -33,46 +33,37 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-19 16:17 UTC
+## STATE 2026-12-19 18:48 UTC
 Landed today: interaction-feel rows 9839647240; isorow ad8e865001 + e290933fa0; vars-a 5ba2dbeb17; extend selection
 253d22c4d1; Extend picked-line colour 0ed32eaeaa; hover pause floor bb2e0d513a; Split middle mark 989082450c; spline tip
 disc 33b1e74cc3; glyph click clears a plane 7a7d5363bb; parallel plane neither lights nor takes a click 5b2baf8e13;
-box click 947d1f2472 + narrowing 121dc4d57b (qa told: rescores pointpick s822 + boxclick/2); planesk iso pick_through
-5625f3dbaa (live2 told). Remove worktrees psui-box and psui-plane (local, vibex9/vibe2/ymini) by exact name.
+box click 947d1f2472 + narrowing 121dc4d57b; planesk iso pick_through 5625f3dbaa; pattern pick in tool + slot refused
+996fcb6443; Plane row reads as FACE cf6f39637e; the empty click after a pattern handle drag is a no-op a68b3f9f08 (live2
+patseed: 6/8, the 2 long centre drags commit on one lane only; lead: keep the rule). qa told; it rescores pointpick,
+boxclick/2 and sktools2 cpat/lpat/lpat2/lpat3/slot on a green with them.
 
-Queued: f2b40846 from worktree psui-pat (log /root/psui-scratch/land-row.log), 2 commits: (1) a circle with an entity
-picked IN the pattern tool commits on an empty click (`pattern_picked`, live2 hm1219-sktools2-cpat s80, -lpat s99); a
-slot an arc can't take is picked, then refused on the next click (make_slots, -slot s131/s143); (2) a selected Plane
-feature row reads {"kind":"FACE","owner":null} (ui_script.rs, planesk s67). On a failure: fix, re-land from psui-pat.
-Then tell qa (it asked: sktools2 selection cpat/lpat/slot).
+Queued: d137c8f4 (worktree psui-hdrag, log /root/psui-scratch/land-xf.log): Transform with nothing picked has no
+handles (the hidden manipulator's X arrow took a click on a line: live2 hm1219-sktools3-transform s56). On a failure:
+fix, re-land from psui-hdrag. Landed: remove psui-hdrag (local, vibex9/vibe2/ymini) by exact name.
 
-Waiting on live2: hm1219-patseed-{a..e}--t1/t2 (REQUESTS "PATTERN-SEED-ONLY", ~17:30-18:00): does one preselected
-circle commit on an empty click, with/without a copy drag? Decides lpat2 s93 / lpat3 s100 (live: no commit after the
-copy drag, ours commits). Live's shots: the drag changed the preview; the click changed nothing.
+In progress: qa hovcomb-sk s354 (all 3 takes; log /root/qa-scratch/suites/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzhovsk2/
+score-local.log): editing Sketch 1 in iso (Shift+7) after Sketch 2 on Front, a click on L1 at world (25,10,0) picks it
+in live, ours picks nothing. Probe queued (bg, /root/psui-scratch/hovtr.log): the take cut at s356, NOSHAPE_UIP_DUMP=1
+(what the graphics pick under the pointer), results vibex9 ~/tmp/psui/hovtr/run.log. Suspect: the Front plane square
+or Sketch 2 in front of L1 along the iso ray.
 
-hm1219 sweep (lead: fix hover/preview diffs as each part reports; geometry to skasm): the old all1 run died when its
-Xvfb did (pointpick t1), not a timeout; its 15/16-entity diffs were hooksnap t1's cascade. Parts, one slot ticket each,
-`/root/psui-scratch/sweep-part.sh <out> <takes…>` (worktree psui-sk at origin/main, green copy ~/tmp/psui/noshape-green
-= 6caa0f7c5; refresh with `ssh vibex9 'cp ~/green/noshape ~/tmp/psui/noshape-green'`), run in background, log
-/root/psui-scratch/<out>.log, results vibex9 ~/tmp/psui/<out>/run.log:
-- p1 RUNNING (started ~15:10, slow: ~35 min per planesk take): planesk t1/t2, pointpick t1/t2, hooksnap t2,
-  sktools-extend t1/t2. planesk t1/t2 stop at s1: live's Plane dialog opened on a remembered "Line angle" (artefact).
-  Score from s49 with features dropped (see /root/psui-scratch/cmpfrom.py): s67 fixed (f2b40846); s187 (Plane 1
-  parallel to the face sketch took the click) should be fixed by 5625f3dbaa: recheck on a green with it.
-  For core/lead: Line angle plane with nothing picked is an error in live (title + row red), ours ok + message.
-- p2: sktools-extend2 t1/t2, fillet t1/t2, mirror t1/t2, offset t1.  p3: offset t2, trim t1/t2, trimdrag t1/t2.
-- p4: sktools3-* (landed 9bf39e4868; live2's notes: Use hover lights edge/midpoint/face/vertex, Intersection lights
-  all of Part 1; 3 point arc bulge follows the pointer; Transform: "0 mm" box after the drag, 15+Enter moves only the
-  box, first Esc drops the manipulator keeping tool + selection, second ends; others end with one Esc).
-- p5: boxclick t1/t2, boxclick2 t1/t2, planesk t1 (green with 121dc4d57b + 5625f3dbaa), chaincorner, snapk2, splhandle.
-- qa already scored sktools2-* (its log /root/qa-scratch/suites/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzsktools2/
-  score-local.log: geometry to skasm by qa), dimdraw*, s7*, extend3, pointpick-glyph/-model: skip those.
-skasm batch to send: hooksnap t1 s126 ours adds a VERTICAL on the 3rd Point-tool click (30.5, 52); sktools2 s148 spline
-end-handle drag (live2 8c1402968b).
+hm1219 sweep: p1 + p1b done. planesk t1/t2 stop at s1 (live's Plane dialog on a remembered "Line angle": artefact;
+s67/s187 fixed); pointpick s823 = box click (fixed after that green); hooksnap s126 and sktools-extend s51 are skasm's
+(hooksnap 3e0db2369b, extend 604e00dc1e), the extend selection diffs after s151 follow from its geometry.
+qa has scored every take of p2-p5 (sktools fillet/mirror/offset/trim/trimdrag, sktools3, snapk2, splhandle, boxclick):
+work from qa's score logs (/root/qa-scratch/suites/*/score-local.log), don't replay them. sktools3: transform s56
+mine (queued); skasm owns intersect s47, use s70, crect s83, arect s91, cparc s109 and transform3. Next: read the
+sktools (fillet/mirror/offset/trim) score log for hover/preview/selection diffs; replay patseed a-e + d1-d3 on a green
+with a68b3f9f08. /root/psui-scratch/cmpall.py <live> <ours> .sketch. lists every non-sketch diff (slow on 600+ states).
 
 Open rows: picked-line core blend (live's Extend band shows the line faintly in its core (190,200,146)); trim span
 colours (live core (208,176,144), ours flat (240,192,128)); fillet corner reach 7-10 px; S4 held-start / released-back;
 S5 band width (needs a capture). Compare scripts sktcmp.py / hovcmp.py.
 hovcomb-ps s262 a live seed gap. emptyq5 (low): /root/qa-scratch/suites/emptyq5-psui.txt.
-Worktrees: psui-pat (landing), psui-sk (replay-only, p1 synced from it: don't edit), psui-rr, psui-handoff.
+Worktrees: psui-hdrag (landing), psui-sk (replay-only at origin/main), psui-rr, psui-handoff.
 Then: parx 3-app repro, escdist-t2 s23, hm1218-qprobe, tdel-dt-n1, nout, rr12 rev591 s77.
