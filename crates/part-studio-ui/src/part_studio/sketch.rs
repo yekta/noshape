@@ -693,6 +693,37 @@ impl PartStudioView {
         });
     }
 
+    /// A Variable Studio change: the open sketch's dimension expressions take the new values and the draft re-solves
+    /// (live qa vars-a s153: the sketch shows the new size as its Part Studio comes back, before OK). True when one
+    /// changed.
+    pub(super) fn reevaluate_draft_dimensions(&mut self, cx: &mut Context<Self>) -> bool {
+        if self.sketch.is_none() {
+            return false;
+        }
+        let units = self.doc.read(cx).session.doc.settings.units;
+        let vars = self.sketch_variables(cx);
+        let changed = self.with_sketch(cx, |_, data| {
+            let mut changed = false;
+            for (cid, expr) in data.dimension_exprs.clone() {
+                let id = noshape_sketch::ConstraintId(cid);
+                let Some(c) = data.sketch.constraint(id).filter(|c| c.driving).cloned() else { continue };
+                let Ok(q) = noshape_units::evaluate_as(&expr.text, crate::sketch_mode::dim_unit(&c.kind), &units, &vars) else { continue };
+                let line_length = matches!(c.kind, noshape_sketch::ConstraintKind::Length { curve, .. } if data.sketch.kind(curve) == Some(noshape_sketch::EntityKind::Line));
+                let value = q.value / crate::sketch_mode::dim_display_scale(&c.kind);
+                let value = if line_length { value.abs() } else { value };
+                if !value.is_finite() || c.value().is_some_and(|v| (v - value).abs() <= 1e-12 * value.abs().max(1.0)) {
+                    continue;
+                }
+                changed |= data.sketch.set_dimension_value(id, value).is_ok();
+            }
+            if changed {
+                data.sketch.solve();
+            }
+            changed
+        });
+        changed == Some(true)
+    }
+
     /// The scene's regions follow a geometry drag starting or ending (their fill hidden while it lasts).
     fn sync_sketch_dragging(&mut self, cx: &mut Context<Self>) {
         let dragging = self.sketch.as_ref().is_some_and(|ed| ed.geometry_dragging());

@@ -641,6 +641,9 @@ impl PartStudioView {
                     let prefix = noshape_model::custom::type_id(*t, "");
                     let is_fs = matches!(doc.tab(*t).map(|t| &t.content), Some(noshape_model::TabContent::FeatureStudio(_)));
                     let uses_fs = is_fs && this.studio(cx).is_some_and(|s| s.features.iter().any(|f| f.type_id.starts_with(&prefix)));
+                    if is_vars && this.reevaluate_draft_dimensions(cx) {
+                        this.refresh_scene(true, cx);
+                    }
                     if is_vars || is_source || uses_fs {
                         this.schedule_regen(window, cx);
                     } else if is_fs {

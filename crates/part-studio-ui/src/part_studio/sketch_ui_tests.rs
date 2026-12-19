@@ -10796,6 +10796,53 @@ fn a_dimensions_menu_as_lives(cx: &mut TestAppContext) {
     assert_eq!(got, want.map(String::from).to_vec());
 }
 
+/// Live qa vars-a s153–158: with the sketch open, a Variable Studio's variable that a dimension uses changed; the
+/// open sketch takes the new size at once, before OK.
+#[gpui::test]
+fn an_open_sketch_follows_a_variable_studio_change(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "sketch-var-studio", Tool::Line);
+    click(cx, window, &view, (500., 400.));
+    click(cx, window, &view, (640., 400.));
+    keys(cx, window, &["escape"]);
+    let model = cx.update(|cx| view.read(cx).doc.clone());
+    let vs_tab = cx.update(|cx| model.update(cx, |d, _| {
+        let len = noshape_model::variables::VariableDef { name: "len".into(), expr: noshape_units::ExprValue::new("20 mm"), kind: Some(noshape_model::variables::VarKind::Length), description: String::new(), description_expr: false, import: None, other_values: Default::default() };
+        let vs = noshape_model::variables::VariableStudio { variables: vec![len], insert_into_all: true, ..Default::default() };
+        d.session.doc.add_tab("Variable Studio 1", noshape_model::document::TabContent::VariableStudio(vs))
+    }));
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.activate_tool(Tool::Select, w, cx);
+            let units = v.doc.read(cx).session.doc.settings.units;
+            let vars = v.sketch_variables(cx);
+            let done = v.with_sketch(cx, |ed, data| {
+                let l = data.sketch.entities().find(|e| e.kind() == noshape_sketch::EntityKind::Line).unwrap().id;
+                let cid = crate::sketch_mode::add_dimension(data, noshape_sketch::ConstraintKind::Length { curve: l, value: 0.0 }, Some(DVec2::new(0.0, 0.01)), None).expect("a dimension");
+                ed.apply_dimension(data, cid, "#len", &units, &vars)
+            });
+            assert!(matches!(done, Some(Ok(()))), "#len applied: {done:?}");
+            v.regen_sync(w, cx);
+        })
+    })
+    .unwrap();
+    let length = |cx: &mut TestAppContext| {
+        cx.update(|cx| {
+            let d = view.read(cx).sketch_data(cx).expect("the open sketch");
+            let l = d.sketch.entities().find(|e| e.kind() == noshape_sketch::EntityKind::Line).unwrap().id;
+            let (a, b) = d.sketch.endpoints(l).unwrap();
+            (d.sketch.point(b).unwrap() - d.sketch.point(a).unwrap()).length() * 1e3
+        })
+    };
+    assert!((length(cx) - 20.0).abs() < 1e-6, "#len = 20 mm: {} mm", length(cx));
+    cx.update(|cx| model.update(cx, |d, cx| d.edit_tab(vs_tab, "Edit variable", cx, |c| {
+        if let noshape_model::document::TabContent::VariableStudio(vs) = c {
+            vs.variables[0].expr = noshape_units::ExprValue::new("35 mm");
+        }
+    })));
+    assert!((length(cx) - 35.0).abs() < 1e-6, "#len = 35 mm, the sketch still open: {} mm", length(cx));
+    assert!(cx.update(|cx| view.read(cx).sketch.is_some()), "the sketch stays open");
+}
+
 /// Live cm1216-sk-constraint s58 (both takes): a constraint glyph right-clicked with a line selected offers "Delete 2
 /// sketch entities" (the line and the constraint).
 #[gpui::test]
