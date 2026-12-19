@@ -4268,18 +4268,17 @@ impl SketchEditor {
             Tool::Extend if self.extend_end.is_some() => {
                 let Some((q, on)) = self.extend_target(&data.sketch, p) else { return EditOutcome::none() };
                 let end = self.extend_end.take().unwrap_or(EntityId(0));
-                // The line stays selected (live te151-ext-reopen s35: until Escape); an end reaching a curve selects that
-                // curve instead (live te150-ext-twice s45, sk553-extend-two-click s40: its length in the status bar).
+                // An end reaching a curve selects that curve alone (live te150-ext-twice s45, sk553-extend-two-click s40: its
+                // length in the status bar); one ending in empty space leaves nothing selected (live hm1219-sktools-extend3
+                // E2, E5, t1 = t2).
                 self.extend_from = None;
                 if data.sketch.set_point(end, q).is_err() {
                     return EditOutcome::redraw();
                 }
                 if let Some(c) = on {
                     let _ = data.sketch.add_constraint(ConstraintKind::Coincident { a: end, b: c });
-                    if !is_point(&data.sketch, c) {
-                        self.selection = vec![c];
-                    }
                 }
+                self.selection = on.filter(|c| !is_point(&data.sketch, *c)).into_iter().collect();
                 data.sketch.solve();
                 prune_exprs(data);
                 EditOutcome::changed()
@@ -4299,10 +4298,13 @@ impl SketchEditor {
                     // Live: the first pick is the curve to extend (it stays
                     // lit), the second the boundary.
                     Tool::Extend => match self.extend_from.take().filter(|c| *c != id && data.sketch.entity(*c).is_some()) {
-                        // It is selected too (live: selection 1, its length in the status bar).
+                        // It is added to the selection (live: its length in the status bar; hm1219-sktools-extend3: the curve
+                        // the last extend reached stays selected with it).
                         None => {
                             self.extend_from = Some(id);
-                            self.selection = vec![id];
+                            if !self.selection.contains(&id) {
+                                self.selection.push(id);
+                            }
                             // A line: its nearer end is picked and follows the pointer (live 11-18 sketch-tools).
                             self.extend_end = nearer_line_end(&data.sketch, id, p);
                             self.extend_crossed = false;
@@ -18111,16 +18113,22 @@ mod tests {
         assert!(ed.selection.is_empty() && ed.extend_end.is_none(), "Esc drops the pending pick");
     }
 
-    /// Live te151-ext-reopen s37: Esc after an Extend leaves the extended line unselected.
+    /// Live hm1219-sktools-extend3 (t1 = t2): a pick adds the line to what the last extend left selected (the curve it
+    /// reached); an end extended into empty space leaves nothing selected.
     #[test]
-    fn esc_after_an_extend_leaves_the_line_unselected() {
+    fn an_extend_pick_adds_to_the_selection_and_empty_space_clears_it() {
         let (mut ed, mut data) = editor(Tool::Extend);
-        let l = data.sketch.add_line(v(0.01, 0.06), v(0.03, 0.06));
+        data.sketch.add_line(v(0.01, 0.06), v(0.03, 0.06));
+        let x = data.sketch.add_line(v(0.05, 0.03), v(0.05, 0.09));
+        let l2 = data.sketch.add_line(v(0.01, 0.10), v(0.03, 0.10));
         click(&mut ed, &mut data, v(0.03 - 2.0 * PX, 0.06));
-        click(&mut ed, &mut data, v(0.04, 0.06));
-        assert_eq!((ed.extend_from, ed.selection.clone()), (None, vec![l]), "extended, still selected");
-        assert!(ed.cancel());
-        assert!(ed.selection.is_empty(), "Esc leaves it unselected");
+        click(&mut ed, &mut data, v(0.05, 0.06));
+        assert_eq!(ed.selection, vec![x], "the line reached");
+        click(&mut ed, &mut data, v(0.03 - 2.0 * PX, 0.10));
+        assert_eq!((ed.extend_from, ed.selection.clone()), (Some(l2), vec![x, l2]), "the pick added");
+        click(&mut ed, &mut data, v(0.04, 0.10));
+        assert!((data.sketch.curve(l2).unwrap().end_point() - v(0.04, 0.10)).length() < 1e-9, "extended into empty space");
+        assert_eq!((ed.extend_from, ed.selection.clone()), (None, vec![]), "nothing selected");
     }
 
     #[test]
