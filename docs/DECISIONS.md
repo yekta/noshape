@@ -470,3 +470,7 @@ When a feature is slower only because a parity fix changed its input (the same i
 ## 2026-12-19 08:1x: a face that splits keeps its references through its pieces
 
 When a change splits a face that stored references name (core SNC: impeller sketch-circle side → 4 pieces), the pieces are named Split{parent: old name, k}, and a reference to the old name resolves to all its pieces (as live's Move face 1 picks all 4). The lookup that strips splits at every depth is a last resort, used only where nothing resolves today, so existing documents don't change. Lands only with the saved-doc corpus, the saved copies of the affected docs and full parity at 0 new differences.
+
+## 2026-12-19 08:3x: hover lights after a rest of at least ~50 ms
+
+Our fast-move hover pause (Onshape's 5 × the average pick time) is floored at ~50 ms: with our fast picks it was 10–25 ms, so a line lit mid-approach and its glyph row landed under the click, where live lights 52–132 ms after the pointer rests (live2 hm1219-s7sel; psui s354/S2). The floor is behaviour parity, not a slowdown target.
