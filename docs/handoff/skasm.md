@@ -12,6 +12,9 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   unwake plain/shift s46 PARALLEL, unwake2 chain2 s51, chain3 s55, ctrl s63): no regressions. Second half (preach
   s9-s12, extend 1-3, trimdrag, fillet, backwards-3deg) in the slot since 17:02. Then rp123 (auto, after rp119): sktools2
   point/split/spline t1 on stack + green (~/tmp/skasm/rp123, rp123g).
+- Ticket 2 second half DONE (rp119): preach s6-s12, s8-off, s10-off, extend3 match; preach-s10-hov s25 live VERTICAL /
+  ours PERP (likely 5ec9c56f1b came_from: replay on green to confirm); extend s151 / extend2 s144 selection.count live 1
+  / ours 0 (check green; selection = maybe psui). trimdrag, fillet, backwards-3deg x3 have no run log: rerun them.
 - OPEN, decide before land: sk553-trim-drag-slow-fit s25 regresses on the stack (live VERTICAL, ours PERP; green passes
   s25, fails s35): from 5ec9c56f1b came_from (h (3,10)-(37,10), `l` on h's end, walk 37 deg off h to (28,3), click
   (28,27)); preach-s8 (walk ~11 deg off the line) needs PERP. No separating rule yet -> "decision needed: drop
