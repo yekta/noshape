@@ -11981,6 +11981,16 @@ TopoDS_Shape clip_behind_openings(const TopoDS_Shape& slab, const TopoDS_Face& f
       // A wall deep behind the opening (its box in its plane), and a wall past its edges shared with this face only
       // (live keeps Shell 5's corner past its opening's other edge).
       gp_Ax3 ax(pl.Location(), n);
+      // Nothing of a slab in front of the plane lies behind it (26e07a19's torus slab touching it: OCCT's cut took
+      // 20 s and left it as it was).
+      {
+        gp_Trsf to;
+        to.SetTransformation(ax);
+        Bnd_Box b;
+        BRepBndLib::AddOptimal(r.Moved(TopLoc_Location(to)), b, false, false);
+        if (!b.IsVoid() && b.CornerMin().Z() > -1e-6 * (1 + size))
+          continue;
+      }
       auto   box2 = [&](const TopoDS_Shape& sh) {
         std::array<double, 4> b{1e300, -1e300, 1e300, -1e300};
         for (TopExp_Explorer ee(sh, TopAbs_EDGE); ee.More(); ee.Next())
@@ -12502,7 +12512,39 @@ void drop_contained_tools(ShapeList& tools, double t, bool dbg)
         break;
       }
     }
+    // The points only rule a tool out; it is in when cut by the bigger ones nothing of it is left but films under
+    // 1e-3 t thick (26e07a19's 10 tools whose points lay in others stuck out between them: 27410 mm³ 74 faces).
     if (!inside)
+      continue;
+    std::sort(by.begin(), by.end(), [&](size_t x, size_t y) { return vols[x] > vols[y]; });
+    TopoDS_Shape left = ts[b];
+    try
+    {
+      for (const size_t a : by)
+      {
+        BRepAlgoAPI_Cut cut(left, ts[a]);
+        if (!cut.IsDone() || cut.HasErrors())
+        {
+          left.Nullify();
+          break;
+        }
+        left = cut.Shape();
+        if (TopExp_Explorer(left, TopAbs_SOLID).More() == false)
+          break;
+      }
+    }
+    catch (const Standard_Failure&)
+    {
+      left.Nullify();
+    }
+    if (left.IsNull())
+      continue;
+    GProp_GProps ga;
+    BRepGProp::SurfaceProperties(left, ga);
+    const double left_volume = volume_of(left);
+    if (std::getenv("X_SLAB_LIST"))
+      std::fprintf(stderr, "X tool %zu: %.6g mm3 left by %zu, area %.6g mm2\n", b, left_volume * 1e9, by.size(), ga.Mass() * 1e6);
+    if (std::abs(left_volume) > 1e-3 * t * ga.Mass())
       continue;
     gone[b] = true;
     ++dropped;
@@ -12595,10 +12637,14 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       // sweep seed 599's cylinder then passed as valid, left unfixed and its wall out.)
       const bool invalid = closed && !BRepCheck_Analyzer(p).IsValid();
       const int    simple  = t_simple_slabs;
+      const auto   xt0     = std::chrono::steady_clock::now();
+      double       xt[4]   = {0, 0, 0, 0};
+      const auto   xms     = [&] { return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - xt0).count(); };
       TopoDS_Shape s;
       try
       {
         s = slab(p, d, f, sources);
+        xt[0] = xms();
       }
       catch (const Standard_Failure&)
       {
@@ -12638,9 +12684,12 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
         try
         {
           s = run_on_past_curved_opening(p, f, s, d, ef, rm, sources);
+          xt[1] = xms();
           if (!std::getenv("NOSHAPE_SHELL_NO_SLANT_RUN"))
             s = run_on_under_slanted_hole(p, f, s, d, ef, rm, sources);
+          xt[2] = xms();
           s = run_on_round(p, f, s, d, ef, rm, size, sources, ran_round);
+          xt[3] = xms();
         }
         catch (const Standard_Failure&)
         {
@@ -12662,7 +12711,7 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       {
         GProp_GProps g;
         BRepGProp::SurfaceProperties(p, g);
-        std::fprintf(stderr, "X slab: face type %d area %.4f mm2 at %.3f %.3f %.3f: volume %.4f mm3\n", (int)BRepAdaptor_Surface(p).GetType(), g.Mass() * 1e6, g.CentreOfMass().X() * 1e3, g.CentreOfMass().Y() * 1e3, g.CentreOfMass().Z() * 1e3, volume_of(s) * 1e9);
+        std::fprintf(stderr, "X slab: face type %d area %.4f mm2 at %.3f %.3f %.3f: volume %.4f mm3; ms slab %.0f curved %.0f slant %.0f round %.0f all %.0f\n", (int)BRepAdaptor_Surface(p).GetType(), g.Mass() * 1e6, g.CentreOfMass().X() * 1e3, g.CentreOfMass().Y() * 1e3, g.CentreOfMass().Z() * 1e3, volume_of(s) * 1e9, xt[0], xt[1], xt[2], xt[3], xms());
       }
       if (!s.IsNull())
         tools.Append(s);
@@ -12693,6 +12742,7 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
         tools.Append(fill);
     }
   }
+  lap("faces' slabs");
   ShapeAncMap vfaces, vedges;
   TopExp::MapShapesAndAncestors(solid, TopAbs_VERTEX, TopAbs_FACE, vfaces);
   TopExp::MapShapesAndAncestors(solid, TopAbs_VERTEX, TopAbs_EDGE, vedges);
@@ -13112,7 +13162,7 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
   lap("tools");
   if (tools.IsEmpty())
     return false;
-  if (!std::getenv("X_NO_DEDUPE"))
+  if (std::getenv("X_DEDUPE"))
   {
     drop_contained_tools(tools, t, dbg);
     lap("contained tools");
@@ -13621,6 +13671,9 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       const bool       many = tools.Extent() >= 64 && t_slab_free_form;
       const QuickWhich own  = t_slab_free_form && which == QuickWhich::Either ? QuickWhich::Occt : which;
       const bool       one  = !many && quick_boolean(0, first, rest, bop_parallel(), fu_out, fu_hist, true, own);
+      if (std::getenv("X_SLAB_LIST"))
+        std::fprintf(stderr, "X one fuse %d many %d free-form %d which %d own %d\n", (int)one, (int)many, (int)t_slab_free_form, (int)which, (int)own);
+      lap("X one fuse");
       // (Fewer, OCCT's one fuse failing: no fuse two at a time, which failed too on each such Shell of qa's
       // cli-draft-hang at 2-4x the time: 93095f96e9.)
       if (!one && !many)
@@ -13773,7 +13826,11 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
         fu_out = pu;
         return true;
       };
+      lap("X broken check");
       const bool short_of_some = !one_broken && !ours && uncovers_a_slab(fu_out);
+      lap("X short check");
+      if (std::getenv("X_SLAB_LIST"))
+        std::fprintf(stderr, "X ours %d broken %d short %d\n", (int)ours, (int)one_broken, (int)short_of_some);
       if (short_of_some && sign < 0 && patched())
       {
         if (dbg)
