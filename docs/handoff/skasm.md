@@ -5,6 +5,30 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 
 ## NOW
 
+### STATE 12-19 07:40 UTC (newest; supersedes the 06:05 block below where they differ)
+- LANDED: tangent run as ef0a845f4d (qa told 07:0x: queue arcs, arcs-sk, vperp).
+- skasm-mac stack (not queued): 04687541c8 (= ef0a845f4d, rebase drops it), 0607880637 (own-line model corner,
+  HELD), dbd248d55b (RUNNER: ui_script `whole` snapped to live's `at` which already holds `dpx`, then `locate` added
+  dpx again: |dpx| <= 1.5 px doubled; k4 s647 + k2 s284 were this, not the vertex box), 7cc1f8ffd7 (circle rim
+  TANGENT to a model edge's line in the plane, touch point within a point's box, 6 px to the pointer's left; scene
+  533/533 + clippy clean = t224). Land all after the rp112/rp113 checks; app crate untested yet (ui_script change).
+- Vertex box (lead ruling): seed B (hm1219-pointpick-model, atExact) lights the model vertex at 7.24 px/axis, not
+  8.24 (nw); s along an edge 6. Our 7.5 fits: box unchanged, no capture asked. Live k4 pointer is 6.6 px/axis off.
+- rp112 (vibex9 ~/tmp/skasm/rp112, SNAP_TRACE, binary = stack to dbd248d55b): k4 232/233, first diff s789
+  (COINCIDENT/TANGENT); k6/k5/k3 results in rp112.log when done.
+- k3 s302: ours starts at the Origin (0,0), live at the line end (1.07,1.16). Suspect 0607880637 (own branch offers
+  the corner, which outranks the endpoint): check the rp112 k3 trace; if so, offer the corner only against a midpoint.
+- k5 s559: ours PARALLEL to the free line (20,-12)-(28,-18), woken when the walk leaves its end toward (10,10);
+  live adds nothing. Open: what un-wakes it in live (needs a capture or more data).
+- patdir-2 s21: ours ends line 2 HORIZONTAL with line 1's end (0,10.051) (first walk step after Esc Esc l lands in
+  its box and wakes it); live doesn't. A "rested point doesn't wake" rule broke live2 7799c1fec6 tests: reverted.
+  rp113 (chained after rp112: patdir-2, dimdraw t1, k2 with SNAP_TRACE + DUMP, ~/tmp/skasm/rp113) traces it.
+- dimdraw s76 (blocks psui's dimdraw): live TANGENT is to the block's x=0 edge extension (r 9.913 = |cx|), the
+  pointer 7 px left of it; hms1215's 7 px-right case says not. 7cc1f8ffd7 fixes; rp113 confirms.
+- Queue after: hooksnap s126 (qa 07:3x: third Point click snaps onto earlier points, live free), live2
+  hm1219-sktools rows (trim, extend, fillet, offset, mirror; relay newest skasm section), vperp s211 (rp107c),
+  dimdraw2 checks, emptyq5 sketch rows.
+
 ### STATE 12-19 06:05 UTC (NEXT: rp107c (vperp s211 trace: vibex9 ~/agents/skasm-keep/rp107, its .stderr, grep
     "UI-SCRIPT step 2(09|11)"); k5 s559 + k3 s302 (TANGENT vs PARALLEL survive wake3: trace them as rp111 did k4); k4
     reach decision from the lead; tell qa when 04687541 lands; then hooksnap, dimdraw, emptyq5.)
