@@ -698,8 +698,8 @@ const IMPRINT_OVERLAP: f64 = 1e-6;
 
 /// A sketch curve's crossings with an imprinted face edge `(t1, t2)` without those inside a stretch where the two lie on
 /// each other: only where the edge leaves the curve splits them (live c2-impeller-loft's Extrude impellerraum: a tube
-/// on the channel's edges, not one face per crossing of curves 0.013 µm apart).
-fn drop_overlap_crossings(ci: &Curve2, cj: &Curve2, mut xs: Vec<(f64, f64)>) -> Vec<(f64, f64)> {
+/// on the channel's edges, not one face per crossing of curves 0.013 µm apart). `arcs`: as [`Sketch::regions_with`]'s.
+fn drop_overlap_crossings(ci: &Curve2, cj: &Curve2, mut xs: Vec<(f64, f64)>, arcs: bool) -> Vec<(f64, f64)> {
     if xs.len() < 2 {
         return xs;
     }
@@ -707,13 +707,17 @@ fn drop_overlap_crossings(ci: &Curve2, cj: &Curve2, mut xs: Vec<(f64, f64)>) -> 
     let (a, b) = ci.domain();
     let periodic = ci.is_periodic();
     let on = |t0: f64, t1: f64| (1..8).all(|k| cj.closest(ci.point(t0 + (t1 - t0) * k as f64 / 8.0)).2 <= IMPRINT_OVERLAP);
+    // Where a circular edge itself ends, a circular curve under it is split (the face's arcs under a sketch circle).
+    let (ja, jb) = cj.domain();
+    let circular = |c: &Curve2| matches!(c, Curve2::Circle { .. } | Curve2::Arc { .. });
+    let at_end = |t2: f64| arcs && circular(ci) && circular(cj) && !cj.is_periodic() && ((t2 - ja).abs() <= 1e-9 * (jb - ja) || (t2 - jb).abs() <= 1e-9 * (jb - ja));
     let n = xs.len();
     let keep: Vec<bool> = (0..n)
         .map(|k| {
             let t = xs[k].0;
             let prev = if k > 0 { Some(xs[k - 1].0) } else { periodic.then(|| xs[n - 1].0 - (b - a)) };
             let next = if k + 1 < n { Some(xs[k + 1].0) } else { periodic.then(|| xs[0].0 + (b - a)) };
-            !(prev.is_some_and(|p| on(p, t)) && next.is_some_and(|q| on(t, q)))
+            at_end(xs[k].1) || !(prev.is_some_and(|p| on(p, t)) && next.is_some_and(|q| on(t, q)))
         })
         .collect();
     xs.into_iter().zip(keep).filter_map(|(x, k)| k.then_some(x)).collect()
@@ -735,7 +739,7 @@ fn curve_kind(c: &Curve2) -> u8 {
     }
 }
 
-fn build_edges(curves: &[(EntityId, Curve2)], own: usize, boxes: &[BBox], tol: f64, reach: &[bool]) -> (Vec<Edge>, Vec<DVec2>) {
+fn build_edges(curves: &[(EntityId, Curve2)], own: usize, boxes: &[BBox], tol: f64, reach: &[bool], arcs: bool) -> (Vec<Edge>, Vec<DVec2>) {
     let n = curves.len();
     let prep: Vec<Prepared> = curves.iter().zip(boxes).map(|((_, c), b)| Prepared::with_bbox(c, *b)).collect();
     let bbs: Vec<BBox> = prep.iter().map(|g| g.bbox.expanded(tol)).collect();
@@ -767,7 +771,7 @@ fn build_edges(curves: &[(EntityId, Curve2)], own: usize, boxes: &[BBox], tol: f
                 xs
             }
         };
-        let xs = if i < own && j >= own { drop_overlap_crossings(&curves[i].1, &curves[j].1, xs) } else { xs };
+        let xs = if i < own && j >= own { drop_overlap_crossings(&curves[i].1, &curves[j].1, xs, arcs) } else { xs };
         for (t1, t2) in xs {
             splits[i].push(t1);
             splits[j].push(t2);
@@ -866,9 +870,12 @@ fn build_edges(curves: &[(EntityId, Curve2)], own: usize, boxes: &[BBox], tol: f
         let edge = Edge { curve: i, t0, t1, v0, v1, snapped: false, dir_t: (dir_t0, t1) };
         // A sketch curve over an imprinted face edge of another kind: the face's edge keeps the piece (live a04711 Sketch
         // 1: arc 20 on the face's ellipse from vertex II for 1.71 mm, extruded as the ellipse's own face). Over one of its
-        // own kind the sketch curve keeps it (c2-sm-jog-panel Sketch 2's rectangle on the panel's edge).
+        // own kind the sketch curve keeps it (c2-sm-jog-panel Sketch 2's rectangle on the panel's edge), but not over a
+        // circular one (live c2-impeller-loft's Sketch Stroemungskanal: its R32.5 circle over the face's four arcs, the
+        // ring's outer side four pieces).
         if let Some(&(_, at)) = mids.iter().find(|(m, _)| (*m - mid).length() <= tol * 100.0) {
-            if i >= own && edges[at].curve < own && curve_kind(&curves[i].1) != curve_kind(&curves[edges[at].curve].1) {
+            let circular = arcs && matches!(curves[i].1, Curve2::Circle { .. } | Curve2::Arc { .. });
+            if i >= own && edges[at].curve < own && (circular || curve_kind(&curves[i].1) != curve_kind(&curves[edges[at].curve].1)) {
                 edges[at] = edge;
             }
             continue;
@@ -890,7 +897,7 @@ struct Arrangement {
 }
 
 impl Arrangement {
-    fn new(sk: &Sketch, extra: &[(EntityId, Curve2)]) -> Arrangement {
+    fn new(sk: &Sketch, extra: &[(EntityId, Curve2)], arcs: bool) -> Arrangement {
         let mut curves = sketch_curves(sk);
         let own = curves.len();
         curves.extend_from_slice(extra);
@@ -898,7 +905,7 @@ impl Arrangement {
         let boxes: Vec<BBox> = curves.iter().map(|(_, c)| c.bbox()).collect();
         let tol = tolerance(&boxes);
         let reach = use_reach(sk, &curves);
-        let (edges, verts) = build_edges(&curves, own, &boxes, tol, &reach);
+        let (edges, verts) = build_edges(&curves, own, &boxes, tol, &reach, arcs);
         let sizes = boxes.iter().map(|b| b.size().max_element()).collect();
         Arrangement { curves, sizes, edges, verts }
     }
@@ -1188,13 +1195,14 @@ impl Sketch {
     /// All bounded regions formed by non-construction curves (including
     /// areas created by overlapping / intersecting curves), sorted by id.
     pub fn regions(&self) -> Vec<Region> {
-        Arrangement::new(self, &[]).regions()
+        Arrangement::new(self, &[], true).regions()
     }
 
     /// [`Sketch::regions`] with `extra` curves among the sketch's (a face's edges imprinted on a sketch on it); their
-    /// ids must not be the sketch's.
-    pub fn regions_with(&self, extra: &[(EntityId, Curve2)]) -> Vec<Region> {
-        Arrangement::new(self, extra).regions()
+    /// ids must not be the sketch's. `arcs`: a face's circular edge keeps its piece of a sketch curve lying on it and
+    /// splits it where it ends, as live (a studio saved before keeps the sketch curve's).
+    pub fn regions_with(&self, extra: &[(EntityId, Curve2)], arcs: bool) -> Vec<Region> {
+        Arrangement::new(self, extra, arcs).regions()
     }
 
     /// Connected chains of non-construction curves (split where more than two
@@ -1480,10 +1488,10 @@ mod tests {
     fn imprint_crossings_inside_an_overlap_are_dropped() {
         let circle = Curve2::Circle { center: DVec2::ZERO, radius: 1.0 };
         let on = |r: f64| Curve2::Nurbs(Nurbs::interpolate(&(0..=60).map(|k| DVec2::from_angle(-0.5 + 3.0 * k as f64 / 60.0) * r).collect::<Vec<_>>()).unwrap());
-        let xs: Vec<(f64, f64)> = [1.3, 0.1, 0.9, 1.9, 0.5].iter().map(|&t| (t, 0.0)).collect();
-        let kept: Vec<f64> = drop_overlap_crossings(&circle, &on(1.0), xs.clone()).iter().map(|x| x.0).collect();
+        let xs: Vec<(f64, f64)> = [1.3, 0.1, 0.9, 1.9, 0.5].iter().map(|&t| (t, 0.5)).collect();
+        let kept: Vec<f64> = drop_overlap_crossings(&circle, &on(1.0), xs.clone(), true).iter().map(|x| x.0).collect();
         assert_eq!(kept, [0.1, 1.9], "{kept:?}");
-        assert_eq!(drop_overlap_crossings(&circle, &on(1.001), xs).len(), 5);
+        assert_eq!(drop_overlap_crossings(&circle, &on(1.001), xs, true).len(), 5);
     }
 
     /// A spline segment's area term (Gauss-Legendre per knot span) equals

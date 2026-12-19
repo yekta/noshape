@@ -157,6 +157,32 @@ impl Drop for LegacyStubJoints {
 }
 
 thread_local! {
+    static LEGACY_IMPRINT_ARCS: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// Whether a sketch curve keeps its pieces over a face's circular edges imprinted on it on this thread
+/// ([`crate::partstudio::PartStudio::legacy_imprint_arcs`]).
+pub fn legacy_imprint_arcs() -> bool {
+    LEGACY_IMPRINT_ARCS.with(|c| c.get())
+}
+
+/// [`legacy_imprint_arcs`] as a studio saved before asks while it regenerates on this thread; the setting before comes
+/// back when dropped.
+pub struct LegacyImprintArcs(bool);
+
+impl LegacyImprintArcs {
+    pub fn set(on: bool) -> Self {
+        Self(LEGACY_IMPRINT_ARCS.with(|c| c.replace(on)))
+    }
+}
+
+impl Drop for LegacyImprintArcs {
+    fn drop(&mut self) {
+        LEGACY_IMPRINT_ARCS.with(|c| c.set(self.0));
+    }
+}
+
+thread_local! {
     /// Core features (Extrude, Fillet, ...) run natively; [`set_std_route`]
     /// makes std run them instead, the oracle the native ones are tested
     /// against (tests/std_oracle.rs). Per thread (a regeneration evaluates its

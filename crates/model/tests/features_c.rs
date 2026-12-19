@@ -8416,3 +8416,61 @@ fn a_face_moved_out_over_the_parts_own_material_fills_it() {
         assert_eq!(r.context.bodies[0].shape.faces().len(), faces, "{name}");
     }
 }
+
+/// A sketch's arc on a face's arc of one circle joins it, one side face (live c2-fan-blade-sweep's Sketch 5; only two of
+/// the face's arcs meeting keep a side each, c2-impeller-loft's tube). A disc R10 with a strip y 0..2 mm added (its top
+/// face's circle in two arcs, meeting the strip at (10, 0)), a circle R10 sketched on that face and extruded 5 mm: the
+/// face's two arcs and the sketch's two pieces across the strip, one side; that body's top face extruded 5 mm, one side
+/// again. Saved before (ScopeRule < 23), the same.
+#[test]
+fn a_sketch_arc_on_a_faces_arc_of_its_circle_joins_it() {
+    let mut s = Studio::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    sk.add_circle(DVec2::ZERO, mm(10.0));
+    let sid = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+    let region = s.region(sid);
+    s.add("extrude", move |p| {
+        p.set("entities", q(region));
+        p.set("depth", expr("10 mm"));
+    });
+    let mut sk = noshape_sketch::Sketch::new();
+    polyline(&mut sk, &[(-20.0, 0.0), (20.0, 0.0), (20.0, 2.0), (-20.0, 2.0)], true);
+    let sid = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+    let region = s.region(sid);
+    s.add("extrude", move |p| {
+        p.set("entities", q(region));
+        p.set("depth", expr("10 mm"));
+        p.set("operationType", ParamValue::Enum("ADD".into()));
+        p.set("defaultScope", ParamValue::Bool(true));
+    });
+    let r = s.ok();
+    let top = face_nearest(&r, 0, DVec3::new(0.0, mm(-5.0), mm(10.0)));
+    let mut sk = noshape_sketch::Sketch::new();
+    sk.add_circle(DVec2::ZERO, mm(10.0));
+    let sid = s.sketch(top, sk);
+    let region = s.region(sid);
+    s.add("extrude", move |p| {
+        p.set("entities", q(region));
+        p.set("depth", expr("5 mm"));
+    });
+    let r = s.ok();
+    let faces = |r: &RegenResult, bi: usize| {
+        let b = &r.context.bodies[bi];
+        let shown = b.shape.shown_topology().unwrap().faces_joined.iter().collect::<std::collections::BTreeSet<_>>().len();
+        let names = b.faces.iter().map(|n| format!("{n:?}")).collect::<std::collections::BTreeSet<_>>().len();
+        (shown, names)
+    };
+    assert_eq!(faces(&r, 1), (3, 3), "the sketched disc");
+    let cap = face_nearest(&r, 1, DVec3::new(0.0, mm(-5.0), mm(15.0)));
+    s.add("extrude", move |p| {
+        p.set("entities", q(cap));
+        p.set("depth", expr("5 mm"));
+    });
+    let r = s.ok();
+    assert_eq!(faces(&r, 2), (3, 3), "its top face");
+    // A studio saved before keeps its faces, so later features find what they found.
+    s.ps.legacy_imprint_arcs = true;
+    s.reg = Regenerator::new();
+    let r = s.ok();
+    assert_eq!((faces(&r, 1), faces(&r, 2)), ((3, 3), (3, 3)), "saved before");
+}

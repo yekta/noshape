@@ -3,6 +3,7 @@
 #include <Geom2d_TrimmedCurve.hxx>
 #include <Geom_BSplineSurface.hxx>
 #include <numeric>
+#include <cstdlib>
 #include "internal.hpp"
 #include <BRepLib.hxx>
 #include <BRepBuilderAPI_MakeVertex.hxx>
@@ -1116,6 +1117,10 @@ rust::Vec<uint8_t> shown_topology(const OcShape& s)
       const TopoDS_Edge& e  = TopoDS::Edge(em(i));
       const TopoDS_Face& fa = TopoDS::Face(fm((int)two[0] + 1));
       const TopoDS_Face& fb = TopoDS::Face(fm((int)two[1] + 1));
+      // (Not an edge every unify keeps, though OCCT's seam lies there: c2-impeller-loft's Extrude impellerraum, its sides
+      // of the face's two R32.5 arcs that meet on the tube's seam, two faces in live.)
+      if (kept_edge(e))
+        continue;
       // An edge carrying seams on across a wall (both its ends where other faces' seams end, its faces meeting smoothly
       // along it: a thickened sheet's side wall, cut where the sheet's seam was): one face in live, Parasolid has no seam
       // to cut it (c2-surf-workshop-cpcurves' Thicken 1, Part 3 5/8/4).

@@ -1185,6 +1185,23 @@ fn a_mirrored_copy_shows_its_originals_faces() {
     assert_eq!(shown(&m), original, "raw faces {raw}, shown in the original {original}");
 }
 
+/// A kept edge on a cylinder's seam keeps the faces it parts, though OCCT's seam lies there (c2-impeller-loft's Extrude
+/// impellerraum: two imprinted R32.5 arcs meet on the tube's seam, their side faces two in live).
+#[test]
+fn a_kept_edge_on_a_seam_parts_the_faces_it_bounds() {
+    let shown = |s: &Shape| s.shown_topology().unwrap().faces_joined.iter().enumerate().filter(|(i, j)| *i == **j).count();
+    // (Two of the part: a shape's shown topology is worked out once.)
+    let part = || {
+        let cyl = make_cylinder(&Plane::xy(), 10.0, 20.0, 2.0 * PI).unwrap();
+        let cutter = make_box_corners(DVec3::new(-20.0, -20.0, -1.0), DVec3::new(-5.0, 20.0, 21.0)).unwrap();
+        boolean(BooleanOp::Cut, &[cyl], &[cutter], &BooleanOptions::default()).unwrap().shape
+    };
+    let (plain, kept) = (part(), part());
+    let seam = make_line(DVec3::new(10.0, 0.0, 0.0), DVec3::new(10.0, 0.0, 20.0)).unwrap();
+    assert_eq!(mark_kept_edges(&kept, &[seam], false).unwrap(), 1);
+    assert_eq!(shown(&kept), shown(&plain) + 1);
+}
+
 /// Faces split at a seam whose curves on them are straight B-splines (a projection's, not lines) show as one face, as
 /// with lines (c2-fan-blade-sweep's Boolean 2: the right bolt's offset hole wall showed a face more than the left's).
 #[test]

@@ -353,6 +353,54 @@ fn one_side(profile: &k::Shape, dir: DVec3, end: End, draft: f64) -> FResult<k::
     })
 }
 
+/// An edge's ends.
+type Ends = (DVec3, DVec3);
+/// A circle's center, axis and radius.
+type CircleOf = (DVec3, DVec3, f64);
+
+/// The side edges where two of a face's edges on one circle meet (imprinted on the sketch, or a picked face's), kept
+/// by every later unify and shown: live holds a face's edges as curves of their own, one side face each, also where
+/// OCCT's cylinder has its seam (c2-impeller-loft: Extrude impellerraum's sides of the four R32.5 arcs imprinted,
+/// Extrude 6's of its cap's arcs).
+fn keep_face_edge_seams(profile: &k::Shape, sources: &[Source], shape: &k::Shape, dir: DVec3) {
+    if crate::regen::std_route::legacy_imprint_arcs() {
+        return;
+    }
+    let imprinted = |s: &Source| matches!(s, Source::Sketch { entity, .. } if super::sketch::is_imprint_entity(*entity));
+    let circle = |e: &k::Shape| match e.edge_curve() {
+        Ok(k::Curve::Circle { center, axis, radius, .. }) => Some((center, axis, radius)),
+        _ => None,
+    };
+    let edges: Vec<(Ends, &Source, Option<CircleOf>)> = profile.edges().iter().zip(sources).filter_map(|(e, s)| e.endpoints().ok().map(|x| (x, s, circle(e)))).collect();
+    let near = |a: DVec3, b: DVec3| a.distance(b) < 1e-9;
+    let one_circle = |x: Option<CircleOf>, y: Option<CircleOf>| {
+        x.zip(y).is_some_and(|((c, a, r), (d, b, q))| near(c, d) && (r - q).abs() < 1e-9 && a.cross(b).length() < 1e-9)
+    };
+    // Where another of the face's edges goes on along its circle (not a closed edge's own ends, nor where a sketch
+    // curve does: the profile joins those, live one face, c2-fan-blade-sweep's Sketch 5; motor-mount-jack's Extrude 3).
+    let face_edge = |s: &Source| imprinted(s) || matches!(s, Source::Topo(_));
+    let all = &edges;
+    let ends: Vec<DVec3> = all
+        .iter()
+        .filter(|x| face_edge(x.1))
+        .flat_map(|&((a, b), s, c)| {
+            [a, b].into_iter().filter(move |&q| all.iter().any(|&((u, v), t, d)| t != s && face_edge(t) && (near(q, u) || near(q, v)) && one_circle(c, d)))
+        })
+        .collect();
+    if ends.is_empty() {
+        return;
+    }
+    let at_end = |q: DVec3| ends.iter().any(|e| near(*e, q));
+    let seams: Vec<k::Shape> = shape
+        .edges()
+        .into_iter()
+        .filter(|e| e.endpoints().is_ok_and(|(a, b)| (b - a).cross(dir).length() <= 1e-9 * (b - a).length() && (at_end(a) || at_end(b))))
+        .collect();
+    if !seams.is_empty() {
+        let _ = k::mark_kept_edges(shape, &seams, false);
+    }
+}
+
 /// Extrude one profile with every end condition; returns the named tool.
 ///
 /// Two-sided extrusions with two blind ends are one prism. When either end
@@ -393,7 +441,10 @@ fn extrude_profile(ev: &EvalCtx, p: &Profile, dir: DVec3) -> FResult<NamedShape>
     if let ("UP_TO_NEXT", End::UpTo(t)) = (bound.as_str(), &end) {
         next_meets_all(ev, &profile, dir, t)?;
     }
-    let named = |res: k::OpResult| NamedShape::new(res.shape.clone(), sweep_names(ev, p, &res, true, true));
+    let named = |res: k::OpResult| {
+        keep_face_edge_seams(&profile, &p.edge_sources, &res.shape, dir);
+        NamedShape::new(res.shape.clone(), sweep_names(ev, p, &res, true, true))
+    };
     // (A cut's or intersect's only: a New or Add body keeps its whole length.)
     let cuts = matches!(ev.seed_op.as_deref().unwrap_or(ev.enum_("operationType")), "REMOVE" | "INTERSECT");
     let end = match end {

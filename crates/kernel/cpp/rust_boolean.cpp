@@ -671,8 +671,13 @@ const char* to_body(const OcShape& s, BrepBody& b, double& max_tol)
     // B-spline within 1e-7 of it over the face's parameters (the same parameters, so its curves on it stay).)
     if (const occ::handle<Geom_OffsetSurface> off = occ::down_cast<Geom_OffsetSurface>(surf))
     {
-      if (const occ::handle<Geom_Surface> eq = off->Surface(); !eq.IsNull())
+      if (occ::handle<Geom_Surface> eq = off->Surface(); !eq.IsNull())
+      {
+        // (Its equivalent may be trimmed: Move face's offset of a face on an extrusion, a trimmed extrusion.)
+        while (const occ::handle<Geom_RectangularTrimmedSurface> tr = occ::down_cast<Geom_RectangularTrimmedSurface>(eq))
+          eq = tr->BasisSurface();
         surf = eq;
+      }
       else if (const occ::handle<Geom_BSplineSurface> fit = offset_as_bspline(off, f); !fit.IsNull())
         surf = fit;
     }

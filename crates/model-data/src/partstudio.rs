@@ -205,13 +205,15 @@ impl Feature {
 /// moved in the face's frame moved with it ([`PartStudio::legacy_moved_face_frames`]); 19, a revolved face's axis
 /// connectors against the revolve's axis as drawn ([`PartStudio::legacy_revolve_axes`]); 20, a Subtract's tool faces left
 /// in its targets named by the Boolean ([`PartStudio::legacy_cut_face_names`]); 21, a mate connector without an owner
-/// refused; 22, a revolve's edges running as live's ([`PartStudio::legacy_revolve_edge_directions`]); 0, older studios.
+/// refused; 22, a revolve's edges running as live's ([`PartStudio::legacy_revolve_edge_directions`]); 23, a face's
+/// circular edges imprinted on a sketch keeping their pieces of its curves ([`PartStudio::legacy_imprint_arcs`]); 0,
+/// older studios.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ScopeRule(pub u8);
 
 impl Default for ScopeRule {
     fn default() -> Self {
-        ScopeRule(22)
+        ScopeRule(23)
     }
 }
 
@@ -498,6 +500,11 @@ pub struct PartStudio {
     /// the kernel built them): edge parameters on them keep their places.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub legacy_revolve_edge_directions: bool,
+    /// Saved with features before a face's circular edges imprinted on a sketch kept their pieces of a sketch curve
+    /// lying on them, one side face each (ScopeRule < 23: the sketch curve's, c2-impeller-loft's tube one outer
+    /// face): later features find the faces they found.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub legacy_imprint_arcs: bool,
     /// Rollback bar position: number of features evaluated (None = all).
     #[serde(default)]
     pub rollback: Option<usize>,
@@ -753,6 +760,9 @@ impl PartStudio {
         }
         if self.scope_rule.0 < 22 && self.features.iter().any(|f| f.type_id == "revolve") {
             self.legacy_revolve_edge_directions = true;
+        }
+        if self.scope_rule.0 < 23 && !self.features.is_empty() {
+            self.legacy_imprint_arcs = true;
         }
         self.scope_rule = ScopeRule::default();
     }

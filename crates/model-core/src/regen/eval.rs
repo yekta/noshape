@@ -1976,6 +1976,8 @@ pub fn region_profile_with(s: &SketchResult, region: &noshape_sketch::regions::R
         // The entity each `out` segment ends with (a merged line's last).
         let mut last: Vec<u32> = Vec::new();
         let legacy = noshape_kernel::legacy_topology();
+        let own_arcs = !super::std_route::legacy_imprint_arcs();
+        let imprinted = |e: u32| own_arcs && crate::regen::features::sketch::is_imprint_entity(e);
         // Where two lines meet, no other curve of the sketch touches, but the lines between regions united into this one
         // and lines over them (live qa5 SF2: two squares drawn side by side extrude to 6 faces).
         let joined: Vec<noshape_sketch::Curve2> = region.joined.iter().filter_map(|&j| s.sketch.curve(j)).collect();
@@ -2004,9 +2006,12 @@ pub fn region_profile_with(s: &SketchResult, region: &noshape_sketch::regions::R
             // (Arcs of other entities on one circle too, whatever else of the sketch meets them at the joint: live joins
             // three arcs of a circle and a line ending at one joint into one side face; c2-fan-blade-sweep's "klammer",
             // two R13 fillets that ate the side between them, one half cylinder.)
-            let other_arc = matches!(seg, P::Arc { .. }) && join_arcs && !legacy;
+            // (Not two imprinted face edges': live's sketch holds those as curves of their own, one side face each:
+            // c2-impeller-loft's Extrude impellerraum, the tube's four arcs of R32.5. A sketch arc on one joins it:
+            // c2-fan-blade-sweep's Sketch 5.)
+            let other_arc = |e0: u32| matches!(seg, P::Arc { .. }) && join_arcs && !legacy && !(imprinted(e0) && imprinted(src.entity.0));
             if let (Some((P::Arc { center: c0, radius: r0, start_angle: s0, end_angle: e0, ccw: w0 }, e_prev)), P::Arc { center, radius, end_angle, ccw, .. }) = (out.last_mut(), seg)
-                && (*e_prev == src.entity.0 || other_arc)
+                && (*e_prev == src.entity.0 || other_arc(*e_prev))
                 && (*c0 - *center).length() < 1e-12
                 && (*r0 - *radius).abs() < 1e-12
                 && *w0 == *ccw
@@ -2050,7 +2055,7 @@ pub fn region_profile_with(s: &SketchResult, region: &noshape_sketch::regions::R
         if out.len() > 2
             && !legacy
             && let (Some((P::Arc { center: lc, radius: lr, start_angle: ls, end_angle: le, ccw: lw }, le_id)), Some((P::Arc { center: fc, radius: fr, start_angle: fs, end_angle: fe, ccw: fw }, fe_id))) = (out.last(), out.first())
-            && (le_id == fe_id || join_arcs)
+            && (le_id == fe_id || join_arcs && !(imprinted(*le_id) && imprinted(*fe_id)))
             && (*lc - *fc).length() < 1e-12
             && (*lr - *fr).abs() < 1e-12
             && lw == fw

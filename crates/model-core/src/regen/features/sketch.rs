@@ -412,7 +412,7 @@ fn imprint(ev: &EvalCtx, frame: &crate::display::PlaneFrame, sk: &noshape_sketch
     // c2-duct-multipart's Sketch 5 triangles between a dangling line, a diagonal and the face's edge), and a hole's
     // inside, closed by the face's edges alone (live: asm-robotic-arm's Sketch 3 on a frame's face: JPC inside JPG).
     let (mut regions, mut imprinted) = (Vec::new(), Vec::new());
-    for r in sk.regions_with(&extra) {
+    for r in sk.regions_with(&extra, !crate::regen::std_route::legacy_imprint_arcs()) {
         let inside = ids.contains(&r.id) || {
             let p = r.interior_point();
             own.iter().zip(&boxes).zip(&testers).any(|((o, b), t)| b.contains(p) && t.get_or_init(|| o.tester()).contains(p))

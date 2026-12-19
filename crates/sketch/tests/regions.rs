@@ -455,11 +455,35 @@ fn an_imprinted_face_edge_of_another_kind_keeps_the_piece_a_sketch_curve_shares(
     let circle = sk.add_circle(v(0.0, 0.0), 0.01);
     let face = EntityId(1 << 30);
     let quarter = Curve2::EllipticalArc { center: v(0.0, 0.0), major: v(0.01, 0.0), minor: 0.01, start_param: 0.0, end_param: PI / 2.0 };
-    let regions = sk.regions_with(&[(face, quarter)]);
+    let regions = sk.regions_with(&[(face, quarter)], true);
     assert_eq!(regions.len(), 1);
     let r = &regions[0];
     let on = |id: EntityId| r.id.boundary.iter().filter(|s| s.entity == id).count();
     assert_eq!((on(face), on(circle)), (1, 1), "the first quarter is the face's edge, the rest the circle: {:?}", r.id);
+}
+
+/// Live c2-impeller-loft's Sketch Stroemungskanal: a sketch circle over a face's circular edge in four arcs leaves the
+/// face's arcs bounding the region, one piece each (Extrude impellerraum's ring: four outer side faces).
+#[test]
+fn a_sketch_circle_over_a_faces_arcs_of_its_circle_keeps_each_arc() {
+    let mut sk = Sketch::new();
+    let circle = sk.add_circle(v(0.0, 0.0), 0.01);
+    let faces: Vec<(EntityId, Curve2)> = (0..4)
+        .map(|k| (EntityId((1 << 30) + k), Curve2::Arc { center: v(0.0, 0.0), radius: 0.01, start_angle: 0.3 + k as f64 * PI / 2.0, end_angle: 0.3 + (k + 1) as f64 * PI / 2.0 }))
+        .collect();
+    let regions = sk.regions_with(&faces, true);
+    assert_eq!(regions.len(), 1);
+    let r = &regions[0];
+    let on = |id: EntityId| r.id.boundary.iter().filter(|s| s.entity == id).count();
+    assert_eq!(faces.iter().map(|(id, _)| on(*id)).collect::<Vec<_>>(), [1, 1, 1, 1], "{:?}", r.id);
+    assert_eq!(on(circle), 0, "{:?}", r.id);
+    // A studio saved before keeps the circle's.
+    let regions = sk.regions_with(&faces, false);
+    assert_eq!(regions.len(), 1);
+    let r = &regions[0];
+    let on = |id: EntityId| r.id.boundary.iter().filter(|s| s.entity == id).count();
+    assert_eq!(faces.iter().map(|(id, _)| on(*id)).collect::<Vec<_>>(), [0, 0, 0, 0], "{:?}", r.id);
+    assert_eq!(on(circle), 1, "{:?}", r.id);
 }
 
 /// c2-sm-jog-panel Sketch 2: a sketch line over a straight face edge keeps the piece they share, so Extrude 1 finds
@@ -469,7 +493,7 @@ fn a_sketch_line_keeps_the_piece_it_shares_with_a_face_line() {
     let mut sk = Sketch::new();
     let sides = rect(&mut sk, 0.0, 0.0, 0.04, 0.03);
     let face = EntityId(1 << 30);
-    let regions = sk.regions_with(&[(face, Curve2::Line { a: v(-0.01, 0.0), b: v(0.02, 0.0) })]);
+    let regions = sk.regions_with(&[(face, Curve2::Line { a: v(-0.01, 0.0), b: v(0.02, 0.0) })], true);
     assert_eq!(regions.len(), 1);
     let r = &regions[0];
     let on = |id: EntityId| r.id.boundary.iter().filter(|s| s.entity == id).count();
@@ -484,7 +508,7 @@ fn an_imprinted_face_edges_piece_under_a_micron_is_a_vertex() {
     let mut sk = Sketch::new();
     let sides = rect(&mut sk, 0.0, 0.0, 0.04, 0.03);
     let face = EntityId(1 << 30);
-    let regions = sk.regions_with(&[(face, Curve2::Line { a: v(-0.01, (0.01 + 0.7e-6) / 700.0), b: v(0.02, -(0.02 - 0.7e-6) / 700.0) })]);
+    let regions = sk.regions_with(&[(face, Curve2::Line { a: v(-0.01, (0.01 + 0.7e-6) / 700.0), b: v(0.02, -(0.02 - 0.7e-6) / 700.0) })], true);
     assert_eq!(regions.len(), 1);
     let r = &regions[0];
     let on = |id: EntityId| r.id.boundary.iter().filter(|s| s.entity == id).count();
