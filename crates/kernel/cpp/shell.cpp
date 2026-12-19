@@ -6371,18 +6371,77 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       BRepAdaptor_Curve c(TopoDS::Edge(edges(tp)));
       if (c.GetType() == GeomAbs_Circle)
       {
-        // Faces tangent along a circle: their offsets meet along the circle moved along the normals, in its plane.
+        // Faces tangent along a circle: their offsets meet along the circle moved along the normals, in its plane
+        // moved with it (26e07a19's torus on a plane at its top: moved along the axis, a tangency left in the old one).
         const gp_Circ     ci = c.Circle();
         quad::Surf        pl;
         pl.kind               = GeomAbs_Plane;
         pl.n                  = ci.Axis().Direction().XYZ();
-        pl.c                  = pl.n.Dot(ci.Location().XYZ());
+        pl.c                  = pl.n.Dot(V.XYZ() - n_at(a) * t);
         const quad::Surf* s3[3] = {&sf[(size_t)a], &sf[(size_t)third], &pl};
         x = V.XYZ() - n_at(a) * t - n_at(third) * (third >= 0 && kept[(size_t)third] ? t : 0.0);
-        if (third < 0 || !quad::solve3(s3, x, size))
+        // (Where the third's offset touches the circle's (26e07a19's plane at the circle's extreme point, a double root
+        // solve3's Jacobian is singular at): Newton in the angle on the offset circle itself.)
+        auto on_circle = [&]() {
+          const gp_XYZ ax = ci.Axis().Direction().XYZ(), p0 = V.XYZ() - n_at(a) * t;
+          const gp_XYZ o  = ci.Location().XYZ() + ax * ax.Dot(p0 - ci.Location().XYZ());
+          const double R  = (p0 - o).Modulus();
+          if (R < 1e-9 * size)
+            return false;
+          const gp_XYZ u = (p0 - o) / R, w = ax.Crossed(u);
+          auto         at = [&](double th) { return o + u * (R * std::cos(th)) + w * (R * std::sin(th)); };
+          auto         f  = [&](double th) { return quad::eval(sf[(size_t)third], at(th)); };
+          double       th = 0;
+          for (int it = 0; it < 80; ++it)
+          {
+            const double v = f(th);
+            if (std::abs(v) < 1e-13 * size)
+            {
+              x = at(th);
+              return true;
+            }
+            const double h = 1e-7, d = (f(th + h) - f(th - h)) / (2 * h);
+            if (std::abs(d) < 1e-15 * size)
+              break;
+            th -= v / d;
+          }
+          return false;
+        };
+        if (third < 0 || (!quad::solve3(s3, x, size) && !on_circle()))
         {
           if (std::getenv("X_SLAB_LIST"))
             std::fprintf(stderr, "X tangent circle corner at %.4f %.4f %.4f mm: a %d (type %d kept %d) third %d (type %d kept %d), r %.4f mm, start %.4f %.4f %.4f\n", V.X() * 1e3, V.Y() * 1e3, V.Z() * 1e3, a, (int)sf[(size_t)a].kind, (int)kept[(size_t)a], third, third >= 0 ? (int)sf[(size_t)third].kind : -1, third >= 0 ? (int)kept[(size_t)third] : -1, ci.Radius() * 1e3, x.X() * 1e3, x.Y() * 1e3, x.Z() * 1e3);
+          if (std::getenv("X_SLAB_LIST") && third >= 0)
+          {
+            const gp_XYZ ax = ci.Axis().Direction().XYZ(), C = ci.Location().XYZ(), na = n_at(a), n3 = n_at(third);
+            const gp_XYZ p0 = V.XYZ() - na * t, o = C + ax * ax.Dot(p0 - C);
+            const double R = (p0 - o).Modulus();
+            const gp_XYZ u = (p0 - o) / R, w = ax.Crossed(u);
+            double       mn = 1e300, mth = 0;
+            for (int k = 0; k < 3600; ++k)
+            {
+              const double th = k * M_PI / 1800, v = std::abs(quad::eval(sf[(size_t)third], o + u * (R * std::cos(th)) + w * (R * std::sin(th))));
+              if (v < mn)
+                mn = v, mth = th;
+            }
+            std::fprintf(stderr, "X circle C %.4f %.4f %.4f ax %.3f %.3f %.3f na %.3f %.3f %.3f n3 %.3f %.3f %.3f; offset circle o %.4f %.4f %.4f R %.4f; third n %.3f %.3f %.3f c %.4f; f at p0 %.3e, min |f| %.3e at %.1f deg; tp %d\n", C.X() * 1e3, C.Y() * 1e3, C.Z() * 1e3, ax.X(), ax.Y(), ax.Z(), na.X(), na.Y(), na.Z(), n3.X(), n3.Y(), n3.Z(), o.X() * 1e3, o.Y() * 1e3, o.Z() * 1e3, R * 1e3, sf[(size_t)third].n.X(), sf[(size_t)third].n.Y(), sf[(size_t)third].n.Z(), sf[(size_t)third].c * 1e3, quad::eval(sf[(size_t)third], p0), mn, mth * 180 / M_PI, tp);
+            for (int f : fs)
+            {
+              const gp_XYZ nf = n_at(f);
+              std::fprintf(stderr, "X   face %d kind %d kept %d n %.3f %.3f %.3f\n", f, (int)sf[(size_t)f].kind, (int)kept[(size_t)f], nf.X(), nf.Y(), nf.Z());
+            }
+            for (int e : es)
+            {
+              BRepAdaptor_Curve ce(TopoDS::Edge(edges(e)));
+              const gp_Pnt      q0 = ce.Value(ce.FirstParameter()), q1 = ce.Value(ce.LastParameter());
+              std::fprintf(stderr, "X   edge %d type %d from %.3f %.3f %.3f to %.3f %.3f %.3f\n", e, (int)ce.GetType(), q0.X() * 1e3, q0.Y() * 1e3, q0.Z() * 1e3, q1.X() * 1e3, q1.Y() * 1e3, q1.Z() * 1e3);
+            }
+            if (sf[(size_t)a].kind == GeomAbs_Torus)
+            {
+              const gp_Torus to = BRepAdaptor_Surface(TopoDS::Face(faces(a))).Torus();
+              std::fprintf(stderr, "X   torus at %.3f %.3f %.3f ax %.3f %.3f %.3f R %.3f r %.3f\n", to.Location().X() * 1e3, to.Location().Y() * 1e3, to.Location().Z() * 1e3, to.Axis().Direction().X(), to.Axis().Direction().Y(), to.Axis().Direction().Z(), to.MajorRadius() * 1e3, to.MinorRadius() * 1e3);
+            }
+          }
           return "a tangent circle's corner not found";
         }
       }
