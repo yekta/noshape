@@ -554,6 +554,87 @@ fn patch_points(ns: &FreeSurface, pa: &Patch) -> Vec<DVec3> {
     (0..25).map(|k| grid[(k % 5) * 5 + k / 5]).collect()
 }
 
+/// The real roots in [lo, hi] of the polynomial with coefficients `c` (lowest first): its derivative's roots split
+/// the range into pieces it is monotone on, each bisected where it changes sign.
+fn poly_roots(c: &[f64], lo: f64, hi: f64) -> Vec<f64> {
+    let at = |t: f64| c.iter().rev().fold(0.0, |a, &k| a * t + k);
+    if c.len() <= 2 {
+        return match c {
+            [k0, k1] if *k1 != 0.0 => Some(-k0 / k1).filter(|t| (lo..=hi).contains(t)).into_iter().collect(),
+            _ => Vec::new(),
+        };
+    }
+    let d: Vec<f64> = c.iter().enumerate().skip(1).map(|(i, &k)| k * i as f64).collect();
+    let mut ends = vec![lo];
+    ends.extend(poly_roots(&d, lo, hi));
+    ends.push(hi);
+    let mut out: Vec<f64> = Vec::new();
+    for w in ends.windows(2) {
+        let (mut a, mut b) = (w[0], w[1]);
+        let (fa, fb) = (at(a), at(b));
+        if fa == 0.0 {
+            if out.last().is_none_or(|&x| x != a) {
+                out.push(a);
+            }
+            continue;
+        }
+        if fa.signum() == fb.signum() {
+            continue;
+        }
+        for _ in 0..200 {
+            let m = 0.5 * (a + b);
+            if m <= a || m >= b {
+                break;
+            }
+            if at(m).signum() == fa.signum() {
+                a = m;
+            } else {
+                b = m;
+            }
+        }
+        out.push(0.5 * (a + b));
+    }
+    if at(hi) == 0.0 && out.last().is_none_or(|&x| x != hi) {
+        out.push(hi);
+    }
+    out
+}
+
+/// Where the ray `p + t r` (r a unit vector) crosses a torus, exactly: the roots of its quartic, each with its (u, v)
+/// (a point 10 um off a torus slab, its rays nearly along it: 26e07a19's ring's bore taken as inside by the patches').
+pub(super) fn torus_ray_hits(&(o, x, y, z, major, minor): &(DVec3, DVec3, DVec3, DVec3, f64, f64), uv: [f64; 4], p: DVec3, r: DVec3) -> Vec<(DVec2, f64)> {
+    // (In the torus's frame, scaled by its outer radius: (|q|^2 + R^2 - r^2)^2 = 4 R^2 (qx^2 + qy^2).)
+    let s = major.abs() + minor.abs();
+    let (w, d) = (p - o, r);
+    let (w, d) = (DVec3::new(w.dot(x), w.dot(y), w.dot(z)) / s, DVec3::new(d.dot(x), d.dot(y), d.dot(z)));
+    let (rr, mr) = (major / s, minor / s);
+    let b = w.dot(d);
+    let c0 = w.length_squared() + rr * rr - mr * mr;
+    let (e2, e1, e0) = (d.x * d.x + d.y * d.y, 2.0 * (w.x * d.x + w.y * d.y), w.x * w.x + w.y * w.y);
+    let k = 4.0 * rr * rr;
+    let c = [c0 * c0 - k * e0, 4.0 * b * c0 - k * e1, 4.0 * b * b + 2.0 * c0 - k * e2, 4.0 * b, 1.0];
+    // (Only within its bounding sphere.)
+    let disc = b * b - (w.length_squared() - 1.0) * 1.0000001;
+    if disc < 0.0 {
+        return Vec::new();
+    }
+    let (t0, t1) = (-b - disc.sqrt(), -b + disc.sqrt());
+    poly_roots(&c, t0, t1)
+        .into_iter()
+        .map(|t| {
+            let q = w + d * t;
+            // (Each angle the turn nearest the middle of the face's.)
+            let near = |a: f64, lo: f64, hi: f64| {
+                let m = 0.5 * (lo + hi);
+                m + (a - m + PI).rem_euclid(TAU) - PI
+            };
+            let u = near(q.y.atan2(q.x), uv[0], uv[1]);
+            let v = near((q.z / mr).atan2((q.x.hypot(q.y) - rr) / mr), uv[2], uv[3]);
+            (DVec2::new(u, v), t * s)
+        })
+        .collect()
+}
+
 /// Where the ray `p + t r` crosses a NURBS surface: from the middle of each of its patches whose box the ray
 /// passes, Newton's method on (u, v, t); each hit's (u, v) and t (distinct ones).
 pub(super) fn ray_hits(ns: &FreeSurface, patches: &Patches, uv: [f64; 4], p: DVec3, r: DVec3) -> Vec<(DVec2, f64)> {
