@@ -458,3 +458,7 @@ Amended 21:4x: no sound early test exists (a t/2t check lost 14 corpus builds in
 ## 2026-12-19 00:2x: the Macs take agents' default builds (user)
 
 User 12-19: route agents to the Macs. Each Mac keeps ONE 6-job slot at nice 19 (half the Mac; never more). rb-hosts: psui* → ymini, core* and skasm* → ymini2; bool stays on vibe2, qa and the rest on vibex9. When a Mac's slot queue (~/noshape-host/slotq) is 2+ deep, use NOSHAPE_RB_HOST=vibex9. Linux-only work stays on Linux whatever the default: private docs (vibe2/local only), ui-parity replays and app shots (vibex9), x86 numbers matching CI.
+
+## 2026-12-19 05:1x: shared kernel topology/naming code needs bool's gate
+
+A change to kernel code every part goes through (common.cpp shown_topology, face joining, naming) is not a one-feature function: it lands only after bool's gate (tools/bool/gate.sh <sha>: every corpus + parity56 at 0 new differences, Shell timing step) plus full parity at 0 new differences, kernel/model tests and g++-13. The author runs the gate (core may run gate.sh itself, in vibe2's slot after bool's queued gates).
