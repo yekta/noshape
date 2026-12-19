@@ -5,7 +5,29 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 
 ## NOW
 
-### STATE 12-19 12:10 UTC (newest)
+### STATE 12-19 14:28 UTC (newest; supersedes the blocks below)
+- BISECT: the wake s33 / wake2 s43 / wake3 s33 HORIZONTAL is a wake of line 2's end on `l`'s first move; 6d2fbe86a7
+  (patdir-2 "no wake on the first move off the start point") removed it. It also failed 5b46d3ef's land (part-studio-ui
+  a_bracket_drawn_step_by_step_as_live). DROPPED (kept on branch skasm-patdir2). skasm-mac = 3e0db2369b hooksnap,
+  5ec9c56f1b came_from (keeps tool_start_at), 60d306c24c second-line VERTICAL, 49eaf6ad7c unwake. Scene 539/539, bracket
+  ok, clippy clean. Lead: land these 4 once rp118 + ticket 2 are clean, then cf6cabce62.
+- rp118 (vibex9 ~/tmp/skasm/rp118, log ~/tmp/skasm/rp118.log): wake s33 passes; wake/wake2 now stop at s155 live
+  VERTICAL / ours PARALLEL (336/367, 373/413): after mod+z, `l`, a 400 ms hover jump on line A's middle (dpx 2,2), the
+  line (16,-2)->(26.19,-10.07) takes no PARALLEL in live. rp120 = wake on ~/green/noshape (main) to tell whether s155
+  is pre-existing. Ticket 2 = rp119.sh (2 slot tickets, no rebuild: unwake x3, unwake2 x9, preach x9, extend x3,
+  trimdrag, fillet, backwards-3deg x3).
+- patdir-2 s21 reopened: same 6.5 px first move as wake, opposite result. Differences filed as live2 capture
+  REQUESTS.md "14:07 ... does `l`'s first move off a point wake it?" (lead puts it ahead of sktools4).
+- trim s196: skasm-trim cf6cabce62 (stacked on skasm-mac). The 8th COINCIDENT = ui_script counts a shared end as one
+  COINCIDENT plus our stale point-on-line Coincident of that end on the trimmed line. drop_own_end_coincidents removes
+  it; the cross test now counts raw + shared (= 1, live). Sketch tests all pass. sk553-trim-drag-slow-fit in rp118 shows
+  whether main's state count there was 2.
+- chaincorner (on main): a/b/c (jump hovers, off the Origin) PERPENDICULAR, d (from the Origin) VERTICAL; but walked
+  takes (ev1212-sketch-chain-* (10,5)->(30,5)->(30,20), recorder 12-08.10, <=10 px steps) are VERTICAL off the Origin.
+  Walk vs jump may be the factor: do not fit "PERP unless Origin" alone. Ours: inference.rs square_near "From its end (a
+  chain): Vertical". decision needed (lead): capture chaincorner b walked in <=10 px steps.
+
+### STATE 12-19 12:10 UTC
 - rp116's local waiter was killed at its time limit, but its replays finished on vibex9 (fillet s203 x 27.01/26.35;
   trimdrag s149 HORIZONTAL/COINCIDENT; offset/mirror s18 PERP/VERTICAL). rp117 runs in background bupc3b9pe:
   log ~/tmp/skasm/rp117.log, out vibex9 ~/tmp/skasm/rp117. If clean, land skasm-mac (3e0db2369b 6d2fbe86a7 75ba961e78
