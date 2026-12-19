@@ -33,36 +33,46 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-19 14:19 UTC
+## STATE 2026-12-19 16:17 UTC
 Landed today: interaction-feel rows 9839647240; isorow ad8e865001 + e290933fa0; vars-a 5ba2dbeb17; extend selection
 253d22c4d1; Extend picked-line colour 0ed32eaeaa; hover pause floor bb2e0d513a; Split middle mark 989082450c; spline tip
-disc 33b1e74cc3; glyph click clears a plane 7a7d5363bb; parallel plane neither lights nor takes a click 5b2baf8e13.
-qa rescores hovcomb-sk, sktools-extend3, pointpick-glyph/-model on greens with them. dimdraw/dimdraw2 match (qa).
+disc 33b1e74cc3; glyph click clears a plane 7a7d5363bb; parallel plane neither lights nor takes a click 5b2baf8e13;
+box click 947d1f2472 + narrowing 121dc4d57b (qa told: rescores pointpick s822 + boxclick/2); planesk iso pick_through
+5625f3dbaa (live2 told). Remove worktrees psui-box and psui-plane (local, vibex9/vibe2/ymini) by exact name.
 
-In flight: psui-box (log /root/psui-scratch/land-box3.log; the first try 8c6283c3 failed a rebase conflict at 13:57,
-rebased clean, re-landed): the click after a box select does nothing after a small box (both sides < SMALL_BOX_PX 45)
-or on what a bigger WINDOW box picked (`BoxClick` in scene sketch_mode.rs; live2 hm1219-boxclick + -boxclick2 table,
-t1 = t2; the 45 px threshold sits between live's ±15 and ±30 boxes). When landed: send qa the sha (it rescores
-pointpick s822 + boxclick), remove psui-box (worktree, vibex9/vibe2/ymini).
+Queued: f2b40846 from worktree psui-pat (log /root/psui-scratch/land-row.log), 2 commits: (1) a circle with an entity
+picked IN the pattern tool commits on an empty click (`pattern_picked`, live2 hm1219-sktools2-cpat s80, -lpat s99); a
+slot an arc can't take is picked, then refused on the next click (make_slots, -slot s131/s143); (2) a selected Plane
+feature row reads {"kind":"FACE","owner":null} (ui_script.rs, planesk s67). On a failure: fix, re-land from psui-pat.
+Then tell qa (it asked: sktools2 selection cpat/lpat/slot).
 
-Next, untested: /root/psui-scratch/planesk-iso.patch (apply in a fresh worktree from origin/main, `git apply`): live2
-hm1219-planesk (t1 = t2): parallel planes take no GPU pick in sketch mode, so in iso the plane behind (Front/Right) lights
-and takes a click. SceneOptions.sketch_normal (scene builder.rs; parallel plane fill `pick_through`, as the own plane),
-set beside opts.sketch_plane in part-studio-ui sketch.rs (3 places), + GPU test
-`in_iso_the_plane_behind_a_plane_parallel_to_the_sketch_lights_and_takes_a_click` (sketch_ui_tests.rs). Run
-part-studio-ui "plane" + scene lib, then land.
+Waiting on live2: hm1219-patseed-{a..e}--t1/t2 (REQUESTS "PATTERN-SEED-ONLY", ~17:30-18:00): does one preselected
+circle commit on an empty click, with/without a copy drag? Decides lpat2 s93 / lpat3 s100 (live: no commit after the
+copy drag, ours commits). Live's shots: the drag changed the preview; the click changed nothing.
 
-hm1219 replay sweep: vibex9 ~/tmp/psui/all1 (run.py on :397, load 35-45, ~15 min per take; times out at 5000 s with
-few done). So far dimdraw t1, dimdraw2 t1 match; hooksnap t1 s126 ours adds a VERTICAL on the 3rd Point-tool click
-(30.5, 52) (live none): skasm's, not sent yet (send with the next batch). Rerun the remaining takes in parts (≤90 min
-per slot ticket), skipping those qa already scored: sktools-*, sktools2-*, pointpick*, s7* (s7sel/s7stuck match).
-Replay: worktree psui-sk at origin/main, `u=$(cat /root/psui-scratch/uiprgl.sh); NOSHAPE_RB_HOST=vibex9 tools/tiers/rb.sh
-/home/ngyekta/bin/slot bash -c 'bash -c "$1" uipr :397 <dump> /home/ngyekta/tmp/psui/<out> <scen--t1…>' zr "$u"`.
-With skasm: sktools2 s148 spline end-handle drag (live2 8c1402968b: moves the spline's ends only with a selection).
+hm1219 sweep (lead: fix hover/preview diffs as each part reports; geometry to skasm): the old all1 run died when its
+Xvfb did (pointpick t1), not a timeout; its 15/16-entity diffs were hooksnap t1's cascade. Parts, one slot ticket each,
+`/root/psui-scratch/sweep-part.sh <out> <takes…>` (worktree psui-sk at origin/main, green copy ~/tmp/psui/noshape-green
+= 6caa0f7c5; refresh with `ssh vibex9 'cp ~/green/noshape ~/tmp/psui/noshape-green'`), run in background, log
+/root/psui-scratch/<out>.log, results vibex9 ~/tmp/psui/<out>/run.log:
+- p1 RUNNING (started ~15:10, slow: ~35 min per planesk take): planesk t1/t2, pointpick t1/t2, hooksnap t2,
+  sktools-extend t1/t2. planesk t1/t2 stop at s1: live's Plane dialog opened on a remembered "Line angle" (artefact).
+  Score from s49 with features dropped (see /root/psui-scratch/cmpfrom.py): s67 fixed (f2b40846); s187 (Plane 1
+  parallel to the face sketch took the click) should be fixed by 5625f3dbaa: recheck on a green with it.
+  For core/lead: Line angle plane with nothing picked is an error in live (title + row red), ours ok + message.
+- p2: sktools-extend2 t1/t2, fillet t1/t2, mirror t1/t2, offset t1.  p3: offset t2, trim t1/t2, trimdrag t1/t2.
+- p4: sktools3-* (landed 9bf39e4868; live2's notes: Use hover lights edge/midpoint/face/vertex, Intersection lights
+  all of Part 1; 3 point arc bulge follows the pointer; Transform: "0 mm" box after the drag, 15+Enter moves only the
+  box, first Esc drops the manipulator keeping tool + selection, second ends; others end with one Esc).
+- p5: boxclick t1/t2, boxclick2 t1/t2, planesk t1 (green with 121dc4d57b + 5625f3dbaa), chaincorner, snapk2, splhandle.
+- qa already scored sktools2-* (its log /root/qa-scratch/suites/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzsktools2/
+  score-local.log: geometry to skasm by qa), dimdraw*, s7*, extend3, pointpick-glyph/-model: skip those.
+skasm batch to send: hooksnap t1 s126 ours adds a VERTICAL on the 3rd Point-tool click (30.5, 52); sktools2 s148 spline
+end-handle drag (live2 8c1402968b).
 
 Open rows: picked-line core blend (live's Extend band shows the line faintly in its core (190,200,146)); trim span
 colours (live core (208,176,144), ours flat (240,192,128)); fillet corner reach 7-10 px; S4 held-start / released-back;
 S5 band width (needs a capture). Compare scripts sktcmp.py / hovcmp.py.
 hovcomb-ps s262 a live seed gap. emptyq5 (low): /root/qa-scratch/suites/emptyq5-psui.txt.
-Worktrees: psui-box (landing), psui-rr + psui-sk (replay-only), psui-handoff.
+Worktrees: psui-pat (landing), psui-sk (replay-only, p1 synced from it: don't edit), psui-rr, psui-handoff.
 Then: parx 3-app repro, escdist-t2 s23, hm1218-qprobe, tdel-dt-n1, nout, rr12 rev591 s77.
