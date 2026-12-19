@@ -7745,7 +7745,8 @@ static TopoDS_Shape repaired(const TopoDS_Shape& input, const TopoDS_Shape& r, H
 // Runs `build` (see BlendBuild) with the fallbacks of checked blends; returns
 // the result and its history relative to `input`.
 std::pair<TopoDS_Shape, HHist> checked_blend(const TopoDS_Shape& input, const BlendBuild& build,
-                                             bool checked, double size, const char* what, bool failed_already = false)
+                                             bool checked, double size, const char* what, bool failed_already = false,
+                                             const std::function<bool()>& hopeless = {})
 {
   TopoDS_Shape r;
   HHist        h;
@@ -7776,6 +7777,10 @@ std::pair<TopoDS_Shape, HHist> checked_blend(const TopoDS_Shape& input, const Bl
   // A fillet that ran out of its work runs out again at the retries' scales (cli-suppress-segv's Fillet 5: 1.7 s of them).
   if (!ok && t_fillet_spent)
     fail_op(std::string(what) + " failed: out of work");
+  // A round overlapping an unfilleted edge fails at the retries' scales too (c2-impeller-loft's flange fillets on its
+  // tube's arcs: 1.0 s of them).
+  if (!ok && hopeless && hopeless())
+    fail_op(std::string(what) + " failed");
   if (!blend_retries())
     fail_op(std::string(what) + (ok ? " gave an invalid solid" : " failed"));
   // Inside out: the retries come out so too (c2-surf-intro's car Fillet 1: three of them, 300 ms), the repair first.
@@ -9734,7 +9739,7 @@ static bool build_fillet_bounded(BRepFilletAPI_MakeFillet& mk)
 }
 
 OpOut scaled_blend(const TopoDS_Shape& input, bool checked, double size, const char* what,
-                   const MakeBuild& make, bool step_beside = false)
+                   const MakeBuild& make, bool step_beside = false, const std::function<bool()>& hopeless = {})
 {
   bool as_is_failed = false;
   // (Where the as-is round wouldn't be kept, its build is skipped: the working scale's is the result either way.)
@@ -9794,7 +9799,7 @@ OpOut scaled_blend(const TopoDS_Shape& input, bool checked, double size, const c
   }
   const KernelTimer timer("blend.scaled");
   const Scaled sc(input, checked ? working_scale() : 1.0);
-  auto [r, h] = checked_blend(sc.shape, make(sc), checked, size * sc.factor, what, checked && sc.factor == 1.0 && as_is_failed);
+  auto [r, h] = checked_blend(sc.shape, make(sc), checked, size * sc.factor, what, checked && sc.factor == 1.0 && as_is_failed, hopeless);
   if (checked)
   {
     const KernelTimer timer("blend.scaled.finish");
@@ -12349,9 +12354,18 @@ static OpOut op_fillet_unbudgeted(const OcShape& s, const OcShapeList& edges, ru
       return make_result({in}, out, h.get());
     }
   }
+  std::optional<bool> overflow_verdict;
+  const auto overflows_once = [&] {
+    if (!overflow_verdict)
+    {
+      const KernelTimer timer("blend.overflows");
+      overflow_verdict = fillet_overflows(in, es, rs);
+    }
+    return *overflow_verdict;
+  };
   try
   {
-    OpOut out = scaled_blend(in, checked, rmax, "fillet", [&](const Scaled& sc) { return fillet_build(sc, es, rs); }, checked && short_step_beside(in, es, rmax));
+    OpOut out = scaled_blend(in, checked, rmax, "fillet", [&](const Scaled& sc) { return fillet_build(sc, es, rs); }, checked && short_step_beside(in, es, rmax), overflows_once);
     // OCCT's round of a tangent chain crossing from one support to the next with a sliver face at the joint (cf-snap-hook's
     // Fillet 6: six 0.1 mm slivers where its lip's arcs meet; live 84 faces): the chain's rounds built exact instead.
     // (Only where fillet_by_tools could build the rounds: lines and arcs, or edges between two cylinders (a mitre's
@@ -12387,11 +12401,7 @@ static OpOut op_fillet_unbudgeted(const OcShape& s, const OcShapeList& edges, ru
       throw;
     // Blends overflowing an unfilleted edge: no fallback ever made such a fillet (none of 43 across the corpus; the
     // impeller's flange spent 1.6 s in them), so it fails at once.
-    bool overflows = false;
-    {
-      const KernelTimer timer("blend.overflows");
-      overflows = fillet_overflows(in, es, rs);
-    }
+    const bool overflows = overflows_once();
     std::optional<std::pair<TopoDS_Shape, HHist>> past;
     if (!overflows)
     {
