@@ -27,6 +27,10 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   - rp106 (vibex9 ~/tmp/skasm/rp106, log ~/tmp/skasm/rp106.log; binary = vperp2 without wake3): vperp2 t1, hovcomb-ps t1
     (qa: s184-s239 live HORIZONTAL / ours PERP, tag zzzzzzzzzzzzhovps), sketch-hover-face, vperp t1. Then replay
     hm1218-wake/wake3 and k5 on a wake3 build.
+- qa arcs rescore (green 6e72f9837d, tag zzzzzzzzzzzzzzarcs, /root/qa-scratch/suites/zzzzzzzzzzzzzzarcs/out/): arcs/arcs-sk
+  s78 only: tangent arc from (30,0), hover jumps (38,10) then (30,20), click: live COINCIDENT+TANGENT, ours +VERTICAL
+  (check how the 19.5 px first-move rule reads a jump with no path). vperp s371 extra HORIZONTAL (s343 fixed); PERP
+  vs H/V s159 s176 s210 s227 (live PERP, ours PARALLEL: check wake3) s244 s386 = vperp2, rescore after it lands.
 - k4 s649 (next): start click (39.5,29.5)+(-1,+1) px after a walk from (-4,4) px: live COINCIDENT at (40,30) (no
   sketch entity there: a model vertex, 4 px off), ours MIDPOINT of line (32.18,29.06)-(46.04,29.06) 0.7 px off. Likely
   the app offers no vertex snap while the pointer is over the own sketch line (unhovered_snap `own`); the midpoint-gives-
