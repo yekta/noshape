@@ -474,6 +474,9 @@ const TANGENT_START_SWEEP_DEG: (f64, f64) = (87.5, 101.5);
 /// How near the last line's end a first click aligns with it, on screen ([`SketchEditor::last_line_end`]: 3 mm, 11 px,
 /// does, 10 mm doesn't).
 const LAST_LINE_END_PX: f64 = 15.0;
+/// How near the point a Line tool's first move woke a line's start goes for it to stay woken, on screen (live2
+/// hm1219-wakefirst: 54 and 62 px stay, b, c, h; 68 px sleeps, f, g, i; the midpoint of that bracket).
+const START_WOKE_KEEP_PX: f64 = 65.0;
 /// How far from a curve, on screen, a sketch tool's pointer reaches it (live2 11-17 hover-p0: a line lights to 7 px, 8
 /// gives the region or plane).
 pub const CURVE_REACH_PX: f64 = 7.8;
@@ -1159,6 +1162,10 @@ pub struct SketchEditor {
     snapped_point: Option<EntityId>,
     /// The point the Point tool placed last: it doesn't wake (live hm1219-hooksnap s126).
     placed_point: Option<EntityId>,
+    /// Where the pointer was as a drawing tool started, until its first move.
+    tool_start_at: Option<DVec2>,
+    /// The point the pointer was on as a drawing tool started, woken by the tool's first move off it.
+    start_woke: Option<EntityId>,
     /// The straight model edge the pointer is on while drawing, and since when ([`EDGE_WAKE_REST`]); the edge snapped
     /// since the last move.
     edge_acquiring: Option<(noshape_model::reference::Reference, std::time::Instant)>,
@@ -2123,6 +2130,8 @@ impl SketchEditor {
             opened_below: None,
             snapped_point: None,
             placed_point: None,
+            tool_start_at: None,
+            start_woke: None,
             no_point_snap: false,
             edge_acquiring: None,
             edge_seen: None,
@@ -2195,6 +2204,8 @@ impl SketchEditor {
             self.pattern_label_wpp = self.world_per_px;
             self.pointer_rests = self.tool.draws();
             self.start_point_pending = self.cursor.filter(|_| self.tool.draws());
+            self.tool_start_at = self.start_point_pending;
+            self.start_woke = None;
             self.last_move = None;
         }
         // Choosing a drawing tool or Dimension clears the selection (live: L with a line selected deselects it;
@@ -3507,8 +3518,15 @@ impl SketchEditor {
             // hm1219-hooksnap s126: a third point clicked 3 px off plumb below the first, snapped onto by the second,
             // only on the circle.)
             let placed = |e: EntityId| (self.tool == Tool::Line && self.chain_end == Some(e)) || (self.tool == Tool::Point && self.placed_point == Some(e));
+            let start_at = self.tool_start_at.take();
             if let Some(e) = snapped.filter(|e| self.snapped_point != Some(*e) && !placed(*e)) {
                 self.wake(e);
+                // (Only the point the pointer was on when the tool started: one walked onto later stays woken, live2
+                // ev1213-sketch-midpoint-wake-second-line-reuses-point.)
+                let on_start = |at: DVec2| data.sketch.point(e).is_some_and(|q| self.screen_metric().map_or((q - at).length(), |m| m.len(q - at)) <= self.world_per_px * INFERENCE_PX);
+                if start_at.is_some_and(on_start) {
+                    self.start_woke = Some(e);
+                }
             }
             self.snapped_point = snapped;
             // A line's midpoint snapped onto wakes too (live align-mid-1118: MIDPOINT, then HORIZONTAL with it later).
@@ -5672,6 +5690,17 @@ impl SketchEditor {
                     }));
                     if let Some(e) = on {
                         self.wake_curve(e);
+                    }
+                    // The point the tool's first move woke sleeps again when the line starts far from it, or level or
+                    // plumb with the other end of its line (live2 hm1219-wakefirst f, g, i; a: that end on the Origin).
+                    if let Some(e) = self.start_woke.take() {
+                        let at = sk.point(e).unwrap_or(click.pos);
+                        let far = self.screen_metric().map_or((click.pos - at).length(), |m| m.len(click.pos - at)) > self.world_per_px * START_WOKE_KEEP_PX;
+                        let ends: Vec<DVec2> = sk.entities().filter(|x| matches!(sk.curve(x.id), Some(Curve2::Line { .. }))).filter_map(|x| sk.endpoints(x.id)).filter_map(|(a, b)| if a == e { sk.point(b) } else if b == e { sk.point(a) } else { None }).collect();
+                        let level = click.inference.as_ref().is_some_and(|i| i.constraints.iter().filter(|c| matches!(c, AutoConstraint::HorizontalWith(_) | AutoConstraint::VerticalWith(_))).filter_map(auto_target).filter_map(|t| if t == noshape_sketch::ORIGIN { Some(DVec2::ZERO) } else { sk.point(t) }).any(|t| ends.iter().any(|o| (*o - t).length() < 1e-9)));
+                        if far || level {
+                            self.woken.retain(|x| *x != e);
+                        }
                     }
                     self.clicks.push(click);
                     return EditOutcome::redraw();
@@ -22907,6 +22936,44 @@ mod tests {
         };
         assert_eq!(snapped(px(-1.4, 0.8)), (true, false), "first move: the vertex");
         assert_eq!(snapped(px(-2.4, 1.8)), (false, true), "the vertex out of reach: the start");
+    }
+
+    /// Live2 hm1219-wakefirst (Top, 3.6 px/mm): line 1, Escape twice, `l` with the pointer on its end; the walk to line
+    /// 2's start wakes that end, so line 2's end clicked at its level takes a HORIZONTAL with it (b, c, h), unless line
+    /// 2 starts 68 px or more from it (f, g, i) or level with line 1's other end (a: on the Origin).
+    #[test]
+    fn the_point_a_line_tools_first_move_woke_sleeps_when_the_line_starts_far_from_it() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let wpp = 1e-3 / 3.6;
+        for (name, l1, start, end, woken) in [
+            ("a", (mm(0.0, 0.0), mm(0.0, 10.0508)), mm(10.0, -1.0), mm(10.0, 10.0508), false),
+            ("b", (mm(5.0, 0.0), mm(5.0, 10.0508)), mm(15.0, -1.0), mm(15.0, 10.0508), true),
+            ("c", (mm(0.0, 0.0), mm(0.0, 10.0508)), mm(10.0, -4.0), mm(10.0, 10.0508), true),
+            ("f", (mm(5.0, 5.0), mm(5.0, 15.01)), mm(15.0, -1.0), mm(15.0, 15.28), false),
+            ("g", (mm(5.0, 0.0), mm(5.0, 15.01)), mm(15.0, -1.0), mm(15.0, 15.28), false),
+            ("h", (mm(5.0, 5.0), mm(5.0, 10.0508)), mm(15.0, -1.0), mm(15.0, 10.0508), true),
+            ("i", (mm(0.0, 5.0), mm(0.0, 15.01)), mm(10.0, -1.0), mm(10.0, 15.28), false),
+        ] {
+            let (mut ed, mut d) = editor(Tool::Line);
+            ed.world_per_px = wpp;
+            ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+            click(&mut ed, &mut d, l1.0);
+            click(&mut ed, &mut d, l1.1);
+            ed.cancel();
+            ed.cancel();
+            ed.set_tool(Tool::Line);
+            for k in 0..12 {
+                ed.pointer_move(&mut d, l1.1 + (start - l1.1) * (f64::from(k) / 12.0), false, false);
+            }
+            click(&mut ed, &mut d, start);
+            click(&mut ed, &mut d, end);
+            ed.cancel();
+            let sk = &d.sketch;
+            let lines: Vec<EntityId> = sk.entities().filter(|e| matches!(sk.curve(e.id), Some(Curve2::Line { .. }))).map(|e| e.id).collect();
+            let (e1, e2) = (sk.endpoints(lines[0]).unwrap().1, sk.endpoints(lines[1]).unwrap().1);
+            let level = sk.constraints().any(|c| matches!(c.kind, ConstraintKind::Horizontal { a, b: Some(b) } if (a == e1 && b == e2) || (a == e2 && b == e1)));
+            assert_eq!(level, woken, "{name}: line 2's end level with line 1's");
+        }
     }
 
     /// Live hm1219-hooksnap s126 (3.8 px/mm): Point tool, a point on a circle, a second snapped onto it, a third 3 px off
