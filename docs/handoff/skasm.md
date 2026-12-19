@@ -17,8 +17,12 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   CORNER-TURNED; p26 (start 23.7 px, inside the 24.1 px reach) waits on live2 P26-FAR; g2 sleeps in T1, rerun in rp128.
   Older failures are known, not regressions: trimdrag s149, fillet s203, sk553 s35, short-hover s18, wake/wake2/wake3
   PARALLEL s155/s135, unwake2-chain2 s51.
-- rp128 queued on vibex9 (~/tmp/skasm/rp128.log): g2 and g reruns, then transform3, sktools3 intersect, use, crect,
-  arect, cparc (chain app 21:55). Read its first diffs next.
+- rp128 (vibex9 ~/tmp/skasm/rp128, chain app 21:55): g and g2 both match on rerun, so g2 in rp127 was event timing.
+  First diffs, for the next item: cparc s109 constraints live 2 / ours 3; arect s91 [9] live HORIZONTAL / ours PARALLEL
+  (the wake s155 family); crect s83 entities[1] live "construction point" / ours "line"; use s70 entities live 2 /
+  ours 1; intersect s47 message: ours "Click a model face that crosses the sketch plane", live null; transform3 s78
+  focus.kind live "other" / ours "none" (psui's, probably).
+- Lead (22:3x): no fit for f4's turned rule or p26 until live2's CORNER-TURNED and P26-FAR captures (after sktools4).
 - splhandle s103 (qa, green): the unselected tip dropped at (19,9) gets VERTICAL with its own spline end (20,0); live
   adds nothing. The rule is in point_drop_target (arc_end/handle-tip): fit its reach.
 - Order after: transform3 + sktools3 (rp128; psui took transform s56), snapk2 (qa: a/b t1/t2 all fail s297 point x live 32.18 / ours 30.58), splhandle selected (s148),
