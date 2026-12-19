@@ -2,16 +2,16 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-19 03:5x UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-19 06:3x UTC.
 
-## RESUME HERE (12-19 03:5x UTC)
-- LANDED 03:04: bool-io (7617d940a1..5a14026324) and the P0 REVERT of sb2 baa52e93fa (3a37c41e99 reverted: shell
-  corpus 21497e46 went 8 -> 23-31 s and 72 -> 74 faces, ours' 4 s decline first crossed the 30 s budget under load; the
-  io gate caught it as "differs from OCCT's alone"). The 05:00 cut must contain baa52e93fa (lead + qa know).
-- GATES (one at a time, chained units, vibe2): bool-gate-walls (8e2706ebd8, gate-walls.out, RUNNING) -> bool-gate-slabg
-  (5b0bcac77243f395cb838a1460fac5163765131d, gate-slabg.out) -> bool-gate-sb3 (bac17f3171c1453312da24667123749875f57691,
-  gate-sb3.out). Each "== GATE DONE rc N": 0 new differences (every corpus + parity56), Shell timing; knurl-only CHECK
-  passes. Land walls as soon as clean (rebase drops io); slabg next; sb3 ONLY AFTER the 05:00 cut (lead).
+## RESUME HERE (12-19 06:3x UTC)
+- LANDED: bool-io (7617d940a1..5a14026324), P0 REVERT of sb2 baa52e93fa (21497e46 8 -> 23-31 s, 72 -> 74 faces),
+  ukt 394e63206a (Union Keep tools copied parts apart). QUEUED 06:23: walls 655aadca (gate rc 3 knurl-only; rebased
+  without sb2; 54 shell T1s, g++-13 rc 0; clippy err_expect fixed as a let-else in a_fuzz_shell_live_refuses_fails).
+- 05:00 cut SKIPPED (core's Fillet NO-GO); next cut 17:00. Lead: land sb3 once its gate is clean (qa's 17:00 A/B covers).
+- GATES (chained units, vibe2): bool-gate-slabg (5b0bcac77243f395cb838a1460fac5163765131d, gate-slabg.out, RUNNING
+  since 06:03) -> bool-gate-sb3 (bac17f3171c1453312da24667123749875f57691, gate-sb3.out). Knurl-only CHECK passes.
+  slabg holds walls' OLD commit 5e392a298f (the .err().expect() clippy error): drop it when rebasing (walls on main).
 - bool-slabg RESTACKED on the revert (old tip kept as branch bool-slabg-old): io x4 + walls + 2ada ring + ae90 fan
   corners + 3b49604129 fan-blade Extrude 8 (220 -> 43-62 ms, live 11; core told about extrude.rs). f1eca02211 (free-form
   slabs to OCCT at once) DROPPED from it: it edited sb2's 64-slab lines; redo on top of sb3 once sb3 lands. Checks:
@@ -25,7 +25,7 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-19 03:5x UT
   parts, ours 7; core forwarded). Lead: land NOW after full model-core + model tests (unit bool-ukt-full, uktf.out).
 - PARKED P2 SHELL-EXACT-T-WALLS (DECISIONS 6e72f9837d / 31815d6f9c): 26e0, 08f5; fail-fast dropped
   (/root/bool-scratch/walls-coincide-tried.diff).
-- NOW: land ukt; land walls/slabg as their gates pass; sb3 after 05:00; then f1eca02211 on sb3; ask the lead next.
+- NOW: land slabg, then sb3, as their gates pass; then f1eca02211 on sb3; ask the lead next.
 - Scripts: bool-slabg .slabg.sh .svallg.sh .fbt.sh .mt.sh .ringt1.sh; bool-rv .rvt.sh (T1s + 21497e46 x3);
   /root/bool-scratch/slabperf.sh <case> (vibex9 perf). Cleanup: worktrees bool-rv (landed), bool-sb2, bool-pv, bool-ring,
   gate dirs; vibex9 ~/tmp/bool/{sv8,sv8r,svin,slabg,fbt,rv,rvall,sb3}; failed old units.
