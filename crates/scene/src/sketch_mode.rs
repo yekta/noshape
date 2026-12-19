@@ -3661,8 +3661,11 @@ impl SketchEditor {
                 if held_point || held_vertex {
                     !held_point
                 } else {
+                    // (A vertex on the Origin ranks as the Origin: k3 s302, a line's end 3.9 px off before the block's corner
+                    // on the Origin 3.1 px off.)
+                    let rank = if position.length() <= self.world_per_px * 1e-3 { 2 } else { 0 };
                     let entry = self.reach_entry(*position, c, false).total_cmp(&self.reach_entry(i.position, c, i.entity == Some(noshape_sketch::ORIGIN)));
-                    entry.then(0.cmp(&point_rank(i))).then(position.distance(c).total_cmp(&i.position.distance(c))).is_lt()
+                    entry.then(rank.cmp(&point_rank(i))).then(position.distance(c).total_cmp(&i.position.distance(c))).is_lt()
                 }
             }
             // (A sketch midpoint gives way to the vertex at once: c2 s592, the corner 9.1 px off.)
@@ -22568,6 +22571,28 @@ mod tests {
         };
         assert_eq!(snapped(px(-1.4, 0.8)), (true, false), "first move: the vertex");
         assert_eq!(snapped(px(-2.4, 1.8)), (false, true), "the vertex out of reach: the start");
+    }
+
+    /// Live hm1218-snapprio k3 s302 (5.6 px/mm): a Line tool's first move half a pixel from a line's end, the block's
+    /// corner on the Origin 6 / 5.5 px off, keeps the end on the walk to 3.1 px from the corner and 3.9 from the end;
+    /// a corner off the Origin is taken on the first move (c3).
+    #[test]
+    fn a_model_vertex_on_the_origin_ranks_as_the_origin_against_a_lines_end() {
+        let mm = |x: f64, y: f64| v(x, y) * (PX * 5.6);
+        let vertex = noshape_model::reference::Reference::SketchEntity { sketch: FeatureId(9), entity: 3 };
+        let snapped = |corner: DVec2| {
+            let (mut ed, mut d) = editor(Tool::Line);
+            ed.screen_map = Some((DVec2::ZERO, v(PX, 0.0), v(0.0, -PX)));
+            let line = d.sketch.add_line(corner + mm(1.0666, 1.1555), corner + mm(8.1772, 5.0663));
+            let end = d.sketch.entity(line).map(|e| e.point_refs()[0]).expect("start");
+            for (x, y) in [(5.5, 6.0), (4.5, 6.0), (3.5, 5.0), (2.5, 4.0), (2.5, 3.0)] {
+                ed.pointer_move(&mut d, corner + v(x * PX, y * PX), false, false);
+                ed.apply_external_snap(ExternalSnap::Vertex { position: corner, reference: vertex.clone() });
+            }
+            (ed.external_snap.is_some(), ed.inference.as_ref().and_then(|i| i.entity) == Some(end))
+        };
+        assert_eq!(snapped(DVec2::ZERO), (false, true), "the corner on the Origin: the line's end");
+        assert_eq!(snapped(mm(20.0, 20.0)), (true, false), "the corner off the Origin: the corner");
     }
 
     /// Live hm1218-snapprio close zoom s2199 (11.25 px/mm): a Line start walked up and right from 4 px off a line's end
