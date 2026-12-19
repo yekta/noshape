@@ -24588,7 +24588,7 @@ mod tests {
             let near = |x: f64, mm: f64| (x - mm * 1e-3).abs() < 1e-9;
             assert!(near(a0.x.min(a1.x), kept[0].0) && near(a0.x.max(a1.x), kept[0].1) && near(a0.y, 10.0), "A {a0} {a1}");
             assert!(near(b0.y.min(b1.y), kept[1].0) && near(b0.y.max(b1.y), kept[1].1) && near(b0.x, 28.09), "B {b0} {b1}");
-            assert!(d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Coincident { .. })), "coincident at the crossing");
+            assert!(shared_line_ends(&d.sketch) + d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Coincident { .. })).count() == 1, "joined at the crossing");
         }
     }
 
@@ -24599,6 +24599,12 @@ mod tests {
         drag(&mut ed, &mut d, v(0.015, 0.005), v(0.015, 0.03));
         let alive: Vec<bool> = r.curves.iter().map(|c| d.sketch.entity(*c).is_some()).collect();
         assert_eq!(alive, vec![false, true, false, true]);
+    }
+
+    /// How many line ends are another line's too.
+    fn shared_line_ends(sk: &Sketch) -> usize {
+        let ends: Vec<EntityId> = sk.entities().filter(|e| e.kind() == EntityKind::Line).filter_map(|e| sk.endpoints(e.id)).flat_map(|(a, b)| [a, b]).collect();
+        ends.iter().enumerate().filter(|(i, p)| ends[..*i].contains(p)).count()
     }
 
     /// Live sk553-trim-drag-slow-fit s35: a slow trim drag through a cross's upper arm, then its right arm leaves one
@@ -24622,7 +24628,8 @@ mod tests {
         }
         ed.tool_up(&mut d, b);
         let kinds: Vec<String> = d.sketch.constraints().map(|c| format!("{:?}", c.kind)).collect();
-        assert_eq!(kinds.iter().filter(|k| k.starts_with("Coincident")).count(), 1, "{kinds:?}");
+        // (The second cut lands on the first piece's end and shares it: that end stands for the Coincident.)
+        assert_eq!(kinds.iter().filter(|k| k.starts_with("Coincident")).count() + shared_line_ends(&d.sketch), 1, "{kinds:?}");
     }
 
     /// Live sketch-hover-dimension-states (batch 12): a click, Shift too, on a second dimension leaves it alone selected.

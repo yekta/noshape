@@ -1015,3 +1015,37 @@ fn a_used_loops_corner_takes_a_fillet() {
     assert!(matches!(sk.curve(la), Some(Curve2::Line { b, .. }) if close(b.x, 25.0, 1e-6)), "{:?}", sk.curve(la));
     assert!(matches!(sk.curve(lb), Some(Curve2::Line { a, .. }) if close(a.y, 0.0, 1e-6)), "{:?}", sk.curve(lb));
 }
+
+/// Live2 hm1219-sktools-trim s165-s196 (Top): five lines and a circle on the first two's crossing; the first line trimmed
+/// right of the fourth and left of the circle, the slanted fifth below the second and fourth's crossing, then the fourth
+/// between the first and that crossing. Live: 7 COINCIDENT (the circle's 2, the first line's start on the circle, the
+/// fifth's start, the split pieces' 3 less the first line's end on the fourth). Here the fourth's lower piece shares the
+/// first line's end, which counts as one.
+#[test]
+fn trimming_a_line_between_a_trimmed_end_and_a_crossing_leaves_lives_coincidents() {
+    let m = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+    let mut sk = Sketch::new();
+    let l1 = sk.add_line(m(0.0, 0.0), m(60.0296, 0.0));
+    sk.add_line(m(0.0, 20.2393), m(60.0296, 20.2393));
+    let l3 = sk.add_line(m(15.1451, -9.7755), m(15.1451, 30.1525));
+    let l4 = sk.add_line(m(40.2033, -9.7755), m(40.2033, 30.1525));
+    let l5 = sk.add_line(m(25.0582, 5.0943), m(55.073, 35.1091));
+    let c = sk.add_point(m(15.1451, 0.0));
+    sk.add_circle_at(c, 6.0596e-3).unwrap();
+    sk.add_constraint(ConstraintKind::Coincident { a: c, b: l1 }).unwrap();
+    sk.add_constraint(ConstraintKind::Coincident { a: c, b: l3 }).unwrap();
+    for (line, at) in [(l1, m(50.0, 0.0)), (l1, m(4.0, 0.0)), (l5, m(40.0, 20.0)), (l4, m(40.0, 20.0))] {
+        sk.trim_near(line, at, 1.5e-3 / 3.6).unwrap();
+    }
+    let coincident = sk.constraints().filter(|c| matches!(c.kind, ConstraintKind::Coincident { .. })).count();
+    let mut users = std::collections::HashMap::new();
+    for e in sk.entities().filter(|e| sk.curve(e.id).is_some()) {
+        if let Some((s, t)) = sk.endpoints(e.id) {
+            *users.entry(s).or_insert(0) += 1;
+            *users.entry(t).or_insert(0) += 1;
+        }
+    }
+    let shared: usize = users.values().map(|n: &usize| n.saturating_sub(1)).sum();
+    assert_eq!(coincident + shared, 7, "{coincident} Coincident, {shared} shared");
+    assert_eq!(sk.endpoints(l4).map(|(_, e)| sk.point(e).unwrap()), sk.endpoints(l1).map(|(_, e)| sk.point(e).unwrap()));
+}

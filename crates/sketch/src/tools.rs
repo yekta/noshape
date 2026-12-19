@@ -462,7 +462,29 @@ impl Sketch {
                 self.relate_pieces(id, nid, &mut res);
             }
         }
+        self.drop_own_end_coincidents(id, &mut res);
         Ok(res)
+    }
+
+    /// A cut that lands on another curve's end shares that point: its Coincident on the trimmed curve (an earlier trim's)
+    /// now ties a curve to its own end, and goes (live2 hm1219-sktools-trim s196: the shared end stands for live's
+    /// coinc1, which replaces trimCoi).
+    fn drop_own_end_coincidents(&mut self, id: EntityId, res: &mut EditResult) {
+        let curves: Vec<EntityId> = std::iter::once(id).chain(res.created.iter().copied()).filter(|c| self.curve(*c).is_some()).collect();
+        let own_end = |sk: &Self, p: EntityId, c: EntityId| curves.contains(&c) && sk.endpoints(c).is_some_and(|(s, e)| p == s || p == e);
+        let ids: Vec<ConstraintId> = self
+            .constraints()
+            .filter(|c| match c.kind {
+                ConstraintKind::Coincident { a, b } => own_end(self, a, b) || own_end(self, b, a),
+                _ => false,
+            })
+            .map(|c| c.id)
+            .collect();
+        for cid in ids {
+            if self.remove_constraint(cid).is_ok() {
+                res.constraints_removed.push(cid);
+            }
+        }
     }
 
     /// Splits an open curve at the point closest to `at`. Both pieces share

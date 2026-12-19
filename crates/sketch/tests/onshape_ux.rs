@@ -1733,6 +1733,8 @@ fn trimming_both_arms_of_a_cross_leaves_one_coincident_at_the_corner() {
     sk.add_constraint(ConstraintKind::Vertical { a: w, b: None }).unwrap();
     sk.trim(w, v(0.028, 0.0144)).unwrap();
     sk.trim(h, v(0.0311, 0.010)).unwrap();
+    // (The arms share the corner point: live's COINCIDENT, the earlier trim's point-on-line one gone.)
     let kinds: Vec<String> = sk.constraints().map(|c| format!("{:?}", c.kind)).collect();
-    assert_eq!(kinds.iter().filter(|k| k.starts_with("Coincident")).count(), 1, "{kinds:?}");
+    let shared = sk.endpoints(h).zip(sk.endpoints(w)).map_or(0, |((a, b), (c, d))| [a, b].iter().filter(|p| **p == c || **p == d).count());
+    assert_eq!(kinds.iter().filter(|k| k.starts_with("Coincident")).count() + shared, 1, "{kinds:?}, {shared} shared");
 }
