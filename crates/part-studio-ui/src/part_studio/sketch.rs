@@ -1399,8 +1399,11 @@ impl PartStudioView {
         if ed.tool == Tool::Trim {
             return self.trim_pick_at(p, cx).and_then(pick_of).or_else(|| id.filter(|i| own(*i).is_none()));
         }
-        if let Some((arm, _)) = self.handle_tip_pick(p, cx) {
-            return pick_of(arm);
+        // At the tip the tip lights (its disc), not the arm; the hover stays the arm (live2 hm1219-sktools2-spline
+        // hov-endhandle, t1 = t2).
+        if let Some((arm, at_tip)) = self.handle_tip_pick(p, cx) {
+            let tip = self.sketch_data(cx).and_then(|d| d.sketch.endpoints(arm)).map(|e| e.1).filter(|_| at_tip);
+            return tip.and_then(pick_of).or_else(|| pick_of(arm));
         }
         // Mirror before its line: a line in reach, else what lies behind the sketch's other entities, its regions and the
         // Origin (live mirror-no-line s11: on the selected circle's rim the Front plane behind it lit, not the circle's
@@ -1987,6 +1990,16 @@ impl PartStudioView {
             self.snap_to_hover(None, cx);
             return true;
         }
+        // A spline handle's tip lit stands for its arm (live has no tip entity).
+        let arm_of_tip = |e: noshape_sketch::EntityId| {
+            let d = self.sketch_data(cx)?;
+            let sk = &d.sketch;
+            sk.entities().find(|a| sk.is_spline_arm(a.id) && sk.endpoints(a.id).is_some_and(|x| x.1 == e)).map(|a| a.id)
+        };
+        let tip_arm = match &r {
+            Some(Reference::SketchEntity { entity, .. }) if self.sketch.as_ref().is_some_and(|ed| ed.tool == Tool::Select) => arm_of_tip(noshape_sketch::EntityId(*entity)),
+            _ => None,
+        };
         if let Some(ed) = &mut self.sketch {
             ed.hover_region = match &r {
                 Some(Reference::SketchRegion { sketch, key }) if *sketch == ed.feature => Some(key.clone()),
@@ -1996,6 +2009,7 @@ impl PartStudioView {
                 Some(Reference::SketchEntity { sketch, entity }) if *sketch == ed.feature && noshape_sketch::text::glyph_text_id(noshape_sketch::EntityId(*entity)).is_none() => Some(noshape_sketch::EntityId(*entity)),
                 _ => None,
             };
+            let ent = tip_arm.or(ent);
             if ed.hover != ent {
                 let old = ed.hover;
                 ed.hover = ent;

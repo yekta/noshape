@@ -16445,6 +16445,28 @@ fn a_spline_handle_tip_takes_its_arm_within_10_px(cx: &mut TestAppContext) {
     click(cx, window, &view, (press.x, press.y));
     let selected = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().selection.clone());
     assert_eq!(selected, vec![arm], "beside the spline along the arm");
+    // Hovered at the tip, the tip lights (its disc), not the arm, while the hover stands for the arm (live2
+    // hm1219-sktools2-spline hov-endhandle, t1 = t2).
+    keys(cx, window, &["escape"]);
+    cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().selection.clear()));
+    let (feature, tip_point, arm_pick) = cx.update(|cx| {
+        let v = view.read(cx);
+        let ed = v.sketch.as_ref().unwrap();
+        let tip_point = v.sketch_data(cx).unwrap().sketch.endpoints(arm).unwrap().1;
+        (ed.feature, tip_point, v.built.as_ref().unwrap().picks.ids_for(&Reference::SketchEntity { sketch: ed.feature, entity: arm.0 }).first().copied())
+    });
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            let vp = v.viewport.clone();
+            vp.update(cx, |vp, _| vp.place_pointer(at));
+            v.on_viewport_event(&vp, &ViewportEvent::PointerMove { position: at, modifiers: Modifiers::default() }, w, cx);
+            v.on_viewport_event(&vp, &ViewportEvent::Hover(arm_pick), w, cx);
+        });
+    })
+    .unwrap();
+    draw(cx, window);
+    let lit = cx.update(|cx| (view.read(cx).sketch.as_ref().unwrap().hover, view.read(cx).hover.clone()));
+    assert_eq!(lit, (Some(arm), Some(Reference::SketchEntity { sketch: feature, entity: tip_point.0 })), "(the hover, what lights) at the tip");
 }
 
 /// Live2 sc194-cpat-delete-seed: after a circular pattern of a circle, a click on the seed's rim takes all 3 circles,
