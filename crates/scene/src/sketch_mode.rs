@@ -1028,6 +1028,8 @@ pub struct SketchEditor {
     /// An entity was picked while the pattern tool was on (live2 hm1219-sktools2-cpat, -lpat: then an empty click
     /// commits a circle with another entity).
     pub pattern_picked: bool,
+    /// A pattern handle was dragged: the next empty click does nothing (live2 hm1219-patseed b, d).
+    pub pattern_handle_dragged: bool,
     pub pattern_distance: f64,
     pub pattern_angle: f64,
     pub pattern_second_count: usize,
@@ -2055,6 +2057,7 @@ impl SketchEditor {
             text_expression: false,
             pattern_count: 3,
             pattern_picked: false,
+            pattern_handle_dragged: false,
             pattern_distance: 0.02,
             pattern_angle: 0.0,
             pattern_second_count: 1,
@@ -2181,6 +2184,7 @@ impl SketchEditor {
             self.trim_dropped.clear();
             self.offset_centre_shown = false;
             self.pattern_picked = false;
+            self.pattern_handle_dragged = false;
             self.pattern_label_wpp = self.world_per_px;
             self.pointer_rests = self.tool.draws();
             self.start_point_pending = self.cursor.filter(|_| self.tool.draws());
@@ -4543,6 +4547,7 @@ impl SketchEditor {
                 }
             }
             Tool::LinearPattern | Tool::CircularPattern | Tool::Transform => {
+                let handle_dragged = std::mem::take(&mut self.pattern_handle_dragged);
                 match hovered {
                     Some(e) if data.text_of_entity(e).is_some() && !is_point(&data.sketch, e) => self.toggle_text_selection(data, e),
                     // Transform keeps a picked entity clicked again (live uip sketch-entity-copy-paste: a click on the
@@ -4556,6 +4561,9 @@ impl SketchEditor {
                         }
                         self.pattern_picked = true;
                     }
+                    // The empty click right after a handle drag does nothing; the next one commits (live2 hm1219-patseed
+                    // b: a copy dragged, 2 of 2 takes; d: the centre dragged, 1 of 2).
+                    None if handle_dragged => {}
                     // A preselected pattern of two or more entities keeps the tool, nothing made; one entity commits
                     // (live pattern-click-1128: a line or a circle alone commits; two circles, an arc and a circle, a
                     // circle and a line stay, Linear and Circular alike; live2 hm1218-patclick: a rectangle, an L chain
@@ -7167,6 +7175,7 @@ impl SketchEditor {
             }
             Some(DragState::Handle(h)) => {
                 self.drag_handle(&data.sketch, h, p);
+                self.pattern_handle_dragged = matches!(self.tool, Tool::LinearPattern | Tool::CircularPattern);
                 EditOutcome::redraw()
             }
             Some(DragState::Text { entity, start, points, moved, letters }) => {
@@ -17031,6 +17040,25 @@ mod tests {
                 assert!(d.sketch.entities().count() > before, "{tool:?}, {other}: made");
                 assert_eq!((ed.tool, ed.selection.len()), (Tool::Select, 0), "{tool:?}, {other}");
             }
+        }
+    }
+
+    /// Live2 hm1219-patseed b, d: after a copy or centre handle drag, the first empty click does nothing, the circle
+    /// staying selected; the second commits.
+    #[test]
+    fn the_empty_click_after_a_pattern_handle_drag_does_nothing() {
+        for (tool, handle) in [(Tool::LinearPattern, PatternHandle::LinearStep), (Tool::CircularPattern, PatternHandle::Center)] {
+            let (mut ed, mut d) = editor(tool);
+            let c = d.sketch.add_circle(v(0.0, 0.0), 0.003);
+            ed.selection.push(c);
+            ed.pointer_move(&mut d, v(0.05, 0.05), false, false);
+            let at = ed.pattern_handles(&d.sketch).into_iter().find(|(h, _)| *h == handle).map(|(_, q)| q).expect("handle");
+            drag(&mut ed, &mut d, at, at + v(-0.005, 0.015));
+            let before = d.sketch.entities().count();
+            click(&mut ed, &mut d, v(0.06, -0.04));
+            assert_eq!((d.sketch.entities().count(), ed.tool, ed.selection.clone()), (before, tool, vec![c]), "{tool:?}: first click");
+            click(&mut ed, &mut d, v(0.06, -0.04));
+            assert!(d.sketch.entities().count() > before, "{tool:?}: the second commits");
         }
     }
 
