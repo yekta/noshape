@@ -299,3 +299,7 @@ Lead order 00:3x: don't wait. Use the UI or REST GET/POST (no FS) and ping every
   Chamfer distance remember the last OK'd value PER ACCOUNT (reload, other doc, other Chrome; cancel not kept); Extrude depth 25 / Shell 2.5 don't. psui
   builds it (app-wide pref), core told. sticky.py: seeds with "sticky_cross_lane": true pass on L2 (lastval otherdoc only; backup sticky.py.bak-1218).
 - 12-18 06:5x L4 was signed out (401, runs end in 1 s): bash /root/live2-scratch/bin/relogin2.sh 4 fixed it.
+
+- DONE 12-18 15h: thinreach-rb t1 retaken with hlogs before the right-clicks (qa; wall+step preselect edge JHV); hm1218-mface-menu t1/t2 (psui,
+  c334, 94c56a72c4: moved face/edge/top menus all 'Edit Extrude 1…'). Recorder: docui clears __nav2vc on doc_tab (12-18.3, stale camera after a tab trip);
+  run.mjs logs per-move times in step.mt (12-18.4, psui).
