@@ -8118,6 +8118,9 @@ impl SketchEditor {
                     out.push((PatternHandle::CircularCount, self.pattern_center + DVec2::from_angle(a0 + step) * (r - px * 18.0).max(r * 0.5)));
                 }
             }
+            // Nothing picked, no manipulator: a click on a curve under where it would be picks the curve (live2
+            // hm1219-sktools3-transform s56).
+            Tool::Transform if self.selection.is_empty() => {}
             Tool::Transform => {
                 let m = self.pattern_center + self.xf_offset;
                 let (u, v) = self.xf_axes();
@@ -17041,6 +17044,15 @@ mod tests {
                 assert_eq!((ed.tool, ed.selection.len()), (Tool::Select, 0), "{tool:?}, {other}");
             }
         }
+    }
+
+    /// Live2 hm1219-sktools3-transform s56: Transform on with nothing picked, a click on a line picks it, the tool staying.
+    #[test]
+    fn transform_with_nothing_picked_picks_a_clicked_line() {
+        let (mut ed, mut d) = editor(Tool::Transform);
+        let l = d.sketch.add_line(v(0.0, 0.0), v(0.02, 0.0));
+        click(&mut ed, &mut d, v(0.01, 0.0));
+        assert_eq!((ed.tool, ed.selection.clone()), (Tool::Transform, vec![l]));
     }
 
     /// Live2 hm1219-patseed b, d: after a copy or centre handle drag, the first empty click does nothing, the circle
