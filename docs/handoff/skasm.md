@@ -1,19 +1,21 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-19 20:14 UTC. Read docs/DECISIONS.md
+Updated 2026-12-19 20:15 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 12-19 20:14 UTC (newest)
+### STATE 12-19 20:15 UTC (newest)
 - QUEUED 02004bfe (skasm-mac: hooksnap s126, second-line VERTICAL, unwake; 5ec9c56f1b dropped) and 99a3f69b (skasm-trim:
   trim s196, an unused `l2` fixed). trimdrag s87, fillet s67, backwards short-hover s18 fail identically on green
   (rp125g): not regressions. qa told to rerun hooksnap, extend/extend2, unwake2, trim after the land.
-- skasm-chain = 68c12414d7 wakefirst, 18a9d0e42e splhandle test, 64cd02e8a4 came_from refit (5ec9's first-move reach +
+- skasm-chain = dadbbb55fe wakefirst (65 px, lead: bracket midpoints), b77d6ca3ae splhandle test, 295f9a74a4 came_from refit (5ec9's first-move reach +
   heading within 30 deg of the line: preach <= 22 deg PERP, sk553 38 deg V; test covers trimdrag, fillet, sk553 walk).
   scene 541/541, clippy clean, app built 19:44 (vibex9 ~/agents/skasm-chain/target). rp126 (~/tmp/skasm/rp126, log
   rp126.log): trimdrag, fillet, sk553, preach s6/s8/s12/s10-hov/s8-off, backwards short-hover, wakefirst a-i (scenarios
   ~/agents/skasm-keep/wfsc). Clean -> land.sh from skasm-chain.
+- Lead: land skasm-chain once rp126 is clean (rp126 binary has 64 px; same results for the takes). Narrowing takes asked
+  of live2 after chaincorner e1-e4: wakefirst w63/w66 px, came_from p26/p34 deg (start (40-15cos, -15sin)); refit then.
 - chaincorner: live2 3d266002 j0/j2/w5/k0/j0e ALL PERP (jump/rest not the factor). V seeds: ev1212 chain
   (10,5)-(30,5)-(30,20) and d, both at +x. Asked live2 for e1 (ev1212 exact, now), e2 (a at +x), e3 (d off the Origin),
   e4 (a mirrored). Jump-rule WIP in local ~/tmp/skasm/chain-wip (probably obsolete).
