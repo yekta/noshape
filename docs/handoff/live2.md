@@ -22,11 +22,12 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   not repeatable, left out) and hm1219-unwake QUEUED 8df3d93168 (c348; skasm k5 s559: walk-off wake survives plain/Shift start click, not Esc+undo+new l).
   qa told directly; skasm/psui via lead (>200k). unwake LANDED f126859d0b; unwake2 QUEUED dc51644c37 (c348 gen2.py/put2.py, 18 takes: only a Line
   tool end clears a wake (Esc, mod+z, tool switch); chains/clicks don't). skasm + qa told 11:3x.
-- NOW 12-19 15:4x (lead order): QUEUED boxclick 813d42722f, snapk2 be38452899, splhandle 75640da0ad, boxclick2 9542ef1f09, planesk e799422854,
-  sktools3 202cb0bb24 (c349: 10 tools t1=t2, 0 fails; Transform typed 15+Enter moves only the box, line unchanged, Esc x2 ends it); all relayed.
-  RUNNING wakefirst a-e (skasm patdir-2 s21; c356 gen.py; units l24-pp-wf2 L2 t1 / wf4 L4 t2): per variant, does line 2's end get HORIZONTAL
-  (woken) + hlog of the walk; land, send skasm FIRST (it decides the s21 fit), qa, lead 1 line. Then sktools4 (c350 gen.py, 13 seeds,
-  qv-2.sh/qv-4.sh for --v first). L2 relogin2.sh if 401.
+- NOW 12-19 17:3x (lead order): QUEUED sktools3 202cb0bb24, transform3 5f6f4a0d (typed sketch Transform pending until the Sketch OK, Escape
+  discards; c357), patseed 200ff10d + d1-d3 c31e0f74 (c358: one preselected entity commits on the 1st empty click; after a handle drag the
+  1st click is a no-op, except long circular-centre drag on L4: decision asked of the lead). wakefirst (c356, skasm patdir-2 s21): a..i done,
+  NOT landed yet: woken = b,c,h (height 10), not = a,f,g,i; g/f/i end click is 1 px off line 1's row -> RUNNING g2/f3/i2 (units l24-pp-wfe2/4),
+  then land ALL hm1219-wakefirst-* (write c356/put.json) and send to the lead (skasm at cap; send to skasm when back).
+  Then sktools4: --v queued (units l24-pp-s4v2/4 after wfe), then t1/t2 (c350 gen.py, 13 seeds). L2 relogin2.sh if 401.
 - DONE 12-19 07:1x (lead: hm1219-sktools, user sketching): 16 takes trim/trimdrag/extend/extend2/extend3/fillet/offset/mirror t1/t2 QUEUED 102d9e5a (t1=t2;
   c346 gensk/genb/genc.py, sumsk.py (geometry from skall: state.sketch lags one action), put.py). Extend = 2 clicks (pick, then the end moves to the 2nd click's
   projection; snaps + COINCIDENT on a curve). Drag-trim trims all crossed. Fillet: corner lights 7-10 px; LENGTH dim on a filleted side -> DISTANCE. Offset 5 mm below, no flip.
