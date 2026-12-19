@@ -486,6 +486,9 @@ const HANDLE_TIP_SQUARE_PX: f64 = 10.5;
 /// A circle's rim reaches a circle's or arc's full circle farther than a line: live2 ss2 (0.275 mm/px), on an arc's
 /// missing span 0 to 10 px off tangent (12/12), 13 and 20 px not (4/4).
 const RIM_TANGENT_CIRCLE_PX: f64 = 11.5;
+/// How far off a woken model edge a Line's pointer keeps it lit, on screen (live2 hm1218-vperp2: lit 9.9 px off, cleared
+/// 12 px off).
+const EDGE_LIT_PX: f64 = 11.0;
 const EDGE_WAKE_REST: std::time::Duration = std::time::Duration::from_millis(60);
 /// How long the pointer rests on sketch geometry to wake the point it was on as the tool started (live2 ev1215 (f)-(h)
 /// and ev1213-sketch-hover-first-line-start-*: 0.8 s rests on the first line's start or inside did; a pass over line 2
@@ -1127,6 +1130,11 @@ pub struct SketchEditor {
     /// The model edge woken last and its ends in the sketch (live sketch-gaps 1c: a line from a start then offers
     /// PERPENDICULAR to it; live2 wake-parallel: its ends give horizontal / vertical alignment, never a parallel).
     pub woken_edge: Option<(noshape_model::reference::Reference, DVec2, DVec2)>,
+    /// A sketch's first Line start: an edge lit there stays lit while the pointer leaves it (live2 hm1218-vperp2 n-B-in10:
+    /// no hover change on a 37 px move off it; the same line later clears it).
+    edge_held: Option<DVec2>,
+    /// Whether a Line was drawn since the sketch opened.
+    line_drawn: bool,
     /// The point outside the sketch woken last: snapped onto while drawing (an external vertex snap; live 11-17
     /// sketch-snap-1117, Sketch 2's point then offers its horizontal / vertical alignment, as a point of the sketch does).
     pub woken_point: Option<(noshape_model::reference::Reference, DVec2)>,
@@ -2077,6 +2085,8 @@ impl SketchEditor {
             edge_acquiring: None,
             edge_seen: None,
             woken_edge: None,
+            edge_held: None,
+            line_drawn: false,
             woken_point: None,
             acquired: None,
             woken_edge_mid: None,
@@ -2546,7 +2556,7 @@ impl SketchEditor {
         if let Some(i) = self.woken_edge_perpendicular(p, anchor).or_else(|| self.woken_sketch_line_parallel(p, anchor)) {
             all.push(i);
             all.sort_by(|x, y| x.priority.cmp(&y.priority).then(x.distance.total_cmp(&y.distance)));
-        } else if let Some(square) = self.square_to_woken_level_edge(anchor)
+        } else if let Some(square) = self.square_to_woken_level_edge(p, anchor)
             && !all.iter().any(|x| x.kind == InferenceKind::Perpendicular)
         {
             for x in all.iter_mut().filter(|x| x.kind == square) {
@@ -3055,6 +3065,13 @@ impl SketchEditor {
         self.woken.truncate(10);
     }
 
+    fn wake_curve(&mut self, e: EntityId) {
+        self.wake(e);
+        self.woken_curves.retain(|x| *x != e);
+        self.woken_curves.insert(0, e);
+        self.woken_curves.truncate(10);
+    }
+
     /// A press's motion `d` (in the sketch) is still a click: less than [`DRAG_START_PX`] on screen.
     fn below_drag_start(&self, d: DVec2) -> bool {
         let seen = self.screen_metric().map_or(d.length(), |m| m.len(d));
@@ -3335,11 +3352,19 @@ impl SketchEditor {
                 let walked = last.is_none_or(|l| m.len(p - l) <= self.world_per_px * 2.0 * INFERENCE_PX);
                 walked && self.clicks.is_empty() && data.sketch.entity(h).and_then(|e| e.endpoints()).is_some_and(|(s, e)| on(s) || on(e))
             };
-            if let Some(h) = picked.filter(|(h, at)| !is_point(&data.sketch, *h) && rim_ok(*h) && !ends_or_middle(*h, *at) && !left_end(*h)).map(|(h, _)| h) {
-                self.wake(h);
-                self.woken_curves.retain(|x| *x != h);
-                self.woken_curves.insert(0, h);
-                self.woken_curves.truncate(10);
+            // A line wakes only by a move along it from over it (live2 hm1218-wake3: a walk off it 21 deg from its
+            // direction or along it then a jump wakes it; an arrival and a rest, small moves toward it, a walk across or
+            // off it square never do).
+            let along = |h: EntityId| {
+                let Some(Curve2::Line { a, b }) = data.sketch.curve(h) else { return true };
+                let (Some(l), Some(u)) = (last, (b - a).try_normalize()) else { return false };
+                let m = metric.unwrap_or(noshape_sketch::ScreenMetric(glam::DMat2::IDENTITY));
+                let (d, du) = (m.0 * (p - l), m.0 * u);
+                let over = m.len(m.closest_on_segment(a, b, l) - l) <= reach;
+                over && d.length() > 0.0 && d.dot(du).abs() >= d.perp_dot(du).abs()
+            };
+            if let Some(h) = picked.filter(|(h, at)| !is_point(&data.sketch, *h) && rim_ok(*h) && !ends_or_middle(*h, *at) && !left_end(*h) && along(*h)).map(|(h, _)| h) {
+                self.wake_curve(h);
             }
             // A plumb or level model edge within reach of a Line's start wakes with no rest (live2 edge-wake-pass-1210:
             // PERPENDICULAR to the block's x=0 edge from a start 7-9 px beside it in iso, the pointer never on the edge).
@@ -3910,10 +3935,10 @@ impl SketchEditor {
 
     /// With a plumb (or level) model edge woken, a Line's Horizontal (or Vertical) is PERPENDICULAR to it (live
     /// sketch-hover-face s6: started 3.65 mm beside the block's plumb edge).
-    fn square_to_woken_level_edge(&self, anchor: Option<DVec2>) -> Option<InferenceKind> {
+    fn square_to_woken_level_edge(&self, p: DVec2, anchor: Option<DVec2>) -> Option<InferenceKind> {
         let (_, (_, s, e)) = (anchor?, self.woken_edge.as_ref()?);
         let dir = (*e - *s).try_normalize()?;
-        if !matches!(self.tool, Tool::Line) {
+        if !matches!(self.tool, Tool::Line) || !self.woken_edge_lit(p) {
             None
         } else if dir.x.abs() < 1e-9 {
             Some(InferenceKind::Horizontal)
@@ -3922,6 +3947,19 @@ impl SketchEditor {
         } else {
             None
         }
+    }
+
+    /// Whether the woken edge is still lit with the pointer at `p`: within a Line's hover reach of it on screen, or held
+    /// from a sketch's first Line start (live2 hm1218-vperp2: PERPENDICULAR exactly while the start edge is lit).
+    fn woken_edge_lit(&self, p: DVec2) -> bool {
+        let Some((_, s, e)) = self.woken_edge.as_ref() else { return false };
+        let metric = self.screen_metric();
+        let lit = |p: DVec2| {
+            let d = *e - *s;
+            let q = p - (*s + d * ((p - *s).dot(d) / d.length_squared().max(f64::MIN_POSITIVE)).clamp(0.0, 1.0));
+            metric.as_ref().map_or(q.length(), |m| m.len(q)) <= self.world_per_px * EDGE_LIT_PX
+        };
+        lit(p) || self.edge_held.is_some_and(lit)
     }
 
     /// A centre point arc's clicked centre as an alignment anchor, unless it sits on a point (whose own alignments
@@ -5515,6 +5553,18 @@ impl SketchEditor {
                     return EditOutcome::redraw();
                 }
                 let Some(prev) = self.clicks.last().cloned() else {
+                    if !self.line_drawn {
+                        self.edge_held = Some(click.pos);
+                    }
+                    // A start on a line wakes it, however the pointer came: the new line goes on square to it (the
+                    // snaps matrix's line/from-a-line/perpendicular; live2 55afb12348 "on the line").
+                    let on = click.inference.as_ref().and_then(|i| i.constraints.iter().find_map(|c| match *c {
+                        AutoConstraint::OnCurve(e) if matches!(sk.curve(e), Some(Curve2::Line { .. })) => Some(e),
+                        _ => None,
+                    }));
+                    if let Some(e) = on {
+                        self.wake_curve(e);
+                    }
                     self.clicks.push(click);
                     return EditOutcome::redraw();
                 };
@@ -5522,6 +5572,8 @@ impl SketchEditor {
                 if (start_pos - click.pos).length() < 1e-9 {
                     return EditOutcome::none();
                 }
+                self.line_drawn = true;
+                self.edge_held = None;
                 let fresh = self.chain_end.is_none();
                 let (a, autos_a) = match self.chain_end {
                     Some(e) => (e, Vec::new()),
@@ -15171,9 +15223,15 @@ mod tests {
     fn a_hovered_line_stays_woken_when_the_tool_goes_off_and_on() {
         let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
         let wpp = 1e-3 / 3.6;
+        // (Live's recorder walks the pointer in steps of 10 px at most.)
         let hover = |ed: &mut SketchEditor, d: &mut SketchData, p: DVec2| {
-            ed.pointer_move(d, p, false, false);
-            ed.hover = d.sketch.pick(p, ed.world_per_px * 4.0);
+            let from = ed.cursor.unwrap_or(p);
+            let n = ((p - from).length() / (10.0 * ed.world_per_px)).ceil().max(1.0);
+            for k in 1..=n as u32 {
+                let q = from + (p - from) * (f64::from(k) / n);
+                ed.pointer_move(d, q, false, false);
+                ed.hover = d.sketch.pick(q, ed.world_per_px * 4.0);
+            }
         };
         for case in ["middle", "middle, tool off and on", "middle, then a second line", "none", "end"] {
             let (mut ed, mut d) = editor(Tool::Line);
@@ -15574,6 +15632,69 @@ mod tests {
                 let t = (end - le).length_squared() / (2.0 * (end - le).dot(n));
                 assert!(c.distance(le + n * t) < 1e-6 && (rr - t).abs() < 1e-6, "{tool:?}: the tangent arc, centre {c:?} r {rr} (want {:?} r {t}) {kinds:?}", le + n * t);
             }
+        }
+    }
+
+    /// Live2 hm1218-wake3 (Top, n): line A (20,-12)-(28,-18) wakes for PARALLEL only when the pointer moves along it
+    /// while over it: a 0.5 mm walk off its end or its midpoint ~21 deg off its direction (f, k), or 3.5 mm along it
+    /// from its midpoint then a jump away (j). One move onto it and a rest (a), a rest on its end then a jump away (g),
+    /// a walk across it square (i) or off its midpoint square (m) never do. The test line (16,-2)-(26.19,-10.07) is
+    /// 1.5 deg off A.
+    #[test]
+    fn a_line_wakes_for_parallel_only_by_a_move_along_it() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let wpp = 1e-3 / 3.63;
+        let walk = |ed: &mut SketchEditor, d: &mut SketchData, a: DVec2, b: DVec2| {
+            let n = ((b - a).length() / 0.5e-3).round().max(1.0);
+            for k in 1..=n as u32 {
+                let p = a + (b - a) * (f64::from(k) / n);
+                ed.pointer_move(d, p, false, false);
+                ed.hover = d.sketch.pick(p, ed.world_per_px * 4.0);
+            }
+        };
+        let (s, e) = (mm(20.0, -12.0), mm(28.0, -18.0));
+        let (mid, off, square) = (mm(24.0, -15.0), mm(21.5, -7.9), v(0.6, 0.8) * 6e-3);
+        // (j, 3.5 mm along A from its midpoint then a jump, wakes A in live: open, A's middle and end boxes leave no room.)
+        for case in ['f', 'k', 'a', 'g', 'i', 'm'] {
+            let (mut ed, mut d) = editor(Tool::Line);
+            ed.world_per_px = wpp;
+            ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+            click(&mut ed, &mut d, s);
+            click(&mut ed, &mut d, e);
+            ed.cancel();
+            ed.set_tool(Tool::Line);
+            ed.pointer_move(&mut d, mm(40.0, 10.0), false, false);
+            match case {
+                'f' => {
+                    ed.pointer_move(&mut d, e, false, false);
+                    walk(&mut ed, &mut d, e, off);
+                }
+                'k' => {
+                    ed.pointer_move(&mut d, mid, false, false);
+                    walk(&mut ed, &mut d, mid, mid + (off - e));
+                }
+                'a' => {
+                    ed.pointer_move(&mut d, mid + v(2.0, -2.0) * wpp, false, false);
+                }
+                'g' => {
+                    ed.pointer_move(&mut d, e, false, false);
+                    ed.pointer_move(&mut d, off, false, false);
+                }
+                'i' => {
+                    ed.pointer_move(&mut d, mid - square, false, false);
+                    walk(&mut ed, &mut d, mid - square, mid + square);
+                }
+                _ => {
+                    ed.pointer_move(&mut d, mid, false, false);
+                    walk(&mut ed, &mut d, mid, mid + square * 2.0);
+                }
+            }
+            let (a, b) = (mm(16.0, -2.0), mm(26.19, -10.07));
+            ed.pointer_move(&mut d, a, false, false);
+            click(&mut ed, &mut d, a);
+            ed.pointer_move(&mut d, b, false, false);
+            let parallel = ed.inference.as_ref().is_some_and(|i| i.kind == InferenceKind::Parallel);
+            assert_eq!(parallel, matches!(case, 'f' | 'k'), "case {case}: {:?}", ed.inference);
         }
     }
 
@@ -16295,9 +16416,15 @@ mod tests {
     fn hovered_curves_wake_as_live2_55afb12348() {
         let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
         let wpp = 1e-3 / 3.6;
+        // (Live's recorder walks the pointer in steps of 10 px at most.)
         let hover = |ed: &mut SketchEditor, d: &mut SketchData, p: DVec2| {
-            ed.pointer_move(d, p, false, false);
-            ed.hover = d.sketch.pick(p, ed.world_per_px * 4.0);
+            let from = ed.cursor.unwrap_or(p);
+            let n = ((p - from).length() / (10.0 * ed.world_per_px)).ceil().max(1.0);
+            for k in 1..=n as u32 {
+                let q = from + (p - from) * (f64::from(k) / n);
+                ed.pointer_move(d, q, false, false);
+                ed.hover = d.sketch.pick(q, ed.world_per_px * 4.0);
+            }
         };
         let kinds = |d: &SketchData| -> Vec<String> { d.sketch.constraints().map(|c| format!("{:?}", c.kind).split([' ', '{', '(']).next().unwrap_or_default().to_owned()).collect() };
         for case in ["second circle", "tangent", "midpoint", "extension", "35 deg", "on the line"] {
@@ -25952,7 +26079,8 @@ mod tests {
 
     /// Live sketch-hover-face s6: with the block's plumb edge woken, a line started 3.65 mm beside it and drawn square to
     /// it is PERPENDICULAR to the edge, not HORIZONTAL; with nothing woken, HORIZONTAL. Live2 edge-wake-pass-1210: the
-    /// edge needs no wake when the line starts within its reach (9 px), the pointer never on it.
+    /// edge needs no wake when the line starts within its reach (9 px), the pointer never on it. (The sketch's first
+    /// line, its start 10.0 px off the edge in live's view: the edge stays lit.)
     #[test]
     fn a_line_square_to_a_woken_plumb_model_edge_is_perpendicular() {
         let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
@@ -25960,6 +26088,7 @@ mod tests {
         // (start, woken by a rest, a model edge, PERPENDICULAR)
         for (start, rested, model, perpendicular) in [(mm(3.65, 4.7), true, false, true), (mm(0.0, 5.0), true, false, true), (mm(3.65, 4.7), false, false, false), (mm(0.8, 4.7), false, true, true), (mm(3.65, 4.7), false, true, false)] {
             let (mut ed, mut d) = editor(Tool::Line);
+            ed.world_per_px = 0.365e-3;
             if rested {
                 ed.woken_edge = Some((edge.clone(), mm(0.0, 0.0), mm(0.0, 30.0)));
             }
@@ -25971,6 +26100,27 @@ mod tests {
             let i = ed.inference.clone().expect("an inference");
             let want = if perpendicular { (InferenceKind::Perpendicular, vec![AutoConstraint::PerpendicularTo(WOKEN_EDGE)]) } else { (InferenceKind::Horizontal, vec![AutoConstraint::HorizontalLine]) };
             assert_eq!((i.kind, i.constraints), want, "from {start}");
+        }
+    }
+
+    /// Live2 hm1218-vperp2: a line from a level edge's midpoint is PERPENDICULAR to it only while the edge is still lit
+    /// at the end: on the sketch's first line (n-B-in10: the edge stays lit as the pointer leaves it), or with the end
+    /// 9.9 px off it (n-B-in3); later lines ending 18 px or more off it (n-B-in10r, n-B-in5) are VERTICAL.
+    #[test]
+    fn a_line_from_an_edge_is_perpendicular_only_while_the_edge_is_lit() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let edge = noshape_model::reference::Reference::SketchEntity { sketch: FeatureId(9), entity: 3 };
+        // (a line drawn before, the end's distance from the edge in mm, PERPENDICULAR)
+        for (drawn, inward, perpendicular) in [(false, 10.0, true), (true, 10.0, false), (true, 2.7, true), (true, 5.0, false), (false, 5.0, true)] {
+            let (mut ed, mut d) = editor(Tool::Line);
+            ed.world_per_px = 1e-3 / 3.63;
+            ed.woken_edge = Some((edge.clone(), mm(0.0, 40.0), mm(60.0, 40.0)));
+            ed.line_drawn = drawn;
+            click(&mut ed, &mut d, mm(30.0, 40.0));
+            ed.pointer_move(&mut d, mm(30.0, 40.0 - inward) + v(0.5 * PX, 0.0), false, false);
+            let i = ed.inference.clone().expect("an inference");
+            let want = if perpendicular { (InferenceKind::Perpendicular, vec![AutoConstraint::PerpendicularTo(WOKEN_EDGE)]) } else { (InferenceKind::Vertical, vec![AutoConstraint::VerticalLine]) };
+            assert_eq!((i.kind, i.constraints), want, "drawn {drawn}, {inward} mm in");
         }
     }
 

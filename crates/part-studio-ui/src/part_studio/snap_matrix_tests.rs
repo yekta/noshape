@@ -192,8 +192,9 @@ fn rows() -> Vec<Row> {
         // Shift: no snapping (catalogue: 3 px off a line's end lands 3 px off, nothing made).
         Row { shift: true, not: &["COINCIDENT"], ..row("shift/line-end/none", Tool::Line, VERTICAL_LINE, Some(S), (C(0., 80.), (1., 0.)), (3., None), &[]) },
         // Waking. A sketch line snapped onto gives PARALLEL through the start (and PERPENDICULAR): 150 px long, 7 px
-        // off parallel at the end snaps, 9 doesn't (live2 18212f97 and earlier: 7.6 px takes it, 8.7 doesn't).
-        Row { rest: &[C(20., 0.)], ..row("wake/sketch-line/parallel", Tool::Line, SLANTED_LINE, Some(C(-150., -100.)), (C(-150. + 150. * 0.2425, -100. + 150. * 0.9701), (0.9701, -0.2425)), (7., Some(9.)), &["PARALLEL"]) },
+        // off parallel at the end snaps, 9 doesn't (live2 18212f97 and earlier: 7.6 px takes it, 8.7 doesn't). The
+        // pointer reaches its middle by a move along it (live2 hm1218-wake3: a jump onto a line and a rest never wake it).
+        Row { rest: &[C(10., -40.), C(20., 0.)], ..row("wake/sketch-line/parallel", Tool::Line, SLANTED_LINE, Some(C(-150., -100.)), (C(-150. + 150. * 0.2425, -100. + 150. * 0.9701), (0.9701, -0.2425)), (7., Some(9.)), &["PARALLEL"]) },
         // A model edge rested on 130 ms wakes (live sketch-gaps 1c: 60 ms): a line from a start then takes PERPENDICULAR
         // to it, a line zone 7–9 px either side (the triangle's hypotenuse, its
         // middle rested on; 150 px out from the start, across the zone both ways).
