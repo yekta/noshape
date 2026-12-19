@@ -35,6 +35,10 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
 - DONE 12-18 22h: hm1218-wake2 + hm1218-wake3 QUEUED 16dbf038 (t1=t2; c338 put2.json, c340 gen/put; 9694252e on main; qa + lead told, skasm >200k via lead).
   A line wakes for PARALLEL only when the pointer moves ALONG it while over it (walk off end/mid at 21 deg, 3.5 mm along then jump); rests, 4-move
   approach + rest, end rest + jump, crossing or leaving at right angles: no PARALLEL. 
+- NEXT (lead 12-19 04h): interaction-feel matrix (docs/parity/interaction-feel.md, psui P0). Uncaptured rows = its 'Not measured yet' list
+  (sketch S1 region hovered, S2 selected dim label, S3 Dimension 2nd-pick candidate, S4 endpoint drag, S5 other sketch's line, S6 Line mid-chain,
+  S7 two lines selected; PS P1 two faces, P2 box drag, P3 right-drag orbit, P4 transparent+Alt, P5 dialog before field / manipulator drag). Agree batch 1
+  with psui (>200k: via lead), 2 takes t1=t2, scratch docs; land, tell psui + qa. Lanes idle.
 - DONE 12-19 04h (lead: user 'a point I can't select'): hm1219-pointpick{,-model,-glyph}--t1/t2 QUEUED d94d1431 (t1=t2; c344 gena/genb/geng.py,
   sum.py, selx.js = mt/h$ ids + getSketchEntityId; dpx targets need keepTag for hover readback). Tiles swallow the pointer <=~14 px from centre;
   Use line end on a model corner unpickable (vertex wins); points win from 8-9 px (square), centres 7; box then 1st click ignored. qa told, skasm/psui via lead.
