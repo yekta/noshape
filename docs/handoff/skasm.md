@@ -12,6 +12,11 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   extend2 s39, extend3 s51); 2a17f10f25 set_tool ending a drawing tool keeps only the HOVERED woken curve (live2
   unwake2 728187762a: Escape / undo / tool switch clear a walk-woken line, chain clicks don't; 06d42861cf hovered middle
   kept). Scene 540/540, clippy clean (vibex9). Each test verified failing without its rule.
+- 12-19 12:0x: skasm-mac REBASED on main: the 3 commits are now 75ba961e78, 604e00dc1e, d6c2ff4c07 (5b46d3ef stack =
+  3e0db2369b, 6d2fbe86a7, still queued). Lead: land the 3 if rp117 is clean. rp117 (log ~/tmp/skasm/rp117.log, out
+  vibex9 ~/tmp/skasm/rp117) starts after rp116's RP116DONE: k5 + k3 chunks, wake x3, unwake x3, unwake2 x9, preach x9,
+  extend x3, trimdrag, fillet, backwards-3deg x3. Captures (k2 277-282; s18 chain a/b/c/d) filed in live/REQUESTS.md
+  for live2 (lead-approved, before sktools3). Then: trim s196, k1/k3d.
 - rp116 (vibex9 ~/tmp/skasm/rp116, log ~/tmp/skasm/rp116.log; build = d496cdf530 only): trimdrag s87 -> s149 (149/162);
   fillet/offset/mirror + 9 preach takes still running. NEXT: rp117 with all three commits: snapchunks k5 + k3, sktools
   extend/extend2/extend3, unwake2 x9, wake/wake2/wake3, preach x9, ev1213-sketch-backwards-3deg-*; then land the 3
