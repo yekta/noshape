@@ -228,7 +228,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   stays r 17.0591. Ours: circle 1 r 5, circle 2 r 17.296 (= 17.0591 x 5 / 4.9315: scaled with circle 1). Takes tests/ui-parity/hm1217-flow--t1/-t2;
   our states /root/qa-scratch/suites/flow1217/out/ (green ccbaf4427a); rerun: systemd unit qa-flow1217b (bin/flow-after.sh <commit>).
 ## core 12-17 21:0x: a mixed fillet pick's retry without its smooth edges (lead 12-17 21:0x: P1, held from the cut); owner core
-- [ ] P1 **FILLET-SMOOTH-MIX-RETRY (core)** A fillet picking smooth edges with sharp ones rounds them all (as v0.4.102, the user's
+- [ ] P1 **FILLET-SMOOTH-MIX-RETRY (core)** (QUEUED b07af40c 12-19: smooth picks left out up front, no retry; full parity 0 differences, dock and impeller A/B clean) A fillet picking smooth edges with sharp ones rounds them all (as v0.4.102, the user's
   dock). Live fillet-smooth-mix-1217: the smooth edge with the block's back edge at 25 mm (tangent propagation on) builds as the back
   edge alone (7537.54 mm³), and with the front edge at 4.5 mm (propagation off) as the front edge alone (11782.73 mm³); ours fails
   both (T1 a_smooth_edge_with_a_25_mm_back_round_is_dropped, held), as v0.4.102 does ("Could not fillet smooth edges."). A retry
