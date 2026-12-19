@@ -33,7 +33,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-19 21:07 UTC
+## STATE 2026-12-19 21:13 UTC
 Landed today: interaction-feel rows 9839647240; isorow ad8e865001 + e290933fa0; vars-a 5ba2dbeb17; extend selection
 253d22c4d1; Extend picked-line colour 0ed32eaeaa; hover pause floor bb2e0d513a; Split middle mark 989082450c; spline tip
 disc 33b1e74cc3; glyph click clears a plane 7a7d5363bb; parallel plane 5b2baf8e13; box click 947d1f2472 + 121dc4d57b;
@@ -45,13 +45,25 @@ matching (tell qa so it doesn't flag them; qa was over 200k when this was writte
 Queued (fix forward from the same worktree on a failure, then remove the worktree everywhere by exact name):
 - 9fba09ec (psui-pp3, log land-pp3.log): Use on a model corner away from the sketch origin makes a point (qa pointpick
   model s71); a point's tile with Show constraints on is hit where it stands between pixels (glyph s192, s280).
+- 12bae308 (psui-slot, log land-slot3.log; carries 0eea8f85 + bd4da470; supersedes the line below): also a chain of
+  lines' slot built as live (Sketch::line_chain_slot: own points, +10 COINCIDENT +6 TANGENT +6 OFFSET, no EQUAL).
 - 0eea8f85 (psui-slot, log land-slot2.log; carries bd4da470): each slot of a session has its own Ø (s162); a curve
   joined to a previewed slot's curve adds itself, one slot round the chain with its outer corner rounded
   (Sketch::offset_rounding); a refused slot's message goes with the next slot (s162, s181).
 
-Next: the chain slot's constraints: live adds +10 COINCIDENT +6 TANGENT +6 OFFSET +1 DIAMETER, no EQUAL (live2
-hm1219-sktools2-slot about); ours 2 OffsetPair, 2 Tangent, 2 Equal (slot_chains' cap Equal + make_slots_in's). Then
-qa rescores sktools2 slot.
+IN PROGRESS (worktree psui-xfbox at origin/main, nothing edited yet): transform3 value boxes (p7 replay, our states
+/root/psui-scratch/p7/; live focus.text): B s78 a drag of the picked line's body opens the X box "0 mm" (ours none),
+15+Enter "15 mm" box stays; D s184 a rotate drag ending at 0 shows "0 deg" (ours shows the rotate box only when
+xf_angle != 0); C s136 "10.1 mm" matches. Plan (scene sketch_mode.rs): in tool_down's Transform arm, `Some(e) if
+selection.contains(&e)` starts DragState::Handle(MoveX) with xf_grab (body = X arrow, live tr185-spline-body-x; take A:
+after OK only +15 x, so the vertical body drag moves nothing), plus a new field xf_body_press: Some(p); on release
+(~l.7490) open the MoveX box when the pointer moved past XF_ARROW_MIN_DRAG_PX even if the offset didn't; a new
+xf_rotate_shown flag set on a Rotate release keeps the rotate label (pattern_labels ~l.8240) at 0 deg; clear both where
+xf_move_box is cleared (~l.2398, ~l.7929, set_tool). Tests: both boxes after the drags. transform3 s51 constraints 7/8
+is skasm's.
+NEXT after it: hovcomb-sk s354 (lead 21:3x): live2's answer 09492b67 is in the relay file under "21:0x live2 → psui": a
+passing move never wakes the corner, and a tile row sits up-RIGHT of its anchor, never under the line. Fix both,
+tell qa. Then qa rescores sktools2 slot (12bae308) and pointpick (9fba09ec).
 pointpick s842: live contradicts itself (the same ±30 px crossing box keeps P7 in pointpick, clears it in boxclick;
 t1 = t2 both); live2 queued box-history variants n0/n1/n2/p7 on both lanes; ours follows boxclick until then.
 hovcomb-sk s354: the walk to L1 passes ~8 px from corner (40,10); ours wakes its Coincident row, which takes the hover
@@ -70,5 +82,5 @@ Open rows: picked-line core blend (live's Extend band shows the line faintly in 
 colours (live core (208,176,144), ours flat (240,192,128)); fillet corner reach 7-10 px; S4 held-start / released-back;
 S5 band width (needs a capture). Compare scripts sktcmp.py / hovcmp.py.
 hovcomb-ps s262 a live seed gap. emptyq5 (low): /root/qa-scratch/suites/emptyq5-psui.txt.
-Worktrees: psui-pp3, psui-slot (landing), psui-sk (replay-only at origin/main), psui-rr, psui-handoff.
+Worktrees: psui-pp3, psui-slot (landing), psui-xfbox (in progress), psui-sk (replay-only at origin/main), psui-rr, psui-handoff.
 Then: parx 3-app repro, escdist-t2 s23, hm1218-qprobe, tdel-dt-n1, nout, rr12 rev591 s77.
