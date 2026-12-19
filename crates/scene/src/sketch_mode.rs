@@ -914,6 +914,8 @@ pub struct SketchEditor {
     box_end: Option<DVec2>,
     /// Ctrl held during the box selection: it removes from the selection.
     pub box_remove: bool,
+    /// A box selection just ended: the next click changes nothing (live2 hm1219-boxclick, t1 = t2).
+    pub after_box: bool,
     /// Point snapped to while dragging a point (constrained on release).
     drag_snap: Option<(EntityId, DVec2, Drop)>,
     /// A dragged point's model edge under the pointer (the view finds it; no sketch target in reach): on release the
@@ -1982,6 +1984,7 @@ impl SketchEditor {
             drag_with: None,
             box_end: None,
             box_remove: false,
+            after_box: false,
             drag_snap: None,
             drag_external: None,
             picks: Vec::new(),
@@ -7469,7 +7472,9 @@ impl SketchEditor {
                 self.xf_offset += a * (q - at).dot(a);
             }
         }
+        let after_box = std::mem::take(&mut self.after_box);
         let out = match self.drag.take() {
+            Some(DragState::Pending { .. }) if after_box => EditOutcome::none(),
             Some(DragState::Pending { entity, .. }) => {
                 // A curve or point clicked drops a selected constraint glyph (live2 glyph-select (b)).
                 self.selected_constraints.retain(|c| data.sketch.constraint(*c).is_some_and(|k| k.kind.is_dimension()));
@@ -7590,6 +7595,10 @@ impl SketchEditor {
                             self.selection.push(e.id);
                         }
                     }
+                    self.after_box = true;
+                } else if after_box {
+                    // The first click after a box select does nothing, on what it selected or on empty space (live2
+                    // hm1219-boxclick boxes 1, 3 and 4; box 2's empty click cleared at once).
                 } else if let Some(r) = self.model_press.take() {
                     if let Some(i) = self.model_selection.iter().position(|x| *x == r) {
                         self.model_selection.remove(i);
@@ -19601,6 +19610,29 @@ mod tests {
         ed.selection = vec![a];
         drag(&mut ed, &mut d, v(0.015, 0.035), v(0.005, 0.025));
         assert!(ed.selection.contains(&a) && ed.selection.contains(&b), "{:?}", ed.selection);
+    }
+
+    /// Live2 hm1219-boxclick (t1 = t2): the first click after a box select changes nothing, on the boxed point or on
+    /// empty space; the next one does.
+    #[test]
+    fn the_first_click_after_a_box_select_does_nothing() {
+        let (mut ed, mut d) = editor(Tool::Select);
+        let p = d.sketch.add_point(v(0.02, 0.02));
+        let l = d.sketch.add_line(v(0.0, 0.03), v(0.01, 0.03));
+        drag(&mut ed, &mut d, v(0.02, 0.02) - DVec2::splat(30.0 * PX), v(0.02, 0.02) + DVec2::splat(30.0 * PX));
+        assert_eq!(ed.selection, vec![p], "window box 1");
+        click(&mut ed, &mut d, v(0.02, 0.02));
+        assert_eq!(ed.selection, vec![p], "box 1 click 1: still selected");
+        click(&mut ed, &mut d, v(0.02, 0.02));
+        assert!(ed.selection.is_empty(), "box 1 click 2: deselected");
+        drag(&mut ed, &mut d, v(0.012, 0.032), v(0.004, 0.028));
+        assert_eq!(ed.selection, vec![l], "crossing box over the line");
+        click(&mut ed, &mut d, v(0.04, 0.0));
+        assert_eq!(ed.selection, vec![l], "box 4 empty click 1: nothing");
+        click(&mut ed, &mut d, v(0.04, 0.0));
+        assert!(ed.selection.is_empty(), "box 4 empty click 2: cleared");
+        click(&mut ed, &mut d, v(0.02, 0.02));
+        assert_eq!(ed.selection, vec![p], "a click with no box before it selects at once");
     }
 
     #[test]
