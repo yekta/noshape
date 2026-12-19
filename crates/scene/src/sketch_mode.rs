@@ -1096,8 +1096,6 @@ pub struct SketchEditor {
     pub chamfer_distance: f64,
     pub chamfer_distance_b: f64,
     pub slot_width: f64,
-    /// End cap of the first slot of the session (later slots are equal to it).
-    slot_session: Option<EntityId>,
     /// Pattern being edited (Edit pattern): replaced on commit.
     pub editing_pattern: Option<u32>,
     /// A finished pattern's retyped spacing scales its seeds by this, about the first copy (live
@@ -2106,7 +2104,6 @@ impl SketchEditor {
             chamfer_distance: 0.005,
             chamfer_distance_b: 0.005,
             slot_width: 0.005,
-            slot_session: None,
             mirror_axis: None,
             extend_from: None,
             split_first: None,
@@ -2260,7 +2257,6 @@ impl SketchEditor {
         self.xf_center_pinned = false;
         self.pending_text = None;
         self.text_clicks.clear();
-        self.slot_session = None;
         self.offset_pending = None;
         self.offset_label_hovered = false;
         self.mirror_axis = None;
@@ -5580,29 +5576,21 @@ impl SketchEditor {
         if created.is_empty() {
             return None;
         }
-        // One width for every slot of the session: the end cap (the one centred
-        // on the first curve's end, live REST "DIAMETER endCap") carries the
-        // diameter dimension, the others are equal to it.
-        let first = self.slot_session.filter(|f| data.sketch.entity(*f).is_some());
+        // Each slot its own width: the end cap (the one centred on the first curve's end, live REST "DIAMETER
+        // endCap") carries the diameter dimension, the other caps made at once are equal to it (live2
+        // hm1219-sktools2-slot s162: a second slot of the session gets its own Ø20, no EQUAL).
         let end_point = data.sketch.endpoints(curves[0]).map(|(_, e)| e);
         let lead = caps.iter().position(|c| end_point.is_some() && data.sketch.entity(*c).and_then(|e| e.center()) == end_point).unwrap_or(0);
         for (k, cap) in caps.iter().enumerate() {
-            match first {
-                Some(f) => {
-                    let _ = data.sketch.add_constraint(ConstraintKind::Equal { a: f, b: *cap });
-                }
-                None if k == lead => {
-                    // Live (sketch/1952): "Ø20" straight above the cap's centre at twice
-                    // the width, its leader radial (vertical). No value box opens
-                    // for a slot (sketch/307–311).
-                    let label = data.sketch.entity(*cap).and_then(|e| e.center()).and_then(|c| data.sketch.point(c)).map(|c| c + DVec2::Y * self.slot_width * 2.0);
-                    let _ = add_own_dimension(data, ConstraintKind::Diameter { curve: *cap, value: self.slot_width }, label);
-                    self.slot_session = Some(*cap);
-                }
-                None => {
-                    let _ = data.sketch.add_constraint(ConstraintKind::Equal { a: caps[lead], b: *cap });
-                }
+            if k != lead {
+                let _ = data.sketch.add_constraint(ConstraintKind::Equal { a: caps[lead], b: *cap });
+                continue;
             }
+            // Live (sketch/1952): "Ø20" straight above the cap's centre at twice
+            // the width, its leader radial (vertical). No value box opens
+            // for a slot (sketch/307–311).
+            let label = data.sketch.entity(*cap).and_then(|e| e.center()).and_then(|c| data.sketch.point(c)).map(|c| c + DVec2::Y * self.slot_width * 2.0);
+            let _ = add_own_dimension(data, ConstraintKind::Diameter { curve: *cap, value: self.slot_width }, label);
         }
         data.sketch.solve();
         Some(created)
@@ -16949,6 +16937,22 @@ mod tests {
         let h = ed.slot_width / 2.0;
         let expect = std::f64::consts::FRAC_PI_4 * ((0.0227 + h).powi(2) - (0.0227 - h).powi(2)) + std::f64::consts::PI * h * h;
         assert!((area - expect).abs() < 1e-8, "{area} vs {expect}");
+    }
+
+    /// Live2 hm1219-sktools2-slot s162 (t1 = t2): a second slot of the session gets its own Ø dimension, no EQUAL to the
+    /// first slot's cap.
+    #[test]
+    fn each_slot_of_a_session_has_its_own_width() {
+        let (mut ed, mut d) = editor(Tool::Slot);
+        d.sketch.add_line(v(0.0, 0.0), v(0.04, 0.0));
+        d.sketch.add_line(v(0.0, 0.06), v(0.04, 0.06));
+        for at in [v(0.02, 0.0), v(0.02, 0.03), v(0.02, 0.06), v(0.02, 0.1)] {
+            click(&mut ed, &mut d, at);
+        }
+        assert_eq!(count(&d, EntityKind::Arc), 4, "both slots committed");
+        let dia = d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Diameter { .. })).count();
+        let equal = d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Equal { .. })).count();
+        assert_eq!((dia, equal), (2, 0), "a Ø each, no EQUAL");
     }
 
     /// Live sketch-slot-on-spline s12: a second click on the picked curve commits its slot, nothing left selected and
