@@ -16,9 +16,9 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   ~/agents/skasm-keep/wfsc). Clean -> land.sh from skasm-chain.
 - Lead: land skasm-chain once rp126 is clean (rp126 binary has 64 px; same results for the takes). Narrowing takes asked
   of live2 after chaincorner e1-e4: wakefirst w63/w66 px, came_from p26/p34 deg (start (40-15cos, -15sin)); refit then.
-- chaincorner: live2 3d266002 j0/j2/w5/k0/j0e ALL PERP (jump/rest not the factor). V seeds: ev1212 chain
-  (10,5)-(30,5)-(30,20) and d, both at +x. Asked live2 for e1 (ev1212 exact, now), e2 (a at +x), e3 (d off the Origin),
-  e4 (a mirrored). Jump-rule WIP in local ~/tmp/skasm/chain-wip (probably obsolete).
+- chaincorner: live2 3d266002 (j0/j2/w5/k0/j0e) all PERP; 44b42f29 e1 (ev1212 exact) e2 (+x) e3 (d off Origin) e4 (+x,
+  leftward) all VERTICAL: Onshape unchanged, only a-c (corner at x -45) give PERP. Asked live2 for f1 (-30..-15), f2
+  (a leftward at -x), f3 (corner at x -5), f4 (a raised to y 20) to find the factor. Jump-rule WIP obsolete.
 - splhandle s103 (qa, green): the unselected tip dropped at (19,9) gets VERTICAL with its own spline end (20,0), live
   nothing: the arc_end/handle-tip rule in point_drop_target (~7321, live spline-image-1125 (3)): fit its reach.
 - came_from refit (checks preach-s10-hov s25 V, sk553 s25 V, trimdrag s87 V, fillet s67 V, preach s6-s12 PERP).
