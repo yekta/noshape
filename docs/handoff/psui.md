@@ -33,33 +33,41 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-19 04:10 UTC
-Landed overnight (qa told 03:1x; vars-a + transp a/b/c rescore on the first green with them): box corner end-inside 57d4f5895e
-(fixes the fillet-drag red seen on 263615d0b), per-tab Redo 456ea7b388, camera-menu Esc d26a207f14. Their worktrees removed.
+## STATE 2026-12-19 07:05 UTC
+Landed: dimdraw fix 3e5c5673b4 (qa has the sha; verify replay on it matches live: lit as hover when hovered/selected/in
+its box, unlit after Enter). transp a/b/c and vars-c/d/e all match on green (qa). psui-dimlit removed everywhere.
+QUEUED f2a40900 (worktree psui-isorow): the Line tool mid-chain shows the Coincident glyph over a line and a bare
+midpoint bar at a midpoint (was the #A4B2BA on-curve badge; live2 hm1218-hovcomb-ps S6, 3 takes); test
+an_isometric_lines_glyph_row_leaves_the_pointer_on_the_line. Lands -> tell qa; remove psui-isorow.
 
-dimdraw (live2 hm1219-dimdraw, 53c5252f; live shots /root/live2-scratch/l24/ev/shots/hm1219-dimdraw--t1-<name>.png, 1919x992):
-- Compare: `python3 /root/psui-scratch/dimcmp.py tests/ui-parity/hm1219-dimdraw--t1.json <live shots> <our shots> [filter]`.
-  Our NOSHAPE_UI_SHOTS are per step (<step+1>.png); ours = live + (242, 90) px (window offset, same 5.625 px/mm); live's
-  plane outline moves once a dimension exists (rows ~208/830: ignored by the ROI).
-- Matched already: placement, hover/selected/placed colours, value box (blue/grey, green ✓ in both).
-- QUEUED 9f570cd3 (worktree psui-dimlit) "a dimension's lines light as hovered (hovered, selected, in its box) and go unlit
-  on Enter; the Dimension tool's model-edge pick lights the edge": dimension_lit() curves marked HOVER (was a flat 3 px
-  PREHIGHLIGHT overlay / amber in the box / yellow on re-edit); commit_dimension's exact-text Enter now refresh_scene (the
-  line stayed amber after Enter); linked_model_ref maps reference-only picks to their Edge/Vertex. Send qa the sha.
-- Verify replay running: release build of psui-dimlit + replay t1 on vibex9 -> ~/tmp/psui/dimdraw2r (log
-  /root/psui-scratch/dimdraw-rp2.log); fetch shots, rerun dimcmp (editing/placed-tool/hovered/edge-h1 rows).
-- Left: hovered/picked sketch line 6 px wide in ours vs 4 px live (core 2 + 1 AA each side; ours adds an outer
-  (250,223,192) row): general hover look, own fix. circ: live made none (pick 2 mm inside the rim), ours made one: wait
-  for live2's hm1219-dimdraw2 (circle/arc length). lin-pp hovered: ours lights points accO 100, live none.
+hovcomb (all 12 "Not measured yet" rows have takes on main: hovcomb-sk t1-t3 = S1-S5, S7; hovcomb-ps t1-t3 = P1-P5, S6;
+live2 relay 04:10): write the rows into docs/parity/interaction-feel.md (replace the stale "Not measured yet" paragraph
+after the sketch-feel-1211 table), then fix differing cells.
+- Compare: `python3 /root/psui-scratch/hovcmp.py <seed> /root/live2-scratch/l24/ev/shots <our shots|-> [filter]` (each
+  named shot vs its stage's -base shot; ours mapped +(242,90)). One scenario per replay out dir (shots are per step and
+  overwrite). Replay on green: /root/psui-scratch/uiprgl.sh (green copy ~/tmp/psui/noshape-green, NOSHAPE_UIP_LOGS=1).
+- ps t1 (ours on 3e5c5673b4, 304/308): P1, P2, P3, P5 match; P4 hovered transparent face ≈ (outline #FFC685 both);
+  S6 fixed by f2a40900; s262 is a seed gap (live's Make transparent dialog closes with no step: asked live2 in the relay,
+  psui 06:18 section, with a snap-glyph-by-tool request). Our view cube never shows in replay shots (live's turns while
+  orbiting): unchecked.
+- sk t1: qa's first diff s354 (hovcomb-sk on abceeae0e0, 1083/1137): S5 iso view, click L1 at (25,10,0) selects nothing
+  (live: L1). Ours: a yellow glyph tile sits on L1 under the pointer and takes the click (#FAB601 after). A straight hover
+  places the row 39 px off (test passes), so likely another line's lingering row from the 3-move approach. Replay with
+  UI-SCRIPT logs running -> ~/tmp/psui/hovcsk (log /root/psui-scratch/hovcsk-rp.log); then the sk rows.
+- S7: live2 retake 5b5f6ddd (hm1219-s7sel/s7stuck): L3 lights 52-132 ms after rest, selection kept; the dark L3 is a
+  live hover failure (not a target). Plain click adds in a sketch (D): check ours.
 
-Other: qa emptyq5 first diffs for psui (low priority, 48 rows): /root/qa-scratch/suites/emptyq5-psui.txt (mostly
-dialog titleState / messages: many look like core's regen results: sort by owner first).
-live2 plan for interaction-feel "Not measured yet" rows: relay /root/lead-scratch/relay/live2-c153-0750.md, newest psui
-section (batch 1 S7/P1/S1/S6/S5 being captured, batch 2 after): read and amend there if needed.
-Worktrees: psui-dimlit (queued), psui-rr (replay-only, at origin/main), psui-handoff.
+dimdraw left: t1 first diff s76 is skasm's (circle tangent to a line's extension; skasm has it). Sketch-line hover band:
+live 4 rows at a half-pixel line (#F9C68B edge, 2 core, edge), ours 6 (AA 5 px); an older live capture had 5 at a pixel
+centre: live's band seems un-antialiased; needs a capture at known offsets before changing the general look.
+dimdraw2 (circle/arc length) when it lands. lin-pp hovered: ours lights points, live none.
+
+Other: qa emptyq5 first diffs (48, low priority): /root/qa-scratch/suites/emptyq5-psui.txt; mostly core's (dialog
+titleState, regen messages): sort by owner first.
+Worktrees: psui-isorow (queued), psui-rr (replay-only), psui-handoff.
 
 Next:
-1. dimdraw verify replay -> any remaining diffs; 9f570cd3 lands -> qa sha (they rescore dimdraw on it); remove psui-dimlit.
-2. Line hover width 6 -> 4 px (check the hover-look tests/captures first). dimdraw2 when it lands.
-3. live2's feel-row batches (relay file) as they land; hovcomb-sk/-ps rescores from qa; transp seeds replay.
-4. parx 3-app repro (uiprt.sh). emptyq5 triage. Later: escdist-t2 s23, hm1218-qprobe, tdel-dt-n1, nout, rr12 rev591 s77.
+1. hovcsk replay -> s354 cause + fix; sk rows; write all hovcomb rows into interaction-feel.md; tell qa per fix.
+2. f2a40900 lands -> qa; remove psui-isorow. S7 retake check. live2's answers (relay).
+3. Hover band width (after a capture). dimdraw2. parx 3-app repro. emptyq5 triage. Later: escdist-t2 s23, hm1218-qprobe,
+   tdel-dt-n1, nout, rr12 rev591 s77.
