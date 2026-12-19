@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-19 08:30 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-19 12:32 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -33,31 +33,30 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-19 10:38 UTC
-Landed today: interaction-feel rows 9839647240; isorow ad8e865001 + e290933fa0; vars-a 5ba2dbeb17 (open sketch
-re-evaluates its dimension expressions on a Variable Studio TabChanged); extend selection 253d22c4d1 (a pick adds to the
-selection, empty-space end clears it). qa rescores vars-a + hovcomb-ps on the first green with them and reports.
+## STATE 2026-12-19 12:32 UTC
+Landed today: interaction-feel rows 9839647240; isorow ad8e865001 + e290933fa0; vars-a 5ba2dbeb17; extend selection
+253d22c4d1; Extend picked-line colour 0ed32eaeaa; hover pause floor bb2e0d513a (50-250 ms, DECISIONS 058d5a867a); Split
+marks only a line's middle 989082450c. Green 728187762 has all but Split. qa rescoring hovcomb-sk + sktools-extend3 on it.
 
-Queued: psui-ext a3eb4987dd (log /root/psui-scratch/land-ext2.log): Extend's picked line out of the selection highlight
-(shown_extend_line), so its yellow-green `wide` band shows, not orange. Live's band shows the blue line faintly in its
-core (190,200,146); ours is a flat 4 px band: follow-up (the scene has no QUERY state for curves). After it lands:
-remove psui-ext (worktree + hosts).
+Queued: psui-split stack 5e0b2116 (log /root/psui-scratch/land-split*.log): 068832fb6c spline tip hover lights the tip
+disc (ed.hover stays the arm); d75c843c6f glyph click clears model_selection too (pointpick-glyph s126); 5e0b2116c3 a plane
+parallel to the sketch neither lights nor takes a click (pointpick-model s27, `parallel_to_sketch_plane`). When landed:
+tell qa (it rescores pointpick-glyph/-model), remove psui-split (worktree + vibex9/vibe2/ymini).
 
-Queued: psui-floor (log /root/psui-scratch/land-floor.log; app-core, the 5 fixed tests and assembly-ui 106 green on
-vibex9): fast-move prehighlight pause clamped to
-50-250 ms (PAUSED_PREHIGHLIGHT_MIN_MS), at once while no pick was timed yet (avg < 0; the floor there broke 2 feel
-tests); lit_after_walk's bound mirrors it. Once landed and in green: replay hovcomb-sk (s354, S2) with uiprgl.sh once green has it; ask qa to rescore.
+Waiting on live2: boxclick retake (pointpick s822/823/842/851/865: live's first click after a box select does nothing,
+suspected recorder artefact, clickCount 1 retake); PLANE-IN-SKETCH (REQUESTS.md 12:27): if live refuses planes BEHIND the
+sketch plane rather than parallel ones, change `parallel_to_sketch_plane`.
+With skasm: sktools2 s148 spline end-handle drag (ours changes both tangents), queued after trim s196.
 
-Extend findings (extend3, /root/psui-scratch/ext3l: ours.json + stderr):
-- E1's preview matches live (~2 px, (68,156,205)). Not a gap.
-- E2/E5 "no preview into empty space" is downstream of s51: drawing E2 (70,25)->(80,25) ours adds a VERTICAL between
-  E2's end and E1's end (live none); after E1 extends to V3 all three ends sit at x 89. skasm's inference (told the
-  lead; skasm was past 200k).
-Open rows: trim span colours (live band with core (208,176,144), ours flat (240,192,128)), fillet corner reach
-7-10 px, S4 held-start / released-back, S5 band width (needs a capture). Compare scripts sktcmp.py / hovcmp.py.
+Now: replaying every hm1219 psui take (sktools*, sktools2*, dimdraw*, pointpick*, hooksnap, s7*) on 728187762 in one
+scoring run (vibex9 ~/tmp/psui/all1, log /root/psui-scratch/all1.log); then per-scenario reruns (one scenario per run:
+shots overwrite) of mismatches; psui-side (hover/preview/selection look) fixed here, geometry/constraints to skasm.
+Replay: worktree psui-sk at origin/main, `u=$(cat /root/psui-scratch/uiprgl.sh); NOSHAPE_RB_HOST=vibex9 tools/tiers/rb.sh
+/home/ngyekta/bin/slot bash -c 'bash -c "$1" uipr :397 <dump> /home/ngyekta/tmp/psui/<out> <scen--t1>' zr "$u"`.
 
-Lead 10:3x: next take live2's sktools2 hover/preview rows (relay file): Split lights the whole curve, spline handles
-hoverable while unselected, the Q construction toggle.
+Open rows: picked-line core blend (live's Extend band shows the line faintly in its core (190,200,146)); trim span
+colours (live core (208,176,144), ours flat (240,192,128)); fillet corner reach 7-10 px; S4 held-start / released-back;
+S5 band width (needs a capture). Compare scripts sktcmp.py / hovcmp.py. sktools2 constr and S7 (s7sel/s7stuck) match.
 dimdraw left: s76 skasm's. hovcomb-ps s262 a live seed gap. emptyq5 (low): /root/qa-scratch/suites/emptyq5-psui.txt.
-Worktrees: psui-floor (in flight), psui-ext (queued), psui-rr + psui-sk (replay-only), psui-handoff.
-Then: S7 retake check, dimdraw2, parx 3-app repro, escdist-t2 s23, hm1218-qprobe, tdel-dt-n1, nout, rr12 rev591 s77.
+Worktrees: psui-split (queued), psui-rr + psui-sk (replay-only), psui-handoff.
+Then: dimdraw2, parx 3-app repro, escdist-t2 s23, hm1218-qprobe, tdel-dt-n1, nout, rr12 rev591 s77.
