@@ -303,3 +303,6 @@ Lead order 00:3x: don't wait. Use the UI or REST GET/POST (no FS) and ping every
 - DONE 12-18 15h: thinreach-rb t1 retaken with hlogs before the right-clicks (qa; wall+step preselect edge JHV); hm1218-mface-menu t1/t2 (psui,
   c334, 94c56a72c4: moved face/edge/top menus all 'Edit Extrude 1…'). Recorder: docui clears __nav2vc on doc_tab (12-18.3, stale camera after a tab trip);
   run.mjs logs per-move times in step.mt (12-18.4, psui).
+- DONE 12-18 19h: hm1218-boxwin t1/t2 QUEUED 34eb2b88 + boxwin-corner t1/t2 QUEUED ae7f9dea (psui told; c335 gen.py/gencorner.py/sum.py/js/topo.js).
+  Rule: a L->R window takes edges+faces wholly inside, hidden or not; s50's JHh = box corner on its projection. Live Escape keeps the selection: clear with Space.
+  First boxwin takes (Escape-only clear) kept in c335/bad/.
