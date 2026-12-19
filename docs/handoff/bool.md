@@ -42,7 +42,7 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-19 09:5x UT
   against live in the same run. NEXT: either fix the union (one fuse
   of the kept tools in good order gave 9022.01 + a -0.03 sliver) or make quadrics take coincident offsets
   (it fails 08f5 "the wall is invalid" at 59.5 0 10.25).
-- QUEUE: land slabg (gate ~10:10; drop walls' old 5e392a298f in the rebase), then the sb3 stack; exactt.
+- slabg QUEUED 12:5x as 3e31d80f (gate rc 3 knurl-only; rebased --onto main past walls' old 5e392a298f; 56 T1s, 30 model, g++-13 ok). walls LANDED 6e4de3204e. QUEUE: the sb3 stack (gate started 12:25, ~18:30), then exactt.
 - Scripts: bool-slabg .slabg.sh .svallg.sh .fbt.sh .mt.sh .ringt1.sh; bool-rv .rvt.sh (T1s + 21497e46 x3);
   /root/bool-scratch/slabperf.sh <case> (vibex9 perf). Cleanup: worktrees bool-rv (landed), bool-sb2, bool-pv, bool-ring,
   gate dirs; vibex9 ~/tmp/bool/{sv8,sv8r,svin,slabg,fbt,rv,rvall,sb3}; failed old units.
