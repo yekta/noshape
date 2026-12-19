@@ -33,36 +33,35 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-19 08:30 UTC
-Landed: rows 9839647240 (interaction-feel: hovcomb sk/ps table after sketch-feel-1211, sktools table after it).
-psui-isorow (NOT landed: f2a40900 failed a_square_to_the_last_segment_crossing_a_lit_model_edge, expected on-curve):
-rebased, commit 89c3e633dc on top: that test expects ["perpendicular","coincident"]; a_drag_across_a_face_keeps_the_fillet_field
-(CI flake, job 155625022337: left (none, 1)) waits for !animating, holds the press on vp.set_clock test clock (+60 ms),
-prints the selection on failure. 5x loop on vibex9 -> /root/psui-scratch/iso3.log; green -> land.sh from psui-isorow
-(same name folds the old job) -> tell qa the sha (hovcomb-ps S6) -> remove psui-isorow.
+## STATE 2026-12-19 10:14 UTC
+Landed today: interaction-feel rows 9839647240; isorow ad8e865001 + e290933fa0 (Line tool mid-chain Coincident glyph;
+fillet-drag test on a test clock); vars-a 5ba2dbeb17 (an open sketch re-evaluates its dimension expressions and
+re-solves on a Variable Studio TabChanged: sketch.rs reevaluate_draft_dimensions, mod.rs is_vars). qa rescores vars-a
+and hovcomb-ps on the first green with them and reports.
 
-Lead 08:3x order (DECISIONS 058d5a867a):
-1. qa vars-a s153-158 (user-reported): with a sketch open, a variable set to 90 in the Variable Studio, back on the
-   Part Studio tab: live redraws the sketch at once (width 90); ours keeps 85 until OK. mod.rs ~633 DocEvent::TabChanged
-   is_vars -> schedule_regen only; the open sketch's draft keeps its values. Re-evaluate the draft's dimension
-   expressions (model-core regen/features/sketch.rs ~200: ev.eval_text(expr.text) -> set_value) with
-   sketch_variables(cx) and re-solve, then refresh. Test + tell qa.
-2. Fast-move hover pause floor ~50 ms (ruling: live lights 52-132 ms after rest). app-core viewport.rs
-   prehighlight_delay (5 x avg pick, ours ~10-25 ms). Fixes hovcomb-sk s354 (the 3-move approach runs along L1 in iso:
-   L1 lit at move 2, its glyph row placed there, the click lands on its Horizontal tile) and likely S2 (tile under the
-   pointer walking up L2). Replay hovcomb-sk after; qa rescore.
-3. Extend (sktools extend3): into empty space ours shows no preview and the 2nd click doesn't move the end (live: the
-   preview follows the pointer's foot; extend_target supports it, so check why: maybe state after E1 differs); the
-   picked line lit orange (live: unchanged); preview 2-3 px vs live 7 px. Trim span colours: live = hover band with
-   the core showing (208,176,144); ours flat 5 px (240,192,128). Fillet corner reach 7-10 px: needs our per-step hover.
-Other ≠ in the rows: S4 held-start (check the replay's press-to-move time first), S4 released-back (ours relights the
-endpoint), S5 normal-view band width (needs a capture). Replays: /root/psui-scratch/sk-{trim,fillet,extend3},
-/root/psui-scratch/hovcsk (shots + UI-SCRIPT stderr); compare with /root/psui-scratch/sktcmp.py (each shot vs the last
-non-hover shot) or hovcmp.py. sktools first state diffs are skasm's (constraints).
+Queued: psui-ext dea5404e: an Extend pick adds the line to the selection; an end extended into empty space leaves
+nothing selected (live2 hm1219-sktools-extend3, t1 = t2; the old te151 "stays selected" unit test replaced).
 
-dimdraw left: s76 skasm's (fix 7cc1f8ffd7; qa rescores dimdraw/dimdraw2 once green). hovcomb-ps 912/924 (s262 a live
-seed gap, asked live2). Hover band width needs a capture. emptyq5 (low): /root/qa-scratch/suites/emptyq5-psui.txt.
-Worktrees: psui-isorow (to land), psui-rr + psui-sk (replay-only, at main), psui-ifeel (landed: remove), psui-handoff.
+In flight: psui-floor (uncommitted, viewport.rs): the fast-move prehighlight pause clamped to 50-250 ms
+(PAUSED_PREHIGHLIGHT_MIN_MS, ruling DECISIONS 058d5a867a). app-core tests ok; part-studio-ui "hover feel prehighlight"
+on vibex9 -> /root/psui-scratch/floor1.log (slow: hundreds of tests). Green -> commit, land, then replay hovcomb-sk
+(s354, S2) with uiprgl.sh and ask qa to rescore.
 
-Next after the three: S7 retake check (plain click adds in a sketch), dimdraw2, parx 3-app repro, escdist-t2 s23,
-hm1218-qprobe, tdel-dt-n1, nout, rr12 rev591 s77.
+Extend findings (extend3 replay with logs: /root/psui-scratch/ext3l, ours.json = our states):
+- E1's preview matches live (~2 px, (68,156,205)); the "7 px" earlier was a bbox. Not a gap.
+- E2/E5 "no preview into empty space" is downstream of s51: drawing E2 (70,25)->(80,25) ours adds a VERTICAL between
+  E2's end and E1's end (live adds none); after E1 extends to V3 all three ends sit at x 89. That is skasm's
+  inference (reported via the lead; skasm was past 200k).
+- Still open: the picked line lit (ours QUERY_HOVER / SELECTION colour while picked; check live's pick shot again),
+  trim span colours (live band with the core (208,176,144); ours flat (240,192,128)), fillet corner reach 7-10 px.
+Other open rows: S4 held-start (check the replay's press-to-move time), S4 released-back (ours relights the endpoint),
+S5 normal-view band width (needs a capture). Replays: /root/psui-scratch/sk-{trim,fillet,extend3}, hovcsk; compare
+with sktcmp.py / hovcmp.py.
+
+dimdraw left: s76 skasm's (qa rescores once green). hovcomb-ps s262 a live seed gap. emptyq5 (low):
+/root/qa-scratch/suites/emptyq5-psui.txt.
+Worktrees: psui-floor (in flight), psui-ext (queued), psui-rr + psui-sk (replay-only), psui-handoff. psui-ifeel was
+removed locally; hosts never had it.
+
+Next: S7 retake check (plain click adds in a sketch), dimdraw2, parx 3-app repro, escdist-t2 s23, hm1218-qprobe,
+tdel-dt-n1, nout, rr12 rev591 s77.
