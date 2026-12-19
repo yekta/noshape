@@ -301,6 +301,8 @@ const GLYPH_MARGIN: f32 = 5.0;
 /// How long a left entity's glyphs stay shown after its orange goes, so the pointer can reach them (live2 feel-1417:
 /// 0.4–0.7 s).
 const GLYPH_LINGER: std::time::Duration = std::time::Duration::from_millis(550);
+/// A point hovered for less than this and left again was passed over: its row doesn't linger.
+const POINT_PASS: std::time::Duration = std::time::Duration::from_millis(120);
 const CM_MODES: [(&str, &str); 3] = [("Internal", "cm-internal"), ("External", "cm-external"), ("In context", "cm-in-context")];
 const CM_STATUS: [(&str, &str); 3] = [("Driven", "cm-driven"), ("Solved", "cm-solved"), ("Errors", "cm-errors")];
 
@@ -887,6 +889,13 @@ impl PartStudioView {
     /// stays while another line is crossed on the way).
     fn linger_glyphs(&mut self, e: noshape_sketch::EntityId, cx: &mut Context<Self>) {
         let now = cx.background_executor().now();
+        // A point only passed over leaves no row (live2 hm1219-hovcomb354 a: a walk 8 px by a corner wakes nothing).
+        let passed = self.ui.hover_began.is_some_and(|(x, t)| x == e && now.saturating_duration_since(t) < POINT_PASS)
+            && self.sketch_data(cx).is_some_and(|d| d.sketch.kind(e) == Some(noshape_sketch::EntityKind::Point));
+        if passed {
+            self.ui.glyph_row_places.remove(&e);
+            return;
+        }
         if let Some(ed) = &mut self.sketch {
             ed.glyph_entity = Some((e, std::time::Instant::now()));
         }
@@ -2019,6 +2028,7 @@ impl PartStudioView {
                 ed.hover = ent;
                 if let (Some(e), Some(c)) = (ent, ed.cursor) {
                     ed.glyph_row_at = Some((e, c));
+                    self.ui.hover_began = Some((e, cx.background_executor().now()));
                     self.ui.glyph_row_places.insert(e, c);
                     self.ui.glyph_row_moves.insert(e, self.ui.pointer_last.map_or(DVec2::ZERO, |l| l.1));
                 }
@@ -2270,6 +2280,7 @@ impl PartStudioView {
                         // (The row is placed where the hover starts and stays: live2 feel-1417 follow-up.)
                         if let Some(e) = hov.filter(|_| ed.hover != hov) {
                             ed.glyph_row_at = Some((e, p));
+                            self.ui.hover_began = Some((e, cx.background_executor().now()));
                             self.ui.glyph_row_places.insert(e, p);
                             self.ui.glyph_row_moves.insert(e, self.ui.pointer_last.map_or(DVec2::ZERO, |l| l.1));
                         }
@@ -9050,10 +9061,15 @@ fn other_sketch_lines(display: &noshape_model::display::StudioDisplay, frame: &P
 }
 
 /// A lone selected point's glyph row centre, from the point, given the pointer's offset from it (screen px, y down): ~38.5 px
-/// away at right angles to the pointer, on the upper side (live glyph-taken-1125 gl5); straight above with no pointer.
+/// away at right angles to the pointer, on the upper side (live glyph-taken-1125 gl5); straight above with no pointer
+/// (skasm point glyph placement, iso and top alike); up-right with the pointer on it, within 8 px (live2
+/// hm1219-hovcomb354 b, c: (+22, -36), (+23, -35); glyph-taken-1125 T1 +10..+28, -26..-36).
 fn point_glyph_spot(pointer: Option<(f32, f32)>) -> (f32, f32) {
     const R: f32 = 38.5;
-    let Some((dx, dy)) = pointer.filter(|(dx, dy)| dx * dx + dy * dy > 16.0) else { return (4.0, -40.0) };
+    let Some((dx, dy)) = pointer else { return (4.0, -40.0) };
+    if dx * dx + dy * dy <= 64.0 {
+        return (22.5, -35.0);
+    }
     let len = (dx * dx + dy * dy).sqrt();
     let (ux, uy) = if dx > 0.0 { (dy / len, -dx / len) } else { (-dy / len, dx / len) };
     (R * ux, R * uy)

@@ -1453,3 +1453,56 @@ fn a_lines_tile_sits_right_of_the_line_as_drawn_and_its_copy_selects_nothing(cx:
         assert_eq!(state(cx), (Vec::new(), vec![horizontal], Vec::new()), "the Horizontal selected, nothing else");
     }
 }
+
+/// Live2 hm1219-hovcomb354 (Show constraints off, in iso): a hovered corner's row sits ~42 px up-right of it (b, c:
+/// centres (+22, -36), (+23, -35)), never over its line; a corner only passed over
+/// on a walk leaves no row behind (a), one rested on does.
+#[gpui::test]
+fn a_corners_row_in_iso_sits_up_right_and_a_passed_corner_leaves_none(cx: &mut TestAppContext) {
+    RENDERING.set(true);
+    let (window, view) = sketch_with(cx, "glyph-corner-iso", Tool::CornerRect);
+    click(cx, window, &view, (450., 300.));
+    click(cx, window, &view, (750., 420.));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Select, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let vp = cx.update(|cx| view.read(cx).viewport.clone());
+    vp.update(cx, |vp, cx| {
+        vp.camera.set_view(noshape_render::StandardView::Isometric);
+        vp.request_frame(cx);
+    });
+    draw(cx, window);
+    let (corner, p, at) = cx.update(|cx| {
+        let v = view.read(cx);
+        let ed = v.sketch.as_ref().expect("sketch mode");
+        let data = v.sketch_data(cx).expect("sketch data");
+        let glyphs = ed.constraint_glyphs(&data);
+        let corner = data.sketch.entities().map(|e| e.id).find(|id| glyphs.iter().filter(|g| g.entity == *id && g.on_point).count() == 1).expect("a corner with one glyph");
+        let p = data.sketch.point(corner).unwrap();
+        (corner, p, v.viewport.read(cx).project(ed.frame.to_world(p)).unwrap())
+    });
+    cx.update(|cx| view.update(cx, |v, cx| {
+        let ed = v.sketch.as_mut().expect("sketch mode");
+        ed.set_show_constraints(false);
+        ed.selection.clear();
+        ed.hover = Some(corner);
+        ed.cursor = Some(p + DVec2::new(ed.world_per_px * 5.0, 0.0));
+        cx.notify();
+    }));
+    draw(cx, window);
+    let off = cx.update(|cx| view.read(cx).ui.glyph_boxes.iter().filter(|b| b.1 == corner).map(|b| DVec2::new(f64::from(b.2) + 10.0, f64::from(b.3) + 10.0) - at).collect::<Vec<_>>());
+    assert!(off.len() == 1 && (off[0] - DVec2::new(22.5, -35.0)).length() <= 2.0, "up-right: {off:?}");
+    let left = |cx: &mut TestAppContext, held: std::time::Duration| {
+        cx.update(|cx| view.update(cx, |v, cx| {
+            v.ui.glyph_linger.clear();
+            v.ui.hover_began = Some((corner, cx.background_executor().now()));
+        }));
+        cx.executor().advance_clock(held);
+        cx.update(|cx| view.update(cx, |v, cx| {
+            v.sketch.as_mut().unwrap().hover = None;
+            v.linger_glyphs(corner, cx);
+            v.ui.glyph_linger.iter().any(|(e, _)| *e == corner)
+        }))
+    };
+    assert!(!left(cx, std::time::Duration::from_millis(50)), "passed over: no row lingers");
+    assert!(left(cx, std::time::Duration::from_millis(300)), "rested on: its row lingers");
+}
