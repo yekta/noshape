@@ -18,10 +18,11 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   Live (t1=t2): Trim cuts the cross line to (20,0)-(20,20); drags of the cross line (MIDPOINT on (20,0)) and corner (10,20) move nothing;
   arcs Revolve: region click (15,10) preselects JGC but selects NOTHING (ch []), Revolve 1 error (cause unknown; qa treats a mismatch as open question).
   q toggles the selection and the Line tool's construction state (psui told via lead).
-- NEXT 12-20 15:3x: IMPORT-TOL / IMPORT-ANALYTIC (lead, for core; REQUESTS "core 2026-12-20 15:0x → live2: IMPORT-ANALYTIC"; files in
-  live/core/import-analytic/ (torus-bump-*um.step + 2ada6f43) and live/core/imptol-1220/ when core adds them): blob-import each into the
-  scratch doc (as kern/c376lip.mjs: blob import, bodydetails), record face surface type (TORUS/SPLINE/CYLINDER), face count, volume/area;
-  answer: largest gap still analytic, smallest still SPLINE. Results to core (check status; >200k via relay), one line to lead.
+- NEXT 12-20 15:4x: queue empty (REQUESTS all answered). If core adds STEPs to live/core/imptol-1220, take them with
+  kern/c377imp2.mjs <lane> <tag> <dir> (blob import + bodydetails?includeSurfaces=true; sheets need includeSurfaces) + c377fs2.mjs <tag>.
+- DONE 12-20 15:4x: IMPORT-ANALYTIC + threshold (core; lead): core's 10 bumps all TORUS (80um best-fit gap 4.74 um, not ~38);
+  own bumps (l24/c377/gen.py, fit.py): torus TORUS <=160um, SPLINE >=180um; cylinder CYL <=70um, SPLINE >=80um = ~1e-5 m from the
+  best-fit surface; live reports the FITTED analytic. 2ada: 13 faces, 1 torus, 42670.893. core/import-analytic/index.md; core + lead told.
 - DONE 12-20 15:3x: LIPCHK (bool): live REFUSES both ("Could not shell part with selections.", parts unchanged). bool/lipchk-1220/index.md,
   REQUESTS row marked, relay 15:3x (bool 265k), lead told. Script kern/c376lip.mjs (copy l24/c376/lip.mjs): bodydetails plane normals are
   SURFACE normals (sign may be flipped vs the face): match |dot|.
