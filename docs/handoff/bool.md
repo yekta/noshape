@@ -2,33 +2,38 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-20 08:0x UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-20 08:4x UTC.
 
-## RESUME HERE (12-20 08:0x UTC)
+## RESUME HERE (12-20 08:4x UTC)
 - P0 (05:00 cut NO-GO, cli-delete-gpf) DONE: core's 1d20689cbf, not bu486; core's legacy flag 2c68bece. Cleaned up.
 - LANDED: bool-clip 4b8d48b8c7 (worktrees + host copies removed).
+- ORDER (lead 08:3x): tor26 gate+land -> bool-lip gate+land -> bool-rr (stage 1) gate+land -> stage 3 on bf37be35.
 - GATE tor26: worktree bool-tor26 ce8f27a88e (tor26 rebased onto clip's pre-land 7c7a3a60ab), unit bool-gate-tor26,
   /root/bool-scratch/gate-tor26.out ("== GATE DONE rc N"; knurl-only rc 3 = pass). Clean -> rebase on main (clip
   drops out as landed), touch -c, land.sh unit bool-land-tor26 (crates/brep only: no g++-13 check), remove the tree.
 - NEXT LAND: bool-lip ccf7fcd4df (on tor26): SHELL-LIP-BEHIND-REMOVED-FACES fixed. Cause: shallow_openings turned a
   removed face with < t of material behind it into a kept wall (its offset kept the lip); now it stays removed when
   another removed face opens (all shallow still fails, live 1794). 1b21da33 -> 49 faces, 18598.685 (live 49,
-  18598.695; the lip's faces 2146.062/0.577/0.289/155.296 as live's). shell-hang Shell 5 probes unchanged. T1
-  shell_opens_a_shallow_removed_face_beside_another (fails before: lip kept). kernel shell:: 57 pass. Needs its own
-  gate after tor26 (gate-v4.sh bool-lip <sha> lip) + g++-13 check (shell.cpp); then close the TICKETS row.
-  Uncommitted in bool-lip: an X_RR env gate in by_quadrics (allow two removed faces meeting) - drop before landing.
+  18598.695). T1 shell_opens_a_shallow_removed_face_beside_another. kernel shell:: 57 pass. Gate after tor26
+  (gate-v4.sh bool-lip <sha> lip) + g++-13 check (shell.cpp); close the TICKETS row. bool-lip is clean (X_RR dropped).
+- THEN bool-rr a9f53156df (on bool-lip; worktree bool-rr): quadrics stage 1, two removed faces sharing an edge
+  (convex ends): the edge keeps a piece from each end with a kept face up to the corner (kept offset ∩ both removed
+  surfaces, on the edge), rims = one merged loop (wire's other edges + pieces + offsets reversed). Declines: outward,
+  tangent, corners not 3 faces, corner off the edge (concave), closed removed face. T1s shell_box_opened_on_two_
+  adjacent_faces / _on_three_faces_at_a_corner; kernel shell:: 59 pass. Moves no corpus case (lead: land anyway).
+  Gate it like lip (+ g++-13). Scripts in the tree: .lp9.sh (the 9 cases, P="..." to pick), .rrk.sh (shell:: T1s).
+- 9 corpus cases' declines with stage 1: concave ends 1b21da33/13655d43/c7ec1908 (1 mm end walls at t 1: the offset
+  lands ON the outer face x=60, coincident -> stage 2 SKIPPED, lead 08:3x), b9283587 (t 0.1, already 44 ms);
+  vanishing edge 21497e46/82ac5e9a/bf37be35 ("an offset edge vanishes or turns round": a 1 mm edge between two planes
+  whose offset is 0 long at t 1; bf37be35 edge 52 faces 13/28 at 59.5 10.4 -1.9 mm); thickness 25 mm on ~40 mm parts
+  50484ee4/8ec111cc (offsets cross, repair fails).
+- STAGE 3 (lead 08:3x, timebox ~1 day): bf37be35 to live's 52 faces, 40309.664 mm³ (we fail all routes). Collapse an
+  edge only where it truly vanishes at t (both ends' corners within tolerance), decline otherwise. Start from the
+  parked WIP's vanishing-edge split-corner rule (/root/bool-scratch/quad-wip2.diff). Not built by then -> park with
+  notes, go to #3 2ada6f's extra face (ours 22 vs live 21).
 - RANKING (lead 06:1x reply): 1b21da33 first (face then speed), then 2ada6f's extra face (#3). Top 5 sent 06:1x:
   1b21da33 4.4 s/48 f vs 22 ms/49; 26e07a19 1.3 s vs 14 ms (parked); 2ada6f 22 f vs 21; 08f5 fails (parked);
   impeller Shell Gehäuse 104 vs 29 ms (Mac). Model suite: no Boolean/Shell/Split error where live builds.
-- NEXT WORK (lead 08:1x): QUADRICS ADJACENT-REMOVED, after tor26's gate then bool-lip's gate; staged + gated as
-  before, T1s: a box opened on two adjacent faces, and on three. Quadrics declines "two removed faces meet" (by_quadrics
-  efi loop, since 11-01); with the check off (X_RR=1 in bool-lip, uncommitted) it builds but "the wall is invalid".
-  Corpus tally (each case alone, NOSHAPE_SHELL_DEBUG; /root/bool-scratch/lip-why.txt): 9 of 211 decline so:
-  slabs 1b21da33 15.1 s, 13655d43 13.4 s, 21497e46 11.1 s, 82ac5e9a 10.0 s, c7ec1908 9.5 s; errors bf37be35 (live
-  builds: 52 f, 40309.664) and 8ec111cc; fast 50484ee4 92 ms, b9283587 51 ms. Other first declines: 158 none (quadrics
-  built), 18 "the wall is invalid", 6 "a corner of more faces...", 3 vanishing edge, 3 kept tangent to removed, ...
-  Corner rule to build: a vertex of a kept face and two removed ones -> kept offset ∩ both removed surfaces (unoffset);
-  the edge between two removed faces has no offset; the rims on both removed faces share that corner.
 - QUADRICS PARKED (lead 03:2x, option a): 26e07a19 is 2 mm walls everywhere shelled at t 1: every wall's two inner
   offsets coincide (same blocker as 08f5; rare in real parts). WIP /root/bool-scratch/quad-wip2.diff (worktree
   bool-fast26, branch bool-quad, uncommitted, X_QD/XQAX probes in it): the vanishing-edge split-corner rule + a real fix:
