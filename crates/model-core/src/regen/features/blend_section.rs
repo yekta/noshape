@@ -886,7 +886,8 @@ struct RunOnTool {
 /// whole tool). An end whose first face doesn't span the tool runs into a corner: the rounds there lose only what is
 /// behind every face of the corner (that face and its neighbours along the rounds' faces), for all the rounds at
 /// once (the impeller's near end: two rounds meeting in a ridge end on the collar's two chamfer faces and its x 5 face).
-fn closed_run_on((body_faces, tight): (&[Shape], &[std::sync::OnceLock<Option<k::BoundingBox>>]), ef: &[Vec<u32>], tools: Vec<RunOnTool>, scale: f64) -> FResult<RunOn> {
+/// With whether a run-on ran into a corner.
+fn closed_run_on((body_faces, tight): (&[Shape], &[std::sync::OnceLock<Option<k::BoundingBox>>]), ef: &[Vec<u32>], tools: Vec<RunOnTool>, scale: f64) -> FResult<(RunOn, bool)> {
     let tol = scale * 1e-7;
     let corner_reach = |b: k::BoundingBox, q: DVec3, out: DVec3, far: bool| -> f64 {
         let cs = (0..8).map(|i| DVec3::new(if i & 1 == 0 { b.min.x } else { b.max.x }, if i & 2 == 0 { b.min.y } else { b.max.y }, if i & 4 == 0 { b.min.z } else { b.max.z }));
@@ -975,6 +976,9 @@ fn closed_run_on((body_faces, tight): (&[Shape], &[std::sync::OnceLock<Option<k:
     // Each tool's run-ons cut back on their own: its piece, its corner ends (the tool, the run-on, the end, the way out,
     // its faces) and the faces refaced. (The tools side by side: c2-impeller-loft's Fillet 3's two, 170 and 115 ms one
     // after another.)
+    let legacy = k::kernel_legacy();
+    // (Rayon's, not threads joined here: this may run on a rayon worker and the Booleans use rayon.)
+    use rayon::prelude::*;
     type Corner = (usize, Shape, DVec3, DVec3, Vec<usize>);
     type CutBack = (Shape, Vec<Corner>, Vec<(usize, Shape)>);
     let one = |ti: usize, t: &RunOnTool| -> FResult<CutBack> {
@@ -994,17 +998,17 @@ fn closed_run_on((body_faces, tight): (&[Shape], &[std::sync::OnceLock<Option<k:
                 let tip = piece_reach(piece_box, *q, *out).min(reach(run, *q, *out)) - margin;
                 let rb = run.bounding_box(false)?;
                 let rt = run.bounding_box(true).ok();
-                let met: Vec<(f64, usize)> = body_faces
-                    .iter()
-                    .enumerate()
-                    .filter(|(i, _)| !t.supports.contains(i) && loose[*i].is_some_and(|b| (b.min - DVec3::splat(tol)).cmple(rb.max).all() && rb.min.cmple(b.max + DVec3::splat(tol)).all()))
+                let near: Vec<usize> = (0..body_faces.len()).filter(|i| !t.supports.contains(i) && loose[*i].is_some_and(|b| (b.min - DVec3::splat(tol)).cmple(rb.max).all() && rb.min.cmple(b.max + DVec3::splat(tol)).all())).collect();
+                // (Their tight boxes side by side: c2-impeller-loft's Fillet 3's six, 37 ms one after another.)
+                near.par_iter().for_each(|&i| k::with_kernel_legacy(legacy.clone(), || { tight_of(i); }));
+                let met: Vec<(f64, usize)> = near
+                    .into_iter()
                     // (Tight boxes before the distances: 268 of them were a tenth of c2-impeller-loft's Fillet 3.)
-                    .filter(|(i, _)| rt.is_none_or(|r| tight_of(*i).is_some_and(|b| (b.min - DVec3::splat(tol)).cmple(r.max).all() && r.min.cmple(b.max + DVec3::splat(tol)).all())))
-                    .map(|(i, _)| (tight_of(i).map_or(f64::MAX, |b| corner_reach(b, *q, *out, false)), i))
+                    .filter(|i| rt.is_none_or(|r| tight_of(*i).is_some_and(|b| (b.min - DVec3::splat(tol)).cmple(r.max).all() && r.min.cmple(b.max + DVec3::splat(tol)).all())))
+                    .map(|i| (tight_of(i).map_or(f64::MAX, |b| corner_reach(b, *q, *out, false)), i))
                     .collect();
                 // (Each face's distance to the run-on on its own thread: B-spline faces against a lofted run, 280-390 ms of
                 // c2-impeller-loft's Fillet 3 one after another.)
-                let legacy = k::kernel_legacy();
                 let touching: Vec<bool> = std::thread::scope(|sc| {
                     let hs: Vec<_> = met.iter().map(|&(_, i)| { let (f, b, m, l) = (&body_faces[i], tight_of(i), &meshes[i], legacy.clone()); sc.spawn(move || k::with_kernel_legacy(l, || touches(f, b, m, run, tol))) }).collect();
                     hs.into_iter().map(|h| h.join().unwrap_or(false)).collect()
@@ -1087,9 +1091,6 @@ fn closed_run_on((body_faces, tight): (&[Shape], &[std::sync::OnceLock<Option<k:
             }
         Ok((piece, corners, refaced))
     };
-    let legacy = k::kernel_legacy();
-    // (Rayon's, not threads joined here: this may run on a rayon worker and the Booleans use rayon.)
-    use rayon::prelude::*;
     let each: Vec<FResult<CutBack>> = tools.par_iter().enumerate().map(|(ti, t)| k::with_kernel_legacy(legacy.clone(), || one(ti, t))).collect();
     // (In the tools' order: the first tool's failure as one after another.)
     let mut refaced = Vec::new();
@@ -1134,6 +1135,11 @@ fn closed_run_on((body_faces, tight): (&[Shape], &[std::sync::OnceLock<Option<k:
                     _ => whole.extend(kept),
                 }
             }
+            // (Their tight boxes for the check below made here, side by side: 27 ms one after another of
+            // c2-impeller-loft's Fillet 3.)
+            for p in &whole {
+                let _ = p.bounding_box(true);
+            }
             Ok(whole)
         };
         let at: Vec<usize> = (0..pieces.len()).filter(|&ti| corners.iter().any(|c| c.0 == ti)).collect();
@@ -1149,6 +1155,7 @@ fn closed_run_on((body_faces, tight): (&[Shape], &[std::sync::OnceLock<Option<k:
             }
         }
     }
+    let cornered = !corners.is_empty();
     let mut kept = Vec::new();
     for (t, cells) in tools.iter().zip(pieces) {
         let faces = t.tool.faces();
@@ -1161,7 +1168,7 @@ fn closed_run_on((body_faces, tight): (&[Shape], &[std::sync::OnceLock<Option<k:
             kept.push(NamedShape::new(c, names));
         }
     }
-    Ok((kept, refaced))
+    Ok(((kept, refaced), cornered))
 }
 
 /// How far a face reaches from `p` along `u` (in it, perpendicular to the edge), up to `setback`: infinite where it
@@ -2478,7 +2485,7 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
         }
         let n_running = running.len();
         if !running.is_empty() {
-            let (kept, faces_on) = closed_run_on((&faces, &tight_faces), &ef, running, scale)?;
+            let ((kept, faces_on), cornered) = closed_run_on((&faces, &tight_faces), &ef, running, scale)?;
             if circular && kept.len() != n_running {
                 return Err(fail("a run-on round left in pieces"));
             }
@@ -2496,8 +2503,11 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                 let edges: Vec<usize> = rims_trimmed.iter().chain(&rims_running).copied().collect();
                 let tools: Vec<Shape> = trimmed.iter().chain(&kept).map(|t| t.shape.clone()).collect();
                 let rims = edges.iter().map(|&e| part.sub_shape(ShapeType::Edge, e)).collect::<Result<Vec<_>, _>>()?;
-                match k::blend_direct(&part, &tools, &rims) {
-                    Ok(res) if res.shape.count(ShapeType::Solid) == 1 => {
+                // (Not where a run-on ran into a corner: the rounds keep what lies between the corner's faces, their touch
+                // curves ending inside the part's faces, and the build declined (c2-impeller-loft's Fillet 3, 0.085 mm
+                // short of its x 0 face: 140 ms).)
+                match (!cornered).then(|| k::blend_direct(&part, &tools, &rims)) {
+                    Some(Ok(res)) if res.shape.count(ShapeType::Solid) == 1 => {
                         let names = body.shape_names();
                         let face_names = ev.name_result(&[&names], &res.history, &res.shape, &BTreeMap::new(), Some(&|n: &Name| Role::Blend(n.clone())));
                         // (A face the run-on extended: its old edge and the new piece running on from it one edge, as
@@ -2515,7 +2525,7 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                     }
                     other => {
                         if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() {
-                            eprintln!("section blend: direct build by the run-on tools declined: {:?}", other.map(|r| r.shape.count(ShapeType::Solid)).map_err(|e| e.to_string()));
+                            eprintln!("section blend: direct build by the run-on tools declined: {:?}", other.map(|r| r.map(|r| r.shape.count(ShapeType::Solid)).map_err(|e| e.to_string())));
                         }
                     }
                 }
