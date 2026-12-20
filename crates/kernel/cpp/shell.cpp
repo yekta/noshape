@@ -14797,13 +14797,19 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
       if (shells > 1)
         fail_op("shell failed (Parasolid can't shell a solid with a void: live 1757)");
     }
+  // (The faces with a wall's depth behind them: the walls fill the part when they leave nothing behind those, the
+  // shallow ones taken as walls (shell corpus 50484ee4, 25 mm on a 20 mm plate: no cavity, not the part unchanged).)
+  std::vector<TopoDS_Shape> deep;
   if (!outward && !removed.empty())
   {
     const std::vector<bool> shallow = shallow_openings(base, removed, thickness);
     if (std::all_of(shallow.begin(), shallow.end(), [](bool b) { return b; }))
       fail_op("shell failed (Parasolid has no cavity to open behind the removed faces: live 1794)");
+    for (size_t i = 0; i < removed.size(); ++i)
+      if (!shallow[i])
+        deep.push_back(removed[i]);
   }
-  if (!outward && !removed.empty() && walls_fill_part(base, removed, thickness))
+  if (!outward && !deep.empty() && walls_fill_part(base, deep, thickness))
     fail_op("shell failed (the walls fill the part: nothing left to hollow)");
   if (!outward && blind_hole_floor_too_thin(base, removed, thickness))
     fail_op("shell failed (Parasolid can't offset a blind hole's bottom past the cavity floor: live 'core (2026-10-27 b)')");
