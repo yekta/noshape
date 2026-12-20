@@ -6429,6 +6429,11 @@ impl SketchEditor {
     /// or out, anywhere along it; the arc then gets a MIDPOINT: its centre at the ends' midpoint). The reach is
     /// measured at the pointer's pixel, half a pixel left and down of the point a click places (live te150b/te150c
     /// arc probes: 7.98 px off, no snap; 7.11, a snap).
+    /// The pointer still on the click it placed at `at` (live keeps the shape it showed until the pointer moves).
+    fn rests_on(&self, at: DVec2, pointer: DVec2) -> bool {
+        at.distance(pointer) <= self.world_per_px * 0.5
+    }
+
     fn arc3_semicircle(&self, a: DVec2, b: DVec2, p: DVec2) -> Option<DVec2> {
         let m = (a + b) * 0.5;
         let r = (b - a).length() * 0.5;
@@ -9670,6 +9675,12 @@ impl SketchEditor {
             }
             Tool::AlignedRect => match anchors.len() {
                 1 if valid((c - anchors[0]).length()) => out.push((beside(anchors[0], c, None), len((c - anchors[0]).length()))),
+                // The edge's length stays while the pointer rests on its end (live2 hm1219-sktools3-arect click-b).
+                2 if self.rests_on(anchors[1], c) => {
+                    if valid((anchors[1] - anchors[0]).length()) {
+                        out.push((beside(anchors[0], anchors[1], None), len((anchors[1] - anchors[0]).length())));
+                    }
+                }
                 2 => {
                     let (a, b) = (anchors[0], anchors[1]);
                     let n = (b - a).try_normalize().unwrap_or(DVec2::X).perp();
@@ -9695,15 +9706,23 @@ impl SketchEditor {
                     }
                 }
             }
-            Tool::ThreePointCircle => match anchors.len() {
-                1 if valid((c - anchors[0]).length()) => out.push((beside(anchors[0], c, None), dia((c - anchors[0]).length()))),
-                2 => {
-                    if let Some((ctr, r)) = noshape_sketch::shapes::circle_through(anchors[0], anchors[1], c) {
-                        out.push((ctr + (c - ctr).normalize_or_zero() * r + (c - ctr).normalize_or_zero() * px * 18.0, dia(r * 2.0)));
-                    }
+            // (Live hm1219-sktools3-circ3 ptr-20-0: the value starts 16 px past the pointer, along the chord.)
+            Tool::ThreePointCircle if anchors.len() == 1 || (anchors.len() == 2 && self.rests_on(anchors[1], c)) => {
+                let tip = anchors.get(1).copied().unwrap_or(c);
+                let d = tip - anchors[0];
+                if valid(d.length()) {
+                    let text = dia(d.length());
+                    let w = label_width_px(&text) * 13.0 / 14.0;
+                    out.push((tip + d.normalize() * px * (16.0 + w * 0.5), text));
                 }
-                _ => {}
-            },
+            }
+            Tool::ThreePointCircle => {
+                if anchors.len() == 2
+                    && let Some((ctr, r)) = noshape_sketch::shapes::circle_through(anchors[0], anchors[1], c)
+                {
+                    out.push((ctr + (c - ctr).normalize_or_zero() * r + (c - ctr).normalize_or_zero() * px * 18.0, dia(r * 2.0)));
+                }
+            }
             Tool::Arc3 => {
                 if anchors.len() == 2
                     && let Some((ctr, r)) = noshape_sketch::shapes::circle_through(anchors[0], c, anchors[1])
@@ -9915,8 +9934,11 @@ impl SketchEditor {
                         dash_dot.push(circle_pts(*a, r, 72));
                     }
                 }
+                // Live hm1219-sktools3-circ3 ptr-20-0, click-b: after the first click the circle on the chord to the pointer,
+                // no chord line; kept at the second click while the pointer rests on it.
                 Tool::ThreePointCircle => match anchors.len() {
-                    1 => poly(&[anchors[0], c], preview_color, true),
+                    1 => poly(&circle_pts((anchors[0] + c) * 0.5, (c - anchors[0]).length() * 0.5, 72), preview_color, false),
+                    2 if self.rests_on(anchors[1], c) => poly(&circle_pts((anchors[0] + anchors[1]) * 0.5, (anchors[1] - anchors[0]).length() * 0.5, 72), preview_color, false),
                     2 => {
                         if let Some((ctr, r)) = noshape_sketch::shapes::circle_through(anchors[0], anchors[1], c) {
                             poly(&circle_pts(ctr, r, 72), preview_color, false);
@@ -9925,14 +9947,24 @@ impl SketchEditor {
                     _ => {}
                 },
                 Tool::Arc3 => match anchors.len() {
-                    // Live sketch-tools-1123: a solid chord to the pointer; inferred horizontal or vertical, it takes the
-                    // yellow dashes (arcs.md).
+                    // Live hm1219-sktools3-arc3 ptr-30-0, click-b: after the first click a 45 degree arc to the pointer, bulging
+                    // left of the way it runs, with its centre's dot (no chord); kept at the second click while the pointer
+                    // rests on it. Inferred horizontal or vertical, the way to the pointer takes the yellow dashes.
                     1 => {
-                        poly(&[anchors[0], c], preview_color, false);
+                        if let Some((ctr, pts)) = arc3_opening(anchors[0], c) {
+                            poly(&pts, preview_color, false);
+                            points.points.push(PointSprite { position: w(ctr), color: preview_color, pick_id: 0, size: 6.0, style: on_top, _pad: 0 });
+                        }
                         // (Level with the first click is an alignment with that point, the origin's too: the chord's.)
                         let own = |i: &Inference| is_alignment(i) && i.reference.is_some_and(|r| r.distance(anchors[0]) <= self.world_per_px * 0.5);
                         if self.inference.as_ref().is_some_and(|i| is_direction(i.kind) || own(i)) {
                             inferred_dash = Some((anchors[0], c));
+                        }
+                    }
+                    2 if self.rests_on(anchors[1], c) => {
+                        if let Some((ctr, pts)) = arc3_opening(anchors[0], anchors[1]) {
+                            poly(&pts, preview_color, false);
+                            points.points.push(PointSprite { position: w(ctr), color: preview_color, pick_id: 0, size: 6.0, style: on_top, _pad: 0 });
                         }
                     }
                     2 => {
@@ -9954,6 +9986,9 @@ impl SketchEditor {
                         dash_dot.push(vec![anchors[0], c]);
                         dash_dot.push(circle_pts(anchors[0], (c - anchors[0]).length(), 72));
                     }
+                    // Nothing swept yet while the pointer rests on the start (live hm1219-sktools3-cparc click-start; a zero
+                    // sweep isn't a whole turn).
+                    2 if self.rests_on(anchors[1], c) => {}
                     2 => {
                         let ctr = anchors[0];
                         let r = (anchors[1] - ctr).length();
@@ -9989,7 +10024,7 @@ impl SketchEditor {
                     let major = anchors.get(1).map_or(c - ctr, |m| *m - ctr);
                     let u = major.try_normalize().unwrap_or(DVec2::X);
                     let minor = match anchors.get(1) {
-                        Some(m) if m.distance(c) > self.world_per_px * 0.5 => (c - ctr).dot(u.perp()).abs().max(1e-9),
+                        Some(m) if !self.rests_on(*m, c) => (c - ctr).dot(u.perp()).abs().max(1e-9),
                         _ => major.length() * 0.5,
                     };
                     let pts: Vec<DVec2> = (0..=72).map(|i| {
@@ -10026,11 +10061,13 @@ impl SketchEditor {
                 }
                 Tool::Conic => match anchors.len() {
                     // Live sketch-tools-1123: already bowed to the left of start → pointer (8 mm over a 30 mm chord): the
-                    // conic whose shoulder is half the chord off its middle.
-                    1 => {
-                        let (p0, p2) = (anchors[0], c);
+                    // conic whose shoulder is half the chord off its middle, the shoulder's dot on it (live2
+                    // hm1219-sktools3-conic ptr-30-0); kept at the end click while the pointer rests on it (click-end).
+                    1 | 2 if anchors.len() == 1 || self.rests_on(anchors[1], c) => {
+                        let (p0, p2) = (anchors[0], anchors.get(1).copied().unwrap_or(c));
                         let shoulder = (p0 + p2) * 0.5 + (p2 - p0).perp() * 0.5;
                         poly(&conic_pts(p0, shoulder, p2, self.conic_rho), preview_color, false);
+                        points.points.push(PointSprite { position: w(shoulder), color: preview_color, pick_id: 0, size: 6.0, style: on_top, _pad: 0 });
                     }
                     2 => {
                         let (p0, p2) = (anchors[0], anchors[1]);
@@ -11038,6 +11075,17 @@ fn ellipse_fields(sk: &Sketch, id: EntityId, wpp: f64) -> Vec<OtfField> {
 
 /// Construction ellipse of the elliptical arc tool: center, primary axis end
 /// and a point fixing the secondary radius.
+/// The 3 point arc's look before its bend is placed: a 45 degree arc from `a` to `b`, bulging left of the way it runs (live
+/// hm1219-sktools3-arc3: R 38.9 mm on a 30 mm chord); its centre and points.
+fn arc3_opening(a: DVec2, b: DVec2) -> Option<(DVec2, Vec<DVec2>)> {
+    let half = (b - a).length() * 0.5;
+    let u = (b - a).try_normalize()?;
+    let r = half / (PI / 8.0).sin();
+    let ctr = (a + b) * 0.5 - u.perp() * r * (PI / 8.0).cos();
+    let s = (a - ctr).to_angle();
+    Some((ctr, (0..=48).map(|i| ctr + DVec2::from_angle(s - PI / 4.0 * i as f64 / 48.0) * r).collect()))
+}
+
 fn construction_ellipse(c: DVec2, major_end: DVec2, minor_pt: DVec2) -> Option<(DVec2, DVec2, f64)> {
     let major = major_end - c;
     let u = major.try_normalize()?;
@@ -27302,11 +27350,69 @@ mod tests {
         let on_circle = |p: [f32; 3]| ((p[0].powi(2) + p[1].powi(2)).sqrt() - 0.02).abs() < 1e-6;
         assert!(blue.iter().filter(|s| on_circle(s.a) && on_circle(s.b)).count() > 20, "dash-dot circle");
         click(&mut ed, &mut d, v(0.02, 0.0));
+        let (lines, _) = ed.overlay(&d, &units);
+        assert!(lines.segments.iter().all(|s| s.color != PREVIEW_COLOR), "no arc while the pointer rests on the start");
         ed.pointer_move(&mut d, v(0.0, 0.02), false, false);
         let (lines, _) = ed.overlay(&d, &units);
         let blue: Vec<_> = lines.segments.iter().filter(|s| s.color == PREVIEW_COLOR).collect();
         assert!(!blue.is_empty(), "the arc");
         assert!(blue.iter().all(|s| on_circle(s.a) && on_circle(s.b)), "only the arc stays");
+    }
+
+    /// Live hm1219-sktools3-circ3 (ptr-20-0, click-b) and arc3 (ptr-30-0, click-b): after the first click the 3 point
+    /// circle is the circle on the chord to the pointer and the 3 point arc a 45 degree arc to it with its centre's dot,
+    /// neither with a chord line; both stay so at the second click while the pointer rests on it, as the opening conic
+    /// does at its end click.
+    #[test]
+    fn three_point_circles_and_arcs_open_round_before_their_last_point() {
+        let units = UnitPrefs::default();
+        let blue = |ed: &SketchEditor, d: &SketchData| -> (Vec<[f32; 3]>, Vec<DVec2>) {
+            let (lines, points) = ed.overlay(d, &units);
+            let ends = lines.segments.iter().filter(|s| s.color == PREVIEW_COLOR).flat_map(|s| [s.a, s.b]).collect();
+            let dots = points.points.iter().filter(|p| p.color == PREVIEW_COLOR).map(|p| DVec2::new(p.position[0] as f64, p.position[1] as f64)).collect();
+            (ends, dots)
+        };
+        let at = |p: &[f32; 3], ctr: DVec2| (DVec2::new(p[0] as f64, p[1] as f64) - ctr).length();
+        for rest in [false, true] {
+            let (mut ed, mut d) = editor(Tool::ThreePointCircle);
+            click(&mut ed, &mut d, v(0.0, 0.0));
+            ed.pointer_move(&mut d, v(0.02, 0.0), false, false);
+            if rest {
+                click(&mut ed, &mut d, v(0.02, 0.0));
+            }
+            let (ends, _) = blue(&ed, &d);
+            assert!(ends.len() > 40 && ends.iter().all(|p| (at(p, v(0.01, 0.0)) - 0.01).abs() < 1e-6), "circle on the chord, rest {rest}");
+            assert_eq!(ed.preview_values(&d, &units).len(), 1, "its value, rest {rest}");
+            let (mut ed, mut d) = editor(Tool::Arc3);
+            click(&mut ed, &mut d, v(0.0, 0.0));
+            ed.pointer_move(&mut d, v(0.03, 0.0), false, false);
+            if rest {
+                click(&mut ed, &mut d, v(0.03, 0.0));
+            }
+            let (ends, dots) = blue(&ed, &d);
+            let r = 0.015 / (PI / 8.0).sin();
+            let ctr = v(0.015, -r * (PI / 8.0).cos());
+            assert!(ends.len() > 40 && ends.iter().all(|p| (at(p, ctr) - r).abs() < 1e-6 && p[1] > -1e-7), "45 degree arc above, rest {rest}");
+            assert!(dots.iter().any(|p| p.distance(ctr) < 1e-6), "its centre's dot, rest {rest}");
+            // (The aligned rectangle's edge length, live2 hm1219-sktools3-arect click-b.)
+            let (mut ed, mut d) = editor(Tool::AlignedRect);
+            click(&mut ed, &mut d, v(0.0, 0.0));
+            ed.pointer_move(&mut d, v(0.02, 0.01), false, false);
+            if rest {
+                click(&mut ed, &mut d, v(0.02, 0.01));
+            }
+            assert_eq!(ed.preview_values(&d, &units).len(), 1, "the edge's length, rest {rest}");
+            // (The conic's shoulder dot, live2 hm1219-sktools3-conic ptr-30-0, click-end.)
+            let (mut ed, mut d) = editor(Tool::Conic);
+            click(&mut ed, &mut d, v(0.0, 0.0));
+            ed.pointer_move(&mut d, v(0.03, 0.0), false, false);
+            if rest {
+                click(&mut ed, &mut d, v(0.03, 0.0));
+            }
+            let (ends, dots) = blue(&ed, &d);
+            assert!(ends.len() > 20 && ends.iter().all(|p| p[1] > -1e-7), "the conic bowed up, rest {rest}");
+            assert!(dots.iter().any(|p| p.distance(v(0.015, 0.015)) < 1e-6), "its shoulder's dot, rest {rest}");
+        }
     }
 
     /// Live hm1219-sktools3-ellipse: after the centre an ellipse through the pointer, minor half its major, no radius line
