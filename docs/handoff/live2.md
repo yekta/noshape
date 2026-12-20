@@ -18,6 +18,11 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   Live (t1=t2): Trim cuts the cross line to (20,0)-(20,20); drags of the cross line (MIDPOINT on (20,0)) and corner (10,20) move nothing;
   arcs Revolve: region click (15,10) preselects JGC but selects NOTHING (ch []), Revolve 1 error (cause unknown; qa treats a mismatch as open question).
   q toggles the selection and the Line tool's construction state (psui told via lead).
+- NEXT 12-20 13:2x: FEATURE-LIST-FEEL (lead, for psui; synthetic part ~6 features: sketch, extrude, fillet, shell, sketch 2, extrude 2;
+  2 takes each, timings from the inference log): (1) rollback bar drag up/down (row snapping, what regenerates, timing) + double-click a row
+  to roll to it; (2) drag-reorder: drop indicator, refusal past a dependency, message; (3) row hover lights geometry, geometry hover lights
+  row; (4) rename: double-click name vs F2, Enter/Escape, empty name; (5) suppress/unsuppress via context menu, Shift/Ctrl multi-select;
+  (6) delete with dependents: dialog text. Results to psui (agent_status; >200k -> relay), 1 line to lead. Readers: c269/js/cfeat.js.
 - DONE 12-20 13:1x: INTERSECT-TWICE (lead, for psui) QUEUED beb124df51 (6 takes hm1220-isect2x-*, c373, t1=t2): every click on an
   intersected face adds another separate line (own INTERSECTED + 2 PIERCE), also after a restart; Ctrl+Z ends the tool. Edge-pick notes
   fixed to say copies: QUEUED 5e926b6dd1. psui >200k -> relay 13:1x; lead told.
@@ -36,15 +41,6 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   Enter off a field commits; Escape during a manipulator drag cancels the feature; drags track with no snap (fillet clamps 0.02414 mm);
   clicks toggle membership. Frame = 70 % canvas height x 16:9 at opening zoom, centred on the Origin, fixed after. psui (235k) via lead.
   REQUESTS: 11162-11217 + bfsize marked ANSWERED. cli-shell-gpf 88/89 dropped by the lead. Queue empty.
-- DONE 12-20 08:5x (lead queue, relay 04:0x/06:0x/06:5x + REQUESTS 05:43): QUEUED 516306b8 (52 takes hm1220-*, t1=t2; c366/gen6.py +
-  mkput.py/put.json, c367/gen.py wakekeep, c367/js/msg.js reads message bubbles; read: c366/cp.py, c365/zr.py). Queue empty after it.
-  CENTRE-PASS: a pointer event ON the centre wakes it (two/walk/rest -> x 20.102 VERTICAL); a 145 px jump past it doesn't. BLUE-FRAME: Onshape's
-  canvas outline (182,223,246), +-151.7 x +-85.6 mm about the Origin, model space, from sketch open to OK, no DOM (psui told). XF-BOX: answered in
-  REQUESTS (+50 px on X = rotate, box rides the manipulator, planar square has no box). NORMAL: line end -> (10.79,0), centre 25.06 -> 21.81
-  (centre had HORIZONTAL from creation), order irrelevant; centre on the line's direction: nothing moves. INTERSECT: top face -> bubble "Could
-  not intersect the selected face.", front face -> (40,0)-(0,0) INTERSECTED. WAKE (corrects ZOOM-REACH): it follows the leave hover, not distance:
-  JFE (end) on the first move -> woken, stays woken at 66/80/100/140 px (wakekeep-e*); JFB (line) -> not (fit-wake-54/58; every 66/70 take).
-  32 zreach wake-in/out notes got a "Correction 12-20". skasm (211k) via lead: START_WOKE_KEEP_PX 67 has no live basis; replay fit-pt2-in first.
 - RECORDER: run.mjs writes <out>/<name>.jsonl per step; SIGTERM -> .partial.json; RESUME_FROM=k reruns setup_steps then >=k; c302/merge.py joins.
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
 - put.py refuses when main's seed differs (PUT_OVERWRITE=1). Chains: wait on count > base (base = count BEFORE the predecessor). Recorder 12-14.1 list.submenu (DECISIONS e67545864e).
