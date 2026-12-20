@@ -1158,13 +1158,14 @@ impl PartStudioView {
         self.plane_point_snap(cursor, vp).or_else(|| self.plane_vertex_snap(cursor, vp)).or_else(|| nearer(hovered)).or_else(|| self.plane_edge_snap(cursor, vp))
     }
 
-    /// The nearest model vertex on this sketch's plane within the 15 px square round the pointer, seen or behind a part
-    /// (live ps-undo-redo-keys: a line from the block's far bottom corner on Top gets COINCIDENT there, no VERTICAL to
-    /// the Origin).
+    /// The nearest model vertex on this sketch's plane within the 15 px square round the pointer's pixel centre, seen or
+    /// behind a part (live ps-undo-redo-keys: a line from the block's far bottom corner on Top gets COINCIDENT there, no
+    /// VERTICAL to the Origin; live2 hm1219-snapk2 a s281: the corner 6.5 px under the pixel centre lit, 7.5 under its
+    /// pixel point; hm1218-snapprio s571: the corner 7.8 px over it, the line's midpoint).
     fn plane_vertex_snap(&self, cursor: DVec2, vp: &Viewport) -> Option<ExternalSnap> {
         let ed = self.sketch.as_ref()?;
         let frame = ed.frame;
-        let cursor_s = vp.project(frame.to_world(cursor))?;
+        let cursor_s = (vp.project(frame.to_world(cursor))? - DVec2::new(0.5, -0.5) + 1e-6).floor() + 0.5;
         let vertices = ed.model_vertices.get_or_init(|| model_plane_vertices(&self.display, &frame));
         let near = |q: &DVec2| vp.project(frame.to_world(*q)).map(|at| (at - cursor_s).abs()).filter(|d| d.x.max(d.y) < 7.5).map(|d| d.length());
         let (r, q, _) = vertices.iter().filter_map(|(r, q)| Some((r, q, near(q)?))).min_by(|a, b| a.2.total_cmp(&b.2))?;
