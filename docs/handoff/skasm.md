@@ -6,38 +6,37 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 ## NOW
 
 ### STATE 12-20 10:17 UTC (newest)
-- 30482c778e (came_from + second Escape) queued 09:14; the lead reports the land.
-- skasm-chain HEAD "skasm: wip wake (runner floors fractional atExact, walks from it; centre arc end)" over 30482c778e:
-  START_WOKE_KEEP_PX dropped; circle-centre pass-over wake dropped; Centre point arc end keeps VERTICAL/HORIZONTAL with
-  a point the centre took the same alignment with (centrepass two/rest/walk: 2 VERTICALs; T1
-  `a_centre_arcs_end_plumb_with_the_point_its_centre_is_plumb_with_is_vertical`). The PIXEL-CENTRE idea was WRONG and
-  is removed: the old point box (from the pixel point, < 7.5) fits once the replay clicks like live.
-- ROOT CAUSE (fit-wake 54/58/in/out, wakefirst c/f): camera 0.275365 mm/px, Origin at screen (1082.5, 519). For a
-  sketch point with a fractional dpx the recorder gives Chrome round(point)+dpx (= atExact) and Chrome TRUNCATES: L1's
-  end clicked (1101, 482), 37.5 px up (live geometry 10.3262 mm), not `at`'s (1101, 483). Checked on start-out (L1 end
-  109.0 px from 1191.9) and fit-wake-50 L2 (47.0, 37.5). Live's walk then starts at atExact (hlog mv of 62 from
-  (1101.15, 482.7)). Fixes: ui_script `whole` floors a fractional live_exact for rounded sketch points; run.py
-  live_pointer_from prefers atExact; ui_script walks from live's exact rest when within a pixel of our pointer. Then:
-  50/62 first move 7 px under the end (woken), 54/58/in/out 8 px (not); c 7 px (woken), f 8 (not).
-- T1 `the_point_a_line_tools_first_event_lands_on_wakes_at_any_distance` rewritten to live's pixels (floor clicks,
-  truncated walk from 482.7). At handoff a run was in flight: scene sketch_mode::, sketch crate, cargo check -p noshape
-  (rerun it: `NOSHAPE_RB_HOST=vibex9 tools/tiers/rb.sh bash -c 'cargo test -p noshape-scene --lib sketch_mode:: ...'`).
-- 10:20 tests green (scene 528, sketch, check noshape). A local background job waits for rp138's RP132, builds the
-  app on vibex9 (skasm-chain), then starts ~/tmp/skasm/rpchain.sh: rp139 (wake+snap, 105 takes), rp140 (Use set),
-  rp141 (hooksnap/extend/splhandle/dimdraw/wake/sktools2/unwake + W: normal2/normalvar from skasm-keep/n2sc); log
-  rpchain.log ends CHAINDONE. Compare against noshape-base before calling diffs regressions. Land WAKE if clean.
-- skasm-chain has UNCOMMITTED debug prints (SKDBG, part-studio-ui sketch.rs Use click + use_reference): read
-  rp140's hm1219-sktools3-use--t1.json.stderr, then `git checkout` that file before any land.
+- 30482c778e landed (main 505a234663). NORMAL QUEUED b94980b8 (worktree skasm-normal, remove by name once landed);
+  replay rp141: all 7 hm1220-normal2 + normalvar a/b/c1/c2 match.
+- skasm-chain stack over 30482c778e: 411e18c10b wip wake (runner floors fractional atExact + walks from it; centre
+  arc end keeps its centre's H/V; Line first move wakes a point at any distance, centre wakes only on an event) ->
+  5fae297029 (= NORMAL, rebase drops it once landed) -> b2bd134509 DEBUG use prints (NEVER land; drop) ->
+  6548694b8a wip runner walks toward a sketch point's exact pixel (drag_move to atExact, last move at the floor) ->
+  UNCOMMITTED: 0.01 px tolerance on that `to` filter + a DEBUG `SKDBG walk` eprintln in ui_script.rs approach
+  (drop the eprintln before land). Squash the wips into one commit, drop DEBUG, run tests, land.
+- rp142 (walk-to-exact build, 26 match): fit-wake-50 + wakefirst f/f3/g/g2/i now match. STILL WOKEN in ours (live
+  not): fit-wake 54/in/in-nc/out/out-nc (constraints[1|2] live VERTICAL / ours HORIZONTAL at s29). By arithmetic
+  54's first move (6 moves, from (1101.15,482.7) to (1132.12,526.94)) floors to (1106,490): 8 px under L1's end
+  (481.5) -> outside r 7.5 -> should sleep. Unknown why it wakes. rp144 (vibex9, local bg job b6nem6yp9 waits for
+  rpchain2 CHAINDONE then runs it) replays 54/50/in on the 15:45 build with `SKDBG walk` lines: read
+  ~/tmp/skasm/rp144/hm1220-zreach-fit-wake-54--t1.json.stderr (from/to/at/moves/first/exact/ptr per step).
+  If the walk is right, the wake comes from elsewhere (click moves? the 'l' step? hover tag?).
+- rp142b (same diffs on noshape-base) + rp143 (sktools3-use with NOSHAPE_UIP_DUMP) run in rpchain2 now: compare the
+  ev1213 hover diffs (live PARALLEL / ours VERTICAL s26; hovered-circle tangent s18; equal-length s18), concentric
+  s160, sc17 s6, snap590 s18 with base before calling them regressions.
+- use s70: SKDBG (rp140) shows step 69's click at (20,0) never reaches the Use branch (no 'use click' line; the
+  904-px line is a later click on (12,0)). Something takes the press first: likely the used line's glyph at its
+  middle (pressed_glyph/label, part-studio-ui sketch.rs ~7142) though Show constraints is off. rp143's UI-DUMP says
+  what is under the pointer before the press; if it's a glyph shown with constraints off, it may be psui's.
+- hooksnap s327 (rp142, timeout 2400 needed): geometry[8].points[1][0] live 32.3523 / ours 31.3076. snapk2 s297:
+  ours starts the line on the sketch line end (39.108,1.155), live on the model corner (40,0) (jump in at dpx -4).
+- rp141 old diffs unchanged: extend s151, extend2 s144, splhandle s103, wake/wake2 s155; dimdraw needs timeout 2400.
 - fit-wake-54 also differs at its start: live levels L2's start with the Origin 7.5 px below it (pixel point), ours
   doesn't (in_h bottom edge out). Not fitted yet.
 - zreach start-out: L2's end walk passes 1 px from L1's midpoint (wakes it in live too); live keeps L2's own VERTICAL,
   ours VERTICAL to a midpoint point (link_woken_mids + MIDPOINT). Check what our end click infers (rp139/140 logs).
-- NORMAL: QUEUED b94980b8 (worktree skasm-normal; remove by name once landed): normal_turns_line in sketch_mode.rs,
-  T1 normal_turns_a_pinned_line_to_a_tied_centre (all 7 normal2 takes). skasm-chain carries the same commit (5fae297029):
-  drop it from the stack when b94980b8 lands (rebase skips it).
 - INTERSECT s47: INTERSECT_MISSES already exists; s47 is which face the front-top edge pixel picks (front in live, top
   in ours). intersectface takes are in rp137.
-- use s70: ours adds nothing, no message (hover/branch unknown): SKDBG prints in the rp140 build tell. Old WIP 028db9feb8.
 - Then: use s70; hooksnap s327, extend s151 / extend2 s144, snapk2 s297, splhandle s103 / s148, dimdraw t2 s25, wake
   s155, sktools2 s27, unwake s46, k1 s556, k3d s104.
 - psui owns the sktools4 refused-pick rows (coincident, parallel, perpendicular, equal, tangent, symmetric).
