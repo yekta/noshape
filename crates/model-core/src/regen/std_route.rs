@@ -183,6 +183,32 @@ impl Drop for LegacyImprintArcs {
 }
 
 thread_local! {
+    static LEGACY_SMOOTH_PICKS: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// Whether a Fillet rounds its smooth picks with its sharp ones on this thread
+/// ([`crate::partstudio::PartStudio::legacy_smooth_picks`]).
+pub fn legacy_smooth_picks() -> bool {
+    LEGACY_SMOOTH_PICKS.with(|c| c.get())
+}
+
+/// [`legacy_smooth_picks`] as a studio saved before asks while it regenerates on this thread; the setting before comes
+/// back when dropped.
+pub struct LegacySmoothPicks(bool);
+
+impl LegacySmoothPicks {
+    pub fn set(on: bool) -> Self {
+        Self(LEGACY_SMOOTH_PICKS.with(|c| c.replace(on)))
+    }
+}
+
+impl Drop for LegacySmoothPicks {
+    fn drop(&mut self) {
+        LEGACY_SMOOTH_PICKS.with(|c| c.set(self.0));
+    }
+}
+
+thread_local! {
     /// Core features (Extrude, Fillet, ...) run natively; [`set_std_route`]
     /// makes std run them instead, the oracle the native ones are tested
     /// against (tests/std_oracle.rs). Per thread (a regeneration evaluates its

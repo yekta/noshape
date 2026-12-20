@@ -833,6 +833,17 @@ fn in_onshape_words(r: FResult<()>, message: &str) -> FResult<()> {
 
 pub fn fillet(ev: &mut EvalCtx) -> FResult<()> {
     let mut r = in_onshape_words(fillet_in(ev), "Failed to fillet selections.");
+    // Studios saved before ScopeRule 24 test smooth picks alone again after any failure, on the part as the round left it.
+    if let Err(e) = &mut r
+        && crate::regen::std_route::legacy_smooth_picks()
+        && sharp_and_smooth_picks(ev, ev.query("entities")).1
+    {
+        e.message = "Could not fillet smooth edges.".into();
+        e.faulty.clear();
+        e.faulty_items.clear();
+        ev.error_refs.clear();
+        return r;
+    }
     if let Err(e) = &mut r
         && e.message == "Failed to fillet selections."
     {
@@ -952,9 +963,11 @@ fn fillet_in(ev: &mut EvalCtx) -> FResult<()> {
     // Smooth edges alone, whatever else is wrong: live hm1215-fillet-a s146, a Fillet on Fillet 1's tangent edge reads
     // "Could not fillet smooth edges." with its field ok. Tested before the round, not after it fails on a part it
     // already changed (cli-suppress-stall Fillet 9: two sharp picks of four read as smooth ones).
+    // Studios saved before (ScopeRule 24) test them after the radius, and round smooth picks with sharp ones.
+    let legacy = crate::regen::std_route::legacy_smooth_picks();
     let faces_only = refs.iter().all(|r| matches!(r, crate::reference::Reference::Face(_)));
-    let (sharp, smooth) = sharp_and_smooth_picks(ev, refs);
-    if sharp.is_empty() && !smooth.is_empty() && !refs.iter().any(|r| matches!(r, crate::reference::Reference::Face(_))) {
+    let (sharp, smooth_only) = sharp_and_smooth_picks(ev, refs);
+    if smooth_only && !legacy {
         return Err(crate::regen::eval::FeatureError::new("Could not fillet smooth edges."));
     }
     // Smooth picks among sharp ones are left out up front, not after a failure (live fillet-smooth-mix-1217: a smooth
@@ -997,6 +1010,9 @@ fn fillet_in(ev: &mut EvalCtx) -> FResult<()> {
             None
         }
     };
+    if smooth_only && legacy {
+        return Err(crate::regen::eval::FeatureError::new("Could not fillet smooth edges."));
+    }
     let groups = by_body(sharp);
     // Live (qa5 DER13): edges that are all gone read like an empty field.
     if groups.is_empty() {
@@ -1575,20 +1591,30 @@ fn param_on_edge(edge: &k::Shape, info: &k::EdgeInfo, p: glam::DVec3) -> Option<
 /// Edges as (body, edge) indices.
 type EdgePicks = Vec<(usize, usize)>;
 
-/// The edges a fillet's picks stand for, less those whose faces meet tangentially all along, and the picked edges among
-/// those. A picked face's smooth edges are left as they are (live 2202: cf-surface-pattern's Fillet 1 leaves the picked
-/// top's 0° edge to Extrude 6's cut face as it is and blends its sharp ones). Only the edges picked are tested, not all of
-/// a part's (cli-draft-hang's Fillet 4: 1.1 s became 3.1).
-fn sharp_and_smooth_picks(ev: &EvalCtx, refs: &[crate::reference::Reference]) -> (EdgePicks, EdgePicks) {
+/// The edges a fillet's picks stand for, less those whose faces meet tangentially all along, and whether the picks are
+/// edges only, all smooth. A picked face's smooth edges are left as they are (live 2202: cf-surface-pattern's Fillet 1
+/// leaves the picked top's 0° edge to Extrude 6's cut face as it is and blends its sharp ones). Only the edges picked are
+/// tested, not all of a part's (cli-draft-hang's Fillet 4: 1.1 s became 3.1). Studios saved before ScopeRule 24 keep
+/// smooth picked edges, in pick order.
+fn sharp_and_smooth_picks(ev: &EvalCtx, refs: &[crate::reference::Reference]) -> (EdgePicks, bool) {
     let edges: Vec<crate::reference::Reference> = refs.iter().filter(|r| !matches!(r, crate::reference::Reference::Face(_))).cloned().collect();
     let picked = ev.resolve_edges(&edges);
+    let keep_picked = crate::regen::std_route::legacy_smooth_picks();
     let mut topology: BTreeMap<usize, (Vec<k::Shape>, Vec<Vec<u32>>)> = BTreeMap::new();
-    let (sharp, smooth): (EdgePicks, EdgePicks) = ev.resolve_edges(refs).into_iter().partition(|&(bi, ei)| {
+    let mut smooth_picked = 0;
+    let sharp = ev.resolve_edges(refs).into_iter().filter(|&(bi, ei)| {
         let body = &ev.ctx.bodies[bi];
         let (faces, ef) = topology.entry(bi).or_insert_with(|| (body.shape.faces(), body.shape.edge_faces().unwrap_or_default()));
-        !super::detail_a::smooth_all_along(&body.shape, faces, ef, ei)
+        if !super::detail_a::smooth_all_along(&body.shape, faces, ef, ei) {
+            return true;
+        }
+        let is_picked = picked.contains(&(bi, ei));
+        smooth_picked += usize::from(is_picked);
+        keep_picked && is_picked
     });
-    (sharp, smooth.into_iter().filter(|p| picked.contains(p)).collect())
+    let sharp: EdgePicks = sharp.collect();
+    let smooth_only = edges.len() == refs.len() && smooth_picked > 0 && sharp.len() == if keep_picked { smooth_picked } else { 0 };
+    (sharp, smooth_only)
 }
 
 /// An edge (by name, and its ends: two edges can share a name) and its variable law.

@@ -1740,7 +1740,13 @@ fn a_fillet_of_a_smooth_edge_fails_without_blame() {
 /// Live fillet-smooth-mix-1217's block, 40 x 30 x 10 mm with Fillet 1 R5 on its front right vertical edge, and a fillet
 /// of `picks` (edges at these points) at `radius`: its status, message, volume (mm³) and faces.
 fn smooth_mix(picks: &[DVec3], radius: &str, propagate: bool) -> (FeatureStatus, Option<String>, f64, usize) {
+    smooth_mix_in(false, picks, radius, propagate)
+}
+
+/// [`smooth_mix`] in a studio saved before ScopeRule 24 (`legacy`) or a new one.
+fn smooth_mix_in(legacy: bool, picks: &[DVec3], radius: &str, propagate: bool) -> (FeatureStatus, Option<String>, f64, usize) {
     let mut s = Studio::new();
+    s.ps.legacy_smooth_picks = legacy;
     let mut sk = noshape_sketch::Sketch::new();
     polyline(&mut sk, &[(0.0, 0.0), (40.0, 0.0), (40.0, 30.0), (0.0, 30.0)], true);
     let sid = s.sketch(Reference::Plane(DatumPlane::Top), sk);
@@ -1797,6 +1803,16 @@ fn a_smooth_edge_among_fillet_picks_is_dropped() {
 fn a_smooth_edge_with_a_25_mm_back_round_is_dropped() {
     smooth_mix_as_alone(DVec3::new(mm(20.0), mm(30.0), mm(10.0)), "25 mm", true, 7537.54);
     smooth_mix_as_alone(DVec3::new(mm(20.0), 0.0, mm(10.0)), "4.5 mm", false, 11782.73);
+}
+
+/// A studio saved before ScopeRule 24 rounds a smooth pick with its sharp ones, as it did: with the 25 mm back round it
+/// fails (saved documents keep their results, DECISIONS 5b3a84a737); the smooth pick alone fails as in a new one.
+#[test]
+fn a_smooth_pick_among_sharp_ones_is_rounded_in_a_studio_saved_before() {
+    let (smooth, back) = (DVec3::new(mm(35.0), 0.0, mm(5.0)), DVec3::new(mm(20.0), mm(30.0), mm(10.0)));
+    assert_eq!(smooth_mix_in(true, &[smooth, back], "25 mm", true).0, FeatureStatus::Error);
+    let (status, message, ..) = smooth_mix_in(true, &[smooth], "2 mm", true);
+    assert_eq!((status, message.as_deref()), (FeatureStatus::Error, Some("Could not fillet smooth edges.")));
 }
 
 /// A groove's floor edges picked with its rim round's tangent edges: rounded as the floor edges alone, the smooth picks

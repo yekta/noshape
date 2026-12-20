@@ -206,14 +206,14 @@ impl Feature {
 /// connectors against the revolve's axis as drawn ([`PartStudio::legacy_revolve_axes`]); 20, a Subtract's tool faces left
 /// in its targets named by the Boolean ([`PartStudio::legacy_cut_face_names`]); 21, a mate connector without an owner
 /// refused; 22, a revolve's edges running as live's ([`PartStudio::legacy_revolve_edge_directions`]); 23, a face's
-/// circular edges imprinted on a sketch keeping their pieces of its curves ([`PartStudio::legacy_imprint_arcs`]); 0,
-/// older studios.
+/// circular edges imprinted on a sketch keeping their pieces of its curves ([`PartStudio::legacy_imprint_arcs`]); 24, a
+/// Fillet leaving its smooth picks among sharp ones out ([`PartStudio::legacy_smooth_picks`]); 0, older studios.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ScopeRule(pub u8);
 
 impl Default for ScopeRule {
     fn default() -> Self {
-        ScopeRule(23)
+        ScopeRule(24)
     }
 }
 
@@ -505,6 +505,10 @@ pub struct PartStudio {
     /// face): later features find the faces they found.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub legacy_imprint_arcs: bool,
+    /// Saved with a Fillet before it left its smooth picks among sharp ones out (ScopeRule < 24: rounded with them, and
+    /// smooth picks alone tested again after a failed round): its fillets and later features build as they did.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub legacy_smooth_picks: bool,
     /// Rollback bar position: number of features evaluated (None = all).
     #[serde(default)]
     pub rollback: Option<usize>,
@@ -763,6 +767,9 @@ impl PartStudio {
         }
         if self.scope_rule.0 < 23 && !self.features.is_empty() {
             self.legacy_imprint_arcs = true;
+        }
+        if self.scope_rule.0 < 24 && self.features.iter().any(|f| f.type_id == "fillet") {
+            self.legacy_smooth_picks = true;
         }
         self.scope_rule = ScopeRule::default();
     }
