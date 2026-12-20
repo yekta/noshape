@@ -6054,6 +6054,7 @@ impl SketchEditor {
                             attach(sk, *q, None, cl);
                         }
                         self.finish_create(data, &[id]);
+                        self.pointer_rests = true;
                         self.set_otf(data, vec![diameter_field(&data.sketch, id, self.world_per_px, data.sketch.entity(id).and_then(|e| e.center()).and_then(|cp| data.sketch.point(cp)).and_then(|ctr| (ctr - c[0].pos).try_normalize()))]);
                         EditOutcome::changed()
                     }
@@ -6094,6 +6095,9 @@ impl SketchEditor {
                         }
                         rim_autos(sk, arc, &c[2]);
                         self.finish_create(data, &[arc]);
+                        // No dot at the pointer until it moves (live2 hm1219-sktools3 arc3 click-mid, circ3 click-c, ellipse
+                        // click-minor).
+                        self.pointer_rests = true;
                         // Live: the box centred on the start-end chord.
                         let chord = data.sketch.endpoints(arc).and_then(|(a, b)| Some((data.sketch.point(a)? + data.sketch.point(b)?) * 0.5));
                         self.set_otf(data, vec![radius_field(&data.sketch, arc, self.world_per_px, chord.map(BoxPlace::At))]);
@@ -6325,6 +6329,7 @@ impl SketchEditor {
                             }
                         }
                         self.finish_create(data, &[id]);
+                        self.pointer_rests = true;
                         let w = self.world_per_px;
                         self.set_otf(data, ellipse_fields(&data.sketch, id, w));
                         EditOutcome::changed()
@@ -10137,7 +10142,10 @@ impl SketchEditor {
             let on_point = self.clicks.is_empty() && self.inference.as_ref().is_some_and(|i| matches!(i.kind, InferenceKind::Endpoint | InferenceKind::Midpoint | InferenceKind::Center | InferenceKind::Quadrant | InferenceKind::OnCurve));
             // (Tangent arc: none before its start end is picked, live sk23 ta-3.)
             let no_start = self.tool == Tool::TangentArc && self.chain_end.is_none();
-            if self.tool.draws() && !on_point && !no_start && !self.end_on_lit_target() && !(self.tool == Tool::Circle && !self.clicks.is_empty()) {
+            // (Nor at a circle's rim, or a 3 point arc's or circle's third point: live sketch/09, live2 hm1219-sktools3 arc3
+            // ptr-mid-up, circ3 ptr-c-up.)
+            let on_rim = (self.tool == Tool::Circle && !self.clicks.is_empty()) || (matches!(self.tool, Tool::Arc3 | Tool::ThreePointCircle) && self.clicks.len() == 2);
+            if self.tool.draws() && !on_point && !no_start && !self.end_on_lit_target() && !on_rim {
                 points.points.push(PointSprite { position: w(c), color: preview_color, pick_id: 0, size: 6.0, style: on_top, _pad: 0 });
             }
         }
@@ -27839,6 +27847,34 @@ mod tests {
                 .filter(|s| s.size == 6.0 && s.color == PREVIEW_COLOR && (DVec3::new(s.position[0] as f64, s.position[1] as f64, s.position[2] as f64) - at).length() < 1e-5)
                 .count();
             assert_eq!(dots, want, "{tool:?}");
+        }
+    }
+
+    /// Live2 hm1219-sktools3 arc3 ptr-mid-up / click-mid, circ3 ptr-c-up / click-c, ellipse click-minor: no dot at the
+    /// pointer while it sets a 3 point arc's or circle's third point, nor where a shape was just finished until it moves.
+    #[test]
+    fn no_pointer_dot_at_a_third_point_or_a_finished_shape() {
+        let units = UnitPrefs::default();
+        let dots_at = |ed: &SketchEditor, d: &SketchData, p: DVec2| {
+            let at = ed.frame.to_world(p);
+            ed.overlay(d, &units).1.points.iter()
+                .filter(|s| s.size == 6.0 && s.color == PREVIEW_COLOR && (DVec3::new(s.position[0] as f64, s.position[1] as f64, s.position[2] as f64) - at).length() < 1e-5)
+                .count()
+        };
+        for tool in [Tool::Arc3, Tool::ThreePointCircle, Tool::Ellipse] {
+            let (mut ed, mut d) = editor(tool);
+            click(&mut ed, &mut d, v(0.0, 0.0));
+            click(&mut ed, &mut d, v(0.02, 0.0));
+            let p = v(0.01, 0.006);
+            ed.pointer_move(&mut d, p, false, false);
+            if tool != Tool::Ellipse {
+                assert_eq!(dots_at(&ed, &d, p), 0, "{tool:?}: none at the third point");
+            }
+            click(&mut ed, &mut d, p);
+            assert_eq!(dots_at(&ed, &d, p), 0, "{tool:?}: none where it finished");
+            let q = v(0.04, 0.03);
+            ed.pointer_move(&mut d, q, false, false);
+            assert_eq!(dots_at(&ed, &d, q), 1, "{tool:?}: the idle dot once it moves");
         }
     }
 
