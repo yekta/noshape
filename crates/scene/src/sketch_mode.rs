@@ -1059,9 +1059,8 @@ pub struct SketchEditor {
     pub xf_scale: f64,
     /// Where the scale factor's box stays once its drag ends (live editing-gaps4: where the pointer left it).
     xf_scale_box: Option<DVec2>,
-    /// The arrow last dragged and where its distance's box stays, off the manipulator's centre: a typed distance
-    /// carries it along (live sk2-1121 transform; hm1219-sktools3-transform enter-15: 15 mm moves it 84 px).
-    xf_move_box: Option<(PatternHandle, DVec2)>,
+    /// The arrow last dragged: its distance's box stays on the manipulator ([`XF_MOVE_X_BOX`]).
+    xf_move_box: Option<PatternHandle>,
     /// The ring was dragged: its box stays, at 0 deg too (live hm1219-transform3 d: a sweep under 2.5 degrees reads "0 deg").
     xf_rotate_box: bool,
     /// An arrow's or the square's press: where, and the move then (the drag adds the pointer's travel since: live
@@ -1490,14 +1489,18 @@ const XF_SCALE_BASE_PX: f64 = 84.85;
 const XF_SCALE_HEAD_PX: f64 = 30.0;
 const XF_SCALE_HALF_W_PX: f64 = 16.0;
 /// The rotate / scale value boxes' centres (75 × 26 px; live editing-gaps4, sketch x right, y up): rotate during its
-/// drag off the pointer, after it off the anchor; scale off the pointer, then left where the drag ended (or off the
-/// anchor).
+/// drag off the pointer ([`XF_ROTATE_BOX_R_PX`] after it); scale off the pointer, then left where the drag ended (or
+/// off the anchor).
 const XF_ROTATE_BOX_FROM_POINTER: (f64, f64) = (60.5, 16.0);
-const XF_ROTATE_BOX_AFTER: (f64, f64) = (162.5, 87.0);
 const XF_SCALE_BOX_FROM_POINTER: (f64, f64) = (45.5, -47.0);
-/// An arrow's distance box from the pointer, during its drag and where the drag leaves it (live sk2-1121
-/// transform-2-after-drag: up and right of the arrow's head).
-const XF_MOVE_BOX_FROM_POINTER: (f64, f64) = (72.0, -48.0);
+/// The arrows' distance boxes' centres off the manipulator's anchor along its X / Y, during the drag and after it, so a
+/// typed distance carries them along (live2 hm1220-xfbox d, e, t1 = t2; hm1219-sktools3-transform enter-15: +84 px).
+const XF_MOVE_X_BOX: (f64, f64) = (139.5, 56.0);
+const XF_MOVE_Y_BOX: (f64, f64) = (-75.5, 115.0);
+/// The rotate box once its drag ends: this far from the anchor, at this angle off X plus half the turn, on the side it
+/// turned (live2 hm1220-xfbox a, b, c: 0 deg 18 deg up, +15 deg 25 deg up, -15 deg 25 deg down; ~178-183 px).
+const XF_ROTATE_BOX_R_PX: f64 = 181.0;
+const XF_ROTATE_BOX_DEG: f64 = 18.0;
 /// An arrow drag shorter than this is dropped at its release, its box reading 0 (live xf-mirror-1206: 7 px dropped,
 /// 14 px kept).
 const XF_ARROW_MIN_DRAG_PX: f64 = 10.0;
@@ -7629,8 +7632,7 @@ impl SketchEditor {
                 self.xf_scale_box = self.cursor.map(|c| c + DVec2::new(XF_SCALE_BOX_FROM_POINTER.0, XF_SCALE_BOX_FROM_POINTER.1) * self.world_per_px);
             }
             if matches!(h, PatternHandle::MoveX | PatternHandle::MoveY) {
-                let m = self.pattern_center + self.xf_offset;
-                self.xf_move_box = self.cursor.map(|c| (*h, c + DVec2::new(XF_MOVE_BOX_FROM_POINTER.0, XF_MOVE_BOX_FROM_POINTER.1) * self.world_per_px - m));
+                self.xf_move_box = Some(*h);
             }
         }
         if let (Some(DragState::Handle(PatternHandle::MoveX | PatternHandle::MoveY)), Some((at, from))) = (&self.drag, self.xf_grab)
@@ -8380,7 +8382,10 @@ impl SketchEditor {
                 if self.xf_angle.abs() > 1e-12 || self.xf_rotate_box {
                     let at = match self.cursor.filter(|_| dragging(PatternHandle::Rotate)) {
                         Some(c) => c + off(XF_ROTATE_BOX_FROM_POINTER),
-                        None => m + off(XF_ROTATE_BOX_AFTER),
+                        None => {
+                            let turn = XF_ROTATE_BOX_DEG.to_radians() + self.xf_angle.abs() * 0.5;
+                            m + DVec2::from_angle(if self.xf_angle < 0.0 { -turn } else { turn }) * XF_ROTATE_BOX_R_PX * px
+                        }
                     };
                     out.push((PatternHandle::Rotate, at, self.xf_angle));
                 }
@@ -8391,13 +8396,10 @@ impl SketchEditor {
                     };
                     out.push((PatternHandle::Scale, at, self.xf_scale));
                 }
-                for h in [PatternHandle::MoveX, PatternHandle::MoveY] {
-                    let at = match self.cursor.filter(|_| dragging(h)) {
-                        Some(c) => Some(c + off(XF_MOVE_BOX_FROM_POINTER)),
-                        None => self.xf_move_box.filter(|b| b.0 == h).map(|b| m + b.1),
-                    };
-                    if let Some(at) = at {
-                        out.push((h, at, self.xf_move_value(h)));
+                let (u, v) = self.xf_axes();
+                for (h, o) in [(PatternHandle::MoveX, XF_MOVE_X_BOX), (PatternHandle::MoveY, XF_MOVE_Y_BOX)] {
+                    if dragging(h) || self.xf_move_box == Some(h) {
+                        out.push((h, m + (u * o.0 + v * o.1) * px, self.xf_move_value(h)));
                     }
                 }
             }
@@ -17814,7 +17816,9 @@ mod tests {
         ed.tool_drag(&mut d, to);
         let label = |ed: &SketchEditor, d: &SketchData| ed.pattern_value_labels(&d.sketch).into_iter().find(|x| x.0 == PatternHandle::MoveY);
         let (_, at, shown) = label(&ed, &d).expect("the box during the drag");
-        assert!((at - (to + v(72.0, -48.0) * px)).length() < 1e-9 && (shown / px - 40.0).abs() < 1e-6, "{at:?} {shown}");
+        // On the manipulator, up and left of the moved anchor (live2 hm1220-xfbox e: (-75.5, 115) px).
+        let anchor = ed.pattern_center + ed.xf_offset;
+        assert!((at - (anchor + v(-75.5, 115.0) * px)).length() < 1e-9 && (shown / px - 40.0).abs() < 1e-6, "{at:?} {shown}");
         ed.tool_up(&mut d, to);
         assert_eq!(ed.xf_released, Some(PatternHandle::MoveY), "the view opens it for typing");
         let (_, kept, _) = label(&ed, &d).expect("the box after the drag");
@@ -17836,6 +17840,37 @@ mod tests {
         ed.tool_drag(&mut d, shaft + v(1.0, 40.0) * px);
         ed.tool_up(&mut d, shaft + v(1.0, 40.0) * px);
         assert!((ed.xf_offset / px - v(0.0, 40.0)).length() < 1e-6, "the pointer's travel along Y: {:?}", ed.xf_offset / px);
+        // The X arrow's box sits (139.5, 56) px off the anchor whatever the pointer (live2 hm1220-xfbox d and
+        // hm1219 drag-line-up10, released 56 and 60 px up: the same box).
+        let (mut ed, mut d) = editor(Tool::Select);
+        ed.selection = vec![d.sketch.add_line(v(0.0, 0.0), v(0.01, 0.0))];
+        ed.set_tool(Tool::Transform);
+        ed.apply_preselection(&mut d);
+        let on_x = v(57.0, 0.0) * px;
+        ed.tool_down(&mut d, on_x, None, false, false);
+        ed.tool_drag(&mut d, on_x + v(0.0, 30.0) * px);
+        ed.tool_drag(&mut d, on_x + v(0.0, 60.0) * px);
+        ed.tool_up(&mut d, on_x + v(0.0, 60.0) * px);
+        let (_, at, shown) = ed.pattern_value_labels(&d.sketch).into_iter().find(|x| x.0 == PatternHandle::MoveX).expect("the X box");
+        assert!((at - (ed.pattern_center + ed.xf_offset + v(139.5, 56.0) * px)).length() < 1e-9 && shown.abs() < 1e-9, "{at:?} {shown}");
+    }
+
+    /// Live2 hm1220-xfbox a, b, c (t1 = t2): the rotate box after its drag sits ~181 px off the anchor, 18 degrees up at
+    /// 0, 25 at +15 and 25 down at -15.
+    #[test]
+    fn transform_rotate_box_sits_off_the_anchor_on_the_side_it_turned() {
+        let (mut ed, mut d) = editor(Tool::Select);
+        ed.selection = vec![d.sketch.add_line(v(0.0, 0.0), v(0.01, 0.0))];
+        ed.set_tool(Tool::Transform);
+        ed.apply_preselection(&mut d);
+        let px = ed.world_per_px;
+        for (deg, want) in [(0.0, 18.0), (15.0, 25.5), (-15.0, -25.5)] {
+            ed.xf_angle = f64::to_radians(deg);
+            ed.xf_rotate_box = true;
+            let (_, at, _) = ed.pattern_value_labels(&d.sketch).into_iter().find(|x| x.0 == PatternHandle::Rotate).expect("the box");
+            let off = (at - ed.pattern_center - ed.xf_offset) / px;
+            assert!((off.length() - 181.0).abs() < 1e-6 && (off.y.atan2(off.x).to_degrees() - want).abs() < 1e-6, "{deg}: {off:?}");
+        }
     }
 
     /// Live sk39-transform-dimensioned-rect s67-s71: a Transform drag over a fixed rectangle's inside moves nothing and
