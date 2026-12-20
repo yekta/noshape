@@ -1,28 +1,21 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-20 18:27 UTC. Read docs/DECISIONS.md
+Updated 2026-12-20 19:19 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 12-20 18:27 UTC (newest)
-- agent/skasm-chain on main 1edb382d86: fb49ebcfd8 wake (first event in the snap square wakes at any distance;
-  centre wakes on an event only; centre-arc end keeps its centre's H/V; runner floors fractional atExact, walks
-  from/to exact pixels; run.py keeps the exact click pixel under a key step's whole-pixel pointer) + 4bc1a19fb8 replay
-  clock (scene `advance_replay_clock`, called by the runner's `sleep`; POINT_AT_START_REST timed by scripted waits, not
-  Instant::now(), so a loaded host doesn't wake the Line's start point; lead 12-20). Scene 533 pass, check clean.
-  Old debug tip: branch agent/skasm-chain-dbg (never land).
-- rp147 (single lane, 15:45 build): wakefirst f/g, fit-wake 54/in-nc all match (rp145's diffs were load 46-52 + 3
-  lanes). LEAD: land once matched. rp148 (17:36 build with both commits, 71 takes: rp142 set + 24 wake + 20 ev1213
-  hover) runs now; local waiter bcqgpsyoh prints it. If no new diff vs rp142b base: land.sh, report.
-- ev1213 first-line-start-then-end-2-below s26 (line 3's start not levelled with line 2's end, live is): ALSO on
-  main's 16:51 watcher build (rp149), base 09:50 matched -> main regression, not the wake stack. Suspects landed
-  09:50-16:51: 505a234663 (mine: perpendicular reach, 2nd Escape forgets last_line_end), psui 016d3f45a6, d5a30fb82e,
-  9147985349, 247dc55246. A scratch scene test of the take levels it in every variant, so the app feeds something
-  else (extra pointer moves during the 800 ms rest?). rp150 (NOSHAPE_UIP_DUMP=1, vibex9 ~/tmp/skasm/rp150) shows
-  `woken` at s24-26.
-- NEXT: SNAPK2 (relay 18:3x from live2): the model corner always wins when the pointer jumps in; snapk2 s297's line
-  end lit only because the pointer slid in. Fit that (pick order on a jump vs a slide), replay snapk2 a/b.
+### STATE 12-20 19:19 UTC (newest)
+- QUEUED 42304f81 (wake 69b9f5779a + replay clock 42304f81). rp148 (71 takes, 17:36 build): no new diff vs rp142b;
+  ev1213 first-line-2-below matches (rp148, rp150): it was the wall-clock wake under load, not a main regression.
+- SNAPK2 ec67db0760 on agent/skasm-chain (stacked on the queue): `apply_external_snap` vertex_over_point ranks before
+  reach entry (a model corner beats a line end a jump reached first; a held point stays). T1
+  a_jump_in_takes_a_model_vertex_before_a_nearer_line_start_the_move_reached_first; scene 534 pass.
+  rp151 = before-fix snapk2o c2-c7 (staged in vibex9 ~/agents/skasm-keep/snapk2o) + snapk2 a/b. Local chain
+  bz9inm5wi (~/tmp/skasm/chain152.sh) builds the fix and starts rp152: snapk2o + snapk2 a/b + snapprio t1 (timeout
+  5000) + unwake plain/shift/undo t1. LEAD: land only when the crowded-snap takes still match: snapprio k3/k4/k5
+  (s302, s559, s647, s649) and snapA (unwake; plain/shift already differ at s46 on base, undo matched).
+- POINT-ON-CIRCLE queued for live2 after ROUND-VALUE (10 deg sweep + 4 angles at a 2nd zoom) -> then hooksnap.
 - use s70 -> psui (relayed). hooksnap s327 starts at s120 (Point on the slot arc, ours = foot of the pixel centre,
   0.47 px off live). Seeds (~/tmp/skasm/ptcurve.py, chordfit.py locally): pixel-centre foot fits 4/6 within 0.06 px,
   misses boxclick s148 0.88 / hooksnap s120 0.47; an 18-chord polygon from angle 0 fits all 6 within 0.19 px. One
