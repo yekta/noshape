@@ -34,8 +34,7 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
     planar square (-28,-36)); read txt.js after release / typed / Enter + the drag's at; answer in REQUESTS.
   4 NORMAL-VARIANTS (normalvar-a/b/c1/c2, skall per pick) + INTERSECT-FACE (intersectface: top face then front face), skasm via lead.
   5 Wake edge: zreach-fit-wake-54/58/62 (50 wakes, 66 not): read c365/zr.py.
-  Then put.json (cu/put.py), land, report. psui note for skasm (via lead): our square is tested at the pixel centre (+0.5 px): replay
-  fit-pt2-in before refitting the point reach. ZOOM-REACH landed? queued b3604dc0.
+  Then put.json (cu/put.py), land, report. psui note for skasm (via lead): our square is tested at the pixel centre (+0.5 px): replay fit-pt2-in before refitting the point reach.
 - DONE 12-20 07:0x: ZOOM-REACH (lead) QUEUED b3604dc0 (190 takes hm1220-zreach-*, t1=t2; c364/gen.py, c365/gen2-5.py, mkput.py, put.json;
   read: python3 c365/zr.py <names>). Every reach is fixed in screen px: identical at fit/4x in/4x out and windows 1919/1440/1280. Line 6 hit/9 miss;
   midpoint walk-on 2 wakes/4 not; point reach off a free end ~8.5-9 px circle (6 and (6,6)=8.5 hit; 9.0 and (7,7)=9.9 miss; ours +-8 square);
