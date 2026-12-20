@@ -1,0 +1,315 @@
+{
+ "name": "hm1220-fdf-fil-drag--t1",
+ "about": "live2 FEATURE-DIALOG-FEEL (lead 12-20, for psui): Front view (shift+1, f), Fillet on the front-top edge (20,0,10), Radius 5; the radius handle (the mark under the edge's middle, px 1184-1205 x 471-513) hovered, then pressed at px (1195,502) and held through +10, +20, +40, +60, 0, -20, -40, +30 px (1.2 s each), released; tls-Radius timeline Live (FEATURE-DIALOG-FEEL, lead 12-20 for psui: how editing feels in Extrude and Fillet dialogs on the block 40x30x10; times from the tls rAF sampler, ms after the key or release event; the recorder spaces steps ~4.7 s apart): Front view (shift+1, f), Radius 5: the radius handle is the mark under the edge's middle (px 1184-1205 x 471-513, lit on hover; not a selection entity, hover ids empty). Pressed at px (1195,502) and held: Radius follows the pointer with NO snap, 6.0355 mm per 10 px down (the handle moves on the 45 deg bisector: 10 px = 1.79 mm, 2.53 mm along it, x 2.414), the field showing unrounded values (11.10538, 17.14092 ... 41.52447 mm) 130-250 ms after each move; back up past the start it clamps at 0.02414 mm (never 0 or negative, -20/-40 px keep it); released at +30 px it keeps 23.17645 mm, first draw 47-53 ms after the release. t1 (L4; Extrude and Fillet are L4-only); t1 = t2.",
+ "area": "part-studio",
+ "source": "live2 12-20 (lead FEATURE-DIALOG-FEEL, probe)",
+ "start": "block",
+ "steps": [
+  {
+   "do": "key",
+   "key": "shift+1"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fillet"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Radius"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "5"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -15,
+     0,
+     25
+    ]
+   },
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "r5"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c368/js/tls-Radius.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1195,
+     502
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/hov-ids.js"
+  },
+  {
+   "do": "shot",
+   "name": "hover-handle"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "px": [
+     1195,
+     502
+    ]
+   },
+   "to": {
+    "rel_px": [
+     0,
+     10
+    ]
+   },
+   "moves": 3,
+   "interval_ms": 60,
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "held+10"
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0,
+    20
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "held+20"
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0,
+    40
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "held+40"
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0,
+    60
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "held+60"
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0,
+    0
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "held+0"
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0,
+    -20
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "held-20"
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0,
+    -40
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "held-40"
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0,
+    30
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "held+30"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c368/js/tlr.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b87/dlgdom.js"
+  },
+  {
+   "do": "shot",
+   "name": "released"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  }
+ ]
+}

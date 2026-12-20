@@ -1,0 +1,236 @@
+{
+ "name": "hm1220-fdf-ext-drag-vertex--t1",
+ "about": "live2 FEATURE-DIALOG-FEEL (lead 12-20, for psui): block 40x30x10. Extrude, Depth 25; the arrow (20,15,40) dragged held onto the block's top corner (40,0,10) (does the depth snap to it, what lights?), back and released; then dragged onto the bottom corner (40,0,0) and released there. tls = c368/js/tls-<field>.js rAF sampler (field value, draw frames, WebGL uploads >= 2 KB, hover ids, focus, dialog/message, keys and pointer events); tlr reads it. Live (FEATURE-DIALOG-FEEL, lead 12-20 for psui: how editing feels in Extrude and Fillet dialogs on the block 40x30x10; times from the tls rAF sampler, ms after the key or release event; the recorder spaces steps ~4.7 s apart): the arrow dragged held onto the block's top corner (40,0,10): Depth runs down 18.3 ... 1.2, 1.1 (flips past zero) ... 18.2 mm and stays 18.2 on the corner (the corner is 0 mm from the face: NO snap, the pointer's projection on the arrow's axis); nothing hovered or lit while held; the 'Boolean resulted in no geometry change...' bubble shows while it points into the block. Back to the press point gives 25 mm again. Dragged onto the bottom corner (40,0,0): 28.4 mm, no snap; released there, the preview stays 28.4 down. Field changes lag the last pointermove by a median 162-175 ms (max 333-421). t1 (L4; Extrude and Fillet are L4-only); t1 = t2.",
+ "area": "part-studio",
+ "source": "live2 12-20 (lead FEATURE-DIALOG-FEEL)",
+ "start": "block",
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Extrude"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Depth"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "25"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c368/js/tls-Depth.js"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "world": [
+     20,
+     15,
+     40
+    ]
+   },
+   "to": {
+    "world": [
+     40,
+     0,
+     10
+    ]
+   },
+   "moves": 20,
+   "interval_ms": 40,
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c368/js/tlr.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/hov-ids.js"
+  },
+  {
+   "do": "shot",
+   "name": "on-top-corner"
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0,
+    0
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "drag",
+   "from": {
+    "world": [
+     20,
+     15,
+     40
+    ]
+   },
+   "to": {
+    "world": [
+     40,
+     0,
+     0
+    ]
+   },
+   "moves": 20,
+   "interval_ms": 40,
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c368/js/tlr.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/hov-ids.js"
+  },
+  {
+   "do": "shot",
+   "name": "on-bottom-corner"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c368/js/tlr.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b87/dlgdom.js"
+  },
+  {
+   "do": "shot",
+   "name": "released"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b87/dlgdom.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c269/js/cfeat.js"
+  }
+ ]
+}

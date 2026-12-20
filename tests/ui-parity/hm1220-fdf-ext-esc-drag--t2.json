@@ -1,0 +1,199 @@
+{
+ "name": "hm1220-fdf-ext-esc-drag--t2",
+ "about": "live2 FEATURE-DIALOG-FEEL (lead 12-20, for psui): block 40x30x10. Extrude, Depth 25; the depth arrow (20,15,40) pressed and held 40 px up, Escape while held, then release. tls = c368/js/tls-<field>.js rAF sampler (field value, draw frames, WebGL uploads >= 2 KB, hover ids, focus, dialog/message, keys and pointer events); tlr reads it. Live (FEATURE-DIALOG-FEEL, lead 12-20 for psui: how editing feels in Extrude and Fillet dialogs on the block 40x30x10; times from the tls rAF sampler, ms after the key or release event; the recorder spaces steps ~4.7 s apart): the depth arrow pressed at (20,15,40) and held 40 px up: Depth 32.6, 35.2, 37.7 mm, each 150-400 ms after the moves, nothing hovered; Escape while still held closes the dialog at once (the field gone ~60 ms later) and cancels the feature (no Extrude 2); the release afterwards does nothing. t2 (L4; Extrude and Fillet are L4-only); t1 = t2.",
+ "area": "part-studio",
+ "source": "live2 12-20 (lead FEATURE-DIALOG-FEEL)",
+ "start": "block",
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Extrude"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Depth"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "25"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c368/js/tls-Depth.js"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "world": [
+     20,
+     15,
+     40
+    ]
+   },
+   "to": {
+    "rel_px": [
+     0,
+     -40
+    ]
+   },
+   "moves": 5,
+   "interval_ms": 40,
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c368/js/tlr.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/hov-ids.js"
+  },
+  {
+   "do": "shot",
+   "name": "held"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b87/dlgdom.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c368/js/tlr.js"
+  },
+  {
+   "do": "shot",
+   "name": "esc-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b87/dlgdom.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c368/js/tlr.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c269/js/cfeat.js"
+  },
+  {
+   "do": "shot",
+   "name": "released"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b87/dlgdom.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c269/js/cfeat.js"
+  }
+ ]
+}

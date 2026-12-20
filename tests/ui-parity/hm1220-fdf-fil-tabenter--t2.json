@@ -1,0 +1,194 @@
+{
+ "name": "hm1220-fdf-fil-tabenter--t2",
+ "about": "live2 FEATURE-DIALOG-FEEL (lead 12-20, for psui): block 40x30x10. Fillet, Radius 3 typed, 1.5 s, Tab (preview timing on Tab), then Enter with no field focused. tls = c368/js/tls-<field>.js rAF sampler (field value, draw frames, WebGL uploads >= 2 KB, hover ids, focus, dialog/message, keys and pointer events); tlr reads it. Live (FEATURE-DIALOG-FEEL, lead 12-20 for psui: how editing feels in Extrude and Fillet dialogs on the block 40x30x10; times from the tls rAF sampler, ms after the key or release event; the recorder spaces steps ~4.7 s apart): Radius 3 typed (no draw), Tab: '3 mm' after 58-62 ms, first draw 301-305 ms, focus to the row's toggle button; Enter with the pointer parked: the dialog closes, Fillet 1 kept. t2 (L4; Extrude and Fillet are L4-only); t1 = t2.",
+ "area": "part-studio",
+ "source": "live2 12-20 (lead FEATURE-DIALOG-FEEL)",
+ "start": "block",
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fillet"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Radius"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "2"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c368/js/tls-Radius.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Radius"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "3"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c188/js/focus.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c368/js/tlr.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b87/dlgdom.js"
+  },
+  {
+   "do": "shot",
+   "name": "tab"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     5,
+     15,
+     40
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b87/dlgdom.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c269/js/cfeat.js"
+  },
+  {
+   "do": "shot",
+   "name": "enter-unfocused"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b87/dlgdom.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c269/js/cfeat.js"
+  }
+ ]
+}

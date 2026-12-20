@@ -1,0 +1,104 @@
+{
+ "name": "hm1220-bfsize-top--t2",
+ "about": "live2 BLUE-FRAME size (psui REQUESTS 12-20 09:1x): what sets the sketch-time frame (2 px (182,223,246)). Top view (shift+5), f, Sketch on Top (no n), then n. Each measure: pointer parked at px (300,860), cam.js, shot; the frame read from the shots by colour. Live (BLUE-FRAME size, psui REQUESTS 12-20 09:1x): the sketch-time frame (2 px (182,223,246)) is fixed when the sketch opens: height 70 % of the canvas height, width 16:9 of it, at the opening zoom, centred on the sketch plane's Origin; it never changes after. Opened in the Top view at fit (5.625 px/mm): +-98.0 x +-55.2 mm (px 531-1633 x 208-829), the same after n. t2 (L2); t1 = t2.",
+ "area": "sketch",
+ "source": "live2 12-20 (psui BLUE-FRAME size)",
+ "start": "empty",
+ "steps": [
+  {
+   "do": "key",
+   "key": "shift+5"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     300,
+     860
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/cam.js"
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     300,
+     860
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/cam.js"
+  },
+  {
+   "do": "shot",
+   "name": "n"
+  }
+ ]
+}

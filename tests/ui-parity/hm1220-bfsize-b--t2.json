@@ -1,0 +1,174 @@
+{
+ "name": "hm1220-bfsize-b--t2",
+ "about": "live2 BLUE-FRAME size (psui REQUESTS 12-20 09:1x): what sets the sketch-time frame (2 px (182,223,246)). (b) Top, f, Sketch on Top; then 4x out at the Origin, 2x in at px (1400,300) (zoom + pan), then f. Each measure: pointer parked at px (300,860), cam.js, shot; the frame read from the shots by colour. Live (BLUE-FRAME size, psui REQUESTS 12-20 09:1x): the sketch-time frame (2 px (182,223,246)) is fixed when the sketch opens: height 70 % of the canvas height, width 16:9 of it, at the opening zoom, centred on the sketch plane's Origin; it never changes after. (b) Opened at fit: +-98 x +-55 mm; 4x out, 2x in at px (1400,300) and f all keep it. t2 (L2); t1 = t2.",
+ "area": "sketch",
+ "source": "live2 12-20 (psui BLUE-FRAME size)",
+ "start": "empty",
+ "steps": [
+  {
+   "do": "key",
+   "key": "shift+5"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     300,
+     860
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/cam.js"
+  },
+  {
+   "do": "shot",
+   "name": "open-fit"
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "px": [
+     1082,
+     519
+    ]
+   },
+   "dy": 120,
+   "times": 24,
+   "after_ms": 1800
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     300,
+     860
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/cam.js"
+  },
+  {
+   "do": "shot",
+   "name": "out4"
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "px": [
+     1400,
+     300
+    ]
+   },
+   "dy": -120,
+   "times": 12,
+   "after_ms": 1800
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     300,
+     860
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/cam.js"
+  },
+  {
+   "do": "shot",
+   "name": "in2-offcentre"
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     300,
+     860
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/cam.js"
+  },
+  {
+   "do": "shot",
+   "name": "f"
+  }
+ ]
+}
