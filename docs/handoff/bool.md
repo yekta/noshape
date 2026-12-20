@@ -2,21 +2,28 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-20 05:3x UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-20 08:0x UTC.
 
-## RESUME HERE (12-20 05:1x UTC)
-- P0 DONE (05:3x): the cut NO-GO on cli-delete-gpf was NOT bu486 (that doc has no Boolean feature) but core's
-  1d20689cbf (Fillet 3 builds without its smooth picks; Chamfer 4 / Shell 3/5 / Fillet 4 change downstream). bool's
-  A/B: 0.4.103 vs main 057935848a differ in exactly those 5 features. core's ScopeRule legacy flag queued (2c68bece).
-  Cleanup: worktree bool-gpf (remove once its vibe2 "bcli.sh rev" build ends) + vibe2 ~/tmp/bool/cli-main, cli-rev,
-  gpf*.noshape (exact names); ~/tmp/bool/gpf.noshape locally.
-- GATE bool-clip 8d42f1bc89 (unit bool-gate-clip, /root/bool-scratch/gate-clip.out, "== GATE DONE rc N"; knurl-only rc
-  3 = pass; first line sha ok): at 05:0x all shard passes done (bool/parity x2, heavy, suite x2, saved), last step
-  waiting on vibe2's slot (qa jobs). Clean -> rebase, touch -c, g++-13 check (shell.cpp), land.sh unit bool-land-clip,
-  report, remove bool-clip + its vibe2/vibex9 copies. Then tor26's gate (bool-tor26 3ed63af74b, rebase on main first;
-  gate-v4.sh bool-tor26 <full sha> tor26), land.
-- LAND ORDER (lead 12-20): bool-clip, bool-tor26. bool-quad PARKED, face_pair parallel SKIPPED (lead: ~50 ms
-  of a 1.3 s Shell, under the human-scale line).
+## RESUME HERE (12-20 08:0x UTC)
+- P0 (05:00 cut NO-GO, cli-delete-gpf) DONE: core's 1d20689cbf, not bu486; core's legacy flag 2c68bece. Cleaned up.
+- LANDED: bool-clip 4b8d48b8c7 (worktrees + host copies removed).
+- GATE tor26: worktree bool-tor26 ce8f27a88e (tor26 rebased onto clip's pre-land 7c7a3a60ab), unit bool-gate-tor26,
+  /root/bool-scratch/gate-tor26.out ("== GATE DONE rc N"; knurl-only rc 3 = pass). Clean -> rebase on main (clip
+  drops out as landed), touch -c, land.sh unit bool-land-tor26 (crates/brep only: no g++-13 check), remove the tree.
+- NEXT LAND: bool-lip ccf7fcd4df (on tor26): SHELL-LIP-BEHIND-REMOVED-FACES fixed. Cause: shallow_openings turned a
+  removed face with < t of material behind it into a kept wall (its offset kept the lip); now it stays removed when
+  another removed face opens (all shallow still fails, live 1794). 1b21da33 -> 49 faces, 18598.685 (live 49,
+  18598.695; the lip's faces 2146.062/0.577/0.289/155.296 as live's). shell-hang Shell 5 probes unchanged. T1
+  shell_opens_a_shallow_removed_face_beside_another (fails before: lip kept). kernel shell:: 57 pass. Needs its own
+  gate after tor26 (gate-v4.sh bool-lip <sha> lip) + g++-13 check (shell.cpp); then close the TICKETS row.
+  Uncommitted in bool-lip: an X_RR env gate in by_quadrics (allow two removed faces meeting) - drop before landing.
+- RANKING (lead 06:1x reply): 1b21da33 first (face then speed), then 2ada6f's extra face (#3). Top 5 sent 06:1x:
+  1b21da33 4.4 s/48 f vs 22 ms/49; 26e07a19 1.3 s vs 14 ms (parked); 2ada6f 22 f vs 21; 08f5 fails (parked);
+  impeller Shell Gehäuse 104 vs 29 ms (Mac). Model suite: no Boolean/Shell/Split error where live builds.
+- 1b21da33 SPEED: still the slab route (16 s loaded vibe2): quadrics declines "two removed faces meet" (by_quadrics
+  efi loop; a check since quadrics' start, 11-01). With it off (X_RR=1) quadrics builds but "the wall is invalid":
+  supporting adjacent removed faces is real work. Tally of decline reasons over the shell corpus running
+  (.lpc.sh in bool-lip -> vibe2 ~/tmp/bool/lip/why.txt, local /root/bool-scratch/lip-why.txt).
 - QUADRICS PARKED (lead 03:2x, option a): 26e07a19 is 2 mm walls everywhere shelled at t 1: every wall's two inner
   offsets coincide (same blocker as 08f5; rare in real parts). WIP /root/bool-scratch/quad-wip2.diff (worktree
   bool-fast26, branch bool-quad, uncommitted, X_QD/XQAX probes in it): the vanishing-edge split-corner rule + a real fix:
