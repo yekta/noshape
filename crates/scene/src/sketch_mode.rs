@@ -2562,10 +2562,11 @@ impl SketchEditor {
         };
         let left = self.line_left();
         let ctx = InferenceContext {
-            // The Inscribed polygon's second click aligns with its centre (live sk39-polygon-default-after s18: Horizontal).
+            // The Inscribed polygon's second click aligns with its centre (live sk39-polygon-default-after s18: Horizontal),
+            // the Aligned rectangle's base edge with its first click (live2 hm1219-sktools3-arect s91: HORIZONTAL).
             tool: if self.tangent_mode {
                 SketchTool::TangentArc
-            } else if self.tool == Tool::Polygon && self.clicks.len() == 1 {
+            } else if matches!(self.tool, Tool::Polygon | Tool::AlignedRect) && self.clicks.len() == 1 {
                 SketchTool::Other
             } else {
                 self.tool.inference_tool()
@@ -5847,12 +5848,25 @@ impl SketchEditor {
                 if (self.clicks[0].pos - click.pos).abs().min_element() < 1e-9 {
                     return EditOutcome::none();
                 }
-                let first = self.clicks.remove(0);
+                let mut first = self.clicks.remove(0);
                 let ids = if self.tool == Tool::CornerRect { sk.corner_rectangle(first.pos, click.pos) } else { sk.center_rectangle(first.pos, click.pos) };
                 let corners = &ids.points[..4];
                 let nearest = |q: DVec2, sk: &Sketch| corners.iter().copied().min_by(|x, y| (sk.point(*x).unwrap_or_default() - q).length().total_cmp(&(sk.point(*y).unwrap_or_default() - q).length()));
                 let first_pt = if self.tool == Tool::CornerRect { nearest(first.pos, sk) } else { ids.points.last().copied() };
                 let second_pt = nearest(click.pos, sk);
+                // The centre stays its own construction point, COINCIDENT with a sketch point it is on (live2
+                // hm1219-sktools3-crect s83: a line's end).
+                if let Some(p0) = first_pt.filter(|_| self.tool == Tool::CenterRect)
+                    && let Some(inf) = first.inference.as_mut()
+                {
+                    inf.constraints.retain(|a| match a {
+                        AutoConstraint::CoincidentPoint(q) if sk.kind(*q) == Some(EntityKind::Point) && !is_origin(sk, *q) => {
+                            let _ = sk.add_constraint(ConstraintKind::Coincident { a: p0, b: *q });
+                            false
+                        }
+                        _ => true,
+                    });
+                }
                 if let Some(p0) = first_pt {
                     attach(sk, p0, None, &first);
                 }
@@ -5945,12 +5959,15 @@ impl SketchEditor {
                 let c2 = if self.alt_held { aligned_square(c[0].pos, c[1].pos, c[2].pos) } else { c[2].pos };
                 match sk.three_point_rectangle(c[0].pos, c[1].pos, c2) {
                     Ok(ids) => {
+                        let corners: Vec<Option<EntityId>> = c.iter().take(2).map(|cl| ids.points.iter().copied().min_by(|x, y| (sk.point(*x).unwrap_or_default() - cl.pos).length().total_cmp(&(sk.point(*y).unwrap_or_default() - cl.pos).length()))).collect();
+                        // The base edge takes the second click's horizontal / vertical (live2 hm1219-sktools3-arect s91:
+                        // firstSegmentSnap0 HORIZONTAL).
+                        let level = c[1].inference.as_ref().is_some_and(|i| i.constraints.iter().any(|a| matches!(a, AutoConstraint::HorizontalLine | AutoConstraint::VerticalLine)));
+                        let base = ids.curves.iter().copied().filter(|_| level).find(|l| sk.endpoints(*l).is_some_and(|(a, b)| corners.contains(&Some(a)) && corners.contains(&Some(b))));
                         for (k, cl) in c.iter().take(2).enumerate() {
-                            let near = ids.points.iter().copied().min_by(|x, y| (sk.point(*x).unwrap_or_default() - cl.pos).length().total_cmp(&(sk.point(*y).unwrap_or_default() - cl.pos).length()));
-                            if let Some(pt) = near {
-                                attach(sk, pt, None, cl);
+                            if let Some(pt) = corners[k] {
+                                attach(sk, pt, if k == 1 { base } else { None }, cl);
                             }
-                            let _ = k;
                         }
                         if self.alt_held {
                             let _ = sk.add_constraint(ConstraintKind::Equal { a: ids.curves[0], b: ids.curves[1] });
@@ -25632,8 +25649,26 @@ mod tests {
         assert_eq!(on, 3);
     }
 
+    /// Live2 hm1219-sktools3-crect s83: a centre point rectangle centred on a line's end keeps its own construction centre,
+    /// COINCIDENT with the end.
+    #[test]
+    fn a_centre_rectangle_on_a_line_end_keeps_its_centre_coincident() {
+        let (mut ed, mut d) = editor(Tool::Line);
+        click(&mut ed, &mut d, v(-0.03, 0.0));
+        click(&mut ed, &mut d, v(-0.01, 0.0));
+        ed.cancel();
+        ed.cancel();
+        ed.set_tool(Tool::CenterRect);
+        click(&mut ed, &mut d, v(-0.01, 0.0));
+        click(&mut ed, &mut d, v(-0.005, 0.005));
+        let centre: Vec<EntityId> = d.sketch.entities().filter(|e| e.kind() == EntityKind::Point && e.construction && !is_origin(&d.sketch, e.id)).map(|e| e.id).collect();
+        assert_eq!(centre.len(), 1);
+        assert!(d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Coincident { a, .. } if a == centre[0])), "{:?}", d.sketch.constraints().map(|c| c.kind.clone()).collect::<Vec<_>>());
+    }
+
     /// Live "spec: skasm sketch tools" (10-27): an aligned rectangle is a chain of 4 lines with one PERPENDICULAR, two
-    /// PARALLELs and its corners chained, no HORIZONTAL / VERTICAL; a 3 point arc with its ends level gets no constraint.
+    /// PARALLELs and its corners chained, no HORIZONTAL / VERTICAL off the axes; a 3 point arc with its ends level gets no
+    /// constraint.
     #[test]
     fn aligned_rectangle_and_three_point_arc_constraint_sets_as_live() {
         let (mut ed, mut d) = editor(Tool::AlignedRect);
@@ -25652,6 +25687,14 @@ mod tests {
             assert_eq!(d.sketch.endpoints(*l).unwrap().1, d.sketch.endpoints(next).unwrap().0, "a chain: {i}");
         }
         assert_eq!(d.sketch.solve().dof, Some(5));
+        // Along the axis (live2 hm1219-sktools3-arect s91): the base edge HORIZONTAL, its start VERTICAL with the Origin.
+        let (mut ed, mut d) = editor(Tool::AlignedRect);
+        for p in [v(0.0, -0.02), v(0.02, -0.02), v(0.02, -0.01)] {
+            click(&mut ed, &mut d, p);
+        }
+        let base = d.sketch.entities().filter(|e| e.kind() == EntityKind::Line).map(|e| e.id).find(|l| d.sketch.curve(*l).is_some_and(|c| matches!(c, Curve2::Line { a, b } if a.y.abs().max(b.y.abs()) > 0.019 && (a.y - b.y).abs() < 1e-9)));
+        assert!(base.is_some_and(|l| d.sketch.constraints().any(|c| c.kind == ConstraintKind::Horizontal { a: l, b: None })), "{:?}", d.sketch.constraints().map(|c| c.kind.clone()).collect::<Vec<_>>());
+        assert_eq!(n(&d, |k| matches!(k, ConstraintKind::Vertical { b: Some(_), .. })), 1);
         let (mut ed, mut d) = editor(Tool::Arc3);
         for p in [v(-0.03, 0.02), v(-0.005, 0.02), v(-0.0175, 0.0287)] {
             click(&mut ed, &mut d, p);
