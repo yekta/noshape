@@ -33,25 +33,19 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-20 19:00 UTC
-Landed: c4734949 (d08d62374b), EDGE-PIXEL-PICK tilt (bb9200876c); psui-p0, psui-epick removed.
-LANDING psui-sk3 ce897d0d48 (land.sh running at 19:00, log /root/psui-scratch/land-sk3.log; if it fails, fix forward
-from psui-sk3): arc R placement (`arc_radius_readout_at`, cursor pad 20 px), `beside_text` 16.5 px gap +
-`preview_text_width_px`, line text upright; Use on a used edge's middle makes a point (the ring leaves the press to
-Use); typed value kept on arrow release (`field_typed_into`); Shift arrow drags 5 decimals; rollback bar released over
-the graphics drops at its last line; rolled-back selected row: Clear selection; suppressed unhidden sketch counts as
-shown. Remove psui-sk3 (all hosts) once on main.
-NEXT (lead 19:0x): s354 (psui-s354, commit 46eaa54f16, tests green): set POINT_PASS 120 -> 134 ms (live2
-POINT-ROW-DELAY relay 19:0x: row in the 3rd frame, +120-197 ms, median ~134, never by 100 ms), rerun sketch_glyph,
-land.sh, report.
-Then: ROUND-VALUE (live2 queued: "20.000" vs "20" preview values); open shots items below.
-REPLAYS done (vibex9 fl1 / mp1 / us1): remaining diffs are expected: "Add comment" (cloud), Fillet 3 mm (live's
-session-remembered radius).
+## STATE 2026-12-20 20:31 UTC
+Landed: sk3 batch (d8cfc880b2; psui-sk3 removed everywhere), EDGE-PIXEL-PICK tilt (bb9200876c).
+QUEUED s354 ba63ab98 (psui-s354): POINT_PASS 134 ms (live2 POINT-ROW-DELAY median). Remove psui-s354 once on main.
+QUEUED band bfc4c693 (psui-band, log /root/psui-scratch/land-band.log; fix forward there): lit line bands crisp
+(fs_line discards pixels whose centre is outside the 2.5 px half width, quad +1 px `side_half`; rim threshold -0.25:
+4 px on a pixel boundary, 5 through centres, as live hm1219 ellipse ptr-line / dimdraw lin-line-hovered); Transform X/Y
+arrow shafts drawn (`uncovered_runs`: none under a lit curve, live after-pick). Remove psui-band once on main.
+ROUND-VALUE (live2 19:3x): ours already drops trailing zeros (format_quantity, previews + labels, mm + inch).
+sk3 shot items closed: arc3 mark + ellipse dot (247dc55246), label colour (same ink, thinner glyphs only), conic
+tool-on dot (replay artefact: same-position mousemove), cparc fixed value (= sk3 frozen R), label gap (sk3).
 TEST FILTERS: GPUI test modules are mounted as part_studio::sketch::ui_tests::<name>: feel, hover_matrix, snaps,
 measure_matrix, sketch_glyph, sketch_hover, sketchtools, list, dialogs... Pipe through `bash ~/noshape-host/tfilt.sh`.
 CONTEXT (lead 19:00: 335k): print only numbers or one-line verdicts from replay JSON, diffs and test lists.
-Open from the shots (sk3verdicts.md): idle pointer dot (conic via search / ellipse after commit), transform arrows (grey
-outlined shafts), arc3 third-click mark, hovered line 6 px vs 4.
 SCORE LINE window box (lead 07:0x): first click on a selected item after a +-30 px window box (or a glyph drag) keeps
 it; an empty click clears. Expected misses: boxhist n0 t1/t2, n1 t1/t2, n2 t1, p7 t2 (step 171 is 4/10 in live).
 Replays: run directly on vibex9 over ssh: /root/psui-scratch/rp3.sh (states + dumps) and rp3s.sh (+ a shot per step),
@@ -70,5 +64,5 @@ Open rows: picked-line core blend (live's Extend band shows the line faintly in 
 colours (live core (208,176,144), ours flat (240,192,128)); fillet corner reach 7-10 px; S4 held-start / released-back;
 S5 band width (needs a capture). Compare scripts sktcmp.py / hovcmp.py.
 hovcomb-ps s262 a live seed gap. emptyq5 (low): /root/qa-scratch/suites/emptyq5-psui.txt.
-Worktrees: psui-sk3 (landing), psui-s354 (next), psui-sk (replay-only), psui-rr, psui-handoff.
+Worktrees: psui-s354, psui-band (queued), psui-sk (replay-only), psui-rr, psui-handoff.
 Then: parx 3-app repro, escdist-t2 s23, hm1218-qprobe, tdel-dt-n1, nout, rr12 rev591 s77.
