@@ -816,11 +816,13 @@ pub enum PickList {
 }
 
 /// The click a box selection just made do nothing (live2 hm1219-boxclick2, t1 = t2): any click after a small box (both
-/// sides under [`SMALL_BOX_PX`]); after a bigger window box the next click acts at once (live2 hm1219-boxhist box1, 6 of 8
-/// takes). After a bigger crossing box an empty click drops only what the box added (boxhist n0/p7 keep, n1/n2 clear).
+/// sides under [`SMALL_BOX_PX`]). After a bigger window box a click on something selected keeps it (14 of 20 takes:
+/// boxclick, pointpick, pointpick-glyph, boxhist pp1/pp2), an empty click clears. After a bigger crossing box an empty
+/// click drops only what the box added (boxhist n0/p7 keep, n1/n2 clear).
 #[derive(Clone, Debug, PartialEq)]
 pub enum BoxClick {
     Any,
+    Window,
     Added(Vec<EntityId>),
 }
 
@@ -7649,6 +7651,7 @@ impl SketchEditor {
         let after_box = self.after_box.take();
         let out = match self.drag.take() {
             Some(DragState::Pending { .. }) if after_box.as_ref().is_some_and(BoxClick::swallows) => EditOutcome::none(),
+            Some(DragState::Pending { entity, .. }) if after_box == Some(BoxClick::Window) && self.selection.contains(&entity) => EditOutcome::none(),
             Some(DragState::Pending { entity, .. }) => {
                 // A curve or point clicked drops a selected constraint glyph (live2 glyph-select (b)).
                 self.selected_constraints.retain(|c| data.sketch.constraint(*c).is_some_and(|k| k.kind.is_dimension()));
@@ -7772,11 +7775,13 @@ impl SketchEditor {
                         }
                     }
                     let small = (hi - lo).max_element() < SMALL_BOX_PX * px;
-                    self.after_box = if small { Some(BoxClick::Any) } else { crossing.then_some(BoxClick::Added(added)) };
+                    self.after_box = Some(if small { BoxClick::Any } else if crossing { BoxClick::Added(added) } else { BoxClick::Window });
                 } else if after_box.as_ref().is_some_and(BoxClick::swallows) {
                     // An empty click after a small box does nothing.
                 } else if let Some(r) = self.model_press.take() {
-                    if let Some(i) = self.model_selection.iter().position(|x| *x == r) {
+                    if after_box == Some(BoxClick::Window) && self.model_selection.contains(&r) {
+                        // A selected plane clicked after a window box stays (live2 hm1219-pointpick-glyph s431).
+                    } else if let Some(i) = self.model_selection.iter().position(|x| *x == r) {
                         self.model_selection.remove(i);
                     } else {
                         self.note_pick(PickList::Model);
@@ -20129,7 +20134,8 @@ mod tests {
     }
 
     /// Live2 hm1219-boxclick2 (t1 = t2): after a ±15 px box the next click does nothing, on what it picked or on empty
-    /// space; after a ±30 px window box the next click acts at once (live2 hm1219-boxhist box1, 6 of 8 takes).
+    /// space; after a ±30 px window box a click on the point keeps it, on empty space clears (boxclick, pointpick,
+    /// pointpick-glyph s455: 14 of 20 takes keep).
     #[test]
     fn the_click_after_a_box_select_does_nothing_after_a_small_box() {
         let (mut ed, mut d) = editor(Tool::Select);
@@ -20137,14 +20143,13 @@ mod tests {
         let q = v(0.02, 0.02);
         let (s30, s15) = (DVec2::splat(30.0 * PX), DVec2::splat(15.0 * PX));
         let empty = v(0.04, 0.0);
-        // Window ±30, the point clicked: deselected at once; again: selected (boxhist box1).
+        // Window ±30, the point clicked: kept; again: deselected.
         drag(&mut ed, &mut d, q - s30, q + s30);
         assert_eq!(ed.selection, vec![p], "window box");
         click(&mut ed, &mut d, q);
-        assert!(ed.selection.is_empty(), "box1 click 1: deselected");
+        assert_eq!(ed.selection, vec![p], "box1 click 1: kept");
         click(&mut ed, &mut d, q);
-        assert_eq!(ed.selection, vec![p], "box1 click 2: selected again");
-        ed.selection.clear();
+        assert!(ed.selection.is_empty(), "box1 click 2: deselected");
         // Window ±30, empty clicked: cleared at once (a).
         drag(&mut ed, &mut d, q - s30, q + s30);
         click(&mut ed, &mut d, empty);
@@ -20172,7 +20177,8 @@ mod tests {
     }
 
     /// Live2 hm1219-pointpick-glyph s425 (t1 = t2): a selected plane stays through a ±30 px window box that picks
-    /// nothing; the empty click after it drops it.
+    /// nothing; the empty click after it drops it. Clicked itself after the box it stays (s431); clicked again it goes
+    /// (s437).
     #[test]
     fn a_selected_plane_stays_through_a_box_and_goes_on_an_empty_click() {
         let (mut ed, mut d) = editor(Tool::Select);
@@ -20182,9 +20188,16 @@ mod tests {
         let q = v(0.04, 0.03);
         let s30 = DVec2::splat(30.0 * PX);
         drag(&mut ed, &mut d, q - s30, q + s30);
-        assert_eq!((ed.model_selection.clone(), ed.selection.len()), (front, 0), "the box keeps the plane");
+        assert_eq!((ed.model_selection.clone(), ed.selection.len()), (front.clone(), 0), "the box keeps the plane");
         click(&mut ed, &mut d, q);
         assert!(ed.model_selection.is_empty(), "the empty click drops it");
+        ed.model_selection = front.clone();
+        drag(&mut ed, &mut d, q - s30, q + s30);
+        for (n, want) in [("s431 kept", front.clone()), ("s437 dropped", Vec::new())] {
+            ed.model_press = Some(front[0].clone());
+            click(&mut ed, &mut d, q);
+            assert_eq!(ed.model_selection, want, "{n}");
+        }
     }
 
     /// Live2 hm1219-boxhist (t1 = t2): after a ±30 px crossing box an empty click keeps a point selected before the box
