@@ -496,33 +496,77 @@ P3 face_point_at_uv(const OcShape& fs, double u, double v)
 // global search misses interior points on some B-spline faces (ruled ones:
 // lofts, curved parting-line drafts) and falls back to the boundary.
 // False when no interior point is found.
+// A face's adaptor, classifier and sample grid for face_interior_nearest, kept for the faces' next points: building
+// them was most of a call (c2-impeller-loft's Fillets 43 and 47, a rolling ball's feet off an offset face).
+struct InteriorFace
+{
+  TopoDS_Face                              face;
+  double                                   u0, u1, v0, v1;
+  std::unique_ptr<BRepAdaptor_Surface>     surf;
+  std::unique_ptr<BRepTopAdaptor_FClass2d> cls;
+  std::vector<std::array<double, 5>>       grid;  // x, y, z, u, v
+  std::vector<signed char>                 inside;  // each grid point's class once asked: 1 in, 0 not, -1 not yet
+};
+static InteriorFace* interior_face(const TopoDS_Face& f)
+{
+  thread_local std::vector<std::unique_ptr<InteriorFace>> faces;  // the latest first
+  for (size_t i = 0; i < faces.size(); ++i)
+    if (faces[i]->face.IsEqual(f))
+    {
+      std::rotate(faces.begin(), faces.begin() + i, faces.begin() + i + 1);
+      return faces.front()->surf ? faces.front().get() : nullptr;
+    }
+  auto n  = std::make_unique<InteriorFace>();
+  n->face = f;
+  BRepTools::UVBounds(f, n->u0, n->u1, n->v0, n->v1);
+  if (n->u1 > n->u0 && n->v1 > n->v0)
+  {
+    n->surf = std::make_unique<BRepAdaptor_Surface>(f, true);
+    n->cls  = std::make_unique<BRepTopAdaptor_FClass2d>(f, 1e-9);
+    const int N = 24;
+    for (int i = 0; i <= N; ++i)
+      for (int j = 0; j <= N; ++j)
+      {
+        const double uu = n->u0 + (n->u1 - n->u0) * (i + 0.5) / (N + 1), vv = n->v0 + (n->v1 - n->v0) * (j + 0.5) / (N + 1);
+        const gp_Pnt q  = n->surf->Value(uu, vv);
+        n->grid.push_back({q.X(), q.Y(), q.Z(), uu, vv});
+      }
+    n->inside.assign(n->grid.size(), -1);
+  }
+  faces.insert(faces.begin(), std::move(n));
+  if (faces.size() > 4)
+    faces.pop_back();
+  return faces.front()->surf ? faces.front().get() : nullptr;
+}
+
 static bool face_interior_nearest(const TopoDS_Face& f, const gp_Pnt& p, double& u, double& v, gp_Pnt& q)
 {
-  double u0, u1, v0, v1;
-  BRepTools::UVBounds(f, u0, u1, v0, v1);
-  if (!(u1 > u0) || !(v1 > v0))
+  InteriorFace* const at = interior_face(f);
+  if (at == nullptr)
     return false;
-  BRepAdaptor_Surface     s(f, true);
-  BRepTopAdaptor_FClass2d cl(f, 1e-9);
+  const BRepAdaptor_Surface& s  = *at->surf;
+  BRepTopAdaptor_FClass2d&   cl = *at->cls;
   struct Sample
   {
     double d, u, v;
+    size_t k;
   };
   std::vector<Sample> grid;
-  const int           N = 24;
-  for (int i = 0; i <= N; ++i)
-    for (int j = 0; j <= N; ++j)
-    {
-      const double uu = u0 + (u1 - u0) * (i + 0.5) / (N + 1), vv = v0 + (v1 - v0) * (j + 0.5) / (N + 1);
-      grid.push_back({p.SquareDistance(s.Value(uu, vv)), uu, vv});
-    }
+  grid.reserve(at->grid.size());
+  for (size_t k = 0; k < at->grid.size(); ++k)
+  {
+    const auto& g = at->grid[k];
+    grid.push_back({p.SquareDistance(gp_Pnt(g[0], g[1], g[2])), g[3], g[4], k});
+  }
   // The 4 nearest inside the face: classified nearest first, only until 4 are found (classifying all 625 was most of
   // a point-to-face distance: cf-surface-pattern's 11,700, 0.76 s).
   std::stable_sort(grid.begin(), grid.end(), [](const Sample& a, const Sample& b) { return a.d < b.d; });
   std::vector<Sample> samples;
   for (const Sample& g : grid)
   {
-    if (cl.Perform(gp_Pnt2d(g.u, g.v)) != TopAbs_IN)
+    if (at->inside[g.k] < 0)
+      at->inside[g.k] = cl.Perform(gp_Pnt2d(g.u, g.v)) == TopAbs_IN ? 1 : 0;
+    if (at->inside[g.k] == 0)
       continue;
     samples.push_back(g);
     if (samples.size() == 4)
@@ -854,6 +898,25 @@ bool face_contains_point(const OcShape& fs, P3 p, double tol)
   }
 }
 
+// A point's distance to a face by BRepExtrema with the face's side (its vertices', edges' and own boxes) built once,
+// for the face's next points (c2-impeller-loft's Fillets 43 and 47: a rolling ball's feet off an offset face).
+static BRepExtrema_DistShapeShape& face_distances(const TopoDS_Face& f)
+{
+  thread_local std::vector<std::pair<TopoDS_Face, std::unique_ptr<BRepExtrema_DistShapeShape>>> faces;  // the latest first
+  for (size_t i = 0; i < faces.size(); ++i)
+    if (faces[i].first.IsEqual(f))
+    {
+      std::rotate(faces.begin(), faces.begin() + i, faces.begin() + i + 1);
+      return *faces.front().second;
+    }
+  auto d = std::make_unique<BRepExtrema_DistShapeShape>();
+  d->LoadS2(f);
+  faces.emplace(faces.begin(), f, std::move(d));
+  if (faces.size() > 4)
+    faces.pop_back();
+  return *faces.front().second;
+}
+
 ProjPoint face_project_point(const OcShape& fs, P3 p)
 {
   const TopoDS_Face& f = as_face(fs.shape, "shape");
@@ -989,7 +1052,9 @@ ProjPoint face_project_point(const OcShape& fs, P3 p)
       }
     }
   }
-  BRepExtrema_DistShapeShape d(v, f);
+  BRepExtrema_DistShapeShape& d = face_distances(f);
+  d.LoadS1(v);
+  d.Perform();
   if (!d.IsDone() || d.NbSolution() < 1)
     fail_op("point projection onto face failed");
   ProjPoint r{};
