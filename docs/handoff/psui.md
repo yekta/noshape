@@ -53,8 +53,9 @@ in worktree psui-s354 (a_level_line_walked_onto_in_iso_takes_the_click) PASSES: 
 crossing on the way in the scenario).
 LEAD 17:0x: match tilt's -6 (live face) and +12 (live bottom edge) edge-pick rows; x20 +9 is noise.
 Next: tilt -6/+12, then s354, FEATURE-LIST-FEEL (relay 14:0x, item 8 corrected), MANIPULATOR-DRAG (live2 capturing),
-the remaining sktools3 rows; live2 measures
-SKTOOLS3-READS (cparc, label offset 21 vs 16, transform arrows).
+the remaining sktools3 rows with SKTOOLS3-READS DONE (relay "15:2x live2 → psui", takes hm1220-sk3r-*:
+cparc R centred on the radius or ~15 px outside away from the pointer; line value 16-17 px box gap, left of the
+drawing direction; transform handles grey #959ca2 / hover #4574af / drag #19539a, no rotation arc).
 Open from the shots (sk3verdicts.md): label offset (live ~21 px off a line, ours 14-16), cparc's fixed blue value left of
 the centre (unread), idle pointer dot (conic via search / ellipse after commit), transform arrows (grey outlined shafts,
 rotation arc in the drag), arc3 third-click mark, hovered line 6 px vs 4.
