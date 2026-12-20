@@ -51,7 +51,9 @@ L1's HORIZONTAL tile sits at (918,451) top-left with the pointer at (921,464): o
 glyph (live: L1). Row should be ~-39 px off the line (hover_only) - find why it lands on the line. A rect-based UI test
 in worktree psui-s354 (a_level_line_walked_onto_in_iso_takes_the_click) PASSES: not reproduced yet (triangle + L2's row
 crossing on the way in the scenario).
-Next: s354, FEATURE-LIST-FEEL (relay 14:0x, item 8 corrected), the remaining sktools3 rows; live2 measures
+LEAD 17:0x: match tilt's -6 (live face) and +12 (live bottom edge) edge-pick rows; x20 +9 is noise.
+Next: tilt -6/+12, then s354, FEATURE-LIST-FEEL (relay 14:0x, item 8 corrected), MANIPULATOR-DRAG (live2 capturing),
+the remaining sktools3 rows; live2 measures
 SKTOOLS3-READS (cparc, label offset 21 vs 16, transform arrows).
 Open from the shots (sk3verdicts.md): label offset (live ~21 px off a line, ours 14-16), cparc's fixed blue value left of
 the centre (unread), idle pointer dot (conic via search / ellipse after commit), transform arrows (grey outlined shafts,
