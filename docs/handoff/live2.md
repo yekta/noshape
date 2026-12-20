@@ -22,12 +22,15 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   not repeatable, left out) and hm1219-unwake QUEUED 8df3d93168 (c348; skasm k5 s559: walk-off wake survives plain/Shift start click, not Esc+undo+new l).
   qa told directly; skasm/psui via lead (>200k). unwake LANDED f126859d0b; unwake2 QUEUED dc51644c37 (c348 gen2.py/put2.py, 18 takes: only a Line
   tool end clears a wake (Esc, mod+z, tool switch); chains/clicks don't). skasm + qa told 11:3x.
-- NOW 12-20 02:5x: ZOOM-REACH (lead): are live's reaches constant in px across zoom and window size? c364: gen.py builds 8 seeds (wake-in/out
-  = narrow-w66 + w70; mid-in/out = ev1215 midpoint-wake 2px/4px 300ms; start-in/out = reach brackets x5 20 px / x15-s13 26 px; pl-in/out = point
-  probe 7,7 vs 10,10 px off line 1's end + line probe 6 vs 9 px below it), every sketch point as {"sketch_point":[0,0],"dpx"} (base o (1082.5,519),
-  3.63 px/mm) and a wheel at the Origin after n: 24 ticks = 4x (1.0594/tick, origin fixed; hm1220-zoomcal). 48 takes fit/in/out x t1 (L2) t2 (L4),
-  units l24-pp-z2/z4, lists c364/z-*.txt. Read with c363/rd.py <names> (final constraints). NEXT: window sizes at fit: bin/setwin.mjs <lane> w h
-  (lane windows are 1919x1079; restore after), e.g. 1440x900 and 1280x720, 8 seeds x 2 takes each; then land, results to skasm + psui, one line to lead.
+- NOW 12-20 03:3x: ZOOM-REACH (lead): are live's reaches constant in px across zoom and window size? c364/gen.py: 8 seeds, every sketch point as
+  {"sketch_point":[0,0],"dpx"} (base o (1082.5,519), 3.63 px/mm), wheel at the Origin after n (24 ticks = 4x, 1.0594/tick, origin fixed: hm1220-zoomcal).
+  48 takes fit/in/out x t1 L2 / t2 L4 RUNNING (units l24-pp-z2/z4, c364/z-*.txt). Read: c363/rd.py <names> (final constraints; ev1215 mid seeds
+  have no txread: read their end y like the ev1215 abouts). FIT CHECK (03:3x): line probe OK (6 px COINCIDENT on line 1, 9 px nothing);
+  point probe 7,7 px off line 1's end (y 0) took the Origin's H band instead: REDO on a line end off every axis level (e.g. L1b (40,20)-(60,30) mm);
+  start-in 20 px VERTICAL (approach from below = heading 90, which cancels start reach per the 12-20 ruling): REDO with the pointer coming from
+  line 1 (narrow-p26 style, heading < 24 deg); wake-in w66 NOT woken at fit (narrow-w66 woke, same px; the only change: a cam.js read after n):
+  retake w66 without the read to tell flaky from the read. Then window sizes at fit (bin/setwin.mjs <lane> w h; lanes 1919x1079, restore),
+  land, results to skasm + psui, one line to lead.
   Earlier 12-20: sktools4 3847f84fdd; cornerturn/p26far/pointpick/fix-t2 f76cdbe5e2 (only pd PERP; 26/30 px VERTICAL; empty-click count doesn't decide).
 - DONE 12-19 07:1x (lead: hm1219-sktools, user sketching): 16 takes trim/trimdrag/extend/extend2/extend3/fillet/offset/mirror t1/t2 QUEUED 102d9e5a (t1=t2;
   c346 gensk/genb/genc.py, sumsk.py (geometry from skall: state.sketch lags one action), put.py). Extend = 2 clicks (pick, then the end moves to the 2nd click's
