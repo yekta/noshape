@@ -1,35 +1,29 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-20 10:17 UTC. Read docs/DECISIONS.md
+Updated 2026-12-20 17:20 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 12-20 10:17 UTC (newest)
-- 30482c778e landed (main 505a234663). NORMAL QUEUED b94980b8 (worktree skasm-normal, remove by name once landed);
-  replay rp141: all 7 hm1220-normal2 + normalvar a/b/c1/c2 match.
-- skasm-chain stack over 30482c778e: 411e18c10b wip wake (runner floors fractional atExact + walks from it; centre
-  arc end keeps its centre's H/V; Line first move wakes a point at any distance, centre wakes only on an event) ->
-  5fae297029 (= NORMAL, rebase drops it once landed) -> b2bd134509 DEBUG use prints (NEVER land; drop) ->
-  6548694b8a wip runner walks toward a sketch point's exact pixel (drag_move to atExact, last move at the floor) ->
-  UNCOMMITTED: 0.01 px tolerance on that `to` filter + a DEBUG `SKDBG walk` eprintln in ui_script.rs approach
-  (drop the eprintln before land). Squash the wips into one commit, drop DEBUG, run tests, land.
-- rp142 (walk-to-exact build, 26 match): fit-wake-50 + wakefirst f/f3/g/g2/i now match. STILL WOKEN in ours (live
-  not): fit-wake 54/in/in-nc/out/out-nc (constraints[1|2] live VERTICAL / ours HORIZONTAL at s29). By arithmetic
-  54's first move (6 moves, from (1101.15,482.7) to (1132.12,526.94)) floors to (1106,490): 8 px under L1's end
-  (481.5) -> outside r 7.5 -> should sleep. Unknown why it wakes. rp144 (vibex9, local bg job b6nem6yp9 waits for
-  rpchain2 CHAINDONE then runs it) replays 54/50/in on the 15:45 build with `SKDBG walk` lines: read
-  ~/tmp/skasm/rp144/hm1220-zreach-fit-wake-54--t1.json.stderr (from/to/at/moves/first/exact/ptr per step).
-  If the walk is right, the wake comes from elsewhere (click moves? the 'l' step? hover tag?).
-- rp142b (same diffs on noshape-base) + rp143 (sktools3-use with NOSHAPE_UIP_DUMP) run in rpchain2 now: compare the
-  ev1213 hover diffs (live PARALLEL / ours VERTICAL s26; hovered-circle tangent s18; equal-length s18), concentric
-  s160, sc17 s6, snap590 s18 with base before calling them regressions.
-- use s70: SKDBG (rp140) shows step 69's click at (20,0) never reaches the Use branch (no 'use click' line; the
-  904-px line is a later click on (12,0)). Something takes the press first: likely the used line's glyph at its
-  middle (pressed_glyph/label, part-studio-ui sketch.rs ~7142) though Show constraints is off. rp143's UI-DUMP says
-  what is under the pointer before the press; if it's a glyph shown with constraints off, it may be psui's.
-- hooksnap s327 (rp142, timeout 2400 needed): geometry[8].points[1][0] live 32.3523 / ours 31.3076. snapk2 s297:
-  ours starts the line on the sketch line end (39.108,1.155), live on the model corner (40,0) (jump in at dpx -4).
+### STATE 12-20 17:20 UTC (newest)
+- NORMAL landed (36f22848f2); skasm-normal removed. agent/skasm-chain = ONE commit fb49ebcfd8 on main 1edb382d86
+  (wake: first event in the snap square wakes at any distance; centre wakes on an event only; centre-arc end keeps
+  its centre's H/V; runner floors fractional atExact, walks from/to exact pixels; run.py: a key step's whole-pixel
+  pointer keeps the exact click pixel it truncates). Scene sketch_mode:: 533 pass, check -p noshape clean. The old
+  debug tip is branch agent/skasm-chain-dbg (SKDBG walk + use prints; never land).
+- rp145 (24 wake takes, load 46-52 on vibex9): fit-wake in/out/out-nc now match; 54, in-nc, wakefirst f/f2/f3/g/g2/i
+  woken in ours (f/g matched in rp142). The walk is right (54 s26 first move (1106,490), 8 px under). Cause: scene
+  POINT_AT_START_REST (250 ms, sketch_mode.rs ~3427) times rests with Instant::now() in pointer_move, so stalled
+  replay moves under load wake the tool-start point. rp147 (single lane: f, g, 54, in-nc) queued behind rp146.
+  LEAD: if rp147 matches, land; else make that timer use the replay's event times (live's), not the host clock.
+- rp146 (20 ev1213 hover takes, walk debug): the one NEW diff vs base (rp142b): ev1213 first-line-start-then-end-
+  2-below s26 constraints live 3 / ours 2 (HORIZONTAL missing). All other rp142 diffs are on base too.
+- use s70 -> psui (lead relayed): our used line's glyph at (939,433), 10 px up-left of its midpoint (949,443), takes
+  the press. snapk2 s297 -> live2 capture SNAPK2 (corner (40,0) beats a nearer sketch point after Escape+undo).
+- hooksnap s327 starts at s120 (Point on the slot's end arc r10 at (40.2033,45.0222), click (30,50) at [1191,337],
+  0.275365 mm/px, Origin (1082.5,519)): live (31.2488,49.4738), ours (31.3076,49.5902) = foot of the pixel centre
+  (x+0.5, y-0.5); foot of the raw pixel is (31.235,49.456). Free clicks fit the pixel centre (snapk2 s271). Lead: get
+  more seeds (point-on-curve clicks) before fitting.
 - rp141 old diffs unchanged: extend s151, extend2 s144, splhandle s103, wake/wake2 s155; dimdraw needs timeout 2400.
 - fit-wake-54 also differs at its start: live levels L2's start with the Origin 7.5 px below it (pixel point), ours
   doesn't (in_h bottom edge out). Not fitted yet.
