@@ -18,10 +18,10 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   Live (t1=t2): Trim cuts the cross line to (20,0)-(20,20); drags of the cross line (MIDPOINT on (20,0)) and corner (10,20) move nothing;
   arcs Revolve: region click (15,10) preselects JGC but selects NOTHING (ch []), Revolve 1 error (cause unknown; qa treats a mismatch as open question).
   q toggles the selection and the Line tool's construction state (psui told via lead).
-- NEXT 12-20 10:5x: EDGE-PIXEL-PICK (lead, for psui; Intersect s47: live picks the FRONT face on a front-top edge pixel, ours TOP).
-  Synthetic block; clicks exactly ON edge pixels and 1, 2 px either side, between two faces: no tool (edge or face?), Fillet dialog,
-  Extrude face field, sketch Use, sketch Intersect; iso view + a view with one face nearly edge-on. 2 takes each (Fillet/Extrude L4 only).
-  Record what lit before the click (hov-ids/hlog) and what got picked (selx/skall). Results to psui (agent_status first), 1 line to lead.
+- DONE 12-20 13:0x: EDGE-PIXEL-PICK (lead, for psui) QUEUED d02c1db494 (32 takes hm1220-edgepick-*, t1=t2 but none-tilt; c371: gen.py,
+  an.py (per click: lit/add/rem/dialog/skall/bubble), mat.py -> mat.txt (matrix), mkput.py). Empty click doesn't clear a selected EDGE
+  (Escape clears nothing): seeds clear with 2 empty clicks. Edge band +-6 px (no tool/Fillet/Use); Extrude/Intersect: face by pixel centre.
+  Use at an edge's middle adds the midpoint. psui 277k -> relay 13:0x; lead told. Also bool: live 2ada Shell faces (c372, raw/2ada-faces-1220.txt).
 - DONE 12-20 10:4x: NORMAL2 (lead, for skasm) QUEUED a0ca3b3c (14 takes hm1220-normal2-*, t1=t2; c370: gen.py, rd.py (skall per pick),
   fit.py, mkput.py/put.json). Free circle: line stays, centre to its foot. Centre HORIZONTAL + start on Origin: end ex'=(|e|+ex)/2,
   centre cx'=ex'+cx*cos(th)-|e| (fits 26.6/45 deg to 1e-4 mm); r and draw direction don't count; Fix centre: end same; Fix end: centre
