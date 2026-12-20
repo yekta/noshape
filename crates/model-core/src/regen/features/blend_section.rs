@@ -705,6 +705,102 @@ fn tool_names(feature: crate::reference::FeatureId, tool: &k::OpResult, profile:
     (0..n as u32).map(|i| if curve_faces.contains(&i) { blend.clone() } else { generated.clone() }).collect()
 }
 
+/// A revolved tool whose round meets its flat side on the part's face where the part's edges there leave the circle a
+/// little, along the round's surface (a wall crossing the floor the round rests on: c2-impeller-loft's Fillet Bohrungssitz
+/// Ansaugflasch, a blade's 1.1 mm edge 34 um inside the circle, 0.3 um off the round): those two faces bounded by the
+/// part's edges there instead, so the cut meets them exactly (OCCT's cut by the circle left the part as it was, its fuzzy
+/// retries took 0.5 s and cut 0.33 mm³ more than the tools hold). The tool as it was where it has no such edge or the
+/// faces don't close up.
+fn on_part_edges(part: &Shape, tool: Shape, names: Vec<Name>, scale: f64) -> (Shape, Vec<Name>) {
+    let tol = scale * 1e-7;
+    let rebuilt = || -> FResult<Option<(Shape, Vec<Name>)>> {
+        let faces = tool.faces();
+        let ef = tool.edge_faces()?;
+        let mut part_edges = None;
+        for (ei, e) in tool.edges().iter().enumerate() {
+            let Some([a, b]) = ef.get(ei).and_then(|f| <[u32; 2]>::try_from(f.as_slice()).ok()) else { continue };
+            let (flat, round) = match (faces[a as usize].is_planar(), faces[b as usize].is_planar()) {
+                (true, false) => (a as usize, b as usize),
+                (false, true) => (b as usize, a as usize),
+                _ => continue,
+            };
+            let info = e.edge_info()?;
+            let k::Curve::Circle { center, axis, x_dir, radius } = info.curve else { continue };
+            let n = axis.normalize();
+            let y = n.cross(x_dir);
+            let on_plane = |q: DVec3| (q - center).dot(n).abs() <= tol;
+            let on_circle = |q: DVec3| on_plane(q) && ((q - center - n * (q - center).dot(n)).length() - radius).abs() <= tol;
+            // (The circle's parameter is its angle from `x_dir`, from its first parameter on.)
+            let angle = |q: DVec3| {
+                let v = q - center;
+                info.first_param + (v.dot(y).atan2(v.dot(x_dir)) - info.first_param).rem_euclid(std::f64::consts::TAU)
+            };
+            let part_edges = part_edges.get_or_insert_with(|| part.edges());
+            let mut spans: Vec<(f64, f64, Shape)> = Vec::new();
+            for p in part_edges.iter() {
+                let Ok(j) = p.edge_info() else { continue };
+                if matches!(j.curve, k::Curve::Circle { .. }) || !on_circle(j.start) || !on_circle(j.end) || (j.start - j.end).length() <= tol {
+                    continue;
+                }
+                let pts: Vec<DVec3> = (1..16).filter_map(|k| p.point_at(j.first_param + (j.last_param - j.first_param) * k as f64 / 16.0).ok()).collect();
+                let on_round = |q: DVec3| on_plane(q) && k::make_vertex(q).and_then(|v| k::distance(&v, &faces[round])).is_ok_and(|d| d.distance <= scale * 1e-5);
+                if pts.len() < 15 || !pts.iter().all(|&q| on_round(q)) {
+                    continue;
+                }
+                let (s0, s1) = (angle(j.start).min(angle(j.end)), angle(j.start).max(angle(j.end)));
+                // (Its middle between its ends' angles: an edge over the circle's seam is left alone.)
+                let m = angle(pts[7]);
+                if m <= s0 || m >= s1 || s1 > info.last_param + 1e-9 {
+                    continue;
+                }
+                spans.push((s0, s1, p.clone()));
+            }
+            if spans.is_empty() {
+                continue;
+            }
+            spans.sort_by(|a, b| a.0.total_cmp(&b.0));
+            let gap = tol / radius;
+            let mut pieces = Vec::new();
+            let mut at = info.first_param;
+            for (s0, s1, p) in spans {
+                if s0 < at - gap {
+                    return Ok(None);
+                }
+                if s0 - at > gap {
+                    pieces.push(k::make_arc(center, axis, x_dir, radius, at, s0)?);
+                }
+                pieces.push(p);
+                at = s1;
+            }
+            if info.last_param - at > gap {
+                pieces.push(k::make_arc(center, axis, x_dir, radius, at, info.last_param)?);
+            }
+            let flat_face = k::face_with_edge_replaced(&faces[flat], e, &pieces)?;
+            let round_face = k::face_with_edge_replaced(&faces[round], e, &pieces)?;
+            let parts: Vec<Shape> = faces.iter().enumerate().map(|(i, f)| if i == flat { flat_face.clone() } else if i == round { round_face.clone() } else { f.clone() }).collect();
+            let sewn = k::sew(&parts, scale * 1e-8, true)?.shape;
+            let (Some(solid), true) = (sewn.solids().into_iter().next(), sewn.count(ShapeType::Solid) == 1) else { return Ok(None) };
+            let (v0, v1) = (tool.volume()?, solid.volume()?);
+            if !solid.is_valid() || (v1 - v0).abs() > 1e-4 * v0.abs() {
+                return Ok(None);
+            }
+            // (Each face named as the tool's face it lies on.)
+            let mut new_names = Vec::new();
+            for f in solid.faces() {
+                let q = super::helpers_a::point_on_face_estimate(&f).ok_or_else(|| fail("a face with no point"))?;
+                let Some(i) = faces.iter().position(|g| g.contains_point(q, scale * 1e-6).unwrap_or(false)) else { return Ok(None) };
+                new_names.push(names[i].clone());
+            }
+            return Ok(Some((solid, new_names)));
+        }
+        Ok(None)
+    };
+    match rebuilt() {
+        Ok(Some(r)) => r,
+        _ => (tool, names),
+    }
+}
+
 /// A run-on round's pieces to fuse, and the faces to rebuild on their extensions first (index, extended face).
 type RunOn = (Vec<NamedShape>, Vec<(usize, Shape)>);
 /// Where two concave rounds meet: the centre of the ball touching all three faces, and each round's (chain index, wall
@@ -2372,7 +2468,8 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                 }
                 let tool = k::revolve(&face, *center, ax, angle)?;
                 let names = tool_names(feature, &tool, &face, &edges3[1], &ename);
-                (tool.shape, names, convex)
+                let (tool, names) = if convex { on_part_edges(shape, tool.shape, names, scale) } else { (tool.shape, names) };
+                (tool, names, convex)
             }
             _ => return Err(fail("only lines and arcs")),
         };
