@@ -33,7 +33,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-20 18:45 UTC
+## STATE 2026-12-20 17:42 UTC
 Landed: c4734949 (as d08d62374b; psui-p0 removed). psui-epick QUEUED 1e80a672 (EDGE-PIXEL-PICK tilt: EDGE_OVER_FACE_EXACT
 0.5 + `midpoint_off_part`); remove psui-epick once on main.
 HELD: psui-s354 (point row only after POINT_PASS 120 ms of hover; `passing` in sketch.rs) until live2's POINT-ROW-DELAY
