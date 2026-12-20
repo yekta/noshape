@@ -1424,6 +1424,8 @@ const INFERENCE_COLOR: [u8; 4] = [0xff, 0xc2, 0x0e, 255];
 const PREVIEW_COLOR: [u8; 4] = [0x44, 0x9c, 0xcd, 255];
 /// The Use tool's hovered edges: the hover's light orange (live sketch-tools-1123 use-convert (254,199,136)).
 const USE_HOVER_COLOR: [u8; 4] = [0xff, 0xc6, 0x85, 255];
+/// Extend's picked curve: its band's opacity over the curve (live's highlight core, 78 %).
+const EXTEND_BAND_ALPHA: u8 = 199;
 /// The hovered edge itself through the Use tool's band (qa SKT-USE-HOVER, live sk23 use-0-hover-edge / -vertex: across the
 /// edge 1 px (254,199,136), 2-3 px (213,182,138), 1 px (254,199,136)).
 const USE_HOVER_EDGE_COLOR: [u8; 4] = [0xd5, 0xb6, 0x8a, 255];
@@ -10409,8 +10411,11 @@ impl SketchEditor {
             && data.sketch.entity(id).is_some()
         {
             // (Selected orange once the preview snapped onto a boundary: live mc-reach-1122 R6.)
-            let color = crate::palette::rgb8(if self.extend_crossed { crate::palette::viewport::SELECTION } else { crate::palette::viewport::QUERY_HOVER });
-            wide.push((data.sketch.tessellate(id, self.world_per_px * 0.25), color, 4.0));
+            // A 5 px band at 78 % over the line, which shows faintly through its core (live hm1219-sktools-extend3
+            // E1-to-V3-pick: #f2ff80 edges, core (190,200,146) over a blue line).
+            let mut color = crate::palette::rgb8(if self.extend_crossed { crate::palette::viewport::SELECTION } else { crate::palette::viewport::QUERY_HOVER });
+            color[3] = EXTEND_BAND_ALPHA;
+            wide.push((data.sketch.tessellate(id, self.world_per_px * 0.25), color, 5.0));
         }
         // Extend (live 11-18 sketch-tools): a hovered line's nearer end marked; once picked, the light-blue extension
         // to where the end goes, the orange square where it stops on a crossing curve.
@@ -18933,6 +18938,10 @@ mod tests {
         click(&mut ed, &mut data, v(0.03 - 2.0 * PX, 0.10));
         assert_eq!((ed.extend_from, ed.selection.clone()), (Some(l2), vec![x, l2]), "the pick added");
         assert_eq!(ed.shown_extend_line(), Some(l2), "drawn yellow-green, not as selected");
+        let mut band = crate::palette::rgb8(crate::palette::viewport::QUERY_HOVER);
+        band[3] = EXTEND_BAND_ALPHA;
+        let (lines, _) = ed.overlay(&data, &UnitPrefs::default());
+        assert!(lines.segments.iter().any(|s| s.color == band && s.width == 5.0), "a 5 px band the line shows through");
         click(&mut ed, &mut data, v(0.04, 0.10));
         assert!((data.sketch.curve(l2).unwrap().end_point() - v(0.04, 0.10)).length() < 1e-9, "extended into empty space");
         assert_eq!((ed.extend_from, ed.selection.clone()), (None, vec![]), "nothing selected");
