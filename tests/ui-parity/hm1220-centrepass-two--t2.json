@@ -1,0 +1,312 @@
+{
+ "name": "hm1220-centrepass-two--t2",
+ "about": " Live (CENTRE-PASS, lead 12-20 for skasm: does passing over an arc's centre wake it? Top, n, Show constraints off; Center point arc: arc 1 centre (20,5) r 10, 45 to 160 deg; then two moves from 51,51 px up-left of arc 1's centre to 51,51 px down-right (the middle event exactly on the centre); arc 2's centre clicked 3 px right of arc 1's centre's vertical, 150 px below): WOKEN: arc 2's centre snaps to x 20.102 (arc 1's centre x), VERTICAL with it. A pointer event ON the centre wakes it (no rest needed); a jump past it does not. t2 (L4); t1 = t2.",
+ "area": "sketch",
+ "source": "live2 12-20 (lead CENTRE-PASS for skasm: Top, n, Show constraints off; Center point arc: arc 1 c(20,5) r10 from 45 to 160 deg (nothing level with its centre), tool still on; pointer: the same in two moves (the middle event exactly on the centre); then arc 2's centre clicked 3 px right of and 150 px below arc 1's centre (snaps to x 20 if the centre is woken), start, end; skall after each, Sketch OK, the feature read)",
+ "start": "empty",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Show constraints",
+    "set": false
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Center point arc"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     20,
+     5
+    ]
+   },
+   "ms": 500,
+   "jump": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     20,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     27.071067811865476,
+     12.071067811865476
+    ]
+   },
+   "ms": 500,
+   "jump": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     27.071067811865476,
+     12.071067811865476
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     10.603073792140917,
+     8.42020143325669
+    ]
+   },
+   "ms": 500,
+   "jump": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     10.603073792140917,
+     8.42020143325669
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "shot",
+   "name": "arc1"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     20,
+     5
+    ],
+    "dpx": [
+     -51,
+     -51
+    ]
+   },
+   "ms": 500,
+   "jump": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     20,
+     5
+    ],
+    "dpx": [
+     51,
+     51
+    ]
+   },
+   "ms": 600,
+   "path_steps": 2,
+   "bare": true,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     20,
+     5
+    ],
+    "dpx": [
+     3,
+     150
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "shot",
+   "name": "probe-centre"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     20,
+     5
+    ],
+    "dpx": [
+     43,
+     150
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     20,
+     5
+    ],
+    "dpx": [
+     3,
+     110
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "shot",
+   "name": "arc2"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b308/js/txread.js"
+  }
+ ]
+}
