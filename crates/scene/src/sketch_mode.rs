@@ -3818,9 +3818,10 @@ impl SketchEditor {
             i.constraints.iter().any(|c| matches!(c, AutoConstraint::OnCurve(_)))
                 && i.constraints.iter().any(|c| matches!(c, AutoConstraint::HorizontalLine | AutoConstraint::VerticalLine))
         };
-        // A model vertex against the sketch point lit: picked as `live_point_pick`, the vertex ranking with a centre (live
-        // hm1218-snapprio c3: a block's corner 7 px off before a line's start 1 px off on the tool's first move; close-zoom
-        // s3827, a drag onto the corner beside a line's midpoint).
+        // A model vertex against the sketch point lit: the point lit before the move stays while in reach; else the vertex,
+        // ranking with a centre, before a curve's end whichever the move reached first (live2 hm1220-snapk2o c2-c7: a jump
+        // in 2-7 px from the block's corner and 6.5-1.5 px from a line's start lights the corner; hm1218-snapprio c3: on
+        // the tool's first move; close-zoom s3827, a drag onto the corner beside a line's midpoint).
         let vertex_over_point = match (&snap, self.inference.as_ref(), self.cursor) {
             (ExternalSnap::Vertex { position, .. }, Some(i), Some(c)) if snap_point(i) => {
                 let held_point = self.held_point.is_some_and(|t| i.entity == Some(t));
@@ -3832,7 +3833,7 @@ impl SketchEditor {
                     // on the Origin 3.1 px off.)
                     let rank = if position.length() <= self.world_per_px * 1e-3 { 2 } else { 0 };
                     let entry = self.reach_entry(*position, c, false).total_cmp(&self.reach_entry(i.position, c, i.entity == Some(noshape_sketch::ORIGIN)));
-                    entry.then(rank.cmp(&point_rank(i))).then(position.distance(c).total_cmp(&i.position.distance(c))).is_lt()
+                    rank.cmp(&point_rank(i)).then(entry).then(position.distance(c).total_cmp(&i.position.distance(c))).is_lt()
                 }
             }
             // (A sketch midpoint gives way to the vertex at once: c2 s592, the corner 9.1 px off.)
@@ -23588,6 +23589,34 @@ mod tests {
         };
         assert_eq!(snapped(px(-1.4, 0.8)), (true, false), "first move: the vertex");
         assert_eq!(snapped(px(-2.4, 1.8)), (false, true), "the vertex out of reach: the start");
+    }
+
+    /// Live2 hm1220-snapk2o c7 (5.62 px/mm): a line's start 4 px left of and 7.5 px under the block's corner; one move
+    /// from 112 px off to 1.5 px from the start and 6.2 px under the corner (the move reaches the start's square first)
+    /// lights the corner. Live2 hm1219-snapk2 a (the approach): walked in, the start lit before the corner was in reach
+    /// stays.
+    #[test]
+    fn a_jump_in_takes_a_model_vertex_before_a_nearer_line_start_the_move_reached_first() {
+        let px = |x: f64, y: f64| v(x * PX, y * PX);
+        let vertex = noshape_model::reference::Reference::SketchEntity { sketch: FeatureId(9), entity: 3 };
+        let corner = px(60.0, 40.0);
+        let at = corner + px(-3.31, -6.18);
+        let snapped = |path: &[DVec2]| {
+            let (mut ed, mut d) = editor(Tool::Line);
+            ed.screen_map = Some((DVec2::ZERO, v(PX, 0.0), v(0.0, -PX)));
+            let line = d.sketch.add_line(corner + px(-4.02, -7.5), corner + px(-43.0, -35.5));
+            let start = d.sketch.entity(line).map(|e| e.point_refs()[0]).expect("start");
+            for q in path {
+                ed.pointer_move(&mut d, *q, false, false);
+                let (dx, dy) = ((corner - *q).x / PX, (corner - *q).y / PX);
+                if dx.abs().max(dy.abs()) < 7.5 {
+                    ed.apply_external_snap(ExternalSnap::Vertex { position: corner, reference: vertex.clone() });
+                }
+            }
+            (ed.external_snap.is_some(), ed.inference.as_ref().and_then(|i| i.entity) == Some(start))
+        };
+        assert_eq!(snapped(&[corner + px(-112.5, -112.5), at]), (true, false), "jumped in: the corner");
+        assert_eq!(snapped(&[corner + px(-112.5, -112.5), at + px(-3.0, -3.0), at]), (false, true), "walked in: the start lit first");
     }
 
     /// Live2 hm1220-zreach-fit-wake (Top, 0.275365 mm/px, the Origin at screen 1082.5, 519; the recorder gives Chrome
