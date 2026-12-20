@@ -20,10 +20,15 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-20 08:0x UT
 - RANKING (lead 06:1x reply): 1b21da33 first (face then speed), then 2ada6f's extra face (#3). Top 5 sent 06:1x:
   1b21da33 4.4 s/48 f vs 22 ms/49; 26e07a19 1.3 s vs 14 ms (parked); 2ada6f 22 f vs 21; 08f5 fails (parked);
   impeller Shell Gehäuse 104 vs 29 ms (Mac). Model suite: no Boolean/Shell/Split error where live builds.
-- 1b21da33 SPEED: still the slab route (16 s loaded vibe2): quadrics declines "two removed faces meet" (by_quadrics
-  efi loop; a check since quadrics' start, 11-01). With it off (X_RR=1) quadrics builds but "the wall is invalid":
-  supporting adjacent removed faces is real work. Tally of decline reasons over the shell corpus running
-  (.lpc.sh in bool-lip -> vibe2 ~/tmp/bool/lip/why.txt, local /root/bool-scratch/lip-why.txt).
+- NEXT WORK (lead 08:1x): QUADRICS ADJACENT-REMOVED, after tor26's gate then bool-lip's gate; staged + gated as
+  before, T1s: a box opened on two adjacent faces, and on three. Quadrics declines "two removed faces meet" (by_quadrics
+  efi loop, since 11-01); with the check off (X_RR=1 in bool-lip, uncommitted) it builds but "the wall is invalid".
+  Corpus tally (each case alone, NOSHAPE_SHELL_DEBUG; /root/bool-scratch/lip-why.txt): 9 of 211 decline so:
+  slabs 1b21da33 15.1 s, 13655d43 13.4 s, 21497e46 11.1 s, 82ac5e9a 10.0 s, c7ec1908 9.5 s; errors bf37be35 (live
+  builds: 52 f, 40309.664) and 8ec111cc; fast 50484ee4 92 ms, b9283587 51 ms. Other first declines: 158 none (quadrics
+  built), 18 "the wall is invalid", 6 "a corner of more faces...", 3 vanishing edge, 3 kept tangent to removed, ...
+  Corner rule to build: a vertex of a kept face and two removed ones -> kept offset ∩ both removed surfaces (unoffset);
+  the edge between two removed faces has no offset; the rims on both removed faces share that corner.
 - QUADRICS PARKED (lead 03:2x, option a): 26e07a19 is 2 mm walls everywhere shelled at t 1: every wall's two inner
   offsets coincide (same blocker as 08f5; rare in real parts). WIP /root/bool-scratch/quad-wip2.diff (worktree
   bool-fast26, branch bool-quad, uncommitted, X_QD/XQAX probes in it): the vanishing-edge split-corner rule + a real fix:
