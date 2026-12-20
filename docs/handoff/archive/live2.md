@@ -20,3 +20,17 @@
   Enter off a field commits; Escape during a manipulator drag cancels the feature; drags track with no snap (fillet clamps 0.02414 mm);
   clicks toggle membership. Frame = 70 % canvas height x 16:9 at opening zoom, centred on the Origin, fixed after. psui (235k) via lead.
   REQUESTS: 11162-11217 + bfsize marked ANSWERED. cli-shell-gpf 88/89 dropped by the lead. Queue empty.
+- DONE 12-20 15:3x: LIPCHK (bool): live REFUSES both ("Could not shell part with selections.", parts unchanged). bool/lipchk-1220/index.md,
+  REQUESTS row marked, relay 15:3x (bool 265k), lead told. Script kern/c376lip.mjs (copy l24/c376/lip.mjs): bodydetails plane normals are
+  SURFACE normals (sign may be flipped vs the face): match |dot|.
+- DONE 12-20 15:2x: SKTOOLS3-READS (psui) QUEUED 6396559562 (20 takes hm1220-sk3r-*, t1=t2; c375: gen.py, comp.py, cpb.py (arc R text),
+  lab.py (label offset), xan.py/xs.py (manipulator), mkput.py). Arc R value on the radius if it fits, else outside away from the pointer,
+  frozen at the start click; line value box ~16-17 px gap at the middle, left of the drawing direction, same while dragging; Transform:
+  y arrow, x band, square, curved ROTATION handle at the x end, 45-deg SCALE handle; no rotation arc. psui + lead told, relay 15:2x.
+- DONE 12-20 14:1x: Ctrl-click retake (lead) QUEUED b62dca73 (hm1220-flist-ctrlos t1/t2 + multisel/multictrl notes fixed): a real X
+  Ctrl-click is trusted; Onshape dispatches an untrusted contextmenu itself -> row menu, never adds. Plain/Cmd click adds, Shift = range.
+  run.mjs NEW step option os:true (click via xdotool on XD with real modifier keydown/up; backup run.mjs.bak-osmods). Relay 14:0x item 8.
+- DONE 12-20 13:0x: EDGE-PIXEL-PICK (lead, for psui) QUEUED d02c1db494 (32 takes hm1220-edgepick-*, t1=t2 but none-tilt; c371: gen.py,
+  an.py (per click: lit/add/rem/dialog/skall/bubble), mat.py -> mat.txt (matrix), mkput.py). Empty click doesn't clear a selected EDGE
+  (Escape clears nothing): seeds clear with 2 empty clicks. Edge band +-6 px (no tool/Fillet/Use); Extrude/Intersect: face by pixel centre.
+  Use at an edge's middle adds the midpoint. psui 277k -> relay 13:0x; lead told. Also bool: live 2ada Shell faces (c372, raw/2ada-faces-1220.txt).

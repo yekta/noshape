@@ -18,26 +18,26 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   Live (t1=t2): Trim cuts the cross line to (20,0)-(20,20); drags of the cross line (MIDPOINT on (20,0)) and corner (10,20) move nothing;
   arcs Revolve: region click (15,10) preselects JGC but selects NOTHING (ch []), Revolve 1 error (cause unknown; qa treats a mismatch as open question).
   q toggles the selection and the Line tool's construction state (psui told via lead).
-- NEXT 12-20 16:0x: SHELL-FUZZ-LIVE (lead, for bool): 77 ERR cases of bool svlogs; STEPs + removed-face centre/area/normal in
-  l24/c378 (steps/, cases.json, kinds.json: 42 "no cavity", 22 "void", 12 quadrics blockers, 1 walls fill). WAITING on core: are ALL
-  core-scratch/shellcorpus cases synthetic fuzz seeds? Upload only confirmed ones. Run: systemd-run (WorkingDirectory kern) node
-  kern/c378sh.mjs <lane> <tag> <case,case,..> (picks by FS area+centroid; Shell; state, tooltip, faces, volume, regenTime). Blockers
-  first. Write bool/shell-fuzz-live/index.md, relay to bool, 1 line lead (builds / checked). interaction-feel.md: no "?" rows (lead told).
-- DONE 12-20 15:4x: IMPORT-TOL (core imptol-1220/index.md): torus-off 0..20 TORUS, cyl-off 20um SPLINE; analytic faces take the fitted
+- NOW 12-20 16:5x (resume here). Two runs in flight; check `systemctl is-active l24-pp-c378b l24-pp-c379b`.
+  (1) SHELL-FUZZ-LIVE (lead, bool; core CONFIRMED all 211 shellcorpus cases = synthetic seeds 3000-3029, OK for live). l24/c378: cases.json
+  (77 ERR cases: 13 quadrics blockers + walls-fill, 22 void, 42 no cavity), steps/*.step, out-b1..b3.json (first pass; FS evaluate 429 ->
+  47 picks skipped), out-b4.json (rerun of the 48 skipped/empty: picks from bodydetails area+plane offset+box, REUSE of the imported tabs).
+  Then: node kern/c378fin.mjs (read-only re-read of every tab: feature states, solids faces/edges/volume, parts incl. sheets -> final.json;
+  "OK" Shells may read unchanged right after the POST, e.g. 0ef7: compare final vs importGeo). Some imports have no solid (0b203, 407549,
+  5a99, 8a8f, 9634, b0d9, b842, d384, db6a, f6a9, ea88): record as "import: no solid". Write bool/shell-fuzz-live/index.md grouped by our
+  blocker kind (kinds.json), live state + error tooltip, faces, volume, regen ms; relay section to bool (bool >200k), 1 line to lead with
+  "live builds N / checked M".
+  (2) MANIPULATOR-DRAG (lead, psui): l24/c379 gen.py -> 36 takes hm1220-manip-{ext,fil,mf}-{look,zero,shift,geom,typehover,typeheld,esc}
+  --t1/t2 running on L4 (unit l24-pp-c379b, started 16:02, ~90 min); js/mlog.js (values per frame, moves, ws tx/rx) + mlogr.js + dlgv.js;
+  col.py (colours/size from shots). Probe results: arrows rest fill #eff0f1 edges #92999f-#a2a8ad, hover fill #94afd8 edges #3c6ba7,
+  dragged #21589d/#678cc0; constant size (Extrude/Move face 23x53 px in iso, Fillet 25x22). Already recorded (behaviours 40498, 42564,
+  45379, 49262, 47961): Chamfer/Shell no manipulator, 0.1 mm step, Shift unrounded, Ctrl/Alt nothing, no geometry snap (Extrude),
+  Extrude Esc mid-drag cancels the dialog, Fillet floor 0.02414, latency (one request per move). Then: analyse, put.py land, relay to psui.
+- DONE 12-20 15:4x: IMPORT-TOL + threshold (core; core/imptol-1220 + import-analytic index): analytic within ~10 um of the best fit.
+  Disk: freed 7.4 GB (del-shots-1220.txt, prof1/3/5/6, *.bak-*); prof2/prof4 are the lanes' Chrome profiles.
   surface's area. Disk 12-20: freed 7.4 GB (shots < 12-17 + landed 12-17/18 by exact list del-shots-1220.txt, prof1/3/5/6, *.bak-*).
-- DONE 12-20 15:4x: IMPORT-ANALYTIC + threshold (core; lead): core's 10 bumps all TORUS (80um best-fit gap 4.74 um, not ~38);
   own bumps (l24/c377/gen.py, fit.py): torus TORUS <=160um, SPLINE >=180um; cylinder CYL <=70um, SPLINE >=80um = ~1e-5 m from the
   best-fit surface; live reports the FITTED analytic. 2ada: 13 faces, 1 torus, 42670.893. core/import-analytic/index.md; core + lead told.
-- DONE 12-20 15:3x: LIPCHK (bool): live REFUSES both ("Could not shell part with selections.", parts unchanged). bool/lipchk-1220/index.md,
-  REQUESTS row marked, relay 15:3x (bool 265k), lead told. Script kern/c376lip.mjs (copy l24/c376/lip.mjs): bodydetails plane normals are
-  SURFACE normals (sign may be flipped vs the face): match |dot|.
-- DONE 12-20 15:2x: SKTOOLS3-READS (psui) QUEUED 6396559562 (20 takes hm1220-sk3r-*, t1=t2; c375: gen.py, comp.py, cpb.py (arc R text),
-  lab.py (label offset), xan.py/xs.py (manipulator), mkput.py). Arc R value on the radius if it fits, else outside away from the pointer,
-  frozen at the start click; line value box ~16-17 px gap at the middle, left of the drawing direction, same while dragging; Transform:
-  y arrow, x band, square, curved ROTATION handle at the x end, 45-deg SCALE handle; no rotation arc. psui + lead told, relay 15:2x.
-- DONE 12-20 14:1x: Ctrl-click retake (lead) QUEUED b62dca73 (hm1220-flist-ctrlos t1/t2 + multisel/multictrl notes fixed): a real X
-  Ctrl-click is trusted; Onshape dispatches an untrusted contextmenu itself -> row menu, never adds. Plain/Cmd click adds, Shift = range.
-  run.mjs NEW step option os:true (click via xdotool on XD with real modifier keydown/up; backup run.mjs.bak-osmods). Relay 14:0x item 8.
 - DONE 12-20 14:0x: FEATURE-LIST-FEEL (lead, for psui) QUEUED 0efe9956 (28 takes hm1220-flist-*, t1=t2; start flist6 built in both lane
   docs via kern/nrun2.mjs ONLY=flist6 (st/starts.json) and added to tests/ui-parity/starts.json). c374: gen.py, js/rows.js (list rows +
   classes), js/lsd.js (element diff vs baseline: drop-indicator/ghost), js/tlf.js + tlfr.js (rAF timeline), an.py, cmp.sh (t1 vs t2),
@@ -46,10 +46,6 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
 - DONE 12-20 13:1x: INTERSECT-TWICE (lead, for psui) QUEUED beb124df51 (6 takes hm1220-isect2x-*, c373, t1=t2): every click on an
   intersected face adds another separate line (own INTERSECTED + 2 PIERCE), also after a restart; Ctrl+Z ends the tool. Edge-pick notes
   fixed to say copies: QUEUED 5e926b6dd1. psui >200k -> relay 13:1x; lead told.
-- DONE 12-20 13:0x: EDGE-PIXEL-PICK (lead, for psui) QUEUED d02c1db494 (32 takes hm1220-edgepick-*, t1=t2 but none-tilt; c371: gen.py,
-  an.py (per click: lit/add/rem/dialog/skall/bubble), mat.py -> mat.txt (matrix), mkput.py). Empty click doesn't clear a selected EDGE
-  (Escape clears nothing): seeds clear with 2 empty clicks. Edge band +-6 px (no tool/Fillet/Use); Extrude/Intersect: face by pixel centre.
-  Use at an edge's middle adds the midpoint. psui 277k -> relay 13:0x; lead told. Also bool: live 2ada Shell faces (c372, raw/2ada-faces-1220.txt).
 - RECORDER: run.mjs writes <out>/<name>.jsonl per step; SIGTERM -> .partial.json; RESUME_FROM=k reruns setup_steps then >=k; c302/merge.py joins.
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
 - put.py refuses when main's seed differs (PUT_OVERWRITE=1). Chains: wait on count > base (base = count BEFORE the predecessor). Recorder 12-14.1 list.submenu (DECISIONS e67545864e).
