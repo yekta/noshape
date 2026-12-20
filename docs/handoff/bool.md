@@ -28,15 +28,16 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-20 19:4x UT
 - NOW: SHELL-FUZZ-LIVE targets (live/bool/shell-fuzz-live/index.md; live builds 11 of our 77 failing). Order (lead):
   2dce92b4, voids 4f39/5929, then ae90ae (54 f, ours -0.686 mm3) and 34128ac8 (82 vs 83 f, +0.378). 4c33/836d NOT
   targets (live returns the core: wall 2 < t 3); 0ef7/988d live "OK" unchanged; 08f5/bf37be35 parked; 2ada6f import.
-  * 2dce92b4 (t 1, removed f36 = r7 tube face over an r6 bore: wall exactly t): our pre-check face_has_depth calls it
-    shallow -> "no cavity" refusal. Allowing exactly-t depth (last sample at t - 20 tol; bool-lip WIP, vibe2 xe-all)
-    being tried; the first try (1 - 1e-6) still refused it (point within the classifier tol of the bore) AND built 3
-    cases live refuses (2e7a3976, b7e32359, e5cb8d2a: depth exactly t, no cavity anywhere) + 0ef7/988d unchanged (as
-    live). Rule to find: exactly-t opens only where the part has a real cavity elsewhere? Asked live2 (REQUESTS 19:2x
-    SHELLFUZZ-2DCE) for 2dce's face table + shell count (open cavity or closed void). Probe shell::xcase_dump_probe
-    (bool-lip, uncommitted), .xd.sh / .xe.sh there. With t - 20 tol (shell.cpp:752) 2dce BUILDS via slabs: 48 f,
-    18607.785 mm3, ~11 s (live 49 f, 18607.42): needs the exact-t rule (corpus rerun with xe-all not done yet) and
-    the missing lip face (+0.365 mm3, like 1b21da33 before lip).
+  * 2dce92b4 PARKED (lead 20:0x): live keeps the removed tube face and seals a void (exactly-t tie, live falling
+    short): keep our "no cavity" refusal. (bool-lip X_EXACTT: slabs 48 f 18607.785 vs live 49 f 18607.42.)
+  * 4f39/5929 (t 8, bottom removed; wedge void x 50.8-58 z 5.5-18): live keeps the void AS IS inside the wall
+    (live/bool/shell-fuzz-live/4f39-faces.txt, 2 shells, 50 f 182327.343). Rule: shell the filled part, cut the void
+    back where it lies inside the wall. bool-lip X_VOID does that: 10 of the 18 live-refused void cases then build,
+    so they need an inside-the-wall test. Blocker: the slabs cover 185656 mm3 of the part (live walls 185774) but the
+    38-slab fuse loses hole (20,-20)'s r8-r16 tube in every way (one/fuzzy/scaled/tree; the slope slab pierced by
+    both holes, tool23, flips or drops it; ours declines "non-manifold"); X_POCKET builds 151762 (62 f).
+    Probes in bool-lip shell.rs: xcommon/xtools/xgrid/xfuse/xpairs/xloo (X_TOOLS_DIR=vibe2 ~/tmp/bool/xt).
+    Asked the lead 22:59: park it (my pick) or dig into slab-fuse robustness.
 - core's IMPORT-ANALYTIC (worktree core-ia) touches boolean.cpp: run bool's gate for it when core asks.
 - sb3 LANDED (27f6f3f2b5, 91c85390f4); Windows P0 LANDED 6d12110b56; ho68 LANDED 792df9bfdb.
 - EXACT-T containment (bool-exactt 5e9266dc01, opt-in X_DEDUPE): EXACT now (points only rule a tool out; cut by the
