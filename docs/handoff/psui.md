@@ -36,7 +36,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 ## STATE 2026-12-20 17:00 UTC
 Landed 12-20: Intersect faces-only 0b4ba5c29a + own-curve skip d5a30fb82e, Fillet seeds 15fb5c693c, glyph-drag click
 016d3f45a6, XF-BOX 198fd34a29. qa closed s431, s411, transform3; boxhist passes.
-Queued (remove each worktree once on main): psui-shots 949d83ce (sktools3 previews; re-shoot 65 flags,
+LANDED (lead 17:1x): 949d83ce, 3147f690, fbc7b960: remove psui-shots, psui-isect2, psui-slot3 by exact name. Was queued: psui-shots 949d83ce (sktools3 previews; re-shoot 65 flags,
 /root/psui-scratch/sk5flags.txt); psui-isect2 3147f690 (INTERSECT-TWICE: every click a separate copy, undo ends the tool,
 a preselected face sectioned at start); psui-slot3 fbc7b960 (slot3 s193: the chain slot's corner arc stored clockwise);
 psui-p0 c4734949 (P0 macOS CI 50624682633: settled_frame waits until the current scene's frame is on screen; Mac 1/15
