@@ -3211,9 +3211,11 @@ impl SketchEditor {
         }
         let Some(inf) = &self.inference else { return Vec::new() };
         let mut icons = inference_icons(inf, matches!(self.external_snap, Some(ExternalSnap::Edge { midpoint: false, .. })));
-        // The Line tool mid-chain: on a curve the Coincident glyph, at a midpoint (a model edge's too) the bare —■—, each in
-        // the faint box, no badge (live2 hm1218-hovcomb-ps S6, 3 takes).
-        if self.tool == Tool::Line && !self.clicks.is_empty() {
+        // On a curve the Coincident glyph, at a midpoint (a model edge's too) the bare —■—, each in the faint box, no badge:
+        // the Line tool mid-chain (live2 hm1218-hovcomb-ps S6, 3 takes), a 3 point circle's third point (hm1219-sktools3-circ3
+        // ptr2-line), an idle Ellipse (ellipse ptr-line) or Conic (conic ptr-after-5-5). Only an idle rectangle or circle
+        // shows the badge (psui-q-1211 2b).
+        if !(self.clicks.is_empty() && matches!(self.tool, Tool::CornerRect | Tool::CenterRect | Tool::Circle)) {
             let mid = inf.kind == InferenceKind::Midpoint || inf.constraints.iter().any(|c| matches!(c, AutoConstraint::MidpointOf(_))) || matches!(self.external_snap, Some(ExternalSnap::Edge { midpoint: true, .. }));
             for i in icons.iter_mut().filter(|i| **i == "on-curve") {
                 *i = if mid { "midpoint-bar" } else { "coincident" };
@@ -9680,9 +9682,10 @@ impl SketchEditor {
                     let (lo, hi) = if self.tool == Tool::CornerRect { (a.min(c), a.max(c)) } else { let d = (c - *a).abs(); (*a - d, *a + d) };
                     let mid = (lo + hi) * 0.5;
                     let (w, h) = (hi.x - lo.x, hi.y - lo.y);
-                    // Corner rectangle (live sketch/05): the values sit on the
-                    // two edges through the first corner.
-                    let (ey, ex) = if self.tool == Tool::CornerRect { (a.y, a.x) } else { (hi.y, hi.x) };
+                    // Corner rectangle (live sketch/05): the values sit on the two edges through the first corner; centre
+                    // point rectangle on the bottom and left ones, wherever the pointer is (live2 hm1219-sktools3-crect
+                    // ptr-30-15, ptr-5-0).
+                    let (ey, ex) = if self.tool == Tool::CornerRect { (a.y, a.x) } else { (lo.y, lo.x) };
                     if valid(w) {
                         out.push((beside(DVec2::new(lo.x, ey), DVec2::new(hi.x, ey), Some(mid)), len(w)));
                     }
@@ -9699,12 +9702,17 @@ impl SketchEditor {
                         out.push((beside(anchors[0], anchors[1], None), len((anchors[1] - anchors[0]).length())));
                     }
                 }
+                // The edge's length stays, outside, beside the height (live2 hm1219-sktools3-arect ptr-w-15-20, ptr-w-10-25).
                 2 => {
                     let (a, b) = (anchors[0], anchors[1]);
                     let n = (b - a).try_normalize().unwrap_or(DVec2::X).perp();
                     let h = (c - a).dot(n);
+                    let mid = (a + b) * 0.5 + n * h * 0.5;
+                    if valid((b - a).length()) {
+                        out.push((beside(a, b, Some(mid)), len((b - a).length())));
+                    }
                     if valid(h.abs()) {
-                        out.push((beside(b, b + n * h, Some((a + b) * 0.5 + n * h * 0.5)), len(h.abs())));
+                        out.push((beside(b, b + n * h, Some(mid)), len(h.abs())));
                     }
                 }
                 _ => {}
@@ -9734,18 +9742,21 @@ impl SketchEditor {
                     out.push((tip + d.normalize() * px * (16.0 + w * 0.5), text));
                 }
             }
+            // Then as far past the circle, along the chord's way from the centre (live ptr-c-up, ptr-c-down).
             Tool::ThreePointCircle => {
                 if anchors.len() == 2
                     && let Some((ctr, r)) = noshape_sketch::shapes::circle_through(anchors[0], anchors[1], c)
                 {
-                    out.push((ctr + (c - ctr).normalize_or_zero() * r + (c - ctr).normalize_or_zero() * px * 18.0, dia(r * 2.0)));
+                    let text = dia(r * 2.0);
+                    let w = label_width_px(&text) * 13.0 / 14.0;
+                    out.push((ctr + (anchors[1] - anchors[0]).normalize_or_zero() * (r + px * (16.0 + w * 0.5)), text));
                 }
             }
-            Tool::Arc3 => {
-                if anchors.len() == 2
-                    && let Some((ctr, r)) = noshape_sketch::shapes::circle_through(anchors[0], c, anchors[1])
-                {
-                    out.push((c + (c - ctr).normalize_or_zero() * px * 18.0, rad(r)));
+            // On the chord's middle, as the box after the click (live hm1219-sktools3-arc3 ptr-mid-up, ptr-mid-down).
+            Tool::Arc3 if anchors.len() == 2 => {
+                let rim = self.arc3_semicircle(anchors[0], anchors[1], c).unwrap_or(c);
+                if let Some((_, r)) = noshape_sketch::shapes::circle_through(anchors[0], rim, anchors[1]) {
+                    out.push(((anchors[0] + anchors[1]) * 0.5, rad(r)));
                 }
             }
             // The ellipse's values sit on its radii's midpoints (live hm1219-sktools3-ellipse ptr-35-10, ptr-20-18).
@@ -9906,17 +9917,30 @@ impl SketchEditor {
                         }
                     }
                 }
+                // No diagonals (live2 hm1219-sktools3-crect ptr-30-15, ptr-5-0).
                 Tool::CenterRect => {
                     if let Some(a) = anchors.first() {
                         let d = c - *a;
                         let q = [*a + DVec2::new(-d.x, -d.y), *a + DVec2::new(d.x, -d.y), *a + d, *a + DVec2::new(-d.x, d.y)];
                         poly(&[q[0], q[1], q[2], q[3], q[0]], preview_color, false);
-                        poly(&[q[0], q[2]], preview_color, true);
-                        poly(&[q[1], q[3]], preview_color, true);
                     }
                 }
+                // An inferred horizontal or vertical first edge takes the yellow dashes, kept while the pointer rests on its
+                // end (live2 hm1219-sktools3-arect click2-b).
                 Tool::AlignedRect => match anchors.len() {
-                    1 => poly(&[anchors[0], c], preview_color, false),
+                    1 => {
+                        poly(&[anchors[0], c], preview_color, false);
+                        if self.inference.as_ref().is_some_and(|i| is_direction(i.kind)) {
+                            inferred_dash = Some((anchors[0], c));
+                        }
+                    }
+                    2 if self.rests_on(anchors[1], c) => {
+                        poly(&[anchors[0], anchors[1]], preview_color, false);
+                        let d = anchors[1] - anchors[0];
+                        if d.x.abs().min(d.y.abs()) <= d.length() * 1e-9 {
+                            inferred_dash = Some((anchors[0], anchors[1]));
+                        }
+                    }
                     2 => {
                         let (a, b) = (anchors[0], anchors[1]);
                         let n = (b - a).try_normalize().unwrap_or(DVec2::X).perp();
@@ -23589,6 +23613,23 @@ mod tests {
         assert_eq!(got, vec![vec!["coincident"], vec!["midpoint-bar"], vec!["coincident"]]);
     }
 
+    /// Live2 hm1219-sktools3 ellipse ptr-line, circ3 ptr2-line: an idle Ellipse over a line shows the Coincident glyph, a
+    /// 3 point circle's third point at a line's midpoint the bare —■—; neither the badge.
+    #[test]
+    fn other_tools_over_a_line_show_coincident_or_the_bare_bar() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let (mut ed, mut d) = editor(Tool::Ellipse);
+        d.sketch.add_line(mm(5.0, 5.0), mm(20.0, 5.0));
+        ed.pointer_move(&mut d, mm(8.0, 5.0), false, false);
+        assert_eq!(ed.snap_icons(), vec!["coincident"]);
+        let (mut ed, mut d) = editor(Tool::ThreePointCircle);
+        d.sketch.add_line(mm(0.0, 30.0), mm(30.0, 30.0));
+        click(&mut ed, &mut d, mm(10.0, 25.0));
+        click(&mut ed, &mut d, mm(20.0, 25.0));
+        ed.pointer_move(&mut d, mm(15.0, 30.0), false, false);
+        assert_eq!(ed.snap_icons(), vec!["midpoint-bar"]);
+    }
+
     /// Live sk23 ta-3 (SKT-TANGENT-ARC-DOT): Tangent arc shows no point at the pointer before its start is picked.
     #[test]
     fn tangent_arc_shows_no_cursor_point_before_its_start() {
@@ -27694,6 +27735,11 @@ mod tests {
                 click(&mut ed, &mut d, v(0.02, 0.01));
             }
             assert_eq!(ed.preview_values(&d, &units).len(), 1, "the edge's length, rest {rest}");
+            if rest {
+                ed.pointer_move(&mut d, v(0.015, 0.02), false, false);
+                let vals = ed.preview_values(&d, &units);
+                assert!(vals.len() == 2 && vals[0].1.contains("22.36") && vals[0].0.x > 0.01 && vals[0].0.y < 0.005, "the edge's length below it, the height: {vals:?}");
+            }
             // (The conic's shoulder dot, live2 hm1219-sktools3-conic ptr-30-0, click-end.)
             let (mut ed, mut d) = editor(Tool::Conic);
             click(&mut ed, &mut d, v(0.0, 0.0));
@@ -27741,6 +27787,41 @@ mod tests {
         assert!((vals[0].0 - v(0.0075, 0.0)).length() < 1e-9 && (vals[1].0 - v(0.0, 0.004)).length() < 1e-9, "{vals:?}");
     }
 
+    /// Live hm1219-sktools3-arc3 ptr-mid-up, ptr-mid-down: the 3 point arc's radius sits on its chord's middle, on
+    /// either side.
+    #[test]
+    fn arc3_and_circle3_values_sit_as_live() {
+        let units = UnitPrefs::default();
+        let (mut ed, mut d) = editor(Tool::Arc3);
+        click(&mut ed, &mut d, v(0.0, 0.0));
+        ed.pointer_move(&mut d, v(0.03, 0.0), false, false);
+        click(&mut ed, &mut d, v(0.03, 0.0));
+        for y in [0.008, -0.008] {
+            ed.pointer_move(&mut d, v(0.015, y), false, false);
+            let vals = ed.preview_values(&d, &units);
+            assert_eq!(vals.len(), 1, "{vals:?}");
+            assert!((vals[0].0 - v(0.015, 0.0)).length() < 1e-9 && vals[0].1.contains("18.06"), "{y}: {vals:?}");
+        }
+        // (The 3 point circle's diameter stays past the rim on the chord's way: live hm1219-sktools3-circ3 ptr-c-down.)
+        let (mut ed, mut d) = editor(Tool::ThreePointCircle);
+        click(&mut ed, &mut d, v(0.0, 0.0));
+        ed.pointer_move(&mut d, v(0.02, 0.0), false, false);
+        click(&mut ed, &mut d, v(0.02, 0.0));
+        ed.pointer_move(&mut d, v(0.01, -0.006), false, false);
+        let vals = ed.preview_values(&d, &units);
+        let (ctr, r) = (v(0.01, 0.016 / 3.0), 0.034 / 3.0);
+        assert!(vals.len() == 1 && (vals[0].0.y - ctr.y).abs() < 1e-9 && vals[0].0.x > ctr.x + r + 16.0 * PX, "{vals:?}");
+        // (The centre point rectangle's below its bottom and left of its left edge, the pointer at either corner: crect
+        // ptr-30-15, ptr-5-0.)
+        for p in [v(0.03, 0.015), v(0.005, 0.0)] {
+            let (mut ed, mut d) = editor(Tool::CenterRect);
+            click(&mut ed, &mut d, v(0.02, 0.01));
+            ed.pointer_move(&mut d, p, false, false);
+            let (lo, vals) = (v(0.02, 0.01) - (p - v(0.02, 0.01)).abs(), ed.preview_values(&d, &units));
+            assert!(vals.len() == 2 && vals[0].0.y < lo.y && vals[1].0.x < lo.x, "{p}: {vals:?}");
+        }
+    }
+
     /// Live sketch-tools-1123 INDEX "Common rules", fillet.md, use-convert.md, text.md, slot.md: a light-blue dot follows
     /// the pointer while a drawing tool waits for its first click (Text too); none with Slot, Offset, Fillet, Chamfer,
     /// Use, or a Tangent arc with no end to start from.
@@ -27783,13 +27864,24 @@ mod tests {
     #[test]
     fn an_inferred_horizontal_rubber_band_is_yellow_dashes() {
         let units = UnitPrefs::default();
-        for tool in [Tool::Line, Tool::Arc3] {
+        let dashed = |ed: &SketchEditor, d: &SketchData| -> Vec<[u8; 4]> {
+            ed.overlay(d, &units).0.segments.iter().filter(|s| s.style & LineSegment::INFERRED != 0).map(|s| s.color).collect()
+        };
+        for tool in [Tool::Line, Tool::Arc3, Tool::AlignedRect] {
             let (mut ed, mut d) = editor(tool);
             click(&mut ed, &mut d, v(0.0, 0.0));
             ed.pointer_move(&mut d, v(0.03, 0.2 * PX), false, false);
-            let dashed: Vec<[u8; 4]> = ed.overlay(&d, &units).0.segments.iter().filter(|s| s.style & LineSegment::INFERRED != 0).map(|s| s.color).collect();
+            let dashed = dashed(&ed, &d);
             assert!(!dashed.is_empty() && dashed.iter().all(|c| *c == [0xfe, 0xcb, 0x33, 255]), "{tool:?}: {dashed:?} ({:?})", ed.inference.as_ref().map(|i| i.kind));
         }
+        // (The aligned rectangle's edge keeps them while the pointer rests on its end: live2 hm1219-sktools3-arect click2-b.)
+        let (mut ed, mut d) = editor(Tool::AlignedRect);
+        click(&mut ed, &mut d, v(0.0, 0.0));
+        ed.pointer_move(&mut d, v(0.03, 0.0), false, false);
+        click(&mut ed, &mut d, v(0.03, 0.0));
+        assert!(!dashed(&ed, &d).is_empty(), "kept at rest");
+        ed.pointer_move(&mut d, v(0.02, 0.01), false, false);
+        assert!(!dashed(&ed, &d).contains(&[0xfe, 0xcb, 0x33, 255]), "gone with the height");
     }
 
     /// Live sk31 (a busy face in normal view, 5.65 px a mm): one mm.
