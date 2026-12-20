@@ -1,0 +1,610 @@
+{
+ "name": "hm1220-edgepick-isect-iso--t1",
+ "about": " Live (EDGE-PIXEL-PICK, lead 12-20 for psui: on the 40x30x10 block, clicks on the front-top edge (y 0, z 10) at its middle (20,0,10) projected to the pixel, and offset [-12, -9, -6, -4, -2, -1, 0, 1, 2, 4, 6, 9, 12] px vertically on screen (+ = down, toward the front face), the start iso view (no zoom); Sketch on Top, Show constraints off, Intersect: one click per offset in a row, skall + selx + msg (bubble) after each. Calibration first: a click in the top face (20,15,10) and the front face (20,0,5), selx each.  Live: what lit before each click, by offset: -12 Tx, -9 Tx, -6 Tx, -4 Tx, -2 Tx, -1 Tx, +0 Tx, +1 Fl, +2 Fl, +4 Fl, +6 Fl, +9 Fl, +12 F (T top face, F front face, E front-top edge, B front-bottom edge, - nothing, JDC Top plane, JCC a datum plane; r/l/p/x/! = the sketch got the top face's 4 lines / a line / a point / the error bubble / the 'face edges' bubble). What lit is what got picked on every click. Intersect: edges are never candidates; the top face (parallel) gives the bubble 'Could not intersect the selected face.', the front face adds the line (40,0)-(0,0) INTERSECTED (once; later clicks add nothing). On the edge's own pixel (+0) the face whose raster covers the pointer's pixel wins: at x 20 the edge projects at y 505.71 and pixel row 505 (centre 505.5, above the line) is the top face's; at x 13 it projects at 499.35 and row 499 (centre 499.5, below) is the front face's. t1 (L2); t1 = t2.",
+ "area": "interaction",
+ "source": "live2 12-20 (lead EDGE-PIXEL-PICK for psui; Intersect s47 picked the front face on a front-top edge pixel)",
+ "start": "block",
+ "steps": [
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     60,
+     60,
+     0
+    ]
+   },
+   "ms": 500,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/cam.js"
+  },
+  {
+   "do": "shot",
+   "name": "base"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1500,
+     950
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1560,
+     960
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     0,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1500,
+     950
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1560,
+     960
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Show constraints",
+    "set": false
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Intersect"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ],
+    "dpx": [
+     0,
+     -12
+    ],
+    "keepTag": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c367/js/msg.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ],
+    "dpx": [
+     0,
+     -9
+    ],
+    "keepTag": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c367/js/msg.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ],
+    "dpx": [
+     0,
+     -6
+    ],
+    "keepTag": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c367/js/msg.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ],
+    "dpx": [
+     0,
+     -4
+    ],
+    "keepTag": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c367/js/msg.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ],
+    "dpx": [
+     0,
+     -2
+    ],
+    "keepTag": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c367/js/msg.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ],
+    "dpx": [
+     0,
+     -1
+    ],
+    "keepTag": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c367/js/msg.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ],
+    "dpx": [
+     0,
+     0
+    ],
+    "keepTag": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c367/js/msg.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ],
+    "dpx": [
+     0,
+     1
+    ],
+    "keepTag": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c367/js/msg.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ],
+    "dpx": [
+     0,
+     2
+    ],
+    "keepTag": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c367/js/msg.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ],
+    "dpx": [
+     0,
+     4
+    ],
+    "keepTag": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c367/js/msg.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ],
+    "dpx": [
+     0,
+     6
+    ],
+    "keepTag": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c367/js/msg.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ],
+    "dpx": [
+     0,
+     9
+    ],
+    "keepTag": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c367/js/msg.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ],
+    "dpx": [
+     0,
+     12
+    ],
+    "keepTag": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c367/js/msg.js"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  }
+ ]
+}

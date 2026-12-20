@@ -1,0 +1,817 @@
+{
+ "name": "hm1220-edgepick-none13-tilt--t2",
+ "about": " Live (EDGE-PIXEL-PICK, lead 12-20 for psui: on the 40x30x10 block, clicks on the front-top edge (y 0, z 10) at (13,0,10), off its midpoint projected to the pixel, and offset [-12, -9, -6, -4, -2, -1, 0, 1, 2, 4, 6, 9, 12] px vertically on screen (+ = down, toward the front face), Top view (Shift+5) tilted so the front face (y 0) is nearly edge-on; no tool: each click then selx (sel = what got picked, rec.hover = the preselection ids before the click), then a click in empty space (1500,950) clears it. Calibration first: a click in the top face (20,15,10) and the front face (20,0,5), selx each.  Live: what lit before each click, by offset: -12 T, -9 T, -6 T, -4 E, -2 E, -1 E, +0 E, +1 E, +2 B, +4 B, +6 B, +9 B, +12 JDC (T top face, F front face, E front-top edge, B front-bottom edge, - nothing, JDC Top plane, JCC a datum plane; r/l/p/x/! = the sketch got the top face's 4 lines / a line / a point / the error bubble / the 'face edges' bubble). What lit is what got picked on every click. no tool: the click selects what lit. t2 (L4); t1 = t2.",
+ "area": "interaction",
+ "source": "live2 12-20 (lead EDGE-PIXEL-PICK for psui; Intersect s47 picked the front face on a front-top edge pixel)",
+ "start": "block",
+ "steps": [
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     60,
+     60,
+     0
+    ]
+   },
+   "ms": 500,
+   "jump": true
+  },
+  {
+   "do": "key",
+   "key": "shift+5"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "Control+ArrowUp"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/cam.js"
+  },
+  {
+   "do": "shot",
+   "name": "base"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1500,
+     950
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1560,
+     960
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     0,
+     5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1500,
+     950
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1560,
+     960
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     13,
+     0,
+     10
+    ],
+    "dpx": [
+     0,
+     -12
+    ],
+    "keepTag": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1500,
+     950
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1560,
+     960
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     13,
+     0,
+     10
+    ],
+    "dpx": [
+     0,
+     -9
+    ],
+    "keepTag": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1500,
+     950
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1560,
+     960
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     13,
+     0,
+     10
+    ],
+    "dpx": [
+     0,
+     -6
+    ],
+    "keepTag": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1500,
+     950
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1560,
+     960
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     13,
+     0,
+     10
+    ],
+    "dpx": [
+     0,
+     -4
+    ],
+    "keepTag": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1500,
+     950
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1560,
+     960
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     13,
+     0,
+     10
+    ],
+    "dpx": [
+     0,
+     -2
+    ],
+    "keepTag": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1500,
+     950
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1560,
+     960
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     13,
+     0,
+     10
+    ],
+    "dpx": [
+     0,
+     -1
+    ],
+    "keepTag": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1500,
+     950
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1560,
+     960
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     13,
+     0,
+     10
+    ],
+    "dpx": [
+     0,
+     0
+    ],
+    "keepTag": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1500,
+     950
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1560,
+     960
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     13,
+     0,
+     10
+    ],
+    "dpx": [
+     0,
+     1
+    ],
+    "keepTag": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1500,
+     950
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1560,
+     960
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     13,
+     0,
+     10
+    ],
+    "dpx": [
+     0,
+     2
+    ],
+    "keepTag": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1500,
+     950
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1560,
+     960
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     13,
+     0,
+     10
+    ],
+    "dpx": [
+     0,
+     4
+    ],
+    "keepTag": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1500,
+     950
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1560,
+     960
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     13,
+     0,
+     10
+    ],
+    "dpx": [
+     0,
+     6
+    ],
+    "keepTag": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1500,
+     950
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1560,
+     960
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     13,
+     0,
+     10
+    ],
+    "dpx": [
+     0,
+     9
+    ],
+    "keepTag": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1500,
+     950
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1560,
+     960
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     13,
+     0,
+     10
+    ],
+    "dpx": [
+     0,
+     12
+    ],
+    "keepTag": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1500,
+     950
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1560,
+     960
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  }
+ ]
+}
