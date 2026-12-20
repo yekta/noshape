@@ -12901,6 +12901,7 @@ pub fn solve_after_constraint(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityI
     level_points(sk, c, ids);
     carry_text_box(sk, c, ids);
     midpoint_on_anchored_line(sk, c, ids);
+    normal_turns_line(sk, c, ids);
     carry_free_line(sk, c, ids);
     mirror_second_line(sk, c, ids);
     let mut light = if centers.is_empty() { what_moves(sk, c, ids) } else { centers };
@@ -13224,6 +13225,50 @@ fn midpoint_on_anchored_line(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId
         }
     }
     let _ = sk.set_point(free_id, onto * 2.0 - anchor);
+}
+
+/// Normal of a line pinned at one end and a circle whose centre is tied (level with a point, fixed) so it can't go to its
+/// foot on the line: the line turns to pass the centre, its free end going to the mean of its turn about the pinned end
+/// and its drop onto the new direction, the centre keeping its along-line distance from that end (live2 hm1220-normal2
+/// b45, c-r12, d-rev, e-fixc: 26.6 deg (10.79, 0) and centre 21.81, 45 deg 9.923 and 16.205). A free centre goes to its
+/// foot, the line still; both line ends held, the centre slides (the solve's own).
+fn normal_turns_line(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
+    let &[a, b] = ids else { return };
+    if c != ConstraintTool::Normal {
+        return;
+    }
+    let (l, circle) = if sk.kind(a) == Some(EntityKind::Line) { (a, b) } else { (b, a) };
+    let (Some(EntityKind::Line), Some(true)) = (sk.kind(l), sk.kind(circle).map(|k| k.is_circular())) else { return };
+    let (Some((ls, le)), Some(centre)) = (sk.endpoints(l), sk.entity(circle).and_then(|x| x.center())) else { return };
+    let held = |e: EntityId| sk.entity(e).is_some_and(|x| x.external) || sk.constraints().any(|k| k.kind == ConstraintKind::Fix { entity: e });
+    let pinned = |q: EntityId| held(q) || sk.constraints().any(|k| matches!(k.kind, ConstraintKind::Coincident { a, b } if (a == q && held(b)) || (b == q && held(a))));
+    let (pivot, free) = match (pinned(ls), pinned(le)) {
+        (true, false) => (ls, le),
+        (false, true) => (le, ls),
+        _ => return,
+    };
+    let centre_fixed = held(centre) || held(circle);
+    let level_with = |q: EntityId| sk.constraints().any(|k| matches!(k.kind,
+        ConstraintKind::Horizontal { a, b: Some(b) } | ConstraintKind::Vertical { a, b: Some(b) } if (a == q && pinned(b)) || (b == q && pinned(a))));
+    if !centre_fixed && !level_with(centre) {
+        return;
+    }
+    let (Some(p), Some(e), Some(o)) = (sk.point(pivot), sk.point(free), sk.point(centre)) else { return };
+    let (d0, len) = (e - p, (e - p).length());
+    if len < 1e-12 {
+        return;
+    }
+    // The new direction: the line alone moving to pass the centre where it can be.
+    let mut probe = sk.clone();
+    if !probe.solve_with(&noshape_sketch::SolveOptions { light: vec![l], ..Default::default() }).is_solved() {
+        return;
+    }
+    let Some(u) = probe.point(free).map(|q| (q - p).normalize_or_zero()).filter(|u| *u != DVec2::ZERO) else { return };
+    let end = p + u * (len + d0.dot(u)) / 2.0;
+    let _ = sk.set_point(free, end);
+    if !centre_fixed {
+        let _ = sk.set_point(centre, end + u * ((o - p).dot(d0 / len) - len));
+    }
 }
 
 /// A lone free line's end made coincident with what can't move (a used edge, a fixed point), or with another free line's
@@ -22943,6 +22988,50 @@ mod tests {
             for (l, want) in [(level, [0., 0., 20.377, 0.]), (up, [10.1885, 0., 10.1885, 20.1017])] {
                 let Some(Curve2::Line { a, b }) = sk.curve(l) else { panic!() };
                 assert!((a - mm(want[0], want[1])).length() < 0.02e-3 && (b - mm(want[2], want[3])).length() < 0.02e-3, "{point_first}: {a} {b}, live {want:?}");
+            }
+        }
+    }
+
+    /// Live2 hm1220-normal2: Normal of a line from the Origin and a circle. A free centre goes to its foot (a-off,
+    /// a-shift); one level with the Origin turns the line onto y 0 (b45, c-r12, reversed d-rev), a fixed one too (e-fixc);
+    /// the line's end fixed, the centre slides to the Origin (d-fixend).
+    #[test]
+    fn normal_turns_a_pinned_line_to_a_tied_centre() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        // (take, end, centre, level, fix end, fix centre, reversed, live end, live centre)
+        for (name, e, c, level, fix_end, fix_c, rev, want_e, want_c) in [
+            ("a-off", (10.1885, 5.0943), (25.0582, -2.8913), false, false, false, false, (10.1885, 5.0943), (18.89, 9.445)),
+            ("a-shift", (10.1885, 5.0943), (25.0582, 0.1377), false, false, false, false, (10.1885, 5.0943), (20.1016, 10.0508)),
+            ("b45", (8.2610, 8.1233), (25.0582, 0.), true, false, false, false, (9.9234, 0.), (16.2047, 0.)),
+            ("c-r12", (10.1885, 5.0943), (25.0582, 0.), true, false, false, false, (10.7898, 0.), (21.8115, 0.)),
+            ("d-fixend", (10.1885, 5.0943), (25.0582, 0.), true, true, false, false, (10.1885, 5.0943), (0., 0.)),
+            ("d-rev", (10.1885, 5.0943), (25.0582, 0.), true, false, false, true, (10.7898, 0.), (21.8115, 0.)),
+            ("e-fixc", (10.1885, 5.0943), (25.0582, 0.), true, false, true, false, (10.7898, 0.), (25.0582, 0.)),
+        ] {
+            let mut sk = Sketch::new();
+            let origin = sk.add_point(mm(0., 0.));
+            sk.set_external(origin, true).unwrap();
+            let line = if rev { sk.add_line(mm(e.0, e.1), mm(0., 0.)) } else { sk.add_line(mm(0., 0.), mm(e.0, e.1)) };
+            let (ls, le) = sk.endpoints(line).unwrap();
+            let (start, end) = if rev { (le, ls) } else { (ls, le) };
+            sk.add_constraint(ConstraintKind::Coincident { a: start, b: origin }).unwrap();
+            let circle = sk.add_circle(mm(c.0, c.1), 6.06e-3);
+            let centre = sk.entity(circle).and_then(|x| x.center()).unwrap();
+            if level {
+                sk.add_constraint(ConstraintKind::Horizontal { a: centre, b: Some(origin) }).unwrap();
+            }
+            if fix_end {
+                sk.add_constraint(ConstraintKind::Fix { entity: end }).unwrap();
+            }
+            if fix_c {
+                sk.add_constraint(ConstraintKind::Fix { entity: centre }).unwrap();
+            }
+            let ids = [line, circle];
+            assert_eq!(apply_constraint(&mut sk, ConstraintTool::Normal, &ids), Ok(1));
+            assert!(solve_after_constraint(&mut sk, ConstraintTool::Normal, &ids));
+            for (q, want) in [(start, (0., 0.)), (end, want_e), (centre, want_c)] {
+                let at = sk.point(q).unwrap();
+                assert!((at - mm(want.0, want.1)).length() < 0.001e-3, "{name}: {at}, live {want:?}");
             }
         }
     }
