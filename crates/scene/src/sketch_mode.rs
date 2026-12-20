@@ -2424,6 +2424,9 @@ impl SketchEditor {
             }
             return true;
         }
+        // (A second Escape forgets it: live2 hm1220-zreach pt2-in, pt3-r9: a Line start 7 or 3 px off level with it,
+        // 10 or 9 px away, after Escape twice and `l`, aligns with nothing.)
+        self.last_line_end = None;
         let had_box = self.otf.take().is_some();
         if self.offset_pending.take().is_some() {
             self.selection.clear();
@@ -2511,11 +2514,11 @@ impl SketchEditor {
         (self.came_from.clone(), self.veered_from.clone())
     }
 
-    /// The lines under the pointer at `at` as Line started whose perpendicular reach its first move, to `p`, stays in,
-    /// heading within [`CAME_FROM_MAX_DEG`] of the line (live2 hm1217-preach s6-s12: off the line's end in two moves, the
-    /// first 11 to 22 px beside it, 22 deg off it at most; sktools-trimdrag s87: one move 29 px off it, sktools-fillet
-    /// s67: 25 px past its end, sk553-trim-drag-slow-fit s25: a walk 38 deg off it, Vertical), and those it headed
-    /// farther off (live2 hm1219-p26h: 26 deg, Vertical though started within the usual reach).
+    /// The lines under the pointer at `at` as Line started that its first move, to `p`, keeps lit, heading within
+    /// [`CAME_FROM_MAX_DEG`] of the line (live2 hm1217-preach s6-s12: walked off the line's end 22 deg off it at most;
+    /// hm1220-zreach start3-18, start2-30: one move 9 or 15 px off it, then on to the start, Vertical; sktools-trimdrag
+    /// s87: one move 29 px off it; sk553-trim-drag-slow-fit s25: a walk 38 deg off it, Vertical), and the others (live2
+    /// hm1219-p26h: 26 deg off; start3-18: 18 px under it; Vertical though started within the usual reach).
     fn lines_left(&self, sk: &Sketch, at: DVec2, p: DVec2) -> (Vec<EntityId>, Vec<EntityId>) {
         let m = self.screen_metric().unwrap_or(noshape_sketch::ScreenMetric(glam::DMat2::IDENTITY));
         let (mut came, mut veered) = (Vec::new(), Vec::new());
@@ -2528,10 +2531,10 @@ impl SketchEditor {
                 veered.push(e.id);
                 continue;
             }
-            let along = (p - a).dot(b - a) / (b - a).length_squared();
-            let reach = if (0.0..=1.0).contains(&along) { noshape_sketch::inference::PERPENDICULAR_BESIDE_REACH_PX } else { noshape_sketch::inference::PERPENDICULAR_LINE_REACH_PX };
-            if m.len(p - m.closest_on_segment(a, b, p)) <= self.world_per_px * reach {
+            if m.len(p - m.closest_on_segment(a, b, p)) <= self.world_per_px * CURVE_REACH_PX {
                 came.push(e.id);
+            } else {
+                veered.push(e.id);
             }
         }
         (came, veered)
@@ -26238,8 +26241,8 @@ mod tests {
     }
 
     /// Live2 hm1217-preach s6-s12 (Show constraints on, n): after a line (0, 0)-(40, 0) ends at (40, 0), a Line started
-    /// straight from there 6 to 12 mm below it, at x 10, in two moves (the first halfway), and ended above it is
-    /// PERPENDICULAR to it; with a rest at (10, -25) first (s10-hov), 10 mm below is VERTICAL.
+    /// straight from there 6 to 12 mm below it, at x 10, walked in 10 px steps, and ended above it is PERPENDICULAR to it;
+    /// with a rest at (10, -25) first (s10-hov), 10 mm below is VERTICAL.
     #[test]
     fn a_line_started_straight_from_a_line_is_perpendicular_to_it_up_to_12_mm_off() {
         let px = 0.275365e-3;
@@ -26255,13 +26258,88 @@ mod tests {
                 ed.pointer_move(&mut d, mm(10.0, -25.0), false, false);
             }
             let before = d.sketch.constraints().count();
-            ed.pointer_move(&mut d, ed.cursor.unwrap_or(mm(40.0, 0.0)).lerp(mm(10.19, -s), 0.5), false, false);
+            let from = ed.cursor.unwrap_or(mm(40.0, 0.0));
+            walk(&mut ed, &mut d, from, mm(10.19, -s));
             click(&mut ed, &mut d, mm(10.19, -s));
             click(&mut ed, &mut d, mm(10.0, 10.0));
             let kinds: Vec<_> = d.sketch.constraints().skip(before).map(|c| c.kind.clone()).collect();
             let perp = kinds.iter().any(|k| matches!(k, ConstraintKind::Perpendicular { .. }));
             let vertical = kinds.iter().any(|k| matches!(k, ConstraintKind::Vertical { .. }));
             assert_eq!((perp, vertical), (perpendicular, !perpendicular), "s {s}, rest {rest}: {kinds:?}");
+        }
+    }
+
+    /// Live2 ev1213-sketch-line-start-3-off-line-end: one Escape after a line and `l`, a start 3 mm off its end, 2 mm off
+    /// level, takes HORIZONTAL with it; hm1220-zreach-pt3-r9 (3.632 px/mm): after Escape twice, a start 9 px off it, 2.85
+    /// px off level, aligns with nothing.
+    #[test]
+    fn a_line_start_aligns_with_the_last_lines_end_after_one_escape_not_two() {
+        let wpp = 1e-3 / 3.632;
+        let px = |x: f64, y: f64| v(x * wpp, y * wpp);
+        for (escapes, aligned) in [(1, true), (2, false)] {
+            let (mut ed, mut d) = editor(Tool::Line);
+            ed.world_per_px = wpp;
+            ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+            click(&mut ed, &mut d, px(145.2, 72.6));
+            click(&mut ed, &mut d, px(217.8, 108.9));
+            for _ in 0..escapes {
+                ed.cancel();
+            }
+            ed.set_tool(Tool::Line);
+            let before = d.sketch.constraints().count();
+            click(&mut ed, &mut d, px(226.34, 106.05));
+            click(&mut ed, &mut d, px(286.34, 196.05));
+            let kinds: Vec<_> = d.sketch.constraints().skip(before).map(|c| c.kind.clone()).collect();
+            let level = kinds.iter().any(|k| matches!(k, ConstraintKind::Horizontal { b: Some(_), .. }));
+            assert_eq!(level, aligned, "{escapes} escapes: {kinds:?}");
+        }
+    }
+
+    /// The pointer walked from `a` to `b` in steps of 10 px at most, as the replay walks a live move (`b` not reached).
+    fn walk(ed: &mut SketchEditor, d: &mut SketchData, a: DVec2, b: DVec2) {
+        let n = ((b - a).length() / ed.world_per_px / 10.0).ceil().max(1.0) as u32;
+        for k in 1..n {
+            ed.pointer_move(d, a.lerp(b, f64::from(k) / f64::from(n)), false, false);
+        }
+    }
+
+    /// Live2 hm1220-zreach (3.632 px/mm, alike at 4x in, 4x out and three window sizes): after a line (0, 0)-(60, 0),
+    /// Escape twice and `l` with the pointer on its end, a walk straight to a start 36 or 53 px under it, 18 deg off it,
+    /// starts a line ended above it PERPENDICULAR to it (preach-36, preach-53); one move to 9 or 15 px under it on the
+    /// way, then on to the start 18 or 30 px under it, VERTICAL (start3-18, start2-30); a jump 100 px under its middle,
+    /// then up to 26 px under it, VERTICAL too (start-out).
+    #[test]
+    fn a_line_walked_off_a_line_is_perpendicular_to_it_53_px_off_but_not_after_a_move_off_it() {
+        let wpp = 1e-3 / 3.632;
+        let px = |x: f64, y: f64| v(x * wpp, -y * wpp);
+        for (stop, start, perpendicular) in [
+            (None, (108.9, 36.3), true),
+            (None, (59.53, 52.63), true),
+            (Some((193.07, 9.0)), (168.35, 18.0), false),
+            (Some((176.59, 15.0)), (135.38, 30.0), false),
+            (Some((108.9, 100.0)), (108.9, 26.0), false),
+        ] {
+            let (mut ed, mut d) = editor(Tool::Line);
+            ed.world_per_px = wpp;
+            ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+            click(&mut ed, &mut d, px(0.0, 0.0));
+            click(&mut ed, &mut d, px(217.8, 0.0));
+            ed.cancel();
+            ed.cancel();
+            ed.set_tool(Tool::Line);
+            let before = d.sketch.constraints().count();
+            let mut from = px(217.8, 0.0);
+            if let Some((x, y)) = stop {
+                from = px(x, y);
+                ed.pointer_move(&mut d, from, false, false);
+            }
+            walk(&mut ed, &mut d, from, px(start.0, start.1));
+            click(&mut ed, &mut d, px(start.0, start.1));
+            click(&mut ed, &mut d, px(start.0, -36.3));
+            let kinds: Vec<_> = d.sketch.constraints().skip(before).map(|c| c.kind.clone()).collect();
+            let perp = kinds.iter().any(|k| matches!(k, ConstraintKind::Perpendicular { .. }));
+            let vertical = kinds.iter().any(|k| matches!(k, ConstraintKind::Vertical { .. }));
+            assert_eq!((perp, vertical), (perpendicular, !perpendicular), "{stop:?} {start:?}: {kinds:?}");
         }
     }
 

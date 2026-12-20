@@ -340,9 +340,9 @@ const SNAP_RADIUS_PX: f64 = 7.5;
 pub const PERPENDICULAR_LINE_REACH_PX: f64 = 20.2;
 pub const PERPENDICULAR_BESIDE_REACH_PX: f64 = 24.1;
 const PERPENDICULAR_MID_REACH_PX: f64 = 30.0;
-/// The reach of a line the pointer came straight from ([`InferenceContext::came_from`]): live2 hm1217-preach s12 is
-/// Perpendicular 43.6 px off; nothing farther is recorded.
-const PERPENDICULAR_CAME_FROM_REACH_PX: f64 = 44.0;
+/// The reach of a line the pointer came straight from ([`InferenceContext::came_from`]): live2 hm1220-zreach preach-53
+/// is Perpendicular 52.6 px off at every zoom and window size; nothing farther is recorded.
+const PERPENDICULAR_CAME_FROM_REACH_PX: f64 = 54.0;
 /// How far outside a circle's rim a line may pass to take TANGENT to it unwoken, on screen (live2
 /// ev1213-sketch-near-tangent-line-without-hover: 0.3 mm, 1 px, out takes it; -line-45deg-{1,2}mm-outside-tangency-no-hover:
 /// 3.6 px doesn't).
@@ -709,8 +709,11 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                     if squared && !starts_on(w) && !(square_view && seen(to_segment) / px <= reach) {
                         return false;
                     }
-                    let reach = if ctx.veered_from.contains(&w) && !starts_on(w) { 0.0 } else { reach };
-                    seen(to_segment) / px <= reach || seen(mid) / px <= PERPENDICULAR_MID_REACH_PX || (ctx.came_from.contains(&w) && seen(to_segment) / px <= PERPENDICULAR_CAME_FROM_REACH_PX)
+                    // (A line the pointer veered off has no midpoint reach either: live2 hm1220-zreach start-out, a jump
+                    // 100 px under its middle, then up to 26 px under it, Vertical.)
+                    let veered = ctx.veered_from.contains(&w) && !starts_on(w);
+                    let (reach, mid_reach) = if veered { (0.0, 0.0) } else { (reach, PERPENDICULAR_MID_REACH_PX) };
+                    seen(to_segment) / px <= reach || seen(mid) / px <= mid_reach || (ctx.came_from.contains(&w) && seen(to_segment) / px <= PERPENDICULAR_CAME_FROM_REACH_PX)
                 })
             };
             let line_kind = |horizontal: bool| match square_near(horizontal) {
