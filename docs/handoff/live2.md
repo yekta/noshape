@@ -22,15 +22,13 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   not repeatable, left out) and hm1219-unwake QUEUED 8df3d93168 (c348; skasm k5 s559: walk-off wake survives plain/Shift start click, not Esc+undo+new l).
   qa told directly; skasm/psui via lead (>200k). unwake LANDED f126859d0b; unwake2 QUEUED dc51644c37 (c348 gen2.py/put2.py, 18 takes: only a Line
   tool end clears a wake (Esc, mod+z, tool switch); chains/clicks don't). skasm + qa told 11:3x.
-- NOW 12-20 03:3x: ZOOM-REACH (lead): are live's reaches constant in px across zoom and window size? c364/gen.py: 8 seeds, every sketch point as
-  {"sketch_point":[0,0],"dpx"} (base o (1082.5,519), 3.63 px/mm), wheel at the Origin after n (24 ticks = 4x, 1.0594/tick, origin fixed: hm1220-zoomcal).
-  48 takes fit/in/out x t1 L2 / t2 L4 RUNNING (units l24-pp-z2/z4, c364/z-*.txt). Read: c363/rd.py <names> (final constraints; ev1215 mid seeds
-  have no txread: read their end y like the ev1215 abouts). FIT CHECK (03:3x): line probe OK (6 px COINCIDENT on line 1, 9 px nothing);
-  point probe 7,7 px off line 1's end (y 0) took the Origin's H band instead: REDO on a line end off every axis level (e.g. L1b (40,20)-(60,30) mm);
-  start-in 20 px VERTICAL (approach from below = heading 90, which cancels start reach per the 12-20 ruling): REDO with the pointer coming from
-  line 1 (narrow-p26 style, heading < 24 deg); wake-in w66 NOT woken at fit (narrow-w66 woke, same px; the only change: a cam.js read after n):
-  retake w66 without the read to tell flaky from the read. Then window sizes at fit (bin/setwin.mjs <lane> w h; lanes 1919x1079, restore),
-  land, results to skasm + psui, one line to lead. (12-20 earlier: sktools4 3847f84fdd; cornerturn etc. f76cdbe5e2.)
+- NOW 12-20 06:0x: ZOOM-REACH (lead). Seeds: c364/gen.py, c365/gen2-5.py; every sketch point = {"sketch_point":[0,0],"dpx"} (o (1082.5,519),
+  3.63 px/mm), wheel at the Origin after n (24 ticks = 4x). Read: python3 c365/zr.py <names> (zoom ex + constraints; mid: end y vs L2 start).
+  RESULT so far (t1=t2, fit/4x in/4x out + windows 1440x900, 1280x720 at fit, all identical in px): line reach 6 px hit / 9 px miss; midpoint
+  walk-on 2 px wakes / 4 px doesn't; point reach off a free line end: (6,6) 8.5 px HIT, 6 px HIT, (8.5,2.8) 9.0 px MISS, (7,7) 9.9 px MISS
+  (a ~8.5-9 px circle, not our +-8 square); wake 50 px wakes, 66/70 px don't; start reach never fired in Top (18-50 px at 20 deg, 20/26 px
+  from below: all VERTICAL). RUNNING: units l24-pp-v2/v4 (pt3/start3/wake-50 at both windows + w1440-mid-in--t2 retake), then l24-pp-p2/p4
+  (preach-s10 style 36/53 px, c365/gen5.py, zooms + windows; scripts restore 1919x1079). Then: put.json, land, skasm + psui, one line to lead.
 - DONE 12-19 07:1x (lead: hm1219-sktools, user sketching): 16 takes trim/trimdrag/extend/extend2/extend3/fillet/offset/mirror t1/t2 QUEUED 102d9e5a (t1=t2;
   c346 gensk/genb/genc.py, sumsk.py (geometry from skall: state.sketch lags one action), put.py). Extend = 2 clicks (pick, then the end moves to the 2nd click's
   projection; snaps + COINCIDENT on a curve). Drag-trim trims all crossed. Fillet: corner lights 7-10 px; LENGTH dim on a filleted side -> DISTANCE. Offset 5 mm below, no flip.
