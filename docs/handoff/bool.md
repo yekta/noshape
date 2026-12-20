@@ -29,6 +29,11 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-20 01:5x UT
   to 19). The "tangent edge whose two corners are one" rule skipped it for v2's split. Change: that rule also takes an
   edge that is its split corner's e1 (no fan/rim/at_vertex, no vsplit2), ends within 10 tol, the split vertex kept.
   Probe prints XQ under X_QD (remove before landing); run: rb.sh bash .qd.sh 26e07a19ca0a7133 (target-fp).
+  RESULT (02:1x, uncommitted in bool-fast26): edge 1 taken; quadrics now stops at edge 25 (torus 5 / plane 22, tangent
+  arc at z 18, "no intersection of two offsets through an edge's ends"): its end v23 (20, -38, 18) is a split corner
+  (vsplit 4) whose first corner pts[23] = (7.79, -39, 18), 12 mm off, z not offset; second(25, 23) = -1 so A takes that
+  first corner; the candidate circle (z 19) passes B (2, -20, 19). NEXT: print splits[4] (kind: rim/fan/one-tangent,
+  e1/e2/w1/w2, pb) and see why v23's first corner lies on y -39; likely a rim split whose e2 should be edge 25.
 - Cause notes (26e07a19): the band is one 2e-5 (slab fuses keep the Boolean's one band; torus slabs and the faces
   sharing the part's fillet edges have 1e-5). Cause 1: ring slab's bore 10 um off a torus slab's corner edge (point
   taken In). Cause 2 (from cause 1's first fix): 41.7 um corner slivers' caps 19.5 um off a cylinder slab's cap edge
