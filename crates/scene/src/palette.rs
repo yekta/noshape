@@ -13,6 +13,9 @@ pub mod viewport {
     pub const INACTIVE: u32 = 0x999999;
     /// Pre-highlight (`PRE_HIGHLIGHT_COLOR_BORDER`).
     pub const PREHIGHLIGHT: u32 = 0xffc685;
+    /// The middle of Trim's hovered piece, the same over a black or a blue curve (live hm1219-sktools-trim
+    /// hov-H1-mid, hov-V2-mid: (214-217,185-189,143-151) between #ffc685 edges).
+    pub const TRIM_SPAN_CORE: u32 = 0xd7bb94;
     /// A part a feature removes, outlined over its preview's ghost (live
     /// 10-27 Delete part: its silhouette, 2 px, at any slider position).
     pub const REMOVED_OUTLINE: u32 = 0xffc04c;

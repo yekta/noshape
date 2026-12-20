@@ -10391,10 +10391,11 @@ impl SketchEditor {
             let period = b - a;
             let at = |t: f64| curve.point(if curve.is_periodic() && t > b { t - period } else { t });
             let pts: Vec<DVec2> = (0..=n).map(|i| at(t0 + (t1 - t0) * i as f64 / n as f64)).collect();
-            // The piece the hover orange, 5 px, its end dots orange (live sketch-edit-feel-1122 S4: lit like any hovered
-            // curve; live2 sktools-1118's rgb(214, 189, 149) was the curve showing through the band's middle).
+            // The piece a 5 px hover-orange band with a 2 px greyer core, its end dots orange (live hm1219-sktools-trim:
+            // the core is one colour over a black or a blue curve, so it isn't the curve showing through).
             let color = crate::palette::rgb8(crate::palette::viewport::PREHIGHLIGHT);
-            wide.push((pts, color, 5.0));
+            wide.push((pts.clone(), color, 5.0));
+            wide.push((pts, crate::palette::rgb8(crate::palette::viewport::TRIM_SPAN_CORE), 2.0));
             for q in [at(t0), at(t1)] {
                 points.points.push(PointSprite { position: w(q), color, pick_id: 0, size: 9.0, style: on_top, _pad: 0 });
             }
@@ -25578,7 +25579,8 @@ mod tests {
     }
 
     /// Live sketch-edit-feel-1122 S4 (trim-hover-upper-arc.png): Trim's hovered piece of a circle (its upper arc between
-    /// the line's crossings) is lit like any hovered curve: the hover orange, 5 px, with an orange dot at each crossing.
+    /// the line's crossings) is lit like any hovered curve: the hover orange, 5 px, with an orange dot at each crossing;
+    /// its middle 2 px a greyer orange (live hm1219-sktools-trim).
     #[test]
     fn trims_hovered_piece_is_the_hover_orange_with_a_dot_at_each_crossing() {
         let (mut ed, mut data) = editor(Tool::Trim);
@@ -25591,6 +25593,10 @@ mod tests {
         let orange = crate::palette::rgb8(crate::palette::viewport::PREHIGHLIGHT);
         let band: Vec<&LineSegment> = lines.segments.iter().filter(|g| g.color == orange && g.width == 5.0).collect();
         assert!(band.len() > 10 && band.iter().all(|g| g.a[1].min(g.b[1]) > -1e-6), "the upper arc's band: {} segments", band.len());
+        let core_color = crate::palette::rgb8(crate::palette::viewport::TRIM_SPAN_CORE);
+        let core = lines.segments.iter().position(|g| g.color == core_color && g.width == 2.0).expect("a core along the band");
+        let first_band = lines.segments.iter().position(|g| g.color == orange && g.width == 5.0).unwrap();
+        assert!(core > first_band, "the core drawn over the band");
         let x = 27.0_f64.sqrt();
         let dots: Vec<[f32; 3]> = points.points.iter().filter(|p| p.color == orange).map(|p| p.position).collect();
         assert_eq!(dots.len(), 2, "{dots:?}");
