@@ -33,12 +33,16 @@ REPLAY = ("bool-corpus corpus2 corpus3 corpus4 corpus5 corpus6 direct-corpus sh-
           "k10-25 k10-25-12 k25-15 k25-25 k25-71-12 cf-spur-gear gears gpf gamma-b1 doc1204").split()
 VS_OCCT = {"parity56", "doc1204"}
 # Corpora whose cases take many GB (the memory budget is 16 GB a process, as whyall.sh's): Shell's slab fuses and the
-# gears in a pool of two; the knurls, whose OCCT cuts reached 35-40 GB a process, one at a time, each with 36 GB free
+# gears in a pool of two; the knurls one at a time, each with its measured peak's memory free and room to spare: kall,
+# whose OCCT cuts reached 35-50 GB a process, 36 GB (a host under 48 GB leaves it out); the others peaked at 2.0 GB
+# (vibe2 12-1x, the knurl group alone), 8 GB (lead 12-20)
 # (vibe4's earlyoom ends the largest process when memory runs low: eight heavy shards at once lost their results);
 # a case a shard (kall's 324c79d1 alone took 49.5 GB).
 # A shard ended without its results runs again alone after the rest.
 HEAVY = {"shfall", "cf-spur-gear", "gears", "gpf"}
 SOLO = {"kall", "k10-25", "k10-25-12", "k25-15", "k25-25", "k25-71-12"}
+KNURL_NEED_GB = {"kall": 36}
+KNURL_NEED_DEFAULT_GB = 8
 HEAVY_AT_ONCE = 2
 # The replay's groups, each its own slot ticket (lead 12-10: none over 90 min, so others' runs go between; 4 jobs on
 # vibe2 12-09: bool 17 min, parity 20, heavy 3 a side). A case's group by its corpora: the knurls, the heavy ones,
@@ -209,7 +213,8 @@ def replay_tasks(role, out, kbin, jobs, okey, only=None):
             env = {"NOSHAPE_BOOL_CORPUS": sd, "NOSHAPE_BREP_WHY": "", "NOSHAPE_BOOLEAN_MEMORY_MB": "16000", "NOSHAPE_BREP_OCCT_CACHE": occt}
             if vs:
                 env["NOSHAPE_BREP_VS_OCCT"] = "1"
-            tasks.append({"role": role, "kind": "replay", "id": os.path.basename(sd), "weight": w, "env": env, "heavy": heavy,
+            need = max((KNURL_NEED_GB.get(c, KNURL_NEED_DEFAULT_GB) for x in members for c in x["corpora"] if c in SOLO), default=None)
+            tasks.append({"role": role, "kind": "replay", "id": os.path.basename(sd), "weight": w, "env": env, "heavy": heavy, "need": need,
                           "cmd": [kbin, "brep_replay::brep_corpus_replay", "--exact", "--ignored", "--nocapture", "--test-threads=1"],
                           "cases": {x["name"]: x["key"] for x in members}})
     return tasks, cases
@@ -394,7 +399,7 @@ def available_gb():
 
 
 def run_task(t, out, threads):
-    """Runs one shard once the host has memory free for it (a knurl's 36 GB, another heavy one 16 GB, its budget,
+    """Runs one shard once the host has memory free for it (a knurl's, KNURL_NEED_GB, another heavy one 16 GB, its budget,
     another 4 GB; on a smaller host 30 % of it at most), waiting at most 10 minutes; its peak memory and exit kept."""
     log = os.path.join(out, t["role"], "logs", f"{t['kind']}-{t['id']}.log")
     tmp = os.path.join(out, t["role"], "tmp", f"{t['kind']}-{t['id']}")
@@ -404,7 +409,7 @@ def run_task(t, out, threads):
     # the verdict.)
     env = dict(os.environ, RAYON_NUM_THREADS=str(threads), TMPDIR=tmp, NOSHAPE_TOLERANCE_RETRY_LOG="1", **t["env"])
     # (On a smaller host (vibe5: 29 GB) a share of it; never more than 10 minutes' wait.)
-    need = min({"solo": 36, "heavy": 16}.get(t.get("heavy") or "", 4), 0.3 * total_gb())
+    need = min(t.get("need") or {"solo": 36, "heavy": 16}.get(t.get("heavy") or "", 4), 0.3 * total_gb())
     waited = time.time()
     while available_gb() < need and time.time() - waited < 600:
         time.sleep(5)
@@ -787,11 +792,11 @@ def main():
     a.out = os.path.abspath(a.out) if a.out else a.out
     if a.corpora:
         REPLAY[:] = a.corpora.split(",")
-    # (A host without the memory a knurl's OCCT cut takes (35-50 GB a process; vibe5 has 29): the knurls left out,
-    # said so in the verdict.)
-    small = total_gb() < 48
+    # (A host without the memory kall's OCCT cuts take (35-50 GB a process; vibe2 has 32): kall left out, said so in
+    # the verdict; the other knurls run.)
+    small = total_gb() < 48 and any(c in KNURL_NEED_GB for c in REPLAY)
     if small:
-        REPLAY[:] = [c for c in REPLAY if c not in SOLO]
+        REPLAY[:] = [c for c in REPLAY if c not in KNURL_NEED_GB]
     if a.cmd == "fp":
         print(json.dumps(fingerprints()))
         return
@@ -995,7 +1000,7 @@ def main():
         for l in info:
             print(l)
         if small:
-            why.append(f"the knurls ({', '.join(sorted(SOLO))}) not run: this host has {total_gb():.0f} GB, a knurl's OCCT cut takes 35-50")
+            why.append(f"kall's knurls not run: this host has {total_gb():.0f} GB, their OCCT cuts take 35-50")
             verdict = "CHECK" if verdict == "PASS" else verdict
         print(f"VERDICT {verdict}" + (f": {'; '.join(why)}" if why else ""))
 
