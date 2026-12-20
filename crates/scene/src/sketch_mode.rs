@@ -816,7 +816,7 @@ pub enum PickList {
 }
 
 /// The click a box selection just made do nothing (live2 hm1219-boxclick2, t1 = t2): any click after a small box (both
-/// sides under [`SMALL_BOX_PX`]). After a bigger window box a click on something selected keeps it (14 of 20 takes:
+/// sides under [`SMALL_BOX_PX`]). After a bigger window box (or a glyph's drag) a click on something selected keeps it (14 of 20 takes:
 /// boxclick, pointpick, pointpick-glyph, boxhist pp1/pp2), an empty click clears. After a bigger crossing box an empty
 /// click drops only what the box added (boxhist n0/p7 keep, n1/n2 clear).
 #[derive(Clone, Debug, PartialEq)]
@@ -7826,7 +7826,12 @@ impl SketchEditor {
             // Live2 glyph-select: one glyph at a time, a click (Shift too) on another replaces it and drops the selected
             // curves and points, and a selected plane (live2 hm1219-pointpick-glyph s126, t1 = t2); Shift+click on the
             // selected one deselects it.
-            Some(DragState::Glyph { moved: true, .. }) => EditOutcome::changed(),
+            Some(DragState::Glyph { moved: true, .. }) => {
+                // As after a window box, the next click on something selected keeps it (live2 hm1219-pointpick-glyph
+                // s425-s431, t1 = t2: a glyph dragged, then the selected Front plane clicked stays).
+                self.after_box = Some(BoxClick::Window);
+                EditOutcome::changed()
+            }
             Some(DragState::Glyph { constraint, entity, .. }) if self.show_constraints && self.constraint_glyphs(data).iter().any(|g| g.constraint == constraint && g.entity == entity && g.inert) => EditOutcome::none(),
             Some(DragState::Glyph { constraint, additive, .. }) => {
                 if additive && self.selected_constraints.contains(&constraint) {
@@ -20236,6 +20241,13 @@ mod tests {
             click(&mut ed, &mut d, q);
             assert_eq!(ed.model_selection, want, "{n}");
         }
+        // The same after a constraint glyph's drag (s425 pressed on a tile).
+        ed.model_selection = front.clone();
+        ed.drag = Some(DragState::Glyph { constraint: ConstraintId(0), entity: EntityId(0), start: q, orig: q, moved: true, additive: false });
+        ed.tool_up(&mut d, q);
+        ed.model_press = Some(front[0].clone());
+        click(&mut ed, &mut d, q);
+        assert_eq!(ed.model_selection, front, "kept after a glyph drag");
     }
 
     /// Live2 hm1219-boxhist (t1 = t2): after a ±30 px crossing box an empty click keeps a point selected before the box
