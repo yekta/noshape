@@ -156,6 +156,24 @@ fn offset_and_slabs_agree() {
 
 /// QA3 case A: a Ø10 hole 3 mm from the front of a 12 mm plate, shelled
 /// 2.5 mm from the top: the hole's wall merges with the front wall.
+/// A removed face with less than a wall's depth behind it still opens when another removed face does (shell corpus
+/// 1b21da33, live 49 faces, 18598.695 mm³): a 1 mm tray whose +y wall a 30° slope cuts down to a 0.577 mm step, the
+/// step and the slope removed, 1 mm in. Live's cavity runs on past the step's plane up to the slope: the lip between
+/// the floor's offset and the slope (1 x 0.577 mm, 58 mm long between the end walls) goes.
+#[test]
+fn shell_opens_a_shallow_removed_face_beside_another() {
+    let tray = cut(&bx([0.0, 0.0, -20.0], [60.0, 42.0, 0.0]), &bx([1.0, 1.0, -19.0], [59.0, 39.0, 1.0])).unwrap().shape;
+    let k = 1.0 / 3f64.sqrt();
+    let above = bx([-1.0, -100.0, 0.0], [61.0, 100.0, 100.0]).transformed(&Transform::Rotate { origin: DVec3::ZERO, axis: DVec3::X, angle: -std::f64::consts::FRAC_PI_6 }).unwrap();
+    let part = cut(&tray, &above.translated(DVec3::new(0.0, 39.0, -19.0 + k)).unwrap()).unwrap().shape;
+    let along = |f: &Shape, n: DVec3| f.normal_at_point(f.centroid().unwrap()).is_ok_and(|m| m.dot(n) > 1.0 - 1e-9);
+    let rm: Vec<Shape> = part.faces().into_iter().filter(|f| along(f, DVec3::new(0.0, 0.5, 0.5 * 3f64.sqrt())) || along(f, -DVec3::Y) && f.centroid().unwrap().z < -18.0).collect();
+    assert_eq!(rm.len(), 2);
+    let r = shell_solid(&part, &rm, 1.0, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
+    let lip = 0.5 * k * 1.0 * 58.0;
+    assert!((vol(&part) - vol(&r) - lip).abs() < 1e-3, "{} taken, the lip {lip}", vol(&part) - vol(&r));
+}
+
 #[test]
 fn shell_walls_that_overlap() {
     let s = cut(&bx([0.0; 3], [100.0, 40.0, 12.0]), &cyl_z(50.0, 8.0, -1.0, 5.0, 14.0)).unwrap().shape;
