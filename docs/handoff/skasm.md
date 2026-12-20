@@ -38,6 +38,13 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   chaincorner f4. P26-FAR: d26h and d30h (26 and 30 px out, 26 deg) give VERTICAL, which we already match. p26h (23.7
   px, inside the 24.1 px start reach) gives VERTICAL in live, PERP in ours. Ask the lead whether a heading over 24 deg
   should cancel start reach (the lead said to wait for this capture).
+  LEAD RULING: yes. A heading past CAME_FROM_MAX_DEG (24 deg) off the line the tool started on cancels start reach
+  (square_near's `seen(to_segment) / px <= reach`) for that line. Pass the refused lines through the inference context,
+  e.g. lines_left's on-but-heading-off lines. First check te150-trim-middle's heading is under 24 deg (it gave PERP at
+  24.0 px). Checks: P26-FAR (p26h, d26h, d30h) and CORNER-TURNED (f76cdbe5e2). Fit both in one commit, then do the
+  sktools4 rows (3847f84fdd), then the sktools3 rows.
+- DONE: 401e96b4 and 77655913 landed. qa's reruns on green e10b033831: trim 2/2; chain 35/40 (misses f4 s30, p26 s25,
+  splhandle s103).
 - Lead (22:3x): no fit for f4's turned rule or p26 until live2's CORNER-TURNED and P26-FAR captures (after sktools4).
 - splhandle s103 (qa, green): the unselected tip dropped at (19,9) gets VERTICAL with its own spline end (20,0); live
   adds nothing. The rule is in point_drop_target (arc_end/handle-tip): fit its reach.
