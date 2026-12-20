@@ -340,3 +340,6 @@ Lead order 00:3x: don't wait. Use the UI or REST GET/POST (no FS) and ping every
   skasm: only the s47 tie, already answered 12-15 (8cee04a57c); core: nothing. REQUESTS.md: 9 rows closed, no open live rows left.
   START-VIEW-SCALE (b) = first-studio-1218 (psui asked the lead to close it).
 
+- DONE 12-19 01h (lead: user areas): hm1219-dimdraw QUEUED 53c5252f, hm1219-hooksnap QUEUED 736da602, hm1219-dimdraw2 QUEUED 90150a70
+  (c342 gen.py/gen2.py/sum.py/pix.py, c343 gen/sum; circle = DIAMETER, menu has no r/d switch; arc length = end,end,arc; arc+endpoint error;
+  hooksnap setup snapped (eye r 5.232, slot r10, points onto the cap); drags k-n started off the snapped points). skasm + qa told, psui via lead.

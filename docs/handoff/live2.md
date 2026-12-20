@@ -22,6 +22,13 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   not repeatable, left out) and hm1219-unwake QUEUED 8df3d93168 (c348; skasm k5 s559: walk-off wake survives plain/Shift start click, not Esc+undo+new l).
   qa told directly; skasm/psui via lead (>200k). unwake LANDED f126859d0b; unwake2 QUEUED dc51644c37 (c348 gen2.py/put2.py, 18 takes: only a Line
   tool end clears a wake (Esc, mod+z, tool switch); chains/clicks don't). skasm + qa told 11:3x.
+- NOW 12-20 10:1x: NORMAL2 (lead relay 10:0x, for skasm via lead) RUNNING: units l24-pp-n2 (L2, c370/q-2.txt, t1) + l24-pp-n4 (L4, q-4.txt, t2),
+  14 takes hm1220-normal2-{a-shift,a-off,b45,c-r12,d-rev,d-fixend,e-fixc}; seeds c370/gen.py (base = hm1220-normalvar-a: line (0,0)-(10,5),
+  circle c(25,0) r6, Normal picks line middle then circle top; skall before/after each pick). a-shift: centre Shift-clicked (does Shift
+  drop HORIZONTAL?); a-off: centre (25,-3); b45: line to (8,8); c-r12; d-rev: line drawn (10,5)->(0,0) (end held); d-fixend: + Fix on
+  the end (both held); e-fixc: + Fix on the circle centre. Read: python3 c366/cp.py <names> (or skall per pick in the jsonl): which entity
+  moves and by what rule (min move? rotate about held point?). Ref normalvar-a: end (10.188,5.094)->(10.790,0), centre 25.058->21.812.
+  Then mkput (pattern c366/mkput.py), put.py, land, report to the lead (skasm via lead), handoff.
 - DONE 12-20 10:2x: FEATURE-DIALOG-FEEL (lead, for psui) + psui BLUE-FRAME size QUEUED 6aad456c (34 takes, t1=t2; Extrude/Fillet are
   L4-only). c368: gen.py (seeds), js/tls-<Field>.js + tlr.js (rAF timeline: field value, draws, keys/pointer, hover ids, focus),
   an.py (per-event first draw), mkput.py; probe*.py found the Fillet radius handle (Front view, the mark under the edge's middle).
@@ -43,9 +50,6 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   midpoint walk-on 2 wakes/4 not; point reach off a free end ~8.5-9 px circle (6 and (6,6)=8.5 hit; 9.0 and (7,7)=9.9 miss; ours +-8 square);
   wake: see 12-20 08:5x correction; start: one straight move from line 1's end -> PERP at 36 and 53 px (past our 44), a halfway stop -> VERTICAL
   even at 18 px; Show constraints doesn't decide. psui told; skasm (231k) via lead. Queue empty.
-- DONE 12-19 01h (lead: user areas): hm1219-dimdraw QUEUED 53c5252f, hm1219-hooksnap QUEUED 736da602, hm1219-dimdraw2 QUEUED 90150a70
-  (c342 gen.py/gen2.py/sum.py/pix.py, c343 gen/sum; circle = DIAMETER, menu has no r/d switch; arc length = end,end,arc; arc+endpoint error;
-  hooksnap setup snapped (eye r 5.232, slot r10, points onto the cap); drags k-n started off the snapped points). skasm + qa told, psui via lead.
 - RECORDER: run.mjs writes <out>/<name>.jsonl per step; SIGTERM -> .partial.json; RESUME_FROM=k reruns setup_steps then >=k; c302/merge.py joins.
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
 - put.py refuses when main's seed differs (PUT_OVERWRITE=1). Chains: wait on count > base (base = count BEFORE the predecessor). Recorder 12-14.1 list.submenu (DECISIONS e67545864e).
