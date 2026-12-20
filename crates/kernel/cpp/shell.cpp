@@ -758,9 +758,8 @@ bool face_has_depth(BRepClass3d_SolidClassifier& in, const TopoDS_Face& f, doubl
   return false;
 }
 
-// The removed faces with nothing a wall's depth behind them. Parasolid keeps such a face as a face when another
-// removed face opens (live shell-hang Shell 5: its first removed face stays as it was) and fails when none opens
-// (live 1794).
+// The removed faces with nothing a wall's depth behind them. Parasolid fails when none opens (live 1794); beside one
+// that opens such a face opens too, the cavity running on to it (shell corpus 1b21da33's lip, live 49 faces).
 std::vector<bool> shallow_openings(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t)
 {
   BRepClass3d_SolidClassifier in(solid);
@@ -14803,11 +14802,6 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
     const std::vector<bool> shallow = shallow_openings(base, removed, thickness);
     if (std::all_of(shallow.begin(), shallow.end(), [](bool b) { return b; }))
       fail_op("shell failed (Parasolid has no cavity to open behind the removed faces: live 1794)");
-    std::vector<TopoDS_Shape> open;
-    for (size_t i = 0; i < removed.size(); ++i)
-      if (!shallow[i])
-        open.push_back(removed[i]);
-    removed = open;
   }
   if (!outward && !removed.empty() && walls_fill_part(base, removed, thickness))
     fail_op("shell failed (the walls fill the part: nothing left to hollow)");
