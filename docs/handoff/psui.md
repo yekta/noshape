@@ -33,22 +33,20 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-20 13:17 UTC
-Landed 12-20: Intersect faces-only 0b4ba5c29a + Fillet seeds 15fb5c693c, glyph-drag click 016d3f45a6, XF-BOX 198fd34a29.
-Queued: psui-int 8faacef1 (with Intersection the sketch hover skips its own curves/regions: intersect s54 hovers the face;
-s54 still adds no 2nd copy: pi175's refusal kept per lead until live2's INTERSECT-TWICE). Remove psui-int once landed.
-DONE (lead 10:4x): BLUE-FRAME (`place_frame`, bfsize a/b/d/o0/top match); FEATURE-DIALOG-FEEL (11 hm1220-fdf takes match;
-Fillet radius sticky across sessions already: feature_settings.json).
-sktools3 SHOTS: 73 flagged rows (/root/psui-scratch/sk3flags.txt via flag.py); verdicts /root/psui-scratch/sk3verdicts.md.
-Committed in psui-shots c39d7a0255 (not landed): 3pt arc R on the chord's middle; 3pt circle Ø past the rim along the
-chord; centre rect: no diagonals, values bottom + left; aligned rect: edge length kept during the height, level edge's
-yellow dashes kept at rest; on a curve the Coincident glyph (bare —■— at a midpoint), the #A4B2BA badge only for idle
-CornerRect/CenterRect/Circle. Scene 565 + part-studio-ui 150 (filtered) pass. psui-sk = main + 8faacef1 + this, app build
-on vibex9 running: replay the 10 sktools3 seeds with rp3s.sh, rerun sktcmp + flag.py, then land.sh from psui-shots.
+## STATE 2026-12-20 15:15 UTC
+Landed 12-20: Intersect faces-only 0b4ba5c29a + own-curve skip d5a30fb82e, Fillet seeds 15fb5c693c, glyph-drag click
+016d3f45a6, XF-BOX 198fd34a29. BLUE-FRAME + FEATURE-DIALOG-FEEL done. qa closed s431, s411, transform3; boxhist passes.
+Queued: psui-shots 949d83ce (sktools3 previews: 3pt arc R on the chord's middle, 3pt circle diameter past the rim, centre
+rect values bottom+left with no diagonals, aligned rect edge length kept, Coincident glyph on curves, badge only for idle
+rect/circle, no pointer dot at a 3rd point or a just-finished shape, value text centred 3 px higher). Re-shoot: 65 flags
+(73 before; /root/psui-scratch/sk5flags.txt). Remove psui-shots once landed.
+Queue (lead 15:0x): INTERSECT-TWICE (relay 13:1x: every click adds a copy, undo ends the tool, a selected face is
+intersected as the tool starts; reverse pi175's refusal), EDGE-PIXEL-PICK (relay 13:0x: edge band +-6 px with no tool /
+Fillet / Use; Extrude face field + Intersect take the face under the pixel centre), qa OPEN hovsk3 s354 + slot3 s193,
+FEATURE-LIST-FEEL (relay 14:0x, item 8 corrected), the remaining sktools3 rows. live2 measures SKTOOLS3-READS.
 Open from the shots (sk3verdicts.md): label offset (live ~21 px off a line, ours 14-16), cparc's fixed blue value left of
 the centre (unread), idle pointer dot (conic via search / ellipse after commit), transform arrows (grey outlined shafts,
 rotation arc in the drag), arc3 third-click mark, hovered line 6 px vs 4.
-Lead asks: when live2's EDGE-PIXEL-PICK comes, check the Intersect fix against it.
 SCORE LINE window box (lead 07:0x): first click on a selected item after a +-30 px window box (or a glyph drag) keeps
 it; an empty click clears. Expected misses: boxhist n0 t1/t2, n1 t1/t2, n2 t1, p7 t2 (step 171 is 4/10 in live).
 Replays: run directly on vibex9 over ssh: /root/psui-scratch/rp3.sh (states + dumps) and rp3s.sh (+ a shot per step),
@@ -67,5 +65,5 @@ Open rows: picked-line core blend (live's Extend band shows the line faintly in 
 colours (live core (208,176,144), ours flat (240,192,128)); fillet corner reach 7-10 px; S4 held-start / released-back;
 S5 band width (needs a capture). Compare scripts sktcmp.py / hovcmp.py.
 hovcomb-ps s262 a live seed gap. emptyq5 (low): /root/qa-scratch/suites/emptyq5-psui.txt.
-Worktrees: psui-int (queued 8faacef1), psui-shots (c39d7a0255), psui-sk (replay-only), psui-rr, psui-handoff.
+Worktrees: psui-shots (queued 949d83ce), psui-sk (replay-only), psui-rr, psui-handoff.
 Then: parx 3-app repro, escdist-t2 s23, hm1218-qprobe, tdel-dt-n1, nout, rr12 rev591 s77.
