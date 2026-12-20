@@ -43,6 +43,10 @@ SCORE LINE window box (lead 07:0x): first click on a selected item after a +-30 
 it; an empty click clears. Expected misses: boxhist n0 t1/t2, n1 t1/t2, n2 t1, p7 t2 (step 171 is 4/10 in live).
 Replays: run.py directly on vibex9 (ssh; Xvfb :393; ~/agents/psui-sk/target/release/noshape; NOSHAPE_UIP_LOGS=1
 NOSHAPE_UIP_DUMP=1 for per-step dumps in <out>/<name>.json.stderr). uip-some.sh via rb.sh gave "no recording" today.
+NEXT (lead 10:4x): live2's FEATURE-DIALOG-FEEL + BLUE-FRAME size (6aad456c) in /root/lead-scratch/relay/live2-c153-0750.md
+under "10:4x live2 -> psui": typing, Enter/Escape, manipulator drags (no snap, unrounded), click toggling; frame = 70% of
+the canvas height, 16:9, centred on the Origin, fixed at sketch open. Match behaviour, not live's latency (our previews
+stay instant). Then sktools3 shot compares.
 BLUE-FRAME (lead 09:1x: match it): Onshape's canvas outline, 2 px (182,223,246), +-151.7 x +-85.6 mm round the Origin at
 fit, model-fixed, from sketch open to OK (hm1220-blueframe). Size rule asked of live2 (REQUESTS 09:1x); then build it.
 live2 09:0x hover: a point lights and wakes on any pointer event on it (no rest); woken stays at 66-140 px
