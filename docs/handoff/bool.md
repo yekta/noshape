@@ -2,24 +2,33 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-19 20:2x UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-20 01:5x UTC.
 
-## RESUME HERE (12-19 23:2x UTC)
-- GATE RUNNING: bool-clip 8d42f1bc89 (on main 0ad6468ed), unit bool-gate-clip on vibe2, /root/bool-scratch/gate-clip.out
-  ("== GATE DONE rc N"; knurl-only rc 3 = pass; lock 22:03, built 22:57). gate-v4.sh takes the WORKTREE NAME. Clean ->
-  rebase, land.sh unit bool-land-clip, report, remove bool-clip + its vibe2 copies. clip_behind_openings skips a slab
-  whose tight box in the opening plane's frame is in front of it: 26e07a19's slab tools 36 s -> 0.1 s.
-- NEXT GATE: bool-tor26 3ed63af74b (crates/brep only, on main eefd95b3b7): 26e07a19's 73-slab fuse and the common by
-  ours (fuse 0.6 s vs OCCT's 8 s, common 0.3 vs 1.3 s; Shell 1.35 s with the clip fix, live 14 ms, 27430.013 mm3 38 f
-  as live). Changes: exact ray-torus crossings (free::torus_ray_hits); ray_state_with(edges): a point within the band of
-  a face's trim edge declines to the fallbacks (tangent_side, lies_on, sloped_side, other points), and as the last resort
-  (`beside`) is off that face (main's old rule); lies_on only on a face holding the piece (point in its bound, or point
-  and vertices within the band); an unsplit thin face is its one piece (no "near its face's boundary" decline);
-  other_points builds the piece's outline from its own edges' curves, a seam's both copies. Corpus (vibex9
-  ~/tmp/bool/tor26/cases.txt vs clip/): 125 ok in both identical (volume, faces, path, history); flips only main's walls
-  (11 -> err) and ring (2ada, ae90 -> ok). brep tests ok; kernel release tests: /root/bool-scratch/kt-tor26.out.
-  Gate after bool-clip's (one at a time; brep needs 0 OCCT differences on corpus + parity56), land, report.
-- AFTER tor26 LANDS (lead 23:2x): profile 26e07a19's 1.35 s (live 14 ms), send the lead the top three costs.
+## RESUME HERE (12-20 01:5x UTC)
+- GATE RUNNING: bool-clip 8d42f1bc89, unit bool-gate-clip on vibe2, /root/bool-scratch/gate-clip.out ("== GATE DONE rc
+  N"; knurl-only rc 3 = pass; check the first line's sha). Clean -> rebase, touch -c, g++-13 check (shell.cpp), land.sh
+  unit bool-land-clip, report, remove bool-clip + its vibe2/vibex9 copies. clip_behind_openings skips a slab whose tight
+  box in the opening plane's frame is in front of it: 26e07a19's slab tools 36 s -> 0.1 s.
+- LAND ORDER (lead 12-20 01:2x): bool-clip, bool-tor26, then bool-quad. bool-fast26 DROPPED (nothing to land).
+- NEXT GATE: bool-tor26 3ed63af74b (crates/brep only): 26e07a19's 73-slab fuse and common by ours (Shell 1.35 s with
+  clip, live 14 ms, 27430.013 mm3 38 f as live). Exact ray-torus crossings; ray_state_with(edges) declines a point within
+  the band of a face's trim edge to the fallbacks, `beside` last; lies_on only on a face holding the piece; an unsplit thin
+  face is its one piece; other_points from its own edges' curves, a seam's both copies. Corpus 125 ok identical; brep +
+  kernel release tests ok. Gate after bool-clip's (rebase on main after clip lands), land, report.
+- PROFILE DONE (sent 01:1x; corrected 01:3x): perf on vibex9 (vibe2 has no perf; dwarf chains fail on the test binary:
+  frame-pointer build .proffp.sh in target-fp, fp call graphs; agg.py / callees.py in /root/bool-scratch). Wall: fuse =
+  our Boolean ~460 ms (face-pair stage 335: serial face_pair loop 175, mostly torus pairs; OCCT's sections ahead 108;
+  edges_trial 40), placements 67, rest ~120; common ~100; unify ~70. NOSHAPE_SHELL_DEBUG inflates tools/fuse (per-tool
+  BRepCheck + volume). Probe patch (X_IVP phase timers): /root/bool-scratch/probe-ivp.patch. LATER (lead): face_pair loop
+  in parallel via rayon::in_place_scope, a speed item for every slab-route Boolean, after quadrics.
+- NOW: bool-quad (worktree bool-fast26, branch bool-quad = tor26 + clip cherry-pick ebcc9e009e): quadrics takes
+  26e07a19's vanishing edge (lead: own gate 0 OCCT diffs corpus + parity56, saved docs unchanged; a T1 on a small
+  synthetic 2 mm tangent edge offsetting to a point vs live's volume/faces; collapse only where both ends meet within
+  tolerance, else still decline). Found: edge 1 = the one-tangent-edge split corner's et (v2 at 0,28,18: t1 1 plane, t2
+  32 cyl, n1 31, n2 20) from v1 (z 20) to v2 (z 18), both offsets at (1, 28, 19) (the z 18 and z 20 faces both offset
+  to 19). The "tangent edge whose two corners are one" rule skipped it for v2's split. Change: that rule also takes an
+  edge that is its split corner's e1 (no fan/rim/at_vertex, no vsplit2), ends within 10 tol, the split vertex kept.
+  Probe prints XQ under X_QD (remove before landing); run: rb.sh bash .qd.sh 26e07a19ca0a7133 (target-fp).
 - Cause notes (26e07a19): the band is one 2e-5 (slab fuses keep the Boolean's one band; torus slabs and the faces
   sharing the part's fillet edges have 1e-5). Cause 1: ring slab's bore 10 um off a torus slab's corner edge (point
   taken In). Cause 2 (from cause 1's first fix): 41.7 um corner slivers' caps 19.5 um off a cylinder slab's cap edge
