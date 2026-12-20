@@ -22,13 +22,11 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   not repeatable, left out) and hm1219-unwake QUEUED 8df3d93168 (c348; skasm k5 s559: walk-off wake survives plain/Shift start click, not Esc+undo+new l).
   qa told directly; skasm/psui via lead (>200k). unwake LANDED f126859d0b; unwake2 QUEUED dc51644c37 (c348 gen2.py/put2.py, 18 takes: only a Line
   tool end clears a wake (Esc, mod+z, tool switch); chains/clicks don't). skasm + qa told 11:3x.
-- NOW 12-20 06:0x: ZOOM-REACH (lead). Seeds: c364/gen.py, c365/gen2-5.py; every sketch point = {"sketch_point":[0,0],"dpx"} (o (1082.5,519),
-  3.63 px/mm), wheel at the Origin after n (24 ticks = 4x). Read: python3 c365/zr.py <names> (zoom ex + constraints; mid: end y vs L2 start).
-  RESULT so far (t1=t2, fit/4x in/4x out + windows 1440x900, 1280x720 at fit, all identical in px): line reach 6 px hit / 9 px miss; midpoint
-  walk-on 2 px wakes / 4 px doesn't; point reach off a free line end: (6,6) 8.5 px HIT, 6 px HIT, (8.5,2.8) 9.0 px MISS, (7,7) 9.9 px MISS
-  (a ~8.5-9 px circle, not our +-8 square); wake 50 px wakes, 66/70 px don't; start reach never fired in Top (18-50 px at 20 deg, 20/26 px
-  from below: all VERTICAL). RUNNING: units l24-pp-v2/v4 (pt3/start3/wake-50 at both windows + w1440-mid-in--t2 retake), then l24-pp-p2/p4
-  (preach-s10 style 36/53 px, c365/gen5.py, zooms + windows; scripts restore 1919x1079). Then: put.json, land, skasm + psui, one line to lead.
+- DONE 12-20 07:0x: ZOOM-REACH (lead) QUEUED b3604dc0 (190 takes hm1220-zreach-*, t1=t2; c364/gen.py, c365/gen2-5.py, mkput.py, put.json;
+  read: python3 c365/zr.py <names>). Every reach is fixed in screen px: identical at fit/4x in/4x out and windows 1919/1440/1280. Line 6 hit/9 miss;
+  midpoint walk-on 2 wakes/4 not; point reach off a free end ~8.5-9 px circle (6 and (6,6)=8.5 hit; 9.0 and (7,7)=9.9 miss; ours +-8 square);
+  wake 50 px wakes, 66/70 don't; start: one straight move from line 1's end -> PERP at 36 and 53 px (past our 44), a halfway stop -> VERTICAL
+  even at 18 px; Show constraints doesn't decide. psui told; skasm (231k) via lead. Queue empty.
 - DONE 12-19 07:1x (lead: hm1219-sktools, user sketching): 16 takes trim/trimdrag/extend/extend2/extend3/fillet/offset/mirror t1/t2 QUEUED 102d9e5a (t1=t2;
   c346 gensk/genb/genc.py, sumsk.py (geometry from skall: state.sketch lags one action), put.py). Extend = 2 clicks (pick, then the end moves to the 2nd click's
   projection; snaps + COINCIDENT on a curve). Drag-trim trims all crossed. Fillet: corner lights 7-10 px; LENGTH dim on a filleted side -> DISTANCE. Offset 5 mm below, no flip.
