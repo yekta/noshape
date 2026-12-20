@@ -13173,7 +13173,16 @@ fn midpoint_on_anchored_line(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId
     let (p, l) = if is_point(sk, a) { (a, b) } else { (b, a) };
     let (Some(Curve2::Line { a: la, b: lb }), Some((ls, le)), Some(at)) = (sk.curve(l), sk.endpoints(l), sk.point(p)) else { return };
     let held = |e: EntityId| sk.entity(e).is_some_and(|x| x.external) || sk.constraints().any(|k| k.kind == ConstraintKind::Fix { entity: e });
-    let anchored = |q: EntityId| held(q) || sk.constraints().any(|k| matches!(k.kind, ConstraintKind::Coincident { a, b } if (a == q && held(b)) || (b == q && held(a))));
+    let pinned = |q: EntityId| held(q) || sk.constraints().any(|k| matches!(k.kind, ConstraintKind::Coincident { a, b } if (a == q && held(b)) || (b == q && held(a))));
+    // (Or a level line's end plumb with a pinned point, an upright one's level with it: live2 hm1219-sktools4-midpoint s160.)
+    let level = sk.constraints().any(|k| k.kind == ConstraintKind::Horizontal { a: l, b: None });
+    let upright = sk.constraints().any(|k| k.kind == ConstraintKind::Vertical { a: l, b: None });
+    let aligned = |q: EntityId| sk.constraints().any(|k| match k.kind {
+        ConstraintKind::Vertical { a, b: Some(b) } if level => (a == q && pinned(b)) || (b == q && pinned(a)),
+        ConstraintKind::Horizontal { a, b: Some(b) } if upright => (a == q && pinned(b)) || (b == q && pinned(a)),
+        _ => false,
+    });
+    let anchored = |q: EntityId| pinned(q) || aligned(q);
     let (anchor, free, free_id) = match (anchored(ls), anchored(le)) {
         (true, false) => (la, lb, le),
         (false, true) => (lb, la, ls),
@@ -22869,6 +22878,34 @@ mod tests {
             assert_eq!(apply_constraint(&mut sk, ConstraintTool::Midpoint, &ids), Ok(1));
             assert!(solve_after_constraint(&mut sk, ConstraintTool::Midpoint, &ids));
             for (l, want) in [(level, [0., 0., 20.377, 0.]), (up, [10.1885, 0., 10.1885, 20.1017])] {
+                let Some(Curve2::Line { a, b }) = sk.curve(l) else { panic!() };
+                assert!((a - mm(want[0], want[1])).length() < 0.02e-3 && (b - mm(want[2], want[3])).length() < 0.02e-3, "{point_first}: {a} {b}, live {want:?}");
+            }
+        }
+    }
+
+    /// Live2 hm1219-sktools4-midpoint s160: as above with the level line's start plumb under the Origin's point (in either
+    /// pick order): the bare slanted line drops onto it whole, the level line shortens from its free end.
+    #[test]
+    fn a_midpoint_on_a_level_line_plumb_under_the_origin_shortens_it() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        for point_first in [true, false] {
+            let mut sk = Sketch::new();
+            let origin = sk.add_point(mm(0., 0.));
+            sk.set_external(origin, true).unwrap();
+            let top = sk.add_line(mm(0., 0.), mm(20.377, 0.));
+            let top_start = sk.endpoints(top).unwrap().0;
+            sk.add_constraint(ConstraintKind::Coincident { a: top_start, b: origin }).unwrap();
+            let level = sk.add_line(mm(0., -29.8771), mm(30.0148, -29.8771));
+            let start = sk.endpoints(level).unwrap().0;
+            sk.add_constraint(ConstraintKind::Horizontal { a: level, b: None }).unwrap();
+            sk.add_constraint(ConstraintKind::Vertical { a: start, b: Some(top_start) }).unwrap();
+            let slant = sk.add_line(mm(10.1885, -21.8915), mm(20.1017, -11.9784));
+            let p = sk.endpoints(slant).unwrap().0;
+            let ids = if point_first { [p, level] } else { [level, p] };
+            assert_eq!(apply_constraint(&mut sk, ConstraintTool::Midpoint, &ids), Ok(1));
+            assert!(solve_after_constraint(&mut sk, ConstraintTool::Midpoint, &ids));
+            for (l, want) in [(level, [0., -29.8771, 20.377, -29.8771]), (slant, [10.1885, -29.8771, 20.1017, -19.964])] {
                 let Some(Curve2::Line { a, b }) = sk.curve(l) else { panic!() };
                 assert!((a - mm(want[0], want[1])).length() < 0.02e-3 && (b - mm(want[2], want[3])).length() < 0.02e-3, "{point_first}: {a} {b}, live {want:?}");
             }
