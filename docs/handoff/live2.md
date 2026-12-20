@@ -18,16 +18,13 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   Live (t1=t2): Trim cuts the cross line to (20,0)-(20,20); drags of the cross line (MIDPOINT on (20,0)) and corner (10,20) move nothing;
   arcs Revolve: region click (15,10) preselects JGC but selects NOTHING (ch []), Revolve 1 error (cause unknown; qa treats a mismatch as open question).
   q toggles the selection and the Line tool's construction state (psui told via lead).
-- NOW 12-20 17:0x (resume here). MANIPULATOR-DRAG in flight: `systemctl is-active l24-pp-c379b`.
+- NOW 12-20 17:2x (resume here). Next: docs/parity/interaction-feel.md rows with no live capture, oldest first (lead).
   DONE 17:02 SHELL-FUZZ-LIVE (bool): live/bool/shell-fuzz-live/index.md; live builds 13 / 66 checked (11 STEPs no solid on import), all
-  fails "Could not shell part with selections."; 0ef7/988d OK but unchanged, 4c33/836d void vol rises. Raw l24/c378 (final.json, fin2.json);
-  bool told directly + relay; lead told.
-  MANIPULATOR-DRAG (lead, psui): l24/c379 gen.py -> 36 takes hm1220-manip-{ext,fil,mf}-{look,zero,shift,geom,typehover,typeheld,esc}
-  --t1/t2 running on L4 (unit l24-pp-c379b, started 16:02, ~90 min); js/mlog.js (values per frame, moves, ws tx/rx) + mlogr.js + dlgv.js;
-  col.py (colours/size from shots). Probe results: arrows rest fill #eff0f1 edges #92999f-#a2a8ad, hover fill #94afd8 edges #3c6ba7,
-  dragged #21589d/#678cc0; constant size (Extrude/Move face 23x53 px in iso, Fillet 25x22). Already recorded (behaviours 40498, 42564,
-  45379, 49262, 47961): Chamfer/Shell no manipulator, 0.1 mm step, Shift unrounded, Ctrl/Alt nothing, no geometry snap (Extrude),
-  Extrude Esc mid-drag cancels the dialog, Fillet floor 0.02414, latency (one request per move). Then: analyse, put.py land, relay to psui.
+  fails "Could not shell part with selections."; 0ef7/988d OK but unchanged, 4c33/836d void vol rises. Raw l24/c378. bool + lead told.
+  DONE 17:2x MANIPULATOR-DRAG (psui): queued 7f29b56c (36 takes hm1220-manip-*, l24/c379: gen.py, sum.py, col.py, put.json). New: Move
+  face flips past zero like Extrude; typing during a held drag wins; Esc mid-drag cancels Fillet/Move face too; colours/sizes; one
+  preview request per value change (~250 ms, answered ~120 ms). psui 256k -> relay 17:2x section; lead told. Esc takes: trailing Cancel
+  click dropped (dialog already closed).
 - DONE 12-20 15:4x: IMPORT-TOL + threshold (core; core/imptol-1220 + import-analytic index): analytic within ~10 um of the best fit.
   Disk: freed 7.4 GB (del-shots-1220.txt, prof1/3/5/6, *.bak-*); prof2/prof4 are the lanes' Chrome profiles.
   surface's area. Disk 12-20: freed 7.4 GB (shots < 12-17 + landed 12-17/18 by exact list del-shots-1220.txt, prof1/3/5/6, *.bak-*).
