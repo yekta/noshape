@@ -2,38 +2,42 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-20 01:5x UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-20 05:1x UTC.
 
-## RESUME HERE (12-20 01:5x UTC)
-- GATE RUNNING: bool-clip 8d42f1bc89, unit bool-gate-clip on vibe2, /root/bool-scratch/gate-clip.out ("== GATE DONE rc
-  N"; knurl-only rc 3 = pass; check the first line's sha). Clean -> rebase, touch -c, g++-13 check (shell.cpp), land.sh
-  unit bool-land-clip, report, remove bool-clip + its vibe2/vibex9 copies. clip_behind_openings skips a slab whose tight
-  box in the opening plane's frame is in front of it: 26e07a19's slab tools 36 s -> 0.1 s.
-- LAND ORDER (lead 12-20 01:2x): bool-clip, bool-tor26, then bool-quad. bool-fast26 DROPPED (nothing to land).
-- NEXT GATE: bool-tor26 3ed63af74b (crates/brep only): 26e07a19's 73-slab fuse and common by ours (Shell 1.35 s with
-  clip, live 14 ms, 27430.013 mm3 38 f as live). Exact ray-torus crossings; ray_state_with(edges) declines a point within
-  the band of a face's trim edge to the fallbacks, `beside` last; lies_on only on a face holding the piece; an unsplit thin
-  face is its one piece; other_points from its own edges' curves, a seam's both copies. Corpus 125 ok identical; brep +
-  kernel release tests ok. Gate after bool-clip's (rebase on main after clip lands), land, report.
-- PROFILE DONE (sent 01:1x; corrected 01:3x): perf on vibex9 (vibe2 has no perf; dwarf chains fail on the test binary:
-  frame-pointer build .proffp.sh in target-fp, fp call graphs; agg.py / callees.py in /root/bool-scratch). Wall: fuse =
-  our Boolean ~460 ms (face-pair stage 335: serial face_pair loop 175, mostly torus pairs; OCCT's sections ahead 108;
-  edges_trial 40), placements 67, rest ~120; common ~100; unify ~70. NOSHAPE_SHELL_DEBUG inflates tools/fuse (per-tool
-  BRepCheck + volume). Probe patch (X_IVP phase timers): /root/bool-scratch/probe-ivp.patch. LATER (lead): face_pair loop
-  in parallel via rayon::in_place_scope, a speed item for every slab-route Boolean, after quadrics.
-- NOW: bool-quad (worktree bool-fast26, branch bool-quad = tor26 + clip cherry-pick ebcc9e009e): quadrics takes
-  26e07a19's vanishing edge (lead: own gate 0 OCCT diffs corpus + parity56, saved docs unchanged; a T1 on a small
-  synthetic 2 mm tangent edge offsetting to a point vs live's volume/faces; collapse only where both ends meet within
-  tolerance, else still decline). Found: edge 1 = the one-tangent-edge split corner's et (v2 at 0,28,18: t1 1 plane, t2
-  32 cyl, n1 31, n2 20) from v1 (z 20) to v2 (z 18), both offsets at (1, 28, 19) (the z 18 and z 20 faces both offset
-  to 19). The "tangent edge whose two corners are one" rule skipped it for v2's split. Change: that rule also takes an
-  edge that is its split corner's e1 (no fan/rim/at_vertex, no vsplit2), ends within 10 tol, the split vertex kept.
-  Probe prints XQ under X_QD (remove before landing); run: rb.sh bash .qd.sh 26e07a19ca0a7133 (target-fp).
-  RESULT (02:1x, uncommitted in bool-fast26): edge 1 taken; quadrics now stops at edge 25 (torus 5 / plane 22, tangent
-  arc at z 18, "no intersection of two offsets through an edge's ends"): its end v23 (20, -38, 18) is a split corner
-  (vsplit 4) whose first corner pts[23] = (7.79, -39, 18), 12 mm off, z not offset; second(25, 23) = -1 so A takes that
-  first corner; the candidate circle (z 19) passes B (2, -20, 19). NEXT: print splits[4] (kind: rim/fan/one-tangent,
-  e1/e2/w1/w2, pb) and see why v23's first corner lies on y -39; likely a rim split whose e2 should be edge 25.
+## RESUME HERE (12-20 05:1x UTC)
+- P0 FIRST (lead 05:0x, before any clip/tor26 land): qa's 05:00 cut NO-GO. cli-delete-gpf: Chamfer 4 ("Distance of
+  chamfer on face too large.") and Shell 5 ("Select faces to remove.") Ok in v0.4.104, Error from b064afec on. Only
+  non-UI commit in range: 394e63206a (bu486: Union with Keep tools copies only the parts it joins); qa A/B'ing it. If it's
+  the cause: saved docs keep old results (DECISIONS 5b3a84a737): bu486's behaviour behind a ScopeRule legacy flag (saved
+  docs copy as before, new docs live's). Show cli-delete-gpf Ok again AND bu486 still matching live in a new doc. Ask qa's
+  A/B result first (roster.md ids only). cli-delete-gpf.noshape is in vibe2 ~/agents/bool-keep (work on a copy).
+- GATE bool-clip 8d42f1bc89 (unit bool-gate-clip, /root/bool-scratch/gate-clip.out, "== GATE DONE rc N"; knurl-only rc
+  3 = pass; first line sha ok): at 05:0x all shard passes done (bool/parity x2, heavy, suite x2, saved), last step
+  waiting on vibe2's slot (qa jobs). Clean -> rebase, touch -c, g++-13 check (shell.cpp), land.sh unit bool-land-clip,
+  report, remove bool-clip + its vibe2/vibex9 copies. Then tor26's gate (bool-tor26 3ed63af74b, rebase on main first;
+  gate-v4.sh bool-tor26 <full sha> tor26), land.
+- LAND ORDER (lead 12-20): P0 above, bool-clip, bool-tor26. bool-quad PARKED, face_pair parallel SKIPPED (lead: ~50 ms
+  of a 1.3 s Shell, under the human-scale line).
+- QUADRICS PARKED (lead 03:2x, option a): 26e07a19 is 2 mm walls everywhere shelled at t 1: every wall's two inner
+  offsets coincide (same blocker as 08f5; rare in real parts). WIP /root/bool-scratch/quad-wip2.diff (worktree
+  bool-fast26, branch bool-quad, uncommitted, X_QD/XQAX probes in it): the vanishing-edge split-corner rule + a real fix:
+  tangent_corner's circle plane moved along the axis by n_at(a)·axis·t (was the circle's own plane; wrong where the
+  normals are axial: a round tangent to a flat top). Corpus probe (vibex9 ~/tmp/bool/axq): only 26e07a19 reaches that
+  path, every case's result as tor26's -> NOT landed (lead: only with a case it fixes).
+- NEXT (lead 03:5x): rank every Boolean and Shell case (corpus, parity56, qa user docs) by (1) ours errors/declines
+  where live builds, (2) ours >= 100 ms and >= 2x live on a user action; send the top 5 with numbers, start on #1.
+  Data so far: fuzz Shells live builds 4 of 8 (08f5 9 ms, 26e07a19 14 ms, 2ada6f 9 ms, ae90ae 7 ms; live shell-fuzz-1217
+  index.md): ours fails 08f5 (coincident offsets, parked), 26e07a19 ok but ~1.3 s, 2ada6f 22 f vs live 21, ae90ae ok;
+  1b21da33 ours 48 f vs live 49, ~4.4 s (Mac) vs live 22 ms. qa user-doc statuses (compat/547d5f8e-status.jsonl):
+  Shell errors only in fuzz docs (no live); c2-surf-workshop-singularities "Thicken - Successful" Ok again in 0.4.103.
+  Per-feature timing run (189 model-suite docs, 0.4.103 CLI, 3 runs): /root/bool-scratch/ft/ftime.py + ftrank.py,
+  vibe2 ~/tmp/bool/ft (m = saved docs, ft.jsonl out); started by a local wait after "GATE DONE" through ~/bin/slot
+  (if not run: ssh vibe2 'cd ~/tmp/bool/ft && ~/bin/slot python3 ftime.py ~/tmp/bool/ft/noshape-cli ~/tmp/bool/ft/m
+  ~/tmp/bool/ft/w 3 > ft.jsonl'), then scp ft.jsonl back, python3 /root/bool-scratch/ft/ftrank.py ft.jsonl. Note
+  vibe2's load (land queue) in the report; re-time the top 5 alone.
+- PROFILE (26e07a19): fuse = our Boolean ~460 ms (face_pair loop 175, OCCT sections ahead 108, edges_trial 40),
+  placements 67, common ~100, unify ~70. Probe patch /root/bool-scratch/probe-ivp.patch; fp perf on vibex9
+  (.proffp.sh, agg.py / callees.py). face_pair can't run whole in parallel (pairs add vertices in order; knurl note).
 - Cause notes (26e07a19): the band is one 2e-5 (slab fuses keep the Boolean's one band; torus slabs and the faces
   sharing the part's fillet edges have 1e-5). Cause 1: ring slab's bore 10 um off a torus slab's corner edge (point
   taken In). Cause 2 (from cause 1's first fix): 41.7 um corner slivers' caps 19.5 um off a cylinder slab's cap edge
