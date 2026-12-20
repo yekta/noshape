@@ -2,43 +2,42 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-20 08:4x UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-20 11:2x UTC.
 
-## RESUME HERE (12-20 08:4x UTC)
-- P0 (05:00 cut NO-GO, cli-delete-gpf) DONE: core's 1d20689cbf, not bu486; core's legacy flag 2c68bece. Cleaned up.
-- LANDED: bool-clip 4b8d48b8c7 (worktrees + host copies removed).
-- ORDER (lead 08:3x): tor26 gate+land -> bool-lip gate+land -> bool-rr (stage 1) gate+land -> stage 3 on bf37be35.
-- GATE tor26: worktree bool-tor26 ce8f27a88e (tor26 rebased onto clip's pre-land 7c7a3a60ab), unit bool-gate-tor26,
-  /root/bool-scratch/gate-tor26.out ("== GATE DONE rc N"; knurl-only rc 3 = pass). Clean -> rebase on main (clip
-  drops out as landed), touch -c, land.sh unit bool-land-tor26 (crates/brep only: no g++-13 check), remove the tree.
-- NEXT LAND: bool-lip ccf7fcd4df (on tor26): SHELL-LIP-BEHIND-REMOVED-FACES fixed. Cause: shallow_openings turned a
-  removed face with < t of material behind it into a kept wall (its offset kept the lip); now it stays removed when
-  another removed face opens (all shallow still fails, live 1794). 1b21da33 -> 49 faces, 18598.685 (live 49,
-  18598.695). T1 shell_opens_a_shallow_removed_face_beside_another. kernel shell:: 57 pass. Gate after tor26
-  (gate-v4.sh bool-lip <sha> lip) + g++-13 check (shell.cpp); close the TICKETS row. bool-lip is clean (X_RR dropped).
-- THEN bool-rr a9f53156df (on bool-lip; worktree bool-rr): quadrics stage 1, two removed faces sharing an edge
-  (convex ends): the edge keeps a piece from each end with a kept face up to the corner (kept offset ∩ both removed
-  surfaces, on the edge), rims = one merged loop (wire's other edges + pieces + offsets reversed). Declines: outward,
-  tangent, corners not 3 faces, corner off the edge (concave), closed removed face. T1s shell_box_opened_on_two_
-  adjacent_faces / _on_three_faces_at_a_corner; kernel shell:: 59 pass. Moves no corpus case (lead: land anyway).
-  Gate it like lip (+ g++-13). Scripts in the tree: .lp9.sh (the 9 cases, P="..." to pick), .rrk.sh (shell:: T1s).
-- 9 corpus cases' declines with stage 1: concave ends 1b21da33/13655d43/c7ec1908 (1 mm end walls at t 1: the offset
-  lands ON the outer face x=60, coincident -> stage 2 SKIPPED, lead 08:3x), b9283587 (t 0.1, already 44 ms);
-  vanishing edge 21497e46/82ac5e9a/bf37be35 ("an offset edge vanishes or turns round": a 1 mm edge between two planes
-  whose offset is 0 long at t 1; bf37be35 edge 52 faces 13/28 at 59.5 10.4 -1.9 mm); thickness 25 mm on ~40 mm parts
-  50484ee4/8ec111cc (offsets cross, repair fails).
-- STAGE 3 (lead 08:3x, timebox ~1 day): bf37be35 to live's 52 faces, 40309.664 mm³ (we fail all routes). Collapse an
-  edge only where it truly vanishes at t (both ends' corners within tolerance), decline otherwise. Start from the
-  parked WIP's vanishing-edge split-corner rule (/root/bool-scratch/quad-wip2.diff). Not built by then -> park with
-  notes, go to #3 2ada6f's extra face (ours 22 vs live 21).
-  STAGE 3 WIP (08:4x, uncommitted in bool-rr, saved /root/bool-scratch/rr-stage3-wip.diff): (1) the "tangent edge
-  whose two corners are one -> gone, vertices merged" loop also takes inward plane-plane edges (not rr) -> the 3
-  cases get past "an offset edge vanishes"; (2) the rr rim allows gone edges without base_by; (3) a dbg print per rr
-  rim loop. Now all 3 reach "the wall is invalid": BRepCheck WIRE status 18 (self-intersecting) on plane faces at
-  (30, ±24.8, ±10.8) mm and (0.5, 0.5, 0.25) mm, "repair: no crossing found". bf37be35 = a 60 mm polygonal tube
-  along x, top z=20 (face 22) and slope (23) removed (rr rims built: 8 and 11 edges). Likely other 1 mm edges turn
-  round at t 1 (inward ones are built reversed for the repair, which finds no crossing). Next: print which faces'
-  wires self-intersect (kept offsets?) and each edge's offset length near them.
+## RESUME HERE (12-20 11:2x UTC)
+- ORDER (lead 11:2x): bool-lip gate+land -> bool-rr (stage 1) gate+land; meanwhile 2ada6f's extra face (#3); then
+  core's #47 cut (lead (a), below).
+- LANDS: tor26 queued c3aca981 (gate rc 3 knurl-only: replay 4906 -> 4906, model suite 164 -> 164, shells 4 -> 4
+  differing, 3 now as OCCT's; 17:00 cut if 3-OS green by 15:30). After it lands: remove worktree bool-tor26 + host
+  copies. ho77 LANDED c122985817.
+- GATE bool-lip: 483c805562 (rebased on main, tor26 under it), unit bool-gate-lip, /root/bool-scratch/gate-lip.out
+  (started 10:21, ~4 h). g++-13 PASSED (rc 0). Clean -> rebase (tor26 drops out once landed), touch -c, land.sh unit
+  bool-land-lip; close TICKETS row SHELL-LIP-BEHIND-REMOVED-FACES. Fix: shallow_openings turned a removed face with
+  < t of material behind it into a kept wall; now it stays removed when another removed face opens. 1b21da33 -> 49
+  faces, 18598.685 (live 49, 18598.695). T1 shell_opens_a_shallow_removed_face_beside_another.
+- THEN bool-rr a9f53156df (stage 1, on ccf7fcd4df = lip before rebase; rebase onto main after lip lands): quadrics,
+  two removed faces sharing an edge (convex ends): the edge keeps a piece from each end with a kept face up to the
+  corner (kept offset ∩ both removed surfaces), rims = one merged loop. T1s shell_box_opened_on_two_adjacent_faces /
+  _on_three_faces_at_a_corner; kernel shell:: 59 pass. Moves no corpus case (lead: land anyway). Gate like lip
+  (gate-v4.sh bool-rr <sha> rr) + g++-13. bool-rr is clean (stage 3 WIP removed). Scripts: .lp9.sh (9 cases, P=),
+  .one.sh <case prefix> (build + one case's route log), .rrk.sh (shell:: T1s).
+- #47 CUT (core, lead (a), after stage 3 = now after 2ada6f): c2-impeller-loft Fillet Bohrungssitz, ~830 ms in one
+  section_blend Cut (OCCT 321 wrong + wrong_cut 239 + fuzzy retry 272; live's whole feature 246 ms). Input vibe2
+  ~/agents/core-keep/imp47-cut/19fcd826df62cc26.{bin,brep,txt} (cut, 1 object 123 faces, 2 tools, tools_touch;
+  recorded result = OCCT's wrong first one, volume unchanged 117535.005 mm³; the fuzzy retry's is right). Step 1: run
+  it through noshape's Boolean, find the decline (expected: the torus cutter grazing the 2 mm boss's plane floor, a
+  tangent section). If plane ⟂ torus axis at a minor radius: add the tangent circle (radius major) analytically, ~½
+  day + gate; B-spline/tilted contact -> stays OCCT's (tell core: fuzzy first / skip wrong_cut).
+- COINCIDENT OFFSETS PARKED (lead 11:2x; 4 cases, all fuzz, all shelled at exactly half a wall): 26e07a19 (2 mm walls,
+  t 1), 08f5, 1b21da33 family's concave ends (1 mm end walls at t 1, offset ON the outer face; stage 2 skipped; also
+  13655d43/c7ec1908), bf37be35 (1 mm walls y ±39/40, z ±19/20, x 59/60 and a 1 mm web at y 0, t 0.5: every wall's two
+  inner offsets coincide; live's result is NOT hollow, 52 faces 40309.664). Stage 3 WIP (/root/bool-scratch/rr-stage3-
+  wip.diff: plane-plane inward edges whose offset is a point -> gone + merged; rr rims allow gone edges; dbg prints of
+  rr loops and of every bad wire's edges) gets bf37be35 past "an offset edge vanishes", then BRepCheck: 5 offset wires
+  self-intersect (zero-width strips folding back, e.g. the x 0.5 end wall's). Older WIP /root/bool-scratch/quad-
+  wip2.diff (26e07a19). Build it only if real documents show the case.
+- Other stage-1 declines: b9283587 (t 0.1, already 44 ms on the offset route); 21497e46/82ac5e9a (vanishing edge,
+  same family as bf37be35, not probed further); 50484ee4/8ec111cc (t 25 mm on ~40 mm parts: offsets cross).
 - RANKING (lead 06:1x reply): 1b21da33 first (face then speed), then 2ada6f's extra face (#3). Top 5 sent 06:1x:
   1b21da33 4.4 s/48 f vs 22 ms/49; 26e07a19 1.3 s vs 14 ms (parked); 2ada6f 22 f vs 21; 08f5 fails (parked);
   impeller Shell Gehäuse 104 vs 29 ms (Mac). Model suite: no Boolean/Shell/Split error where live builds.
