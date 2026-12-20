@@ -2,9 +2,17 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-20 19:4x UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-20 22:59 UTC.
 
-## RESUME HERE (12-20 19:4x UTC)
+## RESUME HERE (12-20 22:59 UTC)
+- NEXT, in order: (1) hang5 gate (still running at 22:59, lock held since 20:33): clean (rc 0/3) -> land from
+  bool-hang5 (rebase, touch -c, unit bool-land-hang5), short report to the lead with both numbers. (2) KNURLS for
+  IMPORT-ANALYTIC (lead 22:5x): core's gate skipped them, it LANDED as 37a0b70370: run ONLY the knurl cuts, main at
+  37a0b70370 vs its parent, on vibex9 when a slot is free; differ -> tell core + lead at once. Snag: gate.sh has no
+  knurl-only option and gate-host.py wants 36 GB free per knurl (vibex9 has 29 GB total): find a way (our path
+  only, OCCT reference cached?) or tell the lead. (3) ae90ae729ce0a96e (t 0.1, face 4 removed; ours 54 f 2501.401
+  vs live 54 f 2502.087, -0.686 mm3; 15 s) then 34128ac8edc70e58 (t 0.1; ours 82 f 3175.151 vs live 83 f 3174.773).
+- 4f39/5929 PARKED (lead 23:0x) with the notes below, incl. the inside-the-wall test the 10 refused cases need.
 - LANDED today: lip + 50484ee4 refusal (09cc45e45d), tor26 5b9ec1fa00. QUEUED: stage 1 (bool-rr 061b190da9 + T1
   c2ad327d96 shell_opens_a_removed_rim_of_a_thin_walled_box; gate rc 3 clean: replay 4906, suite 164, the 4 shell
   changes = lip's), /root/bool-scratch/land-rr.out. After it lands: remove worktree bool-rr + vibe2 bool-rr(-gate),
@@ -37,7 +45,7 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-20 19:4x UT
     38-slab fuse loses hole (20,-20)'s r8-r16 tube in every way (one/fuzzy/scaled/tree; the slope slab pierced by
     both holes, tool23, flips or drops it; ours declines "non-manifold"); X_POCKET builds 151762 (62 f).
     Probes in bool-lip shell.rs: xcommon/xtools/xgrid/xfuse/xpairs/xloo (X_TOOLS_DIR=vibe2 ~/tmp/bool/xt).
-    Asked the lead 22:59: park it (my pick) or dig into slab-fuse robustness.
+    PARKED (lead 23:0x).
 - core's IMPORT-ANALYTIC (worktree core-ia) touches boolean.cpp: run bool's gate for it when core asks.
 - sb3 LANDED (27f6f3f2b5, 91c85390f4); Windows P0 LANDED 6d12110b56; ho68 LANDED 792df9bfdb.
 - EXACT-T containment (bool-exactt 5e9266dc01, opt-in X_DEDUPE): EXACT now (points only rule a tool out; cut by the
