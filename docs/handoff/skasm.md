@@ -1,11 +1,11 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-20 06:52 UTC. Read docs/DECISIONS.md
+Updated 2026-12-20 06:41 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 12-20 06:52 UTC (newest)
+### STATE 12-20 06:41 UTC (newest)
 - 048f3928 landed (4b2a975331). QUEUED ec313350 (skasm-chain, 2 commits): (1) P26 traced: the app wasn't wrong, the
   replay was. ui_script walked a hover in 10 px steps though live's take logged one move (`mt` has one entry); the first
   step, (-8,+3) px, heads 21 deg off line 1 (under 24), so came_from fired. Now a hover live moved to once is one move
