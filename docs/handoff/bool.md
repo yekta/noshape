@@ -2,32 +2,43 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-20 11:2x UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-20 15:4x UTC.
 
-## RESUME HERE (12-20 11:2x UTC)
-- ORDER (lead 11:2x): bool-lip gate+land -> bool-rr (stage 1) gate+land; meanwhile 2ada6f's extra face (#3); then
-  core's #47 cut (lead (a), below).
-- LANDS: tor26 queued c3aca981 (gate rc 3 knurl-only: replay 4906 -> 4906, model suite 164 -> 164, shells 4 -> 4
-  differing, 3 now as OCCT's; 17:00 cut if 3-OS green by 15:30). After it lands: remove worktree bool-tor26 + host
-  copies. ho77 LANDED c122985817.
-- GATE bool-lip: 483c805562 (rebased on main, tor26 under it), unit bool-gate-lip, /root/bool-scratch/gate-lip.out
-  (started 10:21, ~4 h). g++-13 PASSED (rc 0). Clean -> rebase (tor26 drops out once landed), touch -c, land.sh unit
-  bool-land-lip; close TICKETS row SHELL-LIP-BEHIND-REMOVED-FACES. Fix: shallow_openings turned a removed face with
-  < t of material behind it into a kept wall; now it stays removed when another removed face opens. 1b21da33 -> 49
-  faces, 18598.685 (live 49, 18598.695). T1 shell_opens_a_shallow_removed_face_beside_another.
-- THEN bool-rr a9f53156df (stage 1, on ccf7fcd4df = lip before rebase; rebase onto main after lip lands): quadrics,
-  two removed faces sharing an edge (convex ends): the edge keeps a piece from each end with a kept face up to the
-  corner (kept offset ∩ both removed surfaces), rims = one merged loop. T1s shell_box_opened_on_two_adjacent_faces /
-  _on_three_faces_at_a_corner; kernel shell:: 59 pass. Moves no corpus case (lead: land anyway). Gate like lip
-  (gate-v4.sh bool-rr <sha> rr) + g++-13. bool-rr is clean (stage 3 WIP removed). Scripts: .lp9.sh (9 cases, P=),
-  .one.sh <case prefix> (build + one case's route log), .rrk.sh (shell:: T1s).
-- #47 CUT (core, lead (a), after stage 3 = now after 2ada6f): c2-impeller-loft Fillet Bohrungssitz, ~830 ms in one
-  section_blend Cut (OCCT 321 wrong + wrong_cut 239 + fuzzy retry 272; live's whole feature 246 ms). Input vibe2
-  ~/agents/core-keep/imp47-cut/19fcd826df62cc26.{bin,brep,txt} (cut, 1 object 123 faces, 2 tools, tools_touch;
-  recorded result = OCCT's wrong first one, volume unchanged 117535.005 mm³; the fuzzy retry's is right). Step 1: run
-  it through noshape's Boolean, find the decline (expected: the torus cutter grazing the 2 mm boss's plane floor, a
-  tangent section). If plane ⟂ torus axis at a minor radius: add the tangent circle (radius major) analytically, ~½
-  day + gate; B-spline/tilted contact -> stays OCCT's (tell core: fuzzy first / skip wrong_cut).
+## RESUME HERE (12-20 15:4x UTC)
+- LANDED: tor26 5b9ec1fa00 (worktree + host copies removed). ho78 777e67d03d.
+- QUEUED (bool-lip, one stack): lip 4c755ff6f7 + fix 17a74dbffd (50484ee4: walls that fill the part beside a shallow
+  opening refused again, main's message; T1 shell_walls_that_fill_the_part_beside_a_shallow_opening_fail fails without
+  it; kernel shell:: 58 pass; g++-13 ok). /root/bool-scratch/land-lipfix.out. Lip's gate rc 3: replay 4906 -> 4906,
+  suite 164 -> 164; shells changed: 1b21da33 48 -> 49 (live 49), siblings 13655d43/c7ec1908 46 -> 47 (same lip, same
+  volume delta), b9283587 27 -> 26 (t 0.1), 50484ee4 built (now refused again). The gate's "56 shells" = a branch
+  OCCT-alone run killed partway; rerun 211, same 4 differ as main. After land: close TICKETS SHELL-LIP-BEHIND-REMOVED-
+  FACES, remove worktree bool-lip + host copies (vibe2 bool-lip, bool-lip-gate; vibex9 bool-lip).
+- LIPCHK (live2 15:3x): live REFUSES both b9283587 and 50484ee4 ("Could not shell part with selections."). Lead ruling
+  (REQUESTS "lead->bool: LIPCHK ruling"): 50484ee4 refuse (done above). b9283587 (13 faces, 7792.938 mm³, t 0.1,
+  removed y=0 plane 156 mm² + z=19 down plane 2108 mm²; core's synthetic seed, STEP /root/onshape-research/live/bool/
+  lipchk-1220): keep building ONLY if provably right (valid solid, every wall >= t, volume matching an independent
+  route, e.g. OCCT alone NOSHAPE_BOOL_RUST=0 / another method); else refuse like live. Also settle main's 27 faces
+  (1358.880) vs lip's 26 (1345.818). NEXT ITEM after the resume.
+- GATE stage 1: bool-rr 61e36418ac (on lip's old 40276e4eb6), unit bool-gate-rr, /root/bool-scratch/gate-rr.out,
+  started 15:00 (~4.5 h). g++-13 PASSED. Expect lip's 4 shell changes in it too. Clean -> rebase onto main once lip
+  lands (lip drops out), land unit bool-land-rr, then remove the tree. bool-rr is clean (scripts .one.sh .fc.sh
+  .b47.sh .sh5.sh untracked).
+- SHELL-HANG (real doc, lead: before the timing run; check vs live's faces+volume before landing): T2s
+  shell::shellhang_shell5_is_lives_part and _after_our_shell3_ FAIL ON MAIN (and lip, same numbers): ours 173081.356
+  mm³, 71 faces (path slabs, 6.6 s) vs live 172908.326, 59 faces; live - ours 0, ours - live 173.03 = three 2 x 2 mm
+  bars along x at y -11.571..-9.571, z 15..17 (x 24.7..55, -55..-24.7, -15.3..15.3; 58.3/58.3/56.5 mm³). Passed 11-29.
+  Probe diff /root/bool-scratch/sh5-probe.diff (prints path + extra pieces), script .sh5.sh in bool-rr (vibex9 target
+  ~/tmp/bool/t-rr9, delete after). Next: find what leaves the bars (a slab missing / a shallow-opening rule?), bisect
+  if needed.
+- TIMING RUN (lead): unit bool-ftrun (ssh vibe2 ~/tmp/bool/ft/ftrun.sh): waits for the gate's main CLI (bool-gate-base,
+  bc5904f98, built after 15:00), copies it to ~/tmp/bool/ft/noshape-cli, then ~/bin/slot ftime.py 3 runs -> ft.jsonl;
+  ft.meta has the CLI time + loads. Then scp ft.jsonl back, python3 /root/bool-scratch/ft/ftrank.py ft.jsonl: rank
+  Boolean/Shell/Split/Thicken (errors where live builds, then >= 100 ms and >= 2x live), re-time the top 5 alone, send
+  to the lead with numbers (note vibe2's load), start on #1. No human-scale gap in real docs -> fuzz Shells where ours
+  fails, ask live2 for a batch in live (only cases live builds); coincident offsets stay parked.
+- DONE today: 2ada6f's extra face = live's STEP import (core IMPORT-ANALYTIC); #47's cut -> core (34 µm sliver between
+  the cutter's edge and the part's B-spline edge; core builds the cutter from the part's edge; now ours 23 ms,
+  b7193d3bb3); stage 3 parked (below).
 - COINCIDENT OFFSETS PARKED (lead 11:2x; 4 cases, all fuzz, all shelled at exactly half a wall): 26e07a19 (2 mm walls,
   t 1), 08f5, 1b21da33 family's concave ends (1 mm end walls at t 1, offset ON the outer face; stage 2 skipped; also
   13655d43/c7ec1908), bf37be35 (1 mm walls y ±39/40, z ±19/20, x 59/60 and a 1 mm web at y 0, t 0.5: every wall's two
@@ -124,66 +135,6 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-20 11:2x UT
   Mac bool-keep dirs, vibex9 ~/tmp/bool (perf1.data), /root/bool-scratch/t31, vibe2 ~/tmp/bool c1-05/c1-01.
 - TOOLS: Mac NOSHAPE_RB_HOST=ymini2 /root/bool-scratch/rb-ymini.sh bash <script> from bool-mt (write only under
   ~/noshape-host). Shell corpus: vibe2 ~/agents/bool-corpora/shellcorpus/cases (face numbers from 0).
-
-## Earlier (12-13 14:0x UTC): 1663 stack LANDED
-- LANDED: f19e627a (599 + Windows heal) as 6a861201 10:45; volume switch 3a1d4b39 (df314786c2). Worktrees bool-winprobe/
-  winfix/599/volume, branch bool-winprobe, host copies removed (winfix probe diff /root/bool-scratch/bool-winfix-probe.diff).
-- 1663 + 2115 + tolerance retry LANDED (c2fa9d2431, b3562394cf, 06ef6465e5); worktree bool-1663, vibe2 bool-1663-gate
-  and ~/tmp/bool/shf removed. Was QUEUED 88ddf506 (12:28, bool-1663; lead: no re-gate). Gate PASS rc 3 (replay 4911->4910,
-  models 157 = main, shells 2 vs main 3: abf39 now = OCCT). The -1 (shfall 7c92b1d0) = the retry re-running OUR Boolean at
-  fuzzy 5e-7: ours declined there, last path read "declined" (in the app: OCCT fuzzy replaced ours). Fixed: keep_tolerances
-  only when last_boolean_path() != "rust" (Mac: case taken again, T1 tolerance_growth ok); + clippy literal in kernel_robustness.
-  AFTER IT LANDS: remove worktree bool-1663 + vibe2 ~/agents/bool-1663-gate; vibe2 ~/tmp/bool/shf (case + binary k) delete.
-- 767df955 CLOSED (box, 10:22): three stacked layers, the third not ours to derive. (1) section 1072 vs input edge
-  [46,61] 4.47 um apart (TWOFIX: section split reach max(band)). (2) then non-manifold: at each corner arg 3's cylinder
-  face 21 and arg 5's B-spline face 36 (NOT one surface: 0.25 mm apart elsewhere) bound the same triangle (pieces
-  48/82, same 3 edges, each 1.4 um off the other's face); each classed inside the other's solid, both dropped
-  (LENSFIX: keep one -> taken). (3) then ours 342 F/797 E/465 V, 13430.504 mm3 vs OCCT 350/789/449, 13430.002: at 8
-  of 16 corners (x 13/14/26/27 mm, y +-20, z +-8) OCCT keeps a small piece of arg 10/22/23/26's Face0 and merges our
-  4.2 um vertex pairs into 12-26 um vertices; we bound that 0.5x0.5x0.25 mm corner by the other tool's surface (0.25
-  mm off) -> +0.0625 mm3 each. Keeping the other lens piece moves 0.01 mm3 only. No live value (bool-corpus).
-  Probe diff /root/bool-scratch/bool-mt-probe-767d-lens.diff (TWOPROBE, NMPROBE/NMPIECE/NMSURF, TWOFIX, LENSFIX);
-  bool-mt .probe-two.sh on ymini; dumps ymini ~/noshape-host/bool-keep/lensout + /root/bool-scratch/lensout.
-- FAN-OFFSET-SLIVER CLOSED again 12-13 10:26 (lead's box): live's 4 extra 0.7 um edges are Parasolid's placement
-  of a near-tangent meeting, 46 deg round the R4 circle from ours and OCCT's; no rule yields it (TICKETS row). Case:
-  vibe2 ~/tmp/bool/fan/one (recorded with NOSHAPE_RECORD_BOOLEANS on a parity run, NOSHAPE_PARITY_ONLY).
-- GAMMA-2UM-ROUND-SNAP CLOSED 12-13 10:35 (lead's box): live's snap of the lower round onto the upper's surface (2.5 um,
-  inside the STEP's 5e-6 uncertainty) is Parasolid's tolerant merge; OCCT's fuzzy 5e-6 (+68 mm3) and unify linear tolerance
-  (no change) don't give it (TICKETS row). Probe: /root/bool-scratch/bin/usdtol.cpp (link: g++ 15, --start-group libTK*.a);
-  bool-mt brep_replay.rs SHOW_OCCT prints OCCT's unified counts; cases vibe2 ~/tmp/bool/gam/{one,fz}.
-- BOOL-COAXIAL-HOLE-CUT CLOSED 12-13 12:5x (box): four stacked near-tangent layers, each a ~2 um reach past ours (TICKETS
-  row has them). Linux OCCT leaves Part 3 whole at fuzzy 0..5e-6 (serial/OBB too), 9/21/14 at 1e-5; Mac right. Probe diff
-  /root/bool-scratch/bool-mt-probe-coax-layers.diff (ARCMID, ANAEE/ANAEE10 section-edge reach, DUMPFACE/CYCPROBE region
-  dump), script /root/bool-scratch/probe-coax.sh, OCCT probe /root/bool-scratch/bin/cutfz.cpp (fuzzy list; SERIAL/OBB/GLUE).
-  Cleanup: vibe2 ~/tmp/bool/coax (ops binary, rec/, one/, faces, cutfz), ymini ~/noshape-host/bool-keep/coax + shf.
-- TANGENT-SECTION-MARCH CLOSED 12-13 13:1x (box; TICKETS row): ours traces OCCT's 4 curves only with the tangent gate
-  at 1e-4 (now 1e-2), then the pair still has a 4 mm section along the housing's top edge (the along-edges class): two
-  lead rules for one pair. Case ymini ~/noshape-host/bool-keep/tan/one (5fc7ca84cdc683ec; its Boolean: ours 19/53 vs
-  OCCT 15/43 unified, the app's path rust = live at that feature); vibe2 ~/tmp/bool/tan (rec/, delete when done).
-  Probe scripts /root/bool-scratch/.probe-tan{,2,3}.sh, diff /root/bool-scratch/bool-mt-probe-tan.diff.
-- TANGENT-SECTION-MARCH: lead 12-13 13:2x "keep it closed".
-- NEXT (lead 12-13 14:0x): real-document Shell speed. RANKING DONE (shellrank.py: feature_list regen_ms + NOSHAPE_SHELL_DEBUG
-  paths over qa's 190 + 8 private docs, /root/bool-scratch/shellrank.txt): real docs have NO hang / OCCT fallback; slowest
-  impeller "Shell Gehäuse" 3.0 s vs live 29 ms (only 0.55 s in its quadrics path: the rest is outside the path timer,
-  pre-checks in op_shell_solid_unbudgeted or ops-side), rings Shell 1 2.1 s (quadrics 1.25 s, no live time),
-  parting-line 0.44 s (live 13), snap-hook 0.38 s (live 6); vibex9 ~3x loaded. IN FLIGHT: Mac release re-time, unit
-  bool-shtime-mac (bool-mt reset to main c2fa9d2431, probes saved /root/bool-scratch/bool-mt-probe-1213-1330.diff),
-  script ymini ~/noshape-host/bool-keep/shtime-mac.sh -> /root/bool-scratch/shtime-mac.out (3 runs each: Shell rows ours
-  vs live + path times; outputs ymini ~/noshape-host/tmp/bool-sh/). Then profile where Gehäuse's 2.5 s go (Mac sample or
-  laps around the pre-checks), fix, then rings Shell 1. Bar = live/OCCT result, gate unchanged, one-gate box.
-- Fail chain PARKED (lead 12-13 14:0x): TICKETS SHELL-SLAB-FAIL-CHAIN (class breakdown, parallel-fuse numbers). Revisit
-  (b) = by_quadrics collapsing-fillet trimming after the real-doc speed, with live2 STEP captures of cli-draft-hang Shell 4
-  and cli-shell-gpf Shell 3. Tools: vibe2 ~/agents/bool-keep/kbin-sh (release kernel tests, main), shprobe.sh,
-  slabstat.sh, slabfail.sh; dumped Shells vibe2 ~/tmp/bool/shc; fuse probes ~/tmp/bool/fusepairs, fuseall(p).
-  Sweep rerun with Shell times: vibe2 ~/tmp/bool/ssw (1135 Shells: 271 slabs, 14 FAIL, 69 >= 1 s, worst 32 s).
-  Cleanup when done: vibe2 ~/tmp/bool/{tan,coax,shc,ssw,tl4,sr*}, kbin-sh; vibex9 ~/tmp/bool; ymini bool-keep/tan.
-- Recording a doc's Booleans: copy the gate's ops test binary (vibe2 ~/agents/<wt>-gate/target/release/deps/all-* that
-  lists parity::parity_models), run NOSHAPE_PARITY_MODELS=/home/ngyekta/parity/models NOSHAPE_PARITY_ONLY=<doc>
-  NOSHAPE_RECORD_BOOLEANS=<dir> <bin> parity::parity_models --exact --ignored --nocapture --test-threads=1; replay with
-  the kernel all-* (brep_replay::brep_corpus_replay, NOSHAPE_BOOL_CORPUS=<dir>). Delete the copied binaries after.
-- 842/1813/1833, "an internal face", "two edges" CLOSED (tables under Parked).
-- Probe tree bool-mt (never land): main + core's dump-hook patch + crash_inputs probes + the 767d probe; older diffs
-  /root/bool-scratch/bool-mt-probe-{1663-2729,twoedges}.diff. Crate tests on ymini (lead); gates on vibe2.
 
 ## NEXT (lead 12-11 00:0x): live-vs-ours Shell/Boolean doc diffs, real documents first
 - 12-11 01:04 pdiff.out on main: first differences unchanged (fan-blade/gamma/wire-clip Boolean 2 = held P3s
