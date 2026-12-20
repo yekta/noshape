@@ -22,6 +22,13 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   not repeatable, left out) and hm1219-unwake QUEUED 8df3d93168 (c348; skasm k5 s559: walk-off wake survives plain/Shift start click, not Esc+undo+new l).
   qa told directly; skasm/psui via lead (>200k). unwake LANDED f126859d0b; unwake2 QUEUED dc51644c37 (c348 gen2.py/put2.py, 18 takes: only a Line
   tool end clears a wake (Esc, mod+z, tool switch); chains/clicks don't). skasm + qa told 11:3x.
+- DONE 12-20 10:2x: FEATURE-DIALOG-FEEL (lead, for psui) + psui BLUE-FRAME size QUEUED 6aad456c (34 takes, t1=t2; Extrude/Fillet are
+  L4-only). c368: gen.py (seeds), js/tls-<Field>.js + tlr.js (rAF timeline: field value, draws, keys/pointer, hover ids, focus),
+  an.py (per-event first draw), mkput.py; probe*.py found the Fillet radius handle (Front view, the mark under the edge's middle).
+  c369: gen.py, fr.py (frame by colour + cam -> mm), mkput.py. Results: preview only on Enter/Tab (~300 ms), never per key; 2nd Enter or
+  Enter off a field commits; Escape during a manipulator drag cancels the feature; drags track with no snap (fillet clamps 0.02414 mm);
+  clicks toggle membership. Frame = 70 % canvas height x 16:9 at opening zoom, centred on the Origin, fixed after. psui (235k) via lead.
+  REQUESTS: 11162-11217 + bfsize marked ANSWERED. cli-shell-gpf 88/89 dropped by the lead. Queue empty.
 - DONE 12-20 08:5x (lead queue, relay 04:0x/06:0x/06:5x + REQUESTS 05:43): QUEUED 516306b8 (52 takes hm1220-*, t1=t2; c366/gen6.py +
   mkput.py/put.json, c367/gen.py wakekeep, c367/js/msg.js reads message bubbles; read: c366/cp.py, c365/zr.py). Queue empty after it.
   CENTRE-PASS: a pointer event ON the centre wakes it (two/walk/rest -> x 20.102 VERTICAL); a 145 px jump past it doesn't. BLUE-FRAME: Onshape's
@@ -39,12 +46,6 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
 - DONE 12-19 01h (lead: user areas): hm1219-dimdraw QUEUED 53c5252f, hm1219-hooksnap QUEUED 736da602, hm1219-dimdraw2 QUEUED 90150a70
   (c342 gen.py/gen2.py/sum.py/pix.py, c343 gen/sum; circle = DIAMETER, menu has no r/d switch; arc length = end,end,arc; arc+endpoint error;
   hooksnap setup snapped (eye r 5.232, slot r10, points onto the cap); drags k-n started off the snapped points). skasm + qa told, psui via lead.
-- DONE 12-19 00h (lead: what blocks the others in live): psui only Make transparent -> hm1218-transp-{a,b,c} t1/t2 QUEUED 8b51ca62
-  (c341: gen.py/sum.py/put.json; dialog never closes by itself, Escape closes; view-cube click keeps it, one Escape closes menu+dialog;
-  hovcomb-ps s262 close = recorder's click-ok fallback (view-cube click + Escape)); psui told + agreed, qa via lead (>200k).
-  skasm: only the s47 tie, already answered 12-15 (8cee04a57c); core: nothing. REQUESTS.md: 9 rows closed, no open live rows left.
-  START-VIEW-SCALE (b) = first-studio-1218 (psui asked the lead to close it).
-
 - RECORDER: run.mjs writes <out>/<name>.jsonl per step; SIGTERM -> .partial.json; RESUME_FROM=k reruns setup_steps then >=k; c302/merge.py joins.
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
 - put.py refuses when main's seed differs (PUT_OVERWRITE=1). Chains: wait on count > base (base = count BEFORE the predecessor). Recorder 12-14.1 list.submenu (DECISIONS e67545864e).

@@ -334,3 +334,9 @@ Lead order 00:3x: don't wait. Use the UI or REST GET/POST (no FS) and ping every
 - DONE 12-19 04h (lead: user 'a point I can't select'): hm1219-pointpick{,-model,-glyph}--t1/t2 ON MAIN 0563df9e1c (t1=t2; c344 gena/genb/geng.py,
   sum.py, selx.js = mt/h$ ids + getSketchEntityId; dpx targets need keepTag for hover readback). Tiles swallow the pointer <=~14 px from centre;
   Use line end on a model corner unpickable (vertex wins); points win from 8-9 px (square), centres 7; box then 1st click ignored. qa told, skasm/psui via lead.
+- DONE 12-19 00h (lead: what blocks the others in live): psui only Make transparent -> hm1218-transp-{a,b,c} t1/t2 QUEUED 8b51ca62
+  (c341: gen.py/sum.py/put.json; dialog never closes by itself, Escape closes; view-cube click keeps it, one Escape closes menu+dialog;
+  hovcomb-ps s262 close = recorder's click-ok fallback (view-cube click + Escape)); psui told + agreed, qa via lead (>200k).
+  skasm: only the s47 tie, already answered 12-15 (8cee04a57c); core: nothing. REQUESTS.md: 9 rows closed, no open live rows left.
+  START-VIEW-SCALE (b) = first-studio-1218 (psui asked the lead to close it).
+
