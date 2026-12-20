@@ -7,37 +7,33 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-19 22:4x UTC)
+## RESUME HERE (12-20 05:3x UTC)
 Waiter: `bash /root/qa-scratch/bin/wait4.sh` (run_in_background, timeout 7200000; decode per Tools; re-arm after each fire; TaskStop
 before re-arming after a unit-list edit). Counters: 1-4 SPD30REL/mac alerts/cut-auto compat/qa cut (qa-alerts), then NU units, NU+5
 loop.log, NU+6 UIPDEPQ, NU+7 NETSTORE count (new compat run), NU+8 /root/green/SHA (new green), NU+9 abmac-holds. Every result and
 PENDING line: /root/qa-scratch/scores-1212.txt. agent_status right before every message_agent; >200k -> PENDING line, not a message.
-- **05:00 cut (12-20)**: 17:00 cut SKIPPED (lead: Windows T1 cut_again red since 09:22; gate unit qa-cut1650-gate deferred it, done).
-  bool's Windows fix 6d12110b56 green on 3 OS (run 50514378192); CI 21:21 run 50541226815 green too. Candidate = 6d12110b56 or the
-  newest 3-OS green without a held commit (compat/cut-holds; sb3 holds came off 17:30), which now has bool sb3 S1 27f6f3f2b5 + S2
-  91c85390f4 and core SNC. Timers qa-cut-0345 (check: picks, builds, compat) and qa-cut-0450 (verdict) run on their own; never stop
-  them. Compat 6d12110b vs 0.4.89 already COMPAT-DONE (NETSTORE 7/7, 2 known alerts: cli-delete-crash Fillet 3 message,
-  cli-suppress-stall Mirror 10 Info). After 04:50 read compat/cut-1220-04xx.txt + /tmp/lead/qa-alerts, send the lead <=5 lines.
-- **cli-suppress-segv (lead 19:1x)**: cut-verdict.sh now always A/Bs it vs v0.4.104 and names "cli-suppress-segv vs v0.4.104: a -> b s"
-  in the verdict (.bak1219). compat/speed-parity.txt lists it as PARITY SLOWDOWN (DECISIONS 5110cf25b7: Fillet 5 smooth picks left out,
-  parent 2423 ms like for like; core-f5 cb49ef73a5 634 ms vs 39 ms, doc 1130 -> 1748 ms on ymini). Valid only with cb49ef73a5 in the
-  candidate (b064afec lacked it: never pick it).
-- **Gated rescores (qa-uis-*, uis-q.sh runs them in name order)**: zz..skmac (hooksnap t1/t2, sktools-extend/extend2 t1, unwake2 18;
-  gate subj "clears a woken line unless the pointer is on it" = skasm 02004bfe) -> skasm; zz..zsktrim (sktools-trim t1/t2; subj
-  "drops that end's Coincident on the trimmed line" = 99a3f69b) -> skasm.
-- **Waiting on shas, then queue**: psui psui-pp3 (pointpick model s71 Use-corner + glyph s192/s280 tile) -> rerun pointpick-glyph/model;
-  psui-slot 12bae308 (slot s162 2nd-slot EQUAL; s181 chain slot next) -> rerun sktools2-slot; psui hovcomb-sk s354 (probe running);
-  skasm stack (3e0db2369b, 60d306c24c, 49eaf6ad7c; 5ec9c56f1b maybe dropped) -> snapA/snapB/sktools/unwake/wake/dimdraw t2;
-  skasm splhandle (tip-to-own-end VERTICAL reach), snapk2 s297 (k2 entry target, target x 32.1755), sktools3 five (arect s91, cparc
-  s109, crect s83, intersect s47, use s70), unwake plain/shift s46 (no PARALLEL along walk); live2 pointpick s842 retake (contradicts
-  boxclick s195-201).
-- **PENDING skasm (was at cap)**: transform3 on 449a9126a9 0/2 152/546: setup s51, 4th line (-60,-30)-(-40,-30) ours +VERTICAL (8 vs
-  7, pixel-x VERTICAL rule 2c8f8ecd87 on a 4th curve) masks the Transform; later .focus diffs (typed "0 mm" field). psui 391491fed5
-  (Transform pick without manipulator) landed after; rerun transform3 when skasm fixes s51.
-- **Results today (all sent)**: varsa2 2/2 (vars-a closed); hovps3 912/924 (only s262 live seed gap); snapB3 635/652; sktools2 4/20 ->
-  sktools2b 8/10 (patterns all match, slot s162); sktools3 8/18 (transform excluded); unwake 2/6; unwake2 12/18; pointpick2 4/10
-  (boxclick/boxclick2 match); hovsk2 s354 sel 1/0; ext3 masked by skasm 604e00dc1e; snapk2 0/4; splhandle 0/2.
-- Units this session: qa-winfix-watch (done), qa-cut1650-gate (done; bin/cut1650-gate.sh), qa-stackhold-on/off timers (sb3, done).
+- **05:00 cut (12-20) NOT CUT**: verdict NO-GO on c0a72b3c (CI 50560311465): cli-delete-gpf Chamfer 4 + Shell 5 Ok in v0.4.104 ->
+  Error. Cause core 1d20689cbf (Fillet smooth picks; Fillet 3 now builds, downstream features change). NOTE v0.4.104 = 008910b4ea
+  (tag fc682e60b5), NOT abceeae0. Speed not a hold: cli-suppress-segv vs v0.4.104 1.15 -> 1.76 s = parity (DECISIONS 5110cf25b7).
+- **DECISIONS a2bc9d09ef (lead 12-20)**: an Ok -> Error on a saved document is never accepted; it goes behind a legacy flag. Core puts
+  the smooth-pick rule behind a ScopeRule legacy flag (~14:00, for 17:00). compat/accepted.txt lines 98-106 (core 12-19 06:2x,
+  cli-delete-gpf + cli-72L-died Fillet 3/4/5/7, Chamfer 4, Shell 3/5) are superseded: DROP them once core's flag lands. Never add them
+  to okerr-accepted.txt.
+- **17:00 cut (12-20)**: first 3-OS green with core's flag. Timers qa-cut-1545 (check) / qa-cut-1650 (verdict) run on their own.
+  The verdict must compare against v0.4.104 statuses: unit qa-relstatus-104 (relstatus.sh 0.4.104, started 05:1x; I copied
+  ~/qa-rel/0.4.104/noshape-cli to vibex9) -> compat/rel-0.4.104-status.jsonl. If it failed, rerun it before 15:45. GO only if
+  cli-delete-gpf and cli-72L-died are back to v0.4.104's statuses (`okerr.py rel-0.4.104-status.jsonl 0.4.104 <sha>-status.jsonl
+  <sha>` -> OKERR 0). cut-verdict.sh always A/Bs cli-suppress-segv vs v0.4.104 (.bak1219).
+- **Queued rescores (qa-uis-*, run in name order after their green-after gate)**: skturn (skasm 048f3928 subj "an aligned rectangle's
+  base edge takes its horizontal / vertical snap": cornerturn, p26far, chaincorner, narrow, preach, sktools3 arect/crect, 64 takes;
+  p26far/narrow-p26 expected PERP) -> skasm; glyph2 (psui 21f03ae4e0 boxplane) and model2 (psui 078f8726d5 s411) -> psui.
+- **PENDING psui (past cap at 04:0x)**: transform3 2/2 546/546 CLOSED; hovcomb-sk 0/3 s354 unchanged after aac3ead6bf (Esc, Space,
+  click world (25,10,0): live selects a 30.015 mm line, ours 0); sktools2-slot 0/2: s162/s181 fixed, now s193 geometry[2].points[1].x
+  live 28.4222 / ours 20.1017 after click on sketch_point (10,28); boxhist 6/8 = PASS (n2 t2 + p7 t1 expected, lead).
+- **Sent today**: skmac 12/22 (hooksnap s327, extend s151/extend2 s144 sel 1/0, unwake2 older); sktrim 2/2 (s196 closed); skchain
+  35/40 (f4 + p26 expected, splhandle s103 7/6 = skasm point-drop reach item); pointpick 0/6 (glyph s425 = plane drop on box press,
+  model s411 = selected-plane click, s842 = live2 retake).
+- **Waiting on shas**: skasm snapk2 s297, sktools3 cparc/intersect/use, unwake s46; live2 pointpick s842 retake.
 
 ## Open rows to verify when their owner names a fix (rerun the takes, mark [x] with the commit)
 - psui: PRESELECT-FILLS-FRAME-GROUPS (regression, ft63-preselect), ADDED-ARRAY-ITEM-SUMMARY-AND-FIELDS, ADDED-ARRAY-ITEM-FOCUS,
