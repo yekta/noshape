@@ -18,10 +18,12 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   Live (t1=t2): Trim cuts the cross line to (20,0)-(20,20); drags of the cross line (MIDPOINT on (20,0)) and corner (10,20) move nothing;
   arcs Revolve: region click (15,10) preselects JGC but selects NOTHING (ch []), Revolve 1 error (cause unknown; qa treats a mismatch as open question).
   q toggles the selection and the Line tool's construction state (psui told via lead).
-- NOW 12-20 17:3x (resume here). SNAPK2 for skasm (relay "17:13 lead→live2: SNAPK2"): l24/c380/gen.py, 12 takes hm1220-snapk2o-c{2..7}--t1/t2
-  on L4 (unit l24-pp-c380b, ETA ~18:30): pointer k px from corner (40,0) toward the line start (39.2861,1.3332), fresh / after undo / after
-  Escape; hlog cur = what lights, skall = what the start took. Test take c4: corner lit and taken all 3 times. Then put.py land, relay to
-  skasm, 1 line to lead. bool 4c33 face table sent (17:3x, 4c33-faces.txt).
+- NOW 12-20 19:0x (resume here). ROUND-VALUE for psui (relay 17:42): l24/c382/gen.py hm1220-roundval-mm--t1/t2 recording on L4
+  (unit l24-pp-c381c, after ptrowpass): shots base/line-50/line-free/circle-80/arc-r40/r50/dim-50/dim-free; tell "50.000"/"50"/"50.0" apart by the
+  value text width (light-blue preview (119,182,216); dims by diff vs pre shots). Then an INCH take: ☰ → Workspace units… → Length Inch, the same
+  steps, then back to Millimeter (scratch doc; check the units after). Results to psui via relay (psui >300k), 1 line to lead.
+  DONE 19:0x POINT-ROW-DELAY (psui): queued 953dd4cd; c381 (gm2.js per-frame canvas readback, ana2/ana3.py); relay 19:0x; lead told.
+  DONE 18:3x SNAPK2 (skasm): queued 9c2bdb06; corner always wins on a jump (relay 18:3x); lead told.
   DONE 17:02 SHELL-FUZZ-LIVE (bool): live/bool/shell-fuzz-live/index.md; live builds 13 / 66 checked (11 STEPs no solid on import), all
   fails "Could not shell part with selections."; 0ef7/988d OK but unchanged, 4c33/836d void vol rises. Raw l24/c378. bool + lead told.
   DONE 17:2x MANIPULATOR-DRAG (psui): queued 7f29b56c (36 takes hm1220-manip-*, l24/c379: gen.py, sum.py, col.py, put.json). New: Move
