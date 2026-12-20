@@ -33,31 +33,29 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-20 17:45 UTC
-Landed: 949d83ce, 3147f690, fbc7b960 (their worktrees removed). psui-p0 c4734949 QUEUED (P0 settled_frame); remove
-psui-p0 once on main.
-IN FLIGHT (both uncommitted, tests on ymini; logs in /root/psui-scratch):
-- psui-epick (EDGE-PIXEL-PICK tilt, lead 17:0x): EDGE_OVER_FACE_EXACT 0.6 -> 0.5 (live tilt -6: line 0.597 px past the
-  square = top face) and `midpoint_off_part` in behaviors.rs: over background/plane a visible part edge's midpoint lights
-  within 7 px each way (live tilt +12 x20: 7.0 px below the bottom midpoint over the Top plane; x13 the plane). Test
-  feel_tests `a_tilted_level_edge_and_its_midpoint_reach_as_live`. Log t-epick4.log (app-core lib passed 130).
-- psui-s354 (hovsk3 s354): cause = the runner's 3-move hover lights the (40,10) corner at its 1st move; its point row
-  appears at once ~38 px toward the path, the 2nd move hits the row's margin (keeps it), the 3rd lands on its tile
-  over line 1 (live2 hm1219-hovcomb354 a: corner never lit, only line 1's row). Fix: a hovered point's row shows only
-  after POINT_PASS (120 ms) of hover (`passing` in sketch.rs rows + `redraw_after_point_pass`). Test sketch_glyph
-  `a_corner_passed_over_shows_no_row_to_run_into` (first version failed: move_to settles 120+ ms of test clock; fixed by
-  setting hover_began to now). Log t-s354e.log.
-Then: land each (land.sh from its worktree), report to the lead.
+## STATE 2026-12-20 18:45 UTC
+Landed: c4734949 (as d08d62374b; psui-p0 removed). psui-epick QUEUED 1e80a672 (EDGE-PIXEL-PICK tilt: EDGE_OVER_FACE_EXACT
+0.5 + `midpoint_off_part`); remove psui-epick once on main.
+HELD: psui-s354 (point row only after POINT_PASS 120 ms of hover; `passing` in sketch.rs) until live2's POINT-ROW-DELAY
+capture (lead 17:2x: 120 ms is a guess); then set the delay from it, rerun sketch_glyph (t-s354f.log; test fixed: just_lit
+needed cx.notify), land.
+IN TEST psui-sk3 (sktools3 rows, uncommitted; t-sk3a.log ran before the ink-width edit: rerun with touch -c):
+- `arc_radius_readout_at` (scene): R on the radius middle unless the cursor arrow (12x19 px from the tip) comes within
+  12 px; else outside away from the pointer (15 px across / top 16 px below), frozen at the start click (cparc, cparc2).
+- `beside_text`: line, midpoint line, aligned-rect base values keep a 16.5 px box gap (sk3r-label: 21.5 level, 36 at 90);
+  `preview_text_width_px` = 7 px/char (live "20.087" 42 px ink). UI `preview_length_in_plane` writes along screen right.
+- Transform: no rotation arc in live, none in ours: nothing to do.
+- ROUND-VALUE queued for live2 (lead): "20.000" vs "20" for round preview values; ours "20".
+REPLAYS on vibex9 (~/agents/psui-sk, binary 14:29): fl1 = 30 hm1220-flist-* (FEATURE-LIST-FEEL, display 393), mp1 = 18
+hm1220-manip-*--t1 (MANIPULATOR-DRAG, 394). Read only `tail -n 40 ~/tmp/psui/<tag>/run.log`; fix mismatches.
+NEXT: use s70 (skasm 17:13): in live (hm1219-sktools3-use s68) the hovered used line shows no glyph in the Use tool and the
+s70 click at its midpoint makes a used point; ours shows the line's use glyph 10 px up-left of the midpoint and it takes
+the press. Find why (our hovered glyphs need Tool::Select: check badged/selection after Use and show_all).
 TEST FILTERS: GPUI test modules are mounted as part_studio::sketch::ui_tests::<name>: feel, hover_matrix, snaps,
-measure_matrix, sketch_glyph, sketch_hover, list, dialogs... (filter `ui_tests::feel::`). Pipe through
-`bash ~/noshape-host/tfilt.sh` on ymini (/root/psui-scratch/tfilt.sh): vendored gpui-macos warnings flood otherwise.
-FEATURE-LIST-FEEL (relay 14:0x, 8 items): replays of 30 hm1220-flist-* takes running on vibex9 tag fl1 (flist takes +
-new starts.json copied into ~/agents/psui-sk/src). Read only `tail -n 40 ~/tmp/psui/fl1/run.log` summaries.
-Next after: MANIPULATOR-DRAG (relay 17:2x), then sktools3 rows with SKTOOLS3-READS (relay 15:2x).
-CONTEXT: read narrowly (lead 17:4x: 256k in 35 min); never cat test logs without the filter.
-Open from the shots (sk3verdicts.md): label offset (live ~21 px off a line, ours 14-16), cparc's fixed blue value left of
-the centre (unread), idle pointer dot (conic via search / ellipse after commit), transform arrows (grey outlined shafts,
-rotation arc in the drag), arc3 third-click mark, hovered line 6 px vs 4.
+measure_matrix, sketch_glyph, sketch_hover, sketchtools, list, dialogs... Pipe through `bash ~/noshape-host/tfilt.sh`.
+CONTEXT: read narrowly; never cat test logs or replay JSON unfiltered.
+Open from the shots (sk3verdicts.md): idle pointer dot (conic via search / ellipse after commit), transform arrows (grey
+outlined shafts), arc3 third-click mark, hovered line 6 px vs 4.
 SCORE LINE window box (lead 07:0x): first click on a selected item after a +-30 px window box (or a glyph drag) keeps
 it; an empty click clears. Expected misses: boxhist n0 t1/t2, n1 t1/t2, n2 t1, p7 t2 (step 171 is 4/10 in live).
 Replays: run directly on vibex9 over ssh: /root/psui-scratch/rp3.sh (states + dumps) and rp3s.sh (+ a shot per step),
@@ -76,5 +74,5 @@ Open rows: picked-line core blend (live's Extend band shows the line faintly in 
 colours (live core (208,176,144), ours flat (240,192,128)); fillet corner reach 7-10 px; S4 held-start / released-back;
 S5 band width (needs a capture). Compare scripts sktcmp.py / hovcmp.py.
 hovcomb-ps s262 a live seed gap. emptyq5 (low): /root/qa-scratch/suites/emptyq5-psui.txt.
-Worktrees: psui-shots, psui-isect2, psui-slot3, psui-p0 (queued), psui-s354 (test WIP), psui-sk (replay-only), psui-rr, psui-handoff.
+Worktrees: psui-epick (queued), psui-s354 (held), psui-sk3 (test), psui-sk (replay-only), psui-rr, psui-handoff.
 Then: parx 3-app repro, escdist-t2 s23, hm1218-qprobe, tdel-dt-n1, nout, rr12 rev591 s77.
