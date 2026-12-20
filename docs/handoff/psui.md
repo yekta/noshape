@@ -33,29 +33,28 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-20 17:00 UTC
-Landed 12-20: Intersect faces-only 0b4ba5c29a + own-curve skip d5a30fb82e, Fillet seeds 15fb5c693c, glyph-drag click
-016d3f45a6, XF-BOX 198fd34a29. qa closed s431, s411, transform3; boxhist passes.
-LANDED (lead 17:1x): 949d83ce, 3147f690, fbc7b960: remove psui-shots, psui-isect2, psui-slot3 by exact name. Was queued: psui-shots 949d83ce (sktools3 previews; re-shoot 65 flags,
-/root/psui-scratch/sk5flags.txt); psui-isect2 3147f690 (INTERSECT-TWICE: every click a separate copy, undo ends the tool,
-a preselected face sectioned at start); psui-slot3 fbc7b960 (slot3 s193: the chain slot's corner arc stored clockwise);
-psui-p0 c4734949 (P0 macOS CI 50624682633: settled_frame waits until the current scene's frame is on screen; Mac 1/15
-failed before, 0/30 after; reported to the lead).
-EDGE-PIXEL-PICK (relay 13:0x): replays on vibex9 ~/tmp/psui/ep1..ep5, matrix via /root/psui-scratch/epdump.py <scenario>
-<stderr> (+ epmat.py). Iso none13/fillet/isect/isect13 match live; none-iso +9 at x20 (live edge midpoint at 8.79 px,
-ours face: 0.4 px boundary); tilt differs only at band edges (-6 ours edge / live face, +2 ours top edge / live bottom,
-+12 ours Top plane / live bottom edge). Live fits a 5 px pick square + 0.6 px line (r_eff 5.57-5.61 for 30 deg slant);
-ours is 6.5 px round + square rule. ep4/ep5 (extrude-iso, use-iso, use13-iso, isect13-tilt) still running.
-hovsk3 s354 OPEN: replay ~/tmp/psui/hv354 reproduces: at step 353 (iso, pointer walked from (+61,+21) onto L1's middle)
-L1's HORIZONTAL tile sits at (918,451) top-left with the pointer at (921,464): on the tile, so the click selects the
-glyph (live: L1). Row should be ~-39 px off the line (hover_only) - find why it lands on the line. A rect-based UI test
-in worktree psui-s354 (a_level_line_walked_onto_in_iso_takes_the_click) PASSES: not reproduced yet (triangle + L2's row
-crossing on the way in the scenario).
-LEAD 17:0x: match tilt's -6 (live face) and +12 (live bottom edge) edge-pick rows; x20 +9 is noise.
-Next: tilt -6/+12, then s354, FEATURE-LIST-FEEL (relay 14:0x, item 8 corrected), MANIPULATOR-DRAG (live2 capturing),
-the remaining sktools3 rows with SKTOOLS3-READS DONE (relay "15:2x live2 → psui", takes hm1220-sk3r-*:
-cparc R centred on the radius or ~15 px outside away from the pointer; line value 16-17 px box gap, left of the
-drawing direction; transform handles grey #959ca2 / hover #4574af / drag #19539a, no rotation arc).
+## STATE 2026-12-20 17:45 UTC
+Landed: 949d83ce, 3147f690, fbc7b960 (their worktrees removed). psui-p0 c4734949 QUEUED (P0 settled_frame); remove
+psui-p0 once on main.
+IN FLIGHT (both uncommitted, tests on ymini; logs in /root/psui-scratch):
+- psui-epick (EDGE-PIXEL-PICK tilt, lead 17:0x): EDGE_OVER_FACE_EXACT 0.6 -> 0.5 (live tilt -6: line 0.597 px past the
+  square = top face) and `midpoint_off_part` in behaviors.rs: over background/plane a visible part edge's midpoint lights
+  within 7 px each way (live tilt +12 x20: 7.0 px below the bottom midpoint over the Top plane; x13 the plane). Test
+  feel_tests `a_tilted_level_edge_and_its_midpoint_reach_as_live`. Log t-epick4.log (app-core lib passed 130).
+- psui-s354 (hovsk3 s354): cause = the runner's 3-move hover lights the (40,10) corner at its 1st move; its point row
+  appears at once ~38 px toward the path, the 2nd move hits the row's margin (keeps it), the 3rd lands on its tile
+  over line 1 (live2 hm1219-hovcomb354 a: corner never lit, only line 1's row). Fix: a hovered point's row shows only
+  after POINT_PASS (120 ms) of hover (`passing` in sketch.rs rows + `redraw_after_point_pass`). Test sketch_glyph
+  `a_corner_passed_over_shows_no_row_to_run_into` (first version failed: move_to settles 120+ ms of test clock; fixed by
+  setting hover_began to now). Log t-s354e.log.
+Then: land each (land.sh from its worktree), report to the lead.
+TEST FILTERS: GPUI test modules are mounted as part_studio::sketch::ui_tests::<name>: feel, hover_matrix, snaps,
+measure_matrix, sketch_glyph, sketch_hover, list, dialogs... (filter `ui_tests::feel::`). Pipe through
+`bash ~/noshape-host/tfilt.sh` on ymini (/root/psui-scratch/tfilt.sh): vendored gpui-macos warnings flood otherwise.
+FEATURE-LIST-FEEL (relay 14:0x, 8 items): replays of 30 hm1220-flist-* takes running on vibex9 tag fl1 (flist takes +
+new starts.json copied into ~/agents/psui-sk/src). Read only `tail -n 40 ~/tmp/psui/fl1/run.log` summaries.
+Next after: MANIPULATOR-DRAG (relay 17:2x), then sktools3 rows with SKTOOLS3-READS (relay 15:2x).
+CONTEXT: read narrowly (lead 17:4x: 256k in 35 min); never cat test logs without the filter.
 Open from the shots (sk3verdicts.md): label offset (live ~21 px off a line, ours 14-16), cparc's fixed blue value left of
 the centre (unread), idle pointer dot (conic via search / ellipse after commit), transform arrows (grey outlined shafts,
 rotation arc in the drag), arc3 third-click mark, hovered line 6 px vs 4.
