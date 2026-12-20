@@ -872,6 +872,9 @@ pub struct SketchEditor {
     /// The lines the pointer was on as Line started that its first move stayed within the perpendicular reach of
     /// ([`InferenceContext::came_from`]).
     came_from: Vec<EntityId>,
+    /// The lines the pointer was on as Line started that its first move headed more than [`CAME_FROM_MAX_DEG`] off
+    /// ([`InferenceContext::veered_from`]).
+    veered_from: Vec<EntityId>,
     /// A draw tool started while the pointer rests: nothing is drawn at it until it moves (live shortcuts-sk-1118).
     pointer_rests: bool,
     /// Where the pointer was as a drawing tool started: the point there wakes once the pointer rests on sketch
@@ -1998,6 +2001,7 @@ impl SketchEditor {
             held_point: None,
             held_vertex: None,
             came_from: Vec::new(),
+            veered_from: Vec::new(),
             inference: None,
             snap_target: std::cell::Cell::new(None),
             draft_solved: false,
@@ -2213,6 +2217,7 @@ impl SketchEditor {
             self.tool_start_at = self.start_point_pending;
             self.start_woke = None;
             self.came_from.clear();
+            self.veered_from.clear();
             self.last_move = None;
         }
         // Choosing a drawing tool or Dimension clears the selection (live: L with a line selected deselects it;
@@ -2492,29 +2497,38 @@ impl SketchEditor {
         }
     }
 
-    fn line_came_from(&self) -> Vec<EntityId> {
+    /// The Line tool's `came_from` and `veered_from` lines while it places its first line's end.
+    fn line_left(&self) -> (Vec<EntityId>, Vec<EntityId>) {
         if self.tool != Tool::Line || self.clicks.len() != 1 || self.chain_end.is_some() {
-            return Vec::new();
+            return (Vec::new(), Vec::new());
         }
-        self.came_from.clone()
+        (self.came_from.clone(), self.veered_from.clone())
     }
 
     /// The lines under the pointer at `at` as Line started whose perpendicular reach its first move, to `p`, stays in,
     /// heading within [`CAME_FROM_MAX_DEG`] of the line (live2 hm1217-preach s6-s12: off the line's end in two moves, the
     /// first 11 to 22 px beside it, 22 deg off it at most; sktools-trimdrag s87: one move 29 px off it, sktools-fillet
-    /// s67: 25 px past its end, sk553-trim-drag-slow-fit s25: a walk 38 deg off it, Vertical).
-    fn lines_left(&self, sk: &Sketch, at: DVec2, p: DVec2) -> Vec<EntityId> {
+    /// s67: 25 px past its end, sk553-trim-drag-slow-fit s25: a walk 38 deg off it, Vertical), and those it headed
+    /// farther off (live2 hm1219-p26h: 26 deg, Vertical though started within the usual reach).
+    fn lines_left(&self, sk: &Sketch, at: DVec2, p: DVec2) -> (Vec<EntityId>, Vec<EntityId>) {
         let m = self.screen_metric().unwrap_or(noshape_sketch::ScreenMetric(glam::DMat2::IDENTITY));
-        sk.entities()
-            .filter_map(|e| {
-                let Some(Curve2::Line { a, b }) = sk.curve(e.id) else { return None };
-                let on = m.len(at - m.closest_on_segment(a, b, at)) <= self.world_per_px * INFERENCE_PX;
-                let along = (p - a).dot(b - a) / (b - a).length_squared();
-                let reach = if (0.0..=1.0).contains(&along) { noshape_sketch::inference::PERPENDICULAR_BESIDE_REACH_PX } else { noshape_sketch::inference::PERPENDICULAR_LINE_REACH_PX };
-                let heading = (p - at).normalize_or_zero().perp_dot((b - a).normalize()).abs() <= CAME_FROM_MAX_DEG.to_radians().sin();
-                (on && heading && m.len(p - m.closest_on_segment(a, b, p)) <= self.world_per_px * reach).then_some(e.id)
-            })
-            .collect()
+        let (mut came, mut veered) = (Vec::new(), Vec::new());
+        for e in sk.entities() {
+            let Some(Curve2::Line { a, b }) = sk.curve(e.id) else { continue };
+            if m.len(at - m.closest_on_segment(a, b, at)) > self.world_per_px * INFERENCE_PX {
+                continue;
+            }
+            if (p - at).normalize_or_zero().perp_dot((b - a).normalize()).abs() > CAME_FROM_MAX_DEG.to_radians().sin() {
+                veered.push(e.id);
+                continue;
+            }
+            let along = (p - a).dot(b - a) / (b - a).length_squared();
+            let reach = if (0.0..=1.0).contains(&along) { noshape_sketch::inference::PERPENDICULAR_BESIDE_REACH_PX } else { noshape_sketch::inference::PERPENDICULAR_LINE_REACH_PX };
+            if m.len(p - m.closest_on_segment(a, b, p)) <= self.world_per_px * reach {
+                came.push(e.id);
+            }
+        }
+        (came, veered)
     }
 
     fn line_start_aligned(&self) -> bool {
@@ -2546,6 +2560,7 @@ impl SketchEditor {
         } else {
             None
         };
+        let left = self.line_left();
         let ctx = InferenceContext {
             // The Inscribed polygon's second click aligns with its centre (live sk39-polygon-default-after s18: Horizontal).
             tool: if self.tangent_mode {
@@ -2567,7 +2582,8 @@ impl SketchEditor {
             screen: self.screen_metric(),
             opened_below: self.opened_below,
             start_aligned: self.tool == Tool::Line && self.chain_end.is_none() && self.line_start_aligned(),
-            came_from: self.line_came_from(),
+            came_from: left.0,
+            veered_from: left.1,
         };
         let mut all = noshape_sketch::infer(sk, p, &ctx);
         // (A woken quadrant wins over its ellipse's centre on the same row or column: live pg164-ell-trim, the start
@@ -3537,8 +3553,9 @@ impl SketchEditor {
             let start_at = self.tool_start_at.take();
             if self.tool != Tool::Line || self.chain_end.is_some() {
                 self.came_from.clear();
+                self.veered_from.clear();
             } else if let Some(at) = start_at {
-                self.came_from = self.lines_left(&data.sketch, at, p);
+                (self.came_from, self.veered_from) = self.lines_left(&data.sketch, at, p);
             }
             if let Some(e) = snapped.filter(|e| self.snapped_point != Some(*e) && !placed(*e)) {
                 self.wake(e);
@@ -26039,7 +26056,8 @@ mod tests {
     /// on its end, one move to (15, 22), 29 px under it, starts a line ended above it: VERTICAL, not PERPENDICULAR;
     /// sktools-fillet s67: one move from (50, -55), a line's end, to (55, -50), 25 px past it, the same; sk553-trim-drag-
     /// slow-fit s25: a walk in 10 px steps 38 deg off the line, from (37, 10) to (28, 3), the same; narrow-p34: one move
-    /// halfway, 34 deg off the line, the same.
+    /// halfway, 34 deg off the line, the same; p26far-p26h, d26h, d30h: 26 deg off it to 24, 26 and 30 px under it, the
+    /// same (24 px is inside the usual reach).
     #[test]
     fn a_line_started_one_move_beyond_the_reach_of_the_line_left_is_vertical() {
         let wpp = 1e-3 / 3.617;
@@ -26049,6 +26067,9 @@ mod tests {
             ((40.0, -55.0), (50.0, -55.0), (55.0, -50.0), (55.0, -40.0), 1),
             ((3.0, 10.0), (37.0, 10.0), (28.0, 3.0), (28.0, 27.0), 5),
             ((0.0, 0.0), (40.0, 0.0), (27.564, -8.388), (27.564, 10.0), 2),
+            ((0.0, 0.0), (40.0, 0.0), (26.518, -6.576), (26.518, 10.0), 2),
+            ((0.0, 0.0), (40.0, 0.0), (25.192, -7.222), (25.192, 10.0), 2),
+            ((0.0, 0.0), (40.0, 0.0), (22.914, -8.333), (22.914, 10.0), 2),
         ] {
             let (mut ed, mut d) = editor(Tool::Line);
             ed.world_per_px = wpp;
@@ -26072,7 +26093,8 @@ mod tests {
 
     /// Live2 hm1219-chaincorner (Top, 3.63 px/mm): a chain's second line, square to the first, is PERPENDICULAR to it
     /// when the corner is at -x and line 1 runs rightward (a-c, f1, f3, f4), VERTICAL when line 1 runs leftward (f2) or
-    /// the corner is at +x (d, e1-e4).
+    /// the corner is at +x (d, e1-e4). Turned 90 deg clockwise (hm1219-cornerturn): PERPENDICULAR only off a downward
+    /// line ending at +y (pd), HORIZONTAL otherwise (pu, nd, nu).
     #[test]
     fn a_chains_corner_line_is_perpendicular_only_off_a_rightward_line_ending_at_minus_x() {
         let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
@@ -26090,17 +26112,22 @@ mod tests {
             ("f2", [(-45.0, 0.0), (-60.0, 0.0), (-60.0, -15.0)], false),
             ("f3", [(-20.0, 0.0), (-5.0, 0.0), (-5.0, -15.0)], true),
             ("f4", [(-60.0, 20.0), (-45.0, 20.0), (-45.0, 5.0)], true),
+            ("pd", [(0.0, 30.0), (0.0, 15.0), (-15.0, 15.0)], true),
+            ("pu", [(0.0, 15.0), (0.0, 30.0), (-15.0, 30.0)], false),
+            ("nd", [(0.0, -15.0), (0.0, -30.0), (-15.0, -30.0)], false),
+            ("nu", [(0.0, -30.0), (0.0, -15.0), (-15.0, -15.0)], false),
         ] {
             let (mut ed, mut d) = editor(Tool::Line);
             ed.world_per_px = wpp;
             ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
-            for (x, y) in pts {
-                click(&mut ed, &mut d, mm(x, y));
-            }
-            let kinds: Vec<_> = d.sketch.constraints().map(|c| c.kind.clone()).collect();
+            click(&mut ed, &mut d, mm(pts[0].0, pts[0].1));
+            click(&mut ed, &mut d, mm(pts[1].0, pts[1].1));
+            let before = d.sketch.constraints().count();
+            click(&mut ed, &mut d, mm(pts[2].0, pts[2].1));
+            let kinds: Vec<_> = d.sketch.constraints().skip(before).map(|c| c.kind.clone()).collect();
             let has_perp = kinds.iter().any(|k| matches!(k, ConstraintKind::Perpendicular { .. }));
-            let has_vertical = kinds.iter().any(|k| matches!(k, ConstraintKind::Vertical { b: None, .. }));
-            assert_eq!((has_perp, has_vertical), (perp, !perp), "{name}: {kinds:?}");
+            let has_square = kinds.iter().any(|k| matches!(k, ConstraintKind::Vertical { b: None, .. } | ConstraintKind::Horizontal { b: None, .. }));
+            assert_eq!((has_perp, has_square), (perp, !perp), "{name}: {kinds:?}");
         }
     }
 

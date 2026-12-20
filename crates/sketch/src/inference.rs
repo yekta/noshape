@@ -83,6 +83,10 @@ pub struct InferenceContext {
     /// elsewhere, Vertical).
     #[serde(default)]
     pub came_from: Vec<EntityId>,
+    /// Lines the pointer was on as Line started that its first move headed steeply off: started off one, the line
+    /// isn't Perpendicular to it by the usual reach (live2 hm1219-p26h: 23.7 px off at 26 deg, Vertical).
+    #[serde(default)]
+    pub veered_from: Vec<EntityId>,
 }
 
 /// Placeholder id for the sketch origin in inference constraints.
@@ -105,6 +109,7 @@ impl Default for InferenceContext {
             opened_below: None,
             start_aligned: false,
             came_from: Vec::new(),
+            veered_from: Vec::new(),
         }
     }
 }
@@ -629,8 +634,16 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                     if excluded(sk, ctx, w) || across <= 1.0 - 1e-12 || !direction_held(sk, w) {
                         return false;
                     }
+                    // From the end of a vertical line, turned with the chain rule below: Perpendicular from the end of a line
+                    // drawn downward with that end at +y (live2 hm1219-cornerturn pd; pu, nd, nu: Horizontal).
                     if horizontal {
-                        return ctx.tool == SketchTool::Line && on_inside(w, la, lb);
+                        if ctx.tool != SketchTool::Line {
+                            return false;
+                        }
+                        if (lb - a).length() <= 1e-9 * (1.0 + a.length()) {
+                            return lb.y > 0.0 && la.y > lb.y;
+                        }
+                        return on_inside(w, la, lb);
                     }
                     // Started on it plumb over or level with a point (the Origin), Vertical (live sketch-line-on-line-mid-iv s14,
                     // pi193-int-line-coincident s61: an Intersection line).
@@ -696,6 +709,7 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                     if squared && !starts_on(w) && !(square_view && seen(to_segment) / px <= reach) {
                         return false;
                     }
+                    let reach = if ctx.veered_from.contains(&w) && !starts_on(w) { 0.0 } else { reach };
                     seen(to_segment) / px <= reach || seen(mid) / px <= PERPENDICULAR_MID_REACH_PX || (ctx.came_from.contains(&w) && seen(to_segment) / px <= PERPENDICULAR_CAME_FROM_REACH_PX)
                 })
             };
