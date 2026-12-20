@@ -1651,7 +1651,8 @@ pub fn with_highlights(built: &BuiltScene, display: &StudioDisplay, selection: &
     let mut scene = Scene { instances: built.scene.instances[..built.static_instances].to_vec(), states: vec![0; built.picks.len() + 1], clip: built.scene.clip, clip_extra: built.scene.clip_extra.clone(), clip_selected: built.scene.clip_selected, clip_hovered: [false; 3], compare: built.scene.compare, preview_mix: built.scene.preview_mix, section_interference: built.scene.section_interference, hover_outline: false, hover_outline_rgb: None, body_outline: false, body_outline_rgb: None, no_occlusion: built.scene.no_occlusion };
     let mut overlay_pts = PointData::default();
     // (mesh, colour, flat after the see-through meshes, a picked region's tint)
-    let mut overlay_regions: Vec<(MeshData, [f32; 4], bool, bool)> = Vec::new();
+    // (mesh, colour, picked, tint, pick through)
+    let mut overlay_regions: Vec<(MeshData, [f32; 4], bool, bool, bool)> = Vec::new();
     let mut overlay_lines = LineData::default();
     let mut hidden_hover = LineData::default();
     let sel_color = theme::lin(theme::viewport::SELECTION);
@@ -1734,7 +1735,7 @@ pub fn with_highlights(built: &BuiltScene, display: &StudioDisplay, selection: &
                     let k = theme::lin(theme::viewport::PICKED_REGION);
                     [k[0], k[1], k[2], theme::viewport::PICKED_REGION_ALPHA]
                 };
-                overlay_regions.push((MeshData { positions: reg.positions.clone(), normals: vec![n; reg.positions.len()], pick_ids: vec![0; reg.positions.len()], indices: reg.indices.clone() }, fill, !error, !error && !editing));
+                overlay_regions.push((MeshData { positions: reg.positions.clone(), normals: vec![n; reg.positions.len()], pick_ids: vec![0; reg.positions.len()], indices: reg.indices.clone() }, fill, !error, !error && !editing, false));
             }
         }
         // A hovered or selected datum plane (live behaviours "icons2
@@ -1752,7 +1753,7 @@ pub fn with_highlights(built: &BuiltScene, display: &StudioDisplay, selection: &
                 let n: [f32; 3] = f.normal.as_vec3().into();
                 let (fill, alpha) = if dialog { (theme::viewport::PLANE_PICKED_FILL, theme::viewport::PLANE_PICKED_ALPHA) } else { (theme::viewport::PLANE_SELECTED_FILL, theme::viewport::PLANE_SELECTED_ALPHA) };
                 let k = theme::lin(fill);
-                overlay_regions.push((MeshData { positions: corners.to_vec(), normals: vec![n; 4], pick_ids: vec![0; 4], indices: vec![0, 1, 2, 0, 2, 3] }, [k[0], k[1], k[2], alpha], true, false));
+                overlay_regions.push((MeshData { positions: corners.to_vec(), normals: vec![n; 4], pick_ids: vec![0; 4], indices: vec![0, 1, 2, 0, 2, 3] }, [k[0], k[1], k[2], alpha], true, false, true));
             }
             let border = if flag == state::HOVER { hov_color } else if flag == state::ERROR { err_color } else { sel_color };
             for i in 0..4 {
@@ -2031,8 +2032,11 @@ pub fn with_highlights(built: &BuiltScene, display: &StudioDisplay, selection: &
         // After the sketches' lit points (a hovered sketch vertex's disc over its own).
         scene.instances.push(Instance::new(Drawable::Points(up.upload_points(&overlay_pts))).per_primitive_color().unpickable().ignore_clip().over_lines().layer(20));
     }
-    for (m, c, picked, tint) in overlay_regions {
+    for (m, c, picked, tint, through) in overlay_regions {
         let inst = Instance::new(Drawable::Mesh(up.upload_mesh(&m))).with_color(c).unpickable().ignore_clip().layer(HIGHLIGHT_FILL_LAYER);
+        // A selected plane's fill hides nothing from the pick: the plane under it lights and is clicked off again (live2
+        // hm1219-pointpick-model s408-s411).
+        let inst = if through { inst.pick_through() } else { inst };
         // A picked region tints the preview built on it from above (live
         // part-studio/230): flat, after the see-through meshes.
         let inst = if tint { inst.region_tint() } else { inst };

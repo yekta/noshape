@@ -2220,6 +2220,40 @@ fn a_vertex_under_the_origin_yields_to_its_edge(cx: &mut TestAppContext) {
     assert!(matches!(hover, Some(Reference::Vertex(_))), "the far corner: its vertex, got {hover:?}");
 }
 
+/// Live2 hm1219-pointpick-model s393-s411 (block, Top view): a click off the block takes Top plane; with an edge picked
+/// after it, the pointer back there lights Top again and the same click takes Top out, the edge kept.
+#[gpui::test]
+fn a_selected_plane_clicked_again_goes_out_of_the_selection(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "plane-again", Some(starts["block"].clone()));
+    wait_until(cx, window, |cx| view.read(cx).display.bodies.iter().any(|b| b.kind == noshape_model::display::BodyKind::Solid) && !view.read(cx).ui_busy());
+    cx.update(|cx| view.read(cx).viewport.clone()).update(cx, |vp, cx| {
+        let size = vp.size();
+        vp.camera.set_view(noshape_render::StandardView::Top);
+        vp.camera.fit_sphere(glam::DVec3::ZERO, 0.080, size.x / size.y);
+        vp.request_frame(cx);
+    });
+    draw(cx, window);
+    let pointer = Pointer::new(cx, window, &view);
+    let at = |cx: &mut TestAppContext, p: glam::DVec3| cx.update(|cx| view.read(cx).viewport.read(cx).project(p).unwrap());
+    let off = at(cx, glam::DVec3::new(-0.014, -0.012, 0.010));
+    let edge = at(cx, glam::DVec3::new(0.012, 0.0, 0.010));
+    let top = Reference::Plane(DatumPlane::Top);
+    pointer.move_to(cx, &view, off);
+    pointer.click(cx, &view, off);
+    assert_eq!(cx.update(|cx| view.read(cx).selection.clone()), vec![top.clone()], "the first click takes Top");
+    pointer.move_to(cx, &view, edge);
+    pointer.click(cx, &view, edge);
+    let sel = cx.update(|cx| view.read(cx).selection.clone());
+    assert!(sel.len() == 2 && matches!(sel[1], Reference::Edge(_)), "the edge added: {sel:?}");
+    pointer.move_to(cx, &view, off);
+    assert_eq!(cx.update(|cx| view.read(cx).hover.clone()), Some(top.clone()), "the selected Top lights under the pointer");
+    pointer.click(cx, &view, off);
+    assert_eq!(cx.update(|cx| view.read(cx).selection.clone()), vec![sel[1].clone()], "the second click takes Top out, the edge kept");
+}
+
 /// live2 ev1214-probe-ue470-bottom-corner (Fillet open, Bottom view): the pointer on a block's corner, where the upright
 /// is seen end-on, takes an edge through the corner on screen, never the upright (a dot there).
 #[gpui::test]
