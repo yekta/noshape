@@ -22,22 +22,22 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 - T1 `the_point_a_line_tools_first_event_lands_on_wakes_at_any_distance` rewritten to live's pixels (floor clicks,
   truncated walk from 482.7). At handoff a run was in flight: scene sketch_mode::, sketch crate, cargo check -p noshape
   (rerun it: `NOSHAPE_RB_HOST=vibex9 tools/tiers/rb.sh bash -c 'cargo test -p noshape-scene --lib sketch_mode:: ...'`).
-- rp138 (pixel-centre build, now obsolete) may still be running on vibex9; wait for "RP132" in ~/tmp/skasm/rp138.log
-  before building the app there. Baseline binary (rp137's) at vibex9 ~/agents/skasm-keep/noshape-base.
-- NEXT: tests green -> build app on vibex9 -> run ~/tmp/skasm/rp139.sh (rp137 set + sketch-parallel x2 + ev1213-
-  sketch-hover + snap, 105 takes; edit nothing) then rp140.sh (rp136 set). The runner changes touch every take with a
-  fractional atExact: compare diffs against noshape-base before calling them regressions. Land if clean.
+- 10:20 tests green (scene 528, sketch, check noshape). A local background job waits for rp138's RP132, builds the
+  app on vibex9 (skasm-chain), then starts ~/tmp/skasm/rpchain.sh: rp139 (wake+snap, 105 takes), rp140 (Use set),
+  rp141 (hooksnap/extend/splhandle/dimdraw/wake/sktools2/unwake + W: normal2/normalvar from skasm-keep/n2sc); log
+  rpchain.log ends CHAINDONE. Compare against noshape-base before calling diffs regressions. Land WAKE if clean.
+- skasm-chain has UNCOMMITTED debug prints (SKDBG, part-studio-ui sketch.rs Use click + use_reference): read
+  rp140's hm1219-sktools3-use--t1.json.stderr, then `git checkout` that file before any land.
 - fit-wake-54 also differs at its start: live levels L2's start with the Origin 7.5 px below it (pixel point), ours
   doesn't (in_h bottom edge out). Not fitted yet.
 - zreach start-out: L2's end walk passes 1 px from L1's midpoint (wakes it in live too); live keeps L2's own VERTICAL,
   ours VERTICAL to a midpoint point (link_woken_mids + MIDPOINT). Check what our end click infers (rp139/140 logs).
-- NORMAL (live2 normalvar a = b; c1/c2 nothing moves): line (0,0)-(10.19,5.09) and circle c(25.06,0) r6.06 with
-  HORIZONTAL: the line turns to y=0 with its end at (10.79,0), the centre goes to 21.81, and the circle's xDir turns by the
-  line's -26.57 deg. Neither min-move nor one Gauss-Newton step on cross/pld gives that. A rotation about the origin
-  then a shared x shift of -0.601 does, but nothing explains the shift: NOT FITTED (don't guess; more variants needed).
+- NORMAL: QUEUED b94980b8 (worktree skasm-normal; remove by name once landed): normal_turns_line in sketch_mode.rs,
+  T1 normal_turns_a_pinned_line_to_a_tied_centre (all 7 normal2 takes). skasm-chain carries the same commit (5fae297029):
+  drop it from the stack when b94980b8 lands (rebase skips it).
 - INTERSECT s47: INTERSECT_MISSES already exists; s47 is which face the front-top edge pixel picks (front in live, top
   in ours). intersectface takes are in rp137.
-- use s70: NOT FIXED, branch skasm-use-wip (028db9feb8): print `position` and check the edge spans 0..40 in ours.
+- use s70: ours adds nothing, no message (hover/branch unknown): SKDBG prints in the rp140 build tell. Old WIP 028db9feb8.
 - Then: use s70; hooksnap s327, extend s151 / extend2 s144, snapk2 s297, splhandle s103 / s148, dimdraw t2 s25, wake
   s155, sktools2 s27, unwake s46, k1 s556, k3d s104.
 - psui owns the sktools4 refused-pick rows (coincident, parallel, perpendicular, equal, tangent, symmetric).
