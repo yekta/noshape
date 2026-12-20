@@ -5,6 +5,8 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-20 22:59 UTC.
 
 ## RESUME HERE (12-20 22:59 UTC)
+- FIRST (lead 23:4x): tools/bool/gate-host.py: the knurl memory skip (36 GB free) only for kall; the other knurls
+  (k10-25, k10-25-12, k25-15) need their measured peak (~2 GB, archive knurls-stack3) plus headroom. Land it.
 - NEXT, in order: (1) hang5 gate (still running at 22:59, lock held since 20:33): clean (rc 0/3) -> land from
   bool-hang5 (rebase, touch -c, unit bool-land-hang5), short report to the lead with both numbers. (2) DONE (no run needed, see below): KNURLS for
   IMPORT-ANALYTIC (lead 22:5x): core's gate skipped them, it LANDED as 37a0b70370: run ONLY the knurl cuts, main at
