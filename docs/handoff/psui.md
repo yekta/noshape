@@ -46,10 +46,16 @@ Queued (land-s411.log, land-cref.log in /root/psui-scratch):
   message; Coincident on one line's two ends and Symmetric on 2 points + circle set the toast (refusal words, kept
   after Esc). Scene test a_refused_later_pick_drops_the_picks_and_the_tool_stays.
 sktools4 replay (green e10b033831, vibex9 ~/tmp/psui/sk4-<case>, ours copied to /root/psui-scratch/sk4/): dimang,
-dimcirc, dimpc match; coincident/parallel/perpendicular/equal/tangent/symmetric diverge at the refused pick (cref);
+dimcirc, dimpc, fix match; coincident/parallel/perpendicular/equal/tangent/symmetric diverge at the refused pick (cref);
 skasm told 03:1x: concentric s87 extra VERTICAL on line creation, midpoint s160 and normal s140 geometry. fix: see log.
-Running: sktools3 replay with shots (sk3.sh, /root/psui-scratch/sk3.log; vibex9 ~/tmp/psui/sk3-<case>/shots) on green
-e10b033831 for the hover/preview rows: compare with sktcmp.py <scenario> /root/live2-scratch/l24/ev/shots <ours shots>.
+sktools3 replay with shots DONE (green e10b033831): states as before (transform now matches; arect s91, cparc s109, crect
+s83, intersect s47, use s70 are skasm's). Shots copied to /root/psui-scratch/sk3s/<case>/NN.png (NN = step+1). Compare:
+`cd <worktree>; python3 /root/psui-scratch/sktcmp.py tests/ui-parity/hm1219-sktools3-<case>--t1.json
+/root/live2-scratch/l24/ev/shots /root/psui-scratch/sk3s/<case>` (slow: run in background, ~5 min per case).
+NEXT: ellipse look diffs (P0 feel), from sktcmp: ptr-line (tool on, over a line) ours lights (240,192,128) orange-ish, live
+(192,160,144); ptr-35-10/35-15 (after the centre click) our preview bbox y 377-548 vs live 419-506 (ours taller: likely a
+circle where live draws the flat ellipse); click-major ours y 459-493 vs live 419-506; ptr-after/after-shape: ours keeps
+58 px at (1136,414)-(1199,606) that live doesn't have. Then run sktcmp on arc3 circ3 conic cparc crect arect transform use.
 s842 (pointpick): the lead's 02:2x ruling covers it (expected miss) unless qa's rescore says otherwise.
 use s70 is skasm's (lead). skasm owns transform3 s51 constraints, chaincorner, wakefirst.
 Tools: /root/psui-scratch/stepctx.py <scenario> <live> <ours> <step> [keys] prints the steps before a divergence and
