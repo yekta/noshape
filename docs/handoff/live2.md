@@ -18,10 +18,9 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   Live (t1=t2): Trim cuts the cross line to (20,0)-(20,20); drags of the cross line (MIDPOINT on (20,0)) and corner (10,20) move nothing;
   arcs Revolve: region click (15,10) preselects JGC but selects NOTHING (ch []), Revolve 1 error (cause unknown; qa treats a mismatch as open question).
   q toggles the selection and the Line tool's construction state (psui told via lead).
-- NOW 12-20 19:0x (resume here). ROUND-VALUE for psui (relay 17:42): l24/c382/gen.py hm1220-roundval-mm--t1/t2 recording on L4
-  (unit l24-pp-c381c, after ptrowpass): shots base/line-50/line-free/circle-80/arc-r40/r50/dim-50/dim-free; tell "50.000"/"50"/"50.0" apart by the
-  value text width (light-blue preview (119,182,216); dims by diff vs pre shots). Then an INCH take: ☰ → Workspace units… → Length Inch, the same
-  steps, then back to Millimeter (scratch doc; check the units after). Results to psui via relay (psui >300k), 1 line to lead.
+- NOW 12-20 19:3x (resume here). Queue empty (relay + REQUESTS checked); wait for the lead.
+  DONE 19:3x ROUND-VALUE (psui): queued ae5e030d (c382: gen.py mm, gen_in.py inch on doc-pin-block); round -> no decimals, else 3 with
+  trailing zeros dropped; relay 19:3x; lead told.
   DONE 19:0x POINT-ROW-DELAY (psui): queued 953dd4cd; c381 (gm2.js per-frame canvas readback, ana2/ana3.py); relay 19:0x; lead told.
   DONE 18:3x SNAPK2 (skasm): queued 9c2bdb06; corner always wins on a jump (relay 18:3x); lead told.
   DONE 17:02 SHELL-FUZZ-LIVE (bool): live/bool/shell-fuzz-live/index.md; live builds 13 / 66 checked (11 STEPs no solid on import), all
