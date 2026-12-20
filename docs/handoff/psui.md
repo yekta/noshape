@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-20 05:15 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-20 05:17 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -48,10 +48,18 @@ These contradict sketch-tools-1123 (circle / straight chord): live changed since
 sktools3 shots: compare `cd <worktree>; python3 /root/psui-scratch/sktcmp.py tests/ui-parity/hm1219-sktools3-<case>--t1.json
 /root/live2-scratch/l24/ev/shots /root/psui-scratch/sk3s/<case> [filter]`; all 9 cases in /root/psui-scratch/sk3cmp-all.txt.
 Row tools: rows.py <base> <shot> x0 y0 x1 y1 step (changed-px runs per row), fitc.py (circle fit).
-NEXT (sktools3 look): conic rho box: live (new) a grey-bordered box with blue field + green ✓ / red ✗ at (1044-1202,
-404-452) up-left of the shoulder, ours a plain blue-framed input (1116-1217, 440-464). Live draws a 1102x622 light-blue
-frame (531-1633, 208-830) at every commit shot that ours doesn't: asked the lead what it is. ellipse: the pointer dot after
-a commit (live none at ptr-after, 1123 notes say a dot: capture needed). transform enter-15 (live 5429 px vs ours 2575).
+NEXT (sktools3 look; lead 05:3x: rho box, then transform enter-15; blue frame NOT ours: live2 BLUE-FRAME check after
+ZOOM-REACH, answer comes to psui). Live's new value-box look (amap.py <shot> x0 y0 x1 y1 [step] prints an ASCII map):
+- Transform drag-line-up10 (drag (10,0)->(10,10), pointer ends at page (1139,463)): live box 1186-1262 x 450-478 = right of
+  the pointer (left edge +47 px), centred on its y; 1 px grey sides, a 2 px blue line along the bottom, grey under it,
+  value right-aligned and selected (51,103,209). Ours: blue-framed box 1176-1252 x 494-514 (41 px lower), value
+  left-aligned. Our code: part-studio-ui sketch.rs ~4045 (Transform handle's value box), transform_value_text ~385.
+- Conic click-control: live a panel 1044-1202 x 404-450, top strip 404-416 with a grip mark, then the field (underline
+  at 442, value right-aligned + selected at 1124-1142), green ✓ button 1150-1172, ✗ 1180-1198 in an outlined square;
+  up-left of the shoulder (1166,436). Ours a plain blue-framed input 1116-1217 x 440-464.
+  Same box style likely across all canvas value boxes now: check one more (rect/line typed) before changing all.
+Other: ellipse pointer dot after a commit (live none at ptr-after, 1123 notes say a dot: capture needed); transform
+enter-15 (live 5429 px vs ours 2575) after the box.
 use hov-edge-midpt (Use lights a model edge's midpoint, click makes a point) = skasm's use s70.
 s842 (pointpick): the lead's 02:2x ruling covers it (expected miss) unless qa's rescore says otherwise.
 use s70 is skasm's (lead). skasm owns transform3 s51 constraints, chaincorner, wakefirst.
