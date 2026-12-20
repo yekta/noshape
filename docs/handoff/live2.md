@@ -21,6 +21,9 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
 - NEXT 12-20 14:0x: SKTOOLS3-READS (lead, relay "14:01", for psui; synthetic sketch, 2 takes each, px from shots): (1) centre-point arc:
   where the fixed value sits + its offset from the arc; (2) value label offset from its line (live ~21 px vs ours 16) at rest and dragging;
   (3) transform manipulator arrows: fill/outline at rest/hover/drag, rotation arc during a drag and where. Results to psui (relay), 1 line to lead.
+- DONE 12-20 14:1x: Ctrl-click retake (lead) QUEUED b62dca73 (hm1220-flist-ctrlos t1/t2 + multisel/multictrl notes fixed): a real X
+  Ctrl-click is trusted; Onshape dispatches an untrusted contextmenu itself -> row menu, never adds. Plain/Cmd click adds, Shift = range.
+  run.mjs NEW step option os:true (click via xdotool on XD with real modifier keydown/up; backup run.mjs.bak-osmods). Relay 14:0x item 8.
 - DONE 12-20 14:0x: FEATURE-LIST-FEEL (lead, for psui) QUEUED 0efe9956 (28 takes hm1220-flist-*, t1=t2; start flist6 built in both lane
   docs via kern/nrun2.mjs ONLY=flist6 (st/starts.json) and added to tests/ui-parity/starts.json). c374: gen.py, js/rows.js (list rows +
   classes), js/lsd.js (element diff vs baseline: drop-indicator/ghost), js/tlf.js + tlfr.js (rAF timeline), an.py, cmp.sh (t1 vs t2),
