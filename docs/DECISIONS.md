@@ -482,3 +482,7 @@ A change that alters the topology saved documents were built on (core SNC: impri
 ## 2026-12-20 05:3x: no accepted Ok→Error on saved documents (lead)
 - A parity change that turns a saved document's feature from Ok to Error (directly or downstream) is never accepted in qa's lists: it goes behind a ScopeRule legacy flag (5b3a84a737), so saved documents keep the last release's results and new documents get live's. okerr-accepted.txt stays empty of such rows.
 - First case: core 1d20689cbf (Fillet leaves smooth picks out): cli-delete-gpf Chamfer 4 / Shell 3/5 and cli-72L-died rows, accepted 12-19 06:2x in accepted.txt; superseded, core flags it.
+
+## 2026-12-20 08:4x: Parasolid approximation splits are not parity targets (lead)
+- A face split that comes only from Parasolid's own approximation of an edge (no rule on the exact geometry reproduces live's split points) is not chased, when volumes and downstream results match. Record it in the parity notes as a Parasolid artefact.
+- First case: c2-impeller-loft #31 "Extrude impellerraum" (live 59 faces from 12 split points on imprinted channel edges within 0.3 µm of R29.5; ours 48; same volume). core takes the impeller speed gap instead (5985 vs live 2568 ms).
