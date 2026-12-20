@@ -1409,6 +1409,15 @@ impl PartStudioView {
         if ed.tool == Tool::Trim {
             return self.trim_pick_at(p, cx).and_then(pick_of).or_else(|| id.filter(|i| own(*i).is_none()));
         }
+        // Intersection takes the model behind the sketch's own curves and regions (live2 hm1219-sktools3-intersect s54:
+        // 3 px off the line the front face just gave, the face again, a second copy).
+        if ed.tool == Tool::Intersection {
+            let sketch_own = |i: u32| own(i).is_some() || built.picks.get(i).is_some_and(|t| matches!(&t.reference, Reference::SketchRegion { sketch, .. } if *sketch == ed.feature));
+            return match id {
+                Some(i) if sketch_own(i) => vp.pick_at_pointer_without(&sketch_own).flatten(),
+                _ => id,
+            };
+        }
         // At the tip the tip lights (its disc), not the arm; the hover stays the arm (live2 hm1219-sktools2-spline
         // hov-endhandle, t1 = t2).
         if let Some((arm, at_tip)) = self.handle_tip_pick(p, cx) {
