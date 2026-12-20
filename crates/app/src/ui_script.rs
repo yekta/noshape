@@ -891,7 +891,10 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
         // The window's workspace now: Edit in context on another document's part puts that document's in this
         // window, as live's tab navigates.
         let ws = CurrentWorkspace;
-        let sleep = async |cx: &mut AsyncWindowContext, ms: u64| cx.background_executor().timer(Duration::from_millis(ms)).await;
+        let sleep = async |cx: &mut AsyncWindowContext, ms: u64| {
+            noshape_scene::sketch_mode::advance_replay_clock(ms);
+            cx.background_executor().timer(Duration::from_millis(ms)).await
+        };
         let studio = |cx: &mut AsyncWindowContext| -> Studio { ws.update(cx, |w, _| w.active_part_studio()).ok().flatten() };
         // The Part Studio's frame of its current scene on screen (at most 5 s): on a loaded host a pick's preview frame
         // came back after the shot (qa 04-shell step 2, 11-24: the frame 60 ms after it).

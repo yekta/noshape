@@ -500,6 +500,24 @@ const EDGE_WAKE_REST: std::time::Duration = std::time::Duration::from_millis(60)
 /// and ev1213-sketch-hover-first-line-start-*: 0.8 s rests on the first line's start or inside did; a pass over line 2
 /// or a rest on an empty spot didn't). Above the replay's 20 ms move steps, below the seeds' rests.
 const POINT_AT_START_REST: std::time::Duration = std::time::Duration::from_millis(250);
+/// The ui-parity runner's clock in ms: the waits it scripts, so a rest is timed as the take's input was, not by how
+/// fast a loaded host runs the replay (lead 12-20: a replay doesn't change with host load).
+static REPLAY_MS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+static REPLAY_ON: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+/// Moves the replay's clock on by a scripted wait (the ui-parity runner); from then on input rests are timed by it.
+pub fn advance_replay_clock(ms: u64) {
+    REPLAY_ON.store(true, std::sync::atomic::Ordering::Relaxed);
+    REPLAY_MS.fetch_add(ms, std::sync::atomic::Ordering::Relaxed);
+}
+/// When the input arrives: the replay's clock under the runner, else the host's.
+fn input_now() -> std::time::Instant {
+    static BASE: std::sync::OnceLock<std::time::Instant> = std::sync::OnceLock::new();
+    let base = *BASE.get_or_init(std::time::Instant::now);
+    if !REPLAY_ON.load(std::sync::atomic::Ordering::Relaxed) {
+        return std::time::Instant::now();
+    }
+    base + std::time::Duration::from_millis(REPLAY_MS.load(std::sync::atomic::Ordering::Relaxed))
+}
 /// Stands for the woken model edge in an inference's constraints until the click uses the edge
 /// ([`SketchEditor::link_woken_edge`]).
 pub const WOKEN_EDGE: EntityId = EntityId(u32::MAX - 1);
@@ -3425,7 +3443,7 @@ impl SketchEditor {
                 self.start_point_pending = None;
             }
             if let Some(at) = self.start_point_pending
-                && let Some((_, on)) = self.last_move.filter(|(t, _)| now.duration_since(*t) >= POINT_AT_START_REST)
+                && let Some((_, on)) = self.last_move.filter(|(t, _)| input_now().duration_since(*t) >= POINT_AT_START_REST)
             {
                 self.start_point_pending = None;
                 if let Some(pt) = nearest_point(&data.sketch, at, self.world_per_px * INFERENCE_PX).filter(|_| on) {
@@ -3433,7 +3451,7 @@ impl SketchEditor {
                 }
             }
             let on = data.sketch.pick_on_screen(p, self.world_per_px * 9.0, self.screen_metric().as_ref()).is_some();
-            self.last_move = Some((now, on));
+            self.last_move = Some((input_now(), on));
             // A model edge wakes once rested on (live sketch-gaps 1c), the pointer on it until this move; so does another
             // shown sketch's line (live2 hm1218-parx: crossed on the way, 228 ms lit).
             let seen = self.edge_seen.take();
