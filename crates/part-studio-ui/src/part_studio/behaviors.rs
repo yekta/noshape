@@ -4899,6 +4899,29 @@ impl PartStudioView {
         in_midpoint_window(mid, p.floor(), if lit { 8.5 } else { 7.5 }).then_some(edge)
     }
 
+    /// Off the part (the pointer over the background or a plane), the edge whose midpoint is within
+    /// [`MIDPOINT_OFF_PART_PX`] of the pointer's pixel on both axes, its edge out of reach (live2 hm1220-edgepick none-tilt
+    /// and use-tilt +12: 7.0 px below the bottom edge's midpoint over the Top plane the midpoint is taken; 7 px below the
+    /// edge away from it, the plane).
+    fn midpoint_off_part(&self, cx: &App) -> Option<Reference> {
+        if self.ui.hover_pick.as_ref().is_some_and(|t| t.kind != PickKind::Plane) {
+            return None;
+        }
+        let at = self.ui.pointer?.floor();
+        let picks = &self.built.as_ref()?.picks;
+        let vp = self.viewport.read(cx);
+        // Edges drawn near the pointer: seen, not behind the part.
+        vp.ids_near_pointer(MIDPOINT_OFF_PART_PX + 1.0)
+            .into_iter()
+            .filter_map(|id| picks.get(id).filter(|t| t.kind == PickKind::Edge))
+            .filter_map(|t| {
+                let d = (at - vp.project(self.edge_midpoint(&t.reference)?)?.round()).abs();
+                (d.x <= MIDPOINT_OFF_PART_PX && d.y <= MIDPOINT_OFF_PART_PX).then(|| (t.reference.clone(), d.length_squared()))
+            })
+            .min_by(|a, b| a.1.total_cmp(&b.1))
+            .map(|(e, _)| e)
+    }
+
     /// Whether `vertex` is an end of `edge`.
     fn vertex_ends_edge(&self, vertex: &Reference, edge: &Reference) -> bool {
         self.display.bodies.iter().any(|b| {
@@ -4942,7 +4965,7 @@ impl PartStudioView {
         };
         let raw_edge = self.ui.hover_pick.as_ref().filter(|t| matches!(t.kind, PickKind::Edge) || other_sketch_curve(t)).map(|t| t.reference.clone());
         let points_ok = sketch_tool.is_none_or(|t| t == crate::sketch_mode::Tool::Select) && self.active_field_filter(cx).is_none_or(field_takes_points) && !self.inference_applies(cx);
-        let raw_edge = raw_edge.or_else(|| if points_ok && self.sketch.is_none() { self.midpoint_over_vertex(cx) } else { None });
+        let raw_edge = raw_edge.or_else(|| if points_ok && self.sketch.is_none() { self.midpoint_over_vertex(cx).or_else(|| self.midpoint_off_part(cx)) } else { None });
         // Out of the graphics nothing snaps (HOVER-VERTEX-STAYS: the pointer's last place inside kept an armed edge's
         // midpoint lit after it left).
         // (Over a vertex only `midpoint_over_vertex`'s window: an armed midpoint's would take it to 9 px.)
@@ -6195,6 +6218,8 @@ pub(super) const MIDPOINT_WINDOW_PX: f64 = 9.0;
 /// A shown sketch curve's midpoint takes only the pick square (live pick-matrix-1203 pk-ps-line-z0 / pk-ps-arc-z0: the
 /// curve with its midpoint (-6.8, 8.1) and (4.0, -6.0) px off).
 pub(super) const SKETCH_MIDPOINT_WINDOW_PX: f64 = 5.0;
+/// How far from a part edge's midpoint, each way, the pointer off the part takes it ([`PartStudioView::midpoint_off_part`]).
+const MIDPOINT_OFF_PART_PX: f64 = 7.0;
 
 /// Whether `pointer` is in the midpoint window, `half` px each way, around the marker at `mid`.
 pub(super) fn in_midpoint_window(mid: DVec2, pointer: DVec2, half: f64) -> bool {

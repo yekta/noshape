@@ -2189,6 +2189,60 @@ fn an_edge_reaches_over_its_face_to_the_pick_squares_corner(cx: &mut TestAppCont
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
+/// Live2 hm1220-edgepick none-tilt / none13-tilt (lead EDGE-PIXEL-PICK): the 40 × 30 × 10 block in Top view turned 5° up
+/// (Ctrl+Up) at 5.625 px a mm, the front face a 4.9 px strip under the top face. The pointer's pixel 6 px above the
+/// front-top edge (its line 6.097 px off, 0.597 px past the pick square) lights the top face, 4 px above it the edge; 7 px
+/// below the front-bottom edge's midpoint, over the Top plane, the midpoint; 7 px below that edge at x 13, the plane.
+#[gpui::test]
+fn a_tilted_level_edge_and_its_midpoint_reach_as_live(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "edgepick-tilt", Some(starts["block"].clone()));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.bodies.iter().any(|b| b.kind == noshape_model::display::BodyKind::Solid));
+    at_scale(cx, window, 1.0);
+    let mm = |x: f64, y: f64, z: f64| glam::DVec3::new(x, y, z) * 1e-3;
+    let (t, wpp) = (5f64.to_radians(), 1e-3 / 5.625);
+    cx.update(|cx| view.read(cx).viewport.clone()).update(cx, |vp, cx| {
+        let h = vp.size().y;
+        vp.camera.rotation = noshape_render::Camera::look_rotation(glam::DVec3::new(0.0, t.sin(), -t.cos()), glam::DVec3::new(0.0, t.cos(), t.sin()));
+        vp.camera.target = mm(20.0, 15.0, 5.0);
+        vp.camera.distance = wpp * h * 0.5 / (vp.camera.fov_y * 0.5).tan();
+        // Live's front-top edge midpoint at (+0.008, +0.097) px into its pixel.
+        let q = vp.project(mm(20.0, 0.0, 10.0)).unwrap();
+        let (up, right) = (vp.camera.up(), vp.camera.right());
+        vp.camera.target += up * ((q.y.floor() + 0.097) - q.y) * wpp - right * ((q.x.floor() + 0.008) - q.x) * wpp;
+        vp.request_frame(cx);
+    });
+    draw(cx, window);
+    let pointer = Pointer::new(cx, window, &view);
+    let (top_edge, bottom_edge, q) = cx.update(|cx| {
+        let v = view.read(cx);
+        let b = v.display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).unwrap();
+        let along_front = |z: f32| b.edge_refs.iter().zip(&b.mesh.edges).find(|(_, pl)| pl.iter().all(|p| p[1].abs() < 1e-7 && (p[2] - z).abs() < 1e-7)).map(|(r, _)| r.clone()).unwrap();
+        (along_front(0.01), along_front(0.0), v.viewport.read(cx).project(mm(20.0, 0.0, 10.0)).unwrap())
+    });
+    let mut wrong = Vec::new();
+    for (x, k, want) in [(20.0, -6.0, "top face"), (20.0, -4.0, "top edge"), (13.0, -6.0, "top face"), (13.0, -4.0, "top edge"), (13.0, 12.0, "Top plane"), (20.0, 12.0, "bottom midpoint")] {
+        let at = DVec2::new(q.x.floor() - (20.0 - x) * 5.625, q.y.floor() + k).floor();
+        pointer.move_to(cx, &view, DVec2::new(1500.0, 900.0).min(at + DVec2::new(300.0, 300.0)));
+        pointer.move_to(cx, &view, at);
+        let lit = cx.update(|cx| view.read(cx).hover.clone());
+        let got = match &lit {
+            Some(Reference::Face(_)) => "top face",
+            Some(e @ Reference::Edge(_)) if *e == top_edge => "top edge",
+            Some(Reference::Implicit { on, .. }) if **on == top_edge => "top edge",
+            Some(Reference::Implicit { on, .. }) if **on == bottom_edge => "bottom midpoint",
+            Some(Reference::Plane(_)) => "Top plane",
+            _ => "other",
+        };
+        if got != want {
+            wrong.push(format!("x {x} {k:+} px: {want}, lit {lit:?}"));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
 /// Live dov357 (block, Top view): the origin's glyph, drawn over everything, covers the block's corner over it: the
 /// pointer there lights an edge, not the vertex (dov357-origin-plain-click, -near-inside 4.8 px off); the far corner
 /// lights its vertex (dov357-far-first).

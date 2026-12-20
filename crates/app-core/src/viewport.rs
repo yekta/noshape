@@ -236,8 +236,9 @@ pub const EDGE_OVER_FACE_REACH: f64 = 6.0;
 /// How far an edge's projected line reaches over its face past the pick square, device px: half the 1 px width live draws
 /// it into its pick rectangle (DEFAULT_LINE_WIDTH). Live hm1218-thinreach takes a chamfer's or a fillet's rim 0.26–0.44 px
 /// past the square (7.3–7.5 px off along the diagonal; hm1218-edit s157's right-click) and the face from 0.91;
-/// pk-occ-ps-ellipse-back the face with the top ellipse's line 0.83 px past it (6.31 px off, straight up).
-const EDGE_OVER_FACE_EXACT: f64 = 0.6;
+/// pk-occ-ps-ellipse-back the face with the top ellipse's line 0.83 px past it (6.31 px off, straight up); hm1220-edgepick
+/// tilt the top face with a level edge 0.597 px past it (6.097 px below the pointer's pixel).
+const EDGE_OVER_FACE_EXACT: f64 = 0.5;
 
 /// How far a shown sketch curve's drawn polyline reaches, CSS px from the pointer pixel's centre: live arc-reach-1203
 /// takes a line 6.62 px off and misses it 6.85 px off, either side.
