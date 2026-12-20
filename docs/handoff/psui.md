@@ -40,9 +40,7 @@ disc 33b1e74cc3; glyph click clears a plane 7a7d5363bb; parallel plane 5b2baf8e1
 planesk iso pick_through 5625f3dbaa; pattern pick + slot refused 996fcb6443; Plane row FACE cf6f39637e; empty click
 after a pattern handle drag a no-op a68b3f9f08; Transform with nothing picked has no handles d137c8f48f.
 patseed replay on 449a9126: 7/9, the 2 misses (d t2 s50, d1 t1 s61) are the long-drag lane split: lead counts them as
-matching. TELL QA (it was at 224k at 22:15, skipped): patseed's 2 misses count as matches; boxhist's score line below;
-rescore pointpick (a93f4c162a), transform3 (d5ae3db1ec), and once green sktools2 slot (12bae308), hovcomb-sk s354
-(6a5970b5), boxhist (psui-boxwin).
+matching. qa told 2026-12-20 00:1x (patseed ruling, rescores, boxhist score line).
 
 Landed since: pointpick a93f4c162a (psui-pp3), Transform zero boxes d5ae3db1ec (psui-xfbox); both worktrees removed.
 Queued (fix forward from the same worktree on a failure, then remove the worktree everywhere by exact name):
