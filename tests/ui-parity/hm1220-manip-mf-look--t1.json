@@ -1,0 +1,226 @@
+{
+ "name": "hm1220-manip-mf-look--t1",
+ "about": "Move face (Offset), the top face, Distance 5 mm: the arrow pressed at (20, 15, 20); rest, hover, held after a 3 mm drag along the arrow, released; then 8 wheel steps in, rest and hover again (colours, size at two zooms).  Live: Move face (Offset) arrow 23x53 px at rest and hovered, 24x54 held, 23x53 after 8 wheel steps in (screen-sized). Arrow colours (t1 = t2): rest fill #eff0f1 with grey edges #92999f-#a2a8ad; hovered fill #94afd8, edges #3c6ba7/#4f7bb5; while dragged edges #21589d, fill #678cc0-#7f9eca. A 3 mm drag along the arrow sets Distance 5 -> 7.9 mm; the Distance field stays focused, all selected. t1 (L4); t1 = t2 values (the per-frame log may miss one intermediate value in a take).",
+ "area": "part-studio",
+ "source": "live: lead MANIPULATOR-DRAG for psui, 2026-12-20 (c379)",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Move face"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Distance"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "5"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -30,
+     -30,
+     0
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c379/js/dlgv.js"
+  },
+  {
+   "do": "shot",
+   "name": "rest"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     20,
+     15,
+     20
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c379/js/dlgv.js"
+  },
+  {
+   "do": "shot",
+   "name": "hover"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "world": [
+     20,
+     15,
+     20
+    ]
+   },
+   "to": {
+    "world": [
+     20,
+     15,
+     23
+    ]
+   },
+   "moves": 6,
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c379/js/dlgv.js"
+  },
+  {
+   "do": "shot",
+   "name": "held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c379/js/dlgv.js"
+  },
+  {
+   "do": "shot",
+   "name": "released"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -30,
+     -30,
+     0
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "rest2"
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "world": [
+     20,
+     15,
+     10
+    ]
+   },
+   "dy": -120,
+   "times": 8
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -30,
+     -30,
+     0
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "zrest"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     20,
+     15,
+     20
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "zhover"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  }
+ ]
+}

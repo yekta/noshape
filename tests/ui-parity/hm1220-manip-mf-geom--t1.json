@@ -1,0 +1,165 @@
+{
+ "name": "hm1220-manip-mf-geom--t1",
+ "about": "Move face (Offset), the top face, Distance 5 mm: the arrow pressed at (20, 15, 20); dragged onto the block corner (40, 0, 10) and held, then 60 px down over the front face and held, released: anything lit or snapped?  Live: dragging the Move face arrow onto the block corner (40, 0, 10) gives 18.2 mm (direction flipped, past zero), then 60 px down over the front face 14.1 mm: no snap to the vertex or the face, nothing lit while dragging. t1 (L4); t1 = t2 values (the per-frame log may miss one intermediate value in a take).",
+ "area": "part-studio",
+ "source": "live: lead MANIPULATOR-DRAG for psui, 2026-12-20 (c379)",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Move face"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Distance"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "5"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -30,
+     -30,
+     0
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c379/js/dlgv.js"
+  },
+  {
+   "do": "shot",
+   "name": "rest"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "world": [
+     20,
+     15,
+     20
+    ]
+   },
+   "to": {
+    "world": [
+     40,
+     0,
+     10
+    ]
+   },
+   "moves": 12,
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c379/js/dlgv.js"
+  },
+  {
+   "do": "shot",
+   "name": "held-on-vertex"
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0,
+    60
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c379/js/dlgv.js"
+  },
+  {
+   "do": "shot",
+   "name": "held-on-face"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c379/js/dlgv.js"
+  },
+  {
+   "do": "shot",
+   "name": "released"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  }
+ ]
+}

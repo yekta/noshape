@@ -1,0 +1,142 @@
+{
+ "name": "hm1220-manip-mf-typehover--t1",
+ "about": "Move face (Offset), the top face, Distance 5 mm: the arrow pressed at (20, 15, 20); pointer resting on the arrow, \"7\" typed, then Escape.  Live: the Distance field still has focus from setup, so typing 7 with the pointer on the arrow goes into the field (text 7); Escape discards it (back to 5 mm) and leaves the field, the dialog stays open. Hovering the arrow doesn't take the keys. t1 (L4); t1 = t2 values (the per-frame log may miss one intermediate value in a take).",
+ "area": "part-studio",
+ "source": "live: lead MANIPULATOR-DRAG for psui, 2026-12-20 (c379)",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Move face"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Distance"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "5"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -30,
+     -30,
+     0
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c379/js/dlgv.js"
+  },
+  {
+   "do": "shot",
+   "name": "rest"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     20,
+     15,
+     20
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "type",
+   "text": "7"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c379/js/dlgv.js"
+  },
+  {
+   "do": "shot",
+   "name": "hover-typed"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c379/js/dlgv.js"
+  },
+  {
+   "do": "shot",
+   "name": "after-esc"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  }
+ ]
+}

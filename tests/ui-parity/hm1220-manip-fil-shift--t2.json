@@ -1,0 +1,150 @@
+{
+ "name": "hm1220-manip-fil-shift--t2",
+ "about": "Fillet, the top front edge, Radius 2 mm: the radius arrow pressed at (20, 2.4, 7.6) on the inward bisector; Shift held through an 8 mm drag along the arrow (12 moves), released.  Live: Shift held through an 8 mm drag along the Fillet arrow: Radius 2 -> 7.08444, 9.08939 ... 22.1937 mm (unrounded, as without Shift). t2 (L4); t1 = t2 values (the per-frame log may miss one intermediate value in a take).",
+ "area": "part-studio",
+ "source": "live: lead MANIPULATOR-DRAG for psui, 2026-12-20 (c379)",
+ "start": "block",
+ "studioOnly": true,
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fillet"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     20,
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Radius"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "2"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     -30,
+     -30,
+     0
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c379/js/dlgv.js"
+  },
+  {
+   "do": "shot",
+   "name": "rest"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c379/js/mlog.js"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "world": [
+     20,
+     2.4,
+     7.6
+    ]
+   },
+   "to": {
+    "world": [
+     20,
+     8.057,
+     1.943
+    ]
+   },
+   "moves": 12,
+   "mods": "shift",
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c379/js/dlgv.js"
+  },
+  {
+   "do": "shot",
+   "name": "held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c379/js/mlogr.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c379/js/dlgv.js"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  }
+ ]
+}
