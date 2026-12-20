@@ -1123,6 +1123,10 @@ fn fillet_in(ev: &mut EvalCtx) -> FResult<()> {
         if !ev.bool("allowEdgeOverflow") && super::blend_section::cliff_rim_blend(ev, bi, &edges, &radii)? {
             continue;
         }
+        // Boss bases whose wall is shorter than the round, overflow off: the ball rolls on the plane over the wall's far rim.
+        if !ev.bool("allowEdgeOverflow") && !width && matches!(super::blend_section::cliff_boss_blend(ev, bi, &edges, &radii), Ok(true)) {
+            continue;
+        }
         // A tube's round whose ball would touch it past its end: over the end's rim, as live's.
         if !ev.bool("allowEdgeOverflow") && !width && super::blend_section::cliff_end_round(ev, bi, &edges, radius)? {
             continue;

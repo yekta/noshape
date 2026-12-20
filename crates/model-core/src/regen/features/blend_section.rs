@@ -7133,6 +7133,119 @@ pub fn cliff_rim_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], sizes: &[f6
     Ok(true)
 }
 
+/// Boss bases whose wall is shorter than the round, overflow off (whole concave rims, the plane square to the axis):
+/// live's ball rolls on the plane and over the wall's far rim, a torus from the plane to that rim, the wall gone and the
+/// cap as it was; where the round runs off the plane, the plane's sides carried on trim it (c2-impeller-loft's Fillet
+/// Bohrungen Flansch: r 5 on 1.5 mm seats, 7 tori of ~96 mm²).
+pub fn cliff_boss_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], sizes: &[f64]) -> FResult<bool> {
+    use super::sheetmetal_util::{body_named, bool_named};
+    let body = ev.ctx.bodies[bi].clone();
+    let shape = &body.shape;
+    let scale = shape.bounding_box(false).map(|b| b.diagonal()).unwrap_or(1.0).max(1e-9);
+    let tol = scale * 1e-7;
+    let faces = shape.faces();
+    let ef = shape.edge_faces()?;
+    let feature = ev.feature;
+    let mut adds = Vec::new();
+    for (i, &e) in edges.iter().enumerate() {
+        let r = sizes.get(i).or(sizes.first()).copied().unwrap_or(0.0);
+        let Some(fs) = ef.get(e).filter(|f| f.len() == 2) else { return Ok(false) };
+        let [f0, f1] = [&faces[fs[0] as usize], &faces[fs[1] as usize]];
+        let (plane, wall) = match (f0.face_surface()?, f1.face_surface()?) {
+            (k::Surface::Plane(_), k::Surface::Cylinder { .. }) => (f0, f1),
+            (k::Surface::Cylinder { .. }, k::Surface::Plane(_)) => (f1, f0),
+            _ => return Ok(false),
+        };
+        let k::Surface::Cylinder { origin, axis, radius: rc, .. } = wall.face_surface()? else { return Ok(false) };
+        let edge = shape.sub_shape(ShapeType::Edge, e)?;
+        let info = edge.edge_info()?;
+        if !info.closed || r <= 0.0 {
+            return Ok(false);
+        }
+        let p = edge.point_at(info.first_param)?;
+        let n = plane.normal_at_point(p)?.normalize();
+        let axis = axis.normalize();
+        if axis.dot(n).abs() < 1.0 - 1e-9 {
+            return Ok(false);
+        }
+        let base = origin + axis * (p - origin).dot(axis);
+        let Some(radial) = (p - base).try_normalize() else { return Ok(false) };
+        // A boss (its material inside the wall) standing out of the plane.
+        if wall.normal_at_point(p)?.dot(radial) <= 0.0 {
+            return Ok(false);
+        }
+        // The wall's far edges all at one height h off the plane, each with a cap: a plane facing the same way.
+        let mut h: Option<f64> = None;
+        for we in wall.edges() {
+            let Ok(wi) = we.edge_info() else { return Ok(false) };
+            let (a, b) = (we.point_at(wi.first_param)?, we.point_at(wi.last_param)?);
+            if (b - a).cross(axis).length() < tol && (b - a).length() > tol {
+                continue;
+            }
+            let ds = [wi.first_param, 0.5 * (wi.first_param + wi.last_param), wi.last_param].map(|t| we.point_at(t).map(|q| (q - p).dot(n)));
+            let mut far = false;
+            for d in ds {
+                let d = d?;
+                if d.abs() <= tol {
+                    continue;
+                }
+                far = true;
+                match h {
+                    None => h = Some(d),
+                    Some(x) if (x - d).abs() <= tol => {}
+                    _ => return Ok(false),
+                }
+            }
+            if far {
+                let cap = faces.iter().find(|f| !f.is_same(wall) && f.edges().iter().any(|x| x.is_same(&we)));
+                if !cap.is_some_and(|f| matches!(f.face_surface(), Ok(k::Surface::Plane(_))) && f.normal_at_point(a).is_ok_and(|m| m.normalize().dot(n) > 1.0 - 1e-9)) {
+                    return Ok(false);
+                }
+            }
+        }
+        let Some(h) = h.filter(|&h| h > tol && h < r * (1.0 - 1e-9)) else { return Ok(false) };
+        // In the half-plane through the axis and p (s from the axis, t off the plane): the ball's centre at (big, r),
+        // touching the plane at big and the far rim at (rc, h).
+        let big = rc + (r * r - (r - h) * (r - h)).sqrt();
+        let at = |s: f64, t: f64| base + radial * s + n * t;
+        let (a0, a1) = (-std::f64::consts::FRAC_PI_2, (h - r).atan2(rc - big));
+        let mid = 0.5 * (a0 + a1);
+        let profile = k::make_wire(&[
+            k::make_line(at(rc, 0.0), at(big, 0.0))?,
+            k::make_arc_3pts(at(big, 0.0), at(big + r * mid.cos(), r + r * mid.sin()), at(rc, h))?,
+            k::make_line(at(rc, h), at(rc, 0.0))?,
+        ])?;
+        let tool = k::revolve(&k::make_face_from_wire(&profile, true)?, base, axis, std::f64::consts::TAU)?.shape;
+        // (Trimmed by the plane's outline carried on off it.)
+        let Some(outer) = plane.wires().into_iter().max_by(|a, b| {
+            let d = |w: &Shape| w.bounding_box(false).map(|bb| bb.diagonal()).unwrap_or(0.0);
+            d(a).total_cmp(&d(b))
+        }) else {
+            return Ok(false);
+        };
+        let prism = k::extrude(&k::make_face_from_wire(&outer, true)?, n * (h + r))?.shape;
+        // (The fused part is checked: a tool trimmed where the outline crosses its torus can fail OCCT's check alone.)
+        let tool = k::common(&tool, &prism)?.shape;
+        if tool.count(ShapeType::Solid) != 1 {
+            return Ok(false);
+        }
+        let ename = body.edges[e].clone();
+        let blend = Arc::new(TopoName::face(feature, Role::Blend(ename.clone())));
+        let generated = Arc::new(TopoName::face(feature, Role::Generated(ename)));
+        let names: Vec<Name> = tool.faces().iter().map(|f| if matches!(f.face_surface(), Ok(k::Surface::Torus { .. })) { blend.clone() } else { generated.clone() }).collect();
+        adds.push(NamedShape::new(tool, names));
+    }
+    let (fused, names) = bool_named(ev, k::BooleanOp::Fuse, &body_named(&body), &adds)?;
+    let fused = NamedShape::new(fused, names);
+    let un = k::unify_same_domain(&fused.shape)?;
+    if !un.shape.is_valid() || un.shape.count(ShapeType::Solid) != 1 || un.shape.open_edges()? > 0 {
+        return Ok(false);
+    }
+    let names = ev.name_result(&[&fused.names], &un.history, &un.shape, &BTreeMap::new(), None);
+    ev.replace_body(bi, un.shape, names);
+    Ok(true)
+}
+
 /// Where a rim's round can have its seam (the wedge's cylinder's x direction): an angle about the axis at which
 /// its touch lines on the plane and the cylinder stay (a point a little past each lies on its face), from the
 /// cylinder's own seam round; the seam's ends then split only pieces of one curve (one edge, as live's, which has no
