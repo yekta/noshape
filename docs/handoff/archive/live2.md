@@ -324,3 +324,13 @@ Lead order 00:3x: don't wait. Use the UI or REST GET/POST (no FS) and ping every
 - DONE 12-18 22h: hm1218-wake2 + hm1218-wake3 QUEUED 16dbf038 (t1=t2; c338 put2.json, c340 gen/put; 9694252e on main; qa + lead told, skasm >200k via lead).
   A line wakes for PARALLEL only when the pointer moves ALONG it while over it (walk off end/mid at 21 deg, 3.5 mm along then jump); rests, 4-move
   approach + rest, end rest + jump, crossing or leaving at right angles: no PARALLEL. 
+
+- DONE 12-19 07:1x (lead: hm1219-sktools, user sketching): 16 takes trim/trimdrag/extend/extend2/extend3/fillet/offset/mirror t1/t2 QUEUED 102d9e5a (t1=t2;
+  c346 gensk/genb/genc.py, sumsk.py (geometry from skall: state.sketch lags one action), put.py). Extend = 2 clicks (pick, then the end moves to the 2nd click's
+  projection; snaps + COINCIDENT on a curve). Drag-trim trims all crossed. Fillet: corner lights 7-10 px; LENGTH dim on a filleted side -> DISTANCE. Offset 5 mm below, no flip.
+- DONE 12-19 04:4x (lead: interaction-feel matrix): its 'Not measured yet' S1-S7/P1-P5 list was stale: all on main as hm1218-hovcomb-sk/ps t1-t3 + transp a-c;
+  psui writes the rows (lead relay). S7 retake hm1219-s7sel + probe hm1219-s7stuck ON MAIN 5b5f6ddd (c345 gen/genp/sum.py, put.json; t1=t2): with 1-2 lines
+  selected (shift or plain click; plain click adds) lines light 52-132 ms after rest; hovcomb's dark L3 is a live dead-hover failure (after some walks onto L1), not a target.
+- DONE 12-19 04h (lead: user 'a point I can't select'): hm1219-pointpick{,-model,-glyph}--t1/t2 ON MAIN 0563df9e1c (t1=t2; c344 gena/genb/geng.py,
+  sum.py, selx.js = mt/h$ ids + getSketchEntityId; dpx targets need keepTag for hover readback). Tiles swallow the pointer <=~14 px from centre;
+  Use line end on a model corner unpickable (vertex wins); points win from 8-9 px (square), centres 7; box then 1st click ignored. qa told, skasm/psui via lead.
