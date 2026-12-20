@@ -682,6 +682,13 @@ fn locate_target(t: &Value, studio: &Studio, assembly: &Option<Entity<crate::ass
     let d = dpx(t);
     let whole = |p: Point<Pixels>| {
         let p = p + d;
+        // (A sketch point with a fractional `dpx`: the recorder adds it to the point's rounded pixel and Chrome truncates
+        // that, live2 hm1220-zreach-fit-wake-50: `atExact` (1101.15, 482.7), line 1's end 37.5 px up, not `at`'s 36.5.)
+        let fractional = |e: &Point<Pixels>| f32::from(e.x).fract() != 0. || f32::from(e.y).fract() != 0.;
+        if let Some(e) = live_exact(p).filter(|e| rounded && fractional(e)) {
+            noshape_app_core::ui_script::set_exact_pointer(Some(e));
+            return floor(e) - d;
+        }
         if rounded {
             let at = live_click(p).unwrap_or_else(|| point(px(f32::from(p.x).round()), px(f32::from(p.y).round())));
             noshape_app_core::ui_script::set_exact_pointer(Some(at));
@@ -1093,8 +1100,11 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                         // Where live's pointer rests on ours (the last click, our pixel a little off live's), the moves
                         // start from ours: from live's pixel the first lands a pixel nearer the point just clicked, inside
                         // its snap square, and wakes it for the restarted tool (sketch-parallel s9).
-                        let rests = |s: Point<Pixels>| pointer.is_some_and(|p| (f32::from(p.x) - f32::from(s.x)).abs() <= 3. && (f32::from(p.y) - f32::from(s.y)).abs() <= 3.);
-                        let start = live_from().filter(|s| target.get("menu").is_none() && !rests(*s));
+                        let near = |s: Point<Pixels>, d: f32| pointer.is_some_and(|p| (f32::from(p.x) - f32::from(s.x)).abs() <= d && (f32::from(p.y) - f32::from(s.y)).abs() <= d);
+                        // (Live's exact pixel under a pixel from ours is the same rest: the moves count from it, as the
+                        // recorder's do, live2 hm1220-zreach-fit-wake-62, without a move there first.)
+                        let exact = live_from().filter(|s| target.get("menu").is_none() && near(*s, 0.999));
+                        let start = live_from().filter(|s| target.get("menu").is_none() && !near(*s, 3.));
                         // A "hold" drag's button stays down through the moves, as live's runner's (hms1215-line-g: the
                         // pressed Line goes on over the targets to where it is let go).
                         let pressed_button = held.as_ref().map(|h| h.0);
@@ -1110,12 +1120,17 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                         // A step marked `jump` (live2 runner 12-16.1, DECISIONS 12-16: a jump, then a 0 px repeat) is one move straight there,
                         // the repeat too.
                         let jumps = step.get("jump").and_then(Value::as_bool).unwrap_or(false);
-                        let from = if what == "hover" && from == at && !jumps && target.get("sketch_point").is_none() { at - point(px(0.), px(40.)) } else { from };
+                        let from = if what == "hover" && from == at && !jumps && target.get("sketch_point").is_none() { at - point(px(0.), px(40.)) } else { exact.unwrap_or(from) };
                         // A menu row live's recorder jumped to (a timed step) is reached in one move: the moves on the
                         // way would cross the main menu's rows and close the submenu (sel27-select-menu-face-chain s5).
                         // Takes from recorder 12-08.10 walk it in <= 10 px steps: what the walk passes wakes midpoints
                         // (sk28-trim-drag-through-undo s23).
-                        let walk = |step: f32| (f32::from(at.x) - f32::from(from.x)).hypot(f32::from(at.y) - f32::from(from.y)) / step;
+                        // (Toward a sketch point's exact pixel, as the recorder walks atExact to atExact and Chrome truncates
+                        // each move, live2 hm1220-zreach-fit-wake-50: 50.002 px, 6 moves, the first 7 px under line 1's end.)
+                        let to = noshape_app_core::ui_script::exact_pointer()
+                            .filter(|e| target.get("sketch_point").is_some() && (f32::from(e.x).floor() - f32::from(at.x)).abs() < 0.01 && (f32::from(e.y).floor() - f32::from(at.y)).abs() < 0.01)
+                            .unwrap_or(at);
+                        let walk = |step: f32| (f32::from(to.x) - f32::from(from.x)).hypot(f32::from(to.y) - f32::from(from.y)) / step;
                         // A hover live moved to once is one move too (live2 hm1219-p26far-d30h s22: a 34 px jump; walked, its
                         // first 10 px step headed 21 deg off the line left, not live's 26).
                         let once = what == "hover" && live_move_times().len() == 1;
@@ -1125,7 +1140,7 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                             // The moves on the way at whole pixels, as Chrome truncates the runner's fractional ones (as
                             // `drag_move`): ev1213-sketch-hover-first-line-start-then-end-above-it s24 passes line 2's
                             // middle 7.25 px off at the fraction, 7.5 at the pixel, and live doesn't wake it.
-                            let p = if k < moves { drag_move(from, at, k, moves) } else { at };
+                            let p = if k < moves { drag_move(from, to, k, moves) } else { at };
                             let mv = PlatformInput::MouseMove(MouseMoveEvent { position: p, pressed_button, modifiers: Modifiers::default() });
                             let _ = cx.update(|window, cx| {
                                 if k == moves && what == "hover" {

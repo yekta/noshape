@@ -288,7 +288,13 @@ def live_pointer_from(live):
         # A drag's `at` is its start and end: the pointer rests at the end (ta466-line-dragback s25: from the start, the
         # Line chain's end, the click's approach went back over it and turned the chain to a tangent arc).
         drag_end = xy(s["at"][-1]) if isinstance(s.get("at"), list) and s["at"] and isinstance(s["at"][-1], list) else None
-        last = parked or xy(s.get("at")) or drag_end or xy(timed) or last
+        # (A click's exact pixel when the take has it: the recorder walks on from there, live2 hm1220-zreach-fit-wake-62:
+        # its moves from (1101.15, 482.7), not the (1101, 483) it clicked.)
+        # A key step's pointer is the browser's whole pixel of that exact one: the recorder walks on from the exact
+        # pixel (live2 hm1220-zreach-fit-wake-54 s26: from (1101.15, 482.7), its keys' pointer (1101, 482)).
+        if parked and last and [math.floor(x) for x in last] == parked:
+            parked = last
+        last = parked or xy(s.get("atExact")) or xy(s.get("at")) or drag_end or xy(timed) or last
     return out
 
 

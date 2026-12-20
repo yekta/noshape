@@ -474,9 +474,6 @@ const TANGENT_START_SWEEP_DEG: (f64, f64) = (87.5, 101.5);
 /// How near the last line's end a first click aligns with it, on screen ([`SketchEditor::last_line_end`]: 3 mm, 11 px,
 /// does, 10 mm doesn't).
 const LAST_LINE_END_PX: f64 = 15.0;
-/// How near the point a Line tool's first move woke a line's start goes for it to stay woken, on screen (live2
-/// hm1219-wakefirst b, c, h and narrow-w63, w66: up to 66 px stay; f, g, i: 68 px sleeps; the midpoint of that bracket).
-const START_WOKE_KEEP_PX: f64 = 67.0;
 /// How far off a line the pointer may head as Line starts on it for the line to count as come from (live2 hm1217-preach
 /// s12: 22 deg, Perpendicular; narrow-p26: 26 deg, Vertical; the midpoint of that bracket).
 const CAME_FROM_MAX_DEG: f64 = 24.0;
@@ -3531,19 +3528,13 @@ impl SketchEditor {
                     self.tangent_mode = !self.tangent_mode;
                 }
             }
-            // A circle's centre the pointer passed over since the last move wakes as a snap on it would (live sk575:
-            // a move from the rim through the centre gives the next line's start on its row or column the alignment).
+            // (A circle's centre wakes only when an event lands on it, as a snap: one move jumping over it doesn't,
+            // live2 hm1220-centrepass-jump; two, -two.) An ellipse's quadrant the pointer passed over since the last
+            // move wakes (live pg164-ell-trim, a move down through the bottom quadrant, the next line's start VERTICAL
+            // with a point there).
             if let Some(a) = last.filter(|a| *a != p) {
                 let m = metric.unwrap_or(noshape_sketch::ScreenMetric(glam::DMat2::IDENTITY));
                 let r = self.world_per_px * INFERENCE_PX * noshape_sketch::inference::POINT_REACH;
-                let passed: Vec<EntityId> = data.sketch.entities().filter_map(|e| e.center())
-                    .filter(|c| data.sketch.point(*c).is_some_and(|q| m.len(q - m.closest_on_segment(a, p, q)) <= r && m.len(q - p) > r))
-                    .collect();
-                for c in passed {
-                    self.wake(c);
-                }
-                // (An ellipse's quadrant too: live pg164-ell-trim, a move down through the bottom quadrant, the next
-                // line's start VERTICAL with a point there.)
                 let passed: Vec<(EntityId, usize)> = data.sketch.entities()
                     .filter_map(|e| Some((e.id, quadrants(&data.sketch.curve(e.id)?)?)))
                     .flat_map(|(e, qs)| (0..4).filter(move |i| m.len(qs[*i].0 - m.closest_on_segment(a, p, qs[*i].0)) <= r && m.len(qs[*i].0 - p) > r && m.len(qs[*i].0 - a) > r).map(move |i| (e, i)))
@@ -5757,16 +5748,13 @@ impl SketchEditor {
                     if let Some(e) = on {
                         self.wake_curve(e);
                     }
-                    // The point the tool's first move woke sleeps again when the line starts far from it, or level or
-                    // plumb with the other end of its line (live2 hm1219-wakefirst f, g, i; a: that end on the Origin).
+                    // The point the tool's first move woke sleeps again when the line starts level or plumb with the
+                    // other end of its line (live2 hm1219-wakefirst a: that end on the Origin). Not for distance: once
+                    // woken it stays at 66-140 px (live2 hm1220-wakekeep-e66..e140).
                     if let Some(e) = self.start_woke.take() {
-                        let at = sk.point(e).unwrap_or(click.pos);
-                        // (The pointer's distance, not the snapped start's: f's start snaps level with the Origin, 65 px off.)
-                        let off = self.press_at.unwrap_or(click.pos) - at;
-                        let far = self.screen_metric().map_or(off.length(), |m| m.len(off)) > self.world_per_px * START_WOKE_KEEP_PX;
                         let ends: Vec<DVec2> = sk.entities().filter(|x| matches!(sk.curve(x.id), Some(Curve2::Line { .. }))).filter_map(|x| sk.endpoints(x.id)).filter_map(|(a, b)| if a == e { sk.point(b) } else if b == e { sk.point(a) } else { None }).collect();
                         let level = click.inference.as_ref().is_some_and(|i| i.constraints.iter().filter(|c| matches!(c, AutoConstraint::HorizontalWith(_) | AutoConstraint::VerticalWith(_))).filter_map(auto_target).filter_map(|t| if t == noshape_sketch::ORIGIN { Some(DVec2::ZERO) } else { sk.point(t) }).any(|t| ends.iter().any(|o| (*o - t).length() < 1e-9)));
-                        if far || level {
+                        if level {
                             self.woken.retain(|x| *x != e);
                         }
                     }
@@ -6132,6 +6120,11 @@ impl SketchEditor {
                         AutoConstraint::CoincidentPoint(p) => Some(*p),
                         _ => None,
                     }));
+                    // (Or plumb or level with a point the centre is: live2 hm1220-centrepass-two, the centre VERTICAL with a
+                    // woken centre, the end above both VERTICAL too.)
+                    let centre_aligned: Vec<AutoConstraint> = c[0].inference.as_ref().map_or(Vec::new(), |i| {
+                        i.constraints.iter().filter(|a| matches!(a, AutoConstraint::HorizontalWith(_) | AutoConstraint::VerticalWith(_))).copied().collect()
+                    });
                     // The Origin clicked off the circle keeps its HORIZONTAL (the end on the Origin's level, see infer).
                     let r = c[0].pos.distance(c[1].pos);
                     let origin_level = c[2].inference.as_ref().is_some_and(|i| {
@@ -6143,7 +6136,7 @@ impl SketchEditor {
                         inf.constraints.retain(|a| match a {
                             AutoConstraint::CoincidentPoint(_) | AutoConstraint::OnCurve(_) => true,
                             AutoConstraint::HorizontalWith(_) if origin_level => true,
-                            AutoConstraint::HorizontalWith(p) | AutoConstraint::VerticalWith(p) => Some(*p) == centre_on,
+                            AutoConstraint::HorizontalWith(p) | AutoConstraint::VerticalWith(p) => Some(*p) == centre_on || centre_aligned.contains(a),
                             _ => false,
                         });
                     }
@@ -14467,6 +14460,7 @@ mod tests {
             ed.cancel();
             if circle {
                 ed.set_tool(Tool::Line);
+                ed.pointer_move(&mut d, mm(20.0, 5.0), false, false);
                 ed.pointer_move(&mut d, mm(10.0, 5.0), false, false);
                 click(&mut ed, &mut d, mm(10.0, 5.0));
                 click(&mut ed, &mut d, mm(30.0, 5.0));
@@ -23547,45 +23541,84 @@ mod tests {
         assert_eq!(snapped(px(-2.4, 1.8)), (false, true), "the vertex out of reach: the start");
     }
 
-    /// Live2 hm1219-wakefirst (Top, 3.63 px/mm): line 1, Escape twice, `l` with the pointer on its end; the walk to
-    /// line 2's start wakes that end, so line 2's end clicked at its level takes a HORIZONTAL with it (b, c, h;
-    /// narrow-w63, w66: 63 and 66 px off), unless line 2 starts 68 px or more from it (f, g, i, g2) or level with line
-    /// 1's other end (a: on the Origin).
+    /// Live2 hm1220-zreach-fit-wake (Top, 0.275365 mm/px, the Origin at screen 1082.5, 519; the recorder gives Chrome
+    /// the Origin's rounded pixel plus each offset, which Chrome truncates): line 1, Escape twice, `l` with the pointer on
+    /// its end (L1's end at 481.5, the walk from 482.7); a walk to line 2's start whose first move lands within its square
+    /// (50: 7 px under it; 62) wakes it, so line 2's end clicked at its level takes a HORIZONTAL with it; one a pixel lower
+    /// (54: 8 px; 58, in, out) doesn't. Distance doesn't decide: after a rest on the end a start 140 px off keeps it
+    /// (hm1220-wakekeep-e140). A start level with line 1's other end does sleep it (hm1219-wakefirst a: on the Origin).
     #[test]
-    fn the_point_a_line_tools_first_move_woke_sleeps_when_the_line_starts_far_from_it() {
-        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+    fn the_point_a_line_tools_first_event_lands_on_wakes_at_any_distance() {
         let wpp = 0.275365e-3;
-        for (name, l1, start, end, woken) in [
-            ("a", (mm(0.0, 0.0), mm(0.0, 10.0508)), mm(10.0, -1.0), mm(10.0, 10.0508), false),
-            ("b", (mm(5.0, 0.0), mm(5.0, 10.0508)), mm(15.0, -1.0), mm(15.0, 10.0508), true),
-            ("c", (mm(0.0, 0.0), mm(0.0, 10.0508)), mm(10.0, -4.0), mm(10.0, 10.0508), true),
-            ("f", (mm(5.0, 5.0), mm(5.0, 15.01)), mm(15.0, -1.0), mm(15.0, 15.28), false),
-            ("g", (mm(5.0, 0.0), mm(5.0, 15.01)), mm(15.0, -1.0), mm(15.0, 15.28), false),
-            ("h", (mm(5.0, 5.0), mm(5.0, 10.0508)), mm(15.0, -1.0), mm(15.0, 10.0508), true),
-            ("i", (mm(0.0, 5.0), mm(0.0, 15.01)), mm(10.0, -1.0), mm(10.0, 15.28), false),
-            ("g2", (mm(5.0, 0.0), mm(5.0, 15.0)), mm(15.0, -1.0), mm(15.0, 15.0), false),
-            ("w63", (mm(5.0, 0.0), mm(5.0, 10.0)), mm(15.038, -4.335), mm(15.038, 10.05), true),
-            ("w66", (mm(5.0, 0.0), mm(5.0, 10.0)), mm(15.516, -5.018), mm(15.516, 10.05), true),
+        let (o, round_o, top) = (DVec2::new(1082.5, 519.0), DVec2::new(1083.0, 519.0), DVec2::new(18.15, -36.3));
+        let sc = |s: DVec2| v(s.x - o.x, o.y - s.y) * wpp;
+        // (Chrome's whole pixel; the sketch takes it half a pixel right and up.)
+        let at = |s: DVec2| sc(s.floor() + DVec2::new(0.5, -0.5));
+        for (name, x1, rest, start, steps, woken) in [
+            ("50", top.x, false, (46.83, 4.66), 6, true),
+            ("54", top.x, false, (49.12, 7.94), 6, false),
+            ("58", top.x, false, (51.42, 11.21), 6, false),
+            ("62", top.x, false, (53.71, 14.49), 7, true),
+            ("in", top.x, false, (56.01, 17.77), 7, false),
+            ("out", top.x, false, (58.3, 21.04), 7, false),
+            ("e140", top.x, true, (98.45, 78.38), 14, true),
+            ("a", 0.0, false, (28.68, 0.0), 6, false),
         ] {
             let (mut ed, mut d) = editor(Tool::Line);
             ed.world_per_px = wpp;
-            ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
-            click(&mut ed, &mut d, l1.0);
-            click(&mut ed, &mut d, l1.1);
+            ed.screen_map = Some((v(-o.x, o.y) * wpp, v(wpp, 0.0), v(0.0, -wpp)));
+            let (a, z, start) = (round_o + DVec2::new(x1, 0.0), round_o + DVec2::new(x1, top.y), round_o + DVec2::from(start));
+            click(&mut ed, &mut d, at(a));
+            click(&mut ed, &mut d, at(z));
             ed.cancel();
             ed.cancel();
             ed.set_tool(Tool::Line);
-            for k in 0..12 {
-                ed.pointer_move(&mut d, l1.1 + (start - l1.1) * (f64::from(k) / 12.0), false, false);
+            if rest {
+                ed.pointer_move(&mut d, at(z + DVec2::new(0.0, 4.0)), false, false);
+                ed.pointer_move(&mut d, at(z), false, false);
             }
-            click(&mut ed, &mut d, start);
-            click(&mut ed, &mut d, end);
+            for k in 1..=steps {
+                ed.pointer_move(&mut d, at(z + (start - z) * (f64::from(k) / f64::from(steps))), false, false);
+            }
+            click(&mut ed, &mut d, at(start));
+            click(&mut ed, &mut d, at(DVec2::new(start.x, z.y - 0.18)));
             ed.cancel();
             let sk = &d.sketch;
             let lines: Vec<EntityId> = sk.entities().filter(|e| matches!(sk.curve(e.id), Some(Curve2::Line { .. }))).map(|e| e.id).collect();
             let (e1, e2) = (sk.endpoints(lines[0]).unwrap().1, sk.endpoints(lines[1]).unwrap().1);
             let level = sk.constraints().any(|c| matches!(c.kind, ConstraintKind::Horizontal { a, b: Some(b) } if (a == e1 && b == e2) || (a == e2 && b == e1)));
             assert_eq!(level, woken, "{name}: line 2's end level with line 1's");
+        }
+    }
+
+    /// Live2 hm1220-centrepass (Top, 3.6 px/mm): Center point arc, arc 1 centred at (20, 5) r 10; a move onto its centre
+    /// wakes it (two, rest, walk), a jump over it doesn't (jump); arc 2's centre clicked 3 px right of its plumb 150 px
+    /// below is then VERTICAL with it, and arc 2's end clicked plumb above both VERTICAL too. Not woken: nothing.
+    #[test]
+    fn a_centre_arcs_end_plumb_with_the_point_its_centre_is_plumb_with_is_vertical() {
+        let wpp = 1e-3 / 3.6;
+        let c = v(20e-3, 5e-3);
+        let px = |x: f64, y: f64| c + v(x * wpp, -y * wpp);
+        for (case, on, verticals) in [("two", true, 2), ("jump", false, 0)] {
+            let (mut ed, mut d) = editor(Tool::CenterArc);
+            ed.world_per_px = wpp;
+            ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+            click(&mut ed, &mut d, c);
+            click(&mut ed, &mut d, c + v(10e-3, 0.0).rotate(DVec2::from_angle(45f64.to_radians())));
+            click(&mut ed, &mut d, c + v(10e-3, 0.0).rotate(DVec2::from_angle(160f64.to_radians())));
+            ed.pointer_move(&mut d, px(-51.0, -51.0), false, false);
+            if on {
+                ed.pointer_move(&mut d, c, false, false);
+            }
+            ed.pointer_move(&mut d, px(51.0, 51.0), false, false);
+            click(&mut ed, &mut d, px(3.0, 150.0));
+            click(&mut ed, &mut d, px(43.0, 150.0));
+            for k in [px(40.0, 140.0), px(20.0, 120.0), px(5.0, 112.0)] {
+                ed.pointer_move(&mut d, k, false, false);
+            }
+            click(&mut ed, &mut d, px(3.0, 110.0));
+            let n = d.sketch.constraints().filter(|k| matches!(k.kind, ConstraintKind::Vertical { b: Some(_), .. })).count();
+            assert_eq!((n, d.sketch.constraints().count()), (verticals, verticals), "{case}");
         }
     }
 
@@ -26770,19 +26803,22 @@ mod tests {
         assert!(kinds.iter().any(|k| matches!(k, ConstraintKind::Vertical { b: None, .. })), "the line VERTICAL: {kinds:?}");
     }
 
-    /// Live sk575 (2 moves a click): a circle's centre the pointer passes over between two moves wakes. The next line
-    /// started on its column beyond it is VERTICAL to the centre; a rim on the row moved away from the centre gives none.
+    /// Live sk575 and live2 hm1220-centrepass: a circle's centre an event lands on on the way to a line's start wakes
+    /// (-two: the middle of two moves on it). The next line started on its column beyond it is VERTICAL to the centre;
+    /// one move jumping over it (-jump), or a rim on the row moved away from the centre, gives none.
     #[test]
-    fn a_centre_passed_over_on_the_way_to_a_lines_start_aligns_it() {
+    fn a_centre_an_event_lands_on_on_the_way_to_a_lines_start_aligns_it() {
         let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
-        let start_to_centre = |rim: (f64, f64), start: (f64, f64), end: (f64, f64)| {
+        let start_to_centre = |rim: (f64, f64), via: Option<(f64, f64)>, start: (f64, f64), end: (f64, f64)| {
             let (mut ed, mut d) = editor(Tool::Circle);
             ed.world_per_px = 0.1e-3;
             click(&mut ed, &mut d, mm(25.0, 15.0));
             click(&mut ed, &mut d, mm(rim.0, rim.1));
             let centre = d.sketch.entities().find_map(|e| e.center()).unwrap();
             ed.set_tool(Tool::Line);
-            ed.pointer_move(&mut d, mm((rim.0 + start.0) / 2.0, (rim.1 + start.1) / 2.0), false, false);
+            if let Some(via) = via {
+                ed.pointer_move(&mut d, mm(via.0, via.1), false, false);
+            }
             ed.pointer_move(&mut d, mm(start.0, start.1), false, false);
             click(&mut ed, &mut d, mm(start.0, start.1));
             click(&mut ed, &mut d, mm(end.0, end.1));
@@ -26791,9 +26827,11 @@ mod tests {
                 .collect();
             to_centre
         };
-        let up = start_to_centre((25.0, 19.0), (25.0, 5.0), (25.0, 10.0));
+        let up = start_to_centre((25.0, 19.0), Some((25.0, 15.0)), (25.0, 5.0), (25.0, 10.0));
         assert!(matches!(up[..], [ConstraintKind::Vertical { .. }]), "rim above, start below on the column: {up:?}");
-        let left = start_to_centre((21.0, 15.0), (5.0, 15.0), (15.0, 15.0));
+        let jump = start_to_centre((25.0, 19.0), None, (25.0, 5.0), (25.0, 10.0));
+        assert!(jump.is_empty(), "one move over the centre: {jump:?}");
+        let left = start_to_centre((21.0, 15.0), Some((13.0, 15.0)), (5.0, 15.0), (15.0, 15.0));
         assert!(left.is_empty(), "rim left on the row, start further left: {left:?}");
     }
 
