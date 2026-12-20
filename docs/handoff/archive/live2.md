@@ -34,3 +34,11 @@
   an.py (per click: lit/add/rem/dialog/skall/bubble), mat.py -> mat.txt (matrix), mkput.py). Empty click doesn't clear a selected EDGE
   (Escape clears nothing): seeds clear with 2 empty clicks. Edge band +-6 px (no tool/Fillet/Use); Extrude/Intersect: face by pixel centre.
   Use at an edge's middle adds the midpoint. psui 277k -> relay 13:0x; lead told. Also bool: live 2ada Shell faces (c372, raw/2ada-faces-1220.txt).
+
+# moved 12-20 20:5x
+  DONE 19:3x ROUND-VALUE (psui): queued ae5e030d (c382: gen.py mm, gen_in.py inch on doc-pin-block); round -> no decimals, else 3 with
+  trailing zeros dropped; relay 19:3x; lead told.
+  DONE 19:0x POINT-ROW-DELAY (psui): queued 953dd4cd; c381 (gm2.js per-frame canvas readback, ana2/ana3.py); relay 19:0x; lead told.
+  DONE 18:3x SNAPK2 (skasm): queued 9c2bdb06; corner always wins on a jump (relay 18:3x); lead told.
+  DONE 17:02 SHELL-FUZZ-LIVE (bool): live/bool/shell-fuzz-live/index.md; live builds 13 / 66 checked (11 STEPs no solid on import), all
+  fails "Could not shell part with selections."; 0ef7/988d OK but unchanged, 4c33/836d void vol rises. Raw l24/c378. bool + lead told.

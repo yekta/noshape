@@ -18,21 +18,18 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   Live (t1=t2): Trim cuts the cross line to (20,0)-(20,20); drags of the cross line (MIDPOINT on (20,0)) and corner (10,20) move nothing;
   arcs Revolve: region click (15,10) preselects JGC but selects NOTHING (ch []), Revolve 1 error (cause unknown; qa treats a mismatch as open question).
   q toggles the selection and the Line tool's construction state (psui told via lead).
-- NOW 12-20 20:3x (resume here). USER-FLOW-1 for psui + skasm (lead 20:2x): one end-to-end session, l24/c384/gen.py (flowlog.js =
-  passive 50 ms dialog/feature-row/busy log read after each flow step; skall after sketches), takes hm1220-userflow1--t1 (unit l24-pp-c384a,
-  started 20:34) then t2 (q.txt) if t1 is clean. Steps s1 rect 80x50 ... s7 undo/redo/rename (shots s1-rect..s7-rename). To do: check each
-  step ok, regen/dialog times from flowlog, surprises -> behaviours.md lines; put.py -> land.sh; relay section to psui + skasm; one line to
-  the lead with the surprising step ids.
-  DONE 20:2x POINT-ON-CIRCLE (skasm): queued 1cb568f54b (ptcircref, ptcircstep, ptcircz t1/t2; c383 ana.py/ana2.py, partners.json): with
-  both H and V a Point drops Coincident (up to 1.29 mm off); newest point wins a tie from ~4.7 px. Relay 20:2x; skasm + lead told.
-  DONE 20:0x/20:2x SHELLFUZZ-2DCE / -4F39 (bool): shell-fuzz-live/2dce-faces.txt (sealed void, nothing opened), 4f39-faces.txt (void kept
-  as is; inner walls offset 8 ignoring it); l24/c378/ftab.py (face table + shell count). REQUESTS ticked; bool + lead told.
-  DONE 19:3x ROUND-VALUE (psui): queued ae5e030d (c382: gen.py mm, gen_in.py inch on doc-pin-block); round -> no decimals, else 3 with
-  trailing zeros dropped; relay 19:3x; lead told.
-  DONE 19:0x POINT-ROW-DELAY (psui): queued 953dd4cd; c381 (gm2.js per-frame canvas readback, ana2/ana3.py); relay 19:0x; lead told.
-  DONE 18:3x SNAPK2 (skasm): queued 9c2bdb06; corner always wins on a jump (relay 18:3x); lead told.
-  DONE 17:02 SHELL-FUZZ-LIVE (bool): live/bool/shell-fuzz-live/index.md; live builds 13 / 66 checked (11 STEPs no solid on import), all
-  fails "Could not shell part with selections."; 0ef7/988d OK but unchanged, 4c33/836d void vol rises. Raw l24/c378. bool + lead told.
+- NOW 12-20 20:5x (resume here). USER-FLOW-1 for psui + skasm (lead 20:2x): l24/c384/gen.py (flowlog.js = passive 50 ms dialog/
+  feature-row/busy log, read after each flow step; skall after sketches). t1 ran (rc=0, 762 s, rt/out/hm1220-userflow1--t1.jsonl) but
+  4 seed faults to fix, then rerun t1 + t2 (q.txt; unit l24-pp-c384*; sticky.py arg is "4" not "L4"):
+  (a) s2: Sketch 1 "Sketch could not be solved" after the circle dims (step ~60; check skall at step 64: likely the centre-to-edge
+      dims picked the wrong entity, or 10 conflicts); (b) s3 cut: {"dropdown":"Blind","pick":"Through all"} item not found (step 96;
+      the Remove end-type label/list differs: read state at 95), msg "Selected tools and targets do not intersect" = the bottom-view
+      pick probably took the part face; (c) s5: field "Thickness" not found in Shell (step 134: read the dialog fields in state);
+      (d) s6: {"tool":"Offset","menu":"Slot"} item not found (step 150; try {"tool":"Slot","menu":"Offset"} as ev1215 seeds do).
+  Then: regen/dialog times from flowlog per step; surprises -> behaviours.md; put.py -> land.sh; relay to psui + skasm; one line to the
+  lead with surprising step ids. NEXT after that: SKFILLET-REACH for psui (relay, lead→live2).
+  DONE 20:2x POINT-ON-CIRCLE (skasm): queued 1cb568f54b (c383 ana.py/ana2.py, partners.json); relay 20:2x; skasm + lead told.
+  DONE 20:0x/20:2x SHELLFUZZ-2DCE / -4F39 (bool): shell-fuzz-live/2dce-faces.txt, 4f39-faces.txt (l24/c378/ftab.py); REQUESTS ticked.
   DONE 17:2x MANIPULATOR-DRAG (psui): queued 7f29b56c (36 takes hm1220-manip-*, l24/c379: gen.py, sum.py, col.py, put.json). New: Move
   face flips past zero like Extrude; typing during a held drag wins; Esc mid-drag cancels Fillet/Move face too; colours/sizes; one
   preview request per value change (~250 ms, answered ~120 ms). psui 256k -> relay 17:2x section; lead told. Esc takes: trailing Cancel
