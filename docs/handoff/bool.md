@@ -2,21 +2,20 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-20 05:1x UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-20 05:3x UTC.
 
 ## RESUME HERE (12-20 05:1x UTC)
-- P0 FIRST (lead 05:0x, before any clip/tor26 land): qa's 05:00 cut NO-GO. cli-delete-gpf: Chamfer 4 ("Distance of
-  chamfer on face too large.") and Shell 5 ("Select faces to remove.") Ok in v0.4.104, Error from b064afec on. Only
-  non-UI commit in range: 394e63206a (bu486: Union with Keep tools copies only the parts it joins); qa A/B'ing it. If it's
-  the cause: saved docs keep old results (DECISIONS 5b3a84a737): bu486's behaviour behind a ScopeRule legacy flag (saved
-  docs copy as before, new docs live's). Show cli-delete-gpf Ok again AND bu486 still matching live in a new doc. Ask qa's
-  A/B result first (roster.md ids only). cli-delete-gpf.noshape is in vibe2 ~/agents/bool-keep (work on a copy).
+- P0 DONE (05:3x): the cut NO-GO on cli-delete-gpf was NOT bu486 (that doc has no Boolean feature) but core's
+  1d20689cbf (Fillet 3 builds without its smooth picks; Chamfer 4 / Shell 3/5 / Fillet 4 change downstream). bool's
+  A/B: 0.4.103 vs main 057935848a differ in exactly those 5 features. core's ScopeRule legacy flag queued (2c68bece).
+  Cleanup: worktree bool-gpf (remove once its vibe2 "bcli.sh rev" build ends) + vibe2 ~/tmp/bool/cli-main, cli-rev,
+  gpf*.noshape (exact names); ~/tmp/bool/gpf.noshape locally.
 - GATE bool-clip 8d42f1bc89 (unit bool-gate-clip, /root/bool-scratch/gate-clip.out, "== GATE DONE rc N"; knurl-only rc
   3 = pass; first line sha ok): at 05:0x all shard passes done (bool/parity x2, heavy, suite x2, saved), last step
   waiting on vibe2's slot (qa jobs). Clean -> rebase, touch -c, g++-13 check (shell.cpp), land.sh unit bool-land-clip,
   report, remove bool-clip + its vibe2/vibex9 copies. Then tor26's gate (bool-tor26 3ed63af74b, rebase on main first;
   gate-v4.sh bool-tor26 <full sha> tor26), land.
-- LAND ORDER (lead 12-20): P0 above, bool-clip, bool-tor26. bool-quad PARKED, face_pair parallel SKIPPED (lead: ~50 ms
+- LAND ORDER (lead 12-20): bool-clip, bool-tor26. bool-quad PARKED, face_pair parallel SKIPPED (lead: ~50 ms
   of a 1.3 s Shell, under the human-scale line).
 - QUADRICS PARKED (lead 03:2x, option a): 26e07a19 is 2 mm walls everywhere shelled at t 1: every wall's two inner
   offsets coincide (same blocker as 08f5; rare in real parts). WIP /root/bool-scratch/quad-wip2.diff (worktree
