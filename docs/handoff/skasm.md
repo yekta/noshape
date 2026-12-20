@@ -1,34 +1,31 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-20 09:22 UTC. Read docs/DECISIONS.md
+Updated 2026-12-20 10:08 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 12-20 09:15 UTC (newest)
-- came_from + second-Escape commit (was 7e7be06a03, rebased cf718cb3b8) sent to land.sh 09:14 after rp136: 49 match;
-  only use t1/t2 s70 (known) and zreach start-out differ. start-out is no longer PERPENDICULAR: ours now adds a point at
-  line 1's midpoint (MIDPOINT + VERTICAL, live only VERTICAL). The L2 end walk (10 px steps) crosses L1 1.6 px off its
-  midpoint. A T1 copy of the path gives PERPENDICULAR instead (k2 of the start walk lands OnCurve 7.4 px off L1), so
-  trace it in the app (NOSHAPE_UIP_LOGS stderr has only clicks).
-- WAKE + CENTRE-PASS on branch skasm-wake-wip (commit "skasm: wip wake", one above cf718cb3b8; cherry-pick onto
-  skasm-chain after the land rebase, then rename the commit): START_WOKE_KEEP_PX and its `far` test dropped (the level
-  rule stays); the circle-centre pass-over wake dropped (an event must land on it; the ellipse-quadrant pass stays). T1s:
-  sk575 test reworked (via the centre wakes, one jump doesn't), trim f5e3c128 setup moves onto the centre first, the
-  wakefirst T1 replaced by fit-wake 50/54/58/62 + e140 + a. That T1 FAILS at 54: the sketch crate's point box
-  (`in_point` box_len < 7.5 from the exact pointer) takes (5.16, 7.37). Live's hlog: the first event after `l` decides
-  (50 (4.78,6.83) and 62 (5.08,7.26) JFE woken; 54 (5.16,7.37), 58 (5.54,7.92) JFB not); live's pixel rows 489 vs 490,
-  dy from the pixel centre 6.8 vs 7.8, so 7.2 from the pixel centre fits. The app sends pixel + (0.5,-0.5)
-  (pointer_pixel_point) and the harness rounds; rp137 decides whether the app already matches. If it does, feed the T1
-  pixel points; else measure that box from the pixel centre (check the sketch-crate snap fits).
-- rp137 (09:12 app = cf718cb3b8 + wake wip; 50 takes: fit-wake 50/54/58/62/in/out(-nc), wakekeep e66-e140/l50,
-  centrepass x5, wakefirst a-i2, narrow-w63/66, sk575 x3, sktools4-concentric, sktools3-cparc, intersectface x3,
-  normalvar a/c1, cc153, rim590 x2, cparc-clockwise) running on vibex9: `grep -v ": match" ~/tmp/skasm/rp137.log`.
-- rp137 first results (09:20): fit-wake 50, 62 match; 54, 58, wake-in, wake-in-nc still differ (ours wakes L1's end:
-  HORIZONTAL, or 54's start y -2.07 vs live 0). So the app's first event still lands on the end at 54/58: the point
-  box must be live's (pixel-centre, ~7.2) for this snap. Check the app's path events (in-process, fractional?) before
-  choosing the convention: 54 and 62 differ only by row 490 vs 489 (floor of 490.07 / 489.96). Read the rest of rp137.
-- land.sh for cf718cb3b8 was still running at 09:22 (background); the lead reports the result.
+### STATE 12-20 10:08 UTC (newest)
+- 30482c778e (came_from + second Escape) queued 09:14; the lead reports the land.
+- skasm-chain HEAD "skasm: wip wake (pixel centre, centre arc end)" over 30482c778e, plus uncommitted ui_script.rs +
+  run.py (walk from live's exact click). Contents: START_WOKE_KEEP_PX dropped; circle-centre pass-over wake dropped;
+  POINT SQUARE FROM THE PIXEL CENTRE: InferenceContext.pixel_centre (sketch) <- SketchEditor.pointer_pixel, set by the app
+  on each hover move = floor(pos)+0.5 (as pick_pixel_centre); T1s don't set it (old fits unchanged). Live fit: L1's end
+  at y 482.5; first walk event in row 489 wakes it (50, 62), row 490 not (54, 58, in, out). Centre point arc: the end's
+  VERTICAL/HORIZONTAL with a point the centre took the same alignment with is kept (centrepass two/rest/walk: 2 VERTICALs).
+  T1s: `the_point_a_line_tools_first_event_lands_on_wakes_at_any_distance`,
+  `a_centre_arcs_end_plumb_with_the_point_its_centre_is_plumb_with_is_vertical`; scene sketch_mode:: 528 pass.
+- RUNNER: live's walk after a click starts at its atExact (hlog mv: 62 from (1101.15, 482.7)), ours started at the
+  rounded click (1101, 483), so 62's first move fell a row lower. run.py live_pointer_from now prefers atExact;
+  ui_script uses it as the walk's start when within a pixel of our pointer (no extra move). Needs an app build.
+- rp137 (old wake wip): 39/50; rp138 (pixel centre, old runner, 09:53 app) running: 54 end now unwoken but 62 too (the
+  runner issue). Baseline binary (rp137's) kept at vibex9 ~/agents/skasm-keep/noshape-base.
+- NEXT: after rp138, commit runner change, build, run ~/tmp/skasm/rp139.sh (rp137 set + sketch-parallel x2 + ev1213-
+  sketch-hover + snap, 105 takes) then rp140.sh (rp136 set); land WAKE + CENTRE-PASS + pixel centre + runner if clean.
+- fit-wake-54 also differs at its start: live levels L2's start with the Origin 7.5 px below it (pixel point), ours
+  doesn't (in_h bottom edge out). Not fitted yet.
+- zreach start-out: L2's end walk passes 1 px from L1's midpoint (wakes it in live too); live keeps L2's own VERTICAL,
+  ours VERTICAL to a midpoint point (link_woken_mids + MIDPOINT). Check what our end click infers (rp139/140 logs).
 - NORMAL (live2 normalvar a = b; c1/c2 nothing moves): line (0,0)-(10.19,5.09) and circle c(25.06,0) r6.06 with
   HORIZONTAL: the line turns to y=0 with its end at (10.79,0), the centre goes to 21.81, and the circle's xDir turns by the
   line's -26.57 deg. Neither min-move nor one Gauss-Newton step on cross/pld gives that. A rotation about the origin
