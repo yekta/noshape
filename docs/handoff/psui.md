@@ -33,17 +33,17 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-20 20:46 UTC
-Landed: s354 (5e4014b781), sk3 batch (d8cfc880b2); psui-s354, psui-sk3 removed everywhere.
-QUEUED psui-band stack (log /root/psui-scratch/land-ext3.log; fix forward from psui-band): bfc4c693 lit line bands
-crisp (fs_line discards pixels whose centre is outside the 2.5 px half width, quad +1 px `side_half`, rim -0.25) + Transform
-X/Y shafts (`uncovered_runs`); e7476ad31b Extend's picked band 5 px at 78 % (EXTEND_BAND_ALPHA) so the line shows in
-its core (live extend3 E1-to-V3-pick). If a crate using the shader fails: fix that first. Remove psui-band once on main.
-LEAD ORDER (20:3x): 1 picked-line core blend (done, queued) 2 fillet corner reach 3 trim span colours; USER-FLOW-1
-diffs (live2 recording) go ahead of 3 when they arrive in the relay.
-FILLET REACH (replay fil1 on vibex9, hm1219-sktools-fillet t1): our corner reach = live's at every offset (NE/E 7 px,
-SW 6). Only diff: the line beside the corner lights in ours at 7-8 px off ((-7,7), (8,0)), live none; asked the lead
-for a capture (Fillet line reach mid-line and at an end, and a click 7-10 px off a corner).
+## STATE 2026-12-20 21:40 UTC
+Landed: lit band crisp + Transform shafts (f7b0a94c8b), Extend band at 78 % (887296dcc4), s354 (5e4014b781), sk3
+batch (d8cfc880b2); psui-band, psui-s354, psui-sk3 removed everywhere.
+QUEUED 7f05cfc9 (worktree psui-trim, log /root/psui-scratch/land-trim.log; fix forward from psui-trim): Trim's hovered
+piece = 5 px #ffc685 band + 2 px TRIM_SPAN_CORE (215,187,148) on top (live hm1219-sktools-trim hov-H1-mid/V2-mid:
+core (214-218,185-189,143-151) the same over a black and a blue line; measure script /root/psui-scratch/trimband.py).
+After it lands: check it in a replay (trim take), remove psui-trim.
+LEAD ORDER (20:3x): 1 core blend (landed) 2 fillet reach (compared) 3 trim span (queued). USER-FLOW-1 diffs (live2,
+rerun after seed faults) go first when they arrive in the relay. Then the open rows: S4 held-start/released-back.
+SKFILLET-REACH queued for live2 after USER-FLOW-1. Our corner reach = live's at every offset (NE/E 7 px, SW 6); only
+diff: the line beside the corner lights in ours at 7-8 px off ((-7,7), (8,0)), live none.
 ROUND-VALUE (live2 19:3x): ours already drops trailing zeros (format_quantity, previews + labels, mm + inch).
 sk3 shot items closed: arc3 mark + ellipse dot (247dc55246), label colour (same ink, thinner glyphs only), conic
 tool-on dot (replay artefact: same-position mousemove), cparc fixed value (= sk3 frozen R), label gap (sk3).
@@ -64,9 +64,8 @@ coords); rows.py, fitc.py, stepctx.py <scenario> <live> <ours> <step>. Live DOM 
 Other: ellipse pointer dot after a commit; transform enter-15 after the box. use s70, transform3 s51, chaincorner, wakefirst
 are skasm's. s842 (pointpick) an expected miss.
 
-Open rows: picked-line core blend (live's Extend band shows the line faintly in its core (190,200,146)); trim span
-colours (live core (208,176,144), ours flat (240,192,128)); fillet corner reach 7-10 px; S4 held-start / released-back;
+Open rows: S4 held-start / released-back;
 S5 band width (needs a capture). Compare scripts sktcmp.py / hovcmp.py.
 hovcomb-ps s262 a live seed gap. emptyq5 (low): /root/qa-scratch/suites/emptyq5-psui.txt.
-Worktrees: psui-band (queued), psui-sk (replay-only), psui-rr, psui-handoff.
+Worktrees: psui-trim (queued), psui-sk (replay-only), psui-rr, psui-handoff.
 Then: parx 3-app repro, escdist-t2 s23, hm1218-qprobe, tdel-dt-n1, nout, rr12 rev591 s77.
