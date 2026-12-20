@@ -500,7 +500,9 @@ pub(super) fn settled_frame(cx: &mut TestAppContext, window: AnyWindowHandle, vi
     pointer.frames(cx, view);
     cx.update(|cx| vp.update(cx, |v, _| v.record_frames(true)));
     let t = std::time::Instant::now();
-    while cx.update(|cx| vp.read(cx).recorded_frames().len()) < 2 && waiting(t) {
+    // Until the current scene's frame is on screen: a scene set while the first frames were drawn (a slow runner's
+    // preview, macOS CI 50624682633) left them showing the one before.
+    while (cx.update(|cx| vp.read(cx).recorded_frames().len()) < 2 || cx.update(|cx| vp.read(cx).frame_pending())) && waiting(t) {
         // Asked for only once the last is back (a GPU slower than 10 ms a frame would always have one in flight).
         if !cx.update(|cx| vp.read(cx).frame_in_flight()) {
             cx.update(|cx| vp.update(cx, |v, cx| v.request_frame(cx)));
