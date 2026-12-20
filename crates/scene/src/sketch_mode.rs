@@ -1486,7 +1486,8 @@ const CIRCULAR_ARROW_STEM_PX: f64 = 20.0;
 const CIRCULAR_ANGLE_TEXT_AT: f64 = 0.64;
 /// The sketch 2D manipulator (Transform, a paste), px from its anchor along its X / Y (live editing-gaps3, the client's
 /// triad: arrows' gap 8 + shaft 60 then the head; the square 20–45; the rotation ring 108 out on X; the scale head
-/// from (60, 60) on the diagonal, 30 long). Handles are screen-sized; no shafts are drawn.
+/// from (60, 60) on the diagonal, 30 long). Handles are screen-sized. The X and Y arrows' shafts are drawn (live2
+/// hm1219-sktools3 transform after-pick: grey outlined, white core), under a lit curve on them.
 const XF_ARROW_BASE_PX: f64 = 68.0;
 /// The arrows' shafts start 8 px from the anchor (live editing-gaps3) and take a click 6 px either side.
 const XF_ARROW_GAP_PX: f64 = 8.0;
@@ -1607,6 +1608,28 @@ fn push_hollow_arrow_across(wide: &mut Vec<(Vec<DVec2>, [u8; 4], f32)>, start: D
         wide.push((vec![start, base], color, width));
         wide.push((vec![base + half, apex, base - half, base + half], color, width));
     }
+}
+
+/// The stretches of `a`–`b` (sampled every `step`) farther than `reach` from every polyline in `covers`.
+fn uncovered_runs(a: DVec2, b: DVec2, covers: &[Vec<DVec2>], reach: f64, step: f64) -> Vec<Vec<DVec2>> {
+    let near = |p: DVec2| covers.iter().any(|c| c.windows(2).any(|s| {
+        let (u, w) = (s[1] - s[0], p - s[0]);
+        (w - u * (w.dot(u) / u.length_squared().max(1e-30)).clamp(0.0, 1.0)).length() <= reach
+    }));
+    let n = ((b - a).length() / step).ceil().max(1.0) as usize;
+    let mut out: Vec<Vec<DVec2>> = Vec::new();
+    let mut open = false;
+    for i in 0..=n {
+        let p = a.lerp(b, i as f64 / n as f64);
+        if near(p) { open = false; continue; }
+        match out.last_mut() {
+            Some(run) if open => { run.truncate(1); run.push(p); }
+            _ => out.push(vec![p]),
+        }
+        open = true;
+    }
+    out.retain(|r| r.len() == 2);
+    out
 }
 
 /// A hollow square manipulator (live sketch/136), `side` px, centred on `q`.
@@ -10525,6 +10548,12 @@ impl SketchEditor {
                         let (head, half) = if h == PatternHandle::Scale { (XF_SCALE_HEAD_PX, XF_SCALE_HALF_W_PX) } else { (XF_ARROW_HEAD_PX, XF_ARROW_HALF_W_PX) };
                         let (base, n) = (q - d * px * head * 0.5, d.perp() * px * half);
                         push_hollow(&mut wide, vec![base + n, q + d * px * head * 0.5, base - n, base + n]);
+                        if h != PatternHandle::Scale {
+                            let lit: Vec<Vec<DVec2>> = self.selection.iter().chain(self.hover.as_ref()).filter(|e| !is_point(&data.sketch, **e)).map(|e| data.sketch.tessellate(*e, px * 0.5)).collect();
+                            for run in uncovered_runs(m + d * px * XF_ARROW_GAP_PX, base, &lit, px * 2.5, px) {
+                                push_hollow(&mut wide, run);
+                            }
+                        }
                     }
                     PatternHandle::Move => {
                         let m = self.pattern_center + self.xf_offset;
@@ -27990,6 +28019,33 @@ mod tests {
             let (lo, vals) = (v(0.02, 0.01) - (p - v(0.02, 0.01)).abs(), ed.preview_values(&d, &units));
             assert!(vals.len() == 2 && vals[0].0.y < lo.y && vals[1].0.x < lo.x, "{p}: {vals:?}");
         }
+    }
+
+    /// Live2 hm1219-sktools3 transform after-pick: the X and Y arrows have grey outlined shafts from 8 px off the anchor
+    /// to their heads; the selected line under the X arrow stays on top of its shaft (none drawn along it).
+    #[test]
+    fn a_transforms_arrows_have_shafts_under_a_lit_line() {
+        let (mut ed, mut d) = editor(Tool::Select);
+        let l = d.sketch.add_line(v(0.0, 0.0), v(0.01, 0.0));
+        ed.selection = vec![l];
+        ed.set_tool(Tool::Transform);
+        ed.apply_preselection(&mut d);
+        let px = ed.world_per_px;
+        let m = ed.pattern_center + ed.xf_offset;
+        let units = UnitPrefs::default();
+        let (lines, _) = ed.overlay(&d, &units);
+        let to_px = |p: [f32; 3]| (ed.frame.to_local(DVec3::new(p[0] as f64, p[1] as f64, p[2] as f64)) - m) / px;
+        let grey: Vec<(DVec2, DVec2)> = lines.segments.iter().filter(|s| s.color == MANIPULATOR_OUTLINE).map(|s| (to_px(s.a), to_px(s.b))).collect();
+        let along = |x: bool| -> Vec<(f64, f64)> {
+            grey.iter().filter(|(a, b)| if x { a.y.abs() < 0.5 && b.y.abs() < 0.5 } else { a.x.abs() < 0.5 && b.x.abs() < 0.5 })
+                .map(|(a, b)| if x { (a.x.min(b.x), a.x.max(b.x)) } else { (a.y.min(b.y), a.y.max(b.y)) }).collect()
+        };
+        let ys = along(false);
+        assert!(ys.iter().any(|(lo, hi)| (lo - 8.0).abs() < 1.0 && (hi - 68.0).abs() < 1.0), "the Y shaft 8..68 px: {ys:?}");
+        let end = (v(0.01, 0.0) - m).x / px;
+        let xs = along(true);
+        assert!(xs.iter().all(|(lo, _)| *lo >= end.min(68.0) + 1.5), "nothing along the selected line (to {end:.1} px): {xs:?}");
+        assert!(end >= 68.0 || xs.iter().any(|(_, hi)| (hi - 68.0).abs() < 1.0), "the X shaft past the line's end: {xs:?}");
     }
 
     /// Live sketch-tools-1123 INDEX "Common rules", fillet.md, use-convert.md, text.md, slot.md: a light-blue dot follows

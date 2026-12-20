@@ -1121,9 +1121,11 @@ fn line_vertex(index: u32, l: LineIn, state_mask: u32, state_add: u32) -> LineOu
         let least = select(select(5.0, 3.0, (l.style & 128u) != 0u), 0.0, (l.style & 256u) != 0u);
         width = select(max(l.width * inst.extra.x, least), 11.0, held);
     }
-    // A SMOOTH line (style 8192): one device px wider each side, faded across it (fs_line).
+    // A SMOOTH line (style 8192): one device px wider each side, faded across it (fs_line); a lit band one device px
+    // wider too, so fs_line keeps its pixels by their centres alone (crisp, no antialiased fringe: live).
     let soft_edge = (l.style & 8192u) != 0u && !picking;
     let half = max(width * g.viewport.z * 0.5, 0.5) + select(0.0, 1.0, soft_edge);
+    let side_half = half + select(0.0, 1.0, own_edge && !picking);
 
     var wa = (inst.model * vec4(l.a, 1.0)).xyz;
     var wb = (inst.model * vec4(l.b, 1.0)).xyz;
@@ -1159,7 +1161,7 @@ fn line_vertex(index: u32, l: LineIn, state_mask: u32, state_add: u32) -> LineOu
 
     var c = select(ca, cb, t > 0.5);
     let ext = select(-1.0, 1.0, t > 0.5);
-    var off_px = nrm * side * half;
+    var off_px = nrm * side * side_half;
     if (len > 1e-3) {
         // The ends extend along the segment itself, depth included: a wider
         // line's depth then matches a narrower one's at the same pixel (a lit
@@ -1215,7 +1217,7 @@ fn line_vertex(index: u32, l: LineIn, state_mask: u32, state_add: u32) -> LineOu
     o.world = mix(wa, wb, t);
     // Bit 20 (internal): a part edge (Instance::part_edges), its plain line at EDGE_INK under a lit band too.
     o.style = l.style | select(0u, 1048576u, (inst.params.x & 64u) != 0u);
-    o.across = side * half;
+    o.across = side * side_half;
     // A part edge's own highlight band (fs_line); 2: on a lit face's boundary (LINED), its core at 78 % over the face's
     // line instead of the dark edge: a selected face's #ffa90a (live sel-gestures-1122 ps-box-crossing-result, and a
     // hovered edge: ps-owner-matrix-1124 #FFC06A), a hovered one's #ffc685 under a selected edge (#F8A820).
@@ -1270,8 +1272,11 @@ fn fs_line(i: LineOut) -> @location(0) vec4<f32> {
         let dpr = max(g.viewport.z, 1.0);
         let a = abs(i.across);
         let half = 2.5 * dpr;
+        // Live hm1219 ellipse ptr-line, dimdraw lin-line-hovered: a pixel is the band's when its centre is inside it,
+        // so a line on a pixel boundary lights 4 px (rim, 2 core, rim), one through pixel centres 5; no fringe.
+        if (a >= half) { discard; }
         let col = linear_to_srgb(i.color.rgb);
-        let rim = max(1.0, 0.6 * dpr);
+        let rim = max(1.0, 0.6 * dpr) + 0.25;
         // A used sketch curve's band edge 32 % toward white (LineSegment::USED).
         if (a > half - rim) { return vec4(select(col, mix(col, vec3<f32>(1.0), 0.32), (i.style & 16384u) != 0u), i.color.a); }
         if (i.core > 1.5) { return vec4(col * 0.78 + linear_to_srgb(i.under) * 0.22, i.color.a); }
@@ -1295,7 +1300,8 @@ fn fs_line_plain(i: LineOut) -> @location(0) vec4<f32> {
         let a = abs(i.across);
         let col = linear_to_srgb(i.color.rgb);
         let edge = clamp(i.under_half + 0.5 - a, 0.0, 1.0) * select(0.22, 0.0, (i.style & 1024u) != 0u) * select(1.0, EDGE_INK, (i.style & 1048576u) != 0u);
-        if (a > 2.5 * dpr - max(1.0, 0.6 * dpr)) { return vec4(col, i.color.a); }
+        if (a >= 2.5 * dpr) { discard; }
+        if (a > 2.5 * dpr - max(1.0, 0.6 * dpr) - 0.25) { return vec4(col, i.color.a); }
         if (i.core > 1.5) { return vec4(col * 0.78 + linear_to_srgb(i.under) * 0.22, i.color.a); }
         return vec4((col * 0.78 + linear_to_srgb(i.under) * edge) / (0.78 + edge), (0.78 + edge) * i.color.a);
     }
