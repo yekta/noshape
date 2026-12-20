@@ -22,15 +22,14 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   not repeatable, left out) and hm1219-unwake QUEUED 8df3d93168 (c348; skasm k5 s559: walk-off wake survives plain/Shift start click, not Esc+undo+new l).
   qa told directly; skasm/psui via lead (>200k). unwake LANDED f126859d0b; unwake2 QUEUED dc51644c37 (c348 gen2.py/put2.py, 18 takes: only a Line
   tool end clears a wake (Esc, mod+z, tool switch); chains/clicks don't). skasm + qa told 11:3x.
-- NOW 12-19 22:48: QUEUED today: sktools3 202cb0bb24, transform3 5f6f4a0d, patseed 200ff10d + c31e0f74, wakefirst 2cc2df6779,
-  chaincorner j0/j2/w5/k0/j0e 3d266002 + e1-e4 44b42f29 + f1-f4/narrow w63,w66,p26,p34 78c6e9a9 (PERP only corner at -x AND line 1
-  rightward; runner ignores hover ms, zero-distance pointermoves reach the page ~250 ms before every press; c359/c361), hovcomb354 a-c
-  09492b67 (c360), boxhist n0/n1/n2/p7 28a85e41 (c362: KEEP if P7 selected before the box, CLEAR if the box added it). All reported.
-  RUNNING: sktools4 t1/t2 remainder (19 takes, units l24-pp-cf2/4 -> lists c350/t-2r4.txt t-4r4.txt; wait c350/wt.sh). --v 13/13 valid.
-  Then: compare t1=t2 (c349/sum3.py per take), RETAKE dimpc--t1 and fix--t2 if bad (a stray e1 run hit both lanes ~19:45 for 9 s),
-  write c350/put.json, land, report to the lead, relay skasm/psui/qa. NEXT queued after: boxhist pp1/pp2 (pointpick's steps, 1 vs 2
-  no-op empty clicks before the box; units l24-pp-pp2/4 wait on cf; c362/gen2.py): report KEEP/CLEAR to psui via the lead (lead 22:4x: after sktools4).
-  Preempt pattern: c359/pre*.sh (wait one take, stop OWN unit, run list, rebuild remainder). L2 relogin2.sh if 401.
+- NOW 12-20 02:2x: QUEUE EMPTY. QUEUED 12-20: sktools4 v/t1/t2 3847f84fdd (c350: gen.py, cmp.sh v~t1~t2, mkput.py; 38 takes, refused pair
+  clears selection, no message) + cornerturn pd/pu/nd/nu t1/t2, p26far d26/d30/d30h/d26h/p26h, boxhist pp1/pp2 t1/t2, sktools4-fix--t2 retake
+  f76cdbe5e2 (c363: gen.py, rd.py = final constraints from txread). Results: only pd (corner +y, line 1 down) PERP, the rule turns with the chain;
+  26/30 px at 26 deg VERTICAL (Show constraints ON: d30's start click hits line 1's glyph, no line 2); pointpick: empty-click count doesn't decide
+  (pp1 KEEP x2, pp2 KEEP t1 / CLEAR t2). skasm told; psui via lead (>200k); lead asked: decision on p26h (live VERTICAL, ours PERP: 23.7 px start).
+  12-19 QUEUED: sktools3 202cb0bb24, transform3 5f6f4a0d, patseed 200ff10d + c31e0f74, wakefirst 2cc2df6779, chaincorner 3d266002/44b42f29/78c6e9a9,
+  hovcomb354 09492b67, boxhist 28a85e41. Runner ignores hover ms; zero-distance pointermoves reach the page ~250 ms before every press.
+  Queue a list behind a running lane: unit waits on the lane's unit (c363/q-*.sh, r-4.sh); lane.sh reads its list at start, never edit it after.
 - DONE 12-19 07:1x (lead: hm1219-sktools, user sketching): 16 takes trim/trimdrag/extend/extend2/extend3/fillet/offset/mirror t1/t2 QUEUED 102d9e5a (t1=t2;
   c346 gensk/genb/genc.py, sumsk.py (geometry from skall: state.sketch lags one action), put.py). Extend = 2 clicks (pick, then the end moves to the 2nd click's
   projection; snaps + COINCIDENT on a curve). Drag-trim trims all crossed. Fillet: corner lights 7-10 px; LENGTH dim on a filleted side -> DISTANCE. Offset 5 mm below, no flip.
