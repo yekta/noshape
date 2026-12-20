@@ -943,6 +943,7 @@ double                   area_fast(const OcShape& s);
 PropsF                   props_linear(const OcShape& s);
 PropsF                   props_bounds(const OcShape& s, uint8_t kind);
 DistanceF                min_distance(const OcShape& a, const OcShape& b);
+rust::Vec<double>        point_distances(const OcShape& s, rust::Slice<const double> xyz);
 DistanceF                part_distance(const OcShape& a, const OcShape& b);
 bool                     shapes_touch(const OcShape& a, const OcShape& b, double tol);
 std::unique_ptr<OcShape> touch_mesh(const OcShape& s, double defl);

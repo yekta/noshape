@@ -15,6 +15,8 @@
 #include <BRepBuilderAPI_MakeVertex.hxx>
 #include <BRepClass3d_SolidClassifier.hxx>
 #include <BRepExtrema_DistShapeShape.hxx>
+#include <BRepExtrema_ExtPC.hxx>
+#include <BRepExtrema_ExtPF.hxx>
 #include <vector>
 #include <algorithm>
 #include <Extrema_POnSurf.hxx>
@@ -2085,6 +2087,68 @@ DistanceF min_distance(const OcShape& a, const OcShape& b)
     }
   }
   return r;
+}
+
+// Distances from points (x, y, z each) to a shape, as min_distance's from a vertex: its faces', edges' and vertices'
+// extrema built once for all the points (c2-surf-workshop-manualblend's Split 1: a sheet piece's side by its points
+// farthest from the tool, 0.7 ms a point measured alone).
+rust::Vec<double> point_distances(const OcShape& s, rust::Slice<const double> xyz)
+{
+  require_non_null(s.shape, "shape");
+  if (xyz.size() % 3 != 0)
+    fail_invalid("points must be x, y, z triples");
+  TopTools_IndexedMapOfShape fm, em, vm;
+  TopExp::MapShapes(s.shape, TopAbs_FACE, fm);
+  TopExp::MapShapes(s.shape, TopAbs_EDGE, em);
+  TopExp::MapShapes(s.shape, TopAbs_VERTEX, vm);
+  std::vector<std::unique_ptr<BRepExtrema_ExtPF>> fx;
+  std::vector<bool>                               bspline;
+  for (int i = 1; i <= fm.Extent(); ++i)
+  {
+    const TopoDS_Face f = TopoDS::Face(fm(i));
+    fx.push_back(std::make_unique<BRepExtrema_ExtPF>());
+    fx.back()->Initialize(f);
+    bspline.push_back(BRepAdaptor_Surface(f).GetType() == GeomAbs_BSplineSurface);
+  }
+  std::vector<std::unique_ptr<BRepExtrema_ExtPC>> ex;
+  for (int i = 1; i <= em.Extent(); ++i)
+    if (!BRep_Tool::Degenerated(TopoDS::Edge(em(i))))
+    {
+      ex.push_back(std::make_unique<BRepExtrema_ExtPC>());
+      ex.back()->Initialize(TopoDS::Edge(em(i)));
+    }
+  if (fm.IsEmpty() && ex.empty() && vm.IsEmpty())
+    fail_invalid("the shape has nothing to measure to");
+  rust::Vec<double> out;
+  for (size_t k = 0; k + 2 < xyz.size(); k += 3)
+  {
+    const gp_Pnt        P(xyz[k], xyz[k + 1], xyz[k + 2]);
+    const TopoDS_Vertex v    = BRepBuilderAPI_MakeVertex(P);
+    double              best = std::numeric_limits<double>::infinity();
+    for (int i = 1; i <= vm.Extent(); ++i)
+      best = std::min(best, P.Distance(BRep_Tool::Pnt(TopoDS::Vertex(vm(i)))));
+    for (const auto& e : ex)
+    {
+      e->Perform(v);
+      if (e->IsDone())
+        for (int j = 1; j <= e->NbExt(); ++j)
+          best = std::min(best, std::sqrt(e->SquareDistance(j)));
+    }
+    for (int i = 1; i <= fm.Extent(); ++i)
+    {
+      const TopoDS_Face f = TopoDS::Face(fm(i));
+      fx[i - 1]->Perform(v, f);
+      if (fx[i - 1]->IsDone())
+        for (int j = 1; j <= fx[i - 1]->NbExt(); ++j)
+          best = std::min(best, std::sqrt(fx[i - 1]->SquareDistance(j)));
+      double u, w;
+      gp_Pnt q;
+      if (bspline[i - 1] && face_interior_nearest(f, P, u, w, q))
+        best = std::min(best, q.Distance(P));
+    }
+    out.push_back(best);
+  }
+  return out;
 }
 
 // The minimum distance between two parts (Measure's Min dist): BRepExtrema's, without measuring every pair of their

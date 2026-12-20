@@ -110,8 +110,9 @@ fn sheet_point(piece: &Shape, centre: DVec3, tool: &Shape) -> DVec3 {
     let on = k::make_vertex(centre).ok().and_then(|v| k::distance(&v, piece).ok()).map(|d| d.point_b);
     let ends = piece.vertices().iter().filter_map(|v| v.vertex_point().ok()).collect::<Vec<_>>();
     let mids = piece.edges().iter().filter_map(edge_mid).collect::<Vec<_>>();
-    let away = |p: &DVec3| k::make_vertex(*p).ok().and_then(|v| k::distance(&v, tool).ok()).map_or(0.0, |d| d.distance);
-    on.into_iter().chain(ends).chain(mids).map(|p| (away(&p), p)).max_by(|a, b| a.0.total_cmp(&b.0)).map_or(centre, |(_, p)| p)
+    let pts: Vec<DVec3> = on.into_iter().chain(ends).chain(mids).collect();
+    let away = k::point_distances(&pts, tool).unwrap_or_else(|_| vec![0.0; pts.len()]);
+    pts.into_iter().zip(away).map(|(p, d)| (d, p)).max_by(|a, b| a.0.total_cmp(&b.0)).map_or(centre, |(_, p)| p)
 }
 
 /// Signed side of a sheet piece relative to the tool (positive = front): its [`sheet_point`]'s, unless that point lies
@@ -186,9 +187,13 @@ fn apart_at(shell: &Shape, tool: &Shape) -> Vec<Shape> {
         }
         i
     }
-    for (e, fs) in shell.edges().iter().zip(&edge_faces) {
+    let edges = shell.edges();
+    let mids: Vec<Option<DVec3>> = edges.iter().zip(&edge_faces).map(|(e, fs)| if fs.len() == 2 { edge_mid(e) } else { None }).collect();
+    let at: Vec<DVec3> = mids.iter().flatten().copied().collect();
+    let mut near = k::point_distances(&at, tool).unwrap_or_else(|_| vec![f64::INFINITY; at.len()]).into_iter();
+    let on: Vec<bool> = mids.iter().map(|m| m.is_some() && near.next().is_some_and(|d| d < 1e-6)).collect();
+    for ((_, fs), on_tool) in edges.iter().zip(&edge_faces).zip(on) {
         let [a, b] = fs[..] else { continue };
-        let on_tool = edge_mid(e).and_then(|p| k::make_vertex(p).ok()).and_then(|v| k::distance(&v, tool).ok()).is_some_and(|d| d.distance < 1e-6);
         if !on_tool {
             let (a, b) = (find(&mut root, a as usize), find(&mut root, b as usize));
             root[a] = b;
@@ -400,13 +405,25 @@ pub fn split_part(ev: &mut EvalCtx) -> FResult<()> {
     let mut kept: Vec<(BodyId, BodyKind, usize, NamedShape)> = Vec::new();
     // A part named from outside (an import's "Blend block") names each of its pieces so (live import24-step-split-plane).
     let mut own: Vec<(BodyId, String)> = Vec::new();
+    // The targets split at once, each on its own thread (c2-surf-workshop-manualblend's Split 1: two sheets by a tube,
+    // OCCT's 55 ms each); a target's error is met in its turn below.
+    let shapes: Vec<Option<Shape>> = target_ids.iter().map(|id| if tool.body.as_ref() == Some(id) { None } else { index_of_body(ev, id).map(|i| ev.ctx.bodies[i].shape.clone()) }).collect();
+    let split_one = |s: &Shape| k::split(std::slice::from_ref(s), std::slice::from_ref(&tool.shape), &k::BooleanOptions::default());
+    let mut splits: Vec<Option<k::Result<k::OpResult>>> = if shapes.iter().flatten().count() >= 2 {
+        use rayon::prelude::*;
+        let (legacy, stop) = (k::kernel_legacy(), k::stop_state());
+        shapes.par_iter().map(|s| s.as_ref().map(|s| k::with_stop_state(stop, || k::with_kernel_legacy(legacy.clone(), || split_one(s))))).collect()
+    } else {
+        shapes.iter().map(|s| s.as_ref().map(split_one)).collect()
+    };
     for (tord, id) in target_ids.iter().enumerate() {
         if tool.body.as_ref() == Some(id) {
             continue;
         }
         let Some(ti) = index_of_body(ev, id) else { continue };
         let target = ev.ctx.bodies[ti].clone();
-        let res = k::split(std::slice::from_ref(&target.shape), std::slice::from_ref(&tool.shape), &k::BooleanOptions::default()).map_err(kerr("Tool entity cannot split the selected part/face."))?;
+        let Some(res) = splits[tord].take() else { continue };
+        let res = res.map_err(kerr("Tool entity cannot split the selected part/face."))?;
         let face_names = if target.kind == BodyKind::Wire { Vec::new() } else { ev.name_result(&[&target.shape_names(), &tool.names], &res.history, &res.shape, &BTreeMap::new(), None) };
         let mut pieces: Vec<(f64, DVec3, NamedShape)> = pieces_of(&res.shape, &face_names, target.kind, &tool.shape, ev.feature)
             .into_iter()

@@ -377,6 +377,31 @@ fn part_distance_as_brepextrema() {
     }
 }
 
+/// Distances from many points at once (point_distances) as each one's from a vertex there (distance): a wavy loft
+/// sheet (over it, past its edges and corners) and a tube (inside, outside, in its bore, on it).
+#[test]
+fn point_distances_as_each_points_distance() {
+    let wave = |y: f64, lift: f64| {
+        let pts: Vec<DVec3> = (0..4).map(|i| DVec3::new(-30.0 + 20.0 * i as f64, y, 12.0 + lift * (i % 2) as f64)).collect();
+        make_wire(&[make_bspline(&pts, None, &[0.0, 1.0], &[4, 4], 3, false).unwrap()]).unwrap()
+    };
+    let wavy = loft(&[wave(-30.0, 2.0), wave(30.0, -3.0)], &LoftOptions::default()).unwrap().shape;
+    let tube = make_cylinder(&Plane::xy(), 20.0, 30.0, 2.0 * PI).unwrap();
+    let bore = make_cylinder(&Plane::new(DVec3::new(0.0, 0.0, -1.0), DVec3::Z, DVec3::X), 10.0, 32.0, 2.0 * PI).unwrap();
+    let tube = boolean(BooleanOp::Cut, &[tube], &[bore], &BooleanOptions::default()).unwrap().shape;
+    let pts: Vec<DVec3> = [[0.0, 0.0, 20.0], [5.0, -7.0, 0.0], [45.0, 0.0, 12.0], [-40.0, 38.0, 30.0], [0.0, 41.0, 13.0], [15.0, 0.0, 15.0], [0.0, 25.0, 15.0], [-20.0, 0.0, 30.0]]
+        .iter()
+        .map(|&p| DVec3::from(p))
+        .collect();
+    for (what, s) in [("sheet", &wavy), ("tube", &tube)] {
+        let got = point_distances(&pts, s).unwrap();
+        for (p, d) in pts.iter().zip(got) {
+            let want = distance(&make_vertex(*p).unwrap(), s).unwrap().distance;
+            assert!((d - want).abs() <= 1e-9 * (1.0 + want), "{what} at {p}: {d} against {want}");
+        }
+    }
+}
+
 /// Contact of two parts (Boolean's "touching" check): face to face, along an edge, at a corner, a cylinder lying on a
 /// face and a ball resting on it (contacts inside both faces), and each moved 1 µm away; the same with either part's
 /// mesh made once beforehand (its curved faces' meshes inside them by up to their deflection).
