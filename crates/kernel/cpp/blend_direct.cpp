@@ -27,6 +27,8 @@
 #include <GeomAdaptor_Surface.hxx>
 #include <Extrema_GenLocateExtPS.hxx>
 #include <Geom_OffsetSurface.hxx>
+#include <Geom_BSplineSurface.hxx>
+#include <Geom_RectangularTrimmedSurface.hxx>
 #include <GeomInt_IntSS.hxx>
 #include <BRepBndLib.hxx>
 #include <BRepBuilderAPI_Copy.hxx>
@@ -288,17 +290,76 @@ std::vector<std::pair<gp_Pnt, gp_Vec>> lies_on_samples(const TopoDS_Face& t)
   return out;
 }
 
+// Boxes round a B-spline surface's poles, one per span (its p+1 x q+1 poles hold the span), its knots first refined to
+// at least 64 spans each way (the same surface: a loft's single span across held the whole wall in each box): no point
+// of the surface lies nearer a point than the nearest box. Empty when `s` is not a non-periodic B-spline.
+std::vector<std::array<double, 6>> span_boxes(occ::handle<Geom_Surface> s)
+{
+  std::vector<std::array<double, 6>> out;
+  if (const occ::handle<Geom_RectangularTrimmedSurface> tr = occ::down_cast<Geom_RectangularTrimmedSurface>(s))
+    s = tr->BasisSurface();
+  occ::handle<Geom_BSplineSurface> b = occ::down_cast<Geom_BSplineSurface>(s);
+  if (b.IsNull() || b->IsUPeriodic() || b->IsVPeriodic())
+    return out;
+  b = occ::down_cast<Geom_BSplineSurface>(b->Copy());
+  constexpr int spans = 64;
+  for (const bool u : {true, false})
+  {
+    const int nk = u ? b->NbUKnots() : b->NbVKnots();
+    if (nk - 1 >= spans)
+      continue;
+    const int per = (spans + nk - 2) / (nk - 1);
+    std::vector<double> at;
+    for (int k = 1; k < nk; ++k)
+    {
+      const double k0 = u ? b->UKnot(k) : b->VKnot(k), k1 = u ? b->UKnot(k + 1) : b->VKnot(k + 1);
+      for (int m = 1; m < per; ++m)
+        at.push_back(k0 + (k1 - k0) * m / per);
+    }
+    for (const double t : at)
+      u ? b->InsertUKnot(t, 1, 0) : b->InsertVKnot(t, 1, 0);
+  }
+  const int p = b->UDegree(), q = b->VDegree();
+  for (int i = 1; i + p <= b->NbUPoles(); ++i)
+    for (int j = 1; j + q <= b->NbVPoles(); ++j)
+    {
+      Bnd_Box box;
+      for (int a = i; a <= i + p; ++a)
+        for (int c = j; c <= j + q; ++c)
+          box.Add(b->Pole(a, c));
+      double x0, y0, z0, x1, y1, z1;
+      box.Get(x0, y0, z0, x1, y1, z1);
+      out.push_back({x0, y0, z0, x1, y1, z1});
+    }
+  return out;
+}
+
+// Whether `q` is farther than `r` from every box.
+bool farther_than(const std::vector<std::array<double, 6>>& boxes, const gp_Pnt& q, double r)
+{
+  for (const auto& [x0, y0, z0, x1, y1, z1] : boxes)
+  {
+    const double dx = std::max({x0 - q.X(), 0.0, q.X() - x1}), dy = std::max({y0 - q.Y(), 0.0, q.Y() - y1}), dz = std::max({z0 - q.Z(), 0.0, q.Z() - z1});
+    if (dx * dx + dy * dy + dz * dz <= r * r)
+      return false;
+  }
+  return true;
+}
+
 // Whether a free-form face (its lies_on_samples `ts`: a lofted tool's side) lies on part face `g` where it covers it: of
 // its sample points over `g` near its surface (within 50 atol: farther ones are other parts of the face), at least three
 // and every one within `atol`, normals within 0.05 rad (a loft's side spans a wall's planes and cylinders, each only
 // approximately: c2-variable-fillet-faceblend's held face blend, ~0.005 mm and ~0.009 rad off; a ball's side lofted over
 // a small round's tight curve, c2-surf-workshop-knifehandle's Fillet 2 on the tip's round, 0.0014 mm and 0.04 rad off).
 // Its largest distance in `dev`. (`gbox`: `g`'s box; points off it are not projected. `pg`: a projector onto `g`'s surface, `in_g` its
-// classifier, each made here when null. `taken`: the points found on a part face before, skipped (no other face holds
+// classifier, each made here when null; `hull`: its surface's span boxes, made with them: a point farther from them than
+// the reach (and a fiftieth) is not projected (c2-impeller-loft's Fillet 3: 50 of a run-on side's 75 ms projected onto the loft's
+// 111-pole wall points millimetres off it). `taken`: the points found on a part face before, skipped (no other face holds
 // them; c2-hunting-knife's Fillet 5 classified a side's points on its own face against the next cylinder, 2 ms); the
 // points on `g` added when it lies on it.)
 bool lies_on(const std::vector<std::pair<gp_Pnt, gp_Vec>>& ts, const TopoDS_Face& g, const Bnd_Box& gbox, double atol, double& dev,
-             std::unique_ptr<GeomAPI_ProjectPointOnSurf>& pg, std::unique_ptr<BRepTopAdaptor_FClass2d>& in_g, std::vector<bool>& taken)
+             std::unique_ptr<GeomAPI_ProjectPointOnSurf>& pg, std::unique_ptr<BRepTopAdaptor_FClass2d>& in_g,
+             std::optional<std::vector<std::array<double, 6>>>& hull, std::vector<bool>& taken)
 {
   const TopoDS_Face               gf = TopoDS::Face(g.Oriented(TopAbs_FORWARD));
   const occ::handle<Geom_Surface> sg = BRep_Tool::Surface(gf);
@@ -315,6 +376,11 @@ bool lies_on(const std::vector<std::pair<gp_Pnt, gp_Vec>>& ts, const TopoDS_Face
   {
     const auto& [q, nt] = ts[k];
     if (taken[k] || near_g.IsOut(q))
+      continue;
+    // (An offset surface's points within its offset of the basis'.)
+    if (!hull)
+      hull = span_boxes(off ? off->BasisSurface() : sg);
+    if (!hull->empty() && farther_than(*hull, q, 51 * atol + (off ? std::abs(off->Offset()) : 0.0)))
       continue;
     if (!pg)
     {
@@ -1102,6 +1168,7 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
     {
       std::vector<std::unique_ptr<GeomAPI_ProjectPointOnSurf>> pj(pfaces.Extent() + 1);
       std::vector<std::unique_ptr<BRepTopAdaptor_FClass2d>>    cl(pfaces.Extent() + 1);
+      std::vector<std::optional<std::vector<std::array<double, 6>>>> hl(pfaces.Extent() + 1);
       for (TopExp_Explorer x(tools[i], TopAbs_FACE); x.More(); x.Next())
       {
         std::vector<Lies>& out = lies[i].emplace_back();
@@ -1126,7 +1193,7 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
           if (!samples)
             samples = lies_on_samples(t);
           double dev = 0;
-          if (lies_on(*samples, TopoDS::Face(pfaces(j)), pboxes[j], 1e-4 * size, dev, pj[j], cl[j], taken))
+          if (lies_on(*samples, TopoDS::Face(pfaces(j)), pboxes[j], 1e-4 * size, dev, pj[j], cl[j], hl[j], taken))
             out.push_back({j, true, dev});
         }
       }

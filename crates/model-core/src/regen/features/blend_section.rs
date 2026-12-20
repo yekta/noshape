@@ -2442,6 +2442,9 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
     // A round's rolling-ball tools the direct build declined, run on past a free end the same way, then built directly
     // again (asm-welding-config's Fillet 5: R 0.1 in round a plate's outline whose ends run under a tube's rim).
     let joined_refaced = refaced.len();
+    // (The part refaced for a declined run-on direct build, when that is all the Boolean way refaces: c2-impeller-loft's
+    // Fillet 3 refaced the same 4 faces again, 50 ms.)
+    let mut refaced_part = None;
     let circular = !matches!(spec.section, Section::Conic(_));
     if ball && (!circular || (adds.is_empty() && !cuts.is_empty())) && !all_closed {
         let near = |a: DVec3, b: DVec3| (a - b).length() < scale * 1e-9;
@@ -2516,6 +2519,9 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                         }
                     }
                 }
+                if joined_refaced == 0 {
+                    refaced_part = Some(part);
+                }
             }
             trimmed.extend(kept);
             refaced.extend(faces_on);
@@ -2572,8 +2578,13 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
     let tools_touch = chain.iter().enumerate().any(|(i, a)| chain[i + 1..].iter().any(|b| on(a).iter().any(|f| on(b).contains(f))));
     let mut named = body_named(&body);
     let uncut = named.clone();
-    for (i, on) in &refaced {
-        named.shape = k::reface_on(&named.shape, *i, on)?;
+    match refaced_part {
+        Some(part) => named.shape = part,
+        None => {
+            for (i, on) in &refaced {
+                named.shape = k::reface_on(&named.shape, *i, on)?;
+            }
+        }
     }
     if named.shape.count(ShapeType::Solid) == 0 {
         named = sheet_blend(ev, &named, cuts.into_iter().chain(adds).collect(), &chain.iter().map(|c| c.shape.clone()).collect::<Vec<_>>(), scale)?;
