@@ -18,16 +18,11 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   Live (t1=t2): Trim cuts the cross line to (20,0)-(20,20); drags of the cross line (MIDPOINT on (20,0)) and corner (10,20) move nothing;
   arcs Revolve: region click (15,10) preselects JGC but selects NOTHING (ch []), Revolve 1 error (cause unknown; qa treats a mismatch as open question).
   q toggles the selection and the Line tool's construction state (psui told via lead).
-- NOW 12-20 16:5x (resume here). Two runs in flight; check `systemctl is-active l24-pp-c378b l24-pp-c379b`.
-  (1) SHELL-FUZZ-LIVE (lead, bool; core CONFIRMED all 211 shellcorpus cases = synthetic seeds 3000-3029, OK for live). l24/c378: cases.json
-  (77 ERR cases: 13 quadrics blockers + walls-fill, 22 void, 42 no cavity), steps/*.step, out-b1..b3.json (first pass; FS evaluate 429 ->
-  47 picks skipped), out-b4.json (rerun of the 48 skipped/empty: picks from bodydetails area+plane offset+box, REUSE of the imported tabs).
-  Then: node kern/c378fin.mjs (read-only re-read of every tab: feature states, solids faces/edges/volume, parts incl. sheets -> final.json;
-  "OK" Shells may read unchanged right after the POST, e.g. 0ef7: compare final vs importGeo). Some imports have no solid (0b203, 407549,
-  5a99, 8a8f, 9634, b0d9, b842, d384, db6a, f6a9, ea88): record as "import: no solid". Write bool/shell-fuzz-live/index.md grouped by our
-  blocker kind (kinds.json), live state + error tooltip, faces, volume, regen ms; relay section to bool (bool >200k), 1 line to lead with
-  "live builds N / checked M".
-  (2) MANIPULATOR-DRAG (lead, psui): l24/c379 gen.py -> 36 takes hm1220-manip-{ext,fil,mf}-{look,zero,shift,geom,typehover,typeheld,esc}
+- NOW 12-20 17:0x (resume here). MANIPULATOR-DRAG in flight: `systemctl is-active l24-pp-c379b`.
+  DONE 17:02 SHELL-FUZZ-LIVE (bool): live/bool/shell-fuzz-live/index.md; live builds 13 / 66 checked (11 STEPs no solid on import), all
+  fails "Could not shell part with selections."; 0ef7/988d OK but unchanged, 4c33/836d void vol rises. Raw l24/c378 (final.json, fin2.json);
+  bool told directly + relay; lead told.
+  MANIPULATOR-DRAG (lead, psui): l24/c379 gen.py -> 36 takes hm1220-manip-{ext,fil,mf}-{look,zero,shift,geom,typehover,typeheld,esc}
   --t1/t2 running on L4 (unit l24-pp-c379b, started 16:02, ~90 min); js/mlog.js (values per frame, moves, ws tx/rx) + mlogr.js + dlgv.js;
   col.py (colours/size from shots). Probe results: arrows rest fill #eff0f1 edges #92999f-#a2a8ad, hover fill #94afd8 edges #3c6ba7,
   dragged #21589d/#678cc0; constant size (Extrude/Move face 23x53 px in iso, Fillet 25x22). Already recorded (behaviours 40498, 42564,
