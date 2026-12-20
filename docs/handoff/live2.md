@@ -18,8 +18,13 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   Live (t1=t2): Trim cuts the cross line to (20,0)-(20,20); drags of the cross line (MIDPOINT on (20,0)) and corner (10,20) move nothing;
   arcs Revolve: region click (15,10) preselects JGC but selects NOTHING (ch []), Revolve 1 error (cause unknown; qa treats a mismatch as open question).
   q toggles the selection and the Line tool's construction state (psui told via lead).
-- NEXT 12-20 15:4x: queue empty (REQUESTS all answered). If core adds STEPs to live/core/imptol-1220, take them with
-  kern/c377imp2.mjs <lane> <tag> <dir> (blob import + bodydetails?includeSurfaces=true; sheets need includeSurfaces) + c377fs2.mjs <tag>.
+- NEXT 12-20 16:0x: SHELL-FUZZ-LIVE (lead, for bool): 77 ERR cases of bool svlogs; STEPs + removed-face centre/area/normal in
+  l24/c378 (steps/, cases.json, kinds.json: 42 "no cavity", 22 "void", 12 quadrics blockers, 1 walls fill). WAITING on core: are ALL
+  core-scratch/shellcorpus cases synthetic fuzz seeds? Upload only confirmed ones. Run: systemd-run (WorkingDirectory kern) node
+  kern/c378sh.mjs <lane> <tag> <case,case,..> (picks by FS area+centroid; Shell; state, tooltip, faces, volume, regenTime). Blockers
+  first. Write bool/shell-fuzz-live/index.md, relay to bool, 1 line lead (builds / checked). interaction-feel.md: no "?" rows (lead told).
+- DONE 12-20 15:4x: IMPORT-TOL (core imptol-1220/index.md): torus-off 0..20 TORUS, cyl-off 20um SPLINE; analytic faces take the fitted
+  surface's area. Disk 12-20: freed 7.4 GB (shots < 12-17 + landed 12-17/18 by exact list del-shots-1220.txt, prof1/3/5/6, *.bak-*).
 - DONE 12-20 15:4x: IMPORT-ANALYTIC + threshold (core; lead): core's 10 bumps all TORUS (80um best-fit gap 4.74 um, not ~38);
   own bumps (l24/c377/gen.py, fit.py): torus TORUS <=160um, SPLINE >=180um; cylinder CYL <=70um, SPLINE >=80um = ~1e-5 m from the
   best-fit surface; live reports the FITTED analytic. 2ada: 13 faces, 1 torus, 42670.893. core/import-analytic/index.md; core + lead told.
