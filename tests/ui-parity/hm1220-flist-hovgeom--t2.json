@@ -1,0 +1,214 @@
+{
+ "name": "hm1220-flist-hovgeom--t2",
+ "about": "Feature list feel (lead FEATURE-LIST-FEEL for psui), synthetic flist6 part (40x30x10 block, Fillet 1 R3 front-right vertical edge, Shell 1 top face 2 mm, Sketch 2 + Extrude 2 Add 15 mm boss): Hover geometry (fillet face, boss top and side, shell inner wall, front face, boss top edge; 1 s each): does any feature row light? (rows + element diff against the plain list).  Live: hovering geometry (fillet face, boss top/side, shell inner wall, front face, boss top edge) preselects it in the view but lights NO feature row: no class or element change anywhere in the feature list. t2 (L4); t1 = t2.",
+ "area": "part-studio",
+ "source": "live2 c374 (lead 12-20 13:2x FEATURE-LIST-FEEL)",
+ "start": "flist6",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/rows.js",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/lsd.js",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/tlf.js",
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     39.12,
+     0.88,
+     5
+    ]
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/rows.js",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/lsd.js",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "hov-fillet"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     20,
+     15,
+     15
+    ]
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/rows.js",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/lsd.js",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "hov-bosstop"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     20,
+     10,
+     12.5
+    ]
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/rows.js",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/lsd.js",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "hov-bossside"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     20,
+     28,
+     6
+    ]
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/rows.js",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/lsd.js",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "hov-innerwall"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     10,
+     0,
+     5
+    ]
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/rows.js",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/lsd.js",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "hov-front"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "edge": [
+     20,
+     10,
+     15
+    ]
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/rows.js",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/lsd.js",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "hov-edge"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/tlfr.js",
+   "quick": true
+  }
+ ]
+}

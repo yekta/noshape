@@ -1,0 +1,173 @@
+{
+ "name": "hm1220-flist-reoext2up--t2",
+ "about": "Feature list feel (lead FEATURE-LIST-FEEL for psui), synthetic flist6 part (40x30x10 block, Fillet 1 R3 front-right vertical edge, Shell 1 top face 2 mm, Sketch 2 + Extrude 2 Add 15 mm boss): Extrude 2 (needs Sketch 2) dragged to the top edge of Sketch 2's row, released: refused? message? Then Sketch 2 dragged below Extrude 2 (bottom edge), released.  Live: Extrude 2 dropped above its own Sketch 2 is NOT refused: it lands there in error ('Extrude 2 did not regenerate properly: Select face or sketch region to extrude. 1 missing selection'); the list header gets a failures icon. The second drag (Sketch 2 to Extrude 2's bottom edge) dropped at its own position: no change. t2 (L4); t1 = t2.",
+ "area": "part-studio",
+ "source": "live2 c374 (lead 12-20 13:2x FEATURE-LIST-FEEL)",
+ "start": "flist6",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/rows.js",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/lsd.js",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/tlf.js",
+   "quick": true
+  },
+  {
+   "do": "drag",
+   "from": {
+    "feature": "Extrude 2"
+   },
+   "to": {
+    "feature": "Sketch 2",
+    "edge": "top"
+   },
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/lsd.js",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/rows.js",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/tlfr.js",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/rows.js",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "released"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/rows.js",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/lsd.js",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/tlf.js",
+   "quick": true
+  },
+  {
+   "do": "drag",
+   "from": {
+    "feature": "Sketch 2"
+   },
+   "to": {
+    "feature": "Extrude 2",
+    "edge": "bottom"
+   },
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/lsd.js",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/rows.js",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/tlfr.js",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/rows.js",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "released"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/rows.js",
+   "quick": true
+  }
+ ]
+}

@@ -1,0 +1,6682 @@
+{
+ "scenario": "hm1220-flist-rbdbl--t2",
+ "recorded": "2026-12-20T13:38:32.458Z",
+ "app": {
+  "name": "live",
+  "version": "web runtime 4c2d0459d25659e861f8",
+  "platform": "linux (Chrome over CDP, software GL)",
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-16.1"
+ },
+ "live": {
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "96663039d748842f7c25efc6",
+  "element": "8f748473a20894e572f1e9a4",
+  "start": "flist6",
+  "startElement": "345c699403c9e11b99ee3ff0",
+  "runner": "live2 .nstate-uip-4.json"
+ },
+ "start": {
+  "focus": {
+   "kind": "none"
+  },
+  "dialog": null,
+  "dialogs": [],
+  "panels": null,
+  "list": null,
+  "selection": {
+   "count": 0,
+   "items": []
+  },
+  "features": {
+   "rows": [
+    {
+     "name": "Sketch 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": true,
+     "cls": "ns-list-item-hidden"
+    },
+    {
+     "name": "Extrude 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    },
+    {
+     "name": "Fillet 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    },
+    {
+     "name": "Shell 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    },
+    {
+     "name": "Sketch 2",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": true,
+     "cls": "ns-list-item-hidden"
+    },
+    {
+     "name": "Extrude 2",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    }
+   ],
+   "rollbackAfter": "Extrude 2"
+  },
+  "parts": [
+   "Part 1"
+  ],
+  "partsHeading": "Parts (1)",
+  "undo": {
+   "undo": false,
+   "redo": false
+  },
+  "message": null,
+  "tooltip": null,
+  "sketch": null,
+  "drawing": null,
+  "camera": {
+   "direction": [
+    -0.433013,
+    0.75,
+    -0.5
+   ],
+   "up": [
+    -0.25,
+    0.433013,
+    0.866025
+   ],
+   "target_mm": [
+    0,
+    0,
+    0
+   ],
+   "eye_mm": [
+    67.5,
+    -116.913,
+    77.942
+   ],
+   "width_mm": 460.686,
+   "height_mm": 243.974,
+   "mmPerPixel": 0.275365,
+   "orthographic": true
+  },
+  "measure": null
+ },
+ "steps": [
+  {
+   "step": 1,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500
+   },
+   "ok": true,
+   "ti": 32384,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Shell 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 35699,
+   "te": 35700
+  },
+  {
+   "step": 2,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c374/js/rows.js",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 35700,
+   "js": {
+    "rows": [
+     {
+      "n": "Default geometry",
+      "c": "os-list-item ns-default-feature",
+      "y": 144,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Origin",
+      "c": "os-list-item ns-default-feature",
+      "y": 170,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Top",
+      "c": "os-list-item ns-default-feature",
+      "y": 196,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Front",
+      "c": "os-list-item ns-default-feature",
+      "y": 222,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Right",
+      "c": "os-list-item ns-default-feature",
+      "y": 248,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Sketch 1",
+      "c": "os-list-item ns-user-feature ns-list-item-hidden",
+      "y": 274,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [
+       "error-overlay"
+      ],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Extrude 1",
+      "c": "os-list-item ns-user-feature",
+      "y": 300,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Fillet 1",
+      "c": "os-list-item ns-user-feature",
+      "y": 326,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Shell 1",
+      "c": "os-list-item ns-user-feature",
+      "y": 352,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Sketch 2",
+      "c": "os-list-item ns-user-feature ns-list-item-hidden",
+      "y": 378,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [
+       "error-overlay"
+      ],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Extrude 2",
+      "c": "os-list-item ns-user-feature",
+      "y": 404,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "",
+      "c": "os-list-item ns-user-feature not-computed ns-rollbackbar-holder",
+      "y": 430,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [
+       "ns-list-item-rollbackbar"
+      ],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Parts (1)",
+      "c": "os-list-item ns-list-item-not-selectable os-parts-heading-item",
+      "y": 652,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Part 1",
+      "c": "os-list-item",
+      "y": 678,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     }
+    ],
+    "bar": [
+     {
+      "c": "os-list-item ns-user-feature not-computed ns-rollbackbar-holder",
+      "y": 430,
+      "h": 26
+     },
+     {
+      "c": "ns-list-item-rollbackbar",
+      "y": 440,
+      "h": 7
+     }
+    ],
+    "ind": [
+     {
+      "c": "dropdown hamburger-menu",
+      "y": 0,
+      "h": 40,
+      "x": 139,
+      "w": 32
+     },
+     {
+      "c": "os-document-icon os-public-icon ng-star-inserted",
+      "y": 11,
+      "h": 17,
+      "x": 551,
+      "w": 16
+     },
+     {
+      "c": "[object SVGAnimatedString]",
+      "y": 13,
+      "h": 14,
+      "x": 551,
+      "w": 14
+     },
+     {
+      "c": "[object SVGAnimatedString]",
+      "y": 11,
+      "h": 16,
+      "x": 577,
+      "w": 17
+     },
+     {
+      "c": "[object SVGAnimatedString]",
+      "y": 10,
+      "h": 18,
+      "x": 636,
+      "w": 6
+     },
+     {
+      "c": "[object SVGAnimatedString]",
+      "y": 9,
+      "h": 19,
+      "x": 676,
+      "w": 18
+     },
+     {
+      "c": "os-row os-align-top collaborator-icon-container ng-star-inserted",
+      "y": 21,
+      "h": 0,
+      "x": 1314,
+      "w": 0
+     },
+     {
+      "c": "dropdown",
+      "y": 0,
+      "h": 40,
+      "x": 1318,
+      "w": 32
+     },
+     {
+      "c": "dropdown",
+      "y": 0,
+      "h": 40,
+      "x": 1350,
+      "w": 32
+     },
+     {
+      "c": "dropdown",
+      "y": 0,
+      "h": 40,
+      "x": 1525,
+      "w": 32
+     },
+     {
+      "c": "badge bg-primary ng-star-inserted",
+      "y": 6,
+      "h": 16,
+      "x": 1541,
+      "w": 16
+     },
+     {
+      "c": "dropdown",
+      "y": 0,
+      "h": 40,
+      "x": 1720,
+      "w": 47
+     }
+    ],
+    "sel": [],
+    "pre": [],
+    "msg": [],
+    "act": "BODY.os-hover-enabled"
+   },
+   "state": null,
+   "quick": true,
+   "t": 35731,
+   "te": 35731
+  },
+  {
+   "step": 3,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c374/js/tlf.js",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 35731,
+   "js": {
+    "started": 26695
+   },
+   "state": null,
+   "quick": true,
+   "t": 35750,
+   "te": 35750
+  },
+  {
+   "step": 4,
+   "do": {
+    "do": "dblclick",
+    "on": {
+     "feature": "Fillet 1"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 35750,
+   "tmove": 36138,
+   "moves": 3,
+   "mt": [
+    36138,
+    36150,
+    36166,
+    36181,
+    36200,
+    36216,
+    36238,
+    36280,
+    36314,
+    36336,
+    36361,
+    36395,
+    36410,
+    36439,
+    36457,
+    36492,
+    36514,
+    36530,
+    36553,
+    36569,
+    36582,
+    36599,
+    36615,
+    36632,
+    36649,
+    36665,
+    36682,
+    36699,
+    36717,
+    36735,
+    36749,
+    36766,
+    36782,
+    36799,
+    36815,
+    36833,
+    36850,
+    36866,
+    36881,
+    36899,
+    36916,
+    36932,
+    36949,
+    36968,
+    36983,
+    37005,
+    37016,
+    37032,
+    37049,
+    37065,
+    37091,
+    37122,
+    37133,
+    37152,
+    37165,
+    37182,
+    37199,
+    37215,
+    37232,
+    37252,
+    37266,
+    37282,
+    37298,
+    37315,
+    37332,
+    37349,
+    37366,
+    37383,
+    37399,
+    37415,
+    37432,
+    37449,
+    37467,
+    37482,
+    37499,
+    37516,
+    37532,
+    37548,
+    37566,
+    37582,
+    37610,
+    37643,
+    37671,
+    37698,
+    37709,
+    37740,
+    37787,
+    37968,
+    38010,
+    38028,
+    38041,
+    38066,
+    38090,
+    38119,
+    38147,
+    38260,
+    38294,
+    38304,
+    38325,
+    38593,
+    38621
+   ],
+   "tdown": 38593,
+   "at": [
+    70,
+    339
+   ],
+   "atExact": [
+    70,
+    339
+   ],
+   "state": null,
+   "quick": true,
+   "t": 39080,
+   "te": 39080
+  },
+  {
+   "step": 5,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500
+   },
+   "ok": true,
+   "ti": 39081,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Entities to fillet",
+     "dialog": "Fillet 1"
+    },
+    "dialog": {
+     "title": "Fillet 1",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Edge",
+       "selected": true
+      },
+      {
+       "label": "Full round",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Entities to fillet",
+       "kind": "query",
+       "items": [
+        "Edge of Extrude 1"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Tangent propagation",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      },
+      {
+       "label": "Measurement",
+       "kind": "enum",
+       "text": "Radius",
+       "state": "ok"
+      },
+      {
+       "label": "Control",
+       "kind": "enum",
+       "text": "Distance",
+       "state": "ok"
+      },
+      {
+       "label": "Radius",
+       "kind": "number",
+       "text": "3 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Asymmetric",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Partial fillet",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Variable fillet",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Allow edge overflow",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      },
+      {
+       "label": "Smooth fillet corners",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Fillet 1",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Edge",
+        "selected": true
+       },
+       {
+        "label": "Full round",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Entities to fillet",
+        "kind": "query",
+        "items": [
+         "Edge of Extrude 1"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Tangent propagation",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       },
+       {
+        "label": "Measurement",
+        "kind": "enum",
+        "text": "Radius",
+        "state": "ok"
+       },
+       {
+        "label": "Control",
+        "kind": "enum",
+        "text": "Distance",
+        "state": "ok"
+       },
+       {
+        "label": "Radius",
+        "kind": "number",
+        "text": "3 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Asymmetric",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Partial fillet",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Variable fillet",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Allow edge overflow",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       },
+       {
+        "label": "Smooth fillet corners",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": null,
+       "owner": "Extrude 1",
+       "id": "JHF",
+       "name": "Part 1"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      },
+      {
+       "name": "Shell 1",
+       "state": "rolled-back",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "not-computed"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "rolled-back",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "not-computed"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "rolled-back",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "not-computed"
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 42422,
+   "te": 42422
+  },
+  {
+   "step": 6,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c374/js/rows.js",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 42423,
+   "js": {
+    "rows": [
+     {
+      "n": "Default geometry",
+      "c": "os-list-item ns-default-feature",
+      "y": 144,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Origin",
+      "c": "os-list-item ns-default-feature",
+      "y": 170,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Top",
+      "c": "os-list-item ns-default-feature",
+      "y": 196,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Front",
+      "c": "os-list-item ns-default-feature",
+      "y": 222,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Right",
+      "c": "os-list-item ns-default-feature",
+      "y": 248,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Sketch 1",
+      "c": "os-list-item ns-user-feature ns-list-item-hidden",
+      "y": 274,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [
+       "error-overlay"
+      ],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Extrude 1",
+      "c": "os-list-item related-highlight ns-user-feature",
+      "y": 300,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Fillet 1",
+      "c": "os-list-item edited selected ns-user-feature",
+      "y": 326,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Shell 1",
+      "c": "os-list-item ns-user-feature not-computed",
+      "y": 352,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Sketch 2",
+      "c": "os-list-item ns-user-feature not-computed",
+      "y": 378,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Extrude 2",
+      "c": "os-list-item ns-user-feature not-computed",
+      "y": 404,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "",
+      "c": "os-list-item ns-user-feature not-computed ns-rollbackbar-holder",
+      "y": 430,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [
+       "ns-list-item-rollbackbar"
+      ],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Parts (1)",
+      "c": "os-list-item ns-list-item-not-selectable os-parts-heading-item",
+      "y": 652,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Part 1",
+      "c": "os-list-item related-highlight",
+      "y": 678,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     }
+    ],
+    "bar": [
+     {
+      "c": "os-list-item ns-user-feature not-computed ns-rollbackbar-holder",
+      "y": 430,
+      "h": 26
+     },
+     {
+      "c": "ns-list-item-rollbackbar",
+      "y": 440,
+      "h": 7
+     }
+    ],
+    "ind": [
+     {
+      "c": "dropdown hamburger-menu",
+      "y": 0,
+      "h": 40,
+      "x": 139,
+      "w": 32
+     },
+     {
+      "c": "os-document-icon os-public-icon ng-star-inserted",
+      "y": 11,
+      "h": 17,
+      "x": 551,
+      "w": 16
+     },
+     {
+      "c": "[object SVGAnimatedString]",
+      "y": 13,
+      "h": 14,
+      "x": 551,
+      "w": 14
+     },
+     {
+      "c": "[object SVGAnimatedString]",
+      "y": 11,
+      "h": 16,
+      "x": 577,
+      "w": 17
+     },
+     {
+      "c": "[object SVGAnimatedString]",
+      "y": 10,
+      "h": 18,
+      "x": 636,
+      "w": 6
+     },
+     {
+      "c": "[object SVGAnimatedString]",
+      "y": 9,
+      "h": 19,
+      "x": 676,
+      "w": 18
+     },
+     {
+      "c": "os-row os-align-top collaborator-icon-container ng-star-inserted",
+      "y": 21,
+      "h": 0,
+      "x": 1314,
+      "w": 0
+     },
+     {
+      "c": "dropdown",
+      "y": 0,
+      "h": 40,
+      "x": 1318,
+      "w": 32
+     },
+     {
+      "c": "dropdown",
+      "y": 0,
+      "h": 40,
+      "x": 1350,
+      "w": 32
+     },
+     {
+      "c": "dropdown",
+      "y": 0,
+      "h": 40,
+      "x": 1525,
+      "w": 32
+     },
+     {
+      "c": "badge bg-primary ng-star-inserted",
+      "y": 6,
+      "h": 16,
+      "x": 1541,
+      "w": 16
+     },
+     {
+      "c": "dropdown",
+      "y": 0,
+      "h": 40,
+      "x": 1720,
+      "w": 47
+     }
+    ],
+    "sel": [
+     "JHF"
+    ],
+    "pre": [
+     "FCoAypGB5iiTVEK_1"
+    ],
+    "msg": [],
+    "act": "DIV.os-param-query-list os-param-selection-list os-grow os-param"
+   },
+   "state": null,
+   "quick": true,
+   "t": 42454,
+   "te": 42454
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c374/js/lsd.js",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 42454,
+   "js": {
+    "base": 576
+   },
+   "state": null,
+   "quick": true,
+   "t": 42501,
+   "te": 42501
+  },
+  {
+   "step": 8,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/b87/dlgdom.js",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 42501,
+   "js": {
+    "text": "Fillet 1 Edge Full round Entities to fillet Edge of Extrude 1 × Tangent propagation Measurement Radius Control Distance Radius Asymmetric Partial fillet Variable fillet Allow edge overflow Smooth fillet corners Final",
+    "arr": [],
+    "items": [
+     [
+      "div",
+      "ns-dialog-title-container",
+      "Fillet 1"
+     ],
+     [
+      "span",
+      "ns-dialog-title",
+      "Fillet 1"
+     ],
+     [
+      "osx-parameter-group",
+      "ng-star-inserted",
+      "Edge Full round Entities to fillet Edge of Extrude 1 ×"
+     ],
+     [
+      "div",
+      "os-parameter-list-item os-param-fill-both-columns ng-star-inserted",
+      "Edge Full round"
+     ],
+     [
+      "osx-enum-parameter",
+      "ng-star-inserted",
+      "Edge Full round"
+     ],
+     [
+      "span",
+      "os-param-wrapper os-param-container ng-star-inserted",
+      "Edge Full round"
+     ],
+     [
+      "div",
+      "os-param-tabs",
+      "Edge Full round"
+     ],
+     [
+      "div",
+      "option os-active os-param-form-item ng-star-inserted",
+      "Edge"
+     ],
+     [
+      "span",
+      "",
+      "Edge"
+     ],
+     [
+      "div",
+      "option os-param-form-item ng-star-inserted",
+      "Full round"
+     ],
+     [
+      "span",
+      "",
+      "Full round"
+     ],
+     [
+      "div",
+      "os-parameter-list-item os-param-fill-both-columns os-param-requires-margin ng-st",
+      "Entities to fillet Edge of Extrude 1 ×"
+     ],
+     [
+      "osx-query-list-parameter",
+      "ng-star-inserted",
+      "Entities to fillet Edge of Extrude 1 ×"
+     ],
+     [
+      "div",
+      "os-param-wrapper os-param-query-list-container os-param-container ng-star-insert",
+      "Entities to fillet Edge of Extrude 1 ×"
+     ],
+     [
+      "div",
+      "os-row os-grow ng-star-inserted",
+      "Entities to fillet Edge of Extrude 1 ×"
+     ],
+     [
+      "div",
+      "os-param-query-list os-param-selection-list os-grow os-param-query-list-resize o",
+      "Entities to fillet Edge of Extrude 1 ×"
+     ],
+     [
+      "div",
+      "os-param-query-list-header",
+      "Entities to fillet"
+     ],
+     [
+      "label",
+      "os-param-query-list-label os-grow os-param-query-list-small-label",
+      "Entities to fillet"
+     ],
+     [
+      "ul",
+      "os-param-list-container",
+      "Edge of Extrude 1 ×"
+     ],
+     [
+      "li",
+      "os-param-selection-list-entry ng-star-inserted",
+      "Edge of Extrude 1 ×"
+     ],
+     [
+      "span",
+      "os-selection-item-line",
+      "Edge of Extrude 1"
+     ],
+     [
+      "span",
+      "os-param-query-list-entry-text",
+      "Edge of Extrude 1"
+     ],
+     [
+      "span",
+      "os-param-selection-list-entry-delete ng-star-inserted",
+      "×"
+     ],
+     [
+      "div",
+      "os-parameter-list-item os-param-fill-first-column ng-star-inserted",
+      "Tangent propagation"
+     ],
+     [
+      "osx-boolean-parameter",
+      "ng-star-inserted",
+      "Tangent propagation"
+     ],
+     [
+      "div",
+      "os-param-wrapper os-param-container ng-star-inserted",
+      "Tangent propagation"
+     ],
+     [
+      "span",
+      "os-param-checkbox-label ng-star-inserted",
+      "Tangent propagation"
+     ],
+     [
+      "div",
+      "os-parameter-list-item os-param-fill-first-column ng-star-inserted",
+      "Measurement Radius"
+     ],
+     [
+      "osx-enum-parameter",
+      "ng-star-inserted",
+      "Measurement Radius"
+     ],
+     [
+      "span",
+      "os-param-wrapper os-param-select ng-star-inserted",
+      "Measurement Radius"
+     ],
+     [
+      "label",
+      "os-param-label ng-star-inserted",
+      "Measurement"
+     ],
+     [
+      "span",
+      "",
+      "Measurement"
+     ],
+     [
+      "div",
+      "select-container-wrapper",
+      "Radius"
+     ],
+     [
+      "osx-select",
+      "select-input",
+      "Radius"
+     ],
+     [
+      "div",
+      "osx-select-container os-select-container osx-select-bootstrap os-select-bootstra",
+      "Radius"
+     ],
+     [
+      "div",
+      "osx-select-match os-select-match",
+      "Radius"
+     ],
+     [
+      "span",
+      "btn btn-secondary form-control osx-select-toggle os-select-toggle",
+      "Radius"
+     ],
+     [
+      "span",
+      "os-select-match-text float-start ng-star-inserted",
+      "Radius"
+     ],
+     [
+      "span",
+      "",
+      "Radius"
+     ],
+     [
+      "div",
+      "os-parameter-list-item os-param-fill-first-column ng-star-inserted",
+      "Control Distance"
+     ],
+     [
+      "osx-enum-parameter",
+      "ng-star-inserted",
+      "Control Distance"
+     ],
+     [
+      "span",
+      "os-param-wrapper os-param-select ng-star-inserted",
+      "Control Distance"
+     ],
+     [
+      "label",
+      "os-param-label ng-star-inserted",
+      "Control"
+     ],
+     [
+      "span",
+      "",
+      "Control"
+     ],
+     [
+      "div",
+      "select-container-wrapper",
+      "Distance"
+     ],
+     [
+      "osx-select",
+      "select-input",
+      "Distance"
+     ],
+     [
+      "div",
+      "osx-select-container os-select-container osx-select-bootstrap os-select-bootstra",
+      "Distance"
+     ],
+     [
+      "div",
+      "osx-select-match os-select-match",
+      "Distance"
+     ],
+     [
+      "span",
+      "btn btn-secondary form-control osx-select-toggle os-select-toggle",
+      "Distance"
+     ],
+     [
+      "span",
+      "os-select-match-text float-start ng-star-inserted",
+      "Distance"
+     ],
+     [
+      "span",
+      "",
+      "Distance"
+     ],
+     [
+      "div",
+      "os-parameter-list-item os-param-fill-first-column ng-star-inserted",
+      "Radius"
+     ],
+     [
+      "osx-quantity-parameter",
+      "ng-star-inserted",
+      "Radius"
+     ],
+     [
+      "label",
+      "os-param-label ng-star-inserted",
+      "Radius"
+     ],
+     [
+      "span",
+      "",
+      "Radius"
+     ],
+     [
+      "osx-parameter-group",
+      "ng-star-inserted",
+      "Asymmetric"
+     ],
+     [
+      "div",
+      "os-parameter-list-item os-param-fill-first-column ng-star-inserted",
+      "Asymmetric"
+     ],
+     [
+      "osx-boolean-parameter",
+      "ng-star-inserted",
+      "Asymmetric"
+     ],
+     [
+      "div",
+      "os-param-wrapper os-param-container ng-star-inserted",
+      "Asymmetric"
+     ],
+     [
+      "span",
+      "os-param-checkbox-label ng-star-inserted",
+      "Asymmetric"
+     ]
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 42535,
+   "te": 42535
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "shot",
+    "name": "dblfillet"
+   },
+   "ok": true,
+   "ti": 42535,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1220-flist-rbdbl--t2-dblfillet.png",
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Entities to fillet",
+     "dialog": "Fillet 1"
+    },
+    "dialog": {
+     "title": "Fillet 1",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Edge",
+       "selected": true
+      },
+      {
+       "label": "Full round",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Entities to fillet",
+       "kind": "query",
+       "items": [
+        "Edge of Extrude 1"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Tangent propagation",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      },
+      {
+       "label": "Measurement",
+       "kind": "enum",
+       "text": "Radius",
+       "state": "ok"
+      },
+      {
+       "label": "Control",
+       "kind": "enum",
+       "text": "Distance",
+       "state": "ok"
+      },
+      {
+       "label": "Radius",
+       "kind": "number",
+       "text": "3 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Asymmetric",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Partial fillet",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Variable fillet",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Allow edge overflow",
+       "kind": "boolean",
+       "checked": true,
+       "state": "ok"
+      },
+      {
+       "label": "Smooth fillet corners",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Fillet 1",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Edge",
+        "selected": true
+       },
+       {
+        "label": "Full round",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Entities to fillet",
+        "kind": "query",
+        "items": [
+         "Edge of Extrude 1"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Tangent propagation",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       },
+       {
+        "label": "Measurement",
+        "kind": "enum",
+        "text": "Radius",
+        "state": "ok"
+       },
+       {
+        "label": "Control",
+        "kind": "enum",
+        "text": "Distance",
+        "state": "ok"
+       },
+       {
+        "label": "Radius",
+        "kind": "number",
+        "text": "3 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Asymmetric",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Partial fillet",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Variable fillet",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Allow edge overflow",
+        "kind": "boolean",
+        "checked": true,
+        "state": "ok"
+       },
+       {
+        "label": "Smooth fillet corners",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": null,
+       "owner": "Extrude 1",
+       "id": "JHF",
+       "name": "Part 1"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      },
+      {
+       "name": "Shell 1",
+       "state": "rolled-back",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "not-computed"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "rolled-back",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "not-computed"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "rolled-back",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "not-computed"
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 44582,
+   "te": 44582
+  },
+  {
+   "step": 10,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c374/js/tlfr.js",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 44582,
+   "js": {
+    "ev": [
+     [
+      "move",
+      405,
+      990,
+      23
+     ],
+     [
+      "move",
+      2235,
+      173,
+      303
+     ],
+     [
+      "move",
+      2860,
+      70,
+      339
+     ],
+     [
+      "pointerdown",
+      2894,
+      70,
+      339
+     ],
+     [
+      "pointerup",
+      2894,
+      70,
+      339
+     ],
+     [
+      "pointerdown",
+      2894,
+      70,
+      339
+     ],
+     [
+      "pointerup",
+      2894,
+      70,
+      339
+     ],
+     [
+      "dblclick",
+      3097,
+      70,
+      339
+     ]
+    ],
+    "rows": [
+     [
+      3,
+      "Default geometry:|Origin:|Top:|Front:|Right:|Sketch 1:|Extrude 1:|Fillet 1:|Shell 1:|Sketch 2:|Extrude 2:|:roll|Parts (1):|Part 1: P1"
+     ],
+     [
+      3389,
+      "Default geometry:|Origin:|Top:|Front:|Right:|Sketch 1:|Extrude 1:|Fillet 1:sele|Shell 1:|Sketch 2:|Extrude 2:|:roll|Parts (1):|Part 1: P1"
+     ],
+     [
+      4567,
+      "Default geometry:|Origin:|Top:|Front:|Right:|Sketch 1:|Extrude 1:high|Fillet 1:sele|Shell 1:|Sketch 2:|Extrude 2:|:roll|Parts (1):|Part 1:high P1"
+     ]
+    ],
+    "dr": 10,
+    "drs": [
+     2225,
+     2374,
+     2663,
+     3389,
+     3478,
+     3627,
+     4567,
+     4643,
+     4794,
+     5024
+    ],
+    "hov": [
+     [
+      2040,
+      "F8gj541EhEvL9qc_0"
+     ],
+     [
+      2343,
+      "FOs9gkHUBOFf1Vz_0"
+     ],
+     [
+      2628,
+      "FCoAypGB5iiTVEK_1"
+     ]
+    ],
+    "msg": [
+     [
+      572,
+      "tooltip:Modify fillet"
+     ],
+     [
+      655,
+      "tooltip:Delete part"
+     ],
+     [
+      728,
+      ""
+     ],
+     [
+      774,
+      "tooltip:Transform"
+     ],
+     [
+      943,
+      ""
+     ],
+     [
+      1931,
+      "tooltip:Sketch 1 (Hidden) is not fully defined"
+     ],
+     [
+      1957,
+      "tooltip:Show Sketch 1"
+     ],
+     [
+      2040,
+      "tooltip:Sketch 1 (Hidden) is not fully defined"
+     ],
+     [
+      2268,
+      "tooltip:Extrude 1 <- Sketch 1"
+     ],
+     [
+      2553,
+      "tooltip:Fillet 1"
+     ],
+     [
+      3101,
+      ""
+     ]
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 44592,
+   "te": 44592
+  },
+  {
+   "step": 11,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 44592,
+   "tdown": 44593,
+   "state": null,
+   "quick": true,
+   "t": 46233,
+   "te": 46233
+  },
+  {
+   "step": 12,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200
+   },
+   "ok": true,
+   "ti": 46233,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Shell 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 49271,
+   "te": 49271
+  },
+  {
+   "step": 13,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c374/js/rows.js",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 49272,
+   "js": {
+    "rows": [
+     {
+      "n": "Default geometry",
+      "c": "os-list-item ns-default-feature",
+      "y": 144,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Origin",
+      "c": "os-list-item ns-default-feature",
+      "y": 170,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Top",
+      "c": "os-list-item ns-default-feature",
+      "y": 196,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Front",
+      "c": "os-list-item ns-default-feature",
+      "y": 222,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Right",
+      "c": "os-list-item ns-default-feature",
+      "y": 248,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Sketch 1",
+      "c": "os-list-item ns-user-feature ns-list-item-hidden",
+      "y": 274,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [
+       "error-overlay"
+      ],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Extrude 1",
+      "c": "os-list-item ns-user-feature",
+      "y": 300,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Fillet 1",
+      "c": "os-list-item ns-user-feature",
+      "y": 326,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Shell 1",
+      "c": "os-list-item ns-user-feature",
+      "y": 352,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Sketch 2",
+      "c": "os-list-item ns-user-feature ns-list-item-hidden",
+      "y": 378,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [
+       "error-overlay"
+      ],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Extrude 2",
+      "c": "os-list-item ns-user-feature",
+      "y": 404,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "",
+      "c": "os-list-item ns-user-feature not-computed ns-rollbackbar-holder",
+      "y": 430,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [
+       "ns-list-item-rollbackbar"
+      ],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Parts (1)",
+      "c": "os-list-item ns-list-item-not-selectable os-parts-heading-item",
+      "y": 652,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Part 1",
+      "c": "os-list-item",
+      "y": 678,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     }
+    ],
+    "bar": [
+     {
+      "c": "os-list-item ns-user-feature not-computed ns-rollbackbar-holder",
+      "y": 430,
+      "h": 26
+     },
+     {
+      "c": "ns-list-item-rollbackbar",
+      "y": 440,
+      "h": 7
+     }
+    ],
+    "ind": [
+     {
+      "c": "dropdown hamburger-menu",
+      "y": 0,
+      "h": 40,
+      "x": 139,
+      "w": 32
+     },
+     {
+      "c": "os-document-icon os-public-icon ng-star-inserted",
+      "y": 11,
+      "h": 17,
+      "x": 551,
+      "w": 16
+     },
+     {
+      "c": "[object SVGAnimatedString]",
+      "y": 13,
+      "h": 14,
+      "x": 551,
+      "w": 14
+     },
+     {
+      "c": "[object SVGAnimatedString]",
+      "y": 11,
+      "h": 16,
+      "x": 577,
+      "w": 17
+     },
+     {
+      "c": "[object SVGAnimatedString]",
+      "y": 10,
+      "h": 18,
+      "x": 636,
+      "w": 6
+     },
+     {
+      "c": "[object SVGAnimatedString]",
+      "y": 9,
+      "h": 19,
+      "x": 676,
+      "w": 18
+     },
+     {
+      "c": "os-row os-align-top collaborator-icon-container ng-star-inserted",
+      "y": 21,
+      "h": 0,
+      "x": 1314,
+      "w": 0
+     },
+     {
+      "c": "dropdown",
+      "y": 0,
+      "h": 40,
+      "x": 1318,
+      "w": 32
+     },
+     {
+      "c": "dropdown",
+      "y": 0,
+      "h": 40,
+      "x": 1350,
+      "w": 32
+     },
+     {
+      "c": "dropdown",
+      "y": 0,
+      "h": 40,
+      "x": 1525,
+      "w": 32
+     },
+     {
+      "c": "badge bg-primary ng-star-inserted",
+      "y": 6,
+      "h": 16,
+      "x": 1541,
+      "w": 16
+     },
+     {
+      "c": "dropdown",
+      "y": 0,
+      "h": 40,
+      "x": 1720,
+      "w": 47
+     }
+    ],
+    "sel": [],
+    "pre": [
+     "FCoAypGB5iiTVEK_1"
+    ],
+    "msg": [],
+    "act": "BODY.os-hover-enabled"
+   },
+   "state": null,
+   "quick": true,
+   "t": 49302,
+   "te": 49302
+  },
+  {
+   "step": 14,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c374/js/lsd.js",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 49302,
+   "js": {
+    "add": [
+     "div.document-banner-placeholder@0,5,1919x0 cur:default o1",
+     "div.dropdown.hamburger-menu@139,0,32x40 cur:default o1",
+     "use.ng-star-inserted@577,11,17x16 cur:default o1",
+     "use.ng-star-inserted@636,10,6x18 cur:default o1",
+     "div.os-row.os-align-top.collaborator-icon-container.ng-star-inserted@1314,21,0x0 cur:default o1",
+     "div.dropdown@1318,0,32x40 cur:default o1",
+     "div.dropdown@1350,0,32x40 cur:default o1",
+     "div.dropdown@1720,0,47x40 cur:default o1",
+     "div.dropdown@1767,0,152x40 cur:default o1",
+     "div.dropdown@40,84,36x30 cur:default o1",
+     "div.os-row.feature-list-header@40,114,200x30 cur:default o1",
+     "span.features-title.ns-subdialog-title.os-grow@40,114,100x30 cur:default o1",
+     "button.feature-list-header-button.is-button@140,114,30x30 cur:pointer o1",
+     "svg.os-svg-icon@145,120,20x20 cur:pointer o1",
+     "use.@146,123,18x14 cur:pointer o1",
+     "button.feature-list-header-button.is-button@170,114,30x30 cur:pointer o1",
+     "svg.os-svg-icon@175,120,20x20 cur:pointer o1",
+     "use.@179,123,12x14 cur:pointer o1",
+     "div.pane-section-scroll-container@40,144,200x507 cur:default o1",
+     "div.@40,144,200x507 cur:default o1",
+     "div.@40,144,200x312 cur:default o1",
+     "div.os-list-item.ns-default-feature@40,144,200x26 cur:default o1",
+     "div.os-row.ns-default-features@40,144,200x26 cur:default o1",
+     "div.os-list-item-label@60,147,180x21 cur:default o1",
+     "span.os-list-item-name@63,147,177x20 cur:default o1",
+     "div.os-list-item.ns-default-feature@40,170,200x26 cur:default o1",
+     "div.os-list-item-inner@40,170,200x26 cur:default o1",
+     "div.os-list-item-background@40,171,200x24 bt1pxrgba(0, 0, 0, 0) bb1pxrgba(0, 0, 0, 0) cur:default o1",
+     "div.node-indent@40,170,19x26 cur:default o1",
+     "div.node-indent-line@40,170,19x26 cur:default o1",
+     "div.os-list-item-label@59,170,181x26 cur:default o1",
+     "span.os-list-item-icon.os-feature-type-icon.os-custom-feature@62,173,20x20 cur:default o1",
+     "svg.os-svg-icon@64,174,17x17 cur:default o0.8",
+     "use.@69,179,7x7 cur:default o1",
+     "span.os-list-item-name@85,173,145x20 cur:default o1",
+     "div.os-icon-columns.os-list-item-columns@230,170,0x2 cur:default o1",
+     "div.os-list-item.ns-default-feature@40,196,200x26 cur:default o1",
+     "div.os-list-item-inner@40,196,200x26 cur:default o1",
+     "div.os-list-item-background@40,197,200x24 bt1pxrgba(0, 0, 0, 0) bb1pxrgba(0, 0, 0, 0) cur:default o1",
+     "div.node-indent@40,196,19x26 cur:default o1",
+     "div.node-indent-line@40,196,19x26 cur:default o1",
+     "div.os-list-item-label@59,196,181x26 cur:default o1",
+     "span.os-list-item-icon.os-feature-type-icon.os-custom-feature@62,199,20x20 cur:default o1",
+     "svg.os-svg-icon@64,200,17x17 cur:default o0.8",
+     "use.@66,201,14x15 cur:default o1",
+     "span.os-list-item-name@85,199,145x20 cur:default o1",
+     "div.os-icon-columns.os-list-item-columns@230,196,0x2 cur:default o1",
+     "div.os-list-item.ns-default-feature@40,222,200x26 cur:default o1",
+     "div.os-list-item-inner@40,222,200x26 cur:default o1",
+     "div.os-list-item-background@40,223,200x24 bt1pxrgba(0, 0, 0, 0) bb1pxrgba(0, 0, 0, 0) cur:default o1",
+     "div.node-indent@40,222,19x26 cur:default o1",
+     "div.node-indent-line@40,222,19x26 cur:default o1",
+     "div.os-list-item-label@59,222,181x26 cur:default o1",
+     "span.os-list-item-icon.os-feature-type-icon.os-custom-feature@62,225,20x20 cur:default o1",
+     "svg.os-svg-icon@64,226,17x17 cur:default o0.8",
+     "use.@66,227,14x15 cur:default o1",
+     "span.os-list-item-name@85,225,145x20 cur:default o1",
+     "div.os-icon-columns.os-list-item-columns@230,222,0x2 cur:default o1",
+     "div.os-list-item.ns-default-feature@40,248,200x26 cur:default o1",
+     "div.os-list-item-inner@40,248,200x26 cur:default o1"
+    ],
+    "gone": [
+     "div.document-banner-placeholder@0,5,1919x0 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.dropdown.hamburger-menu@139,0,32x40 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "use.ng-star-inserted@577,11,17x16 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "use.ng-star-inserted@636,10,6x18 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-row.os-align-top.collaborator-icon-container.ng-star-inserted@1314,21,0x0 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.dropdown@1318,0,32x40 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.dropdown@1350,0,32x40 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.dropdown@1720,0,47x40 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.dropdown@1767,0,152x40 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.dropdown@40,84,36x30 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-row.feature-list-header@40,114,200x30 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "span.features-title.ns-subdialog-title.os-grow@40,114,100x30 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "button.feature-list-header-button.is-button@140,114,30x30 cur:not-allowed o0.5",
+     "svg.os-svg-icon@145,120,20x20 cur:not-allowed o1",
+     "use.@146,123,18x14 cur:not-allowed o1",
+     "button.feature-list-header-button.is-button@170,114,30x30 cur:not-allowed o0.5",
+     "svg.os-svg-icon@175,120,20x20 cur:not-allowed o1",
+     "use.@179,123,12x14 cur:not-allowed o1",
+     "div.pane-section-scroll-container@40,144,200x507 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.@40,144,200x507 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.@40,144,200x312 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item.ns-default-feature@40,144,200x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-row.ns-default-features@40,144,200x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item-label@60,147,180x21 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "span.os-list-item-name@63,147,177x20 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item.ns-default-feature@40,170,200x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item-inner@40,170,200x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item-background@40,171,200x24 bt1pxrgba(0, 0, 0, 0) bb1pxrgba(0, 0, 0, 0) cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.node-indent@40,170,19x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.node-indent-line@40,170,19x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item-label@59,170,181x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "span.os-list-item-icon.os-feature-type-icon.os-custom-feature@62,173,20x20 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "svg.os-svg-icon@64,174,17x17 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o0.8",
+     "use.@69,179,7x7 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "span.os-list-item-name@85,173,145x20 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-icon-columns.os-list-item-columns@230,170,0x2 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item.ns-default-feature@40,196,200x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item-inner@40,196,200x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item-background@40,197,200x24 bt1pxrgba(0, 0, 0, 0) bb1pxrgba(0, 0, 0, 0) cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.node-indent@40,196,19x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.node-indent-line@40,196,19x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item-label@59,196,181x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "span.os-list-item-icon.os-feature-type-icon.os-custom-feature@62,199,20x20 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "svg.os-svg-icon@64,200,17x17 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o0.8",
+     "use.@66,201,14x15 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "span.os-list-item-name@85,199,145x20 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-icon-columns.os-list-item-columns@230,196,0x2 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item.ns-default-feature@40,222,200x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item-inner@40,222,200x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item-background@40,223,200x24 bt1pxrgba(0, 0, 0, 0) bb1pxrgba(0, 0, 0, 0) cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.node-indent@40,222,19x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.node-indent-line@40,222,19x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item-label@59,222,181x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "span.os-list-item-icon.os-feature-type-icon.os-custom-feature@62,225,20x20 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "svg.os-svg-icon@64,226,17x17 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o0.8",
+     "use.@66,227,14x15 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "span.os-list-item-name@85,225,145x20 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-icon-columns.os-list-item-columns@230,222,0x2 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item.ns-default-feature@40,248,200x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item-inner@40,248,200x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1"
+    ],
+    "body": "os-hover-enabled",
+    "cur": "auto"
+   },
+   "state": null,
+   "quick": true,
+   "t": 49361,
+   "te": 49361
+  },
+  {
+   "step": 15,
+   "do": {
+    "do": "shot",
+    "name": "dblfillet-esc"
+   },
+   "ok": true,
+   "ti": 49362,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1220-flist-rbdbl--t2-dblfillet-esc.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Shell 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 51367,
+   "te": 51367
+  },
+  {
+   "step": 16,
+   "do": {
+    "do": "rclick",
+    "on": {
+     "feature": "Fillet 1"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 51368,
+   "tmove": 51719,
+   "moves": 2,
+   "mt": [
+    51719,
+    51731,
+    51747,
+    52015
+   ],
+   "tdown": 52015,
+   "at": [
+    70,
+    339
+   ],
+   "atExact": [
+    70,
+    339
+   ],
+   "state": null,
+   "quick": true,
+   "t": 52172,
+   "te": 52172
+  },
+  {
+   "step": 17,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 52172,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Rename",
+      "Edit…",
+      "Add selection to folder…",
+      "Suppress",
+      "Dynamic suppression",
+      "Add comment",
+      "Zoom to selection",
+      "Show dependencies…",
+      "Roll to here",
+      "Add appearance to feature…",
+      "Delete"
+     ],
+     "highlighted": null,
+     "disabled": []
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "fake-hover context-menu-active"
+      },
+      {
+       "name": "Shell 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 54921,
+   "te": 54921
+  },
+  {
+   "step": 18,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/b60/js/menu2.js",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 54921,
+   "js": {
+    "cls": "context-menu-list contextmenu-list list-has-icons context-menu-root",
+    "rect": [
+     80,
+     351,
+     195,
+     253
+    ],
+    "items": [
+     "Rename",
+     "Edit…",
+     "Add selection to folder…",
+     "Suppress",
+     "Dynamic suppression",
+     "Add comment",
+     "Zoom to selection",
+     "Show dependencies…",
+     "Roll to here",
+     "Add appearance to feature…",
+     "Delete"
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 54987,
+   "te": 54987
+  },
+  {
+   "step": 19,
+   "do": {
+    "do": "shot",
+    "name": "menu-fillet1"
+   },
+   "ok": true,
+   "ti": 54987,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1220-flist-rbdbl--t2-menu-fillet1.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Rename",
+      "Edit…",
+      "Add selection to folder…",
+      "Suppress",
+      "Dynamic suppression",
+      "Add comment",
+      "Zoom to selection",
+      "Show dependencies…",
+      "Roll to here",
+      "Add appearance to feature…",
+      "Delete"
+     ],
+     "highlighted": null,
+     "disabled": []
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "fake-hover context-menu-active"
+      },
+      {
+       "name": "Shell 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 57085,
+   "te": 57085
+  },
+  {
+   "step": 20,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c374/js/tlf.js",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 57085,
+   "js": {
+    "started": 48051
+   },
+   "state": null,
+   "quick": true,
+   "t": 57104,
+   "te": 57104
+  },
+  {
+   "step": 21,
+   "do": {
+    "do": "click",
+    "on": {
+     "menu": "Roll to here"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 57104,
+   "tmove": 57170,
+   "moves": 3,
+   "mt": [
+    57170,
+    57180,
+    57197,
+    57226,
+    57245,
+    57265,
+    57286,
+    57313,
+    57339,
+    57363,
+    57389,
+    57412,
+    57443,
+    57458,
+    57487,
+    57504,
+    57519,
+    57532,
+    57557,
+    57570,
+    57593,
+    57617,
+    57630,
+    57655,
+    57921,
+    57930,
+    57946,
+    57963,
+    58680
+   ],
+   "tdown": 58680,
+   "at": [
+    178,
+    546
+   ],
+   "atExact": [
+    177.5,
+    546
+   ],
+   "state": null,
+   "quick": true,
+   "t": 58793,
+   "te": 58793
+  },
+  {
+   "step": 22,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 3000
+   },
+   "ok": true,
+   "ti": 58793,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Shell 1",
+       "state": "rolled-back",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "not-computed"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "rolled-back",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "not-computed"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "rolled-back",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "not-computed"
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 63653,
+   "te": 63653
+  },
+  {
+   "step": 23,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c374/js/tlfr.js",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 63653,
+   "js": {
+    "ev": [
+     [
+      "move",
+      832,
+      177,
+      546
+     ],
+     [
+      "move",
+      1591,
+      177,
+      546
+     ],
+     [
+      "pointerdown",
+      1604,
+      177,
+      546
+     ],
+     [
+      "pointerup",
+      1604,
+      177,
+      546
+     ]
+    ],
+    "rows": [
+     [
+      1,
+      "Default geometry:|Origin:|Top:|Front:|Right:|Sketch 1:|Extrude 1:|Fillet 1:hoveacti|Shell 1:|Sketch 2:|Extrude 2:|:roll|Parts (1):|Part 1: P1"
+     ],
+     [
+      1654,
+      "Default geometry:|Origin:|Top:|Front:|Right:|Sketch 1:|Extrude 1:|Fillet 1:|Shell 1:|Sketch 2:|Extrude 2:|:roll|Parts (1):|Part 1: P1"
+     ],
+     [
+      1938,
+      "Default geometry:|Origin:|Top:|Front:|Right:|Sketch 1:|Extrude 1:|Fillet 1:|:roll|Shell 1:|Sketch 2:|Extrude 2:|Parts (1):|Part 1: P1"
+     ]
+    ],
+    "dr": 5,
+    "drs": [
+     1671,
+     2009,
+     2033,
+     2406,
+     2430
+    ],
+    "hov": [
+     [
+      1,
+      "FCoAypGB5iiTVEK_1"
+     ],
+     [
+      1654,
+      ""
+     ]
+    ],
+    "msg": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 63666,
+   "te": 63666
+  },
+  {
+   "step": 24,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 300
+   },
+   "ok": true,
+   "ti": 63666,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Shell 1",
+       "state": "rolled-back",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "not-computed"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "rolled-back",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "not-computed"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "rolled-back",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "not-computed"
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 65822,
+   "te": 65822
+  },
+  {
+   "step": 25,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c374/js/rows.js",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 65822,
+   "js": {
+    "rows": [
+     {
+      "n": "Default geometry",
+      "c": "os-list-item ns-default-feature",
+      "y": 144,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Origin",
+      "c": "os-list-item ns-default-feature",
+      "y": 170,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Top",
+      "c": "os-list-item ns-default-feature",
+      "y": 196,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Front",
+      "c": "os-list-item ns-default-feature",
+      "y": 222,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Right",
+      "c": "os-list-item ns-default-feature",
+      "y": 248,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Sketch 1",
+      "c": "os-list-item ns-user-feature ns-list-item-hidden",
+      "y": 274,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [
+       "error-overlay"
+      ],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Extrude 1",
+      "c": "os-list-item ns-user-feature",
+      "y": 300,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Fillet 1",
+      "c": "os-list-item ns-user-feature",
+      "y": 326,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "",
+      "c": "os-list-item ns-user-feature not-computed ns-rollbackbar-holder",
+      "y": 352,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [
+       "ns-list-item-rollbackbar"
+      ],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Shell 1",
+      "c": "os-list-item ns-user-feature not-computed",
+      "y": 378,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Sketch 2",
+      "c": "os-list-item ns-user-feature not-computed",
+      "y": 404,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Extrude 2",
+      "c": "os-list-item ns-user-feature not-computed",
+      "y": 430,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Parts (1)",
+      "c": "os-list-item ns-list-item-not-selectable os-parts-heading-item",
+      "y": 652,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Part 1",
+      "c": "os-list-item",
+      "y": 678,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     }
+    ],
+    "bar": [
+     {
+      "c": "os-list-item ns-user-feature not-computed ns-rollbackbar-holder",
+      "y": 352,
+      "h": 26
+     },
+     {
+      "c": "ns-list-item-rollbackbar",
+      "y": 362,
+      "h": 7
+     }
+    ],
+    "ind": [
+     {
+      "c": "dropdown hamburger-menu",
+      "y": 0,
+      "h": 40,
+      "x": 139,
+      "w": 32
+     },
+     {
+      "c": "os-document-icon os-public-icon ng-star-inserted",
+      "y": 11,
+      "h": 17,
+      "x": 551,
+      "w": 16
+     },
+     {
+      "c": "[object SVGAnimatedString]",
+      "y": 13,
+      "h": 14,
+      "x": 551,
+      "w": 14
+     },
+     {
+      "c": "[object SVGAnimatedString]",
+      "y": 11,
+      "h": 16,
+      "x": 577,
+      "w": 17
+     },
+     {
+      "c": "[object SVGAnimatedString]",
+      "y": 10,
+      "h": 18,
+      "x": 636,
+      "w": 6
+     },
+     {
+      "c": "[object SVGAnimatedString]",
+      "y": 9,
+      "h": 19,
+      "x": 676,
+      "w": 18
+     },
+     {
+      "c": "os-row os-align-top collaborator-icon-container ng-star-inserted",
+      "y": 21,
+      "h": 0,
+      "x": 1314,
+      "w": 0
+     },
+     {
+      "c": "dropdown",
+      "y": 0,
+      "h": 40,
+      "x": 1318,
+      "w": 32
+     },
+     {
+      "c": "dropdown",
+      "y": 0,
+      "h": 40,
+      "x": 1350,
+      "w": 32
+     },
+     {
+      "c": "dropdown",
+      "y": 0,
+      "h": 40,
+      "x": 1525,
+      "w": 32
+     },
+     {
+      "c": "badge bg-primary ng-star-inserted",
+      "y": 6,
+      "h": 16,
+      "x": 1541,
+      "w": 16
+     },
+     {
+      "c": "dropdown",
+      "y": 0,
+      "h": 40,
+      "x": 1720,
+      "w": 47
+     }
+    ],
+    "sel": [],
+    "pre": [],
+    "msg": [],
+    "act": "BODY.os-hover-enabled"
+   },
+   "state": null,
+   "quick": true,
+   "t": 65853,
+   "te": 65853
+  },
+  {
+   "step": 26,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c374/js/lsd.js",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 65853,
+   "js": {
+    "add": [
+     "div.document-banner-placeholder@0,5,1919x0 cur:default o1",
+     "div.dropdown.hamburger-menu@139,0,32x40 cur:default o1",
+     "use.ng-star-inserted@577,11,17x16 cur:default o1",
+     "use.ng-star-inserted@636,10,6x18 cur:default o1",
+     "div.os-row.os-align-top.collaborator-icon-container.ng-star-inserted@1314,21,0x0 cur:default o1",
+     "div.dropdown@1318,0,32x40 cur:default o1",
+     "div.dropdown@1350,0,32x40 cur:default o1",
+     "div.dropdown@1720,0,47x40 cur:default o1",
+     "div.dropdown@1767,0,152x40 cur:default o1",
+     "div.dropdown@40,84,36x30 cur:default o1",
+     "div.os-row.feature-list-header@40,114,200x30 cur:default o1",
+     "span.features-title.ns-subdialog-title.os-grow@40,114,100x30 cur:default o1",
+     "button.feature-list-header-button.is-button@140,114,30x30 cur:pointer o1",
+     "svg.os-svg-icon@145,120,20x20 cur:pointer o1",
+     "use.@146,123,18x14 cur:pointer o1",
+     "button.feature-list-header-button.is-button@170,114,30x30 cur:pointer o1",
+     "svg.os-svg-icon@175,120,20x20 cur:pointer o1",
+     "use.@179,123,12x14 cur:pointer o1",
+     "div.pane-section-scroll-container@40,144,200x507 cur:default o1",
+     "div.@40,144,200x507 cur:default o1",
+     "div.@40,144,200x312 cur:default o1",
+     "div.os-list-item.ns-default-feature@40,144,200x26 cur:default o1",
+     "div.os-row.ns-default-features@40,144,200x26 cur:default o1",
+     "div.os-list-item-label@60,147,180x21 cur:default o1",
+     "span.os-list-item-name@63,147,177x20 cur:default o1",
+     "div.os-list-item.ns-default-feature@40,170,200x26 cur:default o1",
+     "div.os-list-item-inner@40,170,200x26 cur:default o1",
+     "div.os-list-item-background@40,171,200x24 bt1pxrgba(0, 0, 0, 0) bb1pxrgba(0, 0, 0, 0) cur:default o1",
+     "div.node-indent@40,170,19x26 cur:default o1",
+     "div.node-indent-line@40,170,19x26 cur:default o1",
+     "div.os-list-item-label@59,170,181x26 cur:default o1",
+     "span.os-list-item-icon.os-feature-type-icon.os-custom-feature@62,173,20x20 cur:default o1",
+     "svg.os-svg-icon@64,174,17x17 cur:default o0.8",
+     "use.@69,179,7x7 cur:default o1",
+     "span.os-list-item-name@85,173,145x20 cur:default o1",
+     "div.os-icon-columns.os-list-item-columns@230,170,0x2 cur:default o1",
+     "div.os-list-item.ns-default-feature@40,196,200x26 cur:default o1",
+     "div.os-list-item-inner@40,196,200x26 cur:default o1",
+     "div.os-list-item-background@40,197,200x24 bt1pxrgba(0, 0, 0, 0) bb1pxrgba(0, 0, 0, 0) cur:default o1",
+     "div.node-indent@40,196,19x26 cur:default o1",
+     "div.node-indent-line@40,196,19x26 cur:default o1",
+     "div.os-list-item-label@59,196,181x26 cur:default o1",
+     "span.os-list-item-icon.os-feature-type-icon.os-custom-feature@62,199,20x20 cur:default o1",
+     "svg.os-svg-icon@64,200,17x17 cur:default o0.8",
+     "use.@66,201,14x15 cur:default o1",
+     "span.os-list-item-name@85,199,145x20 cur:default o1",
+     "div.os-icon-columns.os-list-item-columns@230,196,0x2 cur:default o1",
+     "div.os-list-item.ns-default-feature@40,222,200x26 cur:default o1",
+     "div.os-list-item-inner@40,222,200x26 cur:default o1",
+     "div.os-list-item-background@40,223,200x24 bt1pxrgba(0, 0, 0, 0) bb1pxrgba(0, 0, 0, 0) cur:default o1",
+     "div.node-indent@40,222,19x26 cur:default o1",
+     "div.node-indent-line@40,222,19x26 cur:default o1",
+     "div.os-list-item-label@59,222,181x26 cur:default o1",
+     "span.os-list-item-icon.os-feature-type-icon.os-custom-feature@62,225,20x20 cur:default o1",
+     "svg.os-svg-icon@64,226,17x17 cur:default o0.8",
+     "use.@66,227,14x15 cur:default o1",
+     "span.os-list-item-name@85,225,145x20 cur:default o1",
+     "div.os-icon-columns.os-list-item-columns@230,222,0x2 cur:default o1",
+     "div.os-list-item.ns-default-feature@40,248,200x26 cur:default o1",
+     "div.os-list-item-inner@40,248,200x26 cur:default o1"
+    ],
+    "gone": [
+     "div.document-banner-placeholder@0,5,1919x0 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.dropdown.hamburger-menu@139,0,32x40 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "use.ng-star-inserted@577,11,17x16 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "use.ng-star-inserted@636,10,6x18 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-row.os-align-top.collaborator-icon-container.ng-star-inserted@1314,21,0x0 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.dropdown@1318,0,32x40 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.dropdown@1350,0,32x40 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.dropdown@1720,0,47x40 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.dropdown@1767,0,152x40 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.dropdown@40,84,36x30 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-row.feature-list-header@40,114,200x30 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "span.features-title.ns-subdialog-title.os-grow@40,114,100x30 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "button.feature-list-header-button.is-button@140,114,30x30 cur:not-allowed o0.5",
+     "svg.os-svg-icon@145,120,20x20 cur:not-allowed o1",
+     "use.@146,123,18x14 cur:not-allowed o1",
+     "button.feature-list-header-button.is-button@170,114,30x30 cur:not-allowed o0.5",
+     "svg.os-svg-icon@175,120,20x20 cur:not-allowed o1",
+     "use.@179,123,12x14 cur:not-allowed o1",
+     "div.pane-section-scroll-container@40,144,200x507 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.@40,144,200x507 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.@40,144,200x312 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item.ns-default-feature@40,144,200x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-row.ns-default-features@40,144,200x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item-label@60,147,180x21 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "span.os-list-item-name@63,147,177x20 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item.ns-default-feature@40,170,200x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item-inner@40,170,200x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item-background@40,171,200x24 bt1pxrgba(0, 0, 0, 0) bb1pxrgba(0, 0, 0, 0) cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.node-indent@40,170,19x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.node-indent-line@40,170,19x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item-label@59,170,181x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "span.os-list-item-icon.os-feature-type-icon.os-custom-feature@62,173,20x20 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "svg.os-svg-icon@64,174,17x17 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o0.8",
+     "use.@69,179,7x7 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "span.os-list-item-name@85,173,145x20 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-icon-columns.os-list-item-columns@230,170,0x2 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item.ns-default-feature@40,196,200x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item-inner@40,196,200x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item-background@40,197,200x24 bt1pxrgba(0, 0, 0, 0) bb1pxrgba(0, 0, 0, 0) cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.node-indent@40,196,19x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.node-indent-line@40,196,19x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item-label@59,196,181x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "span.os-list-item-icon.os-feature-type-icon.os-custom-feature@62,199,20x20 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "svg.os-svg-icon@64,200,17x17 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o0.8",
+     "use.@66,201,14x15 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "span.os-list-item-name@85,199,145x20 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-icon-columns.os-list-item-columns@230,196,0x2 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item.ns-default-feature@40,222,200x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item-inner@40,222,200x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item-background@40,223,200x24 bt1pxrgba(0, 0, 0, 0) bb1pxrgba(0, 0, 0, 0) cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.node-indent@40,222,19x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.node-indent-line@40,222,19x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item-label@59,222,181x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "span.os-list-item-icon.os-feature-type-icon.os-custom-feature@62,225,20x20 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "svg.os-svg-icon@64,226,17x17 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o0.8",
+     "use.@66,227,14x15 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "span.os-list-item-name@85,225,145x20 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-icon-columns.os-list-item-columns@230,222,0x2 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item.ns-default-feature@40,248,200x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item-inner@40,248,200x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1"
+    ],
+    "body": "os-hover-enabled",
+    "cur": "auto"
+   },
+   "state": null,
+   "quick": true,
+   "t": 65900,
+   "te": 65900
+  },
+  {
+   "step": 27,
+   "do": {
+    "do": "shot",
+    "name": "rolledfillet"
+   },
+   "ok": true,
+   "ti": 65900,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1220-flist-rbdbl--t2-rolledfillet.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Shell 1",
+       "state": "rolled-back",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "not-computed"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "rolled-back",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "not-computed"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "rolled-back",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "not-computed"
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 67899,
+   "te": 67899
+  },
+  {
+   "step": 28,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c374/js/tlf.js",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 67900,
+   "js": {
+    "started": 58862
+   },
+   "state": null,
+   "quick": true,
+   "t": 67905,
+   "te": 67905
+  },
+  {
+   "step": 29,
+   "do": {
+    "do": "dblclick",
+    "on": {
+     "feature": "Extrude 2"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 67905,
+   "tmove": 68254,
+   "moves": 3,
+   "mt": [
+    68254,
+    68264,
+    68281,
+    68297,
+    68314,
+    68331,
+    68347,
+    68363,
+    68381,
+    68398,
+    68414,
+    68430,
+    68447,
+    68463,
+    68491,
+    68765,
+    68777
+   ],
+   "tdown": 68765,
+   "at": [
+    70,
+    443
+   ],
+   "atExact": [
+    70,
+    443
+   ],
+   "state": null,
+   "quick": true,
+   "t": 68890,
+   "te": 68890
+  },
+  {
+   "step": 30,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500
+   },
+   "ok": true,
+   "ti": 68890,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FEATURE",
+       "owner": "Extrude 2",
+       "id": "FLyGbzUc8EkTOqZ_1"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Shell 1",
+       "state": "rolled-back",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "not-computed"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "rolled-back",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "not-computed"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "rolled-back",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected  not-computed"
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 101668,
+   "te": 101668
+  },
+  {
+   "step": 31,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c374/js/rows.js",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 101668,
+   "js": {
+    "rows": [
+     {
+      "n": "Default geometry",
+      "c": "os-list-item ns-default-feature",
+      "y": 144,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Origin",
+      "c": "os-list-item ns-default-feature",
+      "y": 170,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Top",
+      "c": "os-list-item ns-default-feature",
+      "y": 196,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Front",
+      "c": "os-list-item ns-default-feature",
+      "y": 222,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Right",
+      "c": "os-list-item ns-default-feature",
+      "y": 248,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Sketch 1",
+      "c": "os-list-item ns-user-feature ns-list-item-hidden",
+      "y": 274,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [
+       "error-overlay"
+      ],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Extrude 1",
+      "c": "os-list-item ns-user-feature",
+      "y": 300,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Fillet 1",
+      "c": "os-list-item ns-user-feature",
+      "y": 326,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "",
+      "c": "os-list-item ns-user-feature not-computed ns-rollbackbar-holder",
+      "y": 352,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [
+       "ns-list-item-rollbackbar"
+      ],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Shell 1",
+      "c": "os-list-item ns-user-feature not-computed",
+      "y": 378,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Sketch 2",
+      "c": "os-list-item ns-user-feature not-computed",
+      "y": 404,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Extrude 2",
+      "c": "os-list-item selected ns-user-feature not-computed",
+      "y": 430,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Parts (1)",
+      "c": "os-list-item ns-list-item-not-selectable os-parts-heading-item",
+      "y": 652,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Part 1",
+      "c": "os-list-item",
+      "y": 678,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     }
+    ],
+    "bar": [
+     {
+      "c": "os-list-item ns-user-feature not-computed ns-rollbackbar-holder",
+      "y": 352,
+      "h": 26
+     },
+     {
+      "c": "ns-list-item-rollbackbar",
+      "y": 362,
+      "h": 7
+     }
+    ],
+    "ind": [
+     {
+      "c": "dropdown hamburger-menu",
+      "y": 0,
+      "h": 40,
+      "x": 139,
+      "w": 32
+     },
+     {
+      "c": "os-document-icon os-public-icon ng-star-inserted",
+      "y": 11,
+      "h": 17,
+      "x": 551,
+      "w": 16
+     },
+     {
+      "c": "[object SVGAnimatedString]",
+      "y": 13,
+      "h": 14,
+      "x": 551,
+      "w": 14
+     },
+     {
+      "c": "[object SVGAnimatedString]",
+      "y": 11,
+      "h": 16,
+      "x": 577,
+      "w": 17
+     },
+     {
+      "c": "[object SVGAnimatedString]",
+      "y": 10,
+      "h": 18,
+      "x": 636,
+      "w": 6
+     },
+     {
+      "c": "[object SVGAnimatedString]",
+      "y": 9,
+      "h": 19,
+      "x": 676,
+      "w": 18
+     },
+     {
+      "c": "os-row os-align-top collaborator-icon-container ng-star-inserted",
+      "y": 21,
+      "h": 0,
+      "x": 1314,
+      "w": 0
+     },
+     {
+      "c": "dropdown",
+      "y": 0,
+      "h": 40,
+      "x": 1318,
+      "w": 32
+     },
+     {
+      "c": "dropdown",
+      "y": 0,
+      "h": 40,
+      "x": 1350,
+      "w": 32
+     },
+     {
+      "c": "dropdown",
+      "y": 0,
+      "h": 40,
+      "x": 1525,
+      "w": 32
+     },
+     {
+      "c": "badge bg-primary ng-star-inserted",
+      "y": 6,
+      "h": 16,
+      "x": 1541,
+      "w": 16
+     },
+     {
+      "c": "dropdown",
+      "y": 0,
+      "h": 40,
+      "x": 1720,
+      "w": 47
+     }
+    ],
+    "sel": [
+     "FLyGbzUc8EkTOqZ_1"
+    ],
+    "pre": [
+     "FLyGbzUc8EkTOqZ_1"
+    ],
+    "msg": [],
+    "act": "BODY.os-hover-enabled"
+   },
+   "state": null,
+   "quick": true,
+   "t": 101696,
+   "te": 101696
+  },
+  {
+   "step": 32,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c374/js/lsd.js",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 101696,
+   "js": {
+    "add": [
+     "button.feature-list-header-button.is-button@140,114,30x30 cur:pointer o1",
+     "svg.os-svg-icon@145,120,20x20 cur:pointer o1",
+     "use.@146,123,18x14 cur:pointer o1",
+     "button.feature-list-header-button.is-button@170,114,30x30 cur:pointer o1",
+     "svg.os-svg-icon@175,120,20x20 cur:pointer o1",
+     "use.@179,123,12x14 cur:pointer o1",
+     "div.os-list-item.ns-user-feature@40,300,200x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item-background@40,301,200x24 bt1pxrgba(0, 0, 0, 0) bb1pxrgba(0, 0, 0, 0) cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item.ns-user-feature@40,326,200x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item-background@40,327,200x24 bt1pxrgba(0, 0, 0, 0) bb1pxrgba(0, 0, 0, 0) cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item.ns-user-feature.not-computed.ns-rollbackbar-holder@40,352,200x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.ns-list-item-rollbackbar@45,362,190x7 bgrgb(204, 204, 204) cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item.selected.ns-user-feature.not-computed@40,430,200x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item-background@40,431,200x24 bt1pxrgba(0, 0, 0, 0) bb1pxrgba(0, 0, 0, 0) bgrgb(178, 221, 246) cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "span.os-list-item-icon.os-feature-type-icon.os-custom-feature@43,433,20x20 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "svg.os-svg-icon@45,434,17x17 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o0.5",
+     "use.@46,435,15x15 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "span.os-list-item-name@66,433,164x20 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o0.5",
+     "div.os-icon-columns.os-list-item-columns@230,430,0x2 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item@40,678,200x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item-background@40,679,200x24 bt1pxrgba(0, 0, 0, 0) bb1pxrgba(0, 0, 0, 0) cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1"
+    ],
+    "gone": [
+     "button.feature-list-header-button.is-button@140,114,30x30 cur:not-allowed o0.5",
+     "svg.os-svg-icon@145,120,20x20 cur:not-allowed o1",
+     "use.@146,123,18x14 cur:not-allowed o1",
+     "button.feature-list-header-button.is-button@170,114,30x30 cur:not-allowed o0.5",
+     "svg.os-svg-icon@175,120,20x20 cur:not-allowed o1",
+     "use.@179,123,12x14 cur:not-allowed o1",
+     "div.os-list-item.related-highlight.ns-user-feature@40,300,200x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item-background@40,301,200x24 bt1pxrgba(0, 0, 0, 0) bb1pxrgb(144, 206, 241) bgrgb(236, 240, 244) cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item.edited.selected.ns-user-feature@40,326,200x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item-background@40,327,200x24 bt1pxrgba(0, 0, 0, 0) bb1pxrgba(0, 0, 0, 0) bgrgb(178, 221, 246) cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item.ns-user-feature.not-computed@40,352,200x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item-background@40,353,200x24 bt1pxrgba(0, 0, 0, 0) bb1pxrgba(0, 0, 0, 0) cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "span.os-list-item-icon.os-feature-type-icon.os-custom-feature@43,355,20x20 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "svg.os-svg-icon@45,356,17x17 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o0.5",
+     "use.@46,357,15x15 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "span.os-list-item-name@66,355,164x20 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o0.5",
+     "div.os-icon-columns.os-list-item-columns@230,352,0x2 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item.ns-user-feature.not-computed.ns-rollbackbar-holder@40,430,200x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.ns-list-item-rollbackbar@45,440,190x7 bgrgb(204, 204, 204) cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item.related-highlight@40,678,200x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item-background@40,679,200x24 bt1pxrgba(0, 0, 0, 0) bb1pxrgb(144, 206, 241) bgrgb(236, 240, 244) cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.ns-drag-area@246,79,164x28 o1",
+     "div.ns-dialog-fixed-content@246,108,220x354 o1",
+     "ul.ns-parameter-list@246,108,220x326 o1",
+     "osx-parameter-list-view.@246,108,220x326 o1",
+     "osx-parameter-group.ng-star-inserted@246,108,220x80 o1",
+     "div.os-parameter-list-item.os-param-fill-both-columns.ng-star-inserted@246,108,220x28 o1",
+     "osx-enum-parameter.ng-star-inserted@246,108,220x28 o1",
+     "span.os-param-wrapper.os-param-container.ng-star-inserted@246,108,220x26 o1",
+     "div.os-param-tabs@246,108,220x26 o1",
+     "div.option.os-active.os-param-form-item.ng-star-inserted@246,108,97x26 bb1pxrgb(22, 81, 176) cur:pointer o1",
+     "span.@281,110,28x22 cur:pointer o1",
+     "div.option.os-param-form-item.ng-star-inserted@343,108,123x26 bb1pxrgb(215, 215, 215) cur:pointer o1",
+     "div.os-parameter-list-item.os-param-fill-both-columns.os-param-requires-margin.ng-star-inserte@249,141,214x42 o1",
+     "osx-query-list-parameter.ng-star-inserted@249,141,214x42 o1",
+     "div.os-param-wrapper.os-param-query-list-container.os-param-container.ng-star-inserted@249,141,214x42 o1",
+     "div.os-row.os-grow.ng-star-inserted@249,141,214x42 o1",
+     "div.os-param-query-list.os-param-selection-list.os-grow.os-param-query-list-resize.os-param-qu@249,141,214x42 bt1pxrgb(22, 81, 176) bb1pxrgb(22, 81, 176) bgrgb(222, 241, 251) cur:default o1",
+     "div.slimScrollDiv@250,142,212x40 cur:default o1",
+     "div.os-param-query-list-scroll-box@250,142,232x40 cur:default o1",
+     "div.os-param-query-list-header@250,142,212x16 cur:default o1",
+     "label.os-param-query-list-label.os-grow.os-param-query-list-small-label@250,142,180x18 cur:default o1",
+     "ul.os-param-list-container@250,158,212x24 cur:default o1",
+     "li.os-param-selection-list-entry.ng-star-inserted@250,158,212x24 cur:default o1",
+     "span.os-selection-item-line@256,158,186x24 cur:default o1",
+     "span.os-param-query-list-entry-text@256,158,186x24 cur:default o1",
+     "span.os-param-selection-list-entry-delete.ng-star-inserted@437,158,20x24 cur:pointer o1",
+     "osx-parameter-group.ng-star-inserted@246,188,220x109 o1",
+     "div.os-parameter-list-item.os-param-fill-first-column.ng-star-inserted@246,188,194x27 o1",
+     "osx-boolean-parameter.ng-star-inserted@246,188,194x27 o1",
+     "div.os-param-wrapper.os-param-container.ng-star-inserted@246,188,194x27 o1",
+     "label.os-param-checkbox.ng-star-inserted@246,188,146x27 cur:pointer o1",
+     "input.os-param-checkbox-input@246,195,0x13 cur:default o0",
+     "span.os-checkbox-indicator@250,196,12x12 bt1pxrgb(22, 81, 176) bb1pxrgb(22, 81, 176) bgrgb(22, 81, 176) cur:pointer o1",
+     "span.os-param-checkbox-label.ng-star-inserted@266,188,126x27 cur:pointer o1",
+     "div.os-parameter-list-item.os-param-fill-first-column.ng-star-inserted@246,216,194x28 o1",
+     "osx-enum-parameter.ng-star-inserted@246,216,194x28 o1",
+     "span.os-param-wrapper.os-param-select.ng-star-inserted@246,216,194x26 o1",
+     "label.os-param-label.ng-star-inserted@246,216,83x23 cur:default o1",
+     "span.@251,222,73x17 cur:default o1"
+    ],
+    "body": "os-hover-enabled",
+    "cur": "auto"
+   },
+   "state": null,
+   "quick": true,
+   "t": 101745,
+   "te": 101745
+  },
+  {
+   "step": 33,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/b87/dlgdom.js",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 101745,
+   "js": null,
+   "state": null,
+   "quick": true,
+   "t": 101757,
+   "te": 101757
+  },
+  {
+   "step": 34,
+   "do": {
+    "do": "shot",
+    "name": "dblrolledrow"
+   },
+   "ok": true,
+   "ti": 101757,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1220-flist-rbdbl--t2-dblrolledrow.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FEATURE",
+       "owner": "Extrude 2",
+       "id": "FLyGbzUc8EkTOqZ_1"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Shell 1",
+       "state": "rolled-back",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "not-computed"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "rolled-back",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "not-computed"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "rolled-back",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected  not-computed"
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 132933,
+   "te": 132933
+  },
+  {
+   "step": 35,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c374/js/tlfr.js",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 132933,
+   "js": {
+    "ev": [
+     [
+      "move",
+      866,
+      70,
+      443
+     ],
+     [
+      "pointerdown",
+      893,
+      70,
+      443
+     ],
+     [
+      "pointerup",
+      894,
+      70,
+      443
+     ],
+     [
+      "pointerdown",
+      894,
+      70,
+      443
+     ],
+     [
+      "pointerup",
+      894,
+      70,
+      443
+     ],
+     [
+      "dblclick",
+      935,
+      70,
+      443
+     ]
+    ],
+    "rows": [
+     [
+      7,
+      "Default geometry:|Origin:|Top:|Front:|Right:|Sketch 1:|Extrude 1:|Fillet 1:|:roll|Shell 1:|Sketch 2:|Extrude 2:|Parts (1):|Part 1: P1"
+     ],
+     [
+      940,
+      "Default geometry:|Origin:|Top:|Front:|Right:|Sketch 1:|Extrude 1:|Fillet 1:|:roll|Shell 1:|Sketch 2:|Extrude 2:sele|Parts (1):|Part 1: P1"
+     ]
+    ],
+    "dr": 3,
+    "drs": [
+     723,
+     956,
+     1433
+    ],
+    "hov": [
+     [
+      705,
+      "FLyGbzUc8EkTOqZ_1"
+     ]
+    ],
+    "msg": [
+     [
+      606,
+      "tooltip:Extrude 2"
+     ],
+     [
+      940,
+      ""
+     ]
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 132944,
+   "te": 132944
+  },
+  {
+   "step": 36,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 132944,
+   "tdown": 132944,
+   "state": null,
+   "quick": true,
+   "t": 134478,
+   "te": 134478
+  },
+  {
+   "step": 37,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200
+   },
+   "ok": true,
+   "ti": 134478,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FEATURE",
+       "owner": "Extrude 2",
+       "id": "FLyGbzUc8EkTOqZ_1"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Shell 1",
+       "state": "rolled-back",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "not-computed"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "rolled-back",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "not-computed"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "rolled-back",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected  not-computed"
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 166864,
+   "te": 166864
+  },
+  {
+   "step": 38,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c374/js/rows.js",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 166864,
+   "js": {
+    "rows": [
+     {
+      "n": "Default geometry",
+      "c": "os-list-item ns-default-feature",
+      "y": 144,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Origin",
+      "c": "os-list-item ns-default-feature",
+      "y": 170,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Top",
+      "c": "os-list-item ns-default-feature",
+      "y": 196,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Front",
+      "c": "os-list-item ns-default-feature",
+      "y": 222,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Right",
+      "c": "os-list-item ns-default-feature",
+      "y": 248,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Sketch 1",
+      "c": "os-list-item ns-user-feature ns-list-item-hidden",
+      "y": 274,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [
+       "error-overlay"
+      ],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Extrude 1",
+      "c": "os-list-item ns-user-feature",
+      "y": 300,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Fillet 1",
+      "c": "os-list-item ns-user-feature",
+      "y": 326,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "",
+      "c": "os-list-item ns-user-feature not-computed ns-rollbackbar-holder",
+      "y": 352,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [
+       "ns-list-item-rollbackbar"
+      ],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Shell 1",
+      "c": "os-list-item ns-user-feature not-computed",
+      "y": 378,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Sketch 2",
+      "c": "os-list-item ns-user-feature not-computed",
+      "y": 404,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Extrude 2",
+      "c": "os-list-item selected ns-user-feature not-computed",
+      "y": 430,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Parts (1)",
+      "c": "os-list-item ns-list-item-not-selectable os-parts-heading-item",
+      "y": 652,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Part 1",
+      "c": "os-list-item",
+      "y": 678,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     }
+    ],
+    "bar": [
+     {
+      "c": "os-list-item ns-user-feature not-computed ns-rollbackbar-holder",
+      "y": 352,
+      "h": 26
+     },
+     {
+      "c": "ns-list-item-rollbackbar",
+      "y": 362,
+      "h": 7
+     }
+    ],
+    "ind": [
+     {
+      "c": "dropdown hamburger-menu",
+      "y": 0,
+      "h": 40,
+      "x": 139,
+      "w": 32
+     },
+     {
+      "c": "os-document-icon os-public-icon ng-star-inserted",
+      "y": 11,
+      "h": 17,
+      "x": 551,
+      "w": 16
+     },
+     {
+      "c": "[object SVGAnimatedString]",
+      "y": 13,
+      "h": 14,
+      "x": 551,
+      "w": 14
+     },
+     {
+      "c": "[object SVGAnimatedString]",
+      "y": 11,
+      "h": 16,
+      "x": 577,
+      "w": 17
+     },
+     {
+      "c": "[object SVGAnimatedString]",
+      "y": 10,
+      "h": 18,
+      "x": 636,
+      "w": 6
+     },
+     {
+      "c": "[object SVGAnimatedString]",
+      "y": 9,
+      "h": 19,
+      "x": 676,
+      "w": 18
+     },
+     {
+      "c": "os-row os-align-top collaborator-icon-container ng-star-inserted",
+      "y": 21,
+      "h": 0,
+      "x": 1314,
+      "w": 0
+     },
+     {
+      "c": "dropdown",
+      "y": 0,
+      "h": 40,
+      "x": 1318,
+      "w": 32
+     },
+     {
+      "c": "dropdown",
+      "y": 0,
+      "h": 40,
+      "x": 1350,
+      "w": 32
+     },
+     {
+      "c": "dropdown",
+      "y": 0,
+      "h": 40,
+      "x": 1525,
+      "w": 32
+     },
+     {
+      "c": "badge bg-primary ng-star-inserted",
+      "y": 6,
+      "h": 16,
+      "x": 1541,
+      "w": 16
+     },
+     {
+      "c": "dropdown",
+      "y": 0,
+      "h": 40,
+      "x": 1720,
+      "w": 47
+     }
+    ],
+    "sel": [
+     "FLyGbzUc8EkTOqZ_1"
+    ],
+    "pre": [
+     "FLyGbzUc8EkTOqZ_1"
+    ],
+    "msg": [],
+    "act": "BODY.os-hover-enabled"
+   },
+   "state": null,
+   "quick": true,
+   "t": 166901,
+   "te": 166901
+  },
+  {
+   "step": 39,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c374/js/lsd.js",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 166901,
+   "js": {
+    "add": [
+     "button.feature-list-header-button.is-button@140,114,30x30 cur:pointer o1",
+     "svg.os-svg-icon@145,120,20x20 cur:pointer o1",
+     "use.@146,123,18x14 cur:pointer o1",
+     "button.feature-list-header-button.is-button@170,114,30x30 cur:pointer o1",
+     "svg.os-svg-icon@175,120,20x20 cur:pointer o1",
+     "use.@179,123,12x14 cur:pointer o1",
+     "div.os-list-item.ns-user-feature@40,300,200x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item-background@40,301,200x24 bt1pxrgba(0, 0, 0, 0) bb1pxrgba(0, 0, 0, 0) cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item.ns-user-feature@40,326,200x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item-background@40,327,200x24 bt1pxrgba(0, 0, 0, 0) bb1pxrgba(0, 0, 0, 0) cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item.ns-user-feature.not-computed.ns-rollbackbar-holder@40,352,200x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.ns-list-item-rollbackbar@45,362,190x7 bgrgb(204, 204, 204) cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item.selected.ns-user-feature.not-computed@40,430,200x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item-background@40,431,200x24 bt1pxrgba(0, 0, 0, 0) bb1pxrgba(0, 0, 0, 0) bgrgb(178, 221, 246) cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "span.os-list-item-icon.os-feature-type-icon.os-custom-feature@43,433,20x20 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "svg.os-svg-icon@45,434,17x17 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o0.5",
+     "use.@46,435,15x15 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "span.os-list-item-name@66,433,164x20 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o0.5",
+     "div.os-icon-columns.os-list-item-columns@230,430,0x2 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item@40,678,200x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item-background@40,679,200x24 bt1pxrgba(0, 0, 0, 0) bb1pxrgba(0, 0, 0, 0) cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1"
+    ],
+    "gone": [
+     "button.feature-list-header-button.is-button@140,114,30x30 cur:not-allowed o0.5",
+     "svg.os-svg-icon@145,120,20x20 cur:not-allowed o1",
+     "use.@146,123,18x14 cur:not-allowed o1",
+     "button.feature-list-header-button.is-button@170,114,30x30 cur:not-allowed o0.5",
+     "svg.os-svg-icon@175,120,20x20 cur:not-allowed o1",
+     "use.@179,123,12x14 cur:not-allowed o1",
+     "div.os-list-item.related-highlight.ns-user-feature@40,300,200x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item-background@40,301,200x24 bt1pxrgba(0, 0, 0, 0) bb1pxrgb(144, 206, 241) bgrgb(236, 240, 244) cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item.edited.selected.ns-user-feature@40,326,200x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item-background@40,327,200x24 bt1pxrgba(0, 0, 0, 0) bb1pxrgba(0, 0, 0, 0) bgrgb(178, 221, 246) cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item.ns-user-feature.not-computed@40,352,200x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item-background@40,353,200x24 bt1pxrgba(0, 0, 0, 0) bb1pxrgba(0, 0, 0, 0) cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "span.os-list-item-icon.os-feature-type-icon.os-custom-feature@43,355,20x20 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "svg.os-svg-icon@45,356,17x17 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o0.5",
+     "use.@46,357,15x15 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "span.os-list-item-name@66,355,164x20 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o0.5",
+     "div.os-icon-columns.os-list-item-columns@230,352,0x2 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item.ns-user-feature.not-computed.ns-rollbackbar-holder@40,430,200x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.ns-list-item-rollbackbar@45,440,190x7 bgrgb(204, 204, 204) cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item.related-highlight@40,678,200x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item-background@40,679,200x24 bt1pxrgba(0, 0, 0, 0) bb1pxrgb(144, 206, 241) bgrgb(236, 240, 244) cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.ns-drag-area@246,79,164x28 o1",
+     "div.ns-dialog-fixed-content@246,108,220x354 o1",
+     "ul.ns-parameter-list@246,108,220x326 o1",
+     "osx-parameter-list-view.@246,108,220x326 o1",
+     "osx-parameter-group.ng-star-inserted@246,108,220x80 o1",
+     "div.os-parameter-list-item.os-param-fill-both-columns.ng-star-inserted@246,108,220x28 o1",
+     "osx-enum-parameter.ng-star-inserted@246,108,220x28 o1",
+     "span.os-param-wrapper.os-param-container.ng-star-inserted@246,108,220x26 o1",
+     "div.os-param-tabs@246,108,220x26 o1",
+     "div.option.os-active.os-param-form-item.ng-star-inserted@246,108,97x26 bb1pxrgb(22, 81, 176) cur:pointer o1",
+     "span.@281,110,28x22 cur:pointer o1",
+     "div.option.os-param-form-item.ng-star-inserted@343,108,123x26 bb1pxrgb(215, 215, 215) cur:pointer o1",
+     "div.os-parameter-list-item.os-param-fill-both-columns.os-param-requires-margin.ng-star-inserte@249,141,214x42 o1",
+     "osx-query-list-parameter.ng-star-inserted@249,141,214x42 o1",
+     "div.os-param-wrapper.os-param-query-list-container.os-param-container.ng-star-inserted@249,141,214x42 o1",
+     "div.os-row.os-grow.ng-star-inserted@249,141,214x42 o1",
+     "div.os-param-query-list.os-param-selection-list.os-grow.os-param-query-list-resize.os-param-qu@249,141,214x42 bt1pxrgb(22, 81, 176) bb1pxrgb(22, 81, 176) bgrgb(222, 241, 251) cur:default o1",
+     "div.slimScrollDiv@250,142,212x40 cur:default o1",
+     "div.os-param-query-list-scroll-box@250,142,232x40 cur:default o1",
+     "div.os-param-query-list-header@250,142,212x16 cur:default o1",
+     "label.os-param-query-list-label.os-grow.os-param-query-list-small-label@250,142,180x18 cur:default o1",
+     "ul.os-param-list-container@250,158,212x24 cur:default o1",
+     "li.os-param-selection-list-entry.ng-star-inserted@250,158,212x24 cur:default o1",
+     "span.os-selection-item-line@256,158,186x24 cur:default o1",
+     "span.os-param-query-list-entry-text@256,158,186x24 cur:default o1",
+     "span.os-param-selection-list-entry-delete.ng-star-inserted@437,158,20x24 cur:pointer o1",
+     "osx-parameter-group.ng-star-inserted@246,188,220x109 o1",
+     "div.os-parameter-list-item.os-param-fill-first-column.ng-star-inserted@246,188,194x27 o1",
+     "osx-boolean-parameter.ng-star-inserted@246,188,194x27 o1",
+     "div.os-param-wrapper.os-param-container.ng-star-inserted@246,188,194x27 o1",
+     "label.os-param-checkbox.ng-star-inserted@246,188,146x27 cur:pointer o1",
+     "input.os-param-checkbox-input@246,195,0x13 cur:default o0",
+     "span.os-checkbox-indicator@250,196,12x12 bt1pxrgb(22, 81, 176) bb1pxrgb(22, 81, 176) bgrgb(22, 81, 176) cur:pointer o1",
+     "span.os-param-checkbox-label.ng-star-inserted@266,188,126x27 cur:pointer o1",
+     "div.os-parameter-list-item.os-param-fill-first-column.ng-star-inserted@246,216,194x28 o1",
+     "osx-enum-parameter.ng-star-inserted@246,216,194x28 o1",
+     "span.os-param-wrapper.os-param-select.ng-star-inserted@246,216,194x26 o1",
+     "label.os-param-label.ng-star-inserted@246,216,83x23 cur:default o1",
+     "span.@251,222,73x17 cur:default o1"
+    ],
+    "body": "os-hover-enabled",
+    "cur": "auto"
+   },
+   "state": null,
+   "quick": true,
+   "t": 166951,
+   "te": 166951
+  },
+  {
+   "step": 40,
+   "do": {
+    "do": "shot",
+    "name": "dblrolled-esc"
+   },
+   "ok": true,
+   "ti": 166951,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1220-flist-rbdbl--t2-dblrolled-esc.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FEATURE",
+       "owner": "Extrude 2",
+       "id": "FLyGbzUc8EkTOqZ_1"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Shell 1",
+       "state": "rolled-back",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "not-computed"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "rolled-back",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "not-computed"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "rolled-back",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected  not-computed"
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 198353,
+   "te": 198354
+  },
+  {
+   "step": 41,
+   "do": {
+    "do": "rclick",
+    "on": {
+     "feature": "Extrude 2"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 198354,
+   "tmove": 198699,
+   "moves": 2,
+   "mt": [
+    198699,
+    198710,
+    198726,
+    198992
+   ],
+   "tdown": 198992,
+   "at": [
+    70,
+    443
+   ],
+   "atExact": [
+    70,
+    443
+   ],
+   "state": null,
+   "quick": true,
+   "t": 199145,
+   "te": 199145
+  },
+  {
+   "step": 42,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 199145,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Rename",
+      "Add selection to folder…",
+      "Suppress",
+      "Dynamic suppression",
+      "Add comment",
+      "Clear selection",
+      "Roll to here",
+      "Roll to end",
+      "Delete"
+     ],
+     "highlighted": null,
+     "disabled": []
+    },
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FEATURE",
+       "owner": "Extrude 2",
+       "id": "FLyGbzUc8EkTOqZ_1"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Shell 1",
+       "state": "rolled-back",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "not-computed"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "rolled-back",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "not-computed"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "rolled-back",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected  not-computed fake-hover context-menu-active"
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 231057,
+   "te": 231057
+  },
+  {
+   "step": 43,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/b60/js/menu2.js",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 231057,
+   "js": {
+    "cls": "context-menu-list contextmenu-list list-has-icons context-menu-root",
+    "rect": [
+     80,
+     455,
+     174,
+     206
+    ],
+    "items": [
+     "Rename",
+     "Add selection to folder…",
+     "Suppress",
+     "Dynamic suppression",
+     "Add comment",
+     "Clear selection",
+     "Roll to here",
+     "Roll to end",
+     "Delete"
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 231107,
+   "te": 231107
+  },
+  {
+   "step": 44,
+   "do": {
+    "do": "shot",
+    "name": "menu-extrude2"
+   },
+   "ok": true,
+   "ti": 231108,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1220-flist-rbdbl--t2-menu-extrude2.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Rename",
+      "Add selection to folder…",
+      "Suppress",
+      "Dynamic suppression",
+      "Add comment",
+      "Clear selection",
+      "Roll to here",
+      "Roll to end",
+      "Delete"
+     ],
+     "highlighted": null,
+     "disabled": []
+    },
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FEATURE",
+       "owner": "Extrude 2",
+       "id": "FLyGbzUc8EkTOqZ_1"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Shell 1",
+       "state": "rolled-back",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "not-computed"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "rolled-back",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "not-computed"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "rolled-back",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected  not-computed fake-hover context-menu-active"
+      }
+     ],
+     "rollbackAfter": "Fillet 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 262340,
+   "te": 262340
+  },
+  {
+   "step": 45,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c374/js/tlf.js",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 262340,
+   "js": {
+    "started": 253302
+   },
+   "state": null,
+   "quick": true,
+   "t": 262346,
+   "te": 262346
+  },
+  {
+   "step": 46,
+   "do": {
+    "do": "click",
+    "on": {
+     "menu": "Roll to end"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 262347,
+   "tmove": 262397,
+   "moves": 3,
+   "mt": [
+    262397,
+    262407,
+    262429,
+    262445,
+    262461,
+    262487,
+    262511,
+    262528,
+    262546,
+    262555,
+    262584,
+    262595,
+    262619,
+    262646,
+    262655,
+    262678,
+    262689,
+    262720,
+    262742,
+    262761,
+    262780,
+    263045,
+    263055,
+    263072,
+    263089,
+    263806
+   ],
+   "tdown": 263806,
+   "at": [
+    167,
+    626
+   ],
+   "atExact": [
+    167,
+    626
+   ],
+   "state": null,
+   "quick": true,
+   "t": 263930,
+   "te": 263930
+  },
+  {
+   "step": 47,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 3000
+   },
+   "ok": true,
+   "ti": 263930,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FEATURE",
+       "owner": "Extrude 2",
+       "id": "FLyGbzUc8EkTOqZ_1"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Shell 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected"
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 268749,
+   "te": 268749
+  },
+  {
+   "step": 48,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c374/js/tlfr.js",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 268749,
+   "js": {
+    "ev": [
+     [
+      "move",
+      704,
+      167,
+      626
+     ],
+     [
+      "move",
+      1466,
+      167,
+      626
+     ],
+     [
+      "pointerdown",
+      1483,
+      167,
+      626
+     ],
+     [
+      "pointerup",
+      1483,
+      167,
+      626
+     ]
+    ],
+    "rows": [
+     [
+      8,
+      "Default geometry:|Origin:|Top:|Front:|Right:|Sketch 1:|Extrude 1:|Fillet 1:|:roll|Shell 1:|Sketch 2:|Extrude 2:hoveseleacti|Parts (1):|Part 1: P1"
+     ],
+     [
+      1538,
+      "Default geometry:|Origin:|Top:|Front:|Right:|Sketch 1:|Extrude 1:|Fillet 1:|:roll|Shell 1:|Sketch 2:|Extrude 2:sele|Parts (1):|Part 1: P1"
+     ],
+     [
+      1766,
+      "Default geometry:|Origin:|Top:|Front:|Right:|Sketch 1:|Extrude 1:|Fillet 1:|Shell 1:|Sketch 2:|Extrude 2:sele|:roll|Parts (1):|Part 1: P1"
+     ]
+    ],
+    "dr": 6,
+    "drs": [
+     1555,
+     1861,
+     1939,
+     1956,
+     2342,
+     2371
+    ],
+    "hov": [
+     [
+      8,
+      "FLyGbzUc8EkTOqZ_1"
+     ],
+     [
+      1538,
+      ""
+     ]
+    ],
+    "msg": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 268759,
+   "te": 268759
+  },
+  {
+   "step": 49,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 300
+   },
+   "ok": true,
+   "ti": 268759,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FEATURE",
+       "owner": "Extrude 2",
+       "id": "FLyGbzUc8EkTOqZ_1"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Shell 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected"
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 270867,
+   "te": 270867
+  },
+  {
+   "step": 50,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c374/js/rows.js",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 270867,
+   "js": {
+    "rows": [
+     {
+      "n": "Default geometry",
+      "c": "os-list-item ns-default-feature",
+      "y": 144,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Origin",
+      "c": "os-list-item ns-default-feature",
+      "y": 170,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Top",
+      "c": "os-list-item ns-default-feature",
+      "y": 196,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Front",
+      "c": "os-list-item ns-default-feature",
+      "y": 222,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Right",
+      "c": "os-list-item ns-default-feature",
+      "y": 248,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Sketch 1",
+      "c": "os-list-item ns-user-feature ns-list-item-hidden",
+      "y": 274,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [
+       "error-overlay"
+      ],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Extrude 1",
+      "c": "os-list-item ns-user-feature",
+      "y": 300,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Fillet 1",
+      "c": "os-list-item ns-user-feature",
+      "y": 326,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Shell 1",
+      "c": "os-list-item ns-user-feature",
+      "y": 352,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Sketch 2",
+      "c": "os-list-item ns-user-feature ns-list-item-hidden",
+      "y": 378,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [
+       "error-overlay"
+      ],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Extrude 2",
+      "c": "os-list-item selected ns-user-feature",
+      "y": 404,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "",
+      "c": "os-list-item ns-user-feature not-computed ns-rollbackbar-holder",
+      "y": 430,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [
+       "ns-list-item-rollbackbar"
+      ],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Parts (1)",
+      "c": "os-list-item ns-list-item-not-selectable os-parts-heading-item",
+      "y": 652,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     },
+     {
+      "n": "Part 1",
+      "c": "os-list-item",
+      "y": 678,
+      "h": 26,
+      "x": 40,
+      "w": 200,
+      "sub": [],
+      "bg": "rgba(0, 0, 0, 0)"
+     }
+    ],
+    "bar": [
+     {
+      "c": "os-list-item ns-user-feature not-computed ns-rollbackbar-holder",
+      "y": 430,
+      "h": 26
+     },
+     {
+      "c": "ns-list-item-rollbackbar",
+      "y": 440,
+      "h": 7
+     }
+    ],
+    "ind": [
+     {
+      "c": "dropdown hamburger-menu",
+      "y": 0,
+      "h": 40,
+      "x": 139,
+      "w": 32
+     },
+     {
+      "c": "os-document-icon os-public-icon ng-star-inserted",
+      "y": 11,
+      "h": 17,
+      "x": 551,
+      "w": 16
+     },
+     {
+      "c": "[object SVGAnimatedString]",
+      "y": 13,
+      "h": 14,
+      "x": 551,
+      "w": 14
+     },
+     {
+      "c": "[object SVGAnimatedString]",
+      "y": 11,
+      "h": 16,
+      "x": 577,
+      "w": 17
+     },
+     {
+      "c": "[object SVGAnimatedString]",
+      "y": 10,
+      "h": 18,
+      "x": 636,
+      "w": 6
+     },
+     {
+      "c": "[object SVGAnimatedString]",
+      "y": 9,
+      "h": 19,
+      "x": 676,
+      "w": 18
+     },
+     {
+      "c": "os-row os-align-top collaborator-icon-container ng-star-inserted",
+      "y": 21,
+      "h": 0,
+      "x": 1314,
+      "w": 0
+     },
+     {
+      "c": "dropdown",
+      "y": 0,
+      "h": 40,
+      "x": 1318,
+      "w": 32
+     },
+     {
+      "c": "dropdown",
+      "y": 0,
+      "h": 40,
+      "x": 1350,
+      "w": 32
+     },
+     {
+      "c": "dropdown",
+      "y": 0,
+      "h": 40,
+      "x": 1525,
+      "w": 32
+     },
+     {
+      "c": "badge bg-primary ng-star-inserted",
+      "y": 6,
+      "h": 16,
+      "x": 1541,
+      "w": 16
+     },
+     {
+      "c": "dropdown",
+      "y": 0,
+      "h": 40,
+      "x": 1720,
+      "w": 47
+     }
+    ],
+    "sel": [
+     "FLyGbzUc8EkTOqZ_1"
+    ],
+    "pre": [],
+    "msg": [],
+    "act": "BODY.os-hover-enabled"
+   },
+   "state": null,
+   "quick": true,
+   "t": 270892,
+   "te": 270892
+  },
+  {
+   "step": 51,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c374/js/lsd.js",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 270892,
+   "js": {
+    "add": [
+     "button.feature-list-header-button.is-button@140,114,30x30 cur:pointer o1",
+     "svg.os-svg-icon@145,120,20x20 cur:pointer o1",
+     "use.@146,123,18x14 cur:pointer o1",
+     "button.feature-list-header-button.is-button@170,114,30x30 cur:pointer o1",
+     "svg.os-svg-icon@175,120,20x20 cur:pointer o1",
+     "use.@179,123,12x14 cur:pointer o1",
+     "div.os-list-item.ns-user-feature@40,300,200x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item-background@40,301,200x24 bt1pxrgba(0, 0, 0, 0) bb1pxrgba(0, 0, 0, 0) cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item.ns-user-feature@40,326,200x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item-background@40,327,200x24 bt1pxrgba(0, 0, 0, 0) bb1pxrgba(0, 0, 0, 0) cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item.ns-user-feature@40,352,200x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "svg.os-svg-icon@45,356,17x17 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o0.8",
+     "span.os-list-item-name@66,355,164x20 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item.ns-user-feature.ns-list-item-hidden@40,378,200x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "svg.error-overlay.os-list-item-icon@53,390,12x12 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "use.@53,390,12x12 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item.selected.ns-user-feature@40,404,200x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item-background@40,405,200x24 bt1pxrgba(0, 0, 0, 0) bb1pxrgba(0, 0, 0, 0) bgrgb(178, 221, 246) cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "svg.os-svg-icon@45,408,17x17 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o0.8",
+     "span.os-list-item-name@66,407,164x20 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item@40,678,200x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item-background@40,679,200x24 bt1pxrgba(0, 0, 0, 0) bb1pxrgba(0, 0, 0, 0) cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1"
+    ],
+    "gone": [
+     "button.feature-list-header-button.is-button@140,114,30x30 cur:not-allowed o0.5",
+     "svg.os-svg-icon@145,120,20x20 cur:not-allowed o1",
+     "use.@146,123,18x14 cur:not-allowed o1",
+     "button.feature-list-header-button.is-button@170,114,30x30 cur:not-allowed o0.5",
+     "svg.os-svg-icon@175,120,20x20 cur:not-allowed o1",
+     "use.@179,123,12x14 cur:not-allowed o1",
+     "div.os-list-item.related-highlight.ns-user-feature@40,300,200x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item-background@40,301,200x24 bt1pxrgba(0, 0, 0, 0) bb1pxrgb(144, 206, 241) bgrgb(236, 240, 244) cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item.edited.selected.ns-user-feature@40,326,200x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item-background@40,327,200x24 bt1pxrgba(0, 0, 0, 0) bb1pxrgba(0, 0, 0, 0) bgrgb(178, 221, 246) cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item.ns-user-feature.not-computed@40,352,200x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "svg.os-svg-icon@45,356,17x17 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o0.5",
+     "span.os-list-item-name@66,355,164x20 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o0.5",
+     "div.os-list-item.ns-user-feature.not-computed@40,378,200x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item.ns-user-feature.not-computed@40,404,200x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item-background@40,405,200x24 bt1pxrgba(0, 0, 0, 0) bb1pxrgba(0, 0, 0, 0) cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "svg.os-svg-icon@45,408,17x17 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o0.5",
+     "span.os-list-item-name@66,407,164x20 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o0.5",
+     "div.os-list-item.related-highlight@40,678,200x26 cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.os-list-item-background@40,679,200x24 bt1pxrgba(0, 0, 0, 0) bb1pxrgb(144, 206, 241) bgrgb(236, 240, 244) cur:url(\"https://cad.onshape.com/images/cursors/macSelectionCursor-1.svg\") 3 3, url(\"https://cad.onshape.com/images/cursors/OSXSelectionCursor1.png\") 3 3, auto o1",
+     "div.ns-drag-area@246,79,164x28 o1",
+     "div.ns-dialog-fixed-content@246,108,220x354 o1",
+     "ul.ns-parameter-list@246,108,220x326 o1",
+     "osx-parameter-list-view.@246,108,220x326 o1",
+     "osx-parameter-group.ng-star-inserted@246,108,220x80 o1",
+     "div.os-parameter-list-item.os-param-fill-both-columns.ng-star-inserted@246,108,220x28 o1",
+     "osx-enum-parameter.ng-star-inserted@246,108,220x28 o1",
+     "span.os-param-wrapper.os-param-container.ng-star-inserted@246,108,220x26 o1",
+     "div.os-param-tabs@246,108,220x26 o1",
+     "div.option.os-active.os-param-form-item.ng-star-inserted@246,108,97x26 bb1pxrgb(22, 81, 176) cur:pointer o1",
+     "span.@281,110,28x22 cur:pointer o1",
+     "div.option.os-param-form-item.ng-star-inserted@343,108,123x26 bb1pxrgb(215, 215, 215) cur:pointer o1",
+     "div.os-parameter-list-item.os-param-fill-both-columns.os-param-requires-margin.ng-star-inserte@249,141,214x42 o1",
+     "osx-query-list-parameter.ng-star-inserted@249,141,214x42 o1",
+     "div.os-param-wrapper.os-param-query-list-container.os-param-container.ng-star-inserted@249,141,214x42 o1",
+     "div.os-row.os-grow.ng-star-inserted@249,141,214x42 o1",
+     "div.os-param-query-list.os-param-selection-list.os-grow.os-param-query-list-resize.os-param-qu@249,141,214x42 bt1pxrgb(22, 81, 176) bb1pxrgb(22, 81, 176) bgrgb(222, 241, 251) cur:default o1",
+     "div.slimScrollDiv@250,142,212x40 cur:default o1",
+     "div.os-param-query-list-scroll-box@250,142,232x40 cur:default o1",
+     "div.os-param-query-list-header@250,142,212x16 cur:default o1",
+     "label.os-param-query-list-label.os-grow.os-param-query-list-small-label@250,142,180x18 cur:default o1",
+     "ul.os-param-list-container@250,158,212x24 cur:default o1",
+     "li.os-param-selection-list-entry.ng-star-inserted@250,158,212x24 cur:default o1",
+     "span.os-selection-item-line@256,158,186x24 cur:default o1",
+     "span.os-param-query-list-entry-text@256,158,186x24 cur:default o1",
+     "span.os-param-selection-list-entry-delete.ng-star-inserted@437,158,20x24 cur:pointer o1",
+     "osx-parameter-group.ng-star-inserted@246,188,220x109 o1",
+     "div.os-parameter-list-item.os-param-fill-first-column.ng-star-inserted@246,188,194x27 o1",
+     "osx-boolean-parameter.ng-star-inserted@246,188,194x27 o1",
+     "div.os-param-wrapper.os-param-container.ng-star-inserted@246,188,194x27 o1",
+     "label.os-param-checkbox.ng-star-inserted@246,188,146x27 cur:pointer o1",
+     "input.os-param-checkbox-input@246,195,0x13 cur:default o0",
+     "span.os-checkbox-indicator@250,196,12x12 bt1pxrgb(22, 81, 176) bb1pxrgb(22, 81, 176) bgrgb(22, 81, 176) cur:pointer o1",
+     "span.os-param-checkbox-label.ng-star-inserted@266,188,126x27 cur:pointer o1",
+     "div.os-parameter-list-item.os-param-fill-first-column.ng-star-inserted@246,216,194x28 o1",
+     "osx-enum-parameter.ng-star-inserted@246,216,194x28 o1",
+     "span.os-param-wrapper.os-param-select.ng-star-inserted@246,216,194x26 o1",
+     "label.os-param-label.ng-star-inserted@246,216,83x23 cur:default o1",
+     "span.@251,222,73x17 cur:default o1",
+     "div.osx-select-container.os-select-container.osx-select-bootstrap.os-select-bootstrap.dropdown@329,216,111x26 o1"
+    ],
+    "body": "os-hover-enabled",
+    "cur": "auto"
+   },
+   "state": null,
+   "quick": true,
+   "t": 270937,
+   "te": 270937
+  },
+  {
+   "step": 52,
+   "do": {
+    "do": "shot",
+    "name": "rolledend"
+   },
+   "ok": true,
+   "ti": 270937,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1220-flist-rbdbl--t2-rolledend.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FEATURE",
+       "owner": "Extrude 2",
+       "id": "FLyGbzUc8EkTOqZ_1"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Fillet 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Shell 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected"
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 272977,
+   "te": 272977
+  }
+ ],
+ "t0_epoch_ms": 1797773880153,
+ "account": {
+  "reset": [],
+  "now": {
+   "sketchShowConstraints": false,
+   "previousSketchFont": "OpenSans-Regular.ttf",
+   "sketchShowExpressions": false,
+   "sketchShowErrors": true,
+   "sketchAutoNormalView": false
+  }
+ }
+}

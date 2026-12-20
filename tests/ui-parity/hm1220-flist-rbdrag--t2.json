@@ -1,0 +1,413 @@
+{
+ "name": "hm1220-flist-rbdrag--t2",
+ "about": "Feature list feel (lead FEATURE-LIST-FEEL for psui), synthetic flist6 part (40x30x10 block, Fillet 1 R3 front-right vertical edge, Shell 1 top face 2 mm, Sketch 2 + Extrude 2 Add 15 mm boss): Rollback bar dragged with the button held through every row (drop indicator read at each pointer position), released in the lower half of Sketch 2's row; then dragged back down past the end. Timeline: rows/draws after each release.  Live: pressing the bar turns it light blue (222,241,251); while held nothing regenerates and the bar stays put in the list: a drop line (2 px, rgb(22,81,176), with a 6 px white dot at its left end) snaps to the NEAREST row boundary under the pointer (pointer 413 -> line 403, 423 -> 429), the row under the pointer gets the light-blue background (and shows its eye icon), a blue ghost 101x31 follows the pointer at +10,+5. Hovering rows during the drag still preselects their geometry. Above Sketch 1 (over Default geometry/planes) the line stays above Sketch 1. Release in Sketch 2's lower half: bar after Sketch 2, Extrude 2 not-computed; list changes ~150 ms after release, last canvas draw ~1.4 s. Dragging back down past the end: bar back at the end (list ~235 ms, draws to ~0.8 s). t2 (L4); t1 = t2.",
+ "area": "part-studio",
+ "source": "live2 c374 (lead 12-20 13:2x FEATURE-LIST-FEEL)",
+ "start": "flist6",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/rows.js",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/lsd.js",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/tlf.js",
+   "quick": true
+  },
+  {
+   "do": "drag",
+   "from": {
+    "rollback_bar": true
+   },
+   "to": {
+    "rel_px": [
+     0,
+     -1
+    ]
+   },
+   "hold": true
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0,
+    -6
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/lsd.js",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "rbheld-6"
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0,
+    -13
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/lsd.js",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "rbheld-13"
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0,
+    -20
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/lsd.js",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "rbheld-20"
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0,
+    -30
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/lsd.js",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "rbheld-30"
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0,
+    -45
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/lsd.js",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "rbheld-45"
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0,
+    -60
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/lsd.js",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "rbheld-60"
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0,
+    -85
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/lsd.js",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "rbheld-85"
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0,
+    -110
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/lsd.js",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "rbheld-110"
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0,
+    -150
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/lsd.js",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "rbheld-150"
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0,
+    -175
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/lsd.js",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "rbheld-175"
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0,
+    -210
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/lsd.js",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "rbheld-210"
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0,
+    -260
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/lsd.js",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "rbheld-260"
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0,
+    -48
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/lsd.js",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "rbheld-48"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/tlfr.js",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/rows.js",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/lsd.js",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "rbrel1"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/tlf.js",
+   "quick": true
+  },
+  {
+   "do": "drag",
+   "from": {
+    "rollback_bar": true
+   },
+   "to": {
+    "rel_px": [
+     0,
+     20
+    ]
+   },
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/lsd.js",
+   "quick": true
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0,
+    60
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/lsd.js",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "rbdownheld"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/tlfr.js",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/rows.js",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "rbrel2"
+  }
+ ]
+}

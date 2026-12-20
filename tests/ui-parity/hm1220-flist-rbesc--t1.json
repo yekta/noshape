@@ -1,0 +1,158 @@
+{
+ "name": "hm1220-flist-rbesc--t1",
+ "about": "Feature list feel (lead FEATURE-LIST-FEEL for psui), synthetic flist6 part (40x30x10 block, Fillet 1 R3 front-right vertical edge, Shell 1 top face 2 mm, Sketch 2 + Extrude 2 Add 15 mm boss): Rollback bar held 3 rows up then Escape pressed while still held, then released; second drag released over the canvas (x 900).  Live: Escape while the bar is held removes the drop line and ghost at once; the release then changes nothing (drag cancelled). A drag moved onto the canvas (x 900): ghost follows, no drop line, but the release drops the bar at the LAST boundary shown in the list (after Fillet 1), list ~150-240 ms, draws to ~1.5 s. t1 (L2); t1 = t2.",
+ "area": "part-studio",
+ "source": "live2 c374 (lead 12-20 13:2x FEATURE-LIST-FEEL)",
+ "start": "flist6",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/rows.js",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/tlf.js",
+   "quick": true
+  },
+  {
+   "do": "drag",
+   "from": {
+    "rollback_bar": true
+   },
+   "to": {
+    "rel_px": [
+     0,
+     -85
+    ]
+   },
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/lsd.js",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "held3"
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/lsd.js",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "heldesc"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/tlfr.js",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/rows.js",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "escrel"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/tlf.js",
+   "quick": true
+  },
+  {
+   "do": "drag",
+   "from": {
+    "rollback_bar": true
+   },
+   "to": {
+    "rel_px": [
+     0,
+     -85
+    ]
+   },
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    760,
+    -85
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/lsd.js",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "heldcanvas"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/tlfr.js",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/rows.js",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "canvasrel"
+  }
+ ]
+}

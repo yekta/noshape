@@ -1,0 +1,320 @@
+{
+ "name": "hm1220-flist-multictrl--t1",
+ "about": "Feature list feel (lead FEATURE-LIST-FEEL for psui), synthetic flist6 part (40x30x10 block, Fillet 1 R3 front-right vertical edge, Shell 1 top face 2 mm, Sketch 2 + Extrude 2 Add 15 mm boss): Ctrl-click on plain rows: click Extrude 1, Ctrl-click Shell 1, Ctrl-click Shell 1 again, Ctrl-click Sketch 2, menu, Escape; clear; then Fillet 1 suppressed from its menu, click Extrude 1, Ctrl-click the suppressed Fillet 1.  Live: on plain (unsuppressed) rows too, Ctrl-click (Linux Chrome) opens the row's context menu (fake-hover, context-menu-active) and does NOT add to the selection (only Extrude 1 stays selected); Ctrl-click again closes it. Same on a suppressed row. t1 (L2); t1 = t2.",
+ "area": "part-studio",
+ "source": "live2 c374 (lead 12-20 13:2x FEATURE-LIST-FEEL)",
+ "start": "flist6",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/rows.js",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "feature": "Extrude 1"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/rows.js",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/lsd.js",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "c-ext1"
+  },
+  {
+   "do": "click",
+   "on": {
+    "feature": "Shell 1"
+   },
+   "mods": "mod",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/rows.js",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/lsd.js",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "ct-shell"
+  },
+  {
+   "do": "click",
+   "on": {
+    "feature": "Shell 1"
+   },
+   "mods": "mod",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/rows.js",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/lsd.js",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "ct-shell2"
+  },
+  {
+   "do": "click",
+   "on": {
+    "feature": "Sketch 2"
+   },
+   "mods": "mod",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/rows.js",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/lsd.js",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "ct-sk2"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Sketch 2"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b60/js/menu2.js",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "menu-sketch2"
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/rows.js",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/lsd.js",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "menuesc"
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1500,
+     950
+    ]
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1560,
+     960
+    ]
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/rows.js",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/lsd.js",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "clr"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Fillet 1"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b60/js/menu2.js",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "menu-fillet1"
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Suppress"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/rows.js",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/lsd.js",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "supfillet"
+  },
+  {
+   "do": "click",
+   "on": {
+    "feature": "Extrude 1"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/rows.js",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/lsd.js",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "c-ext1b"
+  },
+  {
+   "do": "click",
+   "on": {
+    "feature": "Fillet 1"
+   },
+   "mods": "mod",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/rows.js",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/lsd.js",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "ct-supfillet"
+  }
+ ]
+}

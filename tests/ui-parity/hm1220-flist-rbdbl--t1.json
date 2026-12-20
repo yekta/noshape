@@ -1,0 +1,273 @@
+{
+ "name": "hm1220-flist-rbdbl--t1",
+ "about": "Feature list feel (lead FEATURE-LIST-FEEL for psui), synthetic flist6 part (40x30x10 block, Fillet 1 R3 front-right vertical edge, Shell 1 top face 2 mm, Sketch 2 + Extrude 2 Add 15 mm boss): Double-click Fillet 1's row (edit dialog?), Escape; Roll to here on Fillet 1 from its context menu (timeline); double-click Extrude 2's rolled-back row; Escape; Roll to end from Extrude 2's menu.  Live: double-click on a computed row (Fillet 1) opens its EDIT dialog (not a roll): Fillet 1 row 'edited selected', its parent Extrude 1 and Part 1 related-highlight, the rows below not-computed while editing (~260 ms after the double-click; Escape closes, list back). Roll to here (context menu): list moves the bar ~50 ms after the click, draws to ~0.8 s. Double-click on a rolled-back (not-computed) row only SELECTS it (no dialog, no roll; Escape keeps the selection). Rolled-back row menu: Rename, Add selection to folder\u2026, Suppress, Dynamic suppression, Add comment, Clear selection, Roll to here, Roll to end, Delete (no Edit\u2026). Roll to end: ~45 ms, draws to ~0.8 s. t1 (L2); t1 = t2.",
+ "area": "part-studio",
+ "source": "live2 c374 (lead 12-20 13:2x FEATURE-LIST-FEEL)",
+ "start": "flist6",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/rows.js",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/tlf.js",
+   "quick": true
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Fillet 1"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/rows.js",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/lsd.js",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b87/dlgdom.js",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "dblfillet"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/tlfr.js",
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/rows.js",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/lsd.js",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "dblfillet-esc"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Fillet 1"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b60/js/menu2.js",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "menu-fillet1"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/tlf.js",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Roll to here"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/tlfr.js",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/rows.js",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/lsd.js",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "rolledfillet"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/tlf.js",
+   "quick": true
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Extrude 2"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/rows.js",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/lsd.js",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b87/dlgdom.js",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "dblrolledrow"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/tlfr.js",
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/rows.js",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/lsd.js",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "dblrolled-esc"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Extrude 2"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b60/js/menu2.js",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "menu-extrude2"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/tlf.js",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Roll to end"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/tlfr.js",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/rows.js",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c374/js/lsd.js",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "rolledend"
+  }
+ ]
+}
