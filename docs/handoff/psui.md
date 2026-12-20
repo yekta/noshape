@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-20 01:23 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-20 05:15 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -33,29 +33,26 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-20 03:27 UTC
-Landed 12-20: pointpick a93f4c162a, Transform zero boxes d5ae3db1ec, slot d8690a768e, s354 aac3ead6bf, boxhist e10b033831 +
-window-box click e42c473fd9, s78 test ba6f920c53, boxplane 21f03ae4e0 (worktrees removed). Earlier 12-19 lands: archive.
+## STATE 2026-12-20 05:15 UTC
+Landed 12-20: s411 078f8726d5, cref ea172faa3d (worktrees removed), pointpick a93f4c162a, Transform zero boxes d5ae3db1ec,
+slot d8690a768e, s354 aac3ead6bf, boxhist e10b033831 + e42c473fd9, s78 test ba6f920c53, boxplane 21f03ae4e0.
 SCORE LINE boxhist: box1-click1 on P7 deselects in 6/8 takes (lead ruling). pointpick 1-vs-2 empty clicks before a box:
-keep the current rule (keep if pre-selected, clear if the box added it); the t2 2-click CLEAR is an expected miss (lead 02:2x).
-Queued (land-s411.log, land-cref.log in /root/psui-scratch):
-- psui-s411: a selected plane's amber overlay fill is pick_through (renderer draws unpickable meshes into the pick pass
-  as id 0, so it hid the plane: no hover, click = empty, all cleared). GPUI test
-  a_selected_plane_clicked_again_goes_out_of_the_selection (feel_tests). qa pointpick-model s411.
-- psui-cref: constraint tool click: a later pick that can't complete the constraint clears the picks, tool stays on, no
-  message; Coincident on one line's two ends and Symmetric on 2 points + circle set the toast (refusal words, kept
-  after Esc). Scene test a_refused_later_pick_drops_the_picks_and_the_tool_stays.
-sktools4 replay (green e10b033831, vibex9 ~/tmp/psui/sk4-<case>, ours copied to /root/psui-scratch/sk4/): dimang,
-dimcirc, dimpc, fix match; coincident/parallel/perpendicular/equal/tangent/symmetric diverge at the refused pick (cref);
-skasm told 03:1x: concentric s87 extra VERTICAL on line creation, midpoint s160 and normal s140 geometry. fix: see log.
-sktools3 replay with shots DONE (green e10b033831): states as before (transform now matches; arect s91, cparc s109, crect
-s83, intersect s47, use s70 are skasm's). Shots copied to /root/psui-scratch/sk3s/<case>/NN.png (NN = step+1). Compare:
-`cd <worktree>; python3 /root/psui-scratch/sktcmp.py tests/ui-parity/hm1219-sktools3-<case>--t1.json
-/root/live2-scratch/l24/ev/shots /root/psui-scratch/sk3s/<case>` (slow: run in background, ~5 min per case).
-NEXT: ellipse look diffs (P0 feel), from sktcmp: ptr-line (tool on, over a line) ours lights (240,192,128) orange-ish, live
-(192,160,144); ptr-35-10/35-15 (after the centre click) our preview bbox y 377-548 vs live 419-506 (ours taller: likely a
-circle where live draws the flat ellipse); click-major ours y 459-493 vs live 419-506; ptr-after/after-shape: ours keeps
-58 px at (1136,414)-(1199,606) that live doesn't have. Then run sktcmp on arc3 circ3 conic cparc crect arect transform use.
+keep the current rule; the t2 2-click CLEAR is an expected miss (lead 02:2x).
+Queued: psui-ell ca51b216 (land-ell.log): Ellipse preview after the centre = ellipse through the pointer, minor half the
+major, no radius line; kept at the major click while the pointer rests; no axis line after; values centred on the radii.
+Ready to land after ca51 (worktree psui-arc3, 4b8c51c4e4, scene 557 + psui arc/circle 61 pass): 3 point circle opens as the
+circle on its chord; 3 point arc as a 45 deg arc (bulge left of the run) + centre dot; conic + shoulder dot; all kept at
+the next click while the pointer rests (`rests_on`); center point arc draws nothing at its start click (was a full turn);
+aligned rect keeps the edge length at click b. Test three_point_circles_and_arcs_open_round_before_their_last_point.
+These contradict sketch-tools-1123 (circle / straight chord): live changed since; hm1219 measured twice each.
+sktools3 shots: compare `cd <worktree>; python3 /root/psui-scratch/sktcmp.py tests/ui-parity/hm1219-sktools3-<case>--t1.json
+/root/live2-scratch/l24/ev/shots /root/psui-scratch/sk3s/<case> [filter]`; all 9 cases in /root/psui-scratch/sk3cmp-all.txt.
+Row tools: rows.py <base> <shot> x0 y0 x1 y1 step (changed-px runs per row), fitc.py (circle fit).
+NEXT (sktools3 look): conic rho box: live (new) a grey-bordered box with blue field + green ✓ / red ✗ at (1044-1202,
+404-452) up-left of the shoulder, ours a plain blue-framed input (1116-1217, 440-464). Live draws a 1102x622 light-blue
+frame (531-1633, 208-830) at every commit shot that ours doesn't: asked the lead what it is. ellipse: the pointer dot after
+a commit (live none at ptr-after, 1123 notes say a dot: capture needed). transform enter-15 (live 5429 px vs ours 2575).
+use hov-edge-midpt (Use lights a model edge's midpoint, click makes a point) = skasm's use s70.
 s842 (pointpick): the lead's 02:2x ruling covers it (expected miss) unless qa's rescore says otherwise.
 use s70 is skasm's (lead). skasm owns transform3 s51 constraints, chaincorner, wakefirst.
 Tools: /root/psui-scratch/stepctx.py <scenario> <live> <ours> <step> [keys] prints the steps before a divergence and
@@ -65,5 +62,5 @@ Open rows: picked-line core blend (live's Extend band shows the line faintly in 
 colours (live core (208,176,144), ours flat (240,192,128)); fillet corner reach 7-10 px; S4 held-start / released-back;
 S5 band width (needs a capture). Compare scripts sktcmp.py / hovcmp.py.
 hovcomb-ps s262 a live seed gap. emptyq5 (low): /root/qa-scratch/suites/emptyq5-psui.txt.
-Worktrees: psui-s411, psui-cref (landing), psui-sk (replay-only, takes staged at c0a72b3c5f), psui-rr, psui-handoff.
+Worktrees: psui-ell (landing), psui-arc3 (to land), psui-sk (replay-only, takes staged at c0a72b3c5f), psui-rr, psui-handoff.
 Then: parx 3-app repro, escdist-t2 s23, hm1218-qprobe, tdel-dt-n1, nout, rr12 rev591 s77.
