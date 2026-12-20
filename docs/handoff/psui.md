@@ -33,31 +33,28 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-20 05:15 UTC
-Landed 12-20: s411 078f8726d5, cref ea172faa3d (worktrees removed), pointpick a93f4c162a, Transform zero boxes d5ae3db1ec,
-slot d8690a768e, s354 aac3ead6bf, boxhist e10b033831 + e42c473fd9, s78 test ba6f920c53, boxplane 21f03ae4e0.
+## STATE 2026-12-20 05:55 UTC
+Landed 12-20: ellipse preview 35bb0e16e2, s411 078f8726d5, cref ea172faa3d, pointpick a93f4c162a, Transform zero boxes
+d5ae3db1ec, slot d8690a768e, s354 aac3ead6bf, boxhist e10b033831 + e42c473fd9, s78 test ba6f920c53, boxplane 21f03ae4e0.
 SCORE LINE boxhist: box1-click1 on P7 deselects in 6/8 takes (lead ruling). pointpick 1-vs-2 empty clicks before a box:
 keep the current rule; the t2 2-click CLEAR is an expected miss (lead 02:2x).
-Queued: psui-ell ca51b216 (land-ell.log): Ellipse preview after the centre = ellipse through the pointer, minor half the
-major, no radius line; kept at the major click while the pointer rests; no axis line after; values centred on the radii.
-Ready to land after ca51 (worktree psui-arc3, 4b8c51c4e4, scene 557 + psui arc/circle 61 pass): 3 point circle opens as the
-circle on its chord; 3 point arc as a 45 deg arc (bulge left of the run) + centre dot; conic + shoulder dot; all kept at
-the next click while the pointer rests (`rests_on`); center point arc draws nothing at its start click (was a full turn);
-aligned rect keeps the edge length at click b. Test three_point_circles_and_arcs_open_round_before_their_last_point.
-These contradict sketch-tools-1123 (circle / straight chord): live changed since; hm1219 measured twice each.
+Queued: psui-arc3 c97fbb1c2d (land-arc3.log; first try failed clippy match->if, fixed): 3 point circle opens as the circle
+on its chord; 3 point arc as a 45 deg arc + centre dot; conic + shoulder dot; kept at the next click while the pointer
+rests (`rests_on`); center point arc draws nothing at its start click; aligned rect keeps the edge length at click b.
+Ready, stacked on arc3 (land once c97fbb1c2d is on main): psui-rho f919a5b6af (scene 558 + psui 34 pass):
+- Conic Rho opens in a dimension's panel minus chevron/tolerance: grip strip 13, body 34, field 100, ✓ 22, ✗ 22, 159 wide,
+  left = label-90, top = label-13 (live click-control 1044-1202 x 404-450). Rho label default = curve middle + (-32, 61) px,
+  leader clamped to the label's box (32 x 6 px half): straight up as live enter-0.7. Test row "conic / the Rho panel".
+- Transform value: the bare box (77 x 28, 1 px #1651B0, shadow, 2 px underline focused, right-aligned) as live
+  drag-line-up10; the arrow's box is stored off the manipulator centre, so a typed 15 carries it (live enter-15 +84 px).
+OPEN: XF-BOX placement asked of live2 (REQUESTS 05:43): live's box level with the pointer, 56 px above the arrow, after a
+drag from the centre; ours = pointer + (72, 48 down) (sk2-1121). Fix from that capture.
 sktools3 shots: compare `cd <worktree>; python3 /root/psui-scratch/sktcmp.py tests/ui-parity/hm1219-sktools3-<case>--t1.json
 /root/live2-scratch/l24/ev/shots /root/psui-scratch/sk3s/<case> [filter]`; all 9 cases in /root/psui-scratch/sk3cmp-all.txt.
-Row tools: rows.py <base> <shot> x0 y0 x1 y1 step (changed-px runs per row), fitc.py (circle fit).
-NEXT (sktools3 look; lead 05:3x: rho box, then transform enter-15; blue frame NOT ours: live2 BLUE-FRAME check after
-ZOOM-REACH, answer comes to psui). Live's new value-box look (amap.py <shot> x0 y0 x1 y1 [step] prints an ASCII map):
-- Transform drag-line-up10 (drag (10,0)->(10,10), pointer ends at page (1139,463)): live box 1186-1262 x 450-478 = right of
-  the pointer (left edge +47 px), centred on its y; 1 px grey sides, a 2 px blue line along the bottom, grey under it,
-  value right-aligned and selected (51,103,209). Ours: blue-framed box 1176-1252 x 494-514 (41 px lower), value
-  left-aligned. Our code: part-studio-ui sketch.rs ~4045 (Transform handle's value box), transform_value_text ~385.
-- Conic click-control: live a panel 1044-1202 x 404-450, top strip 404-416 with a grip mark, then the field (underline
-  at 442, value right-aligned + selected at 1124-1142), green ✓ button 1150-1172, ✗ 1180-1198 in an outlined square;
-  up-left of the shoulder (1166,436). Ours a plain blue-framed input 1116-1217 x 440-464.
-  Same box style likely across all canvas value boxes now: check one more (rect/line typed) before changing all.
+Row tools: rows.py <base> <shot> x0 y0 x1 y1 step (changed-px runs per row, live coords), fitc.py (circle fit), amap.py
+<shot> x0 y0 x1 y1 [step] (ASCII colour map; crops ours to live coords). Live DOM probes (txt.js input rects):
+/root/live2-scratch/l24/rt/out/<take>.jsonl ("step" i+1 holds the js after shot i).
+BLUE-FRAME (commit-shot 1102x622 frame) is NOT ours: live2 checks after ZOOM-REACH; the answer comes to psui.
 Other: ellipse pointer dot after a commit (live none at ptr-after, 1123 notes say a dot: capture needed); transform
 enter-15 (live 5429 px vs ours 2575) after the box.
 use hov-edge-midpt (Use lights a model edge's midpoint, click makes a point) = skasm's use s70.
