@@ -1057,7 +1057,8 @@ pub struct SketchEditor {
     pub xf_scale: f64,
     /// Where the scale factor's box stays once its drag ends (live editing-gaps4: where the pointer left it).
     xf_scale_box: Option<DVec2>,
-    /// The arrow last dragged and where its distance's box stays (live sk2-1121 transform: a box after the drag).
+    /// The arrow last dragged and where its distance's box stays, off the manipulator's centre: a typed distance
+    /// carries it along (live sk2-1121 transform; hm1219-sktools3-transform enter-15: 15 mm moves it 84 px).
     xf_move_box: Option<(PatternHandle, DVec2)>,
     /// The ring was dragged: its box stays, at 0 deg too (live hm1219-transform3 d: a sweep under 2.5 degrees reads "0 deg").
     xf_rotate_box: bool,
@@ -6228,8 +6229,9 @@ impl SketchEditor {
                             }
                         }
                         self.finish_create(data, &[id]);
-                        // The rho box opens right away (Onshape).
-                        let label = curve_mid(&data.sketch, id).unwrap_or_default() + DVec2::new(0.0, self.world_per_px * 26.0);
+                        // The rho box opens right away (Onshape); its label sits up-left of the curve's middle (live
+                        // hm1219-sktools3-conic: "Rho 0.7" ends over the middle, 44 px above it at rho 0.7).
+                        let label = curve_mid(&data.sketch, id).unwrap_or_default() + DVec2::new(-32.0, 61.0) * self.world_per_px;
                         // Rho is an intrinsic dimension: accepting or dismissing
                         // the initial box keeps the default driving value.
                         let rho = self.conic_rho.clamp(0.01, 0.99);
@@ -7625,7 +7627,8 @@ impl SketchEditor {
                 self.xf_scale_box = self.cursor.map(|c| c + DVec2::new(XF_SCALE_BOX_FROM_POINTER.0, XF_SCALE_BOX_FROM_POINTER.1) * self.world_per_px);
             }
             if matches!(h, PatternHandle::MoveX | PatternHandle::MoveY) {
-                self.xf_move_box = self.cursor.map(|c| (*h, c + DVec2::new(XF_MOVE_BOX_FROM_POINTER.0, XF_MOVE_BOX_FROM_POINTER.1) * self.world_per_px));
+                let m = self.pattern_center + self.xf_offset;
+                self.xf_move_box = self.cursor.map(|c| (*h, c + DVec2::new(XF_MOVE_BOX_FROM_POINTER.0, XF_MOVE_BOX_FROM_POINTER.1) * self.world_per_px - m));
             }
         }
         if let (Some(DragState::Handle(PatternHandle::MoveX | PatternHandle::MoveY)), Some((at, from))) = (&self.drag, self.xf_grab)
@@ -8386,7 +8389,7 @@ impl SketchEditor {
                 for h in [PatternHandle::MoveX, PatternHandle::MoveY] {
                     let at = match self.cursor.filter(|_| dragging(h)) {
                         Some(c) => Some(c + off(XF_MOVE_BOX_FROM_POINTER)),
-                        None => self.xf_move_box.filter(|b| b.0 == h).map(|b| b.1),
+                        None => self.xf_move_box.filter(|b| b.0 == h).map(|b| m + b.1),
                     };
                     if let Some(at) = at {
                         out.push((h, at, self.xf_move_value(h)));
@@ -12386,9 +12389,11 @@ fn dim_segments(sk: &Sketch, k: &ConstraintKind, hints: Option<&noshape_sketch::
                 }
             }
         }
+        // The leader ends on the label's edge (live: straight up to "Rho 0.7" ending over the middle).
         ConstraintKind::Rho { conic, .. } => {
             if let Some(m) = curve_mid(sk, *conic) {
-                out.push([m, pos]);
+                let half = DVec2::new(32.0, 6.0) * s;
+                out.push([m, m.clamp(pos - half, pos + half)]);
             }
         }
         ConstraintKind::EllipseRadius { ellipse, major, .. } => {
@@ -17801,8 +17806,11 @@ mod tests {
         let (_, kept, _) = label(&ed, &d).expect("the box after the drag");
         assert!((kept - at).length() < 1e-9, "where the drag left it");
         assert!(label(&ed, &d).is_some() && !ed.pattern_value_labels(&d.sketch).iter().any(|x| x.0 == PatternHandle::MoveX), "the X arrow's not shown");
+        let before = ed.xf_offset;
         ed.set_pattern_value(PatternHandle::MoveY, 0.005);
         assert!((ed.xf_offset - v(0.0, 0.005)).length() < 1e-12, "typed: 5 mm along Y: {:?}", ed.xf_offset);
+        let (_, moved, _) = label(&ed, &d).expect("the box after the typed value");
+        assert!((moved - (kept + ed.xf_offset - before)).length() < 1e-9, "the box goes with the manipulator (live hm1219 enter-15)");
         // A press on the shaft, short of the head, dragged 40 px moves 40 px (sk2-1121 transform-drag-copy: 9.9 mm).
         let (mut ed, mut d) = editor(Tool::Select);
         ed.selection = vec![d.sketch.add_line(v(0.0, 0.0), v(0.01, 0.0))];
@@ -22419,6 +22427,26 @@ mod tests {
         ed.commit_otf(&mut d, "0.3", &UnitPrefs::default(), &noshape_units::EmptyScope).unwrap();
         let conic = d.sketch.entities().find(|e| e.kind() == EntityKind::Conic).unwrap();
         assert!(matches!(conic.geometry, noshape_sketch::Geometry::Conic { rho, .. } if (rho - 0.3).abs() < 1e-12));
+    }
+
+    /// Live hm1219-sktools3-conic: the Rho label sits up-left of the curve's middle, its end over it; at rho 0.7 the
+    /// leader goes straight up from the middle to the label's bottom edge.
+    #[test]
+    fn a_conic_rho_label_sits_up_left_of_the_curve_with_a_straight_leader() {
+        let (mut ed, mut d) = editor(Tool::Conic);
+        for p in [v(0.0, 0.0), v(0.03, 0.0), v(0.015, 0.015)] {
+            click(&mut ed, &mut d, p);
+        }
+        let conic = d.sketch.entities().find(|e| e.kind() == EntityKind::Conic).unwrap().id;
+        let mid = curve_mid(&d.sketch, conic).unwrap();
+        let label = ed.otf.as_ref().unwrap().fields[0].label;
+        assert!(((label - mid) / PX - DVec2::new(-32.0, 61.0)).length() < 1e-6, "{:?}", (label - mid) / PX);
+        ed.commit_otf(&mut d, "0.7", &UnitPrefs::default(), &noshape_units::EmptyScope).unwrap();
+        let mid = curve_mid(&d.sketch, conic).unwrap();
+        let g = ed.dimension_graphics(&d).into_iter().find(|g| matches!(d.sketch.constraint(g.constraint).map(|c| &c.kind), Some(ConstraintKind::Rho { .. }))).unwrap();
+        let [a, b] = g.segments[0];
+        assert!((a - mid).length() < 1e-9 && (b.x - mid.x).abs() < 1e-9, "a vertical leader from the middle: {a:?} {b:?}");
+        assert!(((b.y - label.y) / PX + 6.0).abs() < 1e-6, "ends on the label's bottom edge");
     }
 
     /// Live2 11-17 (REQUESTS (d)): a 5 mm circle 3 mm off a point. Coincident with a fixed point, the circle shifts

@@ -4193,13 +4193,29 @@ impl PartStudioView {
     }
 
     /// A pattern's count or spacing box, its autofill list under it taking ↑ / ↓ and Tab.
-    fn pattern_box(&self, st: &Entity<InputState>, cx: &mut Context<Self>) -> Div {
+    /// `bare`: a Transform value (focused or not), in the bare box of a typed length (live hm1219-sktools3-transform
+    /// drag-line-up10: 77 × 28, 1 px #1651B0 all round, a 2 px underline while focused, the value right-aligned).
+    fn pattern_box(&self, st: &Entity<InputState>, bare: Option<bool>, cx: &mut Context<Self>) -> Div {
         let units = self.doc.read(cx).session.doc.settings.units;
         let list = self.ui_ref().and_then(|u| u.count_completion.as_ref()).map(|c| {
             let view = cx.entity();
             c.render_end(&self.sketch_variables(cx), &units, move |i, window, cx| view.update(cx, |this, cx| this.accept_count_completion(Some(i), window, cx)))
         });
-        div().child(Input::new(st).xsmall()).children(list).capture_key_down(cx.listener(|this, e: &KeyDownEvent, window, cx| {
+        let input = match bare {
+            Some(focused) => div()
+                .relative()
+                .h(px(28.))
+                .bg(rgb(0xffffff))
+                .border_1()
+                .border_color(rgb(0x1651b0))
+                .rounded(px(2.))
+                .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(1.)), blur_radius: px(3.), spread_radius: px(0.), inset: false }])
+                .child(Input::new(st).xsmall().appearance(false).text_size(px(13.33)).text_align(TextAlign::Right).px(px(3.)).h(px(25.)))
+                .when(focused, |d| d.child(div().absolute().left_0().right_0().bottom_0().h(px(2.)).bg(rgb(0x1651b0))))
+                .into_any_element(),
+            None => Input::new(st).xsmall().into_any_element(),
+        };
+        div().child(input).children(list).capture_key_down(cx.listener(|this, e: &KeyDownEvent, window, cx| {
             let k = &e.keystroke;
             if k.modifiers.modified() || this.ui_ref().is_none_or(|u| u.count_completion.is_none()) {
                 return;
@@ -6104,7 +6120,11 @@ impl PartStudioView {
         let mut tol_panel = tol_panel;
         let mut tol_popup: Option<AnyElement> = None;
         // (One pattern box is open at a time.)
-        let mut pattern_box = self.ui_ref().and_then(|u| u.count_edit.as_ref()).map(|e| e.1.clone()).map(|st| self.pattern_box(&st, cx));
+        let mut pattern_box = self.ui_ref().and_then(|u| u.count_edit.as_ref()).map(|e| (e.0, e.1.clone())).map(|(h, st)| {
+            use crate::sketch_mode::PatternHandle as H;
+            let bare = matches!(h, H::Rotate | H::Scale | H::MoveX | H::MoveY).then(|| st.read(cx).focus_handle(cx).is_focused(window));
+            self.pattern_box(&st, bare, cx)
+        });
 
         let ed = self.sketch.as_ref().expect("sketch");
         let frame = ed.frame;
@@ -6179,9 +6199,9 @@ impl PartStudioView {
             if let Some((eh, _)) = &count_edit
                 && *eh == h
             {
-                let w = if transform { 75. } else { 80. };
+                let w = if transform { 77. } else { 80. };
                 let Some(boxed) = pattern_box.take() else { continue };
-                let mut boxed = boxed.absolute().left(px(x - w * 0.5)).top(px(y - 13.)).w(px(w)).occlude();
+                let mut boxed = boxed.absolute().left(px(x - w * 0.5)).top(px(y - if transform { 14. } else { 13. })).w(px(w)).occlude();
                 if transform {
                     boxed = boxed.key_context("SketchEntry").on_action(cx.listener(|this, _: &SketchEntryCancel, window, cx| {
                         if let Some(ui) = this.ui_mut() {
@@ -7231,6 +7251,7 @@ impl PartStudioView {
         let otf_labels = ed.otf_labels(&data, &units);
         // A line's length box lies in the sketch plane (`otf_box_in_plane`).
         let in_plane_box = ed.otf_active_in_plane(&data);
+        let rho_box = ed.otf.as_ref().is_some_and(|o| matches!(o.fields.first().map(|f| &f.kind), Some(noshape_sketch::ConstraintKind::Rho { .. })));
         for (i, (pos, value, active)) in ed.otf_boxes(&data, &units).into_iter().enumerate() {
             let value = otf_labels.get(i).cloned().unwrap_or(value);
             let Some((x, y)) = project(pos) else { continue };
@@ -7245,29 +7266,96 @@ impl PartStudioView {
                 let field = div()
                     .relative()
                     .w(px(100.))
-                    .h(px(26.))
+                    .h(px(if rho_box { 24. } else { 26. }))
                     .border_b_1()
                     .border_color(if focused && !invalid { line } else { rgb(0xd7d7d7) })
                     .when(invalid, |d| d.bg(rgb(0xf9ebec)))
-                    .child(Input::new(st).xsmall().appearance(false).text_size(px(13.33)).text_align(TextAlign::Right).px(px(3.)).h(px(25.)))
+                    .child(Input::new(st).xsmall().appearance(false).text_size(px(13.33)).text_align(TextAlign::Right).px(px(3.)).h(px(if rho_box { 23. } else { 25. })))
                     .when(focused || invalid, |d| d.child(div().absolute().left_0().right_0().bottom_0().h(px(1.)).bg(line)));
-                let frame = div()
-                    .id("sketch-otf-box")
-                    .absolute()
-                    .left(px(x - 51.0))
-                    .top(px(y - 13.0))
-                    .w(px(102.))
-                    .h(px(28.))
-                    .bg(rgb(0xffffff))
-                    .border_1()
-                    .border_color(rgb(0x1651b0))
-                    .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(1.)), blur_radius: px(3.), spread_radius: px(0.), inset: false }])
+                // A conic's Rho opens in a dimension's panel without its chevron and tolerance (live
+                // hm1219-sktools3-conic click-control: 159 × 47 px, its left 90 px left of the label, its top 13 above).
+                let frame = if rho_box {
+                    let edge = gpui_kit::rgb_static(0xcccccc);
+                    let commit = st.clone();
+                    div()
+                        .id("sketch-otf-box")
+                        .absolute()
+                        .left(px(x - 90.0))
+                        .top(px(y - 13.0))
+                        .w(px(159.))
+                        .occlude()
+                        .child(div().h(px(13.)).flex().items_center().justify_center().bg(rgb(0xffffff)).border_1().border_color(edge).text_size(px(9.33)).text_color(p().text).child("◻◻◻"))
+                        .child(
+                            h_flex()
+                                .h(px(34.))
+                                .items_start()
+                                .bg(rgb(0xffffff))
+                                .border_1()
+                                .border_t_0()
+                                .border_color(edge)
+                                .shadow_md()
+                                .child(div().mt(px(2.)).child(field))
+                                .child(
+                                    div()
+                                        .id("sketch-otf-ok")
+                                        .debug_selector(|| "sketch-otf-ok".into())
+                                        .mt(px(5.))
+                                        .ml(px(4.))
+                                        .size(px(22.))
+                                        .flex()
+                                        .items_center()
+                                        .justify_center()
+                                        .rounded(px(4.))
+                                        .bg(p().accept)
+                                        .when(invalid, crate::ui::disabled_accept)
+                                        .cursor_pointer()
+                                        .when(!invalid, |d| d.hover(|d| d.bg(rgb(0x35bc35))))
+                                        .child(Icon::new(gpui_kit::component::IconName::Check).with_size(px(16.)).text_color(gpui_kit::rgb_static(0xffffff)))
+                                        .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
+                                            let text = commit.read(cx).value().to_string();
+                                            this.commit_otf_input(&text, window, cx);
+                                        })),
+                                )
+                                .child(
+                                    div()
+                                        .id("sketch-otf-cancel")
+                                        .debug_selector(|| "sketch-otf-cancel".into())
+                                        .mt(px(5.))
+                                        .ml(px(4.))
+                                        .size(px(22.))
+                                        .flex()
+                                        .items_center()
+                                        .justify_center()
+                                        .rounded(px(4.))
+                                        .bg(rgb(0xffffff))
+                                        .border_1()
+                                        .border_color(edge)
+                                        .cursor_pointer()
+                                        .hover(|d| d.bg(p().panel_hover))
+                                        .child(crate::assets::icon("dim-cancel", 22., cx))
+                                        .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.cancel_otf(window, cx))),
+                                ),
+                        )
+                } else {
+                    div()
+                        .id("sketch-otf-box")
+                        .absolute()
+                        .left(px(x - 51.0))
+                        .top(px(y - 13.0))
+                        .w(px(102.))
+                        .h(px(28.))
+                        .bg(rgb(0xffffff))
+                        .border_1()
+                        .border_color(rgb(0x1651b0))
+                        .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(1.)), blur_radius: px(3.), spread_radius: px(0.), inset: false }])
+                        .child(field)
+                };
+                let frame = frame
                     .occlude()
                     .key_context("SketchEntry")
                     .on_action(cx.listener(|this, _: &SketchEntryTab, window, cx| this.otf_tab(1, window, cx)))
                     .on_action(cx.listener(|this, _: &SketchEntryBackTab, window, cx| this.otf_tab(-1, window, cx)))
-                    .on_action(cx.listener(|this, _: &SketchEntryCancel, window, cx| this.cancel_otf(window, cx)))
-                    .child(field);
+                    .on_action(cx.listener(|this, _: &SketchEntryCancel, window, cx| this.cancel_otf(window, cx)));
                 out.push(match otf_error.clone() {
                     Some(tip) => crate::ui::with_tip(frame, tip, crate::ui::TipSide::Right).into_any_element(),
                     None => frame.into_any_element(),

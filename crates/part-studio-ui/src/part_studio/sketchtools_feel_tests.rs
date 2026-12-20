@@ -573,6 +573,25 @@ fn rows() -> Vec<Row> {
             }
             Ok(())
         } },
+        Row { id: "conic / the Rho panel's ✓ and ✗", live: "hm1219-sktools3-conic: the Rho opens in a panel with ✓ and ✗ right of its field; ✓ takes the typed value, ✗ keeps 0.5", gap: false, check: |cx| {
+            let rho = |cx: &mut TestAppContext, view: &Entity<PartStudioView>| cx.update(|cx| view.read(cx).sketch_data(cx).and_then(|d| d.sketch.entities().filter_map(|e| match e.geometry { noshape_sketch::Geometry::Conic { rho, .. } => Some((rho * 10.0).round() / 10.0), _ => None }).last()));
+            let mut got = Vec::new();
+            for (button, typed) in [("sketch-otf-ok", "0.7"), ("sketch-otf-cancel", "0.3")] {
+                let (window, view) = sketch_with(cx, "st-conic-rho", Tool::Conic);
+                for at in [(400., 300.), (500., 300.), (450., 250.)] {
+                    click(cx, window, &view, at);
+                }
+                draw(cx, window);
+                gpui_kit::VisualTestContext::from_window(window, cx).simulate_input(typed);
+                draw(cx, window);
+                let at = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(button).ok_or(button)?;
+                gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(at.center(), Modifiers::default());
+                draw(cx, window);
+                let open = cx.update(|cx| view.read(cx).sketch.as_ref().is_some_and(|s| s.otf.is_some()));
+                got.push((rho(cx, &view), open));
+            }
+            expect(got, vec![(Some(0.7), false), (Some(0.5), false)], "rho after ✓ with 0.7 typed, after ✗ with 0.3 typed; the panel closed")
+        } },
         Row { id: "spline / the tool button or another tool mid-draw", live: "nothing kept", gap: false, check: |cx| {
             for again in [true, false] {
                 let (window, view) = sketch_with(cx, "st-spline-switch", Tool::Spline);
