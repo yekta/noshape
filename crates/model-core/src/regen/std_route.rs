@@ -98,6 +98,22 @@ impl Drop for LegacyBlendFinish {
     }
 }
 
+/// An import's B-spline faces made analytic only within 1e-7 m, as before, for a studio saved before
+/// ([`crate::partstudio::PartStudio::legacy_import_analytic`]) while it regenerates on this thread.
+pub struct LegacyImportAnalytic(bool);
+
+impl LegacyImportAnalytic {
+    pub fn set(on: bool) -> Self {
+        Self(noshape_kernel::set_legacy_import_analytic(on))
+    }
+}
+
+impl Drop for LegacyImportAnalytic {
+    fn drop(&mut self) {
+        noshape_kernel::set_legacy_import_analytic(self.0);
+    }
+}
+
 /// The kernel's fillets leave a hole's seams on the rims they trim, as before, for a studio saved before
 /// ([`crate::partstudio::PartStudio::legacy_rim_seams`]) while it regenerates on this thread.
 pub struct LegacyRimSeams(bool);

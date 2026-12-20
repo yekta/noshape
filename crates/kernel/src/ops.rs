@@ -501,6 +501,21 @@ pub fn legacy_rim_seams() -> bool {
 }
 
 thread_local! {
+    static LEGACY_IMPORT_ANALYTIC: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// An import's B-spline faces made analytic only within 1e-7 m, as before 12-20, on this thread (a Part Studio saved
+/// before ScopeRule 25 regenerates its imports as it did). Returns the thread's setting before.
+pub fn set_legacy_import_analytic(on: bool) -> bool {
+    LEGACY_IMPORT_ANALYTIC.with(|c| c.replace(on))
+}
+
+/// Whether [`set_legacy_import_analytic`] is on for this thread.
+pub fn legacy_import_analytic() -> bool {
+    LEGACY_IMPORT_ANALYTIC.with(|c| c.get())
+}
+
+thread_local! {
     static LEGACY_BLEND_PAIRS: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 

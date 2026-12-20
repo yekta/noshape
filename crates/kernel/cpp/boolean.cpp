@@ -82,6 +82,10 @@
 #include <BRepOffsetAPI_NormalProjection.hxx>
 #include <BRepProj_Projection.hxx>
 #include <Bnd_Box.hxx>
+#include <math_Gauss.hxx>
+#include <math_Jacobi.hxx>
+#include <math_Matrix.hxx>
+#include <math_Vector.hxx>
 #include <BndLib_Add3dCurve.hxx>
 #include <GeomLib_IsPlanarSurface.hxx>
 #include <Geom_BSplineCurve.hxx>
@@ -14921,21 +14925,526 @@ public:
   }
 };
 
-// B-spline faces that are a plane, cylinder, cone, sphere or torus within `tol` (an IGES writer's rational torus
-// quarters, live's o-ring), rebuilt on that surface: their edges kept, pcurves projected. `reshape` maps them.
-TopoDS_Shape bspline_faces_analytic(const TopoDS_Shape& shape, double tol, const occ::handle<BRepTools_ReShape>& reshape)
+bool same_bspline_surface(const occ::handle<Geom_Surface>& a, const occ::handle<Geom_Surface>& b, double tol);
+
+// How far an imported B-spline surface may lie off its best-fit plane, cylinder, cone, sphere or torus and still be made
+// that surface, as live's import makes it (12-20: a torus patch 9.5 um off its fit is a torus, 10.6 um a spline; a
+// cylinder 9.1 um / 10.4 um; fuzz 2ada6f's torus halves 1 um).
+constexpr double IMPORT_ANALYTIC_GAP = 1e-5;
+
+namespace
 {
+// A plane (`q` on it, normal `a`), cylinder (`a` its axis through `q`, radius `r1`), cone (radius `r1` at `q`, half-angle
+// `r2`), sphere (centre `q`, radius `r1`) or torus (centre `q`, axis `a`, radii `r1` and `r2`).
+struct Quadric
+{
+  enum Kind
+  {
+    Plane,
+    Cylinder,
+    Cone,
+    Sphere,
+    Torus
+  } kind;
+  gp_XYZ q, a;
+  double r1 = 0, r2 = 0;
+
+  double distance(const gp_XYZ& p) const
+  {
+    const gp_XYZ d = p - q;
+    const double h = d.Dot(a), rho = (d - a * h).Modulus();
+    switch (kind)
+    {
+      case Plane:
+        return h;
+      case Cylinder:
+        return rho - r1;
+      case Cone:
+        return (rho - r1 - h * std::tan(r2)) * std::cos(r2);
+      case Sphere:
+        return d.Modulus() - r1;
+      default:
+        return std::hypot(rho - r1, h) - r2;
+    }
+  }
+};
+
+// Two unit vectors square to `a`.
+std::pair<gp_XYZ, gp_XYZ> square_to(const gp_XYZ& a)
+{
+  const gp_XYZ e1 = (std::abs(a.X()) < 0.9 ? gp_XYZ(1, 0, 0) : gp_XYZ(0, 1, 0)).Crossed(a).Normalized();
+  return {e1, a.Crossed(e1)};
+}
+
+// `m` moved by `x` in the slots its kind fits: the point along e1, e2 and the axis, the axis tilted along e1 and e2, the
+// two radii (or the cone's angle).
+Quadric moved(const Quadric& m, const std::vector<int>& slots, const double* x)
+{
+  const auto [e1, e2] = square_to(m.a);
+  Quadric    n = m;
+  gp_XYZ     tilt(0, 0, 0);
+  for (std::size_t k = 0; k < slots.size(); ++k)
+    switch (slots[k])
+    {
+      case 0: n.q += e1 * x[k]; break;
+      case 1: n.q += e2 * x[k]; break;
+      case 2: n.q += m.a * x[k]; break;
+      case 3: tilt += e1 * x[k]; break;
+      case 4: tilt += e2 * x[k]; break;
+      case 5: n.r1 += x[k]; break;
+      default: n.r2 += x[k]; break;
+    }
+  n.a = (m.a + tilt).Normalized();
+  return n;
+}
+
+double sum_squares(const Quadric& m, const std::vector<gp_XYZ>& pts)
+{
+  double e = 0;
+  for (const gp_XYZ& p : pts)
+    e += m.distance(p) * m.distance(p);
+  return e;
+}
+
+// `m` fitted to `pts` by least squares (Levenberg-Marquardt, numeric derivatives; `scale` the points' size).
+Quadric least_squares(Quadric m, const std::vector<gp_XYZ>& pts, double scale)
+{
+  static const std::vector<int> slots_of[] = {{2, 3, 4}, {0, 1, 3, 4, 5}, {0, 1, 3, 4, 5, 6}, {0, 1, 2, 5}, {0, 1, 2, 3, 4, 5, 6}};
+  const std::vector<int>&       slots = slots_of[m.kind];
+  const int                     n     = (int)slots.size();
+  double                        err = sum_squares(m, pts), lambda = 1e-3;
+  for (int it = 0; it < 50; ++it)
+  {
+    std::vector<double> r(pts.size()), J(pts.size() * n);
+    for (std::size_t i = 0; i < pts.size(); ++i)
+      r[i] = m.distance(pts[i]);
+    for (int k = 0; k < n; ++k)
+    {
+      double       x[7] = {};
+      const bool   angle = slots[k] == 3 || slots[k] == 4 || (slots[k] == 6 && m.kind == Quadric::Cone);
+      const double h     = angle ? 1e-7 : 1e-7 * scale;
+      x[k]               = h;
+      const Quadric mk   = moved(m, slots, x);
+      for (std::size_t i = 0; i < pts.size(); ++i)
+        J[i * n + k] = (mk.distance(pts[i]) - r[i]) / h;
+    }
+    double JtJ[7][7] = {}, Jtr[7] = {};
+    for (std::size_t i = 0; i < pts.size(); ++i)
+      for (int k = 0; k < n; ++k)
+      {
+        Jtr[k] += J[i * n + k] * r[i];
+        for (int l = 0; l < n; ++l)
+          JtJ[k][l] += J[i * n + k] * J[i * n + l];
+      }
+    bool stepped = false;
+    for (int tries = 0; tries < 12; ++tries, lambda *= 10)
+    {
+      double A[7][8];
+      for (int k = 0; k < n; ++k)
+      {
+        for (int l = 0; l < n; ++l)
+          A[k][l] = JtJ[k][l] + (k == l ? lambda * std::max(JtJ[k][k], 1e-300) : 0);
+        A[k][n] = -Jtr[k];
+      }
+      bool solved = true;
+      for (int c = 0; c < n && solved; ++c)
+      {
+        int piv = c;
+        for (int k = c + 1; k < n; ++k)
+          if (std::abs(A[k][c]) > std::abs(A[piv][c]))
+            piv = k;
+        solved = std::abs(A[piv][c]) > 1e-300;
+        if (!solved)
+          break;
+        std::swap(A[c], A[piv]);
+        for (int k = 0; k < n; ++k)
+          if (k != c)
+          {
+            const double f = A[k][c] / A[c][c];
+            for (int l = c; l <= n; ++l)
+              A[k][l] -= f * A[c][l];
+          }
+      }
+      if (!solved)
+        continue;
+      double x[7] = {};
+      for (int k = 0; k < n; ++k)
+        x[k] = A[k][n] / A[k][k];
+      const Quadric next = moved(m, slots, x);
+      const double  e    = sum_squares(next, pts);
+      if (e >= err)
+        continue;
+      stepped = err - e > 1e-12 * err;
+      m       = next;
+      err     = e;
+      lambda  = std::max(lambda / 100, 1e-12);
+      break;
+    }
+    if (!stepped)
+      break;
+  }
+  return m;
+}
+} // namespace
+
+// The plane, cylinder, cone, sphere or torus (in that order, the first) that a B-spline surface over [u0, u1] x [v0, v1]
+// lies within `tol` of, fitted by least squares to its 31 x 31 points, as live's import takes them (its fit's radii
+// within 2 um of ours). Null if none; `gap`, the farthest point's distance.
+static occ::handle<Geom_Surface> fit_analytic(const occ::handle<Geom_Surface>& s, double u0, double u1, double v0, double v1, double tol, double& gap)
+{
+  gap                   = RealLast();
+  constexpr int       n = 31;
+  std::vector<gp_XYZ> pts, nrm;
+  Bnd_Box             box;
+  for (int i = 0; i < n; ++i)
+    for (int j = 0; j < n; ++j)
+    {
+      gp_Pnt p;
+      gp_Vec du, dv;
+      s->D1(u0 + (u1 - u0) * i / (n - 1), v0 + (v0 == v1 ? 0 : (v1 - v0) * j / (n - 1)), p, du, dv);
+      pts.push_back(p.XYZ());
+      box.Add(p);
+      const gp_Vec c = du.Crossed(dv);
+      if (c.Magnitude() > 1e-12 * std::max(1.0, du.Magnitude() * dv.Magnitude()))
+        nrm.push_back(c.XYZ().Normalized());
+      else
+        nrm.push_back(gp_XYZ(0, 0, 0));
+    }
+  const double scale = std::sqrt(box.SquareExtent());
+  if (scale < Precision::Confusion())
+    return nullptr;
+  gp_XYZ c(0, 0, 0);
+  for (const gp_XYZ& p : pts)
+    c += p;
+  c /= (double)pts.size();
+  const auto smallest = [](math_Matrix& M, int size, math_Vector& v) {
+    math_Jacobi J(M);
+    if (!J.IsDone())
+      return false;
+    int lo = 1;
+    for (int r = 2; r <= size; ++r)
+      if (J.Value(r) < J.Value(lo))
+        lo = r;
+    J.Vector(lo, v);
+    return true;
+  };
+  std::vector<Quadric> guesses;
+  // A plane: the points' least spread.
+  {
+    math_Matrix C(1, 3, 1, 3, 0.0);
+    for (const gp_XYZ& p : pts)
+      for (int r = 1; r <= 3; ++r)
+        for (int k = 1; k <= 3; ++k)
+          C(r, k) += (p - c).Coord(r) * (p - c).Coord(k);
+    math_Vector v(1, 3);
+    if (smallest(C, 3, v))
+      guesses.push_back({Quadric::Plane, c, gp_XYZ(v(1), v(2), v(3)).Normalized()});
+  }
+  // An axis that the normals' lines all meet (the linear complex of lines meeting it), then the profile round it.
+  {
+    math_Matrix M(1, 6, 1, 6, 0.0);
+    for (std::size_t i = 0; i < pts.size(); ++i)
+    {
+      if (nrm[i].SquareModulus() == 0)
+        continue;
+      const gp_XYZ m = ((pts[i] - c) / scale).Crossed(nrm[i]);
+      const double w[6] = {m.X(), m.Y(), m.Z(), nrm[i].X(), nrm[i].Y(), nrm[i].Z()};
+      for (int r = 0; r < 6; ++r)
+        for (int k = 0; k < 6; ++k)
+          M(r + 1, k + 1) += w[r] * w[k];
+    }
+    math_Vector v(1, 6);
+    const gp_XYZ dir = smallest(M, 6, v) ? gp_XYZ(v(1), v(2), v(3)) : gp_XYZ(0, 0, 0);
+    if (dir.Modulus() > 1e-6)
+    {
+      const gp_XYZ a = dir.Normalized(), q = c + dir.Crossed(gp_XYZ(v(4), v(5), v(6))) / dir.SquareModulus() * scale;
+      double       sh = 0, sr = 0, shh = 0, shr = 0, sx = 0;
+      math_Matrix  K(1, 3, 1, 3, 0.0);
+      math_Vector  kb(1, 3, 0.0);
+      for (const gp_XYZ& p : pts)
+      {
+        const double h = (p - q).Dot(a), rho = ((p - q) - a * h).Modulus();
+        sh += h, sr += rho, shh += h * h, shr += h * rho, sx += rho * rho + h * h;
+        const double row[3] = {rho, h, 1};
+        for (int r = 0; r < 3; ++r)
+        {
+          for (int k = 0; k < 3; ++k)
+            K(r + 1, k + 1) += row[r] * row[k];
+          kb(r + 1) -= row[r] * (rho * rho + h * h);
+        }
+      }
+      const double np = (double)pts.size(), hm = sh / np, rm = sr / np;
+      guesses.push_back({Quadric::Cylinder, q, a, rm});
+      const double var = shh / np - hm * hm;
+      if (var > 1e-12 * scale * scale)
+      {
+        const double k = (shr / np - hm * rm) / var;
+        if (std::abs(k) > 1e-9)
+          guesses.push_back({Quadric::Cone, q + a * hm, a, rm, std::atan(k)});
+      }
+      math_Gauss g(K);
+      if (g.IsDone())
+      {
+        math_Vector x(1, 3);
+        g.Solve(kb, x);
+        const double R = -x(1) / 2, h0 = -x(2) / 2, r2 = R * R + h0 * h0 - x(3);
+        if (r2 > 0 && R > std::sqrt(r2))
+          guesses.push_back({Quadric::Torus, q + a * h0, a, R, std::sqrt(r2)});
+      }
+    }
+  }
+  // A sphere: |p|^2 + D.p + F = 0 (about the centroid, scaled).
+  {
+    math_Matrix K(1, 4, 1, 4, 0.0);
+    math_Vector kb(1, 4, 0.0);
+    for (const gp_XYZ& p : pts)
+    {
+      const gp_XYZ d = (p - c) / scale;
+      const double row[4] = {d.X(), d.Y(), d.Z(), 1};
+      for (int r = 0; r < 4; ++r)
+      {
+        for (int k = 0; k < 4; ++k)
+          K(r + 1, k + 1) += row[r] * row[k];
+        kb(r + 1) -= row[r] * d.SquareModulus();
+      }
+    }
+    math_Gauss g(K);
+    if (g.IsDone())
+    {
+      math_Vector x(1, 4);
+      g.Solve(kb, x);
+      const gp_XYZ o  = gp_XYZ(x(1), x(2), x(3)) / -2;
+      const double r2 = o.SquareModulus() - x(4);
+      if (r2 > 0 && std::sqrt(r2) < 1e3)
+        guesses.push_back({Quadric::Sphere, c + o * scale, gp_XYZ(0, 0, 1), std::sqrt(r2) * scale});
+    }
+  }
+  std::stable_sort(guesses.begin(), guesses.end(), [](const Quadric& x, const Quadric& y) { return x.kind < y.kind; });
+  const auto farthest = [&](const Quadric& m) {
+    double d = 0;
+    for (const gp_XYZ& p : pts)
+      d = std::max(d, std::abs(m.distance(p)));
+    return d;
+  };
+  for (const Quadric& g : guesses)
+  {
+    if (farthest(g) > 1e-4 * scale + 30 * tol)
+      continue;
+    const Quadric m = least_squares(g, pts, scale);
+    gap             = farthest(m);
+    if (gap > tol)
+      continue;
+    // The seam in the widest gap that the surface leaves round the axis; at its middle when it goes all the way round
+    // (its own seam's edges then away from it: 2ada6f's halves merge).
+    const auto [e1, e2] = square_to(m.a);
+    const auto angle    = [&](const gp_XYZ& p) { return std::atan2((p - m.q).Dot(e2), (p - m.q).Dot(e1)); };
+    std::vector<double> th;
+    for (const gp_XYZ& p : pts)
+      th.push_back(angle(p));
+    std::sort(th.begin(), th.end());
+    // (A gap twice the samples' spacing round a whole turn, not between them.)
+    const double least = 4 * M_PI / (n - 1);
+    double       seam = angle(s->Value((u0 + u1) / 2, (v0 + v1) / 2).XYZ()), widest = th.front() + 2 * M_PI - th.back();
+    if (widest > least)
+      seam = th.back() + widest / 2;
+    for (std::size_t k = 1; k < th.size(); ++k)
+      if (th[k] - th[k - 1] > std::max(widest, least))
+        widest = th[k] - th[k - 1], seam = th[k - 1] + widest / 2;
+    const gp_XYZ x = e1 * std::cos(seam) + e2 * std::sin(seam);
+    const gp_Ax3 ax(gp_Pnt(m.q), gp_Dir(m.a), gp_Dir(x));
+    switch (m.kind)
+    {
+      case Quadric::Plane:
+        return new Geom_Plane(ax);
+      case Quadric::Cylinder:
+        if (m.r1 > Precision::Confusion())
+          return new Geom_CylindricalSurface(ax, m.r1);
+        break;
+      case Quadric::Cone:
+        if (m.r1 > Precision::Confusion() && std::abs(m.r2) > 1e-6 && std::abs(m.r2) < M_PI / 2 - 1e-6)
+          return new Geom_ConicalSurface(ax, m.r2, m.r1);
+        break;
+      case Quadric::Sphere:
+        if (m.r1 > Precision::Confusion())
+          return new Geom_SphericalSurface(ax, m.r1);
+        break;
+      default:
+        if (m.r2 > Precision::Confusion() && m.r1 > m.r2)
+          return new Geom_ToroidalSurface(ax, m.r1, m.r2);
+        break;
+    }
+  }
+  return nullptr;
+}
+
+// `nf`'s edges (those of `f`, on `s`) given pcurves on `a`: their pcurves on `s` carried over point by point, as a
+// fuzzed STEP's edges can lie off both surfaces and meet only within their vertices' tolerance (2ada6f's torus halves:
+// a 0.7 mm vertex; projecting their 3D curves leaves the wire open). False, nothing kept, for a seam, a wire winding
+// round `a`, a carry off by more than `tol`.
+static bool carry_pcurves(const TopoDS_Face& f, const occ::handle<Geom_Surface>& s, const occ::handle<Geom_Surface>& a, const TopLoc_Location& loc,
+                          double tol, const TopoDS_Face& nf)
+{
+  const occ::handle<ShapeAnalysis_Surface> sa = new ShapeAnalysis_Surface(a);
+  const double pu = a->IsUPeriodic() ? a->UPeriod() : 0, pv = a->IsVPeriodic() ? a->VPeriod() : 0;
+  const auto   wrap_to = [&](gp_Pnt2d q, const gp_Pnt2d& to) {
+    if (pu > 0)
+      q.SetX(q.X() + pu * std::round((to.X() - q.X()) / pu));
+    if (pv > 0)
+      q.SetY(q.Y() + pv * std::round((to.Y() - q.Y()) / pv));
+    return q;
+  };
+  struct Carried
+  {
+    TopoDS_Edge               e;
+    occ::handle<Geom2d_Curve> pc;
+    double                    tol;
+  };
+  std::vector<Carried> out;
+  const TopoDS_Face    ff = TopoDS::Face(f.Oriented(TopAbs_FORWARD));
+  for (TopoDS_Iterator w(f.Oriented(TopAbs_FORWARD)); w.More(); w.Next())
+  {
+    bool     any = false;
+    gp_Pnt2d start, end;
+    for (BRepTools_WireExplorer x(TopoDS::Wire(w.Value()), ff); x.More(); x.Next())
+    {
+      const TopoDS_Edge& e = x.Current();
+      double             c0, c1;
+      const occ::handle<Geom2d_Curve> pc = BRep_Tool::CurveOnSurface(e, ff, c0, c1);
+      // (Closed on `s` when another face on `s` also holds it, as 2ada6f's two halves do: a seam only if twice in `f`.)
+      int uses = 0;
+      for (TopExp_Explorer y(f, TopAbs_EDGE); y.More(); y.Next())
+        uses += y.Current().IsSame(e);
+      if (pc.IsNull() || uses > 1)
+        return false;
+      constexpr int                 n   = 16;
+      const bool                    rev = e.Orientation() == TopAbs_REVERSED;
+      NCollection_Array1<gp_Pnt2d> uv(1, n + 1);
+      NCollection_Array1<double>   ts(1, n + 1);
+      for (int k = 0; k <= n; ++k)
+      {
+        const int i = rev ? n - k : k;
+        ts(i + 1)   = c0 + (c1 - c0) * i / n;
+        const gp_Pnt2d p = pc->Value(ts(i + 1));
+        gp_Pnt2d       q = sa->ValueOfUV(s->Value(p.X(), p.Y()), tol);
+        if (k > 0)
+          q = wrap_to(q, uv(rev ? i + 2 : i));
+        else if (any)
+          q = wrap_to(q, end);
+        uv(i + 1) = q;
+      }
+      Geom2dAPI_Interpolate ip(new NCollection_HArray1<gp_Pnt2d>(uv), new NCollection_HArray1<double>(ts), false, 1e-12);
+      ip.Perform();
+      if (!ip.IsDone())
+        return false;
+      const occ::handle<Geom2d_Curve> c(ip.Curve());
+      double                          dev = 0, off = BRep_Tool::Tolerance(e);
+      const bool                      deg = BRep_Tool::Degenerated(e);
+      const BRepAdaptor_Curve         c3 = deg ? BRepAdaptor_Curve() : BRepAdaptor_Curve(e);
+      for (int k = 0; k < 64; ++k)
+      {
+        const double   t = c0 + (c1 - c0) * (k + 0.37) / 64;
+        const gp_Pnt2d p = pc->Value(t), q = c->Value(t);
+        const gp_Pnt   on = a->Value(q.X(), q.Y());
+        dev = std::max(dev, on.Distance(s->Value(p.X(), p.Y())));
+        if (!deg)
+          off = std::max(off, on.Transformed(loc.Transformation()).Distance(c3.Value(t)));
+      }
+      if (dev > tol)
+        return false;
+      if (!any)
+        start = uv(rev ? n + 1 : 1);
+      end = uv(rev ? 1 : n + 1);
+      any = true;
+      out.push_back({e, c, off > BRep_Tool::Tolerance(e) ? 1.5 * off : off});
+    }
+    if (!any || wrap_to(start, end).Distance(start) > 1e-9)
+      return false;
+  }
+  BRep_Builder b;
+  for (const Carried& c : out)
+  {
+    b.UpdateEdge(c.e, c.pc, nf, c.tol);
+    double c0, c1;
+    BRep_Tool::Range(c.e, c0, c1);
+    for (const auto& [v, t] : {std::pair{TopExp::FirstVertex(c.e), c0}, std::pair{TopExp::LastVertex(c.e), c1}})
+    {
+      const gp_Pnt2d q = c.pc->Value(t);
+      const double   d = a->Value(q.X(), q.Y()).Transformed(loc.Transformation()).Distance(BRep_Tool::Pnt(v));
+      if (d > BRep_Tool::Tolerance(v))
+        b.UpdateVertex(v, d);
+    }
+  }
+  if (BRepCheck_Analyzer(nf).IsValid())
+    return true;
+  for (const Carried& c : out)
+    b.UpdateEdge(c.e, occ::handle<Geom2d_Curve>(), nf, 0);
+  return false;
+}
+
+// B-spline faces that are a plane, cylinder, cone, sphere or torus within `tol` (an IGES writer's rational torus
+// quarters, live's o-ring), rebuilt on that surface: their edges kept, pcurves projected. `fitted` (live's import): the
+// surface its least-squares fit (fit_analytic), the pcurves carried over. `reshape` maps them.
+TopoDS_Shape bspline_faces_analytic(const TopoDS_Shape& shape, double tol, bool fitted, const occ::handle<BRepTools_ReShape>& reshape)
+{
+  const auto bspline = [](const occ::handle<Geom_Surface>& s) {
+    return !s.IsNull() && (s->IsKind(STANDARD_TYPE(Geom_BSplineSurface)) || s->IsKind(STANDARD_TYPE(Geom_BezierSurface)));
+  };
+  // (`fitted`: each surface, and its copies (an IGES or fuzzed STEP's pieces of one), fitted once over all their faces'
+  // span, so that those faces take one surface and merge.)
+  struct Fit
+  {
+    occ::handle<Geom_Surface> s, a;
+    std::array<double, 4>     span;
+    double                    gap = -1;
+  };
+  std::vector<Fit> fits;
+  const auto       fit_of = [&](const occ::handle<Geom_Surface>& s) -> Fit* {
+    for (Fit& x : fits)
+      if (x.s == s || same_bspline_surface(x.s, s, 1e-9))
+        return &x;
+    return nullptr;
+  };
+  for (TopExp_Explorer e(shape, TopAbs_FACE); fitted && e.More(); e.Next())
+  {
+    const TopoDS_Face&              f = TopoDS::Face(e.Current());
+    const occ::handle<Geom_Surface> s = BRep_Tool::Surface(f);
+    if (!bspline(s))
+      continue;
+    double u0, u1, v0, v1;
+    BRepTools::UVBounds(f, u0, u1, v0, v1);
+    if (Fit* x = fit_of(s))
+      x->span = {std::min(x->span[0], u0), std::max(x->span[1], u1), std::min(x->span[2], v0), std::max(x->span[3], v1)};
+    else
+      fits.push_back({s, nullptr, {u0, u1, v0, v1}});
+  }
   bool any = false;
   for (TopExp_Explorer e(shape, TopAbs_FACE); e.More(); e.Next())
   {
     const TopoDS_Face&              f = TopoDS::Face(e.Current());
     TopLoc_Location                 loc;
     const occ::handle<Geom_Surface> s = BRep_Tool::Surface(f, loc);
-    if (s.IsNull() || reshape->IsRecorded(f) || !(s->IsKind(STANDARD_TYPE(Geom_BSplineSurface)) || s->IsKind(STANDARD_TYPE(Geom_BezierSurface))))
+    if (!bspline(s) || reshape->IsRecorded(f))
       continue;
-    GeomConvert_SurfToAnaSurf       conv(s);
-    const occ::handle<Geom_Surface> a = conv.ConvertToAnalytical(tol);
-    if (a.IsNull() || conv.Gap() > tol)
+    occ::handle<Geom_Surface> a;
+    double                    gap = 0;
+    if (fitted)
+    {
+      Fit* x = fit_of(s);
+      if (!x)
+        continue;
+      if (x->gap < 0)
+        x->a = fit_analytic(x->s, x->span[0], x->span[1], x->span[2], x->span[3], tol, x->gap);
+      // (A copy each: faces sharing one surface would share their edges' pcurves on it.)
+      a   = x->a.IsNull() ? nullptr : occ::down_cast<Geom_Surface>(x->a->Copy());
+      gap = x->gap;
+    }
+    else
+    {
+      GeomConvert_SurfToAnaSurf conv(s);
+      a   = conv.ConvertToAnalytical(tol);
+      gap = conv.Gap();
+    }
+    if (a.IsNull() || gap > tol)
       continue;
     // The same side out: the new surface's normal against the old one's at the face's middle.
     double u0, u1, v0, v1;
@@ -14951,13 +15460,17 @@ TopoDS_Shape bspline_faces_analytic(const TopoDS_Shape& shape, double tol, const
     const bool   flip = du.Crossed(dv).Dot(au.Crossed(av)) < 0;
     BRep_Builder b;
     TopoDS_Face  nf;
-    b.MakeFace(nf, a, loc, std::max(BRep_Tool::Tolerance(f), conv.Gap()));
+    b.MakeFace(nf, a, loc, std::max(BRep_Tool::Tolerance(f), gap));
     for (TopoDS_Iterator w(f.Oriented(TopAbs_FORWARD)); w.More(); w.Next())
       b.Add(nf, flip ? w.Value().Reversed() : w.Value());
-    ShapeFix_Face fix(nf);
-    fix.FixOrientationMode() = 0;
-    fix.Perform();
-    TopoDS_Face out = fix.Face();
+    TopoDS_Face out = nf;
+    if (!fitted || !carry_pcurves(f, s, a, loc, 2 * tol, nf))
+    {
+      ShapeFix_Face fix(nf);
+      fix.FixOrientationMode() = 0;
+      fix.Perform();
+      out = fix.Face();
+    }
     if (flip)
       out.Reverse();
     if (f.Orientation() == TopAbs_REVERSED)
@@ -15535,12 +16048,12 @@ MergedFaces merge_same_surface_faces(const OcShape& s, bool periodic, rust::Slic
       }
     }
   }
-  // B-spline faces on analytic surfaces (IGES too).
+  // B-spline faces on analytic surfaces (IGES too), within live's import tolerance (IMPORT_ANALYTIC_GAP).
   const occ::handle<BRepTools_ReShape> reshape = new BRepTools_ReShape;
   bool                                 rebuilt = false;
   if (periodic)
   {
-    const TopoDS_Shape r = bspline_faces_analytic(shape, 1e-7, reshape);
+    const TopoDS_Shape r = bspline_faces_analytic(shape, legacy_import_analytic() ? 1e-7 : IMPORT_ANALYTIC_GAP, !legacy_import_analytic(), reshape);
     if (!r.IsSame(shape) && BRepCheck_Analyzer(r).IsValid())
     {
       shape   = r;

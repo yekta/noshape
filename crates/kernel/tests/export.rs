@@ -3028,3 +3028,93 @@ fn an_imported_face_whose_loops_touch_is_split_into_the_areas_they_bound() {
     let _ = std::fs::remove_dir_all(&dir);
     assert_eq!(read.iter().map(|p| p.shape.count(ShapeType::Face)).sum::<usize>(), 42);
 }
+
+/// A quarter torus patch (R 10, r 3 mm) as a rational B-spline sheet, its middle pole pushed out by `bump` (m): its
+/// distance from the best-fit torus is about half of that.
+fn torus_patch(bump: f64) -> Shape {
+    let (big, small, s) = (10.0e-3, 3.0e-3, std::f64::consts::FRAC_1_SQRT_2);
+    let prof = [(big + small, 0.0), (big + small, small), (big, small)];
+    let (mut poles, mut weights) = (Vec::new(), Vec::new());
+    for (i, wi) in [1.0, s, 1.0].into_iter().enumerate() {
+        for (j, (&(rho, z), wj)) in prof.iter().zip([1.0, s, 1.0]).enumerate() {
+            let p = [DVec3::new(rho, 0.0, z), DVec3::new(rho, rho, z), DVec3::new(0.0, rho, z)][i];
+            poles.push(if i == 1 && j == 1 { p + DVec3::new(0.5, 0.5, s) * bump } else { p });
+            weights.push(wi * wj);
+        }
+    }
+    let knots = vec![0.0, 0.0, 0.0, 1.0, 1.0, 1.0];
+    let data = BSplineSurfaceData { poles, nu: 3, nv: 3, weights: Some(weights), u_knots: knots.clone(), v_knots: knots, u_degree: 2, v_degree: 2, u_periodic: false, v_periodic: false };
+    make_bspline_surface(&data, &[], false).unwrap()
+}
+
+/// live2's quarter cylinder patch (R 10, z 0 to 10 mm) as a rational degree-2 B-spline, its middle pole pushed out
+/// radially by `bump`.
+fn cylinder_patch(bump: f64) -> Shape {
+    let (r, s) = (10.0e-3, std::f64::consts::FRAC_1_SQRT_2);
+    let (mut poles, mut weights) = (Vec::new(), Vec::new());
+    for (i, wi) in [1.0, s, 1.0].into_iter().enumerate() {
+        for (j, z) in [0.0, 5.0e-3, 10.0e-3].into_iter().enumerate() {
+            let p = [DVec3::new(r, 0.0, z), DVec3::new(r, r, z), DVec3::new(0.0, r, z)][i];
+            poles.push(if i == 1 && j == 1 { p + DVec3::new(s, s, 0.0) * bump } else { p });
+            weights.push(wi);
+        }
+    }
+    let knots = vec![0.0, 0.0, 0.0, 1.0, 1.0, 1.0];
+    let data = BSplineSurfaceData { poles, nu: 3, nv: 3, weights: Some(weights), u_knots: knots.clone(), v_knots: knots, u_degree: 2, v_degree: 2, u_periodic: false, v_periodic: false };
+    make_bspline_surface(&data, &[], false).unwrap()
+}
+
+/// A patch written to STEP and read back (`legacy`: as a studio saved before 12-20 reads it), its one face's surface.
+fn step_surface(patch: Shape, legacy: bool) -> Surface {
+    let dir = std::env::temp_dir().join(format!("noshape-import-analytic-{}-{:?}", std::process::id(), std::thread::current().id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("patch.step");
+    write_step(&path, &[ExportShape { shape: patch, name: None, color: None }], LengthUnit::Meter).unwrap();
+    let before = set_legacy_import_analytic(legacy);
+    let parts = read_step(&path, LengthUnit::Meter).unwrap();
+    set_legacy_import_analytic(before);
+    let _ = std::fs::remove_dir_all(&dir);
+    let faces = parts[0].shape.faces();
+    assert_eq!(faces.len(), 1);
+    faces[0].face_surface().unwrap()
+}
+
+/// IMPORT-ANALYTIC (live2 12-20): live's STEP import makes a B-spline face the torus or cylinder it lies within 10 um of
+/// (least squares): a torus patch bumped 160 um (9.5 um off its fit) reads as a torus, live's R 9.998641 / r 2.960137
+/// mm; bumped 180 um (10.6 um) a spline. A cylinder bumped 70 um (9.1 um) a cylinder, live's r 9.977188; 80 um
+/// (10.4 um) a spline. A studio saved before (legacy flag) reads them as before.
+#[test]
+fn a_step_b_spline_face_within_10_um_of_a_torus_or_cylinder_reads_as_one() {
+    let Surface::Torus { major_radius: major, minor_radius: minor, .. } = step_surface(torus_patch(160e-6), false) else { panic!("{:?}", step_surface(torus_patch(160e-6), false)) };
+    assert!((major * 1e3 - 9.998641).abs() < 2e-3 && (minor * 1e3 - 2.960137).abs() < 2e-3, "{major} {minor}");
+    assert!(matches!(step_surface(torus_patch(180e-6), false), Surface::BSpline { .. }));
+    let Surface::Cylinder { radius, .. } = step_surface(cylinder_patch(70e-6), false) else { panic!("{:?}", step_surface(cylinder_patch(70e-6), false)) };
+    assert!((radius * 1e3 - 9.977188).abs() < 2e-3, "{radius}");
+    assert!(matches!(step_surface(cylinder_patch(80e-6), false), Surface::BSpline { .. }));
+    assert!(matches!(step_surface(torus_patch(1e-6), true), Surface::BSpline { .. }));
+    assert!(matches!(step_surface(cylinder_patch(1e-6), true), Surface::BSpline { .. }));
+}
+
+/// IMPORT-ANALYTIC: fuzz 2ada6f's two B-spline torus halves (one surface, 1 um off a torus; a 0.7 mm vertex closes
+/// their wire, one arc a degenerate edge) read as one torus face, 13 faces as in live (42670.893 mm³ there, it heals the
+/// vertex); a studio saved before (legacy flag) reads them as before, 14 faces.
+#[test]
+fn a_fuzzed_steps_torus_halves_read_as_one_torus() {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/step/fuzz-2ada-torus-halves.step");
+    let read = |legacy: bool| {
+        let before = set_legacy_import_analytic(legacy);
+        let parts = read_step(&path, LengthUnit::Meter).unwrap();
+        set_legacy_import_analytic(before);
+        assert_eq!(parts.len(), 1);
+        parts.into_iter().next().unwrap().shape
+    };
+    let s = read(false);
+    assert!(s.is_valid());
+    assert_eq!(s.faces().len(), 13);
+    let tori: Vec<f64> = s.faces().iter().filter(|f| matches!(f.face_surface().unwrap(), Surface::Torus { .. })).map(|f| f.area().unwrap() * 1e6).collect();
+    assert_eq!(tori.len(), 1, "{tori:?}");
+    assert!((tori[0] - 62.80).abs() < 0.05, "{tori:?} mm²");
+    assert!((s.volume().unwrap() * 1e9 - 42669.85).abs() < 0.05, "{} mm³", s.volume().unwrap() * 1e9);
+    assert_eq!(read(true).faces().len(), 14);
+}
+

@@ -207,13 +207,15 @@ impl Feature {
 /// in its targets named by the Boolean ([`PartStudio::legacy_cut_face_names`]); 21, a mate connector without an owner
 /// refused; 22, a revolve's edges running as live's ([`PartStudio::legacy_revolve_edge_directions`]); 23, a face's
 /// circular edges imprinted on a sketch keeping their pieces of its curves ([`PartStudio::legacy_imprint_arcs`]); 24, a
-/// Fillet leaving its smooth picks among sharp ones out ([`PartStudio::legacy_smooth_picks`]); 0, older studios.
+/// Fillet leaving its smooth picks among sharp ones out ([`PartStudio::legacy_smooth_picks`]); 25, an import's B-spline
+/// faces within live's tolerance of an analytic surface made that surface ([`PartStudio::legacy_import_analytic`]); 0,
+/// older studios.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ScopeRule(pub u8);
 
 impl Default for ScopeRule {
     fn default() -> Self {
-        ScopeRule(24)
+        ScopeRule(25)
     }
 }
 
@@ -509,6 +511,10 @@ pub struct PartStudio {
     /// smooth picks alone tested again after a failed round): its fillets and later features build as they did.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub legacy_smooth_picks: bool,
+    /// Saved with an Import before its B-spline faces within live's tolerance of an analytic surface became that surface
+    /// (ScopeRule < 25: only within 1e-7 m): its imports and later features build as they did.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub legacy_import_analytic: bool,
     /// Rollback bar position: number of features evaluated (None = all).
     #[serde(default)]
     pub rollback: Option<usize>,
@@ -770,6 +776,9 @@ impl PartStudio {
         }
         if self.scope_rule.0 < 24 && self.features.iter().any(|f| f.type_id == "fillet") {
             self.legacy_smooth_picks = true;
+        }
+        if self.scope_rule.0 < 25 && self.features.iter().any(|f| f.type_id == "importForeign") {
+            self.legacy_import_analytic = true;
         }
         self.scope_rule = ScopeRule::default();
     }

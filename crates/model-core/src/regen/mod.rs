@@ -409,6 +409,7 @@ impl Regenerator {
         let _stub_joints = std_route::LegacyStubJoints::set(studio.legacy_stub_joints);
         let _imprint_arcs = std_route::LegacyImprintArcs::set(studio.legacy_imprint_arcs);
         let _smooth_picks = std_route::LegacySmoothPicks::set(studio.legacy_smooth_picks);
+        let _import_analytic = std_route::LegacyImportAnalytic::set(studio.legacy_import_analytic);
         // Model lengths are metres; OCCT's blends are tuned for millimetre-sized parts.
         let _ = noshape_kernel::set_working_scale(1000.0);
         let upto = opts.upto.unwrap_or_else(|| studio.rollback_index()).min(studio.features.len());
