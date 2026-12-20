@@ -36,7 +36,13 @@ pub fn insert_feature(ps: &mut PartStudio, feature: Feature, index: usize) -> us
 /// committed feature uses is hidden, also one picked in a later edit.
 fn hide_used_sketches(ps: &mut PartStudio, feature: &Feature, before: &[FeatureId]) {
     for sid in noshape_model::interaction::consumed_sketches(&ps.features, feature) {
-        if !before.contains(&sid) && !ps.auto_hidden.contains(&sid) {
+        if before.contains(&sid) || ps.auto_hidden.contains(&sid) {
+            continue;
+        }
+        // Another feature already uses it and it no longer follows its consumers: shown or hidden by hand, it stays so
+        // (live2 hm1220-userflow1 s108: Sketch 1 shown after Extrude 1 hid it, still shown once Extrude 2 uses it too).
+        let by_hand = ps.features.iter().any(|f| f.id != feature.id && noshape_model::interaction::consumed_sketches(&ps.features, f).contains(&sid));
+        if !by_hand {
             ps.auto_hidden.push(sid);
         }
     }
@@ -851,6 +857,10 @@ mod sketch_visibility_tests {
         set_suppressed(&mut ps, &[id1], true);
         set_suppressed(&mut ps, &[id1], false);
         assert!(!hidden(&ps), "(c3) the manual show stays");
+        // Live2 hm1220-userflow1 s108: a new feature using it too leaves it shown.
+        let e3 = extrude(&ps);
+        insert_feature(&mut ps, e3, 3);
+        assert!(!hidden(&ps), "(c4) shown by hand, a third consumer: still shown");
     }
 
     /// qa LOFT-SKETCH-HIDE: a loft hides both profiles' sketches; an
