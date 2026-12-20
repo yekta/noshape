@@ -16792,6 +16792,9 @@ struct HeldSide
   bool                           g2   = false;  // held in curvature
   // across and d1 by (flip, t): the patch asks for the same parameters many times, each a projection onto the support.
   mutable std::map<std::pair<bool, double>, gp_Vec> across_memo, d1_memo;
+  // A projector onto each support within its bounds, its sample grid built once (c2-surf-workshop-singularities'
+  // Boundary surface: 393 ms with a projector made afresh per point, 113 with these).
+  mutable std::vector<std::unique_ptr<GeomAPI_ProjectPointOnSurf>> proj_memo;
   mutable std::vector<std::array<double, 4>>       uv_memo;
 
   void uv_bounds(size_t i, double& u0, double& u1, double& v0, double& v1) const
@@ -16802,6 +16805,32 @@ struct HeldSide
     if (b[0] > b[1])
       BRepTools::UVBounds(sup[i], b[0], b[1], b[2], b[3]);
     u0 = b[0], u1 = b[1], v0 = b[2], v1 = b[3];
+  }
+  // The support's parameters of the point on it nearest p, within its bounds, else anywhere on its surface.
+  bool project(size_t i, const gp_Pnt& p, double& a, double& b) const
+  {
+    const occ::handle<Geom_Surface> s = BRep_Tool::Surface(sup[i]);
+    if (proj_memo.size() != sup.size())
+      proj_memo.resize(sup.size());
+    if (!proj_memo[i])
+    {
+      double u0, u1, v0, v1;
+      uv_bounds(i, u0, u1, v0, v1);
+      proj_memo[i] = std::make_unique<GeomAPI_ProjectPointOnSurf>();
+      proj_memo[i]->Init(s, u0, u1, v0, v1);
+    }
+    GeomAPI_ProjectPointOnSurf& proj = *proj_memo[i];
+    proj.Perform(p);
+    if (proj.NbPoints() > 0)
+    {
+      proj.LowerDistanceParameters(a, b);
+      return true;
+    }
+    GeomAPI_ProjectPointOnSurf all(p, s);
+    if (all.NbPoints() == 0)
+      return false;
+    all.LowerDistanceParameters(a, b);
+    return true;
   }
   size_t locate(double t, double& w) const
   {
@@ -16846,18 +16875,11 @@ struct HeldSide
     const size_t i   = locate(t, w0);
     const double mid = 0.5 * (cs[i].FirstParameter() + cs[i].LastParameter());
     const occ::handle<Geom_Surface> s = BRep_Tool::Surface(sup[i]);
-    double                          u0, u1, v0, v1;
-    uv_bounds(i, u0, u1, v0, v1);
     for (const double f : {0.0, 1e-6, 1e-5, 1e-4, 1e-3})
     {
-      const gp_Pnt               p = cs[i].Value(w0 + (mid - w0) * f);
-      GeomAPI_ProjectPointOnSurf proj(p, s, u0, u1, v0, v1);
-      if (proj.NbPoints() == 0)
-        proj.Init(p, s);
-      if (proj.NbPoints() == 0)
-        continue;
       double a, b;
-      proj.LowerDistanceParameters(a, b);
+      if (!project(i, cs[i].Value(w0 + (mid - w0) * f), a, b))
+        continue;
       gp_Pnt q;
       gp_Vec su, sv, suu, svv, suv;
       s->D2(a, b, q, su, sv, suu, svv, suv);
@@ -16881,15 +16903,9 @@ struct HeldSide
     if (rev[i])
       tg.Reverse();
     const occ::handle<Geom_Surface> s = BRep_Tool::Surface(sup[i]);
-    double                          u0, u1, v0, v1;
-    uv_bounds(i, u0, u1, v0, v1);
-    GeomAPI_ProjectPointOnSurf proj(p, s, u0, u1, v0, v1);
-    if (proj.NbPoints() == 0)
-      proj.Init(p, s);
-    if (proj.NbPoints() == 0)
+    double                          a, b;
+    if (!project(i, p, a, b))
       return gp_Vec();
-    double a, b;
-    proj.LowerDistanceParameters(a, b);
     gp_Pnt q;
     gp_Vec su, sv;
     s->D1(a, b, q, su, sv);
