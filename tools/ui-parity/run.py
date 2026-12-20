@@ -236,13 +236,14 @@ def live_clicks(live):
 
 def live_move_times(live):
     """Each step's move times as live's recorder logged them (a step's `mt`, ms; steps numbered from 1), None where the
-    take has none: the replay walks at that pace, else 34 ms a move (lead 12-18, hm1218-parx)."""
+    take has none: the replay walks at that pace, else 34 ms a move (lead 12-18, hm1218-parx); a hover moved once is one
+    move (hm1219-p26far-d30h s22)."""
     d = json.loads(Path(live).read_text())
     out = []
     for s in d.get("steps") or []:
         n = s.get("step")
         mt = s.get("mt")
-        if isinstance(n, int) and n >= 1 and isinstance(mt, list) and len(mt) > 1:
+        if isinstance(n, int) and n >= 1 and isinstance(mt, list) and mt:
             out += [None] * (n - len(out))
             out[n - 1] = mt
     return out

@@ -73,10 +73,14 @@ const LIVE_MOVE_MS: u64 = 34;
 /// The ms between live's moves on this step (NOSHAPE_UI_LIVE_MOVE_MS, the take's `mt`: each move's time), when the take
 /// has them.
 fn live_move_gaps() -> Vec<u64> {
+    live_move_times().windows(2).map(|w| (w[1] - w[0]).max(0.0).round() as u64).collect()
+}
+
+/// Each of live's moves on this step (ms), when the take logged them.
+fn live_move_times() -> Vec<f64> {
     static MT: std::sync::OnceLock<Vec<Value>> = std::sync::OnceLock::new();
     let mt = MT.get_or_init(|| std::env::var("NOSHAPE_UI_LIVE_MOVE_MS").ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default());
-    let times: Vec<f64> = mt.get(STEP.load(std::sync::atomic::Ordering::Relaxed)).and_then(Value::as_array).map_or(Vec::new(), |a| a.iter().filter_map(Value::as_f64).collect());
-    times.windows(2).map(|w| (w[1] - w[0]).max(0.0).round() as u64).collect()
+    mt.get(STEP.load(std::sync::atomic::Ordering::Relaxed)).and_then(Value::as_array).map_or(Vec::new(), |a| a.iter().filter_map(Value::as_f64).collect())
 }
 
 /// How long live's pointer rested at a drag's start before the press (NOSHAPE_UI_LIVE_PRESS_MS, the take's `tdown` less
@@ -1112,7 +1116,10 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                         // Takes from recorder 12-08.10 walk it in <= 10 px steps: what the walk passes wakes midpoints
                         // (sk28-trim-drag-through-undo s23).
                         let walk = |step: f32| (f32::from(at.x) - f32::from(from.x)).hypot(f32::from(at.y) - f32::from(from.y)) / step;
-                        let moves = if jumps || (target.get("menu").is_some() && live_jump()) { 1 } else { path_step_px().map_or(3, |s| (walk(s).ceil() as usize).max(3)) };
+                        // A hover live moved to once is one move too (live2 hm1219-p26far-d30h s22: a 34 px jump; walked, its
+                        // first 10 px step headed 21 deg off the line left, not live's 26).
+                        let once = what == "hover" && live_move_times().len() == 1;
+                        let moves = if jumps || once || (target.get("menu").is_some() && live_jump()) { 1 } else { path_step_px().map_or(3, |s| (walk(s).ceil() as usize).max(3)) };
                         let gaps = live_move_gaps();
                         for k in 1..=moves {
                             // The moves on the way at whole pixels, as Chrome truncates the runner's fractional ones (as
