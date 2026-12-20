@@ -26,6 +26,10 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   t1 and t2; extend s151 and extend2 s144 differ on selection.count, live 1 / ours 0. unwake2 chain, esc1, esc2,
   toolsw, undo and undol match; chain2 s51, chain3 s55 and ctrl s63 are older diffs. transform3's old s51 diff (an extra
   VERTICAL on the 4th line) is gone; its first diff is now s78.
+- live2 hm1219-sktools4 queued 3847f84fdd (13 constraint and Dimension cases x v/t1/t2; rows in the relay under
+  "2026-12-20 00:3x"): a refused pair clears the selection with no message; a preselected pair applies at once and the
+  tool doesn't stay on; Dimension angle by quadrant 44.6 / 135.0 / 315.0 / 134.6; point to circle measures to the
+  near or far edge, as picked. Replay these once the commit lands, after the sktools3 rows.
 - Lead (22:3x): no fit for f4's turned rule or p26 until live2's CORNER-TURNED and P26-FAR captures (after sktools4).
 - splhandle s103 (qa, green): the unselected tip dropped at (19,9) gets VERTICAL with its own spline end (20,0); live
   adds nothing. The rule is in point_drop_target (arc_end/handle-tip): fit its reach.
