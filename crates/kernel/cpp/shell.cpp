@@ -6330,6 +6330,9 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
   std::vector<double> slack(ne + 1); // a nearly tangent edge: how far its faces' offsets part along it
   // A kept face's line tangent to a removed face: its wall ends there in a flat rim normal to it (below).
   std::vector<char> rimt(ne + 1);
+  // An edge between two removed faces: a piece of it stays at each end that has a kept face, up to that face's offset
+  // (the two rims' common edge there); the rest goes (a box opened on its top and front).
+  std::vector<char> rr(ne + 1);
   for (int i = 1; i <= ne; ++i)
   {
     const TopoDS_Edge& e = TopoDS::Edge(edges(i));
@@ -6376,12 +6379,17 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     if (fl.Extent() != 2)
       return no("an edge not between two faces");
     const int a = faces.FindIndex(fl.First()), b = faces.FindIndex(fl.Last());
-    if (!kept[(size_t)a] && !kept[(size_t)b])
-      return no("two removed faces meet");
     efi[(size_t)i] = {a, b};
     BRepAdaptor_Curve c(e);
     const double      wm = 0.5 * (c.FirstParameter() + c.LastParameter());
     const gp_Dir      na = normal_on_edge(TopoDS::Face(faces(a)), e, wm), nb = normal_on_edge(TopoDS::Face(faces(b)), e, wm);
+    if (!kept[(size_t)a] && !kept[(size_t)b])
+    {
+      if (outward || na.Dot(nb) > 1 - 1e-9 || BRep_Tool::Surface(TopoDS::Face(faces(a))) == BRep_Tool::Surface(TopoDS::Face(faces(b))))
+        return no("two removed faces meet");
+      rr[(size_t)i] = 1;
+      continue;
+    }
     // A kept face tangent to a removed one (a removed fillet): Parasolid cuts the kept wall off along the line of
     // tangency with a flat rim normal to it, the removed face left only in the other walls' skins (live 1752:
     // 2175.27 mm³, 16 faces; 2045). Its corners as a tangent edge's, each end split (below).
@@ -6655,6 +6663,12 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     if (es.empty())
       for (ShapeList::Iterator it(ve.FindFromKey(v)); it.More(); it.Next())
         es.push_back(edges.FindIndex(it.Value()));
+    // (An end of an edge between two removed faces: a corner of three faces, the kept one's offset meeting both.)
+    if (std::any_of(es.begin(), es.end(), [&](int e) { return rr[(size_t)e] != 0; })
+        && (fs.size() != 3 || es.size() != 3 || find(i) != i || !v_faces[(size_t)i].empty()
+            || std::any_of(es.begin(), es.end(), [&](int e) { return tangent[(size_t)e] || seam[(size_t)e] || degen[(size_t)e] || group[(size_t)e] != 0 || gone[(size_t)e]; })
+            || std::any_of(fs.begin(), fs.end(), [&](int f) { return collapse[(size_t)f] || strip[(size_t)f]; })))
+      return no("two removed faces meet at a corner of more faces");
     auto n_at = [&](int f) { return gp_Vec(normal_at_vertex(TopoDS::Face(faces(f)), v)).XYZ(); };
     // The corner on tangent edge `tp` (between `a` and another face) where its offset meets face `third`'s; the reason
     // where it isn't found.
@@ -7656,7 +7670,7 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     for (int i = 1; i <= ne; ++i)
     {
       const int fa = efi[(size_t)i][0], fb = efi[(size_t)i][1];
-      if (gone[(size_t)i] || degen[(size_t)i] || seam[(size_t)i] || tangent[(size_t)i] || cseam[(size_t)i] || group[(size_t)i] != 0
+      if (gone[(size_t)i] || rr[(size_t)i] || degen[(size_t)i] || seam[(size_t)i] || tangent[(size_t)i] || cseam[(size_t)i] || group[(size_t)i] != 0
           || (!sf[(size_t)fa].general && !sf[(size_t)fb].general) || partly_tangent(TopoDS::Edge(edges(i).Oriented(TopAbs_FORWARD)), fa, fb))
         continue;
       jobs.push_back(i);
@@ -7687,7 +7701,7 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
   for (int i = 1; i <= ne; ++i)
   {
     // (A removed face's seam has no offset: its rim bands get their own, below.)
-    if (gone[(size_t)i] || (seam[(size_t)i] && !kept[(size_t)efi[(size_t)i][0]]))
+    if (gone[(size_t)i] || rr[(size_t)i] || (seam[(size_t)i] && !kept[(size_t)efi[(size_t)i][0]]))
       continue;
     if (degen[(size_t)i])
     {
@@ -8456,6 +8470,76 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
         bld.UpdateVertex(TopoDS::Vertex(x.Current()), std::max(BRep_Tool::Tolerance(TopoDS::Vertex(x.Current())), wide));
     return true;
   };
+  // An edge between two removed faces: its piece from each end that has a kept face up to the corner there, the kept
+  // face's offset meeting the edge (its own curves, cut); [0] from its first vertex, [1] to its last.
+  std::map<int, std::array<TopoDS_Edge, 2>> rr_pieces;
+  for (int i = 1; i <= ne; ++i)
+  {
+    if (!rr[(size_t)i])
+      continue;
+    const TopoDS_Edge e = TopoDS::Edge(edges(i).Oriented(TopAbs_FORWARD));
+    TopoDS_Vertex     a, b;
+    TopExp::Vertices(e, a, b);
+    double                          p0, p1;
+    const occ::handle<Geom_Curve>   c  = BRep_Tool::Curve(e, p0, p1);
+    const TopoDS_Face&              fa = TopoDS::Face(faces(efi[(size_t)i][0]));
+    const TopoDS_Face&              fb = TopoDS::Face(faces(efi[(size_t)i][1]));
+    double                          a0, a1, b0, b1;
+    const occ::handle<Geom2d_Curve> ca = BRep_Tool::CurveOnSurface(e, fa, a0, a1), cb = BRep_Tool::CurveOnSurface(e, fb, b0, b1);
+    if (c.IsNull() || ca.IsNull() || cb.IsNull() || a.IsNull() || b.IsNull() || a.IsSame(b) || !BRep_Tool::SameParameter(e) || a0 != p0 || a1 != p1 || b0 != p0 || b1 != p1)
+      return no("two removed faces' edge without its curves");
+    const double et = std::max(BRep_Tool::Tolerance(e), 1e3 * tol);
+    // (Where the corner at each end lies on the edge: the end itself where no face there is kept.)
+    double at[2] = {p0, p1};
+    bool   has[2] = {false, false};
+    for (int k = 0; k < 2; ++k)
+    {
+      const int iv = verts.FindIndex(k == 0 ? a : b);
+      bool      any_kept = false;
+      for (ShapeList::Iterator it(vf.FindFromKey(verts(iv))); it.More(); it.Next())
+        any_kept = any_kept || kept[(size_t)faces.FindIndex(it.Value())];
+      if (!any_kept)
+        continue;
+      GeomAPI_ProjectPointOnCurve pr{gp_Pnt(pts[(size_t)iv]), c, p0, p1};
+      if (pr.NbPoints() == 0 || pr.LowerDistance() > et)
+      {
+        if (dbg)
+        {
+          const gp_Pnt V = BRep_Tool::Pnt(TopoDS::Vertex(verts(iv)));
+          std::fprintf(stderr, "quadrics: edge %d (faces %d %d) end %d at %.4f %.4f %.4f mm, corner %.4f %.4f %.4f mm, faces", i, efi[(size_t)i][0], efi[(size_t)i][1], k, V.X() * 1e3, V.Y() * 1e3, V.Z() * 1e3, pts[(size_t)iv].X() * 1e3, pts[(size_t)iv].Y() * 1e3, pts[(size_t)iv].Z() * 1e3);
+          for (ShapeList::Iterator it(vf.FindFromKey(verts(iv))); it.More(); it.Next())
+            std::fprintf(stderr, " %d", faces.FindIndex(it.Value()));
+          std::fprintf(stderr, "\n");
+        }
+        return no("a corner off the edge between two removed faces");
+      }
+      at[k]  = pr.LowerDistanceParameter();
+      has[k] = true;
+    }
+    // (The kept walls' offsets cross before they reach it: the opening's edge isn't there.)
+    if (!(at[1] - at[0] > 1e-9 * (p1 - p0)) || (has[0] && !(at[0] > p0)) || (has[1] && !(at[1] < p1)))
+      return no("an edge between two removed faces shorter than the walls at its ends");
+    std::array<TopoDS_Edge, 2> two;
+    for (int k = 0; k < 2; ++k)
+    {
+      if (!has[k])
+        continue;
+      const TopoDS_Shape end = (k == 0 ? a : b).Oriented(k == 0 ? TopAbs_FORWARD : TopAbs_REVERSED);
+      const TopoDS_Shape cv  = vx[(size_t)verts.FindIndex(k == 0 ? a : b)].Oriented(k == 0 ? TopAbs_REVERSED : TopAbs_FORWARD);
+      const double         u0 = k == 0 ? p0 : at[1], u1 = k == 0 ? at[0] : p1;
+      TopoDS_Edge          pe;
+      bld.MakeEdge(pe, c, et);
+      bld.Add(pe, k == 0 ? end : cv);
+      bld.Add(pe, k == 0 ? cv : end);
+      bld.UpdateEdge(pe, ca, fa, et);
+      bld.UpdateEdge(pe, cb, fb, et);
+      bld.Range(pe, u0, u1);
+      bld.SameParameter(pe, true);
+      bld.SameRange(pe, true);
+      two[(size_t)k] = pe;
+    }
+    rr_pieces[i] = two;
+  }
   lap("edges");
   bool ok_wires = true;
   auto offset_wire = [&](const TopoDS_Shape& w) {
@@ -8487,7 +8571,7 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
         }
         continue;
       }
-      if (gone[(size_t)k])
+      if (gone[(size_t)k] || rr[(size_t)k])
         continue;
       if (ex[(size_t)k].IsNull())
       {
@@ -8916,6 +9000,9 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
         closed = seam[(size_t)edges.FindIndex(x.Current())] != 0;
       if (closed && outward)
         return no("outward, a closed face removed");
+      for (TopExp_Explorer x(ff, TopAbs_EDGE); x.More() && closed; x.Next())
+        if (rr[(size_t)edges.FindIndex(x.Current())])
+          return no("a closed removed face next to another");
       if (closed)
       {
         // A closed removed face (a hole's wall): its wire is circle, seam, circle, seam; one band per circle, between
@@ -8991,6 +9078,84 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
         std::vector<TopoDS_Edge> seq;
         for (BRepTools_WireExplorer x(TopoDS::Wire(w.Value()), ff); x.More(); x.Next())
           seq.push_back(x.Current());
+        if (std::any_of(seq.begin(), seq.end(), [&](const TopoDS_Edge& x) { return rr[(size_t)edges.FindIndex(x)] != 0; }))
+        {
+          // Edges with other removed faces: the rim runs on along each such edge's pieces, round the offsets and back,
+          // one loop (or more: an L where three faces are removed, two strips where opposite ones are) of the wire's
+          // other edges, its offsets' reversed and the pieces.
+          if (std::any_of(seq.begin(), seq.end(), [&](const TopoDS_Edge& x) { const int k = edges.FindIndex(x); return rimt[(size_t)k] || gone[(size_t)k] || seam[(size_t)k]; })
+              || seq.size() != (size_t)w.Value().NbChildren())
+            return no("a rim beside another removed face along a line of tangency");
+          std::vector<TopoDS_Edge> pool;
+          for (TopoDS_Iterator x(w.Value()); x.More(); x.Next())
+          {
+            const int k = edges.FindIndex(x.Value());
+            if (!rr[(size_t)k])
+            {
+              pool.push_back(TopoDS::Edge(x.Value()));
+              continue;
+            }
+            for (const TopoDS_Edge& pe : rr_pieces.at(k))
+              if (!pe.IsNull())
+                pool.push_back(TopoDS::Edge(x.Value().Orientation() == TopAbs_REVERSED ? pe.Reversed() : TopoDS_Shape(pe)));
+          }
+          const TopoDS_Shape inner = offset_wire(w.Value()).Oriented(TopAbs::Reverse(w.Value().Orientation()));
+          for (TopoDS_Iterator x(inner); x.More(); x.Next())
+            pool.push_back(TopoDS::Edge(x.Value()));
+          if (!ok_wires)
+            return no("a rim's offset edge missing");
+          std::vector<char> used(pool.size());
+          for (size_t s0 = 0; s0 < pool.size(); ++s0)
+          {
+            if (used[s0])
+              continue;
+            TopoDS_Wire lw;
+            bld.MakeWire(lw);
+            const TopoDS_Vertex start = TopExp::FirstVertex(pool[s0], true);
+            for (size_t at = s0;;)
+            {
+              used[at] = 1;
+              bld.Add(lw, pool[at]);
+              const TopoDS_Vertex end = TopExp::LastVertex(pool[at], true);
+              if (end.IsSame(start))
+                break;
+              size_t nx = pool.size();
+              for (size_t q = 0; q < pool.size(); ++q)
+                if (!used[q] && TopExp::FirstVertex(pool[q], true).IsSame(end))
+                {
+                  if (nx != pool.size())
+                    return no("a rim's loop beside another removed face forks");
+                  nx = q;
+                }
+              if (nx == pool.size())
+                return no("a rim's loop beside another removed face doesn't close");
+              at = nx;
+            }
+            lw.Closed(true);
+            TopoDS_Face rim;
+            bld.MakeFace(rim, surf, loc, BRep_Tool::Tolerance(ff));
+            bld.Add(rim, lw);
+            // (The offset edges' curves on the removed face's own surface, once for all its loops; a piece has its own.)
+            if (sf[(size_t)i].kind != GeomAbs_Plane && s0 == 0)
+            {
+              for (const TopoDS_Edge& x : seq)
+              {
+                const int k = edges.FindIndex(x);
+                if (!rr[(size_t)k] && !quad::add_pcurve(ex[(size_t)k], rim, TopoDS::Edge(edges(k).Oriented(TopAbs_FORWARD)), ff, false, 1e3 * tol))
+                  return no("an offset edge's curve on a removed face failed");
+              }
+              for (const SplitCorner& sp : splits)
+                if (!sp.rim && sp.wall == i && !bridge_curve(sp, rim, BRep_Tool::Surface(ff), ex[(size_t)sp.w1]))
+                  return no("a split corner's edge's curve on a removed face failed");
+            }
+            const TopoDS_Face r = TopoDS::Face(rim.Oriented(f.Orientation()));
+            bld.Add(shell, r);
+            h->AddModified(f, r);
+            if (sf[(size_t)i].kind == GeomAbs_Plane)
+              plane_rims.push_back(r);
+          }
+          continue;
+        }
         if (std::any_of(seq.begin(), seq.end(), [&](const TopoDS_Edge& x) { return rimt[(size_t)edges.FindIndex(x)] != 0; }))
         {
           // Lines of tangency on it: the walls there end in flat rims, and what is left of it is a skin at each run of

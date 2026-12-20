@@ -156,6 +156,32 @@ fn offset_and_slabs_agree() {
 
 /// QA3 case A: a Ø10 hole 3 mm from the front of a 12 mm plate, shelled
 /// 2.5 mm from the top: the hole's wall merges with the front wall.
+/// A box opened on two faces sharing an edge, 2 mm in (opening a box's top and front together): the walls' direct
+/// construction keeps that edge's pieces at its ends, from the box's corners to the side walls' offsets, the two rims
+/// meeting there; the cavity a box 36 x 28 x 18 mm, 10 faces (4 walls, their offsets, 2 rims).
+#[test]
+fn shell_box_opened_on_two_adjacent_faces() {
+    box_opened(&[DVec3::Z, -DVec3::Y], 36.0 * 28.0 * 18.0, 10);
+}
+
+/// A box opened on three faces at a corner (top, front and right), 2 mm in: the corner goes with the middle of its
+/// three edges; the cavity 38 x 28 x 18 mm, 9 faces (3 walls, their offsets, 3 L-shaped rims).
+#[test]
+fn shell_box_opened_on_three_faces_at_a_corner() {
+    box_opened(&[DVec3::Z, -DVec3::Y, DVec3::X], 38.0 * 28.0 * 18.0, 9);
+}
+
+fn box_opened(open: &[DVec3], cavity: f64, faces: usize) {
+    let b = bx([0.0, 0.0, 0.0], [40.0, 30.0, 20.0]);
+    let rm: Vec<Shape> = b.faces().into_iter().filter(|f| open.iter().any(|&n| f.normal_at_point(f.centroid().unwrap()).is_ok_and(|m| m.dot(n) > 1.0 - 1e-9))).collect();
+    assert_eq!(rm.len(), open.len());
+    for method in [ShellMethod::Quadrics, ShellMethod::Auto] {
+        let r = shell_solid(&b, &rm, 2.0, ShellSide::Inside, method).unwrap().shape;
+        assert!((vol(&b) - vol(&r) - cavity).abs() < 1e-6, "{method:?}: {} taken, {cavity} as live", vol(&b) - vol(&r));
+        assert_eq!(r.faces().len(), faces, "{method:?}");
+    }
+}
+
 /// A removed face with less than a wall's depth behind it still opens when another removed face does (shell corpus
 /// 1b21da33, live 49 faces, 18598.695 mm³): a 1 mm tray whose +y wall a 30° slope cuts down to a 0.577 mm step, the
 /// step and the slope removed, 1 mm in. Live's cavity runs on past the step's plane up to the slope: the lip between
