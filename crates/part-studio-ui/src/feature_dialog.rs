@@ -1058,6 +1058,15 @@ impl FeatureDialog {
         }
     }
 
+    /// Whether the field has the keyboard with less than its whole text selected: typed into (live2
+    /// hm1220-manip-ext-typeheld: "7" typed while the arrow is held, the caret after it).
+    pub fn field_typed_into(&self, path: &str, window: &Window, cx: &App) -> bool {
+        self.inputs.get(path).is_some_and(|st| {
+            let s = st.read(cx);
+            s.focus_handle(cx).is_focused(window) && s.selected_range().len() < s.value().len()
+        })
+    }
+
     /// Add a picked reference to the active selection field. Returns false if
     /// no field is active.
     pub fn add_pick(&mut self, r: Reference, cx: &mut Context<Self>) -> bool {

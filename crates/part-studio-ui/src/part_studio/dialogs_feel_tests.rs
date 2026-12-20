@@ -3442,6 +3442,44 @@ fn an_arrow_drag_writes_its_field_and_undoes_in_one_step(cx: &mut TestAppContext
     assert!(committed != before && undone == before && redone == committed, "Depth: before {before}, committed {committed}, undone {undone}, redone {redone}");
 }
 
+/// Live2 hm1220-manip-ext-typeheld: a value typed while the depth arrow is held replaces the dragged one, and the
+/// release leaves it as typed, the caret after it (not selected again).
+#[gpui::test]
+fn a_value_typed_during_an_arrow_drag_stays_as_typed_on_release(cx: &mut TestAppContext) {
+    let (window, view, dialog) = edit_extrude(cx, "dlg-arrow-typed");
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    draw(cx, window);
+    let vp = cx.update(|cx| view.read(cx).viewport.clone());
+    let (at, along) = cx
+        .update(|cx| {
+            let vp = vp.read(cx);
+            let &(a, b, _) = vp.manipulators.first()?;
+            let (pa, pb) = (vp.project(a)?, vp.project(b)?);
+            let mid = (pa + pb) * 0.5;
+            let o = vp.origin();
+            Some((gpui_kit::point(o.x + px(mid.x as f32), o.y + px(mid.y as f32)), (pb - pa).normalize_or_zero()))
+        })
+        .expect("the depth arrow");
+    let to = |d: f64| gpui_kit::point(at.x + px((along.x * d) as f32), at.y + px((along.y * d) as f32));
+    let held = Some(gpui_kit::MouseButton::Left);
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    vcx.simulate_event(gpui_kit::MouseMoveEvent { position: at, pressed_button: None, modifiers: Modifiers::default() });
+    vcx.simulate_event(gpui_kit::MouseDownEvent { button: gpui_kit::MouseButton::Left, position: at, modifiers: Modifiers::default(), click_count: 1, first_mouse: false });
+    vcx.simulate_event(gpui_kit::MouseMoveEvent { position: to(3.), pressed_button: held, modifiers: Modifiers::default() });
+    vcx.simulate_event(gpui_kit::MouseMoveEvent { position: to(20.), pressed_button: held, modifiers: Modifiers::default() });
+    draw(cx, window);
+    keys(cx, window, &["7"]);
+    draw(cx, window);
+    let typed = cx.update(|cx| dialog.read(cx).input_text("depth", cx)).map(|t| t.0);
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_event(gpui_kit::MouseUpEvent { button: gpui_kit::MouseButton::Left, position: to(20.), modifiers: Modifiers::default(), click_count: 1 });
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    draw(cx, window);
+    let released = cx.update(|cx| dialog.read(cx).input_text("depth", cx)).map(|t| t.0);
+    let sel = dialog.update(cx, |d, cx| d.field_selection("depth", cx));
+    assert_eq!(typed.as_deref(), Some("7"), "typed while held");
+    assert_eq!((released.as_deref(), sel), (Some("7"), Some(1..1)), "after the release: the typed value, the caret after it");
+}
+
 /// Live manip-drag-1125 part 3 (Move face › Rotate about the block's front top edge, 0 deg): the ring's drag does
 /// nothing through 2.83 px, then turns the face in 5° snaps with the free angles between shown to 7 decimals, in the
 /// focused Rotation angle field with its whole text selected; Ctrl+Z in the dialog changes nothing; ✓ commits the angle

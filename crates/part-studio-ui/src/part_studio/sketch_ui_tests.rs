@@ -12223,6 +12223,35 @@ fn a_click_on_a_used_line_selects_the_used_curve(cx: &mut TestAppContext) {
     assert_eq!(picked(cx), (1, 1, vec![]), "the model edge lit under it");
 }
 
+/// Live2 hm1219-sktools3-use s70 (sketch-tools-1123 use-3-click-used-again): in Use, a click on a used line's middle,
+/// where its own glyph sits, isn't taken by the glyph: Use makes a point at the edge's middle.
+#[gpui::test]
+fn use_on_a_used_lines_middle_makes_a_point_through_its_glyph(cx: &mut TestAppContext) {
+    let (window, view, _, edge_pick, a, b) = sketch_on_top_face(cx, "use-through-ring", Tool::Use);
+    let c = block_centre(cx, &view);
+    let p = on_screen(cx, &view, c);
+    click(cx, window, &view, (p.x, p.y));
+    draw(cx, window);
+    let count = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.entities().count());
+    let before = count(cx);
+    let m = on_screen(cx, &view, (a + b) * 0.5);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        let vp = v.viewport.clone();
+        vp.update(cx, |vp, _| vp.place_pointer(m));
+        v.on_viewport_event(&vp, &ViewportEvent::PointerMove { position: m, modifiers: Modifiers::default() }, w, cx);
+        v.on_viewport_event(&vp, &ViewportEvent::Hover(Some(edge_pick)), w, cx);
+    }))
+    .unwrap();
+    draw(cx, window);
+    click(cx, window, &view, (m.x, m.y));
+    let (after, glyph) = cx.update(|cx| {
+        let v = view.read(cx);
+        (v.sketch_data(cx).unwrap().sketch.entities().count(), v.sketch.as_ref().unwrap().selected_constraints.clone())
+    });
+    assert!(glyph.is_empty(), "the glyph took the press: {glyph:?}");
+    assert!(after > before, "Use made nothing: {before} -> {after}");
+}
+
 /// qa FLOW-USE-OWN-FACE-REFUSED (flow 58-encl-lip): in a sketch on a filleted, shelled box's rim, Use on the rim uses its
 /// outer loop (4 lines, 4 arcs).
 #[gpui::test]
@@ -12325,8 +12354,8 @@ fn use_at(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartSt
 }
 
 /// Live sketch-tools-1123 use-convert (qa SKT-USE-HOVER use-3-hover-used-edge): hovering an already-used edge's middle
-/// lights its use glyph (light orange 11 x 11), not the edge; a click there uses the edge again (a second, coincident
-/// use).
+/// lights its use glyph (light orange 11 x 11), not the edge; a click there uses the edge's middle, a point (live2
+/// hm1219-sktools3-use s70).
 #[gpui::test]
 fn use_over_a_used_edges_glyph_lights_the_glyph_not_the_edge(cx: &mut TestAppContext) {
     let (window, view, _edge, pick, a, b) = sketch_on_top_face(cx, "use-used-edge-glyph", Tool::Use);
@@ -12369,8 +12398,10 @@ fn use_over_a_used_edges_glyph_lights_the_glyph_not_the_edge(cx: &mut TestAppCon
         let ed = v.sketch.as_ref().unwrap();
         (ed.hover_constraint.and_then(crate::sketch_mode::use_glyph_entity).is_some(), v.hover.is_some())
     });
+    let points = |cx: &mut TestAppContext| view.read_with(cx, |v, cx| v.sketch_data(cx).map_or(0, |d| d.sketch.entities().filter(|e| e.external && e.kind() == noshape_sketch::EntityKind::Point).count()));
+    let ends = points(cx);
     press(cx, mid);
-    assert_eq!((first, lit, used(cx)), (1, (true, false), 2), "(lines used by the first click, (its glyph lit, the edge lit) back on its middle, after a second click)");
+    assert_eq!((first, lit, used(cx), points(cx) - ends), (1, (true, false), 1, 1), "(lines used by the first click, (its glyph lit, the edge lit) back on its middle, lines and points used by a second click)");
 }
 
 /// Lead P0 SKETCH-USED-CURVES-NOT-SELECTABLE (qa sketch-used-*, live s80: SKETCH_ENTITY): in a sketch on the block's top

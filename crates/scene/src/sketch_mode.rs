@@ -9655,6 +9655,19 @@ impl SketchEditor {
             }
             m + n * px * 16.0
         };
+        // A length value written upright beside a segment's middle, on its left (or away from `away`): the text's box
+        // (13 px, ~10 px of ink) keeps 16.5 px from the segment (live2 hm1220-sk3r-label: centre 21.5 px off a level line,
+        // 31 at 26.6 deg, 36 at 90; a153, am26 likewise).
+        let beside_text = |a: DVec2, b: DVec2, away: Option<DVec2>, text: &str| -> DVec2 {
+            let m = (a + b) * 0.5;
+            let mut n = (b - a).try_normalize().unwrap_or(DVec2::X).perp();
+            if let Some(o) = away
+                && n.dot(m - o) < 0.0
+            {
+                n = -n;
+            }
+            m + n * px * (16.5 + preview_text_width_px(text) * 0.5 * n.x.abs() + 5.0 * n.y.abs())
+        };
         let valid = |v: f64| v > px * 0.5;
         let mut out = Vec::new();
         match self.tool {
@@ -9672,14 +9685,16 @@ impl SketchEditor {
                 if let Some(a) = self.anchor_pos(&data.sketch)
                     && valid((c - a).length())
                 {
-                    out.push((beside(a, c, None), len((c - a).length())));
+                    let text = len((c - a).length());
+                    out.push((beside_text(a, c, None, &text), text));
                 }
             }
             Tool::MidpointLine => {
                 if let Some(m) = anchors.first()
                     && valid((c - *m).length())
                 {
-                    out.push((beside(*m * 2.0 - c, c, None), len((c - *m).length() * 2.0)));
+                    let text = len((c - *m).length() * 2.0);
+                    out.push((beside_text(*m * 2.0 - c, c, None, &text), text));
                 }
             }
             Tool::CornerRect | Tool::CenterRect => {
@@ -9700,11 +9715,15 @@ impl SketchEditor {
                 }
             }
             Tool::AlignedRect => match anchors.len() {
-                1 if valid((c - anchors[0]).length()) => out.push((beside(anchors[0], c, None), len((c - anchors[0]).length()))),
+                1 if valid((c - anchors[0]).length()) => {
+                    let text = len((c - anchors[0]).length());
+                    out.push((beside_text(anchors[0], c, None, &text), text));
+                }
                 // The edge's length stays while the pointer rests on its end (live2 hm1219-sktools3-arect click-b).
                 2 if self.rests_on(anchors[1], c) => {
                     if valid((anchors[1] - anchors[0]).length()) {
-                        out.push((beside(anchors[0], anchors[1], None), len((anchors[1] - anchors[0]).length())));
+                        let text = len((anchors[1] - anchors[0]).length());
+                        out.push((beside_text(anchors[0], anchors[1], None, &text), text));
                     }
                 }
                 // The edge's length stays, outside, beside the height (live2 hm1219-sktools3-arect ptr-w-15-20, ptr-w-10-25).
@@ -9714,7 +9733,8 @@ impl SketchEditor {
                     let h = (c - a).dot(n);
                     let mid = (a + b) * 0.5 + n * h * 0.5;
                     if valid((b - a).length()) {
-                        out.push((beside(a, b, Some(mid)), len((b - a).length())));
+                        let text = len((b - a).length());
+                        out.push((beside_text(a, b, Some(mid), &text), text));
                     }
                     if valid(h.abs()) {
                         out.push((beside(b, b + n * h, Some(mid)), len(h.abs())));
@@ -9776,16 +9796,20 @@ impl SketchEditor {
                     out.push((anchors[0] + u.perp() * minor * 0.5, dia(minor.abs() * 2.0)));
                 }
             }
-            Tool::CenterArc | Tool::EllipticalArc if anchors.len() == 1 => {
-                let r = (c - anchors[0]).length();
+            // The R value stays where the start click left it while the arc sweeps (live2 hm1220-sk3r-cparc).
+            Tool::CenterArc if !anchors.is_empty() => {
+                let tip = anchors.get(1).copied().unwrap_or(c);
+                let r = (tip - anchors[0]).length();
                 if valid(r) {
-                    let text = if self.tool == Tool::CenterArc { rad(r) } else { dia(r * 2.0) };
-                    out.push((beside(anchors[0], c, None), text));
+                    let text = rad(r);
+                    out.push((arc_radius_readout_at(anchors[0], tip, preview_text_width_px(&text), px), text));
                 }
             }
-            Tool::CenterArc if anchors.len() == 2 => {
-                let r = (anchors[1] - anchors[0]).length();
-                out.push((anchors[0] + (c - anchors[0]).normalize_or_zero() * (r + px * 18.0), rad(r)));
+            Tool::EllipticalArc if anchors.len() == 1 => {
+                let r = (c - anchors[0]).length();
+                if valid(r) {
+                    out.push((beside(anchors[0], c, None), dia(r * 2.0)));
+                }
             }
             Tool::EllipticalArc if anchors.len() == 2 => {
                 let major = anchors[1] - anchors[0];
@@ -12120,6 +12144,32 @@ fn circle_readout_at(a: DVec2, tip: DVec2, w: f64, px: f64) -> DVec2 {
     } else {
         a + DVec2::new(0.0, -d.y.signum() * (r + px * 22.0))
     }
+}
+
+/// Where a centre point arc's R value sits (live2 hm1220-sk3r-cparc, cparc2): on the radius's middle unless the
+/// pointer's arrow (12 x 19 px down-right of the tip) comes within 20 px of it (live's cases bound that to 7-23 px);
+/// then outside the circle, away from the pointer: across the centre (text 15 px from the circle) for a mostly
+/// horizontal radius, else below (above) it (text top 16 px from the circle).
+fn arc_radius_readout_at(a: DVec2, tip: DVec2, w: f64, px: f64) -> DVec2 {
+    let d = tip - a;
+    let r = d.length();
+    let mid = a + d * 0.5;
+    // The label's box relative to the pointer, in screen px (y down).
+    let (cx, cy) = ((mid.x - tip.x) / px, (tip.y - mid.y) / px);
+    let pad = 20.0;
+    let clear = cx + w * 0.5 + pad < 0.0 || cx - w * 0.5 - pad > 12.0 || cy + 5.0 + pad < 0.0 || cy - 5.0 - pad > 19.0;
+    if clear {
+        mid
+    } else if d.x.abs() > d.y.abs() {
+        a + DVec2::new(-d.x.signum() * (r + px * (15.0 + w * 0.5)), 0.0)
+    } else {
+        a + DVec2::new(0.0, -d.y.signum() * (r + px * 21.0))
+    }
+}
+
+/// The ink width of a value written while drawing (13 px, digits ~7 px: live2 hm1220-sk3r-label h0, "20.087" 42 px).
+pub fn preview_text_width_px(text: &str) -> f64 {
+    text.chars().count() as f64 * 7.0
 }
 
 /// Screen width of a dimension value at 14 px (Roboto, digits ~7.6 px).
@@ -18507,6 +18557,62 @@ mod tests {
         assert!(d.external_refs.is_empty());
         assert!(!d.sketch.entity(line).unwrap().external, "unlinked: regular sketch geometry");
         assert!(ed.constraint_glyphs(&d).iter().all(|g| g.icon != "use"));
+    }
+
+    #[test]
+    fn a_centre_arcs_radius_value_sits_on_the_radius_unless_the_pointer_crowds_it() {
+        // Live2 hm1220-sk3r-cparc / cparc2 at 5.625 px/mm, centre at (20, 0) mm: (pointer, where the R value's middle
+        // is, px from the centre, y up).
+        let wpp = 0.001 / 5.625;
+        let u = UnitPrefs::default();
+        let at = |deg: f64, r_mm: f64| {
+            let (mut ed, mut d) = editor(Tool::CenterArc);
+            ed.world_per_px = wpp;
+            click(&mut ed, &mut d, v(0.02, 0.0));
+            let a = deg.to_radians();
+            ed.pointer_move(&mut d, v(0.02 + r_mm * 1e-3 * a.cos(), r_mm * 1e-3 * a.sin()), true, false);
+            let (p, text) = ed.preview_values(&d, &u).into_iter().next().expect("an R value");
+            ((p - v(0.02, 0.0)) / wpp, preview_text_width_px(&text), ed, d)
+        };
+        let near = |p: DVec2, q: DVec2, what: &str| assert!((p - q).length() < 1.5, "{what}: {p:?}, live {q:?}");
+        // r 112.5 px at 0 deg and r 56 px pointing down: on the radius's middle.
+        near(at(0.0, 20.0).0, DVec2::new(56.25, 0.0), "r20-0");
+        near(at(270.0, 10.0).0, DVec2::new(0.0, -28.125), "r10-270");
+        // r 56 px elsewhere: outside, away from the pointer (text 15 px across the circle, or its top 16 px below).
+        let (p, w, ..) = at(0.0, 10.0);
+        near(p, DVec2::new(-(56.25 + 15.0 + w * 0.5), 0.0), "r10-0");
+        let (p, w, ..) = at(180.0, 10.0);
+        near(p, DVec2::new(56.25 + 15.0 + w * 0.5, 0.0), "r10-180");
+        near(at(90.0, 10.0).0, DVec2::new(0.0, -(56.25 + 21.0)), "r10-90");
+        near(at(45.0, 10.0).0, DVec2::new(0.0, -(56.25 + 21.0)), "r10-45");
+        // At the start click it stays put while the arc sweeps.
+        let (before, _, mut ed, mut d) = at(90.0, 10.0);
+        click(&mut ed, &mut d, v(0.02, 0.01));
+        ed.pointer_move(&mut d, v(0.01, 0.0), true, false);
+        let swept = (ed.preview_values(&d, &u)[0].0 - v(0.02, 0.0)) / wpp;
+        near(swept, before, "sw180 after a start at 90 deg");
+    }
+
+    #[test]
+    fn a_lines_length_keeps_its_box_16_px_from_the_line_on_its_left() {
+        // Live2 hm1220-sk3r-label: the upright text's box keeps ~16.5 px from the line, so its middle is 21.5 px above a
+        // level line drawn rightwards and half its width further off a steep one.
+        let wpp = 0.001 / 5.625;
+        let u = UnitPrefs::default();
+        let off = |tool: Tool, to: DVec2| {
+            let (mut ed, mut d) = editor(tool);
+            ed.world_per_px = wpp;
+            click(&mut ed, &mut d, v(0.0, 0.0));
+            ed.pointer_move(&mut d, to, true, false);
+            let (p, text) = ed.preview_values(&d, &u).into_iter().next().expect("a length");
+            ((p - to * 0.5) / wpp, preview_text_width_px(&text))
+        };
+        let (p, _) = off(Tool::Line, v(0.02, 0.0));
+        assert!((p - DVec2::new(0.0, 21.5)).length() < 0.5, "level: {p}");
+        let (p, w) = off(Tool::Line, v(0.0, 0.02));
+        assert!((p - DVec2::new(-(16.5 + w * 0.5), 0.0)).length() < 0.5, "drawn up: left of it, {p}");
+        let (p, _) = off(Tool::AlignedRect, v(0.02, 0.0));
+        assert!((p - DVec2::new(0.0, 21.5)).length() < 0.5, "an aligned rectangle's base: {p}");
     }
 
     #[test]

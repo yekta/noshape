@@ -933,7 +933,10 @@ impl PartStudioView {
                     ((len.abs() / step).round() * step).max(step)
                 };
                 let q = Quantity::new(len, Dim::LENGTH);
-                let text = if fillet { noshape_units::format_quantity_with(q, &units, 5) } else { noshape_units::format_quantity(q, &units) };
+                // Unrounded values show 5 decimals: a fillet's, and any arrow's with Shift (live2 hm1220-manip-mf-shift:
+                // Move face 12.94911 mm).
+                let free = fillet || window.modifiers().shift;
+                let text = if free { noshape_units::format_quantity_with(q, &units, 5) } else { noshape_units::format_quantity(q, &units) };
                 if let Some(e) = &self.edit {
                     e.dialog.update(cx, |dlg, cx| {
                         if flip && let Some(f) = a.flip {
@@ -1006,11 +1009,13 @@ fn focuses_its_field(param: &str) -> bool {
 }
 
 impl PartStudioView {
-    /// End of a manipulator drag: Onshape leaves the value selected in its field.
+    /// End of a manipulator drag: Onshape leaves the value selected in its field, or a value typed during the drag as
+    /// typed (live2 hm1220-manip-ext-typeheld released: "7", the caret after it).
     fn end_manip_drag(&mut self, param: &str, window: &mut Window, cx: &mut Context<Self>) -> bool {
         let Some(d) = self.manip_drag.take() else { return false };
         if let Some(e) = &self.edit
             && focuses_its_field(param)
+            && !e.dialog.read(cx).field_typed_into(param, window, cx)
         {
             e.dialog.update(cx, |dlg, cx| dlg.focus_field_selected(param, window, cx));
         }

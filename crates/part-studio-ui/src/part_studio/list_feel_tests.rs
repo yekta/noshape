@@ -1200,6 +1200,46 @@ fn rows() -> Vec<Row> {
             let released = (l.rolled_to(cx), cx.update(|cx| l.view.read(cx).undo_redo_state(cx).0));
             expect((held, released), ((Some("Extrude 3".to_string()), false), (Some("Sketch 2".to_string()), true)), "((rolled to, Undo on) held, released)")
         } },
+        Row { id: "rollback bar / released over the graphics drops at its last line", live: "held at Extrude 2's top, moved out over the graphics and released there: the bar drops at that line (live2 hm1220-flist-rbesc heldcanvas)", gap: false, check: |l, cx| {
+            let (from, to) = (l.at(cx, "rollback"), l.at_y(cx, "feature:Extrude 2", 6.));
+            l.drag(cx, from, to, false);
+            let out = point(to.x + px(700.), to.y);
+            for k in 1..=10 {
+                l.event(cx, MouseMoveEvent { position: point(to.x + px(70. * k as f32), to.y), pressed_button: Some(MouseButton::Left), modifiers: NONE });
+                draw(cx, l.window);
+            }
+            l.release(cx, out);
+            wait_until(cx, l.window, |cx| !l.view.read(cx).ui_busy());
+            expect(l.rolled_to(cx), Some("Sketch 2".to_string()), "rolled to")
+        } },
+        Row { id: "row menu / a selected rolled-back row offers Clear selection", live: "rolled to Sketch 2, Extrude 2's row clicked (selects it) and right-clicked: Rename | Add selection to folder… | Suppress, Dynamic suppression | Clear selection | Roll to here, Roll to end | Delete (live2 hm1220-flist-rbdbl s42; Add comment: cloud)", gap: false, check: |l, cx| {
+            let (from, to) = (l.at(cx, "rollback"), l.at_y(cx, "feature:Extrude 2", 6.));
+            l.drag(cx, from, to, true);
+            l.click(cx, "feature:Extrude 2", NONE);
+            l.right_click(cx, "feature:Extrude 2");
+            let menu = l.menu(cx);
+            l.keys(cx, "escape");
+            expect(menu, names(&["Rename", "Add selection to folder…", "Suppress", "Dynamic suppression", "Clear selection", "Roll to here", "Roll to end", "Delete"]), "menu")
+        } },
+        Row { id: "row menu / a suppressed sketch counts as shown", live: "Sketch 1 hidden, Sketch 2 suppressed (not hidden), Extrude 1 selected, Sketch 2's row Ctrl+clicked: Hide other sketches, Hide all sketches, no Show all sketches (live2 hm1220-flist-multisel s41)", gap: false, check: |l, cx| {
+            cx.update(|cx| {
+                let (doc, tab) = { let v = l.view.read(cx); (v.doc.clone(), v.tab) };
+                doc.update(cx, |d, cx| d.edit_studio(tab, "Suppress", cx, |ps| {
+                    for f in ps.features.iter_mut().filter(|f| f.name == "Sketch 1" || f.name == "Sketch 2") {
+                        f.hidden = f.name == "Sketch 1";
+                        f.suppressed = f.name == "Sketch 2";
+                    }
+                }));
+            });
+            wait_until(cx, l.window, |cx| !l.view.read(cx).ui_busy());
+            draw(cx, l.window);
+            l.click(cx, "feature:Extrude 1", NONE);
+            l.click(cx, "feature:Sketch 2", Modifiers { control: true, ..Default::default() });
+            let menu = l.menu(cx);
+            l.keys(cx, "escape");
+            let has = |n: &str| menu.iter().any(|m| m == n);
+            expect((has("Hide other sketches"), has("Hide all sketches"), has("Show all sketches")), (true, true, false), &format!("{menu:?}"))
+        } },
         Row { id: "rollback bar / Esc while held cancels the drag", live: "the bar held below Sketch 1, Esc, then released: nothing rolls, Undo stays off (live hist25-rb-escape-held)", gap: false, check: |l, cx| {
             let (from, to) = (l.at(cx, "rollback"), l.at_y(cx, "feature:Extrude 1", 6.));
             l.drag(cx, from, to, false);

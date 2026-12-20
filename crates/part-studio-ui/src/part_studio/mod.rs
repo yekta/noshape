@@ -6708,8 +6708,12 @@ impl PartStudioView {
             // A hidden sketch selected before the menu is drawn, as a shown one (live fl364-row-ctrl-two); one only
             // Ctrl+clicked isn't (ms416-ctrl-toggle s17: Show all sketches).
             let drawn = sketches.iter().any(|f| this.selected_features.contains(f));
+            // A suppressed sketch not hidden counts as shown (live2 hm1220-flist-multisel s41: Hide other / all sketches).
+            let suppressed_shown = this.studio(cx).is_some_and(|st| {
+                st.features.iter().any(|f| sketches.contains(&f.id) && f.suppressed && !this.feature_hidden(f))
+            });
             (
-                this.display.sketches.iter().any(|s| sketches.contains(&s.feature) && !s.hidden),
+                suppressed_shown || this.display.sketches.iter().any(|s| sketches.contains(&s.feature) && !s.hidden),
                 drawn && this.display.sketches.iter().any(|s| !sketches.contains(&s.feature)),
                 this.display.sketches.iter().any(|s| !sketches.contains(&s.feature) && s.hidden),
                 others.iter().any(|f| this.display.planes.iter().any(|p| p.reference == Reference::FeaturePlane(*f))),
@@ -8238,10 +8242,14 @@ impl PartStudioView {
                 // A sketch entity selected behind a suppressed row (live used22-break-open s66): Zoom to selection,
                 // Clear selection, and its sketch's Edit sketch appearance… after the rolls.
                 let behind = suppressed.then(|| view.read(cx).selection.iter().find_map(|r| match r { Reference::SketchEntity { sketch, .. } => Some(*sketch), _ => None })).flatten();
-                if behind.is_some() {
+                // Anything else selected: Clear selection alone (live2 hm1220-flist-rbdbl s42, the rolled-back row selected).
+                let selected = !view.read(cx).selection.is_empty() || !view.read(cx).selected_features.is_empty();
+                if behind.is_some() || selected {
+                    m = m.separator();
+                    if behind.is_some() {
+                        m = m.item(item("Zoom to selection", Box::new(|this, _, cx| this.zoom_to_selection(cx))));
+                    }
                     m = m
-                        .separator()
-                        .item(item("Zoom to selection", Box::new(|this, _, cx| this.zoom_to_selection(cx))))
                         .item(item("Clear selection", Box::new(|this, _, cx| {
                             this.selection.clear();
                             this.selected_features.clear();
@@ -9813,6 +9821,15 @@ impl Render for PartStudioView {
                                 cx.notify();
                             }))
                             .on_drop(cx.listener(|_, _: &crate::feature_dialog::DialogMove, _, cx| behaviors::save_feature_dialog_pos(cx)))
+                            // The rollback bar released over the graphics drops at the last line it showed (live2
+                            // hm1220-flist-rbesc heldcanvas: after Fillet 1); none shown, it stays.
+                            .on_drop(cx.listener(|this, _: &RollbackDrag, _, cx| match this.ui.feature_drop.take() {
+                                Some((r, after)) => {
+                                    this.ui.rollback_drop_row = None;
+                                    this.drop_rollback(Some(r + after as usize), cx);
+                                }
+                                None => this.ui.rollback_held.set(false),
+                            }))
                             .child(self.viewport.clone())
                             // Under the dialogs and the list toggle, as live.
                             .when(!self.ui.list_collapsed, |d| d.child(crate::ui::left_splitter()))

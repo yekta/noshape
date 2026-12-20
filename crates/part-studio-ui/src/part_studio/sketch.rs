@@ -2403,7 +2403,6 @@ impl PartStudioView {
                     // beats a sketch region behind it (qa sketch-used-*: a hole's rim clicked in iso, Sketch 1's circle
                     // region lit through the hole: "That geometry can't be used"), not a lit face (a shelled box's
                     // 7 px rim uses its loop, qa FLOW-USE-OWN-FACE-REFUSED).
-                    let on_glyph = self.sketch.as_ref().and_then(|s| s.hover_constraint).is_some_and(|c| crate::sketch_mode::use_glyph_entity(c).is_some());
                     if matches!(self.hover, None | Some(Reference::SketchRegion { .. })) {
                         if let Some(edge) = self.model_edge_at(*position, cx) {
                             self.hover = Some(edge);
@@ -2412,10 +2411,9 @@ impl PartStudioView {
                         }
                     }
                     // Live (skasm use-mid-1128): within ~11.5 px of an edge's midpoint Use makes a point there, though
-                    // only the edge lights (a line 11.4 px off: the point, 11.7 px: the line; an arc 24.8 px: the arc).
-                    // A used edge's lit glyph uses the edge again (sketch-tools-1123).
-                    if !on_glyph
-                        && let Some(edge @ Reference::Edge(_)) = self.hover.clone()
+                    // only the edge lights (a line 11.4 px off: the point, 11.7 px: the line; an arc 24.8 px: the arc). So
+                    // does a used edge's lit glyph on its middle (live2 hm1219-sktools3-use s70: a used point).
+                    if let Some(edge @ Reference::Edge(_)) = self.hover.clone()
                         && let Some(m) = self.edge_midpoint(&edge).and_then(|m| vp.read(cx).project(m))
                         && m.distance(pointer_pixel_point(vp.read(cx).pointer_position())) <= USE_MIDPOINT_REACH_PX
                     {
@@ -2882,20 +2880,22 @@ impl PartStudioView {
         ]
     }
 
-    /// The line being drawn's length, lying in the sketch plane along the line, beside its middle: small light blue text
-    /// (live hover-matrix-1121 sk/inference-horiz-to-point-at, inference-vertical-at; a slant in iso).
+    /// The line being drawn's length, lying in the sketch plane beside its middle: small light blue text running along
+    /// the screen's left to right as the plane allows (live2 hm1220-sk3r-label: upright at every line angle when the plane
+    /// faces the screen; a slant in iso, live hover-matrix-1121 sk/inference-horiz-to-point-at).
     fn preview_length_in_plane(&self, ed: &SketchEditor, data: &SketchData, units: &noshape_units::UnitPrefs, cx: &App) -> Option<Instance> {
         use noshape_model::drawing::font;
         use noshape_model::drawing::sheet::{Anchor, Text2};
-        let dir = ed.preview_value_direction(data)?;
+        ed.preview_value_direction(data)?;
         let (pos, text) = ed.preview_values(data, units).into_iter().next()?;
         let frame = ed.frame;
         let cam = &self.viewport.read(cx).camera;
         // Read from the side the camera is on, left to right on screen.
         let n = if frame.normal.dot(-cam.forward()) >= 0.0 { frame.normal } else { -frame.normal };
-        let mut u = (frame.x * dir.x + frame.y * dir.y).normalize_or_zero();
-        if u.dot(cam.right()) < 0.0 {
-            u = -u;
+        let right = cam.right();
+        let mut u = (right - n * right.dot(n)).normalize_or_zero();
+        if u == glam::DVec3::ZERO {
+            u = frame.x;
         }
         let v = n.cross(u);
         let wpp = ed.world_per_px;
@@ -7138,7 +7138,9 @@ impl PartStudioView {
                         // ev1214-probe-dim-cutoff-showcons-t1: Show constraints on, placed 35 px off the line, 5 px under its tile).
                         let placing = this.sketch.as_ref().is_some_and(|ed| ed.placing_dimension());
                         let lit = (this.ui.glyph_tile == Some(cid) && !on_label) || (!placing && this.sketch.as_ref().is_some_and(|ed| ed.hover_constraint == Some(cid)));
-                        if this.ui.glyph_yielded == Some(cid) || !lit {
+                        // In Use a used curve's own glyph leaves the press to Use (live2 hm1219-sktools3-use s70).
+                        let use_ring = ring && this.sketch.as_ref().is_some_and(|ed| ed.tool == Tool::Use);
+                        if this.ui.glyph_yielded == Some(cid) || !lit || use_ring {
                             return;
                         }
                         if let Some(ed) = &mut this.sketch {
