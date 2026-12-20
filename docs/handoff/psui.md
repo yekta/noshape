@@ -33,20 +33,21 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-20 08:05 UTC
-Landed 12-20: window-box click 4c1d49e1db, rho panel + transform box cbb70e6229, arc3 5ac1a93cfe, ellipse 35bb0e16e2,
-s411 078f8726d5, boxplane 21f03ae4e0, boxhist e10b033831 + e42c473fd9 (older: see git log).
-SCORE LINE window box (lead 07:0x, replaces the boxhist ruling): the first click on a selected item after a +-30 px window
-box keeps it (14/20 takes; 10/10 outside step 171); an empty click clears. Expected misses: boxhist n0 t1/t2, n1 t1/t2,
-n2 t1, p7 t2 (step 171 is 4/10 in live with identical steps and timings). pointpick 1-vs-2 empty clicks: t2 2-click CLEAR
-expected miss (lead 02:2x).
-glyph2: main before 4c1d49e1db diverged at s431 (as qa); replay with it on vibex9 to confirm s431-s489.
-Replays: run.py directly on vibex9 (ssh, Xvfb :393, ~/agents/psui-sk/target/release/noshape); uip-some.sh via rb.sh gave
-"no recording" at step 45 today.
-ZOOM-REACH (live2 b3604dc0): all reaches fixed px; ours too. Point reach circle (~8.7 px) is skasm's; our hover shares
-point_square_px, so check hover shots after skasm's change.
-OPEN: XF-BOX placement asked of live2 (REQUESTS 05:43): live's box level with the pointer, 56 px above the arrow, after a
-drag from the centre; ours = pointer + (72, 48 down) (sk2-1121). Fix from that capture.
+## STATE 2026-12-20 09:15 UTC
+Landed 12-20: window-box click 4c1d49e1db, rho panel + transform box cbb70e6229, arc3 5ac1a93cfe, ellipse 35bb0e16e2.
+Queued: psui-xf 80e3c1c6 (XF-BOX, live2 hm1220-xfbox a-e: distance boxes at anchor + (139.5, 56) px for X, (-75.5, 115)
+for Y, during and after the drag; rotate box after its drag 181 px out at 18 deg + |turn|/2 on the side it turned).
+Landing: psui-gd (land-gd.log): after a moved constraint glyph drag the next click on something selected keeps it
+(glyph2 s425 is a glyph drag in ours and live, not a box; live keeps Front at s431). Rereplay glyph2 once on main.
+SCORE LINE window box (lead 07:0x): first click on a selected item after a +-30 px window box (or a glyph drag) keeps
+it; an empty click clears. Expected misses: boxhist n0 t1/t2, n1 t1/t2, n2 t1, p7 t2 (step 171 is 4/10 in live).
+Replays: run.py directly on vibex9 (ssh; Xvfb :393; ~/agents/psui-sk/target/release/noshape; NOSHAPE_UIP_LOGS=1
+NOSHAPE_UIP_DUMP=1 for per-step dumps in <out>/<name>.json.stderr). uip-some.sh via rb.sh gave "no recording" today.
+BLUE-FRAME (lead 09:1x: match it): Onshape's canvas outline, 2 px (182,223,246), +-151.7 x +-85.6 mm round the Origin at
+fit, model-fixed, from sketch open to OK (hm1220-blueframe). Size rule asked of live2 (REQUESTS 09:1x); then build it.
+live2 09:0x hover: a point lights and wakes on any pointer event on it (no rest); woken stays at 66-140 px
+(hm1220-wakekeep, centrepass): compare with our POINT_AT_START_REST 250 ms / START_WOKE_KEEP_PX 67.
+ZOOM-REACH: ours fixed px too; point reach circle is skasm's; our hover shares point_square_px (check after skasm).
 sktools3 shots: compare `cd <worktree>; python3 /root/psui-scratch/sktcmp.py tests/ui-parity/hm1219-sktools3-<case>--t1.json
 /root/live2-scratch/l24/ev/shots /root/psui-scratch/sk3s/<case> [filter]`; all 9 cases in /root/psui-scratch/sk3cmp-all.txt.
 Row tools: rows.py <base> <shot> x0 y0 x1 y1 step (changed-px runs per row, live coords), fitc.py (circle fit), amap.py
@@ -65,5 +66,5 @@ Open rows: picked-line core blend (live's Extend band shows the line faintly in 
 colours (live core (208,176,144), ours flat (240,192,128)); fillet corner reach 7-10 px; S4 held-start / released-back;
 S5 band width (needs a capture). Compare scripts sktcmp.py / hovcmp.py.
 hovcomb-ps s262 a live seed gap. emptyq5 (low): /root/qa-scratch/suites/emptyq5-psui.txt.
-Worktrees: psui-sk (replay-only, main 5ac1a93cfe + window-box sketch_mode.rs), psui-rr, psui-handoff.
+Worktrees: psui-xf (queued), psui-gd (landing), psui-sk (replay-only), psui-rr, psui-handoff.
 Then: parx 3-app repro, escdist-t2 s23, hm1218-qprobe, tdel-dt-n1, nout, rr12 rev591 s77.
