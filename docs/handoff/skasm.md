@@ -1,21 +1,26 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-20 19:19 UTC. Read docs/DECISIONS.md
+Updated 2026-12-20 21:30 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 12-20 19:19 UTC (newest)
-- QUEUED 42304f81 (wake 69b9f5779a + replay clock 42304f81). rp148 (71 takes, 17:36 build): no new diff vs rp142b;
-  ev1213 first-line-2-below matches (rp148, rp150): it was the wall-clock wake under load, not a main regression.
-- SNAPK2 ec67db0760 on agent/skasm-chain (stacked on the queue): `apply_external_snap` vertex_over_point ranks before
-  reach entry (a model corner beats a line end a jump reached first; a held point stays). T1
-  a_jump_in_takes_a_model_vertex_before_a_nearer_line_start_the_move_reached_first; scene 534 pass.
-  rp151 = before-fix snapk2o c2-c7 (staged in vibex9 ~/agents/skasm-keep/snapk2o) + snapk2 a/b. Local chain
-  bz9inm5wi (~/tmp/skasm/chain152.sh) builds the fix and starts rp152: snapk2o + snapk2 a/b + snapprio t1 (timeout
-  5000) + unwake plain/shift/undo t1. LEAD: land only when the crowded-snap takes still match: snapprio k3/k4/k5
-  (s302, s559, s647, s649) and snapA (unwake; plain/shift already differ at s46 on base, undo matched).
-- POINT-ON-CIRCLE queued for live2 after ROUND-VALUE (10 deg sweep + 4 angles at a 2nd zoom) -> then hooksnap.
+### STATE 12-20 21:30 UTC (newest)
+- QUEUED 42304f81 (wake 69b9f5779a + replay clock): rp148 no new diff vs base; ev1213 first-line-2-below matches
+  (was the wall-clock wake under load).
+- SNAPK2 on agent/skasm-chain: ec67db0760 (vertex_over_point: rank before reach entry; T1 a_jump_in_takes_a_model_
+  vertex_...) + UNCOMMITTED part-studio-ui sketch.rs plane_vertex_snap: reach measured from the pointer's PIXEL
+  CENTRE (snapk2-a s281: corner 7.5 px under the pixel point / 6.5 under the centre, live lit it; our app sent no
+  vertex on the jump, so the line end lit and held -> s297). rp152/153: snapk2o c2-c7 match (all failed before);
+  snapk2 a/b s297 and snapprio s574 (c2 corner 7.8 px over -> live MIDPOINT, ours COINCIDENT) still differed
+  before the pixel-centre change. rp155 (local chain b311x1g4q, ~/tmp/skasm/chain155.sh): part-studio-ui sketch
+  tests, build, 31 takes (snapk2 a/b, snapprio620 = steps 0-619 in vibex9 ~/agents/skasm-keep/snapk2o, c2-c7,
+  unwake-undo, 20 ev1213-face-sketch + ps-undo-redo-keys). LEAD: land only when crowded-snap takes match (snapprio
+  k3/k4/k5 s302/s559/s647/s649, snapA = unwake). If rp155 is clean: commit sketch.rs, run full snapprio, land.
+- POINT-ON-CIRCLE (live2 1cb568f54b, relay live2-c153-0750.md "20:2x"): ptcircz matches. ptcircref/step s73: live
+  ties the 100 deg point HORIZONTAL to the 80 deg one (all Point-tool points stay woken; the newest wins an H/V tie
+  over nearer older ones); ours wakes none (Tool::Point commit ~sketch_mode.rs 5720 never calls wake). hooksnap s120
+  has no tie: its 0.47 px miss is still open.
 - use s70 -> psui (relayed). hooksnap s327 starts at s120 (Point on the slot arc, ours = foot of the pixel centre,
   0.47 px off live). Seeds (~/tmp/skasm/ptcurve.py, chordfit.py locally): pixel-centre foot fits 4/6 within 0.06 px,
   misses boxclick s148 0.88 / hooksnap s120 0.47; an 18-chord polygon from angle 0 fits all 6 within 0.19 px. One
