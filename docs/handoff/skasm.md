@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-20 09:15 UTC. Read docs/DECISIONS.md
+Updated 2026-12-20 09:22 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
@@ -24,6 +24,11 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 - rp137 (09:12 app = cf718cb3b8 + wake wip; 50 takes: fit-wake 50/54/58/62/in/out(-nc), wakekeep e66-e140/l50,
   centrepass x5, wakefirst a-i2, narrow-w63/66, sk575 x3, sktools4-concentric, sktools3-cparc, intersectface x3,
   normalvar a/c1, cc153, rim590 x2, cparc-clockwise) running on vibex9: `grep -v ": match" ~/tmp/skasm/rp137.log`.
+- rp137 first results (09:20): fit-wake 50, 62 match; 54, 58, wake-in, wake-in-nc still differ (ours wakes L1's end:
+  HORIZONTAL, or 54's start y -2.07 vs live 0). So the app's first event still lands on the end at 54/58: the point
+  box must be live's (pixel-centre, ~7.2) for this snap. Check the app's path events (in-process, fractional?) before
+  choosing the convention: 54 and 62 differ only by row 490 vs 489 (floor of 490.07 / 489.96). Read the rest of rp137.
+- land.sh for cf718cb3b8 was still running at 09:22 (background); the lead reports the result.
 - NORMAL (live2 normalvar a = b; c1/c2 nothing moves): line (0,0)-(10.19,5.09) and circle c(25.06,0) r6.06 with
   HORIZONTAL: the line turns to y=0 with its end at (10.79,0), the centre goes to 21.81, and the circle's xDir turns by the
   line's -26.57 deg. Neither min-move nor one Gauss-Newton step on cross/pld gives that. A rotation about the origin
