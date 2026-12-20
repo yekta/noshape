@@ -18,7 +18,12 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   Live (t1=t2): Trim cuts the cross line to (20,0)-(20,20); drags of the cross line (MIDPOINT on (20,0)) and corner (10,20) move nothing;
   arcs Revolve: region click (15,10) preselects JGC but selects NOTHING (ch []), Revolve 1 error (cause unknown; qa treats a mismatch as open question).
   q toggles the selection and the Line tool's construction state (psui told via lead).
-- NOW 12-20 19:3x (resume here). Queue empty (relay + REQUESTS checked); wait for the lead.
+- NOW 12-20 19:4x (resume here). POINT-ON-CIRCLE for skasm (relay "19:18 lead→live2"): l24/c383/gen.py, takes hm1220-ptcirc--t1/t2
+  on L4 (unit l24-pp-c383b, started 19:33, ~5 min each). Top sketch, circles r20 at (0,0) and (60,0) (dimensioned by typing 40 = diameter),
+  f; Point clicks every 10° on circle 1 (36), then 3 wheel steps in at (60,0) and clicks at 0/45/90/135° on circle 2; skall after each set.
+  To do: check rc=0 in rt/run.log and both circles r20 in skall; per click: atExact px, the landed point (skall ents), its angle/radius
+  from the centre, coincident to the circle or not (skall cons); t1 vs t2; put.json -> put.py -> land.sh; relay section to skasm
+  (hooksnap s327; skasm >200k -> relay only), one line to the lead. After that: queue empty unless the lead adds rows.
   DONE 19:3x ROUND-VALUE (psui): queued ae5e030d (c382: gen.py mm, gen_in.py inch on doc-pin-block); round -> no decimals, else 3 with
   trailing zeros dropped; relay 19:3x; lead told.
   DONE 19:0x POINT-ROW-DELAY (psui): queued 953dd4cd; c381 (gm2.js per-frame canvas readback, ana2/ana3.py); relay 19:0x; lead told.
