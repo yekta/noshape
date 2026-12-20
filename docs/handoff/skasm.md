@@ -1,27 +1,32 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-20 10:08 UTC. Read docs/DECISIONS.md
+Updated 2026-12-20 10:17 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 12-20 10:08 UTC (newest)
+### STATE 12-20 10:17 UTC (newest)
 - 30482c778e (came_from + second Escape) queued 09:14; the lead reports the land.
-- skasm-chain HEAD "skasm: wip wake (pixel centre, centre arc end)" over 30482c778e, plus uncommitted ui_script.rs +
-  run.py (walk from live's exact click). Contents: START_WOKE_KEEP_PX dropped; circle-centre pass-over wake dropped;
-  POINT SQUARE FROM THE PIXEL CENTRE: InferenceContext.pixel_centre (sketch) <- SketchEditor.pointer_pixel, set by the app
-  on each hover move = floor(pos)+0.5 (as pick_pixel_centre); T1s don't set it (old fits unchanged). Live fit: L1's end
-  at y 482.5; first walk event in row 489 wakes it (50, 62), row 490 not (54, 58, in, out). Centre point arc: the end's
-  VERTICAL/HORIZONTAL with a point the centre took the same alignment with is kept (centrepass two/rest/walk: 2 VERTICALs).
-  T1s: `the_point_a_line_tools_first_event_lands_on_wakes_at_any_distance`,
-  `a_centre_arcs_end_plumb_with_the_point_its_centre_is_plumb_with_is_vertical`; scene sketch_mode:: 528 pass.
-- RUNNER: live's walk after a click starts at its atExact (hlog mv: 62 from (1101.15, 482.7)), ours started at the
-  rounded click (1101, 483), so 62's first move fell a row lower. run.py live_pointer_from now prefers atExact;
-  ui_script uses it as the walk's start when within a pixel of our pointer (no extra move). Needs an app build.
-- rp137 (old wake wip): 39/50; rp138 (pixel centre, old runner, 09:53 app) running: 54 end now unwoken but 62 too (the
-  runner issue). Baseline binary (rp137's) kept at vibex9 ~/agents/skasm-keep/noshape-base.
-- NEXT: after rp138, commit runner change, build, run ~/tmp/skasm/rp139.sh (rp137 set + sketch-parallel x2 + ev1213-
-  sketch-hover + snap, 105 takes) then rp140.sh (rp136 set); land WAKE + CENTRE-PASS + pixel centre + runner if clean.
+- skasm-chain HEAD "skasm: wip wake (runner floors fractional atExact, walks from it; centre arc end)" over 30482c778e:
+  START_WOKE_KEEP_PX dropped; circle-centre pass-over wake dropped; Centre point arc end keeps VERTICAL/HORIZONTAL with
+  a point the centre took the same alignment with (centrepass two/rest/walk: 2 VERTICALs; T1
+  `a_centre_arcs_end_plumb_with_the_point_its_centre_is_plumb_with_is_vertical`). The PIXEL-CENTRE idea was WRONG and
+  is removed: the old point box (from the pixel point, < 7.5) fits once the replay clicks like live.
+- ROOT CAUSE (fit-wake 54/58/in/out, wakefirst c/f): camera 0.275365 mm/px, Origin at screen (1082.5, 519). For a
+  sketch point with a fractional dpx the recorder gives Chrome round(point)+dpx (= atExact) and Chrome TRUNCATES: L1's
+  end clicked (1101, 482), 37.5 px up (live geometry 10.3262 mm), not `at`'s (1101, 483). Checked on start-out (L1 end
+  109.0 px from 1191.9) and fit-wake-50 L2 (47.0, 37.5). Live's walk then starts at atExact (hlog mv of 62 from
+  (1101.15, 482.7)). Fixes: ui_script `whole` floors a fractional live_exact for rounded sketch points; run.py
+  live_pointer_from prefers atExact; ui_script walks from live's exact rest when within a pixel of our pointer. Then:
+  50/62 first move 7 px under the end (woken), 54/58/in/out 8 px (not); c 7 px (woken), f 8 (not).
+- T1 `the_point_a_line_tools_first_event_lands_on_wakes_at_any_distance` rewritten to live's pixels (floor clicks,
+  truncated walk from 482.7). At handoff a run was in flight: scene sketch_mode::, sketch crate, cargo check -p noshape
+  (rerun it: `NOSHAPE_RB_HOST=vibex9 tools/tiers/rb.sh bash -c 'cargo test -p noshape-scene --lib sketch_mode:: ...'`).
+- rp138 (pixel-centre build, now obsolete) may still be running on vibex9; wait for "RP132" in ~/tmp/skasm/rp138.log
+  before building the app there. Baseline binary (rp137's) at vibex9 ~/agents/skasm-keep/noshape-base.
+- NEXT: tests green -> build app on vibex9 -> run ~/tmp/skasm/rp139.sh (rp137 set + sketch-parallel x2 + ev1213-
+  sketch-hover + snap, 105 takes; edit nothing) then rp140.sh (rp136 set). The runner changes touch every take with a
+  fractional atExact: compare diffs against noshape-base before calling them regressions. Land if clean.
 - fit-wake-54 also differs at its start: live levels L2's start with the Origin 7.5 px below it (pixel point), ours
   doesn't (in_h bottom edge out). Not fitted yet.
 - zreach start-out: L2's end walk passes 1 px from L1's midpoint (wakes it in live too); live keeps L2's own VERTICAL,
