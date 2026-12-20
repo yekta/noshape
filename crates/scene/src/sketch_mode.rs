@@ -9711,7 +9711,19 @@ impl SketchEditor {
                     out.push((c + (c - ctr).normalize_or_zero() * px * 18.0, rad(r)));
                 }
             }
-            Tool::CenterArc | Tool::EllipticalArc | Tool::Ellipse if anchors.len() == 1 => {
+            // The ellipse's values sit on its radii's midpoints (live hm1219-sktools3-ellipse ptr-35-10, ptr-20-18).
+            Tool::Ellipse if (1..=2).contains(&anchors.len()) => {
+                let major = anchors.get(1).copied().unwrap_or(c) - anchors[0];
+                if valid(major.length()) {
+                    out.push((anchors[0] + major * 0.5, dia(major.length() * 2.0)));
+                }
+                let u = major.try_normalize().unwrap_or(DVec2::X);
+                let minor = (c - anchors[0]).dot(u.perp());
+                if anchors.len() == 2 && valid(minor.abs()) {
+                    out.push((anchors[0] + u.perp() * minor * 0.5, dia(minor.abs() * 2.0)));
+                }
+            }
+            Tool::CenterArc | Tool::EllipticalArc if anchors.len() == 1 => {
                 let r = (c - anchors[0]).length();
                 if valid(r) {
                     let text = if self.tool == Tool::CenterArc { rad(r) } else { dia(r * 2.0) };
@@ -9722,7 +9734,7 @@ impl SketchEditor {
                 let r = (anchors[1] - anchors[0]).length();
                 out.push((anchors[0] + (c - anchors[0]).normalize_or_zero() * (r + px * 18.0), rad(r)));
             }
-            Tool::Ellipse | Tool::EllipticalArc if anchors.len() == 2 => {
+            Tool::EllipticalArc if anchors.len() == 2 => {
                 let major = anchors[1] - anchors[0];
                 let u = major.try_normalize().unwrap_or(DVec2::X);
                 let minor = (c - anchors[0]).dot(u.perp()).abs();
@@ -9969,26 +9981,23 @@ impl SketchEditor {
                         }
                     }
                 }
-                Tool::Ellipse => match anchors.len() {
-                    // Live sketch-tools-1123: the ellipse starts as a solid circle through the pointer.
-                    1 => {
-                        poly(&[anchors[0], c], preview_color, true);
-                        poly(&circle_pts(anchors[0], (c - anchors[0]).length(), 72), preview_color, false);
-                    }
-                    2 => {
-                        let ctr = anchors[0];
-                        let major = anchors[1] - ctr;
-                        let u = major.try_normalize().unwrap_or(DVec2::X);
-                        let minor = (c - ctr).dot(u.perp()).abs().max(1e-9);
-                        let pts: Vec<DVec2> = (0..=72).map(|i| {
-                            let t = i as f64 / 72.0 * TAU;
-                            ctr + major * t.cos() + u.perp() * minor * t.sin()
-                        }).collect();
-                        poly(&pts, preview_color, false);
-                        poly(&[ctr - major, anchors[1]], preview_color, true);
-                    }
-                    _ => {}
-                },
+                // Live hm1219-sktools3-ellipse ptr-35-10, ptr-35-15: after the centre, an ellipse through the pointer with
+                // its minor half its major, no radius line; after the major end the pointer sets the minor (half the major
+                // while the pointer stays on that click, click-major), no axis line.
+                Tool::Ellipse if (1..=2).contains(&anchors.len()) => {
+                    let ctr = anchors[0];
+                    let major = anchors.get(1).map_or(c - ctr, |m| *m - ctr);
+                    let u = major.try_normalize().unwrap_or(DVec2::X);
+                    let minor = match anchors.get(1) {
+                        Some(m) if m.distance(c) > self.world_per_px * 0.5 => (c - ctr).dot(u.perp()).abs().max(1e-9),
+                        _ => major.length() * 0.5,
+                    };
+                    let pts: Vec<DVec2> = (0..=72).map(|i| {
+                        let t = i as f64 / 72.0 * TAU;
+                        ctr + major * t.cos() + u.perp() * minor * t.sin()
+                    }).collect();
+                    poly(&pts, preview_color, false);
+                }
                 Tool::Spline => {
                     // Each placed point keeps its dot (live s6-spline-esc s6-9).
                     for a in &anchors {
@@ -27298,6 +27307,40 @@ mod tests {
         let blue: Vec<_> = lines.segments.iter().filter(|s| s.color == PREVIEW_COLOR).collect();
         assert!(!blue.is_empty(), "the arc");
         assert!(blue.iter().all(|s| on_circle(s.a) && on_circle(s.b)), "only the arc stays");
+    }
+
+    /// Live hm1219-sktools3-ellipse: after the centre an ellipse through the pointer, minor half its major, no radius line
+    /// (ptr-35-10, ptr-35-15); kept at the major click (click-major); then the pointer sets the minor with no axis line
+    /// (ptr-20-18). The values sit on the radii's midpoints.
+    #[test]
+    fn an_ellipse_preview_starts_half_as_high_as_wide() {
+        let units = UnitPrefs::default();
+        let (mut ed, mut d) = editor(Tool::Ellipse);
+        let only_ellipse = |ed: &SketchEditor, d: &SketchData, major: DVec2, minor: f64| {
+            let (lines, _) = ed.overlay(d, &units);
+            let blue: Vec<_> = lines.segments.iter().filter(|s| s.color == PREVIEW_COLOR).collect();
+            let (a, u) = (major.length(), major.normalize());
+            let on = |p: [f32; 3]| {
+                let q = DVec2::new(p[0] as f64, p[1] as f64);
+                ((q.dot(u) / a).powi(2) + (q.dot(u.perp()) / minor).powi(2) - 1.0).abs() < 1e-3
+            };
+            assert!(blue.len() > 20, "the ellipse");
+            assert!(blue.iter().all(|s| on(s.a) && on(s.b)), "only the ellipse, minor {minor}");
+        };
+        click(&mut ed, &mut d, v(0.0, 0.0));
+        ed.pointer_move(&mut d, v(0.015, 0.005), false, false);
+        only_ellipse(&ed, &d, v(0.015, 0.005), v(0.015, 0.005).length() * 0.5);
+        let vals = ed.preview_values(&d, &units);
+        assert_eq!(vals.len(), 1);
+        assert!((vals[0].0 - v(0.0075, 0.0025)).length() < 1e-9, "major value at the radius' middle");
+        ed.pointer_move(&mut d, v(0.015, 0.0), false, false);
+        click(&mut ed, &mut d, v(0.015, 0.0));
+        only_ellipse(&ed, &d, v(0.015, 0.0), 0.0075);
+        ed.pointer_move(&mut d, v(0.0, 0.008), false, false);
+        only_ellipse(&ed, &d, v(0.015, 0.0), 0.008);
+        let vals = ed.preview_values(&d, &units);
+        assert!(vals.len() == 2 && vals[0].1.ends_with("30") && vals[1].1.ends_with("16"), "{vals:?}");
+        assert!((vals[0].0 - v(0.0075, 0.0)).length() < 1e-9 && (vals[1].0 - v(0.0, 0.004)).length() < 1e-9, "{vals:?}");
     }
 
     /// Live sketch-tools-1123 INDEX "Common rules", fillet.md, use-convert.md, text.md, slot.md: a light-blue dot follows
