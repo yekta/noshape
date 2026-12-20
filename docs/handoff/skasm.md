@@ -5,7 +5,7 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 
 ## NOW
 
-### STATE 12-20 03:55 UTC (newest)
+### STATE 12-20 03:40 UTC (newest)
 - QUEUED 048f3928 (skasm-chain, 2 commits). (1) CORNER-TURNED: inference.rs square_near's `horizontal` branch, chained
   from the end lb of a held vertical line, PERP iff lb.y > 0 && la.y > lb.y (pd); the lead's start-reach cancel:
   lines_left returns (came_from, veered_from), InferenceContext::veered_from (lines the pointer was on as Line started,
@@ -29,6 +29,11 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   s87 constraints 5/6; midpoint s160 and normal s140 geometry; coincident s220 dialog titleState); then hooksnap s327,
   extend s151 / extend2 s144, snapk2 s297, splhandle s103 / s148, dimdraw t2 s25, wake s155, sktools2 s27, unwake s46,
   k1 s556, k3d s104.
+- psui (sktools4 on green e10b033831; outputs vibex9 ~/tmp/psui/sk4-<case>, copies /root/psui-scratch/sk4/): psui owns
+  the refused-pick rows (coincident, parallel, perpendicular, equal, tangent, symmetric). Mine: concentric s87 (the line
+  (0,-60)-(20,-60) gets an extra VERTICAL, 6 vs 5); midpoint s160 (after (22,-30), (10,-22): geometry[1] ends x 20.377
+  live / 30.0148 ours); normal s140 (picks (5,2.5), (25,6): live line (0,0)-(10.79,0), circle centre x 21.81). Check
+  list order first for midpoint and normal.
 - Known old diffs (not regressions): trimdrag s149, fillet s203, sk553 s35, short-hover s18, wake/wake2/wake3 PARALLEL
   s155/s135, unwake2-chain2 s51, chain3 s55, ctrl s63; transform3 s78 focus.kind (psui's).
 - rp128 outputs kept in vibex9 ~/agents/skasm-keep/rp128; scenarios (with starts.json, cornerturn and p26far takes) in
