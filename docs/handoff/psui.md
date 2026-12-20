@@ -33,43 +33,31 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-20 01:23 UTC
-Landed today: interaction-feel rows 9839647240; isorow ad8e865001 + e290933fa0; vars-a 5ba2dbeb17; extend selection
-253d22c4d1; Extend picked-line colour 0ed32eaeaa; hover pause floor bb2e0d513a; Split middle mark 989082450c; spline tip
-disc 33b1e74cc3; glyph click clears a plane 7a7d5363bb; parallel plane 5b2baf8e13; box click 947d1f2472 + 121dc4d57b;
-planesk iso pick_through 5625f3dbaa; pattern pick + slot refused 996fcb6443; Plane row FACE cf6f39637e; empty click
-after a pattern handle drag a no-op a68b3f9f08; Transform with nothing picked has no handles d137c8f48f.
-patseed replay on 449a9126: 7/9, the 2 misses (d t2 s50, d1 t1 s61) are the long-drag lane split: lead counts them as
-matching. qa told 2026-12-20 00:1x (patseed ruling, rescores, boxhist score line).
-
-Landed since: pointpick a93f4c162a, Transform zero boxes d5ae3db1ec, slot d8690a768e (232b0ef9), s354 tile row
-aac3ead6bf, boxhist e10b033831 + window-box click e42c473fd9 (85b78b30), s78 test ba6f920c53. Worktrees removed.
-SCORE LINE boxhist: box1-click1 on P7 deselects in 6/8 takes (n2 t2, p7 t1 keep it): ours follows the 6 (lead ruling).
-Queued: psui-boxplane (land-boxplane.log): a selected plane stays through a box in a sketch, the empty click's release
-drops it (qa pointpick-glyph s425: live keeps Front through the ±30 px window box, neither picks the free point).
-NEXT (qa 00:4x, pointpick on 04bba0ae79 0/6, 4182/4698):
-- model s411 (Part Studio, top view, sketch closed; selection = 2 Sketch 2 entities + Top plane, Top added by the s393
-  click at world (-14,-12,10) off the block): the same click again toggles Top off in live (2 left), ours clears all
-  (0). Likely our pick skips an already-selected plane (hover null in both) so the click is empty. Find the Part Studio
-  click/hover pick for planes (mod.rs) and let a selected plane be hit and toggled.
-- s842 waits for live2's pointpick 1-vs-2 empty-click retake (running 00:3x).
-sktools4 (live2 3847f84fdd, relay "2026-12-20 00:3x"; 13 cases, v=t1=t2): replay on green c0a72b3c5f queued in vibex9's
-slot (sk4.sh, log /root/psui-scratch/sk4.log, outputs vibex9 ~/tmp/psui/sk4-<case>; takes staged uncommitted in
-psui-sk at c0a72b3c5f). psui rows: refused 2nd pick clears the selection (no message); Concentric never picks a line;
-pair preselected + tool applies at once, tool off (test two_lines_through_every_constraint_button_as_lives); Coincident
-(2 ends of a line) / Symmetric (2 points + circle) banners stay after Esc. Constraint moves/dims are skasm's: send
-skasm + lead the replay numbers.
-sktools3 p4 replay (449a9126, ours in /root/psui-scratch/p4/, live in qa-scratch/suites/…sktools3/takes/live-*): 4/10,
-976/1270. transform s56: already fixed by 391491fed5 (18:47, after the replay build). use s70 (skasm's: lead 23:3x, skasm checks live's 2nd entity, may file a live2 retake): after the front edge is used, a click at its
-middle (20,0) makes a midpoint point in live 12-19 (Show constraints off, t1=t2); live use-convert 11-23 re-used the
-edge there (ours, test use_over_a_used_edges_glyph_lights_the_glyph_not_the_edge). Others (skasm): intersect s47 message, crect s83, arect s91, cparc s109. ellipse/conic/arc3/circ3 match.
-Hover/preview rows still to compare with shots (sktcmp.py / hovcmp.py, ours +(242,90); shots get overwritten per
-scenario: single takes).
-skasm owns transform3 s51 constraints, chaincorner, wakefirst.
+## STATE 2026-12-20 03:27 UTC
+Landed 12-20: pointpick a93f4c162a, Transform zero boxes d5ae3db1ec, slot d8690a768e, s354 aac3ead6bf, boxhist e10b033831 +
+window-box click e42c473fd9, s78 test ba6f920c53, boxplane 21f03ae4e0 (worktrees removed). Earlier 12-19 lands: archive.
+SCORE LINE boxhist: box1-click1 on P7 deselects in 6/8 takes (lead ruling). pointpick 1-vs-2 empty clicks before a box:
+keep the current rule (keep if pre-selected, clear if the box added it); the t2 2-click CLEAR is an expected miss (lead 02:2x).
+Queued (land-s411.log, land-cref.log in /root/psui-scratch):
+- psui-s411: a selected plane's amber overlay fill is pick_through (renderer draws unpickable meshes into the pick pass
+  as id 0, so it hid the plane: no hover, click = empty, all cleared). GPUI test
+  a_selected_plane_clicked_again_goes_out_of_the_selection (feel_tests). qa pointpick-model s411.
+- psui-cref: constraint tool click: a later pick that can't complete the constraint clears the picks, tool stays on, no
+  message; Coincident on one line's two ends and Symmetric on 2 points + circle set the toast (refusal words, kept
+  after Esc). Scene test a_refused_later_pick_drops_the_picks_and_the_tool_stays.
+sktools4 replay (green e10b033831, vibex9 ~/tmp/psui/sk4-<case>, ours copied to /root/psui-scratch/sk4/): dimang,
+dimcirc, dimpc match; coincident/parallel/perpendicular/equal/tangent/symmetric diverge at the refused pick (cref);
+skasm told 03:1x: concentric s87 extra VERTICAL on line creation, midpoint s160 and normal s140 geometry. fix: see log.
+Running: sktools3 replay with shots (sk3.sh, /root/psui-scratch/sk3.log; vibex9 ~/tmp/psui/sk3-<case>/shots) on green
+e10b033831 for the hover/preview rows: compare with sktcmp.py <scenario> /root/live2-scratch/l24/ev/shots <ours shots>.
+s842 (pointpick): the lead's 02:2x ruling covers it (expected miss) unless qa's rescore says otherwise.
+use s70 is skasm's (lead). skasm owns transform3 s51 constraints, chaincorner, wakefirst.
+Tools: /root/psui-scratch/stepctx.py <scenario> <live> <ours> <step> [keys] prints the steps before a divergence and
+both states. uiprgs.sh now waits for the Xvfb socket (a 1 s sleep lost :398/:399 on a loaded host).
 
 Open rows: picked-line core blend (live's Extend band shows the line faintly in its core (190,200,146)); trim span
 colours (live core (208,176,144), ours flat (240,192,128)); fillet corner reach 7-10 px; S4 held-start / released-back;
 S5 band width (needs a capture). Compare scripts sktcmp.py / hovcmp.py.
 hovcomb-ps s262 a live seed gap. emptyq5 (low): /root/qa-scratch/suites/emptyq5-psui.txt.
-Worktrees: psui-boxplane (landing), psui-sk (replay-only at origin/main), psui-rr, psui-handoff.
+Worktrees: psui-s411, psui-cref (landing), psui-sk (replay-only, takes staged at c0a72b3c5f), psui-rr, psui-handoff.
 Then: parx 3-app repro, escdist-t2 s23, hm1218-qprobe, tdel-dt-n1, nout, rr12 rev591 s77.
