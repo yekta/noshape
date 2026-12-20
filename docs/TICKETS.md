@@ -4,8 +4,8 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
-## lead 12-20 12:0x: live's STEP import makes exactly-analytic B-spline faces analytic and merges their split halves; owner core
-- [ ] P2 **IMPORT-ANALYTIC (core)** (lead 12-20 12:0x, after #27 Fillet 3 speed). Live's STEP import (Parasolid) turns
+## lead 12-20 11:5x: live's STEP import makes exactly-analytic B-spline faces analytic and merges their split halves; owner core
+- [ ] P2 **IMPORT-ANALYTIC (core)** (lead 12-20 11:5x, after #27 Fillet 3 speed). Live's STEP import (Parasolid) turns
   B-spline faces that are exactly a plane, cylinder, cone, sphere or torus (within tolerance) into that surface, and
   merges the split halves into one face. First case (bool): fuzz 2ada6f: ours keeps 2 rational B-spline halves of
   31.405 mm² each, live has one torus JFu of 63.376 mm² (14 faces vs live 13, same volume). Saved docs imported
