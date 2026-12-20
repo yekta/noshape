@@ -1549,6 +1549,8 @@ impl Sketch {
             let c = self.add_point(at(self, pts[k]));
             let (from, to) = (self.add_point(sides[outer][k - 1].1), self.add_point(sides[outer][k].0));
             let arc = if outer == 1 { self.add_arc_between(c, from, to)? } else { self.add_arc_between(c, to, from)? };
+            // Stored clockwise, as the caps (live2 hm1219-sktools2-slot s193: listed from the next line's start).
+            self.set_clockwise(arc, true);
             curves.push(arc);
             corners.push((arc, pts[k]));
             cons.push(ConstraintKind::Coincident { a: c, b: pts[k] });

@@ -532,6 +532,8 @@ fn slot_around_a_chain_follows_it() {
     assert_eq!(regions.len(), 1, "one closed slot profile (the solid centerline dangles inside)");
     assert!(!sk.entity(l1).unwrap().construction && !sk.entity(l2).unwrap().construction, "centerline stays solid (live)");
     assert!(curves.len() >= 6);
+    let arcs: Vec<_> = curves.iter().filter_map(|c| sk.entity(*c)).filter(|e| e.kind() == noshape_sketch::EntityKind::Arc).collect();
+    assert!(arcs.len() == 3 && arcs.iter().all(|e| e.clockwise), "the caps and the corner stored clockwise (live2 hm1219-sktools2-slot s193)");
 }
 
 #[test]
