@@ -30,6 +30,14 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   "2026-12-20 00:3x"): a refused pair clears the selection with no message; a preselected pair applies at once and the
   tool doesn't stay on; Dimension angle by quadrant 44.6 / 135.0 / 315.0 / 134.6; point to circle measures to the
   near or far edge, as picked. Replay these once the commit lands, after the sktools3 rows.
+- NEXT (live2, relay "2026-12-20 01:5x"; the takes land with pointpick): CORNER-TURNED shows the chain rule turns with
+  the chain. Only pd (corner at +y, line 1 running downward: f1 turned 90 deg clockwise) gives PERP; pu, nd and nu give
+  HORIZONTAL. Fit it in inference.rs square_near's `horizontal` branch: chained from the end lb of a held vertical line,
+  with lb.y > 0 and la.y > lb.y, gives PERP. This also covers f4's line 3. Add pd/pu/nd/nu rows to
+  a_chains_corner_line_is_perpendicular_only_off_a_rightward_line_ending_at_minus_x and replay pd/pu/nd/nu plus
+  chaincorner f4. P26-FAR: d26h and d30h (26 and 30 px out, 26 deg) give VERTICAL, which we already match. p26h (23.7
+  px, inside the 24.1 px start reach) gives VERTICAL in live, PERP in ours. Ask the lead whether a heading over 24 deg
+  should cancel start reach (the lead said to wait for this capture).
 - Lead (22:3x): no fit for f4's turned rule or p26 until live2's CORNER-TURNED and P26-FAR captures (after sktools4).
 - splhandle s103 (qa, green): the unselected tip dropped at (19,9) gets VERTICAL with its own spline end (20,0); live
   adds nothing. The rule is in point_drop_target (arc_end/handle-tip): fit its reach.
