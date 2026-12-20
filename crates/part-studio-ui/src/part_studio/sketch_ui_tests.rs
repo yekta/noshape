@@ -12579,6 +12579,67 @@ fn intersection_picks_faces_not_edges(cx: &mut TestAppContext) {
     }
 }
 
+/// Live2 hm1220-isect2x again / restart / undo (t1 = t2): every Intersection click on a face adds another separate line,
+/// also after the tool restarts; undo takes the last one back and ends the tool, so the next click selects the face, which
+/// Escape keeps; Intersection started with it selected sections it at once and the click on it adds one more.
+#[gpui::test]
+fn every_intersection_click_on_a_face_adds_another_line(cx: &mut TestAppContext) {
+    let (window, view, _, _) = block_part(cx, "int-twice");
+    let side = cx.update(|cx| {
+        let b = view.read(cx).display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).expect("the part");
+        b.face_refs.iter().enumerate().find(|(i, _)| {
+            let &(first, count) = &b.mesh.face_ranges[*i];
+            let z: Vec<f32> = b.mesh.indices[first as usize..(first + count) as usize].iter().map(|&k| b.mesh.positions[k as usize][2]).collect();
+            z.iter().fold(f32::MIN, |a, x| a.max(*x)) - z.iter().fold(f32::MAX, |a, x| a.min(*x)) > 1e-4
+        }).map(|(_, r)| r.clone()).expect("a side face")
+    });
+    let (window, view) = sketch_in(cx, window, view, Tool::Intersection);
+    let face_click = |cx: &mut TestAppContext| {
+        let at = DVec2::new(575., 350.);
+        cx.update_window(window, |_, w, cx| {
+            view.update(cx, |v, cx| {
+                let vp = v.viewport.clone();
+                v.on_viewport_event(&vp, &ViewportEvent::PointerMove { position: at, modifiers: Modifiers::default() }, w, cx);
+                // (The GPU's pick under the pointer there.)
+                v.hover = Some(side.clone());
+                v.on_viewport_event(&vp, &ViewportEvent::ToolDown { position: at, modifiers: Modifiers::default(), click_count: 1 }, w, cx);
+                v.on_viewport_event(&vp, &ViewportEvent::ToolUp { position: at, modifiers: Modifiers::default() }, w, cx);
+            });
+        })
+        .unwrap();
+        draw(cx, window);
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    };
+    let state = |cx: &mut TestAppContext| cx.update(|cx| {
+        let v = view.read(cx);
+        let d = v.sketch_data(cx).unwrap();
+        let lines = d.sketch.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Line).count();
+        let ed = v.sketch.as_ref().unwrap();
+        (ed.tool, lines, ed.model_selection.len())
+    });
+    face_click(cx);
+    face_click(cx);
+    face_click(cx);
+    assert_eq!(state(cx), (Tool::Intersection, 3, 0), "3 clicks, 3 lines");
+    let separate = cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().intersections.iter().filter(|l| l.face == side).count());
+    assert_eq!(separate, 3, "each its own intersection");
+    keys(cx, window, &["escape"]);
+    let (window, view) = sketch_in_tool(cx, window, view.clone(), Tool::Intersection);
+    face_click(cx);
+    assert_eq!(state(cx), (Tool::Intersection, 4, 0), "after a restart, another");
+    keys(cx, window, &["secondary-z"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert_eq!(state(cx), (Tool::Select, 3, 0), "undo takes it back and ends the tool");
+    face_click(cx);
+    keys(cx, window, &["escape"]);
+    assert_eq!(state(cx), (Tool::Select, 3, 1), "the click selects the face, Escape keeps it");
+    let (_, _) = sketch_in_tool(cx, window, view.clone(), Tool::Intersection);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert_eq!(state(cx), (Tool::Intersection, 4, 0), "the selected face sectioned as the tool starts");
+    face_click(cx);
+    assert_eq!(state(cx), (Tool::Intersection, 5, 0), "and the click adds another");
+}
+
 /// Live2 hm1219-pointpick-model s27 (t1 = t2): in a sketch on the block's top face, with a model edge selected, the Top
 /// plane under the pointer off the block (parallel to the sketch, below it) stays dark and a click there clears the
 /// selection.

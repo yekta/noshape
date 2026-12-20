@@ -396,10 +396,6 @@ pub fn intersect_face(ed: &mut SketchEditor, data: &mut SketchData, model: Model
     if !matches!(r, Reference::Face(_)) {
         return Err("Click a model face that crosses the sketch plane".into());
     }
-    // A face already intersected adds nothing (live pi175-int-twice).
-    if data.intersections.iter().any(|l| l.face == *r && l.entities.iter().any(|e| data.sketch.entity(EntityId(*e)).is_some())) {
-        return Ok(false);
-    }
     let shapes = model.shapes(r);
     let face = shapes.first().ok_or_else(|| "Click a model face that crosses the sketch plane".to_string())?;
     let curves = sk_feat::section_face(face, model.frame).map_err(|e| format!("Intersection failed: {e}"))?;
