@@ -31,6 +31,14 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-20 08:4x UT
   edge only where it truly vanishes at t (both ends' corners within tolerance), decline otherwise. Start from the
   parked WIP's vanishing-edge split-corner rule (/root/bool-scratch/quad-wip2.diff). Not built by then -> park with
   notes, go to #3 2ada6f's extra face (ours 22 vs live 21).
+  STAGE 3 WIP (08:4x, uncommitted in bool-rr, saved /root/bool-scratch/rr-stage3-wip.diff): (1) the "tangent edge
+  whose two corners are one -> gone, vertices merged" loop also takes inward plane-plane edges (not rr) -> the 3
+  cases get past "an offset edge vanishes"; (2) the rr rim allows gone edges without base_by; (3) a dbg print per rr
+  rim loop. Now all 3 reach "the wall is invalid": BRepCheck WIRE status 18 (self-intersecting) on plane faces at
+  (30, ±24.8, ±10.8) mm and (0.5, 0.5, 0.25) mm, "repair: no crossing found". bf37be35 = a 60 mm polygonal tube
+  along x, top z=20 (face 22) and slope (23) removed (rr rims built: 8 and 11 edges). Likely other 1 mm edges turn
+  round at t 1 (inward ones are built reversed for the repair, which finds no crossing). Next: print which faces'
+  wires self-intersect (kept offsets?) and each edge's offset length near them.
 - RANKING (lead 06:1x reply): 1b21da33 first (face then speed), then 2ada6f's extra face (#3). Top 5 sent 06:1x:
   1b21da33 4.4 s/48 f vs 22 ms/49; 26e07a19 1.3 s vs 14 ms (parked); 2ada6f 22 f vs 21; 08f5 fails (parked);
   impeller Shell Gehäuse 104 vs 29 ms (Mac). Model suite: no Boolean/Shell/Split error where live builds.
