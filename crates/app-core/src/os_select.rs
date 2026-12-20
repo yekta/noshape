@@ -290,7 +290,8 @@ impl OsSelect {
                     let k = &ev.keystroke;
                     let plain = !k.modifiers.control && !k.modifiers.alt && !k.modifiers.platform;
                     match k.key.as_str() {
-                        "space" | "down" | "up" => this.open(window, cx),
+                        // (Enter as well: the dialog's Accept isn't bound in an input.)
+                        "space" | "down" | "up" | "enter" => this.open(window, cx),
                         // Typing opens the list with that text (focusser keyup).
                         _ if plain && k.key_char.as_ref().is_some_and(|c| c.chars().count() == 1 && !c.chars().all(char::is_whitespace)) => {
                             let c = k.key_char.clone().unwrap_or_default();
@@ -510,7 +511,10 @@ impl Render for OsSelect {
             .relative()
             .w_full()
             .debug_selector(move || selector)
-            .key_context("OsSelect")
+            // An input to the keymap: Onshape's select keeps the keyboard in its focusser input, which takes bare keys, so
+            // no view or tool shortcut runs (live2 hm1220-userflow1 s105: Shift+7 after End type's pick typed "7", the
+            // view stayed).
+            .key_context("OsSelect Input")
             // Esc with the list closed goes on to the dialog (cancel; qa5 SM9).
             .on_action(cx.listener(|this, _: &SelectDismiss, window, cx| {
                 if this.search.is_some() {

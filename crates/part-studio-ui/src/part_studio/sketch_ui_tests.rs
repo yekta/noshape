@@ -8241,6 +8241,42 @@ fn a_mate_connector_field_makes_one_from_a_pick(cx: &mut TestAppContext) {
     assert_eq!((subs, chips), (1, serde_json::json!(["Mate connector"])));
 }
 
+/// Live2 hm1220-userflow1 s104-s108: after End type's pick the keyboard stays on the select (Onshape's focusser input),
+/// so Shift+7 doesn't turn the view; Enter opens the list, Esc closes it, a second Esc cancels the dialog.
+#[gpui::test]
+fn a_focused_dialog_select_takes_the_view_keys(cx: &mut TestAppContext) {
+    let (window, view, _, _) = block_part(cx, "select-view-keys");
+    view.update(cx, |v, _| v.selection.clear());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("extrude", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    draw(cx, window);
+    let dialog = view.update(cx, |v, _| v.edit.as_ref().expect("the Extrude dialog").dialog.clone());
+    let end = cx.update(|cx| dialog.read(cx).select("endBound")).expect("the End type select");
+    cx.update_window(window, |_, w, cx| end.update(cx, |s, cx| {
+        let h = s.focus_handle(cx);
+        w.focus(&h, cx);
+        s.pick_item("THROUGH_ALL", w, cx);
+    })).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    draw(cx, window);
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("shift-7");
+    draw(cx, window);
+    assert!(cx.update(|cx| view.read(cx).viewport.read(cx).animation().is_none()), "Shift+7 turns nothing");
+    let open = |cx: &mut TestAppContext| cx.update(|cx| end.read(cx).is_open());
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("escape");
+    draw(cx, window);
+    assert!(!open(cx), "Esc closes the list Shift+7's text opened");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("enter");
+    draw(cx, window);
+    assert!(open(cx), "Enter opens it");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("escape");
+    draw(cx, window);
+    assert!(!open(cx) && view.read_with(cx, |v, _| v.edit.is_some()), "the first Esc closes only the list");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("escape");
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert!(view.read_with(cx, |v, _| v.edit.is_none()), "the second Esc cancels the dialog");
+}
+
 /// Live ev1212-hole-countersink s10: a new Hole's Hole type picked again as it is (Drilled) is no edit, ✓ stays off
 /// (Chrome fires no change for the option already chosen).
 #[gpui::test]
