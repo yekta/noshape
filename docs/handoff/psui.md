@@ -33,20 +33,18 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-20 05:55 UTC
-Landed 12-20: ellipse preview 35bb0e16e2, s411 078f8726d5, cref ea172faa3d, pointpick a93f4c162a, Transform zero boxes
-d5ae3db1ec, slot d8690a768e, s354 aac3ead6bf, boxhist e10b033831 + e42c473fd9, s78 test ba6f920c53, boxplane 21f03ae4e0.
-SCORE LINE boxhist: box1-click1 on P7 deselects in 6/8 takes (lead ruling). pointpick 1-vs-2 empty clicks before a box:
-keep the current rule; the t2 2-click CLEAR is an expected miss (lead 02:2x).
-Queued: psui-arc3 c97fbb1c2d (land-arc3.log; first try failed clippy match->if, fixed): 3 point circle opens as the circle
-on its chord; 3 point arc as a 45 deg arc + centre dot; conic + shoulder dot; kept at the next click while the pointer
-rests (`rests_on`); center point arc draws nothing at its start click; aligned rect keeps the edge length at click b.
-Ready, stacked on arc3 (land once c97fbb1c2d is on main): psui-rho f919a5b6af (scene 558 + psui 34 pass):
-- Conic Rho opens in a dimension's panel minus chevron/tolerance: grip strip 13, body 34, field 100, ✓ 22, ✗ 22, 159 wide,
-  left = label-90, top = label-13 (live click-control 1044-1202 x 404-450). Rho label default = curve middle + (-32, 61) px,
-  leader clamped to the label's box (32 x 6 px half): straight up as live enter-0.7. Test row "conic / the Rho panel".
-- Transform value: the bare box (77 x 28, 1 px #1651B0, shadow, 2 px underline focused, right-aligned) as live
-  drag-line-up10; the arrow's box is stored off the manipulator centre, so a typed 15 carries it (live enter-15 +84 px).
+## STATE 2026-12-20 08:05 UTC
+Landed 12-20: window-box click 4c1d49e1db, rho panel + transform box cbb70e6229, arc3 5ac1a93cfe, ellipse 35bb0e16e2,
+s411 078f8726d5, boxplane 21f03ae4e0, boxhist e10b033831 + e42c473fd9 (older: see git log).
+SCORE LINE window box (lead 07:0x, replaces the boxhist ruling): the first click on a selected item after a +-30 px window
+box keeps it (14/20 takes; 10/10 outside step 171); an empty click clears. Expected misses: boxhist n0 t1/t2, n1 t1/t2,
+n2 t1, p7 t2 (step 171 is 4/10 in live with identical steps and timings). pointpick 1-vs-2 empty clicks: t2 2-click CLEAR
+expected miss (lead 02:2x).
+glyph2: main before 4c1d49e1db diverged at s431 (as qa); replay with it on vibex9 to confirm s431-s489.
+Replays: run.py directly on vibex9 (ssh, Xvfb :393, ~/agents/psui-sk/target/release/noshape); uip-some.sh via rb.sh gave
+"no recording" at step 45 today.
+ZOOM-REACH (live2 b3604dc0): all reaches fixed px; ours too. Point reach circle (~8.7 px) is skasm's; our hover shares
+point_square_px, so check hover shots after skasm's change.
 OPEN: XF-BOX placement asked of live2 (REQUESTS 05:43): live's box level with the pointer, 56 px above the arrow, after a
 drag from the centre; ours = pointer + (72, 48 down) (sk2-1121). Fix from that capture.
 sktools3 shots: compare `cd <worktree>; python3 /root/psui-scratch/sktcmp.py tests/ui-parity/hm1219-sktools3-<case>--t1.json
@@ -67,5 +65,5 @@ Open rows: picked-line core blend (live's Extend band shows the line faintly in 
 colours (live core (208,176,144), ours flat (240,192,128)); fillet corner reach 7-10 px; S4 held-start / released-back;
 S5 band width (needs a capture). Compare scripts sktcmp.py / hovcmp.py.
 hovcomb-ps s262 a live seed gap. emptyq5 (low): /root/qa-scratch/suites/emptyq5-psui.txt.
-Worktrees: psui-ell (landing), psui-arc3 (to land), psui-sk (replay-only, takes staged at c0a72b3c5f), psui-rr, psui-handoff.
+Worktrees: psui-sk (replay-only, main 5ac1a93cfe + window-box sketch_mode.rs), psui-rr, psui-handoff.
 Then: parx 3-app repro, escdist-t2 s23, hm1218-qprobe, tdel-dt-n1, nout, rr12 rev591 s77.
