@@ -22,13 +22,10 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   not repeatable, left out) and hm1219-unwake QUEUED 8df3d93168 (c348; skasm k5 s559: walk-off wake survives plain/Shift start click, not Esc+undo+new l).
   qa told directly; skasm/psui via lead (>200k). unwake LANDED f126859d0b; unwake2 QUEUED dc51644c37 (c348 gen2.py/put2.py, 18 takes: only a Line
   tool end clears a wake (Esc, mod+z, tool switch); chains/clicks don't). skasm + qa told 11:3x.
-- NOW 12-20 10:1x: NORMAL2 (lead relay 10:0x, for skasm via lead) RUNNING: units l24-pp-n2 (L2, c370/q-2.txt, t1) + l24-pp-n4 (L4, q-4.txt, t2),
-  14 takes hm1220-normal2-{a-shift,a-off,b45,c-r12,d-rev,d-fixend,e-fixc}; seeds c370/gen.py (base = hm1220-normalvar-a: line (0,0)-(10,5),
-  circle c(25,0) r6, Normal picks line middle then circle top; skall before/after each pick). a-shift: centre Shift-clicked (does Shift
-  drop HORIZONTAL?); a-off: centre (25,-3); b45: line to (8,8); c-r12; d-rev: line drawn (10,5)->(0,0) (end held); d-fixend: + Fix on
-  the end (both held); e-fixc: + Fix on the circle centre. Read: python3 c366/cp.py <names> (or skall per pick in the jsonl): which entity
-  moves and by what rule (min move? rotate about held point?). Ref normalvar-a: end (10.188,5.094)->(10.790,0), centre 25.058->21.812.
-  Then mkput (pattern c366/mkput.py), put.py, land, report to the lead (skasm via lead), handoff.
+- DONE 12-20 10:4x: NORMAL2 (lead, for skasm) QUEUED a0ca3b3c (14 takes hm1220-normal2-*, t1=t2; c370: gen.py, rd.py (skall per pick),
+  fit.py, mkput.py/put.json). Free circle: line stays, centre to its foot. Centre HORIZONTAL + start on Origin: end ex'=(|e|+ex)/2,
+  centre cx'=ex'+cx*cos(th)-|e| (fits 26.6/45 deg to 1e-4 mm); r and draw direction don't count; Fix centre: end same; Fix end: centre
+  to the Origin. skasm told directly (106k), lead told, relay 10:4x. Queue empty.
 - DONE 12-20 10:2x: FEATURE-DIALOG-FEEL (lead, for psui) + psui BLUE-FRAME size QUEUED 6aad456c (34 takes, t1=t2; Extrude/Fillet are
   L4-only). c368: gen.py (seeds), js/tls-<Field>.js + tlr.js (rAF timeline: field value, draws, keys/pointer, hover ids, focus),
   an.py (per-event first draw), mkput.py; probe*.py found the Fillet radius handle (Front view, the mark under the edge's middle).
