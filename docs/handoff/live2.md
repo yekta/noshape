@@ -22,23 +22,19 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   not repeatable, left out) and hm1219-unwake QUEUED 8df3d93168 (c348; skasm k5 s559: walk-off wake survives plain/Shift start click, not Esc+undo+new l).
   qa told directly; skasm/psui via lead (>200k). unwake LANDED f126859d0b; unwake2 QUEUED dc51644c37 (c348 gen2.py/put2.py, 18 takes: only a Line
   tool end clears a wake (Esc, mod+z, tool switch); chains/clicks don't). skasm + qa told 11:3x.
-- NOW 12-20 07:3x (lead queue, relay 04:0x/06:0x/06:5x + REQUESTS 05:43): 40 takes RUNNING, seeds c366/gen6.py (q-2.txt t1 on L2 unit
-  l24-pp-c2; q-4.txt t2 on L4 unit l24-pp-c4b, restarted after L4 was signed out (401, all 1 s): fixed with bin/relogin2.sh 4). In order:
-  1 CENTRE-PASS (skasm): arc c(20,5) r10 45-160 deg (nothing level with the centre), Center point arc on; centrepass-jump/two/walk/rest/none;
-    then arc 2's centre 3 px right of / 150 px below it (x 20.102 = woken). Read: python3 c366/cp.py <names>. t1 so far: jump NOT woken
-    (x 20.928), two-move (an event on the centre) WOKEN (x 20.102, VERTICAL).
-  2 BLUE-FRAME (psui): hm1220-blueframe (frame.js: DOM at the frame's edges, camera, shots empty/line1/zoom-in3/zoom-back/line2/after-ok).
-    Old shots: the frame (531-1633 x 208-829) is absent in empty-sketch shots and appears after the first entity, in every tool (canvas plane?);
-    runner draws no click overlay. Measure the frame bbox per shot by script (bluish b>r+25,b>180).
-  3 XF-BOX (psui, REQUESTS 05:43): xfbox-a/b/c/d/d2/e (X head 50 px right of the line's middle (10,0); Y head at the line's start 85 px up;
-    planar square (-28,-36)); read txt.js after release / typed / Enter + the drag's at; answer in REQUESTS.
-  4 NORMAL-VARIANTS (normalvar-a/b/c1/c2, skall per pick) + INTERSECT-FACE (intersectface: top face then front face), skasm via lead.
-  5 Wake edge: zreach-fit-wake-54/58/62 (50 wakes, 66 not): read c365/zr.py.
-  Then put.json (cu/put.py), land, report. psui note for skasm (via lead): our square is tested at the pixel centre (+0.5 px): replay fit-pt2-in before refitting the point reach.
+- DONE 12-20 08:5x (lead queue, relay 04:0x/06:0x/06:5x + REQUESTS 05:43): QUEUED 516306b8 (52 takes hm1220-*, t1=t2; c366/gen6.py +
+  mkput.py/put.json, c367/gen.py wakekeep, c367/js/msg.js reads message bubbles; read: c366/cp.py, c365/zr.py). Queue empty after it.
+  CENTRE-PASS: a pointer event ON the centre wakes it (two/walk/rest -> x 20.102 VERTICAL); a 145 px jump past it doesn't. BLUE-FRAME: Onshape's
+  canvas outline (182,223,246), +-151.7 x +-85.6 mm about the Origin, model space, from sketch open to OK, no DOM (psui told). XF-BOX: answered in
+  REQUESTS (+50 px on X = rotate, box rides the manipulator, planar square has no box). NORMAL: line end -> (10.79,0), centre 25.06 -> 21.81
+  (centre had HORIZONTAL from creation), order irrelevant; centre on the line's direction: nothing moves. INTERSECT: top face -> bubble "Could
+  not intersect the selected face.", front face -> (40,0)-(0,0) INTERSECTED. WAKE (corrects ZOOM-REACH): it follows the leave hover, not distance:
+  JFE (end) on the first move -> woken, stays woken at 66/80/100/140 px (wakekeep-e*); JFB (line) -> not (fit-wake-54/58; every 66/70 take).
+  32 zreach wake-in/out notes got a "Correction 12-20". skasm (211k) via lead: START_WOKE_KEEP_PX 67 has no live basis; replay fit-pt2-in first.
 - DONE 12-20 07:0x: ZOOM-REACH (lead) QUEUED b3604dc0 (190 takes hm1220-zreach-*, t1=t2; c364/gen.py, c365/gen2-5.py, mkput.py, put.json;
   read: python3 c365/zr.py <names>). Every reach is fixed in screen px: identical at fit/4x in/4x out and windows 1919/1440/1280. Line 6 hit/9 miss;
   midpoint walk-on 2 wakes/4 not; point reach off a free end ~8.5-9 px circle (6 and (6,6)=8.5 hit; 9.0 and (7,7)=9.9 miss; ours +-8 square);
-  wake 50 px wakes, 66/70 don't; start: one straight move from line 1's end -> PERP at 36 and 53 px (past our 44), a halfway stop -> VERTICAL
+  wake: see 12-20 08:5x correction; start: one straight move from line 1's end -> PERP at 36 and 53 px (past our 44), a halfway stop -> VERTICAL
   even at 18 px; Show constraints doesn't decide. psui told; skasm (231k) via lead. Queue empty.
 - DONE 12-19 01h (lead: user areas): hm1219-dimdraw QUEUED 53c5252f, hm1219-hooksnap QUEUED 736da602, hm1219-dimdraw2 QUEUED 90150a70
   (c342 gen.py/gen2.py/sum.py/pix.py, c343 gen/sum; circle = DIAMETER, menu has no r/d switch; arc length = end,end,arc; arc+endpoint error;
