@@ -18,9 +18,17 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   Live (t1=t2): Trim cuts the cross line to (20,0)-(20,20); drags of the cross line (MIDPOINT on (20,0)) and corner (10,20) move nothing;
   arcs Revolve: region click (15,10) preselects JGC but selects NOTHING (ch []), Revolve 1 error (cause unknown; qa treats a mismatch as open question).
   q toggles the selection and the Line tool's construction state (psui told via lead).
-- NEXT 12-20 14:0x: SKTOOLS3-READS (lead, relay "14:01", for psui; synthetic sketch, 2 takes each, px from shots): (1) centre-point arc:
-  where the fixed value sits + its offset from the arc; (2) value label offset from its line (live ~21 px vs ours 16) at rest and dragging;
-  (3) transform manipulator arrows: fill/outline at rest/hover/drag, rotation arc during a drag and where. Results to psui (relay), 1 line to lead.
+- NEXT 12-20 15:3x: IMPORT-TOL / IMPORT-ANALYTIC (lead, for core; REQUESTS "core 2026-12-20 15:0x → live2: IMPORT-ANALYTIC"; files in
+  live/core/import-analytic/ (torus-bump-*um.step + 2ada6f43) and live/core/imptol-1220/ when core adds them): blob-import each into the
+  scratch doc (as kern/c376lip.mjs: blob import, bodydetails), record face surface type (TORUS/SPLINE/CYLINDER), face count, volume/area;
+  answer: largest gap still analytic, smallest still SPLINE. Results to core (check status; >200k via relay), one line to lead.
+- DONE 12-20 15:3x: LIPCHK (bool): live REFUSES both ("Could not shell part with selections.", parts unchanged). bool/lipchk-1220/index.md,
+  REQUESTS row marked, relay 15:3x (bool 265k), lead told. Script kern/c376lip.mjs (copy l24/c376/lip.mjs): bodydetails plane normals are
+  SURFACE normals (sign may be flipped vs the face): match |dot|.
+- DONE 12-20 15:2x: SKTOOLS3-READS (psui) QUEUED 6396559562 (20 takes hm1220-sk3r-*, t1=t2; c375: gen.py, comp.py, cpb.py (arc R text),
+  lab.py (label offset), xan.py/xs.py (manipulator), mkput.py). Arc R value on the radius if it fits, else outside away from the pointer,
+  frozen at the start click; line value box ~16-17 px gap at the middle, left of the drawing direction, same while dragging; Transform:
+  y arrow, x band, square, curved ROTATION handle at the x end, 45-deg SCALE handle; no rotation arc. psui + lead told, relay 15:2x.
 - DONE 12-20 14:1x: Ctrl-click retake (lead) QUEUED b62dca73 (hm1220-flist-ctrlos t1/t2 + multisel/multictrl notes fixed): a real X
   Ctrl-click is trusted; Onshape dispatches an untrusted contextmenu itself -> row menu, never adds. Plain/Cmd click adds, Shift = range.
   run.mjs NEW step option os:true (click via xdotool on XD with real modifier keydown/up; backup run.mjs.bak-osmods). Relay 14:0x item 8.
@@ -36,17 +44,6 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   an.py (per click: lit/add/rem/dialog/skall/bubble), mat.py -> mat.txt (matrix), mkput.py). Empty click doesn't clear a selected EDGE
   (Escape clears nothing): seeds clear with 2 empty clicks. Edge band +-6 px (no tool/Fillet/Use); Extrude/Intersect: face by pixel centre.
   Use at an edge's middle adds the midpoint. psui 277k -> relay 13:0x; lead told. Also bool: live 2ada Shell faces (c372, raw/2ada-faces-1220.txt).
-- DONE 12-20 10:4x: NORMAL2 (lead, for skasm) QUEUED a0ca3b3c (14 takes hm1220-normal2-*, t1=t2; c370: gen.py, rd.py (skall per pick),
-  fit.py, mkput.py/put.json). Free circle: line stays, centre to its foot. Centre HORIZONTAL + start on Origin: end ex'=(|e|+ex)/2,
-  centre cx'=ex'+cx*cos(th)-|e| (fits 26.6/45 deg to 1e-4 mm); r and draw direction don't count; Fix centre: end same; Fix end: centre
-  to the Origin. skasm told directly (106k), lead told, relay 10:4x. Queue empty.
-- DONE 12-20 10:2x: FEATURE-DIALOG-FEEL (lead, for psui) + psui BLUE-FRAME size QUEUED 6aad456c (34 takes, t1=t2; Extrude/Fillet are
-  L4-only). c368: gen.py (seeds), js/tls-<Field>.js + tlr.js (rAF timeline: field value, draws, keys/pointer, hover ids, focus),
-  an.py (per-event first draw), mkput.py; probe*.py found the Fillet radius handle (Front view, the mark under the edge's middle).
-  c369: gen.py, fr.py (frame by colour + cam -> mm), mkput.py. Results: preview only on Enter/Tab (~300 ms), never per key; 2nd Enter or
-  Enter off a field commits; Escape during a manipulator drag cancels the feature; drags track with no snap (fillet clamps 0.02414 mm);
-  clicks toggle membership. Frame = 70 % canvas height x 16:9 at opening zoom, centred on the Origin, fixed after. psui (235k) via lead.
-  REQUESTS: 11162-11217 + bfsize marked ANSWERED. cli-shell-gpf 88/89 dropped by the lead. Queue empty.
 - RECORDER: run.mjs writes <out>/<name>.jsonl per step; SIGTERM -> .partial.json; RESUME_FROM=k reruns setup_steps then >=k; c302/merge.py joins.
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
 - put.py refuses when main's seed differs (PUT_OVERWRITE=1). Chains: wait on count > base (base = count BEFORE the predecessor). Recorder 12-14.1 list.submenu (DECISIONS e67545864e).
