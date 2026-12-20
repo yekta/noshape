@@ -1,0 +1,604 @@
+{
+ "name": "hm1220-sk3r-xdy--t2",
+ "about": "SKTOOLS3 reads for psui (lead 12-20 14:01), scratch doc, synthetic sketch on Top, n view, constraints off: Transform: y arrow head pressed and held, moved 30/60 px up then 30 px right, released.  Live: y arrow head pressed and dragged up: the y arrow turns dark blue (shaft a solid 1 px #19539a line with #7598c8 anti-aliasing; head #265ca0 edges) and stretches with the pointer; the moved line preview is drawn blue 30/60 px up while the original stays orange; the other handles move with the geometry as faint ghosts (#dee1e3); value box '5.3 mm' / '10.7 mm' (input at 969,360 then 969,330, up-left of the origin). A sideways move while held keeps the y value (10.7 mm). No rotation arc. t2 (L4); t1 = t2.",
+ "area": "sketch",
+ "source": "live2 c375 (lead 12-20 SKTOOLS3-READS)",
+ "start": "empty",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Show constraints",
+    "set": false
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     0,
+     0
+    ]
+   },
+   "ms": 500,
+   "jump": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     20,
+     0
+    ]
+   },
+   "ms": 500,
+   "jump": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     20,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "key",
+   "key": "c"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     40,
+     0
+    ]
+   },
+   "ms": 500,
+   "jump": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     40,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     45,
+     0
+    ]
+   },
+   "ms": 500,
+   "jump": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     45,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1300
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -15,
+     -25
+    ]
+   },
+   "ms": 600,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/cam.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "model"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -15,
+     -25
+    ]
+   },
+   "ms": 800,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "base"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Transform"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "tool-nosel"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -15,
+     -25
+    ]
+   },
+   "ms": 800,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "tool-on-nosel"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     10,
+     0
+    ]
+   },
+   "ms": 700,
+   "jump": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     10,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c344/js/selx.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "click-line"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -15,
+     -25
+    ]
+   },
+   "ms": 800,
+   "jump": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c242/js/hlog.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "after-pick"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -15,
+     -25
+    ]
+   },
+   "ms": 800,
+   "jump": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "rest"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     0,
+     14.8
+    ]
+   },
+   "ms": 900,
+   "jump": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "hov"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "sketch_point": [
+     0,
+     14.8
+    ]
+   },
+   "to": {
+    "rel_px": [
+     2,
+     0
+    ]
+   },
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c349/js/txt.js"
+  },
+  {
+   "do": "shot",
+   "name": "held0"
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0,
+    -30
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c349/js/txt.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 200
+  },
+  {
+   "do": "shot",
+   "name": "held-30"
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    0,
+    -60
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c349/js/txt.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 200
+  },
+  {
+   "do": "shot",
+   "name": "held-60"
+  },
+  {
+   "do": "move",
+   "rel_px": [
+    30,
+    -60
+   ]
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c349/js/txt.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 200
+  },
+  {
+   "do": "shot",
+   "name": "held+30-60"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c349/js/txt.js"
+  },
+  {
+   "do": "shot",
+   "name": "rel"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -15,
+     -25
+    ]
+   },
+   "ms": 800,
+   "jump": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c349/js/txt.js"
+  },
+  {
+   "do": "shot",
+   "name": "rel-away"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  }
+ ]
+}
