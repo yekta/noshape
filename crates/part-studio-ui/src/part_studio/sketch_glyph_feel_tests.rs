@@ -1506,3 +1506,67 @@ fn a_corners_row_in_iso_sits_up_right_and_a_passed_corner_leaves_none(cx: &mut T
     assert!(!left(cx, std::time::Duration::from_millis(50)), "passed over: no row lingers");
     assert!(left(cx, std::time::Duration::from_millis(300)), "rested on: its row lingers");
 }
+
+/// qa hovsk3 s354 (live2 hm1218-hovcomb-sk, hm1219-hovcomb354 a): in iso with Show constraints off, a corner lit for a
+/// moment as the pointer passes shows no row, so the pointer can't run into one on its way; rested on, the row shows.
+#[gpui::test]
+fn a_corner_passed_over_shows_no_row_to_run_into(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view) = sketch_with(cx, "glyph-corner-pass", Tool::CornerRect);
+    click(cx, window, &view, (450., 300.));
+    click(cx, window, &view, (750., 420.));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Select, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    cx.update(|cx| view.update(cx, |v, cx| {
+        let ed = v.sketch.as_mut().expect("sketch mode");
+        ed.set_show_constraints(false);
+        ed.selection.clear();
+        cx.notify();
+    }));
+    let vp = cx.update(|cx| view.read(cx).viewport.clone());
+    vp.update(cx, |vp, cx| {
+        vp.camera.set_view(noshape_render::StandardView::Isometric);
+        vp.request_frame(cx);
+    });
+    draw(cx, window);
+    let (corner, at) = cx.update(|cx| {
+        let v = view.read(cx);
+        let ed = v.sketch.as_ref().expect("sketch mode");
+        let data = v.sketch_data(cx).expect("sketch data");
+        let glyphs = ed.constraint_glyphs(&data);
+        let corner = data.sketch.entities().map(|e| e.id).find(|id| glyphs.iter().filter(|g| g.entity == *id && g.on_point).count() == 1).expect("a corner with one glyph");
+        (corner, v.viewport.read(cx).project(ed.frame.to_world(data.sketch.point(corner).unwrap())).unwrap())
+    });
+    let pointer = Pointer::new(cx, window, &view);
+    let away = at + DVec2::new(160.0, 120.0);
+    let row = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).ui.glyph_boxes.iter().find(|b| b.1 == corner).map(|b| DVec2::new(f64::from(b.2) + 10.0, f64::from(b.3) + 10.0)));
+    // (The pointer's moves settle over frames on the test clock: the hover is set to have just begun.)
+    let just_lit = |cx: &mut TestAppContext| {
+        cx.update(|cx| view.update(cx, |v, cx| {
+            v.ui.hover_began = Some((corner, cx.background_executor().now()));
+            crate::part_studio::sketch::redraw_after_point_pass(cx);
+            cx.notify();
+        }));
+        draw(cx, window);
+    };
+    // Rested on: its row shows, where the pass would put it.
+    pointer.move_to(cx, &view, away);
+    pointer.move_to(cx, &view, at + DVec2::new(2.0, 1.0));
+    assert_eq!(cx.update(|cx| view.read(cx).sketch.as_ref().and_then(|ed| ed.hover)), Some(corner), "the corner lights");
+    just_lit(cx);
+    assert_eq!(row(cx), None, "no row the moment it lights");
+    cx.executor().advance_clock(std::time::Duration::from_millis(150));
+    draw(cx, window);
+    let tile = row(cx).expect("rested on: its row");
+    pointer.move_to(cx, &view, away);
+    cx.executor().advance_clock(std::time::Duration::from_millis(800));
+    draw(cx, window);
+    assert_eq!(row(cx), None, "gone once left");
+    // Passed over: the pointer goes on to where that row would be and finds no glyph there.
+    pointer.move_to(cx, &view, at + DVec2::new(2.0, 1.0));
+    just_lit(cx);
+    pointer.move_to(cx, &view, tile);
+    let lit = cx.update(|cx| (view.read(cx).ui.glyph_tile, view.read(cx).sketch.as_ref().and_then(|ed| ed.hover_constraint)));
+    assert_eq!((row(cx), lit), (None, (None, None)), "passed over: no row, no glyph lit at its spot");
+}

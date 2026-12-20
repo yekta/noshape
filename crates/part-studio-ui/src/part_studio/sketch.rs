@@ -237,6 +237,15 @@ const CM_TYPES: [(&str, &str); 22] = [
     ("Projected", "use"),
     ("Dimension", "dimension"),
 ];
+/// A redraw once a hover just begun has lasted [`POINT_PASS`] (a point's row shows then).
+fn redraw_after_point_pass(cx: &mut Context<PartStudioView>) {
+    cx.spawn(async move |this, cx| {
+        cx.background_executor().timer(POINT_PASS + std::time::Duration::from_millis(5)).await;
+        let _ = this.update(cx, |_, cx| cx.notify());
+    })
+    .detach();
+}
+
 /// Left entities' glyphs linger (`ui.glyph_linger`, each for its own [`GLYPH_LINGER`] on the app's clock, so a test
 /// drives it); this timer redraws as each one ends and stops after the last (nothing else may draw then).
 fn glyph_linger_redraw(cx: &mut Context<PartStudioView>) -> Task<()> {
@@ -301,8 +310,9 @@ const GLYPH_MARGIN: f32 = 5.0;
 /// How long a left entity's glyphs stay shown after its orange goes, so the pointer can reach them (live2 feel-1417:
 /// 0.4–0.7 s).
 const GLYPH_LINGER: std::time::Duration = std::time::Duration::from_millis(550);
-/// A point hovered for less than this and left again was passed over: its row doesn't linger.
-const POINT_PASS: std::time::Duration = std::time::Duration::from_millis(120);
+/// A point hovered for less than this was passed over: no row (live2 POINT-ROW-DELAY: third frame, 120-197 ms,
+/// median ~134).
+const POINT_PASS: std::time::Duration = std::time::Duration::from_millis(134);
 const CM_MODES: [(&str, &str); 3] = [("Internal", "cm-internal"), ("External", "cm-external"), ("In context", "cm-in-context")];
 const CM_STATUS: [(&str, &str); 3] = [("Driven", "cm-driven"), ("Solved", "cm-solved"), ("Errors", "cm-errors")];
 
@@ -2038,6 +2048,7 @@ impl PartStudioView {
                 if let (Some(e), Some(c)) = (ent, ed.cursor) {
                     ed.glyph_row_at = Some((e, c));
                     self.ui.hover_began = Some((e, cx.background_executor().now()));
+                    redraw_after_point_pass(cx);
                     self.ui.glyph_row_places.insert(e, c);
                     self.ui.glyph_row_moves.insert(e, self.ui.pointer_last.map_or(DVec2::ZERO, |l| l.1));
                 }
@@ -2290,6 +2301,7 @@ impl PartStudioView {
                         if let Some(e) = hov.filter(|_| ed.hover != hov) {
                             ed.glyph_row_at = Some((e, p));
                             self.ui.hover_began = Some((e, cx.background_executor().now()));
+                            redraw_after_point_pass(cx);
                             self.ui.glyph_row_places.insert(e, p);
                             self.ui.glyph_row_moves.insert(e, self.ui.pointer_last.map_or(DVec2::ZERO, |l| l.1));
                         }
@@ -6812,7 +6824,11 @@ impl PartStudioView {
         let held_row = self.ui.tile_row_click.filter(|(e, shift)| *shift && is_line(*e)).map(|(e, _)| e);
         let hidden_row = self.ui.tile_row_click.filter(|(e, shift)| !*shift && is_line(*e)).map(|(e, _)| e);
         let recent: Vec<_> = recent.into_iter().filter(|e| Some(*e) != hidden_row).collect();
-        let hovered = ed.hover.filter(|h| ed.tool == Tool::Select && Some(*h) != hidden_row);
+        // A point's row shows once it has been hovered [`POINT_PASS`]: one passed over leaves none for the pointer to run
+        // into (qa hovsk3 s354: a corner lit by the walk's first move put its row on line 1's middle; live2
+        // hm1219-hovcomb354 a: no row but line 1's).
+        let passing = self.ui.hover_began.is_some_and(|(e, t)| ed.hover == Some(e) && now.saturating_duration_since(t) < POINT_PASS && data.sketch.kind(e) == Some(noshape_sketch::EntityKind::Point));
+        let hovered = ed.hover.filter(|h| ed.tool == Tool::Select && Some(*h) != hidden_row && !passing);
         // (Offset's picked curves stay selected but show no badges: live none under the picked line, qa
         // FEEL-OFFSET-PREVIEW-LOOK.)
         let badged: Vec<noshape_sketch::EntityId> = if ed.offset_pending.is_some() {
