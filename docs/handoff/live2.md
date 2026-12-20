@@ -18,11 +18,14 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   Live (t1=t2): Trim cuts the cross line to (20,0)-(20,20); drags of the cross line (MIDPOINT on (20,0)) and corner (10,20) move nothing;
   arcs Revolve: region click (15,10) preselects JGC but selects NOTHING (ch []), Revolve 1 error (cause unknown; qa treats a mismatch as open question).
   q toggles the selection and the Line tool's construction state (psui told via lead).
-- NEXT 12-20 13:2x: FEATURE-LIST-FEEL (lead, for psui; synthetic part ~6 features: sketch, extrude, fillet, shell, sketch 2, extrude 2;
-  2 takes each, timings from the inference log): (1) rollback bar drag up/down (row snapping, what regenerates, timing) + double-click a row
-  to roll to it; (2) drag-reorder: drop indicator, refusal past a dependency, message; (3) row hover lights geometry, geometry hover lights
-  row; (4) rename: double-click name vs F2, Enter/Escape, empty name; (5) suppress/unsuppress via context menu, Shift/Ctrl multi-select;
-  (6) delete with dependents: dialog text. Results to psui (agent_status; >200k -> relay), 1 line to lead. Readers: c269/js/cfeat.js.
+- NEXT 12-20 14:0x: SKTOOLS3-READS (lead, relay "14:01", for psui; synthetic sketch, 2 takes each, px from shots): (1) centre-point arc:
+  where the fixed value sits + its offset from the arc; (2) value label offset from its line (live ~21 px vs ours 16) at rest and dragging;
+  (3) transform manipulator arrows: fill/outline at rest/hover/drag, rotation arc during a drag and where. Results to psui (relay), 1 line to lead.
+- DONE 12-20 14:0x: FEATURE-LIST-FEEL (lead, for psui) QUEUED 0efe9956 (28 takes hm1220-flist-*, t1=t2; start flist6 built in both lane
+  docs via kern/nrun2.mjs ONLY=flist6 (st/starts.json) and added to tests/ui-parity/starts.json). c374: gen.py, js/rows.js (list rows +
+  classes), js/lsd.js (element diff vs baseline: drop-indicator/ghost), js/tlf.js + tlfr.js (rAF timeline), an.py, cmp.sh (t1 vs t2),
+  tsum.py (ms after release), mkput.py. Drops snap to the nearest row boundary, change only on release; past-dependency moves allowed (red);
+  dblclick = Edit; empty rename = default name; Delete never asks; Ctrl-click opens the row menu. psui 319k -> relay 14:0x; lead told.
 - DONE 12-20 13:1x: INTERSECT-TWICE (lead, for psui) QUEUED beb124df51 (6 takes hm1220-isect2x-*, c373, t1=t2): every click on an
   intersected face adds another separate line (own INTERSECTED + 2 PIERCE), also after a restart; Ctrl+Z ends the tool. Edge-pick notes
   fixed to say copies: QUEUED 5e926b6dd1. psui >200k -> relay 13:1x; lead told.
