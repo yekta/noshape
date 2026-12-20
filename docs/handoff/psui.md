@@ -44,7 +44,8 @@ matching. qa told 2026-12-20 00:1x (patseed ruling, rescores, boxhist score line
 
 Landed since: pointpick a93f4c162a (psui-pp3), Transform zero boxes d5ae3db1ec (psui-xfbox); both worktrees removed.
 Queued (fix forward from the same worktree on a failure, then remove the worktree everywhere by exact name):
-- 12bae308 (psui-slot, land-slot3.log; carries 0eea8f85 + bd4da470): each slot its own Ø (s162); a joined curve clicked
+- 232b0ef9 (psui-slot, land-slot4.log; 12bae308 failed 23:37 on sketch onshape_ux::slot_around_a_chain_follows_it,
+  caps 2 -> 1 as one line's slot: test fixed): each slot its own Ø (s162); a joined curve clicked
   during a slot preview joins it, outer corner rounded; a chain of lines' slot built as live (line_chain_slot).
 - 6a5970b5 (psui-s354, land-s354.log): a hovered point's row (Show constraints off, pointer within 8 px) sits
   at (+22.5, -35) (live2 hovcomb354 b/c); no pointer stays (4,-40); a point hovered < POINT_PASS 120 ms and left leaves
