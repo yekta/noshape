@@ -4,6 +4,13 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## lead 12-20 12:0x: live's STEP import makes exactly-analytic B-spline faces analytic and merges their split halves; owner core
+- [ ] P2 **IMPORT-ANALYTIC (core)** (lead 12-20 12:0x, after #27 Fillet 3 speed). Live's STEP import (Parasolid) turns
+  B-spline faces that are exactly a plane, cylinder, cone, sphere or torus (within tolerance) into that surface, and
+  merges the split halves into one face. First case (bool): fuzz 2ada6f: ours keeps 2 rational B-spline halves of
+  31.405 mm² each, live has one torus JFu of 63.376 mm² (14 faces vs live 13, same volume). Saved docs imported
+  before keep their topology (legacy flag, DECISIONS 5b3a84a737).
+
 ## core 12-19 07:1x: a failing fillet spends OCCT's whole 50k-step work bound once (cli-suppress-segv's Fillet 5, 633 ms); owner core
 - [ ] P2 **FILLET-FAIL-BOUND-SPEED (core)** (lead 12-19 06:5x, after the P0 FILLET5-SUPPRESS-SEGV-SPEED fix in core-f5: no retries once
   out of work, 2393 -> 633 ms on ymini2, tlock, 5 rounds; like for like, 1d20689cbf^ with the same 3 sharp picks takes 2423 ms). What is
