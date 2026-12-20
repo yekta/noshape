@@ -6,12 +6,17 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-20 22:59 UT
 
 ## RESUME HERE (12-20 22:59 UTC)
 - NEXT, in order: (1) hang5 gate (still running at 22:59, lock held since 20:33): clean (rc 0/3) -> land from
-  bool-hang5 (rebase, touch -c, unit bool-land-hang5), short report to the lead with both numbers. (2) KNURLS for
+  bool-hang5 (rebase, touch -c, unit bool-land-hang5), short report to the lead with both numbers. (2) DONE (no run needed, see below): KNURLS for
   IMPORT-ANALYTIC (lead 22:5x): core's gate skipped them, it LANDED as 37a0b70370: run ONLY the knurl cuts, main at
   37a0b70370 vs its parent, on vibex9 when a slot is free; differ -> tell core + lead at once. Snag: gate.sh has no
   knurl-only option and gate-host.py wants 36 GB free per knurl (vibex9 has 29 GB total): find a way (our path
   only, OCCT reference cached?) or tell the lead. (3) ae90ae729ce0a96e (t 0.1, face 4 removed; ours 54 f 2501.401
   vs live 54 f 2502.087, -0.686 mm3; 15 s) then 34128ac8edc70e58 (t 0.1; ours 82 f 3175.151 vs live 83 f 3174.773).
+- KNURL CORPORA RESTORED 12-20 23:3x to vibe2 ~/agents/bool-corpora-keep/{k10-25,k10-25-12,k25-15,kall,valve2,gears}
+  (gone from it; sources: /root/bool2-scratch/v4copy/corpora, /root/bool-scratch/corp/k25-15). k25-25 / k25-71-12 were
+  empty already (12-1x). The knurl group (no kall) ran at 2.0 GB peak with gate-host's memory skip patched out
+  (archive: vibe2 ~/agents/bool-keep/knurls-stack3.sh + gate-host-knurls.py). IMPORT-ANALYTIC needs no knurl run:
+  replay corpora never reach the import (lead 23:2x).
 - 4f39/5929 PARKED (lead 23:0x) with the notes below, incl. the inside-the-wall test the 10 refused cases need.
 - LANDED today: lip + 50484ee4 refusal (09cc45e45d), tor26 5b9ec1fa00. QUEUED: stage 1 (bool-rr 061b190da9 + T1
   c2ad327d96 shell_opens_a_removed_rim_of_a_thin_walled_box; gate rc 3 clean: replay 4906, suite 164, the 4 shell
