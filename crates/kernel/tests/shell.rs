@@ -200,6 +200,24 @@ fn shell_opens_a_shallow_removed_face_beside_another() {
     assert!((vol(&part) - vol(&r) - lip).abs() < 1e-3, "{} taken, the lip {lip}", vol(&part) - vol(&r));
 }
 
+/// A removed frame-shaped face opens (shell corpus b9283587, t 0.1: live refuses it): a 60 x 40 x 20 mm box with 1 mm
+/// walls, open at its front, a tube r 6..7 mm from floor to ceiling, the front's rim and the ceiling removed, 0.1 mm in.
+/// Every wall's hollow runs out through the rim and up through the ceiling (not a 0.1 mm skin across the rim, 13.06 mm³).
+#[test]
+fn shell_opens_a_removed_rim_of_a_thin_walled_box() {
+    let tray = cut(&bx([0.0; 3], [60.0, 40.0, 20.0]), &bx([1.0, -1.0, 1.0], [59.0, 39.0, 19.0])).unwrap().shape;
+    let part = cut(&fuse(&tray, &cyl_z(20.0, 20.0, 1.0, 7.0, 18.0)).unwrap().shape, &cyl_z(20.0, 20.0, -1.0, 6.0, 22.0)).unwrap().shape;
+    let along = |f: &Shape, n: DVec3| f.normal_at_point(f.centroid().unwrap()).is_ok_and(|m| m.dot(n) > 1.0 - 1e-9);
+    let rm: Vec<Shape> = part.faces().into_iter().filter(|f| along(f, -DVec3::Y) && f.centroid().unwrap().y.abs() < 1e-9 || along(f, -DVec3::Z) && (f.centroid().unwrap().z - 19.0).abs() < 1e-9).collect();
+    assert_eq!(rm.len(), 2);
+    let r = shell_solid(&part, &rm, 0.1, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
+    // (the hollow: the outer box's offset less the cavity's and the bore's, plus the tube's own)
+    let pi = std::f64::consts::PI;
+    let hollow = 59.8 * 39.9 * 19.8 - 58.2 * 39.1 * 18.1 - pi * 6.1 * 6.1 * 1.7 + pi * (6.9 * 6.9 - 6.1 * 6.1) * 18.1;
+    assert!((vol(&part) - vol(&r) - hollow).abs() < 1e-3, "{} taken, the hollow {hollow}", vol(&part) - vol(&r));
+    assert_eq!(r.count(ShapeType::Face), 26);
+}
+
 /// Walls thicker than the part beside a shallow opening (shell corpus 50484ee4): a 60 x 40 x 20 mm block opened on
 /// its front and its bottom, 25 mm in. The bottom has less than a wall behind it, the front's walls fill the rest:
 /// refused, as before the shallow opening opened (not the block back unchanged).
