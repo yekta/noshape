@@ -30,8 +30,7 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   start-in 20 px VERTICAL (approach from below = heading 90, which cancels start reach per the 12-20 ruling): REDO with the pointer coming from
   line 1 (narrow-p26 style, heading < 24 deg); wake-in w66 NOT woken at fit (narrow-w66 woke, same px; the only change: a cam.js read after n):
   retake w66 without the read to tell flaky from the read. Then window sizes at fit (bin/setwin.mjs <lane> w h; lanes 1919x1079, restore),
-  land, results to skasm + psui, one line to lead.
-  Earlier 12-20: sktools4 3847f84fdd; cornerturn/p26far/pointpick/fix-t2 f76cdbe5e2 (only pd PERP; 26/30 px VERTICAL; empty-click count doesn't decide).
+  land, results to skasm + psui, one line to lead. (12-20 earlier: sktools4 3847f84fdd; cornerturn etc. f76cdbe5e2.)
 - DONE 12-19 07:1x (lead: hm1219-sktools, user sketching): 16 takes trim/trimdrag/extend/extend2/extend3/fillet/offset/mirror t1/t2 QUEUED 102d9e5a (t1=t2;
   c346 gensk/genb/genc.py, sumsk.py (geometry from skall: state.sketch lags one action), put.py). Extend = 2 clicks (pick, then the end moves to the 2nd click's
   projection; snaps + COINCIDENT on a curve). Drag-trim trims all crossed. Fillet: corner lights 7-10 px; LENGTH dim on a filleted side -> DISTANCE. Offset 5 mm below, no flip.
