@@ -7794,6 +7794,10 @@ std::pair<TopoDS_Shape, HHist> checked_blend(const TopoDS_Shape& input, const Bl
   // round need 1e-5; volume error ~1e-6 relative).
   for (const double eps : {1e-7, 1e-6, 1e-5})
   {
+    // (Built but invalid and overlapping an unfilleted edge: the first step alone, which can make it (CRASH-3151's
+    // corner); the others didn't (c2-impeller-loft's Fillet Flansch zum Stroemungskanal: 212 ms).)
+    if (eps > 1e-7 && hopeless && hopeless())
+      fail_op(std::string(what) + " failed");
     const KernelTimer timer("blend.checked.retry");
     try
     {
