@@ -12559,6 +12559,26 @@ fn sketch_on_top_face(cx: &mut TestAppContext, name: &str, tool: Tool) -> (AnyWi
     (window, view, edge, pick, a, b)
 }
 
+/// Live2 hm1219-sktools3-intersect s23-s47 (t1 = t2): with Intersection the block's faces light, never an edge, even on
+/// the front-top edge's own pixel (the front face taken there gives its line); Use still takes the edge.
+#[gpui::test]
+fn intersection_picks_faces_not_edges(cx: &mut TestAppContext) {
+    for (tool, edge_picked) in [(Tool::Intersection, false), (Tool::Use, true)] {
+        let (window, view, _, pick, _, _) = sketch_on_top_face(cx, if edge_picked { "int-faces-use" } else { "int-faces-int" }, tool);
+        draw(cx, window);
+        let (edge_prio, face_prio) = cx.update(|cx| {
+            let v = view.read(cx);
+            let built = v.built.as_ref().unwrap();
+            let body = v.display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).unwrap();
+            let face = body.face_refs.iter().filter_map(|r| built.picks.ids_for(r).first().copied()).next().expect("a face pick");
+            let prio = &v.viewport.read(cx).pick_priority;
+            (prio(pick), prio(face))
+        });
+        assert_eq!(edge_prio != i32::MIN, edge_picked, "{tool:?}: the top edge pickable");
+        assert_ne!(face_prio, i32::MIN, "{tool:?}: a face pickable");
+    }
+}
+
 /// Live2 hm1219-pointpick-model s27 (t1 = t2): in a sketch on the block's top face, with a model edge selected, the Top
 /// plane under the pointer off the block (parallel to the sketch, below it) stays dark and a click there clears the
 /// selection.

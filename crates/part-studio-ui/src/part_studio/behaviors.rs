@@ -2018,8 +2018,10 @@ impl PartStudioView {
     /// highlight and get picked), `None` for everything.
     pub(super) fn pick_kinds(&self, cx: &App) -> Option<Vec<PickKind>> {
         const ALL: [PickKind; 9] = [PickKind::Face, PickKind::Edge, PickKind::Vertex, PickKind::Plane, PickKind::Origin, PickKind::SketchCurve, PickKind::SketchPoint, PickKind::SketchRegion, PickKind::Connector];
-        if self.sketch.is_some() {
-            return None;
+        // Intersection lights faces, never a model edge or vertex (live2 hm1219-sktools3-intersect s23-s47: by the block's
+        // edges, and on the front-top edge's own pixel, the face under the pointer).
+        if let Some(ed) = &self.sketch {
+            return (ed.tool == crate::sketch_mode::Tool::Intersection).then(|| ALL.into_iter().filter(|k| !matches!(k, PickKind::Edge | PickKind::Vertex)).collect());
         }
         // Multiple's dragged ball snaps to faces and edges, whatever the active field takes (live ball-1119).
         if self.triad_ball_dragged() {
