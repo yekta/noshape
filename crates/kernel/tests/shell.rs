@@ -174,6 +174,19 @@ fn shell_opens_a_shallow_removed_face_beside_another() {
     assert!((vol(&part) - vol(&r) - lip).abs() < 1e-3, "{} taken, the lip {lip}", vol(&part) - vol(&r));
 }
 
+/// Walls thicker than the part beside a shallow opening (shell corpus 50484ee4): a 60 x 40 x 20 mm block opened on
+/// its front and its bottom, 25 mm in. The bottom has less than a wall behind it, the front's walls fill the rest:
+/// refused, as before the shallow opening opened (not the block back unchanged).
+#[test]
+fn shell_walls_that_fill_the_part_beside_a_shallow_opening_fail() {
+    let b = bx([0.0; 3], [60.0, 40.0, 20.0]);
+    let along = |f: &Shape, n: DVec3| f.normal_at_point(f.centroid().unwrap()).is_ok_and(|m| m.dot(n) > 1.0 - 1e-9);
+    let rm: Vec<Shape> = b.faces().into_iter().filter(|f| along(f, -DVec3::Y) || along(f, -DVec3::Z)).collect();
+    assert_eq!(rm.len(), 2);
+    let r = shell_solid(&b, &rm, 25.0, ShellSide::Inside, ShellMethod::Auto);
+    assert!(r.as_ref().is_err_and(|e| e.to_string().contains("the walls fill the part")), "{:?}", r.map(|r| vol(&r.shape)));
+}
+
 #[test]
 fn shell_walls_that_overlap() {
     let s = cut(&bx([0.0; 3], [100.0, 40.0, 12.0]), &cyl_z(50.0, 8.0, -1.0, 5.0, 14.0)).unwrap().shape;
