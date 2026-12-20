@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-19 22:4x)
+# QA handoff (agent qa; current state only, updated 2026-12-20 19:5x)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,33 +7,33 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-20 05:3x UTC)
+## RESUME HERE (12-20 19:5x UTC)
 Waiter: `bash /root/qa-scratch/bin/wait4.sh` (run_in_background, timeout 7200000; decode per Tools; re-arm after each fire; TaskStop
 before re-arming after a unit-list edit). Counters: 1-4 SPD30REL/mac alerts/cut-auto compat/qa cut (qa-alerts), then NU units, NU+5
 loop.log, NU+6 UIPDEPQ, NU+7 NETSTORE count (new compat run), NU+8 /root/green/SHA (new green), NU+9 abmac-holds. Every result and
 PENDING line: /root/qa-scratch/scores-1212.txt. agent_status right before every message_agent; >200k -> PENDING line, not a message.
-- **05:00 cut (12-20) NOT CUT**: verdict NO-GO on c0a72b3c (CI 50560311465): cli-delete-gpf Chamfer 4 + Shell 5 Ok in v0.4.104 ->
-  Error. Cause core 1d20689cbf (Fillet smooth picks; Fillet 3 now builds, downstream features change). NOTE v0.4.104 = 008910b4ea
-  (tag fc682e60b5), NOT abceeae0. Speed not a hold: cli-suppress-segv vs v0.4.104 1.15 -> 1.76 s = parity (DECISIONS 5110cf25b7).
-- **DECISIONS a2bc9d09ef (lead 12-20)**: an Ok -> Error on a saved document is never accepted; it goes behind a legacy flag. Core puts
-  the smooth-pick rule behind a ScopeRule legacy flag (~14:00, for 17:00). compat/accepted.txt lines 98-106 (core 12-19 06:2x,
-  cli-delete-gpf + cli-72L-died Fillet 3/4/5/7, Chamfer 4, Shell 3/5) are superseded: DROP them once core's flag lands. Never add them
-  to okerr-accepted.txt.
-- **17:00 cut (12-20)**: first 3-OS green with core's flag. Timers qa-cut-1545 (check) / qa-cut-1650 (verdict) run on their own.
-  The verdict must compare against v0.4.104 statuses: unit qa-relstatus-104 (relstatus.sh 0.4.104, started 05:1x; I copied
-  ~/qa-rel/0.4.104/noshape-cli to vibex9) -> compat/rel-0.4.104-status.jsonl. If it failed, rerun it before 15:45. GO only if
-  cli-delete-gpf and cli-72L-died are back to v0.4.104's statuses (`okerr.py rel-0.4.104-status.jsonl 0.4.104 <sha>-status.jsonl
-  <sha>` -> OKERR 0). cut-verdict.sh always A/Bs cli-suppress-segv vs v0.4.104 (.bak1219).
-- **Queued rescores (qa-uis-*, run in name order after their green-after gate)**: skturn (skasm 048f3928 subj "an aligned rectangle's
-  base edge takes its horizontal / vertical snap": cornerturn, p26far, chaincorner, narrow, preach, sktools3 arect/crect, 64 takes;
-  p26far/narrow-p26 expected PERP) -> skasm; glyph2 (psui 21f03ae4e0 boxplane) and model2 (psui 078f8726d5 s411) -> psui.
-- **PENDING psui (past cap at 04:0x)**: transform3 2/2 546/546 CLOSED; hovcomb-sk 0/3 s354 unchanged after aac3ead6bf (Esc, Space,
-  click world (25,10,0): live selects a 30.015 mm line, ours 0); sktools2-slot 0/2: s162/s181 fixed, now s193 geometry[2].points[1].x
-  live 28.4222 / ours 20.1017 after click on sketch_point (10,28); boxhist 6/8 = PASS (n2 t2 + p7 t1 expected, lead).
-- **Sent today**: skmac 12/22 (hooksnap s327, extend s151/extend2 s144 sel 1/0, unwake2 older); sktrim 2/2 (s196 closed); skchain
-  35/40 (f4 + p26 expected, splhandle s103 7/6 = skasm point-drop reach item); pointpick 0/6 (glyph s425 = plane drop on box press,
-  model s411 = selected-plane click, s842 = live2 retake).
-- **Waiting on shas**: skasm snapk2 s297, sktools3 cparc/intersect/use, unwake s46; live2 pointpick s842 retake.
+- **v0.4.105 released** (17:00 cut, late): tag 867b040d81 = ab770a9570 (f8d948bf + 2 handoffs). Verdict GO on f8d948bf: OKERR 0 vs
+  v0.4.104 over all 194 docs (cut-window compat skips the corpus: `bin/corpus-st.sh <sha8>` adds it, needs vibex9
+  ~/qa-speed/bin/noshape-<sha8>-cli); A/B ymini2 cli-fillet2-segv 1.71 -> 1.70 s, cli-suppress-segv 1.19 -> 1.20 s (the parity
+  slowdown is gone under core's flag 207903e771). Smoke (bin/rel0105.sh): release.yml 50659362821 11/11 success, Restart-into x3
+  0.4.104 -> 0.4.105 document reopened, evidence compat/rel-0.4.105-evidence. Baseline: compat/rel-0.4.105-status.jsonl (195 docs,
+  OKERR 0 vs 0.4.104); ~/qa-rel/0.4.105/noshape-cli on vibex9 + vibe2. Release-branch CI 50659352349 failed only on the macOS
+  hover_matrix test-helper race fixed on main by c4734949 (lead: not a block).
+- **05:00 cut (12-21)**: timers qa-cut-0345 (check) / qa-cut-0450 (verdict) run on their own; LR = gh Latest = 0.4.105, so OKERR is
+  measured against rel-0.4.105-status.jsonl. Send the lead GO / NO-GO (<= 5 lines). Fixed today (both .bak-1220): cut-auto.sh falls
+  back to the check's pick when the newest green's compat is not DONE even if it is running (16:50 picked an unchecked f8d948bf);
+  cut-verdict.sh adds a COVERAGE NO-GO line when okerr reports release-only > 0 (partial coverage, e.g. corpus skipped).
+- **DECISIONS a2bc9d09ef**: an Ok -> Error on a saved document is never accepted; it goes behind a legacy flag. core's smooth-pick
+  flag = ScopeRule 24 legacy_smooth_picks, 207903e771. compat/accepted.txt: the 12-19 smooth-mix block dropped (.bak-1220b); kept the
+  gpf/72L Fillet 5/7 + gpf Fillet 4 rows with v0.4.104's own 'Could not fillet smooth edges.' (pre-1d20689cbf, saved docs keep it).
+- **Closed today**: skasm skturn 59/64 (cornerturn 8/8, chaincorner 34/34, preach 9/9, arect/crect 4/4) then 11-take rescore 7/11
+  (p26far x5 + narrow p26/p34 match); psui model2 2/2 (s411), glyph4 2/2 (s431 by 016d3f45a6), transform3 2/2, boxhist 6/8 PASS.
+- **Open, waiting on owners (no rerun until asked)**: skasm snapk2 s297 = start-click snap (live model corner (40,0), ours sketch line
+  end (39.108,1.155); live2 3c136a235c notes; skasm rp139); psui hovsk3 s354 (held for live2 POINT-ROW-DELAY), slot3 s193
+  (geometry[2].points[1].x live 28.4222 / ours 20.1017; psui 25cda76a32 slot arc cw may touch it); skasm sktools3 cparc/intersect/use,
+  unwake s46; live2 pointpick s842 retake. psui results go through the lead's relay file while psui is past 200k.
+- Old unit qa-uis-zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzsktools2b is still gated (in the waiter list). Rescore units: uis-q's
+  last arg is the minimum take count: set it to the number of takes (12-20: 60 for 11/2 takes stalled two runs 2.5 h).
 
 ## Open rows to verify when their owner names a fix (rerun the takes, mark [x] with the commit)
 - psui: PRESELECT-FILLS-FRAME-GROUPS (regression, ft63-preselect), ADDED-ARRAY-ITEM-SUMMARY-AND-FIELDS, ADDED-ARRAY-ITEM-FOCUS,
