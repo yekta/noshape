@@ -7732,6 +7732,7 @@ impl SketchEditor {
                     } else {
                         // (A selected dimension goes back to normal: live es564-dim-click-empty s43.)
                         self.selected_constraints.clear();
+                        self.model_selection.clear();
                         self.note_pick(PickList::Regions);
                         self.selected_regions.push(r);
                     }
@@ -7741,6 +7742,7 @@ impl SketchEditor {
                     self.selection.clear();
                     self.selected_constraints.clear();
                     self.selected_regions.clear();
+                    self.model_selection.clear();
                 }
                 self.box_end = None;
                 self.model_press = None;
@@ -20009,6 +20011,22 @@ mod tests {
         assert!(ed.selection.is_empty(), "(c) empty click 2: cleared");
         click(&mut ed, &mut d, q);
         assert_eq!(ed.selection, vec![p], "a click with no box before it selects at once");
+    }
+
+    /// Live2 hm1219-pointpick-glyph s425 (t1 = t2): a selected plane stays through a ±30 px window box that picks
+    /// nothing; the empty click after it drops it.
+    #[test]
+    fn a_selected_plane_stays_through_a_box_and_goes_on_an_empty_click() {
+        let (mut ed, mut d) = editor(Tool::Select);
+        d.sketch.add_point(v(0.0, -0.035));
+        let front = vec![noshape_model::reference::Reference::Plane(noshape_model::reference::DatumPlane::Front)];
+        ed.model_selection = front.clone();
+        let q = v(0.04, 0.03);
+        let s30 = DVec2::splat(30.0 * PX);
+        drag(&mut ed, &mut d, q - s30, q + s30);
+        assert_eq!((ed.model_selection.clone(), ed.selection.len()), (front, 0), "the box keeps the plane");
+        click(&mut ed, &mut d, q);
+        assert!(ed.model_selection.is_empty(), "the empty click drops it");
     }
 
     /// Live2 hm1219-boxhist (t1 = t2): after a ±30 px crossing box an empty click keeps a point selected before the box

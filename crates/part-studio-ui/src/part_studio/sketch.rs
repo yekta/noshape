@@ -2539,10 +2539,8 @@ impl PartStudioView {
                                 return true;
                             }
                             None if plane.is_some() => ed.model_press = plane,
-                            None if !ed.model_selection.is_empty() && !ed.after_box.as_ref().is_some_and(crate::sketch_mode::BoxClick::swallows) => {
-                                ed.model_selection.clear();
-                                self.refresh_scene(false, cx);
-                            }
+                            // (A selected plane goes on the empty click's release, not a box's press: live2
+                            // hm1219-pointpick-glyph s425, the Front plane kept through a window box.)
                             None => {}
                         }
                     }
