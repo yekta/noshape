@@ -343,3 +343,8 @@ Lead order 00:3x: don't wait. Use the UI or REST GET/POST (no FS) and ping every
 - DONE 12-19 01h (lead: user areas): hm1219-dimdraw QUEUED 53c5252f, hm1219-hooksnap QUEUED 736da602, hm1219-dimdraw2 QUEUED 90150a70
   (c342 gen.py/gen2.py/sum.py/pix.py, c343 gen/sum; circle = DIAMETER, menu has no r/d switch; arc length = end,end,arc; arc+endpoint error;
   hooksnap setup snapped (eye r 5.232, slot r10, points onto the cap); drags k-n started off the snapped points). skasm + qa told, psui via lead.
+
+- DONE 12-19 10:4x: hm1219-sktools2 LANDED 86d6011912 (c347: gen.py, sum2.py = sumsk + construction/spline, put.py; 20 takes t1=t2; cpat2 centre drag
+  not repeatable, left out) and hm1219-unwake QUEUED 8df3d93168 (c348; skasm k5 s559: walk-off wake survives plain/Shift start click, not Esc+undo+new l).
+  qa told directly; skasm/psui via lead (>200k). unwake LANDED f126859d0b; unwake2 QUEUED dc51644c37 (c348 gen2.py/put2.py, 18 takes: only a Line
+  tool end clears a wake (Esc, mod+z, tool switch); chains/clicks don't). skasm + qa told 11:3x.
