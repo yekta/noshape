@@ -33,17 +33,26 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-20 15:15 UTC
+## STATE 2026-12-20 17:00 UTC
 Landed 12-20: Intersect faces-only 0b4ba5c29a + own-curve skip d5a30fb82e, Fillet seeds 15fb5c693c, glyph-drag click
-016d3f45a6, XF-BOX 198fd34a29. BLUE-FRAME + FEATURE-DIALOG-FEEL done. qa closed s431, s411, transform3; boxhist passes.
-Queued: psui-shots 949d83ce (sktools3 previews: 3pt arc R on the chord's middle, 3pt circle diameter past the rim, centre
-rect values bottom+left with no diagonals, aligned rect edge length kept, Coincident glyph on curves, badge only for idle
-rect/circle, no pointer dot at a 3rd point or a just-finished shape, value text centred 3 px higher). Re-shoot: 65 flags
-(73 before; /root/psui-scratch/sk5flags.txt). Remove psui-shots once landed.
-Queue (lead 15:0x): INTERSECT-TWICE (relay 13:1x: every click adds a copy, undo ends the tool, a selected face is
-intersected as the tool starts; reverse pi175's refusal), EDGE-PIXEL-PICK (relay 13:0x: edge band +-6 px with no tool /
-Fillet / Use; Extrude face field + Intersect take the face under the pixel centre), qa OPEN hovsk3 s354 + slot3 s193,
-FEATURE-LIST-FEEL (relay 14:0x, item 8 corrected), the remaining sktools3 rows. live2 measures SKTOOLS3-READS.
+016d3f45a6, XF-BOX 198fd34a29. qa closed s431, s411, transform3; boxhist passes.
+Queued (remove each worktree once on main): psui-shots 949d83ce (sktools3 previews; re-shoot 65 flags,
+/root/psui-scratch/sk5flags.txt); psui-isect2 3147f690 (INTERSECT-TWICE: every click a separate copy, undo ends the tool,
+a preselected face sectioned at start); psui-slot3 fbc7b960 (slot3 s193: the chain slot's corner arc stored clockwise);
+psui-p0 c4734949 (P0 macOS CI 50624682633: settled_frame waits until the current scene's frame is on screen; Mac 1/15
+failed before, 0/30 after; reported to the lead).
+EDGE-PIXEL-PICK (relay 13:0x): replays on vibex9 ~/tmp/psui/ep1..ep5, matrix via /root/psui-scratch/epdump.py <scenario>
+<stderr> (+ epmat.py). Iso none13/fillet/isect/isect13 match live; none-iso +9 at x20 (live edge midpoint at 8.79 px,
+ours face: 0.4 px boundary); tilt differs only at band edges (-6 ours edge / live face, +2 ours top edge / live bottom,
++12 ours Top plane / live bottom edge). Live fits a 5 px pick square + 0.6 px line (r_eff 5.57-5.61 for 30 deg slant);
+ours is 6.5 px round + square rule. ep4/ep5 (extrude-iso, use-iso, use13-iso, isect13-tilt) still running.
+hovsk3 s354 OPEN: replay ~/tmp/psui/hv354 reproduces: at step 353 (iso, pointer walked from (+61,+21) onto L1's middle)
+L1's HORIZONTAL tile sits at (918,451) top-left with the pointer at (921,464): on the tile, so the click selects the
+glyph (live: L1). Row should be ~-39 px off the line (hover_only) - find why it lands on the line. A rect-based UI test
+in worktree psui-s354 (a_level_line_walked_onto_in_iso_takes_the_click) PASSES: not reproduced yet (triangle + L2's row
+crossing on the way in the scenario).
+Next: s354, FEATURE-LIST-FEEL (relay 14:0x, item 8 corrected), the remaining sktools3 rows; live2 measures
+SKTOOLS3-READS (cparc, label offset 21 vs 16, transform arrows).
 Open from the shots (sk3verdicts.md): label offset (live ~21 px off a line, ours 14-16), cparc's fixed blue value left of
 the centre (unread), idle pointer dot (conic via search / ellipse after commit), transform arrows (grey outlined shafts,
 rotation arc in the drag), arc3 third-click mark, hovered line 6 px vs 4.
@@ -65,5 +74,5 @@ Open rows: picked-line core blend (live's Extend band shows the line faintly in 
 colours (live core (208,176,144), ours flat (240,192,128)); fillet corner reach 7-10 px; S4 held-start / released-back;
 S5 band width (needs a capture). Compare scripts sktcmp.py / hovcmp.py.
 hovcomb-ps s262 a live seed gap. emptyq5 (low): /root/qa-scratch/suites/emptyq5-psui.txt.
-Worktrees: psui-shots (queued 949d83ce), psui-sk (replay-only), psui-rr, psui-handoff.
+Worktrees: psui-shots, psui-isect2, psui-slot3, psui-p0 (queued), psui-s354 (test WIP), psui-sk (replay-only), psui-rr, psui-handoff.
 Then: parx 3-app repro, escdist-t2 s23, hm1218-qprobe, tdel-dt-n1, nout, rr12 rev591 s77.
