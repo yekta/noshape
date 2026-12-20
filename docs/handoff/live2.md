@@ -22,14 +22,13 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   not repeatable, left out) and hm1219-unwake QUEUED 8df3d93168 (c348; skasm k5 s559: walk-off wake survives plain/Shift start click, not Esc+undo+new l).
   qa told directly; skasm/psui via lead (>200k). unwake LANDED f126859d0b; unwake2 QUEUED dc51644c37 (c348 gen2.py/put2.py, 18 takes: only a Line
   tool end clears a wake (Esc, mod+z, tool switch); chains/clicks don't). skasm + qa told 11:3x.
-- NOW 12-20 02:2x: QUEUE EMPTY. QUEUED 12-20: sktools4 v/t1/t2 3847f84fdd (c350: gen.py, cmp.sh v~t1~t2, mkput.py; 38 takes, refused pair
-  clears selection, no message) + cornerturn pd/pu/nd/nu t1/t2, p26far d26/d30/d30h/d26h/p26h, boxhist pp1/pp2 t1/t2, sktools4-fix--t2 retake
-  f76cdbe5e2 (c363: gen.py, rd.py = final constraints from txread). Results: only pd (corner +y, line 1 down) PERP, the rule turns with the chain;
-  26/30 px at 26 deg VERTICAL (Show constraints ON: d30's start click hits line 1's glyph, no line 2); pointpick: empty-click count doesn't decide
-  (pp1 KEEP x2, pp2 KEEP t1 / CLEAR t2). skasm told; psui via lead (>200k); lead asked: decision on p26h (live VERTICAL, ours PERP: 23.7 px start).
-  12-19 QUEUED: sktools3 202cb0bb24, transform3 5f6f4a0d, patseed 200ff10d + c31e0f74, wakefirst 2cc2df6779, chaincorner 3d266002/44b42f29/78c6e9a9,
-  hovcomb354 09492b67, boxhist 28a85e41. Runner ignores hover ms; zero-distance pointermoves reach the page ~250 ms before every press.
-  Queue a list behind a running lane: unit waits on the lane's unit (c363/q-*.sh, r-4.sh); lane.sh reads its list at start, never edit it after.
+- NOW 12-20 02:5x: ZOOM-REACH (lead): are live's reaches constant in px across zoom and window size? c364: gen.py builds 8 seeds (wake-in/out
+  = narrow-w66 + w70; mid-in/out = ev1215 midpoint-wake 2px/4px 300ms; start-in/out = reach brackets x5 20 px / x15-s13 26 px; pl-in/out = point
+  probe 7,7 vs 10,10 px off line 1's end + line probe 6 vs 9 px below it), every sketch point as {"sketch_point":[0,0],"dpx"} (base o (1082.5,519),
+  3.63 px/mm) and a wheel at the Origin after n: 24 ticks = 4x (1.0594/tick, origin fixed; hm1220-zoomcal). 48 takes fit/in/out x t1 (L2) t2 (L4),
+  units l24-pp-z2/z4, lists c364/z-*.txt. Read with c363/rd.py <names> (final constraints). NEXT: window sizes at fit: bin/setwin.mjs <lane> w h
+  (lane windows are 1919x1079; restore after), e.g. 1440x900 and 1280x720, 8 seeds x 2 takes each; then land, results to skasm + psui, one line to lead.
+  Earlier 12-20: sktools4 3847f84fdd; cornerturn/p26far/pointpick/fix-t2 f76cdbe5e2 (only pd PERP; 26/30 px VERTICAL; empty-click count doesn't decide).
 - DONE 12-19 07:1x (lead: hm1219-sktools, user sketching): 16 takes trim/trimdrag/extend/extend2/extend3/fillet/offset/mirror t1/t2 QUEUED 102d9e5a (t1=t2;
   c346 gensk/genb/genc.py, sumsk.py (geometry from skall: state.sketch lags one action), put.py). Extend = 2 clicks (pick, then the end moves to the 2nd click's
   projection; snaps + COINCIDENT on a curve). Drag-trim trims all crossed. Fillet: corner lights 7-10 px; LENGTH dim on a filleted side -> DISTANCE. Offset 5 mm below, no flip.
