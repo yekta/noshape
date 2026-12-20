@@ -24,9 +24,19 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   doesn't): waits on CENTRE-PASS with cparc; intersect s47: the click is at the block's front-top edge pixel, live took
   the front face (crosses Top), ours the top face; a capture inside the top face would show whether Intersect skips faces
   that miss the plane.
-- NEXT: use s70 debug; then hooksnap s327, extend s151 / extend2 s144, snapk2 s297, splhandle s103 / s148, dimdraw t2
-  s25, wake s155, sktools2 s27, unwake s46, k1 s556, k3d s104. ZOOM-REACH results from live2 come to me (refit the px
-  reaches if live's change with zoom or window size).
+- IN FLIGHT (06:48): use s70 trace. skasm-chain has an UNCOMMITTED debug eprintln ("SKASM-USE" in part-studio-ui
+  sketch.rs: the Use click's hover / glyph / model_edge_at, and use_reference). It must never land: revert with
+  `git checkout -- crates/part-studio-ui/src/part_studio/sketch.rs` once read. Build ~/tmp/skasm/build132.log, then
+  vibex9 ~/tmp/skasm/rp132.sh (use only) runs on its own: read `grep SKASM-USE ~/tmp/skasm/rp132/hm1219-sktools3-use--t1.json.stderr`
+  around steps 69-70. qa rescores the 11 takes once ec313350 is green. Lead's queue for live2: NORMAL-VARIANTS and
+  INTERSECT-FACE (after ZOOM-REACH, CENTRE-PASS, BLUE-FRAME, XF-BOX); don't fit normal s140 before they're in.
+- NEXT, FIRST (lead 07:0x, live2 ZOOM-REACH b3604dc0 in the relay file under "07:0x live2 -> skasm"): every reach is
+  fixed px, whatever the zoom or window size. (1) The point snap reach is a ~8.7 px CIRCLE, not our 8 px square (ours
+  catches (7,7), 9.9 px off): change it first, it's the likeliest snap-glitch cause. (2) One straight move off line 1's
+  end gives PERP at 36 and 53 px, past PERPENDICULAR_CAME_FROM_REACH_PX 44: refit. The wake is yes at 50 px and no at 66;
+  live2 is narrowing it at 54/58/62.
+- Then: use s70; hooksnap s327, extend s151 / extend2 s144, snapk2 s297, splhandle s103 / s148, dimdraw t2 s25, wake
+  s155, sktools2 s27, unwake s46, k1 s556, k3d s104.
 - psui owns the sktools4 refused-pick rows (coincident, parallel, perpendicular, equal, tangent, symmetric).
 - Known old diffs (not regressions): trimdrag s149, fillet s203, sk553 s35, short-hover s18, wake/wake2/wake3 PARALLEL
   s155/s135, unwake2-chain2 s51, chain3 s55, ctrl s63; transform3 s78 focus.kind (psui's).
