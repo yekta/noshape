@@ -26,6 +26,13 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   (used_source) and measures the midpoint reach from the click position. Trace showed hover = the used sketch entity,
   glyph false, edge midpoint on screen (949,443) vs the viewport pointer (904.5,442.5) at both the (12,0) and (20,0)
   clicks; with the click position it still differs, so next print `position` too (is the edge 0..40 in ours?).
+- NEXT (lead 09:3x, live2 516306b8 in the relay file under "09:3x live2 -> skasm"; read it first):
+  (1) Land 7e7be06a03 after rp136 (`grep -v ": match" ~/tmp/skasm/rp136.log` on vibex9; sketch --test all 244 pass).
+  (2) WAKE: distance doesn't decide. A point wakes when a pointer event lands ON it, then stays woken at any distance:
+  drop START_WOKE_KEEP_PX 67 (fixes zreach wake-in / wake-in-nc?). (3) CENTRE-PASS: an event on the centre wakes it, a
+  single jump over it doesn't (our sk575 pass-over wake): fixes concentric s87 and cparc s109. (4) NORMAL s140 and
+  INTERSECT s47 now have live2's answers in the same entry. (5) Point reach: psui was told to replay fit-pt2-in before
+  refitting; I did (rp134/rp135): no point-reach change needed, see above.
 - Open: normal s140 / intersect s47 wait on live2's NORMAL-VARIANTS / INTERSECT-FACE; concentric s87 + cparc wait on
   CENTRE-PASS.
 - Then: use s70; hooksnap s327, extend s151 / extend2 s144, snapk2 s297, splhandle s103 / s148, dimdraw t2 s25, wake
