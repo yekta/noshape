@@ -4691,7 +4691,17 @@ impl SketchEditor {
                 } else {
                     let ends = sk.entities().filter(|x| !x.reference_only && sk.endpoints(x.id).is_some_and(|(s, t)| s == e || t == e)).map(|x| x.id);
                     let Some(curve) = ends.filter(|x| fits(*x)).min_by(|a, b| sk.distance_to(*a, p).unwrap_or(f64::MAX).total_cmp(&sk.distance_to(*b, p).unwrap_or(f64::MAX))) else {
-                        return EditOutcome::none();
+                        // A later pick that can't complete the constraint drops the picks, the tool stays on; nothing is
+                        // said but Symmetric's words (live2 hm1219-sktools4: a line then a circle for Parallel, two points
+                        // then a circle for Symmetric).
+                        if self.picks.is_empty() {
+                            return EditOutcome::none();
+                        }
+                        if c == ConstraintTool::Symmetric && picked.len() + 1 >= c.arity() {
+                            self.toast = Some(SYMMETRY_NEEDS_LINE.into());
+                        }
+                        self.picks.clear();
+                        return EditOutcome::redraw();
                     };
                     curve
                 };
@@ -4705,6 +4715,11 @@ impl SketchEditor {
                     let ids: Vec<EntityId> = self.picks.iter().map(|x| x.0).collect();
                     self.picks.clear();
                     if already_coincident(&data.sketch, c, &ids) {
+                        return EditOutcome::redraw();
+                    }
+                    // Live2 hm1219-sktools4-coincident: both ends of one line, its words, the tool still on.
+                    if let Some(why) = constraint_refusal(&data.sketch, c, &ids) {
+                        self.toast = Some(why.into());
                         return EditOutcome::redraw();
                     }
                     // Picks that fit but can't take the constraint: nothing is added.
@@ -12655,6 +12670,7 @@ fn make_constraint(sk: &Sketch, c: ConstraintTool, ids: &[EntityId]) -> Option<C
 
 /// Live's words when nothing can be added (std SKETCH_ADD_CONSTRAINT_FAILED).
 pub const ADD_CONSTRAINT_FAILED: &str = "Could not add constraint.";
+pub const SYMMETRY_NEEDS_LINE: &str = "A symmetry constraint requires a line and two other geometries of the same type.";
 pub const PIERCE_NEEDS_EDGE: &str = "A pierce constraint requires a curve or point from the sketch and an external edge.";
 /// Pierce on a model edge that doesn't cross the sketch plane (live pi160-pierce-parallel).
 pub const ENTITIES_NOT_USED: &str = "Some of the entities could not be used.";
@@ -13997,6 +14013,40 @@ mod tests {
         assert!(!ed.selection.is_empty(), "and keeps it");
         ed.set_tool(Tool::Constraint(ConstraintTool::Coincident));
         assert_eq!(ed.enter_target(), EnterTarget::Constraint, "a constraint tool");
+    }
+
+    /// Live2 hm1219-sktools4: with a constraint tool on, a later pick that can't complete it drops the picks and the tool
+    /// stays on, nothing said (Parallel: a line then a circle); both ends of one line for Coincident and two points then
+    /// a circle for Symmetric say why.
+    #[test]
+    fn a_refused_later_pick_drops_the_picks_and_the_tool_stays() {
+        let (mut ed, mut d) = editor(Tool::Constraint(ConstraintTool::Parallel));
+        let line = d.sketch.add_line(v(0.01, 0.01), v(0.04, 0.01));
+        d.sketch.add_circle(v(0.06, 0.01), 0.005);
+        let n = d.sketch.constraints().count();
+        let picked = |ed: &SketchEditor| ed.picks.iter().map(|x| x.0).collect::<Vec<_>>();
+        click(&mut ed, &mut d, v(0.025, 0.01));
+        assert_eq!(picked(&ed), vec![line]);
+        click(&mut ed, &mut d, v(0.065, 0.01));
+        assert!(picked(&ed).is_empty() && ed.toast.is_none(), "{:?} {:?}", picked(&ed), ed.toast);
+        assert_eq!(ed.tool, Tool::Constraint(ConstraintTool::Parallel));
+        ed.set_tool(Tool::Constraint(ConstraintTool::Coincident));
+        click(&mut ed, &mut d, v(0.01, 0.01));
+        click(&mut ed, &mut d, v(0.04, 0.01));
+        assert!(picked(&ed).is_empty());
+        assert_eq!(ed.toast.take().as_deref(), Some("A coincident constraint cannot be added to two points from the same curve."));
+        assert_eq!(ed.tool, Tool::Constraint(ConstraintTool::Coincident));
+        ed.set_tool(Tool::Constraint(ConstraintTool::Symmetric));
+        d.sketch.add_point(v(0.0, 0.04));
+        d.sketch.add_point(v(0.02, 0.045));
+        click(&mut ed, &mut d, v(0.0, 0.04));
+        click(&mut ed, &mut d, v(0.02, 0.045));
+        assert_eq!(picked(&ed).len(), 2);
+        click(&mut ed, &mut d, v(0.065, 0.01));
+        assert!(picked(&ed).is_empty());
+        assert_eq!(ed.toast.take().as_deref(), Some(SYMMETRY_NEEDS_LINE));
+        assert_eq!(ed.tool, Tool::Constraint(ConstraintTool::Symmetric));
+        assert_eq!(d.sketch.constraints().count(), n, "nothing added");
     }
 
     /// Live (behaviours "skasm (2026-10-27) where the live Ø readout
