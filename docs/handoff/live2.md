@@ -18,12 +18,15 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   Live (t1=t2): Trim cuts the cross line to (20,0)-(20,20); drags of the cross line (MIDPOINT on (20,0)) and corner (10,20) move nothing;
   arcs Revolve: region click (15,10) preselects JGC but selects NOTHING (ch []), Revolve 1 error (cause unknown; qa treats a mismatch as open question).
   q toggles the selection and the Line tool's construction state (psui told via lead).
-- NOW 12-20 19:4x (resume here). POINT-ON-CIRCLE for skasm (relay "19:18 lead→live2"): l24/c383/gen.py, takes hm1220-ptcirc--t1/t2
-  on L4 (unit l24-pp-c383b, started 19:33, ~5 min each). Top sketch, circles r20 at (0,0) and (60,0) (dimensioned by typing 40 = diameter),
-  f; Point clicks every 10° on circle 1 (36), then 3 wheel steps in at (60,0) and clicks at 0/45/90/135° on circle 2; skall after each set.
-  To do: check rc=0 in rt/run.log and both circles r20 in skall; per click: atExact px, the landed point (skall ents), its angle/radius
-  from the centre, coincident to the circle or not (skall cons); t1 vs t2; put.json -> put.py -> land.sh; relay section to skasm
-  (hooksnap s327; skasm >200k -> relay only), one line to the lead. After that: queue empty unless the lead adds rows.
+- NOW 12-20 20:3x (resume here). USER-FLOW-1 for psui + skasm (lead 20:2x): one end-to-end session, l24/c384/gen.py (flowlog.js =
+  passive 50 ms dialog/feature-row/busy log read after each flow step; skall after sketches), takes hm1220-userflow1--t1 (unit l24-pp-c384a,
+  started 20:34) then t2 (q.txt) if t1 is clean. Steps s1 rect 80x50 ... s7 undo/redo/rename (shots s1-rect..s7-rename). To do: check each
+  step ok, regen/dialog times from flowlog, surprises -> behaviours.md lines; put.py -> land.sh; relay section to psui + skasm; one line to
+  the lead with the surprising step ids.
+  DONE 20:2x POINT-ON-CIRCLE (skasm): queued 1cb568f54b (ptcircref, ptcircstep, ptcircz t1/t2; c383 ana.py/ana2.py, partners.json): with
+  both H and V a Point drops Coincident (up to 1.29 mm off); newest point wins a tie from ~4.7 px. Relay 20:2x; skasm + lead told.
+  DONE 20:0x/20:2x SHELLFUZZ-2DCE / -4F39 (bool): shell-fuzz-live/2dce-faces.txt (sealed void, nothing opened), 4f39-faces.txt (void kept
+  as is; inner walls offset 8 ignoring it); l24/c378/ftab.py (face table + shell count). REQUESTS ticked; bool + lead told.
   DONE 19:3x ROUND-VALUE (psui): queued ae5e030d (c382: gen.py mm, gen_in.py inch on doc-pin-block); round -> no decimals, else 3 with
   trailing zeros dropped; relay 19:3x; lead told.
   DONE 19:0x POINT-ROW-DELAY (psui): queued 953dd4cd; c381 (gm2.js per-frame canvas readback, ana2/ana3.py); relay 19:0x; lead told.
