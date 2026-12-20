@@ -18,16 +18,13 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   Live (t1=t2): Trim cuts the cross line to (20,0)-(20,20); drags of the cross line (MIDPOINT on (20,0)) and corner (10,20) move nothing;
   arcs Revolve: region click (15,10) preselects JGC but selects NOTHING (ch []), Revolve 1 error (cause unknown; qa treats a mismatch as open question).
   q toggles the selection and the Line tool's construction state (psui told via lead).
-- NOW 12-20 20:5x (resume here). USER-FLOW-1 for psui + skasm (lead 20:2x): l24/c384/gen.py (flowlog.js = passive 50 ms dialog/
-  feature-row/busy log, read after each flow step; skall after sketches). t1 ran (rc=0, 762 s, rt/out/hm1220-userflow1--t1.jsonl) but
-  4 seed faults to fix, then rerun t1 + t2 (q.txt; unit l24-pp-c384*; sticky.py arg is "4" not "L4"):
-  (a) s2: Sketch 1 "Sketch could not be solved" after the circle dims (step ~60; check skall at step 64: likely the centre-to-edge
-      dims picked the wrong entity, or 10 conflicts); (b) s3 cut: {"dropdown":"Blind","pick":"Through all"} item not found (step 96;
-      the Remove end-type label/list differs: read state at 95), msg "Selected tools and targets do not intersect" = the bottom-view
-      pick probably took the part face; (c) s5: field "Thickness" not found in Shell (step 134: read the dialog fields in state);
-      (d) s6: {"tool":"Offset","menu":"Slot"} item not found (step 150; try {"tool":"Slot","menu":"Offset"} as ev1215 seeds do).
-  Then: regen/dialog times from flowlog per step; surprises -> behaviours.md; put.py -> land.sh; relay to psui + skasm; one line to the
-  lead with surprising step ids. NEXT after that: SKFILLET-REACH for psui (relay, lead→live2).
+- NOW 12-20 22:4x (resume here). SKFILLET-REACH for psui (relay 20:47 lead→live2): seed l24/c385/gen.py (hm1220-skfillet-reach--t1/t2:
+  lone line probed 0..12 px both sides at mid + 1 mm from an end; 0..12 px out from the left/up line 2 mm from corner 1; corner 4 outer
+  bisector 0..12 px; clicks 7/8/9/10 px out on corners 1..4 + 7/8 px below the left line near corners 1/2, skall before/after Enter).
+  t1 running (unit l24-pp-c385a, q1.txt); then t2 (q.txt), analyse hover ids per px, put.py, land, relay to psui, one line to the lead.
+  DONE 22:4x USER-FLOW-1 (psui+skasm): queued abf8656b (hm1220-userflow1--t1/t2, t1 = t2; l24/c384 gen.py, flowlog.js, tim.py, put.json;
+  behaviours.md "USER-FLOW-1"; relay 22:4x; psui + lead told, skasm relay only at 196k). Seed lessons: n after Top (iso placements pick
+  other entities), hover steps can't carry pick/menu, Shell field "Shell thickness", Slot needs a line + comes with a driving Ø20.
   DONE 20:2x POINT-ON-CIRCLE (skasm): queued 1cb568f54b (c383 ana.py/ana2.py, partners.json); relay 20:2x; skasm + lead told.
   DONE 20:0x/20:2x SHELLFUZZ-2DCE / -4F39 (bool): shell-fuzz-live/2dce-faces.txt, 4f39-faces.txt (l24/c378/ftab.py); REQUESTS ticked.
   DONE 17:2x MANIPULATOR-DRAG (psui): queued 7f29b56c (36 takes hm1220-manip-*, l24/c379: gen.py, sum.py, col.py, put.json). New: Move
