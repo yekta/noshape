@@ -33,32 +33,28 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-20 12:20 UTC
-Landed 12-20: glyph-drag click 016d3f45a6, XF-BOX 198fd34a29, window-box click 4c1d49e1db, rho cbb70e6229, arc3 5ac1a93cfe.
-Queued: psui-int cb6be552 (Intersection lights faces, never a model edge or vertex: `pick_kinds` in sketch mode; test
-intersection_picks_faces_not_edges; + the 10 hm1220-fdf-fil seeds get live's remembered Fillet radius).
-Uncommitted in psui-int (on top of cb6be552): sketch.rs `sketch_hover_pick`, with Intersection the pick skips the sketch's
-own curves and regions (intersect s54: 3 px off the line s47 made, live takes the front face again, a second copy). Replay
-hm1219-sktools3-intersect--t1 on the psui-sk build (vibex9, built with it) first; then commit + land.sh from psui-int.
-DONE (lead 10:4x items): BLUE-FRAME already ours (`place_frame`: 0.7 x canvas height, 16:9, at opening zoom, round the plane
-origin): bfsize a/b/d/o0/top match (c1280 only a start-tooltip artefact). The sktools3 "missing frame" is the takes'
-synthetic setup (live first draws it at the first commit there). FEATURE-DIALOG-FEEL: all 11 hm1220-fdf takes match (Fillet
-needs the seed's "remembered"; ours remembers on OK across sessions already: feature_settings.json, test at
-sketch_ui_tests "a cancelled dialog isn't remembered"). Previews instant.
-sktools3 state replays (12:0x, build 11:48): arc3, circ3, conic, crect, arect, ellipse, transform match; cparc s109
-constraints 2 vs 3 and use s70 entities are skasm's; intersect see above.
-sktools3 SHOTS (next): /root/psui-scratch/sk3cmp2-keep.txt (new shots /root/psui-scratch/sk3s2/shots-<seed>/NN.png); 65
-rows where ours changes differently (python flag script: |count diff|>150 and >1.5x, or bbox >12 px apart, frame rows
-excluded). First look: arc3 ptr-mid-up (shot 63): the arc pixel-identical; live's value label sits ON the chord's middle
-(live px y 514-523, x ~1144-1192), ours above the arc's top (y 454-460). Same pattern likely in ptr-mid-down/up2, ptr2-*,
-click2-mid; check arect/cparc/crect ptr-* labels next, then conic typed-0.7, use hov-edge-midpt (skasm's), intersect clicks.
+## STATE 2026-12-20 13:17 UTC
+Landed 12-20: Intersect faces-only 0b4ba5c29a + Fillet seeds 15fb5c693c, glyph-drag click 016d3f45a6, XF-BOX 198fd34a29.
+Queued: psui-int 8faacef1 (with Intersection the sketch hover skips its own curves/regions: intersect s54 hovers the face;
+s54 still adds no 2nd copy: pi175's refusal kept per lead until live2's INTERSECT-TWICE). Remove psui-int once landed.
+DONE (lead 10:4x): BLUE-FRAME (`place_frame`, bfsize a/b/d/o0/top match); FEATURE-DIALOG-FEEL (11 hm1220-fdf takes match;
+Fillet radius sticky across sessions already: feature_settings.json).
+sktools3 SHOTS: 73 flagged rows (/root/psui-scratch/sk3flags.txt via flag.py); verdicts /root/psui-scratch/sk3verdicts.md.
+Committed in psui-shots c39d7a0255 (not landed): 3pt arc R on the chord's middle; 3pt circle Ø past the rim along the
+chord; centre rect: no diagonals, values bottom + left; aligned rect: edge length kept during the height, level edge's
+yellow dashes kept at rest; on a curve the Coincident glyph (bare —■— at a midpoint), the #A4B2BA badge only for idle
+CornerRect/CenterRect/Circle. Scene 565 + part-studio-ui 150 (filtered) pass. psui-sk = main + 8faacef1 + this, app build
+on vibex9 running: replay the 10 sktools3 seeds with rp3s.sh, rerun sktcmp + flag.py, then land.sh from psui-shots.
+Open from the shots (sk3verdicts.md): label offset (live ~21 px off a line, ours 14-16), cparc's fixed blue value left of
+the centre (unread), idle pointer dot (conic via search / ellipse after commit), transform arrows (grey outlined shafts,
+rotation arc in the drag), arc3 third-click mark, hovered line 6 px vs 4.
 Lead asks: when live2's EDGE-PIXEL-PICK comes, check the Intersect fix against it.
 SCORE LINE window box (lead 07:0x): first click on a selected item after a +-30 px window box (or a glyph drag) keeps
 it; an empty click clears. Expected misses: boxhist n0 t1/t2, n1 t1/t2, n2 t1, p7 t2 (step 171 is 4/10 in live).
 Replays: run directly on vibex9 over ssh: /root/psui-scratch/rp3.sh (states + dumps) and rp3s.sh (+ a shot per step),
 copied to vibex9 ~/tmp/psui: `ssh vibex9 'cd ~/tmp/psui && (bash rp3s.sh <tag> <display 393-395> <seeds...> > x.out 2>&1 &)'`;
-results in ~/tmp/psui/<tag>/run.log, dumps <seed>.json.stderr. Build: psui-sk (branch psui-sk at live2's queue ref + copied
-psui-int files), `NOSHAPE_RB_HOST=vibex9 tools/tiers/rb.sh bash -c 'cargo build -q -j 4 --release -p noshape'` (~35-50 min
+results in ~/tmp/psui/<tag>/run.log, dumps <seed>.json.stderr. Build: psui-sk (branch psui-sk = main + queued commits +
+uncommitted copies), `NOSHAPE_RB_HOST=vibex9 tools/tiers/rb.sh bash -c 'cargo build -q -j 4 --release -p noshape'` (~35-50 min
 at load 50). Never rebuild while replays use the binary.
 live2 09:0x hover: a point lights and wakes on any pointer event on it (no rest); woken stays at 66-140 px: compare with our
 POINT_AT_START_REST 250 ms / START_WOKE_KEEP_PX 67. ZOOM-REACH: ours fixed px; point reach circle is skasm's.
@@ -71,5 +67,5 @@ Open rows: picked-line core blend (live's Extend band shows the line faintly in 
 colours (live core (208,176,144), ours flat (240,192,128)); fillet corner reach 7-10 px; S4 held-start / released-back;
 S5 band width (needs a capture). Compare scripts sktcmp.py / hovcmp.py.
 hovcomb-ps s262 a live seed gap. emptyq5 (low): /root/qa-scratch/suites/emptyq5-psui.txt.
-Worktrees: psui-int (queued cb6be552 + uncommitted sketch.rs), psui-sk (replay-only), psui-rr, psui-handoff.
+Worktrees: psui-int (queued 8faacef1), psui-shots (c39d7a0255), psui-sk (replay-only), psui-rr, psui-handoff.
 Then: parx 3-app repro, escdist-t2 s23, hm1218-qprobe, tdel-dt-n1, nout, rr12 rev591 s77.
