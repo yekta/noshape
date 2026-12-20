@@ -18,6 +18,9 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   Live (t1=t2): Trim cuts the cross line to (20,0)-(20,20); drags of the cross line (MIDPOINT on (20,0)) and corner (10,20) move nothing;
   arcs Revolve: region click (15,10) preselects JGC but selects NOTHING (ch []), Revolve 1 error (cause unknown; qa treats a mismatch as open question).
   q toggles the selection and the Line tool's construction state (psui told via lead).
+- DONE 12-20 13:1x: INTERSECT-TWICE (lead, for psui) QUEUED beb124df51 (6 takes hm1220-isect2x-*, c373, t1=t2): every click on an
+  intersected face adds another separate line (own INTERSECTED + 2 PIERCE), also after a restart; Ctrl+Z ends the tool. Edge-pick notes
+  fixed to say copies: QUEUED 5e926b6dd1. psui >200k -> relay 13:1x; lead told.
 - DONE 12-20 13:0x: EDGE-PIXEL-PICK (lead, for psui) QUEUED d02c1db494 (32 takes hm1220-edgepick-*, t1=t2 but none-tilt; c371: gen.py,
   an.py (per click: lit/add/rem/dialog/skall/bubble), mat.py -> mat.txt (matrix), mkput.py). Empty click doesn't clear a selected EDGE
   (Escape clears nothing): seeds clear with 2 empty clicks. Edge band +-6 px (no tool/Fillet/Use); Extrude/Intersect: face by pixel centre.
@@ -42,11 +45,6 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   not intersect the selected face.", front face -> (40,0)-(0,0) INTERSECTED. WAKE (corrects ZOOM-REACH): it follows the leave hover, not distance:
   JFE (end) on the first move -> woken, stays woken at 66/80/100/140 px (wakekeep-e*); JFB (line) -> not (fit-wake-54/58; every 66/70 take).
   32 zreach wake-in/out notes got a "Correction 12-20". skasm (211k) via lead: START_WOKE_KEEP_PX 67 has no live basis; replay fit-pt2-in first.
-- DONE 12-20 07:0x: ZOOM-REACH (lead) QUEUED b3604dc0 (190 takes hm1220-zreach-*, t1=t2; c364/gen.py, c365/gen2-5.py, mkput.py, put.json;
-  read: python3 c365/zr.py <names>). Every reach is fixed in screen px: identical at fit/4x in/4x out and windows 1919/1440/1280. Line 6 hit/9 miss;
-  midpoint walk-on 2 wakes/4 not; point reach off a free end ~8.5-9 px circle (6 and (6,6)=8.5 hit; 9.0 and (7,7)=9.9 miss; ours +-8 square);
-  wake: see 12-20 08:5x correction; start: one straight move from line 1's end -> PERP at 36 and 53 px (past our 44), a halfway stop -> VERTICAL
-  even at 18 px; Show constraints doesn't decide. psui told; skasm (231k) via lead. Queue empty.
 - RECORDER: run.mjs writes <out>/<name>.jsonl per step; SIGTERM -> .partial.json; RESUME_FROM=k reruns setup_steps then >=k; c302/merge.py joins.
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
 - put.py refuses when main's seed differs (PUT_OVERWRITE=1). Chains: wait on count > base (base = count BEFORE the predecessor). Recorder 12-14.1 list.submenu (DECISIONS e67545864e).
