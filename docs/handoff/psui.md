@@ -33,31 +33,25 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-21 02:25 UTC
-Landed: 9e2501c459, 1c152f2620 (USER-FLOW-1 s108/s105); 6ae16d2966 SKFILLET-REACH (fillet lights a line as Select; a click
-with nothing lit fillets nothing).
-QUEUED 4c50298c (worktree psui-uf1, log /root/psui-scratch/land-s4.log) S4: viewport Drag::Tool no ToolDrag within 50 ms
-(tool_press_still), sketch.rs ToolUp holds the hover after a geometry drop. After it lands: replay hovcomb354-a with
-shots (rp3s.sh) and compare S4 held-start / released-back (live: held-start only the endpoint dot, released-back = base).
-QUEUED da46cc7e (worktree psui-fbv, log land-fbv.log): (1) mod.rs dialog Click applies edge_for_refused_corner (now
-pub(super)) like rehover and skips the Origin rule when it does (USER-FLOW-1 s116: corner on the Origin went to the
-Origin, Fillet refused it; s118 the raw pick was the previous edge, toggled it out); test
-feel::fillet_clicks_on_three_corners_in_bottom_view_add_the_lit_edges. (2) run.py hover_rests_as_live: a toolbar hover
-live read >= 2.7 s after its last move (t - mt[-1]) rests min(rest, 3 s) (USER-FLOW-1 s2: live's tooltip expanded at
-13 s; its ~2.0 s reads at s78-s191 are not expanded; ours expands 2.15 s after first show).
-QUEUED 4f3a7a16 (worktree psui-sfr, log land-sfr2.log): FILLET-BOX-CLICK (live2 hm1221-skfillet-boxclick, on main
-5cfd453996): corner_click no longer lets the session's first box swallow the click (box closes, the click takes what is
-lit); tests updated (sketch_ui a_corner_clicked_with_a_fillets_box_open_is_picked, scene fillet_vertex_then_own_radius);
-ui_script click option rest_ms (press that long after the move, no settle wait).
-Build build-sk7 (psui-sk = main 90dd3d5d19 + S4 + sfr + fbv + box-click, WITHOUT rest_ms; log build-sk7.log) for replays:
-sk28-fillet-four-corners hm1220-skfillet-reach--t1 sk28-fillet-value-box sk28-fillet-corner-typed-drag
-ev1214-sketch-fillet-two-corners-then-enter ev1214-sketch-fillet-corner-typed-2 ev1214-sketch-fillet-enter-then-type-3
-hm1219-sktools-fillet--t1 sk37-fillet-free-rect-then-drag sk37-fillet-then-width-edit sk28-chamfer-value-box
-ev1214-sketch-fillet-corner-hover-then-click hm1220-userflow1--t1 (was 198/231; skfillet t1 was 192/238). Report counts
-to the lead. Then a build with rest_ms for hm1221-skfillet-boxclick--t1/t2.
-USER-FLOW-1 left after these: camera target drift from s100 (skasm VIEW-FIT-CENTRE 67bdba2b8e, app-core
-animate_to_rotation_fit; also behind s178 Slot dblclick: recheck after it lands); Shell 2.5 = bool (88d56b8248 on main).
-qa (01:5x, green 045ec804ae): 396/462 states, s105/s108 match.
+## STATE 2026-12-21 04:45 UTC
+Landed tonight: 58a784dd96 + 9f3f8ea343 (dialog corner click takes the lit edge; toolbar hover rests as live),
+ea542d9871 (FILLET-BOX-CLICK: box closes, click takes what is lit; ui_script rest_ms), 65f60fb3d1 (Transform handles
+hover blue / held dark blue / others ghost #dee1e3, live2 hm1220-sk3r-xhov).
+QUEUED 76d977a9 (worktree psui-s4, log land-s4b.log): S4 (viewport Drag::Tool no ToolDrag within 50 ms, ToolUp holds
+the hover after a geometry drop) + the assembly feel test's frozen clock ticking through its drag (first queue run
+failed a_long_press_selects_space_clears_and_a_drag_from_empty_space_moves_the_selection; live's
+LEFT_MOUSE_DRAG_TIME_TOLERANCE is the shared viewer's rule, so it covers assemblies too). After it lands: remove psui-s4
+(+ host copies); replay hovcomb354-a with rp3s.sh, compare S4 held-start / released-back.
+Replays 03:2x (main 90dd3d5d19 + S4 + box-click): USER-FLOW-1 220/231 (was 198; first diff s178 Slot dblclick, recheck
+on a build with skasm's view-fit centre 146c374a56). Fillet: 11/13 full match, skfillet-reach 238/238.
+Open: sk28-fillet-four-corners s21 (live: the click falls in the value box's 10 px left margin, box unfocused,
+nothing made; ours: box 1201..1410 x 549..597 at the click (1208,555), our pick dump shows line 2 lit through the box,
+the click closes the box and selects). Live's box is 8-17 px right of ours there. GPUI tests (psui-dbx,
+the_dimension_box_covers_the_lines_under_it, uncommitted) show the box DOES block hover and click: the leak is
+app-only; next: a release build of psui-dbx + NOSHAPE nav trace on that step. hm1219-sktools-fillet s203 (geometry
+27.01 vs 26.35) not looked at. The replay build tree is gone (psui-sk removed): next build needs a full release build.
+Transform shape: live (rest-x-shaft shot) matches our constants (arrow tip ~96 px, square 20..46, rotation at ~108 px
++-22 px, scale at 45 deg); confirm with our shot on the next build (rp3s hm1220-sk3r-xhov--t1).
 LEAD RULES: hand off and end the turn at 200k. For big replay triages write a script that prints only a summary
 (e.g. /root/psui-scratch/stepdiff.py, run_dbg.py PAIRDIFF); never read state JSON whole.
 SKFILLET-REACH (relay 00:0x): live lights a line to ~5 px and a corner to ~8 px along its bisector.
@@ -81,8 +75,8 @@ coords); rows.py, fitc.py, stepctx.py <scenario> <live> <ours> <step>. Live DOM 
 Other: ellipse pointer dot after a commit; transform enter-15 after the box. use s70, transform3 s51, chaincorner, wakefirst
 are skasm's. s842 (pointpick) an expected miss.
 
-Open rows: S4 held-start / released-back;
+Open rows: S4 held-start / released-back (after 76d977a9);
 S5 band width (needs a capture). Compare scripts sktcmp.py / hovcmp.py.
 hovcomb-ps s262 a live seed gap. emptyq5 (low): /root/qa-scratch/suites/emptyq5-psui.txt.
-Worktrees: psui-uf1 (queued + local S4 commit), psui-sk (replay-only, at 7aad403a), psui-rr, psui-handoff.
+Worktrees (max 3, DECISIONS 949dbaaabf): psui-s4 (queued), psui-dbx (s21 investigation), psui-handoff.
 Then: parx 3-app repro, escdist-t2 s23, hm1218-qprobe, tdel-dt-n1, nout, rr12 rev591 s77.
