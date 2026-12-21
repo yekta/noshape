@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-20 12:20 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-21 13:30 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -33,49 +33,32 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-21 09:19 UTC
-USER-FLOW-2 t1 (replay uf2c on vibex9, psui-uf2 release = main + 036008107d + s68): 311/317 (qa 221 on 05ceaf5c1f; skasm's
-ef2639c8 -> 299). s68 / s279 / s306 pass. The 4 error states were s287-290 (lead's Mirror ruling): QUEUED from psui-uf2
-as live_defects in both takes (compare-only on uf2c: 315/317; the 2 left = "Create new sketch" tooltip, s19 live race).
-NEXT (lead 09:2x): hm1219-sktools-fillet s203.
-- LANDED 036008107d: list row tooltip hidden by a press while shown; Value cell tooltip; sketch dimension variables in
-  used_variables; Enter on the cell completion keeps the cell.
-- QUEUED from psui-uf2: s68 - the expanded constraint buttons now ui_script::wrap("tool:<label>") (the replay's hover
-  couldn't find them; the toolbar itself was right at 1919).
-- QUEUED from psui-dbx (land.sh was in clippy precheck 09:4x; check `git log origin/main`): fillet value box = live2 skfillet-box-corners (live/sketch/skfillet-box-corners.json, takes
-  hm1221-skfillet-boxcorners--t1/t2). Live: bare 100x26 field 20 px into a 150x26 wrapper (no 209 box / 229x57 margin).
-  Centre = corner + 24 px in along the sketch-x edge + 14 px out along y (plane, wpp) + (-33.5,-7) screen px; fits all 8
-  corners within 3 px. DimEdit.compact (fillet only); wrapper sides left/right of the field leave the box. My old
-  "rotate with the arc end" rule was wrong. Unknown: whether 24/14 scale with R or zoom (one R, one zoom captured).
-Build note: vibex9 app builds via `rb.sh bash -c '~/bin/slot cargo build --release -p noshape'` (unslotted = OOM kill).
-CONTEXT (lead 12-21 07:3x: 355k, 2 h after compacting to 23k): what filled it was transcript greps of the
-.jsonl (hundreds of lines), sed dumps of 40-130 code lines, python prints of 20-step state tables and cut -c1-900 test
-tails. Next session: summary scripts only (counts, one line per finding), sed <= 25 lines, never grep the transcript.
-LEAD RULES: hand off and end the turn at 200k. For big replay triages write a script that prints only a summary
-(e.g. /root/psui-scratch/stepdiff.py, run_dbg.py PAIRDIFF); never read state JSON whole.
-SKFILLET-REACH (relay 00:0x): live lights a line to ~5 px and a corner to ~8 px along its bisector.
-ROUND-VALUE (live2 19:3x): ours already drops trailing zeros (format_quantity, previews + labels, mm + inch).
-sk3 shot items closed: arc3 mark + ellipse dot (247dc55246), label colour (same ink, thinner glyphs only), conic
-tool-on dot (replay artefact: same-position mousemove), cparc fixed value (= sk3 frozen R), label gap (sk3).
-TEST FILTERS: GPUI test modules are mounted as part_studio::sketch::ui_tests::<name>: feel, hover_matrix, snaps,
-measure_matrix, sketch_glyph, sketch_hover, sketchtools, list, dialogs... Pipe through `bash ~/noshape-host/tfilt.sh`.
-CONTEXT (lead 19:00: 335k): print only numbers or one-line verdicts from replay JSON, diffs and test lists.
-SCORE LINE window box (lead 07:0x): first click on a selected item after a +-30 px window box (or a glyph drag) keeps
-it; an empty click clears. Expected misses: boxhist n0 t1/t2, n1 t1/t2, n2 t1, p7 t2 (step 171 is 4/10 in live).
-Replays: run directly on vibex9 over ssh: /root/psui-scratch/rp3.sh (states + dumps) and rp3s.sh (+ a shot per step),
-copied to vibex9 ~/tmp/psui: `ssh vibex9 'cd ~/tmp/psui && (bash rp3s.sh <tag> <display 393-395> <seeds...> > x.out 2>&1 &)'`;
-results in ~/tmp/psui/<tag>/run.log, dumps <seed>.json.stderr. Build: psui-sk (branch psui-sk = main + queued commits +
-uncommitted copies), `NOSHAPE_RB_HOST=vibex9 tools/tiers/rb.sh bash -c 'cargo build -q -j 4 --release -p noshape'` (~35-50 min
-at load 50). Never rebuild while replays use the binary.
-live2 09:0x hover: a point lights and wakes on any pointer event on it (no rest); woken stays at 66-140 px: compare with our
-POINT_AT_START_REST 250 ms / START_WOKE_KEEP_PX 67. ZOOM-REACH: ours fixed px; point reach circle is skasm's.
-Compare tools: sktcmp.py <seed> <live shots> <our shots> [filter]; amap.py <shot> x0 y0 x1 y1 [step] (crops ours to live
-coords); rows.py, fitc.py, stepctx.py <scenario> <live> <ours> <step>. Live DOM probes /root/live2-scratch/l24/rt/out/.
-Other: ellipse pointer dot after a commit; transform enter-15 after the box. use s70, transform3 s51, chaincorner, wakefirst
-are skasm's. s842 (pointpick) an expected miss.
-
-Open rows: S4 held-start / released-back replay (hovcomb354-a rp3s);
-S5 band width (needs a capture). Compare scripts sktcmp.py / hovcmp.py.
-hovcomb-ps s262 a live seed gap. emptyq5 (low): /root/qa-scratch/suites/emptyq5-psui.txt.
-Worktrees (max 3, DECISIONS 949dbaaabf): psui-dbx (fillet box fix, committed, held), psui-uf2 (USER-FLOW-2 items), psui-handoff.
-Then: parx 3-app repro, escdist-t2 s23, hm1218-qprobe, tdel-dt-n1, nout, rr12 rev591 s77.
+## STATE 2026-12-21 13:30 UTC (handed off at 217k for compaction; lead resumes)
+HOSTS NOW: vibex9 down since ~11:50 (lead 12:02): app builds + replays on vibe2 via ~/bin/slot, one app at a time, the land
+queue first; crate tests on ymini. vibe2 copies: ~/agents/psui-uf3 (release 12:56 = main d4e14e86c1), ~/tmp/psui/rp3.sh
+(`ssh vibe2 'WT=psui-uf3 timeout 3500 ~/bin/slot bash ~/tmp/psui/rp3.sh <tag> <display> <scenario>'`). When vibex9 returns:
+rm -rf its ~/agents/psui-uf2 (landed).
+LANDED today: 036008107d, e43aebea15 (s68), bfd57a0fcd (Mirror live defect), 0c2274a15e (fillet box), fd2ace2364 (run.py
+passes NOSHAPE_UI_LIVE_* > 100 KB as "@<file>"), d4e14e86c1 (s111: offset of a default plane 150 mm as std, was 100).
+IN FLIGHT: worktree psui-uf3, commit 814056c69d (not landed): a new fillet's box = corner + 1.3 R in along the sketch-x
+edge + 0.72 R out along y (plane) + (-33.5,-5.2) screen px; fits live2 skfillet-box-corners + skfillet-box-zoom (R5 4
+corners, R10 at 3.6 and 4.3 px/mm) within 1 px. Tests pass (scene fillet 24, UI box 49). Replay bz1 (old build) on vibe2
+~/tmp/psui/bz1 was running; then rebuild psui-uf3 on vibe2 (not while bz1 runs), replay hm1221-skfillet-boxzoom--t1, land.
+RULE (DECISIONS 828ea13846): one replayer per USER-FLOW take (core for USER-FLOW-3) posts the step list in the relay; claim a
+step in the relay before fixing; never rerun a take yourself to recount.
+QUEUE (lead 13:2x; claimed in relay live2-c153-0750.md, core's 13:24 USER-FLOW-3 t1 table, 417/481):
+1. skfillet-boxzoom (above).
+2. USER-FLOW-3 UI items: plane hover tooltip live doesn't show (s42, s222, s308, s356: ours "Right"/"Top"); long tool
+   tooltips (s109, s130, s301: live "Create new sketch (shift+s) A sketch is...", "Plane Create a new construction plane..."
+   vs ours the name: likely the hover rest, cf. 9f3f8ea343); focus none/field (s309-311); Fillet's remembered 2/1 mm seed
+   (s406-425: the scenario lacks live's account values; seed, not code); Boolean 1 / Draft 1 not lit as related (s286-295,
+   s326-328, s387-399): check the related-rows rule; a missing provenance goes to core via the relay.
+3. USER-FLOW-4's look (hover, glyph, dialog) once live2 records it; its sketch side is skasm's.
+HANDED OFF (lead 12-21): New->Add (std booleanStepEditLogic / evCollision) and Split Keep tools (std splitEditLogic: 1-face
+tool) are core's; s203 (fillet retype moves a different edge on a dimensioned rectangle than SK5) is skasm's, request
+SKFILLET-RADIUS-WHICH-MOVES in REQUESTS.md (live2 resume list). Notes: relay psui-1221-1108.md.
+CONTEXT: summary scripts only (counts, one line per finding), sed <= 25 lines, never grep the transcript; end the turn at 200k.
+TEST FILTERS: GPUI test modules are part_studio::sketch::ui_tests::<name> (feel, hover_matrix, snaps, sketch_hover, list,
+dialogs...). Fillet box tests: /root/psui-scratch/t-fbox2.sh (first 2 lines through rb.sh).
+Worktrees (max 3): psui-uf3, psui-handoff.
+Later: parx 3-app repro, escdist-t2 s23, hm1218-qprobe, tdel-dt-n1, nout, rr12 rev591 s77; S4/S5 rows; hovcomb-ps s262.
