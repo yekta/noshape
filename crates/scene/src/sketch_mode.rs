@@ -4647,7 +4647,16 @@ impl SketchEditor {
                 let curve_at = |h: EntityId| match is_point(&data.sketch, h) {
                     true => {
                         let near = |c: EntityId| data.sketch.distance_to(c, p).filter(|d| *d <= self.world_per_px * 6.5).map(|d| (d, c));
-                        let users = data.sketch.users_of_point(h);
+                        // (With the curves it's held on: live2 hm1221-userflow4 s162, an upright picked 1 px from the end of a
+                        // line extended onto it.)
+                        let mut users = data.sketch.users_of_point(h);
+                        if !users.is_empty() {
+                            users.extend(data.sketch.constraints().filter_map(|c| match c.kind {
+                                ConstraintKind::Coincident { a, b } if a == h && !is_point(&data.sketch, b) => Some(b),
+                                ConstraintKind::Coincident { a, b } if b == h && !is_point(&data.sketch, a) => Some(a),
+                                _ => None,
+                            }));
+                        }
                         let curves = if users.is_empty() { data.sketch.entities().filter(|e| !is_point(&data.sketch, e.id)).map(|e| e.id).collect() } else { users };
                         curves.into_iter().filter_map(near).min_by(|a, b| a.0.total_cmp(&b.0)).map(|x| x.1)
                     }
@@ -19032,6 +19041,21 @@ mod tests {
         assert_eq!(data.sketch.curve(l).unwrap().end_point(), v(0.01, 0.0), "not extended");
         click(&mut ed, &mut data, v(0.008, 0.0));
         assert_eq!((ed.extend_from, ed.selection.clone()), (Some(l), vec![l]));
+    }
+
+    /// Live2 hm1221-userflow4 s159-s162: Offset's next pick, 1 px from where a level line ends on the upright, takes the
+    /// upright, which goes on the chain.
+    #[test]
+    fn an_offset_pick_on_a_t_joint_takes_the_nearer_curve() {
+        let (mut ed, mut data) = editor(Tool::Offset);
+        let shelf = data.sketch.add_line(v(0.055, 0.010), v(0.020, 0.010));
+        let upright = data.sketch.add_line(v(0.020, 0.010), v(0.020, 0.040));
+        let level = data.sketch.add_line(v(0.002, 0.025), v(0.020, 0.025));
+        let end = data.sketch.endpoints(level).unwrap().1;
+        data.sketch.add_constraint(ConstraintKind::Coincident { a: end, b: upright }).unwrap();
+        click(&mut ed, &mut data, v(0.040, 0.010));
+        click(&mut ed, &mut data, v(0.020 + 0.6 * PX, 0.025 - 0.8 * PX));
+        assert_eq!((ed.toast.take(), ed.offset_pending.clone()), (None, Some(vec![shelf, upright])));
     }
 
     /// Live hm1219-sktools-extend s144-s165 (t1 = t2): the picked line's end goes to the foot of a click on a parallel
