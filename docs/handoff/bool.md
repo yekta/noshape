@@ -2,61 +2,47 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-21 13:25 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-21 13:45 UTC.
 
-## RESUME HERE (12-21 13:25 UTC)
-- LANDED d1dc87525d: exact-2t touch keeps the cut-off corner solid (USER-FLOW-1 2.5 mm 20 f 22311.670 as live).
-- CLASSIFY LANDED 36b65eb3b4 (classify_point -> RayClassifier on any solid with a free-form face; knife Fillet 8
-  143 -> 82 ms on the Mac, live 11).
-- DELETE FACE 2 (081747a6dc, worktree bool-twot, stacked on 2ce13ce4): impeller Delete face 2's faces 0/54 are a
-  4 mm D-shaped tab (cylinder + cap) on the edge between planes 2 and 30. New features.cpp delete_edge_feature (in
-  op_defeature after delete_prism_rounds): deleted faces whose only kept neighbours are two planes, each plane's run
-  of edges with them between the same two vertices becomes one straight edge (the planes' edge on that line at a
-  vertex left with no other edge taken in); refused when any other face's tight box enters the deleted faces' box.
-  T1 features::a_tab_and_a_notch_on_an_edge_are_deleted_by_running_the_two_faces_on. Mac release 142 -> 44 ms (live
-  11), parity output identical to the OCCT path (59 f, 151 edges, same volume). Kernel 732 ok, model 841 ok, g++-13
-  rc 0. GATE RUNNING since 10:03 (first start failed: gate-v4.sh takes the worktree NAME, not a path): unit
-  bool-gate-def, /root/bool-scratch/gate-def.out (sha 081747a6dc). On pass: rebase (drops
-  2ce13ce4 once landed), land.sh as unit bool-land-def, tell the lead the rc. Lead agreed (12-21 08:2x).
-- ORDER (lead 12-21 11:5x, DECISIONS 818fbda922): 1 Delete face 2 requeue; 2 34128ac8 pinch (a REGRESSION: core's
-  import split 7699947428, shipped 0.4.105/106) + bdf2; 3 USER-FLOW-3 (first check live's 2.5 mm s444-449, below),
-  seam corner at 1.4 mm; 4 exact fold test + early stop.
-  Gate before queuing each. Builds on the Mac slot while vibex9 is down (unreachable since ~11:58); gate on vibe2.
-- VOLUME BOUNDS CLOSED (live2 volume-bounds.json, massproperties [value, lo, hi]): 3412 ours 3175.151 vs live
-  3174.773 in [3076.37, 3273.18]; ae90 ours ~2502.77 vs 2502.087 in [2486.10, 2518.08]. Both inside: closed.
-- 34128ac8 PINCH: FIXED in bool-twot (uncommitted; kernel shell.cpp + tests/shell.rs + new fixture
-  crates/kernel/tests/data/shell/corpus-3412-input.step = the STEP live imported). Three parts: (1) joined_pinches()
-  before the routes (coplanar faces meeting only at vertices where their loops touch -> one face; the outer loop's
-  edges at each pinch onto a new vertex, merged again by USD keeping every other vertex) + pinches_back() on the
-  result (pieces restored where every changed face is unchanged in it; history composed in `pre`); (2) by_quadrics
-  takes a periodic B-spline as a non-periodic copy (read_step made the STEP's closed B-spline V-periodic; its seam's
-  offset ran 19.8 mm off); (3) quadrics' repair "seam meets a new edge" also looks a period over (the bore reversed
-  by the import). Result: quadrics 115 ms (Mac debug), 83 f (live 83), 3175.151 mm3 (live 3174.773), valid, halves
-  1.4275 x 2 kept. T1 shell::a_plane_split_where_its_loops_touch_keeps_its_pieces_when_shelled PASSES (0.23 s).
-  TODO before queuing: strip the X_* debug (X_CROSS XC/XR/XP/XE/XS/XJ, X_VERT, X_PROFILE, X_NOPUT prints) but keep
-  "quadrics: vertex ... faces" dbg; corpus direct with vs parent (211, sorted, all but time) + round-trip corpus
-  (.rtc.sh) with the change; kernel + model suites; g++-13; gate. Probes stay (step_round_trip_shell_probe,
-  shell_near_point_probe). vibex9 UNREACHABLE since ~11:58 (builds on Mac ymini2; scripts .nearm.sh .t1m.sh .bdf2.sh;
-  cases in ~/noshape-host/bool-keep/{c34,bdf2}); the corpus must run on vibex9/vibe2, never the Mac.
-- bdf2d67794435082 (round trip OK -> error, 10 faces both ways): not import's split. Slabs: OCCT's fuse of the 11
-  slabs widens a vertex to 0.073 mm on the STEP's tighter tolerances (1e-4 mm; direct 3e-3 mm), the "put back"
-  (BRepLib::UpdateTolerances, shell.cpp "the fuse widened a vertex") then leaves the common empty (union still
-  valid). WIP: tolerances recorded and restored when the union is invalid (doesn't trigger); test X_NOPUT=1 (skip the
-  put-back) was running (Mac, ~/noshape-host/bool-keep/out/bdf2.out). If the common works unput: restore when the
-  common fails instead. Direct: slabs 46151.070 mm3, 23 f.
-- LEAD 13:2x URGENT: core's t1 replay (relay 13:24) s444-449: live BUILDS a 2.5 mm Shell on USER-FLOW-3's split
-  face, so the 1.5 mm fold refusal may not be geometric. Check live's s444-449 (face selection, which part, result
-  volume, face count) against the probe BEFORE the fold test; ruling 818fbda922 holds only if the fold is real for
-  live's exact selection (maybe the fold region is removed with the opened face, or another part/face set).
-- USER-FLOW-3 Shell 1.5: the exact r > t test (each curvature peak climbed; WIP in shell.cpp) gives the sweep's
-  tightest bend 1.487 mm at 14.04 9.07 3.86 (an independent exact-sweep model, circle 45 deg oblique to the path:
-  1.492 mm at 13.99 9.11 3.88), not 1.63 (a grid sample). The wall folds: refusal is right (DECISIONS 818fbda922;
-  folded-offset trimming = P2 TICKET in the next code commit). 1.4 mm (no fold; dump vibex9
-  ~/agents/bool-keep/uf3/shell-14) must build: quadrics stops at vertex (26.126, 7.45, 0): the tube's seam e1 runs
-  into the slot bottom corner (faces tube f1, slot wall x 26.126 f13, slot floor z 0 f16; edges seam, f1|f16,
-  f1|f13, f13|f16): the seam's offset end is not the 3-face corner (two vertices). Offset and slabs fail too (60 s).
-  Then the early stop: a proven fold -> refuse at once (no 30-60 s of other routes); prove the test never fires on a
-  part that builds.
+## RESUME HERE (12-21 13:45 UTC)
+- LANDED d1dc87525d (exact-2t touch), CLASSIFY 36b65eb3b4. VOLUME BOUNDS CLOSED (3412 and ae90 both inside live's
+  massproperties bounds).
+- DELETE FACE 2 (081747a6dc, delete_edge_feature in op_defeature; Mac release 142 -> 44 ms, live 11; parity output as
+  the OCCT path): GATE RUNNING since 10:03, unit bool-gate-def, /root/bool-scratch/gate-def.out (suites + saved
+  done, replays running). On pass: requeue from a checkout of 081747a6dc (bool-twot-gate or a fresh tree, NOT
+  bool-pinch), rebase (2ce13ce4 drops: landed as 36b65eb3b4), land.sh as unit bool-land-def, send the lead the rc.
+- ORDER (lead 12-21 13:4x, DECISIONS 6c095a227a): 1 land 34128ac8 + bdf2 (regression); 2 USER-FLOW-3 probe with
+  Draft 1, Move face 1, Fillet 1, shelled at 2.5 and 1.5 mm; 3 SHELL-TRIM-FOLDED-OFFSET (P1): send the lead an
+  estimate in days + staged plan BEFORE starting (each land gated, corpus changes only on newly built cases).
+- 34128ac8 + bdf2: ONE COMMIT a9139e410b, branch bool-pinch (pushed WIP: parked/bool-pinch-wip = f61a4084b0), on
+  origin/main 2638ac75c7, no Delete face 2. Debug stripped; the fold test reverted (goes with USER-FLOW-3). Parts:
+  joined_pinches()/pinches_back() (coplanar faces touching only at loop-touch vertices joined for the routes,
+  split restored on the result: 83 f as live, 3175.151 mm3, 115 ms); by_quadrics takes a periodic B-spline as a
+  non-periodic copy; "seam meets a new edge" also searched a period over; bdf2 RULE: slabs record the union's
+  tolerances before UpdateTolerances and, if the inward common comes back empty or invalid, restore them and retry
+  the common (STEP round trip: 46151.067 mm3, 23 f, as direct). T1s shell::a_plane_split_where_its_loops_touch...
+  and shell::a_shell_whose_slab_fuse_widens_a_vertex_builds_after_a_step_round_trip (fixture
+  corpus-bdf2-input.brep, faces 5 + 9, 0.008 mm). TICKETS P1 SHELL-TRIM-FOLDED-OFFSET in the same commit.
+  CHECKS: Mac kernel shell:: T1s running; vibe2 .chk2.sh (corpus with vs parent, round-trip corpus, model
+  kernel_robustness::shell_) waiting for vibe2's slot -> /root/bool-scratch/chk2.out ("corpus differences:",
+  "CHK2-DONE"); then .gcc13.sh on vibe2 (NOSHAPE_RB_HOST=vibe2 rb.sh bash .gcc13.sh), the gate on a9139e410b's full
+  sha, rebase, land.sh. bool-twot must be back on bool-pinch for that (it is now on bool-uf3, see below).
+- USER-FLOW-3 (uf3-live.json s352-457): Draft 1 (Top, 3 deg) on the BOX TOOL's +x and -y sides (Part 1), Move face
+  1 2 mm on its +x side, Fillet 1 on the LOWER HALF's split face JWG at z 18 (asymmetric 2 / 1 mm), Shell 1 on that
+  face JZS: 2.5 mm BUILDS in live (s453), 1.5 mm errors (s459). Live boxes: Part 2 (0,-22.2923,-4.1328)-(69.02,
+  20.1751,18.05), Part 1 (26.126,-19.8848,0)-(36.2569,20.1751,12). So the swept tube's fold (exact bend r 1.487 mm
+  at 14.04 9.07 3.86; an independent exact-sweep model 1.492 mm at 13.99 9.11 3.88) stays in the shelled part:
+  live TRIMS folded offsets (DECISIONS 6c095a227a, supersedes 818fbda922's refusal). Probe: bool-twot branch
+  bool-uf3 (from parked/bool-uf3), UNCOMMITTED edit in crates/model/tests/kernel_robustness.rs user_flow_3() adds
+  the three features (thickness from NOSHAPE_UF3_T, default 2.5); Mac script .uf3m.sh runs 2.5 and 1.5 with
+  NOSHAPE_SHELL_DEBUG=1 into ~/noshape-host/bool-keep/out/uf3-$th.out. Check the box tool's x max 36.254 (live
+  36.2569) after the draft. Commit the edit on bool-uf3 before switching bool-twot back to bool-pinch.
+- TRIM PLAN (thinking, not yet sent): pure ball erosion rounds the cavity at reflex edges where Parasolid keeps sharp
+  intersected offsets, so the Shell = solid minus the union of face slabs, with a folded face's slab built validly
+  (its offset trimmed at the self-intersection / swallowtail). Then the seam corner at 1.4 mm (quadrics stops at
+  vertex (26.126, 7.45, 0): seam meets the slot's bottom corner) and the early stop for a thickness with no result.
+- vibex9 UNREACHABLE since ~11:58 (ssh times out; the load ~35 cause unknown): builds on the Mac (ymini2), corpus
+  and gates on vibe2 through ~/bin/slot.
 - Other speed gaps seen (core's, fillets): impeller Fillet 3 674 vs 100, Fillet Flansch 566 vs 65, Chamfer
   Stevenrohr 119 vs 15 (Mac release 12-21).
 - CLEANUP RULE (DECISIONS 949dbaaabf): same turn a change lands/drops, remove its worktree + ~/agents copies on
