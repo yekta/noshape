@@ -169,7 +169,7 @@ fn shell_plate_with_hole_near_the_edge() {
     let want = 100.0 * 40.0 * 12.0 - std::f64::consts::PI * 25.0 * 12.0 - cavity;
     assert!((volume(&r) - want).abs() < 1e-3, "{} vs {want}", volume(&r));
     // The real QA3 bracket (rounded corners, hole 10 mm from the front):
-    // shell_bracket_matches_onshape (at exactly 2.5 mm Onshape fails).
+    // shell_bracket_matches_onshape (at exactly 2.5 mm Onshape fails, ours builds).
 }
 
 /// Shell variants Onshape completes: outward, hollow (no faces removed),
@@ -1302,7 +1302,10 @@ fn shell_thickness_sweep() {
 /// (0,0), (100,0), (100,40), a Ø10 through hole at (50,10); Shell the top
 /// face (1), and the same after a 1 mm chamfer round the top's outer loop (2)
 /// or round both loops (3). At exactly 2.5 mm the hole's offset wall touches
-/// the front wall's: Onshape fails every case there (2.499 and 2.501 work).
+/// the front wall's: Onshape fails every case there (2.499 and 2.501 work);
+/// ours builds case 1 there (lead 12-20, USER-FLOW-1: live builds the same
+/// touch on another block), its volume in closed form: the input less the
+/// cavity, 95 x 35 less three R2.5 corners and the r7.5 disk, 9.5 deep.
 #[test]
 #[ignore = "T2: oracle vs live (exact values, known-difference lists)"]
 fn shell_bracket_matches_onshape() {
@@ -1325,7 +1328,6 @@ fn shell_bracket_matches_onshape() {
     // Onshape: the input (volume, faces), then per thickness Ok((volume, faces)) or its error.
     type Want = Result<(f64, Option<usize>), &'static str>;
     type Case = ((f64, usize), Vec<(&'static str, Want)>);
-    const FAILS: &str = "Could not shell part with selections.";
     let cases: [Case; 3] = [
         (
             (46864.38055098077, 10),
@@ -1333,14 +1335,14 @@ fn shell_bracket_matches_onshape() {
                 ("1 mm", Ok((7257.761011528471, Some(20)))),
                 ("2 mm", Ok((13901.70344712245, None))),
                 ("2.499 mm", Ok((16987.86341362363, None))),
-                ("2.5 mm", Err(FAILS)),
+                ("2.5 mm", Ok((46864.38055098077 - (95.0 * 35.0 - 3.0 * 6.25 * (1.0 - std::f64::consts::FRAC_PI_4) - std::f64::consts::PI * 56.25) * 9.5, None))),
                 ("2.501 mm", Ok((16999.92174174731, None))),
                 ("3 mm", Ok((19886.02521468895, None))),
                 ("4 mm", Ok((25130.26432481737, Some(20)))),
             ],
         ),
-        ((46728.71831002654, 17), vec![("1 mm", Ok((7385.784075985124, Some(34)))), ("2.5 mm", Err(FAILS))]),
-        ((46711.96314920739, 18), vec![("2.5 mm", Err(FAILS))]),
+        ((46728.71831002654, 17), vec![("1 mm", Ok((7385.784075985124, Some(34))))]),
+        ((46711.96314920739, 18), vec![]),
     ];
     for (case, ((v_in, f_in), checks)) in cases.into_iter().enumerate() {
         let mut t = bracket();

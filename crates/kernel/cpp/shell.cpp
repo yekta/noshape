@@ -959,9 +959,9 @@ bool blind_hole_floor_too_thin(const TopoDS_Shape& solid, const std::vector<Topo
 // cylinder (a hole's wall, offset to r + t) and a kept plane (offset t into
 // the material) with the axis parallel to it on its material side at about
 // r + 2 t, the line where they'd touch on both faces; the smallest
-// |distance - (r + 2 t)|, or infinity. Live "kern (10-23 09:00) Shell
-// bracket": Parasolid fails when they touch exactly (the Ø10 hole 10 mm from
-// the bracket's front at 2.5 mm; 2.499 and 2.501 work).
+// |distance - (r + 2 t)|, or infinity. Where they touch exactly the slabs
+// build it: live fails "kern (10-23 09:00) Shell bracket" there (the Ø10 hole
+// 10 mm from the front at 2.5 mm) but builds USER-FLOW-1's block (lead 12-20).
 double offsets_touch_gap(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t)
 {
   double gap = std::numeric_limits<double>::infinity();
@@ -14980,9 +14980,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
   if (!outward && blind_hole_floor_too_thin(base, removed, thickness))
     fail_op("shell failed (Parasolid can't offset a blind hole's bottom past the cavity floor: live 'core (2026-10-27 b)')");
   const double gap = outward ? std::numeric_limits<double>::infinity() : offsets_touch_gap(base, removed, thickness);
-  if (gap <= 1e-8)
-    fail_op("shell failed (Parasolid can't build walls whose offsets touch)");
-  // Walls that nearly touch (within ten times OCCT's offset tolerance) merge
+  // Walls that touch or nearly touch (within ten times OCCT's offset tolerance) merge
   // or part by less than it sees: its offset keeps both faces whole and
   // overlapping (2.501 mm: 0.003 mm³ off). The slab construction trims them.
   // OCCT's offset drops the sector of a fillet whose offset collapses or

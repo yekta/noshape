@@ -248,6 +248,46 @@ fn shell_walls_that_overlap() {
     }
 }
 
+/// USER-FLOW-1's part (lead 12-20): an 80 x 50 x 20 block, a Ø10 hole through at (70, 40), R5 on the vertical edges;
+/// shelled from the top, the hole's offset wall (r 5 + t) reaches the inner walls x 80 - t and y 50 - t at t 2.5.
+fn user_flow_block() -> Shape {
+    let b = cut(&bx([0.0; 3], [80.0, 50.0, 20.0]), &cyl_z(70.0, 40.0, -1.0, 5.0, 22.0)).unwrap().shape;
+    let v = edges_where(&b, |i| (i.start.z - i.end.z).abs() > 1e-6 && (i.start.x.abs() < 1e-6 || (i.start.x - 80.0).abs() < 1e-6));
+    assert_eq!(v.len(), 4);
+    fillet(&b, &v, 5.0).unwrap().shape
+}
+
+/// The block shelled t from the top: the cavity is the inner rectangle with R(5 - t) corners less the hole's offset
+/// disk, whose segments past the two inner walls (each 10 - t from its centre) stay out of the cavity, 20 - t deep.
+fn user_flow_shell_volume(t: f64) -> f64 {
+    let pi = std::f64::consts::PI;
+    let (r, d) = (5.0 + t, 10.0 - t);
+    let segment = if d < r { r * r * (d / r).acos() - d * (r * r - d * d).sqrt() } else { 0.0 };
+    let cavity = (80.0 - 2.0 * t) * (50.0 - 2.0 * t) - 4.0 * (5.0 - t).powi(2) * (1.0 - pi / 4.0) - (pi * r * r - 2.0 * segment);
+    (80.0 * 50.0 - (4.0 - pi) * 25.0 - pi * 25.0) * 20.0 - cavity * (20.0 - t)
+}
+
+/// At exactly 2t the hole's offset wall touches both inner walls along a line each: it builds (live builds it, the
+/// default 2.5 mm; it used to fail "Could not shell part with selections.").
+#[test]
+fn shell_walls_whose_offsets_touch_build() {
+    let p = user_flow_block();
+    let r = shell_solid(&p, &top(&p, 20.0), 2.5, ShellSide::Inside, ShellMethod::Auto).expect("shell at 2.5 mm").shape;
+    assert!(r.is_valid() && r.solids().len() == 1);
+    let want = user_flow_shell_volume(2.5);
+    assert!(close(vol(&r), want), "{} vs {want}", vol(&r));
+}
+
+/// Just past 2t the hole's offset wall crosses both inner walls: the corner beyond it is a pocket of its own.
+#[test]
+fn shell_walls_whose_offsets_just_cross_build() {
+    let p = user_flow_block();
+    let r = shell_solid(&p, &top(&p, 20.0), 2.6, ShellSide::Inside, ShellMethod::Auto).expect("shell at 2.6 mm").shape;
+    assert!(r.is_valid() && r.solids().len() == 1);
+    let want = user_flow_shell_volume(2.6);
+    assert!(close(vol(&r), want), "{} vs {want}", vol(&r));
+}
+
 /// QA3 case B: 3 mm corner fillets and a 1 mm chamfer round the top,
 /// shelled 2.5 mm from the top. The chamfer's corner cones vanish in the
 /// offset (OCCT's offset fails); the exact solid has volume 4125.9988 mm³
