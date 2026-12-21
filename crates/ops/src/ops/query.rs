@@ -76,7 +76,7 @@ pub fn ops() -> Vec<Op> {
             verb: "mass_properties",
             summary: "Mass properties: volume, surface area, mass, center of mass, inertia",
             description: "Of the given parts, or all parts. Mass, center of mass and inertia need a material (or density) on every part, as in Onshape; mass overrides apply. Inertia (kg·length²) is about the center of mass, or about mate connector `reference`'s axes.",
-            fields: vec![doc_field(), tab_field(), opt("parts", strings(), "Part ids (`body:…`) or names; default all."), opt("reference", s(), "Mate connector id (`mc:…`) for the inertia axes."), opt("configuration", json!({ "type": "object" }), "In this configuration: {input: option or value} by id or name (config_list); the other inputs as shown."), opt("variance", json!({ "type": "boolean" }), "Show calculation variance: `variance` holds each value's ± bound (none for an overridden value).")],
+            fields: vec![doc_field(), tab_field(), opt("parts", strings(), "Part ids (`body:…`) or names; default all."), opt("faces", strings(), "The Face tab: face ids (`face:…`), planar and coplanar (or one face); gives surface_area, perimeter, centroid and the area moments Lxx / Lxy / Lyy / Lzz about the centroid in the first face's plane axes."), opt("reference", s(), "Mate connector id (`mc:…`) for the inertia axes."), opt("configuration", json!({ "type": "object" }), "In this configuration: {input: option or value} by id or name (config_list); the other inputs as shown."), opt("variance", json!({ "type": "boolean" }), "Show calculation variance: `variance` holds each value's ± bound (none for an overridden value).")],
             mutates: false,
             destructive: false,
             run: mass,
@@ -765,6 +765,9 @@ fn mass(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let k = len_scale(&units);
     let r = regenerate_configured(od, tab, a)?;
     let ps = crate::doc::studio(od.doc(), tab)?;
+    if let Some(list) = a.opt_array("faces")? {
+        return face_section(&r, list, &units, a.bool_or("variance", false)?);
+    }
     let bodies: Vec<BodyId> = match a.opt_array("parts")? {
         Some(list) => list.iter().enumerate().map(|(i, v)| v.as_str().ok_or_else(|| OpError::param(&format!("parts[{i}]"), "part id or name")).and_then(|s| find_part(&r, s).map(|b| b.id.clone()).map_err(|e| e.with_param(format!("parts[{i}]"))))).collect::<Result<_, _>>()?,
         None => Vec::new(),
@@ -815,6 +818,42 @@ fn mass(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
             let over = Overridden { mass: mass_over, center: one.is_some_and(|p| p.com_override.is_some()), inertia: one.is_some_and(|p| p.inertia_override.is_some()) };
             v["variance"] = variance_json(&var, k, over, mp.props.mass.is_some(), scale);
         }
+    }
+    Ok(v.into())
+}
+
+/// Mass properties' Face tab (the app's numbers): area, perimeter, centroid and the area moments of coplanar faces.
+fn face_section(r: &noshape_model::regen::RegenResult, list: &[Value], units: &UnitPrefs, variance: bool) -> Result<OpOutput, OpError> {
+    use noshape_model::regen::measure;
+    let k = len_scale(units);
+    let mut faces = Vec::new();
+    for (i, v) in list.iter().enumerate() {
+        let field = format!("faces[{i}]");
+        let rf = v.as_str().and_then(refs::parse_str).ok_or_else(|| OpError::param(&field, "a face id"))?;
+        if !matches!(rf, Reference::Face(_)) || measure::resolve_shapes(&r.context, &rf).is_empty() {
+            return Err(OpError::param(&field, "not a face of this Part Studio"));
+        }
+        faces.push(rf);
+    }
+    if faces.is_empty() {
+        return Err(OpError::param("faces", "no faces to measure"));
+    }
+    let f = measure::face_mass(&r.context, &faces, variance);
+    if !f.coplanar {
+        return Err(OpError::param("faces", "Face selections are not coplanar"));
+    }
+    let mut v = json!({ "units": units_json(units), "surface_area": r6(f.area * k * k), "perimeter": r6(f.perimeter * k) });
+    if f.area > 0.0 {
+        v["centroid"] = pt(f.props.iter().map(|p| p.center * p.mass).sum::<DVec3>() / f.area, k);
+    }
+    if let Some(p0) = f.first.as_ref().filter(|_| f.area > 0.0) {
+        let (m, polar) = measure::face_area_moments(&f.props, p0);
+        let k4 = k * k * k * k;
+        v["area_moments"] = json!({ "Lxx": r6(m[0][0] * k4), "Lxy": r6(m[0][1] * k4), "Lyy": r6(m[1][1] * k4) });
+        v["Lzz"] = json!(r6(polar * k4));
+    }
+    if let Some(var) = f.var {
+        v["variance"] = json!({ "surface_area": r6(var.area * k * k), "perimeter": r6(var.perimeter * k), "area_moments": r6(var.moment * k * k * k * k) });
     }
     Ok(v.into())
 }

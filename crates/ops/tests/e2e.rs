@@ -12185,3 +12185,27 @@ fn a_seam_crossing_edge_is_centred_on_all_its_pieces() {
         assert!(num(&m[1]).abs() < 1e-6 && (num(&m[0]) - centroid).abs() < 1e-4, "{a}");
     }
 }
+
+/// Mass and section properties › Face in a Part Studio, as the app's tab (live skb/851-852: a 40 × 20 mm face gives
+/// Lxx 26666.667, Lxy 0, Lyy 106666.667, Lzz 133333.333 mm⁴); faces in two planes are refused (qa OP-MASS-FACE-SECTION).
+#[test]
+fn part_studio_face_section_properties() {
+    let mut ctx = Ctx::new();
+    let path = scratch("face-section.noshape");
+    call(&mut ctx, "document_create", json!({ "path": path.to_str().unwrap() }));
+    call(&mut ctx, "sketch_create", json!({ "plane": "plane:top" }));
+    call(&mut ctx, "sketch_draw", json!({ "sketch": "Sketch 1", "tool": "corner_rectangle", "points": [[0, 0], [40, 20]] }));
+    let region = call(&mut ctx, "sketch_get", json!({ "sketch": "Sketch 1" }))["regions"][0]["id"].as_str().unwrap().to_string();
+    call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [region], "depth": "10 mm" } }));
+    let face = |ctx: &mut Ctx, n: [i32; 3]| call(ctx, "query_entities", json!({ "kind": "faces", "normal": n, "limit": 1 }))["faces"][0]["id"].as_str().unwrap().to_string();
+    let (top, side) = (face(&mut ctx, [0, 0, 1]), face(&mut ctx, [0, -1, 0]));
+    let m = call(&mut ctx, "query_mass_properties", json!({ "faces": [top] }));
+    let near = |v: &Value, want: f64| (num(v) - want).abs() < 1e-3 * want.abs().max(1.0);
+    assert!(near(&m["surface_area"], 800.0) && near(&m["perimeter"], 120.0), "{m}");
+    assert!(near(&m["centroid"][0], 20.0) && near(&m["centroid"][1], 10.0) && near(&m["centroid"][2], 10.0), "{m}");
+    let am = &m["area_moments"];
+    assert!(near(&am["Lxx"], 26666.667) && near(&am["Lxy"], 0.0) && near(&am["Lyy"], 106666.667) && near(&m["Lzz"], 133333.333), "{m}");
+    let e = try_call(&mut ctx, "query_mass_properties", json!({ "faces": [face(&mut ctx, [0, 0, 1]), side] })).unwrap_err();
+    assert_eq!((e.param.as_deref(), e.message.as_str()), (Some("faces"), "Face selections are not coplanar"), "{}", e.to_json());
+    let _ = std::fs::remove_file(&path);
+}

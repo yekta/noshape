@@ -31,10 +31,9 @@ fn icon_item(label: impl Into<String>, icon: &'static str, act: impl Fn(&mut Ass
 
 /// Fill a popup menu with entries; separators at the ends or doubled are dropped.
 /// Onshape's right-click menu ([`OsMenu`]: 12 px, 22 px rows).
-pub fn fill_menu(m: OsMenu, entries: Vec<MenuEntry>, view: Entity<AssemblyView>, window: &mut Window, cx: &mut Context<OsMenu>) -> OsMenu {
-    // Live (behaviours "psui (2026-10-27, P3) MENU-TRUNCATE"; ASM-MENU-WRAP):
-    // at most 250 px, a long item ends in "…" rather than wrapping.
-    let mut m = m.truncate_labels();
+pub fn fill_menu(mut m: OsMenu, entries: Vec<MenuEntry>, view: Entity<AssemblyView>, window: &mut Window, cx: &mut Context<OsMenu>) -> OsMenu {
+    // (At most 250 px: a fixed label wraps to a 40 px row ("Add mate connector to instance origin…"), one naming an
+    // entity ends in "…", live workflows-1123 06/07 and behaviours "context menu truncation"; ASM-MENU-WRAP-REVERSED.)
     let mut cleaned: Vec<MenuEntry> = Vec::new();
     for e in entries {
         if matches!(e, MenuEntry::Sep) && cleaned.last().is_none_or(|l| matches!(l, MenuEntry::Sep)) {
@@ -1484,7 +1483,7 @@ impl AssemblyView {
         {
             if let InstanceSource::External { body: Some(body), .. } = &inst.source {
                 let (gpu, key, r, body) = (self.gpu.clone(), key.clone(), r.clone(), body.clone());
-                where_used = Some(item("Where used…", move |_, _, cx| {
+                where_used = Some(icon_item("Where used…", "menu-where-used", move |_, _, cx| {
                     use noshape_model::assembly::eval::ExternalStudios as _;
                     let Some((_, tab)) = AppExternal.studio(&key) else { return };
                     let Ok(handle) = crate::assembly_hooks::open_version_window(r.path.clone(), r.microversion, gpu.clone(), cx) else { return };
@@ -1598,7 +1597,7 @@ impl AssemblyView {
         if !suppressed {
             m.push(export);
             if let Some((studio, body)) = part.clone() {
-                where_used = Some(item("Where used…", move |_, _, cx| cx.emit(AssemblyViewEvent::WhereUsed(studio, body.clone()))));
+                where_used = Some(icon_item("Where used…", "menu-where-used", move |_, _, cx| cx.emit(AssemblyViewEvent::WhereUsed(studio, body.clone()))));
             }
             m.extend(where_used);
         }
@@ -2719,7 +2718,7 @@ impl AssemblyView {
         // Live Pro (asm-pro-menus-1119 b): a part's Where used… and Revision history… (managed workflows), no Release….
         if let InstanceSource::Part { studio, body, .. } = &inst.source {
             let (studio, b) = (*studio, body.clone());
-            m.push(item("Where used…", move |_, _, cx| cx.emit(AssemblyViewEvent::WhereUsed(studio, b.clone()))));
+            m.push(icon_item("Where used…", "menu-where-used", move |_, _, cx| cx.emit(AssemblyViewEvent::WhereUsed(studio, b.clone()))));
             if noshape_ops::release_settings::managed_workflows() {
                 let b = body.clone();
                 m.push(item("Revision history…", move |t, w, cx| crate::assembly_hooks::open_part_revision_history(t.doc.clone(), studio, b.clone(), w, cx)));

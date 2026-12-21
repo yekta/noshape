@@ -1641,7 +1641,7 @@ impl PartStudioView {
             let variance = self.ui.mass_variance;
             let key = (faces.clone(), std::sync::Arc::as_ptr(&ctx) as usize, variance);
             let c = ctx.clone();
-            let computed = crate::bg_job::bg_job(self, |v| &mut v.ui.face_mass_job, key, move || face_mass(&c, &faces, variance), cx);
+            let computed = crate::bg_job::bg_job(self, |v| &mut v.ui.face_mass_job, key, move || measure::face_mass(&c, &faces, variance), cx);
             // Show calculation variance (live G31): the faces' bounds.
             let var = computed.as_ref().and_then(|f| f.var);
             let units = self.doc.read(cx).session.doc.settings.units;
@@ -2483,19 +2483,7 @@ struct FaceMassView {
 /// decimals (trailing zeros dropped): [[Lxx, Lxy], [Lyx, Lyy]] and Lzz = Lxx + Lyy. Lxx = ∫y² dA,
 /// Lyy = ∫x² dA, Lxy = −∫xy dA (an inertia tensor's off-diagonal).
 fn face_area_moments(props: &[noshape_kernel::MassProperties], p0: &noshape_kernel::Plane, si: f64) -> ([[String; 2]; 2], String) {
-    use glam::DMat3;
-    let area: f64 = props.iter().map(|p| p.mass).sum();
-    let c = props.iter().fold(DVec3::ZERO, |a, p| a + p.center * p.mass) / area.max(f64::MIN_POSITIVE);
-    // OCCT's tensor T = tr(S)·I − S of the second moments S = ∫ r rᵀ dA.
-    let mut s = DMat3::ZERO;
-    for p in props {
-        let t = p.inertia;
-        let tr = t.x_axis.x + t.y_axis.y + t.z_axis.z;
-        let d = p.center - c;
-        s += DMat3::from_diagonal(DVec3::splat(tr / 2.0)) - t + DMat3::from_cols(d * d.x, d * d.y, d * d.z) * p.mass;
-    }
-    let (u, v) = (p0.unit_x(), p0.unit_y());
-    let g = |a: DVec3, b: DVec3| a.dot(s * b);
+    let (m, polar) = measure::face_area_moments(props, p0);
     let f4 = si.powi(4);
     // Live (skb/852): "26666.667", and "0" (not "0.000") for a zero.
     let fmt = |x: f64| {
@@ -2503,8 +2491,7 @@ fn face_area_moments(props: &[noshape_kernel::MassProperties], p0: &noshape_kern
         let t = if t.contains('.') { t.trim_end_matches('0').trim_end_matches('.').to_string() } else { t };
         if t == "-0" { "0".to_string() } else { t }
     };
-    let (ixx, iyy, ixy) = (g(v, v), g(u, u), -g(u, v));
-    ([[fmt(ixx), fmt(ixy)], [fmt(ixy), fmt(iyy)]], fmt(ixx + iyy))
+    ([[fmt(m[0][0]), fmt(m[0][1])], [fmt(m[1][0]), fmt(m[1][1])]], fmt(polar))
 }
 
 /// The Part tab of Mass and section properties, formatted.
@@ -2969,24 +2956,6 @@ impl PartStudioView {
 }
 
 /// Mass properties' Face tab for `faces` (the slow part: their shapes' surface properties and perimeters).
-fn face_mass(ctx: &noshape_model::regen::context::Context, faces: &[noshape_model::reference::Reference], variance: bool) -> super::behaviors::FaceMass {
-    let shapes: Vec<noshape_kernel::Shape> = faces.iter().flat_map(|f| measure::resolve_shapes(ctx, f)).collect();
-    let var = if variance && !shapes.is_empty() { measure::face_property_variance(&shapes) } else { None };
-    let planes: Vec<Option<noshape_kernel::Plane>> = shapes.iter().map(|s| s.face_plane().ok().flatten()).collect();
-    let first = planes.first().cloned().flatten();
-    let coplanar = shapes.len() == 1
-        || (planes.iter().all(Option::is_some) && first.as_ref().is_some_and(|p0| planes.iter().flatten().all(|p| p.normal.cross(p0.normal).length() < 1e-9 && (p.origin - p0.origin).dot(p0.normal).abs() < 1e-9)));
-    let (props, area, perimeter) = if coplanar && !shapes.is_empty() {
-        let props: Vec<noshape_kernel::MassProperties> = shapes.iter().filter_map(|s| noshape_kernel::surface_properties(s).ok()).collect();
-        let area = props.iter().map(|p| p.mass).sum();
-        let perimeter = shapes.iter().map(|s| s.edges().iter().map(|e| e.length().unwrap_or(0.0)).sum::<f64>()).sum();
-        (props, area, perimeter)
-    } else {
-        (Vec::new(), 0.0, 0.0)
-    };
-    super::behaviors::FaceMass { any: !shapes.is_empty(), coplanar, props, first, area, perimeter, var }
-}
-
 /// The Part Studio's measurements of a selection: no part volume (live, qa5
 /// RD1: the volume only shows in Mass properties; the readout's went stale).
 pub(super) fn studio_measure(ctx: &noshape_model::regen::context::Context, sel: &[noshape_model::reference::Reference]) -> Vec<(String, measure::Measurement)> {

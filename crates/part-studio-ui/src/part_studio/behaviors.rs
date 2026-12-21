@@ -5530,18 +5530,7 @@ pub type PartsMass = (Option<noshape_model::regen::measure::MassProperties>, Opt
 /// Its Face tab job: (faces, the model's address, variance shown).
 pub type FaceMassKey = (Vec<Reference>, usize, bool);
 
-/// Mass properties' Face tab for some faces: their surface properties when coplanar (and the first one's plane),
-/// the total area and perimeter, the variance.
-#[derive(Clone)]
-pub struct FaceMass {
-    pub any: bool,
-    pub coplanar: bool,
-    pub props: Vec<noshape_kernel::MassProperties>,
-    pub first: Option<noshape_kernel::Plane>,
-    pub area: f64,
-    pub perimeter: f64,
-    pub var: Option<noshape_model::regen::measure::FaceVariance>,
-}
+pub use noshape_model::regen::measure::FaceMass;
 
 /// Live's Shift+click in the feature list and the Parts list (feel/featurelist.json): the rows from the anchor (the
 /// last row clicked) to `clicked` join the selection, or leave it when `clicked` is already selected. Without an

@@ -4166,3 +4166,33 @@ fn a_planes_tangent_being_created_against_a_revolute_turns_the_revolute_red(cx: 
     assert!(cx.update(|cx| view.read(cx).mate.is_some()), "the dialog still open");
     assert_eq!(revolute_ok(cx), Some((false, Some("Mate overdefines the assembly.".into()))), "Revolute 1 red while the Tangent is created");
 }
+
+/// Live workflows-1123 06/07 and behaviours "context menu truncation" (c) (ASM-MENU-WRAP-REVERSED): the instance menu
+/// wraps a fixed label to a 40 px row ("Add mate connector to instance origin…"), keeps rows naming an entity on one
+/// 22 px line, and its Where used… carries the where-used icon.
+#[gpui::test]
+fn the_instance_menu_wraps_fixed_labels_and_shows_where_used_icon(cx: &mut TestAppContext) {
+    let (window, view) = list_assembly(cx, "menu-wrap");
+    draw(cx, window);
+    cx.update_window(window, |_, _, cx| {
+        view.update(cx, |v, cx| {
+            let p1 = instance(v, "Part 1 <1>", cx);
+            let menu = v.instance_menu(p1, false, cx);
+            let icon = menu.iter().find_map(|e| match e {
+                super::MenuEntry::Item { label, icon, .. } if label == "Where used…" => Some(*icon),
+                _ => None,
+            });
+            assert_eq!(icon, Some(Some("menu-where-used")), "Where used… and its icon");
+        })
+    })
+    .unwrap();
+    let at = row_at(cx, window, "Part 1 <1>");
+    let mut v = gpui_kit::VisualTestContext::from_window(window, cx);
+    v.simulate_mouse_down(at, gpui_kit::MouseButton::Right, gpui_kit::Modifiers::none());
+    v.simulate_mouse_up(at, gpui_kit::MouseButton::Right, gpui_kit::Modifiers::none());
+    draw(cx, window);
+    let mut v = gpui_kit::VisualTestContext::from_window(window, cx);
+    let wrapped = v.debug_bounds("menu:Add mate connector to instance origin…").expect("the row");
+    let plain = v.debug_bounds("menu:Copy Part 1 <1>").expect("the row");
+    assert_eq!((wrapped.size.height, plain.size.height), (px(40.), px(22.)), "two lines / one");
+}

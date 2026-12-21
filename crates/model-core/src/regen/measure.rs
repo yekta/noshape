@@ -891,6 +891,59 @@ pub fn mass_property_variance(ctx: &Context, bodies: &[crate::reference::BodyId]
     })
 }
 
+/// [`face_mass`]'s result.
+#[derive(Clone)]
+pub struct FaceMass {
+    pub any: bool,
+    pub coplanar: bool,
+    pub props: Vec<k::MassProperties>,
+    pub first: Option<k::Plane>,
+    pub area: f64,
+    pub perimeter: f64,
+    pub var: Option<FaceVariance>,
+}
+
+/// Mass and section properties' Face tab for `faces` (live skb/851-854): their surface properties when coplanar (and
+/// the first one's plane), the total area and perimeter, the variance when asked. Faces that aren't coplanar (or not
+/// planar, more than one) blank everything.
+pub fn face_mass(ctx: &Context, faces: &[Reference], variance: bool) -> FaceMass {
+    let shapes: Vec<k::Shape> = faces.iter().flat_map(|f| resolve_shapes(ctx, f)).collect();
+    let var = if variance && !shapes.is_empty() { face_property_variance(&shapes) } else { None };
+    let planes: Vec<Option<k::Plane>> = shapes.iter().map(|s| s.face_plane().ok().flatten()).collect();
+    let first = planes.first().cloned().flatten();
+    let coplanar = shapes.len() == 1
+        || (planes.iter().all(Option::is_some) && first.as_ref().is_some_and(|p0| planes.iter().flatten().all(|p| p.normal.cross(p0.normal).length() < 1e-9 && (p.origin - p0.origin).dot(p0.normal).abs() < 1e-9)));
+    let (props, area, perimeter) = if coplanar && !shapes.is_empty() {
+        let props: Vec<k::MassProperties> = shapes.iter().filter_map(|s| k::surface_properties(s).ok()).collect();
+        let area = props.iter().map(|p| p.mass).sum();
+        let perimeter = shapes.iter().map(|s| s.edges().iter().map(|e| e.length().unwrap_or(0.0)).sum::<f64>()).sum();
+        (props, area, perimeter)
+    } else {
+        (Vec::new(), 0.0, 0.0)
+    };
+    FaceMass { any: !shapes.is_empty(), coplanar, props, first, area, perimeter, var }
+}
+
+/// The Face tab's area moments (m⁴) of coplanar faces' `props` about their centroid in `p0`'s axes:
+/// [[Lxx, Lxy], [Lxy, Lyy]] and the polar Lzz.
+pub fn face_area_moments(props: &[k::MassProperties], p0: &k::Plane) -> ([[f64; 2]; 2], f64) {
+    use glam::DMat3;
+    let area: f64 = props.iter().map(|p| p.mass).sum();
+    let c = props.iter().fold(DVec3::ZERO, |a, p| a + p.center * p.mass) / area.max(f64::MIN_POSITIVE);
+    // OCCT's tensor T = tr(S)·I − S of the second moments S = ∫ r rᵀ dA.
+    let mut s = DMat3::ZERO;
+    for p in props {
+        let t = p.inertia;
+        let tr = t.x_axis.x + t.y_axis.y + t.z_axis.z;
+        let d = p.center - c;
+        s += DMat3::from_diagonal(DVec3::splat(tr / 2.0)) - t + DMat3::from_cols(d * d.x, d * d.y, d * d.z) * p.mass;
+    }
+    let (u, v) = (p0.unit_x(), p0.unit_y());
+    let g = |a: DVec3, b: DVec3| a.dot(s * b);
+    let (ixx, iyy, ixy) = (g(v, v), g(u, u), -g(u, v));
+    ([[ixx, ixy], [ixy, iyy]], ixx + iyy)
+}
+
 /// The Face tab's calculation variance (planar faces, as live's tab takes): the area's, the perimeter's and the area
 /// moments' (one for all) bounds, ours (the kernel's) or at least live's magnitudes.
 #[derive(Clone, Copy, Debug, PartialEq)]
