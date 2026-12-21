@@ -486,13 +486,17 @@ fn locate_target(t: &Value, studio: &Studio, assembly: &Option<Entity<crate::ass
         return Ok(at);
     }
     // Under a dialog too when live's click lies on the plane's row (live cp465-paste-other-sketch s51: Front's row in a
-    // Top view, where Front is edge-on).
-    if let (Some(p), Some(at)) = (t.get("plane").and_then(Value::as_str), live_at())
-        && studio.is_some()
+    // Top view, where Front is edge-on), or in the list's column where ours has the row elsewhere (live2 hm1221-userflow3
+    // s330: Plane 3's row, the Split field kept active).
+    if let (Some(p), Some(s), Some(at)) = (t.get("plane").and_then(Value::as_str), studio, live_at())
         && let Some(b) = noshape_app_core::ui_script::bounds_of(&format!("feature:{p}"))
-        && b.contains(&at)
     {
-        return Ok(at);
+        if b.contains(&at) {
+            return Ok(at);
+        }
+        if !live_in_graphics(s) && at.x >= b.left() && at.x < b.right() {
+            return Ok(visible_center(b, noshape_app_core::ui_script::clip_of(&format!("feature:{p}"))));
+        }
     }
     // A dialog's k-th flip (`"index"`): live's runner takes the k-th visible flip icon (mt64-flip2); without one the
     // first element titled so, the first flip where ours has no such button (mc95-flip s12).
