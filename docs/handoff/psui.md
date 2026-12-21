@@ -33,17 +33,21 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-21 06:33 UTC
+## STATE 2026-12-21 07:30 UTC
 USER-FLOW-2 t1 with live2's seed (fb266546b7; replay uf2b on the psui-dbx release binary, main fff2016908): 221/317
 (was 85). Lead has the count. Left:
 - skasm (lead: s85 first): s85 fillet R5->R3 moves the wrong line (-> s100 measure, s205 Chamfer FACE/EDGE: live's rim at
   z 12.05, ours 10.05), s52 HORIZONTAL vs PERPENDICULAR. No action: s19/s221 live tooltip race, s287 Mirror titleState
   (ruled), s291 (run.py maps a checkbox's "on" to null; firstdiff.py doesn't).
-- MINE: psui-uf2 COMMITTED b81169f525 (a) row tooltip hidden by a press while shown (ui.rs OnPress + TIP_DRAWN /
-  TIP_PRESSED by text: a row's per-render cells didn't reach its tooltip view), (b) Value cell tooltip, (c) sketch
-  dimension variables in used_variables, (d) Enter on the cell completion. 68 targeted tests pass; full app-core +
-  part-studio-ui lib run going (t-full.sh -> t-full.log), then land.sh from psui-uf2. s279 (a field's tip after the
-  Mirror type pick) still unexplained: the GPUI test doesn't reproduce it; recheck on a replay after the land.
+- qa's USER-FLOW-2 count on green 05ceaf5c1f: 221/317. Mine: s19 tooltip (live race), s68 Horizontal not shown, s306
+  features.related. skasm's ef2639c8 fixes s52/s85/s100/s205 -> 299/317.
+- MINE: psui-uf2 b81169f525 + UNCOMMITTED fix (amend it): (a) row tooltip hidden by a press while shown (ui.rs OnPress;
+  TIP_DRAWN / TIP_PRESSED by text; ShowLater rows press in the capture phase, others keep on_any_mouse_down), (b) Value
+  cell tooltip, (c) sketch dimension variables in used_variables (s306 related), (d) Enter on the cell completion.
+  The full run failed the feature list matrix (rollback bar tooltip never shown): my `hidden` shadowed render's later
+  width-unknown `hidden` -> renamed `pressed` (bisected: main's ui.rs passes). Full app-core + part-studio-ui rerun was
+  going (t-full.sh -> /root/psui-scratch/t-full.log; read it with grep -E "test result|panicked|moved"). Green -> `git
+  commit --amend -a`, touch -c, land.sh from psui-uf2. s279 not reproduced by the GPUI test: recheck on a replay.
   (e) s68: our sketch toolbar hides Horizontal at this width (live x 1144; s69's click only by the driver's fallback).
       behaviours.md:105 - live collapses each category to its first tool + caret when narrow.
 sk28-fillet-four-corners s21 - NO paint/layout bug: replay shots are the whole 1920x1080 screen, the app window at screen
@@ -53,6 +57,9 @@ empty). Fix fillet_box_at = arc end + (47 tangent + 24 out) px, COMMITTED in psu
 scene test both corners; 24 scene fillet tests pass; zz probe removed). LAND ONLY after live2's capture
 SKFILLET-BOX-CORNERS (REQUESTS.md 06:03: 4 corners, Normal-to + iso) confirms top-left / bottom-right (lead). Before
 land: run the ui test the_dimension_box_covers_the_lines_under_it + sketch_mode fillet tests.
+CONTEXT (lead 12-21 07:3x: 355k, 2 h after compacting to 23k): what filled it was transcript greps of the
+.jsonl (hundreds of lines), sed dumps of 40-130 code lines, python prints of 20-step state tables and cut -c1-900 test
+tails. Next session: summary scripts only (counts, one line per finding), sed <= 25 lines, never grep the transcript.
 LEAD RULES: hand off and end the turn at 200k. For big replay triages write a script that prints only a summary
 (e.g. /root/psui-scratch/stepdiff.py, run_dbg.py PAIRDIFF); never read state JSON whole.
 SKFILLET-REACH (relay 00:0x): live lights a line to ~5 px and a corner to ~8 px along its bisector.
