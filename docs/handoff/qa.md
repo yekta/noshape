@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-20 19:5x)
+# QA handoff (agent qa; current state only, updated 2026-12-21 21:1x)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,24 +7,25 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-21 19:3x UTC)
+## RESUME HERE (12-21 21:1x UTC)
 Waiter: `bash /root/qa-scratch/bin/wait4.sh` (run_in_background, timeout 7200000; decode per Tools; re-arm after each fire; TaskStop
 before re-arming after a unit-list edit). Counters: 1-4 SPD30REL/mac alerts/cut-auto compat/qa cut (qa-alerts), then NU units, NU+5
 loop.log, NU+6 UIPDEPQ, NU+7 NETSTORE count (new compat run), NU+8 /root/green/SHA (new green), NU+9 abmac-holds. Every result and
 PENDING line: /root/qa-scratch/scores-1212.txt. agent_status right before every message_agent; >200k -> PENDING line / lead relay.
-- **17:00 cut 12-21: GO on 25db42c3 (17:07)** -> **v0.4.107** (tag 5703463797, release.yml 50854334265). OKERR 0/194 vs 0.4.106,
-  NETSTORE 7/7, MACDIFF 0/190, Mac A/B vs 0.4.106 (ymini2 tlock, qa-cutab) 0 holds, all <= 1.008x. 7cc0ab61 was late (16:17) but clean
-  (OKERR 0/194 vs 0.4.106, NETSTORE 7/7, MACDIFF 0/190): **first 05:00 candidate; check it against 0.4.107** (okerr.py vs
-  compat/rel-0.4.107-status.jsonl, no rerun needed) once the baseline exists.
-- **In flight: unit qa-rel0107** (bin/rel0107.sh): waits for release.yml (macOS build ~3 h), then 3-OS install + in-app update
-  0.4.106 -> 0.4.107 smoke (compat/rel-0.4.107-install.log, RELSMOKE-3OS), then the baseline (CLI ~/qa-rel/0.4.107 on vibe2,
-  relstatus.sh, okerr vs 0.4.106, REL0107-DONE). Then `python3 bin/okerr.py compat/rel-0.4.107-status.jsonl 0.4.107
-  compat/7cc0ab61-status.jsonl 7cc0ab61` (in qa-scratch). **Lead wants 3 lines**: 3-OS smoke, 0.4.107 baseline, 7cc0ab61 vs 0.4.107.
+- **v0.4.107 done** (tag 5703463797, from 25db42c3): 3-OS install + update smoke GO, baseline compat/rel-0.4.107-status.jsonl
+  (194 docs, OKERR 0 vs 0.4.106). 7cc0ab61 vs 0.4.107: OKERR 0/194, NETSTORE 7/7, MACDIFF 0/190. Sent to the lead 21:03.
+- **In flight for 05:00 12-22 (lead 21:0x): unit qa-cand1222** (bin/cand1222.sh, log compat/cand1222.log): Mac A/B of the fallback
+  7cc0ab61 vs 0.4.107; the first ci.yml run created after 21:10 -> T1 green on 3 OSes -> its tested sha into compat/cut-pin + A/B;
+  qa-compat-loop runs its compat check + maccand.sh. All clean -> the verdict at once; anything missing at 04:10 or not GO -> the
+  fallback is pinned and gets the verdict. compat/verdict-early then silences the 04:50 timer's second verdict. If the unit died:
+  `echo <full sha> > compat/cut-pin; CUT_EARLY=1 bash bin/cut-auto.sh verdict`. Candidates need a T1 CI run; last-green is T0 only.
+- vibe2 ~/qa-rel keeps 0.4.107, 0.4.106 (nightly), 0.4.89 (compat reference), 0.4.43 (hat15); drop 0.4.106 after the next release.
+  ~/agents/qa-bisect/target stays: every compat check builds its CLI there. Waiter no longer watches the green (counter NU+8 fixed).
 - SCORE.md: nightly trend-break note at 12-22 landed (20e1dc3414).
 - **vibex9 GONE for good (lead 12-21 19:3x, DECISIONS)**: every qa route is vibe2 via ~/bin/slot, timing on the Macs (tlock). Done:
   compat-check.sh H9=vibe2 (one slot ticket); relstatus.sh all docs one slot ticket; cut-verdict.sh A/B rows marked m=1 go to abmac
   (Mac), Linux side vibe2; compat-loop3.sh starts bin/maccand.sh per checked candidate (qa-mac-compat stopped); uflow-watch runs once
-  per new compat/cut-pin on the newest green (uis-q -> vibe2 slot; restarted); uipparts.sh default vibe2 ~/bin/slot; nightly.sh saved
+  per new candidate (cut-pin or cut-pick), after its compat check and MACDIFF, on the newest green (uis-q -> vibe2 slot; restarted); uipparts.sh default vibe2 ~/bin/slot; nightly.sh saved
   docs = vibe2 ~/qa/corpus (vibex9's ~/qa-parity/saved is lost). Baks *.bak-1221. Main's watcher: light (T0) on vibe2.
 - 09:05 ALERTs closed (bis1221 on ymini): cli-delete-crash Fillet 3 = core 7525043671 (live ev1214), cli-suppress-stall Mirror 10 =
   psui 4406b37d03 (live missing-sel-1210); both in compat/accepted.txt.
