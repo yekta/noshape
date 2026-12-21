@@ -2,21 +2,27 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-21 04:15 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-21 05:00 UTC.
 
-## RESUME HERE (12-21 04:15 UTC)
-- QUEUED 6e5621cd (unit bool-land-2tfix, /root/bool-scratch/land-2tfix.out; worktree bool-twot): at an exact 2t touch
-  the cavity pieces the touch lines cut off stay solid (shell.cpp fill_touch_pockets, only when offsets_touch_gap <=
-  1e-8). USER-FLOW-1 2.5 mm = 20 f 22311.670 as live (T1 shell_walls_whose_offsets_touch_build). Checked BEFORE
-  queuing: 211-case corpus vs parent NO DIFF (84 refusals both), kernel shell:: 63 ok, kernel_robustness shell_ T2 ok
-  (bar the known after_chamfer_patch), g++-13 rc 0. Reported. When it lands: remove bool-twot + vibe2/vibex9 copies.
-- NOW (lead 04:1x): the knife's classify speed. First check whether caching the classifier per solid is most of the
-  win (the 8 dumped calls >= 20 ms: one 14-face B-spline solid, 4 points each twice, 57-128 ms per call; one more on
-  a 28-face solid 25 ms). Dumps: vibex9 ~/agents/bool-keep/cd (c1.brep, c2.brep, c*.txt = point m + ms). Probe code
-  (X_CLASSIFY_DUMP in geom.cpp classify_point, NOSHAPE_CLASSIFY_RAYS forcing rays, shell::xclassify_probe with X_CD):
-  branch parked/bool-speed2 (never land; scripts /root/bool-scratch/speed2/.pd.sh .pf.sh). Find the caller (core's
-  blend_section.rs?) and whether each call gets a new OcShape (cache miss). Then the projections / min_distance;
-  Delete face 2 (op_defeature 619 ms vibex9): a direct path vs OCCT Defeaturing.
+## RESUME HERE (12-21 05:00 UTC)
+- LANDED d1dc87525d: exact-2t touch keeps the cut-off corner solid (USER-FLOW-1 2.5 mm 20 f 22311.670 as live).
+- CLASSIFY (8ccd3fb992, worktree bool-twot, HEAD = it): classify_point uses RayClassifier on any solid with a free-form
+  face (geom.cpp rays_for), T1 boolean_groups::points_against_a_free_form_part_classified_by_rays. Mac release:
+  knife Fillet 8 143 -> 82 ms (live 11); OCCT's classifier ~65 ms/point on the 14-face B-spline blade even cached
+  (probe on parked/bool-speed2). Kernel 730 ok, model 841 ok, full parity on the Mac identical with/without rays
+  (164/189, 2566/2681), g++-13 rc 0. Queued WITHOUT bool's gate -> the lead WITHDREW it (rule 109375a986: shared
+  code -> corpus + parity56 at 0 OCCT differences + knurls). GATE RUNNING: unit bool-gate-cls,
+  /root/bool-scratch/gate-cls.out (waits for vibe2 >= 15 GB free first). When it passes (knurl-only rc 3 = pass):
+  requeue from bool-twot (land.sh as unit, rebase first) and TELL THE LEAD THE RC. (A commit+revert stack gives
+  "nothing to land": it can't fold a job; only the lead can withdraw one.)
+- NOW: impeller Delete face 2 (Mac 160-210 ms, live 11). Profile: op_defeature 179 ms = OCCT Defeaturing (EF
+  intersection 87 ms in 116 calls, FF 31, is_valid 29). Direct paths delete_inner_loops / delete_prism_rounds /
+  delete_onto_neighbours don't take it. Dumps on the Mac ~/noshape-host/bool-keep/pf/dd: defeature-1 (.brep 2.9 MB +
+  .txt: faces 0 and 54) is Delete face 2; defeature-0 (faces 20, 22) is Delete face 1. NEXT: what faces 0/54 are
+  (types, loops, neighbours) and a direct path for them; the Mac release ops binary is
+  ~/noshape-host/agents/bool-twot/target/release/deps/all-* (NOSHAPE_KERNEL_PROFILE=1, NOSHAPE_PARITY_ONLY=...,
+  NOSHAPE_PARITY_MODELS=$HOME/noshape-host/parity/models). Also seen (core's, fillets): impeller Fillet 3 1022 vs 100,
+  Fillet Flansch 792 vs 65, Chamfer Stevenrohr 183 vs 15.
 - THEN 34128ac8: live's 83rd face is no new face: the input's two coplanar faces JFO + KFmC (1.428 mm2 each, plane
   n(0,-0.5,-0.866), split at y -20) stay apart in live; our unify merges them (x34-ours r6 2.855). Fix = keep the
   input's edges between kept faces in unify: touches every Boolean, so the full gate + a live check on any face count
