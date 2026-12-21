@@ -2,37 +2,36 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-21 05:00 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-21 09:51 UTC.
 
-## RESUME HERE (12-21 05:00 UTC)
+## RESUME HERE (12-21 09:51 UTC)
 - LANDED d1dc87525d: exact-2t touch keeps the cut-off corner solid (USER-FLOW-1 2.5 mm 20 f 22311.670 as live).
-- CLASSIFY (8ccd3fb992, worktree bool-twot, HEAD = it): classify_point uses RayClassifier on any solid with a free-form
-  face (geom.cpp rays_for), T1 boolean_groups::points_against_a_free_form_part_classified_by_rays. Mac release:
-  knife Fillet 8 143 -> 82 ms (live 11); OCCT's classifier ~65 ms/point on the 14-face B-spline blade even cached
-  (probe on parked/bool-speed2). Kernel 730 ok, model 841 ok, full parity on the Mac identical with/without rays
-  (164/189, 2566/2681), g++-13 rc 0. Queued WITHOUT bool's gate -> the lead WITHDREW it (rule 109375a986: shared
-  code -> corpus + parity56 at 0 OCCT differences + knurls). GATE RUNNING: unit bool-gate-cls,
-  /root/bool-scratch/gate-cls.out (waits for vibe2 >= 15 GB free first). When it passes (knurl-only rc 3 = pass):
-  requeue from bool-twot (land.sh as unit, rebase first) and TELL THE LEAD THE RC. (A commit+revert stack gives
-  "nothing to land": it can't fold a job; only the lead can withdraw one.)
-- NOW: impeller Delete face 2 (Mac 160-210 ms, live 11). Profile: op_defeature 179 ms = OCCT Defeaturing (EF
-  intersection 87 ms in 116 calls, FF 31, is_valid 29). Direct paths delete_inner_loops / delete_prism_rounds /
-  delete_onto_neighbours don't take it. Dumps on the Mac ~/noshape-host/bool-keep/pf/dd: defeature-1 (.brep 2.9 MB +
-  .txt: faces 0 and 54) is Delete face 2; defeature-0 (faces 20, 22) is Delete face 1. NEXT: what faces 0/54 are
-  (types, loops, neighbours) and a direct path for them; the Mac release ops binary is
-  ~/noshape-host/agents/bool-twot/target/release/deps/all-* (NOSHAPE_KERNEL_PROFILE=1, NOSHAPE_PARITY_ONLY=...,
-  NOSHAPE_PARITY_MODELS=$HOME/noshape-host/parity/models). Also seen (core's, fillets): impeller Fillet 3 1022 vs 100,
-  Fillet Flansch 792 vs 65, Chamfer Stevenrohr 183 vs 15.
-- THEN 34128ac8: live's 83rd face is no new face: the input's two coplanar faces JFO + KFmC (1.428 mm2 each, plane
-  n(0,-0.5,-0.866), split at y -20) stay apart in live; our unify merges them (x34-ours r6 2.855). Fix = keep the
-  input's edges between kept faces in unify: touches every Boolean, so the full gate + a live check on any face count
-  change (lead 04:1x).
-- ae90ae: live's Hollow 2577.353 vs ours 2576.668: the 0.685 is in the closed shell's inner offset faces: compare
-  live/bool/shell-fuzz-live/ae90-faces.txt face by face (bool-lip probes are parked/bool-lip).
+- CLASSIFY: gate bool-gate-cls PASS rc 0 (286 min; 211 shells, 4 differ from OCCT alone as on main; knurls/parity no
+  new diffs; log /root/bool-twot-scratch/gate-8ccd3fb99.log). QUEUED alone as 2ce13ce4 (unit bool-land-cls2,
+  /root/bool-scratch/land-cls2.out); lead told the rc. classify_point -> RayClassifier on any solid with a free-form
+  face; knife Fillet 8 143 -> 82 ms on the Mac (live 11).
+- DELETE FACE 2 (081747a6dc, worktree bool-twot, stacked on 2ce13ce4): impeller Delete face 2's faces 0/54 are a
+  4 mm D-shaped tab (cylinder + cap) on the edge between planes 2 and 30. New features.cpp delete_edge_feature (in
+  op_defeature after delete_prism_rounds): deleted faces whose only kept neighbours are two planes, each plane's run
+  of edges with them between the same two vertices becomes one straight edge (the planes' edge on that line at a
+  vertex left with no other edge taken in); refused when any other face's tight box enters the deleted faces' box.
+  T1 features::a_tab_and_a_notch_on_an_edge_are_deleted_by_running_the_two_faces_on. Mac release 142 -> 44 ms (live
+  11), parity output identical to the OCCT path (59 f, 151 edges, same volume). Kernel 732 ok, model 841 ok, g++-13
+  rc 0. GATE RUNNING: unit bool-gate-def, /root/bool-scratch/gate-def.out (sha 081747a6dc). On pass: rebase (drops
+  2ce13ce4 once landed), land.sh as unit bool-land-def, tell the lead the rc. Lead agreed (12-21 08:2x).
+- 34128ac8: DROPPED the unify item (lead agreed): our input already has 41 faces = the STEP's 41; live's IMPORT
+  splits the pinched 2.855 mm2 plane (outer B-spline loop touches the r6 hole's loop at x 13.997/26.003, y -20) into
+  JFO + KFmC. Lead sent the pinch to core. All 82 of our faces match live's areas within 0.002 mm2
+  (/root/bool-scratch/vol/match.py LIVE-faces.txt OURS.txt).
+- NEXT: the 0.378 (3412) and 0.685 (ae90) mm3: both ~1e-5 of the import volume (40314, 60324): asked live2
+  (REQUESTS SHELLFUZZ-VOLUME-BOUNDS) for massproperties' raw volume array (bounds?). If inside live's bounds: close
+  both. Else compare ae90 face by face with match.py (needs our face list: shell probe on parked/bool-lip).
+- Other speed gaps seen (core's, fillets): impeller Fillet 3 674 vs 100, Fillet Flansch 566 vs 65, Chamfer
+  Stevenrohr 119 vs 15 (Mac release 12-21).
 - CLEANUP RULE (DECISIONS 949dbaaabf): same turn a change lands/drops, remove its worktree + ~/agents copies on
   vibe2/vibex9/Mac; parked work -> branch parked/<name>; <= 3 local trees (current, bool-handoff, bool-gate-base).
-  Parked by the lead 12-21: parked/bool-exactt, parked/bool-fast26, parked/bool-lip. Stale branches bool-touch,
-  bool-win2, bool-winfix, bool-torus, bool-p0. Close TICKETS SHELL-LIP-BEHIND-REMOVED-FACES.
+  Parked: parked/bool-exactt, parked/bool-fast26, parked/bool-lip, parked/bool-touch, parked/bool-speed2; the landed
+  stale branches are deleted. Close TICKETS SHELL-LIP-BEHIND-REMOVED-FACES.
 - RULE (lead 12-21): before queuing any Shell/Boolean change, the 211-case shell corpus with the change and its
   parent (sorted, all but time) + live-refused cases still refuse. Recipe: worktree .all.sh/.corp.sh (bool-twot):
   vibe2 ~/agents/bool-corpora/shellcorpus/cases, debug kernel test binary, shell::shell_corpus_probe, parent by
