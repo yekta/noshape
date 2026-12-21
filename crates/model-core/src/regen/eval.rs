@@ -308,7 +308,7 @@ fn shown(s: &crate::params::ParamSpec, v: &ParamValues) -> bool {
 /// Copy of `params` without the picks that don't resolve at this point of the list, and those picks. Only the
 /// parameters the dialog shows (`specs`' visibility): live evaluates the active parameters' queries only, so a stale
 /// Up to face pick under Blind is no missing selection (hat15 SSD pad 45° feet).
-pub fn drop_missing_regions(params: &ParamValues, specs: &[crate::params::ParamSpec], ctx: &Context, own: &dyn Fn(FeatureId) -> bool) -> (Option<ParamValues>, Vec<Reference>) {
+pub fn drop_missing_regions(params: &ParamValues, specs: &[crate::params::ParamSpec], ctx: &Context, own: &dyn Fn(FeatureId) -> bool, derived: bool) -> (Option<ParamValues>, Vec<Reference>) {
     /// Whether every face `n` is named after comes from this studio's features
     /// (sketch and wire-body curves are left alone).
     fn own_topo(n: &TopoName, own: &dyn Fn(FeatureId) -> bool) -> bool {
@@ -341,18 +341,23 @@ pub fn drop_missing_regions(params: &ParamValues, specs: &[crate::params::ParamS
             Reference::Face(n) if own_topo(n, own) => found(LookupKind::Face, n, &|b| !b.find_faces(n).is_empty()),
             Reference::Edge(n) if own_topo(n, own) => found(LookupKind::Edge, n, &|b| !b.find_edges(n).is_empty()),
             Reference::Vertex(n) if own_topo(n, own) => found(LookupKind::Vertex, n, &|b| !b.find_vertices(n).is_empty()),
-            _ => region_or_part_resolves(r, ctx, own),
+            _ => region_or_part_resolves(r, ctx, own, derived),
         }
     };
-    fn region_or_part_resolves(r: &Reference, ctx: &Context, own: &dyn Fn(FeatureId) -> bool) -> bool {
+    fn region_or_part_resolves(r: &Reference, ctx: &Context, own: &dyn Fn(FeatureId) -> bool, derived: bool) -> bool {
         match r {
             Reference::SketchRegion { sketch, key } => ctx
                 .sketch(*sketch)
                 .is_some_and(|s| decode_region_key(key).is_some_and(|id| s.split.iter().any(|r| r.id == id) || noshape_sketch::regions::find_region_in(&s.regions, &id).is_some())),
             // A part that doesn't exist at this point of the list (live "(7) Dragging feature rows": a feature
             // moved above the one that made its part fails on its own empty selection, "1 missing selection").
-            // Only this studio's own parts: a derived feature lists another studio's.
-            Reference::Body(id) => !own(id.feature) || ctx.bodies.position_id(id).is_some(),
+            // Only this studio's own parts: a derived feature lists another studio's. A part of a deleted feature is
+            // missing too (live USER-FLOW-3 s471: Loft 1 deleted, Boolean 1 "1 missing selection"); a context body or a
+            // flat pattern isn't a feature's.
+            Reference::Body(id) => {
+                let foreign = derived || crate::in_context::is_context_feature(id.feature) || crate::sheetmetal::part_of_flat(id).is_some();
+                (!own(id.feature) && foreign) || ctx.bodies.position_id(id).is_some()
+            }
             _ => true,
         }
     }

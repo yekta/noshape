@@ -2309,6 +2309,20 @@ fn transform_above_its_part_misses_its_part() {
     assert_eq!(st.missing, 1);
 }
 
+/// Live USER-FLOW-3 s471: a Boolean whose tool's feature is deleted fails with its own message and one missing
+/// selection.
+#[test]
+fn boolean_tool_of_deleted_feature_is_missing() {
+    let (mut t, [p1, p2, _]) = qa5_bool();
+    let b = t.add("booleanBodies", &[("operationType", en("UNION")), ("tools", q(vec![Reference::Body(p1.clone()), Reference::Body(p2.clone())]))]);
+    t.ok();
+    t.ps.features.retain(|f| f.id != p2.feature);
+    let r = t.regen();
+    let st = r.display.features.iter().find(|x| x.id == b).unwrap();
+    assert_eq!((st.status, st.message.as_deref()), (FeatureStatus::Error, Some("Need at least two parts or surfaces for a Boolean operation.")));
+    assert_eq!(noshape_model::regen::missing_text(st.missing), "1 missing selection");
+}
+
 /// Live ("(7) Dragging feature rows"): a Chamfer dragged above the Extrude its edge comes from fails with its own
 /// empty-selection message and "1 missing selection" (with the row's warning triangle); so does a Fillet whose edge
 /// an earlier fillet consumed (live L20, "Fillet R7 z did not regenerate properly: Select edges or faces to fillet.
