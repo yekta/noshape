@@ -516,6 +516,22 @@ pub fn legacy_import_analytic() -> bool {
 }
 
 thread_local! {
+    static LEGACY_LOFT_PATH_SEAMS: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// A loft along a path between single-edge profiles refused where a section cut from the carried profiles crosses its
+/// seam (two edges), as before 12-21, on this thread (a Part Studio saved before ScopeRule 26 regenerates as it did).
+/// Returns the thread's setting before.
+pub fn set_legacy_loft_path_seams(on: bool) -> bool {
+    LEGACY_LOFT_PATH_SEAMS.with(|c| c.replace(on))
+}
+
+/// Whether [`set_legacy_loft_path_seams`] is on for this thread.
+pub fn legacy_loft_path_seams() -> bool {
+    LEGACY_LOFT_PATH_SEAMS.with(|c| c.get())
+}
+
+thread_local! {
     static LEGACY_BLEND_PAIRS: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 

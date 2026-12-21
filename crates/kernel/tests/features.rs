@@ -182,6 +182,32 @@ fn a_loft_whose_cut_sections_dont_match_is_refused_not_crashed() {
     assert!(ok.is_valid() && ok.faces().len() == 6);
 }
 
+/// Two circles on a path through their centres that runs on past the second, their seams a quarter turn apart (live
+/// c2-surf-workshop-pipe's Loft 2): a plane square to the path cuts the carried pipe across its seam too, two edges
+/// against the circles' one, joined into one. Was "sections don't match", as still in a studio saved before ScopeRule 26.
+#[test]
+fn a_loft_of_circles_along_a_path_through_their_centres_joins_its_cut_sections() {
+    let r = 50.0;
+    let at = |t: f64| (DVec3::new(r - r * t.cos(), 0.0, r * t.sin()), DVec3::new(t.sin(), 0.0, t.cos()));
+    let circle = |t: f64, radius: f64, x: DVec3| {
+        let (o, n) = at(t);
+        make_face_2d(&Plane::new(o, n, x), &[Segment2d::Arc { center: DVec2::ZERO, radius, start_angle: 0.0, end_angle: 2.0 * PI }], &[]).unwrap()
+    };
+    let (t1, end) = (PI / 6.0, PI / 2.0);
+    let path = make_wire(&[make_arc_3pts(at(0.0).0, at(end / 2.0).0, at(end).0).unwrap()]).unwrap();
+    let profiles = [circle(0.0, 9.0, DVec3::Y), circle(t1, 7.4, DVec3::new(t1.cos(), 0.0, -t1.sin()))];
+    let opts = LoftOptions { solid: true, path: Some((path, 5)), ..Default::default() };
+    let before = set_legacy_loft_path_seams(true);
+    let legacy = loft(&profiles, &opts);
+    set_legacy_loft_path_seams(before);
+    assert!(legacy.is_err_and(|e| e.to_string().contains("sections don't match")));
+    let l = loft(&profiles, &opts).unwrap();
+    assert!(l.shape.is_valid() && l.shape.count(ShapeType::Solid) == 1);
+    // (Between the two circles' cylinders over the path between them.)
+    let (len, v) = (r * t1, l.shape.volume().unwrap());
+    assert!(PI * 7.4 * 7.4 * len < v && v < PI * 9.0 * 9.0 * len, "{v}");
+}
+
 /// Two slots far from square to an arc that runs from the tip of the upper one to the tip of the lower (live
 /// c2-loft-paths-guides' Loft 4): a plane square to the arc cuts a carried slot apart, so the sections are the slots as
 /// carried; the loft starts where the path does, the upper slot's face its start cap. Was "sections don't match".

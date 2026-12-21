@@ -114,6 +114,22 @@ impl Drop for LegacyImportAnalytic {
     }
 }
 
+/// A loft along a path whose cut sections cross its single-edge profiles' seam refused, as before, for a studio saved
+/// before ([`crate::partstudio::PartStudio::legacy_loft_path_seams`]) while it regenerates on this thread.
+pub struct LegacyLoftPathSeams(bool);
+
+impl LegacyLoftPathSeams {
+    pub fn set(on: bool) -> Self {
+        Self(noshape_kernel::set_legacy_loft_path_seams(on))
+    }
+}
+
+impl Drop for LegacyLoftPathSeams {
+    fn drop(&mut self) {
+        noshape_kernel::set_legacy_loft_path_seams(self.0);
+    }
+}
+
 /// The kernel's fillets leave a hole's seams on the rims they trim, as before, for a studio saved before
 /// ([`crate::partstudio::PartStudio::legacy_rim_seams`]) while it regenerates on this thread.
 pub struct LegacyRimSeams(bool);

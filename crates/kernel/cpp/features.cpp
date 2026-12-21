@@ -5213,6 +5213,38 @@ static bool ring_sections_built(std::vector<TopoDS_Wire>& wires, TopoDS_Wire spi
 }
 
 static int edge_count(const TopoDS_Wire& w);
+// A closed section's edges joined into one B-spline edge (null where they don't join): a plane across a pipe carried
+// round single-edge profiles cuts its seam too (c2-surf-workshop-pipe's Loft 2: two edges against the circles' one).
+static TopoDS_Wire one_edge_wire(const TopoDS_Wire& w)
+{
+  std::vector<occ::handle<Geom_BSplineCurve>> cs;
+  for (BRepTools_WireExplorer ex(w); ex.More(); ex.Next())
+  {
+    double                  a, b;
+    occ::handle<Geom_Curve> c = BRep_Tool::Curve(ex.Current(), a, b);
+    if (c.IsNull())
+      return TopoDS_Wire();
+    const occ::handle<Geom_TrimmedCurve> trimmed = new Geom_TrimmedCurve(c, a, b);
+    occ::handle<Geom_BSplineCurve>       bs = GeomConvert::CurveToBSplineCurve(trimmed);
+    if (bs.IsNull())
+      return TopoDS_Wire();
+    if (ex.Current().Orientation() == TopAbs_REVERSED)
+      bs->Reverse();
+    cs.push_back(bs);
+  }
+  if (cs.empty())
+    return TopoDS_Wire();
+  GeomConvert_CompCurveToBSplineCurve join(cs[0]);
+  for (size_t i = 1; i < cs.size(); ++i)
+    if (!join.Add(cs[i], 1e-6))
+      return TopoDS_Wire();
+  BRepBuilderAPI_MakeEdge e(join.BSplineCurve());
+  if (!e.IsDone())
+    return TopoDS_Wire();
+  BRepBuilderAPI_MakeWire one(e.Edge());
+  return one.IsDone() && BRep_Tool::IsClosed(one.Wire()) ? one.Wire() : TopoDS_Wire();
+}
+
 static bool path_sections_built(std::vector<TopoDS_Wire>& wires, const TopoDS_Wire& spine, int count, bool& against)
 {
   against = false;
@@ -5326,6 +5358,14 @@ static bool path_sections_built(std::vector<TopoDS_Wire>& wires, const TopoDS_Wi
   TopoDS_Vertex e0, e1;
   TopExp::Vertices(spine, e0, e1);
   const int  edges = edge_count(wires.front());
+  if (edges == 1 && !legacy_loft_path_seams())
+    for (int i = 1; i <= count; ++i)
+      if (!cut[(size_t)i].IsNull() && edge_count(cut[(size_t)i]) > 1)
+      {
+        const TopoDS_Wire one = one_edge_wire(cut[(size_t)i]);
+        if (!one.IsNull())
+          cut[(size_t)i] = one;
+      }
   const bool apart = middle.empty() && std::any_of(cut.begin() + 1, cut.end(), [&](const TopoDS_Wire& w) { return w.IsNull() || edge_count(w) != edges; });
   if (apart && !e0.IsNull() && !e1.IsNull() &&
       ((touches(e0, wires.front()) && touches(e1, wires.back())) || (touches(e1, wires.front()) && touches(e0, wires.back()))))
@@ -5376,10 +5416,11 @@ static bool path_sections(std::vector<TopoDS_Wire>& wires, const TopoDS_Wire& sp
     TopoDS_Shape              spine;
     std::vector<TopoDS_Wire>  in, out;
     int                       count = 0;
-    bool                      ok    = false, against = false;
+    bool                      ok    = false, against = false, legacy = false;
   };
   thread_local Last last;
-  const bool same = last.count == count && last.spine.IsEqual(spine) && last.in.size() == wires.size() &&
+  const bool        legacy = legacy_loft_path_seams();
+  const bool same = last.count == count && last.legacy == legacy && last.spine.IsEqual(spine) && last.in.size() == wires.size() &&
                     std::equal(wires.begin(), wires.end(), last.in.begin(), [](const TopoDS_Wire& a, const TopoDS_Wire& b) { return a.IsEqual(b); });
   if (!same)
   {
@@ -5387,7 +5428,7 @@ static bool path_sections(std::vector<TopoDS_Wire>& wires, const TopoDS_Wire& sp
     std::vector<TopoDS_Wire> out = wires;
     bool                     ag  = false;
     const bool               ok  = path_sections_built(out, spine, count, ag);
-    last                         = Last{spine, wires, out, count, ok, ag};
+    last                         = Last{spine, wires, out, count, ok, ag, legacy};
   }
   if (last.ok)
     wires = last.out;

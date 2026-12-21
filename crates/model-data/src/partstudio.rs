@@ -208,14 +208,15 @@ impl Feature {
 /// refused; 22, a revolve's edges running as live's ([`PartStudio::legacy_revolve_edge_directions`]); 23, a face's
 /// circular edges imprinted on a sketch keeping their pieces of its curves ([`PartStudio::legacy_imprint_arcs`]); 24, a
 /// Fillet leaving its smooth picks among sharp ones out ([`PartStudio::legacy_smooth_picks`]); 25, an import's B-spline
-/// faces within live's tolerance of an analytic surface made that surface ([`PartStudio::legacy_import_analytic`]); 0,
-/// older studios.
+/// faces within live's tolerance of an analytic surface made that surface ([`PartStudio::legacy_import_analytic`]); 26, a
+/// loft along a path whose cut sections cross its single-edge profiles' seam built ([`PartStudio::legacy_loft_path_seams`]);
+/// 0, older studios.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ScopeRule(pub u8);
 
 impl Default for ScopeRule {
     fn default() -> Self {
-        ScopeRule(25)
+        ScopeRule(26)
     }
 }
 
@@ -515,6 +516,10 @@ pub struct PartStudio {
     /// (ScopeRule < 25: only within 1e-7 m): its imports and later features build as they did.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub legacy_import_analytic: bool,
+    /// Saved with a Loft before a loft along a path whose cut sections cross its single-edge profiles' seam was built
+    /// (ScopeRule < 26: refused, "sections don't match"): its lofts and later features build as they did.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub legacy_loft_path_seams: bool,
     /// Rollback bar position: number of features evaluated (None = all).
     #[serde(default)]
     pub rollback: Option<usize>,
@@ -779,6 +784,9 @@ impl PartStudio {
         }
         if self.scope_rule.0 < 25 && self.features.iter().any(|f| f.type_id == "importForeign") {
             self.legacy_import_analytic = true;
+        }
+        if self.scope_rule.0 < 26 && self.features.iter().any(|f| f.type_id == "loft") {
+            self.legacy_loft_path_seams = true;
         }
         self.scope_rule = ScopeRule::default();
     }

@@ -119,6 +119,7 @@ pub(crate) fn brep_thread_settings() -> u32 {
         | (crate::legacy_rim_seams() as u32) << 11
         | (crate::legacy_blend_pairs() as u32) << 12
         | (crate::legacy_import_analytic() as u32) << 13
+        | (crate::legacy_loft_path_seams() as u32) << 14
 }
 
 /// Sets this thread's switches to `s` (a [`brep_thread_settings`] of the thread whose work this one runs); returns
@@ -141,6 +142,7 @@ pub(crate) fn set_brep_thread_settings(s: u32) -> u32 {
     crate::set_legacy_rim_seams(s >> 11 & 1 != 0);
     crate::set_legacy_blend_pairs(s >> 12 & 1 != 0);
     crate::set_legacy_import_analytic(s >> 13 & 1 != 0);
+    crate::set_legacy_loft_path_seams(s >> 14 & 1 != 0);
     before
 }
 
