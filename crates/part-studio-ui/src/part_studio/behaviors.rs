@@ -3822,7 +3822,7 @@ impl PartStudioView {
     /// With the pointer in the pixel of a corner the active field refuses, the field takes the edge through the corner
     /// whose far end is nearest the eye (live2 hm1216-vtx/vtx3/vtx4, Fillet in Trimetric and Isometric: 14 corners, the
     /// front top one its upright, the left top one the x edge; a pixel off, the edge drawn there).
-    fn edge_for_refused_corner(&self, t: &PickTarget, cx: &App) -> Option<PickTarget> {
+    pub(super) fn edge_for_refused_corner(&self, t: &PickTarget, cx: &App) -> Option<PickTarget> {
         let (_, filter, _) = self.edit.as_ref()?.dialog.read(cx).active_filter()?;
         let vp = self.viewport.read(cx);
         let pixel = self.ui.pointer?.floor();

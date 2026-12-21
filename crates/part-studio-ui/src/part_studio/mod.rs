@@ -3320,10 +3320,14 @@ impl PartStudioView {
                     other => other,
                 };
                 let target = target.map(|t| if modifiers.alt { t } else { self.face_field_exact(t, *position, cx) });
+                // A corner the field refuses gives way to the edge through it that the hover lit, on the Origin too (live2
+                // hm1220-userflow1 s116-s120: Fillet in Bottom view, a click on each of three corners adds an edge).
+                let corner_edge = target.as_ref().and_then(|t| self.edge_for_refused_corner(t, cx));
+                let target = corner_edge.clone().or(target);
                 // In a dialog a part's corner at the origin is the shown Origin's (live cs105-front-face s9: "Vertex of
                 // Origin"; ut460-vertex s32: Merge scope takes nothing).
                 let target = match target {
-                    Some(t) if self.edit.is_some() && self.origin_under(&t, *position, cx) => {
+                    Some(t) if corner_edge.is_none() && self.edit.is_some() && self.origin_under(&t, *position, cx) => {
                         Some(scene_builder::PickTarget { reference: Reference::Origin, kind: PickKind::Origin, anchor: Some(glam::DVec3::ZERO) })
                     }
                     t => t,

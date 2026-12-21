@@ -2333,6 +2333,38 @@ fn an_edge_seen_end_on_gives_way_at_its_corner(cx: &mut TestAppContext) {
     assert!(along.is_some_and(|d| d.z.abs() < 0.01), "an edge across the screen, not the upright: got {hover:?} along {along:?}");
 }
 
+/// live2 hm1220-userflow1 s115-s120 (Fillet open, Bottom view): a click on each of three block corners, the first on the
+/// Origin, adds the edge the hover lit there (three items), none taken back out by the one before.
+#[gpui::test]
+fn fillet_clicks_on_three_corners_in_bottom_view_add_the_lit_edges(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "bottom-corners", Some(starts["block"].clone()));
+    wait_until(cx, window, |cx| view.read(cx).display.bodies.iter().any(|b| b.kind == noshape_model::display::BodyKind::Solid) && !view.read(cx).ui_busy());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("fillet", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().map(|e| e.dialog.clone()).expect("the dialog"));
+    cx.update(|cx| view.read(cx).viewport.clone()).update(cx, |vp, cx| {
+        let size = vp.size();
+        vp.camera.set_view(noshape_render::StandardView::Bottom);
+        vp.camera.fit_sphere(glam::DVec3::new(0.020, 0.015, 0.005), 0.040, size.x / size.y);
+        vp.request_frame(cx);
+    });
+    draw(cx, window);
+    let pointer = Pointer::new(cx, window, &view);
+    let mut lit = Vec::new();
+    for at in [[0., 0., 10.], [40., 0., 10.], [40., 30., 10.]] {
+        let corner = cx.update(|cx| view.read(cx).viewport.read(cx).project(glam::DVec3::from_array(at) / 1000.0).unwrap());
+        pointer.move_to(cx, &view, corner);
+        lit.push(cx.update(|cx| view.read(cx).hover.clone()).expect("an edge lit at the corner"));
+        pointer.click(cx, &view, corner);
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        pointer.frames(cx, &view);
+    }
+    assert_eq!(cx.update(|cx| dialog.read(cx).feature.params.query("entities").to_vec()), lit, "Entities to fillet: each corner's lit edge");
+}
+
 /// live2 hm1216-vtx3/vtx4 (Fillet open, Trimetric and Isometric): the pointer in a corner's own pixel lights the edge
 /// through it whose far end is nearest the eye: in Trimetric the left top corner its y edge, in Isometric its x edge.
 #[gpui::test]
