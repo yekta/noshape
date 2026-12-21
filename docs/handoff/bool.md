@@ -2,9 +2,39 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-21 13:45 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-21 16:55 UTC.
 
-## RESUME HERE (12-21 13:45 UTC)
+## RESUME HERE (12-21 16:5x UTC, before a compaction)
+- NOW (lead 16:4x, ahead of S1): WRONG-VOLUME BOOLEAN. (a) USER-FLOW-3 asym fillet's cut, core's OLD setbacks (1.58/0.79):
+  part (6218.997 mm3) cut by tool3 alone (32.688 mm3) -> 6165.904 mm3, valid, 17 f: loses 53.1 > the tool's volume.
+  Our own path DECLINES it ("a non-manifold result"): it is OCCT's cut (rust off, unify off: the same). Dump: ymini2
+  ~/noshape-host/bool-keep/uf3old/{part,tool0-3}.brep (made on branch bool-corecut = core's parked/core-uf3fil with
+  setbacks()' asymmetric arm deleted + my probe). Probe: kernel bool_replay::uf3_cut_probe (NOSHAPE_UF3_CUT=<dir>,
+  NOSHAPE_UF3_SCALE=1000; scripts .uf3c2.sh / .uf3old.sh in bool-twot). (b) lead 16:5x: core's FLIPPED asym fillet:
+  OUR OWN Boolean returned a 'valid' solid with 21 f, 7 OPEN EDGES, volume unchanged. RULE TO BUILD: any open edge or
+  an unchanged-volume cut declines to OCCT (the acceptance check: the general bug); for OCCT's own wrong cut (a): in
+  boolean.rs boolean_once next to wrong_cut(): lost = -props::volume_change(part, result) (exact, changed faces only)
+  > sum of tools' volume (estimates, 5% slack) or < 0 -> the fuzzy retries (1e-6, 1e-5, 5e-5), else an error (a
+  silent wrong volume is worse). Test the CHECK, not the geometry (core's tools may be wrong). T1 + corpus (bool
+  replay, the gate) + gate before queuing. Dump of (b): core writes ymini2 ~/noshape-host/tmp/uf3dump-flip.
+  Section callback (lead's q): brep_occt_sections' failure is a Decline in brep_bridge.rs (both callers in
+  crates/brep/src/boolean.rs 3754/3840 use ?): the direct path never depends on it; core guards the fault.
+- 34128ac8 + bdf2 = 4a258f2ef1 (branch bool-pinch; slabs take the UNJOINED part: 1b21da33/bf37be35 round trip were
+  ok -> error with a9139e410b). ALL CHECKS PASS: direct corpus 0 diffs vs parent (211), round trip 87 cases 0
+  ok->error (34128 83 f 3175.151, bdf2 46151.067, 1b21 57 f, bf37 75 f as main), g++-13 rc 0 (vibe2), Mac kernel
+  shell:: 65 ok, model shell tests ok. GATE RUNNING: unit bool-gate-pinch2, /root/bool-scratch/gate-pinch2.out. On
+  PASS: git -C bool-twot checkout bool-pinch, rebase origin/main, touch -c, land.sh (unit bool-land-pinch), tell the
+  lead. bool-twot is now on branch bool-corecut (core's branch + probe + setbacks edit, uncommitted: never land it).
+- DELETE FACE 2 QUEUED 8aea31ed (gate PASS). When it lands: remove worktree bool-twot-gate (the gate's checkout; the
+  lead calls it bool-clsfix) + ~/agents copies on vibe2/Mac (its gate checkout also serves bool-gate-pinch2: wait).
+- USER-FLOW-3 SHELL PLAN APPROVED (lead 14:2x): S1 (~1.5 d) a free-form face whose offset collapses everywhere is
+  dropped, neighbours' offsets meet; S2 (~2.5-3 d) partial fold trimmed at its self-intersection in the face's slab;
+  S3 (~1 d) early stop. Each gated, corpus changes only on newly built cases. Test on the symmetric 2 mm stand-in
+  (NOSHAPE_UF3_FIL=sym) until core's asym fillet lands: at 2.5 mm the 2 mm fillet faces fold (k 0.499/mm) + the tube;
+  at 1.5 only the tube (1.487). Probe parked/bool-uf3 (fd71d3b6b3).
+- Handoff ho95 LANDED d6d96ae849 (its RESUME below is older).
+
+## EARLIER (12-21 13:45 UTC)
 - LANDED d1dc87525d (exact-2t touch), CLASSIFY 36b65eb3b4. VOLUME BOUNDS CLOSED (3412 and ae90 both inside live's
   massproperties bounds).
 - DELETE FACE 2 (081747a6dc, delete_edge_feature in op_defeature; Mac release 142 -> 44 ms, live 11; parity output as
