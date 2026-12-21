@@ -18,6 +18,9 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   Live (t1=t2): Trim cuts the cross line to (20,0)-(20,20); drags of the cross line (MIDPOINT on (20,0)) and corner (10,20) move nothing;
   arcs Revolve: region click (15,10) preselects JGC but selects NOTHING (ch []), Revolve 1 error (cause unknown; qa treats a mismatch as open question).
   q toggles the selection and the Line tool's construction state (psui told via lead).
+- NEXT 12-21 00:1x: PTCIRC-REFS for skasm (relay 23:13 lead→live2): base seed l24/c383/gen2.py (R = 10° Point sweep). c383/skcons.js gives only
+  constraint name/id (no refs): first write a js reader of the sketch feature's constraint PARAMETERS (localFirst/localSecond, type) from the
+  client feature model (or a same-origin REST features read after Escape), then J() it after every click + hover ids at each click. 2 takes.
 - NOW 12-21 00:0x (resume here). SKFILLET-REACH DONE: queued 4bf1aadcfe (hm1220-skfillet-reach--t1/t2, t1 = t2), relay 00:0x section
   (psui was at 345k, so relay only; lead told). Live lights a line to ~5 px and the corner point to ~8 px along its bisector; a click on a lit corner
   makes an R5 fillet (on Enter); 7-8 px off a line beside a corner lights and makes nothing. Seed lessons: `f` = Zoom to fit (Sketch fillet
