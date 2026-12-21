@@ -558,6 +558,35 @@ fn fillet_radius_change_moves_like_onshape() {
     }
 }
 
+/// Live2 hm1221-userflow2 s85: a step drawn as one chain, its inner corner filleted R5 then R3: the level line coming
+/// into the corner moves up 2 mm (y 10.0508 -> 12.0508), the plumb line going out of it stays at x 15.1451.
+#[test]
+fn fillet_radius_change_moves_the_line_coming_into_the_corner() {
+    let mut sk = Sketch::new();
+    let at = [(0.0, 0.0), (40.2033, 0.0), (40.2033, 10.0508), (15.1451, 10.0508), (15.1451, 25.1959), (0.0, 25.1959)];
+    let pts: Vec<EntityId> = at.iter().map(|&(x, y)| sk.add_point(v(x * 1e-3, y * 1e-3))).collect();
+    let lines: Vec<EntityId> = (0..6).map(|k| sk.add_line_between(pts[k], pts[(k + 1) % 6]).unwrap()).collect();
+    for (k, &l) in lines.iter().enumerate() {
+        let kind = if k % 2 == 0 { ConstraintKind::Horizontal { a: l, b: None } } else { ConstraintKind::Vertical { a: l, b: None } };
+        sk.add_constraint(kind).unwrap();
+    }
+    let res = sk.fillet_corner(pts[3], 0.005).unwrap();
+    let arc = res.created.iter().copied().find(|e| sk.kind(*e) == Some(EntityKind::Arc)).unwrap();
+    assert!(sk.solve().is_solved());
+    let dim = sk.constraints().find(|c| matches!(c.kind, ConstraintKind::Radius { curve, .. } if curve == arc)).unwrap().id;
+    sk.set_dimension_value(dim, 0.003).unwrap();
+    let opts = sk.dimension_edit_options(dim);
+    assert!(sk.solve_with(&opts).is_solved());
+    let ends = |l: EntityId| {
+        let c = sk.curve(l).unwrap();
+        (c.start_point() * 1000.0, c.end_point() * 1000.0)
+    };
+    let (level, plumb) = (ends(lines[2]), ends(lines[3]));
+    assert!(close(level.0.y, 12.0508, 1e-6) && close(level.1.y, 12.0508, 1e-6), "the level line moves up: {level:?}");
+    assert!(close(plumb.0.x, 15.1451, 1e-6) && close(plumb.1.x, 15.1451, 1e-6), "the plumb line stays: {plumb:?}");
+    assert!(close(plumb.1.y, 25.1959, 1e-6), "{plumb:?}");
+}
+
 /// A closed fit spline (last point = first) is periodic: smooth at the seam.
 #[test]
 fn closed_fit_spline_is_smooth_at_the_seam() {

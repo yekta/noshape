@@ -1547,9 +1547,9 @@ impl Sketch {
     ///
     /// A fillet arc's radius (Onshape, qa5 SK5: 30.089 × 22.065 rectangle,
     /// top-right R5 → R3 gives 28.089 × 22.065): the arc keeps its end point
-    /// (counter-clockwise) on the line there, so that line keeps its
-    /// length; the line at the arc's start moves with it, along with points
-    /// on it (the virtual sharp).
+    /// on the line that goes out of the corner, so that line keeps its
+    /// length; the line coming in moves with it (the arc's start's, both
+    /// coming in), along with points on it (the virtual sharp).
     pub fn dimension_edit_options(&self, cid: ConstraintId) -> SolveOptions {
         let mut opts = SolveOptions { allow_collapse: true, constructive: true, ..Default::default() };
         let Some(c) = self.constraint(cid) else { return opts };
@@ -1617,14 +1617,19 @@ impl Sketch {
             .filter(|l| self.kind(*l) == Some(EntityKind::Line))
             .collect();
         let at = |p: EntityId| tangent_lines.iter().copied().find(|l| self.endpoints(*l).is_some_and(|(s, e)| s == p || e == p));
-        let (Some(moved), Some(_kept)) = (at(start), at(end)) else { return opts };
+        let (Some(from_start), Some(from_end)) = (at(start), at(end)) else { return opts };
+        // The one line that comes into the corner (ends there) moves, whichever end of the arc it's on (live2
+        // hm1221-userflow2 s85: a chain's level line into a step's inner corner, R5 -> R3, moves up 2 mm, the plumb one
+        // out of it stays); both coming in (a corner rectangle's, SK5), the one at the arc's start.
+        let comes_in = |l: EntityId| self.endpoints(l).is_some_and(|(_, e)| e == start || e == end);
+        let (moved, kept) = if comes_in(from_end) && !comes_in(from_start) { (from_end, start) } else { (from_start, end) };
         let on_moved = self.constraints().filter_map(|k| match k.kind {
             ConstraintKind::Coincident { a, b } if b == moved && self.kind(a) == Some(EntityKind::Point) => Some(a),
             ConstraintKind::Coincident { a, b } if a == moved && self.kind(b) == Some(EntityKind::Point) => Some(b),
             _ => None,
         });
         opts.light = [curve, moved].into_iter().chain(on_moved).collect();
-        opts.still = vec![end];
+        opts.still = vec![kept];
         opts
     }
 
