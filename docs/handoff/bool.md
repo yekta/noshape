@@ -2,9 +2,9 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-21 00:35 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-21 01:47 UTC.
 
-## RESUME HERE (12-21 00:35 UTC)
+## RESUME HERE (12-21 01:47 UTC)
 - LANDING (lead order): (1) hang5 = shell-hang fix + Split 1 speed, unit bool-land-hang5 (/root/bool-scratch/
   land-hang5.out; clippy precheck at 00:33). Gate rc 1 was gate noise: the 2 "new" OCCT-alone shell differences
   (8b2df1c30cfd75db 6e-9, b5fdaf97d2a64ae4 1e-7 relative volume) have ours byte-identical to main; main's OCCT-alone
@@ -22,9 +22,22 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-21 00:35 UT
 - LIVE ASKED (REQUESTS.md): USERFLOW-SHELL-2T (live's faces/volume at 2.4/2.5/2.6 on USER-FLOW-1's block; ours 2.5:
   26 f) and SHELLFUZZ-AE90-3412 (face tables). The take hm1220-userflow1 shows live built 2.5 (dialog ok 9 s) but
   has no volume.
-- NEXT after the lands: real-document speed from core (12-21, DECISIONS 12-14 Fillet speed is bool's): c2-hunting-knife
-  Fillet 8 145 ms vs live 11; c2-impeller-loft Delete face 2 160 ms vs live 11 (Mac parity 12-20). Then ae90ae,
-  34128ac8 (fuzz) when live2's tables arrive:
+- RULE (lead 12-21 00:5x): before queuing any Shell/Boolean change, run the 211-case shell corpus with the change and
+  its parent (sorted, all but time) + confirm live-refused cases still refuse; never after. (ff388bfa: done after,
+  identical in all 211, 84 refusals both.)
+- NOW (lead: real docs first, then ae90ae / 34128ac8): core's speed items (Mac 12-20): c2-hunting-knife Fillet 8 145 ms
+  vs live 11; c2-impeller-loft Delete face 2 160 vs 11. vibex9 (loaded, ~4x the Mac): Fillet 8 582-600, Delete face 2
+  644-715. NOSHAPE_KERNEL_PROFILE=1 breakdown: Fillet 8 = classify_point 249 ms in 4 calls (solids < 200 faces use
+  OCCT's BRepClass3d_SolidClassifier, geom.cpp classify_point; B-spline handle), op_fillet 240 (blend.scaled 183),
+  face_project_point_near 133 (1311 calls), face_project_point 67, min_distance 60 (callers in core's
+  blend_section.rs). Delete face 2 = op_defeature 619 (OCCT Defeaturing: EF 291, FF 102) + is_valid 91. Knife's other
+  slow ones differ: Chamfer 1 538 (boolean.rust.sections_ahead 159, op_loft 130), Fillet 2 319, Split 4 223
+  (project_along 159 in 7 calls), Extrude 8/9 (props_*_estimate ~100). Worktree bool-speed2 (origin/main 12-21) has
+  X_CLASSIFY_DUMP (geom.cpp: dumps solid + point of classify calls >= 20 ms; never land); .pd.sh builds ops on vibex9
+  and dumps into vibex9 ~/tmp/bool/pf/cd; .pf.sh times the two models (~/tmp/bool/pf/*.out, *-prof.out).
+  NEXT: replay a dumped classify in a kernel probe, make it fast (bbox / own rays for B-spline solids), then the
+  projections; Delete face 2: what it deletes, a direct path vs OCCT Defeaturing.
+- THEN fuzz (live2 face tables asked):
   * ae90ae729ce0a96e: now quadrics 240 ms, 54 f 2501.401 (live 2502.087). Ours = closed shell (no face removed,
     2576.668, 2 shells) minus the opening's r6..r6.1 strip (75.266) exactly; only quadrics builds. The 0.686 is in
     some wall: compare live's face table.
