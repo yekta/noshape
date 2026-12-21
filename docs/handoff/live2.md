@@ -18,11 +18,15 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   Live (t1=t2): Trim cuts the cross line to (20,0)-(20,20); drags of the cross line (MIDPOINT on (20,0)) and corner (10,20) move nothing;
   arcs Revolve: region click (15,10) preselects JGC but selects NOTHING (ch []), Revolve 1 error (cause unknown; qa treats a mismatch as open question).
   q toggles the selection and the Line tool's construction state (psui told via lead).
-- NOW 12-21 01:0x (resume here). PTCIRC-REFS DONE: queued 32e169d0 (hm1221-ptcircref2--t1/t2, t1 = t2), relay 01:00 section (skasm 220k,
-  relay only; lead told). H/V snaps tie to the NEWEST point at a level; 0°/90° to the sketch origin (externalSecond). Readers: l24/c386/refs.js
-  (featureModel.getFeatureMsg().constraints[].parameters localFirst/localSecond) and c386/pre.js (preselection selectionIds; getSketchEntityId is
-  null, so map ids by hovering each point in select mode: JF<c>/KF<cc> = base64 creation counter). NEXT: FILLET-BOX-CLICK for psui (relay 00:35),
-  then USERFLOW-SHELL-2T for bool (REQUESTS 23:25; synthetic block, scratch doc), then SHELLFUZZ-AE90-3412 if still open.
+- NOW 12-21 01:2x (resume here). FILLET-BOX-CLICK for psui running: l24/c387 (gen.py, ana.py, box.js), unit l24-pp-c387b, seeds
+  hm1221-skfillet-boxclick--t1/t2. Live: a corner click only marks it pending; Enter (or a click on empty space) fillets and OPENS the value box
+  (focused, '5 mm' all selected). v1 take (c387/v1-t1.jsonl): a lit-corner click with the box open closes it and starts a new pending corner.
+  Runner 2026-12-21.1: canvas click `rest_ms` + `jump` (one-step move, press after rest_ms; ids_before_press / ids_after_down; backup run.mjs.pre-c387).
+  Then: put.py + land, relay to psui, one line to the lead (also: bool items below done, bool was 230k so REQUESTS only).
+- DONE 12-21 01:0x: USERFLOW-SHELL-2T + SHELLFUZZ-AE90-3412 for bool (REQUESTS ANSWERED; live/bool/shell-fuzz-live/userflow-2t-faces.txt,
+  ae90-faces.txt, 3412-faces.txt, index.md). REST via bin/c388run.mjs (in-page K api on L2, xsrf decoded); L2 was signed out: relogin2.sh 2.
+- DONE 12-21 01:0x: PTCIRC-REFS queued 32e169d0 (relay 01:00). H/V snaps tie to the NEWEST point at a level. Readers l24/c386/refs.js
+  (getFeatureMsg().constraints[].parameters) + pre.js (selectionIds; map by hovering each point in select mode).
 - DONE 12-21 00:0x: SKFILLET-REACH queued 4bf1aadcfe (relay 00:0x). Seed lessons: `f` = Zoom to fit (Sketch fillet = toolbar
   {tool:'Sketch fillet'}); dpx targets need keepTag:true, or no hover ids. Analysis: l24/c385/ana.py.
 - DONE 12-20 15:4x: IMPORT-TOL + threshold (core; core/imptol-1220 + import-analytic index): analytic within ~10 um of the best fit.
