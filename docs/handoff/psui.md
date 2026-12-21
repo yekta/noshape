@@ -52,8 +52,15 @@ USER-FLOW-1 t1 on 7aad403a: 198/231 (uf1/ours2.json, .stderr; compare: copy run_
 run_dbg_psui.py, PAIRDIFF=1 --compare-only --out uf1/cmp2, delete after). Left: (1) Fillet in BOTTOM view s116-131
 (live stays in Bottom: Shift+7 swallowed by the dropdown): edge clicks at [0,0,10] etc. (vertical edges end-on at block
 corners); live adds an item per click (4), ours alternates 0/1/0/1 items; our hover there is a bottom-cap edge
-(Side n x CapStart). Next: reproduce in a GPUI test (block, Bottom view, Fillet, click 4 corners). (2) Shell 2.5 = bool.
+(Side n x CapStart). Cause found: any bottom-edge rule repeats an edge over 4 corners (toggle), live took 4 distinct = the
+uprights seen end on. FIX IN worktree psui-fbv (uncommitted): behaviors.rs edge_for_refused_corner adds end-on edges
+(far end in the corner's pixel) as candidates and ranks them first; test feel_tests::
+a_refused_corner_in_bottom_view_gives_its_upright_seen_end_on; run /root/psui-scratch/t-fbv.log (filters corner,
+hover_matrix). Then commit + land, and replay userflow1 t1 on a psui-sk build with sfr + fbv. (2) Shell 2.5 = bool.
 (3) s178 Slot label dblclick at fixed px (1209,451): likely downstream of (1)/(2) (model differs), recheck after.
+psui-sfr: after t-sfr.log is green, try dropping corner_click's box-takes-the-click rule (lead 00:4x), then build
+psui-sk (sfr + fbv) and replay sk28-fillet-four-corners, hm1220-skfillet-reach t1, userflow1 t1 and the other fillet
+box takes (grep -l fillet tests/ui-parity/*.json); report the counts to the lead.
 SKFILLET-REACH (relay 00:0x): live lights a line to ~5 px and a corner to ~8 px along its bisector.
 LEAD RULES: hand off and end the turn at 200k. For big replay triages write a script that prints only a summary
 (e.g. /root/psui-scratch/stepdiff.py, run_dbg.py PAIRDIFF); never read state JSON whole.
