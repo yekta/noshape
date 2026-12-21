@@ -33,34 +33,29 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-21 17:39 UTC (handed off for compaction; lead resumes)
-HOSTS NOW: vibex9 down (needs the user's reboot): app builds + replays on vibe2 through ~/bin/slot, NO timeout on the wait
-(lead: a timeout only sends you to the queue's end; queue detached: `ssh vibe2 'nohup setsid bash -c "~/bin/slot bash
-<script>" > ~/tmp/psui/<tag>.wait 2>&1 < /dev/null &'`, watch the .wait file); crate tests on ymini. vibe2: ~/agents/psui-uf3
-(release 16:35 = psui-uf3 at 39d6414470), ~/tmp/psui/rp4.sh <tag> <display> <scenario dir> <names> (a probe from its own dir:
-it needs starts.json + live/<name>.json there), rp5.sh (build + p225 probe, done). When vibex9 returns: rm -rf ~/agents/psui-uf2.
-LANDED today: e43aebea15 (s68), bfd57a0fcd (Mirror live defect), 0c2274a15e + fa718db857 (fillet value box: 1.3 R in,
-0.72 R out, follows radius and zoom), fd2ace2364 (run.py @file env), d4e14e86c1 (s111: offset of a default plane 150 mm),
-cabc8c1258 (USER-FLOW-3 s130/s301: runner rests a tool hover live read >= 2.3 s that long), 1d0675de27 (s406-425 fillet 2/1 mm
-seed in both takes; not replayed yet).
-IN FLIGHT (worktree psui-uf3, NOT landed, do not land alone): 39d6414470 runner hovers an edge-on plane on its trace
-(plane_alone_at -> edge_on_plane_point; UI test an_edge_on_plane_is_alone_on_its_trace passes). Probe p225 (vibe2
-~/tmp/psui/p225, USER-FLOW-3 t1 steps 1-225 with it): s42 tooltip fixed, but s43 then sketches on TOP: our pick at Right's
-edge-on trace (Top view, 49 px under the origin) takes Top's fill behind; live takes Right. Cause: render pick_reaching_exact
-ranks equal-priority hits by coverage, Top's fill beats Right's 2 px border line (scene builder.rs ~1113, same id, pick_behind).
-NEXT: make an edge-on plane's trace (its border pixels a line) win over another plane's fill under the pointer, as an edge
-over a face; check the hover/feel suites' plane rows (live plane-behind-1121: a plane's outline lights over Front's face);
-then land 39d6414470 with it. s222/s308/s356 (iso view, Top under Plane 1 (just above it) + Plane 2 (30 mm), all 150 mm):
-our runner still takes Top's row (tooltip "Top") as plane_alone_at/visible_plane_point find Top covered; live picked Top at
-(1361, 567) ~ (74, 40, 0) mm, near Top's +x edge: find why live's Top is clear there (stderr of p225 has UI-SCRIPT lines).
-s309-311 focus = same cause (the row click keeps Entities focused; live's graphics click leaves none).
+## STATE 2026-12-21 18:29 UTC
+HOSTS NOW: vibex9 down (lead handles psui-uf2 there): app builds + replays on vibe2 through ~/bin/slot, NO timeout on the wait
+(queue detached: `ssh vibe2 'nohup setsid bash -c "~/bin/slot bash <script>" > ~/tmp/psui/<tag>.wait 2>&1 < /dev/null &'`,
+watch the .wait file); crate tests on ymini. vibe2: ~/agents/psui-uf3 (src synced at ae125bb), ~/tmp/psui/rp6.sh = release
+build + p360 probe (USER-FLOW-3 t1 steps 1-360, dir ~/tmp/psui/p360s, out ~/tmp/psui/p360), queued 18:4x behind 4 tickets.
+LANDED today: e43aebea15, bfd57a0fcd, 0c2274a15e + fa718db857 (fillet value box), fd2ace2364, d4e14e86c1, cabc8c1258 (tool
+hover rest 2.3 s), 1d0675de27 (fillet 2/1 mm seed).
+QUEUED 203cd513 (psui-uf3, 2 commits): 39d6414470 runner hovers an edge-on plane on its trace + plane pick ranking: scene
+builder `plane_measure` gives each plane (pointer distance from its rectangle, 0 inside; thickness on screen; outline to
+square) through edge_distance_fn; renderer pick_reaching_exact drops a plane hit when another plane is edge-on (thickness
+<= 2 px) in the square (s43: Right's trace over Top), or holds the pointer while it doesn't (s222: 1 px outside Plane 1,
+inside Top -> Top; live: "planes overlapping, the nearer hovers"). Runner plane_alone_at: only an edge-on plane within 8 px
+blocks the spot (was any outline within 15 px). Tests: renderer an_edge_on_planes_trace_wins_over_a_plane_fill; feel
+in_the_top_view_rights_trace_wins_over_tops_fill, between_an_offset_planes_edge_and_tops_the_pointer_takes_top; feel 69,
+hover_matrix 274, plane-named 79, snaps, bspline all pass on ymini.
+NEXT: p360 probe result: s43 Right, s222/s308/s356 hover in the graphics (no "Top" tooltip), s309-311 focus none.
 HANDED: s286/s326/s387 related rows = core (BodyDisplay.modified_by + per-face list, once the lead queues it; then I wire
 related_features in behaviors.rs ~1790). s109 = live's own expand-edge jitter, left (lead agreed). New->Add, Split Keep tools =
 core; s203 = skasm (request SKFILLET-RADIUS-WHICH-MOVES). Relay notes: live2-c153-0750.md (last sections), psui-1221-1108.md.
 RULE (DECISIONS 828ea13846): one replayer per USER-FLOW take posts the step list; claim before fixing; never rerun a take to
 recount (probes of a prefix in their own scenario dir are fine).
-QUEUE: 1. edge-on plane pick (above) + land 39d6414470. 2. s222/s308/s356 + s309-311. 3. related_features once core lands.
-4. USER-FLOW-4's look (hover, glyph, dialog) once live2 records it; its sketch side is skasm's.
+QUEUE: 1. land 203cd513 + p360 probe (above). 2. related_features once core lands.
+3. USER-FLOW-4's look (hover, glyph, dialog) once live2 records it; its sketch side is skasm's.
 CONTEXT: summary scripts only (counts, one line per finding), sed <= 25 lines, never grep the transcript; end the turn at 200k.
 TEST FILTERS: GPUI test modules are part_studio::sketch::ui_tests::<name> (feel, hover_matrix, snaps, sketch_hover, list,
 dialogs...). Test runs: /root/psui-scratch/t-edge.sh pattern (filter by test name only; drop cocoa deprecation lines).
