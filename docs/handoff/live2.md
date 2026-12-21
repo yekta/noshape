@@ -18,20 +18,19 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   Live (t1=t2): Trim cuts the cross line to (20,0)-(20,20); drags of the cross line (MIDPOINT on (20,0)) and corner (10,20) move nothing;
   arcs Revolve: region click (15,10) preselects JGC but selects NOTHING (ch []), Revolve 1 error (cause unknown; qa treats a mismatch as open question).
   q toggles the selection and the Line tool's construction state (psui told via lead).
-- NOW 12-21 14:4x (lead order: FILL-G0-RULE, UF3-FILLET-NUMBERS, LOFT-TIP-ORDER, SKFILLET, USER-FLOW-4). DONE FILL-G0-RULE:
-  live/core/fill-g0-rule-1221/index.md (6 cases OK; rigid-invariant, NOT scale-invariant 0.63 mm/unit, split edges change it; core told,
-  needs nothing more). Tools l24/c397 (build.js REST, 3-point planes, frames from /sketches transformMatrix).
-  RUNNING on L4: unit l24-pp-c398uf = hm1221-uf3fillet (USER-FLOW-3 t1 cut at s437 'Fillet 1', KEEP=1: studio kept in the L4 lane doc
-  060c0461ca301a2c112f155e/w 96663039d748842f7c25efc6; eid in its st.js record). Then waiter bwvslm80u starts unit l24-pp-c398ch =
-  c398/chain.txt: looptip a,b,c1,c2,d (row tooltips of REST-built studios, lane starts 'looptip-*' added to .nstate-uip-4.json; backup
-  c398/nstate-uip-4.bak.json; source studios 'live2 looptip *' in the lane doc: delete after), filrmoves h,w,wh (dims re-placed off the
-  axes: w at (30,46), h at (4,25); the old wh/w lacked the height dim), org, userflow4 t1,t2 (533 steps; stage 5 now a second AB-to-centre
-  distance = real over-define; old t1: no red, DE only became defined).
-  UF3: after c398uf, run `KD=060c.. KW=9666.. KE=<eid> KS=c398/uf3.js node bin/c388nrun.mjs` -> live/core/uf3-fillet-1221/uf3-fillet.json
-  (faces/volume/area per part before/after/flipped, new fillet faces), then delete the kept studio; relay + message core.
-  LOOPTIP: tooltip per out jsonl state.tooltip at shots tip-<k>; write live/core/loft-tip-order-1221/; delete the 5 source studios.
-  SKFILLET: c396/moves.py <names> -> moves.json (none valid: BL bottom+right, BR right, TR right, TL top moved). Then skasm+psui.
-  USER-FLOW-4 then: t1 = t2, c394/colour.py, put.json, land, behaviours.md, relay skasm+psui, 1 line lead.
+- NOW 12-21 15:2x. DONE today (core told, relay live2-c153-0750.md): FILL-G0-RULE live/core/fill-g0-rule-1221 (tools l24/c397);
+  UF3-FILLET-NUMBERS live/core/uf3-fillet-1221 (Part 2 17->21 faces, 6219.2265->6206.3098 mm3; massproperties ignores rollbackBarIndex:
+  suppress instead; tools c398/uf3*.js); LOFT-TIP-ORDER live/core/loft-tip-order-1221 (order kept within one query list, reversed across
+  params/array items; loft 3,1,2 self-intersects). Studios + dumps deleted; lane starts back to 60.
+  RUNNING on L4: unit l24-pp-c398ch (c398/chain.txt): filrmoves h, w, wh (dims re-placed: w (30,46), h (4,25)), org, then userflow4 t1, t2
+  (533 steps, stage 5 = second AB-to-centre distance). Waiter bfx09r23i (dies at compaction: check run.log for 'filrmoves-org L4').
+  SKFILLET next: `python3 l24/c396/moves.py hm1221-filrmoves-none ..-h ..-w ..-wh ..-org` -> c396/moves.json (check each run's cons has
+  the intended LENGTH dims first); none (valid): retyping R5->3 moved BL bottom+right, BR right, TR right, TL top. Compare with skasm's
+  H1-H4 (lead-scratch/relay/skasm-1221-1253.md); write live/sketch/skfillet-radius-moves.json, mark REQUESTS answered, relay + message
+  skasm and psui; land takes optional (put.json + land.sh).
+  USER-FLOW-4 then: t1 ok + s5 colours red? (c394/colour.py <name>), t1 = t2, c394 put.json (Live text), land, behaviours.md 'USER-FLOW-4',
+  relay skasm+psui, 1 line lead. Then delete dumps by exact list. Older REQUESTS to recheck before "queue empty": skasm 12-12
+  tx161-copy-paste, core 12-18 c2-impeller-loft, psui 12-18 moved face's own menu.
 - DONE 12-21 08:50: USER-FLOW-3 queued f0cce6e03d (hm1221-userflow3--t1/t2, t1 = t2, 482 steps; behaviours.md 'USER-FLOW-3'; relay 08:50;
   core + lead messaged, bool/skasm via relay). gen l24/c390/gen.py `[n] [name]`. Lessons: Boolean Keep tools is remembered across Booleans
   (use {checkbox,set}); Loft/Extrude flip New->Add (click New after picks); Split renames parts by list order; hide via face rclick 'Hide Part'.
