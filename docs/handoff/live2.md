@@ -22,9 +22,11 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   (main 5acec892), HOOKPICK first set -> live/sketch/hookpick.json (c400/build.py, anae.py): of two Points in reach after a jump the rightmost
   wins (from above and the upper left only), first lit holds on a walk. PROVISIONAL: skasm holds 9fa78e2311 until hookpick-f is in.
   1. EXT-AHEAD: DONE, psui told, shots in live/sketch/ext-ahead/ (kept), dumps deleted.
-  ON L4, runs by itself: unit l24-pp-c400g (c400/qall.txt), in this order: LEVELPAR x15, probes, ptczoom-a, -b.
-  2. HOOKPICK + HOOKPICK-TIE DONE, FINAL (live/sketch/hookpick.json; skasm + lead told): neither lit before the jump = rightmost, same x = upper;
-     a Point already lit (also by alignment) keeps it. One view only: screen-right vs sketch +x not separated.
+  ON L4, runs by itself: unit l24-pp-c400h (c400/qall2.txt), in this order: LEVELPAR x15, probes, ptczoom-a, -b.
+  2. HOOKPICK (live/sketch/hookpick.json): normal view FINAL: neither lit before the jump = rightmost, same x = upper; a lit Point keeps it.
+     Turned 180 deg (take h, c400/genh.py, anah.py): 12/12 swapped. Order by sketch x/y, or the reach box turning? hookpick-i (geni.py) decides,
+     right after LEVELPAR (swap2.sh starts unit l24-pp-c400i: i, probes, ptczoom-a/-b). Then add h + i to hookpick.json, tell lead + skasm.
+     After SPLHANDLE-PLUMB and the flipped check: PTCIRCLE-LEVEL (skasm, REQUESTS 21:19).
   3. LEVELPAR (skasm, REQUESTS 20:59 text; c402/gen.py, q.txt, 15 takes a..aj) -> live/sketch/levelpar.json: per case the new line's
      constraints, lit ids at each hover, id -> first line (from the id-ref hovers AFTER the new line). gs/hs (off the Origin) are the real g/h.
   4. Probes hm1221-ptczoom-probe, hm1221-splplumb-probe (c401/probe.py, lib.py): camera per 6 wheel steps + exact geometry.
