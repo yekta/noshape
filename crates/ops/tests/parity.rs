@@ -3400,6 +3400,43 @@ fn a_missing_external_reference_warns_as_live() {
     assert!(!s.problems.iter().any(|p| p.contains("external geometry")), "{:?}", s.problems);
 }
 
+/// A query text's qContainsPoint over a sketch's vertices at a point no vertex lies on (c2-cov2-isocline-query-tag's
+/// Tag 1: its alignment point at the profile's middle) finds nothing, as live's: not the part's nearest corner, which
+/// made the Tag's check fail ("Custom alignment points must be in the selected profile sketch.").
+#[test]
+fn a_vertex_query_at_a_point_no_vertex_lies_on_finds_nothing() {
+    let (mut features, _, mut refs) = block_model();
+    let line = |id: &str, (x0, y0): (f64, f64), (x1, y1): (f64, f64)| {
+        let l = ((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0)).sqrt();
+        json!({ "btType": "BTMSketchCurveSegment-155", "entityId": id, "isConstruction": false, "startParam": 0.0, "endParam": l,
+            "geometry": { "btType": "BTCurveGeometryLine-117", "pntX": x0, "pntY": y0, "dirX": (x1 - x0) / l, "dirY": (y1 - y0) / l } })
+    };
+    let mut profile = features["features"][0].clone();
+    profile["featureId"] = json!("FS2");
+    profile["name"] = json!("Profile");
+    profile["entities"] = json!([line("p0", (0.1, 0.0), (0.12, 0.0)), line("p1", (0.12, 0.0), (0.12, 0.01)), line("p2", (0.12, 0.01), (0.1, 0.01)), line("p3", (0.1, 0.01), (0.1, 0.0))]);
+    profile["constraints"] = json!([]);
+    let tag = json!({ "btType": "BTMFeature-134", "featureType": "tag", "featureId": "FT1", "name": "Tag 1", "parameters": [
+        { "btType": "BTMParameterEnum-145", "parameterId": "tagPurpose", "enumName": "TagPurpose", "value": "FRAME" },
+        { "btType": "BTMParameterFeatureList-1749", "parameterId": "sketch", "featureIds": ["FS2"] },
+        { "btType": "BTMParameterQueryList-148", "parameterId": "alignmentPoints", "queries": [{ "btType": "BTMIndividualQuery-138", "deterministicIds": [],
+            "queryString": "query=qContainsPoint(qCreatedBy(makeId(\"FS2\"), EntityType.VERTEX), vector(110,5,0) * millimeter);" }] },
+        { "btType": "BTMParameterString-149", "parameterId": "standard", "value": "Custom" },
+        { "btType": "BTMParameterString-149", "parameterId": "description", "value": "20 x 10 bar" },
+        { "btType": "BTMParameterBoolean-144", "parameterId": "showDefaultAlignmentPoints", "value": true }] });
+    features["features"].as_array_mut().unwrap().extend([profile, tag]);
+    refs.push('\n');
+    refs.push_str(&json!({ "index": 3, "id": "JDC", "kind": "PLANE", "point": [0.0, 0.0, 0.0], "normal": [0.0, 0.0, 1.0] }).to_string());
+    let mut ctx = Ctx::new();
+    let mut t = Translator::open(&mut ctx, &scratch("vertex-query-nothing.noshape"), &features, parse_refs(&refs)).unwrap();
+    for k in 0..4 {
+        let s = t.step(k);
+        assert_eq!(s.status.as_deref(), Some("Ok"), "{}: {:?} {:?}", s.name, s.message, s.problems);
+    }
+    let s = t.step(4);
+    assert_eq!(s.status.as_deref(), Some("Ok"), "{:?} {:?}", s.message, s.problems);
+}
+
 /// A Concentric of a circle's centre to model geometry live no longer finds (asm-hand-drill-pinslot 7ed710's Sketch 7):
 /// the centre points at nothing, so the sketch warns as live's.
 #[test]

@@ -3303,6 +3303,16 @@ impl<'a> Translator<'a> {
                 return self.by_geometry(k, &key.1).map(|e| vec![e]);
             }
             let kind = ["EDGE", "FACE", "VERTEX"].into_iter().find(|k| rest.contains(&format!("EntityType.{k}"))).unwrap_or("EDGE");
+            // A vertex holds the point only where it lies: none of ours there is none, as live's query finds none
+            // (c2-cov2-isocline-query-tag's Tag 1: its alignment point at the profile's middle, not the nearest corner).
+            if kind == "VERTEX" && c.len() == 3 {
+                let p = [c[0] * scale, c[1] * scale, c[2] * scale];
+                let r = self.call("query_entities", json!({ "kind": "vertices", "at": [mm(p)] }))?;
+                let u = per_unit(&r["units"]);
+                let at_p = |v: &&Value| v["position"].as_array().is_some_and(|q| (0..3).all(|i| (q[i].as_f64().unwrap_or(f64::NAN) * u - p[i]).abs() < 1e-6));
+                let ours = r["vertices"].as_array().and_then(|a| a.first()).filter(at_p).and_then(|v| v["id"].as_str()).map(str::to_string);
+                return Ok(ours.or_else(|| self.sketch_point_at(p)).or_else(|| self.sketch_copy_point_at(p)).into_iter().collect());
+            }
             if c.len() == 3 {
                 // Of a sketch's edges (qCreatedBy(makeId("F…"), EntityType.EDGE)): that sketch's curve there (c2-opt-sweep-twist-scale's
                 // paths, sketch lines on no part).
