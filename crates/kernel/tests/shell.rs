@@ -1014,6 +1014,57 @@ fn a_sunk_boss_keeps_its_wall_as_live() {
     assert_eq!(r.solids()[0].count(ShapeType::Shell), 3);
 }
 
+/// Fuzz shell 34128ac8 as its STEP imports (live 12-20, shell-fuzz-live: 83 faces, 3174.773 mm³): a 2.855 mm² plane
+/// strip whose outer loop touches the r 6 bore's at two points comes in as two faces meeting only there (core's import,
+/// as live's), and the bore's B-spline neighbour periodic. Shelled 0.1 mm inward without its slope: the walls are built
+/// on the strip as one face, its two pieces kept, live's 83 faces (it failed after 35 s).
+#[test]
+fn a_plane_split_where_its_loops_touch_keeps_its_pieces_when_shelled() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell");
+    let imp = read_step(&dir.join("corpus-3412-input.step"), LengthUnit::Meter).unwrap();
+    let s = imp[0].shape.solids()[0].clone();
+    assert_eq!(s.faces().len(), 42);
+    let rm: Vec<Shape> = s
+        .faces()
+        .into_iter()
+        .filter(|f| (f.centroid().unwrap() * 1e3 - DVec3::new(34.378, 38.0435, 17.8704)).length() < 1e-2 && (f.area().unwrap() * 1e6 - 222.2683).abs() < 1e-3)
+        .collect();
+    assert_eq!(rm.len(), 1);
+    let r = shell_solid(&s, &rm, 0.1e-3, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
+    assert!(r.is_valid());
+    assert_eq!(r.count(ShapeType::Face), 83);
+    assert!((vol(&r) * 1e9 - 3174.773).abs() < 0.5, "{} mm³", vol(&r) * 1e9);
+    let halves = r.faces().iter().filter(|f| (f.area().unwrap() * 1e6 - 1.4275).abs() < 1e-3).count();
+    assert_eq!(halves, 2);
+}
+
+/// Shell corpus case bdf2d677 (faces 5 and 9 removed, 8 mm inward) as its STEP imports: the slabs' fuse widens a vertex
+/// to 0.073 mm, and with it put back to the STEP's tighter tolerance the common came back empty. Built as the case
+/// itself is: 46151.070 mm³, 23 faces.
+#[test]
+fn a_shell_whose_slab_fuse_widens_a_vertex_builds_after_a_step_round_trip() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell");
+    let s = read_brep(&dir.join("corpus-bdf2-input.brep")).unwrap();
+    set_working_scale(1000.0).unwrap();
+    let step = std::env::temp_dir().join(format!("bdf2-rt-{}-{:?}.step", std::process::id(), std::thread::current().id()));
+    write_step_shapes(&step, std::slice::from_ref(&s), LengthUnit::Meter).unwrap();
+    let imp = read_step(&step, LengthUnit::Meter);
+    let _ = std::fs::remove_file(&step);
+    let solid = imp.unwrap()[0].shape.solids()[0].clone();
+    let all = solid.faces();
+    let rm: Vec<Shape> = [5, 9]
+        .iter()
+        .map(|&i| {
+            let c = s.faces()[i].centroid().unwrap();
+            all.iter().min_by(|a, b| (a.centroid().unwrap() - c).length().total_cmp(&(b.centroid().unwrap() - c).length())).unwrap().clone()
+        })
+        .collect();
+    let r = shell_solid(&solid, &rm, 0.008, ShellSide::Inside, ShellMethod::Auto).expect("the shell").shape;
+    assert!(r.is_valid());
+    assert_eq!(r.count(ShapeType::Face), 23);
+    assert!((vol(&r) * 1e9 - 46151.07).abs() < 0.05, "{} mm³", vol(&r) * 1e9);
+}
+
 /// Fuzz shell f815832c (live 12-10, shell-gate-1210): a block's R6 hole, removed, runs out through a 45° slope and the
 /// floor below it, shelled 0.5 mm inward. The slope's wall reaches the hole's own cylinder: live's 16 faces, the hole's
 /// band one face of 25.282 mm² (its exact area; it was 7 faces, the slope's slab leaning off the hole, 0.64 mm³ short),
@@ -2367,4 +2418,57 @@ fn a_fuzz_shell_with_a_partly_vanishing_step_ring_builds_directly() {
     assert_eq!(last_shell_path(), "quadrics");
     assert!(r.is_valid());
     assert!((vol(&r) * 1e9 - 3174.773).abs() < 2e-4 * 3174.773, "{} mm³", vol(&r) * 1e9);
+}
+
+/// Probe: corpus cases (NOSHAPE_STEP_SHELL = a case's path without `.brep`, or a directory of them) written as STEP and
+/// read back as an import is (its faces as the import makes them), shelled with the faces nearest the removed ones'
+/// centroids; where the import's faces differ or the shell fails, the case as it is too.
+#[test]
+#[ignore = "T2 probe: NOSHAPE_STEP_SHELL"]
+fn step_round_trip_shell_probe() {
+    let Ok(case) = std::env::var("NOSHAPE_STEP_SHELL") else { return };
+    let mut cases = vec![case.clone()];
+    if std::path::Path::new(&case).is_dir() {
+        cases = std::fs::read_dir(&case).unwrap().filter_map(|e| e.ok()).map(|e| e.path().to_string_lossy().to_string()).filter(|p| p.ends_with(".brep")).map(|p| p.trim_end_matches(".brep").to_string()).collect();
+        cases.sort();
+    }
+    let scratch = std::env::var("NOSHAPE_STEP_SCRATCH").unwrap_or_else(|_| std::env::temp_dir().to_string_lossy().to_string());
+    set_working_scale(1000.0).unwrap();
+    for c in cases {
+        let name = c.rsplit('/').next().unwrap_or("").to_string();
+        let Ok(s) = read_brep(std::path::Path::new(&format!("{c}.brep"))) else { continue };
+        let Ok(txt) = std::fs::read_to_string(format!("{c}.txt")) else { continue };
+        let faces: Vec<usize> = txt.lines().filter_map(|l| l.strip_prefix("face ")).filter_map(|v| v.parse().ok()).collect();
+        let Some(t) = txt.split("thickness ").nth(1).and_then(|r| r.split(' ').next()).and_then(|v| v.parse::<f64>().ok()) else { continue };
+        let side = if txt.contains("outward 1") { ShellSide::Outside } else { ShellSide::Inside };
+        let step = format!("{scratch}/{name}.rt.step");
+        if write_step_shapes(std::path::Path::new(&step), std::slice::from_ref(&s), LengthUnit::Meter).is_err() {
+            eprintln!("case {name} step-write-failed");
+            continue;
+        }
+        let imp = read_step(std::path::Path::new(&step), LengthUnit::Meter);
+        let _ = std::fs::remove_file(&step);
+        let Some(solid) = imp.ok().and_then(|i| i.into_iter().next()).map(|i| i.shape.solids().into_iter().next().unwrap_or(i.shape)) else {
+            eprintln!("case {name} import-failed");
+            continue;
+        };
+        let all = solid.faces();
+        let removed: Vec<Shape> = faces
+            .iter()
+            .filter_map(|&i| s.faces().get(i).and_then(|f| f.centroid().ok()))
+            .filter_map(|c| all.iter().min_by(|a, b| (a.centroid().map(|p| (p - c).length()).unwrap_or(1e9)).total_cmp(&b.centroid().map(|p| (p - c).length()).unwrap_or(1e9))).cloned())
+            .collect();
+        let t0 = std::time::Instant::now();
+        let r = shell_solid(&solid, &removed, t, side, ShellMethod::Auto);
+        let rt = format!("{:.0} ms {} {:.6} {}", t0.elapsed().as_secs_f64() * 1e3, if r.is_ok() { "ok" } else { "failed" }, r.as_ref().map(|r| vol(&r.shape) * 1e9).unwrap_or(0.0), r.as_ref().map(|r| r.shape.faces().len()).unwrap_or(0));
+        let n0 = s.faces().len();
+        let mut direct = String::new();
+        if all.len() != n0 || r.is_err() {
+            let orig: Vec<Shape> = faces.iter().filter_map(|&i| s.faces().get(i).cloned()).collect();
+            let t1 = std::time::Instant::now();
+            let d = shell_solid(&s, &orig, t, side, ShellMethod::Auto);
+            direct = format!(" | direct {:.0} ms {} {:.6} {}", t1.elapsed().as_secs_f64() * 1e3, if d.is_ok() { "ok" } else { "failed" }, d.as_ref().map(|r| vol(&r.shape) * 1e9).unwrap_or(0.0), d.as_ref().map(|r| r.shape.faces().len()).unwrap_or(0));
+        }
+        eprintln!("case {name} faces {n0} -> {} rt {rt}{direct}", all.len());
+    }
 }

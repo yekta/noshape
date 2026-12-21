@@ -80,6 +80,7 @@
 #include <BRepLProp_SLProps.hxx>
 #include <BRepLib.hxx>
 #include <ShapeAnalysis_Edge.hxx>
+#include <ShapeBuild_Edge.hxx>
 #include <ShapeFix_ShapeTolerance.hxx>
 #include <BRepOffset_MakeSimpleOffset.hxx>
 #include <BRepTools_Modifier.hxx>
@@ -119,6 +120,7 @@
 #include <BRepTools.hxx>
 #include <BRepTools_WireExplorer.hxx>
 #include <BRep_TEdge.hxx>
+#include <BRep_TFace.hxx>
 #include <BRep_TVertex.hxx>
 #include <BRep_Tool.hxx>
 #include <Bnd_Box.hxx>
@@ -6182,7 +6184,18 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       // tighter than the wall (there the offset would fold).
       q.general = true;
       q.base    = BRep_Tool::Surface(f);
-      q.sas     = new ShapeAnalysis_Surface(q.base);
+      // (A periodic B-spline as the closed one it is over its period, its parameters kept: an import makes the
+      // STEP's closed surface periodic (34128ac8's round trip), and its seam's offset then ran 19.8 mm off.)
+      if (auto bs = occ::down_cast<Geom_BSplineSurface>(q.base); !bs.IsNull() && (bs->IsUPeriodic() || bs->IsVPeriodic()))
+      {
+        occ::handle<Geom_BSplineSurface> np = occ::down_cast<Geom_BSplineSurface>(bs->Copy());
+        if (np->IsUPeriodic())
+          np->SetUNotPeriodic();
+        if (np->IsVPeriodic())
+          np->SetVNotPeriodic();
+        q.base = np;
+      }
+      q.sas = new ShapeAnalysis_Surface(q.base);
       if (!kept[(size_t)i])
       {
         q.off = q.base;
@@ -7505,7 +7518,18 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       run_corners.push_back(i);
     }
     else
+    {
+      if (dbg)
+      {
+        std::fprintf(stderr, "quadrics: vertex %d at %.4f %.4f %.4f mm: %zu faces, %zu edges:", i, V.X() * 1e3, V.Y() * 1e3, V.Z() * 1e3, fs.size(), es.size());
+        for (const int e : es)
+          std::fprintf(stderr, " e%d(t%d s%d g%d)", e, (int)tangent[(size_t)e], (int)seam[(size_t)e], (int)group[(size_t)e]);
+        for (const int g : fs)
+          std::fprintf(stderr, " f%d(%d k%d)", g, (int)sf[(size_t)g].kind, (int)kept[(size_t)g]);
+        std::fprintf(stderr, "\n");
+      }
       return no("a vertex not of three faces (or a seam and one)");
+    }
     if ((x - V.XYZ()).Modulus() > 1e3 * thickness + 1e3 * tol) // (a narrow corner moves t / sin(half its angle))
     {
       if (dbg)
@@ -10726,7 +10750,15 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
           const occ::handle<Geom2d_Curve> pc = BRep_Tool::CurveOnSurface(made[k].e, Ff, n0, n1);
           if (pc.IsNull())
             return fail("a new edge without its curve on its face");
-          for (const gp_Vec2d& by : {gp_Vec2d(0, 0), side})
+          // (Also a period over: a new edge's curve on a face whose seam runs the other way round (34128ac8's bore,
+          // reversed in an import) lies there.)
+          const occ::handle<Geom_Surface> fs = BRep_Tool::Surface(Ff);
+          const double per = in_u ? (fs->IsUPeriodic() ? fs->UPeriod() : 0.0) : (fs->IsVPeriodic() ? fs->VPeriod() : 0.0);
+          const gp_Vec2d step = in_u ? gp_Vec2d(per, 0) : gp_Vec2d(0, per);
+          std::vector<gp_Vec2d> bys{gp_Vec2d(0, 0), side};
+          if (per > 0)
+            bys.insert(bys.end(), {step, step.Reversed(), side + step, side - step});
+          for (const gp_Vec2d& by : bys)
           {
             const occ::handle<Geom2d_Curve> ln(new Geom2d_Line(pa.Translated(by), in_u ? gp_Dir2d(0, 1) : gp_Dir2d(1, 0)));
             Geom2dAPI_InterCurveCurve ic(new Geom2d_TrimmedCurve(pc, n0, n1), new Geom2d_TrimmedCurve(ln, -1e6, 1e6), 1e-9);
@@ -14162,6 +14194,8 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       std::fprintf(stderr, "slabs: OCCT's Boolean failed: our Boolean's result kept\n");
     return true;
   };
+  // (The union's tolerances before a widened vertex was put back: restored where the common needs them.)
+  std::vector<std::pair<TopoDS_Shape, double>> put_back;
   for (const QuickWhich which : {QuickWhich::Either, QuickWhich::Occt})
   {
     if (!pocket && tools.Extent() == 1)
@@ -14379,17 +14413,30 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       double slabs_tol = 0;
       for (const TopoDS_Shape& x : tools)
         slabs_tol = std::max(slabs_tol, widest(x));
-      if (widest(union_) > 10 * slabs_tol)
+      const double wide = widest(union_);
+      if (wide > 10 * slabs_tol)
       {
         ShapeIMap part;
         TopExp::MapShapes(solid, TopAbs_VERTEX, part);
         bool shared = false;
         for (TopExp_Explorer v(union_, TopAbs_VERTEX); v.More() && !shared; v.Next())
           shared = part.Contains(v.Current());
+        // (Its tolerances kept: where the common then comes back empty, they go back (bdf2d677 on its STEP's tighter
+        // tolerances: a vertex the fuse widened to 0.073 mm, put back to 1.4e-4 mm, and the common was empty).)
         if (!shared)
+        {
+          put_back.clear();
+          for (const TopAbs_ShapeEnum k : {TopAbs_VERTEX, TopAbs_EDGE, TopAbs_FACE})
+          {
+            ShapeIMap m;
+            TopExp::MapShapes(union_, k, m);
+            for (int j = 1; j <= m.Extent(); ++j)
+              put_back.emplace_back(m(j), k == TopAbs_VERTEX ? BRep_Tool::Tolerance(TopoDS::Vertex(m(j))) : k == TopAbs_EDGE ? BRep_Tool::Tolerance(TopoDS::Edge(m(j))) : BRep_Tool::Tolerance(TopoDS::Face(m(j))));
+          }
           BRepLib::UpdateTolerances(union_, true);
+        }
         if (dbg)
-          std::fprintf(stderr, "slabs: the fuse widened a vertex: %s\n", shared ? "shared, kept" : "put back");
+          std::fprintf(stderr, "slabs: the fuse widened a vertex (%g mm, the slabs' %g): %s\n", wide * 1e3, slabs_tol * 1e3, shared ? "shared, kept" : "put back");
       }
     }
     lap("fuse");
@@ -14414,6 +14461,25 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       }
       r = co_out;
       hb = co_hist;
+      if (!put_back.empty() && !(volume_of(r) > 0 && valid_solid(r)))
+      {
+        for (const auto& [x, tl] : put_back)
+          if (x.ShapeType() == TopAbs_VERTEX)
+            occ::down_cast<BRep_TVertex>(x.TShape())->Tolerance(tl);
+          else if (x.ShapeType() == TopAbs_EDGE)
+            occ::down_cast<BRep_TEdge>(x.TShape())->Tolerance(tl);
+          else
+            occ::down_cast<BRep_TFace>(x.TShape())->Tolerance(tl);
+        put_back.clear();
+        const bool again = quick_boolean(2, a1, a2, bop_parallel(), co_out, co_hist, false, which);
+        if (dbg)
+          std::fprintf(stderr, "slabs: the common empty on the put-back union; on the fuse's tolerances: %s\n", again ? "done" : "failed");
+        if (again)
+        {
+          r  = co_out;
+          hb = co_hist;
+        }
+      }
     }
     else if (!pocket)
     {
@@ -14914,6 +14980,286 @@ static TopoDS_Shape without_internal(const TopoDS_Shape& s, HHist& hist)
   return out;
 }
 
+// Faces on one plane meeting only at vertices where their loops touch (an import's pieces of one face whose outer loop
+// touches a hole's at a point: 34128ac8's 2.855 mm2 strip, two faces in live's and core's import): the walls built on
+// the face they were, its touching loops apart (the outer one on a vertex of its own there), and the pieces put back on
+// the result (pinches_back). `faces`: each face changed for the walls, and what it was (the pieces, a compound).
+struct Pinches
+{
+  std::vector<std::pair<TopoDS_Shape, TopoDS_Shape>> faces;
+};
+
+static TopoDS_Shape joined_pinches(const TopoDS_Shape& s, const std::vector<TopoDS_Shape>& removed, HHist& hist, Pinches& out)
+{
+  ShapeAncMap v2f, e2f;
+  TopExp::MapShapesAndUniqueAncestors(s, TopAbs_VERTEX, TopAbs_FACE, v2f);
+  TopExp::MapShapesAndUniqueAncestors(s, TopAbs_EDGE, TopAbs_FACE, e2f);
+  ShapeIMap faces;
+  TopExp::MapShapes(s, TopAbs_FACE, faces);
+  std::vector<int> up((size_t)faces.Extent() + 1);
+  for (size_t i = 0; i < up.size(); ++i)
+    up[i] = (int)i;
+  auto root = [&](int i) {
+    while (up[(size_t)i] != i)
+      i = up[(size_t)i] = up[(size_t)up[(size_t)i]];
+    return i;
+  };
+  auto plane_of = [&](const TopoDS_Shape& f, gp_Pln& pl) {
+    BRepAdaptor_Surface a(TopoDS::Face(f), false);
+    if (a.GetType() != GeomAbs_Plane)
+      return false;
+    pl = a.Plane();
+    return true;
+  };
+  auto ends = [](const TopoDS_Shape& e, TopoDS_Vertex& a, TopoDS_Vertex& b) { TopExp::Vertices(TopoDS::Edge(e.Oriented(TopAbs_FORWARD)), a, b); };
+  auto edges_at = [&](const TopoDS_Shape& f, const TopoDS_Shape& v) {
+    std::vector<TopoDS_Shape> r;
+    for (TopExp_Explorer x(f, TopAbs_EDGE); x.More(); x.Next())
+    {
+      TopoDS_Vertex a, b;
+      ends(x.Current(), a, b);
+      if ((a.IsSame(v) || b.IsSame(v)) && std::none_of(r.begin(), r.end(), [&](const TopoDS_Shape& y) { return y.IsSame(x.Current()); }))
+        r.push_back(x.Current());
+    }
+    return r;
+  };
+  auto across = [&](const TopoDS_Shape& e, const TopoDS_Shape& f) {
+    for (ShapeList::Iterator it(e2f.FindFromKey(e)); it.More(); it.Next())
+      if (!it.Value().IsSame(f))
+        return it.Value();
+    return TopoDS_Shape();
+  };
+  auto seam_at = [&](const TopoDS_Shape& f, const TopoDS_Shape& v) {
+    for (const TopoDS_Shape& e : edges_at(f, v))
+      if (BRep_Tool::IsClosed(TopoDS::Edge(e), TopoDS::Face(f)))
+        return true;
+    return false;
+  };
+  auto is_removed = [&](const TopoDS_Shape& f) { return std::any_of(removed.begin(), removed.end(), [&](const TopoDS_Shape& r) { return r.IsSame(f); }); };
+  // Each pinch: its vertex, and the two edges (one of each face) that go to a vertex of their own.
+  struct Pinch
+  {
+    TopoDS_Shape v, a, b;
+  };
+  std::vector<Pinch> pinches;
+  for (int iv = 1; iv <= v2f.Extent(); ++iv)
+  {
+    const TopoDS_Shape&       V = v2f.FindKey(iv);
+    std::vector<TopoDS_Shape> planes;
+    for (ShapeList::Iterator it(v2f(iv)); it.More(); it.Next())
+    {
+      gp_Pln pl;
+      if (plane_of(it.Value(), pl) && !is_removed(it.Value()))
+        planes.push_back(it.Value());
+    }
+    for (size_t i = 0; i < planes.size(); ++i)
+      for (size_t j = i + 1; j < planes.size(); ++j)
+      {
+        const TopoDS_Shape &fa = planes[i], &fb = planes[j];
+        gp_Pln              pa, pb;
+        plane_of(fa, pa);
+        plane_of(fb, pb);
+        const double tol = std::max({BRep_Tool::Tolerance(TopoDS::Face(fa)), BRep_Tool::Tolerance(TopoDS::Face(fb)), 1e-7});
+        if (fa.Orientation() != fb.Orientation() || pa.Axis().Direction().Dot(pb.Axis().Direction()) < 1 - 1e-12 || pa.Distance(pb.Location()) > tol)
+          continue;
+        const std::vector<TopoDS_Shape> ea = edges_at(fa, V), eb = edges_at(fb, V);
+        if (ea.size() != 2 || eb.size() != 2)
+          continue;
+        bool shared = false;
+        for (TopExp_Explorer x(fa, TopAbs_EDGE); x.More() && !shared; x.Next())
+          for (TopExp_Explorer y(fb, TopAbs_EDGE); y.More() && !shared; y.Next())
+            shared = x.Current().IsSame(y.Current());
+        if (shared)
+          continue;
+        // (The loops' touch: each neighbour there has an edge with both faces.)
+        TopoDS_Shape na[2] = {across(ea[0], fa), across(ea[1], fa)}, nb[2] = {across(eb[0], fb), across(eb[1], fb)};
+        if (na[0].IsNull() || na[1].IsNull() || nb[0].IsNull() || nb[1].IsNull() || na[0].IsSame(na[1]))
+          continue;
+        const int m = nb[0].IsSame(na[0]) && nb[1].IsSame(na[1]) ? 0 : nb[0].IsSame(na[1]) && nb[1].IsSame(na[0]) ? 1 : -1;
+        if (m < 0)
+          continue;
+        // (The vertex stays with a neighbour's seam there: a hole's.)
+        const int k = seam_at(na[0], V) ? 1 : 0;
+        pinches.push_back({V, ea[(size_t)k], eb[(size_t)(m == 0 ? k : 1 - k)]});
+        up[(size_t)root(faces.FindIndex(fb))] = root(faces.FindIndex(fa));
+      }
+  }
+  if (pinches.empty())
+    return s;
+  // The edges on the new vertices.
+  occ::handle<BRepTools_ReShape>                     rs = new BRepTools_ReShape;
+  BRep_Builder                                       bb;
+  std::vector<std::pair<TopoDS_Shape, TopoDS_Edge>>  moved;
+  std::vector<std::array<TopoDS_Vertex, 2>>          to;
+  std::vector<TopoDS_Vertex>                         v1s;
+  for (const Pinch& p : pinches)
+  {
+    TopoDS_Vertex v1;
+    bb.MakeVertex(v1, BRep_Tool::Pnt(TopoDS::Vertex(p.v)), BRep_Tool::Tolerance(TopoDS::Vertex(p.v)));
+    v1s.push_back(v1);
+    for (const TopoDS_Shape& e : {p.a, p.b})
+    {
+      auto it = std::find_if(moved.begin(), moved.end(), [&](const auto& m) { return m.first.IsSame(e); });
+      if (it == moved.end())
+      {
+        moved.push_back({e, TopoDS_Edge()});
+        to.push_back({TopoDS_Vertex(), TopoDS_Vertex()});
+        it = moved.end() - 1;
+      }
+      TopoDS_Vertex a, b;
+      ends(e, a, b);
+      if (a.IsSame(b))
+        return s;
+      to[(size_t)(it - moved.begin())][a.IsSame(p.v) ? 0 : 1] = v1;
+    }
+  }
+  ShapeBuild_Edge sbe;
+  for (size_t i = 0; i < moved.size(); ++i)
+  {
+    moved[i].second = sbe.CopyReplaceVertices(TopoDS::Edge(moved[i].first.Oriented(TopAbs_FORWARD)), to[i][0], to[i][1]);
+    rs->Replace(moved[i].first.Oriented(TopAbs_FORWARD), moved[i].second);
+  }
+  auto now = [&](const TopoDS_Shape& e) {
+    for (const auto& m : moved)
+      if (m.first.IsSame(e))
+        return TopoDS_Shape(m.second.Oriented(e.Orientation()));
+    return e;
+  };
+  // Each group's face: its pieces' edges, as each runs on the plane, in loops.
+  std::vector<char> joined((size_t)faces.Extent() + 1, 0);
+  for (int g = 1; g <= faces.Extent(); ++g)
+  {
+    if (root(g) != g)
+      continue;
+    std::vector<int> members;
+    for (int i = 1; i <= faces.Extent(); ++i)
+      if (root(i) == g)
+        members.push_back(i);
+    if (members.size() < 2)
+      continue;
+    const TopoDS_Face&               fa = TopoDS::Face(faces(members[0]));
+    TopLoc_Location                  loc;
+    const occ::handle<Geom_Surface>& S = BRep_Tool::Surface(fa, loc);
+    std::vector<TopoDS_Shape>        es;
+    for (const int i : members)
+      for (TopExp_Explorer x(faces(i).Oriented(TopAbs_FORWARD), TopAbs_EDGE); x.More(); x.Next())
+        es.push_back(now(x.Current()));
+    std::vector<char> used(es.size(), 0);
+    TopoDS_Face       F;
+    bb.MakeFace(F, S, loc, BRep_Tool::Tolerance(fa));
+    for (size_t i0 = 0; i0 < es.size(); ++i0)
+    {
+      if (used[i0])
+        continue;
+      TopoDS_Wire w;
+      bb.MakeWire(w);
+      size_t                i = i0;
+      const TopoDS_Vertex   start = TopExp::FirstVertex(TopoDS::Edge(es[i0]), true);
+      for (size_t n = 0; n <= es.size(); ++n)
+      {
+        used[i] = 1;
+        bb.Add(w, es[i]);
+        const TopoDS_Vertex end = TopExp::LastVertex(TopoDS::Edge(es[i]), true);
+        if (end.IsSame(start))
+          break;
+        size_t next = es.size(), count = 0;
+        for (size_t j = 0; j < es.size(); ++j)
+          if (TopExp::FirstVertex(TopoDS::Edge(es[j]), true).IsSame(end))
+            next = used[j] ? next : j, ++count;
+        if (count != 1 || next == es.size())
+          return s;
+        i = next;
+      }
+      if (!TopExp::LastVertex(TopoDS::Edge(es[i]), true).IsSame(start))
+        return s;
+      w.Closed(true);
+      bb.Add(F, w);
+    }
+    F.Orientation(fa.Orientation());
+    for (const int i : members)
+    {
+      TopLoc_Location li;
+      if (BRep_Tool::Surface(TopoDS::Face(faces(i)), li) == S && li == loc)
+        continue;
+      for (TopExp_Explorer x(faces(i), TopAbs_EDGE); x.More(); x.Next())
+        BRepLib::BuildPCurveForEdgeOnPlane(TopoDS::Edge(now(x.Current())), F);
+    }
+    TopoDS_Compound pieces;
+    bb.MakeCompound(pieces);
+    for (const int i : members)
+    {
+      bb.Add(pieces, faces(i));
+      joined[(size_t)i] = 1;
+      if (i == members[0])
+        rs->Replace(faces(i), F);
+      else
+        rs->Remove(faces(i));
+    }
+    out.faces.push_back({F, pieces});
+  }
+  const TopoDS_Shape r0 = rs->Apply(s);
+  if (r0.IsNull())
+  {
+    out.faces.clear();
+    return s;
+  }
+  // (The edges on a new vertex one again, as before the import split them there: only those vertices go.)
+  ShapeUpgrade_UnifySameDomain usd(r0, true, false, true);
+  for (TopExp_Explorer x(r0, TopAbs_VERTEX); x.More(); x.Next())
+    if (std::none_of(v1s.begin(), v1s.end(), [&](const TopoDS_Vertex& v) { return v.IsSame(x.Current()); }))
+      usd.KeepShape(x.Current());
+  usd.Build();
+  const TopoDS_Shape r = usd.Shape();
+  if (r.IsNull() || !valid_solid(r))
+  {
+    out.faces.clear();
+    return s;
+  }
+  hist = rs->History();
+  hist->Merge(usd.History());
+  std::vector<std::pair<TopoDS_Shape, TopoDS_Shape>> pieces_of = std::move(out.faces);
+  out.faces.clear();
+  for (int i = 1; i <= faces.Extent(); ++i)
+  {
+    const TopoDS_Shape& f = faces(i);
+    if (hist->IsRemoved(f) || hist->Modified(f).IsEmpty())
+      continue;
+    const TopoDS_Shape now = hist->Modified(f).First();
+    if (!joined[(size_t)i])
+    {
+      out.faces.push_back({now, f});
+      continue;
+    }
+    for (const auto& [F, pieces] : pieces_of)
+      if (rs->Value(f).IsSame(F))
+        out.faces.push_back({now, pieces});
+  }
+  if (std::getenv("NOSHAPE_SHELL_DEBUG"))
+    std::fprintf(stderr, "shell: %zu pinches: their faces joined for the walls\n", pinches.size());
+  return r;
+}
+
+// The result with the pinches' pieces back (each face changed for the walls, where it is in the result as it was); the
+// result itself where one isn't, or the pieces would leave it invalid.
+static TopoDS_Shape pinches_back(const TopoDS_Shape& r, const Pinches& p)
+{
+  if (p.faces.empty() || r.IsNull())
+    return r;
+  ShapeIMap rf;
+  TopExp::MapShapes(r, TopAbs_FACE, rf);
+  occ::handle<BRepTools_ReShape> rs = new BRepTools_ReShape;
+  for (const auto& [now, was] : p.faces)
+  {
+    if (!rf.Contains(now))
+      return r;
+    rs->Replace(now, was);
+  }
+  const TopoDS_Shape out = rs->Apply(r);
+  if (out.IsNull() || !valid_solid(out))
+    return r;
+  return out;
+}
+
 // Where walls' offsets touch exactly, the cavity pieces the touch lines cut off a bigger one stay solid (live, lead
 // 12-21: USER-FLOW-1's block at 2.5 mm, its corner beyond the Ø10 hole's offset solid, 20 faces).
 void fill_touch_pockets(const TopoDS_Shape& solid, Built& b)
@@ -15001,12 +15347,24 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
   }
   // (Edges and vertices inside a face (INTERNAL: an imprint, c2 shell-hang's Shell 5 input) bound no wall: the
   // walls built without them, each face kept in the history.)
-  HHist              pre;
-  const TopoDS_Shape base = without_internal(solid.shape, pre);
-  if (!pre.IsNull())
-    for (TopoDS_Shape& f : removed)
-      if (pre->IsSupportedType(f) && !pre->Modified(f).IsEmpty())
-        f = pre->Modified(f).First();
+  HHist        pre;
+  TopoDS_Shape base    = without_internal(solid.shape, pre);
+  auto         through = [&](const HHist& h) {
+    if (!h.IsNull())
+      for (TopoDS_Shape& f : removed)
+        if (h->IsSupportedType(f) && !h->Modified(f).IsEmpty())
+          f = h->Modified(f).First();
+  };
+  through(pre);
+  // (The slabs take the part as it came: on the joined faces they fail (shell corpus 1b21da33 and bf37be35 through
+  // STEP), and they build the split faces' walls as they are.)
+  const TopoDS_Shape              unjoined         = base;
+  const std::vector<TopoDS_Shape> removed_unjoined = removed;
+  HHist                           joined;
+  Pinches                         pinches;
+  base = joined_pinches(base, removed, joined, pinches);
+  through(joined);
+  bool from_unjoined = false;
   const double sign = outward ? 1.0 : -1.0;
   if (!outward && in_onshape_mitre_band(base, removed, thickness))
     fail_op("shell failed (Parasolid can't build this wall: live G51)");
@@ -15094,14 +15452,25 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
                          compare_with_slabs(base, removed, thickness, sign, b);
                        return ok;
                      })) ||
-                    ((method == 0 || method == 2) && timed("slabs", [&] { return by_slabs_retried(base, removed, thickness, sign, b); }));
+                    ((method == 0 || method == 2) && timed("slabs", [&] {
+                       from_unjoined = !joined.IsNull();
+                       return by_slabs_retried(from_unjoined ? unjoined : base, from_unjoined ? removed_unjoined : removed, thickness, sign, b);
+                     }));
   if (!done)
     fail_op("shell failed");
   if (gap <= 1e-8)
-    fill_touch_pockets(base, b);
+    fill_touch_pockets(from_unjoined ? unjoined : base, b);
+  if (!joined.IsNull() && !from_unjoined)
+  {
+    if (pre.IsNull())
+      pre = joined;
+    else
+      pre->Merge(joined);
+  }
   if (!pre.IsNull() && !b.history.IsNull())
     pre->Merge(b.history);
-  return make_result({solid.shape}, without_inverted_slivers(b.result, thickness), pre.IsNull() ? b.history.get() : pre.get());
+  const TopoDS_Shape r = without_inverted_slivers(b.result, thickness);
+  return make_result({solid.shape}, from_unjoined ? r : pinches_back(r, pinches), pre.IsNull() ? b.history.get() : pre.get());
 }
 
 } // namespace

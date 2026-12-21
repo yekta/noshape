@@ -4,6 +4,14 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## bool 12-21: Shell builds a folded offset's walls trimmed, as live does (USER-FLOW-3); owner bool
+- [ ] P1 **SHELL-TRIM-FOLDED-OFFSET (bool)** (lead 12-21, DECISIONS 6c095a227a). Live (Parasolid) trims an offset that
+  folds: USER-FLOW-3's part (split, Draft 1, Move face 1, Fillet 1), shelled 2.5 mm on face JZS, builds in live (s453)
+  though its swept tube bends at r 1.487 mm (an exact sweep model: 1.492 mm) at (14.04, 9.07, 3.86) mm; ours refuses.
+  The Shell as the solid minus its inward erosion: valid, walls at t, the volume checked independently. Where live
+  refuses (1.5 mm, s459) ours builds if a valid result exists; only a thickness with none refuses, fast, with
+  Onshape's error.
+
 ## lead 12-20 11:5x: live's STEP import makes exactly-analytic B-spline faces analytic and merges their split halves; owner core
 - [ ] P2 **IMPORT-ANALYTIC (core)** (lead 12-20 11:5x, after #27 Fillet 3 speed). Live's STEP import (Parasolid) turns
   B-spline faces that are exactly a plane, cylinder, cone, sphere or torus (within tolerance) into that surface, and
