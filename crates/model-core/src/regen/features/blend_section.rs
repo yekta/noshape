@@ -2987,6 +2987,17 @@ impl Support {
         }
     }
 
+    /// A copy with no last foot: its first foot the face's projection (a last foot elsewhere on a curved face can lead
+    /// Newton's method to another foot: c2-surf-workshop-pipe's Fillet 2, 4.5 mm off across the pipe).
+    fn fresh(&self) -> Support {
+        match self {
+            Support::Face(f, s, _) => Support::Face(f.clone(), *s, Default::default()),
+            Support::Nurbs { face, n, s, natural, .. } => Support::Nurbs { face: face.clone(), n: n.clone(), s: *s, natural: *natural, last: Default::default() },
+            Support::Extruded { face, d, at, s, own, .. } => Support::Extruded { face: face.clone(), d: *d, at: *at, s: *s, own: *own, last: Default::default() },
+            other => other.clone(),
+        }
+    }
+
     /// A copy whose B-spline surface carries on past its edges.
     fn natural(&self) -> Support {
         match self.forked() {
@@ -3654,17 +3665,18 @@ fn tangency_ball(shape: &Shape, ef: &[Vec<u32>], [a, b]: [&BallEdge; 2], q: DVec
         Some((edge, t, (info.last_param - info.first_param).abs()))
     });
     let Some((edge, mut t, span)) = found else { return Ok(None) };
+    let (sp, ss) = (a.sup[kp].fresh(), a.sup[ks].fresh());
     let ball_at = |t: f64| -> FResult<(f64, DVec3, DVec3)> {
         let g = edge.point_at(t)?;
-        let c = g + a.sup[kp].foot(g)?.1 * r;
-        let (f, n) = a.sup[ks].foot(c)?;
+        let c = g + sp.foot(g)?.1 * r;
+        let (f, n) = ss.foot(c)?;
         Ok(((c - f).dot(n) - r, c, g))
     };
     let h = span * 1e-6;
     for _ in 0..30 {
         let (f, c, g) = ball_at(t)?;
         if f.abs() < r * 1e-12 {
-            let touch = a.sup[ks].foot(c)?.0;
+            let touch = ss.foot(c)?.0;
             return Ok(Some((c, if ks == 0 { [touch, g] } else { [g, touch] })));
         }
         let slope = (ball_at(t + h)?.0 - f) / h;
@@ -8249,7 +8261,7 @@ fn canal_corner(shape: &Shape, names: &[Name], r: f64, scale: f64) -> FResult<Op
 
 #[cfg(test)]
 mod tests {
-    use super::{Section, Support, ball_tools, chain, chain_ordered, grid_key, into_face, own_sections, plane_cylinder_contacts, rolling_ball, settle, with_concave_balls};
+    use super::{ChainEdge, Section, Support, ball_edge, ball_tools, chain, chain_ordered, grid_key, into_face, own_sections, plane_cylinder_contacts, rolling_ball, settle, tangency_ball, with_concave_balls};
     use glam::DVec3;
     use noshape_kernel::{self as k, Shape, ShapeType};
 
@@ -8492,5 +8504,41 @@ mod tests {
             let (dir, _) = into_face(&top, p, tangent, step).unwrap().unwrap_or_else(|| panic!("no side at a {step} step"));
             assert!(dir.y > 0.99, "{dir} at a {step} step");
         }
+    }
+
+    /// Two rounds of a rim meeting where their sides run on into each other tangent across a seam (a flat lofted tube's
+    /// two halves under its flat end, c2-surf-workshop-pipe's Fillet 2): the ball there lies square to the rim at the
+    /// vertex (its side's foot found by Newton's method from the half's far end: 4.5 mm off across the pipe, the round's
+    /// tools skewed and not built).
+    #[test]
+    fn the_ball_where_a_rim_crosses_a_tangent_seam_is_square_to_the_rim() {
+        // (Each section a flat ellipse in two halves, split at the middles of its long sides.)
+        let halves = |c: DVec3, a: f64, b: f64| {
+            let half = |t0: f64| {
+                let ts: Vec<f64> = (0..=16).map(|i| t0 + std::f64::consts::PI * i as f64 / 16.0).collect();
+                let pts: Vec<DVec3> = ts.iter().map(|t| c + DVec3::new(b * t.cos(), a * t.sin(), 0.0)).collect();
+                let tangents: Vec<DVec3> = ts.iter().map(|t| DVec3::new(-b * t.sin(), a * t.cos(), 0.0) * (std::f64::consts::PI / 16.0)).collect();
+                k::make_interpolated_spline(&pts, &tangents, false).unwrap()
+            };
+            k::make_wire(&[half(0.0), half(std::f64::consts::PI)]).unwrap()
+        };
+        let body = k::loft(&[halves(DVec3::ZERO, 6.0, 1.5), halves(DVec3::new(3.0, 0.0, 20.0), 5.0, 1.1)], &k::LoftOptions { solid: true, ..Default::default() }).unwrap().shape;
+        let (faces, ef) = (body.faces(), body.edge_faces().unwrap());
+        let scale = body.bounding_box(false).unwrap().diagonal();
+        let top = faces.iter().position(|f| matches!(f.face_surface(), Ok(k::Surface::Plane(_))) && f.vertices().iter().all(|v| (v.vertex_point().unwrap().z - 20.0).abs() < 1e-9)).unwrap();
+        let rim: Vec<usize> = (0..ef.len()).filter(|&e| ef[e].contains(&(top as u32))).collect();
+        assert_eq!(rim.len(), 2);
+        let ball = |e: usize| {
+            let shape = body.sub_shape(ShapeType::Edge, e).unwrap();
+            let info = shape.edge_info().unwrap();
+            let c = ChainEdge { index: e, shape, start: info.start, end: info.end, length: info.length, forward: true };
+            let fs = [ef[e][0] as usize, ef[e][1] as usize];
+            ball_edge(&c, fs, [&faces[fs[0]], &faces[fs[1]]], scale).unwrap()
+        };
+        let (a, b) = (ball(rim[0]), ball(rim[1]));
+        assert_eq!(a.sup.iter().chain(&b.sup).filter(|s| matches!(s, Support::Nurbs { .. })).count(), 2, "the tube's halves B-splines");
+        let q = DVec3::new(4.1, 0.0, 20.0);
+        let (c, _) = tangency_ball(&body, &ef, [&a, &b], q, 0.4, scale).unwrap().expect("the seam's ball");
+        assert!(c.y.abs() < 1e-9 && (c.z - 19.6).abs() < 1e-9 && c.x < 4.1, "{c}");
     }
 }
