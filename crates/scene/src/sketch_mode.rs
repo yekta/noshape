@@ -485,6 +485,11 @@ const POINT_SQUARE_PX: f64 = 8.0;
 /// The same with another drawing tool: between live 587 / 590's 6.9 px that lit and 7.6 that didn't (a pixel's centre
 /// off a line's end, Line, Circle and Corner rectangle alike).
 const DRAW_POINT_SQUARE_PX: f64 = 7.2;
+/// Half the side of the pick square of a point lit before the move (the Origin too), with a drawing tool: it holds there
+/// over a nearer point or an alignment (live hm1218-snapprio c5, its pixel points: a line's start 8.2 px off at fit
+/// zoom and 7.9 at close zoom holds over the Origin under the pointer, 9.2 / 8.9 doesn't; the Origin 7.7 / 6.9 px off
+/// holds, 9.7 doesn't).
+const HELD_POINT_SQUARE_PX: f64 = 8.5;
 /// Half the side of a fit spline handle tip's pick square, which takes its arm (live2 jj3/jj4: 10 px off the tip the
 /// arm, 11 the spline).
 const HANDLE_TIP_SQUARE_PX: f64 = 10.5;
@@ -2751,10 +2756,22 @@ impl SketchEditor {
         {
             best = Some(x.clone());
         }
+        let mut held_square = false;
+        if let Some(h) = self.lit_point()
+            && best.as_ref().is_none_or(|b| b.entity != Some(h) || !snap_point(b))
+            && let Some(i) = self.held_square_snap(sk, p, &ctx).filter(not_own_centre)
+        {
+            best = Some(i);
+            held_square = true;
+        }
         // A point lit in its pick square is taken where the snap's circle misses it (live 587: a click 7 px above a
-        // line's end, its pixel point 7.6 px off, lands on the end), unless two curves cross nearer (as above).
+        // line's end, its pixel point 7.6 px off, lands on the end), unless two curves cross nearer (as above) or the
+        // pointer is on a curve, within half the snap's reach (hm1218-snapprio c5 w10: 2.2 px off the line 9 px in from
+        // its start, the start's square holding the pointer: the line).
         let crossing_nearer = |i: &Inference| best.as_ref().is_some_and(|b| crossing(b) && p.distance(b.position) < p.distance(i.position));
-        if best.as_ref().is_none_or(|b| !matches!(b.kind, InferenceKind::Endpoint | InferenceKind::Center))
+        let on_curve = best.as_ref().is_some_and(|b| b.kind == InferenceKind::OnCurve && self.screen_len(b.position - p) < INFERENCE_PX * 0.5);
+        if !on_curve
+            && best.as_ref().is_none_or(|b| !matches!(b.kind, InferenceKind::Endpoint | InferenceKind::Center))
             && let Some(i) = self.square_point_snap(sk, p, &ctx).filter(not_own_centre).filter(|i| !crossing_nearer(i))
         {
             best = Some(i);
@@ -2917,6 +2934,7 @@ impl SketchEditor {
             best = Some(on.clone());
         }
         if !self.exact_inference
+            && !held_square
             && best.as_ref().is_some_and(snap_point)
             && let Some(x) = self.live_point_pick(p, all.iter().filter(|i| snap_point(i)))
         {
@@ -3207,6 +3225,33 @@ impl SketchEditor {
         }
         let near = sk.entities().filter_map(|e| sk.point(e.id)).filter(|q| self.in_point_square(*q, p) && self.screen_len(*q - p) > INFERENCE_PX);
         let q = near.min_by(|a, b| a.distance(p).total_cmp(&b.distance(p)))?;
+        self.point_inference_at(sk, q, ctx)
+    }
+
+    /// The point lit before the move (a sketch point or the Origin) while its [`HELD_POINT_SQUARE_PX`] square holds the
+    /// pointer's pixel, a point's reach to the pointer's left (on screen, with a drawing tool; live si451-reach-point: a
+    /// point walked out 8 px right of lets go).
+    fn held_square_snap(&self, sk: &Sketch, p: DVec2, ctx: &InferenceContext) -> Option<Inference> {
+        let h = self.lit_point()?;
+        if self.exact_inference || !self.tool.draws() || self.screen_metric().is_none() {
+            return None;
+        }
+        let q = if h == noshape_sketch::ORIGIN { DVec2::ZERO } else { sk.point(h)? };
+        let off = self.plane_to_screen(q) - self.pick_pixel_centre(p, None);
+        let left = INFERENCE_PX - noshape_sketch::inference::POINTER_RIGHT_SHORT_PX;
+        if off.abs().max_element() > HELD_POINT_SQUARE_PX || !noshape_sketch::inference::left_within(off, left) {
+            return None;
+        }
+        self.point_inference_at(sk, q, ctx).filter(|i| i.entity == Some(h))
+    }
+
+    /// The point the inference lit, before the move while the pointer moves.
+    fn lit_point(&self) -> Option<EntityId> {
+        self.inference.as_ref().filter(|i| snap_point(i)).and_then(|i| i.entity)
+    }
+
+    /// The point inference at the sketch point `q` itself.
+    fn point_inference_at(&self, sk: &Sketch, q: DVec2, ctx: &InferenceContext) -> Option<Inference> {
         noshape_sketch::infer(sk, q, ctx).into_iter().find(|i| matches!(i.kind, InferenceKind::Endpoint | InferenceKind::Center) && i.position.distance(q) <= self.world_per_px * 1e-3)
     }
 
@@ -23607,6 +23652,55 @@ mod tests {
             assert_eq!(lit(&mut ed, &mut d, px(-5.4 + f64::from(k), -6.2 + f64::from(k))), Some(end), "walked, the end held at step {k}");
         }
         assert_eq!(lit(&mut ed, &mut d, px(6.6, 5.8)), Some(centre), "the end out of reach: the centre");
+    }
+
+    /// Live hm1218-snapprio c5 at fit zoom (0.1778 mm/px) and close zoom (0.0889), live's pointer pixels: a point lit
+    /// before the move holds while its 8.5 px pick square holds the pointer's pixel (the line's start over the Origin under
+    /// the pointer, s1822; the Origin past its own reach); on the line 2.2 px off it, the start's square doesn't take it.
+    #[test]
+    fn a_lit_point_holds_in_its_wider_square_over_the_origin_under_the_pointer() {
+        // (Live's answer by the offset `a` along the pair, the pointer at (x0 + a, y0 - a); `L` the line, `S` its start,
+        // `O` the Origin, `-` nothing.)
+        let fit = (0.177765, (1085.0, 516.0), (1082.1873, 518.8127));
+        let close = (0.088883, (975.0, 598.0), (969.37463, 603.62537));
+        for (zoom, (mm_px, (x0, y0), origin), walk, clicks) in [
+            ("fit", fit, "LLSSSSSSSSSSSSSOOOOO-", "SSSSSSSSSSSOO"),
+            ("close", close, "SSSSSSSSSSSOOOOOOOOOO", "SSSSSSSOOOOOO"),
+        ] {
+            let w = mm_px * 1e-3;
+            let at = |x: f64, y: f64| v((x - origin.0) * w, (origin.1 - y) * w);
+            let setup = || {
+                let (mut ed, mut d) = editor(Tool::Line);
+                ed.world_per_px = w;
+                ed.screen_map = Some((at(0.0, 0.0), v(w, 0.0), v(0.0, -w)));
+                let line = d.sketch.add_line(v(1.0666e-3, 1.1555e-3), v(8.1772e-3, 5.0663e-3));
+                let start = d.sketch.entity(line).map(|e| e.point_refs()[0]).expect("start");
+                (ed, d, line, start)
+            };
+            let name = |ed: &SketchEditor, line: EntityId, start: EntityId| match ed.inference.as_ref().and_then(|i| i.entity) {
+                Some(noshape_sketch::ORIGIN) => 'O',
+                Some(e) if e == start => 'S',
+                Some(e) if e == line => 'L',
+                _ => '-',
+            };
+            let (mut ed, mut d, line, start) = setup();
+            let mut got = String::new();
+            for a in [12, 10, 8, 7, 6, 5, 4, 3, 2, 1, 0, -1, -2, -3, -4, -5, -6, -7, -8, -10, -12].map(f64::from) {
+                ed.pointer_move(&mut d, at(x0 + a, y0 - a), false, false);
+                got.push(name(&ed, line, start));
+            }
+            assert_eq!(got, walk, "{zoom} walk, 12 px to -12");
+            let mut got = String::new();
+            for k in -6..=6 {
+                let (mut ed, mut d, line, start) = setup();
+                for j in (0..=3).rev() {
+                    let a = f64::from(j - k);
+                    ed.pointer_move(&mut d, at(x0 + a, y0 - a), false, false);
+                }
+                got.push(name(&ed, line, start));
+            }
+            assert_eq!(got, clicks, "{zoom} clicks at -6 to 6 px, each 3 px in");
+        }
     }
 
     /// Live hm1218-snapprio c5 (the Origin, a line's start 6 / 6.5 px off it): the tool's first move takes the start
