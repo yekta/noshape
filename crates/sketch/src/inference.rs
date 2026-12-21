@@ -54,6 +54,11 @@ pub struct InferenceContext {
     /// real (fixed) point when the click is placed.
     #[serde(default)]
     pub origin: bool,
+    /// The pointer snapped onto the origin since the tool started: it then wins an exact alignment tie with a point
+    /// (live qa5 (10-25 p1): approached from the origin, a second point level with the first is Horizontal with the
+    /// Origin), which it otherwise loses (live2 hm1221-ptcircref2 180°: Horizontal with the 0° point).
+    #[serde(default)]
+    pub origin_woken: bool,
     /// "Woken" entities: curves and points the cursor recently passed over.
     /// Lines give parallel / perpendicular hints for the line being drawn
     /// even when they don't touch it; points give horizontal / vertical
@@ -103,6 +108,7 @@ impl Default for InferenceContext {
             align_radius: None,
             exclude: Vec::new(),
             origin: false,
+            origin_woken: false,
             woken: Vec::new(),
             woken_at: Vec::new(),
             screen: None,
@@ -449,7 +455,9 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                 let dy = off_y(cursor - *pos);
                 // A woken point on the Origin is aligned with rather than the Origin (live2 hm1217-midorg-b s38: its level
                 // beats a line's midpoint walked onto, the Origin's doesn't).
-                let beats = |d: f64, b: (f64, EntityId, DVec2)| d < b.0 || (d == b.0 && ctx.woken.contains(&e.id) && !ctx.woken.contains(&b.1));
+                let beats = |d: f64, b: (f64, EntityId, DVec2)| {
+                    d < b.0 || (d == b.0 && ctx.woken.contains(&e.id) && !ctx.woken.contains(&b.1)) || (ctx.origin_woken && pos.length() < 1e-12 && d <= b.0 + 1e-9)
+                };
                 if dx <= reach_v_of(*pos) && !on_point && best_v.is_none_or(|b| beats(dx, b)) {
                     best_v = Some((dx, e.id, *pos));
                 }
@@ -553,10 +561,11 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
             push(&mut out, InferenceKind::Endpoint, DVec2::ZERO, Some(ORIGIN), None, vec![AutoConstraint::CoincidentPoint(ORIGIN)], 0);
         } else {
             let (dx, dy) = (off_x(cursor), off_y(cursor));
-            if dx <= ra_v && best_v.is_none_or(|b| dx < b.0) {
+            let beats = |d: f64, b: f64| d < b || (ctx.origin_woken && d <= b + 1e-9);
+            if dx <= ra_v && best_v.is_none_or(|b| beats(dx, b.0)) {
                 best_v = Some((dx, ORIGIN, DVec2::ZERO));
             }
-            if in_h(cursor, ra_h) && best_h.is_none_or(|b| dy < b.0) {
+            if in_h(cursor, ra_h) && best_h.is_none_or(|b| beats(dy, b.0)) {
                 best_h = Some((dy, ORIGIN, DVec2::ZERO));
             }
         }

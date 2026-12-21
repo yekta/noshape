@@ -1182,6 +1182,11 @@ pub struct SketchEditor {
     snapped_point: Option<EntityId>,
     /// The point the Point tool placed last: it doesn't wake (live hm1219-hooksnap s126).
     placed_point: Option<EntityId>,
+    /// The points the Point tool placed off other points: aligned with while it stays on, however many (live
+    /// hm1221-ptcircref2: the 10° sweep round a circle levels with points placed up to 31 clicks before).
+    tool_points: Vec<EntityId>,
+    /// The pointer snapped onto the origin since the tool started ([`InferenceContext::origin_woken`]).
+    origin_woke: bool,
     /// Where the pointer was as a drawing tool started, until its first move.
     tool_start_at: Option<DVec2>,
     /// The point the pointer was on as a drawing tool started, woken by the tool's first move off it.
@@ -2193,6 +2198,8 @@ impl SketchEditor {
             opened_below: None,
             snapped_point: None,
             placed_point: None,
+            tool_points: Vec::new(),
+            origin_woke: false,
             tool_start_at: None,
             start_woke: None,
             no_point_snap: false,
@@ -2247,6 +2254,8 @@ impl SketchEditor {
         let previous = self.tool;
         self.polygon_readout = None;
         self.placed_point = None;
+        self.tool_points.clear();
+        self.origin_woke = false;
         self.tool = if self.tool == tool && tool != Tool::Select { Tool::Select } else { tool };
         if (previous == Tool::Line || self.tool.draws()) && self.tool != Tool::Line {
             self.line_ends = None;
@@ -2634,7 +2643,8 @@ impl SketchEditor {
             align_radius: self.exact_inference.then_some(self.world_per_px * 1e-3),
             exclude: Vec::new(),
             origin: true,
-            woken: self.woken.iter().copied().filter(|w| Some(*w) != own_start).chain(self.near_last_line_end(sk, p)).collect(),
+            origin_woken: self.origin_woke,
+            woken: self.woken.iter().copied().filter(|w| Some(*w) != own_start).chain(self.near_last_line_end(sk, p)).chain(self.tool_points.iter().copied()).collect(),
             woken_at: self.woken_edge.as_ref().map_or(Vec::new(), |(_, a, z)| vec![(WOKEN_EDGE_ENDS[0], *a), (WOKEN_EDGE_ENDS[1], *z)]).into_iter().chain(self.woken_point.as_ref().map(|(_, q)| (WOKEN_POINT, *q))).chain(self.woken_mid_points(sk)).chain(self.woken_edge_mid.as_ref().filter(|w| self.cursor.is_none_or(|c| (c - w.1).length() > self.world_per_px * INFERENCE_PX)).map(|w| (WOKEN_EDGE_MID, w.1))).chain(self.arc_centre_anchor()).collect(),
             screen: self.screen_metric(),
             opened_below: self.opened_below,
@@ -2785,10 +2795,17 @@ impl SketchEditor {
             // (The crossings `infer` makes itself: H / V through the anchor on a curve or with an alignment, two
             // alignments.)
             let mut crossings: Vec<Inference> = all.iter().filter(|i| i.constraints.len() >= 2 && !point_like(i)).cloned().collect();
+            // (A point's level or vertical meeting a curve on that point itself is the point, out of reach: live2
+            // hm1221-ptcircref2 20° and 80°, the 10° and 70° points' vertical and level 20 px off, only on the circle.)
+            let on_own_point = |x: &Inference| x.constraints.iter().any(|c| {
+                let (AutoConstraint::VerticalWith(e) | AutoConstraint::HorizontalWith(e)) = *c else { return false };
+                sk.point(e).is_some_and(|q| q.distance(x.position) <= self.world_per_px * 0.01)
+            });
             for l in &zones {
                 for on in all.iter().filter(|i| i.kind == InferenceKind::OnCurve && i.constraints.len() == 1 && i.entity.is_some_and(|e| Some(e) != l.entity || l.kind == InferenceKind::Tangent)) {
                     if let Some(c) = on.entity.and_then(|e| sk.curve(e))
                         && let Some(mut both) = self.direction_onto_curve(l, &c, on.position)
+                        && !on_own_point(&both)
                     {
                         both.constraints.extend(on.constraints.iter().copied());
                         crossings.push(both);
@@ -2869,7 +2886,14 @@ impl SketchEditor {
             let tangent_line = |i: &Inference| i.constraints.iter().any(|c| matches!(c, AutoConstraint::TangentTo(e) if !i.constraints.contains(&AutoConstraint::OnCurve(*e))));
             let perpendicular = |i: &Inference| i.constraints.iter().any(|c| matches!(c, AutoConstraint::PerpendicularTo(_)));
             let below_tangent = crossings.iter().any(tangent_line);
-            let rank = |i: &Inference| (outranked && tangent(i), below_tangent && perpendicular(i) && !tangent_line(i));
+            // (Two points' level and vertical within half a snap reach of the pointer rank over one's on a curve, nearer
+            // or not: live2 hm1221-ptcircref2 180° and 270°, 2.3 and 2.1 px off and off the circle; at 5.1 px, 170° and
+            // 260°, and with the Origin's, 90°, only on the circle.)
+            // (A circle's centre on the Origin is the Origin.)
+            let at_origin = |i: &Inference| to_origin(i) || i.constraints.iter().filter_map(auto_target).any(|e| sk.point(e).is_some_and(|q| q.length() < 1e-12));
+            let two_aligned = crossings.iter().any(|i| i.kind == InferenceKind::AlignBoth && !at_origin(i) && self.screen_len(i.position - p) <= INFERENCE_PX * 0.5);
+            let aligned_on_curve = |i: &Inference| aligned(i) && i.constraints.iter().any(|c| matches!(c, AutoConstraint::OnCurve(_)));
+            let rank = |i: &Inference| (two_aligned && aligned_on_curve(i), outranked && tangent(i), below_tangent && perpendicular(i) && !tangent_line(i));
             if let Some(mut x) = crossings.into_iter().min_by(|a, b| rank(a).cmp(&rank(b)).then(a.distance.total_cmp(&b.distance))) {
                 if aligned(&x) && x.constraints.len() >= 2 {
                     x.priority = x.priority.min(1);
@@ -3620,6 +3644,7 @@ impl SketchEditor {
                 }
             }
             self.snapped_point = snapped;
+            self.origin_woke |= self.inference.as_ref().and_then(|i| i.entity).is_some_and(|e| e == noshape_sketch::ORIGIN || is_origin(&data.sketch, e));
             // A line's midpoint snapped onto wakes too (live align-mid-1118: MIDPOINT, then HORIZONTAL with it later).
             let mid = self.inference.as_ref().filter(|i| i.kind == InferenceKind::Midpoint).and_then(|i| i.entity);
             if let Some(l) = mid.filter(|l| data.sketch.kind(*l) == Some(EntityKind::Line)) {
@@ -5747,6 +5772,14 @@ impl SketchEditor {
                 let autos = click.inference.as_ref().map(|i| i.constraints.clone()).unwrap_or_default();
                 Self::apply_auto(sk, pid, None, &autos);
                 self.placed_point = Some(pid);
+                // (One placed onto a point neither wakes nor leaves that point woken: hooksnap s126.)
+                match autos.iter().find_map(|a| if let AutoConstraint::CoincidentPoint(q) = a { Some(*q) } else { None }) {
+                    Some(q) => {
+                        self.tool_points.retain(|t| *t != q);
+                        self.woken.retain(|t| *t != q);
+                    }
+                    None => self.tool_points.push(pid),
+                }
                 self.finish_create(data, &[pid]);
                 EditOutcome::changed()
             }
@@ -19001,7 +19034,10 @@ mod tests {
     #[test]
     fn points_aligned_with_the_origin_add_no_origin_point() {
         let (mut ed, mut d) = editor(Tool::Point);
+        // (Each approached from the origin, as in live: the second is then level with the Origin, not the first point.)
+        ed.pointer_move(&mut d, DVec2::ZERO, false, false);
         click(&mut ed, &mut d, v(0.03, -PX * 3.0));
+        ed.pointer_move(&mut d, DVec2::ZERO, false, false);
         click(&mut ed, &mut d, v(-0.04, PX * 3.0));
         let shown: Vec<EntityId> = d.sketch.entities().filter(|e| e.kind() == EntityKind::Point && !e.reference_only).map(|e| e.id).collect();
         assert_eq!(shown.len(), 2, "{:?}", d.sketch.entities().collect::<Vec<_>>());
@@ -23731,6 +23767,53 @@ mod tests {
             click(&mut ed, &mut d, px(3.0, 110.0));
             let n = d.sketch.constraints().filter(|k| matches!(k.kind, ConstraintKind::Vertical { b: Some(_), .. })).count();
             assert_eq!((n, d.sketch.constraints().count()), (verticals, verticals), "{case}");
+        }
+    }
+
+    /// Live2 hm1221-ptcircref2 (5.6254 px/mm): the Point tool round a 20 mm circle on the Origin, one jump and a rest
+    /// per 10°: each point levels with or plumbs the points it placed before, however long ago, on the circle, or both
+    /// alignments at once off it when they meet within 2.3 px (180°, 270°, 300°-320°). (Unexplained, not asserted: 190°
+    /// and 280° break exact ties the other way, 290°, 330° and 350° take a farther point, 340° follows 330°.)
+    #[test]
+    fn the_point_tool_aligns_with_the_points_it_placed() {
+        let mm = |x: f64, y: f64| v(x, y) * (PX * 5.6254);
+        let (mut ed, mut d) = editor(Tool::Point);
+        ed.screen_map = Some((DVec2::ZERO, v(PX, 0.0), v(0.0, -PX)));
+        let circle = d.sketch.add_circle(mm(0.0, 0.0), mm(20.0, 0.0).x);
+        let ats = [(112.0, 0.0), (110.0, 20.0), (105.0, 38.0), (97.0, 56.0), (86.0, 72.0), (72.0, 86.0), (56.0, 97.0), (38.0, 106.0), (19.0, 111.0), (0.0, 113.0), (-20.0, 111.0), (-39.0, 106.0), (-57.0, 97.0), (-73.0, 86.0), (-87.0, 72.0), (-98.0, 56.0), (-106.0, 38.0), (-111.0, 20.0), (-113.0, 0.0), (-111.0, -20.0), (-106.0, -38.0), (-98.0, -56.0), (-87.0, -72.0), (-73.0, -86.0), (-57.0, -97.0), (-39.0, -106.0), (-20.0, -111.0), (0.0, -113.0), (19.0, -111.0), (38.0, -106.0), (56.0, -97.0), (72.0, -86.0), (86.0, -72.0), (97.0, -56.0), (105.0, -38.0), (110.0, -20.0)];
+        let live = [
+            (0, "HO C"), (10, "C"), (20, "C"), (30, "C"), (40, "C"), (50, "C"), (60, "C"), (70, "C"), (80, "C"), (90, "VO C"),
+            (100, "H80 C"), (110, "H70 C"), (120, "H60 C"), (130, "H50 C"), (140, "H40 C"), (150, "H30 C"), (160, "H20 C"),
+            (170, "H10 C"), (180, "H0 V170"), (200, "V160 C"), (210, "V150 C"), (220, "V140 C"), (230, "V130 C"),
+            (240, "V120 C"), (250, "V110 C"), (260, "V100 C"), (270, "H260 V90"), (300, "H240 V60"), (310, "H230 V50"),
+            (320, "H220 V40"),
+        ];
+        let mut placed: Vec<(EntityId, usize)> = Vec::new();
+        let mut seen = 0;
+        let mut got = Vec::new();
+        for (k, at) in ats.iter().enumerate() {
+            let to = v(at.0 * PX, at.1 * PX);
+            ed.last_move = ed.last_move.map(|(t, on)| (t - POINT_AT_START_REST, on));
+            ed.pointer_move(&mut d, to, false, false);
+            click(&mut ed, &mut d, to);
+            let name = |e: EntityId| match placed.iter().find(|p| p.0 == e) {
+                Some(p) => p.1.to_string(),
+                None if e == noshape_sketch::ORIGIN || d.sketch.point(e).is_some_and(|q| q.length() < 1e-12) => "O".into(),
+                None => format!("{e:?}"),
+            };
+            let cs: Vec<String> = d.sketch.constraints().skip(seen).map(|c| match c.kind {
+                ConstraintKind::Coincident { b, .. } if b == circle => "C".into(),
+                ConstraintKind::Horizontal { b: Some(b), .. } => format!("H{}", name(b)),
+                ConstraintKind::Vertical { b: Some(b), .. } => format!("V{}", name(b)),
+                ref o => format!("{o:?}"),
+            }).collect();
+            seen = d.sketch.constraints().count();
+            got.push((k * 10, cs.join(" ")));
+            let new = d.sketch.entities().filter(|e| e.kind() == EntityKind::Point && !e.reference_only && !placed.iter().any(|p| p.0 == e.id) && e.id != d.sketch.entity(circle).and_then(|c| c.center()).unwrap_or(circle)).map(|e| e.id).last();
+            placed.extend(new.map(|e| (e, k * 10)));
+        }
+        for (a, want) in live {
+            assert!(got.iter().any(|g| g.0 == a && g.1 == want), "{a}°: live {want}, ours {got:?}");
         }
     }
 
