@@ -18,8 +18,18 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   Live (t1=t2): Trim cuts the cross line to (20,0)-(20,20); drags of the cross line (MIDPOINT on (20,0)) and corner (10,20) move nothing;
   arcs Revolve: region click (15,10) preselects JGC but selects NOTHING (ch []), Revolve 1 error (cause unknown; qa treats a mismatch as open question).
   q toggles the selection and the Line tool's construction state (psui told via lead).
-- NOW 12-21 08:52: queue empty (both lead items done). Next: whatever the lead / REQUESTS send. Lanes: L4 was signed out at 07:1x
-  (runs end in 1 s, 401): `bash /root/live2-scratch/bin/relogin2.sh 4` fixed it.
+- NOW 12-21 12:54 lead queue, in order (all synthetic): (0) USER-FLOW-4 t1 running (unit l24-pp-c394t1c, 529 steps, ~30 min); let it
+  finish. (1) FILL-G0-RULE for core (relay live2-c153-0750.md 11:03): 5 G0 fills (C2x2, C2x05, C2split, C2rot, T3arc) as fill-algo-1210
+  (fill.json poles/knots/boundary_uv/edges/meta + grid21 + STEP) -> live/core/fill-g0-rule-1221/. (2) SKFILLET-RADIUS-WHICH-MOVES
+  (REQUESTS psui 09:43 + skasm addendum 12:53; skasm hypotheses lead-scratch/relay/skasm-1221-1253.md): seeds READY l24/c396/gen.py
+  `<none|wh|w|h> hm1221-filrmoves-<d>` (list c396/pl.txt; rect (10,10)-(50,40), w dim on top line, h on left; fresh sketch per run by
+  deleting Sketch 1; R5 label = arc centre (-0.2,+0.3) mm, found by c396/lab.py shot diff). Optional: an Origin-anchored TR none run.
+  Lessons: key r = last rectangle variant (use tool+menu Corner rectangle); n toggles the view side each press. (3) USER-FLOW-4 t2
+  (seed rt/sc/hm1221-userflow4--t2.json == t1; c394/p2.txt; TAKE_TIMEOUT=3600) then t1=t2, c394/colour.py <name> (stage 4/5 colours),
+  put.json, land, behaviours.md, relay skasm+psui, 1 line lead. UF4 lessons: runner drag "hold":true keeps the button down (drop it);
+  Extend = 2 clicks; Offset value typed before placing is ignored, after placing moves the under-defined source; Slot is always 20
+  wide (DIAMETER dim); sketch Linear pattern needs the entities preselected, Enter does nothing, an empty click commits; a dimension
+  on an already-dimensioned line adds a value-less LENGTH. Boxzoom landed ead6beea99.
 - DONE 12-21 08:50: USER-FLOW-3 queued f0cce6e03d (hm1221-userflow3--t1/t2, t1 = t2, 482 steps; behaviours.md 'USER-FLOW-3'; relay 08:50;
   core + lead messaged, bool/skasm via relay). gen l24/c390/gen.py `[n] [name]`. Lessons: Boolean Keep tools is remembered across Booleans
   (use {checkbox,set}); Loft/Extrude flip New->Add (click New after picks); Split renames parts by list order; hide via face rclick 'Hide Part'.
@@ -33,21 +43,6 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
 - DONE 12-21 02:0x: FILLET-BOX-CLICK queued 355c5fc1 (hm1221-skfillet-boxclick--t1/t2, t1 = t2; psui has rest_ms in ui_script.rs). A corner click marks it pending; Enter (or an empty click)
   fillets + opens the value box (focused, '5 mm' selected); a click with the box open closes it and takes what is lit (corner → pending; line /
   empty → nothing), same at 0/50/150/350 ms rest. Runner 2026-12-21.1: canvas click `rest_ms` + `jump` (ids_before_press / ids_after_down).
-- DONE 12-21 01:0x: USERFLOW-SHELL-2T + SHELLFUZZ-AE90-3412 for bool (REQUESTS ANSWERED; live/bool/shell-fuzz-live/userflow-2t-faces.txt,
-  ae90-faces.txt, 3412-faces.txt, index.md). REST via bin/c388run.mjs (in-page K api on L2, xsrf decoded); L2 was signed out: relogin2.sh 2.
-- DONE 12-21 01:0x: PTCIRC-REFS queued 32e169d0 (relay 01:00). H/V snaps tie to the NEWEST point at a level. Readers l24/c386/refs.js
-  (getFeatureMsg().constraints[].parameters) + pre.js (selectionIds; map by hovering each point in select mode).
-- DONE 12-21 00:0x: SKFILLET-REACH queued 4bf1aadcfe (relay 00:0x). Seed lessons: `f` = Zoom to fit (Sketch fillet = toolbar
-  {tool:'Sketch fillet'}); dpx targets need keepTag:true, or no hover ids. Analysis: l24/c385/ana.py.
-- DONE 12-20 15:4x: IMPORT-TOL (core): analytic within ~10 um of the best fit; core/import-analytic/index.md.
-- DONE 12-20 14:0x: FEATURE-LIST-FEEL (lead, for psui) QUEUED 0efe9956 (28 takes hm1220-flist-*, t1=t2; start flist6 built in both lane
-  docs via kern/nrun2.mjs ONLY=flist6 (st/starts.json) and added to tests/ui-parity/starts.json). c374: gen.py, js/rows.js (list rows +
-  classes), js/lsd.js (element diff vs baseline: drop-indicator/ghost), js/tlf.js + tlfr.js (rAF timeline), an.py, cmp.sh (t1 vs t2),
-  tsum.py (ms after release), mkput.py. Drops snap to the nearest row boundary, change only on release; past-dependency moves allowed (red);
-  dblclick = Edit; empty rename = default name; Delete never asks; Ctrl-click opens the row menu. psui 319k -> relay 14:0x; lead told.
-- DONE 12-20 13:1x: INTERSECT-TWICE (lead, for psui) QUEUED beb124df51 (6 takes hm1220-isect2x-*, c373, t1=t2): every click on an
-  intersected face adds another separate line (own INTERSECTED + 2 PIERCE), also after a restart; Ctrl+Z ends the tool. Edge-pick notes
-  fixed to say copies: QUEUED 5e926b6dd1. psui >200k -> relay 13:1x; lead told.
 - RECORDER: run.mjs writes <out>/<name>.jsonl per step; SIGTERM -> .partial.json; RESUME_FROM=k reruns setup_steps then >=k; c302/merge.py joins.
 - DECISIONS 42ca3ca1fe: EVERY action a plain step (long press = drag {rel_px:[0,0],moves:1,hold:true}); js ONLY reads.
 - put.py refuses when main's seed differs (PUT_OVERWRITE=1). Chains: wait on count > base (base = count BEFORE the predecessor). Recorder 12-14.1 list.submenu (DECISIONS e67545864e).

@@ -42,3 +42,19 @@
   DONE 18:3x SNAPK2 (skasm): queued 9c2bdb06; corner always wins on a jump (relay 18:3x); lead told.
   DONE 17:02 SHELL-FUZZ-LIVE (bool): live/bool/shell-fuzz-live/index.md; live builds 13 / 66 checked (11 STEPs no solid on import), all
   fails "Could not shell part with selections."; 0ef7/988d OK but unchanged, 4c33/836d void vol rises. Raw l24/c378. bool + lead told.
+
+- DONE 12-21 01:0x: USERFLOW-SHELL-2T + SHELLFUZZ-AE90-3412 for bool (REQUESTS ANSWERED; live/bool/shell-fuzz-live/userflow-2t-faces.txt,
+  ae90-faces.txt, 3412-faces.txt, index.md). REST via bin/c388run.mjs (in-page K api on L2, xsrf decoded); L2 was signed out: relogin2.sh 2.
+- DONE 12-21 01:0x: PTCIRC-REFS queued 32e169d0 (relay 01:00). H/V snaps tie to the NEWEST point at a level. Readers l24/c386/refs.js
+  (getFeatureMsg().constraints[].parameters) + pre.js (selectionIds; map by hovering each point in select mode).
+- DONE 12-21 00:0x: SKFILLET-REACH queued 4bf1aadcfe (relay 00:0x). Seed lessons: `f` = Zoom to fit (Sketch fillet = toolbar
+  {tool:'Sketch fillet'}); dpx targets need keepTag:true, or no hover ids. Analysis: l24/c385/ana.py.
+- DONE 12-20 15:4x: IMPORT-TOL (core): analytic within ~10 um of the best fit; core/import-analytic/index.md.
+- DONE 12-20 14:0x: FEATURE-LIST-FEEL (lead, for psui) QUEUED 0efe9956 (28 takes hm1220-flist-*, t1=t2; start flist6 built in both lane
+  docs via kern/nrun2.mjs ONLY=flist6 (st/starts.json) and added to tests/ui-parity/starts.json). c374: gen.py, js/rows.js (list rows +
+  classes), js/lsd.js (element diff vs baseline: drop-indicator/ghost), js/tlf.js + tlfr.js (rAF timeline), an.py, cmp.sh (t1 vs t2),
+  tsum.py (ms after release), mkput.py. Drops snap to the nearest row boundary, change only on release; past-dependency moves allowed (red);
+  dblclick = Edit; empty rename = default name; Delete never asks; Ctrl-click opens the row menu. psui 319k -> relay 14:0x; lead told.
+- DONE 12-20 13:1x: INTERSECT-TWICE (lead, for psui) QUEUED beb124df51 (6 takes hm1220-isect2x-*, c373, t1=t2): every click on an
+  intersected face adds another separate line (own INTERSECTED + 2 PIERCE), also after a restart; Ctrl+Z ends the tool. Edge-pick notes
+  fixed to say copies: QUEUED 5e926b6dd1. psui >200k -> relay 13:1x; lead told.
