@@ -81,7 +81,7 @@ fn spine(e: &BallEdge, c: DVec3) -> FResult<DVec3> {
 
 /// The ball in the plane through `origin` square to `t`.
 fn ball_at(e: &BallEdge, s: usize, origin: DVec3, t: DVec3, r: f64, guess: DVec3) -> FResult<Ball> {
-    let (c, f) = rolling_ball(origin, t, &e.sup, r, guess)?;
+    let (c, f) = rolling_ball(origin, t, &e.sup, [r; 2], guess)?;
     Ok(Ball { c, p: [f[s], f[1 - s]] })
 }
 
@@ -469,7 +469,7 @@ fn v_corner(shape: &Shape, [a, b]: [usize; 2], r: f64, far: [FarEnd; 2]) -> FRes
         let (q, far_a) = if close(a0, b0) || close(a0, b1) { (a0, a1) } else if close(a1, b0) || close(a1, b1) { (a1, a0) } else { return Ok(None) };
         let far_b = if close(b0, q) { b1 } else { b0 };
         let Some(crease) = rounds_crease([&ea, &eb], q, far_a, r, scale)? else { return Ok(None) };
-        let natural = |e: &BallEdge| BallEdge { faces: e.faces, sup: [e.sup[0].natural(), e.sup[1].natural()], inward: e.inward, straight: e.straight, convex: e.convex };
+        let natural = |e: &BallEdge| BallEdge { faces: e.faces, sup: [e.sup[0].natural(), e.sup[1].natural()], inward: e.inward, straight: e.straight, convex: e.convex, first: e.first };
         let (ea, eb) = (natural(&ea), natural(&eb));
         let Some(sa) = ea.faces.iter().position(|f| eb.faces.contains(f)) else { return Ok(None) };
         let Some(sb) = eb.faces.iter().position(|f| ea.faces.contains(f)) else { return Ok(None) };

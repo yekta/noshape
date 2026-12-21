@@ -1498,7 +1498,7 @@ pub fn rolling_ball_tools(shape: &Shape, edges: &[usize], r: f64, stop: &std::sy
         let ef = shape.edge_faces()?;
         let scale = shape.bounding_box(false).map(|b| b.diagonal()).unwrap_or(1.0).max(1e-9);
         let chain = chain_ordered(shape, edges, true)?;
-        let tools = ball_tools(shape, &chain, &ef, &shape.faces(), (r, Section::Circular, false), scale, Some(stop))?;
+        let tools = ball_tools(shape, &chain, &ef, &shape.faces(), ([r; 2], Section::Circular, false), scale, Some(stop))?;
         let rims = tools.2.iter().map(|&(ci, _)| shape.sub_shape(ShapeType::Edge, chain[ci].index)).collect::<Result<Vec<_>, _>>();
         Ok((tools, rims))
     })();
@@ -1771,7 +1771,7 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                 direct = made_direct;
                 made?
             }
-            None => ball_tools(shape, &chain, &ef, &faces, (spec.r1, spec.section, at_middle), scale, None)?,
+            None => ball_tools(shape, &chain, &ef, &faces, ([spec.r1, spec.r2], spec.section, at_middle), scale, None)?,
         };
         conics = contacts;
         // Which of each tool's faces lie on its supports (generated) and which are its blend: the tools in parallel
@@ -3095,17 +3095,17 @@ fn natural_foot(n: &k::NurbsSurface, q: DVec3, mut uv: glam::DVec2) -> glam::DVe
     uv
 }
 
-/// The ball of radius `r` inside the material touching both supports, its centre in the plane through `origin` across
-/// `normal`: its centre and contacts.
-fn rolling_ball(origin: DVec3, normal: DVec3, sup: &[Support; 2], r: f64, guess: DVec3) -> FResult<(DVec3, [DVec3; 2])> {
+/// The ball inside the material touching both supports, `rad` off each (a sphere but for an asymmetric round), its
+/// centre in the plane through `origin` across `normal`: its centre and contacts.
+fn rolling_ball(origin: DVec3, normal: DVec3, sup: &[Support; 2], rad: Radii, guess: DVec3) -> FResult<(DVec3, [DVec3; 2])> {
     let t = normal.normalize();
     let e1 = t.any_orthonormal_vector();
     let e2 = t.cross(e1);
     let mut c = guess - t * (guess - origin).dot(t);
     for _ in 0..60 {
         // (c - foot) · n = r on both, c = origin + a e1 + b e2 (each foot's tangent plane).
-        let row = |(f, n): (DVec3, DVec3)| (n.dot(e1), n.dot(e2), r + (f - origin).dot(n));
-        let ((a0, b0, r0), (a1, b1, r1)) = (row(sup[0].foot(c)?), row(sup[1].foot(c)?));
+        let row = |(f, n): (DVec3, DVec3), r: f64| (n.dot(e1), n.dot(e2), r + (f - origin).dot(n));
+        let ((a0, b0, r0), (a1, b1, r1)) = (row(sup[0].foot(c)?, rad[0]), row(sup[1].foot(c)?, rad[1]));
         let det = a0 * b1 - a1 * b0;
         if det.abs() < 1e-12 {
             return Err(fail("the faces at the edge are tangent"));
@@ -3113,7 +3113,7 @@ fn rolling_ball(origin: DVec3, normal: DVec3, sup: &[Support; 2], r: f64, guess:
         let next = origin + e1 * ((r0 * b1 - r1 * b0) / det) + e2 * ((a0 * r1 - a1 * r0) / det);
         let moved = (next - c).length();
         c = next;
-        if moved < r * 1e-12 {
+        if moved < rad[0].max(rad[1]) * 1e-12 {
             return Ok((c, [sup[0].foot(c)?.0, sup[1].foot(c)?.0]));
         }
     }
@@ -3124,14 +3124,15 @@ fn rolling_ball(origin: DVec3, normal: DVec3, sup: &[Support; 2], r: f64, guess:
 /// plane, an arc through three points on a curved face) from the contacts to the edge's point in the section's plane
 /// (the direct build's strips on the part's faces), as its wire (a loft's section; a face cost 0.8 ms). With its first
 /// vertex (for the loft).
-fn ball_section(c: DVec3, t: [DVec3; 2], sup: &[Support; 2], r: f64, section: Section) -> FResult<(Shape, DVec3)> {
-    ball_section_deep(c, t, sup, r, section, 0.0)
+fn ball_section(c: DVec3, t: [DVec3; 2], sup: &[Support; 2], rad: Radii, section: Section) -> FResult<(Shape, DVec3)> {
+    ball_section_deep(c, t, sup, rad, section, 0.0)
 }
 
 /// [`ball_section`] with the edge's point moved `deep` on past the ball, into the edge's material, the sides leaving the
 /// supports at the contacts toward it: a tool overlapping the part and its neighbours rather than touching them along
 /// faces a loft holds only to some um (the run-ons a mitre's corner is the common of).
-fn ball_section_deep(c: DVec3, [t0, t1]: [DVec3; 2], sup: &[Support; 2], r: f64, section: Section, deep: f64) -> FResult<(Shape, DVec3)> {
+fn ball_section_deep(c: DVec3, [t0, t1]: [DVec3; 2], sup: &[Support; 2], rad: Radii, section: Section, deep: f64) -> FResult<(Shape, DVec3)> {
+    let r = rad[0].max(rad[1]);
     let (v0, v1) = ((t0 - c).normalize(), (t1 - c).normalize());
     let half = v0.dot(v1).clamp(-1.0, 1.0).acos() / 2.0;
     if half < 1e-6 || half > std::f64::consts::FRAC_PI_2 - 1e-6 {
@@ -3205,7 +3206,14 @@ fn ball_section_deep(c: DVec3, [t0, t1]: [DVec3; 2], sup: &[Support; 2], r: f64,
     let arc = match section {
         Section::Conic(rho) if rho <= 0.0 => k::make_line(t0, t1)?,
         Section::Conic(rho) => rational(t0, c + (v0 + v1).normalize() * (r / half.cos()), t1, rho / (1.0 - rho))?,
-        _ => k::make_arc_3pts(t0, c + (v0 + v1).normalize() * r, t1)?,
+        _ if rad[0] == rad[1] => k::make_arc_3pts(t0, c + (v0 + v1).normalize() * r, t1)?,
+        // An asymmetric round's: tangent to the faces at the contacts, its shoulder where those tangents meet, weighted
+        // as a circle's would be.
+        _ => {
+            let w = v0.dot(v1);
+            let (a, b) = ((rad[0] - w * rad[1]) / (1.0 - w * w), (rad[1] - w * rad[0]) / (1.0 - w * w));
+            rational(t0, c + v0 * a + v1 * b, t1, half.cos())?
+        }
     };
     Ok((k::make_wire(&[side(&sup[0], p, t0, [lift, DVec3::ZERO])?, arc, side(&sup[1], t1, p, [DVec3::ZERO, lift])?])?, p + lift))
 }
@@ -3227,10 +3235,10 @@ fn settle(mut q: DVec3, tol: f64, mut step: impl FnMut(DVec3) -> FResult<DVec3>)
 }
 
 /// A shared ball's section with its contacts in the order of `own` (an edge's own contacts there).
-fn ball_section_as(shared: &(DVec3, [DVec3; 2]), own: [DVec3; 2], sup: &[Support; 2], r: f64, section: Section) -> FResult<(Shape, DVec3)> {
+fn ball_section_as(shared: &(DVec3, [DVec3; 2]), own: [DVec3; 2], sup: &[Support; 2], rad: Radii, section: Section) -> FResult<(Shape, DVec3)> {
     let (c, [a, b]) = *shared;
     let swap = (a - own[1]).length() + (b - own[0]).length() < (a - own[0]).length() + (b - own[1]).length();
-    ball_section(c, if swap { [b, a] } else { [a, b] }, sup, r, section)
+    ball_section(c, if swap { [b, a] } else { [a, b] }, sup, rad, section)
 }
 
 /// One chain edge's rolling ball: its supports, the normals into the material at its middle, and whether it is a line
@@ -3241,7 +3249,12 @@ struct BallEdge {
     inward: DVec3,
     straight: bool,
     convex: bool,
+    /// Whether an asymmetric round's first radius is its setback on face 0 (live's rule, [`radius_first`]'s).
+    first: bool,
 }
+
+/// How far a round's ball sits off each of an edge's two supports, in their order (equal but for an asymmetric round's).
+type Radii = [f64; 2];
 
 thread_local! {
     static CONCAVE_BALLS: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
@@ -3386,7 +3399,12 @@ pub fn with_concave_balls<T>(f: impl FnOnce() -> T) -> T {
 
 impl BallEdge {
     fn forked(&self) -> BallEdge {
-        BallEdge { faces: self.faces, sup: [self.sup[0].forked(), self.sup[1].forked()], inward: self.inward, straight: self.straight, convex: self.convex }
+        BallEdge { faces: self.faces, sup: [self.sup[0].forked(), self.sup[1].forked()], inward: self.inward, straight: self.straight, convex: self.convex, first: self.first }
+    }
+    /// How far the ball of a round of radii `[r1, r2]` sits off this edge's supports: r1, set back on one face, is its
+    /// distance off the other.
+    fn radii(&self, [r1, r2]: Radii) -> Radii {
+        if self.first { [r2, r1] } else { [r1, r2] }
     }
 }
 
@@ -3416,13 +3434,14 @@ fn ball_edge(c: &ChainEdge, faces: [usize; 2], ff: [&Shape; 2], scale: f64) -> F
         (u[k], m[k]) = (uk, mk);
     }
     let convex = u[0].dot(m[1]) > 0.0;
+    let first = (-m[0]).cross(tangent).dot(u[0]) > 0.0;
     if !convex && !CONCAVE_BALLS.with(|c| c.get()) {
         return Err(fail("a concave edge's rolling ball"));
     }
     let m = if convex { m } else { [-m[0], -m[1]] };
     let sup = [Support::of(ff[0], p, m[0])?, Support::of(ff[1], p, m[1])?];
     let straight = matches!(info.curve, k::Curve::Line { .. }) && sup.iter().all(|s| matches!(s, Support::Plane { .. }));
-    Ok(BallEdge { faces, sup, inward: (m[0] + m[1]).normalize(), straight, convex })
+    Ok(BallEdge { faces, sup, inward: (m[0] + m[1]).normalize(), straight, convex, first })
 }
 
 /// The direction into face `f` from a point `p` of its edge across `tangent`, and the face's normal into the material;
@@ -3491,7 +3510,7 @@ fn ball_touching(sups: [&Support; 3], mut c: DVec3, r: f64, (around, reach): (DV
 /// None where the three-face ball doesn't settle. B-spline faces carry on past their edges (live's JhJ ends on face 30
 /// 0.026 mm past its edge with Fillet 29's face).
 fn rounds_crease([a, b]: [&BallEdge; 2], q: DVec3, own: DVec3, r: f64, scale: f64) -> FResult<Option<Vec<[DVec3; 3]>>> {
-    let natural = |e: &BallEdge| BallEdge { faces: e.faces, sup: [e.sup[0].natural(), e.sup[1].natural()], inward: e.inward, straight: e.straight, convex: e.convex };
+    let natural = |e: &BallEdge| BallEdge { faces: e.faces, sup: [e.sup[0].natural(), e.sup[1].natural()], inward: e.inward, straight: e.straight, convex: e.convex, first: e.first };
     let (a, b) = (&natural(a), &natural(b));
     let Some(c3) = three_face_ball([a, b], q, r, scale) else { return Ok(None) };
     let Some(s) = a.faces.iter().position(|f| b.faces.contains(f)) else { return Ok(None) };
@@ -3500,7 +3519,7 @@ fn rounds_crease([a, b]: [&BallEdge; 2], q: DVec3, own: DVec3, r: f64, scale: f6
     let off_b = |p: DVec3, guess: &mut DVec3| -> FResult<f64> {
         let mut c = *guess;
         for _ in 0..40 {
-            let (next, _) = rolling_ball(p, spine(b, c)?, &b.sup, r, c)?;
+            let (next, _) = rolling_ball(p, spine(b, c)?, &b.sup, [r; 2], c)?;
             let moved = (next - c).length();
             c = next;
             if moved < r * 1e-12 {
@@ -3530,7 +3549,7 @@ fn rounds_crease([a, b]: [&BallEdge; 2], q: DVec3, own: DVec3, r: f64, scale: f6
         if t.dot(d) < 0.0 {
             t = -t;
         }
-        let (next, _) = rolling_ball(c + t * h, t, &a.sup, r, c)?;
+        let (next, _) = rolling_ball(c + t * h, t, &a.sup, [r; 2], c)?;
         let frame = arc(next)?;
         // The crease's point on this arc: the sign change nearest the last one's angle, bracketed outward from it.
         const N: usize = 48;
@@ -3568,7 +3587,7 @@ fn rounds_crease([a, b]: [&BallEdge; 2], q: DVec3, own: DVec3, r: f64, scale: f6
             };
             let g0 = g_end(c0, &mut gb)?;
             for _ in 0..60 {
-                let m = rolling_ball((c0 + c1) * 0.5, d, &a.sup, r, c0)?.0;
+                let m = rolling_ball((c0 + c1) * 0.5, d, &a.sup, [r; 2], c0)?.0;
                 let gm = g_end(m, &mut gb)?;
                 if gm.signum() == g0.signum() {
                     c0 = m;
@@ -3646,7 +3665,7 @@ pub fn v_corner_crease(shape: &Shape, [a, b]: [usize; 2], r: f64) -> FResult<Opt
 /// The ball where two chain edges meet whose faces other than a common one are tangent along an edge there (a line's
 /// plane running on into a round): the ball touching the common face and that edge, the boundary between the two
 /// edges' rounds (live's circle KjpB between c2-hunting-knife's spine round and corner face). None otherwise.
-fn tangency_ball(shape: &Shape, ef: &[Vec<u32>], [a, b]: [&BallEdge; 2], q: DVec3, r: f64, scale: f64) -> FResult<Option<(DVec3, [DVec3; 2])>> {
+fn tangency_ball(shape: &Shape, ef: &[Vec<u32>], [a, b]: [&BallEdge; 2], q: DVec3, rad: Radii, scale: f64) -> FResult<Option<(DVec3, [DVec3; 2])>> {
     let common: Vec<usize> = a.faces.iter().copied().filter(|f| b.faces.contains(f)).collect();
     let [s] = common[..] else { return Ok(None) };
     let (ks, kp) = if a.faces[0] == s { (0, 1) } else { (1, 0) };
@@ -3666,11 +3685,12 @@ fn tangency_ball(shape: &Shape, ef: &[Vec<u32>], [a, b]: [&BallEdge; 2], q: DVec
     });
     let Some((edge, mut t, span)) = found else { return Ok(None) };
     let (sp, ss) = (a.sup[kp].fresh(), a.sup[ks].fresh());
+    let r = rad[0].max(rad[1]);
     let ball_at = |t: f64| -> FResult<(f64, DVec3, DVec3)> {
         let g = edge.point_at(t)?;
-        let c = g + sp.foot(g)?.1 * r;
+        let c = g + sp.foot(g)?.1 * rad[kp];
         let (f, n) = ss.foot(c)?;
-        Ok(((c - f).dot(n) - r, c, g))
+        Ok(((c - f).dot(n) - rad[ks], c, g))
     };
     let h = span * 1e-6;
     for _ in 0..30 {
@@ -3693,7 +3713,8 @@ fn tangency_ball(shape: &Shape, ef: &[Vec<u32>], [a, b]: [&BallEdge; 2], q: DVec
 /// (the straight edge's), so their tools meet exactly; at a free end the ball rolls on along its supports until it is
 /// off the part.
 /// (`stop`: given up when set, between balls and before each loft: tools made ahead that turn out not to be needed.)
-fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shape], (r, kind, at_middle): (f64, Section, bool), scale: f64, stop: Option<&std::sync::atomic::AtomicBool>) -> FResult<BallSet> {
+fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shape], (rr, kind, at_middle): (Radii, Section, bool), scale: f64, stop: Option<&std::sync::atomic::AtomicBool>) -> FResult<BallSet> {
+    let r = rr[0].max(rr[1]);
     let halt = || -> FResult<()> {
         match stop.is_some_and(|s| s.load(std::sync::atomic::Ordering::Relaxed)) {
             true => Err(fail("not needed")),
@@ -3806,7 +3827,7 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
             let (f, n) = third.foot(c)?;
             Ok((c - f).dot(n) - r)
         };
-        let start = rolling_ball(q, d, &pair, r, q + edges[at[ka]].inward * r)?;
+        let start = rolling_ball(q, d, &pair, rr, q + edges[at[ka]].inward * r)?;
         if gap(start.0)? <= 0.0 {
             return Err(no());
         }
@@ -3815,7 +3836,7 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
         let (mut lo, mut lo_ball, mut hi) = (0.0, start, None);
         while hi.is_none() && lo < reach {
             let s = (lo + 0.25 * r).min(reach);
-            let b = rolling_ball(q + d * s, d, &pair, r, lo_ball.0)?;
+            let b = rolling_ball(q + d * s, d, &pair, rr, lo_ball.0)?;
             match gap(b.0)? > 0.0 {
                 true => (lo, lo_ball) = (s, b),
                 false => hi = Some(s),
@@ -3824,13 +3845,13 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
         let mut hi = hi.ok_or_else(no)?;
         while hi - lo > r * 1e-12 {
             let mid = 0.5 * (lo + hi);
-            let b = rolling_ball(q + d * mid, d, &pair, r, lo_ball.0)?;
+            let b = rolling_ball(q + d * mid, d, &pair, rr, lo_ball.0)?;
             match gap(b.0)? > 0.0 {
                 true => (lo, lo_ball) = (mid, b),
                 false => hi = mid,
             }
         }
-        let (centre, touch) = rolling_ball(q + d * hi, d, &pair, r, lo_ball.0)?;
+        let (centre, touch) = rolling_ball(q + d * hi, d, &pair, rr, lo_ball.0)?;
         if !inside(centre) {
             return Err(no());
         }
@@ -3839,9 +3860,9 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
         const N: usize = 8;
         let (mut secs, mut starts, mut guess) = (Vec::new(), Vec::new(), start.0);
         for i in 0..=N {
-            let (c, t) = rolling_ball(q + d * (hi * i as f64 / N as f64), d, &pair, r, guess)?;
+            let (c, t) = rolling_ball(q + d * (hi * i as f64 / N as f64), d, &pair, rr, guess)?;
             guess = c;
-            let (sec, first) = ball_section(c, t, &pair, r, kind)?;
+            let (sec, first) = ball_section(c, t, &pair, rr, kind)?;
             secs.push(sec);
             starts.push(first);
         }
@@ -3863,6 +3884,10 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
         let at: Vec<usize> = chain.iter().enumerate().filter(|(_, c)| near(c.start, q) || near(c.end, q)).map(|(i, _)| i).collect();
         if at.len() < 3 {
             continue;
+        }
+        // (An asymmetric round's three faces have no one ball.)
+        if rr[0] != rr[1] {
+            return Err(fail("rounds meeting three at a corner"));
         }
         let mut fs: Vec<usize> = at.iter().flat_map(|&i| edges[i].faces).collect();
         fs.sort_unstable();
@@ -3940,7 +3965,7 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
         let at: Vec<(usize, DVec3)> = chain.iter().enumerate().filter_map(|(i, c)| if near(c.start, q) { Some((i, tangent_dir(c, true).map(|t| -t))) } else if near(c.end, q) { Some((i, tangent_dir(c, false))) } else { None }).map(|(i, out)| out.map(|o| (i, o))).collect::<FResult<_>>()?;
         let [(i, out_i), (j, out_j)] = at[..] else { return Ok(None) };
         let (Some(ei), Some(ej)) = (own.iter().find(|x| x.0 == i).map(|x| &x.1), own.iter().find(|x| x.0 == j).map(|x| &x.1)) else { return Ok(None) };
-        if ei.convex || ej.convex || ei.straight || ej.straight {
+        if ei.convex || ej.convex || ei.straight || ej.straight || rr[0] != rr[1] {
             return Ok(None);
         }
         // (The two other faces at an angle there: tangent ones are [`tangency_ball`]'s.)
@@ -3965,10 +3990,10 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
         if mitre_at(own, q)?.is_some() {
             return Ok(None);
         }
-        if let Some(b) = tangency_ball(shape, ef, [ei, ej], q, r, scale)? {
+        if let Some(b) = tangency_ball(shape, ef, [ei, ej], q, ei.radii(rr), scale)? {
             return Ok(Some(b));
         }
-        Ok(Some(rolling_ball(q, tangent_dir(&chain[i], is_start)?, &ei.sup, r, q + ei.inward * r)?))
+        Ok(Some(rolling_ball(q, tangent_dir(&chain[i], is_start)?, &ei.sup, ei.radii(rr), q + ei.inward * r)?))
     };
     // A section off the part: its corners and their middle outside.
     let pbox = shape.bounding_box(false)?;
@@ -4027,10 +4052,10 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
                 }));
         if prism {
             let d = along;
-            let ball = |q: DVec3| rolling_ball(q, d, &e.sup, r, q + e.inward * r);
+            let ball = |q: DVec3| rolling_ball(q, d, &e.sup, e.radii(rr), q + e.inward * r);
             let section = |q: DVec3| -> FResult<(Shape, DVec3)> {
                 let (c, t) = ball(q)?;
-                ball_section(c, t, &e.sup, r, kind)
+                ball_section(c, t, &e.sup, e.radii(rr), kind)
             };
             // Run on past a free end until the section is off the part.
             let mut ext = [0.0f64; 2];
@@ -4066,7 +4091,7 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
                 (None, None) => (c.end - c.start).dot(d) + ext[1],
             };
             let (first, _) = match &ends[0] {
-                Some(j) => ball_section_as(j, ball(c.start + d * s0)?.1, &e.sup, r, kind)?,
+                Some(j) => ball_section_as(j, ball(c.start + d * s0)?.1, &e.sup, e.radii(rr), kind)?,
                 None => section(c.start + d * s0)?,
             };
             let tool = k::extrude(&k::make_face_from_wire(&first, true)?, d * (s1 - s0))?.shape;
@@ -4091,7 +4116,7 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
             };
             let ball = |phi: f64| {
                 let (q, t) = at(phi);
-                rolling_ball(q, t, &e.sup, r, q + e.inward * r)
+                rolling_ball(q, t, &e.sup, e.radii(rr), q + e.inward * r)
             };
             let angle_of = |v: DVec3| {
                 let v0 = c.start - center;
@@ -4111,7 +4136,7 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
                     *e_end = 0.5 * r * k as f64 / reach;
                     let phi = if end == 0 { -*e_end } else { span + *e_end };
                     let (cb, tb) = ball(phi)?;
-                    if off(&ball_section(cb, tb, &e.sup, r, kind)?.0)? {
+                    if off(&ball_section(cb, tb, &e.sup, e.radii(rr), kind)?.0)? {
                         break;
                     }
                 }
@@ -4129,10 +4154,10 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
                 None => span + ext[1],
             };
             let (first, _) = match &ends[0] {
-                Some(j) => ball_section_as(j, ball(phi0)?.1, &e.sup, r, kind)?,
+                Some(j) => ball_section_as(j, ball(phi0)?.1, &e.sup, e.radii(rr), kind)?,
                 None => {
                     let (cb, tb) = ball(phi0)?;
-                    ball_section(cb, tb, &e.sup, r, kind)?
+                    ball_section(cb, tb, &e.sup, e.radii(rr), kind)?
                 }
             };
             let tool = k::revolve(&k::make_face_from_wire(&first, true)?, center, a, if closed { std::f64::consts::TAU } else { phi1 - phi0 })?.shape;
@@ -4228,7 +4253,7 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
                 }
                 let sg = Support::of(&faces[g], touch, inward)?;
                 let sup = if j == 0 { [sg, e.sup[1].forked()] } else { [e.sup[0].forked(), sg] };
-                if let Ok((cg, tg)) = rolling_ball(p, t, &sup, r, guess)
+                if let Ok((cg, tg)) = rolling_ball(p, t, &sup, e.radii(rr), guess)
                     && !sup[j].off_face(cg)
                     && (tg[j] - touch).length() < r
                 {
@@ -4245,12 +4270,12 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
             for _ in 0..30 {
                 let mid = 0.5 * (lo + hi);
                 let (q, tq) = at(f_at(mid))?;
-                let (cq, _) = rolling_ball(q, tq, &e.sup, r, guess)?;
+                let (cq, _) = rolling_ball(q, tq, &e.sup, e.radii(rr), guess)?;
                 if e.sup[j].off_face(cq) == off_at_from { lo = mid } else { hi = mid }
             }
             let (q, tq) = at(f_at(0.5 * (lo + hi)))?;
-            let (cx, tx) = rolling_ball(q, tq, &e.sup, r, guess)?;
-            ball_section_deep(cx, tx, &e.sup, r, kind, deep)
+            let (cx, tx) = rolling_ball(q, tq, &e.sup, e.radii(rr), guess)?;
+            ball_section_deep(cx, tx, &e.sup, e.radii(rr), kind, deep)
         };
         let mut breaks: Vec<usize> = Vec::new();
         let mut sec_on: Vec<[usize; 2]> = Vec::new();
@@ -4269,15 +4294,15 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
             // (A concave edge's free end where its faces turn tangent: the ball vanishes there, the loft packs its
             // stations toward the end and ends on the end point (asm-scissor-lift's tab ends at the plate).)
             let vanishing = !e.convex && !closed && ((k == 0 && ends[0].is_none() && mitres[0].is_none()) || (k == n && ends[1].is_none() && mitres[1].is_none()));
-            let rolled = rolling_ball(p, t, &e.sup, r, guess);
+            let rolled = rolling_ball(p, t, &e.sup, e.radii(rr), guess);
             if vanishing && rolled.as_ref().map_or(true, |(_, touch)| (touch[0] - touch[1]).length() < r * 1e-3) {
                 let fracs: &[f64] = if k == 0 { &[0.02, 0.1, 0.3, 0.6] } else { &[0.6, 0.3, 0.1, 0.02] };
                 for &d in fracs {
                     let (q, tq) = at(if k == 0 { d / n as f64 } else { 1.0 - d / n as f64 })?;
                     // (A ball touching both faces almost at one point makes a loft that crosses itself at its end.)
-                    if let Ok((cq, touch)) = rolling_ball(q, tq, &e.sup, r, guess)
+                    if let Ok((cq, touch)) = rolling_ball(q, tq, &e.sup, e.radii(rr), guess)
                         && (touch[0] - touch[1]).length() >= r * 0.05
-                        && let Ok((face, start)) = ball_section(cq, touch, &e.sup, r, kind)
+                        && let Ok((face, start)) = ball_section(cq, touch, &e.sup, e.radii(rr), kind)
                     {
                         guess = cq;
                         secs.push(face);
@@ -4304,7 +4329,7 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
                 if station_on.is_empty() {
                     let (q, tq) = at(if closed { (f + 0.5 * step_f).rem_euclid(1.0) } else { f + 0.5 * step_f })?;
                     let sup = [e.sup[0].forked(), e.sup[1].forked()];
-                    if let Ok((cq, tq2)) = rolling_ball(q, tq, &sup, r, centre)
+                    if let Ok((cq, tq2)) = rolling_ball(q, tq, &sup, e.radii(rr), centre)
                         && sup[j].off_face(cq)
                         && let Some((_, g, ..)) = onto_beside(j, q, tq, tq2[j], cq, None)?
                     {
@@ -4400,11 +4425,11 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
                         let w = if back { 1.0 - w } else { w };
                         let (q, tq) = at(if closed { (fb + span * w).rem_euclid(1.0) } else { fb + span * w })?;
                         let s = [ns[0].forked(), ns[1].forked()];
-                        let Ok((ca, ta)) = rolling_ball(q, tq, &s, r, nc) else { return Ok(None) };
+                        let Ok((ca, ta)) = rolling_ball(q, tq, &s, e.radii(rr), nc) else { return Ok(None) };
                         if (ta[j] - nt[j]).length() > (ta[j] - ft[j]).length() {
                             return Ok(None);
                         }
-                        Ok(Some(((ca - far_foot(ca)?).length() - r, ca, ta)))
+                        Ok(Some(((ca - far_foot(ca)?).length() - e.radii(rr)[j], ca, ta)))
                     };
                     let (mut lo, mut hi) = (0.0, 1.0);
                     for _ in 0..30 {
@@ -4447,7 +4472,7 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
                             M => to,
                             _ => walk.foot(from + (to - from) * (i as f64 / M as f64))?.0,
                         };
-                        let (face, start) = ball_section_deep(cx, tw, &e.sup, r, kind, deep)?;
+                        let (face, start) = ball_section_deep(cx, tw, &e.sup, e.radii(rr), kind, deep)?;
                         sec_on.push(on);
                         secs.push(face);
                         starts.push(start);
@@ -4459,8 +4484,8 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
             centres.push(centre);
             centres_at.push(p);
             let (face, start) = match shared {
-                Some(j) => ball_section_as(j, touch, &e.sup, r, kind)?,
-                None => ball_section_deep(centre, touch, sup_k.as_ref().unwrap_or(&e.sup), r, kind, deep)?,
+                Some(j) => ball_section_as(j, touch, &e.sup, e.radii(rr), kind)?,
+                None => ball_section_deep(centre, touch, sup_k.as_ref().unwrap_or(&e.sup), e.radii(rr), kind, deep)?,
             };
             sec_on.push(on);
             secs.push(face);
@@ -4517,7 +4542,7 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
                 // elsewhere on each platform, c2-surf-workshop-knifehandle's Fillet 2.)
                 let ball = loop {
                     let q = last + dir * stride;
-                    let ball = rolling_ball(q, dir, &sup, r, q).and_then(|(centre, touch)| Ok((centre, ball_section(centre, touch, &sup, r, kind)?)));
+                    let ball = rolling_ball(q, dir, &sup, e.radii(rr), q).and_then(|(centre, touch)| Ok((centre, ball_section(centre, touch, &sup, e.radii(rr), kind)?)));
                     if ball.is_ok() || extends || stride <= r / 16.0 {
                         break ball;
                     }
@@ -4574,8 +4599,8 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
             let stride = 0.25 * r;
             for _ in 0..48 {
                 let q = last + dir * stride;
-                let (centre, touch) = rolling_ball(q, dir, &sup, r, q)?;
-                let (face, start) = ball_section_deep(centre, touch, &sup, r, kind, deep)?;
+                let (centre, touch) = rolling_ball(q, dir, &sup, e.radii(rr), q)?;
+                let (face, start) = ball_section_deep(centre, touch, &sup, e.radii(rr), kind, deep)?;
                 dir = (centre - last).normalize();
                 last = centre;
                 more.push(face);
@@ -4894,18 +4919,19 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
     for (t, wedge) in wedges {
         tools[t] = k::fuse(&tools[t], &wedge)?.shape;
     }
-    let conics = edges.iter().flat_map(|e| plane_cylinder_contacts(&e.sup, r)).collect();
+    let conics = edges.iter().flat_map(|e| plane_cylinder_contacts(&e.sup, e.radii(rr))).collect();
     tools.extend(more);
     Ok((tools, conics, of))
 }
 
-/// The contact curves of a ball of radius `r` rolling between a plane and a cylinder: the plane offset by `r` meets the
-/// cylinder offset by `r` along the ball's centres, an ellipse; its contact with the plane is that ellipse moved onto
+/// The contact curves of a ball rolling between a plane and a cylinder, `rad` off each: the plane so offset meets the
+/// cylinder so offset along the ball's centres, an ellipse; its contact with the plane is that ellipse moved onto
 /// the plane, its contact with the cylinder (radially in) the cylinder's section by a plane through the same axis
 /// point, tilted R'/R as much (live c2-hunting-knife's Jjt: 3.015587 x 3). None where the plane runs along the axis.
-fn plane_cylinder_contacts(sup: &[Support; 2], r: f64) -> Vec<k::Conic> {
-    let (plane, cyl) = match sup {
-        [p @ Support::Plane { .. }, c @ Support::Cylinder { .. }] | [c @ Support::Cylinder { .. }, p @ Support::Plane { .. }] => (p, c),
+fn plane_cylinder_contacts(sup: &[Support; 2], rad: Radii) -> Vec<k::Conic> {
+    let (plane, cyl, on_plane, on_cyl) = match sup {
+        [p @ Support::Plane { .. }, c @ Support::Cylinder { .. }] => (p, c, rad[0], rad[1]),
+        [c @ Support::Cylinder { .. }, p @ Support::Plane { .. }] => (p, c, rad[1], rad[0]),
         _ => return Vec::new(),
     };
     let (Support::Plane { o: po, n }, Support::Cylinder { o: co, a, r: rc, s }) = (plane, cyl) else { return Vec::new() };
@@ -4913,8 +4939,8 @@ fn plane_cylinder_contacts(sup: &[Support; 2], r: f64) -> Vec<k::Conic> {
     if na.abs() < 1e-9 {
         return Vec::new();
     }
-    let spine = rc + s * r;
-    let o = *co + *a * ((*po + *n * r - *co).dot(*n) / na);
+    let spine = rc + s * on_cyl;
+    let o = *co + *a * ((*po + *n * on_plane - *co).dot(*n) / na);
     let ellipse = |centre: DVec3, normal: DVec3, minor: f64| {
         let normal = normal.normalize();
         let along = *a - normal * a.dot(normal);
@@ -4922,7 +4948,7 @@ fn plane_cylinder_contacts(sup: &[Support; 2], r: f64) -> Vec<k::Conic> {
         k::Conic { centre, normal, major_dir, major: minor / a.dot(normal).abs(), minor }
     };
     let tilted = (*n - *a * na) * (spine / rc) + *a * na;
-    vec![ellipse(o - *n * r, *n, spine), ellipse(o, tilted, *rc)]
+    vec![ellipse(o - *n * on_plane, *n, spine), ellipse(o, tilted, *rc)]
 }
 
 /// A rolling ball's new edges on the result rebuilt as the conics they are (`conics`, its contacts with planes and
@@ -8261,7 +8287,7 @@ fn canal_corner(shape: &Shape, names: &[Name], r: f64, scale: f64) -> FResult<Op
 
 #[cfg(test)]
 mod tests {
-    use super::{ChainEdge, Section, Support, ball_edge, ball_tools, chain, chain_ordered, grid_key, into_face, own_sections, plane_cylinder_contacts, rolling_ball, settle, tangency_ball, with_concave_balls};
+    use super::{ChainEdge, Section, Support, ball_edge, ball_section, ball_tools, chain, chain_ordered, grid_key, into_face, own_sections, plane_cylinder_contacts, rolling_ball, settle, tangency_ball, with_concave_balls};
     use glam::DVec3;
     use noshape_kernel::{self as k, Shape, ShapeType};
 
@@ -8343,7 +8369,7 @@ mod tests {
             .unwrap();
         let chain = chain_ordered(&body, &[foot], true).unwrap();
         let scale = body.bounding_box(false).unwrap().diagonal();
-        let (tools, ..) = with_concave_balls(|| ball_tools(&body, &chain, &body.edge_faces().unwrap(), &body.faces(), (1.5, Section::Circular, false), scale, None)).unwrap();
+        let (tools, ..) = with_concave_balls(|| ball_tools(&body, &chain, &body.edge_faces().unwrap(), &body.faces(), ([1.5; 2], Section::Circular, false), scale, None)).unwrap();
         let b = tools[0].bounding_box(false).unwrap();
         assert!(b.max.x < 4.0 + 1e-6 && b.min.z > -1e-6 && b.max.z < 10.0 + 1e-6, "{b:?}");
         // Between the ledge, the wall and the ball's arc, x 3..4.
@@ -8365,7 +8391,7 @@ mod tests {
         assert_eq!(at.len(), 3);
         let chain = chain_ordered(&body, &at, true).unwrap();
         let scale = body.bounding_box(false).unwrap().diagonal();
-        let (tools, ..) = ball_tools(&body, &chain, &body.edge_faces().unwrap(), &body.faces(), (5.0, Section::Circular, false), scale, None).unwrap();
+        let (tools, ..) = ball_tools(&body, &chain, &body.edge_faces().unwrap(), &body.faces(), ([5.0; 2], Section::Circular, false), scale, None).unwrap();
         let rims: Vec<Shape> = chain.iter().map(|c| c.shape.clone()).collect();
         let made = k::blend_direct(&body, &tools, &rims).unwrap().shape;
         assert!(made.is_valid());
@@ -8414,7 +8440,7 @@ mod tests {
         assert_eq!(at.len(), 3);
         let chain = chain_ordered(&body, &at, true).unwrap();
         let scale = body.bounding_box(false).unwrap().diagonal();
-        let (tools, ..) = ball_tools(&body, &chain, &body.edge_faces().unwrap(), &body.faces(), (10.0, Section::Circular, false), scale, None).unwrap();
+        let (tools, ..) = ball_tools(&body, &chain, &body.edge_faces().unwrap(), &body.faces(), ([10.0; 2], Section::Circular, false), scale, None).unwrap();
         let rims: Vec<Shape> = chain.iter().map(|c| c.shape.clone()).collect();
         let made = k::blend_direct(&body, &tools, &rims).unwrap().shape;
         assert!(made.is_valid());
@@ -8459,6 +8485,52 @@ mod tests {
         assert!((out[1].start - p(59.0, 1.0, -1.0)).length() < 1e-9);
     }
 
+    /// An asymmetric round's ball between a box's top and side (mm): its centre 2 below the top and 0.5 in from the side,
+    /// each contact that centre's foot, and its section's arc inside the corner, tangent to both faces.
+    #[test]
+    fn an_asymmetric_ball_sits_each_radius_off_its_face() {
+        let sup = [Support::Plane { o: DVec3::ZERO, n: -DVec3::Z }, Support::Plane { o: DVec3::ZERO, n: -DVec3::X }];
+        let (c, [t0, t1]) = rolling_ball(DVec3::new(0.0, 3.0, 0.0), DVec3::Y, &sup, [2.0, 0.5], DVec3::new(-1.0, 3.0, -1.0)).unwrap();
+        assert!((c - DVec3::new(-0.5, 3.0, -2.0)).length() < 1e-12, "{c:?}");
+        assert!((t0 - DVec3::new(-0.5, 3.0, 0.0)).length() < 1e-12 && (t1 - DVec3::new(0.0, 3.0, -2.0)).length() < 1e-12, "{t0:?} {t1:?}");
+        let (wire, _) = ball_section(c, [t0, t1], &sup, [2.0, 0.5], Section::Circular).unwrap();
+        let arc = wire.edges().into_iter().find(|e| e.edge_info().is_ok_and(|i| !matches!(i.curve, k::Curve::Line { .. }))).expect("the arc");
+        let info = arc.edge_info().unwrap();
+        for i in 1..10 {
+            let q = arc.point_at(info.first_param + (info.last_param - info.first_param) * i as f64 / 10.0).unwrap();
+            assert!(q.x < 0.0 && q.x > -0.5 && q.z < 0.0 && q.z > -2.0 && (q.y - 3.0).abs() < 1e-12, "off the corner: {q:?}");
+        }
+        for (t, across) in [(info.first_param, DVec3::Z), (info.last_param, DVec3::X)] {
+            assert!(arc.tangent_at(t).unwrap().normalize().dot(across).abs() < 1e-9, "not tangent to its face");
+        }
+    }
+
+    /// An asymmetric round's first radius is its setback on the face the edge has on its left as it runs, whichever way the
+    /// chain runs along it and in whichever order its faces come: the ball sits that far off the other face.
+    #[test]
+    fn an_asymmetric_rounds_first_face_doesnt_turn_with_the_chain() {
+        let body = k::make_box(&k::Plane::new(DVec3::ZERO, DVec3::Z, DVec3::X), 4.0, 3.0, 2.0).unwrap();
+        let (faces, ef) = (body.faces(), body.edge_faces().unwrap());
+        for (e, fs) in ef.iter().enumerate() {
+            let shape = body.sub_shape(ShapeType::Edge, e).unwrap();
+            let info = shape.edge_info().unwrap();
+            let middle = (info.start + info.end) / 2.0;
+            let along = shape.tangent_at((info.first_param + info.last_param) / 2.0).unwrap().normalize();
+            let fs = [fs[0] as usize, fs[1] as usize];
+            for (forward, fs) in [(true, fs), (false, fs), (true, [fs[1], fs[0]]), (false, [fs[1], fs[0]])] {
+                let (start, end) = if forward { (info.start, info.end) } else { (info.end, info.start) };
+                let c = ChainEdge { index: e, shape: shape.clone(), start, end, length: info.length, forward };
+                let edge = ball_edge(&c, fs, [&faces[fs[0]], &faces[fs[1]]], 5.4).unwrap();
+                let (_, touch) = rolling_ball(middle, along, &edge.sup, edge.radii([0.6, 0.2]), middle + edge.inward * 0.6).unwrap();
+                for k in 0..2 {
+                    let left = faces[fs[k]].normal_at_point(middle).unwrap().normalize().cross(along);
+                    let want = if (touch[k] - middle).dot(left) > 0.0 { 0.6 } else { 0.2 };
+                    assert!(((touch[k] - middle).length() - want).abs() < 1e-9, "edge {e} forward {forward}: {} on a face it has on its {}", (touch[k] - middle).length(), if want == 0.6 { "left" } else { "right" });
+                }
+            }
+        }
+    }
+
     /// Live c2-hunting-knife's Fillet 3 (mm): the 0.5 ball between the bottom plane and the R3 cove, and its contacts'
     /// ellipses: Kj1B on the plane 3.502620 x 3.5, KjtB on the cove 3.003056 x 3 (and the top's Jj1 3.513369, Jjt
     /// 3.015587).
@@ -8477,10 +8549,10 @@ mod tests {
             let round = axis + DVec3::new(-0.4, 2.973, 0.0).normalize() * 3.0;
             let on_edge = round.with_z(point.z - n.x * (round.x - point.x) / n.z);
             let tangent = DVec3::Z.cross(on_edge - axis).normalize();
-            let (c, [t0, t1]) = rolling_ball(on_edge, tangent, &sup, 0.5, on_edge + (n + (on_edge - axis).with_z(0.0).normalize()) * 0.3).unwrap();
+            let (c, [t0, t1]) = rolling_ball(on_edge, tangent, &sup, [0.5; 2], on_edge + (n + (on_edge - axis).with_z(0.0).normalize()) * 0.3).unwrap();
             assert!(((c - point).dot(n) - 0.5).abs() < 1e-9, "the ball's centre is off the plane by {}", (c - point).dot(n));
             assert!(((c - axis).with_z(0.0).length() - 3.5).abs() < 1e-9);
-            let conics = plane_cylinder_contacts(&sup, 0.5);
+            let conics = plane_cylinder_contacts(&sup, [0.5; 2]);
             assert_eq!(conics.len(), 2);
             assert!((conics[0].major - majors.0).abs() < 2e-6 && (conics[0].minor - 3.5).abs() < 1e-9, "{:?}", conics[0]);
             assert!((conics[1].major - majors.1).abs() < 2e-6 && (conics[1].minor - 3.0).abs() < 1e-9, "{:?}", conics[1]);
@@ -8538,7 +8610,7 @@ mod tests {
         let (a, b) = (ball(rim[0]), ball(rim[1]));
         assert_eq!(a.sup.iter().chain(&b.sup).filter(|s| matches!(s, Support::Nurbs { .. })).count(), 2, "the tube's halves B-splines");
         let q = DVec3::new(4.1, 0.0, 20.0);
-        let (c, _) = tangency_ball(&body, &ef, [&a, &b], q, 0.4, scale).unwrap().expect("the seam's ball");
+        let (c, _) = tangency_ball(&body, &ef, [&a, &b], q, [0.4; 2], scale).unwrap().expect("the seam's ball");
         assert!(c.y.abs() < 1e-9 && (c.z - 19.6).abs() < 1e-9 && c.x < 4.1, "{c}");
     }
 }
