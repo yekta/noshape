@@ -18725,3 +18725,26 @@ fn a_search_that_finds_no_tool_keeps_its_text_and_the_keyboard(cx: &mut TestAppC
     assert_eq!((s["focus"]["kind"].as_str(), s["focus"]["text"].as_str()), (Some("search-tools"), Some("Mass properties")), "{}", s["focus"]);
     assert!(s["dialog"].is_null(), "nothing run: {}", s["dialog"]);
 }
+
+/// Live2 hm1221-userflow3 s42-43 (both takes): in the Top view, live's runner hovers and picks Right on its trace 49 px
+/// under the origin; the runner's graphics spot for an edge-on plane is its trace, not the list row.
+#[gpui::test]
+fn an_edge_on_plane_is_alone_on_its_trace(cx: &mut TestAppContext) {
+    let (window, view) = part_studio(cx, "edge-on-plane");
+    cx.update(|cx| view.read(cx).viewport.clone()).update(cx, |vp, cx| {
+        vp.camera.set_view(noshape_render::StandardView::Top);
+        vp.request_frame(cx);
+    });
+    draw(cx, window);
+    let alone = |cx: &mut TestAppContext, name: &str, dx: f64| {
+        cx.update(|cx| {
+            let v = view.read(cx);
+            let at = v.viewport.read(cx).project(glam::DVec3::new(0.0, -0.0135, 0.0)).unwrap() + glam::DVec2::new(dx, 0.0);
+            v.plane_alone_at(name, at, cx)
+        })
+    };
+    assert!(alone(cx, "Right", 0.0), "Right on its trace");
+    assert!(alone(cx, "Right", 2.0), "2 px off its trace");
+    assert!(!alone(cx, "Right", 6.0), "6 px off its trace");
+    assert!(!alone(cx, "Front", 0.0), "Front's trace is the horizontal through the origin");
+}

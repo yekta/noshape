@@ -1125,13 +1125,42 @@ impl PartStudioView {
         let d = d.normalize();
         let f = &p.frame;
         let denom = d.dot(f.normal);
-        if denom.abs() < 1e-9 {
-            return false;
+        // Edge-on, its trace: live picks it there (live2 hm1221-userflow3 s42-43: Right in the Top view, 49 px under
+        // the origin), at the depth where the ray enters its rectangle.
+        if denom.abs() < 0.02 {
+            return self.edge_on_plane_point(p, o, d, at, cx).is_some_and(|w| self.plane_point_clear(p, w, at, cx));
         }
         let t = (f.origin - o).dot(f.normal) / denom;
         let w = o + d * t;
         let local = f.to_local(w) - p.center;
         t > 0.0 && local.x.abs() <= p.half_width && local.y.abs() <= p.half_height && self.plane_point_clear(p, w, at, cx)
+    }
+
+    /// Edge-on plane `p`'s nearest point along the ray `o`, `d` through viewport point `at`, when `at` lies on its
+    /// trace (3 px).
+    fn edge_on_plane_point(&self, p: &noshape_model::display::PlaneDisplay, o: DVec3, d: DVec3, at: DVec2, cx: &App) -> Option<DVec3> {
+        let f = &p.frame;
+        let (l0, l1) = (f.to_local(o) - p.center, f.to_local(o + d) - p.center);
+        let ld = l1 - l0;
+        let (mut enter, mut exit) = (f64::NEG_INFINITY, f64::INFINITY);
+        for (a, v, h) in [(l0.x, ld.x, p.half_width), (l0.y, ld.y, p.half_height)] {
+            if v.abs() < 1e-12 {
+                if a.abs() > h {
+                    return None;
+                }
+                continue;
+            }
+            let (t0, t1) = ((-h - a) / v, (h - a) / v);
+            enter = enter.max(t0.min(t1));
+            exit = exit.min(t0.max(t1));
+        }
+        if enter > exit || exit <= 0.0 {
+            return None;
+        }
+        let w = o + d * enter.max(0.0);
+        let on_plane = w - f.normal * (w - f.origin).dot(f.normal);
+        let seen = self.viewport.read(cx).project(on_plane)?;
+        (seen.distance(at) <= 3.0).then_some(w)
     }
 
     /// Plane `p`'s point `w`, seen at viewport point `at`, is in front of every other shown plane and part and clear of
