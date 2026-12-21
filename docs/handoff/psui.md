@@ -35,14 +35,25 @@ docs/DECISIONS.md (read first; it wins over anything here).
 
 ## NEWER 2026-12-21 (written 2026-12-21 23:22 UTC; wins over STATE below)
 - LANDED: abaa3a37 (ebff489e20), the Origin constraint fix (80aa87a53d; trim replay 223/223), matrix rows (f60247ae6c).
-- IN psui-uf3, NOT queued (2 commits + uncommitted), tests on the Mac (t-par.sh, results /root/psui-scratch/t-par.log):
+- IN psui-uf3, all COMMITTED (87614fc8df, 7efc4f8e9b, e2513d339d on 0b12666852), NOT queued: one test fails, see TESTS.
   1. Extend's pick: solid band #F2FF80, line faint on it, 11 px disc on the end, 6 px blue dot at the preview's end.
   2. Extend over a line's end lights the line + disc (uf4 s136; sketch_hover_pick starts from sketch_reach_pick).
   3. Tangent arc: no snap square before its start (uf4 s36).
   4. Line's H/V dash is #E2BC2C (sketch/52, uf4); a 3 point arc's stays #FECB33 (sketch-tools-1123). PER TOOL, both measured.
   5. No pointer dot before the first click with Line, Circle, Corner rect; arcs, conic, spline, text keep it (1123 shots).
      CenterRect / Point / Polygon / Ellipse unmeasured or from 1123's common rule: left as they were.
-  Then: land, and replay extend3 + uf4 with shots (rp9.sh pattern) to compare 1-5's pixels with live's.
+- TESTS of e2513d339d (Mac, 1 slot; log /root/psui-scratch/t-par.log, on the Mac src/par-<group>.log), read 2026-12-21 23:37:
+  scene 577 + 10 ok. sketchtools 9 ok, 1 FAILED: the_sketch_tools_matrix_matches_live, my new row "extend / a line's end
+  hovered lights the line" (pointer (399,300), the line's end at (400,300)): the hover isn't the Line. It failed the same
+  before and after I based the rule on sketch_reach_pick, so that wasn't the cause, or not all of it: NOT diagnosed.
+  First print what ed.hover is there (None or the Point) and whether the test's hover goes through sketch_hover_pick at all.
+  Until then item 2 is unproven in the app too (rp9 was built before it).
+  Groups matrix, feel, audit, rest: still running at that time, no result. An earlier run (before the per-tool split of
+  4 and 5) had 1270 sketch UI tests ok and only this row failing.
+- LEFT BEFORE LANDING: (a) fix item 2, or take it and its row out so the rest can land; (b) all groups of t-par.sh green, ending in
+  ALL-DONE; (c) land.sh. AFTER: replay extend3 + uf4 with shots (rp9.sh pattern, vibe2) and compare 1-5's pixels with live's;
+  the solid band and disc of item 1 haven't been seen in pixels yet. f60247ae6c already lists the Extend and Tangent arc
+  rows as "landing": correct "a line hovered 2 px from its end" if item 2 is dropped.
 - USER-FLOW-4 s1-s172: every sketch hover compared (scripts /root/psui-scratch/uf4look.py, uf4all.py, uf4where.py; live shots
   uf4/live, ours rp9/). Not mine: s80/s93 LEVELPAR (skasm), s164/s167 masked by s162. s67/s89 wait for LINEREACH-DRAW
   (REQUESTS). s48 = the recorder's move onto the resting pointer, not real. TODO: toolbar and dialog looks; s173+ on a build
