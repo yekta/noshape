@@ -1753,9 +1753,10 @@ impl Sketch {
         if self.fixed_line_for_edit(cid) {
             return true;
         }
-        // An offset's distance is no first dimension (live psb 10-24 j (c): the free source moves, nothing scales).
+        // An offset's distance is no first dimension (live psb 10-24 j (c): the free source moves, nothing scales), nor a
+        // whole loop's, which only the other sides' offsets name (live2 hm1221-userflow4 s178).
         if let ConstraintKind::Distance { a, b, .. } = c.kind
-            && self.constraints().any(|o| matches!(o.kind, ConstraintKind::OffsetPair { source, copy, .. } if (source, copy) == (a, b) || (source, copy) == (b, a)))
+            && self.constraints().any(|o| matches!(o.kind, ConstraintKind::OffsetPair { master_source, master_copy, .. } if (master_source, master_copy) == (a, b) || (master_source, master_copy) == (b, a)))
         {
             return false;
         }

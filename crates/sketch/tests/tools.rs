@@ -1174,3 +1174,39 @@ fn trimming_a_line_between_a_trimmed_end_and_a_crossing_leaves_lives_coincidents
     assert_eq!(coincident + shared, 7, "{coincident} Coincident, {shared} shared");
     assert_eq!(sk.endpoints(l4).map(|(_, e)| sk.point(e).unwrap()), sk.endpoints(l1).map(|(_, e)| sk.point(e).unwrap()));
 }
+
+/// Live2 hm1221-userflow4 s178 (t1 = t2): a closed loop of five lines and an arc, a corner on the Origin, offset 5 mm out,
+/// the distance set to 3: nothing scales; the corner stays, and the copies of the two sides through it move to 3 mm.
+#[test]
+fn a_loops_new_offset_distance_scales_nothing() {
+    let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+    let mut sk = Sketch::new();
+    let o = sk.add_entity(Geometry::Point { pos: v(0.0, 0.0) }, false, true).unwrap();
+    let p: Vec<EntityId> = [(0.0, 0.0), (60.0296, 0.0), (55.073, 10.0508), (20.1017, 10.0508), (20.1017, 40.0656), (0.0, 40.0656)].iter().map(|(x, y)| sk.add_point(mm(*x, *y))).collect();
+    let c = sk.add_point(mm(10.05085, 40.0656));
+    let line = |sk: &mut Sketch, a: usize, b: usize| sk.add_line_between(p[a], p[b]).unwrap();
+    let (bottom, slant, top, side) = (line(&mut sk, 0, 1), line(&mut sk, 1, 2), line(&mut sk, 2, 3), line(&mut sk, 3, 4));
+    let arc = sk.add_arc_between(c, p[4], p[5]).unwrap();
+    let left = line(&mut sk, 5, 0);
+    for k in [
+        ConstraintKind::Coincident { a: p[0], b: o },
+        ConstraintKind::Horizontal { a: bottom, b: None },
+        ConstraintKind::Horizontal { a: top, b: None },
+        ConstraintKind::Vertical { a: side, b: None },
+        ConstraintKind::Tangent { a: side, b: arc },
+        ConstraintKind::Vertical { a: p[5], b: Some(o) },
+    ] {
+        sk.add_constraint(k).unwrap();
+    }
+    let r = sk.offset(&[bottom, slant, top, side, arc, left], -0.005).unwrap();
+    assert!(sk.solve().is_solved());
+    let lowest = |sk: &Sketch| r.created.iter().filter_map(|e| sk.point(*e)).fold(DVec2::splat(f64::INFINITY), DVec2::min);
+    assert!((lowest(&sk) - mm(-5.0, -5.0)).length() < 1e-8, "5 mm out: {:?}", lowest(&sk));
+    let dist = r.constraints_added.iter().copied().find(|c| matches!(sk.constraint(*c).unwrap().kind, ConstraintKind::Distance { .. })).unwrap();
+    sk.set_dimension_value(dist, 0.003).unwrap();
+    assert!(!sk.scale_for_edit(dist), "no first dimension");
+    assert!(sk.solve_with(&sk.dimension_edit_options(dist)).is_solved());
+    assert!((lowest(&sk) - mm(-3.0, -3.0)).length() < 1e-8, "3 mm out: {:?}", lowest(&sk));
+    assert!(sk.point(p[0]).unwrap().length() < 1e-9, "the corner on the Origin");
+    assert!(sk.point(p[1]).unwrap().x > 0.059, "not scaled: {:?}", sk.point(p[1]));
+}
