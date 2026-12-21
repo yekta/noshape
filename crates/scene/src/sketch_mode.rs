@@ -1586,12 +1586,19 @@ fn push_hollow_arrow(wide: &mut Vec<(Vec<DVec2>, [u8; 4], f32)>, start: DVec2, d
     }
 }
 
-/// A closed outline in the manipulators' grey double line (3 px outline under a white core).
-fn push_hollow(wide: &mut Vec<(Vec<DVec2>, [u8; 4], f32)>, pts: Vec<DVec2>) {
-    for (color, width) in [(MANIPULATOR_OUTLINE, 3.0), ([0xff, 0xff, 0xff, 0xff], 1.2)] {
+/// A closed outline in the manipulators' double line: a 3 px outline under a 1.2 px core.
+fn push_hollow_in(wide: &mut Vec<(Vec<DVec2>, [u8; 4], f32)>, pts: Vec<DVec2>, (outline, core): ([u8; 4], [u8; 4])) {
+    for (color, width) in [(outline, 3.0), (core, 1.2)] {
         wide.push((pts.clone(), color, width));
     }
 }
+
+/// The sketch Transform manipulator's handles (outline, core), live2 hm1220-sk3r-xhov / xdx / xdy / xrot / xsq: grey at
+/// rest, the hovered one blue, the held one dark blue while the others fade to a faint ghost.
+const XF_REST: ([u8; 4], [u8; 4]) = ([0x95, 0x9c, 0xa2, 255], [0xf8, 0xf9, 0xf9, 255]);
+const XF_HOVER: ([u8; 4], [u8; 4]) = ([0x45, 0x74, 0xaf, 255], [0x9c, 0xb4, 0xdb, 255]);
+const XF_HELD: ([u8; 4], [u8; 4]) = ([0x19, 0x53, 0x9a, 255], [0x26, 0x5c, 0xa0, 255]);
+const XF_GHOST: ([u8; 4], [u8; 4]) = ([0xde, 0xe1, 0xe3, 255], [0xf8, 0xf9, 0xf9, 255]);
 
 /// [`push_hollow_arrow`] in other colours (a circular pattern's handle, live sketch-gaps4: light blue; a hovered
 /// offset arrow, live offset-look-1121: #4674af around #9bb2cc).
@@ -10454,6 +10461,13 @@ impl SketchEditor {
                 _ => None,
             };
             let sel_c = self.selection_center(&data.sketch);
+            let lit = if active.is_none() { self.cursor.and_then(|c| self.handle_at(&data.sketch, c)) } else { None };
+            let xf = |h: PatternHandle| match active {
+                Some(a) if a == h => XF_HELD,
+                Some(_) => XF_GHOST,
+                None if lit == Some(h) => XF_HOVER,
+                None => XF_REST,
+            };
             for (h, q) in self.pattern_handles(&data.sketch) {
                 match h {
                     PatternHandle::LinearStep | PatternHandle::LinearSecondStep => {
@@ -10493,7 +10507,7 @@ impl SketchEditor {
                         }
                     }
                     PatternHandle::LinearCount | PatternHandle::LinearSecondCount => {}
-                    PatternHandle::Center if self.tool == Tool::Transform => push_hollow(&mut wide, circle_pts(q, px * XF_RING_R_PX, 32)),
+                    PatternHandle::Center if self.tool == Tool::Transform => push_hollow_in(&mut wide, circle_pts(q, px * XF_RING_R_PX, 32), xf(h)),
                     PatternHandle::Center => {
                         let r = px * 7.0;
                         poly(&[q - DVec2::X * r, q + DVec2::X * r], guide_color, false);
@@ -10535,13 +10549,13 @@ impl SketchEditor {
                     // The 2D manipulator (live editing-gaps2 / 3): grey double outlines, no lines to the anchor.
                     PatternHandle::Rotate => {
                         let m = self.pattern_center + self.xf_offset;
-                        push_hollow(&mut wide, circle_pts(q, px * XF_RING_R_PX, 32));
+                        push_hollow_in(&mut wide, circle_pts(q, px * XF_RING_R_PX, 32), xf(h));
                         // Two short ticks of the turning circle above and below the ring.
                         let r = px * XF_RING_AT_PX;
                         let (a0, a1) = (((XF_RING_R_PX + 1.0) / XF_RING_AT_PX).asin(), (XF_RING_ARC_HALF_PX / XF_RING_AT_PX).asin());
                         for side in [1.0, -1.0] {
                             let arc: Vec<DVec2> = (0..=6).map(|i| m + DVec2::from_angle(self.xf_angle + side * (a0 + (a1 - a0) * i as f64 / 6.0)) * r).collect();
-                            push_hollow(&mut wide, arc);
+                            push_hollow_in(&mut wide, arc, xf(h));
                         }
                     }
                     PatternHandle::Scale | PatternHandle::MoveX | PatternHandle::MoveY => {
@@ -10549,11 +10563,11 @@ impl SketchEditor {
                         let d = (q - m).try_normalize().unwrap_or(DVec2::X);
                         let (head, half) = if h == PatternHandle::Scale { (XF_SCALE_HEAD_PX, XF_SCALE_HALF_W_PX) } else { (XF_ARROW_HEAD_PX, XF_ARROW_HALF_W_PX) };
                         let (base, n) = (q - d * px * head * 0.5, d.perp() * px * half);
-                        push_hollow(&mut wide, vec![base + n, q + d * px * head * 0.5, base - n, base + n]);
+                        push_hollow_in(&mut wide, vec![base + n, q + d * px * head * 0.5, base - n, base + n], xf(h));
                         if h != PatternHandle::Scale {
                             let lit: Vec<Vec<DVec2>> = self.selection.iter().chain(self.hover.as_ref()).filter(|e| !is_point(&data.sketch, **e)).map(|e| data.sketch.tessellate(*e, px * 0.5)).collect();
                             for run in uncovered_runs(m + d * px * XF_ARROW_GAP_PX, base, &lit, px * 2.5, px) {
-                                push_hollow(&mut wide, run);
+                                push_hollow_in(&mut wide, run, xf(h));
                             }
                         }
                     }
@@ -10561,7 +10575,7 @@ impl SketchEditor {
                         let m = self.pattern_center + self.xf_offset;
                         let (u, v) = self.xf_axes();
                         let (a, b) = (px * XF_SQUARE_PX.0, px * XF_SQUARE_PX.1);
-                        push_hollow(&mut wide, vec![m + u * a + v * a, m + u * b + v * a, m + u * b + v * b, m + u * a + v * b, m + u * a + v * a]);
+                        push_hollow_in(&mut wide, vec![m + u * a + v * a, m + u * b + v * a, m + u * b + v * b, m + u * a + v * b, m + u * a + v * a], xf(h));
                     }
                     _ => {}
                 }
@@ -17465,6 +17479,26 @@ mod tests {
         }
         ed.tool_up(&mut d, to);
         assert!(ed.xf_offset.length() > 0.009, "the square dragged: {}", ed.xf_offset);
+    }
+
+    /// Live2 hm1220-sk3r-xhov / xdy: the Transform manipulator grey at rest, the hovered handle blue, the held one dark
+    /// blue with the others a faint ghost.
+    #[test]
+    fn transform_handles_light_when_hovered_and_held() {
+        let (mut ed, mut d) = editor(Tool::Transform);
+        let l = d.sketch.add_line(v(0.0, 0.0), v(0.03, 0.0));
+        ed.selection.push(l);
+        ed.apply_preselection(&mut d);
+        let colors = |ed: &SketchEditor, d: &SketchData, c: [u8; 4]| ed.overlay(d, &UnitPrefs::default()).0.segments.iter().filter(|s| s.color == c).count();
+        let away = v(0.06, 0.04);
+        ed.pointer_move(&mut d, away, false, false);
+        assert!(colors(&ed, &d, XF_REST.0) > 0 && colors(&ed, &d, XF_HOVER.0) == 0, "grey at rest");
+        let at = ed.pattern_handles(&d.sketch).into_iter().find(|x| x.0 == PatternHandle::MoveY).expect("the Y arrow").1;
+        ed.pointer_move(&mut d, at, false, false);
+        assert!(colors(&ed, &d, XF_HOVER.0) > 0, "the hovered arrow blue");
+        ed.tool_down(&mut d, at, None, false, false);
+        ed.tool_drag(&mut d, at + v(0.0, 0.002));
+        assert!(colors(&ed, &d, XF_HELD.0) > 0 && colors(&ed, &d, XF_GHOST.0) > 0 && colors(&ed, &d, XF_HOVER.0) == 0, "held dark blue, the others ghosts");
     }
 
     /// Live tr170-scale-type / tf203-scale-circle: the scale grows from where its handle was pressed; live
@@ -28071,7 +28105,7 @@ mod tests {
         let units = UnitPrefs::default();
         let (lines, _) = ed.overlay(&d, &units);
         let to_px = |p: [f32; 3]| (ed.frame.to_local(DVec3::new(p[0] as f64, p[1] as f64, p[2] as f64)) - m) / px;
-        let grey: Vec<(DVec2, DVec2)> = lines.segments.iter().filter(|s| s.color == MANIPULATOR_OUTLINE).map(|s| (to_px(s.a), to_px(s.b))).collect();
+        let grey: Vec<(DVec2, DVec2)> = lines.segments.iter().filter(|s| s.color == XF_REST.0).map(|s| (to_px(s.a), to_px(s.b))).collect();
         let along = |x: bool| -> Vec<(f64, f64)> {
             grey.iter().filter(|(a, b)| if x { a.y.abs() < 0.5 && b.y.abs() < 0.5 } else { a.x.abs() < 0.5 && b.x.abs() < 0.5 })
                 .map(|(a, b)| if x { (a.x.min(b.x), a.x.max(b.x)) } else { (a.y.min(b.y), a.y.max(b.y)) }).collect()
