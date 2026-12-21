@@ -1,20 +1,27 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-21 12:50 UTC. Read docs/DECISIONS.md
+Updated 2026-12-21 13:39 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 12-21 12:50 UTC (newest)
-- NEXT: USER-FLOW-4 (live2 recording it, a sketch-heavy session): take its diffs first when it lands.
-- USER-FLOW-3 t1 (rp164, main e28b943, vibex9): 146/481. Sketch s1-41 (spline through 4 points + tangent arc) match.
-  First diff s111 (sketch on Plane 1 took Top: cplane's stale 100 mm default size); nearly all later diffs cascade
-  from it (Loft error, Split faces, hidden rows). psui landed the fix (d4e14e86c1) and run.py's env-limit fix
-  (fd2ace2364); my duplicates were dropped. Recount needs a Linux build with d4e14e86c1 (asked the lead: vibe2 build vs
-  waiting for vibex9 / green). Worktree skasm-uf3 = origin/main (nothing local). Diff lister: ~/tmp/skasm/stepdiffs.py
-  <run.py> <live.json> <ours.json> (first diff per step).
-- vibex9 down since ~11:50 (lead: builds + crate tests on ymini2 from skasm-mac, replays on vibe2 via slot, one app).
-  Its ~/agents/skasm-uf3 (13 GB target) needs removing when it's back.
+### STATE 12-21 13:39 UTC (newest)
+- NEXT: USER-FLOW-4 first when live2 lands it. USER-FLOW triage (DECISIONS 828ea13846): one replayer posts the step
+  list in lead-scratch/relay/live2-c153-0750.md; claim a step there before fixing it. core replays USER-FLOW-3 t1;
+  take its sketch steps from that list.
+- CLAIMED s203 (hm1219-sktools-fillet t1, fillet R5 -> R3 on a w+h dimensioned corner rectangle): hypotheses H1-H4
+  with predictions for the 16 runs in lead-scratch/relay/skasm-1221-1253.md; waiting for live2
+  SKFILLET-RADIUS-WHICH-MOVES (my REQUESTS addendum: rectangle off the Origin). Fix: solver.rs
+  dimension_edit_options Radius branch + a T1 per capture row.
+- vibex9 down since ~11:50 (lead): crate tests on ymini2 from skasm-mac; replays on vibe2 via ~/bin/slot, one app,
+  with green copied to vibe2 ~/agents/skasm-keep/noshape-green (7cc0ab61c) and the tree in ~/agents/skasm-uf3/src
+  (synced by `NOSHAPE_RB_HOST=vibe2 rb.sh true` from worktree skasm-uf3 = origin/main).
+- fit-wake 50/54/58/62/in: all match on green (rp166): fit-wake-54 is closed, nothing to fit.
+- RUNNING rp167 on vibe2 (~/tmp/skasm/rp167.log, results ~/tmp/skasm/rp167/): zreach fit/in/out-start-out t1+t2,
+  intersectface t1/t2, intersectface2, intersectface3. Per-step first diffs: ~/tmp/skasm/stepdiffs.py (local)
+  <run.py> <live.json> <ours.json>.
+- USER-FLOW-3 t1 before psui's plane fix: 146/481, s1-41 (spline + tangent arc) match; s111 was the 100 mm plane
+  (psui's d4e14e86c1). vibex9 ~/agents/skasm-uf3 (13 GB) to remove when it's back.
 - LANDED 7cc0ab61c3 (s1822): held_square_snap, the lit point's 8.5 px square; parked/skasm-s1822 deleted.
 - LANDED c151a43965: PTCIRC (Point tool aligns with the points it placed, 30/36 live clicks), s52, s85. qa: USER-FLOW-2
   299/317 on green 1f5aabf8dc, no sketch diffs left (rest psui's; Mirror 1 a ruled known diff). skasm-ptref and its
