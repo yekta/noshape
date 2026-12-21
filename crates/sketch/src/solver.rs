@@ -1617,19 +1617,34 @@ impl Sketch {
             .filter(|l| self.kind(*l) == Some(EntityKind::Line))
             .collect();
         let at = |p: EntityId| tangent_lines.iter().copied().find(|l| self.endpoints(*l).is_some_and(|(s, e)| s == p || e == p));
-        let (Some(from_start), Some(from_end)) = (at(start), at(end)) else { return opts };
-        // The one line that comes into the corner (ends there) moves, whichever end of the arc it's on (live2
-        // hm1221-userflow2 s85: a chain's level line into a step's inner corner, R5 -> R3, moves up 2 mm, the plumb one
-        // out of it stays); both coming in (a corner rectangle's, SK5), the one at the arc's start.
-        let comes_in = |l: EntityId| self.endpoints(l).is_some_and(|(_, e)| e == start || e == end);
-        let (moved, kept) = if comes_in(from_end) && !comes_in(from_start) { (from_end, start) } else { (from_start, end) };
-        let on_moved = self.constraints().filter_map(|k| match k.kind {
-            ConstraintKind::Coincident { a, b } if b == moved && self.kind(a) == Some(EntityKind::Point) => Some(a),
-            ConstraintKind::Coincident { a, b } if a == moved && self.kind(b) == Some(EntityKind::Point) => Some(b),
-            _ => None,
-        });
-        opts.light = [curve, moved].into_iter().chain(on_moved).collect();
-        opts.still = vec![kept];
+        let (Some(on_start), Some(on_end)) = (at(start), at(end)) else { return opts };
+        // The arc's end on the leftmost line stays, unless that line runs level and its trimmed length is dimensioned
+        // (a Distance from its far end to the virtual sharp): then its other end stays. Everything else moves alike
+        // (live2 hm1221-filrmoves: a rectangle's 4 corners with no, width, height and both dimensions, 13 of 17 runs;
+        // qa5 SK5; hm1221-userflow2 s85).
+        let x = |p: EntityId| self.point(p).map_or(f64::INFINITY, |q| q.x);
+        let level = |l: EntityId| self.endpoints(l).and_then(|(s, e)| Some((self.point(s)?.y - self.point(e)?.y).abs() < 1e-9)).unwrap_or(false);
+        let sized = |l: EntityId| {
+            let Some((s, e)) = self.endpoints(l) else { return false };
+            let far = if s == start || s == end { e } else { s };
+            self.constraints().any(|k| k.driving && matches!(k.kind, ConstraintKind::Distance { a, b, .. } if a == far || b == far))
+        };
+        // A leg whose far end is joined to nothing keeps that end instead: the corner stays and the leg grows back (live c).
+        let far = |l: EntityId| self.endpoints(l).map(|(s, e)| if s == start || s == end { e } else { s });
+        let joined = |p: EntityId, l: EntityId| {
+            self.entities().any(|e| e.id != l && self.endpoints(e.id).is_some_and(|(s, t)| s == p || t == p))
+                || self.constraints().any(|k| matches!(k.kind, ConstraintKind::Coincident { a, b } if a == p || b == p))
+        };
+        let mut open: Vec<EntityId> = [on_start, on_end].into_iter().filter_map(|l| far(l).filter(|p| !joined(*p, l))).collect();
+        // (With the virtual sharp held too, a leg trimmed to almost nothing keeps its line through two far-apart points.)
+        let on = |p: EntityId, l: EntityId| self.constraints().any(|k| matches!(k.kind, ConstraintKind::Coincident { a, b } if (a, b) == (p, l) || (a, b) == (l, p)));
+        if !open.is_empty() {
+            open.extend(self.entities().map(|e| e.id).filter(|p| on(*p, on_start) && on(*p, on_end)));
+        }
+        let (held, kept, other) = if x(end) < x(start) { (on_end, end, start) } else { (on_start, start, end) };
+        let kept = if level(held) && sized(held) { other } else { kept };
+        opts.still = if open.is_empty() { vec![kept] } else { open };
+        opts.light = self.entities().map(|e| e.id).filter(|e| !opts.still.contains(e)).collect();
         opts
     }
 

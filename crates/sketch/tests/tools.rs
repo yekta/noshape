@@ -587,6 +587,102 @@ fn fillet_radius_change_moves_the_line_coming_into_the_corner() {
     assert!(close(plumb.1.y, 25.1959, 1e-6), "{plumb:?}");
 }
 
+/// Live2 SKFILLET-RADIUS-WHICH-MOVES (live/sketch/skfillet-radius-moves.json, hm1221-filrmoves): a corner rectangle
+/// (10,10)-(50,40), "w" = a Length on its top line and "h" on its left one (Distances to the virtual sharp once the
+/// fillet trims them), one corner (BL, BR, TR, TL) filleted R5 then R3; "org": (0,0)-(40,30) on the Origin. Live's arc
+/// centre and bottom, top, left and right lines after the R3 as (offset, from, to) in mm. Lines checked where `whole`:
+/// in the other 4 runs live also slides a line our least move keeps (none and h at BL: the bottom keeps its length and
+/// takes the right edge 2 mm left; w at TR: the left edge and bottom go down 2 mm; w at BR: the top goes down 2 mm).
+#[test]
+fn fillet_radius_change_moves_live_s_rectangle_lines() {
+    // (dims, corner, whole, live's arc centre, live's bottom, top, left and right lines)
+    type Run = (&'static str, usize, bool, [f64; 2], [[f64; 3]; 4]);
+    const RUNS: &[Run] = &[
+        ("none", 2, true, [45.1165, 37.0656], [[10.0508, 10.1885, 48.1165], [40.0656, 10.1885, 45.1165], [10.1885, 10.0508, 40.0656], [48.1165, 10.0508, 37.0656]]),
+        ("none", 3, true, [13.1885, 35.0656], [[10.0508, 10.1885, 50.1165], [38.0656, 13.1885, 50.1165], [10.1885, 10.0508, 35.0656], [50.1165, 10.0508, 38.0656]]),
+        ("none", 0, false, [13.1885, 15.0508], [[12.0508, 13.1885, 48.1165], [40.0656, 10.1885, 48.1165], [10.1885, 15.0508, 40.0656], [48.1165, 12.0508, 40.0656]]),
+        ("none", 1, true, [45.1165, 13.0508], [[10.0508, 10.1885, 45.1165], [40.0656, 10.1885, 48.1165], [10.1885, 10.0508, 40.0656], [48.1165, 13.0508, 40.0656]]),
+        ("h", 2, true, [45.1165, 37.0656], [[10.0508, 10.1885, 48.1165], [40.0656, 10.1885, 45.1165], [10.1885, 10.0508, 40.0656], [48.1165, 10.0508, 37.0656]]),
+        ("h", 3, true, [13.1885, 35.0656], [[8.0508, 10.1885, 50.1165], [38.0656, 13.1885, 50.1165], [10.1885, 8.0508, 35.0656], [50.1165, 8.0508, 38.0656]]),
+        ("h", 0, false, [13.1885, 15.0508], [[12.0508, 13.1885, 48.1165], [42.0656, 10.1885, 48.1165], [10.1885, 15.0508, 42.0656], [48.1165, 12.0508, 42.0656]]),
+        ("h", 1, true, [45.1165, 13.0508], [[10.0508, 10.1885, 45.1165], [40.0656, 10.1885, 48.1165], [10.1885, 10.0508, 40.0656], [48.1165, 13.0508, 40.0656]]),
+        ("w", 2, false, [47.1165, 35.0656], [[8.0508, 10.1885, 50.1165], [38.0656, 10.1885, 47.1165], [10.1885, 8.0508, 38.0656], [50.1165, 8.0508, 35.0656]]),
+        ("w", 3, true, [13.1885, 35.0656], [[10.0508, 10.1885, 50.1165], [38.0656, 13.1885, 50.1165], [10.1885, 10.0508, 35.0656], [50.1165, 10.0508, 38.0656]]),
+        ("w", 0, true, [13.1885, 15.0508], [[12.0508, 13.1885, 50.1165], [40.0656, 10.1885, 50.1165], [10.1885, 15.0508, 40.0656], [50.1165, 12.0508, 40.0656]]),
+        ("w", 1, false, [45.1165, 13.0508], [[10.0508, 8.1885, 45.1165], [38.0656, 8.1885, 48.1165], [8.1885, 10.0508, 38.0656], [48.1165, 13.0508, 38.0656]]),
+        ("wh", 2, true, [47.1165, 35.0656], [[8.0508, 10.1885, 50.1165], [38.0656, 10.1885, 47.1165], [10.1885, 8.0508, 38.0656], [50.1165, 8.0508, 35.0656]]),
+        ("wh", 3, true, [13.1885, 35.0656], [[8.0508, 10.1885, 50.1165], [38.0656, 13.1885, 50.1165], [10.1885, 8.0508, 35.0656], [50.1165, 8.0508, 38.0656]]),
+        ("wh", 0, true, [13.1885, 15.0508], [[12.0508, 13.1885, 50.1165], [42.0656, 10.1885, 50.1165], [10.1885, 15.0508, 42.0656], [50.1165, 12.0508, 42.0656]]),
+        ("wh", 1, true, [45.1165, 13.0508], [[10.0508, 8.1885, 45.1165], [40.0656, 8.1885, 48.1165], [8.1885, 10.0508, 40.0656], [48.1165, 13.0508, 40.0656]]),
+        ("org", 2, true, [35.2033, 27.1525], [[0.0, 0.0, 38.2033], [30.1525, 0.0, 35.2033], [0.0, 0.0, 30.1525], [38.2033, 0.0, 27.1525]]),
+    ];
+    let mut wrong = Vec::new();
+    for &(dims, corner, whole, centre, want) in RUNS {
+        let mut sk = Sketch::new();
+        let (p0, p1) = if dims == "org" { (v(0.0, 0.0), v(0.0402033, 0.0301525)) } else { (v(0.0101885, 0.0100508), v(0.0501165, 0.0400656)) };
+        let r = sk.corner_rectangle(p0, p1);
+        let [bottom, right, top, left] = [r.curves[0], r.curves[1], r.curves[2], r.curves[3]];
+        if dims == "org" {
+            sk.add_constraint(ConstraintKind::Fix { entity: r.points[0] }).unwrap();
+        }
+        if dims.contains('w') {
+            sk.add_constraint(ConstraintKind::Length { curve: top, value: p1.x - p0.x }).unwrap();
+        }
+        if dims.contains('h') {
+            sk.add_constraint(ConstraintKind::Length { curve: left, value: p1.y - p0.y }).unwrap();
+        }
+        let res = sk.fillet_corner(r.points[corner], 0.005).unwrap();
+        let arc = res.created.iter().copied().find(|e| sk.kind(*e) == Some(EntityKind::Arc)).unwrap();
+        assert!(sk.solve().is_solved());
+        let dim = sk.constraints().find(|c| matches!(c.kind, ConstraintKind::Radius { curve, .. } if curve == arc)).unwrap().id;
+        sk.set_dimension_value(dim, 0.003).unwrap();
+        let opts = sk.dimension_edit_options(dim);
+        assert!(sk.solve_with(&opts).is_solved(), "{dims} {corner}");
+        let Curve2::Arc { center, .. } = sk.curve(arc).unwrap() else { panic!() };
+        if !close(center.x * 1000.0, centre[0], 1e-3) || !close(center.y * 1000.0, centre[1], 1e-3) {
+            wrong.push(format!("{dims} corner {corner} centre: {:.4?} vs live {centre:?}", center * 1000.0));
+        }
+        if !whole {
+            continue;
+        }
+        for (name, l, level, want) in [("bottom", bottom, true, want[0]), ("top", top, true, want[1]), ("left", left, false, want[2]), ("right", right, false, want[3])] {
+            let c = sk.curve(l).unwrap();
+            let (a, b) = (c.start_point() * 1000.0, c.end_point() * 1000.0);
+            let got = if level { [a.y, a.x.min(b.x), a.x.max(b.x)] } else { [a.x, a.y.min(b.y), a.y.max(b.y)] };
+            if got.iter().zip(want).any(|(g, w)| !close(*g, w, 1e-3)) {
+                wrong.push(format!("{dims} corner {corner} {name}: {got:.4?} vs live {want:?}"));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{} off:\n{}", wrong.len(), wrong.join("\n"));
+}
+
+/// An open L's fillet keeps the legs' free ends when its radius changes: the corner stays and the legs grow back (live c,
+/// a fillet using a whole leg typed smaller).
+#[test]
+fn fillet_radius_change_keeps_an_open_corner() {
+    let mut sk = Sketch::new();
+    let c = sk.add_point(v(0.0, 0.0));
+    let a = sk.add_point(v(0.02186, 0.0));
+    let b = sk.add_point(v(0.0, 0.03));
+    sk.add_line_between(c, a).unwrap();
+    sk.add_line_between(c, b).unwrap();
+    let res = sk.fillet_corner(c, 0.021859).unwrap();
+    let arc = res.created.iter().copied().find(|e| sk.kind(*e) == Some(EntityKind::Arc)).unwrap();
+    assert!(sk.solve().is_solved());
+    let dim = sk.constraints().find(|k| matches!(k.kind, ConstraintKind::Radius { curve, .. } if curve == arc)).unwrap().id;
+    sk.set_dimension_value(dim, 0.005).unwrap();
+    let opts = sk.dimension_edit_options(dim);
+    let solved = sk.solve_with(&opts);
+    assert!(solved.is_solved(), "{solved:?}");
+    let Curve2::Arc { center, .. } = sk.curve(arc).unwrap() else { panic!() };
+    assert!(close(center.x, 0.005, 1e-9) && close(center.y, 0.005, 1e-9), "{center:?}");
+    for (p, want) in [(a, v(0.02186, 0.0)), (b, v(0.0, 0.03))] {
+        let got = sk.point(p).unwrap();
+        assert!(close(got.x, want.x, 1e-9) && close(got.y, want.y, 1e-9), "{got:?}");
+    }
+}
+
 /// A closed fit spline (last point = first) is periodic: smooth at the seam.
 #[test]
 fn closed_fit_spline_is_smooth_at_the_seam() {
