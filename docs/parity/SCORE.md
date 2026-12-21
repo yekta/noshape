@@ -182,6 +182,10 @@ Each night's row is added by the unit: model suite documents faster than live (m
 of our medians (live 41.1 s), and the user documents' cold open (median of 3; the hats' Mac mini hat tab, the dock's 8 tabs), as
 11-14's like-for-like run below. Load is vibex7's during the model timings.
 
+**From 2026-12-22 the trend breaks (not a regression):** vibex9 is gone with the model suite's saved documents
+(~/qa-parity/saved), so the model timings come from vibe2's copy of the compat corpus (~/qa/corpus). Rows from 12-22 on compare
+with each other, not with the rows before.
+
 | night (UTC) | release CLI | load | models faster than live, of 84 | sum of ours | hat8 cold | hat15 cold | hat15b cold | dock cold | dock reopen |
 |---|---|---|---|---|---|---|---|---|---|
 | 2026-11-14 | v0.4.48 | 2.3–3.4 | **52** | 54.7 s | 5.12 s | 5.17 s | 5.25 s | 17.73 s | 4.02 s |
