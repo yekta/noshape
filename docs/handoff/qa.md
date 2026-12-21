@@ -7,33 +7,29 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-20 19:5x UTC)
+## RESUME HERE (12-21 05:3x UTC)
 Waiter: `bash /root/qa-scratch/bin/wait4.sh` (run_in_background, timeout 7200000; decode per Tools; re-arm after each fire; TaskStop
 before re-arming after a unit-list edit). Counters: 1-4 SPD30REL/mac alerts/cut-auto compat/qa cut (qa-alerts), then NU units, NU+5
 loop.log, NU+6 UIPDEPQ, NU+7 NETSTORE count (new compat run), NU+8 /root/green/SHA (new green), NU+9 abmac-holds. Every result and
-PENDING line: /root/qa-scratch/scores-1212.txt. agent_status right before every message_agent; >200k -> PENDING line, not a message.
-- **v0.4.105 released** (17:00 cut, late): tag 867b040d81 = ab770a9570 (f8d948bf + 2 handoffs). Verdict GO on f8d948bf: OKERR 0 vs
-  v0.4.104 over all 194 docs (cut-window compat skips the corpus: `bin/corpus-st.sh <sha8>` adds it, needs vibex9
-  ~/qa-speed/bin/noshape-<sha8>-cli); A/B ymini2 cli-fillet2-segv 1.71 -> 1.70 s, cli-suppress-segv 1.19 -> 1.20 s (the parity
-  slowdown is gone under core's flag 207903e771). Smoke (bin/rel0105.sh): release.yml 50659362821 11/11 success, Restart-into x3
-  0.4.104 -> 0.4.105 document reopened, evidence compat/rel-0.4.105-evidence. Baseline: compat/rel-0.4.105-status.jsonl (195 docs,
-  OKERR 0 vs 0.4.104); ~/qa-rel/0.4.105/noshape-cli on vibex9 + vibe2. Release-branch CI 50659352349 failed only on the macOS
-  hover_matrix test-helper race fixed on main by c4734949 (lead: not a block).
-- **05:00 cut (12-21)**: timers qa-cut-0345 (check) / qa-cut-0450 (verdict) run on their own; LR = gh Latest = 0.4.105, so OKERR is
-  measured against rel-0.4.105-status.jsonl. Send the lead GO / NO-GO (<= 5 lines). Fixed today (both .bak-1220): cut-auto.sh falls
-  back to the check's pick when the newest green's compat is not DONE even if it is running (16:50 picked an unchecked f8d948bf);
-  cut-verdict.sh adds a COVERAGE NO-GO line when okerr reports release-only > 0 (partial coverage, e.g. corpus skipped).
-- **DECISIONS a2bc9d09ef**: an Ok -> Error on a saved document is never accepted; it goes behind a legacy flag. core's smooth-pick
-  flag = ScopeRule 24 legacy_smooth_picks, 207903e771. compat/accepted.txt: the 12-19 smooth-mix block dropped (.bak-1220b); kept the
-  gpf/72L Fillet 5/7 + gpf Fillet 4 rows with v0.4.104's own 'Could not fillet smooth edges.' (pre-1d20689cbf, saved docs keep it).
-- **Closed today**: skasm skturn 59/64 (cornerturn 8/8, chaincorner 34/34, preach 9/9, arect/crect 4/4) then 11-take rescore 7/11
-  (p26far x5 + narrow p26/p34 match); psui model2 2/2 (s411), glyph4 2/2 (s431 by 016d3f45a6), transform3 2/2, boxhist 6/8 PASS.
-- **Open, waiting on owners (no rerun until asked)**: skasm snapk2 s297 = start-click snap (live model corner (40,0), ours sketch line
-  end (39.108,1.155); live2 3c136a235c notes; skasm rp139); psui hovsk3 s354 (held for live2 POINT-ROW-DELAY), slot3 s193
-  (geometry[2].points[1].x live 28.4222 / ours 20.1017; psui 25cda76a32 slot arc cw may touch it); skasm sktools3 cparc/intersect/use,
-  unwake s46; live2 pointpick s842 retake. psui results go through the lead's relay file while psui is past 200k.
-- Old unit qa-uis-zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzsktools2b is still gated (in the waiter list). Rescore units: uis-q's
-  last arg is the minimum take count: set it to the number of takes (12-20: 60 for 11/2 takes stalled two runs 2.5 h).
+PENDING line: /root/qa-scratch/scores-1212.txt. agent_status right before every message_agent; >200k -> PENDING line / lead relay.
+- **05:00 cut 12-21: GO on cd4a1cca** (pinned; OKERR 0 vs v0.4.105 over 194 docs, A/B ymini2 4/4 ok, cli-suppress-segv 1.20 -> 1.21 s,
+  NETSTORE 7/7, MACDIFF 0/190; compat/cut-1221-0450.txt). The lead cut **v0.4.106 from bb9200876c** (tag 829963d10a; cd4a1cca + psui's
+  tilted-view edge pick, UI-only). Unit qa-rel0106 (bin/rel0106.sh): waits for release.yml 50733281778, 3-OS install + in-app update
+  smoke 0.4.105 -> 0.4.106 (evidence compat/rel-0.4.106-evidence, log compat/rel-0.4.106-install.log), then the v0.4.106 baseline
+  (~/qa-rel/0.4.106 on vibex9 + vibe2, relstatus, okerr vs 0.4.105). Send the lead one line. 17:00 cut: LR = 0.4.106.
+- Cut tools: compat/cut-pin (full sha, < 6 h) pins the candidate (used 12-21: a cut-window check skips the corpus, so a newer green
+  checked then is a COVERAGE NO-GO); removed after the verdict. abmac-rest.sh's ymini half needs the CLI on ymini: when it reports
+  "not on ymini", rerun the rows with bin/abrest3.sh (ymini2 only). bin/prelr.sh <LR> prebuilds the macOS LR CLI for abmac.
+- **Worktrees (DECISIONS 949dbaaabf, max 3)**: qa (handoff/docs, read-only git queries), qa-uip (replays, suites), qa-bisect (every
+  release-CLI build: compat-check vibe2, abmac/abymini/prelr ymini, maccompat ymini + vibex9; checkout + build under
+  /root/qa-scratch/qa-bisect.lock). qa-suite and qa-bisect2 removed; qa-mac goes when unit qa-mac-switch has restarted qa-mac-compat
+  on the new maccompat.sh (builds under the lock, CLIs copied to qa-keep/mac-cli and ~/tmp/qa/mac/linux-cli, regeneration outside).
+- **USER-FLOW-1** (live2 hm1220-userflow1--t1/t2): 208 -> 396/462 on 045ec804ae. Unit qa-uis-z*52uflow1c reruns once skasm's view fit
+  (146c374a56) and bool's Shell (88d56b8248) are on green (both are, fff2016908); psui's tooltip rest + corner click (9f3f8ea343) too.
+  Send the diff count to psui + skasm (skasm takes any step >= 100). Per-step tool: bin/stepkeys.py <live take> <out json>.
+- **Open, waiting on owners (no rerun until asked)**: skasm snapk2 s297 (SNAPK2 stack landed 12-21; rerun when skasm asks), sktools3
+  cparc/intersect/use, unwake s46; psui hovsk3 s354 (POINT-ROW-DELAY 5e4014b781 on main), slot3 s193; live2 pointpick s842 retake.
+- Old unit qa-uis-z*45sktools2b still gated. uis-q's last arg = number of takes; its ERE must match whole take names.
 
 ## Open rows to verify when their owner names a fix (rerun the takes, mark [x] with the commit)
 - psui: PRESELECT-FILLS-FRAME-GROUPS (regression, ft63-preselect), ADDED-ARRAY-ITEM-SUMMARY-AND-FIELDS, ADDED-ARRAY-ITEM-FOCUS,
