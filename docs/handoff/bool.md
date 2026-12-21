@@ -2,9 +2,9 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-21 09:51 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-21 10:57 UTC.
 
-## RESUME HERE (12-21 09:51 UTC)
+## RESUME HERE (12-21 10:57 UTC)
 - LANDED d1dc87525d: exact-2t touch keeps the cut-off corner solid (USER-FLOW-1 2.5 mm 20 f 22311.670 as live).
 - CLASSIFY: gate bool-gate-cls PASS rc 0 (286 min; 211 shells, 4 differ from OCCT alone as on main; knurls/parity no
   new diffs; log /root/bool-twot-scratch/gate-8ccd3fb99.log). QUEUED alone as 2ce13ce4 (unit bool-land-cls2,
@@ -17,7 +17,8 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-21 09:51 UT
   vertex left with no other edge taken in); refused when any other face's tight box enters the deleted faces' box.
   T1 features::a_tab_and_a_notch_on_an_edge_are_deleted_by_running_the_two_faces_on. Mac release 142 -> 44 ms (live
   11), parity output identical to the OCCT path (59 f, 151 edges, same volume). Kernel 732 ok, model 841 ok, g++-13
-  rc 0. GATE RUNNING: unit bool-gate-def, /root/bool-scratch/gate-def.out (sha 081747a6dc). On pass: rebase (drops
+  rc 0. GATE RUNNING since 10:03 (first start failed: gate-v4.sh takes the worktree NAME, not a path): unit
+  bool-gate-def, /root/bool-scratch/gate-def.out (sha 081747a6dc). On pass: rebase (drops
   2ce13ce4 once landed), land.sh as unit bool-land-def, tell the lead the rc. Lead agreed (12-21 08:2x).
 - 34128ac8: DROPPED the unify item (lead agreed): our input already has 41 faces = the STEP's 41; live's IMPORT
   splits the pinched 2.855 mm2 plane (outer B-spline loop touches the r6 hole's loop at x 13.997/26.003, y -20) into
@@ -26,6 +27,18 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-21 09:51 UT
 - NEXT: the 0.378 (3412) and 0.685 (ae90) mm3: both ~1e-5 of the import volume (40314, 60324): asked live2
   (REQUESTS SHELLFUZZ-VOLUME-BOUNDS) for massproperties' raw volume array (bounds?). If inside live's bounds: close
   both. Else compare ae90 face by face with match.py (needs our face list: shell probe on parked/bool-lip).
+- NOW (lead 12-21 09:5x): USER-FLOW-3 (live2 f0cce6e03d, tests/ui-parity/live/hm1221-userflow3--t1.json: the sketch
+  geometry is in steps' state.sketch.geometry). Probe test kernel_robustness::user_flow_3_probe + builder
+  user_flow_3() on branch parked/bool-uf3 (449735a3e2; cherry-pick it onto the current tree). Ours: Sweep, Loft,
+  Union (9869.928), Subtract keep tools (8176.573, box 3907.331 kept), Split at 18 (lower 6218.997 17 f, upper 1957.576
+  6 f, sum kept) all OK, tight boxes as live's (sweep z +-4.133). Shell 1.5 on the lower half's z 18 face: ERROR like
+  live, after ~30 s (regions 64 ms, quadrics 2 ms, offset 4.7 s invalid, slabs 25.5 s). Quadrics: "a free-form face's
+  offset folds" = the sweep's inner bend, radius 1.63 mm vs t 1.5 (kd 0.92 > its 0.9 margin, shell.cpp ~6255);
+  with the margin at 0.99 (probe env) it stops at "a vertex not of three faces" (4+ faces meet where the box slot
+  cuts the tube and loft). Lead wants ours to BUILD it: valid, walls at t (props point_distances to the kept faces),
+  volume checked independently (e.g. ShellMethod routes against each other). Next: which vertices, and either quadrics
+  for them or why slabs fail (25 s is itself a speed problem: a 30 s error). Asymmetric Fillet 2/1 before it in live:
+  not in the probe yet.
 - Other speed gaps seen (core's, fillets): impeller Fillet 3 674 vs 100, Fillet Flansch 566 vs 65, Chamfer
   Stevenrohr 119 vs 15 (Mac release 12-21).
 - CLEANUP RULE (DECISIONS 949dbaaabf): same turn a change lands/drops, remove its worktree + ~/agents copies on
