@@ -14804,6 +14804,239 @@ static std::vector<std::vector<TopoDS_Shape>> defeature_groups(const TopoDS_Shap
   return out;
 }
 
+// Faces deleted from the edge between two planes, the only faces they meet (a boss or a notch on a part's edge:
+// c2-impeller-loft's Delete face 2, a D-shaped tab on a flange's edge, 140-190 ms in OCCT's defeature): each plane's
+// run of edges with them, between the same two vertices on the planes' line, becomes one straight edge, taking in the
+// planes' edges on that line at a vertex left with no other, as OCCT's defeature heals it. False where any other face
+// comes near the deleted ones.
+static bool delete_edge_feature(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& del, TopoDS_Shape& out, HHist& hist)
+{
+  if (solid.ShapeType() != TopAbs_SOLID || del.empty() || !solid.Location().IsIdentity())
+    return false;
+  int shells = 0;
+  for (TopExp_Explorer x(solid, TopAbs_SHELL); x.More(); x.Next())
+    ++shells;
+  if (shells != 1)
+    return false;
+  ShapeIMap fm, dm;
+  TopExp::MapShapes(solid, TopAbs_FACE, fm);
+  for (const TopoDS_Shape& f : del)
+    dm.Add(f);
+  if (dm.Extent() >= fm.Extent())
+    return false;
+  ShapeAncMap ef, ve;
+  TopExp::MapShapesAndUniqueAncestors(solid, TopAbs_EDGE, TopAbs_FACE, ef);
+  TopExp::MapShapesAndUniqueAncestors(solid, TopAbs_VERTEX, TopAbs_EDGE, ve);
+  ShapeIMap bnd, kept, inner;
+  for (int i = 1; i <= dm.Extent(); ++i)
+    for (TopExp_Explorer x(dm(i), TopAbs_EDGE); x.More(); x.Next())
+    {
+      inner.Add(x.Current());
+      const int k = ef.FindIndex(x.Current());
+      if (k == 0)
+        return false;
+      for (const TopoDS_Shape& f : ef(k))
+        if (!dm.Contains(f))
+        {
+          bnd.Add(x.Current());
+          kept.Add(f);
+        }
+    }
+  if (kept.Extent() != 2)
+    return false;
+  const TopoDS_Face fa = TopoDS::Face(kept(1).Oriented(TopAbs_FORWARD)), fb = TopoDS::Face(kept(2).Oriented(TopAbs_FORWARD));
+  {
+    BRepAdaptor_Surface sa(fa, false), sb(fb, false);
+    if (sa.GetType() != GeomAbs_Plane || sb.GetType() != GeomAbs_Plane)
+      return false;
+    if (sa.Plane().Axis().Direction().IsParallel(sb.Plane().Axis().Direction(), 1e-6))
+      return false;
+  }
+  // Each face's one wire with marked edges, in order, the marked ones one run: its first edge's index, its length and
+  // the vertices it starts and ends at.
+  struct Run
+  {
+    TopoDS_Wire                    wire;
+    std::vector<TopoDS_Edge>       edges;
+    std::vector<TopoDS_Vertex>     starts;
+    size_t                         first = 0, n = 0;
+    TopoDS_Vertex                  from, to;
+  };
+  auto run_of = [&](const TopoDS_Face& f, const ShapeIMap& marked, Run& r) {
+    r = Run{};
+    for (TopExp_Explorer w(f, TopAbs_WIRE); w.More(); w.Next())
+    {
+      int total = 0, ours = 0;
+      for (TopExp_Explorer x(w.Current(), TopAbs_EDGE); x.More(); x.Next())
+        (marked.Contains(x.Current()) ? ours : total)++;
+      if (ours == 0)
+        continue;
+      if (!r.wire.IsNull())
+        return false;
+      r.wire = TopoDS::Wire(w.Current());
+      for (BRepTools_WireExplorer x(r.wire, f); x.More(); x.Next())
+      {
+        r.edges.push_back(x.Current());
+        r.starts.push_back(x.CurrentVertex());
+      }
+      if ((int)r.edges.size() != total + ours)
+        return false;
+    }
+    const size_t m = r.edges.size();
+    if (m == 0)
+      return false;
+    int heads = 0;
+    for (size_t i = 0; i < m; ++i)
+      if (marked.Contains(r.edges[i]) && !marked.Contains(r.edges[(i + m - 1) % m]))
+      {
+        ++heads;
+        r.first = i;
+      }
+    if (heads != 1)
+      return false;
+    while (r.n < m && marked.Contains(r.edges[(r.first + r.n) % m]))
+      ++r.n;
+    if (r.n == m)
+      return false;
+    r.from = r.starts[r.first];
+    r.to   = r.starts[(r.first + r.n) % m];
+    return !r.from.IsSame(r.to);
+  };
+  Run  ra, rb;
+  auto ends_meet = [&] { return (ra.from.IsSame(rb.to) && ra.to.IsSame(rb.from)) || (ra.from.IsSame(rb.from) && ra.to.IsSame(rb.to)); };
+  if (!run_of(fa, bnd, ra) || !run_of(fb, bnd, rb) || !ends_meet())
+    return false;
+  // A vertex at a run's end left with one edge, a line between the two planes, goes, the line taken in.
+  ShapeIMap gone = bnd;
+  for (const TopoDS_Vertex& v : {ra.from, ra.to})
+  {
+    TopoDS_Shape other;
+    int          others = 0;
+    for (const TopoDS_Shape& e : ve.FindFromKey(v))
+      if (!inner.Contains(e))
+      {
+        other = e;
+        ++others;
+      }
+    if (others != 1 || gone.Contains(other) || BRepAdaptor_Curve(TopoDS::Edge(other)).GetType() != GeomAbs_Line)
+      continue;
+    const NCollection_List<TopoDS_Shape>& on = ef.FindFromKey(other);
+    if (on.Extent() == 2 && kept.Contains(on.First()) && kept.Contains(on.Last()) && !on.First().IsSame(on.Last()))
+      gone.Add(other);
+  }
+  if (gone.Extent() != bnd.Extent() && (!run_of(fa, gone, ra) || !run_of(fb, gone, rb) || !ends_meet()))
+    return false;
+  // Nothing else within the deleted faces' box, which holds what they and the new edge enclose.
+  {
+    Bnd_Box db;
+    for (int i = 1; i <= dm.Extent(); ++i)
+      BRepBndLib::Add(dm(i), db, false);
+    double x0, y0, z0, x1, y1, z1;
+    db.Get(x0, y0, z0, x1, y1, z1);
+    const double e = 1e-5;
+    if (x1 - x0 <= 2 * e || y1 - y0 <= 2 * e || z1 - z0 <= 2 * e)
+      return false;
+    Bnd_Box in;
+    in.Update(x0 + e, y0 + e, z0 + e, x1 - e, y1 - e, z1 - e);
+    for (int i = 1; i <= fm.Extent(); ++i)
+    {
+      if (dm.Contains(fm(i)) || kept.Contains(fm(i)))
+        continue;
+      Bnd_Box b;
+      BRepBndLib::Add(fm(i), b, false);
+      if (b.IsOut(in))
+        continue;
+      // (The coarse box takes in a free-form face's poles.)
+      Bnd_Box t;
+      BRepBndLib::AddOptimal(fm(i), t, false, false);
+      if (!t.IsOut(in))
+        return false;
+    }
+  }
+  const gp_Pnt pc = BRep_Tool::Pnt(ra.from), pd = BRep_Tool::Pnt(ra.to);
+  const double len = pc.Distance(pd);
+  if (len < 1e-6)
+    return false;
+  BRep_Builder bb;
+  TopoDS_Edge  ne;
+  bb.MakeEdge(ne, new Geom_Line(pc, gp_Dir(gp_Vec(pc, pd))), std::max({BRep_Tool::Tolerance(ra.from), BRep_Tool::Tolerance(ra.to), 1e-7}));
+  bb.Add(ne, ra.from.Oriented(TopAbs_FORWARD));
+  bb.Add(ne, ra.to.Oriented(TopAbs_REVERSED));
+  bb.Range(ne, 0.0, len);
+  BRepTools_ReShape        rs;
+  std::vector<TopoDS_Face> rebuilt;
+  const std::pair<const TopoDS_Face*, const Run*> sides[] = {{&fa, &ra}, {&fb, &rb}};
+  for (const auto& [kp, rp] : sides)
+  {
+    const TopoDS_Face& k = *kp;
+    const Run&         r = *rp;
+    TopoDS_Wire nw;
+    bb.MakeWire(nw);
+    bb.Add(nw, r.from.IsSame(ra.from) ? ne : TopoDS::Edge(ne.Reversed()));
+    const size_t m = r.edges.size();
+    for (size_t i = 0; i + r.n < m; ++i)
+      bb.Add(nw, r.edges[(r.first + r.n + i) % m]);
+    nw.Closed(true);
+    TopoDS_Face nk = TopoDS::Face(k.EmptyCopied());
+    for (TopoDS_Iterator w(k, false, false); w.More(); w.Next())
+      bb.Add(nk, w.Value().Moved(k.Location()).IsSame(r.wire) ? nw.Moved(k.Location().Inverted()) : w.Value());
+    BRepLib::BuildPCurveForEdgeOnPlane(ne, nk);
+    rs.Replace(k, nk);
+    rebuilt.push_back(nk);
+  }
+  for (int i = 1; i <= dm.Extent(); ++i)
+    rs.Remove(dm(i));
+  const TopoDS_Shape result = rs.Apply(solid);
+  if (result.IsNull())
+    return false;
+  ShapeIMap rf;
+  TopExp::MapShapes(result, TopAbs_FACE, rf);
+  if (rf.Extent() != fm.Extent() - dm.Extent())
+    return false;
+  NCollection_DataMap<TopoDS_Shape, int, TopTools_ShapeMapHasher> uses;
+  for (TopExp_Explorer x(result, TopAbs_EDGE); x.More(); x.Next())
+    if (!BRep_Tool::Degenerated(TopoDS::Edge(x.Current())) && x.Current().Orientation() != TopAbs_INTERNAL &&
+        x.Current().Orientation() != TopAbs_EXTERNAL)
+    {
+      int* n = uses.ChangeSeek(x.Current());
+      n ? ++*n : (uses.Bind(x.Current(), 1), 0);
+    }
+  for (NCollection_DataMap<TopoDS_Shape, int, TopTools_ShapeMapHasher>::Iterator it(uses); it.More(); it.Next())
+    if (it.Value() != 2)
+      return false;
+  for (const TopoDS_Face& f : rebuilt)
+    if (!BRepCheck_Analyzer(f).IsValid())
+      return false;
+  hist = new BRepTools_History();
+  ShapeIMap em, vm, re, rv;
+  TopExp::MapShapes(solid, TopAbs_EDGE, em);
+  TopExp::MapShapes(solid, TopAbs_VERTEX, vm);
+  TopExp::MapShapes(result, TopAbs_EDGE, re);
+  TopExp::MapShapes(result, TopAbs_VERTEX, rv);
+  for (int i = 1; i <= fm.Extent(); ++i)
+  {
+    const TopoDS_Shape v = rs.Value(fm(i));
+    if (v.IsNull() || dm.Contains(fm(i)))
+      hist->Remove(fm(i));
+    else if (!v.IsSame(fm(i)))
+      hist->AddModified(fm(i), v);
+  }
+  for (int i = 1; i <= em.Extent(); ++i)
+  {
+    if (re.Contains(em(i)))
+      continue;
+    if (gone.Contains(em(i)) && !bnd.Contains(em(i)))
+      hist->AddModified(em(i), ne);
+    else
+      hist->Remove(em(i));
+  }
+  for (int i = 1; i <= vm.Extent(); ++i)
+    if (!rv.Contains(vm(i)))
+      hist->Remove(vm(i));
+  out = result;
+  return true;
+}
+
 bool delete_onto_neighbours(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& del, TopoDS_Shape& out, HHist& hist,
                             std::vector<TopoDS_Shape>& rest);
 
@@ -14818,7 +15051,8 @@ static OpOut op_defeature_unbudgeted(const OcShape& s, const OcShapeList& faces)
     TopoDS_Shape prism;
     HHist        ph;
     if (!std::getenv("NOSHAPE_DEFEATURE_OCCT") &&
-        (delete_inner_loops(s.shape, faces.items, prism, ph) || delete_prism_rounds(s.shape, faces.items, prism, ph)))
+        (delete_inner_loops(s.shape, faces.items, prism, ph) || delete_prism_rounds(s.shape, faces.items, prism, ph) ||
+         delete_edge_feature(s.shape, faces.items, prism, ph)))
     {
       std::vector<TopoDS_Shape> args{s.shape};
       return make_result(args, prism, ph.get());

@@ -1065,6 +1065,31 @@ fn a_boss_and_a_pocket_are_deleted_by_closing_their_loops() {
     assert!(close(r.volume().unwrap(), 1000.0, 1e-6), "{}", r.volume().unwrap());
 }
 
+/// A D-shaped tab on the block's top edge, flush with its side, and a D-shaped notch cut into it there, each deleted (side
+/// and cap): the top and the side run on to their line again, one edge along it (c2-impeller-loft's Delete face 2), the
+/// block whole: 6 faces, 12 edges, 1000 mm³.
+#[test]
+fn a_tab_and_a_notch_on_an_edge_are_deleted_by_running_the_two_faces_on() {
+    let d = |z: f64, h: f64| {
+        // (Its seam at y = -1, outside the block.)
+        let c = make_cylinder(&Plane::new(DVec3::new(5.0, 3.0, z), DVec3::Z, DVec3::NEG_Y), 4.0, h, 2.0 * PI).unwrap();
+        common(&c, &make_box(&Plane::new(DVec3::new(0.0, 0.0, z), DVec3::Z, DVec3::X), 10.0, 10.0, h).unwrap()).unwrap().shape
+    };
+    let tab = unify_same_domain(&fuse(&box10(), &d(10.0, 2.0)).unwrap().shape).unwrap().shape.solids()[0].clone();
+    let notch = unify_same_domain(&cut(&box10(), &d(8.0, 3.0)).unwrap().shape).unwrap().shape.solids()[0].clone();
+    // The D's side and cap (or floor): their boxes' centres half a unit from z = 11.5 (8.5), the block's 1.5 or more.
+    for (s, z) in [(&tab, 11.5), (&notch, 8.5)] {
+        let faces = s.faces();
+        assert_eq!(faces.len(), 8);
+        let del: Vec<Shape> = faces.iter().filter(|f| (f.bounding_box(true).unwrap().center().z - z).abs() < 0.51).cloned().collect();
+        assert_eq!(del.len(), 2);
+        let r = delete_faces(s, &del).unwrap().shape;
+        assert!(r.is_valid());
+        assert_eq!((r.faces().len(), r.edges().len()), (6, 12));
+        assert!(close(r.volume().unwrap(), 1000.0, 1e-6), "{}", r.volume().unwrap());
+    }
+}
+
 /// c2-impeller-loft's Delete face 1 (metres): a Ø20 tube's outer cylinder and end cap, standing out of the housing's
 /// lofted wall. OCCT's defeaturing can't remove them (UnableToRemoveTheFeature) and gives the part back; the region
 /// they enclose with the hole in the wall, cut away: live removes 23,474.97 mm³ (its part 95,009.49 -> 71,534.52;
@@ -1989,7 +2014,9 @@ fn defeature_dump_probe() {
     println!("kept neighbours of deleted faces (by edge): {neighbours:?}");
     if std::env::var_os("NOSHAPE_PROBE_DETAIL").is_some() {
         let edges = s.edges();
-        for &i in &picked {
+        println!("volume {:.4} mm³, {} edges", s.volume().unwrap_or(0.0) * 1e9, edges.len());
+        let also: Vec<usize> = std::env::var("NOSHAPE_PROBE_ALSO").unwrap_or_default().split(',').filter_map(|i| i.trim().parse().ok()).collect();
+        for &i in picked.iter().chain(&also) {
             println!("deleted face {i}: {} area {:.4} mm²", kind(&faces[i]), faces[i].area().unwrap_or(0.0) * 1e6);
             for (e, fs) in ef.iter().enumerate() {
                 if fs.len() == 2 && fs.contains(&(i as u32)) {
@@ -2005,7 +2032,7 @@ fn defeature_dump_probe() {
         let t = std::time::Instant::now();
         let r = delete_faces(&s, &shapes);
         let took = t.elapsed();
-        println!("delete: {:?} in {took:?}", r.as_ref().map(|r| (r.shape.is_valid(), r.shape.faces().len(), r.shape.volume().unwrap_or(0.0))).map_err(|e| e.to_string()));
+        println!("delete: {:?} in {took:?}", r.as_ref().map(|r| (r.shape.is_valid(), r.shape.faces().len(), r.shape.edges().len(), r.shape.volume().unwrap_or(0.0))).map_err(|e| e.to_string()));
     }
 }
 
