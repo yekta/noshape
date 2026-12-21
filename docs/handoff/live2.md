@@ -18,17 +18,16 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   Live (t1=t2): Trim cuts the cross line to (20,0)-(20,20); drags of the cross line (MIDPOINT on (20,0)) and corner (10,20) move nothing;
   arcs Revolve: region click (15,10) preselects JGC but selects NOTHING (ch []), Revolve 1 error (cause unknown; qa treats a mismatch as open question).
   q toggles the selection and the Line tool's construction state (psui told via lead).
-- NOW 12-21 18:5x. DONE today (relay live2-c153-0750.md): FILL-G0-RULE, UF3-FILLET-NUMBERS, LOFT-TIP-ORDER (core, live/core/*-1221);
-  SKFILLET-RADIUS-WHICH-MOVES -> live/sketch/skfillet-radius-moves.json; PTCIRCLE-SWEEP -> live/sketch/ptcircle-sweep.json (c399: gen.py
-  <wheel> <mm/px>, ana.py, skallfull.js; 'empty' start, f then 10 wheel steps = 0.0997 mm/px). Both answered + skasm told (no change needed).
-  RUNNING on L4: unit l24-pp-c399uf (c399/uf4.txt, TAKE_TIMEOUT=3600): userflow4 t1, t2 rerun (the 17:2x pair timed out at 1500 s, step 421/533).
-  Stage 5 finding (valid): the second AB-to-centre distance is created DRIVEN (cons value null, no red) = behaviours.md qa 10-27 'redundant
-  dimension DRIVEN'; Undo removes it. Then: t1 = t2, no fails, c394 put.json (Live text: say stage 5 is driven, not red), land,
-  behaviours.md 'USER-FLOW-4', relay skasm+psui, 1 line lead; delete dumps by exact list.
-  NEXT (lead 18:5x, FIRST after USER-FLOW-4): skasm HOOKPICK (REQUESTS 'HOOKPICK', 18:45): Line tool end walked in 1 px steps near two Points
-  A/B (cases a: A nearer, b: B nearer, c: A stacked (second Point clicked on A), d: A,B coincident on a circle rim); per pixel hlog hover id,
-  at the click which point the line ends on; ids + pixels -> live/sketch/hookpick.json; tell skasm. Build from c399/gen.py (empty start,
-  fixed zoom) + the hooksnap/snapprio seeds' hlog reader. Older REQUESTS all answered; queue empty after HOOKPICK.
+- NOW 12-21 19:5x. DONE today (relay live2-c153-0750.md): FILL-G0-RULE, UF3-FILLET-NUMBERS, LOFT-TIP-ORDER (core); SKFILLET -> live/sketch/
+  skfillet-radius-moves.json; PTCIRCLE-SWEEP -> live/sketch/ptcircle-sweep.json; USER-FLOW-4 queued 5acec892 (t1 = t2, c399/cmp4.py; stage 5's
+  second distance is DRIVEN, no red; behaviours.md 'USER-FLOW-4'; relay 19:09; tell skasm when it is on main).
+  RUNNING on L4: unit l24-pp-c400b, HOOKPICK (c400/gen.py, q.txt: hookpick-ab done rc=0, ba, c, d). Points placed with Shift (no inference:
+  without it B snapped onto A's vertical); a point lands at its clicked pixel + (0.5,-0.5); f view 5.6254 px/mm, Origin px (1082.5,519).
+  c242/js/hlog.js now also returns pre (getSketchEntityId is null: map ids by the line end instead; ab: JFQ = A, JFU = B).
+  ab: jump to T (A 6.96, B 9.19 px) lights B, the newer, farther; walking from the left A lights first and holds; at Tb B wins even 0.5 px farther.
+  Then: c400/ana.py per take -> live/sketch/hookpick.json, tell skasm, ANSWERED in REQUESTS, delete dumps by exact list.
+  NEXT: psui EXT-AHEAD (REQUESTS 19:13): retake hm1219-sktools-extend3 t1, copy shots s124 + s148 to live/sketch/ext-ahead/ (lasting).
+  Then UF3-FILLET-NUMBERS only if core asks again; SKFILLET leftovers (4 runs unfitted, arc centre only) if skasm asks.
 - DONE 12-21 08:50: USER-FLOW-3 queued f0cce6e03d (hm1221-userflow3--t1/t2, t1 = t2, 482 steps; behaviours.md 'USER-FLOW-3'; relay 08:50;
   core + lead messaged, bool/skasm via relay). gen l24/c390/gen.py `[n] [name]`. Lessons: Boolean Keep tools is remembered across Booleans
   (use {checkbox,set}); Loft/Extrude flip New->Add (click New after picks); Split renames parts by list order; hide via face rclick 'Hide Part'.
