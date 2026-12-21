@@ -33,22 +33,17 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-21 06:28 UTC
+## STATE 2026-12-21 06:33 UTC
 USER-FLOW-2 t1 with live2's seed (fb266546b7; replay uf2b on the psui-dbx release binary, main fff2016908): 221/317
 (was 85). Lead has the count. Left:
 - skasm (lead: s85 first): s85 fillet R5->R3 moves the wrong line (-> s100 measure, s205 Chamfer FACE/EDGE: live's rim at
   z 12.05, ours 10.05), s52 HORIZONTAL vs PERPENDICULAR. No action: s19/s221 live tooltip race, s287 Mirror titleState
   (ruled), s291 (run.py maps a checkbox's "on" to null; firstdiff.py doesn't).
-- MINE, in worktree psui-uf2 (uncommitted, tests running /root/psui-scratch/t-uf2.sh -> t-uf2.log):
-  (a) tooltips: ui.rs OnPress {Hide, Keep, ShowLater}: list rows hide a SHOWN tip on press, one not shown yet still
-      shows (live: 53/53 row clicks with a tip showing -> none; wf23 s11 click-before-show kept). s279 (a field's tip after
-      a dropdown pick, the field moved under the still pointer) is NOT explained yet: the os_select list occludes; test
-      dialogs::a_pick_or_a_row_click_leaves_no_tooltip covers it (pick loop finds the row, params.enum_).
-  (b) s306 var Value cell: tooltip = the text as typed, always (live 11/11 Value hovers; Name none) - config_panel.rs.
-  (c) s306+ related rows: model-core interaction.rs used_variables walks a sketch's dimension_exprs (Sketch 1 lit by
-      #depth; also feature_dependencies) + test in feature_filter_commands.
-  (d) s311 Enter with the cell autocomplete open on an entry the text already has: ends the edit, cell selected
-      (accept_cell_completion).
+- MINE: psui-uf2 COMMITTED b81169f525 (a) row tooltip hidden by a press while shown (ui.rs OnPress + TIP_DRAWN /
+  TIP_PRESSED by text: a row's per-render cells didn't reach its tooltip view), (b) Value cell tooltip, (c) sketch
+  dimension variables in used_variables, (d) Enter on the cell completion. 68 targeted tests pass; full app-core +
+  part-studio-ui lib run going (t-full.sh -> t-full.log), then land.sh from psui-uf2. s279 (a field's tip after the
+  Mirror type pick) still unexplained: the GPUI test doesn't reproduce it; recheck on a replay after the land.
   (e) s68: our sketch toolbar hides Horizontal at this width (live x 1144; s69's click only by the driver's fallback).
       behaviours.md:105 - live collapses each category to its first tool + caret when narrow.
 sk28-fillet-four-corners s21 - NO paint/layout bug: replay shots are the whole 1920x1080 screen, the app window at screen
