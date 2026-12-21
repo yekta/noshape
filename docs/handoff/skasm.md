@@ -26,13 +26,15 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 - HOOKPICK leftovers, listed: equal x (upper or newer? HOOKPICK-TIE asked, ours the nearer); a rim Point lit at dx -5.86
   (6.36 px from the pixel's centre, ours lets go at 6); a Point 8.7 px below the pixel's centre not lit (ours reaches 9).
 - rp173 done (results local ~/tmp/skasm/rp173/): hm1221-userflow4--t1 69/534 on green 7cc0ab61c, list posted in the relay
-  20:5x. s69 PERPENDICULAR vs our VERTICAL, s81/s94/s455 PARALLEL vs our HORIZONTAL: wait for LEVELPAR (guess: an earlier
-  level line drawn right to left is the partner; hooksnap s99 speaks against it; scan script ~/tmp/skasm/par2.py).
+  20:5x. s69 PERPENDICULAR vs our VERTICAL, s81/s94/s455 PARALLEL vs our HORIZONTAL: wait for LEVELPAR (guess: a level
+  line drawn right to left that the pointer CROSSED on its way is the partner, the newest such; dimdraw s37 crosses a
+  left-to-right one: HORIZONTAL. uf4 walks its hovers: read `mt`, not `moves`). Our infer() and
+  woken_sketch_line_parallel skip level and plumb woken lines on purpose: that's where the fix goes.
   From s173 on all is masked by the refused Offset: replay t1 once (2) is in a build on vibe2 and post the rest; psui
   can't read look diffs before that. Then hooksnap t1/t2 on the same build, to the next diff after s327.
 - rp171 done: extend s151 and extend2 s144 = the fix above; splhandle s103: our end handle snaps plumb (VERTICAL) about
   6 px off, live doesn't. Live's one snapped seed was ~1.9 px off. Asked: SPLHANDLE-PLUMB. Don't fit before it.
-- Asked of live2, in order: LEVELPAR (levelpar.json), HOOKPICK-TIE, PTCIRCLE-ZOOM (ptcircle-zoom.json), SPLHANDLE-PLUMB
+- Asked of live2, in order: LEVELPAR (levelpar.json), HOOKPICK-TIE (in live2's hookpick-f), PTCIRCLE-ZOOM (ptcircle-zoom.json), SPLHANDLE-PLUMB
   (splhandle-plumb.json), all in live/sketch/, none in yet.
 - s120/s126 (0.13 / 0.29 mm): not the click. The pixel is live's and the origin agrees to ~0.1 px (bounded from 45
   sketch_point targets). The foot on the true circle is what misses. An 18-chord polygon from 0 deg fits both to 0.055 mm
