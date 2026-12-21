@@ -29,9 +29,11 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   3. LEVELPAR (skasm, REQUESTS 20:59 text; c402/gen.py, q.txt, 15 takes a..aj) -> live/sketch/levelpar.json: per case the new line's
      constraints, lit ids at each hover, id -> first line (from the id-ref hovers AFTER the new line). gs/hs (off the Origin) are the real g/h.
   4. Probes hm1221-ptczoom-probe, hm1221-splplumb-probe (c401/probe.py, lib.py): camera per 6 wheel steps + exact geometry.
-  THEN, in order: PTCIRCLE-ZOOM (skasm 19:34; R = 20/36/60/100 px, 24 angles, circle + arc; undo each Point, else the next click snaps to it)
-  -> ptcircle-zoom.json; SPLHANDLE-PLUMB (skasm 20:22) -> splhandle-plumb.json; ASYM-FILLET-SIDE (core, relay 20:48, REST)
-  -> live/core/asym-fillet-side-1221/index.md; it moves ahead of the other two if core reaches stage 2 of its asymmetric round first.
+  THEN unit l24-pp-c401z (waits for c400f, then c401/qz.txt): PTCIRCLE-ZOOM takes hm1221-ptczoom-a (R 36, 102 px), -b (61, 20) (c401/zoom.py;
+  Points far apart per group, group undone) -> ptcircle-zoom.json. Then build SPLHANDLE-PLUMB (skasm 20:22) from its probe -> splhandle-plumb.json.
+  LAST (lead 21:17): flipped asymmetric Fillet on a few edges in the UI (block, split block, loft end): does the 2 mm change sides? Only measured on
+  USER-FLOW-3's rim so far. ASYM-FILLET-SIDE itself is DONE (live/core/asym-fillet-side-1221: 2 mm on the face left of the edge, 116/116), core told.
+  /featurescript is 429 until ~12-22 21:10 UTC (my per-edge evals): don't call it, not even to test; one script for all edges after that.
   After each: ANSWERED in REQUESTS, relay, delete dumps by exact list. systemd-run needs ABSOLUTE paths.
 - DONE 12-21 08:50: USER-FLOW-3 queued f0cce6e03d (hm1221-userflow3--t1/t2, t1 = t2, 482 steps; behaviours.md 'USER-FLOW-3'; relay 08:50;
   core + lead messaged, bool/skasm via relay). gen l24/c390/gen.py `[n] [name]`. Lessons: Boolean Keep tools is remembered across Booleans
