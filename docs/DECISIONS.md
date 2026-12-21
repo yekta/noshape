@@ -526,3 +526,9 @@ live2 sent /featurescript one call per edge and retried after a 503; the account
 ymini2's slot was 3 deep at load 21 while ymini stood idle (vibex9, the old overflow host, is gone).
 - core, skasm and bool build and test on ymini2; when its slot queue is 2 or more deep and ymini's is empty, use `NOSHAPE_RB_HOST=ymini` for that run. psui does the same the other way round.
 - Timing under the tlock keeps its host: compare only numbers from the same Mac.
+
+## The scenario score comes from a sample; the full suite rolls (lead, 12-22)
+A full ui-parity run is 10,496 takes, 63-100 h of vibe2's only slot. That would starve gates and replays for days.
+- Score: a random sample of about 1,000 scenarios, one take each, drawn per area in proportion to its size with at least 60 per area (or all it has). Fixed seed, list saved, one pinned green. SCORE.md gives the match rate WITH its 95 % margin and the word "sample"; never compare it with the 12-08 row as if both were full runs.
+- The takes that never ran follow at low priority, one part (at most 90 min) at a time, only when nobody else waits for the slot. Then the rest rolls the same way, oldest result first. Each take's last result and its green are kept.
+- A new score sample about once a week (same list, so changes are real), and the drawing takes whenever drawing export is scored.
