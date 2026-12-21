@@ -486,3 +486,10 @@ A change that alters the topology saved documents were built on (core SNC: impri
 ## 2026-12-20 08:4x: Parasolid approximation splits are not parity targets (lead)
 - A face split that comes only from Parasolid's own approximation of an edge (no rule on the exact geometry reproduces live's split points) is not chased, when volumes and downstream results match. Record it in the parity notes as a Parasolid artefact.
 - First case: c2-impeller-loft #31 "Extrude impellerraum" (live 59 faces from 12 split points on imprinted channel edges within 0.3 µm of R29.5; ours 48; same volume). core takes the impeller speed gap instead (5985 vs live 2568 ms).
+
+## 12-21 Worktrees and copies are deleted when done (user)
+User, 12-21: "Obviously clean shit up when you are done with it … Why would we keep stuff that we no longer use."
+- In the same turn a change lands (or is dropped), its agent removes the local worktree AND its copies on every host (~/agents/<name> on vibe2/vibex9, the Mac's ~/noshape-host copy).
+- Parked work is committed and pushed as a branch `parked/<name>`; the worktree is removed. A branch costs nothing, a checkout ~1.7 GB.
+- At most 3 local worktrees per agent: current work, its handoff tree, and one tool tree where its scripts need a fixed path (qa's bisect/suite trees, bool-gate-base).
+- The lead removes anything left behind (no changes, nothing running, work landed) at every sweep, without asking.
