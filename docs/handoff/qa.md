@@ -7,7 +7,7 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-21 05:3x UTC)
+## RESUME HERE (12-21 05:4x UTC)
 Waiter: `bash /root/qa-scratch/bin/wait4.sh` (run_in_background, timeout 7200000; decode per Tools; re-arm after each fire; TaskStop
 before re-arming after a unit-list edit). Counters: 1-4 SPD30REL/mac alerts/cut-auto compat/qa cut (qa-alerts), then NU units, NU+5
 loop.log, NU+6 UIPDEPQ, NU+7 NETSTORE count (new compat run), NU+8 /root/green/SHA (new green), NU+9 abmac-holds. Every result and
@@ -24,9 +24,14 @@ PENDING line: /root/qa-scratch/scores-1212.txt. agent_status right before every 
   release-CLI build: compat-check vibe2, abmac/abymini/prelr ymini, maccompat ymini + vibex9; checkout + build under
   /root/qa-scratch/qa-bisect.lock). qa-suite and qa-bisect2 removed; qa-mac goes when unit qa-mac-switch has restarted qa-mac-compat
   on the new maccompat.sh (builds under the lock, CLIs copied to qa-keep/mac-cli and ~/tmp/qa/mac/linux-cli, regeneration outside).
-- **USER-FLOW-1** (live2 hm1220-userflow1--t1/t2): 208 -> 396/462 on 045ec804ae. Unit qa-uis-z*52uflow1c reruns once skasm's view fit
-  (146c374a56) and bool's Shell (88d56b8248) are on green (both are, fff2016908); psui's tooltip rest + corner click (9f3f8ea343) too.
-  Send the diff count to psui + skasm (skasm takes any step >= 100). Per-step tool: bin/stepkeys.py <live take> <out json>.
+- **USER-FLOW-1 closed**: 2/2, 462/462 on fff2016908 (psui, skasm, bool fixes). Regular runs: unit qa-uflow-watch (bin/uflow-watch.sh):
+  every hm*-userflow* take on each new green (<= 3-hourly); a take in compat/uflow-match.txt that stops matching -> qa-alerts REGRESSION.
+- **USER-FLOW-2** (live2 e9b9a91e, on main as f2325a0e8b; hm1221-userflow2--t1/t2, 316 steps): unit qa-uis-z*50uflow2 scores it on the
+  first green holding it (suites/z*50uflow2). Send the first count to psui, skasm, core and the lead, split by first-differing step and
+  owner (bin/stepkeys.py <live take> <out json>; run.py sorts geometry by kind: order-only diffs are not real).
+- **Mac compat switch**: unit qa-mac-switch waits for the running qa-mac-compat iteration (compat/mac/stop), renames vibex9 agents/qa-mac
+  -> qa-bisect, removes ymini agents/qa-mac and the qa-mac worktree, restarts qa-mac-compat on the new maccompat.sh (log
+  compat/mac/switch.log, MAC-SWITCH-DONE). Check its first run's MACDIFF line in compat/mac/done.log.
 - **Open, waiting on owners (no rerun until asked)**: skasm snapk2 s297 (SNAPK2 stack landed 12-21; rerun when skasm asks), sktools3
   cparc/intersect/use, unwake s46; psui hovsk3 s354 (POINT-ROW-DELAY 5e4014b781 on main), slot3 s193; live2 pointpick s842 retake.
 - Old unit qa-uis-z*45sktools2b still gated. uis-q's last arg = number of takes; its ERE must match whole take names.
