@@ -1,6 +1,6 @@
 #!/bin/bash
 # .xt.sh "<cases>" "<grow values>" [-n]: build (unless -n), run each case per X_SLAB_GROW value (none = "-").
-export CARGO_BUILD_JOBS=6
+export CARGO_BUILD_JOBS=6 X_NM=1
 S=~/tmp/bool/xt; mkdir -p $S; chmod 700 ~/tmp/bool; C=~/agents/bool-corpora/shellcorpus/cases
 if [ "$3" != -n ]; then cargo test --release -p noshape-kernel --test all --no-run > $S/build.log 2>&1
   grep -E "^(error|warning)" -A8 $S/build.log | grep -v deprecat | grep -v "noshape-kernel@" | head -30
