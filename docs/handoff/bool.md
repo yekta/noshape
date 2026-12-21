@@ -2,57 +2,45 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-20 22:59 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-21 00:35 UTC.
 
-## RESUME HERE (12-20 22:59 UTC)
-- FIRST (lead 23:4x): tools/bool/gate-host.py: the knurl memory skip (36 GB free) only for kall; the other knurls
-  (k10-25, k10-25-12, k25-15) need their measured peak (~2 GB, archive knurls-stack3) plus headroom. Land it.
-- NEXT, in order: (1) hang5 gate (still running at 22:59, lock held since 20:33): clean (rc 0/3) -> land from
-  bool-hang5 (rebase, touch -c, unit bool-land-hang5), short report to the lead with both numbers. (2) DONE (no run needed, see below): KNURLS for
-  IMPORT-ANALYTIC (lead 22:5x): core's gate skipped them, it LANDED as 37a0b70370: run ONLY the knurl cuts, main at
-  37a0b70370 vs its parent, on vibex9 when a slot is free; differ -> tell core + lead at once. Snag: gate.sh has no
-  knurl-only option and gate-host.py wants 36 GB free per knurl (vibex9 has 29 GB total): find a way (our path
-  only, OCCT reference cached?) or tell the lead. (3) ae90ae729ce0a96e (t 0.1, face 4 removed; ours 54 f 2501.401
-  vs live 54 f 2502.087, -0.686 mm3; 15 s) then 34128ac8edc70e58 (t 0.1; ours 82 f 3175.151 vs live 83 f 3174.773).
-- KNURL CORPORA RESTORED 12-20 23:3x to vibe2 ~/agents/bool-corpora-keep/{k10-25,k10-25-12,k25-15,kall,valve2,gears}
-  (gone from it; sources: /root/bool2-scratch/v4copy/corpora, /root/bool-scratch/corp/k25-15). k25-25 / k25-71-12 were
-  empty already (12-1x). The knurl group (no kall) ran at 2.0 GB peak with gate-host's memory skip patched out
-  (archive: vibe2 ~/agents/bool-keep/knurls-stack3.sh + gate-host-knurls.py). IMPORT-ANALYTIC needs no knurl run:
-  replay corpora never reach the import (lead 23:2x).
-- 4f39/5929 PARKED (lead 23:0x) with the notes below, incl. the inside-the-wall test the 10 refused cases need.
-- LANDED today: lip + 50484ee4 refusal (09cc45e45d), tor26 5b9ec1fa00. QUEUED: stage 1 (bool-rr 061b190da9 + T1
-  c2ad327d96 shell_opens_a_removed_rim_of_a_thin_walled_box; gate rc 3 clean: replay 4906, suite 164, the 4 shell
-  changes = lip's), /root/bool-scratch/land-rr.out. After it lands: remove worktree bool-rr + vibe2 bool-rr(-gate),
-  bool-lip + vibe2 bool-lip(-gate), vibex9 bool-lip; close TICKETS SHELL-LIP-BEHIND-REMOVED-FACES.
-- GATING (unit bool-gate-hang5, /root/bool-scratch/gate-hang5.out, started 19:2x): bool-hang5 = shell-hang fix
-  ec4954bffd + Split speed a9a04a90f4. Clean -> land from bool-hang5 (unit bool-land-hang5), report both numbers.
-  * shell-hang: the slab clip behind an opening grows past an edge running ALONG the opening's side again (seed 1223's
-    12-09 rule kept for edges ending at the side). T2s shellhang_shell5_is_lives_part + _after_our_shell3_ pass (59 f,
-    live 172908.326 both ways < 1e-3); seed 1223 T1 ok; kernel shell:: 59 ok; shell corpus 211/211 identical to main.
-  * Split (manualblend Split 1 188 -> 114 ms Mac, live 72): targets split in parallel (rayon, with_stop_state +
-    with_kernel_legacy as basic.rs), sheet_point/apart_at use new kernel point_distances (batched extrema; T1
-    core::point_distances_as_each_points_distance). Faces/edges/parts byte-identical to main; model split (46), kernel
-    core:: (80), clippy, g++-13 ok. Mac tree bool-mac (branch bool-mbsplit) holds the same commit (ymini2 target warm).
-- b9283587 SETTLED (lead: keep building): ours 26 f 1345.818335 = closed form; valid; walls exactly 0.1; Offset/Slabs
-  routes equal, Boolean on/off. Main's 27 f closed the removed rim with a 0.1 skin (bug, fixed by lip).
-- TIMING (Mac re-time, release d08d62374b, 5 runs, ft5 ft6.jsonl): rings Shell 1 305 (live 214), impeller Boolean
-  Flansch+Gehaeuse 175 (96), curve-pattern Auto Boolean 144 (138), impeller Shell Gehaeuse 104 (29), manualblend
-  Split 1 188 (72) -> 114 now. vibe2's ft run (load 12-58) was noise. Only Split + Shell Gehaeuse >= 2x.
-- PARKED (lead 19:0x): Shell Gehaeuse 104 vs 29 (75 ms, under human scale): quadrics 91 = crossing check (CheckerSI to
-  level 4) 41, faces 26, edges 17, check 4; 2x needs our own crossing check (~1 day, a correctness guard at risk).
-- NOW: SHELL-FUZZ-LIVE targets (live/bool/shell-fuzz-live/index.md; live builds 11 of our 77 failing). Order (lead):
-  2dce92b4, voids 4f39/5929, then ae90ae (54 f, ours -0.686 mm3) and 34128ac8 (82 vs 83 f, +0.378). 4c33/836d NOT
-  targets (live returns the core: wall 2 < t 3); 0ef7/988d live "OK" unchanged; 08f5/bf37be35 parked; 2ada6f import.
-  * 2dce92b4 PARKED (lead 20:0x): live keeps the removed tube face and seals a void (exactly-t tie, live falling
-    short): keep our "no cavity" refusal. (bool-lip X_EXACTT: slabs 48 f 18607.785 vs live 49 f 18607.42.)
-  * 4f39/5929 (t 8, bottom removed; wedge void x 50.8-58 z 5.5-18): live keeps the void AS IS inside the wall
-    (live/bool/shell-fuzz-live/4f39-faces.txt, 2 shells, 50 f 182327.343). Rule: shell the filled part, cut the void
-    back where it lies inside the wall. bool-lip X_VOID does that: 10 of the 18 live-refused void cases then build,
-    so they need an inside-the-wall test. Blocker: the slabs cover 185656 mm3 of the part (live walls 185774) but the
-    38-slab fuse loses hole (20,-20)'s r8-r16 tube in every way (one/fuzzy/scaled/tree; the slope slab pierced by
-    both holes, tool23, flips or drops it; ours declines "non-manifold"); X_POCKET builds 151762 (62 f).
-    Probes in bool-lip shell.rs: xcommon/xtools/xgrid/xfuse/xpairs/xloo (X_TOOLS_DIR=vibe2 ~/tmp/bool/xt).
-    PARKED (lead 23:0x).
+## RESUME HERE (12-21 00:35 UTC)
+- LANDING (lead order): (1) hang5 = shell-hang fix + Split 1 speed, unit bool-land-hang5 (/root/bool-scratch/
+  land-hang5.out; clippy precheck at 00:33). Gate rc 1 was gate noise: the 2 "new" OCCT-alone shell differences
+  (8b2df1c30cfd75db 6e-9, b5fdaf97d2a64ae4 1e-7 relative volume) have ours byte-identical to main; main's OCCT-alone
+  shell run hit gate-host's 3600 s timeout after 59 of 211 cases, so main never compared them. (Tooling follow-up:
+  compare shells' volumes rounded, and a longer timeout.) (2) THEN queue bool-twot (61f9228eea on hang5): Shell builds
+  walls whose offsets touch exactly (lead 12-20 23:2x top item, USER-FLOW-1: 80x50x20, Ø10 at (70,40), R5 verticals,
+  top removed, 2.5 mm: was "Could not shell part with selections."). Dropped the offsets_touch_gap refusal; exact
+  touches go to slabs: 22123.8936 = closed form, 26 f, valid, 441 ms. T1s shell_walls_whose_offsets_touch_build (2.5)
+  / _just_cross_build (2.6), closed form in user_flow_shell_volume. kernel_robustness shell_bracket_matches_onshape:
+  case 1 at 2.5 now Ok (closed form 16993.895; live fails the bracket there); chamfered cases' 2.5 dropped. kernel
+  shell:: 60 ok, kernel_robustness shell_ ok (after_chamfer_patch = known kern T2), g++-13 rc 0. No shell corpus or
+  live fuzz case hit the refusal. Report to the lead when queued.
+- Knurl memory LANDED? (queued 62fca747, /root/bool-scratch/land-knurlmem.out): gate-host KNURL_NEED_GB kall 36 (left
+  out under 48 GB), the others 8 GB (2.0 GB peak). Next gates run k10-25, k10-25-12, k25-15 on vibe2.
+- LIVE ASKED (REQUESTS.md): USERFLOW-SHELL-2T (live's faces/volume at 2.4/2.5/2.6 on USER-FLOW-1's block; ours 2.5:
+  26 f) and SHELLFUZZ-AE90-3412 (face tables). The take hm1220-userflow1 shows live built 2.5 (dialog ok 9 s) but
+  has no volume.
+- NEXT after the lands: real-document speed from core (12-21, DECISIONS 12-14 Fillet speed is bool's): c2-hunting-knife
+  Fillet 8 145 ms vs live 11; c2-impeller-loft Delete face 2 160 ms vs live 11 (Mac parity 12-20). Then ae90ae,
+  34128ac8 (fuzz) when live2's tables arrive:
+  * ae90ae729ce0a96e: now quadrics 240 ms, 54 f 2501.401 (live 2502.087). Ours = closed shell (no face removed,
+    2576.668, 2 shells) minus the opening's r6..r6.1 strip (75.266) exactly; only quadrics builds. The 0.686 is in
+    some wall: compare live's face table.
+  * 34128ac8edc70e58: quadrics 82 f 3175.151, 430 ms (live 83 f 3174.773, 27 ms). Ours has a 0.08 mm2 sliver plane
+    near (59.5, 10.39, 1.9) and one rim face (26 mm2) round the removed slope. Our face table
+    /root/bool-scratch/x34-ours.txt.
+  * Probes (bool-lip shell.rs, never land): xclosed_probe (SHELL_CASE, closed vs open + result faces), xuserflow /
+    xbracket probes; vibex9 ~/tmp/bool/cases has the two cases, ~/tmp/bool/xcl-all, xu-all binaries.
+- CLEANUP: stage 1 LANDED (624b3e57ed, 6d204c2074), bool-rr removed; close TICKETS SHELL-LIP-BEHIND-REMOVED-FACES.
+  Remove bool-lip (+ vibe2 bool-lip(-gate), vibex9 bool-lip) after ae90ae/34128ac8; bool-hang5, bool-twot,
+  bool-knurlmem once landed. Stale branches bool-touch, bool-win2, bool-winfix, bool-torus, bool-p0.
+- PARKED: 2dce92b4 (live seals a void at the exactly-t tie: keep our refusal; bool-lip X_EXACTT slabs 48 f 18607.785 vs
+  live 49 f 18607.42). 4f39/5929 (lead 23:0x): live keeps the void AS IS inside the wall (4f39-faces.txt); bool-lip
+  X_VOID (shell the filled part, cut the void back) builds 10 of the 18 live-refused void cases, so it needs an
+  inside-the-wall test; blocker: the 38-slab fuse loses hole (20,-20)'s r8-r16 tube (tool23, the slope slab pierced
+  by both holes). Shell Gehaeuse 104 vs 29 ms (under human scale).
 - core's IMPORT-ANALYTIC (worktree core-ia) touches boolean.cpp: run bool's gate for it when core asks.
 - sb3 LANDED (27f6f3f2b5, 91c85390f4); Windows P0 LANDED 6d12110b56; ho68 LANDED 792df9bfdb.
 - EXACT-T containment (bool-exactt 5e9266dc01, opt-in X_DEDUPE): EXACT now (points only rule a tool out; cut by the
