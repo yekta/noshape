@@ -58,6 +58,12 @@ pub fn volume_change(a: &Shape, b: &Shape) -> Result<f64> {
     ck(ffi::volume_change(a.raw(), b.raw()))
 }
 
+/// [`volume_change`] with each face's term to `eps` of itself, and what the sum can be off by; None past `most` changed
+/// faces.
+pub fn volume_change_within(a: &Shape, b: &Shape, eps: f64, most: usize) -> Result<Option<(f64, f64)>> {
+    Ok(<[f64; 2]>::try_from(ck(ffi::volume_change_within(a.raw(), b.raw(), eps, most))?).ok().map(|[change, error]| (change, error)))
+}
+
 /// [`volume_change`] by plain Gauss integration: loose on B-spline faces, quick where every face is new (a whole
 /// part's exact integral can take seconds on offset surfaces).
 pub fn volume_change_estimate(a: &Shape, b: &Shape) -> Result<f64> {

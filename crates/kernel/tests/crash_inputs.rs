@@ -237,3 +237,93 @@ fn open_edges_of_an_open_solid() {
     let cylinder = make_cylinder(&Plane::xy(), 0.005, 0.01, std::f64::consts::TAU).unwrap();
     assert_eq!(cylinder.open_edges().unwrap(), 0, "a seam bounds one face twice");
 }
+
+/// A cut's result with `shape` for its own.
+fn cut_result(shape: &Shape, history: History) -> OpResult {
+    OpResult { shape: shape.clone(), history }
+}
+
+#[test]
+fn a_cut_leaving_an_open_edge_is_impossible() {
+    let open = read_brep(&Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/open-box.brep")).unwrap();
+    let cube = make_box_corners(DVec3::ZERO, DVec3::splat(0.01)).unwrap();
+    let corner = make_box_corners(DVec3::splat(0.008), DVec3::splat(0.012)).unwrap();
+    let left = cut_result(&open, History::default());
+    assert_eq!(boolean::impossible_cut(&[cube], std::slice::from_ref(&corner), &left), Some("the cut left an open edge"));
+    assert_ne!(boolean::impossible_cut(&[open], &[corner], &left), Some("the cut left an open edge"), "its object was open");
+}
+
+#[test]
+fn a_cut_adding_volume_is_impossible() {
+    let cube = make_box_corners(DVec3::ZERO, DVec3::splat(0.01)).unwrap();
+    let corner = make_box_corners(DVec3::splat(0.008), DVec3::splat(0.012)).unwrap();
+    let more = make_box_corners(DVec3::ZERO, DVec3::new(0.01, 0.01, 0.0101)).unwrap();
+    assert_eq!(boolean::impossible_cut(&[cube], &[corner], &cut_result(&more, History::default())), Some("the cut added volume"));
+}
+
+#[test]
+fn a_cut_taking_nothing_with_a_tools_face_is_impossible() {
+    let cube = make_box_corners(DVec3::ZERO, DVec3::splat(0.01)).unwrap();
+    let corner = make_box_corners(DVec3::splat(0.008), DVec3::splat(0.012)).unwrap();
+    let right = cut(&cube, &corner).unwrap();
+    assert_eq!(boolean::impossible_cut(std::slice::from_ref(&cube), std::slice::from_ref(&corner), &right), None);
+    let nothing = "the cut has a tool's face but took nothing away";
+    let same = make_box_corners(DVec3::ZERO, DVec3::splat(0.01)).unwrap();
+    let mut history = right.history.clone();
+    history.records.retain(|h| h.output_kind == ShapeType::Face && h.arg == 1);
+    for h in &mut history.records {
+        h.output_index = 0;
+    }
+    let kept = cut_result(&same, history);
+    assert_eq!(boolean::impossible_cut(std::slice::from_ref(&cube), &[corner], &kept), Some(nothing));
+    // (A tool only touching it takes nothing, rightly; a 10 um one takes 1e-6 mm³.)
+    let beside = make_box_corners(DVec3::new(0.01, 0.0, 0.0), DVec3::new(0.02, 0.01, 0.01)).unwrap();
+    let tiny = make_box_corners(DVec3::splat(0.00999), DVec3::splat(0.012)).unwrap();
+    for tool in [beside, tiny] {
+        for rust in [true, false] {
+            set_rust_boolean(Some(rust));
+            let r = cut(&cube, &tool);
+            set_rust_boolean(None);
+            assert_eq!(boolean::impossible_cut(std::slice::from_ref(&cube), std::slice::from_ref(&tool), &r.unwrap()), None);
+        }
+    }
+}
+
+#[test]
+fn a_cut_taking_more_than_its_tools_volume_is_impossible() {
+    let cube = make_box_corners(DVec3::ZERO, DVec3::splat(0.01)).unwrap();
+    let small = make_box_corners(DVec3::splat(0.0095), DVec3::splat(0.0105)).unwrap();
+    let big = make_box_corners(DVec3::splat(0.008), DVec3::splat(0.011)).unwrap();
+    let why = |tool: &Shape, r: &OpResult| boolean::impossible_cut(std::slice::from_ref(&cube), std::slice::from_ref(tool), r);
+    let too_much = cut(&cube, &big).unwrap();
+    assert_eq!(why(&small, &cut(&cube, &small).unwrap()), None);
+    assert_eq!(why(&small, &too_much), Some("the cut took away more than its tools' volume"), "8 mm³ gone for a 1 mm³ tool");
+    let enclosed = make_box_corners(DVec3::splat(0.004), DVec3::splat(0.006)).unwrap();
+    assert_eq!(why(&enclosed, &cut(&cube, &enclosed).unwrap()), None, "all of an enclosed tool's volume");
+    let alike = make_box_corners(DVec3::splat(5e-8), DVec3::splat(0.01 - 5e-8)).unwrap();
+    let nothing = cut_result(&Shape::compound(&[]), History::default());
+    assert_eq!(why(&alike, &nothing), None, "a tool its object's size but for a tolerance takes all of it");
+    let sheet = make_plane_face(&Plane::xy(), 0.0, 0.01, 0.0, 0.01).unwrap();
+    assert_eq!(why(&sheet, &too_much), None, "a sheet tool isn't judged");
+}
+
+#[test]
+fn a_cut_unlike_its_object_less_its_tools_is_told() {
+    let cube = make_box_corners(DVec3::ZERO, DVec3::splat(0.01)).unwrap();
+    let corner = make_box_corners(DVec3::splat(0.007), DVec3::splat(0.012)).unwrap();
+    let bigger = make_box_corners(DVec3::splat(0.006), DVec3::splat(0.012)).unwrap();
+    let differs = |tool: &Shape, r: &Shape| boolean::cut_differs(std::slice::from_ref(&cube), std::slice::from_ref(tool), r, 16);
+    let right = cut(&cube, &corner).unwrap().shape;
+    assert!(!differs(&corner, &right));
+    assert!(differs(&corner, &cube), "nothing taken");
+    assert!(differs(&corner, &cut(&cube, &bigger).unwrap().shape), "64 mm³ gone where 27 meet the tool of 125");
+    let hole = make_cylinder(&Plane::xy(), 0.003, 0.02, std::f64::consts::TAU).unwrap();
+    assert!(!differs(&hole, &cut(&cube, &hole).unwrap().shape), "a hole's quarter at a corner");
+    let beside = make_box_corners(DVec3::new(0.01, 0.0, 0.0), DVec3::new(0.02, 0.01, 0.01)).unwrap();
+    assert!(!differs(&beside, &cube), "a tool only touching it");
+    let open = read_brep(&Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/open-box.brep")).unwrap();
+    let far = open.bounding_box(true).unwrap();
+    let whole = make_box_corners(far.min, far.max).unwrap();
+    let tool = make_box_corners(far.max - far.size() * 0.1, far.max + far.size()).unwrap();
+    assert!(boolean::cut_differs(&[whole], &[tool], &open, 16), "lines go in and never out");
+}

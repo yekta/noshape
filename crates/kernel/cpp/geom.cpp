@@ -1,6 +1,8 @@
 // Geometry queries, mass properties, measurement.
 #include "internal.hpp"
 #include <GeomAPI_ProjectPointOnSurf.hxx>
+#include <BRepGProp_Vinert.hxx>
+#include <BRepGProp_Domain.hxx>
 #include <BRepClass_FaceClassifier.hxx>
 #include <deque>
 #include <memory>
@@ -1957,6 +1959,56 @@ double volume_change(const OcShape& a, const OcShape& b)
     o = gp_XYZ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
   }
   return faces_volume_precise(added, o) - faces_volume_precise(gone, o);
+}
+
+// `volume_change` to `eps` of each free-form face's own term, with what it can be off by: {change, error}, about the middle of the
+// faces that changed. Empty past `most` such faces, or where a face can't be integrated.
+rust::Vec<double> volume_change_within(const OcShape& a, const OcShape& b, double eps, size_t most)
+{
+  require_non_null(a.shape, "a");
+  require_non_null(b.shape, "b");
+  std::vector<TopoDS_Shape> gone, added;
+  unshared_faces(a, b, gone, added);
+  rust::Vec<double> out;
+  if (gone.size() + added.size() > most)
+    return out;
+  Bnd_Box box;
+  for (const auto* fs : {&gone, &added})
+    for (const TopoDS_Shape& f : *fs)
+      BRepBndLib::AddClose(f, box);
+  gp_Pnt o;
+  if (!box.IsVoid())
+  {
+    double x0, y0, z0, x1, y1, z1;
+    box.Get(x0, y0, z0, x1, y1, z1);
+    o = gp_Pnt((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+  }
+  double change = 0, error = 0;
+  for (const auto* fs : {&gone, &added})
+    for (const TopoDS_Shape& f : *fs)
+    {
+      // (Exact at once on the plain kinds, where the adaptive one only says it is within `eps`.)
+      const GeomAbs_SurfaceType kind = BRepAdaptor_Surface(TopoDS::Face(f), false).GetType();
+      if (kind <= GeomAbs_Torus)
+      {
+        const double m = faces_volume_precise({f}, o.XYZ());
+        change += fs == &added ? m : -m;
+        error += 1e-9 * std::abs(m);
+        continue;
+      }
+      BRepGProp_Face    face(TopoDS::Face(f));
+      BRepGProp_Domain  domain(TopoDS::Face(f));
+      BRepGProp_Vinert  v;
+      v.SetLocation(o);
+      const double off = v.Perform(face, domain, eps);
+      if (!std::isfinite(v.Mass()) || !std::isfinite(off))
+        return out;
+      change += fs == &added ? v.Mass() : -v.Mass();
+      error += std::max(off, 1e-9) * std::abs(v.Mass());
+    }
+  out.push_back(change);
+  out.push_back(error);
+  return out;
 }
 
 PropsF props_volume_precise(const OcShape& s)

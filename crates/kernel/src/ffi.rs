@@ -518,6 +518,7 @@ pub(crate) mod ffi {
         fn shape_is_same(a: &OcShape, b: &OcShape) -> Result<bool>;
         fn shape_inside_out(s: &OcShape) -> Result<bool>;
         fn shape_open_edges(s: &OcShape) -> Result<usize>;
+        fn solid_has_open_edge(s: &OcShape) -> Result<bool>;
         fn shape_is_equal(a: &OcShape, b: &OcShape) -> Result<bool>;
         fn shape_is_partner(a: &OcShape, b: &OcShape) -> Result<bool>;
         fn shape_partner_hash(s: &OcShape) -> Result<u64>;
@@ -587,6 +588,7 @@ pub(crate) mod ffi {
         fn props_area_centre_estimate(s: &OcShape) -> Result<P3>;
         fn volume_change(a: &OcShape, b: &OcShape) -> Result<f64>;
         fn volume_change_estimate(a: &OcShape, b: &OcShape) -> Result<f64>;
+        fn volume_change_within(a: &OcShape, b: &OcShape, eps: f64, most: usize) -> Result<Vec<f64>>;
         fn max_edge_tolerance(s: &OcShape) -> Result<f64>;
         fn vertex_tolerance_growth(out: &OcShape, inputs: &OcShapeList) -> Result<f64>;
         fn props_surface(s: &OcShape) -> Result<PropsF>;

@@ -286,20 +286,42 @@ fn boolean_once(op: BooleanOp, objects: &[Shape], tools: &[Shape], opts: &Boolea
     let t = vec_to_list(tools);
     occt_bop_settings();
     let run = || Ok(OpResult::from_ffi(ck(ffi::op_boolean(code, &a, &t, &opts.ffi()))?));
-    let res = match crate::bool_corpus::recording() {
+    let mut res = match crate::bool_corpus::recording() {
         Some(dir) => crate::bool_corpus::record(&dir, op, objects, tools, opts, run),
         None => run(),
     }?;
-    // A cut OCCT got wrong, leaving a solid of no volume or a copy of a tool (c2-impeller-loft's Fillet 47: its cutters'
-    // torus grazing the floor of a 2 mm wide boss, the part left with tool-shaped voids and the tools beside it):
-    // again with a fuzzy tolerance, up to 50 um and only here, the first right result kept.
-    if op == BooleanOp::Cut && opts.fuzzy == 0.0 && crate::last_boolean_path() != "rust" && wrong_cut(objects, tools, &res.shape) {
-        for fuzzy in [1e-6, 1e-5, 5e-5] {
-            if let Ok(r) = ck(ffi::op_boolean(code, &a, &t, &BooleanOptions { fuzzy, ..*opts }.ffi())).map(OpResult::from_ffi)
-                && !wrong_cut(objects, tools, &r.shape)
-            {
-                return Ok(r);
+    if op == BooleanOp::Cut {
+        // A cut that can't be right (core's fillet setbacks of user flow 3: OCCT's results took nothing, or 53 mm³ where
+        // the tool met 9.5, all valid to its checker): ours again by OCCT's, then either again with a fuzzy tolerance,
+        // else an error. OCCT's also along sampled lines.
+        let mut ours = crate::last_boolean_path() == "rust";
+        let wrong = |r: &OpResult, lines: usize| impossible_cut(objects, tools, r).or_else(|| cut_differs(objects, tools, &r.shape, lines).then_some("the cut isn't its object less its tools"));
+        let mut bad = if ours { impossible_cut(objects, tools, &res) } else { wrong(&res, 16) };
+        if bad.is_some() && ours {
+            let mode = crate::brep_bridge::rust_boolean_mode();
+            crate::set_rust_boolean(Some(false));
+            let again = run();
+            crate::set_rust_boolean(mode);
+            res = again?;
+            ours = false;
+            bad = wrong(&res, 16);
+        }
+        // A cut OCCT got wrong, leaving a solid of no volume or a copy of a tool (c2-impeller-loft's Fillet 47: its
+        // cutters' torus grazing the floor of a 2 mm wide boss, the part left with tool-shaped voids and the tools
+        // beside it), or the above: again with a fuzzy tolerance, up to 50 um and only here, the first right result kept.
+        if opts.fuzzy == 0.0 && (bad.is_some() || (!ours && wrong_cut(objects, tools, &res.shape))) {
+            for fuzzy in [1e-6, 1e-5, 5e-5] {
+                if let Ok(r) = ck(ffi::op_boolean(code, &a, &t, &BooleanOptions { fuzzy, ..*opts }.ffi())).map(OpResult::from_ffi)
+                    && !wrong_cut(objects, tools, &r.shape)
+                    && (bad.is_none() || r.shape.is_valid())
+                    && wrong(&r, 96).is_none()
+                {
+                    return Ok(r);
+                }
             }
+        }
+        if let Some(why) = bad {
+            return Err(crate::KernelError::OperationFailed(why.into()));
         }
     }
     // A fuse of solids that comes back without a solid (OCCT on a tool that
@@ -347,6 +369,187 @@ fn keep_tolerances(res: OpResult, objects: &[Shape], tools: &[Shape], opts: &Boo
         eprintln!("tolerance retry: a vertex grown {grew:.0}x, {}", if retry.is_some() { "kept" } else { "dropped" });
     }
     retry.unwrap_or(res)
+}
+
+/// Why a cut of solids by solids can't be right, whichever kernel made it (None: nothing against it): an edge left open
+/// where the inputs have none; more volume than its object; more taken than the tools' volume; or a face of a tool in
+/// it, and not of the object too, though less went than 0.1 um off such faces.
+pub fn impossible_cut(objects: &[Shape], tools: &[Shape], res: &OpResult) -> Option<&'static str> {
+    let solids = |l: &[Shape]| !l.is_empty() && l.iter().all(|x| x.count(crate::ShapeType::Solid) > 0);
+    if !solids(objects) || !solids(tools) {
+        return None;
+    }
+    let open = |s: &Shape| ffi::solid_has_open_edge(s.raw()).unwrap_or(false);
+    if open(&res.shape) && !objects.iter().chain(tools).any(open) {
+        return Some("the cut left an open edge");
+    }
+    let object = if objects.len() == 1 { objects[0].clone() } else { Shape::compound(objects) };
+    // (Of several objects each can lose the tools: they may overlap. A tool's volume by its box where that settles it.)
+    let each = objects.iter().map(|o| o.count(crate::ShapeType::Solid)).sum::<usize>() as f64;
+    let sizes: Vec<DVec3> = tools.iter().map(|t| t.bounding_box(false).map(|b| b.size())).collect::<Result<_>>().ok()?;
+    // What the tools' faces moved by a micrometre hold, at most: solids alike but for a tolerance cut to nothing, rightly.
+    let slack = sizes.iter().map(|d| 2e-6 * (d.x * d.y + d.y * d.z + d.z * d.x)).sum::<f64>();
+    let (change, error) = crate::props::volume_change_within(&object, &res.shape, 1e-3, MOST_CHANGED_FACES).ok()??;
+    if change - error > slack && crate::props::volume_estimate(&object).is_ok_and(|v| v > 0.0 && change - error > 1e-6 * v) {
+        return Some("the cut added volume");
+    }
+    let taken = (-change - error) / each;
+    let tools_volume = |vol: &dyn Fn(&Shape) -> Result<f64>| tools.iter().map(|t| vol(t).ok().filter(|v| *v > 0.0)).sum::<Option<f64>>();
+    if taken > slack
+        && tools_volume(&crate::props::volume_estimate).is_none_or(|m| taken > 0.9 * m)
+        && tools_volume(&|t: &Shape| t.volume()).is_some_and(|m| taken > m * (1.0 + 1e-3) + slack)
+    {
+        return Some("the cut took away more than its tools' volume");
+    }
+    if change.abs() + error > slack {
+        return None;
+    }
+    let of_tools = tool_faces(objects.len() as u32, res);
+    (!of_tools.is_empty() && crate::props::area_estimate(&Shape::compound(&of_tools)).is_ok_and(|area| change.abs() + error < 1e-7 * area))
+        .then_some("the cut has a tool's face but took nothing away")
+}
+
+/// Past this many changed faces a cut's volume isn't judged (10000 of a knurl took seconds).
+const MOST_CHANGED_FACES: usize = 400;
+
+/// The faces of a Boolean's result that come from its tools and from no object (a tool only touching one shares its face).
+fn tool_faces(objects: u32, res: &OpResult) -> Vec<Shape> {
+    let of = |tool: bool| {
+        let faces = res.history.records.iter().filter(move |h| h.output_kind == crate::ShapeType::Face && h.input_kind == crate::ShapeType::Face && (h.arg >= objects) == tool);
+        faces.map(|h| h.output_index).collect::<std::collections::BTreeSet<u32>>()
+    };
+    let only: Vec<u32> = of(true).difference(&of(false)).copied().collect();
+    if only.is_empty() {
+        return Vec::new();
+    }
+    let faces = res.shape.faces();
+    only.iter().filter_map(|&i| faces.get(i as usize).cloned()).collect()
+}
+
+/// Whether a cut's result isn't its objects less its tools along lines through where they meet: `lines` of them (one a
+/// tool up to 48), 96 where an edge of it bounds one face only or once one goes into the result and never out (a gap between its faces OCCT's checker lets by; two
+/// such are none by chance). A stretch over 0.1 mm that differs, its middle over 0.05 mm from every face, counts alone.
+pub fn cut_differs(objects: &[Shape], tools: &[Shape], res: &Shape, lines: usize) -> bool {
+    let solids = |l: &[Shape]| !l.is_empty() && l.iter().all(|x| x.count(crate::ShapeType::Solid) > 0);
+    if !solids(objects) || !solids(tools) {
+        return false;
+    }
+    let boxes = |l: &[Shape]| l.iter().map(|x| x.bounding_box(false)).collect::<Result<Vec<_>>>();
+    let (Ok(of_objects), Ok(of_tools)) = (boxes(objects), boxes(tools)) else { return false };
+    let meets: Vec<(DVec3, DVec3)> = of_tools
+        .iter()
+        .flat_map(|t| of_objects.iter().map(|o| (t.min.max(o.min), t.max.min(o.max))))
+        .filter(|(lo, hi)| (hi - lo).min_element() > 0.0)
+        .collect();
+    let Some(whole) = of_objects.iter().chain(&of_tools).copied().reduce(|a, b| crate::BoundingBox { min: a.min.min(b.min), max: a.max.max(b.max) }) else { return false };
+    if meets.is_empty() {
+        return false;
+    }
+    let reach = 1.01 * whole.diagonal();
+    let results = res.solids();
+    let lines = if res.open_edges().is_ok_and(|n| n > 0) { lines.max(96) } else { lines };
+    let (mut most, mut leaks) = (meets.len().clamp(lines, lines.max(48)), 0);
+    let mut i = 0;
+    while i < most {
+        let (lo, hi) = meets[if meets.len() <= most { i % meets.len() } else { i * meets.len() / most }];
+        i += 1;
+        let at = |base: usize| radical_inverse(i, base);
+        let through = lo + (hi - lo) * DVec3::new(at(2), at(3), at(5));
+        let (z, turn) = (2.0 * at(7) - 1.0, std::f64::consts::TAU * at(11));
+        let round = (1.0 - z * z).sqrt();
+        let dir = DVec3::new(round * turn.cos(), round * turn.sin(), z);
+        match line_through_cut(objects, tools, &results, through - dir * reach, dir, 2.0 * reach) {
+            LineThrough::Differs => return true,
+            LineThrough::Leaks if leaks > 0 => return true,
+            LineThrough::Leaks => (leaks, most) = (1, most.max(96)),
+            LineThrough::Agrees => {}
+        }
+    }
+    false
+}
+
+enum LineThrough {
+    /// (Or it can't tell.)
+    Agrees,
+    /// In and out of the objects and the tools, but not of the result.
+    Leaks,
+    Differs,
+}
+
+fn line_through_cut(objects: &[Shape], tools: &[Shape], results: &[Shape], from: DVec3, dir: DVec3, len: f64) -> LineThrough {
+    let within = |l: &[Shape]| {
+        let each: Vec<Stretches> = l.iter().map(|x| stretches_inside(x, from, dir, len)).collect();
+        if each.iter().any(|s| matches!(s, Stretches::Unknown)) {
+            return Stretches::Unknown;
+        }
+        let mut all = Vec::new();
+        for s in each {
+            match s {
+                Stretches::In(v) => all.extend(v),
+                s => return s,
+            }
+        }
+        Stretches::In(all)
+    };
+    let (Stretches::In(o), Stretches::In(t)) = (within(objects), within(tools)) else { return LineThrough::Agrees };
+    let r = match within(results) {
+        Stretches::In(r) => r,
+        Stretches::Unknown => return LineThrough::Agrees,
+        Stretches::Unclosed => return LineThrough::Leaks,
+    };
+    let mut ends: Vec<f64> = o.iter().chain(&t).chain(&r).flat_map(|s| [s.0, s.1]).collect();
+    ends.sort_by(f64::total_cmp);
+    let differs = ends.windows(2).filter(|w| w[1] - w[0] > 1e-4).any(|w| {
+        let mid = 0.5 * (w[0] + w[1]);
+        let on = |l: &[(f64, f64)]| l.iter().any(|s| s.0 < mid && mid < s.1);
+        let (in_o, in_t, in_r) = (on(&o), on(&t), on(&r));
+        let sure = |l: &[Shape], inside: bool| {
+            let class: Vec<_> = l.iter().map(|x| x.classify_point(from + dir * mid, 5e-5).unwrap_or(crate::PointClass::Unknown)).collect();
+            let known = class.iter().all(|c| matches!(c, crate::PointClass::Inside | crate::PointClass::Outside));
+            known && class.contains(&crate::PointClass::Inside) == inside
+        };
+        in_r != (in_o && !in_t) && sure(objects, in_o) && sure(tools, in_t) && sure(results, in_r)
+    });
+    if differs { LineThrough::Differs } else { LineThrough::Agrees }
+}
+
+enum Stretches {
+    In(Vec<(f64, f64)>),
+    /// It grazes a face or runs through an edge.
+    Unknown,
+    /// It goes in and not out, or out and not in.
+    Unclosed,
+}
+
+/// The stretches of a line inside a solid.
+fn stretches_inside(s: &Shape, from: DVec3, dir: DVec3, len: f64) -> Stretches {
+    let Ok(hits) = s.line_crossings(from, dir, len) else { return Stretches::Unknown };
+    if hits.iter().any(|&(_, way, on_edge)| way == 0 || on_edge) {
+        return Stretches::Unknown;
+    }
+    let mut out = Vec::new();
+    let (mut depth, mut start) = (0, 0.0);
+    for (t, way, _) in hits {
+        depth += i32::from(way);
+        match (way, depth) {
+            (1, 1) => start = t,
+            (-1, 0) => out.push((start, t)),
+            (_, d) if d < 0 => return Stretches::Unclosed,
+            _ => {}
+        }
+    }
+    if depth == 0 { Stretches::In(out) } else { Stretches::Unclosed }
+}
+
+/// `i`'s digits in `base` mirrored about the point: evenly spread in 0..1.
+fn radical_inverse(mut i: usize, base: usize) -> f64 {
+    let (mut at, mut place) = (0.0, 1.0);
+    while i > 0 {
+        place /= base as f64;
+        at += place * (i % base) as f64;
+        i /= base;
+    }
+    at
 }
 
 /// Whether a cut's result has more solids than its objects and one of them is nothing (a sliver of no volume) or a

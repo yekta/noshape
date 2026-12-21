@@ -861,6 +861,7 @@ bool                     shape_is_same(const OcShape& a, const OcShape& b);
 bool                     shape_inside_out(const OcShape& s);
 bool                     solid_inside_out(const TopoDS_Shape& solid);
 size_t                   shape_open_edges(const OcShape& s);
+bool                     solid_has_open_edge(const OcShape& s);
 bool                     shape_is_equal(const OcShape& a, const OcShape& b);
 bool                     shape_is_partner(const OcShape& a, const OcShape& b);
 // TShape identity (equal for partners), location as 3x4 row-major, shape at the identity location.
@@ -937,6 +938,7 @@ double                   props_area_estimate(const OcShape& s);
 P3                       props_area_centre_estimate(const OcShape& s);
 double                   volume_change(const OcShape& a, const OcShape& b);
 double                   volume_change_estimate(const OcShape& a, const OcShape& b);
+rust::Vec<double>        volume_change_within(const OcShape& a, const OcShape& b, double eps, size_t most);
 double                   max_edge_tolerance(const OcShape& s);
 double                   vertex_tolerance_growth(const OcShape& out, const OcShapeList& inputs);
 PropsF                   props_surface(const OcShape& s);

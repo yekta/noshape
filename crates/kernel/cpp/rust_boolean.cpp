@@ -8123,6 +8123,31 @@ size_t shape_open_edges(const OcShape& s)
   return open;
 }
 
+// Whether a solid's shell has an edge on its boundary once: a hole in it (an edge inside a face, INTERNAL, isn't: a
+// Shell's slab union keeps them, shell-corpus 8b2df1c30cfd75db). OCCT's checker calls such a solid valid.
+bool solid_has_open_edge(const OcShape& s)
+{
+  for (TopExp_Explorer so(s.shape, TopAbs_SOLID); so.More(); so.Next())
+    for (TopExp_Explorer sh(so.Current(), TopAbs_SHELL); sh.More(); sh.Next())
+    {
+      NCollection_DataMap<TopoDS_Shape, int, TopTools_ShapeMapHasher> uses;
+      for (TopExp_Explorer e(sh.Current(), TopAbs_EDGE); e.More(); e.Next())
+      {
+        const TopAbs_Orientation o = e.Current().Orientation();
+        if ((o != TopAbs_FORWARD && o != TopAbs_REVERSED) || BRep_Tool::Degenerated(TopoDS::Edge(e.Current())))
+          continue;
+        if (int* n = uses.ChangeSeek(e.Current()))
+          ++*n;
+        else
+          uses.Bind(e.Current(), 1);
+      }
+      for (NCollection_DataMap<TopoDS_Shape, int, TopTools_ShapeMapHasher>::Iterator it(uses); it.More(); it.Next())
+        if (it.Value() == 1)
+          return true;
+    }
+  return false;
+}
+
 // Two arguments of edges alone (a fill pattern's probes: an instance's circle against a boundary's line) whose lines
 // and circles can't run together along a length: lines not on one line, circles not one circle, a line not all but
 // tangent to a circle in its plane. Their common is empty, as OCCT's (crossing points aren't a common of edges).
@@ -8673,6 +8698,8 @@ static bool rust_boolean_tried(uint8_t op, const std::vector<TopoDS_Shape>& args
     if (!valid_after_raise(out, flagged, was, t_built.f.size() > 32))
       return decline("an invalid result");
   }
+  if (solid_has_open_edge(OcShape(out)))
+    return decline("a result with an open edge");
   t_full_checked = full_check;
   stop();
   if (noshape_should_break() != 0)
