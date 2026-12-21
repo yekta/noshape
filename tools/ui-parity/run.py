@@ -364,9 +364,10 @@ def popup_buttons_as_live(steps, live):
 
 
 def hover_rests_as_live(steps, live):
-    """A toolbar tool's hover live read its tooltip on well past the 2.2 s its description takes to unfold after the
-    pointer's last move (2.7 s or more: its `t` less its last `mt`) rests that long in ours, at most 3 s
-    (hm1220-userflow1 s2: read 13 s after, expanded; its 2.0 s reads at s78-s191 not). None when no step changes."""
+    """A toolbar tool's hover live read its tooltip on past the 2.2 s its description takes to unfold after the
+    pointer's last move (2.3 s or more: its `t` less its last `mt`) rests that long in ours, at most 3 s
+    (hm1220-userflow1 s2: read 13 s after, expanded; hm1221-userflow3 s130/s301 at 2.5 s, expanded; the 2.0-2.1 s
+    reads of userflow1-3 mostly not). None when no step changes."""
     try:
         d = json.loads(Path(live).read_text())
     except (OSError, ValueError, TypeError):
@@ -385,7 +386,7 @@ def hover_rests_as_live(steps, live):
     changed = False
     for i, step in enumerate(steps, 1):
         on = step.get("on") if isinstance(step, dict) else None
-        if isinstance(on, dict) and "tool" in on and step.get("do") == "hover" and rest.get(i, 0) >= 2700 and step.get("ms", 0) < 2700:
+        if isinstance(on, dict) and "tool" in on and step.get("do") == "hover" and rest.get(i, 0) >= 2300 and step.get("ms", 0) < 2300:
             step["ms"] = round(min(rest[i], 3000))
             changed = True
     return steps if changed else None
