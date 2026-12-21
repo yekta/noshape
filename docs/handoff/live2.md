@@ -18,15 +18,22 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   Live (t1=t2): Trim cuts the cross line to (20,0)-(20,20); drags of the cross line (MIDPOINT on (20,0)) and corner (10,20) move nothing;
   arcs Revolve: region click (15,10) preselects JGC but selects NOTHING (ch []), Revolve 1 error (cause unknown; qa treats a mismatch as open question).
   q toggles the selection and the Line tool's construction state (psui told via lead).
-- NOW 12-21 20:55. DONE today (relay live2-c153-0750.md): FILL-G0-RULE, UF3-FILLET-NUMBERS, LOFT-TIP-ORDER (core); SKFILLET -> live/sketch/
-  skfillet-radius-moves.json; PTCIRCLE-SWEEP -> live/sketch/ptcircle-sweep.json; USER-FLOW-4 on main (5acec892); HOOKPICK ->
-  live/sketch/hookpick.json (skasm told: rightmost Point in reach wins a jump, the first lit holds on a walk; reach x +8.5 / about -5.9 px;
-  tie rule at equal x open). A Point placed by Shift-click lands at its pixel + (0.5,-0.5).
-  RUNNING on L4: unit l24-pp-c400x2 = EXT-AHEAD (psui, REQUESTS 19:13): hm1219-sktools-extend3 t1 retake; COPY the '*-ptr-ahead' shots
-  to live/sketch/ext-ahead/ before deleting its dumps, tell psui. Then l24-pp-c401p (c401/probe.py, lib.py): camera + geometry probes.
-  NEXT, in order: PTCIRCLE-ZOOM (skasm, REQUESTS 19:34; undo each Point, else the next click snaps to it) -> ptcircle-zoom.json;
-  SPLHANDLE-PLUMB (skasm, 20:22) -> splhandle-plumb.json; ASYM-FILLET-SIDE (core, relay 20:48, REST) -> live/core/asym-fillet-side-1221/index.md.
-  systemd-run units need ABSOLUTE paths (ev/lane.sh relative = exit 127).
+- NOW 12-21 21:06. DONE today (relay live2-c153-0750.md): FILL-G0-RULE, UF3-FILLET-NUMBERS, LOFT-TIP-ORDER, SKFILLET, PTCIRCLE-SWEEP, USER-FLOW-4
+  (main 5acec892), HOOKPICK first set -> live/sketch/hookpick.json (c400/build.py, anae.py): of two Points in reach after a jump the rightmost
+  wins (from above and the upper left only), first lit holds on a walk. PROVISIONAL: skasm holds 9fa78e2311 until hookpick-f is in.
+  ON L4, runs by itself: unit l24-pp-c400x2 (EXT-AHEAD), then l24-pp-c400f waits for it and runs c400/qfp.txt in this order:
+  1. EXT-AHEAD (psui, REQUESTS 19:13): hm1219-sktools-extend3 t1 retake. COPY ev/shots/hm1219-sktools-extend3--t1-*ptr-ahead* to
+     live/sketch/ext-ahead/ BEFORE deleting its dumps; tell psui (E1-to-V3 and E2-to-empty; preview width).
+  2. hm1221-hookpick-f (lead's two follow-ups + skasm HOOKPICK-TIE; c400/genf.py): same x with the LOWER Point newer (upper or newer wins?);
+     ab and e2 jumped to from below, left, right; each twice; hlog after the pre-jump hover shows a Point already lit. Not analysed yet
+     (labels '<layout>-<from>-<rep>'). Add to hookpick.json, mark HOOKPICK-TIE ANSWERED, tell skasm + lead. Winner changes with direction = rule wrong.
+  3. LEVELPAR (skasm, REQUESTS 20:59 text; c402/gen.py, q.txt, 15 takes a..aj) -> live/sketch/levelpar.json: per case the new line's
+     constraints, lit ids at each hover, id -> first line (from the id-ref hovers AFTER the new line). gs/hs (off the Origin) are the real g/h.
+  4. Probes hm1221-ptczoom-probe, hm1221-splplumb-probe (c401/probe.py, lib.py): camera per 6 wheel steps + exact geometry.
+  THEN, in order: PTCIRCLE-ZOOM (skasm 19:34; R = 20/36/60/100 px, 24 angles, circle + arc; undo each Point, else the next click snaps to it)
+  -> ptcircle-zoom.json; SPLHANDLE-PLUMB (skasm 20:22) -> splhandle-plumb.json; ASYM-FILLET-SIDE (core, relay 20:48, REST)
+  -> live/core/asym-fillet-side-1221/index.md; it moves ahead of the other two if core reaches stage 2 of its asymmetric round first.
+  After each: ANSWERED in REQUESTS, relay, delete dumps by exact list. systemd-run needs ABSOLUTE paths.
 - DONE 12-21 08:50: USER-FLOW-3 queued f0cce6e03d (hm1221-userflow3--t1/t2, t1 = t2, 482 steps; behaviours.md 'USER-FLOW-3'; relay 08:50;
   core + lead messaged, bool/skasm via relay). gen l24/c390/gen.py `[n] [name]`. Lessons: Boolean Keep tools is remembered across Booleans
   (use {checkbox,set}); Loft/Extrude flip New->Add (click New after picks); Split renames parts by list order; hide via face rclick 'Hide Part'.
