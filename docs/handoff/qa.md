@@ -7,11 +7,23 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-21 08:3x UTC)
+## RESUME HERE (12-21 15:1x UTC)
 Waiter: `bash /root/qa-scratch/bin/wait4.sh` (run_in_background, timeout 7200000; decode per Tools; re-arm after each fire; TaskStop
 before re-arming after a unit-list edit). Counters: 1-4 SPD30REL/mac alerts/cut-auto compat/qa cut (qa-alerts), then NU units, NU+5
 loop.log, NU+6 UIPDEPQ, NU+7 NETSTORE count (new compat run), NU+8 /root/green/SHA (new green), NU+9 abmac-holds. Every result and
 PENDING line: /root/qa-scratch/scores-1212.txt. agent_status right before every message_agent; >200k -> PENDING line / lead relay.
+- **17:00 CUT 12-21 (vibex9 DOWN since ~11:50; no watcher, no new /root/green)**. Lead rulings: a candidate = scheduled CI run green on
+  all 3 OSes with EVERY test job on one sha (bin/tested-sha.sh now checks all jobs; CI fix 3ac862af from 15:17) + landed via queue.
+  Candidate: **7cc0ab61** (CI 50800415966, all 15 jobs) IF its compat check (vibe2, started 14:05, full corpus) gives OKERR 0/194 vs
+  0.4.106 by 15:45, else **25db42c3** (CI 50744575588; OKERR 0/194 vs 0.4.106, NETSTORE 7/7, MACDIFF 0/190 via bin/maccand.sh 14:17).
+  7cc0ab61: MACDIFF 0/190 (vibex9 11:21) counts; NETSTORE 7/7. Unit **qa-cutab** (bin/cutab.sh, log compat/cutab-1221.log) writes
+  compat/cut-pin at 15:45 (or when the check is done) and pre-runs the Mac A/Bs (abmac.sh on ymini2, now under tlock.py; CONFIRM rows
+  from speedtab + cli-suppress-segv) into compat/abmac-rest-<sha8>.txt, which cut-verdict reuses. Hold only >= 20 % AND >= 0.1 s.
+  16:50 timer runs cut-verdict on the pin (compat/cut-1221-1650.txt): send the lead GO/NO-GO naming the sha. macOS CLIs of v0.4.106 +
+  25db42c3 prebuilt on ymini2 (bin/precut.sh). If cut-verdict stalls on vibex9 scp (crab, post-verdict, advisory), ignore it.
+- **vibex9 outage handling**: compat-check.sh runs vibex9's part on vibe2 inside the same slot ticket when vibex9 is unreachable (auto
+  revert); vibe2 ~/qa/corpus synced (127, md5 = ymini; c2-impeller-loft was stale, fixed). uflow-watch idles until vibex9 (lead: no
+  replays on vibe2 meanwhile; core replays USER-FLOW-3). maccompat follows the watcher: use bin/maccand.sh <sha> for a candidate.
 - **v0.4.106 out, GO 12-21 08:22** (cut from bb9200876c; 05:00 verdict GO on cd4a1cca, compat/cut-1221-0450.txt): 3-OS install
   3/3 + in-app Restart update 0.4.105 -> 0.4.106 3/3, document reopened (compat/rel-0.4.106-evidence). Baseline set: ~/qa-rel/0.4.106
   on vibex9 + vibe2, compat/rel-0.4.106-status.jsonl (195 docs), OKERR 0/194 vs 0.4.105. **17:00 cut: LR = 0.4.106** (15:45 check,
