@@ -7507,8 +7507,8 @@ impl PartStudioView {
                             // Live lists only the sketches a feature uses ("Extrude 1 <-
                             // Sketch 1", "[Hole] <- Sketch 2", "<- Path [Sketch]"); parts
                             // picked in a Boolean or a merge scope aren't named (qa5 BOOL1b,
-                            // behaviours B4; Fillet / Chamfer / Shell: the name alone).
-                            Some(noshape_model::interaction::feature_dependencies(&studio.features, i).into_iter().filter_map(|p| studio.feature(p).filter(|g| g.type_id == "sketch").map(typed_name)).collect())
+                            // behaviours B4; Fillet / Chamfer / Shell: the name alone). In live's order (feature_parents).
+                            Some(noshape_model::interaction::feature_parents(&studio.features, i).into_iter().filter_map(|p| studio.feature(p).filter(|g| g.type_id == "sketch").map(typed_name)).collect())
                         })
                         .unwrap_or_default()
                 };

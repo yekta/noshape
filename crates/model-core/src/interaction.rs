@@ -117,6 +117,56 @@ pub fn feature_dependencies(features: &[Feature], index: usize) -> Vec<FeatureId
         .collect()
 }
 
+/// [`feature_dependencies`] in the order live's row tooltip names them: each selection's own order kept, the selections
+/// (parameters, array items) last first, then the rest in history order (live loft-tip-order-1221: Loft profiles
+/// [S1, S2, S3] "Loft 1 <- Sketch 3, Sketch 2, Sketch 1"; Extrude [S2, S1] "Sketch 2, Sketch 1"; Sweep profiles S2,
+/// path S1 "Sketch 1, Sketch 2").
+pub fn feature_parents(features: &[Feature], index: usize) -> Vec<FeatureId> {
+    fn groups(values: &ParamValues, order: &[&str], out: &mut Vec<Vec<u64>>) {
+        let named = order.iter().filter_map(|k| values.0.get(*k));
+        let rest = values.0.iter().filter(|(k, _)| !order.contains(&k.as_str())).map(|(_, v)| v);
+        for v in named.chain(rest) {
+            match v {
+                ParamValue::Query(refs) => out.push(
+                    refs.iter()
+                        .flat_map(|r| {
+                            let mut ids = HashSet::new();
+                            param_refs(&ParamValue::Query(vec![r.clone()]), &mut ids);
+                            let mut ids: Vec<u64> = ids.into_iter().collect();
+                            ids.sort_unstable();
+                            ids
+                        })
+                        .collect(),
+                ),
+                ParamValue::Array(items) => items.iter().for_each(|i| groups(i, &[], out)),
+                other => {
+                    let mut ids = HashSet::new();
+                    param_refs(other, &mut ids);
+                    let mut ids: Vec<u64> = ids.into_iter().collect();
+                    ids.sort_unstable();
+                    out.push(ids);
+                }
+            }
+        }
+    }
+    let deps = feature_dependencies(features, index);
+    let Some(f) = features.get(index) else { return deps };
+    let order: Vec<&str> = f.feature_type().map(|t| t.params.iter().map(|p| p.id).collect()).unwrap_or_default();
+    let mut found = Vec::new();
+    groups(&f.params, &order, &mut found);
+    f.sub_features.iter().for_each(|g| groups(&g.params, &[], &mut found));
+    let mut out: Vec<FeatureId> = Vec::new();
+    for id in found.iter().rev().flatten() {
+        if let Some(d) = deps.iter().find(|d| d.0 == *id)
+            && !out.contains(d)
+        {
+            out.push(*d);
+        }
+    }
+    out.extend(deps.iter().filter(|d| !out.contains(d)).copied().collect::<Vec<_>>());
+    out
+}
+
 /// Features after `features[index]` that depend on it (its children).
 pub fn feature_dependents(features: &[Feature], index: usize) -> Vec<FeatureId> {
     let Some(f) = features.get(index) else { return Vec::new() };
@@ -1263,6 +1313,34 @@ mod tests {
         assert_eq!(feature_dependencies(&ps.features, 3), vec![FeatureId(1003)]);
         assert!(feature_dependencies(&ps.features, 4).is_empty());
         assert_eq!(feature_dependents(&ps.features, 0), vec![FeatureId(1003)]);
+    }
+
+    #[test]
+    fn parents_keep_each_selection_s_order_and_reverse_the_selections() {
+        let region = |s: u64| Reference::SketchRegion { sketch: FeatureId(s), key: vec![0] };
+        let sk = |id: u64, n: &str| feat(id, "sketch", n, ParamValues::default());
+        let (s1, s2, s3) = (sk(1, "Sketch 1"), sk(2, "Sketch 2"), sk(3, "Sketch 3"));
+        // Live loft-tip-order-1221 a: Loft profiles [S1, S2, S3] (array items) "Loft 1 <- Sketch 3, Sketch 2, Sketch 1".
+        let items = [1, 2, 3].map(|s| {
+            let mut i = ParamValues::default();
+            i.set("sheetProfileEntities", ParamValue::Query(vec![region(s)]));
+            i
+        });
+        let mut loft = ParamValues::default();
+        loft.set("sheetProfilesArray", ParamValue::Array(items.to_vec()));
+        let fs = vec![s1.clone(), s2.clone(), s3, feat(4, "loft", "Loft 1", loft)];
+        assert_eq!(feature_parents(&fs, 3), vec![FeatureId(3), FeatureId(2), FeatureId(1)]);
+        // c2: Extrude entities [S2, S1] (one list) "Extrude 1 <- Sketch 2, Sketch 1".
+        let mut ext = ParamValues::default();
+        ext.set("entities", ParamValue::Query(vec![region(2), region(1)]));
+        let fs = vec![s1.clone(), s2.clone(), feat(4, "extrude", "Extrude 1", ext)];
+        assert_eq!(feature_parents(&fs, 2), vec![FeatureId(2), FeatureId(1)]);
+        // d: Sweep profiles [S2], path [S1] "Sweep 1 <- Sketch 1, Sketch 2" (whatever order the values were set in).
+        let mut sweep = ParamValues::default();
+        sweep.set("path", ParamValue::Query(vec![region(1)]));
+        sweep.set("profiles", ParamValue::Query(vec![region(2)]));
+        let fs = vec![s1, s2, feat(4, "sweep", "Sweep 1", sweep)];
+        assert_eq!(feature_parents(&fs, 2), vec![FeatureId(1), FeatureId(2)]);
     }
 
     #[test]
