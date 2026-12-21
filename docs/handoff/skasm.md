@@ -1,11 +1,11 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-21 20:44 UTC. Read docs/DECISIONS.md
+Updated 2026-12-21 20:57 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 12-21 20:44 UTC (newest)
+### STATE 12-21 20:57 UTC (newest)
 - QUEUED 512b35e0 (s203 again, worktree skasm-mac). 960df8d1 failed at 17:59 on scene's
   a_fillet_using_a_whole_leg_types_smaller (an open L, legs trimmed to 0.001 mm). Fix: a leg whose far end joins nothing
   keeps that end, and the corner point on both lines stays. T1s fillet_radius_change_moves_live_s_rectangle_lines (13/17
@@ -14,28 +14,24 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 - ON TOP of it in skasm-mac, committed, NOT queued (land.sh when 512b35e0 has landed and psui's tests pass, log local
   ~/tmp/skasm/ext-psui.log): Extend's second click on a curve the end doesn't reach selects that curve (extend s151,
   s165, extend2 s144, both takes). extend2 s130 varies between live's takes (t1 none, t2 the line): listed. scene 576 ok.
-- RUNNING rp173 on vibe2 since 20:36: hm1221-userflow4--t1 on green 7cc0ab61c (log ~/tmp/skasm/rp173.log ends in RP173,
-  results ~/tmp/skasm/rp173/). I'm the USER-FLOW-4 replayer: post step, area, first diff in
-  lead-scratch/relay/live2-c153-0750.md; psui takes the look diffs, I take the sketch steps (claim each first).
+- ALSO on top in skasm-mac, committed, tests RUNNING on ymini2 (sketch + scene, log local ~/tmp/skasm/hook.log; psui's
+  still to run): (1) s327: inference.rs takes the rightmost of the lone Points in reach (HOOKPICK; the lit one already
+  holds on a walk, held_square_snap), T1 the_rightmost_of_two_lone_points_in_reach_is_taken; (2) USER-FLOW-4 s162:
+  Offset's pick on a point also counts the curves it's Coincident with, T1 an_offset_pick_on_a_t_joint_takes_the_nearer_curve.
+- HOOKPICK leftovers, listed: equal x (upper or newer? HOOKPICK-TIE asked, ours the nearer); a rim Point lit at dx -5.86
+  (6.36 px from the pixel's centre, ours lets go at 6); a Point 8.7 px below the pixel's centre not lit (ours reaches 9).
+- rp173 done (results local ~/tmp/skasm/rp173/): hm1221-userflow4--t1 69/534 on green 7cc0ab61c, list posted in the relay
+  20:5x. s69 PERPENDICULAR vs our VERTICAL, s81/s94/s455 PARALLEL vs our HORIZONTAL: wait for LEVELPAR (guess: an earlier
+  level line drawn right to left is the partner; hooksnap s99 speaks against it; scan script ~/tmp/skasm/par2.py).
+  From s173 on all is masked by the refused Offset: replay t1 once (2) is in a build on vibe2 and post the rest; psui
+  can't read look diffs before that. Then hooksnap t1/t2 on the same build, to the next diff after s327.
 - rp171 done: extend s151 and extend2 s144 = the fix above; splhandle s103: our end handle snaps plumb (VERTICAL) about
   6 px off, live doesn't. Live's one snapped seed was ~1.9 px off. Asked: SPLHANDLE-PLUMB. Don't fit before it.
-- Asked of live2, in order: HOOKPICK (hookpick.json), PTCIRCLE-ZOOM (ptcircle-zoom.json), SPLHANDLE-PLUMB
+- Asked of live2, in order: LEVELPAR (levelpar.json), HOOKPICK-TIE, PTCIRCLE-ZOOM (ptcircle-zoom.json), SPLHANDLE-PLUMB
   (splhandle-plumb.json), all in live/sketch/, none in yet.
 - s120/s126 (0.13 / 0.29 mm): not the click. The pixel is live's and the origin agrees to ~0.1 px (bounded from 45
   sketch_point targets). The foot on the true circle is what misses. An 18-chord polygon from 0 deg fits both to 0.055 mm
   and boxclick s148, but that is 3 Points and PTCIRCLE-SWEEP fits the true circle: a guess until PTCIRCLE-ZOOM.
-- NEXT hooksnap (lead 17:4x: the user's "snapping glitches, a point I can't select"; find the first differing frame,
-  name the cause, fix). rp172 (green 7cc0ab61c, vibe2): t1 571/668, t2 573/668, first diff s327 in both. Results copied
-  to local ~/tmp/skasm/rp172/. Findings:
-  - s327 (Line tool end click at px (1245,278), 0.189643 mm/px): live ends on P2 = the s126 Point (32.3523,51.2158),
-    ours on P1 = the s120 Point (31.3076,49.5902), which has the s123 Point stacked on it. Offsets from the pointer
-    (live coordinates): P1 (+2.4,+6.5) px, 6.9 px away; P2 (+8.2,-2.7) px, 8.6 px. Both are inside our lone Point
-    square (inference.rs LONE_POINT_SQUARE, half 9 px), and ours ranks by distance.
-  - live hlog (s324): at (1243,276) it lights JFh = arc A (centre (40.2033,45.0222), R10; identified from the s457
-    walk); at (1245,278) it lights KFwB = P2. Ids KFoB/KFsB/KFwB = the s120/s123/s126 Points.
-  - Cause: priority between two Points inside the square. Candidates: the newest wins; a stacked Point is skipped;
-    something tied to the lit arc. HOOKPICK (REQUESTS 18:45, synthetic) settles it; then fix the ranking in
-    inference.rs and add a T1.
 - rp170: all 10 match on green (zreach fit/in/out start-out t1+t2, intersectface t1/t2, 2, 3): those items are closed.
 - Four fillet runs live slides one more line (none/h BL, w TR, w BR): keep listed until a capture explains them.
 - PTCIRCLE-SWEEP answered: model 1 (foot of the pixel centre on the true circle) = ours. hooksnap s120 (0.47 px) and
