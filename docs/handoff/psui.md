@@ -33,38 +33,34 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-21 00:35 UTC
-Landed: USER-FLOW-1 fixes (9e2501c459 sketch shown by hand stays shown; 1c152f2620 OsSelect "OsSelect Input").
-Esc/Enter after a dropdown pick checked: 25/30 selkey takes match (uf1/selkeys.txt), misses are value text/measure.
+## STATE 2026-12-21 02:25 UTC
+Landed: 9e2501c459, 1c152f2620 (USER-FLOW-1 s108/s105); 6ae16d2966 SKFILLET-REACH (fillet lights a line as Select; a click
+with nothing lit fillets nothing).
 QUEUED 4c50298c (worktree psui-uf1, log /root/psui-scratch/land-s4.log) S4: viewport Drag::Tool no ToolDrag within 50 ms
 (tool_press_still), sketch.rs ToolUp holds the hover after a geometry drop. After it lands: replay hovcomb354-a with
 shots (rp3s.sh) and compare S4 held-start / released-back (live: held-start only the endpoint dot, released-back = base).
-QUEUED 4521469f (worktree psui-sfr), SKFILLET-REACH (take hm1220-skfillet-reach t1, queued 4bf1aadcfe; scratch
-/root/psui-scratch/sfr: hovcmp.py live-t1.json ours-t1.stderr = per-probe lit/unlit). Replay on 7aad403a: 192/238;
-only diffs: lines lit 5-8 px out (7 probes), clicks s192 (corner lit, box open: ours nothing) and s210 (nothing lit,
-ours fillets via nearest_point 10 px). Fix so far: sketch.rs in_sketch_reach treats Tool::Fillet as Select (5.5 square
-outside regions); sketch_mode.rs corner_click takes only a hovered point (fallback removed); GPU test
-sketch_hover_feel_tests::sketch_fillet_lights_a_line_beside_a_corner_as_select. Tests: /root/psui-scratch/t-sfr.log.
-LEAD 00:4x: try "a click takes what is lit at the press; the open box doesn't swallow it" (drop corner_click's
-fillet_session/dim_edit box-takes-the-click rule) if it replays sk28-fillet-four-corners (s21: nothing lit in live) and
-skfillet s192 and the other box takes; live2 FILLET-BOX-CLICK queued (clicks at 0/50/150/350 ms rest) to confirm.
-USER-FLOW-1 t1 on 7aad403a: 198/231 (uf1/ours2.json, .stderr; compare: copy run_dbg.py into tools/ui-parity as
-run_dbg_psui.py, PAIRDIFF=1 --compare-only --out uf1/cmp2, delete after). Left: (1) Fillet in BOTTOM view s116-131
-(live stays in Bottom: Shift+7 swallowed by the dropdown): edge clicks at [0,0,10] etc. (vertical edges end-on at block
-corners); live adds an item per click (4), ours alternates 0/1/0/1 items; our hover there is a bottom-cap edge
-(Side n x CapStart). WRONG LEAD, REVERTED: end-on upright at the corner (feel_tests::an_edge_seen_end_on_gives_way_at_its_corner, live2
-ev1214-probe-ue470-bottom-corner: Bottom view + Fillet, a corner takes an edge across the screen, never the upright).
-Live's 4 distinct items = which bottom edge each corner pixel gives (sub-pixel side). Open: ours s116 click on a hovered
-bottom-cap edge (Side 7 x CapStart) left 0 items (error), s118 1, s120 0, s123 1: find why a click on a lit edge adds
-nothing / removes the last one (GPUI test: block with a through-all hole, Bottom view, Fillet, click corners).
-psui-fbv: clean, remove it (worktree remove + hosts) unless reused. (2) Shell 2.5 = bool.
-(3) s178 Slot label dblclick at fixed px (1209,451): likely downstream of (1)/(2) (model differs), recheck after.
-psui-sfr: after t-sfr.log is green, try dropping corner_click's box-takes-the-click rule (lead 00:4x), then build
-psui-sk (sfr + fbv) and replay sk28-fillet-four-corners, hm1220-skfillet-reach t1, userflow1 t1 and the other fillet
-box takes (grep -l fillet tests/ui-parity/*.json); report the counts to the lead.
-SKFILLET-REACH (relay 00:0x): live lights a line to ~5 px and a corner to ~8 px along its bisector.
+QUEUED da46cc7e (worktree psui-fbv, log land-fbv.log): (1) mod.rs dialog Click applies edge_for_refused_corner (now
+pub(super)) like rehover and skips the Origin rule when it does (USER-FLOW-1 s116: corner on the Origin went to the
+Origin, Fillet refused it; s118 the raw pick was the previous edge, toggled it out); test
+feel::fillet_clicks_on_three_corners_in_bottom_view_add_the_lit_edges. (2) run.py hover_rests_as_live: a toolbar hover
+live read >= 2.7 s after its last move (t - mt[-1]) rests min(rest, 3 s) (USER-FLOW-1 s2: live's tooltip expanded at
+13 s; its ~2.0 s reads at s78-s191 are not expanded; ours expands 2.15 s after first show).
+QUEUED 4f3a7a16 (worktree psui-sfr, log land-sfr2.log): FILLET-BOX-CLICK (live2 hm1221-skfillet-boxclick, on main
+5cfd453996): corner_click no longer lets the session's first box swallow the click (box closes, the click takes what is
+lit); tests updated (sketch_ui a_corner_clicked_with_a_fillets_box_open_is_picked, scene fillet_vertex_then_own_radius);
+ui_script click option rest_ms (press that long after the move, no settle wait).
+Build build-sk7 (psui-sk = main 90dd3d5d19 + S4 + sfr + fbv + box-click, WITHOUT rest_ms; log build-sk7.log) for replays:
+sk28-fillet-four-corners hm1220-skfillet-reach--t1 sk28-fillet-value-box sk28-fillet-corner-typed-drag
+ev1214-sketch-fillet-two-corners-then-enter ev1214-sketch-fillet-corner-typed-2 ev1214-sketch-fillet-enter-then-type-3
+hm1219-sktools-fillet--t1 sk37-fillet-free-rect-then-drag sk37-fillet-then-width-edit sk28-chamfer-value-box
+ev1214-sketch-fillet-corner-hover-then-click hm1220-userflow1--t1 (was 198/231; skfillet t1 was 192/238). Report counts
+to the lead. Then a build with rest_ms for hm1221-skfillet-boxclick--t1/t2.
+USER-FLOW-1 left after these: camera target drift from s100 (skasm VIEW-FIT-CENTRE 67bdba2b8e, app-core
+animate_to_rotation_fit; also behind s178 Slot dblclick: recheck after it lands); Shell 2.5 = bool (88d56b8248 on main).
+qa (01:5x, green 045ec804ae): 396/462 states, s105/s108 match.
 LEAD RULES: hand off and end the turn at 200k. For big replay triages write a script that prints only a summary
 (e.g. /root/psui-scratch/stepdiff.py, run_dbg.py PAIRDIFF); never read state JSON whole.
+SKFILLET-REACH (relay 00:0x): live lights a line to ~5 px and a corner to ~8 px along its bisector.
 ROUND-VALUE (live2 19:3x): ours already drops trailing zeros (format_quantity, previews + labels, mm + inch).
 sk3 shot items closed: arc3 mark + ellipse dot (247dc55246), label colour (same ink, thinner glyphs only), conic
 tool-on dot (replay artefact: same-position mousemove), cparc fixed value (= sk3 frozen R), label gap (sk3).
