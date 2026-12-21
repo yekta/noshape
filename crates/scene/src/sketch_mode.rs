@@ -14497,6 +14497,35 @@ mod tests {
 
     /// Live sketch-trim-rect-edge-at-crossing s13: a rectangle's bottom edge trimmed left of a line crossing it keeps
     /// its right piece, its new end COINCIDENT with the crossing line.
+    /// Live2 hm1219-sktools-trim s172 (both takes): a line's start plumb with the Origin is VERTICAL to the Origin, not to
+    /// the first line's start lying on it, so it stays when Trim takes that start off. (The pointer rests level with the
+    /// Origin as the second line's tool starts, which wakes the Origin.)
+    #[test]
+    fn a_start_plumb_with_the_origin_keeps_its_vertical_when_a_line_from_there_is_trimmed() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let (mut ed, mut d) = editor(Tool::Line);
+        click(&mut ed, &mut d, mm(0.0, 0.0));
+        click(&mut ed, &mut d, mm(60.0, 0.0));
+        ed.cancel();
+        ed.cancel();
+        ed.set_tool(Tool::Line);
+        ed.pointer_move(&mut d, mm(70.0, 0.0), false, false);
+        click(&mut ed, &mut d, mm(0.0, 20.0));
+        click(&mut ed, &mut d, mm(60.0, 20.0));
+        ed.cancel();
+        ed.cancel();
+        ed.set_tool(Tool::Line);
+        click(&mut ed, &mut d, mm(15.0, -10.0));
+        click(&mut ed, &mut d, mm(15.0, 30.0));
+        ed.cancel();
+        ed.cancel();
+        let to_origin = |d: &SketchData| d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Vertical { b: Some(o), .. } if is_origin(&d.sketch, o))).count();
+        assert_eq!(to_origin(&d), 1, "{:?}", d.sketch.constraints().collect::<Vec<_>>());
+        ed.set_tool(Tool::Trim);
+        click(&mut ed, &mut d, mm(4.0, 0.0));
+        assert_eq!(to_origin(&d), 1, "{:?}", d.sketch.constraints().collect::<Vec<_>>());
+    }
+
     #[test]
     fn a_trimmed_rectangle_edge_ends_coincident_on_the_crossing_line() {
         let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);

@@ -454,8 +454,13 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                 let dx = off_x(cursor - *pos);
                 let dy = off_y(cursor - *pos);
                 // A woken point on the Origin is aligned with rather than the Origin (live2 hm1217-midorg-b s38: its level
-                // beats a line's midpoint walked onto, the Origin's doesn't).
+                // beats a line's midpoint walked onto, the Origin's doesn't); any other point on it gives way to the Origin
+                // (live2 hm1219-sktools-trim s172: the VERTICAL stays when Trim takes off the line's start there).
+                let on_origin_rank = |id: EntityId| if ctx.woken.contains(&id) { 2 } else { sk.entity(id).is_some_and(|o| o.external && o.reference_only) as u8 };
                 let beats = |d: f64, b: (f64, EntityId, DVec2)| {
+                    if pos.length() < 1e-12 && b.2.length() < 1e-12 {
+                        return on_origin_rank(e.id) > on_origin_rank(b.1);
+                    }
                     d < b.0 || (d == b.0 && ctx.woken.contains(&e.id) && !ctx.woken.contains(&b.1)) || (ctx.origin_woken && pos.length() < 1e-12 && d <= b.0 + 1e-9)
                 };
                 if dx <= reach_v_of(*pos) && !on_point && best_v.is_none_or(|b| beats(dx, b)) {
