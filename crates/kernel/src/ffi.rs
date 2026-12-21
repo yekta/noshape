@@ -734,7 +734,7 @@ pub(crate) mod ffi {
             start_faces: &OcShapeList,
             end_faces: &OcShapeList,
         ) -> Result<OpOut>;
-        fn op_loft_tool(sections: &OcShapeList, closed: bool, start_points: &[f64]) -> Result<OpOut>;
+        fn op_loft_tool(sections: &OcShapeList, closed: bool, start_points: &[f64], splined: bool) -> Result<OpOut>;
         fn set_working_scale(k: f64) -> Result<()>;
         fn working_scale() -> f64;
         fn set_blend_retries(on: bool);
@@ -752,7 +752,7 @@ pub(crate) mod ffi {
         fn op_shell_solid(solid: &OcShape, faces: &OcShapeList, thickness: f64, outward: bool, method: u8) -> Result<OpOut>;
         fn op_fillet(s: &OcShape, edges: &OcShapeList, radii: &[f64], checked: bool) -> Result<OpOut>;
         /// Blends built with no cut: the part, each blend's tool (the region between its edge and its blend) and the edge.
-        fn op_blend_direct(part: &OcShape, tools: &OcShapeList, rims: &OcShapeList) -> Result<OpOut>;
+        fn op_blend_direct(part: &OcShape, tools: &OcShapeList, rims: &OcShapeList, mitred: bool) -> Result<OpOut>;
         fn fillet_rust_accepts(s: &OcShape, edges: &OcShapeList, radii: &[f64]) -> bool;
         fn op_fillet_variable(
             s: &OcShape,

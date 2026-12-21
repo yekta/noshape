@@ -531,6 +531,10 @@ pub fn split_part(ev: &mut EvalCtx) -> FResult<()> {
             if ev.ctx.own_names.contains(id) {
                 own.push((bid.clone(), target.name.clone()));
             }
+            let p = match &face_plane {
+                Some(pl) => loft_rims_run(p, pl, |f| f.creator().is_some_and(|c| ev.features.is_type(c, "loft"))),
+                None => p,
+            };
             kept.push((bid, target.kind, target.color, p));
         }
     }
@@ -567,6 +571,38 @@ pub fn split_part(ev: &mut EvalCtx) -> FResult<()> {
         remove_bodies(ev, std::slice::from_ref(id));
     }
     Ok(())
+}
+
+/// A loft's sides cut by a plane: live runs the edges between them and the cut clockwise about the plane's normal, the
+/// sides on the lower half's left (USER-FLOW-3's Split 1; ASYM-FILLET-SIDE's lofts, where a block's run the other way):
+/// an asymmetric fillet's first radius lies on the left. Ours run as the intersection came out.
+fn loft_rims_run(p: NamedShape, plane: &k::Plane, loft: impl Fn(&Name) -> bool) -> NamedShape {
+    if !p.names.faces.iter().any(&loft) {
+        return p;
+    }
+    let faces = p.shape.faces();
+    let against = |i: usize, e: &Shape, ef: &[Vec<u32>]| -> Option<bool> {
+        let [a, b] = ef.get(i)?[..] else { return None };
+        let of_loft = |f: u32| loft(&p.names.faces[f as usize]);
+        let (cut, side) = if of_loft(a) { (b, a) } else { (a, b) };
+        let on_cut = faces[cut as usize].face_plane().ok()??;
+        if of_loft(cut) || !of_loft(side) || on_cut.normal.cross(plane.normal).length() > 1e-9 || (on_cut.origin - plane.origin).dot(plane.normal).abs() > 1e-7 {
+            return None;
+        }
+        let info = e.edge_info().ok()?;
+        let mid = 0.5 * (info.first_param + info.last_param);
+        let out = faces[side as usize].normal_at_point(e.point_at(mid).ok()?).ok()?;
+        Some(e.tangent_at(mid).ok()?.dot(out.cross(plane.normal)) < 0.0)
+    };
+    let Ok(ef) = p.shape.edge_faces() else { return p };
+    let flip: Vec<Shape> = p.shape.edges().into_iter().enumerate().filter(|(i, e)| against(*i, e, &ef) == Some(true)).map(|(_, e)| e).collect();
+    if flip.is_empty() {
+        return p;
+    }
+    match k::reverse_edge_curves(&p.shape, &flip) {
+        Ok(shape) if shape.is_valid() && shape.count(ShapeType::Face) == faces.len() => NamedShape { shape, names: p.names },
+        _ => p,
+    }
 }
 
 /// Parasolid runs the straight edges a planar tool makes along the + side of their largest component (live

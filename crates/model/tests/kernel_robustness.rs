@@ -5079,3 +5079,327 @@ fn feature_mirror_of_an_underside_notch_cuts_the_far_side() {
     assert_eq!(at([-35.0, 0.0, 1.5]), noshape_kernel::PointClass::Outside);
     assert_eq!(at([-35.0, 0.0, 4.5]), noshape_kernel::PointClass::Inside);
 }
+
+/// live2 USER-FLOW-3 up to its Split 1: a circle r4.1328 on Right swept along a spline and a tangent arc on Top, a loft
+/// from a rectangle at z 1 to a circle at z 30, their union, a box subtracted with Keep tools, a split at z 18. The
+/// sketches as live's recording has them.
+fn user_flow_3_split() -> T {
+    let mm = |x: f64, y: f64| DVec2::new(x * 1e-3, y * 1e-3);
+    let mut t = T::new();
+    let sketch_on = |t: &mut T, plane: Reference, sk: noshape_sketch::Sketch| {
+        let s = t.add("sketch", &[("sketchPlane", q(vec![plane])), ("sketch", ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: sk, ..Default::default() })))]);
+        let r = t.regen();
+        let regions: Vec<Reference> = r.display.sketches.iter().find(|x| x.feature == s).unwrap().regions.iter().map(|g| Reference::SketchRegion { sketch: s, key: g.key.clone() }).collect();
+        (s, regions)
+    };
+    let plane_at = |t: &mut T, z: f64| Reference::FeaturePlane(t.add("cPlane", &[("entities", q(vec![Reference::Plane(DatumPlane::Top)])), ("cplaneType", en("OFFSET")), ("offset", e(&format!("{z} mm")))]));
+    let rect = |sk: &mut noshape_sketch::Sketch, a: (f64, f64), b: (f64, f64)| {
+        let p: Vec<_> = [a, (b.0, a.1), b, (a.0, b.1)].iter().map(|&(x, y)| sk.add_point(mm(x, y))).collect();
+        for i in 0..4 {
+            sk.add_line_between(p[i], p[(i + 1) % 4]).unwrap();
+        }
+    };
+    let mut path = noshape_sketch::Sketch::new();
+    let sp = path.add_fit_spline(&[mm(0.0, 0.0), mm(15.1451, 10.0508), mm(30.0148, 0.0), mm(45.1599, -9.7755)]).unwrap();
+    path.set_fit_spline_end_derivatives(sp, mm(45.47, 46.2293), mm(45.6964, -25.0984)).unwrap();
+    let arc = path.add_arc(mm(50.4315, -0.1774), mm(45.1599, -9.7755), mm(60.0296, 5.0943));
+    let (pp, _) = sketch_on(&mut t, Reference::Plane(DatumPlane::Top), path);
+    let mut prof = noshape_sketch::Sketch::new();
+    prof.add_circle(DVec2::ZERO, 4.1328e-3);
+    let (_, pr) = sketch_on(&mut t, Reference::Plane(DatumPlane::Right), prof);
+    t.add("sweep", &[("profiles", q(pr)), ("path", q(vec![Reference::SketchEntity { sketch: pp, entity: sp.0 }, Reference::SketchEntity { sketch: pp, entity: arc.0 }]))]);
+    let p1 = plane_at(&mut t, 1.0);
+    let mut s3 = noshape_sketch::Sketch::new();
+    rect(&mut s3, (20.03, -9.7247), (40.0599, 10.015));
+    let (_, r3) = sketch_on(&mut t, p1, s3);
+    let p2 = plane_at(&mut t, 30.0);
+    let mut s4 = noshape_sketch::Sketch::new();
+    s4.add_circle(mm(29.8998, 0.0), 6.0978e-3);
+    let (_, r4) = sketch_on(&mut t, p2, s4);
+    let item = |r: Reference| {
+        let mut v = noshape_model::params::ParamValues::default();
+        v.set("sheetProfileEntities", q(vec![r]));
+        v
+    };
+    t.add("loft", &[("sheetProfilesArray", ParamValue::Array(vec![item(r3[0].clone()), item(r4[0].clone())]))]);
+    let bodies = |t: &mut T| t.regen().context.bodies.iter().map(|b| Reference::Body(b.id.clone())).collect::<Vec<_>>();
+    let all = bodies(&mut t);
+    assert_eq!(all.len(), 2);
+    t.add("booleanBodies", &[("operationType", en("UNION")), ("tools", q(all))]);
+    let part1 = bodies(&mut t);
+    let mut s5 = noshape_sketch::Sketch::new();
+    rect(&mut s5, (26.126, -19.8848), (34.2541, 20.1751));
+    let (_, r5) = sketch_on(&mut t, Reference::Plane(DatumPlane::Top), s5);
+    t.add("extrude", &[("entities", q(r5)), ("depth", e("12 mm")), ("operationType", en("NEW"))]);
+    let box_ = bodies(&mut t).into_iter().find(|b| !part1.contains(b)).unwrap();
+    t.add("booleanBodies", &[("operationType", en("SUBTRACTION")), ("targets", q(part1.clone())), ("tools", q(vec![box_])), ("keepTools", ParamValue::Bool(true))]);
+    let p3 = plane_at(&mut t, 18.0);
+    let Reference::FeaturePlane(p3) = p3 else { unreachable!() };
+    t.add("splitPart", &[("targets", q(part1)), ("tool", q(vec![Reference::FeaturePlane(p3)]))]);
+    t
+}
+
+/// live2 USER-FLOW-3's Fillet 1 on the lower half's split face, 2 / 1 mm asymmetric: four rounds mitred at the corners,
+/// each pair in one edge from the top's corner to the loft's own, flipped too (live/core/uf3-fillet-1221). Ours failed,
+/// or left 25 faces by a Boolean.
+#[test]
+fn an_asymmetric_fillet_round_a_split_lofts_rim_mitres_its_corners_as_live() {
+    // (Live's volume is 0.3 to 0.5 mm³ over what its own exported surfaces enclose, and two of its rounds not flipped are
+    // fitted 13 µm proud of their own sections; its flipped ones are on ours within 2 µm.)
+    for (flip, volume, area, tops, sides, mids, off_mid) in [
+        (false, 6206.3098, 3634.2502, [36.177, -6.098, 18.0], [36.971, -6.898, 16.231], [[29.9489, -7.4633, 17.464], [22.3854, 0.0778, 17.4658], [37.5449, 0.0594, 17.4696], [29.9881, 7.5937, 17.4678]], 15e-6),
+        (true, 6206.3093, 3634.7497, [35.151, -5.086, 18.0], [36.720, -6.668, 17.472], [[29.9492, -7.0852, 17.7852], [22.7523, 0.0748, 17.7882], [37.1718, 0.0504, 17.7941], [29.9743, 7.2097, 17.7911]], 2e-6),
+    ] {
+        let mut t = user_flow_3_split();
+        let lower = |r: &RegenResult| r.context.bodies.iter().find(|b| { let bb = b.shape.bounding_box(true).unwrap(); (bb.max.z - 18e-3).abs() < 1e-6 && bb.max.x > 60e-3 }).expect("the lower half").clone();
+        let b = lower(&t.regen());
+        let top = b.shape.faces().iter().position(|f| (f.centroid().unwrap().z - 18e-3).abs() < 1e-9).unwrap();
+        let fillet = t.add("fillet", &[("entities", q(vec![Reference::Face((*b.faces[top]).clone())])), ("radius", e("2 mm")), ("isAsymmetric", ParamValue::Bool(true)), ("otherRadius", e("1 mm")), ("flipAsymmetric", ParamValue::Bool(flip))]);
+        let b = lower(&t.ok(fillet));
+        assert!(b.shape.is_valid());
+        assert_eq!(b.shape.count(noshape_kernel::ShapeType::Face), 21, "flip {flip}");
+        let p = noshape_kernel::volume_properties(&b.shape).unwrap();
+        let a = b.shape.faces().iter().map(|f| f.area().unwrap()).sum::<f64>() * 1e6;
+        assert!((p.mass / MM3 - volume).abs() < 1.2 && (a - area).abs() < 0.35, "flip {flip}: {} mm³, {a} mm²", p.mass / MM3);
+        for at in [tops, sides] {
+            let at = glam::DVec3::from(at) * 1e-3;
+            let off = b.shape.vertices().iter().map(|v| v.vertex_point().unwrap().distance(at)).fold(f64::INFINITY, f64::min);
+            assert!(off < 5e-6, "flip {flip}: no corner at {at}: {off}");
+        }
+        for mid in mids {
+            let mid = glam::DVec3::from(mid) * 1e-3;
+            let off = b.shape.faces().iter().filter_map(|f| f.project_point(mid).ok()).map(|p| p.distance).fold(f64::INFINITY, f64::min);
+            assert!(off < off_mid, "flip {flip}: no round at {mid}: {off}");
+        }
+    }
+}
+
+/// Which way live's edges run on `edge_side_parts`: part, a point of the edge (mm) and its direction there (live2
+/// ASYM-FILLET-SIDE, 12-21). An asymmetric fillet's radius goes on the face to the edge's left as it runs.
+const LIVE_EDGE_RUNS: &[(&str, [f64; 3], [f64; 3])] = &[
+    ("a0", [100.0, 0.0, 5.0], [0.0, 0.0, -1.0]),
+    ("a0", [100.0, 15.0, 0.0], [0.0, -1.0, 0.0]),
+    ("a0", [100.0, 15.0, 10.0], [0.0, -1.0, 0.0]),
+    ("a0", [100.0, 30.0, 5.0], [0.0, 0.0, -1.0]),
+    ("a0", [120.0, 0.0, 0.0], [1.0, 0.0, 0.0]),
+    ("a0", [120.0, 0.0, 10.0], [1.0, 0.0, 0.0]),
+    ("a0", [120.0, 30.0, 0.0], [-1.0, 0.0, 0.0]),
+    ("a0", [120.0, 30.0, 10.0], [-1.0, 0.0, 0.0]),
+    ("a0", [140.0, 0.0, 5.0], [0.0, 0.0, -1.0]),
+    ("a0", [140.0, 15.0, 0.0], [0.0, 1.0, 0.0]),
+    ("a0", [140.0, 15.0, 10.0], [0.0, 1.0, 0.0]),
+    ("a0", [140.0, 30.0, 5.0], [0.0, 0.0, -1.0]),
+    ("a1", [100.0, 0.0, 15.0], [0.0, 0.0, -1.0]),
+    ("a1", [100.0, 15.0, 10.0], [0.0, -1.0, 0.0]),
+    ("a1", [100.0, 15.0, 20.0], [0.0, -1.0, 0.0]),
+    ("a1", [100.0, 30.0, 15.0], [0.0, 0.0, -1.0]),
+    ("a1", [120.0, 0.0, 10.0], [1.0, 0.0, 0.0]),
+    ("a1", [120.0, 0.0, 20.0], [1.0, 0.0, 0.0]),
+    ("a1", [120.0, 30.0, 10.0], [-1.0, 0.0, 0.0]),
+    ("a1", [120.0, 30.0, 20.0], [-1.0, 0.0, 0.0]),
+    ("a1", [140.0, 0.0, 15.0], [0.0, 0.0, -1.0]),
+    ("a1", [140.0, 15.0, 10.0], [0.0, 1.0, 0.0]),
+    ("a1", [140.0, 15.0, 20.0], [0.0, 1.0, 0.0]),
+    ("a1", [140.0, 30.0, 15.0], [0.0, 0.0, -1.0]),
+    ("b", [200.0, 0.0, 10.0], [0.0, 0.0, -1.0]),
+    ("b", [200.0, 15.0, 0.0], [0.0, -1.0, 0.0]),
+    ("b", [200.0, 15.0, 20.0], [0.0, -1.0, 0.0]),
+    ("b", [200.0, 30.0, 10.0], [0.0, 0.0, -1.0]),
+    ("b", [206.0, 0.0, 20.0], [1.0, 0.0, 0.0]),
+    ("b", [206.0, 30.0, 20.0], [-1.0, 0.0, 0.0]),
+    ("b", [212.0, 0.0, 16.0], [0.0, 0.0, 1.0]),
+    ("b", [212.0, 15.0, 12.0], [0.0, -1.0, 0.0]),
+    ("b", [212.0, 15.0, 20.0], [0.0, -1.0, 0.0]),
+    ("b", [212.0, 30.0, 16.0], [0.0, 0.0, -1.0]),
+    ("b", [219.0, 0.0, 12.0], [1.0, 0.0, 0.0]),
+    ("b", [219.0, 30.0, 12.0], [-1.0, 0.0, 0.0]),
+    ("b", [220.0, 0.0, 0.0], [1.0, 0.0, 0.0]),
+    ("b", [220.0, 30.0, 0.0], [-1.0, 0.0, 0.0]),
+    ("b", [226.0, 0.0, 16.0], [0.0, 0.0, -1.0]),
+    ("b", [226.0, 15.0, 12.0], [0.0, 1.0, 0.0]),
+    ("b", [226.0, 15.0, 20.0], [0.0, 1.0, 0.0]),
+    ("b", [226.0, 30.0, 16.0], [0.0, 0.0, 1.0]),
+    ("b", [233.0, 0.0, 20.0], [1.0, 0.0, 0.0]),
+    ("b", [233.0, 30.0, 20.0], [-1.0, 0.0, 0.0]),
+    ("b", [240.0, 0.0, 10.0], [0.0, 0.0, -1.0]),
+    ("b", [240.0, 15.0, 0.0], [0.0, 1.0, 0.0]),
+    ("b", [240.0, 15.0, 20.0], [0.0, 1.0, 0.0]),
+    ("b", [240.0, 30.0, 10.0], [0.0, 0.0, -1.0]),
+    ("c", [300.0, 0.0, 10.0], [0.0, 0.0, -1.0]),
+    ("c", [300.0, 15.0, 0.0], [0.0, -1.0, 0.0]),
+    ("c", [300.0, 15.0, 20.0], [0.0, -1.0, 0.0]),
+    ("c", [300.0, 30.0, 10.0], [0.0, 0.0, -1.0]),
+    ("c", [306.0, 0.0, 20.0], [1.0, 0.0, 0.0]),
+    ("c", [312.0, 0.0, 25.0], [0.0, 0.0, -1.0]),
+    ("c", [312.0, 6.0, 20.0], [0.0, -1.0, 0.0]),
+    ("c", [312.0, 6.0, 30.0], [0.0, -1.0, 0.0]),
+    ("c", [312.0, 12.0, 25.0], [0.0, 0.0, -1.0]),
+    ("c", [319.0, 0.0, 30.0], [1.0, 0.0, 0.0]),
+    ("c", [319.0, 12.0, 20.0], [-1.0, 0.0, 0.0]),
+    ("c", [319.0, 12.0, 30.0], [-1.0, 0.0, 0.0]),
+    ("c", [320.0, 0.0, 0.0], [1.0, 0.0, 0.0]),
+    ("c", [320.0, 30.0, 0.0], [-1.0, 0.0, 0.0]),
+    ("c", [320.0, 30.0, 20.0], [-1.0, 0.0, 0.0]),
+    ("c", [326.0, 0.0, 25.0], [0.0, 0.0, -1.0]),
+    ("c", [326.0, 6.0, 20.0], [0.0, 1.0, 0.0]),
+    ("c", [326.0, 6.0, 30.0], [0.0, 1.0, 0.0]),
+    ("c", [326.0, 12.0, 25.0], [0.0, 0.0, -1.0]),
+    ("c", [333.0, 0.0, 20.0], [1.0, 0.0, 0.0]),
+    ("c", [340.0, 0.0, 10.0], [0.0, 0.0, -1.0]),
+    ("c", [340.0, 15.0, 0.0], [0.0, 1.0, 0.0]),
+    ("c", [340.0, 15.0, 20.0], [0.0, 1.0, 0.0]),
+    ("c", [340.0, 30.0, 10.0], [0.0, 0.0, -1.0]),
+    ("d", [390.0, 0.0, 0.0], [0.0, -1.0, 0.0]),
+    ("d", [390.0, 0.0, 20.0], [0.0, -1.0, 0.0]),
+    ("e", [510.1, 16.41, 40.0], [-0.14, -0.99, 0.0]),
+    ("e", [518.59, 5.1, 40.0], [0.99, -0.14, 0.0]),
+    ("e", [521.41, 24.9, 40.0], [-0.99, 0.14, 0.0]),
+    ("e", [529.9, 13.59, 40.0], [0.14, 0.99, 0.0]),
+    ("e", [500.0, 15.0, 0.0], [0.0, -1.0, 0.0]),
+    ("e", [506.0, 4.5, 20.0], [0.28, 0.21, 0.94]),
+    ("e", [507.0, 26.5, 20.0], [0.33, -0.16, 0.93]),
+    ("e", [520.0, 0.0, 0.0], [1.0, 0.0, 0.0]),
+    ("e", [520.0, 30.0, 0.0], [-1.0, 0.0, 0.0]),
+    ("e", [533.0, 3.5, 20.0], [-0.33, 0.16, 0.93]),
+    ("e", [534.0, 25.5, 20.0], [-0.28, -0.21, 0.94]),
+    ("e", [540.0, 15.0, 0.0], [0.0, 1.0, 0.0]),
+    ("f", [0.0, 0.0, 10.0], [0.0, 0.0, -1.0]),
+    ("f", [0.0, 15.0, 0.0], [0.0, -1.0, 0.0]),
+    ("f", [0.0, 15.0, 20.0], [0.0, -1.0, 0.0]),
+    ("f", [0.0, 30.0, 10.0], [0.0, 0.0, -1.0]),
+    ("f", [20.0, 0.0, 0.0], [1.0, 0.0, 0.0]),
+    ("f", [20.0, 0.0, 20.0], [1.0, 0.0, 0.0]),
+    ("f", [20.0, 30.0, 0.0], [-1.0, 0.0, 0.0]),
+    ("f", [20.0, 30.0, 20.0], [-1.0, 0.0, 0.0]),
+    ("f", [40.0, 0.0, 10.0], [0.0, 0.0, -1.0]),
+    ("f", [40.0, 15.0, 0.0], [0.0, 1.0, 0.0]),
+    ("f", [40.0, 15.0, 20.0], [0.0, 1.0, 0.0]),
+    ("f", [40.0, 30.0, 10.0], [0.0, 0.0, -1.0]),
+    ("g0", [605.04, 15.57, 20.0], [0.11, 0.99, 0.0]),
+    ("g0", [619.45, 2.54, 20.0], [-1.0, 0.09, 0.0]),
+    ("g0", [620.55, 27.46, 20.0], [1.0, -0.09, 0.0]),
+    ("g0", [634.96, 14.43, 20.0], [-0.11, -0.99, 0.0]),
+    ("g0", [600.0, 15.0, 0.0], [0.0, -1.0, 0.0]),
+    ("g0", [603.0, 2.25, 10.0], [0.28, 0.21, 0.94]),
+    ("g0", [603.5, 28.25, 10.0], [0.33, -0.16, 0.93]),
+    ("g0", [620.0, 0.0, 0.0], [1.0, 0.0, 0.0]),
+    ("g0", [620.0, 30.0, 0.0], [-1.0, 0.0, 0.0]),
+    ("g0", [636.5, 1.75, 10.0], [-0.33, 0.16, 0.93]),
+    ("g0", [637.0, 27.75, 10.0], [-0.28, -0.21, 0.94]),
+    ("g0", [640.0, 15.0, 0.0], [0.0, 1.0, 0.0]),
+    ("g1", [610.1, 16.41, 40.0], [-0.14, -0.99, 0.0]),
+    ("g1", [618.59, 5.1, 40.0], [0.99, -0.14, 0.0]),
+    ("g1", [621.41, 24.9, 40.0], [-0.99, 0.14, 0.0]),
+    ("g1", [629.9, 13.59, 40.0], [0.14, 0.99, 0.0]),
+    ("g1", [605.04, 15.57, 20.0], [0.11, 0.99, 0.0]),
+    ("g1", [619.45, 2.54, 20.0], [-1.0, 0.09, 0.0]),
+    ("g1", [620.55, 27.46, 20.0], [1.0, -0.09, 0.0]),
+    ("g1", [634.96, 14.43, 20.0], [-0.11, -0.99, 0.0]),
+    ("g1", [609.0, 6.75, 30.0], [0.28, 0.21, 0.94]),
+    ("g1", [610.5, 24.75, 30.0], [0.33, -0.16, 0.93]),
+    ("g1", [629.5, 5.25, 30.0], [-0.33, 0.16, 0.93]),
+    ("g1", [631.0, 23.25, 30.0], [-0.28, -0.21, 0.94]),
+    ("d2", [700.0, 10.0, 0.0], [0.0, -1.0, 0.0]),
+    ("d2", [700.0, 10.0, 20.0], [0.0, -1.0, 0.0]),
+];
+
+/// ASYM-FILLET-SIDE's parts: a block split at half height, a slotted one, one with a boss, a revolved and an extruded
+/// cylinder, a rectangle lofted to a circle, whole and split, and a plain block.
+fn edge_side_parts() -> T {
+    let mm = |x: f64, y: f64| DVec2::new(x * 1e-3, y * 1e-3);
+    let mut t = T::new();
+    let sketch_on = |t: &mut T, plane: Reference, sk: noshape_sketch::Sketch| {
+        let s = t.add("sketch", &[("sketchPlane", q(vec![plane])), ("sketch", ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: sk, ..Default::default() })))]);
+        let r = t.regen();
+        let regions: Vec<Reference> = r.display.sketches.iter().find(|x| x.feature == s).unwrap().regions.iter().map(|g| Reference::SketchRegion { sketch: s, key: g.key.clone() }).collect();
+        (s, regions)
+    };
+    let plane_at = |t: &mut T, z: f64| Reference::FeaturePlane(t.add("cPlane", &[("entities", q(vec![Reference::Plane(DatumPlane::Top)])), ("cplaneType", en("OFFSET")), ("offset", e(&format!("{z} mm")))]));
+    // A rectangle's sketch and its last line, its left side.
+    let rect = |a: (f64, f64), b: (f64, f64)| {
+        let mut sk = noshape_sketch::Sketch::new();
+        let p: Vec<_> = [a, (b.0, a.1), b, (a.0, b.1)].iter().map(|&(x, y)| sk.add_point(mm(x, y))).collect();
+        let lines: Vec<_> = (0..4).map(|i| sk.add_line_between(p[i], p[(i + 1) % 4]).unwrap()).collect();
+        (sk, lines[3])
+    };
+    let circle = |x: f64, y: f64| {
+        let mut sk = noshape_sketch::Sketch::new();
+        sk.add_circle(mm(x, y), 10e-3);
+        sk
+    };
+    let newest = |t: &mut T| Reference::Body(t.regen().context.bodies.last().unwrap().id.clone());
+    let (p10, p20, p40) = (plane_at(&mut t, 10.0), plane_at(&mut t, 20.0), plane_at(&mut t, 40.0));
+    let top = Reference::Plane(DatumPlane::Top);
+    let block = |t: &mut T, x: f64| {
+        let (_, r) = sketch_on(t, top.clone(), rect((x, 0.0), (x + 40.0, 30.0)).0);
+        t.add("extrude", &[("entities", q(r)), ("depth", e("20 mm")), ("operationType", en("NEW"))]);
+        newest(t)
+    };
+    block(&mut t, 0.0);
+    let a = block(&mut t, 100.0);
+    t.add("splitPart", &[("targets", q(vec![a])), ("tool", q(vec![p10]))]);
+    let b_ = block(&mut t, 200.0);
+    let (_, r) = sketch_on(&mut t, p20.clone(), rect((212.0, -10.0), (226.0, 40.0)).0);
+    t.add("extrude", &[("entities", q(r)), ("depth", e("8 mm")), ("oppositeDirection", ParamValue::Bool(true)), ("operationType", en("REMOVE")), ("defaultScope", ParamValue::Bool(false)), ("booleanScope", q(vec![b_]))]);
+    let c = block(&mut t, 300.0);
+    let (_, r) = sketch_on(&mut t, p20.clone(), rect((312.0, 0.0), (326.0, 12.0)).0);
+    t.add("extrude", &[("entities", q(r)), ("depth", e("10 mm")), ("operationType", en("ADD")), ("defaultScope", ParamValue::Bool(false)), ("booleanScope", q(vec![c]))]);
+    let (sk, left) = rect((400.0, 0.0), (410.0, 20.0));
+    let (s, r) = sketch_on(&mut t, Reference::Plane(DatumPlane::Front), sk);
+    t.add("revolve", &[("entities", q(r)), ("axis", q(vec![Reference::SketchEntity { sketch: s, entity: left.0 }])), ("operationType", en("NEW"))]);
+    let loft = |t: &mut T, x: f64| {
+        let (_, r1) = sketch_on(t, top.clone(), rect((x, 0.0), (x + 40.0, 30.0)).0);
+        let (_, r2) = sketch_on(t, p40.clone(), circle(x + 20.0, 15.0));
+        let item = |r: &Reference| {
+            let mut v = noshape_model::params::ParamValues::default();
+            v.set("sheetProfileEntities", q(vec![r.clone()]));
+            v
+        };
+        t.add("loft", &[("sheetProfilesArray", ParamValue::Array(vec![item(&r1[0]), item(&r2[0])]))]);
+        newest(t)
+    };
+    loft(&mut t, 500.0);
+    let g = loft(&mut t, 600.0);
+    t.add("splitPart", &[("targets", q(vec![g])), ("tool", q(vec![p20]))]);
+    let (_, r) = sketch_on(&mut t, top.clone(), circle(710.0, 10.0));
+    t.add("extrude", &[("entities", q(r)), ("depth", e("20 mm")), ("operationType", en("NEW"))]);
+    t
+}
+
+/// Live's edges run as ours do, but the slot's upright ones and the revolved cylinder's rims (against live's so far).
+#[test]
+fn edges_run_as_lives_do() {
+    let r = edge_side_parts().regen();
+    let parts = &r.context.bodies;
+    let mut against = Vec::new();
+    for &(tag, at, dir) in LIVE_EDGE_RUNS {
+        let (at, dir) = (glam::DVec3::from_array(at) * 1e-3, glam::DVec3::from_array(dir));
+        let mut best = (f64::INFINITY, 0.0);
+        for p in parts {
+            let bb = p.shape.bounding_box(true).unwrap();
+            // (A split's halves share their rim: each edge on its own half.)
+            let cut = if tag.starts_with('a') { 10e-3 } else { 20e-3 };
+            let other_half = (matches!(tag, "a0" | "g0") && bb.max.z > cut + 1e-5) || (matches!(tag, "a1" | "g1") && bb.min.z < cut - 1e-5);
+            if at.x < bb.min.x - 1e-6 || at.x > bb.max.x + 1e-6 || other_half {
+                continue;
+            }
+            for edge in p.shape.edges() {
+                let info = edge.edge_info().unwrap();
+                for k in 0..=100 {
+                    let u = info.first_param + (info.last_param - info.first_param) * k as f64 / 100.0;
+                    let (d, along) = (edge.point_at(u).unwrap().distance(at), edge.tangent_at(u).unwrap().dot(dir));
+                    if along.abs() > 0.9 && d < best.0 {
+                        best = (d, along);
+                    }
+                }
+            }
+        }
+        assert!(best.0 < 0.5e-3, "{tag} {at}: no edge");
+        if best.1 < 0.0 {
+            against.push((tag, at * 1e3));
+        }
+    }
+    let slot = against.iter().filter(|(tag, at)| *tag == "b" && at.z == 16.0).count();
+    let revolved = against.iter().filter(|(tag, _)| *tag == "d").count();
+    assert!(slot <= 4 && revolved <= 2 && against.len() == slot + revolved, "{against:?}");
+}

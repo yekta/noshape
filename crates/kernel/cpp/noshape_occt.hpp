@@ -1030,7 +1030,7 @@ OpOut op_pipe_shell(const OcShapeList& profiles, const OcShape& spine, const Swe
 OpOut op_loft(const OcShapeList& sections, bool solid, bool ruled, bool closed,
               rust::Slice<const double> start_points, rust::Slice<const double> conditions, const OcShape& path,
               int32_t path_count, const OcShapeList& start_faces, const OcShapeList& end_faces);
-OpOut op_loft_tool(const OcShapeList& sections, bool closed, rust::Slice<const double> start_points);
+OpOut op_loft_tool(const OcShapeList& sections, bool closed, rust::Slice<const double> start_points, bool splined);
 void  set_working_scale(double k);
 // This thread's checked blends retry an invalid result with slightly smaller sizes (on by default).
 void  set_blend_retries(bool on);
@@ -1055,7 +1055,7 @@ OpOut op_shell(const OcShape& solid, const OcShapeList& faces, double thickness,
 OpOut op_shell_solid(const OcShape& solid, const OcShapeList& faces, double thickness, bool outward,
                      uint8_t method);
 bool fillet_rust_accepts(const OcShape& s, const OcShapeList& edges, rust::Slice<const double> radii);
-OpOut op_blend_direct(const OcShape& part, const OcShapeList& tools, const OcShapeList& rims);
+OpOut op_blend_direct(const OcShape& part, const OcShapeList& tools, const OcShapeList& rims, bool mitred);
 OpOut op_fillet(const OcShape& s, const OcShapeList& edges, rust::Slice<const double> radii,
                 bool checked);
 OpOut op_fillet_variable(const OcShape& s, const OcShape& edge, rust::Slice<const double> params,

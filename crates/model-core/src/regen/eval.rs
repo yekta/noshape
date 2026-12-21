@@ -139,6 +139,10 @@ impl<'a> Features<'a> {
     pub fn order_of(self, id: FeatureId) -> Option<usize> {
         self.list.iter().position(|f| f.id == id)
     }
+    /// Whether feature `id` is of type `type_id` (not a read, as [`Features::order_of`]).
+    pub fn is_type(self, id: FeatureId, type_id: &str) -> bool {
+        self.list.iter().any(|f| f.id == id && f.type_id == type_id)
+    }
     /// Each feature's place in the list (not a read, as [`Features::order_of`]: naming asks it).
     pub fn order(self) -> std::collections::HashMap<FeatureId, usize> {
         self.list.iter().enumerate().map(|(i, f)| (f.id, i)).collect()

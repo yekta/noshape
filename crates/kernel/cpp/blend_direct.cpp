@@ -765,6 +765,10 @@ std::vector<TopoDS_Face> split_face(const TopoDS_Face& face_in, const std::vecto
       const double t0 = cut_at[i][k].t, t1 = cut_at[i][k + 1].t;
       if (cut_at[i][k].v.IsSame(cut_at[i][k + 1].v) && (t1 - t0) < 1e-6 * (cuts[i].l - cuts[i].f))
         continue;
+      // (Nor the end of one past a crossing taken for the same vertex: a mitred corner's.)
+      if (cut_at[i][k].v.IsSame(cut_at[i][k + 1].v) && cuts[i].c3->Value(t0).Distance(cuts[i].c3->Value(t1)) < snap
+          && cuts[i].c3->Value(0.5 * (t0 + t1)).Distance(BRep_Tool::Pnt(cut_at[i][k].v)) < snap)
+        continue;
       Cut                         c  = cuts[i];
       const std::optional<double> sh = d.inside(c.c2->Value(0.5 * (t0 + t1)));
       if (!sh)
@@ -1070,7 +1074,7 @@ void print_check(const TopoDS_Shape& s)
 } // namespace
 
 std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoDS_Shape& P, const std::vector<TopoDS_Shape>& tools,
-                                                                     const std::vector<TopoDS_Shape>& rim, bool checked_after)
+                                                                     const std::vector<TopoDS_Shape>& rim, bool checked_after, bool mitred)
 {
   const KernelTimer timer("blend.direct");
   const bool        dbg = debug();
@@ -1299,7 +1303,11 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
           if (eb.IsOut(pboxes[j]))
             continue;
           Cut c;
-          if (!cut_of(e, g, c))
+          // (On a face the side only approximates, its near stretches' curves below: all of it, run on past the face's
+          // surface at a corner, has none there, live USER-FLOW-3's Fillet 1.)
+          if (slack > 0)
+            c.c3 = BRep_Tool::Curve(e, c.f, c.l);
+          if (slack > 0 ? c.c3.IsNull() : !cut_of(e, g, c))
             no("a touch curve with no curve on its face");
           c.tol = std::max(BRep_Tool::Tolerance(e), 1.5 * slack);
           if (slack == 0)
@@ -1352,9 +1360,41 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
               Cut part = c;
               part.f   = from;
               part.l   = close ? c.l : t;
+              // (Run on past a mitred corner: from where it leaves the face, not a reach past it, whose feet on the
+              // face's border bent its curve there, crossing the corner's edge 0.16 mm off, live USER-FLOW-3's Fillet 1.)
+              if (mitred)
+              {
+                const double most = std::max(5 * slack, 5 * tol), dt = (c.l - c.f) / M;
+                auto         on   = [&](double x) {
+                  pr->Perform(c.c3->Value(x));
+                  return pr->IsDone() && pr->NbPoints() > 0 && pr->LowerDistance() < most;
+                };
+                auto leaves = [&](double end, double step) {
+                  double in = end;
+                  while (!on(in) && in + step > part.f && in + step < part.l)
+                    in += step;
+                  double out = in == end ? end : in - step;
+                  for (int k = 0; k < 40 && in != out; ++k)
+                    (on(0.5 * (in + out)) ? in : out) = 0.5 * (in + out);
+                  return in;
+                };
+                const double f = leaves(part.f, dt), l = leaves(part.l, -dt);
+                if (l - f < 1e-9 * (c.l - c.f) || !on(0.5 * (f + l)))
+                {
+                  open = close;
+                  continue;
+                }
+                part.f = f;
+                part.l = l;
+              }
               part.c2  = GeomProjLib::Curve2d(c.c3, part.f, part.l, sg);
               if (part.c2.IsNull())
-                part.c2 = curve_by_feet(c.c3, part.f, part.l, sg, 5e-3 * size);
+              {
+                // (Its ends a step past the reach.)
+                const double dt = (c.l - c.f) / M;
+                const double step = std::max(c.c3->Value(part.f).Distance(c.c3->Value(part.f + dt)), c.c3->Value(part.l - dt).Distance(c.c3->Value(part.l)));
+                part.c2 = curve_by_feet(c.c3, part.f, part.l, sg, reach + step);
+              }
               if (part.c2.IsNull())
                 no("a touch curve with no curve on its face");
               on_part[j].push_back(part);
@@ -1368,6 +1408,10 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
   t_tools.reset();
   // (A side only approximating its faces: its curves' ends and the run-outs' twice as loose.)
   if (!approx.empty())
+    snap *= 2;
+  // (Two rounds mitred at a corner reach its edge a little apart: one vertex between, as live's, 0.023 mm on
+  // USER-FLOW-3's Fillet 1.)
+  if (mitred)
     snap *= 2;
   const occ::handle<IntTools_Context> ctx = new IntTools_Context();
   // (A clean ray first, as for the tools; OCCT's classifier only where no ray was clean.)
@@ -1947,6 +1991,55 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
   const double                 sew_tol = approx.empty() ? 10 * tol : 1e-4 * size;
   BRepBuilderAPI_Sewing        sew(sew_tol);
   std::vector<std::pair<TopoDS_Shape, TopoDS_Face>> made; // (from, piece)
+  // A mitred corner's vertex: on the part's edge there, midway between where the two rounds reach it (live's: USER-FLOW-
+  // 3's Fillet 1, 17.472 between 17.460 and 17.483).
+  if (mitred)
+  {
+    ShapeIMap rims;
+    for (const TopoDS_Shape& e : rim)
+      rims.Add(e);
+    ShapeIMap pedges;
+    TopExp::MapShapes(P, TopAbs_EDGE, pedges);
+    for (int m = 1; m <= pedges.Extent(); ++m)
+    {
+      const TopoDS_Edge e = TopoDS::Edge(pedges(m));
+      TopoDS_Vertex     a, z;
+      TopExp::Vertices(e, a, z);
+      double                        f, l;
+      const occ::handle<Geom_Curve> c = BRep_Tool::Curve(e, f, l);
+      if (rims.Contains(e) || c.IsNull())
+        continue;
+      for (const TopoDS_Vertex& v : {a, z})
+      {
+        int at = 0;
+        for (const TopoDS_Shape& r : rim)
+          for (TopExp_Explorer x(r, TopAbs_VERTEX); x.More(); x.Next())
+            at += x.Current().IsSame(v) ? 1 : 0;
+        if (at != 2)
+          continue;
+        double lo = 1e300, hi = -1e300;
+        for (const auto& [j, cuts] : on_part)
+          for (const Cut& cut : cuts)
+            for (const double t : {cut.f, cut.l})
+            {
+              GeomAPI_ProjectPointOnCurve pr(cut.c3->Value(t), c, f, l);
+              if (pr.NbPoints() == 0 || pr.LowerDistance() > snap)
+                continue;
+              lo = std::min(lo, pr.LowerDistanceParameter());
+              hi = std::max(hi, pr.LowerDistanceParameter());
+            }
+        if (lo < hi && c->Value(lo).Distance(c->Value(hi)) < snap)
+        {
+          vertices.push_back(BRepBuilderAPI_MakeVertex(c->Value(0.5 * (lo + hi))).Vertex());
+          // (Taking in both rounds' crossings with the edge, with some to spare.)
+          BRep_Builder().UpdateVertex(vertices.back(), 0.75 * c->Value(lo).Distance(c->Value(hi)));
+        }
+      }
+    }
+    if (dbg)
+      for (const TopoDS_Vertex& v : vertices)
+        std::fprintf(stderr, "blend direct: a mitre's corner at %.4f %.4f %.4f\n", BRep_Tool::Pnt(v).X() * 1e3, BRep_Tool::Pnt(v).Y() * 1e3, BRep_Tool::Pnt(v).Z() * 1e3);
+  }
   // The part's faces: split where curves fall on them, the pieces kept outside every tool.
   Bnd_Box tb;
   for (const TopoDS_Shape& t : tools)
@@ -2174,7 +2267,7 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
   return {solid, h};
 }
 
-OpOut op_blend_direct(const OcShape& part, const OcShapeList& tools_in, const OcShapeList& rims)
+OpOut op_blend_direct(const OcShape& part, const OcShapeList& tools_in, const OcShapeList& rims, bool mitred)
 {
   require_non_null(part.shape, "part");
   {
@@ -2188,7 +2281,7 @@ OpOut op_blend_direct(const OcShape& part, const OcShapeList& tools_in, const Oc
   std::vector<TopoDS_Shape>       rim   = to_vec(rims);
   for (TopoDS_Shape& e : rim)
     e = copy.ModifiedShape(e);
-  const auto [solid, h] = blend_direct(P, to_vec(tools_in), rim);
+  const auto [solid, h] = blend_direct(P, to_vec(tools_in), rim, false, mitred);
   return make_result({P}, solid, h.get());
 }
 

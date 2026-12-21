@@ -477,6 +477,11 @@ fn radius_first(spec: &BlendSpec, f: &Frame, own: DVec3, default: bool) -> bool 
     }
 }
 
+/// Whether `spec` is a fillet's asymmetric round (two radii; not a face blend's or a chamfer's).
+fn asymmetric(spec: &BlendSpec) -> bool {
+    spec.section == Section::Circular && spec.r1 != spec.r2 && spec.width.is_none() && spec.sides.is_none() && spec.reference.is_none()
+}
+
 /// Setbacks along the two faces of a frame (face 0, face 1); `first_is_side1`
 /// says which face is side 1 of a face blend.
 fn setbacks(f: &Frame, spec: &BlendSpec, first_is_side1: bool) -> FResult<(f64, f64)> {
@@ -511,6 +516,21 @@ fn setbacks(f: &Frame, spec: &BlendSpec, first_is_side1: bool) -> FResult<(f64, 
             Some(w) => {
                 let s = w / (2.0 * half.cos());
                 (s, s)
+            }
+            // An asymmetric round's ball sits each radius off the face the other radius is set back on (live USER-FLOW-3's
+            // Fillet 1, 2 / 1 mm where the faces are 105 deg apart: 1.80 and 0.50; square, the radii themselves).
+            None if asymmetric(spec) => {
+                let c = f.u[0].dot(f.u[1]).clamp(-1.0, 1.0);
+                let sn = (1.0 - c * c).sqrt();
+                if sn < 1e-9 {
+                    return Err(fail("the faces at the edge are tangent"));
+                }
+                let (d0, d1) = if first_is_side1 { (spec.r1, spec.r2) } else { (spec.r2, spec.r1) };
+                let (s0, s1) = ((d0 + d1 * c) / sn, (d1 + d0 * c) / sn);
+                if s0 <= 0.0 || s1 <= 0.0 {
+                    return Err(fail("the faces at the edge are too open for the asymmetric round"));
+                }
+                (s0, s1)
             }
             None if first_is_side1 => (spec.r1 * half.tan(), spec.r2 * half.tan()),
             None => (spec.r2 * half.tan(), spec.r1 * half.tan()),
@@ -1443,8 +1463,9 @@ pub fn section_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendS
     let conic = matches!(spec.section, Section::Conic(_)) && spec.r1 == spec.r2 && spec.width.is_none() && spec.partial.is_none() && spec.sides.is_none() && spec.reference.is_none();
     // A conic round beside a curved face: sections from the faces' tangents put its contact off that face, so rolling
     // balls on the faces first (c2-surf-workshop-knifehandle's Fillet 3: on the blade's tip the tangent plane's contact
-    // lay 2 mm out along the curved spine, and the tool's flat side was left as a face).
-    let curved = conic && {
+    // lay 2 mm out along the curved spine, and the tool's flat side was left as a face). An asymmetric round's too (live
+    // USER-FLOW-3's Fillet 1 round a loft's cut end: no Boolean takes tools touching the loft's sides to some um).
+    let curved = (conic || (asymmetric(spec) && spec.partial.is_none())) && {
         let shape = &ev.ctx.bodies[bi].shape;
         let (ef, faces) = (shape.edge_faces()?, shape.faces());
         edges.iter().any(|&e| ef.get(e).is_some_and(|fs| fs.iter().any(|&f| !faces[f as usize].is_planar())))
@@ -2240,7 +2261,7 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                 k::with_kernel_legacy(legacy.clone(), || match (chamfer, prism(*ci), secs.first(), starts.first().zip(starts.last())) {
                     (false, true, Some(first), Some((a, b))) => k::make_face_from_wire(first, true).and_then(|f| k::extrude(&f, *b - *a)),
                     (true, ..) => k::loft(secs, &k::LoftOptions { solid: true, closed, start_points: Some(starts.clone()), ..Default::default() }),
-                    _ => k::loft_tool(secs, closed, starts),
+                    _ => k::loft_tool(secs, closed, starts, false),
                 })
             })
             .collect::<Result<Vec<_>, _>>()?;
@@ -2517,7 +2538,8 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
     if (ball || ranges.iter().any(|r| r.2)) && adds.is_empty() && !cuts.is_empty() && !conic_run_on {
         let tools: Vec<Shape> = cuts.iter().map(|t| t.shape.clone()).collect();
         let rims = cut_edges.iter().map(|&e| shape.sub_shape(ShapeType::Edge, e)).collect::<Result<Vec<_>, _>>()?;
-        match direct.take().unwrap_or_else(|| k::blend_direct(shape, &tools, &rims)) {
+        let build = if asymmetric(spec) { k::blend_direct_mitred } else { k::blend_direct };
+        match direct.take().unwrap_or_else(|| build(shape, &tools, &rims)) {
             // (Checked valid by the build.)
             Ok(res) if res.shape.count(ShapeType::Solid) == 1 => {
                 let names = body.shape_names();
@@ -3093,6 +3115,26 @@ fn natural_foot(n: &k::NurbsSurface, q: DVec3, mut uv: glam::DVec2) -> glam::DVe
         }
     }
     uv
+}
+
+/// The point `far` on from `at` along `way` on the curve two supports cross in, and the curve's direction there.
+fn crossing_ahead(sup: &[Support; 2], at: DVec3, way: DVec3, far: f64) -> FResult<(DVec3, DVec3)> {
+    let ahead = at + way * far;
+    let mut p = ahead;
+    for _ in 0..40 {
+        let ((f0, n0), (f1, n1)) = (sup[0].foot(p)?, sup[1].foot(p)?);
+        let m = glam::DMat3::from_cols(n0, n1, way).transpose();
+        if m.determinant().abs() < 1e-9 {
+            return Err(fail("the faces at the edge are tangent"));
+        }
+        let step = m.inverse() * DVec3::new((f0 - p).dot(n0), (f1 - p).dot(n1), (ahead - p).dot(way));
+        p += step;
+        if step.length() < far * 1e-13 {
+            break;
+        }
+    }
+    let t = sup[0].foot(p)?.1.cross(sup[1].foot(p)?.1).normalize();
+    Ok((p, if t.dot(way) < 0.0 { -t } else { t }))
 }
 
 /// The ball inside the material touching both supports, `rad` off each (a sphere but for an asymmetric round), its
@@ -3990,6 +4032,14 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
         if mitre_at(own, q)?.is_some() {
             return Ok(None);
         }
+        // Two asymmetric rounds at an outside corner share no ball: each rolls on past it, their mitre where they cross
+        // (live USER-FLOW-3's Fillet 1: one edge from the top's corner to the loft's own edge).
+        if rr[0] != rr[1] && ei.convex && ej.convex {
+            let (a, b) = (tangent_dir(&chain[at[0].0], at[0].1)?, tangent_dir(&chain[at[1].0], at[1].1)?);
+            if a.dot(b).abs() < 0.9998 {
+                return Ok(None);
+            }
+        }
         if let Some(b) = tangency_ball(shape, ef, [ei, ej], q, ei.radii(rr), scale)? {
             return Ok(Some(b));
         }
@@ -4179,7 +4229,9 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
         }
         let closed = near(c.start, c.end);
         // (A section per 0.1 rad of turn: the knife's R3.5 tip within 1e-6 mm of its balls.)
-        let n = ((turn / 0.1).ceil() as usize).clamp(8, 240);
+        // (An asymmetric round's thrice as many: its neighbour past a corner crosses the faces' edge where the round only
+        // grazes it, 1.7 um off there moving the crossing 23 um, live USER-FLOW-3's Fillet 1.)
+        let n = ((turn / 0.1).ceil() as usize).clamp(8, 240) * if rr[0] != rr[1] { 3 } else { 1 };
         let (mut secs, mut starts, mut centres): (Vec<Shape>, Vec<DVec3>, Vec<DVec3>) = (Vec::new(), Vec::new(), Vec::new());
         let (mut centres_at, mut folded, mut bridged): (Vec<DVec3>, usize, usize) = (Vec::new(), 0, 0);
         let mut last_kept: Option<(f64, DVec3, [DVec3; 2], [Support; 2])> = None;
@@ -4517,6 +4569,9 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
             let (mut last, mut dir) = (if end == 0 { centres[0] } else { centres[centres.len() - 1] }, out);
             let carried = |s: &Support| -> FResult<Support> {
                 match s {
+                    // (An asymmetric round's own spans carried on: a face extended turns in curvature at its edge, and
+                    // the loft over both strayed 0.027 mm off the face beside the corner, live USER-FLOW-3's Fillet 1.)
+                    Support::Nurbs { .. } if rr[0] != rr[1] => Ok(s.natural()),
                     Support::Face(face, ..) | Support::Nurbs { face, .. } => {
                         let (foot, inward) = s.foot(last)?;
                         Support::of(&k::extend_face(face, 12.0 * r)?, foot, inward)
@@ -4535,12 +4590,27 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
             }
             let Ok(sup) = carried(&e.sup[0]).and_then(|a| Ok([a, carried(&e.sup[1])?])) else { continue };
             let (mut more, mut more_starts) = (Vec::new(), Vec::new());
+            // (An asymmetric round's stations go on along the edge itself, where its faces' surfaces carried on cross, as
+            // far apart as on it and square to it: a loft through sections spaced and turned otherwise strays off the
+            // faces beside the corner, live USER-FLOW-3's Fillet 1.)
+            let mut along_edge = match (rr[0] != rr[1], centres_at.as_slice()) {
+                (true, [a, b, .., y, z]) => Some((q, out, if end == 0 { (*b - *a).length() } else { (*z - *y).length() })),
+                _ => None,
+            };
             let mut stride = 0.5 * r;
             for step in 0..24 {
                 // (A ball that no longer fits on a free-form face carried on: shorter steps toward where it vanishes, down
                 // to a sixteenth of the radius, then the run-on stops there: a ball nearer that point lands its section
                 // elsewhere on each platform, c2-surf-workshop-knifehandle's Fillet 2.)
                 let ball = loop {
+                    if let Some((at, way, far)) = &mut along_edge {
+                        let next = crossing_ahead(&sup, *at, *way, *far);
+                        break next.and_then(|(p, t)| {
+                            let (centre, touch) = rolling_ball(p, t, &sup, e.radii(rr), last + (p - *at))?;
+                            (*at, *way) = (p, t);
+                            Ok((centre, ball_section(centre, touch, &sup, e.radii(rr), kind)?))
+                        });
+                    }
                     let q = last + dir * stride;
                     let ball = rolling_ball(q, dir, &sup, e.radii(rr), q).and_then(|(centre, touch)| Ok((centre, ball_section(centre, touch, &sup, e.radii(rr), kind)?)));
                     if ball.is_ok() || extends || stride <= r / 16.0 {
@@ -4707,7 +4777,7 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
                 if !breaks.is_empty() {
                     let mut pieces = Vec::new();
                     for (run, at, on) in support_runs {
-                        let tool = k::loft_tool(&own_sections(&run)?, false, &at)?;
+                        let tool = k::loft_tool(&own_sections(&run)?, false, &at, false)?;
                         if tool.shape.volume().is_ok_and(|v| v < 0.0) {
                             return Err(fail("a rolling balls' tool inside out"));
                         }
@@ -4719,7 +4789,7 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
                     let Some((first, _)) = pieces.first() else { return Err(fail("no support run")) };
                     return Ok((first.clone(), None, pieces));
                 }
-                let tool = k::loft_tool(&own_sections(&secs)?, closed, &starts)?;
+                let tool = k::loft_tool(&own_sections(&secs)?, closed, &starts, rr[0] != rr[1])?;
                 // (A loft inside out: its balls turned over somewhere; a Boolean by it took 10 s of c2-surf-workshop-
                 // knifehandle's Fillet 2 to come out in pieces.)
                 if tool.shape.volume().is_ok_and(|v| v < 0.0) {
@@ -4743,7 +4813,7 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
                     all.extend(more.iter().cloned());
                     at.extend(more_starts.iter().copied());
                 }
-                Ok((tool.shape, Some(k::loft_tool(&own_sections(&all)?, false, &at)?.shape), Vec::new()))
+                Ok((tool.shape, Some(k::loft_tool(&own_sections(&all)?, false, &at, false)?.shape), Vec::new()))
             }),
         })
         .collect::<FResult<Vec<_>>>()?;
@@ -8308,9 +8378,9 @@ mod tests {
         assert_eq!((secs.len(), secs[0].shape_type()), (12, ShapeType::Vertex));
         let tolerance = |s: &[Shape]| s.iter().map(Shape::max_edge_tolerance).fold(0.0, f64::max);
         assert!(tolerance(&secs) <= 1e-7);
-        let piece = k::loft_tool(&own_sections(&secs[10..]).unwrap(), false, &starts[10..]).unwrap();
+        let piece = k::loft_tool(&own_sections(&secs[10..]).unwrap(), false, &starts[10..], false).unwrap();
         assert!(piece.shape.volume().unwrap() > 0.0);
-        let _ = k::loft_tool(&own_sections(&secs[1..]).unwrap(), false, &starts[1..]);
+        let _ = k::loft_tool(&own_sections(&secs[1..]).unwrap(), false, &starts[1..], false);
         assert!(tolerance(&secs) <= 1e-7, "sections left at {} um", tolerance(&secs) * 1e6);
     }
 

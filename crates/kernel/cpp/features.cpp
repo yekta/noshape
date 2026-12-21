@@ -6543,7 +6543,7 @@ static OpOut loft_impl(const OcShapeList& sections, bool solid, bool ruled, bool
   if (!ts.IsDone())
     fail_op("loft failed (incompatible sections?)");
   if (natural && (!natural_loft(ts.Shape(), smooth, ends, drop) || !BRepCheck_Analyzer(ts.Shape()).IsValid()))
-    return loft_impl(sections, solid, ruled, closed, start_points, ends, false, path, path_count);
+    return loft_impl(sections, solid, ruled, closed, start_points, ends, false, path, path_count, bare);
   // Round a ring: periodic C2 through its sections at chord-length parameters, as live's (OCCT's smoothed surface ran
   // 2.8 mm off live's between c2-loft-guide-curves-wave-washer's sections; with no path, Make periodic through the
   // profiles: c2-opt-loft-periodic-trim-thin's Loft 1 was open at its first profile).
@@ -6849,9 +6849,9 @@ OpOut op_loft(const OcShapeList& sections, bool solid, bool ruled, bool closed,
   return out;
 }
 
-OpOut op_loft_tool(const OcShapeList& sections, bool closed, rust::Slice<const double> start_points)
+OpOut op_loft_tool(const OcShapeList& sections, bool closed, rust::Slice<const double> start_points, bool splined)
 {
-  return loft_impl(sections, true, false, closed, start_points, LoftEnds{}, false, TopoDS_Shape(), 0, true);
+  return loft_impl(sections, true, false, closed, start_points, LoftEnds{}, splined, TopoDS_Shape(), 0, true);
 }
 
 // ---------------------------------------------------------------- thicken / shell

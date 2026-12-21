@@ -348,13 +348,14 @@ pub fn loft(sections: &[Shape], opts: &LoftOptions) -> Result<OpResult> {
 }
 
 /// A solid lofted through closed sections for a blend's tool: ThruSections' own surfaces (not the Loft feature's), its
-/// planar sides as planes and its end sections' own curves; no history.
-pub fn loft_tool(sections: &[Shape], closed: bool, start_points: &[DVec3]) -> Result<OpResult> {
+/// planar sides as planes and its end sections' own curves; no history. `splined`: through three sections or more as the
+/// Loft feature's cubic splines instead (ThruSections' one polynomial strays between unevenly bent sections).
+pub fn loft_tool(sections: &[Shape], closed: bool, start_points: &[DVec3], splined: bool) -> Result<OpResult> {
     if start_points.len() != sections.len() {
         return Err(KernelError::invalid("one start point per loft section is required"));
     }
     let pts: Vec<f64> = start_points.iter().flat_map(|v| [v.x, v.y, v.z]).collect();
-    op(ffi::op_loft_tool(&vec_to_list(sections), closed, &pts))
+    op(ffi::op_loft_tool(&vec_to_list(sections), closed, &pts, splined))
 }
 
 // ---------------------------------------------------------------- thicken / shell
@@ -706,7 +707,13 @@ pub fn fillet_checked(shape: &Shape, edges: &[Shape], radii: &[f64]) -> Result<O
 /// blend, whose other faces lie on the part's faces), its blend faces generated from `rims` (one edge a tool).
 pub fn blend_direct(part: &Shape, tools: &[Shape], rims: &[Shape]) -> Result<OpResult> {
     let (t, r) = (vec_to_list(tools), vec_to_list(rims));
-    op(ffi::op_blend_direct(part.raw(), &t, &r))
+    op(ffi::op_blend_direct(part.raw(), &t, &r, false))
+}
+
+/// [`blend_direct`] by tools run on past the corners they share, crossing there (asymmetric rounds' mitres).
+pub fn blend_direct_mitred(part: &Shape, tools: &[Shape], rims: &[Shape]) -> Result<OpResult> {
+    let (t, r) = (vec_to_list(tools), vec_to_list(rims));
+    op(ffi::op_blend_direct(part.raw(), &t, &r, true))
 }
 
 /// Whether noshape's own blend makes this fillet (nothing is kept: a caller deciding how to split one).
