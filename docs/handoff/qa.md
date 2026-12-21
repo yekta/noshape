@@ -18,7 +18,9 @@ PENDING line: /root/qa-scratch/scores-1212.txt. agent_status right before every 
   compat/rel-0.4.107-status.jsonl, no rerun needed) once the baseline exists.
 - **In flight: unit qa-rel0107** (bin/rel0107.sh): waits for release.yml (macOS build ~3 h), then 3-OS install + in-app update
   0.4.106 -> 0.4.107 smoke (compat/rel-0.4.107-install.log, RELSMOKE-3OS), then the baseline (CLI ~/qa-rel/0.4.107 on vibe2,
-  relstatus.sh, okerr vs 0.4.106, REL0107-DONE). Send the lead one line.
+  relstatus.sh, okerr vs 0.4.106, REL0107-DONE). Then `python3 bin/okerr.py compat/rel-0.4.107-status.jsonl 0.4.107
+  compat/7cc0ab61-status.jsonl 7cc0ab61` (in qa-scratch). **Lead wants 3 lines**: 3-OS smoke, 0.4.107 baseline, 7cc0ab61 vs 0.4.107.
+- SCORE.md: nightly trend-break note at 12-22 landed (20e1dc3414).
 - **vibex9 GONE for good (lead 12-21 19:3x, DECISIONS)**: every qa route is vibe2 via ~/bin/slot, timing on the Macs (tlock). Done:
   compat-check.sh H9=vibe2 (one slot ticket); relstatus.sh all docs one slot ticket; cut-verdict.sh A/B rows marked m=1 go to abmac
   (Mac), Linux side vibe2; compat-loop3.sh starts bin/maccand.sh per checked candidate (qa-mac-compat stopped); uflow-watch runs once
