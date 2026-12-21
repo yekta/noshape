@@ -33,12 +33,27 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
+## NEWER 2026-12-21 (written 2026-12-21 21:18 UTC; wins over STATE below)
+- abaa3a37 LANDED as ebff489e20. QUEUED 0b126668 (psui-uf3): a point plumb/level with the Origin is constrained to the Origin,
+  not to another point lying on it (inference.rs on_origin_rank; sktools-trim s172, both live takes).
+- COMMITTED on top in psui-uf3, NOT queued: Extend's preview ends in a 6 px dot of its blue, the picked end keeps an 11 px
+  yellow disc (alpha 181, guessed from live's blends). Land once rp9's pixels match live2's shots:
+  /root/onshape-research/live/sketch/ext-ahead/ (kept; E1 pointer (1479,491), E2 (1490,378)). Live's preview LINE is ours, 2 px.
+- mx1 (ae125bb build): hovcomb354-a and extend3 = live on every state, trim differed only at s172. Matrix rows its state
+  confirms: S2 (no lit tile), S5 isometric (L1 selected), Extend into empty space. Its S5 normal-view step hovers Front in both.
+  Rows for pixels: Trim colours (0d8ac8c864), Extend picked (887296dcc4). S5 normal band: not covered, still open.
+- rp8 on vibe2: build killed by earlyoom 21:10:47 (rustc 3.6 GB), no shots. rp9 QUEUED (~/tmp/psui/rp9.sh, .wait; -j 3, one
+  retry): trim, extend3, USER-FLOW-4 t1 with a shot per step into ~/tmp/psui/rp9/<scenario>/shots/<step>.png.
+- USER-FLOW-4 look diffs: live's shots kept in /root/psui-scratch/uf4/live. skasm's state list: docs/handoff/skasm.md (69/534);
+  s173-s534 are masked by s162 (skasm's fix, not queued yet): take looks for s1-s172 from rp9, the rest on a build with it.
+- After rp9: one edit of docs/parity/interaction-feel.md for the rows above.
+
 ## STATE 2026-12-21 19:45 UTC
 HOSTS NOW: vibex9 down (lead handles psui-uf2 there): app builds + replays on vibe2 through ~/bin/slot, NO timeout on the wait
 (queue detached: `ssh vibe2 'nohup setsid bash -c "~/bin/slot bash <script>" > ~/tmp/psui/<tag>.wait 2>&1 < /dev/null &'`,
 watch the .wait file); crate tests on ymini. vibe2: ~/agents/psui-uf3 (src synced at ae125bb, release binary built by rp6).
 LANDED: c960c5657b plane pick ranking (s43 trace over a fill, s222 Top over Plane 1's edge) + 97d5701f0d runner trace hover.
-QUEUED abaa3a37 (psui-uf3): runner takes a plane's list row under a dialog when live clicked in the list's column (s330-337).
+LANDED ebff489e20 (psui-uf3): runner takes a plane's list row under a dialog when live clicked in the list's column (s330-337).
 p360 (USER-FLOW-3 s1-360, ~/tmp/psui/p360, dumps in /root/psui-scratch/p360r): 338/360; s43, s222, s308-311, s356 = live.
 Left: s330-337 (abaa3a37), related rows s286-295/s326-328 (core). USER-FLOW-2 t1 (uf2c): 315/317, both left = tooltip below.
 TOOLTIP EXPANSION CLOSED (lead 19:4x): s109 (UF3), s19/s221 (UF2) = live jitter. All 8 USER-FLOW takes, ~90 toolbar hovers
