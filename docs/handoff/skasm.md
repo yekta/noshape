@@ -5,7 +5,7 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 
 ## NOW
 
-### STATE 12-21 17:33 UTC (newest)
+### STATE 12-21 18:46 UTC (newest)
 - NEXT: USER-FLOW-4 first when live2 lands it. USER-FLOW triage (DECISIONS 828ea13846): one replayer posts the step
   list in lead-scratch/relay/live2-c153-0750.md; claim a step there before fixing it. core replays USER-FLOW-3 t1;
   take its sketch steps from that list.
@@ -13,11 +13,23 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   branch: the arc's end on the leftmost line stays (the other end if that line is level and dimensioned), light = all
   but the kept point. T1 tools::fillet_radius_change_moves_live_s_rectangle_lines: 13/17 hm1221-filrmoves runs whole;
   none/h BL, w TR, w BR only the centre (live slides one more line: listed, not fitted). sketch 246 + psui 1344 ok (ymini2).
-- NEXT (lead 17:4x): hooksnap s120/s327 is the user's "snapping glitches, a point I can't select": replay step by step,
-  first differing frame (lit, picked, landing), name the cause (reach, priority, wake rest, pick square), fix; synthetic
-  captures from live2 if needed. rp172 on vibe2 = hooksnap t1+t2 (log ~/tmp/skasm/rp172.log). Live t1: s120 Point lands
-  (31.2488,49.4738) COINCIDENT on a curve, s123 lands on that point (COINCIDENT, no new geometry), s126 (32.3523,51.2158);
-  s139 Line tool; s318-327 hovers in to (30.8,50.7), s326 hlog shot, s327 click. Then rp170, rp171, USER-FLOW-4.
+- NEXT hooksnap (lead 17:4x: the user's "snapping glitches, a point I can't select"; find the first differing frame,
+  name the cause, fix). rp172 (green 7cc0ab61c, vibe2): t1 571/668, t2 573/668, first diff s327 in both. Results copied
+  to local ~/tmp/skasm/rp172/. Findings:
+  - s327 (Line tool end click at px (1245,278), 0.189643 mm/px): live ends on P2 = the s126 Point (32.3523,51.2158),
+    ours on P1 = the s120 Point (31.3076,49.5902), which has the s123 Point stacked on it. Offsets from the pointer
+    (live coordinates): P1 (+2.4,+6.5) px, 6.9 px away; P2 (+8.2,-2.7) px, 8.6 px. Both are inside our lone Point
+    square (inference.rs LONE_POINT_SQUARE, half 9 px), and ours ranks by distance.
+  - live hlog (s324): at (1243,276) it lights JFh = arc A (centre (40.2033,45.0222), R10; identified from the s457
+    walk); at (1245,278) it lights KFwB = P2. Ids KFoB/KFsB/KFwB = the s120/s123/s126 Points.
+  - Cause: priority between two Points inside the square. Candidates: the newest wins; a stacked Point is skipped;
+    something tied to the lit arc. HOOKPICK (REQUESTS 18:45, synthetic) settles it; then fix the ranking in
+    inference.rs and add a T1.
+  - Also: our s120 Point lands 0.13 mm off live (0.47 px at 0.275 mm/px) and s126's 0.29 mm off, both inside the
+    compare tolerance. PTCIRCLE says live = the foot of the pixel centre: check our pointer pixel offset at those clicks.
+- rp170: all 10 match on green (zreach fit/in/out start-out t1+t2, intersectface t1/t2, 2, 3): those items are closed.
+- rp171 (extend, extend2, splhandle t1+t2) is queued on vibe2: log ~/tmp/skasm/rp171.log, results ~/tmp/skasm/rp171/.
+  Then USER-FLOW-4 when it lands.
 - Four fillet runs live slides one more line (none/h BL, w TR, w BR): keep listed until a capture explains them.
 - PTCIRCLE-SWEEP answered: model 1 (foot of the pixel centre on the true circle) = ours. hooksnap s120 (0.47 px) and
   boxclick s148 (0.88 px) stay unexplained (list, don't fit); live's a30 next to an arc's start missed 0.093 mm too.
@@ -25,12 +37,6 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   with green copied to vibe2 ~/agents/skasm-keep/noshape-green (7cc0ab61c) and the tree in ~/agents/skasm-uf3/src
   (synced by `NOSHAPE_RB_HOST=vibe2 rb.sh true` from worktree skasm-uf3 = origin/main).
 - fit-wake 50/54/58/62/in: all match on green (rp166): fit-wake-54 is closed, nothing to fit.
-- RUNNING on vibe2 (no ticket timeout): rp170 = rp168's takes (zreach
-  fit/in/out-start-out t1+t2, intersectface t1/t2, intersectface2, intersectface3). rp168 ran nothing: vibe2's
-  ~/agents/skasm-uf3 had been pruned; re-synced 16:19 from worktree skasm-uf3 (origin/main 8899d15798). Logs
-  ~/tmp/skasm/rp170.log, rp171.log; results ~/tmp/skasm/rp170/, rp171/. rp171 = extend/extend2/splhandle t1+t2
-  (rp169 ran nothing: its cd preceded the re-sync). Per-step first diffs: ~/tmp/skasm/stepdiffs.py
-  (local) <run.py> <live.json> <ours.json>.
 - USER-FLOW-3 t1 (core's list, 13:24): no sketch steps.
 - USER-FLOW-3 t1 before psui's plane fix: 146/481, s1-41 (spline + tangent arc) match; s111 was the 100 mm plane
   (psui's d4e14e86c1). vibex9 ~/agents/skasm-uf3 (13 GB) to remove when it's back.
