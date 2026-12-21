@@ -493,3 +493,9 @@ User, 12-21: "Obviously clean shit up when you are done with it … Why would we
 - Parked work is committed and pushed as a branch `parked/<name>`; the worktree is removed. A branch costs nothing, a checkout ~1.7 GB.
 - At most 3 local worktrees per agent: current work, its handoff tree, and one tool tree where its scripts need a fixed path (qa's bisect/suite trees, bool-gate-base).
 - The lead removes anything left behind (no changes, nothing running, work landed) at every sweep, without asking.
+
+## A Shell thicker than a bend's radius: refuse fast with the reason (lead, 12-21)
+USER-FLOW-3's Shell 1.5 mm folds where the sweep's tightest bend is 1.487 mm (an exact sweep model independently gives 1.492). Live refuses it.
+- When a proven offset fold (wall t > the bend's exact radius on a kept face) makes the result impossible without trimming, ours refuses too, with Onshape's error and a fast stop. Not after 30-60 s of other routes.
+- Trimming a folded offset (the Shell as the solid minus its erosion) is a real capability, but a large one. It is parked as a P2 ticket and isn't a parity target.
+- Any thickness without a fold must build (e.g. 1.4 mm on the same part), proven valid, with walls at t and the volume checked independently.
