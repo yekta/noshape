@@ -64,7 +64,7 @@ jobs:
             sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/last-green" --jq .sha)
             [ -n "$sha" ] || { echo "::error::last-green did not resolve"; exit 1; }
           fi
-          echo "Testing ${sha:-the run's own commit}"
+          if [ -n "$sha" ]; then echo "Testing last-green: $sha"; else echo "Testing this run's own commit"; fi
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
 
   # Each OS's chain (ci-os.yml). Scheduled T1 runs test the current last-green (the watcher's newest green main commit).
