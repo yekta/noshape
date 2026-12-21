@@ -19,14 +19,13 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   arcs Revolve: region click (15,10) preselects JGC but selects NOTHING (ch []), Revolve 1 error (cause unknown; qa treats a mismatch as open question).
   q toggles the selection and the Line tool's construction state (psui told via lead).
 - NOW 12-21 21:06. DONE today (relay live2-c153-0750.md): FILL-G0-RULE, UF3-FILLET-NUMBERS, LOFT-TIP-ORDER, SKFILLET, PTCIRCLE-SWEEP, USER-FLOW-4
-  (main 5acec892), HOOKPICK first set -> live/sketch/hookpick.json (c400/build.py, anae.py): of two Points in reach after a jump the rightmost
-  wins (from above and the upper left only), first lit holds on a walk. PROVISIONAL: skasm holds 9fa78e2311 until hookpick-f is in.
+  (main 5acec892).
   1. EXT-AHEAD: DONE, psui told, shots in live/sketch/ext-ahead/ (kept), dumps deleted.
   ON L4: l24-pp-c405 (c405/qall.txt), then l24-pp-c401s (SPLHANDLE-PLUMB -d, -f; c401/plumb.py -> splhandle-plumb.json). c405 holds, in order:
-     hookpick-back (lead: block's back face, sketch vs world axes; c405/gen.py), OFFLOOP a-f, h, neg (skasm 23:22 -> live/sketch/offloop.json; (g) once
+     OFFLOOP (c405/gen.py) a-f, h, neg (skasm 23:22 -> live/sketch/offloop.json; (g) once
      the side can be chosen), ptczoom-a, -b, LEVELPAR k/k2/kr, PTCIRCLE-LEVEL a-f, DRAGCLICK t1/t2.
   2. HOOKPICK DONE, FINAL (live/sketch/hookpick.json; lead + skasm told): neither lit = greatest SKETCH x, then sketch y (0, 90, 180 deg); a lit Point
-     keeps it; the reach is a SCREEN box (-5.5..+8.5, -7.5..+6.5 px) that doesn't turn. Not separated: sketch vs world axes (Top only).
+     keeps it; the reach is a SCREEN box (-5.5..+8.5, -7.5..+6.5 px) that doesn't turn. Back face: the sketch's own axes, not world (8/8).
      Read: LEVELPAR k with c402/ana.py (two right-to-left lines, which wins); c404/gen.py -> ptcircle-level.json, dragclick.json.
      Then to build: LINEREACH-DRAW (psui, REQUESTS end), flipped Fillets.
   3. LEVELPAR DONE (live/sketch/levelpar.json; skasm told): PARALLEL only to a crossed line drawn right to left / down; midpoint start PERPENDICULAR.
