@@ -2,9 +2,9 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-21 12:29 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-21 13:25 UTC.
 
-## RESUME HERE (12-21 12:29 UTC)
+## RESUME HERE (12-21 13:25 UTC)
 - LANDED d1dc87525d: exact-2t touch keeps the cut-off corner solid (USER-FLOW-1 2.5 mm 20 f 22311.670 as live).
 - CLASSIFY LANDED 36b65eb3b4 (classify_point -> RayClassifier on any solid with a free-form face; knife Fillet 8
   143 -> 82 ms on the Mac, live 11).
@@ -19,25 +19,35 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-21 12:29 UT
   bool-gate-def, /root/bool-scratch/gate-def.out (sha 081747a6dc). On pass: rebase (drops
   2ce13ce4 once landed), land.sh as unit bool-land-def, tell the lead the rc. Lead agreed (12-21 08:2x).
 - ORDER (lead 12-21 11:5x, DECISIONS 818fbda922): 1 Delete face 2 requeue; 2 34128ac8 pinch (a REGRESSION: core's
-  import split 7699947428, shipped 0.4.105/106); 3 USER-FLOW-3 seam corner at 1.4 mm; 4 exact fold test + early stop.
+  import split 7699947428, shipped 0.4.105/106) + bdf2; 3 USER-FLOW-3 (first check live's 2.5 mm s444-449, below),
+  seam corner at 1.4 mm; 4 exact fold test + early stop.
   Gate before queuing each. Builds on the Mac slot while vibex9 is down (unreachable since ~11:58); gate on vibe2.
 - VOLUME BOUNDS CLOSED (live2 volume-bounds.json, massproperties [value, lo, hi]): 3412 ours 3175.151 vs live
   3174.773 in [3076.37, 3273.18]; ae90 ours ~2502.77 vs 2502.087 in [2486.10, 2518.08]. Both inside: closed.
-- 34128ac8 PINCH (now): core's import (corpus brep -> STEP -> read_step) gives 42 faces (the 2.855 mm2 plane split
-  into 1.4275 x 2 at the pinches x 14 / 26, y -20, z 7.453), and our Shell then FAILS on every route (35 s) where the
-  41-face input built 82 f 3175.151 in quadrics (~1 s; live 83 f). Outer skin = input faces unchanged, so live's 83rd
-  face is just the plane kept in two. WIP in bool-twot (uncommitted, shell.cpp): joined_pinches() (before the routes:
-  coplanar faces meeting only at vertices whose loops touch -> one face; the outer loop's two edges at each pinch onto
-  a new vertex, then merged by USD keeping every other vertex) + pinches_back() (on the result: the pieces back where
-  every changed face is unchanged in it). Joined input = the old topology, but quadrics' repair still says "no
-  crossing found": round trip only, edges on the B-spline faces f1/f2 get 19.79 mm tolerance (vertex at the f2 seam
-  14.0159 -20.4455 7.7102) and mask the crossings at 17.32 / 22.68. Input tolerances are fine (rt 1e-4 mm), so a
-  round-trip change to the B-spline faces; next: which edge (X_CROSS prints XE before/after SameParameter).
-  Probes (kernel tests/shell.rs, uncommitted): step_round_trip_shell_probe (NOSHAPE_STEP_SHELL case or dir),
-  shell_near_point_probe (NOSHAPE_NEAR_CASE/NEAR/NEAR_R, NOSHAPE_NEAR_RT=1); scripts .nearm.sh (Mac, case in
-  ~/noshape-host/bool-keep/c34), .rtc.sh (corpus round trip). Corpus round trip (vibex9 ~/tmp/bool/rtc.txt): only
-  34128ac8 and bdf2d67794435082 go OK -> error; bdf2 has 10 faces both ways (not the split: find what the round trip
-  changes; if import, to core with the input).
+- 34128ac8 PINCH: FIXED in bool-twot (uncommitted; kernel shell.cpp + tests/shell.rs + new fixture
+  crates/kernel/tests/data/shell/corpus-3412-input.step = the STEP live imported). Three parts: (1) joined_pinches()
+  before the routes (coplanar faces meeting only at vertices where their loops touch -> one face; the outer loop's
+  edges at each pinch onto a new vertex, merged again by USD keeping every other vertex) + pinches_back() on the
+  result (pieces restored where every changed face is unchanged in it; history composed in `pre`); (2) by_quadrics
+  takes a periodic B-spline as a non-periodic copy (read_step made the STEP's closed B-spline V-periodic; its seam's
+  offset ran 19.8 mm off); (3) quadrics' repair "seam meets a new edge" also looks a period over (the bore reversed
+  by the import). Result: quadrics 115 ms (Mac debug), 83 f (live 83), 3175.151 mm3 (live 3174.773), valid, halves
+  1.4275 x 2 kept. T1 shell::a_plane_split_where_its_loops_touch_keeps_its_pieces_when_shelled PASSES (0.23 s).
+  TODO before queuing: strip the X_* debug (X_CROSS XC/XR/XP/XE/XS/XJ, X_VERT, X_PROFILE, X_NOPUT prints) but keep
+  "quadrics: vertex ... faces" dbg; corpus direct with vs parent (211, sorted, all but time) + round-trip corpus
+  (.rtc.sh) with the change; kernel + model suites; g++-13; gate. Probes stay (step_round_trip_shell_probe,
+  shell_near_point_probe). vibex9 UNREACHABLE since ~11:58 (builds on Mac ymini2; scripts .nearm.sh .t1m.sh .bdf2.sh;
+  cases in ~/noshape-host/bool-keep/{c34,bdf2}); the corpus must run on vibex9/vibe2, never the Mac.
+- bdf2d67794435082 (round trip OK -> error, 10 faces both ways): not import's split. Slabs: OCCT's fuse of the 11
+  slabs widens a vertex to 0.073 mm on the STEP's tighter tolerances (1e-4 mm; direct 3e-3 mm), the "put back"
+  (BRepLib::UpdateTolerances, shell.cpp "the fuse widened a vertex") then leaves the common empty (union still
+  valid). WIP: tolerances recorded and restored when the union is invalid (doesn't trigger); test X_NOPUT=1 (skip the
+  put-back) was running (Mac, ~/noshape-host/bool-keep/out/bdf2.out). If the common works unput: restore when the
+  common fails instead. Direct: slabs 46151.070 mm3, 23 f.
+- LEAD 13:2x URGENT: core's t1 replay (relay 13:24) s444-449: live BUILDS a 2.5 mm Shell on USER-FLOW-3's split
+  face, so the 1.5 mm fold refusal may not be geometric. Check live's s444-449 (face selection, which part, result
+  volume, face count) against the probe BEFORE the fold test; ruling 818fbda922 holds only if the fold is real for
+  live's exact selection (maybe the fold region is removed with the opened face, or another part/face set).
 - USER-FLOW-3 Shell 1.5: the exact r > t test (each curvature peak climbed; WIP in shell.cpp) gives the sweep's
   tightest bend 1.487 mm at 14.04 9.07 3.86 (an independent exact-sweep model, circle 45 deg oblique to the path:
   1.492 mm at 13.99 9.11 3.88), not 1.63 (a grid sample). The wall folds: refusal is right (DECISIONS 818fbda922;
