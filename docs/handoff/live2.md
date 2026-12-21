@@ -27,7 +27,8 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
      Turned 180 deg (take h, c400/genh.py, anah.py): 12/12 swapped. Order by sketch x/y, or the reach box turning? hookpick-i (geni.py: close pairs,
      solo Points, reach box in 1 px steps, 180 deg) and -j (genj.py: box at 0 deg, 4 pairs + box at 90 deg) decide. skasm lands sketch x, then sketch y
      (lead 22:08). Post the reach box in SKETCH axes (+x, -x, +y, -y), add h/i/j to hookpick.json, tell lead + skasm.
-     After SPLHANDLE-PLUMB and the flipped check: PTCIRCLE-LEVEL (skasm, REQUESTS 21:19).
+     CHAINED after c400i: l24-pp-c402k (c402/genk.py: LEVELPAR k, kr, k2 = two right-to-left lines, which wins; read with c402/ana.py), then l24-pp-c404
+     (c404/gen.py: PTCIRCLE-LEVEL a-f -> ptcircle-level.json; DRAGCLICK t1/t2 -> dragclick.json). Then to build: LINEREACH-DRAW (psui, REQUESTS end).
   3. LEVELPAR DONE (live/sketch/levelpar.json; skasm told): PARALLEL only to a crossed line drawn right to left / down; midpoint start PERPENDICULAR.
   4. Probes hm1221-ptczoom-probe, hm1221-splplumb-probe (c401/probe.py, lib.py): camera per 6 wheel steps + exact geometry.
   PTCIRCLE-ZOOM takes hm1221-ptczoom-a (R 36, 102 px), -b (61, 20) (c401/zoom.py;
