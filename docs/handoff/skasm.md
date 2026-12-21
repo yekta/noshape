@@ -1,26 +1,35 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-20 21:30 UTC. Read docs/DECISIONS.md
+Updated 2026-12-21 01:05 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 12-20 21:30 UTC (newest)
-- QUEUED 42304f81 (wake 69b9f5779a + replay clock): rp148 no new diff vs base; ev1213 first-line-2-below matches
-  (was the wall-clock wake under load).
-- SNAPK2 on agent/skasm-chain: ec67db0760 (vertex_over_point: rank before reach entry; T1 a_jump_in_takes_a_model_
-  vertex_...) + UNCOMMITTED part-studio-ui sketch.rs plane_vertex_snap: reach measured from the pointer's PIXEL
-  CENTRE (snapk2-a s281: corner 7.5 px under the pixel point / 6.5 under the centre, live lit it; our app sent no
-  vertex on the jump, so the line end lit and held -> s297). rp152/153: snapk2o c2-c7 match (all failed before);
-  snapk2 a/b s297 and snapprio s574 (c2 corner 7.8 px over -> live MIDPOINT, ours COINCIDENT) still differed
-  before the pixel-centre change. rp155 (local chain b311x1g4q, ~/tmp/skasm/chain155.sh): part-studio-ui sketch
-  tests, build, 31 takes (snapk2 a/b, snapprio620 = steps 0-619 in vibex9 ~/agents/skasm-keep/snapk2o, c2-c7,
-  unwake-undo, 20 ev1213-face-sketch + ps-undo-redo-keys). LEAD: land only when crowded-snap takes match (snapprio
-  k3/k4/k5 s302/s559/s647/s649, snapA = unwake). If rp155 is clean: commit sketch.rs, run full snapprio, land.
-- POINT-ON-CIRCLE (live2 1cb568f54b, relay live2-c153-0750.md "20:2x"): ptcircz matches. ptcircref/step s73: live
-  ties the 100 deg point HORIZONTAL to the 80 deg one (all Point-tool points stay woken; the newest wins an H/V tie
-  over nearer older ones); ours wakes none (Tool::Point commit ~sketch_mode.rs 5720 never calls wake). hooksnap s120
-  has no tie: its 0.47 px miss is still open.
+### STATE 12-21 01:05 UTC (newest)
+- WAKE stack landed on main. On agent/skasm-chain (worktree /root/projects/noshape-wt/skasm-chain), NOT queued yet:
+  ec67db0760 SNAPK2 (vertex_over_point rank before reach entry) + 61a57f326d (plane_vertex_snap measured from the
+  pointer's pixel CENTRE) + 67bdba2b8e VIEW-FIT-CENTRE. Land the stack with land.sh once both checks below pass.
+- SNAPK2 checks: rp155 clean (snapk2 a/b, snapk2o c2-c7, snapprio620 s574 match; ev1213 line-ends-near-model-edge
+  s18 and no-tool-select-...-another s20 also fail on green, rp156). Full snapprio overran a 90-min ticket (3893
+  steps), so rp159 (vibex9 ~/tmp/skasm/rp159.log, RP132 when done) replays it split: hm1218-snapprioF--t1 (steps
+  0-1993, fit c1-c5 incl. s647/649) and snapprioC--t1 (setup 0-81 + 1994-end, live file cut to match) from
+  ~/agents/skasm-keep/snapk2o, plus snap590 x3 (old s18 only) and hooksnap t1. Unwake takes (rp157): only the
+  known old diffs. LAND when snapprioF/C show nothing new (compare first-diff steps with green if any).
+- VIEW-FIT-CENTRE (lead 12-21, psui told not to touch fit_bounds): live frames F and Shift+1-7 identically with a
+  feature dialog open (127 cases: en60/en106 Enclose, gu126 Gusset, ec123/fr121 Frame, ev1212 Fillet, Draft,
+  view-key-f-in-dialog, USER-FLOW-1 s100/s121/s124 centre (2.5,0,0) = planes' +-75 box with the 80 mm block). Ours
+  shifted the centre by the 244 px dialog inset (mod.rs set vp.fit_inset_left). 67bdba2b8e stops passing it (Zoom
+  to selection / interference pick keep fit_inset_left(): no data). 8 T1s nav_feel_tests.rs *_frames_as_without_a_
+  dialog (fail with the inset back). Full part-studio-ui --lib run was in flight at handoff: rerun it before land.sh
+  (filter for these: ui_tests::nav::). Assembly sets its own inset: untouched (no data).
+- USER-FLOW-1 (qa ce028be9 run, /root/qa-scratch/suites/zzz...uflow1): sketch side matches (Slot, O20 first-dim
+  scaling, typed dims); step-37 "order" is only run.py's sort; s178 dblclick missed because of VIEW-FIT-CENTRE.
+  Rerun userflow1 t1 after landing (staged ~/agents/skasm-keep/uf1; rp158.sh). Our state dump lacks arcs' radius.
+- NEXT: PTCIRC-REFS (relay, lead 12-21): each H/V snap ties to the NEWEST point at that level, 0 and 90 deg tie to
+  the sketch origin, the lit point isn't always the partner. Fit with ptcircref/step (live2 c383 ana.json has the
+  pointer per click) + hooksnap s126 T1 (the_point_tools_last_point_snapped_onto_doesnt_wake) + s327. Plan: wake
+  Point-tool points beyond the 10 cap; at a level, the newest point there is the partner; AlignBoth (H+V) drops the
+  curve's Coincident (180/270/290/330/350 deg). 280 deg took no V to 80 deg 0.43 px off: check against the refs.
 - use s70 -> psui (relayed). hooksnap s327 starts at s120 (Point on the slot arc, ours = foot of the pixel centre,
   0.47 px off live). Seeds (~/tmp/skasm/ptcurve.py, chordfit.py locally): pixel-centre foot fits 4/6 within 0.06 px,
   misses boxclick s148 0.88 / hooksnap s120 0.47; an 18-chord polygon from angle 0 fits all 6 within 0.19 px. One
