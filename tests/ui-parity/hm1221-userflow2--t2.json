@@ -1,0 +1,1892 @@
+{
+ "name": "hm1221-userflow2--t2",
+ "about": "live2 12-21 (lead USER-FLOW-2 for psui, skasm and core): a second end-to-end session from the blank studio, as USER-FLOW-1 (pointer resting on each target before its click, flowlog.js read after each step, plus a REST read of the features (st.js)): s0 Variable #depth = 25 mm; s1 Front sketch, n: a line (0,-5)-(0,35) made construction (clicked, q: that also turns Construction mode on, Escape keeps it; a click on empty space turns it off), a stepped profile (0,0)-(40,0)-(40,10)-(15,10)-(15,25)-(0,25.6)-(0,0) with the hub top drawn slanted, Horizontal on it, Sketch fillet R3 at the inner corner (15,10) (Enter, typed 3), dimensions: the bottom line 40, the hub top to the bottom line typed #depth, \u2713, Isometric; s2 Revolve Sketch 1 (preselected) about the centreline, full; s3 sketch point on the flange top at r 27.5, 30\u00b0, Hole on it, Counterbore (other options default); s4 Circular pattern, Feature pattern of the hole (its row is named by its sizes) about the hub's cylinder, 6; s5 Chamfer 1 of the flange's outer top edge (tangent propagation on, default); s6 Bottom view, sketch on the underside, Use (u) on the outer edge, a corner rectangle (30,-4)-(46,4) across it, \u2713, Extrude Remove 3 of the region inside the edge; s7 Mirror, Feature mirror of Extrude 1 across Right (without Reapply features live errors: \"Could not create all instances as entered\"), Reapply features ticked, its row hovered 2.5 s (tooltip); s8 Variable table, #depth's value typed 30 mm, Enter.  Live (t1 = t2): every step does what the flow says; at the end all 10 rows are OK and #depth = 30 mm. The part box goes from x/y \u00b140, z 0..25 to z 0..30, and every feature regenerates without error. Sketch 1 at \u2713: 11 coincident, 4 vertical, 3 horizontal and 2 tangent constraints (from the fillet), plus the dimensions R3, 40 and #depth. Surprises: (1) q on a picked line makes it construction AND turns Construction mode on: Escape keeps the mode, and a click on empty space turns it off. (2) The Hole's feature row is named by its sizes, '\u00d8 5 mm \u21a7 12 mm | \u2334\u00d8 9.75 mm \u21a7 5 mm', not 'Hole 1'. (3) With Reapply features off (the default), the Feature mirror of the underside cut across Right errors: the row turns red and its tooltip says 'Mirror 1 did not regenerate properly: Could not create all instances as entered. Try selecting \"Reapply features\" option.' This happened 3 of 3 times. Ticking Reapply features regenerates it OK at once. This recording ticks it.",
+ "area": "part-studio",
+ "source": "live: lead USER-FLOW-2 for psui, skasm and core, 2026-12-21 (c389)",
+ "start": "empty",
+ "steps": [
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c384/flowlog.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "tool": "Variable"
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Variable"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "type",
+   "text": "depth"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 250
+  },
+  {
+   "do": "hover",
+   "on": {
+    "field": "Value"
+   },
+   "ms": 350
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Value"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "25"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "button": "ok"
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c384/flowlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c331/js/st.js"
+  },
+  {
+   "do": "shot",
+   "name": "s0-variable"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "tool": "Sketch"
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "hover",
+   "on": {
+    "plane": "Front"
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Front"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     0,
+     -5
+    ]
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     0,
+     -5
+    ]
+   }
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     0,
+     35
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     0,
+     35
+    ]
+   }
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     0,
+     31
+    ]
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     0,
+     31
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "key",
+   "key": "q"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -25,
+     -15
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     -25,
+     -15
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     0,
+     0
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     40,
+     0
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     40,
+     0
+    ]
+   }
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     40,
+     10
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     40,
+     10
+    ]
+   }
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     15,
+     10
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     15,
+     25
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     15,
+     25
+    ]
+   }
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     0,
+     25.6
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     0,
+     25.6
+    ]
+   }
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     0,
+     0
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "tool": "Horizontal"
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Horizontal"
+   }
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     7.5,
+     25.3
+    ]
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     7.5,
+     25.3
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "tool": "Sketch fillet"
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch fillet"
+   }
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     15,
+     10
+    ]
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "type",
+   "text": "3"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 250
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "key",
+   "key": "d"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     25,
+     0
+    ]
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     25,
+     0
+    ]
+   }
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     25,
+     -8
+    ]
+   },
+   "ms": 350
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     25,
+     -8
+    ]
+   }
+  },
+  {
+   "do": "type",
+   "text": "40"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 250
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     7.5,
+     25
+    ]
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     7.5,
+     25
+    ]
+   }
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     30,
+     0
+    ]
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     30,
+     0
+    ]
+   }
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     50,
+     14
+    ]
+   },
+   "ms": 350
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     50,
+     14
+    ]
+   }
+  },
+  {
+   "do": "type",
+   "text": "#depth"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 250
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c384/flowlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c331/js/st.js"
+  },
+  {
+   "do": "shot",
+   "name": "s1-sketch"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "button": "ok"
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "key",
+   "key": "shift+7"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Sketch 1"
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "feature": "Sketch 1"
+   }
+  },
+  {
+   "do": "hover",
+   "on": {
+    "tool": "Revolve"
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Revolve"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "hover",
+   "on": {
+    "field": "Revolve axis"
+   },
+   "ms": 350
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Revolve axis"
+   }
+  },
+  {
+   "do": "hover",
+   "on": {
+    "edge": [
+     0,
+     0,
+     31
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     0,
+     0,
+     31
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "hover",
+   "on": {
+    "button": "ok"
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c384/flowlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c331/js/st.js"
+  },
+  {
+   "do": "shot",
+   "name": "s2-revolve"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "tool": "Sketch"
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     30,
+     -15,
+     10
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     30,
+     -15,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "hover",
+   "on": {
+    "tool": "Point"
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Point"
+   }
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     23.815698604072065,
+     13.749999999999998,
+     10
+    ]
+   },
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     23.815698604072065,
+     13.749999999999998,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "button": "ok"
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "tool": "Hole"
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Hole"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800
+  },
+  {
+   "do": "hover",
+   "on": {
+    "vertex": [
+     23.815698604072065,
+     13.749999999999998,
+     10
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "vertex": [
+     23.815698604072065,
+     13.749999999999998,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "tab": "Counterbore"
+   },
+   "ms": 350
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Counterbore"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "hover",
+   "on": {
+    "button": "ok"
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c384/flowlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c331/js/st.js"
+  },
+  {
+   "do": "shot",
+   "name": "s3-hole"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Circular pattern"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "hover",
+   "on": {
+    "dropdown": "Part pattern"
+   },
+   "ms": 350
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Part pattern",
+    "pick": "Feature pattern"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "\u00d8 5 mm \u21a7 12 mm | \u2334\u00d8 9.75 mm \u21a7 5 mm"
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "feature": "\u00d8 5 mm \u21a7 12 mm | \u2334\u00d8 9.75 mm \u21a7 5 mm"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "hover",
+   "on": {
+    "field": "Axis of pattern"
+   },
+   "ms": 350
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Axis of pattern"
+   }
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     10.607,
+     -10.607,
+     20
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     10.607,
+     -10.607,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "field": "Instance count"
+   },
+   "ms": 350
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Instance count"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "6"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "hover",
+   "on": {
+    "button": "ok"
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c384/flowlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c331/js/st.js"
+  },
+  {
+   "do": "shot",
+   "name": "s4-pattern"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "tool": "Chamfer"
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Chamfer"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "hover",
+   "on": {
+    "edge": [
+     28.284,
+     -28.284,
+     10
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     28.284,
+     -28.284,
+     10
+    ]
+   }
+  },
+  {
+   "do": "hover",
+   "on": {
+    "field": "Distance"
+   },
+   "ms": 350
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Distance"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "1"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "hover",
+   "on": {
+    "button": "ok"
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c384/flowlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c331/js/st.js"
+  },
+  {
+   "do": "shot",
+   "name": "s5-chamfer"
+  },
+  {
+   "do": "key",
+   "key": "shift+6"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "hover",
+   "on": {
+    "tool": "Sketch"
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     -20,
+     0,
+     0
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     -20,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "u"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "hover",
+   "on": {
+    "edge": [
+     40,
+     0,
+     0
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     40,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "key",
+   "key": "g"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     30,
+     -4,
+     0
+    ]
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     30,
+     -4,
+     0
+    ]
+   }
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     46,
+     4,
+     0
+    ]
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "world": [
+     46,
+     4,
+     0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b219/js/skall.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c384/flowlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c331/js/st.js"
+  },
+  {
+   "do": "shot",
+   "name": "s6-sketch"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "button": "ok"
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "tool": "Extrude"
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Extrude"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "hover",
+   "on": {
+    "tab": "Remove"
+   },
+   "ms": 350
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Remove"
+   }
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     34,
+     0,
+     0
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     34,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "do": "hover",
+   "on": {
+    "field": "Depth"
+   },
+   "ms": 350
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Depth"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "3"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "hover",
+   "on": {
+    "button": "ok"
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "key",
+   "key": "shift+7"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c384/flowlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c331/js/st.js"
+  },
+  {
+   "do": "shot",
+   "name": "s6-cut"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "tool": "Mirror"
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Mirror"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "hover",
+   "on": {
+    "dropdown": "Part mirror"
+   },
+   "ms": 350
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "Part mirror",
+    "pick": "Feature mirror"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Extrude 1"
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "feature": "Extrude 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400
+  },
+  {
+   "do": "hover",
+   "on": {
+    "field": "Mirror plane"
+   },
+   "ms": 350
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Mirror plane"
+   }
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Right"
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "feature": "Right"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "hover",
+   "on": {
+    "checkbox": "Reapply features"
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Reapply features"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600
+  },
+  {
+   "do": "hover",
+   "on": {
+    "button": "ok"
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Mirror 1"
+   },
+   "ms": 2500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     0,
+     0,
+     40
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c384/flowlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c331/js/st.js"
+  },
+  {
+   "do": "shot",
+   "name": "s7-mirror"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "button": "Variable table"
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Variable table"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c384/flowlog.js"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "var_cell": "depth:Value"
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "var_cell": "depth:Value"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "30 mm"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 250
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c384/flowlog.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c331/js/st.js"
+  },
+  {
+   "do": "shot",
+   "name": "s8-depth30"
+  }
+ ]
+}
