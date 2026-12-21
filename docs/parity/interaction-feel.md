@@ -1150,14 +1150,14 @@ pointer-parked base; qa's state scores: sk 1083/1137 (first diff s354), ps 912/9
 | S1 Sketch, a region hovered with a line selected | the fill, the selected line kept orange on it | the same (orange 424 px vs live's 544) | = |
 | S1 Sketch, the selected region hovered | nothing changes | nothing changes | = |
 | S2 Sketch, a selected dimension's label hovered | nothing changes | nothing changes | = |
-| S2 Sketch, a dimension selected, a line (L2) hovered | L2's hover band (core #E1B698, edges #FFC685), nothing else lit | the band, plus a glyph tile under the pointer lit yellow #FCDA7F | ≠ (psui: the tile in the walk's path) |
+| S2 Sketch, a dimension selected, a line (L2) hovered | L2's hover band (core #E1B698, edges #FFC685), nothing else lit | the band, no tile lit (replay 12-21, all states as live) | = |
 | S3 Dimension tool, after L1 picked: L2, the arc, an endpoint hovered | the candidate's preview dimension (4200–4900 px changed) | alike (4000–4500 px) | = |
 | S4 Sketch, an endpoint pressed and moved 6 px (one move), held | only the endpoint's hover (126 px): nothing moves yet | nothing moves within the press's first 50 ms (the replay's move comes 0 ms after it; live's 39 ms) | = (fixed psui 81d9556602) |
 | S4 Sketch, the endpoint dragged over L1 / the arc's endpoint / the arc | the dragged lines blue, the target lit | alike (1440–2900 px) | = |
 | S4 Sketch, released back where it started (a 0 px move, then the release) | nothing lit (as before the press) | nothing lit till the pointer moves | = (fixed psui 81d9556602) |
 | S5 Normal view, another shown sketch's line hovered | the hover band, one changed row per side (569 px over a 545 px line) | the band two rows wider (1062 px) | ≠ (band width, needs live's band at known offsets) |
 | S5 Isometric, another shown sketch's line hovered (nothing / L1 selected) | its band (1557 px); L1's selection kept | alike (1496 px) | = |
-| S5 Isometric, L1 clicked at its midpoint after resting on Sketch 2's line | L1 selected | nothing selected: L1's Horizontal tile was under the pointer (qa s354) | ≠ (psui: see below) |
+| S5 Isometric, L1 clicked at its midpoint after resting on Sketch 2's line | L1 selected | L1 selected (replay 12-21; bb2e0d513a, the pause of a fast move's hover) | = |
 | S6 Line tool mid-chain over a line / its midpoint / a model edge | the Coincident glyph / a bare —■— / Coincident, in the faint 40 % white cell | the on-curve badge | ≠ → = (psui f2a40900, relanding 12-19) |
 | S7 Sketch, two lines selected, one of them hovered | its selected band unchanged | unchanged | = |
 | S7 Sketch, two lines selected, a third hovered | the third lights (live2 hm1219-s7sel: lit 52–132 ms after the rest; the dark L3 in hovcomb was a live failure) | it lights | = |
@@ -1178,12 +1178,14 @@ constraints are skasm's rows):
 
 | Cell | Live | Ours | Status |
 |---|---|---|---|
-| Trim, a curve hovered (H1 left / in the circle / mid / right, V2, D low / high, the circle, the 3-curve junction) | the piece between the nearest crossings lights, as any hovered curve: the hover band, the line's core showing through (208,176,144) | the same pieces to a pixel, but one flat 5 px orange (240,192,128) | ≠ (psui: the band's colours) |
+| Trim, a curve hovered (H1 left / in the circle / mid / right, V2, D low / high, the circle, the 3-curve junction) | the piece between the nearest crossings lights: edges #FFC685, sides #DCBA97, core #D6BD95 (live2 hm1221-userflow4 s123) | the same pieces: #FFC685, #EBC18C, #D7BB94 (0d8ac8c864; replay 12-21) | = (the antialiased sides up to 15 levels lighter) |
 | Sketch fillet, the rectangle's corner approached from NE / SW / E in 1 px steps | the corner point lights from 7–10 px | lit at rest the same (77 vs 73 px); the reach per step not read yet | = at rest; reach to measure |
-| Extend, the line picked | the line unchanged; a hint at the lower right | the line lit orange | ≠ (psui) |
-| Extend, the pointer ahead of the end, a curve beyond | a light-blue preview, 7 px across | the preview, 2–3 px across | ≠ (psui: the preview's width) |
+| Extend, the line picked | a solid 5 px band #F2FF80, the line faint in its core #BEC892; an 11 px disc on the picked end (live2 sketch/ext-ahead) | the same (`an_extend_pick_adds_to_the_selection_and_empty_space_clears_it`) | ≠ → = (psui, landing 12-21) |
+| Extend, the pointer ahead of the end, a curve beyond | a 2 px #449CCD line to the pointer's foot, a 6 px dot of it at its end (live2 sketch/ext-ahead; the dot was read as a 7 px line) | the line was the same; the dot added | ≠ → = (psui, landing 12-21) |
 | Extend, the pointer on the target line / the arc | the target lit, the preview to it | alike | = |
-| Extend, into empty space (E2, E5 off its axis) | the preview follows the pointer's foot on the line; the 2nd click moves the end there | no preview; the end doesn't move | ≠ (psui) |
+| Extend, into empty space (E2, E5 off its axis) | the preview follows the pointer's foot on the line; the 2nd click moves the end there | the same (253d22c4d1; extend3 t1 216/216 states 12-21) | = |
+| Extend, a line hovered 2 px from its end | the whole line lit and the end's disc (live2 hm1221-userflow4 s136, both takes) | only the end's disc: now both (feel `extend / a line's end hovered lights the line`) | ≠ → = (psui, landing 12-21) |
+| Tangent arc, a line's end hovered before its first click | the end's disc alone, no snap square (hm1221-userflow4 s36) | the square too: now none (`tangent_arc_shows_no_snap_square_before_its_start`) | ≠ → = (psui, landing 12-21) |
 
 ## Timing (live2 (j), 917bbff2: ev1214-timing-view-tooltip-hover-dialog, ev1214-timing-section-on-off; psui 12-14)
 
