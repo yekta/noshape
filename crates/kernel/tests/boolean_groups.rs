@@ -178,6 +178,40 @@ fn points_against_a_big_part_classified_by_rays() {
 /// looks only where the Boolean changed the part (boolean.cpp `UnifyScope`):
 /// the same result as the whole unify, in fuses whose faces merge into the
 /// part's big faces and whose edges merge into chains, and in cuts.
+/// classify_point on a small part with a free-form face goes by rays too (OCCT's classifier took ~65 ms a point on
+/// c2-hunting-knife's 14-face blade): a loft through circles of 10, 14 and 10 mm, points inside, outside and on it.
+#[test]
+fn points_against_a_free_form_part_classified_by_rays() {
+    let _ = set_working_scale(1000.0);
+    let mm = 1e-3;
+    let ring = |z: f64, r: f64| make_wire(&[make_circle(DVec3::new(0.0, 0.0, z) * mm, DVec3::Z, r * mm).unwrap()]).unwrap();
+    let part = loft(&[ring(0.0, 10.0), ring(10.0, 14.0), ring(20.0, 10.0)], &LoftOptions { solid: true, ..Default::default() }).unwrap().shape;
+    assert!(part.faces().iter().any(|f| matches!(f.face_surface(), Ok(Surface::BSpline { .. }))));
+    let mut want: Vec<(DVec3, PointClass)> = (1..20).map(|z| (DVec3::new(0.0, 0.0, z as f64), PointClass::Inside)).collect();
+    want.extend([
+        (DVec3::new(13.9, 0.0, 10.0), PointClass::Inside),
+        (DVec3::new(0.0, -13.9, 10.0), PointClass::Inside),
+        (DVec3::new(9.0, 0.0, 0.5), PointClass::Inside),
+        (DVec3::new(14.1, 0.0, 10.0), PointClass::Outside),
+        (DVec3::new(0.0, -14.1, 10.0), PointClass::Outside),
+        (DVec3::new(9.0, 9.0, 0.5), PointClass::Outside),
+        (DVec3::new(0.0, 0.0, 21.0), PointClass::Outside),
+        (DVec3::new(0.0, 0.0, -1.0), PointClass::Outside),
+        (DVec3::new(30.0, 0.0, 10.0), PointClass::Outside),
+        (DVec3::new(0.0, 0.0, 0.0), PointClass::OnBoundary),
+        (DVec3::new(3.0, 4.0, 20.0), PointClass::OnBoundary),
+        (DVec3::new(14.0, 0.0, 10.0), PointClass::OnBoundary),
+    ]);
+    let wrong: Vec<String> = want
+        .iter()
+        .filter_map(|&(p, w)| {
+            let got = part.classify_point(p * mm, 1e-7).unwrap();
+            (got != w).then(|| format!("{p}: {got:?}, want {w:?}"))
+        })
+        .collect();
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
 #[test]
 fn the_unify_after_a_local_boolean_matches_the_whole_one() {
     use noshape_kernel::bool_corpus::Summary;

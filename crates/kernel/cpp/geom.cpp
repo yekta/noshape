@@ -3086,10 +3086,16 @@ static bool rays_for(const TopoDS_Shape& s)
     one = TopoDS_Iterator(one).Value();
   if (one.ShapeType() != TopAbs_SOLID)
     return false;
-  int n = 0;
-  for (TopExp_Explorer f(one, TopAbs_FACE); f.More() && n < 200; f.Next())
+  // Big solids, and any with a free-form face: OCCT's classifier spends ~65 ms a point on c2-hunting-knife's
+  // 14-face B-spline blade (Fillet 8: 4 points, 145 ms on the Mac, live 11), the rays under 5 ms.
+  int  n         = 0;
+  bool free_form = false;
+  for (TopExp_Explorer f(one, TopAbs_FACE); f.More() && n < 200 && !free_form; f.Next())
+  {
     ++n;
-  return n >= 200;
+    free_form = BRepAdaptor_Surface(TopoDS::Face(f.Current()), false).GetType() > GeomAbs_Torus;
+  }
+  return n >= 200 || free_form;
 }
 
 int8_t classify_point(const OcShape& solid, P3 p, double tol)
