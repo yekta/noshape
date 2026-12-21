@@ -13,6 +13,12 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   branch: the arc's end on the leftmost line stays (the other end if that line is level and dimensioned), light = all
   but the kept point. T1 tools::fillet_radius_change_moves_live_s_rectangle_lines: 13/17 hm1221-filrmoves runs whole;
   none/h BL, w TR, w BR only the centre (live slides one more line: listed, not fitted). sketch 246 + psui 1344 ok (ymini2).
+- NEXT (lead 17:4x): hooksnap s120/s327 is the user's "snapping glitches, a point I can't select": replay step by step,
+  first differing frame (lit, picked, landing), name the cause (reach, priority, wake rest, pick square), fix; synthetic
+  captures from live2 if needed. rp172 on vibe2 = hooksnap t1+t2 (log ~/tmp/skasm/rp172.log). Live t1: s120 Point lands
+  (31.2488,49.4738) COINCIDENT on a curve, s123 lands on that point (COINCIDENT, no new geometry), s126 (32.3523,51.2158);
+  s139 Line tool; s318-327 hovers in to (30.8,50.7), s326 hlog shot, s327 click. Then rp170, rp171, USER-FLOW-4.
+- Four fillet runs live slides one more line (none/h BL, w TR, w BR): keep listed until a capture explains them.
 - PTCIRCLE-SWEEP answered: model 1 (foot of the pixel centre on the true circle) = ours. hooksnap s120 (0.47 px) and
   boxclick s148 (0.88 px) stay unexplained (list, don't fit); live's a30 next to an arc's start missed 0.093 mm too.
 - vibex9 down since ~11:50 (lead): crate tests on ymini2 from skasm-mac; replays on vibe2 via ~/bin/slot, one app,
