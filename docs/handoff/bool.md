@@ -2,34 +2,32 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-21 21:24 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-21 22:56 UTC.
 
-## RESUME HERE (12-21 21:24 UTC, before a compaction)
+## RESUME HERE (12-21 22:56 UTC)
 1. 34128ac8 + bdf2 = 4a258f2ef1 (branch bool-pinch). Corpus, round trip, g++-13, Mac T1s pass; GATE STILL RUNNING (unit
    bool-gate-pinch2, /root/bool-scratch/gate-pinch2.out; replays done, in its knurls part 20:53). On "VERDICT PASS" and
    "GATE DONE rc 0": bool-twot to bool-pinch, rebase origin/main, check the stat, touch -c, land.sh as unit
    bool-land-pinch, send the lead the rc.
-2. ACCEPTANCE CHECK = ffba276c5e (branch bool-accept, in bool-twot; not queued to land). Our direct path declines a
-   result with an open edge (rust_boolean.cpp has_open_edge; edges INTERNAL to a face don't count: they moved shell
-   8b2df1c30cfd75db by 6e-9 at first) or a cut that has a tool's face at its object's volume. boolean.rs
-   cut_takes_too_much: a cut by either kernel taking more than its tools' volume runs OCCT's, then fuzzy 1e-6 / 1e-5 /
-   5e-5, then errors (volume_change exact: the estimate read +63 mm3 where 53 were lost). 3 T1s in crash_inputs.rs ok
-   on the Mac. The 6165.904 cut (ymini2 bool-keep/uf3old tool3, unify off) now gives 6215.119. Shell corpus: 211/211
-   as main, 0 firings (acc2-corp-new vs acc-corp-parent in /root/bool-scratch/chk).
-   NOT READY, ITS GATE STOPPED before it began (unit bool-gate-accept; nothing of it ran). Core's FLIPPED cut (ymini2
-   ~/noshape-host/tmp/uf3dump-flip) still gets through: every bad result there is OCCT'S, not ours. Ours declines all
-   of them for reasons it had before ("a non-manifold result", "a piece's point on another solid's face"), and the new
-   open-edge and unchanged-volume rules look at our direct path only. OCCT's, all "valid", returned to the caller:
-     all 4 tools: path occt_fused_tools, 20-21 f, 7 OPEN edges, volume change -0.0006 mm3 (core's case)
-     tool0: 4 open, change 0; tool1: 1 open, the cut ADDS 4.38 mm3; tool3: 1 open, ADDS 13.70 mm3; tool2: fine
-   FIX FIRST: in boolean_once put every cut's result, whichever kernel's, through the same rules: an open edge where
-   the inputs have none, a volume that grew, an unchanged volume with a tool's face; then the fuzzy retries, then the
-   error. A T1 for each. The over-cut (uf3old tool3) is right in all 16 runs (-3.878); no T1 is that case itself.
-   Also seen: uf3old with all 4 tools at once is INVALID with 3 open edges (-53.09 / -85.01 mm3 by unify), returned
-   too. Probe: git apply /root/bool-scratch/uf3p-probe.diff (never commit), .uf3p.sh in bool-twot via rb.sh on ymini2;
-   output /root/bool-scratch/uf3p-new.log.
-   THEN: shell corpus again, g++-13 (.gcc13.sh on vibe2), the gate (gate-v4.sh, topic accept), land. The STEP round trip
-   wasn't run: its probe is on bool-pinch, not on main.
+2. ACCEPTANCE CHECK = e475689331 (branch bool-accept, in bool-twot; not gated, not queued). The bad cuts were OCCT's, so
+   every cut goes through the same rules in boolean.rs boolean_once, whichever kernel made it:
+   - impossible_cut: an open edge the inputs don't have; volume added; more taken than the tools' volume; a tool's face
+     but nothing taken. Slack 1 um over the tools' boxes (two solids alike but for a tolerance cut to nothing, rightly:
+     shell::a_partly_vanishing_tilted_ring...). The volume by props::volume_change_within (exact on plain faces, 1e-3 of
+     each free-form face's term with its error): volume_change took 11.7 s on the B94 knurl, 5 s on a flange. NOT JUDGED
+     past 400 changed faces.
+   - cut_differs, OCCT's results only: object less tools along 16 lines, 96 when an edge bounds one face only, a line
+     goes in and never out, or on a fuzzy retry.
+   Wrong: ours again by OCCT's, then fuzzy 1e-6 / 1e-5 / 5e-5 (valid ones only), then an error. rust_boolean.cpp also
+   declines its own result with an open edge.
+   Dumps (ymini2 ~/noshape-host/tmp/uf3dump-flip, ~/noshape-host/bool-keep/uf3old), scales 1 and 1000: every single tool
+   right (flip -9.47..-9.76 mm3, overlap by points 9.2-9.7; tool2 lost 53.2 before; the 6165.9 over-cut now -3.878). All
+   4 tools at once: error (was "valid", 7 open edges). Cutting them one after another is untested.
+   CHECKED: Mac kernel 732 and model 844 T1s pass. RUNNING: unit bool-v2-b (vibe2: g++-13 + shell corpus), output
+   /root/bool-scratch/v2.log, "V2-DONE"; compare ~/tmp/bool/acc3-corp-new.txt with /root/bool-scratch/chk/
+   acc-corp-parent.txt without the times. THEN the gate (gate-v4.sh, topic accept), then land.
+   Tools: .quick.sh (Mac: slow cases + dumps, 6 parts at once, ~80 s; needs git apply uf3p-probe.diff from
+   /root/bool-scratch, never commit it), .full.sh (Mac: kernel + model tests).
 3. SHELL S1, S2, S3 (lead 14:2x, ~5-6 days, DECISIONS 6c095a227a): S1 (~1.5 d) a free-form face whose offset collapses
    everywhere is dropped, its neighbours' offsets meet; S2 (~2.5-3 d) a partial fold trimmed at its self-intersection in
    the face's slab; S3 (~1 d) early stop. Each gated; the corpus changes only on newly built cases. Test on the symmetric
@@ -38,9 +36,9 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-21 21:24 UT
 - DELETE FACE 2 LANDED 15d60c5fa9. Its cleanup is due once gates pinch2 AND accept end (both use bool-twot-gate): remove
   worktree bool-twot-gate and its ~/agents copy on vibe2 / the Mac.
 - OCCT CACHE (vibe2 ~/agents/bool-gate/occt): 97 directories deleted 12-21 (21.9 GB; list ~/agents/bool-keep/
-  occt-pruned-1221.txt), the 4 of the current fingerprint 8e0891a79020 kept, and k-1 (empty, maker unknown). gate.sh now
-  keeps the 6 newest: QUEUED 1a556c58. LEAD: it must never delete a cache a running OR QUEUED gate
-  uses, even past the 6 newest (now only the running gate's own two keys are safe); check the first real gate with it. A gate started from a worktree without it doesn't prune.
+  occt-pruned-1221.txt), the 4 of the current fingerprint 8e0891a79020 kept, and k-1 (empty, maker unknown). gate.sh
+  keeps the 6 newest plus those of every gate running or waiting (LANDED c906368dc0; keys in .bool-gate-<host>.lock.keys).
+  Still to do: check the first real gate that runs with it. A gate started from a worktree without it doesn't prune.
 - Long runs as systemd units (a session restart at ~20:18 killed the background ones).
 
 ## EARLIER (12-21 13:45 UTC)
