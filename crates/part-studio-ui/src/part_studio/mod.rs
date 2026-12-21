@@ -2035,7 +2035,9 @@ impl PartStudioView {
                 }
             }
         }
-        let (fit_bounds, fit_inset) = (self.zoom_fit_bounds(), self.fit_inset_left());
+        // (F and the view keys frame the same box with a feature dialog open: live ec123 / gu126 F, en106 / USER-FLOW-1
+        // Shift+1-7, the view's centre where it is without one.)
+        let fit_bounds = self.zoom_fit_bounds();
         // The selection-count cursor: sketch entities, regions and model picks while sketching (a selected glyph is the
         // sketch's own: live skasm/hm-sk-1122 c3b a region gives 1, sk-hover-combined-1201 6 a glyph default),
         // otherwise the Part Studio selection (not a dialog's picks).
@@ -2115,7 +2117,7 @@ impl PartStudioView {
         let scene = Arc::new(scene);
         self.show_flat_sketch_scene(&scene, cx);
         self.viewport.update(cx, |vp, cx| {
-            (vp.fit_bounds, vp.fit_inset_left) = (fit_bounds, fit_inset);
+            vp.fit_bounds = fit_bounds;
             vp.selection_count = count;
             (vp.tool_cursor, vp.overlay_cursor) = (tool_cursor, overlay_cursor);
             vp.set_scene(scene, geometry_changed, cx)

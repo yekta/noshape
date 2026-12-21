@@ -21,8 +21,13 @@ const NONE: Modifiers = Modifiers { shift: false, control: false, alt: false, pl
 
 impl Nav {
     fn open(cx: &mut TestAppContext, name: &str, scale: f32) -> Self {
+        Self::open_block(cx, name, scale, [40, 30])
+    }
+
+    /// A `size` mm block from the Origin on Top, 10 mm high.
+    fn open_block(cx: &mut TestAppContext, name: &str, scale: f32, size: [i32; 2]) -> Self {
         let block = serde_json::json!({ "units": "mm", "features": [
-            { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
+            { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], size] }] },
             { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "10 mm", "operationType": "NEW" } }
         ] });
         let (window, view) = part_studio_from(cx, name, Some(block));
@@ -608,4 +613,73 @@ fn compare_zooms_to_fit_the_parts(cx: &mut TestAppContext) {
     nav.settle(cx);
     let back = nav.cam(cx);
     assert!((back.target - before.target).length() < 1e-9 && (back.distance - before.distance).abs() < 1e-9, "the camera from before Compare: {:?} / {}", back.target, back.distance);
+}
+
+/// Live hm1220-userflow1 s100 / s121 / s124 (an 80 × 50 block from the Origin, the Extrude dialog open: Shift+6, +2, +7
+/// centre (2.5, 0, 0), the default planes' ±75 mm and the block's 80) and en106 / gu126 / ec123 (Shift+1-7 and F in
+/// Enclose, Gusset, Frame: as without the dialog): F and the view keys frame the same box with a feature dialog open,
+/// the view's centre not shifted beside the dialog.
+#[track_caller]
+fn frames_as_without_a_dialog(cx: &mut TestAppContext, keys: &str) {
+    let nav = Nav::open_block(cx, &format!("view-key-dialog-{keys}"), 1.0, [80, 50]);
+    let framed = |nav: &Nav, cx: &mut TestAppContext| {
+        nav.reset(cx);
+        nav.keys(cx, keys);
+        nav.settle(cx);
+        nav.cam(cx)
+    };
+    let bare = framed(&nav, cx);
+    cx.update_window(nav.window, |_, w, cx| nav.view.update(cx, |v, cx| v.start_feature("extrude", w, cx))).unwrap();
+    nav.settle(cx);
+    assert!(cx.update(|cx| nav.view.read(cx).edit.is_some()), "{keys}: the Extrude dialog is open");
+    let open = framed(&nav, cx);
+    // (The centre across the view: a target slid along the line of sight is the same view.)
+    let across = |c: &Camera, p: DVec3| {
+        let d = c.forward();
+        (p - c.target) - d * (p - c.target).dot(d)
+    };
+    let live = DVec3::new(0.0025, 0.0, 0.0);
+    assert!(across(&bare, live).length() < 1e-6, "{keys}: centred on the planes' and block's box: {:?}", bare.target);
+    assert!(across(&open, live).length() < 1e-6, "{keys}: the dialog leaves the centre: {:?} / {:?}", open.target, bare.target);
+    assert!((open.rotation.dot(bare.rotation).abs() - 1.0).abs() < 1e-9 && (open.distance - bare.distance).abs() < 1e-9, "{keys}: the same view");
+}
+
+#[gpui::test]
+fn front_view_frames_as_without_a_dialog(cx: &mut TestAppContext) {
+    frames_as_without_a_dialog(cx, "shift-1");
+}
+
+#[gpui::test]
+fn back_view_frames_as_without_a_dialog(cx: &mut TestAppContext) {
+    frames_as_without_a_dialog(cx, "shift-2");
+}
+
+#[gpui::test]
+fn left_view_frames_as_without_a_dialog(cx: &mut TestAppContext) {
+    frames_as_without_a_dialog(cx, "shift-3");
+}
+
+#[gpui::test]
+fn right_view_frames_as_without_a_dialog(cx: &mut TestAppContext) {
+    frames_as_without_a_dialog(cx, "shift-4");
+}
+
+#[gpui::test]
+fn top_view_frames_as_without_a_dialog(cx: &mut TestAppContext) {
+    frames_as_without_a_dialog(cx, "shift-5");
+}
+
+#[gpui::test]
+fn bottom_view_frames_as_without_a_dialog(cx: &mut TestAppContext) {
+    frames_as_without_a_dialog(cx, "shift-6");
+}
+
+#[gpui::test]
+fn isometric_view_frames_as_without_a_dialog(cx: &mut TestAppContext) {
+    frames_as_without_a_dialog(cx, "shift-7");
+}
+
+#[gpui::test]
+fn zoom_to_fit_frames_as_without_a_dialog(cx: &mut TestAppContext) {
+    frames_as_without_a_dialog(cx, "f");
 }

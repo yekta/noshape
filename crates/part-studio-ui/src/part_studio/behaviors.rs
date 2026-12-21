@@ -4107,7 +4107,8 @@ impl PartStudioView {
         noshape_scene::camera_ops::studio_fit_box(&self.display, self.fit_bounds(), origin, planes)
     }
 
-    /// Logical pixels of the viewport covered by the feature dialog (top left).
+    /// Logical pixels of the viewport covered by the feature dialog (top left), which Zoom to selection and an
+    /// interference's pick frame beside (F and the view keys frame the whole canvas).
     pub(super) fn fit_inset_left(&self) -> f64 {
         // Live (request 1583): F in a sketch ignores the Sketch dialog and
         // frames the whole canvas, as after ✓.
