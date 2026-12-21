@@ -5079,3 +5079,96 @@ fn feature_mirror_of_an_underside_notch_cuts_the_far_side() {
     assert_eq!(at([-35.0, 0.0, 1.5]), noshape_kernel::PointClass::Outside);
     assert_eq!(at([-35.0, 0.0, 4.5]), noshape_kernel::PointClass::Inside);
 }
+
+/// live2 USER-FLOW-3 (lead 12-21): a circle r4.1328 on Right swept along a spline and a tangent arc on Top, a loft from
+/// a rectangle at z 1 to a circle at z 30, their union, a box subtracted with Keep tools, a split at z 18, the lower
+/// half shelled 1.5 mm without its split face (live errors there). The sketches as live's recording has them.
+fn user_flow_3(step: &mut dyn FnMut(&mut T, &str)) -> (T, FeatureId) {
+    let mm = |x: f64, y: f64| DVec2::new(x * 1e-3, y * 1e-3);
+    let mut t = T::new();
+    let sketch_on = |t: &mut T, plane: Reference, sk: noshape_sketch::Sketch| {
+        let s = t.add("sketch", &[("sketchPlane", q(vec![plane])), ("sketch", ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: sk, ..Default::default() })))]);
+        let r = t.regen();
+        let regions: Vec<Reference> = r.display.sketches.iter().find(|x| x.feature == s).unwrap().regions.iter().map(|g| Reference::SketchRegion { sketch: s, key: g.key.clone() }).collect();
+        (s, regions)
+    };
+    let plane_at = |t: &mut T, z: f64| Reference::FeaturePlane(t.add("cPlane", &[("entities", q(vec![Reference::Plane(DatumPlane::Top)])), ("cplaneType", en("OFFSET")), ("offset", e(&format!("{z} mm")))]));
+    let rect = |sk: &mut noshape_sketch::Sketch, a: (f64, f64), b: (f64, f64)| {
+        let p: Vec<_> = [a, (b.0, a.1), b, (a.0, b.1)].iter().map(|&(x, y)| sk.add_point(mm(x, y))).collect();
+        for i in 0..4 {
+            sk.add_line_between(p[i], p[(i + 1) % 4]).unwrap();
+        }
+    };
+    let mut path = noshape_sketch::Sketch::new();
+    let sp = path.add_fit_spline(&[mm(0.0, 0.0), mm(15.1451, 10.0508), mm(30.0148, 0.0), mm(45.1599, -9.7755)]).unwrap();
+    path.set_fit_spline_end_derivatives(sp, mm(45.47, 46.2293), mm(45.6964, -25.0984)).unwrap();
+    let arc = path.add_arc(mm(50.4315, -0.1774), mm(45.1599, -9.7755), mm(60.0296, 5.0943));
+    let (pp, _) = sketch_on(&mut t, Reference::Plane(DatumPlane::Top), path);
+    let mut prof = noshape_sketch::Sketch::new();
+    prof.add_circle(DVec2::ZERO, 4.1328e-3);
+    let (_, pr) = sketch_on(&mut t, Reference::Plane(DatumPlane::Right), prof);
+    t.add("sweep", &[("profiles", q(pr)), ("path", q(vec![Reference::SketchEntity { sketch: pp, entity: sp.0 }, Reference::SketchEntity { sketch: pp, entity: arc.0 }]))]);
+    step(&mut t, "sweep");
+    let p1 = plane_at(&mut t, 1.0);
+    let mut s3 = noshape_sketch::Sketch::new();
+    rect(&mut s3, (20.03, -9.7247), (40.0599, 10.015));
+    let (_, r3) = sketch_on(&mut t, p1, s3);
+    let p2 = plane_at(&mut t, 30.0);
+    let mut s4 = noshape_sketch::Sketch::new();
+    s4.add_circle(mm(29.8998, 0.0), 6.0978e-3);
+    let (_, r4) = sketch_on(&mut t, p2, s4);
+    let item = |r: Reference| {
+        let mut v = noshape_model::params::ParamValues::default();
+        v.set("sheetProfileEntities", q(vec![r]));
+        v
+    };
+    t.add("loft", &[("sheetProfilesArray", ParamValue::Array(vec![item(r3[0].clone()), item(r4[0].clone())]))]);
+    step(&mut t, "loft");
+    let bodies = |t: &mut T| t.regen().context.bodies.iter().map(|b| Reference::Body(b.id.clone())).collect::<Vec<_>>();
+    let all = bodies(&mut t);
+    assert_eq!(all.len(), 2);
+    let union = t.add("booleanBodies", &[("operationType", en("UNION")), ("tools", q(all))]);
+    step(&mut t, "union");
+    let part1 = bodies(&mut t);
+    let mut s5 = noshape_sketch::Sketch::new();
+    rect(&mut s5, (26.126, -19.8848), (34.2541, 20.1751));
+    let (_, r5) = sketch_on(&mut t, Reference::Plane(DatumPlane::Top), s5);
+    t.add("extrude", &[("entities", q(r5)), ("depth", e("12 mm")), ("operationType", en("NEW"))]);
+    step(&mut t, "extrude");
+    let box_ = bodies(&mut t).into_iter().find(|b| !part1.contains(b)).unwrap();
+    let sub = t.add("booleanBodies", &[("operationType", en("SUBTRACTION")), ("targets", q(part1.clone())), ("tools", q(vec![box_])), ("keepTools", ParamValue::Bool(true))]);
+    step(&mut t, "subtract");
+    let p3 = plane_at(&mut t, 18.0);
+    let Reference::FeaturePlane(p3) = p3 else { unreachable!() };
+    let split = t.add("splitPart", &[("targets", q(part1)), ("tool", q(vec![Reference::FeaturePlane(p3)]))]);
+    let _ = (union, sub);
+    step(&mut t, "split");
+    // The lower half's split face (the plane z 18).
+    let r = t.regen();
+    let lower = r.context.bodies.iter().find(|b| (b.shape.bounding_box(true).unwrap().max.z * 1e3 - 18.0).abs() < 1e-6).expect("the lower half");
+    let top: Vec<Reference> = lower.shape.faces().iter().enumerate().filter(|(_, f)| (f.centroid().unwrap().z * 1e3 - 18.0).abs() < 1e-6).map(|(i, _)| Reference::Face((*lower.faces[i]).clone())).collect();
+    assert_eq!(top.len(), 1);
+    let shell = t.shell(top, "1.5 mm");
+    step(&mut t, "shell");
+    let _ = split;
+    (t, shell)
+}
+
+/// Probe: USER-FLOW-3 step by step (status, each part's volume, faces and box).
+#[test]
+#[ignore = "T2: probe"]
+fn user_flow_3_probe() {
+    let show = |r: &RegenResult| {
+        for b in &r.context.bodies {
+            let bb = b.shape.bounding_box(true).unwrap();
+            println!("  body {:?} {:.4} mm³ {} faces valid {} box {:.3?} {:.3?}", b.kind, noshape_kernel::volume_properties(&b.shape).unwrap().mass / MM3, b.shape.count(noshape_kernel::ShapeType::Face), b.shape.is_valid(), bb.min * 1e3, bb.max * 1e3);
+        }
+    };
+    let (mut t, _) = user_flow_3(&mut |t: &mut T, what: &str| {
+        let r = t.regen();
+        let st = r.display.features.last().unwrap();
+        println!("{what}: {:?} {:?}", st.status, st.message);
+        show(&r);
+    });
+    let _ = t.regen();
+}
