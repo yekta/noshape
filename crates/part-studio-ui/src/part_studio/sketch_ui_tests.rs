@@ -15575,8 +15575,8 @@ fn an_empty_text_on_ok_keeps_the_dialog_with_its_box_unfocused(cx: &mut TestAppC
     assert_eq!(focused(cx), Some(false), "its box loses focus");
 }
 
-/// Live sk28-fillet-four-corners s21 (DOM: the box's container is 229 x 57, 10 px past the box left, right and below):
-/// a click there only leaves the box (nothing selected).
+/// Live sk28-fillet-four-corners s21: a click by the radius box only leaves it (nothing selected); live2
+/// skfillet-box-corners: a new fillet's box is a 100 x 26 field 20 px into a 150 x 26 wrapper, which takes the click.
 #[gpui::test]
 fn a_click_on_the_dimension_boxs_margin_only_leaves_the_box(cx: &mut TestAppContext) {
     let (window, view) = sketch_with(cx, "dim-box-margin", Tool::Line);
@@ -15595,12 +15595,53 @@ fn a_click_on_the_dimension_boxs_margin_only_leaves_the_box(cx: &mut TestAppCont
     let (m, b) = (bounds(cx, "dim-box-margin"), bounds(cx, "dim-box"));
     let edges = |r: Bounds<gpui_kit::Pixels>| [r.left(), r.top(), r.right(), r.bottom()].map(f32::from);
     let (m, b) = (edges(m), edges(b));
-    assert_eq!([m[0] - b[0], m[1] - b[1], m[2] - b[2], m[3] - b[3]], [-10., 0., 10., 10.], "the margin past the box: {m:?} around {b:?}");
-    // A click past the box's lower right, in the margin.
+    assert_eq!((m, [b[2] - b[0], b[3] - b[1]]), (b, [150., 26.]), "the wrapper takes the clicks around the field");
+    let f = edges(bounds(cx, "sk-dim-field"));
+    assert_eq!([f[0] - b[0], f[2] - f[0]], [20., 100.], "the field 20 px into the wrapper: {f:?} in {b:?}");
+    // A click right of the field, in the wrapper.
     gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(Point::new(px(m[2] - 4.), px(m[3] - 4.)), Modifiers::default());
     draw(cx, window);
     assert_eq!(focused(cx), Some(false), "the box leaves the keys, still open");
     assert_eq!(cx.update(|cx| view.read(cx).sketch.as_ref().map_or(0, |s| s.selection.len())), 0, "nothing selected");
+}
+
+/// The value box covers the graphics: nothing under it lights or takes a click (live sk28-fillet-four-corners s21: no
+/// hover on the corner under the box, the click only leaves it).
+#[gpui::test]
+fn the_dimension_box_covers_the_lines_under_it(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "dim-box-covers", Tool::Line);
+    click(cx, window, &view, (400., 300.));
+    click(cx, window, &view, (500., 300.));
+    click(cx, window, &view, (500., 400.));
+    click(cx, window, &view, (400., 300.));
+    keys(cx, window, &["escape"]);
+    // Lines across where the box opens.
+    for y in [200., 220., 240., 260., 280., 320., 340., 360.] {
+        click(cx, window, &view, (150., y));
+        click(cx, window, &view, (850., y));
+        keys(cx, window, &["escape"]);
+    }
+    keys(cx, window, &["escape"]);
+    let (window, view) = sketch_in_tool(cx, window, view, Tool::Fillet);
+    click(cx, window, &view, (500., 300.));
+    keys(cx, window, &["enter"]);
+    draw(cx, window);
+    let b = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("dim-box").expect("dim-box");
+    let origin = cx.update(|cx| view.read(cx).viewport.read(cx).origin());
+    // A point of the triangle's lines well inside the box.
+    let on_lines = (0..=200u8).flat_map(|i| {
+        let t = f32::from(i) / 200.;
+        [200., 220., 240., 260., 280., 320., 340., 360.].map(|y| (150. + 700. * t, y))
+    });
+    let inside = |p: Point<gpui_kit::Pixels>| p.x > b.left() + px(4.) && p.x < b.right() - px(4.) && p.y > b.top() + px(4.) && p.y < b.bottom() - px(4.);
+    let at = on_lines.map(|(x, y)| gpui_kit::point(origin.x + px(x), origin.y + px(y))).find(|p| inside(*p)).unwrap_or_else(|| panic!("a line under the box {b:?} (graphics at {origin:?})"));
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(at, None, Modifiers::default());
+    draw(cx, window);
+    assert_eq!(cx.update(|cx| view.read(cx).sketch.as_ref().and_then(|s| s.hover)), None, "nothing lights under the box");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(at, Modifiers::default());
+    draw(cx, window);
+    assert_eq!(cx.update(|cx| view.read(cx).sketch.as_ref().map_or(0, |s| s.selection.len())), 0, "nothing selected");
+    assert!(cx.update(|cx| view.read(cx).dim_input.is_some()), "the box stays open");
 }
 
 /// Live sketch-tools-1123 chamfer.md (qa SKT-CHAMFER-BOX-B): Enter on the first distance's box opens the second,

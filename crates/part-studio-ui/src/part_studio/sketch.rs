@@ -3883,7 +3883,7 @@ impl PartStudioView {
             })
             .unwrap_or_default();
         if let Some(ed) = &mut self.sketch {
-            ed.dim_edit = Some(crate::sketch_mode::DimEdit { constraint: cid, text, created: false, at: None });
+            ed.dim_edit = Some(crate::sketch_mode::DimEdit { constraint: cid, text, created: false, compact: false, at: None });
             // The label is replaced by the input, so it never sees the hover end.
             ed.hover_constraint = None;
         }
@@ -6393,6 +6393,7 @@ impl PartStudioView {
                 let allowed = data.sketch.constraint(cid).is_some_and(|c| crate::sketch_mode::tolerance_allowed(&c.kind));
                 let dim_invalid = self.ui.dim_invalid;
                 let box_focused = st.read(cx).focus_handle(cx).is_focused(window);
+                let compact = self.sketch.as_ref().and_then(|s| s.dim_edit.as_ref()).is_some_and(|d| d.constraint == cid && d.compact);
                 // The `#` autofill list under the value field, right edges lined up (live wf37 step 25: the 154 px list
                 // ends at the 100 px field's right, its top on the underline's).
                 let completion = self.ui_ref().and_then(|u| u.dim_completion.as_ref()).map(|c| {
@@ -6417,10 +6418,10 @@ impl PartStudioView {
                         .id("dim-box-margin")
                         .debug_selector(|| "dim-box-margin".into())
                         .absolute()
-                        .left(px(x - 114.0) + self.ui.dim_box_offset.x)
-                        .top(px(y - 30.0) + self.ui.dim_box_offset.y)
-                        .w(px(229.))
-                        .h(px(57.))
+                        .left(px(if compact { x - 70.0 } else { x - 114.0 }) + self.ui.dim_box_offset.x)
+                        .top(px(if compact { y - 13.0 } else { y - 30.0 }) + self.ui.dim_box_offset.y)
+                        .w(px(if compact { 150. } else { 229. }))
+                        .h(px(if compact { 26. } else { 57. }))
                         .occlude()
                         .on_mouse_down(MouseButton::Left, cx.listener(|this, _, window, cx| {
                             cx.stop_propagation();
@@ -6453,9 +6454,9 @@ impl PartStudioView {
                             }
                         }))
                         .absolute()
-                        .left(px(x - 104.0) + self.ui.dim_box_offset.x)
-                        .top(px(y - 30.0) + self.ui.dim_box_offset.y)
-                        .w(px(209.))
+                        .left(px(if compact { x - 70.0 } else { x - 104.0 }) + self.ui.dim_box_offset.x)
+                        .top(px(if compact { y - 13.0 } else { y - 30.0 }) + self.ui.dim_box_offset.y)
+                        .w(px(if compact { 150. } else { 209. }))
                         .occlude()
                         // (The input's own Esc would put the committed text back first.)
                         .capture_action(cx.listener({
@@ -6517,7 +6518,7 @@ impl PartStudioView {
                                 }
                             }
                         }))
-                        .child(
+                        .when(!compact, |b| b.child(
                             // `.dimension-dialog-drag { cursor: move }`: dragging it moves the box.
                             div()
                                 .id("dim-box-drag")
@@ -6543,17 +6544,17 @@ impl PartStudioView {
                                     this.ui.dim_box_offset += delta;
                                     cx.notify();
                                 })),
-                        )
+                        ))
                         .child(
                             h_flex()
-                                .h(px(34.))
-                                .pb(px(5.))
-                                .bg(rgb(0xffffff))
-                                .border_1()
-                                .border_t_0()
-                                .border_color(gpui_kit::rgb_static(0xcccccc))
-                                .shadow_md()
-                                .child(div().w(px(20.)).flex().justify_center().child(crate::ui::glyph("ui-chevron-right", 12., rgb(0xd7d7d7))))
+                                .h(px(if compact { 26. } else { 34. }))
+                                .when(!compact, |r| r.pb(px(5.)).bg(rgb(0xffffff)).border_1().border_t_0().border_color(gpui_kit::rgb_static(0xcccccc)).shadow_md())
+                                // A press in the wrapper beside the field only leaves the box (live sk28-fillet-four-corners s21).
+                                .when(compact, |r| r.child(div().w(px(20.)).h_full().on_mouse_down(MouseButton::Left, cx.listener(|this, _, window, cx| {
+                                    cx.stop_propagation();
+                                    this.leave_dim_box(window, cx);
+                                }))))
+                                .when(!compact, |r| r.child(div().w(px(20.)).flex().justify_center().child(crate::ui::glyph("ui-chevron-right", 12., rgb(0xd7d7d7)))))
                                 .child(div().relative().child(gpui_kit::base::input::input_frame(crate::quantity_field::invalid_field(
                                     div()
                                         .id("sk-dim-field")
@@ -6582,7 +6583,7 @@ impl PartStudioView {
                                         .child(Input::new(st).xsmall().appearance(false).text_size(px(13.33)).text_align(TextAlign::Right).h(px(24.))),
                                     dim_invalid,
                                 ))).children(completion))
-                                .child(
+                                .when(!compact, |r| r.child(
                                     div()
                                         .id("sk-dim-tol")
                                         .ml(px(5.))
@@ -6649,7 +6650,11 @@ impl PartStudioView {
                                             this.sketch_cancel(cx);
                                             window.focus(&this.focus, cx);
                                         })),
-                                ),
+                                ))
+                                .when(compact, |r| r.child(div().flex_1().h_full().on_mouse_down(MouseButton::Left, cx.listener(|this, _, window, cx| {
+                                    cx.stop_propagation();
+                                    this.leave_dim_box(window, cx);
+                                }))))
                         )
                         .into_any_element(),
                 );

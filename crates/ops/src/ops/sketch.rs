@@ -1328,7 +1328,7 @@ fn dimension_one(t: &mut SketchTarget, a: &Args, units: &UnitPrefs, vars: &std::
     // triangle's 30).
     let Some(text) = text else { return Ok((cid, true)) };
     let mut ed = editor(t);
-    ed.dim_edit = Some(sm::DimEdit { constraint: cid, text: text.clone(), created: true, at: None });
+    ed.dim_edit = Some(sm::DimEdit { constraint: cid, text: text.clone(), created: true, compact: false, at: None });
     match ed.apply_dimension(&mut t.data, cid, &text, units, vars) {
         Ok(()) => Ok((cid, true)),
         Err(m) if m == sm::SKETCH_NOT_SOLVED => Ok((cid, false)),

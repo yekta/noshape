@@ -380,6 +380,8 @@ pub struct DimEdit {
     /// Where the box opens instead of at the dimension's label (a new fillet's, up-left of its label; an Equal
     /// fillet's session box, at that fillet).
     pub at: Option<DVec2>,
+    /// A new fillet's box: live's bare 100 x 26 field in a 150 x 26 wrapper, `at` its centre (live2 skfillet-box-corners).
+    pub compact: bool,
 }
 
 /// One value box of an on-the-fly dimension (shown right after an entity
@@ -5164,15 +5166,23 @@ impl SketchEditor {
             self.open_value_box(data, d);
             if let Some(e) = self.dim_edit.as_mut() {
                 e.at = Some(at);
+                e.compact = true;
             }
         }
         self.fillet_session = Some(arc);
     }
 
-    /// A new fillet's box, where the preview's R label was: up-left of the arc's upper end (live sketch-tools-1123:
-    /// its centre 61 px left of and 30 px above an R5 top-right fillet's middle at 3.9 px/mm).
+    /// A new fillet's box: the centre of its 100 x 26 field, from the corner the fillet replaced, 24 px along the sketch's
+    /// x edge into the corner and 14 px out along its y edge (both in the plane), then 33.5 px left and 7 px up on screen
+    /// (live2 skfillet-box-corners: the four corners of a rectangle in Normal-to and iso, within 3 px).
     fn fillet_box_at(&self, sk: &Sketch, arc: EntityId) -> Option<DVec2> {
-        Some(arc_upper_end(sk, arc)? + DVec2::new(-47.0, 24.0) * self.world_per_px)
+        let Some(Curve2::Arc { center, radius, start_angle, end_angle }) = sk.curve(arc) else { return None };
+        let (u, w) = (DVec2::from_angle(start_angle), DVec2::from_angle(end_angle));
+        let corner = center + (u + w) * (radius / (1.0 + u.dot(w)).max(1e-9));
+        let along = DVec2::new((center.x - corner.x).signum() * 24.0, (corner.y - center.y).signum() * 14.0);
+        let at = corner + along * self.world_per_px;
+        let Some((o, ex, ey)) = self.screen_map else { return Some(at + DVec2::new(-33.5, 7.0) * self.world_per_px) };
+        Some(o + glam::DMat2::from_cols(ex, ey) * (self.plane_to_screen(at) + DVec2::new(-33.5, -7.0)))
     }
 
     /// An Equal fillet's box: its field's top-left 77 px left of and 6 px above the arc's middle on screen (live sk28-vbox,
@@ -5617,7 +5627,7 @@ impl SketchEditor {
     fn open_value_box(&mut self, data: &SketchData, cid: ConstraintId) {
         self.picks_placed.clear();
         let Some(text) = dimension_edit_text(data, cid, &UnitPrefs::default()) else { return };
-        self.dim_edit = Some(DimEdit { constraint: cid, text, created: true, at: None });
+        self.dim_edit = Some(DimEdit { constraint: cid, text, created: true, compact: false, at: None });
     }
 
     /// Trim tool: trim the curve under `p` (click, or each curve a drag crosses).
@@ -14943,7 +14953,7 @@ mod tests {
     #[test]
     fn esc_closes_the_dimension_box_then_the_tool() {
         let (mut ed, _) = editor(Tool::Dimension);
-        ed.dim_edit = Some(DimEdit { constraint: ConstraintId(1), text: "abc".into(), created: false, at: None });
+        ed.dim_edit = Some(DimEdit { constraint: ConstraintId(1), text: "abc".into(), created: false, compact: false, at: None });
         assert!(ed.cancel());
         assert!(ed.dim_edit.is_none() && ed.tool == Tool::Dimension, "the box closes, the tool stays");
         assert!(ed.cancel());
@@ -21335,18 +21345,24 @@ mod tests {
         assert_eq!((ed.tool, ed.selection.len()), (Tool::Select, 0));
     }
 
-    /// Live sketch-tools-1123 fillet.md: the committed fillet's radius box opens where its R label was, up-left of the
-    /// arc's upper end (a top-right corner's: the tangent point on the top edge); the label sits on the arc's centre
-    /// (live ev1211-fillet-radius-edit-undo-redo "filleted"), off the end (live2 glyph-tiles-1208).
+    /// Live2 skfillet-box-corners (Normal-to): a new fillet's box mirrors top to bottom but not left to right, its field's
+    /// centre 9.5 px left of a left corner and 57.5 px left of a right one, 7 px below a bottom corner and 21 px above a
+    /// top one; the R label sits on the arc's centre (live ev1211-fillet-radius-edit-undo-redo "filleted").
     #[test]
-    fn a_fillets_radius_box_opens_up_left_of_the_arc() {
+    fn a_fillets_radius_box_opens_left_of_its_corner_mirrored_top_to_bottom() {
+        let corners = [(v(0.01, 0.01), v(-9.5, -7.0)), (v(0.04, 0.01), v(-57.5, -7.0)), (v(0.04, 0.03), v(-57.5, 21.0)), (v(0.01, 0.03), v(-9.5, 21.0))];
+        for (corner, off) in corners {
+            let (mut ed, mut d) = rect_with(Tool::Fillet);
+            click(&mut ed, &mut d, corner);
+            assert!(ed.commit_corner(&mut d).changed);
+            let at = ed.dim_edit.as_ref().and_then(|e| e.at);
+            let want = corner + off * PX;
+            assert!(at.is_some_and(|a| (a - want).length() < 1e-6), "the box of {corner:?} at {at:?}, want {want:?}");
+        }
         let (mut ed, mut d) = rect_with(Tool::Fillet);
         click(&mut ed, &mut d, v(0.04, 0.03));
         assert!(ed.commit_corner(&mut d).changed);
         let cid = ed.dim_edit.as_ref().expect("the radius box").constraint;
-        let at = ed.dim_edit.as_ref().and_then(|e| e.at);
-        let want = v(0.035, 0.03) + v(-47.0, 24.0) * PX;
-        assert!(at.is_some_and(|a| (a - want).length() < 1e-6), "the box at {at:?}, want {want:?}");
         let label = d.dimension_labels.get(&cid.0).map(|l| v(l[0], l[1]));
         assert!(label.is_some_and(|a| (a - v(0.035, 0.025)).length() < 1e-6), "the label on the centre: {label:?}");
     }
@@ -21901,7 +21917,7 @@ mod tests {
             assert!(d.sketch.solve().is_solved());
             let cid = add_dimension(&mut d, ConstraintKind::Length { curve: top, value: 0.0 }, None, None).unwrap();
             assert!(!d.sketch.constraint(cid).unwrap().driving, "placed driven");
-            ed.dim_edit = Some(DimEdit { constraint: cid, text: "40 mm".into(), created: true, at: None });
+            ed.dim_edit = Some(DimEdit { constraint: cid, text: "40 mm".into(), created: true, compact: false, at: None });
             let shape: Vec<DVec2> = r.points.iter().map(|p| d.sketch.point(*p).unwrap()).collect();
             let res = ed.apply_dimension(&mut d, cid, typed, &UnitPrefs::default(), &noshape_units::EmptyScope);
             assert_eq!(res, Err(SKETCH_NOT_SOLVED.to_string()), "{typed}");
@@ -25430,7 +25446,7 @@ mod tests {
         assert!(ed.selection.is_empty() && ed.selected_constraints.is_empty());
         // Editing an existing dimension keeps the selection.
         ed.selected_constraints = vec![cid];
-        ed.dim_edit = Some(DimEdit { constraint: cid, text: "20 mm".into(), created: false, at: None });
+        ed.dim_edit = Some(DimEdit { constraint: cid, text: "20 mm".into(), created: false, compact: false, at: None });
         assert!(ed.cancel());
         assert_eq!(ed.selected_constraints, vec![cid]);
     }
