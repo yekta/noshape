@@ -1,11 +1,24 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-21 20:57 UTC. Read docs/DECISIONS.md
+Updated 2026-12-21 21:05 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 12-21 20:57 UTC (newest)
+### STATE 12-21 21:05 UTC (newest)
+- RESUME HERE (stack in worktree skasm-mac, branch agent/skasm-filr, oldest first):
+  1. 512b35e0 s203: in the land queue, being checked since 20:41. If it fails, fix forward there.
+  2. 4299038c Extend selection: scene 576, psui 1347 ok. Land it when 1 has landed.
+  3. 9fa78e23 = s162 (Offset pick) + s327 (Point rule): sketch + scene tests waiting for or on the Mac slot at 21:05 (log local
+     ~/tmp/skasm/hook.log ends in EXIT), psui not run. Split it: s162 can land with 2, the s327 rule is HELD.
+  land.sh sends the whole branch and folds an earlier job of the same worktree: don't run it before 1 has landed, nor with
+  the s327 rule on the branch.
+- HOOKPICK is NOT final (lead + live2): "rightmost wins when two Points come into reach in one jump". P2 was the rightmost
+  at s327, measured (below), but also the upper and the newer. hookpick-f (jumps from below, left, right; equal x with the
+  lower one newer) decides; if the winner changes with the direction, drop the rule and refit, T1's e5 case too.
+- USER-FLOW-4 step list (posted in the relay): s69 PERPENDICULAR vs our VERTICAL; s81, s94, s455 PARALLEL vs our HORIZONTAL
+  (both wait for LEVELPAR, which runs after hookpick-f; live2 also runs g/h shifted off the Origin: use those); s162 Offset
+  refused, fixed in 3; s173-s534 masked by it, to replay on a build with the fix.
 - QUEUED 512b35e0 (s203 again, worktree skasm-mac). 960df8d1 failed at 17:59 on scene's
   a_fillet_using_a_whole_leg_types_smaller (an open L, legs trimmed to 0.001 mm). Fix: a leg whose far end joins nothing
   keeps that end, and the corner point on both lines stays. T1s fillet_radius_change_moves_live_s_rectangle_lines (13/17
