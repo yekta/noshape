@@ -18,11 +18,12 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   Live (t1=t2): Trim cuts the cross line to (20,0)-(20,20); drags of the cross line (MIDPOINT on (20,0)) and corner (10,20) move nothing;
   arcs Revolve: region click (15,10) preselects JGC but selects NOTHING (ch []), Revolve 1 error (cause unknown; qa treats a mismatch as open question).
   q toggles the selection and the Line tool's construction state (psui told via lead).
-- NOW 12-21 02:1x (resume here). USER-FLOW-2 (lead 02:0x, for psui+skasm+core via relay, one line to the lead listing surprising steps):
-  l24/c389/gen.py (USER-FLOW-1's format, c384 helpers + c331 st.js), seeds hm1221-userflow2--t1/t2, debugging t1 alone (q1.txt, unit
-  l24-pp-c389a); dialog fields from c389/probe.py. Steps: #depth var, Front profile + centreline + Horizontal + Sketch fillet R3 + #depth dim,
-  Revolve, Hole (Counterbore) at a flange-top sketch point, Circular Feature pattern 6, Chamfer 1, underside Use + cut 3, Feature mirror on Right,
-  #depth 30 in the Variable table. Then t1+t2 (q.txt), put.py, land, relay, lead.
+- NOW 12-21 04:5x (resume here): queue empty after USER-FLOW-2; wait for the lead's next item. Delete the c389 take dumps once e9b9a91e lands
+  (rt/out, ev/shots, rt/*.log named hm1221-userflow2*, by exact list).
+- DONE 12-21 04:4x: USER-FLOW-2 queued e9b9a91e (hm1221-userflow2--t1/t2, 316 steps, t1 = t2; gen l24/c389/gen.py; relay 04:4x; behaviours.md
+  'USER-FLOW-2'). Surprises: q also turns Construction mode on (Escape keeps it, an empty click turns it off); the Hole row is named by its
+  sizes; Feature mirror of the underside cut errors without Reapply features ('Could not create all instances as entered', 3/3), so the
+  take ticks Reapply (lead: ours must mirror correctly without it; core checks). Cleanup 12-21: scratch 11 -> 4.2 GB (l24/del-1221*.txt).
 - DONE 12-21 02:0x: FILLET-BOX-CLICK queued 355c5fc1 (hm1221-skfillet-boxclick--t1/t2, t1 = t2; psui has rest_ms in ui_script.rs). A corner click marks it pending; Enter (or an empty click)
   fillets + opens the value box (focused, '5 mm' selected); a click with the box open closes it and takes what is lit (corner → pending; line /
   empty → nothing), same at 0/50/150/350 ms rest. Runner 2026-12-21.1: canvas click `rest_ms` + `jump` (ids_before_press / ids_after_down).
