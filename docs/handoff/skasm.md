@@ -5,23 +5,23 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 
 ## NOW
 
-### STATE 12-21 23:24 UTC (newest)
+### STATE 12-21 23:37 UTC (newest)
 - LANDED: s203 (c51ff81ebb), Extend selection + s162 (9740bcb5).
-- READY in skasm-mac (branch agent/skasm-levelpar, on main 8f313a969c), land all three together once part-studio-ui is green:
-  1. 6ee3589278 HOOKPICK: the lone Point with the greatest sketch x, then y (sketch_mode.rs live_point_pick; turned T1s).
-  2. 78df89dd2e LEVELPAR: note_passed_lines + parallel_to_passed_line (lit and crossed since Line started, drawn right to
-     left / down, newest wins); midpoint start PERPENDICULAR unless plumb over the Origin (inference.rs square_near).
-  3. 7ff5941c09 s178: a loop's offset distance scales nothing.
-  Sketch + scene pass on all three. psui on 1 + 2: 1081 passed (lvl-psB.log), the other 267 running on ymini (lvl-psA.log);
-  offset/dimension tests of 3 on ymini2 (off-ps.log). Logs in ~/tmp/skasm, each ends in EXIT.
+- QUEUED 23:28 as 73eb763e from worktree skasm-mac (branch agent/skasm-levelpar), precheck passed; three commits. FIRST STEP
+  after a resume: see whether it landed; if it failed, fix forward there and land again (same worktree name).
+  1. HOOKPICK: the lone Point with the greatest sketch x, then y (sketch_mode.rs live_point_pick; turned T1s). Final: live agrees
+     at 0, 90 and 180 deg and the reach box stays in screen pixels (lead, live2): nothing to change.
+  2. LEVELPAR: note_passed_lines + parallel_to_passed_line (lit and crossed since Line started, drawn right to left / down,
+     newest wins); midpoint start PERPENDICULAR unless plumb over the Origin (inference.rs square_near).
+  3. s178: a loop's offset distance scales nothing (solver.rs scale_for_edit).
+  Tests: sketch + scene pass on all three; part-studio-ui 1348 passed on 1 + 2, its 82 offset/dimension tests on 3.
 - USER-FLOW-4 t1 (rp174, built before 2 and 3): next after s162 is s178, then all of s192-s534 follows from it (fillet
   corners). Live's split of the change over the loop isn't fitted: asked OFFLOOP. psui can't read look diffs before that.
   ~/tmp/skasm/stepdiffs2.py = stepdiffs without constraint lists, constraint deltas printed where they change.
 - vibe2: rp174 still has hm1219-hooksnap--t1 + t2 to run (marker RP174; s327 is the check of HOOKPICK), then rp175 (13 older
   takes, marker RP175): see which listed diffs are left.
 - Asked of live2 (REQUESTS.md): PTCIRCLE-ZOOM (s120/s126), SPLHANDLE-PLUMB (splhandle s103), PTCIRCLE-LEVEL (sktools2-point
-  s153), OFFLOOP (uf4 s178), DRAGCLICK, LEVELPAR-2 (two right-to-left lines; how near the Origin's plumb). HOOKPICK's reach box
-  in turned views is running (a fix forward if it turns with the sketch).
+  s153), OFFLOOP (uf4 s178), DRAGCLICK, LEVELPAR-2 (two right-to-left lines; how near the Origin's plumb).
 - DRAGCLICK: after a spline handle drag with something selected the next empty click keeps the selection (12 of 12 in live:
   splhandle s136, s182, s208, s234, s260; sktools2-spline s162), ours clears it. Other drags unknown: don't generalise yet.
 - LISTED, not fitted: splhandle s125, s171, s197, s223, s249 (live bends the spline on a handle drag with a selection, ours moves
