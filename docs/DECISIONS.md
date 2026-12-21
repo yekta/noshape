@@ -521,3 +521,8 @@ In USER-FLOW-3, live builds a 2.5 mm Shell on the split face (s444-453), through
 live2 sent /featurescript one call per edge and retried after a 503; the account was blocked on that endpoint for about 24 h (until about 12-22 21:10 UTC).
 - One script per question that reads every edge or face it needs, not one call per entity. Say in the relay how many calls a job needs when it is more than about 20.
 - On the first 429 or 503: stop, note any Retry-After, report it. No retry loop, and no moving the same calls to the second account (it is for release captures only).
+
+## Mac slots: overflow goes to the other Mac (lead, 12-21)
+ymini2's slot was 3 deep at load 21 while ymini stood idle (vibex9, the old overflow host, is gone).
+- core, skasm and bool build and test on ymini2; when its slot queue is 2 or more deep and ymini's is empty, use `NOSHAPE_RB_HOST=ymini` for that run. psui does the same the other way round.
+- Timing under the tlock keeps its host: compare only numbers from the same Mac.
