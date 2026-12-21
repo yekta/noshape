@@ -295,6 +295,20 @@ fn rows() -> Vec<Row> {
             left.sort();
             expect((after_click, lines(cx, &view), left.len()), (4, 2, 2), "lines after the click, after the drag")
         } },
+        Row { id: "extend / a line's end hovered lights the line", live: "live2 hm1221-userflow4 s136: 2 px from the end, the whole line and the end's disc", gap: false, check: |cx| {
+            let (window, view) = sketch_with(cx, "st-extend-end", Tool::Line);
+            click(cx, window, &view, (300., 300.));
+            click(cx, window, &view, (400., 300.));
+            keys(cx, window, &["escape"]);
+            cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Extend, w, cx))).unwrap();
+            pointer(cx, window, &view, (399., 300.));
+            let hovered = cx.update(|cx| {
+                let v = view.read(cx);
+                let sk = v.sketch_data(cx).unwrap().sketch.clone();
+                v.sketch.as_ref().unwrap().hover.and_then(|e| sk.kind(e))
+            });
+            expect(hovered, Some(noshape_sketch::EntityKind::Line), "hovered at the line's end")
+        } },
         // (live2's "extendHover" light blue was the sketch's X axis under its line: behaviours "psui (2992)".)
         Row { id: "extend / hover draws no extension", live: "behaviours 'psui (2992)': the line and its end lit orange, nothing past it; the clicks: the curve, then the boundary", gap: false, check: |cx| {
             let (window, view) = sketch_with(cx, "st-extend-hover", Tool::Line);

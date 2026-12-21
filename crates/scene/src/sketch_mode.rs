@@ -1459,8 +1459,9 @@ const ACQUIRED_KEEP_PX: f64 = 6.0;
 const ACQUIRED_REACH_PX: f64 = 215.0;
 /// The dashed guide from an acquired point (live sketch-tools-1123: (226,188,44), 4 on / 4 off).
 const INFERRED_DASH_COLOR: [u8; 4] = [0xe2, 0xbc, 0x2c, 255];
-/// A rubber band whose direction is inferred horizontal or vertical: drawn as yellow dashes (live sketch/51,
-/// sketch-tools-1123: (254,203,51), 4 on / 4 off).
+/// A rubber band whose direction is inferred horizontal or vertical: drawn as yellow dashes, 4 on / 4 off (live
+/// sketch-tools-1123 arcs, a 3 point arc's chord: (254,203,51)); a Line's in the guide's [`INFERRED_DASH_COLOR`] (live
+/// sketch/52, live2 hm1221-userflow4 s21, s24, s51, s80, s93).
 const DIRECTION_DASH_COLOR: [u8; 4] = [0xfe, 0xcb, 0x33, 255];
 
 /// The inference sets the direction of the line being drawn (not a point to
@@ -10389,14 +10390,16 @@ impl SketchEditor {
             }
             // (Not on a point or curve the snap lands on before the first click: the lit point and the snap square, or
             // the lit curve, show alone, live sketch/54, qa walk 1 w4-vertex, w4-mid; qa FEEL-LINE-SNAP-MODEL-LOOK;
-            // skasm/hm-sk-1122 c4a, c4d.)
+            // skasm/hm-sk-1122 c4a, c4d. Line, Circle and the corner rectangle show none before it anywhere: live
+            // sketch/04, /08, /50, live2 hm1221-userflow4 s77, s89, s102, s401.)
+            let waits_plain = matches!(self.tool, Tool::Line | Tool::Circle | Tool::CornerRect) && !self.mid_draw();
             let on_point = self.clicks.is_empty() && self.inference.as_ref().is_some_and(|i| matches!(i.kind, InferenceKind::Endpoint | InferenceKind::Midpoint | InferenceKind::Center | InferenceKind::Quadrant | InferenceKind::OnCurve));
             // (Tangent arc: none before its start end is picked, live sk23 ta-3.)
             let no_start = self.tool == Tool::TangentArc && self.chain_end.is_none();
             // (Nor at a circle's rim, or a 3 point arc's or circle's third point: live sketch/09, live2 hm1219-sktools3 arc3
             // ptr-mid-up, circ3 ptr-c-up.)
             let on_rim = (self.tool == Tool::Circle && !self.clicks.is_empty()) || (matches!(self.tool, Tool::Arc3 | Tool::ThreePointCircle) && self.clicks.len() == 2);
-            if self.tool.draws() && !on_point && !no_start && !self.end_on_lit_target() && !on_rim {
+            if self.tool.draws() && !waits_plain && !on_point && !no_start && !self.end_on_lit_target() && !on_rim {
                 points.points.push(PointSprite { position: w(c), color: preview_color, pick_id: 0, size: 6.0, style: on_top, _pad: 0 });
             }
         }
@@ -10931,7 +10934,9 @@ impl SketchEditor {
             lines.push_polyline(&pts3, SNAP_SQUARE_COLOR, 0, 1.0, on_top);
         };
         let point_like = |k: InferenceKind| matches!(k, InferenceKind::Endpoint | InferenceKind::Center | InferenceKind::Midpoint | InferenceKind::Quadrant);
-        let snapped = self.inference.as_ref().filter(|i| point_like(i.kind)).map(|i| i.position);
+        // (Tangent arc: none before its start is picked, the end's disc shows alone: live2 hm1221-userflow4 s36.)
+        let no_start = self.tool == Tool::TangentArc && self.chain_end.is_none();
+        let snapped = self.inference.as_ref().filter(|i| point_like(i.kind) && !no_start).map(|i| i.position);
         if let Some(q) = snapped {
             snap_square(q);
         }
@@ -11026,7 +11031,8 @@ impl SketchEditor {
             lines.push_polyline(&pts3, color, 0, width, style);
         }
         if let Some((a, c)) = inferred_dash {
-            lines.push_polyline(&[w(a), w(c)], DIRECTION_DASH_COLOR, 0, 1.0, on_top | LineSegment::INFERRED);
+            let color = if self.tool == Tool::Line { INFERRED_DASH_COLOR } else { DIRECTION_DASH_COLOR };
+            lines.push_polyline(&[w(a), w(c)], color, 0, 1.0, on_top | LineSegment::INFERRED);
         }
         // Dash-dot laid out along the whole curve here: the line shader's
         // pattern restarts on every segment, so a circle's short segments
@@ -21995,14 +22001,29 @@ mod tests {
         assert!(aligned(&ed), "{:?}", ed.inference);
     }
 
+    /// Live2 hm1221-userflow4 s36: Tangent arc over a line's end before its first click shows no snap square; Line does.
+    #[test]
+    fn tangent_arc_shows_no_snap_square_before_its_start() {
+        for (tool, square) in [(Tool::TangentArc, false), (Tool::Line, true)] {
+            let (mut ed, mut d) = editor(tool);
+            d.sketch.add_line(v(0.0, 0.01), v(0.02, 0.01));
+            ed.pointer_move(&mut d, v(0.03, 0.02), false, false);
+            ed.pointer_move(&mut d, v(0.02, 0.01), false, false);
+            assert_eq!(ed.inference.as_ref().map(|i| i.kind), Some(InferenceKind::Endpoint), "{tool:?}");
+            let (lines, _) = ed.overlay(&d, &UnitPrefs::default());
+            assert_eq!(lines.segments.iter().any(|s| s.color == SNAP_SQUARE_COLOR), square, "{tool:?}");
+        }
+    }
+
     /// Live errors-1118: a dimension the Dimension tool added driven (it over-defines a dimensioned rectangle) takes a
     /// typed value as a driving dimension, the redundant 40 as the conflicting 50: kept, the sketch not solved, its
     /// shape as it was, both it and the opposite 40 red. Enter on the untouched box (no value typed) leaves it driven (live qa4 r5 s5).
     /// Live shortcuts-sk-1118: a draw tool started from its key with the pointer resting draws nothing at the pointer
-    /// until it moves (ours drew the tool's blue dot there).
+    /// until it moves (ours drew the tool's blue dot there); Line, Circle and the corner rectangle nothing till their first
+    /// click (live2 hm1221-userflow4 s77, s102; live sketch/04).
     #[test]
     fn a_draw_tool_from_its_key_draws_nothing_until_the_pointer_moves() {
-        for tool in [Tool::Circle, Tool::CenterRect, Tool::CornerRect, Tool::Line, Tool::Arc3, Tool::Point] {
+        for (tool, dot) in [(Tool::Circle, false), (Tool::CenterRect, true), (Tool::CornerRect, false), (Tool::Line, false), (Tool::Arc3, true), (Tool::Point, true)] {
             let (mut ed, mut d) = editor(Tool::Select);
             let units = UnitPrefs::default();
             let _ = ed.pointer_move(&mut d, v(0.01, 0.01), false, false);
@@ -22012,7 +22033,7 @@ mod tests {
             let _ = ed.pointer_move(&mut d, v(0.01, 0.01), false, false);
             assert!(ed.overlay(&d, &units).1.points.is_empty(), "{tool:?}: a move to the same spot isn't a move");
             let _ = ed.pointer_move(&mut d, v(0.011, 0.01), false, false);
-            assert!(!ed.overlay(&d, &units).1.points.is_empty(), "{tool:?}: drawn once the pointer moves");
+            assert_eq!(!ed.overlay(&d, &units).1.points.is_empty(), dot, "{tool:?}: once the pointer moves");
         }
     }
 
@@ -24277,7 +24298,7 @@ mod tests {
 
     /// qa FEEL-LINE-SNAP-MODEL-LOOK (live qa walk 1 w4-vertex, w4-mid): the Line tool before its first click on a model
     /// vertex lying on the sketch's horizontal axis shows × and —, and no blue point at the pointer (the lit vertex and
-    /// the snap square alone); off the axes × alone. Away from any snap the point shows.
+    /// the snap square alone); off the axes × alone. Away from any snap a 3 point arc's shows.
     #[test]
     fn a_model_vertex_snapped_to_before_the_first_click_shows_no_cursor_point() {
         let vertex = noshape_model::reference::Reference::SketchEntity { sketch: FeatureId(9), entity: 3 };
@@ -24290,7 +24311,7 @@ mod tests {
             assert_eq!(ed.snap_icons(), icons, "at {at:?}");
             assert_eq!(cursor_points(&ed, &d), 0, "no point at the pointer on the vertex at {at:?}");
         }
-        let (mut ed, mut d) = editor(Tool::Line);
+        let (mut ed, mut d) = editor(Tool::Arc3);
         ed.pointer_move(&mut d, v(0.03, 0.017), false, false);
         assert_eq!(cursor_points(&ed, &d), 1, "the point at the pointer, no snap");
     }
@@ -28633,13 +28654,14 @@ mod tests {
 
     /// Live sketch-tools-1123 INDEX "Common rules", fillet.md, use-convert.md, text.md, slot.md: a light-blue dot follows
     /// the pointer while a drawing tool waits for its first click (Text too); none with Slot, Offset, Fillet, Chamfer,
-    /// Use, or a Tangent arc with no end to start from.
+    /// Use, or a Tangent arc with no end to start from, nor with Line, Circle and the corner rectangle (live sketch/04, /08,
+    /// /50, live2 hm1221-userflow4 s77, s102).
     #[test]
     fn a_pointer_dot_waits_for_a_drawing_tools_first_click() {
         let units = UnitPrefs::default();
         let p = v(0.03, 0.017);
-        let dotted = [Tool::Line, Tool::Arc3, Tool::CenterArc, Tool::Circle, Tool::Spline, Tool::Polygon, Tool::Ellipse, Tool::Conic, Tool::Text, Tool::CornerRect];
-        let plain = [Tool::Slot, Tool::Offset, Tool::Fillet, Tool::Chamfer, Tool::Use, Tool::TangentArc];
+        let dotted = [Tool::Arc3, Tool::CenterArc, Tool::Spline, Tool::Polygon, Tool::Ellipse, Tool::Conic, Tool::Text];
+        let plain = [Tool::Line, Tool::Circle, Tool::CornerRect, Tool::Slot, Tool::Offset, Tool::Fillet, Tool::Chamfer, Tool::Use, Tool::TangentArc];
         for (tool, want) in dotted.iter().map(|t| (*t, 1)).chain(plain.iter().map(|t| (*t, 0))) {
             let (mut ed, mut d) = editor(tool);
             ed.pointer_move(&mut d, p, false, false);
@@ -28696,8 +28718,8 @@ mod tests {
         assert!(on_circle, "{:?}", d.sketch.constraints().map(|c| c.kind.clone()).collect::<Vec<_>>());
     }
 
-    /// Live sketch-tools-1123 INDEX "Common rules", arcs.md: a Line's rubber band or a 3 point arc's chord inferred
-    /// horizontal turns into yellow (254,203,51) dashes; the guide from an acquired point stays (226,188,44).
+    /// Live sketch-tools-1123 INDEX "Common rules", arcs.md: a 3 point arc's chord inferred horizontal turns into
+    /// yellow (254,203,51) dashes, a Line's rubber band into the guide's (226,188,44) (live2 hm1221-userflow4 s21).
     #[test]
     fn an_inferred_horizontal_rubber_band_is_yellow_dashes() {
         let units = UnitPrefs::default();
@@ -28709,7 +28731,7 @@ mod tests {
             click(&mut ed, &mut d, v(0.0, 0.0));
             ed.pointer_move(&mut d, v(0.03, 0.2 * PX), false, false);
             let dashed = dashed(&ed, &d);
-            assert!(!dashed.is_empty() && dashed.iter().all(|c| *c == [0xfe, 0xcb, 0x33, 255]), "{tool:?}: {dashed:?} ({:?})", ed.inference.as_ref().map(|i| i.kind));
+            assert!(!dashed.is_empty() && dashed.iter().all(|c| *c == if tool == Tool::Line { INFERRED_DASH_COLOR } else { [0xfe, 0xcb, 0x33, 255] }), "{tool:?}: {dashed:?} ({:?})", ed.inference.as_ref().map(|i| i.kind));
         }
         // (The aligned rectangle's edge keeps them while the pointer rests on its end: live2 hm1219-sktools3-arect click2-b.)
         let (mut ed, mut d) = editor(Tool::AlignedRect);

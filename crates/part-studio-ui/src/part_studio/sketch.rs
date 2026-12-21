@@ -1421,6 +1421,19 @@ impl PartStudioView {
         if ed.tool == Tool::Trim {
             return self.trim_pick_at(p, cx).and_then(pick_of).or_else(|| id.filter(|i| own(*i).is_none()));
         }
+        // Extend before its pick lights the curve at its end too, as its click takes it (live2 hm1221-userflow4 s136, both
+        // takes: 2 px from the end the line and the end's disc).
+        if ed.tool == Tool::Extend
+            && ed.extend_from.is_none()
+            && let (Some(q), Some(data)) = (self.sketch_reach_pick(p, cx).or_else(|| id.and_then(own)), self.sketch_data(cx))
+            && data.sketch.point(q).is_some()
+        {
+            let sk = &data.sketch;
+            let ends_there = |c: &noshape_sketch::EntityId| sk.endpoints(*c).is_some_and(|(a, b)| a == q || b == q);
+            let off = |c: &noshape_sketch::EntityId| sk.distance_to(*c, p).unwrap_or(f64::MAX);
+            let curve = sk.users_of_point(q).into_iter().filter(ends_there).min_by(|x, y| off(x).total_cmp(&off(y)));
+            return curve.and_then(pick_of).or(id);
+        }
         // Intersection takes the model behind the sketch's own curves and regions (live2 hm1219-sktools3-intersect s54:
         // 3 px off the line the front face just gave, the face again, a second copy).
         if ed.tool == Tool::Intersection {
