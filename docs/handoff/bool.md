@@ -2,26 +2,24 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-21 01:47 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-21 01:57 UTC.
 
-## RESUME HERE (12-21 01:47 UTC)
-- LANDING (lead order): (1) hang5 = shell-hang fix + Split 1 speed, unit bool-land-hang5 (/root/bool-scratch/
-  land-hang5.out; clippy precheck at 00:33). Gate rc 1 was gate noise: the 2 "new" OCCT-alone shell differences
-  (8b2df1c30cfd75db 6e-9, b5fdaf97d2a64ae4 1e-7 relative volume) have ours byte-identical to main; main's OCCT-alone
-  shell run hit gate-host's 3600 s timeout after 59 of 211 cases, so main never compared them. (Tooling follow-up:
-  compare shells' volumes rounded, and a longer timeout.) (2) THEN queue bool-twot (61f9228eea on hang5): Shell builds
-  walls whose offsets touch exactly (lead 12-20 23:2x top item, USER-FLOW-1: 80x50x20, Ø10 at (70,40), R5 verticals,
-  top removed, 2.5 mm: was "Could not shell part with selections."). Dropped the offsets_touch_gap refusal; exact
-  touches go to slabs: 22123.8936 = closed form, 26 f, valid, 441 ms. T1s shell_walls_whose_offsets_touch_build (2.5)
-  / _just_cross_build (2.6), closed form in user_flow_shell_volume. kernel_robustness shell_bracket_matches_onshape:
-  case 1 at 2.5 now Ok (closed form 16993.895; live fails the bracket there); chamfered cases' 2.5 dropped. kernel
-  shell:: 60 ok, kernel_robustness shell_ ok (after_chamfer_patch = known kern T2), g++-13 rc 0. No shell corpus or
-  live fuzz case hit the refusal. Report to the lead when queued.
-- Knurl memory LANDED? (queued 62fca747, /root/bool-scratch/land-knurlmem.out): gate-host KNURL_NEED_GB kall 36 (left
-  out under 48 GB), the others 8 GB (2.0 GB peak). Next gates run k10-25, k10-25-12, k25-15 on vibe2.
-- LIVE ASKED (REQUESTS.md): USERFLOW-SHELL-2T (live's faces/volume at 2.4/2.5/2.6 on USER-FLOW-1's block; ours 2.5:
-  26 f) and SHELLFUZZ-AE90-3412 (face tables). The take hm1220-userflow1 shows live built 2.5 (dialog ok 9 s) but
-  has no volume.
+## RESUME HERE (12-21 01:57 UTC)
+- FIRST: 2t fix LANDED 88d56b8248 (hang5 1dd31e04f7 too) but at exactly 2.5 it is NOT live's: live2 USERFLOW-SHELL-2T
+  (live/bool/shell-fuzz-live/userflow-2t-faces.txt): live 2.5 = 20 faces 22311.670, ONE 270 deg r7.5 hole-offset face
+  tangent to the x 77.5 / y 47.5 walls (separate faces, no seam) and the corner pocket beyond the tangent lines SOLID
+  (3 r2.5 inner corners, floor 3182.190). Ours 26 f 22123.894 (pocket hollow). 2.4 (22 f 21306.817) and 2.6 (25 f
+  22919.197) equal ours exactly. Asked the lead; likely fix forward: at an exact touch keep the region cut off
+  between the tangent lines solid; then T1 shell_walls_whose_offsets_touch_build asserts 22311.670 (closed form
+  78000 - 17.5 x (75x45 - 3 x 2.5^2 (1 - pi/4) - 3/4 pi 7.5^2 - 7.5^2)) and 20 faces. Corpus diff BEFORE queuing.
+- ae90ae: live2 SHELLFUZZ-AE90-3412: live's Hollow (no face removed) 2577.353 vs ours 2576.668: the same 0.685 gap,
+  so it is in the CLOSED shell (an inner offset face), not the opening: compare live/bool/shell-fuzz-live/
+  ae90-faces.txt face by face with ours (bool-lip xclosed_probe). 34128ac8: live's extra face = a second piece KGiC
+  (0.143 mm2) of the y<0 slant offset, or KGWB (0.080) of the rim lip (3412-faces.txt vs /root/bool-scratch/x34-ours.txt).
+- Speed step in flight: .pd.sh in bool-speed2 building on vibex9 (/root/bool-scratch/pd.out; dumps the knife's
+  classify calls >= 20 ms into vibex9 ~/tmp/bool/pf/cd as cN.brep + cN.txt (point, ms)). Not finished at 01:57.
+- LANDED: knurl memory (62fca747; next gates run 3 knurls on vibe2), hang5, 2t, stage 1. Remove worktrees bool-hang5,
+  bool-twot, bool-knurlmem and their vibe2/vibex9 copies.
 - RULE (lead 12-21 00:5x): before queuing any Shell/Boolean change, run the 211-case shell corpus with the change and
   its parent (sorted, all but time) + confirm live-refused cases still refuse; never after. (ff388bfa: done after,
   identical in all 211, 84 refusals both.)
