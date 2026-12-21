@@ -1,19 +1,21 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-21 03:40 UTC. Read docs/DECISIONS.md
+Updated 2026-12-21 13:10 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 12-21 09:12 UTC (newest)
+### STATE 12-21 13:10 UTC (newest)
 - NEXT: USER-FLOW-4 (live2 recording it, a sketch-heavy session): take its diffs first when it lands.
-- QUEUED 8c710cc2 (s1822; backup branch parked/skasm-s1822, delete it once landed): scene sketch_mode.rs
-  held_square_snap: the point lit before the move (self.inference, Origin too) holds while its HELD_POINT_SQUARE_PX 8.5
-  pick square holds the pointer's pixel, 6 px reach to the pointer's left, never the circle's own centre; skips
-  live_point_pick then. square_point_snap is not taken with the pointer < 3.75 px from a lit curve (c5 w10). T1
-  a_lit_point_holds_in_its_wider_square_over_the_origin_under_the_pointer: c5 fit + close zoom, 21 walk steps + 13 clicks
-  each at live's pixels and pixel phase. sketch_mode:: 541/541; the full scene + part-studio-ui run was stopped (the
-  queue runs them). If it fails: fix forward from parked/skasm-s1822 in a new worktree.
+- USER-FLOW-3 t1 (rp164, main e28b943, vibex9): 146/481. Sketch s1-41 (spline through 4 points + tangent arc) match.
+  First diff s111 (sketch on Plane 1 took Top: cplane's stale 100 mm default size); nearly all later diffs cascade
+  from it (Loft error, Split faces, hidden rows). psui landed the fix (d4e14e86c1) and run.py's env-limit fix
+  (fd2ace2364); my duplicates were dropped. Recount needs a Linux build with d4e14e86c1 (asked the lead: vibe2 build vs
+  waiting for vibex9 / green). Worktree skasm-uf3 = origin/main (nothing local). Diff lister: ~/tmp/skasm/stepdiffs.py
+  <run.py> <live.json> <ours.json> (first diff per step).
+- vibex9 down since ~11:50 (lead: builds + crate tests on ymini2 from skasm-mac, replays on vibe2 via slot, one app).
+  Its ~/agents/skasm-uf3 (13 GB target) needs removing when it's back.
+- LANDED 7cc0ab61c3 (s1822): held_square_snap, the lit point's 8.5 px square; parked/skasm-s1822 deleted.
 - LANDED c151a43965: PTCIRC (Point tool aligns with the points it placed, 30/36 live clicks), s52, s85. qa: USER-FLOW-2
   299/317 on green 1f5aabf8dc, no sketch diffs left (rest psui's; Mirror 1 a ruled known diff). skasm-ptref and its
   copies (vibex9, vibe2, skasm-keep/noshape-pt) removed.
