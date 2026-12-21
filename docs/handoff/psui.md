@@ -33,7 +33,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-21 05:40 UTC
+## STATE 2026-12-21 05:32 UTC
 Landed tonight: 58a784dd96 + 9f3f8ea343 (dialog corner click takes the lit edge; toolbar hover rests as live),
 ea542d9871 (FILLET-BOX-CLICK: box closes, click takes what is lit; ui_script rest_ms), 65f60fb3d1 (Transform handles
 hover blue / held dark blue / others ghost #dee1e3, live2 hm1220-sk3r-xhov).
