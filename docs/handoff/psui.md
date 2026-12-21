@@ -39,7 +39,7 @@ Esc/Enter after a dropdown pick checked: 25/30 selkey takes match (uf1/selkeys.t
 QUEUED 4c50298c (worktree psui-uf1, log /root/psui-scratch/land-s4.log) S4: viewport Drag::Tool no ToolDrag within 50 ms
 (tool_press_still), sketch.rs ToolUp holds the hover after a geometry drop. After it lands: replay hovcomb354-a with
 shots (rp3s.sh) and compare S4 held-start / released-back (live: held-start only the endpoint dot, released-back = base).
-IN PROGRESS worktree psui-sfr (uncommitted), SKFILLET-REACH (take hm1220-skfillet-reach t1, queued 4bf1aadcfe; scratch
+QUEUED 4521469f (worktree psui-sfr), SKFILLET-REACH (take hm1220-skfillet-reach t1, queued 4bf1aadcfe; scratch
 /root/psui-scratch/sfr: hovcmp.py live-t1.json ours-t1.stderr = per-probe lit/unlit). Replay on 7aad403a: 192/238;
 only diffs: lines lit 5-8 px out (7 probes), clicks s192 (corner lit, box open: ours nothing) and s210 (nothing lit,
 ours fillets via nearest_point 10 px). Fix so far: sketch.rs in_sketch_reach treats Tool::Fillet as Select (5.5 square
@@ -52,11 +52,12 @@ USER-FLOW-1 t1 on 7aad403a: 198/231 (uf1/ours2.json, .stderr; compare: copy run_
 run_dbg_psui.py, PAIRDIFF=1 --compare-only --out uf1/cmp2, delete after). Left: (1) Fillet in BOTTOM view s116-131
 (live stays in Bottom: Shift+7 swallowed by the dropdown): edge clicks at [0,0,10] etc. (vertical edges end-on at block
 corners); live adds an item per click (4), ours alternates 0/1/0/1 items; our hover there is a bottom-cap edge
-(Side n x CapStart). Cause found: any bottom-edge rule repeats an edge over 4 corners (toggle), live took 4 distinct = the
-uprights seen end on. FIX IN worktree psui-fbv (uncommitted): behaviors.rs edge_for_refused_corner adds end-on edges
-(far end in the corner's pixel) as candidates and ranks them first; test feel_tests::
-a_refused_corner_in_bottom_view_gives_its_upright_seen_end_on; run /root/psui-scratch/t-fbv.log (filters corner,
-hover_matrix). Then commit + land, and replay userflow1 t1 on a psui-sk build with sfr + fbv. (2) Shell 2.5 = bool.
+(Side n x CapStart). WRONG LEAD, REVERTED: end-on upright at the corner (feel_tests::an_edge_seen_end_on_gives_way_at_its_corner, live2
+ev1214-probe-ue470-bottom-corner: Bottom view + Fillet, a corner takes an edge across the screen, never the upright).
+Live's 4 distinct items = which bottom edge each corner pixel gives (sub-pixel side). Open: ours s116 click on a hovered
+bottom-cap edge (Side 7 x CapStart) left 0 items (error), s118 1, s120 0, s123 1: find why a click on a lit edge adds
+nothing / removes the last one (GPUI test: block with a through-all hole, Bottom view, Fillet, click corners).
+psui-fbv: clean, remove it (worktree remove + hosts) unless reused. (2) Shell 2.5 = bool.
 (3) s178 Slot label dblclick at fixed px (1209,451): likely downstream of (1)/(2) (model differs), recheck after.
 psui-sfr: after t-sfr.log is green, try dropping corner_click's box-takes-the-click rule (lead 00:4x), then build
 psui-sk (sfr + fbv) and replay sk28-fillet-four-corners, hm1220-skfillet-reach t1, userflow1 t1 and the other fillet
