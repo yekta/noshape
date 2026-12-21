@@ -7,40 +7,38 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-21 15:1x UTC)
+## RESUME HERE (12-21 19:3x UTC)
 Waiter: `bash /root/qa-scratch/bin/wait4.sh` (run_in_background, timeout 7200000; decode per Tools; re-arm after each fire; TaskStop
 before re-arming after a unit-list edit). Counters: 1-4 SPD30REL/mac alerts/cut-auto compat/qa cut (qa-alerts), then NU units, NU+5
 loop.log, NU+6 UIPDEPQ, NU+7 NETSTORE count (new compat run), NU+8 /root/green/SHA (new green), NU+9 abmac-holds. Every result and
 PENDING line: /root/qa-scratch/scores-1212.txt. agent_status right before every message_agent; >200k -> PENDING line / lead relay.
-- **17:00 CUT 12-21 (vibex9 DOWN since ~11:50; no watcher, no new /root/green)**. Lead rulings: a candidate = scheduled CI run green on
-  all 3 OSes with EVERY test job on one sha (bin/tested-sha.sh now checks all jobs; CI fix 3ac862af from 15:17) + landed via queue.
-  Candidate: **7cc0ab61** (CI 50800415966, all 15 jobs) IF its compat check (vibe2, started 14:05, full corpus) gives OKERR 0/194 vs
-  0.4.106 by 15:45, else **25db42c3** (CI 50744575588; OKERR 0/194 vs 0.4.106, NETSTORE 7/7, MACDIFF 0/190 via bin/maccand.sh 14:17).
-  7cc0ab61: MACDIFF 0/190 (vibex9 11:21) counts; NETSTORE 7/7. Unit **qa-cutab** (bin/cutab.sh, log compat/cutab-1221.log) writes
-  compat/cut-pin at 15:45 (or when the check is done) and pre-runs the Mac A/Bs (abmac.sh on ymini2, now under tlock.py; CONFIRM rows
-  from speedtab + cli-suppress-segv) into compat/abmac-rest-<sha8>.txt, which cut-verdict reuses. Hold only >= 20 % AND >= 0.1 s.
-  16:50 timer runs cut-verdict on the pin (compat/cut-1221-1650.txt): send the lead GO/NO-GO naming the sha. macOS CLIs of v0.4.106 +
-  25db42c3 prebuilt on ymini2 (bin/precut.sh). If cut-verdict stalls on vibex9 scp (crab, post-verdict, advisory), ignore it.
-- **vibex9 outage handling**: compat-check.sh runs vibex9's part on vibe2 inside the same slot ticket when vibex9 is unreachable (auto
-  revert); vibe2 ~/qa/corpus synced (127, md5 = ymini; c2-impeller-loft was stale, fixed). uflow-watch idles until vibex9 (lead: no
-  replays on vibe2 meanwhile; core replays USER-FLOW-3). maccompat follows the watcher: use bin/maccand.sh <sha> for a candidate.
-- **v0.4.106 out, GO 12-21 08:22** (cut from bb9200876c; 05:00 verdict GO on cd4a1cca, compat/cut-1221-0450.txt): 3-OS install
-  3/3 + in-app Restart update 0.4.105 -> 0.4.106 3/3, document reopened (compat/rel-0.4.106-evidence). Baseline set: ~/qa-rel/0.4.106
-  on vibex9 + vibe2, compat/rel-0.4.106-status.jsonl (195 docs), OKERR 0/194 vs 0.4.105. **17:00 cut: LR = 0.4.106** (15:45 check,
-  16:50 verdict; mind the no-corpus window, use cut-pin).
+- **17:00 cut 12-21: GO on 25db42c3 (17:07)** -> **v0.4.107** (tag 5703463797, release.yml 50854334265). OKERR 0/194 vs 0.4.106,
+  NETSTORE 7/7, MACDIFF 0/190, Mac A/B vs 0.4.106 (ymini2 tlock, qa-cutab) 0 holds, all <= 1.008x. 7cc0ab61 was late (16:17) but clean
+  (OKERR 0/194 vs 0.4.106, NETSTORE 7/7, MACDIFF 0/190): **first 05:00 candidate; check it against 0.4.107** (okerr.py vs
+  compat/rel-0.4.107-status.jsonl, no rerun needed) once the baseline exists.
+- **In flight: unit qa-rel0107** (bin/rel0107.sh): waits for release.yml (macOS build ~3 h), then 3-OS install + in-app update
+  0.4.106 -> 0.4.107 smoke (compat/rel-0.4.107-install.log, RELSMOKE-3OS), then the baseline (CLI ~/qa-rel/0.4.107 on vibe2,
+  relstatus.sh, okerr vs 0.4.106, REL0107-DONE). Send the lead one line.
+- **vibex9 GONE for good (lead 12-21 19:3x, DECISIONS)**: every qa route is vibe2 via ~/bin/slot, timing on the Macs (tlock). Done:
+  compat-check.sh H9=vibe2 (one slot ticket); relstatus.sh all docs one slot ticket; cut-verdict.sh A/B rows marked m=1 go to abmac
+  (Mac), Linux side vibe2; compat-loop3.sh starts bin/maccand.sh per checked candidate (qa-mac-compat stopped); uflow-watch runs once
+  per new compat/cut-pin on the newest green (uis-q -> vibe2 slot; restarted); uipparts.sh default vibe2 ~/bin/slot; nightly.sh saved
+  docs = vibe2 ~/qa/corpus (vibex9's ~/qa-parity/saved is lost). Baks *.bak-1221. Main's watcher: light (T0) on vibe2.
+- 09:05 ALERTs closed (bis1221 on ymini): cli-delete-crash Fillet 3 = core 7525043671 (live ev1214), cli-suppress-stall Mirror 10 =
+  psui 4406b37d03 (live missing-sel-1210); both in compat/accepted.txt.
 - Cut tools: compat/cut-pin (full sha, < 6 h) pins the candidate (used 12-21: a cut-window check skips the corpus, so a newer green
   checked then is a COVERAGE NO-GO); removed after the verdict. abmac-rest.sh's ymini half needs the CLI on ymini: when it reports
   "not on ymini", rerun the rows with bin/abrest3.sh (ymini2 only). bin/prelr.sh <LR> prebuilds the macOS LR CLI for abmac.
 - **Worktrees (DECISIONS 949dbaaabf, max 3, done 12-21 05:53)**: qa (handoff/docs, read-only git queries), qa-uip (replays,
-  suites), qa-bisect (every release-CLI build: compat-check vibe2, abmac/abymini/prelr ymini, maccompat ymini + vibex9; checkout +
-  build under /root/qa-scratch/qa-bisect.lock). qa-mac-compat runs maccompat.sh on qa-bisect (MACDIFF 0/190 on fff2016908).
+  suites), qa-bisect (every release-CLI build: compat-check vibe2, abmac/abymini/prelr ymini, maccand ymini + vibe2; checkout +
+  build under /root/qa-scratch/qa-bisect.lock). MACDIFF per candidate: bin/maccand.sh (from compat-loop3).
 - **USER-FLOW-1 closed**: 2/2, 462/462 on fff2016908 (psui, skasm, bool fixes). Regular runs: unit qa-uflow-watch (bin/uflow-watch.sh):
-  every hm*-userflow* take on each new green (<= 3-hourly); a take in compat/uflow-match.txt that stops matching -> qa-alerts REGRESSION. 25db42c32e: 462/462.
+  every hm*-userflow* take once per cut candidate (compat/cut-pin); a take in compat/uflow-match.txt that stops matching -> qa-alerts REGRESSION. 25db42c32e: 462/462.
 - **USER-FLOW-2** (f2325a0e8b; hm1221-userflow2--t1/t2, 317 states each): first count on green 05ceaf5c1f **221/317 x2** (sent
   12-21 07:3x): skasm s52 HORIZONTAL/PERPENDICULAR, s85 fillet R5->R3 moves the wrong line (-> s100 measure, s205 Chamfer FACE/EDGE);
   psui s19 tooltip, s68 Horizontal hidden (toolbar overflow), s306 features.related; s287 Mirror ruled known. skasm ef2639c8 fixes
   s52/s85/s100/s205 (299/317 on its branch): unit qa-uis-z*51uflow2b recounts on the first green holding it -> lead, skasm, psui.
-  qa-uflow-watch replays it on every green too. Per-step: bin/stepkeys.py tests/ui-parity/live/<take>.json <out json> (scored keys
+  qa-uflow-watch replays it once per cut candidate. Per-step: bin/stepkeys.py tests/ui-parity/live/<take>.json <out json> (scored keys
   only: those in score-local.log "differences by key").
 - crash979-before-shell Shell 1 "slower than 0.4.89" (cut alert, vibex9 load) CLOSED: ymini2 tlock 3 pairs, released 0.4.89 22 ms vs
   main 35 ms (bin/featy2.sh <shaA> <tagA> <shaB> <tagB> <kind> <doc> [runs]; old trees can't build on the Mac: use the released CLI).
@@ -82,17 +80,16 @@ PENDING line: /root/qa-scratch/scores-1212.txt. agent_status right before every 
   never on the Mac, never in the repo. Never print the Onshape credentials. No AI attribution. On the Mac: CLI and `open` only,
   write only inside ~/noshape-host.
 
-## Hosts (12-16)
-- vibex9: qa ui-parity suites, reruns, compat (release CLIs ~/qa-rel/<v>) via ~/qa-speed/bin/qaslot (parts <= 90 min, alternate
-  with psui). ymini (12 cores): A/B timings + bisect builds (qa-bisect2), mac compat (qa-keep). vibe2: land queue (+ private docs).
-  vibex7/vibex8 are gone.
+## Hosts (12-21)
+- vibe2 (via ~/bin/slot, land queue first): compat, baselines, ui-parity suites/replays, private docs. ymini/ymini2: A/B timings
+  (tlock.py), bisect + macOS CLI builds, mac compat. vibex7/8/9 are gone.
 
 ## Expected userdocs differences (not regressions)
 - dock B Govde 85/206/126 -> 83/200/122 since 61295b96f (Rib Round 1's tori one face each; accepted by the lead 11-20 15:0x;
   cut-verdict.sh skips exactly these two signatures).
 - cut-verdict.sh (12-10, lead): any feature Ok in the LAST RELEASE (gh Latest, moves with each cut) and Error now, in ANY document
   (ticket, authored, user), is NO-GO naming the doc and feature, checked first. okerr.py compares compat/rel-<v>-status.jsonl
-  (relstatus.sh <v>, once per release; cut-auto check starts it; needs ~/qa-rel/<v>/noshape-cli on vibex9 + vibe2) with
+  (relstatus.sh <v>, once per release; cut-auto check starts it; needs ~/qa-rel/<v>/noshape-cli on vibe2) with
   compat/<sha>-status.jsonl (compat-check.sh via userdocs.py QA_STATUS). Missing statuses: falls back to the 0.4.89 diff lines, named.
   0.4.89 stays the file-compat baseline. Baks *.bak-1210.
 
