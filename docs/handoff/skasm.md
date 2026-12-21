@@ -1,35 +1,30 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-21 01:05 UTC. Read docs/DECISIONS.md
+Updated 2026-12-21 03:15 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 12-21 01:05 UTC (newest)
-- WAKE stack landed on main. On agent/skasm-chain (worktree /root/projects/noshape-wt/skasm-chain), NOT queued yet:
-  ec67db0760 SNAPK2 (vertex_over_point rank before reach entry) + 61a57f326d (plane_vertex_snap measured from the
-  pointer's pixel CENTRE) + 67bdba2b8e VIEW-FIT-CENTRE. Land the stack with land.sh once both checks below pass.
-- SNAPK2 checks: rp155 clean (snapk2 a/b, snapk2o c2-c7, snapprio620 s574 match; ev1213 line-ends-near-model-edge
-  s18 and no-tool-select-...-another s20 also fail on green, rp156). Full snapprio overran a 90-min ticket (3893
-  steps), so rp159 (vibex9 ~/tmp/skasm/rp159.log, RP132 when done) replays it split: hm1218-snapprioF--t1 (steps
-  0-1993, fit c1-c5 incl. s647/649) and snapprioC--t1 (setup 0-81 + 1994-end, live file cut to match) from
-  ~/agents/skasm-keep/snapk2o, plus snap590 x3 (old s18 only) and hooksnap t1. Unwake takes (rp157): only the
-  known old diffs. LAND when snapprioF/C show nothing new (compare first-diff steps with green if any).
-- VIEW-FIT-CENTRE (lead 12-21, psui told not to touch fit_bounds): live frames F and Shift+1-7 identically with a
-  feature dialog open (127 cases: en60/en106 Enclose, gu126 Gusset, ec123/fr121 Frame, ev1212 Fillet, Draft,
-  view-key-f-in-dialog, USER-FLOW-1 s100/s121/s124 centre (2.5,0,0) = planes' +-75 box with the 80 mm block). Ours
-  shifted the centre by the 244 px dialog inset (mod.rs set vp.fit_inset_left). 67bdba2b8e stops passing it (Zoom
-  to selection / interference pick keep fit_inset_left(): no data). 8 T1s nav_feel_tests.rs *_frames_as_without_a_
-  dialog (fail with the inset back). Full part-studio-ui --lib run was in flight at handoff: rerun it before land.sh
-  (filter for these: ui_tests::nav::). Assembly sets its own inset: untouched (no data).
-- USER-FLOW-1 (qa ce028be9 run, /root/qa-scratch/suites/zzz...uflow1): sketch side matches (Slot, O20 first-dim
-  scaling, typed dims); step-37 "order" is only run.py's sort; s178 dblclick missed because of VIEW-FIT-CENTRE.
-  Rerun userflow1 t1 after landing (staged ~/agents/skasm-keep/uf1; rp158.sh). Our state dump lacks arcs' radius.
-- NEXT: PTCIRC-REFS (relay, lead 12-21): each H/V snap ties to the NEWEST point at that level, 0 and 90 deg tie to
-  the sketch origin, the lit point isn't always the partner. Fit with ptcircref/step (live2 c383 ana.json has the
-  pointer per click) + hooksnap s126 T1 (the_point_tools_last_point_snapped_onto_doesnt_wake) + s327. Plan: wake
-  Point-tool points beyond the 10 cap; at a level, the newest point there is the partner; AlignBoth (H+V) drops the
-  curve's Coincident (180/270/290/330/350 deg). 280 deg took no V to 80 deg 0.43 px off: check against the refs.
+### STATE 12-21 03:15 UTC (newest)
+- QUEUED 649b5c4f (lead 02:4x: land now): SNAPK2 + pixel-centre vertex reach + VIEW-FIT-CENTRE (skasm-chain,
+  rebased; WAKE already on main). part-studio-ui --lib 1334/0. Rerun userflow1 t1 after it lands (rp158.sh, staged
+  ~/agents/skasm-keep/uf1; the 01:xx run was stopped: old binary). Remove skasm-chain / skasm-green trees when landed.
+- s1822 (OPEN, after PTCIRC): snapprioF s1822, a Line jump-in to 1.8 px from the Origin (block corner there) and
+  4.7 px from a line's end (1.0666, 1.1555) walked out to (-4,4) px: live starts on the line end, ours on the Origin.
+  Green too (scene scratch test zz_s1822 in skasm-green). Goes against "a line end before the Origin". rp160
+  (vibex9 ~/tmp/skasm/rp160.sh: green binary ~/agents/skasm-keep/noshape-base on snapprioF/C) waits behind the
+  nightly T2 slot: use it to confirm s1822 and snapprioC s86 (undo.redo, likely the cut) are on green.
+- PTCIRC-REFS (in progress, worktree skasm-ptref = chain + WIP, uncommitted): live2 hm1221-ptcircref2 (commit
+  32e169d03e, copies in /root/skasm-scratch/ptref; bin/ptrefs.py partners, bin/ptlit.py lit ids). live2's lit
+  mapping was off by one: remapped, the lit point IS the partner at all 36 clicks. Green ties 4 H/V (origin only),
+  live 27: placed points never wake in ours. WIP: SketchEditor.tool_points (points the Point tool placed off other
+  points, uncapped, cleared in set_tool) chained into the inference ctx woken; a point placed onto a point
+  (CoincidentPoint auto) removes that point from tool_points and woken (hooksnap s126). Scratch tests zz_ptcirc_
+  sweep_dump (live click pixels, 1 jump per click, PT lines) and zz_s1822 in sketch_mode.rs tests: delete before
+  commit; turn the sweep into a T1 asserting the fitted clicks. Scene lib run was waiting on vibex9's cargo cap.
+  Lead: fit 290/330/350 (live picks a farther candidate: H280 4.7 px over H250 0.37 px; V20 8.75 px over V30 0.5;
+  V340 4.2 over V10 0.6) and the exact ties (190 -> newer 180, 280 -> older 260, 340 -> newer 332) ONLY if they
+  match once points wake; else list as unexplained. Also check two-snap points (180/270/289/300-349) drop COIN.
 - use s70 -> psui (relayed). hooksnap s327 starts at s120 (Point on the slot arc, ours = foot of the pixel centre,
   0.47 px off live). Seeds (~/tmp/skasm/ptcurve.py, chordfit.py locally): pixel-centre foot fits 4/6 within 0.06 px,
   misses boxclick s148 0.88 / hooksnap s120 0.47; an 18-chord polygon from angle 0 fits all 6 within 0.19 px. One
