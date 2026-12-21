@@ -65,6 +65,7 @@
    }
   }
  },
+ "live_defects": [{"steps": [[287, 290]], "keys": ["dialog.titleState", "features.rows.9.state"], "why": "Live keeps Mirror 1 in error until Reapply (s291); ours rebuilds it at once with the new pick (lead ruling 12-21, USER-FLOW-2 s287)"}],
  "steps": [
   {
    "do": "js",
