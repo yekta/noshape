@@ -18,19 +18,10 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   Live (t1=t2): Trim cuts the cross line to (20,0)-(20,20); drags of the cross line (MIDPOINT on (20,0)) and corner (10,20) move nothing;
   arcs Revolve: region click (15,10) preselects JGC but selects NOTHING (ch []), Revolve 1 error (cause unknown; qa treats a mismatch as open question).
   q toggles the selection and the Line tool's construction state (psui told via lead).
-- NOW 12-20 22:4x (resume here). SKFILLET-REACH for psui (relay 20:47 lead→live2): seed l24/c385/gen.py (hm1220-skfillet-reach--t1/t2:
-  lone line probed 0..12 px both sides at mid + 1 mm from an end; 0..12 px out from the left/up line 2 mm from corner 1; corner 4 outer
-  bisector 0..12 px; clicks 7/8/9/10 px out on corners 1..4 + 7/8 px below the left line near corners 1/2, skall before/after Enter).
-  t1 running (unit l24-pp-c385a, q1.txt); then t2 (q.txt), analyse hover ids per px, put.py, land, relay to psui, one line to the lead.
-  DONE 22:4x USER-FLOW-1 (psui+skasm): queued abf8656b (hm1220-userflow1--t1/t2, t1 = t2; l24/c384 gen.py, flowlog.js, tim.py, put.json;
-  behaviours.md "USER-FLOW-1"; relay 22:4x; psui + lead told, skasm relay only at 196k). Seed lessons: n after Top (iso placements pick
-  other entities), hover steps can't carry pick/menu, Shell field "Shell thickness", Slot needs a line + comes with a driving Ø20.
-  DONE 20:2x POINT-ON-CIRCLE (skasm): queued 1cb568f54b (c383 ana.py/ana2.py, partners.json); relay 20:2x; skasm + lead told.
-  DONE 20:0x/20:2x SHELLFUZZ-2DCE / -4F39 (bool): shell-fuzz-live/2dce-faces.txt, 4f39-faces.txt (l24/c378/ftab.py); REQUESTS ticked.
-  DONE 17:2x MANIPULATOR-DRAG (psui): queued 7f29b56c (36 takes hm1220-manip-*, l24/c379: gen.py, sum.py, col.py, put.json). New: Move
-  face flips past zero like Extrude; typing during a held drag wins; Esc mid-drag cancels Fillet/Move face too; colours/sizes; one
-  preview request per value change (~250 ms, answered ~120 ms). psui 256k -> relay 17:2x section; lead told. Esc takes: trailing Cancel
-  click dropped (dialog already closed).
+- NOW 12-21 00:0x (resume here). SKFILLET-REACH DONE: queued 4bf1aadcfe (hm1220-skfillet-reach--t1/t2, t1 = t2), relay 00:0x section
+  (psui was at 345k, so relay only; lead told). Live lights a line to ~5 px and the corner point to ~8 px along its bisector; a click on a lit corner
+  makes an R5 fillet (on Enter); 7-8 px off a line beside a corner lights and makes nothing. Seed lessons: `f` = Zoom to fit (Sketch fillet
+  = toolbar {tool:'Sketch fillet'}); dpx targets need keepTag:true, or the runner records no hover ids. Analysis: l24/c385/ana.py. Queue: check relay + REQUESTS.
 - DONE 12-20 15:4x: IMPORT-TOL + threshold (core; core/imptol-1220 + import-analytic index): analytic within ~10 um of the best fit.
   Disk: freed 7.4 GB (del-shots-1220.txt, prof1/3/5/6, *.bak-*); prof2/prof4 are the lanes' Chrome profiles.
   surface's area. Disk 12-20: freed 7.4 GB (shots < 12-17 + landed 12-17/18 by exact list del-shots-1220.txt, prof1/3/5/6, *.bak-*).
