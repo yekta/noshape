@@ -170,8 +170,9 @@ fn offset_from_a_plane_keeps_its_size() {
     let r = s.ok();
     let (f, hw, hh) = Studio::frame(&r, a);
     assert!(near3(f.origin, DVec3::new(0.0, 0.0, mm(25.0))) && near3(f.normal, DVec3::Z));
-    // The default planes are construction planes: no extension.
-    assert!(near(hw, 0.05, 1e-9) && near(hh, 0.05, 1e-9), "{hw} {hh}");
+    // The default planes are construction planes: no extension. Std makes them PLANE_SIZE_BOUNDS' 150 mm (live2
+    // hm1221-userflow3 s111: a 1 mm offset of Top picked at (-50, -50), its corner were it 100 mm).
+    assert!(near(hw, 0.075, 1e-9) && near(hh, 0.075, 1e-9), "{hw} {hh}");
 }
 
 #[test]

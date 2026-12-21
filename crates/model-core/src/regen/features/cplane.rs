@@ -36,7 +36,7 @@ const PLANE_OFFSET_BOUND_VALUE: f64 = 500.0;
 const ZERO_LENGTH: f64 = 1e-8;
 const ZERO_ANGLE: f64 = 1e-11;
 /// Display size of the default planes (see `StudioDisplay::defaults`).
-const DEFAULT_PLANE_SIZE: f64 = 0.1;
+const DEFAULT_PLANE_SIZE: f64 = 0.15;
 
 fn fail<T>(m: &str) -> FResult<T> {
     err_at(&["entities"], m)
