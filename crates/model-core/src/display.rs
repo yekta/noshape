@@ -707,6 +707,14 @@ pub struct StudioDisplay {
     /// rv565-set-block s21: Extrude 2's face merged into Extrude 1's front face lights both).
     #[serde(default)]
     pub merged_faces: Vec<(crate::reference::TopoName, FeatureId)>,
+    /// (a part, a later feature that changed it): lit with the part (live USER-FLOW-3 s286: Part 1 lights Boolean 1,
+    /// the Union that added no face of its own).
+    #[serde(default)]
+    pub modified_bodies: Vec<(BodyId, FeatureId)>,
+    /// (a face's name, a later feature that gave it another surface): lit with the face (live USER-FLOW-3 s387: a
+    /// drafted face of Extrude 1 lights Draft 1 too).
+    #[serde(default)]
+    pub reshaped_faces: Vec<(crate::reference::TopoName, FeatureId)>,
 }
 
 /// A body's mesh as a placed copy of one its pattern partners share.

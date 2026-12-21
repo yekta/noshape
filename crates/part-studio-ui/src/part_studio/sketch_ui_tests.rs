@@ -2164,6 +2164,29 @@ fn a_merged_face_lights_the_feature_that_merged_into_it(cx: &mut TestAppContext)
     assert!(lit.contains(&boss) && !lit.contains(&block), "{lit:?}");
 }
 
+/// Live USER-FLOW-3 s286, s387: a picked part lights the features that changed it besides its faces' (Boolean 1, a
+/// Union that added no face), a picked face the ones that gave it another surface (Draft 1).
+#[gpui::test]
+fn a_part_or_face_lights_the_features_that_changed_it(cx: &mut TestAppContext) {
+    let (_, view, top, _) = block_part(cx, "changed-history");
+    let block = top.depends_on().expect("the face's feature");
+    let Reference::Face(name) = top.clone() else { panic!("a face: {top:?}") };
+    let (union, draft) = (noshape_model::reference::FeatureId(9001), noshape_model::reference::FeatureId(9002));
+    let part = view.update(cx, |v, _| {
+        let part = v.display.bodies[0].id.clone();
+        let d = std::sync::Arc::make_mut(&mut v.display);
+        d.modified_bodies = vec![(part.clone(), union)];
+        d.reshaped_faces = vec![(name.clone(), draft)];
+        v.selection = vec![Reference::Body(part.clone())];
+        part
+    });
+    let lit = cx.update(|cx| view.read(cx).related_features(cx));
+    assert!(lit.contains(&block) && lit.contains(&union) && !lit.contains(&draft), "{lit:?}");
+    view.update(cx, |v, _| v.selection = vec![top.clone()]);
+    let lit = cx.update(|cx| view.read(cx).related_features(cx));
+    assert!(lit.contains(&block) && lit.contains(&draft) && !lit.contains(&union), "{part:?}: {lit:?}");
+}
+
 /// Live (ui-parity extrude-remove-tab): Extrude opened on a part's face takes Add by itself, and that isn't an undo
 /// step (Undo off); a change after it is, and undoing it keeps Add.
 #[gpui::test]

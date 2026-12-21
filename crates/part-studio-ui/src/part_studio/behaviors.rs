@@ -1790,6 +1790,9 @@ impl PartStudioView {
                 Reference::Body(b) if display.body(b).is_some_and(|bd| bd.composite.is_some()) => {}
                 Reference::Body(b) => {
                     out.insert(b.feature);
+                    // And every feature that changed it, a face of its own or not (live USER-FLOW-3 s286: Part 1
+                    // lights Boolean 1, the Union that added no face).
+                    out.extend(display.modified_bodies.iter().filter(|(m, _)| m == b).map(|(_, f)| *f));
                     if let Some(bd) = display.body(b) {
                         out.extend(bd.face_refs.iter().filter_map(|f| f.depends_on()));
                         // A curve's edges name what changed it too (live cv50-trim-curve-planes s30: the trimmed
@@ -1821,6 +1824,9 @@ impl PartStudioView {
                     // Extrude 2's face merged into Extrude 1's front face lights both).
                     if let Reference::Face(n) = r {
                         out.extend(display.merged_faces.iter().filter(|(m, _)| n.descends_from(m)).map(|(_, f)| *f));
+                        // And a feature that gave it another surface (live USER-FLOW-3 s387: a drafted face of
+                        // Extrude 1 lights Draft 1).
+                        out.extend(display.reshaped_faces.iter().filter(|(m, _)| n.descends_from(m)).map(|(_, f)| *f));
                     }
                 }
             }

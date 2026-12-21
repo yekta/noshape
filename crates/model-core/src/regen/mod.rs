@@ -767,6 +767,7 @@ impl Regenerator {
                                     ev.ctx.sketches[i] = old.clone();
                                 }
                                 ev.flush_aliases();
+                                ev.ctx.bodies.note_changes(ctx.bodies.untracked(), f.id, matches!(f.type_id.as_str(), "draft" | "moveFace" | "replaceFace" | "modifyFillet"));
                                 ctx = Arc::new(ev.ctx);
                                 if f.type_id == "assignVariable" {
                                     let name = params.text("name").trim().trim_start_matches('#').to_string();

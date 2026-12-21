@@ -574,6 +574,8 @@ pub fn build(ctx: &Context, studio: &PartStudio, opts: &RegenOptions, meshes: &m
     d.derived_sketches = ctx.derived_sketches.clone();
     d.decals = ctx.decals.clone();
     d.merged_faces = ctx.bodies.merged_faces();
+    d.modified_bodies = ctx.bodies.modified().to_vec();
+    d.reshaped_faces = ctx.bodies.reshaped_faces();
     for p in &ctx.planes {
         let hidden = match &p.reference {
             Reference::FeaturePlane(f) => studio.feature(*f).is_some_and(|f| f.hidden),

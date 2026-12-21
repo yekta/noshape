@@ -1436,6 +1436,30 @@ fn draft_side_face() {
     assert!(near((v - v0).abs(), dv, 1e-3), "draft volume change {} vs {dv}", v - v0);
 }
 
+/// Live USER-FLOW-3 s286, s387: a part's history holds every feature that changed it (a Union that added no face of
+/// its own), a face's every feature that gave it another surface (a Draft); a Transform changes the part, not each face.
+#[test]
+fn features_that_changed_a_part_or_a_face_are_their_history() {
+    let mut t = T::new();
+    let (_, a) = t.block(0.0, 0.0, 0.03, 0.02, "10 mm");
+    let (_, b) = t.block(0.02, 0.01, 0.04, 0.03, "20 mm");
+    let u = t.add("booleanBodies", &[("operationType", en("UNION")), ("tools", q(vec![body_ref(&BodyId { feature: a, index: 0 }), body_ref(&BodyId { feature: b, index: 0 })]))]);
+    let res = t.ok();
+    let part = res.context.bodies[0].id.clone();
+    assert_eq!(res.display.modified_bodies, vec![(part.clone(), u)], "the union changed the part it kept");
+    assert!(res.display.reshaped_faces.is_empty(), "{:?}", res.display.reshaped_faces);
+    let side = face_with_normal(&res.context.bodies[0], -DVec3::X);
+    let d = t.add("draft", &[("neutralPlane", q(vec![Reference::Plane(DatumPlane::Top)])), ("draftFaces", q(vec![side.clone()])), ("angle", e("5 deg"))]);
+    let res = t.ok();
+    let Reference::Face(name) = &side else { panic!("a face: {side:?}") };
+    assert_eq!(res.display.reshaped_faces, vec![(name.clone(), d)], "only the drafted face");
+    assert_eq!(res.display.modified_bodies, vec![(part.clone(), u), (part.clone(), d)]);
+    let tr = t.add("transform", &[("entities", q(vec![body_ref(&part)])), ("transformType", en("TRANSLATION_3D")), ("dz", e("5 mm"))]);
+    let res = t.ok();
+    assert_eq!(res.display.modified_bodies.last(), Some(&(part, tr)), "the moved part");
+    assert_eq!(res.display.reshaped_faces.len(), 1, "no face of it: {:?}", res.display.reshaped_faces);
+}
+
 /// qa DRAFT-BLOWUP-0415, live request 1626: a neutral-plane Draft of a face
 /// parallel to the pull (a 120 × 40 × 20 block's bottom about its end face)
 /// turns the face about their common line, 30° over 120 mm: the part grows by

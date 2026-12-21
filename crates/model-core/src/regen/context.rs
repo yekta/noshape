@@ -64,6 +64,27 @@ pub fn vertex_key(shape: &Shape, i: usize) -> GeoKey {
     shape.sub_shape(ShapeType::Vertex, i).ok().and_then(|v| v.vertex_point().ok()).map(|p| [p.x, p.y, p.z, 0.0]).unwrap_or([0.0; 4])
 }
 
+/// Whether faces `a` and `b` lie on the same surface (analytic ones compared within 0.1 µm and 1e-7 rad; two free-form
+/// ones count as the same, a kind changed as not).
+fn same_surface(a: &Shape, b: &Shape) -> bool {
+    use noshape_kernel::Surface as S;
+    const TOL: f64 = 1e-7;
+    let (Ok(x), Ok(y)) = (a.face_surface(), b.face_surface()) else { return true };
+    let along = |u: DVec3, v: DVec3| u.cross(v).length() < TOL;
+    let on_axis = |o: DVec3, p: DVec3, ax: DVec3| (p - o).cross(ax.normalize()).length() < TOL;
+    let near = |p: DVec3, q: DVec3| p.distance(q) < TOL;
+    match (&x, &y) {
+        (S::Plane(p), S::Plane(q)) => along(p.normal, q.normal) && (q.origin - p.origin).dot(p.normal).abs() < TOL,
+        (S::Cylinder { origin: o1, axis: a1, radius: r1, .. }, S::Cylinder { origin: o2, axis: a2, radius: r2, .. }) => along(*a1, *a2) && on_axis(*o1, *o2, *a1) && (r1 - r2).abs() < TOL,
+        (S::Cone { axis: a1, half_angle: h1, apex: p1, .. }, S::Cone { axis: a2, half_angle: h2, apex: p2, .. }) => along(*a1, *a2) && near(*p1, *p2) && (h1.abs() - h2.abs()).abs() < TOL,
+        (S::Sphere { center: c1, radius: r1, .. }, S::Sphere { center: c2, radius: r2, .. }) => near(*c1, *c2) && (r1 - r2).abs() < TOL,
+        (S::Torus { center: c1, axis: a1, major_radius: m1, minor_radius: n1 }, S::Torus { center: c2, axis: a2, major_radius: m2, minor_radius: n2 }) => {
+            near(*c1, *c2) && along(*a1, *a2) && (m1 - m2).abs() < TOL && (n1 - n2).abs() < TOL
+        }
+        _ => std::mem::discriminant(&x) == std::mem::discriminant(&y),
+    }
+}
+
 /// Whether face `cand` is the piece `refd` names, split again by a feature the name doesn't know of (the dock's
 /// Halka Round: its picks name the wall's piece split by Rib Halka, which an earlier cut had split before): the
 /// same face, and `refd`'s splits among `cand`'s in their order.
@@ -487,6 +508,12 @@ pub struct Bodies {
     /// The aliases a merge made (another parent's name, the merged face's name): a merged face's history.
     #[serde(default)]
     merges: Arc<Vec<(Name, Name)>>,
+    /// (a body, a later feature that changed its shape): its history besides its faces' creators.
+    #[serde(default)]
+    modified: Arc<Vec<(BodyId, FeatureId)>>,
+    /// (a face's name, a later feature that gave the face another surface, as a Draft does).
+    #[serde(default)]
+    reshaped: Arc<Vec<(Name, FeatureId)>>,
 }
 
 impl Bodies {
@@ -617,6 +644,47 @@ impl Bodies {
         let pairs: Vec<(Name, Name)> = pairs.into_iter().filter(|(from, to)| from != to).collect();
         Arc::make_mut(&mut self.merges).extend(pairs.iter().cloned());
         self.add_aliases(pairs);
+    }
+    /// Notes what `feature` changed from `before`: each body it kept with a new shape, and each face of those whose
+    /// name it kept on another surface when `faces` (a direct edit's: live USER-FLOW-3 s286, a Union lights for its
+    /// part; s387, a Draft for its face). (Faces only for those: a Boolean's rebuilt faces aren't each read again.)
+    pub fn note_changes(&mut self, before: &[Arc<Body>], feature: FeatureId, faces_too: bool) {
+        let old: HashMap<&BodyId, &Arc<Body>> = before.iter().map(|b| (&b.id, b)).collect();
+        let (mut bodies, mut faces) = (Vec::new(), Vec::new());
+        for b in &self.v {
+            let Some(o) = old.get(&b.id) else { continue };
+            if Arc::ptr_eq(b, o) || b.shape.is_same(&o.shape) {
+                continue;
+            }
+            bodies.push((b.id.clone(), feature));
+            if !faces_too {
+                continue;
+            }
+            let was: HashMap<&Name, usize> = o.faces.iter().enumerate().map(|(i, n)| (n, i)).collect();
+            let (now_f, old_f) = (b.shape.faces(), o.shape.faces());
+            for (i, n) in b.faces.iter().enumerate() {
+                let (Some(&j), Some(x)) = (was.get(n), now_f.get(i)) else { continue };
+                // (A face only moved with its body keeps its TShape: a Transform lights for the part, not each face.)
+                let Some(y) = old_f.get(j).filter(|y| !x.is_partner(y)) else { continue };
+                if n.creator() != Some(feature) && !same_surface(x, y) {
+                    faces.push((n.clone(), feature));
+                }
+            }
+        }
+        if !bodies.is_empty() {
+            Arc::make_mut(&mut self.modified).extend(bodies);
+        }
+        if !faces.is_empty() {
+            Arc::make_mut(&mut self.reshaped).extend(faces);
+        }
+    }
+    /// (a body, a feature that changed it after it was made) for each change [`Bodies::note_changes`] noted.
+    pub fn modified(&self) -> &[(BodyId, FeatureId)] {
+        &self.modified
+    }
+    /// (a face's name, a feature that gave it another surface) for each [`Bodies::note_changes`] noted.
+    pub fn reshaped_faces(&self) -> Vec<(TopoName, FeatureId)> {
+        self.reshaped.iter().map(|(n, f)| ((**n).clone(), *f)).collect()
     }
     /// Puts `v` in place of the bodies, as a new list would (no reads noted from here on), keeping the other names
     /// faces go by.
@@ -775,13 +843,13 @@ impl IntoIterator for Bodies {
 
 impl FromIterator<Arc<Body>> for Bodies {
     fn from_iter<I: IntoIterator<Item = Arc<Body>>>(it: I) -> Self {
-        Bodies { v: it.into_iter().collect(), reads: None, aliases: Arc::default(), merges: Arc::default() }
+        Bodies { v: it.into_iter().collect(), reads: None, aliases: Arc::default(), merges: Arc::default(), modified: Arc::default(), reshaped: Arc::default() }
     }
 }
 
 impl From<Vec<Arc<Body>>> for Bodies {
     fn from(v: Vec<Arc<Body>>) -> Self {
-        Bodies { v, reads: None, aliases: Arc::default(), merges: Arc::default() }
+        Bodies { v, reads: None, aliases: Arc::default(), merges: Arc::default(), modified: Arc::default(), reshaped: Arc::default() }
     }
 }
 
