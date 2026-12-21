@@ -33,27 +33,28 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-21 00:00 UTC
-Landed: trim core (0d8ac8c864), lit band + shafts (f7b0a94c8b), Extrude band (887296dcc4); psui-band, psui-trim removed.
-QUEUED 7aad403a (worktree psui-uf1, log /root/psui-scratch/land-uf1.log; fix forward from psui-uf1), USER-FLOW-1 fixes:
-b06cb4e467 a sketch shown by hand stays shown when a new feature uses it too (ops studio.rs hide_used_sketches);
-7aad403a2c OsSelect key_context "OsSelect Input" (its focusser takes bare keys: Shift+7 after End type's pick no longer
-turns the view), Enter opens it in its key_down. LEAD ASKED: confirm Esc/Enter after a dropdown pick against takes:
-/root/psui-scratch/uf1/selkeys.txt (1 Enter take extrude-through-all-remove + 30 Esc takes); replay them on the
-psui-sk binary built at 7aad403a (build log /root/psui-scratch/build-sk6.log, may still be running) with rp3.sh.
-LOCAL, NOT LANDED: a20f649f2b in psui-uf1 (S4): viewport Drag::Tool emits no ToolDrag within LEFT_DRAG_TIME 50 ms of
-the press (`tool_press_still`, off with quick_presses), sketch.rs ToolUp holds the hover after a geometry drop
-(hold_sketch_hover); test a_move_in_a_presss_first_50_ms_drags_nothing_and_a_drop_lights_nothing. Test run
-/root/psui-scratch/t-s4.log (app-core lib + full part-studio-ui lib; on ymini it writes ~/tmp-psui-ps.log and removes
-it: check it is gone, `ssh ymini rm -f tmp-psui-ps.log`). Land after 7aad403a is on main, then replay hovcomb354-a
-with shots (rp3s.sh) and compare S4 held-start / released-back to live (live: held-start only the endpoint dot,
-released-back = base).
-USER-FLOW-1 (relay live2-c153-0750 22:4x; takes in /root/psui-scratch/uf1): first replay 104/231. After 7aad403a lands:
-rerun t1 (scp the take + live file to vibex9 agents/psui-sk/src/tests/ui-parity[/live]) and send the lead the new
-match count. Remaining: s178 Slot Ø dblclick at fixed px (expected fixed by the Shift+7 fix: our camera went off
-from s105); s2 tooltip = live reads ~2 s late (not a bug); Shell 2.5 fails in ours (web = 2t) -> bool's top item.
-SKFILLET-REACH (relay 00:0x): live lights a line to ~5 px and a corner to ~8 px along its bisector; a click 7-8 px
-off a line beside a corner lights nothing and makes nothing. Ours lights the line at (-7,7), (8,0): a reach bug, fix.
+## STATE 2026-12-21 00:35 UTC
+Landed: USER-FLOW-1 fixes (9e2501c459 sketch shown by hand stays shown; 1c152f2620 OsSelect "OsSelect Input").
+Esc/Enter after a dropdown pick checked: 25/30 selkey takes match (uf1/selkeys.txt), misses are value text/measure.
+QUEUED 4c50298c (worktree psui-uf1, log /root/psui-scratch/land-s4.log) S4: viewport Drag::Tool no ToolDrag within 50 ms
+(tool_press_still), sketch.rs ToolUp holds the hover after a geometry drop. After it lands: replay hovcomb354-a with
+shots (rp3s.sh) and compare S4 held-start / released-back (live: held-start only the endpoint dot, released-back = base).
+IN PROGRESS worktree psui-sfr (uncommitted), SKFILLET-REACH (take hm1220-skfillet-reach t1, queued 4bf1aadcfe; scratch
+/root/psui-scratch/sfr: hovcmp.py live-t1.json ours-t1.stderr = per-probe lit/unlit). Replay on 7aad403a: 192/238;
+only diffs: lines lit 5-8 px out (7 probes), clicks s192 (corner lit, box open: ours nothing) and s210 (nothing lit,
+ours fillets via nearest_point 10 px). Fix so far: sketch.rs in_sketch_reach treats Tool::Fillet as Select (5.5 square
+outside regions); sketch_mode.rs corner_click takes only a hovered point (fallback removed); GPU test
+sketch_hover_feel_tests::sketch_fillet_lights_a_line_beside_a_corner_as_select. Tests: /root/psui-scratch/t-sfr.log.
+LEAD 00:4x: try "a click takes what is lit at the press; the open box doesn't swallow it" (drop corner_click's
+fillet_session/dim_edit box-takes-the-click rule) if it replays sk28-fillet-four-corners (s21: nothing lit in live) and
+skfillet s192 and the other box takes; live2 FILLET-BOX-CLICK queued (clicks at 0/50/150/350 ms rest) to confirm.
+USER-FLOW-1 t1 on 7aad403a: 198/231 (uf1/ours2.json, .stderr; compare: copy run_dbg.py into tools/ui-parity as
+run_dbg_psui.py, PAIRDIFF=1 --compare-only --out uf1/cmp2, delete after). Left: (1) Fillet in BOTTOM view s116-131
+(live stays in Bottom: Shift+7 swallowed by the dropdown): edge clicks at [0,0,10] etc. (vertical edges end-on at block
+corners); live adds an item per click (4), ours alternates 0/1/0/1 items; our hover there is a bottom-cap edge
+(Side n x CapStart). Next: reproduce in a GPUI test (block, Bottom view, Fillet, click 4 corners). (2) Shell 2.5 = bool.
+(3) s178 Slot label dblclick at fixed px (1209,451): likely downstream of (1)/(2) (model differs), recheck after.
+SKFILLET-REACH (relay 00:0x): live lights a line to ~5 px and a corner to ~8 px along its bisector.
 LEAD RULES: hand off and end the turn at 200k. For big replay triages write a script that prints only a summary
 (e.g. /root/psui-scratch/stepdiff.py, run_dbg.py PAIRDIFF); never read state JSON whole.
 ROUND-VALUE (live2 19:3x): ours already drops trailing zeros (format_quantity, previews + labels, mm + inch).
