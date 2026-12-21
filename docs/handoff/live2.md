@@ -21,9 +21,9 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
 - NOW 12-21 21:06. DONE today (relay live2-c153-0750.md): FILL-G0-RULE, UF3-FILLET-NUMBERS, LOFT-TIP-ORDER, SKFILLET, PTCIRCLE-SWEEP, USER-FLOW-4
   (main 5acec892), HOOKPICK first set -> live/sketch/hookpick.json (c400/build.py, anae.py): of two Points in reach after a jump the rightmost
   wins (from above and the upper left only), first lit holds on a walk. PROVISIONAL: skasm holds 9fa78e2311 until hookpick-f is in.
-  ON L4, runs by itself: unit l24-pp-c400x2 (EXT-AHEAD), then l24-pp-c400f waits for it and runs c400/qfp.txt in this order:
-  1. EXT-AHEAD (psui, REQUESTS 19:13): hm1219-sktools-extend3 t1 retake. COPY ev/shots/hm1219-sktools-extend3--t1-*ptr-ahead* to
-     live/sketch/ext-ahead/ BEFORE deleting its dumps; tell psui (E1-to-V3 and E2-to-empty; preview width).
+  1. EXT-AHEAD (psui, REQUESTS 19:13): take DONE, all '*ptr-ahead*' shots + the jsonl SAVED in live/sketch/ext-ahead/. LEFT: tell psui,
+     mark ANSWERED, delete its dumps in ev/shots + rt/out by exact list.
+  ON L4, runs by itself: unit l24-pp-c400f (c400/qfp.txt), in this order:
   2. hm1221-hookpick-f (lead's two follow-ups + skasm HOOKPICK-TIE; c400/genf.py): same x with the LOWER Point newer (upper or newer wins?);
      ab and e2 jumped to from below, left, right; each twice; hlog after the pre-jump hover shows a Point already lit. Not analysed yet
      (labels '<layout>-<from>-<rep>'). Add to hookpick.json, mark HOOKPICK-TIE ANSWERED, tell skasm + lead. Winner changes with direction = rule wrong.
