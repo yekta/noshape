@@ -363,6 +363,34 @@ def popup_buttons_as_live(steps, live):
     return steps if changed else None
 
 
+def hover_rests_as_live(steps, live):
+    """A toolbar tool's hover live read its tooltip on well past the 2.2 s its description takes to unfold after the
+    pointer's last move (2.7 s or more: its `t` less its last `mt`) rests that long in ours, at most 3 s
+    (hm1220-userflow1 s2: read 13 s after, expanded; its 2.0 s reads at s78-s191 not). None when no step changes."""
+    try:
+        d = json.loads(Path(live).read_text())
+    except (OSError, ValueError, TypeError):
+        return None
+    rest = {}
+    for s in d.get("steps") or []:
+        mt = s.get("mt")
+        if isinstance(mt, str):
+            try:
+                mt = json.loads(mt)
+            except ValueError:
+                mt = None
+        last = mt[-1] if isinstance(mt, list) and mt and isinstance(mt[-1], (int, float)) else s.get("tmove")
+        if isinstance(s.get("t"), (int, float)) and isinstance(last, (int, float)) and isinstance((s.get("state") or {}).get("tooltip"), str):
+            rest[s.get("step")] = s["t"] - last
+    changed = False
+    for i, step in enumerate(steps, 1):
+        on = step.get("on") if isinstance(step, dict) else None
+        if isinstance(on, dict) and "tool" in on and step.get("do") == "hover" and rest.get(i, 0) >= 2700 and step.get("ms", 0) < 2700:
+            step["ms"] = round(min(rest[i], 3000))
+            changed = True
+    return steps if changed else None
+
+
 def recorded_canvas_width(live):
     """The width of live's graphics area in a take (px; its cameras' width_mm / mmPerPixel, a drawing's left out), None
     without one."""
@@ -471,6 +499,7 @@ def run_one(app, scenario, out, display, timeout, height=None, live=None):
     data = json.loads(Path(scenario).read_text())
     steps = select_other_rows_as_live(data.get("steps") or [], live) if live else None
     steps = (popup_buttons_as_live(steps or data.get("steps") or [], live) or steps) if live else None
+    steps = (hover_rests_as_live(steps or data.get("steps") or [], live) or steps) if live else None
     if steps:
         script = Path(config, Path(scenario).name)
         script.write_text(json.dumps(dict(data, steps=steps)))
