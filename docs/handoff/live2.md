@@ -40,11 +40,7 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   (getFeatureMsg().constraints[].parameters) + pre.js (selectionIds; map by hovering each point in select mode).
 - DONE 12-21 00:0x: SKFILLET-REACH queued 4bf1aadcfe (relay 00:0x). Seed lessons: `f` = Zoom to fit (Sketch fillet = toolbar
   {tool:'Sketch fillet'}); dpx targets need keepTag:true, or no hover ids. Analysis: l24/c385/ana.py.
-- DONE 12-20 15:4x: IMPORT-TOL + threshold (core; core/imptol-1220 + import-analytic index): analytic within ~10 um of the best fit.
-  Disk: freed 7.4 GB (del-shots-1220.txt, prof1/3/5/6, *.bak-*); prof2/prof4 are the lanes' Chrome profiles.
-  surface's area. Disk 12-20: freed 7.4 GB (shots < 12-17 + landed 12-17/18 by exact list del-shots-1220.txt, prof1/3/5/6, *.bak-*).
-  own bumps (l24/c377/gen.py, fit.py): torus TORUS <=160um, SPLINE >=180um; cylinder CYL <=70um, SPLINE >=80um = ~1e-5 m from the
-  best-fit surface; live reports the FITTED analytic. 2ada: 13 faces, 1 torus, 42670.893. core/import-analytic/index.md; core + lead told.
+- DONE 12-20 15:4x: IMPORT-TOL (core): analytic within ~10 um of the best fit; core/import-analytic/index.md.
 - DONE 12-20 14:0x: FEATURE-LIST-FEEL (lead, for psui) QUEUED 0efe9956 (28 takes hm1220-flist-*, t1=t2; start flist6 built in both lane
   docs via kern/nrun2.mjs ONLY=flist6 (st/starts.json) and added to tests/ui-parity/starts.json). c374: gen.py, js/rows.js (list rows +
   classes), js/lsd.js (element diff vs baseline: drop-indicator/ghost), js/tlf.js + tlfr.js (rAF timeline), an.py, cmp.sh (t1 vs t2),
