@@ -2,51 +2,35 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-21 01:57 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-21 04:15 UTC.
 
-## RESUME HERE (12-21 01:57 UTC)
-- FIRST: 2t fix LANDED 88d56b8248 (hang5 1dd31e04f7 too) but at exactly 2.5 it is NOT live's: live2 USERFLOW-SHELL-2T
-  (live/bool/shell-fuzz-live/userflow-2t-faces.txt): live 2.5 = 20 faces 22311.670, ONE 270 deg r7.5 hole-offset face
-  tangent to the x 77.5 / y 47.5 walls (separate faces, no seam) and the corner pocket beyond the tangent lines SOLID
-  (3 r2.5 inner corners, floor 3182.190). Ours 26 f 22123.894 (pocket hollow). 2.4 (22 f 21306.817) and 2.6 (25 f
-  22919.197) equal ours exactly. Asked the lead; likely fix forward: at an exact touch keep the region cut off
-  between the tangent lines solid; then T1 shell_walls_whose_offsets_touch_build asserts 22311.670 (closed form
-  78000 - 17.5 x (75x45 - 3 x 2.5^2 (1 - pi/4) - 3/4 pi 7.5^2 - 7.5^2)) and 20 faces. Corpus diff BEFORE queuing.
-- ae90ae: live2 SHELLFUZZ-AE90-3412: live's Hollow (no face removed) 2577.353 vs ours 2576.668: the same 0.685 gap,
-  so it is in the CLOSED shell (an inner offset face), not the opening: compare live/bool/shell-fuzz-live/
-  ae90-faces.txt face by face with ours (bool-lip xclosed_probe). 34128ac8: live's extra face = a second piece KGiC
-  (0.143 mm2) of the y<0 slant offset, or KGWB (0.080) of the rim lip (3412-faces.txt vs /root/bool-scratch/x34-ours.txt).
-- Speed step in flight: .pd.sh in bool-speed2 building on vibex9 (/root/bool-scratch/pd.out; dumps the knife's
-  classify calls >= 20 ms into vibex9 ~/tmp/bool/pf/cd as cN.brep + cN.txt (point, ms)). Not finished at 01:57.
-- LANDED: knurl memory (62fca747; next gates run 3 knurls on vibe2), hang5, 2t, stage 1. Remove worktrees bool-hang5,
-  bool-twot, bool-knurlmem and their vibe2/vibex9 copies.
-- RULE (lead 12-21 00:5x): before queuing any Shell/Boolean change, run the 211-case shell corpus with the change and
-  its parent (sorted, all but time) + confirm live-refused cases still refuse; never after. (ff388bfa: done after,
-  identical in all 211, 84 refusals both.)
-- NOW (lead: real docs first, then ae90ae / 34128ac8): core's speed items (Mac 12-20): c2-hunting-knife Fillet 8 145 ms
-  vs live 11; c2-impeller-loft Delete face 2 160 vs 11. vibex9 (loaded, ~4x the Mac): Fillet 8 582-600, Delete face 2
-  644-715. NOSHAPE_KERNEL_PROFILE=1 breakdown: Fillet 8 = classify_point 249 ms in 4 calls (solids < 200 faces use
-  OCCT's BRepClass3d_SolidClassifier, geom.cpp classify_point; B-spline handle), op_fillet 240 (blend.scaled 183),
-  face_project_point_near 133 (1311 calls), face_project_point 67, min_distance 60 (callers in core's
-  blend_section.rs). Delete face 2 = op_defeature 619 (OCCT Defeaturing: EF 291, FF 102) + is_valid 91. Knife's other
-  slow ones differ: Chamfer 1 538 (boolean.rust.sections_ahead 159, op_loft 130), Fillet 2 319, Split 4 223
-  (project_along 159 in 7 calls), Extrude 8/9 (props_*_estimate ~100). Worktree bool-speed2 (origin/main 12-21) has
-  X_CLASSIFY_DUMP (geom.cpp: dumps solid + point of classify calls >= 20 ms; never land); .pd.sh builds ops on vibex9
-  and dumps into vibex9 ~/tmp/bool/pf/cd; .pf.sh times the two models (~/tmp/bool/pf/*.out, *-prof.out).
-  NEXT: replay a dumped classify in a kernel probe, make it fast (bbox / own rays for B-spline solids), then the
-  projections; Delete face 2: what it deletes, a direct path vs OCCT Defeaturing.
-- THEN fuzz (live2 face tables asked):
-  * ae90ae729ce0a96e: now quadrics 240 ms, 54 f 2501.401 (live 2502.087). Ours = closed shell (no face removed,
-    2576.668, 2 shells) minus the opening's r6..r6.1 strip (75.266) exactly; only quadrics builds. The 0.686 is in
-    some wall: compare live's face table.
-  * 34128ac8edc70e58: quadrics 82 f 3175.151, 430 ms (live 83 f 3174.773, 27 ms). Ours has a 0.08 mm2 sliver plane
-    near (59.5, 10.39, 1.9) and one rim face (26 mm2) round the removed slope. Our face table
-    /root/bool-scratch/x34-ours.txt.
-  * Probes (bool-lip shell.rs, never land): xclosed_probe (SHELL_CASE, closed vs open + result faces), xuserflow /
-    xbracket probes; vibex9 ~/tmp/bool/cases has the two cases, ~/tmp/bool/xcl-all, xu-all binaries.
-- CLEANUP: stage 1 LANDED (624b3e57ed, 6d204c2074), bool-rr removed; close TICKETS SHELL-LIP-BEHIND-REMOVED-FACES.
-  Remove bool-lip (+ vibe2 bool-lip(-gate), vibex9 bool-lip) after ae90ae/34128ac8; bool-hang5, bool-twot,
-  bool-knurlmem once landed. Stale branches bool-touch, bool-win2, bool-winfix, bool-torus, bool-p0.
+## RESUME HERE (12-21 04:15 UTC)
+- QUEUED 6e5621cd (unit bool-land-2tfix, /root/bool-scratch/land-2tfix.out; worktree bool-twot): at an exact 2t touch
+  the cavity pieces the touch lines cut off stay solid (shell.cpp fill_touch_pockets, only when offsets_touch_gap <=
+  1e-8). USER-FLOW-1 2.5 mm = 20 f 22311.670 as live (T1 shell_walls_whose_offsets_touch_build). Checked BEFORE
+  queuing: 211-case corpus vs parent NO DIFF (84 refusals both), kernel shell:: 63 ok, kernel_robustness shell_ T2 ok
+  (bar the known after_chamfer_patch), g++-13 rc 0. Reported. When it lands: remove bool-twot + vibe2/vibex9 copies.
+- NOW (lead 04:1x): the knife's classify speed. First check whether caching the classifier per solid is most of the
+  win (the 8 dumped calls >= 20 ms: one 14-face B-spline solid, 4 points each twice, 57-128 ms per call; one more on
+  a 28-face solid 25 ms). Dumps: vibex9 ~/agents/bool-keep/cd (c1.brep, c2.brep, c*.txt = point m + ms). Probe code
+  (X_CLASSIFY_DUMP in geom.cpp classify_point, NOSHAPE_CLASSIFY_RAYS forcing rays, shell::xclassify_probe with X_CD):
+  branch parked/bool-speed2 (never land; scripts /root/bool-scratch/speed2/.pd.sh .pf.sh). Find the caller (core's
+  blend_section.rs?) and whether each call gets a new OcShape (cache miss). Then the projections / min_distance;
+  Delete face 2 (op_defeature 619 ms vibex9): a direct path vs OCCT Defeaturing.
+- THEN 34128ac8: live's 83rd face is no new face: the input's two coplanar faces JFO + KFmC (1.428 mm2 each, plane
+  n(0,-0.5,-0.866), split at y -20) stay apart in live; our unify merges them (x34-ours r6 2.855). Fix = keep the
+  input's edges between kept faces in unify: touches every Boolean, so the full gate + a live check on any face count
+  change (lead 04:1x).
+- ae90ae: live's Hollow 2577.353 vs ours 2576.668: the 0.685 is in the closed shell's inner offset faces: compare
+  live/bool/shell-fuzz-live/ae90-faces.txt face by face (bool-lip probes are parked/bool-lip).
+- CLEANUP RULE (DECISIONS 949dbaaabf): same turn a change lands/drops, remove its worktree + ~/agents copies on
+  vibe2/vibex9/Mac; parked work -> branch parked/<name>; <= 3 local trees (current, bool-handoff, bool-gate-base).
+  Parked by the lead 12-21: parked/bool-exactt, parked/bool-fast26, parked/bool-lip. Stale branches bool-touch,
+  bool-win2, bool-winfix, bool-torus, bool-p0. Close TICKETS SHELL-LIP-BEHIND-REMOVED-FACES.
+- RULE (lead 12-21): before queuing any Shell/Boolean change, the 211-case shell corpus with the change and its
+  parent (sorted, all but time) + live-refused cases still refuse. Recipe: worktree .all.sh/.corp.sh (bool-twot):
+  vibe2 ~/agents/bool-corpora/shellcorpus/cases, debug kernel test binary, shell::shell_corpus_probe, parent by
+  swapping in `git show HEAD^:crates/kernel/cpp/shell.cpp`; vibe2's one slot is often free when vibex9's two are not.
 - PARKED: 2dce92b4 (live seals a void at the exactly-t tie: keep our refusal; bool-lip X_EXACTT slabs 48 f 18607.785 vs
   live 49 f 18607.42). 4f39/5929 (lead 23:0x): live keeps the void AS IS inside the wall (4f39-faces.txt); bool-lip
   X_VOID (shell the filled part, cut the void back) builds 10 of the 18 live-refused void cases, so it needs an
