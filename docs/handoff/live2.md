@@ -21,13 +21,14 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
 - NOW 12-21 21:06. DONE today (relay live2-c153-0750.md): FILL-G0-RULE, UF3-FILLET-NUMBERS, LOFT-TIP-ORDER, SKFILLET, PTCIRCLE-SWEEP, USER-FLOW-4
   (main 5acec892).
   1. EXT-AHEAD: DONE, psui told, shots in live/sketch/ext-ahead/ (kept), dumps deleted.
-  ON L4: l24-pp-c405 (c405/qall.txt), then l24-pp-c401s (SPLHANDLE-PLUMB -d, -f; c401/plumb.py -> splhandle-plumb.json). c405 holds, in order:
-     OFFLOOP (c405/gen.py) a-f, h, neg (skasm 23:22 -> live/sketch/offloop.json; (g) once
-     the side can be chosen), ptczoom-a, -b, LEVELPAR k/k2/kr, PTCIRCLE-LEVEL a-f, DRAGCLICK t1/t2.
+  ON L4: l24-pp-c405 runs OFFLOOP a-f, h, neg (c405/gen.py; read with c405/ana.py -> live/sketch/offloop.json, tell skasm how the change is split;
+     (g) once the side can be chosen). Then l24-pp-swap4 (c405/swap4.sh) starts l24-pp-c406 (c405/qall2.txt), lead's order 23:58:
+     LEVELPAR k/k2/kr, ptczoom-a, -b, splplumb-d, -f (c401/plumb.py -> splhandle-plumb.json), PTCIRCLE-LEVEL a-f, DRAGCLICK t1/t2.
+     Flipped Fillets go right after splplumb: build the seed before that.
   2. HOOKPICK DONE, FINAL (live/sketch/hookpick.json; lead + skasm told): neither lit = greatest SKETCH x, then sketch y (0, 90, 180 deg); a lit Point
      keeps it; the reach is a SCREEN box (-5.5..+8.5, -7.5..+6.5 px) that doesn't turn. Back face: the sketch's own axes, not world (8/8).
      Read: LEVELPAR k with c402/ana.py (two right-to-left lines, which wins); c404/gen.py -> ptcircle-level.json, dragclick.json.
-     Then to build: LINEREACH-DRAW (psui, REQUESTS end), flipped Fillets.
+     Then to build: LINEREACH-DRAW (psui, REQUESTS end).
   3. LEVELPAR DONE (live/sketch/levelpar.json; skasm told): PARALLEL only to a crossed line drawn right to left / down; midpoint start PERPENDICULAR.
   PTCIRCLE-ZOOM takes hm1221-ptczoom-a (R 36, 102 px), -b (61, 20) (c401/zoom.py;
   Points far apart per group, group undone) -> ptcircle-zoom.json.
