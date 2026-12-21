@@ -1,11 +1,11 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-21 13:10 UTC. Read docs/DECISIONS.md
+Updated 2026-12-21 12:50 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 12-21 13:10 UTC (newest)
+### STATE 12-21 12:50 UTC (newest)
 - NEXT: USER-FLOW-4 (live2 recording it, a sketch-heavy session): take its diffs first when it lands.
 - USER-FLOW-3 t1 (rp164, main e28b943, vibex9): 146/481. Sketch s1-41 (spline through 4 points + tangent arc) match.
   First diff s111 (sketch on Plane 1 took Top: cplane's stale 100 mm default size); nearly all later diffs cascade
