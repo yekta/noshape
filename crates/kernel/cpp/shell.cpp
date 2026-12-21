@@ -14914,6 +14914,64 @@ static TopoDS_Shape without_internal(const TopoDS_Shape& s, HHist& hist)
   return out;
 }
 
+// Where walls' offsets touch exactly, the cavity pieces the touch lines cut off a bigger one stay solid (live, lead
+// 12-21: USER-FLOW-1's block at 2.5 mm, its corner beyond the Ø10 hole's offset solid, 20 faces).
+void fill_touch_pockets(const TopoDS_Shape& solid, Built& b)
+{
+  const bool dbg = std::getenv("NOSHAPE_SHELL_DEBUG") != nullptr;
+  BRepAlgoAPI_Cut cut;
+  build_stoppable(cut, solid, b.result);
+  if (cut.HasErrors() || !cut.IsDone())
+    return;
+  std::vector<std::pair<double, TopoDS_Shape>> pieces;
+  for (TopExp_Explorer x(cut.Shape(), TopAbs_SOLID); x.More(); x.Next())
+    pieces.emplace_back(volume_of(x.Current()), x.Current());
+  if (dbg)
+    std::fprintf(stderr, "shell: touch: %d cavity pieces\n", (int)pieces.size());
+  if (pieces.size() < 2)
+    return;
+  std::sort(pieces.begin(), pieces.end(), [](const auto& a, const auto& c) { return a.first > c.first; });
+  ShapeIMap big_edges;
+  TopExp::MapShapes(pieces[0].second, TopAbs_EDGE, big_edges);
+  ShapeList tools;
+  double    filled = 0;
+  for (size_t i = 1; i < pieces.size(); ++i)
+  {
+    bool touches = false;
+    for (TopExp_Explorer e(pieces[i].second, TopAbs_EDGE); e.More() && !touches; e.Next())
+      touches = big_edges.Contains(e.Current());
+    if (dbg)
+      std::fprintf(stderr, "shell: touch: piece %.9g mm3, touches the cavity %d\n", pieces[i].first, (int)touches);
+    if (!touches)
+      continue;
+    tools.Append(pieces[i].second);
+    filled += pieces[i].first;
+  }
+  if (tools.IsEmpty())
+    return;
+  ShapeList args;
+  args.Append(b.result);
+  BRepAlgoAPI_Fuse fu;
+  fu.SetArguments(args);
+  fu.SetTools(tools);
+  fu.Build(new_cancel_indicator()->Start());
+  if (fu.HasErrors() || !fu.IsDone())
+    return;
+  HHist              uh;
+  const TopoDS_Shape r  = single_solid(unify_shape(fu.Shape(), uh));
+  const double       v0 = volume_of(b.result) + filled;
+  if (!valid_solid(r) || std::abs(volume_of(r) - v0) > 1e-9 * std::abs(v0))
+    return;
+  HHist h = fu.History();
+  if (!uh.IsNull())
+    h->Merge(uh);
+  if (b.history.IsNull())
+    b.history = h;
+  else
+    b.history->Merge(h);
+  b.result = r;
+}
+
 OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, double thickness, bool outward,
                                 uint8_t method)
 {
@@ -15039,6 +15097,8 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
                     ((method == 0 || method == 2) && timed("slabs", [&] { return by_slabs_retried(base, removed, thickness, sign, b); }));
   if (!done)
     fail_op("shell failed");
+  if (gap <= 1e-8)
+    fill_touch_pockets(base, b);
   if (!pre.IsNull() && !b.history.IsNull())
     pre->Merge(b.history);
   return make_result({solid.shape}, without_inverted_slivers(b.result, thickness), pre.IsNull() ? b.history.get() : pre.get());

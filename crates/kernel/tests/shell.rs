@@ -268,14 +268,18 @@ fn user_flow_shell_volume(t: f64) -> f64 {
 }
 
 /// At exactly 2t the hole's offset wall touches both inner walls along a line each: it builds (live builds it, the
-/// default 2.5 mm; it used to fail "Could not shell part with selections.").
+/// default 2.5 mm; it used to fail "Could not shell part with selections."), the corner beyond the touch lines solid:
+/// the cavity less the offset disk's three quarters and the square between its centre and that corner (live 20
+/// faces, 22311.670 mm³).
 #[test]
 fn shell_walls_whose_offsets_touch_build() {
     let p = user_flow_block();
     let r = shell_solid(&p, &top(&p, 20.0), 2.5, ShellSide::Inside, ShellMethod::Auto).expect("shell at 2.5 mm").shape;
     assert!(r.is_valid() && r.solids().len() == 1);
-    let want = user_flow_shell_volume(2.5);
+    let pi = std::f64::consts::PI;
+    let want = 78000.0 - 17.5 * (75.0 * 45.0 - 3.0 * 6.25 * (1.0 - pi / 4.0) - 0.75 * pi * 56.25 - 56.25);
     assert!(close(vol(&r), want), "{} vs {want}", vol(&r));
+    assert_eq!(r.faces().len(), 20);
 }
 
 /// Just past 2t the hole's offset wall crosses both inner walls: the corner beyond it is a pocket of its own.
