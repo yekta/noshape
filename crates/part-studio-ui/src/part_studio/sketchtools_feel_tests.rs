@@ -300,14 +300,24 @@ fn rows() -> Vec<Row> {
             click(cx, window, &view, (300., 300.));
             click(cx, window, &view, (400., 300.));
             keys(cx, window, &["escape"]);
-            cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Extend, w, cx))).unwrap();
-            pointer(cx, window, &view, (399., 300.));
-            let hovered = cx.update(|cx| {
-                let v = view.read(cx);
-                let sk = v.sketch_data(cx).unwrap().sketch.clone();
-                v.sketch.as_ref().unwrap().hover.and_then(|e| sk.kind(e))
-            });
-            expect(hovered, Some(noshape_sketch::EntityKind::Line), "hovered at the line's end")
+            let mut lit = |t: Tool| {
+                cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(t, w, cx))).unwrap();
+                pointer(cx, window, &view, (399., 320.));
+                pointer(cx, window, &view, (399., 300.));
+                // (No GPU here: the hover goes by reach.)
+                cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+                    let vp = v.viewport.clone();
+                    vp.update(cx, |vp, _| vp.place_pointer(glam::DVec2::new(399., 300.)));
+                    v.on_viewport_event(&vp, &ViewportEvent::Hover(None), w, cx);
+                }))
+                .unwrap();
+                cx.update(|cx| {
+                    let v = view.read(cx);
+                    v.sketch.as_ref().unwrap().hover.and_then(|e| v.sketch_data(cx).unwrap().sketch.kind(e))
+                })
+            };
+            let got = (lit(Tool::Select), lit(Tool::Extend));
+            expect(got, (Some(noshape_sketch::EntityKind::Point), Some(noshape_sketch::EntityKind::Line)), "Select, Extend at the line's end")
         } },
         // (live2's "extendHover" light blue was the sketch's X axis under its line: behaviours "psui (2992)".)
         Row { id: "extend / hover draws no extension", live: "behaviours 'psui (2992)': the line and its end lit orange, nothing past it; the clicks: the curve, then the boundary", gap: false, check: |cx| {
