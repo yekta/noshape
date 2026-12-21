@@ -174,6 +174,24 @@ fn shell_opens_a_shallow_removed_face_beside_another() {
     assert!((vol(&part) - vol(&r) - lip).abs() < 1e-3, "{} taken, the lip {lip}", vol(&part) - vol(&r));
 }
 
+/// A removed frame-shaped face opens (shell corpus b9283587, t 0.1: live refuses it): a 60 x 40 x 20 mm box with 1 mm
+/// walls, open at its front, a tube r 6..7 mm from floor to ceiling, the front's rim and the ceiling removed, 0.1 mm in.
+/// Every wall's hollow runs out through the rim and up through the ceiling (not a 0.1 mm skin across the rim, 13.06 mm³).
+#[test]
+fn shell_opens_a_removed_rim_of_a_thin_walled_box() {
+    let tray = cut(&bx([0.0; 3], [60.0, 40.0, 20.0]), &bx([1.0, -1.0, 1.0], [59.0, 39.0, 19.0])).unwrap().shape;
+    let part = cut(&fuse(&tray, &cyl_z(20.0, 20.0, 1.0, 7.0, 18.0)).unwrap().shape, &cyl_z(20.0, 20.0, -1.0, 6.0, 22.0)).unwrap().shape;
+    let along = |f: &Shape, n: DVec3| f.normal_at_point(f.centroid().unwrap()).is_ok_and(|m| m.dot(n) > 1.0 - 1e-9);
+    let rm: Vec<Shape> = part.faces().into_iter().filter(|f| along(f, -DVec3::Y) && f.centroid().unwrap().y.abs() < 1e-9 || along(f, -DVec3::Z) && (f.centroid().unwrap().z - 19.0).abs() < 1e-9).collect();
+    assert_eq!(rm.len(), 2);
+    let r = shell_solid(&part, &rm, 0.1, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
+    // (the hollow: the outer box's offset less the cavity's and the bore's, plus the tube's own)
+    let pi = std::f64::consts::PI;
+    let hollow = 59.8 * 39.9 * 19.8 - 58.2 * 39.1 * 18.1 - pi * 6.1 * 6.1 * 1.7 + pi * (6.9 * 6.9 - 6.1 * 6.1) * 18.1;
+    assert!((vol(&part) - vol(&r) - hollow).abs() < 1e-3, "{} taken, the hollow {hollow}", vol(&part) - vol(&r));
+    assert_eq!(r.count(ShapeType::Face), 26);
+}
+
 /// Walls thicker than the part beside a shallow opening (shell corpus 50484ee4): a 60 x 40 x 20 mm block opened on
 /// its front and its bottom, 25 mm in. The bottom has less than a wall behind it, the front's walls fill the rest:
 /// refused, as before the shallow opening opened (not the block back unchanged).
@@ -2279,4 +2297,282 @@ fn a_fuzz_shell_with_a_partly_vanishing_step_ring_builds_directly() {
     assert_eq!(last_shell_path(), "quadrics");
     assert!(r.is_valid());
     assert!((vol(&r) * 1e9 - 3174.773).abs() < 2e-4 * 3174.773, "{} mm³", vol(&r) * 1e9);
+}
+
+
+#[test]
+#[ignore = "T2: probe"]
+fn xsh5_probe() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell");
+    let s = read_brep(&dir.join("shellhang-shell5-part2-input.brep")).unwrap();
+    let all = s.faces();
+    let _ = set_working_scale(1000.0);
+    let dump = |s: &Shape, name: &str| {
+        println!("== {name}: {:.6} mm3, {} faces, valid {}", vol(s) * 1e9, s.count(ShapeType::Face), s.is_valid());
+        for (i, f) in s.faces().iter().enumerate() {
+            let c = f.centroid().unwrap();
+            let bb = f.bounding_box(true).unwrap();
+            let k = match f.face_surface() { Ok(Surface::Plane(_)) => "plane".to_string(), Ok(Surface::Cylinder { radius, origin, axis, .. }) => format!("cyl r{:.4} o ({:.3} {:.3} {:.3}) ax ({:.2} {:.2} {:.2})", radius * 1e3, origin.x * 1e3, origin.y * 1e3, origin.z * 1e3, axis.x, axis.y, axis.z), Ok(o) => format!("{:?}", o).chars().take(30).collect(), Err(e) => format!("{e}") };
+            let n = f.normal_at_point(c).map(|n| format!("({:.3} {:.3} {:.3})", n.x, n.y, n.z)).unwrap_or_default();
+            println!("  f{i} {k} c ({:.3} {:.3} {:.3}) n {n} a {:.3} bb ({:.3} {:.3} {:.3})..({:.3} {:.3} {:.3})", c.x * 1e3, c.y * 1e3, c.z * 1e3, f.area().unwrap() * 1e6,
+                bb.min.x * 1e3, bb.min.y * 1e3, bb.min.z * 1e3, bb.max.x * 1e3, bb.max.y * 1e3, bb.max.z * 1e3);
+        }
+    };
+    dump(&s, "part");
+    let live = read_step(&dir.join("shellhang-shell5-part2-live.step"), LengthUnit::Meter).unwrap().remove(0).shape;
+    dump(&live, "live");
+    let r = shell_solid(&s, &[all[5].clone(), all[20].clone()], 0.003, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
+    println!("path {}", last_shell_path());
+    dump(&r, "ours");
+}
+
+#[test]
+#[ignore = "T2: probe"]
+fn xcase_dump_probe() {
+    let Some(case) = std::env::var_os("SHELL_CASE") else { return };
+    let case = std::path::PathBuf::from(case);
+    let s = read_brep(&case.with_extension("brep")).unwrap();
+    for (i, f) in s.faces().iter().enumerate() {
+        let c = f.centroid().unwrap();
+        let bb = f.bounding_box(true).unwrap();
+        let k = match f.face_surface() { Ok(Surface::Plane(_)) => "plane".to_string(), Ok(Surface::Cylinder { radius, .. }) => format!("cyl r{:.4}", radius * 1e3), Ok(o) => format!("{:?}", o).chars().take(400).collect(), Err(e) => format!("{e}") };
+        let n = f.normal_at_point(c).map(|n| format!("({:.3} {:.3} {:.3})", n.x, n.y, n.z)).unwrap_or_default();
+        println!("  f{i} {k} c ({:.3} {:.3} {:.3}) n {n} a {:.3} bb ({:.3} {:.3} {:.3})..({:.3} {:.3} {:.3})", c.x * 1e3, c.y * 1e3, c.z * 1e3, f.area().unwrap() * 1e6,
+            bb.min.x * 1e3, bb.min.y * 1e3, bb.min.z * 1e3, bb.max.x * 1e3, bb.max.y * 1e3, bb.max.z * 1e3);
+    }
+}
+
+#[test]
+#[ignore = "T2: probe"]
+fn xcommon_probe() {
+    let Ok(dir) = std::env::var("X_COMMON_DIR") else { return };
+    let solid = read_brep(std::path::Path::new(&format!("{dir}/solid.brep"))).unwrap();
+    let union = read_brep(std::path::Path::new(&format!("{dir}/union.brep"))).unwrap();
+    println!("solid {:.3} valid {} solids {}; union {:.3} valid {} solids {} faces {}", vol(&solid) * 1e9, solid.is_valid(), solid.solids().len(), vol(&union) * 1e9, union.is_valid(), union.solids().len(), union.faces().len());
+    for fz in [0.0, 1e-6, 1e-5, 1e-4] {
+        let opts = BooleanOptions { fuzzy: fz, ..Default::default() };
+        let t = std::time::Instant::now();
+        match boolean(BooleanOp::Common, std::slice::from_ref(&solid), std::slice::from_ref(&union), &opts) {
+            Ok(r) => println!("fuzzy {fz}: {:.3} mm3 valid {} faces {} solids {} path {:?} {:.0} ms", vol(&r.shape) * 1e9, r.shape.is_valid(), r.shape.faces().len(), r.shape.solids().len(), last_boolean_path(), t.elapsed().as_secs_f64() * 1e3),
+            Err(e) => println!("fuzzy {fz}: {e}"),
+        }
+    }
+    for (name, o) in [("glue shift", BooleanOptions { glue: Glue::Shift, ..Default::default() }), ("glue full", BooleanOptions { glue: Glue::Full, ..Default::default() }), ("scaled", BooleanOptions { scaled: true, ..Default::default() }), ("parallel", BooleanOptions { parallel: true, ..Default::default() })] {
+        match boolean(BooleanOp::Common, std::slice::from_ref(&solid), std::slice::from_ref(&union), &o) {
+            Ok(r) => println!("common {name}: {:.3} mm3 valid {} faces {}", vol(&r.shape) * 1e9, r.shape.is_valid(), r.shape.faces().len()),
+            Err(e) => println!("common {name}: {e}"),
+        }
+    }
+    if let Ok(r) = boolean(BooleanOp::Cut, std::slice::from_ref(&solid), std::slice::from_ref(&union), &BooleanOptions::default()) {
+        for (i, p) in r.shape.solids().iter().enumerate() {
+            let bb = p.bounding_box(true).unwrap();
+            println!("piece {i}: {:.3} mm3 faces {} bb {:.2?}..{:.2?}", vol(p) * 1e9, p.faces().len(), bb.min * 1e3, bb.max * 1e3);
+        }
+    }
+    let ub = union.bounding_box(true).unwrap();
+    println!("union bb {:.2?}..{:.2?}", ub.min * 1e3, ub.max * 1e3);
+    let bb = solid.bounding_box(true).unwrap();
+    let (mut ns, mut nu, mut nsu, mut nus) = (0usize, 0usize, 0usize, 0usize);
+    let h = 2.5e-3;
+    let mut z = bb.min.z + h / 2.0;
+    while z < bb.max.z { let mut y = bb.min.y + h / 2.0; while y < bb.max.y { let mut x = bb.min.x + h / 2.0; while x < bb.max.x {
+        let p = DVec3::new(x, y, z);
+        let a = matches!(solid.classify_point(p, 1e-9), Ok(PointClass::Inside));
+        let b = matches!(union.classify_point(p, 1e-9), Ok(PointClass::Inside));
+        if b && !a && nus % 40 == 0 { println!("out {:.1?}", p * 1e3); }
+        ns += a as usize; nu += b as usize; nsu += (a && b) as usize; nus += (b && !a) as usize;
+        x += h; } y += h; } z += h; }
+    let c = h * h * h * 1e9;
+    println!("grid: solid {:.0} union {:.0} both {:.0} union-outside {:.0} mm3", ns as f64 * c, nu as f64 * c, nsu as f64 * c, nus as f64 * c);
+    for (name, op, a, b) in [("solid-union", BooleanOp::Cut, &solid, &union), ("union-solid", BooleanOp::Cut, &union, &solid), ("fuse", BooleanOp::Fuse, &solid, &union)] {
+        match boolean(op, std::slice::from_ref(a), std::slice::from_ref(b), &BooleanOptions::default()) {
+            Ok(r) => println!("{name}: {:.3} mm3 valid {} faces {} solids {}", vol(&r.shape) * 1e9, r.shape.is_valid(), r.shape.faces().len(), r.shape.solids().len()),
+            Err(e) => println!("{name}: {e}"),
+        }
+    }
+}
+
+#[test]
+#[ignore = "T2: probe"]
+fn xtools_probe() {
+    let Ok(dir) = std::env::var("X_TOOLS_DIR") else { return };
+    let pts = [[16.2, -26.3, 13.8], [18.8, 26.2, 81.3], [18.8, -23.8, 66.3], [6.2, -3.8, 101.3], [1.2, -28.8, 101.3], [8.7, 31.2, 91.3], [-3.0, 0.0, 50.0]];
+    for k in 0..200 {
+        let p = std::path::PathBuf::from(format!("{dir}/tool{k}.brep"));
+        if !p.exists() { continue }
+        let t = read_brep(&p).unwrap();
+        let bb = t.bounding_box(true).unwrap();
+        let hits: Vec<usize> = pts.iter().enumerate().filter(|(_, q)| matches!(t.classify_point(DVec3::from_array(**q) * 1e-3, 1e-9), Ok(PointClass::Inside))).map(|(i, _)| i).collect();
+        println!("tool{k}: {:.3} mm3 faces {} valid {} bb {:.2?}..{:.2?} holds {:?}", vol(&t) * 1e9, t.faces().len(), t.is_valid(), bb.min * 1e3, bb.max * 1e3, hits);
+    }
+}
+
+#[test]
+#[ignore = "T2: probe"]
+fn xgrid_probe() {
+    let (Ok(td), Ok(cd)) = (std::env::var("X_TOOLS_DIR"), std::env::var("X_COMMON_DIR")) else { return };
+    let solid = read_brep(std::path::Path::new(&format!("{cd}/solid.brep"))).unwrap();
+    let union = read_brep(std::path::Path::new(&format!("{cd}/union.brep"))).unwrap();
+    let tools: Vec<Shape> = (0..200).map(|k| std::path::PathBuf::from(format!("{td}/tool{k}.brep"))).filter(|p| p.exists()).map(|p| read_brep(&p).unwrap()).collect();
+    let bb = solid.bounding_box(true).unwrap();
+    let (mut ns, mut nt, mut nu, mut miss) = (0usize, 0usize, 0usize, 0usize);
+    let h = 2.0e-3;
+    let mut z = bb.min.z + h / 2.0;
+    while z < bb.max.z { let mut y = bb.min.y + h / 2.0; while y < bb.max.y { let mut x = bb.min.x + h / 2.0; while x < bb.max.x {
+        let p = DVec3::new(x, y, z);
+        if matches!(solid.classify_point(p, 1e-9), Ok(PointClass::Inside)) {
+            ns += 1;
+            let t = tools.iter().any(|s| matches!(s.classify_point(p, 1e-9), Ok(PointClass::Inside)));
+            let u = matches!(union.classify_point(p, 1e-9), Ok(PointClass::Inside));
+            nt += t as usize; nu += u as usize;
+            if t && !u { if miss % 25 == 0 { println!("lost {:.1?}", p * 1e3); } miss += 1; }
+        }
+        x += h; } y += h; } z += h; }
+    let c = h * h * h * 1e9;
+    println!("grid: solid {:.0} tools {:.0} union {:.0} lost {:.0} mm3", ns as f64 * c, nt as f64 * c, nu as f64 * c, miss as f64 * c);
+}
+
+#[test]
+#[ignore = "T2: probe"]
+fn xfuse_probe() {
+    let Ok(td) = std::env::var("X_TOOLS_DIR") else { return };
+    let tools: Vec<Shape> = (0..200).map(|k| std::path::PathBuf::from(format!("{td}/tool{k}.brep"))).filter(|p| p.exists()).map(|p| read_brep(&p).unwrap()).collect();
+    let mut lo = DVec3::splat(1e9);
+    let mut hi = DVec3::splat(-1e9);
+    for t in &tools { let b = t.bounding_box(true).unwrap(); lo = lo.min(b.min); hi = hi.max(b.max); }
+    let h = 2.0e-3;
+    let grid = |u: &Shape| {
+        let (mut nt, mut nu, mut lost, mut extra) = (0usize, 0usize, 0usize, 0usize);
+        let mut z = lo.z + h / 2.0;
+        while z < hi.z { let mut y = lo.y + h / 2.0; while y < hi.y { let mut x = lo.x + h / 2.0; while x < hi.x {
+            let p = DVec3::new(x, y, z);
+            let t = tools.iter().any(|s| matches!(s.classify_point(p, 1e-9), Ok(PointClass::Inside)));
+            let i = matches!(u.classify_point(p, 1e-9), Ok(PointClass::Inside));
+            nt += t as usize; nu += i as usize; lost += (t && !i) as usize; extra += (i && !t) as usize;
+            x += h; } y += h; } z += h; }
+        let c = h * h * h * 1e9;
+        format!("grid tools {:.0} union {:.0} lost {:.0} extra {:.0}", nt as f64 * c, nu as f64 * c, lost as f64 * c, extra as f64 * c)
+    };
+    let report = |name: &str, r: Result<OpResult>| match r {
+        Ok(r) => println!("{name}: {:.3} mm3 valid {} solids {} | {}", vol(&r.shape) * 1e9, r.shape.is_valid(), r.shape.solids().len(), grid(&r.shape)),
+        Err(e) => println!("{name}: {e}"),
+    };
+    report("one", boolean(BooleanOp::Fuse, &tools[..1], &tools[1..], &BooleanOptions::default()));
+    report("one fuzzy 1e-7", boolean(BooleanOp::Fuse, &tools[..1], &tools[1..], &BooleanOptions { fuzzy: 1e-7, ..Default::default() }));
+    report("one scaled", boolean(BooleanOp::Fuse, &tools[..1], &tools[1..], &BooleanOptions { scaled: true, ..Default::default() }));
+    let mut s = tools[0].clone();
+    let mut ok = true;
+    for (k, t) in tools.iter().enumerate().skip(1) {
+        match boolean(BooleanOp::Fuse, std::slice::from_ref(&s), std::slice::from_ref(t), &BooleanOptions::default()) {
+            Ok(r) => {
+                let (a, b, c) = (vol(&s), vol(t), vol(&r.shape));
+                if c < a.max(b) * (1.0 - 1e-6) || r.shape.solids().is_empty() { println!("seq: step {k} shrinks: {:.3} + {:.3} -> {:.3}", a * 1e9, b * 1e9, c * 1e9); }
+                s = r.shape;
+            }
+            Err(e) => { println!("seq: step {k}: {e}"); ok = false; break }
+        }
+    }
+    if ok { report("seq", Ok(OpResult { shape: s, history: Default::default() })); }
+}
+
+#[test]
+#[ignore = "T2: probe"]
+fn xpairs_probe() {
+    let Ok(td) = std::env::var("X_TOOLS_DIR") else { return };
+    let tools: Vec<Shape> = (0..200).map(|k| std::path::PathBuf::from(format!("{td}/tool{k}.brep"))).filter(|p| p.exists()).map(|p| read_brep(&p).unwrap()).collect();
+    let boxes: Vec<_> = tools.iter().map(|t| t.bounding_box(true).unwrap()).collect();
+    let cents: Vec<DVec3> = tools.iter().map(|t| mass_properties(t).unwrap().center).collect();
+    for i in 0..tools.len() {
+        for j in i + 1..tools.len() {
+            let (a, b) = (&boxes[i], &boxes[j]);
+            if a.min.x > b.max.x + 1e-6 || b.min.x > a.max.x + 1e-6 || a.min.y > b.max.y + 1e-6 || b.min.y > a.max.y + 1e-6 || a.min.z > b.max.z + 1e-6 || b.min.z > a.max.z + 1e-6 { continue }
+            match boolean(BooleanOp::Fuse, std::slice::from_ref(&tools[i]), std::slice::from_ref(&tools[j]), &BooleanOptions::default()) {
+                Ok(r) => {
+                    let (vi, vj, v) = (vol(&tools[i]), vol(&tools[j]), vol(&r.shape));
+                    let ci = tools[i].classify_point(cents[i], 1e-9).ok() == Some(PointClass::Inside) && r.shape.classify_point(cents[i], 1e-9).ok() != Some(PointClass::Inside);
+                    let cj = tools[j].classify_point(cents[j], 1e-9).ok() == Some(PointClass::Inside) && r.shape.classify_point(cents[j], 1e-9).ok() != Some(PointClass::Inside);
+                    if v < vi.max(vj) * (1.0 - 1e-6) || v > (vi + vj) * (1.0 + 1e-6) || ci || cj || !r.shape.is_valid() {
+                        println!("pair {i} {j}: {:.3} + {:.3} -> {:.3} valid {} drops {} {} path {:?}", vi * 1e9, vj * 1e9, v * 1e9, r.shape.is_valid(), ci, cj, last_boolean_path());
+                    }
+                }
+                Err(e) => println!("pair {i} {j}: {e}"),
+            }
+        }
+    }
+    println!("pairs done");
+}
+
+#[test]
+#[ignore = "T2: probe"]
+fn xloo_probe() {
+    let Ok(td) = std::env::var("X_TOOLS_DIR") else { return };
+    let tools: Vec<Shape> = (0..200).map(|k| std::path::PathBuf::from(format!("{td}/tool{k}.brep"))).filter(|p| p.exists()).map(|p| read_brep(&p).unwrap()).collect();
+    let probes = [DVec3::new(25.0, -7.0, 39.0), DVec3::new(17.0, -29.0, 43.0), DVec3::new(9.0, -11.0, 43.0), DVec3::new(13.0, -15.0, 77.0)].map(|p| p * 1e-3);
+    let check = |name: String, set: Vec<Shape>| match boolean(BooleanOp::Fuse, &set[..1], &set[1..], &BooleanOptions::default()) {
+        Ok(r) => { let ins: Vec<bool> = probes.iter().map(|p| r.shape.classify_point(*p, 1e-9).ok() == Some(PointClass::Inside)).collect(); println!("{name}: {:.3} mm3 probes {:?} path {:?}", vol(&r.shape) * 1e9, ins, last_boolean_path()); }
+        Err(e) => println!("{name}: {e}"),
+    };
+    check("all".into(), tools.clone());
+    for k in 0..tools.len() {
+        let set: Vec<Shape> = tools.iter().enumerate().filter(|(i, _)| *i != k).map(|(_, t)| t.clone()).collect();
+        check(format!("without {k}"), set);
+    }
+}
+
+#[test]
+#[ignore = "T2: probe"]
+fn xclosed_probe() {
+    let Some(case) = std::env::var_os("SHELL_CASE") else { return };
+    let case = std::path::PathBuf::from(case);
+    let spec = std::fs::read_to_string(case.with_extension("txt")).unwrap();
+    let solid = read_brep(&case.with_extension("brep")).unwrap();
+    let faces = solid.faces();
+    let rm: Vec<Shape> = spec.lines().filter_map(|l| l.strip_prefix("face ")).filter_map(|n| n.trim().parse::<usize>().ok()).filter_map(|n| faces.get(n).cloned()).collect();
+    let t: f64 = spec.lines().find(|l| l.starts_with("shell ")).unwrap().split_whitespace().nth(2).unwrap().parse().unwrap();
+    match shell_solid(&solid, &[], t, ShellSide::Inside, ShellMethod::Auto) {
+        Ok(r) => println!("closed: {:.6} mm3, {} faces, {} solids, {} shells", vol(&r.shape) * 1e9, r.shape.count(ShapeType::Face), r.shape.solids().len(), r.shape.count(ShapeType::Shell)),
+        Err(e) => println!("closed: {e}"),
+    }
+    let r = shell_solid(&solid, &rm, t, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
+    println!("open: {:.6} mm3, {} faces", vol(&r) * 1e9, r.count(ShapeType::Face));
+    for (i, f) in r.faces().iter().enumerate() {
+        let c = f.centroid().unwrap();
+        let k = match f.face_surface() { Ok(Surface::Plane(_)) => "plane".to_string(), Ok(Surface::Cylinder { radius, .. }) => format!("cyl r{:.4}", radius * 1e3), Ok(o) => format!("{:?}", o).chars().take(80).collect(), Err(e) => format!("{e}") };
+        let bb = f.bounding_box(true).unwrap();
+        println!("  r{i} {k} a {:.4} c ({:.3} {:.3} {:.3}) bb ({:.3} {:.3} {:.3})..({:.3} {:.3} {:.3})", f.area().unwrap() * 1e6, c.x * 1e3, c.y * 1e3, c.z * 1e3, bb.min.x * 1e3, bb.min.y * 1e3, bb.min.z * 1e3, bb.max.x * 1e3, bb.max.y * 1e3, bb.max.z * 1e3);
+    }
+}
+
+#[test]
+#[ignore = "T2: probe"]
+fn xuserflow_probe() {
+    let b = cut(&bx([0.0; 3], [80.0, 50.0, 20.0]), &cyl_z(70.0, 40.0, -1.0, 5.0, 22.0)).unwrap().shape;
+    let v = edges_where(&b, |i| (i.start.z - i.end.z).abs() > 1e-6 && (i.start.x.abs() < 1e-6 || (i.start.x - 80.0).abs() < 1e-6) && (i.start.y.abs() < 1e-6 || (i.start.y - 50.0).abs() < 1e-6));
+    let p = fillet(&b, &v, 5.0).unwrap().shape;
+    println!("part {:.4} faces {} (rounds {})", vol(&p), p.faces().len(), v.len());
+    let ts: Vec<f64> = std::env::var("X_TS").unwrap_or("2.4 2.5 2.6".into()).split_whitespace().map(|x| x.parse().unwrap()).collect();
+    for t in ts {
+        let pi = std::f64::consts::PI;
+        let want = 3900.0 * 20.0 - ((80.0 - 2.0 * t) * (50.0 - 2.0 * t) - 4.0 * (5.0 - t).powi(2) * (1.0 - pi / 4.0) - pi * (5.0 + t).powi(2)) * (20.0 - t);
+        let t0 = std::time::Instant::now();
+        match shell_solid(&p, &top(&p, 20.0), t, ShellSide::Inside, ShellMethod::Auto) {
+            Ok(r) => println!("t {t}: {:.4} (disk-in-rect formula {want:.4}) faces {} shells {} solids {} valid {} {:.0} ms", vol(&r.shape), r.shape.faces().len(), r.shape.count(ShapeType::Shell), r.shape.solids().len(), r.shape.is_valid(), t0.elapsed().as_secs_f64() * 1e3),
+            Err(e) => println!("t {t}: {e} (formula {want:.4})"),
+        }
+    }
+}
+
+#[test]
+#[ignore = "T2: probe"]
+fn xbracket_probe() {
+    let b = cut(&bx([0.0; 3], [100.0, 40.0, 12.0]), &cyl_z(50.0, 10.0, -1.0, 5.0, 14.0)).unwrap().shape;
+    let v = edges_where(&b, |i| (i.start.z - i.end.z).abs() > 1e-6 && !(i.start.x.abs() < 1e-6 && (i.start.y - 40.0).abs() < 1e-6) && (i.start.x.abs() < 1e-6 || (i.start.x - 100.0).abs() < 1e-6));
+    let p = fillet(&b, &v, 5.0).unwrap().shape;
+    println!("bracket {:.4} faces {} (rounds {})", vol(&p), p.faces().len(), v.len());
+    for t in [2.49, 2.5, 2.51] {
+        match shell_solid(&p, &top(&p, 12.0), t, ShellSide::Inside, ShellMethod::Auto) {
+            Ok(r) => println!("bt {t}: {:.4} faces {} shells {} valid {}", vol(&r.shape), r.shape.faces().len(), r.shape.count(ShapeType::Shell), r.shape.is_valid()),
+            Err(e) => println!("bt {t}: {e}"),
+        }
+    }
 }

@@ -69,6 +69,7 @@
 #include <BRepBuilderAPI_Sewing.hxx>
 #include <BRepCheck_Analyzer.hxx>
 #include <BRepCheck_Result.hxx>
+#include <BRepClass3d.hxx>
 #include <BRepClass3d_SolidClassifier.hxx>
 #include <limits>
 #include <BRepBuilderAPI_MakeVertex.hxx>
@@ -749,7 +750,7 @@ bool face_has_depth(BRepClass3d_SolidClassifier& in, const TopoDS_Face& f, doubl
       bool deep = true;
       for (int k = 1; k <= 4 && deep; ++k)
       {
-        in.Perform(p.Translated(nrm * (-t * k / 4.0)), tol);
+        in.Perform(p.Translated(nrm * (k < 4 || !std::getenv("X_EXACTT") ? -t * k / 4.0 : -(t - 20 * tol))), tol);
         deep = in.State() == TopAbs_IN;
       }
       if (deep)
@@ -12524,14 +12525,15 @@ TopoDS_Shape clip_behind_openings(const TopoDS_Shape& slab, const TopoDS_Face& f
           if (fe.Current().IsSame(re.Current()))
             BRep_Builder().Add(common_edges, fe.Current());
       const std::array<double, 4> eb  = box2(common_edges);
-      // (Not where this face runs on past the opening's outline: sweep seed 1223's boss over the block's edge keeps
-      // its wall below the opening there, as live.)
+      // (Past an edge running along the opening's side; past one ending at it only where this face doesn't run on past
+      // the opening's outline: sweep seed 1223's boss over the block's edge keeps its wall below the opening there, as
+      // live, shell-hang Shell 5's top loses its wall past the 45° opening's edge, as live.)
       const std::array<double, 4> fb  = box2(f);
       const double                tol = 1e-6 * (1 + size);
-      const double u0 = rb[0] - (eb[0] < rb[0] + tol && fb[0] > rb[0] - tol ? t : 0),
-                   u1 = rb[1] + (eb[1] > rb[1] - tol && fb[1] < rb[1] + tol ? t : 0);
-      const double v0 = rb[2] - (eb[2] < rb[2] + tol && fb[2] > rb[2] - tol ? t : 0),
-                   v1 = rb[3] + (eb[3] > rb[3] - tol && fb[3] < rb[3] + tol ? t : 0);
+      const double u0 = rb[0] - (eb[0] < rb[0] + tol && (eb[1] < rb[0] + tol || fb[0] > rb[0] - tol) ? t : 0),
+                   u1 = rb[1] + (eb[1] > rb[1] - tol && (eb[0] > rb[1] - tol || fb[1] < rb[1] + tol) ? t : 0);
+      const double v0 = rb[2] - (eb[2] < rb[2] + tol && (eb[3] < rb[2] + tol || fb[2] > rb[2] - tol) ? t : 0),
+                   v1 = rb[3] + (eb[3] > rb[3] - tol && (eb[2] > rb[3] - tol || fb[3] < rb[3] + tol) ? t : 0);
       // (The opening's outer outline where nothing grows past it: seed 1223's notch round the boss is not behind it,
       // a boss rising through the opening is.)
       const bool        grown = u0 < rb[0] || u1 > rb[1] || v0 < rb[2] || v1 > rb[3];
@@ -13578,7 +13580,7 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
   // the far slabs (all 128 of Shell 5's took 22 s and gave an invalid common). A deep region far from every opening
   // that no slab near the cavity reaches stays solid.
   // (Only past 112 slabs: 82ac's 102, its cavity most of the part, fuse at once in 7 s; grown, 10.5 s.)
-  const bool pocket = sign < 0 && tools.Extent() > 112 && !std::getenv("NOSHAPE_SHELL_NO_POCKET");
+  const bool pocket = sign < 0 && (tools.Extent() > 112 || std::getenv("X_POCKET")) && !std::getenv("NOSHAPE_SHELL_NO_POCKET");
   std::vector<Bnd_Box> removed_boxes(removed.size());
   for (size_t k = 0; k < removed.size(); ++k)
   {
@@ -14232,6 +14234,11 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       std::fprintf(stderr, "slabs: %d tools, union volume %.6g\n", tools.Extent(), volume_of(union_));
     if (!pocket && sign < 0)
     {
+      if (const char* dir = std::getenv("X_DUMP_COMMON"))
+      {
+        BRepTools::Write(solid, (std::string(dir) + "/solid.brep").c_str());
+        BRepTools::Write(union_, (std::string(dir) + "/union.brep").c_str());
+      }
       ShapeList a1, a2;
       a1.Append(solid);
       a2.Append(union_);
@@ -14778,7 +14785,35 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
   // (Edges and vertices inside a face (INTERNAL: an imprint, c2 shell-hang's Shell 5 input) bound no wall: the
   // walls built without them, each face kept in the history.)
   HHist              pre;
-  const TopoDS_Shape base = without_internal(solid.shape, pre);
+  TopoDS_Shape base = without_internal(solid.shape, pre);
+  TopoDS_Compound x_voids;
+  BRep_Builder().MakeCompound(x_voids);
+  bool x_has_voids = false;
+  if (std::getenv("X_VOID") && !outward)
+  {
+    TopoDS_Compound filled;
+    BRep_Builder().MakeCompound(filled);
+    for (TopExp_Explorer x(base, TopAbs_SOLID); x.More(); x.Next())
+    {
+      const TopoDS_Shell outer = BRepClass3d::OuterShell(TopoDS::Solid(x.Current()));
+      for (TopoDS_Iterator it(x.Current(), false); it.More(); it.Next())
+        if (it.Value().ShapeType() == TopAbs_SHELL && !it.Value().IsSame(outer))
+        {
+          TopoDS_Solid v = BRepBuilderAPI_MakeSolid(TopoDS::Shell(it.Value())).Solid();
+          BRepLib::OrientClosedSolid(v);
+          BRep_Builder().Add(x_voids, v);
+          x_has_voids = true;
+        }
+      TopoDS_Solid fs = BRepBuilderAPI_MakeSolid(outer).Solid();
+      BRepLib::OrientClosedSolid(fs);
+      BRep_Builder().Add(filled, fs);
+    }
+    if (x_has_voids)
+    {
+      base = filled;
+      std::fprintf(stderr, "X_VOID: shelling the filled solid\n");
+    }
+  }
   if (!pre.IsNull())
     for (TopoDS_Shape& f : removed)
       if (pre->IsSupportedType(f) && !pre->Modified(f).IsEmpty())
@@ -14814,7 +14849,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
   if (!outward && blind_hole_floor_too_thin(base, removed, thickness))
     fail_op("shell failed (Parasolid can't offset a blind hole's bottom past the cavity floor: live 'core (2026-10-27 b)')");
   const double gap = outward ? std::numeric_limits<double>::infinity() : offsets_touch_gap(base, removed, thickness);
-  if (gap <= 1e-8)
+  if (gap <= 1e-8 && !std::getenv("X_NOTOUCH"))
     fail_op("shell failed (Parasolid can't build walls whose offsets touch)");
   // Walls that nearly touch (within ten times OCCT's offset tolerance) merge
   // or part by less than it sees: its offset keeps both faces whole and
@@ -14877,6 +14912,12 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
     fail_op("shell failed");
   if (!pre.IsNull() && !b.history.IsNull())
     pre->Merge(b.history);
+  if (x_has_voids)
+  {
+    BRepAlgoAPI_Cut c(b.result, x_voids);
+    std::fprintf(stderr, "X_VOID: cut %d\n", (int)c.IsDone());
+    return make_result({solid.shape}, without_inverted_slivers(c.Shape(), thickness), nullptr);
+  }
   return make_result({solid.shape}, without_inverted_slivers(b.result, thickness), pre.IsNull() ? b.history.get() : pre.get());
 }
 
