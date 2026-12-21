@@ -33,7 +33,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-21 04:23 UTC
+## STATE 2026-12-21 05:40 UTC
 Landed tonight: 58a784dd96 + 9f3f8ea343 (dialog corner click takes the lit edge; toolbar hover rests as live),
 ea542d9871 (FILLET-BOX-CLICK: box closes, click takes what is lit; ui_script rest_ms), 65f60fb3d1 (Transform handles
 hover blue / held dark blue / others ghost #dee1e3, live2 hm1220-sk3r-xhov).
@@ -44,12 +44,20 @@ LEFT_MOUSE_DRAG_TIME_TOLERANCE is the shared viewer's rule, so it covers assembl
 (+ host copies); replay hovcomb354-a with rp3s.sh, compare S4 held-start / released-back.
 Replays 03:2x (main 90dd3d5d19 + S4 + box-click): USER-FLOW-1 220/231 (was 198; first diff s178 Slot dblclick, recheck
 on a build with skasm's view-fit centre 146c374a56). Fillet: 11/13 full match, skfillet-reach 238/238.
+USER-FLOW-1: qa 05:0x on green fff2016908: 462/462, both takes match (closed; s178 gone with skasm's view fit).
+USER-FLOW-2 (live2 queued e9b9a91e, seeds hm1221-userflow2--t1/t2, relay live2-c153-0750.md line 772): replay of t1
+RUNNING on vibex9 since 05:28, tag uf2a (results ~/tmp/psui/uf2a/run.log; seeds copied by hand from live2's worktree
+into ~/agents/psui-dbx/src/tests/ui-parity{,/live}: an rb.sh sync deletes them). psui items: q on a picked line also
+turns Construction on (Escape keeps it, an empty click turns it off); the Hole row is named by its sizes
+("Ø 5 mm ↧ 12 mm | ⌴Ø 9.75 mm ↧ 5 mm"); the Mirror step ticks Reapply (core owns the default path). Triage, report.
 Open: sk28-fillet-four-corners s21 (live: the click falls in the value box's 10 px left margin, box unfocused,
-nothing made; ours: box 1201..1410 x 549..597 at the click (1208,555), our pick dump shows line 2 lit through the box,
-the click closes the box and selects). Live's box is 8-17 px right of ours there. GPUI tests (psui-dbx,
-the_dimension_box_covers_the_lines_under_it, uncommitted) show the box DOES block hover and click: the leak is
-app-only; next: a release build of psui-dbx + NOSHAPE nav trace on that step. hm1219-sktools-fillet s203 (geometry
-27.01 vs 26.35) not looked at. The replay build tree is gone (psui-sk removed): next build needs a full release build.
+nothing made; ours: box 1201..1410 x 549..597 at the click (1208,555); the click closes the box and selects line 2).
+Live's box is 8-17 px right of ours there. GPUI tests (psui-dbx, the_dimension_box_covers_the_lines_under_it,
+uncommitted, passes) show the box blocks hover and click there. In the app it does not: NOSHAPE_NAV_TRACE
+(vibex9 ~/tmp/psui/nav-sk28.jsonl, build psui-dbx release 05:26) has the viewport's mouse_move at (1208,555) lighting
+line 2 and its mouse_down there. The box sits in the cached underlay slice mounted after the viewport (mod.rs ~9842).
+Next: is the viewport's drag stuck non-None after s15/s18 (its window capture listener feeds every move, mod
+viewport.rs ~3933), or is the slice's hitbox stale? hm1219-sktools-fillet s203 (27.01 vs 26.35) not looked at.
 Transform shape: live (rest-x-shaft shot) matches our constants (arrow tip ~96 px, square 20..46, rotation at ~108 px
 +-22 px, scale at 45 deg); confirm with our shot on the next build (rp3s hm1220-sk3r-xhov--t1).
 LEAD RULES: hand off and end the turn at 200k. For big replay triages write a script that prints only a summary
