@@ -689,7 +689,53 @@ fn own_sections(secs: &[Shape]) -> FResult<Vec<Shape>> {
     if secs.len() > 2 {
         return Ok(secs.to_vec());
     }
+    copied(secs)
+}
+
+fn copied(secs: &[Shape]) -> FResult<Vec<Shape>> {
     secs.iter().map(|s| Ok(s.transformed(&k::Transform::Translate(DVec3::ZERO))?)).collect()
+}
+
+/// A round's loft that fades to a point: the loft through its balls but its end points, and each end point's piece to
+/// its next ball on its own, fused (OCCT's loft through the point and the near-flat balls by it fails: trunk-hanger
+/// "1.5"'s rounds fading where their faces turn tangent).
+fn loft_to_points(secs: &[Shape], starts: &[DVec3], closed: bool) -> Option<Shape> {
+    let n = secs.len();
+    let point = |i: usize| secs[i].shape_type() == ShapeType::Vertex;
+    if closed || n < 4 || !(point(0) || point(n - 1)) {
+        return None;
+    }
+    let (a, b) = (usize::from(point(0)), n - usize::from(point(n - 1)));
+    // (Balls bunched against their neighbours, by the fading end and a junction's section, dropped: the loft's surfaces
+    // through them waved and crossed each other (trunk-hanger "1.5"'s, 0.07 mm then 0.28 mm apart), which no Boolean took.)
+    let mid = |i: usize| secs[i].bounding_box(false).map(|x| (x.max + x.min) * 0.5).unwrap_or(DVec3::ZERO);
+    let mut gaps: Vec<f64> = (a..b - 1).map(|i| (mid(i + 1) - mid(i)).length()).collect();
+    gaps.sort_by(f64::total_cmp);
+    let typical = gaps[gaps.len() / 2];
+    let mut keep = vec![a];
+    for i in a + 1..b - 1 {
+        if (mid(i) - mid(*keep.last().unwrap())).length() >= 0.5 * typical && (mid(b - 1) - mid(i)).length() >= 0.5 * typical {
+            keep.push(i);
+        }
+    }
+    keep.push(b - 1);
+    let (ks, kst): (Vec<Shape>, Vec<DVec3>) = keep.iter().map(|&i| (secs[i].clone(), starts[i])).unzip();
+    let mut tool = k::loft_tool(&copied(&ks).ok()?, false, &kst).ok()?.shape;
+    if std::env::var_os("TMPT").is_some() {
+        eprintln!("TMPT to-point kept {keep:?} of {a}..{b}: self {}", tool.self_intersects());
+    }
+    for (p, q) in [(point(0)).then_some((0, a)), point(n - 1).then_some((n - 1, b - 1))].into_iter().flatten() {
+        let (s2, st2) = if p < q { ([secs[p].clone(), secs[q].clone()], [starts[p], starts[q]]) } else { ([secs[q].clone(), secs[p].clone()], [starts[q], starts[p]]) };
+        let piece = k::loft_tool(&copied(&s2).ok()?, false, &st2).ok()?.shape;
+        if std::env::var_os("TMPT").is_some() {
+            eprintln!("TMPT to-point main self {} vol {:.5} piece self {} vol {:.5}", tool.self_intersects(), tool.volume().unwrap_or(f64::NAN) * 1e9, piece.self_intersects(), piece.volume().unwrap_or(f64::NAN) * 1e9);
+        }
+        tool = k::fuse(&tool, &piece).ok()?.shape;
+    }
+    if std::env::var_os("TMPT").is_some() {
+        eprintln!("TMPT to-point fused self {} vol {:.5}", tool.self_intersects(), tool.volume().unwrap_or(f64::NAN) * 1e9);
+    }
+    Some(tool)
 }
 
 /// Names of the tool faces: the swept curve is the fillet face (`Blend(edge)`);
@@ -2603,6 +2649,12 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                 // (Not where a run-on ran into a corner: the rounds keep what lies between the corner's faces, their touch
                 // curves ending inside the part's faces, and the build declined (c2-impeller-loft's Fillet 3, 0.085 mm
                 // short of its x 0 face: 140 ms).)
+                if std::env::var_os("TMPT").is_some() {
+                    for (i, (t, e)) in tools.iter().zip(&edges).enumerate() {
+                        let ends: Vec<DVec3> = rims[i].vertices().iter().filter_map(|v| v.vertex_point().ok()).map(|p| (p * 1e4).round() / 10.0).collect();
+                        eprintln!("TMPT direct tool {i} rim edge {e} ends {ends:?} faces {} vol {:.5}", t.count(ShapeType::Face), t.volume().unwrap_or(0.0) * 1e9);
+                    }
+                }
                 match (!cornered).then(|| k::blend_direct(&part, &tools, &rims)) {
                     Some(Ok(res)) if res.shape.count(ShapeType::Solid) == 1 => {
                         let names = body.shape_names();
@@ -2700,7 +2752,26 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
             if tools.is_empty() {
                 continue;
             }
-            let (mut s, mut n) = bool_named_with(ev, op, &named, &tools, &k::BooleanOptions { tools_touch, ..Default::default() })?;
+            let exact = bool_named_with(ev, op, &named, &tools, &k::BooleanOptions { tools_touch, ..Default::default() });
+            // (Tools' sides lofted along swept faces lie a hair off them: OCCT's builder failed on 20 of trunk-hanger
+            // "1.5"'s 58 alone; again with a thousandth of the radius' tolerance.)
+            let (mut s, mut n) = match exact {
+                Err(x) if op == k::BooleanOp::Cut => {
+                    if std::env::var_os("TMPT").is_some() {
+                        eprintln!("TMPT final {op:?} failed ({} tools): {x:?}", tools.len());
+                        if let Some(d) = std::env::var_os("TMPD") {
+                            let _ = k::write_brep(&named.shape, &std::path::Path::new(&d).join("final_body.brep"));
+                            let _ = k::write_brep(&Shape::compound(&tools.iter().map(|t| t.shape.clone()).collect::<Vec<_>>()), &std::path::Path::new(&d).join("final_tools.brep"));
+                        }
+                    }
+                    let fuzzy = bool_named_with(ev, op, &named, &tools, &k::BooleanOptions { tools_touch, fuzzy: 1e-3 * spec.r1.max(spec.r2), ..Default::default() });
+                    if std::env::var_os("TMPT").is_some() {
+                        eprintln!("TMPT final fuzzy: {:?}", fuzzy.as_ref().map(|(s, _)| (s.count(ShapeType::Solid), s.is_valid(), s.volume().map(|v| v * 1e9), s.count(ShapeType::Face), s.open_edges().ok())));
+                    }
+                    fuzzy.map_err(|_| x)?
+                }
+                other => other?,
+            };
             // (Closed rounds crossing at a thin wall's bottom: OCCT's cut can leave the part as it was (c2-rings-loft's
             // Fillet 1 at Extrude 1 depth 10.4 mm); again with a tolerance of a 200th of the radius.)
             let unchanged = |s: &Shape| (named.shape.volume().unwrap_or(0.0) - s.volume().unwrap_or(0.0)).abs() < 1e-3 * tools.iter().map(|t| t.shape.volume().unwrap_or(0.0)).sum::<f64>();
@@ -3097,6 +3168,9 @@ fn rolling_ball(origin: DVec3, normal: DVec3, sup: &[Support; 2], r: f64, guess:
         let ((a0, b0, r0), (a1, b1, r1)) = (row(sup[0].foot(c)?), row(sup[1].foot(c)?));
         let det = a0 * b1 - a1 * b0;
         if det.abs() < 1e-12 {
+            if std::env::var_os("TMPT").is_some() {
+                eprintln!("TMPT rolling_ball tangent origin {:?} normal {:?} c {:?} n0 {:?} n1 {:?}", origin * 1e3, t, c * 1e3, sup[0].foot(c)?.1, sup[1].foot(c)?.1);
+            }
             return Err(fail("the faces at the edge are tangent"));
         }
         let next = origin + e1 * ((r0 * b1 - r1 * b0) / det) + e2 * ((a0 * r1 - a1 * r0) / det);
@@ -3124,12 +3198,16 @@ fn ball_section_deep(c: DVec3, [t0, t1]: [DVec3; 2], sup: &[Support; 2], r: f64,
     let (v0, v1) = ((t0 - c).normalize(), (t1 - c).normalize());
     let half = v0.dot(v1).clamp(-1.0, 1.0).acos() / 2.0;
     if half < 1e-6 || half > std::f64::consts::FRAC_PI_2 - 1e-6 {
+        if std::env::var_os("TMPT").is_some() {
+            eprintln!("TMPT section tangent c {:?} t0 {:?} t1 {:?} half {half}", c * 1e3, t0 * 1e3, t1 * 1e3);
+        }
         return Err(fail("the faces at the edge are tangent"));
     }
     let n = v0.cross(v1).normalize();
     let in_plane = |x: DVec3| x - n * (x - c).dot(n);
     // The edge's point: on both supports, in the plane (Newton from the tangent lines' corner).
     let mut p = c + (v0 + v1).normalize() * (r / half.cos());
+    let guess = p;
     for _ in 0..40 {
         let ((f0, n0), (f1, n1)) = (sup[0].foot(p)?, sup[1].foot(p)?);
         let (d0, d1) = ((p - f0).dot(n0), (p - f1).dot(n1));
@@ -3138,6 +3216,7 @@ fn ball_section_deep(c: DVec3, [t0, t1]: [DVec3; 2], sup: &[Support; 2], r: f64,
         let (a, b, e) = (g0.dot(g0), g0.dot(g1), g1.dot(g1));
         let det = a * e - b * b;
         if det.abs() < 1e-24 {
+            if std::env::var_os("TMPT").is_some() { eprintln!("TMPT section edge point tangent c {:?}", c * 1e3); }
             return Err(fail("the faces at the edge are tangent"));
         }
         let (k0, k1) = ((-d0 * e + d1 * b) / det, (-d1 * a + d0 * b) / det);
@@ -3147,12 +3226,19 @@ fn ball_section_deep(c: DVec3, [t0, t1]: [DVec3; 2], sup: &[Support; 2], r: f64,
             break;
         }
     }
+    if std::env::var_os("TMPT").is_some() && (p - guess).length() > r * 0.5 {
+        eprintln!("TMPT section far edge point c {:?} t {:?} {:?} guess {:?} p {:?} r {}", c * 1e3, t0 * 1e3, t1 * 1e3, guess * 1e3, p * 1e3, r * 1e3);
+    }
     // (On a plane support exactly: its side a line in it, the direct build's strip on that face; a ball run onto a
     // free-form face beside its own left the point a hair off the plane, c2-surf-workshop-britatap's Fillet 1.)
+    let newton = p;
     for s in sup {
         if let Support::Plane { o, n: m } = s {
             p -= *m * (p - *o).dot(*m);
         }
+    }
+    if std::env::var_os("TMPT").is_some() && ((p - newton).length() > r * 0.5 || (p - t0).length() > r * 3.0 || (p - t1).length() > r * 3.0) {
+        eprintln!("TMPT section far edge point c {:?} t {:?} {:?} newton {:?} p {:?} r {} sup {:?}", c * 1e3, t0 * 1e3, t1 * 1e3, newton * 1e3, p * 1e3, r * 1e3, sup.iter().map(|s| match s { Support::Plane { .. } => "plane", Support::Extruded { .. } => "extruded", Support::Cylinder { .. } => "cylinder", Support::Face(..) => "face", Support::Nurbs { .. } => "nurbs" }).collect::<Vec<_>>());
     }
     let onto = |s: &Support, q: DVec3| settle(q, r * 1e-13, |x| Ok(in_plane(s.foot(x)?.0)));
     let lift = (v0 + v1).normalize() * deep;
@@ -3161,31 +3247,34 @@ fn ball_section_deep(c: DVec3, [t0, t1]: [DVec3; 2], sup: &[Support; 2], r: f64,
         if matches!(s, Support::Plane { .. }) {
             return Ok(k::make_line(from + la, to + lb)?);
         }
-        if deep > 0.0 {
+        // (A swept face's section, any curve, straight too (a line among a loft's splines failed it: trunk-hanger "1.5"'s
+        // junction section across a swept face): through its feet; an arc strayed 0.04 mm and 17 deg off c2-impeller-loft's
+        // rib side at its lip, and the direct build took the round's side for no side of the part.)
+        if deep > 0.0 || matches!(s, Support::Extruded { .. }) {
             const N: usize = 8;
-            let mut pts = Vec::new();
-            for i in 0..=N {
-                let w = i as f64 / N as f64;
-                let on = if i == 0 { from } else if i == N { to } else { onto(s, from + (to - from) * w)? };
-                pts.push(on + la * (1.0 - w) + lb * w);
+            let chord = |w: f64| from + (to - from) * w;
+            let mut feet = vec![from];
+            for i in 1..N {
+                feet.push(onto(s, chord(i as f64 / N as f64))?);
             }
+            feet.push(to);
+            // (Feet off their chord points, piled at the face's end: the edge point past the swept face's profile, at
+            // trunk-hanger "1.5"'s junction balls; straight there.)
+            let len2 = (to - from).length_squared();
+            let strays = |(i, q): (usize, &DVec3)| {
+                let w = i as f64 / N as f64;
+                ((*q - from).dot(to - from) / len2 - w).abs() > 0.25 || (*q - chord(w)).length_squared() > len2 / 4.0
+            };
+            if feet.iter().enumerate().any(strays) {
+                feet = (0..=N).map(|i| chord(i as f64 / N as f64)).collect();
+            }
+            let pts: Vec<DVec3> = feet.iter().enumerate().map(|(i, q)| *q + la * (1.0 - i as f64 / N as f64) + lb * (i as f64 / N as f64)).collect();
             return Ok(k::make_interpolated_spline(&pts, &[], false)?);
         }
         let m = onto(s, (from + to) / 2.0)?;
         // (A cylinder cut along its axis: straight.)
         if (m - (from + to) / 2.0).length() < (to - from).length() * 1e-5 {
             return Ok(k::make_line(from, to)?);
-        }
-        // (A swept face's section, any curve: through its feet; an arc strayed 0.04 mm and 17 deg off c2-impeller-loft's
-        // rib side at its lip, and the direct build took the round's side for no side of the part.)
-        if matches!(s, Support::Extruded { .. }) {
-            const N: usize = 8;
-            let mut pts = vec![from];
-            for i in 1..N {
-                pts.push(onto(s, from + (to - from) * (i as f64 / N as f64))?);
-            }
-            pts.push(to);
-            return Ok(k::make_interpolated_spline(&pts, &[], false)?);
         }
         Ok(k::make_arc_3pts(from, m, to)?)
     };
@@ -3196,7 +3285,18 @@ fn ball_section_deep(c: DVec3, [t0, t1]: [DVec3; 2], sup: &[Support; 2], r: f64,
         Section::Conic(rho) => rational(t0, c + (v0 + v1).normalize() * (r / half.cos()), t1, rho / (1.0 - rho))?,
         _ => k::make_arc_3pts(t0, c + (v0 + v1).normalize() * r, t1)?,
     };
-    Ok((k::make_wire(&[side(&sup[0], p, t0, [lift, DVec3::ZERO])?, arc, side(&sup[1], t1, p, [DVec3::ZERO, lift])?])?, p + lift))
+    let (s0, s1) = (side(&sup[0], p, t0, [lift, DVec3::ZERO])?, side(&sup[1], t1, p, [DVec3::ZERO, lift])?);
+    if std::env::var_os("TMPT").is_some() {
+        let kind = |s: &Support| match s { Support::Plane { .. } => "plane", Support::Extruded { .. } => "extruded", Support::Cylinder { .. } => "cylinder", Support::Face(..) => "face", Support::Nurbs { .. } => "nurbs" };
+        for (e, a, b, s) in [(&s0, p + lift, t0, &sup[0]), (&s1, t1, p + lift, &sup[1])] {
+            let len = e.edge_info().map(|i| i.length).unwrap_or(-1.0);
+            if len > 2.0 * (b - a).length() + r * 0.05 || len > 2.0 * r {
+                let feet: Vec<DVec3> = (1..8).filter_map(|i| onto(s, a + (b - a) * (i as f64 / 8.0)).ok()).map(|q| (q * 1e4).round() / 10.0).collect();
+                eprintln!("TMPT long side {} len {:.4} chord {:.4} deep {:.4} c {:?} t {:?} {:?} p {:?} lift {:?} feet {feet:?}", kind(s), len * 1e3, (b - a).length() * 1e3, deep * 1e3, c * 1e3, t0 * 1e3, t1 * 1e3, p * 1e3, lift * 1e3);
+            }
+        }
+    }
+    Ok((k::make_wire(&[s0, arc, s1])?, p + lift))
 }
 
 /// `q` moved by `step` (onto a support, within a plane) until it stays put two steps running, at most 20 steps (20 each
@@ -3216,10 +3316,10 @@ fn settle(mut q: DVec3, tol: f64, mut step: impl FnMut(DVec3) -> FResult<DVec3>)
 }
 
 /// A shared ball's section with its contacts in the order of `own` (an edge's own contacts there).
-fn ball_section_as(shared: &(DVec3, [DVec3; 2]), own: [DVec3; 2], sup: &[Support; 2], r: f64, section: Section) -> FResult<(Shape, DVec3)> {
+fn ball_section_as(shared: &(DVec3, [DVec3; 2]), own: [DVec3; 2], sup: &[Support; 2], r: f64, section: Section, deep: f64) -> FResult<(Shape, DVec3)> {
     let (c, [a, b]) = *shared;
     let swap = (a - own[1]).length() + (b - own[0]).length() < (a - own[0]).length() + (b - own[1]).length();
-    ball_section(c, if swap { [b, a] } else { [a, b] }, sup, r, section)
+    ball_section_deep(c, if swap { [b, a] } else { [a, b] }, sup, r, section, deep)
 }
 
 /// One chain edge's rolling ball: its supports, the normals into the material at its middle, and whether it is a line
@@ -3855,6 +3955,16 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
         let mut fs: Vec<usize> = at.iter().flat_map(|&i| edges[i].faces).collect();
         fs.sort_unstable();
         fs.dedup();
+        if std::env::var_os("TMPT").is_some() {
+            eprintln!("TMPT corner {:.4?}: {} edges, faces {:?}", q * 1e3, at.len(), fs);
+            for &i in &at {
+                let far = if near(chain[i].start, q) { chain[i].end } else { chain[i].start };
+                eprintln!("TMPT   edge {} straight {} convex {} faces {:?} far {:.4?} len {:.4}", chain[i].index, edges[i].straight, edges[i].convex, edges[i].faces, far * 1e3, (far - q).length() * 1e3);
+            }
+            for &f in &fs {
+                eprintln!("TMPT   face {f} planar {} normal {:?}", faces[f].is_planar(), faces[f].normal_at_point(q).ok().map(|n| (n * 1e4).round() / 1e4));
+            }
+        }
         if at.len() != 3 || fs.len() != 3 || at.iter().any(|&i| !edges[i].straight || !edges[i].convex) || fs.iter().any(|&f| !faces[f].is_planar()) {
             let (centre, first, ends, tool) = curved_corner(q, &at)?;
             for (i, end) in ends {
@@ -3941,9 +4051,24 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
         // (Past the vertex along both edges: an outside corner; inside one the rounds overlap and share a ball.)
         Ok(three_face_ball([ei, ej], q, r, scale).filter(|c| (*c - q).dot(out_i) > 0.0 && (*c - q).dot(out_j) > 0.0).map(|c| (c, [(i, fb), (j, fa)])))
     };
+    // Two convex edges meeting at an angle, their four faces apart (none shared): no ball rolls from one to the other;
+    // each round runs on past the vertex until its section is past the other's end square to it there, the two tools
+    // trimming each other (live's stepped ends, c2-genesis-trunk-hanger's "1.5" at (-27.5, +-3.75, 9.584)). The other
+    // edge's direction away from the vertex.
+    let kink_at = |q: DVec3, me: usize| -> Option<DVec3> {
+        let at: Vec<usize> = chain.iter().enumerate().filter(|(_, c)| near(c.start, q) || near(c.end, q)).map(|(i, _)| i).collect();
+        let [a, b] = at[..] else { return None };
+        let (mine, other) = if chain[a].index == me { (a, b) } else if chain[b].index == me { (b, a) } else { return None };
+        let (em, eo) = (&edges[mine], &edges[other]);
+        if !em.convex || !eo.convex || em.faces.iter().any(|f| eo.faces.contains(f)) {
+            return None;
+        }
+        let (om, oo) = (out_of(mine, q).ok()?, out_of(other, q).ok()?);
+        (om.dot(oo) > -1.0 + 1e-4).then_some(oo)
+    };
     let junction = |own: &[(usize, BallEdge)], q: DVec3| -> FResult<Option<(DVec3, [DVec3; 2])>> {
         let at: Vec<(usize, bool)> = chain.iter().enumerate().filter_map(|(i, c)| if near(c.start, q) { Some((i, true)) } else if near(c.end, q) { Some((i, false)) } else { None }).collect();
-        if at.len() != 2 {
+        if at.len() != 2 || kink_at(q, chain[at[0].0].index).is_some() {
             return Ok(None);
         }
         let (i, is_start) = at.iter().copied().find(|(i, _)| edges[*i].straight).unwrap_or(at[0]);
@@ -3956,7 +4081,13 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
         if let Some(b) = tangency_ball(shape, ef, [ei, ej], q, r, scale)? {
             return Ok(Some(b));
         }
-        Ok(Some(rolling_ball(q, tangent_dir(&chain[i], is_start)?, &ei.sup, r, q + ei.inward * r)?))
+        let b = rolling_ball(q, tangent_dir(&chain[i], is_start)?, &ei.sup, r, q + ei.inward * r)?;
+        if std::env::var_os("TMPT").is_some() {
+            let (oi, oj) = (at.iter().find(|x| x.0 == i).map(|x| x.1).unwrap_or(true), at.iter().find(|x| x.0 == j).map(|x| x.1).unwrap_or(true));
+            let nf = |f: usize| faces[f].normal_at_point(q).map(|n| n.normalize()).ok();
+            eprintln!("TMPT junction {:?}: i {} faces {:?} n {:?} {:?} t {:?} | j {} faces {:?} n {:?} {:?} t {:?} | ball {:?} feet {:?} {:?}", q * 1e3, chain[i].index, ei.faces, nf(ei.faces[0]), nf(ei.faces[1]), tangent_dir(&chain[i], oi).ok(), chain[j].index, ej.faces, nf(ej.faces[0]), nf(ej.faces[1]), tangent_dir(&chain[j], oj).ok(), b.0 * 1e3, b.1[0] * 1e3, b.1[1] * 1e3);
+        }
+        Ok(Some(b))
     };
     // A section off the part: its corners and their middle outside.
     let pbox = shape.bounding_box(false)?;
@@ -3996,12 +4127,30 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
         let mitres = [mitre_at(own, c.start)?.map(|m| m.0), mitre_at(own, c.end)?.map(|m| m.0)];
         // (A mitred round's sections a little into its faces: its tool and the corner's cross the part's faces rather
         // than lying along free-form ones to some um, which no Boolean fuses.)
-        let deep = if mitres.iter().any(Option::is_some) { 0.05 * r } else { 0.0 };
+        let deep = if mitres.iter().any(Option::is_some) || ends.iter().any(Option::is_some) || e.sup.iter().any(|s| matches!(s, Support::Extruded { .. } | Support::Face(..) | Support::Nurbs { .. })) { std::env::var("TMPDEEP").ok().and_then(|v| v.parse::<f64>().ok()).unwrap_or(0.05) * r } else { 0.0 };
         let outs = [-tangent_dir(c, true)?, tangent_dir(c, false)?];
-        let rolls_on = |end: usize| e.convex && ends[end].is_none() && corner_at(if end == 0 { c.start } else { c.end }).is_none() && !tangent_continues(shape, if end == 0 { c.start } else { c.end }, outs[end], c.index);
+        // (A convex edge's free end where its faces turn tangent: its round vanishes there as a concave one's does, the
+        // ball no longer fitting between them; c2-genesis-trunk-hanger's "1.5" where its grooves' sides run out.)
+        let fades = |end: usize| {
+            let q = if end == 0 { c.start } else { c.end };
+            let n = |f: usize| faces[f].normal_at_point(q).map(|n| n.normalize());
+            e.convex && ends[end].is_none() && corner_at(q).is_none() && matches!((n(e.faces[0]), n(e.faces[1])), (Ok(a), Ok(b)) if a.dot(b) > 1.0 - 1e-6)
+        };
+        let rolls_on = |end: usize| e.convex && !fades(end) && ends[end].is_none() && corner_at(if end == 0 { c.start } else { c.end }).is_none() && !tangent_continues(shape, if end == 0 { c.start } else { c.end }, outs[end], c.index);
+        let kink = [kink_at(c.start, c.index), kink_at(c.end, c.index)];
+        // (Run on until off the part, or past a kink's other end.)
+        let done = |end: usize, sec: &Shape| -> FResult<bool> {
+            let q = if end == 0 { c.start } else { c.end };
+            let past = |o: DVec3| {
+                let ps: Vec<DVec3> = sec.vertices().iter().filter_map(|v| v.vertex_point().ok()).collect();
+                !ps.is_empty() && ps.iter().all(|p| (*p - q).dot(o) >= 0.0)
+            };
+            Ok(kink[end].is_some_and(past) || off(sec)?)
+        };
+        let stride = |end: usize| if kink[end].is_some() { 0.25 * r } else { 0.5 * r };
         let rolls_on_free = |q: DVec3| (near(q, c.start) && ends[0].is_none() && mitres[0].is_none()) || (near(q, c.end) && ends[1].is_none() && mitres[1].is_none());
         if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() {
-            eprintln!("ball edge {}: convex {} straight {} {:?} -> {:?} junctions {} {} rolls on {} {}", c.index, e.convex, e.straight, c.start * 1e3, c.end * 1e3, ends[0].is_some(), ends[1].is_some(), rolls_on(0), rolls_on(1));
+            eprintln!("ball edge {}: convex {} straight {} {:?} -> {:?} junctions {} {} rolls on {} {} fades {} {}", c.index, e.convex, e.straight, c.start * 1e3, c.end * 1e3, ends[0].is_some(), ends[1].is_some(), rolls_on(0), rolls_on(1), fades(0), fades(1));
         }
         // (A line (its length its chord's) between faces extruded along it, as between planes: its ball's section the same all along, one
         // section extruded; c2-surf-workshop-knifehandle's Fillet 3 lofted it, the loft's caps invalid.)
@@ -4027,9 +4176,9 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
                     continue;
                 }
                 let q = if end == 0 { c.start } else { c.end };
-                for k in 1..=12 {
-                    ext[end] = 0.5 * r * k as f64;
-                    if off(&section(q + outs[end] * ext[end])?.0)? {
+                for k in 1..=24 {
+                    ext[end] = stride(end) * k as f64;
+                    if done(end, &section(q + outs[end] * ext[end])?.0)? || ext[end] >= 6.0 * r {
                         break;
                     }
                 }
@@ -4054,7 +4203,7 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
                 (None, None) => (c.end - c.start).dot(d) + ext[1],
             };
             let (first, _) = match &ends[0] {
-                Some(j) => ball_section_as(j, ball(c.start + d * s0)?.1, &e.sup, r, kind)?,
+                Some(j) => ball_section_as(j, ball(c.start + d * s0)?.1, &e.sup, r, kind, deep)?,
                 None => section(c.start + d * s0)?,
             };
             let tool = k::extrude(&k::make_face_from_wire(&first, true)?, d * (s1 - s0))?.shape;
@@ -4095,11 +4244,11 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
                 if closed || !rolls_on(end) {
                     continue;
                 }
-                for k in 1..=12 {
-                    *e_end = 0.5 * r * k as f64 / reach;
+                for k in 1..=24 {
+                    *e_end = stride(end) * k as f64 / reach;
                     let phi = if end == 0 { -*e_end } else { span + *e_end };
                     let (cb, tb) = ball(phi)?;
-                    if off(&ball_section(cb, tb, &e.sup, r, kind)?.0)? {
+                    if done(end, &ball_section(cb, tb, &e.sup, r, kind)?.0)? || *e_end * reach >= 6.0 * r {
                         break;
                     }
                 }
@@ -4117,7 +4266,7 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
                 None => span + ext[1],
             };
             let (first, _) = match &ends[0] {
-                Some(j) => ball_section_as(j, ball(phi0)?.1, &e.sup, r, kind)?,
+                Some(j) => ball_section_as(j, ball(phi0)?.1, &e.sup, r, kind, deep)?,
                 None => {
                     let (cb, tb) = ball(phi0)?;
                     ball_section(cb, tb, &e.sup, r, kind)?
@@ -4144,7 +4293,7 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
         // (A section per 0.1 rad of turn: the knife's R3.5 tip within 1e-6 mm of its balls.)
         let n = ((turn / 0.1).ceil() as usize).clamp(8, 240);
         let (mut secs, mut starts, mut centres): (Vec<Shape>, Vec<DVec3>, Vec<DVec3>) = (Vec::new(), Vec::new(), Vec::new());
-        let (mut centres_at, mut folded, mut bridged): (Vec<DVec3>, usize, usize) = (Vec::new(), 0, 0);
+        let (mut centres_at, mut folded, mut bridged, mut dropped): (Vec<DVec3>, usize, usize, usize) = (Vec::new(), 0, 0, 0);
         let mut last_kept: Option<(f64, DVec3, [DVec3; 2], [Support; 2])> = None;
         // (A closed edge's first station is a quarter round from its start: the ball guessed there from the supports'
         // normals, not the edge's middle's (c2-rings-loft's Fillet 1 at 9.6 mm: a bore's ellipse, the guess on its axis).)
@@ -4256,7 +4405,7 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
             };
             // (A concave edge's free end where its faces turn tangent: the ball vanishes there, the loft packs its
             // stations toward the end and ends on the end point (asm-scissor-lift's tab ends at the plate).)
-            let vanishing = !e.convex && !closed && ((k == 0 && ends[0].is_none() && mitres[0].is_none()) || (k == n && ends[1].is_none() && mitres[1].is_none()));
+            let vanishing = !closed && ((k == 0 && ends[0].is_none() && mitres[0].is_none() && (!e.convex || fades(0))) || (k == n && ends[1].is_none() && mitres[1].is_none() && (!e.convex || fades(1))));
             let rolled = rolling_ball(p, t, &e.sup, r, guess);
             if vanishing && rolled.as_ref().map_or(true, |(_, touch)| (touch[0] - touch[1]).length() < r * 1e-3) {
                 let fracs: &[f64] = if k == 0 { &[0.02, 0.1, 0.3, 0.6] } else { &[0.6, 0.3, 0.1, 0.02] };
@@ -4265,7 +4414,7 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
                     // (A ball touching both faces almost at one point makes a loft that crosses itself at its end.)
                     if let Ok((cq, touch)) = rolling_ball(q, tq, &e.sup, r, guess)
                         && (touch[0] - touch[1]).length() >= r * 0.05
-                        && let Ok((face, start)) = ball_section(cq, touch, &e.sup, r, kind)
+                        && let Ok((face, start)) = ball_section_deep(cq, touch, &e.sup, r, kind, if e.convex { std::env::var("TMPLIFT").ok().and_then(|v| v.parse::<f64>().ok()).map_or(deep, |f| f * r) } else { 0.0 })
                     {
                         guess = cq;
                         secs.push(face);
@@ -4447,13 +4596,107 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
             centres.push(centre);
             centres_at.push(p);
             let (face, start) = match shared {
-                Some(j) => ball_section_as(j, touch, &e.sup, r, kind)?,
+                Some(j) => ball_section_as(j, touch, &e.sup, r, kind, deep)?,
                 None => ball_section_deep(centre, touch, sup_k.as_ref().unwrap_or(&e.sup), r, kind, deep)?,
             };
             sec_on.push(on);
             secs.push(face);
             starts.push(start);
             last_kept = Some((f, centre, touch, kept_sup));
+        }
+        // (A junction's section lies square to the other edge, tilted to this one: stations reaching past its plane fold
+        // the loft back over it, inside out or with no surface found; c2-genesis-trunk-hanger's "1.5" near its kinks.)
+        if !closed && breaks.is_empty() && secs.len() > 2 && [starts.len(), centres.len(), centres_at.len(), sec_on.len()].iter().all(|&l| l == secs.len()) {
+            let last = secs.len() - 1;
+            // (Each junction's section plane, facing the other end.)
+            let planes: Vec<Option<(DVec3, DVec3)>> = [(0, 0, last), (1, last, 0)]
+                .into_iter()
+                .map(|(end, ix, other)| {
+                    let nrm = ends[end].as_ref().and_then(|_| k::make_face_from_wire(&secs[ix], true).ok()?.normal_at_point(starts[ix]).ok())?.normalize();
+                    Some((starts[ix], if (centres[other] - starts[ix]).dot(nrm) < 0.0 { -nrm } else { nrm }))
+                })
+                .collect();
+            // (And stations bunched against its section: the loft's surfaces through them waved and crossed each other.)
+            let mut gaps: Vec<f64> = centres.windows(2).map(|w| (w[1] - w[0]).length()).collect();
+            gaps.sort_by(f64::total_cmp);
+            let typical = gaps[gaps.len() / 2];
+            let past = |centres: &[DVec3], starts: &[DVec3]| -> Vec<bool> {
+                let mut keep = vec![true; centres.len()];
+                for &(o, nrm) in planes.iter().flatten() {
+                    let side = |p: DVec3| (p - o).dot(nrm);
+                    for (k, kept) in keep.iter_mut().enumerate().take(last).skip(1) {
+                        if [centres[k], starts[k]].iter().any(|p| side(*p) <= 0.0) || side(centres[k]) < 0.5 * typical {
+                            *kept = false;
+                        }
+                    }
+                }
+                keep
+            };
+            let mut keep = past(&centres, &starts);
+            // (Past a junction's tilted section: the stations again in planes turning from the junctions' to their own,
+            // so none crosses it; a short curved edge left with too few sections lofted chords across its face,
+            // c2-genesis-trunk-hanger's "1.5" on edge 20, 54 um off the extruded side.)
+            if keep.iter().any(|k| !k) && sec_on.iter().all(|on| *on == e.faces) {
+                let path = |k: usize| (centres[(k + 1).min(last)] - centres[k.saturating_sub(1)]).normalize();
+                let along: Vec<f64> = std::iter::once(0.0).chain(centres.windows(2).scan(0.0, |a, w| { *a += (w[1] - w[0]).length(); Some(*a) })).collect();
+                let tilt = |k: usize| -> Option<DVec3> {
+                    let u = along[k] / along[last].max(1e-300);
+                    let mut t = path(k);
+                    if let Some((_, n0)) = planes[0] {
+                        t += (n0 - path(0)) * (1.0 - u);
+                    }
+                    // (End 1's plane faces back to end 0.)
+                    if let Some((_, n1)) = planes[1] {
+                        t += (-n1 - path(last)) * u;
+                    }
+                    t.try_normalize()
+                };
+                let redone: Option<Vec<(DVec3, DVec3, Shape)>> = (1..last)
+                    .map(|k| {
+                        let rb = rolling_ball(centres_at[k], tilt(k)?, &e.sup, r, centres[k]);
+                        if std::env::var_os("TMPT").is_some() { eprintln!("TMPT tilt edge {} k {k} of {last} t {:?} path {:?} ball {:?}", c.index, tilt(k), path(k), rb.as_ref().map(|b| b.0 * 1e3).map_err(|e| e.message.clone())); }
+                        let (centre, touch) = rb.ok()?;
+                        let sec = ball_section_deep(centre, touch, &e.sup, r, kind, deep);
+                        if std::env::var_os("TMPT").is_some() && sec.is_err() { eprintln!("TMPT tilt section failed {:?}", sec.as_ref().err().map(|e| e.message.clone())); }
+                        let (face, start) = sec.ok()?;
+                        Some((centre, start, face))
+                    })
+                    .collect();
+                if let Some(redone) = redone {
+                    let mut cs = centres.clone();
+                    let mut ss = starts.clone();
+                    for (k, (c, s, _)) in redone.iter().enumerate() {
+                        (cs[k + 1], ss[k + 1]) = (*c, *s);
+                    }
+                    let again = past(&cs, &ss);
+                    if std::env::var_os("TMPT").is_some() { eprintln!("TMPT tilt edge {} drops {} -> {} ({again:?})", c.index, keep.iter().filter(|k| !**k).count(), again.iter().filter(|k| !**k).count()); }
+                    if again.iter().filter(|k| !**k).count() < keep.iter().filter(|k| !**k).count() {
+                        if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() {
+                            eprintln!("ball loft: edge {} tilts its stations toward its junctions' sections", c.index);
+                        }
+                        for (k, (c, s, face)) in redone.into_iter().enumerate() {
+                            (centres[k + 1], starts[k + 1], secs[k + 1]) = (c, s, face);
+                        }
+                        keep = again;
+                    }
+                }
+            }
+            if keep.iter().any(|k| !k) {
+                if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() {
+                    eprintln!("ball loft: edge {} drops {} stations past its junctions' sections", c.index, keep.iter().filter(|k| !**k).count());
+                }
+                dropped += keep.iter().filter(|k| !**k).count();
+                let mut it = keep.iter();
+                secs.retain(|_| *it.next().unwrap_or(&true));
+                let mut it = keep.iter();
+                starts.retain(|_| *it.next().unwrap_or(&true));
+                let mut it = keep.iter();
+                centres.retain(|_| *it.next().unwrap_or(&true));
+                let mut it = keep.iter();
+                centres_at.retain(|_| *it.next().unwrap_or(&true));
+                let mut it = keep.iter();
+                sec_on.retain(|_| *it.next().unwrap_or(&true));
+            }
         }
         if closed
             && let (Some(&(first, _)), Some(&(last, from))) = (station_on.first(), station_on.last())
@@ -4493,12 +4736,12 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
             let q = if end == 0 { c.start } else { c.end };
             let free_form = |f: &Shape| matches!(f.face_surface(), Ok(k::Surface::BSpline { .. }));
             let toward_free_form = faces.iter().enumerate().filter(|(i, f)| !fs.contains(&(*i as u32)) && f.vertices().iter().any(|v| v.vertex_point().is_ok_and(|p| near(p, q)))).all(|(_, f)| free_form(f));
-            if !extends && !toward_free_form {
+            if !extends && !toward_free_form && kink[end].is_none() {
                 continue;
             }
             let Ok(sup) = carried(&e.sup[0]).and_then(|a| Ok([a, carried(&e.sup[1])?])) else { continue };
             let (mut more, mut more_starts) = (Vec::new(), Vec::new());
-            let mut stride = 0.5 * r;
+            let mut stride = stride(end);
             for step in 0..24 {
                 // (A ball that no longer fits on a free-form face carried on: shorter steps toward where it vanishes, down
                 // to a sixteenth of the radius, then the run-on stops there: a ball nearer that point lands its section
@@ -4523,7 +4766,7 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
                 };
                 dir = (centre - last).normalize();
                 last = centre;
-                let done = off(&face)?;
+                let done = done(end, &face)?;
                 more.push(face);
                 more_starts.push(start);
                 if done {
@@ -4596,11 +4839,12 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
             return Err(fail("the rolling balls jump along the edge"));
         }
         // (The edge's own sections: a run-on's shrink to nothing where its ball leaves the faces.)
-        let own = if e.convex { &secs[lead..lead + if closed { n } else { n + 1 } - folded + bridged] } else { &secs[..] };
+        let fading = !closed && (fades(0) || fades(1));
+        let own = if e.convex && !fading { &secs[lead..lead + if closed { n } else { n + 1 } - folded - dropped + bridged] } else { &secs[..] };
         let areas: Vec<f64> = own.iter().filter(|f| f.shape_type() != ShapeType::Vertex).map(|f| f.area().unwrap_or(0.0)).collect();
         let size = median(areas.clone());
-        // (A concave edge's sections shrink toward an end where its faces turn tangent.)
-        if areas.iter().any(|&a| a > 8.0 * size || (e.convex && a < size / 8.0)) {
+        // (An edge's sections shrink toward an end where its faces turn tangent.)
+        if areas.iter().any(|&a| a > 8.0 * size || (e.convex && !fading && a < size / 8.0)) {
             return Err(fail("a rolling ball's section far off the others' size"));
         }
         // (Not past run-ons or vanishing ends: those sections have no faces of their own.)
@@ -4622,7 +4866,7 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
         .iter()
         .map(|c| chain.iter().enumerate().filter(|(_, d)| [d.start, d.end].iter().any(|&x| near(x, c.start) || near(x, c.end))).map(|(i, _)| (i, edges[i].forked())).collect())
         .collect();
-    let built = chain.par_iter().zip(edges.par_iter()).zip(forks.par_iter()).map(|((c, e), own)| k::with_kernel_legacy(legacy.clone(), || build_edge(c, e, own))).collect::<FResult<Vec<_>>>()?;
+    let built = chain.par_iter().zip(edges.par_iter()).zip(forks.par_iter()).map(|((c, e), own)| k::with_kernel_legacy(legacy.clone(), || build_edge(c, e, own)).inspect_err(|x| if std::env::var_os("TMPT").is_some() { eprintln!("TMPT build edge {} {:?}->{:?} faces {:?} straight {} failed: {x:?}", c.index, c.start * 1e3, c.end * 1e3, e.faces, e.straight) })).collect::<FResult<Vec<_>>>()?;
     // Each support run's sections, starts and faces, from the section a contact crosses at to the next.
     type Run = (Vec<Shape>, Vec<DVec3>, [usize; 2]);
     let mut support_runs: Vec<Vec<Run>> = built
@@ -4682,17 +4926,26 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
                     let Some((first, _)) = pieces.first() else { return Err(fail("no support run")) };
                     return Ok((first.clone(), None, pieces));
                 }
-                let tool = k::loft_tool(&own_sections(&secs)?, closed, &starts)?;
+                let tool = k::loft_tool(&own_sections(&secs)?, closed, &starts).inspect_err(|x| if std::env::var_os("TMPT").is_some() { eprintln!("TMPT loft failed from {:?} ({} sections, vertices {}): {x}", starts[0] * 1e3, secs.len(), secs.iter().filter(|s| s.shape_type() == ShapeType::Vertex).count()) }).map(|t| t.shape).or_else(|e| loft_to_points(&secs, &starts, closed).ok_or(e))?;
                 // (A loft inside out: its balls turned over somewhere; a Boolean by it took 10 s of c2-surf-workshop-
                 // knifehandle's Fillet 2 to come out in pieces.)
-                if tool.shape.volume().is_ok_and(|v| v < 0.0) {
+                if std::env::var_os("TMPT").is_some() && tool.volume().is_ok_and(|v| v < 0.0) {
+                    eprintln!("TMPT loft inside out from {:?} to {:?} ({} sections, vertices {}) volume {:?}", starts[0] * 1e3, starts[starts.len() - 1] * 1e3, secs.len(), secs.iter().filter(|s| s.shape_type() == ShapeType::Vertex).count(), tool.volume().map(|v| v * 1e9));
+                    let mut log = format!("TMPT inside-out from {:?}:", starts[0] * 1e3);
+                    for (sec, st) in secs.iter().zip(&starts) {
+                        let face = k::make_face_from_wire(sec, true).ok().and_then(|f| f.normal_at_point(*st).ok());
+                        log += &format!("\n  start {:?} lens {:?} normal {:?}", *st * 1e3, sec.edges().iter().map(|e| e.edge_info().map(|i| (i.length * 1e3 * 1e4).round() / 1e4).unwrap_or(-1.0)).collect::<Vec<_>>(), face);
+                    }
+                    eprintln!("{log}");
+                }
+                if tool.volume().is_ok_and(|v| v < 0.0) {
                     return Err(fail("a rolling balls' tool inside out"));
                 }
                 if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() {
-                    eprintln!("ball loft: {} sections ({n} on the edge, turning {turn:.3}): valid {} volume {:?}", secs.len(), tool.shape.is_valid(), tool.shape.volume());
+                    eprintln!("ball loft: {} sections ({n} on the edge, turning {turn:.3}): valid {} volume {:?}", secs.len(), tool.is_valid(), tool.volume());
                 }
                 if runs.iter().all(Option::is_none) {
-                    return Ok((tool.shape, None, Vec::new()));
+                    return Ok((tool, None, Vec::new()));
                 }
                 // The round run on past its mitred ends, one loft: its pieces kept are chosen among its neighbours'.
                 let (mut all, mut at) = (Vec::new(), Vec::new());
@@ -4706,7 +4959,8 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
                     all.extend(more.iter().cloned());
                     at.extend(more_starts.iter().copied());
                 }
-                Ok((tool.shape, Some(k::loft_tool(&own_sections(&all)?, false, &at)?.shape), Vec::new()))
+                let ran = k::loft_tool(&own_sections(&all)?, false, &at).map(|t| t.shape).or_else(|e| loft_to_points(&all, &at, false).ok_or(e))?;
+                Ok((tool, Some(ran), Vec::new()))
             }),
         })
         .collect::<FResult<Vec<_>>>()?;
@@ -8491,6 +8745,110 @@ mod tests {
         for step in [tol * 0.1, tol, 1e-5] {
             let (dir, _) = into_face(&top, p, tangent, step).unwrap().unwrap_or_else(|| panic!("no side at a {step} step"));
             assert!(dir.y > 0.99, "{dir} at a {step} step");
+        }
+    }
+
+    #[test]
+    #[ignore = "TMPT probe"]
+    fn tmpt_final_cut() {
+        let d = std::path::PathBuf::from(std::env::var("TMPF").unwrap());
+        let body = k::read_brep(&d.join("final_body.brep")).unwrap();
+        let mut tools = k::read_brep(&d.join("final_tools.brep")).unwrap().solids();
+        if let Ok(m) = std::env::var("TMPMIX") {
+            let (d2, idx) = m.split_once(':').unwrap();
+            let other = k::read_brep(&std::path::Path::new(d2).join("final_tools.brep")).unwrap().solids();
+            for i in idx.split(',').filter(|x| !x.is_empty()).map(|x| x.parse::<usize>().unwrap()) {
+                tools[i] = other[i].clone();
+            }
+        }
+        if let Ok(v) = std::env::var("TMPDROP") {
+            let drop: Vec<usize> = v.split(',').map(|x| x.parse().unwrap()).collect();
+            tools = tools.into_iter().enumerate().filter(|(i, _)| !drop.contains(i)).map(|(_, t)| t).collect();
+        }
+        eprintln!("TMPF body faces {} self {} tools {}", body.count(ShapeType::Face), body.self_intersects(), tools.len());
+        let _ = k::set_working_scale(1000.0);
+        if std::env::var_os("TMPSELF").is_some() {
+            for (i, t) in tools.iter().enumerate() {
+                let mp = k::props::volume_properties(t).unwrap();
+                eprintln!("TMPF self tool {i} {} centre-in {:?}", t.self_intersects(), t.classify_point(mp.center, 1e-9));
+            }
+            return;
+        }
+        if let Ok(v) = std::env::var("TMPFACES") {
+            let fd = |x: &Shape| x.faces().iter().map(|f| { let b = f.bounding_box(false).unwrap(); format!("{}:{:.4}@{:.2?}", match f.face_surface() { Ok(k::Surface::Plane(_)) => "P", Ok(k::Surface::BSpline { .. }) => "B", Ok(k::Surface::Extrusion { .. }) => "E", Ok(_) => "o", Err(_) => "x" }, f.area().unwrap_or(f64::NAN) * 1e6, ((b.min + b.max) * 500.0).to_array()) }).collect::<Vec<_>>().join(" ");
+            for i in v.split(',').map(|x| x.parse::<usize>().unwrap()) {
+                let t = &tools[i];
+                eprintln!("TMPF tool {i} faces {}", fd(t));
+                let plain = k::boolean(k::BooleanOp::Cut, std::slice::from_ref(&body), std::slice::from_ref(t), &k::BooleanOptions::default());
+                let r = plain.or_else(|_| k::boolean(k::BooleanOp::Cut, std::slice::from_ref(&body), std::slice::from_ref(t), &k::BooleanOptions { scaled: true, ..Default::default() }));
+                if let Ok(r) = r {
+                    for (j, x) in r.shape.solids().iter().enumerate().skip(1) {
+                        eprintln!("TMPF   piece {j} vol {:.5} faces {}", x.volume().unwrap_or(f64::NAN) * 1e9, fd(x));
+                    }
+                }
+                let mp = k::props::volume_properties(t).unwrap();
+                let far = mp.center + DVec3::new(0.1, 0.0, 0.0);
+                eprintln!("TMPF   vol {:.5} orient {:?} centre {:.3?} in-tool {:?} in-body {:?} far {:?} fixed-vol {:?}", mp.mass * 1e9, t.orientation(), (mp.center * 1e3).to_array(), t.classify_point(mp.center, 1e-9), body.classify_point(mp.center, 1e-9), t.classify_point(far, 1e-9), t.fixed(1e-7).and_then(|f| f.volume()).map(|v| v * 1e9));
+                for (j, x) in t.faces().iter().enumerate() {
+                    eprintln!("TMPF   face {j} orient {:?} edges {} valid {}", x.orientation(), x.edges().len(), x.is_valid());
+                }
+                let com = k::boolean(k::BooleanOp::Common, std::slice::from_ref(&body), std::slice::from_ref(t), &k::BooleanOptions::default());
+                eprintln!("TMPF   common {:?}", com.map(|c| (c.shape.count(ShapeType::Solid), c.shape.volume().unwrap_or(f64::NAN) * 1e9)).map_err(|e| e.to_string().chars().take(30).collect::<String>()));
+            }
+            return;
+        }
+        if std::env::var_os("TMPSOL").is_some() {
+            let desc = |s: &Shape| s.solids().iter().map(|x| { let b = x.bounding_box(false).unwrap(); format!("[{:.5} at {:.2?}]", x.volume().unwrap_or(f64::NAN) * 1e9, ((b.min + b.max) * 500.0).to_array()) }).collect::<Vec<_>>().join(" ");
+            for (i, t) in tools.iter().enumerate() {
+                let b = t.bounding_box(false).unwrap();
+                let kinds = t.faces().iter().map(|f| match f.face_surface() { Ok(k::Surface::Plane(_)) => "P", Ok(k::Surface::BSpline { .. }) => "B", Ok(k::Surface::Extrusion { .. }) => "E", Ok(_) => "o", Err(_) => "x" }.to_string()).collect::<Vec<_>>().join(",");
+                eprintln!("TMPF tool {i} valid {} vol {:.4} box {:.2?}..{:.2?} faces {kinds}", t.is_valid(), t.volume().unwrap_or(f64::NAN) * 1e9, (b.min * 1e3).to_array(), (b.max * 1e3).to_array());
+                let plain = k::boolean(k::BooleanOp::Cut, std::slice::from_ref(&body), std::slice::from_ref(t), &k::BooleanOptions::default());
+                let how = if plain.is_ok() { "plain" } else { "scaled" };
+                match plain.or_else(|_| k::boolean(k::BooleanOp::Cut, std::slice::from_ref(&body), std::slice::from_ref(t), &k::BooleanOptions { scaled: true, ..Default::default() })) {
+                    Ok(r) if r.shape.count(ShapeType::Solid) > 1 || !r.shape.is_valid() || { let rm = (body.volume().unwrap_or(0.0) - r.shape.volume().unwrap_or(0.0)) * 1e9; rm < -1e-4 || rm > t.volume().unwrap_or(0.0) * 1e9 * 1.02 + 1e-4 } => eprintln!("TMPF   {how} valid {} removed {:.4} solids {}", r.shape.is_valid(), (body.volume().unwrap_or(0.0) - r.shape.volume().unwrap_or(0.0)) * 1e9, desc(&r.shape)),
+                    Ok(_) => {}
+                    Err(e) => eprintln!("TMPF   failed {}", e.to_string().chars().take(40).collect::<String>()),
+                }
+            }
+            return;
+        }
+        let all = |o: k::BooleanOptions| k::boolean(k::BooleanOp::Cut, std::slice::from_ref(&body), &tools, &o).map(|r| (r.shape.count(ShapeType::Solid), r.shape.is_valid(), r.shape.volume().map(|v| v * 1e9), r.shape.count(ShapeType::Face))).map_err(|e| e.to_string().chars().take(40).collect::<String>());
+        eprintln!("TMPF all scaled no-touch {:?}", all(k::BooleanOptions { scaled: true, ..Default::default() }));
+        let fused = k::fuse_all(&tools, &k::BooleanOptions { scaled: true, ..Default::default() });
+        eprintln!("TMPF fused tools {:?}", fused.as_ref().map(|f| (f.shape.count(ShapeType::Solid), f.shape.is_valid())).map_err(|e| e.to_string().chars().take(40).collect::<String>()));
+        if let Ok(f) = &fused {
+            eprintln!("TMPF cut by fused {:?}", k::boolean(k::BooleanOp::Cut, std::slice::from_ref(&body), std::slice::from_ref(&f.shape), &k::BooleanOptions { scaled: true, ..Default::default() }).map(|r| (r.shape.count(ShapeType::Solid), r.shape.is_valid(), r.shape.volume().map(|v| v * 1e9), r.shape.count(ShapeType::Face))).map_err(|e| e.to_string().chars().take(40).collect::<String>()));
+        }
+        let mut cur = body.clone();
+        for (i, t) in tools.iter().enumerate() {
+            let plain = k::boolean(k::BooleanOp::Cut, std::slice::from_ref(&cur), std::slice::from_ref(t), &k::BooleanOptions::default());
+            let how = if plain.is_ok() { "plain" } else { "scaled" };
+            match plain.or_else(|_| k::boolean(k::BooleanOp::Cut, std::slice::from_ref(&cur), std::slice::from_ref(t), &k::BooleanOptions { scaled: true, ..Default::default() })) {
+                Ok(r) => {
+                    eprintln!("TMPF seq tool {i} {how}: solids {} valid {} removed {:.4} of {:.4}", r.shape.count(ShapeType::Solid), r.shape.is_valid(), (cur.volume().unwrap_or(0.0) - r.shape.volume().unwrap_or(0.0)) * 1e9, t.volume().unwrap_or(0.0) * 1e9);
+                    cur = r.shape;
+                }
+                Err(e) => eprintln!("TMPF seq tool {i} failed: {}", e.to_string().chars().take(40).collect::<String>()),
+            }
+        }
+        eprintln!("TMPF seq end solids {} valid {} volume {:?} faces {}", cur.count(ShapeType::Solid), cur.is_valid(), cur.volume().map(|v| v * 1e9), cur.count(ShapeType::Face));
+        if std::env::var_os("TMPONLYALL").is_some() {
+            return;
+        }
+        let only: Vec<usize> = std::env::var("TMPI").map(|v| v.split(',').map(|x| x.parse().unwrap()).collect()).unwrap_or_else(|_| (0..tools.len()).collect());
+        let opts = |fuzzy: f64, touch: bool| k::BooleanOptions { fuzzy, tools_touch: touch, ..Default::default() };
+        let res = |r: Result<k::OpResult, _>| r.map(|r| (r.shape.count(ShapeType::Solid), r.shape.is_valid(), r.shape.volume().map(|v| (v * 1e9 * 1e4).round() / 1e4).unwrap_or(f64::NAN))).map_err(|e: k::KernelError| e.to_string().chars().take(30).collect::<String>());
+        for i in only {
+            let t = &tools[i];
+            let t0 = std::time::Instant::now();
+            let plain = res(k::boolean(k::BooleanOp::Cut, std::slice::from_ref(&body), std::slice::from_ref(t), &opts(0.0, false)));
+            if plain.is_ok() && std::env::var_os("TMPALL").is_none() {
+                continue;
+            }
+            let cut = |o: k::BooleanOptions| res(k::boolean(k::BooleanOp::Cut, std::slice::from_ref(&body), std::slice::from_ref(t), &o));
+            eprintln!("TMPF tool {i} plain {plain:?} scaled {:?} shift {:?} full {:?} obb {:?} scaled+1e-6 {:?}", cut(k::BooleanOptions { scaled: true, ..Default::default() }), cut(k::BooleanOptions { glue: k::Glue::Shift, ..Default::default() }), cut(k::BooleanOptions { glue: k::Glue::Full, ..Default::default() }), cut(k::BooleanOptions { obb: true, ..Default::default() }), cut(k::BooleanOptions { scaled: true, fuzzy: 1e-6, ..Default::default() }));
+            eprintln!("TMPF   {:.1} s", t0.elapsed().as_secs_f64());
         }
     }
 }

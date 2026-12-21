@@ -5051,3 +5051,31 @@ fn an_add_up_to_a_rim_face_beside_the_profile_ends_on_its_plane() {
     let v = volume(&r) - before;
     assert!((v - std::f64::consts::PI * 9.0 * 30.0).abs() < 1e-3, "the post: {v} mm³");
 }
+
+/// live2 USER-FLOW-2 s7 (lead ruling 12-21: live's failure not copied): a 3 mm notch cut up from the underside of an
+/// r40 × 25 cylinder, the region of r40 and a rectangle x 30…46, |y| ≤ 4, mirrored as a feature across Right with
+/// Reapply off (live: "Could not create all instances as entered.", with Reapply the second notch): the second notch
+/// at x −40…−30.
+#[test]
+fn feature_mirror_of_an_underside_notch_cuts_the_far_side() {
+    let mut t = T::new();
+    let (_, disc) = t.sketch(&[], &[((0.0, 0.0), 40.0)]);
+    let x = t.add("extrude", &[("entities", q(disc)), ("depth", e("25 mm")), ("operationType", en("NEW"))]);
+    t.ok(x);
+    let (s, _) = t.sketch(&[&[(30.0, -4.0), (46.0, -4.0), (46.0, 4.0), (30.0, 4.0)]], &[((0.0, 0.0), 40.0)]);
+    let r = t.regen();
+    let notch: Vec<_> = r.display.sketches.iter().find(|x| x.feature == s).unwrap().regions.iter().filter(|g| (60e-6..100e-6).contains(&g.area)).map(|g| (g.area, Reference::SketchRegion { sketch: s, key: g.key.clone() })).collect();
+    assert_eq!(notch.len(), 1);
+    let area = notch[0].0 * 1e6;
+    let cut = t.add("extrude", &[("entities", q(vec![notch[0].1.clone()])), ("depth", e("3 mm")), ("operationType", en("REMOVE")), ("defaultScope", ParamValue::Bool(true))]);
+    let cyl = std::f64::consts::PI * 1600.0 * 25.0;
+    let r = t.ok(cut);
+    assert!((volume(&r) - (cyl - 3.0 * area)).abs() < 1e-6, "{} mm³", volume(&r));
+    let m = t.add("mirror", &[("patternType", en("FEATURE")), ("instanceFunction", q(vec![Reference::Feature(cut)])), ("mirrorPlane", q(vec![Reference::Plane(DatumPlane::Right)]))]);
+    let r = t.ok(m);
+    let b = &r.context.bodies[0].shape;
+    assert!((volume(&r) - (cyl - 6.0 * area)).abs() < 1e-6, "{} mm³", volume(&r));
+    let at = |p: [f64; 3]| b.classify_point(glam::DVec3::from(p) * 1e-3, 1e-7).unwrap();
+    assert_eq!(at([-35.0, 0.0, 1.5]), noshape_kernel::PointClass::Outside);
+    assert_eq!(at([-35.0, 0.0, 4.5]), noshape_kernel::PointClass::Inside);
+}

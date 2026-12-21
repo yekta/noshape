@@ -357,6 +357,7 @@ bool farther_than(const std::vector<std::array<double, 6>>& boxes, const gp_Pnt&
 // 111-pole wall points millimetres off it). `taken`: the points found on a part face before, skipped (no other face holds
 // them; c2-hunting-knife's Fillet 5 classified a side's points on its own face against the next cylinder, 2 ms); the
 // points on `g` added when it lies on it.)
+thread_local int tmpd_why[8];
 bool lies_on(const std::vector<std::pair<gp_Pnt, gp_Vec>>& ts, const TopoDS_Face& g, const Bnd_Box& gbox, double atol, double& dev,
              std::unique_ptr<GeomAPI_ProjectPointOnSurf>& pg, std::unique_ptr<BRepTopAdaptor_FClass2d>& in_g,
              std::optional<std::vector<std::array<double, 6>>>& hull, std::vector<bool>& taken)
@@ -376,12 +377,18 @@ bool lies_on(const std::vector<std::pair<gp_Pnt, gp_Vec>>& ts, const TopoDS_Face
   {
     const auto& [q, nt] = ts[k];
     if (taken[k] || near_g.IsOut(q))
+    {
+      ++tmpd_why[0];
       continue;
+    }
     // (An offset surface's points within its offset of the basis'.)
     if (!hull)
       hull = span_boxes(off ? off->BasisSurface() : sg);
     if (!hull->empty() && farther_than(*hull, q, 51 * atol + (off ? std::abs(off->Offset()) : 0.0)))
+    {
+      ++tmpd_why[1];
       continue;
+    }
     if (!pg)
     {
       const auto [a0, a1, b0, b1] = projector_bounds(gf);
@@ -391,22 +398,36 @@ bool lies_on(const std::vector<std::pair<gp_Pnt, gp_Vec>>& ts, const TopoDS_Face
     GeomAPI_ProjectPointOnSurf& pr = *pg;
     pr.Perform(q);
     if (!pr.IsDone() || pr.NbPoints() == 0)
+    {
+      ++tmpd_why[2];
       continue;
+    }
     double ug, vg;
     pr.LowerDistanceParameters(ug, vg);
     const double d = off ? q.Distance(sg->Value(ug, vg)) : pr.LowerDistance();
     if (d > 50 * atol)
+    {
+      ++tmpd_why[3];
       continue;
+    }
     if (!in_g)
       in_g = std::make_unique<BRepTopAdaptor_FClass2d>(gf, 1e-9);
     if (in_g->Perform(gp_Pnt2d(ug, vg), true) != TopAbs_IN)
+    {
+      ++tmpd_why[4];
       continue;
+    }
     gp_Pnt qg;
     gp_Vec dug, dvg;
     sg->D1(ug, vg, qg, dug, dvg);
     const gp_Vec ng = dug.Crossed(dvg);
     if (d > atol || nt.Magnitude() < 1e-300 || ng.Magnitude() < 1e-300 || !gp_Dir(nt).IsParallel(gp_Dir(ng), 0.05))
+    {
+      tmpd_why[5] = d > atol ? 1 : 2;
+      tmpd_why[6] = (int)(d * 1e9);
+      tmpd_why[7] = nt.Magnitude() < 1e-300 || ng.Magnitude() < 1e-300 ? -1 : (int)(gp_Dir(nt).Angle(gp_Dir(ng)) * 1000);
       return false;
+    }
     dev = std::max(dev, d);
     on.push_back(k);
   }
@@ -1263,7 +1284,79 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
     if (const ShapeList* rf = pef.Seek(rim[i]))
       for (ShapeList::Iterator it(*rf); it.More(); it.Next())
         if (const int j = pfaces.FindIndex(it.Value()); j > 0 && std::find(coincident[i].begin(), coincident[i].end(), j) == coincident[i].end() && !beside(it.Value()))
+        {
+          if (dbg)
+          {
+            Bnd_Box tb;
+            BRepBndLib::Add(tools[i], tb);
+            double x0, y0, z0, x1, y1, z1;
+            tb.Get(x0, y0, z0, x1, y1, z1);
+            std::fprintf(stderr, "TMPD tool %zu off part face %d (type %d) box %.3f %.3f %.3f .. %.3f %.3f %.3f size %.3f; coincident", i, j, (int)BRepAdaptor_Surface(TopoDS::Face(pfaces(j))).GetType(), x0 * 1e3, y0 * 1e3, z0 * 1e3, x1 * 1e3, y1 * 1e3, z1 * 1e3, size * 1e3);
+            for (int c : coincident[i])
+              std::fprintf(stderr, " %d", c);
+            std::fprintf(stderr, "\n");
+            int ti = 0;
+            for (TopExp_Explorer x(tools[i], TopAbs_FACE); x.More(); x.Next(), ++ti)
+            {
+              const TopoDS_Face t = TopoDS::Face(x.Current());
+              if (internal.Contains(t))
+                continue;
+              {
+                const auto smp = lies_on_samples(t);
+                const TopoDS_Face gf = TopoDS::Face(pfaces(j).Oriented(TopAbs_FORWARD));
+                const occ::handle<Geom_Surface> sg = BRep_Tool::Surface(gf);
+                GeomAPI_ProjectPointOnSurf pr;
+                {
+                  const auto [a0, a1, b0, b1] = projector_bounds(gf);
+                  pr.Init(sg, a0, a1, b0, b1);
+                }
+                int n = 0, bad = 0;
+                double dmax = 0, amax = 0;
+                gp_Pnt worst;
+                for (const auto& [q, nt] : smp)
+                {
+                  pr.Perform(q);
+                  if (!pr.IsDone() || pr.NbPoints() == 0)
+                    continue;
+                  double ug, vg;
+                  pr.LowerDistanceParameters(ug, vg);
+                  const double d = pr.LowerDistance();
+                  if (d > 1e-3 * size)
+                    continue;
+                  gp_Pnt qg;
+                  gp_Vec du, dv;
+                  sg->D1(ug, vg, qg, du, dv);
+                  const gp_Vec ng = du.Crossed(dv);
+                  if (nt.Magnitude() < 1e-300 || ng.Magnitude() < 1e-300)
+                    continue;
+                  double a = gp_Dir(nt).Angle(gp_Dir(ng));
+                  a = std::min(a, M_PI - a);
+                  ++n;
+                  bad += a > 0.05;
+                  dmax = std::max(dmax, d);
+                  if (a > amax)
+                  {
+                    amax = a;
+                    worst = q;
+                  }
+                }
+                std::fprintf(stderr, "TMPD   tool face %d: %d samples near, %d over 0.05 rad, max d %.2f um, max angle %.0f mrad at %.3f %.3f %.3f\n", ti, n, bad, dmax * 1e6, amax * 1e3, worst.X() * 1e3, worst.Y() * 1e3, worst.Z() * 1e3);
+              }
+              for (double f : {1e-4})
+              {
+                std::unique_ptr<GeomAPI_ProjectPointOnSurf> pj1;
+                std::unique_ptr<BRepTopAdaptor_FClass2d> cl1;
+                std::optional<std::vector<std::array<double, 6>>> hl1;
+                std::vector<bool> tk;
+                double dev = -1;
+                std::fill(std::begin(tmpd_why), std::end(tmpd_why), 0);
+                const bool ok = lies_on(lies_on_samples(t), TopoDS::Face(pfaces(j)), pboxes[j], f * size, dev, pj1, cl1, hl1, tk);
+                std::fprintf(stderr, "TMPD   tool face %d (type %d) atol %.0e: %d dev %.3e mm; samples %zu nearbox-out %d hull-out %d noproj %d far %d outside %d stop %d d %d nm angle %d mrad\n", ti, (int)BRepAdaptor_Surface(t).GetType(), f, (int)ok, dev * 1e3, lies_on_samples(t).size(), tmpd_why[0], tmpd_why[1], tmpd_why[2], tmpd_why[3], tmpd_why[4], tmpd_why[5], tmpd_why[6], tmpd_why[7]);
+              }
+            }
+          }
           no("a tool's side off a face of its edge");
+        }
     // A strip's edges where the tool's other face there is off its surface (a blend, an end cap): onto every part face
     // of that surface.
     ShapeAncMap tef;
