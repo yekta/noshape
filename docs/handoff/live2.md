@@ -22,17 +22,16 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   (main 5acec892), HOOKPICK first set -> live/sketch/hookpick.json (c400/build.py, anae.py): of two Points in reach after a jump the rightmost
   wins (from above and the upper left only), first lit holds on a walk. PROVISIONAL: skasm holds 9fa78e2311 until hookpick-f is in.
   1. EXT-AHEAD: DONE, psui told, shots in live/sketch/ext-ahead/ (kept), dumps deleted.
-  ON L4: l24-pp-c400i does the two probes; then l24-pp-swap3 (c405/swap3.sh) stops it and starts l24-pp-c405 (c405/qall.txt), which holds everything:
+  ON L4: l24-pp-c405 (c405/qall.txt), then l24-pp-c401s (SPLHANDLE-PLUMB -d, -f; c401/plumb.py -> splhandle-plumb.json). c405 holds, in order:
      hookpick-back (lead: block's back face, sketch vs world axes; c405/gen.py), OFFLOOP a-f, h, neg (skasm 23:22 -> live/sketch/offloop.json; (g) once
      the side can be chosen), ptczoom-a, -b, LEVELPAR k/k2/kr, PTCIRCLE-LEVEL a-f, DRAGCLICK t1/t2.
   2. HOOKPICK DONE, FINAL (live/sketch/hookpick.json; lead + skasm told): neither lit = greatest SKETCH x, then sketch y (0, 90, 180 deg); a lit Point
      keeps it; the reach is a SCREEN box (-5.5..+8.5, -7.5..+6.5 px) that doesn't turn. Not separated: sketch vs world axes (Top only).
      Read: LEVELPAR k with c402/ana.py (two right-to-left lines, which wins); c404/gen.py -> ptcircle-level.json, dragclick.json.
-     Then to build: SPLHANDLE-PLUMB (from its probe), LINEREACH-DRAW (psui, REQUESTS end).
+     Then to build: LINEREACH-DRAW (psui, REQUESTS end), flipped Fillets.
   3. LEVELPAR DONE (live/sketch/levelpar.json; skasm told): PARALLEL only to a crossed line drawn right to left / down; midpoint start PERPENDICULAR.
-  4. Probes hm1221-ptczoom-probe, hm1221-splplumb-probe (c401/probe.py, lib.py): camera per 6 wheel steps + exact geometry.
   PTCIRCLE-ZOOM takes hm1221-ptczoom-a (R 36, 102 px), -b (61, 20) (c401/zoom.py;
-  Points far apart per group, group undone) -> ptcircle-zoom.json. Then build SPLHANDLE-PLUMB (skasm 20:22) from its probe -> splhandle-plumb.json.
+  Points far apart per group, group undone) -> ptcircle-zoom.json.
   LAST (lead 21:17): flipped asymmetric Fillet on a few edges in the UI (block, split block, loft end): does the 2 mm change sides? Only measured on
   USER-FLOW-3's rim so far. ASYM-FILLET-SIDE itself is DONE (live/core/asym-fillet-side-1221: 2 mm on the face left of the edge, 116/116), core told.
   /featurescript is 429 until ~12-22 21:10 UTC (my per-edge evals): don't call it, not even to test; one script for all edges after that.
