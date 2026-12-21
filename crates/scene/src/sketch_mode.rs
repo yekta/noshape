@@ -5172,17 +5172,17 @@ impl SketchEditor {
         self.fillet_session = Some(arc);
     }
 
-    /// A new fillet's box: the centre of its 100 x 26 field, from the corner the fillet replaced, 24 px along the sketch's
-    /// x edge into the corner and 14 px out along its y edge (both in the plane), then 33.5 px left and 7 px up on screen
-    /// (live2 skfillet-box-corners: the four corners of a rectangle in Normal-to and iso, within 3 px).
+    /// A new fillet's box: the centre of its 100 x 26 field, from the corner the fillet replaced, 1.3 R along the
+    /// sketch's x edge into the corner and 0.72 R out along its y edge (in the plane), then 33.5 px left and 5.2 px up on
+    /// screen (live2 skfillet-box-corners and skfillet-box-zoom: four corners at R5, R10 at two zooms, within 1 px).
     fn fillet_box_at(&self, sk: &Sketch, arc: EntityId) -> Option<DVec2> {
         let Some(Curve2::Arc { center, radius, start_angle, end_angle }) = sk.curve(arc) else { return None };
         let (u, w) = (DVec2::from_angle(start_angle), DVec2::from_angle(end_angle));
         let corner = center + (u + w) * (radius / (1.0 + u.dot(w)).max(1e-9));
-        let along = DVec2::new((center.x - corner.x).signum() * 24.0, (corner.y - center.y).signum() * 14.0);
-        let at = corner + along * self.world_per_px;
-        let Some((o, ex, ey)) = self.screen_map else { return Some(at + DVec2::new(-33.5, 7.0) * self.world_per_px) };
-        Some(o + glam::DMat2::from_cols(ex, ey) * (self.plane_to_screen(at) + DVec2::new(-33.5, -7.0)))
+        let along = DVec2::new((center.x - corner.x).signum() * 1.3, (corner.y - center.y).signum() * 0.72);
+        let at = corner + along * radius;
+        let Some((o, ex, ey)) = self.screen_map else { return Some(at + DVec2::new(-33.5, 5.2) * self.world_per_px) };
+        Some(o + glam::DMat2::from_cols(ex, ey) * (self.plane_to_screen(at) + DVec2::new(-33.5, -5.2)))
     }
 
     /// An Equal fillet's box: its field's top-left 77 px left of and 6 px above the arc's middle on screen (live sk28-vbox,
@@ -21345,19 +21345,23 @@ mod tests {
         assert_eq!((ed.tool, ed.selection.len()), (Tool::Select, 0));
     }
 
-    /// Live2 skfillet-box-corners (Normal-to): a new fillet's box mirrors top to bottom but not left to right, its field's
-    /// centre 9.5 px left of a left corner and 57.5 px left of a right one, 7 px below a bottom corner and 21 px above a
-    /// top one; the R label sits on the arc's centre (live ev1211-fillet-radius-edit-undo-redo "filleted").
+    /// Live2 skfillet-box-corners and skfillet-box-zoom (Normal-to): a new fillet's box mirrors top to bottom but not
+    /// left to right, its field's centre 1.3 R into the corner along the x edge and 0.72 R out along the y edge, both
+    /// growing with the radius, then 33.5 px left and 5.2 px up; the R label sits on the arc's centre (live
+    /// ev1211-fillet-radius-edit-undo-redo "filleted").
     #[test]
     fn a_fillets_radius_box_opens_left_of_its_corner_mirrored_top_to_bottom() {
-        let corners = [(v(0.01, 0.01), v(-9.5, -7.0)), (v(0.04, 0.01), v(-57.5, -7.0)), (v(0.04, 0.03), v(-57.5, 21.0)), (v(0.01, 0.03), v(-9.5, 21.0))];
-        for (corner, off) in corners {
-            let (mut ed, mut d) = rect_with(Tool::Fillet);
-            click(&mut ed, &mut d, corner);
-            assert!(ed.commit_corner(&mut d).changed);
-            let at = ed.dim_edit.as_ref().and_then(|e| e.at);
-            let want = corner + off * PX;
-            assert!(at.is_some_and(|a| (a - want).length() < 1e-6), "the box of {corner:?} at {at:?}, want {want:?}");
+        let corners = [(v(0.01, 0.01), v(1.0, -1.0)), (v(0.04, 0.01), v(-1.0, -1.0)), (v(0.04, 0.03), v(-1.0, 1.0)), (v(0.01, 0.03), v(1.0, 1.0))];
+        for radius in [0.005, 0.008] {
+            for (corner, sign) in corners {
+                let (mut ed, mut d) = rect_with(Tool::Fillet);
+                ed.fillet_radius = radius;
+                click(&mut ed, &mut d, corner);
+                assert!(ed.commit_corner(&mut d).changed);
+                let at = ed.dim_edit.as_ref().and_then(|e| e.at);
+                let want = corner + sign * v(1.3, 0.72) * radius + v(-33.5, 5.2) * PX;
+                assert!(at.is_some_and(|a| (a - want).length() < 1e-6), "R{radius} box of {corner:?} at {at:?}, want {want:?}");
+            }
         }
         let (mut ed, mut d) = rect_with(Tool::Fillet);
         click(&mut ed, &mut d, v(0.04, 0.03));
