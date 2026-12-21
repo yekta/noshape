@@ -6317,6 +6317,20 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       q.off = new Geom_ConicalSurface(q.ax, q.ang, q.r);
   }
   lap("offsets");
+  if (std::getenv("X_QD"))
+    for (int f = 1; f <= faces.Extent(); ++f)
+    {
+      Bnd_Box bb;
+      BRepBndLib::AddOptimal(faces(f), bb, false, false);
+      double x0, y0, z0, x1, y1, z1;
+      bb.Get(x0, y0, z0, x1, y1, z1);
+      const TopoDS_Face& ff = TopoDS::Face(faces(f));
+      BRepAdaptor_Surface as(ff);
+      const double u = (as.FirstUParameter() + as.LastUParameter()) / 2, v = (as.FirstVParameter() + as.LastVParameter()) / 2;
+      const gp_Pnt pm = as.Value(u, v);
+      const gp_Dir nm = normal_at(ff, pm);
+      std::fprintf(stderr, "XQ face %d kind %d kept %d box %.3f %.3f %.3f .. %.3f %.3f %.3f n %.3f %.3f %.3f r %.3f\n", f, (int)sf[(size_t)f].kind, (int)kept[(size_t)f], x0*1e3, y0*1e3, z0*1e3, x1*1e3, y1*1e3, z1*1e3, nm.X(), nm.Y(), nm.Z(), sf[(size_t)f].r*1e3);
+    }
   (void)curved; // (planes too: those by_planes declines, e.g. a corner of four faces)
   ShapeAncMap ef, vf, ve;
   TopExp::MapShapesAndUniqueAncestors(so, TopAbs_EDGE, TopAbs_FACE, ef);
@@ -6663,12 +6677,15 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       BRepAdaptor_Curve c(TopoDS::Edge(edges(tp)));
       if (c.GetType() == GeomAbs_Circle)
       {
-        // Faces tangent along a circle: their offsets meet along the circle moved along the normals, in its plane.
+        // Faces tangent along a circle: their offsets meet along the circle moved along the normals, in its plane moved
+        // along the axis by as much (26e07a19's round tangent to a flat top: the offset circle a thickness lower).
         const gp_Circ     ci = c.Circle();
         quad::Surf        pl;
         pl.kind               = GeomAbs_Plane;
         pl.n                  = ci.Axis().Direction().XYZ();
-        pl.c                  = pl.n.Dot(ci.Location().XYZ());
+        pl.c                  = pl.n.Dot(ci.Location().XYZ() - n_at(a) * t);
+        if (std::getenv("NOSHAPE_SHELL_DEBUG") && std::abs(n_at(a).Dot(pl.n)) > 1e-9)
+          std::fprintf(stderr, "XQAX tangent circle with axial normals at %g %g %g: %g\n", V.X() * 1e3, V.Y() * 1e3, V.Z() * 1e3, n_at(a).Dot(pl.n));
         const quad::Surf* s3[3] = {&sf[(size_t)a], &sf[(size_t)third], &pl};
         const gp_XYZ x0 = V.XYZ() - n_at(a) * t - n_at(third) * (third >= 0 && kept[(size_t)third] ? t : 0.0);
         x               = x0;
@@ -6686,7 +6703,11 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
             return "a tangent circle's corner not found";
           x = x0 + d.Normalized().XYZ() * ((at0 ? 1.0 : -1.0) * std::sqrt(2.0 * ci.Radius() * t));
           if (!quad::solve3(s3, x, size))
+          {
+            if (std::getenv("X_QD"))
+              std::fprintf(stderr, "XQ tcorner v %d tp %d a %d(k%d) third %d(k%d kept %d) V %g %g %g na %g %g %g nth %g %g %g r %g ctr %g %g %g ax %g %g %g plc %g x0 %g %g %g\n", i, tp, a, (int)sf[(size_t)a].kind, third, (int)sf[(size_t)third].kind, (int)kept[(size_t)third], V.X()*1e3, V.Y()*1e3, V.Z()*1e3, n_at(a).X(), n_at(a).Y(), n_at(a).Z(), n_at(third).X(), n_at(third).Y(), n_at(third).Z(), ci.Radius()*1e3, ci.Location().X()*1e3, ci.Location().Y()*1e3, ci.Location().Z()*1e3, pl.n.X(), pl.n.Y(), pl.n.Z(), pl.c*1e3, x0.X()*1e3, x0.Y()*1e3, x0.Z()*1e3);
             return "a tangent circle's corner not found";
+          }
         }
       }
       else if (c.GetType() == GeomAbs_Line)
@@ -7211,6 +7232,8 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
           continue;
         if (++found > 1)
           break;
+        if (std::getenv("X_QD"))
+          std::fprintf(stderr, "XQ corner v %d V %g %g %g: t1 %d(k%d) t2 %d(k%d) n1 %d(k%d) n2 %d(k%d); et %d e2 %d(tan %d) w1 %d w2 %d(tan %d); x %g %g %g pb %g %g %g\n", i, V.X()*1e3, V.Y()*1e3, V.Z()*1e3, t1, (int)sf[(size_t)t1].kind, t2, (int)sf[(size_t)t2].kind, n1, (int)sf[(size_t)n1].kind, n2, (int)sf[(size_t)n2].kind, et, c.e2, (int)tangent[(size_t)c.e2], c.w1, c.w2, (int)tangent[(size_t)c.w2], c1.X()*1e3, c1.Y()*1e3, c1.Z()*1e3, c.pb.X()*1e3, c.pb.Y()*1e3, c.pb.Z()*1e3);
         x      = c1;
         sp_one = c;
       }
@@ -7502,6 +7525,12 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     pts[(size_t)i] = x;
   }
   lap("corners");
+  if (std::getenv("X_QD"))
+    for (size_t k = 0; k < splits.size(); ++k)
+    {
+      const SplitCorner& sp = splits[k];
+      std::fprintf(stderr, "XQ split %zu: v %d hinge %d wall %d e1 %d e2 %d w1 %d w2 %d rim %d atv %d fan %d from %d ends %d %d; pts %g %g %g pb %g %g %g\n", k, sp.v, sp.hinge, sp.wall, sp.e1, sp.e2, sp.w1, sp.w2, (int)sp.rim, (int)sp.at_vertex, (int)sp.fan, sp.from, sp.ends[0], sp.ends[1], pts[(size_t)sp.v].X()*1e3, pts[(size_t)sp.v].Y()*1e3, pts[(size_t)sp.v].Z()*1e3, sp.pb.X()*1e3, sp.pb.Y()*1e3, sp.pb.Z()*1e3);
+    }
   // A tangent edge whose two corners are one: its offset is a point there (c2-rings-loft's Shell 1 at Extrude 1 9.6 mm,
   // the loft's inner edge ending a wall's thickness above the removed base: its wall's offset touches the base there,
   // live one edge fewer). It goes, its corners one vertex.
@@ -7511,11 +7540,26 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       continue;
     TopoDS_Vertex a, b;
     TopExp::Vertices(TopoDS::Edge(edges(i)), a, b);
-    const int ia = find(verts.FindIndex(a)), ib = find(verts.FindIndex(b));
-    if (ia == ib || vsplit[(size_t)ia] >= 0 || vsplit[(size_t)ib] >= 0 || gp_Pnt(pts[(size_t)ia]).Distance(gp_Pnt(pts[(size_t)ib])) > 1e3 * tol)
+    int ia = find(verts.FindIndex(a)), ib = find(verts.FindIndex(b));
+    // (Or one end a split corner whose first corner is this edge's offset end (26e07a19's 2 mm band, 1 mm in from
+    // both sides): the split's vertex is the one they become.)
+    const auto split_on = [&](int v) {
+      const int k = vsplit[(size_t)v];
+      return k >= 0 && vsplit2[(size_t)v] < 0 && !splits[(size_t)k].fan && !splits[(size_t)k].rim && !splits[(size_t)k].at_vertex && splits[(size_t)k].e1 == i;
+    };
+    if (vsplit[(size_t)ia] >= 0 && vsplit[(size_t)ib] < 0 && split_on(ia))
+      std::swap(ia, ib);
+    const bool split_end = vsplit[(size_t)ia] < 0 && vsplit[(size_t)ib] >= 0 && split_on(ib);
+    if (ia == ib || vsplit[(size_t)ia] >= 0 || (vsplit[(size_t)ib] >= 0 && !split_end))
       continue;
-    gone[(size_t)i]   = 1;
-    vrep[(size_t)ib] = ia;
+    // (A split corner's end within the tolerance alone: its bridge starts there.)
+    if (gp_Pnt(pts[(size_t)ia]).Distance(gp_Pnt(pts[(size_t)ib])) > (split_end ? 10 * tol : 1e3 * tol))
+      continue;
+    gone[(size_t)i] = 1;
+    if (split_end)
+      vrep[(size_t)ia] = ib;
+    else
+      vrep[(size_t)ib] = ia;
   }
   // The edges' offsets.
   BRep_Builder               bld;
@@ -7737,6 +7781,8 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     {
       if (A.Distance(B) <= 10 * tol || (gp_Vec(A, B).Dot(t0) <= 0 && outward))
       {
+        if (std::getenv("X_QD"))
+          std::fprintf(stderr, "XQ edge %d: ia %d ib %d sa %d sb %d tangent %d seam %d; A %g %g %g B %g %g %g; pts a %g %g %g b %g %g %g\n", i, ia, ib, sa, sb, (int)tangent[(size_t)i], (int)seam[(size_t)i], A.X()*1e3, A.Y()*1e3, A.Z()*1e3, B.X()*1e3, B.Y()*1e3, B.Z()*1e3, pts[(size_t)ia].X()*1e3, pts[(size_t)ia].Y()*1e3, pts[(size_t)ia].Z()*1e3, pts[(size_t)ib].X()*1e3, pts[(size_t)ib].Y()*1e3, pts[(size_t)ib].Z()*1e3);
         if (dbg)
         {
           const gp_Pnt m = oc.Value(0.5 * (oc.FirstParameter() + oc.LastParameter()));
@@ -8283,6 +8329,13 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
             const gp_Pnt e0 = cand->Value(cand->FirstParameter()), e1 = cand->Value(cand->LastParameter());
             std::fprintf(stderr, "  candidate: A %g B %g; A %g %g %g, B %g %g %g, ends %g %g %g / %g %g %g, tol %g\n", pa.NbPoints() ? pa.LowerDistance() : -1.0, pb.NbPoints() ? pb.LowerDistance() : -1.0, A.X(), A.Y(), A.Z(), B.X(), B.Y(), B.Z(), e0.X(), e0.Y(), e0.Z(), e1.X(), e1.Y(), e1.Z(), tol);
           }
+        }
+        if (std::getenv("X_QD"))
+        {
+          TopoDS_Vertex xa, xb;
+          TopExp::Vertices(e, xa, xb);
+          const gp_Pnt pa = BRep_Tool::Pnt(xa), pb = BRep_Tool::Pnt(xb);
+          std::fprintf(stderr, "XQ nointer edge %d: ia %d ib %d (raw %d %d) sa %d sb %d vsplit %d %d; Va %g %g %g Vb %g %g %g; pts a %g %g %g b %g %g %g\n", i, ia, ib, verts.FindIndex(xa), verts.FindIndex(xb), sa, sb, vsplit[(size_t)ia], vsplit[(size_t)ib], pa.X()*1e3, pa.Y()*1e3, pa.Z()*1e3, pb.X()*1e3, pb.Y()*1e3, pb.Z()*1e3, pts[(size_t)ia].X()*1e3, pts[(size_t)ia].Y()*1e3, pts[(size_t)ia].Z()*1e3, pts[(size_t)ib].X()*1e3, pts[(size_t)ib].Y()*1e3, pts[(size_t)ib].Z()*1e3);
         }
         return no("no intersection of two offsets through an edge's ends");
       }
