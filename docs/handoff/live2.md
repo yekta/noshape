@@ -18,13 +18,13 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   Live (t1=t2): Trim cuts the cross line to (20,0)-(20,20); drags of the cross line (MIDPOINT on (20,0)) and corner (10,20) move nothing;
   arcs Revolve: region click (15,10) preselects JGC but selects NOTHING (ch []), Revolve 1 error (cause unknown; qa treats a mismatch as open question).
   q toggles the selection and the Line tool's construction state (psui told via lead).
-- NEXT 12-21 00:1x: PTCIRC-REFS for skasm (relay 23:13 lead→live2): base seed l24/c383/gen2.py (R = 10° Point sweep). c383/skcons.js gives only
-  constraint name/id (no refs): first write a js reader of the sketch feature's constraint PARAMETERS (localFirst/localSecond, type) from the
-  client feature model (or a same-origin REST features read after Escape), then J() it after every click + hover ids at each click. 2 takes.
-- NOW 12-21 00:0x (resume here). SKFILLET-REACH DONE: queued 4bf1aadcfe (hm1220-skfillet-reach--t1/t2, t1 = t2), relay 00:0x section
-  (psui was at 345k, so relay only; lead told). Live lights a line to ~5 px and the corner point to ~8 px along its bisector; a click on a lit corner
-  makes an R5 fillet (on Enter); 7-8 px off a line beside a corner lights and makes nothing. Seed lessons: `f` = Zoom to fit (Sketch fillet
-  = toolbar {tool:'Sketch fillet'}); dpx targets need keepTag:true, or the runner records no hover ids. Analysis: l24/c385/ana.py. Queue: check relay + REQUESTS.
+- NOW 12-21 01:0x (resume here). PTCIRC-REFS DONE: queued 32e169d0 (hm1221-ptcircref2--t1/t2, t1 = t2), relay 01:00 section (skasm 220k,
+  relay only; lead told). H/V snaps tie to the NEWEST point at a level; 0°/90° to the sketch origin (externalSecond). Readers: l24/c386/refs.js
+  (featureModel.getFeatureMsg().constraints[].parameters localFirst/localSecond) and c386/pre.js (preselection selectionIds; getSketchEntityId is
+  null, so map ids by hovering each point in select mode: JF<c>/KF<cc> = base64 creation counter). NEXT: FILLET-BOX-CLICK for psui (relay 00:35),
+  then USERFLOW-SHELL-2T for bool (REQUESTS 23:25; synthetic block, scratch doc), then SHELLFUZZ-AE90-3412 if still open.
+- DONE 12-21 00:0x: SKFILLET-REACH queued 4bf1aadcfe (relay 00:0x). Seed lessons: `f` = Zoom to fit (Sketch fillet = toolbar
+  {tool:'Sketch fillet'}); dpx targets need keepTag:true, or no hover ids. Analysis: l24/c385/ana.py.
 - DONE 12-20 15:4x: IMPORT-TOL + threshold (core; core/imptol-1220 + import-analytic index): analytic within ~10 um of the best fit.
   Disk: freed 7.4 GB (del-shots-1220.txt, prof1/3/5/6, *.bak-*); prof2/prof4 are the lanes' Chrome profiles.
   surface's area. Disk 12-20: freed 7.4 GB (shots < 12-17 + landed 12-17/18 by exact list del-shots-1220.txt, prof1/3/5/6, *.bak-*).
