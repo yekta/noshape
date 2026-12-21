@@ -22,11 +22,9 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   (main 5acec892), HOOKPICK first set -> live/sketch/hookpick.json (c400/build.py, anae.py): of two Points in reach after a jump the rightmost
   wins (from above and the upper left only), first lit holds on a walk. PROVISIONAL: skasm holds 9fa78e2311 until hookpick-f is in.
   1. EXT-AHEAD: DONE, psui told, shots in live/sketch/ext-ahead/ (kept), dumps deleted.
-  ON L4, runs by itself: unit l24-pp-c400i (c400/qall3.txt), in this order: hookpick-i, -j, ptczoom-probe, splplumb-probe, ptczoom-a, -b.
-  2. HOOKPICK (live/sketch/hookpick.json): normal view FINAL: neither lit before the jump = rightmost, same x = upper; a lit Point keeps it.
-     Turned 180 deg (take h, c400/genh.py, anah.py): 12/12 swapped. Order by sketch x/y, or the reach box turning? hookpick-i (geni.py: close pairs,
-     solo Points, reach box in 1 px steps, 180 deg) and -j (genj.py: box at 0 deg, 4 pairs + box at 90 deg) decide. skasm lands sketch x, then sketch y
-     (lead 22:08). Post the reach box in SKETCH axes (+x, -x, +y, -y), add h/i/j to hookpick.json, tell lead + skasm.
+  ON L4, runs by itself: unit l24-pp-c400i (c400/qall3.txt), in this order: ptczoom-probe, splplumb-probe, ptczoom-a, -b.
+  2. HOOKPICK DONE, FINAL (live/sketch/hookpick.json; lead + skasm told): neither lit = greatest SKETCH x, then sketch y (0, 90, 180 deg); a lit Point
+     keeps it; the reach is a SCREEN box (-5.5..+8.5, -7.5..+6.5 px) that doesn't turn. Not separated: sketch vs world axes (Top only).
      CHAINED after c400i: l24-pp-c402k (c402/genk.py: LEVELPAR k, kr, k2 = two right-to-left lines, which wins; read with c402/ana.py), then l24-pp-c404
      (c404/gen.py: PTCIRCLE-LEVEL a-f -> ptcircle-level.json; DRAGCLICK t1/t2 -> dragclick.json). Then to build: LINEREACH-DRAW (psui, REQUESTS end).
   3. LEVELPAR DONE (live/sketch/levelpar.json; skasm told): PARALLEL only to a crossed line drawn right to left / down; midpoint start PERPENDICULAR.
