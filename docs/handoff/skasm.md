@@ -5,43 +5,30 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 
 ## NOW
 
-### STATE 12-21 22:09 UTC (newest)
-- s203 LANDED (c51ff81ebb). QUEUED 9251dad1 from worktree skasm-mac: Extend selection + s162 (Offset pick on a point);
-  psui 1347 ok. If it fails, fix forward there.
-- NEXT, FIRST: change HOOKPICK's rule, then land it (lead, after live2 turned the view 180 deg about its normal: the winner
-  swapped sides, 12 of 12). Commit 73e2e78963, on top of 9251dad1 in skasm-mac (agent/skasm-filr), NOT queued, orders by the
-  SCREEN: wrong. Order lone Points by the SKETCH's x (greatest wins), then the sketch's y (greatest wins).
-  1. crates/scene/src/sketch_mode.rs live_point_pick: compare i.position.x, then .y, not plane_to_screen; fix its comment.
-  2. T1 the_rightmost_of_two_lone_points_in_reach_is_taken: rename, add live2's turned contests (raw: hookpick.json in
-     live/sketch or live2's relay note), screen_map turned 180 deg (ex, ey negated).
-  3. scene tests on ymini2, psui tests, land. Don't wait for live2's next take (the reach box may turn with the sketch
-     too: that would be a fix forward).
-  The same commit has the hold: a lone Point the last hover levelled or plumbed with keeps the pick (lit_points, T1
-  a_point_lit_by_its_level_before_the_jump_keeps_the_pick). The rule sits in live_point_pick because that step (first
-  point the jump's path reaches) overrides infer()'s order; nothing is in inference.rs.
-- s327 checked: P2 (+8.10,-2.64) px was the rightmost, P1 (+2.28,+6.54); neither lit before (s320 lit only the slot's arc,
-  both takes). Confirmed as the cause only when the hooksnap replay passes.
-- RUNNING (logs local ~/tmp/skasm): psui tests of 73e2e78963 on ymini (hook-psui2.log, ends in EXIT; rerun after the rule
-  change). vibe2, waiting for its slot behind bool's knurls: rp174 (builds ~/agents/skasm-uf3/src = 73e2e78963, then
-  hm1221-userflow4--t1, hm1219-hooksnap--t1 + t2; end marker RP174 in rp174.log), then rp175 (13 older takes on that build:
-  wake, unwake, snapk2, sktools2; marker RP175). Those views aren't turned, so the screen order gives the same picks.
-- After rp174: post USER-FLOW-4 t1's list s69-s534 in the relay (psui waits for its look diffs), take the sketch steps
-  (claim first); hooksnap to its next diff after s327. After rp175: see which listed diffs are left.
-- USER-FLOW-4 claimed: s69 PERPENDICULAR vs our VERTICAL; s81, s94, s455 PARALLEL vs our HORIZONTAL: wait for LEVELPAR
-  (live2 is running it). s162 fixed (queued). s173-s534 can't be read before rp174.
-- sktools2-point s153 (both takes): a Point on a circle's rightmost point, level with placed Points: live HORIZONTAL only,
-  0.07 mm off the circle; ours adds COINCIDENT. Asked PTCIRCLE-LEVEL (last in line); don't fit before it.
-- extend2 s130 varies between live's takes (t1 none, t2 the line): listed.
+### STATE 12-21 23:24 UTC (newest)
+- LANDED: s203 (c51ff81ebb), Extend selection + s162 (9740bcb5).
+- READY in skasm-mac (branch agent/skasm-levelpar, on main 8f313a969c), land all three together once part-studio-ui is green:
+  1. 6ee3589278 HOOKPICK: the lone Point with the greatest sketch x, then y (sketch_mode.rs live_point_pick; turned T1s).
+  2. 78df89dd2e LEVELPAR: note_passed_lines + parallel_to_passed_line (lit and crossed since Line started, drawn right to
+     left / down, newest wins); midpoint start PERPENDICULAR unless plumb over the Origin (inference.rs square_near).
+  3. 7ff5941c09 s178: a loop's offset distance scales nothing.
+  Sketch + scene pass on all three. psui on 1 + 2: 1081 passed (lvl-psB.log), the other 267 running on ymini (lvl-psA.log);
+  offset/dimension tests of 3 on ymini2 (off-ps.log). Logs in ~/tmp/skasm, each ends in EXIT.
+- USER-FLOW-4 t1 (rp174, built before 2 and 3): next after s162 is s178, then all of s192-s534 follows from it (fillet
+  corners). Live's split of the change over the loop isn't fitted: asked OFFLOOP. psui can't read look diffs before that.
+  ~/tmp/skasm/stepdiffs2.py = stepdiffs without constraint lists, constraint deltas printed where they change.
+- vibe2: rp174 still has hm1219-hooksnap--t1 + t2 to run (marker RP174; s327 is the check of HOOKPICK), then rp175 (13 older
+  takes, marker RP175): see which listed diffs are left.
+- Asked of live2 (REQUESTS.md): PTCIRCLE-ZOOM (s120/s126), SPLHANDLE-PLUMB (splhandle s103), PTCIRCLE-LEVEL (sktools2-point
+  s153), OFFLOOP (uf4 s178), DRAGCLICK, LEVELPAR-2 (two right-to-left lines; how near the Origin's plumb). HOOKPICK's reach box
+  in turned views is running (a fix forward if it turns with the sketch).
+- DRAGCLICK: after a spline handle drag with something selected the next empty click keeps the selection (12 of 12 in live:
+  splhandle s136, s182, s208, s234, s260; sktools2-spline s162), ours clears it. Other drags unknown: don't generalise yet.
+- LISTED, not fitted: splhandle s125, s171, s197, s223, s249 (live bends the spline on a handle drag with a selection, ours moves
+  it whole; 5 seeds, no rule); extend2 s130 (varies between live's takes).
 - CLEANUP when done: vibe2 ~/agents/skasm-uf3/target, ~/agents/skasm-mac (2.4 GB, look first), ~/tmp/skasm/rp171-rp175;
   ymini ~/noshape-host/agents/skasm-mac. vibex9 is gone for good.
 - /featurescript is blocked for our account until about 12-22 21:10 UTC: don't call it.
-- rp173 done (results local ~/tmp/skasm/rp173/): hm1221-userflow4--t1 69/534 on green 7cc0ab61c, list posted in the relay
-  20:5x. s69 PERPENDICULAR vs our VERTICAL, s81/s94/s455 PARALLEL vs our HORIZONTAL: wait for LEVELPAR (guess: a level
-  line drawn right to left that the pointer CROSSED on its way is the partner, the newest such; dimdraw s37 crosses a
-  left-to-right one: HORIZONTAL. uf4 walks its hovers: read `mt`, not `moves`). Our infer() and
-  woken_sketch_line_parallel skip level and plumb woken lines on purpose: that's where the fix goes.
-  From s173 on all is masked by the refused Offset: replay t1 once (2) is in a build on vibe2 and post the rest; psui
-  can't read look diffs before that. Then hooksnap t1/t2 on the same build, to the next diff after s327.
 - rp171 done: extend s151 and extend2 s144 = the fix above; splhandle s103: our end handle snaps plumb (VERTICAL) about
   6 px off, live doesn't. Live's one snapped seed was ~1.9 px off. Asked: SPLHANDLE-PLUMB. Don't fit before it.
 - Asked of live2, in order: LEVELPAR (levelpar.json), PTCIRCLE-ZOOM (ptcircle-zoom.json), SPLHANDLE-PLUMB
