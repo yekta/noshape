@@ -7,31 +7,31 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-21 05:4x UTC)
+## RESUME HERE (12-21 08:3x UTC)
 Waiter: `bash /root/qa-scratch/bin/wait4.sh` (run_in_background, timeout 7200000; decode per Tools; re-arm after each fire; TaskStop
 before re-arming after a unit-list edit). Counters: 1-4 SPD30REL/mac alerts/cut-auto compat/qa cut (qa-alerts), then NU units, NU+5
 loop.log, NU+6 UIPDEPQ, NU+7 NETSTORE count (new compat run), NU+8 /root/green/SHA (new green), NU+9 abmac-holds. Every result and
 PENDING line: /root/qa-scratch/scores-1212.txt. agent_status right before every message_agent; >200k -> PENDING line / lead relay.
-- **05:00 cut 12-21: GO on cd4a1cca** (pinned; OKERR 0 vs v0.4.105 over 194 docs, A/B ymini2 4/4 ok, cli-suppress-segv 1.20 -> 1.21 s,
-  NETSTORE 7/7, MACDIFF 0/190; compat/cut-1221-0450.txt). The lead cut **v0.4.106 from bb9200876c** (tag 829963d10a; cd4a1cca + psui's
-  tilted-view edge pick, UI-only). Unit qa-rel0106 (bin/rel0106.sh): waits for release.yml 50733281778, 3-OS install + in-app update
-  smoke 0.4.105 -> 0.4.106 (evidence compat/rel-0.4.106-evidence, log compat/rel-0.4.106-install.log), then the v0.4.106 baseline
-  (~/qa-rel/0.4.106 on vibex9 + vibe2, relstatus, okerr vs 0.4.105). Send the lead one line. 17:00 cut: LR = 0.4.106.
+- **v0.4.106 out, GO 12-21 08:22** (cut from bb9200876c; 05:00 verdict GO on cd4a1cca, compat/cut-1221-0450.txt): 3-OS install
+  3/3 + in-app Restart update 0.4.105 -> 0.4.106 3/3, document reopened (compat/rel-0.4.106-evidence). Baseline set: ~/qa-rel/0.4.106
+  on vibex9 + vibe2, compat/rel-0.4.106-status.jsonl (195 docs), OKERR 0/194 vs 0.4.105. **17:00 cut: LR = 0.4.106** (15:45 check,
+  16:50 verdict; mind the no-corpus window, use cut-pin).
 - Cut tools: compat/cut-pin (full sha, < 6 h) pins the candidate (used 12-21: a cut-window check skips the corpus, so a newer green
   checked then is a COVERAGE NO-GO); removed after the verdict. abmac-rest.sh's ymini half needs the CLI on ymini: when it reports
   "not on ymini", rerun the rows with bin/abrest3.sh (ymini2 only). bin/prelr.sh <LR> prebuilds the macOS LR CLI for abmac.
-- **Worktrees (DECISIONS 949dbaaabf, max 3)**: qa (handoff/docs, read-only git queries), qa-uip (replays, suites), qa-bisect (every
-  release-CLI build: compat-check vibe2, abmac/abymini/prelr ymini, maccompat ymini + vibex9; checkout + build under
-  /root/qa-scratch/qa-bisect.lock). qa-suite and qa-bisect2 removed; qa-mac goes when unit qa-mac-switch has restarted qa-mac-compat
-  on the new maccompat.sh (builds under the lock, CLIs copied to qa-keep/mac-cli and ~/tmp/qa/mac/linux-cli, regeneration outside).
+- **Worktrees (DECISIONS 949dbaaabf, max 3, done 12-21 05:53)**: qa (handoff/docs, read-only git queries), qa-uip (replays,
+  suites), qa-bisect (every release-CLI build: compat-check vibe2, abmac/abymini/prelr ymini, maccompat ymini + vibex9; checkout +
+  build under /root/qa-scratch/qa-bisect.lock). qa-mac-compat runs maccompat.sh on qa-bisect (MACDIFF 0/190 on fff2016908).
 - **USER-FLOW-1 closed**: 2/2, 462/462 on fff2016908 (psui, skasm, bool fixes). Regular runs: unit qa-uflow-watch (bin/uflow-watch.sh):
-  every hm*-userflow* take on each new green (<= 3-hourly); a take in compat/uflow-match.txt that stops matching -> qa-alerts REGRESSION.
-- **USER-FLOW-2** (live2 e9b9a91e, on main as f2325a0e8b; hm1221-userflow2--t1/t2, 316 steps): unit qa-uis-z*50uflow2 scores it on the
-  first green holding it (suites/z*50uflow2). Send the first count to psui, skasm, core and the lead, split by first-differing step and
-  owner (bin/stepkeys.py <live take> <out json>; run.py sorts geometry by kind: order-only diffs are not real).
-- **Mac compat switch**: unit qa-mac-switch waits for the running qa-mac-compat iteration (compat/mac/stop), renames vibex9 agents/qa-mac
-  -> qa-bisect, removes ymini agents/qa-mac and the qa-mac worktree, restarts qa-mac-compat on the new maccompat.sh (log
-  compat/mac/switch.log, MAC-SWITCH-DONE). Check its first run's MACDIFF line in compat/mac/done.log.
+  every hm*-userflow* take on each new green (<= 3-hourly); a take in compat/uflow-match.txt that stops matching -> qa-alerts REGRESSION. 25db42c32e: 462/462.
+- **USER-FLOW-2** (f2325a0e8b; hm1221-userflow2--t1/t2, 317 states each): first count on green 05ceaf5c1f **221/317 x2** (sent
+  12-21 07:3x): skasm s52 HORIZONTAL/PERPENDICULAR, s85 fillet R5->R3 moves the wrong line (-> s100 measure, s205 Chamfer FACE/EDGE);
+  psui s19 tooltip, s68 Horizontal hidden (toolbar overflow), s306 features.related; s287 Mirror ruled known. skasm ef2639c8 fixes
+  s52/s85/s100/s205 (299/317 on its branch): unit qa-uis-z*51uflow2b recounts on the first green holding it -> lead, skasm, psui.
+  qa-uflow-watch replays it on every green too. Per-step: bin/stepkeys.py tests/ui-parity/live/<take>.json <out json> (scored keys
+  only: those in score-local.log "differences by key").
+- crash979-before-shell Shell 1 "slower than 0.4.89" (cut alert, vibex9 load) CLOSED: ymini2 tlock 3 pairs, released 0.4.89 22 ms vs
+  main 35 ms (bin/featy2.sh <shaA> <tagA> <shaB> <tagB> <kind> <doc> [runs]; old trees can't build on the Mac: use the released CLI).
 - **Open, waiting on owners (no rerun until asked)**: skasm snapk2 s297 (SNAPK2 stack landed 12-21; rerun when skasm asks), sktools3
   cparc/intersect/use, unwake s46; psui hovsk3 s354 (POINT-ROW-DELAY 5e4014b781 on main), slot3 s193; live2 pointpick s842 retake.
 - Old unit qa-uis-z*45sktools2b still gated. uis-q's last arg = number of takes; its ERE must match whole take names.
