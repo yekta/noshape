@@ -15635,10 +15635,12 @@ fn the_arms_of_two_crossing_lines_fillet_in_the_app(cx: &mut TestAppContext) {
     assert_eq!(arcs, 1, "Enter fillets them");
 }
 
-/// Live sk28-fillet-four-corners s15-30: a corner filleted, a click on the next corner only closes its box, Enter;
-/// a third corner clicked is picked, filleted Equal; with its box open, a fourth corner clicked is picked.
+/// Live sk28-fillet-four-corners s15-30 and live2 hm1220-skfillet-reach s192: a corner filleted, with its box open the
+/// next corner clicked is picked and the box closes (sk28 s21's click fell on the box's margin, which only leaves the
+/// box: a_click_on_the_dimension_boxs_margin_only_leaves_the_box), Enter; a third corner clicked is picked, filleted
+/// Equal; with its box open, a fourth corner clicked is picked.
 #[gpui::test]
-fn a_corner_after_a_fillets_box_closed_is_picked(cx: &mut TestAppContext) {
+fn a_corner_clicked_with_a_fillets_box_open_is_picked(cx: &mut TestAppContext) {
     let (window, view) = sketch_with(cx, "fillet-four", Tool::Line);
     for at in [(300., 300.), (500., 300.), (500., 450.), (300., 450.), (300., 300.)] {
         click(cx, window, &view, at);
@@ -15651,7 +15653,7 @@ fn a_corner_after_a_fillets_box_closed_is_picked(cx: &mut TestAppContext) {
     keys(cx, window, &["4", "enter"]);
     assert!(cx.update(|cx| view.read(cx).dim_input.is_some()), "the fillet's box");
     click(cx, window, &view, (500., 450.));
-    assert_eq!(picked(cx), 0, "a click with the box open picks nothing");
+    assert_eq!(picked(cx), 1, "with the box open, the corner clicked is picked");
     assert!(cx.update(|cx| view.read(cx).dim_input.is_none()), "the click closes the box");
     keys(cx, window, &["enter"]);
     click(cx, window, &view, (500., 300.));

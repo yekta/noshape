@@ -4860,16 +4860,10 @@ impl SketchEditor {
         // Only a lit corner: one 7 px out on its bisector, unlit, is no fillet (live2 hm1220-skfillet-reach s210).
         let corner = hovered.filter(|e| is_point(&data.sketch, *e));
         let corner = corner.map(|pid| corner_at(&data.sketch, pid, self.world_per_px));
-        // A click with the last fillet's value box open closes the box; the session's first fillet's box takes the click
-        // (live sk28-fillet-four-corners s21: nothing picked), the box reopened by an Equal fillet doesn't (s30).
-        if self.tool == Tool::Fillet
-            && let Some(first) = self.fillet_session
-            && self.dim_edit.as_ref().is_some_and(|d| d.created)
-        {
+        // A click with the last fillet's value box open closes the box and takes what is lit at the press (live
+        // sk28-fillet-four-corners s21: nothing lit, nothing made; live2 hm1220-skfillet-reach s192: the lit corner filleted).
+        if self.tool == Tool::Fillet && self.fillet_session.is_some() && self.dim_edit.as_ref().is_some_and(|d| d.created) {
             self.dim_edit = None;
-            if !data.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Equal { a, .. } if a == first)) {
-                return EditOutcome::none();
-            }
         }
         // Live sketch-tools-1123: with a preview pending, another corner adds its own; the same corner again (a
         // double-click) keeps a fillet pending and makes a chamfer; anything else makes them.
@@ -20787,7 +20781,7 @@ mod tests {
     }
 
     /// Live sk28-fillet-four-corners: a corner at the session's radius is Equal to its fillet, the one dimension's box
-    /// opening; a click with that box open only closes it. Live "qa (2026-10-28) SKETCH-FILLET-STUCK-RADIUS": a corner
+    /// opening; a click with that box open closes it and takes the corner (live2 hm1221-skfillet-boxclick). Live "qa (2026-10-28) SKETCH-FILLET-STUCK-RADIUS": a corner
     /// at another radius keeps its own dimension (no Equal).
     #[test]
     fn fillet_vertex_then_own_radius() {
@@ -20804,10 +20798,7 @@ mod tests {
         let first = ed.dim_edit.as_ref().expect("radius box after the first fillet").constraint;
         let at = p(&d, 1);
         click(&mut ed, &mut d, at);
-        assert!(!ed.corner_pending() && ed.selection.is_empty(), "the click with the box open picks nothing");
-        ed.dim_edit = None;
-        let at = p(&d, 1);
-        click(&mut ed, &mut d, at);
+        assert!(ed.corner_pending() && ed.dim_edit.is_none(), "the click with the box open closes it and takes the corner");
         assert!(ed.commit_corner(&mut d).changed);
         assert_eq!(ed.dim_edit.as_ref().map(|e| e.constraint), Some(first), "the first fillet's box again");
         assert_eq!((count(&d, EntityKind::Arc), radius_dims(&d), equals(&d)), (2, vec![first], 1));

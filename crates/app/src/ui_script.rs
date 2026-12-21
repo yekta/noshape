@@ -1163,10 +1163,13 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                             h.1 = at;
                         }
                         // The graphics area picks what is under the pointer before the press.
-                        sleep(cx, if what == "hover" { step["ms"].as_u64().unwrap_or(1500) } else { 500 }).await;
+                        // A click's `rest_ms` (live2 runner 12-21, hm1221-skfillet-boxclick: pressed 0-350 ms after a jump) is the
+                        // press that long after the last move, nothing waited for.
+                        let rest = step.get("rest_ms").and_then(Value::as_u64).filter(|_| what != "hover");
+                        sleep(cx, if what == "hover" { step["ms"].as_u64().unwrap_or(1500) } else { rest.unwrap_or(500) }).await;
                         // Then until the hover under the resting pointer has settled (a loaded machine answers the
                         // hover query late; an edge's midpoint snaps after its dwell).
-                        for _ in 0..40 {
+                        for _ in 0..if rest.is_some() { 0 } else { 40 } {
                             let settling = cx.update(|_, cx| ps.as_ref().is_some_and(|ps| ps.read(cx).ui_hover_settling(cx))).unwrap_or(false);
                             if !settling {
                                 break;
