@@ -23770,6 +23770,24 @@ mod tests {
         }
     }
 
+    /// Live2 hm1221-userflow2 s52: a line from the Origin along x, with a vertical line through the Origin from below
+    /// it, is Horizontal, not Perpendicular to that line.
+    #[test]
+    fn a_line_from_the_origin_across_a_vertical_through_it_is_horizontal() {
+        let (mut ed, mut d) = editor(Tool::Line);
+        click(&mut ed, &mut d, v(0.0, -0.005));
+        click(&mut ed, &mut d, v(0.0, 0.035));
+        ed.cancel();
+        ed.set_tool(Tool::Line);
+        click(&mut ed, &mut d, DVec2::ZERO);
+        click(&mut ed, &mut d, v(0.0402, 0.0));
+        let across = |e: &&noshape_sketch::Entity| matches!(d.sketch.curve(e.id), Some(noshape_sketch::Curve2::Line { b, .. }) if b.x > 0.03);
+        let line = d.sketch.entities().filter(|e| e.kind() == EntityKind::Line).find(across).map(|e| e.id).unwrap_or_else(|| panic!("{:?} {:?}", ed.tool, d.sketch.entities().map(|e| d.sketch.curve(e.id)).collect::<Vec<_>>()));
+        let on = |c: &noshape_sketch::Constraint| format!("{:?}", c.kind).contains(&format!("{line:?}"));
+        let kinds: Vec<String> = d.sketch.constraints().filter(|c| on(c)).map(|c| format!("{:?}", c.kind)).collect();
+        assert!(kinds.iter().any(|k| k.starts_with("Horizontal")) && !kinds.iter().any(|k| k.starts_with("Perpendicular")), "{kinds:?}");
+    }
+
     /// Live2 hm1221-ptcircref2 (5.6254 px/mm): the Point tool round a 20 mm circle on the Origin, one jump and a rest
     /// per 10°: each point levels with or plumbs the points it placed before, however long ago, on the circle, or both
     /// alignments at once off it when they meet within 2.3 px (180°, 270°, 300°-320°). (Unexplained, not asserted: 190°

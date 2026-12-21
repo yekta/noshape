@@ -643,6 +643,11 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                     if excluded(sk, ctx, w) || across <= 1.0 - 1e-12 || !direction_held(sk, w) {
                         return false;
                     }
+                    // Started on the Origin, which it runs through: Horizontal (live2 hm1221-userflow2 s52, a construction line
+                    // up the Origin's vertical).
+                    if ctx.origin && a.length() <= 1e-12 {
+                        return false;
+                    }
                     // From the end of a vertical line, turned with the chain rule below: Perpendicular from the end of a line
                     // drawn downward with that end at +y (live2 hm1219-cornerturn pd; pu, nd, nu: Horizontal).
                     if horizontal {
