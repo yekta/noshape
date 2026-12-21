@@ -140,6 +140,13 @@ flock -n 9 || { say "waiting for another gate on $host"; flock 9; }
 # for 24 h, and a cached main builds nothing (12-09: main's binary went from under the 1703 gate's speed step).
 keep_targets() { ssh -o BatchMode=yes "$host" "for t in ~/agents/bool-gate-base/target ~/agents/$caller-gate/target; do [ -d \$t ] && touch \$t; done" 2>/dev/null; }
 keep_targets
+# OCCT's kept results (264 MB a key, 23 GB on vibe2 by 12-21): this gate's two keys marked used, then the 6 newest left.
+# Under the lock, so no other gate reads one; a key gone is only computed again.
+prune_occt() {
+  ssh -o BatchMode=yes "$host" 'cd ~/agents/bool-gate/occt 2>/dev/null || exit 0; for k in '"$bkey_o $nkey_o"'; do for d in "$k"-*; do [ -d "$d" ] && touch "$d"; done; done
+    ls -1t | grep -E "^[0-9a-f]{16}-[0-9a-f]{12}-[0-9]+$" | tail -n +7 | while read -r d; do rm -rf -- "./$d" && echo "$d"; done' 2>/dev/null
+}
+pruned=$(prune_occt | wc -l); [ "$pruned" = 0 ] || say "$pruned old OCCT caches removed on $host"
 ( exec 9>&-; while sleep 600 && kill -0 $$ 2>/dev/null; do keep_targets; done ) & keeper=$!
 trap 'kill $keeper 2>/dev/null; ssh -o BatchMode=yes "$host" "rm -rf ~/$snap" 2>/dev/null' EXIT
 
