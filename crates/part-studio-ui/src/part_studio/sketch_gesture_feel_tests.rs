@@ -204,3 +204,44 @@ fn a_long_press_on_a_sketch_line_selects_nothing(cx: &mut TestAppContext) {
     assert_eq!(hold(cx, 600), Vec::<u32>::new(), "held 600 ms: nothing");
     assert_eq!(hold(cx, 4000), Vec::<u32>::new(), "held 4 s: nothing");
 }
+
+/// Live2 hm1219-hovcomb354-a S4: a line's end pressed and moved 6 px 28 ms later, then held still, drags nothing (live's
+/// drag starts past 50 ms); the next move drags it. Let go back where it was, nothing lights till the pointer moves.
+#[gpui::test]
+fn a_move_in_a_presss_first_50_ms_drags_nothing_and_a_drop_lights_nothing(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view) = rectangle_and_circle(cx, "sketch-gesture-drag-start");
+    let (lines, _) = shapes(cx, &view);
+    let (_, a, _) = lines[0];
+    let pointer = Pointer::new(cx, window, &view);
+    let clock = std::rc::Rc::new(std::cell::Cell::new(cx.update(|cx| pointer.vp.read(cx).now())));
+    let c = clock.clone();
+    cx.update(|cx| pointer.vp.update(cx, |vp, _| vp.set_clock(move || c.get())));
+    let later = |ms: u64| clock.set(clock.get() + std::time::Duration::from_millis(ms));
+    let dragging = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).sketch.as_ref().is_some_and(|ed| ed.geometry_dragging()));
+    let hovered = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).sketch.as_ref().and_then(|ed| ed.hover));
+    pointer.move_to(cx, &view, a);
+    let win = pointer.window_point(cx, a);
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_down(win, gpui_kit::MouseButton::Left, Modifiers::default());
+    later(28);
+    let to = pointer.window_point(cx, a + DVec2::new(0.0, 6.0));
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(to, Some(gpui_kit::MouseButton::Left), Modifiers::default());
+    pointer.frames(cx, &view);
+    later(800);
+    pointer.frames(cx, &view);
+    assert!(!dragging(cx), "6 px 28 ms after the press, then still: no drag");
+    let to = pointer.window_point(cx, a + DVec2::new(0.0, 20.0));
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(to, Some(gpui_kit::MouseButton::Left), Modifiers::default());
+    pointer.frames(cx, &view);
+    assert!(dragging(cx), "a move after 50 ms drags");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(win, Some(gpui_kit::MouseButton::Left), Modifiers::default());
+    pointer.frames(cx, &view);
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_up(win, gpui_kit::MouseButton::Left, Modifiers::default());
+    pointer.settle(cx, &view);
+    assert_eq!(hovered(cx), None, "let go: nothing lit under the pointer");
+    let to = pointer.window_point(cx, a + DVec2::new(1.0, 0.0));
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(to, None, Modifiers::default());
+    pointer.settle(cx, &view);
+    assert!(hovered(cx).is_some(), "lit again once it moves");
+}

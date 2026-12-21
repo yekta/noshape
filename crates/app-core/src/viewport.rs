@@ -499,6 +499,8 @@ pub struct Viewport {
     /// first pixel and still opens the menu on release within 4 px and 1 s). None before any press (a view's tests
     /// that send their own events hold nothing).
     press_at: Option<Instant>,
+    /// A tool's left press no move has dragged yet: moves within its first [`LEFT_DRAG_TIME`] keep it a press.
+    tool_press_still: bool,
     /// The clock the press rules (a drag's 50 ms, the menu's hold, a double middle release) and camera animations
     /// read; tests drive it.
     clock: Rc<dyn Fn() -> Instant>,
@@ -908,6 +910,7 @@ impl Viewport {
             drag: Drag::None,
             press_pos: DVec2::ZERO,
             press_at: None,
+            tool_press_still: false,
             clock: Rc::new(Instant::now),
             exec: cx.background_executor().clone(),
             middle_released: None,
@@ -2981,6 +2984,7 @@ impl Viewport {
             // (Ctrl on a part: its context menu on release, not a part drag: live sel-gestures-1122 asm-06.)
             MouseButton::Left if (self.tool_captures_left && !(self.ctrl_boxes && (e.modifiers.control || e.modifiers.platform))) || self.manipulator_at(p) || (!e.modifiers.control && self.press_on_capture_pick(p)) => {
                 self.drag = Drag::Tool;
+                self.tool_press_still = true;
                 cx.emit(ViewportEvent::ToolDown { position: p, modifiers: e.modifiers, click_count: e.click_count });
             }
             MouseButton::Left | MouseButton::Right | MouseButton::Middle => {
@@ -3142,7 +3146,13 @@ impl Viewport {
                         None => self.request_hover(),
                     }
                 }
-                cx.emit(ViewportEvent::ToolDrag { position: p });
+                // A move within the press's first 50 ms drags nothing yet, as live's (`_TIME_TOLERANCE`; live2
+                // hm1219-hovcomb354-a S4 held-start: an endpoint pressed, 6 px 28 ms later, then still: nothing moved).
+                // Not in test windows, whose events carry no times (`quick_presses`).
+                if !self.tool_press_still || self.quick_presses || !self.buttons.left || self.press_held() > LEFT_DRAG_TIME {
+                    self.tool_press_still = false;
+                    cx.emit(ViewportEvent::ToolDrag { position: p });
+                }
             }
             Drag::None | Drag::Pending(_) => {
                 let label = if self.pointer_inside { self.label_at(p) } else { None };

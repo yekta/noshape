@@ -2702,6 +2702,7 @@ impl PartStudioView {
                         ed.release_inferred = true;
                     }
                 }
+                let geometry_dropped = self.sketch.as_ref().is_some_and(|ed| ed.geometry_dragging());
                 if let Some(out) = self.with_sketch(cx, |ed, data| ed.tool_up(data, p)) {
                     if solve_later {
                         self.solve_dropped(window, cx);
@@ -2711,6 +2712,11 @@ impl PartStudioView {
                 }
                 if let Some(ed) = &mut self.sketch {
                     ed.solve_on_drop = true;
+                }
+                // Dropped geometry lights nothing under the pointer until it moves (live2 hm1219-hovcomb354-a S4
+                // released-back: the endpoint dragged back under the pointer and let go, nothing preselected).
+                if geometry_dropped {
+                    self.hold_sketch_hover(*position);
                 }
                 // A fillet / chamfer made by a drag's release opens its box (live sketch-tools-1123).
                 self.sync_dim_edit(window, cx);
