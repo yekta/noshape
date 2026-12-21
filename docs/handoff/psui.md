@@ -33,31 +33,31 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-21 05:54 UTC
-Landed: S4 68937849dc (+ assembly feel test fix); psui-s4 removed everywhere. USER-FLOW-1 closed (qa 462/462).
-USER-FLOW-2 t1 replay (uf2a, build psui-dbx release 05:26 = main fff2016908): 85/317, first diff s19. Triage sent
-(lead: send the count again once live2's seed is in):
-- skasm: s52 Line on x axis HORIZONTAL (ours PERPENDICULAR); s85 fillet R5->R3 live moves the horizontal line (ours the
-  vertical); s100 measure follows.
-- live2 (~06:5x): adds "remembered" hole (Metric Counterbore Drilled 5, cbore 9.75 x 5, Blind 12) + chamfer width 1 mm
-  to the scenario; it cascades ~150 states (row name -> s180 row click -> pattern -> rows).
-- s19 / s221 Sketch tooltip expanded or not: live race (t2 s221 short at the same 2.06 s). Mirror titleState: ruled.
-- MINE (after sk28): a tooltip stays after a click / dropdown pick (s279 "Mirror plane", s282 "Extrude 1 <- Sketch 3",
-  s287 "Right"; live none); s291 Reapply checkbox click: live focus.text "on" (ours null); s306 var cell hover tooltip
-  "25 mm" (ours none); s309 typing "30 mm" in the var table: live autocomplete list (mm, max, min), ours none.
-  Compare: python3 /root/psui-scratch/firstdiff.py <live.json> <ours.json>; files uf2-live-t1/t2.json, uf2a-ours.json.
-sk28 s21 (box position): ours label lookup (probe scenario psui-probe-box: click {"dimension":"5"}) gives window
-(1062,488), as the GPUI probe zz_probe_iso_fillet_box (psui-dbx, uncommitted, panics PROBE line: box local 373.5,322 =
-label-104/-30, up-left of the arc as fillet_box_at) - but the app PAINTS the box at 1201..1409 x 549..595 (#ccc rows,
-shot 18-20), i.e. (+243,+91) off its label, from the Enter on. Live's box left is ~1209..1218 (its margin took the
-click), so live's box is near where we paint ours: our label/fillet_box_at may be what is wrong, and the click reaching
-the viewport says our hitbox is at the label place, not the painted one (paint vs layout mismatch?). Probes running
-05:52 (DONE, decisive): a click at (1305,585) inside the PAINTED box closes it (focus none: it reached the viewport); a
-click at (1062,470) at the LAYOUT place keeps it (focus "5 mm"). So the hitbox (layout) is at the label (958..1167 x
-458..505) but GPUI paints the box (+243,+91) away; the 209 px / 13+34 px #ccc rows show it is the GPUI box, not the
-frame's OTF box (sketch.rs ~2855). Next: why paint != layout for the dim box in the app only (cached underlay slice
-mod.rs ~9842 reusing paint from another offset? a deferred/anchored child? Readback viewport mode?). Then compare the
-corrected painted place with live's (box left ~1209..1218 at s20) and decide whether fillet_box_at moves too.
+## STATE 2026-12-21 06:28 UTC
+USER-FLOW-2 t1 with live2's seed (fb266546b7; replay uf2b on the psui-dbx release binary, main fff2016908): 221/317
+(was 85). Lead has the count. Left:
+- skasm (lead: s85 first): s85 fillet R5->R3 moves the wrong line (-> s100 measure, s205 Chamfer FACE/EDGE: live's rim at
+  z 12.05, ours 10.05), s52 HORIZONTAL vs PERPENDICULAR. No action: s19/s221 live tooltip race, s287 Mirror titleState
+  (ruled), s291 (run.py maps a checkbox's "on" to null; firstdiff.py doesn't).
+- MINE, in worktree psui-uf2 (uncommitted, tests running /root/psui-scratch/t-uf2.sh -> t-uf2.log):
+  (a) tooltips: ui.rs OnPress {Hide, Keep, ShowLater}: list rows hide a SHOWN tip on press, one not shown yet still
+      shows (live: 53/53 row clicks with a tip showing -> none; wf23 s11 click-before-show kept). s279 (a field's tip after
+      a dropdown pick, the field moved under the still pointer) is NOT explained yet: the os_select list occludes; test
+      dialogs::a_pick_or_a_row_click_leaves_no_tooltip covers it (pick loop finds the row, params.enum_).
+  (b) s306 var Value cell: tooltip = the text as typed, always (live 11/11 Value hovers; Name none) - config_panel.rs.
+  (c) s306+ related rows: model-core interaction.rs used_variables walks a sketch's dimension_exprs (Sketch 1 lit by
+      #depth; also feature_dependencies) + test in feature_filter_commands.
+  (d) s311 Enter with the cell autocomplete open on an entry the text already has: ends the edit, cell selected
+      (accept_cell_completion).
+  (e) s68: our sketch toolbar hides Horizontal at this width (live x 1144; s69's click only by the driver's fallback).
+      behaviours.md:105 - live collapses each category to its first tool + caret when narrow.
+sk28-fillet-four-corners s21 - NO paint/layout bug: replay shots are the whole 1920x1080 screen, the app window at screen
+(242,90); my probe clicked screen coords as window ones. The real diff: a new fillet's box opened at a fixed plane
+offset (up-left); live turns it with the corner (bottom-left: right/below, its margin takes the (40,0) click, live hover
+empty). Fix fillet_box_at = arc end + (47 tangent + 24 out) px, COMMITTED in psui-dbx d0f275db96 (+ box-covers GPUI test,
+scene test both corners; 24 scene fillet tests pass; zz probe removed). LAND ONLY after live2's capture
+SKFILLET-BOX-CORNERS (REQUESTS.md 06:03: 4 corners, Normal-to + iso) confirms top-left / bottom-right (lead). Before
+land: run the ui test the_dimension_box_covers_the_lines_under_it + sketch_mode fillet tests.
 LEAD RULES: hand off and end the turn at 200k. For big replay triages write a script that prints only a summary
 (e.g. /root/psui-scratch/stepdiff.py, run_dbg.py PAIRDIFF); never read state JSON whole.
 SKFILLET-REACH (relay 00:0x): live lights a line to ~5 px and a corner to ~8 px along its bisector.
@@ -84,5 +84,5 @@ are skasm's. s842 (pointpick) an expected miss.
 Open rows: S4 held-start / released-back replay (hovcomb354-a rp3s);
 S5 band width (needs a capture). Compare scripts sktcmp.py / hovcmp.py.
 hovcomb-ps s262 a live seed gap. emptyq5 (low): /root/qa-scratch/suites/emptyq5-psui.txt.
-Worktrees (max 3, DECISIONS 949dbaaabf): psui-dbx (s21 investigation; probe test + box test uncommitted), psui-handoff.
+Worktrees (max 3, DECISIONS 949dbaaabf): psui-dbx (fillet box fix, committed, held), psui-uf2 (USER-FLOW-2 items), psui-handoff.
 Then: parx 3-app repro, escdist-t2 s23, hm1218-qprobe, tdel-dt-n1, nout, rr12 rev591 s77.
