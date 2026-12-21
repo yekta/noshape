@@ -5,7 +5,7 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 
 ## NOW
 
-### STATE 12-21 15:18 UTC (newest)
+### STATE 12-21 16:20 UTC (newest)
 - NEXT: USER-FLOW-4 first when live2 lands it. USER-FLOW triage (DECISIONS 828ea13846): one replayer posts the step
   list in lead-scratch/relay/live2-c153-0750.md; claim a step there before fixing it. core replays USER-FLOW-3 t1;
   take its sketch steps from that list.
@@ -17,9 +17,13 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   with green copied to vibe2 ~/agents/skasm-keep/noshape-green (7cc0ab61c) and the tree in ~/agents/skasm-uf3/src
   (synced by `NOSHAPE_RB_HOST=vibe2 rb.sh true` from worktree skasm-uf3 = origin/main).
 - fit-wake 50/54/58/62/in: all match on green (rp166): fit-wake-54 is closed, nothing to fit.
-- RUNNING rp168 on vibe2 (rp167 died in the slot queue: its 5000 s timeout ran out before it started; rp168 has 16000 s).
-  Log ~/tmp/skasm/rp168.log, results ~/tmp/skasm/rp168/: zreach fit/in/out-start-out t1+t2, intersectface t1/t2,
-  intersectface2, intersectface3. Per-step first diffs: ~/tmp/skasm/stepdiffs.py (local) <run.py> <live.json> <ours.json>.
+- RUNNING on vibe2 (no ticket timeout): rp169 extend/extend2/splhandle t1+t2, then rp170 = rp168's takes (zreach
+  fit/in/out-start-out t1+t2, intersectface t1/t2, intersectface2, intersectface3). rp168 ran nothing: vibe2's
+  ~/agents/skasm-uf3 had been pruned; re-synced 16:19 from worktree skasm-uf3 (origin/main 8899d15798). Logs
+  ~/tmp/skasm/rp169.log, rp170.log; results ~/tmp/skasm/rp169/, rp170/. Per-step first diffs: ~/tmp/skasm/stepdiffs.py
+  (local) <run.py> <live.json> <ours.json>.
+- PTCIRCLE-SWEEP in REQUESTS (15:49, lead: first in live2's queue): fits hooksnap s120/s327 + boxclick s148.
+- USER-FLOW-3 t1 (core's list, 13:24): no sketch steps.
 - USER-FLOW-3 t1 before psui's plane fix: 146/481, s1-41 (spline + tangent arc) match; s111 was the 100 mm plane
   (psui's d4e14e86c1). vibex9 ~/agents/skasm-uf3 (13 GB) to remove when it's back.
 - LANDED 7cc0ab61c3 (s1822): held_square_snap, the lit point's 8.5 px square; parked/skasm-s1822 deleted.
