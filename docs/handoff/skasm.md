@@ -1,43 +1,40 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-21 21:05 UTC. Read docs/DECISIONS.md
+Updated 2026-12-21 22:09 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 12-21 21:05 UTC (newest)
-- RESUME HERE (stack in worktree skasm-mac, branch agent/skasm-filr, oldest first):
-  1. 512b35e0 s203: in the land queue, being checked since 20:41. If it fails, fix forward there.
-  2. 4299038c Extend selection: scene 576, psui 1347 ok. Land it when 1 has landed.
-  3. 9fa78e23 = s162 (Offset pick) + s327 (Point rule): sketch + scene tests waiting for or on the Mac slot at 21:05 (log local
-     ~/tmp/skasm/hook.log ends in EXIT), psui not run. Split it: s162 can land with 2, the s327 rule is HELD.
-  land.sh sends the whole branch and folds an earlier job of the same worktree: don't run it before 1 has landed, nor with
-  the s327 rule on the branch.
-- HOOKPICK is NOT final (lead + live2): "rightmost wins when two Points come into reach in one jump". P2 was the rightmost
-  at s327, measured (below), but also the upper and the newer. hookpick-f (jumps from below, left, right; equal x with the
-  lower one newer) decides; if the winner changes with the direction, drop the rule and refit, T1's e5 case too.
-- USER-FLOW-4 step list (posted in the relay): s69 PERPENDICULAR vs our VERTICAL; s81, s94, s455 PARALLEL vs our HORIZONTAL
-  (both wait for LEVELPAR, which runs after hookpick-f; live2 also runs g/h shifted off the Origin: use those); s162 Offset
-  refused, fixed in 3; s173-s534 masked by it, to replay on a build with the fix.
-- QUEUED 512b35e0 (s203 again, worktree skasm-mac). 960df8d1 failed at 17:59 on scene's
-  a_fillet_using_a_whole_leg_types_smaller (an open L, legs trimmed to 0.001 mm). Fix: a leg whose far end joins nothing
-  keeps that end, and the corner point on both lines stays. T1s fillet_radius_change_moves_live_s_rectangle_lines (13/17
-  runs whole; none/h BL, w TR, w BR only the centre) and fillet_radius_change_keeps_an_open_corner. scene 575, sketch
-  247 + 64, psui 1344 ok (ymini2).
-- ON TOP of it in skasm-mac, committed, NOT queued (land.sh when 512b35e0 has landed and psui's tests pass, log local
-  ~/tmp/skasm/ext-psui.log): Extend's second click on a curve the end doesn't reach selects that curve (extend s151,
-  s165, extend2 s144, both takes). extend2 s130 varies between live's takes (t1 none, t2 the line): listed. scene 576 ok.
-- ALSO on top in skasm-mac, committed, tests RUNNING on ymini2 (sketch + scene, log local ~/tmp/skasm/hook.log; psui's
-  still to run): (1) s327: inference.rs takes the rightmost of the lone Points in reach (HOOKPICK; the lit one already
-  holds on a walk, held_square_snap), T1 the_rightmost_of_two_lone_points_in_reach_is_taken; (2) USER-FLOW-4 s162:
-  Offset's pick on a point also counts the curves it's Coincident with, T1 an_offset_pick_on_a_t_joint_takes_the_nearer_curve.
-- HOLD (live2 20:58): don't queue the s327 rule before live2's second HOOKPICK take (equal x with the lower one newer; jumps
-  from below, left, right). It shares commit 9fa78e2311 with the s162 fix: split them if s162 should land first. s327
-  measured in both live takes (origin from 245 targets): P1 (+2.28,+6.54), P2 (+8.10,-2.64) px from the pointer, both
-  came into reach in the one jump s321-s322, P2 lit and taken. Confirmed as the cause only when the hooksnap replay passes.
-  Live sometimes starts a walk with a point ~20 px off lit (ab bR, ba bR, ba aL, dbR; not repeatable): don't fit it.
-- HOOKPICK leftovers, listed: equal x (upper or newer? HOOKPICK-TIE asked, ours the nearer); a rim Point lit at dx -5.86
-  (6.36 px from the pixel's centre, ours lets go at 6); a Point 8.7 px below the pixel's centre not lit (ours reaches 9).
+### STATE 12-21 22:09 UTC (newest)
+- s203 LANDED (c51ff81ebb). QUEUED 9251dad1 from worktree skasm-mac: Extend selection + s162 (Offset pick on a point);
+  psui 1347 ok. If it fails, fix forward there.
+- NEXT, FIRST: change HOOKPICK's rule, then land it (lead, after live2 turned the view 180 deg about its normal: the winner
+  swapped sides, 12 of 12). Commit 73e2e78963, on top of 9251dad1 in skasm-mac (agent/skasm-filr), NOT queued, orders by the
+  SCREEN: wrong. Order lone Points by the SKETCH's x (greatest wins), then the sketch's y (greatest wins).
+  1. crates/scene/src/sketch_mode.rs live_point_pick: compare i.position.x, then .y, not plane_to_screen; fix its comment.
+  2. T1 the_rightmost_of_two_lone_points_in_reach_is_taken: rename, add live2's turned contests (raw: hookpick.json in
+     live/sketch or live2's relay note), screen_map turned 180 deg (ex, ey negated).
+  3. scene tests on ymini2, psui tests, land. Don't wait for live2's next take (the reach box may turn with the sketch
+     too: that would be a fix forward).
+  The same commit has the hold: a lone Point the last hover levelled or plumbed with keeps the pick (lit_points, T1
+  a_point_lit_by_its_level_before_the_jump_keeps_the_pick). The rule sits in live_point_pick because that step (first
+  point the jump's path reaches) overrides infer()'s order; nothing is in inference.rs.
+- s327 checked: P2 (+8.10,-2.64) px was the rightmost, P1 (+2.28,+6.54); neither lit before (s320 lit only the slot's arc,
+  both takes). Confirmed as the cause only when the hooksnap replay passes.
+- RUNNING (logs local ~/tmp/skasm): psui tests of 73e2e78963 on ymini (hook-psui2.log, ends in EXIT; rerun after the rule
+  change). vibe2, waiting for its slot behind bool's knurls: rp174 (builds ~/agents/skasm-uf3/src = 73e2e78963, then
+  hm1221-userflow4--t1, hm1219-hooksnap--t1 + t2; end marker RP174 in rp174.log), then rp175 (13 older takes on that build:
+  wake, unwake, snapk2, sktools2; marker RP175). Those views aren't turned, so the screen order gives the same picks.
+- After rp174: post USER-FLOW-4 t1's list s69-s534 in the relay (psui waits for its look diffs), take the sketch steps
+  (claim first); hooksnap to its next diff after s327. After rp175: see which listed diffs are left.
+- USER-FLOW-4 claimed: s69 PERPENDICULAR vs our VERTICAL; s81, s94, s455 PARALLEL vs our HORIZONTAL: wait for LEVELPAR
+  (live2 is running it). s162 fixed (queued). s173-s534 can't be read before rp174.
+- sktools2-point s153 (both takes): a Point on a circle's rightmost point, level with placed Points: live HORIZONTAL only,
+  0.07 mm off the circle; ours adds COINCIDENT. Asked PTCIRCLE-LEVEL (last in line); don't fit before it.
+- extend2 s130 varies between live's takes (t1 none, t2 the line): listed.
+- CLEANUP when done: vibe2 ~/agents/skasm-uf3/target, ~/agents/skasm-mac (2.4 GB, look first), ~/tmp/skasm/rp171-rp175;
+  ymini ~/noshape-host/agents/skasm-mac. vibex9 is gone for good.
+- /featurescript is blocked for our account until about 12-22 21:10 UTC: don't call it.
 - rp173 done (results local ~/tmp/skasm/rp173/): hm1221-userflow4--t1 69/534 on green 7cc0ab61c, list posted in the relay
   20:5x. s69 PERPENDICULAR vs our VERTICAL, s81/s94/s455 PARALLEL vs our HORIZONTAL: wait for LEVELPAR (guess: a level
   line drawn right to left that the pointer CROSSED on its way is the partner, the newest such; dimdraw s37 crosses a
@@ -47,7 +44,7 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   can't read look diffs before that. Then hooksnap t1/t2 on the same build, to the next diff after s327.
 - rp171 done: extend s151 and extend2 s144 = the fix above; splhandle s103: our end handle snaps plumb (VERTICAL) about
   6 px off, live doesn't. Live's one snapped seed was ~1.9 px off. Asked: SPLHANDLE-PLUMB. Don't fit before it.
-- Asked of live2, in order: LEVELPAR (levelpar.json), HOOKPICK-TIE (in live2's hookpick-f), PTCIRCLE-ZOOM (ptcircle-zoom.json), SPLHANDLE-PLUMB
+- Asked of live2, in order: LEVELPAR (levelpar.json), PTCIRCLE-ZOOM (ptcircle-zoom.json), SPLHANDLE-PLUMB
   (splhandle-plumb.json), all in live/sketch/, none in yet.
 - s120/s126 (0.13 / 0.29 mm): not the click. The pixel is live's and the origin agrees to ~0.1 px (bounded from 45
   sketch_point targets). The foot on the true circle is what misses. An 18-chord polygon from 0 deg fits both to 0.055 mm
