@@ -143,6 +143,41 @@ fn sketch_hover_reach_and_priority_as_live(cx: &mut TestAppContext) {
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
+/// Live2 hm1220-skfillet-reach: Sketch fillet lights what Select does. Beside an open L's corner, 15 px along either
+/// line, the line lights 4 px out and nothing 7 px out (live: lit to 4.6, unlit from 5.6; a click there fillets nothing).
+#[gpui::test]
+fn sketch_fillet_lights_a_line_beside_a_corner_as_select(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view) = sketch_with(cx, "sketch-fillet-reach", Tool::Line);
+    click(cx, window, &view, (400., 300.));
+    click(cx, window, &view, (500., 300.));
+    click(cx, window, &view, (500., 200.));
+    keys(cx, window, &["escape", "escape"]);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Fillet, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let feature = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().feature);
+    let lines = lines_on_screen(cx, &view);
+    assert_eq!(lines.len(), 2, "the L's two lines");
+    let pointer = Pointer::new(cx, window, &view);
+    let mut wrong = Vec::new();
+    let shared = |q: DVec2| lines.iter().all(|(_, a, b)| (*a - q).length().min((*b - q).length()) < 1.0);
+    for (id, a, b) in &lines {
+        let (corner, far) = if shared(*a) { (*a, *b) } else { (*b, *a) };
+        let along = (far - corner).normalize();
+        // Outward: away from the other line, below the level line and right of the upright one.
+        let out = if along.x.abs() > along.y.abs() { DVec2::new(0., 1.) } else { DVec2::new(1., 0.) };
+        for (d, want) in [(0.0, true), (4.0, true), (7.0, false), (8.0, false)] {
+            pointer.move_to(cx, &view, corner + along * 15.0 + out * d);
+            let got = hovered(cx, &view);
+            if matches!(&got, Some(Reference::SketchEntity { sketch, entity }) if *sketch == feature && entity == id) != want {
+                wrong.push(format!("line {id} at {d} px: lit {got:?}"));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
 /// Live2 hover-p0 (ours-1118, qa FEEL-SKETCH-REACH-OUTSIDE) and live "feel (3D) retaken 11-18": outside sketch mode a
 /// shown sketch's line lights within 6.75 px of the pointer pixel's centre (live arc-reach-1203; 8: not) and stays lit
 /// to 10 px on the way out (12: not), and a point in a vertex's square, drawn as a disc.

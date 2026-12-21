@@ -4857,7 +4857,8 @@ impl SketchEditor {
 
     fn corner_click(&mut self, data: &mut SketchData, p: DVec2, hovered: Option<EntityId>) -> EditOutcome {
         let chamfer = self.tool == Tool::Chamfer;
-        let corner = hovered.filter(|e| is_point(&data.sketch, *e)).or_else(|| if hovered.is_none() { nearest_point(&data.sketch, p, self.world_per_px * 10.0) } else { None });
+        // Only a lit corner: one 7 px out on its bisector, unlit, is no fillet (live2 hm1220-skfillet-reach s210).
+        let corner = hovered.filter(|e| is_point(&data.sketch, *e));
         let corner = corner.map(|pid| corner_at(&data.sketch, pid, self.world_per_px));
         // A click with the last fillet's value box open closes the box; the session's first fillet's box takes the click
         // (live sk28-fillet-four-corners s21: nothing picked), the box reopened by an Equal fillet doesn't (s30).

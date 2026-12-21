@@ -1260,7 +1260,8 @@ impl PartStudioView {
                 ed.dim_box_meets_segment(a, b, p, Some(self.viewport.read(cx).pointer_position()))
             }
             (None, Some(m)) if ed.tool == Tool::Dimension => d.sketch.screen_box_distance_to(e, dim_at(p), &m).is_some_and(|x| x <= curve_r),
-            (None, Some(m)) if ed.tool != Tool::Select || self.sketch_region_pick_at(p).is_some() => {
+            // Sketch fillet lights what Select does (live2 hm1220-skfillet-reach: a line 2 mm from a corner to 5 px).
+            (None, Some(m)) if !matches!(ed.tool, Tool::Select | Tool::Fillet) || self.sketch_region_pick_at(p).is_some() => {
                 d.sketch.screen_distance_to(e, p, &m).is_some_and(|x| x <= curve_r)
             }
             (None, Some(m)) => d.sketch.screen_box_distance_to(e, p, &m).is_some_and(|x| x <= ed.world_per_px * OUTSIDE_SQUARE),
