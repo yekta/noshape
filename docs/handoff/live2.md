@@ -22,14 +22,15 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   (main 5acec892), HOOKPICK first set -> live/sketch/hookpick.json (c400/build.py, anae.py): of two Points in reach after a jump the rightmost
   wins (from above and the upper left only), first lit holds on a walk. PROVISIONAL: skasm holds 9fa78e2311 until hookpick-f is in.
   1. EXT-AHEAD: DONE, psui told, shots in live/sketch/ext-ahead/ (kept), dumps deleted.
-  ON L4, runs by itself: unit l24-pp-c400f (c400/qfp.txt), in this order:
-  2. hm1221-hookpick-f (lead's two follow-ups + skasm HOOKPICK-TIE; c400/genf.py): same x with the LOWER Point newer (upper or newer wins?);
-     ab and e2 jumped to from below, left, right; each twice; hlog after the pre-jump hover shows a Point already lit. Not analysed yet
-     (labels '<layout>-<from>-<rep>'). Add to hookpick.json, mark HOOKPICK-TIE ANSWERED, tell skasm + lead. Winner changes with direction = rule wrong.
+  ON L4, runs by itself: unit l24-pp-c400g (c400/qall.txt), in this order: hookpick-g, LEVELPAR x15, probes, ptczoom-a, -b.
+  2. hookpick-f DONE (c400/anaf.py), not reported yet: clean jumps from below, left, right = rightmost; same x = UPPER wins, though older. e2 from left /
+     right: the left Point won, but the walk to the line's start had lit it before the jump (alignment), so not a clean contest. "Nearest to a hot
+     spot ~(+3.5,-2.25) px from the pointer" fits all clean contests too: hookpick-g (geng.py; h1, h2, e2 without waking, s1/s2 alone) decides.
+     Then hookpick.json, HOOKPICK-TIE ANSWERED, skasm + lead ONCE with the final rule.
   3. LEVELPAR (skasm, REQUESTS 20:59 text; c402/gen.py, q.txt, 15 takes a..aj) -> live/sketch/levelpar.json: per case the new line's
      constraints, lit ids at each hover, id -> first line (from the id-ref hovers AFTER the new line). gs/hs (off the Origin) are the real g/h.
   4. Probes hm1221-ptczoom-probe, hm1221-splplumb-probe (c401/probe.py, lib.py): camera per 6 wheel steps + exact geometry.
-  THEN unit l24-pp-c401z (waits for c400f, then c401/qz.txt): PTCIRCLE-ZOOM takes hm1221-ptczoom-a (R 36, 102 px), -b (61, 20) (c401/zoom.py;
+  PTCIRCLE-ZOOM takes hm1221-ptczoom-a (R 36, 102 px), -b (61, 20) (c401/zoom.py;
   Points far apart per group, group undone) -> ptcircle-zoom.json. Then build SPLHANDLE-PLUMB (skasm 20:22) from its probe -> splhandle-plumb.json.
   LAST (lead 21:17): flipped asymmetric Fillet on a few edges in the UI (block, split block, loft end): does the 2 mm change sides? Only measured on
   USER-FLOW-3's rim so far. ASYM-FILLET-SIDE itself is DONE (live/core/asym-fillet-side-1221: 2 mm on the face left of the edge, 116/116), core told.
