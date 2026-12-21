@@ -1392,7 +1392,12 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
           if (eb.IsOut(pboxes[j]))
             continue;
           Cut c;
-          if (!cut_of(e, g, c))
+          // (On a face the side only approximates, the curve's stretches near it are projected below; its whole
+          // projection may fail where it runs off that face, c2-genesis-trunk-hanger's "1.5".)
+          const bool whole = cut_of(e, g, c);
+          if (std::getenv("TMPT") && !whole)
+            std::fprintf(stderr, "TMPD cut_of failed tool %d part face %d slack %.3e c3 %d\n", i, j, slack, c.c3.IsNull() ? 0 : 1);
+          if (!whole && (slack == 0 || c.c3.IsNull()))
             no("a touch curve with no curve on its face");
           c.tol = std::max(BRep_Tool::Tolerance(e), 1.5 * slack);
           if (slack == 0)
@@ -1418,17 +1423,23 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
           Extrema_GenLocateExtPS  loc(ga, 1e-12, 1e-12);
           bool                    seeded = false;
           double                  su = 0, sv = 0;
+          // (Each point's distance, for a stretch with no curve on the face: its part as near the face as the side.)
+          std::vector<double> dist(M + 1, reach);
           for (int m = 0; m <= M; ++m)
           {
             const double t = c.f + (c.l - c.f) * m / M;
             const gp_Pnt q = c.c3->Value(t);
             bool         close = false;
+            double       d2    = 0;
             if (seeded)
             {
               loc.Perform(q, su, sv, true);
               close = loc.IsDone() && loc.SquareDistance() < reach * reach;
               if (close)
+              {
                 loc.Point().Parameter(su, sv);
+                d2 = loc.SquareDistance();
+              }
             }
             if (!close)
             {
@@ -1437,7 +1448,11 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
               seeded = pr->IsDone() && pr->NbPoints() > 0;
               if (seeded)
                 pr->LowerDistanceParameters(su, sv);
+              if (close)
+                d2 = pr->LowerDistance() * pr->LowerDistance();
             }
+            if (close)
+              dist[m] = std::sqrt(d2);
             if (close && !open)
               from = m == 0 ? c.f : c.f + (c.l - c.f) * (m - 1) / M;
             if ((!close || m == M) && open)
@@ -1448,6 +1463,30 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
               part.c2  = GeomProjLib::Curve2d(c.c3, part.f, part.l, sg);
               if (part.c2.IsNull())
                 part.c2 = curve_by_feet(c.c3, part.f, part.l, sg, 5e-3 * size);
+              // (A stretch only coming within the search's reach, c2-genesis-trunk-hanger's "1.5" tool 11 starting
+              // 0.29 mm off face 18: the run of it as near the face as the side, or none.)
+              if (part.c2.IsNull())
+              {
+                const double on = 2e-4 * size + 10 * slack;
+                const int    m0 = (int)std::lround((part.f - c.f) / (c.l - c.f) * M), m1 = close ? M : m;
+                int          lo = -1, hi = -1;
+                for (int k = m0; k <= m1; ++k)
+                  if (dist[k] < on)
+                  {
+                    lo = lo < 0 ? k : lo;
+                    hi = k;
+                  }
+                if (lo < 0)
+                {
+                  open = close;
+                  continue;
+                }
+                part.f  = c.f + (c.l - c.f) * std::max(lo - 1, m0) / M;
+                part.l  = c.f + (c.l - c.f) * std::min(hi + 1, m1) / M;
+                part.c2 = GeomProjLib::Curve2d(c.c3, part.f, part.l, sg);
+                if (part.c2.IsNull())
+                  part.c2 = curve_by_feet(c.c3, part.f, part.l, sg, 5e-3 * size);
+              }
               if (part.c2.IsNull())
                 no("a touch curve with no curve on its face");
               on_part[j].push_back(part);
@@ -1715,8 +1754,22 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
         {
           la = GeomProjLib::Curve2d(c3, c3->FirstParameter(), c3->LastParameter(), BRep_Tool::Surface(a));
           lb = GeomProjLib::Curve2d(c3, c3->FirstParameter(), c3->LastParameter(), BRep_Tool::Surface(bface));
+          // (Run on past a blend's own end to its corner: its feet there, where the projection fails or stops short,
+          // c2-genesis-trunk-hanger's "1.5" where three picks meet.)
+          const double cf = c3->FirstParameter(), cl = c3->LastParameter(), eps = 1e-9 * std::max(1.0, cl - cf);
+          auto short_of = [&](const occ::handle<Geom2d_Curve>& c2) { return c2.IsNull() || c2->FirstParameter() > cf + eps || c2->LastParameter() < cl - eps; };
+          if (short_of(la))
+            la = curve_by_feet(c3, cf, cl, BRep_Tool::Surface(a), 1e-3 * size);
+          if (short_of(lb))
+            lb = curve_by_feet(c3, cf, cl, BRep_Tool::Surface(bface), 1e-3 * size);
+          if (std::getenv("TMPT"))
+            std::fprintf(stderr, "TMPD line %d lengthened to [%.4f %.4f %.4f] [%.4f %.4f %.4f]: curves %d %d\n", n, c3->Value(c3->FirstParameter()).X() * 1e3, c3->Value(c3->FirstParameter()).Y() * 1e3, c3->Value(c3->FirstParameter()).Z() * 1e3, c3->Value(c3->LastParameter()).X() * 1e3, c3->Value(c3->LastParameter()).Y() * 1e3, c3->Value(c3->LastParameter()).Z() * 1e3, la.IsNull() ? 0 : 1, lb.IsNull() ? 0 : 1);
           if (la.IsNull() || lb.IsNull())
+          {
+            if (std::getenv("TMPT"))
+              std::fprintf(stderr, "TMPD line %d lengthened: no curve on a face (%d %d)\n", n, la.IsNull() ? 1 : 0, lb.IsNull() ? 1 : 0);
             return false;
+          }
         }
       }
       // A blend running out onto a part face at a shallow angle: the section stops short of the blend's boundary (its
@@ -1782,6 +1835,8 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
       // way round, its seam on the face's edge): projected again, by its points' feet, each from the last (GeomProjLib's
       // starts on the seam at 2 pi and stays there: 3.5 mm off in three_rounds_at_a_box_corner_meet_in_a_sphere). Not a
       // projection's own error (cf-snap-hook's Fillet 6: 1e-6 of the round's size off, its reprojection 320 ms of 430).
+      if (std::getenv("TMPT") && run_to != nullptr)
+        std::fprintf(stderr, "TMPP line %d stage lengthen done\n", n);
       for (occ::handle<Geom2d_Curve>* c2 : {&la, &lb})
       {
         const occ::handle<Geom_Surface> sf  = BRep_Tool::Surface(c2 == &la ? a : bface);
@@ -1803,7 +1858,12 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
           return false;
       }
       const double f = c3->FirstParameter(), l = c3->LastParameter();
+      const bool tmp_p = std::getenv("TMPT") && run_to != nullptr;
+      if (tmp_p)
+        std::fprintf(stderr, "TMPP line %d stage strays done, f %.6g l %.6g la [%.6g %.6g] lb [%.6g %.6g]\n", n, f, l, la->FirstParameter(), la->LastParameter(), lb->FirstParameter(), lb->LastParameter());
       const occ::handle<Geom2d_Curve> ca = da.into_period(la, f, l), cb = db.into_period(lb, f, l);
+      if (tmp_p)
+        std::fprintf(stderr, "TMPP line %d stage period done\n", n);
       // Its pieces inside both faces: split where it crosses either's boundary (the second's first: a blend's boundary
       // is crossed square, the part's face's may be touched).
       std::vector<std::pair<double, int>> at{{f, 2}, {l, 2}};
@@ -1814,6 +1874,8 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
       for (const Domain::Bound& bd : da.bounds)
         if (!da.cross(ca, f, l, bd.c2, bd.f, bd.l, [&](double t, double) { at.push_back({t, 1}); }))
           overlap = true;
+      if (tmp_p)
+        std::fprintf(stderr, "TMPP line %d stage cross done, overlap %d\n", n, overlap ? 1 : 0);
       // (A line along a face's own edge (a tool's end cap meeting a face its edge lies on): nothing to put on either.)
       if (overlap)
         continue;
@@ -2145,8 +2207,16 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
         }
         pr.ok = section(all_blends[k], all_blends[m], pr.on_a, pr.on_b, &vertices);
       }
+      catch (const Standard_Failure& e)
+      {
+        if (std::getenv("TMPT"))
+          std::fprintf(stderr, "TMPD section of blends %zu and %zu threw %s: %s\n", k, m, typeid(e).name(), e.GetMessageString());
+        pr.ok = false;
+      }
       catch (...)
       {
+        if (std::getenv("TMPT"))
+          std::fprintf(stderr, "TMPD section of blends %zu and %zu threw\n", k, m);
         pr.ok = false;
       }
     });
@@ -2154,6 +2224,16 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
   }
   for (const Pair& pr : blend_pairs)
   {
+    if (!pr.ok && std::getenv("TMPT"))
+    {
+      Bnd_Box ba, bb;
+      BRepBndLib::Add(all_blends[pr.k], ba);
+      BRepBndLib::Add(all_blends[(size_t)pr.j], bb);
+      double x0, y0, z0, x1, y1, z1, u0, v0, w0, u1, v1, w1;
+      ba.Get(x0, y0, z0, x1, y1, z1);
+      bb.Get(u0, v0, w0, u1, v1, w1);
+      std::fprintf(stderr, "TMPD blends %zu (tool %d) and %d (tool %d) fail: [%.3f %.3f %.3f .. %.3f %.3f %.3f] [%.3f %.3f %.3f .. %.3f %.3f %.3f]\n", pr.k, (int)blend_tool[pr.k], pr.j, (int)blend_tool[(size_t)pr.j], x0 * 1e3, y0 * 1e3, z0 * 1e3, x1 * 1e3, y1 * 1e3, z1 * 1e3, u0 * 1e3, v0 * 1e3, w0 * 1e3, u1 * 1e3, v1 * 1e3, w1 * 1e3);
+    }
     if (!pr.ok)
       no("two blends' section");
     on_blend[pr.k].insert(on_blend[pr.k].end(), pr.on_a.begin(), pr.on_a.end());
@@ -2175,7 +2255,30 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
       gp_Pnt p;
       gp_Vec n;
       if (!point_in(piece, p, n, ctx))
+      {
+        if (std::getenv("TMPT"))
+        {
+          GProp_GProps gp;
+          BRepGProp::SurfaceProperties(piece, gp);
+          int nw = 0;
+          for (TopExp_Explorer w(piece, TopAbs_WIRE); w.More(); w.Next())
+            ++nw;
+          std::fprintf(stderr, "TMPD piece of blend %zu: area %.6f mm2, %d wires, %zu pieces\n", k, gp.Mass() * 1e6, nw, pieces.size());
+          for (const TopoDS_Face& pc : pieces)
+            for (TopExp_Explorer x(pc, TopAbs_EDGE); x.More(); x.Next())
+            {
+              const TopoDS_Edge e = TopoDS::Edge(x.Current());
+              double cf, cl;
+              const occ::handle<Geom_Curve> c3 = BRep_Tool::Curve(e, cf, cl);
+              const occ::handle<Geom2d_Curve> c2 = BRep_Tool::CurveOnSurface(e, pc, cf, cl);
+              if (c3.IsNull())
+                continue;
+              const gp_Pnt a = c3->Value(cf), b = c3->Value(cl);
+              std::fprintf(stderr, "TMPD   %s edge %s [%.4f %.4f %.4f] -> [%.4f %.4f %.4f] uv %d\n", pc.IsSame(piece) ? "bad" : "other", e.Orientation() == TopAbs_REVERSED ? "R" : "F", a.X() * 1e3, a.Y() * 1e3, a.Z() * 1e3, b.X() * 1e3, b.Y() * 1e3, b.Z() * 1e3, c2.IsNull() ? 0 : 1);
+            }
+        }
         no("a blend piece with no point inside");
+      }
       // A taken tool's face is kept where the material is beside it, an added one's where air is (just outside the tool,
       // and not inside another of its kind: two tools' faces on one plane go).
       const size_t i = blend_tool[k];

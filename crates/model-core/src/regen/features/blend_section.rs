@@ -4633,52 +4633,63 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
                 keep
             };
             let mut keep = past(&centres, &starts);
-            // (Past a junction's tilted section: the stations again in planes turning from the junctions' to their own,
-            // so none crosses it; a short curved edge left with too few sections lofted chords across its face,
-            // c2-genesis-trunk-hanger's "1.5" on edge 20, 54 um off the extruded side.)
-            if keep.iter().any(|k| !k) && sec_on.iter().all(|on| *on == e.faces) {
-                let path = |k: usize| (centres[(k + 1).min(last)] - centres[k.saturating_sub(1)]).normalize();
-                let along: Vec<f64> = std::iter::once(0.0).chain(centres.windows(2).scan(0.0, |a, w| { *a += (w[1] - w[0]).length(); Some(*a) })).collect();
-                let tilt = |k: usize| -> Option<DVec3> {
-                    let u = along[k] / along[last].max(1e-300);
-                    let mut t = path(k);
-                    if let Some((_, n0)) = planes[0] {
-                        t += (n0 - path(0)) * (1.0 - u);
-                    }
-                    // (End 1's plane faces back to end 0.)
-                    if let Some((_, n1)) = planes[1] {
-                        t += (-n1 - path(last)) * u;
-                    }
-                    t.try_normalize()
+            // (Past a junction's tilted section: the stations again, spread between where the edge's balls clear the
+            // two junctions' sections; a short curved edge left with only those two lofted a chord across its face,
+            // c2-genesis-trunk-hanger's "1.5" on edge 20, 54 um off the extruded side, where live's round runs between
+            // the same two sections on that face.)
+            if keep.iter().any(|k| !k) && planes.iter().all(Option::is_some) && sec_on.iter().all(|on| *on == e.faces) {
+                let station = |f: f64, guess: DVec3| -> Option<(DVec3, DVec3, DVec3, Shape)> {
+                    let (p, t) = at(f).ok()?;
+                    let (centre, touch) = rolling_ball(p, t, &e.sup, r, guess).ok()?;
+                    let (face, start) = ball_section_deep(centre, touch, &e.sup, r, kind, deep).ok()?;
+                    Some((p, centre, start, face))
                 };
-                let redone: Option<Vec<(DVec3, DVec3, Shape)>> = (1..last)
-                    .map(|k| {
-                        let rb = rolling_ball(centres_at[k], tilt(k)?, &e.sup, r, centres[k]);
-                        if std::env::var_os("TMPT").is_some() { eprintln!("TMPT tilt edge {} k {k} of {last} t {:?} path {:?} ball {:?}", c.index, tilt(k), path(k), rb.as_ref().map(|b| b.0 * 1e3).map_err(|e| e.message.clone())); }
-                        let (centre, touch) = rb.ok()?;
-                        let sec = ball_section_deep(centre, touch, &e.sup, r, kind, deep);
-                        if std::env::var_os("TMPT").is_some() && sec.is_err() { eprintln!("TMPT tilt section failed {:?}", sec.as_ref().err().map(|e| e.message.clone())); }
-                        let (face, start) = sec.ok()?;
-                        Some((centre, start, face))
-                    })
-                    .collect();
-                if let Some(redone) = redone {
-                    let mut cs = centres.clone();
-                    let mut ss = starts.clone();
-                    for (k, (c, s, _)) in redone.iter().enumerate() {
-                        (cs[k + 1], ss[k + 1]) = (*c, *s);
+                let side = |end: usize, c: DVec3, s: DVec3| planes[end].map_or(0.0, |(o, nrm)| (c - o).dot(nrm).min((s - o).dot(nrm)));
+                let near = |f: f64| centres[(((f - f0) / (f1 - f0).max(1e-300)) * last as f64).round().clamp(0.0, last as f64) as usize];
+                let clears = |f: f64, end: usize| station(f, near(f)).map(|(_, c, s, _)| side(end, c, s) > 0.0);
+                // (From each end, where its balls first clear that end's section.)
+                const GRID: usize = 32;
+                let edge_of = |end: usize| -> Option<f64> {
+                    let f_at = |i: usize| if end == 0 { f0 + (f1 - f0) * i as f64 / GRID as f64 } else { f1 - (f1 - f0) * i as f64 / GRID as f64 };
+                    let i = (0..=GRID).find(|&i| clears(f_at(i), end) == Some(true))?;
+                    if i == 0 {
+                        return Some(f_at(0));
                     }
-                    let again = past(&cs, &ss);
-                    if std::env::var_os("TMPT").is_some() { eprintln!("TMPT tilt edge {} drops {} -> {} ({again:?})", c.index, keep.iter().filter(|k| !**k).count(), again.iter().filter(|k| !**k).count()); }
-                    if again.iter().filter(|k| !**k).count() < keep.iter().filter(|k| !**k).count() {
-                        if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() {
-                            eprintln!("ball loft: edge {} tilts its stations toward its junctions' sections", c.index);
-                        }
-                        for (k, (c, s, face)) in redone.into_iter().enumerate() {
-                            (centres[k + 1], starts[k + 1], secs[k + 1]) = (c, s, face);
-                        }
-                        keep = again;
+                    let (mut lo, mut hi) = (f_at(i - 1), f_at(i));
+                    for _ in 0..30 {
+                        let mid = 0.5 * (lo + hi);
+                        if clears(mid, end)? { hi = mid } else { lo = mid }
                     }
+                    Some(hi)
+                };
+                let span = edge_of(0).zip(edge_of(1)).filter(|(fa, fb)| fb > fa);
+                let m = span.map_or(0, |(fa, fb)| (((last - 1) as f64 * (fb - fa) / (f1 - f0).max(1e-300)).round() as usize).max(2).min(last - 1));
+                let fresh: Option<Vec<(DVec3, DVec3, DVec3, Shape)>> = span.and_then(|(fa, fb)| (1..=m).map(|i| { let f = fa + (fb - fa) * i as f64 / (m + 1) as f64; station(f, near(f)) }).collect());
+                // (Each clear of both sections by at least a quarter of their spacing, so none bunches against one.)
+                let fits = fresh.as_ref().is_some_and(|v| {
+                    let gap = v.windows(2).map(|w| (w[1].1 - w[0].1).length()).fold(f64::INFINITY, f64::min);
+                    let gap = if gap.is_finite() { gap } else { 0.0 };
+                    v.iter().all(|(_, c, s, _)| (0..2).all(|end| side(end, *c, *s) > 0.25 * gap))
+                });
+                if let Some(fresh) = fresh.filter(|_| fits) {
+                    if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() {
+                        eprintln!("ball loft: edge {} puts {m} stations between its junctions' sections ({} past them)", c.index, keep.iter().filter(|k| !**k).count());
+                    }
+                    dropped += last + 1 - (m + 2);
+                    let (mut cs, mut ats, mut ss, mut fs) = (vec![centres[0]], vec![centres_at[0]], vec![starts[0]], vec![secs[0].clone()]);
+                    for (p, centre, start, face) in fresh {
+                        cs.push(centre);
+                        ats.push(p);
+                        ss.push(start);
+                        fs.push(face);
+                    }
+                    cs.push(centres[last]);
+                    ats.push(centres_at[last]);
+                    ss.push(starts[last]);
+                    fs.push(secs[last].clone());
+                    (centres, centres_at, starts, secs) = (cs, ats, ss, fs);
+                    sec_on = vec![e.faces; m + 2];
+                    keep = vec![true; m + 2];
                 }
             }
             if keep.iter().any(|k| !k) {
