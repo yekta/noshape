@@ -5,25 +5,22 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 
 ## NOW
 
-### STATE 12-21 06:58 UTC (newest)
-- QUEUED ef2639c8 from worktree skasm-ptref (3 commits): PTCIRC (Point tool: placed points are wake candidates,
-  tool_points; origin_woken tie; two alignments within INFERENCE_PX*0.5 beat one on a curve; a crossing on its own
-  partner is skipped; T1 the_point_tool_aligns_with_the_points_it_placed, 30/36 live clicks), s52 (a line started on
-  the Origin is Horizontal across a vertical through it, inference.rs square_near), s85 (solver.rs
-  dimension_edit_options: a fillet's new radius moves the line coming INTO the corner, the one going out stays; both
-  coming in (corner rectangle) -> the arc start's). When it lands: remove skasm-ptref locally + vibex9
-  ~/agents/skasm-ptref and ~/agents/skasm-keep/noshape-pt.
+### STATE 12-21 09:12 UTC (newest)
+- NEXT: USER-FLOW-4 (live2 recording it, a sketch-heavy session): take its diffs first when it lands.
+- QUEUED 8c710cc2 (s1822; backup branch parked/skasm-s1822, delete it once landed): scene sketch_mode.rs
+  held_square_snap: the point lit before the move (self.inference, Origin too) holds while its HELD_POINT_SQUARE_PX 8.5
+  pick square holds the pointer's pixel, 6 px reach to the pointer's left, never the circle's own centre; skips
+  live_point_pick then. square_point_snap is not taken with the pointer < 3.75 px from a lit curve (c5 w10). T1
+  a_lit_point_holds_in_its_wider_square_over_the_origin_under_the_pointer: c5 fit + close zoom, 21 walk steps + 13 clicks
+  each at live's pixels and pixel phase. sketch_mode:: 541/541; the full scene + part-studio-ui run was stopped (the
+  queue runs them). If it fails: fix forward from parked/skasm-s1822 in a new worktree.
+- LANDED c151a43965: PTCIRC (Point tool aligns with the points it placed, 30/36 live clicks), s52, s85. qa: USER-FLOW-2
+  299/317 on green 1f5aabf8dc, no sketch diffs left (rest psui's; Mirror 1 a ruled known diff). skasm-ptref and its
+  copies (vibex9, vibe2, skasm-keep/noshape-pt) removed.
 - PTCIRC unexplained (lead: list, don't fit): 190 V170 vs live V180 (tie), 280 ours adds V80 at 0.02 px, 290 H250 vs
   H280, 330 V30 vs V20 (live point landed at 332 deg, AlignBoth off the circle), 340 follows 330, 350 V10 vs V340.
-- USER-FLOW-2 replay on ef2639c8's build (rp163, vibex9 ~/tmp/skasm/rp163.sh): t1 = t2 = 299/317 (psui had 221);
-  s52/s85/s100/s205 match. Left, not sketch (reported to lead): s19 tooltip long text, .features related x11,
-  Mirror 1 error in live s287-290 (ours ok), s68 hover tool:Horizontal not shown.
 - sktools2-point t1 s153: pre-existing (same on green, rp162): a click at (68,0) on a circle's rightmost point, level
   with points at y=0: live HORIZONTAL only, ours HORIZONTAL + COINCIDENT.
-- s1822 (NEXT): snapprioF s1822, a Line jump-in 1.8 px from the Origin (block corner there) and 4.7 px from a line's
-  end (1.0666, 1.1555) walked out to (-4,4) px: live starts on the line end, ours on the Origin. Against "a line end
-  before the Origin" (lead: take it, confirm with rp160). rp160 on green (01:39 build) ran: snapprioF 447/454 first
-  diff s574 (fixed by SNAPK2), snapprioC 388/437 s86 undo.redo; geometry diverged before s1822, so it can't confirm.
 - use s70 -> psui (relayed). hooksnap s327 starts at s120 (Point on the slot arc, ours = foot of the pixel centre,
   0.47 px off live). Seeds (~/tmp/skasm/ptcurve.py, chordfit.py locally): pixel-centre foot fits 4/6 within 0.06 px,
   misses boxclick s148 0.88 / hooksnap s120 0.47; an 18-chord polygon from angle 0 fits all 6 within 0.19 px. One
