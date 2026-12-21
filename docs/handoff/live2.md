@@ -18,16 +18,11 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   Live (t1=t2): Trim cuts the cross line to (20,0)-(20,20); drags of the cross line (MIDPOINT on (20,0)) and corner (10,20) move nothing;
   arcs Revolve: region click (15,10) preselects JGC but selects NOTHING (ch []), Revolve 1 error (cause unknown; qa treats a mismatch as open question).
   q toggles the selection and the Line tool's construction state (psui told via lead).
-- NOW 12-21 15:2x. DONE today (core told, relay live2-c153-0750.md): FILL-G0-RULE live/core/fill-g0-rule-1221 (tools l24/c397);
-  UF3-FILLET-NUMBERS live/core/uf3-fillet-1221 (Part 2 17->21 faces, 6219.2265->6206.3098 mm3; massproperties ignores rollbackBarIndex:
-  suppress instead; tools c398/uf3*.js); LOFT-TIP-ORDER live/core/loft-tip-order-1221 (order kept within one query list, reversed across
-  params/array items; loft 3,1,2 self-intersects). Studios + dumps deleted; lane starts back to 60.
-  RUNNING on L4: unit l24-pp-c398ch (c398/chain.txt): filrmoves h, w, wh (dims re-placed: w (30,46), h (4,25)), org, then userflow4 t1, t2
-  (533 steps, stage 5 = second AB-to-centre distance). Waiter bfx09r23i (dies at compaction: check run.log for 'filrmoves-org L4').
-  SKFILLET next: `python3 l24/c396/moves.py hm1221-filrmoves-none ..-h ..-w ..-wh ..-org` -> c396/moves.json (check each run's cons has
-  the intended LENGTH dims first); none (valid): retyping R5->3 moved BL bottom+right, BR right, TR right, TL top. Compare with skasm's
-  H1-H4 (lead-scratch/relay/skasm-1221-1253.md); write live/sketch/skfillet-radius-moves.json, mark REQUESTS answered, relay + message
-  skasm and psui; land takes optional (put.json + land.sh).
+- NOW 12-21 17:16. DONE today (relay live2-c153-0750.md): FILL-G0-RULE, UF3-FILLET-NUMBERS, LOFT-TIP-ORDER (core, live/core/*-1221);
+  SKFILLET-RADIUS-WHICH-MOVES -> live/sketch/skfillet-radius-moves.json (17 runs; trimmed dimensioned line: LENGTH -> DISTANCE to the
+  virtual sharp; skasm fitted its rule, d8c40fa97e); PTCIRCLE-SWEEP -> live/sketch/ptcircle-sweep.json (c399: gen.py <wheel> <mm/px>,
+  ana.py, skallfull.js; model 1 foot on the true circle, pointer px+(0.5,-0.5)). Both REQUESTS answered, skasm told; takes not landed, dumps deleted.
+  RUNNING on L4: unit l24-pp-c399ch (c399/chain.txt): userflow4 t1, t2 (533 steps, stage 5 = second AB-to-centre distance).
   USER-FLOW-4 then: t1 ok + s5 colours red? (c394/colour.py <name>), t1 = t2, c394 put.json (Live text), land, behaviours.md 'USER-FLOW-4',
   relay skasm+psui, 1 line lead. Then delete dumps by exact list. Older REQUESTS to recheck before "queue empty": skasm 12-12
   tx161-copy-paste, core 12-18 c2-impeller-loft, psui 12-18 moved face's own menu.
