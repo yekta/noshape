@@ -33,32 +33,36 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-21 13:30 UTC (handed off at 217k for compaction; lead resumes)
-HOSTS NOW: vibex9 down since ~11:50 (lead 12:02): app builds + replays on vibe2 via ~/bin/slot, one app at a time, the land
-queue first; crate tests on ymini. vibe2 copies: ~/agents/psui-uf3 (release 12:56 = main d4e14e86c1), ~/tmp/psui/rp3.sh
-(`ssh vibe2 'WT=psui-uf3 timeout 3500 ~/bin/slot bash ~/tmp/psui/rp3.sh <tag> <display> <scenario>'`). When vibex9 returns:
-rm -rf its ~/agents/psui-uf2 (landed).
-LANDED today: 036008107d, e43aebea15 (s68), bfd57a0fcd (Mirror live defect), 0c2274a15e (fillet box), fd2ace2364 (run.py
-passes NOSHAPE_UI_LIVE_* > 100 KB as "@<file>"), d4e14e86c1 (s111: offset of a default plane 150 mm as std, was 100).
-IN FLIGHT: worktree psui-uf3, commit 814056c69d (not landed): a new fillet's box = corner + 1.3 R in along the sketch-x
-edge + 0.72 R out along y (plane) + (-33.5,-5.2) screen px; fits live2 skfillet-box-corners + skfillet-box-zoom (R5 4
-corners, R10 at 3.6 and 4.3 px/mm) within 1 px. Tests pass (scene fillet 24, UI box 49). Replay bz1 (old build) on vibe2
-~/tmp/psui/bz1 was running; then rebuild psui-uf3 on vibe2 (not while bz1 runs), replay hm1221-skfillet-boxzoom--t1, land.
-RULE (DECISIONS 828ea13846): one replayer per USER-FLOW take (core for USER-FLOW-3) posts the step list in the relay; claim a
-step in the relay before fixing; never rerun a take yourself to recount.
-QUEUE (lead 13:2x; claimed in relay live2-c153-0750.md, core's 13:24 USER-FLOW-3 t1 table, 417/481):
-1. skfillet-boxzoom (above).
-2. USER-FLOW-3 UI items: plane hover tooltip live doesn't show (s42, s222, s308, s356: ours "Right"/"Top"); long tool
-   tooltips (s109, s130, s301: live "Create new sketch (shift+s) A sketch is...", "Plane Create a new construction plane..."
-   vs ours the name: likely the hover rest, cf. 9f3f8ea343); focus none/field (s309-311); Fillet's remembered 2/1 mm seed
-   (s406-425: the scenario lacks live's account values; seed, not code); Boolean 1 / Draft 1 not lit as related (s286-295,
-   s326-328, s387-399): check the related-rows rule; a missing provenance goes to core via the relay.
-3. USER-FLOW-4's look (hover, glyph, dialog) once live2 records it; its sketch side is skasm's.
-HANDED OFF (lead 12-21): New->Add (std booleanStepEditLogic / evCollision) and Split Keep tools (std splitEditLogic: 1-face
-tool) are core's; s203 (fillet retype moves a different edge on a dimensioned rectangle than SK5) is skasm's, request
-SKFILLET-RADIUS-WHICH-MOVES in REQUESTS.md (live2 resume list). Notes: relay psui-1221-1108.md.
+## STATE 2026-12-21 17:39 UTC (handed off for compaction; lead resumes)
+HOSTS NOW: vibex9 down (needs the user's reboot): app builds + replays on vibe2 through ~/bin/slot, NO timeout on the wait
+(lead: a timeout only sends you to the queue's end; queue detached: `ssh vibe2 'nohup setsid bash -c "~/bin/slot bash
+<script>" > ~/tmp/psui/<tag>.wait 2>&1 < /dev/null &'`, watch the .wait file); crate tests on ymini. vibe2: ~/agents/psui-uf3
+(release 16:35 = psui-uf3 at 39d6414470), ~/tmp/psui/rp4.sh <tag> <display> <scenario dir> <names> (a probe from its own dir:
+it needs starts.json + live/<name>.json there), rp5.sh (build + p225 probe, done). When vibex9 returns: rm -rf ~/agents/psui-uf2.
+LANDED today: e43aebea15 (s68), bfd57a0fcd (Mirror live defect), 0c2274a15e + fa718db857 (fillet value box: 1.3 R in,
+0.72 R out, follows radius and zoom), fd2ace2364 (run.py @file env), d4e14e86c1 (s111: offset of a default plane 150 mm),
+cabc8c1258 (USER-FLOW-3 s130/s301: runner rests a tool hover live read >= 2.3 s that long), 1d0675de27 (s406-425 fillet 2/1 mm
+seed in both takes; not replayed yet).
+IN FLIGHT (worktree psui-uf3, NOT landed, do not land alone): 39d6414470 runner hovers an edge-on plane on its trace
+(plane_alone_at -> edge_on_plane_point; UI test an_edge_on_plane_is_alone_on_its_trace passes). Probe p225 (vibe2
+~/tmp/psui/p225, USER-FLOW-3 t1 steps 1-225 with it): s42 tooltip fixed, but s43 then sketches on TOP: our pick at Right's
+edge-on trace (Top view, 49 px under the origin) takes Top's fill behind; live takes Right. Cause: render pick_reaching_exact
+ranks equal-priority hits by coverage, Top's fill beats Right's 2 px border line (scene builder.rs ~1113, same id, pick_behind).
+NEXT: make an edge-on plane's trace (its border pixels a line) win over another plane's fill under the pointer, as an edge
+over a face; check the hover/feel suites' plane rows (live plane-behind-1121: a plane's outline lights over Front's face);
+then land 39d6414470 with it. s222/s308/s356 (iso view, Top under Plane 1 (just above it) + Plane 2 (30 mm), all 150 mm):
+our runner still takes Top's row (tooltip "Top") as plane_alone_at/visible_plane_point find Top covered; live picked Top at
+(1361, 567) ~ (74, 40, 0) mm, near Top's +x edge: find why live's Top is clear there (stderr of p225 has UI-SCRIPT lines).
+s309-311 focus = same cause (the row click keeps Entities focused; live's graphics click leaves none).
+HANDED: s286/s326/s387 related rows = core (BodyDisplay.modified_by + per-face list, once the lead queues it; then I wire
+related_features in behaviors.rs ~1790). s109 = live's own expand-edge jitter, left (lead agreed). New->Add, Split Keep tools =
+core; s203 = skasm (request SKFILLET-RADIUS-WHICH-MOVES). Relay notes: live2-c153-0750.md (last sections), psui-1221-1108.md.
+RULE (DECISIONS 828ea13846): one replayer per USER-FLOW take posts the step list; claim before fixing; never rerun a take to
+recount (probes of a prefix in their own scenario dir are fine).
+QUEUE: 1. edge-on plane pick (above) + land 39d6414470. 2. s222/s308/s356 + s309-311. 3. related_features once core lands.
+4. USER-FLOW-4's look (hover, glyph, dialog) once live2 records it; its sketch side is skasm's.
 CONTEXT: summary scripts only (counts, one line per finding), sed <= 25 lines, never grep the transcript; end the turn at 200k.
 TEST FILTERS: GPUI test modules are part_studio::sketch::ui_tests::<name> (feel, hover_matrix, snaps, sketch_hover, list,
-dialogs...). Fillet box tests: /root/psui-scratch/t-fbox2.sh (first 2 lines through rb.sh).
+dialogs...). Test runs: /root/psui-scratch/t-edge.sh pattern (filter by test name only; drop cocoa deprecation lines).
 Worktrees (max 3): psui-uf3, psui-handoff.
 Later: parx 3-app repro, escdist-t2 s23, hm1218-qprobe, tdel-dt-n1, nout, rr12 rev591 s77; S4/S5 rows; hovcomb-ps s262.
