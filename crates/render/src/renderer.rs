@@ -282,7 +282,8 @@ pub struct Frame {
 
 /// Each edge pick id's distance (logical px) from a viewport-local point, its length on screen and its distance from a
 /// square (centre, half its side), its line projected with the given projection (live corner-edge-pick-1202: which edge
-/// of a corner a pointer 1 px along one takes; the square: live's pick rectangle).
+/// of a corner a pointer 1 px along one takes; the square: live's pick rectangle). A plane's: the pointer's distance
+/// from its rectangle (0 inside), the rectangle's thickness on screen and its outline's distance from the square.
 pub type EdgeDistanceFn = Arc<dyn Fn(u32, glam::DVec2, (glam::DVec2, f64), &dyn Fn(glam::DVec3) -> Option<glam::DVec2>) -> Option<(f64, f64, f64)> + Send + Sync>;
 
 /// An edge's distance from the pointer, its length on screen and its distance from the pick square (px), as
@@ -524,7 +525,17 @@ impl PickBuffer {
         // it (live2 ev1214-probe-ue470-bottom-corner: in Bottom view a Fillet click at a block's corner takes the edge
         // along Y, the upright through it a dot; enclosure s133 from Top: the lip's corner edge).
         let end_on = |id: u32| far(id) && measured(id).is_some_and(|m| m.1 < 1.0);
-        let drops: Vec<bool> = hits.iter().map(|h| end_on(h.0) && hits.iter().any(|o| far(o.0) && o.1 >= h.1 && !end_on(o.0))).collect();
+        // A plane seen edge-on (drawn as a line, at most 2 px thick) is taken over another plane's fill, as an edge over a
+        // face (live2 hm1221-userflow3 s43: in the Top view a click on Right's trace takes Right, not Top behind it). Else
+        // a plane whose fill holds the pointer over one it is just outside of (s222: 1 px outside Plane 1, Top offset
+        // 1 mm, inside Top: Top).
+        let plane = |id: u32| class(id) == PickClass::Plane;
+        let traced = |id: u32| plane(id) && measured(id).is_some_and(|m| m.1 <= 2.0);
+        let inside = |id: u32| plane(id) && !traced(id) && measured(id).is_some_and(|m| m.0 <= 0.0);
+        let beaten = |h: &(u32, i32, u32, i32)| {
+            plane(h.0) && !traced(h.0) && hits.iter().any(|o| o.1 >= h.1 && (traced(o.0) || (inside(o.0) && !inside(h.0))))
+        };
+        let drops: Vec<bool> = hits.iter().map(|h| (end_on(h.0) && hits.iter().any(|o| far(o.0) && o.1 >= h.1 && !end_on(o.0))) || beaten(h)).collect();
         if drops.contains(&true) {
             fn keep<T>(v: &mut Vec<T>, drops: &[bool]) {
                 let mut d = drops.iter();
@@ -4891,6 +4902,53 @@ fn pixel_world(camera: &Camera, p: glam::DVec3, height_px: f64) -> f64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Live2 hm1221-userflow3 s43: in the Top view Right (5) is a 2 px column over Top's fill (4); a click 1 px off it
+    /// takes Right. Seen at a slant, or with the column out of the square, Top; a part's face (3) ranked higher keeps
+    /// the click. S222: Plane 1 (6) over the left half and the pointer's column, the pointer 0.9 px outside it and
+    /// inside Top (4): Top.
+    #[test]
+    fn an_edge_on_planes_trace_wins_over_a_plane_fill() {
+        let (w, h) = (20u32, 15u32);
+        let buf = |column: u32, face: bool| {
+            let mut ids = vec![if face { 3u32 } else { 4 }; (w * h) as usize];
+            for y in 0..h {
+                for x in [column, column + 1] {
+                    ids[(y * w + x) as usize] = 5;
+                }
+            }
+            PickBuffer { x0: 0, y0: 0, width: w, height: h, frame_width: w, frame_height: h, ids, samples: Vec::new(), samples_with_planes: Vec::new(), view_proj: None }
+        };
+        let class = |id: u32| if id == 3 { PickClass::Face } else { PickClass::Plane };
+        let pick = |b: &PickBuffer, traced: bool, face_prio: i32| {
+            let measure = |id: u32| match id {
+                5 => Some((1.0, if traced { 0.0 } else { 40.0 }, 0.0)),
+                4 => Some((0.0, 300.0, 50.0)),
+                _ => None,
+            };
+            b.pick_reaching_exact((7, 7), (5, 7.0, f64::INFINITY, f64::INFINITY, 0), class, |_| 1, |id| if id == 3 { face_prio } else { 1 }, measure)
+        };
+        assert_eq!(pick(&buf(8, false), true, 0), Some(5), "the trace");
+        assert_eq!(pick(&buf(8, false), false, 0), Some(4), "a plane seen at a slant");
+        assert_eq!(pick(&buf(14, false), true, 0), Some(4), "the fill away from the trace");
+        assert_eq!(pick(&buf(8, true), true, 2), Some(3), "a face ranked higher");
+        let mut ids = vec![4u32; (w * h) as usize];
+        for y in 0..h {
+            for x in 0..=7 {
+                ids[(y * w + x) as usize] = 6;
+            }
+        }
+        let overlap = PickBuffer { x0: 0, y0: 0, width: w, height: h, frame_width: w, frame_height: h, ids, samples: Vec::new(), samples_with_planes: Vec::new(), view_proj: None };
+        let near = |inside_top: bool| {
+            let measure = move |id: u32| match id {
+                6 => Some((0.9, 300.0, 0.0)),
+                _ => Some((if inside_top { 0.0 } else { 0.5 }, 300.0, 0.0)),
+            };
+            overlap.pick_reaching_exact((7, 7), (5, 7.0, f64::INFINITY, f64::INFINITY, 0), |_| PickClass::Plane, |_| 1, |_| 1, measure)
+        };
+        assert_eq!(near(true), Some(4), "the plane holding the pointer");
+        assert_eq!(near(false), Some(6), "outside both, the most pixels");
+    }
 
     /// Core's gu78-rect s7 (live corner-edge-pick-1202): at a frame's corner the upright (154) runs down the column left
     /// of the pointer and the top edge (225) right along its rows, both 1 px off. The pixels tie and the top edge, most

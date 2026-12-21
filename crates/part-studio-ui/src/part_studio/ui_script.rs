@@ -1181,16 +1181,21 @@ impl PartStudioView {
             t > 0.0 && t < depth * (1.0 + 1e-6) && local.x.abs() <= q.half_width && local.y.abs() <= q.half_height
         });
         let part_in_front = noshape_model::interaction::entities_along_ray(&self.display, o, d, 0.0, &|_| false, 1).first().is_some_and(|h| h.depth < depth - 1e-9);
-        // Clear of the other planes' outlines too: the pick takes a line within its radius.
+        // Clear of the other planes seen edge-on too: the pick takes such a line within its square (a plane's outline
+        // seen at a slant gives way to the fill holding the pointer, live2 hm1221-userflow3 s222).
         let near_outline = self.display.planes.iter().filter(|q| !q.hidden && q.reference != p.reference).any(|q| {
-            let c = [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)].map(|(u, v)| vp.project(q.corner(u, v)));
-            (0..4).any(|k| match (c[k], c[(k + 1) % 4]) {
-                (Some(a), Some(b)) => {
+            let Some(c) = [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)].map(|(u, v)| vp.project(q.corner(u, v))).into_iter().collect::<Option<Vec<_>>>() else {
+                return false;
+            };
+            let area = (0..4).map(|k| c[k].perp_dot(c[(k + 1) % 4])).sum::<f64>().abs() / 2.0;
+            let longest = (0..4).map(|k| c[k].distance(c[(k + 1) % 4])).fold(0.0, f64::max);
+            let edge_on = longest < 1.0 || area / longest <= 2.0;
+            edge_on
+                && (0..4).any(|k| {
+                    let (a, b) = (c[k], c[(k + 1) % 4]);
                     let t = ((at - a).dot(b - a) / (b - a).length_squared().max(1e-9)).clamp(0.0, 1.0);
-                    (a + (b - a) * t).distance(at) < 15.0
-                }
-                _ => false,
-            })
+                    (a + (b - a) * t).distance(at) < 8.0
+                })
         });
         !plane_in_front && !part_in_front && !near_outline
     }

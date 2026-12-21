@@ -2274,6 +2274,72 @@ fn a_vertex_under_the_origin_yields_to_its_edge(cx: &mut TestAppContext) {
     assert!(matches!(hover, Some(Reference::Vertex(_))), "the far corner: its vertex, got {hover:?}");
 }
 
+/// Live2 hm1221-userflow3 s42-43 (Top view): Right, edge-on, is a line through the origin; the pointer 1 px off it,
+/// over Top's fill, lights and takes Right, 8 px off it Top. Over the block, on its edge along Right's trace, the
+/// part's, never a plane.
+#[gpui::test]
+fn in_the_top_view_rights_trace_wins_over_tops_fill(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "edge-on-trace", Some(starts["block"].clone()));
+    wait_until(cx, window, |cx| view.read(cx).display.bodies.iter().any(|b| b.kind == noshape_model::display::BodyKind::Solid) && !view.read(cx).ui_busy());
+    cx.update(|cx| view.read(cx).viewport.clone()).update(cx, |vp, cx| {
+        let size = vp.size();
+        vp.camera.set_view(noshape_render::StandardView::Top);
+        vp.camera.fit_sphere(glam::DVec3::ZERO, 0.080, size.x / size.y);
+        vp.request_frame(cx);
+    });
+    draw(cx, window);
+    let pointer = Pointer::new(cx, window, &view);
+    let at = |cx: &mut TestAppContext, p: glam::DVec3| cx.update(|cx| view.read(cx).viewport.read(cx).project(p).unwrap());
+    let trace = at(cx, glam::DVec3::new(0.0, -0.040, 0.0));
+    let (right, top) = (Reference::Plane(DatumPlane::Right), Reference::Plane(DatumPlane::Top));
+    let lit = |cx: &mut TestAppContext, p: DVec2| {
+        pointer.move_to(cx, &view, p + DVec2::new(0.0, 30.0));
+        pointer.move_to(cx, &view, p);
+        cx.update(|cx| view.read(cx).hover.clone())
+    };
+    assert_eq!(lit(cx, trace + DVec2::new(1.0, 0.0)), Some(right.clone()), "1 px off Right's trace");
+    assert_eq!(lit(cx, trace + DVec2::new(-8.0, 0.0)), Some(top.clone()), "8 px off it, Top's fill");
+    let block = at(cx, glam::DVec3::new(0.0, 0.015, 0.010));
+    let over = lit(cx, block + DVec2::new(1.0, 0.0));
+    assert!(over.is_some() && over != Some(right.clone()) && over != Some(top), "over the block, the part's: {over:?}");
+    assert_eq!(lit(cx, trace + DVec2::new(1.0, 0.0)), Some(right.clone()), "back on Right's trace");
+    pointer.click(cx, &view, trace + DVec2::new(1.0, 0.0));
+    assert_eq!(cx.update(|cx| view.read(cx).selection.clone()), vec![right], "the click takes Right");
+}
+
+/// Live2 hm1221-userflow3 s222 (iso): Plane 1, Top offset 1 mm, lies over Top; the pointer between their +x edges
+/// (outside Plane 1, inside Top) lights and takes Top, not Plane 1 a pixel or two away, nearer and over more of the
+/// pick square.
+#[gpui::test]
+fn between_an_offset_planes_edge_and_tops_the_pointer_takes_top(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let start = serde_json::json!({"units": "mm", "features": [{"type": "cPlane", "name": "Plane 1", "params": {"entities": ["plane:top"], "cplaneType": "OFFSET", "offset": "1 mm"}}]});
+    let (window, view) = part_studio_from(cx, "offset-plane-edge", Some(start));
+    wait_until(cx, window, |cx| view.read(cx).display.planes.len() == 4 && !view.read(cx).ui_busy());
+    cx.update(|cx| view.read(cx).viewport.clone()).update(cx, |vp, cx| {
+        let size = vp.size();
+        vp.camera.set_view(noshape_render::StandardView::Isometric);
+        vp.camera.fit_sphere(glam::DVec3::ZERO, 0.080, size.x / size.y);
+        vp.request_frame(cx);
+    });
+    draw(cx, window);
+    let pointer = Pointer::new(cx, window, &view);
+    let at = |cx: &mut TestAppContext, p: glam::DVec3| cx.update(|cx| view.read(cx).viewport.read(cx).project(p).unwrap());
+    let (top_edge, plane1_edge) = (at(cx, glam::DVec3::new(0.075, 0.040, 0.0)), at(cx, glam::DVec3::new(0.075, 0.040, 0.001)));
+    assert!(top_edge.distance(plane1_edge) > 2.0, "the edges {:.1} px apart", top_edge.distance(plane1_edge));
+    let between = (top_edge + plane1_edge) / 2.0;
+    let top = Reference::Plane(DatumPlane::Top);
+    pointer.move_to(cx, &view, between + DVec2::new(0.0, 30.0));
+    pointer.move_to(cx, &view, between);
+    assert_eq!(cx.update(|cx| view.read(cx).hover.clone()), Some(top.clone()), "between the edges, Top");
+    pointer.click(cx, &view, between);
+    assert_eq!(cx.update(|cx| view.read(cx).selection.clone()), vec![top], "the click takes Top");
+}
+
 /// Live2 hm1219-pointpick-model s393-s411 (block, Top view): a click off the block takes Top plane; with an edge picked
 /// after it, the pointer back there lights Top again and the same click takes Top out, the edge kept.
 #[gpui::test]

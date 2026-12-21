@@ -350,7 +350,20 @@ impl PickMap {
                 Some((i as u32 + 1, c.points.clone()))
             })
             .collect();
+        // A shown plane's rectangle (`plane_measure`).
+        let planes: std::collections::HashMap<u32, [DVec3; 4]> = self
+            .iter()
+            .enumerate()
+            .filter(|(_, t)| t.kind == PickKind::Plane)
+            .filter_map(|(i, t)| {
+                let pl = display.planes.iter().find(|p| p.reference == t.reference)?;
+                Some((i as u32 + 1, [pl.corner(-1.0, -1.0), pl.corner(1.0, -1.0), pl.corner(1.0, 1.0), pl.corner(-1.0, 1.0)]))
+            })
+            .collect();
         Arc::new(move |id, at, (centre, half), project| {
+            if let Some(corners) = planes.get(&id) {
+                return plane_measure(corners, at, centre, half, project);
+            }
             let line = match curves.get(&id) {
                 Some(line) => line,
                 None => {
@@ -458,6 +471,26 @@ type EdgesByEnds = HashMap<([i64; 3], [i64; 3]), Vec<(u32, usize, usize)>>;
 
 /// Edge ids (bodies' first edge id − 1 and meshes, ascending) whose polyline an earlier body has too (within 10 µm,
 /// either way along), each to that earlier body's edge.
+/// A plane as the pick measures it: the pointer's distance from its rectangle on screen (0 inside), the rectangle's
+/// thickness there (under its 2 px outline: drawn as a line, edge-on) and its outline's distance from the pick square.
+fn plane_measure(corners: &[DVec3; 4], at: glam::DVec2, centre: glam::DVec2, half: f64, project: &dyn Fn(DVec3) -> Option<glam::DVec2>) -> Option<(f64, f64, f64)> {
+    let q: Vec<glam::DVec2> = corners.iter().map(|&c| project(c)).collect::<Option<_>>()?;
+    let area = (0..4).map(|i| q[i].perp_dot(q[(i + 1) % 4])).sum::<f64>().abs() / 2.0;
+    let longest = (0..4).map(|i| q[i].distance(q[(i + 1) % 4])).fold(0.0, f64::max);
+    let thickness = if longest < 1.0 { 0.0 } else { area / longest };
+    let sides: Vec<f64> = (0..4).map(|i| (q[(i + 1) % 4] - q[i]).perp_dot(at - q[i])).collect();
+    let inside = thickness > 2.0 && (sides.iter().all(|s| *s >= 0.0) || sides.iter().all(|s| *s <= 0.0));
+    let (d, square) = (0..4)
+        .map(|i| {
+            let (a, b) = (q[i], q[(i + 1) % 4]);
+            let s = b - a;
+            let u = ((at - a).dot(s) / s.length_squared().max(1e-12)).clamp(0.0, 1.0);
+            ((a + s * u).distance(at), noshape_render::segment_square_distance(a, b, centre, half))
+        })
+        .fold((f64::INFINITY, f64::INFINITY), |a, b| (a.0.min(b.0), a.1.min(b.1)));
+    Some((if inside { 0.0 } else { d }, thickness, square))
+}
+
 fn earlier_twins(bodies: &[(u32, Arc<noshape_model::display::MeshBuffers>)]) -> HashMap<u32, u32> {
     let key = |p: &[f32; 3]| p.map(|c| (f64::from(c) / 1e-5).round() as i64);
     let ends = |l: &[[f32; 3]]| {
