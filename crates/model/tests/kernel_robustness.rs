@@ -5143,12 +5143,36 @@ fn user_flow_3(step: &mut dyn FnMut(&mut T, &str)) -> (T, FeatureId) {
     let split = t.add("splitPart", &[("targets", q(part1)), ("tool", q(vec![Reference::FeaturePlane(p3)]))]);
     let _ = (union, sub);
     step(&mut t, "split");
-    // The lower half's split face (the plane z 18).
-    let r = t.regen();
-    let lower = r.context.bodies.iter().find(|b| (b.shape.bounding_box(true).unwrap().max.z * 1e3 - 18.0).abs() < 1e-6).expect("the lower half");
-    let top: Vec<Reference> = lower.shape.faces().iter().enumerate().filter(|(_, f)| (f.centroid().unwrap().z * 1e3 - 18.0).abs() < 1e-6).map(|(i, _)| Reference::Face((*lower.faces[i]).clone())).collect();
+    // live's flow on: Draft 1 (the box tool's +x and -y sides, 3° from Top), Move face 1 (its +x side 2 mm out),
+    // Fillet 1 (the lower half's split face, asymmetric 2 / 1 mm), Shell 1 on that face.
+    let faces_of = |t: &mut T, body: &dyn Fn(glam::DVec3, glam::DVec3) -> bool, face: &dyn Fn(glam::DVec3) -> bool| {
+        let r = t.regen();
+        let b = r.context.bodies.iter().find(|b| { let bb = b.shape.bounding_box(true).unwrap(); body(bb.min * 1e3, bb.max * 1e3) }).expect("the body");
+        b.shape.faces().iter().enumerate().filter(|(_, f)| face(f.centroid().unwrap() * 1e3)).map(|(i, _)| Reference::Face((*b.faces[i]).clone())).collect::<Vec<Reference>>()
+    };
+    let is_box = |lo: glam::DVec3, hi: glam::DVec3| (lo.x - 26.126).abs() < 1e-3 && hi.z < 12.001;
+    let is_lower = |_: glam::DVec3, hi: glam::DVec3| (hi.z - 18.0).abs() < 1e-3 && hi.x > 60.0;
+    let sides = faces_of(&mut t, &is_box, &|c| (c.x - 34.2541).abs() < 1e-3 || (c.y + 19.8848).abs() < 1e-3);
+    assert_eq!(sides.len(), 2);
+    t.add("draft", &[("neutralPlane", q(vec![Reference::Plane(DatumPlane::Top)])), ("draftFaces", q(sides)), ("angle", e("3 deg"))]);
+    step(&mut t, "draft");
+    let xside = faces_of(&mut t, &is_box, &|c| c.x > 33.5 && c.y.abs() < 5.0 && c.z > 1.0 && c.z < 11.0);
+    assert_eq!(xside.len(), 1);
+    t.add("moveFace", &[("moveFaces", q(xside)), ("offsetDistance", e("2 mm"))]);
+    step(&mut t, "move face");
+    let top = faces_of(&mut t, &is_lower, &|c| (c.z - 18.0).abs() < 1e-6);
     assert_eq!(top.len(), 1);
-    let shell = t.shell(top, "1.5 mm");
+    let fil = std::env::var("NOSHAPE_UF3_FIL").unwrap_or_else(|_| "asym".into());
+    let mut fp = vec![("entities", q(top)), ("radius", e(if fil == "r1" { "1 mm" } else { "2 mm" }))];
+    if fil == "asym" || fil == "flip" {
+        fp.extend([("isAsymmetric", ParamValue::Bool(true)), ("otherRadius", e("1 mm")), ("flipAsymmetric", ParamValue::Bool(fil == "flip"))]);
+    }
+    t.add("fillet", &fp);
+    step(&mut t, "fillet");
+    let top = faces_of(&mut t, &is_lower, &|c| (c.z - 18.0).abs() < 1e-6);
+    assert_eq!(top.len(), 1);
+    let th = std::env::var("NOSHAPE_UF3_T").unwrap_or_else(|_| "2.5".into());
+    let shell = t.shell(top, &format!("{th} mm"));
     step(&mut t, "shell");
     let _ = split;
     (t, shell)
