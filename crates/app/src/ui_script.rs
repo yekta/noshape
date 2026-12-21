@@ -38,14 +38,14 @@ static STEP: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::ne
 /// Where live's pointer rested before this step (run.py `live_pointer_from`): a click's approach starts there.
 fn live_from() -> Option<Point<Pixels>> {
     static FROM: std::sync::OnceLock<Vec<Value>> = std::sync::OnceLock::new();
-    let from = FROM.get_or_init(|| std::env::var("NOSHAPE_UI_LIVE_FROM").ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default());
+    let from = FROM.get_or_init(|| serde_json::from_str(&live_env("NOSHAPE_UI_LIVE_FROM")).unwrap_or_default());
     let a = from.get(STEP.load(std::sync::atomic::Ordering::Relaxed))?;
     Some(point(px(a.get(0)?.as_f64()? as f32), px(a.get(1)?.as_f64()? as f32)))
 }
 /// Whether live's recorder jumped the pointer straight to this step's target (run.py `live_jumps`: a timed step).
 fn live_jump() -> bool {
     static JUMP: std::sync::OnceLock<Vec<Value>> = std::sync::OnceLock::new();
-    let jump = JUMP.get_or_init(|| std::env::var("NOSHAPE_UI_LIVE_JUMP").ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default());
+    let jump = JUMP.get_or_init(|| serde_json::from_str(&live_env("NOSHAPE_UI_LIVE_JUMP")).unwrap_or_default());
     jump.get(STEP.load(std::sync::atomic::Ordering::Relaxed)).and_then(Value::as_bool).unwrap_or(false)
 }
 
@@ -70,6 +70,16 @@ fn live_click(p: Point<Pixels>) -> Option<Point<Pixels>> {
 /// the hover logs of 40 hm1218 takes; a 20 ms walk crossed hm1218-parx's other-sketch line too fast to wake it).
 const LIVE_MOVE_MS: u64 = 34;
 
+/// A take's per-step list the runner passed in `name`: its JSON, or `@<file>` holding it (a long take's list passes
+/// Linux's 128 KB limit on one variable).
+fn live_env(name: &str) -> String {
+    let v = std::env::var(name).unwrap_or_default();
+    match v.strip_prefix('@') {
+        Some(path) => std::fs::read_to_string(path).unwrap_or_default(),
+        None => v,
+    }
+}
+
 /// The ms between live's moves on this step (NOSHAPE_UI_LIVE_MOVE_MS, the take's `mt`: each move's time), when the take
 /// has them.
 fn live_move_gaps() -> Vec<u64> {
@@ -79,7 +89,7 @@ fn live_move_gaps() -> Vec<u64> {
 /// Each of live's moves on this step (ms), when the take logged them.
 fn live_move_times() -> Vec<f64> {
     static MT: std::sync::OnceLock<Vec<Value>> = std::sync::OnceLock::new();
-    let mt = MT.get_or_init(|| std::env::var("NOSHAPE_UI_LIVE_MOVE_MS").ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default());
+    let mt = MT.get_or_init(|| serde_json::from_str(&live_env("NOSHAPE_UI_LIVE_MOVE_MS")).unwrap_or_default());
     mt.get(STEP.load(std::sync::atomic::Ordering::Relaxed)).and_then(Value::as_array).map_or(Vec::new(), |a| a.iter().filter_map(Value::as_f64).collect())
 }
 
@@ -87,14 +97,14 @@ fn live_move_times() -> Vec<f64> {
 /// its `tmove`), at most 2 s: a rest lights what is there first (hm1218-hovcomb-ps P2: a box from the lit Front plane).
 fn live_press_rest() -> Option<u64> {
     static REST: std::sync::OnceLock<Vec<Value>> = std::sync::OnceLock::new();
-    let rest = REST.get_or_init(|| std::env::var("NOSHAPE_UI_LIVE_PRESS_MS").ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default());
+    let rest = REST.get_or_init(|| serde_json::from_str(&live_env("NOSHAPE_UI_LIVE_PRESS_MS")).unwrap_or_default());
     rest.get(STEP.load(std::sync::atomic::Ordering::Relaxed)).and_then(Value::as_f64).map(|ms| ms.clamp(0.0, 2000.0).round() as u64)
 }
 
 /// Where live's recorder clicked at this step (the take's `at`).
 fn live_at() -> Option<Point<Pixels>> {
     static AT: std::sync::OnceLock<Vec<Value>> = std::sync::OnceLock::new();
-    let at = AT.get_or_init(|| std::env::var("NOSHAPE_UI_LIVE_AT").ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default());
+    let at = AT.get_or_init(|| serde_json::from_str(&live_env("NOSHAPE_UI_LIVE_AT")).unwrap_or_default());
     let a = at.get(STEP.load(std::sync::atomic::Ordering::Relaxed))?;
     Some(point(px(a.get(0)?.as_f64()? as f32), px(a.get(1)?.as_f64()? as f32)))
 }
@@ -103,7 +113,7 @@ fn live_at() -> Option<Point<Pixels>> {
 /// `p`'s own target: at most a pixel and a half apart.
 fn live_exact(p: Point<Pixels>) -> Option<Point<Pixels>> {
     static EXACT: std::sync::OnceLock<Vec<Value>> = std::sync::OnceLock::new();
-    let exact = EXACT.get_or_init(|| std::env::var("NOSHAPE_UI_LIVE_EXACT").ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default());
+    let exact = EXACT.get_or_init(|| serde_json::from_str(&live_env("NOSHAPE_UI_LIVE_EXACT")).unwrap_or_default());
     let a = exact.get(STEP.load(std::sync::atomic::Ordering::Relaxed))?;
     let e = point(px(a.get(0)?.as_f64()? as f32), px(a.get(1)?.as_f64()? as f32));
     ((f32::from(e.x) - f32::from(p.x)).abs() <= 1.5 && (f32::from(e.y) - f32::from(p.y)).abs() <= 1.5).then_some(e)

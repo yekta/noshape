@@ -485,6 +485,11 @@ def run_one(app, scenario, out, display, timeout, height=None, live=None):
     if any(r is not None for r in rests):
         env["NOSHAPE_UI_LIVE_PRESS_MS"] = json.dumps(rests)
     config = tempfile.mkdtemp(prefix="noshape-uip-config-")
+    # Linux caps one variable at 128 KB: a long take's list goes in a file the app reads (`@<file>`).
+    for k, v in list(env.items()):
+        if k.startswith("NOSHAPE_UI_LIVE_") and len(v) > 100_000:
+            Path(config, k).write_text(v)
+            env[k] = "@" + str(Path(config, k))
     seed = dict(json.loads(Path(scenario).read_text()).get("remembered") or {})
     export = remembered_export(seed.pop("export", None) or {})
     if export:
