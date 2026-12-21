@@ -29,7 +29,9 @@ while true; do
         read -r branch ref sha <<< "$rest"
         if [ "$age" -gt 240 ]; then S "rm -f ~/$dir/outbox/$id.req"; log "$id: stale push of ${sha:0:8} dropped"; continue; fi
         if git -C "$repo" fetch -q "$host:projects/noshape" "+$ref:refs/land-relay/$id" 2>/tmp/lead/land-relay-fetch.err; then
-          if msg=$(git -C "$repo" push -q "$url" "$sha:refs/heads/$branch" 2>&1); then res=ok; else res="rejected: $(echo "$msg" | grep -m1 -E 'rejected|error|fatal' | cut -c1-200)"; fi
+          # A full ref name is pushed as given, a tag forced (the watcher moves last-green); a bare name is a branch.
+          dst="$sha:refs/heads/$branch"; case $branch in refs/tags/*) dst="+$sha:$branch";; refs/*) dst="$sha:$branch";; esac
+          if msg=$(git -C "$repo" push -q "$url" "$dst" 2>&1); then res=ok; else res="rejected: $(echo "$msg" | grep -m1 -E 'rejected|error|fatal' | cut -c1-200)"; fi
         else res="rejected: fetch from $host failed: $(head -1 /tmp/lead/land-relay-fetch.err)"; fi
         git -C "$repo" update-ref -d "refs/land-relay/$id" 2>/dev/null
         S "echo '${res//\'/}' > ~/$dir/outbox/$id.res.tmp && mv ~/$dir/outbox/$id.res.tmp ~/$dir/outbox/$id.res"

@@ -511,3 +511,8 @@ In USER-FLOW-3, live builds a 2.5 mm Shell on the split face (s444-453), through
 - Trimming a folded offset (the Shell as the solid minus its inward erosion) is required for parity: P1, not P2. Ours builds any thickness live builds, with a valid result, walls at t and the volume checked independently.
 - Where live refuses (USER-FLOW-3's 1.5 mm, s459) and a correct result exists, ours builds it (parity rule); a thickness with no valid result refuses fast with Onshape's error.
 - Order: the 34128ac8/bdf2 regression lands first; then the trimmed offset.
+
+## vibex9 gone for good (user, 12-21)
+- Main's watcher runs on vibe2, light: T0 only, nice 19, 4 jobs, behind the land queue (which tests each change's crates, clippy and T0). T1 runs on all 3 OSes in CI every 3 hours on last-green. vibe2 has no GitHub credentials: the watcher's pushes (last-green, AGENT_API regen, single-culprit revert) go through land-relay.sh watch on the lead's machine.
+- vibe2 is the only Linux build host. Heavy runs (gates, replays, suites, compat) go through its one slot, the land queue first; replay only the steps being fixed. Crate tests and timing stay on the Macs (ymini for psui, ymini2 for core/skasm/bool builds), within their slots.
+- qa's uflow-watch runs once per release candidate, not on every green.
