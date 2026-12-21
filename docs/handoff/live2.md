@@ -18,12 +18,19 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   Live (t1=t2): Trim cuts the cross line to (20,0)-(20,20); drags of the cross line (MIDPOINT on (20,0)) and corner (10,20) move nothing;
   arcs Revolve: region click (15,10) preselects JGC but selects NOTHING (ch []), Revolve 1 error (cause unknown; qa treats a mismatch as open question).
   q toggles the selection and the Line tool's construction state (psui told via lead).
-- NOW 12-21 04:5x (resume here): queue empty after USER-FLOW-2; wait for the lead's next item. Delete the c389 take dumps once e9b9a91e lands
-  (rt/out, ev/shots, rt/*.log named hm1221-userflow2*, by exact list).
-- DONE 12-21 04:4x: USER-FLOW-2 queued e9b9a91e (hm1221-userflow2--t1/t2, 316 steps, t1 = t2; gen l24/c389/gen.py; relay 04:4x; behaviours.md
-  'USER-FLOW-2'). Surprises: q also turns Construction mode on (Escape keeps it, an empty click turns it off); the Hole row is named by its
-  sizes; Feature mirror of the underside cut errors without Reapply features ('Could not create all instances as entered', 3/3), so the
-  take ticks Reapply (lead: ours must mirror correctly without it; core checks). Cleanup 12-21: scratch 11 -> 4.2 GB (l24/del-1221*.txt).
+- NOW 12-21 06:xx (resume here). Order: (1) USER-FLOW-3 (lead, for bool+core+skasm via relay, one line to the lead), (2) psui FILLET-BOX-4CORNER:
+  where a NEW sketch fillet's value box sits at each of a rectangle's 4 corners (2 takes, rest_ms runner as c387).
+  USER-FLOW-3: gen l24/c390/gen.py (stages ST_[0..6]; `python3 gen.py [n]` writes the probe seed hm1221-uf3probe; ana.py prints rows/parts/dialogs).
+  Full probe running as unit l24-pp-c390f (TAKE_TIMEOUT=3600 needed: 468 steps > 1500 s). Fixed so far: Plane dropdown {dropdown:'*',pick:'Offset'},
+  field 'Offset distance'; sketch on an offset plane by a point on its square ({face:[-50,-50,z]}; {plane:'Plane 1'} maps sketch_points as Top z=0);
+  Sweep path needs both edges (spline (15,10,0) + arc (58.17,-7.92,0)). LIVE FINDING: Loft and Extrude switch New→Add by themselves when the
+  preview touches a part, so the seed clicks New AFTER the geometry picks. Unverified: part names BOX='Part 3', UPPER='Part 4' (check rows/parts),
+  Draft on the box faces (34,-15,6)+(30,-20,6), Fillet Asymmetric on the split face (30,0,18) (second-radius field name?), Shell 1.5, delete Loft 1 + undo.
+  Then seeds hm1221-userflow3--t1/t2 (copy the uf3probe json with name changed, as c389), q.txt, put.json, land, relay, lead; behaviours.md entry.
+- DONE 12-21 06:xx: psui's remembered seed for USER-FLOW-2 queued 053d9cb0e6 (hole Metric C_BORE Drilled 5, 9.75x5, Blind 12; chamfer 1 mm;
+  REST dump l24/c391/full.json via c391/stfull.js). Relay 06:xx to psui. core: ours mirrors USER-FLOW-2's cut without Reapply (nothing needed).
+- DONE 12-21 04:4x: USER-FLOW-2 landed f2325a0e8b (hm1221-userflow2--t1/t2; behaviours.md 'USER-FLOW-2'). Delete its dumps (rt/out, ev/shots,
+  rt/*.log named hm1221-userflow2*, hm1221-remprobe*) by exact list. Cleanup 12-21: scratch 11 -> 4.2 GB.
 - DONE 12-21 02:0x: FILLET-BOX-CLICK queued 355c5fc1 (hm1221-skfillet-boxclick--t1/t2, t1 = t2; psui has rest_ms in ui_script.rs). A corner click marks it pending; Enter (or an empty click)
   fillets + opens the value box (focused, '5 mm' selected); a click with the box open closes it and takes what is lit (corner → pending; line /
   empty → nothing), same at 0/50/150/350 ms rest. Runner 2026-12-21.1: canvas click `rest_ms` + `jump` (ids_before_press / ids_after_down).
