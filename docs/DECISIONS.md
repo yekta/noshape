@@ -505,3 +505,9 @@ psui and skasm both fixed s111 and the run.py env limit on USER-FLOW-3; skasm's 
 - One agent replays each USER-FLOW take and posts the step list (step, area, first diff) in the relay. Others don't build to recount; they read that list.
 - A diff is fixed by its area's owner: sketch steps skasm, UI and look psui, model features core, Boolean/Split/Shell geometry bool.
 - Before fixing a diff, claim it in the relay with its step number; a claimed step is not fixed by anyone else.
+
+## Correction to 818fbda922: folded Shell offsets are trimmed, as live does (lead, 12-21)
+In USER-FLOW-3, live builds a 2.5 mm Shell on the split face (s444-453), through the sweep's 1.487 mm bend. So live trims folded offsets, and 818fbda922's premise was wrong.
+- Trimming a folded offset (the Shell as the solid minus its inward erosion) is required for parity: P1, not P2. Ours builds any thickness live builds, with a valid result, walls at t and the volume checked independently.
+- Where live refuses (USER-FLOW-3's 1.5 mm, s459) and a correct result exists, ours builds it (parity rule); a thickness with no valid result refuses fast with Onshape's error.
+- Order: the 34128ac8/bdf2 regression lands first; then the trimmed offset.
