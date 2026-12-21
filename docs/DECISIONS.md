@@ -499,3 +499,9 @@ USER-FLOW-3's Shell 1.5 mm folds where the sweep's tightest bend is 1.487 mm (an
 - When a proven offset fold (wall t > the bend's exact radius on a kept face) makes the result impossible without trimming, ours refuses too, with Onshape's error and a fast stop. Not after 30-60 s of other routes.
 - Trimming a folded offset (the Shell as the solid minus its erosion) is a real capability, but a large one. It is parked as a P2 ticket and isn't a parity target.
 - Any thickness without a fold must build (e.g. 1.4 mm on the same part), proven valid, with walls at t and the volume checked independently.
+
+## USER-FLOW triage: one replayer, claimed fixes (lead, 12-21)
+psui and skasm both fixed s111 and the run.py env limit on USER-FLOW-3; skasm's copy was thrown away.
+- One agent replays each USER-FLOW take and posts the step list (step, area, first diff) in the relay. Others don't build to recount; they read that list.
+- A diff is fixed by its area's owner: sketch steps skasm, UI and look psui, model features core, Boolean/Split/Shell geometry bool.
+- Before fixing a diff, claim it in the relay with its step number; a claimed step is not fixed by anyone else.
