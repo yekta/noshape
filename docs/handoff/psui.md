@@ -33,7 +33,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-21 05:55 UTC
+## STATE 2026-12-21 05:54 UTC
 Landed: S4 68937849dc (+ assembly feel test fix); psui-s4 removed everywhere. USER-FLOW-1 closed (qa 462/462).
 USER-FLOW-2 t1 replay (uf2a, build psui-dbx release 05:26 = main fff2016908): 85/317, first diff s19. Triage sent
 (lead: send the count again once live2's seed is in):
@@ -52,7 +52,12 @@ label-104/-30, up-left of the arc as fillet_box_at) - but the app PAINTS the box
 shot 18-20), i.e. (+243,+91) off its label, from the Enter on. Live's box left is ~1209..1218 (its margin took the
 click), so live's box is near where we paint ours: our label/fillet_box_at may be what is wrong, and the click reaching
 the viewport says our hitbox is at the label place, not the painted one (paint vs layout mismatch?). Probes running
-05:52: pba clicks (1305,585) inside the painted box, pbb (1062,470) inside the layout box (~/tmp/psui/pba|pbb).
+05:52 (DONE, decisive): a click at (1305,585) inside the PAINTED box closes it (focus none: it reached the viewport); a
+click at (1062,470) at the LAYOUT place keeps it (focus "5 mm"). So the hitbox (layout) is at the label (958..1167 x
+458..505) but GPUI paints the box (+243,+91) away; the 209 px / 13+34 px #ccc rows show it is the GPUI box, not the
+frame's OTF box (sketch.rs ~2855). Next: why paint != layout for the dim box in the app only (cached underlay slice
+mod.rs ~9842 reusing paint from another offset? a deferred/anchored child? Readback viewport mode?). Then compare the
+corrected painted place with live's (box left ~1209..1218 at s20) and decide whether fillet_box_at moves too.
 LEAD RULES: hand off and end the turn at 200k. For big replay triages write a script that prints only a summary
 (e.g. /root/psui-scratch/stepdiff.py, run_dbg.py PAIRDIFF); never read state JSON whole.
 SKFILLET-REACH (relay 00:0x): live lights a line to ~5 px and a corner to ~8 px along its bisector.
