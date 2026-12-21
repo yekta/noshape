@@ -3222,6 +3222,8 @@ void crash_inside_kernel(uint8_t kind)
     fault_inside_unify_keeping();
     fail_op("no fault");
   }
+  else if (kind == 20)
+    fail_op(fault_inside_occt_section());
   else if (kind == 3)
   {
     // A loop that never ends, under a 0.3 s budget (run_budgeted).

@@ -11,6 +11,7 @@
 #include <unordered_map>
 #include <optional>
 #include <thread>
+#include <csignal>
 #include <cstdlib>
 
 #include <BRepAlgoAPI_Common.hxx>
@@ -7395,18 +7396,32 @@ static rust::String occt_sections(uint32_t a_arg, uint32_t a_face, uint32_t b_ar
   return rust::String("");
 }
 
+// A fault raised in the next section on this thread (tests: crash_inside_kernel's kind 20).
+static thread_local bool t_fault_in_occt_section = false;
+
 // The callbacks noshape's Boolean makes (cxx calls them noexcept: an exception out of one terminated the process, the
-// sheet metal louver's tools' fuse, SM-LOUVER-KERNEL-ABORT): one thrown in OCCT is a failed section, so a decline.
+// sheet metal louver's tools' fuse, SM-LOUVER-KERNEL-ABORT): one thrown in OCCT is a failed section, so a decline. One
+// that faults too (IntPatch_WLine::ComputeVertexParameters on a fillet's loft, USER-FLOW-3's asymmetric Fillet 1).
 rust::String brep_occt_sections(uint32_t a_arg, uint32_t a_face, uint32_t b_arg, uint32_t b_face, rust::Slice<const double> ends, BrepSections& out)
 {
-  try
-  {
-    return occt_sections(a_arg, a_face, b_arg, b_face, ends, out);
-  }
-  catch (...)
-  {
+  rust::String why;
+  if (!run_guarded([&] {
+        if (t_fault_in_occt_section)
+        {
+          t_fault_in_occt_section = false;
+          std::raise(SIGSEGV);
+        }
+        why = occt_sections(a_arg, a_face, b_arg, b_face, ends, out);
+      }))
     return rust::String("OCCT's section threw");
-  }
+  return why;
+}
+
+std::string fault_inside_occt_section()
+{
+  BrepSections out;
+  t_fault_in_occt_section = true;
+  return std::string(brep_occt_sections(0, 0, 0, 0, rust::Slice<const double>(), out));
 }
 
 rust::Vec<uint32_t> brep_occt_moved(rust::Slice<const uint32_t> ids, uint32_t a_arg, uint32_t a_face, uint32_t b_arg, uint32_t b_face, rust::Slice<const double> moved)

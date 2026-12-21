@@ -701,6 +701,16 @@ fn a_fault_inside_a_unify_leaves_no_keep_map_behind() {
     assert!(e.contains("fault, keep map restored"), "{e}");
 }
 
+/// A fault inside an OCCT section noshape's Boolean asks for is that section's decline, not a crash of the Boolean
+/// (USER-FLOW-3's asymmetric Fillet 1 faulted in IntPatch_WLine::ComputeVertexParameters on a round's loft tool).
+#[cfg(not(windows))]
+#[test]
+fn a_fault_inside_an_occt_section_is_a_decline() {
+    let e = crash_inside_kernel(20).unwrap_err().to_string();
+    assert!(e.contains("OCCT's section threw"), "{e}");
+    assert!(!e.contains("the kernel crashed"), "{e}");
+}
+
 /// A recovered fault inside a unify keeping edges, then a unify on the same thread: it merges two boxes' coplanar
 /// faces as without the fault (it read the dead frame's keep map: hand-drill's Split 1 faulted).
 #[cfg(not(windows))]
