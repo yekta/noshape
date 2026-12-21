@@ -33,20 +33,23 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NEWER 2026-12-21 (written 2026-12-21 21:18 UTC; wins over STATE below)
-- abaa3a37 LANDED as ebff489e20. QUEUED 0b126668 (psui-uf3): a point plumb/level with the Origin is constrained to the Origin,
-  not to another point lying on it (inference.rs on_origin_rank; sktools-trim s172, both live takes).
-- COMMITTED on top in psui-uf3, NOT queued: Extend's preview ends in a 6 px dot of its blue, the picked end keeps an 11 px
-  yellow disc (alpha 181, guessed from live's blends). Land once rp9's pixels match live2's shots:
-  /root/onshape-research/live/sketch/ext-ahead/ (kept; E1 pointer (1479,491), E2 (1490,378)). Live's preview LINE is ours, 2 px.
-- mx1 (ae125bb build): hovcomb354-a and extend3 = live on every state, trim differed only at s172. Matrix rows its state
-  confirms: S2 (no lit tile), S5 isometric (L1 selected), Extend into empty space. Its S5 normal-view step hovers Front in both.
-  Rows for pixels: Trim colours (0d8ac8c864), Extend picked (887296dcc4). S5 normal band: not covered, still open.
-- rp8 on vibe2: build killed by earlyoom 21:10:47 (rustc 3.6 GB), no shots. rp9 QUEUED (~/tmp/psui/rp9.sh, .wait; -j 3, one
-  retry): trim, extend3, USER-FLOW-4 t1 with a shot per step into ~/tmp/psui/rp9/<scenario>/shots/<step>.png.
-- USER-FLOW-4 look diffs: live's shots kept in /root/psui-scratch/uf4/live. skasm's state list: docs/handoff/skasm.md (69/534);
-  s173-s534 are masked by s162 (skasm's fix, not queued yet): take looks for s1-s172 from rp9, the rest on a build with it.
-- After rp9: one edit of docs/parity/interaction-feel.md for the rows above.
+## NEWER 2026-12-21 (written 2026-12-21 23:22 UTC; wins over STATE below)
+- LANDED: abaa3a37 (ebff489e20), the Origin constraint fix (80aa87a53d; trim replay 223/223), matrix rows (f60247ae6c).
+- IN psui-uf3, NOT queued (2 commits + uncommitted), tests on the Mac (t-par.sh, results /root/psui-scratch/t-par.log):
+  1. Extend's pick: solid band #F2FF80, line faint on it, 11 px disc on the end, 6 px blue dot at the preview's end.
+  2. Extend over a line's end lights the line + disc (uf4 s136; sketch_hover_pick starts from sketch_reach_pick).
+  3. Tangent arc: no snap square before its start (uf4 s36).
+  4. Line's H/V dash is #E2BC2C (sketch/52, uf4); a 3 point arc's stays #FECB33 (sketch-tools-1123). PER TOOL, both measured.
+  5. No pointer dot before the first click with Line, Circle, Corner rect; arcs, conic, spline, text keep it (1123 shots).
+     CenterRect / Point / Polygon / Ellipse unmeasured or from 1123's common rule: left as they were.
+  Then: land, and replay extend3 + uf4 with shots (rp9.sh pattern) to compare 1-5's pixels with live's.
+- USER-FLOW-4 s1-s172: every sketch hover compared (scripts /root/psui-scratch/uf4look.py, uf4all.py, uf4where.py; live shots
+  uf4/live, ours rp9/). Not mine: s80/s93 LEVELPAR (skasm), s164/s167 masked by s162. s67/s89 wait for LINEREACH-DRAW
+  (REQUESTS). s48 = the recorder's move onto the resting pointer, not real. TODO: toolbar and dialog looks; s173+ on a build
+  with skasm's s162 fix.
+- MAC: ONE slot, FIFO (~/noshape-host/slotq); rb.sh waits SILENTLY for it (even `echo`): list the queue before calling a run
+  dead. The sketch UI suite takes ~22 min on 2 threads: split by module as t-par.sh does.
+- vibe2: builds with -j 3 (earlyoom killed rp8's rustc).
 
 ## STATE 2026-12-21 19:45 UTC
 HOSTS NOW: vibex9 down (lead handles psui-uf2 there): app builds + replays on vibe2 through ~/bin/slot, NO timeout on the wait
