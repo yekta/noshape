@@ -857,6 +857,13 @@ impl BoxClick {
 /// Live2 hm1219-boxclick2: ±15 px boxes take the next click, ±30 px ones don't.
 const SMALL_BOX_PX: f64 = 45.0;
 
+#[derive(Clone, Copy, Debug)]
+struct PassedLine {
+    line: EntityId,
+    lit: bool,
+    crossed: bool,
+}
+
 pub struct SketchEditor {
     pub feature: FeatureId,
     pub frame: PlaneFrame,
@@ -899,6 +906,9 @@ pub struct SketchEditor {
     /// The lines the pointer was on as Line started that its first move headed more than [`CAME_FROM_MAX_DEG`] off
     /// ([`InferenceContext::veered_from`]).
     veered_from: Vec<EntityId>,
+    /// The level lines drawn right to left and the plumb ones drawn downwards that the pointer lit, and crossed, since
+    /// Line started ([`Self::parallel_to_passed_line`]).
+    passed_lines: Vec<PassedLine>,
     /// A draw tool started while the pointer rests: nothing is drawn at it until it moves (live shortcuts-sk-1118).
     pointer_rests: bool,
     /// Where the pointer was as a drawing tool started: the point there wakes once the pointer rests on sketch
@@ -2067,6 +2077,7 @@ impl SketchEditor {
             held_vertex: None,
             came_from: Vec::new(),
             veered_from: Vec::new(),
+            passed_lines: Vec::new(),
             inference: None,
             snap_target: std::cell::Cell::new(None),
             draft_solved: false,
@@ -2287,6 +2298,7 @@ impl SketchEditor {
             self.start_woke = None;
             self.came_from.clear();
             self.veered_from.clear();
+            self.passed_lines.clear();
             self.last_move = None;
         }
         // Choosing a drawing tool or Dimension clears the selection (live: L with a line selected deselects it;
@@ -2736,6 +2748,13 @@ impl SketchEditor {
                         *c = AutoConstraint::PerpendicularTo(WOKEN_EDGE);
                     }
                 }
+            }
+        }
+        if let Some((square, w)) = self.parallel_to_passed_line(sk, anchor) {
+            for x in all.iter_mut().filter(|x| x.kind == square && matches!(x.constraints[..], [AutoConstraint::HorizontalLine | AutoConstraint::VerticalLine])) {
+                x.kind = InferenceKind::Parallel;
+                x.entity = Some(w);
+                x.constraints = vec![AutoConstraint::ParallelTo(w)];
             }
         }
         // A circle's radius point takes coincident points only (live/feel/sketch-snaps.json "toolNotes": coincident
@@ -3577,8 +3596,11 @@ impl SketchEditor {
                     self.wake(pt);
                 }
             }
-            let on = data.sketch.pick_on_screen(p, self.world_per_px * 9.0, self.screen_metric().as_ref()).is_some();
-            self.last_move = Some((input_now(), on));
+            let on = data.sketch.pick_on_screen(p, self.world_per_px * 9.0, self.screen_metric().as_ref());
+            self.last_move = Some((input_now(), on.is_some()));
+            if self.tool == Tool::Line && self.clicks.is_empty() && self.chain_end.is_none() {
+                self.note_passed_lines(&data.sketch, last, p, on);
+            }
             // A model edge wakes once rested on (live sketch-gaps 1c), the pointer on it until this move; so does another
             // shown sketch's line (live2 hm1218-parx: crossed on the way, 228 ms lit).
             let seen = self.edge_seen.take();
@@ -4231,6 +4253,48 @@ impl SketchEditor {
             distance: seen(p - foot),
             priority: 2,
         })
+    }
+
+    /// Notes the lines the pointer, moved from `last` to `p`, lights (`on`) or crosses that a Line can be PARALLEL to
+    /// ([`Self::parallel_to_passed_line`]).
+    fn note_passed_lines(&mut self, sk: &Sketch, last: Option<DVec2>, p: DVec2, on: Option<EntityId>) {
+        for e in sk.entities().filter(|e| e.kind() == EntityKind::Line && !e.external && !sk.is_spline_arm(e.id)) {
+            let Some(Curve2::Line { a, b }) = sk.curve(e.id) else { continue };
+            let (d, slack) = (b - a, 1e-9 * (b - a).length());
+            if !((d.y.abs() <= slack && d.x < -slack) || (d.x.abs() <= slack && d.y < -slack)) {
+                continue;
+            }
+            let crossed = last.is_some_and(|l| {
+                let (from, to) = (d.perp_dot(l - a), d.perp_dot(p - a));
+                let at = l + (p - l) * (from / (from - to));
+                (from < 0.0) != (to < 0.0) && (0.0..=1.0).contains(&((at - a).dot(d) / d.length_squared()))
+            });
+            let lit = on == Some(e.id);
+            if !lit && !crossed {
+                continue;
+            }
+            match self.passed_lines.iter_mut().find(|x| x.line == e.id) {
+                Some(x) => (x.lit, x.crossed) = (x.lit || lit, x.crossed || crossed),
+                None => self.passed_lines.push(PassedLine { line: e.id, lit, crossed }),
+            }
+        }
+    }
+
+    /// The line a level (or plumb) first line is PARALLEL to instead of Horizontal (or Vertical): the newest level one
+    /// drawn right to left (plumb one drawn downwards) that the pointer lit and crossed on its way from where Line
+    /// started to the new line's start; not one drawn the other way, walked round or jumped over (live2 levelpar a-f, i,
+    /// aj; userflow4 s81, s94, s455).
+    fn parallel_to_passed_line(&self, sk: &Sketch, anchor: Option<DVec2>) -> Option<(InferenceKind, EntityId)> {
+        let start = anchor.filter(|_| self.tool == Tool::Line && self.chain_end.is_none())?;
+        let along = |level: bool| {
+            let passed = self.passed_lines.iter().filter(|x| x.lit && x.crossed).filter_map(|x| match sk.curve(x.line)? {
+                Curve2::Line { a, b } => Some((x.line, a, b - a)),
+                _ => None,
+            });
+            passed.filter(|(_, a, d)| (d.x.abs() > d.y.abs()) == level && (start - *a).perp_dot(*d).abs() > 1e-9 * d.length()).map(|(l, ..)| l).max()
+        };
+        let level = self.cursor.is_some_and(|p| (p - start).x.abs() > (p - start).y.abs());
+        Some((if level { InferenceKind::Horizontal } else { InferenceKind::Vertical }, along(level)?))
     }
 
     /// With a plumb (or level) model edge woken, a Line's Horizontal (or Vertical) is PERPENDICULAR to it (live
@@ -28080,6 +28144,65 @@ mod tests {
             let i = ed.inference.clone().expect("an inference");
             let want = if perpendicular { (InferenceKind::Perpendicular, vec![AutoConstraint::PerpendicularTo(WOKEN_EDGE)]) } else { (InferenceKind::Vertical, vec![AutoConstraint::VerticalLine]) };
             assert_eq!((i.kind, i.constraints), want, "drawn {drawn}, {inward} mm in");
+        }
+    }
+
+    /// Live2 levelpar (5.6 px/mm, walked in 8 px moves) and hm1221-userflow4 s81: a level line is PARALLEL to a level
+    /// line drawn right to left that the pointer crossed after `l`, a plumb one to a plumb line drawn downwards.
+    /// Otherwise Horizontal or Vertical: the line drawn the other way (b, f), walked round (i) or jumped over (aj).
+    #[test]
+    fn a_level_line_is_parallel_to_a_right_to_left_line_crossed_on_the_way() {
+        let mm = |(x, y): (f64, f64)| v(x * 1e-3, y * 1e-3);
+        let (r2l, down) = (((50.0, 10.0), (20.0, 10.0)), ((10.0, 50.0), (10.0, 20.0)));
+        let flip = |(a, b): ((f64, f64), (f64, f64))| (b, a);
+        let level = [(45.0, -15.0), (65.0, -15.0)];
+        let plumb = [(25.0, 30.0), (25.0, 45.0)];
+        let l2r = |y: f64| ((20.0, y), (50.0, y));
+        // (lines drawn before, the pointer at `l`, the way from there, the new line, jumped, the parallel line)
+        type Case<'a> = (&'a str, Vec<((f64, f64), (f64, f64))>, (f64, f64), Vec<(f64, f64)>, [(f64, f64); 2], bool, Option<usize>);
+        let cases: Vec<Case> = vec![
+            ("a", vec![r2l], (35.0, 30.0), vec![], level, false, Some(0)),
+            ("b", vec![flip(r2l)], (35.0, 30.0), vec![], level, false, None),
+            ("c", vec![r2l], (35.0, 30.0), vec![], [level[1], level[0]], false, Some(0)),
+            ("d", vec![r2l, l2r(20.0)], (35.0, 30.0), vec![], level, false, Some(0)),
+            ("d2", vec![r2l, l2r(0.0)], (35.0, 30.0), vec![], level, false, Some(0)),
+            ("e", vec![down], (-10.0, 35.0), vec![], plumb, false, Some(0)),
+            ("f", vec![flip(down)], (-10.0, 35.0), vec![], plumb, false, None),
+            ("i", vec![r2l], (35.0, 30.0), vec![(70.0, 30.0), (70.0, -15.0)], level, false, None),
+            ("aj", vec![r2l], (35.0, 30.0), vec![], level, true, None),
+            ("userflow4 s81", vec![((55.073, 10.0508), (20.1017, 10.0508))], (30.0, 18.0), vec![], [(45.0, 7.0), (65.0, 7.0)], false, Some(0)),
+            ("userflow4 s94", vec![((55.073, 10.0508), (20.1017, 10.0508))], (65.0, 7.0), vec![], [(2.0, 25.0), (14.0, 25.0)], false, Some(0)),
+            ("userflow4 s455", vec![((52.0, 12.0), (26.0, 12.0)), ((55.0, 15.0), (27.0, 15.0))], (32.7, 20.4), vec![], [(20.0, -30.0), (40.0, -30.0)], false, Some(1)),
+        ];
+        for (case, drawn, at, way, [start, end], jumped, parallel) in cases {
+            let (mut ed, mut d) = editor(Tool::Select);
+            ed.world_per_px = 1e-3 / 5.6;
+            let lines: Vec<EntityId> = drawn.iter().map(|(a, b)| d.sketch.add_line(mm(*a), mm(*b))).collect();
+            for (l, (a, b)) in lines.iter().zip(&drawn) {
+                let held = if a.1 == b.1 { ConstraintKind::Horizontal { a: *l, b: None } } else { ConstraintKind::Vertical { a: *l, b: None } };
+                d.sketch.add_constraint(held).unwrap();
+            }
+            ed.pointer_move(&mut d, mm(at), false, false);
+            ed.set_tool(Tool::Line);
+            let mut from = mm(at);
+            let mut walk = |ed: &mut SketchEditor, d: &mut SketchData, to: DVec2| {
+                let n = if jumped { 1 } else { ((to - from).length() / (8.0 * ed.world_per_px)).ceil() as usize };
+                for k in 1..=n {
+                    ed.pointer_move(d, from.lerp(to, k as f64 / n as f64), false, false);
+                }
+                from = to;
+            };
+            for q in way.iter().chain([&start]) {
+                walk(&mut ed, &mut d, mm(*q));
+            }
+            click(&mut ed, &mut d, mm(start));
+            walk(&mut ed, &mut d, mm(end));
+            let i = ed.inference.clone().expect("an inference");
+            let plain = if start.1 == end.1 { (InferenceKind::Horizontal, AutoConstraint::HorizontalLine) } else { (InferenceKind::Vertical, AutoConstraint::VerticalLine) };
+            let want = parallel.map_or(plain, |k| (InferenceKind::Parallel, AutoConstraint::ParallelTo(lines[k])));
+            assert_eq!((i.kind, i.constraints.clone()), (want.0, vec![want.1]), "{case}: {i:?}");
+            assert_eq!(i.entity, parallel.map(|k| lines[k]), "{case}: the line lit at the end");
+            assert!((i.position - mm(end)).length() < 1e-9, "{case}: ends at the pointer");
         }
     }
 

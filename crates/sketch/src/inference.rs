@@ -249,35 +249,6 @@ fn direction_held(sk: &Sketch, l: EntityId) -> bool {
     false
 }
 
-/// The lines tied to line `l` by Parallel / Perpendicular constraints (a rectangle's sides), `l` included.
-fn square_group(sk: &Sketch, l: EntityId) -> Vec<EntityId> {
-    let mut group = vec![l];
-    let mut i = 0;
-    while let Some(&x) = group.get(i) {
-        i += 1;
-        for c in sk.constraints() {
-            let (ConstraintKind::Parallel { a, b } | ConstraintKind::Perpendicular { a, b }) = c.kind else { continue };
-            let o = if a == x { b } else if b == x { a } else { continue };
-            if !group.contains(&o) {
-                group.push(o);
-            }
-        }
-    }
-    group
-}
-
-/// Whether held line `l` (direction `t`) was drawn after every other held line along it, counting its rectangle
-/// together: a line started on its midpoint is Perpendicular to it only then, else Vertical (live
-/// sketch-line-on-line-mid i-v: a rectangle drawn after the line; sketch-line-from-midpoint: on the rectangle's edge).
-fn newest_of_its_direction(sk: &Sketch, ctx: &InferenceContext, l: EntityId, t: DVec2) -> bool {
-    let group = square_group(sk, l);
-    let newest = group.iter().copied().max().unwrap_or(l);
-    !sk.entities().any(|e| {
-        let Some(Curve2::Line { a, b }) = sk.curve(e.id) else { return false };
-        e.id > newest && !group.contains(&e.id) && !excluded(sk, ctx, e.id) && (b - a).normalize_or_zero().perp_dot(t).abs() <= 1e-9 && direction_held(sk, e.id)
-    })
-}
-
 fn excluded(sk: &Sketch, ctx: &InferenceContext, id: EntityId) -> bool {
     // (A spline's handle arm: no inference to or along it.)
     if ctx.exclude.contains(&id) || sk.entity(id).is_some_and(|e| e.handle_of.is_some()) {
@@ -685,8 +656,10 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                     }
                     let on = 1e-9 * (1.0 + a.length());
                     let mid = (la + lb) * 0.5 - a;
+                    // From its midpoint: Perpendicular, whatever was drawn after it (live2 levelpar gs, hs, userflow4 s69),
+                    // but Vertical with the midpoint plumb over the Origin (live sketch-line-on-line-mid i-v, 0.5 px off).
                     if mid.length() <= on {
-                        return newest_of_its_direction(sk, ctx, w, t);
+                        return !(ctx.origin && off_x(a) <= ra_v);
                     }
                     // From its end (a chain): Vertical (live sketch-line-chain), but Perpendicular from the end of a line drawn
                     // rightward with that end at -x (live2 hm1219-chaincorner a-c, f1, f3, f4; leftward f2 or at +x e1-e4: Vertical).
@@ -1038,11 +1011,12 @@ mod tests {
         assert_eq!(infer(&sk, v(1.51, 1.5), &chain)[0].constraints, vec![AutoConstraint::VerticalLine]);
     }
 
-    /// A held line with a rectangle drawn after it: a line started on its midpoint is Vertical, one started on it off
-    /// the midpoint still Perpendicular; on the newer rectangle's edge midpoint, Perpendicular, a later vertical line
-    /// notwithstanding (live sketch-line-on-line-mid i-v, -iv without the rectangle; -off-midpoint-1mm, -3mm).
+    /// A held line with a rectangle drawn after it: a line started on its midpoint plumb over the Origin is Vertical
+    /// (live sketch-line-on-line-mid i-v), away from it Perpendicular (live2 levelpar gs, hs), as is one started on it
+    /// off the midpoint (-off-midpoint-1mm, -3mm) or on the rectangle's edge midpoint, a later vertical line
+    /// notwithstanding.
     #[test]
-    fn square_to_an_older_held_line_from_its_midpoint_is_vertical() {
+    fn square_to_an_older_held_line_from_its_midpoint_is_vertical_only_over_the_origin() {
         let mut sk = Sketch::new();
         let held = sk.add_line(v(-2.0, 1.0), v(2.0, 1.0));
         sk.add_constraint(ConstraintKind::Horizontal { a: held, b: None }).unwrap();
@@ -1056,7 +1030,9 @@ mod tests {
             let ctx = InferenceContext { tool: SketchTool::Line, anchor: Some(v(x, y)), snap_radius: 0.05, woken: vec![base], ..Default::default() };
             infer(sk, v(x + 0.01, y + 1.5), &ctx).into_iter().next().unwrap()
         };
-        assert_eq!(up(&sk, held, 0.0, 1.0).constraints, vec![AutoConstraint::VerticalLine]);
+        let over_origin = InferenceContext { tool: SketchTool::Line, anchor: Some(v(0.0, 1.0)), snap_radius: 0.05, woken: vec![held], origin: true, ..Default::default() };
+        assert_eq!(infer(&sk, v(0.01, 2.5), &over_origin)[0].constraints, vec![AutoConstraint::VerticalLine]);
+        assert_eq!(up(&sk, held, 0.0, 1.0).constraints, vec![AutoConstraint::PerpendicularTo(held)]);
         assert_eq!(up(&sk, held, -0.3, 1.0).constraints, vec![AutoConstraint::PerpendicularTo(held)]);
         let later = sk.add_line(v(0.0, 1.0), v(0.0, 2.5));
         sk.add_constraint(ConstraintKind::Vertical { a: later, b: None }).unwrap();
