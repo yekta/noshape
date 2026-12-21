@@ -22,13 +22,13 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   (main 5acec892), HOOKPICK first set -> live/sketch/hookpick.json (c400/build.py, anae.py): of two Points in reach after a jump the rightmost
   wins (from above and the upper left only), first lit holds on a walk. PROVISIONAL: skasm holds 9fa78e2311 until hookpick-f is in.
   1. EXT-AHEAD: DONE, psui told, shots in live/sketch/ext-ahead/ (kept), dumps deleted.
-  ON L4, runs by itself: unit l24-pp-c400h (c400/qall2.txt), in this order: LEVELPAR x15, probes, ptczoom-a, -b.
+  ON L4, runs by itself: unit l24-pp-c400i (c400/qall3.txt), in this order: hookpick-i, -j, ptczoom-probe, splplumb-probe, ptczoom-a, -b.
   2. HOOKPICK (live/sketch/hookpick.json): normal view FINAL: neither lit before the jump = rightmost, same x = upper; a lit Point keeps it.
-     Turned 180 deg (take h, c400/genh.py, anah.py): 12/12 swapped. Order by sketch x/y, or the reach box turning? hookpick-i (geni.py) decides,
-     right after LEVELPAR (swap2.sh starts unit l24-pp-c400i: i, probes, ptczoom-a/-b). Then add h + i to hookpick.json, tell lead + skasm.
+     Turned 180 deg (take h, c400/genh.py, anah.py): 12/12 swapped. Order by sketch x/y, or the reach box turning? hookpick-i (geni.py: close pairs,
+     solo Points, reach box in 1 px steps, 180 deg) and -j (genj.py: box at 0 deg, 4 pairs + box at 90 deg) decide. skasm lands sketch x, then sketch y
+     (lead 22:08). Post the reach box in SKETCH axes (+x, -x, +y, -y), add h/i/j to hookpick.json, tell lead + skasm.
      After SPLHANDLE-PLUMB and the flipped check: PTCIRCLE-LEVEL (skasm, REQUESTS 21:19).
-  3. LEVELPAR (skasm, REQUESTS 20:59 text; c402/gen.py, q.txt, 15 takes a..aj) -> live/sketch/levelpar.json: per case the new line's
-     constraints, lit ids at each hover, id -> first line (from the id-ref hovers AFTER the new line). gs/hs (off the Origin) are the real g/h.
+  3. LEVELPAR DONE (live/sketch/levelpar.json; skasm told): PARALLEL only to a crossed line drawn right to left / down; midpoint start PERPENDICULAR.
   4. Probes hm1221-ptczoom-probe, hm1221-splplumb-probe (c401/probe.py, lib.py): camera per 6 wheel steps + exact geometry.
   PTCIRCLE-ZOOM takes hm1221-ptczoom-a (R 36, 102 px), -b (61, 20) (c401/zoom.py;
   Points far apart per group, group undone) -> ptcircle-zoom.json. Then build SPLHANDLE-PLUMB (skasm 20:22) from its probe -> splhandle-plumb.json.
