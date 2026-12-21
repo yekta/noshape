@@ -2759,9 +2759,8 @@ impl SketchEditor {
             best = Some(x.clone());
         }
         let mut held_square = false;
-        if let Some(h) = self.lit_point()
-            && best.as_ref().is_none_or(|b| b.entity != Some(h) || !snap_point(b))
-            && let Some(i) = self.held_square_snap(sk, p, &ctx).filter(not_own_centre)
+        if let Some(i) = self.held_square_snap(sk, p, &ctx).filter(not_own_centre)
+            && best.as_ref().is_none_or(|b| b.entity != i.entity || !snap_point(b))
         {
             best = Some(i);
             held_square = true;
@@ -2938,7 +2937,7 @@ impl SketchEditor {
         if !self.exact_inference
             && !held_square
             && best.as_ref().is_some_and(snap_point)
-            && let Some(x) = self.live_point_pick(p, all.iter().filter(|i| snap_point(i)))
+            && let Some(x) = self.live_point_pick(sk, p, all.iter().filter(|i| snap_point(i)))
         {
             best = Some(x.clone());
         }
@@ -2997,7 +2996,7 @@ impl SketchEditor {
     /// reach of wins, then the rank, then the nearer. A tool's first move has no path, so the rank picks: a centre before
     /// a curve's end before the Origin (c1: an arc's centre 7 px off before a line's end 1 px off; c5: a line's start
     /// before the Origin).
-    fn live_point_pick<'a>(&self, p: DVec2, points: impl Iterator<Item = &'a Inference>) -> Option<&'a Inference> {
+    fn live_point_pick<'a>(&self, sk: &Sketch, p: DVec2, points: impl Iterator<Item = &'a Inference>) -> Option<&'a Inference> {
         let points: Vec<&Inference> = points.collect();
         if points.len() < 2 && self.held_point.is_none() {
             return None;
@@ -3006,7 +3005,18 @@ impl SketchEditor {
             return Some(h);
         }
         let key = |i: &Inference| (self.reach_entry(i.position, p, i.entity == Some(noshape_sketch::ORIGIN)), point_rank(i));
-        points.into_iter().min_by(|x, y| key(x).0.total_cmp(&key(y).0).then(key(x).1.cmp(&key(y).1)).then(x.distance.total_cmp(&y.distance)))
+        let first = points.iter().copied().min_by(|x, y| key(x).0.total_cmp(&key(y).0).then(key(x).1.cmp(&key(y).1)).then(x.distance.total_cmp(&y.distance)))?;
+        // Of several lone Points, the one with the greatest sketch x, then y, also in a turned view, whichever the move
+        // reached first, is nearer or newer (live2 hookpick, 36 of 36 jumps; hm1219-hooksnap s327).
+        let lone = |i: &Inference| i.entity.is_some_and(|e| sk.kind(e) == Some(EntityKind::Point) && sk.users_of_point(e).is_empty());
+        if !lone(first) {
+            return Some(first);
+        }
+        let same = self.world_per_px * 1e-3;
+        points.into_iter().filter(|i| lone(i)).reduce(|x, y| {
+            let by = y.position - x.position;
+            if by.x > same || (by.x > -same && by.y > 0.0) { y } else { x }
+        })
     }
 
     /// How far along the pointer's last move (0 at its start, 1 at the pointer) `q` came into a point's reach: its
@@ -3234,22 +3244,36 @@ impl SketchEditor {
     /// pointer's pixel, a point's reach to the pointer's left (on screen, with a drawing tool; live si451-reach-point: a
     /// point walked out 8 px right of lets go).
     fn held_square_snap(&self, sk: &Sketch, p: DVec2, ctx: &InferenceContext) -> Option<Inference> {
-        let h = self.lit_point()?;
         if self.exact_inference || !self.tool.draws() || self.screen_metric().is_none() {
             return None;
         }
-        let q = if h == noshape_sketch::ORIGIN { DVec2::ZERO } else { sk.point(h)? };
-        let off = self.plane_to_screen(q) - self.pick_pixel_centre(p, None);
-        let left = INFERENCE_PX - noshape_sketch::inference::POINTER_RIGHT_SHORT_PX;
-        if off.abs().max_element() > HELD_POINT_SQUARE_PX || !noshape_sketch::inference::left_within(off, left) {
-            return None;
-        }
-        self.point_inference_at(sk, q, ctx).filter(|i| i.entity == Some(h))
+        self.lit_points(sk).into_iter().find_map(|h| {
+            let q = if h == noshape_sketch::ORIGIN { DVec2::ZERO } else { sk.point(h)? };
+            let off = self.plane_to_screen(q) - self.pick_pixel_centre(p, None);
+            let left = INFERENCE_PX - noshape_sketch::inference::POINTER_RIGHT_SHORT_PX;
+            if off.abs().max_element() > HELD_POINT_SQUARE_PX || !noshape_sketch::inference::left_within(off, left) {
+                return None;
+            }
+            self.point_inference_at(sk, q, ctx).filter(|i| i.entity == Some(h))
+        })
     }
 
     /// The point the inference lit, before the move while the pointer moves.
     fn lit_point(&self) -> Option<EntityId> {
         self.inference.as_ref().filter(|i| snap_point(i)).and_then(|i| i.entity)
+    }
+
+    /// The points the inference lit: the one snapped to, else the lone Points it's level or plumb with (live2 hookpick f, e2 from the
+    /// left and right: the Point the last hover levelled with keeps the pick over one further right).
+    fn lit_points(&self, sk: &Sketch) -> Vec<EntityId> {
+        if let Some(h) = self.lit_point() {
+            return vec![h];
+        }
+        let aligned = |c: &AutoConstraint| match *c {
+            AutoConstraint::HorizontalWith(e) | AutoConstraint::VerticalWith(e) if sk.users_of_point(e).is_empty() => Some(e),
+            _ => None,
+        };
+        self.inference.iter().flat_map(|i| i.constraints.iter().filter_map(aligned)).collect()
     }
 
     /// The point inference at the sketch point `q` itself.
@@ -23744,6 +23768,75 @@ mod tests {
             assert_eq!(lit(&mut ed, &mut d, px(-5.4 + f64::from(k), -6.2 + f64::from(k))), Some(end), "walked, the end held at step {k}");
         }
         assert_eq!(lit(&mut ed, &mut d, px(6.6, 5.8)), Some(centre), "the end out of reach: the centre");
+    }
+
+    /// Live2 hookpick (px from the pointer, y down; 5.6254 px/mm) and hm1219-hooksnap s327: of two lone Points one jump
+    /// brings into reach, from below, left or right, the one with the greatest sketch x is taken, then the greatest y,
+    /// whichever was drawn first or is nearer: in a view turned 180 degrees about its normal the other one on screen
+    /// (take h). One 7.5 px left of the pointer is out of reach.
+    #[test]
+    fn of_two_lone_points_in_reach_the_greatest_sketch_x_then_y_is_taken() {
+        for (loses, wins, case) in [
+            ([2.5, 6.5], [8.5, -3.5], "ab"),
+            ([2.28, 6.54], [8.1, -2.64], "s327"),
+            ([-1.5, -7.5], [8.5, 2.5], "e2"),
+            ([-1.5, 6.5], [8.5, -3.5], "e3"),
+            ([-3.5, -0.5], [7.5, -0.5], "e4"),
+            ([0.5, 3.5], [0.5, -7.5], "tie"),
+            ([3.5, -4.5], [8.5, 5.5], "h1"),
+            ([3.5, -7.5], [4.5, 3.5], "h2"),
+            ([-7.5, -3.5], [2.5, 6.5], "e1"),
+            ([8.5, -3.5], [2.5, 6.5], "turned ab"),
+            ([8.5, 5.5], [3.5, -4.5], "turned h1"),
+            ([0.5, -7.5], [0.5, 3.5], "turned tie"),
+        ] {
+            let turn = if case.starts_with("turned") { -1.0 } else { 1.0 };
+            for wins_first in [true, false] {
+                for from in [[0.0, 45.0], [-45.0, 0.0], [45.0, 0.0]] {
+                    let (mut ed, mut d) = editor(Tool::Line);
+                    ed.screen_map = Some((DVec2::ZERO, v(PX, 0.0) * turn, v(0.0, -PX) * turn));
+                    let at = |o: [f64; 2]| v((300.0 + o[0]) * PX, (300.0 - o[1]) * PX) * turn;
+                    let win = if wins_first {
+                        let w = d.sketch.add_point(at(wins));
+                        d.sketch.add_point(at(loses));
+                        w
+                    } else {
+                        d.sketch.add_point(at(loses));
+                        d.sketch.add_point(at(wins))
+                    };
+                    // (The pointer's pixel point.)
+                    let pointer = |o: [f64; 2]| at([o[0] + 0.5, o[1] - 0.5]);
+                    click(&mut ed, &mut d, pointer([-60.0, -31.0]));
+                    for to in [from, [0.0, 0.0]] {
+                        ed.pointer_move(&mut d, pointer(to), false, false);
+                    }
+                    assert_eq!(ed.inference.as_ref().and_then(|i| i.entity), Some(win), "{case}, winner first {wins_first}, from {from:?}: {:?}", ed.inference);
+                }
+            }
+        }
+    }
+
+    /// Live2 hookpick f and g, e2 (px, 5.6254 px/mm): two Points come into the line end's reach in one jump, the right one
+    /// wins; the left one does when the pointer passed it on the way to the start and the hover before the jump levels
+    /// with it.
+    #[test]
+    fn a_point_lit_by_its_level_before_the_jump_keeps_the_pick() {
+        for (passed, before) in [(true, 1145.0), (true, 1235.0), (false, 1145.0), (false, 1235.0)] {
+            let (mut ed, mut d) = editor(Tool::Line);
+            ed.screen_map = Some((DVec2::ZERO, v(PX, 0.0), v(0.0, -PX)));
+            let at = |x: f64, y: f64| v(x * PX, -y * PX);
+            let left = d.sketch.add_point(at(1188.5, 432.5));
+            let right = d.sketch.add_point(at(1198.5, 442.5));
+            let to = |x: f64, y: f64| at(x + 0.5, y - 0.5);
+            if passed {
+                ed.pointer_move(&mut d, to(1188.0, 433.0), false, false);
+            }
+            click(&mut ed, &mut d, to(1145.0, 423.0));
+            ed.pointer_move(&mut d, to(before, 440.0), false, false);
+            ed.pointer_move(&mut d, to(1190.0, 440.0), false, false);
+            let got = ed.inference.as_ref().and_then(|i| i.entity);
+            assert_eq!(got, Some(if passed { left } else { right }), "passed {passed}, from {before}: {:?}", ed.inference);
+        }
     }
 
     /// Live hm1218-snapprio c5 at fit zoom (0.1778 mm/px) and close zoom (0.0889), live's pointer pixels: a point lit
