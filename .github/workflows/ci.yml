@@ -46,34 +46,58 @@ jobs:
           bad=$(git log --format='%H %B' | grep -iE 'co-authored-by:.*(claude|anthropic)|generated with \[?claude code' || true)
           if [ -n "$bad" ]; then echo "$bad"; echo "::error::AI attribution lines in commit messages"; exit 1; fi
 
+  # A scheduled run tests last-green as it was when the run started: each OS's jobs check out this one commit, never
+  # the tag itself, which the watcher may move mid-run (12-21: Linux and macOS tested different commits).
+  resolve:
+    name: Commit to test
+    runs-on: ubuntu-24.04
+    outputs:
+      sha: ${{ steps.resolve.outputs.sha }}
+    steps:
+      - id: resolve
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SCHEDULED_T1: ${{ github.event.schedule == '17 */3 * * *' }}
+        run: |
+          sha=""
+          if [ "$SCHEDULED_T1" = true ]; then
+            sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/last-green" --jq .sha)
+            [ -n "$sha" ] || { echo "::error::last-green did not resolve"; exit 1; }
+          fi
+          echo "Testing ${sha:-the run's own commit}"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
   # Each OS's chain (ci-os.yml). Scheduled T1 runs test the current last-green (the watcher's newest green main commit).
   linux:
     name: Linux x86_64
+    needs: resolve
     uses: ./.github/workflows/ci-os.yml
     with:
       os: ubuntu-24.04 # validated image; ubuntu-latest moves to 26.04 from 2026-10-19
       exe: noshape
-      ref: ${{ github.event.schedule == '17 */3 * * *' && 'refs/tags/last-green' || '' }}
+      ref: ${{ needs.resolve.outputs.sha }}
       tier: ${{ (github.event.schedule == '0 2 * * 0' || inputs.tier == 't2') && 't2' || 't1' }}
       save-caches: ${{ github.ref == 'refs/heads/main' || inputs.save_caches == true }}
 
   macos:
     name: macOS arm64
+    needs: resolve
     uses: ./.github/workflows/ci-os.yml
     with:
       os: macos-latest
       exe: noshape
-      ref: ${{ github.event.schedule == '17 */3 * * *' && 'refs/tags/last-green' || '' }}
+      ref: ${{ needs.resolve.outputs.sha }}
       tier: ${{ (github.event.schedule == '0 2 * * 0' || inputs.tier == 't2') && 't2' || 't1' }}
       save-caches: ${{ github.ref == 'refs/heads/main' || inputs.save_caches == true }}
 
   windows:
     name: Windows x86_64 (MSVC)
+    needs: resolve
     uses: ./.github/workflows/ci-os.yml
     with:
       os: windows-latest
       exe: noshape.exe
-      ref: ${{ github.event.schedule == '17 */3 * * *' && 'refs/tags/last-green' || '' }}
+      ref: ${{ needs.resolve.outputs.sha }}
       tier: ${{ (github.event.schedule == '0 2 * * 0' || inputs.tier == 't2') && 't2' || 't1' }}
       save-caches: ${{ github.ref == 'refs/heads/main' || inputs.save_caches == true }}
 
