@@ -29,6 +29,8 @@
 #include <BRepLProp_SLProps.hxx>
 #include <BRepLib_FindSurface.hxx>
 #include <BRepTools.hxx>
+#include <fstream>
+#include <iomanip>
 #include <BRepBuilderAPI_MakeEdge.hxx>
 #include <BRep_Tool.hxx>
 #include <Bnd_Box.hxx>
@@ -3017,6 +3019,7 @@ static bool rays_for(const TopoDS_Shape& s)
   }();
   if (off)
     return false;
+  static const bool forced = std::getenv("NOSHAPE_CLASSIFY_RAYS") != nullptr;
   TopoDS_Shape one = s;
   if (one.ShapeType() == TopAbs_COMPOUND && one.NbChildren() == 1)
     one = TopoDS_Iterator(one).Value();
@@ -3025,7 +3028,7 @@ static bool rays_for(const TopoDS_Shape& s)
   int n = 0;
   for (TopExp_Explorer f(one, TopAbs_FACE); f.More() && n < 200; f.Next())
     ++n;
-  return n >= 200;
+  return n >= 200 || forced;
 }
 
 int8_t classify_point(const OcShape& solid, P3 p, double tol)
@@ -3040,6 +3043,23 @@ int8_t classify_point(const OcShape& solid, P3 p, double tol)
     solid.myRays = {t, std::make_shared<RayClassifier>(solid.map(TopAbs_FACE), solid.face_boxes(), t, 100 * t)};
   }
   std::unique_ptr<KernelTimer> lap = std::make_unique<KernelTimer>("classify.rays");
+  struct XDump
+  {
+    const TopoDS_Shape& s;
+    P3 p;
+    std::chrono::steady_clock::time_point t0 = std::chrono::steady_clock::now();
+    ~XDump()
+    {
+      const char* dir = std::getenv("X_CLASSIFY_DUMP");
+      const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+      if (dir == nullptr || ms < 20)
+        return;
+      static int n = 0;
+      const std::string f = std::string(dir) + "/c" + std::to_string(++n);
+      BRepTools::Write(s, (f + ".brep").c_str());
+      std::ofstream(f + ".txt") << std::setprecision(17) << p.x << " " << p.y << " " << p.z << " " << ms << "\n";
+    }
+  } x_dump{solid.shape, p};
   if (solid.myRays.second)
     switch (solid.myRays.second->Perform(to_pnt(p)))
     {

@@ -2324,3 +2324,24 @@ fn a_fuzz_shell_with_a_partly_vanishing_step_ring_builds_directly() {
     assert!(r.is_valid());
     assert!((vol(&r) * 1e9 - 3174.773).abs() < 2e-4 * 3174.773, "{} mm³", vol(&r) * 1e9);
 }
+
+#[test]
+#[ignore]
+fn xclassify_probe() {
+    let dir = std::env::var("X_CD").unwrap();
+    let pts = [
+        (0.0036345023856998926, 0.0015953862655662592, -0.010359344024812389, "c1"),
+        (0.11403261266621728, -0.0061672514765545887, -0.01275810157290513, "c2"),
+        (0.11403426297732266, -0.006165637035899868, -0.01275870888004051, "c2"),
+        (0.11391919465368028, 0.006138821308028659, -0.012990413632031961, "c2"),
+        (0.11392085741140344, 0.0061371923765182598, -0.012991026481080572, "c2"),
+    ];
+    for (x, y, z, c) in pts {
+        let s = noshape_kernel::read_brep(std::path::Path::new(&format!("{dir}/{c}.brep"))).unwrap();
+        for k in 0..2 {
+            let t0 = std::time::Instant::now();
+            let r = s.classify_point(glam::DVec3::new(x, y, z), 1e-7).unwrap();
+            println!("xc {c} {k} {:?} {:.2} ms faces {}", r, t0.elapsed().as_secs_f64() * 1e3, s.faces().len());
+        }
+    }
+}
