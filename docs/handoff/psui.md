@@ -33,33 +33,26 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-21 05:32 UTC
-Landed tonight: 58a784dd96 + 9f3f8ea343 (dialog corner click takes the lit edge; toolbar hover rests as live),
-ea542d9871 (FILLET-BOX-CLICK: box closes, click takes what is lit; ui_script rest_ms), 65f60fb3d1 (Transform handles
-hover blue / held dark blue / others ghost #dee1e3, live2 hm1220-sk3r-xhov).
-QUEUED 76d977a9 (worktree psui-s4, log land-s4b.log): S4 (viewport Drag::Tool no ToolDrag within 50 ms, ToolUp holds
-the hover after a geometry drop) + the assembly feel test's frozen clock ticking through its drag (first queue run
-failed a_long_press_selects_space_clears_and_a_drag_from_empty_space_moves_the_selection; live's
-LEFT_MOUSE_DRAG_TIME_TOLERANCE is the shared viewer's rule, so it covers assemblies too). After it lands: remove psui-s4
-(+ host copies); replay hovcomb354-a with rp3s.sh, compare S4 held-start / released-back.
-Replays 03:2x (main 90dd3d5d19 + S4 + box-click): USER-FLOW-1 220/231 (was 198; first diff s178 Slot dblclick, recheck
-on a build with skasm's view-fit centre 146c374a56). Fillet: 11/13 full match, skfillet-reach 238/238.
-USER-FLOW-1: qa 05:0x on green fff2016908: 462/462, both takes match (closed; s178 gone with skasm's view fit).
-USER-FLOW-2 (live2 queued e9b9a91e, seeds hm1221-userflow2--t1/t2, relay live2-c153-0750.md line 772): replay of t1
-RUNNING on vibex9 since 05:28, tag uf2a (results ~/tmp/psui/uf2a/run.log; seeds copied by hand from live2's worktree
-into ~/agents/psui-dbx/src/tests/ui-parity{,/live}: an rb.sh sync deletes them). psui items: q on a picked line also
-turns Construction on (Escape keeps it, an empty click turns it off); the Hole row is named by its sizes
-("Ø 5 mm ↧ 12 mm | ⌴Ø 9.75 mm ↧ 5 mm"); the Mirror step ticks Reapply (core owns the default path). Triage, report.
-Open: sk28-fillet-four-corners s21 (live: the click falls in the value box's 10 px left margin, box unfocused,
-nothing made; ours: box 1201..1410 x 549..597 at the click (1208,555); the click closes the box and selects line 2).
-Live's box is 8-17 px right of ours there. GPUI tests (psui-dbx, the_dimension_box_covers_the_lines_under_it,
-uncommitted, passes) show the box blocks hover and click there. In the app it does not: NOSHAPE_NAV_TRACE
-(vibex9 ~/tmp/psui/nav-sk28.jsonl, build psui-dbx release 05:26) has the viewport's mouse_move at (1208,555) lighting
-line 2 and its mouse_down there. The box sits in the cached underlay slice mounted after the viewport (mod.rs ~9842).
-Next: is the viewport's drag stuck non-None after s15/s18 (its window capture listener feeds every move, mod
-viewport.rs ~3933), or is the slice's hitbox stale? hm1219-sktools-fillet s203 (27.01 vs 26.35) not looked at.
-Transform shape: live (rest-x-shaft shot) matches our constants (arrow tip ~96 px, square 20..46, rotation at ~108 px
-+-22 px, scale at 45 deg); confirm with our shot on the next build (rp3s hm1220-sk3r-xhov--t1).
+## STATE 2026-12-21 05:55 UTC
+Landed: S4 68937849dc (+ assembly feel test fix); psui-s4 removed everywhere. USER-FLOW-1 closed (qa 462/462).
+USER-FLOW-2 t1 replay (uf2a, build psui-dbx release 05:26 = main fff2016908): 85/317, first diff s19. Triage sent
+(lead: send the count again once live2's seed is in):
+- skasm: s52 Line on x axis HORIZONTAL (ours PERPENDICULAR); s85 fillet R5->R3 live moves the horizontal line (ours the
+  vertical); s100 measure follows.
+- live2 (~06:5x): adds "remembered" hole (Metric Counterbore Drilled 5, cbore 9.75 x 5, Blind 12) + chamfer width 1 mm
+  to the scenario; it cascades ~150 states (row name -> s180 row click -> pattern -> rows).
+- s19 / s221 Sketch tooltip expanded or not: live race (t2 s221 short at the same 2.06 s). Mirror titleState: ruled.
+- MINE (after sk28): a tooltip stays after a click / dropdown pick (s279 "Mirror plane", s282 "Extrude 1 <- Sketch 3",
+  s287 "Right"; live none); s291 Reapply checkbox click: live focus.text "on" (ours null); s306 var cell hover tooltip
+  "25 mm" (ours none); s309 typing "30 mm" in the var table: live autocomplete list (mm, max, min), ours none.
+  Compare: python3 /root/psui-scratch/firstdiff.py <live.json> <ours.json>; files uf2-live-t1/t2.json, uf2a-ours.json.
+sk28 s21 (box position): ours label lookup (probe scenario psui-probe-box: click {"dimension":"5"}) gives window
+(1062,488), as the GPUI probe zz_probe_iso_fillet_box (psui-dbx, uncommitted, panics PROBE line: box local 373.5,322 =
+label-104/-30, up-left of the arc as fillet_box_at) - but the app PAINTS the box at 1201..1409 x 549..595 (#ccc rows,
+shot 18-20), i.e. (+243,+91) off its label, from the Enter on. Live's box left is ~1209..1218 (its margin took the
+click), so live's box is near where we paint ours: our label/fillet_box_at may be what is wrong, and the click reaching
+the viewport says our hitbox is at the label place, not the painted one (paint vs layout mismatch?). Probes running
+05:52: pba clicks (1305,585) inside the painted box, pbb (1062,470) inside the layout box (~/tmp/psui/pba|pbb).
 LEAD RULES: hand off and end the turn at 200k. For big replay triages write a script that prints only a summary
 (e.g. /root/psui-scratch/stepdiff.py, run_dbg.py PAIRDIFF); never read state JSON whole.
 SKFILLET-REACH (relay 00:0x): live lights a line to ~5 px and a corner to ~8 px along its bisector.
@@ -83,8 +76,8 @@ coords); rows.py, fitc.py, stepctx.py <scenario> <live> <ours> <step>. Live DOM 
 Other: ellipse pointer dot after a commit; transform enter-15 after the box. use s70, transform3 s51, chaincorner, wakefirst
 are skasm's. s842 (pointpick) an expected miss.
 
-Open rows: S4 held-start / released-back (after 76d977a9);
+Open rows: S4 held-start / released-back replay (hovcomb354-a rp3s);
 S5 band width (needs a capture). Compare scripts sktcmp.py / hovcmp.py.
 hovcomb-ps s262 a live seed gap. emptyq5 (low): /root/qa-scratch/suites/emptyq5-psui.txt.
-Worktrees (max 3, DECISIONS 949dbaaabf): psui-s4 (queued), psui-dbx (s21 investigation), psui-handoff.
+Worktrees (max 3, DECISIONS 949dbaaabf): psui-dbx (s21 investigation; probe test + box test uncommitted), psui-handoff.
 Then: parx 3-app repro, escdist-t2 s23, hm1218-qprobe, tdel-dt-n1, nout, rr12 rev591 s77.
