@@ -1152,9 +1152,9 @@ pointer-parked base; qa's state scores: sk 1083/1137 (first diff s354), ps 912/9
 | S2 Sketch, a selected dimension's label hovered | nothing changes | nothing changes | = |
 | S2 Sketch, a dimension selected, a line (L2) hovered | L2's hover band (core #E1B698, edges #FFC685), nothing else lit | the band, plus a glyph tile under the pointer lit yellow #FCDA7F | ≠ (psui: the tile in the walk's path) |
 | S3 Dimension tool, after L1 picked: L2, the arc, an endpoint hovered | the candidate's preview dimension (4200–4900 px changed) | alike (4000–4500 px) | = |
-| S4 Sketch, an endpoint pressed and moved 6 px (one move), held | only the endpoint's hover (126 px): nothing moves yet | the geometry already moving (1422 px) | ≠ (psui: first whether the replay's press-to-move time is live's; under 50 ms it is still a click) |
+| S4 Sketch, an endpoint pressed and moved 6 px (one move), held | only the endpoint's hover (126 px): nothing moves yet | nothing moves within the press's first 50 ms (the replay's move comes 0 ms after it; live's 39 ms) | = (fixed psui 81d9556602) |
 | S4 Sketch, the endpoint dragged over L1 / the arc's endpoint / the arc | the dragged lines blue, the target lit | alike (1440–2900 px) | = |
-| S4 Sketch, released back where it started (a 0 px move, then the release) | nothing lit (as before the press) | the endpoint's hover disc lit (140 px) | ≠ (psui) |
+| S4 Sketch, released back where it started (a 0 px move, then the release) | nothing lit (as before the press) | nothing lit till the pointer moves | = (fixed psui 81d9556602) |
 | S5 Normal view, another shown sketch's line hovered | the hover band, one changed row per side (569 px over a 545 px line) | the band two rows wider (1062 px) | ≠ (band width, needs live's band at known offsets) |
 | S5 Isometric, another shown sketch's line hovered (nothing / L1 selected) | its band (1557 px); L1's selection kept | alike (1496 px) | = |
 | S5 Isometric, L1 clicked at its midpoint after resting on Sketch 2's line | L1 selected | nothing selected: L1's Horizontal tile was under the pointer (qa s354) | ≠ (psui: see below) |

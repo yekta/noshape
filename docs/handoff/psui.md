@@ -49,12 +49,17 @@ blocks the spot (was any outline within 15 px). Tests: renderer an_edge_on_plane
 in_the_top_view_rights_trace_wins_over_tops_fill, between_an_offset_planes_edge_and_tops_the_pointer_takes_top; feel 69,
 hover_matrix 274, plane-named 79, snaps, bspline all pass on ymini.
 NEXT: p360 probe result: s43 Right, s222/s308/s356 hover in the graphics (no "Top" tooltip), s309-311 focus none.
+ALSO in rp6 (same ticket): USER-FLOW-2 t1 replay -> ~/tmp/psui/uf2c (lead: its last steps, 311/317 at 09:19; qa's
+uflow-watch idles while vibex9 is down). Then rp7.sh (ticket 2, mx1.wait): hovcomb354-a + sktools trim/extend3 t1 on the
+same binary -> ~/tmp/psui/mx1, for the matrix's open rows: S2 dimsel-line tile, S5 normal band width, S5 iso click (aac3ead6bf
+may fix), Trim band colours, Extend picked / ahead / empty (docs/parity/interaction-feel.md ~1153-1186). S4 rows marked fixed
+(81d9556602).
 HANDED: s286/s326/s387 related rows = core (BodyDisplay.modified_by + per-face list, once the lead queues it; then I wire
 related_features in behaviors.rs ~1790). s109 = live's own expand-edge jitter, left (lead agreed). New->Add, Split Keep tools =
 core; s203 = skasm (request SKFILLET-RADIUS-WHICH-MOVES). Relay notes: live2-c153-0750.md (last sections), psui-1221-1108.md.
 RULE (DECISIONS 828ea13846): one replayer per USER-FLOW take posts the step list; claim before fixing; never rerun a take to
 recount (probes of a prefix in their own scenario dir are fine).
-QUEUE: 1. land 203cd513 + p360 probe (above). 2. related_features once core lands.
+QUEUE: 1. land 203cd513 + p360/uf2c/mx1 results (above). 2. related_features once core lands.
 3. USER-FLOW-4's look (hover, glyph, dialog) once live2 records it; its sketch side is skasm's.
 CONTEXT: summary scripts only (counts, one line per finding), sed <= 25 lines, never grep the transcript; end the turn at 200k.
 TEST FILTERS: GPUI test modules are part_studio::sketch::ui_tests::<name> (feel, hover_matrix, snaps, sketch_hover, list,
