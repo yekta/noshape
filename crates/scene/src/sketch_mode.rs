@@ -4504,16 +4504,17 @@ impl SketchEditor {
                 let Some((q, on)) = self.extend_target(&data.sketch, p) else { return EditOutcome::none() };
                 let end = self.extend_end.take().unwrap_or(EntityId(0));
                 // An end reaching a curve selects that curve alone (live te150-ext-twice s45, sk553-extend-two-click s40: its
-                // length in the status bar); one ending in empty space leaves nothing selected (live hm1219-sktools-extend3
-                // E2, E5, t1 = t2).
-                self.extend_from = None;
+                // length in the status bar), as does the click on another curve the end doesn't reach (live hm1219-sktools-extend
+                // s151, s165, extend2 s144; not extend2 t1 s130); one ending in empty space leaves nothing selected (live
+                // hm1219-sktools-extend3 E2, E5, t1 = t2).
+                let from = self.extend_from.take();
                 if data.sketch.set_point(end, q).is_err() {
                     return EditOutcome::redraw();
                 }
                 if let Some(c) = on {
                     let _ = data.sketch.add_constraint(ConstraintKind::Coincident { a: end, b: c });
                 }
-                self.selection = on.filter(|c| !is_point(&data.sketch, *c)).into_iter().collect();
+                self.selection = on.or(hovered.filter(|c| Some(*c) != from)).filter(|c| !is_point(&data.sketch, *c)).into_iter().collect();
                 data.sketch.solve();
                 prune_exprs(data);
                 EditOutcome::changed()
@@ -19031,6 +19032,24 @@ mod tests {
         assert_eq!(data.sketch.curve(l).unwrap().end_point(), v(0.01, 0.0), "not extended");
         click(&mut ed, &mut data, v(0.008, 0.0));
         assert_eq!((ed.extend_from, ed.selection.clone()), (Some(l), vec![l]));
+    }
+
+    /// Live hm1219-sktools-extend s144-s165 (t1 = t2): the picked line's end goes to the foot of a click on a parallel
+    /// line, which it doesn't reach; that line is selected, and the next pick adds to it. A click in empty space selects
+    /// nothing (extend3 s155, s203).
+    #[test]
+    fn an_extend_click_on_a_curve_out_of_reach_selects_it() {
+        let (mut ed, mut data) = editor(Tool::Extend);
+        let rows: Vec<_> = [0.0050943, 0.0251959, 0.0400656].map(|y| data.sketch.add_line(v(0.0702181, y), v(0.0801313, y))).to_vec();
+        click(&mut ed, &mut data, v(0.078, 0.0050943));
+        assert_eq!(ed.selection, vec![rows[0]]);
+        click(&mut ed, &mut data, v(0.078, 0.0251959));
+        assert!((data.sketch.curve(rows[0]).unwrap().end_point() - v(0.078, 0.0050943)).length() < 1e-9, "to the click's foot");
+        assert_eq!(ed.selection, vec![rows[1]], "the clicked line");
+        click(&mut ed, &mut data, v(0.078, 0.0400656));
+        assert_eq!(ed.selection, vec![rows[1], rows[2]], "the next pick adds to it");
+        click(&mut ed, &mut data, v(0.090, 0.0600));
+        assert_eq!(ed.selection, vec![], "empty space");
     }
 
     #[test]
