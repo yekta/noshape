@@ -1,18 +1,29 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-21 15:18 UTC. Read docs/DECISIONS.md
+Updated 2026-12-21 20:44 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 12-21 18:46 UTC (newest)
-- NEXT: USER-FLOW-4 first when live2 lands it. USER-FLOW triage (DECISIONS 828ea13846): one replayer posts the step
-  list in lead-scratch/relay/live2-c153-0750.md; claim a step there before fixing it. core replays USER-FLOW-3 t1;
-  take its sketch steps from that list.
-- QUEUED 960df8d16f (s203, from worktree skasm-mac, branch agent/skasm-filr): solver.rs dimension_edit_options Radius
-  branch: the arc's end on the leftmost line stays (the other end if that line is level and dimensioned), light = all
-  but the kept point. T1 tools::fillet_radius_change_moves_live_s_rectangle_lines: 13/17 hm1221-filrmoves runs whole;
-  none/h BL, w TR, w BR only the centre (live slides one more line: listed, not fitted). sketch 246 + psui 1344 ok (ymini2).
+### STATE 12-21 20:44 UTC (newest)
+- QUEUED 512b35e0 (s203 again, worktree skasm-mac). 960df8d1 failed at 17:59 on scene's
+  a_fillet_using_a_whole_leg_types_smaller (an open L, legs trimmed to 0.001 mm). Fix: a leg whose far end joins nothing
+  keeps that end, and the corner point on both lines stays. T1s fillet_radius_change_moves_live_s_rectangle_lines (13/17
+  runs whole; none/h BL, w TR, w BR only the centre) and fillet_radius_change_keeps_an_open_corner. scene 575, sketch
+  247 + 64, psui 1344 ok (ymini2).
+- ON TOP of it in skasm-mac, committed, NOT queued (land.sh when 512b35e0 has landed and psui's tests pass, log local
+  ~/tmp/skasm/ext-psui.log): Extend's second click on a curve the end doesn't reach selects that curve (extend s151,
+  s165, extend2 s144, both takes). extend2 s130 varies between live's takes (t1 none, t2 the line): listed. scene 576 ok.
+- RUNNING rp173 on vibe2 since 20:36: hm1221-userflow4--t1 on green 7cc0ab61c (log ~/tmp/skasm/rp173.log ends in RP173,
+  results ~/tmp/skasm/rp173/). I'm the USER-FLOW-4 replayer: post step, area, first diff in
+  lead-scratch/relay/live2-c153-0750.md; psui takes the look diffs, I take the sketch steps (claim each first).
+- rp171 done: extend s151 and extend2 s144 = the fix above; splhandle s103: our end handle snaps plumb (VERTICAL) about
+  6 px off, live doesn't. Live's one snapped seed was ~1.9 px off. Asked: SPLHANDLE-PLUMB. Don't fit before it.
+- Asked of live2, in order: HOOKPICK (hookpick.json), PTCIRCLE-ZOOM (ptcircle-zoom.json), SPLHANDLE-PLUMB
+  (splhandle-plumb.json), all in live/sketch/, none in yet.
+- s120/s126 (0.13 / 0.29 mm): not the click. The pixel is live's and the origin agrees to ~0.1 px (bounded from 45
+  sketch_point targets). The foot on the true circle is what misses. An 18-chord polygon from 0 deg fits both to 0.055 mm
+  and boxclick s148, but that is 3 Points and PTCIRCLE-SWEEP fits the true circle: a guess until PTCIRCLE-ZOOM.
 - NEXT hooksnap (lead 17:4x: the user's "snapping glitches, a point I can't select"; find the first differing frame,
   name the cause, fix). rp172 (green 7cc0ab61c, vibe2): t1 571/668, t2 573/668, first diff s327 in both. Results copied
   to local ~/tmp/skasm/rp172/. Findings:
@@ -25,11 +36,7 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   - Cause: priority between two Points inside the square. Candidates: the newest wins; a stacked Point is skipped;
     something tied to the lit arc. HOOKPICK (REQUESTS 18:45, synthetic) settles it; then fix the ranking in
     inference.rs and add a T1.
-  - Also: our s120 Point lands 0.13 mm off live (0.47 px at 0.275 mm/px) and s126's 0.29 mm off, both inside the
-    compare tolerance. PTCIRCLE says live = the foot of the pixel centre: check our pointer pixel offset at those clicks.
 - rp170: all 10 match on green (zreach fit/in/out start-out t1+t2, intersectface t1/t2, 2, 3): those items are closed.
-- rp171 (extend, extend2, splhandle t1+t2) is queued on vibe2: log ~/tmp/skasm/rp171.log, results ~/tmp/skasm/rp171/.
-  Then USER-FLOW-4 when it lands.
 - Four fillet runs live slides one more line (none/h BL, w TR, w BR): keep listed until a capture explains them.
 - PTCIRCLE-SWEEP answered: model 1 (foot of the pixel centre on the true circle) = ours. hooksnap s120 (0.47 px) and
   boxclick s148 (0.88 px) stay unexplained (list, don't fit); live's a30 next to an arc's start missed 0.093 mm too.
