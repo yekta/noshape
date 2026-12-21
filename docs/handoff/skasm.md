@@ -18,6 +18,11 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   still to run): (1) s327: inference.rs takes the rightmost of the lone Points in reach (HOOKPICK; the lit one already
   holds on a walk, held_square_snap), T1 the_rightmost_of_two_lone_points_in_reach_is_taken; (2) USER-FLOW-4 s162:
   Offset's pick on a point also counts the curves it's Coincident with, T1 an_offset_pick_on_a_t_joint_takes_the_nearer_curve.
+- HOLD (live2 20:58): don't queue the s327 rule before live2's second HOOKPICK take (equal x with the lower one newer; jumps
+  from below, left, right). It shares commit 9fa78e2311 with the s162 fix: split them if s162 should land first. s327
+  measured in both live takes (origin from 245 targets): P1 (+2.28,+6.54), P2 (+8.10,-2.64) px from the pointer, both
+  came into reach in the one jump s321-s322, P2 lit and taken. Confirmed as the cause only when the hooksnap replay passes.
+  Live sometimes starts a walk with a point ~20 px off lit (ab bR, ba bR, ba aL, dbR; not repeatable): don't fit it.
 - HOOKPICK leftovers, listed: equal x (upper or newer? HOOKPICK-TIE asked, ours the nearer); a rim Point lit at dx -5.86
   (6.36 px from the pixel's centre, ours lets go at 6); a Point 8.7 px below the pixel's centre not lit (ours reaches 9).
 - rp173 done (results local ~/tmp/skasm/rp173/): hm1221-userflow4--t1 69/534 on green 7cc0ab61c, list posted in the relay
