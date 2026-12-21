@@ -7803,12 +7803,13 @@ impl PartStudioView {
             for c in CONSTRAINT_TOOLS {
                 let tool = Tool::Constraint(*c);
                 // Live 2270: no constraint is dimmed for any selection; one that can't take it refuses with a message.
-                bar = bar.child(crate::ui::with_tool_tooltip(
+                let button = crate::ui::with_tool_tooltip(
                     SharedString::from(format!("skt-{tool:?}")),
                     tool.label(),
                     search_lit(crate::ui::tool_button(SharedString::from(format!("sk-{tool:?}")), tool.icon(), active == tool, cx), found_tool == Some(tool), format!("{tool:?}"))
                         .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.activate_tool(tool, window, cx))),
-                ));
+                );
+                bar = bar.child(crate::ui_script::wrap(button.into_any_element(), move || format!("tool:{}", tool.label().split(" (").next().unwrap_or(""))));
             }
         }
         // Onshape has no "Finish" button in the toolbar: the sketch dialog's
