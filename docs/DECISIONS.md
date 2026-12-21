@@ -516,3 +516,8 @@ In USER-FLOW-3, live builds a 2.5 mm Shell on the split face (s444-453), through
 - Main's watcher runs on vibe2, light: T0 only, nice 19, 4 jobs, behind the land queue (which tests each change's crates, clippy and T0). T1 runs on all 3 OSes in CI every 3 hours on last-green. vibe2 has no GitHub credentials: the watcher's pushes (last-green, AGENT_API regen, single-culprit revert) go through land-relay.sh watch on the lead's machine.
 - vibe2 is the only Linux build host. Heavy runs (gates, replays, suites, compat) go through its one slot, the land queue first; replay only the steps being fixed. Crate tests and timing stay on the Macs (ymini for psui, ymini2 for core/skasm/bool builds), within their slots.
 - qa's uflow-watch runs once per release candidate, not on every green.
+
+## Onshape REST calls: batch, and stop at the first refusal (lead, 12-21)
+live2 sent /featurescript one call per edge and retried after a 503; the account was blocked on that endpoint for about 24 h (until about 12-22 21:10 UTC).
+- One script per question that reads every edge or face it needs, not one call per entity. Say in the relay how many calls a job needs when it is more than about 20.
+- On the first 429 or 503: stop, note any Retry-After, report it. No retry loop, and no moving the same calls to the second account (it is for release captures only).
