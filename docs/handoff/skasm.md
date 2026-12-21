@@ -5,30 +5,25 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 
 ## NOW
 
-### STATE 12-21 03:40 UTC (newest)
-- SNAPK2 + pixel-centre vertex reach + VIEW-FIT-CENTRE LANDED (649b5c4f). skasm-chain / skasm-green removed (local,
-  vibex9, vibe2). qa's USER-FLOW-1 396/462 was on 045ec804ae (before it): asked qa to rerun on the first green after.
-- s1822 (OPEN, after PTCIRC): snapprioF s1822, a Line jump-in to 1.8 px from the Origin (block corner there) and
-  4.7 px from a line's end (1.0666, 1.1555) walked out to (-4,4) px: live starts on the line end, ours on the Origin,
-  green too. Against "a line end before the Origin". rp160 (vibex9 ~/tmp/skasm/rp160.sh, now cd's to
-  ~/agents/skasm-ptref/src; green binary ~/agents/skasm-keep/noshape-base on snapprioF/C) timed out in the slot
-  queue behind T2 without running: requeue (timeout 9000) to confirm s1822 and snapprioC s86 (undo.redo, likely the
-  cut) are on green.
-- PTCIRC-REFS (in progress, worktree skasm-ptref, WIP uncommitted; its base is the pre-rebase chain: rebase onto
-  origin/main first, the 3 chain commits drop as already applied). live2 hm1221-ptcircref2 (commit 32e169d03e,
-  copies /root/skasm-scratch/ptref; bin/ptrefs.py partners, bin/ptlit.py lit ids): live2's lit mapping was off by
-  one; remapped, the lit point IS the partner at all 36 clicks. Green ties 4 H/V (origin only), live 27.
-  WIP: SketchEditor.tool_points (points the Point tool placed off other points, uncapped, cleared in set_tool)
-  chained into the inference ctx woken; a point placed onto a point (CoincidentPoint auto) drops that point from
-  tool_points and woken (hooksnap s126). Sweep with it (scratch test zz_ptcirc_sweep_dump, live click pixels,
-  1 jump per click) matches live at 0,10,30-70,90,110-150,170,200-260,280,300-320. Differs:
-  20 / 80: V10 / H70 with the circle lands ON that point (circle x alignment line ~17 px off; live COIN only) and
-  100 then misses H80 (80 sits on 70); 180: ours H0+COIN, live H0+V170 (no COIN); 270: ours V90+COIN, live
-  H260+V90; 340: ours H200+COIN, live H200+V332 -> two-snap (AlignBoth) should beat level+curve here.
-  Expected/unexplained (lead: fit only if they fall out): 190 V170 vs live V180 (tie), 290 H250 vs H280, 330 V30
-  vs V20, 350 V10 vs V340.
-  Scene lib: 569/1, points_aligned_with_the_origin_add_no_origin_point (sketch_mode.rs ~18851) FAILS: look first.
-  Delete scratch tests zz_ptcirc_sweep_dump / zz_s1822 before commit; turn the sweep into a T1 of the fitted clicks.
+### STATE 12-21 06:58 UTC (newest)
+- QUEUED ef2639c8 from worktree skasm-ptref (3 commits): PTCIRC (Point tool: placed points are wake candidates,
+  tool_points; origin_woken tie; two alignments within INFERENCE_PX*0.5 beat one on a curve; a crossing on its own
+  partner is skipped; T1 the_point_tool_aligns_with_the_points_it_placed, 30/36 live clicks), s52 (a line started on
+  the Origin is Horizontal across a vertical through it, inference.rs square_near), s85 (solver.rs
+  dimension_edit_options: a fillet's new radius moves the line coming INTO the corner, the one going out stays; both
+  coming in (corner rectangle) -> the arc start's). When it lands: remove skasm-ptref locally + vibex9
+  ~/agents/skasm-ptref and ~/agents/skasm-keep/noshape-pt.
+- PTCIRC unexplained (lead: list, don't fit): 190 V170 vs live V180 (tie), 280 ours adds V80 at 0.02 px, 290 H250 vs
+  H280, 330 V30 vs V20 (live point landed at 332 deg, AlignBoth off the circle), 340 follows 330, 350 V10 vs V340.
+- USER-FLOW-2 replay on ef2639c8's build (rp163, vibex9 ~/tmp/skasm/rp163.sh): t1 = t2 = 299/317 (psui had 221);
+  s52/s85/s100/s205 match. Left, not sketch (reported to lead): s19 tooltip long text, .features related x11,
+  Mirror 1 error in live s287-290 (ours ok), s68 hover tool:Horizontal not shown.
+- sktools2-point t1 s153: pre-existing (same on green, rp162): a click at (68,0) on a circle's rightmost point, level
+  with points at y=0: live HORIZONTAL only, ours HORIZONTAL + COINCIDENT.
+- s1822 (NEXT): snapprioF s1822, a Line jump-in 1.8 px from the Origin (block corner there) and 4.7 px from a line's
+  end (1.0666, 1.1555) walked out to (-4,4) px: live starts on the line end, ours on the Origin. Against "a line end
+  before the Origin" (lead: take it, confirm with rp160). rp160 on green (01:39 build) ran: snapprioF 447/454 first
+  diff s574 (fixed by SNAPK2), snapprioC 388/437 s86 undo.redo; geometry diverged before s1822, so it can't confirm.
 - use s70 -> psui (relayed). hooksnap s327 starts at s120 (Point on the slot arc, ours = foot of the pixel centre,
   0.47 px off live). Seeds (~/tmp/skasm/ptcurve.py, chordfit.py locally): pixel-centre foot fits 4/6 within 0.06 px,
   misses boxclick s148 0.88 / hooksnap s120 0.47; an 18-chord polygon from angle 0 fits all 6 within 0.19 px. One
