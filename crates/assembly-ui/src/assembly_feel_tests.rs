@@ -987,6 +987,9 @@ fn a_long_press_selects_space_clears_and_a_drag_from_empty_space_moves_the_selec
     settle(cx, window, &view);
     let (part1, part2) = (centre(cx, "Part 1 <1>"), centre(cx, "Part 2 <1>"));
     let empty = DVec2::new(30.0, 30.0);
+    // (This test's clock stands still: the press is held past live's 50 ms before it moves, LEFT_MOUSE_DRAG_TIME_TOLERANCE.)
+    let c = clock.clone();
+    cx.update(|cx| view.update(cx, |v, cx| v.viewport.update(cx, |vp, _| vp.set_clock(move || { c.set(c.get() + std::time::Duration::from_millis(20)); c.get() }))));
     drag(cx, window, &view, empty, empty + DVec2::new(60.0, 40.0));
     wait_until(cx, window, &view, |v, _| v.drag.is_none());
     let moved = centre(cx, "Part 2 <1>") - part2;
