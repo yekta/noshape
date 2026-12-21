@@ -651,7 +651,11 @@ impl Render for PlacedTooltip {
             self.text = text;
             self.width.set(None);
         }
-        if (!crate::os_menu::is_open(cx) || self.expanded.is_some()) && !self.pressed.get() {
+        let pressed = self.pressed.get() || pressed_tip_is(&self.text);
+        if !pressed {
+            note_drawn_tip(&self.text);
+        }
+        if (!crate::os_menu::is_open(cx) || self.expanded.is_some()) && !pressed {
             match self.expanded.as_ref().filter(|(_, shown)| *shown) {
                 Some((extra, _)) => crate::ui_script::note_tooltip(&format!("{} {extra}", self.text)),
                 None if self.recorded => crate::ui_script::note_tooltip(&self.text),
@@ -721,7 +725,7 @@ impl Render for PlacedTooltip {
             Some((fade, from)) => content.with_animation("tooltip-fade", Animation::new(fade), move |c, t| c.opacity(from + (1. - from) * t)).into_any_element(),
             None => content.into_any_element(),
         };
-        div().when(!crate::os_menu::is_open(cx) && !self.pressed.get(), |d| d.child(anchored().position(at).snap_to_window().child(content)))
+        div().when(!crate::os_menu::is_open(cx) && !pressed, |d| d.child(anchored().position(at).snap_to_window().child(content)))
     }
 }
 
@@ -730,31 +734,31 @@ impl Render for PlacedTooltip {
 /// button opening its panel) and shows again only after the pointer has left
 /// it (qa4 F22).
 pub fn with_tip(el: Stateful<Div>, text: impl Into<SharedString>, side: TipSide) -> Stateful<Div> {
-    tip_with(el, text.into(), side, false, Pixels::ZERO, false)
+    tip_with(el, text.into(), side, false, Pixels::ZERO, OnPress::Hide)
 }
 
 /// [`with_tip`] whose tooltip stays when the element is clicked (live vsm-1: a Variable Studio value's chip over its
 /// column header).
 pub fn with_tip_kept_on_click(el: Stateful<Div>, text: impl Into<SharedString>, side: TipSide) -> Stateful<Div> {
-    tip_with(el, text.into(), side, false, Pixels::ZERO, true)
+    tip_with(el, text.into(), side, false, Pixels::ZERO, OnPress::Keep)
 }
 
 /// [`with_tip`] whose text holds a user's name (never translated): the documents page's "Click to open <name>." above a
 /// name (live docs-page-gaps-1122).
 pub fn with_user_tip(el: Stateful<Div>, text: impl Into<SharedString>, side: TipSide) -> Stateful<Div> {
-    tip_with(el, text.into(), side, true, Pixels::ZERO, false)
+    tip_with(el, text.into(), side, true, Pixels::ZERO, OnPress::Hide)
 }
 
 /// A dialog field's tooltip right of the dialog, beside the field (live errors-1123: a selection box `inset` in from
 /// the dialog's right edge).
 pub fn with_dialog_field_tooltip(el: Stateful<Div>, text: impl Into<SharedString>, inset: Pixels) -> Stateful<Div> {
-    tip_with(el, text.into(), TipSide::Right, false, inset, false)
+    tip_with(el, text.into(), TipSide::Right, false, inset, OnPress::Hide)
 }
 
 /// [`with_dialog_field_tooltip`] for an input's own hover text (an invalid value's range): live's is the input's
 /// native title, which its recorder never reads (live hl52-errors s10, ch53-errors s28).
 pub fn with_dialog_input_tooltip(el: Stateful<Div>, text: impl Into<SharedString>, inset: Pixels) -> Stateful<Div> {
-    tip_with_noted(el, text.into(), TipSide::Right, false, inset, false, false)
+    tip_with_noted(el, text.into(), TipSide::Right, false, inset, OnPress::Hide, false)
 }
 
 /// A feature dialog's red title's tooltip, fixed where live puts it whatever the pointer does (live
@@ -775,36 +779,85 @@ pub fn with_dialog_title_tooltip(el: Stateful<Div>, text: impl Into<SharedString
 /// A list row's tooltip, beside the row (live part-studio/16, 95), showing
 /// its stored name (user text, never translated).
 pub fn with_user_side_tooltip(row: Stateful<Div>, text: impl Into<SharedString>) -> Stateful<Div> {
-    tip_with(row, text.into(), TipSide::Right, true, Pixels::ZERO, false)
+    tip_with(row, text.into(), TipSide::Right, true, Pixels::ZERO, OnPress::Hide)
 }
 
 /// [`with_user_side_tooltip`] for a list row drawn [`LIST_ROW_INSET`] short of the list's right edge: the tooltip
-/// beside the list, as a feature row's (live list-1119: the Parts row's). A click on the row, even before its tooltip
-/// shows, leaves it to show by the still pointer (qa wf23 17 s11: "Part 1" clicked into Boolean's field).
+/// beside the list, as a feature row's (live list-1119: the Parts row's). A click on the row before its tooltip shows
+/// leaves it to show by the still pointer (qa wf23 17 s11: "Part 1" clicked into Boolean's field); one while it shows
+/// hides it (live, all 53 such clicks: hm1221-userflow2 s282 "Extrude 1" into Mirror's field, ms416 s2).
 pub fn with_list_row_tooltip(row: Stateful<Div>, text: impl Into<SharedString>) -> Stateful<Div> {
-    tip_with(row, text.into(), TipSide::Right, true, LIST_ROW_INSET, true).tooltip_after_press()
+    tip_with(row, text.into(), TipSide::Right, true, LIST_ROW_INSET, OnPress::ShowLater).tooltip_after_press()
 }
 
 /// How far the default geometry, Parts and curve rows stop short of the list's right edge.
 pub const LIST_ROW_INSET: Pixels = px(5.);
 
-fn tip_with(el: Stateful<Div>, text: SharedString, side: TipSide, user: bool, reach: Pixels, stays: bool) -> Stateful<Div> {
-    tip_with_noted(el, text, side, user, reach, stays, true)
+thread_local! {
+    /// The [`OnPress::ShowLater`] tooltips by text: the one drawn last, and the one pressed while drawn (hidden until the
+    /// pointer leaves its element). By text, as a list row's tooltip view outlives the row's re-renders.
+    static TIP_DRAWN: std::cell::RefCell<Option<SharedString>> = const { std::cell::RefCell::new(None) };
+    static TIP_PRESSED: std::cell::RefCell<Option<SharedString>> = const { std::cell::RefCell::new(None) };
 }
 
-fn tip_with_noted(el: Stateful<Div>, text: SharedString, side: TipSide, user: bool, reach: Pixels, stays: bool, recorded: bool) -> Stateful<Div> {
+fn note_drawn_tip(text: &SharedString) {
+    TIP_DRAWN.with(|t| *t.borrow_mut() = Some(text.clone()));
+}
+
+fn drawn_tip_is(text: &SharedString) -> bool {
+    TIP_DRAWN.with(|t| t.borrow().as_ref() == Some(text))
+}
+
+fn press_tip(text: &SharedString) {
+    TIP_PRESSED.with(|t| *t.borrow_mut() = Some(text.clone()));
+}
+
+fn pressed_tip_is(text: &SharedString) -> bool {
+    TIP_PRESSED.with(|t| t.borrow().as_ref() == Some(text))
+}
+
+/// The pointer is off `text`'s element: a press there no longer hides it, nor was it drawn for this visit.
+fn left_tip(text: &SharedString) {
+    for slot in [&TIP_DRAWN, &TIP_PRESSED] {
+        slot.with(|t| {
+            let mut t = t.borrow_mut();
+            if t.as_ref() == Some(text) {
+                *t = None;
+            }
+        });
+    }
+}
+
+/// What a press on a tooltip's element does to it.
+#[derive(Clone, Copy, PartialEq)]
+enum OnPress {
+    Hide,
+    Keep,
+    /// Hides a shown one; one not shown yet still shows.
+    ShowLater,
+}
+
+fn tip_with(el: Stateful<Div>, text: SharedString, side: TipSide, user: bool, reach: Pixels, press: OnPress) -> Stateful<Div> {
+    tip_with_noted(el, text, side, user, reach, press, true)
+}
+
+fn tip_with_noted(el: Stateful<Div>, text: SharedString, side: TipSide, user: bool, reach: Pixels, press: OnPress, recorded: bool) -> Stateful<Div> {
     // The parity suite clicks a button by its tooltip.
     let el = crate::ui_script::mark(el, || format!("button:{text}"));
     let anchor: std::rc::Rc<std::cell::Cell<Bounds<Pixels>>> = Default::default();
     let pressed: std::rc::Rc<std::cell::Cell<bool>> = Default::default();
     let (a2, p2, p3) = (anchor.clone(), pressed.clone(), pressed.clone());
+    let (t2, t3) = (text.clone(), text.clone());
     el.relative()
         .child(
             canvas(
                 move |b, window, _| {
                     a2.set(b);
-                    if p2.get() && !b.contains(&window.mouse_position()) {
+                    if !b.contains(&window.mouse_position()) {
                         p2.set(false);
+                        if press == OnPress::ShowLater {
+                            left_tip(&t2);
+                        }
                     }
                 },
                 |_, _, _, _| {},
@@ -815,8 +868,16 @@ fn tip_with_noted(el: Stateful<Div>, text: SharedString, side: TipSide, user: bo
             .bottom_0()
             .right(-reach),
         )
-        .on_any_mouse_down(move |_, _, _| p3.set(!stays))
-        .when(stays, |d| d.tooltip_stays_on_click())
+        .when(press != OnPress::ShowLater, |d| d.on_any_mouse_down(move |_, _, _| p3.set(press == OnPress::Hide)))
+        // (Captured: a row's own press handling stops the event before it would bubble here.)
+        .when(press == OnPress::ShowLater, |d| {
+            d.capture_any_mouse_down(move |_, _, _| {
+                if drawn_tip_is(&t3) {
+                    press_tip(&t3);
+                }
+            })
+        })
+        .when(press != OnPress::Hide, |d| d.tooltip_stays_on_click())
         .tooltip(move |_, cx| {
             let (text, anchor, pressed) = (text.clone(), anchor.get(), pressed.clone());
             cx.new(|_| PlacedTooltip { text, side, anchor, width: Default::default(), pressed, expanded: None, user, fade: Some((TOOLTIP_FADE_IN, 0.)), upright: false, recorded, live: None }).into()

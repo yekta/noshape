@@ -86,6 +86,8 @@ fn used_variables(f: &Feature) -> BTreeSet<String> {
                 }
             }
             ParamValue::Array(items) => items.iter().flat_map(|i| i.0.values()).for_each(|x| walk(x, out)),
+            // A sketch's dimensions (live hm1221-userflow2 s306: #depth's cell lights Sketch 1, a dimension "#depth").
+            ParamValue::Sketch(sk) => sk.dimension_exprs.values().filter_map(|e| e.parse().ok()).for_each(|x| out.extend(x.variables())),
             _ => {}
         }
     }
@@ -1441,6 +1443,12 @@ mod tests {
         // Quoted = exact: `"d"` matches `#d` only.
         assert_eq!(filter_features(&ps, &d, ":variable \"d\"").unwrap(), [FeatureId(1002), FeatureId(1003)].into_iter().collect());
         assert!(filter_features(&ps, &d, ":variable \"dd\"").unwrap().is_empty());
+        // A sketch dimension using it counts (live hm1221-userflow2 s306).
+        let mut sk = crate::sketch_feature::SketchData::default();
+        sk.dimension_exprs.insert(7, noshape_units::ExprValue::new("#d * 2"));
+        let mut ps2 = ps.clone();
+        ps2.features[0].params.set("sketch", ParamValue::Sketch(std::sync::Arc::new(sk)));
+        assert_eq!(filter_features(&ps2, &d, ":variable \"d\"").unwrap(), [FeatureId(1001), FeatureId(1002), FeatureId(1003)].into_iter().collect());
         assert_eq!(filter_features(&ps, &d, "\"Variable 1\"").unwrap(), [FeatureId(1002)].into_iter().collect());
         assert!(filter_features(&ps, &d, ":errors").unwrap().is_empty());
         // Live 10-27: ":" alone matches nothing, ":type" / ":part" without

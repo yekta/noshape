@@ -4578,3 +4578,59 @@ fn undo_leaves_a_refused_negative_pattern_distance(cx: &mut TestAppContext) {
         assert_eq!(cx.update(|cx| view.read(cx).draft_history_state()), (false, false), "{key}: nothing to undo or redo");
     }
 }
+
+/// Live hm1221-userflow2 s279-s287 (both takes): Feature mirror picked from Mirror type's list leaves no tooltip by the
+/// still pointer, though Mirror plane's field now lies under it; a feature row clicked while its tooltip shows hides it.
+#[gpui::test]
+fn a_pick_or_a_row_click_leaves_no_tooltip(cx: &mut TestAppContext) {
+    let (window, view) = block(cx, "dlg-mirror-tips");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("mirror", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let bounds = |cx: &mut TestAppContext, sel: &str| {
+        draw(cx, window);
+        gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(Box::leak(sel.to_string().into_boxed_str()))
+    };
+    let move_to = |cx: &mut TestAppContext, at: gpui_kit::Point<gpui_kit::Pixels>| {
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_event(gpui_kit::MouseMoveEvent { position: at, pressed_button: None, modifiers: Modifiers::default() });
+    };
+    let press = |cx: &mut TestAppContext, at: gpui_kit::Point<gpui_kit::Pixels>| {
+        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+        vcx.simulate_event(gpui_kit::MouseDownEvent { position: at, button: gpui_kit::MouseButton::Left, modifiers: Modifiers::default(), click_count: 1, first_mouse: false });
+        vcx.simulate_event(gpui_kit::MouseUpEvent { position: at, button: gpui_kit::MouseButton::Left, modifiers: Modifiers::default(), click_count: 1 });
+    };
+    let rest = |cx: &mut TestAppContext| {
+        crate::ui_script::clear_tooltip();
+        for _ in 0..100 {
+            cx.executor().advance_clock(std::time::Duration::from_millis(10));
+            draw(cx, window);
+        }
+        crate::ui_script::shown_tooltip()
+    };
+    let select = bounds(cx, "os-select:sel-patternType").expect("Mirror type");
+    let kind = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).edit.as_ref().map(|e| e.dialog.read(cx).feature.params.enum_("patternType").to_string()));
+    // Feature mirror's row, below the field: the list opened, then the driver's move and press in one go (as live's
+    // runner), a step lower each time it misses.
+    let mut tried = Vec::new();
+    for dy in (20..120).step_by(6) {
+        move_to(cx, select.center());
+        press(cx, select.center());
+        draw(cx, window);
+        let item = gpui_kit::point(select.center().x, select.center().y + px(dy as f32));
+        move_to(cx, item);
+        press(cx, item);
+        draw(cx, window);
+        let k = kind(cx);
+        tried.push((dy, k.clone()));
+        if k.as_deref() == Some("FEATURE") {
+            break;
+        }
+    }
+    assert_eq!(kind(cx).as_deref(), Some("FEATURE"), "Feature mirror picked: the field {select:?}, tried {tried:?}");
+    assert_eq!(rest(cx), None, "no tooltip after the pick");
+    let row = bounds(cx, "feature:Right").expect("the Right plane's row");
+    let at = gpui_kit::point(row.origin.x + px(40.), row.center().y);
+    move_to(cx, at);
+    assert!(rest(cx).is_some_and(|t| t.starts_with("Right")), "the row's tooltip before the click");
+    press(cx, at);
+    assert_eq!(rest(cx), None, "no tooltip after the row's click");
+}

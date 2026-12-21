@@ -247,14 +247,21 @@ impl PartStudioView {
     pub(super) fn accept_cell_completion(&mut self, index: Option<usize>, commit: bool, window: &mut Window, cx: &mut Context<Self>) {
         let Some(c) = self.ui.cell_completion.take() else { return };
         let Some((st, last)) = self.panel_inputs.get(&c.key).cloned() else { return };
+        let before = st.read(cx).value().to_string();
         let Some(text) = c.accept(index, &st, window, cx) else { return };
         if commit && text != last {
             if let Some(e) = self.panel_inputs.get_mut(&c.key) {
                 e.1 = text.clone();
             }
             if let Some(f) = self.panel_commits.get(&c.key).cloned() {
-                f(self, text, cx);
+                f(self, text.clone(), cx);
             }
+        }
+        // Enter on an entry the text already ends with ("30 mm", "mm" highlighted) is a plain Enter: a Variable table
+        // cell is left selected (live hm1221-userflow2 s311).
+        if commit && text == before && self.ui.pvar_cell.as_ref().is_some_and(|(k, editing)| *k == c.key && *editing) {
+            self.ui.pvar_cell = Some((c.key.clone(), false));
+            window.focus(&self.panel_row_focus, cx);
         }
         cx.notify();
     }
@@ -906,8 +913,9 @@ impl PartStudioView {
                     .into_any_element()
             } else {
                 // The value at 14 px, as a Variable Studio's value cell (qa5 VS3). Live 11-02: not being edited it
-                // shows the result ("2 * (#h + #w)" reads "120 mm", the expression its tooltip); a value that
-                // fails is pink, as typed, "Error regenerating.".
+                // shows the result ("2 * (#h + #w)" reads "120 mm"); a value that fails is pink, as typed, "Error
+                // regenerating.". Its tooltip is the text as typed, a plain value's too (live hm1221-userflow2 s306:
+                // "25 mm"; vs-value-decimals: "1.23456 mm").
                 let key = format!("pvar-value-{fid}");
                 let focused = value_st.read(cx).focus_handle(cx).is_focused(window);
                 let failed = self.display.feature_state(fid).is_some_and(|s| s.status == noshape_model::display::FeatureStatus::Error);
@@ -918,7 +926,9 @@ impl PartStudioView {
                 let fill = if failed { gpui_kit::rgb(0xf9ebec) } else { crate::theme::p().bg_senary };
                 // The result over the input, both inside the cell's press handling (a click selects, a double click edits).
                 let shown = div()
+                    .id(SharedString::from(format!("pvar-value-text-{fid}")))
                     .relative()
+                    .when(!failed && !focused && !text.is_empty(), |d| d.tooltip(crate::ui::tooltip(text.clone())))
                     .child(input_cell_filled(&value_st, 14., fill, ws[2]))
                     .when_some(result, |d, v| {
                         d.child(
@@ -937,8 +947,7 @@ impl PartStudioView {
                                 .text_size(px(14.))
                                 .text_color(pal.text)
                                 .truncate()
-                                .child(v)
-                                .tooltip(crate::ui::tooltip(text.clone())),
+                                .child(v),
                         )
                     });
                 let cell = div()

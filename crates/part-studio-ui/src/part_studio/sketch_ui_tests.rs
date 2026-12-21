@@ -6917,6 +6917,20 @@ fn double_click_at(cx: &mut TestAppContext, window: AnyWindowHandle, at: Point<g
     draw(cx, window);
 }
 
+/// Live hm1221-userflow2 s306, vs-value-decimals: a plain Value cell hovered shows its text as a tooltip.
+#[gpui::test]
+fn a_variable_value_cell_hovered_shows_its_text(cx: &mut TestAppContext) {
+    let (window, _view, ids) = rib_variables(cx, "vt-value-tip");
+    let at = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(format!("pvar-cell:pvar-value-{}", ids[0]).leak()).expect("rib_diameter's value").center();
+    crate::ui_script::clear_tooltip();
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_event(gpui_kit::MouseMoveEvent { position: at, pressed_button: None, modifiers: Modifiers::default() });
+    for _ in 0..100 {
+        cx.executor().advance_clock(std::time::Duration::from_millis(10));
+        draw(cx, window);
+    }
+    assert_eq!(crate::ui_script::shown_tooltip().as_deref(), Some("1.2 mm"));
+}
+
 /// Live vt469-value-commit-keys: a click selects a Variable table cell (the keyboard on a div: "other", no text);
 /// typing edits it from the typed key; Esc changes nothing; Tab commits it and leaves it selected.
 #[gpui::test]
