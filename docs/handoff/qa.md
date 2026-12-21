@@ -20,13 +20,14 @@ PENDING line: /root/qa-scratch/scores-1212.txt. agent_status right before every 
   fallback is pinned and gets the verdict. compat/verdict-early then silences the 04:50 timer's second verdict. If the unit died:
   `echo <full sha> > compat/cut-pin; CUT_EARLY=1 bash bin/cut-auto.sh verdict`. Candidates need a T1 CI run; last-green is T0 only.
 - 23:13: CI 50902022144 green, **candidate f86ddc5fa1 pinned**; fallback 7cc0ab61's A/B vs 0.4.107 clean (5 docs, 0 holds).
-- **NEXT, after the 05:00 verdict (lead 12-21 23:3x): a current parity number**, all on one pinned newest green (keep a copy of
-  /root/green/noshape + its sha at the start). (1) Mac: v0.4.107 model timing vs live (mac/modeltime.py + nightly-sum.py, 84 docs, faster
-  than live + sum, under tlock) -> lead; (2) models: full parity_models on the Mac (core got 164/189, 2566/2681) -> SCORE main row;
-  (3) scenarios via vibe2's slot, parts <= 90 min, 3 apps: 10,496 takes, ~63 h of slot (13.7 s + 1.29 s/step per take; up to ~100 h),
-  order drw-* (1 h), the 2,526 "not run" in suites/1208-0625-4c486a54/uip.log (11 h), the rest; hours sent to the lead 23:38;
-  (4) assemblies, exchange (bin/suites-rest.sh), drawing export (tools/drawing-export/compare.py on the drw outputs); (5) index row
-  (tools/parity/index.py, bin/index-row.py), last: it needs the scenarios.
+- **Armed: unit qa-parity1222** (bin/parity1222.sh, log suites/parity-1222/run.log; DECISIONS 0a87f948de; starts after CAND1222-DONE): pins the
+  newest green, then on ymini v0.4.107's model timing vs live (84 docs, 6 threads; 11-13 was 73/84, 25.2 s with 12) and the full model run;
+  on vibe2 drw-* takes -> assemblies + exchange (bin/rest-v2.sh) + export score -> the scenario sample. Sample: 1,220 scenarios, one take each,
+  seed 20261222, list qa-scratch/sample/sample-2026-12-22.json (bin/sample-draw.py; keep it for next week); margins bin/sample-score.py.
+  **By hand after it**: the SCORE main row, the index row ("sample", rate ± 95 % margin, each area's margin, no comparison with 12-08), land the
+  sample list, the Mac timing to the lead, failures to owners as parts finish (suites/parity-1222/<phase>.log, "NEW" / "fail" lines).
+- **Then the roll**: `bin/uip-run.sh <run dir> roll <list> roll` (45 min parts, only when vibe2's slot is idle): first the 2,526 "not run" of
+  suites/1208-0625-4c486a54/uip.log, then takes without a result, then the oldest (suites/uip-results.json: result, green, time per take).
 - SCORE rows never repeat (bin/score-row.py: a run in the table or older than its last row = no row / "not measured"). nightly.sh waits
   for an active qa-cand* unit until 05:00 before it takes vibe2's slot.
 - vibe2 ~/qa-rel keeps 0.4.107, 0.4.106 (nightly), 0.4.89 (compat reference), 0.4.43 (hat15); drop 0.4.106 after the next release.
