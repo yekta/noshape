@@ -35,13 +35,14 @@ docs/DECISIONS.md (read first; it wins over anything here).
 
 ## STATE 2026-12-21 09:19 UTC
 USER-FLOW-2 t1 (replay uf2c on vibex9, psui-uf2 release = main + 036008107d + s68): 311/317 (qa 221 on 05ceaf5c1f; skasm's
-ef2639c8 -> 299). s68 / s279 / s306 pass. Left: 4 states .dialog.titleState + .features.rows[].state "error" vs ok (NEXT:
-which step / feature, whose), 2 "Create new sketch" tooltip (s19 live race; no action). Lead told 09:18.
+ef2639c8 -> 299). s68 / s279 / s306 pass. The 4 error states were s287-290 (lead's Mirror ruling): QUEUED from psui-uf2
+as live_defects in both takes (compare-only on uf2c: 315/317; the 2 left = "Create new sketch" tooltip, s19 live race).
+NEXT (lead 09:2x): hm1219-sktools-fillet s203.
 - LANDED 036008107d: list row tooltip hidden by a press while shown; Value cell tooltip; sketch dimension variables in
   used_variables; Enter on the cell completion keeps the cell.
 - QUEUED from psui-uf2: s68 - the expanded constraint buttons now ui_script::wrap("tool:<label>") (the replay's hover
   couldn't find them; the toolbar itself was right at 1919).
-- QUEUED from psui-dbx: fillet value box = live2 skfillet-box-corners (live/sketch/skfillet-box-corners.json, takes
+- QUEUED from psui-dbx (land.sh was in clippy precheck 09:4x; check `git log origin/main`): fillet value box = live2 skfillet-box-corners (live/sketch/skfillet-box-corners.json, takes
   hm1221-skfillet-boxcorners--t1/t2). Live: bare 100x26 field 20 px into a 150x26 wrapper (no 209 box / 229x57 margin).
   Centre = corner + 24 px in along the sketch-x edge + 14 px out along y (plane, wpp) + (-33.5,-7) screen px; fits all 8
   corners within 3 px. DimEdit.compact (fillet only); wrapper sides left/right of the field leave the box. My old
