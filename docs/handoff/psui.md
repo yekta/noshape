@@ -33,7 +33,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## STATE 2026-12-21 20:00 UTC
+## STATE 2026-12-21 19:45 UTC
 HOSTS NOW: vibex9 down (lead handles psui-uf2 there): app builds + replays on vibe2 through ~/bin/slot, NO timeout on the wait
 (queue detached: `ssh vibe2 'nohup setsid bash -c "~/bin/slot bash <script>" > ~/tmp/psui/<tag>.wait 2>&1 < /dev/null &'`,
 watch the .wait file); crate tests on ymini. vibe2: ~/agents/psui-uf3 (src synced at ae125bb, release binary built by rp6).
@@ -41,7 +41,7 @@ LANDED: c960c5657b plane pick ranking (s43 trace over a fill, s222 Top over Plan
 QUEUED abaa3a37 (psui-uf3): runner takes a plane's list row under a dialog when live clicked in the list's column (s330-337).
 p360 (USER-FLOW-3 s1-360, ~/tmp/psui/p360, dumps in /root/psui-scratch/p360r): 338/360; s43, s222, s308-311, s356 = live.
 Left: s330-337 (abaa3a37), related rows s286-295/s326-328 (core). USER-FLOW-2 t1 (uf2c): 315/317, both left = tooltip below.
-TOOLTIP EXPANSION CLOSED (lead 20:00): s109 (UF3), s19/s221 (UF2) = live jitter. All 8 USER-FLOW takes, ~90 toolbar hovers
+TOOLTIP EXPANSION CLOSED (lead 19:4x): s109 (UF3), s19/s221 (UF2) = live jitter. All 8 USER-FLOW takes, ~90 toolbar hovers
 resting 1.9-2.7 s: ~80 not expanded (rests up to 2.17 s, also 2.3-2.48 s), 8 expanded at 2.04-2.10 s, not stable between takes
 (UF2 s221 t1 only, s251 t2 only). Ours: 2150 ms after the show (ui.rs TOOLTIP_EXPAND_DELAY) matches the 80. Don't reopen.
 States after a hover's own step never carry live's tooltip (~180 dialog hovers): recorder artefact, run.py skips them.
