@@ -2299,13 +2299,25 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
         from                 = -1;
         welds.emplace_back();
         Weld& w = welds.back();
-        if (!weld_of(e, A, B, w, why, part))
+        // (By a fold the two offsets part more than they do elsewhere: ended a little before it there.)
+        double less = 0;
+        bool   met  = weld_of(e, A, B, w, why, part);
+        for (const double by : {0.005, 0.01, 0.02, 0.04})
+        {
+          if (met)
+            break;
+          less                  = by * (part[1] - part[0]);
+          const double inner[2] = {part[0] + less, part[1] - less};
+          w                     = Weld();
+          met                   = weld_of(e, A, B, w, why, inner);
+        }
+        if (!met)
           return false;
         if (dbg)
-          std::fprintf(stderr, "sheets:   ring part solved\n");
+          std::fprintf(stderr, "sheets:   ring part solved, %.4f short\n", less);
         if (dbg)
           std::fprintf(stderr, "sheets:   ring part's gap %.2e\n", w.gap);
-        const double more = 0.02 * (part[1] - part[0]), off = 1.5 * w.gap + 2e-7;
+        const double more = 0.02 * (part[1] - part[0]) + less, off = 1.5 * w.gap + 2e-7;
         TopoDS_Edge  one;
         bld.MakeEdge(one, w.c3, off);
         bld.Range(one, w.s0, w.s1);
@@ -2460,11 +2472,50 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
   if (dbg)
     for (size_t k = 0; k < sheets.size(); ++k)
       at_z("in", sheets[k].face, (int)k);
+  // The sheets cut by one another: each one's pieces make up all of it, or a cavity's side would be open (the fuse drops
+  // a piece it can't close, by a mitre a hair off a corner): again a little looser.
+  auto area = [](const TopoDS_Shape& f) {
+    GProp_GProps g;
+    BRepGProp::SurfaceProperties(f, g);
+    return g.Mass();
+  };
+  std::vector<double> whole;
+  for (const Sheet& s : sheets)
+    whole.push_back(area(s.face));
+  std::unique_ptr<BOPAlgo_Builder> gf;
+  int                              lost = -1;
+  for (const double looser : {0.0, 1e-6, 3e-6, 1e-5})
+  {
+    gf = std::make_unique<BOPAlgo_Builder>();
+    gf->SetArguments(args);
+    gf->SetFuzzyValue(looser);
+    gf->SetRunParallel(true);
+    gf->Perform();
+    if (gf->HasErrors())
+      continue;
+    lost = -1;
+    for (size_t k = 0; k < sheets.size() && lost < 0; ++k)
+    {
+      const NCollection_List<TopoDS_Shape>& m   = gf->Modified(sheets[k].face);
+      double                                sum = m.IsEmpty() ? whole[k] : 0;
+      for (const TopoDS_Shape& x : m)
+        sum += area(x);
+      if (dbg && std::abs(sum - whole[k]) > 1e-3 * whole[k])
+        std::fprintf(stderr, "sheets:   sheet %zu in %d parts: %.3f of %.3f mm2 (looser by %.0e)\n", k, m.Extent(), sum * 1e6, whole[k] * 1e6, looser);
+      if (sum < whole[k] * (1 - 1e-2))
+        lost = (int)k;
+    }
+    if (lost < 0)
+      break;
+  }
+  if (gf->HasErrors() || lost >= 0)
+    return why = "a sheet lost where the others cut it", false;
+  NCollection_List<TopoDS_Shape> pieces;
+  for (TopExp_Explorer x(gf->Shape(), TopAbs_FACE); x.More(); x.Next())
+    pieces.Append(x.Current());
   BOPAlgo_MakerVolume mv;
-  mv.SetArguments(args);
-  mv.SetIntersect(true);
-  if (const char* z = std::getenv("NOSHAPE_SHEETS_FUZZY")) // UF3-TEMP
-    mv.SetFuzzyValue(std::atof(z));
+  mv.SetArguments(pieces);
+  mv.SetIntersect(false);
   mv.SetRunParallel(true);
   mv.Perform();
   lap("split");
@@ -2490,7 +2541,7 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
   ShapeIMap          split;
   for (size_t k = 0; k < sheets.size(); ++k)
   {
-    const NCollection_List<TopoDS_Shape>& m = mv.Modified(sheets[k].face);
+    const NCollection_List<TopoDS_Shape>& m = gf->Modified(sheets[k].face);
     if (m.IsEmpty())
       sheet_of[split.Add(sheets[k].face)] = (int)k;
     for (const TopoDS_Shape& x : m)
@@ -2499,24 +2550,10 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
   if (dbg) // UF3-TEMP: loose edges where the cavity's boundary runs
   {
     for (size_t k = 0; k < sheets.size(); ++k)
-      std::fprintf(stderr, "sheets:   sheet %zu in %d parts (deleted %d)\n", k, mv.Modified(sheets[k].face).Extent(), (int)mv.IsDeleted(sheets[k].face));
+      std::fprintf(stderr, "sheets:   sheet %zu in %d parts (deleted %d)\n", k, gf->Modified(sheets[k].face).Extent(), (int)gf->IsDeleted(sheets[k].face));
     for (int i = 1; i <= split.Extent(); ++i)
       at_z("out", split(i), sheet_of[i]);
     TopTools_IndexedDataMapOfShapeListOfShape of;
-    BOPAlgo_Builder    gf;
-    gf.SetArguments(args);
-    gf.SetRunParallel(true);
-    gf.Perform();
-    std::map<int, int> sheet_of;
-    ShapeIMap          split;
-    for (size_t k = 0; k < sheets.size(); ++k)
-    {
-      const NCollection_List<TopoDS_Shape>& m = gf.Modified(sheets[k].face);
-      if (m.IsEmpty())
-        sheet_of[split.Add(sheets[k].face)] = (int)k;
-      for (const TopoDS_Shape& x : m)
-        sheet_of[split.Add(x)] = (int)k;
-    }
     for (int i = 1; i <= split.Extent(); ++i)
       TopExp::MapShapesAndUniqueAncestors(split(i), TopAbs_EDGE, TopAbs_FACE, of), at_z("fused", split(i), sheet_of[i]);
     {
