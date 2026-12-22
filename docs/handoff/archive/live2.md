@@ -73,7 +73,7 @@
 - DONE 12-21 04:4x: USER-FLOW-2 landed f2325a0e8b (hm1221-userflow2--t1/t2; behaviours.md 'USER-FLOW-2'). Dumps deleted 08:13.
   Cleanup 12-21: scratch 11 -> 4.2 GB.
 
-## Archived 12-22 20:47 UTC: the whole handoff as it was
+## Archived 12-22 20:45 UTC: the whole handoff as it was
 
 # live2 handoff (2026-12-10 22:41 UTC): RESUME HERE (full state also in docs/handoff/live.md)
 

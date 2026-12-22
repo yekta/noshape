@@ -1,4 +1,4 @@
-# live2 handoff (12-22 20:47 UTC): RESUME HERE
+# live2 handoff (12-22 20:45 UTC): RESUME HERE
 
 live2 captures live Onshape for the other agents (UI takes, REST probes) and answers their questions. Everything older: docs/handoff/archive/live2.md.
 Scratch = /root/live2-scratch/l24 (`l24` below); recorder = /root/live2-scratch/uip/run.mjs + patch.js + selpx.py.
