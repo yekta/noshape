@@ -1553,18 +1553,20 @@ impl PartStudioView {
             // So does a text's box line over a curve the GPU picked (live2 tx161-majority-1211: tx161-horizontal-mixed s42
             // picks JFB, the frame's bottom, under a line along it).
             // (Found by reach, not by which of the two coincident lines the GPU or a distance tie gives.)
+            // (Nor farther off than that curve: live sketch-hover-over-c s33 takes a rectangle's top line, a text 70 px away.)
+            let px = |d: &SketchData, x: noshape_sketch::EntityId| match ed.screen_metric() {
+                Some(m) => d.sketch.screen_distance_to(x, p, &m),
+                None => d.sketch.distance_to(x, p),
+            }.map(|v| v / ed.world_per_px);
             let text_line = self.sketch_data(cx).filter(|d| d.text_of_entity(e).is_none() && d.sketch.point(e).is_none()).and_then(|d| {
-                let dist = |x: noshape_sketch::EntityId| d.sketch.distance_to(x, p).unwrap_or(f64::INFINITY);
-                d.texts.iter().flat_map(|t| t.box_lines.iter().map(|l| noshape_sketch::EntityId(*l))).filter(|x| self.in_sketch_reach(*x, p, cx)).min_by(|a, b| dist(*a).total_cmp(&dist(*b)))
+                let own = px(&d, e)?;
+                let lines = d.texts.iter().flat_map(|t| t.box_lines.iter().map(|l| noshape_sketch::EntityId(*l)));
+                lines.filter_map(|x| px(&d, x).filter(|v| *v <= own + 0.5).map(|v| (x, v))).min_by(|a, b| a.1.total_cmp(&b.1)).map(|(x, _)| x)
             });
             // A curve clearly nearer than the GPU's (live ev1211-polygon-dims-undo-redo s25: on a hexagon's side, its
             // construction circle 1.5 px inside, the side).
             let nearer = near.filter(|q| *q != e).filter(|q| self.sketch_data(cx).is_some_and(|d| {
-                let px = |x: noshape_sketch::EntityId| match ed.screen_metric() {
-                    Some(m) => d.sketch.screen_distance_to(x, p, &m),
-                    None => d.sketch.distance_to(x, p),
-                }.map(|v| v / ed.world_per_px);
-                d.sketch.point(*q).is_none() && px(*q).zip(px(e)).is_some_and(|(a, b)| a + 0.5 < b)
+                d.sketch.point(*q).is_none() && px(&d, *q).zip(px(&d, e)).is_some_and(|(a, b)| a + 0.5 < b)
             }));
             return point.or(text_line).or(nearer).and_then(pick_of).or(id);
         }

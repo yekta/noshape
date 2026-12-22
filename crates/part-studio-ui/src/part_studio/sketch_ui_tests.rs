@@ -18395,6 +18395,51 @@ fn a_shift_click_on_a_line_along_a_texts_baseline_adds_the_box_line(cx: &mut Tes
     }
 }
 
+/// Live sketch-hover-over-c s33: a click on a line far from a text takes the line (ours took the text's box line, 70 px
+/// away).
+#[gpui::test]
+fn a_click_on_a_line_far_from_a_text_takes_the_line(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "sketch-text-far-line", Tool::Select);
+    let (line, bottom) = cx.update(|cx| view.update(cx, |v, cx| {
+        v.with_sketch(cx, |_, data| {
+            let id = data.add_text("NOSHAPE", "Open Sans", false, false, DVec2::ZERO, 0.01).unwrap();
+            let line = data.sketch.add_line(DVec2::new(0.01, -0.02), DVec2::new(0.04, -0.02));
+            data.sketch.solve();
+            (line, noshape_sketch::EntityId(data.texts.iter().find(|t| t.id == id).unwrap().box_lines[0]))
+        })
+        .unwrap()
+    }));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.regen_sync(w, cx))).unwrap();
+    cx.run_until_parked();
+    draw(cx, window);
+    let pick = |cx: &gpui_kit::App, e: noshape_sketch::EntityId| {
+        let v = view.read(cx);
+        let r = Reference::SketchEntity { sketch: v.sketch.as_ref()?.feature, entity: e.0 };
+        v.built.as_ref()?.picks.ids_for(&r).first().copied()
+    };
+    wait_until(cx, window, |cx| pick(cx, bottom).is_some() && pick(cx, line).is_some());
+    let gpu = cx.update(|cx| pick(cx, line));
+    let at = on_screen(cx, &view, DVec2::new(0.02, -0.02));
+    let none = Modifiers::default();
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            let vp = v.viewport.clone();
+            vp.update(cx, |vp, _| vp.place_pointer(at));
+            for ev in [
+                ViewportEvent::PointerMove { position: at, modifiers: none },
+                ViewportEvent::Hover(gpu),
+                ViewportEvent::ToolDown { position: at, modifiers: none, click_count: 1 },
+                ViewportEvent::ToolUp { position: at, modifiers: none },
+            ] {
+                v.on_viewport_event(&vp, &ev, w, cx);
+            }
+        });
+    })
+    .unwrap();
+    draw(cx, window);
+    assert_eq!(cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().selection.clone()), vec![line]);
+}
+
 /// Live text23-delete s22 / text23-box-select s22 (NOSHAPE's 64.95 x 10.133 mm box at (5.155, 10.044)): the text picked
 /// by a press inside the O measures as the O's counter, "Area 46.430 mm2"; its left side and middle line as lines,
 /// "Parallel dist 32.475 mm".
