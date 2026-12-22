@@ -1616,3 +1616,107 @@ fn a_corner_passed_over_shows_no_row_to_run_into(cx: &mut TestAppContext) {
     let lit = cx.update(|cx| (view.read(cx).ui.glyph_tile, view.read(cx).sketch.as_ref().and_then(|ed| ed.hover_constraint)));
     assert_eq!((row(cx), lit), (None, (None, None)), "passed over: no row, no glyph lit at its spot");
 }
+
+/// Live ea167-delete, pg191-ellarc-delete s28 (Show constraints on): a click on an elliptical arc's end, plumb with its
+/// centre, picks the point.
+#[gpui::test]
+fn an_elliptical_arcs_plumb_end_is_picked_with_show_constraints_on(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view) = sketch_with(cx, "ellarc-end", Tool::EllipticalArc);
+    cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().set_show_constraints(true)));
+    let origin = cx.update(|cx| {
+        let v = view.read(cx);
+        v.viewport.read(cx).project(v.sketch.as_ref().unwrap().frame.origin).unwrap()
+    });
+    let pointer = Pointer::new(cx, window, &view);
+    for (x, y) in [(0.0, 0.0), (72.0, 0.0), (0.0, -29.0), (-72.0, 0.0)] {
+        pointer.move_to(cx, &view, origin + DVec2::new(x, y));
+        pointer.click(cx, &view, origin + DVec2::new(x, y));
+    }
+    keys(cx, window, &["escape"]);
+    keys(cx, window, &["escape"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    // The level and plumb ends as the take's snaps tie them: the end's Vertical to the Origin, the other's Horizontal to the
+    // centre, whose copy is the second tile above the centre.
+    cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            v.with_sketch(cx, |_, data| {
+                let points: Vec<_> = data.sketch.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Point).map(|e| (e.id, data.sketch.point(e.id).unwrap())).collect();
+                let origin = points.iter().find(|p| crate::sketch_mode::is_origin(&data.sketch, p.0)).expect("the Origin").0;
+                let centre = points.iter().find(|p| p.0 != origin && p.1.length() < 1e-6).expect("the centre").0;
+                let end = points.iter().max_by(|a, b| a.1.y.total_cmp(&b.1.y)).unwrap().0;
+                let left = points.iter().min_by(|a, b| a.1.x.total_cmp(&b.1.x)).unwrap().0;
+                data.sketch.add_constraint(noshape_sketch::ConstraintKind::Vertical { a: end, b: Some(origin) }).unwrap();
+                data.sketch.add_constraint(noshape_sketch::ConstraintKind::Horizontal { a: left, b: Some(centre) }).unwrap();
+            })
+        })
+    });
+    draw(cx, window);
+    pointer.move_to(cx, &view, origin + DVec2::new(160.0, 120.0));
+    let at = origin + DVec2::new(0.0, -29.0);
+    pointer.move_to(cx, &view, at);
+    draw(cx, window);
+    let dump = cx.update(|cx| {
+        let v = view.read(cx);
+        let o = v.viewport.read(cx).origin();
+        v.ui_pick_dump(gpui_kit::point(o.x + gpui_kit::px(at.x as f32), o.y + gpui_kit::px(at.y as f32)), cx).to_string()
+    });
+    let copy = cx.update(|cx| view.read(cx).glyph_margin_under(at, None));
+    assert!(copy.is_some(), "the copy above the centre reaches the arc's end: {dump}");
+    pointer.click(cx, &view, at);
+    let picked: Vec<_> = cx.update(|cx| {
+        let v = view.read(cx);
+        let data = v.sketch_data(cx).unwrap();
+        v.sketch.as_ref().unwrap().selection.iter().map(|e| data.sketch.kind(*e)).collect()
+    });
+    assert_eq!(picked, [Some(noshape_sketch::EntityKind::Point)], "{dump}");
+}
+
+/// Show constraints on, a line's end and a circle's centre 3 px right of a Horizontal's second tile, off the point it
+/// stands for, are picked as the elliptical arc's end is (lead 12-22: points that can't be selected).
+#[gpui::test]
+fn a_point_beside_a_constraints_second_tile_is_picked(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    for circle in [false, true] {
+        let (name, tool, to) = if circle { ("tile-circle-centre", Tool::Circle, DVec2::new(516.0, 283.0)) } else { ("tile-line-end", Tool::Line, DVec2::new(600.0, 200.0)) };
+        let (window, view) = sketch_with(cx, name, tool);
+        let at = DVec2::new(446.0, 283.0);
+        click(cx, window, &view, (at.x, at.y));
+        click(cx, window, &view, (to.x, to.y));
+        keys(cx, window, &["escape"]);
+        keys(cx, window, &["escape"]);
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        let (o, dx, dy) = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().screen_map.unwrap());
+        let plane = |x: f64, y: f64| o + glam::DMat2::from_cols(dx, dy) * DVec2::new(x, y);
+        let (point, level) = cx
+            .update(|cx| view.update(cx, |v, cx| v.with_sketch(cx, |_, data| {
+                let sk = &mut data.sketch;
+                let off = |e: noshape_sketch::EntityId| (sk.point(e).unwrap() - plane(at.x, at.y)).length();
+                let points: Vec<_> = sk.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Point).map(|e| e.id).collect();
+                let point = points.into_iter().min_by(|a, b| off(*a).total_cmp(&off(*b))).expect("the point drawn");
+                let (far, near) = (sk.add_point(plane(250.0, 300.0)), sk.add_point(plane(450.0, 300.0)));
+                (point, sk.add_constraint(noshape_sketch::ConstraintKind::Horizontal { a: far, b: Some(near) }).unwrap())
+            })))
+            .expect("in a sketch");
+        cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().set_show_constraints(true)));
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Select, w, cx))).unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        draw(cx, window);
+        let pointer = Pointer::new(cx, window, &view);
+        pointer.move_to(cx, &view, DVec2::new(700.0, 450.0));
+        pointer.move_to(cx, &view, at);
+        draw(cx, window);
+        let margin = cx.update(|cx| view.read(cx).glyph_margin_under(at, None));
+        let tiles = cx.update(|cx| {
+            let v = view.read(cx);
+            let o = v.viewport.read(cx).origin();
+            v.ui_pick_dump(gpui_kit::point(o.x + gpui_kit::px(at.x as f32), o.y + gpui_kit::px(at.y as f32)), cx).to_string()
+        });
+        assert_eq!(margin, Some(level), "circle {circle}: the second tile reaches the point: {tiles}");
+        pointer.click(cx, &view, at);
+        let picked = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().selection.clone());
+        assert_eq!(picked, [point], "circle {circle}: {tiles}");
+    }
+}

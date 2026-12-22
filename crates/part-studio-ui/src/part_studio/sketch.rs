@@ -1956,6 +1956,13 @@ impl PartStudioView {
         };
         let Some(owner) = self.ui.glyph_boxes.iter().filter(|b| b.0 == glyph).min_by(|a, b| off(a).total_cmp(&off(b))).map(|b| b.1) else { return true };
         let Some(data) = self.sketch_data(cx) else { return true };
+        // A copy at the constraint's other point, which selects nothing, gives way to any point (live ea167-delete s28,
+        // pg191-ellarc-delete s32: an elliptical arc's end 2 px right of the copy above its centre).
+        if data.sketch.kind(picked) == Some(noshape_sketch::EntityKind::Point)
+            && self.sketch.as_ref().is_some_and(|ed| ed.constraint_glyphs(&data).iter().any(|g| g.constraint == glyph && g.entity == owner && g.inert))
+        {
+            return true;
+        }
         let refs = |e: noshape_sketch::EntityId| data.sketch.entity(e).map(|e| e.point_refs()).unwrap_or_default();
         let mut tied: Vec<_> = data.sketch.constraints().filter_map(|c| match c.kind {
             noshape_sketch::ConstraintKind::Coincident { a, b } if a == owner => Some(b),
