@@ -392,7 +392,20 @@ pub fn impossible_cut(objects: &[Shape], tools: &[Shape], res: &OpResult) -> Opt
     if tools.iter().map(|t| t.count(crate::ShapeType::Face)).sum::<usize>() > MOST_CHANGED_FACES {
         return None;
     }
-    let (change, error) = crate::props::volume_change_within(&object, &res.shape, 1e-3, MOST_CHANGED_FACES).ok()??;
+    let within = |eps: f64| crate::props::volume_change_within(&object, &res.shape, eps, MOST_CHANGED_FACES).ok()?;
+    let tools_volume = |vol: &dyn Fn(&Shape) -> Result<f64>| tools.iter().map(|t| vol(t).ok().filter(|v| *v > 0.0)).sum::<Option<f64>>();
+    let of_tools = std::cell::LazyCell::new(|| tool_faces(objects.len() as u32, res));
+    // (By quick integrals first, a tenth of the exact ones' time: nearly every cut is far from each of the three.)
+    let (change, error) = within(0.0)?;
+    let took = -change / each;
+    let quick = |t: &Shape| Ok(crate::props::volume_change_within(&Shape::compound(&[]), t, 0.0, MOST_CHANGED_FACES)?.map_or(0.0, |v| v.0));
+    let too_much = || took > slack && tools_volume(&quick).is_none_or(|m| took > m * (1.0 + 1e-3) + slack);
+    let area = std::cell::LazyCell::new(|| if of_tools.is_empty() { Some(0.0) } else { crate::props::area_estimate(&Shape::compound(&of_tools)).ok() });
+    let nothing = || change.abs() - error <= slack && area.is_some_and(|area| change.abs() - error < 1e-7 * area);
+    if change <= slack && !too_much() && !nothing() {
+        return None;
+    }
+    let (change, error) = within(1e-3)?;
     // (By the whole volumes before a cut is called wrong: a free-form face's quick integral can be off by more than it says.)
     let gone = || Some(object.volume().ok()? - res.shape.volume().ok()?);
     if change - error > slack
@@ -402,7 +415,6 @@ pub fn impossible_cut(objects: &[Shape], tools: &[Shape], res: &OpResult) -> Opt
         return Some("the cut added volume");
     }
     let taken = (-change - error) / each;
-    let tools_volume = |vol: &dyn Fn(&Shape) -> Result<f64>| tools.iter().map(|t| vol(t).ok().filter(|v| *v > 0.0)).sum::<Option<f64>>();
     if taken > slack
         && tools_volume(&crate::props::volume_estimate).is_none_or(|m| taken > 0.9 * m)
         && tools_volume(&|t: &Shape| t.volume()).is_some_and(|m| gone().is_some_and(|g| taken.min(g / each) > m * (1.0 + 1e-3) + slack))
@@ -412,9 +424,7 @@ pub fn impossible_cut(objects: &[Shape], tools: &[Shape], res: &OpResult) -> Opt
     if change.abs() + error > slack {
         return None;
     }
-    let of_tools = tool_faces(objects.len() as u32, res);
-    (!of_tools.is_empty() && crate::props::area_estimate(&Shape::compound(&of_tools)).is_ok_and(|area| change.abs() + error < 1e-7 * area))
-        .then_some("the cut has a tool's face but took nothing away")
+    area.is_some_and(|area| change.abs() + error < 1e-7 * area).then_some("the cut has a tool's face but took nothing away")
 }
 
 /// Past this many changed faces, or tools' faces, a cut's volume isn't judged (10000 of a knurl took seconds, a gear's 264 of

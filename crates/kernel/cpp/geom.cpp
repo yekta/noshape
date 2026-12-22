@@ -1,5 +1,6 @@
 // Geometry queries, mass properties, measurement.
 #include "internal.hpp"
+#include <array>
 #include <GeomAPI_ProjectPointOnSurf.hxx>
 #include <BRepGProp_Vinert.hxx>
 #include <BRepGProp_Domain.hxx>
@@ -1962,7 +1963,8 @@ double volume_change(const OcShape& a, const OcShape& b)
 }
 
 // `volume_change` to `eps` of each free-form face's own term, with what it can be off by: {change, error}, about the middle of the
-// faces that changed. Empty past `most` such faces, or where a face can't be integrated.
+// faces that changed. By plain Gauss where `eps` is 0 (milliseconds; its error 3e-4 of a free-form face's term, not measured).
+// Empty past `most` such faces, or where a face can't be integrated.
 rust::Vec<double> volume_change_within(const OcShape& a, const OcShape& b, double eps, size_t most)
 {
   require_non_null(a.shape, "a");
@@ -1983,29 +1985,48 @@ rust::Vec<double> volume_change_within(const OcShape& a, const OcShape& b, doubl
     box.Get(x0, y0, z0, x1, y1, z1);
     o = gp_Pnt((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
   }
-  double change = 0, error = 0;
-  for (const auto* fs : {&gone, &added})
-    for (const TopoDS_Shape& f : *fs)
+  // Each face's term and what it can be off by, side by side.
+  std::vector<TopoDS_Shape> faces = gone;
+  faces.insert(faces.end(), added.begin(), added.end());
+  std::vector<std::array<double, 2>> terms(faces.size(), {std::numeric_limits<double>::quiet_NaN(), 0.0});
+  OSD_Parallel::For(0, (int)faces.size(), [&](int i) {
+    try
     {
+      const TopoDS_Face& f = TopoDS::Face(faces[(size_t)i]);
+      auto& [m, off] = terms[(size_t)i];
+      const bool plain = BRepAdaptor_Surface(f, false).GetType() <= GeomAbs_Torus;
       // (Exact at once on the plain kinds, where the adaptive one only says it is within `eps`.)
-      const GeomAbs_SurfaceType kind = BRepAdaptor_Surface(TopoDS::Face(f), false).GetType();
-      if (kind <= GeomAbs_Torus)
+      if (plain && eps > 0)
       {
-        const double m = faces_volume_precise({f}, o.XYZ());
-        change += fs == &added ? m : -m;
-        error += 1e-9 * std::abs(m);
-        continue;
+        m = faces_volume_precise({f}, o.XYZ());
+        off = 1e-9 * std::abs(m);
+        return;
       }
-      BRepGProp_Face    face(TopoDS::Face(f));
-      BRepGProp_Domain  domain(TopoDS::Face(f));
-      BRepGProp_Vinert  v;
+      BRepGProp_Face   face(f);
+      BRepGProp_Domain domain(f);
+      BRepGProp_Vinert v;
       v.SetLocation(o);
-      const double off = v.Perform(face, domain, eps);
-      if (!std::isfinite(v.Mass()) || !std::isfinite(off))
-        return out;
-      change += fs == &added ? v.Mass() : -v.Mass();
-      error += std::max(off, 1e-9) * std::abs(v.Mass());
+      double part = plain ? 1e-6 : 3e-4;
+      if (eps > 0)
+        part = std::max(v.Perform(face, domain, eps), 1e-9);
+      else
+        v.Perform(face, domain);
+      m = v.Mass();
+      off = part * std::abs(m);
     }
+    catch (const Standard_Failure&)
+    {
+    }
+  }, faces.size() < 2);
+  double change = 0, error = 0;
+  for (size_t i = 0; i < faces.size(); ++i)
+  {
+    const auto& [m, off] = terms[i];
+    if (!std::isfinite(m) || !std::isfinite(off))
+      return out;
+    change += i < gone.size() ? -m : m;
+    error += off;
+  }
   out.push_back(change);
   out.push_back(error);
   return out;
