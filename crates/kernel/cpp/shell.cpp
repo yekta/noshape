@@ -15365,7 +15365,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
   Pinches                         pinches;
   base = joined_pinches(base, removed, joined, pinches);
   through(joined);
-  bool from_unjoined = false;
+  bool from_unjoined = false, from_sheets = false;
   const double sign = outward ? 1.0 : -1.0;
   if (!outward && in_onshape_mitre_band(base, removed, thickness))
     fail_op("shell failed (Parasolid can't build this wall: live G51)");
@@ -15464,7 +15464,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
                            std::fprintf(stderr, "sheets: %s\n", why.c_str());
                          return false;
                        }
-                       b.result = r, b.history = sh;
+                       b.result = r, b.history = sh, from_sheets = true;
                        return true;
                      })) ||
                     ((method == 0 || method == 2) && !(std::getenv("NOSHAPE_SHELL_SHEETS") && *std::getenv("NOSHAPE_SHELL_SHEETS") == 'o') && timed("slabs", [&] {
@@ -15473,7 +15473,8 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
                      }));
   if (!done)
     fail_op("shell failed");
-  if (gap <= 1e-8)
+  // (Not the offset sheets': they decide each cell of the cavity themselves.)
+  if (gap <= 1e-8 && !from_sheets)
     fill_touch_pockets(from_unjoined ? unjoined : base, b);
   if (!joined.IsNull() && !from_unjoined)
   {
@@ -15485,6 +15486,8 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
   if (!pre.IsNull() && !b.history.IsNull())
     pre->Merge(b.history);
   const TopoDS_Shape r = without_inverted_slivers(b.result, thickness);
+  if (dbg && from_sheets) // UF3-TEMP
+    std::fprintf(stderr, "sheets: closed op: result %.4f, no slivers %.4f, pinches back %.4f; base %.4f solid %.4f joined %d\n", volume_of(b.result) * 1e9, volume_of(r) * 1e9, volume_of(pinches_back(r, pinches)) * 1e9, volume_of(base) * 1e9, volume_of(solid.shape) * 1e9, (int)!joined.IsNull());
   return make_result({solid.shape}, from_unjoined ? r : pinches_back(r, pinches), pre.IsNull() ? b.history.get() : pre.get());
 }
 

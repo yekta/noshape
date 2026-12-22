@@ -15,6 +15,7 @@
 #include <map>
 #include <memory>
 #include <numeric>
+#include <set>
 #include <vector>
 
 #include <BOPAlgo_Builder.hxx>
@@ -88,6 +89,7 @@
 namespace noshape
 {
 double faces_volume_precise(const std::vector<TopoDS_Shape>& fs, const gp_XYZ& o);
+GProp_GProps volume_props(const TopoDS_Shape& s);
 namespace
 {
 using ShapeIMap = NCollection_IndexedMap<TopoDS_Shape, TopTools_ShapeMapHasher>;
@@ -117,8 +119,63 @@ void closed_volume(const TopoDS_Shape& x, const char* what)
   for (int k = 0; k < 4; ++k)
     v[k] = faces_volume_precise(fs, gp_XYZ(0.03 + (k == 1 ? 0.1 : 0), k == 2 ? 0.1 : 0, 0.006 + (k == 3 ? 0.1 : 0))) * 1e9;
   std::fprintf(stderr, "sheets: closed %s %.4f; 100 mm along x %+.4f y %+.4f z %+.4f\n", what, v[0], v[1] - v[0], v[2] - v[0], v[3] - v[0]);
+  Bnd_Box box;
+  BRepBndLib::Add(x, box);
+  double b[6];
+  box.Get(b[0], b[1], b[2], b[3], b[4], b[5]);
+  const gp_XYZ c((b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2);
+  std::fprintf(stderr, "sheets: closed %s about its middle %.4f %.4f %.4f: %.4f; as shown %.4f\n", what, c.X() * 1e3, c.Y() * 1e3, c.Z() * 1e3, faces_volume_precise(fs, c) * 1e9, volume_props(x).Mass() * 1e9);
+  for (size_t i = 0; i < fs.size(); ++i)
+  {
+    const double p = faces_volume_precise({fs[i]}, gp_XYZ(0.03, 0, 0.006)) * 1e9, q = faces_volume_precise({fs[i]}, c) * 1e9, r = faces_volume_precise({fs[i]}, gp_XYZ(0.13, 0, 0.006)) * 1e9;
+    GProp_GProps g;
+    BRepGProp::SurfaceProperties(fs[i], g, 1e-7);
+    // (About two points it differs by a third of their distance along the face's flux.)
+    if (std::string(what) == "wall")
+      std::fprintf(stderr, "sheets: closed face %zu area %.4f: %.4f %.4f %.4f type %d\n", i, g.Mass() * 1e6, p, q, r, (int)BRepAdaptor_Surface(TopoDS::Face(fs[i]), false).GetType());
+  }
 }
 
+
+// The wall's offset surfaces no further than its faces: a sheet's runs on past them, its B-spline's control points then
+// so far off (150 m on a 1.4 mm wall) that the part's box is wrong. In place, so the edges' curves on them stay.
+void ends_with_its_faces(const TopoDS_Shape& wall, const std::vector<std::pair<TopoDS_Shape, TopoDS_Shape>>& faces)
+{
+  std::set<occ::handle<Geom_Surface>> ours;
+  for (const auto& [f, source] : faces)
+    ours.insert(BRep_Tool::Surface(TopoDS::Face(f)));
+  std::map<occ::handle<Geom_Surface>, std::array<double, 4>> used;
+  for (TopExp_Explorer x(wall, TopAbs_FACE); x.More(); x.Next())
+  {
+    const TopoDS_Face&              f = TopoDS::Face(x.Current());
+    const occ::handle<Geom_Surface> s = BRep_Tool::Surface(f);
+    if (!ours.count(s))
+      continue;
+    double b[4];
+    BRepTools::UVBounds(f, b[0], b[1], b[2], b[3]);
+    const auto [u, first] = used.try_emplace(s, std::array<double, 4>{b[0], b[1], b[2], b[3]});
+    for (size_t k = 0; k < 4 && !first; ++k)
+      u->second[k] = k % 2 == 0 ? std::min(u->second[k], b[k]) : std::max(u->second[k], b[k]);
+  }
+  for (const auto& [s, u] : used)
+  {
+    const occ::handle<Geom_OffsetSurface>  off = occ::down_cast<Geom_OffsetSurface>(s);
+    const occ::handle<Geom_BSplineSurface> was = occ::down_cast<Geom_BSplineSurface>(off.IsNull() ? s : off->BasisSurface());
+    if (was.IsNull() || was->IsUPeriodic() || was->IsVPeriodic())
+      continue;
+    double b[4];
+    was->Bounds(b[0], b[1], b[2], b[3]);
+    for (size_t k = 0; k < 4; k += 2)
+    {
+      const double more = 1e-3 * (u[k + 1] - u[k]);
+      b[k] = std::max(b[k], u[k] - more), b[k + 1] = std::min(b[k + 1], u[k + 1] + more);
+    }
+    const occ::handle<Geom_BSplineSurface> now = off.IsNull() ? was : occ::down_cast<Geom_BSplineSurface>(was->Copy());
+    now->Segment(b[0], b[1], b[2], b[3]);
+    if (!off.IsNull())
+      off->SetBasisSurface(now, true);
+  }
+}
 
 // A point inside a face, off its edges.
 bool point_in(const TopoDS_Face& f, gp_Pnt& p, gp_Dir& n)
@@ -1507,7 +1564,7 @@ bool sheets_of(Kept& K, const std::vector<Cut2d>& cuts, double run, std::vector<
           if (g.Mass() > longest)
             longest = g.Mass(), own = TopoDS::Edge(edges(edges.FindIndex(p)).Oriented(TopAbs_FORWARD));
         }
-      if (own.IsNull() || whole - longest > 1e-3 * whole)
+      if (own.IsNull() || whole - longest > 1e-2 * whole)
         return why = "a fold's edge not one: " + std::to_string(longest * 1e3) + " of " + std::to_string(whole * 1e3) + " mm, " + std::to_string(parts.Size()) + " parts", false;
       if (!sheet_from_edge(x.sheet.face, own, x.tip[0], x.tip[1]))
         return why = "no sheet from a fold's edge", false;
@@ -2698,6 +2755,7 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
     }
     std::fprintf(stderr, "sheets: inner faces by sheet%s\n", l.c_str());
   }
+  ends_with_its_faces(result, faces);
   if (dbg)
   {
     std::fprintf(stderr, "sheets: wall %.4f mm3 valid %d\n", volume_of(result) * 1e9, (int)BRepCheck_Analyzer(result).IsValid());
