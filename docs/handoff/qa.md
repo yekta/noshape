@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-21 23:4x)
+# QA handoff (agent qa; current state only, updated 2026-12-22 00:5x)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,7 +7,7 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-21 21:1x UTC)
+## RESUME HERE (12-22 00:5x UTC)
 Waiter: `bash /root/qa-scratch/bin/wait4.sh` (run_in_background, timeout 7200000; decode per Tools; re-arm after each fire; TaskStop
 before re-arming after a unit-list edit). Counters: 1-4 SPD30REL/mac alerts/cut-auto compat/qa cut (qa-alerts), then NU units, NU+5
 loop.log, NU+6 UIPDEPQ, NU+7 NETSTORE count (new compat run), NU+8 /root/green/SHA (new green), NU+9 abmac-holds. Every result and
@@ -19,7 +19,10 @@ PENDING line: /root/qa-scratch/scores-1212.txt. agent_status right before every 
   qa-compat-loop runs its compat check + maccand.sh. All clean -> the verdict at once; anything missing at 04:10 or not GO -> the
   fallback is pinned and gets the verdict. compat/verdict-early then silences the 04:50 timer's second verdict. If the unit died:
   `echo <full sha> > compat/cut-pin; CUT_EARLY=1 bash bin/cut-auto.sh verdict`. Candidates need a T1 CI run; last-green is T0 only.
-- 23:13: CI 50902022144 green, **candidate f86ddc5fa1 pinned**; fallback 7cc0ab61's A/B vs 0.4.107 clean (5 docs, 0 holds).
+- **05:00 state at 00:47**: CI 50902022144 green, **f86ddc5fa1 pinned** (23:13). Its Mac A/B vs 0.4.107: 5 of 5 docs clean (largest over 1 s:
+  1.034x); CONFIRM rows follow the compat check. Compat check in vibe2's slot since 00:44; then maccand.sh (its Linux half needs one more
+  slot ticket, behind psui rp10, tiers/t2.sh and a replay queued at 00:47: the likeliest cause of a late MACDIFF). **Fallback 7cc0ab61**:
+  every check clean, A/B vs 0.4.107 0 holds; it takes over at 04:10 by itself. Verdict = "qa cut verdict" in /tmp/lead/qa-alerts -> lead.
 - **Armed: unit qa-parity1222** (bin/parity1222.sh, log suites/parity-1222/run.log; DECISIONS 0a87f948de; starts after CAND1222-DONE): pins the
   newest green, then on ymini v0.4.107's model timing vs live (84 docs, 6 threads; 11-13 was 73/84, 25.2 s with 12) and the full model run;
   on vibe2 drw-* takes -> assemblies + exchange (bin/rest-v2.sh) + export score -> the scenario sample. Sample: 1,220 scenarios, one take each,
