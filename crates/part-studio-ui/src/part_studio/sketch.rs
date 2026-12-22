@@ -1350,7 +1350,15 @@ impl PartStudioView {
         let got = self.sketch_hover_pick(id, cx);
         let got = self.offset_past_a_point(got, cx);
         let got = self.acquired_end_past_its_curve(got, cx).or(got);
-        got.filter(|i| !self.under_open_value_box(*i, cx))
+        got.filter(|i| !self.under_open_value_box(*i, cx) && !self.extend_picked(*i))
+    }
+
+    /// Whether pick `i` is the line Extend is extending or its picked end: neither lights over the pick's own band (live2
+    /// hm1221-userflow4 s137).
+    fn extend_picked(&self, i: u32) -> bool {
+        let Some(ed) = self.sketch.as_ref().filter(|ed| ed.tool == Tool::Extend && ed.extend_from.is_some()) else { return false };
+        let e = self.sketch_entity_of_pick(i);
+        e.is_some() && (e == ed.extend_from || e == ed.extend_end)
     }
 
     /// Whether pick `i` is what the dimension whose value box is open measures: it doesn't light while the box is open
@@ -2591,14 +2599,19 @@ impl PartStudioView {
                 }
                 let mirrors = self.sketch.as_ref().is_some_and(|ed| ed.tool == Tool::Mirror && ed.has_mirror_axis());
                 let draws = self.sketch.as_ref().is_some_and(|ed| ed.tool.draws());
+                let extends = self.sketch.as_ref().is_some_and(|ed| ed.tool == Tool::Extend && ed.extend_from.is_some());
                 if let Some(out) = self.with_sketch(cx, |ed, data| ed.tool_down(data, p, hovered, shift, dbl)) {
                     // A click that commits a shape (not a Line chain's next point): the new curve under the still pointer
                     // drawn plain, no snap square (live sketch-tools-1123, qa SKT-POSTCOMMIT-HOVER: 3 point arc, tangent
                     // arc, ellipse).
                     let committed = draws && out.changed && self.sketch.as_ref().is_some_and(|ed| !ed.mid_draw());
-                    if (mirrors || committed) && out.changed {
+                    // (The line just extended too: live2 hm1221-userflow4 s140, nothing lit.)
+                    if (mirrors || committed || extends) && out.changed {
                         self.hold_sketch_hover(*position);
                         self.ui.sketch_hover_held_by_esc = false;
+                    }
+                    if let Some(ed) = self.sketch.as_mut().filter(|ed| ed.tool == Tool::Extend && ed.extend_from.is_some() && ed.extend_from == ed.hover) {
+                        (ed.hover, self.hover) = (None, None);
                     }
                     self.apply_outcome(out, window, cx);
                 }

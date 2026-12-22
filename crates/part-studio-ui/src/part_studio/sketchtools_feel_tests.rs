@@ -356,6 +356,36 @@ fn rows() -> Vec<Row> {
             }));
             expect(ahead, false, "an extension drawn past the line's end")
         } },
+        Row { id: "extend / the picked line and the one just extended are unlit", live: "live2 hm1221-userflow4 s137: no hover over the picked line's band; s139: the curve reached lit; s140-s142: nothing lit after the second click", gap: false, check: |cx| {
+            let (window, view) = sketch_with(cx, "st-extend-unlit", Tool::Line);
+            for (a, b) in [((300., 300.), (400., 300.)), ((500., 240.), (500., 360.))] {
+                click(cx, window, &view, a);
+                click(cx, window, &view, b);
+                keys(cx, window, &["escape"]);
+                cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Line, w, cx))).unwrap();
+            }
+            cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Extend, w, cx))).unwrap();
+            // What lights where the pointer rests (no GPU here: the hover goes by reach).
+            let mut lit = |cx: &mut TestAppContext, at: (f64, f64)| {
+                pointer(cx, window, &view, at);
+                cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+                    let vp = v.viewport.clone();
+                    vp.update(cx, |vp, _| vp.place_pointer(glam::DVec2::new(at.0, at.1)));
+                    v.on_viewport_event(&vp, &ViewportEvent::Hover(None), w, cx);
+                }))
+                .unwrap();
+                cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().hover.is_some())
+            };
+            let before = lit(cx, (395., 300.));
+            click(cx, window, &view, (395., 300.));
+            let at_click = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().hover.is_some());
+            let picked = lit(cx, (395., 300.));
+            let reached = lit(cx, (500., 300.));
+            click(cx, window, &view, (500., 300.));
+            let extended = lit(cx, (500., 300.));
+            let moved = lit(cx, (500., 320.));
+            expect((before, at_click, picked, reached, extended, moved), (true, false, false, true, false, true), "lit: before the pick, at it, resting on it, on the curve, after the second click, moved on")
+        } },
         Row { id: "text / two clicks, then its dialog", live: "the first corner, then the opposite one; the Text dialog opens with 'Default text' selected", gap: false, check: |cx| {
             let (window, view) = sketch_with(cx, "st-text", Tool::Text);
             click(cx, window, &view, (300., 300.));
