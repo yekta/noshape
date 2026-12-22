@@ -541,9 +541,13 @@ User, about 02:10 the same night: "Actually 1 day idle gets deleted rule was fin
 - It replaces the earlier 120 GB cap, the 6-12 h rules and the clearing of `*-keep/` after 2 days. The lead's mac-guard unit checks every 15 min.
 - Unchanged: an agent removes its own copies when its work lands or is dropped (12-21 above). Reuse one worktree name per Mac, so the kept build files are used again.
 
-## spark, a new build host (user, 12-22): NOT IN USE until the lead says so
+## spark, a new build host (user, 12-22): in use since 02:53 UTC
 User: "it should utilize it as much as possible. Just like other machines." `ssh spark`, user noshape, aarch64 Ubuntu, 10 cores, 16 GB RAM.
 - It's the user's PRODUCTION machine. Only the `noshape` login; never the user's own account, sudo, the `sc-*` services or system settings. A guard kills our jobs when free RAM is low and holds new ones (`/run/noshape-hold`): rerun them, never work around it.
+- GPU: blocked for noshape in the system. On 12-22 02:47 our render tests picked the production NVIDIA GPU and caused a GPU fault there. Never ask for the block to be lifted. Drawing goes through lavapipe on Vulkan (68 of 68 render tests); `WGPU_BACKEND=gl` fails there.
+- noshape-render, noshape-scene and app tests count on spark only once a T1 passed under the block without "skipping". ui-parity replays: compare a few takes with vibe2's first.
+- Order of moving in: nightly T2, then crate tests and suites (`NOSHAPE_RB_HOST=spark`, the overflow when a Mac's slot queue is 2+ deep), then Boolean gates with a baseline made on spark. If the lead says stop, stop at once: it means production is affected.
+- Builds slow production's image models by about 3-6 %, tests by about 2 %: one heavy job at a time, no exceptions.
 - For: cargo check, clippy, crate tests, full suites, the nightly T2, Boolean gates, ui-parity replays once drawing is checked there. One heavy job at a time (`~/bin/slot`), one cargo build at a time (the cargo wrapper).
 - Not for: x86 release builds and their final checks, private docs, a before/after comparison with one side on another host, speed numbers compared with other machines.
 - C and C++ (OCCT, OpenNURBS, our kernel) build with `-ffp-contract=off`, as on the Macs and in CI: gcc on aarch64 fuses multiply-adds by default.
