@@ -21,6 +21,9 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 | drw-chooser-config-caret | see the row | the test | DRW-CHOOSER-READ-AS-PANEL |
 | drw-ordinate-reset-menu | see the row | probably ours | DRW-ORDINATE-MENU-ON-VIEW |
 | drw-sheet-ref-change-config | fixed (099f1d0fea): 6 of 6 states match, psui's replay on spark 12-22 | done | DRW-CONFIG-REFERENCE-TOOLTIP-NEWLINE |
+| drw-chooser-sort, -config-caret | see the row | the test | DRW-CHOOSER-READ-AS-PANEL |
+| drw-ordinate-reset-menu | see the row | probably ours | DRW-ORDINATE-MENU-ON-VIEW |
+| drw-sheet-ref-change-config | the fix is on main (099f1d0fea); qa replays it on the next green | ours | DRW-CONFIG-REFERENCE-TOOLTIP-NEWLINE |
 | drw-insert-view-top-1to1 | retake asked | the reference, most likely | DRW-INSERTED-VIEW-SELECTION-KIND (live2) |
 
 - [ ] P2 **DRW-HOLE-TABLE-ORIGIN-SELECTS (psui)**, [ ] P2 **DRW-ISOMETRIC-STARTS-PROJECTED (psui)**, [ ] P2 **DRW-SECTION-EXCLUDE-PICK (psui)**, [ ] P3 **DRW-FIT-TEXT-READOUT (psui)**,
