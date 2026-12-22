@@ -14,7 +14,8 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   still fails as live in about 0.8 s, or with bool's word that the check needs the time.
   The other two are fine: cli-suppress-segv 1017 -> 1165 ms (+15%), c2-surf-workshop-loft 21 -> 28 ms.
 
-## qa 12-22 06:00: the drawing takes on green 44fd6cfae1 (vibe2, suites/parity-1222/drw.log): 386 of 427 match, 4228 of 4396 states
+## qa 12-22 06:00: the drawing takes on green 44fd6cfae1 (vibe2, suites/parity-1222/drw.log): 396 of 427 match, 4249 of 4396 states
+Scored again 07:45 from the same recordings with psui's scorer fix (85500136fe): 386 -> 396, the ten submenu takes; no other take changed its result. The next line counts the first scoring.
 40 differ and one (drw-sheet-ref-change-config) ends in a panic of the test build, first row below. 23 differ as on 12-08. The other 17 are the four rows below, plus takes not run on 12-08: drw-vprops-view-label-ok
 (DRW-VPROPS-CLEARS-SELECTION), drw-revision-table-hide-callouts-ok (DRW-REVISION-TABLE-TOOL) and drw-export-formats (s8: ours has no PDF row to pick; the Version list is open from s7).
 - [ ] P2 **DRW-CONFIG-REFERENCE-TOOLTIP-NEWLINE (psui)** OURS (drw-sheet-ref-change-config s2; twice on 44fd6cfae1; listed only as "not run" on 12-08 too): with the pointer on the Sheets panel's
@@ -22,7 +23,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   configuration's values with "\n" (drawing_extra.rs, `tip.push_str(&format!("\n{k}  {v}"))`, since 8e017a716c, 11-08) and goes to a one-line text; not confirmed by a trace. The check is a debug
   assertion, so released builds don't crash there; how they draw the hover isn't checked. Live's popup has its own lines: "Part 1 In progress", "Size", "Small".
   psui 12-22: cause confirmed by a test (the tooltip's text was measured as one line); fixed, in the land queue: any tooltip may have line breaks, and the row shows live's card.
-- [x] (landed 85500136fe, psui 12-22; qa rescores) P3 **DRW-SUBMENU-SCORED-AGAINST-NULL (psui)** THE TEST, not the app: 10 takes (drw-view-show-hidden-lines, -show-hide-edges / -parts / -sketches, -hide-auto-centermarks,
+- [x] (landed 85500136fe, psui 12-22; qa 12-22 07:45: all ten match) P3 **DRW-SUBMENU-SCORED-AGAINST-NULL (psui)** THE TEST, not the app: 10 takes (drw-view-show-hidden-lines, -show-hide-edges / -parts / -sketches, -hide-auto-centermarks,
   -order-send-to-back, -align-vertically, -rotate-horizontal-to, -rotate-vertical-to, drw-asm-view-display-show-all: the hover on a submenu's row).
   These recorders didn't read a drawing's menus: live's list is null with the menu open, at the right-click too, and that step matches. Since 559950fb2b (12-14) run.py's `submenu_as_read`
   gives a take from before 11-29 our submenu as the list, and that is compared with null. Nine of them matched on 12-08, -align-vertically had not run.
