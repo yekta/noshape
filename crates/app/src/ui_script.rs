@@ -670,6 +670,11 @@ fn locate_target(t: &Value, studio: &Studio, assembly: &Option<Entity<crate::ass
                 }
             }
         }
+        // A toolbar group live's session showed under another of its tools (ev1215-probe-offset-click-space-c: the
+        // Offset group shows the last used Slot).
+        if let Some(b) = name.strip_prefix("caret:").and(t.get("menu")).and_then(Value::as_str).and_then(|m| noshape_app_core::ui_script::bounds_of(&format!("caret:{m}"))) {
+            return Ok(b.center());
+        }
         return Err(format!("{name} is not shown"));
     }
     // A sketch constraint's glyph by its icon ("horizontal"), wherever ours draws it: live's runner clicked its pixel
