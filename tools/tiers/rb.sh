@@ -9,6 +9,8 @@
 #   tools/tiers/rb.sh --get noshape cargo build -p noshape   # then copies target/debug/noshape back into
 #                                                            # $CARGO_TARGET_DIR/debug/ to run the app here
 # NOSHAPE_RB_HOST overrides the host; NOSHAPE_RB_LOCAL=1 (or the host unreachable) runs the command here instead.
+# Without NOSHAPE_RB_HOST, a plain cargo run whose host (a Mac or spark) has runs waiting goes to the least busy of the three
+# (`pick`). Timing, x86, private docs and scripts with a host's own paths stay: name their host with NOSHAPE_RB_HOST.
 # NOSHAPE_RB_ONLY=1: on that host or not at all (exit 255 when it can't be reached).
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel)"
@@ -23,6 +25,31 @@ if [ -z "$host" ]; then
   done < tools/tiers/rb-hosts 2>/dev/null
 fi
 host=${host:-vibe2}
+# How many runs a host has ahead of us (held slot + queue), plus one when this worktree has no warm target there.
+ahead() {
+  case "$1" in
+    spark) ssh -o BatchMode=yes -o ConnectTimeout=5 spark "[ -e /run/noshape-hold ] && exit 1; n=\$(pgrep -u \$USER -fc '[l]ocal/bin/cargo'); [ -d ~/$dir/target ] || n=\$((n+1)); echo \$n";;
+    *) ssh -o BatchMode=yes -o ConnectTimeout=5 "$1" "cd ~/noshape-host || exit 1; n=\$(ls slotq | wc -l); [ -d slot1.d ] && n=\$((n+1)); [ -d $dir/target ] || n=\$((n+1)); echo \$((n))";;
+  esac 2>/dev/null
+}
+# A command any of the three can run: it calls cargo and names no path, slot or timing of one host (scripts are read too).
+movable() {
+  local text="$*" a
+  for a in "$@"; do case "$a" in *.sh) [ -f "$a" ] && text+=$(<"$a");; esac; done
+  [[ "$text" == *cargo* && ! "$text" =~ noshape-host|~/|HOME|/home/|/Users/|slot|tlock|NOSHAPE_PARITY|--release|--get ]]
+}
+pick() {
+  local t h n best=$host own least; own=$(ahead "$host"); own=${own:-99}; least=$own
+  [ "$own" -eq 0 ] && return
+  t=$(mktemp -d); for h in ymini ymini2 spark; do [ "$h" = "$host" ] || ahead "$h" > "$t/$h" & done; wait
+  for h in ymini ymini2 spark; do n=$(cat "$t/$h" 2>/dev/null); [ -n "$n" ] && [ "$n" -lt "$least" ] && { best=$h; least=$n; }; done
+  rm -rf "$t"
+  [ "$best" != "$host" ] && echo "== rb: $host has $own ahead, using $best ($least)" >&2
+  host=$best
+}
+if [ -z "${NOSHAPE_RB_HOST:-}" ] && [ "${NOSHAPE_RB_LOCAL:-0}" != 1 ]; then
+  case "$host" in ymini|ymini2|spark) movable "$@" && pick;; esac
+fi
 if [ "${NOSHAPE_RB_ONLY:-0}" = 1 ] && ! ssh -o BatchMode=yes -o ConnectTimeout=20 "$host" true 2>/dev/null; then
   echo "== rb: $host unreachable" >&2; exit 255
 fi
@@ -38,7 +65,8 @@ fi
 # Times (-t) kept so cargo rebuilds only what changed; deleted files go too (--delete).
 # On the user's Mac transfers are capped so they never crowd out the user's own connection (user 11-22).
 bw=(); case "$host" in ymini|ymini2|mac) true;; *) false;; esac && bw=(--bwlimit=6000)
-ssh -o BatchMode=yes "$host" "mkdir -p ~/$dir/src" && rsync -a "${bw[@]}" --delete --exclude=.git --exclude=/target --exclude='/target-*' -e "ssh -o BatchMode=yes" ./ "$host:$dir/src/" \
+# A worktree new to the host starts from its newest copy there, so only the differences cross the network (1.8 GB otherwise).
+ssh -o BatchMode=yes "$host" "[ -d ~/$dir/src ] || { mkdir -p ~/$dir; s=\$(ls -td ~/${dir%/*}/*/src 2>/dev/null | head -1); [ -n \"\$s\" ] && { cp -Rpc \"\$s\" ~/$dir/src.new 2>/dev/null || { rm -rf ~/$dir/src.new; cp -Rp \"\$s\" ~/$dir/src.new; }; } && mv ~/$dir/src.new ~/$dir/src; }; mkdir -p ~/$dir/src" && rsync -a "${bw[@]}" --delete --exclude=.git --exclude=/target --exclude='/target-*' -e "ssh -o BatchMode=yes" ./ "$host:$dir/src/" \
   || { echo "== rb: sync to $host failed" >&2; exit 1; }
 cmd=$(printf '%q ' "$@")
 # The remote run stops when this ssh does (-tt gives it a terminal, so a killed rb.sh kills the build there too).

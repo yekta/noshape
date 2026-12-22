@@ -554,3 +554,9 @@ User: "it should utilize it as much as possible. Just like other machines." `ssh
 - C and C++ (OCCT, OpenNURBS, our kernel) build with `-ffp-contract=off`, as on the Macs and in CI: gcc on aarch64 fuses multiply-adds by default.
 - Its home is cleaned like the Macs': idle 24 h, cap 480 GB.
 - rb.sh's default host and fallback is vibe2 (vibex9 is gone).
+- **2026-12-22 08:25, builds go to the idlest host by themselves (user's utilization check).** When its own host (a Mac or
+  spark) has runs waiting, `rb.sh` sends a plain cargo run to the least busy of ymini, ymini2 and spark, and prints where it went;
+  a cold worktree there starts from the newest copy on that host. Scripts with one host's paths, `--release`, timing, x86 and
+  private docs stay: for those, name the idler host with NOSHAPE_RB_HOST when yours has a queue. spark's `slot` starts plain
+  cargo runs at once (the cargo wrapper queues them), so only replays, suites, gates and timing hold it. The sweep flags a host
+  that idles while another has a queue. Work that needs neither x86 nor private docs goes to spark before vibe2.
