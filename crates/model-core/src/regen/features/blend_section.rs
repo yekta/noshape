@@ -10247,7 +10247,7 @@ mod tests {
         assert_eq!(at.len(), 2);
         let (chain, faces) = (chain_ordered(&body, &at, true).unwrap(), body.faces());
         let scale = body.bounding_box(false).unwrap().diagonal();
-        let (tools, ..) = ball_tools(&body, &chain, &body.edge_faces().unwrap(), &faces, ([2.0; 2], Section::Circular, false, false), scale, None).unwrap();
+        let (tools, ..) = ball_tools(&body, &chain, &body.edge_faces().unwrap(), &faces, ([2.0; 2], Section::Circular, false), scale, None).unwrap();
         let rims: Vec<Shape> = chain.iter().map(|c| c.shape.clone()).collect();
         let made = k::blend_direct(&body, &tools, &rims).unwrap().shape;
         assert!(made.is_valid());
