@@ -331,6 +331,13 @@ impl Shape {
         Ok(FaceProjection { point: v3(r.point), u: r.u, v: r.v, distance: r.distance })
     }
 
+    /// The foot of `p` next to a foot nearby (its parameters `uv`), by Newton's method held to getting nearer: on the
+    /// face (`inside`) or on its surface past the face too; none where there's none there.
+    pub fn foot_walked(&self, p: DVec3, uv: DVec2, inside: bool) -> Result<Option<FaceProjection>> {
+        let r = ck(ffi::face_foot_walked(self.raw(), p3(p), uv.x, uv.y, inside))?;
+        Ok((r.distance >= 0.0).then(|| FaceProjection { point: v3(r.point), u: r.u, v: r.v, distance: r.distance }))
+    }
+
     /// The foot of `p` on the face's surface (past the face's boundary too) by Newton's method from the parameters `uv`
     /// of a foot nearby; none where that stops on no foot.
     pub fn surface_foot_near(&self, p: DVec3, uv: DVec2) -> Result<Option<FaceProjection>> {

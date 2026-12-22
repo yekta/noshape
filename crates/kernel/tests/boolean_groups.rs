@@ -374,6 +374,52 @@ fn a_curved_side_and_its_mirror_image_unify_into_one_face() {
     assert!(s.is_valid() && (s.volume().unwrap() - v).abs() < 1e-9 * v);
 }
 
+/// A curved wall with two strips below it, each extruded from a piece of its edge (what two bosses' rounds running off a
+/// flange leave: c2-impeller-loft's Fillet Bohrungssitz Ansaugflasch): one face with both after one unify.
+#[test]
+fn a_curved_side_takes_two_strips_below_it() {
+    let p = |x: f64, z: f64| DVec3::new(x, 0.0, z);
+    let spline = make_interpolated_spline(&[p(0.0, 0.0), p(5.0, 2.0), p(10.0, 1.0), p(15.0, 4.0)], &[], false).unwrap();
+    let wire = make_wire(&[spline.clone(), make_line(p(15.0, 4.0), p(15.0, 10.0)).unwrap(), make_line(p(15.0, 10.0), p(0.0, 10.0)).unwrap(), make_line(p(0.0, 10.0), p(0.0, 0.0)).unwrap()]).unwrap();
+    let half = extrude(&make_face_from_wire(&wire, true).unwrap(), DVec3::new(0.0, 5.0, 0.0)).unwrap().shape;
+    let strip = |x: f64| {
+        let about = make_box_corners(DVec3::new(x, -1.0, -5.0), DVec3::new(x + 3.0, 1.0, 9.0)).unwrap();
+        let near = common(&spline, &about).unwrap().shape.edges().remove(0);
+        extrude(&extrude(&near, DVec3::new(0.0, 0.0, 3.0)).unwrap().shape, DVec3::new(0.0, -2.0, 0.0)).unwrap().shape
+    };
+    let fused = boolean(BooleanOp::Fuse, std::slice::from_ref(&half), &[strip(1.0), strip(9.0)], &BooleanOptions::default()).unwrap().shape;
+    let s = unify_same_domain(&fused).unwrap().shape;
+    // The wall with both strips, and each strip's own top.
+    let curved = |s: &Shape| s.faces().iter().filter(|f| matches!(f.face_surface(), Ok(Surface::Extrusion { direction }) if direction.y.abs() > 0.5)).count();
+    assert_eq!([curved(&fused), curved(&s)], [5, 3], "of {} faces", s.faces().len());
+    let v = fused.volume().unwrap();
+    assert!(s.is_valid() && (s.volume().unwrap() - v).abs() < 1e-9 * v);
+}
+
+/// Three curved walls end to end, the first on the whole curve, the others each on a piece of it: one face, the last
+/// one's neighbour put on the first's surface.
+#[test]
+fn a_curved_side_in_a_chain_of_pieces_unifies_into_one_face() {
+    let p = |x: f64, z: f64| DVec3::new(x, 0.0, z);
+    let spline = make_interpolated_spline(&[p(0.0, 0.0), p(5.0, 2.0), p(10.0, 1.0), p(15.0, 4.0)], &[], false).unwrap();
+    let block = |low: &Shape, y: f64, dy: f64| {
+        let i = low.edge_info().unwrap();
+        let (a, b) = (i.start, i.end);
+        let (c, d) = (p(b.x, 10.0), p(a.x, 10.0));
+        let wire = make_wire(&[low.clone(), make_line(b, c).unwrap(), make_line(c, d).unwrap(), make_line(d, a).unwrap()]).unwrap();
+        extrude(&make_face_from_wire(&wire, true).unwrap(), DVec3::new(0.0, dy, 0.0)).unwrap().shape.translated(DVec3::new(0.0, y, 0.0)).unwrap()
+    };
+    let about = make_box_corners(DVec3::new(5.0, -1.0, -5.0), DVec3::new(10.0, 1.0, 9.0)).unwrap();
+    let piece = || common(&spline, &about).unwrap().shape.edges().remove(0);
+    let walls = [block(&spline, 0.0, 2.0), block(&piece(), 2.0, 2.0), block(&piece(), 4.0, 3.0)];
+    let fused = boolean(BooleanOp::Fuse, &walls[..1], &walls[1..], &BooleanOptions::default()).unwrap().shape;
+    let s = unify_same_domain(&fused).unwrap().shape;
+    let curved = |s: &Shape| s.faces().iter().filter(|f| matches!(f.face_surface(), Ok(Surface::Extrusion { .. }))).count();
+    assert_eq!([curved(&fused), curved(&s)], [3, 1], "of {} faces", s.faces().len());
+    let v = fused.volume().unwrap();
+    assert!(s.is_valid() && (s.volume().unwrap() - v).abs() < 1e-9 * v);
+}
+
 /// The same with both halves placed by a location (their faces located, as a mirror's in a part: c2-hunting-knife's
 /// Mirror 1, its edge strip in two for live's one).
 #[test]

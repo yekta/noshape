@@ -1165,10 +1165,12 @@ fn fillet_in(ev: &mut EvalCtx, mut split: Option<&mut bool>) -> FResult<()> {
         if !ev.bool("allowEdgeOverflow")
             && !width
             && let Some(split) = split.as_deref_mut()
-            && let Ok(Some(others)) = super::blend_section::cliff_bosses_first(ev, bi, &edges, radius)
+            && let Ok(Some(others)) = super::blend_section::cliff_bosses_first(ev, bi, &edges, radius, |shape, rest| ring_rims(shape, rest, radius))
         {
             *split = true;
-            work.push((bi, others, cut_slivers));
+            if !others.is_empty() {
+                work.push((bi, others, cut_slivers));
+            }
             continue;
         }
         // A tube's round whose ball would touch it past its end: over the end's rim, as live's.
@@ -1450,6 +1452,16 @@ fn all_lines(edges: &[k::Shape]) -> bool {
 
 /// Edges and their radii.
 type EdgeSet = (Vec<k::Shape>, Vec<f64>);
+
+/// `edges` as rims whose rounds of radius `r` are cut on their own before OCCT is asked: running off their plane or
+/// over a face's far edge.
+fn ring_rims(shape: &k::Shape, edges: &[usize], r: f64) -> Option<super::blend_section::Rims> {
+    use super::blend_section::{RimBlend, cliff_ahead, rims, rims_overflow};
+    let rims = rims(shape, edges)?;
+    let shapes: Vec<k::Shape> = edges.iter().filter_map(|&e| shape.sub_shape(ShapeType::Edge, e).ok()).collect();
+    let on_their_own = rims_overflow(&rims, shape, &[r], RimBlend::Round) || (edges.len() > 1 && rust_groups(shape, &shapes, &[r]).is_none() && cliff_ahead(shape, edges, r));
+    on_their_own.then_some(rims)
+}
 
 /// When noshape's blend declines the whole fillet but takes some of its edge groups (edges joined through shared
 /// vertices): those groups, and the rest. None when it takes all or none, or there's one group.

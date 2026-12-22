@@ -5440,175 +5440,212 @@ TopoDS_Shape share_mirrored_extrusions(const TopoDS_Shape& s, HHist& hist)
   ShapeAncMap ef;
   unique_ancestors(s, TopAbs_EDGE, TopAbs_FACE, ef);
   occ::handle<BRepTools_ReShape>                         rs = new BRepTools_ReShape;
-  NCollection_Map<TopoDS_Shape, TopTools_ShapeMapHasher> moved;
+  NCollection_Map<TopoDS_Shape, TopTools_ShapeMapHasher> moved, bases;
+  // (A face put on another's surface, and that other.)
+  NCollection_DataMap<TopoDS_Shape, TopoDS_Shape, TopTools_ShapeMapHasher> onto;
   BRep_Builder                                           B;
+  // (Its curve's length in its parameter; 0: no surface of linear extrusion.)
+  const auto span = [](const TopoDS_Face& f) {
+    TopLoc_Location l;
+    const auto      e = occ::down_cast<Geom_SurfaceOfLinearExtrusion>(BRep_Tool::Surface(f, l));
+    return e.IsNull() ? 0.0 : e->BasisCurve()->LastParameter() - e->BasisCurve()->FirstParameter();
+  };
+  // The pairs, those on a longer curve first: onto its surface, which can take several (a flange's wall drawn as a piece
+  // of a spline, a strip on the whole spline at each side of it under a boss's round).
+  std::vector<std::pair<double, int>> pairs;
   for (int i = 1; i <= ef.Extent(); ++i)
   {
     const ShapeList& fs = ef(i);
     if (fs.Extent() != 2 || fs.First().IsSame(fs.Last()) || kept_edge(ef.FindKey(i)))
       continue;
-    const TopoDS_Face a = TopoDS::Face(fs.First()), b = TopoDS::Face(fs.Last());
-    if (moved.Contains(a) || moved.Contains(b))
-      continue;
-    // (Compared where they are: a mirror's image placed by a location, c2-hunting-knife's Mirror 1; the face is made
-    // again on the first one's surface and location.)
-    TopLoc_Location                 la, lb;
-    const occ::handle<Geom_Surface> raw_a = BRep_Tool::Surface(a, la), raw_b = BRep_Tool::Surface(b, lb);
-    if (raw_a.IsNull() || raw_b.IsNull() || (raw_a == raw_b && la.IsEqual(lb)))
-      continue;
-    const auto ea = occ::down_cast<Geom_SurfaceOfLinearExtrusion>(BRep_Tool::Surface(a));
-    const auto eb = occ::down_cast<Geom_SurfaceOfLinearExtrusion>(BRep_Tool::Surface(b));
-    if (ea.IsNull() || eb.IsNull() || !ea->Direction().IsParallel(eb->Direction(), 1e-12))
-      continue;
-    const double k = ea->Direction().Dot(eb->Direction()) > 0 ? 1.0 : -1.0;
-    double       u0, u1, v0, v1;
-    BRepTools::UVBounds(b, u0, u1, v0, v1);
-    Bnd_Box box;
-    BRepBndLib::Add(b, box);
-    const double tol = 1e-9 * std::max(1.0, std::sqrt(box.SquareExtent()));
-    // b's u on a's curve, u_a = sigma u_b + tau: the same (sigma 1, tau 0), or pieces of one curve meeting at an end
-    // of each, run the same way or the other (c2-impeller-loft's spline split between two extrudes, its mirror's
-    // piece reversed; live one face).
-    const occ::handle<Geom_Curve>& ca = ea->BasisCurve();
-    const double                   fa_ = ca->FirstParameter(), la_ = ca->LastParameter();
-    double                         sigma = 0, tau = 0, c = 0;
-    const std::array<std::pair<double, double>, 9> tries{{{1, 0}, {1, fa_ - u0}, {1, fa_ - u1}, {1, la_ - u0}, {1, la_ - u1}, {-1, fa_ + u0}, {-1, fa_ + u1}, {-1, la_ + u0}, {-1, la_ + u1}}};
-    for (const auto& [sg, tu] : tries)
-    {
-      const double cc = gp_Vec(ca->Value(tu + sg * (u0 + u1) / 2), eb->BasisCurve()->Value((u0 + u1) / 2)).Dot(gp_Vec(ea->Direction()));
-      bool         same = true;
-      for (int iu = 0; iu <= 8 && same; ++iu)
-        for (int iv = 0; iv <= 2 && same; ++iv)
-        {
-          const double u = u0 + (u1 - u0) * iu / 8, v = v0 + (v1 - v0) * iv / 2;
-          same = eb->Value(u, v).Distance(ea->Value(tu + sg * u, k * v + cc)) <= tol;
-        }
-      if (same)
-      {
-        sigma = sg;
-        tau   = tu;
-        c     = cc;
-        break;
-      }
-    }
-    bool closed = false;
-    for (TopExp_Explorer x(b, TopAbs_EDGE); x.More() && !closed; x.Next())
-      closed = BRep_Tool::IsClosed(TopoDS::Edge(x.Current()), b);
-    if (sigma == 0 || closed)
-      continue;
-    // b's range on a's curve; past its ends (pieces of one curve, each the extruded face of its own): one surface on
-    // the two curves joined, both faces made again on it.
-    const double lo = std::min(tau + sigma * u0, tau + sigma * u1), hi = std::max(tau + sigma * u0, tau + sigma * u1);
-    const double pt = 1e-9 * std::max(1.0, la_ - fa_);
-    occ::handle<Geom_Surface> ga = raw_a;
-    const bool                inside = lo >= fa_ - pt && hi <= la_ + pt;
-    if (!inside)
-    {
-      const auto ba = occ::down_cast<Geom_BSplineCurve>(ca), bb = occ::down_cast<Geom_BSplineCurve>(eb->BasisCurve());
-      if (ba.IsNull() || bb.IsNull())
-        continue;
-      // b's curve as a piece of a's: reversed for sigma -1, its knots moved onto a's parameter, moved along the
-      // direction onto a's curve.
-      occ::handle<Geom_BSplineCurve> piece = occ::down_cast<Geom_BSplineCurve>(bb->Copy());
-      if (sigma < 0)
-        piece->Reverse();
-      const double d = sigma > 0 ? tau : tau - (bb->FirstParameter() + bb->LastParameter());
-      if (d != 0)
-      {
-        NCollection_Array1<double> knots(1, piece->NbKnots());
-        piece->Knots(knots);
-        for (int q = knots.Lower(); q <= knots.Upper(); ++q)
-          knots(q) += d;
-        piece->SetKnots(knots);
-      }
-      piece->Translate(gp_Vec(ea->Direction()) * -c);
-      occ::handle<Geom_BSplineCurve> joined;
-      if (std::abs(piece->LastParameter() - ba->FirstParameter()) <= pt && piece->EndPoint().Distance(ba->StartPoint()) <= tol)
-        joined = concat_shifted<Geom_BSplineCurve, gp_Pnt, NCollection_Array1<gp_Pnt>>(piece, ba);
-      else if (std::abs(ba->LastParameter() - piece->FirstParameter()) <= pt && ba->EndPoint().Distance(piece->StartPoint()) <= tol)
-        joined = concat_shifted<Geom_BSplineCurve, gp_Pnt, NCollection_Array1<gp_Pnt>>(ba, piece);
-      if (joined.IsNull())
-        continue;
-      // (Pieces of one spline join inside a span of it: the knot between them goes. Copies of a curve end to end (a
-      // pattern's arcs, cf-surface-pattern's Surface Pattern 3, live faces apart) keep it.)
-      int at = 0;
-      for (int q = 2; q < joined->NbKnots() && at == 0; ++q)
-        if (std::abs(joined->Knot(q) - (piece->LastParameter() <= ba->FirstParameter() + pt ? ba->FirstParameter() : ba->LastParameter())) <= pt)
-          at = q;
-      if (at == 0 || !joined->RemoveKnot(at, 0, tol))
-        continue;
-      ga = new Geom_SurfaceOfLinearExtrusion(joined, ea->Direction());
-      t_joined_pieces.push_back(ga);
-    }
-    // `f` made again on ga (where a is) with its curves mapped by t, turned over where t does.
-    auto remade = [&](const TopoDS_Face& f, const gp_Trsf2d& t, bool flip) -> TopoDS_Shape {
-      const TopLoc_Location to_f = f.Location().Inverted();
-      TopoDS_Face           F;
-      B.MakeFace(F, ga, to_f * la, BRep_Tool::Tolerance(f));
-      const TopoDS_Face ff = TopoDS::Face(f.Oriented(TopAbs_FORWARD));
-      for (TopoDS_Iterator w(ff); w.More(); w.Next())
-      {
-        std::vector<TopoDS_Edge> es;
-        for (TopExp_Explorer x(w.Value(), TopAbs_EDGE); x.More(); x.Next())
-        {
-          const TopoDS_Edge e = TopoDS::Edge(x.Current());
-          double            f0, f1;
-          const auto        pc = BRep_Tool::CurveOnSurface(e, ff, f0, f1);
-          if (pc.IsNull())
-            return TopoDS_Shape();
-          double g0, g1;
-          if (BRep_Tool::CurveOnSurface(e, ga, la, g0, g1).IsNull())
-          {
-            B.UpdateEdge(e, occ::down_cast<Geom2d_Curve>(pc->Transformed(t)), ga, la, BRep_Tool::Tolerance(e));
-            B.Range(e, ga, la, f0, f1);
-          }
-          const TopoDS_Edge here = TopoDS::Edge(e.Moved(to_f));
-          es.push_back(flip ? TopoDS::Edge(here.Reversed()) : here);
-        }
-        if (flip)
-          std::reverse(es.begin(), es.end());
-        TopoDS_Wire W;
-        B.MakeWire(W);
-        for (const TopoDS_Edge& e : es)
-          B.Add(W, e);
-        W.Closed(BRep_Tool::IsClosed(W));
-        B.Add(F, W);
-      }
-      return flip ? F.Reversed() : TopoDS_Shape(F);
-    };
-    const TopoDS_Shape fa = inside ? TopoDS_Shape() : remade(TopoDS::Face(a), gp_Trsf2d(), false);
-    if (!inside && fa.IsNull())
-      continue;
-    // b's (u, v) to a's (sigma u + tau, k v + c).
-    gp_Trsf2d t;
-    if (sigma > 0 && k > 0)
-      t.SetTranslation(gp_Vec2d(tau, c));
-    else if (sigma > 0)
-    {
-      gp_Trsf2d m;
-      m.SetMirror(gp_Ax2d(gp_Pnt2d(0, c / 2), gp_Dir2d(1, 0)));
-      t.SetTranslation(gp_Vec2d(tau, 0));
-      t.Multiply(m);
-    }
-    else if (k < 0)
-      t.SetMirror(gp_Pnt2d(tau / 2, c / 2));
-    else
-    {
-      gp_Trsf2d m;
-      m.SetMirror(gp_Ax2d(gp_Pnt2d(tau / 2, 0), gp_Dir2d(0, 1)));
-      t.SetTranslation(gp_Vec2d(0, c));
-      t.Multiply(m);
-    }
-    const TopoDS_Shape fb = remade(TopoDS::Face(b), t, sigma * k < 0);
-    if (fb.IsNull())
-      continue;
-    if (!inside)
-      rs->Replace(TopoDS::Face(a.Oriented(TopAbs_FORWARD)), fa);
-    rs->Replace(TopoDS::Face(b.Oriented(TopAbs_FORWARD)), fb);
-    moved.Add(a);
-    moved.Add(b);
+    const double sa = span(TopoDS::Face(fs.First())), sb = span(TopoDS::Face(fs.Last()));
+    if (sa > 0 && sb > 0)
+      pairs.emplace_back(std::max(sa, sb), i);
   }
-  if (moved.IsEmpty())
+  std::stable_sort(pairs.begin(), pairs.end(), [](const auto& x, const auto& y) { return x.first > y.first; });
+  // (Again while a face goes onto another: its neighbours can follow it, a wall in pieces on copies of one surface.)
+  for (int onto_before = -1; onto_before != onto.Extent();)
+  {
+    onto_before = onto.Extent();
+    for (const auto& [longer, i] : pairs)
+    {
+      TopoDS_Face a = TopoDS::Face(ef(i).First()), b = TopoDS::Face(ef(i).Last());
+      if (moved.Contains(a) || moved.Contains(b))
+        continue;
+      if (onto.IsBound(b) || (!onto.IsBound(a) && !bases.Contains(a) && (bases.Contains(b) || span(a) < longer * (1 - 1e-9))))
+        std::swap(a, b);
+      if (onto.IsBound(b) || bases.Contains(b))
+        continue;
+      if (onto.IsBound(a))
+        a = TopoDS::Face(onto.Find(a));
+      // (Compared where they are: a mirror's image placed by a location, c2-hunting-knife's Mirror 1; the face is made
+      // again on the first one's surface and location.)
+      TopLoc_Location                 la, lb;
+      const occ::handle<Geom_Surface> raw_a = BRep_Tool::Surface(a, la), raw_b = BRep_Tool::Surface(b, lb);
+      if (raw_a.IsNull() || raw_b.IsNull() || (raw_a == raw_b && la.IsEqual(lb)))
+        continue;
+      const auto ea = occ::down_cast<Geom_SurfaceOfLinearExtrusion>(BRep_Tool::Surface(a));
+      const auto eb = occ::down_cast<Geom_SurfaceOfLinearExtrusion>(BRep_Tool::Surface(b));
+      if (ea.IsNull() || eb.IsNull() || !ea->Direction().IsParallel(eb->Direction(), 1e-12))
+        continue;
+      const double k = ea->Direction().Dot(eb->Direction()) > 0 ? 1.0 : -1.0;
+      double       u0, u1, v0, v1;
+      BRepTools::UVBounds(b, u0, u1, v0, v1);
+      Bnd_Box box;
+      BRepBndLib::Add(b, box);
+      const double tol = 1e-9 * std::max(1.0, std::sqrt(box.SquareExtent()));
+      // b's u on a's curve, u_a = sigma u_b + tau: the same (sigma 1, tau 0), or pieces of one curve meeting at an end
+      // of each, run the same way or the other (c2-impeller-loft's spline split between two extrudes, its mirror's
+      // piece reversed; live one face).
+      const occ::handle<Geom_Curve>& ca = ea->BasisCurve();
+      const double                   fa_ = ca->FirstParameter(), la_ = ca->LastParameter();
+      double                         sigma = 0, tau = 0, c = 0;
+      const std::array<std::pair<double, double>, 9> tries{{{1, 0}, {1, fa_ - u0}, {1, fa_ - u1}, {1, la_ - u0}, {1, la_ - u1}, {-1, fa_ + u0}, {-1, fa_ + u1}, {-1, la_ + u0}, {-1, la_ + u1}}};
+      for (const auto& [sg, tu] : tries)
+      {
+        const double cc = gp_Vec(ca->Value(tu + sg * (u0 + u1) / 2), eb->BasisCurve()->Value((u0 + u1) / 2)).Dot(gp_Vec(ea->Direction()));
+        bool         same = true;
+        for (int iu = 0; iu <= 8 && same; ++iu)
+          for (int iv = 0; iv <= 2 && same; ++iv)
+          {
+            const double u = u0 + (u1 - u0) * iu / 8, v = v0 + (v1 - v0) * iv / 2;
+            same = eb->Value(u, v).Distance(ea->Value(tu + sg * u, k * v + cc)) <= tol;
+          }
+        if (same)
+        {
+          sigma = sg;
+          tau   = tu;
+          c     = cc;
+          break;
+        }
+      }
+      bool closed = false;
+      for (TopExp_Explorer x(b, TopAbs_EDGE); x.More() && !closed; x.Next())
+        closed = BRep_Tool::IsClosed(TopoDS::Edge(x.Current()), b);
+      if (sigma == 0 || closed)
+        continue;
+      // b's range on a's curve; past its ends (pieces of one curve, each the extruded face of its own): one surface on
+      // the two curves joined, both faces made again on it.
+      const double lo = std::min(tau + sigma * u0, tau + sigma * u1), hi = std::max(tau + sigma * u0, tau + sigma * u1);
+      const double pt = 1e-9 * std::max(1.0, la_ - fa_);
+      occ::handle<Geom_Surface> ga = raw_a;
+      const bool                inside = lo >= fa_ - pt && hi <= la_ + pt;
+      if (!inside)
+      {
+        if (bases.Contains(a))
+          continue;
+        const auto ba = occ::down_cast<Geom_BSplineCurve>(ca), bb = occ::down_cast<Geom_BSplineCurve>(eb->BasisCurve());
+        if (ba.IsNull() || bb.IsNull())
+          continue;
+        // b's curve as a piece of a's: reversed for sigma -1, its knots moved onto a's parameter, moved along the
+        // direction onto a's curve.
+        occ::handle<Geom_BSplineCurve> piece = occ::down_cast<Geom_BSplineCurve>(bb->Copy());
+        if (sigma < 0)
+          piece->Reverse();
+        const double d = sigma > 0 ? tau : tau - (bb->FirstParameter() + bb->LastParameter());
+        if (d != 0)
+        {
+          NCollection_Array1<double> knots(1, piece->NbKnots());
+          piece->Knots(knots);
+          for (int q = knots.Lower(); q <= knots.Upper(); ++q)
+            knots(q) += d;
+          piece->SetKnots(knots);
+        }
+        piece->Translate(gp_Vec(ea->Direction()) * -c);
+        occ::handle<Geom_BSplineCurve> joined;
+        if (std::abs(piece->LastParameter() - ba->FirstParameter()) <= pt && piece->EndPoint().Distance(ba->StartPoint()) <= tol)
+          joined = concat_shifted<Geom_BSplineCurve, gp_Pnt, NCollection_Array1<gp_Pnt>>(piece, ba);
+        else if (std::abs(ba->LastParameter() - piece->FirstParameter()) <= pt && ba->EndPoint().Distance(piece->StartPoint()) <= tol)
+          joined = concat_shifted<Geom_BSplineCurve, gp_Pnt, NCollection_Array1<gp_Pnt>>(ba, piece);
+        if (joined.IsNull())
+          continue;
+        // (Pieces of one spline join inside a span of it: the knot between them goes. Copies of a curve end to end (a
+        // pattern's arcs, cf-surface-pattern's Surface Pattern 3, live faces apart) keep it.)
+        int at = 0;
+        for (int q = 2; q < joined->NbKnots() && at == 0; ++q)
+          if (std::abs(joined->Knot(q) - (piece->LastParameter() <= ba->FirstParameter() + pt ? ba->FirstParameter() : ba->LastParameter())) <= pt)
+            at = q;
+        if (at == 0 || !joined->RemoveKnot(at, 0, tol))
+          continue;
+        ga = new Geom_SurfaceOfLinearExtrusion(joined, ea->Direction());
+        t_joined_pieces.push_back(ga);
+      }
+      // `f` made again on ga (where a is) with its curves mapped by t, turned over where t does.
+      auto remade = [&](const TopoDS_Face& f, const gp_Trsf2d& t, bool flip) -> TopoDS_Shape {
+        const TopLoc_Location to_f = f.Location().Inverted();
+        TopoDS_Face           F;
+        B.MakeFace(F, ga, to_f * la, BRep_Tool::Tolerance(f));
+        const TopoDS_Face ff = TopoDS::Face(f.Oriented(TopAbs_FORWARD));
+        for (TopoDS_Iterator w(ff); w.More(); w.Next())
+        {
+          std::vector<TopoDS_Edge> es;
+          for (TopExp_Explorer x(w.Value(), TopAbs_EDGE); x.More(); x.Next())
+          {
+            const TopoDS_Edge e = TopoDS::Edge(x.Current());
+            double            f0, f1;
+            const auto        pc = BRep_Tool::CurveOnSurface(e, ff, f0, f1);
+            if (pc.IsNull())
+              return TopoDS_Shape();
+            double g0, g1;
+            if (BRep_Tool::CurveOnSurface(e, ga, la, g0, g1).IsNull())
+            {
+              B.UpdateEdge(e, occ::down_cast<Geom2d_Curve>(pc->Transformed(t)), ga, la, BRep_Tool::Tolerance(e));
+              B.Range(e, ga, la, f0, f1);
+            }
+            const TopoDS_Edge here = TopoDS::Edge(e.Moved(to_f));
+            es.push_back(flip ? TopoDS::Edge(here.Reversed()) : here);
+          }
+          if (flip)
+            std::reverse(es.begin(), es.end());
+          TopoDS_Wire W;
+          B.MakeWire(W);
+          for (const TopoDS_Edge& e : es)
+            B.Add(W, e);
+          W.Closed(BRep_Tool::IsClosed(W));
+          B.Add(F, W);
+        }
+        return flip ? F.Reversed() : TopoDS_Shape(F);
+      };
+      const TopoDS_Shape fa = inside ? TopoDS_Shape() : remade(TopoDS::Face(a), gp_Trsf2d(), false);
+      if (!inside && fa.IsNull())
+        continue;
+      // b's (u, v) to a's (sigma u + tau, k v + c).
+      gp_Trsf2d t;
+      if (sigma > 0 && k > 0)
+        t.SetTranslation(gp_Vec2d(tau, c));
+      else if (sigma > 0)
+      {
+        gp_Trsf2d m;
+        m.SetMirror(gp_Ax2d(gp_Pnt2d(0, c / 2), gp_Dir2d(1, 0)));
+        t.SetTranslation(gp_Vec2d(tau, 0));
+        t.Multiply(m);
+      }
+      else if (k < 0)
+        t.SetMirror(gp_Pnt2d(tau / 2, c / 2));
+      else
+      {
+        gp_Trsf2d m;
+        m.SetMirror(gp_Ax2d(gp_Pnt2d(tau / 2, 0), gp_Dir2d(0, 1)));
+        t.SetTranslation(gp_Vec2d(0, c));
+        t.Multiply(m);
+      }
+      const TopoDS_Shape fb = remade(TopoDS::Face(b), t, sigma * k < 0);
+      if (fb.IsNull())
+        continue;
+      if (!inside)
+        rs->Replace(TopoDS::Face(a.Oriented(TopAbs_FORWARD)), fa);
+      rs->Replace(TopoDS::Face(b.Oriented(TopAbs_FORWARD)), fb);
+      if (inside)
+      {
+        bases.Add(a);
+        onto.Bind(b, a);
+        continue;
+      }
+      moved.Add(a);
+      moved.Add(b);
+    }
+  }
+  if (moved.IsEmpty() && onto.IsEmpty())
     return s;
   const TopoDS_Shape out = rs->Apply(s);
   if (out.IsNull() || !BRepCheck_Analyzer(out).IsValid())

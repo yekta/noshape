@@ -7111,13 +7111,10 @@ pub fn arc_chamfer_run_on(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: k:
     Ok(true)
 }
 
-pub fn ring_blend(ev: &mut EvalCtx, bi: usize, rims: &Rims, edges: &[usize], sizes: &[f64], kind: RimBlend) -> FResult<()> {
-    use super::sheetmetal_util::{body_named, bool_named};
-    let body = ev.ctx.bodies[bi].clone();
+/// What each rim's round or chamfer takes off `body` (in parallel: OCCT's round of its wedge and two Booleans each).
+fn rim_tools(body: &crate::regen::context::Body, feature: crate::reference::FeatureId, rims: &Rims, edges: &[usize], sizes: &[f64], kind: RimBlend) -> FResult<Vec<NamedShape>> {
     let shape = &body.shape;
     let scale = shape.bounding_box(false).map(|b| b.diagonal()).unwrap_or(1.0).max(1e-9);
-    let feature = ev.feature;
-    // Each rim's tool on its own (in parallel: OCCT's round of its wedge and two Booleans each).
     let tool_of = |(rim, i): &(Rim, usize)| -> FResult<NamedShape> {
         let i = *i;
         let r = sizes.get(i).or(sizes.first()).copied().ok_or_else(|| fail("no size"))?;
@@ -7168,7 +7165,14 @@ pub fn ring_blend(ev: &mut EvalCtx, bi: usize, rims: &Rims, edges: &[usize], siz
     };
     use rayon::prelude::*;
     let legacy = k::kernel_legacy();
-    let cuts = rims.0.par_iter().map(|x| k::with_kernel_legacy(legacy.clone(), || tool_of(x))).collect::<FResult<Vec<_>>>()?;
+    rims.0.par_iter().map(|x| k::with_kernel_legacy(legacy.clone(), || tool_of(x))).collect()
+}
+
+pub fn ring_blend(ev: &mut EvalCtx, bi: usize, rims: &Rims, edges: &[usize], sizes: &[f64], kind: RimBlend) -> FResult<()> {
+    use super::sheetmetal_util::{body_named, bool_named};
+    let body = ev.ctx.bodies[bi].clone();
+    let shape = &body.shape;
+    let cuts = rim_tools(&body, ev.feature, rims, edges, sizes, kind)?;
     // A round or chamfer built directly where it can be (the tools' touch curves put on the part's faces, no cut:
     // c2-rings-loft's Fillet 1 375 -> ~95 ms, c2-hunting-knife's Chamfer 2 ~73 -> ~36 ms), else the cut.
     let tools: Vec<Shape> = cuts.iter().map(|c| c.shape.clone()).collect();
@@ -8661,9 +8665,12 @@ fn part_boss_tools(ev: &EvalCtx, body: &crate::regen::context::Body, edges: &[us
                 _ if is_cap(g)? => (g, f),
                 _ => continue,
             };
-            let out_of = faces[w].normal_at_point(m)?.normalize();
             let reach = if level == 0.0 { big + 0.1 * r } else { b.rc - tol };
-            if out_of.dot(n).abs() > 1e-6 || k::point_distances(&[around.o + n * level], &all[j])?[0] > reach {
+            if k::point_distances(&[around.o + n * level], &all[j])?[0] > reach {
+                continue;
+            }
+            let out_of = faces[w].normal_at_point(m)?.normalize();
+            if out_of.dot(n).abs() > 1e-6 {
                 continue;
             }
             // (Not the cap's bore.)
@@ -8853,7 +8860,7 @@ fn part_boss_tools(ev: &EvalCtx, body: &crate::regen::context::Body, edges: &[us
                     let c = q + (out_way * lean.cos() + n * lean.sin()) * r;
                     // (On its surface, past its edges too: a projection onto the face for each step out there was half of
                     // c2-impeller-loft's #47.)
-                    let pr = match faces[w].surface_foot_near(c, uv)? {
+                    let pr = match faces[w].foot_walked(c, uv, false)? {
                         Some(pr) => pr,
                         None => faces[w].project_point(c)?,
                     };
@@ -8884,6 +8891,7 @@ fn part_boss_tools(ev: &EvalCtx, body: &crate::regen::context::Body, edges: &[us
             let first = (start(up.1, around.at(DVec2::new(big, 0.0), from))?, ((r - b.h) / r).asin());
             let mut parts: Vec<(usize, f64, Option<RimBall>)> = Vec::new();
             let (mut w, mut ball, mut before) = (up.1, None::<RimBall>, from);
+            let mut found: Vec<(usize, f64, RimBall)> = Vec::new();
             for i in 1..STATIONS {
                 // (Closer toward the ends, where the ball leaves the plane tangent.)
                 let angle = from + (to - from) * (1.0 - (std::f64::consts::PI * i as f64 / STATIONS as f64).cos()) / 2.0;
@@ -8907,6 +8915,7 @@ fn part_boss_tools(ev: &EvalCtx, body: &crate::regen::context::Body, edges: &[us
                     }
                 }
                 let Some(at) = now else { return Err(fail("no ball under the rim on the faces beside the plane")) };
+                found.push((w, angle, at));
                 (ball, before) = (Some(at), angle);
             }
             parts.push((w, to, None));
@@ -8918,9 +8927,15 @@ fn part_boss_tools(ev: &EvalCtx, body: &crate::regen::context::Body, edges: &[us
                 for (i, x) in under.iter_mut().enumerate().skip(1) {
                     let p = base.lerp(at.foot, along(i));
                     let mut best = f64::MAX;
-                    for (f, near) in std::iter::once(w).chain((w != up.1).then_some(up.1)).zip(&mut feet) {
-                        let pr = match *near {
-                            Some(uv) => faces[f].project_point_near(p, uv)?,
+                    let on = [w, up.1];
+                    let on = &on[..if w == up.1 { 1 } else { 2 }];
+                    // (A foot inside one face: off the other, only its edge with this one is near.)
+                    let held = on.iter().zip(&feet).map(|(&f, near)| near.map_or(Ok(None), |uv| faces[f].foot_walked(p, uv, true))).collect::<k::Result<Vec<_>>>()?;
+                    let any = held.iter().any(Option::is_some);
+                    for ((&f, near), held) in on.iter().zip(&mut feet).zip(held) {
+                        let pr = match held {
+                            Some(pr) => pr,
+                            None if any => continue,
                             None => faces[f].project_point(p)?,
                         };
                         *near = Some(DVec2::new(pr.u, pr.v));
@@ -8941,14 +8956,20 @@ fn part_boss_tools(ev: &EvalCtx, body: &crate::regen::context::Body, edges: &[us
                     None => (vec![on(from)?], vec![rest_at(from)]),
                 };
                 let stop = leave.as_ref().map_or(rest_at(to), |x| [x.foot, x.c]);
-                let mut near = match &enter { Some((x, _)) => (start(w, x.foot)?, x.lean), None => first };
+                // (Each ball from the nearest one found on this face above, side by side.)
+                let mut near: Vec<(f64, (DVec2, f64))> = vec![(a, match &enter { Some((x, _)) => (start(w, x.foot)?, x.lean), None => first })];
+                near.extend(found.iter().filter(|f| f.0 == w && f.1 > a && f.1 < z).map(|(_, angle, x)| (*angle, (x.uv, x.lean))));
+                near.extend(leave.iter().map(|x| (z, (x.uv, x.lean))));
+                let angles: Vec<f64> = (1..STATIONS).map(|i| a + (z - a) * (1.0 - (std::f64::consts::PI * i as f64 / STATIONS as f64).cos()) / 2.0).collect();
+                let rolled: Vec<FResult<Option<RimBall>>> = angles.par_iter().map(|&angle| {
+                    let from = near.iter().min_by(|x, y| (x.0 - angle).abs().total_cmp(&(y.0 - angle).abs())).map_or(first, |x| x.1);
+                    k::with_kernel_legacy(legacy.clone(), || roll(w, angle, from, false))
+                }).collect();
                 let mut middle = DVec3::ZERO;
                 let mut balls = Vec::new();
-                for i in 1..STATIONS {
-                    let angle = a + (z - a) * (1.0 - (std::f64::consts::PI * i as f64 / STATIONS as f64).cos()) / 2.0;
-                    let Some(at) = roll(w, angle, near, false)? else { return Err(fail("no ball between two that fit under the rim")) };
-                    near = (at.uv, at.lean);
-                    if i == STATIONS / 2 {
+                for (i, (&angle, at)) in angles.iter().zip(rolled).enumerate() {
+                    let Some(at) = at? else { return Err(fail("no ball between two that fit under the rim")) };
+                    if i + 1 == STATIONS / 2 {
                         middle = at.c + ((at.foot - at.c) + (at.q - at.c)).normalize() * r;
                     }
                     // (Not next to an end: the faces meet there only as well as the part's edges do, and the foot would swing.)
@@ -8971,9 +8992,10 @@ fn part_boss_tools(ev: &EvalCtx, body: &crate::regen::context::Body, edges: &[us
                     let s = k::loft_tool(&secs.iter().map(|x| x[i].clone()).collect::<Vec<_>>(), false, &starts.iter().map(|x| x[i]).collect::<Vec<_>>(), true)?.shape;
                     Ok(if s.volume()? < 0.0 { s.reversed()? } else { s })
                 };
-                let s = through(0)?;
+                let (s, pocket) = rayon::join(|| k::with_kernel_legacy(legacy.clone(), || through(0)), || k::with_kernel_legacy(legacy.clone(), || through(1)));
+                let s = s?;
                 let names = names_of(&s, up.0, middle)?;
-                add([s, through(1)?], names);
+                add([s, pocket?], names);
                 (a, enter) = (z, leave);
             }
         }
@@ -9037,23 +9059,23 @@ fn is_round(name: &Name) -> bool {
     matches!(&**name, TopoName::Face { role: Role::Blend(_), .. })
 }
 
-/// `part` with rounds sewn into their pockets (`open`: the part with those cut, `trims`: each round's region
+/// `part` with rounds sewn into their pockets (`open`: the part with those cut and then `cuts`, `trims`: each round's region
 /// [`Plug::trimmed`]): the pockets' faces out, the rounds' in with their sides at the cutters.
-fn plugged(ev: &EvalCtx, part: &NamedShape, open: &k::OpResult, plugs: &[Plug], trims: Vec<k::Result<k::OpResult>>) -> FResult<NamedShape> {
-    // A cut's faces, less its first argument's `gone` and, `alone`, those of what cuts it.
-    let left = |cut: &k::OpResult, body: &NamedShape, by: &[NamedShape], gone: &dyn Fn(usize) -> bool, alone: bool| -> Vec<(Shape, Name)> {
+fn plugged(ev: &EvalCtx, part: &NamedShape, open: &k::OpResult, (plugs, cuts): (&[Plug], &[NamedShape]), trims: Vec<k::Result<k::OpResult>>) -> FResult<NamedShape> {
+    // A cut's faces, less its first argument's `gone` and those of the first `off` of what cuts it.
+    let left = |cut: &k::OpResult, body: &NamedShape, by: &[NamedShape], gone: &dyn Fn(usize) -> bool, off: usize| -> Vec<(Shape, Name)> {
         let args: Vec<&crate::naming::ShapeNames> = std::iter::once(&body.names).chain(by.iter().map(|t| &t.names)).collect();
         let names = ev.name_result(&args, &cut.history, &cut.shape, &BTreeMap::new(), None);
-        let drop: Vec<u32> = cut.history.records.iter().filter(|x| face_kept(x) && if x.arg == 0 { gone(x.input_index as usize) } else { alone }).map(|x| x.output_index).collect();
+        let drop: Vec<u32> = cut.history.records.iter().filter(|x| face_kept(x) && if x.arg == 0 { gone(x.input_index as usize) } else { x.arg as usize <= off }).map(|x| x.output_index).collect();
         cut.shape.faces().into_iter().zip(names).enumerate().filter(|(i, _)| !drop.contains(&(*i as u32))).map(|(_, f)| f).collect()
     };
     let named = |s: &Shape, side: &Name| NamedShape::new(s.clone(), vec![side.clone(); s.count(ShapeType::Face)]);
     let sides = plugs.iter().map(Plug::side).collect::<FResult<Vec<_>>>()?;
-    let pockets: Vec<NamedShape> = plugs.iter().zip(&sides).map(|(x, side)| named(&x.pocket, side)).collect();
-    let mut faces = left(open, part, &pockets, &|_| false, true);
+    let by: Vec<NamedShape> = plugs.iter().zip(&sides).map(|(x, side)| named(&x.pocket, side)).chain(cuts.iter().cloned()).collect();
+    let mut faces = left(open, part, &by, &|_| false, plugs.len());
     for ((plug, side), cut) in plugs.iter().zip(&sides).zip(trims) {
         let cutters: Vec<NamedShape> = plug.cutters.iter().map(|c| named(c, side)).collect();
-        faces.extend(left(&cut?, &plug.tool, &cutters, &|i| !is_round(&plug.tool.names.faces[i]), false));
+        faces.extend(left(&cut?, &plug.tool, &cutters, &|i| !is_round(&plug.tool.names.faces[i]), 0));
     }
     let mut solids = sewn_named(&faces, 1e-6)?;
     match solids.pop() {
@@ -9120,8 +9142,9 @@ fn boss_point(around: &Around, edge: &Shape, &(_, _, a, span, last): &(usize, us
 }
 
 /// [`cliff_boss_blend`] on the boss bases among `edges`, where the others are apart from them: those on the part it leaves,
-/// under the names they had. None, with the part as it was, where there's nothing to split.
-pub fn cliff_bosses_first(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64) -> FResult<Option<Vec<usize>>> {
+/// under the names they had, none left where `rims` finds them bore rims [`ring_blend`] rounds (their cuts made with the
+/// bosses' pockets). None, with the part as it was, where there's nothing to split.
+pub fn cliff_bosses_first(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64, rims: impl Fn(&Shape, &[usize]) -> Option<Rims>) -> FResult<Option<Vec<usize>>> {
     let before = ev.ctx.bodies[bi].clone();
     if before.composite.is_some() {
         return Ok(None);
@@ -9154,7 +9177,16 @@ pub fn cliff_bosses_first(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64) 
     let (a, b) = (ends(&bosses)?, ends(&others)?);
     let tol = r * 1e-6;
     let meet = a.iter().any(|x| b.iter().any(|y| [x.0, x.1].iter().any(|p| p.distance(y.0) < tol || p.distance(y.1) < tol)));
-    if bosses.is_empty() || others.is_empty() || meet || !cliff_boss_blend(ev, bi, &bosses, &[r])? {
+    if bosses.is_empty() || others.is_empty() || meet {
+        return Ok(None);
+    }
+    if let Some(rims) = rims(&before.shape, &others)
+        && let Ok(cuts) = rim_tools(&before, ev.feature, &rims, &others, &[r], RimBlend::Round)
+        && matches!(cliff_bosses_with(ev, bi, &bosses, &[r], &cuts), Ok(true))
+    {
+        return Ok(Some(Vec::new()));
+    }
+    if !cliff_boss_blend(ev, bi, &bosses, &[r])? {
         return Ok(None);
     }
     let after = ev.ctx.bodies[bi].shape.edges();
@@ -9179,6 +9211,11 @@ pub fn cliff_bosses_first(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64) 
 /// cap as it was; where the round runs off the plane, the plane's sides carried on trim it (c2-impeller-loft's Fillet
 /// Bohrungen Flansch: r 5 on 1.5 mm seats, 7 tori of ~96 mm²).
 pub fn cliff_boss_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], sizes: &[f64]) -> FResult<bool> {
+    cliff_bosses_with(ev, bi, edges, sizes, &[])
+}
+
+/// [`cliff_boss_blend`], `cuts` (rounds of edges apart from the bosses) taken off the part with it.
+fn cliff_bosses_with(ev: &mut EvalCtx, bi: usize, edges: &[usize], sizes: &[f64], cuts: &[NamedShape]) -> FResult<bool> {
     use super::sheetmetal_util::body_named;
     use rayon::prelude::*;
     let body = ev.ctx.bodies[bi].clone();
@@ -9295,7 +9332,7 @@ pub fn cliff_boss_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], sizes: &[f
     let steps = |at_once: usize| -> k::Result<Vec<k::OpResult>> {
         let mut done: Vec<k::OpResult> = Vec::new();
         let tools = adds.chunks(at_once).map(|t| (k::BooleanOp::Fuse, t.iter().map(|t| t.shape.clone()).collect::<Vec<_>>()));
-        let pockets = (!plugs.is_empty()).then(|| (k::BooleanOp::Cut, plugs.iter().map(|x| x.pocket.clone()).collect()));
+        let pockets = (!plugs.is_empty() || !cuts.is_empty()).then(|| (k::BooleanOp::Cut, plugs.iter().map(|x| &x.pocket).chain(cuts.iter().map(|c| &c.shape)).cloned().collect()));
         for (op, tools) in tools.chain(pockets) {
             let part = done.last().map_or(shape, |r| &r.shape);
             done.push(k::boolean(op, std::slice::from_ref(part), &tools, &k::BooleanOptions::default())?);
@@ -9315,9 +9352,9 @@ pub fn cliff_boss_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], sizes: &[f
             let names = ev.name_result(&args, &res.history, &res.shape, &BTreeMap::new(), None);
             part = NamedShape::new(res.shape.clone(), names);
         }
-        if let (Some(open), false) = (steps.last(), plugs.is_empty()) {
-            let filled = plugged(ev, &part, open, &plugs, trims)?;
-            if !within(&part.shape, &open.shape, k::BooleanOp::Cut, plugs.iter().map(|x| &x.pocket)) || !within(&open.shape, &filled.shape, k::BooleanOp::Fuse, plugs.iter().map(|x| &x.tool.shape)) {
+        if let (Some(open), false) = (steps.last(), plugs.is_empty() && cuts.is_empty()) {
+            let filled = plugged(ev, &part, open, (&plugs, cuts), trims)?;
+            if !within(&part.shape, &open.shape, k::BooleanOp::Cut, plugs.iter().map(|x| &x.pocket).chain(cuts.iter().map(|c| &c.shape))) || !within(&open.shape, &filled.shape, k::BooleanOp::Fuse, plugs.iter().map(|x| &x.tool.shape)) {
                 return Ok(None);
             }
             part = filled;
