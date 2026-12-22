@@ -2,9 +2,9 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-22 00:18 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-22 00:47 UTC.
 
-## RESUME HERE (12-22 00:18 UTC)
+## RESUME HERE (12-22 00:47 UTC, before a compaction)
 1. 34128ac8 + bdf2: gate pinch2 PASSED (4a258f2ef1, rc 0, 0 replay differences), QUEUED 12-22 as 639ce090 (branch
    bool-pinch). When it lands: delete parked/bool-pinch-wip; close its TICKETS rows if still open.
 2. ACCEPTANCE CHECK = f6d751c319 (branch bool-accept, pushed as parked/bool-accept: delete once landed). GATE RUNNING since
@@ -30,6 +30,9 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-22 00:18 UT
    the face's slab; S3 (~1 d) early stop. Each gated; the corpus changes only on newly built cases. Test on the symmetric
    2 mm stand-in (NOSHAPE_UF3_FIL=sym) until core's asym fillet lands: at 2.5 mm the 2 mm fillet faces fold (k 0.499/mm)
    and the tube; at 1.5 only the tube (1.487). Live builds 2.5, refuses 1.5. Probe parked/bool-uf3 (fd71d3b6b3).
+   12-22: core's asymmetric fillet LANDED (444e0309eb): use the real Fillet 1 (2 / 1 mm) in the probe, not
+   NOSHAPE_UF3_FIL=sym; measure again which faces fold at 2.5 and 1.5 mm. NOT STARTED: the lead's order is S1 once 1 and
+   2 have landed; I asked at 00:3x to start it now on a branch on top of 34128ac8 + bdf2, no answer yet.
 - DELETE FACE 2 LANDED 15d60c5fa9. Its cleanup is due once gates pinch2 AND accept end (both use bool-twot-gate): remove
   worktree bool-twot-gate and its ~/agents copy on vibe2 / the Mac.
 - OCCT CACHE (vibe2 ~/agents/bool-gate/occt): 97 directories deleted 12-21 (21.9 GB; list ~/agents/bool-keep/
