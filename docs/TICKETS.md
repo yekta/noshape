@@ -4,14 +4,30 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## qa 12-22 06:00: the drawing takes on green 44fd6cfae1 (vibe2, suites/parity-1222/drw.log): 386 of 427 match, 4228 of 4396 states
+40 differ and one isn't recorded yet. 23 differ as on 12-08. The other 17 are the four rows below, plus takes not run on 12-08: drw-vprops-view-label-ok
+(DRW-VPROPS-CLEARS-SELECTION), drw-revision-table-hide-callouts-ok (DRW-REVISION-TABLE-TOOL) and drw-export-formats (s8: ours has no PDF row to pick; the Version list is open from s7).
+- [ ] P3 **DRW-SUBMENU-SCORED-AGAINST-NULL (psui)** THE TEST, not the app: 10 takes (drw-view-show-hidden-lines, -show-hide-edges / -parts / -sketches, -hide-auto-centermarks,
+  -order-send-to-back, -align-vertically, -rotate-horizontal-to, -rotate-vertical-to, drw-asm-view-display-show-all: the hover on a submenu's row).
+  These recorders didn't read a drawing's menus: live's list is null with the menu open, at the right-click too, and that step matches. Since 559950fb2b (12-14) run.py's `submenu_as_read`
+  gives a take from before 11-29 our submenu as the list, and that is compared with null. Nine of them matched on 12-08, -align-vertically had not run.
+- [ ] P2 **DRW-ORDINATE-MENU-ON-VIEW (psui)** side not settled, probably OURS (drw-ordinate-reset-menu s7, take of 12-10, first counted now): a right-click in the Top view at [40, 0, 10] (px 828, 384)
+  opens the ordinate dimension's menu in live (Add to ordinate dimension group, Reset ordinate, …); ours opens the view's and selects the view.
+- [ ] P3 **DRW-CHOOSER-READ-AS-PANEL (psui)** side not settled, probably THE TEST (drw-chooser-sort and -config-caret s3, takes of 12-10, first counted now): after Insert in the Insert view panel live's state
+  is the chooser (kind "feature", its tabs); ours still reads the panel. In the 17 other takes that click Insert, live's state is the panel too, so only these two takes' recorder read the chooser.
+- [ ] P3 **DRW-INSERTED-VIEW-SELECTION-KIND (skasm)** side not settled, probably THE REFERENCE (drw-insert-view-top-1to1 s7, take of 11-15): the placed view reads VIEW in live's take, EDGE in ours since
+  4b745c8ad0 (12-09, "Insert view's parent reads as its edges", from later takes). Two takes of live disagree: say which one holds.
+
 ## qa 12-22 05:20: nightly T2 of 12-22 (spark, 8b893b3d3): the failures that are new since T2-NIGHTLY-22-FAILURES; owners bool, core, psui
 Each fails alone with the same message on x86 too (vibe2, the land queue's test builds of 12-22), so none is spark's. Run one: `cargo test -p <crate> <name> -- --ignored --exact --nocapture`.
 - [ ] P1 **EYE-BOLT-DIN444-NOT-GENERATED (core)** OURS fails, a user sees it (qa 12-22 05:25, was T2-EYE-BOLT-M5-NON-MANIFOLD). Assembly › Insert › Standard content › DIN ›
   Eye bolts › Eye bolt DIN 444: M5, M6, M8, M10, M12 and M16 insert with a red row, "… was not generated: Boolean operation would result in non-manifold
-  body." (v0.4.107: 18 of 18 at the shortest, middle and longest length; M20-M36 build, 12 of 12). A regression: v0.4.43 0 of 30 fail; bisected over the released CLIs on
-  M5, M12 and M16: v0.4.78 0 of 9, v0.4.79 9 of 9. T2: assembly `standard_content_parts_regenerate_with_mate_connectors` (tries M5 only).
-  Cause (read in the code, not bisected by commit): 64fceb4f22 (11-30, in v0.4.79) made regen/eval.rs's non-manifold check cover unions too, for live b33's two crescents that touch
-  along lines; the bolt's own union now trips it. Whether live's rule is narrower, or our union's result there is wrong, is open. Test all of M5-M16, not only M5.
+  body." (v0.4.107: 18 of 18 at the shortest, middle and longest length). M20-M36 build, but in the wrong shape (core; an earlier version of this row called them fine).
+  Since v0.4.79 (v0.4.78 0 of 9 fail, v0.4.79 9 of 9), when 64fceb4f22's non-manifold check began to cover unions; that check is right.
+  Cause (core): the eye's outer and hole diameters are swapped in our data, so every size is wrong. Fix on parked/core-eye, not landed (12-22 05:52): 19 of 20 size and type
+  combinations valid in core's run, M30 type B still to rerun. Same branch: our Fillet round a whole circle ran over a flat cut into the ball (users' parts can hit it too).
+  After it lands, eye bolts in saved assemblies change shape, and mated ones move (the mate connector goes from z = 0 to near the top of the shank): release notes, and expected
+  in qa's compat check (Ok -> Error is not). T2: assembly `standard_content_parts_regenerate_with_mate_connectors` (tries M5 only).
 - [ ] P1 **SPEED-KNURL-DECLINED (bool)** OURS declines and a user waits for it (qa 12-22, lead: the "already known" T2 failures checked). The kernel tests `bool_patterns::a_25_by_10_knurl_at_30_tpi`
   ("a non-manifold result") and `a_25_by_25_knurl` ("an edge without its curve on a free-form face") decline, so OCCT cuts the grooves. In the app (B94.6 knurl, tests/fs/knurl_b94.fs, released Linux CLIs,
   `python3 /root/qa-scratch/bin/knurl2.py <cli> DIAMOND <out> 12.5 10 45 30 CP30`):
