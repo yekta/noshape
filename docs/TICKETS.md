@@ -6,20 +6,25 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 
 ## qa 12-22 05:20: nightly T2 of 12-22 (spark, 8b893b3d3): the failures that are new since T2-NIGHTLY-22-FAILURES; owners bool, core, psui
 Each fails alone with the same message on x86 too (vibe2, the land queue's test builds of 12-22), so none is spark's. Run one: `cargo test -p <crate> <name> -- --ignored --exact --nocapture`.
-- [ ] P1 **T2-SCREW-THREAD-CUT-INSIDE-OUT (bool)** kernel `bool_patterns::a_screws_thread_cut_as_fast_as_occts`: the cut fails, "boolean failed: a face of the
-  result came out inside out" (the shape is c2-config-parts-screws' Sweep 1). That error is 7617d940a1's (12-18): likely, not bisected.
-- [ ] P2 **T2-SPHERES-CURVED-CUT-DECLINED (bool)** kernel `bool_patterns::spheres_cut_from_a_curved_part_as_its_points_say`: "noshape's Boolean declined: a piece
-  shorter than its vertices' distance" (cf-surface-pattern's sphere cut, where OCCT's result is invalid: 2b6fef75a2).
-- [ ] P2 **T2-GPF-SHELL3-VOLUME (bool)** kernel `shell::cli_shell_gpf_shell3_on_the_merged_cylinder`: valid, 53628.5536 mm³ for the pinned 53629.125 (0.57 mm³ short).
-- [ ] P2 **T2-EYE-BOLT-M5-NON-MANIFOLD (bool)** assembly `standard_content_parts_regenerate_with_mate_connectors`: 1 of 333 standard parts fails, DIN Eye bolt
-  M5x0.8 x 20 x 20 x 9: "Boolean operation would result in non-manifold body.", so it can't be inserted.
-- [ ] P3 **T2-STD-ORACLE-FAULTY-FIELDS (core)** model `std_oracle::{shell,sweep,transform}_regenerates_as_std`, and `boolean_…` again: same message and bodies as std's,
+- [ ] P1 **EYE-BOLT-DIN444-NOT-GENERATED (bool)** OURS fails, a user sees it (qa 12-22 05:25, was T2-EYE-BOLT-M5-NON-MANIFOLD). Assembly › Insert › Standard content › DIN ›
+  Eye bolts › Eye bolt DIN 444: M5, M6, M8, M10, M12 and M16 insert with a red row, "… was not generated: Boolean operation would result in non-manifold
+  body." (v0.4.107: 18 of 18 at the shortest, middle and longest length; M20-M36 build, 12 of 12). A regression: v0.4.43 0 of 30 fail; bisected over the released CLIs on
+  M5, M12 and M16: v0.4.78 0 of 9, v0.4.79 9 of 9. T2: assembly `standard_content_parts_regenerate_with_mate_connectors` (tries M5 only).
+- [ ] P2 **T2-SPHERES-CURVED-CUT-DECLINED (bool)** OURS declines, OCCT's result is used. kernel `bool_patterns::spheres_cut_from_a_curved_part_as_its_points_say`: "a piece shorter than its
+  vertices' distance". In the app the feature stays Ok but differs from live: cf-surface-pattern's Surface Pattern 3 129/386/259 faces/edges/vertices, live 131/387/258 (the same in
+  qa's runs of 12-08, 12-10 and 12-22, so not new).
+- [ ] P2 **T2-GPF-SHELL3-VOLUME (bool)** OURS, against our own older result (v0.4.91's), not live. kernel `shell::cli_shell_gpf_shell3_on_the_merged_cylinder`: valid, 53628.5536 mm³ for the
+  pinned 53629.125. In the app Shell 3 is Ok in v0.4.107. bool: try it with core's 064c345cc2 (exact volumes) first; the pin stays until then.
+- [ ] P3 **T2-SCREW-THREAD-OCCT-REFERENCE (bool)** the REFERENCE fails, ours is right (qa's first report, a P1 "inside out", was wrong). kernel
+  `bool_patterns::a_screws_thread_cut_as_fast_as_occts`: our cut succeeds; the OCCT run it is timed against (`timed(false)`) is refused since 7617d940a1, rightly: OCCT's cut is
+  8.648e-8 m³, live's 8.5195e-8. c2-config-parts-screws matches live 63 of 63 (12-22). The test should accept the refusal.
+- [ ] P3 **T2-STD-ORACLE-FAULTY-FIELDS (core)** OURS and std's agree on the result, not on the red field: model `std_oracle::{shell,sweep,transform}_regenerates_as_std`, and `boolean_…` again: same message and bodies as std's,
   but ours also marks the field at fault (Shell too thick: entities; Sweep with nothing selected: profiles and path, std only path; Transform
   rotate without an axis: axis; Subtract without targets: targets). Live marks both for the Sweep (a5c39e7d6d) and Targets for the Boolean
   (930db00f04), so there the test is out of date; Shell and Transform need a live reading or a capture first.
-- [ ] P3 **T2-PARASOLID-LOFT-FACES (core, was dx)** kernel `export::parasolid_round_trip`: the loft comes back with 6 faces, the test wants 7 (its side face split at a seam that isn't
-  tangent). Right if the loft itself now has the split, else a lost split.
-- [ ] P3 **T2-BACK-FACE-CULL-5PX (psui)** scene `back_face_cull::culling_a_closed_solids_back_faces_changes_no_pixel_everywhere`: cylinder, view [0.3, -1.0, 0.8],
+- [ ] P3 **T2-PARASOLID-LOFT-FACES (core, was dx)** the TEST's expectation, not the export: kernel `export::parasolid_round_trip`: the loft has 6 faces before and after the round trip; the test
+  still adds one for a side face split at the square's corner, which our loft now has split itself. Drop the +1 once core confirms the loft's 6 faces are live's.
+- [ ] P3 **T2-BACK-FACE-CULL-5PX (psui)** OURS against ours (culling on and off): scene `back_face_cull::culling_a_closed_solids_back_faces_changes_no_pixel_everywhere`: cylinder, view [0.3, -1.0, 0.8],
   Perspective, ShadedWithEdges: 5 pixels differ, at most 3 allowed, first at (405, 132); lavapipe on both hosts.
 - Spark's own, no owner: the kernel tests' process was SIGKILLed (all of a run's kernel tests in one process against the 16 GB cap), so 4 of 124 never finished;
   custom_features::knurl_b94_at_30_tpi_on_a_10_mm_rod and knurl_feature_b94_tooth_and_helix_angles stop at the 8192 MB limit; parity_impeller_loft_regenerates_in_time lacks its
