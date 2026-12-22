@@ -822,6 +822,10 @@ mod tests {
             ("g4", back, identity, 0),
             ("g5", right, front, 3),
             ("g7", identity, left, 3),
+            // Live mate-turn-tie-1222: a fillet along x (its frame is the left face's) and a pin's axis.
+            ("fillet a/b, the pin first", pin, left, 1),
+            ("fillet d, the fillet first, tied", left, pin, 3),
+            ("fillet f, a right face, then the pin, tied", right, pin, 3),
             ("e1", identity, fillet_edge, 0),
             ("e4, PLUS_X and MINUS_Y tied", identity, arc, 0),
             ("e5, PLUS_X and PLUS_Y tied", identity, other_arc, 1),

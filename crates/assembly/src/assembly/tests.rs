@@ -2614,10 +2614,10 @@ fn torus_face_inferences_lie_on_the_axis() {
     assert!(pts.iter().all(|p| p.frame.z().cross(DVec3::Z).length() < 1e-9 && p.frame.origin.truncate().length() < 1e-9), "{:#?}", pts.iter().map(|p| (p.frame.origin, p.frame.z())).collect::<Vec<_>>());
 }
 
-/// Live slider-fillet-1128 (REST matedCS): a fillet's mid-axis connector takes X from the world X across its axis, and
-/// along x the axis × y (fast-r4-front-x: Z -x, X -z), as the axis of an extruded cylinder does.
+/// Live mate-turn-tie-1222 (REST mateConnectorCS): a fillet's mid-axis connector takes X from the world X across its
+/// axis, along x the world Y, as the axis of an extruded cylinder does.
 #[test]
-fn a_fillet_along_x_takes_its_x_across_the_axis() {
+fn a_fillet_along_x_takes_the_world_y_as_its_x() {
     let filleted = with_feature(block_studio(), "fillet", |f, r| {
         f.params.set("entities", ParamValue::Query(edges_with(r, "CapEnd")));
         f.params.set("radius", ParamValue::Expr(ExprValue::new("2 mm")));
@@ -2625,11 +2625,10 @@ fn a_fillet_along_x_takes_its_x_across_the_axis() {
     let f = doc_with(vec![filleted]);
     let mut ev = AssemblyEvaluator::new();
     let (block, r) = body_of(&mut ev, &f.doc, f.studios[0]);
-    for (along, want) in [(DVec3::X, None), (DVec3::Y, Some(DVec3::X))] {
+    for (along, want) in [(DVec3::X, DVec3::Y), (DVec3::Y, DVec3::X)] {
         let face = face_of_kind(&r, |s| matches!(s, noshape_kernel::Surface::Cylinder { axis, .. } if axis.normalize().dot(along).abs() > 1.0 - 1e-9));
         let on = Reference::Implicit { on: Box::new(face), inference: Inference::MidAxis };
         let c = super::eval::resolve_connector_in(&r.context, Some(&block), &on, &UnitPrefs::default()).expect("the fillet's connector");
-        let want = want.unwrap_or_else(|| c.z().cross(DVec3::Y));
         assert!(c.z().dot(along).abs() > 1.0 - 1e-9 && c.x().dot(want) > 1.0 - 1e-9, "along {along}: z {:?} x {:?}", c.z(), c.x());
     }
 }

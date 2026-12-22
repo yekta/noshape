@@ -8,15 +8,15 @@ use noshape_kernel as k;
 use noshape_kernel::ShapeType;
 
 pub fn implicit_connector(ev: &EvalCtx, on: &Reference, inference: Inference) -> Option<Connector> {
-    let mkx = |origin: DVec3, z: DVec3, x: Option<DVec3>| {
+    // X is the world X across Z, along x the world Y (live mate-turn-tie-1222: fillets and extruded cylinders alike).
+    let mk = |origin: DVec3, z: DVec3| {
         let z = z.normalize();
-        let mut x = x.map(|x| x - z * z.dot(x)).filter(|x| x.length_squared() > 1e-12).unwrap_or(DVec3::X - z * z.x);
+        let mut x = DVec3::X - z * z.x;
         if x.length_squared() < 1e-12 {
             x = DVec3::Y - z * z.y;
         }
         Connector { reference: Reference::Implicit { on: Box::new(on.clone()), inference }, name: "Mate connector".into(), origin, x: x.normalize(), z }
     };
-    let mk = |origin: DVec3, z: DVec3| mkx(origin, z, None);
     match on {
         Reference::Origin => Some(mk(DVec3::ZERO, DVec3::Z)),
         Reference::Plane(_) | Reference::FeaturePlane(_) | Reference::ConstructionPlane { .. } => {
@@ -51,9 +51,7 @@ pub fn implicit_connector(ev: &EvalCtx, on: &Reference, inference: Inference) ->
                         Inference::BottomAxis => t - half,
                         _ => t,
                     };
-                    // Along x, X is the axis × y (live slider-fillet-1128: a fillet along -x takes X -z; along y or z, +x).
-                    let across = (axis.normalize().x.abs() > 1.0 - 1e-9).then(|| axis.cross(DVec3::Y));
-                    Some(mkx(origin + axis * along, axis, across))
+                    Some(mk(origin + axis * along, axis))
                 }
                 None => {
                     let c = face.centroid().ok()?;
