@@ -8580,7 +8580,7 @@ fn part_boss_tools(ev: &EvalCtx, body: &crate::regen::context::Body, edges: &[us
                     uv = DVec2::new(pr.u, pr.v);
                     let miss = (c - pr.point).dot(up_way) - r;
                     if miss.abs() < r * 1e-10 {
-                        let held = faces[w].contains_point(pr.point, scale * 1e-9)?;
+                        let held = faces[w].contains_uv(pr.u, pr.v, scale * 1e-9)?;
                         if inside && !held {
                             return Ok(None);
                         }
@@ -8632,11 +8632,17 @@ fn part_boss_tools(ev: &EvalCtx, body: &crate::regen::context::Body, edges: &[us
             let ball_section = |w: usize, angle: f64, at: &RimBall| -> FResult<[Shape; 2]> {
                 let base = if turn(angle - up.2) < up.3 { boss_point(around, &all[up.0], up, angle)? } else { around.at(DVec2::new(b.rc, 0.0), angle) };
                 let mut under = [base - (radial(angle) + n) * deep; BACK];
+                // (Each face's last foot, for the next one's.)
+                let mut feet = [Some(at.uv), None];
                 for (i, x) in under.iter_mut().enumerate().skip(1) {
                     let p = base.lerp(at.foot, along(i));
                     let mut best = f64::MAX;
-                    for f in std::iter::once(w).chain((w != up.1).then_some(up.1)) {
-                        let pr = if f == w { faces[w].project_point_near(p, at.uv)? } else { faces[f].project_point(p)? };
+                    for (f, near) in std::iter::once(w).chain((w != up.1).then_some(up.1)).zip(&mut feet) {
+                        let pr = match *near {
+                            Some(uv) => faces[f].project_point_near(p, uv)?,
+                            None => faces[f].project_point(p)?,
+                        };
+                        *near = Some(DVec2::new(pr.u, pr.v));
                         if pr.point.distance(p) < best {
                             best = pr.point.distance(p);
                             *x = pr.point - faces[f].normal_at_uv(pr.u, pr.v)?.normalize() * deep;
@@ -8733,24 +8739,41 @@ struct Plug {
     cutters: Vec<Shape>,
 }
 
-/// `part` with a round sewn into its pocket: the pocket's faces out, the round's in with its sides at the cutters.
-fn plugged(ev: &EvalCtx, part: &NamedShape, plug: &Plug) -> FResult<NamedShape> {
+impl Plug {
+    /// The region cut back at the plane's sides.
+    fn trimmed(&self) -> k::Result<k::OpResult> {
+        k::boolean(k::BooleanOp::Cut, std::slice::from_ref(&self.tool.shape), &self.cutters, &k::BooleanOptions::default())
+    }
+
+    /// The name its sides carry.
+    fn side(&self) -> FResult<Name> {
+        let names = &self.tool.names.faces;
+        names.iter().find(|n| !is_round(n)).cloned().ok_or_else(|| fail("a round with no sides"))
+    }
+}
+
+fn is_round(name: &Name) -> bool {
+    matches!(&**name, TopoName::Face { role: Role::Blend(_), .. })
+}
+
+/// `part` with rounds sewn into their pockets (`open`: the part with those cut, `trims`: each round's region
+/// [`Plug::trimmed`]): the pockets' faces out, the rounds' in with their sides at the cutters.
+fn plugged(ev: &EvalCtx, part: &NamedShape, open: &k::OpResult, plugs: &[Plug], trims: Vec<k::Result<k::OpResult>>) -> FResult<NamedShape> {
     // A cut's faces, less its first argument's `gone` and, `alone`, those of what cuts it.
-    let left = |cut: k::Result<k::OpResult>, body: &NamedShape, by: &[NamedShape], gone: &dyn Fn(usize) -> bool, alone: bool| -> FResult<Vec<(Shape, Name)>> {
-        let cut = cut?;
+    let left = |cut: &k::OpResult, body: &NamedShape, by: &[NamedShape], gone: &dyn Fn(usize) -> bool, alone: bool| -> Vec<(Shape, Name)> {
         let args: Vec<&crate::naming::ShapeNames> = std::iter::once(&body.names).chain(by.iter().map(|t| &t.names)).collect();
         let names = ev.name_result(&args, &cut.history, &cut.shape, &BTreeMap::new(), None);
         let drop: Vec<u32> = cut.history.records.iter().filter(|x| face_kept(x) && if x.arg == 0 { gone(x.input_index as usize) } else { alone }).map(|x| x.output_index).collect();
-        Ok(cut.shape.faces().into_iter().zip(names).enumerate().filter(|(i, _)| !drop.contains(&(*i as u32))).map(|(_, f)| f).collect())
+        cut.shape.faces().into_iter().zip(names).enumerate().filter(|(i, _)| !drop.contains(&(*i as u32))).map(|(_, f)| f).collect()
     };
-    let round = |i: usize| matches!(&*plug.tool.names.faces[i], TopoName::Face { role: Role::Blend(_), .. });
-    let Some(under) = (0..plug.tool.names.faces.len()).find(|&i| !round(i)).map(|i| plug.tool.names.faces[i].clone()) else { return Err(fail("a round with no sides")) };
-    let named = |s: &Shape| NamedShape::new(s.clone(), vec![under.clone(); s.count(ShapeType::Face)]);
-    let legacy = k::kernel_legacy();
-    let less = |body: &Shape, by: &[Shape]| k::with_kernel_legacy(legacy.clone(), || k::boolean(k::BooleanOp::Cut, std::slice::from_ref(body), by, &k::BooleanOptions::default()));
-    let (open, trimmed) = rayon::join(|| less(&part.shape, std::slice::from_ref(&plug.pocket)), || less(&plug.tool.shape, &plug.cutters));
-    let mut faces = left(open, part, &[named(&plug.pocket)], &|_| false, true)?;
-    faces.extend(left(trimmed, &plug.tool, &plug.cutters.iter().map(named).collect::<Vec<_>>(), &|i| !round(i), false)?);
+    let named = |s: &Shape, side: &Name| NamedShape::new(s.clone(), vec![side.clone(); s.count(ShapeType::Face)]);
+    let sides = plugs.iter().map(Plug::side).collect::<FResult<Vec<_>>>()?;
+    let pockets: Vec<NamedShape> = plugs.iter().zip(&sides).map(|(x, side)| named(&x.pocket, side)).collect();
+    let mut faces = left(open, part, &pockets, &|_| false, true);
+    for ((plug, side), cut) in plugs.iter().zip(&sides).zip(trims) {
+        let cutters: Vec<NamedShape> = plug.cutters.iter().map(|c| named(c, side)).collect();
+        faces.extend(left(&cut?, &plug.tool, &cutters, &|i| !is_round(&plug.tool.names.faces[i]), false));
+    }
     let mut solids = sewn_named(&faces, 1e-6)?;
     match solids.pop() {
         Some(part) if solids.is_empty() => Ok(part),
@@ -8875,7 +8898,8 @@ pub fn cliff_bosses_first(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64) 
 /// cap as it was; where the round runs off the plane, the plane's sides carried on trim it (c2-impeller-loft's Fillet
 /// Bohrungen Flansch: r 5 on 1.5 mm seats, 7 tori of ~96 mm²).
 pub fn cliff_boss_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], sizes: &[f64]) -> FResult<bool> {
-    use super::sheetmetal_util::{body_named, bool_named};
+    use super::sheetmetal_util::body_named;
+    use rayon::prelude::*;
     let body = ev.ctx.bodies[bi].clone();
     let shape = &body.shape;
     let scale = shape.bounding_box(false).map(|b| b.diagonal()).unwrap_or(1.0).max(1e-9);
@@ -8885,14 +8909,7 @@ pub fn cliff_boss_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], sizes: &[f
     let feature = ev.feature;
     let (mut adds, mut plugs) = (Vec::new(), Vec::new());
     let open: Vec<usize> = edges.iter().copied().filter(|&e| shape.sub_shape(ShapeType::Edge, e).and_then(|x| x.edge_info()).is_ok_and(|i| !i.closed)).collect();
-    if !open.is_empty() {
-        if sizes.windows(2).any(|w| w[0] != w[1]) {
-            return Ok(false);
-        }
-        let Some(tools) = part_boss_tools(ev, &body, &open, sizes.first().copied().unwrap_or(0.0), scale)? else { return Ok(false) };
-        adds.extend(tools.0);
-        plugs = tools.1;
-    }
+    // (The whole circles first: what isn't a boss among them turns up before the others' tools are built.)
     for (i, &e) in edges.iter().enumerate() {
         if open.contains(&e) {
             continue;
@@ -8984,14 +9001,38 @@ pub fn cliff_boss_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], sizes: &[f
         let names: Vec<Name> = tool.faces().iter().map(|f| if matches!(f.face_surface(), Ok(k::Surface::Torus { .. })) { blend.clone() } else { generated.clone() }).collect();
         adds.push(NamedShape::new(tool, names));
     }
-    let fused = |at_once: usize| -> FResult<Option<(NamedShape, k::OpResult)>> {
-        let mut part = body_named(&body);
-        for tools in adds.chunks(at_once) {
-            let (shape, names) = bool_named(ev, k::BooleanOp::Fuse, &part, tools)?;
-            part = NamedShape::new(shape, names);
+    if !open.is_empty() {
+        if sizes.windows(2).any(|w| w[0] != w[1]) {
+            return Ok(false);
         }
-        for x in &plugs {
-            part = plugged(ev, &part, x)?;
+        let Some(tools) = part_boss_tools(ev, &body, &open, sizes.first().copied().unwrap_or(0.0), scale)? else { return Ok(false) };
+        adds.splice(0..0, tools.0);
+        plugs = tools.1;
+    }
+    // The tools fused on, `at_once` together, then the pockets cut.
+    let legacy = k::kernel_legacy();
+    let steps = |at_once: usize| -> k::Result<Vec<k::OpResult>> {
+        let mut done: Vec<k::OpResult> = Vec::new();
+        let tools = adds.chunks(at_once).map(|t| (k::BooleanOp::Fuse, t.iter().map(|t| t.shape.clone()).collect::<Vec<_>>()));
+        let pockets = (!plugs.is_empty()).then(|| (k::BooleanOp::Cut, plugs.iter().map(|x| x.pocket.clone()).collect()));
+        for (op, tools) in tools.chain(pockets) {
+            let part = done.last().map_or(shape, |r| &r.shape);
+            done.push(k::boolean(op, std::slice::from_ref(part), &tools, &k::BooleanOptions::default())?);
+        }
+        Ok(done)
+    };
+    let trims = || -> Vec<k::Result<k::OpResult>> { plugs.par_iter().map(|x| k::with_kernel_legacy(legacy.clone(), || x.trimmed())).collect() };
+    let fused = |at_once: usize| -> FResult<Option<(NamedShape, k::OpResult)>> {
+        let (steps, trims) = rayon::join(|| k::with_kernel_legacy(legacy.clone(), || steps(at_once)), trims);
+        let steps = steps?;
+        let mut part = body_named(&body);
+        for (tools, res) in adds.chunks(at_once).zip(&steps) {
+            let args: Vec<&crate::naming::ShapeNames> = std::iter::once(&part.names).chain(tools.iter().map(|t| &t.names)).collect();
+            let names = ev.name_result(&args, &res.history, &res.shape, &BTreeMap::new(), None);
+            part = NamedShape::new(res.shape.clone(), names);
+        }
+        if let (Some(open), false) = (steps.last(), plugs.is_empty()) {
+            part = plugged(ev, &part, open, &plugs, trims)?;
         }
         let un = k::unify_same_domain(&part.shape)?;
         let whole = un.shape.is_valid() && un.shape.count(ShapeType::Solid) == 1 && un.shape.open_edges()? == 0;

@@ -877,6 +877,8 @@ fn blamed_at_regen(picks: Vec<crate::reference::Reference>) -> Vec<crate::refere
 /// A fillet that fails shows the round it tried (live errors-1123, too big and a concave corner): each edge's ball strip
 /// along its whole length, in lit magenta with magenta edges, among the model.
 fn attempted_round(ev: &mut EvalCtx) {
+    use glam::DVec2;
+    use rayon::prelude::*;
     const MAGENTA: [u8; 3] = [255, 0, 255];
     const ARC: usize = 12;
     let r = match () {
@@ -887,23 +889,29 @@ fn attempted_round(ev: &mut EvalCtx) {
     let Some(r) = r.ok().filter(|&r| r > 0.0) else { return };
     let refs = ev.query("entities");
     let mut mesh = crate::display::MeshBuffers::default();
+    let legacy = k::kernel_legacy();
     for (bi, edges) in by_body(sharp_and_smooth_picks(ev, refs).0) {
         let Some(body) = ev.ctx.bodies.get(bi) else { continue };
         let (Ok(ef), all, faces) = (body.shape.edge_faces(), body.shape.edges(), body.shape.faces()) else { continue };
-        for e in edges {
-            let (Some(edge), Some(&[fa, fb])) = (all.get(e), ef.get(e).map(Vec::as_slice)) else { continue };
-            let Ok(info) = edge.edge_info() else { continue };
-            if info.degenerated {
-                continue;
-            }
+        let rings_of = |e: usize| -> Option<Vec<Vec<(DVec3, DVec3)>>> {
+            let (edge, &[fa, fb]) = (all.get(e)?, ef.get(e)?.as_slice()) else { return None };
+            let info = edge.edge_info().ok().filter(|i| !i.degenerated)?;
             let side = if crate::select::edge_convexity(body, e, fa as usize, fb as usize) >= 0 { 1.0 } else { -1.0 };
             let stations = if matches!(info.curve, k::Curve::Line { .. }) { 2 } else { 32 };
             let mut rings: Vec<Vec<(DVec3, DVec3)>> = Vec::new();
+            // (Each foot from the one before: a projection onto the face for each took 0.3 s at c2-impeller-loft's Fillet 43.)
+            let mut feet = [None::<DVec2>; 2];
+            let mut normal = |f: u32, p: DVec3, side: usize| -> Option<DVec3> {
+                let face = &faces[f as usize];
+                let near = feet[side].and_then(|uv| face.surface_foot_near(p, uv).ok().flatten()).filter(|x| x.distance < 1e-5);
+                let foot = near.or_else(|| face.project_point(p).ok())?;
+                feet[side] = Some(DVec2::new(foot.u, foot.v));
+                Some(face.normal_at_uv(foot.u, foot.v).ok()?.normalize_or_zero())
+            };
             for i in 0..stations {
                 let t = info.first_param + (info.last_param - info.first_param) * i as f64 / (stations - 1) as f64;
                 let Ok(p) = edge.point_at(t) else { continue };
-                let (Ok(n0), Ok(n1)) = (faces[fa as usize].normal_at_point(p), faces[fb as usize].normal_at_point(p)) else { continue };
-                let (n0, n1) = (n0.normalize_or_zero(), n1.normalize_or_zero());
+                let (Some(n0), Some(n1)) = (normal(fa, p, 0), normal(fb, p, 1)) else { continue };
                 let d = 1.0 + n0.dot(n1);
                 if d < 1e-6 {
                     continue;
@@ -925,9 +933,10 @@ fn attempted_round(ev: &mut EvalCtx) {
                         .collect(),
                 );
             }
-            if rings.len() < 2 {
-                continue;
-            }
+            (rings.len() > 1).then_some(rings)
+        };
+        let rounds: Vec<_> = edges.par_iter().map(|&e| k::with_kernel_legacy(legacy.clone(), || rings_of(e))).collect();
+        for rings in rounds.into_iter().flatten() {
             let f32s = |v: DVec3| v.as_vec3().to_array();
             let base = mesh.positions.len() as u32;
             for ring in &rings {
