@@ -2814,6 +2814,54 @@ fn a_held_sketch_line_crossing_an_edge_is_clicked_off(cx: &mut TestAppContext) {
     assert_eq!(kinds(cx), [vec![], vec!["edge"]], "the held line comes out");
 }
 
+/// Live2 hm1222-heldline (live/psui/heldline-1222.json): Sketch 3's line ends on the block's top right edge. With Boundary
+/// surface's profiles open the line lights there and up to 6 px away, the edge from 9 px off along it; held in the field
+/// beside another profile it still lights.
+#[gpui::test]
+fn a_sketch_line_ending_on_an_edge_lights_over_it_for_a_profile(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "dlg-bsurf-line-over-edge", Some(starts["curves"].clone()));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.sketches.len() >= 2);
+    draw(cx, window);
+    let pointer = Pointer::new(cx, window, &view);
+    let at = |cx: &mut TestAppContext, p: [f64; 3]| cx.update(|cx| view.read(cx).viewport.read(cx).project(glam::DVec3::from_array(p) * 1e-3)).expect("on screen");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("boundarySurface", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_some());
+    let meets = at(cx, [40.0, 15.0, 10.0]);
+    let middle = at(cx, [20.0, 15.0, 10.0]);
+    pointer.move_to(cx, &view, middle);
+    let line = cx.update(|cx| view.read(cx).hover.clone());
+    assert!(matches!(line, Some(Reference::SketchEntity { .. })), "the line's middle lights it: {line:?}");
+    let lit = |cx: &mut TestAppContext| {
+        [(0., 0.), (0., -4.), (0., 4.), (-6., 0.), (6., 0.), (0., -9.), (0., 9.)].map(|(x, y)| {
+            pointer.move_to(cx, &view, meets + glam::DVec2::new(x, y));
+            cx.update(|cx| match &view.read(cx).hover {
+                h if *h == line => "line",
+                Some(Reference::Edge(_)) => "edge",
+                None => "none",
+                _ => "other",
+            })
+        })
+    };
+    let live = ["line", "line", "line", "line", "line", "edge", "edge"];
+    assert_eq!(lit(cx), live, "the field empty");
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let heading = vcx.debug_bounds("qh-vProfilesArray").expect("V profiles' heading").center();
+    vcx.simulate_click(heading, Modifiers::default());
+    draw(cx, window);
+    for p in [[20.0, 15.0, 10.0], [40.0, 15.0, 0.0]] {
+        let p = at(cx, p);
+        pointer.move_to(cx, &view, p);
+        pointer.click(cx, &view, p);
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        draw(cx, window);
+    }
+    // (9 px below lies the edge of the surface ours builds from the two; live's fails.)
+    assert_eq!(lit(cx)[..6], live[..6], "the line held beside an edge");
+}
+
 /// Live bs208-reedit-swap s19: a reopened Boundary surface's U profile clicked again where its preview's edge lies
 /// over it unpicks it (U profiles Sketch 3's line alone); s23: another edge refills it and V profiles takes over.
 #[gpui::test]

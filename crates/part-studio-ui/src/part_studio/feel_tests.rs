@@ -417,6 +417,71 @@ fn box_select_takes_what_live_takes(cx: &mut TestAppContext) {
     }
 }
 
+/// Live hm1222-boxhidden (live/psui/box-hidden-1222.json, alike in "Hidden edges visible"): over a block in Isometric a
+/// box counts a hidden edge exactly as a visible one: left to right what lies wholly inside, right to left what it
+/// touches.
+#[gpui::test]
+fn a_box_counts_a_hidden_edge_as_a_visible_one(cx: &mut TestAppContext) {
+    let doc = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0.0, 0.0], [40.0, 30.0]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "10 mm", "operationType": "NEW" } },
+    ] });
+    let (window, view) = part_studio_from(cx, "box-hidden-edges", Some(doc));
+    wait_until(cx, window, |cx| {
+        let v = view.read(cx);
+        !v.ui_busy() && v.display.bodies.len() == 1 && v.display.sketches.iter().all(|s| s.hidden)
+    });
+    cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            v.viewport.update(cx, |vp, cx| {
+                let size = vp.size();
+                vp.camera.set_view(noshape_render::StandardView::Isometric);
+                vp.camera.fit_sphere(glam::DVec3::new(0.02, 0.015, 0.005), 0.04, size.x / size.y);
+                vp.request_frame(cx);
+            })
+        })
+    });
+    draw(cx, window);
+    // Live's canvas px onto ours, by the bottom's left and right corners.
+    let live = [DVec2::new(1082.5, 519.0), DVec2::new(1253.0, 533.1)];
+    let (a, b) = cx.update(|cx| {
+        let vp = view.read(cx).viewport.read(cx);
+        (vp.project(glam::DVec3::ZERO).unwrap(), vp.project(glam::DVec3::new(0.04, 0.03, 0.0)).unwrap())
+    });
+    let scale = (b.x - a.x) / (live[1].x - live[0].x);
+    assert!((a + (live[1] - live[0]) * scale - b).length() < 1.0, "the view is live's: {a} {b}");
+    // (The drag's start and end in live's px, the edges and faces live took.)
+    let rows = [
+        ((907.8, 337.9), (1199.4, 502.1), (3, 0)), // The third edge leaves through the very corner.
+        ((1075.6, 441.5), (1261.5, 582.7), (12, 6)),
+        ((1119.9, 515.3), (1239.9, 635.3), (1, 0)), // Its own upright edge.
+        ((1199.4, 502.1), (907.8, 337.9), (7, 5)),
+        ((1143.6, 464.8), (1167.6, 488.8), (0, 0)),
+        ((1070.5, 507.0), (1094.5, 531.0), (0, 0)),
+        ((1241.0, 521.1), (1265.0, 545.1), (0, 0)),
+        ((1194.3, 494.9), (1214.3, 514.9), (0, 0)),
+        ((1109.0, 487.9), (1129.0, 507.9), (0, 0)),
+        ((907.8, 337.9), (1199.0, 525.1), (4, 1)),
+        ((907.8, 337.9), (1167.6, 501.8), (2, 0)),
+        ((1143.6, 464.8), (1265.0, 545.1), (2, 0)),
+        ((1070.5, 465.0), (1167.6, 530.8), (2, 0)),
+        ((1143.6, 436.7), (1167.6, 488.8), (1, 0)),
+        ((1167.9, 563.3), (1191.9, 587.3), (0, 0)),
+    ];
+    for (from, to, live_took) in rows {
+        let at = |p: (f64, f64)| a + (DVec2::new(p.0, p.1) - live[0]) * scale;
+        let took = cx.update(|cx| {
+            let v = view.read(cx);
+            let ids = v.box_ids((at(from), at(to)), to.0 < from.0, cx);
+            let body = &v.display.bodies[0];
+            let refs: Vec<Reference> = ids.iter().filter_map(|id| Some(v.built.as_ref()?.picks.get(*id)?.reference.clone())).collect();
+            let of = |list: &[Reference]| refs.iter().filter(|r| list.contains(r)).count();
+            (of(&body.edge_refs), of(&body.face_refs))
+        });
+        assert_eq!(took, live_took, "the edges and faces of the box {from:?} to {to:?}");
+    }
+}
+
 /// Live sel27-box-escape-held: Esc while a box round the block is held takes the box away, and the release selects
 /// nothing.
 #[gpui::test]
