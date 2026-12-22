@@ -2,14 +2,13 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-21 22:56 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-22 00:18 UTC.
 
-## RESUME HERE (12-21 22:56 UTC)
-1. 34128ac8 + bdf2 = 4a258f2ef1 (branch bool-pinch). Corpus, round trip, g++-13, Mac T1s pass; GATE STILL RUNNING (unit
-   bool-gate-pinch2, /root/bool-scratch/gate-pinch2.out; replays done, in its knurls part 20:53). On "VERDICT PASS" and
-   "GATE DONE rc 0": bool-twot to bool-pinch, rebase origin/main, check the stat, touch -c, land.sh as unit
-   bool-land-pinch, send the lead the rc.
-2. ACCEPTANCE CHECK = e475689331 (branch bool-accept, in bool-twot; not gated, not queued). The bad cuts were OCCT's, so
+## RESUME HERE (12-22 00:18 UTC)
+1. 34128ac8 + bdf2: gate pinch2 PASSED (4a258f2ef1, rc 0, 0 replay differences), QUEUED 12-22 as 639ce090 (branch
+   bool-pinch). When it lands: delete parked/bool-pinch-wip; close its TICKETS rows if still open.
+2. ACCEPTANCE CHECK = f6d751c319 (branch bool-accept, pushed as parked/bool-accept: delete once landed). GATE RUNNING since
+   12-22 00:14 (unit bool-gate-accept, /root/bool-scratch/gate-accept.out). On VERDICT PASS + rc 0: rebase, land.sh. The bad cuts were OCCT's, so
    every cut goes through the same rules in boolean.rs boolean_once, whichever kernel made it:
    - impossible_cut: an open edge the inputs don't have; volume added; more taken than the tools' volume; a tool's face
      but nothing taken. Slack 1 um over the tools' boxes (two solids alike but for a tolerance cut to nothing, rightly:
@@ -23,9 +22,7 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-21 22:56 UT
    Dumps (ymini2 ~/noshape-host/tmp/uf3dump-flip, ~/noshape-host/bool-keep/uf3old), scales 1 and 1000: every single tool
    right (flip -9.47..-9.76 mm3, overlap by points 9.2-9.7; tool2 lost 53.2 before; the 6165.9 over-cut now -3.878). All
    4 tools at once: error (was "valid", 7 open edges). Cutting them one after another is untested.
-   CHECKED: Mac kernel 732 and model 844 T1s pass. RUNNING: unit bool-v2-b (vibe2: g++-13 + shell corpus), output
-   /root/bool-scratch/v2.log, "V2-DONE"; compare ~/tmp/bool/acc3-corp-new.txt with /root/bool-scratch/chk/
-   acc-corp-parent.txt without the times. THEN the gate (gate-v4.sh, topic accept), then land.
+   CHECKED: Mac kernel 732 and model 844 T1s pass, g++-13 builds, shell corpus 211/211 as main, 0 firings.
    Tools: .quick.sh (Mac: slow cases + dumps, 6 parts at once, ~80 s; needs git apply uf3p-probe.diff from
    /root/bool-scratch, never commit it), .full.sh (Mac: kernel + model tests).
 3. SHELL S1, S2, S3 (lead 14:2x, ~5-6 days, DECISIONS 6c095a227a): S1 (~1.5 d) a free-form face whose offset collapses
@@ -38,7 +35,7 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-21 22:56 UT
 - OCCT CACHE (vibe2 ~/agents/bool-gate/occt): 97 directories deleted 12-21 (21.9 GB; list ~/agents/bool-keep/
   occt-pruned-1221.txt), the 4 of the current fingerprint 8e0891a79020 kept, and k-1 (empty, maker unknown). gate.sh
   keeps the 6 newest plus those of every gate running or waiting (LANDED c906368dc0; keys in .bool-gate-<host>.lock.keys).
-  Still to do: check the first real gate that runs with it. A gate started from a worktree without it doesn't prune.
+  Its first real gate (accept, 00:14) recorded its keys while waiting and removed none (4 kept); a removal is only tried on scratch. A gate started from a worktree without it doesn't prune.
 - Long runs as systemd units (a session restart at ~20:18 killed the background ones).
 
 ## EARLIER (12-21 13:45 UTC)
