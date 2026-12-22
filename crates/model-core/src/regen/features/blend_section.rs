@@ -4426,17 +4426,49 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
     let build = |c: &ChainEdge, e: &BallEdge, own: &[(usize, BallEdge)], folds: bool| -> FResult<Option<Ball>> {
         halt()?;
         let corner_end = |q: DVec3| corner_ends.iter().find(|(i, v, _)| *i == c.index && near(*v, q)).map(|(.., e)| *e);
+        let on_face = |g: usize, x: DVec3| k::point_distances(&[x], &faces[g]).is_ok_and(|d| d[0] < r * 1e-3);
+        // (The faces beside support `j`'s.)
+        let beside = |j: usize| -> Vec<usize> {
+            let mut gs: Vec<usize> = ef.iter().filter(|fs| fs.contains(&(e.faces[j] as u32))).flatten().map(|&g| g as usize).filter(|g| !e.faces.contains(g)).collect();
+            gs.sort_unstable();
+            gs.dedup();
+            gs
+        };
         // (A junction's ball with a contact off its sphere is none: c2-impeller-loft's blade tip, a foot on its U-shaped
-        // loft side gone round to the tube end, 145 mm from the centre.)
-        let ball = |b: Option<(DVec3, [DVec3; 2])>| b.filter(|(o, t)| t.iter().all(|x| ((*x - *o).length() - r).abs() < r * 1e-3));
+        // loft side gone round to the tube end, 145 mm from the centre. A convex round's then touches a face beside that
+        // one: c2-surf-workshop-britatap's Fillet 1, where its two mirrored bridge patches meet.)
+        type Rolled = (DVec3, [DVec3; 2]);
+        let touching = |b: &Rolled, j: usize| rr.iter().any(|x| ((b.1[j] - b.0).length() - x).abs() < r * 1e-3);
+        let ball = |b: Option<Rolled>, q: DVec3| -> FResult<Option<Rolled>> {
+            let Some(b) = b else { return Ok(None) };
+            let Some(j) = (0..2).find(|&j| !touching(&b, j)) else { return Ok(Some(b)) };
+            if !e.convex {
+                return Ok(None);
+            }
+            // (Square to the same edge for both rounds meeting there: their tools share that section's plane.)
+            let Some(first) = chain.iter().find(|x| near(x.start, q) || near(x.end, q)) else { return Ok(None) };
+            let (t, inward) = (tangent_dir(first, near(first.start, q))?, e.sup[j].fresh_foot(b.1[j])?.1);
+            for g in beside(j) {
+                let Ok(sg) = Support::of(&faces[g], b.1[j], inward) else { continue };
+                let sup = if j == 0 { [sg, e.sup[1].fresh()] } else { [e.sup[0].fresh(), sg] };
+                if let Ok(x) = rolling_ball(q, t, &sup, e.radii(rr), b.0)
+                    && touching(&x, 0)
+                    && touching(&x, 1)
+                    && on_face(g, x.1[j])
+                {
+                    return Ok(Some(x));
+                }
+            }
+            Ok(None)
+        };
         let ends = [
             match corner_end(c.start) {
                 Some(j) => Some(j),
-                None => ball(junction(own, c.start, e)?),
+                None => ball(junction(own, c.start, e)?, c.start)?,
             },
             match corner_end(c.end) {
                 Some(j) => Some(j),
-                None => ball(junction(own, c.end, e)?),
+                None => ball(junction(own, c.end, e)?, c.end)?,
             },
         ];
         let mitres = [mitre_at(own, c.start)?.map(|m| m.0), mitre_at(own, c.end)?.map(|m| m.0)];
@@ -4745,12 +4777,6 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
         // A contact off its free-form face where the ball rolls on onto a face beside it, tangent to it across their
         // edge: the ball on that face there, each run of supports its own tool, the runs meeting in the section where
         // the contact crosses the edge (c2-surf-workshop-britatap's Fillet 1: live's round touches the bridge patches).
-        let beside = |j: usize| -> Vec<usize> {
-            let mut gs: Vec<usize> = ef.iter().filter(|fs| fs.contains(&(e.faces[j] as u32))).flatten().map(|&g| g as usize).filter(|g| !e.faces.contains(g)).collect();
-            gs.sort_unstable();
-            gs.dedup();
-            gs
-        };
         let onto_beside = |j: usize, p: DVec3, t: DVec3, touch: DVec3, guess: DVec3, prefer: Option<usize>| -> FResult<Option<Onto>> {
             let inward = e.sup[j].foot(touch)?.1;
             let mut gs = beside(j);
@@ -4762,8 +4788,10 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
                 let sg = Support::of(&faces[g], touch, inward)?;
                 let sup = if j == 0 { [sg, e.sup[1].forked()] } else { [e.sup[0].forked(), sg] };
                 let rolled = rolling_ball(p, t, &sup, e.radii(rr), guess);
+                // (On the edge between two such faces, the first of them that the ball goes on onto: its foot there may not
+                // be square to a hair, the mirrored patches of britatap's Fillet 1.)
                 if let Ok((cg, tg)) = rolled
-                    && !sup[j].off_face(cg)
+                    && (!sup[j].off_face(cg) || Some(g) == prefer && ((cg - tg[j]).length() - e.radii(rr)[j]).abs() < r * 1e-3 && on_face(g, tg[j]))
                     && (tg[j] - touch).length() < r
                 {
                     return Ok(Some((sup, g, cg, tg)));
@@ -5076,7 +5104,7 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
             centres.push(centre);
             centres_at.push(p);
             let (face, start) = match shared {
-                Some(j) => ball_section_as(j, touch, &e.sup, e.radii(rr), kind)?,
+                Some(j) => ball_section_as(j, touch, sup_k.as_ref().unwrap_or(&e.sup), e.radii(rr), kind)?,
                 None => ball_section_deep(centre, touch, sup_k.as_ref().unwrap_or(&e.sup), e.radii(rr), kind, deep)?,
             };
             sec_on.push(on);

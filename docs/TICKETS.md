@@ -12,8 +12,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 
 Side: ours, both. Neither is new: no feature goes from Ok to Error.
 
-- [ ] P3 **BRITATAP-FILLET1-VOLUME (core)**: c2-surf-workshop-britatap's Fillet 1 (#21, its last feature), Ok, 14 faces and 25 edges as live, but 755 mm3 (0.12 %) short, inside live's band. Volume mm3 / area mm2: v0.4.108 and v0.4.109 650,253.83 / 63,010.59;
-  177824d958 650,283.16 / 63,019.93; live 651,038.16 / 63,024.69. The 29 mm3 step comes from core's rounds, not bool's 1061e08ee5 (core 19:08, both volumes reproduced): the direct build now declines this round and a loft takes over, nearer to live but not intended; which of the three impeller commits did it isn't bisected. After core's current work (lead).
+- [ ] P3 **BRITATAP-FILL-VOLUME (core)**: c2-surf-workshop-britatap's solid is 712.57 mm3 (0.11 %) short of live before its last feature: 650,973.59 at Fill - Pipe end (#20), live 651,686.16, area 63,504.68 against 63,514.24; inside live's band. The first sheets that differ: Bridge patch - Top (#15) 25,619.91 mm2 (live 25,621.04), then Bridge patch - Bottom (#16) 27,628.16 (27,634.64). Fillet 1 (#21) itself takes off 716.25 mm3, live 648.00 (v0.4.108: 719.76).
 - [ ] P3 **IMPELLER-38-OLDER-SAVE (core)**: "Fillet Ansaugflansch zum Gehaeuse" (#38) is Ok since ba70dc6466 on the impeller saved by plain main (24bb14c0dc) but still an Error on the older copy (qa/corpus/c2-impeller-loft.noshape), as in v0.4.108. Not the picks (core 19:08): #38 fails with the 11 right edges picked again too. The two copies start to differ in steps 31-34, the older one's walls are in fewer faces, and the new builder declines there; why isn't known. Other documents saved by older versions could hit it.
 
 ## qa 12-22 19:43: the score sample's other areas, part 1 (green 5cb14ec2fd, spark): 141 of 160 takes match, 2760 of 2841 states; the 19 others by side and cause
