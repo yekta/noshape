@@ -532,3 +532,10 @@ A full ui-parity run is 10,496 takes, 63-100 h of vibe2's only slot. That would 
 - Score: a random sample of about 1,000 scenarios, one take each, drawn per area in proportion to its size with at least 60 per area (or all it has). Fixed seed, list saved, one pinned green. SCORE.md gives the match rate WITH its 95 % margin and the word "sample"; never compare it with the 12-08 row as if both were full runs.
 - The takes that never ran follow at low priority, one part (at most 90 min) at a time, only when nobody else waits for the slot. Then the rest rolls the same way, oldest result first. Each take's last result and its green are kept.
 - A new score sample about once a week (same list, so changes are real), and the drawing takes whenever drawing export is scored.
+
+## Mac build folders: a cap per Mac, no age rules (user, 12-22)
+User: "ymini2 should be 150 max, ymini should be 300 max … It can keep it for however long it wants, it's based on cap, not based on days."
+- `~/noshape-host` holds at most 150 GB on ymini2 and 300 GB on ymini. Nothing is deleted for its age.
+- Over the cap, the least recently used goes first: incremental sessions, target dirs, whole agent copies, tmp entries. Never what a running or waiting job uses, never `occt/`, `opennurbs/`, `src/`, `build/`, `parity/`, `*-keep/` (these count towards the cap, so agents clear their own).
+- It replaces the earlier 120 GB cap and the 6-48 h age rules on the Macs. The lead's mac-guard unit checks every 15 min.
+- Unchanged: an agent removes its own copies when its work lands or is dropped (12-21 above). Reuse one worktree name per Mac, so the kept build files are used again.
