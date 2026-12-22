@@ -31,6 +31,8 @@ pub enum SnapMark {
     /// The point tools' vertex (2 point linear, Point to line, 3 point angular: live drw-dims-1123 INDEX): a saturated
     /// disc rgb(255,110,32) in a light rim rgb(255,234,223).
     VividDisc,
+    /// A picked point, a hole table's origin (live2 hm1222-holeorigin: 10 px in the selected orange #cc925c).
+    PickedDisc,
     /// The Note tool's frame round a point (live C11 (a): hollow, ~15 px, rgb(255,130,63)).
     Box,
     /// The Note tool's leader anchor on a line (a view edge, a centerline, the sheet's frame): an hourglass ⧗, ~15 px,
@@ -47,6 +49,7 @@ pub const SNAP_DISC_PX: f32 = 10.0;
 pub const VIVID_DISC_RGB: [u8; 4] = [255, 110, 32, 255];
 pub const VIVID_RIM_RGB: [u8; 4] = [255, 234, 223, 255];
 pub const SNAP_DISC_RGB: [u8; 4] = [216, 165, 102, 255];
+pub const PICKED_DISC_RGB: [u8; 4] = [0xcc, 0x92, 0x5c, 255];
 const NOTE_BOX_RGB: [u8; 4] = [255, 130, 63, 255];
 const HOURGLASS_RGB: [u8; 4] = [255, 89, 0, 255];
 
@@ -109,7 +112,11 @@ impl Overlay {
             let h = s * 0.5;
             let pts: Vec<[f64; 2]> = match kind {
                 SnapMark::Disc => {
-                    discs.push(c);
+                    discs.push((c, SNAP_DISC_RGB));
+                    continue;
+                }
+                SnapMark::PickedDisc => {
+                    discs.push((c, PICKED_DISC_RGB));
                     continue;
                 }
                 SnapMark::VividDisc => {
@@ -143,8 +150,8 @@ impl Overlay {
             }
         }
         let mut p = PointData::default();
-        for c in discs {
-            p.points.push(PointSprite { position: [c[0] as f32, c[1] as f32, 0.5], color: SNAP_DISC_RGB, pick_id: 0, size: SNAP_DISC_PX, style: 2, _pad: 0 });
+        for (c, color) in discs {
+            p.points.push(PointSprite { position: [c[0] as f32, c[1] as f32, 0.5], color, pick_id: 0, size: SNAP_DISC_PX, style: 2, _pad: 0 });
         }
         for c in vivid {
             p.points.push(PointSprite { position: [c[0] as f32, c[1] as f32, 0.5], color: VIVID_RIM_RGB, pick_id: 0, size: SNAP_DISC_PX + 4.0, style: 2, _pad: 0 });
@@ -167,10 +174,10 @@ mod vivid_tests {
     /// Live drw-dims-1123 INDEX: the point tools' vertex is a saturated disc in a light rim, other tools' the D21 disc.
     #[test]
     fn a_vivid_disc_is_saturated_in_a_light_rim() {
-        let o = Overlay { marks: vec![([1.0, 2.0], SnapMark::VividDisc, 0.0), ([3.0, 4.0], SnapMark::Disc, 0.0)], ..Default::default() };
+        let o = Overlay { marks: vec![([1.0, 2.0], SnapMark::VividDisc, 0.0), ([3.0, 4.0], SnapMark::Disc, 0.0), ([5.0, 6.0], SnapMark::PickedDisc, 0.0)], ..Default::default() };
         let (_, p) = o.to_render([0, 0, 0, 255]);
         let colours: Vec<([u8; 4], f32)> = p.points.iter().map(|q| (q.color, q.size)).collect();
-        assert!(colours.contains(&(SNAP_DISC_RGB, SNAP_DISC_PX)), "{colours:?}");
+        assert!(colours.contains(&(SNAP_DISC_RGB, SNAP_DISC_PX)) && colours.contains(&(PICKED_DISC_RGB, 10.0)), "{colours:?}");
         assert!(colours.contains(&(VIVID_DISC_RGB, SNAP_DISC_PX)) && colours.iter().any(|(c, s)| *c == VIVID_RIM_RGB && *s > SNAP_DISC_PX), "{colours:?}");
     }
 }

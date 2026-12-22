@@ -1203,7 +1203,7 @@ impl DrawingEditor {
             // The hole table itself follows the pointer (`hole_table_preview`).
             Tool::Table { kind: TableTool::Hole, origin: Some(o), .. } => {
                 if let Some(s) = self.pick_sheet(o) {
-                    overlay.points.push(s);
+                    overlay.marks.push((s, crate::drawing_scene::SnapMark::PickedDisc, 0.0));
                 }
             }
             Tool::Table { kind: TableTool::Custom, .. } => {
