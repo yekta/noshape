@@ -3046,6 +3046,7 @@ impl PartStudioView {
             window.focus(&self.focus, cx);
         }
         let restored = self.sketch_data(cx);
+        let lit = self.sketch.as_ref().and_then(|ed| ed.hover);
         if let Some(ed) = &mut self.sketch {
             use crate::sketch_mode::Tool;
             // What is still there stays selected (live sk28-offset-loop-typed s41/s44: 3 selected, 2, then 1).
@@ -3058,9 +3059,9 @@ impl PartStudioView {
             ed.remeasure();
             ed.selected_constraints.clear();
             ed.dim_edit = None;
-            ed.hover = None;
             ed.hover_constraint = None;
             self.dim_input = None;
+            self.hold_hover_after_key(lit, cx);
             self.regen_sync(window, cx);
         }
         cx.notify();

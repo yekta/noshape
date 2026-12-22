@@ -225,6 +225,8 @@ pub struct UiState {
     /// Where an entity was just mirrored or a chain ended by Esc: nothing hovers until the pointer leaves it (live
     /// workflow 22 steps 11 and 35: drawn plain under the still pointer).
     pub sketch_hover_held_at: Option<DVec2>,
+    /// What stays lit while the hover is held.
+    pub sketch_hover_kept: Option<noshape_sketch::EntityId>,
     /// The hold is an Esc's that ended a chain mid-shape: only a real move ends it (a move in place doesn't).
     pub sketch_hover_held_by_esc: bool,
     /// The Dimension tool's pick Esc dropped under the pointer: it doesn't light until the pick under the pointer is
@@ -999,6 +1001,7 @@ impl UiState {
             hover_raw: None,
             sketch_gpu_hover: None,
             sketch_hover_held_at: None,
+            sketch_hover_kept: None,
             sketch_hover_held_by_esc: false,
             sketch_hover_spent: None,
             not_solved_closed_at: None,

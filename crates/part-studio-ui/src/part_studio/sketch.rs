@@ -549,7 +549,7 @@ impl PartStudioView {
             // remembered place, a region's outline after ✓); the viewport's next pick lights what is under the pointer.
             self.hover = None;
             (self.ui.hover_pick, self.ui.hover_raw, self.ui.sketch_gpu_hover) = (None, None, None);
-            (self.ui.sketch_hover_held_at, self.ui.sketch_hover_held_by_esc, self.ui.sketch_hover_spent) = (None, false, None);
+            (self.ui.sketch_hover_held_at, self.ui.sketch_hover_kept, self.ui.sketch_hover_held_by_esc, self.ui.sketch_hover_spent) = (None, None, false, None);
             self.doc.update(cx, |d, _| d.sketch_fillet_radius = Some(ed.fillet_radius));
             self.dim_input = None;
             (self.opts.editing_sketch, self.opts.sketch_plane, self.opts.sketch_normal, self.opts.sketch_dragging) = (None, None, None, false);
@@ -1963,12 +1963,29 @@ impl PartStudioView {
     /// Nothing under the pointer hovers until it moves (an entity just mirrored, a chain ended by Esc).
     fn hold_sketch_hover(&mut self, at: DVec2) {
         self.ui.sketch_hover_held_at = Some(at);
+        self.ui.sketch_hover_kept = None;
         self.hover = None;
         if let Some(ed) = &mut self.sketch {
             ed.hover = None;
             if !ed.mid_draw() {
                 ed.inference = None;
             }
+        }
+    }
+
+    /// A key changed the sketch under the still pointer: what was lit and is still there stays lit, nothing else lights
+    /// until the pointer moves (live2 hoverundo: undo, redo, Delete; a dragged end follows its undo).
+    pub(super) fn hold_hover_after_key(&mut self, lit: Option<noshape_sketch::EntityId>, cx: &App) {
+        let kept = lit.filter(|e| self.sketch_data(cx).is_some_and(|d| d.sketch.entity(*e).is_some()));
+        self.hold_sketch_hover(self.viewport.read(cx).pointer_position());
+        self.ui.sketch_hover_held_by_esc = false;
+        self.keep_sketch_hover(kept);
+    }
+
+    fn keep_sketch_hover(&mut self, kept: Option<noshape_sketch::EntityId>) {
+        self.ui.sketch_hover_kept = kept;
+        if let Some(ed) = &mut self.sketch {
+            ed.hover = kept;
         }
     }
 
@@ -1985,7 +2002,9 @@ impl PartStudioView {
         if let Some(at) = self.ui.sketch_hover_held_at {
             // Kept for the move that ends the hold: the pick may stay the same id, which the viewport says only once.
             self.ui.sketch_gpu_hover = Some((gpu_id, None));
+            let kept = self.ui.sketch_hover_kept;
             self.hold_sketch_hover(at);
+            self.keep_sketch_hover(kept);
             self.refresh_scene(false, cx);
             return true;
         }
@@ -2278,7 +2297,7 @@ impl PartStudioView {
                 let tool_left = self.sketch.as_ref().is_some_and(|ed| matches!(ed.tool, Tool::Select | Tool::Dimension));
                 let released = self.ui.sketch_hover_held_at.is_some_and(|h| h.distance(*position) > 0.5 || (tool_left && !self.ui.sketch_hover_held_by_esc));
                 if released {
-                    (self.ui.sketch_hover_held_at, self.ui.sketch_hover_held_by_esc) = (None, false);
+                    (self.ui.sketch_hover_held_at, self.ui.sketch_hover_kept, self.ui.sketch_hover_held_by_esc) = (None, None, false);
                     // The pick at the new place lights it, also when it is the id the hold came with (CI's software
                     // GPU: the hold's own pick may not have come back before the move).
                     vp.update(cx, |v, _| v.say_hover_again());
@@ -2724,7 +2743,7 @@ impl PartStudioView {
                     self.ui.drag_release = Some((*position, *modifiers));
                     return true;
                 }
-                self.ui.sketch_press_data = None;
+                let at_press = self.ui.sketch_press_data.take();
                 if let Some(at) = self.ui.sketch_ctrl_press.take()
                     && (*position - at).length() < 3.0
                 {
@@ -2776,6 +2795,7 @@ impl PartStudioView {
                     }
                 }
                 let geometry_dropped = self.sketch.as_ref().is_some_and(|ed| ed.geometry_dragging());
+                let dragged = self.sketch.as_ref().and_then(|ed| ed.dragged_point());
                 if let Some(out) = self.with_sketch(cx, |ed, data| ed.tool_up(data, p)) {
                     if solve_later {
                         self.solve_dropped(window, cx);
@@ -2787,9 +2807,17 @@ impl PartStudioView {
                     ed.solve_on_drop = true;
                 }
                 // Dropped geometry lights nothing under the pointer until it moves (live2 hm1219-hovcomb354-a S4
-                // released-back: the endpoint dragged back under the pointer and let go, nothing preselected).
+                // released-back: the endpoint dragged back under the pointer and let go, nothing preselected); a point
+                // dragged away stays lit (live2 hoverundo: four drags of five).
                 if geometry_dropped {
+                    let px = self.sketch.as_ref().map_or(0.0, |ed| ed.world_per_px);
+                    let moved = dragged.filter(|e| {
+                        let was = at_press.as_ref().and_then(|d| d.sketch.point(*e));
+                        let is = self.sketch_data(cx).and_then(|d| d.sketch.point(*e));
+                        was.zip(is).is_some_and(|(a, b)| a.distance(b) > px)
+                    });
                     self.hold_sketch_hover(*position);
+                    self.keep_sketch_hover(moved);
                 }
                 // A fillet / chamfer made by a drag's release opens its box (live sketch-tools-1123).
                 self.sync_dim_edit(window, cx);
@@ -3316,6 +3344,7 @@ impl PartStudioView {
         // one is the tool's: the box goes with the tool.
         let leave_dimension = self.dim_input.is_some() && (leave || self.ui.dim_box_typed) && self.sketch.as_ref().is_some_and(|s| s.tool == Tool::Dimension && s.dim_edit.is_some());
         let drew = self.sketch.as_ref().is_some_and(|s| s.tool.draws());
+        let had_tool = self.sketch.as_ref().is_some_and(|s| s.tool != Tool::Select);
         let dim_picks = self.sketch.as_ref().filter(|s| s.tool == Tool::Dimension).map(|s| s.tool_picks()).unwrap_or_default();
         let under = self.ui.sketch_gpu_hover.and_then(|(_, id)| self.sketch_entity_of_pick(id?)).filter(|e| dim_picks.contains(e));
         let cancelled = self.sketch.as_mut().map(|s| s.cancel() && (!leave_dimension || s.cancel())).unwrap_or(false);
@@ -3327,6 +3356,9 @@ impl PartStudioView {
         if cancelled && mid_shape {
             self.hold_sketch_hover(self.viewport.read(cx).pointer_position());
             self.ui.sketch_hover_held_by_esc = true;
+        } else if had_tool && self.sketch.as_ref().is_some_and(|s| s.tool == Tool::Select) {
+            // The Esc that leaves a tool unlights what is under the still pointer (live2 hoverundo 4-esc1).
+            self.hold_hover_after_key(None, cx);
         }
         if cancelled && under.is_some() {
             self.ui.sketch_hover_spent = under;
@@ -3352,7 +3384,9 @@ impl PartStudioView {
     pub(super) fn sketch_delete(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let gone = self.studio(cx).map(|s| noshape_ops::studio::missing_reference(&self.doc.read(cx).session.doc, s));
         let gone = move |r: &Reference| gone.as_ref().is_some_and(|g| g(r));
+        let lit = self.sketch.as_ref().and_then(|ed| ed.hover);
         if self.with_sketch(cx, |ed, data| noshape_ops::sketch_use::delete_selection(ed, data, gone)) == Some(true) {
+            self.hold_hover_after_key(lit, cx);
             self.regen_sync(window, cx);
         }
     }

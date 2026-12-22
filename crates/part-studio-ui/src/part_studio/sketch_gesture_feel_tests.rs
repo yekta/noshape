@@ -245,3 +245,56 @@ fn a_move_in_a_presss_first_50_ms_drags_nothing_and_a_drop_lights_nothing(cx: &m
     pointer.settle(cx, &view);
     assert!(hovered(cx).is_some(), "lit again once it moves");
 }
+
+/// Live2 hoverundo, the pointer still between the keys: a restored line stays dark after undo and redo until the pointer
+/// moves, a lit one and a dragged end stay lit; l keeps a lit line, the Esc that leaves the tool unlights it, one with no
+/// tool on doesn't.
+#[gpui::test]
+fn keys_that_change_the_sketch_light_nothing_under_the_still_pointer(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view) = sketch_with(cx, "hover-after-keys", Tool::Line);
+    for at in [(400., 300.), (500., 303.)] {
+        click(cx, window, &view, at);
+    }
+    keys(cx, window, &["escape", "l"]);
+    for at in [(400., 200.), (500., 203.)] {
+        click(cx, window, &view, at);
+    }
+    keys(cx, window, &["escape", "escape"]);
+    let pointer = Pointer::new(cx, window, &view);
+    let lit = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().hover);
+    let step = |cx: &mut TestAppContext, redo: bool| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.draft_undo(redo, w, cx))).unwrap();
+        pointer.settle(cx, &view);
+        lit(cx).is_some()
+    };
+    let key = |cx: &mut TestAppContext, k: &str| {
+        keys(cx, window, &[k]);
+        pointer.settle(cx, &view);
+        lit(cx).is_some()
+    };
+    let (first, second) = (DVec2::new(430., 301.), DVec2::new(430., 201.));
+
+    pointer.move_to(cx, &view, first);
+    assert!(lit(cx).is_some(), "the first line hovered");
+    assert_eq!((step(cx, false), step(cx, true)), (true, true), "undo and redo of the other line");
+    assert_eq!((key(cx, "l"), key(cx, "escape")), (true, false), "l, then the Esc that leaves the tool");
+    pointer.move_to(cx, &view, first + DVec2::new(1., 0.));
+    assert_eq!((lit(cx).is_some(), key(cx, "escape")), (true, true), "a move, then Esc with no tool on");
+
+    pointer.move_to(cx, &view, second);
+    assert_eq!((lit(cx).is_some(), step(cx, false), step(cx, true)), (true, false, false), "the hovered line undone and restored");
+    pointer.move_to(cx, &view, second + DVec2::new(1., 0.));
+    assert!(lit(cx).is_some(), "a move lights it");
+    pointer.click(cx, &view, second);
+    assert_eq!((key(cx, "delete"), step(cx, false)), (false, false), "deleted, then undone");
+
+    let end = DVec2::new(500., 303.);
+    drag(cx, window, &view, &pointer, end, end + DVec2::new(20., 30.), Modifiers::default());
+    pointer.settle(cx, &view);
+    let dragged = lit(cx);
+    assert!(dragged.is_some(), "the dragged end lit");
+    assert_eq!((step(cx, false), step(cx, true)), (true, true), "its undo and redo");
+    assert_eq!(lit(cx), dragged, "the end, not the line");
+}
