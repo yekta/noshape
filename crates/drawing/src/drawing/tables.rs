@@ -1112,6 +1112,12 @@ pub fn row_need(table: &Table, data: &TableData, ri: usize, row: &[String], vpad
         }
         let h = cell_height(table, data, ri, ci);
         let more = (cell_lines(table, data, ri, ci, c, widths.get(ci).copied()).len().max(1) - 1) as f64 * h * 1.5;
+        // A general table's written or formatted cell takes a BOM row's room; an untouched one keeps the table's row
+        // height (live cell217-height-1, -mm, -expr, cell139-*: 7 mm, then 5/3 of the text height and the padding).
+        if matches!(table.kind, TableKind::General { .. }) && (!c.is_empty() || has_format(table, ri, ci)) {
+            need = need.max(h * 5.0 / 3.0 + 2.0 * vpad + more);
+            continue;
+        }
         need = need.max(line(h) + 2.0 * vpad + more);
         if !data.text_sized && data.row_factors.is_none() {
             need = need.max(table.row_height - th + h + more);
@@ -1120,8 +1126,26 @@ pub fn row_need(table: &Table, data: &TableData, ri: usize, row: &[String], vpad
     need
 }
 
+/// The cell has a format of its own.
+fn has_format(table: &Table, r: usize, c: usize) -> bool {
+    table.cell_formats.iter().any(|s| (s.row, s.col) == (r, c))
+}
+
+/// `widths` with room for a general table's empty cells that have a format: one text height and the padding (live
+/// cell217-height-1, -mm: 20 mm columns, 28 with 1 in text, 79 with 3 in).
+fn with_empty_cells(table: &Table, data: &TableData, mut widths: Vec<f64>) -> Vec<f64> {
+    let TableKind::General { .. } = &table.kind else { return widths };
+    for (ri, row) in data.all_rows().iter().enumerate() {
+        for (w, (ci, _)) in widths.iter_mut().zip(row.iter().enumerate()).filter(|(_, (ci, c))| c.is_empty() && has_format(table, ri, *ci)) {
+            *w = w.max(cell_height(table, data, ri, ci) + 2.0 * data.padding[0]);
+        }
+    }
+    widths
+}
+
 pub fn layout(table: &Table, data: &TableData) -> TableLayout {
     let widths = if table.col_widths.len() == data.columns() { table.col_widths.clone() } else { fixed_widths(table, data, auto_widths(table, data)) };
+    let widths = with_empty_cells(table, data, widths);
     let mut heights: Vec<f64> = Vec::new();
     if data.title.is_some() {
         heights.push(match data.row_factors {

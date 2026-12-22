@@ -1900,7 +1900,7 @@ Drawings and Variable Studio go to psui while studios is parked.
   -undo-remove s8: after the Variable Studio edit live's undo is enabled, ours not; vi214-tab-delete-confirm s22 Extrude 1 row
   error/ok after the Variable Studio tab is deleted).
 - [ ] P2 **DRAWING-217-213 (psui)** (cell217-font-list s10 ours "field:Font is not shown"; cell217-delete-key s12 live's Cell dialog
-  psui 12-22: left: cell217-height-1, -mm s13: a cell's text height grows the empty table in live (y 143 to 124), 11 mm less in ours.
+  psui 12-22: cell217-height-1, -mm s13 fixed, to verify by a replay: a written or formatted cell's row is 5/3 of its text height and the padding, an empty formatted cell one text height wide.
   (Insert row above…) stays open; cell217-height-1 s13 annotation x 125.6/129.6; cell217-height-expr s13 "0.1000"/"0.1200";
   cell217-height-mm s13 "3.0000"/"0.1181" (mm vs in); dp213-tol-deviation s10 text "1.575"/"1.575 .000 .000", -tol-limits s10
   "1.575"/"1.575 1.575", -value-escape s10 "2"/"1.575").

@@ -6142,3 +6142,26 @@ fn an_arc_length_value_sits_on_its_dimension_arc() {
     let r = (c[0] - 4.0).hypot(c[1] - 6.0);
     assert!((r - 16.0).abs() < 1.0, "the value's centre {c:?} is {r} mm from the arc's centre, its dimension arc at 16");
 }
+
+/// Live cell217-height-1, -mm, -expr and cell139-type-bold: a custom table's rows are 7 mm until a cell is written or
+/// formatted, then 5/3 of the text height and the padding; an empty formatted cell takes one text height across.
+#[test]
+fn a_custom_tables_written_or_formatted_cell_sizes_its_row_and_column() {
+    let size = |text: &str, height: Option<f64>| {
+        let cells = vec![vec![text.to_string(), String::new()], vec![String::new(); 2]];
+        let mut t = Table::new(1, TableKind::General { cells: cells.clone(), title: None, header: false }, [150.0, 150.0]);
+        t.col_widths = vec![20.32; 2];
+        t.text_height = 3.048;
+        if height.is_some() {
+            t.set_cell_format(0, 0, CellFormat { height, ..Default::default() });
+        }
+        let l = tables::layout(&t, &tables::TableData { rows: cells, padding: [1.524; 2], ..Default::default() });
+        (l.xs[2] - l.xs[0], l.ys[0] - l.ys[2])
+    };
+    let near = |got: (f64, f64), w: f64, h: f64| assert!((got.0 - w).abs() < 0.25 && (got.1 - h).abs() < 0.25, "{got:?}, live {w} x {h}");
+    near(size("", None), 40.6, 14.0);
+    near(size("AB", None), 40.6, 15.0);
+    near(size("", Some(2.54)), 40.6, 14.2);
+    near(size("", Some(25.4)), 48.8, 52.2);
+    near(size("", Some(76.2)), 99.6, 137.0);
+}
