@@ -1,11 +1,44 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-22 23:04 UTC. Read docs/DECISIONS.md
+Updated 2026-12-22 23:45 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 2026-12-22 23:04 UTC (newest)
+### STATE 2026-12-22 23:45 UTC (newest; where it differs from 23:04 below, this one holds)
+
+Three things to land for 17:00, each on its own; nothing of mine is in the land queue.
+
+1. **The text picked 70 px away: fixed, 57de14a19c**, branch agent/skasm-text, worktree **skasm-mac**, alone on main of ~23:25. Cause: over
+   any line the GPU picked, a text's box line within `in_sketch_reach` won, and that returns true for every text line at any distance. Now the
+   box line must be no farther than the picked line + 0.5 px. The new test fails without the fix (the whole text gets selected), passes
+   with it; the 42 text tests pass. The full UI suite runs on ymini2: ~/tmp/skasm/uitxt.log (513 passed, 0 failed so far, clippy after it). When green:
+   `git diff --stat origin/main...HEAD`, land.sh in the background from skasm-mac. Not replayed yet: on the first green with it, replay
+   sketch-hover-over-c and the tx*/text* takes (tx161-horizontal-mixed above all, the take the old rule came from).
+2. **agent/skasm-next, tip bf18b2dfa2**, worktree **skasm-nx** (skasm-mac holds the text fix), rebased on main of ~23:10, the frame fix dropped from it.
+   - Up to 2b881fb0e3 (= the old tip 692c2bd71c rebased): UI suite 1,373 passed, scene + solver 956 passed, 0 failed. tknx replays this content (its
+     app-next also holds the frame fix). The old tip is kept as branch agent/skasm-next-pre.
+   - New on top, NOT in tknx: bd3af0f552 (Min dist before Max dist for arcs joined in a solved sketch, model-core measure.rs, sp154c-tangent-arcs s43; its
+     test has not run), a9c7fb0c5b (Coincident on lines by the nearest plumb line's width, live2's 17 takes; a linear pattern goes with its deleted direction
+     line, hm1217-cpat-c s49; an elliptical arc over its centre goes counter-clockwise, pg205-ellarc-other-way2 s21; a tangent arc's first run ends at a 20
+     degree turn, sk35 s23), bf18b2dfa2 (the ellipse arc again: places within 1 px of the centre are skipped).
+   - The scene suite at a9c7fb0c5b: one failure, the new test an_elliptical_arc_walked_over_its_centre_goes_counter_clockwise. bf18b2dfa2 is meant to fix it; its
+     run is ~/tmp/skasm/arc1.log (ymini, arc tests + clippy), not read. Then: full scene suite, noshape-model-core's tests, UI suite on the tip.
+   - Either land up to 2b881fb0e3 once tknx is read and the four new ones after, or replay the new ones' takes first. sk35's cause is reasoned from the
+     dump (a start half a pixel off turns 26 degrees, under the old 30), not shown by a replay; the new half-pixel test wasn't run against the old limit.
+3. **The fillet frame: 8aab3904cc** (was 6ee955396a), agent/skasm-frame, worktree skasm-uf3, rebased, not queued: waits for the mate takes in tknx.
+
+- **tknx** (171 takes, log ~/tmp/skasm/tknx.log): still waiting on spark at 23:45, next after qa's rest-2. A background watcher waits for DONE; it may be lost.
+- **qa's sample-2: all sketch misses read**, posted in the relay. Open and ours: pg205-ipoly-q-side2 s30 (the click falls in a constraint tile's 3 px margin,
+  live takes the circle). rev591-spline-down s77 is a click's place (psui's UIP-CLICK-PIXEL-TOL); sketch-line-menu-planes-section s41 looks like an older live dialog (both
+  versions occur for the same action, dates not proven).
+- **live2**: COINCIDENT-N-LINES-3 closed (coded above). HINGE-LIMIT-STEPS (c): asm433 goes to exactly 90 at the first move past the maximum, in 15 and 40
+  moves; userflow5's hinge is recording. RIM-DRAG-PATH half read ((c): a 4 px move and then a 40 px jump starts no drag). DRAGCLICK (a) to (d): the first click
+  after a drag keeps the selection, the second clears it; (e) to (i) being redrawn.
+- **Scripts**: ~/tmp/skasm/mt.sh isn't executable: `bash ~/tmp/skasm/mt.sh <host> <log> "<cmds>"`. `cmp.py <take> <step> [back]` compares ours (~/tmp/skasm/s2/) with live.
+- **To clean up after landing**: worktrees skasm-nx and skasm-uf3 with their copies on ymini and spark, branch agent/skasm-next-pre, ~/tmp/skasm/s2, textfix*.patch.
+
+### STATE 2026-12-22 23:04 UTC
 
 - **ON MAIN**: a04b011a12 (lit stack), 764ab42bb4 (hinge), 0bbdc72ae2 (a point beside a constraint's second tile; in green ce23b55d47, ea167-delete and pg191-ellarc-delete match).
 - **agent/skasm-next, tip 692c2bd71c, clean, NOT QUEUED, for 17:00** (worktree skasm-mac; still on top of 609cad5d38, on main as 0bbdc72ae2: a rebase drops it). The 11 commits of
