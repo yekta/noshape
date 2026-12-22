@@ -285,17 +285,12 @@ pub const VERTICAL_REACH: f64 = 1.0;
 /// pointer: 6 px at 60 px long, 2.4 at 150, 1.2 at 300 (live2 "feel (sketch)" (1): from an arc's end 6 / 2–4 / 1–2 px
 /// at 60 / 100 / 200 px, square to a line 4 / 2–3 / 1–2 at 80 / 150 / 300), at most the snap radius.
 pub const DIRECTION_REACH_PX2: f64 = 360.0;
-/// Parallel to a woken line takes a line whose end at the pointer is within this many px of its direction, whatever the
-/// woken line's length (live2, the new line's end off: 5.3, 6.5, 6.6, 7.6 px take it, 8.7, 9.4, 11 don't; 18212f97
-/// ev1213-sketch-250px-ref-woken-then-76px-line-4deg-off, 0464861b3e -second-line-{7,8}deg-off-parallel (6.1 / 7.0 deg
-/// as clicked, 71 px), ev1213-sketch-{250,76}px-line-woken-then-*).
-pub const PARALLEL_REACH_PX: f64 = 8.0;
 /// Square to the chain's last line: the new line's end within this many px of the perpendicular, whatever its length
 /// (live2 zz-line-perp-reach-jump-L200 / -L100: 8 px off snaps at 200 and 100 px, 10, 13 and 16 px off at 200 don't).
 const CHAIN_PERPENDICULAR_REACH_PX: f64 = 9.0;
 /// The most a line can be off a woken line's direction and take PARALLEL (a short line's reach: live2 7048979df9, a 40
 /// px line about 10 deg off a 40 px one takes it, 15.4 deg doesn't).
-pub const PARALLEL_REACH_DEG: f64 = 15.0;
+const PARALLEL_REACH_DEG: f64 = 15.0;
 /// A line shorter than this on screen rested on at its midpoint wakes the midpoint, not its direction: no PARALLEL to
 /// it (live2 733b98ab19 ev1213-sketch-40px-line-woken-then-*: its middle hovered, a 40 px line nothing from 3 to 12
 /// deg; b598df894e, 7048979df9: hovered a quarter along, PARALLEL at 4, 6.5 and 10 deg; ev1214: 48, 58 and 68 px
@@ -328,6 +323,15 @@ pub fn curve_in_reach(c: &Curve2, p: DVec2, screen: Option<&crate::geom::ScreenM
         return (m.0 * (end - p) - DVec2::X * (r / SNAP_RADIUS_PX)).length() <= r;
     }
     c.chord_distance(from, m).unwrap_or_else(|| m.len(c.closest(p).1 - p)) <= r
+}
+/// Whether a line running `d` from its start takes PARALLEL to a woken one along `dir`: its end within snap reach `r` of
+/// that direction, measured as a line beside the pointer is (`curve_in_reach`), whatever the woken line's length, and
+/// PARALLEL_REACH_DEG off it at most. (Live2, lines up to the right, px off: 8.0 above taken, 9.0 not,
+/// ev1213-sketch-second-line-{7,8}deg-off-parallel; 5.6 below taken, 6.9 not, hm1222-wakejump t-5 / t-6.)
+pub fn parallel_in_reach(d: DVec2, dir: DVec2, screen: &crate::geom::ScreenMetric, r: f64) -> bool {
+    let from = d + screen.0.inverse() * DVec2::splat(0.5 * r / SNAP_RADIUS_PX);
+    let off = d.perp_dot(dir).abs().atan2(d.dot(dir).abs());
+    screen.off_line(from, dir) <= r && off <= PARALLEL_REACH_DEG.to_radians()
 }
 /// A line started this near a held line square to it (px), or this near its midpoint, is Perpendicular to it (live
 /// behaviours "Reach brackets", 11-21: Perpendicular at 20.1 px from the line, Vertical at 24.2 px; at 28.8 px from
@@ -612,10 +616,9 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                 diff.min(PI - diff) <= tol
             };
             let near = |x: f64, target: f64| near_within(x, target, tol);
-            // Parallel to a woken line: the end within PARALLEL_REACH_PX of its direction.
-            let parallel_tol = match ctx.screen {
-                Some(_) => (PARALLEL_REACH_PX * r / SNAP_RADIUS_PX / seen(d)).min(1.0).asin().min(PARALLEL_REACH_DEG.to_radians()),
-                None => ctx.angle_tolerance,
+            let parallel_to = |dir: DVec2| match ctx.screen {
+                Some(m) => parallel_in_reach(d, dir, &m, r),
+                None => near_within(ang, dir.y.atan2(dir.x), ctx.angle_tolerance),
             };
             // A woken line the new line starts on (its midpoint or a point inside it): live2 "feel (sketch)" (1)
             // infers perpendicular only from a line the start is on, never to one elsewhere, and parallel never.
@@ -850,7 +853,7 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                 if near(ang, perp.y.atan2(perp.x)) {
                     let u = if d.dot(perp) < 0.0 { -perp } else { perp };
                     push(&mut out, InferenceKind::Perpendicular, proj_on(u), Some(w), Some(a), vec![AutoConstraint::PerpendicularTo(w)], 2);
-                } else if near_within(ang, dir.y.atan2(dir.x), parallel_tol) && !starts_on(w) {
+                } else if parallel_to(dir) && !starts_on(w) {
                     // (Along the line it starts on, the end is on that line: no parallel to itself.)
                     let u = if d.dot(dir) < 0.0 { -dir } else { dir };
                     push(&mut out, InferenceKind::Parallel, proj_on(u), Some(w), Some(a), vec![AutoConstraint::ParallelTo(w)], 2);

@@ -1260,8 +1260,10 @@ pub struct SketchEditor {
     /// The model edge woken last and its ends in the sketch (live sketch-gaps 1c: a line from a start then offers
     /// PERPENDICULAR to it; live2 wake-parallel: its ends give horizontal / vertical alignment, never a parallel).
     pub woken_edge: Option<(noshape_model::reference::Reference, DVec2, DVec2)>,
-    /// The line the pointer jumped off, and where to (`jumped_off_line`).
-    jumped_to: Option<(EntityId, DVec2)>,
+    /// Where the pointer's walk began: the last click, or where its last jump landed (`walked_off_line`).
+    walked_from: Option<DVec2>,
+    /// The pointer's place before `cursor`.
+    cursor_before: Option<DVec2>,
     /// A sketch's first Line start: an edge lit there stays lit while the pointer leaves it (live2 hm1218-vperp2 n-B-in10:
     /// no hover change on a 37 px move off it; the same line later clears it).
     edge_held: Option<DVec2>,
@@ -2294,7 +2296,8 @@ impl SketchEditor {
             edge_acquiring: None,
             edge_seen: None,
             woken_edge: None,
-            jumped_to: None,
+            walked_from: None,
+            cursor_before: None,
             edge_held: None,
             line_drawn: false,
             woken_point: None,
@@ -3435,23 +3438,21 @@ impl SketchEditor {
         self.woken.truncate(10);
     }
 
-    /// The sketch's one line, when the pointer went in one jump from its last point to `p` near its first: a Line started
-    /// there wakes it (live2 hm1222-wakejump: within 58 px of it in x and in y, not 59; a jump 48 deg off its direction,
-    /// not 72, ev1213-sketch-line-parallel-to-slanted-line; not with a line drawn before it, -third-line-3deg-off-second).
-    fn jumped_off_line(&self, data: &SketchData, last: Option<DVec2>, p: DVec2) -> Option<(EntityId, DVec2)> {
-        if self.tool != Tool::Line || !self.clicks.is_empty() {
-            return None;
-        }
+    /// The sketch's one line, when the pointer walked from its last point to `p` near its first: a Line started there wakes
+    /// it (live2 hm1222-wakejump, walked in 10 px steps: within 58 px of it in x and in y, not 59; a walk 48 deg off its
+    /// direction, not 72, ev1213-sketch-line-parallel-to-slanted-line; not with a line drawn before it,
+    /// -third-line-3deg-off-second; never in one jump, hm1222-steep3).
+    fn walked_off_line(&self, sk: &Sketch, p: DVec2) -> Option<EntityId> {
         let m = self.screen_metric().unwrap_or(noshape_sketch::ScreenMetric(glam::DMat2::IDENTITY));
-        let mut lines = data.sketch.entities().filter_map(|e| match data.sketch.curve(e.id) {
+        let mut lines = sk.entities().filter_map(|e| match sk.curve(e.id) {
             Some(Curve2::Line { a, b }) => Some((e.id, a, b)),
             _ => None,
         });
-        let (l, (h, a, b), None) = (last?, lines.next()?, lines.next()) else { return None };
+        let (l, (h, a, b), None) = (self.walked_from?, lines.next()?, lines.next()) else { return None };
         let (d, du) = (m.0 * (p - l), m.0 * (b - a));
-        let jumped = m.len(b - l) < self.world_per_px * INFERENCE_PX && d.length() > self.world_per_px * 2.0 * INFERENCE_PX;
+        let off_end = m.len(b - l) < self.world_per_px * INFERENCE_PX && d.length() > self.world_per_px * 2.0 * INFERENCE_PX;
         let along = d.dot(du).abs() >= 0.5 * d.length() * du.length();
-        (jumped && along && m.box_len(p - a) <= self.world_per_px * 58.5).then_some((h, p))
+        (off_end && along && m.box_len(p - a) <= self.world_per_px * 58.5).then_some(h)
     }
 
     fn wake_curve(&mut self, e: EntityId) {
@@ -3661,6 +3662,11 @@ impl SketchEditor {
             self.center_arc_sweep = 0.0;
         }
         let last = self.cursor;
+        let before = if last == Some(p) { self.cursor_before } else { std::mem::replace(&mut self.cursor_before, last) };
+        let m = self.screen_metric().unwrap_or(noshape_sketch::ScreenMetric(glam::DMat2::IDENTITY));
+        if last.is_none_or(|l| m.len(p - l) > self.world_per_px * 2.0 * INFERENCE_PX) {
+            self.walked_from = Some(p);
+        }
         if last != Some(p) {
             self.prev_cursor = last;
         }
@@ -3788,7 +3794,8 @@ impl SketchEditor {
                 walked && self.clicks.is_empty() && data.sketch.entity(h).and_then(|e| e.endpoints()).is_some_and(|(s, e)| on(s) || on(e))
             };
             // A line wakes only by a move along it from over it (live2 hm1218-wake3: a walk off it 21 deg from its
-            // direction or along it then a jump wakes it; an arrival and a rest, small moves toward it, a walk across or
+            // direction or along it then a jump wakes it, not one 24 deg off it whose second place is 8 px beside it,
+            // hm1222-wakejump REVright62; an arrival and a rest, small moves toward it, a walk across or
             // off it square never do; nor does a jump away, hm1218-wake s154, s182, s346).
             let along = |h: EntityId| {
                 let Some(Curve2::Line { a, b }) = data.sketch.curve(h) else { return true };
@@ -3796,14 +3803,13 @@ impl SketchEditor {
                 let m = metric.unwrap_or(noshape_sketch::ScreenMetric(glam::DMat2::IDENTITY));
                 let (d, du) = (m.0 * (p - l), m.0 * u);
                 let over = |q: DVec2, px: f64| m.len(m.closest_on_segment(a, b, q) - q) <= px;
-                let walked = m.len(p - l) <= self.world_per_px * 2.0 * INFERENCE_PX;
-                over(l, reach) && (walked || over(p, reach)) && d.length() > 0.0 && d.dot(du).abs() >= d.perp_dot(du).abs()
+                let snap = self.world_per_px * INFERENCE_PX;
+                let inside = |q: DVec2| over(q, snap) && m.len(q - a).min(m.len(q - b)) >= snap;
+                let walked = m.len(p - l) <= self.world_per_px * 2.0 * INFERENCE_PX && before.is_some_and(inside);
+                over(l, reach) && (walked || over(p, snap)) && d.length() > 0.0 && d.dot(du).abs() >= d.perp_dot(du).abs()
             };
             if let Some(h) = picked.filter(|(h, at)| !is_point(&data.sketch, *h) && rim_ok(*h) && !ends_or_middle(*h, *at) && !left_end(*h) && along(*h)).map(|(h, _)| h) {
                 self.wake_curve(h);
-            }
-            if last != Some(p) {
-                self.jumped_to = self.jumped_off_line(data, last, p);
             }
             // A plumb or level model edge within reach of a Line's start wakes with no rest (live2 edge-wake-pass-1210:
             // PERPENDICULAR to the block's x=0 edge from a start 7-9 px beside it in iso, the pointer never on the edge).
@@ -4371,13 +4377,12 @@ impl SketchEditor {
         }
         let metric = self.screen_metric();
         let seen = |v: DVec2| metric.as_ref().map_or(v.length(), |m| m.len(v));
-        let tol = match metric {
-            Some(_) => (noshape_sketch::inference::PARALLEL_REACH_PX * self.world_per_px / seen(d)).min(1.0).asin().min(noshape_sketch::inference::PARALLEL_REACH_DEG.to_radians()),
-            None if self.exact_inference => 1e-9,
-            None => 3f64.to_radians(),
-        };
         let u = if d.dot(dir) < 0.0 { -dir } else { dir };
-        if d.perp_dot(u).atan2(d.dot(u)).abs() > tol {
+        let near = match &metric {
+            Some(m) => noshape_sketch::inference::parallel_in_reach(d, dir, m, INFERENCE_PX * self.world_per_px),
+            None => d.perp_dot(u).atan2(d.dot(u)).abs() <= if self.exact_inference { 1e-9 } else { 3f64.to_radians() },
+        };
+        if !near {
             return None;
         }
         let foot = a + u * d.dot(u);
@@ -6127,7 +6132,7 @@ impl SketchEditor {
                     if !self.line_drawn {
                         self.edge_held = Some(click.pos);
                     }
-                    if let Some((h, _)) = self.jumped_to.take().filter(|(_, at)| self.cursor == Some(*at)) {
+                    if let Some(h) = self.cursor.and_then(|p| self.walked_off_line(sk, p)) {
                         self.wake_curve(h);
                     }
                     // A start on a line wakes it, however the pointer came: the new line goes on square to it (the
@@ -6157,6 +6162,7 @@ impl SketchEditor {
                     return EditOutcome::none();
                 }
                 self.line_drawn = true;
+                self.walked_from = self.cursor;
                 self.edge_held = None;
                 let fresh = self.chain_end.is_none();
                 let (a, autos_a) = match self.chain_end {
@@ -16972,19 +16978,24 @@ mod tests {
         }
     }
 
-    /// Live2 hm1222-wakejump (Top, 0.2754 mm/px, pixels): a line, Escape, l, one jump from its last point to the next
-    /// line's start, drawn along it: PARALLEL when that start is within 58 px of its first point in x and in y, whichever
-    /// way it was drawn and however long the next one is. Then ev1213-sketch-line-parallel-to-slanted-line (a jump 72 deg
-    /// off it) and -third-line-3deg-off-second (another line before it): nothing.
+    /// Live2 hm1222-wakejump (Top, 0.2754 mm/px, pixels): a line, Escape, l, a walk in 10 px steps from its last point to
+    /// the next line's start, drawn along it: PARALLEL when that start is within 58 px of its first point in x and in y, whichever
+    /// way it was drawn and however long the next one is. Then ev1213-sketch-line-parallel-to-slanted-line (a walk 72 deg
+    /// off it), -third-line-3deg-off-second (another line before it) and -selected-line-hover-its-end-and-other-line (5.8 deg
+    /// clockwise of it): nothing. In one jump to that start none takes it, however the
+    /// pointer goes on to the end (hm1222-steep2, -steep3). t: how far off its direction the
+    /// next one is, in degrees; steep: its end moved by so many px, line 1 76 deg up.
     #[test]
-    fn a_jump_to_near_a_lines_first_point_wakes_it_as_live2_wakejump() {
+    fn a_walk_to_near_a_lines_first_point_wakes_it_as_live2_wakejump() {
         let wpp = 0.275365e-3;
         let at = |x: f64, y: f64| v(x + 0.5 - 1082.5, 519.0 - (y - 0.5)) * wpp;
         let (l1, rev) = ([(1119.0, 501.0), (1191.0, 475.0)], [(1191.0, 475.0), (1119.0, 501.0)]);
+        let l2 = [(1119.0, 501.0), (1192.0, 475.0)];
         let up = [(1101.0, 501.0), (1137.0, 465.0)];
         let third = [(1119.0, 501.0), (1191.0, 475.0), (1126.0, 446.0), (1191.0, 483.0)];
+        let steep = [(1119.0, 501.0), (1139.0, 421.0)];
         type Px = (f64, f64);
-        let cases: [(&str, &[Px], [Px; 2], bool); 30] = [
+        let cases: [(&str, &[Px], [Px; 2], bool); 47] = [
             ("a1", &l1, [(1126.0, 446.0), (1194.0, 420.0)], true),
             ("aL40", &l1, [(1126.0, 446.0), (1163.0, 432.0)], true),
             ("aL130", &l1, [(1126.0, 446.0), (1247.0, 400.0)], true),
@@ -17013,24 +17024,48 @@ mod tests {
             ("REVright57", &rev, [(1206.0, 420.0), (1262.0, 399.0)], true),
             ("REVright62", &rev, [(1207.0, 415.0), (1263.0, 394.0)], false),
             ("REVleft50", &rev, [(1132.0, 453.0), (1174.0, 437.0)], false),
+            ("t+4", &l2, [(1127.0, 446.0), (1197.0, 415.0)], true),
+            ("t-4", &l2, [(1127.0, 446.0), (1200.0, 425.0)], true),
+            ("t+5", &l2, [(1127.0, 446.0), (1196.0, 413.0)], true),
+            ("t-5", &l2, [(1127.0, 446.0), (1200.0, 426.0)], true),
+            ("t+6", &l2, [(1127.0, 446.0), (1195.0, 412.0)], false),
+            ("t-6", &l2, [(1127.0, 446.0), (1201.0, 427.0)], false),
+            ("selhov", &l1, [(1119.0, 446.0), (1191.0, 428.0)], false),
             ("level", &up, [(1155.0, 501.0), (1191.0, 464.0)], false),
             ("third", &third, [(1133.0, 403.0), (1199.0, 435.0)], false),
+            ("steep+0,+0", &steep, [(1160.0, 473.0), (1180.0, 393.0)], true),
+            ("steep+7,+0", &steep, [(1160.0, 473.0), (1187.0, 393.0)], true),
+            ("steep+7,+1", &steep, [(1160.0, 473.0), (1187.0, 394.0)], false),
+            ("steep+7,+2", &steep, [(1160.0, 473.0), (1187.0, 395.0)], false),
+            ("steep+8,+0", &steep, [(1160.0, 473.0), (1188.0, 393.0)], false),
+            ("steep-7,-1", &steep, [(1160.0, 473.0), (1173.0, 392.0)], true),
+            ("steep-8,+0", &steep, [(1160.0, 473.0), (1172.0, 393.0)], true),
+            ("steep-8,-1", &steep, [(1160.0, 473.0), (1172.0, 392.0)], true),
+            ("steep-8,-2", &steep, [(1160.0, 473.0), (1172.0, 391.0)], false),
+            ("steep-9,+0", &steep, [(1160.0, 473.0), (1171.0, 393.0)], false),
         ];
         let mut wrong = vec![];
-        for (name, before, next, parallel) in cases {
+        for ((name, before, next, parallel), walked) in cases.into_iter().flat_map(|c| [[true, true], [true, false], [false, true], [false; 2]].map(|w| (c, w))) {
             let (mut ed, mut d) = editor(Tool::Line);
             ed.world_per_px = wpp;
             ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+            let mut from = v(before[0].0, before[0].1);
             for line in before.chunks(2).chain([&next[..]]) {
-                for &(x, y) in line {
-                    ed.pointer_move(&mut d, at(x, y), false, false);
+                for (&(x, y), walked) in line.iter().zip(walked) {
+                    let to = v(x, y);
+                    let steps = if walked { ((to - from).length() / 10.0).ceil().max(8.0) as usize } else { 1 };
+                    for k in 1..=steps {
+                        let q = from.lerp(to, k as f64 / steps as f64);
+                        ed.pointer_move(&mut d, at(q.x.floor(), q.y.floor()), false, false);
+                    }
                     click(&mut ed, &mut d, at(x, y));
+                    from = to;
                 }
                 ed.cancel();
                 ed.set_tool(Tool::Line);
             }
-            if d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Parallel { .. })) != parallel {
-                wrong.push(name);
+            if d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Parallel { .. })) != (parallel && walked[0]) {
+                wrong.push((name, walked));
             }
         }
         assert!(wrong.is_empty(), "{wrong:?}");
