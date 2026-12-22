@@ -3458,6 +3458,18 @@ impl SketchEditor {
         self.woken.truncate(10);
     }
 
+    /// A line rested on wakes; another sketch's level or plumb one leaves a slanted one woken before it, as when passed
+    /// over (live hm1218-parx s160: Sketch 1's slanted line crossed, then its upright, on a slow machine for 60 ms).
+    fn wake_edge(&mut self, line: (noshape_model::reference::Reference, DVec2, DVec2)) -> bool {
+        let slanted = |l: &(noshape_model::reference::Reference, DVec2, DVec2)| (l.1.x - l.2.x).abs() > 1e-9 && (l.1.y - l.2.y).abs() > 1e-9;
+        let of_sketch = self.sketch_lines.get().is_some_and(|l| l.iter().any(|x| x.0 == line.0));
+        let wakes = !of_sketch || slanted(&line) || !self.woken_edge.as_ref().is_some_and(slanted);
+        if wakes {
+            self.woken_edge = Some(line);
+        }
+        wakes
+    }
+
     /// The line of the sketch a move to `p` lights, which wakes it.
     fn lit_line(&self, sk: &Sketch, p: DVec2) -> Option<EntityId> {
         let (on_point, lit) = self.lit_from(p);
@@ -3648,8 +3660,11 @@ impl SketchEditor {
         }
         let Some((r, _)) = &self.edge_acquiring else { return false };
         let Some(line) = self.model_lines.get().into_iter().chain(self.sketch_lines.get()).flatten().find(|l| l.0 == *r).cloned() else { return false };
-        self.woken_edge = Some(line);
-        true
+        let woke = self.wake_edge(line);
+        if !woke {
+            self.edge_acquiring = None;
+        }
+        woke
     }
 
     pub fn reinfer(&mut self, sk: &Sketch) {
@@ -3777,7 +3792,7 @@ impl SketchEditor {
                     if now.duration_since(since) >= EDGE_WAKE_REST
                         && let Some((a, z)) = self.model_lines.get().into_iter().chain(self.sketch_lines.get()).flatten().find(|l| l.0 == r).map(|l| (l.1, l.2))
                     {
-                        self.woken_edge = Some((r.clone(), a, z));
+                        self.wake_edge((r.clone(), a, z));
                     }
                     self.edge_acquiring = Some((r, since));
                 }
@@ -29717,6 +29732,19 @@ mod tests {
         click(&mut ed, &mut d, mm(-54.7977, 60.1673));
         ed.pointer_move(&mut d, mm(-29.74, 85.23), false, false);
         assert_eq!(ed.inference.as_ref().map(|i| i.kind), Some(InferenceKind::Parallel));
+        // Live hm1218-parx s160: a rest on the sketch's upright after that leaves the slanted line woken.
+        let upright = noshape_model::reference::Reference::SketchEntity { sketch: FeatureId(9), entity: 4 };
+        let (mut ed, mut d) = editor(Tool::Line);
+        ed.world_per_px = 0.275365e-3;
+        assert!(ed.sketch_lines.set(vec![(line.clone(), s, e), (upright.clone(), mm(0.0, -9.8), mm(0.0, 30.2))]).is_ok());
+        for (p, r) in [(on, &line), (mm(0.0, 17.0), &upright)] {
+            ed.pointer_move(&mut d, p, false, false);
+            ed.apply_external_snap(ExternalSnap::Edge { position: p, tangent: (e - s).normalize(), reference: r.clone(), midpoint: false });
+            std::thread::sleep(EDGE_WAKE_REST + std::time::Duration::from_millis(10));
+            assert_eq!(ed.wake_rested_edge(), r == &line);
+            assert_eq!(ed.woken_edge.as_ref().map(|w| &w.0), Some(&line));
+            assert_eq!(ed.edge_wake_due(), None, "once");
+        }
     }
 
     /// Live ev1212-chamfer-pocket-in-boss-rim s99-s101: `c`, the centre on a model arc's centre (CONCENTRIC), the rim
