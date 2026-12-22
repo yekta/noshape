@@ -2,30 +2,24 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-22 10:18 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-22 11:37 UTC.
 
-## RESUME HERE (12-22 10:18 UTC)
-1. FIRST: SPEED-KNURL-DECLINED (P1; verdict by ~11:45, on main by 13:00 for the 17:00 cut, else the 05:00 one). DONE AND
-   COMMITTED: 974a30ce4c, branch bool-knurl2 in bool-twot (parked/bool-knurl2). Two causes, both in brep's boolean.rs:
-   (a) 1784650280's merge of a crossing into a section's near end, now not where the other two faces' section passes there
-   too; (b) 497c3f4fc9's "a section within its tolerance of the boundary lies along it", now only where that edge is on the
-   other face's surface (the 25 x 10's cylinder is 3.3 um inside the grooves' ridges). All knurl tests that finish pass,
-   knifehandle 32/32 as live, a new T1 (4 and 10 grooves, 0.4 s; both declined before). OCCT's fallback was WRONG there, not
-   only slow: 4 grooves left uncut, 269 mm3 taken by 10 grooves that take 37.5. App on spark (release CLI): 5.0 and 9.7 s
-   (qa's machine, v0.4.107: 105 and 348 s).
-   Same CLI but for boolean.rs, same host (spark, beside other jobs): 25 x 10 25.6 -> 2.5 s, 25 x 25 92.9 -> 5.6 s.
-   GATE 10:17: VERDICT FAIL, NOT LANDED: one document worse, c2-parting-line-draft-parting-line: main 17/17 as live, with
-   the fix 10/17, first at feature 10 "Split 3": BOTTOM and TOP each 13/36/26 faces/edges/vertices for live's 13/34/24.
-   All else passes: replays 4358 cases, 3937 ours on both sides, 0 new differences; 189 saved documents alike; Shell corpus
-   211/211 alike; brep, kernel 736, model 847, model-core 163 tests.
-   NEXT: which of (a), (b) splits those edges (each part 2 edges and 2 vertices more): NOSHAPE_PARITY_ONLY with each cause's
-   change alone (spark builds the ops test in ~3 min), narrow that rule, a T1 from that Split's Boolean, then the gate again.
-   bool-knurl2 (parked) is rebased on d7aa2bd309 = de0b7b1ed8; no brep, kernel or OCCT patch changed on main since f8761eed81.
-   THE GATE AGAIN: only the new side. Main's side is cached on spark: replays 520e8f81710fb985-570a4f564118, the suite and its saved
-   documents 3766d7860c11a3fd-52225efef3b2 = f8761eed81 ITSELF (core-vol's main 19be3fe942 has the same replay key but
-   other model code, so not its suite). gate-side2.sh queues the new side's five parts, gate-rest.sh the saved part and the
-   verdict (its main side's parts end at once, cached); ctests.sh the crate tests. SLOT_FIRST was for the first run only: ask.
-   Before landing also the 211 shells again (vibe2 ~/tmp/bool/shc-kn/run.sh; kbin-old stays right).
+## RESUME HERE (12-22 11:37 UTC)
+1. FIRST: SPEED-KNURL-DECLINED (P1; on main and in last-green by about 01:00 for the 05:00 cut). parked/bool-knurl2 = f119adeab9.
+   Two causes, both in brep's boolean.rs: (a) 1784650280's merge of a crossing into a section's near end, now not where the
+   other two faces' section passes there too; (b) 497c3f4fc9's "a section within its tolerance of the boundary lies along
+   it", now not where that edge keeps its distance from the other face (`beside`: 3.00 um off all along at the 25 x 10's
+   ridges). OCCT's fallback was WRONG there too. Same host: 25 x 10 25.6 -> 2.5 s, 25 x 25 92.9 -> 5.6 s.
+   The first gate (10:17) failed on c2-parting-line-draft-parting-line's Split 3 by (b)'s first form (the edge itself on the other
+   face): that edge is fitted onto the sheet, 0.1-3.4 um off it. With `beside` 17/17 again, a T1 from that split.
+   GATE 2 on spark: cbaf44f1ed = the fix on f8761eed81 (main's side cached: replays 520e8f81710fb985-570a4f564118, suite
+   3766d7860c11a3fd-52225efef3b2). Units bool-side3 (new side's five parts, side-knurl2.out) and bool-rest3 (gate-rest3.out:
+   crate tests PASS, then the saved documents and the verdict), ordinary tickets. No SLOT_FIRST without the lead.
+   qa's seven slow knurls (TICKETS) with the fix: queued before it, kn7.out (kn7.sh on spark; CLI target/release/noshape-cli).
+   Any still going to OCCT belongs in this fix. BEFORE LANDING also the 211 shells with it (shc-s1.sh shows how; parent's
+   results vibe2 ~/tmp/bool/shc-kn/old.txt), then rebase parked/bool-knurl2 (no brep / kernel / OCCT change on main since
+   f8761eed81 at 11:06), stat, land-knurl.sh, the sha to qa and the lead, tick the ticket, clean up (spark side-knurl*, ~/tmp/bool/
+   {kn,kcli,pl}, vibe2 shc-kn, parked branch).
 2. T2-FUSE-TWO-CASES-INVALID (P2): FOUND, the test's fix in /root/bool-scratch/fuse-replay.diff, own land after the knurls.
    - 3eb0efc59f048742: tool 6 is itself invalid when read back (a vertex 9e-18 m past its tolerance: BREP text's 15 digits);
      our result has the recorded 70 faces and only that same fault. Bisect: declined at every step from v0.4.71 on.
@@ -56,36 +50,25 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-22 10:18 UT
    - bool-gate-drop LANDED (0af1f6ae1b), its parked branch deleted. c3cd7003e8: rb.sh sends a waiting plain cargo run to the
      idlest of the Macs and spark; spark's slot no longer holds cargo runs. bool-handoff's tools are OLDER than main's on
      purpose while core-vol's gate reads rb.sh and gate-host.py there: move that worktree only once the gate is done.
-4. SHELL S1 (then S2, S3; DECISIONS 6c095a227a). WIP parked/bool-s1 = befa39ab31, branch bool-s1 (bool-twot is on
-   bool-knurl2); it carries a cherry-pick of core-vol 064c345cc2: drop it when that lands. Crate tests, corpus, gate NOT run.
-   Route: crates/kernel/cpp/shell_sheets.cpp, behind env NOSHAPE_SHELL_SHEETS; shell.cpp only includes and calls it.
-   LIVE: /root/onshape-research/live/bool/shell-fold-1222/index.md. The studio (never the import, for what builds): with the
-   fillet 1.0 3014.4244, 1.2 3509.7879, 1.4 3969.399 (41 f), 1.5-2.0 and 3.0 error, 2.5 5839.1578 (35 f); without the fillet 1.4
-   3958.0337 (33 f), 2.5 5831.3879 (27 f). Our cases ARE the import: live on it 3013.6125 / 3508.2518 / 3968.3351.
-   BUILD NOW (debug): box 0.8 3139.932, 1.5 5555.545 (22 f), 2.5 8628.945 (15 f; live 8629.141); nofil 1 3003.256 (36),
-   1.4 3958.129 (39), 1.5 4174.504 (36); fil 0.4 1315.208 (48), 1 3013.546 (48), 1.2 3509.114 (48), 1.4 3968.810 (51).
-   FOUND this session:
-   - the corner between two folding fillets is solved as one shared edge followed across the fold (corner_of,
-     end_at_mitres): along the solid's edge it doubles back;
-   - live ends a folding offset ~0.9 um of the offset's own length short of the fold (0.81-1.02 measured, at 6 places) and
-     the straight part leaves there along the tangent (before_fold, SHORT): the rim now 35.628 / 35.462 for live's
-     35.630 / 35.465;
-   - the volume 4 mm3 off was the wall's box, 150 m wide by the control points of the sheets' run-on: ends_with_its_faces
-     trims the surfaces in place. Left against live's import: -0.07 / +0.86 / +0.47 mm3 at 1.0 / 1.2 / 1.4, areas within 0.25 mm2;
-     live's own studio and import differ by 0.81 / 1.54 / 1.06;
-   - loose sheet ends stayed inside the cavity's cells as faces (71 faces for 51): SetAvoidInternalShapes; the cavity is valid;
-   - fil 1.5 lost a wall's piece in the sheets' fuse (5169 for ~4185): each sheet's pieces must now make up its area, tried
-     again looser, else a failure. fil 1.5 is refused (live too), nofil 1.5 builds (live errors).
-   - 2.5 mm hose: folds in two strips only, so it is S2's ("a folded face not run on").
-   NEXT: (d) the last faces (51 / 39 for live's 41 / 33: tube halves, strip + straight part; is joined_on_sheets needed beside
-   the unify?); (f) route order: sheets first only where a kept face folds, else last; history, strip
-   UF3-TEMP and env switches, a real test for the T2 probe shell_fold_cases_dump, speed (4-10 s debug); (g) crate suites,
-   Shell corpus with the change and its parent, live-refused cases, g++-13, gate, land. It fixes SHELL-FILLET-LOST (P1).
-   THE RULE: drop where an offset folds (thickness x bend >= 1); the rest runs straight on along its tangent; a smooth
-   edge by the opening, not folded: a wall hangs from the outline, t deep; all folded: the face leaves nothing.
-   HOW (from any folder): syn.sh (syntax, g++-15 and 13), then `SV_LIMIT=112 bash /root/bool-scratch/svm.sh
-   '/(fil-1|box-0.8)\.brep'` (Mac ymini2, ~60 s with its slot free) or svs.sh (spark); full log /root/bool-scratch/sv.out.
-   Never two runs into sv.out at once.
+4. SHELL S1 (then S2, S3; DECISIONS 6c095a227a): ONE COMMIT on main, parked/bool-shell1, bool-twot is on it (branch bool-shell1).
+   crates/kernel/cpp/shell_sheets.cpp; shell.cpp calls it after quadrics where a kept face's offset folds or a kept face is a
+   free-form tube, else last (after the slabs; those change the solid in place). ShellMethod::Sheets for tests; two T1s (box
+   0.8 / 1.5 / 2.5, hose 1.4 with and without fillet, live's volumes). The old wip with all prints: parked/bool-s1, ss-keep.cpp.
+   PASS on the Mac: kernel 731, model 847, model-core 163, all skipped Shell tests but four known (shell_after_chamfer_patch,
+   std_oracle shell, gpf_shell3, the 96 slabs beside others; that one passes alone); both files compile with g++-13.
+   BUILDS (normal way, debug 0.2-4.7 s): box 0.4-2.5; fil 0.4-1.4 (3013.546 / 3509.114 / 3968.810 for live's import 3013.6125 /
+   3508.2518 / 3968.3351); nofil 0.5-1.5 (1.4: 3958.129 for 3958.0337). fil 1.5 is refused as live.
+   NEXT: the Shell corpus on vibe2 (unit bool-shc-s1, shc-s1.out; compare with shc-kn/old.txt but times: only newly built cases
+   may change), gate on spark after the knurls', land. It fixes SHELL-FILLET-LOST (P1).
+   FACES at 1.4: 51 / 39 for live's 41 / 33: 3 for the hose's inside in two halves (halves_of makes them on two copies of the
+   surface; one face needs the closed surface and its seam), 4 for folded fillets as strip + straight part, 3 slivers
+   (0.05 mm2) where two folds cross by (21.5, 8.2, 2.4). After S1, own land.
+   S2: partial folds (the 2.5 mm hose folds in two strips: "a folded face not run on"); live 5839.1578 (35 f), nofil 5831.3879 (27 f),
+   the hose with no hollow but a small closed cavity. A real thin hollow of ours there: measure, then "decision needed".
+   LIVE: /root/onshape-research/live/bool/shell-fold-1222/index.md. Our cases ARE the import.
+   THE RULE: drop where an offset folds (thickness x bend >= 1); the rest runs straight on along its tangent from ~0.9 um short of
+   the fold; a smooth edge by the opening, not folded: a wall hangs from the outline, t deep; all folded: nothing is left.
+   HOW: ymini ~/noshape-host/bool-keep/fold (20 cases), foldall.sh there; s1go.sh copies ss.cpp, sh.cpp, ss.hpp and runs it.
 5. After these, from qa (TICKETS 71a9b19916): T2-SPHERES-CURVED-CUT-DECLINED (P2, old), T2-GPF-SHELL3-VOLUME (P2: try it
    with 064c345cc2 first; the pin is our own v0.4.91), T2-BOOL-CORPUS-RECORDINGS (P3), the screw-thread test (P3: accept
    OCCT's refusal, 7617d940a1).
