@@ -33,29 +33,33 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (2026-12-22 02:34 UTC; wins over everything below)
-- LANDED: 4039eab1 as cab7c57202. rp10 (that tree, local copy /root/psui-scratch/rp10) is read: Trim 223/223, Extend 216/216; Extend's band, disc and
-  preview dot right in our pixels; badge + 24 px fills + related line the same as live on 293 of the 297 uf4 steps with a live shot
-  (s195-s199 follow skasm's s178 geometry; s514 not looked into beyond the menu).
-- IN psui-uf3, 1 commit (b73f804b80; drawing rows 26 px, assembly rows 24 px), NOT queued: drawing Sheets panel rows (`sheets_row` in drawing_extra.rs), assembly rows
-  (`ui::list_band`, a selected mate's line), `ui::related_line` drawn over the row (as a border it moved the row's text), 3 tests, 3 matrix rows.
-  Tests RUN on ymini, not finished: /root/psui-scratch/t-rows.log (ends ALL-DONE; new-asm / new-drw / new-list, then the whole suites).
-  The earlier t-drw run wrote an empty log: its result is UNKNOWN, not green. Green -> `touch -c`, land.sh.
-  Not read in the app's pixels yet; no live shot of a group's row or of a sheet row's arrow column hovered (asked live2 in the relay).
-  Found, not done: in live a view under a sheet that isn't open can be selected by a click (drawing/1033); ours ignores it.
-- NEXT 1, Extend's marks in USER-FLOW-4 (rp10 against live, `RP=rp10 python3 marks.py 6 173`; sketch_mode.rs ~10630-10665):
-  a. s137, resting on the line just picked: live has no orange hover on it; ours covers the yellow band.
-  b. s137, before the pointer moves: live has no solid blue dot (faint start dot only); ours draws the preview's end dot at length 0.
-  c. s139, on the target curve: live keeps the band YELLOW and shows the normal 17 px outlined snap square with a faint dot; ours turns
-     the band #FFA90A and draws a solid 9 px square. R6 (behaviours 48745: orange once passed over, stays) fits if it turns only on
-     LEAVING the boundary: my reading of the two, no shot of that moment.
-  d. s140-s143, after the second click with the pointer at rest: live lights no line; ours hovers the extended line + 9 px end mark.
-  e. s48/s49, Line hovered on (0,40): live shows the snap square, ours none. Not looked into.
-  (Blue counts in marks.py differ by antialiasing only where the shape is the same; #FFC92A vs live's #FDCB33 is that too.)
-- uf4 toolbar / list / dialogs / tooltips s1-s514: no other difference ("Add comment" in the row menu is left out on purpose).
-- USER-FLOW-3: uf3g.sh RUNNING on vibe2 since 02:47 (lead), with green 84401d399d (holds 444e0309eb and cab7c57202) -> ~/tmp/psui/uf3g; then the full count and
-  the row lighting at s286, s326, s387.
-- After those: uf4 from s515 on a build with cab7c57202 (rp10 has it).
+## NOW (2026-12-22 03:08 UTC; wins over everything below)
+Lead's order 03:08: (1) compact at 200k, (2) spark for replays, (3) crate tests with NOSHAPE_RB_HOST=spark, NOT render / scene / app until the lead
+says a T1 passed there, (4) NOSHAPE_REQUIRE_GPU.
+- SPARK (`ssh spark`; read DECISIONS "spark" first: the user's production machine, GPU blocked on purpose, no sudo, never work around
+  /run/noshape-hold; ~/bin/slot there). Worktree /root/projects/noshape-wt/psui-spark, detached at 84401d399d (the green vibe2 has staged, a dev
+  build). App build RUNNING since ~03:10, log /root/psui-scratch/spark-build.log (START / Finished / END).
+  Baseline: /root/psui-scratch/six.sh <app> <src> (6 short takes, shots, ends SIX-DONE) QUEUED on vibe2's slot -> ~/tmp/psui/six.wait, ~/tmp/psui/six/.
+  Next: scp six.sh to spark:tmp/psui/ (mkdir first), run through its slot with ~/agents/psui-spark/target/debug/noshape ~/agents/psui-spark/src, check
+  that the adapter is lavapipe (llvmpipe), compare states per take and shots by pixel script. No assembly take in the six yet: add one.
+  numpy is missing on spark (run.py doesn't need it): compare shots here. Counts agree -> tell the lead, who announces it.
+- NOSHAPE_REQUIRE_GPU=1 (not started): render and scene tests print "skipping" and pass without a GPU device; with it they fail (one shared helper).
+  Set it in ci-os.yml's Linux job, tools/tiers/t1.sh on Linux and the land check. Check on vibe2 first.
+- IN psui-uf3, 3 commits (b73f804b80, 21875025a2, b12bcdc777), NOT queued to land, TESTS NOT GREEN YET:
+  b73f804b80 rows (drawing 26 px, assembly 24 of 26 px, related line drawn over the row). Its first run was red: `list` drops an item's own margin, so
+  assembly rows stood 24 px apart: fixed in 21875025a2 (each item in a v_flex), with the pitch of instances and mates tested; the drawing test lacked a view.
+  b12bcdc777 Extend's marks (uf4 s137-s143): picked line and its end unlit (`extend_picked`), no preview dot until the pointer moves, a snap's 17 px outline
+  on the curve reached, band orange only on a move AFTER landing on the curve (read from s139 + R6; one shot asked of live2), nothing lit after
+  the second click until the pointer moves. Two scene tests changed, one new feel row, 3 matrix rows.
+  Tests QUEUED on ymini (task bqid7clkq): /root/psui-scratch/t-ext.log (ends ALL-DONE; new-asm new-drw new-scene new-feel, then ui scn asm drw).
+  Green -> `touch -c`, land.sh. Then read the rows and Extend's marks in the app's pixels on a build that has them, and update the matrix rows.
+- USER-FLOW-3 on 84401d399d DONE (vibe2 ~/tmp/psui/uf3g/hm1221-userflow3--t1, --t2; run.log): t1 474/481, t2 457/481 states; both first differ at
+  s109 (the Sketch button's tooltip text). t1's others: dialog state ok / error and row state (6 steps). t2: 3 parts / 1 (3 steps) and row states.
+  NOT done: which steps, the looks after Fillet 1, s286 / s326 / s387 row lighting, the step list in the relay.
+- uf4 looks DONE for all steps with a valid live shot (s1-s533): s195-s199, s523 follow skasm's s178 geometry; s530 is the moment of closing. s48 closed
+  (recorder artefact: moves to where the pointer already rests). "Add comment" is left out on purpose.
+- Asked of live2 (queued on L4): a sheet row's arrow column hovered; a view under a sheet that isn't open clicked (live selects it, ours ignores it);
+  a new Group's list row; Extend's second move on the curve.
 
 ## NEWER 2026-12-21 (written 2026-12-21 23:22 UTC; wins over STATE below)
 - LANDED: abaa3a37 (ebff489e20), the Origin constraint fix (80aa87a53d; trim replay 223/223), matrix rows (f60247ae6c).
