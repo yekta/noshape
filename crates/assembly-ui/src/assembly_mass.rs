@@ -623,7 +623,7 @@ impl AssemblyView {
         let pal = p();
         let (flip, edges) = (d.settings.flip, d.settings.show_edges);
         let check = |id: &'static str, label: &'static str, on: bool, f: fn(&mut ZebraSettings), cx: &mut Context<Self>| {
-            crate::os_ui::checkbox(id, label, on).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+            crate::os_ui::param_checkbox(id, label, on).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                 if let Some(d) = &mut this.ui.zebra_dialog {
                     f(&mut d.settings);
                 }

@@ -785,7 +785,7 @@ impl AssemblyView {
         let axis_id = ["ABOUT_X", "ABOUT_Y", "ABOUT_Z"][s.rot_axis.min(2) as usize];
         s.axis_sel.update(cx, |sel, _| sel.set_items(vec![("ABOUT_X".into(), "Rotate about X".into()), ("ABOUT_Y".into(), "Rotate about Y".into()), ("ABOUT_Z".into(), "Rotate about Z".into())], axis_id));
         let check = |id: &'static str, label: &'static str, on: bool, f: fn(&mut McSession, bool)| {
-            os::checkbox(id, label, on).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
+            os::param_checkbox(id, label, on).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                 // The clicked checkbox keeps the keyboard (live asm-mate-connector-move-offset), unless it brought up a
                 // box that takes the picks: that one has it (live mistake-asm-mate-connector-realign-edge s4).
                 let took = this.mc.as_mut().is_some_and(|m| {
@@ -2044,7 +2044,7 @@ impl AssemblyView {
                 .child(div().h(px(5.)))
                 .child(if n == 1 { configurable(this, "pat-cfg-distance2", distance, length_row("Distance", distance, n, cx).into_any_element(), noshape_model::assembly::config::param::DISTANCE_2, cx) } else { length_row("Distance", distance, n, cx).into_any_element() })
                 .child(h_flex().child(if n == 1 { configurable(this, "pat-cfg-count2", count, count_row, noshape_model::assembly::config::param::COUNT_2, cx) } else { count_row }).child(toggle(ids[1], icon, opposite, cx, flip)))
-                .child(os::checkbox(ids[2], "Equal spacing", equal).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                .child(os::param_checkbox(ids[2], "Equal spacing", equal).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some(p) = &mut this.pattern {
                         p.note_toggle();
                         let e = if n == 1 { &mut p.equal2 } else { &mut p.equal3 };
@@ -2054,7 +2054,7 @@ impl AssemblyView {
                     this.update_pattern_preview(cx);
                     cx.notify();
                 })))
-                .child(os::checkbox(ids[3], "Centered", centered).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                .child(os::param_checkbox(ids[3], "Centered", centered).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some(p) = &mut this.pattern {
                         p.note_toggle();
                         let c = if n == 1 { &mut p.centered2 } else { &mut p.centered3 };
@@ -2099,7 +2099,7 @@ impl AssemblyView {
                         p.opposite = !p.opposite;
                         }
                     })))
-                    .child(os::checkbox("pat-eq", "Equal spacing", equal).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    .child(os::param_checkbox("pat-eq", "Equal spacing", equal).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         if let Some(p) = &mut this.pattern {
                             p.note_toggle();
                             p.equal = !p.equal;
@@ -2108,7 +2108,7 @@ impl AssemblyView {
                         this.update_pattern_preview(cx);
                         cx.notify();
                     })))
-                    .child(os::checkbox("pat-centered", "Centered", centered).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    .child(os::param_checkbox("pat-centered", "Centered", centered).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         if let Some(p) = &mut this.pattern {
                             p.note_toggle();
                             p.centered = !p.centered;
@@ -2118,7 +2118,7 @@ impl AssemblyView {
                         cx.notify();
                     })));
                 if !circular {
-                    body = body.child(os::checkbox("pat-second", "Second direction", second).map(|d| crate::ui_script::mark(d, || "checkbox:Second direction".into())).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    body = body.child(os::param_checkbox("pat-second", "Second direction", second).map(|d| crate::ui_script::mark(d, || "checkbox:Second direction".into())).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         if let Some(p) = &mut this.pattern {
                             p.note_toggle();
                             p.second = !p.second;
@@ -2138,7 +2138,7 @@ impl AssemblyView {
                     if second {
                         body = further(self, s, body, 1, cx);
                         let third = s.third;
-                        body = body.child(os::checkbox("pat-third", "Third direction", third).map(|d| crate::ui_script::mark(d, || "checkbox:Third direction".into())).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        body = body.child(os::param_checkbox("pat-third", "Third direction", third).map(|d| crate::ui_script::mark(d, || "checkbox:Third direction".into())).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             if let Some(p) = &mut this.pattern {
                                 p.note_toggle();
                                 p.third = !p.third;
@@ -4863,7 +4863,7 @@ impl AssemblyView {
         let mut body = v_flex()
             .child(div().py(px(1.5)).child(kind_select))
             .child(div().mx(px(3.)).my(px(4.)).child(crate::os_ui::query_box("se-instances", "Instances", active == 0, inst_rows).on_click(Self::step_edit_activate(0, cx))))
-            .child(crate::os_ui::checkbox("se-specify", if rotation { "Specify axis" } else { "Specify direction" }, specify).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+            .child(crate::os_ui::param_checkbox("se-specify", if rotation { "Specify axis" } else { "Specify direction" }, specify).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                 if let Some(s) = &mut this.step_edit {
                     s.specify = !s.specify;
                     s.active = if s.specify { 1 } else { 0 };
@@ -4878,7 +4878,7 @@ impl AssemblyView {
                 let label = if rotation { "Rotation angle" } else { "Distance" };
                 crate::ui_script::mark(crate::os_ui::param_row_plain(label, value), move || format!("field:{label}"))
             })
-            .child(crate::os_ui::checkbox("se-lines", "Explode lines", lines).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+            .child(crate::os_ui::param_checkbox("se-lines", "Explode lines", lines).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                 if let Some(s) = &mut this.step_edit {
                     s.lines = !s.lines;
                     if !s.lines && s.active == 2 {

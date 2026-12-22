@@ -6438,3 +6438,28 @@ fn an_instance_whose_part_is_gone_reads_in_error(cx: &mut TestAppContext) {
     let st = |n: &str| rows.iter().find(|r| r["name"] == n).map(|r| r["state"].clone());
     assert_eq!((st("Part 3 <1>"), st("Part 1 <1>"), st("Fastened 1")), (Some(json!("error")), Some(json!("ok")), Some(json!("error"))), "{}", state["features"]);
 }
+
+/// Live hm1222-userflow5 s70, s75: a mate dialog's checkbox shows its name, an offset box its name and value.
+#[gpui::test]
+fn a_mate_dialogs_offset_shows_its_name_and_value(cx: &mut TestAppContext) {
+    let (window, view) = pattern_assembly(cx, "mate-offset-tips");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_mate(MateType::Fastened, w, cx))).unwrap();
+    let tip_at = |cx: &mut TestAppContext, selector: &'static str, click: bool| {
+        draw(cx, window);
+        crate::ui_script::clear_tooltip();
+        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+        let at = vcx.debug_bounds(selector).unwrap_or_else(|| panic!("no {selector}")).center();
+        if click {
+            vcx.simulate_click(at, gpui_kit::Modifiers::default());
+            return None;
+        }
+        vcx.simulate_mouse_move(at, None, gpui_kit::Modifiers::default());
+        cx.executor().advance_clock(std::time::Duration::from_millis(1500));
+        draw(cx, window);
+        crate::ui_script::shown_tooltip()
+    };
+    assert_eq!(tip_at(cx, "param Offset", false).as_deref(), Some("Offset"));
+    tip_at(cx, "param Offset", true);
+    assert_eq!(tip_at(cx, "value Offset Z distance: 0 mm", false).as_deref(), Some("Offset Z distance: 0 mm"));
+    assert_eq!(tip_at(cx, "value Rotation angle: 0 deg", false).as_deref(), Some("Rotation angle: 0 deg"));
+}

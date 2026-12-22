@@ -4257,7 +4257,7 @@ impl AssemblyView {
                     .h(px(28.))
                     .mx(px(-3.))
                     .child(div().w(px(84.)).flex_none().pl(px(5.)).whitespace_nowrap().text_size(px(12.)).text_color(pal.text_muted).child("Playback type"))
-                    .child(div().w(px(110.)).flex_none().border_b_1().border_color(gpui_kit::rgb(0xd7d7d7)).child(playback))
+                    .child(div().id("anim-playback-field").w(px(110.)).flex_none().border_b_1().border_color(gpui_kit::rgb(0xd7d7d7)).tooltip(crate::ui::tooltip("Playback type")).child(playback))
                     // Live2 (REQUESTS 18:30): an icon button, its tooltip "Reverse playback".
                     .child(icon_btn("anim-reverse", "flip-circular-opposite", "Reverse playback", reversed).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         if let Some(a) = &mut this.anim {

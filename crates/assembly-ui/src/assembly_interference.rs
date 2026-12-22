@@ -187,7 +187,7 @@ impl AssemblyView {
         // Include standard content changes what is analyzed; Show top level
         // only just how the rows are named.
         let check = |id: &'static str, label: &'static str, on: bool, f: fn(&mut InterferenceDialog), recompute: bool, cx: &mut Context<Self>| {
-            crate::os_ui::checkbox(id, label, on).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+            crate::os_ui::param_checkbox(id, label, on).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                 if let Some(d) = &mut this.ui.interference {
                     f(d);
                 }

@@ -6988,7 +6988,7 @@ impl AssemblyView {
         let value = crate::os_ui::param_row(
             value_label,
             crate::ui_script::mark(
-                div().w_full().key_context("RelationValue").on_action(cx.listener(|this, _: &RelationValueTab, window, cx| {
+                div().id("rel-value").w_full().tooltip(crate::ui::tooltip(format!("{value_label}: {}", r.ratio.read(cx).value()))).key_context("RelationValue").on_action(cx.listener(|this, _: &RelationValueTab, window, cx| {
                     this.relation_value_units(window, cx);
                     if let Some(r) = &mut this.relation {
                         r.apply_ratio(cx);
@@ -7010,7 +7010,7 @@ impl AssemblyView {
             .child(value)
             // Live dom/dialog-relation-*: the help ? at the right of the
             // Reverse direction row, 3 px above its bottom.
-            .child(h_flex().items_end().child(crate::os_ui::checkbox("rel-rev", "Reverse direction", r.reverse).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+            .child(h_flex().items_end().child(crate::os_ui::param_checkbox("rel-rev", "Reverse direction", r.reverse).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                 if let Some(r) = &mut this.relation {
                     r.note();
                     r.reverse = !r.reverse;

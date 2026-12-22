@@ -185,7 +185,7 @@ pub struct QuantitySpec {
     pub expressions: bool,
     /// The allowed range in SI units (metres, radians), inclusive.
     pub range: (Option<f64>, Option<f64>),
-    /// The field's label, for the hover "Depth: 32.1 mm" of an unfocused value.
+    /// The field's label, for the hover "Depth: 32.1 mm" of an unfocused box.
     pub label: Option<SharedString>,
     /// The invalid hover text when it isn't "Enter a valid expression.".
     pub invalid_tip: Option<&'static str>,
@@ -485,7 +485,8 @@ impl gpui_kit::Render for QuantityInput {
             .filter(|c| c.replace(' ', "") != self.committed.trim().replace(' ', ""));
         let tsize = px(self.spec.text_px);
         let st_click = self.state.clone();
-        let label = self.spec.label.clone();
+        // Live: an unfocused box shows its name and value, "Offset Z distance: 0 mm" (hm1222-userflow5 s75).
+        let tip = self.spec.label.as_ref().filter(|_| !focused && !invalid).map(|l| format!("{l}: {}", shown.as_deref().unwrap_or(&self.committed)).trim_end().to_string());
         let shift = StepMods { shift: true, ctrl: false };
         let field = div()
             .id("qty-field")
@@ -500,11 +501,9 @@ impl gpui_kit::Render for QuantityInput {
             .when(focused && !invalid && !self.spec.canvas, |d| d.border_color(pal.accent).child(div().absolute().left_0().right_0().bottom_0().h(px(1.)).bg(pal.accent)))
             .child(div().w_full().when(shown.is_some(), |d| d.opacity(0.)).child(Input::new(&self.state).small().appearance(false).text_size(tsize).px(px(3.)).text_align(TextAlign::Right)))
             .when_some(shown, |d, c| {
-                let tip = label.as_ref().map(|l| format!("{l}: {c}"));
                 d.child(
                     div()
                         .id("qty-shown")
-                        .when_some(tip, |d, t| d.tooltip(crate::ui::tooltip(t)))
                         .absolute()
                         .inset_0()
                         .px(px(3.))
@@ -522,7 +521,7 @@ impl gpui_kit::Render for QuantityInput {
         let field = match invalid_tip.filter(|_| invalid) {
             Some(_) if canvas => field.relative().bg(pal.error_fill),
             Some(tip) => field.relative().bg(pal.error_fill).child(div().absolute().left_0().right_0().bottom_0().h(px(1.)).bg(pal.error)).tooltip(crate::ui::tooltip(tip)),
-            None => field,
+            None => field.when_some(tip, |d, t| d.debug_selector(|| format!("value {t}")).tooltip(crate::ui::tooltip(t))),
         };
         // The canvas box: the field framed on all sides instead of underlined.
         let field = if canvas {

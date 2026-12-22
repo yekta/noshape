@@ -271,9 +271,9 @@ impl MateDialog {
         };
         let len = noshape_units::Dim::LENGTH;
         let offsets = [
-            qty(text_of(&mate.offset_x), "0 mm", len, "Offset X", window, cx),
-            qty(text_of(&mate.offset_y), "0 mm", len, "Offset Y", window, cx),
-            qty(text_of(&mate.offset_z), "0 mm", len, "Offset Z", window, cx),
+            qty(text_of(&mate.offset_x), "0 mm", len, "Offset X distance", window, cx),
+            qty(text_of(&mate.offset_y), "0 mm", len, "Offset Y distance", window, cx),
+            qty(text_of(&mate.offset_z), "0 mm", len, "Offset Z distance", window, cx),
             qty(text_of(&mate.rotation), "0 deg", noshape_units::Dim::ANGLE, "Rotation angle", window, cx),
         ];
         let mut limits = HashMap::new();
@@ -1414,7 +1414,7 @@ impl Render for MateDialog {
                     .children(query_boxes.into_iter().map(|q| div().px(px(3.)).pt(px(5.)).child(q)))
                     .child(div().h(px(5.)))
                     .when(t == MateType::Tangent, |d| {
-                        d.child(os::checkbox("mate-tangent-prop", "Tangent propagation", self.tangent_propagation).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        d.child(os::param_checkbox("mate-tangent-prop", "Tangent propagation", self.tangent_propagation).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.note_toggle();
                             this.tangent_propagation = !this.tangent_propagation;
                             cx.emit(MateDialogEvent::CheckboxFocused("Tangent propagation"));
@@ -1423,7 +1423,7 @@ impl Render for MateDialog {
                         })))
                     })
                     .when(has_offset, |d| {
-                        let offset = os::checkbox("mate-offset", "Offset", self.use_offset).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        let offset = os::param_checkbox("mate-offset", "Offset", self.use_offset).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.note_toggle();
                             this.use_offset = !this.use_offset;
                             cx.emit(MateDialogEvent::CheckboxFocused("Offset"));
@@ -1433,7 +1433,7 @@ impl Render for MateDialog {
                         d.child(self.cfg_param(noshape_model::assembly::config::param::OFFSET, offset, cx)).when(self.use_offset, |d| d.child(offset_rows))
                     })
                     .when(!lkeys.is_empty(), |d| {
-                        d.child(os::checkbox("mate-limits", "Limits", self.use_limits).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        d.child(os::param_checkbox("mate-limits", "Limits", self.use_limits).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.note_toggle();
                             this.use_limits = !this.use_limits;
                             cx.emit(MateDialogEvent::CheckboxFocused("Limits"));
@@ -1535,7 +1535,7 @@ impl Render for MateDialog {
                     )
                     // Configure mode: the mate's suppression as a checkbox (live 195).
                     .when(self.configuring.is_some(), |d| {
-                        let unsup = os::checkbox("mate-unsuppressed", "Unsuppressed", !self.suppressed);
+                        let unsup = os::param_checkbox("mate-unsuppressed", "Unsuppressed", !self.suppressed);
                         d.child(self.cfg_param(noshape_model::assembly::config::param::UNSUPPRESSED, unsup, cx))
                     }),
             )

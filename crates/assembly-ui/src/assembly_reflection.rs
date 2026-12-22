@@ -126,7 +126,7 @@ impl AssemblyView {
         let picking = d.picker.is_some();
         let rotation = d.rotation.clone();
         let check = |id: &'static str, label: &'static str, on: bool, f: fn(&mut ReflectionSettings), cx: &mut Context<Self>| {
-            crate::os_ui::checkbox(id, label, on).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+            crate::os_ui::param_checkbox(id, label, on).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                 if let Some(d) = &mut this.ui.reflection_dialog {
                     f(&mut d.settings);
                 }

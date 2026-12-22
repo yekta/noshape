@@ -291,6 +291,13 @@ pub fn checkbox(id: impl Into<ElementId>, label: impl Into<SharedString>, on: bo
     crate::ui_script::mark(checkbox_with(id, label.clone().into_any_element(), on), || format!("checkbox:{label}"))
 }
 
+/// A feature-style dialog's checkbox parameter: its tooltip is its name (live hm1222-userflow5 s70, "Offset").
+pub fn param_checkbox(id: impl Into<ElementId>, label: impl Into<SharedString>, on: bool) -> Stateful<Div> {
+    let label: SharedString = label.into();
+    let name = label.clone();
+    checkbox(id, label.clone(), on).debug_selector(move || format!("param {name}")).tooltip(crate::ui::tooltip(label))
+}
+
 /// [`checkbox`] in a modal: recorded as one of its fields (`label` as live's recorder reads it).
 pub fn modal_checkbox(id: impl Into<ElementId>, label: impl Into<SharedString>, on: bool) -> Stateful<Div> {
     let label: SharedString = label.into();

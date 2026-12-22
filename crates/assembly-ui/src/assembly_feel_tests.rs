@@ -1510,7 +1510,9 @@ fn releasing_shift_over_another_face_lights_it_at_once(cx: &mut TestAppContext) 
 
 /// Live asm40-slider-drag-then-limits s24: a Slider's part moved 15 mm along it goes back to the mate's zero as Limits is
 /// ticked in its edit, no limit typed yet; so does one moved inside its limits as a limit's new value is entered
-/// (hm1222-userflow5 s168, a Revolute at 45° given a maximum of 90°).
+/// (hm1222-userflow5 t1 and t2 s168, a Revolute at 45° given a maximum of 90°; asm26-hinge-limits-edit s40; ticked:
+/// asm40-revolute-drag-then-limits s24, asm41-ball s35). Not a bug: live does it on the first change after the dialog opens
+/// only; the next ones leave a part inside its limits where it is (live2 mate limits r1-r4).
 #[gpui::test]
 fn ticking_or_changing_a_sliders_limits_puts_its_part_back_at_zero(cx: &mut TestAppContext) {
     let Some(_gpu) = gpu_pointer() else { return };
@@ -1563,6 +1565,15 @@ fn ticking_or_changing_a_sliders_limits_puts_its_part_back_at_zero(cx: &mut Test
     cx.update_window(window, |_, w, cx| d.update(cx, |d, cx| d.type_limit("z", true, "60 mm", true, w, cx))).unwrap();
     settle(cx, window, &view);
     assert!((z(cx) - home).abs() < 1e-6, "back at the mate's zero with the new maximum: {} from {home}", z(cx));
+    let type_minimum = |cx: &mut TestAppContext, text: &str| {
+        cx.update_window(window, |_, w, cx| d.update(cx, |d, cx| d.type_limit("z", false, text, true, w, cx))).unwrap();
+        settle(cx, window, &view);
+        (z(cx) - home).abs()
+    };
+    let up = type_minimum(cx, "5 mm");
+    assert!((up - 0.005).abs() < 1e-6, "a minimum above it takes it along: {up}");
+    let still = type_minimum(cx, "2 mm");
+    assert!((still - 0.005).abs() < 1e-6, "a later change leaves it where it is: {still}");
 }
 
 /// Live errors-1123 mates (suppressed): a mate whose instance is suppressed keeps a black title; its tooltip says why.
