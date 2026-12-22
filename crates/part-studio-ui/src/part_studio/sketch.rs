@@ -7146,10 +7146,11 @@ impl PartStudioView {
                         // A 10 px gap from the line to the tile's nearest corner: 20 px across a level or upright line,
                         // 24 off a slanted one (live te150h-c7-glyphs still, te151-trim-end-hover trim).
                         let off = if hover_only { -39.0 } else { 10.0 + 10.0 * (nx.abs() + ny.abs()) };
-                        // Walked onto, a level line's row goes beside the pointer's last move: down onto it left, up
-                        // right, along it above (live2 hm1222-glyphrow; an upright one's and a jump's aren't settled).
+                        // Walked onto, a level or upright line's row goes beside the pointer's last move: down onto it
+                        // left, up right, along it above (live2 hm1222-glyphrow; an upright one hm1217-recttile2-r s45;
+                        // a slanted one's and a jump's aren't settled).
                         let step = self.ui.glyph_row_moves.get(&g.entity).copied().unwrap_or_default();
-                        let walked = walked_row_spot(step, 39.0, 0.0).filter(|_| hover_only && nx.abs() < 0.02);
+                        let walked = walked_row_spot(step, 39.0, 0.0).filter(|_| hover_only && nx.abs().min(ny.abs()) < 0.02);
                         let at = walked.zip(self.ui.glyph_row_places.get(&g.entity).copied().and_then(&project));
                         if let Some(((tx, ty), (px, py))) = at {
                             let first = if tx < -11.0 { tx - 22.0 * (n - 1.0) } else if tx < 11.0 { tx - 11.0 * (n - 1.0) } else { tx };

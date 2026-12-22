@@ -633,6 +633,37 @@ fn a_level_lines_glyph_row_goes_beside_the_walk_onto_it(cx: &mut TestAppContext)
     }
 }
 
+/// Live hm1217-recttile2-r s45 (Show constraints off): an upright line clicked by a walk up and left onto it from
+/// (+53, +80) has its tile's centre (+34, -23) from the pointer, right of the walk; a right-click there names it.
+#[gpui::test]
+fn an_upright_lines_glyph_row_goes_beside_the_walk_onto_it(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "glyph-row-walked-upright", Tool::Select);
+    let (o, dx, dy) = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().screen_map.unwrap());
+    let plane = |q: DVec2| o + glam::DMat2::from_cols(dx, dy) * q;
+    let line = cx
+        .update(|cx| view.update(cx, |v, cx| v.with_sketch(cx, |_, data| {
+            let l = data.sketch.add_line(plane(DVec2::new(500., 300.)), plane(DVec2::new(500., 500.)));
+            data.sketch.add_constraint(noshape_sketch::ConstraintKind::Vertical { a: l, b: None }).unwrap();
+            l
+        })))
+        .expect("in a sketch");
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let at = cx.update(|cx| view.update(cx, |v, cx| {
+        let ed = v.sketch.as_mut().expect("sketch mode");
+        ed.set_show_constraints(false);
+        let p = plane(DVec2::new(500., 400.));
+        (ed.hover, ed.cursor, ed.glyph_row_at) = (Some(line), Some(p), Some((line, p)));
+        let world = ed.frame.to_world(p);
+        v.ui.glyph_row_places.insert(line, p);
+        v.ui.glyph_row_moves.insert(line, DVec2::new(-5.3, -8.0));
+        cx.notify();
+        v.viewport.read(cx).project(world).unwrap()
+    }));
+    draw(cx, window);
+    let boxes = cx.update(|cx| view.read(cx).ui.glyph_boxes.iter().filter(|b| b.1 == line).map(|b| DVec2::new(f64::from(b.2) + 10.0, f64::from(b.3) + 10.0) - at).collect::<Vec<_>>());
+    assert!(boxes.len() == 1 && boxes[0].distance(DVec2::new(34., -23.)) < 3.0, "the tile's centre {boxes:?}, live (34, -23)");
+}
+
 /// The hover × state matrix's constraint glyph row (live bundle tokens, live-exploration §1.9): plain white, hovered
 /// #fcda7f, selected #fab601 also while hovered; a conflicting one red with a white icon in each state; a Use glyph blue.
 /// Live batch 12 (sketch-hover-glyph-states, -defined, -face): no border in any state, a glyph hovered with another
