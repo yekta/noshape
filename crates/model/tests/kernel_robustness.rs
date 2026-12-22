@@ -5144,7 +5144,8 @@ fn user_flow_3_split() -> T {
 /// or left 25 faces by a Boolean.
 #[test]
 fn an_asymmetric_fillet_round_a_split_lofts_rim_mitres_its_corners_as_live() {
-    // (Live's volume is 0.3 to 0.5 mm³ over what its own exported surfaces enclose, and two of its rounds not flipped are
+    // (Live's volume is over what its own exported surfaces enclose about the body's centre, its small gaps closed: by 0.39
+    // mm³ not flipped, 0.22 flipped. Ours is under those by 0.59 and 0.29. And two of its rounds not flipped are
     // fitted 13 µm proud of their own sections; its flipped ones are on ours within 2 µm.)
     for (flip, volume, area, tops, sides, mids, off_mid) in [
         (false, 6206.3098, 3634.2502, [36.177, -6.098, 18.0], [36.971, -6.898, 16.231], [[29.9489, -7.4633, 17.464], [22.3854, 0.0778, 17.4658], [37.5449, 0.0594, 17.4696], [29.9881, 7.5937, 17.4678]], 15e-6),

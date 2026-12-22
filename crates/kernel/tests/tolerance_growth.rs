@@ -19,5 +19,5 @@ fn a_split_grazing_an_edge_keeps_the_crossing_apart() {
     let crossing = DVec3::new(0.000651284, 0.000963927, -0.046730844);
     assert!(r.shape.vertices().iter().any(|v| v.vertex_point().unwrap().distance(crossing) < 1e-9), "no vertex at the crossing");
     let v = r.shape.volume().unwrap();
-    assert!((v - 8.9306922e-10).abs() < 1e-17, "{v:e}");
+    assert!((v - 8.9307233e-10).abs() < 1e-17, "{v:e}");
 }

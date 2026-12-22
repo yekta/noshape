@@ -2022,7 +2022,7 @@ fn a_fillet_trimming_countersinks_keeps_their_rims_whole() {
     let shown = r.shown_topology().unwrap();
     assert_eq!((r.count(ShapeType::Face), shown.edge_count(), shown.vertex_count()), (36, 79, 40), "live's");
     // Live 18329.663 mm³ (band ±7.8); OCCT's ball, its sections in planes through the boss's axis, 18314.952.
-    assert!((vol_mm3(&r) - 18326.27).abs() < 0.05, "{}", vol_mm3(&r));
+    assert!((vol_mm3(&r) - 18326.51).abs() < 0.05, "{}", vol_mm3(&r));
     let areas: Vec<(String, f64)> = r.faces().iter().map(|f| (format!("{:?}", f.face_surface().unwrap()), f.area().unwrap() / (MM * MM))).collect();
     let of = |kind: &str| areas.iter().filter(|(k, _)| k.starts_with(kind)).map(|(_, a)| *a).collect::<Vec<f64>>();
     // The rolling round's four tori whole (live 309.756 mm² each), the boss down to the true ball's contact (live

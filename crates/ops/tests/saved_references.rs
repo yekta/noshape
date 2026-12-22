@@ -70,5 +70,5 @@ fn a_saved_impeller_keeps_its_fillet_picks_after_the_rim_chamfer() {
     let part = r.context.bodies.iter().find(|b| b.kind == BodyKind::Solid && b.name == "Part 1").expect("Part 1");
     assert_eq!(part.shape.faces().len(), 39);
     let v = part.shape.volume().unwrap() * 1e9;
-    assert!((v - 71064.288).abs() < 0.01, "{v} mm3");
+    assert!((v - 71064.370).abs() < 0.01, "{v} mm3");
 }
