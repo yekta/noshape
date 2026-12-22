@@ -957,7 +957,7 @@ pub struct SketchEditor {
     /// geometry before the first click ([`POINT_AT_START_REST`]).
     start_point_pending: Option<DVec2>,
     /// The last move's time and the sketch geometry under the pointer then.
-    last_move: Option<(std::time::Instant, bool)>,
+    last_move: Option<(std::time::Instant, Option<EntityId>)>,
     /// Spline handle arms a click took at their tip ([`Self::note_arm_pick`]): they read as the tip point.
     tip_picked: Vec<EntityId>,
     pub inference: Option<Inference>,
@@ -2940,7 +2940,10 @@ impl SketchEditor {
                 for m in zones.iter().filter(|m| is_alignment(m)) {
                     if let Some((q, u)) = zone_line(m)
                         && let Some(mut both) = self.direction_onto(l, q, u)
+                        && self.screen_metric().is_none_or(|m| m.box_len(both.position - p) < self.world_per_px * INFERENCE_PX)
                     {
+                        // (Within a point's reach: live ev1213-sketch-second-line-2deg-off-perpendicular-after-hovering-first,
+                        // the square and a midpoint's plumb meet 8.8 px off, only PERPENDICULAR.)
                         // (live2 perpAlign: the alignment's constraint first.)
                         both.constraints = m.constraints.iter().chain(&l.constraints).copied().collect();
                         crossings.push(both);
@@ -3749,16 +3752,19 @@ impl SketchEditor {
             if !self.clicks.is_empty() {
                 self.start_point_pending = None;
             }
-            if let Some(at) = self.start_point_pending
+            // (A rest where the pointer was at l is none, and one on the point's own line doesn't wake it: live
+            // ev1213-sketch-second-line-reversed-both-points-under-first, -3deg-off-backwards-after-hovering-first.)
+            if let Some(at) = self.start_point_pending.filter(|at| last != Some(*at))
                 && let Some((_, on)) = self.last_move.filter(|(t, _)| input_now().duration_since(*t) >= POINT_AT_START_REST)
             {
                 self.start_point_pending = None;
-                if let Some(pt) = nearest_point(&data.sketch, at, self.world_per_px * INFERENCE_PX).filter(|_| on) {
+                let own = |pt: EntityId, e: EntityId| e == pt || data.sketch.endpoints(e).is_some_and(|(a, b)| a == pt || b == pt);
+                if let Some(pt) = nearest_point(&data.sketch, at, self.world_per_px * INFERENCE_PX).filter(|pt| on.is_some_and(|e| !own(*pt, e))) {
                     self.wake(pt);
                 }
             }
             let on = data.sketch.pick_on_screen(p, self.world_per_px * 9.0, self.screen_metric().as_ref());
-            self.last_move = Some((input_now(), on.is_some()));
+            self.last_move = Some((input_now(), on));
             if self.tool == Tool::Line && self.clicks.is_empty() && self.chain_end.is_none() {
                 self.note_passed_lines(&data.sketch, last, p, on);
             }
@@ -3865,6 +3871,12 @@ impl SketchEditor {
             } else if let Some(at) = start_at {
                 (self.came_from, self.veered_from) = self.lines_left(&data.sketch, at, p);
             }
+            // (The tool's first move wakes only a point the snap itself reaches, not one lit by the pick under the pointer,
+            // which comes a move late: live ev1213-sketch-second-line-end-1p2-above-first-end-y, 5 px right of and 8 px
+            // above line 1's end.)
+            let snapped = snapped.filter(|e| {
+                start_at.is_none() || !self.screen_metric().zip(data.sketch.point(*e)).is_some_and(|(m, q)| m.box_len(q - p) >= self.world_per_px * INFERENCE_PX)
+            });
             if let Some(e) = snapped.filter(|e| self.snapped_point != Some(*e) && !placed(*e)) {
                 self.wake(e);
                 // (Only the point the pointer was on when the tool started: one walked onto later stays woken, live2
@@ -17190,6 +17202,48 @@ mod tests {
             click(&mut ed, &mut d, at(1126.0, 446.0));
             ed.pointer_move(&mut d, at(1194.0, 420.0), false, false);
             click(&mut ed, &mut d, at(1194.0, 420.0));
+            let mut got: Vec<String> = d.sketch.constraints().map(|c| format!("{:?}", c.kind).split([' ', '{', '(']).next().unwrap_or_default().to_owned()).collect();
+            got.sort();
+            if got != want {
+                wrong.push((case, got));
+            }
+        }
+        assert!(wrong.is_empty(), "{wrong:?}");
+    }
+
+    /// Live ev1213-sketch-second-line-*: line 1 from (1119, 501), `l` with the pointer on its end, then the second line.
+    #[test]
+    fn a_second_line_after_l_on_the_first_ones_end_takes_what_live_takes() {
+        type Case = (&'static str, (f64, f64), Option<(f64, f64)>, (f64, f64), (f64, f64), &'static [&'static str]);
+        let cases: [Case; 7] = [
+            ("end 0.3 above", (1191.0, 501.0), None, (1228.0, 446.0), (1246.0, 500.0), &["Horizontal"]),
+            ("end 0.6 above", (1191.0, 501.0), None, (1228.0, 446.0), (1246.0, 499.0), &["Horizontal"]),
+            ("end 1.2 above", (1191.0, 501.0), None, (1228.0, 446.0), (1246.0, 496.0), &["Horizontal"]),
+            ("2 deg off square", (1191.0, 475.0), Some((1155.0, 488.0)), (1173.0, 465.0), (1157.0, 424.0), &["Perpendicular"]),
+            ("3 deg off, backwards", (1191.0, 475.0), Some((1155.0, 488.0)), (1193.0, 419.0), (1126.0, 446.0), &["Parallel"]),
+            ("reversed", (1191.0, 501.0), None, (1191.0, 465.0), (1119.0, 465.0), &["Horizontal", "Horizontal"]),
+            ("slanted end", (1191.0, 501.0), None, (1155.0, 428.0), (1191.0, 465.0), &["Horizontal"]),
+        ];
+        let at = |(x, y): (f64, f64)| v(x - 1082.0, 519.5 - y) * LIVE_WPP;
+        let mut wrong = vec![];
+        for (case, end, hovered, a, b, want) in cases {
+            let (mut ed, mut d) = editor(Tool::Line);
+            ed.world_per_px = LIVE_WPP;
+            ed.screen_map = Some((DVec2::ZERO, v(LIVE_WPP, 0.0), v(0.0, -LIVE_WPP)));
+            for p in [(1119.0, 501.0), end] {
+                live_walk(&mut ed, &mut d, at(p));
+                click(&mut ed, &mut d, at(p));
+            }
+            ed.cancel();
+            ed.set_tool(Tool::Line);
+            if let Some(h) = hovered {
+                live_walk(&mut ed, &mut d, at(h));
+                ed.last_move = ed.last_move.map(|(t, on)| (t - POINT_AT_START_REST, on));
+            }
+            for p in [a, b] {
+                live_walk(&mut ed, &mut d, at(p));
+                click(&mut ed, &mut d, at(p));
+            }
             let mut got: Vec<String> = d.sketch.constraints().map(|c| format!("{:?}", c.kind).split([' ', '{', '(']).next().unwrap_or_default().to_owned()).collect();
             got.sort();
             if got != want {
