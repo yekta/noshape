@@ -51,6 +51,7 @@ mod doc_dialogs;
 mod shortcuts_page;
 mod import_dialog;
 mod material_library_view;
+mod ref_manager;
 mod files;
 mod last_viewed;
 mod workspace_protection;

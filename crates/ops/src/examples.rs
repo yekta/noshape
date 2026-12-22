@@ -140,7 +140,7 @@ pub const EXAMPLES: &[(&str, &[&str])] = &[
     ("sheetmetal_edit_joint", &[r##"{"joint": "Joint C", "style": "Butt joint - Direction 1"}"##, r##"{"joint": "Joint C", "type": "Bend"}"##]),
     ("sheetmetal_export_flat", &[r##"{"part": "Part 1", "file": "/tmp/flat.dxf"}"##]),
     ("document_update_workspace", &[r##"{}"##]),
-    ("document_update_references", &[r##"{}"##, r##"{"apply": true}"##]),
+    ("document_update_references", &[r##"{}"##, r##"{"apply": true}"##, r##"{"documents": [{"document": "Library", "version": "V1"}]}"##]),
     ("variable_list", &[r##"{}"##]),
     ("variable_create", &[r##"{"name": "wall", "value": "2.5 mm"}"##, r##"{"name": "holes", "kind": "NUMBER", "value": 4}"##]),
     ("variable_set", &[r##"{"variable": "wall", "value": "3 mm"}"##, r##"{"name": "wall", "value": "3 mm"}"##, r##"{"variable": "wall", "new_name": "thickness"}"##]),

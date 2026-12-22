@@ -42,6 +42,7 @@ pub mod overlay_labels;
 pub mod paths;
 pub mod properties_dialog;
 pub mod quantity_field;
+pub mod reference_panel;
 pub mod reflection;
 pub mod repair_mode;
 pub mod scene_builder;

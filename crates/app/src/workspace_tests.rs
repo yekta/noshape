@@ -46,6 +46,11 @@ fn app(cx: &mut TestAppContext) -> crate::gpu::Gpu {
 /// A new document (its Part Studio 1 with a block) and Variable Studios A, B and C in a workspace, opened in that order (C active,
 /// B the previous one).
 fn workspace(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<Workspace>, [TabId; 4]) {
+    workspace_with(cx, name, |_| {})
+}
+
+/// The same, with more done to the document before it is opened.
+fn workspace_with(cx: &mut TestAppContext, name: &str, more: impl FnOnce(&mut Ctx)) -> (AnyWindowHandle, Entity<Workspace>, [TabId; 4]) {
     let gpu = app(cx);
     let dir = noshape_ui_test_support::test_dir(&format!("noshape-workspace-{name}"));
     std::fs::create_dir_all(&dir).unwrap();
@@ -64,6 +69,7 @@ fn workspace(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<Wo
         for name in ["A", "B", "C"] {
             call(&mut ctx, "tab_create", json!({ "kind": "variablestudio", "name": name }));
         }
+        more(&mut ctx);
     }
     let session = crate::session::Session::open(&path).unwrap();
     let doc = cx.new(|_| DocModel::new(session));
@@ -873,4 +879,81 @@ fn a_workspace_without_the_open_tab_says_so_until_closed(cx: &mut TestAppContext
     cx.executor().advance_clock(std::time::Duration::from_secs(7));
     draw(cx, w);
     assert_eq!(ws.read_with(cx, |ws, _| ws.shown_toast().map(str::to_string)), notice, "still up");
+}
+
+/// The document's Reference manager (live 111, 294-296, hm1222-framemenu2): Update to latest with the newer document,
+/// Selective update with its checkbox and Version graph (a pick ticks the row), Update selected and Update all move the
+/// reference, Escape closes the panel.
+#[gpui::test]
+fn the_reference_manager_updates_all_or_a_picked_version(cx: &mut TestAppContext) {
+    let dir = noshape_ui_test_support::test_dir("noshape-workspace-reference-manager-lib");
+    std::fs::create_dir_all(&dir).unwrap();
+    let lib = dir.join("sizes.noshape");
+    for ext in ["", "-wal", "-shm"] {
+        let _ = std::fs::remove_file(format!("{}{ext}", lib.display()));
+    }
+    let mut ctx = Ctx::new();
+    call(&mut ctx, "document_create", json!({ "path": lib.to_str().unwrap() }));
+    call(&mut ctx, "tab_create", json!({ "kind": "variable_studio", "name": "Sizes" }));
+    for (value, version) in [("10 mm", "V1"), ("20 mm", "V2")] {
+        let (tool, name) = if version == "V1" { ("variable_create", "name") } else { ("variable_set", "variable") };
+        call(&mut ctx, tool, json!({ "tab": "Sizes", name: "w", "value": value }));
+        call(&mut ctx, "history_create_version", json!({ "name": version }));
+    }
+    drop(ctx);
+    let (w, ws, [ps, ..]) = workspace_with(cx, "reference-manager", |ctx| {
+        call(ctx, "variable_insert_studio", json!({ "tab": "Part Studio 1", "studio": "Sizes", "document": lib.to_str().unwrap(), "version": "V1" }));
+    });
+    let version = |cx: &mut TestAppContext| {
+        ws.read_with(cx, |ws, cx| match &ws.doc.read(cx).session.doc.tab(ps).unwrap().content {
+            noshape_model::TabContent::PartStudio(s) => s.variable_studios.inserted[0].external.as_ref().unwrap().version.clone(),
+            _ => unreachable!(),
+        })
+    };
+    let open = |cx: &mut TestAppContext| {
+        cx.update_window(w, |_, window, cx| ws.update(cx, |ws, cx| ws.open_reference_manager(window, cx))).unwrap();
+        cx.run_until_parked();
+        draw(cx, w);
+    };
+    // The tab picked, the rows' names, texts and ticks, and the button.
+    let shown = |cx: &mut TestAppContext| {
+        let s = ws.read_with(cx, |ws, cx| ws.reference_manager.as_ref().map(|(m, _)| m.read(cx).state())).expect("the panel is open");
+        let rows: Vec<Value> = s["fields"].as_array().unwrap().iter().map(|f| if f["kind"] == "boolean" { json!([f["text"], f["checked"]]) } else if f["kind"] == "text" { f["label"].clone() } else { f["text"].clone() }).collect();
+        (s["tabs"][1]["selected"] == true, json!(rows), s["ok"] == "enabled")
+    };
+    let click = |cx: &mut TestAppContext, what: &'static str| {
+        let mut vcx = VisualTestContext::from_window(w, cx);
+        let at = vcx.debug_bounds(what).unwrap_or_else(|| panic!("no {what}")).center();
+        vcx.simulate_click(at, Modifiers::default());
+        cx.run_until_parked();
+        draw(cx, w);
+    };
+    cx.update_window(w, |_, window, cx| ws.update(cx, |ws, cx| ws.activate(ps, window, cx))).unwrap();
+    draw(cx, w);
+    open(cx);
+    assert_eq!(shown(cx), (false, json!(["Newer versions available for 1 document", "V1 ⇨ V2"]), true), "Update to latest first when something is newer");
+    click(cx, "rm-tab-selective");
+    assert_eq!(shown(cx), (true, json!(["Newer versions available for 1 document", ["V1 ⇨ V2", false]]), false), "nothing ticked: Update selected is off");
+    // The Version graph lists Main, V2, V1, Start: Start picked.
+    click(cx, "rm-graph-0");
+    click(cx, "rm-picker-3");
+    assert_eq!(shown(cx), (true, json!(["Newer versions available for 1 document", ["V1 ⇨ Start", true]]), true), "a pick ticks the row");
+    click(cx, "rm-graph-0");
+    click(cx, "rm-picker-1");
+    click(cx, "rm-update");
+    assert_eq!(version(cx), "V2");
+    assert_eq!(shown(cx), (true, json!(["Newer versions available for 0 documents", ["V2 ⇨ V2", false]]), false), "after the update");
+    VisualTestContext::from_window(w, cx).simulate_keystrokes("escape");
+    assert!(ws.read_with(cx, |ws, _| ws.reference_manager.is_none()), "Escape closes the panel");
+    open(cx);
+    assert!(shown(cx).0, "nothing newer: Selective update first");
+    // Back on V1 by undo: Update all.
+    click(cx, "rm-close");
+    cx.update(|cx| ws.update(cx, |ws, cx| ws.doc.clone().update(cx, |d, cx| d.undo(cx))));
+    cx.run_until_parked();
+    assert_eq!(version(cx), "V1");
+    open(cx);
+    click(cx, "rm-update");
+    assert_eq!(version(cx), "V2");
+    assert_eq!(shown(cx), (false, json!(["Newer versions available for 0 documents"]), false), "nothing left to update");
 }

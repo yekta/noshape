@@ -1,0 +1,249 @@
+//! The Reference manager's panel (live 111, 294-296, 604-607, hm1222-framemenu2): 330 x 433 at the top left, the tabs
+//! Update to latest | Selective update, "Newer versions available for N documents", a row per document ("V1 ⇨ V2") with a
+//! checkbox and its Version graph on Selective update, and Update all / Update selected.
+
+use crate::os_ui::{GLYPH_CLOSE, glyph};
+use crate::theme::p;
+use gpui_kit::component::{Icon, IconName, h_flex, v_flex};
+use gpui_kit::prelude::FluentBuilder as _;
+use gpui_kit::*;
+use std::rc::Rc;
+use std::sync::Arc;
+
+pub struct ReferenceRow {
+    pub name: String,
+    pub current: String,
+    /// What the update moves it to.
+    pub to: String,
+    pub checked: bool,
+    /// The document's thumbnail (66 x 40 in the row, live 111).
+    pub thumbnail: Option<Arc<RenderImage>>,
+}
+
+pub struct ReferencePanel {
+    /// 0 Update to latest, 1 Selective update.
+    pub tab: u8,
+    /// How many documents have a newer version.
+    pub newer: usize,
+    pub rows: Vec<ReferenceRow>,
+    /// The open Version graph in place of the rows (live 295): the document, its versions and the picked one.
+    pub graph: Option<(String, Vec<String>, usize)>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum ReferenceAct {
+    Close,
+    Tab(u8),
+    Check(usize),
+    /// A row's Version graph opened.
+    Graph(usize),
+    /// The Version graph left without a pick.
+    Back,
+    Pick(usize),
+    Update,
+}
+
+pub type OnReference = Rc<dyn Fn(ReferenceAct, &mut Window, &mut App)>;
+
+impl ReferencePanel {
+    /// Update all needs a newer version, Update selected a ticked row (live ver-linked-selective-update).
+    pub fn enabled(&self) -> bool {
+        if self.tab == 0 { self.newer > 0 } else { self.rows.iter().any(|r| r.checked) }
+    }
+
+    fn info(&self) -> String {
+        format!("Newer versions available for {} document{}", self.newer, if self.newer == 1 { "" } else { "s" })
+    }
+
+    /// As live's recorder reads it (ver-linked-selective-update): the tabs, the line, each document's "current ⇨ chosen"
+    /// (a checkbox on Selective update), the open Version graph's header and the button's state.
+    pub fn state(&self) -> serde_json::Value {
+        use serde_json::json;
+        let mut fields = vec![json!({ "label": self.info(), "kind": "text", "text": "" })];
+        for r in &self.rows {
+            let text = format!("{} ⇨ {}", r.current, r.to);
+            fields.push(if self.tab == 1 { json!({ "label": r.name, "kind": "boolean", "checked": r.checked, "text": text }) } else { json!({ "label": r.name, "kind": "string", "text": text }) });
+        }
+        if let Some((name, versions, picked)) = &self.graph {
+            fields.push(json!({ "label": name, "kind": "string", "text": versions.get(*picked) }));
+        }
+        json!({ "title": "Reference manager", "kind": "feature", "tabs": [{ "label": "Update to latest", "selected": self.tab == 0 }, { "label": "Selective update", "selected": self.tab == 1 }], "fields": fields, "error": null, "ok": if self.enabled() { "enabled" } else { "disabled" } })
+    }
+
+    pub fn render(self, act: OnReference, cx: &App) -> AnyElement {
+        let pal = p();
+        let (tab, enabled, info) = (self.tab, self.enabled(), self.info());
+        let on = |a: ReferenceAct| {
+            let act = act.clone();
+            move |_: &ClickEvent, window: &mut Window, cx: &mut App| act(a, window, cx)
+        };
+        let tab_button = |id: &'static str, label: &'static str, ix: u8| {
+            div()
+                .id(id)
+                .debug_selector(move || id.into())
+                .map(|d| crate::ui_script::mark(d, move || format!("button:{label}")))
+                .flex_1()
+                .h(px(32.))
+                .flex()
+                .items_center()
+                .justify_center()
+                .text_size(px(12.))
+                .cursor_pointer()
+                .map(|d| if tab == ix { d.font_weight(FontWeight::MEDIUM).text_color(rgb(0x1651b0)).border_b_2().border_color(rgb(0x1651b0)) } else { d.text_color(rgb(0x333333)) })
+                .child(label)
+                .on_click(on(ReferenceAct::Tab(ix)))
+        };
+        let body = match self.graph {
+            Some((name, versions, picked)) => {
+                let (back, pick) = (act.clone(), act.clone());
+                let leave = |act: &OnReference, a: ReferenceAct, window: &mut Window, cx: &mut App| {
+                    crate::ui_script::note_list(None);
+                    act(a, window, cx);
+                };
+                let picker = crate::version_picker::version_picker(&name, &versions, picked, move |w, cx| leave(&back, ReferenceAct::Back, w, cx), move |k, w, cx| leave(&pick, ReferenceAct::Pick(k), w, cx), cx);
+                div().flex_1().min_h_0().bg(rgb(0xffffff)).child(picker).into_any_element()
+            }
+            None => {
+                let rows = self.rows.into_iter().enumerate().map(|(i, r)| row(i, r, tab == 1, &on, cx)).collect::<Vec<_>>();
+                v_flex()
+                    .flex_1()
+                    .min_h_0()
+                    .bg(rgb(0xffffff))
+                    .pt(px(6.))
+                    .child(
+                        h_flex()
+                            .h(px(30.))
+                            .px(px(3.))
+                            .border_b_1()
+                            .border_color(rgb(0xeaeaea))
+                            // Live dialog-reference-manager: the two-tone 20 px icon, text right after it.
+                            .child(crate::assets::icon("inserted-version-update", 20., cx))
+                            .child(div().text_size(px(12.)).text_color(rgb(0x333333)).child(info)),
+                    )
+                    .child(v_flex().id("rm-rows").flex_1().min_h_0().overflow_y_scroll().children(rows))
+                    .into_any_element()
+            }
+        };
+        let update = if tab == 0 { "Update all" } else { "Update selected" };
+        let close = act.clone();
+        v_flex()
+            .w(px(330.))
+            .h(px(433.))
+            .bg(pal.dialog_bg)
+            .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+            .child(
+                h_flex()
+                    .h(px(29.))
+                    .bg(rgb(0xffffff))
+                    .border_b_1()
+                    .border_color(rgb(0xd7d7d7))
+                    .child(div().flex_1().pl(px(6.)).text_size(px(13.)).font_weight(FontWeight::MEDIUM).child("Reference manager"))
+                    .child(
+                        div()
+                            .id("rm-close")
+                            .debug_selector(|| "rm-close".into())
+                            .size(px(28.))
+                            .flex()
+                            .items_center()
+                            .justify_center()
+                            .opacity(0.5)
+                            .cursor_pointer()
+                            // Bootstrap `btn-close` (live 111: an 11 px ✕).
+                            .child(glyph(GLYPH_CLOSE, 20., rgb(0x000000)))
+                            .on_click(move |_, w, cx| {
+                                crate::ui_script::note_list(None);
+                                close(ReferenceAct::Close, w, cx);
+                            }),
+                    ),
+            )
+            .child(
+                h_flex()
+                    .bg(rgb(0xffffff))
+                    .border_b_1()
+                    .border_color(rgb(0xeeeeee))
+                    .child(tab_button("rm-tab-latest", "Update to latest", 0))
+                    .child(tab_button("rm-tab-selective", "Selective update", 1)),
+            )
+            .child(body)
+            .child(
+                h_flex().h(px(46.)).px(px(5.)).justify_end().border_t_1().border_b_1().border_color(rgb(0xeaeaea)).child(
+                    div()
+                        .id("rm-update")
+                        .debug_selector(|| "rm-update".into())
+                        .map(|d| crate::ui_script::mark(d, move || format!("button:{update}")))
+                        .h(px(34.))
+                        .px(px(10.5))
+                        .flex()
+                        .items_center()
+                        .rounded(px(5.25))
+                        // Disabled: a pale blue, the text still white (live drawing/294).
+                        .bg(if enabled { rgb(0x1651b0) } else { rgb(0xa2b9df) })
+                        .text_size(px(14.))
+                        .text_color(rgb_static(0xffffff))
+                        .child(update)
+                        .when(enabled, |d| d.cursor_pointer().on_click(on(ReferenceAct::Update))),
+                ),
+            )
+            .child(h_flex().h(px(22.)).justify_end().pr(px(4.)).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x888888))))
+            .into_any_element()
+    }
+}
+
+/// A document's row: its checkbox and Version graph on Selective update.
+fn row<F: Fn(&ClickEvent, &mut Window, &mut App) + 'static>(i: usize, r: ReferenceRow, selective: bool, on: &impl Fn(ReferenceAct) -> F, cx: &App) -> AnyElement {
+    let (box_name, graph_name) = (r.name.clone(), r.name.clone());
+    h_flex()
+        .h(px(40.))
+        .my(px(2.))
+        .flex_none()
+        .when(selective, |d| {
+            d.child(
+                div().w(px(19.)).pl(px(4.)).child(
+                    div()
+                        .id(SharedString::from(format!("rm-check-{i}")))
+                        .debug_selector(move || format!("rm-check-{i}"))
+                        .map(|e| crate::ui_script::mark(e, || format!("checkbox:{box_name}")))
+                        .size(px(13.))
+                        .rounded(px(2.))
+                        .border_1()
+                        .border_color(rgb(0x767676))
+                        .bg(if r.checked { rgb(0x1651b0) } else { rgb(0xffffff) })
+                        .when(r.checked, |d| d.child(Icon::new(IconName::Check).size(px(10.)).text_color(rgb_static(0xffffff))))
+                        .on_click(on(ReferenceAct::Check(i))),
+                ),
+            )
+        })
+        .child(div().w(px(70.)).h(px(40.)).px(px(2.)).flex_none().flex().items_center().justify_center().child(match r.thumbnail {
+            Some(image) => img(image).w(px(66.)).h(px(40.)).object_fit(ObjectFit::Contain).into_any_element(),
+            None => crate::assets::icon("document", 32., cx).into_any_element(),
+        }))
+        .child(
+            v_flex()
+                .flex_1()
+                .min_w_0()
+                .pl(px(4.))
+                .child(div().text_size(px(14.67)).font_weight(FontWeight::MEDIUM).text_color(rgb(0x333333)).truncate().child(crate::ui::user_text(r.name)))
+                .child(div().text_size(px(12.)).opacity(0.5).text_color(rgb(0x333333)).truncate().child(format!("{} ⇨ {}", r.current, r.to))),
+        )
+        .when(selective, |d| {
+            d.child(
+                div()
+                    .id(SharedString::from(format!("rm-graph-{i}")))
+                    .debug_selector(move || format!("rm-graph-{i}"))
+                    .map(|e| crate::ui_script::mark(e, || format!("button:Version graph:{graph_name}")))
+                    .mr(px(21.))
+                    .size(px(30.))
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .rounded(px(3.))
+                    .border_1()
+                    .border_color(rgb(0xaaaaaa))
+                    .cursor_pointer()
+                    .tooltip(crate::ui::tooltip("Version graph"))
+                    .child(crate::ui::glyph("version-graph", 20., rgb(0x333333)))
+                    .on_click(on(ReferenceAct::Graph(i))),
+            )
+        })
+        .into_any_element()
+}

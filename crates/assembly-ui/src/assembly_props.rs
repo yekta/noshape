@@ -789,6 +789,15 @@ impl AssemblyView {
         cx.notify();
     }
 
+    /// Opens it when an instance's document has a newer version. False otherwise.
+    pub fn open_newer_references(&mut self, cx: &mut Context<Self>) -> bool {
+        let newer = self.referenced_docs(None, cx).iter().any(|d| d.newer);
+        if newer {
+            self.open_reference_manager(None, cx);
+        }
+        newer
+    }
+
     /// Whether another document referenced here has a newer version (the
     /// toolbar's Update all references button is enabled then; live 621).
     pub(super) fn has_newer_references(&self, cx: &App) -> bool {
@@ -863,236 +872,48 @@ impl AssemblyView {
 
     /// The 330x433 "Reference manager" dialog docked at the top left.
     pub(super) fn render_reference_manager(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        use crate::reference_panel::{ReferenceAct, ReferencePanel, ReferenceRow};
         let m = self.ui.ref_manager.as_ref()?;
-        let pal = p();
-        let tab = m.tab;
-        let tab_button = |id: &'static str, label: &'static str, ix: u8| {
-            let on = tab == ix;
-            div()
-                .id(id)
-                .map(|d| crate::ui_script::mark(d, move || format!("button:{label}")))
-                .flex_1()
-                .h(px(32.))
-                .flex()
-                .items_center()
-                .justify_center()
-                .text_size(px(12.))
-                .cursor_pointer()
-                .when(on, |d| d.font_weight(FontWeight::MEDIUM).text_color(rgb(0x1651b0)).border_b_2().border_color(rgb(0x1651b0)))
-                .when(!on, |d| d.text_color(rgb(0x333333)))
-                .child(label)
+        let pick = |i: usize| m.chosen.get(&i).copied().unwrap_or(0);
+        let rows = m.docs.iter().enumerate().map(|(i, d)| ReferenceRow { name: d.name.clone(), current: d.current.clone(), to: d.pick_label(pick(i)), checked: m.checked.contains(&i), thumbnail: d.thumbnail.clone() }).collect();
+        // This document's own row (Change to version…) isn't a newer one (live asm-menu-change-to-version).
+        let panel = ReferencePanel {
+            tab: m.tab,
+            newer: m.docs.iter().filter(|d| d.newer).count(),
+            rows,
+            graph: m.picking.and_then(|i| m.docs.get(i).map(|d| (i, d))).map(|(i, d)| (d.name.clone(), d.picker_rows(), if pick(i) == PICK_MAIN { 0 } else { pick(i) + 1 })),
         };
-        let mut list = v_flex().flex_1().min_h_0();
-        for (i, d) in m.docs.iter().enumerate() {
-            let chosen = m.chosen.get(&i).copied().unwrap_or(0);
-            let newest = d.pick_label(chosen);
-            let checked = m.checked.contains(&i);
-            list = list.child(
-                h_flex()
-                    .h(px(40.))
-                    .my(px(2.))
-                    .when(tab == 1, |r| {
-                        r.child(
-                            div().w(px(19.)).pl(px(4.)).child(
-                                div()
-                                    .id(SharedString::from(format!("rm-check-{i}")))
-                                    .map(|e| crate::ui_script::mark(e, || format!("checkbox:{}", d.name)))
-                                    .size(px(13.))
-                                    .rounded(px(2.))
-                                    .border_1()
-                                    .border_color(rgb(0x767676))
-                                    .bg(if checked { rgb(0x1651b0) } else { rgb(0xffffff) })
-                                    .when(checked, |d| d.child(Icon::new(IconName::Check).size(px(10.)).text_color(gpui_kit::rgb_static(0xffffff))))
-                                    .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-                                        if let Some(m) = &mut this.ui.ref_manager {
-                                            m.focus = Some("checkbox");
-                                            if !m.checked.remove(&i) {
-                                                m.checked.insert(i);
-                                            }
-                                        }
-                                        cx.notify();
-                                    })),
-                            ),
-                        )
-                    })
-                    .child(div().w(px(70.)).h(px(40.)).px(px(2.)).flex_none().flex().items_center().justify_center().child(match d.thumbnail.clone() {
-                        Some(img) => gpui_kit::img(img).w(px(66.)).h(px(40.)).object_fit(ObjectFit::Contain).into_any_element(),
-                        None => crate::assets::icon(&icon_path("document"), 32., cx).into_any_element(),
-                    }))
-                    .child(
-                        v_flex()
-                            .flex_1()
-                            .min_w_0()
-                            .pl(px(4.))
-                            .child(div().text_size(px(14.67)).font_weight(FontWeight::MEDIUM).text_color(rgb(0x333333)).truncate().child(crate::ui::user_text(d.name.clone())))
-                            .child(div().text_size(px(12.)).opacity(0.5).text_color(rgb(0x333333)).truncate().child(format!("{} ⇨ {newest}", d.current))),
-                    )
-                    .when(tab == 1, |r| {
-                        r.child(
-                            div()
-                                .id(SharedString::from(format!("rm-graph-{i}")))
-                                .debug_selector(move || format!("rm-graph-{i}"))
-                                .map(|e| crate::ui_script::mark(e, || format!("button:Version graph:{}", d.name)))
-                                .mr(px(21.))
-                                .size(px(30.))
-                                .flex()
-                                .items_center()
-                                .justify_center()
-                                .rounded(px(3.))
-                                .border_1()
-                                .border_color(rgb(0xaaaaaa))
-                                .cursor_pointer()
-                                .tooltip(crate::ui::tooltip("Version graph"))
-                                .child(crate::ui::glyph("version-graph", 20., rgb(0x333333)))
-                                // The panel's body becomes the document's Version graph (live 295).
-                                .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-                                    if let Some(m) = &mut this.ui.ref_manager {
-                                        m.picking = Some(i);
-                                        m.focus = Some("button");
-                                    }
-                                    cx.notify();
-                                })),
-                        )
-                    }),
-            );
-        }
-        // Live 607: the line stays, "Newer versions available for 0 documents"; this document's own row (Change to
-        // version…) isn't a newer one (asm-menu-change-to-version). Update all needs a newer version, Update selected a
-        // ticked row (live ver-linked-selective-update).
-        let newer = m.docs.iter().filter(|d| d.newer).count();
-        let enabled = if tab == 0 { newer > 0 } else { !m.checked.is_empty() };
-        let info = format!("Newer versions available for {newer} document{}", if newer == 1 { "" } else { "s" });
-        let body = match m.picking.and_then(|i| m.docs.get(i).map(|d| (i, d))) {
-            Some((i, d)) => {
-                let chosen = m.chosen.get(&i).copied().unwrap_or(0);
-                let picked = if chosen == PICK_MAIN { 0 } else { chosen + 1 };
-                let (back, pick) = (cx.entity(), cx.entity());
-                let picker = crate::version_picker::version_picker(
-                    &d.name,
-                    &d.picker_rows(),
-                    picked,
-                    move |_, cx| {
-                        back.update(cx, |this, cx| {
-                            if let Some(m) = &mut this.ui.ref_manager {
-                                m.picking = None;
-                                m.focus = None;
+        let view = cx.entity();
+        Some(panel.render(
+            Rc::new(move |act, _, cx| {
+                view.update(cx, |this, cx| {
+                    let Some(m) = &mut this.ui.ref_manager else { return };
+                    match act {
+                        ReferenceAct::Close => this.ui.ref_manager = None,
+                        ReferenceAct::Tab(tab) => m.tab = tab,
+                        ReferenceAct::Check(i) => {
+                            m.focus = Some("checkbox");
+                            if !m.checked.remove(&i) {
+                                m.checked.insert(i);
                             }
-                            crate::ui_script::note_list(None);
-                            cx.notify();
-                        })
-                    },
-                    // A pick ticks the row and goes back to the list (live 296).
-                    move |k, _, cx| {
-                        pick.update(cx, |this, cx| {
-                            if let Some(m) = &mut this.ui.ref_manager {
+                        }
+                        ReferenceAct::Graph(i) => (m.picking, m.focus) = (Some(i), Some("button")),
+                        ReferenceAct::Back => (m.picking, m.focus) = (None, None),
+                        // A pick ticks the row and goes back to the list (live 296).
+                        ReferenceAct::Pick(k) => {
+                            if let Some(i) = m.picking.take() {
                                 m.chosen.insert(i, if k == 0 { PICK_MAIN } else { k - 1 });
                                 m.checked.insert(i);
-                                m.picking = None;
-                                m.focus = None;
                             }
-                            crate::ui_script::note_list(None);
-                            cx.notify();
-                        })
-                    },
-                    cx,
-                );
-                div().flex_1().min_h_0().bg(rgb(0xffffff)).child(picker).into_any_element()
-            }
-            None => v_flex()
-                .flex_1()
-                .min_h_0()
-                .bg(rgb(0xffffff))
-                .pt(px(6.))
-                .child(
-                    h_flex()
-                        .h(px(30.))
-                        .px(px(3.))
-                        .border_b_1()
-                        .border_color(rgb(0xeaeaea))
-                        // Live dialog-reference-manager: the two-tone 20 px icon, text right after it.
-                        .child(crate::assets::icon(&icon_path("inserted-version-update"), 20., cx))
-                        .child(div().text_size(px(12.)).text_color(rgb(0x333333)).child(info)),
-                )
-                .child(list)
-                .into_any_element(),
-        };
-        Some(
-            v_flex()
-                .w(px(330.))
-                .h(px(433.))
-                .bg(pal.dialog_bg)
-                .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
-                .child(
-                    h_flex()
-                        .h(px(29.))
-                        .bg(rgb(0xffffff))
-                        .border_b_1()
-                        .border_color(rgb(0xd7d7d7))
-                        .child(div().flex_1().pl(px(6.)).text_size(px(13.)).font_weight(FontWeight::MEDIUM).child("Reference manager"))
-                        .child(
-                            div()
-                                .id("rm-close")
-                                .size(px(28.))
-                                .flex()
-                                .items_center()
-                                .justify_center()
-                                .opacity(0.5)
-                                .cursor_pointer()
-                                // Bootstrap `btn-close` (live 111: an 11 px ✕).
-                                .child(crate::os_ui::glyph(crate::os_ui::GLYPH_CLOSE, 20., rgb(0x000000)))
-                                .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
-                                    if this.ui.ref_manager.take().is_some_and(|m| m.picking.is_some()) {
-                                        crate::ui_script::note_list(None);
-                                    }
-                                    cx.notify();
-                                })),
-                        ),
-                )
-                .child(
-                    h_flex()
-                        .bg(rgb(0xffffff))
-                        .border_b_1()
-                        .border_color(rgb(0xeeeeee))
-                        .child(tab_button("rm-tab-latest", "Update to latest", 0).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
-                            if let Some(m) = &mut this.ui.ref_manager {
-                                m.tab = 0;
-                            }
-                            cx.notify();
-                        })))
-                        .child(tab_button("rm-tab-selective", "Selective update", 1).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
-                            if let Some(m) = &mut this.ui.ref_manager {
-                                m.tab = 1;
-                            }
-                            cx.notify();
-                        }))),
-                )
-                .child(body)
-                .child(
-                    h_flex().h(px(46.)).px(px(5.)).justify_end().border_t_1().border_b_1().border_color(rgb(0xeaeaea)).child(
-                        div()
-                            .id("rm-update")
-                            .map(|d| crate::ui_script::mark(d, move || if tab == 0 { "button:Update all".into() } else { "button:Update selected".into() }))
-                            .h(px(34.))
-                            .px(px(10.5))
-                            .flex()
-                            .items_center()
-                            .rounded(px(5.25))
-                            // Disabled: a pale blue, the text still white (live drawing/294).
-                            .bg(if enabled { rgb(0x1651b0) } else { gpui_kit::rgb(0xa2b9df) })
-                            .text_size(px(14.))
-                            .text_color(gpui_kit::rgb_static(0xffffff))
-                            .when(enabled, |d| d.cursor_pointer())
-                            .child(if tab == 0 { "Update all" } else { "Update selected" })
-                            .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-                                if enabled {
-                                    this.apply_reference_manager(cx);
-                                }
-                            })),
-                    ),
-                )
-                .child(h_flex().h(px(22.)).justify_end().pr(px(4.)).child(help_dot()))
-                .into_any_element(),
-        )
+                            m.focus = None;
+                        }
+                        ReferenceAct::Update => this.apply_reference_manager(cx),
+                    }
+                    cx.notify();
+                })
+            }),
+            cx,
+        ))
     }
 }
 
