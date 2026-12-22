@@ -922,6 +922,41 @@ fn a_slot_follows_its_centre_line_end_dragged_whole() {
 }
 
 #[test]
+fn a_point_dragged_on_a_slots_round_end_takes_the_slot_as_live() {
+    // Live hm1222-slotrim2 and hm1219-hooksnap s649: the Point's start, the pointer, the end's centre after.
+    let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+    for (far_x, from, to, centre) in [
+        (56.4499, mm(31.3177, 49.6098), mm(15.1451, 9.5001), mm(14.6501, 19.4878)),
+        (56.4499, mm(31.3177, 49.6098), mm(25.0582, 30.1525), mm(24.4388, 40.1333)),
+        (56.4499, mm(31.3177, 49.6098), mm(31.3916, 40.0656), mm(40.0768, 45.0222)),
+        (56.1745, mm(31.2488, 49.4738), mm(14.9396, 9.4592), mm(14.4410, 19.4468)),
+    ] {
+        let mut sk = Sketch::new();
+        let line = sk.add_line(mm(40.2033, 45.0222), mm(far_x, 45.0222));
+        sk.add_constraint(ConstraintKind::Horizontal { a: line, b: None }).unwrap();
+        let slot = sk.slot_around(line, 0.02).unwrap();
+        sk.add_constraint(ConstraintKind::Diameter { curve: slot.curves[1], value: 0.02 }).unwrap();
+        let point = sk.add_point(from);
+        sk.add_constraint(ConstraintKind::Coincident { a: point, b: slot.curves[3] }).unwrap();
+        assert!(sk.solve().is_solved());
+        // Each step solves from the drag's start, as the app's.
+        let h = |f: f64| [(DragHandle::Point(point), from + (to - from) * f)];
+        let origin = sk.begin_drag(&h(0.0)).then(|| sk.clone());
+        for k in 1..=20 {
+            if let Some(o) = &origin {
+                sk.restore_geometry(o);
+            }
+            assert!(sk.drag(&h(k as f64 / 20.0)).is_solved(), "to {to:?}, step {k}");
+        }
+        let (near, far) = sk.endpoints(line).unwrap();
+        let at = |p| sk.point(p).unwrap();
+        assert!((at(point) - to).length() < 1e-9, "{:?}", at(point));
+        assert!((at(near) - centre).length() < 2e-7, "to {to:?}: {:?}, live {centre:?}", at(near));
+        assert!((at(far) - v(far_x * 1e-3, centre.y)).length() < 2e-7, "{:?}", at(far));
+    }
+}
+
+#[test]
 fn a_dragged_slot_keeps_its_horizontal_bottom_level() {
     // Live drag probes 9 g4: a slot without dimensions (its bottom
     // Horizontal, its arcs Equal), the top line's start dragged up and out

@@ -2336,6 +2336,16 @@ impl Sketch {
             }
             self.put_back(before);
         }
+        if let [(DragHandle::Point(p), to)] = *handles {
+            let mut trial = self.clone();
+            if let Some(held) = trial.place_slot_by_rim(p, to) {
+                let report = trial.drag_from_here(&held);
+                if report.drag_solved && held.iter().all(|(h, at)| matches!(*h, DragHandle::Point(q) if trial.point(q).is_some_and(|now| (now - *at).length() < 1e-9))) {
+                    *self = trial;
+                    return report;
+                }
+            }
+        }
         if let Some(report) = self.drag_spline_handle(None, handles) {
             return report;
         }
@@ -2968,6 +2978,97 @@ impl Sketch {
             Some([(p, dragged), (free, free_to), (line_end, joint_to), (center, centre_to), (far, q)].into_iter()
                 .enumerate().filter(|(i, (id, _))| *i == 0 || *id != p).map(|(_, (id, at))| (DragHandle::Point(id), at)).collect())
         })
+    }
+
+    /// A Point on the round end of a level slot of a given width, nothing else on the slot's centre line (live
+    /// hm1222-slotrim2, hm1219-hooksnap s649): it lands at the pointer and the slot follows. That end slides along the
+    /// slot where that alone reaches; else it takes the least change with a move across the slot counting seven times
+    /// one along it. The other end keeps its place along the slot.
+    fn place_slot_by_rim(&mut self, p: EntityId, t: DVec2) -> Option<Vec<(DragHandle, DVec2)>> {
+        const ACROSS: f64 = 7.0;
+        // The points at one place with `q` (not what lies on the same curve).
+        let joints: Vec<(EntityId, EntityId)> = self.constraints().filter(|k| k.driving).filter_map(|k| match k.kind {
+            ConstraintKind::Coincident { a, b } if self.point(a).is_some() && self.point(b).is_some() => Some((a, b)),
+            _ => None,
+        }).collect();
+        let class = |q: EntityId| {
+            let mut out = vec![q];
+            let mut i = 0;
+            while i < out.len() {
+                let at = out[i];
+                let next: Vec<EntityId> = joints.iter().filter_map(|(a, b)| if *a == at { Some(*b) } else if *b == at { Some(*a) } else { None }).filter(|n| !out.contains(n)).collect();
+                out.extend(next);
+                i += 1;
+            }
+            out
+        };
+        let at_p = class(p);
+        let (cap, center, rim) = self.constraints().filter(|k| k.driving).find_map(|k| {
+            let ConstraintKind::Coincident { a, b } = k.kind else { return None };
+            let curve = if at_p.contains(&a) { b } else if at_p.contains(&b) { a } else { return None };
+            match self.entity(curve).filter(|e| !e.external)?.geometry {
+                Geometry::Arc { center, start, .. } => Some((curve, center, start)),
+                _ => None,
+            }
+        })?;
+        let at_center = class(center);
+        let (line, far) = self.entities().filter(|e| !e.external).find_map(|e| match e.geometry {
+            Geometry::Line { start, end } if at_center.contains(&start) => Some((e.id, end)),
+            Geometry::Line { start, end } if at_center.contains(&end) => Some((e.id, start)),
+            _ => None,
+        })?;
+        let at_far = class(far);
+        let caps: Vec<EntityId> = self.entities().filter(|e| matches!(e.geometry, Geometry::Arc { center, .. } if at_center.contains(&center) || at_far.contains(&center))).map(|e| e.id).collect();
+        let (mut level, mut slot, mut sized) = (false, false, false);
+        for k in self.constraints().filter(|k| k.driving) {
+            match k.kind {
+                ConstraintKind::Horizontal { a, b: None } if a == line => level = true,
+                ConstraintKind::Offset { master, reference, .. } if master == line && caps.contains(&reference) => slot = true,
+                ConstraintKind::Offset { reference, curve, .. } if caps.contains(&reference) && caps.contains(&curve) => {}
+                ConstraintKind::Diameter { curve, .. } | ConstraintKind::Radius { curve, .. } if caps.contains(&curve) => sized = true,
+                ConstraintKind::Coincident { a, b } if [&at_center, &at_far].iter().any(|c| c.contains(&a) && c.contains(&b)) => {}
+                ref kind if kind.entities().iter().any(|e| *e == line || at_center.contains(e) || at_far.contains(e)) => return None,
+                _ => {}
+            }
+        }
+        if !(level && slot && sized && caps.len() == 2 && caps.contains(&cap)) {
+            return None;
+        }
+        let (c0, f0) = (self.point(center)?, self.point(far)?);
+        let r = (self.point(rim)? - c0).length();
+        let mut v = c0 - t;
+        if v.y.abs() <= r {
+            v.x = (r * r - v.y * v.y).sqrt().copysign(v.x);
+        } else {
+            for _ in 0..50 {
+                let off = v.length() - r;
+                if off.abs() < 1e-12 {
+                    break;
+                }
+                let g = v.normalize_or_zero();
+                let step = DVec2::new(g.x, g.y / ACROSS);
+                v -= step * (off / g.dot(step));
+            }
+        }
+        let c = t + v;
+        if (v.length() - r).abs() > 1e-9 {
+            return None;
+        }
+        let far_to = DVec2::new(f0.x, c.y);
+        let mut moves: Vec<(EntityId, DVec2)> = at_p.iter().map(|q| (*q, t)).collect();
+        for cap in &caps {
+            let points = self.entity(*cap)?.point_refs();
+            let by = if points.iter().any(|q| at_center.contains(q)) { c - c0 } else { far_to - f0 };
+            for q in points.into_iter().flat_map(&class) {
+                if !moves.iter().any(|(m, _)| *m == q) {
+                    moves.push((q, self.point(q)? + by));
+                }
+            }
+        }
+        for (q, at) in moves {
+            self.set_point(q, at).ok()?;
+        }
+        Some(vec![(DragHandle::Point(p), t), (DragHandle::Point(center), c), (DragHandle::Point(far), far_to)])
     }
 
     /// A line dragged by its body with an end shared with another line (live2 sketch-drags run4 c2): it keeps its
