@@ -751,7 +751,7 @@ impl DrawingEditor {
                 if v.auto_label() {
                     v.hide_label = !p.view_label;
                 } else {
-                    v.label = p.view_label.then(|| v.name.clone().unwrap_or(default_name).to_uppercase());
+                    v.label = p.view_label.then(|| v.name.clone().unwrap_or(default_name));
                 }
             }
         }

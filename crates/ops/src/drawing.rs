@@ -732,7 +732,7 @@ pub fn apply_view_props(doc: &Document, d: &mut Drawing, sheet: usize, id: ViewI
             }
         }
         _ if auto => {}
-        _ => v.label = (p.view_label && !label.is_empty()).then_some(label).or_else(|| p.view_label.then(|| v.name.clone().unwrap_or(default_name.clone()).to_uppercase())),
+        _ => v.label = (p.view_label && !label.is_empty()).then_some(label).or_else(|| p.view_label.then(|| v.name.clone().unwrap_or(default_name.clone()))),
     }
     if let (ViewKind::Base { orientation: o, source, .. }, Some(n)) = (&mut v.kind, p.orientation) {
         let source = *source;

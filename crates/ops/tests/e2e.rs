@@ -8174,7 +8174,7 @@ fn drawing_view_menu_edits() {
     assert_eq!(last(&mut ctx, 1), ["View properties"]);
     let fv = view(&mut ctx, &free);
     assert_eq!(fv["name"], "Main", "{fv}");
-    assert_eq!(fv["label"], "MAIN", "{fv}");
+    assert_eq!(fv["label"], "Main", "{fv}");
     assert!((num(&fv["scale"]) - 0.5).abs() < 1e-12, "{fv}");
     assert_eq!(fv["tangent_edges"], "hidden", "{fv}");
     // A new scale ticks Scale label even without a view label (live 1603 (d)).
