@@ -18,15 +18,15 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   Live (t1=t2): Trim cuts the cross line to (20,0)-(20,20); drags of the cross line (MIDPOINT on (20,0)) and corner (10,20) move nothing;
   arcs Revolve: region click (15,10) preselects JGC but selects NOTHING (ch []), Revolve 1 error (cause unknown; qa treats a mismatch as open question).
   q toggles the selection and the Line tool's construction state (psui told via lead).
-- NOW 12-22 04:53. ORDER (lead 02:50): LEVELPAR-2, SPLHANDLE-PLUMB, then the rest. Closed: BOXPOINT (04:52, boxpoint.json), ARC-END (03:34, arcend.json), SHELL-FOLD (03:25), HOOKPICK, LEVELPAR, ASYM-FILLET-SIDE, EXT-AHEAD, USER-FLOW-4, PTCIRCLE-ZOOM, OFFLOOP + OFFLOOP-2 (offloop.json summary: full
+- NOW 12-22 05:11. ORDER (lead 02:50): SPLHANDLE-PLUMB, then the rest. Closed: LEVELPAR-2 (levelpar.json levelpar_2), BOXPOINT (04:52, boxpoint.json), ARC-END (03:34, arcend.json), SHELL-FOLD (03:25), HOOKPICK, LEVELPAR, ASYM-FILLET-SIDE, EXT-AHEAD, USER-FLOW-4, PTCIRCLE-ZOOM, OFFLOOP + OFFLOOP-2 (offloop.json summary: full
   table for a free rectangle by first pick and inside / outside, no single rule). Relay = lead-scratch/relay/live2-c153-0750.md.
-  ON L4, runs by itself: l24-pp-c426 (c418/q21.txt): levelpar k2, kr, m0, m4, m12; splplumb-d, -f; drwlooks; grprow; filflip;
+  ON L4, runs by itself: l24-pp-c426: splplumb-d, -f; then l24-pp-swap19 starts c427 (c419/q2.txt): splitcross; wakejump; drwlooks; grprow; filflip;
   ptclevel a-f; dragclick t1, t2; linereach; hm1222-extband (psui 02:59). Check rt/run.log + systemctl is-active first.
   1. SHELL-FOLD DONE 03:25 (live/bool/shell-fold-1222/index.md). All copied tabs deleted. The L4 doc holds 24 older "start empty Copy 1-24" tabs (c410/g_left.js lists
      them; no notes name them): asked the lead 03:27 whether they can go; not deleted.
   1c. psui, relay 02:31: hm1222-drwlooks (arrow column, a view under a not-open sheet) and hm1222-grprow (a new Group's list row), c418/gen2.py.
   1d. psui, relay 02:59: hm1222-extband (c418/gen3.py): the reached line's colour in each shot (pixels by script).
-  2. LEVELPAR-2 (skasm 23:02): k: the OLDER line, crossed first, was lit; c402/ana.py k2 kr, then m0 m4 m12 (part 2).
+  2. SPLIT-CROSS (skasm 03:57) -> splitcross.json, WAKE-JUMP (skasm 04:25) -> wakejump.json: seeds c419/gen.py, REQUESTS has the text; readers not written yet.
   3. hm1222-filflip: does the dialog's arrow set flipAsymmetric (core; c409/filread.js output) -> asym-fillet-side-1221/index.md.
   4. SPLHANDLE-PLUMB: c401/anap.py d f -> splhandle-plumb.json. 5. PTCIRCLE-LEVEL, DRAGCLICK (c404/gen.py) -> ptcircle-level.json, dragclick.json.
   6. LINEREACH-DRAW (psui) (c411/gen.py; no analysis written yet).
