@@ -37,8 +37,8 @@ before re-arming after a unit-list edit). Every result and PENDING line: /root/q
     qa-snaprel-04109 (bin/snaprel.sh <version>, log compat/snap-<version>.log). The lead wants it with v0.4.109's GO. Expected from skasm: s529 (live varies), s629, s649 differ, no others.
 - **psui's fixes rescored** on green 3fa713d494 (13:08, suites/drwsort1222): drw-chooser-sort 21/21 (DRW-CHOOSER-SORT-ESCAPE closed), drw-sheet-ref-change-config 6/6; -config-caret 7/23 is the test.
   To rescore: drw-ordinate-reset-menu (7/12) and drw-revision-table-hide-callouts-ok on a green with c7dcf45f96 and 6558af553c (bin/uis-q.sh <tag> '<takes>' <n>).
-- **Drawing takes**: 406 of 427, 4310 of 4402 states (suites/parity-1222/drw/all.score): the index's number. The 21 left are in TICKETS "qa 12-22 08:0x": 18 wait for live2 (REQUESTS "qa 2026-12-22 14:45", by name),
-  1 is the test, 2 are psui's: unit **qa-uis-ordn1222** replays those two on the first green with 3aaccfa65c.
+- **Drawing takes**: 407 of 427, 4315 of 4402 states (suites/parity-1222/drw/all.score): the index's number. The 20 left are in TICKETS "qa 12-22 08:0x": 18 wait for live2 (REQUESTS "qa 2026-12-22 14:45", by name),
+  1 is the test, 1 is psui's (dimension-text-above-below s9: live keeps the dimension selected).
 - **Done**: impeller (SPEED-IMPELLER, core), v0.4.108 vs v0.4.89 (FILLET2-SEGV-SHELL2-FAILS-SLOWER P2, bool takes it after the knurls and fuse cases; no further bisecting).
 - **Parity run** (DECISIONS 0a87f948de; pinned green 44fd6cfae1; suites/parity-1222): models 164/189 documents, 2566/2681 features; the Mac's v0.4.107 timing is in SCORE. Unit
   **qa-parity1222** (bin/parity1222c.sh, run.log): assemblies (27, one slot ticket each) and exchange on vibe2, then the export score, ends PARITY1222-DONE.

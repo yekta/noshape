@@ -12,15 +12,15 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 
 ## qa 12-22 08:0x: the 31 drawing takes that still don't match (green 44fd6cfae1, scored with 85500136fe), by cause; owner psui, one with live2
 
-qa 12-22 14:4x: the open ones replayed on green 02cc768d20: 8 more match, so **406 of 427 takes, 4310 of 4402 states**; 21 are left: 15 wait for live2's word on the reference (View properties, Hole table), 2 for a shot of live (MAX / MIN),
-1 for a retake (insert-view-top-1to1), 1 is the test (chooser-config-caret), 2 are ours (dimension-text-above-below s9, ordinate-reset-menu).
+qa 12-22 14:4x: the open ones replayed on green 02cc768d20: 8 more match, then 1 more on f759e4193f (15:38), so **407 of 427 takes, 4315 of 4402 states**; 20 are left: 15 wait for live2's word on the reference (View properties, Hole table), 2 for a shot of live (MAX / MIN),
+1 for a retake (insert-view-top-1to1), 1 is the test (chooser-config-caret), 1 is ours (dimension-text-above-below s9).
 
 | takes | cause | side | row |
 |---|---|---|---|
 | 10 drw-vprops-*-ok s2 | opening View properties: live's selection goes empty, ours keeps the view | ours, P2 | DRW-VPROPS-CLEARS-SELECTION |
 | 5 drw-hole-table, -flip-x, -flip-y, -properties (s3), -precision-bottom-to-top (s10) | the origin click in the Hole table tool selects an edge in ours; live selects nothing (its December takes too) | ours, P2 | DRW-HOLE-TABLE-ORIGIN-SELECTS (new) |
 | drw-dimension-tolerance-max, -min (s7) | the palette's fourth field, Value: live reads MAX / MIN, ours is empty | ours, P2 | DRW-DIMENSION-PALETTE (3) |
-| drw-dimension-text-above-below (s9) | the line break is fixed (a4ed3bba30); on green 02cc768d20 still 11 of 16 states: at s9 live keeps the dimension selected, ours has nothing selected | ours, P2 | DRW-DIMENSION-PALETTE |
+| drw-dimension-text-above-below (s9) | the line break is fixed (a4ed3bba30); on greens 02cc768d20 and f759e4193f still 11 of 16 states: at s9 live keeps the dimension selected, ours has nothing selected | ours, P2 | DRW-DIMENSION-PALETTE |
 | drw-dimension-tolerance-fit, -fit-tolerance-only, -fit-with-tolerance (s8) | live's text field gives the bare value for every tolerance type; our readout adds the fit ("1.575 H7") for Fit only. 3 of 3 match on green 02cc768d20 | done | DRW-FIT-TEXT-READOUT |
 | drw-revision-table-bottom-to-top-ok, -hide-callouts-ok (s1) | the scenarios lack `"config_files": {"release_settings.json": {"managed_workflows": true}}`; the three that have it match. Both match on green 02cc768d20 (13 of 13) | done | DRW-REVISION-TABLE-TOOL |
 | drw-insert-view-isometric (s8) | after an isometric view is placed live ends the tool; ours goes on to Projected view with an edge selected. Fixed (a4ed3bba30): 12 of 12 on green 02cc768d20 | done | DRW-ISOMETRIC-STARTS-PROJECTED |
@@ -28,7 +28,7 @@ qa 12-22 14:4x: the open ones replayed on green 02cc768d20: 8 more match, so **4
 | drw-export-formats (s8) | Format is clicked while the Version list is open: live ends on PDF, ours only shuts the list. Check whether live's recorder clicked twice. 11 of 11 on green 02cc768d20 | done | DRW-EXPORT-OPEN-LIST-CLICK |
 | drw-chooser-sort | fixed (129937dcf8): 21 of 21 states match on green 3fa713d494 (qa 12-22 13:08) | done | DRW-CHOOSER-SORT-ESCAPE |
 | drw-chooser-config-caret | 7 of 23 states on green 3fa713d494: s5 hovers "audit 1990", a studio only live2's document has | the test | DRW-CHOOSER-READ-AS-PANEL |
-| drw-ordinate-reset-menu | 7 of 12 states on green 02cc768d20, which has c7dcf45f96: s7's fourth row is "Reset ordinate" in live, "Unbreak dimension" in ours. psui's 3aaccfa65c (on main 14:33) adds that row: qa rescores it on the next green | ours | DRW-ORDINATE-MENU-ON-VIEW |
+| drw-ordinate-reset-menu | s7's fourth row is "Reset ordinate" in live, was "Unbreak dimension" in ours. Fixed (c7dcf45f96, 3aaccfa65c): 12 of 12 on green f759e4193f | done | DRW-ORDINATE-MENU-ON-VIEW |
 | drw-sheet-ref-change-config | fixed (099f1d0fea): 6 of 6 states match on green 3fa713d494 (qa 12-22 13:08) | done | DRW-CONFIG-REFERENCE-TOOLTIP-NEWLINE |
 | drw-insert-view-top-1to1 | retake asked | the reference, most likely | DRW-INSERTED-VIEW-SELECTION-KIND (live2) |
 
@@ -86,7 +86,7 @@ no live table saved, so for those only the first check holds.
   These recorders didn't read a drawing's menus: live's list is null with the menu open, at the right-click too, and that step matches. Since 559950fb2b (12-14) run.py's `submenu_as_read`
   gives a take from before 11-29 our submenu as the list, and that is compared with null. Nine of them matched on 12-08, -align-vertically had not run.
   psui 12-22: on main (85500136fe); the ten match on the recordings of 44fd6cfae1.
-- [ ] P2 **DRW-ORDINATE-MENU-ON-VIEW (psui)** OURS, fixed 12-22 (live2 extoveredge: the reach is counted from the measured corner, over the gap), the replay on 6cd1e94265 7/12, only Reset ordinate missing from the menu on the value's line, fixed 12-22, the replay to come (drw-ordinate-reset-menu s7, take of 12-10, first counted now): a right-click in the Top view at [40, 0, 10] (px 828, 384)
+- [x] (matches, qa 12-22 15:4x: 12/12 on green f759e4193f) P2 **DRW-ORDINATE-MENU-ON-VIEW (psui)** OURS, fixed 12-22 (live2 extoveredge: the reach is counted from the measured corner, over the gap), the replay on 6cd1e94265 7/12, only Reset ordinate missing from the menu on the value's line, fixed 12-22, the replay to come (drw-ordinate-reset-menu s7, take of 12-10, first counted now): a right-click in the Top view at [40, 0, 10] (px 828, 384)
   opens the ordinate dimension's menu in live (Add to ordinate dimension group, Reset ordinate, …); ours opens the view's and selects the view.
   psui 12-22: looks like OURS; both have the same ordinate dimension at s6, and at that corner live's right-click takes the dimension, ours the view. Cause not found yet.
   qa 12-22 13:08: 7 of 12 states on green 3fa713d494, which lacks the fix (c7dcf45f96); rescored on the next green that has it.
