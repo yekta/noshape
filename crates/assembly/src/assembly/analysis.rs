@@ -793,15 +793,20 @@ pub fn remap_replaced(asm: &mut Assembly, ids: &[InstanceId], old: &AssemblyResu
 /// path, face / edge / vertex), measured at their solved world positions —
 /// see [`crate::regen::measure::measure_shapes`].
 pub fn measure_entities(result: &AssemblyResult, picks: &[(InstancePath, Reference)]) -> Vec<(String, crate::regen::measure::Measurement)> {
+    measure_with_connectors(result, &[], picks)
+}
+
+/// [`measure_entities`] with the assembly's mate connectors `connectors` before them, each measured from its origin.
+pub fn measure_with_connectors(result: &AssemblyResult, connectors: &[super::MateId], picks: &[(InstancePath, Reference)]) -> Vec<(String, crate::regen::measure::Measurement)> {
     use crate::regen::measure::resolve_shapes;
-    let shapes: Vec<Vec<k::Shape>> = picks
-        .iter()
-        .map(|(path, r)| {
+    let origins = connectors.iter().map(|id| result.connector_frame(*id).and_then(|f| k::make_vertex(f.origin).ok()).into_iter().collect());
+    let shapes: Vec<Vec<k::Shape>> = origins
+        .chain(picks.iter().map(|(path, r)| {
             let Some(o) = result.occurrences.iter().find(|o| &o.path == path && o.context.body(&o.body).is_some_and(|b| entity_on_body(b, r))) else { return vec![] };
             let mut ctx = (*o.context).clone();
             ctx.bodies.retain(|b| b.id == o.body);
             resolve_shapes(&ctx, r).into_iter().filter_map(|s| s.transformed(&k::Transform::Matrix(o.transform)).ok()).collect()
-        })
+        }))
         .collect();
     // Onshape's measure rules, as in a Part Studio.
     crate::regen::measure::measure_shapes(&shapes)

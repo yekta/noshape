@@ -500,12 +500,16 @@ pub struct AsmUi {
     pub entity_measure: Vec<(String, noshape_model::regen::measure::Measurement)>,
     /// The picks `entity_measure` is (being) measured for, off the UI thread (`ensure_entity_measure`).
     pub entity_measure_for: Option<Vec<(Vec<InstanceId>, Reference)>>,
+    /// The selected mate connectors measured with them.
+    pub entity_measure_connectors: Vec<MateId>,
     pub entity_measure_task: Option<gpui_kit::Task<()>>,
     /// The last graphics click (time, position): a second one there soon
     /// after is a double click, which clears the selection (live).
     pub last_click: Option<(std::time::Instant, DVec2)>,
     /// Measure tool (`[`): picked entities and their measurements.
     pub measure: Option<Vec<(Vec<InstanceId>, Reference)>>,
+    /// The mate connectors it measures, listed first (live msa436-mate-connector-vertex).
+    pub measure_connectors: Vec<MateId>,
     pub measure_result: Vec<(String, noshape_model::regen::measure::Measurement)>,
     /// The Measure panel's measurement under way (`measure_in_background`); a newer one replaces it.
     pub measure_task: Option<gpui_kit::Task<()>>,
@@ -5509,7 +5513,11 @@ impl AssemblyView {
         if self.ui.measure.is_some() {
             let owners: Vec<InstanceId> = self.ui.entity_sel.iter().map(|(p, _)| p[0]).collect();
             self.selected.retain(|id| owners.contains(id));
-            self.selected_mate = None;
+            // A selected mate connector is measured too and stays selected (live msa436-mate-connector-vertex s16-s20).
+            self.ui.measure_connectors = self.selected_connectors(cx);
+            if self.ui.measure_connectors.is_empty() {
+                self.selected_mate = None;
+            }
             if self.triad.as_ref().is_some_and(|(ids, _)| *ids != self.selected) {
                 self.triad = None;
             }
@@ -5519,6 +5527,13 @@ impl AssemblyView {
         self.update_capture(cx);
         self.refresh_scene(false, cx);
         cx.notify();
+    }
+
+    /// The mate connectors among the features selected in the list.
+    pub(super) fn selected_connectors(&self, cx: &App) -> Vec<MateId> {
+        let Some(asm) = self.assembly(cx) else { return Vec::new() };
+        let more = self.ui.more_mates.iter().copied().filter(|_| self.selected_mate.is_some());
+        self.selected_mate.into_iter().chain(more).filter(|id| asm.connectors.iter().any(|c| c.id == *id)).collect()
     }
 
     pub(super) fn measure_pick(&mut self, t: AsmPickTarget, cx: &mut Context<Self>) {
@@ -5544,15 +5559,16 @@ impl AssemblyView {
     pub(super) fn measure_in_background(&mut self, picks: Vec<(Vec<InstanceId>, Reference)>, cx: &mut Context<Self>) {
         self.ui.measure_result = Vec::new();
         self.ui.measure_task = None;
-        if picks.is_empty() {
+        let connectors = self.ui.measure_connectors.clone();
+        if picks.is_empty() && connectors.is_empty() {
             return;
         }
         let result = self.result.clone();
-        let of = picks.clone();
+        let (of, with) = (picks.clone(), connectors.clone());
         self.ui.measure_task = Some(cx.spawn(async move |this, cx| {
-            let rows = cx.background_spawn(async move { noshape_model::assembly::analysis::measure_entities(&result, &of) }).await;
+            let rows = cx.background_spawn(async move { noshape_model::assembly::analysis::measure_with_connectors(&result, &with, &of) }).await;
             let _ = this.update(cx, |this, cx| {
-                if this.ui.measure.as_ref() != Some(&picks) {
+                if this.ui.measure.as_ref() != Some(&picks) || this.ui.measure_connectors != connectors {
                     return;
                 }
                 this.ui.measure_result = rows;
@@ -5565,17 +5581,19 @@ impl AssemblyView {
     /// The bottom-right readout's measurement of the selected entities, started off the UI thread when the
     /// selection has none (render calls it); `update_entity_measure` marks it stale.
     pub(super) fn ensure_entity_measure(&mut self, cx: &mut Context<Self>) {
-        if self.ui.entity_sel.is_empty() || self.ui.entity_measure_for.as_ref() == Some(&self.ui.entity_sel) {
+        let connectors = self.selected_connectors(cx);
+        if (self.ui.entity_sel.is_empty() && connectors.is_empty()) || (self.ui.entity_measure_for.as_ref() == Some(&self.ui.entity_sel) && self.ui.entity_measure_connectors == connectors) {
             return;
         }
         let picks = self.ui.entity_sel.clone();
         self.ui.entity_measure_for = Some(picks.clone());
+        self.ui.entity_measure_connectors = connectors.clone();
         let result = self.result.clone();
-        let of = picks.clone();
+        let (of, with) = (picks.clone(), connectors.clone());
         self.ui.entity_measure_task = Some(cx.spawn(async move |this, cx| {
-            let rows = cx.background_spawn(async move { noshape_model::assembly::analysis::measure_entities(&result, &of) }).await;
+            let rows = cx.background_spawn(async move { noshape_model::assembly::analysis::measure_with_connectors(&result, &with, &of) }).await;
             let _ = this.update(cx, |this, cx| {
-                if this.ui.entity_measure_for.as_ref() != Some(&picks) || this.ui.entity_sel != picks {
+                if this.ui.entity_measure_for.as_ref() != Some(&picks) || this.ui.entity_sel != picks || this.ui.entity_measure_connectors != connectors {
                     return;
                 }
                 this.ui.entity_measure = rows;
@@ -5588,9 +5606,13 @@ impl AssemblyView {
     pub(super) fn measure_chips(&self, cx: &App) -> Option<Vec<String>> {
         let picks = self.ui.measure.as_ref()?;
         let asm = self.assembly(cx)?;
-        let selected = picks
-            .iter()
-            .map(|(path, r)| {
+        let name = |id: InstanceId| asm.instance(id).map(|i| i.name.clone()).unwrap_or_default();
+        let connectors = self.ui.measure_connectors.iter().filter_map(|id| asm.connectors.iter().find(|c| c.id == *id)).map(|c| match c.on.is_origin() {
+            true => c.name.clone(),
+            false => format!("{} of {}", c.name, name(c.on.instance)),
+        });
+        let selected = connectors
+            .chain(picks.iter().map(|(path, r)| {
                 let inst = path.last().and_then(|id| asm.instance(*id)).map(|i| i.name.clone()).unwrap_or_default();
                 let kind = match r {
                     Reference::Face(_) => "Face",
@@ -5599,7 +5621,7 @@ impl AssemblyView {
                     _ => "Entity",
                 };
                 format!("{kind} of {inst}")
-            })
+            }))
             .collect();
         Some(selected)
     }
@@ -5626,11 +5648,17 @@ impl AssemblyView {
             // A chip's ×: that entity out of the measure.
             std::rc::Rc::new(move |i, cx| {
                 v3.update(cx, |this, cx| {
+                    let held = this.ui.measure_connectors.len();
                     let Some(list) = &mut this.ui.measure else { return };
-                    if i >= list.len() {
-                        return;
+                    match i.checked_sub(held) {
+                        None => {
+                            this.ui.measure_connectors.remove(i);
+                        }
+                        Some(i) if i < list.len() => {
+                            list.remove(i);
+                        }
+                        Some(_) => return,
                     }
-                    list.remove(i);
                     let picks = list.clone();
                     this.measure_in_background(picks, cx);
                     this.refresh_scene(false, cx);

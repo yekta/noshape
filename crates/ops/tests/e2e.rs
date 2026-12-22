@@ -12156,6 +12156,13 @@ fn assembly_measure_and_mass_properties() {
     let m = call(&mut ctx, "assembly_measure", json!({ "tab": "Assembly 1", "entities": [{ "instance": "Part 1 <1>", "entity": top }, { "instance": "Part 1 <2>", "entity": bottom }] }));
     let gap = m["measurements"].as_array().unwrap().iter().find_map(|x| x["value"]["distance"].as_f64()).unwrap_or_else(|| panic!("{m}"));
     assert!((gap.abs() - 5.0).abs() < 1e-6, "the fastened offset: {m}");
+    // A mate connector measures from its origin: the top's centre to the other block's bottom, 5 mm over it.
+    call(&mut ctx, "assembly_mate_connector", json!({ "tab": "Assembly 1", "on": { "instance": "Part 1 <1>", "entity": top, "inference": "center" } }));
+    let m = call(&mut ctx, "assembly_measure", json!({ "tab": "Assembly 1", "connectors": ["Mate connector 1"], "entities": [{ "instance": "Part 1 <2>", "entity": bottom }] }));
+    let gap = m["measurements"].as_array().unwrap().iter().find_map(|x| x["value"]["distance"].as_f64()).unwrap_or_else(|| panic!("{m}"));
+    assert!((gap.abs() - 5.0).abs() < 1e-6, "the connector to the face: {m}");
+    let e = try_call(&mut ctx, "assembly_measure", json!({ "tab": "Assembly 1", "connectors": ["Fastened 1"] })).unwrap_err();
+    assert_eq!(e.param.as_deref(), Some("connectors[0]"), "{e:?}");
     let e = try_call(&mut ctx, "assembly_measure", json!({ "tab": "Assembly 1", "entities": [{ "instance": "Part 1 <1>", "entity": "face:nope" }] })).unwrap_err();
     assert!(e.param.as_deref().is_some_and(|p| p.starts_with("entities[0]")), "{e:?}");
     // Two 2 kg blocks (mass overrides), centered between them; then the assembly's own override.

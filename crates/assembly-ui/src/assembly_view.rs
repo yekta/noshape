@@ -3290,10 +3290,11 @@ impl AssemblyView {
     /// Center dist … Max dist …", nothing for three); as the Part Studio's.
     fn selection_readout(&self, cx: &App) -> Option<AnyElement> {
         use noshape_model::regen::measure::{Measurement, quick_line};
-        if self.ui.measure.is_some() || self.ui.entity_sel.is_empty() {
+        let picked = self.ui.entity_sel.len() + self.selected_connectors(cx).len();
+        if self.ui.measure.is_some() || picked == 0 {
             return None;
         }
-        let line = quick_line(&self.ui.entity_measure, self.ui.entity_sel.len());
+        let line = quick_line(&self.ui.entity_measure, picked);
         if line.is_empty() {
             return None;
         }

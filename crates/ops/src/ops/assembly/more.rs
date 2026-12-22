@@ -32,8 +32,13 @@ pub fn ops() -> Vec<Op> {
             group: "assembly",
             verb: "measure",
             summary: "Measure entities in an assembly (lengths, areas, radii, distances, angles)",
-            description: "The Measure tool in an assembly: one entity gives its length / area / radius...; two give the minimum distance (with dx, dy, dz) and the angle between them, where the parts sit. Values in workspace units.",
-            fields: vec![doc_field(), asm_field(), req("entities", json!({ "type": "array", "items": { "type": "object" } }), "Picks: {\"instance\": name, id or \"Sub <1> > Part 1 <1>\", \"entity\": a face / edge / vertex id (assembly_entities)}.")],
+            description: "The Measure tool in an assembly: one entity gives its length / area / radius...; two give the minimum distance (with dx, dy, dz) and the angle between them, where the parts sit. The assembly's mate connectors in `connectors` are measured from their origins. Values in workspace units.",
+            fields: vec![
+                doc_field(),
+                asm_field(),
+                opt("entities", json!({ "type": "array", "items": { "type": "object" } }), "Picks: {\"instance\": name, id or \"Sub <1> > Part 1 <1>\", \"entity\": a face / edge / vertex id (assembly_entities)}."),
+                opt("connectors", json!({ "type": "array", "items": { "type": "string" } }), "Mate connectors of the assembly, by name or id."),
+            ],
             mutates: false,
             destructive: false,
             run: measure,
@@ -918,14 +923,19 @@ fn measure(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let k = crate::ops::query::len_scale(&units);
     let asm = assembly(od, tab)?.clone();
     let mut keys = Vec::new();
-    for (i, e) in a.array("entities")?.iter().enumerate() {
+    let mut connectors = Vec::new();
+    for (i, c) in a.opt_array("connectors")?.unwrap_or_default().iter().enumerate() {
+        let id = c.as_str().and_then(|c| find_feature(&asm, c)).filter(|id| asm.connectors.iter().any(|c| c.id == *id));
+        connectors.push(id.ok_or_else(|| OpError::param(&format!("connectors[{i}]"), "not a mate connector of this assembly"))?);
+    }
+    for (i, e) in a.opt_array("entities")?.unwrap_or_default().iter().enumerate() {
         let field = format!("entities[{i}]");
         let inst = e.get("instance").and_then(Value::as_str).ok_or_else(|| OpError::param(&format!("{field}.instance"), "an instance name or id"))?;
         let path = super::find_occurrence(od.doc(), &asm, inst, &format!("{field}.instance"))?;
         let r = crate::refs::parse(e.get("entity").ok_or_else(|| OpError::param(&format!("{field}.entity"), "a face, edge or vertex id"))?).map_err(|err| err.with_param(format!("{field}.entity")))?;
         keys.push((field, path, r));
     }
-    if keys.is_empty() {
+    if keys.is_empty() && connectors.is_empty() {
         return Err(OpError::param("entities", "pick one or more entities"));
     }
     let result = solve(od, tab, &SolveOptions::default())?;
@@ -935,7 +945,7 @@ fn measure(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         let o = result.occurrences.iter().find(|o| o.path.starts_with(&path) && noshape_model::assembly::analysis::pick_exists(&result, &(o.path.clone(), r.clone()))).ok_or_else(|| OpError::param(&format!("{field}.entity"), "not an entity of that instance"))?;
         picks.push((o.path.clone(), r));
     }
-    let out: Vec<Value> = noshape_model::assembly::analysis::measure_entities(&result, &picks).into_iter().map(|(label, m)| crate::ops::query::measurement_json(label, m, k)).collect();
+    let out: Vec<Value> = noshape_model::assembly::analysis::measure_with_connectors(&result, &connectors, &picks).into_iter().map(|(label, m)| crate::ops::query::measurement_json(label, m, k)).collect();
     Ok(json!({ "units": crate::ops::query::units_json(&units), "measurements": out }).into())
 }
 

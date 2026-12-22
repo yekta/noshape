@@ -6463,3 +6463,48 @@ fn a_mate_dialogs_offset_shows_its_name_and_value(cx: &mut TestAppContext) {
     assert_eq!(tip_at(cx, "value Offset Z distance: 0 mm", false).as_deref(), Some("Offset Z distance: 0 mm"));
     assert_eq!(tip_at(cx, "value Rotation angle: 0 deg", false).as_deref(), Some("Rotation angle: 0 deg"));
 }
+
+/// Live msa436-mate-connector-vertex s10-s20: a mate connector selected in the list reads as the point it is at, with a
+/// vertex as their distance; Measure lists it first and leaves both selected as it closes.
+#[gpui::test]
+fn a_selected_mate_connector_is_measured_from_its_origin(cx: &mut TestAppContext) {
+    let path = two_parts_document(cx, "measure-connector", |ctx| {
+        let top = call(ctx, "assembly_entities", json!({ "instance": "Part 1 <1>", "kind": "faces", "normal": [0, 0, 1] }))["faces"][0]["id"].clone();
+        call(ctx, "assembly_mate_connector", json!({ "on": { "instance": "Part 1 <1>", "entity": top, "inference": "center" } }));
+    });
+    let (window, view) = open_assembly(cx, &path);
+    let settled = |cx: &mut TestAppContext| {
+        for _ in 0..4 {
+            draw(cx, window);
+            cx.run_until_parked();
+        }
+    };
+    let rows = |rows: &[(String, noshape_model::regen::measure::Measurement)]| rows.iter().map(|r| r.0.clone()).collect::<Vec<_>>();
+    let id = cx.update(|cx| view.update(cx, |v, cx| {
+        let id = v.assembly(cx).unwrap().connectors[0].id;
+        v.selected_mate = Some(id);
+        cx.notify();
+        id
+    }));
+    settled(cx);
+    let alone = cx.update(|cx| rows(&view.read(cx).ui.entity_measure));
+    assert_eq!(alone.first().map(String::as_str), Some("Point"), "{alone:?}");
+    cx.update(|cx| view.update(cx, |v, cx| {
+        let inst = instance(v, "Part 2 <1>", cx);
+        let occ = v.result.occurrences.iter().find(|o| o.top() == inst).unwrap();
+        let vertex = occ.vertex_refs[0].clone();
+        v.ui.entity_sel = vec![(vec![inst], vertex)];
+        cx.notify();
+    }));
+    settled(cx);
+    let pair = cx.update(|cx| rows(&view.read(cx).ui.entity_measure));
+    assert_eq!(pair.first().map(String::as_str), Some("Min dist"), "{pair:?}");
+    let toggle = |cx: &mut TestAppContext| cx.update(|cx| view.update(cx, |v, cx| v.toggle_measure(cx)));
+    toggle(cx);
+    settled(cx);
+    let (chips, panel) = cx.update(|cx| (view.read(cx).measure_chips(cx).unwrap(), rows(&view.read(cx).ui.measure_result)));
+    assert_eq!(chips, ["Mate connector 1 of Part 1 <1>", "Vertex of Part 2 <1>"]);
+    assert_eq!(panel.first().map(String::as_str), Some("Min dist"), "{panel:?}");
+    toggle(cx);
+    assert_eq!(cx.update(|cx| (view.read(cx).selected_mate, view.read(cx).ui.entity_sel.len())), (Some(id), 1), "both stay selected");
+}
