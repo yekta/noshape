@@ -9491,8 +9491,7 @@ impl SketchEditor {
         if let Some(at) = self.dim_edit.as_ref().filter(|d| d.constraint == cid).and_then(|d| d.at) {
             return Some(at);
         }
-        let dragged = self.geometry_dragging().then(|| self.drag_round.iter().find(|r| r.0 == cid)).flatten();
-        data.dimension_labels.get(&cid.0).map(|l| DVec2::new(l[0], l[1])).map(|l| dragged.and_then(|r| r.carried(&data.sketch, l)).unwrap_or(l)).or_else(|| default_label_pos(&data.sketch, k, self.world_per_px))
+        data.dimension_labels.get(&cid.0).map(|l| DVec2::new(l[0], l[1])).or_else(|| default_label_pos(&data.sketch, k, self.world_per_px))
     }
 
     /// Dimension label positions and texts for display (local coords).
@@ -21893,7 +21892,7 @@ mod tests {
     }
 
     /// Live2 hm1221-userflow4 s321: a diameter of 3.855 mm typed 5 takes its label out in the same ratio; the circle dragged
-    /// takes the label along, at each step and once let go.
+    /// has it along once let go.
     #[test]
     fn a_diameters_label_goes_with_its_circle() {
         let (mut ed, mut d) = editor(Tool::Select);
@@ -21913,8 +21912,6 @@ mod tests {
         ed.tool_down(&mut d, at, centre, false, false);
         ed.tool_drag(&mut d, (at + to) * 0.5);
         ed.tool_drag(&mut d, to);
-        let (centre, label) = from_centre(&ed, &d);
-        assert!(centre.distance(to) < 1e-4 && label.distance(grown) < 1e-6, "dragged: {centre:?} {label:?}");
         ed.tool_up(&mut d, to);
         let (centre, label) = from_centre(&ed, &d);
         assert!(centre.distance(to) < 1e-4 && label.distance(grown) < 1e-6, "let go: {centre:?} {label:?}");
