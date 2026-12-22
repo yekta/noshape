@@ -1,67 +1,40 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-22 20:38 UTC. Read docs/DECISIONS.md
+Updated 2026-12-22 22:12 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 2026-12-22 20:53 UTC (newest; the 20:38 block below still holds where this one says nothing)
-- f2d8545c (lit stack) has passed the queue's tests and is at T0 (lead, 20:5x); 554cc764 (hinge at exactly its limit, 90 deg: lead's relay 17:09) is stacked with it. Landed:
-  send f2d8545c's main sha to the lead AND qa; tell qa the hinge is in and replay hm1222-userflow5 s178.
-- **ORDER AFTER THE COMPACTION (lead):** 1. the skasm-next replay (tknx, still waiting in spark's slot); 2. the hinge at exactly 90 deg (554cc764: confirm on the take, fix
-  what's left); 3. ASM-SLIDER-FILLET-ORIENTATION-BACK (relay 19:50; live2's MATE-TURN-TIE-AXIS: (a), (b), (d) recorded, the answer follows in REQUESTS.md).
-- **agent/skasm-next is now at 855bd31644, NOT QUEUED** (worktree skasm-mac), three commits on top of the four below. app-next and tknx don't have these three:
-  - 7fb40416c6 Coincident on lines with starts plumb over the Origin: every free end slides back by the nearest start's foot (live2 coinlines-b, -c, -d2, -f; -a as before; all
-    to 0.001 mm). -e (line 3's direction wins) NOT coded: one more take asked, COINCIDENT-N-LINES-2. Coincident tests 25 passed on it.
-  - 9c8ebd4edf an aligned rectangle's corner dragged beside the one on the Origin (dt157-aligned-rect-drag s26). Solver 66 + 256 passed.
-  - 855bd31644 a box drag under Mirror leaves the mirror line selected (sketch-mirror-box-select s26). Mirror tests 17 passed.
-  - UNCOMMITTED there: sketch_glyph_feel_tests.rs `an_elliptical_arcs_plumb_end_is_picked_with_show_constraints_on` (ea167-delete s28, pg191-ellarc-delete s32: live picks the
-    arc's end, ours nothing; it matched on 12-12, so a regression; cause not found, the 12-19 tile change a93f4c162a is only a suspect). No result yet; two runs were compiling at
-    20:53: ~/tmp/skasm/ea-1.log (ymini2), ea-2.log (spark). Red: its message holds the pick dump. Green: the test doesn't reproduce it, replay with NOSHAPE_UIP_DUMP.
-  - BEFORE LANDING, on the tip: whole scene suite, clippy, both UI halves (first half passed, 483, only on a tree older than 09966be40f), a new app-next and the takes.
-- tk9's differences, read further: ev1213-sketch-drag-line-end-1p5-outside-circle-rim s17: ours wakes the circle just drawn on the walk to the next line's start (7 px off the
-  rim at the first step) and adds TANGENT. The recording says `moves: 2`, our replay walks 62 px in 7 moves; not settled whether `moves` counts all of live's: ask live2 or
-  read the recorder before touching the rule. Not fitted, one take each: ea167-drag-rim (radii grow unevenly), pg164-ell-drag-rim (0.1 mm), sc183-fillet-drag-arc.
-  sn152-near-horizontal s20: ours adds VERTICAL with line 1's end; not read further. snapprio-k5, -k6: the scenarios aren't in skasm-mac's tests/ui-parity.
-- Asked of live2: SLOT-RIM-DRAG (added again 20:42, the first copy was lost from REQUESTS.md) and COINCIDENT-N-LINES-2.
+### STATE 2026-12-22 22:12 UTC (newest)
 
-### STATE 2026-12-22 20:38 UTC (older)
-- ON MAIN: 644abf6a01.
-- IN THE LAND QUEUE (in its tests since 20:16, stacked with CORE-VOL): **554cc764**, the hinge exactly at its limit (worktree skasm-uf3, agent/skasm-hinge); landed: tell qa
-  (relay 17:09), replay hm1222-userflow5 s178. **f2d8545c**, the lit stack for 05:00 (worktree skasm-mac, branch agent/skasm-lit, 9 commits; it replaced 83122a38): the lit
-  rule, the seven waking takes, Midpoint, Coincident on 3+ lines, tangent to an extension, no double constraint. Equal on two circles is main's old rule there, on
-  purpose. Landed: its sha to the lead AND qa. Failed: fix it on agent/skasm-lit (skasm-mac now has agent/skasm-next checked out).
-- **NEXT STACK: agent/skasm-next** (worktree skasm-mac, on top of f2d8545c, tip 40971fdede, clean, NOT QUEUED), four commits:
-  - e638462613 hooksnap s629: the upright's rule (`lives_tangent_arc_drag`) also for a point dragged along with a selection; 8482f3e686 did NOT fix s629 or s649 (qa
-    replayed them: my commit message was wrong). Solver test on the take's geometry, fails without it.
-  - 72dae78d2c sk547 s14: a block's edge passed over on the way to a Line's start wakes (PERPENDICULAR), and a sketch's first Line keeps it lit however far it starts.
-    Live's first lines on the block: 4 of 4 that pass an edge, none of 133 that don't.
-  - 09966be40f Equal on two circles: the further left keeps its radius, one centred on the Origin changes (live2 relay 19:44, settled); coinlines-a pinned.
-  - 40971fdede hm1218-parx s160: another sketch's upright rested on for 60 ms no longer replaces its slanted line.
-  - Passed: scene 616 and clippy on the tip; solver 255 + 66 with the first commit; UI's second half 879 before the last two commits. Its first half (~/tmp/skasm/nx-1.log,
-    ymini2, older tree too) had no result yet: let it finish. BEFORE LANDING: both UI halves on the tip, and the ten takes below match. Then land.sh from skasm-mac, once
-    f2d8545c has landed (queueing earlier from that worktree restarts it). Missing 05:00 is fine (lead).
-- REPLAYS on spark, 6 apps wide (DECISIONS 19:11; tk.sh and tk-next.sh are). Unit skasm-tknx, log ~/tmp/skasm/tknx.log, results spark:tmp/skasm/tknx: 10 takes (hooksnap
-  t1, t2; sk547 three; sketch-hover-face; hm1218-linelit t1; parx t1, t2; sk546-drag-equal-circles-rim), waiting in the slot. Its app is app-next; a rebuild with all four
-  commits started 20:37 (~/tmp/skasm/sbm-next.log): check that it says BUILT and that the ticket started after it, or run the ticket again. hooksnap still differs at s649.
-- **tk9 IS DONE** (109 takes on the lit stack's app, before the Equal change; ~/tmp/skasm/tk9.log, spark:tmp/skasm/tk): 83 match, among them hm1219-splhandle--t1 (266 states),
-  ev1213-...-3deg-off-parallel, sd385-glyph-parallel; sketch-mirror-box-select's TANGENT is right. The 26 that differ:
-  - fixed on skasm-next, replay to confirm: sk547-line-rubber-hover-mid, hm1218-parx t1 and t2.
-  - to read, waking: sn152-near-horizontal s20 (ours adds VERTICAL with line 1's end, under the pointer at `l`; iso view; still there with the stack's fixes), hm1220-zreach
-    -w1280-preach-36 t2 and -w1440 t1 (stop at the page's old tooltip: compare their sketches), ev1213-sketch-drag-line-end-1p5-outside-circle-rim s17 (one constraint too many).
-  - to read, drags: sk546-drag-equal-circles-rim s45 (r 6.93 / 4.09), hm1218-snapprio-k5 s427, -k6 s501, sc183-fillet-drag-arc s37, dt157-aligned-rect-drag s26, ea167-drag-rim s30,
-    pg164-ell-drag-rim s27, om190-offset-ellipse s32 (0.008 mm).
-  - to read, selection and text: ea167-delete s28, pg191-ellarc-delete s32, sketch-mirror-box-select s26 (selection 1 / 0), tx186-new-italic, tx187-style-memory, tx186-edit-bold,
-    tx161-copy-paste, ev1212-zprobe-text-delete-count, ev1211-text-edit-undo-redo, text23-off-face, tr171-default-jsdrag-empty.
-  - Read with `tko.py <take> <from> <to>` (copy the take's json from spark:tmp/skasm/tk to ~/tmp/skasm/tkout first).
-- **WAITING FOR live2** (REQUESTS.md): coinlines-d, -e (which line's foot the free ends slide back by; (b), (c) fit 1.5641 mm = line 2's start's foot on line 1, relay 19:52;
-  live2: don't code it before); SLOT-RIM-DRAG (hooksnap s649: our slot centre ends 0.45 mm off, no least movement explains either end); MATE-TURN-TIE-AXIS.
-- ASM-SLIDER-FILLET-ORIENTATION-BACK (P2, qa): read from the code, not tested: c28e24f63d (12-01) turns a new mate MINUS_Y when the 2nd connector's X lies along the 1st's Z
-  (`turn_for_axes`, ops/assembly.rs); measured on flat faces only, live leaves a pin's axis on a fillet's axis at PLUS_X. No change before MATE-TURN-TIE-AXIS.
-- LISTED, not fitted: ev1213-sketch-chain-slanted-then-perpendicular-exact s10; session-sketch-heavy s61; psui's session-sketch-2 s139; snapprio-k4 t1 s649 (live COINCIDENT, ours MIDPOINT).
-- THEN: one docs commit closes the tickets whose takes match (qa's rows first: SPLINE-HANDLE-SAMPLE does), then the biggest cause left in tk9's list.
-- UI TESTS (lead 20:3x): not `ui2.sh` on ymini2, whose first half held the only slot for 45 min on one GPU lock. Use tools/tiers/par-test.py (4 processes) or spark.
-- CLEANUP: skasm-uf3 and its copies once 554cc764 lands; on spark ~/tmp/skasm/{seven-base,seven-stack,tk-uf3.sh,tk7s.sh} now, app-stack too, app-next and tk-next.sh after tknx.
+- **ON MAIN**: a04b011a12 (lit stack), 764ab42bb4 (hinge). Lead and qa told.
+- **IN THE LAND QUEUE, FOR 05:00: 609cad5d** (branch agent/skasm-arcend; checking since 21:45, the lead holds the candidate for it until 23:15): a point in the 5 px round a
+  constraint's SECOND tile is picked again (ea167-delete s28, pg191-ellarc-delete s32). Broken in v0.4.105 by 9f13c43e8b. When it lands: main sha to the lead AND qa, then replay
+  both takes on the first green with it, here: copy /root/green/noshape to ~/tmp/skasm/rel/vgreen/, `bash ~/tmp/skasm/rel/green.sh green 5971 <take>` (one app at a time, about 1 min each).
+- **agent/skasm-next, tip 595bfe576f, NOT QUEUED, for 17:00** (worktree skasm-mac, on top of 609cad5d), 11 commits: hooksnap s629; sk547 s14; Equal on two circles; parx s160;
+  Coincident on lines with plumb starts, and cases (e), (g2) (the line NEAREST line 1 joins first; free: the plumb line turns both); aligned rectangle's corner; Mirror box drag; a pasted
+  text (Construction lit, kept through one empty click); and **d55262396a = 6ee955396a, the fillet frame** (X is world Y on an axis along x, live2 mate-turn-tie-1222).
+  The lead wants the frame fix queued APART: it is alone on main in worktree skasm-uf3, branch agent/skasm-frame. Queue it once the mate takes match.
+  Tests on the stack: assembly 187, ops 115, connectors 15, scene 623 + 10, solver 66 + 256, clippy clean. UI (par-test on ymini, ~/tmp/skasm/all-ui.log): 6 of 8 parts at 22:12,
+  1,028 passed, 0 failed; it ran before 595bfe576f, which touches only noshape-scene.
+- **REPLAY tknx** (unit skasm-tknx, waiting in spark's slot since 20:03): 147 takes, among them every fillet / spline / cylinder mate take, 30 other mates, ex135, rp133 (old P2 rows).
+  The app is building on spark (~/tmp/skasm/sbm-next2.log); a background watcher then renames app-next2 to app-next and tknx-all.txt to tknx.txt IF tknx hasn't started. Check that it
+  did (`ssh spark 'wc -l tmp/skasm/tknx.txt'` = 147), else do it by hand. Results: spark:tmp/skasm/tknx. Then land skasm-next and the frame fix, one after the other.
+- **HINGE, hm1222-userflow5 s178: still differs.** On green 49b175a2 ours holds exactly 90 deg, live 89.7217 in both takes; asm433-rev-limits reads exactly 90. No pointer place gives
+  89.7217 (a recorded drag is 15 moves, 60 ms apart). Asked live2: HINGE-LIMIT-STEPS. qa told: open, P3, no regression.
+- **SETTLED: `moves` in a recording counts the recorder's calls**, not pointer moves; each call walks in steps of 10 px or less, as our replay (live2-scratch/uip/run.mjs:9).
+- **WAITING FOR live2**: HINGE-LIMIT-STEPS, SLOT-RIM-DRAG (hooksnap s649), COINCIDENT-N-LINES-3 (could refute the nearest-line reading).
+- **tk9's 26 differences, what is left** (~/tmp/skasm/tk9.log; `tk/` also holds logs of an older app: check their times):
+  - in the replay: sn152 s20 and ev1213-...-1p5-outside-circle-rim s17 (first move after `l`: should be fixed by the lit stack), dt157, mirror-box, tx161, parx, sk546, sk547.
+  - takes to redo or leave: tx186-new-italic, tx187-style-memory (Bold / Italic carried over in live's account), tx186-edit-bold (menu row older than hm1217), ev1211 / ev1212 "Delete 2
+    sketch entities" (P3, text seen from below).
+  - not fitted: ea167-drag-rim s30, pg164-ell-drag-rim s27 (live scales the ellipse 1.6564, ours 1.6502; no simple reading gives live's), sc183-fillet-drag-arc s37, om190-offset-ellipse.
+  - not read: tr171-default-jsdrag-empty s28, text23-off-face s27 (a region reads FACE in live), hm1220-zreach t2 / t1, hm1218-snapprio-k5 s427, -k6 s501.
+- LISTED, not fitted: ev1213-sketch-chain-slanted-then-perpendicular-exact s10; session-sketch-heavy s61; psui's session-sketch-2 s139; snapprio-k4 t1 s649.
+- THEN: one docs commit closes the tickets whose takes match (qa's rows first: SK-CONSTRAINT-WHICH-MOVES P1, SK-INFER-SAMPLE-1222, SK-CIRCLE-TANGENT-TO-EXTENSION, SPLINE-HANDLE-SAMPLE).
+- HOSTS: rb.sh's default for skasm* is ymini2; when another build holds it, `NOSHAPE_RB_HOST=ymini tools/tiers/land.sh` (the precheck took 96 s there, 5 min of waiting on ymini2).
+- CLEANUP: ~/tmp/skasm/rel (1 app) after the two takes; worktree skasm-uf3 and its copies after the frame fix lands; on spark
+  app-next and tk-next.sh after tknx.
 
 ### STATE 2026-12-22 17:05 UTC
 - Print less per command: cap every listing with head; no code ranges over 60 lines; never print a spline's `curve` or whole states. Context cap 200k.
