@@ -3451,24 +3451,35 @@ impl SketchEditor {
         self.woken.truncate(10);
     }
 
-    /// The line a move to `p` lights, which wakes it: within 7.5 px of the middle of the pointer's pixel, no point of the
-    /// sketch or line's midpoint in the 7.5 px square round it (live2 hm1222-wakejump 1-7, -steep5, ev1213 and ev1214's
-    /// lines hovered at their middle, hm1219-unwake: all 102 places the pointer went by a line, however far apart its
-    /// moves). On the square's edge a point left of or below the pointer is out, one right of or above it in.
+    /// The line of the sketch a move to `p` lights, which wakes it.
     fn lit_line(&self, sk: &Sketch, p: DVec2) -> Option<EntityId> {
+        let (on_point, lit) = self.lit_from(p);
+        if sk.entities().any(|e| sk.point(e.id).is_some_and(&on_point)) {
+            return None;
+        }
+        let lines = sk.entities().filter_map(|e| match sk.curve(e.id) {
+            Some(Curve2::Line { a, b }) => lit(a, b).map(|off| (e.id, off)),
+            _ => None,
+        });
+        lines.min_by(|x, y| x.1.total_cmp(&y.1)).map(|(e, _)| e)
+    }
+
+    /// What a pointer at `p` lights: whether it's on a point, and how far a line it lights is. A line within 7.5 px of the
+    /// middle of the pointer's pixel, neither its ends nor its midpoint in the 7.5 px square round it (live2
+    /// hm1222-wakejump 1-7, -steep5, ev1213 and ev1214's lines hovered at their middle, hm1219-unwake: all 102 places the
+    /// pointer went by a line, however far apart its moves). On the square's edge a point left of or below the pointer is
+    /// out, one right of or above it in.
+    fn lit_from(&self, p: DVec2) -> (impl Fn(DVec2) -> bool + use<>, impl Fn(DVec2, DVec2) -> Option<f64> + use<>) {
         let m = self.screen_metric().unwrap_or(noshape_sketch::ScreenMetric(glam::DMat2::IDENTITY));
         let (px, r) = (self.world_per_px, self.world_per_px * INFERENCE_PX);
         let from = |x: f64, y: f64| p + m.0.inverse() * (DVec2::new(x, y) * px);
         let (centre, square) = (from(0.5, 0.5), from(0.55, 0.45));
-        let on_point = |q: DVec2| m.box_len(q - square) < r;
-        if sk.entities().any(|e| sk.point(e.id).is_some_and(on_point)) {
-            return None;
-        }
-        let lines = sk.entities().filter_map(|e| match sk.curve(e.id) {
-            Some(Curve2::Line { a, b }) if ![a, b, (a + b) * 0.5].into_iter().any(on_point) => Some((e.id, m.len(m.closest_on_segment(a, b, centre) - centre))),
-            _ => None,
-        });
-        lines.filter(|(_, off)| *off <= r).min_by(|x, y| x.1.total_cmp(&y.1)).map(|(e, _)| e)
+        let on_point = move |q: DVec2| m.box_len(q - square) < r;
+        let lit = move |a: DVec2, b: DVec2| {
+            let off = m.len(m.closest_on_segment(a, b, centre) - centre);
+            (off <= r && ![a, b, (a + b) * 0.5].into_iter().any(on_point)).then_some(off)
+        };
+        (on_point, lit)
     }
 
     fn wake_curve(&mut self, e: EntityId) {
@@ -3761,6 +3772,17 @@ impl SketchEditor {
                     self.edge_acquiring = Some((r, since));
                 }
                 _ => {}
+            }
+            // Another shown sketch's line wakes as one of this sketch does, passed over on the way to a Line's start (live2
+            // hm1218-parx s160; not lit, -parxr, or hidden, -parx-hid1, it doesn't). A level or plumb one gives a line no
+            // direction it hasn't, so it leaves the one woken before it.
+            if self.tool == Tool::Line && self.clicks.is_empty() {
+                let (_, lit) = self.lit_from(p);
+                let slanted = |a: DVec2, z: DVec2| (a.x - z.x).abs() > 1e-9 && (a.y - z.y).abs() > 1e-9;
+                let passed = self.sketch_lines.get().into_iter().flatten().filter(|l| slanted(l.1, l.2)).filter_map(|l| lit(l.1, l.2).map(|off| (l, off)));
+                if let Some((l, _)) = passed.min_by(|x, y| x.1.total_cmp(&y.1)) {
+                    self.woken_edge = Some(l.clone());
+                }
             }
             // (The hover only while it is still within reach: one left from an earlier place isn't rested on here,
             // sketch-trim-drag's ends aligned with the previous line's end clicked before the tool was restarted.)
@@ -29371,6 +29393,28 @@ mod tests {
             assert_eq!((i.kind, i.constraints.clone()), (InferenceKind::Parallel, vec![AutoConstraint::ParallelTo(WOKEN_EDGE)]), "{what}");
             assert!((i.position - mm(-29.9134, 85.3971)).length() < 0.5 * ed.world_per_px, "live's end: {what}");
             assert_eq!(ed.needs_woken_edge(), Some(&line), "the click uses it");
+        }
+    }
+
+    /// Live2 hm1218-parx s160 (Top, pixels): `l`, the pointer walked from (1222, 568) over Sketch 1's slanted line, then its
+    /// upright, to a start 250 px off, the line along the slanted one: PARALLEL to it. Walked clear of both (parxr): nothing.
+    #[test]
+    fn another_sketchs_line_passed_over_wakes_for_parallel_as_live2_parx() {
+        let at = |x: f64, y: f64| v(x - 1082.0, 519.5 - y) * LIVE_WPP;
+        let entity = |entity: u32| noshape_model::reference::Reference::SketchEntity { sketch: FeatureId(9), entity };
+        for (way, parallel) in [(vec![], true), (vec![at(1222.0, 280.0)], false)] {
+            let (mut ed, mut d) = editor(Tool::Line);
+            ed.world_per_px = LIVE_WPP;
+            ed.screen_map = Some((DVec2::ZERO, v(LIVE_WPP, 0.0), v(0.0, -LIVE_WPP)));
+            assert!(ed.sketch_lines.set(vec![(entity(3), at(1083.0, 555.0), at(1083.0, 410.0)), (entity(4), at(1101.0, 519.0), at(1137.0, 483.0))]).is_ok());
+            ed.pointer_move(&mut d, at(1222.0, 568.0), false, false);
+            for p in way.iter().chain([&at(883.0, 301.0)]) {
+                live_walk(&mut ed, &mut d, *p);
+            }
+            click(&mut ed, &mut d, at(883.0, 301.0));
+            ed.pointer_move(&mut d, at(974.0, 210.0), false, false);
+            let got = ed.inference.as_ref().is_some_and(|i| i.kind == InferenceKind::Parallel);
+            assert_eq!(got, parallel, "{:?}", ed.inference);
         }
     }
 
