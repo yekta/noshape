@@ -13,6 +13,10 @@
 #include <array>
 #include <list>
 #include <map>
+#include <Precision.hxx>
+#include <gp_Circ.hxx>
+#include <Geom_OffsetCurve.hxx>
+#include <Geom_Circle.hxx>
 #include <memory>
 #include <numeric>
 #include <set>
@@ -235,6 +239,52 @@ double speed_at(const occ::handle<Geom_BSplineSurface>& s, bool at_end, double v
   return most;
 }
 
+// The offset of a revolved face as one more: its meridian's offset turned (OCCT leaves an offset surface, whose lines round
+// the axis end at a full turn, where a sheet runs on past it). Null where that isn't it.
+occ::handle<Geom_Surface> offset_revolved(const occ::handle<Geom_Surface>& g, const occ::handle<Geom_Surface>& off)
+{
+  const auto rev = occ::down_cast<Geom_SurfaceOfRevolution>(g);
+  const auto by  = occ::down_cast<Geom_OffsetSurface>(off);
+  if (rev.IsNull() || by.IsNull())
+    return {};
+  occ::handle<Geom_Curve> c = rev->BasisCurve();
+  while (c->IsKind(STANDARD_TYPE(Geom_TrimmedCurve)))
+    c = occ::down_cast<Geom_TrimmedCurve>(c)->BasisCurve();
+  double u0, u1, v0, v1;
+  g->Bounds(u0, u1, v0, v1);
+  if (Precision::IsInfinite(v0) || Precision::IsInfinite(v1))
+    return {};
+  for (const double d : {by->Offset(), -by->Offset()})
+  {
+    occ::handle<Geom_Curve> m;
+    if (const auto round = occ::down_cast<Geom_Circle>(c); !round.IsNull())
+    {
+      if (round->Radius() + d < 1e-7)
+        continue;
+      gp_Circ r = round->Circ();
+      r.SetRadius(r.Radius() + d);
+      m = new Geom_Circle(r);
+    }
+    else
+    {
+      const gp_Vec n = gp_Vec(rev->Axis().Location(), c->Value(0.37 * v0 + 0.63 * v1)).Crossed(gp_Vec(rev->Axis().Direction()));
+      if (n.Magnitude() < 1e-9 || c->Continuity() == GeomAbs_C0)
+        return {};
+      m = new Geom_OffsetCurve(c, d, gp_Dir(n));
+    }
+    const occ::handle<Geom_Surface> s = new Geom_SurfaceOfRevolution(m, rev->Axis());
+    bool                            same = true;
+    for (int i = 0; i < 25 && same; ++i)
+    {
+      const double u = u0 + (u1 - u0) * (i % 5 + 0.5) / 5, v = v0 + (v1 - v0) * (i / 5 + 0.5) / 5;
+      same           = s->Value(u, v).Distance(off->Value(u, v)) < 1e-9;
+    }
+    if (same)
+      return s;
+  }
+  return {};
+}
+
 bool kept_of(const TopoDS_Face& f, double t, double run, Kept& k, std::string& why)
 {
   k.face                      = f;
@@ -315,6 +365,8 @@ bool kept_of(const TopoDS_Face& f, double t, double run, Kept& k, std::string& w
   k.off = BRepOffset::Surface(g, d, st);
   if (k.off.IsNull() || st == BRepOffset_Degenerated)
     return why = "a face's offset degenerate", false;
+  if (const occ::handle<Geom_Surface> own = offset_revolved(g, k.off); !own.IsNull())
+    k.off = own;
   return true;
 }
 
@@ -2219,7 +2271,26 @@ bool sheets_of(Kept& K, const std::vector<Cut2d>& cuts, double run, std::vector<
         std::fprintf(stderr, "sheets:   cut %.5f %.5f, %.5f %.5f, %.5f %.5f one %d past %d %d\n", A.X(), A.Y(), M.X(), M.Y(), B.X(), B.Y(), (int)!k.one.IsNull(), (int)k.past[0], (int)k.past[1]);
       }
     }
+    auto xtol = [&](const char* when, const TopoDS_Shape& S) {
+      ShapeIMap es;
+      TopExp::MapShapes(S, TopAbs_EDGE, es);
+      for (int i = 1; i <= es.Extent(); ++i)
+      {
+        double a, b;
+        BRep_Tool::Range(TopoDS::Edge(es(i)), a, b);
+        const TopoDS_Vertex v0 = TopExp::FirstVertex(TopoDS::Edge(es(i))), v1 = TopExp::LastVertex(TopoDS::Edge(es(i)));
+        std::fprintf(stderr, "sheets: XEND %s edge %d tol %.1e range %.7f..%.7f", when, i, BRep_Tool::Tolerance(TopoDS::Edge(es(i))), a, b);
+        for (const TopoDS_Vertex& v : {v0, v1})
+          if (!v.IsNull())
+            std::fprintf(stderr, " (%.4f %.4f %.4f tol %.1e)", BRep_Tool::Pnt(v).X() * 1e3, BRep_Tool::Pnt(v).Y() * 1e3, BRep_Tool::Pnt(v).Z() * 1e3, BRep_Tool::Tolerance(v));
+        std::fprintf(stderr, "\n");
+      }
+    };
+    for (const TopoDS_Shape& x : sp.Tools())
+      xtol("tool", x);
+    xtol("sheet", sp.Arguments().First());
     sp.Perform();
+    xtol("split", sp.Shape());
     if (sp.HasErrors())
       return why = "a sheet not ended", false;
     for (const auto& [e, gap] : ends)
@@ -3580,6 +3651,8 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
   meet_at_corners(sheets, 0.03 * t);
   if (!end_at_mitres(sheets, faces_kept, why))
     return false;
+  const std::string X = std::getenv("NOSHAPE_X") ? std::getenv("NOSHAPE_X") : ""; // XTEMP
+  if (X.find("own") == std::string::npos) // XTEMP
   on_their_own(sheets, faces_kept);
   // (Coplanar faces' offsets: one sheet over them all.)
   auto out_of = [](const Sheet& q) {
@@ -3697,18 +3770,41 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
       off += area(x);
     if (dbg)
       std::fprintf(stderr, "sheets:   sheet %zu's parts %d with %.3f of %.3f mm2; traced %d: %d with %.3f\n", k, m.Extent(), sum * 1e6, whole[k] * 1e6, (int)ok, out.Extent(), off * 1e6);
-    return ok && (back || std::abs(off - whole[k]) < std::abs(sum - whole[k]) - 1e-4 * whole[k]) ? out : m;
+    return ok && (X.find("tr") != std::string::npos ? std::abs(off - whole[k]) < std::abs(sum - whole[k]) + 1e-4 * whole[k] : back || std::abs(off - whole[k]) < std::abs(sum - whole[k]) - 1e-4 * whole[k]) ? out : m;
   };
+  if (X.find("vert") == std::string::npos) // XTEMP
   for (const TopoDS_Vertex& v : corners_nearly_met(sheets, solid, dbg))
     args.Append(v);
+  for (size_t k = 0; dbg && k < sheets.size(); ++k)
+  {
+    ShapeIMap vs, es;
+    TopExp::MapShapes(sheets[k].face, TopAbs_VERTEX, vs);
+    TopExp::MapShapes(sheets[k].face, TopAbs_EDGE, es);
+    for (int i = 1; i <= vs.Extent(); ++i)
+      if (const double g = BRep_Tool::Tolerance(TopoDS::Vertex(vs(i))); g > 5e-5)
+      {
+        const gp_Pnt q = BRep_Tool::Pnt(TopoDS::Vertex(vs(i)));
+        std::fprintf(stderr, "sheets: XTOL sheet %zu vertex tol %.2e at %.3f %.3f %.3f\n", k, g, q.X() * 1e3, q.Y() * 1e3, q.Z() * 1e3);
+      }
+    for (int i = 1; i <= es.Extent(); ++i)
+      if (const double g = BRep_Tool::Tolerance(TopoDS::Edge(es(i))); g > 5e-6)
+        std::fprintf(stderr, "sheets: XTOL sheet %zu edge tol %.2e\n", k, g);
+  }
   for (const double looser : {0.0, 1e-6, 3e-6, 1e-5})
   {
     gf = std::make_unique<BOPAlgo_Builder>();
     gf->SetArguments(args);
     gf->SetFuzzyValue(looser);
-    gf->SetNonDestructive(true); // (or a try's tolerances stay on the sheets for the next)
+    gf->SetNonDestructive(X.find("nd") == std::string::npos); // (or a try's tolerances stay on the sheets for the next)
     gf->SetRunParallel(true);
     gf->Perform();
+    for (int i = 0; dbg && looser == 0 && i < gf->PDS()->NbShapes(); ++i)
+      if (gf->PDS()->ShapeInfo(i).ShapeType() == TopAbs_VERTEX)
+        if (const double g = BRep_Tool::Tolerance(TopoDS::Vertex(gf->PDS()->Shape(i))); g > 5e-5)
+        {
+          const gp_Pnt q = BRep_Tool::Pnt(TopoDS::Vertex(gf->PDS()->Shape(i)));
+          std::fprintf(stderr, "sheets: XTOL in the fuse, vertex %d of %d (%d the sheets') tol %.2e at %.3f %.3f %.3f\n", i, gf->PDS()->NbShapes(), gf->PDS()->NbSourceShapes(), g, q.X() * 1e3, q.Y() * 1e3, q.Z() * 1e3);
+        }
     if (gf->HasErrors())
       continue;
     lost = -1;
@@ -3903,7 +3999,9 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
   TopoDS_Solid hollow;
   bld.MakeSolid(hollow), bld.Add(hollow, sh);
   ShapeUpgrade_UnifySameDomain un(hollow, true, true, false);
+  lap("XTEMP made hollow");
   un.Build();
+  lap("XTEMP unified");
   // (Its faces one for each surface again, where the wall is valid with them so.)
   std::unique_ptr<BRepAlgoAPI_Cut> cut;
   bool                             joined = false;
@@ -3915,12 +4013,42 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
     if (one.IsNull())
       continue;
     auto       c    = std::make_unique<BRepAlgoAPI_Cut>(solid, one);
+    lap("XTEMP cut");
     const bool good = !c->HasErrors() && BRepCheck_Analyzer(c->Shape()).IsValid() && std::abs(volume_of(c->Shape()) + volume_of(one) - all_of) < 1e-3 * all_of;
     if (dbg)
     {
       ShapeIMap m;
       TopExp::MapShapes(one, TopAbs_FACE, m);
       std::fprintf(stderr, "sheets: cavity %s %.4f mm3 valid %d, %d faces; cut %d\n", as_one ? "joined" : "plain", volume_of(one) * 1e9, (int)BRepCheck_Analyzer(one).IsValid(), m.Extent(), (int)good);
+    }
+    lap("XTEMP checked");
+    if (dbg && !good) // XTEMP
+    {
+      BRepCheck_Analyzer an(one);
+      for (const TopAbs_ShapeEnum w : {TopAbs_VERTEX, TopAbs_EDGE, TopAbs_WIRE, TopAbs_FACE, TopAbs_SHELL})
+        for (TopExp_Explorer f(one, w == TopAbs_SHELL ? TopAbs_SHELL : TopAbs_FACE); f.More(); f.Next())
+        {
+          ShapeIMap subs;
+          TopExp::MapShapes(f.Current(), w, subs);
+          for (int i = 1; i <= subs.Extent(); ++i)
+          {
+            const TopoDS_Shape& y = subs.FindKey(i);
+            for (NCollection_List<BRepCheck_Status> st = y.IsSame(f.Current()) ? an.Result(y)->Status() : (an.Result(y)->InitContextIterator(), an.Result(y)->Status()); !st.IsEmpty(); st.RemoveFirst())
+              if (st.First() != BRepCheck_NoError)
+              {
+                Bnd_Box b;
+                BRepBndLib::Add(y, b);
+                std::fprintf(stderr, "sheets: XBAD type %d status %d box %.4f %.4f %.4f .. %.4f %.4f %.4f\n", (int)w, (int)st.First(), b.CornerMin().X() * 1e3, b.CornerMin().Y() * 1e3, b.CornerMin().Z() * 1e3, b.CornerMax().X() * 1e3, b.CornerMax().Y() * 1e3, b.CornerMax().Z() * 1e3);
+              }
+            for (auto& r = an.Result(y); w != TopAbs_SHELL && w != TopAbs_FACE;)
+            {
+              for (r->InitContextIterator(); r->MoreShapeInContext(); r->NextShapeInContext())
+                if (r->ContextualShape().IsSame(f.Current()) && r->StatusOnShape().First() != BRepCheck_NoError)
+                  std::fprintf(stderr, "sheets: XBAD type %d in its face status %d\n", (int)w, (int)r->StatusOnShape().First());
+              break;
+            }
+          }
+        }
     }
     if (!good)
       continue;
