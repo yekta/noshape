@@ -1999,7 +1999,8 @@ impl PartStudioView {
     }
 
     fn sketch_hover(&mut self, gpu_id: Option<u32>, vp: &Entity<Viewport>, window: &mut Window, cx: &mut Context<Self>) -> bool {
-        if let Some(at) = self.ui.sketch_hover_held_at {
+        // A pick from another place ends the hold, its move not seen yet.
+        if let Some(at) = self.ui.sketch_hover_held_at.filter(|at| at.distance(vp.read(cx).pointer_position()) <= 0.5) {
             // Kept for the move that ends the hold: the pick may stay the same id, which the viewport says only once.
             self.ui.sketch_gpu_hover = Some((gpu_id, None));
             let kept = self.ui.sketch_hover_kept;
@@ -2431,6 +2432,7 @@ impl PartStudioView {
             }
             ViewportEvent::ToolDown { position, modifiers, click_count } => {
                 self.close_dim_menu(cx);
+                self.ui.sketch_pressed_at = Some(*position);
                 let transform = self.sketch.as_ref().is_some_and(|ed| ed.tool == crate::sketch_mode::Tool::Transform && !ed.selection.is_empty());
                 let on_handle = || {
                     let (Some(ed), Some(d), Some(q)) = (self.sketch.as_ref(), self.sketch_data(cx), to_plane(self, *position, cx)) else { return false };
@@ -2743,7 +2745,8 @@ impl PartStudioView {
                     self.ui.drag_release = Some((*position, *modifiers));
                     return true;
                 }
-                let at_press = self.ui.sketch_press_data.take();
+                self.ui.sketch_press_data = None;
+                let pressed_at = self.ui.sketch_pressed_at.take();
                 if let Some(at) = self.ui.sketch_ctrl_press.take()
                     && (*position - at).length() < 3.0
                 {
@@ -2810,12 +2813,7 @@ impl PartStudioView {
                 // released-back: the endpoint dragged back under the pointer and let go, nothing preselected); a point
                 // dragged away stays lit (live2 hoverundo: four drags of five).
                 if geometry_dropped {
-                    let px = self.sketch.as_ref().map_or(0.0, |ed| ed.world_per_px);
-                    let moved = dragged.filter(|e| {
-                        let was = at_press.as_ref().and_then(|d| d.sketch.point(*e));
-                        let is = self.sketch_data(cx).and_then(|d| d.sketch.point(*e));
-                        was.zip(is).is_some_and(|(a, b)| a.distance(b) > px)
-                    });
+                    let moved = dragged.filter(|_| pressed_at.is_some_and(|at| at.distance(*position) > 3.0));
                     self.hold_sketch_hover(*position);
                     self.keep_sketch_hover(moved);
                 }
