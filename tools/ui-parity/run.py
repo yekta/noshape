@@ -527,7 +527,7 @@ def run_one(app, scenario, out, display, timeout, height=None, live=None):
     # Past the scenario's own waits, as the app's watchdog.
     try:
         steps = [x for x in json.loads(Path(scenario).read_text()).get("steps", []) if isinstance(x, dict)]
-        timeout += sum(x.get("ms", 0) for x in steps) / 1000 + 2 * len(steps)
+        timeout += sum(x.get("ms", 0) for x in steps) / 1000 + 3 * len(steps)
     except (OSError, ValueError, AttributeError):
         pass
     t = time.time()
@@ -559,9 +559,9 @@ def run_one(app, scenario, out, display, timeout, height=None, live=None):
         Path(str(out) + ".stderr").write_text(err)
     if not out.exists():
         lines = err.splitlines()
-        # A panic first, with its message (the line after "panicked at"), then the steps that ran.
-        panic = [" ".join(lines[i:i + 2]) for i, l in enumerate(lines) if "panicked" in l][:1]
-        return "no recording: " + " | ".join(panic + [l for l in lines if "UI-SCRIPT" in l])[:600]
+        # A panic first, with its message (the line after "panicked at"), then why the script failed, then the steps that ran.
+        why = [" ".join(lines[i:i + 2]) for i, l in enumerate(lines) if "panicked" in l][:1] + [l for l in lines if "UI-SCRIPT FAIL" in l]
+        return "no recording: " + " | ".join(why + [l for l in lines if "UI-SCRIPT" in l and "UI-SCRIPT FAIL" not in l])[:600]
     return None
 
 

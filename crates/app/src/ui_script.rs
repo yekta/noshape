@@ -14,12 +14,12 @@ use std::time::{Duration, Instant};
 /// Whole run limit: past it the recording so far is written and the app exits with status 3.
 const WATCHDOG: Duration = Duration::from_secs(180);
 
-/// The watchdog past the scenario's own waits and 2 s a step (live's ue470 takes wait 132-155 s between ~300 steps,
-/// each ~0.8 s past its wait in a debug build).
+/// The watchdog past the scenario's own waits and 3 s a step (a debug build's step takes ~0.8 s past its wait, more on
+/// a busy host: hm1221-userflow3's 481 steps ran 1,165-1,230 s on vibe2).
 fn watchdog(scenario: &Value) -> Duration {
     let steps = scenario["steps"].as_array().map_or(&[][..], |s| s.as_slice());
     let waits: u64 = steps.iter().filter_map(|x| x["ms"].as_u64()).sum();
-    WATCHDOG + Duration::from_millis(waits + 2000 * steps.len() as u64)
+    WATCHDOG + Duration::from_millis(waits + 3000 * steps.len() as u64)
 }
 
 pub fn enabled() -> bool {
