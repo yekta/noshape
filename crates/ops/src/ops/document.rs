@@ -41,8 +41,8 @@ pub fn ops() -> Vec<Op> {
             group: "document",
             verb: "update_references",
             summary: "References to other documents' versions with a newer version (the Reference manager's Update to latest), and updating them",
-            description: "Lists the Derived features and inserted Variable Studios that use an older version of another document than its newest one (`outdated`: what, its version, the newest). With `apply`, points them all at their newest version in one edit, as the Reference manager's Update all.",
-            fields: vec![doc_field(), opt("apply", json!({ "type": "boolean", "default": false }), "Update them all.")],
+            description: "Lists the Derived features and inserted Variable Studios that use an older version of another document than its newest one (`outdated`: what, its version, the newest). With `apply`, points them all at their newest version in one edit, as the Reference manager's Update all. `linked` lists every document referred to with its version and the ones it offers (Selective update); `documents` moves only those, each to its `version` or the newest.",
+            fields: vec![doc_field(), opt("apply", json!({ "type": "boolean", "default": false }), "Update them all."), opt("documents", json!({ "type": "array", "items": { "type": "object", "properties": { "document": { "type": "string" }, "version": { "type": "string" } }, "required": ["document"] } }), "Selective update: only these documents (by name), each to a version of its Version graph (default: the newest).")],
             mutates: true,
             destructive: false,
             run: update_references,
@@ -640,12 +640,38 @@ fn update_references(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     use crate::workspace_update as wu;
     let od = ctx.doc(a.opt_str("doc")?)?;
     let list = wu::outdated(od.doc());
+    let linked: Vec<wu::LinkedDocument> = wu::linked_documents(wu::links(od.doc())).into_iter().chain(wu::library_documents(od.doc())).collect();
+    if let Some(picks) = a.opt_array("documents")? {
+        let mut moves = Vec::new();
+        for p in picks {
+            let name = p["document"].as_str().ok_or_else(|| OpError::param("documents", "name each document"))?;
+            let of: Vec<&wu::LinkedDocument> = linked.iter().filter(|d| d.name == name).collect();
+            if of.is_empty() {
+                return Err(OpError::param("documents", &format!("no linked document {name:?}")));
+            }
+            for d in of {
+                let pick = match p["version"].as_str() {
+                    None => d.default_pick(),
+                    Some(v) => d.version_names().iter().position(|n| n == v).ok_or_else(|| OpError::param("documents", &format!("{name} has no version {v:?} ({})", d.version_names().join(", "))))?,
+                };
+                if d.moves(pick) {
+                    moves.push((d, pick));
+                }
+            }
+        }
+        if !moves.is_empty() {
+            od.session.edit_document(wu::DESCRIPTION, |doc| moves.iter().for_each(|(d, pick)| d.update(*pick, doc)))?;
+        }
+        let rows: Vec<Value> = moves.iter().map(|(d, pick)| json!({ "document": d.name, "from": d.current, "to": d.version_names()[*pick] })).collect();
+        return Ok(json!({ "updated": rows }).into());
+    }
     let rows: Vec<Value> = list.iter().map(|o| json!({ "reference": o.label, "from": o.from, "to": o.to.label })).collect();
     if a.bool_or("apply", false)? && !list.is_empty() {
         od.session.edit_document(wu::DESCRIPTION, |d| list.iter().for_each(|o| wu::apply(o, d)))?;
         return Ok(json!({ "updated": rows }).into());
     }
-    let mut v = json!({ "outdated": rows });
+    let linked: Vec<Value> = linked.iter().map(|d| json!({ "document": d.name, "version": d.current, "versions": d.version_names(), "newer": d.newer.is_some() })).collect();
+    let mut v = json!({ "outdated": rows, "linked": linked });
     if list.is_empty() {
         v["note"] = json!("All references to other documents are up to date.");
     }

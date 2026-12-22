@@ -254,47 +254,6 @@ pub fn update_workspace(doc: Entity<DocModel>, cx: &mut App) {
     doc.update(cx, |_, cx| cx.emit(DocEvent::Info(noshape_ops::workspace_update::LATEST_MESSAGE.into())));
 }
 
-/// The Reference manager (a tab's "Newer versions of linked documents available" icon): references to other
-/// documents with newer versions, updated together (Update to latest).
-pub fn reference_manager(doc: Entity<DocModel>, window: &mut Window, cx: &mut App) {
-    let outdated = noshape_ops::workspace_update::outdated(&doc.read(cx).session.doc);
-    window.open_dialog(cx, move |dialog, _, cx| {
-        let pal = p();
-        let rows: Vec<AnyElement> = if outdated.is_empty() {
-            vec![os::info_box("All references to other documents are up to date.").into_any_element()]
-        } else {
-            let n = outdated.len();
-            std::iter::once(os::info_box(format!("Newer versions available for {n} {}", if n == 1 { "reference" } else { "references" })).into_any_element()).chain(
-            outdated
-                .iter()
-                .map(|o| {
-                    h_flex()
-                        .h(px(30.))
-                        .gap(px(8.))
-                        .text_size(px(14.))
-                        .child(div().flex_1().truncate().text_color(pal.text).child(o.label.clone()))
-                        .child(div().text_color(pal.text_muted).child(if o.from.is_empty() { format!("→ {}", o.to.label) } else { format!("{} → {}", o.from, o.to.label) }))
-                        .into_any_element()
-                }))
-                .collect()
-        };
-        let (doc, list) = (doc.clone(), outdated.clone());
-        let can = !list.is_empty();
-        os::modal(dialog, "Reference manager", 560.)
-            .child(os::modal_body().children(rows))
-            .footer(
-                os::modal_footer()
-                    .when(can, |f| f.child(os::modal_ok(os::primary_button("ok", "Update all"))))
-                    .child(os::modal_cancel(os::cancel_button("cancel", if can { "Cancel" } else { "Close" }, cx))),
-            )
-            .on_ok(move |_, _, cx| {
-                let list = list.clone();
-                doc.update(cx, |d, cx| d.edit_document(noshape_ops::workspace_update::DESCRIPTION, cx, |document| list.iter().for_each(|o| noshape_ops::workspace_update::apply(o, document))));
-                true
-            })
-    });
-}
-
 /// Onshape's "Workspace units" panel (live, document/40): a 338 px
 /// feature-dialog-style panel (title, green ✓, red ✕) with collapsible
 /// Length / Angle / Mechanical groups; each quantity has a default unit and

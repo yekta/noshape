@@ -445,19 +445,21 @@ Examples:
 
 References to other documents' versions with a newer version (the Reference manager's Update to latest), and updating them (edits the document (one undoable history entry)).
 
-Lists the Derived features and inserted Variable Studios that use an older version of another document than its newest one (`outdated`: what, its version, the newest). With `apply`, points them all at their newest version in one edit, as the Reference manager's Update all.
+Lists the Derived features and inserted Variable Studios that use an older version of another document than its newest one (`outdated`: what, its version, the newest). With `apply`, points them all at their newest version in one edit, as the Reference manager's Update all. `linked` lists every document referred to with its version and the ones it offers (Selective update); `documents` moves only those, each to its `version` or the newest.
 
 Examples:
 
 ```json
 {}
 {"apply": true}
+{"documents": [{"document": "Library", "version": "V1"}]}
 ```
 
 | field | type | | description |
 |---|---|---|---|
 | `doc` | string |  | Path of the .noshape document. Default: the current document (the last one created or opened). |
 | `apply` | boolean |  | Update them all. |
+| `documents` | array of object |  | Selective update: only these documents (by name), each to a version of its Version graph (default: the newest). |
 
 #### document_open
 

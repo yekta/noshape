@@ -97,6 +97,7 @@ pub struct Workspace {
     shortcut_sheet: Option<(Entity<noshape_app_core::shortcut_sheet::ShortcutSheet>, Subscription)>,
     /// ☰ › Workspace units… panel.
     units_panel: Option<(Entity<crate::doc_dialogs::WorkspaceUnits>, Subscription)>,
+    pub(crate) reference_manager: Option<(Entity<crate::ref_manager::ReferenceManager>, Subscription)>,
     /// The tab-bar folder being shown (None: all tabs at the root).
     open_folder: Option<TabId>,
     /// Onshape's "FeatureScript notices" panel, under the tab bar.
@@ -177,7 +178,7 @@ impl Workspace {
         let thumbnailer = cx.new(|cx| crate::start_thumbnail::Thumbnailer::new(doc.clone(), gpu.clone(), cx));
         let tab_thumbs = cx.new(|_| crate::tab_thumbs::TabThumbs::new(doc.clone()));
         noshape_render::perf::milestone("workspace: thumbnailers");
-        let mut this = Self { behind: Default::default(), behind_refs: Vec::new(), behind_task: None, fs_errors: None, fs_errors_task: None, tab_thumbs, tab_scroll: ScrollHandle::new(), reveal_active_tab: true, navbar_hovered: false, cursor_sync: Default::default(), doc, gpu, active, views: HashMap::new(), focus: cx.focus_handle(), slices: None, logo_focus: cx.focus_handle().tab_stop(true), notices_focus: cx.focus_handle().tab_stop(true), chrome_focus: [cx.focus_handle(), cx.focus_handle()], history: None, release_drafts: None, recent: Vec::new(), switcher: None, tab_manager: None, doc_panel: None, renaming_tab: None, renaming_doc: None, tab_gap: None, shortcut_sheet: None, units_panel: None, open_folder: None, fs_notices: None, notifications_open: false, fs_search: None, create_drawing: None, _thumbnailer: thumbnailer, toast: None, tabs_workspace: None, toasts: Default::default(), _subs: subs };
+        let mut this = Self { behind: Default::default(), behind_refs: Vec::new(), behind_task: None, fs_errors: None, fs_errors_task: None, tab_thumbs, tab_scroll: ScrollHandle::new(), reveal_active_tab: true, navbar_hovered: false, cursor_sync: Default::default(), doc, gpu, active, views: HashMap::new(), focus: cx.focus_handle(), slices: None, logo_focus: cx.focus_handle().tab_stop(true), notices_focus: cx.focus_handle().tab_stop(true), chrome_focus: [cx.focus_handle(), cx.focus_handle()], history: None, release_drafts: None, recent: Vec::new(), switcher: None, tab_manager: None, doc_panel: None, renaming_tab: None, renaming_doc: None, tab_gap: None, shortcut_sheet: None, units_panel: None, reference_manager: None, open_folder: None, fs_notices: None, notifications_open: false, fs_search: None, create_drawing: None, _thumbnailer: thumbnailer, toast: None, tabs_workspace: None, toasts: Default::default(), _subs: subs };
         this._subs.push(focus_lost);
         // Another document may have a new version when the window comes back.
         this._subs.push(cx.observe_window_activation(window, |this: &mut Self, window, cx| {
@@ -601,6 +602,8 @@ impl Workspace {
             Some("Versions and history")
         } else if self.units_panel.is_some() {
             Some("Workspace units")
+        } else if self.reference_manager.is_some() {
+            Some("Reference manager")
         } else if self.release_drafts.is_some() {
             Some("Release drafts")
         } else {
@@ -1337,7 +1340,36 @@ impl Workspace {
             cx.notify();
         });
         self.units_panel = Some((panel, sub));
+        self.reference_manager = None;
         cx.notify();
+    }
+
+    /// A feature's Update linked document… and a tab's out-of-date icon: the document's Reference manager.
+    pub(crate) fn open_reference_manager(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(studio) = self.active_studio() {
+            studio.update(cx, |s, cx| s.accept_open_dialog(window, cx));
+        }
+        let doc = self.doc.clone();
+        let panel = cx.new(|cx| crate::ref_manager::ReferenceManager::new(doc, cx));
+        let sub = cx.subscribe(&panel, |this: &mut Self, _, _: &crate::ref_manager::CloseReferenceManager, cx| {
+            this.reference_manager = None;
+            cx.notify();
+        });
+        self.reference_manager = Some((panel, sub));
+        self.units_panel = None;
+        cx.notify();
+    }
+
+    /// A tab's out-of-date icon: an Assembly with newer versions of its instances opens its own manager, any other tab
+    /// the document's.
+    fn open_tab_references(&mut self, tab: TabId, window: &mut Window, cx: &mut Context<Self>) {
+        self.activate(tab, window, cx);
+        if let Some(TabView::Assembly(v)) = self.views.get(&tab)
+            && v.update(cx, |v, cx| v.open_newer_references(cx))
+        {
+            return;
+        }
+        self.open_reference_manager(window, cx);
     }
 
     pub(crate) fn active_studio(&self) -> Option<Entity<PartStudioView>> {
@@ -1892,7 +1924,7 @@ impl Workspace {
                         // A linked document's newer version: a click opens the Reference manager (Update to latest),
                         // as live's out-of-date icons do (a drawing's own is its Change to version…).
                         // (A drawing's does nothing on a click: its Sheets panel row opens its Reference manager, live 2303.)
-                        let (doc, linked) = (self.doc.clone(), self.behind.contains(&id) && kind != "drawing");
+                        let linked = self.behind.contains(&id) && kind != "drawing";
                         d.child(
                             div()
                                 .id(SharedString::from(format!("tab-behind-{id}")))
@@ -1901,10 +1933,10 @@ impl Workspace {
                                 .tooltip(crate::ui::tooltip("Newer versions of linked documents available"))
                                 .map(|d| noshape_app_core::ui_script::mark(d, || "button:Newer versions of linked documents available".into()))
                                 .when(linked, |d| {
-                                    d.on_click(move |_, window, cx| {
+                                    d.on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                                         cx.stop_propagation();
-                                        crate::doc_dialogs::reference_manager(doc.clone(), window, cx);
-                                    })
+                                        this.open_tab_references(id, window, cx);
+                                    }))
                                 })
                                 .child(crate::assets::icon("inserted-version-update", 16., cx)),
                         )
@@ -2556,6 +2588,14 @@ impl Render for Workspace {
             .text_color(pal.text)
             .key_context("Workspace")
             .track_focus(&self.focus)
+            // Escape closes the Reference manager (live hm1222-framemenu2), a menu over it first.
+            .capture_action(cx.listener(|this, _: &noshape_app_core::actions::Cancel, _, cx| {
+                if this.reference_manager.is_some() && !crate::os_menu::is_open(cx) {
+                    this.reference_manager = None;
+                    cx.stop_propagation();
+                    cx.notify();
+                }
+            }))
             .capture_any_mouse_down(cx.listener(|this, _: &MouseDownEvent, _, cx| {
                 let now = cx.background_executor().now();
                 this.doc.update(cx, |d, _| d.note_input(now));
@@ -2671,7 +2711,8 @@ impl Render for Workspace {
                                 }))
                                 .children(self.render_toast(cx))
                                 // Onshape: at the feature dialog's place (below the toolbar, right of the list).
-                                .children(self.units_panel.as_ref().map(|(p, _)| div().absolute().top(px(39.)).left(px(self.active.map_or(crate::ui::LEFT_PANEL_W, crate::ui::left_panel_w))).child(p.clone()))),
+                                .children(self.units_panel.as_ref().map(|(p, _)| div().absolute().top(px(39.)).left(px(self.active.map_or(crate::ui::LEFT_PANEL_W, crate::ui::left_panel_w))).child(p.clone())))
+                                .children(self.reference_manager.as_ref().map(|(p, _)| div().absolute().top(px(39.)).left(px(self.active.map_or(crate::ui::LEFT_PANEL_W, crate::ui::left_panel_w))).child(p.clone()))),
                         )
                         .child(
                             div()

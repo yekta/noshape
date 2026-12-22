@@ -2616,6 +2616,17 @@ fn update_references_moves_references_to_newer_versions() {
     let v = call(&mut ctx, "variable_list", json!({ "doc": user.to_str().unwrap() }));
     assert_eq!(v["studio_tables"][0]["version"], "V2", "{v}");
     assert!(v["visible_at_end"]["#w"].as_str().is_some_and(|w| w.starts_with("20")), "{v}");
+    // Selective update: back to V1; a version it doesn't have is refused.
+    let doc = user.to_str().unwrap();
+    let l = call(&mut ctx, "document_update_references", json!({ "doc": doc }));
+    let (name, linked) = (l["linked"][0]["document"].clone(), &l["linked"][0]);
+    assert_eq!((&linked["version"], &linked["versions"], &linked["newer"]), (&json!("V2"), &json!(["Main", "V2", "V1", "Start"]), &json!(false)), "{l}");
+    let e = try_call(&mut ctx, "document_update_references", json!({ "doc": doc, "documents": [{ "document": name, "version": "V9" }] })).unwrap_err();
+    assert!(e.param.as_deref() == Some("documents") && e.message.contains("V9"), "{e:?}");
+    let u = call(&mut ctx, "document_update_references", json!({ "doc": doc, "documents": [{ "document": name, "version": "V1" }] }));
+    assert_eq!(u["updated"], json!([{ "document": name, "from": "V2", "to": "V1" }]), "{u}");
+    let v = call(&mut ctx, "variable_list", json!({ "doc": doc }));
+    assert_eq!(v["studio_tables"][0]["version"], "V1", "{v}");
 }
 
 /// The sheet metal table through the API: rows as the panel lists them, a
