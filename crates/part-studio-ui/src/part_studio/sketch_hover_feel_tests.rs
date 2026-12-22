@@ -255,6 +255,48 @@ fn a_fillets_enter_lights_nothing_until_the_pointer_moves(cx: &mut TestAppContex
     assert!(lit(cx), "a move lights the corner's point again");
 }
 
+/// Live2 hm1219-sktools* and hm1221-userflow4 s470-s478: a tool's click that changes the sketch leaves nothing lit under
+/// the still pointer, nor does the Escape after it; a move lights what is there.
+#[gpui::test]
+fn a_tools_click_that_edits_lights_nothing_until_the_pointer_moves(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let horizontal = Tool::Constraint(crate::sketch_mode::ConstraintTool::Horizontal);
+    type Case<'a> = (&'a str, Tool, &'a [(f64, f64)]);
+    let cases: [Case; 3] = [("split", Tool::Split, &[(430., 301.)]), ("horizontal", horizontal, &[(430., 301.)]), ("slot", Tool::Slot, &[(430., 301.), (460., 302.)])];
+    let mut seen = vec![];
+    for (name, tool, clicks) in cases {
+        let (window, view) = sketch_with(cx, &format!("edit-unlit-{name}"), Tool::Line);
+        for at in [(400., 300.), (500., 303.)] {
+            click(cx, window, &view, at);
+        }
+        keys(cx, window, &["escape", "escape"]);
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(tool, w, cx))).unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        let pointer = Pointer::new(cx, window, &view);
+        let lit = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().hover.is_some());
+        let drawn = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).sketch_data(cx).map(|d| format!("{:?}", d.sketch)));
+        let first = DVec2::new(clicks[0].0, clicks[0].1);
+        pointer.move_to(cx, &view, first);
+        let (before, was) = (lit(cx), drawn(cx));
+        let mut at = first;
+        for c in clicks {
+            at = DVec2::new(c.0, c.1);
+            pointer.move_to(cx, &view, at);
+            pointer.click(cx, &view, at);
+        }
+        pointer.settle(cx, &view);
+        let (changed, after) = (drawn(cx) != was, lit(cx));
+        keys(cx, window, &["escape"]);
+        pointer.settle(cx, &view);
+        let escaped = lit(cx);
+        pointer.move_to(cx, &view, at + DVec2::new(1., 0.));
+        seen.push((name, before, changed, after, escaped, lit(cx)));
+    }
+    let want = ["split", "horizontal", "slot"].map(|n| (n, true, true, false, false, true));
+    assert_eq!(seen, want, "(tool, lit before, sketch changed, lit after the click, after Escape, after a move)");
+}
+
 /// Live2 hover-p0 (ours-1118, qa FEEL-SKETCH-REACH-OUTSIDE) and live "feel (3D) retaken 11-18": outside sketch mode a
 /// shown sketch's line lights within 6.75 px of the pointer pixel's centre (live arc-reach-1203; 8: not) and stays lit
 /// to 10 px on the way out (12: not), and a point in a vertex's square, drawn as a disc.

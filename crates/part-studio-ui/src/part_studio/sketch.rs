@@ -2264,9 +2264,8 @@ impl PartStudioView {
             ViewportEvent::PointerMove { position, modifiers } => {
                 let step = self.ui.pointer_last.map_or(DVec2::ZERO, |(last, step)| if position.distance(last) > 0.0 { *position - last } else { step });
                 self.ui.pointer_last = Some((*position, step));
-                // With no drawing tool, Mirror, Extend, Fillet or Chamfer left (Esc ended it) a move in place lights it again too (live2 cm1216-sk-point
-                // s20: after the Point tool and Esc a 0 px move hovers the new point).
-                let tool_left = self.sketch.as_ref().is_some_and(|ed| !ed.tool.draws() && !matches!(ed.tool, Tool::Mirror | Tool::Extend | Tool::Fillet | Tool::Chamfer));
+                // With no tool that edits left (Esc ended it) a move in place lights it again too (live2 cm1216-sk-point s20: after the Point tool and Esc a 0 px move hovers the new point).
+                let tool_left = self.sketch.as_ref().is_some_and(|ed| matches!(ed.tool, Tool::Select | Tool::Dimension));
                 let released = self.ui.sketch_hover_held_at.is_some_and(|h| h.distance(*position) > 0.5 || (tool_left && !self.ui.sketch_hover_held_by_esc));
                 if released {
                     (self.ui.sketch_hover_held_at, self.ui.sketch_hover_held_by_esc) = (None, false);
@@ -2637,16 +2636,14 @@ impl PartStudioView {
                 if let Some(ed) = self.sketch.as_ref().filter(|ed| ed.tool == Tool::Select && !ed.show_constraints) {
                     self.ui.tile_row_click = ed.hover.map(|e| (e, modifiers.shift));
                 }
-                let mirrors = self.sketch.as_ref().is_some_and(|ed| ed.tool == Tool::Mirror && ed.has_mirror_axis());
-                let draws = self.sketch.as_ref().is_some_and(|ed| ed.tool.draws());
-                let extends = self.sketch.as_ref().is_some_and(|ed| ed.tool == Tool::Extend && ed.extend_from.is_some());
+                let edits = self.sketch.as_ref().is_some_and(|ed| !matches!(ed.tool, Tool::Select | Tool::Dimension));
                 if let Some(out) = self.with_sketch(cx, |ed, data| ed.tool_down(data, p, hovered, shift, dbl)) {
                     // A click that commits a shape (not a Line chain's next point): the new curve under the still pointer
                     // drawn plain, no snap square (live sketch-tools-1123, qa SKT-POSTCOMMIT-HOVER: 3 point arc, tangent
                     // arc, ellipse).
-                    let committed = draws && out.changed && self.sketch.as_ref().is_some_and(|ed| !ed.mid_draw());
-                    // (The line just extended too: live2 hm1221-userflow4 s140, nothing lit.)
-                    if (mirrors || committed || extends) && out.changed {
+                    // Every other tool's click that changes the sketch too: live's preselection is empty after Trim, Split,
+                    // Extend, Offset, Slot, Mirror, Use, the patterns, Transform and the constraint tools (live2 hm1219-sktools*).
+                    if edits && out.changed && self.sketch.as_ref().is_some_and(|ed| !ed.mid_draw()) {
                         self.hold_sketch_hover(*position);
                         self.ui.sketch_hover_held_by_esc = false;
                     }
