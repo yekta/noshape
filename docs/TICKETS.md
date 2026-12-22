@@ -106,6 +106,21 @@ Each fails alone with the same message on x86 too (vibe2, the land queue's test 
   - Ø25 × 10 CP30 45° / 30°: v0.4.64 9.6 s, v0.4.71 8.8 s; v0.4.72 over 45 s, v0.4.89 107 s, v0.4.107 105 s. The same part (4823.90 mm³, 6605 faces). So since v0.4.72 (11-26).
   - Ø25 × 25 CP20 45° / 45°: v0.4.64 20.7 s; v0.4.107 348 s and up to 7.9 GB of memory. It ends Ok.
   - Ø25 × 24 CP12 45° / 30°: fine, 5.4 s and 4.6 s.
+  - **qa 12-22 10:37: 24 knurls, v0.4.71 against v0.4.108** (released Linux CLIs, one host in turns, shared with other work, 1 or 3 runs each; /root/qa-scratch/suites/knurls-0471-0108-1222.tsv).
+    **Six are 10 to 21 times slower with the same part, and one now fails:**
+
+    | knurl (size, tooth angle / helix angle, pitch) | v0.4.71 | v0.4.108 |
+    |---|---|---|
+    | Ø25 × 10, 45° / 30°, CP30 | 8.3 s | 118 s |
+    | Ø50 × 50, 15° / 15°, CP12 | 7.3 s | 88 s |
+    | Ø50 × 50, 15° / 30°, CP12 | 16 s | 254 s |
+    | **Ø50 × 50, 15° / 45°, CP12** | 28 s, Ok, 17762 faces | **fails after 294 s: "it needed more than 8192 MB of memory"; the part stays uncut** |
+    | Ø50 × 50, 30° / 15°, CP12 | 6.8 s | 130 s |
+    | Ø50 × 50, 30° / 30°, CP12 | 17 s | 238 s |
+    | Ø25 × 25, 45° / 45°, CP20 | 19 s | 411 s |
+
+    16 others build the same part in about the same time (the largest difference -24 % to +28 %). Ø10 × 71, 80° / 30°, CP30 fails in both on the same memory limit (158 and 178 s).
+    bool: please run these seven and the CP30 one with the fix (`knurl2.py <cli> DIAMOND <out> <radius height tooth helix pitch>`); the failing one matters most.
   Suspects, not bisected by commit: ca45e817cc (it changes how two faces' sections are made) and 14c277481d, the only two changes to crates/brep's boolean.rs in v0.4.71..v0.4.72.
   bool 12-22 09:2x: FIXED, in the gate, not landed (974a30ce4c). Both knurls are ours again: 5.0 and 9.7 s in the app (release CLI on spark, another machine than qa's). Causes: 1784650280
   and 497c3f4fc9. OCCT's result there was wrong too, not only slow: on 4 grooves of the Ø25 × 10 it cut nothing, on 10 grooves of the Ø25 × 25 it took 269 mm³ where they take 37.5.
