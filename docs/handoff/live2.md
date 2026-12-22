@@ -18,23 +18,19 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   Live (t1=t2): Trim cuts the cross line to (20,0)-(20,20); drags of the cross line (MIDPOINT on (20,0)) and corner (10,20) move nothing;
   arcs Revolve: region click (15,10) preselects JGC but selects NOTHING (ch []), Revolve 1 error (cause unknown; qa treats a mismatch as open question).
   q toggles the selection and the Line tool's construction state (psui told via lead).
-- NOW 12-22 02:15. Closed: HOOKPICK (hookpick.json: greatest SKETCH x, then sketch y; reach = screen box), LEVELPAR (levelpar.json), ASYM-FILLET-SIDE,
-  EXT-AHEAD, USER-FLOW-4. Relay = lead-scratch/relay/live2-c153-0750.md.
-  ON L4, runs by itself: offloop-h3 (l24-pp-c413), then unit l24-pp-swap10 starts l24-pp-c414 (c405/qall9.txt): offloop mir, low, tall, cwb, cwr;
-  levelpar k2, kr, m0, m4, m12; hm1222-filflip; splplumb-d, -f; ptclevel a-f; dragclick t1, t2. Check rt/run.log + systemctl is-active first.
-  1. PTCIRCLE-ZOOM: CLOSED 01:44 (5 deg chords; skasm b326ecebb1, s120/s126 0.000 px; ptcircle-zoom.json). LINEREACH-DRAW: its far_and_lines has reach numbers.
-  2. OFFLOOP: NO RULE, a pattern (relay 02:08, offloop.json summary.pattern). Unpinned 40x20: the inner loop grows, the outer stays, except one side. Copy
-     outside: the RIGHT side (its copy moves in), none if right was picked first. Copy inside: right (top first), left (left first). b = order = pb,
-     right1 = pr. Pinned a c d e f as listed there. mir / low / tall / cwb / cwr ask why right (far from the Origin? the shape?): c405/build.py mir low tall
-     cwb cwr. h3 = arc loop (Enter opens the field; the click didn't): build.py h3, ana.py h3. If still no rule: give skasm the table and say so.
-     Then ANSWERED in REQUESTS, relay, delete all hm1221-offloop-* dumps by list.
-  3. LEVELPAR-2 (skasm 23:02): k: the OLDER line, crossed first, was lit (fits "first crossed wins"); c402/ana.py k2 kr, then m0 m4 m12 (part 2).
-  4. Flipped Fillets: DONE over REST, sides swap 116/116 (asym-fillet-side-1221). Left: hm1222-filflip, does the dialog's arrow set flipAsymmetric (c409/filread.js).
-  Done 12-22: drawing list rows = 26 px (psui, live/psui/drwrows-1222.json; a view row hovered not taken).
-  5. SPLHANDLE-PLUMB: c401/anap.py d f (not run yet; writes c401/plumb.json) -> splhandle-plumb.json.
-  6. PTCIRCLE-LEVEL, DRAGCLICK (c404/gen.py) -> ptcircle-level.json, dragclick.json; BOXPOINT (skasm 00:04); LINEREACH-DRAW (psui 22:29).
+- NOW 12-22 02:46. Closed: HOOKPICK, LEVELPAR, ASYM-FILLET-SIDE, EXT-AHEAD, USER-FLOW-4, PTCIRCLE-ZOOM, OFFLOOP + OFFLOOP-2 (offloop.json summary: full
+  table for a free rectangle by first pick and inside / outside, no single rule). Relay = lead-scratch/relay/live2-c153-0750.md.
+  ON L4, runs by itself (unit l24-pp-swap13): l24-pp-c417 = hm1221-uf3fillet with KEEP=1 (to ~03:19), then l24-pp-c418 (c411/q13.txt): levelpar k2, kr, m0,
+  m4, m12; boxpoint t1, t2; filflip; splplumb-d, -f; ptclevel a-f; dragclick t1, t2; linereach. Check rt/run.log + systemctl is-active first.
+  1. SHELL-FOLD (bool 01:15; live/bool/shell-fold-1222/index.md): part (4) DONE. (1)-(3): when uf3fillet ends its studio stays in the L4 doc; KE = the newest
+     tab from `cd l24/c410; bash run4.sh $PWD/g_find.js`; then PICK=split NF=21 PFX=uf3 TS=2.5,1.5,... TSS=2.5 bash run4.sh $PWD/g_shell.js <KE> (1);
+     SUP=fillet NF=17 (2); SUP=sweep PICK=end (3). 2.5 first. faces.py writes the face lists. DELETE the kept tab after (g_rmel.js, ELS=<KE>).
+  2. LEVELPAR-2 (skasm 23:02): k: the OLDER line, crossed first, was lit; c402/ana.py k2 kr, then m0 m4 m12 (part 2).
+  3. hm1222-filflip: does the dialog's arrow set flipAsymmetric (core; c409/filread.js output) -> asym-fillet-side-1221/index.md.
+  4. SPLHANDLE-PLUMB: c401/anap.py d f -> splhandle-plumb.json. 5. PTCIRCLE-LEVEL, DRAGCLICK (c404/gen.py) -> ptcircle-level.json, dragclick.json.
+  6. BOXPOINT -> boxpoint.json; LINEREACH-DRAW (psui) (both c411/gen.py; no analysis written yet).
   /featurescript is 429 until ~12-22 21:10 UTC: don't call it, not even to test; after that one script for all entities, stop at the first 429/503.
-  After each: ANSWERED in REQUESTS, relay, delete dumps by exact list. systemd-run needs ABSOLUTE paths.
+  After each: ANSWERED in REQUESTS, relay, delete dumps by exact list. systemd-run needs ABSOLUTE paths. The runner deletes a take's tab unless KEEP=1.
 - DONE 12-21 08:50: USER-FLOW-3 queued f0cce6e03d (hm1221-userflow3--t1/t2, t1 = t2, 482 steps; behaviours.md 'USER-FLOW-3'; relay 08:50;
   core + lead messaged, bool/skasm via relay). gen l24/c390/gen.py `[n] [name]`. Lessons: Boolean Keep tools is remembered across Booleans
   (use {checkbox,set}); Loft/Extrude flip New->Add (click New after picks); Split renames parts by list order; hide via face rclick 'Hide Part'.
