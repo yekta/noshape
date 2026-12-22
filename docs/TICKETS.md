@@ -133,12 +133,14 @@ Each fails alone with the same message on x86 too (vibe2, the land queue's test 
   qa's runs of 12-08, 12-10 and 12-22, so not new).
 - [ ] P2 **T2-GPF-SHELL3-VOLUME (bool)** OURS, against our own older result (v0.4.91's), not live. kernel `shell::cli_shell_gpf_shell3_on_the_merged_cylinder`: valid, 53628.5536 mm³ for the
   pinned 53629.125. In the app Shell 3 is Ok in v0.4.107. bool: try it with core's 064c345cc2 (exact volumes) first; the pin stays until then.
-- [ ] P2 **T2-FUSE-TWO-CASES-INVALID (bool)** (lead 12-22) OURS declines and the result used instead is invalid; both cases were valid when recorded. kernel `bool_replay::bool_corpus_replay`:
+- [x] P2 **T2-FUSE-TWO-CASES-INVALID (bool)** (lead 12-22) OURS declines and the result used instead is invalid; both cases were valid when recorded. kernel `bool_replay::bool_corpus_replay`:
   3eb0efc59f048742 (Fuse, 10 tools, declined "an invalid result", then OCCT) and 767df9552e31cb86 (Fuse, 101 tools, declined "two edges leave a vertex in one direction", then occt_tree).
   bool: the declines are the same on x86 (vibe2) and spark. Not known: since when, and whether any real document shows it.
   qa 12-22 07:18, the two alone on spark: both invalid again, same declines; 767df9552e31cb86's volume is 13.42990 against the recorded 13.43000 (1e-6 m3), and it was `direct_slab_union` when recorded.
   bool 12-22 09:2x: no fault of the Booleans found. 3eb0efc5: one recorded tool is invalid when read back (9e-18 m past a vertex's tolerance, the text format's rounding). 767df955: Shell's
   own Boolean, which the test replayed another way; as recorded it is valid with the recorded counts, its volume 13430.643 mm³ for 13430.002 (not explained). The test's fix lands after the knurls.
+  bool 12-22: neither is a wrong part. 3eb0efc59f048742's tool 6 is itself invalid when read back (BREP text's 15 digits); 767df9552e31cb86 is Shell's own one Boolean, which the replay ran as op_boolean's tree. The replay now runs such cases as recorded: both invalid results gone.
+  Unexplained: 767d's volume is 13430.643 mm³ for the recorded 13430.002 (0.64 mm³, 5e-5), so it still counts as a recording that differs (T2-BOOL-CORPUS-RECORDINGS).
 - [ ] P3 **T2-BOOL-CORPUS-RECORDINGS (bool)** OURS against old recordings (mostly OCCT's), not live. The same test on spark: 273 of 1838 cases differ, 251 of them in
   face history only; 22 in geometry, two of those invalid (the row above). The rest needs new recordings before the test says anything. Its full run was on spark only.
 - [ ] P3 **T2-SCREW-THREAD-OCCT-REFERENCE (bool)** the REFERENCE fails, ours is right (qa's first report, a P1 "inside out", was wrong). kernel

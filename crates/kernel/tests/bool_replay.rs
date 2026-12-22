@@ -37,7 +37,10 @@ fn replay(dir: &Path, only_faces_below: Option<usize>) -> (usize, Vec<String>, S
         }
         n += 1;
         let t = std::time::Instant::now();
+        // (A Shell's own Boolean of its slabs, one of them all: not op_boolean's tree of fuses.)
+        set_boolean_no_tree(c.path.starts_with("direct"));
         let r = boolean(c.op, &c.objects, &c.tools, &c.opts);
+        set_boolean_no_tree(false);
         let ms = t.elapsed().as_secs_f64() * 1e3;
         let path = last_boolean_path();
         // (Where OCCT built it: why noshape's Boolean declined.)
@@ -50,6 +53,9 @@ fn replay(dir: &Path, only_faces_below: Option<usize>) -> (usize, Vec<String>, S
                 let d = Summary::of(&r).differences(&c.summary);
                 if !d.is_empty() && unstable.contains(name) {
                     report += &format!("{name}: differs (listed unstable): {}\n", d.join(", "));
+                } else if d == ["valid false (was true)"] && !c.objects.iter().chain(&c.tools).all(|x| x.is_valid()) {
+                    // (BREP text's 15 digits: a vertex 1e-17 m past its tolerance.)
+                    report += &format!("{name}: invalid as its inputs are when read back\n");
                 } else if !d.is_empty() {
                     bad.push(format!("{name} ({:?}, {} tools, path {path}, was {}): {}", c.op, c.tools.len(), c.path, d.join(", ")));
                 }
