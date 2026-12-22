@@ -1302,7 +1302,10 @@ pub fn tree_row(id: impl Into<ElementId>, selected: bool) -> Stateful<Div> {
     let pal = p();
     h_flex()
         .id(id)
-        .h(px(ROW_H))
+        // Live: rows 26 px apart, a selected or hovered one filled 24 px high (live2 hm1221-userflow4 s16; 577 of its
+        // earlier shots, features, parts and instances alike).
+        .h(px(ROW_H - 2.))
+        .my(px(1.))
         .flex_none()
         .pl(px(5.))
         .pr(px(3.))

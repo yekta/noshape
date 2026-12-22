@@ -4251,6 +4251,15 @@ fn a_circles_rim_lights_and_selects_the_circle_not_its_centre_beyond_reach(cx: &
 }
 
 
+/// Live: an empty sketch has no badge (behaviours 8682).
+#[gpui::test]
+fn a_new_empty_sketch_has_no_badge(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "open-empty", Tool::Line);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert!(gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("underdefined-badge").is_none(), "no badge before the first line");
+    assert_eq!(feedback::row_tooltip(cx, window, "new").as_deref(), Some("Sketch 1"));
+}
+
 /// User 11-12 (hat15b, 6th report): an open sketch that is under defined shows the feature list's under-defined
 /// badge on its row, as once it is closed.
 #[gpui::test]
@@ -4266,6 +4275,9 @@ fn an_open_under_defined_sketch_has_the_rows_badge(cx: &mut TestAppContext) {
         v.display.feature_state(id).map(|s| (s.status, s.underdefined))
     });
     assert_eq!(under(cx), Some((noshape_model::display::FeatureStatus::Ok, true)), "the open sketch's state");
+    // The new sketch's row as drawn (live2 hm1221-userflow4 s16: the badge from the first line on).
+    assert!(gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("underdefined-badge").is_some(), "the badge on the new sketch's row");
+    assert_eq!(feedback::row_tooltip(cx, window, "new").as_deref(), Some("Sketch 1 is not fully defined"));
     // Its line's end dragged (the user's flow): still under defined, open and once closed.
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Select, w, cx))).unwrap();
     draw(cx, window);

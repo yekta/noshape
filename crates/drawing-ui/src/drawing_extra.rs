@@ -786,7 +786,7 @@ impl DrawingEditor {
                 .pl(px(indent))
                 // Live (dx 2442 (7)): the reference's cell is 25 px, the next row 26 px down.
                 .h(px(25.))
-                .mb(px(1.))
+                .mt_0()
                 .text_color(rgb(0x666666))
                 .child(crate::ui::caret(true))
                 .child(sheets_icon("part", cx))

@@ -5389,7 +5389,7 @@ impl PartStudioView {
             rows.push(
                 crate::ui::tree_row("dg-folder", false)
                     .mr(px(5.))
-                    .when(related, |d| d.bg(pal.row_related))
+                    .when(related, |d| related_line(d.bg(pal.row_related)))
                     .child(crate::ui::caret(open))
                     .child("Default geometry")
                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -6091,8 +6091,6 @@ impl PartStudioView {
         // A hidden part's adds "(Hidden)", as a feature row's (live2 ev1214-session-feature-list-parts s24: "Part 2 (Hidden)").
         let tip = if hidden { format!("{tip} (Hidden)") } else { tip };
         crate::ui::with_list_row_tooltip(crate::ui::tree_row(SharedString::from(format!("part-{}", b.id)), selected || renaming), tip)
-            .h(px(24.))
-            .my(px(1.))
             .debug_selector({
                 let name = b.name.clone();
                 move || format!("part-band:{name}")
@@ -6101,7 +6099,7 @@ impl PartStudioView {
             .mr(crate::ui::LIST_ROW_INSET)
             .group("part-row")
             // Live `related-highlight`: #ECF0F4 with a 1 px #90CEF1 line under it.
-            .when(related, |d| d.bg(pal.row_related).border_b_1().border_color(gpui_kit::rgb(0x90cef1)))
+            .when(related, |d| related_line(d.bg(pal.row_related)))
             .when(renaming, |d| d.bg(gpui_kit::rgb(0xffffff)))
             .when(hidden, |d| d.text_color(pal.text_faint))
             .child(crate::ui::tree_icon(part_icon, hidden, cx))
@@ -6889,7 +6887,7 @@ impl PartStudioView {
         let row = crate::ui::tree_row(SharedString::from(format!("folder-{id}")), selected)
             .mr(px(5.))
             // Live `related-highlight`: #ECF0F4 with a 1 px #90CEF1 line under it.
-            .when(fresh, |d| d.bg(p().row_related).border_b_1().border_color(gpui_kit::rgb(0x90cef1)))
+            .when(fresh, |d| related_line(d.bg(p().row_related)))
             .child(
                 div()
                     .id(SharedString::from(format!("folder-chev-{id}")))
@@ -7252,21 +7250,25 @@ impl PartStudioView {
         let type_name = self.edit.as_ref().map(|e| e.dialog.read(cx).ty.name).unwrap_or_default();
         let head = if needs_type_tag(&name, type_name) { format!("{name} [{type_name}]") } else { name.clone() };
         let listed = name.clone();
+        // A new sketch's row has the badge and tooltip from its first free line on (live2 hm1221-userflow4 s16).
+        let underdefined = self.edit.as_ref().is_some_and(|e| self.display.feature_state(e.dialog.read(cx).feature.id).is_some_and(|s| s.underdefined));
         let row = crate::ui::tree_row("editing-placeholder", true)
             .debug_selector(|| "feature:new".into())
             .mr(px(5.))
             .bg(pal.accent_soft)
+            .when(self.edit.as_ref().is_some_and(|e| self.row_ctx.related.contains(&e.dialog.read(cx).feature.id)), related_line)
             .font_weight(FontWeight::SEMIBOLD)
             .when(self.edit_title_red(cx), |d| d.text_color(pal.text_invalid))
             // A custom feature's new row shows its initials box, red while it fails (live wf23 12 s3, 13 s10/11).
             .child(match self.edit.as_ref().filter(|e| noshape_model::custom::is_custom(&e.dialog.read(cx).feature.type_id)).map(|_| type_name) {
                 Some(t) => crate::ui::initials_row_icon(t, self.edit_invalid(cx), true).debug_selector(|| "feature-new-initials".into()).into_any_element(),
-                None => crate::ui::tree_icon(&icon, false, cx).into_any_element(),
+                None => div().relative().flex_none().child(crate::ui::tree_icon(&icon, false, cx)).when(underdefined, |d| d.child(underdefined_badge(cx))).into_any_element(),
             })
             .child(div().flex_1().truncate().child(crate::ui::user_text(name)));
         let row = crate::ui::with_lazy_side_tooltip(row, self.row_anchor(slot), move |cx| {
             match dialog.as_ref().and_then(|d| d.read(cx).title_status()) {
                 Some((FeatureStatus::Error | FeatureStatus::Warning, m)) => format!("{head} did not regenerate properly: {m}").into(),
+                _ if underdefined => format!("{head} is not fully defined").into(),
                 _ => head.clone().into(),
             }
         })
@@ -7570,6 +7572,7 @@ impl PartStudioView {
             // Onshape (part-studio/31, 92): rolled back and suppressed rows are italic.
             .when(rolled_back || suppressed, |d| d.italic())
             .when(related && !selected && !editing, |d| d.bg(pal.row_related))
+            .when(related, related_line)
             .when(editing, |d| d.font_weight(FontWeight::SEMIBOLD))
             // Live 10-27 (`pending-regen`): edited while regeneration is paused.
             .when(self.row_ctx.pending.contains(&f.id), |d| d.font_weight(FontWeight::BOLD).italic())
@@ -7610,7 +7613,7 @@ impl PartStudioView {
                     // badge on the icon's bottom right (live 2071, 2458 Refold),
                     // also on a failed feature that lost a selection (qa5 P1-18).
                     .when(warning_badge(status, self.missing_selections(f, state, cx), rolled_back), |d| d.child(div().absolute().left(px(9.)).top(px(8.)).child(crate::assets::icon("list-warning-overlay", 12., cx))))
-                    .when(underdefined, |d| d.child(div().absolute().left(px(9.5)).top(px(8.)).child(crate::assets::icon("list-underdefined-overlay", 12., cx)))),
+                    .when(underdefined, |d| d.child(underdefined_badge(cx))),
             )
             .child(match self.renaming.as_ref().filter(|(rid, _, _)| *rid == f.id) {
                 // Live (qa4 r5 s8 (5)): Esc cancels; Enter or a click elsewhere
@@ -10115,6 +10118,16 @@ mod listed_name_tests {
         assert_eq!(row("#h / 4"), "#w = 2.5 mm");
         assert_eq!(row("#nope * 2"), "#w = #nope * 2", "what doesn't evaluate shows as typed");
     }
+}
+
+/// Live's 1 px #90CEF1 line under a related row, also a selected one (live2 hm1221-userflow4 s137; all 485 in its shots).
+fn related_line(row: Stateful<Div>) -> Stateful<Div> {
+    row.border_b_1().border_color(gpui_kit::rgb(0x90cef1))
+}
+
+/// The blue "−" on an under-defined sketch's row icon.
+fn underdefined_badge(cx: &App) -> Div {
+    div().absolute().left(px(9.5)).top(px(8.)).debug_selector(|| "underdefined-badge".into()).child(crate::assets::icon("list-underdefined-overlay", 12., cx))
 }
 
 /// Whether a feature row gets the yellow ⚠ badge on its icon: a warning, or
