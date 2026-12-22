@@ -37,33 +37,58 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (2026-12-22 14:23 UTC; wins over everything below)
+## NOW (2026-12-22 14:44 UTC; wins over everything below)
 
-**Queued:** 27e17da232 (5 commits, checking since 13:47): UF4's looks, HOVER-AFTER-UNDO, the fillet test with R10.
-**Committed on top in psui-uf3, NOT tested yet, NOT queued:**
-- 04c6231ce5 scene/sketch: radius and diameter labels go with their circle (`RoundPlace`, `carry_round_labels`, `drag_round`:
-  live's labelAngle / labelRatio; UF4 s321); a pasted arc lands by its centre of mass (`Curve2::mass_centre`; its test passed).
-- 3b73888fd8 assembly: placing over a face, OK in Insert clears the picked face, "cancelled. Restore" 30 s, Shift+N renames a mate,
-  button:cancel marks (UF5 s55), Escape on a closed list, and a reopened mate's FIRST limit change starts from zero, later ones go
-  on from the preview (`MateSession::opened_values`; UF5 s168 against mate limits r1-r4). The last whole crate run was 296 pass
-  with 1 fail (a_typed_limit_turns_…), which the opened_values rule answers; not run since.
-- ff6c74dd09 a cancelled sketch's Restore 30 s (mod.rs didn't compile before the last fix: check), the face-under-tool test, docs.
-**Running on spark:** ~/tmp/psui/ins5t.sh (ins5t.done; logs ins5t-s / -a / -p: scene, assembly, part studio). Green → rebase, land-eh2.sh.
-**Replays on spark:** rp12.wait (lane 404 goes on with bo128, the drawing takes, cell139, ahc68; asm418-insert-two-parts, cf137, bo128 so
-far match), uf5b.wait (USER-FLOW-5 t1, t2 on uf5app = the build with the X marks and the mate rename, without the limit rule),
-nb.wait (hm1222-normband shots in nb/shots, in the slot queue: line band 5 / 4 rows → row 1170), oldtix (lane 0 till ~14:54, then
-resubmit `~/bin/slot timeout 5400 bash ~/tmp/psui/oldtix.sh`; ~91 of 354 taken; tick with tixdone.py).
-**USER-FLOW-5** (06:41 app): t1 and t2 165/249, first difference s55 (button:cancel not shown: the runner's mark, fixed); then the
-mate rename (fixed) sent the typing elsewhere, so the drawing steps are unread. Report the new score.
-**USER-FLOW-4:** 534/534 states on the 14:02 build. Looks s1-s510 read: left are the diameter's label and arrows (below), and
-s445 on: a blue / dark upright at x 1051 (skasm, under-defined) and glyph rows s479-s489 (GLYPH-ROW-LINE). s511-s534 unread.
-**Asked of live2** (REQUESTS.md, 14:1x): DRAW-TOOL-LINE-REACH (P1: with the Line tool live leaves a line dark 7-8 px off, ours lights to
-7.8: `in_sketch_reach`), DIA-ARROW-NEAR-RIM (both arrows inside when the text is ~18 px past a 12 px rim: `radial_dim`),
-DIM-LABEL-FOLLOWS (linear labels: labelRatio + labelDistance; ours stay where put). MATRIX-OPEN-ROWS 1, 2, 6 answered and
-taken; 3, 4, 5 open (rows 130, 721, 1516).
+**On main:** 27e17da232 as 89a3f2d598 (5 commits). **Committed on it in psui-uf3 (HEAD 896d28985b, tree clean), NOT queued:**
+1. d91f36ccb9 round labels go with their circle; an arc pasted by its centre of mass
+2. bb261e9768 assembly: placing over a face, Insert's OK, Restore 30 s, Shift+N on a mate, the FIRST limit change starts from zero
+3. d741f1adbf sketch Restore 30 s, the face under a drawing tool, docs
+4. 583e147a54 the label is carried at the drag's end (labels are hidden while dragging, as live)
+5. af3155f649 Loft / Boundary entries 31 px apart (the ahc68 click landed on the second entry), a dialog's "Edge point" lights no row
+   (cv50, pl94), two features' appearance starts black, a rolled-back row's tooltip is its name; 5 tickets ticked
+6. 896d28985b NOT compiled yet: a click on a placed view projects from it (UF5 s221; test a_placed_view_clicked_is_projected_from_next),
+   a folder's count has its folders, Insert view of an assembly reports Explode/Position + Display state (UF5 s209)
+
+**Tests:** scene lib 605 passed; assembly `limit mate insert plac` 96 passed; part studio group 145 passed (before 5). Commit 5's tests and
+both whole crates: /root/psui-scratch/ym2.log (ymini, waiting behind mac-watch since 14:36; empty = not started: then run
+`-p noshape-part-studio-ui --lib` and `-p noshape-assembly-ui --lib` on spark instead). Drawing lib + model-core interaction:
+/root/psui-scratch/sp1.log (spark, synced before 6's last line). **Lead: land 1-5 as soon as they are green, don't hold them for s221**
+(`git branch` at af3155f649 or land all six if 6 is green by then).
+
+**USER-FLOW-5** (`uf5all.py <take> <ours.json>`: every differing step in 1 s; relay psui-1222-1441.md; told the lead): t1 172/249 on uf5app
+(165 before), t2 running (~/tmp/psui/uf5b.wait). Order from the lead:
+- a. s221 (in 6): replay from there; s224-s307 follow from it.
+- b. s168-s186: in 2. The lead asks to check that a changed limit leaves a part already in range where it is. The takes say otherwise
+  (UF5 s168: 30° goes to 0 with a 45° → new maximum; asm26 s40, asm40 s24, asm41 s35; mate limits r1-r4): answer with them after a recheck.
+- c. s70-s72, s75, s125: tooltips of the mate dialog. Live: a checkbox shows its name (Offset, Limits), a box "Offset Z distance: 0 mm";
+  ours has neither. By the same rule Offset X / Y, "Rotation angle: 0 deg", Tangent propagation, Unsuppressed (no take). Code:
+  assembly_mate_dialog.rs `os::checkbox(…)`, `axis_row`. `dtips.py` = all tooltips live read in assembly dialogs.
+- d. drw-dimension-text-above-below s9 (qa): after the text is entered live keeps the dimension selected, ours has nothing selected.
+- e. drw-ordinate-reset-menu: qa rescores it on the first green with 3aaccfa65c (12/12 on my 14:02 build).
+- then s191-s203: a renamed mate's selection keeps its first name (EV1212-RENAMED-FEATURE-SELECTION-OWNER is the feature twin); the
+  hinge's drag end 0.14° off (s180). Score to the lead when both takes ran, and again on the build with the commits.
+
+**USER-FLOW-4:** 534/534, looks read to the end; s525 was already fixed. Left: diameter arrows, line reach (asked), x 1051 (skasm),
+GLYPH-ROW-LINE. **Lead: send live2 the open questions in ONE batch; skasm's part by the relay file.**
+
+**Old tickets** (`ot-pull.sh` refreshes ot/res.tsv; `tixdone.py`; replays + today's scorer: `run.py --compare-only --out ot/j`): 132 of 354 run,
+97 match. Resubmit `~/bin/slot timeout 5400 bash ~/tmp/psui/oldtix.sh` when its ticket ends (14:54), behind bool's and skasm's; add
+ot/next.list (feat19-revolve-axis-off-plane). The 35 by cause, so far (check first whether the take is old → live2 retakes):
+- newer build matches: asm418-insert-two-parts, cf137, bo128-pin-sub. Fixed in 2 / 5 / 6: asm418-insert-part1-twice, -cancel-x, ahc68-bnd-below,
+  -loft-below, cv50-bridging, ev1212 rolled-back tooltip, two-rows appearance, second folder.
+- stale or live's own: cm375-empty-face-sel (no "Curve/surface analysis…"; cm1216-empty of 12-16 has it), de49-moveface-rotate (live's import
+  message), fa143-r-neg (focus; its siblings differ), cl218 (linked documents: cloud).
+- core: cs62-deviation, -tolerance, fl91-curvature-front, mp410-variance.
+- ours, open: msa436-mate-connector-vertex (Measure leaves a picked mate connector out, P2), exp377-asm-tab (an empty assembly's
+  Export: only "Selected tab contains no supported geometry for export." and Cancel), ahc68-bnd-u (doubled profile = error), -bnd-v (a click
+  takes the overlapping held edge out), cell217 ×2 (position), hole452-chain-metric (7 vs 4.6 mm), feat19 arrow drag 44.7 / 44.8.
+- unread: ad404-3px-fast4, asm-insert-spline-part-ok, bk471-sketch-extrude s113, bo128-wall-sub (Sketch 11 not shown, its twin matches),
+  dxf485-insert-fix, if358-cube-corner, mistake-section-view-pick-edge.
+
+**Also running:** nb.wait (hm1222-normband → row 1170: line band 5 / 4 rows). **Asked of live2:** DRAW-TOOL-LINE-REACH, DIA-ARROW-NEAR-RIM,
+DIM-LABEL-FOLLOWS, MATRIX-OPEN-ROWS 3, 4, 5 (rows 130, 721, 1516). Then the "landing 12-22" matrix rows once 1-3 are on main.
+**Lead's rule from 14:43:** never print step lists or matrix rows into the chat: write them to a file, print counts.
 **Not differences (don't reopen):** UF4 orange ring just after a click, the blue line at x 531, s246 / s300 previews, s48 (no move event).
-**Next:** tests → land; UF5's score to the lead and its drawing steps; oldtix; row 1170; "landing 12-22" rows once on main; ahc68
-empty-area click (P3).
 
 ## Earlier today (09:36; what is above wins)
 - LANDED 099f1d0fea: a configured reference row's card, the tooltip panic (qa has the sha). 85500136fe scorer: qa re-scored, 396 of 427.
