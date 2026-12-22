@@ -540,6 +540,13 @@ fn locate_target(t: &Value, studio: &Studio, assembly: &Option<Entity<crate::ass
         {
             name = format!("field:{rest}");
         }
+        // A menu row named without its "…" (live2 hm1221-userflow4 s515: "Edit" is "Edit…", not "Edit sketch appearance…").
+        if name.starts_with("menu:")
+            && noshape_app_core::ui_script::bounds_of(&name).is_none()
+            && let Some(row) = ["…", "..."].into_iter().map(|dots| format!("{name}{dots}")).find(|r| noshape_app_core::ui_script::bounds_of(r).is_some())
+        {
+            name = row;
+        }
         // Live's runner finds a menu row by its text's start ("Configure suppression" is the row "Configure suppression
         // with Thick", config-checkbox-suppression): the one row that starts so.
         if name.starts_with("menu:")
