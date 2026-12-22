@@ -19,6 +19,7 @@
 #include <vector>
 
 #include <BOPAlgo_Builder.hxx>
+#include <BOPAlgo_BuilderFace.hxx>
 #include <BOPAlgo_MakerVolume.hxx>
 #include <BOPAlgo_Splitter.hxx>
 #include <BRepBuilderAPI_MakeEdge.hxx>
@@ -175,6 +176,112 @@ void ends_with_its_faces(const TopoDS_Shape& wall, const std::vector<std::pair<T
     if (!off.IsNull())
       off->SetBasisSurface(now, true);
   }
+}
+
+bool point_in(const TopoDS_Face& f, gp_Pnt& p, gp_Dir& n);
+// The faces of a closed shell that go on from one another on one sheet (`sheet`: a face's, -1 none) as one face each,
+// where they make one: `now` is each such face's.
+TopoDS_Shell joined_on_sheets(const TopoDS_Shell& shell, const std::function<int(const TopoDS_Shape&)>& sheet, std::vector<std::pair<TopoDS_Shape, TopoDS_Shape>>& now)
+{
+  std::vector<TopoDS_Face>                  fs;
+  TopTools_IndexedDataMapOfShapeListOfShape of;
+  TopExp::MapShapesAndUniqueAncestors(shell, TopAbs_EDGE, TopAbs_FACE, of);
+  ShapeIMap at;
+  for (TopExp_Explorer x(shell, TopAbs_FACE); x.More(); x.Next())
+    if (at.Add(x.Current()) > (int)fs.size())
+      fs.push_back(TopoDS::Face(x.Current()));
+  std::vector<int> group(fs.size());
+  std::iota(group.begin(), group.end(), 0);
+  const std::function<int(int)> root = [&](int i) { return group[(size_t)i] == i ? i : group[(size_t)i] = root(group[(size_t)i]); };
+  for (int i = 1; i <= of.Extent(); ++i)
+  {
+    if (of.FindFromIndex(i).Extent() != 2 || BRep_Tool::Degenerated(TopoDS::Edge(of.FindKey(i))))
+      continue;
+    const int a = at.FindIndex(of.FindFromIndex(i).First()) - 1, b = at.FindIndex(of.FindFromIndex(i).Last()) - 1;
+    if (const int k = sheet(fs[(size_t)a]); k >= 0 && k == sheet(fs[(size_t)b]) && fs[(size_t)a].Orientation() == fs[(size_t)b].Orientation())
+      group[(size_t)root(a)] = root(b);
+  }
+  if (std::getenv("NOSHAPE_SHELL_DEBUG")) // UF3-TEMP
+    for (int i = 1; i <= of.Extent(); ++i)
+    {
+      std::string l;
+      int         same = 0;
+      for (const TopoDS_Shape& f : of.FindFromIndex(i))
+      {
+        int n = 0;
+        for (TopExp_Explorer q(f, TopAbs_EDGE); q.More(); q.Next())
+          n += q.Current().IsSame(of.FindKey(i)) ? (q.Current().Orientation() == TopAbs_FORWARD ? 1 : 10) : 0;
+        gp_Pnt p;
+        gp_Dir d;
+        if (sheet(f) != 1 && point_in(TopoDS::Face(f), p, d))
+          l += " [uses " + std::to_string(n) + " at " + std::to_string(p.X() * 1e3) + " " + std::to_string(p.Y() * 1e3) + " " + std::to_string(p.Z() * 1e3) + "]";
+        else
+          l += " [uses " + std::to_string(n) + "]";
+        l += " " + std::to_string(sheet(f)) + (fs[(size_t)at.FindIndex(f) - 1].Orientation() == TopAbs_REVERSED ? "R" : "F"), same += sheet(f) == 1;
+      }
+      if (same < 2)
+        continue;
+      BRepAdaptor_Curve c(TopoDS::Edge(of.FindKey(i)));
+      const gp_Pnt      m = c.Value(0.5 * (c.FirstParameter() + c.LastParameter()));
+      std::fprintf(stderr, "sheets:   pair:%s, %.3f mm at %.3f %.3f %.3f\n", l.c_str(), GCPnts_AbscissaPoint::Length(c) * 1e3, m.X() * 1e3, m.Y() * 1e3, m.Z() * 1e3);
+    }
+  BRep_Builder bld;
+  TopoDS_Shell out;
+  bld.MakeShell(out);
+  for (int g = 0; g < (int)fs.size(); ++g)
+  {
+    std::vector<TopoDS_Face> own;
+    for (size_t i = 0; i < fs.size(); ++i)
+      if (root((int)i) == g)
+        own.push_back(fs[i]);
+    TopoDS_Face one;
+    if (own.size() > 1)
+    {
+      std::map<int, std::pair<int, TopoDS_Shape>> uses;
+      double                                      tol = 0;
+      for (const TopoDS_Face& f : own)
+      {
+        tol = std::max(tol, BRep_Tool::Tolerance(f));
+        for (TopExp_Explorer x(f.Oriented(TopAbs_FORWARD), TopAbs_EDGE); x.More(); x.Next())
+        {
+          auto& u = uses[of.FindIndex(x.Current())];
+          ++u.first, u.second = x.Current();
+        }
+      }
+      NCollection_List<TopoDS_Shape> edges;
+      for (const auto& [i, u] : uses)
+        if (u.first == 1)
+          edges.Append(u.second);
+      TopLoc_Location                 loc;
+      const occ::handle<Geom_Surface> su = BRep_Tool::Surface(own.front(), loc);
+      TopoDS_Face                     whole;
+      bld.MakeFace(whole, su, loc, tol);
+      BOPAlgo_BuilderFace bf;
+      bf.SetFace(whole);
+      bf.SetShapes(edges);
+      bf.Perform();
+      if (!bf.HasErrors() && bf.Areas().Extent() == 1)
+      {
+        one = TopoDS::Face(bf.Areas().First().Oriented(own.front().Orientation()));
+        int count = 0;
+        for (TopExp_Explorer x(one, TopAbs_EDGE); x.More(); x.Next())
+          ++count;
+        if (count != edges.Extent() || !BRepCheck_Analyzer(one).IsValid())
+          one.Nullify();
+      }
+      if (std::getenv("NOSHAPE_SHELL_DEBUG"))
+        std::fprintf(stderr, "sheets:   sheet %d: %zu faces as one: %d (%d areas, %d edges)\n", sheet(own.front()), own.size(), (int)!one.IsNull(), bf.Areas().Extent(), edges.Extent());
+    }
+    for (const TopoDS_Face& f : own)
+      if (one.IsNull())
+        bld.Add(out, f);
+      else
+        now.emplace_back(f, one);
+    if (!one.IsNull())
+      bld.Add(out, one);
+  }
+  out.Closed(true);
+  return out;
 }
 
 // A point inside a face, off its edges.
@@ -2516,6 +2623,7 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
   BOPAlgo_MakerVolume mv;
   mv.SetArguments(pieces);
   mv.SetIntersect(false);
+  mv.SetAvoidInternalShapes(true); // (what ends inside a cell: no wall of it)
   mv.SetRunParallel(true);
   mv.Perform();
   lap("split");
@@ -2691,10 +2799,15 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
       if (uses[all.FindIndex(x.Current())] == 1)
         bld.Add(sh, x.Current());
   sh.Closed(true);
-  TopoDS_Solid hollow;
-  bld.MakeSolid(hollow);
-  bld.Add(hollow, sh);
-  ShapeUpgrade_UnifySameDomain un(hollow, true, true, false);
+  std::vector<std::pair<TopoDS_Shape, TopoDS_Shape>> as_one_face;
+  const TopoDS_Shell                                 tidy = joined_on_sheets(sh, [&](const TopoDS_Shape& f) {
+    const auto k = sheet_of.find(split.FindIndex(f));
+    return k == sheet_of.end() ? -1 : k->second;
+  }, as_one_face);
+  TopoDS_Solid hollow, tidied;
+  bld.MakeSolid(hollow), bld.MakeSolid(tidied);
+  bld.Add(hollow, sh), bld.Add(tidied, tidy);
+  ShapeUpgrade_UnifySameDomain un(tidied, true, true, false);
   un.Build();
   // (Its faces one for each surface again, where the wall is valid with them so.)
   std::unique_ptr<BRepAlgoAPI_Cut> cut;
@@ -2737,7 +2850,15 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
         continue;
       NCollection_List<TopoDS_Shape> now, end;
       if (joined)
-        now = un.History()->Modified(x.Current());
+      {
+        TopoDS_Shape was = x.Current();
+        for (const auto& [f, one] : as_one_face)
+          if (f.IsSame(was))
+            was = one;
+        now = un.History()->Modified(was);
+        if (now.IsEmpty())
+          now.Append(was);
+      }
       if (now.IsEmpty())
         now.Append(x.Current());
       for (const TopoDS_Shape& f : now)
@@ -2791,6 +2912,29 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
       std::fprintf(stderr, "sheets: area %d (%d faces) %.3f box %.2f %.2f %.2f %.2f %.2f %.2f\n", k, count, area * 1e6, b[0] * 1e3, b[1] * 1e3, b[2] * 1e3, b[3] * 1e3, b[4] * 1e3, b[5] * 1e3);
     }
     std::fprintf(stderr, "sheets: inner faces by sheet%s\n", l.c_str());
+    for (const auto& [k, m] : now) // UF3-TEMP
+      for (int i = 1; i <= m.Extent(); ++i)
+      {
+        if (!in_wall.Contains(m(i)))
+          continue;
+        GProp_GProps g;
+        BRepGProp::SurfaceProperties(m(i), g, 1e-7);
+        gp_Pnt p;
+        gp_Dir n;
+        if (g.Mass() * 1e6 > 12 || !point_in(TopoDS::Face(m(i)), p, n))
+          continue;
+        std::string by;
+        TopTools_IndexedDataMapOfShapeListOfShape of;
+        TopExp::MapShapesAndUniqueAncestors(result, TopAbs_EDGE, TopAbs_FACE, of);
+        for (TopExp_Explorer x(m(i), TopAbs_EDGE); x.More(); x.Next())
+          if (const int q = of.FindIndex(x.Current()); q > 0)
+            for (const TopoDS_Shape& f : of.FindFromIndex(q))
+              if (!f.IsSame(m(i)))
+                for (const auto& [k2, m2] : now)
+                  if (m2.Contains(f))
+                    by += " " + std::to_string(k2);
+        std::fprintf(stderr, "sheets: small face of sheet %d: %.4f mm2 at %.3f %.3f %.3f by sheets%s\n", k, g.Mass() * 1e6, p.X() * 1e3, p.Y() * 1e3, p.Z() * 1e3, by.c_str());
+      }
   }
   ends_with_its_faces(result, faces);
   if (dbg)
