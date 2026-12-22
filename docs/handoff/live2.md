@@ -20,9 +20,9 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   q toggles the selection and the Line tool's construction state (psui told via lead).
 - NOW 12-22 01:15. Closed: HOOKPICK (hookpick.json: greatest SKETCH x, then sketch y; reach = screen box), LEVELPAR (levelpar.json), ASYM-FILLET-SIDE,
   EXT-AHEAD, USER-FLOW-4. Relay = lead-scratch/relay/live2-c153-0750.md.
-  ON L4, runs by itself: l24-pp-c411 (c405/qall6.txt), in this order: ptczoom-a, -b (lead 01:13: first, then post for skasm); offloop top1, pb, pr, pt, pl, h3;
+  ON L4, runs by itself: l24-pp-c413 (c405/qall8.txt), in this order: offloop top1, pb, pr, pt, pl, h3;
   levelpar k2, kr, m0, m4, m12; hm1222-filflip; splplumb-d, -f; ptclevel a-f; dragclick t1, t2.
-  1. PTCIRCLE-ZOOM: c401/anaz.py a b -> live/sketch/ptcircle-zoom.json, then relay to skasm (hooksnap s120/s126).
+  1. PTCIRCLE-ZOOM: CLOSED 01:44 (5 deg chords; skasm b326ecebb1, s120/s126 0.000 px; ptcircle-zoom.json). LINEREACH-DRAW: its far_and_lines has Point-tool reach numbers.
   2. OFFLOOP: the rule posted 00:38 is WRONG (left1, right1 broke it), dropped from offloop.json + relay. Known: the first-picked side's original moves unless
      pinned; the later picks' order is irrelevant (order = b). top1 / pb / pr / pt / pl test why; c405/build.py + ana.py <case>. h3 = the arc loop: the click
      opens no field there, Enter does. Then ANSWERED, relay, delete the offloop dumps by list.
