@@ -1603,7 +1603,9 @@ export const nut = defineFeature(function(context is Context, id is Id, definiti
         else if (form == NUT_CAP)
             // The domed cap (diameter de) from w up to the overall height m.
             revolveProfile(context, id + "cap", roundHead(definition.de / 2, definition.m - bodyTop + EPS, definition.de / 2, bodyTop - EPS));
-        if (form == NUT_INSERT && definition.cb > EPS)
+        // (No collar where the hex is as high as the nut: live's 7/16 nylon insert lock nuts.)
+        const collar = form == NUT_INSERT && definition.m - bodyTop > EPS;
+        if (collar && definition.cb > EPS)
         {
             // Live's ANSI nylon insert lock nuts: the collar (diameter de)
             // from w to m, its top outer edge rounded 0.2 (m - w); the
@@ -1614,7 +1616,7 @@ export const nut = defineFeature(function(context is Context, id is Id, definiti
             revolveProfile(context, id + "collar", [{ "p" : rz(Z, bodyTop - EPS) }, { "p" : rz(rc, bodyTop - EPS) }, { "p" : rz(rc, definition.m - rr) },
                         { "p" : rz(rc - rr, definition.m), "mid" : rz(rc - rr + rr * cos(45 * degree), definition.m - rr + rr * sin(45 * degree)) }, { "p" : rz(Z, definition.m) }]);
         }
-        else if (form == NUT_INSERT)
+        else if (collar)
             // The collar holding the insert (diameter de) up to h... m.
             cylinderZ(context, id + "collar", bodyTop - EPS, definition.m, definition.de / 2);
         if (form == NUT_WELD && definition.h > EPS)
@@ -1639,7 +1641,7 @@ export const nut = defineFeature(function(context is Context, id is Id, definiti
             var top = [{ "p" : rz(rh, definition.m - cut) }, { "p" : rz(rd + EPS * tan(half), definition.m + EPS) }, { "p" : rz(Z, definition.m + EPS) }];
             if (form == NUT_CAP && definition.dd > EPS)
                 top = [{ "p" : rz(rh, definition.dd) }, { "p" : rz(Z, definition.dd + rh / tan(59 * degree)) }];
-            else if (form == NUT_INSERT && definition.cb > EPS)
+            else if (collar && definition.cb > EPS)
             {
                 // The collar's bore (cb) down to its floor (cd deep, else
                 // the hex top), the countersink on the floor; a bore

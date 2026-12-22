@@ -3375,6 +3375,32 @@ fn standard_content_parts_regenerate_with_mate_connectors() {
     assert!(failures.is_empty(), "{} of {} components fail:\n{}", failures.len(), CATALOGUE.len(), failures.join("\n"));
 }
 
+/// Sizes whose live table leaves no room for a feature build without it (the 3/4 button heads' fillet under the head, the
+/// 7/16 nylon insert nuts' collar), and a metric thread's end chamfer goes down to d - 1.0825 P, as live's (M6: 4.9175).
+#[test]
+fn standard_content_sizes_without_room_and_metric_end_chamfers() {
+    use super::standard::{self, CATALOGUE, StandardSpec};
+    let build = |component: &str, size: &str| {
+        let c = CATALOGUE.iter().find(|c| c.name == component).unwrap_or_else(|| panic!("no {component}"));
+        let mut spec = StandardSpec::new(c);
+        spec.set_size(size);
+        let r = standard::regenerate(&spec).unwrap_or_else(|e| panic!("{component} {size}: {e}"));
+        let body = standard::part_body(&r).unwrap();
+        r.context.body(&body).unwrap().shape.clone()
+    };
+    for (component, size) in [("Socket button head cap screw", "3/4-10"), ("Socket button head cap screw", "3/4-16"), ("Hex lock nut with nylon insert", "7/16-14"), ("Hex lock nut with nylon insert", "7/16-20")] {
+        let s = build(component, size);
+        assert!(s.is_valid() && s.volume().unwrap() > 0.0, "{component} {size}");
+    }
+    let bolt = build("Hex head bolt grade A & B ISO 4014", "M6");
+    let end = bolt.bounding_box(true).unwrap().min.z;
+    let radii: Vec<f64> = bolt.edges().iter().filter_map(|e| match e.edge_info().ok()?.curve {
+        noshape_kernel::Curve::Circle { center, radius, .. } if (center.z - end).abs() < 1e-6 => Some(radius * 1e3),
+        _ => None,
+    }).collect();
+    assert!(!radii.is_empty() && radii.iter().all(|r| (r - 4.9175 / 2.0).abs() < 1e-4), "{radii:?}");
+}
+
 /// Every size of every component builds, at its first and its longest length (qa EYE-BOLT-DIN444-NOT-GENERATED: the test
 /// above takes each component's first size only).
 #[test]
