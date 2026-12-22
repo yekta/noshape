@@ -5,8 +5,12 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 (docs/TESTS.md).
 
 ## qa 12-22 06:00: the drawing takes on green 44fd6cfae1 (vibe2, suites/parity-1222/drw.log): 386 of 427 match, 4228 of 4396 states
-40 differ and one isn't recorded yet. 23 differ as on 12-08. The other 17 are the four rows below, plus takes not run on 12-08: drw-vprops-view-label-ok
+40 differ and one (drw-sheet-ref-change-config) ends in a panic of the test build, first row below. 23 differ as on 12-08. The other 17 are the four rows below, plus takes not run on 12-08: drw-vprops-view-label-ok
 (DRW-VPROPS-CLEARS-SELECTION), drw-revision-table-hide-callouts-ok (DRW-REVISION-TABLE-TOOL) and drw-export-formats (s8: ours has no PDF row to pick; the Version list is open from s7).
+- [ ] P2 **DRW-CONFIG-REFERENCE-TOOLTIP-NEWLINE (psui)** OURS (drw-sheet-ref-change-config s2; twice on 44fd6cfae1; listed only as "not run" on 12-08 too): with the pointer on the Sheets panel's
+  reference row of a configured Part Studio, the dev build panics: "text argument should not contain newlines" (gpui text_system.rs:645). Most likely the row's hover text, which joins the
+  configuration's values with "\n" (drawing_extra.rs, `tip.push_str(&format!("\n{k}  {v}"))`, since 8e017a716c, 11-08) and goes to a one-line text; not confirmed by a trace. The check is a debug
+  assertion, so released builds don't crash there; how they draw the hover isn't checked. Live's popup has its own lines: "Part 1 In progress", "Size", "Small".
 - [ ] P3 **DRW-SUBMENU-SCORED-AGAINST-NULL (psui)** THE TEST, not the app: 10 takes (drw-view-show-hidden-lines, -show-hide-edges / -parts / -sketches, -hide-auto-centermarks,
   -order-send-to-back, -align-vertically, -rotate-horizontal-to, -rotate-vertical-to, drw-asm-view-display-show-all: the hover on a submenu's row).
   These recorders didn't read a drawing's menus: live's list is null with the menu open, at the right-click too, and that step matches. Since 559950fb2b (12-14) run.py's `submenu_as_read`
@@ -48,6 +52,7 @@ Each fails alone with the same message on x86 too (vibe2, the land queue's test 
 - [ ] P2 **T2-FUSE-TWO-CASES-INVALID (bool)** (lead 12-22) OURS declines and the result used instead is invalid; both cases were valid when recorded. kernel `bool_replay::bool_corpus_replay`:
   3eb0efc59f048742 (Fuse, 10 tools, declined "an invalid result", then OCCT) and 767df9552e31cb86 (Fuse, 101 tools, declined "two edges leave a vertex in one direction", then occt_tree).
   bool: the declines are the same on x86 (vibe2) and spark. Not known: since when, and whether any real document shows it.
+  qa 12-22 07:18, the two alone on spark: both invalid again, same declines; 767df9552e31cb86's volume is 13.42990 against the recorded 13.43000 (1e-6 m3), and it was `direct_slab_union` when recorded.
 - [ ] P3 **T2-BOOL-CORPUS-RECORDINGS (bool)** OURS against old recordings (mostly OCCT's), not live. The same test on spark: 273 of 1838 cases differ, 251 of them in
   face history only; 22 in geometry, two of those invalid (the row above). The rest needs new recordings before the test says anything. Its full run was on spark only.
 - [ ] P3 **T2-SCREW-THREAD-OCCT-REFERENCE (bool)** the REFERENCE fails, ours is right (qa's first report, a P1 "inside out", was wrong). kernel
