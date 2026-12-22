@@ -72,7 +72,7 @@ type Profile = (&'static str, Vec<[u8; 3]>);
 /// The sRGB column across the edge (`before` rows above the edge's own row and `after` below, at the viewport's
 /// middle), per state, at a device pixel ratio.
 fn profiles(dpr: f32, before: u32, after: u32) -> Option<Vec<Profile>> {
-    let Some(mut r) = noshape_render::gpu_or_skip(Renderer::new()) else { return None };
+    let mut r = noshape_render::gpu_or_skip(Renderer::new())?;
     let display = block();
     let (edge, top) = top_front(&display);
     let style = noshape_scene::png::viewport_style(&noshape_scene::GraphicsPrefs::default());
@@ -191,7 +191,7 @@ fn cylinder() -> StudioDisplay {
 /// The cylinder's left and right outline at rest (isometric, fit, 900 × 600 at a pixel ratio of 1): per row and side,
 /// 8 px from 3 px out in the background into the face.
 fn outline_rows() -> Option<Vec<[Vec<[u8; 3]>; 2]>> {
-    let Some(mut r) = noshape_render::gpu_or_skip(Renderer::new()) else { return None };
+    let mut r = noshape_render::gpu_or_skip(Renderer::new())?;
     let display = cylinder();
     let style = noshape_scene::png::viewport_style(&noshape_scene::GraphicsPrefs::default());
     let up = r.uploader();
