@@ -3424,8 +3424,11 @@ impl SketchEditor {
     }
 
     /// A click took `e`: a spline handle arm taken `at_tip` reads as its tip point, one taken along it as its length
-    /// (live2 jj4, live 2187).
+    /// (live2 jj4, live 2187); already selected, it stays as it was taken (live2 ev1214-session-sketch-2 s101, dragged).
     pub fn note_arm_pick(&mut self, e: EntityId, at_tip: bool) {
+        if self.selection.contains(&e) {
+            return;
+        }
         self.tip_picked.retain(|x| *x != e);
         if at_tip {
             self.tip_picked.push(e);
@@ -10008,10 +10011,11 @@ impl SketchEditor {
         let centre = |id: EntityId| is_point(sk, id) && sk.entities().any(|e| e.center() == Some(id));
         let lone = |id: EntityId| is_point(sk, id) && sk.entity(id).is_some_and(|e| !e.external) && !sk.entities().any(|e| !is_point(sk, e.id) && e.point_refs().contains(&id));
         // (A used curve counts: live used22-box-construction, a used line made construction with q.)
-        // (A point of construction lines only, a text box's corner, counts: live text23-dim-corner, picked by Dimension.)
+        // (A text box's corner counts, picked by Dimension: live text23-dim-corner; a construction line's end doesn't:
+        // live2 ev1214-session-sketch-heavy s53.)
         let construction_end = |id: EntityId| {
             let mut owners = sk.entities().filter(|e| !is_point(sk, e.id) && e.point_refs().contains(&id)).peekable();
-            is_point(sk, id) && owners.peek().is_some() && owners.all(|e| e.construction)
+            is_point(sk, id) && owners.peek().is_some() && owners.all(|e| e.construction && data.text_of_entity(e.id).is_some())
         };
         // (Model geometry counts as solid: live text23-dim-corner s26, the corner and a part's edge, Dimension shown.)
         let counted = |id: EntityId| centre(id) || lone(id) || construction_end(id) || sk.entity(id).is_some_and(|e| e.external || (!is_point(sk, id) && !e.reference_only));
@@ -19366,14 +19370,27 @@ mod tests {
             ed.tool_up(&mut d, p);
             assert_eq!((ed.picks.len(), ed.construction_shown(&d)), (1, centre));
         }
-        // A point of construction lines only (a text box's corner) does too (live text23-dim-corner).
+        // A construction line's end doesn't (live2 ev1214-session-sketch-heavy s53), a text box's corner does (live
+        // text23-dim-corner).
         let (mut ed, mut d) = editor(Tool::Dimension);
         let a = d.sketch.add_line(v(0.0, 0.02), v(0.03, 0.02));
         let corner = d.sketch.endpoints(a).unwrap().0;
         d.sketch.set_construction(a, true).unwrap();
         ed.tool_down(&mut d, v(0.0, 0.02), Some(corner), false, false);
         ed.tool_up(&mut d, v(0.0, 0.02));
-        assert!(ed.construction_shown(&d), "a construction corner");
+        assert!(!ed.construction_shown(&d), "a construction line's end");
+        let (mut text, mut t) = editor(Tool::Text);
+        click(&mut text, &mut t, v(0.01, 0.01));
+        click(&mut text, &mut t, v(0.03, 0.02));
+        text.text_string = "NOSHAPE".into();
+        assert!(text.accept_text(&mut t).changed);
+        for q in t.texts[0].box_points.clone() {
+            let (mut ed, _) = editor(Tool::Dimension);
+            let at = t.sketch.point(EntityId(q)).unwrap();
+            ed.tool_down(&mut t, at, Some(EntityId(q)), false, false);
+            ed.tool_up(&mut t, at);
+            assert!(ed.construction_shown(&t), "a text box's corner {at:?}");
+        }
         // With a model edge or vertex picked too, none (live text23-dim-corner s26: Dimension shown).
         let edge = d.sketch.add_line(v(-0.01, 0.0), v(0.04, 0.0));
         let (vertex, _) = d.sketch.endpoints(edge).unwrap();
@@ -25541,10 +25558,15 @@ mod tests {
         let s = d.sketch.add_fit_spline_with_handles(&[v(0.0, 0.0), v(0.03, 0.02), v(0.06, 0.0)]).unwrap();
         for arm in d.sketch.handle_arms(s).into_iter().flatten() {
             let tip = ed.frame.to_world(d.sketch.point(d.sketch.endpoints(arm).unwrap().1).unwrap());
-            ed.selection = vec![arm];
+            ed.selection.clear();
             ed.note_arm_pick(arm, false);
+            ed.selection = vec![arm];
             assert_eq!(ed.selection_readout(&d, &UnitPrefs::default())[0].0, "Length");
+            ed.selection.clear();
             ed.note_arm_pick(arm, true);
+            ed.selection = vec![arm];
+            // (Pressed again along it, to drag it: still the tip.)
+            ed.note_arm_pick(arm, false);
             let r = ed.selection_readout(&d, &UnitPrefs::default());
             assert_eq!(r.len(), 1);
             assert_eq!(r[0].0, "Point");
