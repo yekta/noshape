@@ -80,7 +80,7 @@ no live table saved, so for those only the first check holds.
 
 ## qa 12-22 05:20: nightly T2 of 12-22 (spark, 8b893b3d3): the failures that are new since T2-NIGHTLY-22-FAILURES; owners bool, core, psui
 Each fails alone with the same message on x86 too (vibe2, the land queue's test builds of 12-22), so none is spark's. Run one: `cargo test -p <crate> <name> -- --ignored --exact --nocapture`.
-- [ ] P1 **EYE-BOLT-DIN444-NOT-GENERATED (core)** OURS fails, a user sees it (qa 12-22 05:25, was T2-EYE-BOLT-M5-NON-MANIFOLD). Assembly › Insert › Standard content › DIN ›
+- [x] P1 **EYE-BOLT-DIN444-NOT-GENERATED (core)** FIXED e3084f9b44. OURS fails, a user sees it (qa 12-22 05:25, was T2-EYE-BOLT-M5-NON-MANIFOLD). Assembly › Insert › Standard content › DIN ›
   Eye bolts › Eye bolt DIN 444: M5, M6, M8, M10, M12 and M16 insert with a red row, "… was not generated: Boolean operation would result in non-manifold
   body." (v0.4.107: 18 of 18 at the shortest, middle and longest length). M20-M36 build, but in the wrong shape (core; an earlier version of this row called them fine).
   Since v0.4.79 (v0.4.78 0 of 9 fail, v0.4.79 9 of 9), when 64fceb4f22's non-manifold check began to cover unions; that check is right.
