@@ -1892,7 +1892,9 @@ fn dumped_shell_probe() {
     set_working_scale(1000.0).unwrap();
     let removed: Vec<Shape> = faces.iter().map(|&i| all[i].clone()).collect();
     let t0 = std::time::Instant::now();
-    let r = shell_solid(&s, &removed, t, ShellSide::Inside, ShellMethod::Auto);
+    // (NOSHAPE_SHELL_DIRECT: our direct builder alone, none of the ways after it.)
+    let method = match std::env::var("NOSHAPE_SHELL_DIRECT").as_deref() { Ok("slabs") => ShellMethod::Slabs, Ok(_) => ShellMethod::Quadrics, _ => ShellMethod::Auto };
+    let r = shell_solid(&s, &removed, t, ShellSide::Inside, method);
     println!("shell: {:.0} ms, {:?}", t0.elapsed().as_secs_f64() * 1e3, r.map(|r| (vol(&r.shape) * 1e9, r.shape.faces().len())).map_err(|e| e.to_string()));
 }
 

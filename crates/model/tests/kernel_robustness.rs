@@ -5404,30 +5404,35 @@ fn edges_run_as_lives_do() {
     assert!(slot <= 4 && revolved <= 2 && against.len() == slot + revolved, "{against:?}");
 }
 
-/// Probe: live2 USER-FLOW-3's Shell 1, the lower half of the split without its split face, after Fillet 1 (live builds
-/// 2.5 mm and refuses 1.5). NOSHAPE_UF3_T is the thickness in mm, NOSHAPE_UF3_DUMP a file for the part it shells.
+/// Probe: the parts of live2 SHELL-FOLD (12-22) into NOSHAPE_FOLD_DUMP=<dir> as <case>-<mm>.brep + .txt (the kernel's
+/// dumped_shell_probe reads them): USER-FLOW-3's lower half with Fillet 1 and without, its sweep, a box filleted 2 / 1 mm.
 #[test]
 #[ignore = "T2: probe"]
-fn user_flow_3_shell_probe() {
-    let mut t = user_flow_3_split();
-    let lower = |r: &RegenResult| r.context.bodies.iter().find(|b| { let bb = b.shape.bounding_box(true).unwrap(); (bb.max.z - 18e-3).abs() < 1e-6 && bb.max.x > 60e-3 }).expect("the lower half").clone();
-    let top = |r: &RegenResult| {
-        let b = lower(r);
-        let at = b.shape.faces().iter().position(|f| (f.centroid().unwrap().z - 18e-3).abs() < 1e-9).unwrap();
-        vec![Reference::Face((*b.faces[at]).clone())]
+fn shell_fold_cases_dump() {
+    let dir = std::path::PathBuf::from(std::env::var("NOSHAPE_FOLD_DUMP").expect("NOSHAPE_FOLD_DUMP"));
+    let dump = |name: &str, b: &noshape_kernel::Shape, at: &dyn Fn(glam::DVec3) -> bool, ts: &[f64]| {
+        let face = b.faces().iter().position(|f| at(f.centroid().unwrap() * 1e3)).unwrap();
+        for t in ts {
+            std::fs::write(dir.join(format!("{name}-{t}.brep")), b.to_brep_bytes().unwrap()).unwrap();
+            std::fs::write(dir.join(format!("{name}-{t}.txt")), format!("face {face}\nshell thickness {} outward 0 method 0\n", t * 1e-3)).unwrap();
+        }
     };
-    let split = top(&t.regen());
-    t.add("fillet", &[("entities", q(split)), ("radius", e("2 mm")), ("isAsymmetric", ParamValue::Bool(true)), ("otherRadius", e("1 mm"))]);
-    let r = t.regen();
-    if let Ok(file) = std::env::var("NOSHAPE_UF3_DUMP") {
-        std::fs::write(file, lower(&r).shape.to_brep_bytes().unwrap()).unwrap();
-    }
-    let thickness = std::env::var("NOSHAPE_UF3_T").unwrap_or_else(|_| "2.5".into());
-    let shell = t.shell(top(&r), &format!("{thickness} mm"));
-    let start = std::time::Instant::now();
-    let r = t.regen();
-    let at = r.display.features.iter().find(|f| f.id == shell).unwrap();
-    println!("shell {thickness}: {:?} {:?} in {:.2} s", at.status, at.message, start.elapsed().as_secs_f64());
-    let b = lower(&r);
-    println!("  {:.4} mm³ {} faces valid {}", noshape_kernel::volume_properties(&b.shape).unwrap().mass / MM3, b.shape.count(noshape_kernel::ShapeType::Face), b.shape.is_valid());
+    let lower = |r: &RegenResult| r.context.bodies.iter().find(|b| { let bb = b.shape.bounding_box(true).unwrap(); (bb.max.z - 18e-3).abs() < 1e-6 && bb.max.x > 60e-3 }).expect("the lower half").clone();
+    let top = |c: glam::DVec3| (c.z - 18.0).abs() < 1e-6;
+    let mut t = user_flow_3_split();
+    let b = lower(&t.regen());
+    dump("nofil", &b.shape, &top, &[0.5, 1.0, 1.2, 1.4, 1.5, 2.0, 2.5]);
+    let at = b.shape.faces().iter().position(|f| top(f.centroid().unwrap() * 1e3)).unwrap();
+    let asym = |t: &mut T, faces: Vec<Reference>| t.add("fillet", &[("entities", q(faces)), ("radius", e("2 mm")), ("isAsymmetric", ParamValue::Bool(true)), ("otherRadius", e("1 mm"))]);
+    let f = asym(&mut t, vec![Reference::Face((*b.faces[at]).clone())]);
+    dump("fil", &lower(&t.ok(f)).shape, &top, &[0.4, 0.8, 1.0, 1.2, 1.4, 1.5, 2.0, 2.5, 3.0]);
+    let mut t = T::new();
+    let (_, r) = t.sketch(&[&[(0.0, 0.0), (40.0, 0.0), (40.0, 30.0), (0.0, 30.0)]], &[]);
+    let x = t.add("extrude", &[("entities", q(r)), ("depth", e("20 mm")), ("operationType", en("NEW"))]);
+    let r = t.ok(x);
+    let top = |c: glam::DVec3| (c.z - 20.0).abs() < 1e-6;
+    let b = r.context.bodies[0].clone();
+    let at = b.shape.faces().iter().position(|f| top(f.centroid().unwrap() * 1e3)).unwrap();
+    let f = asym(&mut t, vec![Reference::Face((*b.faces[at]).clone())]);
+    dump("box", &t.ok(f).context.bodies[0].shape, &top, &[0.4, 0.8, 1.5, 2.5]);
 }
