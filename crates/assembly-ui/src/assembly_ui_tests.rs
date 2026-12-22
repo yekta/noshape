@@ -6442,7 +6442,8 @@ fn an_instance_whose_part_is_gone_reads_in_error(cx: &mut TestAppContext) {
 /// Live hm1222-userflow5 s70, s75: a mate dialog's checkbox shows its name, an offset box its name and value.
 #[gpui::test]
 fn a_mate_dialogs_offset_shows_its_name_and_value(cx: &mut TestAppContext) {
-    let (window, view) = pattern_assembly(cx, "mate-offset-tips");
+    let path = pattern_document(cx, "mate-offset-tips");
+    let (window, view) = open_assembly_with_front(cx, &path);
     cx.update_window(window, |_, w, cx| {
         view.update(cx, |v, cx| {
             v.start_mate(MateType::Fastened, w, cx);
@@ -6501,6 +6502,7 @@ fn a_selected_mate_connector_is_measured_from_its_origin(cx: &mut TestAppContext
         let inst = instance(v, "Part 2 <1>", cx);
         let occ = v.result.occurrences.iter().find(|o| o.top() == inst).unwrap();
         let face = occ.face_refs[0].clone();
+        v.selected = vec![inst];
         v.ui.entity_sel = vec![(vec![inst], face)];
         cx.notify();
     }));
