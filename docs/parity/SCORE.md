@@ -4,7 +4,7 @@ One line per day (UTC date, the green it was measured on): models matched / tota
 (dx's T2 `parity_models`), scenarios matched / total (psui's runner against live's recordings), then the five biggest
 causes of difference, each with its ticket.
 
-User flows (whole sessions, two takes each; replayed for every release candidate), 2026-12-22, states matched of all on green 8482f3e6 (USER-FLOW-3: on d7aa2bd3):
+User flows (whole sessions, two takes each; replayed for every release candidate), 2026-12-22, states matched of all on green 10ac94bf (USER-FLOW-3: on d7aa2bd3):
 
 | flow | take 1 | take 2 | note |
 |---|---|---|---|
@@ -12,6 +12,7 @@ User flows (whole sessions, two takes each; replayed for every release candidate
 | USER-FLOW-2 | 315/317 | 315/317 | first difference s19, the New sketch tooltip's second line |
 | USER-FLOW-3 | 474/481 | 474/481 | first difference s109, the same tooltip; on 8482f3e6 not measured: both takes ran into the app's own time limit, being replayed |
 | USER-FLOW-4 | 534/534 | 534/534 | was 260/534 on d7aa2bd3; skasm's fixes a41e9d2d, 037f02c4, 1c7ea553, b96fee35 |
+| USER-FLOW-5 | not measured | not measured | the replay of 16:28 didn't start (qa's runner lacked the start document); queued again |
 
 | date | green | models | features | scenarios | biggest causes (tickets) |
 |---|---|---|---|---|---|
