@@ -9,7 +9,8 @@
 use super::host::{self, FsContext, query::query_of_refs};
 use super::studio::{ParamDecl, ParamKindFs};
 use crate::params::{NumKind, ParamValue, ParamValues, ReferenceKind, fill_defaults};
-use crate::reference::FeatureId;
+use crate::reference::{FeatureId, Inference, Reference};
+use crate::regen::context::PointEntity;
 use crate::regen::eval::{EvalCtx, FResult, FeatureError, err};
 use noshape_featurescript::interp::{Interp, LineProfile, Notice};
 use noshape_featurescript::compile::{CompiledModule, Resolver, compile_module};
@@ -262,6 +263,26 @@ fn add_debug(out: &mut crate::display::DebugGeometry, entities: Vec<(noshape_ker
     }
 }
 
+/// The edges' midpoints picked in `values`, vertices to FeatureScript: a point, not a mate connector with an axis (live
+/// cv50-bridging-spline-to-corner s16: Match tangent to one is refused as a vertex's with no edge).
+fn edge_points(ev: &EvalCtx, values: &ParamValues, out: &mut Vec<PointEntity>) {
+    for v in values.0.values() {
+        match v {
+            ParamValue::Query(refs) => {
+                for r in refs {
+                    let Reference::Implicit { on, inference: Inference::Midpoint } = r else { continue };
+                    if !matches!(**on, Reference::Edge(_) | Reference::SketchEntity { .. }) || out.iter().any(|p| &p.reference == r) {
+                        continue;
+                    }
+                    out.extend(ev.raw_connector(r).map(|c| PointEntity { reference: r.clone(), position: c.origin }));
+                }
+            }
+            ParamValue::Array(items) => items.iter().for_each(|i| edge_points(ev, i, out)),
+            _ => {}
+        }
+    }
+}
+
 /// Run a feature lambda (`cell`: `(context, id, definition)`) on the Part
 /// Studio context, its definition built from `params` (the precondition's
 /// parameters) and the feature's values (`specs` fill the defaults); used for
@@ -283,7 +304,10 @@ pub(crate) fn run_feature(ev: &mut EvalCtx, cell: &Arc<GlobalCell>, params: &[Pa
     // Printed object numbers restart per feature run (the Context is "BuiltIn: 0").
     noshape_featurescript::value::reset_shown_numbers();
     let first_colour = ev.ctx.next_color;
-    let ctx = std::mem::take(&mut ev.ctx);
+    let mut points = Vec::new();
+    edge_points(ev, &values, &mut points);
+    let mut ctx = std::mem::take(&mut ev.ctx);
+    ctx.points.extend(points);
     ev.ctx = variables_of(&ctx);
     let cx = FsContext::new(ctx, ev.feature, ev.name.to_string(), *ev.units, ev.outer_vars.clone(), ev.xform);
     cx.state.lock().feature_order = ev.features.order();

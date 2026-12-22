@@ -440,6 +440,8 @@ impl FsContext {
     pub fn take_context(&self) -> Context {
         let mut st = self.state.lock();
         let mut ctx = std::mem::take(&mut st.ctx);
+        // (The picked edges' midpoints, points for this feature's run only.)
+        ctx.points.retain(|p| !matches!(p.reference, Reference::Implicit { .. }));
         let (hidden, shown): (Vec<_>, Vec<_>) = ctx.bodies.take_all().into_iter().partition(|b| st.hidden.contains(&b.id));
         ctx.bodies.set_all(shown);
         ctx.fs_hidden_bodies = hidden;

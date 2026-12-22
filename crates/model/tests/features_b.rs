@@ -1099,6 +1099,36 @@ fn a_bridging_curve_at_line_ends_matches_their_tangents() {
     assert!(near(info.length, 0.0448539, 1e-7), "{} mm", info.length * 1e3);
 }
 
+/// An edge's midpoint is a point to Bridging curve: Match position runs to it, Match tangent is refused in live's words
+/// (live cv50-bridging-spline-to-corner s16).
+#[test]
+fn a_bridging_curve_takes_an_edges_midpoint_as_a_point() {
+    let mut s = Studio::new();
+    let mut top = noshape_sketch::Sketch::new();
+    let a = top.add_point(DVec2::new(-0.01, -0.02));
+    let b = top.add_point(DVec2::new(0.05, -0.02));
+    top.add_line_between(a, b).unwrap();
+    let s2 = s.sketch(Reference::Plane(DatumPlane::Top), top);
+    let mut front = noshape_sketch::Sketch::new();
+    let line = front.add_line(DVec2::new(0.08, 0.01), DVec2::new(0.08, 0.03)).0;
+    let s3 = s.sketch(Reference::Plane(DatumPlane::Front), front);
+    let mid = Reference::Implicit { on: Box::new(Reference::SketchEntity { sketch: s3, entity: line }), inference: noshape_model::reference::Inference::Midpoint };
+    s.add("bridgingCurve", |p| {
+        p.set("side1", ParamValue::Query(vec![Reference::SketchEntity { sketch: s2, entity: b.0 }]));
+        p.set("side2", ParamValue::Query(vec![mid]));
+        p.set("match2", ParamValue::Enum("POSITION".into()));
+    });
+    let r = s.ok();
+    assert!(r.context.points.is_empty(), "the point is the feature's alone");
+    let (p, q) = r.context.bodies[0].shape.edges()[0].endpoints().unwrap();
+    let end = DVec3::new(0.08, 0.0, 0.02);
+    assert!(p.distance(end).min(q.distance(end)) < 1e-9, "{p} {q}");
+    s.ps.features.last_mut().unwrap().params.set("match2", ParamValue::Enum("TANGENCY".into()));
+    let r = s.regen();
+    let state = r.display.features.last().unwrap();
+    assert_eq!(state.message.as_deref(), Some("Select a single edge or face for tangency matching."), "{:?}", state.status);
+}
+
 #[test]
 fn curves_from_sketch_and_edges() {
     let mut s = Studio::new();

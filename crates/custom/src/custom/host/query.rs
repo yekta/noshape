@@ -345,7 +345,7 @@ impl<'a> QueryCx<'a> {
         }
         if want(EType::Vertex) {
             out.push(Ent::Origin);
-            out.extend((0..ctx.points.len()).map(Ent::Point));
+            out.extend((0..ctx.points.len()).filter(|i| !matches!(ctx.points[*i].reference, Reference::Implicit { .. })).map(Ent::Point));
             for (b, body) in ctx.bodies.iter().enumerate().filter(|(b, _)| shown(b)) {
                 out.extend((0..body.vertices.len()).map(|v| Ent::Vertex(b, v)));
             }
