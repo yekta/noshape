@@ -1,17 +1,21 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-21 13:30 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-22 05:55 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
 
 - Worktree /root/projects/noshape-wt/psui, branch agent/psui. Commit as yekta (AGENTS.md), subject "psui: …".
-- Crate tests: rb.sh default host ymini (DECISIONS eb3f2900a9, rb-hosts psui* ymini; worktree based on eb3f2900a9+); its slot
-  queue 2+ deep: NOSHAPE_RB_HOST=vibex9. Replays and app shots stay on vibex9.
-- App builds and replays on vibex9 (lead 11-29 13:00; vibe2 is the land queue's alone): `NOSHAPE_RB_HOST=vibex9 tools/tiers/rb.sh
-  bash -c "$(cat script)"` until the rb-hosts change (psui* → vibex9) lands; replays through ~/bin/slot there, ≤3 apps, ≤90 min per
-  ticket. The script exports OCCT_ROOT=/opt/occt CARGO_PROFILE_DEV_DEBUG=line-tables-only TMPDIR=$HOME/tmp/psui;
-  `git diff --name-only origin/main | xargs -r touch -c` first. Scripts in /root/psui-scratch/run*.sh (b18/b19 scripts still name
-  vibe2 paths: point them at vibex9). The GPUI dialog matrix is `dialogs::the_dialogs_matrix_matches_live` (DIALOG_ROW=…).
+- Hosts (vibex9 is gone): **spark** first, for crate tests (`NOSHAPE_RB_HOST=spark`, cargo -j 8), app builds and replays; **ymini** is rb.sh's
+  default for psui* (one FIFO build slot, see MAC below), for what needs macOS; **vibe2** only when spark is held (cargo -j 3; its
+  slot is for bool's gate and qa). spark is the user's production machine: DECISIONS "spark" first.
+- Crate tests on spark: NO slot (lead 05:57; the slot is for replays, suites, gates, timing). Plain cargo queues itself, one at a time: sync with
+  rb.sh, then run detached there (/root/psui-scratch/gpu-cargo.sh pattern: `nohup setsid`, ends ALL-DONE), since the ssh connection drops now
+  and then and ends an attached run. Never start test binaries past cargo (par-test.py): that skips the queue. rb.sh drops env prefixes: set
+  them inside the script. `git diff --name-only origin/main | xargs -r touch -c` first.
+- Replays: detached through ~/bin/slot on spark, <=90 min a ticket, one display per ticket:
+  `ssh spark 'nohup setsid bash -c "~/bin/slot bash ~/tmp/psui/fil.sh <app> <src> <out> <names…>" > ~/tmp/psui/<tag>.wait 2>&1 < /dev/null &'`
+  (/root/psui-scratch/fil.sh; ends SIX-DONE in the .wait file). Older run*.sh scripts name vibex9 / vibe2 paths.
+- The GPUI dialog matrix is `dialogs::the_dialogs_matrix_matches_live` (DIALOG_ROW=…).
 - Land only with `tools/tiers/land.sh` (`--status` for results). Start an rb.sh run, wait until it builds (its sync
   done), then land.sh: land.sh's rebase during an rb.sh sync breaks that build.
 - Live: Chrome on :107, CDP 127.0.0.1:9333, helpers /root/live-pw; captures are asked of live2 in
@@ -25,35 +29,32 @@ docs/DECISIONS.md (read first; it wins over anything here).
 ## Tools (/root/psui-scratch)
 
 - `uip-some.sh <out> <names…>`: release build on the rb host, then the named ui-parity scenarios on one Xvfb (:392).
-  Run: `NOSHAPE_RB_HOST=vibex7 tools/tiers/rb.sh bash -c "$(cat /root/psui-scratch/uip-some.sh)" uip-some <out> <names…>`
-  (`~` in remote paths expands locally: pass /home/ngyekta/… paths). Output buffered: the log fills at the end.
+  Run: `NOSHAPE_RB_HOST=spark tools/tiers/rb.sh bash -c "$(cat /root/psui-scratch/uip-some.sh)" uip-some <out> <names…>`
+  (`~` in remote paths expands locally: pass /home/noshape/… paths on spark, /home/ngyekta/… on vibe2). Output buffered: the log fills at the end.
 - `psui-shards.sh <out> <names file>`: the same in 3 shards, then one `--compare-only` score. The names file must be on
   the host (scp it first). psui-names.txt: the 1021 psui-area scenarios with live takes.
 - Compare without rerunning: `python3 tools/ui-parity/run.py --compare-only --out <dir> <names…>` (through rb.sh).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (2026-12-22 05:15 UTC; wins over everything below)
-- SPARK IS OPEN for replays and ALL crate tests (lead 05:19: T1 passed there, render / scene / app too): NOSHAPE_RB_HOST=spark, replays through its
-  ~/bin/slot. DECISIONS "spark" first (the user's production machine; never work around /run/noshape-hold). App there: ~/agents/psui-spark/target/debug/noshape
-  (84401d399d); script pattern /root/psui-scratch/six.sh <app> <src>. numpy is missing there: compare shots here. My vibe2 ticket is withdrawn.
-- NEXT 1: hm1216-dlg-fillet-pre--t1 is 12/34 on spark, from s9 (Fillet opens) radius "5 mm" for live's "4 mm": the scenario has NO seed, so live's remembered
-  radius is missing. Add it as 1d0675de27 did for USER-FLOW-3 (other takes of the same recording may need it too), rerun on spark.
-- NEXT 2: NOSHAPE_REQUIRE_GPU=1, WRITTEN in psui-uf3 as 8cca3d606f, NOT COMPILED OR TESTED: `noshape_render::gpu_or_skip` (crates/render/src/test_gpu.rs)
-  replaces every skip in render / scene tests, both `gpu_pointer`s (also "pick doesn't come back"), the tab-card and display-cache frames tests. Set in t1.sh and
-  land-checks.sh on Linux, and ci-os.yml's T1 step. The lead wants it checked on VIBE2 first (may show tests that never ran there): run render, scene,
-  assembly-ui, part-studio-ui and app tests with NOSHAPE_REQUIRE_GPU=1 set INSIDE the rb.sh command (rb.sh drops env prefixes); then spark. Add a line to
-  docs/TESTS.md. "no silhouette cull on this device" still skips: a missing feature, not a missing device.
-- QUEUED to land 04:25 as bf40dc385b (still being checked 05:2x; 8cca3d606f sits on top of it): drawing rows 26 px, assembly rows 24 of 26 px,
-  `related_line`, Extend's marks (uf4 s137-s143). Tests green. Once landed: read the rows and Extend's marks in the app's pixels, update the matrix rows
-  ("pixels in the app not read yet"). The band turning orange on the move AFTER landing on the curve is read from s139 + R6: one shot asked of live2.
-- USER-FLOW-3 on 84401d399d DONE (vibe2 ~/tmp/psui/uf3g/hm1221-userflow3--t1, --t2; run.log): t1 474/481, t2 457/481 states; both first differ at
-  s109 (the Sketch button's tooltip text). t1's others: dialog state ok / error and row state (6 steps). t2: 3 parts / 1 (3 steps) and row states.
-  NOT done: which steps, the looks after Fillet 1, s286 / s326 / s387 row lighting, the step list in the relay.
+## NOW (2026-12-22 05:55 UTC; wins over everything below)
+- LANDED bf40dc385b: drawing rows 26 px, assembly rows 24 of 26 px, `related_line`, Extend's marks (uf4 s137-s143).
+- RUNNING on spark: main's app (worktree psui-spark, detached at main) builds, then replays dr-b, manip-mf-look and userflow4 t1 with shots
+  (~/tmp/psui/main-px.wait, out ~/tmp/psui/mainpx/). For: the rows and Extend's marks in the app's pixels, then the matrix rows
+  that say "pixels in the app not read yet" (interaction-feel.md ~126, 127, 1191-1193).
+- COMMITTED in psui-uf3, not queued (on bf40dc385b): NOSHAPE_REQUIRE_GPU (8cca3d606f, `noshape_render::gpu_or_skip`, set by t1.sh, land-checks.sh and
+  ci-os.yml on Linux), TESTS.md line, seeds (Fillet 4 mm in the four hm1216-dlg-fillet takes; Keep tools in userflow3 t2). UNCOMMITTED there:
+  back_face_cull's message lists every differing pixel. Its tests run on vibe2 (gpu-test.log) and spark (~/tmp/psui/gpu-cargo.wait, ends ALL-DONE):
+  render, scene, assembly-ui, part-studio-ui, app. A test that fails with "no GPU to test on" never ran there: fix it or name its owner, no exemptions
+  (lead). Land when both are green. "no silhouette cull on this device" still skips: a missing feature, not a missing device.
+- DONE: the Fillet takes match on spark (34/34, 34/34, 39/39, 39/39). USER-FLOW-3: t1 474/481, t2 474/481 (with the Keep tools seed): s444-449 Shell 1 at
+  2.5 mm (bool's SHELL S1-S3), s109 tooltip timing (closed). Row lighting equal on all steps (s286, s326, s387). Posted in the relay.
+- T2-BACK-FACE-CULL-5PX (qa, P3, mine): 5 px differ where 3 may (cylinder, [0.3, -1, 0.8], perspective, edges). The spark run prints the
+  pixels: outline pixels -> the limit, a face's -> the renderer.
 - uf4 looks DONE for all steps with a valid live shot (s1-s533): s195-s199, s523 follow skasm's s178 geometry; s530 is the moment of closing. s48 closed
   (recorder artefact: moves to where the pointer already rests). "Add comment" is left out on purpose.
 - Asked of live2 (queued on L4): a sheet row's arrow column hovered; a view under a sheet that isn't open clicked (live selects it, ours ignores it);
-  a new Group's list row; Extend's second move on the curve.
+  a new Group's list row; Extend's second move on the curve (read from s139 + R6 so far).
 
 ## NEWER 2026-12-21 (written 2026-12-21 23:22 UTC; wins over STATE below)
 - LANDED: abaa3a37 (ebff489e20), the Origin constraint fix (80aa87a53d; trim replay 223/223), matrix rows (f60247ae6c).
@@ -112,7 +113,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - vibe2: builds with -j 3 (earlyoom killed rp8's rustc).
 
 ## STATE 2026-12-21 19:45 UTC
-HOSTS NOW: vibex9 down (lead handles psui-uf2 there): app builds + replays on vibe2 through ~/bin/slot, NO timeout on the wait
+HOSTS then (now: see Setup): app builds + replays on vibe2 through ~/bin/slot, NO timeout on the wait
 (queue detached: `ssh vibe2 'nohup setsid bash -c "~/bin/slot bash <script>" > ~/tmp/psui/<tag>.wait 2>&1 < /dev/null &'`,
 watch the .wait file); crate tests on ymini. vibe2: ~/agents/psui-uf3 (src synced at ae125bb, release binary built by rp6).
 LANDED: c960c5657b plane pick ranking (s43 trace over a fill, s222 Top over Plane 1's edge) + 97d5701f0d runner trace hover.
