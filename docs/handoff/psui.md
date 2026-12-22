@@ -33,27 +33,20 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (2026-12-22 03:08 UTC; wins over everything below)
-Lead's order 03:08: (1) compact at 200k, (2) spark for replays, (3) crate tests with NOSHAPE_RB_HOST=spark, NOT render / scene / app until the lead
-says a T1 passed there, (4) NOSHAPE_REQUIRE_GPU.
-- SPARK (`ssh spark`; read DECISIONS "spark" first: the user's production machine, GPU blocked on purpose, no sudo, never work around
-  /run/noshape-hold; ~/bin/slot there). Worktree /root/projects/noshape-wt/psui-spark, detached at 84401d399d (the green vibe2 has staged, a dev
-  build). App built there (9m53, no package missing).
-  Baseline: /root/psui-scratch/six.sh <app> <src> (6 short takes, shots, ends SIX-DONE) QUEUED on vibe2's slot -> ~/tmp/psui/six.wait, ~/tmp/psui/six/.
-  spark's half is DONE (its ~/tmp/psui/six.wait, ~/tmp/psui/six/): wakefirst-a2 43/43, wakefirst-f 43/43, dlg-extrude-in 39/39, dr-b 42/42, manip-mf-look
-  36/36, dlg-fillet-pre 12/34 (from s9 "5 mm" for live's "4 mm": ours or spark's? vibe2's take tells). 67-84 s a take.
-  Next: vibe2's half (queue 5 at 03:50), compare states and shots, check the adapter is lavapipe, add an assembly take.
-  numpy is missing on spark (run.py doesn't need it): compare shots here. Counts agree -> tell the lead, who announces it.
-- NOSHAPE_REQUIRE_GPU=1 (not started): render and scene tests print "skipping" and pass without a GPU device; with it they fail (one shared helper).
-  Set it in ci-os.yml's Linux job, tools/tiers/t1.sh on Linux and the land check. Check on vibe2 first.
-- IN psui-uf3, 3 commits (b73f804b80, 21875025a2, b12bcdc777):
-  b73f804b80 rows (drawing 26 px, assembly 24 of 26 px, related line drawn over the row). Its first run was red: `list` drops an item's own margin, so
-  assembly rows stood 24 px apart: fixed in 21875025a2 (each item in a v_flex), with the pitch of instances and mates tested; the drawing test lacked a view.
-  b12bcdc777 Extend's marks (uf4 s137-s143): picked line and its end unlit (`extend_picked`), no preview dot until the pointer moves, a snap's 17 px outline
-  on the curve reached, band orange only on a move AFTER landing on the curve (read from s139 + R6; one shot asked of live2), nothing lit after
-  the second click until the pointer moves. Two scene tests changed, one new feel row, 3 matrix rows.
-  Tests all GREEN (assembly 296, drawing 235, Part Studio UI 1350 on ymini; Extend's fix 292 on spark; noshape-scene 595 on vibe2).
-  QUEUED to land 04:2x as bf40dc385b (5 commits). Once landed: read the rows and Extend's marks in the app's pixels, update the matrix rows.
+## NOW (2026-12-22 05:15 UTC; wins over everything below)
+- SPARK IS OPEN for replays and ALL crate tests (lead 05:19: T1 passed there, render / scene / app too): NOSHAPE_RB_HOST=spark, replays through its
+  ~/bin/slot. DECISIONS "spark" first (the user's production machine; never work around /run/noshape-hold). App there: ~/agents/psui-spark/target/debug/noshape
+  (84401d399d); script pattern /root/psui-scratch/six.sh <app> <src>. numpy is missing there: compare shots here. My vibe2 ticket is withdrawn.
+- NEXT 1: hm1216-dlg-fillet-pre--t1 is 12/34 on spark, from s9 (Fillet opens) radius "5 mm" for live's "4 mm": the scenario has NO seed, so live's remembered
+  radius is missing. Add it as 1d0675de27 did for USER-FLOW-3 (other takes of the same recording may need it too), rerun on spark.
+- NEXT 2: NOSHAPE_REQUIRE_GPU=1, WRITTEN in psui-uf3 as 8cca3d606f, NOT COMPILED OR TESTED: `noshape_render::gpu_or_skip` (crates/render/src/test_gpu.rs)
+  replaces every skip in render / scene tests, both `gpu_pointer`s (also "pick doesn't come back"), the tab-card and display-cache frames tests. Set in t1.sh and
+  land-checks.sh on Linux, and ci-os.yml's T1 step. The lead wants it checked on VIBE2 first (may show tests that never ran there): run render, scene,
+  assembly-ui, part-studio-ui and app tests with NOSHAPE_REQUIRE_GPU=1 set INSIDE the rb.sh command (rb.sh drops env prefixes); then spark. Add a line to
+  docs/TESTS.md. "no silhouette cull on this device" still skips: a missing feature, not a missing device.
+- QUEUED to land 04:25 as bf40dc385b (still being checked 05:2x; 8cca3d606f sits on top of it): drawing rows 26 px, assembly rows 24 of 26 px,
+  `related_line`, Extend's marks (uf4 s137-s143). Tests green. Once landed: read the rows and Extend's marks in the app's pixels, update the matrix rows
+  ("pixels in the app not read yet"). The band turning orange on the move AFTER landing on the curve is read from s139 + R6: one shot asked of live2.
 - USER-FLOW-3 on 84401d399d DONE (vibe2 ~/tmp/psui/uf3g/hm1221-userflow3--t1, --t2; run.log): t1 474/481, t2 457/481 states; both first differ at
   s109 (the Sketch button's tooltip text). t1's others: dialog state ok / error and row state (6 steps). t2: 3 parts / 1 (3 steps) and row states.
   NOT done: which steps, the looks after Fillet 1, s286 / s326 / s387 row lighting, the step list in the relay.
