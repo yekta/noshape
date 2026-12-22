@@ -880,9 +880,28 @@ struct Folds
 };
 
 constexpr double REGULAR = 1e-3;
-// (Where a sheet that folds ends: short of it, as its own parameters are no measure at the fold itself; what that leaves
-// out is a ten thousandth of the way on.)
-constexpr double ENDS    = 1e-2;
+// (Where a sheet that folds ends: live's end 0.9 um of the offset's own length short of the fold, and the straight one
+// leaves there; never nearer than a hundredth of the length kept, as at the fold itself the parameters are no measure.)
+constexpr double ENDS  = 1e-2;
+constexpr double SHORT = 0.9e-6;
+
+bool before_fold(const Kept& K, double u, double v)
+{
+  int          c    = 0;
+  const double kept = kept_length(K, u, v, &c);
+  if (kept < ENDS)
+    return false;
+  if (kept > 0.5)
+    return true;
+  // (What is kept falls evenly towards the fold: half of it times the way left is the offset's length left.)
+  const double h  = 1e-4 * (K.own[2 * c + 1] - K.own[2 * c]);
+  const double k0 = c == 0 ? kept_length(K, u - h, v) : kept_length(K, u, v - h), k1 = c == 0 ? kept_length(K, u + h, v) : kept_length(K, u, v + h);
+  gp_Pnt       p;
+  gp_Vec       du, dv;
+  K.base->D1(u, v, p, du, dv);
+  const double falls = std::abs(k1 - k0) / (2 * h * (c == 0 ? du : dv).Magnitude());
+  return kept * kept >= 2 * SHORT * falls;
+}
 
 bool folds_of(const Kept& K, Folds& F, std::string& why)
 {
@@ -901,7 +920,7 @@ bool folds_of(const Kept& K, Folds& F, std::string& why)
   F.across            = votes[0] >= votes[1] ? 0 : 1;
   const int    c = F.across, o = 1 - c;
   const double c0 = K.own[2 * c], c1 = K.own[2 * c + 1];
-  auto         regular = [&](double w, double x) { return (c == 0 ? kept_length(K, x, w) : kept_length(K, w, x)) >= ENDS; };
+  auto         regular = [&](double w, double x) { return c == 0 ? before_fold(K, x, w) : before_fold(K, w, x); };
   int          count = -1;
   for (int i = 0; i <= 32; ++i)
   {
@@ -1314,15 +1333,7 @@ bool sheets_of(Kept& K, const std::vector<Cut2d>& cuts, double run, std::vector<
               const gp_Pnt2d x = pc->Value(s);
               gp_Pnt         y;
               gp_Vec         du, dv;
-              // (Along the face's way at the fold itself.)
-              double in = x.Coord(c + 1), past = r == 0 ? K.own[2 * c] : K.own[2 * c + 1];
-              if (kept_length(K, c == 0 ? past : x.X(), c == 0 ? x.Y() : past) < REGULAR)
-                for (int i = 0; i < 50; ++i)
-                {
-                  const double m = 0.5 * (in + past);
-                  (kept_length(K, c == 0 ? m : x.X(), c == 0 ? x.Y() : m) >= REGULAR ? in : past) = m;
-                }
-              K.base->D1(c == 0 ? in : x.X(), c == 0 ? x.Y() : in, y, du, dv);
+              K.base->D1(x.X(), x.Y(), y, du, dv);
               w = c == 0 ? du : dv;
               if (w.Magnitude() < 1e-12)
                 return false;
@@ -2182,7 +2193,7 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
       auto                      regular = [&](double s) {
         s = s > s1 ? s - whole : s;
         const gp_Pnt2d a = A.on(pc[0]->Value(s)), b = B.on(pc[1]->Value(s));
-        return kept_length(A, a.X(), a.Y()) >= ENDS && kept_length(B, b.X(), b.Y()) >= ENDS;
+        return before_fold(A, a.X(), a.Y()) && before_fold(B, b.X(), b.Y());
       };
       constexpr int N     = 96;
       int           first = 0;
@@ -2679,11 +2690,43 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
     std::string l;
     for (const auto& [k, m] : now)
       l += " " + std::to_string(k) + ":" + std::to_string(m.Extent());
+    ShapeIMap in_wall;
+    TopExp::MapShapes(result, TopAbs_FACE, in_wall);
+    for (const auto& [k, m] : now)
+    {
+      double  area = 0;
+      int     count = 0;
+      Bnd_Box bx;
+      for (int i = 1; i <= m.Extent(); ++i)
+      {
+        if (!in_wall.Contains(m(i)))
+          continue;
+        GProp_GProps g;
+        BRepGProp::SurfaceProperties(m(i), g, 1e-7);
+        area += g.Mass(), BRepBndLib::Add(m(i), bx), ++count;
+      }
+      if (k < 0 || bx.IsVoid())
+        continue;
+      double b[6];
+      bx.Get(b[0], b[1], b[2], b[3], b[4], b[5]);
+      std::fprintf(stderr, "sheets: area %d (%d faces) %.3f box %.2f %.2f %.2f %.2f %.2f %.2f\n", k, count, area * 1e6, b[0] * 1e3, b[1] * 1e3, b[2] * 1e3, b[3] * 1e3, b[4] * 1e3, b[5] * 1e3);
+    }
     std::fprintf(stderr, "sheets: inner faces by sheet%s\n", l.c_str());
   }
   if (dbg)
   {
     std::fprintf(stderr, "sheets: wall %.4f mm3 valid %d\n", volume_of(result) * 1e9, (int)BRepCheck_Analyzer(result).IsValid());
+    std::fprintf(stderr, "sheets: solid before %.4f\n", volume_of(solid) * 1e9); // UF3-TEMP
+    ShapeIMap rim;
+    TopExp::MapShapes(result, TopAbs_EDGE, rim);
+    for (int i = 1; i <= rim.Extent(); ++i)
+      if (!BRep_Tool::Degenerated(TopoDS::Edge(rim(i))))
+      {
+        BRepAdaptor_Curve c(TopoDS::Edge(rim(i)));
+        const gp_Pnt      a = c.Value(c.FirstParameter()), b = c.Value(c.LastParameter()), m = c.Value(0.5 * (c.FirstParameter() + c.LastParameter()));
+        if (std::abs(a.Z() - 0.018) < 1e-6 && std::abs(b.Z() - 0.018) < 1e-6 && std::abs(m.Z() - 0.018) < 1e-6)
+          std::fprintf(stderr, "sheets: rim edge %.3f %.3f mid %.3f %.3f to %.3f %.3f\n", a.X() * 1e3, a.Y() * 1e3, m.X() * 1e3, m.Y() * 1e3, b.X() * 1e3, b.Y() * 1e3);
+      }
     // UF3-TEMP: the wall's thickness, measured at points of its inner faces.
     double least = 1e9, most = 0;
     int    n = 0, thin = 0, run_on = 0;
