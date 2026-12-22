@@ -60,3 +60,10 @@
   fixed to say copies: QUEUED 5e926b6dd1. psui >200k -> relay 13:1x; lead told.
 - DONE 12-21 06:xx: psui's remembered seed for USER-FLOW-2 queued 053d9cb0e6 (hole Metric C_BORE Drilled 5, 9.75x5, Blind 12; chamfer 1 mm;
   REST dump l24/c391/full.json via c391/stfull.js). Relay 06:xx to psui. core: ours mirrors USER-FLOW-2's cut without Reapply (nothing needed).
+
+## moved 2026-12-22 (12-18/19 lists)
+- QUEUED today (lead reports lands): dimreach 2fc55a14 (main), tcnt 5ecc6541, nout 9cf5f38617, dimreach-old ca4117e8ce, recttile
+  c9869624a0, walkmidsq 09854cb20a. ON MAIN: dragst (6 files = 10 cells x 2 valid takes; lead + qa told; qa 9/10 =, cell i -> skasm
+  SKETCH-DRAG-CARRY-SEL) + escsel. Answered today: core Move face (c307, own doc live2 core movface scratch; case 2 live FULL slab 56408.605,
+  ours notch 55544.765), bool shell 0.1 mm sliver (c309; index.md shell-fuzz-1217; KGeC kept on KFmC side only). FS evaluate 429 since 22:40: use
+  bodydetails/massproperties/tessellatedfaces (bin/c307mp, c309geo).

@@ -5,11 +5,6 @@ Markers go to rt/run.log; wait on them with until-loops. Background chains die a
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
 ## OLDER (07:1x UTC 12-19) lists/gens in /root/live2-scratch/l24 (c286-c313); agent_status first: >200k -> notes via the lead
-- QUEUED today (lead reports lands): dimreach 2fc55a14 (main), tcnt 5ecc6541, nout 9cf5f38617, dimreach-old ca4117e8ce, recttile
-  c9869624a0, walkmidsq 09854cb20a. ON MAIN: dragst (6 files = 10 cells x 2 valid takes; lead + qa told; qa 9/10 =, cell i -> skasm
-  SKETCH-DRAG-CARRY-SEL) + escsel. Answered today: core Move face (c307, own doc live2 core movface scratch; case 2 live FULL slab 56408.605,
-  ours notch 55544.765), bool shell 0.1 mm sliver (c309; index.md shell-fuzz-1217; KGeC kept on KFmC side only). FS evaluate 429 since 22:40: use
-  bodydetails/massproperties/tessellatedfaces (bin/c307mp, c309geo).
 - 12-18 04:4x STATE (resume here; see 05:5x below). DONE: core 6c + 6d (index.md; core parked #38). bool Rings regen + 8 fuzz Shells (live OK 08f5/26e0/2ada/ae90,
   "Could not shell part with selections." 0b0f/8ec1/c82c/e7f1; bf37 case A NOT hollow; shell-fuzz-1217/index.md; REQUESTS answered; lead relays to
   bool). QUEUED: 62283f24 selhov-ps retake t1+t2 + bracket t2 + edit t2 (on main); b80bb456 arcs-sk t1+t2; 2ad9c64b arcs t1+t2 (qa told each; qa
@@ -18,23 +13,28 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   Live (t1=t2): Trim cuts the cross line to (20,0)-(20,20); drags of the cross line (MIDPOINT on (20,0)) and corner (10,20) move nothing;
   arcs Revolve: region click (15,10) preselects JGC but selects NOTHING (ch []), Revolve 1 error (cause unknown; qa treats a mismatch as open question).
   q toggles the selection and the Line tool's construction state (psui told via lead).
-- NOW 12-22 11:59. ORDER (lead ~12:00): skasm's CHAIN-DRAG first (the last cause left in hooksnap, both takes), then psui's rows (MATRIX-OPEN-ROWS), then USER-FLOW-5 (tonight), then the rest.
-  Relay = lead-scratch/relay/live2-c153-0750.md. No /featurescript until 21:10 UTC, not even to test (uip/mkdoc.body.js throws on it before 21:20); after that one script for all entities, stop at the first 429/503.
-  L4 QUEUE: unit l24-pp-L4q runs ev/laneq.sh on c420/L4.q, one name a line; the running take is in c420/L4.q.now. Reorder or add by editing L4.q under `flock c420/L4.q.lock`, no restart.
-  Order now: sd385again (running), chaindrag, wakejump6, hoverundo2, filflip, normband, facetool, arcpaste, listdrag, closedref, userflow5-probe, ptclevel a-f, dragclick t1/t2, linereach 1/2, midspan-*,
-  viewtop, zoomreach, dimloop-*, arcmid-a/b, extband2, menurow, holeorigin, paltol, paltxt-*, refcard1-3 (seed names hm1222-*, ptclevel/dragclick hm1221-*).
-  Names from the 07:17 sign-out have an EARLIER "rc=0 1s" line in rt/run.log that isn't a take; filflip's real rerun is its THIRD line. rc=0 isn't enough: look for ok:false.
-  ANSWERED since 10:40 (all in the relay): DRW-EXT-OVER-EDGE (drawing/extoveredge.json; open: is the reach px or sheet size -> zoomreach); WAKE-JUMP replays (sketch/wakejump.json: sd385's geometry takes
-  PARALLEL 3 of 3, angle limit +5.96 / -4.28 deg, a far earlier line doesn't stop it); HOVER-AFTER-UNDO first half (sketch/hoverundo.json); Fillet flip arrow = flipAsymmetric (core/asym-fillet-side-1221/index.md).
-  READERS (run in l24): chaindrag: skallfull reads before / after / undone per case a, a2, b-point, c-left, c-right, d-nolevel, e-90 (generator c420/batch3.py; no reader yet) -> live/sketch/chaindrag.json, skasm.
-  sd385again (reads after line 1, line 2, Escapes; Show constraints ON) and wakejump6 (c419/ana_wake.py) -> wakejump.json `not_settled`, skasm. hoverundo2 (c420/ana_hu.py) -> hoverundo.json, psui.
-  filflip: only confirms the swapped sides (coordinates now read). normband, facetool, arcpaste, listdrag (c420/matrix.py, flrows.js; no readers yet), closedref (c420/drwbatch.py, c405/drwrows.js)
-  -> live/psui/matrix-open-1222.json; row 4 (image library search) has no take yet.
-  userflow5-probe: c420/gen.py; read its failures, fix, `gen.py t1 t2`, 2 takes (<= 40 min each, split if the drawing half is slow), land with start doc-base-pin-arm in tests/ui-parity/starts.json.
-  ptclevel, dragclick (c404/gen.py; skasm needs only (a)-(e), (g)) -> ptcircle-level.json, dragclick.json. linereach c411/ana_reach.py. midspan c420/ana_mid.py -> levelpar.json `midspan`.
-  viewtop (qa P3): Projected view tool's parent after step 7 = VIEW "Top" (real rule, tell skasm) or EDGE (new take replaces the old). zoomreach c420/ana_menu.py. extband2 -> sketch/extpicked.json.
-  menurow, holeorigin -> drawing/menurow.json; paltol, paltxt-* (c420/palread.js) -> drawing/palettetext.json; refcard1-3 (refobs.js timing, refcard.js boxes; starts config2-block-drawing) -> drawing/refcard.json.
-  Drawing steps cost 20-28 s each unless "quick": true. After each: ANSWERED in REQUESTS, relay, delete dumps by exact list. A cut take leaves a "start ... Copy N" tab on L4 (c410/g_left.js lists them).
+- NOW 12-22 13:41. Lead's order on L4: skasm's spline repeats, the sd385 retake, the chamfer colour for psui, psui's open rows (listdrag included), then the rest. Relay = lead-scratch/relay/live2-c153-0750.md.
+  TWO LANES, one queue each: units l24-pp-L4q / l24-pp-L2q run ev/laneq.sh on c420/L4.q / c420/L2.q (one name a line; the running take in *.q.now). Reorder or add under `flock c420/L<n>.q.lock`, no restart; a
+  unit that ended (QUEUE EMPTY in rt/run.log) is started again with `systemd-run -q --unit l24-pp-L<n>q -E HOME=/root -E PATH=$PATH -E TAKE_TIMEOUT=5400 bash <l24>/ev/laneq.sh <n> <l24>/c420/L<n>.q`.
+  L2 takes only what `ev/sticky.py <seed> 2` allows, and starts its .nstate-uip-2.json has. ev/lane.sh now runs ev/signed.sh before each take (lead 13:4x): signed out = says so in run.log, signs in once;
+  still out = "PAUSED" in run.log and the relay, the take waits and nothing is lost. By hand: `CHECK_ONLY=1 bash ev/signed.sh <n> x` (rc 0 = signed in).
+  L4 now: splarm3-a (running), splarm3-b, sd385-glyph-parallel--t1/t2, hoverundo3 (chamfer), filflip, listdrag, libsearch, closedref, viewtop, zoomreach, menurow, holeorigin, paltol, paltxt-*, refcard1-3.
+  L2 now: normband (running), facetool, arcpaste, ptclevel a-f, dragclick t1/t2, linereach 1/2, midspan-*, dimloop-*, arcmid-a/b, extband2 (names hm1222-*, ptclevel/dragclick hm1221-*).
+  AFTER 21:10 UTC: /featurescript. First core's cone point shortest lengths (14 of 12,755, docs/handoff/core.md item 4; no REQUESTS entry, ask core for the list), ONE call at a time, stop at the first refusal.
+  SD385 RETAKE (lead ruling): both new takes must have PARALLEL. If so: keep the old seed with the note "PARALLEL 4 of 4 on 12-22, not in this take", land the two new ones (hm1222-sd385-glyph-parallel--t1/t2, start block),
+  tell skasm to score only the new ones. If either has none: replace NOTHING, tell the lead and skasm.
+  DONE today: USER-FLOW-5 queued 942084d6 (hm1222-userflow5--t1/t2, start doc-base-pin-arm, t1 = t2, 307 steps; gen c420/gen.py, compare c420/cmp12.py <name>; behaviours.md 'USER-FLOW-5'; psui replays it once on main);
+  CHAIN-DRAG (sketch/chaindrag.json); HOVER-AFTER-UNDO (sketch/hoverundo.json; only the chamfer line's colour open); WAKE-JUMP leftovers (wakejump.json nearest_line); DRW-EXT-OVER-EDGE; Fillet flip arrow;
+  SPLINE-ARM-DRAG-PATH first half (sketch/splarmpath.json: 20 = 40 moves bit-identical, 1-2 moves don't drag; data of the first half also in c420/splarm2.json).
+  READERS (run in l24): splarm3: c420/ana_splarm.py hm1222-splarm3-a hm1222-splarm3-b -> splarmpath.json `not_settled`, mark REQUESTS (skasm 12:03), relay skasm. hoverundo3: c420/ana_cham.py (both lines' colours at up to 9 points)
+  -> hoverundo.json chamfer, psui (told NOT to code #818898). normband, facetool, arcpaste, listdrag, closedref: c420/ana_matrix.py <name without hm1222-> (never run on real data yet); libsearch: js c420/liblist.js reads (st, onshape,
+  environment, down), its second-row click is a follow-up take; all -> live/psui/matrix-open-1222.json, mark REQUESTS (psui 10:25), relay psui.
+  filflip: only confirms the swapped sides; its rerun is the THIRD rc line. ptclevel, dragclick (c404/gen.py; skasm needs only (a)-(e), (g)) -> ptcircle-level.json, dragclick.json. linereach c411/ana_reach.py (psui).
+  midspan c420/ana_mid.py -> levelpar.json `midspan`. dimloop-*, arcmid -> dimloop.json, arcmidsplit.json (skasm). extband2 -> sketch/extpicked.json (psui). zoomreach c420/ana_menu.py -> extoveredge.json (px or sheet size).
+  viewtop (qa P3): Projected view's parent after step 7 (USER-FLOW-5: after ONE projected view the tool has no parent, a click on empty sheet places nothing). menurow, holeorigin -> drawing/menurow.json;
+  paltol, paltxt-* (c420/palread.js) -> drawing/palettetext.json; refcard1-3 (refobs.js, refcard.js) -> drawing/refcard.json. Names from the 07:17 sign-out have an EARLIER "rc=0 1s" line that isn't a take. rc=0 isn't enough: look for ok:false.
+  LESSONS: a case that may do nothing goes LAST in its take (its Ctrl+Z removes the drawing); after a handle drag the next empty click keeps the selection (click empty twice); the sketch toolbar's chamfer row is "Chamfer";
+  recorder fixed 12-22 (run.mjs ASMEID): whole-document assembly takes now read mates by REST, so renamed mates stay. After each: ANSWERED in REQUESTS, relay, dumps deleted by exact list; leftover tabs: c410/g_left.js.
 - DONE 12-21 08:50: USER-FLOW-3 queued f0cce6e03d (hm1221-userflow3--t1/t2, t1 = t2, 482 steps; behaviours.md 'USER-FLOW-3'; relay 08:50;
   core + lead messaged, bool/skasm via relay). gen l24/c390/gen.py `[n] [name]`. Lessons: Boolean Keep tools is remembered across Booleans
   (use {checkbox,set}); Loft/Extrude flip New->Add (click New after picks); Split renames parts by list order; hide via face rclick 'Hide Part'.
