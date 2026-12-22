@@ -202,6 +202,8 @@ delete the line to bring it back to T1. Record the move below.
 
 ## Measurements
 
+Every gate script says "not measured" when a check couldn't run (timed out, no output, no documents), and that never counts as a GO (lead, 12-22).
+
 **2026-10-26, this machine (16 cores, idle), after a full build, every test binary run back to back:**
 - Before the split: 98 binaries, 616 s of test time. Dominated by single tests: standard-content recipes vs live
   (144 s, 90 s, 34 s, 29 s, 28 s…), std_oracle (69 s), custom_features' std sheet metal (45 s), parting-line draft
