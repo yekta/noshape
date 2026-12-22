@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-22 20:02 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-22 20:21 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -37,21 +37,17 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (2026-12-22 20:02 UTC)
+## NOW (2026-12-22 20:21 UTC)
 
 **In order:**
-1. **351ba29f** (labels, the user's variable case; 6 commits) is in the land queue, checked again since 19:35, stacked on bool's Shell change. Look with `git log origin/main`; if it
-   fails, tell the lead at once. When it's on main, queue `bash /root/psui-scratch/land-eh2.sh` in the background at once: on main by about 23:00 for the 05:00 release.
-2. What to queue (worktree psui-uf3; land-eh2.sh lands whatever is checked out there):
-   - **psui-uf3 = 5ae3ceb118**: the eight commits + the permanent variable test. All green, can go alone.
-   - **psui-next** (checked out) = 5ae3ceb118 + 13 more: ahc68-bnd-v and -bnd-u; a drawing view under the pointer exported as VIEW; Hole table properties keep the table selected and light its
-     origin; mate limit boxes' tooltips; run.py (old recorders' Variable tables, a placed hole table); a cleared Depth's red gone after Tab (EXTRUDE-DEPTH-CLEARED-STAYS-RED, 16f6697118);
-     Export as DXF/DWG's first focus; Replicate's "N missing selection(s)."; a view's label as its name is written (Front, was FRONT; op too); matrix rows.
-     Green: drawing-ui 248, assembly-ui 301 (both before the last two fixes), test_compare.py. Running: the full Part Studio suite (ymini2, psfull.log), then Replicate's test and
-     ops' drawing e2e (spark, rep2.log). If all green, queue psui-next whole.
+1. **351ba29f is on main** (51e4765d24, 20:19 UTC): labels, the user's variable case, line reach, list drag, script limit. The lead can tell the user once it's released.
+2. **psui-next, 23 commits, being queued since 20:20** from worktree psui-uf3 (log /root/psui-scratch/land-eh.log; `git log origin/main` for "psui: hover matrix: Replicate's missing picks"):
+   the eight, the permanent variable test, ahc68-bnd-v and -bnd-u, a drawing view exported as VIEW, Hole table properties, mate limit tooltips, run.py's rules, EXTRUDE-DEPTH-CLEARED-STAYS-RED,
+   Export as DXF/DWG's focus, Replicate's missing picks, a view's label as its name (Front, was FRONT). Wanted on main by about 23:00. Green before queuing: Part Studio 1370, drawing-ui 248,
+   assembly-ui 301 + Replicate's 6, ops' drawing e2e 38, test_compare.py.
 3. After the land: the "landing 12-22" matrix rows to final; the TICKETS lines in /root/psui-scratch/tickets-todo.txt; tick UI-SCRIPT-WATCHDOG-LONG-TAKES; tell qa the commit (promised); tell live2
    that caa5076dbe and 6fd6462255 (view retakes) can land: they need psui-next's export of VIEW, or about 40 drawing takes fail.
-4. **Old takes:** oldtix-q3.sh waits in spark's slot (244 takes, 6 apps, results ~/tmp/psui/oldtix-n, `rows.py`-style counts only). It confirms the 18 of ot/classified.md that look fixed; tick the
+4. **Old takes:** oldtix-q3.sh waits in spark's slot (on psui-next's app of 20:08; before it drw5.sh: 35 takes, drw5.out; 244 takes, 6 apps, results ~/tmp/psui/oldtix-n, `rows.py`-style counts only). It confirms the 18 of ot/classified.md that look fixed; tick the
    matching ones, then fix what a user notices first (wrong picks, wrong values, things in the wrong place).
 
 **Open questions**

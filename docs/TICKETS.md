@@ -48,7 +48,7 @@ The 7 drawing takes that had never been scored, on green def9307e4e: all match (
 
 ## qa 12-22 15:4x: a long scenario runs into the app's own time limit; owner psui (the test's side)
 
-- [ ] P2 **UI-SCRIPT-WATCHDOG-LONG-TAKES (psui)** (the test, not the app's behaviour): ui_script.rs `watchdog` allows 180 s + the scenario's waits + 2 s a step, 1,235 s for hm1221-userflow3 (481
+- [x] (fixed bde66e775b, on main 12-22 20:1x: 3 s a step) P2 **UI-SCRIPT-WATCHDOG-LONG-TAKES (psui)** (the test, not the app's behaviour): ui_script.rs `watchdog` allows 180 s + the scenario's waits + 2 s a step, 1,235 s for hm1221-userflow3 (481
   steps). The takes need 19 to 20.5 min on vibe2 three at a time, so on 12-22 (load 50, green 8482f3e686) both were ended at the limit and gave no result ("not measured"; no panic in the shard log). Wanted: 3 s a step in
   `watchdog` and the same in run.py `run_one`, whose limit has to stay above it; and run.py's "no recording" line shows "UI-SCRIPT FAIL: not done after …" first, since it's cut at 600 characters before it gets there.
 
@@ -276,7 +276,7 @@ Each fails alone with the same message on x86 too (vibe2, the land queue's test 
   check repeats work; Shells unchanged.
 
 ## qa 12-18 19:3x: each tab keeps its own undo/redo in live; ours loses the Variable Studio's redo after a Part Studio edit (hm1218-vars-a); owner psui
-- [ ] P2 **UNDO-PER-TAB-VARS (psui)** (qa; live2 takes d55dc3554a, green f1e5316ee5, unit qa-uis-zzzzzzzzvarsA, vars a-c 2/6, 600/770;
+- [x] (matches, psui 12-22: hm1218-vars-a..e t1 718/718 with 4c9781c712 in the build) P2 **UNDO-PER-TAB-VARS (psui)** (qa; live2 takes d55dc3554a, green f1e5316ee5, unit qa-uis-zzzzzzzzvarsA, vars a-c 2/6, 600/770;
   b matches; t1 = t2). hm1218-vars-a: #w 85 -> 80 by mod+z in Variable Studio 1 (s100 undo/redo true/true), to Part Studio 1 (s103
   redo false: its own history), Sketch 1 edited and OK (s115), back to Variable Studio 1 (s118): live redo true again, ours false,
   so ours' mod+y (s120) does nothing and #w stays 80: Sketch 1 reopened (s130) live 85 / ours 80 (.sketch.geometry points, 18
