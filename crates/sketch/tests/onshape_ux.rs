@@ -1722,6 +1722,109 @@ fn an_upright_dragged_beside_its_tangent_arc_keeps_the_arcs_radius_and_far_end()
     }
 }
 
+/// Where a drag between two screen points in `moves` moves solves, in px from the press: each new whole pixel from the third
+/// move on, 2 px off.
+fn pixels(from: DVec2, to: DVec2, moves: usize) -> Vec<DVec2> {
+    let whole = |p: DVec2| (p + 0.5).floor();
+    let mut out: Vec<DVec2> = (3..=moves).map(|k| whole(from.lerp(to, k as f64 / moves as f64)) - whole(from)).filter(|d| d.length() >= 2.0).collect();
+    out.dedup();
+    out
+}
+
+/// Live2 splarmpath: a spline (-10,0) (5,10) (20,0), its ends level with the Origin, a level line on its start; the end
+/// handle's tip dragged by (-0.4, 0.5) or about (-2, 2) mm. With the middle point selected it moves by the drag, with
+/// the spline selected it gives way too; the start derivative stays, the ends slide. Each pointer move from the third on,
+/// 2 px or more from the press, solves from the last one's result, so the count of moves shows in the shape.
+#[test]
+fn a_selected_splines_end_handle_drag_reshapes_it_as_live() {
+    let mm = |p: (f64, f64)| v(p.0, p.1) * 1e-3;
+    let cases = [
+        (true, ((1167.0, 491.0), (1165.0, 488.0), 3), [(-9.913145, 0.0), (5.155192, 10.043736), (20.087473, 0.0)], [(30.134176, 30.115556), (29.86692, -30.147005)], (14.761916, 5.54993), [(-9.76966, 0.0), (4.799661, 10.577031), (19.206587, 0.0)], (26.716865, -33.36056)),
+        (true, ((1167.0, 491.0), (1165.0, 488.0), 20), [(-9.913145, 0.0), (5.155192, 10.043736), (20.087473, 0.0)], [(30.134176, 30.115556), (29.86692, -30.147005)], (14.761916, 5.54993), [(-9.764072, 0.0), (4.799661, 10.577031), (19.209815, 0.0)], (26.733607, -33.357246)),
+        (true, ((1167.0, 491.0), (1156.0, 480.0), 3), [(-9.913145, 0.0), (5.155192, 10.043736), (20.087473, 0.0)], [(30.134176, 30.115556), (29.86692, -30.147005)], (13.162029, 6.972052), [(-9.132139, 0.0), (3.199774, 11.999153), (15.570066, 0.0)], (14.442454, -41.8156)),
+        (true, ((1167.0, 491.0), (1156.0, 480.0), 5), [(-9.913145, 0.0), (5.155192, 10.043736), (20.087473, 0.0)], [(30.134176, 30.115556), (29.86692, -30.147005)], (13.162029, 6.972052), [(-9.035594, 0.0), (3.199774, 11.999153), (15.684716, 0.0)], (15.09689, -41.723882)),
+        (true, ((1167.0, 491.0), (1156.0, 480.0), 40), [(-9.913145, 0.0), (5.155192, 10.043736), (20.087473, 0.0)], [(30.134176, 30.115556), (29.86692, -30.147005)], (13.162029, 6.972052), [(-8.966557, 0.0), (3.199774, 11.999153), (15.761578, 0.0)], (15.533336, -41.660762)),
+        (true, ((1167.0, 491.0), (1156.0, 480.0), 20), [(-9.913145, 0.0), (5.155192, 10.043736), (20.087473, 0.0)], [(30.134176, 30.115556), (29.86692, -30.147005)], (13.162029, 6.972052), [(-8.966557, 0.0), (3.199774, 11.999153), (15.761578, 0.0)], (15.533336, -41.660762)),
+        (true, ((1160.0, 494.0), (1149.0, 483.0), 20), [(-9.849688, 0.0), (5.143179, 10.06803), (20.136045, 0.0)], [(29.985733, 30.20409), (29.985733, -30.20409)], (12.996585, 7.175853), [(-8.733911, 0.0), (3.001341, 12.209868), (15.302886, 0.0)], (13.758063, -42.807001)),
+        (false, ((1167.0, 491.0), (1156.0, 480.0), 3), [(-9.913145, 0.0), (5.155192, 10.043736), (20.087473, 0.0)], [(30.134176, 30.115556), (29.86692, -30.147005)], (13.162029, 6.972052), [(-9.00612, 0.0), (3.334248, 10.068378), (15.521901, 0.0)], (14.185614, -41.91025)),
+        (false, ((1167.0, 491.0), (1156.0, 480.0), 20), [(-9.913145, 0.0), (5.155192, 10.043736), (20.087473, 0.0)], [(30.134176, 30.115556), (29.86692, -30.147005)], (13.162029, 6.972052), [(-8.889713, 0.0), (3.106167, 10.048105), (15.849353, 0.0)], (15.978572, -41.455148)),
+    ];
+    for (i, (middle, (press, release, moves), before, [d0, d1], tip, after, live_d1)) in cases.into_iter().enumerate() {
+        let mut sk = Sketch::new();
+        let s = sk.add_fit_spline_with_handles(&before.map(mm)).unwrap();
+        let (Some(Geometry::FitSpline { points, .. }), Some((_, h1))) = (sk.entity(s).map(|e| e.geometry.clone()), sk.entity(s).unwrap().spline_handles()) else { panic!() };
+        let line = sk.add_line(v(-0.0297394, 0.0), mm(before[0]));
+        let (far, near) = sk.endpoints(line).unwrap();
+        sk.add_constraint(ConstraintKind::Coincident { a: near, b: points[0] }).unwrap();
+        let origin = sk.add_entity(Geometry::Point { pos: DVec2::ZERO }, false, true).unwrap();
+        for p in [far, near, points[2]] {
+            sk.add_constraint(ConstraintKind::Horizontal { a: p, b: Some(origin) }).unwrap();
+        }
+        assert!(sk.solve().is_solved());
+        sk.set_fit_spline_end_derivatives(s, mm(d0), mm(d1)).unwrap();
+        let (start, from) = (sk.clone(), sk.point(h1).unwrap());
+        for px in pixels(v(press.0, press.1), v(release.0, release.1), moves) {
+            let by = (mm(tip) - from) * px / v(release.0 - press.0, release.1 - press.1);
+            let with = if middle { (DragHandle::Point(points[1]), mm(before[1]) + by) } else { (DragHandle::Entity { id: s, grab: DVec2::ZERO }, by) };
+            assert!(sk.drag_spline_handle(Some(&start), &[(DragHandle::Point(h1), from + by), with]).is_some(), "case {i}");
+        }
+        for (p, w) in points.iter().zip(after) {
+            let at = sk.point(*p).unwrap();
+            assert!((at - mm(w)).length() < 1e-7, "case {i}: {at:?}, live {w:?}");
+        }
+        let (e0, e1) = sk.fit_spline_end_derivatives(s).unwrap();
+        assert!((e0 - mm(d0)).length() < 1e-8 && (e1 - mm(live_d1)).length() < 1e-7, "case {i}: {e0:?} {e1:?}, live {live_d1:?}");
+        assert!((sk.point(far).unwrap() - v(-0.0297394, 0.0)).length() < 1e-9, "the line's far end stays");
+    }
+}
+
+/// Live2 armdrag2-e3/-f3/-e5/-f5 and ev1214-session-sketch-2 s101: a spline's end arm dragged by its line. The end and
+/// its tip move by the drag, a selected start tip too; the other points give way, the end derivative keeps its direction.
+#[test]
+fn a_splines_end_arm_drag_reshapes_it_as_live() {
+    let mm = |p: (f64, f64)| v(p.0, p.1) * 1e-3;
+    let three = vec![(10.1885, 20.2393), (25.0582, 35.1091), (40.2033, 20.2393)];
+    let five = vec![(10.1885, 20.2393), (20.1017, 30.1525), (30.0148, 20.2393), (40.2033, 30.1525), (50.1165, 20.2393)];
+    let (d3, d5) = ([(29.7057, 44.6438), (30.3234, -44.575)], [(39.7948, 68.0472), (39.4438, -67.9392)]);
+    // The points, the end derivatives, the start tip selected?, the points after, the press and release (px) and how near
+    // ours are (mm: an open 0.1 with the start tip selected).
+    let cases = [
+        (three.clone(), d3, true, vec![(12.6023, 17.9625), (27.635, 35.2694), (45.986, 11.9784)], [(1219.322, 432.01), (1239.7495, 462.0356)], 0.04),
+        (three, d3, true, vec![(16.7687, 27.466), (30.5978, 35.5177), (48.4643, 25.7466)], [(1219.322, 432.01), (1249.3513, 411.5826)], 0.05),
+        (five.clone(), d5, true, vec![(12.1036, 14.9722), (19.82, 32.57), (29.8208, 17.9725), (44.1158, 27.7954), (55.073, 11.4277)], [(1258.5318, 435.2203), (1276.7658, 466.6259)], 0.02),
+        (five, d5, true, vec![(18.2338, 27.3445), (23.1234, 34.0098), (29.9093, 19.5751), (44.7016, 28.465), (58.6528, 25.1959)], [(1258.5318, 435.2203), (1289.9374, 416.9863)], 0.11),
+        (vec![(0.0, -29.8771), (15.1451, -19.964), (30.0148, -29.8771), (45.1599, -19.964)], [(45.5189, 49.5661); 2], false,
+            vec![(0.0, -30.7878), (15.0948, -18.254), (33.1615, -28.5971), (45.1599, -8.9494)], [(1236.0, 592.0), (1236.0, 552.0)], 2e-4),
+    ];
+    for (i, (before, [d0, d1], start_tip, after, [press, release], near)) in cases.into_iter().enumerate() {
+        let mut sk = Sketch::new();
+        let s = sk.add_fit_spline_with_handles(&before.iter().map(|p| mm(*p)).collect::<Vec<_>>()).unwrap();
+        sk.set_fit_spline_end_derivatives(s, mm(d0), mm(d1)).unwrap();
+        let (Some(Geometry::FitSpline { points, .. }), Some((h0, h1))) = (sk.entity(s).map(|e| e.geometry.clone()), sk.entity(s).unwrap().spline_handles()) else { panic!() };
+        if !start_tip {
+            let origin = sk.add_entity(Geometry::Point { pos: DVec2::ZERO }, false, true).unwrap();
+            sk.add_constraint(ConstraintKind::Vertical { a: points[0], b: Some(origin) }).unwrap();
+        }
+        let arm = sk.handle_arms(s)[1].unwrap();
+        let (t0, t1) = (sk.point(h0).unwrap(), sk.point(h1).unwrap());
+        let start = sk.clone();
+        let mut by = DVec2::ZERO;
+        for px in pixels(v(press.0, press.1), v(release.0, release.1), 20) {
+            by = v(px.x, -px.y) * 0.275365e-3;
+            let mut handles = vec![(DragHandle::Entity { id: arm, grab: t1 }, t1 + by)];
+            if start_tip {
+                handles.push((DragHandle::Point(h0), t0 + by));
+            }
+            assert!(sk.drag_spline_handle(Some(&start), &handles).is_some(), "case {i}");
+        }
+        for (p, w) in points.iter().zip(&after) {
+            let at = sk.point(*p).unwrap() * 1e3;
+            assert!((at - v(w.0, w.1)).length() < near, "case {i}: {at:?}, live {w:?}");
+        }
+        assert!((sk.point(h1).unwrap() - t1 - by).length() < 1e-9, "case {i}: the end's tip moves by the drag");
+    }
+}
+
 /// Live sk38-angle-free-lines s37: two free lines from one start, (10,10)-(40,14) drawn and picked first, then
 /// (10,10)-(25,30); their angle 45.67° typed as 60°: the first line turns about the start, the second stays.
 #[test]

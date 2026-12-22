@@ -277,7 +277,7 @@ const ARC3_SEMICIRCLE_PX: f64 = 7.9;
 
 /// Where a drag was pressed, how far off the press its handle lies, and the selection's points moved along: each one's
 /// start and the coordinate (0 x, 1 y) a level or plumb side leaves free.
-type DragAlong = (DVec2, DVec2, Vec<(EntityId, DVec2, Option<usize>)>);
+type DragAlong = (DVec2, DVec2, Vec<(DragHandle, DVec2, Option<usize>)>);
 
 /// One solve of a geometry drag ([`SketchEditor::drag_step`]).
 #[derive(Clone, Debug)]
@@ -303,6 +303,10 @@ impl DragStep {
         let handles: Vec<(DragHandle, DVec2)> = std::iter::once((self.handle, self.to + self.off)).chain(self.with.iter().copied()).collect();
         let origin = if self.begins { sk.begin_drag(&handles).then(|| Arc::new(sk.clone())) } else { self.origin.clone() };
         if let Some(o) = &origin {
+            // (A spline's handle drag goes on from the last move.)
+            if sk.drag_spline_handle(Some(o), &handles).is_some() {
+                return origin;
+            }
             sk.restore_geometry(o);
         }
         sk.drag(&handles);
@@ -312,8 +316,8 @@ impl DragStep {
 
 #[derive(Clone, Debug)]
 enum DragState {
-    /// Pressed on an entity; becomes a geometry drag when moved.
-    Pending { entity: EntityId, start: DVec2 },
+    /// Pressed on an entity; becomes a geometry drag when moved. (`moves` so far.)
+    Pending { entity: EntityId, start: DVec2, moves: usize },
     /// `at`: the pointer the last step solved for (a repeated pointer
     /// position isn't solved again).
     Geometry { handle: DragHandle, at: Option<DVec2> },
@@ -3460,6 +3464,16 @@ impl SketchEditor {
         seen < self.world_per_px * DRAG_START_PX
     }
 
+    /// Whether a press on `entity` is a drag by its `moves`th move, `d` from it: past the click's motion; a spline's
+    /// handle from the third move, 2 px off (live2 splarmpath: 2 moves drag nothing, 2.24 px in 3 does).
+    fn starts_drag(&self, sk: &Sketch, entity: EntityId, d: DVec2, moves: usize) -> bool {
+        let handle = if is_point(sk, entity) { DragHandle::Point(entity) } else { DragHandle::Entity { id: entity, grab: DVec2::ZERO } };
+        if !sk.is_spline_handle(handle) {
+            return !self.below_drag_start(d);
+        }
+        moves > 2 && self.screen_metric().map_or(d.length(), |m| m.len(d)) >= self.world_per_px * (2.0 - 1e-6)
+    }
+
     /// The glyphs by the pointer for the snap now ([`inference_icons`]); for a dragged point, its drop's (live: the
     /// coincident glyph under the pointer during the drag, "feel (sketch)" (3)).
     pub fn snap_icons(&self) -> Vec<&'static str> {
@@ -4577,7 +4591,7 @@ impl SketchEditor {
             }
             // A used curve's own use glyph (on its middle) selects the curve (live sketch-used-click-line: SKETCH_ENTITY).
             if use_glyph_entity(cid) == Some(entity) && self.tool == Tool::Select {
-                self.drag = Some(DragState::Pending { entity, start: p });
+                self.drag = Some(DragState::Pending { entity, start: p, moves: 0 });
                 return EditOutcome::none();
             }
             // A tile not moved yet starts from where its row draws it, so it doesn't jump under the pointer.
@@ -4627,7 +4641,7 @@ impl SketchEditor {
                         self.drag = Some(DragState::Text { entity: e, start: p, points, moved: false, letters });
                     }
                     Some(e) => {
-                        self.drag = Some(DragState::Pending { entity: e, start: p });
+                        self.drag = Some(DragState::Pending { entity: e, start: p, moves: 0 });
                     }
                     // The picture's middle: hovers and selects nothing, but a drag moves the whole image (scales it
                     // about a pinned corner) (live spline-image-1125 (6), (7)).
@@ -7389,7 +7403,11 @@ impl SketchEditor {
     pub fn drag_step(&mut self, sk: &Sketch, p: DVec2) -> Option<DragStep> {
         self.cursor = Some(p);
         match self.drag.clone()? {
-            DragState::Pending { entity, start } if !self.below_drag_start(p - start) => {
+            DragState::Pending { entity, start, moves } if !self.starts_drag(sk, entity, p - start, moves + 1) => {
+                self.drag = Some(DragState::Pending { entity, start, moves: moves + 1 });
+                None
+            }
+            DragState::Pending { entity, start, .. } => {
                 // The Origin, or a point held on it, isn't dragged: the drag box-selects (live sk28-offset-loop-drag
                 // s29-s32).
                 let on_origin = |q: EntityId| is_origin(sk, q) || sk.constraints().any(|c| matches!(c.kind, ConstraintKind::Coincident { a, b } if (a == q && is_origin(sk, b)) || (b == q && is_origin(sk, a))));
@@ -7719,8 +7737,17 @@ impl SketchEditor {
             DragHandle::Point(id) => vec![id],
             DragHandle::Entity { id, .. } => std::iter::once(id).chain(sk.entity(id).map(|e| e.point_refs()).unwrap_or_default()).collect(),
         };
-        let mut points: Vec<(EntityId, DVec2, Option<usize>)> = Vec::new();
+        let mut points: Vec<(DragHandle, DVec2, Option<usize>)> = Vec::new();
+        // A selected spline doesn't move along with its own handle: it gives way to it (live2 splarmpath).
+        let of_handle = |s: EntityId| sk.entity(s).and_then(|e| e.spline_handles()).is_some_and(|(a, b)| match handle {
+            DragHandle::Point(id) => id == a || id == b,
+            DragHandle::Entity { id, .. } => sk.handle_arms(s).contains(&Some(id)),
+        });
         for e in self.selection.iter().filter(|e| **e != entity) {
+            if of_handle(*e) {
+                points.push((DragHandle::Entity { id: *e, grab: press }, press, None));
+                continue;
+            }
             let refs: Vec<EntityId> = if is_point(sk, *e) { vec![*e] } else { sk.entity(*e).map(|x| x.point_refs().to_vec()).unwrap_or_default() };
             // A selected level or plumb side joined to other curves follows only across itself, its length free (live
             // psui ev1213-sketch-rect-side-selected-drag-corner: a rectangle's selected bottom moves up with its dragged
@@ -7735,10 +7762,10 @@ impl SketchEditor {
                 _ => None,
             };
             for q in refs {
-                if !own.contains(&q) && !points.iter().any(|(r, ..)| *r == q)
+                if !own.contains(&q) && !points.iter().any(|(r, ..)| *r == DragHandle::Point(q))
                     && let Some(at) = sk.point(q)
                 {
-                    points.push((q, at, free));
+                    points.push((DragHandle::Point(q), at, free));
                 }
             }
         }
@@ -7765,7 +7792,7 @@ impl SketchEditor {
                 if let Some(i) = free {
                     to[*i] = f64::NAN;
                 }
-                (DragHandle::Point(*q), to)
+                (*q, to)
             }).collect()
         })
     }
@@ -25669,6 +25696,38 @@ mod tests {
         assert_eq!(ed.selection, kept, "the first empty click");
         click(&mut ed, &mut d, mm(-15.0, -25.0));
         assert!(ed.selection.is_empty(), "the second");
+    }
+
+    /// Live2 splarmpath: the spline selected, its end handle's tip dragged: the spline gives way to it (it doesn't move
+    /// along), its ends sliding level and its start derivative kept.
+    #[test]
+    fn a_selected_splines_end_handle_drag_reshapes_the_spline() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let (mut ed, mut d) = editor(Tool::Select);
+        let s = d.sketch.add_fit_spline_with_handles(&[mm(-9.91314, 0.0), mm(5.15519, 10.04374), mm(20.08747, 0.0)]).unwrap();
+        d.sketch.set_fit_spline_end_derivatives(s, mm(30.13418, 30.11556), mm(29.86692, -30.14701)).unwrap();
+        let points = d.sketch.entity(s).unwrap().point_refs();
+        let origin = origin_point(&mut d.sketch);
+        for p in [points[0], points[2]] {
+            d.sketch.add_constraint(ConstraintKind::Horizontal { a: p, b: Some(origin) }).unwrap();
+        }
+        let (_, h1) = d.sketch.entity(s).unwrap().spline_handles().unwrap();
+        ed.selection = vec![s];
+        let from = d.sketch.point(h1).unwrap();
+        // (11 px each way in 20 moves, as live's.)
+        ed.world_per_px = 1e-3 / 5.625;
+        let by = mm(-1.95542, 1.95542);
+        ed.tool_down(&mut d, from, Some(h1), false, false);
+        for k in 1..=20 {
+            ed.tool_drag(&mut d, from + by * ((k as f64 * 0.55 + 0.5).floor() / 11.0));
+        }
+        ed.tool_up(&mut d, from + by);
+        for (p, w) in points.iter().zip([mm(-8.88971, 0.0), mm(3.10617, 10.04811), mm(15.84935, 0.0)]) {
+            let at = d.sketch.point(*p).unwrap();
+            assert!((at - w).length() < 5e-7, "{at:?}, live {w:?}");
+        }
+        let (d0, _) = d.sketch.fit_spline_end_derivatives(s).unwrap();
+        assert!((d0 - mm(30.13418, 30.11556)).length() < 1e-7, "the start derivative kept: {d0:?}");
     }
 
     /// Live2 hm1219-splhandle (Top): with nothing selected, dragging a spline's end handle tip moves only that handle:

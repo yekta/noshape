@@ -42,6 +42,7 @@ pub mod select;
 pub mod shapes;
 pub mod sketch;
 pub mod solver;
+mod spline_drag;
 pub mod text;
 pub mod tools;
 

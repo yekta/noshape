@@ -2336,10 +2336,15 @@ impl Sketch {
             }
             self.put_back(before);
         }
-        self.drag_from_here(handles)
+        if let Some(report) = self.drag_spline_handle(None, handles) {
+            return report;
+        }
+        // (A selected spline is named for its own handles' drag only.)
+        let points: Vec<(DragHandle, DVec2)> = handles.iter().enumerate().filter(|(i, (h, _))| *i == 0 || matches!(h, DragHandle::Point(_))).map(|(_, h)| *h).collect();
+        self.drag_from_here(&points)
     }
 
-    fn put_back(&mut self, geometry: crate::shapes::Replaced) {
+    pub(crate) fn put_back(&mut self, geometry: crate::shapes::Replaced) {
         for (id, g) in geometry {
             if let Some(e) = self.entity_mut_silent(id) {
                 e.geometry = g;
@@ -2347,7 +2352,7 @@ impl Sketch {
         }
     }
 
-    fn drag_from_here(&mut self, handles: &[(DragHandle, DVec2)]) -> SolveReport {
+    pub(crate) fn drag_from_here(&mut self, handles: &[(DragHandle, DVec2)]) -> SolveReport {
         // A far step of a spline's point: its offsets start on its offset with the point at the pointer.
         let dragged: Vec<(EntityId, DVec2, DVec2)> = handles.iter().filter_map(|(h, to)| match *h {
             DragHandle::Point(id) if to.is_finite() => Some((id, self.point(id)?, *to)),
