@@ -2341,6 +2341,45 @@ fn a_merged_hole_size_cell_is_outlined_whole(cx: &mut TestAppContext) {
     });
 }
 
+/// Live drw-hole-table-properties s7-s10: Hole table properties… lights the whole table and its origin's dot; Escape
+/// leaves nothing lit.
+#[gpui::test]
+fn hole_table_properties_keep_the_table_and_its_origin_lit(cx: &mut TestAppContext) {
+    use crate::drawing_view::Sel;
+    use noshape_model::drawing::{Table, TableKind};
+    START.set(Some("holes-plate-drawing"));
+    let (window, editor) = drawing(cx, "hole-props-lit");
+    real_sheet(cx, window, &editor);
+    let (id, view) = cx.update(|cx| {
+        editor.update(cx, |e, cx| {
+            let view = e.built.as_ref().expect("built").placements[0].id;
+            let id = e.current_sheet().next_table_id();
+            let kind = TableKind::Hole { view, origin: [-0.02, -0.02], origin_ref: None, precision: None, flip_x: false, flip_y: false, show_location: true, collapse_tags: false, bottom_to_top: false, exclude: Vec::new(), x_dir: None, more: Vec::new() };
+            e.edit_sheet("Hole table", cx, |s| s.tables.push(Table::new(id, kind, [300.0, 250.0])));
+            (id, view)
+        })
+    });
+    draw(cx, window);
+    cx.update(|cx| {
+        editor.update(cx, |e, cx| {
+            e.selection = vec![Sel::Table(id)];
+            e.cell_sel = Some(crate::drawing_cells::CellSel { table: id, a: (1, 0), b: (1, 0) });
+            e.open_hole_table_props(id, cx);
+            assert_eq!(e.selection, vec![Sel::Table(id)], "the table stays selected");
+            assert!(e.cell_sel.is_none(), "whole, not a cell");
+            let at = e.placement(view).expect("placed").to_sheet([-0.02, -0.02]);
+            assert_eq!(e.hole_props_origins(), vec![(view, at)], "the origin's dot");
+        })
+    });
+    draw(cx, window);
+    cx.update(|cx| {
+        editor.update(cx, |e, cx| {
+            e.close_hole_table_props(false, cx);
+            assert!(e.selection.is_empty() && e.hole_props_origins().is_empty(), "closed, nothing lit");
+        })
+    });
+}
+
 /// Live drw-hole-table-cell-panel 13: the merged SIZE cell of A1–A3 lights those holes (their circles and centre
 /// marks) and their three tags blue.
 #[gpui::test]

@@ -11,7 +11,7 @@ use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::{Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
-use noshape_model::drawing::{TableCorner, TableKind, ViewId};
+use noshape_model::drawing::{PointRef, TableCorner, TableKind, ViewId, views};
 
 const CORNERS: [TableCorner; 4] = [TableCorner::TopLeft, TableCorner::TopRight, TableCorner::BottomLeft, TableCorner::BottomRight];
 
@@ -82,6 +82,11 @@ impl DrawingEditor {
         let Some(t) = self.current_sheet().table(id) else { return };
         let TableKind::Hole { show_location, collapse_tags, precision, bottom_to_top, flip_x, flip_y, ref exclude, x_dir, .. } = t.kind else { return };
         self.hole_dlg = Some(HoleTableDlg { show_location, collapse_tags, precision, bottom_to_top, corner: t.corner, table: Some(id), flip_x, flip_y, exclude: exclude.clone(), picking: false, x_dir, x_picking: false, y_picking: false, y_set: false, more: Vec::new(), adding_view: false, placing: false });
+        // The whole table stays lit, not the cell under the menu (live drw-hole-table-properties s8).
+        self.cell_sel = None;
+        self.placed_table = None;
+        self.selection = vec![Sel::Table(id)];
+        self.redraw(cx);
         cx.notify();
     }
 
@@ -90,6 +95,9 @@ impl DrawingEditor {
         // The table's columns may change: no stale cell outline (qa
         // HOLE-TABLE-MENU (2)).
         self.cell_sel = None;
+        // Closed, nothing is lit (live drw-hole-table-properties s10).
+        self.selection.retain(|s| d.table.is_none_or(|id| *s != Sel::Table(id)));
+        self.redraw(cx);
         if let (true, Some(id)) = (accept, d.table) {
             let (sl, ct, pr, bt, corner, fx, fy) = (d.show_location, d.collapse_tags, d.precision, d.bottom_to_top, d.corner, d.flip_x, d.flip_y);
             let (excluded, xd) = (d.exclude.clone(), d.x_dir);
@@ -103,6 +111,22 @@ impl DrawingEditor {
             });
         }
         cx.notify();
+    }
+
+    /// While Hole table properties… is open: the table's origins, by view, on the sheet (live drw-hole-table-properties
+    /// s8 lights the dot again). None without location data.
+    pub fn hole_props_origins(&self) -> Vec<(ViewId, [f64; 2])> {
+        let Some(id) = self.hole_dlg.as_ref().filter(|d| d.show_location).and_then(|d| d.table) else { return Vec::new() };
+        let sheet = self.current_sheet();
+        let Some(TableKind::Hole { view, origin, origin_ref, more, .. }) = sheet.table(id).map(|t| &t.kind) else { return Vec::new() };
+        let at = |view: ViewId, origin: [f64; 2], r: Option<&PointRef>| {
+            let moved = r.and_then(|r| {
+                let source = views::view_source(sheet, view).and_then(|(k, _)| self.sources.get(&k))?;
+                views::resolve_in_view(&source.context, self.geoms.get(&view)?, r).map(|(p, _)| p)
+            });
+            Some((view, self.placement(view)?.to_sheet(moved.unwrap_or(origin))))
+        };
+        std::iter::once(at(*view, *origin, origin_ref.as_ref())).chain(more.iter().map(|m| at(m.view, m.origin, m.origin_ref.as_ref()))).flatten().collect()
     }
 
     /// A hole table just made by the tool takes the dialog's choices.

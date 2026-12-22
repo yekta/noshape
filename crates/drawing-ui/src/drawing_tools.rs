@@ -1040,6 +1040,7 @@ impl DrawingEditor {
             Tool::Detail { center: None, .. } if self.detail_dlg.as_ref().is_some_and(|d| d.shape != 0) => self.detail_overlay(&mut overlay),
             _ => self.extra_overlay(&mut overlay),
         }
+        overlay.marks.extend(self.hole_props_origins().into_iter().map(|(_, s)| (s, crate::drawing_scene::SnapMark::PickedDisc, 0.0)));
         self.crop_overlay(&mut overlay);
         self.closed_loop_overlay(&mut overlay);
         // The Datum dialog's targets show until ✓ (under the pending one).

@@ -575,6 +575,10 @@ impl DrawingEditor {
             Tool::Ordinate { origin: Some(o), group, .. } if self.ordinate_added || !self.ordinate_extending.as_ref().is_some_and(|(g, _)| Some(*g) == *group) => selection.push(("EDGE".into(), self.ui_view_name(o.view))),
             _ => {}
         }
+        // A hole table's origins while its properties are open (live drw-hole-table-properties s8).
+        for (v, _) in self.hole_props_origins() {
+            selection.push(("EDGE".into(), self.ui_view_name(v)));
+        }
         // The edge an Edge condition symbol is put on (drw-edge-condition).
         if let Some(Sel::Edge(v, _)) = self.lit_tool_edge() {
             selection.push(("EDGE".into(), self.ui_view_name(v)));
