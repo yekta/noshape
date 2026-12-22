@@ -5,7 +5,8 @@ to NOSHAPE_TEST_JOBS binaries at once (default 4), the biggest first, each in it
 each one's output as it ends, then the doc tests; exits 1 when anything failed. A binary of more than 300 tests runs
 as NOSHAPE_TEST_SHARDS processes (default 4), each a share of its tests: the UI crates' GPU tests take a lock that is
 one per process (Vulkan crashed with devices made on several threads of one process), so one process drew one test at
-a time (part-studio-ui: 28 min of it).
+a time (part-studio-ui: 28 min of it). A run stopped from outside (SIGTERM or SIGKILL: the host's memory guard) runs
+once more after the others, alone; stopped again, it failed.
 NOSHAPE_TEST_PART=k/n runs only the k-th of n shares (CI's parallel test jobs).
 Usage: par-test.py [cargo test args, e.g. --workspace --locked] [-- args for every test binary]"""
 import json, os, signal, subprocess, sys, threading, time
@@ -61,8 +62,21 @@ for r in runs:
     loads[i] += r[5]
     shares[i].append(r)
 runs = shares[part - 1]
-lock, failed, todo = threading.Lock(), [], list(runs)
+lock, failed, todo, again = threading.Lock(), [], list(runs), []
+STOPPED = {-getattr(signal, n) for n in ('SIGTERM', 'SIGKILL') if hasattr(signal, n)} if os.name == 'posix' else set()
 start = time.time()
+
+def run(exe, cwd, name, rerun, filters, retry):
+    t = time.time()
+    r = subprocess.run([exe, *bin_args, *filters], cwd=cwd, env={**os.environ, 'CARGO_MANIFEST_DIR': cwd}, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace')
+    with lock:
+        print(f'     Running {name} [{time.time() - t:.0f} s]\n{r.stdout}', flush=True)
+        if r.returncode in STOPPED and not retry:
+            print(f'par-test: {name} was stopped from outside ({signal.Signals(-r.returncode).name}); once more after the others, alone', flush=True)
+            again.append((exe, cwd, name, rerun, filters))
+        elif r.returncode != 0:
+            how = f'exit {r.returncode}' if r.returncode > 0 else f'signal: {-r.returncode}, ' + next((g.name for g in signal.Signals if g == -r.returncode), '?')
+            failed.append(f'{name}: process didn\'t exit successfully ({how}); error: test failed, to rerun pass `{rerun}`')
 
 def worker():
     while True:
@@ -70,19 +84,15 @@ def worker():
             if not todo:
                 return
             exe, cwd, name, rerun, filters, _ = todo.pop(0)
-        t = time.time()
-        r = subprocess.run([exe, *bin_args, *filters], cwd=cwd, env={**os.environ, 'CARGO_MANIFEST_DIR': cwd}, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace')
-        with lock:
-            print(f'     Running {name} [{time.time() - t:.0f} s]\n{r.stdout}', flush=True)
-            if r.returncode != 0:
-                how = f'exit {r.returncode}' if r.returncode > 0 else f'signal: {-r.returncode}, ' + next((g.name for g in signal.Signals if g == -r.returncode), '?')
-                failed.append(f'{name}: process didn\'t exit successfully ({how}); error: test failed, to rerun pass `{rerun}`')
+        run(exe, cwd, name, rerun, filters, retry=False)
 
 threads = [threading.Thread(target=worker) for _ in range(min(jobs, len(runs)))]
 for th in threads:
     th.start()
 for th in threads:
     th.join()
+for r in again:
+    run(*r, retry=True)
 print(f'par-test: {len(bins)} test binaries ({len(runs)} runs, part {part}/{parts}) in {time.time() - start:.0f} s, {jobs} at a time', flush=True)
 
 # Doc tests (cargo runs them after the binaries), in the first part. A selection of packages with no library has none.
