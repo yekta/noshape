@@ -1221,6 +1221,36 @@ fn zoom_fit_in_a_sketch_frames_as_outside(cx: &mut TestAppContext) {
     assert_eq!(cx.update(|cx| view.read(cx).fit_inset_left()), 0.0);
 }
 
+/// Live2 hm1219-hooksnap s131: F in a sketch frames its dimension labels too. A slot's width label, twice the width above
+/// its end cap's centre, is the view's top once it stands above the planes.
+#[gpui::test]
+fn zoom_fit_in_a_sketch_takes_in_its_dimension_labels(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "fit-labels", Tool::Line);
+    click(cx, window, &view, (500., 300.));
+    click(cx, window, &view, (650., 300.));
+    keys(cx, window, &["escape"]);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Slot, w, cx))).unwrap();
+    draw(cx, window);
+    click(cx, window, &view, (575., 300.));
+    click(cx, window, &view, (575., 200.));
+    keys(cx, window, &["escape"]);
+    draw(cx, window);
+    let (label, bare, fit) = cx.update(|cx| {
+        let v = view.read(cx);
+        let data = v.sketch_data(cx).expect("the open sketch");
+        let labels: Vec<[f64; 2]> = data.dimension_labels.values().copied().collect();
+        assert_eq!(labels.len(), 1, "the slot's width");
+        let label = v.sketch.as_ref().unwrap().frame.to_world(DVec2::new(labels[0][0], labels[0][1]));
+        let planes_off = v.fit_bounds();
+        (label, planes_off, v.with_dimension_labels(planes_off, cx))
+    });
+    let ((lo, hi), (fit_lo, fit_hi)) = (bare.expect("the slot"), fit.unwrap());
+    assert!((label.y - hi.y - 0.03).abs() < 1e-4, "30 mm above the slot's top: {label} {hi}");
+    assert!((fit_hi.y - label.y).abs() < 1e-9 && (fit_hi.x - hi.x).abs() < 1e-9 && (fit_lo - lo).length() < 1e-9, "{fit_lo} {fit_hi}");
+    let framed = cx.update(|cx| view.read(cx).viewport.read(cx).fit_bounds).expect("what F frames");
+    assert!(framed.1.y >= label.y - 1e-9, "{framed:?}");
+}
+
 /// Tab in a rectangle's value box (live, behaviours "skasm (2026-10-28)
 /// sketch value boxes: Tab"): inside the typed width it applies nothing and
 /// stays, the value selected with its unit, so 30 Tab 20 Enter makes the

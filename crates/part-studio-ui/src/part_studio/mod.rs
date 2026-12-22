@@ -2037,7 +2037,7 @@ impl PartStudioView {
         }
         // (F and the view keys frame the same box with a feature dialog open: live ec123 / gu126 F, en106 / USER-FLOW-1
         // Shift+1-7, the view's centre where it is without one.)
-        let fit_bounds = self.zoom_fit_bounds();
+        let fit_bounds = self.with_dimension_labels(self.zoom_fit_bounds(), cx);
         // The selection-count cursor: sketch entities, regions and model picks while sketching (a selected glyph is the
         // sketch's own: live skasm/hm-sk-1122 c3b a region gives 1, sk-hover-combined-1201 6 a glyph default),
         // otherwise the Part Studio selection (not a dialog's picks).

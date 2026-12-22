@@ -4101,6 +4101,14 @@ impl PartStudioView {
         self.fit_box(origin, |pl| self.opts.show_planes && !pl.hidden)
     }
 
+    /// `bounds` with the open sketch's dimension labels, which zoom to fit frames too (live2 hm1219-hooksnap s131: a
+    /// slot's width label 40 mm above its cap is the top of the view).
+    pub(super) fn with_dimension_labels(&self, bounds: Option<(glam::DVec3, glam::DVec3)>, cx: &App) -> Option<(glam::DVec3, glam::DVec3)> {
+        let Some((ed, data)) = self.sketch.as_ref().zip(self.sketch_data(cx)) else { return bounds };
+        let labels = data.sketch.constraints().filter(|c| c.kind.value().is_some()).filter_map(|c| data.dimension_labels.get(&c.id.0));
+        labels.map(|l| ed.frame.to_world(glam::DVec2::new(l[0], l[1]))).fold(bounds, |b, p| Some(b.map_or((p, p), |(lo, hi)| (lo.min(p), hi.max(p)))))
+    }
+
     /// The camera a Part Studio opens with frames its parts and the default
     /// planes' box, also when those are hidden (live, the same capture).
     pub(super) fn load_fit_bounds(&self) -> Option<(glam::DVec3, glam::DVec3)> {
