@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-22 15:00 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-22 15:28 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -37,55 +37,55 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (2026-12-22 15:00 UTC; wins over everything below)
+## NOW (2026-12-22 15:28 UTC; wins over everything below)
 
-**Committed in psui-uf3 on 89a3f2d598, tree clean, NOT queued. Next: land them all with land-eh2.sh as soon as both runs below are green
-(lead: separate commits; one that fails is taken out, the rest lands), then tell the lead.**
-1-6. d91f36ccb9 round labels; bb261e9768 assembly (placing over a face, Insert's OK, Restore, Shift+N, first limit change from zero);
-   d741f1adbf; 583e147a54; af3155f649 Loft / Boundary entries, two features' appearance; 896d28985b UF5 s221 + s209, folder count
-7. 6b8c950e6a drawings: a reference row's click selects it (no Reference manager), a closed sheet's views add up, Delete takes them
-8. 88281f9c5e assembly dialogs' tooltips (`os_ui::param_checkbox`; the value box's own in quantity_field.rs); the limits test's second change
-9. Insert image's library search as live2 measured (list 200 px, Down / Up, Escape) (select_item.rs `library_keys`, `library_results`)
-10. ui-parity run.py `renamed_feature_owner` (UF5 s191: live's reader keeps the old name)   11. matrix rows
-12. a selected mate connector is measured (readout, panel, op assembly_measure `connectors`; old take msa436-mate-connector-vertex)
-13. an empty assembly's Export notice (exp377-asm-tab; `os_ui::open_no_geometry_export`)
+**Land:** queued 15:29 as 78c07d96 (watch `git log origin/main`). 16 separate commits: round labels; assembly (placing over a face, Insert's OK, Restore, Shift+N, first limit
+change from zero); Loft / Boundary entries, two features' appearance; UF5 s221 + s209, folder count; drawings' reference rows and closed sheets;
+assembly dialogs' tooltips (`os_ui::param_checkbox`, the value box's in quantity_field.rs); Insert image's library search; the comparer's
+`renamed_feature_owner`; matrix rows; a selected mate connector measured; an empty assembly's Export notice; tests + AGENT_API.
+If it fails: take the failing commit out, land the rest (lead 14:51). Tested: assembly, drawing, app-core, Part Studio libs, model-data,
+ops coverage, assembly_measure and e2e (382) all green.
 
-**Runs:** sp2 (spark, commits 1-6; /root/psui-scratch/sp2.log): assembly 297, drawing 245 passed, part-studio-ui past 715 of 1207 with no
-failure, then model-data and ops e2e. When it is done: `touch /root/psui-scratch/sp2.done`, and sp3 (a task waiting for that file) tests
-drawing + app-core + assembly and builds the app into ~/tmp/psui/uf5app. m1 (ymini2, commits 7-13, in its slot's queue;
-/root/psui-scratch/m1.log): assembly, drawing, app-core, ops coverage with UPDATE_DOCS (copy docs/AGENT_API.md back from
-~/noshape-host/agents/psui-uf3/src, commit it), the sketch tools matrix.
+**Next commits, after that land's precheck is done:**
+- branch `psui-reach` (one commit, on the old base: cherry-pick its tip): a drawing tool reaches 15 px across a sketch line, no tool 12, also inside a region
+  (live2 hm1222-drawreach). Untested: run `a_drawing_tool_reaches_farther_across_a_line_than_no_tool`, the sketch_hover and sketchtools tests on
+  spark; then a matrix row; UF4 s67 / s89 should go dark.
+- branch `psui-tools` (bcaa6a84df): the comparer reads Section view's old Exclude | Include tabs as live has them since 12-12 (25 takes have them:
+  /root/psui-scratch/ot/sectabs.list; the two run so far match with it: no retake).
 
-**USER-FLOW-5:** 172/249 on both takes, the same steps (app without the commits; told the lead 14:51). Next: replay on sp3's app
-(`nohup setsid ~/bin/slot timeout 5400 bash ~/tmp/psui/uf5.sh uf5c > ~/tmp/psui/uf5c.wait`; copy tools/ui-parity/run.py to uf5root first),
-both scores to the lead. Lead agrees: the first limit change jumps to 0 as live. Then the hinge's drag end (s178: live 89.722°, ours 89.857°,
-under a pixel). `uf5all.py <take> <ours.json>` lists what differs (into a file).
-**drw-dimension-text-above-below s9:** live has the Front EDGE selected after Enter, in one take only: retake asked, don't code it.
-**live2:** PSUI-BATCH-1450 (tooltips of the X / Y limits and the cone, the retake, 3 stale takes). Its `hm1222-closedref2`, listdrag2 (row 1516),
-libsearch2, DRAW-TOOL-LINE-REACH, DIM-LABEL-FOLLOWS, DIA-ARROW-NEAR-RIM are queued with it. Answers: relay live2-c153-0750.md, last sections.
-**Old tickets:** 144 of 354 run, 107 match; the second ticket waits (oldtix2.wait). New among the differing: pi193-int-dim-length (skasm),
-pl383-material-search (stale).
+**sp3** (task on this machine): started 15:28 (sp3.log), without psui-reach: tests drawing + app-core + assembly, builds the
+app into spark ~/tmp/psui/uf5app. Don't edit psui-uf3 while it syncs.
+**USER-FLOW-5:** 172/249 on both takes, the same steps, on the app without the commits. The replay on sp3's app is
+in spark's slot queue (uf5c.wait, out ~/tmp/psui/uf5c; uf5n.sh refuses an app from before 15:28; 14th in the queue at 15:27). If the queue is slow:
+vibe2's slot with the green app (/root/green/noshape once the land is green). both scores to the lead. Then what hides behind s221; the hinge's drag end (s178: live 89.722°, ours 89.857°, under a pixel).
+`uf5all.py <take> <ours.json>` lists what differs (into a file).
 
-**USER-FLOW-4:** 534/534, looks read to the end; s525 was already fixed. Left: diameter arrows, line reach (asked), x 1051 (skasm),
-GLYPH-ROW-LINE. **Lead: send live2 the open questions in ONE batch; skasm's part by the relay file.**
+**Old tickets:** 147 of 354 run, 109 match (111 with psui-tools). The second ticket waits in spark's queue (oldtix2.wait, about 10th). `ot-pull.sh`
+refreshes ot/res.tsv, `tixdone.py` ticks. Rerun all that differ on the new app first. By cause (check first whether the take is old):
+- newer build matches: asm418-insert-two-parts, cf137, bo128-pin-sub. Fixed in the land: asm418-insert-part1-twice, -cancel-x, ahc68-bnd-below,
+  -loft-below, cv50-bridging, ev1212 rolled-back tooltip, two-rows appearance, second folder, msa436-mate-connector-vertex, exp377-asm-tab.
+- stale or live's own: cm375-empty-face-sel, de49-moveface-rotate, fa143-r-neg, cl218 (cloud), pl383-material-search.
+- core: cs62-deviation, -tolerance, fl91-curvature-front, mp410-variance. skasm: pi193-int-dim-length.
+- ours, open: ahc68-bnd-u (doubled profile = error), -bnd-v (a click takes the overlapping held edge out), cell217 x2 (position),
+  hole452-chain-metric (7 vs 4.6 mm), feat19 arrow drag 44.7 / 44.8, if358-cube-corner (a click by the view cube's near corner takes Front in ours,
+  the corner in live: its knob is 60 cells in live, 42 ours, matrix row 612).
+- ad404-3px-fast4: ours drags, live doesn't; by the code it shouldn't (ARROW_ARM_PX): rerun it alone before looking further.
+- unread: asm-insert-spline-part-ok, bk471-sketch-extrude s113 (focus in a sketch), bo128-wall-sub (Sketch 11 not shown), dxf485-insert-fix
+  (entity order: live's first is a circle, ours an arc).
 
-**Old tickets** (`ot-pull.sh` refreshes ot/res.tsv; `tixdone.py`; replays + today's scorer: `run.py --compare-only --out ot/j`): 144 of 354 run,
-107 match. Resubmit `~/bin/slot timeout 5400 bash ~/tmp/psui/oldtix.sh` when its ticket ends (14:54), behind bool's and skasm's; add
-ot/next.list (feat19-revolve-axis-off-plane). The 35 by cause, so far (check first whether the take is old → live2 retakes):
-- newer build matches: asm418-insert-two-parts, cf137, bo128-pin-sub. Fixed in 2 / 5 / 6: asm418-insert-part1-twice, -cancel-x, ahc68-bnd-below,
-  -loft-below, cv50-bridging, ev1212 rolled-back tooltip, two-rows appearance, second folder.
-- stale or live's own: cm375-empty-face-sel (no "Curve/surface analysis…"; cm1216-empty of 12-16 has it), de49-moveface-rotate (live's import
-  message), fa143-r-neg (focus; its siblings differ), cl218 (linked documents: cloud).
-- core: cs62-deviation, -tolerance, fl91-curvature-front, mp410-variance.
-- ours, open: msa436-mate-connector-vertex (Measure leaves a picked mate connector out, P2), exp377-asm-tab (an empty assembly's
-  Export: only "Selected tab contains no supported geometry for export." and Cancel), ahc68-bnd-u (doubled profile = error), -bnd-v (a click
-  takes the overlapping held edge out), cell217 ×2 (position), hole452-chain-metric (7 vs 4.6 mm), feat19 arrow drag 44.7 / 44.8.
-- unread: ad404-3px-fast4, asm-insert-spline-part-ok, bk471-sketch-extrude s113, bo128-wall-sub (Sketch 11 not shown, its twin matches),
-  dxf485-insert-fix, if358-cube-corner, mistake-section-view-pick-edge.
+**Next P2, not started: sketch dimension labels follow the geometry** (live/psui/dimlabel-follow-1222.json). Ours keeps them at fixed plane points
+(`SketchData::dimension_labels`, model-data sketch_feature.rs:34); live keeps a ratio along and mm across: LENGTH and point DISTANCEs from the first
+point (horizontal: only x moves), parallel lines the ratio between them, RADIUS / DIAMETER the angle and distance / radius about the centre. Plan: one
+`follow_labels(before, after)` in model-data, called at `with_sketch` (part_studio/sketch.rs:674) and the ops' sketch commits, for labels the edit
+itself didn't place; it replaces the fillet radius case in `apply_dimension` (sketch_mode.rs ~9445). Also a variable's rebuild: ours to check.
 
-**Also running:** nb.wait (hm1222-normband → row 1170: line band 5 / 4 rows). **Asked of live2:** DRAW-TOOL-LINE-REACH, DIA-ARROW-NEAR-RIM,
-DIM-LABEL-FOLLOWS, MATRIX-OPEN-ROWS 3, 4, 5 (rows 130, 721, 1516). Then the "landing 12-22" matrix rows once 1-3 are on main.
-**Lead's rule from 14:43:** never print step lists or matrix rows into the chat: write them to a file, print counts.
+**live2** (answers: relay live2-c153-0750.md, last sections): still coming PSUI-BATCH-1450 (tooltip names of the X / Y limits and the cone,
+drw-dimension-text-above-below retake: don't code its s9; 3 stale takes), closedref2, listdrag2 (row 1516), libsearch2, DIA-ARROW-NEAR-RIM (retake),
+hm1222-glyphrow2 (don't code the jump case before it). In, to do: DIM-LABEL-FOLLOWS, the list drag's drop place, GLYPH-ROW-LINE's level line.
+**Also:** nb.wait (hm1222-normband -> row 1170: live's line band 5 px rows at 3 of 4 sub-pixel positions, 4 at the other). The "landing 12-22"
+matrix rows become final once the land is on main.
+**USER-FLOW-4:** 534/534; left: diameter arrows, line reach (psui-reach), x 1051 (skasm), GLYPH-ROW-LINE.
+**Lead's rules:** never print step lists or matrix rows into the chat (files, counts); live2's questions in ONE batch; skasm's by the relay file.
 **Not differences (don't reopen):** UF4 orange ring just after a click, the blue line at x 531, s246 / s300 previews, s48 (no move event).
 
 ## Earlier today (09:36; what is above wins)
