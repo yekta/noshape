@@ -753,6 +753,8 @@ pub(crate) mod ffi {
         fn op_fillet(s: &OcShape, edges: &OcShapeList, radii: &[f64], checked: bool) -> Result<OpOut>;
         /// Blends built with no cut: the part, each blend's tool (the region between its edge and its blend) and the edge.
         fn op_blend_direct(part: &OcShape, tools: &OcShapeList, rims: &OcShapeList, mitred: bool) -> Result<OpOut>;
+        /// A concave round along a plane and five walls (faces: the plane, the walls in order, those beside), built whole.
+        fn op_concave_run(part: &OcShape, faces: &OcShapeList, r: f64, back: f64) -> Result<OpOut>;
         fn fillet_rust_accepts(s: &OcShape, edges: &OcShapeList, radii: &[f64]) -> bool;
         fn op_fillet_variable(
             s: &OcShape,

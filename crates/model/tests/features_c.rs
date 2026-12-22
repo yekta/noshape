@@ -6096,6 +6096,108 @@ fn rounds_where_boss_tori_meet_the_floor_are_tori_as_live() {
     assert_eq!(rounds, 4);
 }
 
+/// R2 round 1 mm bosses standing into the R3 round between a plate and its wall, the plate's side 6 mm off their axis
+/// (as c2-impeller-loft's Fillet Bohrungssitz Ansaugflasch): the ball rolls over the boss's rim. Where the wall's round stays
+/// below the rim, it rolls on that round too; where it rises over the rim, the torus runs on into it. Volumes integrated apart.
+#[test]
+fn rounds_of_bosses_standing_into_a_round_roll_over_their_rims() {
+    use noshape_kernel as k;
+    for (off, fill, faces) in [(2.3_f64, 21.645, [1, 1]), (0.3, 11.66, [1, 0])] {
+        let wall = -4.75 - off;
+        let at = |y: f64, z: f64| DVec3::new(mm(-20.0), mm(y), mm(z));
+        let mid = 3.0 - 3.0 * (0.5_f64).sqrt();
+        let lines = [at(wall, 3.0), at(wall, 8.0), at(-20.0, 8.0), at(-20.0, -4.0), at(6.0, -4.0), at(6.0, 0.0), at(wall + 3.0, 0.0)];
+        let mut edges: Vec<k::Shape> = lines.windows(2).map(|p| k::make_line(p[0], p[1]).unwrap()).collect();
+        edges.push(k::make_arc_3pts(at(wall + 3.0, 0.0), at(wall + mid, mid), at(wall, 3.0)).unwrap());
+        let block = k::extrude(&k::make_face_from_wire(&k::make_wire(&edges).unwrap(), true).unwrap(), DVec3::X * mm(40.0)).unwrap().shape;
+        let boss = k::make_cylinder(&k::Plane::from_normal(DVec3::Z * mm(-2.0), DVec3::Z), mm(4.75), mm(3.0), 2.0 * PI).unwrap();
+        let part = k::fuse(&block, &boss).unwrap().shape;
+        let brep = String::from_utf8(part.to_brep_bytes().unwrap()).unwrap();
+        let mut s = Studio::new();
+        s.add("importForeign", move |p| p.set("blobData", ParamValue::Text(brep)));
+        let r = s.ok();
+        let (b, before) = (&r.context.bodies[0], volume(&r, 0) * 1e9);
+        let on_plate = |e: &k::Shape| e.edge_info().is_ok_and(|i| matches!(i.curve, k::Curve::Circle { radius, .. } if near(radius, mm(4.75), 1e-9)) && near(i.start.z, 0.0, 1e-9) && near(i.end.z, 0.0, 1e-9));
+        let edges = b.shape.edges();
+        let picks: Vec<Reference> = (0..edges.len()).filter(|&i| on_plate(&edges[i])).map(|i| Reference::Edge((*b.edges[i]).clone())).collect();
+        assert!(!picks.is_empty());
+        s.add("fillet", move |p| {
+            p.set("entities", ParamValue::Query(picks));
+            p.set("radius", expr("2 mm"));
+            p.set("tangentPropagation", ParamValue::Bool(true));
+            p.set("allowEdgeOverflow", ParamValue::Bool(false));
+        });
+        let r = s.ok();
+        let shape = &r.context.bodies[0].shape;
+        assert!(shape.is_valid());
+        let added = volume(&r, 0) * 1e9 - before;
+        assert!((added - fill).abs() < 0.05, "{off}: {added} ({fill})");
+        let count = |f: &dyn Fn(&k::Surface) -> bool| shape.faces().iter().filter(|x| x.face_surface().is_ok_and(|s| f(&s))).count();
+        let kinds = [count(&|s| matches!(s, k::Surface::Torus { .. })), count(&|s| matches!(s, k::Surface::BSpline { .. }))];
+        assert_eq!(kinds, faces, "{off}");
+    }
+}
+
+/// R3 between a plate and a spout under it: a tube that opens in a bell into an ellipsoid's side, round its nose and back (as
+/// c2-impeller-loft's Fillet Ansaugflansch zum Gehaeuse): the ball rolls round the whole run, past a flat cut off the
+/// nose. The spout is round about its axis in the plate's face, so the volume is integrated apart, from the balls' reach.
+#[test]
+fn a_round_along_a_tube_its_transition_and_a_free_form_wall_goes_round_the_nose() {
+    use noshape_kernel as k;
+    let (a, joint, centre) = (30.0_f64, 19.4_f64, 25.0_f64);
+    let start = (5.0 - centre) / a;
+    let b = joint / (1.0 - start * start).sqrt();
+    let nose = centre + a;
+    let levels: Vec<f64> = (0..=16).map(|i| f64::from(i) * -0.5).collect();
+    let spline = |p: &[DVec3]| k::make_interpolated_spline(p, &[], false).unwrap();
+    // The spout's outline at each level from x 5 round the nose.
+    let wall = |z: f64| {
+        let small = (1.0 - z * z / (b * b)).sqrt();
+        let turn = (start / small).acos();
+        let at = |t: f64| DVec3::new(mm(centre + a * small * (turn * t).cos()), mm(b * small * (turn * t).sin()), mm(z));
+        let p: Vec<DVec3> = (0..=40).map(|i| at(1.0 - f64::from(i) / 20.0)).collect();
+        k::make_wire(&[spline(&p), k::make_line(p[40], p[0]).unwrap()]).unwrap()
+    };
+    let starts: Vec<DVec3> = levels.iter().map(|&z| DVec3::new(mm(5.0), mm((joint * joint - z * z).sqrt()), mm(z))).collect();
+    let spout = k::loft_tool(&levels.iter().map(|&z| wall(z)).collect::<Vec<_>>(), false, &starts, true).unwrap().shape;
+    let end = k::Plane::new(DVec3::new(mm(-40.0), 0.0, 0.0), DVec3::X, -DVec3::Z);
+    let slab = k::make_box_corners(DVec3::new(mm(-40.0), mm(-20.0), mm(-8.0)), DVec3::new(mm(5.0), mm(20.0), 0.0)).unwrap();
+    let below = |x: &k::Shape| k::common(x, &slab).unwrap().shape;
+    let tube = below(&k::make_cylinder(&end, mm(12.0), mm(40.0), 2.0 * PI).unwrap());
+    // The transition: a bell from the tube's own direction.
+    let up = |x: f64, y: f64| DVec3::new(mm(x), 0.0, mm(y));
+    let bell = k::make_bspline(&[up(0.0, 12.0), up(1.4, 12.0), up(3.9, 15.0), up(5.0, joint)], None, &[0.0, 1.0], &[4, 4], 3, false).unwrap();
+    let line = |a: DVec3, b: DVec3| k::make_line(a, b).unwrap();
+    let profile = k::make_wire(&[bell, line(up(5.0, joint), up(5.0, 0.0)), line(up(5.0, 0.0), up(0.0, 0.0)), line(up(0.0, 0.0), up(0.0, 12.0))]).unwrap();
+    let transition = below(&k::revolve(&k::make_face_from_wire(&profile, true).unwrap(), DVec3::ZERO, DVec3::X, 2.0 * PI).unwrap().shape);
+    let off = k::make_box_corners(DVec3::new(mm(nose - 0.1), mm(-5.0), mm(-9.0)), DVec3::new(mm(nose + 5.0), mm(5.0), 0.0)).unwrap();
+    let side = k::cut(&spout, &off).unwrap().shape;
+    let plate = k::make_box_corners(DVec3::new(mm(-40.0), mm(-35.0), 0.0), DVec3::new(mm(80.0), mm(35.0), mm(6.0))).unwrap();
+    let part = [transition, side, plate].iter().fold(tube, |a, b| k::fuse(&a, b).unwrap().shape);
+    assert!(part.is_valid());
+    let brep = String::from_utf8(part.to_brep_bytes().unwrap()).unwrap();
+    let mut s = Studio::new();
+    s.add("importForeign", move |p| p.set("blobData", ParamValue::Text(brep)));
+    let r = s.ok();
+    let (b, before) = (&r.context.bodies[0], volume(&r, 0) * 1e9);
+    // The spout's edges on the plate, not its far end's.
+    let edges = b.shape.edges();
+    let on_plate = |e: &k::Shape| e.bounding_box(true).is_ok_and(|x| x.max.z.abs() < 1e-7 && x.min.z.abs() < 1e-7 && x.max.y.abs().max(x.min.y.abs()) < mm(34.0) && x.max.x > mm(-39.0));
+    let picks: Vec<Reference> = (0..edges.len()).filter(|&i| on_plate(&edges[i])).map(|i| Reference::Edge((*b.edges[i]).clone())).collect();
+    assert_eq!(picks.len(), 7);
+    s.add("fillet", move |p| {
+        p.set("entities", ParamValue::Query(picks));
+        p.set("radius", expr("3 mm"));
+        p.set("tangentPropagation", ParamValue::Bool(false));
+    });
+    let r = s.ok();
+    let shape = &r.context.bodies[0].shape;
+    assert!(shape.is_valid() && shape.open_edges().unwrap() == 0);
+    let added = volume(&r, 0) * 1e9 - before;
+    // (The ball's reach is 360.04 mm³; the patches where the bell leaves the tube fill a little less.)
+    assert!((357.0..360.1).contains(&added), "{added}");
+}
+
 /// The round of a Ø12 shaft into a Ø24 ball with flats 14 apart (as live's DIN 444 eye bolts): its R3 ball touches the
 /// ball sphere past the flats' edges, so it rolls over them there. The torus ran on past the flats, a bump of 0.2 mm.
 #[test]

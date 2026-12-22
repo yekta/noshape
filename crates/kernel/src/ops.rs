@@ -710,6 +710,14 @@ pub fn blend_direct(part: &Shape, tools: &[Shape], rims: &[Shape]) -> Result<OpR
     op(ffi::op_blend_direct(part.raw(), &t, &r, false))
 }
 
+/// `part` with a concave round of radius `r` along a plane and the walls below it, built with no Boolean: `faces` the
+/// plane, a tube, its transition, a free-form wall, the other transition and tube, then the slivers between the plane
+/// and the wall. It ends square to each tube in a flat cap, `back` before its transition.
+pub fn concave_run(part: &Shape, faces: &[Shape], r: f64, back: f64) -> Result<OpResult> {
+    let l = vec_to_list(faces);
+    op(ffi::op_concave_run(part.raw(), &l, r, back))
+}
+
 /// [`blend_direct`] by tools run on past the corners they share, crossing there (asymmetric rounds' mitres).
 pub fn blend_direct_mitred(part: &Shape, tools: &[Shape], rims: &[Shape]) -> Result<OpResult> {
     let (t, r) = (vec_to_list(tools), vec_to_list(rims));

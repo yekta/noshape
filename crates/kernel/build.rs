@@ -64,6 +64,7 @@ const BRIDGE_SOURCES: &[&str] = &[
     "cpp/boolean.cpp",
     "cpp/rust_blend.cpp",
     "cpp/blend_direct.cpp",
+    "cpp/concave_run.cpp",
     "cpp/rust_boolean.cpp",
     "cpp/mesh.cpp",
     "cpp/mesh_rust.cpp",
