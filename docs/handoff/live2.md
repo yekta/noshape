@@ -4,7 +4,7 @@ Agent ids only from /root/lead-scratch/roster.md. Reports ≤5 lines. Scratch /r
 Markers go to rt/run.log; wait on them with until-loops. Background chains die at 30 min: lane runs go in systemd-run units
 with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes: see NEXT 1.
 
-## NOW (07:1x UTC 12-19) lists/gens in /root/live2-scratch/l24 (c286-c313); agent_status first: >200k -> notes via the lead
+## OLDER (07:1x UTC 12-19) lists/gens in /root/live2-scratch/l24 (c286-c313); agent_status first: >200k -> notes via the lead
 - QUEUED today (lead reports lands): dimreach 2fc55a14 (main), tcnt 5ecc6541, nout 9cf5f38617, dimreach-old ca4117e8ce, recttile
   c9869624a0, walkmidsq 09854cb20a. ON MAIN: dragst (6 files = 10 cells x 2 valid takes; lead + qa told; qa 9/10 =, cell i -> skasm
   SKETCH-DRAG-CARRY-SEL) + escsel. Answered today: core Move face (c307, own doc live2 core movface scratch; case 2 live FULL slab 56408.605,
@@ -18,17 +18,21 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   Live (t1=t2): Trim cuts the cross line to (20,0)-(20,20); drags of the cross line (MIDPOINT on (20,0)) and corner (10,20) move nothing;
   arcs Revolve: region click (15,10) preselects JGC but selects NOTHING (ch []), Revolve 1 error (cause unknown; qa treats a mismatch as open question).
   q toggles the selection and the Line tool's construction state (psui told via lead).
-- NOW 12-22 05:46. ORDER (lead 05:31): the relay order, then USER-FLOW-5. Relay = lead-scratch/relay/live2-c153-0750.md. Closed: HOOKPICK, LEVELPAR(-2), BOXPOINT, ARC-END,
-  SHELL-FOLD, ASYM-FILLET-SIDE, EXT-AHEAD, OFFLOOP(-2), PTCIRCLE-ZOOM, core's DIN 444 eye bolt (live/dom/skb-sc-*), the old "start empty Copy" tabs (30, all mine, deleted).
-  ON L4, runs by itself: l24-pp-c427 (c419/q2.txt): splsnap, splitcross, wakejump, drwlooks, grprow, extband, filflip, ptclevel a-f, dragclick t1, t2, linereach,
-  userflow5-probe. Check rt/run.log + systemctl is-active first. rc=0 isn't enough: look for ok:false / "Target crashed" (splplumb-f crashed at step 272, rc=0).
-  1. SPLHANDLE-PLUMB (skasm): 86 of 88 drops of d + f stay free, even 0.03 deg off level: a tip never snaps to its own end. d level-9--6 took HORIZONTAL with the spline's
-     midpoint point. splsnap = plumb/level with the Origin, a Point, the first point: c420/ana_snap.py -> live/sketch/splhandle-plumb.json.
-  2. SPLIT-CROSS (skasm) c419/ana_split.py -> splitcross.json; WAKE-JUMP (skasm) c419/ana_wake.py -> wakejump.json.
-  3. psui's looks (relay 02:31, 02:59): drwlooks, grprow (c418/gen2.py), extband (c418/gen3.py): DOM + shot pixels by script.
+- NOW 12-22 07:25. ORDER (lead 07:24): WAKE-JUMP, psui's looks, DRW-ORDINATE-MENU, filflip, PTCIRCLE-LEVEL, DRAGCLICK, LINEREACH, USER-FLOW-5. Relay = lead-scratch/relay/
+  live2-c153-0750.md. Closed: SPLHANDLE-PLUMB, SPLIT-CROSS, HOOKPICK, LEVELPAR(-2), BOXPOINT, ARC-END, SHELL-FOLD, ASYM-FILLET-SIDE, EXT-AHEAD, OFFLOOP(-2), PTCIRCLE-ZOOM.
+  ON L4, runs by itself: l24-pp-c431 (c420/q6.txt: wakejump3, drwlooks, grprow, extband), then l24-pp-swap8 starts l24-pp-c433 (c420/q8.txt: ordmenu, extoveredge, filflip,
+  midspan-*, ptclevel a-f, dragclick, linereach, linereach2, userflow5-probe, viewtop). L4 signed out ~07:17 (401): those names have an EARLIER "rc=0 1s" line in rt/run.log
+  that isn't a take. lane.sh now signs in again and retries once. rc=0 isn't enough: look for ok:false / "Target crashed".
+  1. WAKE-JUMP (skasm): line 2's START within ~56 px of line 1's FIRST point = PARALLEL (30-56.1 yes, 61.7 no); its length, Escapes, rests don't matter.
+     wakejump3 = 54-62 px and line 1 reversed: c419/ana_wake.py <name> -> live/sketch/wakejump.json; then delete the dumps of takes 1-3.
+  2. psui's looks (relay 02:31, 02:59): drwlooks, grprow (c418/gen2.py), extband (c418/ana_band.py): DOM + shot pixels by script.
+  3. DRW-EXT-OVER-EDGE / DRW-ORDINATE-MENU-ON-VIEW (psui): ordmenu (right-clicks 0-12 px round the corner, c420/ordmenu.py), extoveredge (hover, click, right-click at 4 zooms,
+     c420/extover.py); reader c420/ana_menu.py <name> -> live/drawing/extoveredge.json.
   4. filflip: does the dialog's arrow set flipAsymmetric (core; c409/filread.js output) -> asym-fillet-side-1221/index.md.
-  5. PTCIRCLE-LEVEL, DRAGCLICK (c404/gen.py) -> ptcircle-level.json, dragclick.json; LINEREACH-DRAW (psui) c411/gen.py.
+  5. MIDSPAN (skasm) c420/midspan.py -> levelpar.json `midspan` (c402/ana.py, other prefix). PTCIRCLE-LEVEL, DRAGCLICK (c404/gen.py) -> ptcircle-level.json, dragclick.json;
+     LINEREACH-DRAW (psui, 2 takes) c411/gen.py, ana_reach.py.
   6. USER-FLOW-5 (lead 05:28): assembly + drawing, c420/gen.py; read the probe's failures, fix, `gen.py t1 t2`, 2 takes, land with start doc-base-pin-arm in tests/ui-parity/starts.json.
+  7. viewtop (qa P3): does the Projected view tool's parent read VIEW "Top" or EDGE after step 7? VIEW = real rule, tell skasm; EDGE = the new take replaces the old.
   /featurescript is 429 until ~12-22 21:10 UTC: don't call it, not even to test (uip/mkdoc.body.js throws on it before 21:20; backup .bak1222); then one script for all
   entities, stop at the first 429/503. After each: ANSWERED in REQUESTS, relay, delete dumps by exact list. The runner deletes a take's tab unless KEEP=1 (a cut take leaves it).
 - DONE 12-21 08:50: USER-FLOW-3 queued f0cce6e03d (hm1221-userflow3--t1/t2, t1 = t2, 482 steps; behaviours.md 'USER-FLOW-3'; relay 08:50;
