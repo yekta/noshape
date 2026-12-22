@@ -846,12 +846,14 @@ pub enum PickList {
 /// The click a box selection just made do nothing (live2 hm1219-boxclick2, t1 = t2): any click after a small box (both
 /// sides under [`SMALL_BOX_PX`]). After a bigger window box (or a glyph's drag) a click on something selected keeps it (14 of 20 takes:
 /// boxclick, pointpick, pointpick-glyph, boxhist pp1/pp2), an empty click clears. After a bigger crossing box an empty
-/// click drops only what the box added (boxhist n0/p7 keep, n1/n2 clear).
+/// click drops only what the box added (boxhist n0/p7 keep, n1/n2 clear). After a spline handle's drag with something
+/// selected an empty click does nothing (live2 hm1219-splhandle, hm1219-sktools2-spline: 12 of 12, undone first or not).
 #[derive(Clone, Debug, PartialEq)]
 pub enum BoxClick {
     Any,
     Window,
     Added(Vec<EntityId>),
+    SplineHandle,
 }
 
 impl BoxClick {
@@ -8027,6 +8029,13 @@ impl SketchEditor {
                 // A loose spline keeps its end derivatives through the drop too (live drag16-sk-spline-end s14: its end
                 // let go level with the Origin, HORIZONTAL added, the derivatives as drawn).
                 let spline_ends = data.sketch.loose_fit_spline_ends(handle);
+                let on_handle = match handle {
+                    DragHandle::Point(id) => data.sketch.entities().filter_map(|e| e.spline_handles()).any(|(a, b)| id == a || id == b),
+                    DragHandle::Entity { id, .. } => data.sketch.entity(id).is_some_and(|e| e.handle_of.is_some()),
+                };
+                if on_handle && !self.selection.is_empty() {
+                    self.after_box = Some(BoxClick::SplineHandle);
+                }
                 // A point the drag couldn't move takes nothing from where the pointer let go (live drag16-sk-arc-center:
                 // a semicircle's centre held on its ends' midpoint, dragged off the axis: no HORIZONTAL added).
                 let stuck = |id: EntityId| drag_origin.as_ref().and_then(|o| o.point(id)).zip(data.sketch.point(id)).is_some_and(|(a, b)| a.distance(b) < self.world_per_px * 0.5);
@@ -8132,8 +8141,8 @@ impl SketchEditor {
                     }
                     let small = (hi - lo).max_element() < SMALL_BOX_PX * px;
                     self.after_box = Some(if small { BoxClick::Any } else if crossing { BoxClick::Added(added) } else { BoxClick::Window });
-                } else if after_box.as_ref().is_some_and(BoxClick::swallows) {
-                    // An empty click after a small box does nothing.
+                } else if after_box.as_ref().is_some_and(|b| b.swallows() || *b == BoxClick::SplineHandle) {
+                    // An empty click after a small box or a spline handle's drag does nothing.
                 } else if let Some(r) = self.model_press.take() {
                     if after_box == Some(BoxClick::Window) && self.model_selection.contains(&r) {
                         // A selected plane clicked after a window box stays (live2 hm1219-pointpick-glyph s431).
@@ -25477,6 +25486,26 @@ mod tests {
         d.sketch.add_constraint(ConstraintKind::Distance { a, b, value: 0.008, mode: DistanceMode::Center }).unwrap();
         assert!(d.sketch.solve().is_solved());
         assert!(((d.sketch.point(h0).unwrap() - d.sketch.point(start).unwrap()).length() - 0.008).abs() < 1e-9);
+    }
+
+    /// Live2 hm1219-splhandle s125-s139, t1 = t2: the spline selected, its end handle dragged, an empty click keeps the
+    /// selection; the next one clears it.
+    #[test]
+    fn the_empty_click_after_a_spline_handle_drag_keeps_the_selection() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let (mut ed, mut d) = editor(Tool::Select);
+        let s = d.sketch.add_fit_spline_with_handles(&[mm(-10.0, 0.0), mm(5.0, 10.0), mm(20.0, 0.0)]).unwrap();
+        let (_, h1) = d.sketch.entity(s).unwrap().spline_handles().unwrap();
+        ed.selection.push(s);
+        let tip = d.sketch.point(h1).unwrap();
+        drag(&mut ed, &mut d, tip, tip + mm(-2.0, 2.0));
+        assert!((d.sketch.point(h1).unwrap() - tip).length() > 1e-3, "the handle moved");
+        let kept = ed.selection.clone();
+        assert!(kept.contains(&s));
+        click(&mut ed, &mut d, mm(-15.0, -25.0));
+        assert_eq!(ed.selection, kept, "the first empty click");
+        click(&mut ed, &mut d, mm(-15.0, -25.0));
+        assert!(ed.selection.is_empty(), "the second");
     }
 
     /// Live2 hm1219-splhandle (Top): with nothing selected, dragging a spline's end handle tip moves only that handle:
