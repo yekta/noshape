@@ -23,7 +23,10 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 - **HINGE, hm1222-userflow5 s178: still differs.** On green 49b175a2 ours holds exactly 90 deg, live 89.7217 in both takes; asm433-rev-limits reads exactly 90. No pointer place gives
   89.7217 (a recorded drag is 15 moves, 60 ms apart). Asked live2: HINGE-LIMIT-STEPS. qa told: open, P3, no regression.
 - **SETTLED: `moves` in a recording counts the recorder's calls**, not pointer moves; each call walks in steps of 10 px or less, as our replay (live2-scratch/uip/run.mjs:9).
-- **WAITING FOR live2**: HINGE-LIMIT-STEPS, SLOT-RIM-DRAG (hooksnap s649), COINCIDENT-N-LINES-3 (could refute the nearest-line reading).
+- **TO CODE: SLOT-RIM-DRAG (hooksnap s649), answered by live2** (REQUESTS.md under that name, live/skasm/slot-rim-1222.json): Newton on |centre - Point| - r from the old centre, least
+  change with y costing 7 times x: (14.4410, 19.4468) for s648. Exception (e): where x alone can do it, y stays. Only for a level slot: the 7 isn't explained, ask for a take before
+  using it on an upright or slanted one.
+- **WAITING FOR live2**: HINGE-LIMIT-STEPS, COINCIDENT-N-LINES-3 (could refute the nearest-line reading).
 - **tk9's 26 differences, what is left** (~/tmp/skasm/tk9.log; `tk/` also holds logs of an older app: check their times):
   - in the replay: sn152 s20 and ev1213-...-1p5-outside-circle-rim s17 (first move after `l`: should be fixed by the lit stack), dt157, mirror-box, tx161, parx, sk546, sk547.
   - takes to redo or leave: tx186-new-italic, tx187-style-memory (Bold / Italic carried over in live's account), tx186-edit-bold (menu row older than hm1217), ev1211 / ev1212 "Delete 2
