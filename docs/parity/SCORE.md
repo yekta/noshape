@@ -251,6 +251,23 @@ Medians of 3, each a CLI `feature list` of the tab on a fresh copy; cold: an emp
 | c2-valve-config | 479 ms | 175 ms | 2.7 | 478 ms |
 | c2-sm-corner-break | 2261 ms | 1972 ms | 1.1 | 2352 ms |
 
+### The Mac, v0.4.107 (qa 2026-12-22 05:14)
+v0.4.107's released macOS arm64 CLI on ymini (Mac18,5, 12 cores), **6 threads** (the build slot's cap), nice 15, alone under the Mac's timing lock, load 2.5-3.0.
+The model suite's saved documents (qa's copies of 12-16), `feature list` on a fresh copy each time, median of 3 runs' regen_ms against live's.
+cf-wiring is left out (its default tab has no features).
+
+| | v0.4.107 | live |
+|---|---|---|
+| documents faster than live, of 83 | **79** | – |
+| sum of the 83 | **17.9 s** | 36.8 s |
+| ours / live per document, median | 0.29 | – |
+| c2-impeller-loft | 5.58 s | 2.57 s |
+| c2-hunting-knife | 0.74 s | 0.61 s |
+| c2-helical-sweep | 66 ms | 40 ms |
+| motor-mount-jack (level) | 55 ms | 55 ms |
+
+Not a trend against the 11-13 table below: that run had all 12 threads, and live's total was another (41.1 s for its 84).
+
 ### The Mac (the user's Mac mini: Apple M6, 12 cores, 16 GB; 2026-11-13 07:22, v0.4.48's macOS arm64 CLI)
 
 The released CLI (SHA256SUMS verified), one process per call, everything in ~/noshape-host/qa (private copies deleted after).
