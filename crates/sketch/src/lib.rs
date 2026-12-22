@@ -35,6 +35,7 @@ pub mod inference;
 pub mod intersect;
 mod linalg;
 pub mod nurbs;
+mod offset_loop;
 pub mod regions;
 pub mod select;
 pub mod shapes;

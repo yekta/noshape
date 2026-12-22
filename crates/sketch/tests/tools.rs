@@ -1204,9 +1204,119 @@ fn a_loops_new_offset_distance_scales_nothing() {
     assert!((lowest(&sk) - mm(-5.0, -5.0)).length() < 1e-8, "5 mm out: {:?}", lowest(&sk));
     let dist = r.constraints_added.iter().copied().find(|c| matches!(sk.constraint(*c).unwrap().kind, ConstraintKind::Distance { .. })).unwrap();
     sk.set_dimension_value(dist, 0.003).unwrap();
-    assert!(!sk.scale_for_edit(dist), "no first dimension");
+    assert!(sk.scale_for_edit(dist), "placed, not scaled");
     assert!(sk.solve_with(&sk.dimension_edit_options(dist)).is_solved());
     assert!((lowest(&sk) - mm(-3.0, -3.0)).length() < 1e-8, "3 mm out: {:?}", lowest(&sk));
     assert!(sk.point(p[0]).unwrap().length() < 1e-9, "the corner on the Origin");
-    assert!(sk.point(p[1]).unwrap().x > 0.059, "not scaled: {:?}", sk.point(p[1]));
+    // Live's corners, the arc's centre and its copy's radius (15.0508, as before).
+    for (q, at) in p.iter().zip([(0.0, 0.0), (61.0159, 0.0), (55.073, 12.0508), (24.1017, 12.0508), (24.1017, 40.0656), (0.0, 40.0656)]) {
+        assert!((sk.point(*q).unwrap() - mm(at.0, at.1)).length() < 1e-6, "{:?}, live {at:?}", sk.point(*q));
+    }
+    assert!((sk.point(c).unwrap() - mm(12.0508, 40.0656)).length() < 1e-6, "{:?}", sk.point(c));
+    let copy = r.created.iter().find_map(|e| match sk.curve(*e)? { Curve2::Arc { radius, .. } => Some(radius), _ => None }).unwrap();
+    assert!((copy - 15.0508e-3).abs() < 1e-6, "{copy}");
+}
+
+/// A loop of lines through `points` (mm), the first on the Origin if it's there, offset 5 mm with side `first` picked first
+/// (`out`: outwards), then the distance set to `to`: how far each side and its copy moved along the side's normal, mm.
+fn offset_loop_moves(points: &[(f64, f64)], first: usize, out: bool, to: f64) -> Vec<(f64, f64)> {
+    let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+    let n = points.len();
+    let mut sk = Sketch::new();
+    let o = sk.add_entity(Geometry::Point { pos: v(0.0, 0.0) }, false, true).unwrap();
+    let p: Vec<EntityId> = points.iter().map(|(x, y)| sk.add_point(mm(*x, *y))).collect();
+    let lines: Vec<EntityId> = (0..n).map(|i| sk.add_line_between(p[i], p[(i + 1) % n]).unwrap()).collect();
+    if points[0] == (0.0, 0.0) {
+        sk.add_constraint(ConstraintKind::Coincident { a: p[0], b: o }).unwrap();
+    }
+    for (i, l) in lines.iter().enumerate() {
+        let (a, b) = (points[i], points[(i + 1) % n]);
+        if a.1 == b.1 {
+            sk.add_constraint(ConstraintKind::Horizontal { a: *l, b: None }).unwrap();
+        } else if a.0 == b.0 {
+            sk.add_constraint(ConstraintKind::Vertical { a: *l, b: None }).unwrap();
+        }
+    }
+    let area: f64 = (0..n).map(|i| points[i].0 * points[(i + 1) % n].1 - points[(i + 1) % n].0 * points[i].1).sum();
+    let picks: Vec<EntityId> = (0..n).map(|i| lines[(first + i) % n]).collect();
+    let r = sk.offset(&picks, if out == (area > 0.0) { -0.005 } else { 0.005 }).unwrap();
+    assert!(sk.solve().is_solved());
+    let pairs: Vec<(EntityId, EntityId)> = lines
+        .iter()
+        .map(|l| {
+            let copy = r.constraints_added.iter().find_map(|c| match sk.constraint(*c)?.kind {
+                ConstraintKind::OffsetPair { source, copy, .. } if source == *l => Some(copy),
+                ConstraintKind::Distance { a, b, .. } if a == *l => Some(b),
+                _ => None,
+            });
+            (*l, copy.expect("its copy"))
+        })
+        .collect();
+    let ends = |sk: &Sketch, l: EntityId| {
+        let (a, b) = sk.endpoints(l).unwrap();
+        (sk.point(a).unwrap(), sk.point(b).unwrap())
+    };
+    let before: Vec<_> = pairs.iter().map(|(s, c)| (ends(&sk, *s), ends(&sk, *c))).collect();
+    let dist = r.constraints_added.iter().copied().find(|c| matches!(sk.constraint(*c).unwrap().kind, ConstraintKind::Distance { .. })).unwrap();
+    sk.set_dimension_value(dist, to * 1e-3).unwrap();
+    sk.scale_for_edit(dist);
+    assert!(sk.solve_with(&sk.dimension_edit_options(dist)).is_solved());
+    pairs
+        .iter()
+        .zip(before)
+        .map(|((s, c), (s0, c0))| {
+            let moved = |(a0, b0): (DVec2, DVec2), l: EntityId| {
+                let (a, b) = ends(&sk, l);
+                let across = (b0 - a0).normalize().perp();
+                assert!(((a - a0).dot(across) - (b - b0).dot(across)).abs() < 1e-9, "it turned");
+                (a - a0).dot(across).abs() * 1e3
+            };
+            (moved(s0, *s), moved(c0, *c))
+        })
+        .collect()
+}
+
+/// Live2 OFFLOOP (12-21, 12-22): an offset loop's distance set anew, which of each side and its copy moves. A free level
+/// rectangle, bottom, right, top, left: o the original, c the copy, the whole change.
+#[test]
+fn a_free_rectangles_offset_moves_as_live2_offloop() {
+    let ccw = [(10.189, 10.051), (50.116, 10.051), (50.116, 30.152), (10.189, 30.152)];
+    // (Clockwise: left, top, right, bottom.)
+    let cw = [(10.189, 10.051), (10.189, 30.152), (50.116, 30.152), (50.116, 10.051)];
+    let in_ccw = |m: Vec<(f64, f64)>| vec![m[3], m[2], m[1], m[0]];
+    for (first, out, to, want) in [
+        (0, true, 3.0, "ocoo"),
+        (1, true, 3.0, "oooo"),
+        (2, true, 3.0, "ocoo"),
+        (3, true, 3.0, "ocoo"),
+        (0, true, -3.0, "ocoo"),
+        (0, false, 3.0, "cocc"),
+        (1, false, 3.0, "coco"),
+        (2, false, 3.0, "cocc"),
+        (3, false, 3.0, "ccco"),
+    ] {
+        let by = 5.0 - to;
+        for (turn, moves) in [("ccw", offset_loop_moves(&ccw, first, out, to)), ("cw", in_ccw(offset_loop_moves(&cw, 3 - first, out, to)))] {
+            let got: String = moves.iter().map(|(s, c)| if (s - by).abs() < 1e-6 && *c < 1e-6 { 'o' } else if (c - by).abs() < 1e-6 && *s < 1e-6 { 'c' } else { '?' }).collect();
+            assert_eq!(got, want, "first {first}, out {out}, {to}, {turn}: {moves:?}");
+        }
+    }
+}
+
+/// Live2 OFFLOOP a, d, f, e: the bottom left corner on the Origin, the bottom picked first; (original, copy) in mm.
+#[test]
+fn an_offset_loop_on_the_origin_moves_as_live2_offloop() {
+    let level = [(0.0, 0.0), (40.203, 0.0), (40.203, 20.239), (0.0, 20.239)];
+    let slanted = [(0.0, 0.0), (50.116, 0.0), (40.203, 20.239), (0.0, 20.239)];
+    let clockwise = [(0.0, 0.0), (0.0, 20.239), (40.203, 20.239), (50.116, 0.0)];
+    for (name, points, first, out, to, want) in [
+        ("a", level, 0, true, 3.0, [(0.0, 2.0), (0.0, 2.0), (2.0, 0.0), (0.0, 2.0)]),
+        ("d", slanted, 0, true, 3.0, [(0.0, 2.0), (0.88, 1.12), (2.0, 0.0), (0.0, 2.0)]),
+        ("f", slanted, 0, true, 8.0, [(0.0, 3.0), (1.319, 1.68), (3.0, 0.0), (0.0, 3.0)]),
+        ("e", clockwise, 3, false, 3.0, [(0.0, 2.0), (2.0, 0.0), (2.0, 0.0), (0.0, 2.0)]),
+    ] {
+        let got = offset_loop_moves(&points, first, out, to);
+        let near = got.iter().zip(&want).all(|(g, w)| (g.0 - w.0).abs() < 2e-3 && (g.1 - w.1).abs() < 2e-3);
+        assert!(near, "{name}: {got:?}, live {want:?}");
+    }
 }

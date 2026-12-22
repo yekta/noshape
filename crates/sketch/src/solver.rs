@@ -1726,7 +1726,7 @@ impl Sketch {
     /// skdim18-arc-and-circle-kinds: an arc's radius 9.913 -> 12 scales it and a circle beside it ×1.2105 about the
     /// origin), but not a fillet's (live SK5: its new radius moves the tangent edges, the rectangle keeps its size).
     /// Only when the sketch has no other dimension and at most one Fixed point (then the pivot); returns whether it scaled (the solve after then
-    /// finds everything held).
+    /// finds everything held), or placed an offset loop on its new distance.
     pub fn scale_for_edit(&mut self, cid: ConstraintId) -> bool {
         let Some(c) = self.constraint(cid).filter(|c| c.driving).cloned() else { return false };
         let value = match c.kind {
@@ -1754,11 +1754,12 @@ impl Sketch {
             return true;
         }
         // An offset's distance is no first dimension (live psb 10-24 j (c): the free source moves, nothing scales), nor a
-        // whole loop's, which only the other sides' offsets name (live2 hm1221-userflow4 s178).
+        // whole loop's, which only the other sides' offsets name (live2 hm1221-userflow4 s178): that
+        // one may be placed (`place_offset_loop`).
         if let ConstraintKind::Distance { a, b, .. } = c.kind
             && self.constraints().any(|o| matches!(o.kind, ConstraintKind::OffsetPair { master_source, master_copy, .. } if (master_source, master_copy) == (a, b) || (master_source, master_copy) == (b, a)))
         {
-            return false;
+            return self.place_offset_loop(cid);
         }
         let Some(now) = self.measure_new(&c.kind).filter(|m| *m > 1e-12) else { return false };
         let k = value / now;
