@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-22 17:15)
+# QA handoff (agent qa; current state only, updated 2026-12-22 17:09)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
