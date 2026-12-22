@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-22 23:04 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-22 23:32 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -37,23 +37,19 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (2026-12-22 23:04 UTC)
+## NOW (2026-12-22 23:32 UTC)
 
 **In order:**
-1. **de95c307 (6 commits, branch psui-next) is in the land queue**, being checked since 22:14. Suites green before: Part Studio 1372, custom 20, assembly 187. Wait for "a Frame's Update linked document" on origin/main.
-   When on main: `python3 /root/psui-scratch/rows-next.py <sha on main>` in psui-handoff (6 matrix rows, 3 ticket notes), then /root/psui-scratch/tickets-todo.txt from "MEASURE sign" on. If it fails: fix forward in psui-uf3.
-2. **Second batch: committed on psui-next in psui-uf3 (HEAD 23987836cb, three commits on top of de95c307), NOT queued yet:** 25779e6189 (an arc's
-   glyph row by the pointer's last move; a row was placed one pointer move late on quick moves, fixed too), 1de2b6dc8a (tests: a box counts hidden
-   edges; a sketch line ending on an edge lights over it for a profile), 23987836cb (the pointer on a corner a drawing's dimension measures takes the
-   dimension). Their own tests pass. Running since 22:58: the whole Part Studio suite on spark (/root/psui-scratch/t1.log, ps-suite.sh) and
-   `noshape-ops e2e::` on ymini2 (ops1.log). When both are green AND de95c307 is on main: `touch -c`, land-eh2.sh in the background. Then its tickets
-   (BOX-WINDOW-HIDDEN-EDGES, DRW-EXT-OVER-EDGE / DRW-ORDINATE-MENU-ON-VIEW, GLYPH-ROW-LINE; notes in tickets-todo.txt) and the arc's matrix row made final.
-   **After it, REFERENCE-MANAGER-TABS (P3), half written: WIP f12abf5e89 on psui-next3 (worktree psui-spark), never compiled.** Written:
-   app-core reference_panel.rs (one shared panel; assembly_props.rs uses it), ops workspace_update.rs (links, linked_documents, library_documents,
-   LinkedDocument::update). To do: the app's panel in crates/app (hosted like workspace.rs units_panel; opened by agent_window's R::ReferenceManager and
-   the tab's icon in place of doc_dialogs::reference_manager; Update to latest when something is newer, else Selective update; loaded off the UI
-   thread; Escape closes it by a capture_action(Cancel)), an Assembly tab's icon opening the Assembly's own manager (ours says "up to date" there),
-   document_update_references with a chosen version per document, e2e and workspace tests, UPDATE_DOCS for AGENT_API.md, assembly tests again.
+1. Done: the six fixes are on main (bf927a2a5e, 23:30); their matrix rows and ticket notes landed with this handoff.
+2. **Second batch: rebased onto bf927a2a5e, on psui-next in psui-uf3 (HEAD 51a9974a07, four commits), NOT queued yet:** dd0b9b110a (an arc's glyph
+   row by the pointer's last move; a row was placed one pointer move late on quick moves, fixed too), 533ed08092 (tests: a box counts hidden edges; a
+   sketch line ending on an edge lights over it for a profile), 3958c7c8b1 (the pointer on a corner a drawing's dimension measures takes the dimension),
+   51a9974a07 (REFERENCE-MANAGER-TABS: crates/app/src/ref_manager.rs, app-core reference_panel.rs, ops links / linked_documents / library_documents,
+   document_update_references takes `documents` with a version each; an Assembly tab's icon opens the Assembly's own manager).
+   The suites of 22:58 died in the 23:06 session restart (their logs just stop: check a log's time before calling a run alive). Running again since 23:31 on the rebased
+   code: /root/psui-scratch/b2-spark.sh (AGENT_API.md brought back from spark: commit it; app, Assembly, Part Studio; t1.log) and b2-mac.sh (ops e2e on ymini2; ops1.log).
+   When both are green: `touch -c`, land-eh2.sh in the background. Then its tickets (BOX-WINDOW-HIDDEN-EDGES, REFERENCE-MANAGER-TABS, DRW-EXT-OVER-EDGE /
+   DRW-ORDINATE-MENU-ON-VIEW, GLYPH-ROW-LINE; notes in tickets-todo.txt) and the arc's matrix row made final.
    Waiting on live2 (REQUESTS 12-22): FILLED-FIELD-ROW (TAG-SKETCH-FIELD-ROW: no change before it). THIN-FACE-PICK is answered: no rule, no change (P3).
 3. **Waiting in spark's slot:** drw5 (35 drawing takes; ~/tmp/psui/drw5.out ends DRW5-DONE) and oldtix-r (hole452-chain-metric, mp413-override-mass, vp136-scale-ratio; results in oldtix-r/). Read by counts, tick or fix.
    drw4 is done (19:42, read); its second ticket in the slot ends at once. Old takes: 184 of 244 match, the other 60 classified in /root/psui-scratch/ot/classified.md.
@@ -74,5 +70,5 @@ just after a click, drw-hole-table s5-s6. The slider pin on a fillet (ASM-SLIDER
 
 **Later:** matrix row 1170 (hm1222-normband, nb.wait), 721 (asked); DRW-REFCARD, parx 3-app repro, escdist-t2 s23, hm1218-qprobe, tdel-dt-n1, nout, rr12 rev591 s77, hovcomb-ps s262,
 drw-chooser-config-caret, DRW-INSERT-VIEW-DOC-PICKER (P2), BOUNDARY-SURFACE-PROFILES, QUERY-FIELD-CHIPS-KIND.
-When all is landed: delete worktree psui-spark, branches psui-reach, psui-tools, psui-tools-land, psui-next, psui-next2, psui-next-backup; on spark ~/tmp/psui/{uf4app,uf5app,uf5root,lblapp,lblapp2} by exact name.
+When all is landed: delete worktree psui-spark, branches psui-reach, psui-tools, psui-tools-land, psui-next, psui-next2, psui-next3, psui-next-backup; on spark ~/tmp/psui/{uf4app,uf5app,uf5root,lblapp,lblapp2} by exact name.
 The warm copy on vibe2 (~/agents/psui-uf3) was deleted 12-22 (disk at 85 %); land.sh's precheck makes it anew (~6 GB, the first one slower). ymini2's ~/noshape-host/agents/psui-uf3 (25 GB) may go once the batches are landed.
