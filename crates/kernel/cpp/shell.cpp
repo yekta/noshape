@@ -15645,7 +15645,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
                        b.result = r, b.history = sh;
                        return true;
                      })) ||
-                    ((method == 0 || method == 2) && timed("slabs", [&] {
+                    ((method == 0 || method == 2) && !(std::getenv("NOSHAPE_SHELL_SHEETS") && *std::getenv("NOSHAPE_SHELL_SHEETS") == 'o') && timed("slabs", [&] {
                        from_unjoined = !joined.IsNull();
                        return by_slabs_retried(from_unjoined ? unjoined : base, from_unjoined ? removed_unjoined : removed, thickness, sign, b);
                      }));
