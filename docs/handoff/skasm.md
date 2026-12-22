@@ -5,7 +5,27 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 
 ## NOW
 
-### STATE 2026-12-22 20:38 UTC (newest; the block below is 17:05, where they differ this one holds)
+### STATE 2026-12-22 20:53 UTC (newest; the 20:38 block below still holds where this one says nothing)
+- f2d8545c (lit stack) has passed the queue's tests and is at T0 (lead, 20:5x); 554cc764 (hinge at exactly its limit, 90 deg: lead's relay 17:09) is stacked with it. Landed:
+  send f2d8545c's main sha to the lead AND qa; tell qa the hinge is in and replay hm1222-userflow5 s178.
+- **ORDER AFTER THE COMPACTION (lead):** 1. the skasm-next replay (tknx, still waiting in spark's slot); 2. the hinge at exactly 90 deg (554cc764: confirm on the take, fix
+  what's left); 3. ASM-SLIDER-FILLET-ORIENTATION-BACK (relay 19:50; live2's MATE-TURN-TIE-AXIS: (a), (b), (d) recorded, the answer follows in REQUESTS.md).
+- **agent/skasm-next is now at 855bd31644, NOT QUEUED** (worktree skasm-mac), three commits on top of the four below. app-next and tknx don't have these three:
+  - 7fb40416c6 Coincident on lines with starts plumb over the Origin: every free end slides back by the nearest start's foot (live2 coinlines-b, -c, -d2, -f; -a as before; all
+    to 0.001 mm). -e (line 3's direction wins) NOT coded: one more take asked, COINCIDENT-N-LINES-2. Coincident tests 25 passed on it.
+  - 9c8ebd4edf an aligned rectangle's corner dragged beside the one on the Origin (dt157-aligned-rect-drag s26). Solver 66 + 256 passed.
+  - 855bd31644 a box drag under Mirror leaves the mirror line selected (sketch-mirror-box-select s26). Mirror tests 17 passed.
+  - UNCOMMITTED there: sketch_glyph_feel_tests.rs `an_elliptical_arcs_plumb_end_is_picked_with_show_constraints_on` (ea167-delete s28, pg191-ellarc-delete s32: live picks the
+    arc's end, ours nothing; it matched on 12-12, so a regression; cause not found, the 12-19 tile change a93f4c162a is only a suspect). No result yet; two runs were compiling at
+    20:53: ~/tmp/skasm/ea-1.log (ymini2), ea-2.log (spark). Red: its message holds the pick dump. Green: the test doesn't reproduce it, replay with NOSHAPE_UIP_DUMP.
+  - BEFORE LANDING, on the tip: whole scene suite, clippy, both UI halves (first half passed, 483, only on a tree older than 09966be40f), a new app-next and the takes.
+- tk9's differences, read further: ev1213-sketch-drag-line-end-1p5-outside-circle-rim s17: ours wakes the circle just drawn on the walk to the next line's start (7 px off the
+  rim at the first step) and adds TANGENT. The recording says `moves: 2`, our replay walks 62 px in 7 moves; not settled whether `moves` counts all of live's: ask live2 or
+  read the recorder before touching the rule. Not fitted, one take each: ea167-drag-rim (radii grow unevenly), pg164-ell-drag-rim (0.1 mm), sc183-fillet-drag-arc.
+  sn152-near-horizontal s20: ours adds VERTICAL with line 1's end; not read further. snapprio-k5, -k6: the scenarios aren't in skasm-mac's tests/ui-parity.
+- Asked of live2: SLOT-RIM-DRAG (added again 20:42, the first copy was lost from REQUESTS.md) and COINCIDENT-N-LINES-2.
+
+### STATE 2026-12-22 20:38 UTC (older)
 - ON MAIN: 644abf6a01.
 - IN THE LAND QUEUE (in its tests since 20:16, stacked with CORE-VOL): **554cc764**, the hinge exactly at its limit (worktree skasm-uf3, agent/skasm-hinge); landed: tell qa
   (relay 17:09), replay hm1222-userflow5 s178. **f2d8545c**, the lit stack for 05:00 (worktree skasm-mac, branch agent/skasm-lit, 9 commits; it replaced 83122a38): the lit
