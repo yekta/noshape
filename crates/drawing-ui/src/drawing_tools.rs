@@ -1151,6 +1151,8 @@ impl DrawingEditor {
             Tool::InsertView { .. } => {
                 if let Some(v) = self.pending_view() {
                     let id = v.id;
+                    // (Nothing projects from an isometric view: the tool ends, live drw-insert-view-isometric s8.)
+                    let projects = !matches!(v.kind, ViewKind::Base { orientation: noshape_model::drawing::ViewOrientation::Isometric, .. });
                     // The first view gives the sheet its scale; later
                     // views default to it.
                     if self.drawing_sheet().views.is_empty() {
@@ -1164,9 +1166,9 @@ impl DrawingEditor {
                     }
                     // Onshape activates the projected view tool next, the new view its parent drawn picked, not selected
                     // (live 2068).
-                    self.tool = Tool::Projected { parent: Some(id) };
+                    self.tool = if projects { Tool::Projected { parent: Some(id) } } else { Tool::Select };
                     self.selection.clear();
-                    self.projection_parent_lit = true;
+                    self.projection_parent_lit = projects;
                 }
             }
             Tool::Projected { parent: None } => {

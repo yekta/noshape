@@ -3257,10 +3257,15 @@ impl SheetGeometry {
             self.texts.push(Text2 { pos: loc(line_x(w), y), height: h, text: d.clone(), angle, anchor: Anchor::BottomLeft, pick });
         }
         // Above / below text, on the value as justified.
-        for (txt, y) in [(&t.above, base + h * 1.5), (&t.below, base - h * 1.5)] {
-            if let Some(txt) = txt {
-                let w = font::text_width(txt, h);
-                self.texts.push(Text2 { pos: loc(line_x(w), y), height: h, text: txt.clone(), angle, anchor: Anchor::BottomLeft, pick });
+        for (txt, step) in [(&t.above, h * 1.5), (&t.below, -h * 1.5)] {
+            // (Enter in the palette's Text above or below adds a line; the last one of Text above is next to the value.)
+            let mut lines: Vec<&str> = txt.as_deref().unwrap_or_default().trim_end_matches('\n').split('\n').collect();
+            if step > 0.0 {
+                lines.reverse();
+            }
+            for (i, line) in lines.into_iter().enumerate().filter(|(_, l)| !l.is_empty()) {
+                let w = font::text_width(line, h);
+                self.texts.push(Text2 { pos: loc(line_x(w), base + step * (i + 1) as f64), height: h, text: line.to_string(), angle, anchor: Anchor::BottomLeft, pick });
             }
         }
         // Inspection dimension: an oval (half circles at the ends).

@@ -1581,11 +1581,12 @@ fn hole_callout_text_with(drawing: &Drawing, hole: &crate::regen::context::HoleR
     if let Some(last) = out.last_mut() {
         *last = format!("{last}{}{}", f.suffix, if f.reference { ")" } else { "" });
     }
+    let lines = |s: &str| s.trim_end_matches('\n').split('\n').map(str::to_string).collect::<Vec<_>>();
     if !f.above.is_empty() {
-        out.insert(0, f.above.clone());
+        out.splice(0..0, lines(&f.above));
     }
     if !f.below.is_empty() {
-        out.push(f.below.clone());
+        out.extend(lines(&f.below));
     }
     out
 }

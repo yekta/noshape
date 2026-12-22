@@ -24,7 +24,7 @@ use crate::drawing_view::*;
 use crate::os_ui::OsDropdownExt as _;
 use crate::theme::p;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
-use gpui_kit::component::input::{Input, InputEvent, InputState};
+use gpui_kit::component::input::{Input, InputEvent, InputState, Textarea, TextareaState};
 use gpui_kit::component::{Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
@@ -73,12 +73,13 @@ pub struct PaletteDlg {
     pub committed: Vec<(u64, String)>,
     /// A hole callout (else a dimension).
     pub hole: bool,
-    pub above: Entity<InputState>,
+    /// Text above and below: several lines (live's textareas).
+    pub above: Entity<TextareaState>,
     pub prefix: Entity<InputState>,
     /// The value (dimensions; typing overrides a linear dimension's text).
     pub value: Entity<InputState>,
     pub suffix: Entity<InputState>,
-    pub below: Entity<InputState>,
+    pub below: Entity<TextareaState>,
     /// Tolerance values: Symmetrical `tol_a`; Deviation / Limits upper,
     /// lower (the callout's units).
     pub tol_a: Entity<InputState>,
@@ -215,11 +216,12 @@ impl DrawingEditor {
         let text = |f: &dyn Fn(&Annotation) -> String| if differ(f) { String::new() } else { f(&a) };
         let value_text = if varies.value { VARIES.to_string() } else { value_of(&a) };
         let (ta, tb) = if varies.tolerance { (String::new(), String::new()) } else { (ta, tb) };
-        let above = self.input(&text(&|a| a.format.above.clone()), window, cx);
+        let area = |text: String, window: &mut Window, cx: &mut Context<Self>| cx.new(|cx| TextareaState::new(window, cx).rows(1).default_value(text));
+        let above = area(text(&|a| a.format.above.clone()), window, cx);
         let prefix = self.input(&text(&|a| a.format.prefix.clone()), window, cx);
         let value = self.input(&value_text, window, cx);
         let suffix = self.input(&text(&|a| a.format.suffix.clone()), window, cx);
-        let below = self.input(&text(&|a| a.format.below.clone()), window, cx);
+        let below = area(text(&|a| a.format.below.clone()), window, cx);
         let tol_a = self.input(&ta, window, cx);
         let tol_b = self.input(&tb, window, cx);
         // Live: the prefix box has the focus.
@@ -228,19 +230,11 @@ impl DrawingEditor {
         let first = prefix.clone();
         window.defer(cx, move |window, cx| first.update(cx, |s, cx| s.focus(window, cx)));
         let mut subs = Vec::new();
-        for (k, st) in [(0u8, &above), (1, &prefix), (2, &suffix), (3, &below), (4, &tol_a), (5, &tol_b), (6, &value)] {
-            subs.push(cx.subscribe(st, move |this: &mut Self, _, ev: &InputEvent, cx| match ev {
-                InputEvent::Change => {
-                    if let Some(d) = &mut this.palette
-                        && k < 4
-                    {
-                        d.target = k;
-                    }
-                    this.palette_from_inputs(cx);
-                }
-                InputEvent::PressEnter { .. } => this.commit_palette(cx),
-                _ => {}
-            }));
+        for (k, st) in [(1u8, &prefix), (2, &suffix), (4, &tol_a), (5, &tol_b), (6, &value)] {
+            subs.push(cx.subscribe(st, move |this: &mut Self, _, ev: &InputEvent, cx| this.palette_input(k, ev, cx)));
+        }
+        for (k, st) in [(0u8, &above), (3, &below)] {
+            subs.push(cx.subscribe(st, move |this: &mut Self, _, ev: &InputEvent, cx| this.palette_input(k, ev, cx)));
         }
         let tol = tol_name(&a);
         let diam = (a.format.precision, a.format.tolerance.clone());
@@ -259,6 +253,26 @@ impl DrawingEditor {
         cx.notify();
     }
 
+    /// A palette field changed (`k`: 0 above, 1 prefix, 2 suffix, 3 below, then the tolerance's and the value), or Enter:
+    /// it makes the edit, in Text above / below with the line break it adds (live drw-dimension-text-above-below: "REF\n").
+    fn palette_input(&mut self, k: u8, ev: &InputEvent, cx: &mut Context<Self>) {
+        match ev {
+            InputEvent::Change => {
+                if let Some(d) = self.palette.as_mut().filter(|_| k < 4) {
+                    d.target = k;
+                }
+                self.palette_from_inputs(cx);
+            }
+            InputEvent::PressEnter { .. } => {
+                if matches!(k, 0 | 3) {
+                    self.palette_from_inputs(cx);
+                }
+                self.commit_palette(cx);
+            }
+            _ => {}
+        }
+    }
+
     /// Read the text fields into the edited annotation and preview it.
     fn palette_from_inputs(&mut self, cx: &mut Context<Self>) {
         let u = self.palette.as_ref().map(|d| noshape_model::drawing::format::length_units(&self.drawing, &d.cur.format));
@@ -270,8 +284,8 @@ impl DrawingEditor {
         let val = |st: &Entity<InputState>| st.read(cx).value().to_string();
         let m = |st: &Entity<InputState>| val(st).trim().replace('−', "-").parse::<f64>().ok().map(|v| v * u.meters());
         let f = &mut d.cur.format;
-        f.above = val(&d.above);
-        f.below = val(&d.below);
+        f.above = d.above.read(cx).value().to_string();
+        f.below = d.below.read(cx).value().to_string();
         f.prefix = val(&d.prefix);
         f.suffix = val(&d.suffix);
         let was_fit = matches!(f.tolerance, noshape_model::drawing::Tolerance::Fit { .. });
@@ -481,13 +495,13 @@ impl DrawingEditor {
             let text: Vec<serde_json::Value> = std::iter::once(serde_json::json!(unit_label)).chain(rows).collect();
             let value = |st: &Entity<InputState>| st.read(cx).value().to_string();
             let fields = serde_json::json!([
-                { "label": "Text above", "kind": "input", "value": value(&d.above) },
+                { "label": "Text above", "kind": "input", "value": d.above.read(cx).value().to_string() },
                 { "label": "Prefix", "kind": "input", "value": value(&d.prefix) },
                 { "label": "Quantity", "kind": "combo", "value": value(&d.value) },
                 { "label": "Value", "kind": "text", "value": null },
                 { "label": "Units", "kind": "select", "value": unit_label },
                 { "label": "Suffix", "kind": "input", "value": value(&d.suffix) },
-                { "label": "Text below", "kind": "input", "value": value(&d.below) },
+                { "label": "Text below", "kind": "input", "value": d.below.read(cx).value().to_string() },
             ]);
             crate::ui_script::note_dialog(|| serde_json::json!({
                 "kind": "palette",
@@ -498,9 +512,8 @@ impl DrawingEditor {
         }
         // A focused box: live's 1 px rgba(82,168,236,.8) border with an 8 px
         // rgba(82,168,236,.6) glow (dom/drawing-dimension-edit-dialog.txt).
-        let focus_id = [&d.above, &d.prefix, &d.value, &d.suffix, &d.below, &d.tol_a, &d.tol_b].into_iter().find(|st| st.read(cx).focus_handle(cx).is_focused(window)).map(|st| st.entity_id());
-        let field = |st: &Entity<InputState>, w: Option<f32>, h: f32| {
-            let on = focus_id == Some(st.entity_id());
+        let focus_id = [&d.prefix, &d.value, &d.suffix, &d.tol_a, &d.tol_b].into_iter().find(|st| st.read(cx).focus_handle(cx).is_focused(window)).map(|st| st.entity_id());
+        let boxed = |on: bool, w: Option<f32>, h: f32, input: AnyElement| {
             let b = div()
                 .h(px(h))
                 .border_1()
@@ -513,11 +526,20 @@ impl DrawingEditor {
                 .px(px(3.))
                 // Live: the text fields are 14 px `#555` (dom/drawing-dimension-edit-dialog.txt).
                 .text_color(gpui_kit::rgb(0x555555))
-                .child(Input::new(st).text_size(px(14.)).text_color(gpui_kit::rgb(0x555555)).appearance(false).xsmall());
+                .child(input);
             match w {
                 Some(w) => b.w(px(w)),
                 None => b.w_full(),
             }
+        };
+        let field = |st: &Entity<InputState>, w: Option<f32>, h: f32| {
+            let input = Input::new(st).text_size(px(14.)).text_color(gpui_kit::rgb(0x555555)).appearance(false).xsmall();
+            boxed(focus_id == Some(st.entity_id()), w, h, input.into_any_element())
+        };
+        // Live's textareas, 22 px high whatever they hold (dom/drawing-dimension-edit-dialog.txt).
+        let area_id = [&d.above, &d.below].into_iter().find(|st| st.read(cx).focus_handle(cx).is_focused(window)).map(|st| st.entity_id());
+        let area = |st: &Entity<TextareaState>| {
+            boxed(area_id == Some(st.entity_id()), None, 22., Textarea::new(st).appearance(false).h(px(20.)).text_size(px(14.)).text_color(gpui_kit::rgb(0x555555)).into_any_element())
         };
         type Act = std::rc::Rc<dyn Fn(&mut PaletteDlg)>;
         // Live 463, 466: a white combo, 1 px `#ccc`, radius 4: the value and a
@@ -597,16 +619,22 @@ impl DrawingEditor {
                     m = m.item(crate::os_menu::OsMenuItem::new(s).on_click(move |_, window, cx| {
                         e.update(cx, |t, cx| {
                             let Some(d) = &t.palette else { return };
-                            let st = match d.target {
-                                0 => d.above.clone(),
-                                2 => d.suffix.clone(),
-                                3 => d.below.clone(),
-                                _ => d.prefix.clone(),
-                            };
-                            st.update(cx, |st, cx| {
-                                let v = format!("{}{s}", st.value());
-                                st.set_value(v, window, cx)
-                            });
+                            match d.target {
+                                k @ (0 | 3) => {
+                                    let st = if k == 0 { d.above.clone() } else { d.below.clone() };
+                                    st.update(cx, |st, cx| {
+                                        let v = format!("{}{s}", st.value());
+                                        st.set_value(v, window, cx)
+                                    });
+                                }
+                                k => {
+                                    let st = if k == 2 { d.suffix.clone() } else { d.prefix.clone() };
+                                    st.update(cx, |st, cx| {
+                                        let v = format!("{}{s}", st.value());
+                                        st.set_value(v, window, cx)
+                                    });
+                                }
+                            }
                             t.palette_from_inputs(cx);
                         })
                     }));
@@ -694,7 +722,7 @@ impl DrawingEditor {
                 let picked = hole_value.clone();
                 let text = |st: &Entity<InputState>| st.read(cx).value().to_string();
                 let mut fields = vec![
-                    serde_json::json!({ "label": "Text above", "kind": "input", "value": text(&d.above) }),
+                    serde_json::json!({ "label": "Text above", "kind": "input", "value": d.above.read(cx).value().to_string() }),
                     serde_json::json!({ "label": "Prefix", "kind": "input", "value": text(&d.prefix) }),
                     serde_json::json!({ "label": "Quantity", "kind": "combo", "value": format!("{n}{}", self.drawing.props.hole_indicator) }),
                     serde_json::json!({ "label": "Value", "kind": "text", "value": value }),
@@ -702,7 +730,7 @@ impl DrawingEditor {
                     // "studios (11-17, low)": "(mm)" after Dual unit).
                     serde_json::json!({ "label": "Units", "kind": "select", "value": if dual_shown { dual_unit_label.clone() } else { unit_label.clone() } }),
                     serde_json::json!({ "label": "Suffix", "kind": "input", "value": text(&d.suffix) }),
-                    serde_json::json!({ "label": "Text below", "kind": "input", "value": text(&d.below) }),
+                    serde_json::json!({ "label": "Text below", "kind": "input", "value": d.below.read(cx).value().to_string() }),
                     serde_json::json!({ "label": "Override precision/tolerance", "kind": "checkbox", "value": opts.override_tol }),
                 ];
                 if opts.override_tol {
@@ -1057,10 +1085,10 @@ impl DrawingEditor {
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 // The drag handle.
                 .child(h_flex().h(px(13.)).justify_center().border_b_1().border_color(gpui_kit::rgb(0xeeeeee)).child(div().text_size(px(8.)).text_color(gpui_kit::rgb(0x9a9a9a)).child("▫▫▫")))
-                .child(crate::ui_script::mark(field(&d.above, None, 22.), || "field:Text above".into()))
+                .child(crate::ui_script::mark(area(&d.above), || "field:Text above".into()))
                 .children(dual_row)
                 .child(middle)
-                .child(crate::ui_script::mark(field(&d.below, None, 22.), || "field:Text below".into()))
+                .child(crate::ui_script::mark(area(&d.below), || "field:Text below".into()))
                 .child(toggles)
                 .when(show_tol && (hole || tol != "None") && tol != VARIES, |e| e.child(tol_row))
                 .children(fit_row);

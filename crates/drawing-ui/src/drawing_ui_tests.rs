@@ -499,6 +499,78 @@ fn the_dimension_palette_stays_open_on_enter_and_closes_on_a_click_away(cx: &mut
     assert!(cx.update(|cx| editor.read(cx).palette.is_none()), "Esc closes it");
 }
 
+/// Live drw-insert-view-isometric s8: placing an isometric view ends the tool, nothing lit; Front, Top, Left and Back go on to
+/// Projected view from the new view (the other drw-insert-view takes).
+#[gpui::test]
+fn an_isometric_view_placed_ends_the_insert_view_tool(cx: &mut TestAppContext) {
+    use noshape_scene::drawing_tools::Tool;
+    use noshape_model::drawing::{ViewKind, ViewOrientation};
+    SUGGESTED.set(true);
+    let (window, editor) = drawing(cx, "insert-isometric");
+    real_sheet(cx, window, &editor);
+    let source = cx.update(|cx| editor.read(cx).current_sheet().views.iter().find_map(|v| if let ViewKind::Base { source, .. } = &v.kind { Some(*source) } else { None })).expect("a base view");
+    for (orientation, projects) in [(ViewOrientation::Isometric, false), (ViewOrientation::Top, true)] {
+        cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(Tool::InsertView { source, orientation, part: None }, cx)));
+        draw(cx, window);
+        // (The sheet's own views: the one shown has the preview too.)
+        let views = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).drawing_sheet().views.len());
+        let before = views(cx);
+        let empty = empty_sheet_point(cx, window, &editor);
+        cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| {
+            e.cursor = empty;
+            e.tool_click(w, cx);
+        }))
+        .unwrap();
+        draw(cx, window);
+        let after = views(cx);
+        let (tool, lit) = cx.update(|cx| (editor.read(cx).tool.clone(), editor.read(cx).projection_parent_lit));
+        assert_eq!(after, before + 1, "{orientation:?}: placed");
+        assert_eq!((matches!(tool, Tool::Projected { parent: Some(_) }), lit), (projects, projects), "{orientation:?}: goes on to Projected view");
+        assert!(projects || matches!(tool, Tool::Select), "{orientation:?}: no tool left");
+    }
+}
+
+/// Live drw-dimension-text-above-below s9-s14: Enter in Text above (a textarea) adds a line break and leaves the palette
+/// open; the far click keeps "REF\n" as typed. Two lines are two rows above the value, the last one next to it.
+#[gpui::test]
+fn enter_in_the_palettes_text_above_adds_a_line(cx: &mut TestAppContext) {
+    SUGGESTED.set(true);
+    DIMENSIONED.set(true);
+    let (window, editor) = drawing(cx, "palette-text-above");
+    DIMENSIONED.set(false);
+    real_sheet(cx, window, &editor);
+    let id = cx.update(|cx| editor.read(cx).current_sheet().annotations.iter().find(|a| a.kind.is_dimension()).map(|a| a.id)).expect("a dimension");
+    cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_dim_palette(id, w, cx))).unwrap();
+    draw(cx, window);
+    cx.update_window(window, |_, w, cx| {
+        let above = editor.read(cx).palette.as_ref().unwrap().above.clone();
+        above.update(cx, |s, cx| s.focus(w, cx));
+    })
+    .unwrap();
+    draw(cx, window);
+    let above = |cx: &mut TestAppContext| cx.update(|cx| (editor.read(cx).palette.is_some(), editor.read(cx).current_sheet().annotations.iter().find(|a| a.id == id).map(|a| a.format.above.clone()).unwrap()));
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    vcx.simulate_input("REF");
+    vcx.simulate_keystrokes("enter");
+    draw(cx, window);
+    assert_eq!(above(cx), (true, "REF\n".to_string()), "Enter: the palette open, its line break kept");
+    vcx.simulate_input("TOP");
+    draw(cx, window);
+    let empty = empty_sheet_point(cx, window, &editor);
+    click_sheet(cx, window, &editor, empty);
+    assert_eq!(above(cx), (false, "REF\nTOP".to_string()), "a click away keeps both lines");
+    let rows = cx.update(|cx| {
+        let e = editor.read(cx);
+        let (b, picks) = (e.built.clone().unwrap(), e.picks_of(crate::drawing_view::Sel::Annotation(id)));
+        let texts: Vec<(String, f64)> = b.geometry.texts.iter().filter(|t| picks.contains(&t.pick)).map(|t| (t.text.clone(), t.pos[1])).collect();
+        let y = |s: &str| texts.iter().find(|t| t.0 == s).map(|t| t.1);
+        let value = texts.iter().find(|t| t.0 != "REF" && t.0 != "TOP").map(|t| t.1);
+        (y("REF"), y("TOP"), value)
+    });
+    let (Some(first), Some(last), Some(value)) = rows else { panic!("a row for each line: {rows:?}") };
+    assert!(first > last && last > value, "REF over TOP over the value: {rows:?}");
+}
+
 /// Live dp142-tol-back-none s14: with a Symmetrical tolerance typed and entered, a click on the palette's Tolerance
 /// button opens its list over the palette, which stays.
 #[gpui::test]
