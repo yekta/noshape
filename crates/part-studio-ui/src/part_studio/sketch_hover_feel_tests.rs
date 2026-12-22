@@ -297,6 +297,37 @@ fn a_tools_click_that_edits_lights_nothing_until_the_pointer_moves(cx: &mut Test
     assert_eq!(seen, want, "(tool, lit before, sketch changed, lit after the click, after Escape, after a move)");
 }
 
+/// Live2 hm1217-keysel-d s47-s60 (a region), hm1217-escsel-sk (a line): with no tool on, Escape neither deselects what is
+/// picked nor takes the light off it under the still pointer.
+#[gpui::test]
+fn escape_with_no_tool_on_keeps_the_line_under_the_pointer_lit(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view) = sketch_with(cx, "escape-keeps-lit", Tool::Line);
+    for at in [(400., 300.), (500., 303.)] {
+        click(cx, window, &view, at);
+    }
+    keys(cx, window, &["escape", "escape"]);
+    let pointer = Pointer::new(cx, window, &view);
+    let state = |cx: &mut TestAppContext| {
+        cx.update(|cx| {
+            let ed = view.read(cx).sketch.as_ref().unwrap();
+            (ed.hover.is_some(), ed.selection.len())
+        })
+    };
+    let at = DVec2::new(430., 301.);
+    pointer.move_to(cx, &view, at);
+    pointer.click(cx, &view, at);
+    pointer.settle(cx, &view);
+    let mut seen = vec![state(cx)];
+    for _ in 0..2 {
+        keys(cx, window, &["escape"]);
+        pointer.settle(cx, &view);
+        seen.push(state(cx));
+    }
+    assert_eq!(seen, [(true, 1); 3], "(lit, selected) after the click, after each Escape");
+}
+
 /// Live2 hover-p0 (ours-1118, qa FEEL-SKETCH-REACH-OUTSIDE) and live "feel (3D) retaken 11-18": outside sketch mode a
 /// shown sketch's line lights within 6.75 px of the pointer pixel's centre (live arc-reach-1203; 8: not) and stays lit
 /// to 10 px on the way out (12: not), and a point in a vertex's square, drawn as a disc.
