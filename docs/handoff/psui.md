@@ -46,16 +46,14 @@ says a T1 passed there, (4) NOSHAPE_REQUIRE_GPU.
   numpy is missing on spark (run.py doesn't need it): compare shots here. Counts agree -> tell the lead, who announces it.
 - NOSHAPE_REQUIRE_GPU=1 (not started): render and scene tests print "skipping" and pass without a GPU device; with it they fail (one shared helper).
   Set it in ci-os.yml's Linux job, tools/tiers/t1.sh on Linux and the land check. Check on vibe2 first.
-- IN psui-uf3, 3 commits (b73f804b80, 21875025a2, b12bcdc777), NOT queued to land, TESTS NOT GREEN YET:
+- IN psui-uf3, 3 commits (b73f804b80, 21875025a2, b12bcdc777):
   b73f804b80 rows (drawing 26 px, assembly 24 of 26 px, related line drawn over the row). Its first run was red: `list` drops an item's own margin, so
   assembly rows stood 24 px apart: fixed in 21875025a2 (each item in a v_flex), with the pitch of instances and mates tested; the drawing test lacked a view.
   b12bcdc777 Extend's marks (uf4 s137-s143): picked line and its end unlit (`extend_picked`), no preview dot until the pointer moves, a snap's 17 px outline
   on the curve reached, band orange only on a move AFTER landing on the curve (read from s139 + R6; one shot asked of live2), nothing lit after
   the second click until the pointer moves. Two scene tests changed, one new feel row, 3 matrix rows.
-  Tests: assembly 296 and drawing 235 GREEN (ymini 03:48), Part Studio UI 1350 green, 1 red (the new Extend row: a move in place lit the line again; a
-  4th commit exempts Extend as Mirror is). The scene tests did NOT run there (empty line). RUNNING since ~03:52: /root/psui-scratch/t-ext-ui.log
-  (spark: sketchtools, mirror, extend, hover_matrix; ends UI-DONE) and t-ext-scn.log (vibe2: all of noshape-scene; ends SCN-DONE).
-  Both green -> `touch -c`, land.sh (4 commits). Then read the rows and Extend's marks in the app's pixels, and update the matrix rows.
+  Tests all GREEN (assembly 296, drawing 235, Part Studio UI 1350 on ymini; Extend's fix 292 on spark; noshape-scene 595 on vibe2).
+  QUEUED to land 04:2x as bf40dc385b (5 commits). Once landed: read the rows and Extend's marks in the app's pixels, update the matrix rows.
 - USER-FLOW-3 on 84401d399d DONE (vibe2 ~/tmp/psui/uf3g/hm1221-userflow3--t1, --t2; run.log): t1 474/481, t2 457/481 states; both first differ at
   s109 (the Sketch button's tooltip text). t1's others: dialog state ok / error and row state (6 steps). t2: 3 parts / 1 (3 steps) and row states.
   NOT done: which steps, the looks after Fillet 1, s286 / s326 / s387 row lighting, the step list in the relay.
