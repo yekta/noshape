@@ -1912,6 +1912,21 @@ def unowned_selection(a, b):
                 it["owner"] = None
 
 
+def renamed_feature_owner(a, b):
+    """A feature renamed while selected: live's reader goes on naming its owner as it was, though its row, still
+    selected, has the new name (hm1222-userflow5 s191, "Revolute 1" renamed "Arm hinge"). Ours' name is taken for it
+    where it is that of live's one selected row and live's is on no row at all."""
+    ia, ib = (((x or {}).get("selection") or {}).get("items") if isinstance(x, dict) else None for x in (a, b))
+    if not (isinstance(ia, list) and isinstance(ib, list) and len(ia) == len(ib) == 1):
+        return
+    x, y = ia[0], ib[0]
+    if not (isinstance(x, dict) and isinstance(y, dict) and x.get("kind") == "FEATURE" == y.get("kind") and x.get("owner")):
+        return
+    rows = [r for r in ((a.get("features") or {}).get("rows") or []) if isinstance(r, dict)]
+    if [r.get("name") for r in rows if r.get("selected")] == [y.get("owner")] and all(r.get("name") != x["owner"] for r in rows):
+        y["owner"] = x["owner"]
+
+
 def created_feature_owner(a, b):
     """A feature picked in the list that the take created: live's reader names no owner for it (its names come from the
     document as opened: mistake-extrude-open-sketch s12, mistake-sketch-gap-profile-extrude s13; features there before
@@ -2610,6 +2625,7 @@ def compare(live, ours, whole_document=True):
         button_focused(a, b, name in button_late)
         unnamed_at_open(a, b, name in tool_clicks)
         created_feature_owner(a, b)
+        renamed_feature_owner(a, b)
         if name in after_split:
             unowned_selection(a, b)
         # A native <select> picked from: live's pointer stays on it and its title (the picked value) shows as a

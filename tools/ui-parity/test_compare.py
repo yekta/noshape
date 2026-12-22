@@ -159,6 +159,16 @@ ours = {"selection": {"count": 1, "items": [{"kind": "FACE", "owner": "Part 1"}]
 run.created_feature_owner(live, ours)
 assert run.first_difference(live, ours) is not None, "a part's face still differs"
 
+# A mate renamed while selected: live's reader keeps its old name, its row has the new one (hm1222-userflow5 s191).
+def picked(owner, row):
+    return {"selection": {"count": 1, "items": [{"kind": "FEATURE", "owner": owner}]}, "features": {"rows": [{"name": row, "selected": True}]}}
+live, ours = picked("Revolute 1", "Arm hinge"), picked("Arm hinge", "Arm hinge")
+run.renamed_feature_owner(live, ours)
+assert run.first_difference(live, ours) is None, run.first_difference(live, ours)
+live, ours = picked("Revolute 1", "Revolute 1"), picked("Arm hinge", "Revolute 1")
+run.renamed_feature_owner(live, ours)
+assert run.first_difference(live, ours) is not None, "another feature selected still differs"
+
 # A measure readout within one in its last shown digit reads as live's; two off, or other digits, still differ.
 def readout(v):
     return {"measure": {"readout": [{"name": "Area", "value": v, "units": "mm^2"}]}}
