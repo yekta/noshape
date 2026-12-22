@@ -8749,3 +8749,58 @@ fn a_sketch_arc_on_a_faces_arc_of_its_circle_joins_it() {
     let r = s.ok();
     assert_eq!((faces(&r, 1), faces(&r, 2)), ((3, 3), (3, 3)), "saved before");
 }
+
+/// The upright edge of a corner whose two other edges are rounded R3 already: a sphere closes the corner for R3, a torus
+/// (tube R3) for R5, inside a pocket as outside a block. Volumes and faces: live, corner-three-rounds-1222.
+#[test]
+fn the_third_edge_of_a_corner_rounds_after_the_other_two() {
+    for (inside, r_mm, live, faces) in [
+        (true, 3.0, 30149.99341, 13),
+        (true, 5.0, 30217.00805, 13),
+        (true, 0.8, 30115.90443, 13),
+        (false, 3.0, 47792.06410, 10),
+        (false, 5.0, 47690.71316, 10),
+    ] {
+        let mut s = Studio::new();
+        let sketch = |s: &mut Studio, a: f64, b: f64| {
+            let mut sk = noshape_sketch::Sketch::new();
+            polyline(&mut sk, &[(a, a), (b, a), (b, b), (a, b)], true);
+            let id = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+            s.region(id)
+        };
+        let region = sketch(&mut s, 0.0, 40.0);
+        s.add("extrude", move |p| {
+            p.set("entities", q(region));
+            p.set("depth", expr("30 mm"));
+        });
+        if inside {
+            let region = sketch(&mut s, 10.0, 40.0);
+            s.add("extrude", move |p| {
+                p.set("operationType", en("REMOVE"));
+                p.set("entities", q(region));
+                p.set("depth", expr("40 mm"));
+                p.set("symmetric", ParamValue::Bool(true));
+                p.set("defaultScope", ParamValue::Bool(true));
+            });
+        }
+        let round = |s: &mut Studio, picks: &[DVec3], r_mm: f64| {
+            let r = s.ok();
+            let picks: Vec<Reference> = picks.iter().map(|&p| edge_mid(&r, p * 1e-3)).collect();
+            s.add("fillet", move |p| {
+                p.set("entities", ParamValue::Query(picks));
+                p.set("radius", expr(&format!("{r_mm} mm")));
+                p.set("tangentPropagation", ParamValue::Bool(true));
+            });
+        };
+        let (two, third) = if inside {
+            ([DVec3::new(10.0, 25.0, 20.0), DVec3::new(25.0, 10.0, 20.0)], DVec3::new(10.0, 10.0, 8.5))
+        } else {
+            ([DVec3::new(40.0, 20.0, 30.0), DVec3::new(20.0, 40.0, 30.0)], DVec3::new(40.0, 40.0, 13.5))
+        };
+        round(&mut s, &two, 3.0);
+        round(&mut s, &[third], r_mm);
+        let r = s.regen();
+        let (v, n) = (volume(&r, 0) * 1e9, r.context.bodies[0].shape.faces().len());
+        assert!(near(v, live, 0.02) && n == faces, "inside {inside} R{r_mm}: {v} mm3, {n} faces, {:?}", r.display.features.last().map(|f| (f.status, f.message.clone())));
+    }
+}

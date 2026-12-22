@@ -6140,7 +6140,7 @@ fn join_in_turn(ev: &EvalCtx, op: k::BooleanOp, part: &NamedShape, tools: &[Name
 /// Whether a blend's Boolean left the part there: `after` has at most the tools' volume more (a fuse) or less (a cut)
 /// than `before`. OCCT can hand back a valid single solid that is only a piece of a tool (c2-impeller-loft's Fillet
 /// Flansch zum Stroemungskanal: 2.26 mm3 of a part of 119,957).
-fn within_tools(before: &Shape, after: &Shape, op: k::BooleanOp, tools: &[NamedShape]) -> bool {
+pub(super) fn within_tools(before: &Shape, after: &Shape, op: k::BooleanOp, tools: &[NamedShape]) -> bool {
     within(before, after, op, tools.iter().map(|t| &t.shape))
 }
 

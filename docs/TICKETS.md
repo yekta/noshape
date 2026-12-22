@@ -11421,12 +11421,9 @@ features' alignment applied twice), FACEBLEND-MESSAGES, FACEBLEND-ISOCURVES-TEST
   entered. Try selecting "Reapply features" option." (25/63/40, 117778.8 mm³); live OK, 32/78/48, 123792.2 mm³ (the
   instances made, Extrude 5's copy up to the same Plane 2 as live does it). Model: /root/parity/models/clamp-hms
   (`parity_models`, NOSHAPE_PARITY_ONLY=clamp-hms; features 9–12). (dx 2026-11-03)
-- [ ] P2 CORNER-THREE-ROUNDS (core; 2026-12-22): the third edge of a corner whose other two edges are already rounded
-  (r 3) doesn't round where live's does: inside corner r 3 and r 5 ("Failed to fillet selections."), outside corner r 5
-  ("Unfilleted edge overlapped by fillet."). Live: 30149.99341 mm3 / 13 faces, a r 3 sphere at the corner; 30217.00805 / 13,
-  a torus (tube r 3, centre circle r 2); 47690.71316, a torus 3 / 2. Outside r 3 builds (live 47792.06410 / 10 faces, a
-  sphere). Inside r 0.8 builds in live too (30115.90443 / 13, a free-form corner). Blocks and picks: live2's
-  CORNER-THREE-ROUNDS in REQUESTS.md; STEPs in live/core/corner-three-rounds-1222/.
+- [x] P2 CORNER-THREE-ROUNDS (core; 2026-12-22): the third edge of a corner whose other two edges are already rounded
+  (r 3) rounds as live's: inside r 3 and r 5, outside r 5 (30149.99341, 30217.00805 and 47690.71316 mm3, live's to 1e-5; a
+  sphere at the corner for r 3, a torus for r 5). `third_corner.rs`: the corner's prism less one revolved body.
 - [ ] P2 FILLET-OVERLAP-FAIL (core; dx's parity suite 11-03, learning-center-michael) a Fillet r 14.48528 mm of eight
   edges (the start cap's outline of a 114 mm tall plate made of six sketch regions, live's queries JHh … KMtB, all
   placed) → ours ERROR "Unfilleted edge overlapped by fillet." (no change: 21/46/24, 3665307.7 mm³); live OK,

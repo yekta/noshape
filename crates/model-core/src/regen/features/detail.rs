@@ -1221,6 +1221,10 @@ fn fillet_in(ev: &mut EvalCtx, mut split: Option<&mut bool>) -> FResult<()> {
         // Straight edges with overflow on have sections to fall back on: OCCT tried once without its slower retries
         // first (c2-hunting-knife's Fillet 2: the scaled retry 105 of OCCT's 118 ms, building a bad solid again).
         let lines_overflow = !width && ev.bool("allowEdgeOverflow") && all_lines(&shapes);
+        // The third edge of a corner of two rounds: a ball that wide has no place at their mitre.
+        if !width && super::third_corner::third_corner_blend(ev, bi, &edges, radius).unwrap_or(false) {
+            continue;
+        }
         // (Before OCCT, whose round of such a run can be valid and 8% short.)
         if !width && super::blend_section::concave_run_blend(ev, bi, &edges, radius).unwrap_or(false) {
             continue;
