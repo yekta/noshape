@@ -577,7 +577,8 @@ impl DrawingEditor {
             .when(current, |row| row.on_drag(ItemDrag { view: Some(id), table: None }, |d, _, _, cx| cx.new(|_| d.clone())))
             .on_click(cx.listener(move |this, e: &ClickEvent, _, cx| {
                 let m = e.modifiers();
-                let add = m.control || m.platform;
+                // (A closed sheet's rows add to each other without a key: live2 hm1222-closedref.)
+                let add = m.control || m.platform || !current;
                 if !add {
                     this.selection.clear();
                     this.closed_views.clear();
@@ -720,6 +721,7 @@ impl DrawingEditor {
         let drop_at = self.sheet_drop.filter(|_| cx.has_active_drag());
         let sel_rows = self.sheet_rows.clone();
         let closed_views = self.closed_views.clone();
+        let ref_selected = self.sheets_ref_selected.clone();
         let sheet_row = |i: usize, s: &Sheet, active: bool, selected: bool, cx: &mut Context<Self>| {
             // Dragged: the selected rows when this one is among them.
             let rows: Vec<usize> = if selected && sel_rows.len() > 1 { sel_rows.clone() } else { vec![i] };
@@ -727,7 +729,7 @@ impl DrawingEditor {
             let name = s.name.clone();
             // Live (live2 hm1222-drwlooks): a closed sheet's row is tinted as the open one's while a view under it is
             // selected.
-            let holds_clicked = closed_views.iter().any(|(k, _)| *k == i);
+            let holds_clicked = closed_views.iter().any(|(k, _)| *k == i) || ref_selected.as_ref().is_some_and(|r| r.starts_with(&format!("dr-sheet-ref-{i}-")));
             sheets_row(format!("dr-sheet-tab-{i}"), SheetsFill { level: 0, selected, tinted: active || holds_clicked, whole_hover: false, menu_open: false })
                 .map(|d| crate::ui_script::mark(d, || format!("sheet_tab:{name}")))
                 .on_drag(drag, |d, _, _, cx| cx.new(|_| d.clone()))
@@ -863,7 +865,7 @@ impl DrawingEditor {
                 }))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     this.sheets_ref_selected = Some(click_key.clone());
-                    this.open_ref_manager(cx);
+                    cx.notify();
                 }))
                 .when_some(menu, |row, entries| {
                     let menu_key = mark_key.clone();

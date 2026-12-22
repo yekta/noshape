@@ -5249,7 +5249,8 @@ fn the_sheets_panels_rows_fill_as_lives(cx: &mut TestAppContext) {
 }
 
 /// Live drw-sheet-ref-change-config s2-s5: the right press on a reference row fills it as selected, its menu open and
-/// after it; Escape drops it.
+/// after it; Escape drops it. A left click fills it as well, without the Reference manager, and a view clicked on the
+/// sheet is selected beside it (live2 hm1222-closedref).
 #[gpui::test]
 fn a_right_clicked_reference_row_stays_filled_until_escape(cx: &mut TestAppContext) {
     SUGGESTED.set(true);
@@ -5268,6 +5269,8 @@ fn a_right_clicked_reference_row_stays_filled_until_escape(cx: &mut TestAppConte
     cx.update(|cx| editor.update(cx, |e, cx| e.cancel(cx)));
     draw(cx, window);
     assert_eq!((before, pressed, filled(cx)), (false, true, false), "filled before, after the right press, after Escape");
+    press(cx, window, "sheets-hover:dr-sheet-ref-0-0");
+    assert_eq!((filled(cx), cx.update(|cx| editor.read(cx).ref_manager.is_some())), (true, false), "after a click: filled, no manager");
 }
 
 /// Live (live2 hm1222-drwlooks): a click on a view under a sheet that isn't open selects it, its sheet's and its
@@ -5291,6 +5294,20 @@ fn a_view_under_a_closed_sheet_is_selected_by_a_click(cx: &mut TestAppContext) {
     cx.update(|cx| editor.update(cx, |e, cx| e.cancel(cx)));
     draw(cx, window);
     assert_eq!(looks(cx), (false, false, false, true));
+    // Its reference's row clicked tints the sheet's too; two views clicked are both selected, and Delete takes them
+    // (live2 hm1222-closedref).
+    press(cx, window, "sheets-hover:dr-sheet-ref-0-0");
+    assert_eq!((shown(cx, "sheets-selected:dr-sheet-ref-0-0"), shown(cx, "sheets-tinted:dr-sheet-tab-0")), (true, true));
+    cx.update(|cx| editor.update(cx, |e, cx| e.cancel(cx)));
+    draw(cx, window);
+    let views = cx.update(|cx| editor.read(cx).drawing.sheets[0].real_views().map(|v| v.id).collect::<Vec<_>>());
+    for v in &views[..2] {
+        press(cx, window, &format!("sheets-hover:dr-view-0-{}", v.0));
+    }
+    assert_eq!(cx.update(|cx| editor.read(cx).closed_views.len()), 2);
+    cx.update(|cx| editor.update(cx, |e, cx| e.delete_selection(cx)));
+    let left = cx.update(|cx| (editor.read(cx).drawing.sheets[0].real_views().map(|v| v.id).collect::<Vec<_>>(), editor.read(cx).closed_views.len()));
+    assert_eq!(left, (views[2..].to_vec(), 0), "Delete takes both");
 }
 
 /// Live2 drawing/extoveredge: an ordinate's line starts a gap below the corner it measures, where two edges of the view

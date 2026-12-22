@@ -474,18 +474,26 @@ impl DrawingEditor {
             return;
         }
         // Cells selected in a table: the table stays (live cell217-delete-key s12, the Cell panel still open).
-        if self.selection.is_empty() || self.cell_sel.is_some() {
+        if (self.selection.is_empty() && self.closed_views.is_empty()) || self.cell_sel.is_some() {
             return;
         }
+        // (Views selected under a closed sheet go too, no question asked: live2 hm1222-closedref.)
+        let closed = std::mem::take(&mut self.closed_views);
         // An automatic centermark or a view's edge isn't deleted and stays selected; nothing else selected, Delete
         // makes no undo step (live dr443-centermark-delete-undo: the hole's edge stays, undo stays off).
         let (kept, sel): (Vec<Sel>, Vec<Sel>) = std::mem::take(&mut self.selection).into_iter().partition(|s| matches!(s, Sel::AutoCentermark(..) | Sel::Edge(..)));
         self.selection = kept;
-        if sel.is_empty() {
+        if sel.is_empty() && closed.is_empty() {
             return;
         }
         let si = self.sheet;
         self.edit("Delete", cx, |d| {
+            for (i, v) in closed {
+                views::free_projected_children(d, i, v);
+                if let Some(s) = d.sheets.get_mut(i) {
+                    s.remove_view(v);
+                }
+            }
             for v in dt::deleted_views(&sel) {
                 views::free_projected_children(d, si, v);
             }
@@ -2464,9 +2472,9 @@ impl DrawingEditor {
                 self.sheets_ref_selected = None;
             }
         }
+        // (A reference row stays selected beside it: live2 hm1222-closedref.)
         if pick.is_some() && !m.control && !m.platform {
             self.closed_views.clear();
-            self.sheets_ref_selected = None;
         }
         self.status = None;
         self.redraw(cx);
