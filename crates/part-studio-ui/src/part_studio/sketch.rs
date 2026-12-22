@@ -1317,7 +1317,23 @@ impl PartStudioView {
                 return owner;
             }
         }
+        if data.sketch.point(e).is_none()
+            && let Some(cut) = self.split_pick_at(p, cx)
+        {
+            return Some(cut);
+        }
         self.in_sketch_reach(e, p, cx).then_some(e)
+    }
+
+    /// The curve Split takes with the pointer at `p` ([`SketchEditor::split_pick`]).
+    fn split_pick_at(&self, p: DVec2, cx: &App) -> Option<noshape_sketch::EntityId> {
+        let ed = self.sketch.as_ref().filter(|ed| ed.tool == Tool::Split)?;
+        let at = ed.screen_map.map_or(p, |(o, ex, ey)| {
+            let c = ed.pick_pixel_centre(p, Some(self.viewport.read(cx).pointer_position())) - DVec2::Y;
+            o + ex * c.x + ey * c.y
+        });
+        let data = self.sketch_data(cx)?;
+        ed.split_pick(&data, at)
     }
 
     /// The fit spline handle arm whose tip's pick square holds `p`, with no tool: live has no tip entity, a click at the
@@ -1441,6 +1457,11 @@ impl PartStudioView {
             let off = |c: &noshape_sketch::EntityId| sk.distance_to(*c, p).unwrap_or(f64::MAX);
             let curve = sk.users_of_point(q).into_iter().filter(ends_there).min_by(|x, y| off(x).total_cmp(&off(y)));
             return curve.and_then(pick_of).or(id);
+        }
+        // Split lights the curve it cuts, not the nearest (live2 splitcross); a point in reach as elsewhere.
+        if let Some(cut) = self.split_pick_at(p, cx) {
+            let point = self.sketch_reach_pick(p, cx).filter(|q| self.sketch_data(cx).is_some_and(|d| d.sketch.point(*q).is_some()));
+            return pick_of(point.unwrap_or(cut)).or(id);
         }
         // Intersection takes the model behind the sketch's own curves and regions (live2 hm1219-sktools3-intersect s54:
         // 3 px off the line the front face just gave, the face again, a second copy).

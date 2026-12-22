@@ -1179,7 +1179,7 @@ pub struct SketchEditor {
     /// Extend: the curve picked first, waiting for its boundary.
     pub extend_from: Option<EntityId>,
     /// Split on a closed curve: the curve and the first point, waiting for the second.
-    split_first: Option<(EntityId, DVec2)>,
+    split_first: Option<(EntityId, SplitCut)>,
     /// Extend on a line: the end picked (the nearer one), which follows the pointer (live 11-18 sketch-tools t4-ext).
     pub extend_end: Option<EntityId>,
     /// The pointer has moved on from a boundary the picked end's preview had snapped onto: the picked line then shows
@@ -1846,6 +1846,23 @@ const ARC_PREVIEW_TOL_PX: f64 = 0.05;
 /// can't take (a negative radius, a zero length). Live shows no message: the
 /// box turns pink and ✓ greys out.
 pub const DIM_NOT_POSITIVE: &str = "Value must be positive";
+/// Where a Split click cuts its curve, and what that place is.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct SplitCut {
+    at: DVec2,
+    on: SplitOn,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum SplitOn {
+    /// The pointer's place on the curve.
+    Curve,
+    /// The line's middle.
+    Middle,
+    /// The crossing with another curve.
+    Crossing(EntityId),
+}
+
 /// Split on a closed curve, after its first point (live sketch-split-circle).
 pub const SPLIT_SECOND_POINT: &str = "Select a second point to split closed curve.";
 /// Enter in a constraint tool (live sc149-chamfer-inch).
@@ -4667,7 +4684,8 @@ impl SketchEditor {
                     let sk = &data.sketch;
                     sk.entities().filter(|e| e.kind() != EntityKind::Point).filter_map(|e| sk.distance_to(e.id, p).filter(|d| *d <= r).map(|d| (d, e.id))).min_by(|a, b| a.0.total_cmp(&b.0)).map(|x| x.1)
                 };
-                let Some(id) = hovered.filter(|e| !is_point(&data.sketch, *e)).or_else(nearest_curve) else {
+                let split = (self.tool == Tool::Split).then(|| self.split_pick(data, p)).flatten();
+                let Some(id) = split.or(hovered.filter(|e| !is_point(&data.sketch, *e))).or_else(nearest_curve) else {
                     return EditOutcome::none();
                 };
                 let r = match self.tool {
@@ -4695,26 +4713,33 @@ impl SketchEditor {
                     },
                     _ => {
                         let ends = data.sketch.endpoints(id);
-                        let Some((at, mid)) = self.split_point(&data.sketch, id, p) else {
+                        let Some(cut) = self.split_cut(&data.sketch, id, p) else {
                             return EditOutcome::none();
                         };
                         // A closed curve takes two points (live sketch-split-circle s8).
                         let first = self.split_first.take().filter(|(c, _)| *c == id);
                         if first.is_none() && data.sketch.curve(id).is_some_and(|c| c.is_periodic()) {
-                            self.split_first = Some((id, at));
+                            self.split_first = Some((id, cut));
                             self.message = Some(SPLIT_SECOND_POINT.into());
                             return EditOutcome::redraw();
                         }
                         let used = used_ends_before(data, id);
                         let r = match first {
-                            Some((_, at0)) => data.sketch.split_closed(id, at0, at),
-                            None => data.sketch.split(id, at),
+                            Some((_, first)) => data.sketch.split_closed(id, first.at, cut.at),
+                            None => data.sketch.split(id, cut.at),
                         };
                         if let Ok(res) = &r {
-                            if mid
+                            if cut.on == SplitOn::Middle
                                 && let (Some(&point), Some((a, b))) = (res.created.first(), ends)
                             {
                                 let _ = data.sketch.add_constraint(ConstraintKind::MidpointOf { point, a, b });
+                            }
+                            for c in first.map(|(_, c)| c).into_iter().chain([cut]) {
+                                let off = |q: &EntityId| data.sketch.point(*q).map(|x| (x - c.at).length());
+                                let point = res.created.iter().filter_map(|q| Some((off(q)?, *q))).min_by(|a, b| a.0.total_cmp(&b.0));
+                                if let (SplitOn::Crossing(other), Some((_, a))) = (c.on, point) {
+                                    let _ = data.sketch.add_constraint(ConstraintKind::Coincident { a, b: other });
+                                }
                             }
                             keep_used_ends(data, id, used, false);
                         }
@@ -8749,18 +8774,67 @@ impl SketchEditor {
         if h == PatternHandle::MoveX { u } else { v }
     }
 
-    /// Where a Split click at `p` cuts curve `id`, and whether that is a line's midpoint: by a line's middle the split
-    /// takes it, MIDPOINT of the line's ends (live sk2-1121 split-at-crossing, geo-list3 / geo-list6). By an arc's
-    /// middle there is no cut: the midpoint takes the pick (live te150-split-arc).
-    fn split_point(&self, sk: &Sketch, id: EntityId, p: DVec2) -> Option<(DVec2, bool)> {
+    /// Where a Split's reach is measured from for a click or pointer at `p`: one pixel right of its pixel point (live2
+    /// splitcross: 6 px right of a line and 8 left of it reach it, 7 and 9 don't).
+    fn split_anchor(&self, p: DVec2) -> DVec2 {
+        match self.screen_map {
+            Some((o, ex, ey)) if self.screen_metric().is_some() => {
+                let c = self.pick_pixel_centre(p, None) + DVec2::new(1.0, -1.0);
+                o + ex * c.x + ey * c.y
+            }
+            _ => p,
+        }
+    }
+
+    /// The curve Split lights and cuts at `p` (a click's place) where several lie in reach: a line whose middle is in reach, else a curve
+    /// that isn't a line, else the one drawn last, nearest or not (live2 splitcross, 25 cases).
+    pub fn split_pick(&self, data: &SketchData, p: DVec2) -> Option<EntityId> {
+        let (sk, from) = (&data.sketch, self.split_anchor(p));
+        let reach = self.world_per_px * INFERENCE_PX;
+        let near = |e: EntityId| match self.screen_metric() {
+            Some(m) => sk.screen_distance_to(e, from, &m),
+            None => sk.distance_to(e, from),
+        }.is_some_and(|d| d <= reach);
+        let rank = |e: &EntityId| {
+            let line = sk.kind(*e) == Some(EntityKind::Line);
+            let middle = line && self.split_cut(sk, *e, p).is_some_and(|c| c.on == SplitOn::Middle);
+            (middle, !line, e.0)
+        };
+        sk.entities().filter(|e| e.kind() != EntityKind::Point && !e.external).map(|e| e.id).filter(|e| data.text_of_entity(*e).is_none() && near(*e)).max_by_key(rank)
+    }
+
+    /// Where a Split click at `p` cuts curve `id`: on its crossing with another curve or, by a line's middle, at the
+    /// midpoint (live sk2-1121 split-at-crossing, geo-list3 / geo-list6), the nearer one in reach, else where clicked. By an arc's middle there
+    /// is no cut: the midpoint takes the pick (live te150-split-arc).
+    fn split_cut(&self, sk: &Sketch, id: EntityId, p: DVec2) -> Option<SplitCut> {
         let reach = self.world_per_px * INFERENCE_PX;
         let near = |v: DVec2| self.screen_metric().map_or(v.length() <= reach * noshape_sketch::inference::MIDPOINT_REACH, |m| m.box_len(v) < reach);
-        match sk.curve(id) {
-            Some(Curve2::Line { a, b }) if near((a + b) * 0.5 - p) => Some(((a + b) * 0.5, true)),
-            Some(Curve2::Arc { center, radius, start_angle, end_angle }) if near(center + DVec2::from_angle((start_angle + end_angle) * 0.5) * radius - p) => None,
-            Some(c) => Some((c.closest(p).1, false)),
-            None => Some((p, false)),
+        let from = self.split_anchor(p);
+        let off = |q: DVec2| self.screen_metric().map_or((q - from).length(), |m| m.box_len(q - from));
+        let Some(curve) = sk.curve(id) else { return Some(SplitCut { at: p, on: SplitOn::Curve }) };
+        let middle = match curve {
+            Curve2::Line { a, b } => Some((a + b) * 0.5),
+            Curve2::Arc { center, radius, start_angle, end_angle } => Some(center + DVec2::from_angle((start_angle + end_angle) * 0.5) * radius),
+            _ => None,
+        }.filter(|m| near(*m - p));
+        let crossing = self.split_crossing(sk, id, &curve, p).filter(|(q, _)| middle.is_none_or(|m| off(*q) < off(m)));
+        match (crossing, middle) {
+            (Some((at, other)), _) => Some(SplitCut { at, on: SplitOn::Crossing(other) }),
+            (None, Some(_)) if matches!(curve, Curve2::Arc { .. }) => None,
+            (None, Some(at)) => Some(SplitCut { at, on: SplitOn::Middle }),
+            (None, None) => Some(SplitCut { at: curve.closest(p).1, on: SplitOn::Curve }),
         }
+    }
+
+    /// The nearest crossing of `curve` with another curve in reach of a Split at `p`, not at an end of it.
+    fn split_crossing(&self, sk: &Sketch, id: EntityId, curve: &Curve2, p: DVec2) -> Option<(DVec2, EntityId)> {
+        let from = self.split_anchor(p);
+        let off = |q: DVec2| self.screen_metric().map_or((q - from).length(), |m| m.box_len(q - from));
+        let ends: Vec<DVec2> = sk.endpoints(id).map_or(Vec::new(), |(a, b)| [a, b].into_iter().filter_map(|e| sk.point(e)).collect());
+        let at_end = |q: DVec2| ends.iter().any(|e| (*e - q).length() <= self.world_per_px * 0.01);
+        let others = sk.entities().filter(|e| e.id != id && e.kind() != EntityKind::Point).filter_map(|e| Some((e.id, sk.curve(e.id)?)));
+        let hits = others.flat_map(|(o, c)| noshape_sketch::intersect::intersect(curve, &c, self.world_per_px * 0.01).into_iter().map(move |h| (h.point, o)));
+        hits.filter(|(q, _)| off(*q) <= self.world_per_px * INFERENCE_PX && !at_end(*q)).min_by(|a, b| off(a.0).total_cmp(&off(b.0)))
     }
 
     /// The Transform arrow held in a drag once it has moved (live sk28-transform-shaft-drag s16: its box is open while
@@ -11037,7 +11111,7 @@ impl SketchEditor {
         // curve lit whole (live2 hm1219-sktools2-split hov-L-cross, hov-L-15, hov-circle).
         if self.tool == Tool::Split
             && let (Some(h), Some(c)) = (self.hover, self.cursor)
-            && let Some((q, true)) = self.split_point(&data.sketch, h, c)
+            && let Some(SplitCut { at: q, on: SplitOn::Middle }) = self.split_cut(&data.sketch, h, c)
         {
             snap_square(q);
             points.points.push(PointSprite { position: w(q), color: crate::palette::rgb8(crate::palette::viewport::PREHIGHLIGHT), pick_id: 0, size: 9.0, style: on_top, _pad: 0 });
@@ -27182,6 +27256,59 @@ mod tests {
             assert!(ends.iter().any(|q| (*q - cut).length() < 1e-9), "cut at {cut}: {ends:?}");
             assert_eq!(midpoints(&d), mids, "MIDPOINT of the ends at the middle only");
             assert!(matches!(d.sketch.solve().status, noshape_sketch::SolveStatus::Solved), "consistent");
+        }
+    }
+
+    /// Live2 splitcross (3.63154 px/mm, pointer pixels): the level line, then the upright, the arc with a later upright
+    /// across it, the circle; where a click cuts, what it takes and the place it adds.
+    #[test]
+    fn split_cuts_the_later_curve_on_its_crossing_as_live2_splitcross() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let px = 0.275365e-3;
+        let place = |c: (f64, f64)| v((c.0 + 0.5 - 1082.5) * px, (519.0 - (c.1 - 0.5)) * px);
+        let (level, up, far) = (1usize, 2usize, 5usize);
+        for (name, pixel, cut, at, on) in [
+            ("right 1", (1138.0, 519.0), up, (15.145, 0.138), "coincident"),
+            ("right 6", (1143.0, 519.0), up, (15.145, 0.138), "coincident"),
+            ("right 7", (1144.0, 519.0), level, (17.073, 0.138), ""),
+            ("left 8", (1129.0, 519.0), up, (15.145, 0.138), "coincident"),
+            ("left 9", (1128.0, 519.0), level, (12.667, 0.138), ""),
+            ("older 4", (1232.0, 519.0), level, (40.203, 0.138), "coincident"),
+            ("older 7", (1235.0, 519.0), level, (42.131, 0.138), ""),
+            ("older -8", (1220.0, 519.0), level, (40.203, 0.138), "coincident"),
+            ("4 right, 3 up", (1141.0, 516.0), up, (15.145, 0.138), "coincident"),
+            ("5 left, 4 down", (1132.0, 523.0), up, (15.145, 0.138), "coincident"),
+            ("along 8", (1137.0, 511.0), up, (15.145, 4.13), "midpoint"),
+            ("arc 4", (1014.0, 396.0), 3, (-19.826, 34.219), "coincident"),
+            ("arc 7", (1016.0, 398.0), 3, (-19.826, 34.219), "coincident"),
+            ("circle -5", (940.0, 610.0), far, (-39.79, -24.921), "midpoint"),
+        ] {
+            let (mut ed, mut d) = editor(Tool::Split);
+            ed.world_per_px = px;
+            ed.screen_map = Some((v(-1082.5 * px, 519.0 * px), v(px, 0.0), v(0.0, -px)));
+            let sk = &mut d.sketch;
+            let curves = [
+                sk.add_line(mm(40.203, -11.98), mm(40.203, 20.24)),
+                sk.add_line(mm(0.28, 0.138), mm(60.03, 0.138)),
+                sk.add_line(mm(15.145, -11.98), mm(15.145, 20.24)),
+                sk.add_arc_angles(mm(-24.92, 20.099), 15.0107e-3, 0.0094, std::f64::consts::PI - 0.0094),
+                sk.add_line(mm(-19.826, 28.0), mm(-19.826, 45.0)),
+                sk.add_line(mm(-59.75, -24.921), mm(-19.83, -24.921)),
+            ];
+            let circle = sk.add_circle(mm(-29.739, -24.921), 7.985e-3);
+            let before = curves.map(|c| d.sketch.curve(c).unwrap().length());
+            click(&mut ed, &mut d, place(pixel));
+            let hit: Vec<usize> = (0..curves.len()).filter(|i| (d.sketch.curve(curves[*i]).unwrap().length() - before[*i]).abs() > 1e-9).collect();
+            assert_eq!(hit, vec![cut], "{name}: the curve cut (0: the older upright)");
+            assert!(matches!(d.sketch.curve(circle), Some(Curve2::Circle { .. })), "{name}: the circle whole");
+            let end = d.sketch.entities().filter(|e| e.kind() == EntityKind::Point).filter_map(|e| Some((d.sketch.point(e.id)? - mm(at.0, at.1)).length())).fold(f64::MAX, f64::min);
+            assert!(end < 0.02e-3, "{name}: cut {end} off live's place");
+            let has = |k: &str| d.sketch.constraints().any(|c| match c.kind {
+                ConstraintKind::Coincident { a, b } => k == "coincident" && (d.sketch.point(a).is_some() != d.sketch.point(b).is_some()),
+                ConstraintKind::MidpointOf { .. } => k == "midpoint",
+                _ => false,
+            });
+            assert_eq!((has("coincident"), has("midpoint")), (on == "coincident", on == "midpoint"), "{name}: what it adds");
         }
     }
 
