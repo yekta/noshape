@@ -37,25 +37,29 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (2026-12-22 12:00 UTC; wins over everything below)
-- LANDED since 10:39: 2e37c996a2 (Escape-keeps-lit test).
-- IN THE LAND QUEUE: dda4eb0d (being checked since 11:33) and 2400e91f (11:57, 4 commits, holds it too): the ordinate's right-click menu over the view's edges
-  (live2 extoveredge; drawing-ui 244, scene 598, ops 601 on the Mac and spark), OK in a revision table's properties clears the selection (244), its lists named for the
-  runner, run.py allows the Material dialog's Variable tab against takes before 12-12, the fillet corner's reach test, 7 tickets closed.
-- FAILED 871017d8 (11:33): only the new test a_fillets_corner_lights_from_lives_reach: a point on the 8 px pick square's edge with the corner on a half pixel, rounded
-  the other way there. Ours lights to 7.5 px, not at 8.5, on Mac and spark. Test points moved clear of the edge; passes on both; in 2400e91f.
-- NEXT 1: USER-FLOW-4 looks s249-s534: all valid (skasm 10:41, lead 11:59: both takes 534/534). My shots of t1, 534/534 on a fixed copy of skasm's app, lavapipe:
-  /root/psui-scratch/rp11 (240-534 fetched). `RP=rp11 python3 uf4rng.py 534 249` = each hover's change against the last shot (output uf4rng.txt); first pass: 37
-  hovers, 12 flagged, NONE judged yet. Its before-shot differs between the sides, so compare the same step directly, shot against shot (live + (242, 90) px = ours; uf4cmp.py,
-  uf4canvas.py). Flagged: 266 283 300 303 349 352 376 379 479 (nothing changes in ours) 520, and 482 / 488 for the glyph boxes (live eaedf0, ours ffffff).
-  Clicks, keys and drags after s248 (~120 shots) are not looked at.
-- NEXT 2, matrix rows left (`python3 /root/psui-scratch/rows.py`): 126 (new Group's red name: ord-px's asm-group-two-instances); 130, 720, 1131, 1500, 1194 and
-  1169 (the one ≠, S5's band in Normal view) wait for live2 (MATRIX-OPEN-ROWS, HOVER-AFTER-UNDO). 1193 done. The "–" rows are notes.
-- ON SPARK, waiting for the slot (don't start twice): ord-px.wait (my head 6cd1e94265 in psui-spark: drw-ordinate-reset-menu, drw-chooser-sort, drw-sheet-ref-change-config,
-  asm-group-two-instances, sketch-tool-insert-image; shots ordpx/), then oldtix.wait (354 takes of my old open tickets, 3 apps, one line each in oldtix/<take>.txt;
-  /root/psui-scratch/tix.py maps takes to tickets): close what matches. No revision fix in that app: replay drw-revision-table-bottom-to-top-ok and -hide-callouts-ok later.
-- After dda4eb0d is on main and drw-chooser-sort matches: tell qa to rescore it (DRW-CHOOSER-SORT-ESCAPE).
-- tk-px read (11:32): 14 of 16 takes right, 2 revision takes fixed as above.
+## NOW (2026-12-22 12:25 UTC; wins over everything below)
+- LANDED: 129937dcf8 (image search, chooser's Escape). IN THE QUEUE since 11:57: 2400e91f (ordinate's right-click, revision table's OK, the fillet corner test, run.py).
+- COMMITTED in psui-uf3 on top of it, NOT queued: "a line's click leaves its new end plain ..." = USER-FLOW-4's looks s1-s534, read shot against shot. Mac run
+  `mac2.sh uf4fix` (log /root/psui-scratch/mac-uf4fix.log: all scene sketch_mode tests + 2 new part-studio-ui tests) was still waiting for the slot at 12:20: read it,
+  fix, then the sketch tests of part-studio-ui whole, matrix rows (none written yet), land. What it changes, each with its live steps:
+  1. A drawing tool's click: no snap square, ring, guide or pointer glyph until the pointer moves (`click_rests`, `shown_inference`; s16-s94, s455: EVERY line click).
+  2. Dimension with something picked: the region under the pointer stays dark (s249 s283 s303 s352), another dimension's label too (s376) (`placing_dimension`).
+  3. Enter in a value box: the dimension under the still pointer goes dark, next move lights it (s321, s525; it stayed lit through two drags).
+  4. A dimension to a circle's centre lights the whole circle (s304 s380 s386; `dimension_lit`). Circles only, arcs unmeasured.
+  5. A new fillet's R label stays on the arc's centre when its value is typed (s199 on: 17 px off).
+  6. s470: a slot's width click left its new side lit (also after 2 Escapes): the new test has a slot case; NOT fixed on purpose yet, see what the test says.
+- USER-FLOW-4 differences left: s513 the Sketch row hovered lights the arc / circle CENTRE points in ours (slot copies, the 40,4 circle), not in live.
+  s486-s489 a selected ARC's glyph row is drawn in ours (Show constraints off), not in live; s479-s488 the row's place (asked: GLYPH-ROW-LINE, 12:17).
+  To skasm (12:19): the upright drawn black at a singular position (s267), the linear pattern's spacing line and count leader (s492-s525).
+  NOT differences: the pair's preview while hovering the second pick (s246 s300 s349: the runner's single jump; live B373 has it), the blue / black antialiasing.
+  Scripts: uf4loose.py <lo> <hi> (run two halves at once; RP=rp10 for s9-s239, rp11 from s240), uf4crop.py, uf4ds.py; many live `wait` / `shot` pngs are an older take's.
+- drw-ordinate-reset-menu 7/12 (ord-px): live's menu on the third ordinate's corner has "Reset ordinate" (8 rows), ours only on a value's text (`ordinate_entries`,
+  drawing_jog.rs). Evidence: the zero ordinate's line has none (drw-ordinate-add-to-group s6), another value's line has it. FIX NEXT, then close DRW-ORDINATE-MENU-ON-VIEW.
+- ord-px's other four match (chooser-sort 21/21, ref-change-config 6/6, asm-group 5/5, insert-image 5/5): told qa 12:19. STILL TO DO: close SKETCH-INSERT-IMAGE-DIALOG;
+  row 126's red name from ordpx/asm-group-two-instances/shots; the row fill of drw-sheet-ref-change-config against live/uip shots -2..-5.
+- Matrix rows left (rows.py): 126 (above); 130, 720, 1131, 1500, 1194 and 1169 (the one ≠) wait for live2 (MATRIX-OPEN-ROWS, HOVER-AFTER-UNDO).
+- ON SPARK (don't start twice): oldtix.wait (354 takes of my old tickets, oldtix/<take>.txt; tix.py maps takes to tickets): close what matches. Replay the two revision
+  takes (drw-revision-table-bottom-to-top-ok, -hide-callouts-ok) on an app with 2400e91f.
 
 ## BEFORE (2026-12-22 10:39 UTC)
 - LANDED: hover commits 3c3f02fae6, ab30c88eaa; a4ed3bba30; third land d7aa2bd309 (09:56). psui's part of the 17:00 cut is done.
