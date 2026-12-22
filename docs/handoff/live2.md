@@ -18,25 +18,22 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   Live (t1=t2): Trim cuts the cross line to (20,0)-(20,20); drags of the cross line (MIDPOINT on (20,0)) and corner (10,20) move nothing;
   arcs Revolve: region click (15,10) preselects JGC but selects NOTHING (ch []), Revolve 1 error (cause unknown; qa treats a mismatch as open question).
   q toggles the selection and the Line tool's construction state (psui told via lead).
-- NOW 12-21 21:06. DONE today (relay live2-c153-0750.md): FILL-G0-RULE, UF3-FILLET-NUMBERS, LOFT-TIP-ORDER, SKFILLET, PTCIRCLE-SWEEP, USER-FLOW-4
-  (main 5acec892).
-  1. EXT-AHEAD: DONE, psui told, shots in live/sketch/ext-ahead/ (kept), dumps deleted.
-  1b. OFFLOOP a-f, neg in live/sketch/offloop.json (c405/build.py, ana.py); PROVISIONAL rule in its summary + relay 12-22 00:38: walk from the first side
-     towards its START; the original moves unless pinned, on the LAST side the copy moves; copy = right-hand side of the first side's direction.
-     Tests on L4: l24-pp-swap5 -> l24-pp-c407 (c405/qall3.txt): offloop left1 (predict last = right), right1 (last = top), order (as b), h2 (h typed
-     too early). Then build.py on them, make the rule final or drop it, ANSWERED in REQUESTS, relay to skasm (g = left1 if it lands inwards).
-  ON L4 after those, same list: LEVELPAR k2/kr (k ran first), ptczoom-a, -b, splplumb-d, -f (c401/plumb.py -> splhandle-plumb.json), PTCIRCLE-LEVEL a-f,
-     DRAGCLICK t1/t2. Flipped Fillets go right after splplumb: build the seed before that. Dumps of OFFLOOP not deleted yet.
-  2. HOOKPICK DONE, FINAL (live/sketch/hookpick.json; lead + skasm told): neither lit = greatest SKETCH x, then sketch y (0, 90, 180 deg); a lit Point
-     keeps it; the reach is a SCREEN box (-5.5..+8.5, -7.5..+6.5 px) that doesn't turn. Back face: the sketch's own axes, not world (8/8).
-     Read: LEVELPAR k with c402/ana.py (two right-to-left lines, which wins); c404/gen.py -> ptcircle-level.json, dragclick.json.
-     Then to build: LINEREACH-DRAW (psui, REQUESTS end).
-  3. LEVELPAR DONE (live/sketch/levelpar.json; skasm told): PARALLEL only to a crossed line drawn right to left / down; midpoint start PERPENDICULAR.
-  PTCIRCLE-ZOOM takes hm1221-ptczoom-a (R 36, 102 px), -b (61, 20) (c401/zoom.py;
-  Points far apart per group, group undone) -> ptcircle-zoom.json.
-  LAST (lead 21:17): flipped asymmetric Fillet on a few edges in the UI (block, split block, loft end): does the 2 mm change sides? Only measured on
-  USER-FLOW-3's rim so far. ASYM-FILLET-SIDE itself is DONE (live/core/asym-fillet-side-1221: 2 mm on the face left of the edge, 116/116), core told.
-  /featurescript is 429 until ~12-22 21:10 UTC (my per-edge evals): don't call it, not even to test; one script for all edges after that.
+- NOW 12-22 00:48. Closed: HOOKPICK (hookpick.json: greatest SKETCH x, then sketch y; reach = screen box), LEVELPAR (levelpar.json), ASYM-FILLET-SIDE,
+  EXT-AHEAD, USER-FLOW-4. Relay = lead-scratch/relay/live2-c153-0750.md.
+  ON L4, runs by itself: l24-pp-c407 (c405/qall3.txt), in this order: offloop left1 (in), right1, order, h2; levelpar k2, kr (k in); ptczoom-a, -b;
+  splplumb-d, -f; ptclevel a-f; dragclick t1, t2. No take analysed after offloop-neg.
+  1. OFFLOOP (skasm 23:22): a-f, neg in live/sketch/offloop.json. PROVISIONAL rule (its summary, relay 00:38): walk from the first-picked side towards the
+     side at its START; the original moves unless pinned, on the LAST side the copy moves; the copy lands right of the first side's direction.
+     Predictions: left1 last = right, copy inside; right1 last = top; order = as b. h2 replaces h (typed too early). Then c405/build.py left1 right1 order h2,
+     ana.py; make the rule final or drop it in the summary; ANSWERED, relay to skasm; (g) = left1 if it lands inwards. Delete the offloop dumps.
+  2. Drawing-list row height for psui (lead 00:47): find the request in REQUESTS / relay first.
+  3. LEVELPAR-2 (skasm 23:02, REQUESTS), two short takes; check against k/k2/kr (c402/ana.py: two right-to-left lines, which wins) before building.
+  4. PTCIRCLE-ZOOM: ptczoom-a (R 36, 102 px), -b (61, 20) (c401/zoom.py) -> ptcircle-zoom.json.
+  5. SPLHANDLE-PLUMB: splplumb-d, -f (c401/plumb.py) -> splhandle-plumb.json.
+  6. Flipped asymmetric Fillets in the UI, a few edges (block, split block, loft end): does the 2 mm change sides? Seed not built. Measured only on
+     USER-FLOW-3's rim. Moves up if core reaches its flipped stage first.
+  7. PTCIRCLE-LEVEL, DRAGCLICK (c404/gen.py) -> ptcircle-level.json, dragclick.json; BOXPOINT (skasm 00:04); LINEREACH-DRAW (psui 22:29).
+  /featurescript is 429 until ~12-22 21:10 UTC: don't call it, not even to test; after that one script for all entities, stop at the first 429/503.
   After each: ANSWERED in REQUESTS, relay, delete dumps by exact list. systemd-run needs ABSOLUTE paths.
 - DONE 12-21 08:50: USER-FLOW-3 queued f0cce6e03d (hm1221-userflow3--t1/t2, t1 = t2, 482 steps; behaviours.md 'USER-FLOW-3'; relay 08:50;
   core + lead messaged, bool/skasm via relay). gen l24/c390/gen.py `[n] [name]`. Lessons: Boolean Keep tools is remembered across Booleans
