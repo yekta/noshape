@@ -4,6 +4,15 @@ One line per day (UTC date, the green it was measured on): models matched / tota
 (dx's T2 `parity_models`), scenarios matched / total (psui's runner against live's recordings), then the five biggest
 causes of difference, each with its ticket.
 
+User flows (whole sessions, two takes each; replayed for every release candidate), 2026-12-22, states matched of all on green d7aa2bd3:
+
+| flow | take 1 | take 2 | note |
+|---|---|---|---|
+| USER-FLOW-1 | 231/231 | 231/231 | |
+| USER-FLOW-2 | 315/317 | 315/317 | first difference s19, the New sketch tooltip's second line |
+| USER-FLOW-3 | 474/481 | 474/481 | first difference s109, the same tooltip |
+| USER-FLOW-4 | 260/534 | 260/534 | **534/534 in both on skasm's build with the fixes that landed after d7aa2bd3** (a41e9d2d, 037f02c4, 1c7ea553, b96fee35); not yet replayed on a green |
+
 | date | green | models | features | scenarios | biggest causes (tickets) |
 |---|---|---|---|---|---|
 | 2026-12-22 | 44fd6cfa (qa: models from parity-1222; scenarios not measured) | 164/189 | 2566/2681 (custom 123/127) | not measured | 1. c2-impeller-loft 29/48 from fillet "Fillet Stevenrohr zum Halter" (IMPELLER-HALTER-F29-MITRE (core)); 2. c2-surf-workshop-pipe 20/33 from fill "Fill end"; 3. c2-cov2-sm-hem-jog 3/13 from sheetMetalHem "Hem straight opposite closed"; 4. c2-genesis-trunk-hanger 63/73 from fillet "1.5" (TRUNKHANGER-15-TJUNCTION-CONIC (core)); 5. c2-surfaces-lofts-projected 35/45 from fill "Fill 5" (FILL-PLATE-EDGE-KINDS (core)) |
