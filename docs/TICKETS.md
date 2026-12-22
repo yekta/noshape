@@ -4,6 +4,14 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## qa 12-22 18:45: shapes after every feature, v0.4.108 against 177824d958 (195 saved documents): two differences to look at; owner core
+
+Side: ours, both. Neither is new: no feature goes from Ok to Error.
+
+- [ ] P3 **BRITATAP-FILLET1-VOLUME (core)**: c2-surf-workshop-britatap's Fillet 1 (#21, its last feature), Ok, 14 faces and 25 edges as live, but 755 mm3 (0.12 %) short, inside live's band. Volume mm3 / area mm2: v0.4.108 and v0.4.109 650,253.83 / 63,010.59;
+  177824d958 650,283.16 / 63,019.93; live 651,038.16 / 63,024.69. The 29 mm3 step came after 72bd9719ef (core's three impeller commits or bool's 1061e08ee5; core asked, not bisected). After core's current work (lead).
+- [ ] P3 **IMPELLER-38-OLDER-SAVE (core)**: "Fillet Ansaugflansch zum Gehaeuse" (#38) is Ok since ba70dc6466 on the impeller saved by plain main (24bb14c0dc) but still an Error on the older copy (qa/corpus/c2-impeller-loft.noshape), as in v0.4.108. Why they differ is asked.
+
 ## qa 12-22 15:4x: a long scenario runs into the app's own time limit; owner psui (the test's side)
 
 - [ ] P2 **UI-SCRIPT-WATCHDOG-LONG-TAKES (psui)** (the test, not the app's behaviour): ui_script.rs `watchdog` allows 180 s + the scenario's waits + 2 s a step, 1,235 s for hm1221-userflow3 (481
