@@ -1,19 +1,23 @@
 {
  "scenario": "drw-detail-edit",
- "recorded": "2026-11-10T08:56:53.319Z",
+ "recorded": "2026-12-22T17:35:55.901Z",
  "app": {
   "name": "live",
-  "version": "web runtime ca5abdc1f92d5fa41125",
+  "version": "web runtime 4c2d0459d25659e861f8",
   "platform": "linux (Chrome over CDP, software GL)",
-  "recorder": "2026-11-10.2 0a4d2573 + live2 2026-11-09.1"
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-16.1"
  },
  "live": {
-  "document": "5337f675c06cff98a9e89387",
-  "workspace": "43a8565f5c2f4c8c1459dc4f",
-  "element": "0c4787630a4a2c9eb66b895e",
+  "document": "644517511b64134f38edd2ae",
+  "workspace": "b3f761018dee07404eee9fb0",
+  "element": "0313f6d00fda72c50786442e",
   "start": "hole-plate-drawing",
-  "startElement": "e14cce55628fbf2ae4425d70",
-  "runner": "live2 .nstate-uip-3.json"
+  "startElement": "7d49eca00efcee2a05f0be5d",
+  "runner": "live2 .nstate-uip-2.json"
  },
  "start": {
   "focus": {
@@ -41,7 +45,7 @@
   "tooltip": null,
   "sketch": null,
   "drawing": {
-   "tab": "Part 1 Drawing 1 (1)",
+   "tab": "Part 1 Drawing 1 (2)",
    "sheet": "Sheet1",
    "sheets": [
     "Sheet1"
@@ -51,6 +55,10 @@
     {
      "name": "Front",
      "kind": "base",
+     "position": [
+      81,
+      81
+     ],
      "parent": null,
      "scale": "1:1",
      "brokenOut": 0
@@ -58,6 +66,10 @@
     {
      "name": "Isometric",
      "kind": "isometric",
+     "position": [
+      198.4,
+      160.8
+     ],
      "parent": "Front",
      "scale": "1:1",
      "brokenOut": 0
@@ -65,6 +77,10 @@
     {
      "name": "Right",
      "kind": "projected",
+     "position": [
+      198.4,
+      81
+     ],
      "parent": "Front",
      "scale": "1:1",
      "brokenOut": 0
@@ -72,13 +88,30 @@
     {
      "name": "Top",
      "kind": "projected",
+     "position": [
+      81,
+      160.8
+     ],
      "parent": "Front",
      "scale": "1:1",
      "brokenOut": 0
     }
    ],
    "annotations": [],
-   "selection": []
+   "selection": [],
+   "viewport": {
+    "sheet_px": [
+     432,
+     110,
+     1526,
+     955
+    ],
+    "sheet_mm": [
+     279.4,
+     215.9
+    ],
+    "mmPerPixel": 0.25539
+   }
   }
  },
  "steps": [
@@ -91,7 +124,81 @@
     }
    },
    "ok": true,
+   "ti": 238684,
+   "tmove": 238790,
+   "moves": 2,
+   "mt": [
+    238790,
+    238805,
+    238820,
+    238836,
+    238853,
+    238870,
+    238886,
+    238903,
+    238920,
+    238937,
+    238955,
+    238970,
+    238988,
+    239003,
+    239020,
+    239037,
+    239053,
+    239071,
+    239086,
+    239102,
+    239119,
+    239136,
+    239153,
+    239170,
+    239187,
+    239203,
+    239219,
+    239236,
+    239253,
+    239269,
+    239340,
+    239390,
+    239411,
+    239427,
+    239452,
+    239488,
+    239535,
+    239556,
+    239574,
+    239590,
+    239803,
+    239832,
+    240077,
+    240089,
+    240104,
+    240225,
+    240240,
+    240255,
+    240384,
+    240408,
+    240423,
+    240594,
+    240605,
+    240702,
+    240724,
+    240740,
+    240905,
+    240920,
+    241016,
+    241041,
+    241055,
+    241161,
+    241188,
+    241455
+   ],
+   "tdown": 241454,
    "at": [
+    379,
+    59
+   ],
+   "atExact": [
     379,
     59
    ],
@@ -109,11 +216,31 @@
       "View scale",
       "View label",
       "Profile style",
-      "In line",
-      "Connected",
-      "Leader",
       "Show detail view profile",
       "Clip border to geometry"
+     ],
+     "fields": [
+      {
+       "label": "View label",
+       "kind": "text",
+       "value": "A",
+       "placeholder": "Detail id"
+      },
+      {
+       "label": "Profile style",
+       "kind": "select",
+       "value": "In line"
+      },
+      {
+       "label": "Show detail view profile",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Clip border to geometry",
+       "kind": "checkbox",
+       "value": false
+      }
      ]
     },
     "dialogs": [],
@@ -136,7 +263,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1 (1)",
+     "tab": "Part 1 Drawing 1 (2)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -146,6 +273,10 @@
       {
        "name": "Front",
        "kind": "base",
+       "position": [
+        81,
+        81
+       ],
        "parent": null,
        "scale": "1:1",
        "brokenOut": 0
@@ -153,6 +284,10 @@
       {
        "name": "Isometric",
        "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
        "parent": "Front",
        "scale": "1:1",
        "brokenOut": 0
@@ -160,6 +295,10 @@
       {
        "name": "Right",
        "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
        "parent": "Front",
        "scale": "1:1",
        "brokenOut": 0
@@ -167,16 +306,35 @@
       {
        "name": "Top",
        "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
        "parent": "Front",
        "scale": "1:1",
        "brokenOut": 0
       }
      ],
      "annotations": [],
-     "selection": []
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
     }
    },
-   "t": 252251
+   "t": 257364,
+   "te": 257364,
+   "shot": "hm1222-drw-detail-edit--t1-s01.png"
   },
   {
    "step": 2,
@@ -194,9 +352,97 @@
     }
    },
    "ok": true,
+   "ti": 257777,
+   "tmove": 259124,
+   "moves": 2,
+   "mt": [
+    259124,
+    259141,
+    259161,
+    259202,
+    259270,
+    259337,
+    259384,
+    259441,
+    259515,
+    259747,
+    259784,
+    259856,
+    259905,
+    259958,
+    260010,
+    260094,
+    260173,
+    260224,
+    260283,
+    260356,
+    260672,
+    260691,
+    260760,
+    260831,
+    260892,
+    260970,
+    261040,
+    261113,
+    261168,
+    261224,
+    261281,
+    261347,
+    261404,
+    261472,
+    261533,
+    261587,
+    261667,
+    261707,
+    261760,
+    261840,
+    261909,
+    261959,
+    262019,
+    262057,
+    262122,
+    262187,
+    262237,
+    262308,
+    262392,
+    262614,
+    262689,
+    262737,
+    262789,
+    262867,
+    262936,
+    262994,
+    263074,
+    263149,
+    263220,
+    263253,
+    263328,
+    263422,
+    263611,
+    263669,
+    263757,
+    263833,
+    263909,
+    263984,
+    264050,
+    264119,
+    264197,
+    264471,
+    264548,
+    264629,
+    264679,
+    264752,
+    264955,
+    265234
+   ],
+   "tdown": 265234,
    "at": [
     828,
     677
+   ],
+   "atExact": [
+    827.5706657122405,
+    677.3385328561204
    ],
    "state": {
     "focus": {
@@ -212,11 +458,31 @@
       "View scale",
       "View label",
       "Profile style",
-      "In line",
-      "Connected",
-      "Leader",
       "Show detail view profile",
       "Clip border to geometry"
+     ],
+     "fields": [
+      {
+       "label": "View label",
+       "kind": "text",
+       "value": "A",
+       "placeholder": "Detail id"
+      },
+      {
+       "label": "Profile style",
+       "kind": "select",
+       "value": "In line"
+      },
+      {
+       "label": "Show detail view profile",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Clip border to geometry",
+       "kind": "checkbox",
+       "value": false
+      }
      ]
     },
     "dialogs": [],
@@ -239,7 +505,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1 (1)",
+     "tab": "Part 1 Drawing 1 (2)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -249,6 +515,10 @@
       {
        "name": "Front",
        "kind": "base",
+       "position": [
+        81,
+        81
+       ],
        "parent": null,
        "scale": "1:1",
        "brokenOut": 0
@@ -256,6 +526,10 @@
       {
        "name": "Isometric",
        "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
        "parent": "Front",
        "scale": "1:1",
        "brokenOut": 0
@@ -263,6 +537,10 @@
       {
        "name": "Right",
        "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
        "parent": "Front",
        "scale": "1:1",
        "brokenOut": 0
@@ -270,16 +548,35 @@
       {
        "name": "Top",
        "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
        "parent": "Front",
        "scale": "1:1",
        "brokenOut": 0
       }
      ],
      "annotations": [],
-     "selection": []
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
     }
    },
-   "t": 280966
+   "t": 281254,
+   "te": 281254,
+   "shot": "hm1222-drw-detail-edit--t1-s02.png"
   },
   {
    "step": 3,
@@ -297,9 +594,28 @@
     }
    },
    "ok": true,
+   "ti": 281661,
+   "tmove": 283199,
+   "moves": 2,
+   "mt": [
+    283199,
+    283223,
+    283239,
+    283257,
+    283404,
+    283522,
+    283692,
+    283854,
+    284269
+   ],
+   "tdown": 284269,
    "at": [
     828,
     599
+   ],
+   "atExact": [
+    827.5706657122405,
+    599.0278671438798
    ],
    "state": {
     "focus": {
@@ -315,11 +631,31 @@
       "View scale",
       "View label",
       "Profile style",
-      "In line",
-      "Connected",
-      "Leader",
       "Show detail view profile",
       "Clip border to geometry"
+     ],
+     "fields": [
+      {
+       "label": "View label",
+       "kind": "text",
+       "value": "A",
+       "placeholder": "Detail id"
+      },
+      {
+       "label": "Profile style",
+       "kind": "select",
+       "value": "In line"
+      },
+      {
+       "label": "Show detail view profile",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Clip border to geometry",
+       "kind": "checkbox",
+       "value": false
+      }
      ]
     },
     "dialogs": [],
@@ -342,7 +678,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1 (1)",
+     "tab": "Part 1 Drawing 1 (2)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -352,6 +688,10 @@
       {
        "name": "Front",
        "kind": "base",
+       "position": [
+        81,
+        81
+       ],
        "parent": null,
        "scale": "1:1",
        "brokenOut": 0
@@ -359,6 +699,10 @@
       {
        "name": "Isometric",
        "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
        "parent": "Front",
        "scale": "1:1",
        "brokenOut": 0
@@ -366,6 +710,10 @@
       {
        "name": "Right",
        "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
        "parent": "Front",
        "scale": "1:1",
        "brokenOut": 0
@@ -373,16 +721,35 @@
       {
        "name": "Top",
        "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
        "parent": "Front",
        "scale": "1:1",
        "brokenOut": 0
       }
      ],
      "annotations": [],
-     "selection": []
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
     }
    },
-   "t": 305761
+   "t": 302677,
+   "te": 302677,
+   "shot": "hm1222-drw-detail-edit--t1-s03.png"
   },
   {
    "step": 4,
@@ -396,9 +763,47 @@
     }
    },
    "ok": true,
+   "ti": 303397,
+   "tmove": 305543,
+   "moves": 2,
+   "mt": [
+    305543,
+    305583,
+    305612,
+    305825,
+    305956,
+    306081,
+    306283,
+    306421,
+    306566,
+    306682,
+    306767,
+    306863,
+    307005,
+    307081,
+    307177,
+    307279,
+    307361,
+    307652,
+    307711,
+    307772,
+    307843,
+    307916,
+    308080,
+    308159,
+    308545,
+    308568,
+    308608,
+    308919
+   ],
+   "tdown": 308919,
    "at": [
     706,
     368
+   ],
+   "atExact": [
+    706.0873299928418,
+    368.03364352183246
    ],
    "state": {
     "focus": {
@@ -426,7 +831,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1 (1)",
+     "tab": "Part 1 Drawing 1 (2)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -436,6 +841,10 @@
       {
        "name": "Detail",
        "kind": "detail",
+       "position": [
+        69.8,
+        150.1
+       ],
        "parent": "Front",
        "scale": "2:1",
        "brokenOut": 0
@@ -443,6 +852,10 @@
       {
        "name": "Front",
        "kind": "base",
+       "position": [
+        81,
+        81
+       ],
        "parent": null,
        "scale": "1:1",
        "brokenOut": 0
@@ -450,6 +863,10 @@
       {
        "name": "Isometric",
        "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
        "parent": "Front",
        "scale": "1:1",
        "brokenOut": 0
@@ -457,6 +874,10 @@
       {
        "name": "Right",
        "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
        "parent": "Front",
        "scale": "1:1",
        "brokenOut": 0
@@ -464,6 +885,10 @@
       {
        "name": "Top",
        "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
        "parent": "Front",
        "scale": "1:1",
        "brokenOut": 0
@@ -472,13 +897,32 @@
      "annotations": [
       {
        "kind": "note",
-       "text": "DETAIL A SCALE 2:1"
+       "text": "DETAIL A SCALE 2:1",
+       "position": [
+        69.8,
+        100.4
+       ]
       }
      ],
-     "selection": []
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
     }
    },
-   "t": 332863
+   "t": 327462,
+   "te": 327462,
+   "shot": "hm1222-drw-detail-edit--t1-s04.png"
   },
   {
    "step": 5,
@@ -487,14 +931,16 @@
     "key": "Escape"
    },
    "ok": true,
+   "ti": 327956,
    "pointer": {
     "at": [
-     793,
-     33
+     674,
+     40
     ],
     "hover": [],
-    "element": "div.navbar-document-and-workspace-names.os-row"
+    "element": "span.likeBtn"
    },
+   "tdown": 327979,
    "state": {
     "focus": {
      "kind": "other",
@@ -521,7 +967,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1 (1)",
+     "tab": "Part 1 Drawing 1 (2)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -531,6 +977,10 @@
       {
        "name": "Detail",
        "kind": "detail",
+       "position": [
+        69.8,
+        150.1
+       ],
        "parent": "Front",
        "scale": "2:1",
        "brokenOut": 0
@@ -538,6 +988,10 @@
       {
        "name": "Front",
        "kind": "base",
+       "position": [
+        81,
+        81
+       ],
        "parent": null,
        "scale": "1:1",
        "brokenOut": 0
@@ -545,6 +999,10 @@
       {
        "name": "Isometric",
        "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
        "parent": "Front",
        "scale": "1:1",
        "brokenOut": 0
@@ -552,6 +1010,10 @@
       {
        "name": "Right",
        "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
        "parent": "Front",
        "scale": "1:1",
        "brokenOut": 0
@@ -559,6 +1021,10 @@
       {
        "name": "Top",
        "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
        "parent": "Front",
        "scale": "1:1",
        "brokenOut": 0
@@ -567,13 +1033,32 @@
      "annotations": [
       {
        "kind": "note",
-       "text": "DETAIL A SCALE 2:1"
+       "text": "DETAIL A SCALE 2:1",
+       "position": [
+        69.8,
+        100.4
+       ]
       }
      ],
-     "selection": []
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
     }
    },
-   "t": 359694
+   "t": 345009,
+   "te": 345009,
+   "shot": "hm1222-drw-detail-edit--t1-s05.png"
   },
   {
    "step": 6,
@@ -584,9 +1069,23 @@
     }
    },
    "ok": true,
+   "ti": 345249,
+   "tmove": 346472,
+   "moves": 2,
+   "mt": [
+    346472,
+    346507,
+    346538,
+    346830
+   ],
+   "tdown": 346830,
    "at": [
     705,
-    367
+    368
+   ],
+   "atExact": [
+    705.2493076458925,
+    367.62377112503367
    ],
    "state": {
     "focus": {
@@ -596,7 +1095,86 @@
     "dialog": null,
     "dialogs": [],
     "panels": null,
-    "list": null,
+    "list": {
+     "kind": "menu",
+     "name": "RmbMenu",
+     "rows": [
+      "Show/hide",
+      "Tangent edges",
+      "Adjust linestyle...",
+      "Insert custom table of start hole-plate Copy 1 ...",
+      "",
+      "View properties...",
+      "Order",
+      "Align views",
+      "Rotate view",
+      "",
+      "Switch to start hole-plate Copy 1",
+      "Move to sheet...",
+      "Paste as table",
+      "",
+      "Edit detail...",
+      "Select for replication",
+      "Replicate annotations",
+      "",
+      "Add comment",
+      "",
+      "Clear selection",
+      "Zoom to fit",
+      "Delete"
+     ],
+     "checked": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "disabled": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "highlighted": 1
+    },
     "selection": {
      "count": 0,
      "items": []
@@ -614,7 +1192,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1 (1)",
+     "tab": "Part 1 Drawing 1 (2)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -624,6 +1202,10 @@
       {
        "name": "Detail",
        "kind": "detail",
+       "position": [
+        69.8,
+        150.1
+       ],
        "parent": "Front",
        "scale": "2:1",
        "brokenOut": 0
@@ -631,6 +1213,10 @@
       {
        "name": "Front",
        "kind": "base",
+       "position": [
+        81,
+        81
+       ],
        "parent": null,
        "scale": "1:1",
        "brokenOut": 0
@@ -638,6 +1224,10 @@
       {
        "name": "Isometric",
        "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
        "parent": "Front",
        "scale": "1:1",
        "brokenOut": 0
@@ -645,6 +1235,10 @@
       {
        "name": "Right",
        "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
        "parent": "Front",
        "scale": "1:1",
        "brokenOut": 0
@@ -652,6 +1246,10 @@
       {
        "name": "Top",
        "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
        "parent": "Front",
        "scale": "1:1",
        "brokenOut": 0
@@ -660,7 +1258,11 @@
      "annotations": [
       {
        "kind": "note",
-       "text": "DETAIL A SCALE 2:1"
+       "text": "DETAIL A SCALE 2:1",
+       "position": [
+        69.8,
+        100.4
+       ]
       }
      ],
      "selection": [
@@ -669,13 +1271,28 @@
        "owner": "Top"
       },
       {
-       "kind": "EDGE",
+       "kind": "VIEW",
        "owner": "Detail"
       }
-     ]
+     ],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
     }
    },
-   "t": 386840
+   "t": 362922,
+   "te": 362922,
+   "shot": "hm1222-drw-detail-edit--t1-s06.png"
   },
   {
    "step": 7,
@@ -686,9 +1303,52 @@
     }
    },
    "ok": true,
+   "ti": 363204,
+   "tmove": 363324,
+   "moves": 3,
+   "mt": [
+    363324,
+    363359,
+    363392,
+    363463,
+    363493,
+    363518,
+    363538,
+    363556,
+    363595,
+    363620,
+    363640,
+    363671,
+    363687,
+    363704,
+    363718,
+    363741,
+    363764,
+    363785,
+    363823,
+    363865,
+    363897,
+    363920,
+    363936,
+    363959,
+    363984,
+    364003,
+    364029,
+    364050,
+    364378,
+    364398,
+    364415,
+    364433,
+    365149
+   ],
+   "tdown": 365149,
    "at": [
-    746,
-    612
+    831,
+    613
+   ],
+   "atExact": [
+    831,
+    612.7109375
    ],
    "state": {
     "focus": {
@@ -706,11 +1366,31 @@
       "View scale",
       "View label",
       "Profile style",
-      "In line",
-      "Connected",
-      "Leader",
       "Show detail view profile",
       "Clip border to geometry"
+     ],
+     "fields": [
+      {
+       "label": "View label",
+       "kind": "text",
+       "value": "A",
+       "placeholder": "Detail id"
+      },
+      {
+       "label": "Profile style",
+       "kind": "select",
+       "value": "In line"
+      },
+      {
+       "label": "Show detail view profile",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Clip border to geometry",
+       "kind": "checkbox",
+       "value": false
+      }
      ]
     },
     "dialogs": [],
@@ -733,7 +1413,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1 (1)",
+     "tab": "Part 1 Drawing 1 (2)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -743,6 +1423,10 @@
       {
        "name": "Detail",
        "kind": "detail",
+       "position": [
+        69.8,
+        150.1
+       ],
        "parent": "Front",
        "scale": "2:1",
        "brokenOut": 0
@@ -750,6 +1434,10 @@
       {
        "name": "Front",
        "kind": "base",
+       "position": [
+        81,
+        81
+       ],
        "parent": null,
        "scale": "1:1",
        "brokenOut": 0
@@ -757,6 +1445,10 @@
       {
        "name": "Isometric",
        "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
        "parent": "Front",
        "scale": "1:1",
        "brokenOut": 0
@@ -764,6 +1456,10 @@
       {
        "name": "Right",
        "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
        "parent": "Front",
        "scale": "1:1",
        "brokenOut": 0
@@ -771,6 +1467,10 @@
       {
        "name": "Top",
        "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
        "parent": "Front",
        "scale": "1:1",
        "brokenOut": 0
@@ -779,13 +1479,37 @@
      "annotations": [
       {
        "kind": "note",
-       "text": "DETAIL A SCALE 2:1"
+       "text": "DETAIL A SCALE 2:1",
+       "position": [
+        69.8,
+        100.4
+       ]
       }
      ],
-     "selection": []
+     "selection": [
+      {
+       "kind": "EDGE",
+       "owner": "Front"
+      }
+     ],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
     }
    },
-   "t": 411765
+   "t": 381240,
+   "te": 381240,
+   "shot": "hm1222-drw-detail-edit--t1-s07.png"
   },
   {
    "step": 8,
@@ -795,6 +1519,7 @@
     "ms": 1000
    },
    "ok": true,
+   "ti": 381584,
    "state": {
     "focus": {
      "kind": "other",
@@ -811,11 +1536,31 @@
       "View scale",
       "View label",
       "Profile style",
-      "In line",
-      "Connected",
-      "Leader",
       "Show detail view profile",
       "Clip border to geometry"
+     ],
+     "fields": [
+      {
+       "label": "View label",
+       "kind": "text",
+       "value": "A",
+       "placeholder": "Detail id"
+      },
+      {
+       "label": "Profile style",
+       "kind": "select",
+       "value": "In line"
+      },
+      {
+       "label": "Show detail view profile",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Clip border to geometry",
+       "kind": "checkbox",
+       "value": false
+      }
      ]
     },
     "dialogs": [],
@@ -838,7 +1583,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1 (1)",
+     "tab": "Part 1 Drawing 1 (2)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -848,6 +1593,10 @@
       {
        "name": "Detail",
        "kind": "detail",
+       "position": [
+        69.8,
+        150.1
+       ],
        "parent": "Front",
        "scale": "2:1",
        "brokenOut": 0
@@ -855,6 +1604,10 @@
       {
        "name": "Front",
        "kind": "base",
+       "position": [
+        81,
+        81
+       ],
        "parent": null,
        "scale": "1:1",
        "brokenOut": 0
@@ -862,6 +1615,10 @@
       {
        "name": "Isometric",
        "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
        "parent": "Front",
        "scale": "1:1",
        "brokenOut": 0
@@ -869,6 +1626,10 @@
       {
        "name": "Right",
        "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
        "parent": "Front",
        "scale": "1:1",
        "brokenOut": 0
@@ -876,6 +1637,10 @@
       {
        "name": "Top",
        "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
        "parent": "Front",
        "scale": "1:1",
        "brokenOut": 0
@@ -884,13 +1649,36 @@
      "annotations": [
       {
        "kind": "note",
-       "text": "DETAIL A SCALE 2:1"
+       "text": "DETAIL A SCALE 2:1",
+       "position": [
+        69.8,
+        100.4
+       ]
       }
      ],
-     "selection": []
+     "selection": [
+      {
+       "kind": "EDGE",
+       "owner": "Front"
+      }
+     ],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
     }
    },
-   "t": 436496
+   "t": 398109,
+   "te": 398109
   },
   {
    "step": 9,
@@ -899,14 +1687,16 @@
     "key": "Escape"
    },
    "ok": true,
+   "ti": 398109,
    "pointer": {
     "at": [
-     793,
-     33
+     674,
+     40
     ],
     "hover": [],
-    "element": "div.navbar-document-and-workspace-names.os-row"
+    "element": "span.likeBtn"
    },
+   "tdown": 398116,
    "state": {
     "focus": {
      "kind": "other",
@@ -933,7 +1723,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1 (1)",
+     "tab": "Part 1 Drawing 1 (2)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -943,6 +1733,10 @@
       {
        "name": "Detail",
        "kind": "detail",
+       "position": [
+        69.8,
+        150.1
+       ],
        "parent": "Front",
        "scale": "2:1",
        "brokenOut": 0
@@ -950,6 +1744,10 @@
       {
        "name": "Front",
        "kind": "base",
+       "position": [
+        81,
+        81
+       ],
        "parent": null,
        "scale": "1:1",
        "brokenOut": 0
@@ -957,6 +1755,10 @@
       {
        "name": "Isometric",
        "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
        "parent": "Front",
        "scale": "1:1",
        "brokenOut": 0
@@ -964,6 +1766,10 @@
       {
        "name": "Right",
        "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
        "parent": "Front",
        "scale": "1:1",
        "brokenOut": 0
@@ -971,6 +1777,10 @@
       {
        "name": "Top",
        "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
        "parent": "Front",
        "scale": "1:1",
        "brokenOut": 0
@@ -979,13 +1789,43 @@
      "annotations": [
       {
        "kind": "note",
-       "text": "DETAIL A SCALE 2:1"
+       "text": "DETAIL A SCALE 2:1",
+       "position": [
+        69.8,
+        100.4
+       ]
       }
      ],
-     "selection": []
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
     }
    },
-   "t": 463421
+   "t": 415666,
+   "te": 415666,
+   "shot": "hm1222-drw-detail-edit--t1-s09.png"
   }
- ]
+ ],
+ "t0_epoch_ms": 1797960731416,
+ "account": {
+  "reset": [],
+  "now": {
+   "sketchShowConstraints": false,
+   "previousSketchFont": "OpenSans-Regular.ttf",
+   "sketchShowExpressions": false,
+   "sketchShowErrors": true,
+   "sketchAutoNormalView": false
+  }
+ }
 }
