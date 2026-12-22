@@ -4,6 +4,16 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## qa 12-22 07:45: feature timing against v0.4.89 for the three documents that had never been measured; owner bool
+
+- [ ] P2 **FILLET2-SEGV-SHELL2-FAILS-SLOWER (bool)** (ours; not a P0: Shell 2 is an Error in every version, as live, and it isn't slower than the last release):
+  tickets/cli-fillet2-segv regenerates in 1599 ms on v0.4.108 (f86ddc5fa1) against 1186 ms on v0.4.89 (+35%; ymini, released macOS CLI vs our build, median
+  of 5, compat/feat89.log); Shell 2 765 -> 1119 ms, Shell 3 297 -> 345. Released CLIs in turn (compat/relwalk-f2.log, 5 rounds; the last two, the quiet
+  ones): Shell 2 0.79 s in v0.4.89 and v0.4.93, 1.11-1.12 s in v0.4.96, 1.14-1.16 s from v0.4.98 to v0.4.107. So it came in between v0.4.93 and v0.4.96.
+  Likely 106bf80d06 (the Shell stack back) with ea9cc87a73 (this Shell 2 fails as live, by the sliver check); commits not bisected. Closes when Shell 2
+  still fails as live in about 0.8 s, or with bool's word that the check needs the time.
+  The other two are fine: cli-suppress-segv 1017 -> 1165 ms (+15%), c2-surf-workshop-loft 21 -> 28 ms.
+
 ## qa 12-22 06:00: the drawing takes on green 44fd6cfae1 (vibe2, suites/parity-1222/drw.log): 386 of 427 match, 4228 of 4396 states
 40 differ and one (drw-sheet-ref-change-config) ends in a panic of the test build, first row below. 23 differ as on 12-08. The other 17 are the four rows below, plus takes not run on 12-08: drw-vprops-view-label-ok
 (DRW-VPROPS-CLEARS-SELECTION), drw-revision-table-hide-callouts-ok (DRW-REVISION-TABLE-TOOL) and drw-export-formats (s8: ours has no PDF row to pick; the Version list is open from s7).
