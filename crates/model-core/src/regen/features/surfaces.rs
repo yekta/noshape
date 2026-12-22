@@ -995,7 +995,7 @@ const BSURF_ENDS: &str = "Could not extract boundary profiles matching at end po
 
 /// Whether two edges are one: the same shape, or the same ends and middle (a sketch entity's edge is made anew each time
 /// it is read).
-fn same_edge(a: &Shape, b: &Shape) -> bool {
+pub(super) fn same_edge(a: &Shape, b: &Shape) -> bool {
     if a.is_same(b) {
         return true;
     }

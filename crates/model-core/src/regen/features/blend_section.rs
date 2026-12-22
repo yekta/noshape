@@ -8815,6 +8815,60 @@ fn boss_point(around: &Around, edge: &Shape, &(_, _, a, span, last): &(usize, us
     Ok(at((lo + hi) / 2.0)?)
 }
 
+/// [`cliff_boss_blend`] on the boss bases among `edges`, where the others are apart from them: those on the part it leaves,
+/// under the names they had. None, with the part as it was, where there's nothing to split.
+pub fn cliff_bosses_first(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64) -> FResult<Option<Vec<usize>>> {
+    let before = ev.ctx.bodies[bi].clone();
+    if before.composite.is_some() {
+        return Ok(None);
+    }
+    let (all, faces, ef) = (before.shape.edges(), before.shape.faces(), before.shape.edge_faces()?);
+    let mut walls: Vec<usize> = Vec::new();
+    for &e in edges {
+        let Some(&[f, g]) = ef.get(e).map(|f| &f[..]) else { return Ok(None) };
+        let (f, g) = (f as usize, g as usize);
+        let (plane, wall) = match (faces[f].face_surface()?, faces[g].face_surface()?) {
+            (k::Surface::Plane(_), k::Surface::Cylinder { .. }) => (f, g),
+            (k::Surface::Cylinder { .. }, k::Surface::Plane(_)) => (g, f),
+            _ => continue,
+        };
+        let info = all[e].edge_info()?;
+        let k::Curve::Circle { center, radius, .. } = info.curve else { continue };
+        let n = faces[plane].normal_at_point(info.start)?.normalize();
+        // (A boss: its material inside the wall, which rises from the plane and ends below the ball's centre.)
+        let mut rise = (f64::MAX, f64::MIN);
+        for v in faces[wall].vertices() {
+            let h = (v.vertex_point()? - center).dot(n);
+            rise = (rise.0.min(h), rise.1.max(h));
+        }
+        if faces[wall].normal_at_point(info.start)?.dot(info.start - center) > 0.0 && rise.1 > radius * 1e-6 && rise.1 < r && rise.0 > -r {
+            walls.push(wall);
+        }
+    }
+    let (bosses, others): (Vec<usize>, Vec<usize>) = edges.iter().partition(|&&e| ef[e].iter().any(|&f| walls.contains(&(f as usize))));
+    let ends = |es: &[usize]| es.iter().map(|&e| all[e].endpoints()).collect::<k::Result<Vec<_>>>();
+    let (a, b) = (ends(&bosses)?, ends(&others)?);
+    let tol = r * 1e-6;
+    let meet = a.iter().any(|x| b.iter().any(|y| [x.0, x.1].iter().any(|p| p.distance(y.0) < tol || p.distance(y.1) < tol)));
+    if bosses.is_empty() || others.is_empty() || meet || !cliff_boss_blend(ev, bi, &bosses, &[r])? {
+        return Ok(None);
+    }
+    let after = ev.ctx.bodies[bi].shape.edges();
+    let found: Option<Vec<usize>> = others.iter().map(|&e| after.iter().position(|x| super::surfaces::same_edge(x, &all[e]))).collect();
+    ev.ctx.bodies[bi] = match &found {
+        Some(found) => {
+            let part = &ev.ctx.bodies[bi];
+            let mut names = part.shape_names();
+            for (&now, &e) in found.iter().zip(&others) {
+                names.edges[now] = before.edges[e].clone();
+            }
+            Arc::new(crate::regen::context::Body::named(part.id.clone(), part.name.clone(), part.kind, part.shape.clone(), names, part.color, ev.feature))
+        }
+        None => before,
+    };
+    Ok(found)
+}
+
 /// Boss bases whose wall is shorter than the round, overflow off (concave rims, the plane square to the axis; one in pieces:
 /// [`part_boss_tools`]):
 /// live's ball rolls on the plane and over the wall's far rim, a torus from the plane to that rim, the wall gone and the

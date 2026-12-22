@@ -832,7 +832,15 @@ fn in_onshape_words(r: FResult<()>, message: &str) -> FResult<()> {
 }
 
 pub fn fillet(ev: &mut EvalCtx) -> FResult<()> {
-    let mut r = in_onshape_words(fillet_in(ev), "Failed to fillet selections.");
+    ev.flush_aliases();
+    let (before, mut split) = (ev.ctx.clone(), false);
+    let mut r = in_onshape_words(fillet_in(ev, Some(&mut split)), "Failed to fillet selections.");
+    // (Bosses built apart from the other picks, and those fail: all of them together on the part as it was.)
+    if r.is_err() && split {
+        ev.ctx = before;
+        ev.error_refs.clear();
+        r = in_onshape_words(fillet_in(ev, None), "Failed to fillet selections.");
+    }
     // Studios saved before ScopeRule 24 test smooth picks alone again after any failure, on the part as the round left it.
     if let Err(e) = &mut r
         && crate::regen::std_route::legacy_smooth_picks()
@@ -947,7 +955,8 @@ fn attempted_round(ev: &mut EvalCtx) {
     }
 }
 
-fn fillet_in(ev: &mut EvalCtx) -> FResult<()> {
+/// `split`: picked bosses built apart from the other picks ([`super::blend_section::cliff_bosses_first`]), and whether any were.
+fn fillet_in(ev: &mut EvalCtx, mut split: Option<&mut bool>) -> FResult<()> {
     if ev.is("filletType", "FULL_ROUND") {
         // A round that fails on its faces blames all three fields (live ev1212-fillet-full-round-undo-redo s80-83: the
         // block's top face to round between its sides turns First side face, Second side face and Faces to round red).
@@ -1141,6 +1150,16 @@ fn fillet_in(ev: &mut EvalCtx) -> FResult<()> {
         }
         // Boss bases whose wall is shorter than the round, overflow off: the ball rolls on the plane over the wall's far rim.
         if !ev.bool("allowEdgeOverflow") && !width && matches!(super::blend_section::cliff_boss_blend(ev, bi, &edges, &radii), Ok(true)) {
+            continue;
+        }
+        // (Picked with other edges: those next, on the part with the bosses' rounds.)
+        if !ev.bool("allowEdgeOverflow")
+            && !width
+            && let Some(split) = split.as_deref_mut()
+            && let Ok(Some(others)) = super::blend_section::cliff_bosses_first(ev, bi, &edges, radius)
+        {
+            *split = true;
+            work.push((bi, others, cut_slivers));
             continue;
         }
         // A tube's round whose ball would touch it past its end: over the end's rim, as live's.

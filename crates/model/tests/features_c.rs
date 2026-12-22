@@ -6102,7 +6102,9 @@ fn rounds_where_boss_tori_meet_the_floor_are_tori_as_live() {
 #[test]
 fn rounds_of_bosses_standing_into_a_round_roll_over_their_rims() {
     use noshape_kernel as k;
-    for (off, fill, faces) in [(2.3_f64, 21.645, [1, 1]), (0.3, 11.66, [1, 0])] {
+    // (With its bore's rim picked too, that round's ring gone from it: 17.242 mm³. With the rim of a mushroom,
+    // where the ball meets the plate: the fillet fails as all the picks together do, the boss's own round not kept.)
+    for (off, fill, faces, bore) in [(2.3_f64, 21.645, [1, 1], 0.0), (0.3, 11.66, [1, 0], 0.0), (2.3, 21.645 - 17.242, [2, 1], 2.75), (2.3, 0.0, [0, 0], 0.0)] {
         let wall = -4.75 - off;
         let at = |y: f64, z: f64| DVec3::new(mm(-20.0), mm(y), mm(z));
         let mid = 3.0 - 3.0 * (0.5_f64).sqrt();
@@ -6111,7 +6113,17 @@ fn rounds_of_bosses_standing_into_a_round_roll_over_their_rims() {
         edges.push(k::make_arc_3pts(at(wall + 3.0, 0.0), at(wall + mid, mid), at(wall, 3.0)).unwrap());
         let block = k::extrude(&k::make_face_from_wire(&k::make_wire(&edges).unwrap(), true).unwrap(), DVec3::X * mm(40.0)).unwrap().shape;
         let boss = k::make_cylinder(&k::Plane::from_normal(DVec3::Z * mm(-2.0), DVec3::Z), mm(4.75), mm(3.0), 2.0 * PI).unwrap();
-        let part = k::fuse(&block, &boss).unwrap().shape;
+        let mut part = k::fuse(&block, &boss).unwrap().shape;
+        let bored = bore > 0.0;
+        if bored {
+            let bore = k::make_cylinder(&k::Plane::from_normal(DVec3::Z * mm(-5.0), DVec3::Z), mm(bore), mm(8.0), 2.0 * PI).unwrap();
+            part = k::cut(&part, &bore).unwrap().shape;
+        }
+        let mushroom = fill == 0.0;
+        if mushroom {
+            let cone = k::make_cone(&k::Plane::from_normal(DVec3::new(mm(14.0), mm(1.0), 0.0), DVec3::Z), mm(1.0), mm(3.0), mm(3.0), 2.0 * PI).unwrap();
+            part = k::fuse(&part, &cone).unwrap().shape;
+        }
         let brep = String::from_utf8(part.to_brep_bytes().unwrap()).unwrap();
         let mut s = Studio::new();
         s.add("importForeign", move |p| p.set("blobData", ParamValue::Text(brep)));
@@ -6119,7 +6131,9 @@ fn rounds_of_bosses_standing_into_a_round_roll_over_their_rims() {
         let (b, before) = (&r.context.bodies[0], volume(&r, 0) * 1e9);
         let on_plate = |e: &k::Shape| e.edge_info().is_ok_and(|i| matches!(i.curve, k::Curve::Circle { radius, .. } if near(radius, mm(4.75), 1e-9)) && near(i.start.z, 0.0, 1e-9) && near(i.end.z, 0.0, 1e-9));
         let edges = b.shape.edges();
-        let picks: Vec<Reference> = (0..edges.len()).filter(|&i| on_plate(&edges[i])).map(|i| Reference::Edge((*b.edges[i]).clone())).collect();
+        let on_bore = |e: &k::Shape| bored && e.edge_info().is_ok_and(|i| matches!(i.curve, k::Curve::Circle { radius, .. } if near(radius, mm(bore), 1e-9)) && near(i.start.z, mm(1.0), 1e-9));
+        let on_cap = |e: &k::Shape| mushroom && e.edge_info().is_ok_and(|i| near(i.start.z, mm(3.0), 1e-9) && near(i.end.z, mm(3.0), 1e-9) && i.start.x > mm(10.0) && i.start.x < mm(18.0));
+        let picks: Vec<Reference> = (0..edges.len()).filter(|&i| on_plate(&edges[i]) || on_bore(&edges[i]) || on_cap(&edges[i])).map(|i| Reference::Edge((*b.edges[i]).clone())).collect();
         assert!(!picks.is_empty());
         s.add("fillet", move |p| {
             p.set("entities", ParamValue::Query(picks));
@@ -6127,6 +6141,13 @@ fn rounds_of_bosses_standing_into_a_round_roll_over_their_rims() {
             p.set("tangentPropagation", ParamValue::Bool(true));
             p.set("allowEdgeOverflow", ParamValue::Bool(false));
         });
+        if mushroom {
+            let r = s.regen();
+            let st = r.display.features.last().unwrap();
+            assert_eq!((st.status, st.message.as_deref(), st.error_refs.len()), (FeatureStatus::Error, Some("Unfilleted edge overlapped by fillet."), 0));
+            assert!((volume(&r, 0) * 1e9 - before).abs() < 1e-6);
+            continue;
+        }
         let r = s.ok();
         let shape = &r.context.bodies[0].shape;
         assert!(shape.is_valid());
