@@ -787,3 +787,86 @@ fn a_renamed_parts_picks_name_it_as_made(cx: &mut TestAppContext) {
     let st = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
     assert_eq!(st["selection"]["items"][0]["owner"], "Part 1", "{}", st["selection"]);
 }
+
+/// Live ec116-reedit-swap s13-s21: Edit curve reopened on Sketch 10's line, the line taken out of Curves, then a click on
+/// its circle: the circle is the curve and the feature regenerates.
+#[gpui::test]
+fn a_reopened_edit_curve_takes_another_sketch_curve(cx: &mut TestAppContext) {
+    use noshape_scene::builder::PickTarget;
+    let m = measure_matrix(cx);
+    let (window, view) = (m.window, m.view.clone());
+    let settle = |cx: &mut TestAppContext| {
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        draw(cx, window);
+    };
+    let curve = |cx: &mut TestAppContext, at: DVec3| {
+        let Ok(Pick::SketchEntity { sketch, entity }) = m.sketch_pick(cx, "Sketch 10", "edge", at) else { panic!("no curve at {at}") };
+        cx.update(|cx| {
+            let v = view.read(cx);
+            let picks = &v.built.as_ref().expect("built").picks;
+            let r = Reference::SketchEntity { sketch, entity };
+            picks.ids_for(&r).first().and_then(|id| picks.get(*id).cloned()).unwrap_or_else(|| panic!("the scene draws {r:?}"))
+        })
+    };
+    let pick = |cx: &mut TestAppContext, t: PickTarget| {
+        cx.update(|cx| view.update(cx, |v, cx| v.pick(t, cx)));
+        settle(cx);
+    };
+    let curves = |cx: &mut TestAppContext| cx.update_window(window, |_, w, cx| {
+        let st = view.read(cx).ui_state(w, cx);
+        (st["dialog"]["fields"][0]["items"].clone(), st["dialog"]["titleState"].clone())
+    }).unwrap();
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("editCurve", w, cx))).unwrap();
+    settle(cx);
+    let line = curve(cx, DVec3::new(25., -60., 0.));
+    pick(cx, line);
+    assert_eq!(curves(cx), (json!(["Edge of Sketch 10"]), json!("ok")));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.accept_edit(false, w, cx))).unwrap();
+    settle(cx);
+    let id = cx.update(|cx| view.read(cx).studio(cx).unwrap().features.last().unwrap().id);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(id, w, cx))).unwrap();
+    settle(cx);
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+    let x = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("chipx-wire-0").expect("the chip's x");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(x.center(), Modifiers::default());
+    settle(cx);
+    assert_eq!(curves(cx), (json!([]), json!("error")), "active {:?}", cx.update(|cx| dialog.read(cx).active_query.clone()));
+    let circle = curve(cx, DVec3::new(96., -67., 0.));
+    pick(cx, circle);
+    assert_eq!(curves(cx), (json!(["Edge of Sketch 10"]), json!("ok")));
+}
+
+/// Live dp120-reedit-add s17: Delete part reopened on Part 5 names a part picked after it as it was before the feature
+/// ("Part 9", Part 8 in the list below).
+#[gpui::test]
+fn a_reopened_delete_part_names_parts_as_before_it(cx: &mut TestAppContext) {
+    let m = measure_matrix(cx);
+    let (window, view) = (m.window, m.view.clone());
+    let settle = |cx: &mut TestAppContext| {
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        draw(cx, window);
+    };
+    let body = |cx: &mut TestAppContext, part: &str| cx.update(|cx| view.read(cx).display.bodies.iter().find(|b| b.name == part).map(|b| Reference::Body(b.id.clone())).expect("the part"));
+    let (five, nine) = (body(cx, "Part 5"), body(cx, "Part 9"));
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.selection = vec![five.clone()];
+            v.start_feature("deleteBodies", w, cx);
+        })
+    })
+    .unwrap();
+    settle(cx);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.accept_edit(false, w, cx))).unwrap();
+    settle(cx);
+    let id = cx.update(|cx| view.read(cx).studio(cx).unwrap().features.last().unwrap().id);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(id, w, cx))).unwrap();
+    settle(cx);
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+    cx.update(|cx| dialog.update(cx, |d, cx| d.set_value("entities", noshape_model::params::ParamValue::Query(vec![five, nine]), cx)));
+    settle(cx);
+    let (names, left) = cx.update(|cx| {
+        let v = view.read(cx);
+        (dialog.read(cx).chip_labels("entities"), v.display.bodies.iter().any(|b| b.name == "Part 9"))
+    });
+    assert_eq!((names, left), (vec!["Part 5".to_string(), "Part 9".to_string()], false));
+}

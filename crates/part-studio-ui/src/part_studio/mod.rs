@@ -2148,7 +2148,9 @@ impl PartStudioView {
         // A part the edited feature consumes (Delete part) is named as it was
         // before the feature (live part-studio/577, qa5 DEL1: "Part 1").
         let before = self.ui.preview_before.as_ref().map(|d| d.bodies.as_slice()).unwrap_or_default();
-        let bodies: Vec<(noshape_model::BodyId, String)> = self.display.bodies.iter().chain(before).map(|b| (b.id.clone(), b.name.clone())).collect();
+        // So is every other part while it is edited (live dp120-reedit-add s17: "Part 9", now Part 8 in the list).
+        let (first, then) = if self.edit.is_some() { (before, self.display.bodies.as_slice()) } else { (self.display.bodies.as_slice(), before) };
+        let bodies: Vec<(noshape_model::BodyId, String)> = first.iter().chain(then).map(|b| (b.id.clone(), b.name.clone())).collect();
         let entity_kinds = sketch_entity_kinds(self.studio(cx), &self.display);
         let renamed: Vec<(Reference, String)> = self.studio(cx).map(|s| s.default_names.clone()).unwrap_or_default();
         // Assembly context geometry reads "Face of Context 1" (live 504).
