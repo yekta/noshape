@@ -1,20 +1,31 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-22 02:01 UTC. Read docs/DECISIONS.md
+Updated 2026-12-22 02:11 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 2026-12-22 02:01 UTC (newest)
+### STATE 2026-12-22 02:11 UTC (newest)
 - LANDED: s203, Extend selection + s162, HOOKPICK, LEVELPAR, s178 (tip d18b93d4fe). HOOKPICK is final (lead).
-- NEXT TO LAND: branch agent/skasm-chords (worktree skasm-mac, on top of agent/skasm-wake), 2 commits. (1) A click on a circle or arc lands by
-  live's 5 deg chords (`Curve2::closest_on_chords`; live2 hm1222-ptczoom; s120, s126, s460, boxclick s148 fit). (2) A line, circle or arc is in
-  reach within 7.5 px of half a pixel right of and below the pointer (`curve_in_reach`; hm1222-ptcdist). Sketch 66 + 248 and scene 585 + 10
-  pass; UI halves run in ~/tmp/skasm/reach-uia.log (ymini) and reach-uib.log (ymini2): both green, then land.sh from skasm-mac. Ellipses and
-  splines keep the nearest point and the old reach (not measured). Unexplained: ptcdist 0-circle-4 / -5 (4.5 px above the pointer, not lit).
-- rp180 (rim takes, ptcircz, ptcircref2, boxclick, extend3; into rp180/) is queued when ~/tmp/skasm/build180.log is done; that build has both
-  commits, so rp176 to rp179 run with them too, if it's ready before their turn (compare the binary's time with the log's).
-- QUEUED 01:33 as 446f6af5 (worktree skasm-mac, branch agent/skasm-wake, 6 commits; the lead reports it; it holds and replaces 2359238a): fit
+- NEXT STEP: when ~/tmp/skasm/reach2-uia.log (ymini, hover_matrix + dialogs) and reach2-uib.log (ymini2, the rest) are both green, run land.sh from
+  worktree skasm-mac in the background (branch agent/skasm-chords, tip 459b567f8f, 2 commits on top of agent/skasm-wake, which is on main;
+  `git diff --stat origin/main...HEAD` first). Sketch 66 + 248 and scene 585 + 10 pass on the tip. Then read rp176's hooksnap and tell the
+  lead the step counts (s120, s126, s327, s460, s569).
+- What those 2 commits do: (1) a click on a circle or arc lands by live's 5 deg chords (`Curve2::closest_on_chords`; live2 hm1222-ptczoom; s120,
+  s126, s460, boxclick s148, arc-start-1p5-outside-circle-rim fit). A click that also takes a level doesn't follow them. (2) `curve_in_reach`: a
+  circle, an arc, or a line beside it is in reach within 7.5 px of half a pixel right of and below the pointer (hm1222-ptcdist); past a line's
+  end the reach stays 7.5 px from the pointer (live 590: an end 7 px left is taken, 8 not; my first version lost it). Ellipses and splines:
+  old rule, not measured. Unexplained, listed: ptcdist 0-circle-4 / -5 (4.5 px, not lit).
+  In tests use live's own pixels (pointer = pixel + (0.5, -0.5)): nominal mm distances were up to 0.7 px off.
+- Replay build: ~/tmp/skasm/build181.log puts the final code in vibe2 ~/agents/skasm-uf3. rp176 to rp180 use whatever binary is there when their turn
+  comes: compare its time with the log's. The 02:03 build has the reach fault past line ends.
+- vibe2 tickets: rp176 (01:07), rp177 (01:23), rp178 and rp179 (01:58), rp180 (02:03: the rim takes, ptcircz, ptcircref2, boxclick, extend3; into
+  rp180/). None had started at 02:11.
+- OFFLOOP, live2 02:08 (relay, live/sketch/offloop.json): the inner loop grows and the outer stays, except on one side; later picks don't matter. Copy
+  outside, first pick bottom, top or left: those three originals move out, the right COPY moves in; first pick right: all originals. Copy inside,
+  first pick top: the copies move out, the right ORIGINAL in; first pick left: the copies move out, the left original in. Five more takes are
+  running (mirrored, below y = 0, 20x40, inside with bottom / right first). No rule before those.
+- LANDED on main (tip ccba957c95, was 446f6af5, branch agent/skasm-wake, 6 commits; it held and replaces 2359238a): fit
   frames dimension labels (hooksnap s131), no join to a Point the drag carries (s588), the back-face HOOKPICK test (live 8 of 8), waking
   for PARALLEL, Mirror stays the tool shown with a construction mirror line (uf4 s418), a model corner beats a sketch line's end or
   middle for a dragged end (scene set_drag_external; live 12 of 12, the corner on the Origin not, 6 of 6). UI 1349, drag 49, scene 584 + 10 pass.
@@ -34,7 +45,7 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 - ~/tmp/skasm/trials.py <take> <a> <b> [ours.json]: steps with pixels, live hover and constraint differences; tanspan.py: lines tangent to arcs.
 - lead 01:13: rp176 keeps its ticket and runs before the T2; its 01:07 build already holds s131 + s588, so it also checks s460 and s569. s327 stays open
   until s120/s126 are confirmed.
-- OFFLOOP has NO RULE (live/sketch/offloop.json): the first pick's original moves unless pinned; the other sides differ by which side is
+- OFFLOOP, before live2's 02:08 post: NO RULE (live/sketch/offloop.json): the first pick's original moves unless pinned; the other sides differ by which side is
   picked first and in or out (b: o o o c, left1: o c c c, right1: all o). live2 has top1, pb, pr, pt, pl running; I asked OFFLOOP-2
   (REQUESTS.md). Don't code one before those. h and h2 are unusable (the 3 was not taken). uf4 s192-s514 wait for it.
 - USER-FLOW-4: ignore rows from s515 on until counted on a build with psui's 4039eab1 (lead 00:47).
