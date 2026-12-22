@@ -2224,9 +2224,9 @@ impl PartStudioView {
             ViewportEvent::PointerMove { position, modifiers } => {
                 let step = self.ui.pointer_last.map_or(DVec2::ZERO, |(last, step)| if position.distance(last) > 0.0 { *position - last } else { step });
                 self.ui.pointer_last = Some((*position, step));
-                // With no drawing tool or Mirror left (Esc ended it) a move in place lights it again too (live2 cm1216-sk-point
+                // With no drawing tool, Mirror or Extend left (Esc ended it) a move in place lights it again too (live2 cm1216-sk-point
                 // s20: after the Point tool and Esc a 0 px move hovers the new point).
-                let tool_left = self.sketch.as_ref().is_some_and(|ed| !ed.tool.draws() && ed.tool != Tool::Mirror);
+                let tool_left = self.sketch.as_ref().is_some_and(|ed| !ed.tool.draws() && !matches!(ed.tool, Tool::Mirror | Tool::Extend));
                 let released = self.ui.sketch_hover_held_at.is_some_and(|h| h.distance(*position) > 0.5 || (tool_left && !self.ui.sketch_hover_held_by_esc));
                 if released {
                     (self.ui.sketch_hover_held_at, self.ui.sketch_hover_held_by_esc) = (None, false);
