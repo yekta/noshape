@@ -954,8 +954,8 @@ fn show_constraints_draws_each_constraint_once_and_an_arcs_row_20_px_out(cx: &mu
     assert!((centre - want).length() <= 1.5, "the arc's row centred 20 px out from its middle: {centre:?}, want {want:?} ({row:?})");
 }
 
-/// Live2 sc183-arc-hover-1211 (Show constraints off): a hovered arc's row sits ~39 px straight above the arc's point
-/// where the hover began, clear of the arc, so a press 5 px from its middle drags the arc (live sc183-fillet-drag-arc s37).
+/// Live2 sc183-arc-hover-1211 (Show constraints off): a hovered arc's row sits ~39 px above the pointer where
+/// the hover began, clear of the arc, so a press 5 px from its middle drags the arc (live sc183-fillet-drag-arc s37).
 #[gpui::test]
 fn a_hovered_arcs_row_sits_above_it_clear_of_a_press_on_it(cx: &mut TestAppContext) {
     let Some(_gpu) = gpu_pointer() else { return };
@@ -992,9 +992,71 @@ fn a_hovered_arcs_row_sits_above_it_clear_of_a_press_on_it(cx: &mut TestAppConte
     let boxes = cx.update(|cx| view.read(cx).ui.glyph_boxes.clone());
     let b = boxes.iter().find(|b| b.0 == fix && b.1 == arc).expect("the hovered arc's Fix shown");
     let centre = DVec2::new(f64::from(b.2) + 10.0, f64::from(b.3) + 10.0);
-    assert!((centre.x - mid.x).abs() <= 2.0 && (centre.y - (mid.y - 39.0)).abs() <= 2.0, "the row ~39 px above the arc's middle: {centre:?} from {mid:?}");
+    assert!((centre.x - mid.x).abs() <= 5.0 && (centre.y - (mid.y - 39.0)).abs() <= 2.0, "the row ~39 px above the arc's middle: {centre:?} from {mid:?}");
     pointer.move_to(cx, &view, mid + DVec2::new(3.0, -4.0));
     assert_eq!(cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().hover_constraint), None, "5 px off the arc's middle is not the tile's");
+}
+
+/// Live2 hm1222-glyphrow2 (Show constraints off): an arc's row goes by the pointer's last move: walked at a slant above
+/// it, straight down or up onto the arc level with it. A click hides the row while the pointer stays; leaving and coming
+/// back shows it on the selected arc again.
+#[gpui::test]
+fn an_arcs_glyph_row_goes_by_the_pointers_move_and_shows_on_a_selected_arc_hovered_again(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view) = sketch_with(cx, "glyph-arc-row-walked", Tool::Arc3);
+    for at in [(300., 420.), (500., 420.), (400., 340.)] {
+        click(cx, window, &view, at);
+    }
+    keys(cx, window, &["escape"]);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Select, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let arc = cx
+        .update(|cx| view.update(cx, |v, cx| v.with_sketch(cx, |_, data| {
+            let arc = data.sketch.entities().find(|e| matches!(data.sketch.curve(e.id), Some(noshape_sketch::Curve2::Arc { .. }))).expect("the arc").id;
+            data.sketch.add_constraint(noshape_sketch::ConstraintKind::Fix { entity: arc }).unwrap();
+            arc
+        })))
+        .expect("in a sketch");
+    let top = cx.update(|cx| {
+        let v = view.read(cx);
+        let ed = v.sketch.as_ref().unwrap();
+        let Some(noshape_sketch::Curve2::Arc { center, radius, start_angle, end_angle }) = v.sketch_data(cx).unwrap().sketch.curve(arc) else { panic!("the arc's curve") };
+        let a = (start_angle + end_angle) / 2.0;
+        v.viewport.read(cx).project(ed.frame.to_world(center + DVec2::new(a.cos(), a.sin()) * radius)).unwrap()
+    });
+    let pointer = Pointer::new(cx, window, &view);
+    let row = |cx: &mut TestAppContext| {
+        draw(cx, window);
+        cx.update(|cx| view.read(cx).ui.glyph_boxes.iter().find(|b| b.1 == arc).map(|b| DVec2::new(f64::from(b.2) + 10.0, f64::from(b.3) + 10.0)))
+    };
+    let leave = |cx: &mut TestAppContext, to: DVec2| {
+        pointer.move_to(cx, &view, to);
+        cx.executor().advance_clock(GLYPH_LINGER + std::time::Duration::from_millis(100));
+        cx.run_until_parked();
+    };
+    // Walks onto the arc's top in 5 px steps, the row's glyph from the pointer where the arc lit.
+    for (what, step, want) in [
+        ("down", DVec2::new(0., 5.), DVec2::new(-38., -2.)),
+        ("up", DVec2::new(0., -5.), DVec2::new(38., -2.)),
+        ("down-right", DVec2::new(3.5, 3.5), DVec2::new(4., -38.)),
+        ("down-left", DVec2::new(-3.5, 3.5), DVec2::new(-4., -38.)),
+    ] {
+        leave(cx, top - step * 12.0);
+        let lit = (1..=12).map(|k| top - step * f64::from(12 - k)).find(|p| {
+            pointer.move_to(cx, &view, *p);
+            cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().hover) == Some(arc)
+        });
+        let lit = lit.unwrap_or_else(|| panic!("{what}: the arc never lit"));
+        let got = row(cx).unwrap_or_else(|| panic!("{what}: no row")) - lit;
+        assert!(got.distance(want) < 2.5, "{what}: {got:?}, live {want:?}");
+    }
+    pointer.click(cx, &view, top);
+    assert_eq!(row(cx), None, "the clicked arc's row hidden under the pointer");
+    leave(cx, top + DVec2::new(150., -150.));
+    assert_eq!(row(cx), None, "no row for the selected arc at rest");
+    pointer.move_to(cx, &view, top);
+    assert!(row(cx).is_some(), "the selected arc hovered again shows its row");
 }
 
 /// A point's glyph row (Show constraints off) stays put while the pointer moves about the point and on towards it, so

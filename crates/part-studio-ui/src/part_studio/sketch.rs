@@ -2177,12 +2177,16 @@ impl PartStudioView {
             if ed.hover != ent {
                 let old = ed.hover;
                 ed.hover = ent;
-                if let (Some(e), Some(c)) = (ent, ed.cursor) {
+                // (On a move the pick comes before the sketch's own cursor has followed.)
+                let at = vp.read(cx).pointer_position();
+                let (o, d) = vp.read(cx).ray(pointer_pixel_point(at));
+                if let (Some(e), Some(c)) = (ent, ed.plane_point(o, d)) {
                     ed.glyph_row_at = Some((e, c));
                     self.ui.hover_began = Some((e, cx.background_executor().now()));
                     redraw_after_point_pass(cx);
                     self.ui.glyph_row_places.insert(e, c);
-                    self.ui.glyph_row_moves.insert(e, self.ui.pointer_last.map_or(DVec2::ZERO, |l| l.1));
+                    let step = self.ui.pointer_last.map_or(DVec2::ZERO, |(last, step)| if at.distance(last) > 0.0 { at - last } else { step });
+                    self.ui.glyph_row_moves.insert(e, step);
                 }
                 if let Some(old) = old {
                     self.linger_glyphs(old, cx);
@@ -6982,10 +6986,10 @@ impl PartStudioView {
             .collect();
         // Hover badges with no tool only; a tool active leaves the band alone (live sketch/11, behaviours "qa walk 3" 9).
         let recent = if ed.tool == Tool::Select { recent } else { Vec::new() };
-        // Show constraints off, a selected line's tile row shows only while the line is hovered; a Shift click on a line
+        // Show constraints off, a selected line's or arc's tile row shows only while it is hovered; a Shift click on a line
         // keeps its row at rest until something else is hovered, a plain click hides it while the pointer stays on it
-        // (live2 hm1217-recttile a1-a3, d, recttile2-q3).
-        let is_line = |e: noshape_sketch::EntityId| !show_all && matches!(data.sketch.curve(e), Some(noshape_sketch::Curve2::Line { .. }));
+        // (live2 hm1217-recttile a1-a3, d, recttile2-q3, an arc's too: hm1222-glyphrow2).
+        let line_or_arc = |e: noshape_sketch::EntityId| !show_all && matches!(data.sketch.curve(e), Some(noshape_sketch::Curve2::Line { .. } | noshape_sketch::Curve2::Arc { .. }));
         if let Some((e, shift)) = self.ui.tile_row_click
             && (ed.tool != Tool::Select || ed.hover_constraint.is_some() || ed.hover.is_some_and(|h| h != e) || (!shift && ed.hover != Some(e)))
         {
@@ -6994,8 +6998,8 @@ impl PartStudioView {
                 self.ui.glyph_linger.retain(|(x, _)| *x != e);
             }
         }
-        let held_row = self.ui.tile_row_click.filter(|(e, shift)| *shift && is_line(*e)).map(|(e, _)| e);
-        let hidden_row = self.ui.tile_row_click.filter(|(e, shift)| !*shift && is_line(*e)).map(|(e, _)| e);
+        let held_row = self.ui.tile_row_click.filter(|(e, shift)| *shift && line_or_arc(*e)).map(|(e, _)| e);
+        let hidden_row = self.ui.tile_row_click.filter(|(e, shift)| !*shift && line_or_arc(*e)).map(|(e, _)| e);
         let recent: Vec<_> = recent.into_iter().filter(|e| Some(*e) != hidden_row).collect();
         // A point's row shows once it has been hovered [`POINT_PASS`]: one passed over leaves none for the pointer to run
         // into (qa hovsk3 s354: a corner lit by the walk's first move put its row on line 1's middle; live2
@@ -7007,7 +7011,7 @@ impl PartStudioView {
         let badged: Vec<noshape_sketch::EntityId> = if ed.offset_pending.is_some() {
             Vec::new()
         } else {
-            ed.selection.iter().copied().filter(|e| !is_line(*e)).chain(held_row).collect()
+            ed.selection.iter().copied().filter(|e| !line_or_arc(*e)).chain(held_row).collect()
         };
         let all = if show_all {
             // Each constraint once, on its first entity (live constraint-glyphs-1209), but for the copies live draws there too.
@@ -7093,10 +7097,10 @@ impl PartStudioView {
                 }
                 None => {
                     // A hovered line's row (Show constraints off) at the pointer's spot on it.
-                    let hover_row = !show_all && !g.on_point && (!ed.selection.contains(&g.entity) || is_line(g.entity)) && (hovered == Some(g.entity) || recent.contains(&g.entity) || held_row == Some(g.entity) || !ed.selected_constraints.contains(&g.constraint));
+                    let hover_row = !show_all && !g.on_point && (!ed.selection.contains(&g.entity) || line_or_arc(g.entity)) && (hovered == Some(g.entity) || recent.contains(&g.entity) || held_row == Some(g.entity) || !ed.selected_constraints.contains(&g.constraint));
                     let at = match (self.ui.glyph_row_places.get(&g.entity), data.sketch.curve(g.entity)) {
                         (Some(&p), Some(noshape_sketch::Curve2::Line { a, b })) if hover_row && (b - a).length_squared() > 0.0 => a + (b - a) * ((p - a).dot(b - a) / (b - a).length_squared()).clamp(0.0, 1.0),
-                        (Some(&p), Some(c @ noshape_sketch::Curve2::Arc { .. })) if hover_row => c.closest(p).1,
+                        (Some(&p), Some(noshape_sketch::Curve2::Arc { .. })) if hover_row => p,
                         _ => g.anchor,
                     };
                     let arc_row = hover_row && matches!(data.sketch.curve(g.entity), Some(noshape_sketch::Curve2::Arc { .. }));
@@ -7136,7 +7140,7 @@ impl PartStudioView {
                         // hovered (Show constraints off): the row sits ~40 px
                         // on the other side, above a horizontal line (live 1938).
                         // (A row shown for its hovered line keeps its place when one of its glyphs is selected.)
-                        let hover_only = !show_all && (!ed.selection.contains(&g.entity) || is_line(g.entity)) && (ed.hover == Some(g.entity) || recent.contains(&g.entity) || held_row == Some(g.entity) || !ed.selected_constraints.contains(&g.constraint));
+                        let hover_only = !show_all && (!ed.selection.contains(&g.entity) || line_or_arc(g.entity)) && (ed.hover == Some(g.entity) || recent.contains(&g.entity) || held_row == Some(g.entity) || !ed.selected_constraints.contains(&g.constraint));
                         // A 10 px gap from the line to the tile's nearest corner: 20 px across a level or upright line,
                         // 24 off a slanted one (live te150h-c7-glyphs still, te151-trim-end-hover trim).
                         let off = if hover_only { -39.0 } else { 10.0 + 10.0 * (nx.abs() + ny.abs()) };
@@ -7153,9 +7157,10 @@ impl PartStudioView {
                             (x + nx * off, y + ny * off, -10.0 - 11.0 * (n - 1.0) + 22.0 * kf, -9.0)
                         }
                     } else if arc_row {
-                        // A hovered arc's row (Show constraints off): centred ~39 px straight above the arc's point where
-                        // the hover began, clear of the arc (live2 sc183-arc-hover-1211: centre (+8, -41) / (0, -38)).
-                        (x, y - 39.0, -10.0 - 11.0 * (n - 1.0) + 22.0 * kf, -10.0)
+                        // A hovered arc's row (Show constraints off), from the pointer where the hover began.
+                        let (tx, ty) = arc_row_spot(self.ui.glyph_row_moves.get(&g.entity).copied().unwrap_or_default());
+                        let first = if tx < -11.0 { tx - 22.0 * (n - 1.0) } else if tx < 11.0 { tx - 11.0 * (n - 1.0) } else { tx };
+                        (x, y, first - 10.0 + 22.0 * kf, ty - 10.0)
                     } else if g.icon == "flow" {
                         // Live 1716: below the curve on a short grey leader.
                         hang = true;
@@ -9380,6 +9385,15 @@ fn point_glyph_spot(pointer: Option<(f32, f32)>) -> (f32, f32) {
 /// move, 6 px back along it; straight above after a jump or no move.
 fn circle_row_spot(step: DVec2) -> (f32, f32) {
     walked_row_spot(step, 40.0, -6.0).unwrap_or((0.0, -40.0))
+}
+
+/// A hovered arc's nearest glyph centre from the pointer, given its last move: above it, or level with it once the move
+/// was straight down (left) or up (right), walked or jumped (live2 hm1222-glyphrow2; sc183-arc-hover-1211).
+fn arc_row_spot(step: DVec2) -> (f32, f32) {
+    if step.y.abs() >= 0.5 && step.x.abs() < step.y.abs() * 0.4 {
+        return (if step.y > 0.0 { -38.0 } else { 38.0 }, -2.0);
+    }
+    (if step.x.abs() < 0.5 { 0.0 } else { 4.0 * step.x.signum() as f32 }, -38.0)
 }
 
 /// `across` px along the perpendicular of the pointer's last move (viewport px, y down) on the screen-up side (moving
