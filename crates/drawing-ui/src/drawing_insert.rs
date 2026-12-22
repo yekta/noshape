@@ -398,6 +398,9 @@ impl DrawingEditor {
             // (The chosen source is the Insert select's value: live2's recorder reads neither it nor the options.)
             text.texts(["Insert view", "Insert"]).options([source_label.clone()]).text("View orientation");
             text.options(orient_items.iter().map(|i| i.0.clone()));
+            if is_asm {
+                text.texts(["Explode/Position", "Display state"]);
+            }
             text.texts(["View scale", "View simplification"]);
             text.options(simp_items.iter().map(|i| i.0.clone()));
             if let Some((_, unit)) = simplification_text(simp, mm).split_once(' ').filter(|_| self.insert.simp_value.is_some()) {

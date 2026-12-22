@@ -2496,13 +2496,18 @@ impl DrawingEditor {
     /// Placing projected views: the placed view under the pointer, which takes the hover frame (the preview never; live
     /// workflow 09 s06).
     fn projecting_hover(&self) -> Option<u32> {
+        let v = self.projecting_view()?;
+        self.built.as_ref()?.picks.iter().position(|t| *t == PickTarget::View(v)).map(|i| i as u32)
+    }
+
+    pub(crate) fn projecting_view(&self) -> Option<ViewId> {
         if !matches!(self.tool, Tool::Projected { parent: Some(_) }) {
             return None;
         }
         let b = self.built.as_ref()?;
         let area = |p: &&noshape_model::drawing::build::ViewPlacement| (p.max[0] - p.min[0]) * (p.max[1] - p.min[1]);
-        let v = b.placements.iter().filter(|p| noshape_scene::drawing_tools::in_view_reach(p, self.cursor) && self.drawing_sheet().view(p.id).is_some()).min_by(|a, c| area(a).total_cmp(&area(c)))?;
-        b.picks.iter().position(|t| *t == PickTarget::View(v.id)).map(|i| i as u32)
+        let under = b.placements.iter().filter(|p| noshape_scene::drawing_tools::in_view_reach(p, self.cursor) && self.drawing_sheet().view(p.id).is_some());
+        under.min_by(|a, c| area(a).total_cmp(&area(c))).map(|p| p.id)
     }
 
     /// The pointer over a panel: nothing on the sheet under it stays lit (live drw-hcallout-fit 14: the palette over a

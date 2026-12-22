@@ -746,6 +746,20 @@ impl DrawingEditor {
         self.selection.clear();
     }
 
+    /// The Projected view tool goes on from view `v`.
+    fn project_from(&mut self, v: ViewId) {
+        // Help H:projected_view: not from detail views.
+        if self.current_sheet().view(v).is_some_and(|x| matches!(x.kind, ViewKind::Detail { .. })) {
+            self.status = Some("Projected views can't be created from detail views".into());
+            return;
+        }
+        self.status = None;
+        self.tool = Tool::Projected { parent: Some(v) };
+        // The clicked parent shows selected (live 2068).
+        self.selection = vec![Sel::View(v)];
+        self.projection_parent_lit = false;
+    }
+
     /// The view the active view tool would create at the cursor (a section view placed before its depth entity:
     /// where it was placed).
     pub fn pending_view(&self) -> Option<DrawingView> {
@@ -1176,15 +1190,14 @@ impl DrawingEditor {
             }
             Tool::Projected { parent: None } => {
                 if let Some(v) = self.view_at(c) {
-                    // Help H:projected_view: not from detail views.
-                    if self.current_sheet().view(v).is_some_and(|x| matches!(x.kind, ViewKind::Detail { .. })) {
-                        self.status = Some("Projected views can't be created from detail views".into());
-                    } else {
-                        self.status = None;
-                        self.tool = Tool::Projected { parent: Some(v) };
-                        // The clicked parent shows selected (live 2068).
-                        self.selection = vec![Sel::View(v)];
-                    }
+                    self.project_from(v);
+                }
+            }
+            // A placed view clicked is the one to project from (live2 hm1222-userflow5 s221-s224: Front, once Top is placed
+            // from it, then Right).
+            Tool::Projected { parent: Some(_) } if self.projecting_view().is_some() => {
+                if let Some(v) = self.projecting_view() {
+                    self.project_from(v);
                 }
             }
             Tool::Projected { parent: Some(_) } | Tool::Auxiliary { parent: Some(_) } => {

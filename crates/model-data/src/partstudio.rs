@@ -1029,14 +1029,15 @@ impl PartStudio {
         self.folders.retain(|f| !gone.contains(&f.id));
     }
 
-    /// Features directly in a folder (the "(n)" after its name in the list).
+    /// Rows directly in a folder, features and folders (the "(n)" after its name in the list; live ev1212-fl-folder-second-
+    /// folder-undo-redo s25: two features and a folder are 3).
     pub fn folder_count(&self, folder: u32) -> usize {
-        self.features.iter().filter(|f| f.folder == Some(folder)).count()
+        self.features.iter().filter(|f| f.folder == Some(folder)).count() + self.folders.iter().filter(|f| f.parent == Some(folder)).count()
     }
 
     /// Empty folders listed after feature `after` (None: before the first).
     pub fn empty_folders_after(&self, after: Option<FeatureId>) -> Vec<&Folder> {
-        self.folders.iter().filter(|fd| fd.after == after && self.folder_count(fd.id) == 0 && !self.folders.iter().any(|c| c.parent == Some(fd.id))).collect()
+        self.folders.iter().filter(|fd| fd.after == after && self.folder_count(fd.id) == 0).collect()
     }
 
     /// Remove a folder (its features stay in place). A suppressed folder (every feature in it suppressed) takes its

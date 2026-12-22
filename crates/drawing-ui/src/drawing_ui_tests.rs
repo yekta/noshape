@@ -530,6 +530,38 @@ fn an_isometric_view_placed_ends_the_insert_view_tool(cx: &mut TestAppContext) {
     }
 }
 
+/// Live2 hm1222-userflow5 s218-s224: a view projected from Front, then a click on Front selects it, and the next click
+/// places another view projected from it.
+#[gpui::test]
+fn a_placed_view_clicked_is_projected_from_next(cx: &mut TestAppContext) {
+    use noshape_scene::drawing_tools::{Sel, Tool};
+    use noshape_model::drawing::ViewKind;
+    SUGGESTED.set(true);
+    let (window, editor) = drawing(cx, "project-from-clicked");
+    real_sheet(cx, window, &editor);
+    let base = cx.update(|cx| editor.read(cx).current_sheet().views.iter().find(|v| matches!(v.kind, ViewKind::Base { .. })).map(|v| (v.id, v.position))).expect("a base view");
+    let reach = cx.update(|cx| editor.read(cx).built.as_ref().unwrap().placements.iter().find(|p| p.id == base.0).map(|p| (p.max[0] - p.min[0]).max(p.max[1] - p.min[1]))).expect("its place") + 20.0;
+    cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(Tool::Projected { parent: Some(base.0) }, cx)));
+    draw(cx, window);
+    let click = |cx: &mut TestAppContext, off: [f64; 2]| {
+        cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| {
+            e.cursor = [base.1[0] + off[0], base.1[1] + off[1]];
+            e.tool_click(w, cx);
+        }))
+        .unwrap();
+        draw(cx, window);
+        cx.update(|cx| {
+            let e = editor.read(cx);
+            let views = &e.drawing_sheet().views;
+            let parent = views.last().and_then(|v| if let ViewKind::Projected { parent, .. } = v.kind { Some(parent) } else { None });
+            (views.len(), parent == Some(base.0), e.selection == vec![Sel::View(base.0)])
+        })
+    };
+    let (n, ..) = click(cx, [0.0, -reach]);
+    assert_eq!(click(cx, [0.0, 0.0]), (n, true, true), "the parent clicked: selected, nothing placed");
+    assert_eq!(click(cx, [-reach, 0.0]), (n + 1, true, false), "the next click: another view from it");
+}
+
 /// Live drw-dimension-text-above-below s9-s14: Enter in Text above (a textarea) adds a line break and leaves the palette
 /// open; the far click keeps "REF\n" as typed. Two lines are two rows above the value, the last one next to it.
 #[gpui::test]

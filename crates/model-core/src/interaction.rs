@@ -1466,7 +1466,7 @@ mod tests {
         ps.dissolve_folder(f);
         let g = ps.new_folder(&[order[1], order[3]], None);
         assert_eq!(ps.folder(inner).and_then(|x| x.parent), Some(g));
-        assert_eq!(ps.folder_count(g), 2);
+        assert_eq!(ps.folder_count(g), 3, "two features and the folder");
     }
 
     /// Live (ui 10-25 b (2)): a folder's Add selection to folder… wraps it;
