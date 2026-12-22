@@ -17059,14 +17059,26 @@ mod tests {
         let walk = |to: (f64, f64), n: u32| -> Vec<(f64, f64)> {
             (1..=n).map(|k| f64::from(k) / f64::from(n)).map(|t| ((1191.0 + (to.0 - 1191.0) * t).floor(), (475.0 + (to.1 - 475.0) * t).floor())).collect()
         };
-        let cases = [
-            ("to half way", walk((1158.0, 460.0), 4), Some("Parallel")),
-            ("along it", walk((1140.0, 493.0), 6), Some("Parallel")),
-            ("14 px off its end", walk((1181.0, 465.0), 4), Some("Vertical")),
-            ("on its end", vec![(1190.0, 475.0), (1191.0, 474.0), (1192.0, 475.0)], Some("Vertical")),
-            ("by its middle", vec![(1155.0, 488.0), (1156.0, 488.0), (1157.0, 487.0), (1156.0, 488.0)], None),
-            ("on its first point", vec![(1119.0, 501.0), (1120.0, 501.0), (1119.0, 500.0), (1120.0, 501.0)], None),
-            ("half way in one move", vec![(1158.0, 460.0), (1151.0, 457.0), (1145.0, 454.0), (1139.0, 451.0), (1133.0, 448.0), (1127.0, 446.0)], None),
+        let cases: [(&str, Vec<(f64, f64)>, &[&str]); 19] = [
+            ("to half way", walk((1158.0, 460.0), 4), &["Parallel"]),
+            ("along it", walk((1140.0, 493.0), 6), &["Parallel"]),
+            ("14 px off its end", walk((1181.0, 465.0), 4), &["Vertical"]),
+            ("on its end", vec![(1190.0, 475.0), (1191.0, 474.0), (1192.0, 475.0)], &["Vertical"]),
+            ("by its middle", vec![(1155.0, 488.0), (1156.0, 488.0), (1157.0, 487.0), (1156.0, 488.0)], &[]),
+            ("on its first point", vec![(1119.0, 501.0), (1120.0, 501.0), (1119.0, 500.0), (1120.0, 501.0)], &[]),
+            ("half way in one move", vec![(1158.0, 460.0), (1151.0, 457.0), (1145.0, 454.0), (1139.0, 451.0), (1133.0, 448.0), (1127.0, 446.0)], &[]),
+            ("steep6 17 px before the middle", vec![(1138.0, 494.0)], &["Parallel"]),
+            ("steep6 8 px before", vec![(1147.0, 491.0)], &[]),
+            ("steep6 6 px before", vec![(1149.0, 490.0)], &[]),
+            ("steep6 on the middle", vec![(1155.0, 488.0)], &[]),
+            ("steep6 4 px past", vec![(1159.0, 487.0)], &[]),
+            ("steep6 6 px past", vec![(1161.0, 486.0)], &[]),
+            ("steep6 8 px past", vec![(1163.0, 485.0)], &["Parallel"]),
+            ("steep6 9 px past", vec![(1164.0, 485.0)], &["Parallel"]),
+            ("steep6 17 px past", vec![(1172.0, 482.0)], &["Parallel"]),
+            ("steep6 the middle, then past it", vec![(1155.0, 488.0), (1172.0, 482.0)], &["Parallel"]),
+            ("steep6 past it, then the middle", vec![(1172.0, 482.0), (1155.0, 488.0)], &["Parallel"]),
+            ("steep6 past it, then the last point", vec![(1172.0, 482.0), (1191.0, 475.0)], &["Parallel", "Vertical"]),
         ];
         let mut wrong = vec![];
         for (case, moves, want) in cases {
@@ -17084,8 +17096,9 @@ mod tests {
             click(&mut ed, &mut d, at(1126.0, 446.0));
             ed.pointer_move(&mut d, at(1194.0, 420.0), false, false);
             click(&mut ed, &mut d, at(1194.0, 420.0));
-            let got: Vec<String> = d.sketch.constraints().map(|c| format!("{:?}", c.kind).split([' ', '{', '(']).next().unwrap_or_default().to_owned()).collect();
-            if got != want.map(str::to_owned).into_iter().collect::<Vec<_>>() {
+            let mut got: Vec<String> = d.sketch.constraints().map(|c| format!("{:?}", c.kind).split([' ', '{', '(']).next().unwrap_or_default().to_owned()).collect();
+            got.sort();
+            if got != want {
                 wrong.push((case, got));
             }
         }
