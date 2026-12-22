@@ -1672,6 +1672,41 @@ fn a_tangent_arcs_drags_keep_the_line_level_and_its_free_end() {
     }
 }
 
+/// Live dt157-aligned-rect-drag s25: an aligned rectangle's corner next to the one on the Origin dragged: the rectangle
+/// turns, the Origin's other neighbour goes to its foot on the turned side.
+#[test]
+fn a_rectangles_corner_beside_the_origin_turns_it_with_the_other_neighbour_at_its_foot() {
+    let mm = |x: f64, y: f64| v(x, y) * 1e-3;
+    let corners = [(0.0, 0.0), (20.1017, 10.0508), (13.0523, 24.1495), (-7.0494, 14.0987)];
+    let mut sk = Sketch::new();
+    let origin = sk.add_point(mm(0.0, 0.0));
+    sk.add_constraint(ConstraintKind::Fix { entity: origin }).unwrap();
+    let lines: Vec<EntityId> = (0..4).map(|i| sk.add_line(mm(corners[i].0, corners[i].1), mm(corners[(i + 1) % 4].0, corners[(i + 1) % 4].1))).collect();
+    let ends: Vec<_> = lines.iter().map(|l| sk.endpoints(*l).unwrap()).collect();
+    for i in 0..4 {
+        sk.add_constraint(ConstraintKind::Coincident { a: ends[i].1, b: ends[(i + 1) % 4].0 }).unwrap();
+    }
+    for kind in [
+        ConstraintKind::Coincident { a: ends[0].0, b: origin },
+        ConstraintKind::Parallel { a: lines[0], b: lines[2] },
+        ConstraintKind::Parallel { a: lines[1], b: lines[3] },
+        ConstraintKind::Perpendicular { a: lines[0], b: lines[1] },
+    ] {
+        sk.add_constraint(kind).unwrap();
+    }
+    assert!(sk.solve().is_solved());
+    for p in [ends[0].1, ends[1].0] {
+        let mut sk = sk.clone();
+        let handles = [(DragHandle::Point(p), mm(25.0582, 5.0943))];
+        assert!(sk.begin_drag(&handles));
+        assert!(sk.drag(&handles).drag_solved);
+        for (q, w) in [(ends[0].0, (0.0, 0.0)), (ends[0].1, (25.0582, 5.0943)), (ends[1].1, (22.026, 20.0096)), (ends[2].1, (-3.0322, 14.9154))] {
+            let at = sk.point(q).unwrap() * 1e3;
+            assert!((at - v(w.0, w.1)).length() < 1e-3, "{at}, live {w:?}");
+        }
+    }
+}
+
 /// Live hm1219-hooksnap s629: a hook of two uprights, two arcs about one centre and the level line between their ends;
 /// a circle over the Origin and a Point are selected and the outer upright's end is dragged: the outer arc keeps its
 /// radius and far end as when the end is dragged alone, the circle and the Point move along, the inner arc stays.

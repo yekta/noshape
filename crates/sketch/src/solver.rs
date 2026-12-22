@@ -2766,6 +2766,9 @@ impl Sketch {
         if let Some(placed) = self.lives_tangent_arc_drag(p, t) {
             return Some(placed);
         }
+        if let Some(placed) = self.lives_rectangle_turn(p, t) {
+            return Some(placed);
+        }
         // Nothing but `ok` constraints on `ids`, and their points used by `curve` alone.
         let loose = |curve: EntityId, ids: &[EntityId], ok: &dyn Fn(&ConstraintKind) -> bool| {
             !self.constraints().any(|c| !ok(&c.kind) && c.kind.entities().iter().any(|e| ids.contains(e)))
@@ -2818,6 +2821,67 @@ impl Sketch {
             }
         }
         None
+    }
+
+    /// A rectangle of four lines at any angle, a corner held (on the Origin), a corner next to it dragged to `t`: the
+    /// rectangle turns, and the held corner's other neighbour goes to its foot on the turned side, the far corner
+    /// following (live dt157-aligned-rect-drag s25: the width 15.76 mm, turned 15.1 deg, is 15.22).
+    fn lives_rectangle_turn(&self, p: EntityId, t: DVec2) -> Option<Vec<(DragHandle, DVec2)>> {
+        let corner = |p: EntityId| {
+            let mut ids = self.coincident_class(p);
+            ids.push(p);
+            ids
+        };
+        // The two lines ending at a corner, each with its far end.
+        let sides = |at: &[EntityId]| {
+            let mut ends = self.entities().filter_map(|e| match e.geometry {
+                Geometry::Line { start, end } if at.contains(&start) => Some((e.id, end)),
+                Geometry::Line { start, end } if at.contains(&end) => Some((e.id, start)),
+                _ => None,
+            });
+            let two = (ends.next()?, ends.next()?);
+            ends.next().is_none().then_some(two)
+        };
+        let beside = |at: &[EntityId], line: EntityId| sides(at).map(|(x, y)| if x.0 == line { y } else { x });
+        let held = |ids: &[EntityId]| ids.iter().any(|q| self.entity(*q).is_some_and(|e| e.external) || self.constraints().any(|c| c.kind == ConstraintKind::Fix { entity: *q }));
+        let at_p = corner(p);
+        let ((first, q), (second, r)) = sides(&at_p)?;
+        if held(&at_p) {
+            return None;
+        }
+        // The side to the held corner, and round from there.
+        let (side, h, across) = match (held(&corner(q)), held(&corner(r))) {
+            (true, false) => (first, q, second),
+            (false, true) => (second, r, first),
+            _ => return None,
+        };
+        let at_h = corner(h);
+        let (next, d) = beside(&at_h, side)?;
+        let at_d = corner(d);
+        let (last, far) = beside(&at_d, next)?;
+        let at_far = corner(far);
+        if held(&at_d) || held(&at_far) || beside(&at_far, last)?.0 != across {
+            return None;
+        }
+        let lines = [side, across, last, next];
+        let points: Vec<EntityId> = [at_p, at_h, at_d, at_far].concat();
+        // Only the rectangle's own constraints, nothing else on its corners.
+        let own = |k: &ConstraintKind| match *k {
+            ConstraintKind::Coincident { a, b } if points.contains(&a) && points.contains(&b) => true,
+            ConstraintKind::Parallel { a, b } | ConstraintKind::Perpendicular { a, b } if lines.contains(&a) && lines.contains(&b) => true,
+            _ => !k.entities().iter().any(|e| lines.contains(e) || (points.contains(e) && !held(&[*e]))),
+        };
+        let square = self.constraints().filter(|c| matches!(c.kind, ConstraintKind::Parallel { a, b } | ConstraintKind::Perpendicular { a, b } if lines.contains(&a) && lines.contains(&b))).count();
+        let shared = self.entities().any(|e| !lines.contains(&e.id) && e.kind() != EntityKind::Point && !e.external && e.point_refs().iter().any(|q| points.contains(q)));
+        if square != 3 || shared || !self.constraints().all(|c| own(&c.kind)) {
+            return None;
+        }
+        let (h0, d0, p0) = (self.point(h)?, self.point(d)?, self.point(p)?);
+        if (p0 - h0).dot(d0 - h0).abs() > 1e-6 * (p0 - h0).length() * (d0 - h0).length() {
+            return None;
+        }
+        let n = (t - h0).try_normalize()?.perp();
+        Some(vec![(DragHandle::Point(p), t), (DragHandle::Point(d), h0 + n * n.dot(d0 - h0))])
     }
 
     /// [`Self::lives_tangent_arc_drag`] for a point dragged with others that hold neither the line nor its arc (live
