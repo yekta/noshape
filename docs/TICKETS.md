@@ -11,17 +11,18 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   reference row of a configured Part Studio, the dev build panics: "text argument should not contain newlines" (gpui text_system.rs:645). Most likely the row's hover text, which joins the
   configuration's values with "\n" (drawing_extra.rs, `tip.push_str(&format!("\n{k}  {v}"))`, since 8e017a716c, 11-08) and goes to a one-line text; not confirmed by a trace. The check is a debug
   assertion, so released builds don't crash there; how they draw the hover isn't checked. Live's popup has its own lines: "Part 1 In progress", "Size", "Small".
-- [ ] P3 **DRW-SUBMENU-SCORED-AGAINST-NULL (psui)** THE TEST, not the app: 10 takes (drw-view-show-hidden-lines, -show-hide-edges / -parts / -sketches, -hide-auto-centermarks,
+  psui 12-22: cause confirmed by a test (the tooltip's text was measured as one line); fixed, in the land queue: any tooltip may have line breaks, and the row shows live's card.
+- [x] (landed 85500136fe, psui 12-22; qa rescores) P3 **DRW-SUBMENU-SCORED-AGAINST-NULL (psui)** THE TEST, not the app: 10 takes (drw-view-show-hidden-lines, -show-hide-edges / -parts / -sketches, -hide-auto-centermarks,
   -order-send-to-back, -align-vertically, -rotate-horizontal-to, -rotate-vertical-to, drw-asm-view-display-show-all: the hover on a submenu's row).
   These recorders didn't read a drawing's menus: live's list is null with the menu open, at the right-click too, and that step matches. Since 559950fb2b (12-14) run.py's `submenu_as_read`
   gives a take from before 11-29 our submenu as the list, and that is compared with null. Nine of them matched on 12-08, -align-vertically had not run.
-  psui 12-22: fixed, not landed yet; the ten match on the recordings of 44fd6cfae1. qa rescores once it is on main.
+  psui 12-22: on main (85500136fe); the ten match on the recordings of 44fd6cfae1.
 - [ ] P2 **DRW-ORDINATE-MENU-ON-VIEW (psui)** side not settled, probably OURS (drw-ordinate-reset-menu s7, take of 12-10, first counted now): a right-click in the Top view at [40, 0, 10] (px 828, 384)
   opens the ordinate dimension's menu in live (Add to ordinate dimension group, Reset ordinate, …); ours opens the view's and selects the view.
   psui 12-22: looks like OURS; both have the same ordinate dimension at s6, and at that corner live's right-click takes the dimension, ours the view. Cause not found yet.
 - [ ] P3 **DRW-CHOOSER-READ-AS-PANEL (psui)** side not settled, probably THE TEST (drw-chooser-sort and -config-caret s3, takes of 12-10, first counted now): after Insert in the Insert view panel live's state
   is the chooser (kind "feature", its tabs); ours still reads the panel. In the 17 other takes that click Insert, live's state is the panel too, so only these two takes' recorder read the chooser.
-  psui 12-22: THE TEST at s3, fixed, not landed yet. Then -sort stops at s6 (the runner didn't find the Sort button; its mark is added, needs a new replay) and -config-caret at s5 (it hovers
+  psui 12-22: THE TEST at s3, on main (85500136fe). Then -sort stops at s6 (the runner didn't find the Sort button; its mark is on main too, its replay is queued on spark) and -config-caret at s5 (it hovers
   "audit 1990", a Part Studio only live2's own document has: the scenario needs one both sides have).
 - [ ] P3 **DRW-INSERTED-VIEW-SELECTION-KIND (live2)** THE REFERENCE most likely, retake asked (12-22): drw-insert-view-top-1to1 s7 (recorded 11-15) reads the placed view as VIEW; the ten other takes
   that place a first view read EDGE, as ours does (skasm; four of them recorded the day before, on the same Onshape build). It is the only one placing Top at 1:1: VIEW again in the retake = a real rule,
@@ -64,7 +65,7 @@ Each fails alone with the same message on x86 too (vibe2, the land queue's test 
   (930db00f04), so there the test is out of date; Shell and Transform need a live reading or a capture first.
 - [ ] P3 **T2-PARASOLID-LOFT-FACES (core, was dx)** the TEST's expectation, not the export: kernel `export::parasolid_round_trip`: the loft has 6 faces before and after the round trip; the test
   still adds one for a side face split at the square's corner, which our loft now has split itself. Drop the +1 once core confirms the loft's 6 faces are live's.
-- [ ] P3 **T2-BACK-FACE-CULL-5PX (psui)** OURS against ours (culling on and off): scene `back_face_cull::culling_a_closed_solids_back_faces_changes_no_pixel_everywhere`: cylinder, view [0.3, -1.0, 0.8],
+- [x] (landed 8962c5dd12, psui 12-22: the renderer is right, the five are one outline column 1-3 levels apart; the limit counts pixels more than 4 levels apart) P3 **T2-BACK-FACE-CULL-5PX (psui)** OURS against ours (culling on and off): scene `back_face_cull::culling_a_closed_solids_back_faces_changes_no_pixel_everywhere`: cylinder, view [0.3, -1.0, 0.8],
   Perspective, ShadedWithEdges: 5 pixels differ, at most 3 allowed, first at (405, 132); lavapipe on both hosts.
 - Spark's own, no owner: the kernel tests' process was SIGKILLed (all of a run's kernel tests in one process against the 16 GB cap), so 4 of 124 never finished;
   custom_features::knurl_b94_at_30_tpi_on_a_10_mm_rod and knurl_feature_b94_tooth_and_helix_angles stop at the 8192 MB limit; parity_impeller_loft_regenerates_in_time lacks its
