@@ -37,29 +37,24 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (2026-12-22 12:25 UTC; wins over everything below)
+## NOW (2026-12-22 12:31 UTC; wins over everything below)
 - LANDED: 129937dcf8 (image search, chooser's Escape). IN THE QUEUE since 11:57: 2400e91f (ordinate's right-click, revision table's OK, the fillet corner test, run.py).
-- COMMITTED in psui-uf3 on top of it, NOT queued: "a line's click leaves its new end plain ..." = USER-FLOW-4's looks s1-s534, read shot against shot. Mac run
-  `mac2.sh uf4fix` (log /root/psui-scratch/mac-uf4fix.log: all scene sketch_mode tests + 2 new part-studio-ui tests) was still waiting for the slot at 12:20: read it,
-  fix, then the sketch tests of part-studio-ui whole, matrix rows (none written yet), land. What it changes, each with its live steps:
-  1. A drawing tool's click: no snap square, ring, guide or pointer glyph until the pointer moves (`click_rests`, `shown_inference`; s16-s94, s455: EVERY line click).
-  2. Dimension with something picked: the region under the pointer stays dark (s249 s283 s303 s352), another dimension's label too (s376) (`placing_dimension`).
-  3. Enter in a value box: the dimension under the still pointer goes dark, next move lights it (s321, s525; it stayed lit through two drags).
-  4. A dimension to a circle's centre lights the whole circle (s304 s380 s386; `dimension_lit`). Circles only, arcs unmeasured.
-  5. A new fillet's R label stays on the arc's centre when its value is typed (s199 on: 17 px off).
-  6. s470: a slot's width click left its new side lit (also after 2 Escapes): the new test has a slot case; NOT fixed on purpose yet, see what the test says.
-- USER-FLOW-4 differences left: s513 the Sketch row hovered lights the arc / circle CENTRE points in ours (slot copies, the 40,4 circle), not in live.
-  s486-s489 a selected ARC's glyph row is drawn in ours (Show constraints off), not in live; s479-s488 the row's place (asked: GLYPH-ROW-LINE, 12:17).
+- COMMITTED in psui-uf3 on top of it (80d5c61452, a6f7c66e00), to land once its tests pass: USER-FLOW-4's looks s1-s534 with their matrix rows. Tests on spark:
+  uf4fix3-spark.sh (~/tmp/psui/uf4fix3.log: scene, hover and key tests, FIRST-DONE; uf4fix3-sk.log: the whole sketch group, SK-DONE). Drawing-ui whole: 244 pass.
+  Then: `/root/psui-scratch/land-eh2.sh`.
+  1. Clicks (`ClickRest`): a Line's FIRST click keeps its snap and the lit Origin (s13 s49 s65); a click that ends a segment and the Tangent arc's clicks leave the
+     end plain until the pointer moves (s37 s40 s53 s69 s94 s455). A spline's clicks keep theirs (s6-spline-esc). Other tools: no evidence, unchanged.
+  2. Dimension with something picked: the region and another dimension's label stay dark (`placing_dimension`). 3. Enter in a value box: dark until the next move.
+  4. A dimension to a circle's centre lights the circle (arcs unmeasured). 5. A new fillet's R label goes with the centre. 6. A sketch's row lights curves, no points (s513).
+  7. Reset ordinate on a value's own line and corner. 8. A selected reference row under its open menu keeps #B0DCF4.
+- USER-FLOW-4 left: s486-s489 a selected ARC's glyph row is drawn in ours (Show constraints off), not in live; s479-s488 the row's place (asked: GLYPH-ROW-LINE, 12:17).
   To skasm (12:19): the upright drawn black at a singular position (s267), the linear pattern's spacing line and count leader (s492-s525).
   NOT differences: the pair's preview while hovering the second pick (s246 s300 s349: the runner's single jump; live B373 has it), the blue / black antialiasing.
-  Scripts: uf4loose.py <lo> <hi> (run two halves at once; RP=rp10 for s9-s239, rp11 from s240), uf4crop.py, uf4ds.py; many live `wait` / `shot` pngs are an older take's.
-- drw-ordinate-reset-menu 7/12 (ord-px): live's menu on the third ordinate's corner has "Reset ordinate" (8 rows), ours only on a value's text (`ordinate_entries`,
-  drawing_jog.rs). Evidence: the zero ordinate's line has none (drw-ordinate-add-to-group s6), another value's line has it. FIX NEXT, then close DRW-ORDINATE-MENU-ON-VIEW.
-- ord-px's other four match (chooser-sort 21/21, ref-change-config 6/6, asm-group 5/5, insert-image 5/5): told qa 12:19. STILL TO DO: close SKETCH-INSERT-IMAGE-DIALOG;
-  row 126's red name from ordpx/asm-group-two-instances/shots; the row fill of drw-sheet-ref-change-config against live/uip shots -2..-5.
-- Matrix rows left (rows.py): 126 (above); 130, 720, 1131, 1500, 1194 and 1169 (the one ≠) wait for live2 (MATRIX-OPEN-ROWS, HOVER-AFTER-UNDO).
-- ON SPARK (don't start twice): oldtix.wait (354 takes of my old tickets, oldtix/<take>.txt; tix.py maps takes to tickets): close what matches. Replay the two revision
-  takes (drw-revision-table-bottom-to-top-ok, -hide-callouts-ok) on an app with 2400e91f.
+  Scripts: uf4col.py, uf4loose.py <lo> <hi> (two halves at once; RP=rp10 for s9-s239, rp11 from s240), uf4crop.py; many live `wait` / `shot` pngs are an older take's.
+- NEXT, on an app with these fixes: replay drw-ordinate-reset-menu (closes DRW-ORDINATE-MENU-ON-VIEW), drw-revision-table-bottom-to-top-ok, -hide-callouts-ok
+  (DRW-REVISION-TABLE-TOOL), userflow4 t1 looks. qa replays seven takes on 3fa713d494 on vibe2 (chooser-sort, ref-change-config, asm-group ...).
+- Matrix rows left (rows.py): 130, 720, 1131, 1500, 1194 and 1169 (the one ≠) wait for live2 (MATRIX-OPEN-ROWS, HOVER-AFTER-UNDO).
+- ON SPARK (don't start twice): oldtix.wait (354 takes of my old tickets, oldtix/<take>.txt; tix.py maps takes to tickets): close what matches.
 
 ## BEFORE (2026-12-22 10:39 UTC)
 - LANDED: hover commits 3c3f02fae6, ab30c88eaa; a4ed3bba30; third land d7aa2bd309 (09:56). psui's part of the 17:00 cut is done.
