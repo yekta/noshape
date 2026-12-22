@@ -1240,6 +1240,26 @@ fn a_loops_new_offset_distance_scales_nothing() {
             assert!((sk.point(q).unwrap() - mm(at.0, at.1)).length() < 1e-6, "{:?}, live {at:?}", sk.point(q));
         }
     }
+    // s198: the slanted side's upper corner filleted R5, then R2: the side goes along whole with the arc's end on it, its
+    // direction kept, and the line hanging on it too; the top stays.
+    let res = sk.fillet_corner(p[2], 0.005).unwrap();
+    let round = res.created.iter().copied().find(|e| sk.kind(*e) == Some(EntityKind::Arc)).unwrap();
+    assert!(sk.solve().is_solved());
+    let dim = sk.constraints().find(|c| matches!(c.kind, ConstraintKind::Radius { curve, .. } if curve == round)).unwrap().id;
+    sk.set_dimension_value(dim, 0.002).unwrap();
+    sk.scale_for_edit(dim);
+    assert!(sk.solve_with(&sk.dimension_edit_options(dim)).is_solved());
+    let ends = |l: EntityId| {
+        let c = sk.curve(l).unwrap();
+        [c.start_point(), c.end_point()]
+    };
+    let outer = r.created.iter().filter_map(|e| sk.point(*e)).fold(DVec2::splat(f64::NEG_INFINITY), DVec2::max);
+    assert!((outer.x - 63.9748e-3).abs() < 1e-6, "the copy's bottom right corner {outer:?}");
+    for (l, live) in [(bottom, [(0.0, 0.0), (59.1504, 0.0)]), (slant, [(59.1504, 0.0), (53.7576, 10.9354)]), (up.0, [(29.5752, 0.0), (29.5752, 12.0508)]), (to_slant.0, [(42.4693, 10.6949), (53.8762, 10.6949)])] {
+        for (q, at) in ends(l).into_iter().zip(live) {
+            assert!((q - mm(at.0, at.1)).length() < 1e-6, "{:?}, live {live:?}", ends(l).map(|q| q * 1e3));
+        }
+    }
 }
 
 /// A loop of lines through `points` (mm), the first on the Origin if it's there, offset 5 mm with side `first` picked first

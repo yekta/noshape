@@ -198,30 +198,41 @@ impl Sketch {
     /// held: each goes along whole, square to itself where that follows, else along itself (live2 hm1221-userflow4 s178: a
     /// level line on a slanted side straight up with it, one on an upright side sideways).
     fn hanging_moves(&self, moved: &[(EntityId, Side, Side)]) -> Vec<(EntityId, DVec2)> {
-        let ties = |p: EntityId| self.constraints().filter(move |k| k.driving && k.kind.entities().contains(&p));
         let mut moves = Vec::new();
-        for l in self.entities().filter(|e| e.kind() == EntityKind::Line && !e.external && !moved.iter().any(|m| m.0 == e.id)) {
-            let Some((s, e)) = self.endpoints(l.id) else { continue };
-            let Some((a, b)) = self.line_pts(l.id) else { continue };
-            let Some(u) = (b - a).try_normalize() else { continue };
-            let lone = |p: EntityId| ties(p).next().is_none() && self.entities().filter(|x| x.point_refs().contains(&p)).count() == 1;
-            let by = [(s, e), (e, s)].into_iter().find_map(|(end, free)| {
-                let mut on = ties(end);
-                let (Some(tie), None) = (on.next(), on.next()) else { return None };
-                let ConstraintKind::Coincident { a, b } = tie.kind else { return None };
-                let side = if a == end { b } else { a };
-                let (_, Side::Line { n, at }, Side::Line { n: after, at: to }) = *moved.iter().find(|m| m.0 == side)? else { return None };
-                if !lone(free) || n.distance(after) > LEVEL || !crate::inference::direction_held(self, l.id) {
-                    return None;
-                }
-                let along = if u.perp().dot(n).abs() > LEVEL { u.perp() } else { u };
-                Some(along * ((to - at) / along.dot(n)))
-            });
-            if let Some(by) = by.filter(|v| v.length() > 0.0) {
+        for (side, [s, e]) in self.hanging_on(&moved.iter().map(|m| m.0).collect::<Vec<_>>()) {
+            let Some((_, Side::Line { n, at }, Side::Line { n: after, at: to })) = moved.iter().find(|m| m.0 == side).copied() else { continue };
+            let Some(u) = self.point(s).zip(self.point(e)).and_then(|(a, b)| (b - a).try_normalize()) else { continue };
+            if n.distance(after) > LEVEL {
+                continue;
+            }
+            let along = if u.perp().dot(n).abs() > LEVEL { u.perp() } else { u };
+            let by = along * ((to - at) / along.dot(n));
+            if by.length() > 0.0 {
                 moves.extend([(s, by), (e, by)]);
             }
         }
         moves
+    }
+
+    /// The lines hanging on `sides`: one end on the side, the other free, their direction held; each side with its line's
+    /// two ends.
+    pub(crate) fn hanging_on(&self, sides: &[EntityId]) -> Vec<(EntityId, [EntityId; 2])> {
+        let ties = |p: EntityId| self.constraints().filter(move |k| k.driving && k.kind.entities().contains(&p));
+        let lone = |p: EntityId| ties(p).next().is_none() && self.entities().filter(|x| x.point_refs().contains(&p)).count() == 1;
+        self.entities()
+            .filter(|e| e.kind() == EntityKind::Line && !e.external && !sides.contains(&e.id))
+            .filter_map(|l| {
+                let (s, e) = self.endpoints(l.id)?;
+                let side = [(s, e), (e, s)].into_iter().find_map(|(end, free)| {
+                    let mut on = ties(end);
+                    let (Some(tie), None) = (on.next(), on.next()) else { return None };
+                    let ConstraintKind::Coincident { a, b } = tie.kind else { return None };
+                    let side = if a == end { b } else { a };
+                    (sides.contains(&side) && lone(free)).then_some(side)
+                })?;
+                crate::inference::direction_held(self, l.id).then_some((side, [s, e]))
+            })
+            .collect()
     }
 
     /// Whether a point sits on a point outside the sketch (the Origin).

@@ -1726,7 +1726,7 @@ impl Sketch {
     /// skdim18-arc-and-circle-kinds: an arc's radius 9.913 -> 12 scales it and a circle beside it ×1.2105 about the
     /// origin), but not a fillet's (live SK5: its new radius moves the tangent edges, the rectangle keeps its size).
     /// Only when the sketch has no other dimension and at most one Fixed point (then the pivot); returns whether it scaled (the solve after then
-    /// finds everything held), or placed an offset loop on its new distance.
+    /// finds everything held), or placed an offset loop on its new distance or a fillet's slanted side on its new radius.
     pub fn scale_for_edit(&mut self, cid: ConstraintId) -> bool {
         let Some(c) = self.constraint(cid).filter(|c| c.driving).cloned() else { return false };
         let value = match c.kind {
@@ -1743,7 +1743,7 @@ impl Sketch {
                 };
                 let centre_held = centre.is_some_and(|m| self.constraints().any(|t| t.driving && matches!(t.kind, ConstraintKind::Coincident { a, b } if a == m || b == m)));
                 if !centre_held && self.constraints().any(|t| t.driving && matches!(t.kind, ConstraintKind::Tangent { a, b } if a == curve || b == curve)) {
-                    return false;
+                    return self.place_fillet_leg(cid);
                 }
                 value
             }
