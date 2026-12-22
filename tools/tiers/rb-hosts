@@ -1,18 +1,18 @@
 # rb.sh's build host per worktree: the first line whose bash glob matches the worktree's directory name wins.
-# Hosts (lead 12-09; vibex8 gone): vibe2 (16 cores, 30 GB: the land queue, plus bool's builds and gates, x86 like CI),
-# vibex9 (8 cores, 29 GB: watcher, qa and any worktree not listed), the user's Macs (one 6-job slot each, half the Mac;
-# user 12-19: route agents there): ymini (psui), ymini2 (skasm, core). A Mac slot queue 2+ deep: NOSHAPE_RB_HOST=vibex9.
-# Private docs never go to a Mac. Heavy one-off probes: NOSHAPE_RB_HOST=<the idlest host>.
+# Hosts (lead 12-22): vibe2 (16 cores, 30 GB: the land queue, bool's builds and gates, x86 like CI, anything not listed),
+# the user's Macs (one 6-job slot each, half the Mac): ymini (psui), ymini2 (skasm, core). A Mac slot queue 2+ deep:
+# NOSHAPE_RB_HOST=<the other Mac>. spark (aarch64 Linux) joins once the lead says it's ready.
+# Private docs never go to a Mac or spark. Heavy one-off probes: NOSHAPE_RB_HOST=<the idlest host>.
 bool2*    vibe2
 bool*     vibe2
 core*     ymini2
-qa*       vibex9
-blend*    vibex9
-dev*      vibex9
+qa*       vibe2
+blend*    vibe2
+dev*      vibe2
 psui*     ymini
 skasm*    ymini2
 dx*       vibe2
-studios*  vibex9
-cliapp*   vibex9
-appicon*  vibex9
-*         vibex9
+studios*  vibe2
+cliapp*   vibe2
+appicon*  vibe2
+*         vibe2

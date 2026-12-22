@@ -533,9 +533,19 @@ A full ui-parity run is 10,496 takes, 63-100 h of vibe2's only slot. That would 
 - The takes that never ran follow at low priority, one part (at most 90 min) at a time, only when nobody else waits for the slot. Then the rest rolls the same way, oldest result first. Each take's last result and its green are kept.
 - A new score sample about once a week (same list, so changes are real), and the drawing takes whenever drawing export is scored.
 
-## Mac build folders: a cap per Mac, no age rules (user, 12-22)
+## Mac build folders: a cap per Mac, and idle for 24 h goes (user, 12-22)
 User: "ymini2 should be 150 max, ymini should be 300 max … It can keep it for however long it wants, it's based on cap, not based on days."
-- `~/noshape-host` holds at most 150 GB on ymini2 and 300 GB on ymini. Nothing is deleted for its age.
+User, about 02:10 the same night: "Actually 1 day idle gets deleted rule was fine too."
+- `~/noshape-host` holds at most 150 GB on ymini2 and 300 GB on ymini. Whatever nobody used for 24 h is deleted, whatever the size.
 - Over the cap, the least recently used goes first: incremental sessions, target dirs, whole agent copies, tmp entries. Never what a running or waiting job uses, never `occt/`, `opennurbs/`, `src/`, `build/`, `parity/`, `*-keep/` (these count towards the cap, so agents clear their own).
-- It replaces the earlier 120 GB cap and the 6-48 h age rules on the Macs. The lead's mac-guard unit checks every 15 min.
+- It replaces the earlier 120 GB cap, the 6-12 h rules and the clearing of `*-keep/` after 2 days. The lead's mac-guard unit checks every 15 min.
 - Unchanged: an agent removes its own copies when its work lands or is dropped (12-21 above). Reuse one worktree name per Mac, so the kept build files are used again.
+
+## spark, a new build host (user, 12-22): NOT IN USE until the lead says so
+User: "it should utilize it as much as possible. Just like other machines." `ssh spark`, user noshape, aarch64 Ubuntu, 10 cores, 16 GB RAM.
+- It's the user's PRODUCTION machine. Only the `noshape` login; never the user's own account, sudo, the `sc-*` services or system settings. A guard kills our jobs when free RAM is low and holds new ones (`/run/noshape-hold`): rerun them, never work around it.
+- For: cargo check, clippy, crate tests, full suites, the nightly T2, Boolean gates, ui-parity replays once drawing is checked there. One heavy job at a time (`~/bin/slot`), one cargo build at a time (the cargo wrapper).
+- Not for: x86 release builds and their final checks, private docs, a before/after comparison with one side on another host, speed numbers compared with other machines.
+- C and C++ (OCCT, OpenNURBS, our kernel) build with `-ffp-contract=off`, as on the Macs and in CI: gcc on aarch64 fuses multiply-adds by default.
+- Its home is cleaned like the Macs': idle 24 h, cap 480 GB.
+- rb.sh's default host and fallback is vibe2 (vibex9 is gone).

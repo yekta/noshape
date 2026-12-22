@@ -12,7 +12,7 @@
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel)"
 name=$(basename "$PWD"); dir="agents/$name"
-# The host: NOSHAPE_RB_HOST, else this worktree's line in tools/tiers/rb-hosts, else vibex9 (also when that one is down; vibex7 gone 12-06).
+# The host: NOSHAPE_RB_HOST, else this worktree's line in tools/tiers/rb-hosts, else vibe2 (also when that one is down).
 host=${NOSHAPE_RB_HOST:-}
 if [ -z "$host" ]; then
   while read -r pat h; do
@@ -21,8 +21,8 @@ if [ -z "$host" ]; then
     case "$name" in $pat) host=$h; break;; esac
   done < tools/tiers/rb-hosts 2>/dev/null
 fi
-host=${host:-vibex9}
-[ "$host" != vibex9 ] && ! ssh -o BatchMode=yes -o ConnectTimeout=5 "$host" true 2>/dev/null && { echo "== rb: $host unreachable, using vibex9" >&2; host=vibex9; }
+host=${host:-vibe2}
+[ "$host" != vibe2 ] && ! ssh -o BatchMode=yes -o ConnectTimeout=5 "$host" true 2>/dev/null && { echo "== rb: $host unreachable, using vibe2" >&2; host=vibe2; }
 # On the user's Mac everything of ours lives in ~/noshape-host (no links in its home folder).
 env=noshape-env.sh; case "$host" in ymini|ymini2|mac) true;; *) false;; esac && { dir="noshape-host/$dir"; env=noshape-host/env.sh; }
 get=()
@@ -40,6 +40,7 @@ cmd=$(printf '%q ' "$@")
 # The remote run stops when this ssh does (-tt gives it a terminal, so a killed rb.sh kills the build there too).
 # On the user's Mac our runs take the lowest priority: the user's own apps (and Noshape itself) stay responsive.
 nl=5; case "$host" in ymini|ymini2|mac) true;; *) false;; esac && nl=19
+[ "$host" = spark ] && nl=15
 ssh -q -tt -o BatchMode=yes "$host" ". ~/$env; export CARGO_TARGET_DIR=~/$dir/target; \
   [ -n \"\${NOSHAPE_CONFIG_DIR:-}\" ] || export NOSHAPE_CONFIG_DIR=\$(mktemp -d -t noshape-config-XXXXXX); \
   cd ~/$dir/src && nice -n $nl $cmd" 2>&1 | tr -d '\r'
