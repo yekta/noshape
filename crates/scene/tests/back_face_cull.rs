@@ -118,7 +118,7 @@ fn compare(views: &[[f64; 3]], size: (u32, u32)) {
                     }
                     // With edges and in hidden line: at most a few outline pixels change (a kept back face beside the
                     // backface band, where a silhouette line covered it before they drew only lit: LOOK-OUTLINE-WEIGHT).
-                    assert!(differ.len() <= 3, "{name}, view {v:?}, {projection:?}, {mode:?}: {} pixels differ, first at {first:?}", differ.len());
+                    assert!(differ.len() <= 3, "{name}, view {v:?}, {projection:?}, {mode:?}: {} pixels differ, ((x, y), levels): {:?}", differ.len(), differ.iter().take(12).map(|&(i, d)| (at(i), d)).collect::<Vec<_>>());
                     let outline: Vec<usize> = differ.iter().map(|d| d.0).collect();
                     // Ambient occlusion reads the depth those bled-through back faces wrote (a few samples by a thin
                     // wall's far edge): without them it shades by at most 2 levels of 255 otherwise there (Metal: one
