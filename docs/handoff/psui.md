@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-22 10:39 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-22 12:00 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -37,7 +37,27 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (2026-12-22 10:39 UTC; wins over everything below)
+## NOW (2026-12-22 12:00 UTC; wins over everything below)
+- LANDED since 10:39: 2e37c996a2 (Escape-keeps-lit test).
+- IN THE LAND QUEUE: dda4eb0d (being checked since 11:33) and 2400e91f (11:57, 4 commits, holds it too): the ordinate's right-click menu over the view's edges
+  (live2 extoveredge; drawing-ui 244, scene 598, ops 601 on the Mac and spark), OK in a revision table's properties clears the selection (244), its lists named for the
+  runner, run.py allows the Material dialog's Variable tab against takes before 12-12, the fillet corner's reach test, 7 tickets closed.
+- FAILED 871017d8 (11:33): only the new test a_fillets_corner_lights_from_lives_reach: a point on the 8 px pick square's edge with the corner on a half pixel, rounded
+  the other way there. Ours lights to 7.5 px, not at 8.5, on Mac and spark. Test points moved clear of the edge; passes on both; in 2400e91f.
+- NEXT 1: USER-FLOW-4 looks s249-s534: all valid (skasm 10:41, lead 11:59: both takes 534/534). My shots of t1, 534/534 on a fixed copy of skasm's app, lavapipe:
+  /root/psui-scratch/rp11 (240-534 fetched). `RP=rp11 python3 uf4rng.py 534 249` = each hover's change against the last shot (output uf4rng.txt); first pass: 37
+  hovers, 12 flagged, NONE judged yet. Its before-shot differs between the sides, so compare the same step directly, shot against shot (live + (242, 90) px = ours; uf4cmp.py,
+  uf4canvas.py). Flagged: 266 283 300 303 349 352 376 379 479 (nothing changes in ours) 520, and 482 / 488 for the glyph boxes (live eaedf0, ours ffffff).
+  Clicks, keys and drags after s248 (~120 shots) are not looked at.
+- NEXT 2, matrix rows left (`python3 /root/psui-scratch/rows.py`): 126 (new Group's red name: ord-px's asm-group-two-instances); 130, 720, 1131, 1500, 1194 and
+  1169 (the one ≠, S5's band in Normal view) wait for live2 (MATRIX-OPEN-ROWS, HOVER-AFTER-UNDO). 1193 done. The "–" rows are notes.
+- ON SPARK, waiting for the slot (don't start twice): ord-px.wait (my head 6cd1e94265 in psui-spark: drw-ordinate-reset-menu, drw-chooser-sort, drw-sheet-ref-change-config,
+  asm-group-two-instances, sketch-tool-insert-image; shots ordpx/), then oldtix.wait (354 takes of my old open tickets, 3 apps, one line each in oldtix/<take>.txt;
+  /root/psui-scratch/tix.py maps takes to tickets): close what matches. No revision fix in that app: replay drw-revision-table-bottom-to-top-ok and -hide-callouts-ok later.
+- After dda4eb0d is on main and drw-chooser-sort matches: tell qa to rescore it (DRW-CHOOSER-SORT-ESCAPE).
+- tk-px read (11:32): 14 of 16 takes right, 2 revision takes fixed as above.
+
+## BEFORE (2026-12-22 10:39 UTC)
 - LANDED: hover commits 3c3f02fae6, ab30c88eaa; a4ed3bba30; third land d7aa2bd309 (09:56). psui's part of the 17:00 cut is done.
 - IN THE LAND QUEUE: 0c734b78 (Escape-keeps-lit test) and dda4eb0d (10:37, holds it too): Insert image's library search lists matches; Escape closes Insert view's chooser from its
   search box; Sort's order in use highlighted; a right-clicked reference row stays filled; Measure's two-circle row. drawing-ui 243 and part-studio-ui 70 (measure, sketchtools, select_item) passed on the Mac.
