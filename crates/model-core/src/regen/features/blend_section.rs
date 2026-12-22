@@ -10219,6 +10219,51 @@ mod tests {
         assert!(made.max_edge_tolerance() < scale * 2e-5, "{}", made.max_edge_tolerance());
     }
 
+    /// A round over a flat wall and a curved one that meet tangent along a seam leaning away from the edge
+    /// (c2-surf-workshop-britatap's Fillet 1, its two mirrored bridge patches): at the edges' vertex the ball's foot on the
+    /// flat wall falls past the seam, where the curved one has turned away, so the ball touches that one there.
+    #[test]
+    fn a_round_past_a_leaning_seam_touches_the_wall_beside() {
+        let p = |x: f64, y: f64| DVec3::new(x, y, 0.0);
+        // (The top: straight along y = 0, then an R12 turn into the block.)
+        let turn = |a: f64| p(12.0 * a.sin(), 12.0 - 12.0 * a.cos());
+        let end = turn(std::f64::consts::FRAC_PI_3);
+        let segs = [
+            k::make_line(p(-30.0, 0.0), p(0.0, 0.0)).unwrap(),
+            k::make_arc_3pts(p(0.0, 0.0), turn(std::f64::consts::FRAC_PI_6), end).unwrap(),
+            k::make_line(end, p(end.x, 30.0)).unwrap(),
+            k::make_line(p(end.x, 30.0), p(-30.0, 30.0)).unwrap(),
+            k::make_line(p(-30.0, 30.0), p(-30.0, 0.0)).unwrap(),
+        ];
+        let body = k::extrude(&k::make_face_from_wire(&k::make_wire(&segs).unwrap(), true).unwrap(), DVec3::new(-20.0, 0.0, -20.0)).unwrap().shape;
+        let at: Vec<usize> = (0..body.count(ShapeType::Edge))
+            .filter(|&i| {
+                body.sub_shape(ShapeType::Edge, i).unwrap().edge_info().is_ok_and(|f| {
+                    let on_rim = |v: DVec3| v.z.abs() < 1e-9 && v.y < end.y + 1e-9;
+                    on_rim(f.start) && on_rim(f.end)
+                })
+            })
+            .collect();
+        assert_eq!(at.len(), 2);
+        let (chain, faces) = (chain_ordered(&body, &at, true).unwrap(), body.faces());
+        let scale = body.bounding_box(false).unwrap().diagonal();
+        let (tools, ..) = ball_tools(&body, &chain, &body.edge_faces().unwrap(), &faces, ([2.0; 2], Section::Circular, false, false), scale, None).unwrap();
+        let rims: Vec<Shape> = chain.iter().map(|c| c.shape.clone()).collect();
+        let made = k::blend_direct(&body, &tools, &rims).unwrap().shape;
+        assert!(made.is_valid());
+        // The ball at the vertex: 2 under the top and 2 off the curved wall, square to the edge.
+        let curved = faces.iter().find(|f| !matches!(f.face_surface(), Ok(k::Surface::Plane(_)))).unwrap();
+        let off = |c: DVec3, s: &Shape| k::distance(s, &k::make_vertex(c).unwrap()).unwrap().distance;
+        let (mut near, mut far) = (1.0, 4.0);
+        for _ in 0..50 {
+            let y = 0.5 * (near + far);
+            if off(DVec3::new(0.0, y, -2.0), curved) < 2.0 { near = y } else { far = y }
+        }
+        assert!(near > 2.1, "{near}: the curved wall has turned away");
+        let gap = off(DVec3::new(0.0, near, -2.0), &made);
+        assert!((gap - 2.0).abs() < 2e-3, "{gap}");
+    }
+
     /// Two walls' outlines picked whole (asm-scissor-lift's Fillet 13): the second outline's edges listed from a corner
     /// in its middle still run as one piece from its free end, each edge in its own direction.
     #[test]
