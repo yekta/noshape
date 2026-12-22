@@ -451,6 +451,20 @@ fn rows() -> Vec<Row> {
             gpui_kit::VisualTestContext::from_window(window, cx).simulate_input("st");
             draw(cx, window);
             let listed = [bounds(cx, "sel-image-results-3").is_some(), bounds(cx, "sel-image-results-4").is_some()];
+            // (Live2 hm1222-libsearch: 200 px high right under the box; Down moves the active row, Escape closes the list.)
+            let list = bounds(cx, "sel-image-results").ok_or("no list")?;
+            let under = f32::from(list.top() - bounds(cx, "sel-lib-image-search").ok_or("no box")?.bottom());
+            let first = bounds(cx, "sel-image-results-active-0").is_some();
+            keys(cx, window, &["down"]);
+            draw(cx, window);
+            let second = bounds(cx, "sel-image-results-active-1").is_some();
+            keys(cx, window, &["escape"]);
+            draw(cx, window);
+            let escaped = (bounds(cx, "sel-image-results").is_none(), bounds(cx, "sel-lib-image-search").is_some());
+            expect((f32::from(list.size.height), under, first, second, escaped), (200., -1., true, true, (true, true)), "the list's height, its gap to the box, its active rows, Escape")?;
+            gpui_kit::VisualTestContext::from_window(window, cx).simulate_input("a");
+            keys(cx, window, &["backspace"]);
+            draw(cx, window);
             press(cx, "sel-image-results-1")?;
             let closed = bounds(cx, "sel-image-results-0").is_none();
             press(cx, "sel-lib-image-done")?;

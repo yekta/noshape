@@ -192,6 +192,8 @@ pub struct SelectItemPanel {
     lib_image_search: Option<(Entity<InputState>, Subscription)>,
     /// Its list was closed by a pick, until the text changes; the Onshape images' pictures, made at the first search.
     lib_image_search_closed: bool,
+    /// The active row of the open library search (images' or forms'): the first as one types, Down and Up move it.
+    lib_hit: usize,
     lib_image_pictures: Option<HashMap<&'static str, Arc<RenderImage>>>,
     frame_previews: HashMap<(String, u32), Arc<gpui_kit::Image>>,
     /// The user's frame profiles library (live 2530: Library ▾ "‹name› frame profiles" first), whether it is the one
@@ -457,6 +459,7 @@ impl SelectItemPanel {
             frame_search: None,
             lib_image_search: None,
             lib_image_search_closed: false,
+            lib_hit: 0,
             lib_image_pictures: None,
             frame_previews: HashMap::new(),
             frames_lib,
@@ -1459,12 +1462,13 @@ impl SelectItemPanel {
                 let s = cx.new(|cx| InputState::new(window, cx));
                 let sub = cx.subscribe_in(&s, window, |this: &mut Self, st, ev: &InputEvent, _, cx| match ev {
                     InputEvent::PressEnter { .. } => {
-                        if let Some(hit) = this.image_hits(&st.read(cx).value()).into_iter().next() {
+                        if let Some(hit) = this.image_hits(&st.read(cx).value()).into_iter().nth(this.lib_hit) {
                             this.jump_image(hit, cx);
                         }
                     }
                     InputEvent::Change => {
                         this.lib_image_search_closed = false;
+                        this.lib_hit = 0;
                         this.load_library_pictures(cx);
                         cx.notify();
                     }
@@ -1478,8 +1482,9 @@ impl SelectItemPanel {
         let query = search.read(cx).value().to_string();
         let hits = if self.lib_image_search_closed { Vec::new() } else { self.image_hits(&query) };
         let rows = hits.iter().map(|h| LibraryRow { name: h.name.clone(), root: h.root.clone(), crumbs: h.crumbs.clone(), thumb: self.hit_picture(&h.at), icon: "image" }).collect();
-        let results = library_results("sel-image-results", &query, rows, cx, move |this, i, cx| this.jump_image(hits[i].clone(), cx));
-        let search_box = h_flex().h(px(42.)).flex_none().px(px(6.)).pt(px(4.)).pb(px(8.)).child(
+        let count = hits.len();
+        let results = library_results("sel-image-results", &query, rows, (self.lib_hit, 33., 200.), cx, move |this, i, cx| this.jump_image(hits[i].clone(), cx));
+        let search_box = self.library_keys(h_flex(), count, |this| this.lib_image_search_closed = true, cx).h(px(42.)).flex_none().px(px(6.)).pt(px(4.)).pb(px(8.)).child(
             div()
                 .debug_selector(|| "sel-lib-image-search".into())
                 .flex_1()
@@ -1540,6 +1545,33 @@ impl SelectItemPanel {
                 None => cx.emit(SelectItemEvent::LibraryImage(chosen)),
             }));
         v_flex().flex_1().min_h_0().relative().child(col).child(h_flex().flex_none().justify_center().p(px(8.)).child(done)).children(results).into_any_element()
+    }
+
+    /// The keys of a library's search box while its list of `count` matches is open: Down and Up move the active row,
+    /// Escape closes the list and leaves the text (live2 hm1222-libsearch).
+    fn library_keys(&self, field: Div, count: usize, close: fn(&mut Self), cx: &mut Context<Self>) -> Div {
+        use gpui_kit::component::input::{Escape, MoveDown, MoveUp};
+        if count == 0 {
+            return field;
+        }
+        let shut = move |this: &mut Self, cx: &mut Context<Self>| {
+            close(this);
+            cx.stop_propagation();
+            cx.notify();
+        };
+        field
+            .capture_action(cx.listener(move |this, _: &Escape, _, cx| shut(this, cx)))
+            .capture_action(cx.listener(move |this, _: &crate::actions::Cancel, _, cx| shut(this, cx)))
+            .capture_action(cx.listener(move |this, _: &MoveDown, _, cx| {
+                this.lib_hit = (this.lib_hit + 1).min(count - 1);
+                cx.stop_propagation();
+                cx.notify();
+            }))
+            .capture_action(cx.listener(|this, _: &MoveUp, _, cx| {
+                this.lib_hit = this.lib_hit.saturating_sub(1);
+                cx.stop_propagation();
+                cx.notify();
+            }))
     }
 
     /// The library images whose name, Type or library holds `query` (case aside), the name's matches first, then by name.
@@ -1626,12 +1658,13 @@ impl SelectItemPanel {
                 let sub = cx.subscribe_in(&s, window, |this: &mut Self, st, ev: &InputEvent, _, cx| match ev {
                     // Enter takes the first match (as Frame's library, live D134).
                     InputEvent::PressEnter { .. } => {
-                        if let Some(hit) = this.form_hits(&st.read(cx).value()).into_iter().next() {
+                        if let Some(hit) = this.form_hits(&st.read(cx).value()).into_iter().nth(this.lib_hit) {
                             this.jump_form(hit, cx);
                         }
                     }
                     InputEvent::Change => {
                         this.form_search_closed = false;
+                        this.lib_hit = 0;
                         cx.notify();
                     }
                     _ => {}
@@ -1641,7 +1674,11 @@ impl SelectItemPanel {
             }
         };
         let query = search.read(cx).value().to_string();
-        let search_box = h_flex().h(px(38.)).flex_none().px(px(6.)).pt(px(4.)).child(
+        // The matches over the levels (live 2512): 55 px rows, a 70 × 40 picture, the name with the match in bold, the
+        // library's root folder and the document's crumbs grey and italic under it (the crumbs cut from the left); the
+        // first row active.
+        let hits = if self.form_search_closed { Vec::new() } else { self.form_hits(&query) };
+        let search_box = self.library_keys(h_flex(), hits.len(), |this| this.form_search_closed = true, cx).h(px(38.)).flex_none().px(px(6.)).pt(px(4.)).child(
             div()
                 .flex_1()
                 .relative()
@@ -1651,12 +1688,8 @@ impl SelectItemPanel {
                 .border_color(gpui_kit::rgb(0xcccccc))
                 .child(crate::ui::input_with_placeholder(&search, "Search by name, folder, or configuration", cx).appearance(false).cleanable(true).text_size(px(12.)).h(px(28.)).pl(px(5.))),
         );
-        // The matches over the levels (live 2512): 55 px rows, a 70 × 40 picture, the name with the match in bold, the
-        // library's root folder and the document's crumbs grey and italic under it (the crumbs cut from the left); the
-        // first row active.
-        let hits = if self.form_search_closed { Vec::new() } else { self.form_hits(&query) };
         let rows = hits.iter().map(|h| LibraryRow { name: h.name.clone(), root: h.root.clone(), crumbs: h.crumbs.clone(), thumb: self.thumbs.get(&h.key).cloned(), icon: "form" }).collect();
-        let results = library_results("sel-form-results", &query, rows, cx, move |this, i, cx| this.jump_form(hits[i].clone(), cx));
+        let results = library_results("sel-form-results", &query, rows, (self.lib_hit, 33., 330.), cx, move |this, i, cx| this.jump_form(hits[i].clone(), cx));
         let levels = self.render_forms_levels(window, cx);
         v_flex().flex_1().min_h_0().relative().child(search_box).child(levels).children(results).into_any_element()
     }
@@ -2337,13 +2370,15 @@ struct LibraryRow {
     icon: &'static str,
 }
 
-/// The matches of a library's search box, over what is under it; `pick` gets the clicked one's place.
-fn library_results(id: &'static str, query: &str, rows: Vec<LibraryRow>, cx: &mut Context<SelectItemPanel>, pick: impl Fn(&mut SelectItemPanel, usize, &mut Context<SelectItemPanel>) + 'static) -> Option<gpui_kit::Stateful<gpui_kit::Div>> {
+/// The matches of a library's search box, over what is under it: the active row, the list's top and its most height;
+/// `pick` gets the clicked one's place. (Live2 hm1222-libsearch: right under the box, 200 px of 55 px rows, the names
+/// #666666, the second line at half opacity, the active row #1651b0.)
+fn library_results(id: &'static str, query: &str, rows: Vec<LibraryRow>, (at, top, height): (usize, f32, f32), cx: &mut Context<SelectItemPanel>, pick: impl Fn(&mut SelectItemPanel, usize, &mut Context<SelectItemPanel>) + 'static) -> Option<gpui_kit::Stateful<gpui_kit::Div>> {
     let pal = p();
     let pick = std::rc::Rc::new(pick);
     (!rows.is_empty()).then(|| {
         let q = query.trim().to_lowercase();
-        let mut list = v_flex().id(id).occlude().absolute().top(px(38.)).left(px(6.)).right(px(6.)).max_h(px(330.)).overflow_y_scroll().bg(pal.panel).border_1().border_color(gpui_kit::rgb(0xcccccc)).shadow_md();
+        let mut list = v_flex().id(id).debug_selector(move || id.into()).occlude().absolute().top(px(top)).left(px(6.)).right(px(6.)).max_h(px(height)).overflow_y_scroll().bg(pal.panel).border_1().border_color(gpui_kit::rgb(0xcccccc)).shadow_md();
         for (i, hit) in rows.into_iter().enumerate() {
             let name = hit.name.clone();
             let (a, m, b) = match name.to_lowercase().find(&q) {
@@ -2358,8 +2393,8 @@ fn library_results(id: &'static str, query: &str, rows: Vec<LibraryRow>, cx: &mu
                 n if n > room && room > 1 => format!("…{}", crumbs.chars().skip(n - room + 1).collect::<String>()),
                 _ => crumbs,
             };
-            let active = i == 0;
-            let (ink, grey) = if active { (gpui_kit::rgb(0xffffff), gpui_kit::rgb(0xb9c7dc)) } else { (pal.text, gpui_kit::rgb(0x999999)) };
+            let active = i == at;
+            let ink = if active { gpui_kit::rgb(0xffffff) } else { gpui_kit::rgb(0x666666) };
             list = list.child(
                 h_flex()
                     .id((id, i))
@@ -2369,7 +2404,7 @@ fn library_results(id: &'static str, query: &str, rows: Vec<LibraryRow>, cx: &mu
                     .px(px(10.))
                     .gap(px(10.))
                     .cursor_pointer()
-                    .when(active, |d| d.bg(pal.accent))
+                    .when(active, |d| d.bg(gpui_kit::rgb(0x1651b0)).child(div().absolute().debug_selector(move || format!("{id}-active-{i}"))))
                     .when(!active, |d| d.hover(|d| d.bg(gpui_kit::rgb(0xdef1fb))))
                     .child(div().w(px(70.)).h(px(40.)).flex_none().flex().items_center().justify_center().child(match thumb {
                         Some(t) => gpui_kit::img(t).w(px(70.)).h(px(40.)).object_fit(ObjectFit::Contain).into_any_element(),
@@ -2380,7 +2415,7 @@ fn library_results(id: &'static str, query: &str, rows: Vec<LibraryRow>, cx: &mu
                             .flex_1()
                             .min_w_0()
                             .child(h_flex().text_size(px(14.)).text_color(ink).child(a).child(div().font_weight(FontWeight::BOLD).child(m)).child(b))
-                            .child(h_flex().gap(px(4.)).italic().text_size(px(13.)).text_color(grey).whitespace_nowrap().overflow_hidden().child(div().flex_none().child(hit.root.clone())).child(div().flex_none().child(crumbs))),
+                            .child(h_flex().gap(px(4.)).italic().text_size(px(14.)).text_color(ink).opacity(0.5).whitespace_nowrap().overflow_hidden().child(div().flex_none().child(hit.root.clone())).child(div().flex_none().child(crumbs))),
                     )
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| pick(this, i, cx))),
             );
