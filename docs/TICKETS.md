@@ -43,7 +43,7 @@ The 7 drawing takes that had never been scored, on green def9307e4e: all match (
 
 - [ ] P2 **KNURL-10X71-CP30-FAILS (bool)** (ours; a user gets an error and an uncut part): the B94.6 Diamond knurl on a Ø10 x 71 rod, 80° / 30°, 30 TPI, fails after about 3 minutes with "it needed more than 8192 MB
   of memory" in v0.4.71, v0.4.108 and on 177824d958 (which has 1061e08ee5). **Live builds it** (REQUESTS 1914, behaviours.md 11-03): OK in 250 s, 5167.682 mm3, 3475.973 mm2, 17947 faces. Ours built it on 11-03
-  (b3d2e7f0b5: 5167.836 mm3, 17947 faces, 44 s), so it broke between then and v0.4.71. The T2 custom_features `knurl_b94_at_30_tpi_on_a_10_mm_rod` stops at the same limit.
+  (b3d2e7f0b5: 5167.836 mm3, 17947 faces, 44 s), so it broke since. **Last good v0.4.52 (11-15), first bad v0.4.53** (qa 19:48, published CLIs with NOSHAPE_BOOL_FALLBACK=0). The cut changed, not the memory limit: ours declines with "a non-manifold result" and OCCT's fallback then runs into the limit (11.6 GB seen on v0.4.57). The T2 custom_features `knurl_b94_at_30_tpi_on_a_10_mm_rod` stops at the same limit.
   `python3 /root/qa-scratch/bin/knurl2.py <cli> DIAMOND <out> 5 71 80 30 CP30`.
 
 ## qa 12-22 15:4x: a long scenario runs into the app's own time limit; owner psui (the test's side)
