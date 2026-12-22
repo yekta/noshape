@@ -566,3 +566,10 @@ Two takes with the same reader repeat the same misreading (drw-dimension-text-ab
 read as a picked edge; the drw-vprops-*-ok takes: the sheet misplaced while a dialog is open). Before a surprising
 recorded state changes our behaviour, confirm it once by another reading: the shot's pixels, or live's own state. When
 a reader's fault is found, list the takes it touched, and check whatever we already coded from them.
+
+## 2026-12-22 19:09, a fillet's land compares every document's volumes
+Core's IMPELLER-43 passed g++-13, clippy, all tests and full parity while the impeller's part had vanished (2.26 mm³ left of
+119,957, status Ok). Parity lists only what doesn't match live, so a shape that changes inside its band, or in a feature live has
+no number for, doesn't show. A land that touches how fillets, chamfers or Booleans build also compares the volume and face
+count of every feature in every document, main against the change (core's volall.py, qa's shapes.py), and explains each
+difference. A new way to build a body checks its result's volume against bounds from its inputs before it says Ok.
