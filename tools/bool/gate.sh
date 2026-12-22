@@ -41,6 +41,8 @@ bslot=
 jobs=8; threads=2; suite=1; spd=1; host=${NOSHAPE_GATE_HOST:-${NOSHAPE_RB_HOST:-vibe2}}; nightly=0; mainonly=0
 [ "$target" = --nightly-kall ] && { nightly=1; target=origin/main; suite=0; spd=0; }
 [ "$target" = --main ] && { mainonly=1; target=origin/main; spd=0; }
+# (gate.sh --main at another commit of main, to compare two hosts' results: NOSHAPE_GATE_MAIN=<sha>.)
+[ $mainonly = 1 ] && target=${NOSHAPE_GATE_MAIN:-$target}
 while [ $# -gt 0 ]; do
   case $1 in
     --jobs) jobs=$2; shift;; --threads) threads=$2; shift;; --host) host=$2; shift;;
@@ -49,6 +51,9 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
+# spark (the user's production machine): one heavy job at a time, builds and tests too, and its own worktrees here, as
+# a gate may run on vibe2 meanwhile. Its results only ever meet its own (another architecture).
+at=; [ "$host" = spark ] && { bslot="~/bin/slot"; at=-spark; }
 git -C "$repo" fetch -q origin || { echo "VERDICT FAIL: git fetch failed"; exit 1; }
 new=$(git -C "$repo" rev-parse --verify -q "$target^{commit}") || { echo "VERDICT FAIL: no commit $target"; exit 1; }
 base=$(git -C "$repo" merge-base "$new" origin/main)
@@ -140,7 +145,7 @@ mkdir -p "$lock.keys"; echo "$bkey_o $nkey_o" > "$lock.keys/$$"
 flock -n 9 || { say "waiting for another gate on $host"; flock 9; }
 # The gate's target dirs on the host kept fresh while it runs: the lead's stale-targets.sh deletes a target untouched
 # for 24 h, and a cached main builds nothing (12-09: main's binary went from under the 1703 gate's speed step).
-keep_targets() { ssh -o BatchMode=yes "$host" "for t in ~/agents/bool-gate-base/target ~/agents/$caller-gate/target; do [ -d \$t ] && touch \$t; done" 2>/dev/null; }
+keep_targets() { ssh -o BatchMode=yes "$host" "for t in ~/agents/bool-gate-base$at/target ~/agents/$caller-gate$at/target; do [ -d \$t ] && touch \$t; done" 2>/dev/null; }
 keep_targets
 # OCCT's kept results (264 MB a key, 23 GB on vibe2 by 12-21): those of this gate and of the gates waiting marked used
 # and never removed, the 6 newest of the rest left. Under the lock, so no other gate reads one.
@@ -158,7 +163,7 @@ trap 'kill $keeper 2>/dev/null; rm -f "$lock.keys/$$"; ssh -o BatchMode=yes "$ho
 # Main alone, cached ahead of gates.
 if [ $mainonly = 1 ]; then
   if cached "$bkey_r" replay && cached "$bkey_s" suite && hassaved "$bkey_s" && cached "$bkey_s-on-$bkey_s" saved; then say "main ${base:0:9}: already cached"; exit 0; fi
-  wt_base=/root/projects/noshape-wt/bool-gate-base
+  wt_base=/root/projects/noshape-wt/bool-gate-base$at
   [ -d "$wt_base" ] || git -C "$repo" worktree add -q --detach "$wt_base" origin/main >> "$log" 2>&1
   git -C "$wt_base" checkout -q -f --detach "$base" && git -C "$wt_base" clean -fdq
   ops=0; cached "$bkey_s" suite && hassaved "$bkey_s" && cached "$bkey_s-on-$bkey_s" saved || ops=1
@@ -176,7 +181,7 @@ fi
 
 # The nightly kall run: main's kernel tests built in main's worktree, kall replayed alone, compared with the night before.
 if [ $nightly = 1 ]; then
-  wt_base=/root/projects/noshape-wt/bool-gate-base
+  wt_base=/root/projects/noshape-wt/bool-gate-base$at
   [ -d "$wt_base" ] || git -C "$repo" worktree add -q --detach "$wt_base" origin/main >> "$log" 2>&1
   git -C "$wt_base" checkout -q -f --detach "$base" && git -C "$wt_base" clean -fdq
   build() { (cd "$1" && NOSHAPE_RB_HOST=$host tools/tiers/rb.sh bash -c "$bslot bash -c 'export CARGO_BUILD_JOBS=$cj; cargo test --release -p noshape-kernel --test all --no-run'" > "$2" 2>&1); }
@@ -193,8 +198,8 @@ if [ $nightly = 1 ]; then
 fi
 
 # The two worktrees (warm target dirs on the host): main's shared, the branch's per caller.
-wt_base=/root/projects/noshape-wt/bool-gate-base
-wt_new=/root/projects/noshape-wt/$caller-gate
+wt_base=/root/projects/noshape-wt/bool-gate-base$at
+wt_new=/root/projects/noshape-wt/$caller-gate$at
 for wt in "$wt_base" "$wt_new"; do
   [ -d "$wt" ] || git -C "$repo" worktree add -q --detach "$wt" origin/main >> "$log" 2>&1
 done
@@ -236,7 +241,7 @@ say "built in $(( $(date +%s) - t0 )) s; running"
 # the 96-slab Shell's work well inside its bound (an OCCT patch that adds steps fails here, not in a user's Shell).
 tests="export CARGO_BUILD_JOBS=$cj; cargo test --release -p noshape-kernel --test all && cargo test --release -p noshape-kernel --test all shell::a_96_slab_fuzz_shell_stays_well_inside_the_slab_work_bound -- --ignored --exact && cargo test --release -p noshape-model --test all && cargo test --release -p noshape-model-core --lib"
 # (Beside the run, not before it: 11 min of a 40-min warm gate.)
-(cd "$wt_new" && NOSHAPE_RB_HOST=$host tools/tiers/rb.sh bash -c "$tests" > "$scratch/gate-tests.log" 2>&1) & ptests=$!
+(cd "$wt_new" && NOSHAPE_RB_HOST=$host tools/tiers/rb.sh bash -c "$bslot bash -c $(printf %q "$tests")" > "$scratch/gate-tests.log" 2>&1) & ptests=$!
 
 # The run: the gate's host script (this checkout's) from the branch's worktree.
 ssh -o BatchMode=yes "$host" "mkdir -p ~/agents/bool-gate/bin ~/agents/bool-gate/runs" && scp -q "$here/gate-host.py" "$host:agents/bool-gate/bin/gate-host.py"

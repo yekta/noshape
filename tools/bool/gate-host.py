@@ -132,7 +132,8 @@ def listing(root, recursive=False):
 
 
 def fingerprints():
-    occt = listing("/opt/occt/lib") + listing("/opt/opennurbs/lib")
+    # (In the home folder on spark, where nothing of ours is outside it.)
+    occt = "".join(listing(next((r for r in (f"/opt/{lib}/lib", f"{HOME}/{lib}/lib") if os.path.isdir(r)), "")) for lib in ("occt", "opennurbs"))
     corpora = "".join(f"{c}\n{listing(os.path.join(CORPORA, c))}" for c in REPLAY)
     return {"replay": sha(FORMAT, occt, corpora), "suite": sha(FORMAT, occt, listing(MODELS, True))}
 
@@ -969,11 +970,15 @@ def main():
             worse, fixed = sorted(new_d - base_d - SHELLS_KNOWN), sorted(SHELLS_KNOWN - new_d)
             info.append(f"shells: {count} shells, ours differs from OCCT's alone in {len(new_d)} (main {len(base_d)})"
                         + (f"; now as OCCT's (take them off SHELLS_KNOWN): {' '.join(fixed)}" if fixed else ""))
+            # (It may hold shapes of users' documents, so it is on vibe2 alone: CHECK, and run it there.)
+            here = os.path.isdir(SHELLS)
             if count == 0:
-                why.append(f"no Shell corpus results ({SHELLS})")
+                why.append(f"no Shell corpus results ({SHELLS})" if here else "the Shell corpus isn't on this host: run it on vibe2")
+                if not here and verdict == "PASS":
+                    verdict = "CHECK"
             if worse:
                 why.append(f"{len(worse)} shells differ from OCCT's alone that didn't on main: {' '.join(worse)}")
-            if (worse or count == 0) and verdict != "FAIL":
+            if (worse or count == 0 and here) and verdict != "FAIL":
                 verdict = "FAIL"
         # (Main's saved documents: none when both sides' suites are one build, which then can't differ.)
         if "base" in roles and roles[b]["obin"] != "-" and roles[n]["obin"] != "-" and roles[b]["suite"] != roles[n]["suite"]:
