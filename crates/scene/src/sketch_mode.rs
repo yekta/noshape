@@ -14037,18 +14037,16 @@ fn carry_free_line(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
 
 /// Which of two picks Equal changes: the bigger, in either pick order (live sk35-equal-lines-ab/-ba: the 40 mm line
 /// shrinks to 20; live2 11-17 part 2b), never one that can't move (live used22-equal-to-used s21: the own line grows to
-/// the used one's length). Two circles: the later drawn takes the other's radius, whichever was picked first (live
-/// sk35-equal-circles-ab r10 to r5, ev1212-sketch-two-circles-select-then-key-e s27 r3.03 to r4.96,
-/// sk546-drag-equal-circles-rim s34: picked last, the first drawn keeps r4.09), unless only the earlier one's centre is
-/// held (cn180, cn195-equal-circles-big-first: the first on the Origin shrinks to the second's r4.13).
+/// the used one's length). Two circles: the second takes the first's radius (live sk35-equal-circles-ab r10 to r5,
+/// ev1212-sketch-two-circles-select-then-key-e s27 r3.03 to r4.96, ev1211-equal-two-circles-undo-redo, cn180), unless
+/// only the first's centre is held (cn195-equal-circles-big-first: the first on the Origin shrinks to the second's r4.13).
 fn equal_mover(sk: &Sketch, first: EntityId, second: EntityId) -> EntityId {
     let pinned = |x: EntityId| sk.entity(x).is_some_and(|e| e.external) || sk.constraints().any(|k| k.kind == ConstraintKind::Fix { entity: x });
     let circle = |x: EntityId| sk.kind(x) == Some(EntityKind::Circle);
     if circle(first) && circle(second) && !pinned(first) && !pinned(second) {
         let held = |q: EntityId| pinned(q) || sk.constraints().any(|k| matches!(k.kind, ConstraintKind::Coincident { a, b } if (a == q && pinned(b)) || (b == q && pinned(a))));
         let centre_held = |x: EntityId| sk.entity(x).and_then(|e| e.point_refs().first().copied()).is_some_and(held);
-        let (old, new) = (first.min(second), first.max(second));
-        return if centre_held(old) && !centre_held(new) { old } else { new };
+        return if centre_held(first) && !centre_held(second) { first } else { second };
     }
     let size = |x: EntityId| match sk.curve(x) {
         Some(Curve2::Line { a, b }) => (b - a).length(),
@@ -20318,17 +20316,16 @@ mod tests {
         }
     }
 
-    /// Live ev1212-sketch-two-circles-select-then-key-e s27: Equal on two circles keeps the first drawn's radius (r4.957;
-    /// the second's r3.029 grows to it), whichever is bigger, and picked last too (sk546-drag-equal-circles-rim s34);
-    /// cn180, cn195-equal-circles-big-first: a first circle centred on the Origin takes the second's (r10.189 to r4.13).
+    /// Live ev1212-sketch-two-circles-select-then-key-e s27: Equal on two circles keeps the first's radius (r4.957; the
+    /// second's r3.029 grows to it), whichever is bigger (cn180: the big second shrinks); cn195-equal-circles-big-first:
+    /// a first circle centred on the Origin takes the second's (r10.189 to r4.13).
     #[test]
-    fn equal_on_two_circles_keeps_the_first_drawn_unless_only_its_centre_is_held() {
+    fn equal_on_two_circles_keeps_the_first_unless_only_its_centre_is_held() {
         let radius = |sk: &Sketch, c: EntityId| match sk.curve(c) {
             Some(Curve2::Circle { radius, .. }) => radius * 1e3,
             _ => f64::NAN,
         };
-        let cases = [(4.957, 3.029, false, 4.957), (4.089, 6.044, false, 4.089), (10.189, 4.13, true, 4.13)];
-        for ((first, second, on_origin, kept), reversed) in cases.into_iter().flat_map(|x| [(x, false), (x, true)]) {
+        for (first, second, on_origin, kept) in [(4.957, 3.029, false, 4.957), (4.13, 10.189, false, 4.13), (10.189, 4.13, true, 4.13)] {
             let mut sk = Sketch::new();
             let a = sk.add_circle(if on_origin { v(0.0, 0.0) } else { v(0.01, 0.01) }, first * 1e-3);
             let b = sk.add_circle(v(0.04, 0.01), second * 1e-3);
@@ -20337,11 +20334,10 @@ mod tests {
                 let centre = sk.entity(a).unwrap().point_refs()[0];
                 sk.add_constraint(ConstraintKind::Coincident { a: centre, b: o }).unwrap();
             }
-            let ids = if reversed { [b, a] } else { [a, b] };
-            assert_eq!(apply_constraint(&mut sk, ConstraintTool::Equal, &ids), Ok(1));
-            assert!(solve_after_constraint(&mut sk, ConstraintTool::Equal, &ids));
+            assert_eq!(apply_constraint(&mut sk, ConstraintTool::Equal, &[a, b]), Ok(1));
+            assert!(solve_after_constraint(&mut sk, ConstraintTool::Equal, &[a, b]));
             let (ra, rb) = (radius(&sk, a), radius(&sk, b));
-            assert!((ra - kept).abs() < 1e-9 && (rb - kept).abs() < 1e-9, "r{first} then r{second}, on the Origin {on_origin}, reversed {reversed}: {ra} {rb}");
+            assert!((ra - kept).abs() < 1e-9 && (rb - kept).abs() < 1e-9, "r{first} then r{second}, on the Origin {on_origin}: {ra} {rb}");
         }
     }
 
