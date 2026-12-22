@@ -1,38 +1,41 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-22 18:01 UTC. Read docs/DECISIONS.md
+Updated 2026-12-22 18:55 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 2026-12-22 18:01 UTC (newest; the block below is 17:05, where they differ this one holds)
-- c879338e LANDED as 644abf6a01 (sha sent to the lead and qa 18:15). NEXT: settle tk2's waking takes below, then rebase and land agent/skasm-lit (on main by 01:00
-  for the 05:00 cut). wr is green: 483 + 878 on 451cdeb42b; cc7e794b39 (scene only) has 611.
-- tk2 DONE 18:09: 74 match. SEVEN waking takes differ, each with one constraint or point too many in ours, so check for a rule, not only timing: ev1213-sketch-second-line-
-  end-0p3 / -0p6 / -1p2-above-first-end-y (s16), -2deg-off-perpendicular-after-hovering-first (s17), -3deg-off-backwards-after-hovering-first (s17),
-  -reversed-both-points-under-first (s17), -slanted-end-over-first-end (s18). Run them on 644abf6a01 too: does the lit rule cause them? The six hm1220-zreach-*-wake-*
-  differ first in the start's tooltip (the reference); four of them match only 31 of 46 states, so read past it.
-- agent/skasm-lit (worktree skasm-mac, clean) now has 6 commits: the lit rule's three and steep6's test (4317afaf8d), and
-  - 451cdeb42b: qa's P1 SK-CONSTRAINT-WHICH-MOVES. Equal: the circle drawn first keeps its radius, unless only its centre is held. Midpoint: an end plumb or
-    level with another point slides along that onto the held line. Coincident on 3+ lines: the first drawn keeps its heading. And SK-CIRCLE-TANGENT-TO-EXTENSION: a
-    rim is tangent to a line in the lit rule's 7.5 px square round the touch point (7.8 px above in, 8.0 out).
-  - cc7e794b39: a constraint two entities have isn't added again picked the other way round (sd385-glyph-parallel s40).
-  - Tests: UI 483 + 878 on ae2178740a (wq). On 451cdeb42b (wr): 878 passed, the other half was still running (~/tmp/skasm/wr-1.log). Scene 611 on cc7e794b39.
-- ASKED OF live2 (relay): EQUAL-CIRCLE-KEEP (drawn first or left?), COINCIDENT-N-LINES. The 3-line take's free ends are "turned about the middle", then all slid
-  back 1.5641 mm, exactly the drop of line 2's start: not coded, one take, so it still fails.
-- REPLAYS on spark, app ae2178740a: tk2 runs since 17:37 (49 match at 18:01); tk3 and tk9 wait. tk9 (28 takes) starts with qa's five SK-INFER-SAMPLE-1222
-  takes and ends with hm1219-splhandle--t1. `bash ~/tmp/skasm/diffs.sh <n>` lists a ticket's differences; `ev2.py <take> <from> <to>` compares steps with
-  live's (our json copied to ~/tmp/skasm/tkout). tk2's differences:
-  - TO SETTLE FIRST, waking takes: ev1213-sketch-second-line-end-1p2-above-first-end-y and -0p6-above (s16: ours HORIZONTAL with line 1's end, which was under the
-    pointer at l; live not). Suspect: the 250 ms rest (POINT_AT_START_REST) is clock time between moves, so a loaded host could make one. Repeat them in a scene
-    test with `live_walk`; if it passes there, it's replay timing.
-  - ev1213-sketch-second-line-2deg-off-perpendicular-after-hovering-first s17: ours goes to the crossing of the square and the hovered midpoint's plumb, about
-    9 px from the pointer; live only PERPENDICULAR. Suspect: `crossing_in_reach`, or the midpoint shouldn't be awake.
-  - Listed, not fitted: ev1213-sketch-chain-slanted-then-perpendicular-exact s10 (live plumb with the corner, 0 px off; ours level with the Origin, 0.5 px off,
-    the nearer crossing). session-sketch-heavy s61. psui's: session-sketch-2 s139 (Construction lit under Linear pattern, as SK-PATTERN-SEED-CONSTRUCTION-LIT).
-  - ev1215-probe-offset-click-space-c-polygon-circle-plain--t1 s39: "caret:Slot is not shown", not read yet.
-- After tk2, tk3 and tk9: rebuild the app from the landed stack; replay sk546-drag-equal-circles-rim, ev1214-sketch-one-line-selected-toolbar-midpoint,
-  sketch-mirror-box-select, sd385-glyph-parallel t1 / t2. Never rebuild skasm-uf3 while a ticket runs.
+### STATE 2026-12-22 18:55 UTC (newest; the block below is 17:05, where they differ this one holds)
+- ON MAIN: 644abf6a01 (the PARALLEL walk rule and the four fixes with it; sha sent to the lead and qa).
+- IN THE LAND QUEUE: 554cc764 (worktree skasm-uf3, branch agent/skasm-hinge, one commit a662869b47): THE HINGE. A drag past a mate's limit that stops up to 1 deg
+  / 0.2 mm inside it is solved again with the mate held at the limit (`at_limit` in assembly/eval.rs, through `hold_values`), kept unless the dragged point ends
+  farther from the pointer. Exactly the limit now; without it up to 0.0075 deg short in the test. assembly 187, assembly-ui 300 passed. hm1222-userflow5 s178
+  itself isn't replayed yet; qa counts those steps as ours being right (relay 17:09).
+- FOR THE 05:00 RELEASE, NOT QUEUED YET: **agent/skasm-lit** (worktree skasm-mac, rebased on main, 8 commits). land.sh's precheck refused it at 18:5x (clippy
+  type_complexity on two test tables, only there); the last commit names the two types. Its clippy and scene run is ~/tmp/skasm/s9.log (ymini2). Clean: run
+  `tools/tiers/land.sh` from skasm-mac in the background (log ~/tmp/skasm/land-lit.log), on main by about 01:00, then its sha to the lead AND qa. It holds:
+  - the lit rule (three commits) and steep6's 12 cases;
+  - qa's P1 SK-CONSTRAINT-WHICH-MOVES: Equal keeps the circle drawn first unless only its centre is held; Midpoint slides a plumb or level end; Coincident on 3+
+    lines keeps the first drawn's heading. And SK-CIRCLE-TANGENT-TO-EXTENSION; a constraint isn't added again picked the other way round;
+  - the seven waking takes' fixes (next line).
+  - Passed before the type change: UI 483 + 879, scene 614 + 10, solver 254 + 66.
+- THE SEVEN WAKING TAKES (ev1213-sketch-second-line-*), settled: one ticket, both apps. All seven differ on 644abf6a01, all seven match on the stack, so the lit
+  rule wasn't the cause. Three causes, fixed in the stack's "Line's first move after l" commit, test `a_second_line_after_l_on_the_first_ones_end_takes_what_live_takes`:
+  - the tool's first move woke a point through the wider pick square, which live knows one move late (5 px right, 8 px above line 1's end: not woken);
+  - a rest on the point's own line, or where the pointer already was at `l`, woke the point under the pointer at `l`; only a rest on other geometry does;
+  - a direction crossed an alignment up to 22 px off; now only within a point's reach (the square and a midpoint's plumb 8.8 px off: PERPENDICULAR only). That
+    limit rests on this one take, the lines' own crossing limit (combo, 7.5 px) and no failing test.
+- REPLAYS on spark: tk3 was STOPPED at 18:31 (old app; hooksnap t2 s629 differs there, 8482f3e686 fixes it and qa replays it; snapprio-k2 matches; snapprio-k4 s649: live
+  COINCIDENT, ours MIDPOINT, not read yet). The rest of it is merged into tk9: 109 takes, app ~/tmp/skasm/app-stack on spark (the lit stack before the rebase), second in the
+  slot's queue at 18:53, log ~/tmp/skasm/tk9.log. First come qa's five SK-INFER-SAMPLE-1222 takes, hm1218-parx, then the four that show the P1 / tangent / double constraint
+  fixes; hm1219-splhandle--t1 is last. Taken out: the one take qa's sample already has matching. `diffs.sh 9` lists the differences, `ev2.py <take> <from> <to>` compares.
+  - sn152-near-horizontal s20 (VERTICAL with line 1's end, under the pointer at `l`) looks like the first of the three causes. sk547-line-rubber-hover-mid s14 is open: live
+    PERPENDICULAR to an edge of the block, ours HORIZONTAL.
+- ASKED OF live2 (relay 17:43): EQUAL-CIRCLE-KEEP (drawn first or left?), COINCIDENT-N-LINES (the free ends slide back 1.5641 mm: not coded, that take still fails).
+- LISTED, not fitted: ev1213-sketch-chain-slanted-then-perpendicular-exact s10; session-sketch-heavy s61; psui's session-sketch-2 s139. Not read yet: the hm1220-zreach takes past
+  the start's tooltip (four match only 31 of 46 states), ev1215-probe-offset-click-space-c-polygon-circle-plain--t1 s39 ("caret:Slot is not shown").
+- AFTER tk9: one docs commit closes the tickets that match (qa's rows first), then the biggest cause left.
+- CLEANUP: worktree skasm-uf3 and its copies on spark once 554cc764 lands; on spark ~/tmp/skasm/app-base now (the seven are done), app-stack after tk9.
 
 ### STATE 2026-12-22 17:05 UTC
 - Print less per command: cap every listing with head; no code ranges over 60 lines; never print a spline's `curve` or whole states. Context cap 200k.
