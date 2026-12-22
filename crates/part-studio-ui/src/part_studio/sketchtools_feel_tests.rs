@@ -366,7 +366,7 @@ fn rows() -> Vec<Row> {
             }
             cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Extend, w, cx))).unwrap();
             // What lights where the pointer rests (no GPU here: the hover goes by reach).
-            let mut lit = |cx: &mut TestAppContext, at: (f64, f64)| {
+            let lit = |cx: &mut TestAppContext, at: (f64, f64)| {
                 pointer(cx, window, &view, at);
                 cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
                     let vp = v.viewport.clone();
