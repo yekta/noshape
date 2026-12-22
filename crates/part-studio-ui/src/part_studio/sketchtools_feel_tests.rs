@@ -437,6 +437,27 @@ fn rows() -> Vec<Row> {
             let _ = std::fs::remove_dir_all(&dir);
             expect(pending, Some(("img-A.png".to_string(), 2.0)), "the library's first image (2:1) ready for its box")
         } },
+        Row { id: "insert image / the library's search", live: "insert-image-libraries-1127: the search box above Library; the Form picker's list (psui 2512: the same picker): matches by name, folder or document, a click goes to it, the text stays", gap: false, check: |cx| {
+            let (window, view) = sketch_with(cx, "st-image-search", Tool::InsertImage);
+            draw(cx, window);
+            let bounds = |cx: &mut TestAppContext, id: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id);
+            let press = |cx: &mut TestAppContext, id: &'static str| {
+                let at = bounds(cx, id).ok_or(id)?.center();
+                gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(at, Modifiers::default());
+                draw(cx, window);
+                Ok::<_, String>(())
+            };
+            press(cx, "sel-lib-image-search")?;
+            gpui_kit::VisualTestContext::from_window(window, cx).simulate_input("st");
+            draw(cx, window);
+            let listed = [bounds(cx, "sel-image-results-3").is_some(), bounds(cx, "sel-image-results-4").is_some()];
+            press(cx, "sel-image-results-1")?;
+            let closed = bounds(cx, "sel-image-results-0").is_none();
+            press(cx, "sel-lib-image-done")?;
+            wait_until(cx, window, |cx| view.read(cx).sketch.as_ref().is_some_and(|s| s.pending_image.is_some()));
+            let pending = cx.update(|cx| view.read(cx).sketch.as_ref().and_then(|s| s.pending_image.as_ref()).map(|(n, _, _)| n.contains("Wall stripes")));
+            expect((listed, closed, pending), ([true, false], true, Some(true)), "four matches of 'st' (Pedestrian bridge, Wall stripes, Metro station, Horizontal stripe), the list gone after a click, the second one ready for its box")
+        } },
         Row { id: "search / Alt+C opens the panel", live: "search-tools-1118: a 600 px panel 10 px under the toolbar at the window's right edge, the toolbar box 'Close search', the input focused, 'Start typing to search tools', Highlight tool in toolbar on; Esc closes it", gap: false, check: |cx| {
             let (window, view) = sketch_with(cx, "st-search-open", Tool::Select);
             keys(cx, window, &["alt-c"]);

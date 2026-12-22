@@ -2527,6 +2527,38 @@ fn custom_table_dialog_rows_as_live(cx: &mut TestAppContext) {
     assert_eq!((c0.origin.x - dlg.origin.x, c1.origin.x - c0.origin.x), (px(15.), px(52.)), "15 px in, 52 px apart");
 }
 
+/// Live drw-chooser-sort: Insert view, Insert, Sort: the order in use is the highlighted row; after a pick Escape closes
+/// the chooser, its panel stays, and the next Escape ends Insert view.
+#[gpui::test]
+fn escape_after_the_choosers_sort_closes_it_then_the_tool(cx: &mut TestAppContext) {
+    SUGGESTED.set(true);
+    let (window, editor) = drawing(cx, "chooser-sort-esc");
+    real_sheet(cx, window, &editor);
+    cx.update(|cx| cx.bind_keys([gpui_kit::KeyBinding::new("escape", noshape_app_core::actions::Cancel, Some("Drawing && !Input"))]));
+    cx.update(|cx| editor.update(cx, |e, cx| e.open_insert_panel(cx)));
+    draw(cx, window);
+    cx.update(|cx| editor.update(cx, |e, cx| e.open_insert_chooser(cx)));
+    draw(cx, window);
+    let state = |cx: &mut TestAppContext| cx.update(|cx| {
+        let e = editor.read(cx);
+        (e.insert.chooser.is_some(), e.insert.panel)
+    });
+    let mut seen = vec![state(cx)];
+    press(cx, window, "dr-ch-sort");
+    draw(cx, window);
+    let row = cx.update(|cx| crate::os_ui::open_dropdown_bounds("dr-ch-sort-dd", cx)).expect("the Sort menu");
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    vcx.simulate_click(gpui_kit::point(row.center().x, row.bottom() - px(14.)), Modifiers::default());
+    draw(cx, window);
+    assert!(cx.update(|cx| editor.read(cx).chooser.desc), "Name: Z → A picked");
+    for _ in 0..2 {
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("escape");
+        draw(cx, window);
+        seen.push(state(cx));
+    }
+    assert_eq!(seen, [(true, true), (false, true), (false, false)], "(chooser, panel) open: at first, after each Escape");
+}
+
 /// Live drawing/262 (dom drawing-custom-table-select-part-studio): Custom table › Add opens "Select a Part Studio",
 /// the Insert view chooser's look (Current document | Other documents, the document, Part Studios only, no kinds,
 /// filters or Import), 40 px right of the dialog; a pick is the table's Part Studio and closes it; Esc closes it too.

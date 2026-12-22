@@ -141,6 +141,7 @@ impl DrawingEditor {
     }
 
     pub fn cancel(&mut self, cx: &mut Context<Self>) {
+        self.sheets_ref_selected = None;
         // The Note color panel: Esc closes it alone, wherever the keyboard is (live drw-note-format-lists s22,
         // drw-note-swatch-twice s16-later).
         if self.note_color.is_some() {
@@ -263,7 +264,8 @@ impl DrawingEditor {
             cx.notify();
             return;
         }
-        if self.insert.chooser.take().is_some() | std::mem::take(&mut self.insert.panel) {
+        // The chooser first, its panel stays; the next Escape ends the tool (live drw-chooser-sort s17-s19).
+        if self.insert.chooser.take().is_some() || std::mem::take(&mut self.insert.panel) {
             cx.notify();
             return;
         }
@@ -2442,10 +2444,12 @@ impl DrawingEditor {
             None => {
                 self.selection.clear();
                 self.closed_views.clear();
+                self.sheets_ref_selected = None;
             }
         }
         if pick.is_some() && !m.control && !m.platform {
             self.closed_views.clear();
+            self.sheets_ref_selected = None;
         }
         self.status = None;
         self.redraw(cx);

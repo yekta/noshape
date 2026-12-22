@@ -354,7 +354,7 @@ impl DrawingEditor {
                                 })
                             }
                         };
-                        menu.item(crate::os_menu::OsMenuItem::new("Name: A → Z").checked(!desc).on_click(pick(e1, false)))
+                        menu.active_checked().item(crate::os_menu::OsMenuItem::new("Name: A → Z").checked(!desc).on_click(pick(e1, false)))
                             .item(crate::os_menu::OsMenuItem::new("Name: Z → A").checked(desc).on_click(pick(e2, true)))
                     }),
                 ),
@@ -1330,7 +1330,7 @@ impl DrawingEditor {
             .debug_selector(|| "dr-chooser".into())
             // The chooser in use again: the keyboard is its (Create version… sets it off after this).
             .on_mouse_down(MouseButton::Left, cx.listener(|this, _: &MouseDownEvent, _, _| this.chooser.keyboard_left = false))
-            // Replace...'s chooser: Esc closes it, even from its search box (live2 drw-sheet-ref-replace).
+            // Esc closes it, even from its search box (live2 drw-sheet-ref-replace, drw-chooser-sort s17: Insert view's panel stays).
             .capture_action(cx.listener(|this, _: &gpui_kit::component::input::Escape, window, cx| {
                 if this.chooser.composite || this.chooser.studio || this.chooser.bom {
                     this.close_composite_chooser();
@@ -1338,7 +1338,7 @@ impl DrawingEditor {
                     window.focus(&this.focus, cx);
                     cx.stop_propagation();
                     cx.notify();
-                } else if this.insert.replace.is_some() {
+                } else {
                     this.insert.chooser = None;
                     this.insert.replace = None;
                     this.insert.replace_part = None;

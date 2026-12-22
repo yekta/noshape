@@ -5248,6 +5248,28 @@ fn the_sheets_panels_rows_fill_as_lives(cx: &mut TestAppContext) {
     assert_eq!((at(cx, format!("sheets-selected:{sheet}")), at(cx, format!("sheets-tinted:{sheet}"))), (Some((2., 256., 26.)), None));
 }
 
+/// Live drw-sheet-ref-change-config s2-s5: the right press on a reference row fills it as selected, its menu open and
+/// after it; Escape drops it.
+#[gpui::test]
+fn a_right_clicked_reference_row_stays_filled_until_escape(cx: &mut TestAppContext) {
+    SUGGESTED.set(true);
+    let (window, editor) = drawing(cx, "ref-row-selected");
+    real_sheet(cx, window, &editor);
+    cx.update(|cx| editor.update(cx, |e, cx| e.toggle_sheets_panel(cx)));
+    draw(cx, window);
+    let filled = |cx: &mut TestAppContext| VisualTestContext::from_window(window, cx).debug_bounds("sheets-selected:dr-sheet-ref-0-0").is_some();
+    let before = filled(cx);
+    let mut vcx = VisualTestContext::from_window(window, cx);
+    let at = vcx.debug_bounds("sheets-hover:dr-sheet-ref-0-0").expect("the reference's row").center();
+    vcx.simulate_mouse_down(at, MouseButton::Right, Modifiers::default());
+    vcx.simulate_mouse_up(at, MouseButton::Right, Modifiers::default());
+    draw(cx, window);
+    let pressed = filled(cx);
+    cx.update(|cx| editor.update(cx, |e, cx| e.cancel(cx)));
+    draw(cx, window);
+    assert_eq!((before, pressed, filled(cx)), (false, true, false), "filled before, after the right press, after Escape");
+}
+
 /// Live (live2 hm1222-drwlooks): a click on a view under a sheet that isn't open selects it, its sheet's and its
 /// reference's rows tinted; the open sheet stays open and tinted. Escape clears it.
 #[gpui::test]

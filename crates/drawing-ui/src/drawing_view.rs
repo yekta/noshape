@@ -570,6 +570,8 @@ pub struct DrawingEditor {
     pub sheets_ref_hover: Option<String>,
     /// The reference row last right-clicked and where (its hover outlasts the menu while the pointer stays there).
     pub sheets_ref_menu_at: Option<(String, Point<Pixels>)>,
+    /// The Sheets panel's reference row clicked or right-clicked: filled as selected until Escape or another pick.
+    pub sheets_ref_selected: Option<String>,
     /// The ordinate group Add to ordinate dimension group is adding to, and its values as they were (live lists
     /// those until the tool ends).
     pub ordinate_extending: Option<(u64, String)>,
@@ -884,6 +886,7 @@ impl DrawingEditor {
             placed_callout: None,
             sheets_ref_hover: None,
             sheets_ref_menu_at: None,
+            sheets_ref_selected: None,
             ordinate_extending: None,
             ordinate_added: false,
             help_hover: None,

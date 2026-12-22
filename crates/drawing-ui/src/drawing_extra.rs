@@ -178,6 +178,7 @@ impl DrawingEditor {
         self.sheet = i;
         self.selection.clear();
         self.closed_views.clear();
+        self.sheets_ref_selected = None;
         self.tool = Tool::Select;
         self.panel = None;
         self.preview = None;
@@ -578,6 +579,7 @@ impl DrawingEditor {
                 if !add {
                     this.selection.clear();
                     this.closed_views.clear();
+                    this.sheets_ref_selected = None;
                 }
                 if current {
                     toggle(&mut this.selection, Sel::View(id));
@@ -835,8 +837,12 @@ impl DrawingEditor {
             });
             let hover_key = key.clone();
             let mark_key = key.clone();
-            sheets_row(key, SheetsFill { level, selected: false, tinted, whole_hover: true })
-                .when(tinted, |d| d.child(div().absolute().left(px(2. + 20. * level as f32)).right(px(1.)).bottom_0().h(px(1.)).bg(rgb(0xd5dfe7))))
+            // (Selected by the right press, and kept while its menu and Change configuration are open: live
+            // drw-sheet-ref-change-config s2-s5, Escape drops it.)
+            let selected = this.sheets_ref_selected.as_deref() == Some(key.as_str());
+            let click_key = key.clone();
+            sheets_row(key, SheetsFill { level, selected, tinted, whole_hover: true })
+                .when(tinted && !selected, |d| d.child(div().absolute().left(px(2. + 20. * level as f32)).right(px(1.)).bottom_0().h(px(1.)).bg(rgb(0xd5dfe7))))
                 .map(|d| crate::ui_script::mark(d, || format!("sheet_ref:{mark}")))
                 .cursor_pointer()
                 .when_some(card, |d, card| d.child(div().absolute().right(px(1.)).top_0().w(px(0.)).child(deferred(anchored().child(card)).with_priority(1))))
@@ -852,7 +858,10 @@ impl DrawingEditor {
                     }
                     cx.notify();
                 }))
-                .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.open_ref_manager(cx)))
+                .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                    this.sheets_ref_selected = Some(click_key.clone());
+                    this.open_ref_manager(cx);
+                }))
                 .when_some(menu, |row, entries| {
                     let menu_key = mark_key.clone();
                     row.on_mouse_down(
@@ -860,6 +869,7 @@ impl DrawingEditor {
                         cx.listener(move |this, e: &MouseDownEvent, window, cx| {
                             cx.stop_propagation();
                             this.sheets_ref_menu_at = Some((menu_key.clone(), e.position));
+                            this.sheets_ref_selected = Some(menu_key.clone());
                             let entries = entries.clone();
                             let ed = cx.entity();
                             let menu = crate::os_menu::OsMenu::build(window, cx, move |m, window, cx| fill_os_menu(m.drawing_context(), &entries, &ed, window, cx));
