@@ -2910,7 +2910,7 @@ Examples:
 
 Measure entities in an assembly (lengths, areas, radii, distances, angles).
 
-The Measure tool in an assembly: one entity gives its length / area / radius...; two give the minimum distance (with dx, dy, dz) and the angle between them, where the parts sit. Values in workspace units.
+The Measure tool in an assembly: one entity gives its length / area / radius...; two give the minimum distance (with dx, dy, dz) and the angle between them, where the parts sit. The assembly's mate connectors in `connectors` are measured from their origins. Values in workspace units.
 
 Examples:
 
@@ -2922,7 +2922,8 @@ Examples:
 |---|---|---|---|
 | `doc` | string |  | Path of the .noshape document. Default: the current document (the last one created or opened). |
 | `tab` | string |  | Assembly tab, by name or id. Default: the tab the window shows if it is an Assembly (tab_activate, an import), else the first Assembly. |
-| `entities` | array of object | required | Picks: {"instance": name, id or "Sub <1> > Part 1 <1>", "entity": a face / edge / vertex id (assembly_entities)}. |
+| `entities` | array of object |  | Picks: {"instance": name, id or "Sub <1> > Part 1 <1>", "entity": a face / edge / vertex id (assembly_entities)}. |
+| `connectors` | array of string |  | Mate connectors of the assembly, by name or id. |
 
 #### assembly_mass_properties
 

@@ -294,8 +294,7 @@ pub fn checkbox(id: impl Into<ElementId>, label: impl Into<SharedString>, on: bo
 /// A feature-style dialog's checkbox parameter: its tooltip is its name (live hm1222-userflow5 s70, "Offset").
 pub fn param_checkbox(id: impl Into<ElementId>, label: impl Into<SharedString>, on: bool) -> Stateful<Div> {
     let label: SharedString = label.into();
-    let name = label.clone();
-    checkbox(id, label.clone(), on).debug_selector(move || format!("param {name}")).tooltip(crate::ui::tooltip(label))
+    checkbox(id, label.clone(), on).tooltip(crate::ui::tooltip(label))
 }
 
 /// A tab with nothing to export (live export-tab-no-geometry; an empty assembly: exp377-asm-tab): the notice and Cancel, no fields.

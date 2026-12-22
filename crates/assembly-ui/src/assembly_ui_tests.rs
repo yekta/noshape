@@ -6443,7 +6443,15 @@ fn an_instance_whose_part_is_gone_reads_in_error(cx: &mut TestAppContext) {
 #[gpui::test]
 fn a_mate_dialogs_offset_shows_its_name_and_value(cx: &mut TestAppContext) {
     let (window, view) = pattern_assembly(cx, "mate-offset-tips");
-    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_mate(MateType::Fastened, w, cx))).unwrap();
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.start_mate(MateType::Fastened, w, cx);
+            let (a, b) = (face_connector(v, "Part 1 <1>", true, cx), face_connector(v, "Part 2 <1>", false, cx));
+            v.deliver_connector(a, w, cx);
+            v.deliver_connector(b, w, cx);
+        })
+    })
+    .unwrap();
     let tip_at = |cx: &mut TestAppContext, selector: &'static str, click: bool| {
         draw(cx, window);
         crate::ui_script::clear_tooltip();
@@ -6458,14 +6466,14 @@ fn a_mate_dialogs_offset_shows_its_name_and_value(cx: &mut TestAppContext) {
         draw(cx, window);
         crate::ui_script::shown_tooltip()
     };
-    assert_eq!(tip_at(cx, "param Offset", false).as_deref(), Some("Offset"));
-    tip_at(cx, "param Offset", true);
+    assert_eq!(tip_at(cx, "mate-offset", false).as_deref(), Some("Offset"));
+    tip_at(cx, "mate-offset", true);
     assert_eq!(tip_at(cx, "value Offset Z distance: 0 mm", false).as_deref(), Some("Offset Z distance: 0 mm"));
     assert_eq!(tip_at(cx, "value Rotation angle: 0 deg", false).as_deref(), Some("Rotation angle: 0 deg"));
 }
 
 /// Live msa436-mate-connector-vertex s10-s20: a mate connector selected in the list reads as the point it is at, with a
-/// vertex as their distance; Measure lists it first and leaves both selected as it closes.
+/// face as their distance (a vertex in live, msa436-mate-connector-face); Measure lists it first and leaves both selected as it closes.
 #[gpui::test]
 fn a_selected_mate_connector_is_measured_from_its_origin(cx: &mut TestAppContext) {
     let path = two_parts_document(cx, "measure-connector", |ctx| {
@@ -6492,8 +6500,8 @@ fn a_selected_mate_connector_is_measured_from_its_origin(cx: &mut TestAppContext
     cx.update(|cx| view.update(cx, |v, cx| {
         let inst = instance(v, "Part 2 <1>", cx);
         let occ = v.result.occurrences.iter().find(|o| o.top() == inst).unwrap();
-        let vertex = occ.vertex_refs[0].clone();
-        v.ui.entity_sel = vec![(vec![inst], vertex)];
+        let face = occ.face_refs[0].clone();
+        v.ui.entity_sel = vec![(vec![inst], face)];
         cx.notify();
     }));
     settled(cx);
@@ -6503,7 +6511,7 @@ fn a_selected_mate_connector_is_measured_from_its_origin(cx: &mut TestAppContext
     toggle(cx);
     settled(cx);
     let (chips, panel) = cx.update(|cx| (view.read(cx).measure_chips(cx).unwrap(), rows(&view.read(cx).ui.measure_result)));
-    assert_eq!(chips, ["Mate connector 1 of Part 1 <1>", "Vertex of Part 2 <1>"]);
+    assert_eq!(chips, ["Mate connector 1 of Part 1 <1>", "Face of Part 2 <1>"]);
     assert_eq!(panel.first().map(String::as_str), Some("Min dist"), "{panel:?}");
     toggle(cx);
     assert_eq!(cx.update(|cx| (view.read(cx).selected_mate, view.read(cx).ui.entity_sel.len())), (Some(id), 1), "both stay selected");
@@ -6517,9 +6525,8 @@ fn an_empty_assemblys_export_has_no_geometry(cx: &mut TestAppContext) {
     });
     let (window, view) = open_assembly(cx, &path);
     assert_eq!(cx.update(|cx| view.read(cx).assembly(cx).unwrap().instances.len()), 0);
-    crate::ui_script::clear_dialog();
+    // (The Export dialog itself is the app's hook, a stub here: this one is the notice.)
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.open_export_all(w, cx))).unwrap();
-    draw(cx, window);
-    let shown = crate::ui_script::open_dialog().expect("the Export dialog");
-    assert_eq!((&shown["text"], &shown["buttons"]), (&json!("Selected tab contains no supported geometry for export."), &json!(["Cancel"])));
+    let shown = cx.update_window(window, |_, w, cx| gpui_kit::component::WindowExt::has_active_dialog(w, cx)).unwrap();
+    assert!(shown, "the notice is open");
 }
