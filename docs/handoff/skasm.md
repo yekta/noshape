@@ -1,40 +1,31 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-22 02:53 UTC. Read docs/DECISIONS.md
+Updated 2026-12-22 04:00 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 2026-12-22 02:53 UTC (newest)
-- NEXT STEP 1: read vibe2 ~/tmp/skasm/pool.log (ends ALL-DONE; per take `run-<take>.log` and json in ~/tmp/skasm/all/) and tell the lead hooksnap's count on t1 and
-  t2 (rp174: 571 and 573 of 668), with s120, s126, s327, s460, s569. Then USER-FLOW-4 t1's sketch steps: post them in the relay, claim, fix.
-- The pool: ONE ticket (01:07) now runs all 41 takes 3 apps at a time (lead 02:50); my other four tickets are withdrawn. The ticket's command was
-  fixed, so vibe2's copy of tools/ui-parity/run.py is a small wrapper that starts ~/tmp/skasm/pool.sh (list: pool.txt) and waits; the real one is
-  run_real.py beside it. DON'T run rb.sh from worktree skasm-uf3 until ALL-DONE: the sync puts run.py back, deletes run_real.py and changes the
-  binary. Limit 4300 s. It was first in the queue behind psui's uf3g at 02:52. rp176.sh's second ticket (sktools2) is then redundant: with the
-  wrapper still there it returns at once.
-- Its binary (02:52, ~/tmp/skasm/build183.log): main + psui 4039eab1 + chords + reach + the offset loop rule below.
-- QUEUED 02:47: 7cece9dd (agent/skasm-chords, 3 commits: chords, reach, the rounding at a line's end). Sketch 66 + 248, scene 585 + 10, UI 981 + 369,
-  all 0 failed. If it fails: fix forward from worktree skasm-mac.
-- NEXT STEP 2: land the OFFSET LOOP commit efac76a6f7 (worktree skasm-mac, on top of 7cece9dd's commits) once ~/tmp/skasm/off-scene.log, off-uib.log (ymini2) and
-  off-uia.log (ymini) are green; the sketch tests are (66 + 250, 0 failed). crates/sketch/src/offset_loop.rs, called from `scale_for_edit`:
-  a free level rectangle by live2's table (bottom, right, top, left; o original, c copy: outside ocoo, right first oooo; inside cocc,
-  right first coco, left first ccco), and a loop with its bottom left corner on the Origin, bottom picked first, as measured (OFFLOOP a, c, d, e, f, h3,
-  userflow4 s178, every corner within 1 um). Any other loop (free slanted, other corners, dimensioned) keeps the old rule: the copies move. The lines
-  that hang on the loop (userflow4's other lines) are the solver's: check s178 in the pool's result. Regeneration doesn't use the rule.
-- What the three commits do: a click on a circle or arc lands by live's 5 deg chords (`closest_on_chords`; a click that also takes a level doesn't);
-  `curve_in_reach`: a circle, an arc or a line beside it within 7.5 px of half a pixel right of and below the pointer; past a line's end 7.5 px from the
-  pointer (live 590). Past an ARC's end the old reach (6 px to the left), not measured: asked live2 in the relay at 02:21. Ellipses and splines: old
-  rule. Unexplained, listed: ptcdist 0-circle-4 / -5 (4.5 px, not lit). In tests use live's own pixels (pointer = pixel + (0.5, -0.5)).
-- Lead 02:22: don't loosen a test's tolerance without a live capture. live2 02:43: LEVELPAR-2 comes next for me.
-- LANDED: s203, Extend selection + s162, HOOKPICK, LEVELPAR, s178 (tip d18b93d4fe). HOOKPICK is final (lead).
-- LANDED on main (tip ccba957c95, was 446f6af5, branch agent/skasm-wake, 6 commits; it held and replaces 2359238a): fit
-  frames dimension labels (hooksnap s131), no join to a Point the drag carries (s588), the back-face HOOKPICK test (live 8 of 8), waking
-  for PARALLEL, Mirror stays the tool shown with a construction mirror line (uf4 s418), a model corner beats a sketch line's end or
-  middle for a dragged end (scene set_drag_external; live 12 of 12, the corner on the Origin not, 6 of 6). UI 1349, drag 49, scene 584 + 10 pass.
-  Waking rule: a jump off a line doesn't wake it (hm1218-wake s154, s182, s346); a short line wakes once a walk along it leaves its
-  middle (hm1219-unwake-plain, -shift s45), not from 8 px beside it (0bcd9163c0); a line whose start is level with a woken midpoint
-  gets one MIDPOINT (hm1218-wake s202). Only T1s so far: rp177 is the replay.
+### STATE 2026-12-22 04:00 UTC (newest)
+- ON MAIN (69c1017e6d): chords, reach, the rounding at a line's end. QUEUED 03:56 as daf8c142 (worktree skasm-mac, branch agent/skasm-chords): the offset
+  loop rule (live2 OFFLOOP), hooksnap s459 (a level or plumb line and an arc join only where they meet within a point's reach: 5 px yes, 8.6 px no), and the lines
+  hanging on an offset loop (they go along whole). UI 1351, scene 587 + 10, sketch 66 + 250, 0 failed. If it fails: fix forward from skasm-mac.
+- NEXT STEP 1: land the ARC END commit (skasm-mac, on top of daf8c142: 7.5 px from a pixel right of the pointer, live2 arcend.json, 12 of 12) once
+  ~/tmp/skasm/arcend-ui.log (ymini2, started 04:00) is green; sketch + scene are.
+- NEXT STEP 2 (lead's order, first of the open items): hooksnap s608, 59 of its steps on each take. live2's boxpoint.json: a right-to-left box takes a Point only
+  within 2.5 px (not at 3.5; ours only inside), so the 3 extra picks of s608 are probably the COINCIDENT icons the box crosses. live2 records hm1222-boxhook
+  for that. Then code both in the `DragState::Box` branch of crates/scene/src/sketch_mode.rs (Points: 3 px, right to left only).
+- hooksnap on the chords build: t1 598, t2 600 of 668. s120, s126, s327 match (the user's snapping report: confirmed fixed, told the lead). Open steps by cause:
+  s608 on 59; s459 9 (fixed, queued); t1 s528 2 (live ignored a Ctrl+Z). s203 is the arc's end point, no level crossing.
+- USER-FLOW-4 t1: 189 of 534, everything open follows from s178 (offset loop + hanging lines, queued). Replay it on a build with daf8c142, then read s195 on.
+- THE POOL (vibe2 ~/tmp/skasm/pool.log, one ticket, 3 apps, ends by 04:19): 6 takes (dimdraw-r1..3, k3d, k3, k1) failed for a missing starts.json and run again
+  at the end of the same list. Read so far, all else matches: ptcircz s53 and ptcircref2 s184, s189, s209, s219 (PTCIRCLE-LEVEL, known), unwake2-chain2 s50, chain3 s54
+  (known), sktools2-spline s147 (on hold), sktools2-split s130 NEW: Split cuts on another line's crossing (asked: SPLIT-CROSS in REQUESTS.md).
+  Until ALL-DONE don't run rb.sh from worktree skasm-uf3 (vibe2's run.py there is a wrapper; the sync puts the real one back). After it: rebuild, replay uf4 + hooksnap.
+- live2 next for me: boxhook, LEVELPAR-2, SPLHANDLE-PLUMB, PTCIRCLE-LEVEL, DRAGCLICK, SPLIT-CROSS.
+- Curve reach unexplained, listed: ptcdist 0-circle-4 / -5 (4.5 px, not lit). In tests use live's own pixels (pointer = pixel + (0.5, -0.5)).
+- Lead 02:22: don't loosen a test's tolerance without a live capture. HOOKPICK is final (lead). spark: replays not released yet (DECISIONS); one heavy job there.
+- Waking rule (on main): a jump off a line doesn't wake it (hm1218-wake s154, s182, s346); a short line wakes once a walk along it leaves its middle
+  (hm1219-unwake-plain, -shift s45), not from 8 px beside it (0bcd9163c0); the pool's wake and unwake takes all match.
 - dimdraw t2 s25: our VERTICAL comes and goes between runs of the same take (12-19 06:39 matched, 13:40 not): don't fit before rp178.
   sktools2 s27: seen only on a 12-19 15:20 build; rp162 no longer had it for point; rp176's split confirms.
 - Older takes not in the repo (~/tmp/skasm/snapk/tests/ui-parity -> snapchunks-stage; run trials.py / stepdiffs2.py from ~/tmp/skasm/snapk): k3d
@@ -43,14 +34,9 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   TANGENT 89 deg off it). Replay k1 on a new build before fitting: the last result is from 12-19.
 - ~/tmp/skasm/trials.py <take> <a> <b> [ours.json]: steps with pixels, live hover and constraint differences; tanspan.py: lines tangent to arcs.
 - USER-FLOW-4: ignore rows from s515 on until counted on a build with psui's 4039eab1 (lead 00:47).
-- hooksnap t1 + t2 (rp174, HOOKPICK in, the rest not; 571 and 573 of 668): s327 still differs, but not by HOOKPICK: s120/s126 put our left Point 0.13 mm
-  off, so it's in reach one 2 px step earlier and is held (live 8.93 px, ours 8.32, reach 8.5). s459: the arc 5.95 px to the
-  left in live, 6.02 in ours (limit 6.0), from the view s131 left. s568: the same view. s608: BOXPOINT (asked).
-- USER-FLOW-4 t1 (rp174, built before 2 and 3): next after s162 is s178, then all of s192-s534 follows from it (fillet
-  corners). Live's split of the change over the loop isn't fitted: asked OFFLOOP. psui can't read look diffs before that.
-  ~/tmp/skasm/stepdiffs2.py = stepdiffs without constraint lists, constraint deltas printed where they change.
+- ~/tmp/skasm/stepdiffs2.py = stepdiffs without constraint lists, constraint deltas printed where they change.
 - Asked of live2 (REQUESTS.md): SPLHANDLE-PLUMB (splhandle s103), PTCIRCLE-LEVEL (sktools2-point
-  s153), OFFLOOP (uf4 s178), DRAGCLICK, LEVELPAR-2 (two right-to-left lines; how near the Origin's plumb), BOXPOINT (Points just outside a box).
+  s153), OFFLOOP (uf4 s178), DRAGCLICK, LEVELPAR-2 (two right-to-left lines; how near the Origin's plumb), SPLIT-CROSS (s130).
 - DRAGCLICK: after a spline handle drag with something selected the next empty click keeps the selection (12 of 12 in live:
   splhandle s136, s182, s208, s234, s260; sktools2-spline s162), ours clears it. Other drags unknown: don't generalise yet.
 - LISTED, not fitted: splhandle s125, s171, s197, s223, s249 (live bends the spline on a handle drag with a selection, ours moves
