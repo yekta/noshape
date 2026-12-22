@@ -37,6 +37,19 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
+## UPDATE (2026-12-22 18:02 UTC; wins over NOW and over the 17:31 one below)
+
+- **351ba29f** (6 commits, labels among them) is still in the land queue; wanted on main by ~23:00. If it fails, that comes first.
+- **On top of it in psui-uf3, not queued yet (8 commits, 12bf77ed27):** `unread_dim` out; hole452's remembered value; custom table sizes; MAX / MIN beside the
+  palette's tolerance button; the value with text above / below centred as one block; label rules from live2's DIM-LABEL-FOLLOWS-2 (angle, parallel lines, arc
+  length); the dimension orange once its palette is clicked into; the hole table's origin dot. Tests: ops 601 (up to d22d8e51f7), drawing 271, drawing-ui 246,
+  scene 613, all green. Queue them with land-eh2.sh once 351ba29f is on main.
+- **spark's queue** (~/tmp/psui/oldtix.sh): vars.sh (the user's 80 -> 85 mm case, results vars.wait), drw3.sh (3 drawing takes on lblapp2, drw3.out), uf5s.sh (BOM size,
+  uf5s.out); then oldtix-q3.sh. ot/bad.list on this host is from an OLD build: cf137 and the folder count are fixed since, so read the rerun first.
+- **Asked of live2:** THIN-FACE-PICK (a face-only field passes over a face seen as a thin strip). EDGE-ON-FACE-PICK s14 and SK-PATTERN-SEED are near ties: nothing to do.
+- **To check when live2's ten older drawing retakes land:** Edit hatch, Edit detail, Replicate region clear the selection when they open (drawing_hatch.rs:317,
+  drawing_detail.rs:182, drawing_replicate.rs:47, 79); coded from takes with the misplaced sheet.
+
 ## UPDATE (2026-12-22 17:31 UTC; wins over NOW)
 
 - LANDED: 78c07d96's 16 commits and the comparer fix. QUEUED 17:07: 351ba29f (labels, line reach, list drag, glyph row, script limit, matrix; the lead wants it on main by ~23:00 for
