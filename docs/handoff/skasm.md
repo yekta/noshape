@@ -1,38 +1,34 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-22 00:48 UTC. Read docs/DECISIONS.md
+Updated 2026-12-22 01:16 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 2026-12-22 00:48 UTC (newest)
-- LANDED: s203, Extend selection + s162, and HOOKPICK, LEVELPAR, s178 (tip d18b93d4fe). HOOKPICK is final (lead).
-- FIRST STEP after a resume: `grep -E 'FAILED|test result' ~/tmp/skasm/dropmoved-ui.log` (part-studio-ui `sketch` on ymini2 with both
-  fixes; 706 of about 1282 passed, no failure at 00:47). Green: land.sh from worktree skasm-mac (branch agent/skasm-fitlabels, on
-  d18b93d4fe; commits b27751ea57 and f33aa431d2). Not queued yet.
-  1. FITLABELS: Zoom to fit in a sketch frames its dimension labels (part-studio-ui with_dimension_labels). hooksnap s131: a
-     slot's width label (live REST labelRatio 4, labelAngle 90 deg) is the top of live's view; ours now gives live's centre 5.011,
-     height 168.023 and 0.189643 mm/px. No recorded fit speaks against it (~/tmp/skasm/fitdims.py, 16 fits with dimensions).
-  2. DROPMOVED: a Point the drag carries along is no drop target (sketch_mode.rs point_drop_target; replaces the plumb/level
-     exception). hooksnap s588; 5 of 5 in the recordings (~/tmp/skasm/dropmoved.py).
-     Curves keep the old plumb/level exception: no recording of a moved curve.
-  Tests: scene 582 + 10 and sketch 248 + 64 pass with both; the new drop T1 fails with its rule off. part-studio-ui 1349 pass with 1.
-- THEN: OFFLOOP is in (live/sketch/offloop.json, 00:4x, not read yet): fit how a loop's sides share a distance change (solver.rs
-  scale_for_edit; s178's split is under USER-FLOW-4 below), T1s, then the USER-FLOW-4 replay.
-- USER-FLOW-4: ignore rows from s515 on until counted on a build with psui's 4039eab1 (the driver opened "Edit sketch appearance..."
-  instead of "Edit"; lead 00:47).
-- hooksnap t1 + t2 (rp174, HOOKPICK in, the rest not): s327 still differs, but not by HOOKPICK: s120/s126 put our left Point 0.13 mm
+### STATE 2026-12-22 01:16 UTC (newest)
+- LANDED: s203, Extend selection + s162, HOOKPICK, LEVELPAR, s178 (tip d18b93d4fe). HOOKPICK is final (lead).
+- QUEUED 01:13 as 2359238a (worktree skasm-mac, branch agent/skasm-fitlabels; the lead reports it): fit frames dimension labels (hooksnap
+  s131), no join to a Point the drag carries (s588), HOOKPICK on a face seen from behind as a test (live 8 of 8).
+- NEXT TO LAND: branch agent/skasm-wake on top of it, 2 commits: waking for PARALLEL, and Mirror stays the tool shown with a construction
+  mirror line (uf4 s418). Scene and sketch pass. UI tests run in two halves: ~/tmp/skasm/wakeui-a.log (ymini, hover_matrix +
+  dialogs) and wakeui-b.log (ymini2, the rest). Both green: land.sh from skasm-mac.
+  Waking rule: a jump off a line doesn't wake it (hm1218-wake s154, s182, s346); a short line wakes once a walk along it leaves its
+  middle (hm1219-unwake-plain, -shift s45), not from 8 px beside it (0bcd9163c0); a line whose start is level with a woken midpoint
+  gets one MIDPOINT (hm1218-wake s202). Only T1s so far: rp177 is the replay.
+- vibe2, one slot: rp176 (ticket 01:07: hooksnap t1 + t2, uf4 t1, then the rest of rp175's takes; ~/tmp/skasm/rp176.log) runs worktree
+  skasm-uf3's build: main + the three queued fixes + psui-uf3 4039eab1. A rebuild with the waking commit is waiting (~/tmp/skasm/build177.log);
+  when it is done rp177 is started (10 waking takes, marker RP177, results in ~/tmp/skasm/rp176/). Lead: the T2 waits behind it.
+- OFFLOOP has NO RULE (live/sketch/offloop.json): the first pick's original moves unless pinned; the other sides differ by which side is
+  picked first and in or out (b: o o o c, left1: o c c c, right1: all o). live2 has top1, pb, pr, pt, pl running; I asked OFFLOOP-2
+  (REQUESTS.md). Don't code one before those. h and h2 are unusable (the 3 was not taken). uf4 s192-s514 wait for it.
+- USER-FLOW-4: ignore rows from s515 on until counted on a build with psui's 4039eab1 (lead 00:47).
+- hooksnap t1 + t2 (rp174, HOOKPICK in, the rest not; 571 and 573 of 668): s327 still differs, but not by HOOKPICK: s120/s126 put our left Point 0.13 mm
   off, so it's in reach one 2 px step earlier and is held (live 8.93 px, ours 8.32, reach 8.5). s459: the arc 5.95 px to the
   left in live, 6.02 in ours (limit 6.0), from the view s131 left. s568: the same view. s608: BOXPOINT (asked).
 - s120/s126/s459: chords fit, but one seed at R 53 px fits 42, 9, 47 or 14 chords: wait for PTCIRCLE-ZOOM.
 - USER-FLOW-4 t1 (rp174, built before 2 and 3): next after s162 is s178, then all of s192-s534 follows from it (fillet
   corners). Live's split of the change over the loop isn't fitted: asked OFFLOOP. psui can't read look diffs before that.
   ~/tmp/skasm/stepdiffs2.py = stepdiffs without constraint lists, constraint deltas printed where they change.
-- vibe2: rp175 (13 older takes, old build, marker RP175) is running: unwake-undo, snapk2-a, snapk2-b match (snapk2 s297 closed); wake s155,
-  s183, s347 (ours PARALLEL to a line only jumped to for 0.4 s) and s203 (ours a MIDPOINT more); unwake-plain and -shift s46 (live
-  PARALLEL to the line whose END was rested on 0.9 s and that the walk lit again, ours none). Fit these together, not one by one.
-- After RP175: sync the replay tree (worktree skasm-uf3: checkout the new main or f33aa431d2, `NOSHAPE_RB_HOST=vibe2 rb.sh true`), then
-  scp and start ~/tmp/skasm/rp176.sh (local; builds, hooksnap t1 + t2, USER-FLOW-4 t1; marker RP176). It must hold psui's 4039eab1.
 - Asked of live2 (REQUESTS.md): PTCIRCLE-ZOOM (s120/s126), SPLHANDLE-PLUMB (splhandle s103), PTCIRCLE-LEVEL (sktools2-point
   s153), OFFLOOP (uf4 s178), DRAGCLICK, LEVELPAR-2 (two right-to-left lines; how near the Origin's plumb), BOXPOINT (Points just outside a box).
 - DRAGCLICK: after a spline handle drag with something selected the next empty click keeps the selection (12 of 12 in live:
@@ -79,8 +75,8 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   ours VERTICAL to a midpoint point (link_woken_mids + MIDPOINT). Check what our end click infers (rp139/140 logs).
 - INTERSECT s47: INTERSECT_MISSES already exists; s47 is which face the front-top edge pixel picks (front in live, top
   in ours). intersectface takes are in rp137.
-- Then: use s70; hooksnap s327, extend s151 / extend2 s144, splhandle s103 / s148, dimdraw t2 s25, wake
-  s155, sktools2 s27, unwake s46, k1 s556, k3d s104.
+- Then: use s70; hooksnap s327, extend s151 / extend2 s144, splhandle s103 / s148, dimdraw t2 s25,
+  sktools2 s27, k1 s556, k3d s104.
 - psui owns the sktools4 refused-pick rows (coincident, parallel, perpendicular, equal, tangent, symmetric).
 - Known old diffs (not regressions): trimdrag s149, fillet s203, sk553 s35, short-hover s18, wake/wake2/wake3 PARALLEL
   s155/s135, unwake2-chain2 s51, chain3 s55, ctrl s63; transform3 s78 focus.kind (psui's).
