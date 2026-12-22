@@ -87,6 +87,7 @@
 
 namespace noshape
 {
+double faces_volume_precise(const std::vector<TopoDS_Shape>& fs, const gp_XYZ& o);
 namespace
 {
 using ShapeIMap = NCollection_IndexedMap<TopoDS_Shape, TopTools_ShapeMapHasher>;
@@ -105,6 +106,19 @@ double volume_of(const TopoDS_Shape& s)
   BRepGProp::VolumeProperties(s, g, 1e-7);
   return g.Mass();
 }
+
+// UF3-TEMP: a solid's volume about several points: the same where its boundary is closed.
+void closed_volume(const TopoDS_Shape& x, const char* what)
+{
+  std::vector<TopoDS_Shape> fs;
+  for (TopExp_Explorer e(x, TopAbs_FACE); e.More(); e.Next())
+    fs.push_back(e.Current());
+  double v[4];
+  for (int k = 0; k < 4; ++k)
+    v[k] = faces_volume_precise(fs, gp_XYZ(0.03 + (k == 1 ? 0.1 : 0), k == 2 ? 0.1 : 0, 0.006 + (k == 3 ? 0.1 : 0))) * 1e9;
+  std::fprintf(stderr, "sheets: closed %s %.4f; 100 mm along x %+.4f y %+.4f z %+.4f\n", what, v[0], v[1] - v[0], v[2] - v[0], v[3] - v[0]);
+}
+
 
 // A point inside a face, off its edges.
 bool point_in(const TopoDS_Face& f, gp_Pnt& p, gp_Dir& n)
@@ -1481,13 +1495,20 @@ bool sheets_of(Kept& K, const std::vector<Cut2d>& cuts, double run, std::vector<
       NCollection_List<TopoDS_Shape> parts = sp.Modified(e);
       if (parts.IsEmpty())
         parts.Append(e);
+      // (At the sheet's own side a fold goes back on itself, a bit of that side then counted in: the long part alone.)
       TopoDS_Edge own;
-      int         n = 0;
+      double      longest = 0, whole = 0;
       for (const TopoDS_Shape& p : parts)
         if (edges.Contains(p))
-          own = TopoDS::Edge(edges(edges.FindIndex(p)).Oriented(TopAbs_FORWARD)), ++n;
-      if (n != 1)
-        return why = "a fold's edge in " + std::to_string(n) + " of " + std::to_string(parts.Size()) + " parts", false;
+        {
+          GProp_GProps g;
+          BRepGProp::LinearProperties(p, g);
+          whole += g.Mass();
+          if (g.Mass() > longest)
+            longest = g.Mass(), own = TopoDS::Edge(edges(edges.FindIndex(p)).Oriented(TopAbs_FORWARD));
+        }
+      if (own.IsNull() || whole - longest > 1e-3 * whole)
+        return why = "a fold's edge not one: " + std::to_string(longest * 1e3) + " of " + std::to_string(whole * 1e3) + " mm, " + std::to_string(parts.Size()) + " parts", false;
       if (!sheet_from_edge(x.sheet.face, own, x.tip[0], x.tip[1]))
         return why = "no sheet from a fold's edge", false;
       out.push_back(x.sheet);
@@ -2680,6 +2701,7 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
   if (dbg)
   {
     std::fprintf(stderr, "sheets: wall %.4f mm3 valid %d\n", volume_of(result) * 1e9, (int)BRepCheck_Analyzer(result).IsValid());
+    closed_volume(solid, "before"), closed_volume(hollow, "hollow"), closed_volume(result, "wall");
     std::fprintf(stderr, "sheets: solid before %.4f\n", volume_of(solid) * 1e9); // UF3-TEMP
     ShapeIMap rim;
     TopExp::MapShapes(result, TopAbs_EDGE, rim);
