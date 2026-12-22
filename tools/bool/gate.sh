@@ -219,7 +219,14 @@ build() { # <worktree> <with ops 0/1> <out file>
   [ "$2" = 1 ] && cmd="$cmd && cargo test --release -p noshape-ops --test all --no-run"
   # (The CLI, for the Shells timed end to end against the last release's.)
   [ $spd = 1 ] && cmd="$cmd && cargo build --release -p noshape-cli"
-  (cd "$1" && NOSHAPE_RB_HOST=$host tools/tiers/rb.sh bash -c "$bslot bash -c '$cmd'" > "$3" 2>&1)
+  # (By this checkout's rb.sh, which keeps to the host; its connection dropped: again.)
+  local rc
+  for _ in 1 2 3 4 5; do
+    (cd "$1" && NOSHAPE_RB_HOST=$host "$here/../tiers/rb.sh" bash -c "$bslot bash -c '$cmd'" > "$3" 2>&1); rc=$?
+    [ $rc = 255 ] || break
+    say "${1##*/}'s build: the connection to $host dropped"; sleep 60
+  done
+  return $rc
 }
 # (The build's test binaries in its order: the kernel's first, the ops' second.)
 exe() { grep -E 'Executable tests/all.rs' "$1" | sed -n 's|.*(\(.*\)).*|\1|p' | sed -n "$2p"; }
@@ -233,6 +240,7 @@ build "$wt_base" $need_bs "$scratch/gate-build-base.log" & pb=$!
 build "$wt_new" $need_ns "$scratch/gate-build-new.log" & pn=$!
 wait $pb; rb=$?; wait $pn; rn=$?
 cat "$scratch/gate-build-base.log" "$scratch/gate-build-new.log" >> "$log"
+[ $rn != 255 ] && [ $rb != 255 ] || { echo "VERDICT FAIL: the connection to $host dropped at every try of a build: nothing gated"; exit 1; }
 [ $rn = 0 ] || { say "the branch doesn't build (tail of $scratch/gate-build-new.log):"; tail -20 "$scratch/gate-build-new.log" >&2; echo "VERDICT FAIL: the branch doesn't build"; exit 1; }
 [ $rb = 0 ] || { say "main doesn't build: $scratch/gate-build-base.log"; echo "VERDICT FAIL: main ${base:0:9} doesn't build here"; exit 1; }
 bk=$(exe "$scratch/gate-build-base.log" 1); nk=$(exe "$scratch/gate-build-new.log" 1)
