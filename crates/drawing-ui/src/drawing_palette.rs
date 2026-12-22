@@ -96,7 +96,7 @@ pub struct PaletteDlg {
     /// Where it opened (editor px); it stays there while the text changes.
     pub(crate) at: Option<[f32; 2]>,
     /// A click went into it: from then on its halo keeps it open (live2 dim-palette-halo).
-    touched: bool,
+    pub(crate) touched: bool,
     /// The value box's text at a new precision, set on the next render (live2 drw-dimension-dblclick-precision: an
     /// untyped value follows the precision picked, 1.575 -> 1.6).
     retext: Option<String>,
@@ -1084,9 +1084,10 @@ impl DrawingEditor {
                 .border_color(gpui_kit::rgb(0xbbbbbb))
                 .shadow(crate::drawing_chrome::dialog_shadow())
                 .text_color(ink)
-                .capture_any_mouse_down(cx.listener(|this, _, _, _| {
-                    if let Some(p) = &mut this.palette {
+                .capture_any_mouse_down(cx.listener(|this, _, _, cx| {
+                    if let Some(p) = this.palette.as_mut().filter(|p| !p.touched) {
                         p.touched = true;
+                        this.redraw(cx);
                     }
                 }))
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())

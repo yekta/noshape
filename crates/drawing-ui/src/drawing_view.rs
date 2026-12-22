@@ -1846,13 +1846,15 @@ impl DrawingEditor {
                     scene.add_flag(p, state::SELECTED);
                 }
             }
-            // Its palette open, a dimension keeps the tan hover look wherever the pointer is (live drwm-5 p0, q1a, q2).
+            // Its palette open, a dimension keeps the tan hover look wherever the pointer is (live drwm-5 p0, q1a, q2), and
+            // is the selected orange from the first click into the palette (live2 hm1222-paltxt).
             let palette_dim = self.palette.as_ref().filter(|p| !p.hole).map(|p| Sel::Annotation(p.id));
             for d in dims.iter().filter(|d| hovered_dim != Some(**d) && palette_dim != Some(**d)) {
                 self.push_annotation_look(&mut scene, b, &self.picks_of(*d), DRAWING_SELECTED);
             }
             if let Some(d) = palette_dim.filter(|d| self.tool_picks_edges() || hover.and_then(|h| self.sel_of_pick(h)) != Some(*d)) {
-                self.push_annotation_look(&mut scene, b, &self.picks_of(d), DRAWING_HOVER);
+                let colour = if self.palette.as_ref().is_some_and(|p| p.touched) { DRAWING_SELECTED } else { DRAWING_HOVER };
+                self.push_annotation_look(&mut scene, b, &self.picks_of(d), colour);
             }
             if let Some(id) = self.placed_callout_lit() {
                 self.push_annotation_look(&mut scene, b, &self.picks_of(Sel::Annotation(id)), DRAWING_SELECTED);

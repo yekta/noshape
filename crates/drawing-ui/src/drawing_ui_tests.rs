@@ -766,7 +766,17 @@ fn the_dimension_palettes_halo_keeps_it_open_once_clicked_into(cx: &mut TestAppC
     open(cx);
     assert!(!click(cx, -20., 60.), "a click in the halo closes a palette not clicked into");
     open(cx);
+    // (Live2 hm1222-paltxt: tan while it is only open, the selected orange once clicked into.)
+    let looks = |cx: &mut TestAppContext| {
+        cx.update(|cx| {
+            let scene = editor.read(cx).build_scene();
+            let has = |c: u32| scene.instances.iter().any(|i| i.layer == -4 && i.color == crate::theme::lin(c));
+            (has(0xccb292), has(0xcc925c))
+        })
+    };
+    assert_eq!(looks(cx), (true, false), "tan");
     assert!(click(cx, 40., 52.), "a click into Prefix keeps it open");
+    assert_eq!(looks(cx), (false, true), "orange");
     assert!(click(cx, -20., 60.), "then a click in the halo keeps it open");
     assert!(click(cx, 200., -15.), "twice, above it too");
     assert!(!click(cx, 200., -60.), "a click past the halo closes it");
