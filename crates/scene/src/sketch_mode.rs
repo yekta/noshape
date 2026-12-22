@@ -1262,10 +1262,6 @@ pub struct SketchEditor {
     /// The model edge woken last and its ends in the sketch (live sketch-gaps 1c: a line from a start then offers
     /// PERPENDICULAR to it; live2 wake-parallel: its ends give horizontal / vertical alignment, never a parallel).
     pub woken_edge: Option<(noshape_model::reference::Reference, DVec2, DVec2)>,
-    /// Where the pointer's walk began: the last click, or where its last jump landed (`walked_off_line`).
-    walked_from: Option<DVec2>,
-    /// The pointer's place before `cursor`.
-    cursor_before: Option<DVec2>,
     /// A sketch's first Line start: an edge lit there stays lit while the pointer leaves it (live2 hm1218-vperp2 n-B-in10:
     /// no hover change on a 37 px move off it; the same line later clears it).
     edge_held: Option<DVec2>,
@@ -2312,8 +2308,6 @@ impl SketchEditor {
             edge_acquiring: None,
             edge_seen: None,
             woken_edge: None,
-            walked_from: None,
-            cursor_before: None,
             edge_held: None,
             line_drawn: false,
             woken_point: None,
@@ -3457,21 +3451,24 @@ impl SketchEditor {
         self.woken.truncate(10);
     }
 
-    /// The sketch's one line, when the pointer walked from its last point to `p` near its first: a Line started there wakes
-    /// it (live2 hm1222-wakejump, walked in 10 px steps: within 58 px of it in x and in y, not 59; a walk 48 deg off its
-    /// direction, not 72, ev1213-sketch-line-parallel-to-slanted-line; not with a line drawn before it,
-    /// -third-line-3deg-off-second; never in one jump, hm1222-steep3).
-    fn walked_off_line(&self, sk: &Sketch, p: DVec2) -> Option<EntityId> {
+    /// The line a move to `p` lights, which wakes it: within 7.5 px of the middle of the pointer's pixel, no point of the
+    /// sketch or line's midpoint in the 7.5 px square round it (live2 hm1222-wakejump 1-7, -steep5, ev1213 and ev1214's
+    /// lines hovered at their middle, hm1219-unwake: all 102 places the pointer went by a line, however far apart its
+    /// moves). On the square's edge a point left of or below the pointer is out, one right of or above it in.
+    fn lit_line(&self, sk: &Sketch, p: DVec2) -> Option<EntityId> {
         let m = self.screen_metric().unwrap_or(noshape_sketch::ScreenMetric(glam::DMat2::IDENTITY));
-        let mut lines = sk.entities().filter_map(|e| match sk.curve(e.id) {
-            Some(Curve2::Line { a, b }) => Some((e.id, a, b)),
+        let (px, r) = (self.world_per_px, self.world_per_px * INFERENCE_PX);
+        let from = |x: f64, y: f64| p + m.0.inverse() * (DVec2::new(x, y) * px);
+        let (centre, square) = (from(0.5, 0.5), from(0.55, 0.45));
+        let on_point = |q: DVec2| m.box_len(q - square) < r;
+        if sk.entities().any(|e| sk.point(e.id).is_some_and(on_point)) {
+            return None;
+        }
+        let lines = sk.entities().filter_map(|e| match sk.curve(e.id) {
+            Some(Curve2::Line { a, b }) if ![a, b, (a + b) * 0.5].into_iter().any(on_point) => Some((e.id, m.len(m.closest_on_segment(a, b, centre) - centre))),
             _ => None,
         });
-        let (l, (h, a, b), None) = (self.walked_from?, lines.next()?, lines.next()) else { return None };
-        let (d, du) = (m.0 * (p - l), m.0 * (b - a));
-        let off_end = m.len(b - l) < self.world_per_px * INFERENCE_PX && d.length() > self.world_per_px * 2.0 * INFERENCE_PX;
-        let along = d.dot(du).abs() >= 0.5 * d.length() * du.length();
-        (off_end && along && m.box_len(p - a) <= self.world_per_px * 58.5).then_some(h)
+        lines.filter(|(_, off)| *off <= r).min_by(|x, y| x.1.total_cmp(&y.1)).map(|(e, _)| e)
     }
 
     fn wake_curve(&mut self, e: EntityId) {
@@ -3681,11 +3678,6 @@ impl SketchEditor {
             self.center_arc_sweep = 0.0;
         }
         let last = self.cursor;
-        let before = if last == Some(p) { self.cursor_before } else { std::mem::replace(&mut self.cursor_before, last) };
-        let m = self.screen_metric().unwrap_or(noshape_sketch::ScreenMetric(glam::DMat2::IDENTITY));
-        if last.is_none_or(|l| m.len(p - l) > self.world_per_px * 2.0 * INFERENCE_PX) {
-            self.walked_from = Some(p);
-        }
         if last != Some(p) {
             self.prev_cursor = last;
         }
@@ -3782,52 +3774,10 @@ impl SketchEditor {
                     metric.is_none() || !matches!(c, Curve2::Circle { .. } | Curve2::Arc { .. }) || noshape_sketch::inference::curve_in_reach(&c, p, metric.as_ref(), self.world_per_px * INFERENCE_PX)
                 })
             };
-            // A line wakes from inside it: not at or past an end (live2 b598df894e, ev1214: an end rested on, then a move
-            // 3 mm straight off along it, gives no PARALLEL, 34 or 40 px long), nor at a short line's midpoint, which
-            // wakes the midpoint instead (733b98ab19, 7048979df9, ev1214), until a walk along it leaves that
-            // (hm1219-unwake-plain s46, -shift; not from 8 px beside it, 0bcd9163c0).
-            let now_at = p;
-            let ends_or_middle = |h: EntityId, p: DVec2| match data.sketch.curve(h) {
-                Some(Curve2::Line { a, b }) => {
-                    let m = metric.unwrap_or(noshape_sketch::ScreenMetric(glam::DMat2::IDENTITY));
-                    let (q, box_px) = (m.closest_on_segment(a, b, p), self.world_per_px * INFERENCE_PX);
-                    let at_end = m.len(q - a).min(m.len(q - b)) < box_px;
-                    let in_middle = |p: DVec2| m.box_len((a + b) * 0.5 - p) <= box_px;
-                    let beside = |l: DVec2| in_middle(l) && m.len(m.closest_on_segment(a, b, l) - l) > box_px;
-                    at_end || (m.len(b - a) < self.world_per_px * noshape_sketch::inference::SHORT_LINE_PX && (in_middle(now_at) || last.is_some_and(beside)))
-                }
-                _ => false,
-            };
-            // (The hover came from the last place.)
-            let picked = data.sketch.pick_on_screen(p, reach, metric.as_ref()).map(|h| (h, p)).or(self.hover.filter(|h| near(*h)).map(|h| (h, last.unwrap_or(p))));
-            // Nor from its end point the last move was on (live2 0bcd9163c0 ev1213-sketch-hover-first-line-start-*: off
-            // the last line's end, 4 px beside it 9 px along, no PARALLEL or PERPENDICULAR to it after).
-            // (The app's Escape leaves no hover, so the last pointer place counts too: 0bcd9163c0 replayed.)
-            let left_end = |h: EntityId| {
-                let m = metric.unwrap_or(noshape_sketch::ScreenMetric(glam::DMat2::IDENTITY));
-                let on = |pt: EntityId| last.zip(data.sketch.point(pt)).is_some_and(|(l, q)| m.len(q - l) < self.world_per_px * INFERENCE_PX);
-                // (Not from a click placed there: a line drawn from a line's end is square to it, the snaps matrix's
-                // line/from-a-line/perpendicular.)
-                // (Nor from a jump: the matrix's pointer goes from the setup line's end straight to its middle.)
-                let walked = last.is_none_or(|l| m.len(p - l) <= self.world_per_px * 2.0 * INFERENCE_PX);
-                walked && self.clicks.is_empty() && data.sketch.entity(h).and_then(|e| e.endpoints()).is_some_and(|(s, e)| on(s) || on(e))
-            };
-            // A line wakes only by a move along it from over it (live2 hm1218-wake3: a walk off it 21 deg from its
-            // direction or along it then a jump wakes it, not one 24 deg off it whose second place is 8 px beside it,
-            // hm1222-wakejump REVright62; an arrival and a rest, small moves toward it, a walk across or
-            // off it square never do; nor does a jump away, hm1218-wake s154, s182, s346).
-            let along = |h: EntityId| {
-                let Some(Curve2::Line { a, b }) = data.sketch.curve(h) else { return true };
-                let (Some(l), Some(u)) = (last, (b - a).try_normalize()) else { return false };
-                let m = metric.unwrap_or(noshape_sketch::ScreenMetric(glam::DMat2::IDENTITY));
-                let (d, du) = (m.0 * (p - l), m.0 * u);
-                let over = |q: DVec2, px: f64| m.len(m.closest_on_segment(a, b, q) - q) <= px;
-                let snap = self.world_per_px * INFERENCE_PX;
-                let inside = |q: DVec2| over(q, snap) && m.len(q - a).min(m.len(q - b)) >= snap;
-                let walked = m.len(p - l) <= self.world_per_px * 2.0 * INFERENCE_PX && before.is_some_and(inside);
-                over(l, reach) && (walked || over(p, snap)) && d.length() > 0.0 && d.dot(du).abs() >= d.perp_dot(du).abs()
-            };
-            if let Some(h) = picked.filter(|(h, at)| !is_point(&data.sketch, *h) && rim_ok(*h) && !ends_or_middle(*h, *at) && !left_end(*h) && along(*h)).map(|(h, _)| h) {
+            let picked = data.sketch.pick_on_screen(p, reach, metric.as_ref()).or(self.hover.filter(|h| near(*h)));
+            let line = |h: &EntityId| matches!(data.sketch.curve(*h), Some(Curve2::Line { .. }));
+            let rim = picked.filter(|h| !is_point(&data.sketch, *h) && !line(h) && rim_ok(*h));
+            if let Some(h) = self.lit_line(&data.sketch, p).or(rim) {
                 self.wake_curve(h);
             }
             // A plumb or level model edge within reach of a Line's start wakes with no rest (live2 edge-wake-pass-1210:
@@ -6163,9 +6113,6 @@ impl SketchEditor {
                     if !self.line_drawn {
                         self.edge_held = Some(click.pos);
                     }
-                    if let Some(h) = self.cursor.and_then(|p| self.walked_off_line(sk, p)) {
-                        self.wake_curve(h);
-                    }
                     // A start on a line wakes it, however the pointer came: the new line goes on square to it (the
                     // snaps matrix's line/from-a-line/perpendicular; live2 55afb12348 "on the line").
                     let on = click.inference.as_ref().and_then(|i| i.constraints.iter().find_map(|c| match *c {
@@ -6193,7 +6140,6 @@ impl SketchEditor {
                     return EditOutcome::none();
                 }
                 self.line_drawn = true;
-                self.walked_from = self.cursor;
                 self.edge_held = None;
                 let fresh = self.chain_end.is_none();
                 let (a, autos_a) = match self.chain_end {
@@ -16481,17 +16427,8 @@ mod tests {
     #[test]
     fn a_hovered_line_stays_woken_when_the_tool_goes_off_and_on() {
         let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
-        let wpp = 1e-3 / 3.6;
-        // (Live's recorder walks the pointer in steps of 10 px at most.)
-        let hover = |ed: &mut SketchEditor, d: &mut SketchData, p: DVec2| {
-            let from = ed.cursor.unwrap_or(p);
-            let n = ((p - from).length() / (10.0 * ed.world_per_px)).ceil().max(1.0);
-            for k in 1..=n as u32 {
-                let q = from + (p - from) * (f64::from(k) / n);
-                ed.pointer_move(d, q, false, false);
-                ed.hover = d.sketch.pick(q, ed.world_per_px * 4.0);
-            }
-        };
+        let wpp = LIVE_WPP;
+        let hover = live_walk;
         for case in ["middle", "middle, tool off and on", "middle, then a second line", "none", "end"] {
             let (mut ed, mut d) = editor(Tool::Line);
             ed.world_per_px = wpp;
@@ -16983,15 +16920,30 @@ mod tests {
         }
     }
 
+    /// Live's Top view as opened: metres per pixel.
+    const LIVE_WPP: f64 = 0.275365e-3;
+
+    /// The pointer walked to `to` as live's recorder does: 10 px a move at most, 3 moves at least, each at a whole pixel.
+    fn live_walk(ed: &mut SketchEditor, d: &mut SketchData, to: DVec2) {
+        let px = |p: DVec2| v(p.x / LIVE_WPP + 1082.0, 519.5 - p.y / LIVE_WPP);
+        let at = |q: DVec2| v(q.x - 1082.0, 519.5 - q.y) * LIVE_WPP;
+        let (a, b) = (px(ed.cursor.unwrap_or(to)), px(to));
+        let n = ((b - a).length() / 10.0).ceil().max(3.0);
+        for k in 1..=n as u32 {
+            let q = at((a.lerp(b, f64::from(k) / n) + 1e-3).floor());
+            ed.pointer_move(d, q, false, false);
+            ed.hover = d.sketch.pick(q, LIVE_WPP * 4.0);
+        }
+    }
+
     /// Live2 hm1222-wakejump (Top, 0.2754 mm/px, pixels): a line, Escape, l, a walk in 10 px steps from its last point to
-    /// the next line's start, drawn along it: PARALLEL when that start is within 58 px of its first point in x and in y, whichever
-    /// way it was drawn and however long the next one is. Then ev1213-sketch-line-parallel-to-slanted-line (a walk 72 deg
-    /// off it), -third-line-3deg-off-second (another line before it) and -selected-line-hover-its-end-and-other-line (5.8 deg
-    /// clockwise of it): nothing. In one jump to that start none takes it, however the
-    /// pointer goes on to the end (hm1222-steep2, -steep3). t: how far off its direction the
-    /// next one is, in degrees; steep: its end moved by so many px, line 1 76 deg up.
+    /// the next line's start, drawn along it: PARALLEL when a step on the way lights it (`lit_line`), whichever way it was
+    /// drawn and however long the next one is. Not from ev1213-sketch-line-parallel-to-slanted-line's walk 72 deg off it,
+    /// nor -third-line-3deg-off-second or -selected-line-hover-its-end-and-other-line (5.8 deg clockwise of it). In one
+    /// jump to that start none takes it, however the pointer goes on to the end (hm1222-steep2, -steep3). t: how far off
+    /// its direction the next one is, in degrees; steep: its end moved by so many px, line 1 76 deg up.
     #[test]
-    fn a_walk_to_near_a_lines_first_point_wakes_it_as_live2_wakejump() {
+    fn a_walk_off_a_lines_end_wakes_it_as_live2_wakejump() {
         let wpp = 0.275365e-3;
         let at = |x: f64, y: f64| v(x + 0.5 - 1082.5, 519.0 - (y - 0.5)) * wpp;
         let (l1, rev) = ([(1119.0, 501.0), (1191.0, 475.0)], [(1191.0, 475.0), (1119.0, 501.0)]);
@@ -17058,7 +17010,7 @@ mod tests {
             for line in before.chunks(2).chain([&next[..]]) {
                 for (&(x, y), walked) in line.iter().zip(walked) {
                     let to = v(x, y);
-                    let steps = if walked { ((to - from).length() / 10.0).ceil().max(8.0) as usize } else { 1 };
+                    let steps = if walked { ((to - from).length() / 10.0).ceil().max(3.0) as usize } else { 1 };
                     for k in 1..=steps {
                         let q = from.lerp(to, k as f64 / steps as f64);
                         ed.pointer_move(&mut d, at(q.x.floor(), q.y.floor()), false, false);
@@ -17071,6 +17023,48 @@ mod tests {
             }
             if d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Parallel { .. })) != (parallel && walked[0]) {
                 wrong.push((name, walked));
+            }
+        }
+        assert!(wrong.is_empty(), "{wrong:?}");
+    }
+
+    /// Live2 hm1222-steep5 (each case twice): line 1, Escape, l, the moves below, then one jump to the next line's start and
+    /// one to its end, 3 px right of line 1's last point and along the line: PARALLEL when a move lit line 1 off its ends
+    /// and midpoint, VERTICAL above its last point when only that was lit, else nothing.
+    #[test]
+    fn a_line_lit_before_a_jump_to_the_next_start_wakes_as_live2_steep5() {
+        let at = |x: f64, y: f64| v(x - 1082.0, 519.5 - y) * LIVE_WPP;
+        let walk = |to: (f64, f64), n: u32| -> Vec<(f64, f64)> {
+            (1..=n).map(|k| f64::from(k) / f64::from(n)).map(|t| ((1191.0 + (to.0 - 1191.0) * t).floor(), (475.0 + (to.1 - 475.0) * t).floor())).collect()
+        };
+        let cases = [
+            ("to half way", walk((1158.0, 460.0), 4), Some("Parallel")),
+            ("along it", walk((1140.0, 493.0), 6), Some("Parallel")),
+            ("14 px off its end", walk((1181.0, 465.0), 4), Some("Vertical")),
+            ("on its end", vec![(1190.0, 475.0), (1191.0, 474.0), (1192.0, 475.0)], Some("Vertical")),
+            ("by its middle", vec![(1155.0, 488.0), (1156.0, 488.0), (1157.0, 487.0), (1156.0, 488.0)], None),
+            ("on its first point", vec![(1119.0, 501.0), (1120.0, 501.0), (1119.0, 500.0), (1120.0, 501.0)], None),
+            ("half way in one move", vec![(1158.0, 460.0), (1151.0, 457.0), (1145.0, 454.0), (1139.0, 451.0), (1133.0, 448.0), (1127.0, 446.0)], None),
+        ];
+        let mut wrong = vec![];
+        for (case, moves, want) in cases {
+            let (mut ed, mut d) = editor(Tool::Line);
+            ed.world_per_px = LIVE_WPP;
+            ed.screen_map = Some((DVec2::ZERO, v(LIVE_WPP, 0.0), v(0.0, -LIVE_WPP)));
+            click(&mut ed, &mut d, at(1119.0, 501.0));
+            click(&mut ed, &mut d, at(1191.0, 475.0));
+            ed.cancel();
+            ed.set_tool(Tool::Line);
+            for (x, y) in moves.into_iter().chain([(1126.0, 446.0)]) {
+                ed.pointer_move(&mut d, at(x, y), false, false);
+                ed.hover = d.sketch.pick(at(x, y), LIVE_WPP * 4.0);
+            }
+            click(&mut ed, &mut d, at(1126.0, 446.0));
+            ed.pointer_move(&mut d, at(1194.0, 420.0), false, false);
+            click(&mut ed, &mut d, at(1194.0, 420.0));
+            let got: Vec<String> = d.sketch.constraints().map(|c| format!("{:?}", c.kind).split([' ', '{', '(']).next().unwrap_or_default().to_owned()).collect();
+            if got != want.map(str::to_owned).into_iter().collect::<Vec<_>>() {
+                wrong.push((case, got));
             }
         }
         assert!(wrong.is_empty(), "{wrong:?}");
@@ -17093,7 +17087,7 @@ mod tests {
         ed.pointer_move(&mut d, end, false, false);
         ed.hover = d.sketch.pick(end, wpp * 4.0);
         for k in 1..=14 {
-            let p = end + v(-65.0, 101.0) * (wpp * f64::from(k) / 14.0);
+            let p = end + v((-65.0 * f64::from(k) / 14.0).floor(), (101.0 * f64::from(k) / 14.0).ceil()) * wpp;
             ed.pointer_move(&mut d, p, false, false);
             // (Lit 6.2 px beside it, dark at 9.4, as in live.)
             ed.hover = d.sketch.pick(p, wpp * 7.5);
@@ -17806,58 +17800,50 @@ mod tests {
         }
     }
 
-    /// Live2 4bcb675fd2, 8241cc4ffd, 733b98ab19 (ev1213-sketch-{250,76,40}px-line-woken-then-*deg-off-parallel*; Top, 3.6
-    /// px/mm): a line at 20 deg, Escape, l, its middle hovered, then a line as long as it about 50 mm away, steeper by a
-    /// few degrees: 250 px long, PARALLEL at 1 and 1.5 deg, not 2 or 3; 76 px, at 5 deg, not 7 or 8; 40 px, never (3 to 12
-    /// deg). 18212f97: a 76 px line 4 deg off the 250 px one takes it (5.3 px); a 249 px line 0.26 deg off a 40 px one
-    /// doesn't. A short line's middle wakes only the midpoint (`SHORT_LINE_PX`).
+    /// Live2's lines at 20 deg, Escape, l, a hover, then a line a few degrees steeper 45 to 50 mm above, in the pixels live
+    /// clicked (ev1213-sketch-{250,76,40}px-*, ev1214-sketch-*px-ref-*): the first line's ends and the places hovered, then
+    /// each next line and whether it took PARALLEL. 252 px long hovered at its middle: 1.5 deg off, not 2; 76 px: 5, not 7;
+    /// 46 px and more: 5; 44 px and less never, no move on the way being off both its end and its midpoint. 40 px long
+    /// hovered a quarter along: up to 10 deg. Its end rested on, then a move straight on or a jump away: nothing.
     #[test]
-    fn parallel_to_a_hovered_line_reaches_8_px_as_live2_733b98ab19() {
-        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
-        let wpp = 1e-3 / 3.6;
-        // (Length in mm, the new line's start, its degrees off with PARALLEL or not.)
-        type Takes = (f64, DVec2, &'static [(f64, bool)]);
-        let cases: [Takes; 3] = [
-            (69.4, mm(-34.7, 10.0), &[(1.0, true), (1.5, true), (2.0, false), (3.0, false)]),
-            (21.1, mm(-4.55, 16.0), &[(5.0, true), (7.0, false), (8.0, false)]),
-            (11.1, mm(12.0, 16.0), &[(3.0, false), (5.0, false), (8.0, false), (12.0, false)]),
+    fn parallel_to_a_hovered_line_as_live2_recorded_it() {
+        type Px = (i32, i32);
+        let takes: [(&[Px], &[(Px, Px, bool)]); 14] = [
+            (&[(964, 671), (1201, 585), (1083, 628)], &[((956, 483), (1188, 384), false), ((956, 483), (1190, 388), false), ((956, 483), (1192, 392), true), ((978, 461), (1213, 369), true), ((1039, 461), (1109, 430), true)]),
+            (&[(1064, 635), (1101, 621), (1083, 628)], &[((1062, 483), (1097, 461), false), ((1062, 483), (1097, 463), false), ((1062, 483), (1098, 464), false), ((1084, 461), (1118, 440), false), ((1084, 461), (1119, 441), false), ((1084, 461), (1120, 442), false), ((1084, 461), (1120, 443), false), ((1084, 461), (1121, 444), false), ((1126, 461), (1160, 440), false), ((1126, 461), (1161, 441), false), ((1126, 461), (1162, 442), false), ((1126, 461), (1162, 443), false), ((1126, 461), (1163, 444), false), ((1126, 461), (1163, 445), false), ((1126, 461), (1361, 371), false)]),
+            (&[(1064, 635), (1101, 621), (974, 483)], &[((1126, 461), (1163, 442), false), ((1126, 461), (1163, 444), false)]),
+            (&[(1064, 635), (1101, 621), (1068, 633)], &[((1126, 461), (1163, 444), true)]),
+            (&[(1064, 635), (1101, 621)], &[((1126, 461), (1163, 444), false)]),
+            (&[(1064, 635), (1101, 621), (1074, 631)], &[((1126, 461), (1159, 437), false), ((1126, 461), (1161, 440), true), ((1126, 461), (1163, 442), true), ((1126, 461), (1163, 444), true)]),
+            (&[(1047, 641), (1118, 615), (1083, 628)], &[((1066, 461), (1134, 425), false), ((1066, 461), (1134, 426), false), ((1066, 461), (1135, 429), true)]),
+            (&[(1064, 635), (1101, 621), (1101, 621), (1112, 617)], &[((1126, 461), (1162, 443), false)]),
+            (&[(1063, 635), (1102, 621), (1083, 628)], &[((1126, 461), (1164, 443), false)]),
+            (&[(1062, 636), (1103, 620), (1083, 628)], &[((1126, 461), (1166, 442), false)]),
+            (&[(1061, 636), (1104, 620), (1083, 628)], &[((1126, 461), (1168, 441), true)]),
+            (&[(1060, 636), (1105, 620), (1083, 628)], &[((1126, 461), (1170, 440), true)]),
+            (&[(1055, 638), (1110, 618), (1083, 628)], &[((1126, 461), (1179, 436), true)]),
+            (&[(1050, 640), (1115, 616), (1083, 628)], &[((1126, 461), (1188, 431), true)]),
         ];
-        // (Ref length, new length, start, degrees off, PARALLEL.)
-        let mixed: [(f64, f64, DVec2, f64, bool); 2] = [(69.4, 21.1, mm(-4.55, 16.0), 4.0, true), (11.1, 69.2, mm(-34.7, 10.0), 0.26, false)];
-        let base = 20f64.to_radians();
-        // 7048979df9, b598df894e: the 40 px line hovered a quarter along wakes its direction (the new line 40 px).
-        let along: [(f64, bool); 4] = [(3.99, true), (6.5, true), (10.0, true), (15.4, false)];
-        // ev1214: a 48 px (13.15 mm) or 45.5 px line's middle hovered, a line as long 5 deg steeper takes PARALLEL; 43.6 px
-        // 4.1 deg off and 41.1 px 5.65 deg off don't.
-        let runs = cases.iter().flat_map(|(len, a, angles)| angles.iter().map(move |(deg, want)| (*len, *len, *a, *deg, *want, 0.0))).chain(mixed.map(|(l, n, a, d, w)| (l, n, a, d, w, 0.0)));
-        let runs = runs.chain(along.iter().map(|(deg, want)| (11.1, 11.1, mm(12.0, 16.0), *deg, *want, 0.25))).chain([(13.15, 13.15, 5.0, true), (12.12, 12.12, 4.1, false), (12.63, 12.63, 5.0, true), (11.41, 11.41, 5.65, false)].map(|(l, n, deg, w)| (l, n, mm(12.0, 16.0), deg, w, 0.0)));
-        for (len, new_len, a, deg, want, at) in runs {
+        let at = |(x, y): Px| v(f64::from(x) - 1082.0, 519.5 - f64::from(y)) * LIVE_WPP;
+        let mut wrong = vec![];
+        for (before, start, end, parallel) in takes.iter().flat_map(|(before, next)| next.iter().map(move |(s, e, p)| (before, *s, *e, *p))) {
             let (mut ed, mut d) = editor(Tool::Line);
-            ed.world_per_px = wpp;
-            ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
-            let (mid, half) = (mm(0.0, -30.0), v(base.cos(), base.sin()) * (len * 0.5e-3));
-            click(&mut ed, &mut d, mid - half);
-            click(&mut ed, &mut d, mid + half);
+            ed.world_per_px = LIVE_WPP;
+            ed.screen_map = Some((DVec2::ZERO, v(LIVE_WPP, 0.0), v(0.0, -LIVE_WPP)));
+            click(&mut ed, &mut d, at(before[0]));
+            click(&mut ed, &mut d, at(before[1]));
             ed.cancel();
             ed.set_tool(Tool::Line);
-            // (Live's recorder walks the pointer in steps of 10 px at most: from the line's end to the place hovered, then
-            // to the new start. The hover goes once it's off the line.)
-            let rest = mid - half * 2.0 * at;
-            for (from, to) in [(mid + half, rest), (rest, a)] {
-                let n = ((to - from).length() / (10.0 * wpp)).ceil();
-                for k in 1..=n as u32 {
-                    let p = from + (to - from) * (f64::from(k) / n);
-                    ed.pointer_move(&mut d, p, false, false);
-                    ed.hover = d.sketch.pick(p, ed.world_per_px * 4.0);
-                }
+            for p in before[2..].iter().chain([&start]) {
+                live_walk(&mut ed, &mut d, at(*p));
             }
-            ed.hover = None;
-            let t = base + deg.to_radians();
-            click(&mut ed, &mut d, a);
-            click(&mut ed, &mut d, a + v(t.cos(), t.sin()) * (new_len * 1e-3));
-            let parallel = d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Parallel { .. }));
-            assert_eq!(parallel, want, "{len} mm ref hovered {at} of it past its middle, {new_len} mm line, {deg} deg");
+            click(&mut ed, &mut d, at(start));
+            click(&mut ed, &mut d, at(end));
+            if d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Parallel { .. })) != parallel {
+                wrong.push((&before[..], start, end, parallel));
+            }
         }
+        assert!(wrong.is_empty(), "{wrong:?}");
     }
 
     /// Live2 55afb12348 (ev1213-sketch-hovered-*, -line-started-on-line-2deg-off-perpendicular; Top, 3.6 px/mm), a
@@ -17870,17 +17856,8 @@ mod tests {
     #[test]
     fn hovered_curves_wake_as_live2_55afb12348() {
         let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
-        let wpp = 1e-3 / 3.6;
-        // (Live's recorder walks the pointer in steps of 10 px at most.)
-        let hover = |ed: &mut SketchEditor, d: &mut SketchData, p: DVec2| {
-            let from = ed.cursor.unwrap_or(p);
-            let n = ((p - from).length() / (10.0 * ed.world_per_px)).ceil().max(1.0);
-            for k in 1..=n as u32 {
-                let q = from + (p - from) * (f64::from(k) / n);
-                ed.pointer_move(d, q, false, false);
-                ed.hover = d.sketch.pick(q, ed.world_per_px * 4.0);
-            }
-        };
+        let wpp = LIVE_WPP;
+        let hover = live_walk;
         let kinds = |d: &SketchData| -> Vec<String> { d.sketch.constraints().map(|c| format!("{:?}", c.kind).split([' ', '{', '(']).next().unwrap_or_default().to_owned()).collect() };
         for case in ["second circle", "tangent", "midpoint", "extension", "35 deg", "on the line"] {
             let circle = matches!(case, "second circle" | "tangent");

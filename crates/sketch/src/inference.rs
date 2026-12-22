@@ -291,11 +291,6 @@ const CHAIN_PERPENDICULAR_REACH_PX: f64 = 9.0;
 /// The most a line can be off a woken line's direction and take PARALLEL (a short line's reach: live2 7048979df9, a 40
 /// px line about 10 deg off a 40 px one takes it, 15.4 deg doesn't).
 const PARALLEL_REACH_DEG: f64 = 15.0;
-/// A line shorter than this on screen rested on at its midpoint wakes the midpoint, not its direction: no PARALLEL to
-/// it (live2 733b98ab19 ev1213-sketch-40px-line-woken-then-*: its middle hovered, a 40 px line nothing from 3 to 12
-/// deg; b598df894e, 7048979df9: hovered a quarter along, PARALLEL at 4, 6.5 and 10 deg; ev1214: 48, 58 and 68 px
-/// lines' middles hovered give it at 5 deg; 41.1 px 5.65 deg off and 43.6 px 4.1 deg off don't, 45.5 and 47.4 px do).
-pub const SHORT_LINE_PX: f64 = 44.5;
 /// How much less than the snap radius a point reaches to the pointer's left, in px.
 pub const POINTER_RIGHT_SHORT_PX: f64 = 1.5;
 /// Whether `v` on screen (a target from the pointer) is no farther than `left` to the pointer's left, the edge in.
