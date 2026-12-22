@@ -1,10 +1,10 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-22 06:40 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-22 08:01 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
 
-- Worktree /root/projects/noshape-wt/psui, branch agent/psui. Commit as yekta (AGENTS.md), subject "psui: …".
+- Worktrees /root/projects/noshape-wt/psui-uf3 (code), psui-handoff (docs only), psui-spark (main 73a7cb757d, its app on spark). Commit as yekta (AGENTS.md), subject "psui: …".
 - Hosts (vibex9 is gone): **spark** first, for crate tests (`NOSHAPE_RB_HOST=spark`, cargo -j 8), app builds and replays; **ymini** is rb.sh's
   default for psui* (one FIFO build slot, see MAC below), for what needs macOS; **vibe2** only when spark is held (cargo -j 3; its
   slot is for bool's gate and qa). spark is the user's production machine: DECISIONS "spark" first.
@@ -37,26 +37,26 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (2026-12-22 06:40 UTC; wins over everything below)
-- LANDED bf40dc385b: drawing rows 26 px, assembly rows 24 of 26 px, `related_line`, Extend's marks (uf4 s137-s143).
-- WAITING in spark's slot: main's app (~/agents/psui-spark/target/debug/noshape, built at 73a7cb757d) replays dr-b, manip-mf-look and userflow4 t1 with shots
-  (~/tmp/psui/main-px.wait ends SIX-DONE; out ~/tmp/psui/mainpx/). For: the rows and Extend's marks in the app's pixels (compare with
-  /root/psui-scratch/uf4look.py, RP=<dir>; before-shots in spark's ~/tmp/psui/six/), then the matrix rows that say "pixels in the app not
-  read yet" (interaction-feel.md ~126, 127, 1191-1193).
-- LANDING from psui-uf3 (/root/psui-scratch/land-gpu.log): NOSHAPE_REQUIRE_GPU (green on vibe2 and spark, no test had been skipping there), the Fillet 4 mm and
-  Keep tools seeds, qa's submenu and chooser rules in run.py, the chooser's Sort mark, the cull test's limit (T2-BACK-FACE-CULL-5PX: 5 pixels of the
-  cylinder's outline, 1-3 levels of 255; the renderer is right).
-- DONE: the four Fillet takes match on spark. USER-FLOW-3 474/481 in both takes: s444-449 Shell 1 at 2.5 mm (bool's SHELL S1-S3), s109 tooltip timing (closed).
-- OPEN, from qa (TICKETS "qa 12-22 06:00"):
-  - P2 DRW-ORDINATE-MENU-ON-VIEW, ours: right-click on the Top view's corner [40, 0, 10], where the ordinate's second line starts, takes the dimension
-    in live, the view in ours (drw-ordinate-reset-menu s7; our recording in /root/psui-scratch/qadrw). `open_context_menu` (drawing_tools.rs) uses the press's
-    pick: check the gap from the corner to the line against our pick distance, and which wins over the view.
-  - P3 DRW-CHOOSER-READ-AS-PANEL: replay drw-chooser-sort once landed (s6 clicks Sort). drw-chooser-config-caret s5 hovers "audit 1990", a studio of
-    live2's document that our start lacks: the scenario needs a studio both have.
-- uf4 looks DONE for all steps with a valid live shot (s1-s533): s195-s199, s523 follow skasm's s178 geometry; s530 is the moment of closing. s48 closed
-  (recorder artefact: moves to where the pointer already rests). "Add comment" is left out on purpose.
-- Asked of live2 (queued on L4): a sheet row's arrow column hovered; a view under a sheet that isn't open clicked (live selects it, ours ignores it);
-  a new Group's list row; Extend's second move on the curve (read from s139 + R6 so far).
+## NOW (2026-12-22 08:01 UTC; wins over everything below)
+- LANDED 099f1d0fea: a configured reference row's card, the tooltip panic (qa has the sha). 85500136fe scorer: qa re-scored, 396 of 427.
+- LANDING from psui-uf3, wanted in the 17:00 cut (lead): Extend's first click no longer lights the region behind the line (uf4 s137); a fillet's or chamfer's
+  Enter leaves nothing lit until the pointer moves (s211-s221; the chamfer by analogy, no shot). GPU tests `extends_picked_line_doesnt_light_the_region_behind_it`,
+  `a_fillets_enter_lights_nothing_until_the_pointer_moves` (both fail on the old code on spark). When on main: the sha to qa AND the lead. A failed land comes first.
+- NEXT (lead 07:59), HOVER-STALE-AFTER-EDIT: the lit item stays stale when a click or Enter changes the sketch under a still pointer. Check Trim, Split, Offset, Mirror,
+  the patterns, Escape out of a tool, undo in the hover matrix and live's shots; where live lights nothing, fix it at the shared place (`hold_sketch_hover` in
+  part_studio/sketch.rs; callers now: ToolDown's `mirrors || committed || extends`, a drop, Esc mid-shape, `hold_hover_after_corner`), not tool by tool. Ask live2 for
+  the ones without a shot, a chamfer's Enter included.
+- WAITING in spark's slot (free about 08:22): five assembly takes (~/tmp/psui/asm-px.wait, shots asmpx/; app psui-spark) for interaction-feel.md "Assembly list rows";
+  drw-sheet-ref-change-config and drw-chooser-sort (~/tmp/psui/card-px.wait, cardpx/) for "Drawing Sheets panel rows", the card against live's
+  drw-sheet-ref-change-config-2.png, and DRW-CHOOSER-READ-AS-PANEL. Don't rebuild psui-uf3's app on spark before card-px ends.
+- uf4 looks read on main's app (/root/psui-scratch/mp, RP=mp; uf4canvas.py, uf4at.py, uf4w.py): s137-s248 and s509-s514 as live but for the two above. s249-s508 wait for
+  skasm's next build; s515 on doesn't count. dr-b and manip-mf-look show Part Studio rows only.
+- OPEN: P2 DRW-ORDINATE-MENU-ON-VIEW, ours: waits for live/drawing/extoveredge.json (asked), then the annotation's priority in crates/drawing build.rs `hit_reach`.
+  drw-chooser-config-caret needs a studio both sides have ("audit 1990" is only in live2's document).
+- Asked of live2: DRW-REFCARD, DRW-EXT-OVER-EDGE, `drwlooks` (arrow column hovered; a view under a closed sheet clicked), `grprow`, `extband`, then LINEREACH-DRAW.
+- Runners: /root/psui-scratch/ps-run.sh <tag> <filters> (spark, detached), ps-macrun.sh <tag> <filters> (Mac), both part-studio-ui with a GPU required; card-run.sh drawing-ui.
+- Closed, don't reopen: tooltip expansion timing (~90 hovers; USER-FLOW-3 s109, uf4 s223/s240); uf4 s48; "Add comment" left out on purpose. USER-FLOW-3 474/481:
+  s444-449 are bool's Shell.
 
 ## NEWER 2026-12-21 (written 2026-12-21 23:22 UTC; wins over STATE below)
 - LANDED: abaa3a37 (ebff489e20), the Origin constraint fix (80aa87a53d; trim replay 223/223), matrix rows (f60247ae6c).

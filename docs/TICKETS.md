@@ -39,7 +39,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 Scored again 07:45 from the same recordings with psui's scorer fix (85500136fe): 386 -> 396, the ten submenu takes; no other take changed its result. The next line counts the first scoring.
 40 differ and one (drw-sheet-ref-change-config) ends in a panic of the test build, first row below. 23 differ as on 12-08. The other 17 are the four rows below, plus takes not run on 12-08: drw-vprops-view-label-ok
 (DRW-VPROPS-CLEARS-SELECTION), drw-revision-table-hide-callouts-ok (DRW-REVISION-TABLE-TOOL) and drw-export-formats (s8: ours has no PDF row to pick; the Version list is open from s7).
-- [ ] P2 **DRW-CONFIG-REFERENCE-TOOLTIP-NEWLINE (psui)** OURS (drw-sheet-ref-change-config s2; twice on 44fd6cfae1; listed only as "not run" on 12-08 too): with the pointer on the Sheets panel's
+- [x] (landed 099f1d0fea, psui 12-22; qa: replay drw-sheet-ref-change-config) P2 **DRW-CONFIG-REFERENCE-TOOLTIP-NEWLINE (psui)** OURS (drw-sheet-ref-change-config s2; twice on 44fd6cfae1; listed only as "not run" on 12-08 too): with the pointer on the Sheets panel's
   reference row of a configured Part Studio, the dev build panics: "text argument should not contain newlines" (gpui text_system.rs:645). Most likely the row's hover text, which joins the
   configuration's values with "\n" (drawing_extra.rs, `tip.push_str(&format!("\n{k}  {v}"))`, since 8e017a716c, 11-08) and goes to a one-line text; not confirmed by a trace. The check is a debug
   assertion, so released builds don't crash there; how they draw the hover isn't checked. Live's popup has its own lines: "Part 1 In progress", "Size", "Small".
