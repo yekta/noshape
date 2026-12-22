@@ -857,6 +857,20 @@ impl BoxClick {
 /// Live2 hm1219-boxclick2: ±15 px boxes take the next click, ±30 px ones don't.
 const SMALL_BOX_PX: f64 = 45.0;
 
+/// How far outside a right-to-left box a Point or a curve is still taken, by the box's area in pixels, whatever its shape and
+/// what it crosses (live2 boxpoint.json: 100 x 100 takes a Point 2.5 px out, 3.5 not; 101 x 101 one 13.5 px out, 14.1 not, and
+/// a line or circle 1.6 px out, 2.5 not).
+fn box_reach(size: DVec2, px: f64, point: bool) -> f64 {
+    const MAX_SMALL_BOX_PX2: f64 = 10_000.0;
+    let big = (size.x * size.y / (px * px)).round() > MAX_SMALL_BOX_PX2;
+    px * match (big, point) {
+        (true, true) => 14.0,
+        (true, false) => 2.0,
+        (false, true) => 3.0,
+        (false, false) => 0.0,
+    }
+}
+
 #[derive(Clone, Copy, Debug)]
 struct PassedLine {
     line: EntityId,
@@ -8024,6 +8038,8 @@ impl SketchEditor {
                     // A curve's own points (its ends, a circle's centre) come with it, not as picks of their own (live
                     // sketch-mirror-preselected-batch: a line and a circle boxed, 2 selected); a lone point is one.
                     let owned: std::collections::HashSet<EntityId> = data.sketch.entities().filter(|e| e.kind() != EntityKind::Point).flat_map(|e| e.point_refs()).collect();
+                    // (Measured from the box's pixels, half a pixel left of and below the pointer's points.)
+                    let half = if self.screen_map.is_some() { DVec2::new(-0.5, 0.5) } else { DVec2::ZERO };
                     let mut added = Vec::new();
                     for e in data.sketch.entities() {
                         // (Nor is the Origin: live sk28-offset-loop-drag s32, a box from it picked its two lines.)
@@ -8032,7 +8048,9 @@ impl SketchEditor {
                         }
                         let Some(pts) = self.screen_outline(&data.sketch, e.id) else { continue };
                         let inside = pts.iter().all(|q| q.x >= lo.x && q.y >= lo.y && q.x <= hi.x && q.y <= hi.y);
-                        let hit = inside || (crossing && crosses_box(&pts, lo, hi));
+                        let reach = box_reach(hi - lo, px, e.kind() == EntityKind::Point);
+                        let near = |lo: DVec2, hi: DVec2| crosses_box(&pts, lo, hi) || (reach > 0.0 && crosses_box(&pts, lo + half - reach, hi + half + reach));
+                        let hit = inside || (crossing && near(lo, hi));
                         if hit && self.box_remove {
                             self.selection.retain(|x| *x != e.id);
                         } else if hit && !self.selection.contains(&e.id) {
@@ -20879,6 +20897,95 @@ mod tests {
         assert!(ed.selection.is_empty(), "(c) empty click 2: cleared");
         click(&mut ed, &mut d, q);
         assert_eq!(ed.selection, vec![p], "a click with no box before it selects at once");
+    }
+
+    /// Live2 boxpoint.json (live's pixels, a Point clicked at (1155, 518)): a right-to-left box takes a Point just outside it,
+    /// a box of more than 10000 px2 from further off.
+    #[test]
+    fn a_right_to_left_box_takes_points_near_it() {
+        let wpp = 0.275365e-3;
+        let at = |x: f64, y: f64| v(x + 0.5 - 1082.5, 519.0 - (y - 0.5)) * wpp;
+        for (from, to, taken) in [
+            // Small: 2.5 px right of it or 1.5 below it, no more.
+            ((1153., 494.), (1113., 544.), true),
+            ((1151., 494.), (1111., 544.), false),
+            ((1180., 476.), (1130., 516.), true),
+            ((1180., 474.), (1130., 514.), false),
+            // 8.5 px out, by the box's area.
+            ((1147., 568.), (1047., 468.), false),
+            ((1147., 568.), (1046., 467.), true),
+            ((1147., 538.), (897., 498.), false),
+            ((1147., 538.), (887., 498.), true),
+            ((1147., 768.), (1127., 268.), false),
+            ((1147., 818.), (1127., 218.), true),
+            // Big: 13.5 px right of it or below it, no more.
+            ((1142., 598.), (982., 438.), true),
+            ((1141., 598.), (981., 438.), false),
+            ((1143., 718.), (743., 318.), true),
+            ((1141., 718.), (741., 318.), false),
+            ((1235., 504.), (1075., 344.), true),
+            ((1235., 502.), (1075., 342.), false),
+            // Left to right: only inside.
+            ((987., 438.), (1147., 598.), false),
+            ((993., 438.), (1153., 598.), false),
+        ] {
+            let (mut ed, mut d) = editor(Tool::Select);
+            ed.world_per_px = wpp;
+            ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+            let p = d.sketch.add_point(at(1155.0, 518.0));
+            drag(&mut ed, &mut d, at(from.0, from.1), at(to.0, to.1));
+            assert_eq!(ed.selection, if taken { vec![p] } else { vec![] }, "{from:?} to {to:?}");
+        }
+    }
+
+    /// Live2 boxpoint.json (live's pixels, a line clicked from (900, 440) to (900, 600)): a right-to-left box of more than
+    /// 10000 px2 takes a line 1.5 px outside it, not 2.5 px beside or past its end; a smaller one none.
+    #[test]
+    fn a_big_right_to_left_box_takes_a_line_just_outside_it() {
+        let wpp = 0.275365e-3;
+        let at = |x: f64, y: f64| v(x + 0.5 - 1082.5, 519.0 - (y - 0.5)) * wpp;
+        for (from, to, taken) in [
+            ((1061., 600.), (901., 440.), true),
+            ((1062., 600.), (902., 440.), true),
+            ((1063., 600.), (903., 440.), false),
+            ((952., 545.), (902., 495.), false),
+            ((980., 762.), (820., 602.), false),
+        ] {
+            let (mut ed, mut d) = editor(Tool::Select);
+            ed.world_per_px = wpp;
+            ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+            let line = d.sketch.add_line(at(900.0, 440.0), at(900.0, 600.0));
+            drag(&mut ed, &mut d, at(from.0, from.1), at(to.0, to.1));
+            assert_eq!(ed.selection, if taken { vec![line] } else { vec![] }, "{from:?} to {to:?}");
+        }
+    }
+
+    /// Live2 boxpoint.json (hooksnap's s608, 0.1896 mm/px): a box reaching 1.6 px short of a circle and 13.5 px above two of
+    /// three Points takes them all.
+    #[test]
+    fn a_big_box_takes_hooksnaps_circle_and_points() {
+        let wpp = 0.189643e-3;
+        let at = |x: f64, y: f64| v(x - 1082.5, 545.424 - y) * wpp;
+        for (from, to, points, circle) in [
+            ((1243., 271.), (1120., 134.), 3, true),
+            ((1243., 271.), (1132., 134.), 3, true),
+            ((1243., 271.), (1133., 134.), 3, false),
+            ((1243., 271.), (1120., 205.), 0, false),
+            ((1243., 267.), (1120., 134.), 1, true),
+            ((1243., 259.), (1120., 134.), 0, true),
+            ((1239., 271.), (1120., 134.), 2, true),
+            ((1231., 271.), (1120., 134.), 0, true),
+        ] {
+            let (mut ed, mut d) = editor(Tool::Select);
+            ed.world_per_px = wpp;
+            ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+            let ps = [(1247.28, 284.54), (1247.28, 284.54), (1253.1, 275.36)].map(|(x, y)| d.sketch.add_point(at(x, y)));
+            let c = d.sketch.add_circle(v(0.0, 0.072008), 0.009087);
+            let pixel = |(x, y): (f64, f64)| at(x + 0.5, y - 0.5);
+            drag(&mut ed, &mut d, pixel(from), pixel(to));
+            let taken = ps.iter().filter(|p| ed.selection.contains(p)).count();
+            assert_eq!((taken, ed.selection.contains(&c)), (points, circle), "{from:?} to {to:?}");
+        }
     }
 
     /// Live2 hm1219-pointpick-glyph s425 (t1 = t2): a selected plane stays through a ±30 px window box that picks
