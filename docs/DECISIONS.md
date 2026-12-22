@@ -548,6 +548,7 @@ User: "it should utilize it as much as possible. Just like other machines." `ssh
 - noshape-render, noshape-scene and app tests count on spark only once a T1 passed under the block without "skipping". ui-parity replays: compare a few takes with vibe2's first.
 - Order of moving in: nightly T2, then crate tests and suites (`NOSHAPE_RB_HOST=spark`, the overflow when a Mac's slot queue is 2+ deep), then Boolean gates with a baseline made on spark. If the lead says stop, stop at once: it means production is affected.
 - Builds slow production's image models by about 3-6 %, tests by about 2 %: one heavy job at a time, no exceptions.
+- On spark `~/bin/slot` is for replays, suites, gates and timing only. Crate tests and builds go straight through `cargo` (its wrapper runs one at a time with 8 jobs, beside the slot's job), never through the slot. The 10 cores and 16 GB stay the limit for both together: use 3 replay apps at most.
 - For: cargo check, clippy, crate tests, full suites, the nightly T2, Boolean gates, ui-parity replays once drawing is checked there. One heavy job at a time (`~/bin/slot`), one cargo build at a time (the cargo wrapper).
 - Not for: x86 release builds and their final checks, private docs, a before/after comparison with one side on another host, speed numbers compared with other machines.
 - C and C++ (OCCT, OpenNURBS, our kernel) build with `-ffp-contract=off`, as on the Macs and in CI: gcc on aarch64 fuses multiply-adds by default.
