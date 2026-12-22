@@ -174,10 +174,7 @@ fn a_clicked_tabs_card_picture_redraws_nothing(cx: &mut TestAppContext) {
     let (w, ws, [studio, ..]) = workspace(cx, "tab-card");
     // The picture's frame comes back (handed over on this thread).
     let _lock = noshape_ops::doc::gpu_lock();
-    let gpu = match crate::gpu::Gpu::headless_rendering() {
-        Ok(gpu) => gpu,
-        Err(e) => return eprintln!("tab card picture test skipped (no GPU): {e}"),
-    };
+    let Some(gpu) = noshape_render::gpu_or_skip(crate::gpu::Gpu::headless_rendering()) else { return };
     cx.update(|cx| cx.set_global(crate::gpu::GpuGlobal(gpu.clone())));
     let thumbs = ws.read_with(cx, |ws, _| ws.tab_thumbs.clone());
     let notified = std::rc::Rc::new(std::cell::Cell::new(0));

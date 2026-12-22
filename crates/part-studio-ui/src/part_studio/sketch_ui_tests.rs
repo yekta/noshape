@@ -11148,9 +11148,8 @@ fn the_swap_from_the_cached_display_to_the_real_one_changes_no_scene(cx: &mut Te
 #[ignore = "T2: GPU pixels (macOS CI's readback came out white, run 42333748082); T1: ..._changes_no_scene"]
 fn the_swap_from_the_cached_display_to_the_real_one_changes_no_frame(cx: &mut TestAppContext) {
     let _gpu = noshape_ops::doc::gpu_lock();
-    // Rendering needs a GPU adapter; CI's Linux runner has none.
-    if let Err(e) = Gpu::headless_rendering() {
-        return eprintln!("frames skipped: {e}");
+    if noshape_render::gpu_or_skip(Gpu::headless_rendering()).is_none() {
+        return;
     }
     RENDERING.set(true);
     let (window, view, _top, _) = block_part(cx, "display-cache-frames");

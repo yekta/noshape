@@ -70,13 +70,7 @@ fn pattern_1000_instances() {
         ptrs.len()
     };
     let tris: usize = r.display.bodies.iter().map(|b| b.mesh.indices.len() / 3).sum();
-    let mut renderer = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut renderer) = noshape_render::gpu_or_skip(Renderer::new()) else { return };
     let up = renderer.uploader();
     let mut cache = Default::default();
     let opts = Default::default();

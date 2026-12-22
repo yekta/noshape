@@ -10,13 +10,7 @@ use std::time::Instant;
 #[test]
 #[ignore]
 fn thousand_copies() {
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let (lo, hi) = ([0.0f32; 3], [0.02f32, 0.02, 0.01]);
     let mesh = r.upload_mesh(&primitives::box_mesh(lo, hi, 1));
     let edges = r.upload_lines(&primitives::box_edges(lo, hi, 1, 1.25));

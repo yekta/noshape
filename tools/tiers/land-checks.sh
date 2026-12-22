@@ -12,6 +12,8 @@ phase() { [ -z "${LAND_TIMES:-}" ] || echo "$1 $(( $(date +%s) - $2 ))" >> "$LAN
 # The app reads and writes its settings (toolbars, graphics, shortcuts, recent files) in NOSHAPE_CONFIG_DIR, else
 # ~/.config/noshape: a fresh dir per run, so parallel runs (the watcher, two land checks on vibe3) never share them (10-29).
 [ -n "${NOSHAPE_CONFIG_DIR:-}" ] || { NOSHAPE_CONFIG_DIR=$(mktemp -d -t noshape-config-XXXXXX); export NOSHAPE_CONFIG_DIR; }
+# A test that draws fails without a GPU device instead of skipping itself (as t1.sh).
+[ "$(uname)" != Linux ] || export NOSHAPE_REQUIRE_GPU=${NOSHAPE_REQUIRE_GPU:-1}
 args=$(for p in $pkgs; do printf -- '-p %s ' "$p"; done)
 # Decide on cargo's exit code (with pipefail a grep can't decide it), then show the relevant lines.
 show() { echo "$1" | grep -vE '^warning: [a-z0-9_-]+@' | grep -E "$2" -A"$3" | head -60; }

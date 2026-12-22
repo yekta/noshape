@@ -15,11 +15,13 @@ pub mod primitives;
 pub mod renderer;
 pub mod scene;
 pub mod threads;
+mod test_gpu;
 mod section_caps;
 pub mod worker;
 
 pub use camera::{Camera, Projection, StandardView};
 pub use renderer::{Completed, DepthSample, EdgeDistanceFn, Frame, FrameRequest, PICK_PASS, PickBuffer, PickClass, PickRect, Present, PresentTexture, RenderError, RenderParams, Renderer, segment_square_distance};
 pub use scene::*;
+pub use test_gpu::gpu_or_skip;
 /// The wgpu the renderer uses (for platform interop, e.g. zero-copy presentation).
 pub use wgpu;

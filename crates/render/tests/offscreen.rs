@@ -8,13 +8,7 @@ static GPU: std::sync::Mutex<()> = std::sync::Mutex::new(());
 #[test]
 fn renders_box_and_picks_faces() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let mesh = r.upload_mesh(&primitives::box_mesh([-0.01, -0.01, -0.01], [0.01, 0.01, 0.01], 1));
     let edges = r.upload_lines(&primitives::box_edges([-0.01, -0.01, -0.01], [0.01, 0.01, 0.01], 10, 1.5));
     let mut scene = Scene::default();
@@ -43,13 +37,7 @@ fn renders_box_and_picks_faces() {
 #[test]
 fn pipelined_frames_and_lazy_pick_regions() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let mesh = r.upload_mesh(&primitives::box_mesh([-0.01, -0.01, -0.01], [0.01, 0.01, 0.01], 1));
     let mut scene = Scene::default();
     scene.instances.push(Instance::new(Drawable::Mesh(mesh)));
@@ -94,13 +82,7 @@ fn pipelined_frames_and_lazy_pick_regions() {
 #[test]
 fn a_software_pick_pass_draws_round_its_queries_and_again_elsewhere() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let mesh = r.upload_mesh(&primitives::box_mesh([-0.01, -0.01, -0.01], [0.01, 0.01, 0.01], 1));
     let mut scene = Scene::default();
     scene.instances.push(Instance::new(Drawable::Mesh(mesh)));
@@ -134,13 +116,7 @@ fn a_software_pick_pass_draws_round_its_queries_and_again_elsewhere() {
 #[test]
 fn a_cleared_hovers_picks_use_the_pick_buffer_drawn_before() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let mesh = r.upload_mesh(&primitives::box_mesh([-0.01, -0.01, -0.01], [0.01, 0.01, 0.01], 1));
     let mut rest = Scene::default();
     rest.instances.push(Instance::new(Drawable::Mesh(mesh)));
@@ -176,13 +152,7 @@ fn a_cleared_hovers_picks_use_the_pick_buffer_drawn_before() {
 #[test]
 fn visible_depth_samples_land_on_the_geometry() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     // A box off the view centre, so the average is not trivially the target.
     let mesh = r.upload_mesh(&primitives::box_mesh([0.004, -0.006, -0.006], [0.016, 0.006, 0.006], 1));
     let mut scene = Scene::default();
@@ -223,13 +193,7 @@ fn visible_depth_samples_land_on_the_geometry() {
 #[test]
 fn plane_depth_counts_only_in_the_with_planes_samples() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     // Only a translucent, unlit datum plane (the Top plane, z = 0.004).
     let plane = r.upload_mesh(&primitives::quad_mesh([0.0, 0.0, 0.004], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0], 0.01, 1));
     let mut scene = Scene::default();
@@ -312,13 +276,7 @@ fn iso_camera() -> Camera {
 #[test]
 fn pick_only_region_on_face_wins_the_pick() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let (lo, hi) = ([-0.01, -0.01, -0.01], [0.01, 0.01, 0.01]);
     let mut scene = Scene::default();
     scene.instances.push(Instance::new(Drawable::Mesh(r.upload_mesh(&primitives::box_mesh(lo, hi, 1)))));
@@ -363,13 +321,7 @@ fn pick_only_region_on_face_wins_the_pick() {
 #[test]
 fn no_pick_overlay_lets_the_edge_under_it_be_picked() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let (lo, hi) = ([-0.01f32, -0.01, -0.01], [0.01f32, 0.01, 0.01]);
     let c = |i: u32| [if i & 1 == 0 { lo[0] } else { hi[0] }, if i & 2 == 0 { lo[1] } else { hi[1] }, if i & 4 == 0 { lo[2] } else { hi[2] }];
     let pairs = [(0, 1), (2, 3), (4, 5), (6, 7), (0, 2), (1, 3), (4, 6), (5, 7), (0, 4), (1, 5), (2, 6), (3, 7)];
@@ -414,13 +366,7 @@ fn no_pick_overlay_lets_the_edge_under_it_be_picked() {
 #[test]
 fn plate_edges_are_drawn_solid_over_faces() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let (lo, hi) = ([-0.05f32, -0.03, 0.0], [0.05f32, 0.03, 0.01]);
     let mut scene = Scene::default();
     scene.instances.push(Instance::new(Drawable::Mesh(r.upload_mesh(&primitives::box_mesh(lo, hi, 1)))).with_color(srgb(0x9a, 0xb4, 0xcc)));
@@ -507,13 +453,7 @@ fn plate_edges_are_drawn_solid_over_faces() {
 #[test]
 fn a_thin_plate_draws_nothing_past_its_outline() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let (lo, hi) = ([0.0f32, 0.0, 0.0], [0.6f32, 0.4, 0.004]);
     let mesh = r.upload_mesh(&primitives::box_mesh(lo, hi, 1));
     let mut scene = Scene::default();
@@ -577,13 +517,7 @@ fn a_thin_plate_draws_nothing_past_its_outline() {
 #[test]
 fn a_silhouette_beside_an_edge_on_facet_is_drawn() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let (w, h) = (200u32, 150u32);
     let mut cam = Camera::default();
     cam.set_view(StandardView::Front);
@@ -614,13 +548,7 @@ fn a_silhouette_beside_an_edge_on_facet_is_drawn() {
 #[test]
 fn a_line_in_an_edge_on_plane_picks_over_the_plane() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let (w, h) = (200u32, 150u32);
     let mut cam = Camera::default();
     cam.set_view(StandardView::Front);
@@ -659,13 +587,7 @@ fn a_line_in_an_edge_on_plane_picks_over_the_plane() {
 #[test]
 fn a_point_picks_round_its_drawn_centre_at_any_pixel_ratio() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let (w, h) = (200u32, 150u32);
     let mut cam = Camera::default();
     cam.set_view(StandardView::Top);
@@ -694,13 +616,7 @@ fn a_point_picks_round_its_drawn_centre_at_any_pixel_ratio() {
 #[test]
 fn our_3d_pick_reach_for_edges_and_vertices() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let (w, h) = (300u32, 200u32);
     let (lo, hi) = ([-0.02f32, -0.01, -0.005], [0.02f32, 0.01, 0.005]);
     let mut cam = Camera::default();
@@ -776,13 +692,7 @@ fn our_3d_pick_reach_for_edges_and_vertices() {
 #[test]
 fn the_nearest_plane_wins_the_pick_and_parts_still_win_over_planes() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let (w, h) = (200u32, 150u32);
     let mut cam = Camera::default();
     cam.set_view(StandardView::Front);
@@ -822,8 +732,7 @@ fn the_nearest_plane_wins_the_pick_and_parts_still_win_over_planes() {
 /// crashed the process now and then inside libvulkan.
 #[test]
 fn renderers_on_many_threads_share_the_device() {
-    if Renderer::new().is_err() {
-        eprintln!("skipping: no GPU");
+    if gpu_or_skip(Renderer::new()).is_none() {
         return;
     }
     std::thread::scope(|s| {
@@ -848,13 +757,7 @@ fn renderers_on_many_threads_share_the_device() {
 #[test]
 fn every_scene_change_renders_fresh_content() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let mesh = r.upload_mesh(&primitives::box_mesh([-0.01, -0.01, -0.01], [0.01, 0.01, 0.01], 1));
     let scene = |color: [f32; 4], selected: bool| {
         let mut s = Scene::default();
@@ -911,13 +814,7 @@ fn every_scene_change_renders_fresh_content() {
 #[test]
 fn section_caps_cover_the_cut() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let mut scene = Scene::default();
     let blue = [0.45f32, 0.6, 0.75, 1.0];
     scene.instances.push(Instance::new(Drawable::Mesh(r.upload_mesh(&primitives::box_mesh([-0.05, -0.03, -0.03], [0.05, 0.03, 0.03], 1)))).with_color(blue));
@@ -955,13 +852,7 @@ fn section_caps_cover_the_cut() {
 #[test]
 fn section_planes_each_remove_their_side() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let mut scene = Scene::default();
     scene.instances.push(Instance::new(Drawable::Mesh(r.upload_mesh(&primitives::box_mesh([-0.05, -0.03, -0.03], [0.05, 0.03, 0.03], 1)))).with_color([0.45, 0.6, 0.75, 1.0]));
     scene.instances.push(Instance::new(Drawable::Mesh(r.upload_mesh(&primitives::box_mesh([-0.01, -0.01, 0.03], [0.01, 0.01, 0.05], 100)))).with_color([1.0, 0.0, 0.0, 1.0]));
@@ -995,13 +886,7 @@ fn section_planes_each_remove_their_side() {
 #[test]
 fn overlapping_caps_are_red_only_with_interference_on() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let mut scene = Scene::default();
     scene.instances.push(Instance::new(Drawable::Mesh(r.upload_mesh(&primitives::box_mesh([-0.05, -0.03, -0.03], [0.05, 0.03, 0.03], 1)))).with_color([0.45, 0.6, 0.75, 1.0]));
     // A pin through the block and the cut plane x = 0.
@@ -1035,13 +920,7 @@ fn overlapping_caps_are_red_only_with_interference_on() {
 #[test]
 fn section_leaves_uncut_faces_unhatched() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let mut scene = Scene::default();
     scene.instances.push(Instance::new(Drawable::Mesh(r.upload_mesh(&primitives::box_mesh([-0.05, -0.05, -0.05], [0.05, 0.05, 0.05], 1)))).with_color([0.45, 0.6, 0.75, 1.0]));
     // Remove z > 0.
@@ -1080,13 +959,7 @@ fn section_leaves_uncut_faces_unhatched() {
 #[test]
 fn section_caps_pick_as_their_plane_and_hover_orange() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let mut scene = Scene::default();
     scene.instances.push(Instance::new(Drawable::Mesh(r.upload_mesh(&primitives::box_mesh([-0.05, -0.05, -0.05], [0.05, 0.05, 0.05], 1)))).with_color([0.45, 0.6, 0.75, 1.0]));
     scene.clip = Some(ClipPlane::new(glam::Vec3::Z, 0.0));
@@ -1143,13 +1016,7 @@ fn section_caps_pick_as_their_plane_and_hover_orange() {
 #[test]
 fn zebra_stripes_replace_shading() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let (w, h) = (300u32, 300u32);
     let mesh = r.upload_mesh(&sphere_mesh(0.05, 48));
     let mut cam = iso_camera();
@@ -1195,13 +1062,7 @@ fn zebra_stripes_replace_shading() {
 #[test]
 fn reflection_mirrors_the_environment() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let (ew, eh) = (64u32, 32u32);
     let rgba: Vec<u8> = (0..eh).flat_map(|y| std::iter::repeat_n(if y < eh / 2 { [255u8, 255, 255, 255] } else { [0, 0, 0, 255] }, ew as usize).flatten()).collect();
     let env = r.upload_image(&ImageData { corners: [[0.0; 3]; 4], width: ew, height: eh, rgba });
@@ -1245,13 +1106,7 @@ fn reflection_mirrors_the_environment() {
 #[test]
 fn image_quad_is_textured_and_depth_tested() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     // 4x4 texels, row 0 on top: top-left quadrant green, bottom-right
     // quadrant transparent, the rest red.
     let mut rgba = Vec::new();
@@ -1347,13 +1202,7 @@ fn image_quad_is_textured_and_depth_tested() {
 #[test]
 fn decal_texels_are_exact_and_tint_when_selected() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     // 2x1 texels: blue-ish left, orange right (image A's gradient ends).
     let rgba = vec![15u8, 80, 239, 255, 240, 80, 14, 255];
     let s = 0.01f32;
@@ -1395,13 +1244,7 @@ fn decal_texels_are_exact_and_tint_when_selected() {
 #[test]
 fn image_with_odd_size_uploads_mips() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let (iw, ih) = (301u32, 97u32);
     let rgba: Vec<u8> = (0..iw * ih).flat_map(|_| [255u8, 0, 0, 255]).collect();
     let s = 0.01f32;
@@ -1425,13 +1268,7 @@ fn image_with_odd_size_uploads_mips() {
 #[test]
 fn hidden_only_lines_show_only_behind_geometry() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let mut scene = Scene::default();
     scene.instances.push(Instance::new(Drawable::Mesh(r.upload_mesh(&primitives::box_mesh([-0.01, -0.01, -0.01], [0.01, 0.01, 0.01], 1)))));
     let mut line = LineData::default();
@@ -1459,13 +1296,7 @@ fn hidden_only_lines_show_only_behind_geometry() {
 #[test]
 fn see_through_self_lines_skip_their_own_mesh() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let mut scene = Scene::default();
     scene.instances.push(Instance::new(Drawable::Mesh(r.upload_mesh(&primitives::box_mesh([-0.01, -0.01, -0.01], [0.01, 0.01, 0.01], 1)))).see_through_self());
     // Another part in front (the front view looks along +Y).
@@ -1497,13 +1328,7 @@ fn see_through_self_lines_skip_their_own_mesh() {
 #[test]
 fn an_outline_through_shows_past_the_part_in_front() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let back = r.upload_mesh(&primitives::box_mesh([-0.01, -0.005, -0.01], [0.01, 0.005, 0.01], 7));
     // A wide slab in front of its left half (the view looks roughly along +Y).
     let front = r.upload_mesh(&primitives::box_mesh([-0.06, -0.04, -0.04], [0.0, -0.03, 0.04], 1));
@@ -1553,13 +1378,7 @@ fn an_outline_through_shows_past_the_part_in_front() {
 #[test]
 fn feature_preview_shading_matches_onshape() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let (w, h) = (400u32, 300u32);
     // A blue-gray preview color, opaque, and the preview slider's rest value.
     let color = [srgb_lin(0x67), srgb_lin(0x84), srgb_lin(0x95), 1.0];
@@ -1592,13 +1411,7 @@ fn feature_preview_shading_matches_onshape() {
 #[test]
 fn part_faces_are_lit_like_onshape() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let (w, h) = (400u32, 300u32);
     let base = [0x9d, 0xcf, 0xed];
     let color = [srgb_lin(base[0]), srgb_lin(base[1]), srgb_lin(base[2]), 1.0];
@@ -1648,13 +1461,7 @@ fn part_faces_are_lit_like_onshape() {
 #[test]
 fn the_highlight_moves_across_an_orthographic_view() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let (w, h) = (600u32, 400u32);
     let lin = |c: [u8; 3]| [srgb_lin(c[0]), srgb_lin(c[1]), srgb_lin(c[2]), 1.0];
     let mut scene = Scene::default();
@@ -1685,13 +1492,7 @@ fn srgb_lin(c: u8) -> f32 {
 #[test]
 fn texture_frames_stay_on_the_gpu_and_textures_are_reused_once_released() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let mesh = r.upload_mesh(&primitives::box_mesh([-0.01, -0.01, -0.01], [0.01, 0.01, 0.01], 1));
     let mut scene = Scene::default();
     scene.instances.push(Instance::new(Drawable::Mesh(mesh)));
@@ -1744,13 +1545,7 @@ fn texture_frames_stay_on_the_gpu_and_textures_are_reused_once_released() {
 fn view_cube_overlay_is_drawn_in_the_top_right_corner_only() {
     use noshape_render::overlay::{CubeColors, Overlay, ViewCube};
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let scene = std::sync::Arc::new(Scene::default());
     let cam = Camera::default();
     let (w, h) = (400u32, 300u32);
@@ -1797,13 +1592,7 @@ fn view_cube_overlay_is_drawn_in_the_top_right_corner_only() {
 fn overlay_path_pixel_clip_drops_pixels_outside_path_bounds() {
     use noshape_render::overlay::{CubeColors, Overlay, TextShading, ViewCube};
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let scene = std::sync::Arc::new(Scene::default());
     let (w, h) = (400u32, 300u32);
     let req = || FrameRequest { scene: scene.clone(), camera: Camera::default(), width: w, height: h, device_pixel_ratio: 2.0, style: Style::default(), invalidate_pick: false };
@@ -1839,13 +1628,7 @@ fn overlay_path_pixel_clip_drops_pixels_outside_path_bounds() {
 #[test]
 fn edges_behind_faces_stay_hidden_at_close_zoom() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let mm = 1e-3f32;
     let blue = [0.45f32, 0.6, 0.75, 1.0];
     let mut scene = Scene::default();
@@ -1913,13 +1696,7 @@ fn edges_behind_faces_stay_hidden_at_close_zoom() {
 #[test]
 fn shared_mesh_copies_keep_their_own_picks_and_states() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let mesh = r.upload_mesh(&primitives::box_mesh([-0.01, -0.01, -0.01], [0.01, 0.01, 0.01], 1));
     let edges = r.upload_lines(&primitives::box_edges([-0.01, -0.01, -0.01], [0.01, 0.01, 0.01], 10, 1.5));
     let mut scene = Scene::default();
@@ -1966,13 +1743,7 @@ fn shared_mesh_copies_keep_their_own_picks_and_states() {
 #[test]
 fn section_cap_hatch_follows_onshape() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     // h = 700 + 550.8 + 0.4: the lines ~49° off the frame's axes (so a
     // mirrored pattern fails), and a 16-bit mask's rounding (±0.00025 at
     // 0.5..1, ×1000 in the hash) would turn them visibly: Onshape's mask is
@@ -2061,13 +1832,7 @@ fn section_cap_hatch_follows_onshape() {
 #[test]
 fn compare_blend_follows_onshape() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let mut scene = Scene::default();
     let boxm = r.upload_mesh(&primitives::box_mesh([-0.02, -0.01, 0.0], [0.02, 0.01, 0.01], 1));
     let blue = [0.45f32, 0.6, 0.75, 1.0];
@@ -2127,13 +1892,7 @@ fn compare_blend_follows_onshape() {
 #[test]
 fn compare_reads_each_versions_shown_level_not_its_box() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let slab = r.upload_mesh(&primitives::box_mesh([-0.02, -0.01, 0.0], [0.02, 0.01, 0.005], 1));
     let post = r.upload_mesh(&primitives::box_mesh([0.014, -0.004, 0.005], [0.02, 0.004, 0.02], 10));
     let unit = r.upload_mesh(&lod_box_mesh());
@@ -2169,13 +1928,7 @@ fn compare_reads_each_versions_shown_level_not_its_box() {
 #[test]
 fn preview_mix_blends_the_model_before_and_after() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let blue = [0.25f32, 0.4, 0.6, 1.0];
     let (w, h) = (400u32, 300u32);
     let boxm = |r: &Renderer, x: f32| r.upload_mesh(&primitives::box_mesh([x - 0.01, -0.01, 0.0], [x + 0.01, 0.01, 0.01], 1));
@@ -2216,13 +1969,7 @@ fn preview_mix_blends_the_model_before_and_after() {
 #[test]
 fn a_preview_picks_the_model_with_the_feature() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let mesh = r.upload_mesh(&primitives::box_mesh([-0.01, -0.01, -0.01], [0.01, 0.01, 0.01], 1));
     let mut scene = Scene { preview_mix: Some(0.7), ..Default::default() };
     scene.instances.push(Instance::new(Drawable::Mesh(mesh.clone())).compare_layer(compare::TARGET));
@@ -2243,13 +1990,7 @@ fn a_preview_picks_the_model_with_the_feature() {
 #[test]
 fn a_preview_picks_the_edges_of_the_model_with_the_feature() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let (lo, hi) = ([-0.01f32, -0.01, -0.01], [0.01f32, 0.01, 0.01]);
     let c = |i: u32| [if i & 1 == 0 { lo[0] } else { hi[0] }, if i & 2 == 0 { lo[1] } else { hi[1] }, if i & 4 == 0 { lo[2] } else { hi[2] }];
     let pairs = [(0, 1), (2, 3), (4, 5), (6, 7), (0, 2), (1, 3), (4, 6), (5, 7), (0, 4), (1, 5), (2, 6), (3, 7)];
@@ -2302,13 +2043,7 @@ fn a_preview_picks_the_edges_of_the_model_with_the_feature() {
 #[test]
 fn preview_highlights_stay_whole_over_the_mix() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let (w, h) = (400u32, 300u32);
     let floor = Instance::new(Drawable::Mesh(r.upload_mesh(&primitives::box_mesh([-0.03, -0.03, -0.002], [0.03, 0.03, 0.0], 1)))).with_color([0.6, 0.6, 0.6, 1.0]).compare_layer(compare::BASE);
     let floor_too = floor.clone().compare_layer(compare::TARGET);
@@ -2340,13 +2075,7 @@ fn preview_highlights_stay_whole_over_the_mix() {
 #[test]
 fn a_previews_picked_edge_stays_whole_over_the_mix() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let (w, h) = (400u32, 300u32);
     let floor = Instance::new(Drawable::Mesh(r.upload_mesh(&primitives::box_mesh([-0.03, -0.03, -0.002], [0.03, 0.03, 0.0], 0)))).with_color([0.6, 0.6, 0.6, 1.0]).compare_layer(compare::BASE);
     let floor_too = floor.clone().compare_layer(compare::TARGET);
@@ -2396,13 +2125,7 @@ fn a_previews_picked_edge_stays_whole_over_the_mix() {
 fn label_quads_and_shadows_follow_gpui() {
     use noshape_render::overlay::{Label, Overlay, Quad, Shadow};
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let scene = std::sync::Arc::new(Scene::default());
     let cam = Camera::default();
     let (w, h) = (400u32, 300u32);
@@ -2458,13 +2181,7 @@ fn label_quads_and_shadows_follow_gpui() {
 #[test]
 fn faces_without_discard_match_the_discarding_pipeline() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let (w, h) = (320u32, 240u32);
     // Box A's faces use ids 1, 3..6 (2 unused, inside its range); box B
     // behind it, overlapping on screen.
@@ -2501,13 +2218,7 @@ fn faces_without_discard_match_the_discarding_pipeline() {
 #[test]
 fn on_top_meshes_show_through_the_model() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let outer = r.upload_mesh(&primitives::box_mesh([-0.01, -0.01, -0.01], [0.01, 0.01, 0.01], 1));
     let inner = r.upload_mesh(&primitives::box_mesh([-0.003, -0.003, -0.003], [0.003, 0.003, 0.003], 2));
     let cam = iso_camera();
@@ -2533,13 +2244,7 @@ fn on_top_meshes_show_through_the_model() {
 #[test]
 fn a_hovered_part_is_outlined_through_the_part_in_front() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let boxes = [([-0.02f32, -0.01, -0.005], [0.02f32, 0.01, 0.005]), ([-0.005f32, -0.01, 0.007], [0.035f32, 0.01, 0.017])];
     let meshes: Vec<_> = boxes.iter().enumerate().map(|(k, (lo, hi))| r.upload_mesh(&primitives::box_mesh(*lo, *hi, 1 + 6 * k as u32))).collect();
     let (w, h) = (400u32, 300u32);
@@ -2608,13 +2313,7 @@ fn a_hovered_part_is_outlined_through_the_part_in_front() {
 #[test]
 fn a_hovered_part_is_outlined_on_its_silhouette() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let (lo, hi) = ([-0.02f32, -0.01, -0.005], [0.02f32, 0.01, 0.005]);
     let mesh = r.upload_mesh(&primitives::box_mesh(lo, hi, 1));
     let edges = r.upload_lines(&primitives::box_edges(lo, hi, 10, 1.0));
@@ -2691,13 +2390,7 @@ fn a_hovered_part_is_outlined_on_its_silhouette() {
 #[test]
 fn a_see_through_part_in_front_wins_the_pick_when_solid() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let front = r.upload_mesh(&primitives::box_mesh([-0.01, -0.01, 0.0], [0.01, 0.01, 0.01], 1));
     let back = r.upload_mesh(&primitives::box_mesh([-0.1, -0.1, -0.04], [0.1, 0.1, -0.03], 1));
     let cam = iso_camera();
@@ -2720,13 +2413,7 @@ fn a_see_through_part_in_front_wins_the_pick_when_solid() {
 #[test]
 fn culled_silhouettes_draw_as_the_plain_ones() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let (w, h) = (240u32, 180u32);
     let mut cam = Camera::default();
     cam.set_view(StandardView::Isometric);
@@ -2765,13 +2452,7 @@ fn culled_silhouettes_draw_as_the_plain_ones() {
 #[test]
 fn a_hovered_or_selected_faces_silhouette_is_lit() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let (w, h) = (240u32, 180u32);
     let mut cam = Camera::default();
     cam.set_view(StandardView::Isometric);
@@ -2812,13 +2493,7 @@ fn a_hovered_or_selected_faces_silhouette_is_lit() {
 #[test]
 fn translucent_parts_blend_their_front_faces_once() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let mesh = r.upload_mesh(&primitives::box_mesh([-0.05, -0.03, -0.01], [0.05, 0.03, 0.01], 1));
     let mut cam = Camera { rotation: Camera::look_rotation(glam::DVec3::NEG_Z, glam::DVec3::Y), ..Default::default() };
     let (w, h) = (200u32, 150u32);
@@ -2844,13 +2519,7 @@ fn translucent_parts_blend_their_front_faces_once() {
 #[test]
 fn ambient_occlusion_darkens_a_corner_unless_the_scene_has_none() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let floor = r.upload_mesh(&primitives::box_mesh([-0.05, -0.05, -0.01], [0.05, 0.05, 0.0], 1));
     let block = r.upload_mesh(&primitives::box_mesh([-0.01, -0.01, 0.0], [0.01, 0.01, 0.02], 100));
     let grey = [0.6f32, 0.6, 0.6, 1.0];
@@ -2913,13 +2582,7 @@ const UNDER_DEFINED: [u8; 4] = [0, 0, 208, 255];
 #[test]
 fn a_handle_tip_is_drawn_as_lives_in_each_state() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let tip = PointSprite { position: [0.0; 3], color: UNDER_DEFINED, pick_id: 1, size: 9.0, style: PointSprite::HANDLE_TIP | PointSprite::SKETCH_POINT | 2, _pad: 0 };
     for dpr in [1.0f32, 2.0] {
         let rest = sketch_point_rows(&mut r, tip, dpr, 0);
@@ -2944,13 +2607,7 @@ fn a_handle_tip_is_drawn_as_lives_in_each_state() {
 #[test]
 fn a_sketch_point_is_drawn_as_lives_in_each_state() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let point = PointSprite { position: [0.0; 3], color: UNDER_DEFINED, pick_id: 1, size: 6.7, style: PointSprite::SKETCH_POINT | 2, _pad: 0 };
     let centre = PointSprite { style: point.style | PointSprite::CENTER, ..point };
     for dpr in [1.0f32, 2.0] {
@@ -2979,13 +2636,7 @@ fn a_sketch_point_is_drawn_as_lives_in_each_state() {
 #[test]
 fn a_hovered_sketch_point_on_a_slanted_face_draws_its_whole_disc() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let n = 64u32;
     let mut cam = Camera::default();
     cam.fit_sphere(glam::DVec3::ZERO, 0.01, 1.0);
@@ -3031,13 +2682,7 @@ fn the_24_bit_depth_fallback_draws() {
 #[test]
 #[ignore = "run by the_24_bit_depth_fallback_draws, in its own process"]
 fn depth24_child() {
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let mesh = r.upload_mesh(&primitives::box_mesh([-0.01, -0.01, -0.01], [0.01, 0.01, 0.01], 1));
     let mut scene = Scene::default();
     let edges = r.upload_lines(&primitives::box_edges([-0.01, -0.01, -0.01], [0.01, 0.01, 0.01], 10, 1.5));
@@ -3064,13 +2709,7 @@ fn depth24_child() {
 #[test]
 fn the_3d_pick_matrix_matches_live() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let (w, h) = (360u32, 240u32);
     let (lo, hi) = ([-0.02f32, -0.01, -0.005], [0.02f32, 0.01, 0.005]);
     let mut cam = Camera::default();
@@ -3231,13 +2870,7 @@ fn edge_ink(r: &mut Renderer, width: f32) -> (f64, f64) {
 #[test]
 fn part_edges_carry_lives_ink() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let (ink, peak) = edge_ink(&mut r, PART_EDGE_WIDTH);
     assert!((ink - 0.66).abs() <= 0.06, "a part edge's ink: {ink:.2} px by this measure, 0.66 expected");
     assert!(peak <= 0.92, "the darkest edge px is {peak:.2} of black, live's at most ~0.77 (the face's share on top)");
@@ -3251,13 +2884,7 @@ fn part_edges_carry_lives_ink() {
 #[test]
 fn a_software_rasteriser_draws_each_body_at_its_coarsest_level() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let (lo, hi) = ([-0.01f32, -0.01, -0.01], [0.01f32, 0.01, 0.01]);
     let coarse = r.upload_mesh(&primitives::box_mesh(lo, hi, 1));
     let medium = r.upload_mesh(&primitives::box_mesh(lo, hi, 1));
@@ -3286,13 +2913,7 @@ fn a_software_rasteriser_draws_each_body_at_its_coarsest_level() {
 #[test]
 fn coplanar_faces_of_two_parts_go_to_the_first() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let outer = r.upload_mesh(&primitives::box_mesh([-0.02, -0.015, -0.01], [0.02, 0.015, 0.01], 1));
     // The inner part placed by a transform of its own, as an assembly instance (its depths rounded another way).
     let inner = r.upload_mesh(&primitives::box_mesh([-0.008, -0.006, -0.014], [0.008, 0.006, 0.006], 11));
@@ -3333,13 +2954,7 @@ fn coplanar_faces_of_two_parts_go_to_the_first() {
 #[test]
 fn a_selected_face_of_a_hovered_selection_row_is_yellow_green() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let mesh = r.upload_mesh(&primitives::box_mesh([-0.01, -0.01, -0.01], [0.01, 0.01, 0.01], 1));
     let mut scene = Scene::default();
     scene.instances.push(Instance::new(Drawable::Mesh(mesh)));
@@ -3367,13 +2982,7 @@ fn a_selected_face_of_a_hovered_selection_row_is_yellow_green() {
 #[test]
 fn a_datum_plane_on_the_section_plane_leaves_its_cap_as_it_is() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
     let (w, h) = (400u32, 300u32);
     for (from, ortho) in [(glam::DVec3::new(0.3, 1.0, -0.8), false), (glam::DVec3::new(-0.6, 0.7, -0.4), false), (glam::DVec3::new(0.3, 1.0, -0.8), true)] {
         let mut scene = Scene::default();
@@ -3407,13 +3016,7 @@ fn a_datum_plane_on_the_section_plane_leaves_its_cap_as_it_is() {
 #[test]
 fn a_dropped_render_worker_has_ended_its_thread() {
     let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
-    let r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(r) = gpu_or_skip(Renderer::new()) else { return };
     let held = std::sync::Arc::new(());
     let in_callback = held.clone();
     let worker = worker::RenderWorker::spawn_with(r, move |_| {

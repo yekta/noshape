@@ -89,13 +89,7 @@ fn render(r: &mut Renderer, display: &StudioDisplay, cull: bool, ao: bool, look:
 }
 
 fn compare(views: &[[f64; 3]], size: (u32, u32)) {
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = noshape_render::gpu_or_skip(Renderer::new()) else { return };
     let (mut bled, mut ao_moved) = (0, 0);
     for (name, display) in models() {
         for v in views {

@@ -8,14 +8,11 @@ use super::*;
 /// why) where it doesn't: CI's Linux runner has no adapter, macOS CI's readback came out white (run 42333748082).
 pub(super) fn gpu_pointer() -> Option<parking_lot::MutexGuard<'static, ()>> {
     let lock = noshape_ops::doc::gpu_lock();
-    if let Err(e) = Gpu::headless_rendering() {
-        eprintln!("feel: GPU pointer tests skipped: {e}");
-        return None;
-    }
+    noshape_render::gpu_or_skip(Gpu::headless_rendering())?;
     // Pixel checks on one frame per view, whatever the runner's speed (no software rasteriser's 1x frame, settled later).
     noshape_render::worker::full_frames_only(true);
     use noshape_render::{Camera, Drawable, Instance, PointData, PointSprite, RenderParams, Renderer, Scene, StandardView, Style};
-    let mut r = Renderer::new().ok()?;
+    let mut r = noshape_render::gpu_or_skip(Renderer::new())?;
     let points = PointData { points: vec![PointSprite { position: [0.0; 3], color: [0, 0, 255, 255], pick_id: 7, size: 6.0, style: 2, _pad: 0 }] };
     let scene = Scene { instances: vec![Instance::new(Drawable::Points(r.upload_points(&points))).per_primitive_color()], ..Default::default() };
     let mut cam = Camera::default();
@@ -26,11 +23,7 @@ pub(super) fn gpu_pointer() -> Option<parking_lot::MutexGuard<'static, ()>> {
         .ok()
         .and_then(|f| f.pick)
         .is_some_and(|p| p.pick(32, 32, 3, |id| if id == 7 { 1 } else { 0 }) == Some(7));
-    if !ok {
-        eprintln!("feel: GPU pointer tests skipped: this GPU's pick doesn't come back");
-        return None;
-    }
-    Some(lock)
+    noshape_render::gpu_or_skip(ok.then_some(lock).ok_or("this GPU's pick doesn't come back"))
 }
 
 /// The pointer in a test window's viewport, by viewport-local CSS px.

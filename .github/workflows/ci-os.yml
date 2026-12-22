@@ -157,6 +157,8 @@ jobs:
       - name: Test (T1 core)
         if: inputs.tier == 't1' && runner.os != 'Windows'
         shell: bash
+        env:
+          NOSHAPE_REQUIRE_GPU: ${{ runner.os == 'Linux' && '1' || '0' }} # lavapipe's there: no skipped render tests
         run: tools/tiers/t1.sh --locked --no-fail-fast
 
       - name: Test (T1 core, Windows)

@@ -72,13 +72,7 @@ type Profile = (&'static str, Vec<[u8; 3]>);
 /// The sRGB column across the edge (`before` rows above the edge's own row and `after` below, at the viewport's
 /// middle), per state, at a device pixel ratio.
 fn profiles(dpr: f32, before: u32, after: u32) -> Option<Vec<Profile>> {
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return None;
-        }
-    };
+    let Some(mut r) = noshape_render::gpu_or_skip(Renderer::new()) else { return None };
     let display = block();
     let (edge, top) = top_front(&display);
     let style = noshape_scene::png::viewport_style(&noshape_scene::GraphicsPrefs::default());
@@ -130,7 +124,7 @@ fn profiles(dpr: f32, before: u32, after: u32) -> Option<Vec<Profile>> {
 #[test]
 #[ignore = "T2: prints the failed tool look"]
 fn print_failed_tool() {
-    let Ok(mut r) = Renderer::new() else { return };
+    let Some(mut r) = noshape_render::gpu_or_skip(Renderer::new()) else { return };
     let mut display = block();
     let c = noshape_scene::palette::lin(noshape_scene::palette::viewport::TOOL_PREVIEW_FAIL);
     for alpha in [0.9f32, 1.0] {
@@ -197,13 +191,7 @@ fn cylinder() -> StudioDisplay {
 /// The cylinder's left and right outline at rest (isometric, fit, 900 × 600 at a pixel ratio of 1): per row and side,
 /// 8 px from 3 px out in the background into the face.
 fn outline_rows() -> Option<Vec<[Vec<[u8; 3]>; 2]>> {
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return None;
-        }
-    };
+    let Some(mut r) = noshape_render::gpu_or_skip(Renderer::new()) else { return None };
     let display = cylinder();
     let style = noshape_scene::png::viewport_style(&noshape_scene::GraphicsPrefs::default());
     let up = r.uploader();
@@ -373,13 +361,7 @@ fn edge_and_face_highlights_look_as_live() {
 /// (`accent`: its faces and edges) keeps the hover colour (live: the light orange part outline).
 #[test]
 fn a_failing_feature_leaves_the_hovered_part_unred() {
-    let r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(r) = noshape_render::gpu_or_skip(Renderer::new()) else { return };
     use noshape_render::scene::state;
     let display = block();
     let (edge, top) = top_front(&display);
@@ -397,13 +379,7 @@ fn a_failing_feature_leaves_the_hovered_part_unred() {
 /// underside to brown.
 #[test]
 fn a_hovered_table_rows_faces_take_the_hover_look() {
-    let r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(r) = noshape_render::gpu_or_skip(Renderer::new()) else { return };
     use noshape_render::scene::state;
     let display = block();
     let (_, top) = top_front(&display);
@@ -423,13 +399,7 @@ fn a_hovered_table_rows_faces_take_the_hover_look() {
 /// its faces keep their own colour (no selected fill), their boundary the selection's 2 px line; selected otherwise, filled.
 #[test]
 fn an_appearance_editors_faces_are_outlined_not_filled() {
-    let r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(r) = noshape_render::gpu_or_skip(Renderer::new()) else { return };
     use noshape_render::scene::state;
     let display = block();
     let (edge, top) = top_front(&display);
@@ -451,13 +421,7 @@ fn an_appearance_editors_faces_are_outlined_not_filled() {
 /// references; a body whose names changed over the same mesh (an earlier feature renamed) gets its new names.
 #[test]
 fn a_rebuild_keeps_the_pick_ids_and_follows_renamed_faces() {
-    let r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(r) = noshape_render::gpu_or_skip(Renderer::new()) else { return };
     let display = block();
     let (edge, top) = top_front(&display);
     let up = r.uploader();
@@ -493,13 +457,7 @@ fn a_rebuild_keeps_the_pick_ids_and_follows_renamed_faces() {
 fn a_selected_sketch_region_is_a_pale_fill_inside_an_orange_outline() {
     const HOVER: [u8; 3] = [0xFF, 0xC6, 0x85];
     const SELECT: [u8; 3] = [0xFF, 0xA9, 0x0A];
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = noshape_render::gpu_or_skip(Renderer::new()) else { return };
     // A 300 × 200 rectangle on Top, not extruded.
     let units = UnitPrefs::default();
     let mut ps = PartStudio::new();
@@ -551,13 +509,7 @@ fn a_selected_sketch_region_is_a_pale_fill_inside_an_orange_outline() {
 #[test]
 fn a_hovered_rim_shows_its_hidden_back_half() {
     const HOVER: [u8; 3] = [0xFF, 0xC6, 0x85];
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = noshape_render::gpu_or_skip(Renderer::new()) else { return };
     let units = UnitPrefs::default();
     let mut ps = PartStudio::new();
     let mut sk = noshape_sketch::Sketch::new();

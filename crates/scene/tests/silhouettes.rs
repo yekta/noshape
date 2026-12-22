@@ -19,13 +19,7 @@ use noshape_units::{ExprValue, UnitPrefs};
 
 #[test]
 fn cylinder_sides_show_silhouettes() {
-    let mut r = match Renderer::new() {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("skipping: {e}");
-            return;
-        }
-    };
+    let Some(mut r) = noshape_render::gpu_or_skip(Renderer::new()) else { return };
     let units = UnitPrefs::default();
     let mut ps = PartStudio::new();
     let mut sk = noshape_sketch::Sketch::new();
