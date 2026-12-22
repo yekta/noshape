@@ -126,19 +126,12 @@ Scored again 07:45 from the same recordings with psui's scorer fix (85500136fe):
 Run: assembly `standard_content_every_size_builds` (T2, comes with the eye bolt's fix; 4 min). It builds each size with its shortest and longest length. No other part's columns are swapped
 like the eye bolt's: every column was compared with its neighbours in size, and the parts with a live capture (305, of 153 components) by area, volume and faces. 195 of the 333 components have
 no live table saved, so for those only the first check holds.
-- [ ] P2 **STD-BUTTON-HEAD-3-4 (core)** OURS fails, a user sees it. ANSI inch › Socket button head cap screw 3/4-10 and 3/4-16, shortest and longest length (so likely all): "was not generated: A parameter value is not valid."
-  Live's table gives the fillet's transition diameter as 0.740 under a 0.75 shank, so our fillet radius is -0.005. We should build it without the fillet. Whether live fails too is not known.
-- [ ] P2 **STD-NYLON-NUT-7-16 (core)** OURS fails, a user sees it. ANSI inch › Hex lock nut with nylon insert 7/16-14 and 7/16-20: "The arc could not be created through these three points."
-  Live's table has HEIGHT = OVERALL_HEIGHT = 0.438 for this size (3/8: 0.335 and 0.438), so no height is left for the collar. Whether live fails too is not known.
-- [ ] P3 **STD-CONE-POINT-SHORTEST (core)** OURS fails, few users see it. ANSI inch › Cone point hex socket set screw at the shortest length (the longest builds; those between not tried): #3 and #4 x 0.0625, #10 x 0.125, 3/8 x 0.25,
-  3/4 x 0.5, 7/8 and 1 x 0.75. The socket is so deep that it cuts the tip off (two bodies). Live's table lists these lengths; how live draws them is not known (ask when its API answers again).
-- [ ] P3 **STD-METRIC-END-CHAMFER (core)** OURS differs slightly. ISO 4014, 4017, 1207, 7045, 14583 and DIN 316: the thread end's chamfer goes down to 4.773 mm on an M6, live's to 4.9175 (d - 1.0825 P).
+- [x] (core 12-22) P3 **STD-CONE-POINT-SHORTEST (core)** OURS fails, few users see it. ANSI inch › Cone point hex socket set screw at the shortest length (the longest builds; those between not tried): #3 and #4 x 0.0625, #10 x 0.125, 3/8 x 0.25,
+  3/4 x 0.5, 7/8 and 1 x 0.75. The socket is so deep that it cuts the tip off (two bodies). Live's table lists these lengths; how live draws them is not known (ask when its API answers again). Live (live2 12-22): the socket is half as deep once its depth is 3/4 of the length or more, a 118 degree tip, a 45 degree chamfer on top; all sizes and lengths drawn so now.
 - [x] (core 12-22) P2 **STD-BUTTON-HEAD-3-4** OURS fails, a user sees it. ANSI inch › Socket button head cap screw 3/4-10 and 3/4-16, shortest and longest length (so likely all): "was not generated: A parameter value is not valid."
   Live's table gives the fillet's transition diameter as 0.740 under a 0.75 shank, so our fillet radius is -0.005. We should build it without the fillet. Whether live fails too is not known.
 - [x] (core 12-22) P2 **STD-NYLON-NUT-7-16** OURS fails, a user sees it. ANSI inch › Hex lock nut with nylon insert 7/16-14 and 7/16-20: "The arc could not be created through these three points."
   Live's table has HEIGHT = OVERALL_HEIGHT = 0.438 for this size (3/8: 0.335 and 0.438), so no height is left for the collar. Whether live fails too is not known.
-- [ ] P3 **STD-CONE-POINT-SHORTEST (core)** OURS fails, few users see it. ANSI inch › Cone point hex socket set screw at the shortest length (the longest builds; those between not tried): #3 and #4 x 0.0625, #10 x 0.125, 3/8 x 0.25,
-  3/4 x 0.5, 7/8 and 1 x 0.75. The socket is so deep that it cuts the tip off (two bodies). Live's table lists these lengths; how live draws them is not known (ask when its API answers again).
 - [x] (core 12-22: all 49 ISO and DIN screws, 524 sizes, that ended at the minor diameter; the socket heads had it) P3 **STD-METRIC-END-CHAMFER** OURS differs slightly. ISO 4014, 4017, 1207, 7045, 14583 and DIN 316: the thread end's chamfer goes down to 4.773 mm on an M6, live's to 4.9175 (d - 1.0825 P).
 - Not a bug: the #6 internal/external tooth lock washer opens at 1.510 outside diameter. Live's own table has that typo and shows it (behaviours.md, skb).
 

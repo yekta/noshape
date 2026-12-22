@@ -3385,6 +3385,25 @@ fn standard_content_parts_regenerate_with_mate_connectors() {
     assert!(failures.is_empty(), "{} of {} components fail:\n{}", failures.len(), CATALOGUE.len(), failures.join("\n"));
 }
 
+/// Inch cone point set screws at their shortest lengths, against live's bodies (11 faces, total area in mm2): the socket is
+/// half as deep once its depth is over 3/4 of the length (3/4 x 0.5 and 1 x 0.75 keep the full one, through the cone), the
+/// tip's cone 118 degrees.
+#[test]
+fn standard_content_shortest_cone_point_set_screws_as_live() {
+    use super::standard::{self, CATALOGUE, StandardSpec};
+    let c = CATALOGUE.iter().find(|c| c.name == "Cone point hex socket set screw").unwrap();
+    for (size, area) in [("#3-48", 19.814336), ("#10-24", 70.786480), ("3/8-16", 282.243347), ("3/4-10", 1297.270431), ("7/8-9", 2197.659245), ("1-8", 2628.078620)] {
+        let mut spec = StandardSpec::new(c);
+        spec.set_size(size);
+        spec.length = spec.size_row().unwrap().lengths.first().cloned();
+        let r = standard::regenerate(&spec).unwrap_or_else(|e| panic!("{size}: {e}"));
+        let s = r.context.body(&standard::part_body(&r).unwrap()).unwrap().shape.clone();
+        let ours: f64 = s.faces().iter().map(|f| f.area().unwrap()).sum::<f64>() * 1e6;
+        assert_eq!((s.is_valid(), s.count(noshape_kernel::ShapeType::Solid), s.faces().len()), (true, 1, 11), "{size}");
+        assert!((ours - area).abs() < 2e-5 * area, "{size}: {ours} mm2, live {area}");
+    }
+}
+
 /// Sizes whose live table leaves no room for a feature build without it (the 3/4 button heads' fillet under the head, the
 /// 7/16 nylon insert nuts' collar), and a metric thread's end chamfer goes down to d - 1.0825 P, as live's (M6: 4.9175).
 #[test]

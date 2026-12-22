@@ -879,9 +879,13 @@ function shankProfile(def is map, top is ValueWithUnits) returns array
     const rp = def.dp / 2;
     var pts = [{ "p" : rz(Z, top) }, { "p" : rz(r, top) }];
     // Live's metric set screws (behaviours "skb (10-25) set screw sockets"):
-    // a 30 degree chamfer from the minor diameter dm on top out to d.
+    // a 30 degree chamfer from the minor diameter dm on top out to d; its inch
+    // cone points: topChamfer, 45.
     if (def.dm != undefined && def.dm > EPS && def.dm < def.d - EPS)
-        pts = [{ "p" : rz(Z, top) }, { "p" : rz(def.dm / 2, top) }, { "p" : rz(r, top - (r - def.dm / 2) * tan(30 * degree)) }];
+    {
+        const angle = def.topChamfer != undefined && def.topChamfer > 0 ? def.topChamfer : 30;
+        pts = [{ "p" : rz(Z, top) }, { "p" : rz(def.dm / 2, top) }, { "p" : rz(r, top - (r - def.dm / 2) * tan(angle * degree)) }];
+    }
     const kind = def.point;
     if (kind == POINT_FLAT || (kind == POINT_CHAMFER && def.dp <= EPS))
         return join(pts, [{ "p" : rz(r, -l) }, { "p" : rz(Z, -l) }]);
@@ -1073,6 +1077,8 @@ export const screw = defineFeature(function(context is Context, id is Id, defini
         isLength(definition.ru, LENGTH_0);
         annotation { "Name" : "Top chamfer diameter" }
         isLength(definition.dm, LENGTH_0);
+        annotation { "Name" : "Top chamfer angle" }
+        isInteger(definition.topChamfer, { (unitless) : [0, 0, 89] } as IntegerBoundSpec);
         annotation { "Name" : "Head holes" }
         isInteger(definition.holes, { (unitless) : [0, 0, 3] } as IntegerBoundSpec);
         annotation { "Name" : "Head hole diameter" }
