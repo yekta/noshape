@@ -3140,17 +3140,19 @@ impl SketchEditor {
 
     /// A circle's radius point tangent to a sketch line (its infinite line) or a circle or arc (its full circle): the
     /// radius it would take, where the pointer is within inference reach of the touch point, along the rim and across
-    /// it alike (live b590 tc590: 6 px yes, 8 px no both ways; tc583, tc586: a line's extension and an arc's missing
-    /// span count; cg573-place-curves s29: the tangent radius far from the touch point doesn't).
+    /// it alike (live b590 tc590: 6 px yes, 8 px no both ways; on a line the square round it that `lit_from` has: live
+    /// sketch-mirror-box-select s15, 7.8 px above and 2.9 px right of it yes; tc583, tc586: a line's extension and an
+    /// arc's missing span count; cg573-place-curves s29: the tangent radius far from the touch point doesn't).
     fn circle_tangents(&self, sk: &Sketch, p: DVec2) -> Vec<Inference> {
         let Some(c) = self.clicks.first().map(|k| k.pos) else { return Vec::new() };
         let Some(u) = (p - c).try_normalize() else { return Vec::new() };
         let seen = |v: DVec2| self.screen_metric().map_or(v.length(), |m| m.len(v));
+        let (on_point, _) = self.lit_from(p);
         let mut out = Vec::new();
         for e in sk.entities().filter(|e| !e.external || e.kind() == EntityKind::Line) {
             // (The radius each tangent takes and where it touches.)
             let curve = sk.curve(e.id);
-            let reach = if matches!(curve, Some(Curve2::Line { .. })) { INFERENCE_PX } else { RIM_TANGENT_CIRCLE_PX };
+            let line = matches!(curve, Some(Curve2::Line { .. }));
             let touches: Vec<(f64, DVec2)> = match curve {
                 Some(Curve2::Line { a, b }) => (b - a).try_normalize().map(|d| ((c - a).perp_dot(d).abs(), a + d * (c - a).dot(d))).into_iter().collect(),
                 Some(Curve2::Circle { center, radius } | Curve2::Arc { center, radius, .. }) => match (center - c).try_normalize() {
@@ -3165,7 +3167,8 @@ impl SketchEditor {
             for (t, touch) in touches.into_iter().filter(|(t, _)| *t > 1e-12) {
                 let q = c + u * t;
                 let off = seen(touch - p);
-                if off <= self.world_per_px * reach {
+                let near = if line { on_point(touch) } else { off <= self.world_per_px * RIM_TANGENT_CIRCLE_PX };
+                if near {
                     out.push(Inference { kind: InferenceKind::Tangent, position: q, entity: Some(e.id), reference: Some(c), constraints: vec![AutoConstraint::TangentTo(e.id)], distance: off, priority: 1 });
                 }
             }
@@ -13531,6 +13534,7 @@ pub fn solve_after_constraint(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityI
     let before = sk.clone();
     // Live (live2 11-17 part 2b): the first-picked entity stays, the second-picked moves (placed as live places it).
     place_second_line(sk, c, ids);
+    place_coincident_lines(sk, c, ids);
     level_lines(sk, c, ids);
     level_points(sk, c, ids);
     carry_text_box(sk, c, ids);
@@ -13812,9 +13816,53 @@ fn coincident_target(sk: &Sketch, at: DVec2, target: EntityId) -> Option<DVec2> 
     }
 }
 
+/// Whether `k` holds point `p` plumb or level with another point.
+fn aligns(k: &ConstraintKind, p: EntityId) -> bool {
+    matches!(*k, ConstraintKind::Vertical { a, b: Some(b) } | ConstraintKind::Horizontal { a, b: Some(b) } if a == p || b == p)
+}
+
+/// The way point `p` can slide with its one kind of plumb or level alignment to other points kept.
+fn aligned_along(sk: &Sketch, p: EntityId) -> Option<DVec2> {
+    let mut ways = sk.constraints().filter(|k| aligns(&k.kind, p)).map(|k| if matches!(k.kind, ConstraintKind::Vertical { .. }) { DVec2::Y } else { DVec2::X });
+    let way = ways.next()?;
+    ways.all(|w| w == way).then_some(way)
+}
+
+/// Where a point at `at` lands on the line through `on` along `dir`: across it, or along `way` when that meets the line.
+fn slid_onto(on: DVec2, dir: DVec2, at: DVec2, way: Option<DVec2>) -> DVec2 {
+    match way.map(|w| (w, w.perp_dot(dir))) {
+        Some((w, den)) if den.abs() > 1e-9 => at + w * ((on - at).perp_dot(dir) / den),
+        _ => on + dir * (at - on).dot(dir),
+    }
+}
+
+/// Coincident on three lines or more: the first drawn keeps its line, the others turn about their midpoints onto it, an
+/// end plumb or level with another point staying so (live ev1214-sketch-three-lines-selected-toolbar-coincident s39: all
+/// at line 1's 9 deg).
+fn place_coincident_lines(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
+    if c != ConstraintTool::Coincident || ids.len() < 3 {
+        return;
+    }
+    let Some(&kept) = ids.iter().min() else { return };
+    let Some(Curve2::Line { a: on, b: to }) = sk.curve(kept) else { return };
+    let Some(dir) = (to - on).try_normalize() else { return };
+    for &l in ids.iter().filter(|l| **l != kept) {
+        let pinned = sk.entity(l).is_some_and(|e| e.external) || sk.constraints().any(|k| k.kind == ConstraintKind::Fix { entity: l });
+        let (Some(Curve2::Line { a, b }), Some((s, e)), false) = (sk.curve(l), sk.endpoints(l), pinned) else { continue };
+        let mid = slid_onto(on, dir, (a + b) * 0.5, None);
+        let half = dir * (b - a).length() * 0.5 * if dir.dot(b - a) >= 0.0 { 1.0 } else { -1.0 };
+        for (p, was, at) in [(s, a, mid - half), (e, b, mid + half)] {
+            let way = aligned_along(sk, p);
+            let _ = sk.set_point(p, if way.is_some() { slid_onto(on, dir, was, way) } else { at });
+        }
+    }
+}
+
 /// Midpoint of a line's end and a line held at one end (Coincident with the Origin or a used or fixed point): the end's
 /// line slides whole onto the held line, across it, and the held line's free end moves so the end is its middle (live
-/// cn163-midpoint-end-line s41: (10.19,10.05)-(10.19,30.15) slid down to y 0, (0,0)-(40.2,0) shortened to 20.38).
+/// cn163-midpoint-end-line s41: (10.19,10.05)-(10.19,30.15) slid down to y 0, (0,0)-(40.2,0) shortened to 20.38). An end
+/// plumb with the held one goes down to it, and the held line is left without length (live
+/// ev1214-sketch-one-line-selected-toolbar-midpoint s38).
 fn midpoint_on_anchored_line(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
     let &[a, b] = ids else { return };
     if c != ConstraintTool::Midpoint {
@@ -13840,7 +13888,9 @@ fn midpoint_on_anchored_line(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId
     };
     // The end's own line, tied to nothing else (its Horizontal or Vertical rides along).
     let Some(own) = sk.entities().filter(|x| x.kind() == EntityKind::Line && !x.external && x.id != l).find_map(|x| sk.endpoints(x.id).filter(|(s, e)| *s == p || *e == p).map(|(s, e)| [x.id, s, e])) else { return };
-    let own_only = sk.constraints().filter(|k| k.kind != ConstraintKind::Midpoint { point: p, curve: l }).all(|k| {
+    // (The end plumb or level with another point stays so: it slides to where that meets the held line.)
+    let along = aligned_along(sk, p);
+    let own_only = sk.constraints().filter(|k| k.kind != ConstraintKind::Midpoint { point: p, curve: l } && !aligns(&k.kind, p)).all(|k| {
         let es = k.kind.entities();
         !es.iter().any(|x| own.contains(x)) || es.iter().all(|x| own.contains(x))
     });
@@ -13851,7 +13901,7 @@ fn midpoint_on_anchored_line(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId
     if dir == DVec2::ZERO {
         return;
     }
-    let onto = anchor + dir * (at - anchor).dot(dir);
+    let onto = slid_onto(anchor, dir, at, along);
     let shift = onto - at;
     for q in [own[1], own[2]] {
         if let Some(x) = sk.point(q) {
@@ -13975,16 +14025,18 @@ fn carry_free_line(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
 
 /// Which of two picks Equal changes: the bigger, in either pick order (live sk35-equal-lines-ab/-ba: the 40 mm line
 /// shrinks to 20; live2 11-17 part 2b), never one that can't move (live used22-equal-to-used s21: the own line grows to
-/// the used one's length). Two circles: the second takes the first's radius (live sk35-equal-circles-ab r10 to r5,
-/// ev1212-sketch-two-circles-select-then-key-e s27 r3.03 to r4.96, ev1211-equal-two-circles-undo-redo, cn180), unless
-/// only the first's centre is held (cn195-equal-circles-big-first: the first on the Origin shrinks to the second's r4.13).
+/// the used one's length). Two circles: the later drawn takes the other's radius, whichever was picked first (live
+/// sk35-equal-circles-ab r10 to r5, ev1212-sketch-two-circles-select-then-key-e s27 r3.03 to r4.96,
+/// sk546-drag-equal-circles-rim s34: picked last, the first drawn keeps r4.09), unless only the earlier one's centre is
+/// held (cn180, cn195-equal-circles-big-first: the first on the Origin shrinks to the second's r4.13).
 fn equal_mover(sk: &Sketch, first: EntityId, second: EntityId) -> EntityId {
     let pinned = |x: EntityId| sk.entity(x).is_some_and(|e| e.external) || sk.constraints().any(|k| k.kind == ConstraintKind::Fix { entity: x });
     let circle = |x: EntityId| sk.kind(x) == Some(EntityKind::Circle);
     if circle(first) && circle(second) && !pinned(first) && !pinned(second) {
         let held = |q: EntityId| pinned(q) || sk.constraints().any(|k| matches!(k.kind, ConstraintKind::Coincident { a, b } if (a == q && pinned(b)) || (b == q && pinned(a))));
         let centre_held = |x: EntityId| sk.entity(x).and_then(|e| e.point_refs().first().copied()).is_some_and(held);
-        return if centre_held(first) && !centre_held(second) { first } else { second };
+        let (old, new) = (first.min(second), first.max(second));
+        return if centre_held(old) && !centre_held(new) { old } else { new };
     }
     let size = |x: EntityId| match sk.curve(x) {
         Some(Curve2::Line { a, b }) => (b - a).length(),
@@ -16955,6 +17007,30 @@ mod tests {
             let q = at((a.lerp(b, f64::from(k) / n) + 1e-3).floor());
             ed.pointer_move(d, q, false, false);
             ed.hover = d.sketch.pick(q, LIVE_WPP * 4.0);
+        }
+    }
+
+    /// Live sketch-mirror-box-select s15, b590 rim590-touch-along-b, -radial-b, rim592-mirror-vs-b590 s159 (pixels from the
+    /// touch point, + is right and down): a circle's rim is tangent to a line, or its extension, clicked 2.9 px right of
+    /// and 7.8 px above the touch point; 8 px right of, above or below it isn't.
+    #[test]
+    fn a_rim_is_tangent_to_a_line_in_the_square_round_the_touch_point_as_live() {
+        let slanted = (v(0.004957, 0.0), v(0.01487, 0.010326), v(0.020102, 0.020239));
+        let level = (v(-0.049841, -0.010), v(-0.009913, -0.010), v(-0.029739, 0.0));
+        let cases = [(slanted, (2.91, -7.78), true), (level, (6.0, 0.0), true), (level, (0.0, 6.0), true), (level, (0.0, -6.0), true)];
+        let not = [(level, (8.0, -1.0), false), (level, (0.0, 8.0), false), (level, (0.0, -8.0), false), (level, (3.9, -8.0), false)];
+        for ((a, b, centre), (dx, dy), want) in cases.into_iter().chain(not) {
+            let (mut ed, mut d) = editor(Tool::Circle);
+            ed.world_per_px = LIVE_WPP;
+            ed.screen_map = Some((DVec2::ZERO, v(LIVE_WPP, 0.0), v(0.0, -LIVE_WPP)));
+            d.sketch.add_line(a, b);
+            let u = (b - a).normalize();
+            let rim = a + u * (centre - a).dot(u) + v(dx, -dy) * LIVE_WPP;
+            click(&mut ed, &mut d, centre);
+            ed.pointer_move(&mut d, rim, false, false);
+            click(&mut ed, &mut d, rim);
+            let got = d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Tangent { .. }));
+            assert_eq!(got, want, "({dx}, {dy}) px off the touch point of {a} {b}");
         }
     }
 
@@ -20155,16 +20231,17 @@ mod tests {
         }
     }
 
-    /// Live ev1212-sketch-two-circles-select-then-key-e s27: Equal on two circles keeps the first's radius (r4.957; the
-    /// second's r3.029 grows to it), whichever is bigger (cn180: the big second shrinks); cn195-equal-circles-big-first:
-    /// a first circle centred on the Origin takes the second's (r10.189 to r4.13).
+    /// Live ev1212-sketch-two-circles-select-then-key-e s27: Equal on two circles keeps the first drawn's radius (r4.957;
+    /// the second's r3.029 grows to it), whichever is bigger, and picked last too (sk546-drag-equal-circles-rim s34);
+    /// cn180, cn195-equal-circles-big-first: a first circle centred on the Origin takes the second's (r10.189 to r4.13).
     #[test]
-    fn equal_on_two_circles_keeps_the_first_unless_only_its_centre_is_held() {
+    fn equal_on_two_circles_keeps_the_first_drawn_unless_only_its_centre_is_held() {
         let radius = |sk: &Sketch, c: EntityId| match sk.curve(c) {
             Some(Curve2::Circle { radius, .. }) => radius * 1e3,
             _ => f64::NAN,
         };
-        for (first, second, on_origin, kept) in [(4.957, 3.029, false, 4.957), (4.13, 10.189, false, 4.13), (10.189, 4.13, true, 4.13)] {
+        let cases = [(4.957, 3.029, false, 4.957), (4.089, 6.044, false, 4.089), (10.189, 4.13, true, 4.13)];
+        for ((first, second, on_origin, kept), reversed) in cases.into_iter().flat_map(|x| [(x, false), (x, true)]) {
             let mut sk = Sketch::new();
             let a = sk.add_circle(if on_origin { v(0.0, 0.0) } else { v(0.01, 0.01) }, first * 1e-3);
             let b = sk.add_circle(v(0.04, 0.01), second * 1e-3);
@@ -20173,10 +20250,11 @@ mod tests {
                 let centre = sk.entity(a).unwrap().point_refs()[0];
                 sk.add_constraint(ConstraintKind::Coincident { a: centre, b: o }).unwrap();
             }
-            assert_eq!(apply_constraint(&mut sk, ConstraintTool::Equal, &[a, b]), Ok(1));
-            assert!(solve_after_constraint(&mut sk, ConstraintTool::Equal, &[a, b]));
+            let ids = if reversed { [b, a] } else { [a, b] };
+            assert_eq!(apply_constraint(&mut sk, ConstraintTool::Equal, &ids), Ok(1));
+            assert!(solve_after_constraint(&mut sk, ConstraintTool::Equal, &ids));
             let (ra, rb) = (radius(&sk, a), radius(&sk, b));
-            assert!((ra - kept).abs() < 1e-9 && (rb - kept).abs() < 1e-9, "r{first} then r{second}, on the Origin {on_origin}: {ra} {rb}");
+            assert!((ra - kept).abs() < 1e-9 && (rb - kept).abs() < 1e-9, "r{first} then r{second}, on the Origin {on_origin}, reversed {reversed}: {ra} {rb}");
         }
     }
 
@@ -24390,6 +24468,45 @@ mod tests {
         }
     }
 
+    /// Live ev1214-sketch-one-line-selected-toolbar-midpoint s38 and -three-lines-selected-toolbar-coincident s39: line 1
+    /// from the Origin, lines 2 and 3 starting plumb over it. Midpoint of line 1 and line 2's start: line 2 slides down
+    /// whole to the Origin, line 1 is left without length. Coincident on all three: at line 1's heading.
+    #[test]
+    fn lines_that_start_plumb_over_the_origin_take_midpoint_and_coincident_as_live() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let sketch = || {
+            let mut sk = Sketch::new();
+            let o = origin_point(&mut sk);
+            let l = [(0., 0., 20.102, 3.167), (0., 10.051, 20.102, 16.109), (0., 22.167, 18.174, 30.152)].map(|(a, b, c, d)| sk.add_line(mm(a, b), mm(c, d)));
+            let starts = l.map(|x| sk.endpoints(x).unwrap().0);
+            sk.add_constraint(ConstraintKind::Coincident { a: starts[0], b: o }).unwrap();
+            for p in &starts[1..] {
+                sk.add_constraint(ConstraintKind::Vertical { a: *p, b: Some(o) }).unwrap();
+            }
+            (sk, l, starts)
+        };
+        let ends = |sk: &Sketch, l: EntityId| match sk.curve(l) {
+            Some(Curve2::Line { a, b }) => (a, b),
+            _ => panic!(),
+        };
+        let (mut sk, l, starts) = sketch();
+        let ids = [l[0], starts[1]];
+        assert_eq!(apply_constraint(&mut sk, ConstraintTool::Midpoint, &ids), Ok(1));
+        assert!(solve_after_constraint(&mut sk, ConstraintTool::Midpoint, &ids));
+        for (e, want) in [(l[0], [0., 0., 0., 0.]), (l[1], [0., 0., 20.102, 6.058]), (l[2], [0., 22.167, 18.174, 30.152])] {
+            let (a, b) = ends(&sk, e);
+            assert!((a - mm(want[0], want[1])).length() < 0.02e-3 && (b - mm(want[2], want[3])).length() < 0.02e-3, "{a} {b}, live {want:?}");
+        }
+        let (mut sk, l, _) = sketch();
+        assert_eq!(apply_constraint(&mut sk, ConstraintTool::Coincident, &l), Ok(2));
+        assert!(solve_after_constraint(&mut sk, ConstraintTool::Coincident, &l));
+        for e in l {
+            let (a, b) = ends(&sk, e);
+            let d = b - a;
+            assert!(a.length() < 1e-6 && (d.y.atan2(d.x) - 3.167f64.atan2(20.102)).abs() < 1e-4, "{a} {b}");
+        }
+    }
+
     /// Live2 hm1220-normal2: Normal of a line from the Origin and a circle. A free centre goes to its foot (a-off,
     /// a-shift); one level with the Origin turns the line onto y 0 (b45, c-r12, reversed d-rev), a fixed one too (e-fixc);
     /// the line's end fixed, the centre slides to the Origin (d-fixend).
@@ -28035,7 +28152,7 @@ mod tests {
     }
 
     /// Live b590 tc590, rim592-mirror-vs-b590 (3.63 px/mm): a circle's radius point is tangent to a line within ~7.5 px
-    /// of the touch point at any radius: 7.4 px round the rim yes, 9.2 px not; 6 px across the tangent radius either
+    /// of the touch point at any radius: 6 px round the rim yes, 9.2 px not; 6 px across the tangent radius either
     /// way yes, 8 px not (the 11-14 mirror-batch TANGENT 9.3 px off doesn't reproduce).
     #[test]
     fn a_circle_snaps_tangent_to_a_line_within_reach_of_the_touch_point() {
@@ -28053,7 +28170,7 @@ mod tests {
             let a = 2.0 * (chord_px * px / 20.0).asin();
             mm(20.0 + 10.0 * a.sin(), 10.0 - 10.0 * a.cos())
         };
-        assert!(tangent(round(7.4)), "7.4 px round the rim");
+        assert!(tangent(round(6.0)), "6 px round the rim");
         assert!(!tangent(round(9.2)), "9.2 px round the rim");
         for k in [-6.0, 6.0] {
             assert!(tangent(mm(20.0, k * px)), "{k} px across");
