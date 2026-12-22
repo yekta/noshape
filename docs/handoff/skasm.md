@@ -1,26 +1,25 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-22 01:18 UTC. Read docs/DECISIONS.md
+Updated 2026-12-22 01:34 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 2026-12-22 01:18 UTC (newest)
+### STATE 2026-12-22 01:34 UTC (newest)
 - LANDED: s203, Extend selection + s162, HOOKPICK, LEVELPAR, s178 (tip d18b93d4fe). HOOKPICK is final (lead).
-- QUEUED 01:13 as 2359238a (worktree skasm-mac, branch agent/skasm-fitlabels; the lead reports it): fit frames dimension labels (hooksnap
-  s131), no join to a Point the drag carries (s588), HOOKPICK on a face seen from behind as a test (live 8 of 8).
-- NEXT TO LAND: branch agent/skasm-wake on top of it, 3 commits. The third (a model corner beats a sketch line's end or middle for a
-  dragged end, scene set_drag_external; live 12 of 12 drops, the corner on the Origin not, 6 of 6) was made after the halves below started:
-  its own tests are in ~/tmp/skasm/corner.log (ymini2, `model_corner model_edge between_a_model`), waiting for the Mac's slot; land it
-  only when those pass, and rerun scene. The other two: waking for PARALLEL, and Mirror stays the tool shown with a construction
-  mirror line (uf4 s418). Scene and sketch pass. UI tests run in two halves: ~/tmp/skasm/wakeui-a.log (ymini, hover_matrix +
-  dialogs) and wakeui-b.log (ymini2, the rest). Both green: land.sh from skasm-mac.
+- QUEUED 01:33 as 446f6af5 (worktree skasm-mac, branch agent/skasm-wake, 6 commits; the lead reports it; it holds and replaces 2359238a): fit
+  frames dimension labels (hooksnap s131), no join to a Point the drag carries (s588), the back-face HOOKPICK test (live 8 of 8), waking
+  for PARALLEL, Mirror stays the tool shown with a construction mirror line (uf4 s418), a model corner beats a sketch line's end or
+  middle for a dragged end (scene set_drag_external; live 12 of 12, the corner on the Origin not, 6 of 6). UI 1349, drag 49, scene 584 + 10 pass.
   Waking rule: a jump off a line doesn't wake it (hm1218-wake s154, s182, s346); a short line wakes once a walk along it leaves its
   middle (hm1219-unwake-plain, -shift s45), not from 8 px beside it (0bcd9163c0); a line whose start is level with a woken midpoint
   gets one MIDPOINT (hm1218-wake s202). Only T1s so far: rp177 is the replay.
-- vibe2, one slot: rp176 (ticket 01:07: hooksnap t1 + t2, uf4 t1, then the rest of rp175's takes; ~/tmp/skasm/rp176.log) runs worktree
-  skasm-uf3's build: main + the three queued fixes + psui-uf3 4039eab1. A rebuild with the waking commit is waiting (~/tmp/skasm/build177.log);
-  when it is done rp177 is started (10 waking takes, marker RP177, results in ~/tmp/skasm/rp176/). Lead: the T2 waits behind it.
+- vibe2, one slot, all on worktree skasm-uf3's build (main + the six commits + psui-uf3 4039eab1; ~/tmp/skasm/build178.log), logs
+  ~/tmp/skasm/rpNNN.log, end marker RPNNN: rp176 (ticket 01:07: hooksnap t1 + t2, uf4 t1, then the rest of rp175's takes), rp177 (01:23,
+  10 waking takes, results in rp176/). After the build: rp178 (dimdraw t2 three times, k3d, k3, k1) and rp179 (unwake2-chain2, -chain3, -ctrl,
+  trimdrag, wake2, wake3), both into rp178/. Lead: the T2 waits behind rp176.
+- dimdraw t2 s25: our VERTICAL comes and goes between runs of the same take (12-19 06:39 matched, 13:40 not): don't fit before rp178.
+  sktools2 s27: seen only on a 12-19 15:20 build; rp162 no longer had it for point; rp176's split confirms.
 - Older takes not in the repo (~/tmp/skasm/snapk/tests/ui-parity -> snapchunks-stage; run trials.py / stepdiffs2.py from ~/tmp/skasm/snapk): k3d
   s120 is the corner fix above; s104 varies in live (fast drag: k3 joins nothing, k3d the arc's start): not fitted. k1 s556 (ours a TANGENT more, to
   an arc 7.8 mm away): the arc stays woken from an earlier contest at its end; not "off the arc's span" (live ev1214-session-sketch-heavy s46 takes
@@ -45,7 +44,7 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   splhandle s136, s182, s208, s234, s260; sktools2-spline s162), ours clears it. Other drags unknown: don't generalise yet.
 - LISTED, not fitted: splhandle s125, s171, s197, s223, s249 (live bends the spline on a handle drag with a selection, ours moves
   it whole; 5 seeds, no rule); extend2 s130 (varies between live's takes).
-- CLEANUP when done: vibe2 ~/agents/skasm-uf3/target and ~/tmp/skasm/rp175-rp177; the skasm-mac copies there and on the Macs are in use (land.sh precheck, tests):
+- CLEANUP when done: vibe2 ~/agents/skasm-uf3/target and ~/tmp/skasm/rp176-rp179, rp178sc; the skasm-mac copies there and on the Macs are in use (land.sh precheck, tests):
   remove them only when the worktree goes (deleting vibe2's cost a 12 min cold clippy). vibex9 is gone for good.
 - /featurescript is blocked for our account until about 12-22 21:10 UTC: don't call it.
 - rp171 done: extend s151 and extend2 s144 = the fix above; splhandle s103: our end handle snaps plumb (VERTICAL) about
@@ -85,8 +84,7 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   ours VERTICAL to a midpoint point (link_woken_mids + MIDPOINT). Check what our end click infers (rp139/140 logs).
 - INTERSECT s47: INTERSECT_MISSES already exists; s47 is which face the front-top edge pixel picks (front in live, top
   in ours). intersectface takes are in rp137.
-- Then: use s70; hooksnap s327, extend s151 / extend2 s144, splhandle s103 / s148, dimdraw t2 s25,
-  sktools2 s27, k1 s556, k3d s104.
+- Then: use s70; hooksnap s327, extend s151 / extend2 s144, splhandle s103 / s148, k1 s556, k3d s104.
 - psui owns the sktools4 refused-pick rows (coincident, parallel, perpendicular, equal, tangent, symmetric).
 - Known old diffs (not regressions): trimdrag s149, fillet s203, sk553 s35, short-hover s18, wake/wake2/wake3 PARALLEL
   s155/s135, unwake2-chain2 s51, chain3 s55, ctrl s63; transform3 s78 focus.kind (psui's).
