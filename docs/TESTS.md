@@ -205,6 +205,13 @@ delete the line to bring it back to T1. Record the move below.
 
 Every gate script says "not measured" when a check couldn't run (timed out, no output, no documents), and that never counts as a GO (lead, 12-22).
 
+**Shapes: `tools/parity/shapes.py`** (qa, 12-22). A feature can stay Ok while its body changes or vanishes, so a land that touches how
+fillets, chamfers or Booleans build compares every body after every feature, main (or the last release) against the change:
+`shapes.py walk <noshape-cli> <doc> <dir>/<doc>.json` for each document in both builds, then `shapes.py diff <tag A> <dir A> <tag B> <dir B>`.
+The LOST lines come first: solids with more than 10 % of their volume gone. Explain every line. In tabs whose bodies take over 3 s to
+measure, only every 10th feature is measured; `NOSKIP=1` measures them all (the ten slow documents, into `<dir>-full`, which diff then takes).
+`shapes.py test` checks the check itself: it plants a shrunk body, a lost body and a missing walk, and must report all three.
+
 **2026-10-26, this machine (16 cores, idle), after a full build, every test binary run back to back:**
 - Before the split: 98 binaries, 616 s of test time. Dominated by single tests: standard-content recipes vs live
   (144 s, 90 s, 34 s, 29 s, 28 s…), std_oracle (69 s), custom_features' std sheet metal (45 s), parting-line draft
