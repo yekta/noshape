@@ -275,15 +275,17 @@ struct Click {
 /// live sketch-3pt-arc-reversed-sides: 7.8 in the iso view, yes).
 const ARC3_SEMICIRCLE_PX: f64 = 7.9;
 
-/// A drag's handle start and the selection's points moved along: each one's start and the coordinate (0 x, 1 y) a
-/// level or plumb side leaves free.
-type DragAlong = (DVec2, Vec<(EntityId, DVec2, Option<usize>)>);
+/// Where a drag was pressed, how far off the press its handle lies, and the selection's points moved along: each one's
+/// start and the coordinate (0 x, 1 y) a level or plumb side leaves free.
+type DragAlong = (DVec2, DVec2, Vec<(EntityId, DVec2, Option<usize>)>);
 
 /// One solve of a geometry drag ([`SketchEditor::drag_step`]).
 #[derive(Clone, Debug)]
 pub struct DragStep {
     handle: DragHandle,
     to: DVec2,
+    /// The handle's own place off the pointer.
+    off: DVec2,
     /// The sketch as the drag found it: each step solves from it (a big component: from the last step).
     origin: Option<Arc<Sketch>>,
     /// The selection's points, moved along by the handle's displacement.
@@ -298,7 +300,7 @@ impl DragStep {
     /// points), so each step solves from the drag's start (a jump too far for one solve goes there in steps,
     /// `Sketch::drag`); in a big component from the last step (`Sketch::begin_drag`). Returns the drag's origin.
     pub fn solve(&self, sk: &mut Sketch) -> Option<Arc<Sketch>> {
-        let handles: Vec<(DragHandle, DVec2)> = std::iter::once((self.handle, self.to)).chain(self.with.iter().copied()).collect();
+        let handles: Vec<(DragHandle, DVec2)> = std::iter::once((self.handle, self.to + self.off)).chain(self.with.iter().copied()).collect();
         let origin = if self.begins { sk.begin_drag(&handles).then(|| Arc::new(sk.clone())) } else { self.origin.clone() };
         if let Some(o) = &origin {
             sk.restore_geometry(o);
@@ -7328,12 +7330,12 @@ impl SketchEditor {
                 self.woken.clear();
                 self.woken_mids.clear();
                 self.woken_quads.clear();
-                // A pressed point goes onto the pointer (live drag16-sk-line-length-end: pressed 1.8 mm off its end, the
-                // end is dropped at the pointer).
+                // A point pressed alone goes onto the pointer (live drag16-sk-line-length-end: pressed 1.8 mm off its
+                // end, the end is dropped at the pointer).
                 self.drag = Some(DragState::Geometry { handle, at: None });
-                Some(DragStep { handle, to: p, origin: None, with: self.dragged_along(p), begins: true })
+                Some(DragStep { handle, to: p, off: self.drag_off(), origin: None, with: self.dragged_along(p), begins: true })
             }
-            DragState::Geometry { handle, at } if at != Some(p) => Some(DragStep { handle, to: p, origin: self.drag_origin.clone(), with: self.dragged_along(p), begins: false }),
+            DragState::Geometry { handle, at } if at != Some(p) => Some(DragStep { handle, to: p, off: self.drag_off(), origin: self.drag_origin.clone(), with: self.dragged_along(p), begins: false }),
             _ => None,
         }
     }
@@ -7624,7 +7626,7 @@ impl SketchEditor {
     }
 
     /// The selection's points a drag pressed on `entity` moves along (none when the press is the whole selection):
-    /// the handle's start and each point's.
+    /// the press, the handle's place off it and each point's start.
     fn selection_dragged_along(&self, sk: &Sketch, entity: EntityId, handle: DragHandle, press: DVec2) -> Option<DragAlong> {
         let own: Vec<EntityId> = match handle {
             DragHandle::Point(id) => vec![id],
@@ -7656,16 +7658,21 @@ impl SketchEditor {
         if points.is_empty() {
             return None;
         }
-        let start = match handle {
-            DragHandle::Point(id) => sk.point(id).unwrap_or(press),
-            DragHandle::Entity { .. } => press,
+        let off = match handle {
+            DragHandle::Point(id) => sk.point(id).unwrap_or(press) - press,
+            DragHandle::Entity { .. } => DVec2::ZERO,
         };
-        Some((start, points))
+        Some((press, off, points))
+    }
+
+    /// With a selection moved along, the pressed point keeps its place off the pointer (live2 hm1219-hooksnap s628, s648).
+    fn drag_off(&self) -> DVec2 {
+        self.drag_with.as_ref().map_or(DVec2::ZERO, |(_, off, _)| *off)
     }
 
     /// The selection's points moved along with a drag's handle at `p`.
     fn dragged_along(&self, p: DVec2) -> Vec<(DragHandle, DVec2)> {
-        self.drag_with.as_ref().map_or(Vec::new(), |(start, points)| {
+        self.drag_with.as_ref().map_or(Vec::new(), |(start, _, points)| {
             points.iter().map(|(q, at, free)| {
                 let mut to = *at + (p - *start);
                 if let Some(i) = free {
@@ -19999,6 +20006,27 @@ mod tests {
         let end1 = data.sketch.point(data.sketch.entity(l1).unwrap().point_refs()[1]).unwrap();
         let start2 = data.sketch.point(data.sketch.entity(l2).unwrap().point_refs()[0]).unwrap();
         assert!(end1.distance(v(0.040, 0.010)) < 1e-9 && start2.distance(end1) < 1e-9, "snapped: {start2:?} onto {end1:?}");
+    }
+
+    /// Live2 hm1219-hooksnap s628 (t1 = t2): an upright's top end (-4.9566, 60.1673) pressed at (-4.9307, 60.1022) with a
+    /// Point selected and dragged to (-1.3275, 63.1365): both move by the pointer's (3.6032, 3.0343).
+    #[test]
+    fn a_point_dragged_with_the_selection_keeps_its_place_off_the_pointer() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let (mut ed, mut d) = editor(Tool::Select);
+        let line = d.sketch.add_line(mm(-4.9566, 60.1673), mm(-4.9566, 20.2393));
+        let top = d.sketch.entity(line).unwrap().point_refs()[0];
+        let point = d.sketch.add_point(mm(31.2488, 49.4738));
+        ed.selection = vec![point];
+        ed.tool_down(&mut d, mm(-4.9307, 60.1022), Some(top), false, false);
+        for p in [mm(-3.0, 61.5), mm(-1.3275, 63.1365)] {
+            ed.tool_drag(&mut d, p);
+        }
+        ed.tool_up(&mut d, mm(-1.3275, 63.1365));
+        for (q, want) in [(top, mm(-1.3534, 63.2016)), (point, mm(34.852, 52.5081))] {
+            let at = d.sketch.point(q).unwrap();
+            assert!(at.distance(want) < 2e-7, "{at:?}, live {want:?}");
+        }
     }
 
     #[test]
