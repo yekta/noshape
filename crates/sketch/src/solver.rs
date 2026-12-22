@@ -2758,6 +2758,9 @@ impl Sketch {
         if let [(DragHandle::Entity { id, grab }, t)] = handles {
             return self.lives_line_body_drag(*id, *grab, *t);
         }
+        if handles.len() > 1 {
+            return self.lives_tangent_arc_drag_among(handles);
+        }
         let [(DragHandle::Point(p), t)] = handles else { return None };
         let (p, t) = (*p, *t);
         if let Some(placed) = self.lives_tangent_arc_drag(p, t) {
@@ -2815,6 +2818,22 @@ impl Sketch {
             }
         }
         None
+    }
+
+    /// [`Self::lives_tangent_arc_drag`] for a point dragged with others that hold neither the line nor its arc (live
+    /// hm1219-hooksnap s629: a circle and a Point selected, an upright's end dragged).
+    fn lives_tangent_arc_drag_among(&self, handles: &[(DragHandle, DVec2)]) -> Option<Vec<(DragHandle, DVec2)>> {
+        handles.iter().enumerate().find_map(|(i, (h, t))| {
+            let DragHandle::Point(p) = *h else { return None };
+            let mut placed = self.lives_tangent_arc_drag(p, *t)?;
+            let others = || handles.iter().enumerate().filter(|(k, _)| *k != i).map(|(_, h)| *h);
+            let apart = |q: EntityId| !placed.iter().any(|(h, _)| matches!(*h, DragHandle::Point(a) if a == q || self.coincident_class(a).contains(&q)));
+            if !others().all(|(h, _)| matches!(h, DragHandle::Point(q) if apart(q))) {
+                return None;
+            }
+            placed.extend(others());
+            Some(placed)
+        })
     }
 
     /// An end of a Horizontal or Vertical line with a tangent arc on its other end or on this one, nothing else on the

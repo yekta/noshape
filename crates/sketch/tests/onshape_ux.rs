@@ -1672,6 +1672,58 @@ fn a_tangent_arcs_drags_keep_the_line_level_and_its_free_end() {
     }
 }
 
+/// Live hm1219-hooksnap s629: a hook of two uprights, two arcs about one centre and the level line between their ends;
+/// a circle over the Origin and a Point are selected and the outer upright's end is dragged: the outer arc keeps its
+/// radius and far end as when the end is dragged alone, the circle and the Point move along, the inner arc stays.
+#[test]
+fn an_upright_dragged_with_a_selection_keeps_its_arcs_radius_and_far_end() {
+    let mm = |x: f64, y: f64| v(x, y) * 1e-3;
+    let mut sk = Sketch::new();
+    let ends = |sk: &Sketch, l| sk.endpoints(l).unwrap();
+    let outer = sk.add_line(mm(-4.9566, 60.1673), mm(-4.9566, 20.2393));
+    let level = sk.add_line(mm(35.2467, 20.2393), mm(25.0582, 20.2393));
+    let inner = sk.add_line(mm(5.2319, 20.2393), mm(5.2319, 60.1673));
+    let mut arc = |a: f64, b: f64| {
+        let (c, a, b) = (sk.add_point(mm(15.1451, 20.2393)), sk.add_point(mm(a, 20.2393)), sk.add_point(mm(b, 20.2393)));
+        (sk.add_arc_between(c, a, b).unwrap(), c, a, b)
+    };
+    let (big, centre, joint, far) = arc(-4.9566, 35.2467);
+    let (small, small_centre, small_joint, small_far) = arc(5.2319, 25.0582);
+    let circle = sk.add_circle(mm(0.0, 72.008), 5.2319e-3);
+    let Geometry::Circle { center: circle_centre, .. } = sk.entity(circle).unwrap().geometry else { panic!() };
+    let point = sk.add_point(mm(31.2488, 49.4738));
+    let ((free, outer_end), (l0, l1), (i0, _)) = (ends(&sk, outer), ends(&sk, level), ends(&sk, inner));
+    for kind in [
+        ConstraintKind::Vertical { a: outer, b: None },
+        ConstraintKind::Vertical { a: inner, b: None },
+        ConstraintKind::Horizontal { a: level, b: None },
+        ConstraintKind::Coincident { a: outer_end, b: joint },
+        ConstraintKind::Coincident { a: far, b: l0 },
+        ConstraintKind::Coincident { a: small_far, b: l1 },
+        ConstraintKind::Coincident { a: small_joint, b: i0 },
+        ConstraintKind::Tangent { a: outer, b: big },
+        ConstraintKind::Tangent { a: inner, b: small },
+    ] {
+        sk.add_constraint(kind).unwrap();
+    }
+    assert!(sk.solve().is_solved());
+    let handles = [free, circle_centre, point].map(|p| (DragHandle::Point(p), sk.point(p).unwrap() + mm(3.6032, 3.0343)));
+    assert!(sk.begin_drag(&handles));
+    assert!(sk.drag(&handles).drag_solved);
+    let live = [
+        ("free end", free, (-1.3534, 63.2016)),
+        ("joint", joint, (-1.3534, 8.7555)),
+        ("centre", centre, (18.7483, 8.7555)),
+        ("far end", far, (35.2467, 20.2393)),
+        ("inner centre", small_centre, (15.1451, 20.2393)),
+        ("Point", point, (34.8520, 52.5081)),
+    ];
+    for (n, p, w) in live {
+        let at = sk.point(p).unwrap() * 1e3;
+        assert!((at - v(w.0, w.1)).length() < 0.01, "{n} {at:?}, live {w:?}");
+    }
+}
+
 /// Live chaindrag, 14 cases: an upright with a tangent arc from its end, the arc's far end free or with a level line on
 /// it. The upright's free end dragged: the arc keeps its radius and far end, the joint slides along the upright (from
 /// 180° away from the free end); an upright moved out of the radius' reach grows the arc. The joint dragged: it lands
