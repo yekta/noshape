@@ -7650,15 +7650,15 @@ impl SketchEditor {
         let users: Vec<EntityId> = sk.users_of_point(id);
         // Points of curves using the dragged point would collapse those curves.
         let siblings: Vec<EntityId> = users.iter().filter_map(|u| sk.entity(*u)).flat_map(|e| e.point_refs()).collect();
-        // (A point plumb or level with it comes along under the pointer, live2 ev1213-sketch-drag-line-end-1p5-off-other-line-end:
-        // the end dropped 4 px above it takes no COINCIDENT.)
-        let plumb = |p: EntityId| sk.constraints().any(|c| matches!(c.kind, ConstraintKind::Vertical { a, b: Some(b) } | ConstraintKind::Horizontal { a, b: Some(b) } if (a == id && b == p) || (a == p && b == id)));
+        // (A point the drag moves comes along, nothing lands on it: live2 ev1213-sketch-drag-line-end-1p5-off-other-line-end,
+        // -onto-other-line-middle, hm1219-hooksnap s588, 5 of 5.)
+        let moves = |e: EntityId, q: DVec2| self.drag_origin.as_ref().and_then(|o| o.point(e)).is_some_and(|o| seen(q - o) > self.world_per_px * 0.05);
         let best_pt = sk
             .entities()
             // (Nor a point coincident with it already: it moves along.)
             .filter(|e| e.kind() == EntityKind::Point && e.id != id && !siblings.contains(&e.id))
             .filter(|e| !sk.constraints().any(|c| matches!(c.kind, ConstraintKind::Coincident { a, b } if (a == id && b == e.id) || (a == e.id && b == id))))
-            .filter(|e| !plumb(e.id))
+            .filter(|e| !sk.point(e.id).is_some_and(|q| moves(e.id, q)))
             .filter_map(|e| sk.point(e.id).and_then(|q| Some((e.id, q, in_point(q - pos, r_point)?))))
             .min_by(|a, b| a.2.total_cmp(&b.2));
         if let Some((e, q, _)) = best_pt {
@@ -7673,8 +7673,9 @@ impl SketchEditor {
         // Nor a curve the point was on when the drag began (live sk2-1121 polygon-corner-drag: an inscribed polygon's
         // side midpoint takes no MIDPOINT on its side or COINCIDENT on its circle on release).
         // (Nor a handle arm of a spline the point is on.)
-        // (Nor a curve through a point plumb or level with it: the same drop, 4 px above that line's end, takes no
-        // COINCIDENT on the line.)
+        // (Nor a curve through a point plumb or level with it: live2 ev1213-sketch-drag-line-end-1p5-off-other-line-end, dropped
+        // 4 px above that line's end, takes no COINCIDENT on the line.)
+        let plumb = |p: EntityId| sk.constraints().any(|c| matches!(c.kind, ConstraintKind::Vertical { a, b: Some(b) } | ConstraintKind::Horizontal { a, b: Some(b) } if (a == id && b == p) || (a == p && b == id)));
         let curves = || sk.entities().filter(|e| e.kind() != EntityKind::Point && !users.contains(&e.id) && !e.handle_of.is_some_and(|c| users.contains(&c)) && !e.point_refs().contains(&id) && !self.drag_held.contains(&e.id) && !e.point_refs().iter().any(|p| plumb(*p)));
         // Live (audit 1969): by a line's midpoint the drop takes it (MIDPOINT); an arc's too (live2 hms1215-none-g-point
         // s65: dropped 0.2 mm from it, MIDPOINT, not COINCIDENT on the arc).
@@ -21039,6 +21040,40 @@ mod tests {
             let ends: Vec<DVec2> = d.sketch.entities().filter(|e| e.kind() == EntityKind::Point).filter_map(|e| d.sketch.point(e.id)).map(|q| q * 1e3).filter(|q| q.x > 20.0).collect();
             assert!(ends.len() == 2 && ends.iter().all(|q| (q.x - want).abs() < 0.01) && kinds(&d).len() == before.len(), "ends {ends:?} before {before:?} after {:?}", kinds(&d));
         }
+    }
+
+    /// Live2 hm1219-hooksnap s588: two Points on a slot's end cap, one dragged to 5.6 px from the other. The cap follows
+    /// the pointer and carries the other Point along; they don't join.
+    #[test]
+    fn a_point_dropped_by_one_its_drag_carries_along_doesnt_join_it() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let wpp = 0.189643e-3;
+        let (mut ed, mut d) = editor(Tool::Select);
+        ed.world_per_px = wpp;
+        ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+        let line = d.sketch.add_line(mm(40.2033, 45.0222), mm(56.1745, 45.0222));
+        d.sketch.add_constraint(ConstraintKind::Horizontal { a: line, b: None }).unwrap();
+        d.sketch.slot_around(line, 0.02).unwrap();
+        let cap = d.sketch.entities().find(|e| matches!(d.sketch.curve(e.id), Some(Curve2::Arc { center, .. }) if center.distance(mm(40.2033, 45.0222)) < 1e-6)).unwrap().id;
+        let on_cap = |d: &mut SketchData, at: DVec2| {
+            let p = d.sketch.add_point(at);
+            d.sketch.add_constraint(ConstraintKind::Coincident { a: p, b: cap }).unwrap();
+            p
+        };
+        let (a, b) = (on_cap(&mut d, mm(31.2488, 49.4738)), on_cap(&mut d, mm(32.3523, 51.2158)));
+        assert!(d.sketch.solve().is_solved());
+        let before = d.sketch.constraints().count();
+        let (from, to) = (mm(31.2488, 49.4738), mm(31.291, 50.4305));
+        ed.pointer_move(&mut d, from, false, false);
+        ed.hover = Some(a);
+        ed.tool_down(&mut d, from, Some(a), false, false);
+        for k in 1..=20 {
+            ed.tool_drag(&mut d, from.lerp(to, k as f64 / 20.0));
+        }
+        ed.tool_up(&mut d, to);
+        let (qa, qb) = (d.sketch.point(a).unwrap() * 1e3, d.sketch.point(b).unwrap() * 1e3);
+        assert_eq!(d.sketch.constraints().count(), before, "no COINCIDENT: {qa} {qb}");
+        assert!(qa.distance(v(31.291, 50.4305)) < 0.01 && qb.distance(v(32.0553, 51.466)) < 0.1, "live 31.291, 50.4305 and 32.0553, 51.466: {qa} {qb}");
     }
 
     /// Live dd458-driven-to-driving s41: a horizontal line's free end, its start on the Origin, dragged along level
