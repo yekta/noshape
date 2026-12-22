@@ -1039,6 +1039,8 @@ pub struct SketchEditor {
     /// the pick is taken back (live2 ev1212-sketch-dimensioned-line-drag-endpoint s27: a dimensioned line pressed and
     /// dragged with Dimension on picks nothing).
     dim_press: Option<DVec2>,
+    /// Mirror's press on nothing, its line picked: a click there unselects the line, a drag doesn't.
+    mirror_press: Option<DVec2>,
     pub dim_edit: Option<DimEdit>,
     /// The value box to open after `dim_edit` is accepted (a chamfer's
     /// second distance; live: Enter goes from distance 1 to distance 2).
@@ -2198,6 +2200,7 @@ impl SketchEditor {
             picks_placed: Vec::new(),
             dim_pick_rests: false,
             dim_press: None,
+            mirror_press: None,
             dim_edit: None,
             value_box_next: None,
             construction: false,
@@ -5026,10 +5029,10 @@ impl SketchEditor {
                             self.selection.retain(|e| *e != axis);
                             return EditOutcome::redraw();
                         }
-                        // (An empty click unselects it too: live tx161-mirror s48, a click inside a text's letters with
-                        // nothing hovered.)
+                        // (An empty click unselects it too, at its release: live tx161-mirror s48, a click inside a text's
+                        // letters with nothing hovered; a box drag leaves it and mirrors nothing, sketch-mirror-box-select.)
                         let Some(e) = hovered else {
-                            self.selection.retain(|x| *x != axis);
+                            self.mirror_press = Some(p);
                             return EditOutcome::redraw();
                         };
                         // A text isn't mirrored, nor a curve mirrored about this line already (live om155-mirror-arc-twice);
@@ -7973,6 +7976,11 @@ impl SketchEditor {
 
     pub fn tool_up(&mut self, data: &mut SketchData, p: DVec2) -> EditOutcome {
         self.dim_press = None;
+        if self.mirror_press.take().is_some_and(|s| self.tool == Tool::Mirror && (p - s).length() <= self.world_per_px * 4.0)
+            && let Some(axis) = self.mirror_axis
+        {
+            self.selection.retain(|x| *x != axis);
+        }
         let out = self.tool_up_inner(data, p);
         self.follow_transform_selection(&data.sketch);
         // Construction mode set by `q` with nothing selected ends with a pick (live2 ev1212-sketch-construction-mode-
@@ -28989,6 +28997,14 @@ mod tests {
         assert_eq!(ed.selection, vec![axis]);
         click(&mut ed, &mut d, v(0.0, 0.03));
         assert!(ed.selection.is_empty() && ed.has_mirror_axis(), "deselected, still the mirror line");
+        ed.selection = vec![axis];
+        // A box round a line mirrors nothing and leaves the mirror line selected; an empty click unselects it.
+        d.sketch.add_line(v(0.008, 0.005), v(0.018, 0.005));
+        let n = d.sketch.entities().count();
+        drag(&mut ed, &mut d, v(0.003, -0.009), v(0.027, 0.026));
+        assert_eq!((&ed.selection, d.sketch.entities().count()), (&vec![axis], n), "after a box");
+        click(&mut ed, &mut d, v(0.03, 0.03));
+        assert!(ed.selection.is_empty(), "after an empty click");
         ed.selection = vec![axis];
         ed.cancel();
         assert!(ed.selection.is_empty(), "Escape: not selected");
