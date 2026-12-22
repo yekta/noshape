@@ -5216,3 +5216,32 @@ fn delete_keeps_an_automatic_centre_mark(cx: &mut TestAppContext) {
 }
 
 mod states;
+
+/// Live (live2 drwrows-1222; drawing/1033, 1042, 767, drw-shiftN-view): the Sheets panel's rows are 26 px apart and
+/// filled the full 26 px, from their own indent; the hover is 25 px, from the arrow column's end, a reference's whole.
+#[gpui::test]
+fn the_sheets_panels_rows_fill_as_lives(cx: &mut TestAppContext) {
+    let (window, editor) = drawing(cx, "sheets-row-fill");
+    cx.update(|cx| editor.update(cx, |e, cx| e.toggle_sheets_panel(cx)));
+    draw(cx, window);
+    let view = cx.update(|cx| editor.read(cx).current_sheet().real_views().find(|v| editor.read(cx).current_sheet().parent_of(v.id).is_none()).expect("a view").id);
+    let (sheet, reference, view_row) = ("dr-sheet-tab-0".to_string(), "dr-sheet-ref-0-0".to_string(), format!("dr-view-0-{}", view.0));
+    // (left, width, height) in the panel.
+    let at = |cx: &mut TestAppContext, id: String| {
+        let mut vcx = VisualTestContext::from_window(window, cx);
+        let panel = vcx.debug_bounds("sheets-panel").expect("the panel");
+        vcx.debug_bounds(Box::leak(id.into_boxed_str())).map(|b| (f32::from(b.left() - panel.left()), f32::from(b.size.width), f32::from(b.size.height)))
+    };
+    assert_eq!(at(cx, format!("sheets-tinted:{sheet}")), Some((2., 256., 26.)), "the open sheet");
+    assert_eq!(at(cx, format!("sheets-hover:{sheet}")), Some((32., 226., 25.)));
+    assert_eq!(at(cx, format!("sheets-hover:{reference}")), Some((22., 236., 26.)));
+    assert_eq!(at(cx, format!("sheets-tinted:{reference}")), None);
+    assert_eq!(at(cx, format!("sheets-hover:{view_row}")), Some((72., 186., 25.)));
+    // A click on the view: its row filled, its reference tinted.
+    press(cx, window, &format!("sheets-hover:{view_row}"));
+    assert_eq!(at(cx, format!("sheets-selected:{view_row}")), Some((42., 216., 26.)));
+    assert_eq!(at(cx, format!("sheets-tinted:{reference}")), Some((22., 236., 26.)));
+    // The open sheet clicked: the selected fill instead of its tint.
+    press(cx, window, &format!("sheets-hover:{sheet}"));
+    assert_eq!((at(cx, format!("sheets-selected:{sheet}")), at(cx, format!("sheets-tinted:{sheet}"))), (Some((2., 256., 26.)), None));
+}

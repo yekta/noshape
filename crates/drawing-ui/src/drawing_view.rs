@@ -625,6 +625,8 @@ pub struct DrawingEditor {
     pub mbd_model: usize,
     /// Selected rows of the Sheets panel (sheet indices).
     pub sheet_rows: Vec<usize>,
+    /// The view last clicked in the Sheets panel: its reference's row is tinted while it stays selected.
+    pub sheets_clicked_view: Option<ViewId>,
     /// The Sheets panel's Shift+N "Rename" popup: its row and field.
     pub row_rename: Option<(crate::drawing_extra::RowRename, Entity<InputState>)>,
     /// The Shift+/ Keyboard shortcuts sheet (app-core's, shared by the studios).
@@ -934,6 +936,7 @@ impl DrawingEditor {
             right_panel: None,
             mbd_model: 0,
             sheet_rows: Vec::new(),
+            sheets_clicked_view: None,
             row_rename: None,
             shortcut_sheet: None,
             sheet_drop: None,

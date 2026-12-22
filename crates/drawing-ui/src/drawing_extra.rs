@@ -67,8 +67,47 @@ impl Render for ItemDrag {
     }
 }
 
-/// Width of the open Sheets panel (live drawing/30).
-pub const SHEETS_W: f32 = 258.;
+/// Width of the open Sheets panel (live drawing/1036: x 40 to 300, its rows from 42 to 298).
+pub const SHEETS_W: f32 = 260.;
+
+/// How a row of the Sheets panel's tree is filled.
+struct SheetsFill {
+    /// 0 for the tree's outermost rows; the fill starts 20 px further in per level.
+    level: usize,
+    selected: bool,
+    /// The open sheet, or the reference of a view clicked in the tree.
+    tinted: bool,
+    /// The hover covers the whole row (a reference), not only what follows the arrow's column.
+    whole_hover: bool,
+}
+
+/// A 26 px row of the Sheets panel. Live (live2 drwrows-1222; drawing/drw-shiftN-view, 1033, 767): unlike the feature
+/// list's 24 px band the selected fill is the row's full height, from its own indent; the hover is 25 px, over it.
+fn sheets_row(id: impl Into<SharedString>, fill: SheetsFill) -> Stateful<Div> {
+    let id: SharedString = id.into();
+    let left = 2. + 20. * fill.level as f32;
+    let (hover_left, hover_h) = if fill.whole_hover { (left, 26.) } else { (left + 30., 25.) };
+    let hover = rgb(if fill.selected { 0xa6d8f3 } else { 0xdaedf8 });
+    let base = match (fill.selected, fill.tinted) {
+        (true, _) => Some((rgb(0xb0dcf4), format!("sheets-selected:{id}"))),
+        (_, true) => Some((rgb(0xe9eef2), format!("sheets-tinted:{id}"))),
+        _ => None,
+    };
+    let hover_mark = format!("sheets-hover:{id}");
+    h_flex()
+        .id(id)
+        .group("sheets-row")
+        .relative()
+        .h(px(crate::ui::ROW_H))
+        .flex_none()
+        .pl(px(5.))
+        .pr(px(3.))
+        .gap(px(3.))
+        .text_size(px(crate::ui::ROW_TEXT))
+        .text_color(p().text)
+        .when_some(base, |d, (color, mark)| d.child(div().absolute().left(px(left)).right(px(1.)).top_0().bottom_0().bg(color).debug_selector(|| mark)))
+        .child(div().absolute().left(px(hover_left)).right(px(1.)).top_0().h(px(hover_h)).group_hover("sheets-row", |d| d.bg(hover)).debug_selector(|| hover_mark))
+}
 
 /// The row a Sheets panel "Rename" popup (Shift+N, live K20) renames.
 #[derive(Clone, Copy, PartialEq)]
@@ -397,7 +436,7 @@ impl DrawingEditor {
         // The runner's target: a start's assembly as "start asm" (each runner's start has its own name).
         let mark = if label.starts_with("start ") && label.contains(" asm") { "start asm".to_string() } else { label.clone() };
         let is_bom = matches!(t.kind, TableKind::Bom { .. });
-        crate::ui::tree_row(SharedString::from(format!("dr-table-{sheet_i}-{id}")), current && self.selection.contains(&Sel::Table(id)))
+        sheets_row(format!("dr-table-{sheet_i}-{id}"), SheetsFill { level: 1, selected: current && self.selection.contains(&Sel::Table(id)), tinted: false, whole_hover: false })
             .map(|d| crate::ui_script::mark(d, move || format!("sheet_table:{mark}")))
             .on_drag(ItemDrag { view: None, table: Some(id) }, |d, _, _, cx| cx.new(|_| d.clone()))
             .pl(px(indent))
@@ -487,8 +526,7 @@ impl DrawingEditor {
         let sheet_i = self.drawing.sheets.iter().position(|s| std::ptr::eq(s, sheet)).unwrap_or(self.sheet);
         let selected = current && self.selection.contains(&Sel::View(id));
         let popup = (current && self.row_rename.as_ref().map(|r| r.0) == Some(RowRename::View(id))).then(|| self.row_rename_popup(cx));
-        crate::ui::tree_row(SharedString::from(format!("dr-view-{sheet_i}-{}", v.id.0)), selected)
-            .relative()
+        sheets_row(format!("dr-view-{sheet_i}-{}", v.id.0), SheetsFill { level: 2 + depth as usize, selected, tinted: false, whole_hover: false })
             .pl(px(indent + 20. * depth as f32))
             .text_color(rgb(0x666666))
             .child(sheets_icon(icon, cx))
@@ -506,6 +544,7 @@ impl DrawingEditor {
                     } else {
                         this.selection = vec![Sel::View(id)];
                     }
+                    this.sheets_clicked_view = Some(id);
                     this.redraw(cx);
                 }))
             })
@@ -612,7 +651,7 @@ impl DrawingEditor {
 
     /// Left of the drawing tool dialogs: the canvas's left edge, beside the Sheets panel when it is open over it.
     pub fn dialog_left(&self) -> f32 {
-        if self.sheets_open { SHEETS_W } else { 0. }
+        if self.sheets_open { SHEETS_W - 2. } else { 0. }
     }
 
     /// Onshape's Sheets panel: a 258 px `#fafafa` panel over the drawing area's left. Blue "Sheets (n)" title with
@@ -629,6 +668,8 @@ impl DrawingEditor {
         let si = self.sheet;
         let by_ref = self.sheets_by_ref;
         let mut list = gpui_kit::component::v_flex().id("dr-sheets").flex_1().min_h_0().pt(px(2.)).overflow_y_scroll();
+        // The strip at the tree's left (live drawing/1036).
+        let strip = div().absolute().left_0().top_0().bottom_0().w(px(2.)).bg(rgb(0xdbdbdb));
         // Sheets before `i` that are an imported model space (not numbered).
         let models: Vec<bool> = self.drawing.sheets.iter().map(|s| s.imported.as_ref().is_some_and(|m| m.model)).collect();
         let model_before = move |i: usize| models[..i.min(models.len())].iter().filter(|m| **m).count();
@@ -640,9 +681,8 @@ impl DrawingEditor {
             let rows: Vec<usize> = if selected && sel_rows.len() > 1 { sel_rows.clone() } else { vec![i] };
             let drag = SheetDrag { rows };
             let name = s.name.clone();
-            crate::ui::tree_row(("dr-sheet-tab", i), selected && !active)
+            sheets_row(format!("dr-sheet-tab-{i}"), SheetsFill { level: 0, selected, tinted: active, whole_hover: false })
                 .map(|d| crate::ui_script::mark(d, || format!("sheet_tab:{name}")))
-                .relative()
                 .on_drag(drag, |d, _, _, cx| cx.new(|_| d.clone()))
                 // The drop goes before this row (upper half) or after it.
                 .on_drag_move(cx.listener(move |this, e: &DragMoveEvent<SheetDrag>, _, cx| {
@@ -679,7 +719,11 @@ impl DrawingEditor {
                 // Live drawing/281: chevron at x 18, page icon at 37, name at 60.
                 .pl(px(13.))
                 .cursor_pointer()
-                .when(active, |d| d.bg(rgb(0xe9eef2)).text_color(blue).font_weight(FontWeight::SEMIBOLD).border_b_1().border_color(rgb(0x90cef1)))
+                .when(active, |d| {
+                    d.text_color(blue)
+                        .font_weight(FontWeight::SEMIBOLD)
+                        .child(div().absolute().left(px(3.)).right(px(2.)).bottom_0().h(px(1.)).bg(rgb(0x90cef1)))
+                })
                 .child(match sheet_caret(s) {
                     Some(open) => crate::ui::caret(open),
                     None => div().w(px(16.)).ml(px(-3.)).mr(px(3.)).flex_none(),
@@ -693,7 +737,7 @@ impl DrawingEditor {
                     _ => format!("{} ({})", s.name, i + 1 - model_before(i)),
                 }))
                 .when(s.imported.as_ref().is_some_and(|m| m.locked), |d| d.text_color(rgb(0x666666)))
-                .when(active, |d| d.child(div().absolute().left(px(3.)).top_0().bottom_0().w(px(4.)).bg(blue)))
+                .when(active, |d| d.child(div().absolute().left(px(3.)).top(px(1.)).h(px(24.)).w(px(4.)).bg(blue)))
                 // Live: a click selects the row (Ctrl+click adds), a
                 // double-click makes the sheet active.
                 .on_click(cx.listener(move |this, e: &ClickEvent, window, cx| {
@@ -727,7 +771,7 @@ impl DrawingEditor {
                     }),
                 )
         };
-        let ref_row = |this: &Self, key: String, name: &str, src: Option<(TabId, Option<noshape_model::BodyId>)>, pin: Option<noshape_model::drawing::PinnedVersion>, config: &[(String, String)], indent: f32, cx: &mut Context<Self>| {
+        let ref_row = |this: &Self, key: String, name: &str, src: Option<(TabId, Option<noshape_model::BodyId>)>, pin: Option<noshape_model::drawing::PinnedVersion>, config: &[(String, String)], (level, tinted): (usize, bool), cx: &mut Context<Self>| {
             let (name, version) = match name.split_once('\u{1}') {
                 Some((n, v)) => (n.to_string(), Some(v.to_string())),
                 None => (name.to_string(), None),
@@ -751,7 +795,8 @@ impl DrawingEditor {
             }
             let hover_key = key.clone();
             let mark_key = key.clone();
-            crate::ui::tree_row(SharedString::from(key), false)
+            sheets_row(key, SheetsFill { level, selected: false, tinted, whole_hover: true })
+                .when(tinted, |d| d.child(div().absolute().left(px(2. + 20. * level as f32)).right(px(1.)).bottom_0().h(px(1.)).bg(rgb(0xd5dfe7))))
                 .map(|d| crate::ui_script::mark(d, || format!("sheet_ref:{mark}")))
                 .cursor_pointer()
                 .tooltip(crate::ui::tooltip(tip))
@@ -783,10 +828,7 @@ impl DrawingEditor {
                         }),
                     )
                 })
-                .pl(px(indent))
-                // Live (dx 2442 (7)): the reference's cell is 25 px, the next row 26 px down.
-                .h(px(25.))
-                .mt_0()
+                .pl(px(6. + 28. * level as f32))
                 .text_color(rgb(0x666666))
                 .child(crate::ui::caret(true))
                 .child(sheets_icon("part", cx))
@@ -848,7 +890,7 @@ impl DrawingEditor {
             for (k, (r, vs)) in refs.iter().enumerate() {
                 let src = vs.first().and_then(|(si, v)| self.reference_source(&self.drawing.sheets[*si], v.id));
                 let pin = vs.first().and_then(|(si, v)| self.reference_pin(&self.drawing.sheets[*si], v.id));
-                list = list.child(ref_row(self, format!("dr-ref-{k}"), r, src, pin, &[], 6., cx));
+                list = list.child(ref_row(self, format!("dr-ref-{k}"), r, src, pin, &[], (0, false), cx));
                 // Its sheets, with their views underneath.
                 let mut last = None;
                 for (sheet_i, v) in vs {
@@ -856,7 +898,7 @@ impl DrawingEditor {
                         last = Some(*sheet_i);
                         let s = &self.drawing.sheets[*sheet_i];
                         list = list.child(
-                            crate::ui::tree_row(SharedString::from(format!("dr-ref-{k}-sheet-{sheet_i}")), false)
+                            sheets_row(format!("dr-ref-{k}-sheet-{sheet_i}"), SheetsFill { level: 1, selected: false, tinted: false, whole_hover: false })
                                 .pl(px(24.))
                                 .text_color(rgb(0x666666))
                                 .child(div().w(px(20.)).flex_none().flex().items_center().justify_center().child(crate::assets::icon("sheet-page", 18., cx)))
@@ -903,7 +945,10 @@ impl DrawingEditor {
                         text.extend(config.iter().flat_map(|(k, v)| [k.clone(), v.clone()]));
                     }
                     let pin = vs.first().and_then(|v| self.reference_pin(s, v.id));
-                    list = list.child(ref_row(self, key, r, src, pin, &config, 34., cx));
+                    // Live (drawing/1033, drw-shiftN-view, q2313/07): the reference of a view clicked in the tree is tinted
+                    // (not of one a right-click took: 291, 1063).
+                    let tinted = self.sheets_clicked_view.is_some_and(|v| active && self.selection.contains(&Sel::View(v)) && vs.iter().any(|w| w.id == v));
+                    list = list.child(ref_row(self, key, r, src, pin, &config, (1, tinted), cx));
                     for v in vs {
                         list = list.child(self.sheet_view_row(s, v, 75., cx));
                         text.push(self.view_row_label(s, v).0);
@@ -942,6 +987,7 @@ impl DrawingEditor {
         };
         let panel = gpui_kit::component::v_flex()
             .id("dr-sheets-panel")
+            .debug_selector(|| "sheets-panel".into())
             .occlude()
             .absolute()
             .top_0()
@@ -982,7 +1028,7 @@ impl DrawingEditor {
             )
             .child(div().h(px(2.)).flex_none().bg(blue))
             .child(h_flex().h(px(29.)).flex_none().bg(rgb(0xffffff)).border_b_1().border_color(rgb(0xdbdbdb)).child(tab("dr-sort-sheet", "Sort by sheet", !by_ref, cx)).child(tab("dr-sort-ref", "Sort by reference", by_ref, cx)))
-            .child(list);
+            .child(div().relative().flex().flex_col().flex_1().min_h_0().child(list).child(strip));
         // Over the canvas's left: the sheet stays where it is (live2 shortcuts-1118 Ctrl+S).
         panel.into_any_element()
     }

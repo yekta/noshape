@@ -476,6 +476,23 @@ fn rows() -> Vec<Row> {
             l.keys(cx, "escape");
             expect((f32::from(b.size.height), f32::from(b.right() - row.right())), (24., 0.), "(height, right edge - the list's)")
         } },
+        Row { id: "features / the related line moves no text", live: "the row's text stays where it was when the 1 px line comes (live2 hm1221-userflow4 s193: only y 298 changes)", gap: false, check: |l, cx| {
+            let at = |l: &List, cx: &mut TestAppContext| l.bounds(cx, "feature-icon:Extrude 1").map(|b| b.top());
+            l.keys(cx, "space");
+            let plain = at(l, cx);
+            cx.update_window(l.window, |_, w, cx| l.view.update(cx, |v, cx| {
+                let b = v.display.bodies.iter().find(|b| b.name == "Part 1").unwrap();
+                let pick = b.face_refs.first().cloned().and_then(|r| v.built.as_ref().and_then(|bt| bt.picks.ids_for(&r).first().copied()));
+                let vp = v.viewport.clone();
+                v.on_viewport_event(&vp, &ViewportEvent::Click { pick, position: glam::DVec2::new(500., 300.), modifiers: NONE }, w, cx);
+            }))
+            .unwrap();
+            draw(cx, l.window);
+            let line = l.bounds(cx, "related-line").map(|b| f32::from(b.size.height));
+            let lit = at(l, cx);
+            l.keys(cx, "space");
+            expect((lit == plain && plain.is_some(), line), (true, Some(1.)), "(its icon unmoved, the line's height)")
+        } },
         Row { id: "features / rows 26 px apart, filled 24 px high", live: "selected, related and hovered rows 24 px high, 26 px apart (live2 hm1221-userflow4 s16, and every list fill in the feel and asm shots)", gap: false, check: |l, cx| {
             let (a, b) = (l.bounds(cx, "feature:Extrude 1").ok_or("no Extrude 1")?, l.bounds(cx, "feature:Sketch 2").ok_or("no Sketch 2")?);
             expect((f32::from(b.top() - a.top()), f32::from(a.size.height)), (26., 24.), "(pitch, band)")

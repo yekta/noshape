@@ -371,8 +371,8 @@ fn fixed_warning_badge(selector: String, cx: &App) -> Div {
 
 /// Live's "related-highlight" list row (live 305): #ecf0f4 with a
 /// #90cef1 line under it.
-fn related_row<E: Styled>(d: E) -> E {
-    d.bg(gpui_kit::rgb(0xecf0f4)).border_b_1().border_color(gpui_kit::rgb(0x90cef1))
+fn related_row<E: Styled + ParentElement>(d: E) -> E {
+    crate::ui::related_line(d.bg(gpui_kit::rgb(0xecf0f4)))
 }
 
 /// A relation's icon (its toolbar button's).
@@ -388,6 +388,8 @@ fn relation_icon(kind: RelationType) -> &'static str {
 /// A row of the Mate features list.
 struct FeatureRow {
     id: MateId,
+    /// Its dialog is open (a new feature, or an edited group): drawn selected.
+    open: bool,
     icon: SharedString,
     name: String,
     ok: bool,
@@ -5071,7 +5073,7 @@ impl AssemblyView {
             // Rows span the list: a name is cut short before its icons, and the flyout starts at the list's edge
             // (live2 errors-1119 a1 x 243, a2).
             .w_full()
-            .h(px(crate::ui::ROW_H))
+            .map(crate::ui::list_band)
             // Live assembly/10: part icon x 66, name x 86.
             .pl(px(7. + depth as f32 * 22.))
             .pr(px(3.))
@@ -5320,7 +5322,7 @@ impl AssemblyView {
             let k2 = key.clone();
             h_flex()
                 .id(SharedString::from(format!("nest-{}", key.iter().map(|i| i.0.to_string()).collect::<Vec<_>>().join("-"))))
-                .h(px(crate::ui::ROW_H))
+                .map(crate::ui::list_band)
                 .pl(px(7. + depth as f32 * 22.))
                 .pr(px(3.))
                 .gap(px(3.))
@@ -5368,7 +5370,7 @@ impl AssemblyView {
         rows.push(
             h_flex()
                 .id(SharedString::from(format!("nest-mates-{}", node.path.iter().map(|i| i.0.to_string()).collect::<Vec<_>>().join("-"))))
-                .h(px(crate::ui::ROW_H))
+                .map(crate::ui::list_band)
                 .pl(px(7. + depth as f32 * 22.))
                 .gap(px(3.))
                 .text_size(px(crate::ui::ROW_TEXT))
@@ -5416,11 +5418,11 @@ impl AssemblyView {
 
     fn feature_row(&self, f: FeatureRow, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
-        let FeatureRow { id, icon, name, ok, inactive, suppressed, message, has_limits, hidden, tooltip, flyout, implicit } = f;
+        let FeatureRow { id, open, icon, name, ok, inactive, suppressed, message, has_limits, hidden, tooltip, flyout, implicit } = f;
         // The added mates only count beside a selected one (clicks that
         // clear `selected_mate` leave them).
         // (And the mate whose dialog is open, live asm-mate-menu-edit.)
-        let selected = self.selected_mate == Some(id) || (self.selected_mate.is_some() && self.ui.more_mates.contains(&id)) || self.mate.as_ref().is_some_and(|m| m.editing == Some(id));
+        let selected = self.selected_mate == Some(id) || (self.selected_mate.is_some() && self.ui.more_mates.contains(&id)) || open || self.mate.as_ref().is_some_and(|m| m.editing == Some(id));
         let accent = pal.accent;
         let dim = hidden == Some(true);
         let color = feature_row_color(inactive, ok, dim);
@@ -5444,13 +5446,15 @@ impl AssemblyView {
                 move || format!("mate-row {name}")
             })
             .w_full()
-            .h(px(crate::ui::ROW_H))
+            .map(crate::ui::list_band)
             .pl(px(5.))
             .pr(px(3.))
             .gap(px(3.))
             .text_size(px(crate::ui::ROW_TEXT))
             .text_color(color)
-            .when(selected, |d| d.bg(pal.accent_soft))
+            // A selected mate feature's row has the related line too, also a new one's (live assembly/305, feel3-1118 r8,
+            // conflict/cf-2, gear/gr-0); an instance's doesn't.
+            .when(selected, |d| crate::ui::related_line(d.bg(pal.accent_soft)))
             .when(!selected, |d| d.hover(|d| d.bg(pal.row_hover)))
             .child(div().id(SharedString::from(format!("mexp-{}", id.0))).w(px(if flat { 0. } else { 12. })).when(can_expand, |d| {
                 d.child(crate::ui::glyph(if expanded { "expander-down" } else { "expander-right" }, 14., pal.icon_tertiary)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -5621,7 +5625,7 @@ impl AssemblyView {
         h_flex()
             .id("asm-top-row")
             .w_full()
-            .h(px(crate::ui::ROW_H))
+            .map(crate::ui::list_band)
             // Live assembly/10: no caret column; icon x 47, name x 66.
             .pl(px(5.))
             .pr_1()
@@ -5767,7 +5771,7 @@ impl AssemblyView {
         // Live (asm-root-menu-expand-all): the children read "Mate connector".
         let implicit: Vec<(String, MateConnectorRef)> = m.connectors().filter(|c| c.connector.is_none() && !c.is_origin()).map(|c| ("Mate connector".to_string(), c.clone())).collect();
         Some(self.feature_row(
-            FeatureRow { id: m.id, icon: mate_icon(m.mate_type), name: m.name.clone(), ok, inactive, suppressed: m.suppressed, message: st.and_then(|s| s.message.clone()), has_limits: !m.limits.is_empty(), hidden: Some(hidden), tooltip: Some(self.mate_tooltip(m)), flyout: Some(self.mate_flyout(m)), implicit },
+            FeatureRow { id: m.id, open: false, icon: mate_icon(m.mate_type), name: m.name.clone(), ok, inactive, suppressed: m.suppressed, message: st.and_then(|s| s.message.clone()), has_limits: !m.limits.is_empty(), hidden: Some(hidden), tooltip: Some(self.mate_tooltip(m)), flyout: Some(self.mate_flyout(m)), implicit },
             cx,
         ))
     }
@@ -6094,7 +6098,7 @@ impl AssemblyView {
                 continue;
             }
             let icon = icon_path(relation_icon(r.relation_type));
-            let row = self.feature_row(FeatureRow { id: r.id, icon, name: r.name.clone(), ok, inactive, suppressed: r.suppressed, message: st.and_then(|s| s.message.clone()), has_limits: false, hidden: None, tooltip: None, flyout: None, implicit: vec![] }, cx);
+            let row = self.feature_row(FeatureRow { id: r.id, open: false, icon, name: r.name.clone(), ok, inactive, suppressed: r.suppressed, message: st.and_then(|s| s.message.clone()), has_limits: false, hidden: None, tooltip: None, flyout: None, implicit: vec![] }, cx);
             items.push((r.id, crate::ui_script::wrap(row, || format!("mate:{}", r.name))));
         }
         // Live (behaviours "qa (2026-10-28, P3) assembly E2 follow-up"; GROUP-ROW-ERROR):
@@ -6116,8 +6120,8 @@ impl AssemblyView {
             let hidden = (g.hidden || !self.show_mates) && !editing;
             let tail = if hidden { " (Hidden)" } else { "" };
             let tooltip = Some(if err { format!("{} has error: {SAME_GROUP}{tail}", g.name) } else { format!("{}{tail}", g.name) });
-            let row = self.feature_row(FeatureRow { id: g.id, icon: icon_path("group"), name: g.name.clone(), ok: !err, inactive: g.suppressed, suppressed: g.suppressed, message: err.then(|| SAME_GROUP.to_string()), has_limits: false, hidden: Some(hidden), tooltip, flyout: None, implicit: vec![] }, cx);
-            let row = if editing { div().bg(pal.accent_soft).font_weight(FontWeight::BOLD).child(row).into_any_element() } else { row };
+            let row = self.feature_row(FeatureRow { id: g.id, open: editing, icon: icon_path("group"), name: g.name.clone(), ok: !err, inactive: g.suppressed, suppressed: g.suppressed, message: err.then(|| SAME_GROUP.to_string()), has_limits: false, hidden: Some(hidden), tooltip, flyout: None, implicit: vec![] }, cx);
+            let row = if editing { div().font_weight(FontWeight::BOLD).child(row).into_any_element() } else { row };
             // Live's runner finds a group's row as an instance list row too (asm418-group-row-menu s14).
             let row = crate::ui_script::wrap(row, || format!("mate:{}", g.name));
             items.push((g.id, crate::ui_script::wrap(row, || format!("instance:{}", g.name))));
@@ -6129,7 +6133,7 @@ impl AssemblyView {
         let new_relation = self.relation.as_ref().filter(|r| r.editing.is_none()).map(|r| (r.kind, self.relation_name(cx)));
         if let Some((kind, name)) = new_relation.clone() {
             mate_rows.push(
-                crate::ui::tree_row("rel-new", true)
+                crate::ui::related_line(crate::ui::tree_row("rel-new", true))
                     .child(div().w(px(12.)))
                     .child(crate::assets::icon(&icon_path(relation_icon(kind)), 14., cx))
                     .child(div().flex_1().truncate().font_weight(FontWeight::BOLD).child(crate::ui::user_text(name)))
@@ -6145,17 +6149,17 @@ impl AssemblyView {
             let message = if same { Some(crate::assembly_mate_dialog::SAME_INSTANCE.to_string()) } else { (!complete).then(|| "Mate cannot resolve mate connectors.".to_string()) };
             let target = format!("mate:{name}");
             // Live errors-1123 mates: red with its "!" while its title is (bad limits while creating).
-            let row = self.feature_row(FeatureRow { id, icon: mate_icon(mate_type), name, ok: complete && !red, inactive: false, suppressed: false, message, has_limits: false, hidden: None, tooltip: None, flyout: None, implicit: vec![] }, cx);
+            let row = self.feature_row(FeatureRow { id, open: true, icon: mate_icon(mate_type), name, ok: complete && !red, inactive: false, suppressed: false, message, has_limits: false, hidden: None, tooltip: None, flyout: None, implicit: vec![] }, cx);
             // (Hoverable as the list's other mates: live mistake-asm-spline-mate-same-part s7 hovers it in error.)
-            mate_rows.push(crate::ui_script::wrap(div().bg(pal.accent_soft).child(row).into_any_element(), move || target));
+            mate_rows.push(crate::ui_script::wrap(row, move || target));
             mate_ids.push(id);
         }
         // Live (asm-mate-connector-on-face): a new mate connector's row ("Mate connector 1", selected, red until its
         // origin is picked) is in the list while its dialog is open (not one opened from a mate's chip).
         let new_mc = self.mc.as_ref().filter(|s| !s.editing && s.for_mate.is_none() && !asm.connectors.iter().any(|c| c.id == s.id)).map(|s| (s.id, s.name.clone(), s.on.is_some() && s.pending_error().is_none()));
         if let Some((id, name, ok)) = new_mc.clone() {
-            let row = self.feature_row(FeatureRow { id, icon: icon_path("mate-connector-assembly"), name, ok, inactive: false, suppressed: false, message: None, has_limits: false, hidden: None, tooltip: None, flyout: None, implicit: vec![] }, cx);
-            mate_rows.push(div().bg(pal.accent_soft).child(row).into_any_element());
+            let row = self.feature_row(FeatureRow { id, open: true, icon: icon_path("mate-connector-assembly"), name, ok, inactive: false, suppressed: false, message: None, has_limits: false, hidden: None, tooltip: None, flyout: None, implicit: vec![] }, cx);
+            mate_rows.push(row);
             mate_ids.push(id);
         }
         // Live 1693: a new group's row ("Group 1", grey, selected) is in the
@@ -6168,10 +6172,10 @@ impl AssemblyView {
             });
             let row = if err {
                 let tooltip = Some(format!("{name} has error: {SAME_GROUP}"));
-                let row = self.feature_row(FeatureRow { id: MateId(u64::MAX), icon: icon_path("group"), name, ok: false, inactive: false, suppressed: false, message: Some(SAME_GROUP.to_string()), has_limits: false, hidden: None, tooltip, flyout: None, implicit: vec![] }, cx);
-                div().debug_selector(|| "group-new error".into()).bg(pal.accent_soft).font_weight(FontWeight::BOLD).child(row).into_any_element()
+                let row = self.feature_row(FeatureRow { id: MateId(u64::MAX), open: true, icon: icon_path("group"), name, ok: false, inactive: false, suppressed: false, message: Some(SAME_GROUP.to_string()), has_limits: false, hidden: None, tooltip, flyout: None, implicit: vec![] }, cx);
+                div().debug_selector(|| "group-new error".into()).font_weight(FontWeight::BOLD).child(row).into_any_element()
             } else {
-                crate::ui::tree_row("group-new", true)
+                crate::ui::related_line(crate::ui::tree_row("group-new", true))
                     .debug_selector(|| "group-new".into())
                     .text_color(pal.text_faint)
                     .font_weight(FontWeight::BOLD)

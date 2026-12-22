@@ -5389,7 +5389,7 @@ impl PartStudioView {
             rows.push(
                 crate::ui::tree_row("dg-folder", false)
                     .mr(px(5.))
-                    .when(related, |d| related_line(d.bg(pal.row_related)))
+                    .when(related, |d| crate::ui::related_line(d.bg(pal.row_related)))
                     .child(crate::ui::caret(open))
                     .child("Default geometry")
                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -6099,7 +6099,7 @@ impl PartStudioView {
             .mr(crate::ui::LIST_ROW_INSET)
             .group("part-row")
             // Live `related-highlight`: #ECF0F4 with a 1 px #90CEF1 line under it.
-            .when(related, |d| related_line(d.bg(pal.row_related)))
+            .when(related, |d| crate::ui::related_line(d.bg(pal.row_related)))
             .when(renaming, |d| d.bg(gpui_kit::rgb(0xffffff)))
             .when(hidden, |d| d.text_color(pal.text_faint))
             .child(crate::ui::tree_icon(part_icon, hidden, cx))
@@ -6887,7 +6887,7 @@ impl PartStudioView {
         let row = crate::ui::tree_row(SharedString::from(format!("folder-{id}")), selected)
             .mr(px(5.))
             // Live `related-highlight`: #ECF0F4 with a 1 px #90CEF1 line under it.
-            .when(fresh, |d| related_line(d.bg(p().row_related)))
+            .when(fresh, |d| crate::ui::related_line(d.bg(p().row_related)))
             .child(
                 div()
                     .id(SharedString::from(format!("folder-chev-{id}")))
@@ -7256,7 +7256,7 @@ impl PartStudioView {
             .debug_selector(|| "feature:new".into())
             .mr(px(5.))
             .bg(pal.accent_soft)
-            .when(self.edit.as_ref().is_some_and(|e| self.row_ctx.related.contains(&e.dialog.read(cx).feature.id)), related_line)
+            .when(self.edit.as_ref().is_some_and(|e| self.row_ctx.related.contains(&e.dialog.read(cx).feature.id)), crate::ui::related_line)
             .font_weight(FontWeight::SEMIBOLD)
             .when(self.edit_title_red(cx), |d| d.text_color(pal.text_invalid))
             // A custom feature's new row shows its initials box, red while it fails (live wf23 12 s3, 13 s10/11).
@@ -7572,7 +7572,7 @@ impl PartStudioView {
             // Onshape (part-studio/31, 92): rolled back and suppressed rows are italic.
             .when(rolled_back || suppressed, |d| d.italic())
             .when(related && !selected && !editing, |d| d.bg(pal.row_related))
-            .when(related, related_line)
+            .when(related, crate::ui::related_line)
             .when(editing, |d| d.font_weight(FontWeight::SEMIBOLD))
             // Live 10-27 (`pending-regen`): edited while regeneration is paused.
             .when(self.row_ctx.pending.contains(&f.id), |d| d.font_weight(FontWeight::BOLD).italic())
@@ -7601,6 +7601,10 @@ impl PartStudioView {
                 div()
                     .relative()
                     .flex_none()
+                    .debug_selector({
+                        let name = f.name.clone();
+                        move || format!("feature-icon:{name}")
+                    })
                     // A custom feature's row shows its initials box (live qa5 FS4, custom-feature-row-icon-1123).
                     .child(match features::get(&f.type_id).filter(|_| noshape_model::custom::is_custom(&f.type_id)) {
                         Some(t) => crate::ui::initials_row_icon(t.name, status == FeatureStatus::Error && !rolled_back, selected || editing).when(rolled_back || suppressed || hidden, |d| d.opacity(0.5)),
@@ -10118,11 +10122,6 @@ mod listed_name_tests {
         assert_eq!(row("#h / 4"), "#w = 2.5 mm");
         assert_eq!(row("#nope * 2"), "#w = #nope * 2", "what doesn't evaluate shows as typed");
     }
-}
-
-/// Live's 1 px #90CEF1 line under a related row, also a selected one (live2 hm1221-userflow4 s137; all 485 in its shots).
-fn related_line(row: Stateful<Div>) -> Stateful<Div> {
-    row.border_b_1().border_color(gpui_kit::rgb(0x90cef1))
 }
 
 /// The blue "−" on an under-defined sketch's row icon.

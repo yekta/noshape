@@ -1297,15 +1297,22 @@ pub fn os_checkbox_focused(id: impl Into<ElementId>, label: impl Into<SharedStri
         .child(label.into())
 }
 
+/// A list row's height: rows are 26 px apart, a selected or hovered one filled 24 px high (live2 hm1221-userflow4 s16;
+/// 577 of its earlier shots, and 1727 fills of the assembly's: root, instance, nested, mate and folder rows).
+pub fn list_band<E: Styled>(row: E) -> E {
+    row.h(px(ROW_H - 2.)).my(px(1.))
+}
+
+/// Live's 1 px #90CEF1 line under a related row, also a selected one (live2 hm1221-userflow4 s137; all 485 in its shots).
+/// Drawn over the row's last pixel: a border would move its text up (live's stays).
+pub fn related_line<E: Styled + ParentElement>(row: E) -> E {
+    row.relative().child(div().absolute().left_0().right_0().bottom_0().h(px(1.)).bg(gpui_kit::rgb(0x90cef1)).debug_selector(|| "related-line".into()))
+}
+
 /// A 26 px tree row with the standard hover / selected fills (§3.4).
 pub fn tree_row(id: impl Into<ElementId>, selected: bool) -> Stateful<Div> {
     let pal = p();
-    h_flex()
-        .id(id)
-        // Live: rows 26 px apart, a selected or hovered one filled 24 px high (live2 hm1221-userflow4 s16; 577 of its
-        // earlier shots, features, parts and instances alike).
-        .h(px(ROW_H - 2.))
-        .my(px(1.))
+    list_band(h_flex().id(id))
         .flex_none()
         .pl(px(5.))
         .pr(px(3.))
