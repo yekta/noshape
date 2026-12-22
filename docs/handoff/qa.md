@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-22 21:14)
+# QA handoff (agent qa; current state only, updated 2026-12-22 22:17)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -12,9 +12,9 @@ Waiter: `sleep 5; bash /root/qa-scratch/bin/wait4.sh` (run_in_background, timeou
 One look at everything: `bash bin/st.sh [alert lines] [log lines]`. Results and PENDING lines: /root/qa-scratch/scores-1212.txt. agent_status right before every message_agent; >200k -> PENDING line / lead relay.
 
 **1. The 05:00 candidate of 12-23 (v0.4.110)**
-- **Everything below runs as systemd units, so a compaction doesn't stop it.** Unit **qa-candwait** (bin/candwait1223.sh, log compat/candwait1223.log) picks the first green with core's britatap fix (queued as 4e5d9459, found by its subject), starts CI on that exact commit and then unit **qa-cand1223** (bin/cand1223.sh, log compat/cand1223-<sha8>.log). Alerts "qa cut candidate". It stops at 02:15 without one: then tell the lead at once.
-- If it warns that 351ba29f (landed as 51e4765d24, the user's variable bug), the fuse check 442d6479 or CORE-VOL 08640d929b is missing: tell the lead.
-- **qa-cand1223 has never run on a real candidate**: look at its log 10 minutes after it starts (compat check on vibe2, A/B on ymini2, CLI build on ymini).
+- **The candidate is ce23b55d47** (picked 22:16; it has core's britatap fix 6a72fab1b7 and skasm's second-tile fix 0bbdc72ae2). CI run 51184235747. Unit **qa-cand1223** (bin/cand1223.sh, log compat/cand1223-ce23b55d.log) measures beside it and ends with the alert "qa cut candidate"; it runs without a session, gives no verdict and pins nothing. First run on a real candidate: check its log.
+- **Before the verdict: the replay of ea167-delete and pg191-ellarc-delete** (lead; unit qa-calmq-tile1223, suites/tile1223, alert "qa cut replay tile1223"). It waits for vibe2 to be calm.
+- If CI fails: take the newest green that holds 6a72fab1b7 (no longer waiting for others), start CI at once; the latest useful start is about 02:15.
 - **#43 is out.** CORE-VOL is in, so **its ten volumes are expected** in the shape list (core has the list). Also expected against v0.4.108: the impeller saved by plain main #38-#47, the seven knurls, britatap's Fillet 1 at 650,257.34 mm3, bool's Shell change 04d20d23ae where a face folds. Anything else, and every LOST line, to the lead.
 - **Speed done before the candidate** (ymini, in turns, v0.4.108 / build): britatap Fillet 1 219 / 225 ms with the fix (811 on main without it); only the impeller saved by plain main is slower (5.25 / 7.01 s, accepted by the lead 20:47); knifehandle, pipe and seven others equal (suites/slow1222.txt, suites/fixtime-5d31c724.txt).
 - **Verdict**: read compat/<sha8>-shapes-final.txt and -knurls.txt, then `bin/cand1223.sh verdict <full sha>` (pins it), and send the lead GO / NO-GO with a draft of the notes that lists **only what my checks confirm** (lead 21:06). Say in it that the saved impeller is slower and why.
@@ -33,7 +33,7 @@ One look at everything: `bash bin/st.sh [alert lines] [log lines]`. Results and 
 - **This server** also runs live2's browser: anything of mine that can grow runs as a unit with MemoryMax and MemorySwapMax=0 (19:20: my knurl took 11.6 GB and cost live2 two takes). NOSHAPE_BOOL_FALLBACK=0 keeps OCCT out of a Boolean test.
 
 **3. Running units**
-- **qa-candwait**, then **qa-cand1223**: section 1.
+- **qa-cand1223** and **qa-calmq-tile1223**: section 1.
 - **qa-calmq-lit1222**: 13 takes for skasm's fixes a04b011a12 and 764ab42bb4 (hinge: hm1222-userflow5 s178) on vibe2 when calm, suites/lit1222. Result to skasm; close the rows that match (SK-CONSTRAINT-WHICH-MOVES: Equal stays open on purpose; SK-INFER-SAMPLE-1222).
 - **qa-sample-spark / qa-samplerest-spark** (green 5cb14ec2fd; suites/sample-1222/sample.log = 296 sketch takes, rest.log = the 864 others). Read so far: sample-1 104 of 119, rest-1 141 of 160 (TICKETS "qa 12-22 17:40" and "19:43"). sample-2 (164) and rest-2 (81) are queued.
   **After each part**: failures by side, cause and owner to the lead, skasm, psui; look at every differing number, not only the first (the slider on a fillet looked like 0.00002 mm and was 126 mm). **After both**: SCORE main row, index row ("sample", rate ± 95 % margin, each area's margin, its green, no comparison with 12-08), land sample/sample-2026-12-22.json.
