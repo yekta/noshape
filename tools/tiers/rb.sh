@@ -9,6 +9,7 @@
 #   tools/tiers/rb.sh --get noshape cargo build -p noshape   # then copies target/debug/noshape back into
 #                                                            # $CARGO_TARGET_DIR/debug/ to run the app here
 # NOSHAPE_RB_HOST overrides the host; NOSHAPE_RB_LOCAL=1 (or the host unreachable) runs the command here instead.
+# NOSHAPE_RB_ONLY=1: on that host or not at all (exit 255 when it can't be reached).
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel)"
 name=$(basename "$PWD"); dir="agents/$name"
@@ -22,6 +23,9 @@ if [ -z "$host" ]; then
   done < tools/tiers/rb-hosts 2>/dev/null
 fi
 host=${host:-vibe2}
+if [ "${NOSHAPE_RB_ONLY:-0}" = 1 ] && ! ssh -o BatchMode=yes -o ConnectTimeout=20 "$host" true 2>/dev/null; then
+  echo "== rb: $host unreachable" >&2; exit 255
+fi
 [ "$host" != vibe2 ] && ! ssh -o BatchMode=yes -o ConnectTimeout=5 "$host" true 2>/dev/null && { echo "== rb: $host unreachable, using vibe2" >&2; host=vibe2; }
 # On the user's Mac everything of ours lives in ~/noshape-host (no links in its home folder).
 env=noshape-env.sh; case "$host" in ymini|ymini2|mac) true;; *) false;; esac && { dir="noshape-host/$dir"; env=noshape-host/env.sh; }

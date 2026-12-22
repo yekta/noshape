@@ -28,6 +28,7 @@ if [ -z "${GATE_HERE:-}" ]; then
 fi
 rm -f "$0"
 here=$GATE_HERE
+export NOSHAPE_RB_ONLY=1  # never on another host than asked: results of two hosts don't compare
 repo=$(git -C "$here" rev-parse --show-toplevel)
 caller=$(basename "$repo")
 [ $# -ge 1 ] || { sed -n '2,13p' "$0"; exit 2; }
@@ -120,7 +121,12 @@ hassaved() { ssh -o BatchMode=yes "$host" "test -d ~/agents/bool-gate/saved/$1";
 part() {
   local wt=$1 p=$2; shift 2
   local slot="\$([ -x bin/slot ] && echo bin/slot)"; [ "$p" = verdict ] && slot=
-  (cd "$wt" && NOSHAPE_RB_HOST=$host tools/tiers/rb.sh bash -c "cd ~ && $models $slot python3 agents/bool-gate/bin/gate-host.py run --part $p $(printf '%q ' "$@")") 2>&1 | tee -a "$log" | grep -E '^(gate-host|VERDICT|replay|model suite|speed|tolerance retries|shells)' >&2
+  # (Its connection dropped: again, on the same host only, as results of another don't compare.)
+  for _ in 1 2 3; do
+    (cd "$wt" && NOSHAPE_RB_HOST=$host "$here/../tiers/rb.sh" bash -c "cd ~ && $models $slot python3 agents/bool-gate/bin/gate-host.py run --part $p $(printf '%q ' "$@")") 2>&1 | tee -a "$log" | grep -E '^(gate-host|VERDICT|replay|model suite|speed|tolerance retries|shells)' >&2
+    [ "${PIPESTATUS[0]}" = 255 ] || break
+    say "$p: the connection to $host dropped"; sleep 60
+  done
 }
 # sides <worktree> <out> <role>...: each role's replay groups and suite not cached yet (role NAME:RKEY:SKEY:...:OBIN)
 sides() {
