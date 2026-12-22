@@ -1184,10 +1184,10 @@ impl AssemblyView {
     /// Shift+N: rename the selected instance; a selected mate feature's row is renamed only from its menu (live
     /// asm-feel3-1118: F2 and Shift+N on it do nothing).
     pub(super) fn rename_selected(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if self.selected_mate.is_some() {
-            return;
-        }
-        if let Some(&id) = self.selected.first() {
+        // (live2 hm1222-userflow5 s188, both takes: a mate's row too.)
+        if let Some(id) = self.selected_mate {
+            self.start_row_rename(RenameRow::Feature(id), window, cx);
+        } else if let Some(&id) = self.selected.first() {
             self.start_row_rename(RenameRow::Instance(id), window, cx);
         }
     }
@@ -1967,7 +1967,7 @@ impl AssemblyView {
                                 .justify_center()
                                 .cursor_pointer()
                                 .hover(|d| d.bg(pal.panel_hover))
-                                .cursor(gpui_kit::CursorStyle::Arrow).child(crate::assets::icon("dialog-cancel", 24., cx))
+                                .cursor(gpui_kit::CursorStyle::Arrow).child(crate::ui_script::wrap(crate::assets::icon("dialog-cancel", 24., cx).into_any_element(), || "button:cancel".into()))
                                 .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.close_folder_name(false, window, cx))),
                         ),
                 )
@@ -3483,12 +3483,13 @@ impl AssemblyView {
         self.close_insert(window, cx);
     }
 
-    /// The blue "Assembly insertion has been cancelled. Restore" bubble for 5 s (live session-asm-1119 2b).
+    /// The blue "Assembly insertion has been cancelled. Restore" bubble for 30 s, as a cancelled sketch's (live
+    /// asm418-insert-cancel-x: there 12 s on; vw395-orient-normal: there at 28 s, gone at 31).
     fn show_insert_restore(&mut self, before: Option<Assembly>, cx: &mut Context<Self>) {
         self.ui.insert_restore = before;
         let serial = self.ui.insert_restore.as_ref().map(|a| a.instances.len());
         cx.spawn(async move |this, cx| {
-            cx.background_executor().timer(Duration::from_secs(5)).await;
+            cx.background_executor().timer(Duration::from_secs(30)).await;
             let _ = this.update(cx, |this: &mut Self, cx| {
                 if this.ui.insert_restore.as_ref().map(|a| a.instances.len()) == serial {
                     this.ui.insert_restore = None;
@@ -3542,10 +3543,11 @@ impl AssemblyView {
             self.apply_solved(solved, cx);
             self.finish_placing(true, window, cx);
         }
-        // ✓ deselects what the session inserted: an empty assembly's first insert (live workflows-1123 06 s20, 07 s22),
-        // an instance placed in the view (asm-insert-place-twice-ok s8).
-        let inserted = |s: &InstanceId| self.ui.inserted_selection.contains(s) || self.ui.insert_inserted.contains(s);
-        if !self.selected.is_empty() && self.selected.iter().all(inserted) {
+        // ✓ after an insert deselects everything: an empty assembly's first insert (live workflows-1123 06 s20, 07 s22),
+        // an instance placed in the view (asm-insert-place-twice-ok s8), a face the pointer came down on
+        // (asm418-insert-part1-twice s14). Nothing inserted: the selection stays (sc17-auto-size-hole s15).
+        let first = !self.selected.is_empty() && self.selected.iter().all(|s| self.ui.inserted_selection.contains(s));
+        if first || !self.ui.insert_inserted.is_empty() {
             self.clear_selection();
             self.refresh_scene(false, cx);
         }
@@ -4705,7 +4707,7 @@ impl AssemblyView {
                             .justify_center()
                             .cursor_pointer()
                             .hover(|d| d.bg(pal.panel_hover))
-                            .child(crate::assets::icon("dialog-cancel", 24., cx))
+                            .child(crate::ui_script::wrap(crate::assets::icon("dialog-cancel", 24., cx).into_any_element(), || "button:cancel".into()))
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                 this.ui.group = None;
                                 this.ui.group_patterns.clear();

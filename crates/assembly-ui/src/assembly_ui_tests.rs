@@ -1145,9 +1145,11 @@ fn placing_off_a_snap_turns_the_instance_back(cx: &mut TestAppContext) {
 }
 
 /// Live 2509: an inserted part placed on empty space keeps its rotation and has its bounding-box centre on the
-/// pointer's view ray, at the assembly origin's depth (the plane through the origin across the view).
+/// pointer's view ray, at the assembly origin's depth (the plane through the origin across the view). Over another
+/// instance's face too (live asm418-insert-two-parts s6 s10, -part1-twice s6, -cancel-x s6).
 #[gpui::test]
-fn placing_on_empty_space_puts_the_box_centre_on_the_ray_at_the_origins_depth(cx: &mut TestAppContext) {
+fn placing_puts_the_box_centre_on_the_ray_at_the_origins_depth_over_a_face_too(cx: &mut TestAppContext) {
+    use noshape_scene::{asm_scene::AsmPickTarget, builder::PickKind};
     let (window, view) = pattern_assembly(cx, "empty-place");
     cx.update(|cx| {
         view.update(cx, |v, cx| {
@@ -1155,16 +1157,23 @@ fn placing_on_empty_space_puts_the_box_centre_on_the_ray_at_the_origins_depth(cx
             v.start_placing(vec![pin], cx);
             let start = v.result.solved.placement(pin).unwrap().rotation;
             v.ui.place_moved = true;
-            v.hover = None;
-            v.pointer = glam::DVec2::new(40.0, 50.0);
-            assert!(v.update_placing(cx), "placed at the pointer");
-            assert_eq!(v.result.solved.placement(pin).unwrap().rotation, start, "its rotation kept");
-            let (lo, hi) = v.result.instance_bounds(pin).unwrap();
-            let c = (lo + hi) * 0.5;
-            let vp = v.viewport.read(cx);
-            let (o, d) = vp.ray(v.pointer);
-            assert!((c - o).cross(d.normalize()).length() < 1e-9, "the box centre on the ray: {c:?}");
-            assert!(c.dot(vp.camera.forward()).abs() < 1e-9, "at the origin's depth: {c:?}");
+            let block = instance(v, "Part 1 <1>", cx);
+            let top = face_connector(v, "Part 1 <1>", true, cx);
+            let Reference::Implicit { on, .. } = &top.reference else { panic!("an implicit connector") };
+            let occ = v.result.occurrences.iter().position(|o| o.top() == block).unwrap();
+            let face = AsmPickTarget { path: vec![block], reference: (**on).clone(), kind: PickKind::Face, occ, anchor: None };
+            for (hover, at) in [(None, glam::DVec2::new(40.0, 50.0)), (Some(face), glam::DVec2::new(90.0, 70.0))] {
+                v.hover = hover;
+                v.pointer = at;
+                assert!(v.update_placing(cx), "placed at the pointer");
+                assert_eq!(v.result.solved.placement(pin).unwrap().rotation, start, "its rotation kept");
+                let (lo, hi) = v.result.instance_bounds(pin).unwrap();
+                let c = (lo + hi) * 0.5;
+                let vp = v.viewport.read(cx);
+                let (o, d) = vp.ray(v.pointer);
+                assert!((c - o).cross(d.normalize()).length() < 1e-9, "the box centre on the ray: {c:?}");
+                assert!(c.dot(vp.camera.forward()).abs() < 1e-9, "at the origin's depth: {c:?}");
+            }
         })
     });
     draw(cx, window);
@@ -2838,10 +2847,10 @@ fn a_snap_mode_drag_lands_aligned_and_opens_an_uncommitted_fastened(cx: &mut Tes
     });
 }
 
-/// Live asm-feel3-1118: Shift+N on a selected mate row does nothing (its menu's Rename renames it); on a selected
-/// instance it renames.
+/// Live2 hm1222-userflow5 s187-s191, both takes: Shift+N on a selected mate row opens its name in place, as on a
+/// selected instance (asm-feel3-1118 once read nothing for the mate).
 #[gpui::test]
-fn shift_n_renames_a_selected_instance_but_not_a_mate(cx: &mut TestAppContext) {
+fn shift_n_renames_a_selected_instance_and_a_selected_mate(cx: &mut TestAppContext) {
     let (window, view) = pattern_assembly(cx, "shift-n");
     cx.update_window(window, |_, w, cx| {
         view.update(cx, |v, cx| {
@@ -2856,8 +2865,9 @@ fn shift_n_renames_a_selected_instance_but_not_a_mate(cx: &mut TestAppContext) {
     cx.update_window(window, |_, w, cx| {
         view.update(cx, |v, cx| {
             v.selected_mate = v.assembly(cx).unwrap().mates.first().map(|m| m.id);
+            let mate = v.selected_mate.expect("the mate");
             v.rename_selected(w, cx);
-            assert!(v.ui.rename.is_none(), "a mate: nothing");
+            assert!(matches!(v.ui.rename.take(), Some((super::behaviors::RenameRow::Feature(id), ..)) if id == mate), "a mate: renamed");
             v.selected_mate = None;
             v.selected = vec![instance(v, "Part 1 <1>", cx)];
             v.rename_selected(w, cx);
@@ -3336,7 +3346,12 @@ fn insert_ok_keeps_the_dropped_and_the_pending_and_one_undo_takes_both(cx: &mut 
             let second = v.insert_part(studio, None, cx).unwrap();
             v.start_placing(vec![second], cx);
             assert!(v.placing.is_some(), "the second on the pointer");
+            // A face the placing click came down on (live asm418-insert-part1-twice s10-s14).
+            let id = instance(v, "Part 2 <1>", cx);
+            let face = v.result.occurrences.iter().find(|o| o.top() == id).unwrap().face_refs[0].clone();
+            v.ui.entity_sel = vec![(vec![id], face)];
             v.close_insert(w, cx);
+            assert!(v.ui.entity_sel.is_empty(), "✓ clears the picked face");
         })
     })
     .unwrap();
@@ -3890,8 +3905,11 @@ fn cancelling_an_insertion_offers_restore(cx: &mut TestAppContext) {
     assert!(cx.update(|cx| view.read(cx).ui.insert_restore.is_some()), "the cancelled bubble with Restore");
     assert_eq!(listed(cx), before);
     let message = cx.update(|cx| view.read(cx).ui_state(cx)["message"].clone());
-    assert_eq!(message, "Assembly insertion has been cancelled. Restore × Close", "live s11");
+    assert_eq!(message, "Assembly insertion has been cancelled. Restore", "live s11");
     draw(cx, window);
+    let offered = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).ui.insert_restore.is_some());
+    cx.executor().advance_clock(std::time::Duration::from_secs(28));
+    assert!(offered(cx), "Restore still offered 28 s on");
     cx.update(|cx| view.update(cx, |v, cx| v.restore_insert(cx)));
     assert_eq!(count(cx), before + 1, "Restore brings it back");
     assert!(cx.update(|cx| view.read(cx).ui.insert_restore.is_none()), "the bubble gone");

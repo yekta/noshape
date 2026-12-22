@@ -100,6 +100,8 @@ struct MateSession {
     hud: Option<DVec2>,
     /// The placements solved when the dialog opened: what live's REST still reads while the dialog hides its preview.
     opened_at: HashMap<InstanceId, Placement>,
+    /// The edited mate's free values as the dialog opened.
+    opened_values: Option<[f64; 4]>,
     _sub: Subscription,
 }
 
@@ -1026,12 +1028,13 @@ impl AssemblyView {
                 opts.hold_values.extend(noshape_model::assembly::eval::new_mate_holds(&m, &self.units(cx)));
             }
             // An edited mate keeps its free values, so Flip / Reorient (A / Q) turn the free part (live mate-keys-1118:
-            // Q turns pin-block's pin −90° about the Revolute's axis); a typed limit brings them into its range. Limits
-            // newly ticked put them back to zero at once (live asm40-slider-drag-then-limits s24, no value typed yet).
+            // Q turns pin-block's pin −90° about the Revolute's axis). The first change of its limits (ticked, or a new
+            // value) puts them back to zero (live asm40-slider-drag-then-limits s24, hm1222-userflow5 s168); the next
+            // ones go on from the preview (mate limits r1-r4: 30°, then a maximum of 5 → 5°).
             if let Some(v) = s.editing.filter(|_| !s.solve_all).and_then(|id| self.result.solved.mate_values.get(&id)) {
                 let units = self.units(cx);
-                let ticked = s.dialog.read(cx).limits_on() && !s.dialog.read(cx).limits_typed() && s.editing.and_then(|id| self.effective_mate(id, cx)).is_some_and(|b| b.limits.is_empty());
-                opts.hold_values.extend(noshape_model::assembly::eval::mate_dofs(m.mate_type).iter().map(|(ix, _)| (m.id, *ix, noshape_model::assembly::eval::held_in_limits(&m, *ix, if ticked { 0.0 } else { v[*ix] }, &units))));
+                let home = s.dialog.read(cx).limits_changed() && s.opened_values.is_some_and(|o| o.iter().zip(v).all(|(o, v)| (o - v).abs() < 1e-9));
+                opts.hold_values.extend(noshape_model::assembly::eval::mate_dofs(m.mate_type).iter().map(|(ix, _)| (m.id, *ix, noshape_model::assembly::eval::held_in_limits(&m, *ix, if home { 0.0 } else { v[*ix] }, &units))));
             }
             // A crossed pair's free value stays where the preview had it (live pl134-limits-inverted s22: Planar X at 5 mm
             // with the maximum typed at -5).
@@ -2353,48 +2356,24 @@ impl AssemblyView {
         }
     }
 
-    /// World point under the cursor for placement: on the hovered planar face (true), else on the view ray at the
-    /// assembly origin's depth (live 2509: the plane through the origin across the view).
-    fn cursor_world_point(&self, cx: &App) -> Option<(DVec3, bool)> {
+    /// World point under the cursor for placement: on the view ray at the assembly origin's depth (the plane through the
+    /// origin across the view: live 2509), over a face too (live asm418-insert-two-parts s6, -part1-twice, -cancel-x: the
+    /// pointer 16 px inside Part 2's side face).
+    fn cursor_world_point(&self, cx: &App) -> Option<DVec3> {
         let vp = self.viewport.read(cx);
         let (o, d) = vp.ray(self.pointer);
-        let hit = |p: DVec3, n: DVec3| -> Option<DVec3> {
-            let den = d.dot(n);
-            if den.abs() < 1e-9 {
-                return None;
-            }
-            let t = (p - o).dot(n) / den;
-            (t > 0.0).then(|| o + d * t)
-        };
-        if let Some(t) = &self.hover
-            && t.kind == PickKind::Face
-            && !self.placing.as_ref().is_some_and(|ids| ids.contains(&t.path[0]))
-            && let Some(occ) = self.result.occurrences.get(t.occ)
-        {
-            let units = self.units(cx);
-            let r = Reference::Implicit { on: Box::new(t.reference.clone()), inference: Inference::Centroid };
-            if let Some(f) = noshape_model::assembly::eval::resolve_connector_in(&occ.context, Some(&occ.body), &r, &units) {
-                let w = noshape_model::assembly::eval::matrix_frame(&occ.transform).mul(&f);
-                if let Some(p) = hit(w.origin, w.z()) {
-                    return Some((p, true));
-                }
-            }
-        }
         // (Not only in front of the eye: the origin can be behind a close view's eye.)
         let n = vp.camera.forward();
         let den = d.dot(n);
-        (den.abs() > 1e-9).then(|| (o + d * ((DVec3::ZERO - o).dot(n) / den), false))
+        (den.abs() > 1e-9).then(|| o + d * ((DVec3::ZERO - o).dot(n) / den))
     }
 
     /// Standard content placed on empty space goes by its own mate connector's origin (live 2906; of two, a nut's or
     /// washer's, the one whose Z is the part's +Z), an inch countersunk head by its 82 degree cone's apex from the head
     /// diameter (live's #10-24: −5.2887 mm; our table's head height draws that bolt's cone flatter). World point, for one
     /// instance being placed.
-    fn std_mating_point(&self, ids: &[InstanceId], on_face: bool, cx: &App) -> Option<DVec3> {
+    fn std_mating_point(&self, ids: &[InstanceId], cx: &App) -> Option<DVec3> {
         let [id] = ids else { return None };
-        if on_face {
-            return None;
-        }
         let spec = self.assembly(cx)?.instance(*id)?.source.standard()?.clone();
         let o = self.result.occurrences.iter().find(|o| o.path == [*id])?;
         let inch = noshape_model::assembly::standard::component(&spec).is_some_and(|c| c.inch);
@@ -2408,14 +2387,7 @@ impl AssemblyView {
         Some(own.map_or_else(|| o.transform.transform_point3(DVec3::ZERO), |f| f.origin))
     }
 
-    /// The point of the instances' bounds a placement puts at the cursor point: on a face their bottom centre, in
-    /// empty space their centre (live 2509: a Part Studio part's bounding-box centre on the view ray).
-    fn place_anchor(lo: DVec3, hi: DVec3, on_face: bool) -> DVec3 {
-        let c = (lo + hi) * 0.5;
-        if on_face { DVec3::new(c.x, c.y, lo.z) } else { c }
-    }
-
-    /// Move the instances being placed to the cursor point ([`Self::place_anchor`]).
+    /// Move the instances being placed so that their bounding box's centre is at the cursor point (live 2509).
     fn update_placing(&mut self, cx: &mut Context<Self>) -> bool {
         let Some(ids) = self.placing.clone() else { return false };
         // Until the cursor moves over the graphics area the instance stays
@@ -2429,7 +2401,7 @@ impl AssemblyView {
             return true;
         }
         self.ui.place_snap = None;
-        let Some((p, on_face)) = self.cursor_world_point(cx) else { return false };
+        let Some(p) = self.cursor_world_point(cx) else { return false };
         self.placing_point = Some(p);
         let mut bb: Option<(DVec3, DVec3)> = None;
         for id in &ids {
@@ -2438,7 +2410,7 @@ impl AssemblyView {
             }
         }
         let Some((lo, hi)) = bb else { return false };
-        let delta = p - self.std_mating_point(&ids, on_face, cx).unwrap_or_else(|| Self::place_anchor(lo, hi, on_face));
+        let delta = p - self.std_mating_point(&ids, cx).unwrap_or((lo + hi) * 0.5);
         let unturn = ids.iter().any(|id| self.ui.place_rotations.iter().any(|(i, r)| i == id && self.result.solved.placement(*id).is_some_and(|p| p.rotation != *r)));
         if delta.length() < 1e-12 && !unturn {
             return false;
@@ -2457,14 +2429,14 @@ impl AssemblyView {
         if unturn {
             // The bounds moved with the rotation: put their anchor back under the cursor.
             self.apply_solved(solved, cx);
-            return self.update_placing_after_unturn(&ids, p, on_face, cx);
+            return self.update_placing_after_unturn(&ids, p, cx);
         }
         self.apply_solved(solved, cx);
         true
     }
 
     /// [`update_placing`](Self::update_placing) after turning the instances back: their anchor to `p`.
-    fn update_placing_after_unturn(&mut self, ids: &[InstanceId], p: DVec3, on_face: bool, cx: &mut Context<Self>) -> bool {
+    fn update_placing_after_unturn(&mut self, ids: &[InstanceId], p: DVec3, cx: &mut Context<Self>) -> bool {
         let mut bb: Option<(DVec3, DVec3)> = None;
         for id in ids {
             if let Some((a, b)) = self.result.instance_bounds(*id) {
@@ -2472,7 +2444,7 @@ impl AssemblyView {
             }
         }
         let Some((lo, hi)) = bb else { return true };
-        let delta = p - self.std_mating_point(ids, on_face, cx).unwrap_or_else(|| Self::place_anchor(lo, hi, on_face));
+        let delta = p - self.std_mating_point(ids, cx).unwrap_or((lo + hi) * 0.5);
         let mut solved = self.result.solved.clone();
         for (id, pl) in &mut solved.placements {
             if ids.contains(id) {
@@ -2831,7 +2803,8 @@ impl AssemblyView {
             self.selected_mate = None;
         }
         let opened_at = self.result.solved.placements.iter().cloned().collect();
-        self.mate = Some(MateSession { dialog, editing, solve_all: false, hud: None, opened_at, _sub: sub });
+        let opened_values = editing.and_then(|id| self.result.solved.mate_values.get(&id)).copied();
+        self.mate = Some(MateSession { dialog, editing, solve_all: false, hud: None, opened_at, opened_values, _sub: sub });
         self.ui.mate_field_focus = true;
         self.viewport.update(cx, |vp, _| vp.tool_captures_left = false);
         self.schedule_eval(window, cx);
@@ -7094,7 +7067,7 @@ impl AssemblyView {
                             .justify_center()
                             .cursor_pointer()
                             .hover(|d| d.bg(pal.panel_hover))
-                            .child(crate::assets::icon("dialog-cancel", 24., cx))
+                            .child(crate::ui_script::wrap(crate::assets::icon("dialog-cancel", 24., cx).into_any_element(), || "button:cancel".into()))
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                 this.relation = None;
                                 this.ui.checkbox_focus = None;

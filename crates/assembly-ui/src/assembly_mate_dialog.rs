@@ -131,6 +131,8 @@ pub struct MateDialog {
     /// Each limit field's text as last applied (Enter or leaving it): an
     /// Enter that brings nothing new accepts the mate.
     limit_applied: HashMap<EntityId, String>,
+    /// `limit_applied` as the dialog opened; None with Limits off then.
+    limits_at_open: Option<HashMap<EntityId, String>>,
     /// Each offset's text as last committed (the Undo step's "before").
     offset_applied: [String; 4],
     /// The limit box with the keyboard (live asm-ball-limits-value-ok s7: the box, unlabelled).
@@ -355,6 +357,7 @@ impl MateDialog {
             use_limits,
             offsets,
             limits,
+            limits_at_open: use_limits.then(|| limit_applied.clone()),
             limit_applied,
             offset_applied,
             limit_focus: None,
@@ -383,9 +386,9 @@ impl MateDialog {
         self.use_limits
     }
 
-    /// A limit box holds a value applied (not its "No minimum" / "No maximum").
-    pub fn limits_typed(&self) -> bool {
-        self.limit_applied.values().any(|t| !matches!(t.trim(), "" | "No minimum" | "No maximum"))
+    /// Limits was ticked, or one of its values changed, since the dialog opened.
+    pub fn limits_changed(&self) -> bool {
+        self.use_limits && self.limits_at_open.as_ref() != Some(&self.limit_applied)
     }
 
     pub fn awaiting_pick(&self) -> bool {
@@ -1396,7 +1399,7 @@ impl Render for MateDialog {
                             .justify_center()
                             .cursor_pointer()
                             .hover(|d| d.bg(pal.panel_hover))
-                            .cursor(gpui_kit::CursorStyle::Arrow).child(crate::assets::icon("dialog-cancel", 24., cx))
+                            .cursor(gpui_kit::CursorStyle::Arrow).child(crate::ui_script::wrap(crate::assets::icon("dialog-cancel", 24., cx).into_any_element(), || "button:cancel".into()))
                             .on_click(cx.listener(|_, _: &ClickEvent, _, cx| cx.emit(MateDialogEvent::Cancel))),
                     ),
             )

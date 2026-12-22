@@ -1509,9 +1509,10 @@ fn releasing_shift_over_another_face_lights_it_at_once(cx: &mut TestAppContext) 
 }
 
 /// Live asm40-slider-drag-then-limits s24: a Slider's part moved 15 mm along it goes back to the mate's zero as Limits is
-/// ticked in its edit, no limit typed yet.
+/// ticked in its edit, no limit typed yet; so does one moved inside its limits as a limit's new value is entered
+/// (hm1222-userflow5 s168, a Revolute at 45° given a maximum of 90°).
 #[gpui::test]
-fn ticking_a_sliders_limits_puts_its_part_back_at_zero(cx: &mut TestAppContext) {
+fn ticking_or_changing_a_sliders_limits_puts_its_part_back_at_zero(cx: &mut TestAppContext) {
     let Some(_gpu) = gpu_pointer() else { return };
     let path = document(cx, "slider-limits-home", |ctx| {
         call(ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 1" }));
@@ -1531,23 +1532,37 @@ fn ticking_a_sliders_limits_puts_its_part_back_at_zero(cx: &mut TestAppContext) 
         })
     };
     let home = z(cx);
-    cx.update_window(window, |_, _, cx| view.update(cx, |v, cx| {
-        let id = v.assembly(cx).unwrap().instances.iter().find(|i| i.name == "Part 2 <1>").unwrap().id;
-        v.edit("Move", cx, |a| a.instances.iter_mut().filter(|i| i.id == id).for_each(|i| i.placement.translation[2] += 0.015));
-    }))
-    .unwrap();
-    settle(cx, window, &view);
-    assert!((z(cx) - home - 0.015).abs() < 1e-6, "moved along the slider: {} from {home}", z(cx));
-    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
-        let id = v.result.mates[0].id;
-        v.edit_mate(id, w, cx);
-    }))
-    .unwrap();
-    settle(cx, window, &view);
-    assert!((z(cx) - home - 0.015).abs() < 1e-6, "kept as the edit opens");
+    let move_and_edit = |cx: &mut TestAppContext| {
+        cx.update_window(window, |_, _, cx| view.update(cx, |v, cx| {
+            let id = v.assembly(cx).unwrap().instances.iter().find(|i| i.name == "Part 2 <1>").unwrap().id;
+            v.edit("Move", cx, |a| a.instances.iter_mut().filter(|i| i.id == id).for_each(|i| i.placement.translation[2] += 0.015));
+        }))
+        .unwrap();
+        settle(cx, window, &view);
+        assert!((z(cx) - home - 0.015).abs() < 1e-6, "moved along the slider: {} from {home}", z(cx));
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+            let id = v.result.mates[0].id;
+            v.edit_mate(id, w, cx);
+        }))
+        .unwrap();
+        settle(cx, window, &view);
+        assert!((z(cx) - home - 0.015).abs() < 1e-6, "kept as the edit opens");
+    };
+    move_and_edit(cx);
     cx.update(|cx| view.read(cx).mate.as_ref().unwrap().dialog.clone()).update(cx, |d, cx| d.tick_limits(cx));
     settle(cx, window, &view);
     assert!((z(cx) - home).abs() < 1e-6, "back at the mate's zero: {} from {home}", z(cx));
+    let dialog = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).mate.as_ref().unwrap().dialog.clone());
+    let d = dialog(cx);
+    cx.update_window(window, |_, w, cx| d.update(cx, |d, cx| d.type_limit("z", true, "40 mm", true, w, cx))).unwrap();
+    settle(cx, window, &view);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.accept_mate(w, cx))).unwrap();
+    settle(cx, window, &view);
+    move_and_edit(cx);
+    let d = dialog(cx);
+    cx.update_window(window, |_, w, cx| d.update(cx, |d, cx| d.type_limit("z", true, "60 mm", true, w, cx))).unwrap();
+    settle(cx, window, &view);
+    assert!((z(cx) - home).abs() < 1e-6, "back at the mate's zero with the new maximum: {} from {home}", z(cx));
 }
 
 /// Live errors-1123 mates (suppressed): a mate whose instance is suppressed keeps a black title; its tooltip says why.

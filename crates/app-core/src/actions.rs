@@ -230,6 +230,9 @@ pub fn key_bindings_for(mac: bool) -> Vec<KeyBinding> {
         KeyBinding::new("escape", Cancel, Some("CreateDrawing")),
         // Esc while typing in a dialog field still cancels the dialog (Onshape).
         KeyBinding::new("escape", Cancel, Some("FeatureDialog > Input")),
+        // And with the keyboard on a closed select outside it, as after a pick in the Configurations box (live
+        // cf137-switch-dialog-open s29).
+        KeyBinding::new("escape", Cancel, Some("OsSelect")),
         // And in a drawing's Geometric tolerance panel (live2 drw-geometric-tolerance-dialog).
         KeyBinding::new("escape", Cancel, Some("GdtDialog > Input")),
         // And in its Callout dialog's text boxes (the centre one opens focused).
