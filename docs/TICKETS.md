@@ -360,7 +360,7 @@ Each fails alone with the same message on x86 too (vibe2, the land queue's test 
   vibe2 ~/tmp/core/ex31/dump.log. Blocks FIL38-TUBE-LOFT-HANDOVER (#38's tube pieces come from #31).
 
 ## core 12-18 03:4x: c2-impeller-loft's Fillet (#38) fails where live's hands over from the tube to the loft; owner core
-- [ ] P1 **FIL38-TUBE-LOFT-HANDOVER (core)** (lead 12-18, parked after a time-boxed hour + 3 live captures; blocked behind
+- [ ] P1 **FIL38-TUBE-LOFT-HANDOVER (core)** (12-22: solved, tick when 7e4501a7 is on main; what is left is speed, S4 in handoff/core.md) (lead 12-18, parked after a time-boxed hour + 3 live captures; blocked behind
   SKETCH-NEAR-COINCIDENT-SPLITS, lead 12-18 13:13). Feature #38,
   r3 round of the underside edges where #37's tube (Move face 2) meets the loft. Ours: "Unfilleted edge overlapped by
   fillet."; live OK. OCCT ChFi walking fails (StripeStatus 2) where the tube's underside line (22.6 deg V) runs tangent
