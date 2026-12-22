@@ -11,12 +11,17 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   -order-send-to-back, -align-vertically, -rotate-horizontal-to, -rotate-vertical-to, drw-asm-view-display-show-all: the hover on a submenu's row).
   These recorders didn't read a drawing's menus: live's list is null with the menu open, at the right-click too, and that step matches. Since 559950fb2b (12-14) run.py's `submenu_as_read`
   gives a take from before 11-29 our submenu as the list, and that is compared with null. Nine of them matched on 12-08, -align-vertically had not run.
+  psui 12-22: fixed, not landed yet; the ten match on the recordings of 44fd6cfae1. qa rescores once it is on main.
 - [ ] P2 **DRW-ORDINATE-MENU-ON-VIEW (psui)** side not settled, probably OURS (drw-ordinate-reset-menu s7, take of 12-10, first counted now): a right-click in the Top view at [40, 0, 10] (px 828, 384)
   opens the ordinate dimension's menu in live (Add to ordinate dimension group, Reset ordinate, …); ours opens the view's and selects the view.
+  psui 12-22: looks like OURS; both have the same ordinate dimension at s6, and at that corner live's right-click takes the dimension, ours the view. Cause not found yet.
 - [ ] P3 **DRW-CHOOSER-READ-AS-PANEL (psui)** side not settled, probably THE TEST (drw-chooser-sort and -config-caret s3, takes of 12-10, first counted now): after Insert in the Insert view panel live's state
   is the chooser (kind "feature", its tabs); ours still reads the panel. In the 17 other takes that click Insert, live's state is the panel too, so only these two takes' recorder read the chooser.
-- [ ] P3 **DRW-INSERTED-VIEW-SELECTION-KIND (skasm)** side not settled, probably THE REFERENCE (drw-insert-view-top-1to1 s7, take of 11-15): the placed view reads VIEW in live's take, EDGE in ours since
-  4b745c8ad0 (12-09, "Insert view's parent reads as its edges", from later takes). Two takes of live disagree: say which one holds.
+  psui 12-22: THE TEST at s3, fixed, not landed yet. Then -sort stops at s6 (the runner didn't find the Sort button; its mark is added, needs a new replay) and -config-caret at s5 (it hovers
+  "audit 1990", a Part Studio only live2's own document has: the scenario needs one both sides have).
+- [ ] P3 **DRW-INSERTED-VIEW-SELECTION-KIND (live2)** THE REFERENCE most likely, retake asked (12-22): drw-insert-view-top-1to1 s7 (recorded 11-15) reads the placed view as VIEW; the ten other takes
+  that place a first view read EDGE, as ours does (skasm; four of them recorded the day before, on the same Onshape build). It is the only one placing Top at 1:1: VIEW again in the retake = a real rule,
+  skasm codes it; EDGE = close. No scorer rule: it would hide a real difference in the other takes.
 
 ## qa 12-22 05:20: nightly T2 of 12-22 (spark, 8b893b3d3): the failures that are new since T2-NIGHTLY-22-FAILURES; owners bool, core, psui
 Each fails alone with the same message on x86 too (vibe2, the land queue's test builds of 12-22), so none is spark's. Run one: `cargo test -p <crate> <name> -- --ignored --exact --nocapture`.
