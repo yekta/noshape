@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-22 15:14)
+# QA handoff (agent qa; current state only, updated 2026-12-22 15:16)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,16 +7,20 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-22 15:14 UTC)
+## RESUME HERE (12-22 15:16 UTC)
 Waiter: `bash /root/qa-scratch/bin/wait4.sh` (run_in_background, timeout 7200000; `bash bin/fired.sh <task output>` says what fired and tails the logs; re-arm after each fire; TaskStop
 before re-arming after a unit-list edit). Every result and PENDING line: /root/qa-scratch/scores-1212.txt. agent_status right before every message_agent; >200k -> PENDING line / lead relay.
 - **v0.4.108 is done**: smoke GO on all 3 systems (update from 0.4.107), baseline clean (0 Ok -> Error in 194 documents).
-- **17:00 cut: final verdict GO on 72bd9719ef** (15:12; lead told with the plain contents list, compat/contents-1222.md), pinned; fallback d7aa2bd309 (GO 14:43), then 81582776dd. Known issues: WAKE-JUMP, the knurls (as in v0.4.108).
-  Unit **qa-rel0109** (bin/rel0109.sh, compat/rel-0.4.109-install.log) waits for the v0.4.109 tag: 3-OS install and update smoke, then the release's baseline after 17:05 (195 documents). Tell the lead GO / NO-GO.
+- **v0.4.109 is cut** (tag 15:15, 45d5a88d12, from 72bd9719ef; my GO 15:12). Release run **51092948317** (branch CI 51092915380), macOS bundle up to 2.5 h, so about 17:45. Unit **qa-rel0109** (bin/rel0109.sh,
+  compat/rel-0.4.109-install.log) has found the run: 3-OS install and update smoke from v0.4.108 when it's done, then the baseline after 17:05 (195 documents). **Tell the lead GO / NO-GO** at "RELSMOKE-3OS". Known issues: WAKE-JUMP, the knurls.
   A CI run by hand: `gh workflow run ci.yml --ref main -f commit=<full sha>`, never --ref last-green.
   - vibe2: my assembly runner (rest-runs.sh, pid 1196398) is paused (SIGSTOP) so the checks get the slot; unit **qa-restcont1222** resumes it after CAND1222D-DONE or at 17:00: check that it did.
   - The compat loop is paused (compat/stop-loop holds its release, 0.4.89: cut-auto.sh reads the baseline there); unit qa-loopback1222 starts it again after CAND1222D-DONE or at 17:00.
 - **For the 05:00 cut of 12-23 (lead 12:0x):**
+  - **By about 23:00 (lead 15:1x): start a CI run by hand on last-green once these are in it**, full checks after (pattern: bin/cand1222d.sh); what isn't in by then is left out:
+    core "a fillet of bosses and other edges builds the bosses first" (bee3af3ae2; clears the hold), bool "the Ø25 x 10 CP30 and Ø25 x 25 CP20 knurls are cut by noshape's Boolean again" (b8d3741dcd), skasm "a spline's handle
+    dragged with the spline or its points selected" (a41761b2fe). Shas change in the land queue: match subjects. last-green at 15:15 = 79de52d14024, has none of them.
+    Look for: #47 on the saved impeller, the seven slow knurls (bin/knurl2.py), WAKE-JUMP corrected (skasm, no sha yet), psui's assembly and drawing fixes. The verdict lists what it has that v0.4.109 doesn't, in plain words.
   - **HOLD (lead 13:1x): any build with ba70dc6466 (core's impeller fix, on main since 12:46) without core's follow-up.** On the impeller saved by plain main (24bb14c0dc) feature "Fillet
     Bohrungssitz Ansaugflasch" is Ok in v0.4.108, 24bb14c0dc and 72bd9719ef and Error in the fix (measured 13:19). **If core's fix isn't on main by 01:00, the lead reverts ba70dc6466** (then the hold line's third field is the revert's subject). It is in compat/cut-holds: core's clearing subject is in it ("core: a fillet of bosses and other edges builds the bosses first, ...", queued as bee3af3ae2).
     Unit **qa-impfix1222** runs the whole check on the first green that has it, after 17:05 (compat/impfix1222.log; expected #38 Ok, #43 Error, #47 Ok); send core the result.
@@ -35,7 +39,7 @@ before re-arming after a unit-list edit). Every result and PENDING line: /root/q
 - **Done**: impeller (SPEED-IMPELLER, core), v0.4.108 vs v0.4.89 (FILLET2-SEGV-SHELL2-FAILS-SLOWER P2, bool takes it after the knurls and fuse cases; no further bisecting).
 - **Parity run** (DECISIONS 0a87f948de; pinned green 44fd6cfae1; suites/parity-1222): models 164/189 documents, 2566/2681 features; the Mac's v0.4.107 timing is in SCORE. Unit
   **qa-parity1222** (bin/parity1222c.sh, run.log): assemblies (27, one slot ticket each) and exchange on vibe2, then the export score, ends PARITY1222-DONE.
-- **Sample** (1,160 takes, about 4.5 h on spark alone): the "only when idle" run of 09:29 never started a take, spark's slot is never idle. Since 13:46 it runs in **ordinary slot tickets** (about 60 min each) on
+- **Sample** (NEXT after the compaction: its first failures by owner and cause, to the lead for skasm and psui; 1,160 takes, about 4.5 h on spark alone): the "only when idle" run of 09:29 never started a take, spark's slot is never idle. Since 13:46 it runs in **ordinary slot tickets** (about 60 min each) on
   green **5cb14ec2fd** (not the parity run's 44fd6cfae1: owners get failures of today's code, d7b85d34a8's drag fix included). bin/sample1222.sh, units **qa-sample-spark** (own build first, about 90 min) and
   **qa-sample-vibe2** (joins after CAND1222D-DONE or at 17:00). Two phases (lead 14:4x): suites/sample-1222/sample.log = the 296 sketch takes, rest.log = the 864 others
   (unit **qa-samplerest-spark**), one ticket each on spark; all.list = the whole sample. "fail"/"NEW" lines per part, end "sample DONE" / "rest DONE". wait4.sh fires on each part.
