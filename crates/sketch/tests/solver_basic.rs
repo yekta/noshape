@@ -553,3 +553,33 @@ fn a_spline_handle_tip_held_on_the_origin_beside_its_start_solves() {
     assert!(r.is_solved(), "{r:?}");
     assert!(sk.point(h0).unwrap().length() < 1e-9, "the tip on the Origin");
 }
+
+/// Live2 hm1221-userflow4 s267: an arc of a set radius from a plumb line at x 0 to an upright tangent to it, its free end
+/// level with its centre. To first order the upright can't move; raising that end moves it all the same, and live draws it
+/// under-defined to the end of the take. With that end held level with the centre it's fully defined.
+#[test]
+fn an_upright_held_only_to_first_order_is_under_defined() {
+    let mut sk = Sketch::new();
+    let r = 0.0120508;
+    let origin = sk.add_point(v(0.0, 0.0));
+    sk.add_constraint(ConstraintKind::Fix { entity: origin }).unwrap();
+    let left = sk.add_line(v(0.0, 0.0), v(0.0, 0.04));
+    let upright = sk.add_line(v(2.0 * r, 0.014), v(2.0 * r, 0.04));
+    let arc = sk.add_arc(v(r, 0.04), v(2.0 * r, 0.04), v(0.0, 0.04));
+    let ends = |sk: &Sketch, e| sk.entity(e).unwrap().point_refs();
+    let (l, u, a) = (ends(&sk, left), ends(&sk, upright), ends(&sk, arc));
+    for (a, b) in [(l[0], origin), (l[1], a[2]), (u[1], a[1])] {
+        sk.add_constraint(ConstraintKind::Coincident { a, b }).unwrap();
+    }
+    for a in [left, upright] {
+        sk.add_constraint(ConstraintKind::Vertical { a, b: None }).unwrap();
+    }
+    sk.add_constraint(ConstraintKind::Tangent { a: arc, b: upright }).unwrap();
+    sk.add_constraint(ConstraintKind::Radius { curve: arc, value: r }).unwrap();
+    let s = sk.solve();
+    assert!(s.is_solved(), "{s:?}");
+    assert_eq!(s.state(left), Some(ConstraintState::FullyConstrained));
+    assert_eq!(s.state(upright), Some(ConstraintState::UnderConstrained));
+    sk.add_constraint(ConstraintKind::Horizontal { a: a[0], b: Some(a[2]) }).unwrap();
+    assert_eq!(sk.solve().state(upright), Some(ConstraintState::FullyConstrained));
+}

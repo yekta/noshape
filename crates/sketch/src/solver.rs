@@ -1298,6 +1298,64 @@ fn has_collapsed_curve(sk: &Sketch) -> bool {
     })
 }
 
+/// Marks in `a` what only the Jacobian where it stands holds: the component is moved a little off its solution and solved
+/// again, and what doesn't come back is free (live2 hm1221-userflow4 s267: a tangent arc of a set radius whose free end is
+/// level with its centre holds the line it touches to first order only; live draws it under-defined).
+fn free_to_second_order(sk: &Sketch, sys: &mut System, comp: &Comp, var_of: &[u32], curves: &[(EntityId, SparseRow)], a: &mut crate::dof::ComponentAnalysis) {
+    const MOVED: f64 = 1e-2;
+    const BACK: f64 = 1e-7;
+    let before: Vec<f64> = comp.vars.iter().map(|&v| sys.p.values[v as usize]).collect();
+    let (lo, hi) = before.iter().fold((f64::MAX, f64::MIN), |(lo, hi), &v| (lo.min(v), hi.max(v)));
+    let size = hi - lo;
+    if size <= 0.0 {
+        return;
+    }
+    let at = |sys: &mut System| curves.iter().map(|(e, _)| own_place(sk, sys, *e)).collect::<Vec<_>>();
+    let places = at(sys);
+    for (k, &v) in comp.vars.iter().enumerate() {
+        sys.p.values[v as usize] += size * MOVED * (2.0 * ((k + 1) as f64 * 0.618_033_988_75).fract() - 1.0);
+    }
+    let mut var_local = vec![NONE; var_of.iter().filter(|v| **v != NONE).count()];
+    let solved = sys.solve_comp(comp, &mut var_local, var_of, &SolveOptions { tolerance: (size * 1e-9).min(1e-10), ..Default::default() }).converged;
+    let moved = at(sys);
+    let delta: Vec<f64> = comp.vars.iter().zip(&before).map(|(&v, b)| sys.p.values[v as usize] - b).collect();
+    for (&v, b) in comp.vars.iter().zip(&before) {
+        sys.p.values[v as usize] = *b;
+    }
+    if !solved {
+        return;
+    }
+    for (free, d) in a.free.iter_mut().zip(&delta) {
+        *free |= d.abs() > size * BACK;
+    }
+    for (free, (was, is)) in a.query_free.iter_mut().zip(places.iter().zip(&moved)) {
+        *free |= was.iter().zip(is).any(|(a, b)| (a - b).abs() > size * BACK);
+    }
+}
+
+/// Where a line or an arc is by its own geometry ([`own_motions`]) as the system stands: how far its ends are across the
+/// line's direction in `sk`; the arc's centre and radius.
+fn own_place(sk: &Sketch, sys: &mut System, e: EntityId) -> [f64; 3] {
+    let mut at = |p: EntityId| {
+        let base = sys.p.ent_base.get(p.0 as usize).copied().filter(|b| *b != NONE);
+        base.map_or_else(|| sk.point(p).unwrap_or_default(), |b| {
+            let (x, y) = (find(&mut sys.uf, b), find(&mut sys.uf, b + 1));
+            DVec2::new(sys.p.values[x as usize], sys.p.values[y as usize])
+        })
+    };
+    match sk.entity(e).map(|x| &x.geometry) {
+        Some(Geometry::Line { start, end }) => {
+            let n = (sk.point(*end).unwrap_or_default() - sk.point(*start).unwrap_or_default()).normalize_or_zero().perp();
+            [at(*start).dot(n), at(*end).dot(n), 0.0]
+        }
+        Some(Geometry::Arc { center, start, .. }) => {
+            let (c, s) = (at(*center), at(*start));
+            [c.x, c.y, (s - c).length()]
+        }
+        _ => [0.0; 3],
+    }
+}
+
 fn analyze(sk: &Sketch, sys: &mut System, out: &Outcome, conflicting: &[ConstraintId]) -> Analysis {
     let np = sys.p.values.len();
     // free flag per variable index
@@ -1314,7 +1372,10 @@ fn analyze(sk: &Sketch, sys: &mut System, out: &Outcome, conflicting: &[Constrai
     for (ci, comp) in out.comps.iter().enumerate() {
         let rows = &out.comp_rows[ci];
         let queries: Vec<SparseRow> = line_queries[ci].iter().map(|(_, q)| q.clone()).collect();
-        let a = crate::dof::analyze_component_with(rows, comp.vars.len(), &queries);
+        let mut a = crate::dof::analyze_component_with(rows, comp.vars.len(), &queries);
+        if a.rank < comp.vars.len() && out.comp_ok[ci] && (a.free.contains(&false) || a.query_free.contains(&false)) {
+            free_to_second_order(sk, sys, comp, &out.var_of, &line_queries[ci], &mut a);
+        }
         for ((line, _), moves) in line_queries[ci].iter().zip(&a.query_free) {
             if *moves {
                 line_moves.insert(*line, true);
