@@ -28,7 +28,8 @@ before re-arming after a unit-list edit). Every result and PENDING line: /root/q
   - core's impeller fix (queued as 7e4501a7): #38 and #47 get live's volume; only the impeller's #38-#47 differ from main, all closer to live. **Known slowdown, accepted by the lead, no hold**:
     4.98 -> 6.65 s in the release parity run on ymini2 (live 2.57 s); core works on the speed. After today's cut add `c2-impeller-loft|...` with these numbers to compat/speed-parity.txt (not
     before: it would also hide a slowdown in today's candidates) and name it in the verdict.
-  - bool's knurl fix cuts all seven slow knurls in 2.3-10 s with v0.4.71's volumes; its second gate runs on spark. When it's on main: the seven with bin/knurl2.py on a green.
+  - bool's knurl fix is on main (1061e08ee5; bool: all seven in 2.3-10 s on spark). Unit qa-knurls1222b (bin/knurls1222b.sh) times all 24 against v0.4.71 in turns on the local host with the
+    release CLI that qa-impfix1222 builds after 17:05 (it now takes a green with core's and bool's fixes if there is one by 17:45): suites/knurls-new-1222.txt, alert "qa cut knurls".
   - USER-FLOW-5 (942084d6, hm1222-userflow5--t1/t2) is taken along by name once it's on main.
   - USER-FLOW-4: 534/534 on both takes on green 8482f3e686 (SCORE updated). Unit qa-uflow-watch (bin/uflow-watch.sh, log compat/uflow-watch.log), rules of 12-22 15:3x (lead): USER-FLOW-1 and
     -4 on each green whose code or takes changed; every flow but 3 for each new candidate; USER-FLOW-3 only while vibe2 is quiet, once per candidate, until psui raises the time limit
