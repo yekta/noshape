@@ -319,6 +319,8 @@ pub struct UiState {
     /// The sketches a reopened feature's fields hold: their regions pickable while it is edited, hidden or not (live
     /// b33-reg-face-circles-edit-pick-crescent: Sketch 2's crescent clicked off in Extrude 2's dialog).
     pub edit_sketches: Vec<FeatureId>,
+    /// Those of them its fields no longer hold.
+    pub edit_sketches_out: Vec<FeatureId>,
     /// Whether the scene was last built with that double-click's sketch shown.
     pub dblclick_drawn: Vec<FeatureId>,
     /// And those of them drawn through the parts.
@@ -1022,6 +1024,7 @@ impl UiState {
             hover_set_at: None,
             dblclick_related: None,
             edit_sketches: Vec::new(),
+            edit_sketches_out: Vec::new(),
             dblclick_drawn: Vec::new(),
             dblclick_through_drawn: Vec::new(),
             glyph_linger_task: None,
@@ -1661,6 +1664,22 @@ impl PartStudioView {
         out
     }
 
+    /// The hidden sketches the scene draws: those shown for now, and a reopened feature's own once nothing of them is
+    /// left in its fields (live ec116-reedit-swap s22: Edit curve's line taken out, the sketch's circle is clicked).
+    pub(super) fn sketches_drawn_for_now(&self) -> Vec<FeatureId> {
+        let mut out = self.sketches_shown_for_now();
+        out.extend(self.ui.edit_sketches_out.iter().filter(|f| self.edit.is_some() && self.display.sketches.iter().any(|s| s.hidden && s.feature == **f)));
+        out.sort();
+        out.dedup();
+        out
+    }
+
+    /// A reopened feature's own sketches its fields no longer hold (a Tag's stay hidden: live tg166-tag-reedit s32).
+    pub(super) fn note_edit_sketches_out(&mut self, cx: &App) {
+        let feature = self.edit.as_ref().map(|e| &e.dialog.read(cx).feature).filter(|f| f.type_id != "tag");
+        self.ui.edit_sketches_out = feature.map(|f| self.ui.edit_sketches.iter().copied().filter(|id| !super::params_use(&f.params, *id)).collect()).unwrap_or_default();
+    }
+
     /// The sketches whose regions a click can pick: those shown, and a reopened feature's own (live b33 crescent: a
     /// click on its picked region unpicks it; its look is as before, live edit-body-region).
     pub(super) fn sketches_pickable_now(&self) -> Vec<FeatureId> {
@@ -1698,7 +1717,7 @@ impl PartStudioView {
     }
 
     pub(super) fn with_dblclick_sketch(&self, d: Arc<StudioDisplay>) -> Arc<StudioDisplay> {
-        let shown = self.sketches_shown_for_now();
+        let shown = self.sketches_drawn_for_now();
         if !d.sketches.iter().any(|s| s.hidden && shown.contains(&s.feature)) {
             return d;
         }

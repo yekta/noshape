@@ -1378,6 +1378,7 @@ impl PartStudioView {
         self.opts.vertex_colors = self.vertex_colors(cx);
         (self.ui.transform_ghost, self.ui.transform_ghost_edges) = self.transform_ghost(cx);
         self.ui.deleted_ghost = self.deleted_ghost(cx);
+        self.note_edit_sketches_out(cx);
         let shown = self.display_for_scene();
         let opts = self.scene_options(cx);
         let base = self.preview_base_job(&opts, cx);
@@ -1643,7 +1644,8 @@ impl PartStudioView {
         }
         // A face double-clicked shows its feature's sketch until the next click, a hidden sketch's row hovered shows
         // it: the scene's display then changes, so it is built again (which refreshes it).
-        let (shown, through) = (self.sketches_shown_for_now(), self.dblclick_through_sketches());
+        self.note_edit_sketches_out(cx);
+        let (shown, through) = (self.sketches_drawn_for_now(), self.dblclick_through_sketches());
         if shown != self.ui.dblclick_drawn || through != self.ui.dblclick_through_drawn {
             (self.ui.dblclick_drawn, self.ui.dblclick_through_drawn) = (shown, through);
             return self.rebuild_scene(cx);
@@ -7241,14 +7243,7 @@ impl PartStudioView {
         if self.ui.edit_sketches.contains(&id) {
             return true;
         }
-        fn uses(values: &noshape_model::params::ParamValues, id: FeatureId) -> bool {
-            values.0.values().any(|v| match v {
-                ParamValue::Query(q) => q.iter().any(|r| r.depends_on() == Some(id)),
-                ParamValue::Array(items) => items.iter().any(|it| uses(it, id)),
-                _ => false,
-            })
-        }
-        uses(&f.params, id)
+        params_use(&f.params, id)
     }
 
     fn edit_invalid(&self, cx: &App) -> bool {
@@ -10072,9 +10067,25 @@ pub fn typed_name(f: &noshape_model::partstudio::Feature) -> String {
 }
 
 /// Whether a name gets its feature type in brackets (see [`typed_name`]).
-/// A feature taking standard content from a library: `Some(None)` for a built-in one (no document), `Some(path)` for
-/// a document of the user's frame profiles library.
-fn library_link(f: &Feature) -> Option<Option<std::path::PathBuf>> {
+/// Whether any of a feature's fields, its lists' items too, holds geometry of feature `id`.
+fn params_use(values: &noshape_model::params::ParamValues, id: FeatureId) -> bool {
+    values.0.values().any(|v| match v {
+        ParamValue::Query(q) => q.iter().any(|r| r.depends_on() == Some(id)),
+        ParamValue::Array(items) => items.iter().any(|it| params_use(it, id)),
+        _ => false,
+    })
+}
+
+/// The library a Frame takes its profile from.
+#[derive(Clone)]
+enum LibraryLink {
+    /// A document of the user's frame profiles library.
+    Document(std::path::PathBuf),
+    /// A built-in profile, by its `profileSketch`.
+    BuiltIn(String),
+}
+
+fn library_link(f: &Feature) -> Option<LibraryLink> {
     if f.type_id != "frame" {
         return None;
     }
