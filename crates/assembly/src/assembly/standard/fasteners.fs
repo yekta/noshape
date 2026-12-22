@@ -486,23 +486,6 @@ function screwHead(context is Context, id is Id, def is map) returns array
     }
     if (kind == HEAD_T)
         return [prismZ(context, id + "t", Z, def.k, [vector(-def.dk / 2, -def.s / 2), vector(def.dk / 2, -def.s / 2), vector(def.dk / 2, def.s / 2), vector(-def.dk / 2, def.s / 2)]), def.k];
-    if (kind == HEAD_EYE)
-    {
-        // A flat eye (thickness s, outer dk, hole e1) on a collar (dc, c).
-        const sketch = newSketchOnPlane(context, id + "eyeSketch", { "sketchPlane" : plane(vector(Z, def.s / 2, Z), vector(0, -1, 0), vector(1, 0, 0)) });
-        const cz = def.c + def.dk / 2;
-        skCircle(sketch, "outer", { "center" : vector(Z, cz), "radius" : def.dk / 2 });
-        skCircle(sketch, "hole", { "center" : vector(Z, cz), "radius" : def.e1 / 2 });
-        skLineSegment(sketch, "l1", { "start" : vector(-def.dk / 2, cz), "end" : vector(-def.dk / 2, Z) });
-        skLineSegment(sketch, "l2", { "start" : vector(-def.dk / 2, Z), "end" : vector(def.dk / 2, Z) });
-        skLineSegment(sketch, "l3", { "start" : vector(def.dk / 2, Z), "end" : vector(def.dk / 2, cz) });
-        skSolve(sketch);
-        opExtrude(context, id + "eye", { "entities" : qSketchRegion(id + "eyeSketch", true), "direction" : vector(0, -1, 0), "endBound" : BoundingType.BLIND, "endDepth" : def.s });
-        opDeleteBodies(context, id + "deleteEyeSketch", { "entities" : qCreatedBy(id + "eyeSketch", EntityType.BODY) });
-        if (def.c > EPS)
-            cylinderZ(context, id + "collar", Z, def.c + EPS, def.dc / 2);
-        return [qCreatedBy(id, EntityType.BODY), cz + def.dk / 2];
-    }
     if (kind == HEAD_LIFTING_EYE)
     {
         // A ring (inner e1, outer dk, section e2) standing on a collar (dc, c).
@@ -971,6 +954,65 @@ function screwNeck(context is Context, id is Id, def is map, bottom is ValueWith
     return [qNothing(), bottom];
 }
 
+/** The thread's end: the shank face split lt above the end. */
+function splitThread(context is Context, id is Id, def is map, width is ValueWithUnits)
+{
+    if (def.lt <= EPS)
+        return;
+    var p = XY_PLANE;
+    p.origin[2] = -def.l + def.lt;
+    opPlane(context, id + "threadPlane", { "plane" : p, "width" : width, "height" : width });
+    try silent
+    {
+        opSplitFace(context, id + "threadSplit", { "faceTargets" : qGeometry(qOwnedByBody(solidsOf(context, id), EntityType.FACE), GeometryType.CYLINDER),
+                    "faceTools" : qCreatedBy(id + "threadPlane", EntityType.FACE), "keepToolSurfaces" : false });
+    }
+    opDeleteBodies(context, id + "deleteThreadPlane", { "entities" : qCreatedBy(id + "threadPlane", EntityType.BODY) });
+}
+
+/**
+ * Live's DIN 444 eye bolt (bodydetails of M5, M16, M36): a ball dk about the origin with flats s apart across Y, the
+ * pin's hole e1 through them, the shank (d, l from the ball's middle) with a fillet rf into the ball and a 45 degree
+ * end chamfer to dp; the shank face split lt above the end.
+ */
+function eyeBolt(context is Context, id is Id, def is map)
+{
+    const r = def.d / 2;
+    const ball = def.dk / 2;
+    // (M30 B: the flats just touch the shank; 1 um clear of it the fillet has an edge to roll over.)
+    const w = def.s / 2 + (abs(def.s - def.d) < EPS ? 1e-6 * meter : Z);
+    const neck = -sqrt(ball * ball - r * r);
+    // A plate with the pin's hole, cut to the ball (its ids and curves as before 12-22, when the eye was such a plate:
+    // saved mates find its sides and hole; the rest of its faces by the names `eye_aliases` adds).
+    const eye = id + "head";
+    const big = def.dk;
+    const sketch = newSketchOnPlane(context, eye + "eyeSketch", { "sketchPlane" : plane(vector(Z, w, Z), vector(0, -1, 0), vector(1, 0, 0)) });
+    skCircle(sketch, "outer", { "center" : vector(Z, Z), "radius" : big });
+    skCircle(sketch, "hole", { "center" : vector(Z, Z), "radius" : def.e1 / 2 });
+    skLineSegment(sketch, "l1", { "start" : vector(-big, Z), "end" : vector(-big, -big) });
+    skLineSegment(sketch, "l2", { "start" : vector(-big, -big), "end" : vector(big, -big) });
+    skLineSegment(sketch, "l3", { "start" : vector(big, -big), "end" : vector(big, Z) });
+    skSolve(sketch);
+    opExtrude(context, eye + "eye", { "entities" : qSketchRegion(eye + "eyeSketch", true), "direction" : vector(0, -1, 0), "endBound" : BoundingType.BLIND, "endDepth" : 2 * w });
+    opDeleteBodies(context, eye + "deleteEyeSketch", { "entities" : qCreatedBy(eye + "eyeSketch", EntityType.BODY) });
+    opSphere(context, id + "ball", { "center" : vector(Z, Z, Z), "radius" : ball });
+    opBoolean(context, id + "round", { "tools" : qUnion([qCreatedBy(eye + "eye", EntityType.BODY), qCreatedBy(id + "ball", EntityType.BODY)]), "operationType" : BooleanOperationType.INTERSECTION });
+    // The shank up to half way between the hole and the ball's surface.
+    const top = (neck - def.e1 / 2) / 2;
+    revolveProfile(context, id + "shank", shankProfile(def, top));
+    uniteAll(context, id);
+    const bolt = solidsOf(context, id);
+    var edges = [];
+    for (var e in evaluateQuery(context, qOwnedByBody(bolt, EntityType.EDGE)))
+    {
+        const bb = evBox3d(context, { "topology" : e });
+        if (abs(bb.minCorner[2] - neck) < EPS && abs(bb.maxCorner[2] - neck) < EPS)
+            edges = append(edges, e);
+    }
+    opFillet(context, id + "fillet", { "entities" : qUnion(edges), "radius" : def.rf });
+    splitThread(context, id, def, 2 * def.dk);
+}
+
 /**
  * Live's ANSI askew head bolt (raw /features): a square head s across flats
  * whose bearing face is skewed 9.45° about Y through the origin (k high at
@@ -1010,19 +1052,7 @@ function askewBolt(context is Context, id is Id, def is map)
         if (size(edges) > 0)
             opFillet(context, id + "fillet", { "entities" : qUnion(edges), "radius" : def.rf });
     }
-    if (def.lt > EPS)
-    {
-        // The thread's end: the shank face split lt above the end.
-        var p = XY_PLANE;
-        p.origin[2] = -def.l + def.lt;
-        opPlane(context, id + "threadPlane", { "plane" : p, "width" : 4 * def.s, "height" : 4 * def.s });
-        try silent
-        {
-            opSplitFace(context, id + "threadSplit", { "faceTargets" : qGeometry(qOwnedByBody(solidsOf(context, id), EntityType.FACE), GeometryType.CYLINDER),
-                        "faceTools" : qCreatedBy(id + "threadPlane", EntityType.FACE), "keepToolSurfaces" : false });
-        }
-        opDeleteBodies(context, id + "deleteThreadPlane", { "entities" : qCreatedBy(id + "threadPlane", EntityType.BODY) });
-    }
+    splitThread(context, id, def, 4 * def.s);
 }
 
 annotation { "Feature Type Name" : "Screw" }
@@ -1160,6 +1190,11 @@ export const screw = defineFeature(function(context is Context, id is Id, defini
         if (definition.head == HEAD_ASKEW)
         {
             askewBolt(context, id, definition);
+            return;
+        }
+        if (definition.head == HEAD_EYE)
+        {
+            eyeBolt(context, id, definition);
             return;
         }
         var def = definition;

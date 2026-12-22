@@ -6096,6 +6096,46 @@ fn rounds_where_boss_tori_meet_the_floor_are_tori_as_live() {
     assert_eq!(rounds, 4);
 }
 
+/// The round of a Ø12 shaft into a Ø24 ball with flats 14 apart (as live's DIN 444 eye bolts): its R3 ball touches the
+/// ball sphere past the flats' edges, so it rolls over them there. The torus ran on past the flats, a bump of 0.2 mm.
+#[test]
+fn a_round_into_a_ball_with_flats_rolls_over_their_edges() {
+    use noshape_kernel as k;
+    let (ball, flat, shaft) = (12.0_f64, 7.0_f64, 6.0_f64);
+    // (The ball's seam clear of the flats, then through their rims.)
+    for seam in [DVec3::X, DVec3::Y] {
+        let sphere = k::make_sphere(&k::Plane::new(DVec3::ZERO, DVec3::Z, seam), mm(ball), 2.0 * PI).unwrap();
+        let slab = k::make_box_corners(DVec3::new(mm(-20.0), mm(-flat), mm(-20.0)), DVec3::new(mm(20.0), mm(flat), mm(20.0))).unwrap();
+        let stem = k::make_cylinder(&k::Plane::from_normal(DVec3::new(0.0, 0.0, mm(-30.0)), DVec3::Z), mm(shaft), mm(30.0), 2.0 * PI).unwrap();
+        let part = k::fuse(&k::common(&sphere, &slab).unwrap().shape, &stem).unwrap().shape;
+        let brep = String::from_utf8(part.to_brep_bytes().unwrap()).unwrap();
+        let mut s = Studio::new();
+        s.add("importForeign", move |p| p.set("blobData", ParamValue::Text(brep)));
+        let r = s.ok();
+        let b = &r.context.bodies[0];
+        let neck = mm(-(ball * ball - shaft * shaft).sqrt());
+        // (In one piece, or in arcs where the ball's seam meets it.)
+        let edges = b.shape.edges();
+        let on_neck = |e: &k::Shape| e.edge_info().is_ok_and(|i| matches!(i.curve, k::Curve::Circle { radius, .. } if near(radius, mm(shaft), 1e-9)) && near(i.start.z, neck, 1e-9) && near(i.end.z, neck, 1e-9));
+        let picks: Vec<Reference> = (0..edges.len()).filter(|&i| on_neck(&edges[i])).map(|i| Reference::Edge((*b.edges[i]).clone())).collect();
+        let v0 = volume(&r, 0) * 1e9;
+        s.add("fillet", move |p| {
+            p.set("entities", ParamValue::Query(picks));
+            p.set("radius", expr("3 mm"));
+        });
+        let r = s.ok();
+        let shape = &r.context.bodies[0].shape;
+        assert!(shape.is_valid());
+        // The space a 3 mm ball can't reach, summed apart from the kernel: 14.5258 mm³.
+        let added = volume(&r, 0) * 1e9 - v0;
+        assert!(near(added, 14.5258, 0.005), "seam {seam}: {added}");
+        // Two pieces of the torus, one over each flat's edge; nothing past the flats.
+        assert_eq!(shape.faces().len(), b.shape.faces().len() + 4);
+        let bb = shape.bounding_box(true).unwrap();
+        assert!(near(bb.max.y, mm(flat), 1e-6) && near(bb.min.y, mm(-flat), 1e-6), "{bb:?}");
+    }
+}
+
 /// A stand-in for a user's dock (AppleWatchDock, "Fis Gecidi R"): a puck pocket (floor 9.8 mm) in a ring wall
 /// (r 13.95 / 15.95), a trench (|x| < 5.5, z 2 to 9.9) under the wall, a cable slot (|x| < 3) through it: the wall's
 /// underside over the trench is 0.1 above the floor. R 0.8 on the trench's mouth edges.

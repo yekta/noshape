@@ -3375,6 +3375,45 @@ fn standard_content_parts_regenerate_with_mate_connectors() {
     assert!(failures.is_empty(), "{} of {} components fail:\n{}", failures.len(), CATALOGUE.len(), failures.join("\n"));
 }
 
+/// Every size of every component builds, at its first and its longest length (qa EYE-BOLT-DIN444-NOT-GENERATED: the test
+/// above takes each component's first size only).
+#[test]
+#[ignore = "T2: the whole catalogue, minutes"]
+fn standard_content_every_size_builds() {
+    use super::standard::{self, CATALOGUE, StandardSpec};
+    let mut specs = Vec::new();
+    for c in CATALOGUE.iter() {
+        for s in &c.sizes {
+            let mut spec = StandardSpec::new(c);
+            spec.params.extend(s.when.clone());
+            spec.set_size(&s.name);
+            specs.push(spec.clone());
+            if let Some(l) = s.lengths.last().filter(|l| Some(*l) != spec.length.as_ref()) {
+                spec.length = Some(l.clone());
+                specs.push(spec);
+            }
+        }
+    }
+    let build = |spec: &StandardSpec| {
+        let name = format!("{} › {} × {:?}", spec.standard, spec.part_name(), spec.length);
+        let r = match standard::regenerate(spec) {
+            Ok(r) => r,
+            Err(e) => return Some(format!("{name}: {e}")),
+        };
+        let failed: Vec<_> = r.display.features.iter().filter_map(|f| f.message.clone()).collect();
+        let solid = standard::part_body(&r).and_then(|b| r.context.body(&b).map(|b| b.shape.is_valid() && b.shape.volume().is_ok_and(|v| v > 0.0)));
+        (!failed.is_empty() || solid != Some(true)).then(|| format!("{name}: {failed:?}, solid {solid:?}"))
+    };
+    // (Plain threads: a script joins a thread of its own, whose Booleans need rayon's workers.)
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let failures: Vec<String> = std::thread::scope(|s| {
+        let work = || std::iter::from_fn(|| specs.get(next.fetch_add(1, std::sync::atomic::Ordering::Relaxed))).filter_map(build).collect::<Vec<_>>();
+        let threads: Vec<_> = (0..std::thread::available_parallelism().map_or(2, |n| n.get())).map(|_| std::thread::Builder::new().stack_size(8 << 20).spawn_scoped(s, work).unwrap()).collect();
+        threads.into_iter().flat_map(|t| t.join().unwrap()).collect()
+    });
+    assert!(failures.is_empty(), "{} of {} parts fail:\n{}", failures.len(), specs.len(), failures.join("\n"));
+}
+
 #[test]
 fn standard_content_auto_size_and_bom() {
     use super::standard::{self, CATALOGUE, StandardSpec, auto_size};
@@ -7379,6 +7418,92 @@ fn standard_content_frames_and_connectors_as_live() {
             assert!(ours.iter().any(|(z, up)| (z - want_z).abs() < 1e-6 && up == want_up), "{name}: {ours:?}, live {connectors:?}");
         }
     }
+}
+
+/// Live's DIN 444 eye bolts (qa EYE-BOLT-DIN444-NOT-GENERATED: M5 to M16 failed, the eye drawn as wide as the shank):
+/// every size and Type is one part, a ball about the origin down to the Length below it; four as live's bodydetails (but for
+/// M30 B's flats, which touch its shank along a line: live's rounds over the flats are cut in two there, 14 faces; ours clear it by 1 µm).
+#[test]
+fn eye_bolts_din_444_as_live() {
+    use super::standard::{self, CATALOGUE, StandardSpec};
+    let c = CATALOGUE.iter().find(|c| c.name == "Eye bolt DIN 444").unwrap();
+    let build = |size: &str, ty: &str, len: Option<&str>| {
+        let mut spec = StandardSpec::new(c);
+        spec.set_size(size);
+        spec.params.insert("Type".into(), ty.into());
+        if let Some(l) = len {
+            spec.length = Some(l.into());
+        }
+        let r = match standard::regenerate(&spec) {
+            Ok(r) => r,
+            Err(e) => return (vec![e.to_string()], None, spec, Vec::new()),
+        };
+        let failed: Vec<_> = r.display.features.iter().filter_map(|f| f.message.clone()).collect();
+        let connectors: Vec<(f64, bool)> = r.context.connectors.iter().map(|m| (m.origin.z * 1e3, m.z.z > 0.0)).collect();
+        (failed, standard::part_body(&r).and_then(|b| r.context.body(&b).map(|b| b.shape.clone())), spec, connectors)
+    };
+    let mut wrong = Vec::new();
+    for s in &c.sizes {
+        for ty in ["A", "B"] {
+            let (failed, shape, spec, connectors) = build(&s.name, ty, None);
+            let Some(shape) = shape.filter(|_| failed.is_empty()) else {
+                wrong.push(format!("{} {ty}: {failed:?}", s.name));
+                continue;
+            };
+            let bb = shape.bounding_box(true).unwrap();
+            let len: f64 = spec.length.as_deref().unwrap().parse().unwrap();
+            let (faces, got) = (shape.faces().len(), [bb.min.z * 1e3, bb.max.z * 1e3, bb.max.x * 1e3, bb.max.y * 1e3]);
+            let want = [-len, s.dims["dk"] / 2.0, s.dims["dk"] / 2.0, s.dims[if ty == "A" { "s" } else { "s@Type=B" }] / 2.0];
+            let near = -s.dims[if ty == "A" { "mc" } else { "mc@Type=B" }];
+            if connectors.len() != 1 || (connectors[0].0 - near).abs() > 1e-5 || !connectors[0].1 {
+                wrong.push(format!("{} {ty}: connectors {connectors:?}, live {near} up", s.name));
+            }
+            if ![9, 12].contains(&faces) {
+                wrong.push(format!("{} {ty}: {faces} faces, not 9 or 12", s.name));
+            }
+            if !shape.is_valid() || got.iter().zip(want).any(|(g, w)| (g - w).abs() > 2e-3) {
+                wrong.push(format!("{} {ty}: {got:?}, not {want:?}", s.name));
+            }
+        }
+    }
+    for (size, ty, len, faces, area) in [("M5", "A", "20", 9, 734.1897), ("M16", "A", "70", 12, 6260.6115), ("M30", "B", "120", 12, 18855.5849), ("M36", "B", "160", 12, 29080.8946)] {
+        let Some(shape) = build(size, ty, Some(len)).1 else { continue };
+        let mut a: Vec<f64> = shape.faces().iter().map(|f| f.area().unwrap() * 1e6).collect();
+        a.sort_by(f64::total_cmp);
+        let sum = a.iter().sum::<f64>();
+        if a.len() != faces || (sum - area).abs() > 1e-4 * area {
+            wrong.push(format!("{size}: {} faces of {sum:.4} mm², live {faces} of {area}", a.len()));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+/// An assembly saved before 12-22 with a DIN 444 M20: every connector its mates could sit on (the flat plate's faces and
+/// edges, by name) still finds a place on the bolt as now, those of the pin's hole on its axis.
+#[test]
+fn connectors_saved_on_the_old_eye_bolt_still_resolve() {
+    use super::standard::{self, CATALOGUE, StandardSpec};
+    let saved: Vec<(Reference, Option<Reference>)> = serde_json::from_str(include_str!("test-data/eye-bolt-m20-connectors.json")).unwrap();
+    let c = CATALOGUE.iter().find(|c| c.name == "Eye bolt DIN 444").unwrap();
+    let mut lost = Vec::new();
+    for s in &c.sizes {
+        for ty in ["A", "B"] {
+            let mut spec = StandardSpec::new(c);
+            spec.set_size(&s.name);
+            spec.params.insert("Type".into(), ty.into());
+            let r = standard::regenerate(&spec).unwrap();
+            let id = standard::part_body(&r).unwrap();
+            for (on, align) in &saved {
+                let name = serde_json::to_string(on).unwrap();
+                let at = super::eval::resolve_connector_aligned(&r.context, Some(&id), on, align.as_ref(), &UnitPrefs::default()).map(|f| f.origin);
+                let hole = name.contains("CenterRim") && name.contains("\"entity\":3,");
+                if at.is_none_or(|p| hole && p.x.hypot(p.z) > 1e-9) {
+                    lost.push(format!("{} {ty}: {name} at {at:?}", s.name));
+                }
+            }
+        }
+    }
+    assert!(lost.is_empty(), "{} of {} lost:\n{}", lost.len(), saved.len() * 2 * c.sizes.len(), lost.join("\n"));
 }
 
 /// Parallel limits X, Y and Z distance and the axial Z angle, in live's order (live2: its eight limit rows).

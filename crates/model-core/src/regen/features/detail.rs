@@ -1148,9 +1148,12 @@ fn fillet_in(ev: &mut EvalCtx) -> FResult<()> {
             continue;
         }
         // Whole circles between faces of revolution about them, a torus or sphere among them: exact toroidal rounds.
-        if !width && super::blend_section::coaxial_round(ev, bi, &edges, radius)? {
-            continue;
-        }
+        use super::blend_section::Coaxial;
+        let over_edge = match if width { Coaxial::No } else { super::blend_section::coaxial_round(ev, bi, &edges, radius)? } {
+            Coaxial::Built => continue,
+            Coaxial::OverEdge => true,
+            Coaxial::No => false,
+        };
         // Rims whose rounds run off their plane or into each other: each round trimmed by what it meets, as live's.
         use super::blend_section::{RimBlend, ring_blend, rims, rims_overflow};
         let rims = rims(&body.shape, &edges);
@@ -1226,7 +1229,7 @@ fn fillet_in(ev: &mut EvalCtx) -> FResult<()> {
         };
         // (A round OCCT may leave in several faces: its rolling balls' tools made meanwhile on another thread, kept only
         // if it does; c2-hunting-knife's Fillet 5 waited 5 ms on OCCT's try first.)
-        let ahead = !width && !lines_overflow && edges.len() > 1;
+        let ahead = !width && !lines_overflow && !over_edge && edges.len() > 1;
         let (first, mut made) = if ahead {
             let (shape, chain, legacy) = (&body.shape, &edges, k::kernel_legacy());
             let stop = std::sync::atomic::AtomicBool::new(false);
@@ -1289,7 +1292,8 @@ fn fillet_in(ev: &mut EvalCtx) -> FResult<()> {
         };
         // OCCT's round of an edge in several faces (a tip's pinched at its apex, a corner's split where it runs past the
         // chain's end): rolling balls, one face per edge as live's (c2-hunting-knife's Fillet 3).
-        let res = if !width && split_blends(&res) {
+        // (Not where a ball rolls over an edge on its way round: several faces in live too.)
+        let res = if !width && !over_edge && split_blends(&res) {
             match super::blend_section::rolling_ball_blend(ev, bi, &edges, radius, made.take()) {
                 Ok(()) => continue,
                 Err(e) => {

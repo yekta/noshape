@@ -57,7 +57,10 @@ pub fn regenerate(spec: &StandardSpec) -> Result<RegenResult, String> {
     let ps = part_studio(spec).ok_or("Unknown standard content item")?;
     let provider: Arc<dyn CustomFeatureProvider> = scripts;
     let opts = RegenOptions { custom_features: Some(provider), ..Default::default() };
-    let r = Regenerator::new().regenerate(&ps, &ConfigValues::default(), &UnitPrefs::default(), &opts);
+    let mut r = Regenerator::new().regenerate(&ps, &ConfigValues::default(), &UnitPrefs::default(), &opts);
+    if component(spec).is_some_and(|c| c.name == "Eye bolt DIN 444") {
+        eye_aliases(Arc::make_mut(&mut r.context));
+    }
     if part_body(&r).is_none() {
         let why: Vec<String> = r.display.features.iter().filter_map(|f| f.message.clone()).collect();
         let bodies: Vec<String> = r.context.bodies.iter().map(|b| format!("{:?}", b.id)).collect();
@@ -65,6 +68,124 @@ pub fn regenerate(spec: &StandardSpec) -> Result<RegenResult, String> {
         return Err(format!("{} was not generated: {} (bodies: {}; notices: {})", spec.part_name(), why.join("; "), bodies.join(", "), notices.join(" | ")));
     }
     Ok(r)
+}
+
+/// The faces a DIN 444 eye bolt had before 12-22 (a flat plate for its eye, on a shank that ended in the pin's hole), by
+/// what stands for them now: the plate's rim and sides the ball, its underside the shank's round, the shank's end the hole.
+/// Mates and drawings saved on them keep resolving.
+fn eye_aliases(ctx: &mut crate::regen::context::Context) {
+    use crate::naming::Name;
+    use crate::reference::{Role, Source, TopoName};
+    use crate::regen::context::LookupKind;
+    use noshape_kernel::Surface;
+    fn cap(r: &Role, start: bool) -> bool {
+        if start { matches!(r, Role::CapStart(_)) } else { matches!(r, Role::CapEnd(_)) }
+    }
+    /// `n`, a face an operation of the script made, with that operation's role changed.
+    fn with_role(n: &TopoName, f: &dyn Fn(&Role) -> Option<Role>) -> Option<TopoName> {
+        let TopoName::Face { feature, role } = n else { return None };
+        let role = match role {
+            Role::Generated(inner) => Role::Generated(Arc::new(with_role(inner, f)?)),
+            r => f(r)?,
+        };
+        Some(TopoName::Face { feature: *feature, role })
+    }
+    fn whole(n: &TopoName) -> &TopoName {
+        match n {
+            TopoName::Split { parent, .. } => whole(parent),
+            n => n,
+        }
+    }
+    let Some(b) = ctx.bodies.iter().next().cloned() else { return };
+    let faces = b.shape.faces();
+    let named = |is: &dyn Fn(&Surface, &TopoName) -> bool| faces.iter().zip(b.faces.iter()).find(|(f, n)| f.face_surface().is_ok_and(|s| is(&s, whole(n)))).map(|(_, n)| n.clone());
+    let flat = |start: bool| named(&|s, n| matches!((s, n), (Surface::Plane(p), TopoName::Face { role: Role::Generated(x), .. }) if p.normal.y.abs() > 0.5 && matches!(&**x, TopoName::Face { role, .. } if cap(role, start))));
+    let (Some(hole), Some(ball), Some(round), Some(chamfer), Some(end), Some(start_flat), Some(end_flat)) = (
+        named(&|s, _| matches!(s, Surface::Cylinder { axis, .. } if axis.y.abs() > 0.5)),
+        named(&|s, _| matches!(s, Surface::Sphere { .. })),
+        named(&|s, _| matches!(s, Surface::Torus { .. })),
+        named(&|s, _| matches!(s, Surface::Cone { .. })),
+        named(&|s, _| matches!(s, Surface::Plane(p) if p.normal.z.abs() > 0.5)),
+        flat(true),
+        flat(false),
+    ) else {
+        return;
+    };
+    let round = Arc::new(whole(&round).clone());
+    let mut shank: Vec<(f64, Name)> = Vec::new();
+    for (f, n) in faces.iter().zip(b.faces.iter()) {
+        if let (Ok(Surface::Cylinder { axis, .. }), Ok(bb)) = (f.face_surface(), f.bounding_box(false))
+            && axis.z.abs() > 0.5
+        {
+            shank.push((bb.min.z, n.clone()));
+        }
+    }
+    shank.sort_by(|p, q| p.0.total_cmp(&q.0));
+    let (Some((_, thread)), Some((_, upper)), Some(by)) = (shank.first(), shank.last(), hole.creator()) else { return };
+    // The old plate's faces, a letter each: its rim, sides, bottom (two pieces) and two flats, the hole; the shank's top
+    // disc, three pieces, chamfer and end.
+    let curve = |of: &Name, entity: u32| {
+        with_role(whole(of), &|r| match r {
+            Role::Side(Source::Sketch { sketch, segment, .. }) => Some(Role::Side(Source::Sketch { sketch: *sketch, entity, segment: *segment })),
+            _ => None,
+        })
+    };
+    let old_flat = |of: &Name| {
+        let region = |s: &Option<Source>| match s {
+            Some(Source::Region { sketch, .. }) => Some(Source::Region { sketch: *sketch, key: vec![0, 2, 7, 12, 18, 24] }),
+            _ => None,
+        };
+        with_role(whole(of), &|r| match r {
+            Role::CapStart(s) => region(s).map(|s| Role::CapStart(Some(s))),
+            Role::CapEnd(s) => region(s).map(|s| Role::CapEnd(Some(s))),
+            _ => None,
+        })
+    };
+    let old = |face: char| -> Option<Name> {
+        let piece = |n: Option<TopoName>, ordinal: u16| n.map(|n| TopoName::Split { parent: Arc::new(n), by, ordinal });
+        match face {
+            'h' => return Some(hole.clone()),
+            'k' => return Some(chamfer.clone()),
+            'd' => return Some(end.clone()),
+            'o' => curve(&hole, 1),
+            'l' => curve(&hole, 6),
+            'r' => curve(&hole, 12),
+            'b' => piece(curve(&hole, 9), 0),
+            'c' => piece(curve(&hole, 9), 1),
+            'S' => old_flat(&start_flat),
+            'E' => old_flat(&end_flat),
+            'n' => with_role(&end, &|r| matches!(r, Role::New(0)).then_some(Role::New(1))),
+            'x' => piece(curve(&chamfer, 5), 0),
+            'y' => piece(curve(&chamfer, 5), 1),
+            _ => piece(curve(&chamfer, 5), 2),
+        }
+        .map(Arc::new)
+    };
+    let faces = [('o', &ball), ('l', &ball), ('r', &ball), ('b', &round), ('c', &round), ('S', &start_flat), ('E', &end_flat), ('n', &hole), ('x', upper), ('y', thread), ('z', upper)];
+    ctx.bodies.add_aliases(faces.into_iter().filter_map(|(c, to)| Some((old(c)?, to.clone()))));
+    // Its edges and corners that are none now: a flat's by an edge or corner of that flat, the others by the neck's.
+    let on = |n: &TopoName, face: &Name| match n {
+        TopoName::Edge { faces, .. } => faces.iter().any(|f| f.descends_from(face)),
+        TopoName::Vertex { faces, .. } => faces.iter().any(|f| f.descends_from(face)),
+        _ => false,
+    };
+    let gone = |c: &str, names: &[Name]| {
+        let (a, b) = if c.contains('S') { (&start_flat, &start_flat) } else if c.contains('E') { (&end_flat, &end_flat) } else { (&round, upper) };
+        names.iter().find(|n| on(n, a) && on(n, b) && !on(n, &hole)).or_else(|| names.iter().find(|n| on(n, a) && !on(n, &hole))).cloned()
+    };
+    const EDGES: &str = "Eb Sc hE hS hy kd ky lE lS lb lc lx lz nl nr nx nz oE oS ol or rE rS rb rc rx rz xb zc";
+    const CORNERS: &str = "hE hS hy kd ky lEb lSc lxb lzc nlx nlz nrx nrz olE olS orE orS rEb rSc rxb rzc";
+    let mut lost = Vec::new();
+    for (kind, table, names) in [(LookupKind::Edge, EDGES, &b.edges), (LookupKind::Vertex, CORNERS, &b.vertices)] {
+        for c in table.split(' ') {
+            let Some(of) = c.chars().map(old).collect::<Option<Vec<Name>>>() else { continue };
+            let n = if kind == LookupKind::Edge { TopoName::edge(of[0].clone(), of[1].clone(), 0) } else { TopoName::vertex(of, 0) };
+            if ctx.bodies.find_untracked(kind, &n).is_empty() {
+                lost.extend(gone(c, names).map(|to| (Arc::new(n), to)));
+            }
+        }
+    }
+    ctx.bodies.add_aliases(lost);
 }
 
 /// Script generating the standard parts. Every part has its mate connector
@@ -312,6 +433,8 @@ pub fn part_studio(spec: &StandardSpec) -> Option<PartStudio> {
             Some(3) => (-dim("k").unwrap_or(0.0), vec![(0.0, true)]),
             Some(4 | 5) => (0.0, vec![(countersunk_apex(&dim, &flag, s.d * u), true)]),
             Some(0) => (len.unwrap_or(0.0), vec![(0.0, true)]),
+            // (DIN 444: live's by size and Type, near the top of the shank, read off its parts.)
+            Some(7) => (0.0, vec![(-dim("mc").unwrap_or(0.0), true)]),
             _ => (0.0, vec![(0.0, true)]),
         },
         Shape::Nut => {
