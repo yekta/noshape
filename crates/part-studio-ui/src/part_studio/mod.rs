@@ -6893,6 +6893,26 @@ impl PartStudioView {
         m.separator().item(item("Delete", Box::new(move |this, _, cx| this.delete_features(t.clone(), cx))).icon_name("menu-delete"))
     }
 
+    /// Open linked document on a Frame: its profile's library document in its own window.
+    fn open_library_document(&mut self, link: LibraryLink, cx: &mut Context<Self>) {
+        let gpu = self.gpu.clone();
+        let path = cx.background_spawn(async move {
+            match link {
+                LibraryLink::Document(path) => Ok(path),
+                LibraryLink::BuiltIn(value) => built_in_profile_document(&value),
+            }
+        });
+        cx.spawn(async move |this, cx| {
+            let path = path.await;
+            let _ = this.update(cx, |this, cx| {
+                if let Err(e) = path.and_then(|p| crate::part_studio_hooks::open_document_window(p, gpu, cx)) {
+                    this.doc.update(cx, |_, cx| cx.emit(crate::doc_model::DocEvent::Error(format!("{e:#}"))));
+                }
+            });
+        })
+        .detach();
+    }
+
     fn render_folder_row(&self, fd: &noshape_model::partstudio::Folder, slot: (usize, f32), cx: &mut Context<Self>) -> AnyElement {
         let id = fd.id;
         let collapsed = self.folder_collapsed(fd);
@@ -8391,16 +8411,12 @@ impl PartStudioView {
             }
             m = dynamic(m.item(suppress), window, cx);
             m = configure(m, window, cx);
-            // A profile from a library (live cl218-suppress-frame s15): Update linked document… off, the library being
-            // current; Open linked document opens a user library's document, a built-in profile's has none.
-            if let Some(path) = library_link.clone() {
-                m = m.item(crate::os_menu::OsMenuItem::new("Update linked document…".to_string()).disabled(true));
-                m = match path {
-                    Some(path) => m.item(item("Open linked document", Box::new(move |this, _, cx| {
-                        let _ = crate::part_studio_hooks::open_document_window(path.clone(), this.gpu.clone(), cx);
-                    }))),
-                    None => m.item(crate::os_menu::OsMenuItem::new("Open linked document".to_string()).disabled(true)),
-                };
+            // A profile from a library (live hm1222-framemenu, -framemenu2): Update linked document… opens the Reference
+            // manager, Open linked document the profile's library document.
+            if let Some(link) = library_link.clone() {
+                let doc = view.read(cx).doc.clone();
+                m = m.item(item("Update linked document…", Box::new(move |_, _, cx| doc.update(cx, |_, cx| cx.emit(crate::doc_model::DocEvent::Ui(noshape_ops::UiRequest::ReferenceManager))))));
+                m = m.item(item("Open linked document", Box::new(move |this, _, cx| this.open_library_document(link.clone(), cx))));
             }
             if let Some((tab, name)) = derived_source.clone() {
                 m = m.separator().item(item(&format!("Switch to {name}"), Box::new(move |_, _, cx| cx.emit(PartStudioEvent::ActivateTab(tab)))).icon_name("part-studio"));
@@ -10091,11 +10107,24 @@ fn library_link(f: &Feature) -> Option<LibraryLink> {
     }
     let value = f.params.text("profileSketch");
     let base = value.split_once('\t').map_or(value, |(b, _)| b);
-    if base.starts_with("frame-library:") {
-        return Some(None);
+    if base.starts_with(noshape_model::regen::features::frame_library::PREFIX) {
+        return Some(LibraryLink::BuiltIn(value.to_string()));
     }
     let lib = noshape_ops::forms_library::last(noshape_ops::forms_library::Kind::Frames)?;
-    lib.find(base).map(|(doc, _)| Some(doc.path.clone()))
+    lib.find(base).map(|(doc, _)| LibraryLink::Document(doc.path.clone()))
+}
+
+/// A built-in profile's document in the app's own folder, written the first time it is opened.
+fn built_in_profile_document(value: &str) -> anyhow::Result<std::path::PathBuf> {
+    let (ty, name, mut doc) = noshape_model::regen::features::frame_library::library_document(value).ok_or_else(|| anyhow::anyhow!("The frame profile isn't in the library."))?.map_err(anyhow::Error::msg)?;
+    let dir = noshape_app_core::paths::config_dir().join("Frame profiles").join(ty);
+    let path = dir.join(format!("{name}.noshape"));
+    if !path.exists() {
+        std::fs::create_dir_all(&dir)?;
+        doc.settings.units = noshape_app_core::user_units::new_document().settings.units;
+        noshape_ops::session::Session::create(&path, doc)?;
+    }
+    Ok(path)
 }
 
 fn needs_type_tag(name: &str, type_name: &str) -> bool {

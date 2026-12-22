@@ -1099,6 +1099,33 @@ fn a_bridging_curve_at_line_ends_matches_their_tangents() {
     assert!(near(info.length, 0.0448539, 1e-7), "{} mm", info.length * 1e3);
 }
 
+/// Open linked document of a Frame: every library profile's document holds its sketch, one region of it the
+/// profile's section, corners rounded or not.
+#[test]
+fn a_library_profiles_document_holds_its_section() {
+    use noshape_model::regen::features::frame_library as lib;
+    for standard in lib::standards() {
+        for name in lib::profiles(standard) {
+            for rounded in [false, true] {
+                if rounded && !lib::has_rounded(standard, name) {
+                    continue;
+                }
+                let value = lib::value(standard, name, lib::sizes(standard, name).1, rounded);
+                let section = lib::profile_of(&value).unwrap().unwrap().face().unwrap().area().unwrap();
+                let (ty, title, doc) = lib::library_document(&value).unwrap().unwrap();
+                assert_eq!((ty.as_str(), doc.tabs.len(), doc.tabs[0].name.as_str()), (lib::type_of(standard, name).unwrap_or(standard), 1, name));
+                assert!(!title.contains(['/', '\\', '"']), "{title}");
+                let noshape_model::TabContent::PartStudio(ps) = &doc.tabs[0].content else { panic!("{value}: no Part Studio") };
+                let mut s = Studio::new();
+                s.ps = ps.clone();
+                let r = s.ok();
+                let areas: Vec<f64> = r.context.sketches[0].regions.iter().map(|g| g.area()).collect();
+                assert!(areas.iter().any(|a| (a - section).abs() < 1e-6 * section), "{value}: regions {areas:?}, section {section}");
+            }
+        }
+    }
+}
+
 /// An edge's midpoint is a point to Bridging curve: Match position runs to it, Match tangent is refused in live's words
 /// (live cv50-bridging-spline-to-corner s16).
 #[test]

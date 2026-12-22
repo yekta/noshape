@@ -2519,10 +2519,10 @@ fn a_cut_lists_row_menu_has_no_zoom_or_appearance(cx: &mut TestAppContext) {
     assert_eq!(l.menu(cx), want.map(String::from).to_vec(), "Cut list 1's menu");
 }
 
-/// A Frame of a built-in profile: Update linked document… and Open linked document after Dynamic suppression, both
-/// off, the library having no document and being current (live cl218-suppress-frame s15; Add comment is cloud).
+/// A Frame of a built-in profile: Update linked document… and Open linked document after Dynamic suppression, both on
+/// (live hm1222-framemenu, -framemenu2; Add comment is cloud).
 #[gpui::test]
-fn a_library_frames_row_menu_has_its_linked_document_rows_off(cx: &mut TestAppContext) {
+fn a_library_frames_row_menu_has_its_linked_document_rows_on(cx: &mut TestAppContext) {
     let start = serde_json::json!({ "units": "mm", "features": [
         { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "line": [[0, 0], [80, 0]] }, { "line": [[0, 40], [60, 40]] }] },
         { "type": "frame", "name": "Frame 1", "params": { "selections": ["Sketch 1 edges"] } },
@@ -2538,8 +2538,8 @@ fn a_library_frames_row_menu_has_its_linked_document_rows_off(cx: &mut TestAppCo
         "Add appearance to feature…", "Delete"];
     assert_eq!(l.menu(cx), want.map(String::from).to_vec(), "Frame 1's menu");
     let enabled = |label: &str| cx.update(|cx| crate::os_menu::open_menu(cx).and_then(|m| m.read(cx).enabled(label)));
-    assert_eq!(enabled("Update linked document…"), Some(false));
-    assert_eq!(enabled("Open linked document"), Some(false));
+    assert_eq!(enabled("Update linked document…"), Some(true));
+    assert_eq!(enabled("Open linked document"), Some(true));
     assert_eq!(enabled("Suppress"), Some(true));
 }
 

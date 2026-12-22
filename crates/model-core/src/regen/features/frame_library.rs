@@ -483,6 +483,80 @@ pub fn profile_of(value: &str) -> Option<Result<FrameProfile, String>> {
     Some(profile(&standard, &name, &size, rounded))
 }
 
+/// The document of a library profile, for Open linked document: a Part Studio named by the profile with its sketch on
+/// Top, at the size the Frame uses. With its folder (the profile's Type, else its standard) and file name.
+pub fn library_document(value: &str) -> Option<Result<(String, String, crate::Document), String>> {
+    let (standard, name, size, _) = parse_value(value)?;
+    let ty = type_of(&standard, &name).map_or(standard, String::from);
+    let title = if size.is_empty() { name.clone() } else { format!("{name} {size}") };
+    Some(profile_of(value)?.map(|p| {
+        let data = crate::sketch_feature::SketchData { sketch: outline_sketch(&p), ..Default::default() };
+        let mut params = crate::params::ParamValues::default();
+        params.set("sketchPlane", crate::ParamValue::Query(vec![crate::Reference::Plane(crate::reference::DatumPlane::Top)]));
+        params.set("sketch", crate::ParamValue::Sketch(std::sync::Arc::new(data)));
+        let mut studio = crate::PartStudio::new();
+        studio.features.push(crate::Feature {
+            id: crate::FeatureId::new_random(),
+            type_id: "sketch".into(),
+            name: title.clone(),
+            suppressed: false,
+            params,
+            folder: None,
+            custom_name: true,
+            hidden: false,
+            suppression_expr: None,
+            sub_features: Vec::new(),
+            first_name: None,
+        });
+        let mut doc = crate::Document::new();
+        doc.tabs.clear();
+        doc.settings.tab_order.clear();
+        doc.add_tab(&name, crate::TabContent::PartStudio(studio));
+        (ty, title.replace(['/', '\\', ':', '"'], "-"), doc)
+    }))
+}
+
+/// A profile's loops as sketch lines, arcs and circles, neighbours sharing their end points.
+fn outline_sketch(p: &FrameProfile) -> noshape_sketch::Sketch {
+    let mut sk = noshape_sketch::Sketch::new();
+    for lp in std::iter::once(&p.outer).chain(p.holes.iter()) {
+        let mut ends: Vec<(DVec2, noshape_sketch::EntityId)> = Vec::new();
+        let mut point = |sk: &mut noshape_sketch::Sketch, q: DVec2| {
+            if let Some((_, id)) = ends.iter().find(|(e, _)| e.distance(q) < 1e-9) {
+                return *id;
+            }
+            let id = sk.add_point(q);
+            ends.push((q, id));
+            id
+        };
+        for seg in lp {
+            // Sketch arcs run counter-clockwise from their start.
+            let arc = match *seg {
+                k::Segment2d::Line { a, b } => {
+                    let (a, b) = (point(&mut sk, a), point(&mut sk, b));
+                    let _ = sk.add_line_between(a, b);
+                    None
+                }
+                k::Segment2d::Circle { center, radius } => {
+                    sk.add_circle(center, radius);
+                    None
+                }
+                k::Segment2d::Arc { center, radius, start_angle, end_angle } => {
+                    let at = |t: f64| center + DVec2::from_angle(t) * radius;
+                    Some((center, at(start_angle), at(end_angle)))
+                }
+                k::Segment2d::Arc3 { a, mid, b } => arc3(a, mid, b).map(|(c, _, sweep)| if sweep > 0.0 { (c, a, b) } else { (c, b, a) }),
+                _ => None,
+            };
+            if let Some((c, a, b)) = arc {
+                let (c, a, b) = (sk.add_point(c), point(&mut sk, a), point(&mut sk, b));
+                let _ = sk.add_arc_between(c, a, b);
+            }
+        }
+    }
+    sk
+}
+
 /// The library's preview of a profile (live: the profile's sketch seen from above, a pale region with its outline and
 /// the origin): an SVG `width` × `height` px, the profile fitted with a margin.
 pub fn preview_svg(p: &FrameProfile, width: f64, height: f64) -> String {
