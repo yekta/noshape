@@ -465,8 +465,9 @@ pub struct GlyphInfo {
 /// vertical. Live draws its inferences 15 px wide (woolsthorpe INFERENCE_POINT_SIZE_PX / INFERENCE_LINE_WIDTH_PX) and
 /// picks the pointer's pixel (INFERENCE_PICK_RADIUS_PX 0).
 const INFERENCE_PX: f64 = 7.5;
-/// The reach within which a dragged spline handle's tip lands level or plumb with the Origin or a woken point (live:
-/// 6.5 px, not 7).
+/// The reach within which a dragged spline handle's tip lands level with the Origin or a woken point (live: 6.5 px, not
+/// 7.5). Plumb it's [`INFERENCE_PX`] from one pixel right of the tip (live2 splhandle-plumb: 6 px right of the point and
+/// 8 px left of it, not 7 and 9).
 const HANDLE_TIP_LEVEL_PX: f64 = 6.75;
 /// A Tangent arc's start keeps its H/V with the end when the tool's first move from it stays this near (live2
 /// ta1218-vert f20: 17.9 px keeps, f21: 20.9 px drops)...
@@ -1101,8 +1102,11 @@ pub struct SketchEditor {
     pub pattern_center: DVec2,
     /// Transform: the triad was dragged away from the selection's center.
     xf_center_pinned: bool,
-    /// The last paste's entities: while exactly they are selected the readout is their total length (live sk39-paste-*).
+    /// The last paste's entities.
     pasted: Vec<EntityId>,
+    /// The selection as the sketch last changed under it (a paste, undo, redo, `q`): while exactly it is selected, more
+    /// than two read their total length ([`Self::remeasure`]).
+    remeasured: Vec<EntityId>,
     pub xf_offset: DVec2,
     pub xf_angle: f64,
     pub xf_scale: f64,
@@ -2188,6 +2192,7 @@ impl SketchEditor {
             pattern_center: DVec2::ZERO,
             xf_center_pinned: false,
             pasted: Vec::new(),
+            remeasured: Vec::new(),
             xf_offset: DVec2::ZERO,
             xf_angle: 0.0,
             xf_scale: 1.0,
@@ -6774,12 +6779,11 @@ impl SketchEditor {
         let one = |label: &str, text: String| vec![(label.to_string(), text)];
         let sel: Vec<EntityId> = self.readout_entities().into_iter().filter(|e| sk.entity(*e).is_some()).collect();
         let tip = |e: EntityId| self.tip_picked.contains(&e).then(|| sk.spline_arm_tip(e)).flatten();
-        // Live sk39-paste-free-rect s34: a pasted rectangle reads "Length 100.233", its four sides' total; two pasted lines
-        // read as any two (cp415-two-lines-coincident s41: "Perp lines angle").
-        // So do more than two construction curves (live cq159-box-rect-q s27: a rectangle made construction with q), but
-        // not a text's box lines: no measure (live text23-box-select s28, 4 of them; batch-1210b: one or two do).
-        let construction = sel.len() > 2 && sel.iter().all(|e| sk.curve(*e).is_some() && sk.entity(*e).is_some_and(|x| x.construction) && data.text_of_entity(*e).is_none());
-        if sel.len() > 2 && (sel == self.pasted || construction) {
+        // More than two read nothing until the sketch changes under them, then their curves' total: pasted (live
+        // sk39-paste-free-rect s34, "Length 100.233"), turned construction with q (cq159-box-rect-q s27), a drag's drop
+        // undone (hm1219-hooksnap s617: a circle and two points). Two pasted lines read as any two
+        // (cp415-two-lines-coincident s41: "Perp lines angle").
+        if sel.len() > 2 && sel == self.remeasured && sel.iter().any(|e| sk.curve(*e).is_some()) {
             return one("Length", len(sel.iter().filter_map(|e| sk.curve(*e)).map(|c| c.length()).sum()));
         }
         match sel.as_slice() {
@@ -9514,6 +9518,7 @@ impl SketchEditor {
         if !has_curves {
             self.message = None;
             self.pasted = self.selection.clone();
+            self.remeasure();
             return true;
         }
         let pasted = std::mem::take(&mut self.selection);
@@ -9522,6 +9527,7 @@ impl SketchEditor {
         }
         self.selection = pasted.clone();
         self.pasted = pasted;
+        self.remeasure();
         // The Transform triad on the copy (qa: it stayed on the original).
         self.follow_transform_selection(&data.sketch);
         self.message = None;
@@ -9741,7 +9747,13 @@ impl SketchEditor {
         self.construction = now;
         self.construction_from_selection = true;
         self.construction_picked = self.selection.clone();
+        self.remeasure();
         true
+    }
+
+    /// The sketch changed under the selection: more than two selected read their total length from now.
+    pub fn remeasure(&mut self) {
+        self.remeasured = self.selection.clone();
     }
 
     /// The Construction button's state (live 1853 addendum): construction
@@ -28022,6 +28034,11 @@ mod tests {
         assert_eq!(readout(&ed, &d), vec![("Length".to_string(), "140.000 mm".to_string())]);
         ed.selection = r.curves.clone();
         assert!(readout(&ed, &d).is_empty(), "{:?}", readout(&ed, &d));
+        // Live cq159-box-rect-q s27: turned construction with q, their total.
+        ed.set_tool(Tool::Select);
+        ed.selection = r.curves.clone();
+        assert!(ed.toggle_construction(&mut d));
+        assert_eq!(readout(&ed, &d), vec![("Length".to_string(), "140.000 mm".to_string())]);
         // Live sk39-paste-dimensioned-line s51: a dimensioned line's copy keeps its dimension's expression ("30 mm").
         let (mut ed, mut d) = editor(Tool::Select);
         let l = d.sketch.add_line(v(0.0, 0.0), v(0.03, 0.0));

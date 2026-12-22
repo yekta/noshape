@@ -3055,6 +3055,7 @@ impl PartStudioView {
             // A fillet's or chamfer's refusal, kept past the tool, goes (live sk28-fillet-line-circle s31).
             ed.message = ed.message.take().filter(|m| m != crate::sketch_mode::FILLET_REFUSED && m != crate::sketch_mode::CHAMFER_REFUSED);
             ed.selection = kept;
+            ed.remeasure();
             ed.selected_constraints.clear();
             ed.dim_edit = None;
             ed.hover = None;

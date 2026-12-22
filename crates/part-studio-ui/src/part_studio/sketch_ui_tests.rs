@@ -402,6 +402,30 @@ fn sketch_undo_and_redo_follow_its_history(cx: &mut TestAppContext) {
     assert_eq!(state(cx), (true, false));
 }
 
+/// Live2 hm1219-hooksnap s608-s617: three selected read no length; once Undo takes a step back under them, their curves'
+/// total.
+#[gpui::test]
+fn undo_under_three_selected_reads_their_total_length(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "sk-undo-measure", Tool::Line);
+    for at in [(500., 400.), (640., 360.), (700., 480.), (560., 520.), (480., 470.)] {
+        click(cx, window, &view, at);
+    }
+    keys(cx, window, &["escape"]);
+    let total = view.update(cx, |v, cx| {
+        let data = v.sketch_data(cx).unwrap();
+        let lines: Vec<_> = data.sketch.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Line).map(|e| e.id).take(3).collect();
+        let total: f64 = lines.iter().map(|l| data.sketch.curve(*l).unwrap().length()).sum();
+        v.sketch.as_mut().unwrap().selection = lines;
+        total * 1e3
+    });
+    let measure = |cx: &mut TestAppContext| cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)["measure"].clone()).unwrap();
+    assert!(measure(cx).is_null(), "{}", measure(cx));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.draft_undo(false, w, cx))).unwrap();
+    draw(cx, window);
+    let m = measure(cx);
+    assert_eq!((m["readout"][0]["name"].as_str(), m["readout"][0]["value"].as_str()), (Some("Length"), Some(format!("{total:.3}").as_str())), "{m}");
+}
+
 /// Live psui/everyday-1125 undo scope: after ✓ one Ctrl+Z takes the whole sketch and a second does nothing (its own steps
 /// aren't on the stack), Ctrl+Y brings it back once; a re-entered sketch starts with nothing to undo, and that whole edit
 /// is one step.
