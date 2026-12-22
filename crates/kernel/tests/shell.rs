@@ -2502,11 +2502,31 @@ fn a_shell_thicker_than_its_fillets_drops_what_folds() {
 }
 
 /// USER-FLOW-3's lower half with its fillet and without: a cup with a hose bent tighter than the wall. Live's volumes of
-/// this import; at 1.5 mm live has no wall and ours says so too.
+/// this import.
 #[test]
 fn a_cup_with_a_bent_hose_shells_as_live() {
     for (name, removed, t, live) in [("fold-hose-fillet", 17, 1.4, 3968.3351), ("fold-hose", 16, 1.4, 3958.0337)] {
         let (v, _) = fold_case(name, removed, t).unwrap();
         assert!((v - live).abs() < 3e-4 * live, "{name} at {t} mm: {v} for live's {live}");
+    }
+}
+
+/// The same at 2.5 mm, where the hose's offset folds from end to end. Live takes out a hollow of 7.197 mm³ in the hose
+/// that nothing joins to the opening; ours stays solid there.
+#[test]
+fn a_cup_with_a_hose_too_bent_for_its_wall_shells() {
+    for (name, removed, live) in [("fold-hose-fillet", 17, 5839.1578), ("fold-hose", 16, 5831.3879)] {
+        let (v, _) = fold_case(name, removed, 2.5).unwrap();
+        assert!((v - 7.197 - live).abs() < 3e-4 * live, "{name}: {v} for live's {live}");
+    }
+}
+
+/// At 1.5 mm live has no wall. Ours leaves what the part's points at least that far from every kept face leave (within
+/// the 1 % their grid reads).
+#[test]
+fn a_cup_with_a_bent_hose_shells_where_live_does_not() {
+    for (name, removed, wall) in [("fold-hose-fillet", 17, 4170.2), ("fold-hose", 16, 4150.9)] {
+        let (v, _) = fold_case(name, removed, 1.5).unwrap();
+        assert!((v - wall).abs() < 1e-2 * wall, "{name}: {v} for {wall}");
     }
 }
