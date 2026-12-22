@@ -3823,10 +3823,10 @@ fn a_custom_table_stays_read_selected_through_its_properties(cx: &mut TestAppCon
     assert_eq!((n(&placed), n(&before), n(&open), n(&after)), (want.clone(), want.clone(), want.clone(), want), "{placed:?} {before:?} {open:?} {after:?}");
 }
 
-/// Live drwm-1 (e7; e3, v3): a click in the title block keeps a selected view; under the pointer a selected view
-/// reads EDGE in live's reader (its frame tan, its edges orange), VIEW with the pointer away.
+/// Live drwm-1 (e7; e3, v3): a click in the title block keeps a selected view; it reads VIEW, under the pointer with the
+/// `light` mark (its frame tan, its edges orange: older recorders said EDGE).
 #[gpui::test]
-fn a_title_block_click_keeps_a_selected_view_and_a_hovered_one_reads_edge(cx: &mut TestAppContext) {
+fn a_title_block_click_keeps_a_selected_view(cx: &mut TestAppContext) {
     SUGGESTED.set(true);
     let (window, editor) = drawing(cx, "feel-title-block-click");
     real_sheet(cx, window, &editor);
@@ -3841,7 +3841,7 @@ fn a_title_block_click_keeps_a_selected_view_and_a_hovered_one_reads_edge(cx: &m
     assert!(sel.contains(&Sel::View(v)), "a title block click keeps the view: {sel:?}");
     let read = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).ui_state(cx))["drawing"]["selection"].clone();
     assert!(view_of(&lit_at(cx, window, &editor, centre)) == Some(v), "the view under the pointer");
-    assert_eq!(read(cx), json!([{"kind": "EDGE", "owner": name}]), "hovered: EDGE");
+    assert_eq!(read(cx), json!([{"kind": "VIEW", "owner": name, "light": true}]), "hovered: its frame tan");
     let away = cx.update(|cx| [editor.read(cx).current_sheet().size.size_mm().0 - 4.6, 19.0]);
     assert_eq!(lit_at(cx, window, &editor, away), None);
     assert_eq!(read(cx), json!([{"kind": "VIEW", "owner": name}]), "the pointer away: VIEW");

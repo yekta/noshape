@@ -985,6 +985,33 @@ fn a_foreshortened_radius_reads_as_a_dimension(cx: &mut TestAppContext) {
     assert_eq!(dims(cx), before + 1, "the foreshortened radius listed as a dimension");
 }
 
+/// Live drw-section-hatch-edit s6, drw-detail-edit s6 (live2's recorder of 12-22 18:31): a selected view reads as the
+/// view alone, its frame orange, and still does when the frame is tan under the pointer.
+#[gpui::test]
+fn a_selected_view_under_the_pointer_still_reads_as_the_view(cx: &mut TestAppContext) {
+    use noshape_model::drawing::build::PickTarget;
+    use noshape_scene::drawing_tools::Sel;
+    SUGGESTED.set(true);
+    let (window, editor) = drawing(cx, "selected-view-hovered");
+    real_sheet(cx, window, &editor);
+    let (name, read) = cx.update(|cx| editor.update(cx, |e, cx| {
+        let (pick, view) = e.built.as_ref().expect("built").picks.iter().enumerate().find_map(|(i, p)| match p {
+            PickTarget::View(v) => Some((i as u32, *v)),
+            _ => None,
+        }).expect("a view pick");
+        e.selection = vec![Sel::View(view)];
+        let read = [None, Some(pick)].map(|hover| {
+            e.hover = hover;
+            let tan = e.view_frames().contains(&(view, crate::drawing_view::DRAWING_HOVER));
+            (tan, e.ui_drawing_state(cx)["selection"].clone())
+        });
+        (e.ui_view_name(view), read)
+    }));
+    let [(tan, off), (tan_on, on)] = read;
+    assert_eq!((tan, off), (false, json!([{ "kind": "VIEW", "owner": name }])), "pointer elsewhere");
+    assert_eq!((tan_on, on), (true, json!([{ "kind": "VIEW", "owner": name, "light": true }])), "pointer on the view");
+}
+
 /// Live drw-note-move-to-title-block s8, drw-surface-finish-flip s6, drw-dimension-foreshorten s10: a view under the
 /// pointer where a menu row was clicked reads lit within 6 px of its box's edges, outside or inside, not deeper in.
 #[gpui::test]

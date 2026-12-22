@@ -289,3 +289,9 @@ old = {"dialog": {"title": "Section view", "tabs": [{"label": "Exclude", "select
 run.normalize_live(old)
 assert [t["label"] for t in old["dialog"]["tabs"]] == ["Standard", "Intersection"], old
 assert old["dialog"]["fields"] == [planes, {"label": None, "kind": "enum", "text": "Include", "state": "ok"}], old
+# A selected view with its light frame: a take of before 12-22 says EDGE for it, a corrected one VIEW; one whose view has
+# the dark frame can't read as an edge.
+_view = lambda kind, **more: _one({"drawing": {"selection": [{"kind": kind, "owner": "Section", **more}]}})
+for theirs in ("EDGE", "VIEW"):
+    assert run.compare(_view(theirs), _view("VIEW", light=True))[2] is None, theirs
+assert run.compare(_view("EDGE"), _view("VIEW"))[2] is not None

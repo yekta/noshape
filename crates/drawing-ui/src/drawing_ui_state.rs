@@ -436,26 +436,20 @@ impl DrawingEditor {
         annotations.extend(sheet_sketch_items(&sheet.sketch, &open).into_iter().map(|k| (k, String::new(), None)));
         annotations.sort();
         // What is drawn in selection colours (README "### Drawings"; live 2068): selected views; the Projected
-        // tool's parent drawn picked after Insert view placed it. Live's reader (2402) says VIEW for a view drawn
-        // with the dark selection frame and EDGE for orange inside a view without it: a selected section, auxiliary
-        // or detail view is drawn with the light frame, an aligned section with the dark one (drw-aligned-section-edit;
-        // a projected view either way, by its pixels: block-drawing's Right VIEW, its Top EDGE).
+        // tool's parent drawn picked after Insert view placed it. A selected view is VIEW, whatever its frame's colour:
+        // recorders before live2 of 12-22 18:31 read EDGE for one framed tan under the pointer, and for a selected
+        // section, auxiliary or detail view (`light`: run.py's light_frame_read takes their word).
         let mut selection: Vec<(String, String)> = Vec::new();
+        let mut light: Vec<String> = Vec::new();
         for s in &self.selection {
             match s {
                 Sel::View(id) => {
-                    // (Light-framed views read VIEW for the 11-15 recorder too: live2 drw-section-edit-depth-direction.)
-                    let framed = !sheet.view(*id).is_some_and(|v| matches!(v.kind, ViewKind::Section { .. } | ViewKind::Auxiliary { .. } | ViewKind::Detail { .. }));
-                    // Hovered, its frame is tan with its edges still orange: live's reader says EDGE (drwm-1 e3, e4, v3).
-                    let hovered = self.view_frames().iter().any(|(v, c)| v == id && *c != crate::drawing_view::DRAWING_SELECTED);
-                    if framed && hovered {
-                        selection.push(("EDGE".into(), self.ui_view_name(*id)));
-                    } else if framed {
-                        selection.push(("VIEW".into(), self.ui_view_name(*id)));
-                    } else {
-                        selection.push(("EDGE-".into(), self.ui_view_name(*id)));
-                        selection.push(("VIEW+".into(), self.ui_view_name(*id)));
+                    let name = self.ui_view_name(*id);
+                    let derived = sheet.view(*id).is_some_and(|v| matches!(v.kind, ViewKind::Section { .. } | ViewKind::Auxiliary { .. } | ViewKind::Detail { .. }));
+                    if derived || self.view_frames().iter().any(|(v, c)| v == id && *c != crate::drawing_view::DRAWING_SELECTED) {
+                        light.push(name.clone());
                     }
+                    selection.push(("VIEW".into(), name));
                 }
                 Sel::Edge(id, _) => selection.push(("EDGE".into(), self.ui_view_name(*id))),
                 // Live's recorder can't read an annotation's selection (a clicked callout records []: live2's batch
@@ -824,6 +818,7 @@ impl DrawingEditor {
                 _ if k.ends_with('^') => json!({ "kind": k.trim_end_matches('^'), "owner": o, "since": "2026-11-14.1" }),
                 (Some(k), _) => json!({ "kind": k, "owner": o, "new": true }),
                 (_, Some(k)) => json!({ "kind": k, "owner": o, "old": true }),
+                _ if k == "VIEW" && light.contains(&o) => json!({ "kind": k, "owner": o, "light": true }),
                 _ => json!({ "kind": k, "owner": o }),
             })
             .collect();

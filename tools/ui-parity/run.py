@@ -1758,6 +1758,20 @@ def section_cut_point_read(a, b):
     da["selection"] = [x for x in da["selection"] if not (isinstance(x, dict) and x.get("kind") == "EDGE" and (picking or x.get("owner") in parents) and x.get("owner") not in ours)]
 
 
+def light_frame_read(a, b):
+    """A selected view ours marks `light` (its frame tan under the pointer, or a section, auxiliary or detail view):
+    recorders before live2's of 2026-12-22 18:31 took it for an edge. A take that still says EDGE for it means the view."""
+    la, lb = ((a or {}).get("drawing") or {}).get("selection"), ((b or {}).get("drawing") or {}).get("selection")
+    if not isinstance(lb, list):
+        return
+    for x in lb:
+        if isinstance(x, dict) and x.pop("light", False) and isinstance(la, list):
+            edge, view = {"kind": "EDGE", "owner": x.get("owner")}, {"kind": "VIEW", "owner": x.get("owner")}
+            if edge in la and view not in la and edge not in lb:
+                x["kind"] = "EDGE"
+    lb.sort(key=lambda x: (str(x.get("kind")), str(x.get("owner"))) if isinstance(x, dict) else ("", ""))
+
+
 def view_frame_late(a, b, clicked):
     """A view clicked this step, or by an earlier one with no pointer move since (`clicked`): live draws its dark frame
     only after the click's read, by its next pointer move (live2 11-15: 0.25-0.4 s; drw-toolbar-tips-view-showhide: a
@@ -2946,6 +2960,7 @@ def compare(live, ours, whole_document=True):
         deleted_paint_read(a, b, deleted_paint.get(name))
         document_loading(a, b)
         hole_callout_export_text(a, b)
+        light_frame_read(a, b)
         view_frame_late(a, b, frame_late.get(name))
         section_cut_point_read(a, b)
         placed_alike(a, b)
