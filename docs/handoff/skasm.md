@@ -1,38 +1,43 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-22 07:57 UTC. Read docs/DECISIONS.md
+Updated 2026-12-22 09:32 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 2026-12-22 07:57 UTC (newest)
-- Lead 07:4x: print less per command (I grew 190k in 30 minutes): no see.py over more than 2 steps, no code ranges over 60 lines.
-- ON MAIN: chords, reach, the offset loop rule, s459, the lines hanging on an offset loop, the arc end's reach, s608's box select, LEVELPAR-2, the
-  spline handle rule (68fa4462af).
-- NOT LANDED: 7 commits, worktree skasm-mac, branch agent/skasm-chords, HEAD d8802a3a26 (on 129b1c5189), one per change: handle plumb reach; the replay
-  tool rests 200 ms after a drag's press; fillet leg (uf4 s198); remeasured Length (hooksnap s617); a Point on a circle's centre levels the next one
-  (boxclick s130, my regression of 12-21); a point dragged with the selection keeps its place off the pointer (hooksnap s628, s648); SPLIT-CROSS.
-  GREEN: sketch 66 + 250, scene 594 + 10 (both Macs, all seven), app ui_script 9, clippy sketch / scene / UI.
-- RUNNING: UI tests on ymini2, ~/tmp/skasm/newui.log (the last check). Green: rebase onto origin/main, `git diff --stat origin/main...HEAD`, land.sh in the
-  background (17:00 cut: green by about 13:00). mt.sh <host> <log> <cmds> runs one part on a Mac.
-- SPARK: ~/tmp/skasm/sb.sh builds d8802a3a26 from worktree skasm-uf3 (log sb.log, waits for the slot). Then replay: on spark ~/tmp/skasm/pool.txt lists the
-  takes (add hm1219-sktools2-split--t1 / t2), all/ is empty (06:52 results: all-0652); `touch ready`, start spark-start.sh (setsid nohup). READ: pd.sh <take>.
-- RESULTS of the 06:52 pool (build 6a56f0c5fa): uf4 t1 = t2 209 of 534; hooksnap t1 621, t2 623 of 668; boxclick t1 131 of 283; k1 231 of 231; k3d t2 116 of
-  117; k3 t1 180 of 184. Open steps by cause are in the relay (07:26), psui told which look steps are valid.
-- AFTER THE REPLAY check uf4 s249 (live places an ANGLE dimension on the slanted side and the bottom; ours none), s330, Mirror s428 / s437, pattern s497:
-  probably clicks that miss the lines s198 moved wrongly.
-- SPLIT-CROSS as coded: a line whose middle is in reach, else a curve that isn't a line, else the one drawn last; 7.5 px from one pixel right of the
-  pointer; cut on the nearer of crossing (COINCIDENT) and middle (MIDPOINT). Seeds sktools2-split s130, s137, s144. s151 differs still: live splits an arc at
-  its middle, te150-split-arc didn't: ARC-MID-SPLIT asked.
-- WAKE-JUMP: the lead calls it answered (relay 07:31), but don't code the plain square: live2's square (line 2's start within 58 px in x and y of line 1's first point) fits its 49 cases, not 5 old takes; with the jump within ~50 deg
-  of line 1's direction two of those fit. Still against it: sd385, ev1213-sketch-third-line-3deg-off-second, ev1213-sketch-selected-line-hover-its-end-and-other-line.
-  Asked in the relay; code it when answered (~/tmp/skasm/wj.py lists the old takes; wake-jump.patch is the older idea).
+### STATE 2026-12-22 09:32 UTC (newest)
+- Print less per command: cap every listing with head; no code ranges over 60 lines, see.py 2 steps at most.
+- ON MAIN since 08:5x: the seven commits, last one 4ec269a6c8 (fillet leg, handle reach, remeasured Length, a Point after one on a circle's centre, a point
+  dragged with a selection, SPLIT-CROSS, the replayer's rests). The lead and qa have the sha; they go into the 17:00 cut if last-green has them by 13:00.
+- NOT LANDED: 4 commits, worktree skasm-mac, branch agent/skasm-wakejump, HEAD 0699e1ec88 (on main of 09:27):
+  1. 8e91a65fc3 WAKE-JUMP; 2. 4b6292230f an ANGLE placed inside the closed loop its lines bound is made (uf4 s249; bk471's refusal now only for the
+  distance of two parallel lines); 3. 1cd4588a27 Mirror copies a loop's last side though both its ends are mirrored already (uf4 s437); 4. 0699e1ec88 a
+  patterned slot's copies keep their 4 corners COINCIDENT (uf4 s497; linear pattern only, circular not measured).
+  GREEN before the rebase: sketch 66 + 250, scene 598 + 10, clippy both. UI: all 1352 with commit 1 only; the dim filter (69) with 1-2; the mirror filter
+  (10) with 1-3. RUNNING: UI filters pattern and slot on ymini2 (~/tmp/skasm/patui.log). A background script lands the stack if they pass
+  (~/tmp/skasm/land4.log ends QUEUED or NOT LANDED); the queue runs the full UI tests.
+- SPARK: sb.sh rebuilds the pool's app from 0699e1ec88 (worktree skasm-uf3, log sb.log): main plus these 4, so the counts are main's once they land. The
+  build runs beside the slot's job.
+- POOL: my ticket is parked behind bool's gate and comes back by itself (11:30 at the latest): don't restart it. 13 takes (pool.txt on spark: uf4 t1 / t2,
+  hooksnap t1 / t2, boxclick t1, k1, k3, k3d, sktools2-split t1 / t2, splhandle t1 / t2, extend2 t1); output all/, pool.log ends ALL-DONE; a background wait
+  tells me until about 10:05, start another after that. Next version: 3 tickets of about 30 min each (lead).
+  THEN: post the uf4 score of t1 and t2 with the first step that differs, tell psui which look steps after s248 are valid, read pd.sh <take>.
+- WAKE-JUMP as coded: the sketch's ONLY line; the pointer goes in one jump from its last point to within 58 px (x and y) of its first; the jump runs within
+  60 deg of its direction (48 took it, 72 not); the next line is STARTED where the jump landed. Test: 28 of live2's cases, a level start, an earlier line.
+  hm1218-wake3 g passes (it lands elsewhere before the click). sk537 / sk544 were never against it: 5.63 px/mm, their starts are outside the square.
+  STILL OPEN, listed, not fitted: sd385-glyph-parallel (start 56 px plumb above, live none; live2's replay queued) and ev1213-sketch-selected-line-
+  hover-its-end-and-other-line (55 px plumb above, line 2 aimed 5.3 deg clockwise, live none): both probably differ with the rule on. "Only line" rests on
+  one take (third-line-3deg-off-second): asked live2 for a case with an earlier line (relay 09:07).
+- uf4 WITHOUT the replay: s330 and the rest to s345 only followed s249; s428 was a click 5.2 px off the side s198 moved. No other new cause up to s514 in
+  the 06:52 results. ~/tmp/skasm/newdiff.py <take> <from> <to> lists where a state field starts to differ (not coordinates).
+- Asked of live2 at 09:07: DIM-INSIDE-LOOP (bk471-sketch-extrude s112 made the distance that four takes of the same sketch refused).
+- SPLIT-CROSS: s151 differs still: live splits an arc at its middle, te150-split-arc didn't: ARC-MID-SPLIT asked.
 - LEFT WINDOW (lead's question): "1-2 px wider on the left" is 7.5 px from one pixel right of the pointer, already used for the arc end, the handle and
   Split. It explains none of the steps still open.
-- LEFT in hooksnap once this lands: s628: also the tangent arc keeps its radius and far end in live: one shape only, CHAIN-DRAG asked. hooksnap t1 s528: live ignored a Ctrl+Z.
+- LEFT in hooksnap: s628: also the tangent arc keeps its radius and far end in live: one shape only, CHAIN-DRAG asked. hooksnap t1 s528: live ignored a Ctrl+Z.
 - SPLHANDLE-PLUMB (live/sketch/splhandle-plumb.json, relay 06:28): plumb right 6 yes, 7 no; left 8 yes, 9 no; level 6.5 yes, below 7.5 no, above 8.5 no. The
   spline's own first and middle points snap once woken. The same 1 px shift shows in SPLIT-CROSS and the arc end: maybe general, not proven.
-- Still asked of live2: PTCIRCLE-LEVEL, DRAGCLICK, MIDSPAN, CHAIN-DRAG, ARC-MID-SPLIT, the WAKE-JUMP leftovers.
+- Still asked of live2: PTCIRCLE-LEVEL, DRAGCLICK, MIDSPAN, CHAIN-DRAG, ARC-MID-SPLIT, DIM-INSIDE-LOOP, the WAKE-JUMP leftovers.
 - qa's DRW-INSERTED-VIEW-SELECTION-KIND: EDGE holds (10 takes, 11-14 to 12-09), VIEW only in drw-insert-view-top-1to1 (11-15, the only Top at 1:1); qa asks live2 for a
   retake. Still VIEW = a real rule, code it (drawing_ui_state.rs, commit 4b745c8ad0).
 - Curve reach unexplained, listed: ptcdist 0-circle-4 / -5 (4.5 px, not lit). In tests use live's own pixels (pointer = pixel + (0.5, -0.5)).
