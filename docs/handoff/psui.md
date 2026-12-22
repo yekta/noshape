@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-22 15:28 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-22 15:30 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -37,30 +37,29 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (2026-12-22 15:28 UTC; wins over everything below)
+## NOW (2026-12-22 15:30 UTC; wins over everything below)
 
-**Land:** queued 15:29 as 78c07d96 (watch `git log origin/main`). 16 separate commits: round labels; assembly (placing over a face, Insert's OK, Restore, Shift+N, first limit
+**Land:** queued 15:29 as 78c07d96, 4th in the land queue (watch `git log origin/main`). 16 separate commits: round labels; assembly (placing over a face, Insert's OK, Restore, Shift+N, first limit
 change from zero); Loft / Boundary entries, two features' appearance; UF5 s221 + s209, folder count; drawings' reference rows and closed sheets;
 assembly dialogs' tooltips (`os_ui::param_checkbox`, the value box's in quantity_field.rs); Insert image's library search; the comparer's
 `renamed_feature_owner`; matrix rows; a selected mate connector measured; an empty assembly's Export notice; tests + AGENT_API.
 If it fails: take the failing commit out, land the rest (lead 14:51). Tested: assembly, drawing, app-core, Part Studio libs, model-data,
 ops coverage, assembly_measure and e2e (382) all green.
 
-**Next commits, after that land's precheck is done:**
-- branch `psui-reach` (one commit, on the old base: cherry-pick its tip): a drawing tool reaches 15 px across a sketch line, no tool 12, also inside a region
-  (live2 hm1222-drawreach). Untested: run `a_drawing_tool_reaches_farther_across_a_line_than_no_tool`, the sketch_hover and sketchtools tests on
-  spark; then a matrix row; UF4 s67 / s89 should go dark.
-- branch `psui-tools` (bcaa6a84df): the comparer reads Section view's old Exclude | Include tabs as live has them since 12-12 (25 takes have them:
-  /root/psui-scratch/ot/sectabs.list; the two run so far match with it: no retake).
+**In psui-uf3 on top of the queued commit, not queued:** 09185fa7f3 a drawing tool reaches 15 px across a sketch line, no tool 12, also inside a region
+(live2 hm1222-drawreach). SECOND, after the labels. Its tests: m3.sh on ymini2 (/root/psui-scratch/m3.log: sketch_hover, sketchtools, sketch_ui_tests; it was
+waiting for the slot). Then a matrix row; UF4 s67 / s89 should go dark.
+**Comparer fix** for Section view's old Exclude | Include tabs (25 takes, /root/psui-scratch/ot/sectabs.list): queued alone 15:29 as 9043219c (same change as
+38796897cf in psui-uf3: drops out at the next rebase).
 
 **sp3** (task on this machine): started 15:28 (sp3.log), without psui-reach: tests drawing + app-core + assembly, builds the
 app into spark ~/tmp/psui/uf5app. Don't edit psui-uf3 while it syncs.
 **USER-FLOW-5:** 172/249 on both takes, the same steps, on the app without the commits. The replay on sp3's app is
-in spark's slot queue (uf5c.wait, out ~/tmp/psui/uf5c; uf5n.sh refuses an app from before 15:28; 14th in the queue at 15:27). If the queue is slow:
-vibe2's slot with the green app (/root/green/noshape once the land is green). both scores to the lead. Then what hides behind s221; the hinge's drag end (s178: live 89.722°, ours 89.857°, under a pixel).
+in spark's slot queue (uf5c.wait, out ~/tmp/psui/uf5c; uf5n.sh refuses an app from before 15:28; the lead moved it up to third at 15:3x). If the queue is slow:
+vibe2's slot with the green app (/root/green/noshape once the land is green). Both scores to the lead, what is left sorted by cause again (lead: s224-s307 will look different); the hinge's drag end (s178: live 89.722°, ours 89.857°, under a pixel).
 `uf5all.py <take> <ours.json>` lists what differs (into a file).
 
-**Old tickets:** 147 of 354 run, 109 match (111 with psui-tools). The second ticket waits in spark's queue (oldtix2.wait, about 10th). `ot-pull.sh`
+**Old tickets (can wait, lead: replays of new work first):** 147 of 354 run, 109 match (111 with psui-tools). The second ticket waits in spark's queue (oldtix2.wait, about 10th). `ot-pull.sh`
 refreshes ot/res.tsv, `tixdone.py` ticks. Rerun all that differ on the new app first. By cause (check first whether the take is old):
 - newer build matches: asm418-insert-two-parts, cf137, bo128-pin-sub. Fixed in the land: asm418-insert-part1-twice, -cancel-x, ahc68-bnd-below,
   -loft-below, cv50-bridging, ev1212 rolled-back tooltip, two-rows appearance, second folder, msa436-mate-connector-vertex, exp377-asm-tab.
@@ -73,11 +72,20 @@ refreshes ot/res.tsv, `tixdone.py` ticks. Rerun all that differ on the new app f
 - unread: asm-insert-spline-part-ok, bk471-sketch-extrude s113 (focus in a sketch), bo128-wall-sub (Sketch 11 not shown), dxf485-insert-fix
   (entity order: live's first is a circle, ours an arc).
 
-**Next P2, not started: sketch dimension labels follow the geometry** (live/psui/dimlabel-follow-1222.json). Ours keeps them at fixed plane points
-(`SketchData::dimension_labels`, model-data sketch_feature.rs:34); live keeps a ratio along and mm across: LENGTH and point DISTANCEs from the first
-point (horizontal: only x moves), parallel lines the ratio between them, RADIUS / DIAMETER the angle and distance / radius about the centre. Plan: one
-`follow_labels(before, after)` in model-data, called at `with_sketch` (part_studio/sketch.rs:674) and the ops' sketch commits, for labels the edit
-itself didn't place; it replaces the fillet radius case in `apply_dimension` (sketch_mode.rs ~9445). Also a variable's rebuild: ours to check.
+**DO FIRST, P0 (lead 15:3x), nothing coded: sketch dimension labels follow the geometry.** Ours keeps them at fixed plane points
+(`SketchData::dimension_labels`, model-data sketch_feature.rs:34), so a label stays put when the geometry moves.
+- *Lead: before coding*, check in the recordings which cases move the label along: a drag, a changed value, a variable, undo; and whether one placed
+  by hand keeps its offset. Coordinate with skasm by the relay file (/root/lead-scratch/relay/psui-1222-1441.md): the solver's result is theirs.
+- *Evidence so far* (live/psui/dimlabel-follow-1222.json; labels placed by a click at a chosen place; typed values and drags only, NOT a variable, undo
+  or ANGLE): LENGTH and point DISTANCEs keep the ratio along and the mm across; horizontal DISTANCE: the ratio in x, y from the first point;
+  two parallel lines: the ratio between them, unmoved along them; RADIUS: angle and distance / radius about the centre. No dimension is drawn
+  while geometry is dragged. UF4 s321 is the DIAMETER (labelAngle / labelRatio). Live stores these as parameters, so a variable or undo should follow: confirm.
+- *Plan:* a frame per dimension kind (span / round / between / vertex) and `follow_labels(before, after)` in crates/scene (ops depends on it too;
+  `linear_pair`, `line_of` in sketch_mode.rs ~12520 give the geometry). Hook 1: `with_sketch` (part_studio/sketch.rs:674), which every UI edit passes,
+  drags off the UI thread too: take the frames before `f` (no clone of the sketch, it runs on pointer moves), then move the labels whose
+  constraint is still there and whose stored place `f` didn't change. Hook 2: `commit` in crates/ops/src/ops/sketch.rs:473. Case 3: a rebuild with a
+  changed variable (evaluated geometry against the stored one; `reevaluate_draft_dimensions` covers only the open sketch). It replaces the fillet radius case in
+  `finish_dimension` (sketch_mode.rs ~9441). Skip a degenerate frame (length ~0). Tests per kind, and one that a typed value then undo gives the label back.
 
 **live2** (answers: relay live2-c153-0750.md, last sections): still coming PSUI-BATCH-1450 (tooltip names of the X / Y limits and the cone,
 drw-dimension-text-above-below retake: don't code its s9; 3 stale takes), closedref2, listdrag2 (row 1516), libsearch2, DIA-ARROW-NEAR-RIM (retake),
