@@ -6135,10 +6135,10 @@ impl SketchEditor {
                     if !self.line_drawn {
                         self.edge_held = Some(click.pos);
                     }
-                    // A start on a line wakes it, however the pointer came: the new line goes on square to it (the
+                    // A start on a line or its midpoint wakes it, however the pointer came: the new line goes on square to it (the
                     // snaps matrix's line/from-a-line/perpendicular; live2 55afb12348 "on the line").
                     let on = click.inference.as_ref().and_then(|i| i.constraints.iter().find_map(|c| match *c {
-                        AutoConstraint::OnCurve(e) if matches!(sk.curve(e), Some(Curve2::Line { .. })) => Some(e),
+                        AutoConstraint::OnCurve(e) | AutoConstraint::MidpointOf(e) if matches!(sk.curve(e), Some(Curve2::Line { .. })) => Some(e),
                         _ => None,
                     }));
                     if let Some(e) = on {
