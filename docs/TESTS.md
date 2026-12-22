@@ -115,7 +115,8 @@ Every test that isn't `#[ignore]`d. A T1 test must be:
 - **deterministic and platform-independent:** geometry compared within live's tolerance band (`[min, max]` from live's
   mass properties), never against OCCT's or Parasolid's last digits;
 - **isolated:** no dependence on thread or test order; files only through `scratch()`-style unique names; the GPU only
-  under `gpu_lock()`;
+  under `gpu_lock()`; a test that needs a device makes it through `noshape_render::gpu_or_skip`: without one it skips, and with
+  `NOSHAPE_REQUIRE_GPU=1` (set on Linux by T1, the land check and CI, where lavapipe is the least there is) it fails;
 - **fast:** a test over ~5 s on this machine belongs in T2 unless it guards a P0/P1 path nothing faster covers;
 - **free of known-difference lists** (KNOWN in the oracles): progress must never turn T1 red;
 - **free of silent waits:** a loop waiting for a state ends in a failure where it waited, never by quietly giving up
