@@ -307,6 +307,36 @@ impl<'a> SheetPick<'a> {
         b.picks.iter().enumerate().filter(|(_, t)| matches!(t, PickTarget::Edge { view: v, edge } if *v == view && round(*v, *edge))).map(|(i, _)| i as u32).collect()
     }
 
+    /// The dimension a right press takes over the view's edges under it: the nearest with a line within the pickbox, its
+    /// extension lines counted from the points it measures, over the gap (live2 drawing/extoveredge.json: on the corner
+    /// itself, to 6 px past it, not 7).
+    pub fn menu_dimension(&self) -> Option<u32> {
+        /// mm on the sheet: longer than the gap (1/16 in) an extension line leaves at its point.
+        const GAP: f64 = 2.5;
+        let b = self.built?;
+        let mut best: Option<(u32, f64)> = None;
+        for a in self.current_sheet().annotations.iter() {
+            let dimension = matches!(a.kind, AnnotationKind::OrdinateDimension { .. } | AnnotationKind::OrdinateGroup { .. } | AnnotationKind::RadialDimension { .. } | AnnotationKind::AngularDimension { .. });
+            if !dimension && self.dimension_frame(a).is_none() {
+                continue;
+            }
+            let Some(pick) = b.picks.iter().position(|t| matches!(t, PickTarget::Annotation(id) if *id == a.id)) else { continue };
+            let lines: Vec<_> = b.geometry.lines.iter().filter(|l| l.pick as usize == pick).collect();
+            let mut near = b.nearest_where(self.cursor, &|t| matches!(t, PickTarget::Annotation(id) if *id == a.id)).map_or(f64::INFINITY, |(_, d)| d);
+            let points = self.resolved_annotation(a.id).map(|a| self.attach_points(&a)).unwrap_or_default();
+            for (_, p) in points {
+                let start = lines.iter().flat_map(|l| &l.points).copied().min_by(|q, r| len(sub(*q, p)).total_cmp(&len(sub(*r, p))));
+                if let Some(q) = start.filter(|q| len(sub(*q, p)) <= GAP) {
+                    near = near.min(views::dist_to_segment(self.cursor, p, q));
+                }
+            }
+            if best.is_none_or(|(_, d)| near < d) {
+                best = Some((pick as u32, near));
+            }
+        }
+        best.filter(|(_, d)| *d < self.tol_mm(PICKBOX_PX)).map(|(k, _)| k)
+    }
+
     /// The view a Select press at `at` drags when it lands on a hole circle that lights its centre mark (live2
     /// drw-centermark t5: the circle is the view's geometry).
     pub fn hole_press_view(&self, at: [f64; 2]) -> Option<ViewId> {

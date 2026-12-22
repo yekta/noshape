@@ -80,7 +80,7 @@ no live table saved, so for those only the first check holds.
   These recorders didn't read a drawing's menus: live's list is null with the menu open, at the right-click too, and that step matches. Since 559950fb2b (12-14) run.py's `submenu_as_read`
   gives a take from before 11-29 our submenu as the list, and that is compared with null. Nine of them matched on 12-08, -align-vertically had not run.
   psui 12-22: on main (85500136fe); the ten match on the recordings of 44fd6cfae1.
-- [ ] P2 **DRW-ORDINATE-MENU-ON-VIEW (psui)** side not settled, probably OURS (drw-ordinate-reset-menu s7, take of 12-10, first counted now): a right-click in the Top view at [40, 0, 10] (px 828, 384)
+- [ ] P2 **DRW-ORDINATE-MENU-ON-VIEW (psui)** OURS, fixed 12-22 (live2 extoveredge: the reach is counted from the measured corner, over the gap), the replay to come (drw-ordinate-reset-menu s7, take of 12-10, first counted now): a right-click in the Top view at [40, 0, 10] (px 828, 384)
   opens the ordinate dimension's menu in live (Add to ordinate dimension group, Reset ordinate, …); ours opens the view's and selects the view.
   psui 12-22: looks like OURS; both have the same ordinate dimension at s6, and at that corner live's right-click takes the dimension, ours the view. Cause not found yet.
 - [ ] P2 **DRW-CHOOSER-SORT-ESCAPE (psui)** OURS (drw-chooser-sort, psui's replay on spark 12-22: 11 of 21 states, first difference s6): the Insert view chooser's Sort menu doesn't highlight the order in

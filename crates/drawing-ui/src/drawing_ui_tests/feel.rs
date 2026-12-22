@@ -5292,3 +5292,53 @@ fn a_view_under_a_closed_sheet_is_selected_by_a_click(cx: &mut TestAppContext) {
     draw(cx, window);
     assert_eq!(looks(cx), (false, false, false, true));
 }
+
+/// Live2 drawing/extoveredge: an ordinate's line starts a gap below the corner it measures, where two edges of the view
+/// end. A right click takes the ordinate on the corner, to 6 px above it and along the line, the view from 7 px above.
+#[gpui::test]
+fn a_right_click_near_an_ordinates_corner_takes_the_ordinate_over_the_views_edges(cx: &mut TestAppContext) {
+    SUGGESTED.set(true);
+    SETUP.set(Some(|ctx, dw| {
+        let (a, b) = low_corners(&call(ctx, "drawing_get", json!({ "drawing": dw })));
+        call(ctx, "drawing_ordinate", json!({ "drawing": dw, "origin": a, "side": [a[0], a[1] - 10.0], "points": [b] }));
+    }));
+    let (window, editor) = drawing(cx, "feel-ordinate-corner");
+    real_sheet(cx, window, &editor);
+    let (corner, px) = cx.update(|cx| {
+        let e = editor.read(cx);
+        let a = e.current_sheet().annotations.iter().find(|a| matches!(a.kind, noshape_model::drawing::AnnotationKind::OrdinateGroup { .. })).expect("the ordinates").id;
+        let a = e.pk().resolved_annotation(a).expect("resolved");
+        let far = e.pk().attach_points(&a).into_iter().map(|(_, p)| p).max_by(|p, q| p[0].total_cmp(&q[0])).expect("the corner");
+        (far, e.tol_mm(1.0))
+    });
+    let mut wrong = Vec::new();
+    // Each press above or left of the one before: its menu opens down and right.
+    for (dx, up, ordinate) in [(0.0, -10.0, true), (0.0, -3.0, true), (0.0, 0.0, true), (0.0, 1.0, true), (0.0, 3.0, true), (0.0, 6.0, true), (0.0, 7.5, false), (0.0, 12.0, false), (-5.0, 0.0, true), (-12.0, 0.0, false)] {
+        cx.update(|cx| editor.update(cx, |e, cx| { e.selection.clear(); cx.notify(); }));
+        let p = at_window(cx, &editor, [corner[0] + dx * px, corner[1] + up * px]);
+        let mut v = VisualTestContext::from_window(window, cx);
+        v.simulate_mouse_move(p, None, Modifiers::default());
+        v.simulate_mouse_down(p, MouseButton::Right, Modifiers::default());
+        v.simulate_mouse_up(p, MouseButton::Right, Modifiers::default());
+        draw(cx, window);
+        let sel = cx.update(|cx| editor.read(cx).selection.clone());
+        if matches!(sel[..], [Sel::Annotation(_)]) != ordinate {
+            wrong.push((dx, up, sel));
+        }
+        cx.update(|cx| editor.update(cx, |e, cx| e.cancel(cx)));
+        draw(cx, window);
+    }
+    assert!(wrong.is_empty(), "{wrong:?}");
+}
+
+/// The bottom corners, left and right, of the first view with a level bottom edge.
+fn low_corners(drawing: &Value) -> ([f64; 2], [f64; 2]) {
+    let num = |v: &Value| v.as_f64().unwrap_or(0.0);
+    let corners = |v: &Value| {
+        let edges = v["edges"].as_array().cloned().unwrap_or_default();
+        let ends: Vec<[f64; 2]> = edges.iter().filter(|e| e["type"] == "line").flat_map(|e| ["a", "b"].map(|k| [num(&e[k][0]), num(&e[k][1])])).collect();
+        let far = |s: f64| ends.iter().copied().max_by(|p, q| (s * p[0] - p[1]).total_cmp(&(s * q[0] - q[1])));
+        far(-1.0).zip(far(1.0)).filter(|(a, b)| (a[1] - b[1]).abs() < 0.01 && b[0] - a[0] > 10.0)
+    };
+    drawing["views"].as_array().into_iter().flatten().find_map(corners).expect("a view with a level bottom edge")
+}

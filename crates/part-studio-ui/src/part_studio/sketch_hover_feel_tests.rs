@@ -255,6 +255,38 @@ fn a_fillets_enter_lights_nothing_until_the_pointer_moves(cx: &mut TestAppContex
     assert!(lit(cx), "a move lights the corner's point again");
 }
 
+/// Live2 hm1219-sktools-fillet, both takes: with Sketch fillet on, a rectangle's corner approached from NE, SW and E
+/// lights at these px from it, not a step farther out.
+#[gpui::test]
+fn a_fillets_corner_lights_from_lives_reach(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view) = sketch_with(cx, "fillet-corner-reach", Tool::Line);
+    for at in [(400., 300.), (500., 300.), (500., 400.)] {
+        click(cx, window, &view, at);
+    }
+    keys(cx, window, &["escape", "escape"]);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Fillet, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let ends: Vec<DVec2> = lines_on_screen(cx, &view).iter().flat_map(|(_, a, b)| [*a, *b]).collect();
+    let corner = ends.iter().copied().min_by(|p, q| p.distance(DVec2::new(500., 300.)).total_cmp(&q.distance(DVec2::new(500., 300.)))).unwrap();
+    let pointer = Pointer::new(cx, window, &view);
+    let mut wrong = Vec::new();
+    for (dx, dy, want) in [(7.9, -6.9, false), (6.9, -5.9, true), (-7.1, 8.1, false), (-6.1, 7.1, true), (8.0, 1.1, false), (7.0, 1.1, true)] {
+        pointer.move_to(cx, &view, corner + DVec2::new(60., -60.));
+        pointer.move_to(cx, &view, corner + DVec2::new(dx, dy));
+        let got = hovered(cx, &view);
+        let point = cx.update(|cx| {
+            let data = view.read(cx).sketch_data(cx).unwrap();
+            matches!(&got, Some(Reference::SketchEntity { entity, .. }) if data.sketch.point(noshape_sketch::EntityId(*entity)).is_some())
+        });
+        if point != want {
+            wrong.push(format!("({dx}, {dy}) px: {got:?}"));
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
 /// Live2 hm1219-sktools* and hm1221-userflow4 s470-s478: a tool's click that changes the sketch leaves nothing lit under
 /// the still pointer, nor does the Escape after it; a move lights what is there.
 #[gpui::test]
