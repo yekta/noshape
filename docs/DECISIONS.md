@@ -585,7 +585,7 @@ before it counts.
 - cli-fillet2-segv's fuse (1.2 -> 1.6 s, declined on purpose, live errors there) is closed as it is, as long as it is under 20 % or 0.1 s slower than the last release in qa's cut comparison.
 - corpus cases whose origin isn't traced count as private: vibe2 and the local machine only, never spark or a Mac.
 
-## 2026-12-22 23:46, the Boundary surface builder needs no bool gate (lead)
+## 2026-12-22 23:44, the Boundary surface builder needs no bool gate (lead)
 A change confined to the held Boundary surface's builder (op_coons_held, called only by the Boundary surface feature) lands like
 the fillet builders (096f115deb): kernel and model tests, full parity, g++-13, and shapes.py over all documents with each difference
 explained. If it touches a helper that anything else calls, it goes through bool's gate.
