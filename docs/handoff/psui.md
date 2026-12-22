@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-22 23:32 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-22 23:45 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -37,23 +37,27 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (2026-12-22 23:32 UTC)
+## NOW (2026-12-22 23:45 UTC)
 
 **In order:**
 1. Done: the six fixes are on main (bf927a2a5e, 23:30); their matrix rows and ticket notes landed with this handoff.
-2. **Second batch: rebased onto bf927a2a5e, on psui-next in psui-uf3 (HEAD 51a9974a07, four commits), NOT queued yet:** dd0b9b110a (an arc's glyph
+2. **Second batch: rebased onto bf927a2a5e, on psui-next in psui-uf3 (HEAD 45e51d59de, four commits), NOT queued yet:** dd0b9b110a (an arc's glyph
    row by the pointer's last move; a row was placed one pointer move late on quick moves, fixed too), 533ed08092 (tests: a box counts hidden edges; a
    sketch line ending on an edge lights over it for a profile), 3958c7c8b1 (the pointer on a corner a drawing's dimension measures takes the dimension),
-   51a9974a07 (REFERENCE-MANAGER-TABS: crates/app/src/ref_manager.rs, app-core reference_panel.rs, ops links / linked_documents / library_documents,
+   45e51d59de (REFERENCE-MANAGER-TABS: crates/app/src/ref_manager.rs, app-core reference_panel.rs, ops links / linked_documents / library_documents,
    document_update_references takes `documents` with a version each; an Assembly tab's icon opens the Assembly's own manager).
-   The suites of 22:58 died in the 23:06 session restart (their logs just stop: check a log's time before calling a run alive). Running again since 23:31 on the rebased
-   code: /root/psui-scratch/b2-spark.sh (AGENT_API.md brought back from spark: commit it; app, Assembly, Part Studio; t1.log) and b2-mac.sh (ops e2e on ymini2; ops1.log).
-   When both are green: `touch -c`, land-eh2.sh in the background. Then its tickets (BOX-WINDOW-HIDDEN-EDGES, REFERENCE-MANAGER-TABS, DRW-EXT-OVER-EDGE /
+   Tests on the rebased code: ops e2e on ymini2 green (382 passed, 0 failed, 23:42); coverage 12 passed, AGENT_API.md committed. Still running on spark:
+   /root/psui-scratch/b2-spark.sh (ops workspace_update, app + Assembly, Part Studio --lib; t1.log). A session restart kills it: check t1.log's time before
+   calling it alive, and start the script again if it stopped (the 22:58 runs died that way at 23:06).
+   When t1.log is green: `touch -c`, land-eh2.sh in the background. Then its tickets (BOX-WINDOW-HIDDEN-EDGES, REFERENCE-MANAGER-TABS, DRW-EXT-OVER-EDGE /
    DRW-ORDINATE-MENU-ON-VIEW, GLYPH-ROW-LINE; notes in tickets-todo.txt) and the arc's matrix row made final.
    Waiting on live2 (REQUESTS 12-22): FILLED-FIELD-ROW (TAG-SKETCH-FIELD-ROW: no change before it). THIN-FACE-PICK is answered: no rule, no change (P3).
 3. **Waiting in spark's slot:** drw5 (35 drawing takes; ~/tmp/psui/drw5.out ends DRW5-DONE) and oldtix-r (hole452-chain-metric, mp413-override-mass, vp136-scale-ratio; results in oldtix-r/). Read by counts, tick or fix.
    drw4 is done (19:42, read); its second ticket in the slot ends at once. Old takes: 184 of 244 match, the other 60 classified in /root/psui-scratch/ot/classified.md.
-4. Then: a held sketch line over a part's edge (live: the held line wins within 4 px, live/psui/heldline-1222.json) checked against ours; EV1212-FOLDER-ROLLBACK's 4 takes rechecked; the Later list.
+   **b2tk** (queued 23:4x, detached): 13 takes the two batches touch, on ~/tmp/psui/b2app (built from 51a9974a07, the same code): EV1212-FOLDER-ROLLBACK's 4, ec116-reedit-swap,
+   dp120-reedit-add, cv50-bridging-spline-to-corner, msa436 x2, cl218-suppress-frame, frame-feature-menu-update-linked, ver-linked-selective-update, bo539-keep-tools-reedit.
+   Results in ~/tmp/psui/b2tk/*.txt, end line B2TK-DONE in b2tk.wait. Tick TICKETS 647 and the rows' tickets by them.
+4. Then the Later list. (The held sketch line over an edge is covered by the second batch's test, 6 of live's 7 spots.)
 
 **Open questions**
 - Lead: SUBASSEMBLY-MOVE-UNDO. Live has no undo for Move to new subassembly (behaviours.md 24166: Undo off, Ctrl+Z does nothing); ours has. Proposed: keep ours, record it as accepted.
@@ -70,5 +74,5 @@ just after a click, drw-hole-table s5-s6. The slider pin on a fillet (ASM-SLIDER
 
 **Later:** matrix row 1170 (hm1222-normband, nb.wait), 721 (asked); DRW-REFCARD, parx 3-app repro, escdist-t2 s23, hm1218-qprobe, tdel-dt-n1, nout, rr12 rev591 s77, hovcomb-ps s262,
 drw-chooser-config-caret, DRW-INSERT-VIEW-DOC-PICKER (P2), BOUNDARY-SURFACE-PROFILES, QUERY-FIELD-CHIPS-KIND.
-When all is landed: delete worktree psui-spark, branches psui-reach, psui-tools, psui-tools-land, psui-next, psui-next2, psui-next3, psui-next-backup; on spark ~/tmp/psui/{uf4app,uf5app,uf5root,lblapp,lblapp2} by exact name.
+When all is landed: delete worktree psui-spark, branches psui-reach, psui-tools, psui-tools-land, psui-next, psui-next2, psui-next3, psui-next-backup; on spark ~/tmp/psui/{uf4app,uf5app,uf5root,lblapp,lblapp2,b2app} by exact name.
 The warm copy on vibe2 (~/agents/psui-uf3) was deleted 12-22 (disk at 85 %); land.sh's precheck makes it anew (~6 GB, the first one slower). ymini2's ~/noshape-host/agents/psui-uf3 (25 GB) may go once the batches are landed.
