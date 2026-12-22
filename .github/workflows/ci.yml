@@ -14,6 +14,10 @@ on:
     - cron: '0 2 * * 0'    # Sundays 02:00 UTC: T2 on main
   workflow_dispatch:
     inputs:
+      commit:
+        description: 'Full sha of the commit to test (empty: the ref the run starts on)'
+        type: string
+        default: ''
       tier:
         description: 'Tests to run: t1 (core, default) or t2 (deep)'
         type: choice
@@ -25,7 +29,7 @@ on:
         default: false
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ inputs.commit || github.ref }}
   cancel-in-progress: false
 
 env:
@@ -46,8 +50,9 @@ jobs:
           bad=$(git log --format='%H %B' | grep -iE 'co-authored-by:.*(claude|anthropic)|generated with \[?claude code' || true)
           if [ -n "$bad" ]; then echo "$bad"; echo "::error::AI attribution lines in commit messages"; exit 1; fi
 
-  # A scheduled run tests last-green as it was when the run started: each OS's jobs check out this one commit, never
-  # the tag itself, which the watcher may move mid-run (12-21: Linux and macOS tested different commits).
+  # A scheduled run tests last-green as it was when the run started, one started by hand its `commit` or the commit its
+  # ref had then: each OS's jobs check out this one commit, never the tag itself, which the watcher may move mid-run
+  # (12-21: Linux and macOS tested different commits; 12-22: a checkout of the moved tag failed).
   resolve:
     name: Commit to test
     runs-on: ubuntu-24.04
@@ -58,13 +63,19 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SCHEDULED_T1: ${{ github.event.schedule == '17 */3 * * *' }}
+          BY_HAND: ${{ github.event_name == 'workflow_dispatch' }}
+          COMMIT: ${{ inputs.commit }}
         run: |
           sha=""
+          if [ "$BY_HAND" = true ]; then
+            sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/${COMMIT:-$GITHUB_SHA}" --jq .sha)
+            [ -n "$sha" ] || { echo "::error::no such commit: ${COMMIT:-$GITHUB_SHA}"; exit 1; }
+          fi
           if [ "$SCHEDULED_T1" = true ]; then
             sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/last-green" --jq .sha)
             [ -n "$sha" ] || { echo "::error::last-green did not resolve"; exit 1; }
           fi
-          if [ -n "$sha" ]; then echo "Testing last-green: $sha"; else echo "Testing this run's own commit"; fi
+          if [ -n "$sha" ]; then echo "Testing $sha"; else echo "Testing this run's own commit"; fi
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
 
   # Each OS's chain (ci-os.yml). Scheduled T1 runs test the current last-green (the watcher's newest green main commit).
