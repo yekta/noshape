@@ -136,15 +136,18 @@ pub fn set_var_col_width(col: usize, w: f32) {
     VAR_COLS.with(|c| c.set(ws));
 }
 
-/// Onshape's simple tooltip: blue-gray `#d0dbe5`, 12 px / 500, square corners (§4.7).
-/// Width in pixels of `text` in the window's font at `size` px (layout
+/// Width in pixels of `text`, its widest line's, in the window's font at `size` px (layout
 /// decisions Onshape's browser makes by measuring, such as wrapping).
 pub fn text_width(window: &Window, text: &str, size: f32) -> f32 {
     let style = window.text_style();
-    let run = TextRun { len: text.len(), font: style.font(), color: style.color, background_color: None, underline: None, strikethrough: None };
-    f32::from(window.text_system().shape_line(SharedString::from(text.to_string()), px(size), &[run], None).width)
+    let width = |line: &str| {
+        let run = TextRun { len: line.len(), font: style.font(), color: style.color, background_color: None, underline: None, strikethrough: None };
+        f32::from(window.text_system().shape_line(SharedString::from(line.to_string()), px(size), &[run], None).width)
+    };
+    text.lines().map(width).fold(0., f32::max)
 }
 
+/// Onshape's simple tooltip: blue-gray `#d0dbe5`, 12 px / 500, square corners (§4.7).
 pub fn tooltip(text: impl Into<SharedString>) -> impl Fn(&mut Window, &mut App) -> AnyView + 'static {
     let text: SharedString = text.into();
     move |window, cx| {

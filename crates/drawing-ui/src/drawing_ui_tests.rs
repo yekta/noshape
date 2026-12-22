@@ -2543,6 +2543,50 @@ fn custom_table_add_takes_a_configured_studios_configuration(cx: &mut TestAppCon
     assert_eq!(config, Some((Some(studio), Some(large))), "the studio at Size Large");
 }
 
+/// Live drw-sheet-ref-change-config s2: hovered, a reference's row has a card beside it, level with its top: its name and
+/// badge, then its configuration's lines; it stays while the row's menu is open (qa DRW-CONFIG-REFERENCE-TOOLTIP-NEWLINE:
+/// the hover panicked).
+#[gpui::test]
+fn a_configured_references_hover_shows_its_card(cx: &mut TestAppContext) {
+    SUGGESTED.set(true);
+    SETUP.set(Some(|ctx, _| {
+        call(ctx, "config_add_input", json!({ "tab": "Part Studio 1", "kind": "list", "name": "Size" }));
+        call(ctx, "config_add_option", json!({ "tab": "Part Studio 1", "input": "Size", "name": "Large" }));
+    }));
+    let (window, editor) = drawing(cx, "ref-card");
+    real_sheet(cx, window, &editor);
+    cx.update(|cx| editor.update(cx, |e, cx| e.toggle_sheets_panel(cx)));
+    draw(cx, window);
+    draw(cx, window);
+    let bounds = |cx: &mut TestAppContext, id: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id);
+    let row = bounds(cx, "sheets-hover:dr-sheet-ref-0-0").expect("the reference's row");
+    assert!(bounds(cx, "ref-card").is_none(), "no card before the hover");
+    let hover = |cx: &mut TestAppContext, p: Point<gpui_kit::Pixels>| {
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(p, None, Modifiers::default());
+        for _ in 0..20 {
+            cx.executor().advance_clock(std::time::Duration::from_millis(50));
+            draw(cx, window);
+        }
+    };
+    hover(cx, row.center());
+    let card = bounds(cx, "ref-card").expect("the card");
+    assert_eq!((card.top(), card.size.height), (row.top(), px(56.)), "level with the row, its head 25 px and one line 31 px");
+    assert_eq!(card.left(), row.right(), "beside the row");
+    let label = bounds(cx, "ref-card-value-0").expect("the Size line");
+    assert!(label.top() >= card.top() + px(25.) && label.bottom() <= card.bottom(), "{label:?} in {card:?}");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_down(row.center(), gpui_kit::MouseButton::Right, Modifiers::default());
+    draw(cx, window);
+    assert!(bounds(cx, "ref-card").is_some(), "kept beside the open menu");
+}
+
+/// A tooltip's text with line breaks measures as its widest line (a one-line measure panicked on them).
+#[gpui::test]
+fn a_text_of_several_lines_is_as_wide_as_its_widest(cx: &mut TestAppContext) {
+    let (window, _) = drawing(cx, "lines-width");
+    let w = |cx: &mut TestAppContext, t: &str| cx.update_window(window, |_, w, _| crate::ui::text_width(w, t, 12.)).unwrap();
+    assert_eq!(w(cx, "Part 1\nSize  Extra large\n"), w(cx, "Size  Extra large"));
+}
+
 /// Live cfgtbl-1121: a configured studio's custom table has Change configuration... between Split custom table below
 /// and Copy; its panel opens on the table's value, and Reset to default + ✓ stores the default's value (kept when the
 /// default changes later, (c)).

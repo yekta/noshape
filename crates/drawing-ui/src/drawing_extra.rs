@@ -10,7 +10,7 @@ use crate::drawing_scene::Overlay;
 use crate::drawing_view::*;
 use crate::theme::p;
 use gpui_kit::component::input::{Input, InputEvent, InputState, Textarea};
-use gpui_kit::component::{Sizable as _, h_flex};
+use gpui_kit::component::{Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use noshape_model::document::TabContent;
@@ -107,6 +107,36 @@ fn sheets_row(id: impl Into<SharedString>, fill: SheetsFill) -> Stateful<Div> {
         .text_color(p().text)
         .when_some(base, |d, (color, mark)| d.child(div().absolute().left(px(left)).right(px(1.)).top_0().bottom_0().bg(color).debug_selector(|| mark)))
         .child(div().absolute().left(px(hover_left)).right(px(1.)).top_0().h(px(hover_h)).group_hover("sheets-row", |d| d.bg(hover)).debug_selector(|| hover_mark))
+}
+
+/// The card beside a hovered reference row of the Sheets panel (live drw-sheet-ref-change-config s2): its name, badge and
+/// version, then a line per configuration input.
+fn reference_card(name: &str, version: Option<&str>, in_progress: bool, config: &[(String, String)], cx: &App) -> Div {
+    let head = h_flex()
+        .h(px(25.))
+        .pl(px(4.))
+        .pr(px(11.))
+        .pb(px(2.))
+        .gap(px(6.))
+        .bg(rgb(0xcfdbe5))
+        .child(div().font_weight(FontWeight::SEMIBOLD).text_color(rgb(0x333333)).child(crate::ui::user_text(name.to_string())))
+        .when(in_progress, |d| d.child(h_flex().h(px(17.)).px(px(3.)).rounded(px(3.)).bg(rgb(0x90cef1)).text_color(rgb(0x000000)).child("In progress")))
+        .when_some(version, |d, v| {
+            d.child(h_flex().gap(px(3.)).text_color(rgb(0x333333)).child(crate::assets::icon("version", 12., cx)).child(crate::ui::user_text(v.to_string())))
+        });
+    let labels = v_flex().children(config.iter().map(|(k, _)| h_flex().h(px(26.)).child(crate::ui::user_text(k.clone()))));
+    let values = v_flex().flex_1().min_w(px(62.)).children(config.iter().enumerate().map(|(i, (_, v))| {
+        h_flex().h(px(26.)).border_b_1().border_color(rgb(0xcccccc)).debug_selector(move || format!("ref-card-value-{i}")).child(crate::ui::user_text(v.clone()))
+    }));
+    v_flex()
+        .debug_selector(|| "ref-card".into())
+        .whitespace_nowrap()
+        .text_size(px(12.))
+        .text_color(rgb(0x666666))
+        .bg(rgb(0xffffff))
+        .shadow(crate::drawing_chrome::dialog_shadow())
+        .child(head)
+        .when(!config.is_empty(), |d| d.child(h_flex().items_start().pl(px(4.)).pr(px(14.)).pt(px(1.)).pb(px(4.)).gap(px(11.)).child(labels).child(values)))
 }
 
 /// The row a Sheets panel "Rename" popup (Shift+N, live K20) renames.
@@ -785,21 +815,18 @@ impl DrawingEditor {
                 let (label, newer) = this.ext_info_of(p).unwrap_or_else(|| (p.name.clone(), false));
                 (label, newer && !p.locked)
             });
-            // Live (live2 drw-sheet-ref-switch): hovered, a popup of its name and version ("Part 1 In progress").
-            let mut tip = match &other {
-                Some((label, _)) => format!("{name} · In progress · ⧫ {label}"),
-                None => format!("{name}  {}", version.as_deref().unwrap_or("In progress")),
-            };
-            for (k, v) in config {
-                tip.push_str(&format!("\n{k}  {v}"));
-            }
+            // (Kept while the row's menu is open: live drw-sheet-ref-switch s2.)
+            let card = (this.sheets_ref_hover.as_deref() == Some(key.as_str())).then(|| {
+                let version = other.as_ref().map(|(label, _)| label.clone()).or_else(|| version.clone());
+                reference_card(&name, version.as_deref(), other.is_some() || version.is_none(), config, cx)
+            });
             let hover_key = key.clone();
             let mark_key = key.clone();
             sheets_row(key, SheetsFill { level, selected: false, tinted, whole_hover: true })
                 .when(tinted, |d| d.child(div().absolute().left(px(2. + 20. * level as f32)).right(px(1.)).bottom_0().h(px(1.)).bg(rgb(0xd5dfe7))))
                 .map(|d| crate::ui_script::mark(d, || format!("sheet_ref:{mark}")))
                 .cursor_pointer()
-                .tooltip(crate::ui::tooltip(tip))
+                .when_some(card, |d, card| d.child(div().absolute().right(px(1.)).top_0().w(px(0.)).child(deferred(anchored().child(card)).with_priority(1))))
                 .on_hover(cx.listener(move |this, on: &bool, window, cx| {
                     let k = Some(hover_key.clone());
                     // Its menu closed with Esc, the pointer where the right-click was: still hovered (live
