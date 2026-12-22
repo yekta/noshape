@@ -2,41 +2,36 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-22 17:35 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-22 19:31 UTC.
 
-## RESUME HERE (12-22 17:35 UTC)
-1. GATE of core's S4 stage 2, 78644fc6b2 (parked/core-folds) against 5e8132e998, by hosts; scripts and logs in /root/bool-scratch/cf. No verdict yet.
-   - Unit bool-cf-a (a.sh, a.out; worktree bool-handoff detached at 78644fc6b2: DON'T MOVE IT while the unit runs, the crate tests sync from it): the
-     Boolean replays on spark (four tickets waiting since 17:29, sp-*.log), the model suite and saved documents on ymini2 (mac-run.log, ends
-     with a VERDICT; it has no replays there, so "no replay results" is expected), then the kernel, brep, model-core and model tests there
-     (mac-tests.log). It ends with "== CF-A DONE" and spark's verdict (sp-verdict.log; it has no suite there, by design).
-   - Unit bool-cf-b2 (b.sh, b.out; worktree bool-twot, moved between base and new): both kernels on vibe2, then the 211 Shell cases both sides, all
-     fields but time (base.txt / new.txt, shccmp.py). The first build there was killed at load 95 with 5 GB free: b.sh waits for 10 GB and retries.
-   - Unit bool-cf-speed: the k25 / cf-spur-gear timings on spark (sp-speed.log). a.sh was already running when they were added: run the verdict once more
-     with `--speed x x` (last lines of a.sh). STILL MISSING: the timed Shells (gate-host.py shellspeed, needs both CLIs; docs only on vibe2 / spark).
-   - Expected: c2-impeller-loft's #47 151 -> 149 faces (core). Verdict to core AND the lead.
-2. bool-accept's second gate, 2fd83a38e6 (parked/bool-accept2, worktree bool-twot-gate, base 32bf6bb73): unit bool-gate-accept2, gate-accept2.out; built
-   16:48, its replays wait for vibe2's slot, no verdict. The first gate's Shell run that stopped after 60 of 211: not proven; 7 later whole runs were complete
-   (3 of them the failed version); likely vibe2's earlyoom (it also ended this gate's rustc at 16:01), whose log needs an admin
-   (`journalctl -u earlyoom`, 12-22 before 13:43). The gate now prints an early end.
-   On PASS + rc 0: rebase, stat, touch -c, land.sh as a unit; BEFORE removing bool-twot-gate the check's time cost (release; sum over the
-   corpus, worst user document): /root/bool-scratch/acc-time/patch.py <worktree>, docs.py <cli> <out> <doc>...; neither run yet. Then remove
-   bool-twot-gate(-gate), bool-gate-base, their copies on vibe2 / the Mac, parked/bool-accept and bool-accept2, vibe2 ~/tmp/bool/{acc*,all-old,all-new}.
-3. SHELL S1: gate PASS 16:07 (189 saved documents unchanged), 11eb195a9a (branch bool-shell1) in the land queue since 16:17, not on main at 17:20. When
-   on main: tick SHELL-FILLET-LOST (P1), clean up: parked/bool-shell1 (keep until S2 is done), branches bool-shell1-gate, bool-knurl-gate, spark
-   ~/agents/bool-gate/{side-knurl,side-shell1} and their runs, vibe2 ~/tmp/bool/{shc-kn,shc-ks} (b.sh reads shc-kn/run.sh: after it),
-   ymini / ymini2 ~/noshape-host/bool-keep/{kb,pl,out/kn}, /root/tmp/bool/{kb,pl}. After it, own land: FACES at 1.4 mm 51 / 39 for live's 41 / 33.
-4. SHELL S2, wip parked/bool-shell2 (8b9bf2ad52 = /root/bool-scratch/ss.cpp = s2/ss-1910.cpp; debug prints in). 2.5 mm BUILDS on the import without fillet:
-   valid, 5838.356 mm3 (the pocket alone, 380.641). 1.4 still builds (its value and the 20 S1 cases NOT rechecked since: s1go.sh, foldall.out).
-   - New: a sheet is split flat, in its parameters (`pieces_of`): by a fold its lines touch in space and OCCT's splitter mixes them up. Folds over part of
-     a face (`islands_of`, 1.6-2.0), closed faces opened on one line (`open_at`, `opened_on`), an opened face in two halves.
-   - 1.6, 1.8, 2.0, 2.2: every sheet is made; the general fuse of all of them then loses or garbles pieces of the hose's sheet (sheet 1 or 2; areas off,
-     even negative). `matters` accepts a loss that isn't on a cavity's side. 2.3 failed on ONE lost point in the hose, which the pocket doesn't need:
-     ask only about what the opening reaches. 2.4, 2.6, 3.0 not run since. Next: fuse the hose's own sheets first, then the rest.
-   - SEALED HOLLOWS: live at 2.5 (no fillet) takes out 387.839 = our pocket 380.641 + ONE sealed cell of 7.197 (x 36.75..37.2, z 3.5..6.6); it leaves out
-     a like one of 24.387 (x 22.9..23.6) and all in the hose. No simple rule gives that. The code now takes the pocket alone where faces
-     fold (7.2 mm3 from live). DECISION ASKED (lead). True hollow, all sealed ones too: 509 +-1 % (s2/true.py; the other thicknesses in s2/NOTES.md).
-   - HOW: `bash /root/bool-scratch/s2/go2.sh 1.6 2.5` (build on ymini and run, in the background), then s2/look.sh <t...>.
+## RESUME HERE (12-22 19:31 UTC)
+1. GATE of core's S4 stage 2, 78644fc6b2 (parked/core-folds) against 5e8132e998, by hosts; scripts and logs in /root/bool-scratch/cf.
+   - DONE: Mac half PASS (model suite, saved documents, 13 crate test runs; mac-run.log, mac-tests.log), the 211 Shell cases on vibe2 equal (b.out).
+   - WAITING on spark: unit bool-cf-a (a.out; sp-knurls / bool / parity / heavy.log, sp-verdict.log, "== CF-A DONE"; worktree bool-handoff stays at
+     78644fc6b2 until then) and bool-cf-speed (k25, cf-spur-gear: sp-speed.log). Then the verdict once more with `--speed x x` (last lines of a.sh).
+   - STILL MISSING: the timed Shells (gate-host.py shellspeed, needs both CLIs and SHELL_DOCS). Expected: c2-impeller-loft's #47 151 -> 149 faces.
+   - Verdict to core AND the lead. Then clean up: spark side-cf, runs/side-cf, ~/agents/bool-handoff; ymini2 ~/noshape-host/agents/bool-gate; vibe2 ~/tmp/bool/cf.
+2. bool-accept's second gate, 2fd83a38e6 (parked/bool-accept2, worktree bool-twot-gate, base 32bf6bb73): runs on vibe2 since 19:17 (unit bool-s1land,
+   s1land.out, ends "== AFTER-LANDS DONE"). The first gate's Shell run that stopped after 60 of 211: most likely vibe2's earlyoom (an admin's
+   `journalctl -u earlyoom` would show it); lead told. On PASS + rc 0: rebase, stat, touch -c, land.sh as a unit; BEFORE removing bool-twot-gate the
+   check's time cost (release; sum over the corpus, worst user document): /root/bool-scratch/acc-time/patch.py <worktree>, docs.py <cli> <out> <doc>...
+   Then remove bool-twot-gate(-gate), bool-gate-base, their copies on vibe2 / the Mac, parked/bool-accept and bool-accept2, vibe2 ~/tmp/bool/{acc*,all-old,all-new}.
+3. SHELL S1: 34a31182a7 (rebased; branch bool-shell1-land) in the land queue since 18:22: the first try only hit the queue's 3600 s limit. When on main:
+   tick SHELL-FILLET-LOST (P1), clean up: parked/bool-shell1 (keep until S2 is done), branches bool-shell1-gate, bool-shell1-land, bool-knurl-gate, spark
+   ~/agents/bool-gate/{side-knurl,side-shell1} and their runs, vibe2 ~/tmp/bool/{shc-kn,shc-ks}, ymini / ymini2 ~/noshape-host/bool-keep/{kb,pl,out/kn},
+   /root/tmp/bool/{kb,pl}. After it, own land: FACES at 1.4 mm 51 / 39 for live's 41 / 33.
+4. SHELL S2, wip parked/bool-shell2 (968e366a49, debug in); /root/bool-scratch/ss.cpp is that with the heavy debug taken out.
+   - BUILDS (mm3, live's in brackets): 2.5 without fillet 5838.356 (5831.388), with it 5846.289 (5839.158); 1.4 3958.129 (3958.034) and 3968.810 (3969.399);
+     1.5 without fillet 4174.504 (live refuses). Both 2.5 differences are one sealed hollow of 7.197 mm3 (x 36.75..37.2, z 3.5..6.6) live takes out and we keep solid.
+     DECISION ASKED (lead): should hollows sealed off from the opening stay solid? I say yes.
+   - STILL REFUSED: 1.6-2.3, 3.0 without, 1.5, 2, 3 with fillet; live refuses all but 2.3 (its sweep alone builds 2.3 and 2.4, unchecked here). Own land, after this one.
+     2.0: the fuse misses a pcurve where the hose joins the elbow (46.3 -10.4 2.1): run the PaveFiller apart, supply it, then PerformWithFiller.
+   - New since the last handoff: each sheet of an opened face has its own surface copy (`on_their_own`; a shared one lost a pcurve); a wall thicker than asked is
+     refused (`too_thick`; 2.0 had built 675 of 1140 mm3 of hollow); areas by the adaptive integral (the plain one is up to 5 % off); where two sheets'
+     common lines pass a corner at different heights (up to 19 um), one vertex over both (`corners_nearly_met`; without it the pocket leaked).
+   - BEFORE ITS LAND: the 20 fold cases (s2/twenty.sh, against s2/foldall-s1.out), the 211 corpus with it and its parent, live-refused cases still refuse,
+     bool's gate, release timings (2.5 with fillet: 18 s in a debug build; and how long the refused ones take), g++-13, zero warnings.
+   - HOW: s2/go2.sh <t...> (build on ymini, run without fillet), s2/case.sh <fil-2.5 ...>, s2/four.sh (the five that build). True hollows: s2/true2.py, NOTES.md.
    - THE RULE: drop where an offset folds (thickness x bend >= 1); the rest runs straight on along its tangent from ~0.9 um short of the fold.
    - LIVE: /root/onshape-research/live/bool/shell-fold-1222/index.md. Our cases ARE the import, which fails in live at 2.5.
 5. LANDED: the knurls 1061e08ee5. CORE-VOL: gate done (its FAIL is ten moved volumes, nine proven right, 15a7f5cc open), cleared, in the land queue.
