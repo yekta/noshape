@@ -560,3 +560,9 @@ User: "it should utilize it as much as possible. Just like other machines." `ssh
   private docs stay: for those, name the idler host with NOSHAPE_RB_HOST when yours has a queue. spark's `slot` starts plain
   cargo runs at once (the cargo wrapper queues them), so only replays, suites, gates and timing hold it. The sweep flags a host
   that idles while another has a queue. Work that needs neither x86 nor private docs goes to spark before vibe2.
+
+## 2026-12-22 16:20, a second take doesn't catch a recorder's mistake
+Two takes with the same reader repeat the same misreading (drw-dimension-text-above-below s9: a dimension's orange text
+read as a picked edge; the drw-vprops-*-ok takes: the sheet misplaced while a dialog is open). Before a surprising
+recorded state changes our behaviour, confirm it once by another reading: the shot's pixels, or live's own state. When
+a reader's fault is found, list the takes it touched, and check whatever we already coded from them.
