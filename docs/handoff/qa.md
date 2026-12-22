@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-22 10:19)
+# QA handoff (agent qa; current state only, updated 2026-12-22 12:01)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,24 +7,28 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-22 10:19 UTC)
+## RESUME HERE (12-22 12:01 UTC)
 Waiter: `bash /root/qa-scratch/bin/wait4.sh` (run_in_background, timeout 7200000; `bash bin/fired.sh <task output>` says what fired and tails the logs; re-arm after each fire; TaskStop
 before re-arming after a unit-list edit). Every result and PENDING line: /root/qa-scratch/scores-1212.txt. agent_status right before every message_agent; >200k -> PENDING line / lead relay.
 - **v0.4.108 is done**: smoke GO on all 3 systems (update from 0.4.107), baseline clean (0 Ok -> Error in 194 documents).
 - **17:00 cut (lead 09:4x, 10:2x). Order: candidate 3 if its checks finish by 16:45, then 2, then 1. Alerts "qa cut candidate [2|3]" and "qa cut CI3" in /tmp/lead/qa-alerts:**
   1. **81582776dd**: **GO** (10:15; lead told), pinned in compat/cut-pin. 0 Ok -> Error (194 documents), NETSTORE 7/7, MACDIFF 0 (190), Mac A/B 0 holds.
-  2. **d7aa2bd309** (CI **51031979038**, started by the lead 10:17, green about 12:00; unit **qa-cand1222c**, compat/cand1222c.log): full checks start when the run is green, verdict by **16:10**.
-     Replaces 3c3f02fae6, whose run 51019461367 failed at a checkout because last-green moved (cancelled). Adds over 1: core's eye bolt, psui's hover after Fillet / Chamfer Enter and
-     Extend's region, the Sheets panel's tooltip card, skasm's eight, and psui's ab30c88eaa (sketch tool clicks light nothing), a4ed3bba30 (dimension palette lines, isometric view), d7aa2bd309
-     (drawing looks, Exclude from cut).
-  3. **last-green without the knurl fix** (lead 10:4x; the knurls go into 05:00): unit **qa-ci3** (bin/ci3-1222.sh, compat/ci3-1222.log) starts a run by hand on last-green (at least 21e0728b44:
-     skasm's four, core's screws and nuts) when 51031979038's macOS jobs are done, 13:00 at the latest, and cancels the 12:17 scheduled run. Never --ref last-green: `gh workflow run ci.yml
-     --ref main -f commit=<full sha>`. `touch compat/ci3-now` starts it at once. Unit **qa-cand1222d** (compat/cand1222d.log) then does the whole check, final verdict by **16:45**, pins only on GO.
-     Expected shape changes: 3/4 button heads, 7/16 nylon insert nuts, metric screws' end chamfer, eye bolts. Ok -> Error is never accepted.
+  2. **d7aa2bd309** (CI 51031979038 green 11:57; unit **qa-cand1222c**, compat/cand1222c.log): full checks running since 11:57, verdict by **16:10**. Adds over 1: eye bolts, hover after Fillet /
+     Chamfer / Extend and sketch tool clicks, skasm's eight, drawing fixes.
+  3. **72bd9719ef** (CI **51041396526**, 11:05, Linux and macOS green, Windows tests running at 11:58; no knurl fix): unit **qa-cand1222d** (compat/cand1222d.log) does the whole check when it's
+     green, final verdict by **16:45**, pins only on GO. Unit qa-ci3 cancels the 12:17 scheduled run. Expected shape changes: 3/4 button heads, 7/16 nylon insert nuts, metric screws' end
+     chamfer, eye bolts. Ok -> Error is never accepted. A run by hand: `gh workflow run ci.yml --ref main -f commit=<full sha>`, never --ref last-green.
+  - vibe2: my assembly runner (rest-runs.sh, pid 1196398) is paused (SIGSTOP) so the checks get the slot; unit **qa-restcont1222** resumes it after CAND1222D-DONE or at 17:00: check that it did.
   - The verdict must **list exactly what is in the candidate** (the lead writes the release notes from it): in plain words: draft in
     /root/qa-scratch/compat/contents-1222.md, check it against `git log v0.4.108..<sha>`.
   - The compat loop is paused (compat/stop-loop holds its release, 0.4.89: cut-auto.sh reads the baseline there); unit qa-loopback1222 starts it again after CAND1222D-DONE or at 17:00.
-  - Unit qa-crab1014: the advisory feature times of 81582776dd vs v0.4.89 (compat/cut-1222-1014.txt), not part of the verdict.
+- **For the 05:00 cut of 12-23 (lead 12:0x):**
+  - core's impeller fix (queued as 7e4501a7): #38 and #47 get live's volume; only the impeller's #38-#47 differ from main, all closer to live. **Known slowdown, accepted by the lead, no hold**:
+    4.98 -> 6.65 s in the release parity run on ymini2 (live 2.57 s); core works on the speed. After today's cut add `c2-impeller-loft|...` with these numbers to compat/speed-parity.txt (not
+    before: it would also hide a slowdown in today's candidates) and name it in the verdict.
+  - bool's knurl fix cuts all seven slow knurls in 2.3-10 s with v0.4.71's volumes; its second gate runs on spark. When it's on main: the seven with bin/knurl2.py on a green.
+  - USER-FLOW-4: 534/534 on both takes on skasm's build; on green d7aa2bd309 still 260/534 (its fixes landed later). qa-uflow-watch replays it with the others for each candidate (by name);
+    when a green matches, update the flow table at the top of SCORE.
 - **psui's two scores are in**: drw-sheet-ref-change-config 6/6 (row closed); drw-chooser-sort 11/21, two bugs of ours (DRW-CHOOSER-SORT-ESCAPE, psui is testing the fixes; rescore when it lands).
   Neither is in drw/all.score yet (397 of 427 with the first).
 - **Drawing takes**: 396 of 427, 4249 of 4396 states (suites/parity-1222/drw/all.score, scored with 85500136fe): the index's number. The 31 left are in TICKETS "qa 12-22 08:0x"; psui has its 30
