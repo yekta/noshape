@@ -3227,6 +3227,11 @@ impl SheetGeometry {
         };
         let stacked = t.upper.is_some() && t.lower.is_some();
         let base = if vcenter { if stacked && t.main.is_empty() { -h * 0.15 } else { -h / 2.0 } } else if stacked && t.main.is_empty() { h * 0.95 } else { 0.0 };
+        // With text above or below, the whole block is centred on `at`, not its value (live hm1222-paltxt: rows 5/3 of the
+        // text's height apart, an Enter in Text above leaving an empty row over the value, one in Text below none).
+        let row = h * 5.0 / 3.0;
+        let (over, under) = (above_lines(t), below_lines(t));
+        let base = if vcenter { base + row * (under.len() as f64 - over.len() as f64) / 2.0 } else { base };
         let loc = |x: f64, y: f64| [at[0] + u[0] * x + v[0] * y, at[1] + u[1] * x + v[1] * y];
         let wm = self.dim_main_width(t, h);
         if !t.main.is_empty() {
@@ -3257,15 +3262,11 @@ impl SheetGeometry {
             self.texts.push(Text2 { pos: loc(line_x(w), y), height: h, text: d.clone(), angle, anchor: Anchor::BottomLeft, pick });
         }
         // Above / below text, on the value as justified.
-        for (txt, step) in [(&t.above, h * 1.5), (&t.below, -h * 1.5)] {
-            // (Enter in the palette's Text above or below adds a line; the last one of Text above is next to the value.)
-            let mut lines: Vec<&str> = txt.as_deref().unwrap_or_default().trim_end_matches('\n').split('\n').collect();
-            if step > 0.0 {
-                lines.reverse();
-            }
+        for (lines, step, dual) in [(over, row, t.dual.is_some() && !t.dual_below), (under, -row, t.dual.is_some() && t.dual_below)] {
             for (i, line) in lines.into_iter().enumerate().filter(|(_, l)| !l.is_empty()) {
                 let w = font::text_width(line, h);
-                self.texts.push(Text2 { pos: loc(line_x(w), base + step * (i + 1) as f64), height: h, text: line.to_string(), angle, anchor: Anchor::BottomLeft, pick });
+                let y = base + step * (i + 1 + usize::from(dual)) as f64;
+                self.texts.push(Text2 { pos: loc(line_x(w), y), height: h, text: line.to_string(), angle, anchor: Anchor::BottomLeft, pick });
             }
         }
         // Inspection dimension: an oval (half circles at the ends).
@@ -3333,9 +3334,11 @@ impl SheetGeometry {
             Some(_) => None,
             None if inline => {
                 // Horizontal text on a sloped line: its box's extent along it.
-                let w = self.dim_label_width(text, h);
+                let (over, under) = (above_lines(text), below_lines(text));
+                let w = over.iter().chain(&under).fold(self.dim_label_width(text, h), |w, l| w.max(font::text_width(l, h)));
+                let tall = h + (over.len() + under.len()) as f64 * h * 5.0 / 3.0;
                 let (sx, cy) = (dir[1].abs(), dir[0].abs());
-                Some(if along { w / 2.0 } else { w / 2.0 * cy + h / 2.0 * sx } + 0.65 * h)
+                Some(if along { w / 2.0 } else { w / 2.0 * cy + tall / 2.0 * sx } + 0.65 * h)
             }
             None => None,
         };
@@ -3480,6 +3483,17 @@ impl SheetGeometry {
             self.dim_label(mid, angle, 0.5, false, text, self.style.dim_text, pick);
         }
     }
+}
+
+/// A dimension's Text above as rows, the one next to the value first.
+fn above_lines(t: &DimText) -> Vec<&str> {
+    t.above.as_deref().filter(|s| !s.is_empty()).map_or_else(Vec::new, |s| s.split('\n').rev().collect())
+}
+
+/// A dimension's Text below as rows, the one next to the value first.
+fn below_lines(t: &DimText) -> Vec<&str> {
+    let text = t.below.as_deref().unwrap_or_default().trim_end_matches('\n');
+    if text.is_empty() { Vec::new() } else { text.split('\n').collect() }
 }
 
 /// The dual value of a dimension label drawn as two lines across the
@@ -4218,6 +4232,25 @@ mod tests {
             let x = main.pos[0] + (wm - wa) * want;
             assert!((above.pos[0] - x).abs() < 1e-9, "{just:?}: {} vs {x}", above.pos[0]);
         }
+    }
+
+    /// Live hm1222-paltxt: the value and the text above and below it are centred on the placement point as one block, rows
+    /// 5/3 of the text's height apart (20 px at 1:1); REF, Enter leaves an empty row above the value, MAX, Enter none below.
+    #[test]
+    fn a_dimensions_text_block_is_centred_on_its_place() {
+        let h = 3.0;
+        let rows = |above: Option<&str>, below: Option<&str>| -> Vec<(String, f64)> {
+            let t = DimText { main: "1.575".into(), above: above.map(str::to_string), below: below.map(str::to_string), ..Default::default() };
+            let mut g = SheetGeometry::new(200.0, 200.0);
+            g.dim_label([100.0, 100.0], 0.0, 0.5, true, &t, h, 1);
+            // Each row's middle, in rows from the placement point.
+            g.texts.iter().map(|t| (t.text.clone(), ((t.pos[1] + h / 2.0 - 100.0) / (h * 5.0 / 3.0) * 1e6).round() / 1e6)).collect()
+        };
+        let at = |v: &[(&str, f64)]| v.iter().map(|(t, y)| (t.to_string(), *y)).collect::<Vec<_>>();
+        assert_eq!(rows(None, None), at(&[("1.575", 0.0)]));
+        assert_eq!(rows(Some("REF"), None), at(&[("1.575", -0.5), ("REF", 0.5)]));
+        assert_eq!(rows(Some("REF\n"), None), at(&[("1.575", -1.0), ("REF", 1.0)]));
+        assert_eq!(rows(Some("REF\n"), Some("MAX\n")), at(&[("1.575", -0.5), ("REF", 1.5), ("MAX", -1.5)]));
     }
 
     /// Inches fractional (live numfmt-1118): "2 3/4" is the whole number, then 3 over 4 at the text's height either side
