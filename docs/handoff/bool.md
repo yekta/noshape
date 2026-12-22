@@ -2,33 +2,61 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-22 05:55 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-22 08:08 UTC.
 
-## RESUME HERE (12-22 05:55 UTC)
-1. FIRST (lead 05:55, ahead of Shell): SPEED-KNURL-DECLINED (P1, TICKETS): our Boolean declines two diamond knurls, OCCT
-   cuts them: 25x10 CP30 45/30 9 s -> 105 s since v0.4.72 (11-26); 25x25 CP20 45/45 21 s -> 348 s, 7.9 GB (fast in
-   v0.4.64). Tests bool_patterns::a_25_by_10_knurl_at_30_tpi..., a_25_by_25_knurl.... Suspects ca45e817cc, 14c277481d.
-   Find what declines, make it ours again; a T1 or timing check that catches a knurl going to OCCT.
-2. T2-FUSE-TWO-CASES-INVALID (P2): 3eb0efc59f048742 ("an invalid result"), 767df9552e31cb86 ("two edges leave a vertex
-   in one direction"): declined on x86 and spark alike in every gate TSV of /root/bool-scratch/hc.
+## RESUME HERE (12-22 08:08 UTC)
+1. FIRST: SPEED-KNURL-DECLINED (P1; wanted for the 17:00 cut if on main and green by ~13:00). Worktree bool-twot (S1 is
+   safe in parked/bool-s1), branch bool-knurl2 = origin/main; THE BISECT HOLDS THE WORKTREE: don't touch it till it ends.
+   TWO causes, stacked:
+   (a) FOUND: 1784650280 (12-03; boolean.rs "Within a B-spline section's own tolerance of its end: that end"). With that
+       block off (vibe2) a_25_by_25_knurl is ours again, and every knurl / crossing / split / section test that finished
+       passes (the two B94 ones, the_b94_diamond_knurl and the_b94_knurl_by_noshapes_boolean, hit my 100 s limit). The
+       comment over the loop warns of just this. FIX WRITTEN, NOT BUILT: `python3 /root/bool-scratch/fix1.py` in a main
+       checkout: the merge stays, except where the two sections' other faces have a section through that point too (it is
+       split there on faces where neither ends). Check that 1784650280's own case keeps: parity document
+       c2-surf-workshop-knifehandle, Fillet 2 split, 27 edges as live (gate-host.py's parity run, NOSHAPE_PARITY_ONLY);
+       it has no kernel test: record one.
+   (b) NOT FOUND: a_25_by_10_knurl still "a non-manifold result" with (a) off. Not ca45e817cc's parts (but its
+       seeded_sections step count, 50 -> 400, wasn't switched), nor bd680e3b93's or
+       dd1128092b's (switches, /root/bool-scratch/knurl-switches2.diff); 14c277481d is for fuses only, a cut never
+       reaches it. v0.4.71 takes it with today's OCCT, so it is our code. BISECT: /root/bool-scratch/knb.sh, builds and
+       runs on vibe2 (~2-3 min a step, 98 commits), log /root/bool-scratch/knb.out ("FIRST DECLINED <sha>" at the end,
+       then the worktree is back on bool-knurl2), each step's output /root/bool-scratch/knb/<sha>.out. So far v0.4.71 ours,
+       436680891c (12-06) declined. If it stopped, run it again (it starts over).
+   qa's app times changed at v0.4.72, before (a): once both tests pass, time qa's knurl2.py on a release CLI too
+   (/root/qa-scratch/bin/knurl2.py <cli> DIAMOND <out> 12.5 10 45 30 CP30, and 12.5 25 45 45 CP20).
+   THEN: the T1 / timing check that fails when a knurl goes to OCCT. The declines come within 1-3 s. Dev build on
+   vibe2, whole test: a_25_by_24_knurl 5 s, a_25_by_25_knurl 26 s; the 25x10's time when taken not measured yet. Then crate tests, g++-13 only if C++ changes, bool's gate WITH the knurls, land.
+   HOW: in bool-twot `tools/tiers/rb.sh bash .knv.sh '<regex>'` (vibe2: all knurl tests + the two fuse cases + the regex's),
+   `.knk.sh <test> <KSW>...` (one test under switch sets); copies in /root/bool-scratch. Macs: kn.sh, knmany.sh (their slots
+   were held 10-20 min by others; vibe2's cargo wrapper was free).
+2. T2-FUSE-TWO-CASES-INVALID (P2), public cases, copies in /root/tmp/bool/fuse2 (vibe2 ~/tmp/bool/fuse2, fuse3eb).
+   - 3eb0efc59f048742 (10 tools, glue shift_checked) was recorded as path rust, 128 ms, 70 faces: OURS then, now "an invalid
+     result", 933 ms by OCCT. Suspect 14c277481d (a pattern's checked fuse of < 16 copies goes on as the plain one):
+     unproven. Its result at each bisect step after the first two or three is in the same /root/bool-scratch/knb/<sha>.out
+     (line "3eb0efc5..."), those runs with (a) off.
+   - 767df9552e31cb86 (101 tools): our decline is old and closed (archive, "767df955 CLOSED"); recorded by path
+     direct_slab_union, valid; now occt_tree, invalid. Look at the OCCT side: which commit moved its path.
 3. GATES
-   - bool-accept f6d751c319 (parked/bool-accept, in bool-twot-gate): bool part done (75 shards, 1105 s), parity part has
-     its vibe2 ticket since 02:47. Unit bool-gate-accept, /root/bool-scratch/gate-accept.out. On VERDICT PASS + rc 0:
+   - bool-accept f6d751c319 (parked/bool-accept, in bool-twot-gate): bool, parity and heavy
+     parts' shards done by 07:14, still running 08:06, no verdict yet. Unit bool-gate-accept, /root/bool-scratch/gate-accept.out. On VERDICT PASS + rc 0:
      rebase, stat, touch -c, land.sh as a unit. BEFORE removing bool-twot-gate use its warm vibe2 target for the check's
      time cost (lead: sum over the corpus and the worst user document, in release): /root/bool-scratch/acc-time/patch.py
      <worktree>, docs.py <cli> <out> <doc>...; neither run yet. Then remove bool-twot-gate, its ~/agents copies on
      vibe2 / the Mac, parked/bool-accept. (The bad cuts were OCCT's: boolean.rs boolean_once checks every cut,
      impossible_cut and cut_differs, then fuzzy retries, then an error. 0 firings on the 211-case shell corpus.)
-   - core-vol 064c345cc2 (core's exact volume) ON SPARK for the lead, unit bool-gate-corevol-spark since 05:32,
+   - core-vol 064c345cc2 (core's exact volume) ON SPARK for the lead, unit bool-gate-corevol-spark since 05:32 (built 06:52, bool
+     shards done by 08:06),
      /root/bool-scratch/gate-corevol-spark.out, behind others' spark jobs; report the verdict to the lead and core.
      Volume differences on cubic B-splines expected (core proves them). The 05:31 "doesn't build" was a dropped
      connection. spark's gate leaves out the Shell corpus: vibe2.
    - spark in general: `bash /root/bool-scratch/gate-spark.sh <full sha> <name>` as a unit. Baseline main 32bf6bb73 PASS;
      4,358 replay cases the same status as vibe2, 200 model documents the same. Both sides of a gate on spark, never
      against vibe2's. Shell S1's gate runs there; its Shell corpus on vibe2.
-   - parked/bool-gate-drop f4ea1bd957 (a build retries on a dropped connection): land it once core-vol's gate got through
-     its builds with it; gates run gate.sh from a copy but gate-host.py and rb.sh from worktree bool-handoff.
-4. SHELL S1 (then S2, S3; DECISIONS 6c095a227a). WIP parked/bool-s1 = b3a2c01265, in bool-twot, clean; it carries a
+   - bool-gate-drop LANDED (0af1f6ae1b), its parked branch deleted. c3cd7003e8: rb.sh sends a waiting plain cargo run to the
+     idlest of the Macs and spark; spark's slot no longer holds cargo runs. bool-handoff's tools are OLDER than main's on
+     purpose while core-vol's gate reads rb.sh and gate-host.py there: move that worktree only once the gate is done.
+4. SHELL S1 (then S2, S3; DECISIONS 6c095a227a). WIP parked/bool-s1 = b3a2c01265, branch bool-s1 (bool-twot holds the knurl now); it carries a
    cherry-pick of core-vol 064c345cc2: drop it when that lands. Crate tests, corpus, gate NOT run on it.
    Route: crates/kernel/cpp/shell_sheets.cpp, behind env NOSHAPE_SHELL_SHEETS; shell.cpp only includes and calls it.
    LIVE: /root/onshape-research/live/bool/shell-fold-1222/index.md. The studio (never the import, for what builds): with the
