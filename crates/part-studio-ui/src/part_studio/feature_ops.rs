@@ -57,6 +57,13 @@ impl PartStudioView {
         !ids.is_empty() && ids.iter().all(off)
     }
 
+    /// The folder is wholly below the bar at `rollback`: its row greys with its features (live
+    /// ev1212-fl-folder-rollback-above-folder-undo-redo s15).
+    pub(super) fn folder_rolled_back(&self, folder: u32, rollback: usize, cx: &App) -> bool {
+        let Some(s) = self.studio(cx) else { return false };
+        s.folder_features(folder).first().and_then(|id| s.index_of(*id)).is_some_and(|i| i >= rollback)
+    }
+
     /// The folder's Edit dynamic suppression ▸ Remove expression: off every
     /// feature in it (one undo step).
     pub(super) fn clear_folder_dynamic_suppression(&mut self, folder: u32, cx: &mut Context<Self>) {

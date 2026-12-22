@@ -1643,6 +1643,15 @@ fn rows() -> Vec<Row> {
             let after = cx.update(|cx| l.view.read(cx).studio(cx).and_then(|s| s.folders.first().and_then(|fd| fd.after).and_then(|a| s.feature(a)).map(|f| f.name.clone())));
             expect((l.folders(cx), after), (vec![("New folder".to_string(), Vec::new(), true)], Some("Extrude 3".to_string())), "(folders (name, features, collapsed), listed after)")
         } },
+        Row { id: "folders / wholly below the rollback bar: grey", live: "the bar dragged above folder F1: F1's row greys with its features (not-computed), back at the end it is black (live ev1212-fl-folder-rollback-above-folder-undo-redo s15, s21)", gap: false, check: |l, cx| {
+            let state = |cx: &mut TestAppContext| cx.update_window(l.window, |_, w, cx| l.view.read(cx).ui_state(w, cx)["features"]["rows"].as_array().and_then(|r| r.iter().find(|r| r["name"].as_str().is_some_and(|n| n.ends_with("(1)")))).map(|r| r["state"].clone())).unwrap();
+            l.click(cx, "feature:Extrude 3", NONE);
+            l.new_folder(cx, true);
+            let before = state(cx);
+            let (from, to) = (l.at(cx, "rollback"), l.at_y(cx, "feature:Extrude 2", 6.));
+            l.drag(cx, from, to, true);
+            expect((before, state(cx)), (Some("ok".into()), Some("rolled-back".into())), "the folder's row (at the end, below the bar)")
+        } },
         Row { id: "menu / Suppress and Unsuppress clear the selection", live: "Sketch 3 + Extrude 3 selected, right-click › Suppress: nothing selected; selected again, › Unsuppress: nothing selected (live fl-suppress-two-selected s4, s11; a selected folder's Suppress too: fl-folder-suppress-folder s10)", gap: false, check: |l, cx| {
             let mut after = Vec::new();
             for item in ["menu:Suppress", "menu:Unsuppress"] {

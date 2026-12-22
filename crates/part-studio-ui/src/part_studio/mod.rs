@@ -6900,6 +6900,7 @@ impl PartStudioView {
         // in it (live feel/featurelist.json invalid spots; psui/folder-drop-1203: Sketch 3 onto a just-named Block).
         let dragged_along = selected || (self.ui.fresh_folder == Some(id) && !self.selected_features.is_empty());
         let suppressed = self.folder_suppressed(id, cx);
+        let rolled_back = !suppressed && self.folder_rolled_back(id, self.row_ctx.rollback, cx);
         let has_expr = self.folder_has_expr(id, cx);
         // Live (ui 10-25 b (4), 10-25 c): the hover tooltip is the plain name,
         // "(Suppressed)" after it while everything inside is.
@@ -6934,7 +6935,7 @@ impl PartStudioView {
                         this.toggle_folder(id, cx);
                     })),
             )
-            .child(crate::ui::tree_icon("folder", suppressed, cx))
+            .child(crate::ui::tree_icon("folder", suppressed || rolled_back, cx))
             .child(match self.folder_renaming.as_ref().filter(|(fid, _, _)| *fid == id) {
                 Some((_, st, _)) => div().flex_1().child(gpui_kit::component::input::Input::new(st).xsmall().text_size(px(13.33)).pl(px(3.))).into_any_element(),
                 // Live 587, 590: "New folder (0)" — the name and its feature count;
@@ -6945,6 +6946,7 @@ impl PartStudioView {
                     .ml(px(-2.))
                     .truncate()
                     .when(suppressed, |d| d.italic().line_through().text_color(p().text_faint))
+                    .when(rolled_back, |d| d.italic().text_color(p().text_rolled_back))
                     .child(crate::ui::user_text(format!("{} ({})", fd.name, self.studio(cx).map(|s| s.folder_count(id)).unwrap_or(0))))
                     .into_any_element(),
             })
