@@ -17,9 +17,10 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 | drw-insert-view-isometric (s8) | after an isometric view is placed live ends the tool; ours goes on to Projected view with an edge selected | ours, P2 | DRW-ISOMETRIC-STARTS-PROJECTED (new) |
 | drw-section-exclude-from-cut (s13) | a click in the section at px (726, 328): live excludes Part 2, ours Part 1; the click at (641, 390) then adds Part 1 in live and takes it out again in ours | probably ours, P2 | DRW-SECTION-EXCLUDE-PICK (new) |
 | drw-export-formats (s8) | Format is clicked while the Version list is open: live ends on PDF, ours only shuts the list. Check whether live's recorder clicked twice | not settled, P3 | DRW-EXPORT-OPEN-LIST-CLICK (new) |
-| drw-chooser-sort, -config-caret | see the row | the test | DRW-CHOOSER-READ-AS-PANEL |
+| drw-chooser-sort | the Sort menu doesn't highlight the order in use; Escape doesn't close the chooser while its search box has the keyboard (psui 12-22: 11 of 21 states, first s6; fixes being tested, not on main) | ours, P2 | DRW-CHOOSER-SORT-ESCAPE (new) |
+| drw-chooser-config-caret | see the row | the test | DRW-CHOOSER-READ-AS-PANEL |
 | drw-ordinate-reset-menu | see the row | probably ours | DRW-ORDINATE-MENU-ON-VIEW |
-| drw-sheet-ref-change-config | the fix is on main (099f1d0fea); qa replays it on the next green | ours | DRW-CONFIG-REFERENCE-TOOLTIP-NEWLINE |
+| drw-sheet-ref-change-config | fixed (099f1d0fea): 6 of 6 states match, psui's replay on spark 12-22 | done | DRW-CONFIG-REFERENCE-TOOLTIP-NEWLINE |
 | drw-insert-view-top-1to1 | retake asked | the reference, most likely | DRW-INSERTED-VIEW-SELECTION-KIND (live2) |
 
 - [ ] P2 **DRW-HOLE-TABLE-ORIGIN-SELECTS (psui)**, [ ] P2 **DRW-ISOMETRIC-STARTS-PROJECTED (psui)**, [ ] P2 **DRW-SECTION-EXCLUDE-PICK (psui)**, [ ] P3 **DRW-FIT-TEXT-READOUT (psui)**,
@@ -66,7 +67,7 @@ no live table saved, so for those only the first check holds.
 ## qa 12-22 06:00: the drawing takes on green 44fd6cfae1 (vibe2, suites/parity-1222/drw.log): 386 of 427 match, 4228 of 4396 states
 40 differ and one (drw-sheet-ref-change-config) ends in a panic of the test build, first row below. 23 differ as on 12-08. The other 17 are the four rows below, plus takes not run on 12-08: drw-vprops-view-label-ok
 (DRW-VPROPS-CLEARS-SELECTION), drw-revision-table-hide-callouts-ok (DRW-REVISION-TABLE-TOOL) and drw-export-formats (s8: ours has no PDF row to pick; the Version list is open from s7).
-- [x] (landed 099f1d0fea, psui 12-22; qa: replay drw-sheet-ref-change-config) P2 **DRW-CONFIG-REFERENCE-TOOLTIP-NEWLINE (psui)** OURS (drw-sheet-ref-change-config s2; twice on 44fd6cfae1; listed only as "not run" on 12-08 too): with the pointer on the Sheets panel's
+- [x] (landed 099f1d0fea, psui 12-22; drw-sheet-ref-change-config 6 of 6 states in psui's replay on spark) P2 **DRW-CONFIG-REFERENCE-TOOLTIP-NEWLINE (psui)** OURS (drw-sheet-ref-change-config s2; twice on 44fd6cfae1; listed only as "not run" on 12-08 too): with the pointer on the Sheets panel's
   reference row of a configured Part Studio, the dev build panics: "text argument should not contain newlines" (gpui text_system.rs:645). Most likely the row's hover text, which joins the
   configuration's values with "\n" (drawing_extra.rs, `tip.push_str(&format!("\n{k}  {v}"))`, since 8e017a716c, 11-08) and goes to a one-line text; not confirmed by a trace. The check is a debug
   assertion, so released builds don't crash there; how they draw the hover isn't checked. Live's popup has its own lines: "Part 1 In progress", "Size", "Small".
@@ -79,6 +80,8 @@ no live table saved, so for those only the first check holds.
 - [ ] P2 **DRW-ORDINATE-MENU-ON-VIEW (psui)** side not settled, probably OURS (drw-ordinate-reset-menu s7, take of 12-10, first counted now): a right-click in the Top view at [40, 0, 10] (px 828, 384)
   opens the ordinate dimension's menu in live (Add to ordinate dimension group, Reset ordinate, …); ours opens the view's and selects the view.
   psui 12-22: looks like OURS; both have the same ordinate dimension at s6, and at that corner live's right-click takes the dimension, ours the view. Cause not found yet.
+- [ ] P2 **DRW-CHOOSER-SORT-ESCAPE (psui)** OURS (drw-chooser-sort, psui's replay on spark 12-22: 11 of 21 states, first difference s6): the Insert view chooser's Sort menu doesn't highlight the order in
+  use, and Escape doesn't close the chooser while its search box has the keyboard. Both fixed in psui's worktree, being tested; not for the 17:00 cut.
 - [ ] P3 **DRW-CHOOSER-READ-AS-PANEL (psui)** side not settled, probably THE TEST (drw-chooser-sort and -config-caret s3, takes of 12-10, first counted now): after Insert in the Insert view panel live's state
   is the chooser (kind "feature", its tabs); ours still reads the panel. In the 17 other takes that click Insert, live's state is the panel too, so only these two takes' recorder read the chooser.
   psui 12-22: THE TEST at s3, on main (85500136fe). Then -sort stops at s6 (the runner didn't find the Sort button; its mark is on main too, its replay is queued on spark) and -config-caret at s5 (it hovers
