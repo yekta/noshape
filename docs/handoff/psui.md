@@ -53,7 +53,22 @@ docs/DECISIONS.md (read first; it wins over anything here).
   9. ui-parity driver: "Edit" is "Edit…", not "Edit sketch appearance…" (uf4 s515 on was compared in the wrong dialog).
 - TESTS all green on the Mac: scene 579 + 10, Part Studio UI 1348 + the list module re-run 32, assembly 295, drawing 234, app-core 130.
 - RUNNING: vibe2 slot queue, rp10.sh (build of the same tree + trim, extend3, uf4 with shots -> ~/tmp/psui/rp10, rp10.wait).
-- LEFT: compare rp10's pixels with live's: 1-5 (extpx.py, uf4look.py with
+- NEXT, in this order (lead 2026-12-22, written 2026-12-22 00:47 UTC):
+  a. 4039eab1 (psui-uf3) is in the land queue, being checked on top of bool's: `git log origin/main`; if it fails, fix forward there.
+  b. rp10 (vibe2, next in the slot queue after qa's release check: DON'T cancel or requeue it). When rp10.wait says RP-DONE, read
+     three looks in our own app: the new sketch's badge (6), the 24 px fills (7), the related row's line (8); then 1-5. Fix
+     what is off BEFORE s173.
+  c. Row heights. Assembly list: checked against live, 24 px in 1727 fills (/root/psui-scratch/asmfill.py; shots in
+     onshape-research/live/asm: q-matemsg2 552, q-matemsg 110, feel-1117 93, feel3-1118 44, triad-depth-1122 21, mate-keys-1118 16,
+     asm-feel3-1118 13, ...). The only 26 px ones: 11 in asm/mass-override-1119 (b4-c3), all at y 156 with a #1651B0 line under them,
+     beside 18 of 24 px there; not opened, so what they are is NOT confirmed (look before calling them no list row).
+     Drawing list: NO live shot; the lead asked live2 for one of the sheets and views list. If live has 26 px, give drawings
+     their own height (drawing_extra.rs, 5 tree_row uses).
+  d. USER-FLOW-3 replay (hm1221-userflow3--t1/t2) on a green with core's 444e0309eb (asymmetric fillet: Fillet 1 should build);
+     /root/green was 2fcd564c3a at 00:40, one commit too old. Judge the looks after Fillet 1, and the Boolean 1 / Draft 1 row
+     lighting (s286, s326, s387; core's b5e2f14c5d).
+  e. USER-FLOW-4 s173 on (skasm's s162 and s178 fixes are on main). s515 on counts only on a build with 4039eab1's driver fix.
+- For a-b, compare rp10's pixels with live's: 1-5 (extpx.py, uf4look.py with
   rp9 -> rp10), 6-8 (uf4cmp.py <from> <to> <max>: toolbar and list boxes that change per step, live vs ours).
 - uf4 s1-s172 toolbar and dialog looks: DONE by uf4cmp.py; besides 6-8 only s34 (after the arc menu closes ours lights the
   button under the resting pointer, live didn't: maybe the recorder's pointer, not chased).
