@@ -18,15 +18,15 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   unit that ended (QUEUE EMPTY in rt/run.log) is started again with `systemd-run -q --unit l24-pp-L<n>q -E HOME=/root -E PATH=$PATH -E TAKE_TIMEOUT=5400 bash <l24>/ev/laneq.sh <n> <l24>/c420/L<n>.q`.
   L2 takes only what `ev/sticky.py <seed> 2` allows, and starts its .nstate-uip-2.json has. ev/lane.sh now runs ev/signed.sh before each take (lead 13:4x): signed out = says so in run.log, signs in once;
   still out = "PAUSED" in run.log and the relay, the take waits and nothing is lost. By hand: `CHECK_ONLY=1 bash ev/signed.sh <n> x` (rc 0 = signed in).
-  L4 now: splarm3-a (running), splarm3-b, sd385-glyph-parallel--t1/t2, hoverundo3 (chamfer), filflip, listdrag, libsearch, closedref, viewtop, zoomreach, menurow, holeorigin, paltol, paltxt-*, refcard1-3.
-  L2 now: normband (running), facetool, arcpaste, ptclevel a-f, dragclick t1/t2, linereach 1/2, midspan-*, dimloop-*, arcmid-a/b, extband2 (names hm1222-*, ptclevel/dragclick hm1221-*).
+  L4 (order): sd385-glyph-parallel--t1/t2, hoverundo3 (chamfer), splarm4, filflip, listdrag, libsearch, closedref, viewtop, zoomreach, menurow, holeorigin, paltol, paltxt-*, refcard1-3.
+  L2 (order): facetool, steep (skasm PARALLEL-STEEP, 12:52, a finished fix waits for it -> wakejump.json take "steep"), arcpaste, ptclevel a-f, dragclick t1/t2, linereach 1/2, midspan-*, dimloop-*, arcmid-a/b, extband2 (names hm1222-*, ptclevel/dragclick hm1221-*).
   AFTER 21:10 UTC: /featurescript. First core's cone point shortest lengths (14 of 12,755, docs/handoff/core.md item 4; no REQUESTS entry, ask core for the list), ONE call at a time, stop at the first refusal.
   SD385 RETAKE (lead ruling): both new takes must have PARALLEL. If so: keep the old seed with the note "PARALLEL 4 of 4 on 12-22, not in this take", land the two new ones (hm1222-sd385-glyph-parallel--t1/t2, start block),
   tell skasm to score only the new ones. If either has none: replace NOTHING, tell the lead and skasm.
   DONE today: USER-FLOW-5 queued 942084d6 (hm1222-userflow5--t1/t2, start doc-base-pin-arm, t1 = t2, 307 steps; gen c420/gen.py, compare c420/cmp12.py <name>; behaviours.md 'USER-FLOW-5'; psui replays it once on main);
   CHAIN-DRAG (sketch/chaindrag.json); HOVER-AFTER-UNDO (sketch/hoverundo.json; only the chamfer line's colour open); WAKE-JUMP leftovers (wakejump.json nearest_line); DRW-EXT-OVER-EDGE; Fillet flip arrow;
-  SPLINE-ARM-DRAG-PATH first half (sketch/splarmpath.json: 20 = 40 moves bit-identical, 1-2 moves don't drag; data of the first half also in c420/splarm2.json).
-  READERS (run in l24): splarm3: c420/ana_splarm.py hm1222-splarm3-a hm1222-splarm3-b -> splarmpath.json `not_settled`, mark REQUESTS (skasm 12:03), relay skasm. hoverundo3: c420/ana_cham.py (both lines' colours at up to 9 points)
+  SPLINE-ARM-DRAG-PATH SOLVED (splarmpath.json `rule`): one solve per pointer move on a new whole pixel, not the first two moves nor under 2 px; 11 of 11 drags, 5e-5 mm. MATRIX row 1 (normband) in psui/matrix-open-1222.json.
+  READERS (run in l24): splarm4 (20 against 40 moves over a long way; 3 moves at 200 ms and 2 at 400 ms: is the start two moves or a time): c420/ana_splarm.py hm1222-splarm4 + c420/splsim4.py -> splarmpath.json `not_settled`, skasm. hoverundo3: c420/ana_cham.py (both lines' colours at up to 9 points)
   -> hoverundo.json chamfer, psui (told NOT to code #818898). normband, facetool, arcpaste, listdrag, closedref: c420/ana_matrix.py <name without hm1222-> (never run on real data yet); libsearch: js c420/liblist.js reads (st, onshape,
   environment, down), its second-row click is a follow-up take; all -> live/psui/matrix-open-1222.json, mark REQUESTS (psui 10:25), relay psui.
   filflip: only confirms the swapped sides; its rerun is the THIRD rc line. ptclevel, dragclick (c404/gen.py; skasm needs only (a)-(e), (g)) -> ptcircle-level.json, dragclick.json. linereach c411/ana_reach.py (psui).
