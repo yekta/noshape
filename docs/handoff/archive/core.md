@@ -1,5 +1,14 @@
 # core: handoff history (archived 11-15 19:25 UTC)
 
+(archived 12-22 22:20)
+NOW (12-22 22:06 UTC): britatap's Fillet 1 (6a72fab1b7), the fuse check (8215691d13) and CORE-VOL (08640d929b) are on main and cleaned up everywhere. No document fires the fuse check.
+(1) IMPELLER-43 WORKS, 1.03 s in the document (three runs on ymini; main gives its error in 1.0-1.2): two commits, worktree core-n43 = parked/core-i43 (84fba8832c). Volume 119,991.030 mm3 (+33.77, live +33.75), one closed solid, 144 faces.
+- How: `sections()` sends a concave chain with free ends and more than 8 tools to `k::blend_direct` too, checked by `within_tools`, falling back to the fuse and `join_in_turn` (28 s there). In blend_direct.cpp `inside_kind` tests an added tool as a solid where its strip isn't near the point: at the scallops the ball sits on the torus' rim and covers the face with nothing on it.
+- RUNNING (started by 22:06), logs in core-scratch/i43: dpar.log + dpar.diff (ymini: doc43.py, then full parity against BR3), dshp.log (ymini2: shapes.py BR3 against D43, list shp/diff-BR3-D43.txt there), dct.log (spark: clippy + crate tests), g13n.log (vibe2: g++-13, "build 0" = green). BR3 is main's model code.
+- Then land it: features.cpp + blend_direct.cpp, both chamfer/fillet builders, so no bool gate (096f115deb). #43's and #47's volumes to qa (#47 live +130.98). Not needed for 05:00.
+(2) CONE POINT SET SCREWS (STD-CONE-POINT-SHORTEST): done in worktree core-cone, commit on parked/core-cone; land once cone.log (spark) is green: half-depth socket from t/L = .75, 118 deg tip, 45 deg top chamfer, against live's areas. Land it alone.
+(3) To write: a crate test for the seam of two bridge patches (britatap's fix has none).
+
 (archived 12-22 22:06)
 NOW (12-22 20:51 UTC): lead's order: britatap's Fillet 1 (BLOCKS the 05:00 release: tell the lead by 23:00 either way), the fuse check's land, #43, CORE-VOL's clean-up.
 (1) FUSE CHECK: QUEUED 20:51 as 442d6479 from worktree core-volchk. All green: crate tests, clippy, full parity (only times differ), shapes.py main against it: 189 documents, 2,857 features, 13,736 bodies, 0 differ. When on main: tell the lead no document fires; remove the worktree, parked/core-volchk and its copies (ymini, ymini2, spark, vibe2).
