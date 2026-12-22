@@ -73,6 +73,21 @@ fn limit_label(key: &str) -> &'static str {
     }
 }
 
+/// A limit box's name in its tooltip (live hm1222-matetips).
+fn limit_tip(key: &str, max: bool) -> &'static str {
+    match (key, max) {
+        ("rz", false) => "Limit axial Z minimum angle",
+        ("rz", true) => "Limit axial Z maximum angle",
+        ("x", false) => "Limit X minimum distance",
+        ("x", true) => "Limit X maximum distance",
+        ("y", false) => "Limit Y minimum distance",
+        ("y", true) => "Limit Y maximum distance",
+        ("cone", _) => "Limit cone maximum angle",
+        (_, false) => "Limit Z minimum distance",
+        (_, true) => "Limit Z maximum distance",
+    }
+}
+
 pub struct MateDialog {
     pub id: MateId,
     pub name: String,
@@ -1257,12 +1272,11 @@ impl Render for MateDialog {
             let limit_field = |key: &'static str, max: bool, st: &Entity<InputState>, cx: &App| {
                 let pink = crossed.contains(&key) || (key == "cone" && cone.is_some());
                 let end = if max { "Maximum" } else { "Minimum" };
-                // Live errors-1123 mates: a cone out of range gives its range; the axial angle "<name>: <value>".
+                // Live errors-1123 mates: a cone out of range gives its range; else "<name>: <value>" (hm1222-matetips).
                 let tip = match (key, cone) {
                     _ if crossed.contains(&key) => CROSSED_LIMITS.to_string(),
                     ("cone", Some(v)) => format!("Enter a value between 0 and 180. Current value is {}.", (v * 1e6).round() / 1e6),
-                    ("rz", _) => format!("Limit axial Z {} angle: {}", end.to_lowercase(), st.read(cx).text()),
-                    _ => format!("{end} {}", limit_label(key)),
+                    _ => format!("{}: {}", limit_tip(key, max), st.read(cx).text()),
                 };
                 let icon = match (key, max) {
                     ("cone", _) => "mate-limit-cone",
@@ -1579,7 +1593,21 @@ mod limit_text_tests {
 
 #[cfg(test)]
 mod limit_enter_tests {
-    use super::limit_enter_accepts;
+    use super::{limit_enter_accepts, limit_tip};
+
+    /// Live hm1222-matetips: every limit box named by its axis, end and measure.
+    #[::core::prelude::v1::test]
+    fn limit_boxes_are_named_as_live() {
+        for (key, min, max) in [
+            ("x", "Limit X minimum distance", "Limit X maximum distance"),
+            ("y", "Limit Y minimum distance", "Limit Y maximum distance"),
+            ("z", "Limit Z minimum distance", "Limit Z maximum distance"),
+            ("rz", "Limit axial Z minimum angle", "Limit axial Z maximum angle"),
+        ] {
+            assert_eq!((limit_tip(key, false), limit_tip(key, true)), (min, max));
+        }
+        assert_eq!(limit_tip("cone", true), "Limit cone maximum angle");
+    }
 
     /// Live (qa5 10-26 p6 (2)): Z max "No maximum" → `5` + Enter applies
     /// "5 mm" and keeps the dialog; the second Enter accepts.
