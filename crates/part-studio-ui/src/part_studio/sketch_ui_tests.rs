@@ -5785,6 +5785,83 @@ fn a_dimension_label_follows_its_variable(cx: &mut TestAppContext) {
     assert!((along - 0.8).abs() < 1e-6 && (across - 10.0).abs() < 1e-6, "{along} along, {across} mm across");
 }
 
+/// Live2 hm1218-vars-a s139-s172 (user P0 12-17): a line dimensioned "#w" from a Variable Studio, the variable changed from
+/// 80 to 85 mm in its own tab while the sketch is open, then again with it closed: the label reads the new value, in the
+/// open sketch and in the reopened one, and stays halfway along the line, 18 mm under it.
+#[gpui::test]
+fn an_open_sketchs_label_follows_its_variable(cx: &mut TestAppContext) {
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "line": [[0, 0], [40, 0]] }] }
+    ] });
+    let (window, view) = part_studio_with(cx, "var-label-open", |path| {
+        let mut ctx = noshape_ops::Ctx::new();
+        noshape_ops::ui_parity::build_start(&mut ctx, path, &start).unwrap();
+        let mut call = |tool: &str, args: serde_json::Value| {
+            let op = noshape_ops::registry::by_tool_name(tool).unwrap();
+            noshape_ops::registry::run(&mut ctx, op, &args).unwrap_or_else(|e| panic!("{tool}: {}", e.to_json())).value
+        };
+        call("variable_create_studio", serde_json::json!({}));
+        call("variable_create", serde_json::json!({ "tab": "Variable Studio 1", "name": "w", "value": "80 mm" }));
+        call("variable_studio_settings", serde_json::json!({ "tab": "Variable Studio 1", "insert_into_all": true }));
+        let g = call("sketch_get", serde_json::json!({ "tab": "Part Studio 1", "sketch": "Sketch 1" }));
+        let line = g["entities"].as_array().unwrap().iter().find(|e| e["type"] == "line").unwrap()["id"].clone();
+        call("sketch_constrain", serde_json::json!({ "tab": "Part Studio 1", "sketch": "Sketch 1", "constraint": "horizontal", "entities": [line] }));
+        call("sketch_dimension", serde_json::json!({ "tab": "Part Studio 1", "sketch": "Sketch 1", "entities": [line], "value": "#w", "label": [20, -18] }));
+        crate::session::Session::open(path).unwrap()
+    });
+    let settle = |cx: &mut TestAppContext| {
+        draw(cx, window);
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).sketch.as_ref().is_none_or(|ed| ed.draft_solved));
+        draw(cx, window);
+    };
+    settle(cx);
+    let id = cx.update(|cx| view.read(cx).studio(cx).unwrap().features.iter().find(|f| f.name == "Sketch 1").unwrap().id);
+    let open = |cx: &mut TestAppContext| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(id, w, cx))).unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).sketch.as_ref().is_some_and(|ed| ed.draft_solved));
+        draw(cx, window);
+    };
+    let set = |cx: &mut TestAppContext, value: &str| {
+        let doc = cx.update(|cx| view.read(cx).doc.clone());
+        cx.update(|cx| doc.update(cx, |d, cx| {
+            let vs = d.session.doc.tabs.iter().find(|t| t.name == "Variable Studio 1").unwrap().id;
+            d.edit_tab(vs, "Variable Studio 1 :: Edit #w", cx, |t| {
+                if let noshape_model::document::TabContent::VariableStudio(s) = t {
+                    s.variables[0].expr = noshape_units::ExprValue::new(value);
+                }
+            });
+        }));
+        settle(cx);
+    };
+    let reads = |cx: &mut TestAppContext, mm: f64, what: &str| {
+        let (texts, data) = cx.update(|cx| {
+            let v = view.read(cx);
+            let mut data = (*v.sketch_data(cx).unwrap()).clone();
+            let texts: Vec<String> = v.placed_dimension_labels(&data, cx).into_iter().map(|d| d.text).collect();
+            let drawn = v.sketch.as_ref().unwrap().dimension_labels(&data, &v.doc.read(cx).session.doc.settings.units);
+            data.dimension_labels = drawn.iter().map(|(cid, at, ..)| (cid.0, at.to_array())).collect();
+            (texts, data)
+        });
+        assert!(texts.len() == 1 && texts[0].ends_with(&mm.to_string()), "{what}: the label reads {texts:?}, not {mm}");
+        let ((along, across), length) = label_on_line(&data);
+        assert!((length - mm).abs() < 1e-6, "{what}: the line is {length} mm");
+        assert!((along - 0.5).abs() < 1e-6 && (across.abs() - 18.0).abs() < 1e-6, "{what}: drawn {along} along, {across} mm across");
+    };
+    open(cx);
+    reads(cx, 80.0, "opened");
+    set(cx, "85 mm");
+    reads(cx, 85.0, "changed with the sketch open");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.finish_sketch(w, cx))).unwrap();
+    settle(cx);
+    open(cx);
+    reads(cx, 85.0, "reopened");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.finish_sketch(w, cx))).unwrap();
+    settle(cx);
+    set(cx, "90 mm");
+    open(cx);
+    reads(cx, 90.0, "changed while closed, then reopened");
+}
+
 /// The only dimension's label by the only line (its ratio along, mm across), and the line's length in mm.
 fn label_on_line(d: &noshape_model::sketch_feature::SketchData) -> ((f64, f64), f64) {
     let l = d.sketch.entities().find(|e| e.kind() == noshape_sketch::EntityKind::Line).unwrap().id;
