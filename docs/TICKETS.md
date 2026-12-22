@@ -371,7 +371,7 @@ Each fails alone with the same message on x86 too (vibe2, the land queue's test 
   vibe2 ~/tmp/core/ex31/dump.log. Blocks FIL38-TUBE-LOFT-HANDOVER (#38's tube pieces come from #31).
 
 ## core 12-18 03:4x: c2-impeller-loft's Fillet (#38) fails where live's hands over from the tube to the loft; owner core
-- [ ] P1 **FIL38-TUBE-LOFT-HANDOVER (core)** (12-22: solved, tick when 7e4501a7 is on main; what is left is speed, S4 in handoff/core.md) (lead 12-18, parked after a time-boxed hour + 3 live captures; blocked behind
+- [x] P1 **FIL38-TUBE-LOFT-HANDOVER (core)** (landed 12-22 as ba70dc6466; what is left is speed: IMPELLER-47-SPEED) (lead 12-18, parked after a time-boxed hour + 3 live captures; blocked behind
   SKETCH-NEAR-COINCIDENT-SPLITS, lead 12-18 13:13). Feature #38,
   r3 round of the underside edges where #37's tube (Move face 2) meets the loft. Ours: "Unfilleted edge overlapped by
   fillet."; live OK. OCCT ChFi walking fails (StripeStatus 2) where the tube's underside line (22.6 deg V) runs tangent
@@ -386,6 +386,15 @@ Each fails alone with the same message on x86 too (vibe2, the land queue's test 
   the cap) 5 edges FILLET_FAILED. So no synthetic reproduces live's success yet; 6d showed the Move face gap
   MOVE-FACE-EXTEND below, which may be the root. Probes: core-probe worktree probe_loft_fillet; OCCT probes chfi.cpp
   (vibe2 ~/tmp/core/chfi, imp37b.brep). Re-check after MOVE-FACE-EXTEND.
+- [ ] P2 **IMPELLER-47-SPEED (core)** (lead 12-22: stage 2 lands as it is, the rest here): c2-impeller-loft saved by main
+  0.4.108, release CLI on ymini, medians of 5 interleaved runs at load 8-11, main 24bb14c0dc / with stages 1 and 2: the
+  document 5.40 / 6.43 s, #47 "Fillet Bohrungssitz Ansaugflasch" 0.19 / 1.57 s. Main's was quick because it was wrong
+  (117,742.6 mm³; live 119,670). Aim: #47 under 1 s. Left in it: about 235 ms of tools built one after another before the
+  rolled gaps; 189 feet in `roll` that fail at about 1 ms each (probably past the surface's own end, not proven); two
+  Booleans, 628 ms (idea: the 7 whole-circle bosses as plugs, then one Boolean); unify 78, sewing 33, is_valid 29 ms.
+  Slower in the same document too: #46 58 -> 241 ms, #40 18 -> 118, #45 31 -> 122, #29 160 -> 233.
+- [ ] P2 **IMPELLER-43 (core)** (lead 12-22): c2-impeller-loft's #43 "Fillet Flansch zum Strömungskanal": live builds it,
+  ours gives an error on its own body, on main and with S4 alike, and takes 0.6-1.1 s to give it.
 - [ ] P1 **MOVE-FACE-EXTEND (core)** (live2 6d, c315/out-6d-t*.json): Move face TRANSLATE 40 mm -X of the synthetic loft's
   x=0 cap: live extends the loft's own faces (12 faces, 27 edges, 441309.891 mm³; tube line + transition spline one
   edge, 56.439 mm); ours adds EXTRUDED pieces (17 faces, 441256.42). Impeller Move face 2 (#37) fits the rule (extend
