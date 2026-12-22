@@ -279,6 +279,25 @@ impl Curve2 {
     pub fn tangent(&self, t: f64) -> DVec2 {
         self.ders(t)[1]
     }
+    /// The curve's centre of mass along its length.
+    pub fn mass_centre(&self) -> DVec2 {
+        match self {
+            Curve2::Line { a, b } => (*a + *b) * 0.5,
+            Curve2::Circle { center, .. } | Curve2::Ellipse { center, .. } => *center,
+            Curve2::Arc { center, radius, start_angle, end_angle } => {
+                let (half, middle) = ((end_angle - start_angle) * 0.5, (start_angle + end_angle) * 0.5);
+                if half < 1e-9 { self.point(middle) } else { *center + DVec2::from_angle(middle) * (radius * half.sin() / half) }
+            }
+            Curve2::EllipticalArc { .. } | Curve2::Nurbs(_) => {
+                let points = self.tessellate(self.bbox().size().length() * 1e-4);
+                let (sum, length) = points.windows(2).fold((DVec2::ZERO, 0.0), |(sum, length), w| {
+                    let l = w[0].distance(w[1]);
+                    (sum + (w[0] + w[1]) * 0.5 * l, length + l)
+                });
+                if length > 0.0 { sum / length } else { self.start_point() }
+            }
+        }
+    }
     pub fn start_point(&self) -> DVec2 {
         self.point(self.domain().0)
     }

@@ -1006,6 +1006,8 @@ pub struct SketchEditor {
     drag: Option<DragState>,
     /// The sketch as a geometry drag found it: each step solves from it.
     drag_origin: Option<Arc<Sketch>>,
+    /// The circles the radius and diameter labels sat by as the drag began ([`round_places`]).
+    drag_round: Vec<RoundPlace>,
     /// A geometry drag's release solves the sketch; off: the UI solves a slow sketch's off the UI thread.
     pub solve_on_drop: bool,
     /// Curves a dragged point lay on when its drag began: its drop takes nothing on them.
@@ -2168,6 +2170,7 @@ impl SketchEditor {
             glyph_row_at: None,
             drag: None,
             drag_origin: None,
+            drag_round: Vec::new(),
             solve_on_drop: true,
             drag_held: Vec::new(),
             drag_with: None,
@@ -4540,6 +4543,7 @@ impl SketchEditor {
     }
 
     pub fn tool_down(&mut self, data: &mut SketchData, p: DVec2, hovered: Option<EntityId>, shift: bool, double_click: bool) -> EditOutcome {
+        self.drag_round.clear();
         if self.text_dialog_open() {
             return EditOutcome::none();
         }
@@ -7438,6 +7442,7 @@ impl SketchEditor {
                 // A point pressed alone goes onto the pointer (live drag16-sk-line-length-end: pressed 1.8 mm off its
                 // end, the end is dropped at the pointer).
                 self.drag = Some(DragState::Geometry { handle, at: None });
+                self.drag_round = round_places(sk);
                 Some(DragStep { handle, to: p, off: self.drag_off(), origin: None, with: self.dragged_along(p), begins: true })
             }
             DragState::Geometry { handle, at } if at != Some(p) => Some(DragStep { handle, to: p, off: self.drag_off(), origin: self.drag_origin.clone(), with: self.dragged_along(p), begins: false }),
@@ -8027,6 +8032,7 @@ impl SketchEditor {
         }
         self.press = None;
         let drag_origin = self.drag_origin.take();
+        let drag_round = std::mem::take(&mut self.drag_round);
         self.drag_held.clear();
         self.drag_with = None;
         // An arrow clicked, not dragged, opens no box (live sketch-entity-copy-paste: the click after a paste on its
@@ -8316,6 +8322,7 @@ impl SketchEditor {
             None => EditOutcome::none(),
         };
         self.box_end = None;
+        carry_round_labels(data, &drag_round);
         out
     }
 
@@ -9466,14 +9473,8 @@ impl SketchEditor {
                 self.chamfer_distance_b = v;
             }
         }
-        // A radius' label on its arc's centre goes with the centre (live2 hm1221-userflow4 s199: a new fillet's R5 typed 2).
-        let centre = |sk: &Sketch, curve: EntityId| sk.point(sk.entity(curve)?.center()?);
-        if report.is_solved()
-            && let Some(ConstraintKind::Radius { curve, .. }) = data.sketch.constraint(cid).map(|c| c.kind.clone())
-            && let Some((was, now)) = centre(&solved, curve).zip(centre(&data.sketch, curve))
-            && let Some(l) = data.dimension_labels.get_mut(&cid.0).filter(|l| DVec2::new(l[0], l[1]).distance(was) < 1e-9)
-        {
-            *l = [now.x, now.y];
+        if report.is_solved() {
+            carry_round_labels(data, &round_places(&solved));
         }
         if !report.is_solved() {
             // Live (qa5 dim conflict): the value is taken (the label reads it,
@@ -9490,7 +9491,8 @@ impl SketchEditor {
         if let Some(at) = self.dim_edit.as_ref().filter(|d| d.constraint == cid).and_then(|d| d.at) {
             return Some(at);
         }
-        data.dimension_labels.get(&cid.0).map(|l| DVec2::new(l[0], l[1])).or_else(|| default_label_pos(&data.sketch, k, self.world_per_px))
+        let dragged = self.geometry_dragging().then(|| self.drag_round.iter().find(|r| r.0 == cid)).flatten();
+        data.dimension_labels.get(&cid.0).map(|l| DVec2::new(l[0], l[1])).map(|l| dragged.and_then(|r| r.carried(&data.sketch, l)).unwrap_or(l)).or_else(|| default_label_pos(&data.sketch, k, self.world_per_px))
     }
 
     /// Dimension label positions and texts for display (local coords).
@@ -9675,11 +9677,11 @@ impl SketchEditor {
         // Live (behaviours "qa (2026-10-26, P2 sketch) Copy/paste inside a
         // sketch"): the copy lands on the pointer, selected, with the Transform tool on it, and nothing is said. The
         // pointer is at the mean of the copied curves' centres (live cp415-two-lines-coincident: (0,0)-(30,0) and
-        // (30,0)-(30,20) pasted at (50,10) start at (27.5, 5)).
+        // (30,0)-(30,20) pasted at (50,10) start at (27.5, 5)), each its centre of mass (live2 hm1222-arcpaste: an arc's).
         let xy = |t: &serde_json::Value, k: &str| t.get(k).and_then(|p| Some(DVec2::new(p.get(0)?.as_f64()?, p.get(1)?.as_f64()?)));
         let texts: Vec<serde_json::Value> = v.get("texts").and_then(|t| t.as_array().cloned()).unwrap_or_default();
         let has_curves = clip.entities().any(|e| clip.curve(e.id).is_some());
-        let mut centres: Vec<DVec2> = clip.entities().filter(|e| !has_curves || clip.curve(e.id).is_some()).filter_map(|e| clip.entity_bbox(e.id)).map(|b| b.center()).collect();
+        let mut centres: Vec<DVec2> = clip.entities().filter(|e| !has_curves || clip.curve(e.id).is_some()).filter_map(|e| clip.curve(e.id).map(|c| c.mass_centre()).or_else(|| clip.entity_bbox(e.id).map(|b| b.center()))).collect();
         for t in &texts {
             let (Some(lo), Some(right)) = (xy(t, "origin"), xy(t, "right")) else { continue };
             let up = (right - lo).perp().normalize_or_zero() * t.get("height").and_then(|h| h.as_f64()).unwrap_or(0.0);
@@ -12811,6 +12813,42 @@ fn linear_dim(out: &mut Vec<[DVec2; 2]>, p1: DVec2, p2: DVec2, u: Option<DVec2>,
     arrow(out, q1, -dir, s);
     arrow(out, q2, dir, s);
     DimLine { index, q1, dir, len, t }
+}
+
+/// A radius or diameter dimension's circle: its label keeps its angle round the centre and its distance in radii (live's
+/// labelAngle and labelRatio; live2 hm1221-userflow4 s321: 3.855 mm typed 5 takes the label from 30.3 to 39.5 px).
+#[derive(Clone, Copy, Debug)]
+struct RoundPlace(ConstraintId, DVec2, f64);
+
+impl RoundPlace {
+    fn of(sk: &Sketch, c: &noshape_sketch::Constraint) -> Option<Self> {
+        let (ConstraintKind::Radius { curve, .. } | ConstraintKind::Diameter { curve, .. }) = c.kind else { return None };
+        match sk.curve(curve)? {
+            Curve2::Circle { center, radius } | Curve2::Arc { center, radius, .. } if radius > 0.0 => Some(Self(c.id, center, radius)),
+            _ => None,
+        }
+    }
+
+    /// Where a label that was at `label` goes with the circle as it is in `sk`.
+    fn carried(&self, sk: &Sketch, label: DVec2) -> Option<DVec2> {
+        let now = Self::of(sk, sk.constraint(self.0)?)?;
+        Some(now.1 + (label - self.1) * (now.2 / self.2))
+    }
+}
+
+fn round_places(sk: &Sketch) -> Vec<RoundPlace> {
+    sk.constraints().filter_map(|c| RoundPlace::of(sk, c)).collect()
+}
+
+/// Moves the radius and diameter labels with their circles, `before` as they were when the labels were put there.
+fn carry_round_labels(data: &mut SketchData, before: &[RoundPlace]) {
+    for r in before {
+        if let Some(l) = data.dimension_labels.get_mut(&r.0.0)
+            && let Some(at) = r.carried(&data.sketch, DVec2::new(l[0], l[1]))
+        {
+            *l = [at.x, at.y];
+        }
+    }
 }
 
 /// A radius or diameter dimension as its text sits (live sketch-edit-feel-1122 S2): outside the curve a leader from
@@ -21854,6 +21892,34 @@ mod tests {
         assert!(near(before) && near(after) && before.1.distance(after.1) > 1e-3, "{before:?} {after:?}");
     }
 
+    /// Live2 hm1221-userflow4 s321: a diameter of 3.855 mm typed 5 takes its label out in the same ratio; the circle dragged
+    /// takes the label along, at each step and once let go.
+    #[test]
+    fn a_diameters_label_goes_with_its_circle() {
+        let (mut ed, mut d) = editor(Tool::Select);
+        let circle = d.sketch.add_circle(v(0.02, 0.01), 0.0019275);
+        let cid = d.sketch.add_constraint(ConstraintKind::Diameter { curve: circle, value: 0.003855 }).unwrap();
+        let off = v(-0.004, 0.003);
+        d.dimension_labels.insert(cid.0, [0.02 + off.x, 0.01 + off.y]);
+        ed.apply_dimension(&mut d, cid, "5", &UnitPrefs::default(), &noshape_units::EmptyScope).unwrap();
+        let grown = off * (5.0 / 3.855);
+        let from_centre = |ed: &SketchEditor, d: &SketchData| {
+            let c = d.sketch.point(d.sketch.entity(circle).unwrap().center().unwrap()).unwrap();
+            (c, ed.dimension_labels(d, &UnitPrefs::default())[0].1 - c)
+        };
+        assert!(from_centre(&ed, &d).1.distance(grown) < 1e-6, "typed 5: {:?}", from_centre(&ed, &d));
+        let (at, to) = (v(0.02, 0.01), v(0.03, 0.02));
+        let centre = d.sketch.entity(circle).unwrap().center();
+        ed.tool_down(&mut d, at, centre, false, false);
+        ed.tool_drag(&mut d, (at + to) * 0.5);
+        ed.tool_drag(&mut d, to);
+        let (centre, label) = from_centre(&ed, &d);
+        assert!(centre.distance(to) < 1e-4 && label.distance(grown) < 1e-6, "dragged: {centre:?} {label:?}");
+        ed.tool_up(&mut d, to);
+        let (centre, label) = from_centre(&ed, &d);
+        assert!(centre.distance(to) < 1e-4 && label.distance(grown) < 1e-6, "let go: {centre:?} {label:?}");
+    }
+
     /// Live2 hm1221-userflow4 s304, s380, s386: a dimension from a line to a circle's centre, hovered, lights the line and
     /// the whole circle.
     #[test]
@@ -28627,6 +28693,23 @@ mod tests {
         assert!(ed.paste_clipboard(&mut d, &clip));
         let exprs: Vec<String> = d.sketch.constraints().filter_map(|c| d.dimension_exprs.get(&c.id.0)).map(|e| e.text.clone()).collect();
         assert_eq!(exprs, ["30 mm", "30 mm"]);
+    }
+
+    /// Live2 hm1222-arcpaste: an arc's copy has its centre of mass along its length on the pointer (px (1162, 435) is
+    /// (22.0675, 23.2670) mm there), radius and angles kept.
+    #[test]
+    fn a_pasted_arc_has_its_centre_of_mass_on_the_pointer() {
+        let (mut ed, mut d) = editor(Tool::Select);
+        let (radius, from, to) = (0.0103176, 0.2279, 2.9137);
+        let arc = d.sketch.add_arc_angles(v(-0.0298771, 0.0077197), radius, from, to);
+        ed.selection = vec![arc];
+        let clip = ed.copy_selection(&d).unwrap();
+        ed.pointer_move(&mut d, v(0.022029, 0.023268), false, false);
+        assert!(ed.paste_clipboard(&mut d, &clip));
+        let copy = d.sketch.entities().filter(|e| e.id != arc).find_map(|e| d.sketch.curve(e.id)).unwrap();
+        let noshape_sketch::Curve2::Arc { center, radius: r, start_angle, end_angle } = copy else { panic!("{copy:?}") };
+        assert!(center.distance(v(0.0220292, 0.0157839)) < 5e-5, "{center:?}");
+        assert!((r - radius).abs() < 1e-9 && (start_angle - from).abs() < 1e-9 && (end_angle - to).abs() < 1e-9);
     }
 
     /// Live cp415-dim-line-to-sketch2 s49: a horizontal dimensioned line copied alone and pasted into another sketch
