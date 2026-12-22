@@ -70,6 +70,16 @@ impl Render for ItemDrag {
 /// Width of the open Sheets panel (live drawing/1036: x 40 to 300, its rows from 42 to 298).
 pub const SHEETS_W: f32 = 260.;
 
+/// Takes `item` out of the list, or adds it.
+fn toggle<T: PartialEq>(list: &mut Vec<T>, item: T) {
+    match list.iter().position(|x| *x == item) {
+        Some(k) => {
+            list.remove(k);
+        }
+        None => list.push(item),
+    }
+}
+
 /// How a row of the Sheets panel's tree is filled.
 struct SheetsFill {
     /// 0 for the tree's outermost rows; the fill starts 20 px further in per level.
@@ -96,7 +106,6 @@ fn sheets_row(id: impl Into<SharedString>, fill: SheetsFill) -> Stateful<Div> {
     let hover_mark = format!("sheets-hover:{id}");
     h_flex()
         .id(id)
-        .group("sheets-row")
         .relative()
         .h(px(crate::ui::ROW_H))
         .flex_none()
@@ -106,7 +115,7 @@ fn sheets_row(id: impl Into<SharedString>, fill: SheetsFill) -> Stateful<Div> {
         .text_size(px(crate::ui::ROW_TEXT))
         .text_color(p().text)
         .when_some(base, |d, (color, mark)| d.child(div().absolute().left(px(left)).right(px(1.)).top_0().bottom_0().bg(color).debug_selector(|| mark)))
-        .child(div().absolute().left(px(hover_left)).right(px(1.)).top_0().h(px(hover_h)).group_hover("sheets-row", |d| d.bg(hover)).debug_selector(|| hover_mark))
+        .child(div().absolute().left(px(hover_left)).right(px(1.)).top_0().h(px(hover_h)).hover(|d| d.bg(hover)).debug_selector(|| hover_mark))
 }
 
 /// The card beside a hovered reference row of the Sheets panel (live drw-sheet-ref-change-config s2): its name, badge and
@@ -168,6 +177,7 @@ impl DrawingEditor {
     pub fn show_sheet(&mut self, i: usize, cx: &mut Context<Self>) {
         self.sheet = i;
         self.selection.clear();
+        self.closed_views.clear();
         self.tool = Tool::Select;
         self.panel = None;
         self.preview = None;
@@ -550,34 +560,33 @@ impl DrawingEditor {
         }
         let (label, icon) = self.view_row_label(sheet, v);
         let id = v.id;
-        // Live (K20): a click selects the view (Ctrl+click adds); the current
-        // sheet's only, the selection being the current sheet's.
+        // Live (K20): a click selects the view (Ctrl+click adds), one under a closed sheet too, which stays closed
+        // (live2 hm1222-drwlooks).
         let current = std::ptr::eq(sheet, self.current_sheet());
         let sheet_i = self.drawing.sheets.iter().position(|s| std::ptr::eq(s, sheet)).unwrap_or(self.sheet);
-        let selected = current && self.selection.contains(&Sel::View(id));
+        let selected = if current { self.selection.contains(&Sel::View(id)) } else { self.closed_views.contains(&(sheet_i, id)) };
         let popup = (current && self.row_rename.as_ref().map(|r| r.0) == Some(RowRename::View(id))).then(|| self.row_rename_popup(cx));
         sheets_row(format!("dr-view-{sheet_i}-{}", v.id.0), SheetsFill { level: 2 + depth as usize, selected, tinted: false, whole_hover: false })
             .pl(px(indent + 20. * depth as f32))
             .text_color(rgb(0x666666))
             .child(sheets_icon(icon, cx))
             .child(div().flex_1().truncate().child(label))
-            .when(current, |row| {
-                row.on_drag(ItemDrag { view: Some(id), table: None }, |d, _, _, cx| cx.new(|_| d.clone())).on_click(cx.listener(move |this, e: &ClickEvent, _, cx| {
-                    let m = e.modifiers();
-                    if m.control || m.platform {
-                        match this.selection.iter().position(|s| *s == Sel::View(id)) {
-                            Some(k) => {
-                                this.selection.remove(k);
-                            }
-                            None => this.selection.push(Sel::View(id)),
-                        }
-                    } else {
-                        this.selection = vec![Sel::View(id)];
-                    }
+            .when(current, |row| row.on_drag(ItemDrag { view: Some(id), table: None }, |d, _, _, cx| cx.new(|_| d.clone())))
+            .on_click(cx.listener(move |this, e: &ClickEvent, _, cx| {
+                let m = e.modifiers();
+                let add = m.control || m.platform;
+                if !add {
+                    this.selection.clear();
+                    this.closed_views.clear();
+                }
+                if current {
+                    toggle(&mut this.selection, Sel::View(id));
                     this.sheets_clicked_view = Some(id);
-                    this.redraw(cx);
-                }))
-            })
+                } else {
+                    toggle(&mut this.closed_views, (sheet_i, id));
+                }
+                this.redraw(cx);
+            }))
             .when_some(popup, |row, p| row.child(p))
             // Onshape's view row menu (live dom/context-menus-drawing-sheets.txt):
             // Properties... | Replace... (the view's reference) | Delete.
@@ -706,12 +715,16 @@ impl DrawingEditor {
         let n_sheets = self.drawing.sheets.len();
         let drop_at = self.sheet_drop.filter(|_| cx.has_active_drag());
         let sel_rows = self.sheet_rows.clone();
+        let closed_views = self.closed_views.clone();
         let sheet_row = |i: usize, s: &Sheet, active: bool, selected: bool, cx: &mut Context<Self>| {
             // Dragged: the selected rows when this one is among them.
             let rows: Vec<usize> = if selected && sel_rows.len() > 1 { sel_rows.clone() } else { vec![i] };
             let drag = SheetDrag { rows };
             let name = s.name.clone();
-            sheets_row(format!("dr-sheet-tab-{i}"), SheetsFill { level: 0, selected, tinted: active, whole_hover: false })
+            // Live (live2 hm1222-drwlooks): a closed sheet's row is tinted as the open one's while a view under it is
+            // selected.
+            let holds_clicked = closed_views.iter().any(|(k, _)| *k == i);
+            sheets_row(format!("dr-sheet-tab-{i}"), SheetsFill { level: 0, selected, tinted: active || holds_clicked, whole_hover: false })
                 .map(|d| crate::ui_script::mark(d, || format!("sheet_tab:{name}")))
                 .on_drag(drag, |d, _, _, cx| cx.new(|_| d.clone()))
                 // The drop goes before this row (upper half) or after it.
@@ -974,7 +987,7 @@ impl DrawingEditor {
                     let pin = vs.first().and_then(|v| self.reference_pin(s, v.id));
                     // Live (drawing/1033, drw-shiftN-view, q2313/07): the reference of a view clicked in the tree is tinted
                     // (not of one a right-click took: 291, 1063).
-                    let tinted = self.sheets_clicked_view.is_some_and(|v| active && self.selection.contains(&Sel::View(v)) && vs.iter().any(|w| w.id == v));
+                    let tinted = vs.iter().any(|w| if active { self.sheets_clicked_view == Some(w.id) && self.selection.contains(&Sel::View(w.id)) } else { self.closed_views.contains(&(i, w.id)) });
                     list = list.child(ref_row(self, key, r, src, pin, &config, (1, tinted), cx));
                     for v in vs {
                         list = list.child(self.sheet_view_row(s, v, 75., cx));

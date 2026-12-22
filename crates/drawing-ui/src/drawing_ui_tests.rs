@@ -1492,6 +1492,33 @@ fn esc_closes_revision_table_properties_and_drops_the_selection(cx: &mut TestApp
     });
 }
 
+/// Exclude from cut: where a pin's rim lies on its hole's, a click takes the pin, whose rim is nearer the viewer (live2
+/// drw-section-exclude-from-cut); the block's own edge takes the block.
+#[gpui::test]
+fn excluding_a_part_takes_the_upper_of_two_rims_on_one_another(cx: &mut TestAppContext) {
+    START.set(Some("pin-block-asm-drawing"));
+    let (window, editor) = drawing(cx, "exclude-upper-rim");
+    real_sheet(cx, window, &editor);
+    cx.update(|cx| {
+        use noshape_model::drawing::views::EdgeGeom;
+        let e = editor.read(cx);
+        let b = e.built.as_ref().expect("built");
+        let above = |pl: &noshape_model::drawing::build::ViewPlacement| {
+            let edges = &e.geoms.get(&pl.id)?.model_edges;
+            let rim = |of_hole: bool| edges.iter().find_map(|m| match m.geom {
+                EdgeGeom::Circle { center, radius, face_on: true, bore, .. } if bore == of_hole => Some((m.body.clone(), center, radius)),
+                _ => None,
+            });
+            Some((*pl, rim(false)?, rim(true)?))
+        };
+        let (pl, (pin, c, r), (block, ..)) = b.placements.iter().find_map(above).expect("the view from above");
+        let k = std::f64::consts::FRAC_1_SQRT_2 * r;
+        assert_ne!(pin, block);
+        assert_eq!(e.edge_body_at(pl.to_sheet([c[0] + k, c[1] + k])), Some(pin), "the rims");
+        assert_eq!(e.edge_body_at(pl.to_sheet([c[0] + 0.02, c[1] + 0.004])), Some(block), "the block's side");
+    });
+}
+
 /// Live2 drw-section-view-section-depth: with Section depth on (Up to entity, nothing picked), a click off the views
 /// once the cutting line is placed places the view without making it: the mode tabs go and ✓ waits; picking the
 /// depth entity then makes the view there.

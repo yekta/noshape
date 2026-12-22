@@ -261,8 +261,12 @@ impl DrawingEditor {
                     }
                 }
             }
-            // Nor a Deviation's or Limits' stacked values (live dp213-tol-deviation, -tol-limits: "1.575").
-            if sheet.annotations.iter().any(|a| a.id == id && matches!(a.format.tolerance, noshape_model::drawing::Tolerance::Deviation { .. } | noshape_model::drawing::Tolerance::Limits { .. })) {
+            // Nor a Deviation's or Limits' stacked values (live dp213-tol-deviation, -tol-limits: "1.575"), nor a
+            // dimension's fit (live drw-dimension-tolerance-fit, -fit-tolerance-only, -fit-with-tolerance).
+            if sheet.annotations.iter().any(|a| {
+                use noshape_model::drawing::Tolerance;
+                a.id == id && (matches!(a.format.tolerance, Tolerance::Deviation { .. } | Tolerance::Limits { .. }) || dim && matches!(a.format.tolerance, Tolerance::Fit { .. }))
+            }) {
                 words.truncate(1);
             }
             words.join(" ")

@@ -5247,3 +5247,26 @@ fn the_sheets_panels_rows_fill_as_lives(cx: &mut TestAppContext) {
     press(cx, window, &format!("sheets-hover:{sheet}"));
     assert_eq!((at(cx, format!("sheets-selected:{sheet}")), at(cx, format!("sheets-tinted:{sheet}"))), (Some((2., 256., 26.)), None));
 }
+
+/// Live (live2 hm1222-drwlooks): a click on a view under a sheet that isn't open selects it, its sheet's and its
+/// reference's rows tinted; the open sheet stays open and tinted. Escape clears it.
+#[gpui::test]
+fn a_view_under_a_closed_sheet_is_selected_by_a_click(cx: &mut TestAppContext) {
+    SUGGESTED.set(true);
+    let (window, editor) = drawing(cx, "closed-sheet-view");
+    real_sheet(cx, window, &editor);
+    let view = cx.update(|cx| editor.read(cx).current_sheet().real_views().next().expect("a view").id);
+    cx.update(|cx| editor.update(cx, |e, cx| e.toggle_sheets_panel(cx)));
+    cx.update(|cx| editor.update(cx, |e, cx| e.add_sheet_after(0, cx)));
+    draw(cx, window);
+    let shown = |cx: &mut TestAppContext, id: &str| VisualTestContext::from_window(window, cx).debug_bounds(Box::leak(id.to_string().into_boxed_str())).is_some();
+    let looks = |cx: &mut TestAppContext| (shown(cx, &format!("sheets-selected:dr-view-0-{}", view.0)), shown(cx, "sheets-tinted:dr-sheet-tab-0"), shown(cx, "sheets-tinted:dr-sheet-ref-0-0"), shown(cx, "sheets-tinted:dr-sheet-tab-1"));
+    assert_eq!(cx.update(|cx| editor.read(cx).sheet), 1, "the new sheet is open");
+    assert_eq!(looks(cx), (false, false, false, true));
+    press(cx, window, &format!("sheets-hover:dr-view-0-{}", view.0));
+    assert_eq!(looks(cx), (true, true, true, true));
+    assert_eq!(cx.update(|cx| editor.read(cx).sheet), 1, "the sheet stays closed");
+    cx.update(|cx| editor.update(cx, |e, cx| e.cancel(cx)));
+    draw(cx, window);
+    assert_eq!(looks(cx), (false, false, false, true));
+}

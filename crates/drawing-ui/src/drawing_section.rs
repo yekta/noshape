@@ -250,11 +250,15 @@ impl DrawingEditor {
         // Edges of the sheet's views only: a pending view's preview follows
         // the pointer and would cover the click.
         let sheet = self.current_sheet();
-        let h = b.hit_where(c, self.tol_mm(noshape_scene::drawing_tools::PICKBOX_PX), &|t: &PickTarget| matches!(t, PickTarget::Edge { view, .. } if sheet.view(*view).is_some()))?;
-        let PickTarget::Edge { view, edge } = b.picks.get(h as usize)?.clone() else { return None };
-        let g = self.geoms.get(&view)?;
-        let m = g.edges.get(edge as usize)?.model?;
-        Some(g.model_edges.get(m as usize)?.body.clone())
+        let hits = b.hits_where(c, self.tol_mm(noshape_scene::drawing_tools::PICKBOX_PX), &|t: &PickTarget| matches!(t, PickTarget::Edge { view, .. } if sheet.view(*view).is_some()));
+        // Of edges on one another, the one nearest the viewer (live drw-section-exclude-from-cut: a pin's top rim over
+        // its hole's).
+        let edges = hits.iter().filter_map(|h| {
+            let PickTarget::Edge { view, edge } = b.picks.get(*h as usize)? else { return None };
+            let g = self.geoms.get(view)?;
+            g.model_edges.get(g.edges.get(*edge as usize)?.model? as usize)
+        });
+        edges.min_by(|a, b| a.depth.total_cmp(&b.depth)).map(|e| e.body.clone())
     }
 
     pub(crate) fn toggle_section_depth(&mut self, on: bool, window: &mut Window, cx: &mut Context<Self>) {

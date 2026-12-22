@@ -4771,6 +4771,25 @@ fn an_other_documents_released_items_leave_out_obsoleted_revisions(cx: &mut Test
     assert!(shown(cx, "ins-other-v-0".into()));
 }
 
+/// Live2 hm1222-grprow: the new group's row has no line under it, and its name is red until the first instance is picked.
+#[gpui::test]
+fn a_new_groups_row_is_red_until_the_first_pick_and_has_no_line(cx: &mut TestAppContext) {
+    let path = two_parts_document(cx, "group-new-row", |_| {});
+    let (window, view) = open_assembly_with_front(cx, &path);
+    let shown = |cx: &mut TestAppContext| {
+        draw(cx, window);
+        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+        ["group-new empty", "group-new", "related-line"].map(|id| vcx.debug_bounds(id).is_some())
+    };
+    cx.update(|cx| view.update(cx, |v, cx| v.open_group(None, vec![], vec![], cx)));
+    assert_eq!(shown(cx), [true, false, false], "nothing picked");
+    cx.update(|cx| view.update(cx, |v, cx| {
+        let one = instance(v, "Part 1 <1>", cx);
+        v.open_group(None, vec![one], vec![], cx);
+    }));
+    assert_eq!(shown(cx), [false, true, false], "one picked");
+}
+
 /// Live2 asm-dialogs-1119 grp / gok: Group on a fixed part and a part Revolute-mated to it shows the mate's error as the
 /// dialog opens (not only after ✓), and ✓ clears the selection.
 #[gpui::test]

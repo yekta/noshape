@@ -1233,7 +1233,16 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                                 redraw(cx).await;
                                 let row = json!({ row_key: pick });
                                 // (A native-style select's list: its rows are a menu's.)
-                                let found = cx.update(|_, cx| locate(&row, &ps, &asm, &drw, cx).or_else(|e| if row_key == "list_row" { locate(&json!({ "menu": pick }), &ps, &asm, &drw, cx) } else { Err(e) })).unwrap_or_else(|e| Err(e.to_string()));
+                                let look = |cx: &mut AsyncWindowContext| cx.update(|_, cx| locate(&row, &ps, &asm, &drw, cx).or_else(|e| if row_key == "list_row" { locate(&json!({ "menu": pick }), &ps, &asm, &drw, cx) } else { Err(e) })).unwrap_or_else(|e| Err(e.to_string()));
+                                let mut found = look(cx);
+                                // Another list was open and took the click to close: live's runner picks a native select's
+                                // option whatever is open (drw-export-formats s8).
+                                if found.is_err() && row_key == "list_row" {
+                                    let _ = cx.update(|window, cx| press(window, cx, at, button, mods, 1));
+                                    sleep(cx, 300).await;
+                                    redraw(cx).await;
+                                    found = look(cx);
+                                }
                                 match found {
                                     Ok(mut at) => {
                                         // A row below the list's fold (a select shows 7½ rows) is wheeled into view first, as

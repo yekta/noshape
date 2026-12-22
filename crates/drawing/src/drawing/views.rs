@@ -1356,6 +1356,8 @@ pub struct ModelEdge {
     /// part (c2-duct-multipart: 26 LINEs twice or three times), where edges merely on one another in the view are
     /// written once.
     pub shared: bool,
+    /// How far its middle lies along the viewing direction (m): of edges on one another, the least is the nearest.
+    pub depth: f64,
 }
 
 impl ModelEdge {
@@ -2986,7 +2988,8 @@ fn model_edge(body: &Arc<Body>, edge_index: usize, frame: &ViewFrame, topo: &mut
     }
     // Not an edge in Onshape (a seam or degenerated edge; a sheet's boundary is one).
     let seam = !topo.shown.edges.get(edge_index).copied().unwrap_or(true);
-    Some(ModelEdge { body: body.id.clone(), name: body.edges[edge_index].clone(), geom, conic, ends, seam, freeform, shared: false })
+    let depth = e.point_at((info.first_param + info.last_param) / 2.0).unwrap_or(info.start).dot(frame.dir);
+    Some(ModelEdge { body: body.id.clone(), name: body.edges[edge_index].clone(), geom, conic, ends, seam, freeform, shared: false, depth })
 }
 
 /// Axes of (at least half) cylindrical faces perpendicular to the view

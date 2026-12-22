@@ -258,13 +258,25 @@ impl BuiltSheet {
         self.nearest_where(p, accept).filter(|(_, d)| *d < reach_limit(tol)).map(|(k, _)| k)
     }
 
+    /// [`Self::hit_where`]'s target and the others as near as it: lines on one another (a pin's rim on its hole's).
+    pub fn hits_where(&self, p: [f64; 2], tol: f64, accept: &dyn Fn(&PickTarget) -> bool) -> Vec<u32> {
+        /// mm: two circles on one another, each its own chords.
+        const SAME: f64 = 0.02;
+        let Some((first, near)) = self.nearest_where(p, accept).filter(|(_, d)| *d < reach_limit(tol)) else { return Vec::new() };
+        let mut hits = vec![first];
+        for l in self.geometry.lines.iter().filter(|l| l.pick != 0 && self.picks.get(l.pick as usize).is_some_and(accept)) {
+            if !hits.contains(&l.pick) && line_distance(l, p) <= near + SAME {
+                hits.push(l.pick);
+            }
+        }
+        hits
+    }
+
     /// The closest line pick target to a sheet point among those `accept` takes, with its distance (mm).
     pub fn nearest_where(&self, p: [f64; 2], accept: &dyn Fn(&PickTarget) -> bool) -> Option<(u32, f64)> {
         let mut best: Option<(u32, f64)> = None;
         for l in self.geometry.lines.iter().filter(|l| l.pick != 0 && self.picks.get(l.pick as usize).is_some_and(accept)) {
-            let n = l.points.len();
-            let segs = if l.closed { n } else { n.saturating_sub(1) };
-            let d = (0..segs).map(|i| dist_to_segment(p, l.points[i], l.points[(i + 1) % n])).fold(f64::INFINITY, f64::min);
+            let d = line_distance(l, p);
             if best.is_none_or(|(_, bd)| d < bd) {
                 best = Some((l.pick, d));
             }
@@ -3320,6 +3332,12 @@ pub(crate) fn frame_gap(height: f64, scale: f64) -> f64 {
 /// with the 7 px pickbox; a pointer's whole pixels reach the sheet through f32 window coordinates, a hair either side).
 fn reach_limit(tol: f64) -> f64 {
     tol * (1.0 - 1e-4)
+}
+
+fn line_distance(l: &Polyline2, p: [f64; 2]) -> f64 {
+    let n = l.points.len();
+    let segs = if l.closed { n } else { n.saturating_sub(1) };
+    (0..segs).map(|i| dist_to_segment(p, l.points[i], l.points[(i + 1) % n])).fold(f64::INFINITY, f64::min)
 }
 
 #[cfg(test)]

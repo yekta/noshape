@@ -625,6 +625,8 @@ pub struct DrawingEditor {
     pub mbd_model: usize,
     /// Selected rows of the Sheets panel (sheet indices).
     pub sheet_rows: Vec<usize>,
+    /// Selected views under closed sheets (sheet index, view): view ids count from 1 on each sheet.
+    pub closed_views: Vec<(usize, ViewId)>,
     /// The view last clicked in the Sheets panel: its reference's row is tinted while it stays selected.
     pub sheets_clicked_view: Option<ViewId>,
     /// The Sheets panel's Shift+N "Rename" popup: its row and field.
@@ -936,6 +938,7 @@ impl DrawingEditor {
             right_panel: None,
             mbd_model: 0,
             sheet_rows: Vec::new(),
+            closed_views: Vec::new(),
             sheets_clicked_view: None,
             row_rename: None,
             shortcut_sheet: None,
@@ -1040,6 +1043,7 @@ impl DrawingEditor {
         self.sheet = self.sheet.min(self.drawing.sheets.len() - 1);
         let n = self.drawing.sheets.len();
         self.sheet_rows.retain(|i| *i < n);
+        self.closed_views.retain(|(i, v)| *i != self.sheet && self.drawing.sheets.get(*i).is_some_and(|s| s.view(*v).is_some()));
         let sheet = &self.drawing.sheets[self.sheet];
         self.selection.retain(|s| match s {
             Sel::View(v) | Sel::Edge(v, _) => sheet.view(*v).is_some(),

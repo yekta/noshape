@@ -6176,9 +6176,10 @@ impl AssemblyView {
                 let row = self.feature_row(FeatureRow { id: MateId(u64::MAX), open: true, icon: icon_path("group"), name, ok: false, inactive: false, suppressed: false, message: Some(SAME_GROUP.to_string()), has_limits: false, hidden: None, tooltip, flyout: None, implicit: vec![] }, cx);
                 div().debug_selector(|| "group-new error".into()).font_weight(FontWeight::BOLD).child(row).into_any_element()
             } else {
-                crate::ui::related_line(crate::ui::tree_row("group-new", true))
-                    .debug_selector(|| "group-new".into())
-                    .text_color(pal.text_faint)
+                // No line under it, unlike a new mate's; red until the first pick (live2 hm1222-grprow).
+                crate::ui::tree_row("group-new", true)
+                    .debug_selector(|| if members.is_empty() { "group-new empty".into() } else { "group-new".into() })
+                    .text_color(if members.is_empty() { pal.text_invalid } else { pal.text_faint })
                     .font_weight(FontWeight::BOLD)
                     .child(div().w(px(12.)))
                     .child(crate::assets::icon(&icon_path("group"), 14., cx))

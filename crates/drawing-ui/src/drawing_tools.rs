@@ -418,6 +418,7 @@ impl DrawingEditor {
         // A clicked annotation Esc deselects under the pointer stays drawn lit, as one a tool made (live drw-styles-radial
         // s16: 0.394 clicked, Esc, still read; with the pointer off it nothing is: drw-hcallout-palette-dual s24).
         let hovered = self.hover.and_then(|h| self.sel_of_pick(h)).filter(|s| matches!(s, Sel::Annotation(_)));
+        self.closed_views.clear();
         let deselected = self.selection.drain(..).filter(|s| Some(s) == hovered.as_ref());
         self.esc_kept.extend(deselected);
         self.redraw(cx);
@@ -2438,7 +2439,13 @@ impl DrawingEditor {
                 let c = self.cursor;
                 (r[0]..=r[2]).contains(&c[0]) && (r[1]..=r[3]).contains(&c[1])
             }) => {}
-            None => self.selection.clear(),
+            None => {
+                self.selection.clear();
+                self.closed_views.clear();
+            }
+        }
+        if pick.is_some() && !m.control && !m.platform {
+            self.closed_views.clear();
         }
         self.status = None;
         self.redraw(cx);
