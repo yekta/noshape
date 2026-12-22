@@ -178,6 +178,83 @@ fn sketch_fillet_lights_a_line_beside_a_corner_as_select(cx: &mut TestAppContext
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
+/// Live2 hm1221-userflow4 s137, both takes: at rest on the end Extend just picked nothing lights, the region the line
+/// ends in neither (ours lit its outline).
+#[gpui::test]
+fn extends_picked_line_doesnt_light_the_region_behind_it(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view) = sketch_with(cx, "extend-region", Tool::CornerRect);
+    click(cx, window, &view, (400., 250.));
+    click(cx, window, &view, (650., 400.));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Line, w, cx))).unwrap();
+    click(cx, window, &view, (450., 320.));
+    click(cx, window, &view, (550., 320.));
+    keys(cx, window, &["escape"]);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Extend, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let pointer = Pointer::new(cx, window, &view);
+    let lit = |cx: &mut TestAppContext| cx.update(|cx| {
+        let v = view.read(cx);
+        let ed = v.sketch.as_ref().unwrap();
+        (ed.hover.is_some(), ed.hover_region.is_some() || matches!(v.hover, Some(Reference::SketchRegion { .. })))
+    });
+    let mut wrong = Vec::new();
+    pointer.move_to(cx, &view, DVec2::new(600., 370.));
+    let inside = lit(cx);
+    for off in [DVec2::ZERO, DVec2::new(-2., 1.), DVec2::new(-6., -2.)] {
+        let at = DVec2::new(550., 320.) + off;
+        pointer.move_to(cx, &view, at);
+        let before = lit(cx);
+        pointer.click(cx, &view, at);
+        pointer.settle(cx, &view);
+        let picked = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().extend_from.is_some());
+        let rest = lit(cx);
+        if (before, picked, rest) != ((true, false), true, (false, false)) {
+            wrong.push(format!("{off:?}: (line, region) lit before {before:?}, picked {picked}, at rest after {rest:?}"));
+        }
+        keys(cx, window, &["escape"]);
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Extend, w, cx))).unwrap();
+        pointer.move_to(cx, &view, DVec2::new(600., 370.));
+    }
+    assert!(wrong.is_empty(), "(inside the region: {inside:?})\n{}", wrong.join("\n"));
+}
+
+/// Live2 hm1221-userflow4 s211-s221, both takes: a fillet's Enter and its radius box's leave nothing lit under the
+/// still pointer (ours lit the corner's point and its glyphs); a move lights it again.
+#[gpui::test]
+fn a_fillets_enter_lights_nothing_until_the_pointer_moves(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view) = sketch_with(cx, "fillet-enter-unlit", Tool::Line);
+    for at in [(400., 300.), (500., 300.), (500., 200.)] {
+        click(cx, window, &view, at);
+    }
+    keys(cx, window, &["escape", "escape"]);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Fillet, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let pointer = Pointer::new(cx, window, &view);
+    let at = DVec2::new(500., 300.);
+    let lit = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().hover.is_some());
+    pointer.move_to(cx, &view, at);
+    let before = lit(cx);
+    pointer.click(cx, &view, at);
+    keys(cx, window, &["enter"]);
+    pointer.settle(cx, &view);
+    let boxed = cx.update(|cx| view.read(cx).dim_input.is_some());
+    let made = lit(cx);
+    keys(cx, window, &["2", "enter"]);
+    pointer.settle(cx, &view);
+    let closed = cx.update(|cx| view.read(cx).dim_input.is_none());
+    let sized = lit(cx);
+    keys(cx, window, &["escape"]);
+    pointer.settle(cx, &view);
+    let escaped = lit(cx);
+    assert_eq!((before, boxed, made, closed, sized, escaped), (true, true, false, true, false, false), "corner lit, box open, lit after Enter, box closed, lit after its Enter, after Esc");
+    pointer.move_to(cx, &view, at + DVec2::new(1., 0.));
+    assert!(lit(cx), "a move lights the corner's point again");
+}
+
 /// Live2 hover-p0 (ours-1118, qa FEEL-SKETCH-REACH-OUTSIDE) and live "feel (3D) retaken 11-18": outside sketch mode a
 /// shown sketch's line lights within 6.75 px of the pointer pixel's centre (live arc-reach-1203; 8: not) and stays lit
 /// to 10 px on the way out (12: not), and a point in a vertex's square, drawn as a disc.

@@ -1372,9 +1372,19 @@ impl PartStudioView {
     /// Whether pick `i` is the line Extend is extending or its picked end: neither lights over the pick's own band (live2
     /// hm1221-userflow4 s137).
     fn extend_picked(&self, i: u32) -> bool {
+        self.sketch_entity_of_pick(i).is_some_and(|e| self.extends_from(e))
+    }
+
+    fn extends_from(&self, e: noshape_sketch::EntityId) -> bool {
+        self.sketch.as_ref().is_some_and(|ed| ed.tool == Tool::Extend && ed.extend_from.is_some() && (ed.extend_from == Some(e) || ed.extend_end == Some(e)))
+    }
+
+    /// Whether the pointer is on the line Extend is extending: the region behind it doesn't light either (same step).
+    fn over_extended_line(&self, cx: &App) -> bool {
         let Some(ed) = self.sketch.as_ref().filter(|ed| ed.tool == Tool::Extend && ed.extend_from.is_some()) else { return false };
-        let e = self.sketch_entity_of_pick(i);
-        e.is_some() && (e == ed.extend_from || e == ed.extend_end)
+        let vp = self.viewport.read(cx);
+        let (o, d) = vp.ray(vp.pointer_position());
+        ed.plane_point(o, d).and_then(|p| self.sketch_reach_pick(p, cx)).is_some_and(|e| self.extends_from(e))
     }
 
     /// Whether pick `i` is what the dimension whose value box is open measures: it doesn't light while the box is open
@@ -1955,6 +1965,15 @@ impl PartStudioView {
         }
     }
 
+    /// A fillet or chamfer made, or its box's value entered: nothing lights under the still pointer (live2 hm1221-userflow4
+    /// s211-s221).
+    fn hold_hover_after_corner(&mut self, cx: &App) {
+        if self.sketch.as_ref().is_some_and(|ed| matches!(ed.tool, Tool::Fillet | Tool::Chamfer)) {
+            self.hold_sketch_hover(self.viewport.read(cx).pointer_position());
+            self.ui.sketch_hover_held_by_esc = false;
+        }
+    }
+
     fn sketch_hover(&mut self, gpu_id: Option<u32>, vp: &Entity<Viewport>, window: &mut Window, cx: &mut Context<Self>) -> bool {
         if let Some(at) = self.ui.sketch_hover_held_at {
             // Kept for the move that ends the hold: the pick may stay the same id, which the viewport says only once.
@@ -2054,7 +2073,7 @@ impl PartStudioView {
         // (Nor a plane parallel to it: live2 hm1219-pointpick-model s27, t1 = t2: in a sketch on the block's top face the Top
         // plane under the pointer stays dark and the click clears the selection.)
         let parallel = r.as_ref().is_some_and(|r| self.parallel_to_sketch_plane(r));
-        if drawing || parallel || (!use_face && r.as_ref().is_some_and(|r| self.is_own_sketch_plane(r, cx))) {
+        if drawing || parallel || self.over_extended_line(cx) || (!use_face && r.as_ref().is_some_and(|r| self.is_own_sketch_plane(r, cx))) {
             if self.hover.take().is_some() {
                 self.refresh_scene(false, cx);
             }
@@ -2245,9 +2264,9 @@ impl PartStudioView {
             ViewportEvent::PointerMove { position, modifiers } => {
                 let step = self.ui.pointer_last.map_or(DVec2::ZERO, |(last, step)| if position.distance(last) > 0.0 { *position - last } else { step });
                 self.ui.pointer_last = Some((*position, step));
-                // With no drawing tool, Mirror or Extend left (Esc ended it) a move in place lights it again too (live2 cm1216-sk-point
+                // With no drawing tool, Mirror, Extend, Fillet or Chamfer left (Esc ended it) a move in place lights it again too (live2 cm1216-sk-point
                 // s20: after the Point tool and Esc a 0 px move hovers the new point).
-                let tool_left = self.sketch.as_ref().is_some_and(|ed| !ed.tool.draws() && !matches!(ed.tool, Tool::Mirror | Tool::Extend));
+                let tool_left = self.sketch.as_ref().is_some_and(|ed| !ed.tool.draws() && !matches!(ed.tool, Tool::Mirror | Tool::Extend | Tool::Fillet | Tool::Chamfer));
                 let released = self.ui.sketch_hover_held_at.is_some_and(|h| h.distance(*position) > 0.5 || (tool_left && !self.ui.sketch_hover_held_by_esc));
                 if released {
                     (self.ui.sketch_hover_held_at, self.ui.sketch_hover_held_by_esc) = (None, false);
@@ -3526,6 +3545,7 @@ impl PartStudioView {
                         if let Some(ui) = this.ui_mut() {
                             ui.dim_completion = None;
                         }
+                        this.hold_hover_after_corner(cx);
                         this.commit_dimension(cid, &text, window, cx);
                     }
                     InputEvent::Change => {
@@ -8685,6 +8705,9 @@ impl PartStudioView {
                     }
                     E::Corner => {
                         if let Some(out) = this.with_sketch(cx, |ed, data| ed.commit_corner(data)) {
+                            if out.changed {
+                                this.hold_hover_after_corner(cx);
+                            }
                             this.apply_outcome(out, window, cx);
                         }
                         // Enter opens the radius value box (live sketch/115).
