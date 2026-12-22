@@ -89,6 +89,8 @@ struct SheetsFill {
     tinted: bool,
     /// The hover covers the whole row (a reference), not only what follows the arrow's column.
     whole_hover: bool,
+    /// Its menu is open over it: no hover (live2 drw-sheet-ref-change-config s2: #b0dcf4 under the pointer).
+    menu_open: bool,
 }
 
 /// A 26 px row of the Sheets panel. Live (live2 drwrows-1222; drawing/drw-shiftN-view, 1033, 767): unlike the feature
@@ -115,7 +117,7 @@ fn sheets_row(id: impl Into<SharedString>, fill: SheetsFill) -> Stateful<Div> {
         .text_size(px(crate::ui::ROW_TEXT))
         .text_color(p().text)
         .when_some(base, |d, (color, mark)| d.child(div().absolute().left(px(left)).right(px(1.)).top_0().bottom_0().bg(color).debug_selector(|| mark)))
-        .child(div().absolute().left(px(hover_left)).right(px(1.)).top_0().h(px(hover_h)).hover(|d| d.bg(hover)).debug_selector(|| hover_mark))
+        .when(!fill.menu_open, |d| d.child(div().absolute().left(px(hover_left)).right(px(1.)).top_0().h(px(hover_h)).hover(|d| d.bg(hover)).debug_selector(|| hover_mark)))
 }
 
 /// The card beside a hovered reference row of the Sheets panel (live drw-sheet-ref-change-config s2): its name, badge and
@@ -477,7 +479,7 @@ impl DrawingEditor {
         // The runner's target: a start's assembly as "start asm" (each runner's start has its own name).
         let mark = if label.starts_with("start ") && label.contains(" asm") { "start asm".to_string() } else { label.clone() };
         let is_bom = matches!(t.kind, TableKind::Bom { .. });
-        sheets_row(format!("dr-table-{sheet_i}-{id}"), SheetsFill { level: 1, selected: current && self.selection.contains(&Sel::Table(id)), tinted: false, whole_hover: false })
+        sheets_row(format!("dr-table-{sheet_i}-{id}"), SheetsFill { level: 1, selected: current && self.selection.contains(&Sel::Table(id)), tinted: false, whole_hover: false, menu_open: false })
             .map(|d| crate::ui_script::mark(d, move || format!("sheet_table:{mark}")))
             .on_drag(ItemDrag { view: None, table: Some(id) }, |d, _, _, cx| cx.new(|_| d.clone()))
             .pl(px(indent))
@@ -567,7 +569,7 @@ impl DrawingEditor {
         let sheet_i = self.drawing.sheets.iter().position(|s| std::ptr::eq(s, sheet)).unwrap_or(self.sheet);
         let selected = if current { self.selection.contains(&Sel::View(id)) } else { self.closed_views.contains(&(sheet_i, id)) };
         let popup = (current && self.row_rename.as_ref().map(|r| r.0) == Some(RowRename::View(id))).then(|| self.row_rename_popup(cx));
-        sheets_row(format!("dr-view-{sheet_i}-{}", v.id.0), SheetsFill { level: 2 + depth as usize, selected, tinted: false, whole_hover: false })
+        sheets_row(format!("dr-view-{sheet_i}-{}", v.id.0), SheetsFill { level: 2 + depth as usize, selected, tinted: false, whole_hover: false, menu_open: false })
             .pl(px(indent + 20. * depth as f32))
             .text_color(rgb(0x666666))
             .child(sheets_icon(icon, cx))
@@ -726,7 +728,7 @@ impl DrawingEditor {
             // Live (live2 hm1222-drwlooks): a closed sheet's row is tinted as the open one's while a view under it is
             // selected.
             let holds_clicked = closed_views.iter().any(|(k, _)| *k == i);
-            sheets_row(format!("dr-sheet-tab-{i}"), SheetsFill { level: 0, selected, tinted: active || holds_clicked, whole_hover: false })
+            sheets_row(format!("dr-sheet-tab-{i}"), SheetsFill { level: 0, selected, tinted: active || holds_clicked, whole_hover: false, menu_open: false })
                 .map(|d| crate::ui_script::mark(d, || format!("sheet_tab:{name}")))
                 .on_drag(drag, |d, _, _, cx| cx.new(|_| d.clone()))
                 // The drop goes before this row (upper half) or after it.
@@ -840,8 +842,9 @@ impl DrawingEditor {
             // (Selected by the right press, and kept while its menu and Change configuration are open: live
             // drw-sheet-ref-change-config s2-s5, Escape drops it.)
             let selected = this.sheets_ref_selected.as_deref() == Some(key.as_str());
+            let menu_open = selected && this.frame_menu.as_ref().is_some_and(|m| crate::os_menu::is_open_menu(m, cx));
             let click_key = key.clone();
-            sheets_row(key, SheetsFill { level, selected, tinted, whole_hover: true })
+            sheets_row(key, SheetsFill { level, selected, tinted, whole_hover: true, menu_open })
                 .when(tinted && !selected, |d| d.child(div().absolute().left(px(2. + 20. * level as f32)).right(px(1.)).bottom_0().h(px(1.)).bg(rgb(0xd5dfe7))))
                 .map(|d| crate::ui_script::mark(d, || format!("sheet_ref:{mark}")))
                 .cursor_pointer()
@@ -948,7 +951,7 @@ impl DrawingEditor {
                         last = Some(*sheet_i);
                         let s = &self.drawing.sheets[*sheet_i];
                         list = list.child(
-                            sheets_row(format!("dr-ref-{k}-sheet-{sheet_i}"), SheetsFill { level: 1, selected: false, tinted: false, whole_hover: false })
+                            sheets_row(format!("dr-ref-{k}-sheet-{sheet_i}"), SheetsFill { level: 1, selected: false, tinted: false, whole_hover: false, menu_open: false })
                                 .pl(px(24.))
                                 .text_color(rgb(0x666666))
                                 .child(div().w(px(20.)).flex_none().flex().items_center().justify_center().child(crate::assets::icon("sheet-page", 18., cx)))

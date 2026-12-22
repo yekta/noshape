@@ -2711,6 +2711,8 @@ fn a_configured_references_hover_shows_its_card(cx: &mut TestAppContext) {
     gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_down(row.center(), gpui_kit::MouseButton::Right, Modifiers::default());
     draw(cx, window);
     assert!(bounds(cx, "ref-card").is_some(), "kept beside the open menu");
+    // Its menu open, the row shows selected, not hovered (live2 drw-sheet-ref-change-config s2).
+    assert!(bounds(cx, "sheets-selected:dr-sheet-ref-0-0").is_some() && bounds(cx, "sheets-hover:dr-sheet-ref-0-0").is_none(), "selected under its menu");
 }
 
 /// A tooltip's text with line breaks measures as its widest line (a one-line measure panicked on them).

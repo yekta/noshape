@@ -1542,6 +1542,10 @@ impl PartStudioView {
             let theirs: std::collections::HashSet<&Reference> = made.iter().flat_map(|b| b.face_refs.iter()).collect();
             let mut out: Vec<Reference> = self.feature_geometry(f).into_iter().filter(|r| !theirs.contains(r)).collect();
             out.extend(made.iter().map(|b| Reference::Body(b.id.clone())));
+            // A sketch's row lights its curves, no point of them (live2 hm1221-userflow4 s513).
+            if let Some(sk) = self.display.sketches.iter().find(|s| s.feature == f && !s.curves.is_empty()) {
+                out.retain(|r| !matches!(r, Reference::SketchEntity { entity, .. } if sk.points.iter().any(|p| p.entity == *entity)));
+            }
             return out;
         }
         if self.ui.var_hover.is_some() {

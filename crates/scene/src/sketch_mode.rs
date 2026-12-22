@@ -886,6 +886,18 @@ struct PassedLine {
     crossed: bool,
 }
 
+/// A drawing tool's click and the pointer still on it (live2 hm1221-userflow4).
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum ClickRest {
+    /// The pointer has moved since, or the tool's clicks change nothing (a spline's keep their snap).
+    Moved,
+    /// A line's first click: its snap stays, the Origin under it lit (s13 s49 s65).
+    Lit,
+    /// The end of a line's segment and a tangent arc's clicks: no snap square, lit target, guide or glyph (s37 s40 s53
+    /// s69 s94 s455).
+    Plain,
+}
+
 pub struct SketchEditor {
     pub feature: FeatureId,
     pub frame: PlaneFrame,
@@ -933,9 +945,8 @@ pub struct SketchEditor {
     passed_lines: Vec<PassedLine>,
     /// A draw tool started while the pointer rests: nothing is drawn at it until it moves (live shortcuts-sk-1118).
     pointer_rests: bool,
-    /// A drawing tool's click placed something and the pointer hasn't moved since: no snap square, lit target, guide or
-    /// glyph shows at it (live2 hm1221-userflow4 s16-s94, s455: the new end plain).
-    click_rests: bool,
+    /// What shows at a drawing tool's last click until the pointer moves.
+    click_rests: ClickRest,
     /// Where the pointer was as a drawing tool started: the point there wakes once the pointer rests on sketch
     /// geometry before the first click ([`POINT_AT_START_REST`]).
     start_point_pending: Option<DVec2>,
@@ -2107,7 +2118,7 @@ impl SketchEditor {
             frame,
             hidden_here: false,
             pointer_rests: false,
-            click_rests: false,
+            click_rests: ClickRest::Moved,
             start_point_pending: None,
             last_move: None,
             tip_picked: Vec::new(),
@@ -3181,7 +3192,7 @@ impl SketchEditor {
 
     /// The snap as shown: none from a drawing tool's click until the pointer moves.
     pub fn shown_inference(&self) -> Option<&Inference> {
-        self.inference.as_ref().filter(|_| !(self.click_rests && self.tool.draws()))
+        self.inference.as_ref().filter(|_| !(self.click_rests == ClickRest::Plain && self.tool.draws()))
     }
 
     /// A drawing tool has placed its first click (or chains on): live recolours nothing under the pointer then, the
@@ -3667,7 +3678,9 @@ impl SketchEditor {
             _ => None,
         };
         self.pointer_rests &= self.cursor == Some(p);
-        self.click_rests &= self.cursor == Some(p);
+        if self.cursor != Some(p) {
+            self.click_rests = ClickRest::Moved;
+        }
         self.dim_pick_rests &= self.cursor == Some(p);
         if self.tool == Tool::Extend && self.extend_end.is_some() {
             self.extend_crossed |= self.cursor.is_some_and(|c| c != p && self.extend_preview(&data.sketch, c).is_some_and(|(_, on)| on.is_some()));
@@ -4638,7 +4651,11 @@ impl SketchEditor {
                 EditOutcome::none()
             }
             t if t.draws() => {
-                self.click_rests = true;
+                self.click_rests = match self.tool {
+                    Tool::Line if self.clicks.is_empty() && self.chain_end.is_none() => ClickRest::Lit,
+                    Tool::Line | Tool::TangentArc => ClickRest::Plain,
+                    _ => ClickRest::Moved,
+                };
                 if self.inference.is_none() {
                     self.inference = self.infer(&data.sketch, p, self.shift_held || shift);
                 }
@@ -9423,10 +9440,10 @@ impl SketchEditor {
             }
         }
         // A radius' label on its arc's centre goes with the centre (live2 hm1221-userflow4 s199: a new fillet's R5 typed 2).
+        let centre = |sk: &Sketch, curve: EntityId| sk.point(sk.entity(curve)?.center()?);
         if report.is_solved()
             && let Some(ConstraintKind::Radius { curve, .. }) = data.sketch.constraint(cid).map(|c| c.kind.clone())
-            && let centre = |sk: &Sketch| sk.point(sk.entity(curve)?.center()?)
-            && let Some((was, now)) = centre(&solved).zip(centre(&data.sketch))
+            && let Some((was, now)) = centre(&solved, curve).zip(centre(&data.sketch, curve))
             && let Some(l) = data.dimension_labels.get_mut(&cid.0).filter(|l| DVec2::new(l[0], l[1]).distance(was) < 1e-9)
         {
             *l = [now.x, now.y];
@@ -11303,9 +11320,14 @@ impl SketchEditor {
         self.picks_placed.iter().map(|p| p.0).collect()
     }
 
-    /// Whether the snap aligns with the Origin: it lights as hovered (live s6-spline-esc s6-8, the peach disc).
+    /// Whether the snap aligns with the Origin, or a line's first click still rests on it: it lights as hovered (live
+    /// s6-spline-esc s6-8, the peach disc; live2 hm1221-userflow4 s13).
     pub fn inference_lights_origin(&self, sk: &Sketch) -> bool {
-        self.shown_inference().is_some_and(|i| i.constraints.iter().any(|c| matches!(c, AutoConstraint::HorizontalWith(p) | AutoConstraint::VerticalWith(p) if *p == noshape_sketch::ORIGIN || is_origin(sk, *p))))
+        let origin = |p: EntityId| p == noshape_sketch::ORIGIN || is_origin(sk, p);
+        self.shown_inference().is_some_and(|i| {
+            (self.click_rests == ClickRest::Lit && i.entity.is_some_and(origin))
+                || i.constraints.iter().any(|c| matches!(c, AutoConstraint::HorizontalWith(p) | AutoConstraint::VerticalWith(p) if origin(*p)))
+        })
     }
 
     /// The curves of the dimension under the pointer, of a selected one and of one whose value box is open, new or
@@ -21813,23 +21835,24 @@ mod tests {
         let line = d.sketch.add_line(v(0.0, 0.0), v(0.04, 0.0));
         let circle = d.sketch.add_circle(v(0.02, 0.01), 0.003);
         let centre = d.sketch.entity(circle).and_then(|e| e.center()).unwrap();
-        let cid = d.sketch.add_constraint(ConstraintKind::Distance { a: line, b: centre, value: 0.01 }).unwrap();
+        let cid = d.sketch.add_constraint(ConstraintKind::Distance { a: line, b: centre, value: 0.01, mode: Default::default() }).unwrap();
         ed.hover_constraint = Some(cid);
         let mut lit = ed.dimension_lit(&d);
         lit.sort_by_key(|e| e.0);
         assert_eq!(lit, vec![line, circle]);
     }
 
-    /// Live2 hm1221-userflow4 s16-s94, s455: a line's click leaves its new end plain, no snap square, until the pointer
-    /// moves; the snap itself is there for the next click.
+    /// Live2 hm1221-userflow4 s13 s49 s65: a line's first click keeps its snap square; s53 s69 s94 s455: the next ones
+    /// leave the new end plain until the pointer moves; the snap itself is there for the next click.
     #[test]
     fn a_lines_click_shows_no_snap_until_the_pointer_moves() {
         let (mut ed, mut d) = editor(Tool::Line);
         let squares = |ed: &SketchEditor, d: &SketchData| ed.overlay(d, &UnitPrefs::default()).0.segments.iter().filter(|s| s.color == SNAP_SQUARE_COLOR).count();
-        for p in [v(0.0, 0.0), v(0.05, 0.02), v(0.03, 0.04)] {
+        for (p, first) in [(v(0.0, 0.0), true), (v(0.05, 0.02), false), (v(0.03, 0.04), false)] {
             click(&mut ed, &mut d, p);
             ed.reinfer(&d.sketch);
-            assert_eq!((squares(&ed, &d), ed.shown_inference().is_some()), (0, false), "{p:?}: clicked");
+            assert_eq!((squares(&ed, &d) > 0, ed.shown_inference().is_some()), (first, first), "{p:?}: clicked");
+            assert_eq!(ed.inference_lights_origin(&d.sketch), first, "{p:?}: the Origin under the first click");
         }
         ed.pointer_move(&mut d, v(0.05, 0.02), false, false);
         assert_eq!(squares(&ed, &d), 4, "back on the second point");

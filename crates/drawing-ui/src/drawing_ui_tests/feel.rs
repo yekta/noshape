@@ -5323,7 +5323,12 @@ fn a_right_click_near_an_ordinates_corner_takes_the_ordinate_over_the_views_edge
         draw(cx, window);
         let sel = cx.update(|cx| editor.read(cx).selection.clone());
         if matches!(sel[..], [Sel::Annotation(_)]) != ordinate {
-            wrong.push((dx, up, sel));
+            wrong.push((dx, up, sel.clone()));
+        }
+        // The value's own line offers Reset ordinate (live2 drw-ordinate-reset-menu).
+        if let ([Sel::Annotation(id)], true) = (&sel[..], ordinate) {
+            let rows = cx.update(|cx| editor.read(cx).ordinate_entries(*id, cx).expect("the ordinate's menu"));
+            assert!(rows.iter().any(|r| matches!(r, crate::drawing_view::MenuEntry::Item { label, .. } if label.as_ref() == "Reset ordinate")), "{dx}, {up}");
         }
         cx.update(|cx| editor.update(cx, |e, cx| e.cancel(cx)));
         draw(cx, window);

@@ -270,7 +270,7 @@ fn a_dimensions_label_goes_dark_with_enter_and_while_one_is_placed(cx: &mut Test
     assert_eq!(lit(cx), Some(cid), "moved over it");
     over(cx, false);
     keys(cx, window, &["d"]);
-    let p = sk(cx, &view, 3., 5.);
+    let p = sk(cx, &view, 22., 5.);
     click(cx, window, &view, p);
     assert_eq!(cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().tool_picks().len()), 1, "the line picked");
     over(cx, true);

@@ -178,6 +178,24 @@ fn sketch_fillet_lights_a_line_beside_a_corner_as_select(cx: &mut TestAppContext
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
+/// Live2 hm1221-userflow4 s513: a finished sketch's row hovered lights its curves, none of its points.
+#[gpui::test]
+fn a_sketch_row_lights_its_curves_and_no_points(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "sketch-row-curves", Tool::CornerRect);
+    click(cx, window, &view, (400., 250.));
+    click(cx, window, &view, (650., 400.));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let feature = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().feature);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.finish_sketch(w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let (lit, curves, points) = cx.update(|cx| view.update(cx, |v, cx| {
+        v.ui.list_hover = Some(feature);
+        let sk = v.display.sketches.iter().find(|s| s.feature == feature).expect("the sketch");
+        (v.highlighted_hover(cx).len(), sk.curves.len(), sk.points.len())
+    }));
+    assert_eq!((lit, curves), (4, 4), "({points} points)");
+}
+
 /// Live2 hm1221-userflow4 s249, s283, s303, s352: with a line picked for a dimension the region under the pointer stays
 /// dark; before the pick it lights. s16-s94: a line's click leaves its new end plain under the still pointer. s470: so
 /// does a slot's width click its new side.

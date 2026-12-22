@@ -103,13 +103,22 @@ impl DrawingEditor {
         Some(out)
     }
 
+    /// Whether the line nearest the pointer in an ordinate group is a value's, not the zero's.
+    fn on_a_values_line(&self, view: noshape_model::drawing::ViewId, origin: [f64; 2], points: &[[f64; 2]], horizontal: bool) -> bool {
+        let Some(pl) = self.placement(view) else { return false };
+        let axis = usize::from(!horizontal);
+        let away = |p: [f64; 2]| (pl.to_sheet(p)[axis] - self.cursor[axis]).abs();
+        let zero = away(origin);
+        points.iter().any(|p| (p[axis] - origin[axis]).abs() > 1e-9 && away(*p) < zero)
+    }
+
     /// An ordinate dimension's menu (live behaviours.md "Ordinate dimensions"): Add to ordinate dimension group · Edit... ·
     /// Paste · Paste as table · [Reset ordinate] · Unbreak dimension | Clear selection · Zoom to fit · Delete. Reset
-    /// ordinate only on a value's text (live2 drw-ordinate-value-rclick; elsewhere on the group none, live2 2185,
-    /// drw-ordinate-rclick); as live, nothing moves (request 1603 (b)). (Add comment is a cloud feature.)
+    /// ordinate on a value's text and on a value's own line (live2 drw-ordinate-value-rclick, drw-ordinate-reset-menu: the
+    /// 1.575's corner), not on the zero's (drw-ordinate-rclick, -add-to-group s6); as live, nothing moves (request 1603 (b)). (Add comment is a cloud feature.)
     pub fn ordinate_entries(&self, id: u64, cx: &gpui_kit::App) -> Option<Vec<MenuEntry>> {
         let a = self.resolved_annotation(id)?;
-        let AnnotationKind::OrdinateGroup { view, origin, horizontal, .. } = a.kind else { return None };
+        let AnnotationKind::OrdinateGroup { view, origin, horizontal, ref points, .. } = a.kind else { return None };
         let r = a.refs.iter().find(|x| x.slot == 0).map(|x| x.point.clone());
         let mut out = vec![MenuEntry::item("Add to ordinate dimension group", move |t, _, cx| {
             let o = PickedPoint { view, p: origin, r: r.clone() };
@@ -126,7 +135,7 @@ impl DrawingEditor {
         let on_value = self.built.as_ref().is_some_and(|b| {
             b.geometry.texts.iter().any(|x| matches!(b.picks.get(x.pick as usize), Some(noshape_model::drawing::build::PickTarget::Annotation(t)) if *t == id) && noshape_model::drawing::font::text_hit(x, self.cursor))
         });
-        if on_value {
+        if on_value || self.on_a_values_line(view, origin, points, horizontal) {
             out.push(MenuEntry::item("Reset ordinate", |_, _, _| {}));
         }
         let unbroken = a.unbroken;
