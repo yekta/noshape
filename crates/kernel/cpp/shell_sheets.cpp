@@ -43,7 +43,10 @@
 #include <BRepExtrema_DistShapeShape.hxx>
 #include <BRepGProp.hxx>
 #include <BRepOffset.hxx>
+#include <BRepBuilderAPI_Copy.hxx>
+#include <BRepMesh_IncrementalMesh.hxx>
 #include <BRepTools.hxx>
+#include <Poly_Triangulation.hxx>
 #include <BRepTopAdaptor_FClass2d.hxx>
 #include <BRep_Builder.hxx>
 #include <BRep_Tool.hxx>
@@ -99,7 +102,7 @@ struct Sheet
 double volume_of(const TopoDS_Shape& s)
 {
   GProp_GProps g;
-  BRepGProp::VolumeProperties(s, g);
+  BRepGProp::VolumeProperties(s, g, 1e-7);
   return g.Mass();
 }
 
@@ -297,8 +300,9 @@ void least_step(const double A[4][4], const double b[4], double x[4])
     x[i] = X(i + 1);
 }
 
-// (`part`: from its first to its second parameter alone, which may run on past the edge's end into its start.)
-bool weld_of(const TopoDS_Edge& e, const Kept& A, const Kept& B, Weld& w, std::string& why, const double* part = nullptr)
+// (`part`: from its first to its second parameter alone, which may run on past the edge's end into its start; `to`: from
+// where it comes nearest the first of two points to where nearest the second.)
+bool weld_of(const TopoDS_Edge& e, const Kept& A, const Kept& B, Weld& w, std::string& why, const double* part = nullptr, double fit = 2e-8, const gp_Pnt* to = nullptr)
 {
   w.from                           = e;
   const Kept*                   K[2] = {&A, &B};
@@ -312,6 +316,7 @@ bool weld_of(const TopoDS_Edge& e, const Kept& A, const Kept& B, Weld& w, std::s
       return why = "a smooth edge without its curves", false;
   }
   const double end = w.s1, whole = w.s1 - w.s0;
+  const bool   ring = TopExp::FirstVertex(e).IsSame(TopExp::LastVertex(e));
   if (part != nullptr)
     w.s0 = part[0], w.s1 = part[1];
   struct Pt
@@ -324,7 +329,7 @@ bool weld_of(const TopoDS_Edge& e, const Kept& A, const Kept& B, Weld& w, std::s
   auto at_once = [&](double s, Pt& x) {
     gp_Pnt C;
     gp_Vec T;
-    const double at_edge = s > end ? s - whole : s;
+    const double at_edge = ring && s > end ? s - whole : s;
     c->D1(at_edge, C, T);
     if (T.Magnitude() < 1e-300)
       return false;
@@ -367,11 +372,11 @@ bool weld_of(const TopoDS_Edge& e, const Kept& A, const Kept& B, Weld& w, std::s
     }
     return false;
   };
-  constexpr double MEETS = 1e-5;
+  const double MEETS = std::max(1e-5, 0.01 * std::abs(A.d));
   auto nearest = [&](double s, Pt& x) {
     gp_Pnt C;
     gp_Vec T;
-    const double at_edge = s > end ? s - whole : s;
+    const double at_edge = ring && s > end ? s - whole : s;
     c->D1(at_edge, C, T);
     if (T.Magnitude() < 1e-300)
       return false;
@@ -468,6 +473,30 @@ bool weld_of(const TopoDS_Edge& e, const Kept& A, const Kept& B, Weld& w, std::s
       std::fprintf(stderr, "sheets:   nearest at s %.6f of %.6f..%.6f: gap %.2e at %.3f %.3f %.3f\n", s, w.s0, w.s1, x.gap, x.p.X() * 1e3, x.p.Y() * 1e3, x.p.Z() * 1e3);
     return false;
   };
+  if (to != nullptr)
+  {
+    double ends[2];
+    for (int k = 0; k < 2; ++k)
+    {
+      auto away = [&](double s) { Pt x; return at(s, x) ? x.p.Distance(to[k]) : 1e300; };
+      constexpr int N = 48;
+      int           best = 0;
+      double        d = 1e300;
+      for (int i = 0; i <= N; ++i)
+        if (const double q = away(w.s0 + (w.s1 - w.s0) * i / N); q < d)
+          d = q, best = i;
+      double a = w.s0 + (w.s1 - w.s0) * std::max(0, best - 1) / N, b = w.s0 + (w.s1 - w.s0) * std::min(N, best + 1) / N;
+      for (int i = 0; i < 40; ++i)
+      {
+        const double m0 = a + 0.382 * (b - a), m1 = a + 0.618 * (b - a);
+        away(m0) <= away(m1) ? b = m1 : a = m0;
+      }
+      ends[k] = 0.5 * (a + b);
+      if (away(ends[k]) > 1e299)
+        return why = "a corner between folds not found", false;
+    }
+    w.s0 = std::min(ends[0], ends[1]), w.s1 = std::max(ends[0], ends[1]);
+  }
   std::vector<Pt> pts;
   for (int i = 0; i <= 32; ++i)
   {
@@ -476,7 +505,7 @@ bool weld_of(const TopoDS_Edge& e, const Kept& A, const Kept& B, Weld& w, std::s
       return why = "a smooth edge's offset not found", false;
     pts.push_back(x);
   }
-  for (int round = 0; round < 6; ++round)
+  for (int round = 0; round < 10; ++round)
   {
     if (std::getenv("NOSHAPE_SHELL_DEBUG"))
       std::fprintf(stderr, "sheets:   weld round %d: %zu points\n", round, pts.size());
@@ -502,6 +531,7 @@ bool weld_of(const TopoDS_Edge& e, const Kept& A, const Kept& B, Weld& w, std::s
       w.pc[k] = i2.Curve();
     }
     std::vector<Pt> next = {pts.front()};
+    double          worst = 0, at_s = 0;
     for (size_t i = 0; i + 1 < pts.size(); ++i)
     {
       const double s   = 0.5 * (pts[i].s + pts[i + 1].s);
@@ -511,8 +541,10 @@ bool weld_of(const TopoDS_Edge& e, const Kept& A, const Kept& B, Weld& w, std::s
         const gp_Pnt2d q = w.pc[k]->Value(s);
         err              = std::max(err, K[k]->off->Value(q.X(), q.Y()).Distance(w.c3->Value(s)));
       }
+      if (err > worst)
+        worst = err, at_s = s;
       Pt x;
-      if (err > 2e-8 + 0.6 * std::max(pts[i].gap, pts[i + 1].gap))
+      if (err > fit + 0.6 * std::max(pts[i].gap, pts[i + 1].gap))
       {
         if (!at(s, x))
           return why = "a smooth edge's offset not found", false;
@@ -526,6 +558,8 @@ bool weld_of(const TopoDS_Edge& e, const Kept& A, const Kept& B, Weld& w, std::s
         w.gap = std::max(w.gap, x.gap);
       return true;
     }
+    if (round > 6 && std::getenv("NOSHAPE_SHELL_DEBUG")) // UF3-TEMP
+      std::fprintf(stderr, "sheets:   weld round %d worst %.1e at s %.6f of %.6f..%.6f\n", round, worst, at_s, w.s0, w.s1);
     pts = std::move(next);
   }
   return why = "a smooth edge's offset not fitted", false;
@@ -592,7 +626,7 @@ occ::handle<Geom_Curve> line_on(const occ::handle<Geom_Surface>& s, const std::f
     for (size_t i = 0; i + 1 < at.size(); ++i)
     {
       const double m = 0.5 * (at[i] + at[i + 1]);
-      if (ip.Curve()->Value(m).Distance(on(m)) > 5e-8)
+      if (ip.Curve()->Value(m).Distance(on(m)) > (round < 8 ? 5e-8 : 9e-8))
         next.push_back(m);
       next.push_back(at[i + 1]);
     }
@@ -1456,7 +1490,7 @@ TopoDS_Face with_parts(const TopoDS_Face& f, const TopoDS_Edge& e, const std::ve
 
 // Edges two sheets end on together that pass another two's by a hair (the folds of two fillets beside each other, a few
 // um apart in height) meet it in one vertex: what would run between them is too short for an intersection to find.
-void meet_at_corners(std::vector<Sheet>& sheets, double t, double within)
+void meet_at_corners(std::vector<Sheet>& sheets, double within)
 {
   TopTools_IndexedDataMapOfShapeListOfShape of;
   for (const Sheet& q : sheets)
@@ -1500,7 +1534,7 @@ void meet_at_corners(std::vector<Sheet>& sheets, double t, double within)
         if (gp_Pnt x, y; through(a.e, fb, pa, qa, x) && through(b.e, fa, pb, qb, y))
           sa = qa, sb = qb, pa = x, pb = y;
       TopoDS_Vertex v;
-      bld.MakeVertex(v, gp_Pnt(0.5 * (pa.XYZ() + pb.XYZ())), std::max(0.03 * t, 0.55 * pa.Distance(pb) + std::max(BRep_Tool::Tolerance(a.e), BRep_Tool::Tolerance(b.e)) + 1e-7));
+      bld.MakeVertex(v, gp_Pnt(0.5 * (pa.XYZ() + pb.XYZ())), 0.55 * pa.Distance(pb) + std::max(BRep_Tool::Tolerance(a.e), BRep_Tool::Tolerance(b.e)) + 1e-7);
       a.at.emplace_back(sa, v), b.at.emplace_back(sb, v);
       if (std::getenv("NOSHAPE_SHELL_DEBUG"))
         std::fprintf(stderr, "sheets:   two ends %.2e m apart meet at %.4f %.4f %.4f and %.4f %.4f %.4f\n", dd.Value(), pa.X() * 1e3, pa.Y() * 1e3, pa.Z() * 1e3, pb.X() * 1e3, pb.Y() * 1e3, pb.Z() * 1e3);
@@ -1532,6 +1566,103 @@ void meet_at_corners(std::vector<Sheet>& sheets, double t, double within)
         h.face = with_parts(h.face, q.e, parts);
     }
   }
+}
+
+// Two folding faces' sheets that meet along a corner end on one line from its one common vertex to the other, solved
+// from the corner's own edge: by a fold an intersection stops short of it.
+bool end_at_mitres(std::vector<Sheet>& sheets, const std::vector<Kept>& kept, std::string& why)
+{
+  auto of = [&](const Sheet& q) -> const Kept* {
+    for (const Kept& K : kept)
+      if (!q.beyond && K.folds && K.face.IsSame(q.source))
+        return &K;
+    return nullptr;
+  };
+  BRep_Builder                          bld;
+  std::vector<std::vector<TopoDS_Edge>> ends(sheets.size());
+  for (size_t i = 0; i < sheets.size(); ++i)
+    for (size_t j = i + 1; j < sheets.size(); ++j)
+    {
+      const Kept *A = of(sheets[i]), *B = of(sheets[j]);
+      if (A == nullptr || B == nullptr || A == B)
+        continue;
+      ShapeIMap va, vb, ea, eb;
+      TopExp::MapShapes(sheets[i].face, TopAbs_VERTEX, va), TopExp::MapShapes(sheets[j].face, TopAbs_VERTEX, vb);
+      TopExp::MapShapes(A->face, TopAbs_EDGE, ea), TopExp::MapShapes(B->face, TopAbs_EDGE, eb);
+      std::vector<TopoDS_Vertex> v;
+      for (int k = 1; k <= va.Extent(); ++k)
+        if (vb.Contains(va(k)))
+          v.push_back(TopoDS::Vertex(va(k)));
+      TopoDS_Edge e;
+      int         n = 0;
+      for (int k = 1; k <= ea.Extent(); ++k)
+        if (eb.Contains(ea(k)))
+          e = TopoDS::Edge(ea(k)), ++n;
+      if (v.size() != 2 || n != 1)
+        continue;
+      const gp_Pnt to[2] = {BRep_Tool::Pnt(v[0]), BRep_Tool::Pnt(v[1])};
+      Weld         w;
+      if (!weld_of(e, *A, *B, w, why, nullptr, 2e-7, to))
+        return false;
+      if (w.c3->Value(w.s0).Distance(to[0]) > w.c3->Value(w.s0).Distance(to[1]))
+        std::swap(v[0], v[1]);
+      TopoDS_Edge  m;
+      const double tol = 1.5 * w.gap + 2e-7;
+      bld.MakeEdge(m, w.c3, tol);
+      bld.UpdateEdge(m, w.pc[0], A->off, TopLoc_Location(), tol), bld.UpdateEdge(m, w.pc[1], B->off, TopLoc_Location(), tol);
+      bld.Range(m, w.s0, w.s1);
+      for (int k = 0; k < 2; ++k)
+      {
+        const double away = w.c3->Value(k == 0 ? w.s0 : w.s1).Distance(BRep_Tool::Pnt(v[(size_t)k]));
+        if (std::getenv("NOSHAPE_SHELL_DEBUG"))
+          std::fprintf(stderr, "sheets:   a corner between folds ends %.2e m off its vertex (%.1e)\n", away, BRep_Tool::Tolerance(v[(size_t)k]));
+        bld.UpdateVertex(v[(size_t)k], away + tol);
+        bld.Add(m, v[(size_t)k].Oriented(k == 0 ? TopAbs_FORWARD : TopAbs_REVERSED));
+      }
+      ends[i].push_back(m), ends[j].push_back(m);
+    }
+  for (size_t i = 0; i < sheets.size(); ++i)
+  {
+    if (ends[i].empty())
+      continue;
+    BOPAlgo_Splitter sp;
+    sp.AddArgument(sheets[i].face);
+    for (const TopoDS_Edge& e : ends[i])
+      sp.AddTool(e);
+    sp.Perform();
+    if (sp.HasErrors())
+      return why = "a sheet not ended at its corner", false;
+    // (The part most of the face's own points are on.)
+    const Kept&              K = *of(sheets[i]);
+    BRepClass_FaceClassifier in;
+    ShapeIMap                parts;
+    TopExp::MapShapes(sp.Shape(), TopAbs_FACE, parts);
+    double u0, u1, v0, v1;
+    BRepTools::UVBounds(sheets[i].face, u0, u1, v0, v1);
+    int best = 0, most = 0;
+    for (int k = 1; k <= parts.Extent(); ++k)
+    {
+      int n = 0;
+      for (int a = 0; a < 16; ++a)
+        for (int b = 0; b < 16; ++b)
+        {
+          const gp_Pnt2d x(u0 + (u1 - u0) * (a + 0.5) / 16, v0 + (v1 - v0) * (b + 0.5) / 16);
+          in.Perform(K.face, K.own_of(x), 1e-9);
+          if (in.State() != TopAbs_IN)
+            continue;
+          in.Perform(TopoDS::Face(parts(k)), x, 1e-9);
+          n += in.State() == TopAbs_IN;
+        }
+      if (n > most)
+        most = n, best = k;
+    }
+    if (std::getenv("NOSHAPE_SHELL_DEBUG"))
+      std::fprintf(stderr, "sheets:   sheet %zu ended at %zu corners: %d parts\n", i, ends[i].size(), parts.Extent());
+    if (best == 0)
+      return why = "a sheet's own part at its corners not found", false;
+    sheets[i].face = TopoDS::Face(parts(best).Oriented(TopAbs_FORWARD));
+  }
+  return true;
 }
 
 // How far the part turns at an edge between two faces, `part` of the way along it: the turn's sine, above 0 where it
@@ -2086,7 +2217,9 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
   for (size_t k = 0; k < faces_kept.size(); ++k)
     if (rims[k][0] != nullptr || rims[k][1] != nullptr ? !halves_of(faces_kept[k], rims[k].data(), rim_side[k].data(), sheets, why) : !sheets_of(faces_kept[k], cuts[k], run, sheets, why))
       return false;
-  meet_at_corners(sheets, t, 0.03 * t);
+  meet_at_corners(sheets, 0.03 * t);
+  if (!end_at_mitres(sheets, faces_kept, why))
+    return false;
   if (dbg)
     for (size_t k = 0; k < sheets.size(); ++k)
     {
@@ -2435,6 +2568,61 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
     }
   }
   lap("cut");
+  if (dbg && std::getenv("NOSHAPE_SHEETS_FACES")) // UF3-TEMP: each face's share of the volume, plain, adaptive and meshed.
+  {
+    const TopoDS_Shape copy = BRepBuilderAPI_Copy(result).Shape();
+    BRepMesh_IncrementalMesh(copy, 2e-6, false, 0.05, true);
+    double sums[3] = {0, 0, 0};
+    ShapeIMap m;
+    TopExp::MapShapes(copy, TopAbs_FACE, m);
+    for (int i = 1; i <= m.Extent(); ++i)
+    {
+      TopLoc_Location l;
+      const auto&     T = BRep_Tool::Triangulation(TopoDS::Face(m(i)), l);
+      double          v = 0;
+      if (!T.IsNull())
+        for (int j = 1; j <= T->NbTriangles(); ++j)
+        {
+          int a, b, c;
+          T->Triangle(j).Get(a, b, c);
+          v += T->Node(a).XYZ().Dot(T->Node(b).XYZ().Crossed(T->Node(c).XYZ())) / 6;
+        }
+      if (m(i).Orientation() == TopAbs_REVERSED)
+        v = -v;
+      GProp_GProps g0, g1;
+      BRepGProp::VolumeProperties(m(i), g0), BRepGProp::VolumeProperties(m(i), g1, 1e-7);
+      const double w[3] = {g0.Mass(), g1.Mass(), v};
+      for (int k = 0; k < 3; ++k)
+        sums[k] += w[k];
+      if (std::max({w[0], w[1], w[2]}) - std::min({w[0], w[1], w[2]}) < 0.05e-9)
+        continue;
+      gp_Pnt p;
+      gp_Dir n;
+      int    edges = 0;
+      for (TopExp_Explorer x(m(i), TopAbs_EDGE); x.More(); x.Next())
+        ++edges;
+      point_in(TopoDS::Face(m(i)), p, n);
+      std::fprintf(stderr, "sheets:   face %d %s, %d edges, at %.3f %.3f %.3f: plain %.4f adaptive %.4f meshed %.4f (%d triangles)\n", i, BRep_Tool::Surface(TopoDS::Face(m(i)))->DynamicType()->Name(), edges, p.X() * 1e3, p.Y() * 1e3, p.Z() * 1e3, w[0] * 1e9, w[1] * 1e9, w[2] * 1e9, T.IsNull() ? 0 : T->NbTriangles());
+    }
+    std::fprintf(stderr, "sheets: the wall plain %.4f adaptive %.4f meshed %.4f\n", sums[0] * 1e9, sums[1] * 1e9, sums[2] * 1e9);
+  }
+  if (dbg && joined) // UF3-TEMP
+  {
+    std::map<int, ShapeIMap> now;
+    for (TopExp_Explorer x(sh, TopAbs_FACE); x.More(); x.Next())
+    {
+      const auto k = sheet_of.find(split.FindIndex(x.Current()));
+      const NCollection_List<TopoDS_Shape>& m = un.History()->Modified(x.Current());
+      if (m.IsEmpty())
+        now[k == sheet_of.end() ? -1 : k->second].Add(x.Current());
+      for (const TopoDS_Shape& f : m)
+        now[k == sheet_of.end() ? -1 : k->second].Add(f);
+    }
+    std::string l;
+    for (const auto& [k, m] : now)
+      l += " " + std::to_string(k) + ":" + std::to_string(m.Extent());
+    std::fprintf(stderr, "sheets: inner faces by sheet%s\n", l.c_str());
+  }
   if (dbg)
   {
     std::fprintf(stderr, "sheets: wall %.4f mm3 valid %d\n", volume_of(result) * 1e9, (int)BRepCheck_Analyzer(result).IsValid());
