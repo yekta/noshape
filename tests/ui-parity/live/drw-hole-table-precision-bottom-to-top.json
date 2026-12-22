@@ -1,19 +1,23 @@
 {
  "scenario": "drw-hole-table-precision-bottom-to-top",
- "recorded": "2026-11-14T12:20:43.778Z",
+ "recorded": "2026-12-22T19:57:35.866Z",
  "app": {
   "name": "live",
-  "version": "web runtime 303901ce5388bd1d8370",
+  "version": "web runtime 4c2d0459d25659e861f8",
   "platform": "linux (Chrome over CDP, software GL)",
-  "recorder": "2026-11-14.2 dd39e3cf + live2 2026-11-14.11"
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-16.1"
  },
  "live": {
-  "document": "a1e7207bcd206771836609af",
-  "workspace": "6d6324b30f07aa9904363635",
-  "element": "86a11c90bcbf44bd6aa8824c",
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "96663039d748842f7c25efc6",
+  "element": "c90a75db89e4bee6f67fecd6",
   "start": "hole-plate-drawing",
-  "startElement": "ac3109d7c4982f44b949727b",
-  "runner": "live2 .nstate-uip-1.json"
+  "startElement": "906fcbd34e71cf14d3489c36",
+  "runner": "live2 .nstate-uip-4.json"
  },
  "start": {
   "focus": {
@@ -41,7 +45,7 @@
   "tooltip": null,
   "sketch": null,
   "drawing": {
-   "tab": "Part 1 Drawing 1 (1)",
+   "tab": "Part 1 Drawing 1 (4)",
    "sheet": "Sheet1",
    "sheets": [
     "Sheet1"
@@ -94,7 +98,20 @@
     }
    ],
    "annotations": [],
-   "selection": []
+   "selection": [],
+   "viewport": {
+    "sheet_px": [
+     432,
+     110,
+     1526,
+     955
+    ],
+    "sheet_mm": [
+     279.4,
+     215.9
+    ],
+    "mmPerPixel": 0.25539
+   }
   }
  },
  "steps": [
@@ -107,7 +124,25 @@
     }
    },
    "ok": true,
+   "ti": 250453,
+   "tmove": 250572,
+   "moves": 2,
+   "mt": [
+    250573,
+    250598,
+    250614,
+    250634,
+    250667,
+    250689,
+    250712,
+    251147
+   ],
+   "tdown": 251147,
    "at": [
+    954,
+    59
+   ],
+   "atExact": [
     954,
     59
    ],
@@ -123,20 +158,10 @@
       "Hole table",
       "Show location data",
       "Location precision",
-      "0",
-      "0.1",
-      "0.12",
-      "0.123",
-      "0.123 (Drawing)",
-      "0.1234",
-      "0.12345",
-      "0.123456",
       "Views",
       "Sheet",
       "Sheet1",
       "Order",
-      "Top to bottom",
-      "Bottom to top",
       "Select fixed corner"
      ],
      "fields": [
@@ -182,7 +207,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1 (1)",
+     "tab": "Part 1 Drawing 1 (4)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -235,10 +260,25 @@
       }
      ],
      "annotations": [],
-     "selection": []
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
     }
    },
-   "t": 226071
+   "t": 266956,
+   "te": 266956,
+   "shot": "hm1222-drw-hole-table-precision-bottom-to-top--t1-s01.png"
   },
   {
    "step": 2,
@@ -248,6 +288,7 @@
     "ms": 1000
    },
    "ok": true,
+   "ti": 267357,
    "state": {
     "focus": {
      "kind": "other",
@@ -260,20 +301,10 @@
       "Hole table",
       "Show location data",
       "Location precision",
-      "0",
-      "0.1",
-      "0.12",
-      "0.123",
-      "0.123 (Drawing)",
-      "0.1234",
-      "0.12345",
-      "0.123456",
       "Views",
       "Sheet",
       "Sheet1",
       "Order",
-      "Top to bottom",
-      "Bottom to top",
       "Select fixed corner"
      ],
      "fields": [
@@ -319,7 +350,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1 (1)",
+     "tab": "Part 1 Drawing 1 (4)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -372,10 +403,24 @@
       }
      ],
      "annotations": [],
-     "selection": []
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
     }
    },
-   "t": 252051
+   "t": 284846,
+   "te": 284846
   },
   {
    "step": 3,
@@ -386,8 +431,94 @@
     }
    },
    "ok": true,
+   "ti": 284847,
+   "tmove": 284916,
+   "moves": 1,
+   "mt": [
+    284916,
+    284930,
+    284948,
+    284967,
+    285154,
+    285183,
+    285200,
+    285217,
+    285366,
+    285387,
+    285414,
+    285651,
+    285677,
+    285705,
+    286066,
+    286091,
+    286336,
+    286414,
+    286507,
+    286531,
+    286578,
+    286660,
+    286723,
+    287067,
+    287111,
+    287220,
+    287278,
+    287368,
+    287442,
+    287537,
+    287618,
+    287680,
+    287777,
+    287866,
+    288170,
+    288193,
+    288285,
+    288362,
+    288640,
+    288757,
+    288825,
+    288925,
+    289007,
+    289104,
+    289200,
+    289342,
+    289447,
+    289509,
+    289607,
+    289733,
+    289834,
+    289932,
+    290041,
+    290124,
+    290224,
+    290333,
+    290403,
+    290548,
+    290631,
+    290705,
+    290800,
+    291106,
+    291137,
+    291189,
+    291267,
+    291326,
+    291403,
+    291505,
+    291606,
+    291685,
+    291768,
+    291846,
+    291925,
+    292008,
+    292088,
+    292168,
+    292314
+   ],
    "at": [
     193,
+    147
+   ],
+   "atExact": [
+    193.0625,
     147
    ],
    "via": "native select in the drawing: marked for the next menu step (its popup is not in the DOM)",
@@ -403,20 +534,10 @@
       "Hole table",
       "Show location data",
       "Location precision",
-      "0",
-      "0.1",
-      "0.12",
-      "0.123",
-      "0.123 (Drawing)",
-      "0.1234",
-      "0.12345",
-      "0.123456",
       "Views",
       "Sheet",
       "Sheet1",
       "Order",
-      "Top to bottom",
-      "Bottom to top",
       "Select fixed corner"
      ],
      "fields": [
@@ -462,7 +583,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1 (1)",
+     "tab": "Part 1 Drawing 1 (4)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -515,10 +636,25 @@
       }
      ],
      "annotations": [],
-     "selection": []
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
     }
    },
-   "t": 266746
+   "t": 307929,
+   "te": 307929,
+   "shot": "hm1222-drw-hole-table-precision-bottom-to-top--t1-s03.png"
   },
   {
    "step": 4,
@@ -529,6 +665,7 @@
     }
    },
    "ok": true,
+   "ti": 308261,
    "at": null,
    "via": "native select in the drawing: option picked by its label",
    "state": {
@@ -543,20 +680,10 @@
       "Hole table",
       "Show location data",
       "Location precision",
-      "0",
-      "0.1",
-      "0.12",
-      "0.123",
-      "0.123 (Drawing)",
-      "0.1234",
-      "0.12345",
-      "0.123456",
       "Views",
       "Sheet",
       "Sheet1",
       "Order",
-      "Top to bottom",
-      "Bottom to top",
       "Select fixed corner"
      ],
      "fields": [
@@ -602,7 +729,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1 (1)",
+     "tab": "Part 1 Drawing 1 (4)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -655,10 +782,25 @@
       }
      ],
      "annotations": [],
-     "selection": []
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
     }
    },
-   "t": 281635
+   "t": 324087,
+   "te": 324087,
+   "shot": "hm1222-drw-hole-table-precision-bottom-to-top--t1-s04.png"
   },
   {
    "step": 5,
@@ -668,6 +810,7 @@
     "ms": 800
    },
    "ok": true,
+   "ti": 324394,
    "state": {
     "focus": {
      "kind": "other",
@@ -680,20 +823,10 @@
       "Hole table",
       "Show location data",
       "Location precision",
-      "0",
-      "0.1",
-      "0.12",
-      "0.123",
-      "0.123 (Drawing)",
-      "0.1234",
-      "0.12345",
-      "0.123456",
       "Views",
       "Sheet",
       "Sheet1",
       "Order",
-      "Top to bottom",
-      "Bottom to top",
       "Select fixed corner"
      ],
      "fields": [
@@ -739,7 +872,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1 (1)",
+     "tab": "Part 1 Drawing 1 (4)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -792,10 +925,24 @@
       }
      ],
      "annotations": [],
-     "selection": []
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
     }
    },
-   "t": 306109
+   "t": 341112,
+   "te": 341112
   },
   {
    "step": 6,
@@ -806,8 +953,27 @@
     }
    },
    "ok": true,
+   "ti": 341113,
+   "tmove": 341188,
+   "moves": 1,
+   "mt": [
+    341188,
+    341218,
+    341252,
+    341274,
+    341342,
+    341373,
+    341406,
+    341431,
+    341463,
+    341488
+   ],
    "at": [
     160,
+    231
+   ],
+   "atExact": [
+    160.1484375,
     231
    ],
    "via": "native select in the drawing: marked for the next menu step (its popup is not in the DOM)",
@@ -823,20 +989,10 @@
       "Hole table",
       "Show location data",
       "Location precision",
-      "0",
-      "0.1",
-      "0.12",
-      "0.123",
-      "0.123 (Drawing)",
-      "0.1234",
-      "0.12345",
-      "0.123456",
       "Views",
       "Sheet",
       "Sheet1",
       "Order",
-      "Top to bottom",
-      "Bottom to top",
       "Select fixed corner"
      ],
      "fields": [
@@ -882,7 +1038,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1 (1)",
+     "tab": "Part 1 Drawing 1 (4)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -935,10 +1091,25 @@
       }
      ],
      "annotations": [],
-     "selection": []
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
     }
    },
-   "t": 320141
+   "t": 357309,
+   "te": 357309,
+   "shot": "hm1222-drw-hole-table-precision-bottom-to-top--t1-s06.png"
   },
   {
    "step": 7,
@@ -949,6 +1120,7 @@
     }
    },
    "ok": true,
+   "ti": 357636,
    "at": null,
    "via": "native select in the drawing: option picked by its label",
    "state": {
@@ -963,20 +1135,10 @@
       "Hole table",
       "Show location data",
       "Location precision",
-      "0",
-      "0.1",
-      "0.12",
-      "0.123",
-      "0.123 (Drawing)",
-      "0.1234",
-      "0.12345",
-      "0.123456",
       "Views",
       "Sheet",
       "Sheet1",
       "Order",
-      "Top to bottom",
-      "Bottom to top",
       "Select fixed corner"
      ],
      "fields": [
@@ -1022,7 +1184,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1 (1)",
+     "tab": "Part 1 Drawing 1 (4)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -1075,10 +1237,25 @@
       }
      ],
      "annotations": [],
-     "selection": []
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
     }
    },
-   "t": 333375
+   "t": 374864,
+   "te": 374865,
+   "shot": "hm1222-drw-hole-table-precision-bottom-to-top--t1-s07.png"
   },
   {
    "step": 8,
@@ -1088,6 +1265,7 @@
     "ms": 800
    },
    "ok": true,
+   "ti": 375258,
    "state": {
     "focus": {
      "kind": "other",
@@ -1100,20 +1278,10 @@
       "Hole table",
       "Show location data",
       "Location precision",
-      "0",
-      "0.1",
-      "0.12",
-      "0.123",
-      "0.123 (Drawing)",
-      "0.1234",
-      "0.12345",
-      "0.123456",
       "Views",
       "Sheet",
       "Sheet1",
       "Order",
-      "Top to bottom",
-      "Bottom to top",
       "Select fixed corner"
      ],
      "fields": [
@@ -1159,7 +1327,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1 (1)",
+     "tab": "Part 1 Drawing 1 (4)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -1212,10 +1380,24 @@
       }
      ],
      "annotations": [],
-     "selection": []
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
     }
    },
-   "t": 359832
+   "t": 392623,
+   "te": 392623
   },
   {
    "step": 9,
@@ -1226,9 +1408,80 @@
     }
    },
    "ok": true,
+   "ti": 392623,
+   "tmove": 394247,
+   "moves": 2,
+   "mt": [
+    394247,
+    394272,
+    394303,
+    394342,
+    394375,
+    394413,
+    394429,
+    394453,
+    394491,
+    394534,
+    394617,
+    394666,
+    394771,
+    394940,
+    395107,
+    395225,
+    395346,
+    395441,
+    395599,
+    395716,
+    395835,
+    396160,
+    396246,
+    396373,
+    396494,
+    396605,
+    396711,
+    396866,
+    397051,
+    397221,
+    397331,
+    397456,
+    397631,
+    397736,
+    397798,
+    397938,
+    398041,
+    398187,
+    398325,
+    398511,
+    398608,
+    399022,
+    399057,
+    399203,
+    399304,
+    399628,
+    399653,
+    399717,
+    399797,
+    399901,
+    400000,
+    400146,
+    400269,
+    400364,
+    400810,
+    400866,
+    400943,
+    401045,
+    401160,
+    401262,
+    401646
+   ],
+   "tdown": 401646,
    "at": [
-    727,
-    350
+    749,
+    326
+   ],
+   "atExact": [
+    749.26,
+    325.7368000000002
    ],
    "state": {
     "focus": {
@@ -1242,14 +1495,6 @@
       "Hole table",
       "Show location data",
       "Location precision",
-      "0",
-      "0.1",
-      "0.12",
-      "0.123",
-      "0.123 (Drawing)",
-      "0.1234",
-      "0.12345",
-      "0.123456",
       "Views",
       "Top",
       "×",
@@ -1262,8 +1507,6 @@
       "Sheet",
       "Sheet1",
       "Order",
-      "Top to bottom",
-      "Bottom to top",
       "Select fixed corner"
      ],
      "fields": [
@@ -1309,7 +1552,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1 (1)",
+     "tab": "Part 1 Drawing 1 (4)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -1362,10 +1605,25 @@
       }
      ],
      "annotations": [],
-     "selection": []
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
     }
    },
-   "t": 385208
+   "t": 418670,
+   "te": 418670,
+   "shot": "hm1222-drw-hole-table-precision-bottom-to-top--t1-s09.png"
   },
   {
    "step": 10,
@@ -1383,9 +1641,32 @@
     }
    },
    "ok": true,
+   "ti": 419176,
+   "tmove": 421438,
+   "moves": 2,
+   "mt": [
+    421438,
+    421475,
+    421537,
+    421853,
+    422167,
+    422370,
+    422577,
+    422916,
+    423228,
+    423479,
+    423760,
+    423959,
+    424486
+   ],
+   "tdown": 424486,
    "at": [
-    641,
-    436
+    671,
+    404
+   ],
+   "atExact": [
+    670.9493342877595,
+    404.04746571224075
    ],
    "state": {
     "focus": {
@@ -1399,14 +1680,6 @@
       "Hole table",
       "Show location data",
       "Location precision",
-      "0",
-      "0.1",
-      "0.12",
-      "0.123",
-      "0.123 (Drawing)",
-      "0.1234",
-      "0.12345",
-      "0.123456",
       "Views",
       "Top",
       "×",
@@ -1421,8 +1694,6 @@
       "Sheet",
       "Sheet1",
       "Order",
-      "Top to bottom",
-      "Bottom to top",
       "Select fixed corner"
      ],
      "fields": [
@@ -1468,7 +1739,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1 (1)",
+     "tab": "Part 1 Drawing 1 (4)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -1521,10 +1792,30 @@
       }
      ],
      "annotations": [],
-     "selection": []
+     "selection": [
+      {
+       "kind": "EDGE",
+       "owner": "Top"
+      }
+     ],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
     }
    },
-   "t": 410232
+   "t": 442134,
+   "te": 442134,
+   "shot": "hm1222-drw-hole-table-precision-bottom-to-top--t1-s10.png"
   },
   {
    "step": 11,
@@ -1535,9 +1826,77 @@
     }
    },
    "ok": true,
+   "ti": 442707,
+   "tmove": 443356,
+   "moves": 2,
+   "mt": [
+    443356,
+    443383,
+    443414,
+    443468,
+    443755,
+    443994,
+    444266,
+    444633,
+    444856,
+    445101,
+    445367,
+    445566,
+    445757,
+    445973,
+    446184,
+    446478,
+    446740,
+    447025,
+    447290,
+    447576,
+    447781,
+    448010,
+    448216,
+    448518,
+    448705,
+    448943,
+    449150,
+    449373,
+    449576,
+    449798,
+    449932,
+    450166,
+    450355,
+    450572,
+    450784,
+    451025,
+    451224,
+    451394,
+    451544,
+    451743,
+    451960,
+    452194,
+    452396,
+    452580,
+    452734,
+    452944,
+    453107,
+    453270,
+    453435,
+    453633,
+    453793,
+    453975,
+    454098,
+    454280,
+    454397,
+    454524,
+    454615,
+    454925
+   ],
+   "tdown": 454925,
    "at": [
     198,
     90
+   ],
+   "atExact": [
+    198,
+    89.5
    ],
    "state": {
     "focus": {
@@ -1565,7 +1924,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1 (1)",
+     "tab": "Part 1 Drawing 1 (4)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -1618,10 +1977,25 @@
       }
      ],
      "annotations": [],
-     "selection": []
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
     }
    },
-   "t": 435542
+   "t": 470750,
+   "te": 470750,
+   "shot": "hm1222-drw-hole-table-precision-bottom-to-top--t1-s11.png"
   },
   {
    "step": 12,
@@ -1635,9 +2009,112 @@
     }
    },
    "ok": true,
+   "ti": 471113,
+   "tmove": 472458,
+   "moves": 2,
+   "mt": [
+    472458,
+    472475,
+    472497,
+    472519,
+    472672,
+    472771,
+    472925,
+    472942,
+    473060,
+    473265,
+    473479,
+    473702,
+    473911,
+    474083,
+    474235,
+    474399,
+    474571,
+    474728,
+    474971,
+    475152,
+    475320,
+    475432,
+    475514,
+    475916,
+    475954,
+    476066,
+    476123,
+    476201,
+    476381,
+    476472,
+    476679,
+    476773,
+    476897,
+    477365,
+    477397,
+    477482,
+    477618,
+    477787,
+    477958,
+    478129,
+    478290,
+    478461,
+    478641,
+    478813,
+    479056,
+    479256,
+    479407,
+    479595,
+    479771,
+    479895,
+    480034,
+    480195,
+    480417,
+    480613,
+    480874,
+    481075,
+    481283,
+    481471,
+    481727,
+    481941,
+    482128,
+    482361,
+    482549,
+    482751,
+    483005,
+    483180,
+    483349,
+    483482,
+    483657,
+    483937,
+    484142,
+    484371,
+    484568,
+    484725,
+    484890,
+    485055,
+    485224,
+    485371,
+    485563,
+    485681,
+    485827,
+    485966,
+    486154,
+    486315,
+    486467,
+    486639,
+    486831,
+    487006,
+    487204,
+    487354,
+    487526,
+    487671,
+    488114
+   ],
+   "tdown": 488114,
    "at": [
-    1023,
-    526
+    1019,
+    485
+   ],
+   "atExact": [
+    1019.3299928418039,
+    485.4996420901932
    ],
    "state": {
     "focus": {
@@ -1665,7 +2142,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1 (1)",
+     "tab": "Part 1 Drawing 1 (4)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -1718,10 +2195,25 @@
       }
      ],
      "annotations": [],
-     "selection": []
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
     }
    },
-   "t": 461738
+   "t": 504787,
+   "te": 504787,
+   "shot": "hm1222-drw-hole-table-precision-bottom-to-top--t1-s12.png"
   },
   {
    "step": 13,
@@ -1730,14 +2222,16 @@
     "key": "Escape"
    },
    "ok": true,
+   "ti": 505224,
    "pointer": {
     "at": [
-     984,
-     33
+     980,
+     36
     ],
     "hover": [],
     "element": "div.navbar-document-and-workspace-names.os-row"
    },
+   "tdown": 505255,
    "state": {
     "focus": {
      "kind": "other",
@@ -1764,7 +2258,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1 (1)",
+     "tab": "Part 1 Drawing 1 (4)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -1817,10 +2311,36 @@
       }
      ],
      "annotations": [],
-     "selection": []
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
     }
    },
-   "t": 488369
+   "t": 522808,
+   "te": 522808,
+   "shot": "hm1222-drw-hole-table-precision-bottom-to-top--t1-s13.png"
   }
- ]
+ ],
+ "t0_epoch_ms": 1797969219482,
+ "account": {
+  "reset": [],
+  "now": {
+   "sketchShowConstraints": false,
+   "previousSketchFont": "OpenSans-Regular.ttf",
+   "sketchShowExpressions": false,
+   "sketchShowErrors": true,
+   "sketchAutoNormalView": false
+  }
+ }
 }
