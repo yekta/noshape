@@ -1173,7 +1173,7 @@ pointer-parked base; qa's state scores: sk 1083/1137 (first diff s354), ps 912/9
 | S4 Sketch, an endpoint pressed and moved 6 px (one move), held | only the endpoint's hover (126 px): nothing moves yet | nothing moves within the press's first 50 ms (the replay's move comes 0 ms after it; live's 39 ms) | = (fixed psui 81d9556602) |
 | S4 Sketch, the endpoint dragged over L1 / the arc's endpoint / the arc | the dragged lines blue, the target lit | alike (1440–2900 px) | = |
 | S4 Sketch, released back where it started (a 0 px move, then the release) | nothing lit (as before the press) | nothing lit till the pointer moves | = (fixed psui 81d9556602) |
-| S5 Normal view, another shown sketch's line hovered | the hover band, one changed row per side (569 px over a 545 px line) | the band two rows wider (1062 px) | ≠ (band width; asked, MATRIX-OPEN-ROWS 1) |
+| S5 Normal view, another shown sketch's line hovered | 5 pixel rows at three of four sub-pixel places, 4 and a faint one at the fourth, the same with the pointer 3 px above to 4 px below (live2 hm1222-normband) | 5 rows at all four, the outer ones live's #FFC685 (12-22's app) | ≠ → = (psui 12-22) |
 | S5 Isometric, another shown sketch's line hovered (nothing / L1 selected) | its band (1557 px); L1's selection kept | alike (1496 px) | = |
 | S5 Isometric, L1 clicked at its midpoint after resting on Sketch 2's line | L1 selected | L1 selected (replay 12-21; bb2e0d513a, the pause of a fast move's hover) | = |
 | S6 Line tool mid-chain over a line / its midpoint / a model edge | the Coincident glyph / a bare —■— / Coincident, in the faint 40 % white cell | the on-curve badge | ≠ → = (psui f2a40900, relanding 12-19) |
