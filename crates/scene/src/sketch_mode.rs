@@ -23903,7 +23903,7 @@ mod tests {
     /// Live2 hookpick (px from the pointer, y down; 5.6254 px/mm) and hm1219-hooksnap s327: of two lone Points one jump
     /// brings into reach, from below, left or right, the one with the greatest sketch x is taken, then the greatest y,
     /// whichever was drawn first or is nearer: in a view turned 180 degrees about its normal the other one on screen
-    /// (take h). One 7.5 px left of the pointer is out of reach.
+    /// (take h), and seen from behind the left one (hm1221-hookpick-back, a block's back face). One 7.5 px left of the pointer is out of reach.
     #[test]
     fn of_two_lone_points_in_reach_the_greatest_sketch_x_then_y_is_taken() {
         for (loses, wins, case) in [
@@ -23919,8 +23919,16 @@ mod tests {
             ([8.5, -3.5], [2.5, 6.5], "turned ab"),
             ([8.5, 5.5], [3.5, -4.5], "turned h1"),
             ([0.5, -7.5], [0.5, 3.5], "turned tie"),
+            ([8.5, -3.5], [2.5, 6.5], "back ab"),
+            ([4.5, 2.5], [-3.5, -2.5], "back c1"),
+            ([0.5, 3.5], [0.5, -7.5], "back tie"),
+            ([0.5, 3.5], [0.5, -4.5], "back c2"),
         ] {
-            let turn = if case.starts_with("turned") { -1.0 } else { 1.0 };
+            let turn = match case.split(' ').next() {
+                Some("turned") => v(-1.0, -1.0),
+                Some("back") => v(-1.0, 1.0),
+                _ => v(1.0, 1.0),
+            };
             for wins_first in [true, false] {
                 for from in [[0.0, 45.0], [-45.0, 0.0], [45.0, 0.0]] {
                     let (mut ed, mut d) = editor(Tool::Line);
