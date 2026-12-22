@@ -12,7 +12,7 @@ User flows (whole sessions, two takes each; replayed for every release candidate
 | USER-FLOW-2 | 315/317 | 315/317 | first difference s19, the New sketch tooltip's second line |
 | USER-FLOW-3 | 474/481 | 474/481 | first difference s109, the same tooltip; on 8482f3e6 not measured: both takes ran into the app's own time limit, being replayed |
 | USER-FLOW-4 | 534/534 | 534/534 | was 260/534 on d7aa2bd3; skasm's fixes a41e9d2d, 037f02c4, 1c7ea553, b96fee35 |
-| USER-FLOW-5 | not measured | not measured | the replay of 16:28 didn't start (qa's runner lacked the start document); queued again |
+| USER-FLOW-5 | 221/249 | 221/249 | on 02cc9b97, its first count: 21 states are the hinge at its 90° stop (skasm, P2), 7 how a drawing's selection is read (psui, asked of live2) |
 
 | date | green | models | features | scenarios | biggest causes (tickets) |
 |---|---|---|---|---|---|
