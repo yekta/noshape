@@ -860,6 +860,8 @@ pub enum BoxClick {
     Window,
     Added(Vec<EntityId>),
     SplineHandle,
+    /// A text just pasted: the first empty click keeps it selected (live2 tx161-copy-paste s39, tx161-copy-paste-follow s50).
+    TextPaste { clicked: bool },
 }
 
 impl BoxClick {
@@ -8251,6 +8253,8 @@ impl SketchEditor {
                     self.after_box = Some(if small { BoxClick::Any } else if crossing { BoxClick::Added(added) } else { BoxClick::Window });
                 } else if after_box.as_ref().is_some_and(|b| b.swallows() || *b == BoxClick::SplineHandle) {
                     // An empty click after a small box or a spline handle's drag does nothing.
+                } else if after_box == Some(BoxClick::TextPaste { clicked: false }) {
+                    self.after_box = Some(BoxClick::TextPaste { clicked: true });
                 } else if let Some(r) = self.model_press.take() {
                     if after_box == Some(BoxClick::Window) && self.model_selection.contains(&r) {
                         // A selected plane clicked after a window box stays (live2 hm1219-pointpick-glyph s431).
@@ -9759,6 +9763,7 @@ impl SketchEditor {
         if !has_curves {
             self.message = None;
             self.pasted = self.selection.clone();
+            self.after_box = Some(BoxClick::TextPaste { clicked: false });
             self.remeasure();
             return true;
         }
@@ -10044,6 +10049,10 @@ impl SketchEditor {
         // pi175-pierce-circle-centre.)
         if matches!(self.tool, Tool::Trim | Tool::Extend) || !self.model_selection.is_empty() {
             return false;
+        }
+        // (A text just pasted counts as its construction sides, as a box-picked one: live2 tx161-copy-paste s35-s42.)
+        if matches!(self.after_box, Some(BoxClick::TextPaste { .. })) && self.selection_is_pasted() {
+            return true;
         }
         let middle_text = self.text_middle_click.and_then(|id| data.texts.iter().find(|t| t.id == id));
         if let Some(t) = middle_text
@@ -16004,6 +16013,17 @@ mod tests {
         assert_eq!(ed.selection, pasted);
         let lo = d.sketch.point(EntityId(d.texts[1].box_points[0])).unwrap();
         assert!(lo.x > 0.0 && lo.x < 0.05 && (lo.y - 0.045).abs() < 1e-9, "centred on the pointer: {lo:?}");
+        // The Construction button lit; the first empty click keeps the text.
+        ed.set_tool(Tool::Select);
+        ed.selection = pasted.clone();
+        assert!(ed.construction_shown(&d), "lit");
+        let empty = v(-0.05, -0.05);
+        ed.tool_down(&mut d, empty, None, false, false);
+        ed.tool_up(&mut d, empty);
+        assert_eq!(ed.selection, pasted, "kept");
+        assert!(ed.construction_shown(&d), "still lit");
+        ed.selection.clear();
+        assert!(!ed.construction_shown(&d), "off with nothing selected");
     }
 
     /// Live dt157-3pt-circle-collinear: three points on a line make no circle and say so, through Escape.
