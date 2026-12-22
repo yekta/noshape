@@ -367,7 +367,7 @@ bool weld_of(const TopoDS_Edge& e, const Kept& A, const Kept& B, Weld& w, std::s
     }
     return false;
   };
-  constexpr double NEAR = 1e-5;
+  constexpr double MEETS = 1e-5;
   auto nearest = [&](double s, Pt& x) {
     gp_Pnt C;
     gp_Vec T;
@@ -458,7 +458,7 @@ bool weld_of(const TopoDS_Edge& e, const Kept& A, const Kept& B, Weld& w, std::s
     // (Two offsets side by side need never cross: where they come nearest, if that is as good as meeting.)
     try
     {
-      if (nearest(s, x) && x.gap < NEAR)
+      if (nearest(s, x) && x.gap < MEETS)
         return true;
     }
     catch (const Standard_Failure&)
@@ -597,7 +597,7 @@ occ::handle<Geom_Curve> line_on(const occ::handle<Geom_Surface>& s, const std::f
       next.push_back(at[i + 1]);
     }
     if (next.size() == at.size())
-      return ip.Curve();
+      return occ::handle<Geom_Curve>(ip.Curve());
     if (next.size() > 2000)
       return nullptr;
     if (round > 8 && std::getenv("NOSHAPE_SHELL_DEBUG")) // UF3-TEMP
@@ -641,7 +641,7 @@ occ::handle<Geom2d_Curve> line_in(const occ::handle<Geom_Surface>& s, const std:
       next.push_back(at[i + 1]);
     }
     if (next.size() == at.size())
-      return ip.Curve();
+      return occ::handle<Geom2d_Curve>(ip.Curve());
     if (next.size() > 2000)
       return nullptr;
     at = std::move(next);
@@ -1214,7 +1214,7 @@ bool sheets_of(Kept& K, const std::vector<Cut2d>& cuts, double run, std::vector<
       i2.Perform();
       if (!i2.IsDone())
         return why = "a fold's edge not fitted", false;
-      const occ::handle<Geom2d_Curve> pc = i2.Curve();
+      const occ::handle<Geom2d_Curve> pc(i2.Curve());
       all.push_back({[pc](double s) { return pc->Value(s); }, F.along.front(), F.along.back()});
       if (!q.last[r])
         continue;
@@ -1445,7 +1445,7 @@ TopoDS_Face with_parts(const TopoDS_Face& f, const TopoDS_Edge& e, const std::ve
 
 // Edges two sheets end on together that pass another two's by a hair (the folds of two fillets beside each other, a few
 // um apart in height) meet it in one vertex: what would run between them is too short for an intersection to find.
-void meet_at_corners(std::vector<Sheet>& sheets, double near)
+void meet_at_corners(std::vector<Sheet>& sheets, double within)
 {
   TopTools_IndexedDataMapOfShapeListOfShape of;
   for (const Sheet& q : sheets)
@@ -1468,7 +1468,7 @@ void meet_at_corners(std::vector<Sheet>& sheets, double near)
       if (fa.First().IsSame(fb.First()) || fa.First().IsSame(fb.Last()) || fa.Last().IsSame(fb.First()) || fa.Last().IsSame(fb.Last()))
         continue;
       const BRepExtrema_DistShapeShape dd(a.e, b.e);
-      if (!dd.IsDone() || dd.NbSolution() < 1 || dd.Value() > near || dd.SupportTypeShape1(1) != BRepExtrema_IsOnEdge || dd.SupportTypeShape2(1) != BRepExtrema_IsOnEdge)
+      if (!dd.IsDone() || dd.NbSolution() < 1 || dd.Value() > within || dd.SupportTypeShape1(1) != BRepExtrema_IsOnEdge || dd.SupportTypeShape2(1) != BRepExtrema_IsOnEdge)
         continue;
       double sa, sb;
       dd.ParOnEdgeS1(1, sa), dd.ParOnEdgeS2(1, sb);
