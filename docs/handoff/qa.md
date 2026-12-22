@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-22 08:00)
+# QA handoff (agent qa; current state only, updated 2026-12-22 09:42)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,35 +7,41 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-22 08:00 UTC)
+## RESUME HERE (12-22 09:42 UTC)
 Waiter: `bash /root/qa-scratch/bin/wait4.sh` (run_in_background, timeout 7200000; `bash bin/fired.sh <task output>` says what fired and tails the logs; re-arm after each fire; TaskStop
 before re-arming after a unit-list edit). Every result and PENDING line: /root/qa-scratch/scores-1212.txt. agent_status right before every message_agent; >200k -> PENDING line / lead relay.
-- **v0.4.108** = f86ddc5fa1 (GO; tagged 05:14). Unit **qa-rel0108** (compat/rel-0.4.108-install.log): waits for release run 50979135090 (macOS still building at 07:59), then the 3-OS
-  install + update smoke (RELSMOKE-3OS, evidence compat/rel-0.4.108-evidence) and the baseline. Report to the lead; then drop 0.4.106 from vibe2 ~/qa-rel.
-- **17:00 cut, first candidate** 81582776dd (CI run 50990926571: at 07:56 only Windows Test 2 left, the rest green; has 69c1017e6d and skasm's box select c6def69d07). Unit **qa-cand1222b**
-  (compat/cand1222b.log) starts once v0.4.108's baseline is in, pins the green run's commit, checks it, verdict by 16:10. Fallback 5c120a1e81 (no snapping fix; its compat check is in vibe2's slot).
-- **17:00 cut, second candidate** (lead 07:59): core's eye bolt (a6a9cde2, in its land check) + psui's two hover fixes (Extend's region, the corner after a fillet's Enter), then a CI run on that
-  last-green; latest start 13:00 with whatever is in. Unit **qa-newer1222** (compat/newer1222.log, "qa cut CI2" in qa-alerts, ends CI2-DONE) does this by itself: it finds the fixes by their
-  commit subjects, so if psui words them differently, `touch /root/qa-scratch/compat/ci2-now` starts the run at once. Switch only if it is green in time for the full checks before 16:10: write
-  its full sha to compat/cut-pin and run the checks (cand1222b does not switch by itself). A tooltip fix alone is not worth it; the eye bolt or a knurl fix is. With the verdict, say
-  which of these are in. The eye bolt changes shape at every size: expected in the compat check; Ok -> Error is not.
-- **Next green with 099f1d0fea** (psui's tooltip fix): replay drw-sheet-ref-change-config, close DRW-CONFIG-REFERENCE-TOOLTIP-NEWLINE if it matches. Same green (85500136fe is in it): drw-chooser-sort,
-  unless psui's own replay on spark already has it.
-- **Drawing takes**: 396 of 427, 4249 of 4396 states (suites/parity-1222/drw/all.score, scored with 85500136fe): this is the index's number. The 31 left are in TICKETS "qa 12-22 08:0x" by
-  cause and side; psui has 30, live2 one (asked). psui was at 197k: PENDING, tell it or let the lead relay.
-- **Impeller**: done 07:56, no slowdown (v0.4.107 5.55 s, core's b3f445b50e 5.56, v0.4.108 5.23 at 6 threads); in TICKETS SPEED-IMPELLER (core, P1, doesn't block a cut).
-- **v0.4.108 vs v0.4.89**: done. cli-fillet2-segv +35 % (Shell 2, Error in both as live) = FILLET2-SEGV-SHELL2-FAILS-SLOWER, P2, bool told; no further bisecting (lead).
+- **v0.4.108 is done**: smoke GO on all 3 systems (update from 0.4.107), baseline clean (0 Ok -> Error in 194 documents).
+- **17:00 cut (lead 09:4x). Three candidates, each checked by its own unit; alerts "qa cut candidate [2|3]" and "qa cut CI3" in /tmp/lead/qa-alerts:**
+  1. **81582776dd** (CI 50990926571 green; pinned 08:49; unit qa-cand1222b, compat/cand1222b.log): documents the same as v0.4.108, 0 Ok -> Error, Mac A/B 0 holds; only MACDIFF is missing.
+     Second fallback.
+  2. **3c3f02fae6** (CI 51019461367, started 09:14; unit **qa-cand1222c**, compat/cand1222c.log): starts the full checks when the run is green, verdict by **16:10**. First fallback. Adds over 1:
+     core's eye bolt, psui's hover after Fillet / Chamfer Enter and Extend's region, the Sheets panel's tooltip card, skasm's nine (441f60a5e6, 68fa4462af, and seven up to 4ec269a6c8;
+     d7b85d34a8 of these is only our replay test).
+  3. **Third run**: unit **qa-ci3** (bin/ci3-1222.sh, compat/ci3-1222.log) starts ci.yml on last-green once bool's knurl fix (974a30ce4c in its worktree, found by "knurl" in the subject) and
+     psui's a4ed3bba30 (after ab30c88eaa) are both in last-green, at **13:00** at the latest with whatever is in; `touch compat/ci3-now` starts it at once. It uses the 12:17 scheduled run if
+     that one already tests such a commit. Unit **qa-cand1222d** (compat/cand1222d.log) then does the whole check again (Ok -> Error, Mac speed, MACDIFF); if the run is green by about 15:00
+     the final verdict may come up to **16:45**, and it pins the candidate only on GO. If anything can't finish: the fallback.
+  - The verdict must **list exactly what is in the candidate** (the lead writes the release notes from it): user-facing changes apart from test and tool ones, `git log v0.4.108..<sha>`.
+  - 5c120a1e81 is dropped (check not run; by hand only if both fallbacks fail). The compat loop is paused (compat/stop-loop); unit qa-loopback1222 starts it again after CAND1222D-DONE.
+  - **vibe2, lead 09:4x**: my two waiting jobs there (maclin/lc.sh = candidate 1's MACDIFF, and parity_assemblies) were moved behind bool's Shell corpus. Both are alive and get their tickets
+    back when it starts, 11:45 at the latest: don't restart them, a missing ticket is not a failure.
+- **Tooltip**: psui replays drw-sheet-ref-change-config and drw-chooser-sort on spark (its build has 099f1d0fea) and sends the scores; close DRW-CONFIG-REFERENCE-TOOLTIP-NEWLINE if it matches.
+- **Drawing takes**: 396 of 427, 4249 of 4396 states (suites/parity-1222/drw/all.score, scored with 85500136fe): the index's number. The 31 left are in TICKETS "qa 12-22 08:0x"; psui has its 30
+  (order: View properties, Hole table, dimension palette, ...), live2 one (asked).
+- **Done**: impeller (SPEED-IMPELLER, core), v0.4.108 vs v0.4.89 (FILLET2-SEGV-SHELL2-FAILS-SLOWER P2, bool takes it after the knurls and fuse cases; no further bisecting).
 - **Parity run** (DECISIONS 0a87f948de; pinned green 44fd6cfae1; suites/parity-1222): models 164/189 documents, 2566/2681 features; the Mac's v0.4.107 timing is in SCORE. Unit
-  **qa-parity1222** (now bin/parity1222c.sh, run.log): assemblies (27, one slot ticket each) and exchange on vibe2, then the export score, ends PARITY1222-DONE. It no longer runs the sample,
-  and only its build held qa-bisect.lock (the old script would have held it for hours and blocked the candidate's check).
-  Unit **qa-parity-spark** (spark.log): 24 takes on spark and on vibe2, both waiting in the slots, ends SPARK-CMP-DONE. When they agree: tell the lead and start
-  `UIP_HOST=spark bash bin/uip-run.sh suites/parity-1222 sample suites/parity-1222/sample.list` as a unit. **By hand after it**: the SCORE main row, the index row ("sample", rate ± 95 % margin,
-  each area's margin, no comparison with 12-08), land the sample list (sample/sample-2026-12-22.json; keep it for next week), failures to owners as found.
+  **qa-parity1222** (bin/parity1222c.sh, run.log): assemblies (27, one slot ticket each) and exchange on vibe2, then the export score, ends PARITY1222-DONE.
+- **Sample** (1,160 takes, about 5.6 h): the 24-take comparison agreed on both hosts (22 match, 2 fail alike), so it runs on **spark**: unit **qa-sample-spark** (sample.log, ends "sample DONE"),
+  as filler: 45 min parts, queued only when nobody else waits (lead: bool's gate first, then core-vol's and psui's short runs; tickets under 90 min). App 44fd6cfae1, scorer and seeds of 4ec269a6c8.
+  A take that fails on a fast drag (3 moves, 40 ms: spark took one as a click in hm1218-snapprio--t2) is repeated on a build with d7b85d34a8 before it counts against us.
+  **By hand after it**: the SCORE main row, the index row ("sample", rate ± 95 % margin, each area's margin, no comparison with 12-08), land the sample list (sample/sample-2026-12-22.json;
+  keep it for next week), failures to owners as found.
+- **Before the roll**: suites/parity-1222/roll-first.list (11 ev1212 takes of two old verify units that could never fire; stopped 12-22).
 - **Then the roll**: `bin/uip-run.sh <run dir> roll <list> roll` (45 min parts, only when the slot is idle): first the 2,526 "not run" of
   suites/1208-0625-4c486a54/uip.log, then takes without a result, then the oldest (suites/uip-results.json: result, green, time per take).
 - **"Not measured" is never a pass** (lead 12-22; docs/TESTS.md; old copies in /root/qa-scratch/bak-1222): the gate scripts hold on anything missing. cut-verdict.sh wants at least 194 (okerr)
   and 190 (macOS) documents: if a document is removed on purpose, lower those counts.
-- **Knurls**: unit **qa-knab** (tmp-eye/knab.log, knab.tsv, on this host, one at a time): 24 knurls in v0.4.71 done, v0.4.108 once it is out; ends KNAB-DONE. The list goes to
+- **Knurls**: unit **qa-knab** (tmp-eye/knab.log, knab.tsv, on this host, one at a time): 24 knurls in v0.4.71 done, v0.4.108 running since 08:45; ends KNAB-DONE. The list goes to
   bool and into SPEED-KNURL-DECLINED. Delete /root/qa-scratch/tmp-eye when the knurl and eye bolt rows close.
 - **A build of an old commit on the Mac** never goes into agents/qa-bisect's folder from another tree: old file times would leave stale code in the next candidate CLI. Own folder, target cloned
   with `cp -cRp`, both removed after (bin/impab.sh).
@@ -46,7 +52,7 @@ before re-arming after a unit-list edit). Every result and PENDING line: /root/q
   documents, no speed numbers against other hosts. Its tunnel drops at times: start jobs detached there and poll for a file.
 - Never source the Mac's ~/noshape-host/env.sh just to look around: it takes a ticket in the build queue and waits. Read ~/noshape-host/slotq and slot1.d/pid instead.
 - nightly.sh waits for an active qa-cand* unit until 05:00 before it takes vibe2's slot.
-- vibe2 ~/qa-rel keeps 0.4.107, 0.4.106, 0.4.89 (compat reference), 0.4.43 (hat15). ~/agents/qa-bisect/target stays: every compat check builds its CLI there.
+- vibe2 ~/qa-rel keeps 0.4.108, 0.4.107, 0.4.89 (compat reference), 0.4.43 (hat15). ~/agents/qa-bisect/target stays: every compat check builds its CLI there.
 - SCORE rows never repeat (bin/score-row.py: a run in the table or older than its last row = no row / "not measured").
 - SCORE.md: nightly trend-break note at 12-22 landed (20e1dc3414).
 - **vibex9 GONE for good (lead 12-21 19:3x, DECISIONS)**: every qa route is vibe2 via ~/bin/slot, timing on the Macs (tlock). Done:
