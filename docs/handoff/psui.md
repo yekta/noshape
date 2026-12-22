@@ -38,10 +38,11 @@ Lead's order 03:08: (1) compact at 200k, (2) spark for replays, (3) crate tests 
 says a T1 passed there, (4) NOSHAPE_REQUIRE_GPU.
 - SPARK (`ssh spark`; read DECISIONS "spark" first: the user's production machine, GPU blocked on purpose, no sudo, never work around
   /run/noshape-hold; ~/bin/slot there). Worktree /root/projects/noshape-wt/psui-spark, detached at 84401d399d (the green vibe2 has staged, a dev
-  build). App build RUNNING since ~03:10, log /root/psui-scratch/spark-build.log (START / Finished / END).
+  build). App built there (9m53, no package missing).
   Baseline: /root/psui-scratch/six.sh <app> <src> (6 short takes, shots, ends SIX-DONE) QUEUED on vibe2's slot -> ~/tmp/psui/six.wait, ~/tmp/psui/six/.
-  Next: scp six.sh to spark:tmp/psui/ (mkdir first), run through its slot with ~/agents/psui-spark/target/debug/noshape ~/agents/psui-spark/src, check
-  that the adapter is lavapipe (llvmpipe), compare states per take and shots by pixel script. No assembly take in the six yet: add one.
+  spark's half is DONE (its ~/tmp/psui/six.wait, ~/tmp/psui/six/): wakefirst-a2 43/43, wakefirst-f 43/43, dlg-extrude-in 39/39, dr-b 42/42, manip-mf-look
+  36/36, dlg-fillet-pre 12/34 (from s9 "5 mm" for live's "4 mm": ours or spark's? vibe2's take tells). 67-84 s a take.
+  Next: vibe2's half (queue 5 at 03:50), compare states and shots, check the adapter is lavapipe, add an assembly take.
   numpy is missing on spark (run.py doesn't need it): compare shots here. Counts agree -> tell the lead, who announces it.
 - NOSHAPE_REQUIRE_GPU=1 (not started): render and scene tests print "skipping" and pass without a GPU device; with it they fail (one shared helper).
   Set it in ci-os.yml's Linux job, tools/tiers/t1.sh on Linux and the land check. Check on vibe2 first.
@@ -51,8 +52,10 @@ says a T1 passed there, (4) NOSHAPE_REQUIRE_GPU.
   b12bcdc777 Extend's marks (uf4 s137-s143): picked line and its end unlit (`extend_picked`), no preview dot until the pointer moves, a snap's 17 px outline
   on the curve reached, band orange only on a move AFTER landing on the curve (read from s139 + R6; one shot asked of live2), nothing lit after
   the second click until the pointer moves. Two scene tests changed, one new feel row, 3 matrix rows.
-  Tests QUEUED on ymini (task bqid7clkq): /root/psui-scratch/t-ext.log (ends ALL-DONE; new-asm new-drw new-scene new-feel, then ui scn asm drw).
-  Green -> `touch -c`, land.sh. Then read the rows and Extend's marks in the app's pixels on a build that has them, and update the matrix rows.
+  Tests: assembly 296 and drawing 235 GREEN (ymini 03:48), Part Studio UI 1350 green, 1 red (the new Extend row: a move in place lit the line again; a
+  4th commit exempts Extend as Mirror is). The scene tests did NOT run there (empty line). RUNNING since ~03:52: /root/psui-scratch/t-ext-ui.log
+  (spark: sketchtools, mirror, extend, hover_matrix; ends UI-DONE) and t-ext-scn.log (vibe2: all of noshape-scene; ends SCN-DONE).
+  Both green -> `touch -c`, land.sh (4 commits). Then read the rows and Extend's marks in the app's pixels, and update the matrix rows.
 - USER-FLOW-3 on 84401d399d DONE (vibe2 ~/tmp/psui/uf3g/hm1221-userflow3--t1, --t2; run.log): t1 474/481, t2 457/481 states; both first differ at
   s109 (the Sketch button's tooltip text). t1's others: dialog state ok / error and row state (6 steps). t2: 3 parts / 1 (3 steps) and row states.
   NOT done: which steps, the looks after Fillet 1, s286 / s326 / s387 row lighting, the step list in the relay.
