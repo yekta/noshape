@@ -6849,9 +6849,53 @@ OpOut op_loft(const OcShapeList& sections, bool solid, bool ruled, bool closed,
   return out;
 }
 
+// A blend's tool through sections built alike, each begun at its own point: edge to edge as they are, where OCCT's
+// matching of them fails (c2-impeller-loft's #43: a mitre's 17 sections from 0.04 mm at its tip to 0.8 mm).
+static OpOut loft_as_built(const OcShapeList& sections, rust::Slice<const double> start_points)
+{
+  const size_t n = sections.items.size();
+  if (n < 2 || start_points.size() != 3 * n)
+    fail_op("loft failed (incompatible sections?)");
+  BRepOffsetAPI_ThruSections ts(true, false, 1e-6);
+  std::vector<TopoDS_Wire>   wires;
+  for (size_t i = 0; i < n; ++i)
+  {
+    const TopoDS_Shape& s = sections.items[i];
+    if (s.ShapeType() == TopAbs_VERTEX)
+    {
+      ts.AddVertex(TopoDS::Vertex(s));
+      continue;
+    }
+    const gp_Pnt at(start_points[3 * i], start_points[3 * i + 1], start_points[3 * i + 2]);
+    wires.push_back(rotate_wire_start(outer_or_wire(s, "loft section"), at));
+    if (edge_count(wires.back()) != edge_count(wires.front()))
+      fail_op("loft failed (incompatible sections?)");
+    ts.AddWire(wires.back());
+  }
+  ts.CheckCompatibility(false);
+  ts.Build();
+  if (!ts.IsDone() || wires.empty())
+    fail_op("loft failed (incompatible sections?)");
+  TopoDS_Shape out = ts.Shape(), flat;
+  HHist        h;
+  if (planar_sides(out, flat, h))
+    out = flat;
+  restore_section_curves(out, {wires.front(), wires.back()}, true);
+  return HistoryBuilder({}, out).finish();
+}
+
 OpOut op_loft_tool(const OcShapeList& sections, bool closed, rust::Slice<const double> start_points, bool splined)
 {
-  return loft_impl(sections, true, false, closed, start_points, LoftEnds{}, splined, TopoDS_Shape(), 0, true);
+  try
+  {
+    return loft_impl(sections, true, false, closed, start_points, LoftEnds{}, splined, TopoDS_Shape(), 0, true);
+  }
+  catch (const std::runtime_error&)
+  {
+    if (closed)
+      throw;
+  }
+  return loft_as_built(sections, start_points);
 }
 
 // ---------------------------------------------------------------- thicken / shell

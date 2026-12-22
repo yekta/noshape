@@ -3797,6 +3797,25 @@ fn an_edge_is_placed_from_live_bodydetails() {
     assert_eq!((r.matching, r.compared), (3, 3), "first difference: {:?}; untranslated: {:?}", r.first, r.untranslated);
 }
 
+/// Live splits the block's 60 mm top edge into 40.2 + 19.8 mm: both are that edge, not the 40 and 20 mm ones beside it.
+#[test]
+fn the_pieces_of_an_edge_live_splits_are_the_whole_edge() {
+    let (mut features, mut live, refs) = block_model();
+    features["features"][2]["parameters"][0]["queries"][0]["deterministicIds"] = json!(["JA", "JB"]);
+    let piece = |id: &str, a: f64, b: f64| {
+        json!({ "index": 2, "id": id, "kind": "EDGE", "curveType": "LINE", "start": [a, 0.04, 0.02], "point": [(a + b) / 2.0, 0.04, 0.02], "end": [b, 0.04, 0.02], "length": b - a }).to_string()
+    };
+    let refs: Vec<String> = refs.lines().filter(|l| !l.contains("JHt")).map(str::to_string).chain([piece("JA", 0.0, 0.0402), piece("JB", 0.0402, 0.06)]).collect();
+    for l in &mut live {
+        for p in l["parts"].as_array_mut().into_iter().flatten() {
+            p.as_object_mut().unwrap().remove("area");
+        }
+    }
+    live[2]["parts"][0]["volume"] = json!(live[1]["parts"][0]["volume"].as_f64().unwrap() - 9e-6 * (1.0 - std::f64::consts::FRAC_PI_4) * 0.06);
+    let r = run_model("block-split-edge", &features, &live, &refs.join("\n"));
+    assert_eq!((r.matching, r.compared), (3, 3), "first difference: {:?}; untranslated: {:?}", r.first, r.untranslated);
+}
+
 /// Without live's geometry, Onshape's own names for an Extrude's edges are
 /// read (live dom/fs-pack-src): Fillet 1's SWEPT_EDGE from r0 / r3 (the
 /// vertical edge at the origin), Chamfer 1's end CAP_EDGE of r2 (the top

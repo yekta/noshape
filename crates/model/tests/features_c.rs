@@ -6159,6 +6159,102 @@ fn rounds_of_bosses_standing_into_a_round_roll_over_their_rims() {
     }
 }
 
+/// A R30 tube on a plate, a boss at 60, 180 and 300 deg about it `d` from its axis, revolved from `profile` (radius from its
+/// own axis, height); then R0.8 where the tube meets the plate and the bosses. What the round adds (mm3) and the part.
+fn round_a_tube_among_bosses(d: f64, profile: &[(f64, f64)], arc: [(f64, f64); 3]) -> (f64, noshape_kernel::Shape) {
+    use noshape_kernel as k;
+    let at = |(x, z): (f64, f64)| DVec3::new(mm(d + x), 0.0, mm(z));
+    let mut edges: Vec<k::Shape> = profile.windows(2).map(|p| k::make_line(at(p[0]), at(p[1])).unwrap()).collect();
+    edges.push(k::make_arc_3pts(at(arc[0]), at(arc[1]), at(arc[2])).unwrap());
+    let face = k::make_face_from_wire(&k::make_wire(&edges).unwrap(), true).unwrap();
+    let boss = k::revolve(&face, at((0.0, 0.0)), DVec3::Z, 2.0 * PI).unwrap().shape;
+    let up = |z: f64| k::Plane::from_normal(DVec3::Z * mm(z), DVec3::Z);
+    let mut part = k::make_cylinder(&up(-5.0), mm(60.0), mm(5.0), 2.0 * PI).unwrap();
+    for i in 0..3 {
+        let turn = k::Transform::Rotate { origin: DVec3::ZERO, axis: DVec3::Z, angle: f64::from(2 * i + 1) * PI / 3.0 };
+        part = k::fuse(&part, &boss.transformed(&turn).unwrap()).unwrap().shape;
+    }
+    part = k::fuse(&part, &k::make_cylinder(&up(-2.0), mm(30.0), mm(42.0), 2.0 * PI).unwrap()).unwrap().shape;
+    let brep = String::from_utf8(part.to_brep_bytes().unwrap()).unwrap();
+    let mut s = Studio::new();
+    s.add("importForeign", move |p| p.set("blobData", ParamValue::Text(brep)));
+    let r = s.ok();
+    let b = &r.context.bodies[0];
+    let before = b.shape.clone();
+    let edges = b.shape.edges();
+    let foot = |p: DVec3| near(p.truncate().length(), mm(30.0), 1e-7) && p.z < mm(3.0);
+    let picks: Vec<Reference> = (0..edges.len())
+        .filter(|&i| edges[i].edge_info().is_ok_and(|e| foot(e.start) && foot(e.end)))
+        .map(|i| Reference::Edge((*b.edges[i]).clone()))
+        .collect();
+    // (The tube's seam splits one of the plate's three.)
+    assert_eq!(picks.len(), 7);
+    s.add("fillet", move |p| {
+        p.set("entities", ParamValue::Query(picks));
+        p.set("radius", expr("0.8 mm"));
+        p.set("tangentPropagation", ParamValue::Bool(true));
+        p.set("allowEdgeOverflow", ParamValue::Bool(false));
+    });
+    let r = s.ok();
+    let after = r.context.bodies[0].shape.clone();
+    (k::volume_change(&before, &after).unwrap() * 1e9, after)
+}
+
+/// How far (mm) `shape` lies at most from the arcs of the R0.8 ball between [`round_a_tube_among_bosses`]' tube and a boss's
+/// R5 round about a circle of radius `big`, held on the boss's rim (its radius and height) where its contact would pass that.
+fn off_the_ball(shape: &noshape_kernel::Shape, d: f64, big: f64, rim: (f64, f64)) -> f64 {
+    let axis = DVec2::new(d, 0.0);
+    let turn = glam::DQuat::from_rotation_z(PI / 3.0);
+    // (From the middle of the boss to where the ball touches the plate: a point every fifteenth.)
+    let last = ((30.8 * 30.8 + d * d - big * big) / (2.0 * 30.8 * d)).acos();
+    let mut worst = 0.0_f64;
+    for i in 0..15 {
+        let c = DVec2::from_angle(last * f64::from(i) / 15.0) * 30.8;
+        let (out, q) = ((c - axis).normalize(), (c - axis).length());
+        let on_rim = big - (big - q) * (5.0 / 4.2) < rim.0;
+        let z = if on_rim { rim.1 + (0.64 - (q - rim.0).powi(2)).sqrt() } else { 5.0 - (4.2_f64.powi(2) - (big - q).powi(2)).sqrt() };
+        let (ball, ring) = (c.extend(z), (axis + out * big).extend(5.0));
+        let floor = if on_rim { (axis + out * rim.0).extend(rim.1) } else { ring + (ball - ring) * (5.0 / 4.2) };
+        let wall = (c * (30.0 / 30.8)).extend(z);
+        for w in [0.1, 0.3, 0.5, 0.7, 0.9] {
+            let p = ball + (floor - ball).lerp(wall - ball, w).normalize() * 0.8;
+            let v = noshape_kernel::make_vertex(turn * p * 1e-3).unwrap();
+            worst = worst.max(noshape_kernel::distance(shape, &v).unwrap().distance * 1e3);
+        }
+    }
+    worst
+}
+
+/// The bosses' R5 rounds run into the tube (as c2-impeller-loft's Fillet Flansch zum Stroemungskanal): the ball climbs them,
+/// tangent to both. The volume integrated apart.
+#[test]
+fn a_round_of_a_tube_on_a_plate_runs_over_the_bosses_rounds() {
+    let mid = 5.0 * (0.5_f64).sqrt();
+    let profile = [(4.0, 5.0), (4.0, 12.0), (0.0, 12.0), (0.0, -2.0), (9.0, -2.0), (9.0, 0.0)];
+    let (added, shape) = round_a_tube_among_bosses(36.5, &profile, [(9.0, 0.0), (9.0 - mid, 5.0 - mid), (4.0, 5.0)]);
+    assert!(shape.is_valid());
+    // (The volumes themselves come to 1e-7 of the part's 170000 mm3.)
+    assert!((added - 35.639).abs() < 0.035, "{added}");
+    let off = off_the_ball(&shape, 36.5, 9.0, (4.0, 5.0));
+    assert!(off < 5e-4, "{off} mm off the ball");
+    // Before: the plate, its rim and bottom, three rounds, walls and tops, the tube and its top; then a round an edge.
+    assert_eq!(shape.faces().len(), 21);
+}
+
+/// The bosses cut off below by a flat seat, a sharp rim round it: past the rim the ball holds on it, tangent to the tube
+/// alone (live c2-impeller-loft's #43 adds 33.75 mm3, so integrated 33.759). The volume integrated apart.
+#[test]
+fn a_round_of_a_tube_on_a_plate_holds_on_the_bosses_seats_rims() {
+    let height = |x: f64| 5.0 - (25.0 - (8.0 - x) * (8.0 - x)).sqrt();
+    let rim = (4.5, height(4.5));
+    let profile = [rim, (0.0, rim.1), (0.0, -2.0), (8.0, -2.0), (8.0, 0.0)];
+    let (added, shape) = round_a_tube_among_bosses(35.0, &profile, [(8.0, 0.0), (6.0, height(6.0)), rim]);
+    assert!(shape.is_valid());
+    assert!((added - 31.8266).abs() < 0.035, "{added}");
+    let off = off_the_ball(&shape, 35.0, 8.0, rim);
+    assert!(off < 5e-4, "{off} mm off the ball");
+}
+
 /// R3 between a plate and a spout under it: a tube that opens in a bell into an ellipsoid's side, round its nose and back (as
 /// c2-impeller-loft's Fillet Ansaugflansch zum Gehaeuse): the ball rolls round the whole run, past a flat cut off the
 /// nose. The spout is round about its axis in the plate's face, so the volume is integrated apart, from the balls' reach.

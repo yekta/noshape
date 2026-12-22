@@ -458,8 +458,11 @@ Each fails alone with the same message on x86 too (vibe2, the land queue's test 
   qa 12-22 20:44 (ymini, v0.4.108 / main fcf02e15de in turns, medians of 3): the document 5.25 / 6.88 s, #47 0.19 / 2.08 s,
   #46 "Extrude Bohrungssitz Ansaugflansch" 0.06 / 0.29 s, #43 0.57 / 0.96 s (an Error in both). Not blocking (lead 20:47: #38 builds now,
   so they work on another body); time #46 again when this work goes on.
-- [ ] P2 **IMPELLER-43 (core)** (lead 12-22): c2-impeller-loft's #43 "Fillet Flansch zum Strömungskanal": live builds it,
-  ours gives an error on its own body, on main and with S4 alike, and takes 0.6-1.1 s to give it.
+- [x] P2 **IMPELLER-43 (core)** (lead 12-22): c2-impeller-loft's #43 "Fillet Flansch zum Strömungskanal": live builds it,
+  ours gave an error on its own body, on main and with S4 alike.
+  core 12-22: builds in the document imported with live's picks (refs.jsonl of 12-22 19:12): +33.77 mm³ (live +33.75), then #47
+  +130.93 (live +130.98), no Boolean, 1.1 s. A copy imported before that has guessed picks (17 of 19 on no edge of ours, or 74
+  edges) and stays an Error until it is imported again. Left: 137 faces, live 143.
 - [ ] P1 **MOVE-FACE-EXTEND (core)** (live2 6d, c315/out-6d-t*.json): Move face TRANSLATE 40 mm -X of the synthetic loft's
   x=0 cap: live extends the loft's own faces (12 faces, 27 edges, 441309.891 mm³; tube line + transition spline one
   edge, 56.439 mm); ours adds EXTRUDED pieces (17 faces, 441256.42). Impeller Move face 2 (#37) fits the rule (extend

@@ -1965,7 +1965,10 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
         {
           if (beside_strip(p, i, j))
             return true;
-          continue;
+          // (A side can leave the face between its strip's ends: a ball on a torus' rim covers the face with nothing on
+          // it, c2-impeller-loft's flange scallops.)
+          if (!add)
+            continue;
         }
         const KernelTimer t1("blend.direct.classify.tool");
         // (A ray ~0.1 ms, OCCT's classifier ~3 on a lofted tool.)

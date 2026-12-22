@@ -5634,6 +5634,22 @@ impl<'a> Translator<'a> {
         best.map(|b| b.1)
     }
 
+    /// Ours that live's edge is an end piece of: it runs from one of its ends, nearest to live's middle and to its other end,
+    /// longer (c2-impeller-loft's Fillet Flansch zum Stroemungskanal: live splits two 12.7 mm scallops into 10.1 + 2.6 mm,
+    /// as long as the rim's arcs beside them). `None` when one of `found` has both ends.
+    fn edge_live_splits(&mut self, r: &LiveRef, part: Option<&str>, found: &[Value], k: f64) -> Option<Value> {
+        let (mid, ends, m) = (r.point?, r.ends?, r.measure?);
+        let at = |e: &Value, p: [f64; 3]| ["start", "end"].iter().any(|s| f3(&e[*s]).is_some_and(|c| (0..3).all(|i| (c[i] * k - p[i]).abs() <= 5e-6)));
+        if r.sketch || ends[0] == ends[1] || found.iter().any(|e| at(e, ends[0]) && at(e, ends[1])) {
+            return None;
+        }
+        let whole = |e: &Value| e["length"].as_f64().is_some_and(|l| l * k > m * 1.01) && part.is_none_or(|p| e["part"] == p) && at(e, ends[0]) != at(e, ends[1]);
+        let mut closest = |p: [f64; 3]| self.call("query_entities", json!({ "kind": "edges", "near": mm(p), "limit": 1 })).ok()?["edges"].get(0).cloned();
+        let ours = closest(mid).filter(whole)?;
+        let other = if at(&ours, ends[0]) { ends[1] } else { ends[0] };
+        closest(other).filter(|e| e["id"] == ours["id"])
+    }
+
     fn nearest(&mut self, kind: &str, r: &LiveRef, part: Option<&str>) -> Option<String> {
         let p = r.point?;
         let mut a = json!({ "kind": kind, "near": mm(p), "limit": 8 });
@@ -5654,6 +5670,11 @@ impl<'a> Translator<'a> {
         let (key, scale) = if kind == "faces" { ("area", k * k) } else { ("length", k) };
         let within = |tol: f64| move |e: &&Value| r.measure.zip(e[key].as_f64()).is_some_and(|(m, ours)| (ours * scale - m).abs() <= tol * m.abs() + 1e-12);
         let id = |e: &Value| e["id"].as_str().map(str::to_string);
+        if kind == "edges"
+            && let Some(whole) = self.edge_live_splits(r, part, &found, k)
+        {
+            return id(&whole);
+        }
         let exact: Vec<&Value> = found.iter().filter(within(1e-5)).collect();
         // Another part's exact face loses to one of live's part within the tolerance below (cf-surface-pattern's Split 1:
         // live's refs give the Thicken's cap the area of the surface it kept, exact for the surface only).
