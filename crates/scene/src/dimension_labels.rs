@@ -7,18 +7,20 @@ use noshape_sketch::{Constraint, ConstraintId, ConstraintKind, Curve2, DistanceM
 
 use crate::sketch_mode::{line_of, rep_point};
 
-/// What a label is placed by: it sits at `at` + `axes` × its own two numbers, which stay as the geometry changes.
+/// What a label is placed by: it sits at `at` + `axes` × its own two numbers, which stay as the geometry changes, then
+/// as much further from `at` as `reach` has grown.
 #[derive(Clone, Copy, Debug)]
 struct Frame {
     at: DVec2,
     axes: DMat2,
+    reach: f64,
 }
 
 impl Frame {
     /// A linear dimension: the ratio along `span`, the distance across it (live2 hm1222-dimfollow: a LENGTH of 30 typed 60
     /// keeps its label a quarter along and 10 mm above).
     fn linear(at: DVec2, span: DVec2, across: DVec2) -> Self {
-        Self { at, axes: DMat2::from_cols(span, across) }
+        Self { at, axes: DMat2::from_cols(span, across), reach: 0.0 }
     }
 
     /// Round `centre`: the angle from `ray`, the distance in lengths of `ray`.
@@ -62,7 +64,9 @@ impl Frame {
             ConstraintKind::VerticalDistance { a, b, .. } => between(sk, a, b).map(|(at, d)| Self::linear(at, DVec2::new(0.0, d.y), DVec2::X)),
             ConstraintKind::Length { curve, .. } | ConstraintKind::Rho { conic: curve, .. } => match sk.curve(curve)? {
                 Curve2::Line { a, b } => along(a, b),
-                Curve2::Arc { center, radius, start_angle, .. } => Some(Self::round(center, DVec2::from_angle(start_angle) * radius)),
+                // Its distance from the centre in mm, whatever the radius (live2 hm1222-dimfollow3: r 10.13 typed 20
+                // leaves it 20 mm from the centre, 50 deg past the arc's start).
+                Curve2::Arc { center, start_angle, .. } => Some(Self::round(center, DVec2::from_angle(start_angle))),
                 c => {
                     let (t0, t1) = c.domain();
                     along(c.point(t0), c.point(t1))
@@ -84,13 +88,17 @@ impl Frame {
                 Curve2::Arc { center, start_angle, .. } => Some(Self::round(center, DVec2::from_angle(start_angle))),
                 _ => None,
             },
-            // The angle from the first line, the distance from the vertex (live's stored angles: 174 of 229 labels lie
-            // between the lines read so, those outside just past the second one).
+            // The angle from the first line, the distance from the vertex less the mean of the lines' midpoints' (live2
+            // hm1222-dimfollow3: a line of 40.2 dragged to 56.8 takes the label from 25.1 to 29.3; a typed angle leaves it).
             ConstraintKind::Angle { a, b, .. } => {
                 let ((a0, a1), (b0, b1)) = (line_of(sk, a)?, line_of(sk, b)?);
                 let (da, db) = ((a1 - a0).try_normalize()?, (b1 - b0).try_normalize()?);
                 let den = da.perp_dot(db);
-                (den.abs() > 1e-9).then(|| Self::round(a0 + da * ((b0 - a0).perp_dot(db) / den), da))
+                (den.abs() > 1e-9).then(|| {
+                    let corner = a0 + da * ((b0 - a0).perp_dot(db) / den);
+                    let reach = (((a0 + a1) / 2.0).distance(corner) + ((b0 + b1) / 2.0).distance(corner)) / 2.0;
+                    Self { reach, ..Self::round(corner, da) }
+                })
             }
             _ => None,
         }
@@ -100,15 +108,17 @@ impl Frame {
     fn carried(&self, now: &Self, label: DVec2) -> Option<DVec2> {
         // (Of no size, it has no ratio to keep.)
         let own = self.axes.inverse() * (label - self.at);
-        let to = now.at + now.axes * own;
+        let out = now.axes * own;
+        let to = now.at + out + out.normalize_or_zero() * (now.reach - self.reach);
         (self.axes.determinant().abs() > 1e-15 && to.is_finite()).then_some(to)
     }
 }
 
-/// From the first entity's place to the second's, a line's its start (the distance across is measured from the first:
-/// live2 hm1222-dimfollow, the second of two parallel lines dragged along itself leaves the label).
+/// From the first entity's place to the second's, a line's its midpoint (the distance across is measured from the first:
+/// live2 hm1222-dimfollow3, the second of two parallel lines dragged at an end leaves the label, the first one's end
+/// dragged 11 mm takes it 5.5).
 fn between(sk: &Sketch, a: EntityId, b: EntityId) -> Option<(DVec2, DVec2)> {
-    let place = |e: EntityId| line_of(sk, e).map(|l| l.0).or_else(|| rep_point(sk, e));
+    let place = |e: EntityId| line_of(sk, e).map(|(l0, l1)| (l0 + l1) / 2.0).or_else(|| rep_point(sk, e));
     let at = place(a)?;
     Some((at, place(b)? - at))
 }
@@ -134,7 +144,7 @@ impl LabelPlaces {
     pub fn carry(&self, data: &mut SketchData) {
         for (id, was, before) in &self.0 {
             let Some(now) = data.sketch.constraint(*id).and_then(|c| Frame::of(&data.sketch, &c.kind)) else { continue };
-            if now.at == before.at && now.axes == before.axes {
+            if now.at == before.at && now.axes == before.axes && now.reach == before.reach {
                 continue;
             }
             if let Some(l) = data.dimension_labels.get_mut(&id.0)
@@ -225,16 +235,44 @@ mod tests {
         near(after(&mut d, cid, &moved), 58.0, 40.0);
     }
 
-    /// Live stores an angle's label by its angle from the first line and its distance from the vertex.
+    /// Live2 hm1222-dimfollow3: along two parallel lines the label is kept in mm from the first one's midpoint.
     #[test]
-    fn an_angles_label_keeps_its_angle_from_the_first_line_and_its_distance() {
+    fn a_label_between_parallel_lines_follows_the_first_ones_midpoint() {
+        let build = |s: &mut Sketch| {
+            let (a, b) = (s.add_line(v(0.0, 0.0), v(40.0, 0.0)), s.add_line(v(0.0, 20.0), v(40.0, 20.0)));
+            ConstraintKind::Distance { a, b, value: 0.02, mode: DistanceMode::Center }
+        };
+        let (mut d, cid) = labelled(build, v(25.0, 10.0));
+        near(after(&mut d, cid, &[(v(0.0, 0.0), v(-13.8, 0.0))]), 18.1, 10.0);
+        near(after(&mut d, cid, &[(v(40.0, 0.0), v(29.0, 0.0))]), 12.6, 10.0);
+        near(after(&mut d, cid, &[(v(0.0, 20.0), v(-13.8, 20.0)), (v(40.0, 20.0), v(29.0, 20.0))]), 12.6, 10.0);
+    }
+
+    /// Live2 hm1222-dimfollow3: an angle's label keeps its angle from the first line, and its distance from the corner
+    /// less the mean of the two lines' midpoints'.
+    #[test]
+    fn an_angles_label_keeps_its_angle_and_goes_out_as_its_lines_grow() {
         let build = |s: &mut Sketch| {
             let (a, b) = (s.add_line(v(0.0, 0.0), v(40.0, 0.0)), s.add_line(v(0.0, 0.0), v(0.0, 30.0)));
             ConstraintKind::Angle { a, b, value: std::f64::consts::FRAC_PI_2 }
         };
         let (mut d, cid) = labelled(build, v(12.0, 5.0));
-        near(after(&mut d, cid, &[(v(0.0, 30.0), v(25.0, 25.0))]), 12.0, 5.0);
-        near(after(&mut d, cid, &[(v(40.0, 0.0), v(0.0, 40.0))]), -5.0, 12.0);
+        // The second line turned, as long as it was; then the first one 16 longer, and turned a quarter.
+        near(after(&mut d, cid, &[(v(0.0, 30.0), v(18.0, 24.0))]), 12.0, 5.0);
+        near(after(&mut d, cid, &[(v(40.0, 0.0), v(56.0, 0.0))]), 12.0 * 17.0 / 13.0, 5.0 * 17.0 / 13.0);
+        near(after(&mut d, cid, &[(v(56.0, 0.0), v(0.0, 56.0))]), -5.0 * 17.0 / 13.0, 12.0 * 17.0 / 13.0);
+    }
+
+    /// Live2 hm1222-dimfollow3: an arc length's label keeps its angle from the arc's start and its mm from the centre.
+    #[test]
+    fn an_arc_lengths_label_keeps_its_distance_from_the_centre() {
+        let build = |s: &mut Sketch| {
+            let curve = s.add_arc(v(0.0, 0.0), v(10.0, 0.0), v(0.0, 10.0));
+            ConstraintKind::Length { curve, value: 0.0157 }
+        };
+        let (mut d, cid) = labelled(build, v(12.0, 16.0));
+        // Twice the radius, the start turned a quarter.
+        near(after(&mut d, cid, &[(v(10.0, 0.0), v(0.0, 20.0)), (v(0.0, 10.0), v(-20.0, 0.0))]), -16.0, 12.0);
     }
 
     /// A point's distance to a line of none has no ratio: the label stays, and one placed by hand since is left alone.
