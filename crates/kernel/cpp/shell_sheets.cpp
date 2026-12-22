@@ -13,6 +13,7 @@
 #include <array>
 #include <list>
 #include <map>
+#include <memory>
 #include <numeric>
 #include <vector>
 
@@ -40,6 +41,7 @@
 #include <BRepGProp.hxx>
 #include <BRepOffset.hxx>
 #include <BRepTools.hxx>
+#include <BRepTopAdaptor_FClass2d.hxx>
 #include <BRep_Builder.hxx>
 #include <BRep_Tool.hxx>
 #include <ElSLib.hxx>
@@ -1968,19 +1970,36 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
   bld.Add(hollow, sh);
   ShapeUpgrade_UnifySameDomain un(hollow, true, true, false);
   un.Build();
-  // (Its faces one for each surface again, where that leaves it valid.)
-  const bool         joined = BRepCheck_Analyzer(un.Shape()).IsValid();
-  const TopoDS_Shape one    = joined ? un.Shape() : TopoDS_Shape(hollow);
-  if (dbg)
-    std::fprintf(stderr, "sheets: cavity %.4f mm3 valid %d, one %.4f mm3 valid %d, %d faces\n", volume_of(hollow) * 1e9, (int)BRepCheck_Analyzer(hollow).IsValid(), volume_of(one) * 1e9,
-                 (int)BRepCheck_Analyzer(one).IsValid(), [&] { ShapeIMap m; TopExp::MapShapes(one, TopAbs_FACE, m); return m.Extent(); }());
-  lap("cavity");
-  BRepAlgoAPI_Cut cut(solid, one);
-  if (cut.HasErrors())
+  // (Its faces one for each surface again, where the wall is valid with them so.)
+  std::unique_ptr<BRepAlgoAPI_Cut> cut;
+  bool                             joined = false;
+  result.Nullify();
+  for (const bool as_one : {true, false})
+  {
+    const TopoDS_Shape one = as_one ? un.Shape() : TopoDS_Shape(hollow);
+    if (one.IsNull())
+      continue;
+    auto       c    = std::make_unique<BRepAlgoAPI_Cut>(solid, one);
+    const bool good = !c->HasErrors() && BRepCheck_Analyzer(c->Shape()).IsValid();
+    if (dbg)
+    {
+      ShapeIMap m;
+      TopExp::MapShapes(one, TopAbs_FACE, m);
+      std::fprintf(stderr, "sheets: cavity %s %.4f mm3 valid %d, %d faces; cut %d\n", as_one ? "joined" : "plain", volume_of(one) * 1e9, (int)BRepCheck_Analyzer(one).IsValid(), m.Extent(), (int)good);
+      faults(one, as_one ? "joined" : "plain");
+      if (!c->HasErrors())
+        faults(c->Shape(), "wall");
+    }
+    if (!good)
+      continue;
+    cut = std::move(c), joined = as_one, result = cut->Shape();
+    break;
+  }
+  if (result.IsNull())
     return why = "the cavity's cut failed", false;
-  result  = cut.Shape();
+  lap("cavity");
   history = new BRepTools_History;
-  history->Merge(cut.History());
+  history->Merge(cut->History());
   // (Each inner face from the kept face whose sheet it is.)
   {
     ShapeIMap walls, taken;
@@ -1997,7 +2016,7 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
         now.Append(x.Current());
       for (const TopoDS_Shape& f : now)
       {
-        const NCollection_List<TopoDS_Shape>& m = cut.Modified(f);
+        const NCollection_List<TopoDS_Shape>& m = cut->Modified(f);
         if (m.IsEmpty())
           end.Append(f);
         for (const TopoDS_Shape& g : m)
@@ -2010,11 +2029,35 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
   }
   lap("cut");
   if (dbg)
+  {
     std::fprintf(stderr, "sheets: wall %.4f mm3 valid %d\n", volume_of(result) * 1e9, (int)BRepCheck_Analyzer(result).IsValid());
-  if (dbg)
-    faults(hollow, "hollow"), faults(one, "one"), faults(result, "wall");
-  if (!BRepCheck_Analyzer(result).IsValid())
-    return why = "the wall is invalid", false;
+    // UF3-TEMP: the wall's thickness, measured at points of its inner faces.
+    double least = 1e9, most = 0;
+    int    n = 0, thin = 0, run_on = 0;
+    for (const auto& [f, source] : faces)
+    {
+      double u0, u1, v0, v1;
+      BRepTools::UVBounds(TopoDS::Face(f), u0, u1, v0, v1);
+      BRepAdaptor_Surface      a(TopoDS::Face(f));
+      BRepTopAdaptor_FClass2d  in2(TopoDS::Face(f), 1e-9);
+      for (int i = 0; i < 6; ++i)
+        for (int j = 0; j < 6; ++j)
+        {
+          const gp_Pnt2d q(u0 + (u1 - u0) * (i + 0.5) / 6, v0 + (v1 - v0) * (j + 0.5) / 6);
+          if (in2.Perform(q) != TopAbs_IN)
+            continue;
+          const gp_Pnt               x = a.Value(q.X(), q.Y());
+          BRepExtrema_DistShapeShape dd(BRepBuilderAPI_MakeVertex(x).Vertex(), kept);
+          const double               d = dd.Value();
+          ++n, least = std::min(least, d), most = std::max(most, d);
+          if (d > t * 1.0005)
+            ++run_on;
+          if (d < t * 0.9995 && thin++ < 6)
+            std::fprintf(stderr, "sheets:   thin %.4f mm at %.3f %.3f %.3f\n", d * 1e3, x.X() * 1e3, x.Y() * 1e3, x.Z() * 1e3);
+        }
+    }
+    std::fprintf(stderr, "sheets: wall measured at %d points: %.4f to %.4f mm, %d thin, %d thicker\n", n, least * 1e3, most * 1e3, thin, run_on);
+  }
   return true;
 }
 } // namespace noshape

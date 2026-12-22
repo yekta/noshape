@@ -6990,40 +6990,6 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
               }
             }
           }
-          if (!found && std::all_of(fs.begin(), fs.end(), [&](int f) { return kept[(size_t)f] != 0; }))
-          {
-            // (Free-form offsets, whose feet can jump between steps: damped.)
-            fresh();
-            gp_XYZ y = x0;
-            found    = quad::solve3_damped(s3, y, size);
-            if (found)
-              x = y;
-            if (dbg) // UF3-TEMP
-            {
-              std::fprintf(stderr, "quadrics: v%d damped %d -> %.4f %.4f %.4f mm\n", i, (int)found, y.X() * 1e3, y.Y() * 1e3, y.Z() * 1e3);
-              for (int r = 0; r < 3; ++r)
-              {
-                const int p = fs[(size_t)((r + 1) % 3)], q = fs[(size_t)((r + 2) % 3)];
-                const gp_XYZ d = n_at(p).Crossed(n_at(q)).Normalized();
-                std::fprintf(stderr, "  along %d-%d, off %d:", p, q, fs[(size_t)r]);
-                for (int k = -12; k <= 12; ++k)
-                {
-                  quad::Surf pl;
-                  pl.kind = GeomAbs_Plane;
-                  pl.n    = d;
-                  pl.c    = d.Dot(V.XYZ()) + k * 0.25 * t;
-                  const quad::Surf* q3[3] = {&sf[(size_t)p], &sf[(size_t)q], &pl};
-                  gp_XYZ z = V.XYZ() - (n_at(p) + n_at(q)) * t + d * (k * 0.25 * t);
-                  fresh();
-                  if (quad::solve3_damped(q3, z, size))
-                    std::fprintf(stderr, " %.3f", quad::eval(sf[(size_t)fs[(size_t)r]], z) * 1e3);
-                  else
-                    std::fprintf(stderr, " -");
-                }
-                std::fprintf(stderr, "\n");
-              }
-            }
-          }
           if (!found)
           {
             if (dbg)
@@ -7467,81 +7433,6 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
           std::fprintf(stderr, "quadrics: a fan of %d corners at %.4f %.4f %.4f mm\n", (int)fan.size(), V.X() * 1e3, V.Y() * 1e3, V.Z() * 1e3);
       }
     }
-    else if (fs.size() == 3 && es.size() == 4 && std::count_if(es.begin(), es.end(), [&](int e) { return seam[(size_t)e] != 0; }) == 1 && find(i) == i
-             && std::all_of(fs.begin(), fs.end(), [&](int f) { return kept[(size_t)f] != 0; })
-             && std::none_of(es.begin(), es.end(), [&](int e) { return tangent[(size_t)e] || degen[(size_t)e] || group[(size_t)e] != 0 || gone[(size_t)e]; }))
-    {
-      // A closed face's seam ending at a corner of two walls (USER-FLOW-3's tube, its seam in the plane of a slot's
-      // bottom): the three offsets meet in one corner, the seam's crosses one of the walls' beside it, and between the
-      // two runs an edge on the closed face's and that wall's offsets.
-      const int sm = *std::find_if(es.begin(), es.end(), [&](int e) { return seam[(size_t)e] != 0; });
-      const int a  = efi[(size_t)sm][0];
-      int       w[2] = {-1, -1};
-      for (int f : fs)
-        if (f != a)
-          (w[0] < 0 ? w[0] : w[1]) = f;
-      auto edge_of = [&](int p, int q) {
-        for (int e : es)
-          if ((efi[(size_t)e][0] == p && efi[(size_t)e][1] == q) || (efi[(size_t)e][0] == q && efi[(size_t)e][1] == p))
-            return e;
-        return -1;
-      };
-      if (w[1] < 0 || edge_of(a, w[0]) < 0 || edge_of(a, w[1]) < 0 || edge_of(w[0], w[1]) < 0)
-        return no("a seam's end not at a corner of two walls");
-      const quad::Surf* s3[3] = {&sf[(size_t)a], &sf[(size_t)w[0]], &sf[(size_t)w[1]]};
-      const gp_XYZ      x0 = V.XYZ() - (n_at(a) + n_at(w[0]) + n_at(w[1])) * t;
-      x                    = x0;
-      if (!quad::solve3(s3, x, size) && !(x = x0, quad::solve3_damped(s3, x, size)))
-        return no("a seam's end at a corner: its offsets don't meet");
-      int found = 0;
-      for (int k = 0; k < 2; ++k)
-      {
-        // (On the wall's part of the offset: past the corner the way the wall's own edge leaves the vertex.)
-        const int    wall = w[k], next = w[1 - k];
-        gp_XYZ       pb;
-        const TopoDS_Edge& we = TopoDS::Edge(edges(edge_of(a, wall)));
-        BRepAdaptor_Curve  c(we);
-        const bool   first = c.Value(c.FirstParameter()).Distance(V) <= c.Value(c.LastParameter()).Distance(V);
-        gp_Pnt       p0;
-        gp_Vec       d0;
-        c.D1(first ? c.FirstParameter() : c.LastParameter(), p0, d0);
-        if (d0.Magnitude() < 1e-12)
-          continue;
-        const double away = (first ? d0 : -d0).Normalized().XYZ().Dot(n_at(next));
-        // (The seam's offset need never cross it, as one running beside the slot's bottom: the search then leaves the
-        // surface, where its offset throws.)
-        const char* why = "no crossing";
-        try
-        {
-          why = tangent_corner(sm, a, wall, pb);
-        }
-        catch (const Standard_Failure&)
-        {
-        }
-        if (dbg)
-          std::fprintf(stderr, "quadrics: a seam's end at a corner %.4f %.4f %.4f mm, wall %d: %s, along %.4g, past %.4g mm\n", V.X() * 1e3, V.Y() * 1e3, V.Z() * 1e3, wall, why ? why : "crossed", away, why ? 0.0 : (pb - x).Dot(n_at(next)) * 1e3);
-        if (why || std::abs(away) < 1e-6 || (pb - x).Dot(n_at(next)) * away <= 0)
-          continue;
-        ++found;
-        SplitCorner c1{};
-        c1.v     = i;
-        c1.hinge = a;
-        c1.wall  = wall;
-        c1.e1    = edge_of(a, next);
-        c1.e2    = sm;
-        c1.w1    = edge_of(wall, next);
-        c1.w2    = edge_of(a, wall);
-        c1.pb    = pb;
-        sp_one   = c1;
-      }
-      if (found != 1)
-        return no("a seam's end at a corner: its offset crosses neither wall, or both");
-      if ((sp_one.pb - x).Modulus() > 10 * tol)
-      {
-        vsplit[(size_t)i] = (int)splits.size();
-        splits.push_back(sp_one);
-      }
-    }
     else if (fs.size() == 2 && std::any_of(es.begin(), es.end(), [&](int e) { return seam[(size_t)e] != 0; }))
     {
       const int sm = *std::find_if(es.begin(), es.end(), [&](int e) { return seam[(size_t)e] != 0; });
@@ -7587,34 +7478,6 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
           s1 = s2, h1 = quad::eval(sf[(size_t)b], off_at(s1));
           ok = std::abs(h1) <= 1e-9 * size;
         }
-        double g0, g1;
-        const occ::handle<Geom2d_Curve> spc = !ok && sf[(size_t)a].general && kept[(size_t)a] ? BRep_Tool::CurveOnSurface(se, fa, g0, g1) : nullptr;
-        if (!spc.IsNull())
-        {
-          // (Past the face's end, where the two walls' offsets meet beyond a crease (USER-FLOW-3's tube, its spline and
-          // arc 20 degrees apart): on the seam's curve run on over the continued offset.)
-          auto on_at = [&](double sp) {
-            const gp_Pnt2d uv = spc->Value(sp);
-            return sf[(size_t)a].off->Value(uv.X(), uv.Y()).XYZ();
-          };
-          const double past = 0.25 * (hi - lo);
-          s0 = sv, s1 = sv + (std::abs(sv - lo) < std::abs(sv - hi) ? 1e-3 : -1e-3) * (hi - lo);
-          h0 = quad::eval(sf[(size_t)b], on_at(s0)), h1 = quad::eval(sf[(size_t)b], on_at(s1));
-          for (int k = 0; k < 40 && !ok && std::abs(h1 - h0) >= 1e-300; ++k)
-          {
-            const double s2 = std::min(hi + past, std::max(lo - past, s1 - h1 * (s1 - s0) / (h1 - h0)));
-            s0 = s1, h0 = h1;
-            s1 = s2, h1 = quad::eval(sf[(size_t)b], on_at(s1));
-            ok = std::abs(h1) <= 1e-9 * size;
-          }
-          if (ok)
-          {
-            pts[(size_t)i] = on_at(s1);
-            continue;
-          }
-        }
-        if (!ok && dbg) // UF3-TEMP
-          std::fprintf(stderr, "quadrics: seam corner v%d %.4f %.4f %.4f mm, %zu edges, normals %.4g rad apart, h %.4g mm at s %.6g in %.6g..%.6g\n", i, V.X() * 1e3, V.Y() * 1e3, V.Z() * 1e3, es.size(), gp_Vec(n_at(a)).Angle(gp_Vec(n_at(b))), h1 * 1e3, s1, lo, hi);
         if (!ok)
           return no("a curved seam's corner not found");
         x = off_at(s1);
@@ -7668,8 +7531,6 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       }
       return no("a vertex not of three faces (or a seam and one)");
     }
-    if (dbg) // UF3-TEMP
-      std::fprintf(stderr, "quadrics: v%d %.4f %.4f %.4f -> %.4f %.4f %.4f (%zu f %zu e)\n", i, V.X() * 1e3, V.Y() * 1e3, V.Z() * 1e3, x.X() * 1e3, x.Y() * 1e3, x.Z() * 1e3, fs.size(), es.size());
     if ((x - V.XYZ()).Modulus() > 1e3 * thickness + 1e3 * tol) // (a narrow corner moves t / sin(half its angle))
     {
       if (dbg)
@@ -12138,10 +11999,8 @@ bool by_quadrics(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& rem
   {
     return by_quadrics_tried(solid, removed, thickness, sign, out);
   }
-  catch (const Standard_Failure& x)
+  catch (const Standard_Failure&)
   {
-    if (std::getenv("NOSHAPE_SHELL_DEBUG"))
-      std::fprintf(stderr, "quadrics: threw %s\n", x.what());
     out = Built();
     return false;
   }
@@ -13270,41 +13129,6 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
               double sign, Built& out)
 {
   const bool dbg = std::getenv("NOSHAPE_SHELL_DEBUG") != nullptr;
-  if (dbg) // UF3-TEMP
-  {
-    int n = 0;
-    for (TopExp_Explorer x(solid, TopAbs_FACE); x.More(); x.Next(), ++n)
-    {
-      const TopoDS_Face& f = TopoDS::Face(x.Current());
-      double u0, u1, v0, v1;
-      BRepTools::UVBounds(f, u0, u1, v0, v1);
-      occ::handle<Geom_Surface> g = BRep_Tool::Surface(f);
-      BRepTopAdaptor_FClass2d cls(f, 1e-9);
-      const double d = (f.Orientation() == TopAbs_REVERSED ? -1.0 : 1.0) * sign * t;
-      double lo = 1e9, hi = -1e9; int past = 0, in = 0; double fu0 = 1e9, fu1 = -1e9, fv0 = 1e9, fv1 = -1e9;
-      const int m = 80;
-      for (int a = 0; a <= m; ++a)
-        for (int b = 0; b <= m; ++b)
-        {
-          const double u = u0 + (u1 - u0) * a / m, v = v0 + (v1 - v0) * b / m;
-          if (cls.Perform(gp_Pnt2d(u, v)) == TopAbs_OUT)
-            continue;
-          ++in;
-          GeomLProp_SLProps lp(g, u, v, 2, 1e-12);
-          if (!lp.IsNormalDefined() || !lp.IsCurvatureDefined())
-            continue;
-          const double kd = std::max(lp.MaxCurvature() * d, lp.MinCurvature() * d);
-          lo = std::min(lo, kd), hi = std::max(hi, kd);
-          if (kd >= 1)
-            ++past, fu0 = std::min(fu0, u), fu1 = std::max(fu1, u), fv0 = std::min(fv0, v), fv1 = std::max(fv1, v);
-        }
-      int ne = 0;
-      for (TopExp_Explorer y(f, TopAbs_EDGE); y.More(); y.Next()) ++ne;
-      const gp_Pnt c = g->Value(0.5 * (u0 + u1), 0.5 * (v0 + v1));
-      std::fprintf(stderr, "FOLD %d type %d removed %d edges %d kd %.3f..%.3f past %d/%d uv [%.4g %.4g]x[%.4g %.4g] fold [%.4g %.4g]x[%.4g %.4g] mid %.3f %.3f %.3f\n", n, (int)BRepAdaptor_Surface(f).GetType(),
-                   (int)std::any_of(removed.begin(), removed.end(), [&](const TopoDS_Shape& r) { return r.IsSame(f); }), ne, lo, hi, past, in, u0, u1, v0, v1, fu0, fu1, fv0, fv1, c.X() * 1e3, c.Y() * 1e3, c.Z() * 1e3);
-    }
-  }
   auto       t_last = std::chrono::steady_clock::now();
   auto       lap = [&](const char* what) {
     if (!dbg)
@@ -13953,7 +13777,7 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
   // the far slabs (all 128 of Shell 5's took 22 s and gave an invalid common). A deep region far from every opening
   // that no slab near the cavity reaches stays solid.
   // (Only past 112 slabs: 82ac's 102, its cavity most of the part, fuse at once in 7 s; grown, 10.5 s.)
-  const bool pocket = sign < 0 && (tools.Extent() > 112 || std::getenv("NOSHAPE_SHELL_POCKET")) && !std::getenv("NOSHAPE_SHELL_NO_POCKET"); // UF3-TEMP
+  const bool pocket = sign < 0 && tools.Extent() > 112 && !std::getenv("NOSHAPE_SHELL_NO_POCKET");
   std::vector<Bnd_Box> removed_boxes(removed.size());
   for (size_t k = 0; k < removed.size(); ++k)
   {
@@ -14134,8 +13958,6 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
             cut_args(pc, a1, a2);
             ok = quick_boolean(1, a1, a2, false, out, oh, false, last ? QuickWhich::Either : QuickWhich::Occt);
           }
-          if (dbg) // UF3-TEMP
-            std::fprintf(stderr, "slabs: pocket cut %zu round %d (%zu slabs, curved %d): %s by %s, %.4f mm3 left valid %d\n", k, round, batch.size(), (int)curved[k], ok ? "ok" : "failed", cuts[q].done ? "try" : "last", ok ? volume_of(out) * 1e9 : 0.0, ok ? (int)BRepCheck_Analyzer(out).IsValid() : 0);
           if (!ok)
             break;
           followed = followed && !oh.IsNull();
