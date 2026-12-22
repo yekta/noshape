@@ -117,8 +117,11 @@ fn compare(views: &[[f64; 3]], size: (u32, u32)) {
                         continue;
                     }
                     // With edges and in hidden line: at most a few outline pixels change (a kept back face beside the
-                    // backface band, where a silhouette line covered it before they drew only lit: LOOK-OUTLINE-WEIGHT).
-                    assert!(differ.len() <= 3, "{name}, view {v:?}, {projection:?}, {mode:?}: {} pixels differ, ((x, y), levels): {:?}", differ.len(), differ.iter().take(12).map(|&(i, d)| (at(i), d)).collect::<Vec<_>>());
+                    // backface band, where a silhouette line covered it before they drew only lit: LOOK-OUTLINE-WEIGHT). A back
+                    // face's share of an outline pixel's antialiasing, up to 4 levels of 255 beside the empty view, isn't
+                    // one of them (the cylinder's side in perspective: 5 in a column, T2-BACK-FACE-CULL-5PX).
+                    let clear = differ.iter().filter(|d| d.1 > 4).count();
+                    assert!(clear <= 3 && differ.len() <= 12, "{name}, view {v:?}, {projection:?}, {mode:?}: {} pixels differ, ((x, y), levels): {:?}", differ.len(), differ.iter().take(12).map(|&(i, d)| (at(i), d)).collect::<Vec<_>>());
                     let outline: Vec<usize> = differ.iter().map(|d| d.0).collect();
                     // Ambient occlusion reads the depth those bled-through back faces wrote (a few samples by a thin
                     // wall's far edge): without them it shades by at most 2 levels of 255 otherwise there (Metal: one
