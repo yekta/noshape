@@ -10,6 +10,24 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   steps). The takes need 19 to 20.5 min on vibe2 three at a time, so on 12-22 (load 50, green 8482f3e686) both were ended at the limit and gave no result ("not measured"; no panic in the shard log). Wanted: 3 s a step in
   `watchdog` and the same in run.py `run_one`, whose limit has to stay above it; and run.py's "no recording" line shows "UI-SCRIPT FAIL: not done after …" first, since it's cut at 600 characters before it gets there.
 
+## qa 12-22 17:40: the score sample's sketch takes (sample-1, green 5cb14ec2fd, spark): 104 of 119 match, 4824 of 5060 states; the 15 others by cause
+
+Recordings in /root/qa-scratch/suites/sample-1222/out1 (ours) and wt1 (live's, as scored). Side first: 12 ours, 3 the reference (most likely).
+
+- [ ] P1 **SK-CONSTRAINT-WHICH-MOVES (skasm)** (ours): the right constraint, but the other entity gives way.
+  sk546-drag-equal-circles-rim s34: Equal, r 6 clicked first, then r 4: live makes both 4.09, ours both 6.04. ev1214-sketch-one-line-selected-toolbar-midpoint s38: line 1 (0,0)-(20.1,3.17) selected, Midpoint, then line 2's start (0,10.05): live
+  shrinks line 1 to a point at the Origin and line 2 becomes (0,0)-(20.1,6.06); ours has line 1 (0,0)-(0,3.21), line 2 (0,1.6)-(20.1,16.11). ev1214-sketch-three-lines-selected-toolbar-coincident s39: live turns lines 2 and 3 onto line 1's heading (9 deg), ours turns all three to 43.6 deg.
+- [ ] P2 **SK-INFER-SAMPLE-1222 (skasm)** (ours, five takes; check them against the lit rule about to land): a line's end or start wakes another inference than in live.
+  hm1220-zreach-w1280-preach-36--t2 and -w1440-preach-36--t1 s23: live PERPENDICULAR to line 1, ours VERTICAL. sk547-line-rubber-hover-mid s14: line (5,5)-(25,5) on the block's face: live PERPENDICULAR, ours HORIZONTAL. sn152-near-horizontal s20: ours adds VERTICAL
+  between the two lines' ends. ev1213-sketch-second-line-3deg-off-parallel s16: live PARALLEL (end moved to (30.81,26.99)), ours nothing.
+- [ ] P2 **SK-CIRCLE-TANGENT-TO-EXTENSION (skasm)** (ours): sketch-mirror-box-select s15: circle centre (20.1,20.24), r 3.03: its rim lies on the extension of the line (4.96,0)-(14.87,10.33) (3.07 mm off its centre): live adds TANGENT, ours nothing.
+- [ ] P2 **SPLINE-HANDLE-SAMPLE (skasm)** (ours): hm1219-splhandle--t1 s125: live's spline ends at (-8.89,0) and (15.85,0), ours at (-11.87,0) and (18.13,0). The green predates 3c48c01ad9; closes if it matches on a newer app.
+- [ ] P2 **EDGE-ON-FACE-PICK (psui)** (ours): hm1220-edgepick-isect13-tilt--t1 s14: Top view tilted so the front face is nearly edge-on; a click on it at (20,0,5) picks the bottom edge's midpoint (20,0,0) in live, the top edge's (20,0,10) in ours. s60: Intersect clicked on the front-top
+  edge at (13,0,10): the error bubble shows on both sides, but ours has added an entity to the sketch from s60 on, live hasn't.
+- [ ] P3 **SK-PATTERN-SEED-CONSTRUCTION-LIT (psui)** (ours): lp566-seed-hover-select-after s32: with a linear pattern's seed circle selected live's Construction button reads lit, ours doesn't.
+- The reference, most likely, nothing to change: ea167-trim s30 (live drew no line; asked before, REQUESTS "15:09"), hm1220-zreach-w1280-pl-in--t2 (55 of 56: only the start's tooltip, "Go to Learning Center" from the page before; also the first difference of the two preach-36 takes), dxf485-insert-fix
+  s14 (dx-fix.dxf holds an ARC of 180 deg, ours reads arc; live's recording says circle).
+
 ## qa 12-22 08:0x: the 31 drawing takes that still don't match (green 44fd6cfae1, scored with 85500136fe), by cause; owner psui, one with live2
 
 qa 12-22 14:4x: the open ones replayed on green 02cc768d20: 8 more match, then 1 more on f759e4193f (15:38), so 407 of 427 takes, 4315 of 4402 states.
