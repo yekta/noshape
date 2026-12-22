@@ -1,33 +1,29 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-22 14:18 UTC. Read docs/DECISIONS.md
+Updated 2026-12-22 14:42 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 2026-12-22 14:18 UTC (newest)
+### STATE 2026-12-22 14:42 UTC (newest)
 - Print less per command: cap every listing with head; no code ranges over 60 lines, see.py 2 steps at most. Context cap 200k.
-- ON MAIN: everything to 9959dc2f (cc6cfe3f30: the empty click after a spline handle's drag; a line ending over an arc's missing span is tangent to it).
-- IN THE LAND QUEUE since 13:44: f78f37bb, 3 commits, all tests green (UI 483 + 873): a line only held to first order is under-defined; a linear
-  pattern's labels and squares hang from its direction line's start (both psui's USER-FLOW-4 looks; psui told in the relay, 13:17); CHAIN-DRAG (an upright
-  dragged beside its tangent arc keeps the arc's radius and far end; `lives_tangent_arc_drag`, solver.rs; live2's 14 cases match).
-- LANDS BY ITSELF: 55f9170e (worktree skasm-mac, branch agent/skasm-wakejump, 1 commit over f78f37bb): a spline's handle dragged with a selection, or its arm
-  dragged (crates/sketch/src/spline_drag.rs). Sketch, scene, clippy green; UI halves running (~/tmp/skasm/spl2-1.log, spl2-2.log). Unit skasm-land2
-  (log ~/tmp/skasm/landwhen2.log) runs land.sh when both are green and f78f37bb is on main, 2 h at most. DON'T commit in or edit skasm-mac before it says
-  QUEUED: it stops when HEAD moved. The UI green of the first version (72f16244) doesn't count: the start of the drag changed.
-  - Rule (live2's splarmpath.json `rule`): one solve a pointer move, from the last move's result, from the 3rd move on and 2 px off; the dragged and selected
-    points move by the drag; the other points, the end derivative's length and angle give way by the least change, a full turn = the ends' distance at the
-    press. 9 takes to 1e-4 mm, ev1214 s101 to 7e-5. LISTED: arm drags with the start tip selected are 0.03-0.10 mm off (armdrag2 e3, f3, e5, f5).
-  - Open: whether the start is two moves or a time (live2's hm1222-splarm4). If a time, change `starts_drag` (sketch_mode.rs).
-- HELD, branch agent/skasm-parallel-steep (3d2b17640a): PARALLEL to a woken line reaches 7.5 px from half a pixel right of and below the pointer, not 8 px
-  each way (`parallel_in_reach`). It fits every live line, but the snap matrix row wake/sketch-line/parallel (a steep line) then fails and no take has a
-  steep line. PARALLEL-STEEP's first clicks couldn't answer it (line 2's start snapped onto line 1); live2 repeats them as hm1222-steep2, with WAKE-JUMP's
-  lines once by real one-move jumps (its takes were WALKED, not jumped: b96fee35d8's "one jump" rests on that). Then: set the shift, cherry-pick, run
-  sketch, scene and UI.
-- REPLAYS queued on spark since 12:04, none started at 14:18 (the lead put other tickets first; they get their places back): units skasm-tk0..5, logs
-  ~/tmp/skasm/tk<n>.log end "tk<n>.txt DONE", output spark ~/tmp/skasm/tk/run-<take>.log. The app (~/agents/skasm-uf3/target) is being rebuilt from 55f9170e
-  (~/tmp/skasm/sb.log "Finished"). tk0: hooksnap t1 (s629, s649) and 11 takes, splhandle t1 (s126) and ev1214-session-sketch-2 (s101) among them; tk1, tk2: 97 takes
-  of open sketch tickets; tk3: hooksnap t2, snapprio k2, k4, k5, k6; tk4, tk5: 165 more takes of old skasm tickets. Many of these are fixed long ago
+- ON MAIN: everything to f78f37bb (8482f3e686, green: a line only held to first order; a linear pattern's labels; CHAIN-DRAG).
+- LANDING: 55f9170e (worktree skasm-mac, branch agent/skasm-wakejump): a spline's handle dragged with a selection, or its arm dragged
+  (crates/sketch/src/spline_drag.rs). All green (UI 483 + 874). Log ~/tmp/skasm/landwhen2.log: don't edit skasm-mac before it says QUEUED.
+  - Rule closed by live2 (splarmpath.json `rule`): one solve a pointer move, from the last result, from the 3rd move (a count, not a time) and 2 px off, each
+    place rounded DOWN to its pixel. The replay's drags already round down.
+- NEXT TO LAND: branch agent/skasm-walkjump (worktree skasm-uf3), 2 commits over 55f9170e; sketch 66 + 254, scene 601 + 10, clippy green; the UI tests run on
+  spark (unit skasm-sui, ~/tmp/skasm/wk-2.log then wk-1.log, "SUI wk DONE" in wk-1.out):
+  - 4d0796faf9: the spline tests round down; the arm drags with the start tip selected are now within 0.01 mm (no longer listed), 34 px drags added.
+  - 9afa429cd6: replaces b96fee35d8's "one jump": line 1 wakes for PARALLEL when the pointer WALKED (steps of 15 px at most) from its last point to line 2's
+    start, within 58 px of its first point (`walked_off_line`); a jump there gives nothing, however the pointer goes on (live2 steep2, steep3). It holds
+    the PARALLEL reach too (`parallel_in_reach`: 7.5 px, half a pixel right and down; 10 of 10 steep offsets), so agent/skasm-parallel-steep is done with.
+    A walk along a line wakes it only after two places over it, off its ends (REVright62, third).
+  - This rule acts in the replays for the first time (they walk): read tk4 and tk5 (288 takes about waking and parallels) BEFORE landing it.
+  - Open: hm1222-steep4 (what on the walk wakes line 1: passing over it, or more than one move near its first point).
+- REPLAYS queued on spark since 12:04, none started at 14:40 (the lead put other tickets first; they get their places back): units skasm-tk0..7, logs
+  ~/tmp/skasm/tk<n>.log end "tk<n>.txt DONE", output spark ~/tmp/skasm/tk/run-<take>.log. The app (~/agents/skasm-uf3/target) is 9afa429cd6's code. tk0: hooksnap t1 (s629, s649) and 11 takes, splhandle t1 (s126) and ev1214-session-sketch-2 (s101) among them; tk1, tk2: 97 takes
+  of open sketch tickets; tk3: hooksnap t2, snapprio k2, k4, k5, k6; tk4, tk5: 288 takes about waking and parallels; tk6, tk7: 165 more takes of old skasm tickets. Many of these are fixed long ago
   (EXPLODE-TRIAD-DRAG, SKETCH-TEXT-STYLE-MEMORY, TAKES-CENTER-ARC): THEN one docs commit closes what matches (also SKETCH-SPLINE-INSERT-POINT-CONSTRAINTS,
   SPLINE-ARM-DRAG-RESHAPE l. 237), and the biggest cause left is next. Replay hm1222-sd385-glyph-parallel t1 / t2 too when on main.
 - If ops `e2e::urdf_export_joints_from_mates...` fails a land again: `off_list` (crates/ops/src/registry.rs) hides the export's own error, as URDF isn't in
@@ -44,7 +40,7 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   replays. hooksnap t1 s529, k3 s466, k3d s104, extend2 s130: live varies, leave them.
 - NEXT (lead): the biggest cause from the replays; the sketch takes of qa's 1,160-take sample as qa posts them (after each part); then the open sketch rows in
   TICKETS.md, P0 and P1 first.
-- Asked of live2, open: hm1222-steep2, splarm4, hm1222-wakejump6 (which near earlier line stops WAKE-JUMP), PTCIRCLE-LEVEL, DRAGCLICK (a)-(e), (g), MIDSPAN,
+- Asked of live2, open: hm1222-steep4, hm1222-wakejump6 (which near earlier line stops WAKE-JUMP), PTCIRCLE-LEVEL, DRAGCLICK (a)-(e), (g), MIDSPAN,
   ARC-MID-SPLIT, DIM-INSIDE-LOOP.
 - LISTED, not fitted (lead: list, don't fit): WAKE-JUMP's sd385-glyph-parallel; splhandle s125, s171, s197, s223, s249; ptcdist 0-circle-4 / -5; four fillet runs where live slides one more line (none/h BL,
   w TR, w BR); circular pattern of a slot (not measured); PTCIRC 190, 280, 290, 330, 340, 350; hm1218-wake3 and the older rows in the archive.
