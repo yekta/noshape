@@ -234,8 +234,10 @@ pub(super) struct Patch {
     uv: [f64; 4],
     /// A Bézier piece's (its box its control points'): Newton from a 3 × 3 grid of starts in it.
     piece: bool,
-    /// A Bézier piece's control points (holding it); none for another ([`patch_points`]).
+    /// A Bézier piece's control points (holding it); none for another ([`patch_points`]) or where `bez` has them.
     pts: Vec<DVec3>,
+    /// The piece itself, where a ray's crossings are found by halving it ([`bez_hits`]).
+    bez: Option<Bez>,
 }
 
 /// A free-form face's patches and, for each run of [`GROUP`] of them in order, a box holding theirs.
@@ -540,7 +542,7 @@ fn surface_key(ns: &FreeSurface, uv: [f64; 4]) -> Vec<u64> {
 impl Patches {
     /// Its bytes, about.
     fn bytes(&self) -> usize {
-        std::mem::size_of::<Self>() + self.all.iter().map(|p| std::mem::size_of::<Patch>() + 24 * p.pts.len()).sum::<usize>() + 48 * self.groups.len()
+        std::mem::size_of::<Self>() + self.all.iter().map(|p| std::mem::size_of::<Patch>() + 24 * p.pts.len() + p.bez.as_ref().map_or(0, |b| 32 * b.h.len())).sum::<usize>() + 48 * self.groups.len()
     }
 }
 
@@ -558,7 +560,7 @@ pub(super) fn patches(g: &GFace) -> Vec<Patch> {
     // (A Bézier surface's pieces: their control points' boxes hold them.)
     if let Some(hs) = g.hulls.get_or_init(|| hulls(ns)).as_deref() {
         let grow = DVec3::splat(1e-9);
-        return hs.iter().filter(|h| h.uv[1] >= uv[0] && h.uv[0] <= uv[1] && h.uv[3] >= uv[2] && h.uv[2] <= uv[3]).map(|h| Patch { lo: h.lo - grow, hi: h.hi + grow, uv: h.uv, piece: true, pts: h.pts.clone() }).collect();
+        return hs.iter().filter(|h| h.uv[1] >= uv[0] && h.uv[0] <= uv[1] && h.uv[3] >= uv[2] && h.uv[2] <= uv[3]).map(|h| Patch { lo: h.lo - grow, hi: h.hi + grow, uv: h.uv, piece: true, pts: h.pts.clone(), bez: None }).collect();
     }
     // (A NURBS surface of several spans or an extrusion: its spans' Bézier patches over the face, each halved the
     // longer way twice, as pieces held by their control points' boxes: a ray met ~45 of the grid's grown boxes on
@@ -580,7 +582,7 @@ pub(super) fn patches(g: &GFace) -> Vec<Patch> {
             }
             let h = b.hull();
             let grow = DVec3::splat(1e-9);
-            out.push(Patch { lo: h.lo - grow, hi: h.hi + grow, uv: b.uv, piece: true, pts: h.pts });
+            out.push(Patch { lo: h.lo - grow, hi: h.hi + grow, uv: b.uv, piece: true, pts: Vec::new(), bez: Some(b) });
         }
         if !out.is_empty() {
             return out;
@@ -609,7 +611,7 @@ pub(super) fn patches(g: &GFace) -> Vec<Patch> {
                 }
             }
             let grow = DVec3::splat(0.25 * (hi - lo).length() + 1e-9);
-            out.push(Patch { lo: lo - grow, hi: hi + grow, uv: [w[0], w[1], z[0], z[1]], piece: false, pts: Vec::new() });
+            out.push(Patch { lo: lo - grow, hi: hi + grow, uv: [w[0], w[1], z[0], z[1]], piece: false, pts: Vec::new(), bez: None });
         }
     }
     out
@@ -714,8 +716,18 @@ pub(super) fn ray_hits(ns: &FreeSurface, patches: &Patches, uv: [f64; 4], p: DVe
         if !ray_meets_box(p, r, pa.lo, pa.hi) {
             continue;
         }
+        if let Some(b) = &pa.bez
+            && let Some(hits) = bez_hits(ns, b, uv, p, r)
+        {
+            for h in hits {
+                if !out.iter().any(|x| (x.1 - h.1).abs() < 1e-9) {
+                    out.push(h);
+                }
+            }
+            continue;
+        }
         // (A piece the ray passes clear of, across it, or that lies behind the point: not met.)
-        if pa.piece {
+        if pa.piece && pa.bez.is_none() {
             let (a, b) = r.any_orthonormal_pair();
             let ext = |ax: DVec3| pa.pts.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), q| (lo.min(q.dot(ax)), hi.max(q.dot(ax))));
             let ((alo, ahi), (blo, bhi), (_, thi)) = (ext(a), ext(b), ext(r));
@@ -780,6 +792,54 @@ pub(super) fn ray_hits(ns: &FreeSurface, patches: &Patches, uv: [f64; 4], p: DVe
         }
     }
     out
+}
+
+/// Every place the ray `p + t r` crosses a Bézier piece within `uv` (the face's parameter box), and t. Across the ray
+/// the piece is a polynomial map (its control points times their weights) that is zero at a crossing: the piece is
+/// halved until its control points lie on one side of the ray, or until its control net runs one way along u and
+/// another along v throughout, where it holds one crossing at most and Newton's from its middle finds it (a knurl's
+/// flank turning 8 rad along a 71 mm rod: Newton's alone from any few starts missed crossings, a non-manifold
+/// result). None where that takes too long (a ray along the surface).
+fn bez_hits(ns: &FreeSurface, b: &Bez, uv: [f64; 4], p: DVec3, r: DVec3) -> Option<Vec<(DVec2, f64)>> {
+    const NODES: usize = 600;
+    const DEEP: u32 = 36;
+    let (ax, bx) = r.any_orthonormal_pair();
+    // (Across the ray, along it, the weight.)
+    let seen = Bez { h: b.h.iter().map(|h| { let q = h.truncate() - p * h.w; DVec4::new(q.dot(ax), q.dot(bx), q.dot(r), h.w) }).collect(), ..*b };
+    let mut out: Vec<(DVec2, f64)> = Vec::new();
+    let (mut stack, mut nodes) = (vec![(seen, 0_u32)], 0);
+    while let Some((b, depth)) = stack.pop() {
+        nodes += 1;
+        if nodes > NODES {
+            return None;
+        }
+        let (mut lo, mut hi) = (DVec3::INFINITY, DVec3::NEG_INFINITY);
+        for h in &b.h {
+            let x = h.truncate() / h.w;
+            (lo, hi) = (lo.min(x), hi.max(x));
+        }
+        let m = 1e-13;
+        // (Clear of it, or behind the point farther than any tolerance.)
+        if lo.x > m || lo.y > m || hi.x < -m || hi.y < -m || hi.z < if depth == 0 { -1e-9 } else { -1e-4 } {
+            continue;
+        }
+        if depth >= DEEP || b.one_way() {
+            let [ua, ub, va, vb] = b.uv;
+            let (mu, mv) = (1e-9 * (ub - ua) + 1e-15, 1e-9 * (vb - va) + 1e-15);
+            if let Some(h) = ray_newton(ns, DVec2::new(0.5 * (ua + ub), 0.5 * (va + vb)), p, r, [ua - mu, ub + mu, va - mv, vb + mv], Some(b.uv)) {
+                if h.0.x >= uv[0] - 1e-12 && h.0.x <= uv[1] + 1e-12 && h.0.y >= uv[2] - 1e-12 && h.0.y <= uv[3] + 1e-12 {
+                    out.push(h);
+                }
+                continue;
+            }
+            if depth >= DEEP {
+                continue;
+            }
+        }
+        let (l, r) = b.halves(b.wider_along_u());
+        stack.extend([(r, depth + 1), (l, depth + 1)]);
+    }
+    Some(out)
 }
 
 /// Newton's method on (u, v, t) from `uv` for where the ray `p + t r` crosses a NURBS surface within `uv` (its
@@ -1321,6 +1381,24 @@ impl Bez {
         (0..=self.q).map(row).fold(0.0, f64::max) >= (0..=self.p).map(col).fold(0.0, f64::max)
     }
 
+    /// Across a ray ([`bez_hits`]): whether each step of its control net along u turns the same way to each along v
+    /// (so no two of its points are at one place there).
+    fn one_way(&self) -> bool {
+        let at = |i: usize, j: usize| self.h[i * (self.q + 1) + j].truncate().truncate();
+        let mut us = (0..self.p).flat_map(|i| (0..=self.q).map(move |j| (i, j))).map(|(i, j)| at(i + 1, j) - at(i, j));
+        let vs: Vec<DVec2> = (0..=self.p).flat_map(|i| (0..self.q).map(move |j| (i, j))).map(|(i, j)| at(i, j + 1) - at(i, j)).collect();
+        let way = (at(self.p, 0) - at(0, 0)).perp_dot(at(0, self.q) - at(0, 0)).signum();
+        us.all(|u| vs.iter().all(|&v| u.perp_dot(v) * way > 0.0))
+    }
+
+    /// Across a ray: whether its control net is longer along u than along v there.
+    fn wider_along_u(&self) -> bool {
+        let at = |i: usize, j: usize| self.h[i * (self.q + 1) + j].truncate().truncate();
+        let row = |j: usize| (0..self.p).map(|i| (at(i + 1, j) - at(i, j)).length()).sum::<f64>();
+        let col = |i: usize| (0..self.q).map(|j| (at(i, j + 1) - at(i, j)).length()).sum::<f64>();
+        (0..=self.q).map(row).fold(0.0, f64::max) >= (0..=self.p).map(col).fold(0.0, f64::max)
+    }
+
     /// Its halves along u or v (de Casteljau at the middle).
     fn halves(&self, along_u: bool) -> (Bez, Bez) {
         let (n, m) = if along_u { (self.p + 1, self.q + 1) } else { (self.q + 1, self.p + 1) };
@@ -1721,6 +1799,53 @@ mod tests {
             }
         }
         assert!(found.iter().all(|&n| n > 20), "{found:?}");
+    }
+
+    /// A strip turning 8 rad along 71 mm, as a diagonal knurl's flank (KNURL-10X71-CP30-FAILS): every crossing of a ray
+    /// is found, as many as through its triangles.
+    #[test]
+    fn a_ray_finds_every_crossing_of_a_long_twisted_strip() {
+        let (nv, q, len, turn) = (24_usize, 3_usize, 0.071, 8.2);
+        let mut vknots = vec![0.0; q + 1];
+        vknots.extend((1..nv - q).map(|k| k as f64 / (nv - q) as f64));
+        vknots.extend(vec![1.0; q + 1]);
+        let mean = |j: usize| vknots[j + 1..=j + q].iter().sum::<f64>() / q as f64;
+        let poles: Vec<DVec3> = [0.0047, 0.0051].into_iter().flat_map(|rad| (0..nv).map(move |j| (rad, j))).map(|(rad, j)| { let s = mean(j); let a = s * turn + (rad - 0.0047) * 300.0; DVec3::new(rad * a.cos(), rad * a.sin(), s * len) }).collect();
+        let ns = FreeSurface::Nurbs(crate::nurbs::NurbsSurface { udegree: 1, vdegree: q, uknots: vec![0.0, 0.0, 1.0, 1.0], vknots: vknots.clone(), nu: 2, nv, poles, weights: Vec::new() });
+        let uv = [0.0, 1.0, 0.0, 1.0];
+        let pieces = bezier_patches(&ns, uv).expect("its patches");
+        const N: usize = 6000;
+        let rows: Vec<[DVec3; 2]> = (0..=N).map(|k| { let v = k as f64 / N as f64; [ns.at(0.0, v), ns.at(1.0, v)] }).collect();
+        let (mut found, mut twice) = (0, 0);
+        for k in 0..400 {
+            let f = |m: f64| (k as f64 * m).fract();
+            // (Through two points of the strip, up to 2.4 rad apart, from 3 mm before the first.)
+            let v = 0.7 * f(0.371);
+            let (a, b) = (ns.at(0.1 + 0.8 * f(0.618), v), ns.at(0.1 + 0.8 * f(0.213), v + 0.02 + 0.27 * f(0.757)));
+            let r = (b - a).normalize();
+            let p = a - r * 0.003;
+            let (mut hits, mut near) = (0, false);
+            for w in rows.windows(2) {
+                for [a, b, c] in [[w[0][0], w[0][1], w[1][0]], [w[1][0], w[0][1], w[1][1]]] {
+                    let m = glam::DMat3::from_cols(b - a, c - a, -r);
+                    let x = m.inverse() * (p - a);
+                    let least = x.x.min(x.y).min(1.0 - x.x - x.y);
+                    let edge = (least.abs() < 1e-3 && (x.x.abs() < 1e-3 || (1.0 - x.x - x.y).abs() < 1e-3 || x.y.abs() < 1e-3) && x.x > -1e-2 && x.y > -1e-2 && x.x + x.y < 1.01) || (least > -1e-2 && ((b - a).cross(c - a).normalize().dot(r).abs() < 0.02 || x.z.abs() < 1e-5));
+                    near = near || edge;
+                    hits += usize::from(least > 0.0 && x.z > 0.0);
+                }
+            }
+            if near {
+                continue;
+            }
+            let mut ours: Vec<f64> = pieces.iter().flat_map(|b| bez_hits(&ns, b, uv, p, r).expect("no ray along it")).map(|h| h.1).filter(|&t| t > 0.0).collect();
+            ours.sort_by(f64::total_cmp);
+            ours.dedup_by(|a, b| (*a - *b).abs() < 1e-9);
+            assert_eq!(ours.len(), hits, "ray {k}");
+            found += hits;
+            twice += usize::from(hits > 1);
+        }
+        assert!(found > 100 && twice > 10, "{found} crossings, {twice} rays with several");
     }
 
     /// Two wavy strips of three spans each, one the other's mirror (their control points ±0.1 off a plane): apart by

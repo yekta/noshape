@@ -90,7 +90,7 @@ The 7 drawing takes that had never been scored, on green def9307e4e: all match (
 
 ## qa 12-22 19:1x: a fine knurl that live builds; owner bool
 
-- [ ] P2 **KNURL-10X71-CP30-FAILS (bool)** (ours; a user gets an error and an uncut part): the B94.6 Diamond knurl on a Ø10 x 71 rod, 80° / 30°, 30 TPI, fails after about 3 minutes with "it needed more than 8192 MB
+- [x] P2 **KNURL-10X71-CP30-FAILS (bool)** **Fixed 12-22: builds again, 17947 faces, 5167.836 mm³ (as v0.4.52; live 5167.682), 11.3 s on ymini2 for v0.4.52's 50 s. Since 6f2fe7b9e9 a ray at a B-spline face searched each Bézier piece with Newton from nine starts and missed crossings on flanks turning 8 rad along the rod; each piece is now halved until every crossing is found.** (ours; a user gets an error and an uncut part): the B94.6 Diamond knurl on a Ø10 x 71 rod, 80° / 30°, 30 TPI, fails after about 3 minutes with "it needed more than 8192 MB
   of memory" in v0.4.71, v0.4.108 and on 177824d958 (which has 1061e08ee5). **Live builds it** (REQUESTS 1914, behaviours.md 11-03): OK in 250 s, 5167.682 mm3, 3475.973 mm2, 17947 faces. Ours built it on 11-03
   (b3d2e7f0b5: 5167.836 mm3, 17947 faces, 44 s), so it broke since. **Last good v0.4.52 (11-15), first bad v0.4.53** (qa 19:48, published CLIs with NOSHAPE_BOOL_FALLBACK=0). The cut changed, not the memory limit: ours declines with "a non-manifold result" and OCCT's fallback then runs into the limit (11.6 GB seen on v0.4.57). The T2 custom_features `knurl_b94_at_30_tpi_on_a_10_mm_rod` stops at the same limit.
   `python3 /root/qa-scratch/bin/knurl2.py <cli> DIAMOND <out> 5 71 80 30 CP30`.
@@ -262,7 +262,7 @@ Each fails alone with the same message on x86 too (vibe2, the land queue's test 
 - [ ] P2 **T2-SPHERES-CURVED-CUT-DECLINED (bool)** OURS declines, OCCT's result is used. kernel `bool_patterns::spheres_cut_from_a_curved_part_as_its_points_say`: "a piece shorter than its
   vertices' distance". In the app the feature stays Ok but differs from live: cf-surface-pattern's Surface Pattern 3 129/386/259 faces/edges/vertices, live 131/387/258 (the same in
   qa's runs of 12-08, 12-10 and 12-22, so not new).
-- [ ] P2 **T2-GPF-SHELL3-VOLUME (bool)** OURS, against our own older result (v0.4.91's), not live. kernel `shell::cli_shell_gpf_shell3_on_the_merged_cylinder`: valid, 53628.5536 mm³ for the
+- [x] P2 **T2-GPF-SHELL3-VOLUME (bool)** **Closed 12-22: no material is missing. The floor's edges lie up to 26 µm off their planes, so the same solid measures 53628.3 to 53641.1 mm³ by where it is measured from; the exact volumes change nothing. Pinned to 53628.55 ± 0.5.** OURS, against our own older result (v0.4.91's), not live. kernel `shell::cli_shell_gpf_shell3_on_the_merged_cylinder`: valid, 53628.5536 mm³ for the
   pinned 53629.125. In the app Shell 3 is Ok in v0.4.107. bool: try it with core's 064c345cc2 (exact volumes) first; the pin stays until then.
 - [x] P2 **T2-FUSE-TWO-CASES-INVALID (bool)** (lead 12-22) OURS declines and the result used instead is invalid; both cases were valid when recorded. kernel `bool_replay::bool_corpus_replay`:
   3eb0efc59f048742 (Fuse, 10 tools, declined "an invalid result", then OCCT) and 767df9552e31cb86 (Fuse, 101 tools, declined "two edges leave a vertex in one direction", then occt_tree).
