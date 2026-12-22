@@ -24671,13 +24671,14 @@ mod tests {
     #[test]
     fn coincident_on_lines_turns_them_about_their_midpoints_feet_and_slides_plumb_starts_home() {
         type L = [f64; 4];
+        type Take = (&'static str, Vec<L>, Vec<usize>, Vec<L>);
         const ONE: L = [0., 0., 20.1017, 3.1667];
         const TWO: L = [0., 10.0508, 20.1017, 16.1089];
         let slid: L = [0., 0., 18.5566, 2.9233];
         let two: L = [0., 0., 20.6425, 3.2519];
         let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
         // (take, lines as drawn, picks, live's lines after)
-        let takes: [(&str, Vec<L>, Vec<usize>, Vec<L>); 5] = [
+        let takes: [Take; 5] = [
             ("a", vec![ONE, [3.029, 10.0508, 23.1307, 16.1089], [7.1595, 22.1669, 25.0582, 30.1525]], vec![0, 1, 2], vec![ONE, [4.4043, 0.6938, 25.1432, 3.9609], [10.0597, 1.5848, 29.4203, 4.6347]]),
             ("b", vec![ONE, TWO], vec![0, 1], vec![slid, two]),
             ("c", vec![ONE, TWO, [0., 22.1669, 18.1741, 30.1525]], vec![0, 2, 1], vec![slid, two, [0., 0., 21.1479, 3.3315]]),
