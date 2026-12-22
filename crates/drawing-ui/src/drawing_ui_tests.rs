@@ -2942,10 +2942,10 @@ fn a_selected_dimension_keeps_its_text_black_on_an_orange_box(cx: &mut TestAppCo
     assert_eq!((tan, orange), (true, false), "hovered while selected: tan");
 }
 
-/// Live drw-styles-radial s12-s13 (recorder 11-18.1): R.197 clicked, then Styles opened with the pointer on the panel:
-/// drawn selected (drw-dim-styles-open2) but nothing read; with the pointer on it, it reads as before.
+/// Live drw-styles-radial s12-s13 (read again 12-22: the 11-18 recorder had the sheet misplaced beside Styles): R.197
+/// clicked, then Styles opened with the pointer on the panel: still drawn selected and read so.
 #[gpui::test]
-fn with_styles_open_a_selected_dimension_off_the_pointer_reads_nothing(cx: &mut TestAppContext) {
+fn with_styles_open_a_selected_dimension_reads_selected(cx: &mut TestAppContext) {
     use noshape_model::drawing::build::PickTarget;
     use noshape_scene::drawing_tools::Sel;
     SUGGESTED.set(true);
@@ -2971,7 +2971,7 @@ fn with_styles_open_a_selected_dimension_off_the_pointer_reads_nothing(cx: &mut 
     };
     let closed = read(cx, false, false);
     assert_ne!(closed, json!([]), "the selected dimension reads in its view's box");
-    assert_eq!(read(cx, true, false), json!([]), "Styles open, the pointer on the panel");
+    assert_eq!(read(cx, true, false), closed, "Styles open, the pointer on the panel");
     assert_ne!(read(cx, true, true), json!([]), "Styles open, the pointer on it");
 }
 

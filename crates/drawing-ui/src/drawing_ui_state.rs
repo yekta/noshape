@@ -633,10 +633,6 @@ impl DrawingEditor {
             // just added, nothing read), so is a centerline (dr443-centerline-delete-undo s10); a hovered dimension keeps
             // its orange (drw-dimension-angular s5).
             let tan = self.hover.and_then(|h| self.sel_of_pick(h)).filter(|s| matches!(s, Sel::Annotation(a) if sheet.annotations.iter().any(|x| x.id == *a && matches!(x.kind, AnnotationKind::Note { .. } | AnnotationKind::Centerline { .. } | AnnotationKind::CircleCenterline { .. }))));
-            // With Styles open, a selected dimension the pointer isn't on reads nothing, though drawn selected (live
-            // drw-styles-radial s12-s13, recorder 11-18.1: R.197 clicked, then Styles; drw-dim-styles-open2 shows it).
-            let styles = self.right_panel == Some(crate::drawing_panels::RightPanel::Styles);
-            let unread_dim = |a: u64| styles && self.hover.and_then(|h| self.sel_of_pick(h)) != Some(Sel::Annotation(a)) && sheet.annotations.iter().any(|x| x.id == a && x.kind.is_dimension());
             // What Esc left lit (`esc_kept`: a tool made it or it was clicked), hovered under the resting pointer, a note's
             // but, is read as its selection is (live drw-dimension-angular s5, drw-hcallout-override s7, drw-styles-radial
             // s16); a dimension Esc didn't keep reads nothing there (drw-dimension-line-to-line s5).
@@ -654,7 +650,7 @@ impl DrawingEditor {
                     // (One just placed reads nothing for recorders before 2026-11-18.1 (live2 drw-bom-table s2); see `placed`.)
                     (Sel::Table(a), PickTarget::Table(t)) => a == t && self.cell_sel.is_none_or(|c| c.table != *a) && self.placed_table != Some(*a),
                     (Sel::Hatch(a), PickTarget::Hatch(t)) => a == t,
-                    (Sel::Annotation(a), PickTarget::Annotation(t)) => a == t && thin(*a) == thin_ones && tan != Some(Sel::Annotation(*a)) && !unread_dim(*a),
+                    (Sel::Annotation(a), PickTarget::Annotation(t)) => a == t && thin(*a) == thin_ones && tan != Some(Sel::Annotation(*a)),
                     (Sel::AutoCentermark(v, k), PickTarget::AutoCentermark { view, center }) => thin_ones && v == view && k == center,
                     (Sel::Sketch(a), PickTarget::SketchEntity(t)) => a == t,
                     _ => false,
