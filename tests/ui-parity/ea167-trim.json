@@ -1,6 +1,6 @@
 {
  "name": "ea167-trim",
- "about": "Sketch on Top, n: Elliptical arc centre (0, 0), (20, 0), (0, 8), (-20, 0) (clicks: centre, major-axis end, start, end); a line (0, -5)-(0, 15) drawn (l); Trim (m) clicked on the arc at (-14.2, 5.74). Live: the arc comes out as the upper-left quarter: centre (0, 0) on the origin (COINCIDENT), major radius 20.1 (HORIZONTAL axis), minor 8.12, from its start (0, 8.12) (VERTICAL above the centre) to its end (-20.1, 0) (HORIZONTAL with it); the line (0, -5)-(0, 15) is not created (its first click lands on the origin); Trim clicked on the arc at (-14.2, 5.74) (2 hover items) removes the whole arc and leaves its two end points (0, 8.12) and (-20.1, 0) as loose points, with the VERTICAL and HORIZONTAL that tied them to the centre",
+ "about": "Sketch on Top, n: Elliptical arc centre (0, 0), (20, 0), (0, 8), (-20, 0) (clicks: centre, major-axis end, start, end); a line (0, -5)-(0, 15) drawn (l); Trim (m) clicked on the arc at (-14.2, 5.74). Live: the arc comes out as the upper-left quarter: centre (0, 0) on the origin (COINCIDENT), major radius 20.1 (HORIZONTAL axis), minor 8.12, from its start (0, 8.12) (VERTICAL above the centre) to its end (-20.1, 0) (HORIZONTAL with it); the line (0, -4.82)-(0, 15.01) is drawn, VERTICAL (retaken twice 12-22; the 12-04 recording lacked it); Trim clicked on the arc at (-14.2, 5.74) (2 hover items) removes the whole arc, keeps the line and leaves the arc's two end points (0, 8.12) and (-20.1, 0) as loose points, with the VERTICAL and HORIZONTAL that tied them to the centre",
  "area": "sketch",
  "source": "live depth batch 167, 2026-12-04",
  "start": "empty",
@@ -206,6 +206,15 @@
      15
     ]
    }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "line"
   },
   {
    "do": "wait",
