@@ -924,11 +924,11 @@ fn measure(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let asm = assembly(od, tab)?.clone();
     let mut keys = Vec::new();
     let mut connectors = Vec::new();
-    for (i, c) in a.opt_array("connectors")?.unwrap_or_default().iter().enumerate() {
+    for (i, c) in a.opt_array("connectors")?.into_iter().flatten().enumerate() {
         let id = c.as_str().and_then(|c| find_feature(&asm, c)).filter(|id| asm.connectors.iter().any(|c| c.id == *id));
         connectors.push(id.ok_or_else(|| OpError::param(&format!("connectors[{i}]"), "not a mate connector of this assembly"))?);
     }
-    for (i, e) in a.opt_array("entities")?.unwrap_or_default().iter().enumerate() {
+    for (i, e) in a.opt_array("entities")?.into_iter().flatten().enumerate() {
         let field = format!("entities[{i}]");
         let inst = e.get("instance").and_then(Value::as_str).ok_or_else(|| OpError::param(&format!("{field}.instance"), "an instance name or id"))?;
         let path = super::find_occurrence(od.doc(), &asm, inst, &format!("{field}.instance"))?;
