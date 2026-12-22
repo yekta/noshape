@@ -4246,10 +4246,10 @@ impl FeatureDialog {
                 let empty = refs.is_empty();
                 // Live (dialogs/*-error): a field the error points at is
                 // pink with a red border; hovering it shows the message.
-                let error = if active || cs_open { None } else { self.query_field_error(s.id, &refs) };
+                let error = if active || cs_open { None } else { self.query_field_error(path, &refs) };
                 // The active box stays blue, but its hover still says what is wrong (live errors-1123 */empty: "Select
                 // face or sketch region to extrude.").
-                let tip_error = if cs_open { None } else { self.query_field_error(s.id, &refs) };
+                let tip_error = if cs_open { None } else { self.query_field_error(path, &refs) };
                 let caption = div()
                     .px(px(6.))
                     // Live (dom/dialog-extrude-new): the empty field is 26 px

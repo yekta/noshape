@@ -1189,12 +1189,14 @@ pub fn boundary_surface(ev: &mut EvalCtx) -> FResult<()> {
     if u.iter().chain(&v).any(|es| closed(es)) {
         return err(BSURF_OPEN_CHAIN);
     }
-    // Live (ui-parity ahc68-bnd-u): a profile of edges that don't join marks its list and its edges.
-    if u.iter().any(|es| order_chain(es, 1e-6).is_err()) {
-        return crate::regen::eval::err_at(&["uProfilesArray", "uProfileEntities"], BSURF_OPEN_CHAIN);
-    }
-    if v.iter().any(|es| order_chain(es, 1e-6).is_err()) {
-        return crate::regen::eval::err_at(&["vProfilesArray", "vProfileEntities"], BSURF_OPEN_CHAIN);
+    // Live (ui-parity ahc68-bnd-u): a profile of edges that don't join marks the profiles, its own list and its edges.
+    for (array, ents) in [("uProfilesArray", "uProfileEntities"), ("vProfilesArray", "vProfileEntities")] {
+        for (i, item) in ev.params.array(array).iter().enumerate() {
+            let edges = curve_edges(ev, item.query(ents))?;
+            if !edges.is_empty() && order_chain(&edges, 1e-6).is_err() {
+                return Err(FeatureError { faulty_items: vec![format!("{array}.{i}.{ents}")], ..FeatureError::at(&[array], BSURF_OPEN_CHAIN) });
+            }
+        }
     }
     // Live L28: a third profile in a direction is accepted by the list but
     // can't make the network.

@@ -435,6 +435,45 @@ fn a_loft_profiles_expander_opens_its_field_as_the_active_one(cx: &mut TestAppCo
     assert_eq!((profiles, got), (2, vec![(item(0), 1), (item(1), 2), (item(1), 1)]), "(profiles, (active field, items open) after › on 1, › on 2, ⌄ on 1)");
 }
 
+/// Live ahc68-bnd-u s16, s22: with a U profile's edges apart, U profiles, the open entry's own list and its edges are in
+/// error, and no other entry's; with one edge a profile all are ok.
+#[gpui::test]
+fn a_profile_of_edges_that_do_not_join_marks_its_own_list(cx: &mut TestAppContext) {
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "audit-bsurf-apart", Some(starts["block"].clone()));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+    // The block's edges along X: none touches another.
+    let along_x: Vec<Reference> = cx.update(|cx| {
+        let b = view.read(cx).display.bodies[0].clone();
+        let along = |pl: &[[f32; 3]]| matches!((pl.first(), pl.last()), (Some(a), Some(z)) if (a[0] - z[0]).abs() > 1e-3 && (a[1] - z[1]).abs() < 1e-6 && (a[2] - z[2]).abs() < 1e-6);
+        b.edge_refs.iter().zip(&b.mesh.edges).filter(|(_, pl)| along(pl.as_slice())).map(|(r, _)| r.clone()).collect()
+    });
+    assert_eq!(along_x.len(), 4);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("boundarySurface", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let d = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+    for r in &along_x[..2] {
+        cx.update(|cx| d.update(cx, |d, cx| { d.add_pick(r.clone(), cx); }));
+    }
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    for sel in ["dqe-uProfilesArray-0", "dqe-uProfilesArray-1"] {
+        assert!(click_on(cx, window, sel), "no {sel}");
+    }
+    let states = |cx: &mut TestAppContext| {
+        let fields = cx.update_window(window, |_, w, cx| d.read(cx).ui_state(w, cx)["fields"].clone()).unwrap();
+        let of = |label: &str| fields.as_array().unwrap().iter().filter(|f| f["label"] == label).map(|f| f["state"].as_str().unwrap_or_default().to_string()).collect::<Vec<_>>();
+        let red: Vec<bool> = cx.update(|cx| (0..2).map(|k| d.read(cx).entry_failing(&format!("uProfilesArray.{k}.uProfileEntities"), &along_x[k])).collect());
+        (of("U profiles"), of("Edges, curves and sketches"), red)
+    };
+    let list = |s: &[&str]| s.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+    assert_eq!(states(cx), (list(&["ok"]), list(&["ok", "ok"]), vec![false, false]), "one edge a profile");
+    let apart = noshape_model::params::ParamValue::Query(vec![along_x[0].clone(), along_x[2].clone()]);
+    cx.update(|cx| d.update(cx, |d, cx| d.set_value("uProfilesArray.0.uProfileEntities", apart, cx)));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !d.read(cx).faulty.is_empty());
+    draw(cx, window);
+    assert_eq!(states(cx), (list(&["error"]), list(&["error", "ok"]), vec![true, false]), "two edges apart in the first");
+}
+
 /// Live ahc68-loft-profiles / ahc68-bnd-below (request array-heading-click-1201): a click on a collapsed array's heading
 /// opens its first entry with the array active, the next one makes that entry's field active; a click on another
 /// entry's title opens it, the array active again. The recorder then reads the array as a selection of the titles, an

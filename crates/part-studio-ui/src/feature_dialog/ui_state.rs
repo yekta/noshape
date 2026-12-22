@@ -537,8 +537,12 @@ impl FeatureDialog {
                     out.push(json!({ "label": label, "kind": "number", "text": shown.unwrap_or(text), "focused": focused, "state": state }));
                 }
                 ParamKind::Query { .. } => {
-                    let items: Vec<String> = values.query(s.id).iter().map(|r| self.chip_name(r)).collect();
-                    out.push(json!({ "label": label, "kind": "query", "items": items, "active": self.active_query.as_deref() == Some(item_path(arr, k, s.id).as_str()), "state": "ok" }));
+                    let refs = values.query(s.id);
+                    let items: Vec<String> = refs.iter().map(|r| self.chip_name(r)).collect();
+                    let path = item_path(arr, k, s.id);
+                    // The entry's own list the error names (live ahc68-bnd-u s22: a U profile of edges that don't join).
+                    let state = if self.query_field_error(&path, refs).is_some() { "error" } else { "ok" };
+                    out.push(json!({ "label": label, "kind": "query", "items": items, "active": self.active_query.as_deref() == Some(path.as_str()), "state": state }));
                 }
                 // Cut list's Column and Value (live cl100-clear s10).
                 ParamKind::Text { .. } => {

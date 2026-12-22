@@ -3469,7 +3469,7 @@ fn boundary_on_block_edges_as_live() {
     assert_eq!(st, FeatureStatus::Ok, "{msg:?}");
     assert!(near(area.unwrap(), 0.1 * 0.025, 1e-9), "{area:?}");
     let (st, msg, faulty, _) = run(vec![(vec![top_back, front_bottom], "DEFAULT"), (vec![back_bottom], "DEFAULT")], vec![]);
-    assert_eq!((st, faulty), (FeatureStatus::Error, vec!["uProfilesArray".to_string(), "uProfileEntities".to_string()]));
+    assert_eq!((st, faulty), (FeatureStatus::Error, vec!["uProfilesArray".to_string(), "uProfilesArray.0.uProfileEntities".to_string()]));
     assert_eq!(msg.as_deref(), Some("Boundary surface profiles should form G1-continuous open chains."));
 }
 
