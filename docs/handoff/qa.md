@@ -23,6 +23,9 @@ before re-arming after a unit-list edit). Every result and PENDING line: /root/q
     /root/qa-scratch/compat/contents-1222.md, check it against `git log v0.4.108..<sha>`.
   - The compat loop is paused (compat/stop-loop holds its release, 0.4.89: cut-auto.sh reads the baseline there); unit qa-loopback1222 starts it again after CAND1222D-DONE or at 17:00.
 - **For the 05:00 cut of 12-23 (lead 12:0x):**
+  - **HOLD (lead 13:1x): any build with ba70dc6466 (core's impeller fix, on main since 12:46) without core's follow-up.** On the impeller saved by plain main (24bb14c0dc) feature "Fillet
+    Bohrungssitz Ansaugflasch" is Ok in v0.4.108, 24bb14c0dc and 72bd9719ef and Error in the fix (measured 13:19). It is in compat/cut-holds: when core sends the sha, add its subject as the third field.
+    Unit qa-addimp1222 adds that document to the Ok -> Error check at 17:05 (195 documents from then on; not before, today's candidates were checked on 194). Today's three don't have ba70dc6466.
   - core's impeller fix (queued as 7e4501a7): #38 and #47 get live's volume; only the impeller's #38-#47 differ from main, all closer to live. **Known slowdown, accepted by the lead, no hold**:
     4.98 -> 6.65 s in the release parity run on ymini2 (live 2.57 s); core works on the speed. After today's cut add `c2-impeller-loft|...` with these numbers to compat/speed-parity.txt (not
     before: it would also hide a slowdown in today's candidates) and name it in the verdict.
