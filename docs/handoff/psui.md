@@ -37,32 +37,37 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## UPDATE (2026-12-22 18:02 UTC; wins over NOW and over the 17:31 one below)
+## UPDATE (2026-12-22 18:48 UTC; wins over NOW below)
 
-- **351ba29f** (6 commits, labels among them) is still in the land queue; wanted on main by ~23:00. If it fails, that comes first.
-- **On top of it in psui-uf3, not queued yet (8 commits, 12bf77ed27):** `unread_dim` out; hole452's remembered value; custom table sizes; MAX / MIN beside the
-  palette's tolerance button; the value with text above / below centred as one block; label rules from live2's DIM-LABEL-FOLLOWS-2 (angle, parallel lines, arc
-  length); the dimension orange once its palette is clicked into; the hole table's origin dot. Tests: ops 601 (up to d22d8e51f7), drawing 271, drawing-ui 246,
-  scene 613, all green. Queue them with land-eh2.sh once 351ba29f is on main.
-- **spark's queue** (~/tmp/psui/oldtix.sh): vars.sh (the user's 80 -> 85 mm case, results vars.wait), drw3.sh (3 drawing takes on lblapp2, drw3.out), uf5s.sh (BOM size,
-  uf5s.out); then oldtix-q3.sh. ot/bad.list on this host is from an OLD build: cf137 and the folder count are fixed since, so read the rerun first.
-- **Asked of live2:** THIN-FACE-PICK (a face-only field passes over a face seen as a thin strip). EDGE-ON-FACE-PICK s14 and SK-PATTERN-SEED are near ties: nothing to do.
-- **To check when live2's ten older drawing retakes land:** Edit hatch, Edit detail, Replicate region clear the selection when they open (drawing_hatch.rs:317,
-  drawing_detail.rs:182, drawing_replicate.rs:47, 79); coded from takes with the misplaced sheet.
+In order (lead 18:4x):
+1. **351ba29f** (6 commits: labels, line reach, list drag, glyph row, script limit, matrix) is in the land queue's check since 18:12. Look with `git log origin/main`. If it fails, that
+   comes first. When it's on main, queue the **eight commits in psui-uf3 (HEAD 12bf77ed27, clean)** at once: `bash /root/psui-scratch/land-eh2.sh` in the background. Wanted on main by ~23:00
+   for the 05:00 release. The eight: `unread_dim` out; hole452's remembered value; custom table sizes; MAX / MIN beside the palette's tolerance button; the value with text above / below
+   centred as one block; label rules from DIM-LABEL-FOLLOWS-2 (angle, parallel lines, arc length); the dimension orange once its palette is clicked into; the hole table's origin dot.
+   Tested: ops 601 (up to d22d8e51f7), drawing 271, drawing-ui 246, scene 613, 0 failed.
+2. **ahc68-bnd-v** (a real wrong pick): branch **psui-next**, b44341d5b9. Clicking a sketch line a dialog's field already holds, where it crosses in front of a part's edge, added the edge
+   behind it; live takes the line out. Cause: with the feature's preview under the pointer, `before_edge_under` was always tried before `before_sketch_curve_under`; now
+   `before_line_under` (part_studio/mod.rs) takes the nearer to the pointer, or the one in front when they cross there. Test a_held_sketch_line_crossing_an_edge_is_clicked_off.
+   **The fix and both new tests have never run.** For the 05:00 release if green in time, but it must not hold up the eight.
+3. **The permanent test of the user's variable case:** psui-next, 5ae3ceb118, an_open_sketchs_label_follows_its_variable (changed with the sketch open, reopened, changed while closed).
+   - A run WITHOUT the fix waits for ymini2's slot, log /root/psui-scratch/two.log: there the crossing test should FAIL (shows that it catches the fault) and the variable test should pass.
+     Then run both with the fix, from psui-next, and the Part Studio suite (sp5.sh) before landing.
+4. **ahc68-bnd-u** (small, open): the picks don't join, and live marks the open entry's own "Edges, curves and sketches" list in error too; ours marks only "U profiles"
+   (feature_dialog/ui_state.rs `item_fields` always writes "ok" for an inner list). Whether live also draws it red isn't checked.
 
-## UPDATE (2026-12-22 17:31 UTC; wins over NOW)
-
-- LANDED: 78c07d96's 16 commits and the comparer fix. QUEUED 17:07: 351ba29f (labels, line reach, list drag, glyph row, script limit, matrix; the lead wants it on main by ~23:00 for
-  the 05:00 release; a failure comes first). After it: "landing 12-22" matrix rows to final, tick UI-SCRIPT-WATCHDOG-LONG-TAKES.
-- ON TOP, not queued yet (psui-uf3): e4b39f9111 `unread_dim` out (drw-styles-radial), 1cbccf8856 hole452's remembered tapped depth, 875a273487 custom table rows and columns sized
-  by written / formatted cells (cell217, cell139). Tested: drawing 23 + ops drawing 51 + drawing-ui 222. Queue them once 351ba29f is on main.
-- USER-FLOW-5: 221/249 both takes. Left: s178 + 20 the hinge at its 90 deg limit (skasm, P2, relay psui-1222-1441.md: exactly 90), s256 + s283 the upright pick and s299-s307 the BOM's
-  edges, both how the selection is read (UF5-UPRIGHT-PICK asked of live2); don't change the app for them. The BOM table's size is still to compare: live's frame in
-  live2-scratch/l24/ev/shots/hm1222-userflow5-probe-s8-bom.png spans x 743-1179, y 143-281 px at 0.25539 mm/px; ours comes from ~/tmp/psui/uf5s/shots on spark.
-- THE USER'S CASE (variable 80 -> 85, sketch open and reopened): live's takes hm1218-vars-a..e (a: s93 reopened at 85, s139-s158 open while it changes to 90). Ticket on spark:
-  oldtix.sh runs vars.sh (app lblapp, shots of a in ~/tmp/psui/vars/shots) then uf5s.sh. To check: the number, and the label halfway along the line, 18 mm below it.
-- OLD TICKETS: oldtix-q3.sh on spark reruns the 37 differing ones first, then the rest, on uf5app (results ~/tmp/psui/oldtix-n). Not ours: hole452 (remembered value), dxf485 (recorder, asked),
-  asm-insert-spline-part-ok (skasm's P3). Probably fixed: bo128-* (its click was placed wrongly).
+- **The user's case, replayed (done, reported to the lead and qa):** hm1218-vars-a..e t1 match, 718 of 718 states, on lblapp (my build of 17:17 with 351ba29f in it, not the landed one). From
+  a's shots: the label reads 85 reopened, 90 with the sketch open and reopened again, at the line's middle within 1 px, 18 mm below it. The lead tells the user once it's released.
+- **DRW3 on spark** (inside ~/tmp/psui/oldtix.sh, result ~/tmp/psui/drw3.out, ends DRW3-DONE): drw-dimension-tolerance-max, -min and -text-above-below on lblapp2 (built at d22d8e51f7), to show
+  that the MAX / MIN word and the text block match. Expected left: s8-s12 EDGE in -text-above-below. If they match, send qa the landed commit (promised) and write the TICKETS lines
+  (/root/psui-scratch/tickets-todo.txt). The same ticket then runs uf5s.sh (USER-FLOW-5's shots, uf5s.out).
+- **BOM table size:** live's lines, measured from its shot, are the sizes bom_table_sizes_as_lives checks, within a pixel. Compare our own shot (~/tmp/psui/uf5s/shots) once; else done.
+- **The 37 old takes that differed** came from an old build; by cause in /root/psui-scratch/ot/classified.md: 18 look fixed in the tree, not confirmed. The rerun is oldtix-q3.sh on spark (these 37 first,
+  results ~/tmp/psui/oldtix-n); changed 18:47 to use lblapp2 instead of the 15:36 build. fl91-curvature-front is an accepted difference (TICKETS FILL-ADJACENT-FACE-ERROR, qa told).
+- **After 351ba29f lands:** the "landing 12-22" matrix rows to final; tick UI-SCRIPT-WATCHDOG-LONG-TAKES (it's in 351ba29f).
+- **USER-FLOW-5:** 221 / 249 on both takes. Left: the hinge (skasm, exactly 90 deg), s256 + s283 (UF5-UPRIGHT-PICK), s299-s307 (the BOM's selection): don't change the app for them.
+- **Asked of live2:** THIN-FACE-PICK, UF5-UPRIGHT-PICK, FRAME-MENU-LINKED-ROWS, three outdated takes to redo (cm375-empty-face-sel, fa143-r-neg, pi193-int-dim-length), the ten older drawing
+  retakes. When those land, check Edit hatch, Edit detail and Replicate region, which clear the selection when they open (drawing_hatch.rs:317, drawing_detail.rs:182, drawing_replicate.rs:47, 79).
+- EDGE-ON-FACE-PICK s14 and SK-PATTERN-SEED are near ties: nothing to do.
 
 ## NOW (2026-12-22 16:35 UTC; wins over everything below)
 
