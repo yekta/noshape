@@ -12,14 +12,23 @@ Each fails alone with the same message on x86 too (vibe2, the land queue's test 
   M5, M12 and M16: v0.4.78 0 of 9, v0.4.79 9 of 9. T2: assembly `standard_content_parts_regenerate_with_mate_connectors` (tries M5 only).
   Cause (read in the code, not bisected by commit): 64fceb4f22 (11-30, in v0.4.79) made regen/eval.rs's non-manifold check cover unions too, for live b33's two crescents that touch
   along lines; the bolt's own union now trips it. Whether live's rule is narrower, or our union's result there is wrong, is open. Test all of M5-M16, not only M5.
+- [ ] P1 **SPEED-KNURL-DECLINED (bool)** OURS declines and a user waits for it (qa 12-22, lead: the "already known" T2 failures checked). The kernel tests `bool_patterns::a_25_by_10_knurl_at_30_tpi`
+  ("a non-manifold result") and `a_25_by_25_knurl` ("an edge without its curve on a free-form face") decline, so OCCT cuts the grooves. In the app (B94.6 knurl, tests/fs/knurl_b94.fs, released Linux CLIs,
+  `python3 /root/qa-scratch/bin/knurl2.py <cli> DIAMOND <out> 12.5 10 45 30 CP30`):
+  - Ø25 × 10 CP30 45° / 30°: v0.4.64 9.6 s, v0.4.71 8.8 s; v0.4.72 over 45 s, v0.4.89 107 s, v0.4.107 105 s. The same part (4823.90 mm³, 6605 faces). So since v0.4.72 (11-26).
+  - Ø25 × 25 CP20 45° / 45°: v0.4.64 20.7 s; v0.4.107 348 s and up to 7.9 GB of memory. It ends Ok.
+  - Ø25 × 24 CP12 45° / 30°: fine, 5.4 s and 4.6 s.
+  Suspects, not bisected by commit: ca45e817cc (it changes how two faces' sections are made) and 14c277481d, the only two changes to crates/brep's boolean.rs in v0.4.71..v0.4.72.
 - [ ] P2 **T2-SPHERES-CURVED-CUT-DECLINED (bool)** OURS declines, OCCT's result is used. kernel `bool_patterns::spheres_cut_from_a_curved_part_as_its_points_say`: "a piece shorter than its
   vertices' distance". In the app the feature stays Ok but differs from live: cf-surface-pattern's Surface Pattern 3 129/386/259 faces/edges/vertices, live 131/387/258 (the same in
   qa's runs of 12-08, 12-10 and 12-22, so not new).
 - [ ] P2 **T2-GPF-SHELL3-VOLUME (bool)** OURS, against our own older result (v0.4.91's), not live. kernel `shell::cli_shell_gpf_shell3_on_the_merged_cylinder`: valid, 53628.5536 mm³ for the
   pinned 53629.125. In the app Shell 3 is Ok in v0.4.107. bool: try it with core's 064c345cc2 (exact volumes) first; the pin stays until then.
-- [ ] P3 **T2-BOOL-CORPUS-RECORDINGS (bool)** OURS against old recordings (mostly OCCT's), not live. kernel `bool_replay::bool_corpus_replay` on spark: 273 of 1838 cases differ, 251 of them in
-  face history only; 22 in geometry. Two were valid and are invalid now: 3eb0efc59f048742 (Fuse, 10 tools, "occt (an invalid result)") and 767df9552e31cb86 (Fuse, 101 tools, occt_tree).
-  Look at those two; the rest needs new recordings before the test says anything. Not run on x86 (vibex9 had no corpus).
+- [ ] P2 **T2-FUSE-TWO-CASES-INVALID (bool)** (lead 12-22) OURS declines and the result used instead is invalid; both cases were valid when recorded. kernel `bool_replay::bool_corpus_replay`:
+  3eb0efc59f048742 (Fuse, 10 tools, declined "an invalid result", then OCCT) and 767df9552e31cb86 (Fuse, 101 tools, declined "two edges leave a vertex in one direction", then occt_tree).
+  bool: the declines are the same on x86 (vibe2) and spark. Not known: since when, and whether any real document shows it.
+- [ ] P3 **T2-BOOL-CORPUS-RECORDINGS (bool)** OURS against old recordings (mostly OCCT's), not live. The same test on spark: 273 of 1838 cases differ, 251 of them in
+  face history only; 22 in geometry, two of those invalid (the row above). The rest needs new recordings before the test says anything. Its full run was on spark only.
 - [ ] P3 **T2-SCREW-THREAD-OCCT-REFERENCE (bool)** the REFERENCE fails, ours is right (qa's first report, a P1 "inside out", was wrong). kernel
   `bool_patterns::a_screws_thread_cut_as_fast_as_occts`: our cut succeeds; the OCCT run it is timed against (`timed(false)`) is refused since 7617d940a1, rightly: OCCT's cut is
   8.648e-8 m³, live's 8.5195e-8. c2-config-parts-screws matches live 63 of 63 (12-22). The test should accept the refusal.
@@ -8347,6 +8356,8 @@ neither build. knifehandle Fillet 2 shows a kernel message in place of Onshape's
   side 6616.0612 (6616.0459), A3 symmetric 6948.9371 (6948.9073, +4.3e-6), A4 5°/10° 7312.7271 (7312.6950, +4.4e-6).
   Shows at 3 decimals in Mass properties; live's drafted faces are exact ruled B-splines (deg 1 × 3, 2 × 66 poles)
   (qa 2026-10-27)
+  qa 12-22: a little worse since v0.4.76, the released CLIs of v0.4.43 to v0.4.75 all as above: A1 5974.3613 (+2.9e-6), A2 6616.0656, A3 6948.9488, A4 7312.7395 (+6.1e-6). Cause: 0a7714bbd2 (bool, 11-28: the ruled
+  faces drop the knots they don't need, each within 1e-7 m; it's first in v0.4.76). It also fails T2 draft_curve::level_parting_line_matches_occt.
 - [x] verified (qa 11-20 02:43, green a06ec927: T1 bool_replay::bool_corpus_small_cases on main, not ignored) (bool 10-31, this commit: a straight and a round curve on a face touching within the tolerance (and two round ones) meet where they are nearest, a vertex there as OCCT's; a loop through one vertex twice built in an order that chains on a reversed face; a new vertex on an edge lying on a face isn't one that face made. boolgrid 15 #42: Rust 14 faces, 38 #12: 10, seed 68 #25's sliver its own face, all valid, as OCCT; the recorded cases in kernel tests/data/bool, T1 bool_corpus_small_cases) P2 RUST-UNION-MERGES-DISJOINT-FACES (bool) the Rust Boolean merges coplanar faces that aren't connected: union of a cylinder r10 at (5, 10) on z 10…20 with blocks (0,0)–(15,15) × 10 and (0,15)–(20,30) × 15 → Rust 9623.8936 mm³ / 2986.013 mm² with **12 faces**; live (request 1593, behaviours "qa (2026-10-29, P3) face count of a union with coplanar neighbouring faces") and OCCT: **14 faces**: the x = 0 side and the bottom merge (connected), but the four separate regions on z = 10 (the cylinder's overhang and three uncovered bits of the block top) stay four faces. Likely also boolgrid 38 #12 (9 vs OCCT 10). bin/boolgrid.py seed 15 #42. (qa 2026-10-29 10:15, v0.4.14)
   qa 13:01: unchanged on main (bool dev CLI 12:13 with e5da453f): 12 faces; repro qa-scratch/bin/union14.py <cli>.
   qa 18:24: also when the regions touch only at points, on main's Rust (bool 12:13 CLI, bin/boolgrid.py seed 68 #25): cylinder r5 at (15, 15) on z 5…10 united with box (10, 5)–(25, 20) on z 10…25 (the disc tangent to the box bottom's x = 10 and y = 20 edges, cutting off the corner sliver) → 3767.6991 mm³ / 1507.08 mm² both, Rust **8 faces**, OCCT 9 (the sliver its own face).
@@ -8783,9 +8794,13 @@ neither build. knifehandle Fillet 2 shows a kernel message in place of Onshape's
   - dx / featurescript: custom_features::std_sheet_metal_matches_onshape (sm1 0 parts, sm2 SHEET_METAL_FLANGE_NO_EDGES);
     knurl_b94_at_30_tpi_on_a_10_mm_rod "needed more than 15035 MB of memory".
   - asm: oracle_asm::asm_fuzz_live_matches 75 of 80; assemblies_match_live is P2 ORACLE-ASM-R3-TOLERANCE. (asm 5f0163137: f5 and f50 fixed (a Ball part keeps its start turn), 76/80 on Linux; f53, f54, f55, f64 are the test's KNOWN solver differences (Cylindrical loops, a half-turn's point), not tolerances)
-  - qa 12-22 (8b893b3d3, spark and x86): still failing: a_25_by_10_knurl "declined: a non-manifold result", a_25_by_25_knurl "declined: an edge without its curve on a
-    free-form face"; std_sheet_metal_matches_onshape; parting_line_draft_on_curves_as_live, now at A1 (radius 9.861 vs ours 9.942 at a live sample);
-    draft_curve::level_parting_line_matches_occt (exact match, docs/TESTS.md). The new ones: T2-… rows, "qa 12-22 05:20" above.
+  - qa 12-22 (8b893b3d3, spark and x86): five of these still fail; which side, and does a user see it:
+    - a_25_by_10_knurl, a_25_by_25_knurl: OURS, seen: SPEED-KNURL-DECLINED (P1, at the top).
+    - draft_curve::level_parting_line_matches_occt: OURS against the exact frustum, 0.007 mm³ in 6016, the limit is 0.005; the row passed on 11-20. Barely seen: PLDRAFT-VOLUME (P3) has the cause.
+    - features_c::parting_line_draft_on_curves_as_live: the part is right (at live's five samples v0.4.107's STL is within 0.00003 mm). The test looks for the surface with a point-inside check at 1e-12 m,
+      and that says "inside" 0.08 mm too far out at one sample. The app's check at 1e-7 m (qContainsPoint) ends at the surface there and on 120 rays at five heights. Most likely the TEST's probe (P3, core).
+    - custom_features::std_sheet_metal_matches_onshape: OURS, not seen: 1 of 20 lines, sm7's Hem, two faces 6.3461 for live's 6.346 mm² (P3, skasm; 11-20's sm1 and sm2 failures are gone).
+    The new ones: T2-… rows, "qa 12-22 05:20" above.
   - regen_profile::bench_edit_latency_reuse (no message beyond its timings; big-plate depth edit 327 ms).
 - [x] verified (qa 11-20 02:36, main 5b62f6ca8 / green a06ec927: nightly T2 on 5b62f6ca8: CP1 matches live (the test still fails on R3 by ~2e-6 mm: P2 ORACLE-ASM-R3-TOLERANCE)) 3f5f69ed (core: extruded cylinders framed as live, z toward the sketch; CP1 matches, out of KNOWN; R3/C1 now flip the pin as live, the solver's −157.5° turn is skasm's) P0 `model/tests/oracle_asm::assemblies_match_live` CP1 regressed by 339de774 (cylinder frame); fs suspects the
   cylinder axis should point toward the sketch (also CP1, R3, C1). Red at the halt.
