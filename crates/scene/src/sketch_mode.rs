@@ -13886,7 +13886,9 @@ fn slid_onto(on: DVec2, dir: DVec2, at: DVec2, way: Option<DVec2>) -> DVec2 {
 /// Coincident on lines: the first drawn keeps its line, the others turn about their midpoints onto it, an end plumb or
 /// level with another point staying so (live ev1214-sketch-three-lines-selected-toolbar-coincident s39: all at line 1's
 /// 9 deg). Ends plumb with a held point on that line go to it, and every free end slides back along the line by the foot
-/// of the nearest of them (live hm1222-coinlines-b to -f; two lines without one are the solver's).
+/// of the nearest of them (live hm1222-coinlines-b to -f; two lines without one are the solver's). When the line nearest
+/// line 1 has no such end, it joins line 1 first and both then turn to the plumb line's direction, which only drops onto
+/// the held point (live hm1222-coinlines-e, -g2: drawn third or second alike).
 fn place_coincident_lines(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
     if c != ConstraintTool::Coincident || ids.len() < 2 {
         return;
@@ -13904,19 +13906,48 @@ fn place_coincident_lines(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) 
             _ => None,
         })
         .collect();
-    let back = lines
+    // The ends plumb or level with a held point on line 1: (line, that point, the end from it).
+    let tied: Vec<(usize, DVec2, DVec2)> = lines
         .iter()
-        .flat_map(|(a, b, (s, e))| [(*s, *a), (*e, *b)])
-        .flat_map(|(p, at)| sk.constraints().filter(move |k| aligns(&k.kind, p)).map(move |k| (k.kind.clone(), p, at)))
-        .filter_map(|(k, p, at)| match k {
-            ConstraintKind::Vertical { a, b: Some(b) } | ConstraintKind::Horizontal { a, b: Some(b) } => Some((if a == p { b } else { a }, at)),
+        .enumerate()
+        .flat_map(|(i, (a, b, (s, e)))| [(i, *s, *a), (i, *e, *b)])
+        .flat_map(|(i, p, at)| sk.constraints().filter(move |k| aligns(&k.kind, p)).map(move |k| (k.kind.clone(), i, p, at)))
+        .filter_map(|(k, i, p, at)| match k {
+            ConstraintKind::Vertical { a, b: Some(b) } | ConstraintKind::Horizontal { a, b: Some(b) } => Some((i, if a == p { b } else { a }, at)),
             _ => None,
         })
-        .filter(|(q, _)| held(*q))
-        .filter_map(|(q, at)| sk.point(q).map(|q| (q, at - q)))
-        .filter(|(q, _)| (*q - on).perp_dot(dir).abs() < 1e-9)
-        .min_by(|x, y| x.1.length().total_cmp(&y.1.length()))
-        .map(|(_, off)| dir * off.dot(dir));
+        .filter(|(_, q, _)| held(*q))
+        .filter_map(|(i, q, at)| sk.point(q).map(|q| (i, q, at - q)))
+        .filter(|(_, q, _)| (*q - on).perp_dot(dir).abs() < 1e-9)
+        .collect();
+    let nearest = tied.iter().min_by(|x, y| x.2.length().total_cmp(&y.2.length())).copied();
+    let off_line_1 = |i: usize| ((lines[i].0 + lines[i].1) * 0.5 - on).perp_dot(dir).abs();
+    let first = (0..lines.len()).min_by(|x, y| off_line_1(*x).total_cmp(&off_line_1(*y)));
+    if let Some((turner, q, off)) = nearest
+        && first.is_some_and(|f| tied.iter().all(|t| t.0 != f))
+        && !held(kept)
+        && let Some(way) = (lines[turner].1 - lines[turner].0).try_normalize()
+    {
+        let way = if way.dot(dir) < 0.0 { -way } else { way };
+        let middle = (on + to) * 0.5;
+        // Along line 1 from its middle, then along the turned line through `q`, slid back by the plumb end's foot.
+        let turned = |at: DVec2| q + way * ((middle - q).dot(way) + (at - middle).dot(dir) - off.dot(way));
+        let mut moves: Vec<(EntityId, DVec2)> = [(ks, on), (ke, to)].into_iter().filter(|(p, _)| !pinned(*p)).map(|(p, at)| (p, turned(at))).collect();
+        for (i, (a, b, (s, e))) in lines.iter().enumerate() {
+            if i == turner {
+                moves.extend([(*s, *a - off), (*e, *b - off)]);
+                continue;
+            }
+            let mid = slid_onto(on, dir, (*a + *b) * 0.5, None);
+            let half = dir * (*b - *a).length() * 0.5 * if dir.dot(*b - *a) >= 0.0 { 1.0 } else { -1.0 };
+            moves.extend([(*s, turned(mid - half)), (*e, turned(mid + half))]);
+        }
+        for (p, at) in moves {
+            let _ = sk.set_point(p, at);
+        }
+        return;
+    }
+    let back = nearest.map(|(_, _, off)| dir * off.dot(dir));
     if ids.len() == 2 && back.is_none() {
         return;
     }
@@ -24698,12 +24729,15 @@ mod tests {
         let two: L = [0., 0., 20.6425, 3.2519];
         let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
         // (take, lines as drawn, picks, live's lines after)
-        let takes: [Take; 5] = [
+        let takes: [Take; 7] = [
             ("a", vec![ONE, [3.029, 10.0508, 23.1307, 16.1089], [7.1595, 22.1669, 25.0582, 30.1525]], vec![0, 1, 2], vec![ONE, [4.4043, 0.6938, 25.1432, 3.9609], [10.0597, 1.5848, 29.4203, 4.6347]]),
             ("b", vec![ONE, TWO], vec![0, 1], vec![slid, two]),
             ("c", vec![ONE, TWO, [0., 22.1669, 18.1741, 30.1525]], vec![0, 2, 1], vec![slid, two, [0., 0., 21.1479, 3.3315]]),
             ("d2", vec![ONE, [0., 22.1669, 14.0436, 31.2539], [0., 10.0508, 27.2611, 15.0074]], vec![0, 1, 2], vec![slid, [0., 0., 17.6744, 2.7843], [0., 0., 27.3667, 4.3112]]),
             ("f", vec![ONE, TWO, [7.1595, 22.1669, 25.0582, 30.1525]], vec![0, 1, 2], vec![slid, two, [8.5147, 1.3414, 27.8753, 4.3913]]),
+            // The nearest line free: the plumb one, farther off, turns the two others to its own direction.
+            ("e", vec![ONE, [3.029, 10.0508, 23.1307, 16.1089], [0., 22.1669, 18.1741, 30.1525]], vec![0, 2, 1], vec![[0., 0., 10.1589, 4.4637], [-4.3896, -1.9288, 14.8314, 6.5168], [0., 0., 18.1741, 7.9856]]),
+            ("g2", vec![ONE, [0., 22.1669, 16.5219, 29.6018], [3.029, 10.0508, 23.1307, 15.0074]], vec![0, 1, 2], vec![[0., 0., 9.9341, 4.4703], [0., 0., 16.5219, 7.4349], [-4.5027, -2.0262, 14.3775, 6.4699]]),
         ];
         for (take, drawn, picks, live) in takes {
             let mut sk = Sketch::new();
