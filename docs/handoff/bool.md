@@ -2,11 +2,11 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-22 00:47 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-22 01:44 UTC.
 
-## RESUME HERE (12-22 00:47 UTC, before a compaction)
-1. 34128ac8 + bdf2: gate pinch2 PASSED (4a258f2ef1, rc 0, 0 replay differences), QUEUED 12-22 as 639ce090 (branch
-   bool-pinch). When it lands: delete parked/bool-pinch-wip; close its TICKETS rows if still open.
+## RESUME HERE (12-22 01:44 UTC)
+1. 34128ac8 + bdf2 LANDED 5d9e832148 (parked/bool-pinch-wip deleted). TICKETS still has lines on them (~440, "34128ac8
+   fails in 1.9 s"): close what is open with the next docs land.
 2. ACCEPTANCE CHECK = f6d751c319 (branch bool-accept, pushed as parked/bool-accept: delete once landed). GATE RUNNING since
    12-22 00:14 (unit bool-gate-accept, /root/bool-scratch/gate-accept.out). On VERDICT PASS + rc 0: rebase, land.sh. The bad cuts were OCCT's, so
    every cut goes through the same rules in boolean.rs boolean_once, whichever kernel made it:
@@ -25,15 +25,36 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-22 00:47 UT
    CHECKED: Mac kernel 732 and model 844 T1s pass, g++-13 builds, shell corpus 211/211 as main, 0 firings.
    Tools: .quick.sh (Mac: slow cases + dumps, 6 parts at once, ~80 s; needs git apply uf3p-probe.diff from
    /root/bool-scratch, never commit it), .full.sh (Mac: kernel + model tests).
-3. SHELL S1, S2, S3 (lead 14:2x, ~5-6 days, DECISIONS 6c095a227a): S1 (~1.5 d) a free-form face whose offset collapses
-   everywhere is dropped, its neighbours' offsets meet; S2 (~2.5-3 d) a partial fold trimmed at its self-intersection in
-   the face's slab; S3 (~1 d) early stop. Each gated; the corpus changes only on newly built cases. Test on the symmetric
-   2 mm stand-in (NOSHAPE_UF3_FIL=sym) until core's asym fillet lands: at 2.5 mm the 2 mm fillet faces fold (k 0.499/mm)
-   and the tube; at 1.5 only the tube (1.487). Live builds 2.5, refuses 1.5. Probe parked/bool-uf3 (fd71d3b6b3).
-   12-22: core's asymmetric fillet LANDED (444e0309eb): use the real Fillet 1 (2 / 1 mm) in the probe, not
-   NOSHAPE_UF3_FIL=sym; measure again which faces fold at 2.5 and 1.5 mm. NOT STARTED: the lead's order is S1 once 1 and
-   2 have landed; I asked at 00:3x to start it now on a branch on top of 34128ac8 + bdf2, no answer yet.
-- DELETE FACE 2 LANDED 15d60c5fa9. Its cleanup is due once gates pinch2 AND accept end (both use bool-twot-gate): remove
+3. SHELL S1-S3 (USER-FLOW-3, DECISIONS 6c095a227a; lead 00:50: write it while the gate runs, crate tests on ymini2).
+   WIP branch bool-s1 = parked/bool-s1 (2259d5ecf3), checked out in bool-twot, on main with 34128ac8 + bdf2.
+   MEASURED (real Fillet 1), which changes the plan:
+   - The part builds at NO thickness on main, not even 0.5 mm without the fillet: folds aren't the first blocker.
+     by_quadrics stopped where the tube's seam ends at the slot's bottom corner (FIXED in the WIP: a SplitCorner with the
+     tube as hinge) and at the tube's spline / arc crease (FIXED: the seam run on over the continued offset). From about
+     1 mm its corners don't map one to one: the loft's offset corner line misses the tube's offset by 0.187 mm.
+   - The slab route: OCCT cuts the slabs wrongly, their outer sides lying on the part's own free-form faces (forced
+     one-by-one cuts: 4232.8 mm3 left, invalid, then 4.0).
+   - The fillet's four faces fold only over the half by the opening, at 1.5 and at 2.5 mm: not "collapsing everywhere".
+     The tube folds at 2.5 (k t 1.66 on the spline part, 1.38 on the arc part), just not at 1.5 (0.996, 80 x 80 grid).
+   NEW ROUTE, prototype crates/kernel/cpp/shell_sheets.cpp (env NOSHAPE_SHELL_SHEETS, not in any default way yet): each
+   kept face's offset run on 4 t past it, BOPAlgo_MakerVolume, the cells further than t from every kept face are the
+   cavity, cut out. No sheet lies on a face of the part, corners may come and go, a fold's inside is in the wall anyway.
+   nofil-0.5: 3565.456 mm3, 33 faces, valid, 2.0 s (volume = solid 6218.997 - cavity 2653.541; walls NOT checked
+   independently yet). nofil-1, 1.2, 1.4, 1.5, 2.5: walls invalid and refused, cells wrong (one of -13 mm3).
+   NEXT: (a) why cells go wrong at 1 mm (check each sheet and pair: the tube's halves, spline / arc overlap past the
+   crease, offset surfaces against B-splines fitted to them, a shorter run); (b) a folded sheet cut along its crest and
+   kept to k t < 1; (c) tangent neighbours (fillets): no run past a tangent edge; (d) where it goes in the order (last at
+   first, so the corpus changes only on newly built cases), then S3's early stop.
+   FOUND, a wrong wall on main: a 40 x 30 x 20 box with its top edges filleted 2 / 1 mm, shelled 2.5 mm without the top:
+   "ok", 8362.5 mm3, 11 faces: the fillets are gone and the rim is 1 mm low ("no slab for a face" is let through by
+   by_slabs, which takes its neighbours to cover it). 0.8 and 1.5 mm give 22 faces. Fix with S1; live asked.
+   LIVE ASKED 12-22 01:15: REQUESTS.md SHELL-FOLD -> live/bool/shell-fold-1222 (what live's 2.5 mm wall looks like at the
+   fillet and the tube's fold, the box at 0.8 / 1.5 / 2.5). Don't settle the fillet's end at the opening before it.
+   HOW: copies of the scripts in /root/bool-scratch/s1-scripts (in bool-twot untracked). Cases on ymini2
+   ~/noshape-host/bool-keep/fold: nofil / fil / box at several t (made by kernel_robustness::shell_fold_cases_dump, .s1m.sh).
+   NOSHAPE_RB_HOST=ymini2 tools/tiers/rb.sh bash .sheets.sh '<case regex>' ; .foldv.sh = by_quadrics alone (~40 s with the
+   build). A failing .sheets.sh case still runs the slabs after it (20 s): make it stop. Strip "UF3-TEMP" before landing.
+- DELETE FACE 2 LANDED 15d60c5fa9. Its cleanup is due once gate accept ends (it uses bool-twot-gate): remove
   worktree bool-twot-gate and its ~/agents copy on vibe2 / the Mac.
 - OCCT CACHE (vibe2 ~/agents/bool-gate/occt): 97 directories deleted 12-21 (21.9 GB; list ~/agents/bool-keep/
   occt-pruned-1221.txt), the 4 of the current fingerprint 8e0891a79020 kept, and k-1 (empty, maker unknown). gate.sh
@@ -44,26 +65,6 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-22 00:47 UT
 ## EARLIER (12-21 13:45 UTC)
 - LANDED d1dc87525d (exact-2t touch), CLASSIFY 36b65eb3b4. VOLUME BOUNDS CLOSED (3412 and ae90 both inside live's
   massproperties bounds).
-- DELETE FACE 2 (081747a6dc, delete_edge_feature in op_defeature; Mac release 142 -> 44 ms, live 11; parity output as
-  the OCCT path): GATE RUNNING since 10:03, unit bool-gate-def, /root/bool-scratch/gate-def.out (suites + saved
-  done, replays running). On pass: requeue from a checkout of 081747a6dc (bool-twot-gate or a fresh tree, NOT
-  bool-pinch), rebase (2ce13ce4 drops: landed as 36b65eb3b4), land.sh as unit bool-land-def, send the lead the rc.
-- ORDER (lead 12-21 13:4x, DECISIONS 6c095a227a): 1 land 34128ac8 + bdf2 (regression); 2 USER-FLOW-3 probe with
-  Draft 1, Move face 1, Fillet 1, shelled at 2.5 and 1.5 mm; 3 SHELL-TRIM-FOLDED-OFFSET (P1): send the lead an
-  estimate in days + staged plan BEFORE starting (each land gated, corpus changes only on newly built cases).
-- 34128ac8 + bdf2: ONE COMMIT a9139e410b, branch bool-pinch (pushed WIP: parked/bool-pinch-wip = f61a4084b0), on
-  origin/main 2638ac75c7, no Delete face 2. Debug stripped; the fold test reverted (goes with USER-FLOW-3). Parts:
-  joined_pinches()/pinches_back() (coplanar faces touching only at loop-touch vertices joined for the routes,
-  split restored on the result: 83 f as live, 3175.151 mm3, 115 ms); by_quadrics takes a periodic B-spline as a
-  non-periodic copy; "seam meets a new edge" also searched a period over; bdf2 RULE: slabs record the union's
-  tolerances before UpdateTolerances and, if the inward common comes back empty or invalid, restore them and retry
-  the common (STEP round trip: 46151.067 mm3, 23 f, as direct). T1s shell::a_plane_split_where_its_loops_touch...
-  and shell::a_shell_whose_slab_fuse_widens_a_vertex_builds_after_a_step_round_trip (fixture
-  corpus-bdf2-input.brep, faces 5 + 9, 0.008 mm). TICKETS P1 SHELL-TRIM-FOLDED-OFFSET in the same commit.
-  CHECKS: Mac kernel shell:: T1s running; vibe2 .chk2.sh (corpus with vs parent, round-trip corpus, model
-  kernel_robustness::shell_) waiting for vibe2's slot -> /root/bool-scratch/chk2.out ("corpus differences:",
-  "CHK2-DONE"); then .gcc13.sh on vibe2 (NOSHAPE_RB_HOST=vibe2 rb.sh bash .gcc13.sh), the gate on a9139e410b's full
-  sha, rebase, land.sh. bool-twot must be back on bool-pinch for that (it is now on bool-uf3, see below).
 - USER-FLOW-3 (uf3-live.json s352-457): Draft 1 (Top, 3 deg) on the BOX TOOL's +x and -y sides (Part 1), Move face
   1 2 mm on its +x side, Fillet 1 on the LOWER HALF's split face JWG at z 18 (asymmetric 2 / 1 mm), Shell 1 on that
   face JZS: 2.5 mm BUILDS in live (s453), 1.5 mm errors (s459). Live boxes: Part 2 (0,-22.2923,-4.1328)-(69.02,
