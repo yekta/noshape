@@ -110,6 +110,7 @@ impl PartStudioView {
         // fields-exp377-face-dxf-3 s3, s5).
         let body_focus = cx.focus_handle();
         let open_focus = body_focus.clone();
+        let named_file = matches!(source, CadSource::Sketch(_)).then(|| file.clone());
         window.open_dialog(cx, move |dialog, _, cx| {
             let s = st.borrow().clone();
             let select = |id: &'static str, label: &'static str, opts: Vec<String>, cur: usize, set: fn(&mut Settings, usize)| {
@@ -209,8 +210,15 @@ impl PartStudioView {
                     true
                 })
         });
-        // Live (fields-exp377-face-dxf-3 s3): the modal has the keyboard, not the File name.
-        window.defer(cx, move |window, cx| window.focus(&open_focus, cx));
+        // Live: from a sketch's row the File name has the keyboard, all selected (exp377-sketch-dxf s3,
+        // sketch-row-menu-export-dxf s2); from a face the modal itself (fields-exp377-face-dxf-3 s3, exp377-face-dxf s3).
+        window.defer(cx, move |window, cx| match named_file {
+            Some(file) => file.update(cx, |f, cx| {
+                f.focus(window, cx);
+                f.select_all(window, cx);
+            }),
+            None => window.focus(&open_focus, cx),
+        });
     }
 
     /// Write what the modal exports, as it set it.

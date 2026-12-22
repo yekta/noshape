@@ -280,14 +280,28 @@ fn undoing_a_paste_sketch_drops_its_selected_lines(cx: &mut TestAppContext) {
     assert!(cx.update(|cx| view.read(cx).selection.is_empty()), "nothing selected");
 }
 
-/// Live2 fields-exp377-face-dxf-3 s3-s7: Export as DXF/DWG opens with the modal itself focused, not the File name; a
-/// click on the File name gives it the keyboard, a click on a checkbox ticks it and takes the keyboard back; Esc still
-/// closes the modal.
+/// Live exp377-sketch-dxf s3: a sketch's Export as DXF/DWG opens with its File name focused, all selected.
+#[gpui::test]
+fn a_sketchs_dxf_export_opens_with_its_file_name_selected(cx: &mut TestAppContext) {
+    let (window, view) = block_fillet(cx, "hist-dxf-sketch-name");
+    let sketch = feature(cx, &view, "Sketch 1");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.open_cad_export(crate::part_studio::flat_export::CadSource::Sketch(sketch), w, cx))).unwrap();
+    draw(cx, window);
+    let file = cx.update(|cx| view.read(cx).ui.cad_export_file.as_ref().and_then(|f| f.upgrade())).expect("the File name");
+    let focused = cx.update_window(window, |_, w, cx| file.read(cx).focus_handle(cx).is_focused(w)).unwrap();
+    let (range, len) = cx.update(|cx| (file.read(cx).selected_range(), file.read(cx).value().len()));
+    assert!(focused && len > 0, "the File name has the keyboard");
+    assert_eq!(range, 0..len, "its whole text selected");
+}
+
+/// Live2 fields-exp377-face-dxf-3 s3-s7: a face's Export as DXF/DWG opens with the modal itself focused, not the File
+/// name; a click on the File name gives it the keyboard, a click on a checkbox ticks it and takes the keyboard back; Esc
+/// still closes the modal.
 #[gpui::test]
 fn a_dxf_export_checkbox_click_takes_the_keyboard_from_the_file_name(cx: &mut TestAppContext) {
     let (window, view) = block_fillet(cx, "hist-dxf-check-focus");
-    let sketch = feature(cx, &view, "Sketch 1");
-    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.open_cad_export(crate::part_studio::flat_export::CadSource::Sketch(sketch), w, cx))).unwrap();
+    let face = cx.update(|cx| view.read(cx).display.bodies[0].face_refs[0].clone());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.open_cad_export(crate::part_studio::flat_export::CadSource::Face(face), w, cx))).unwrap();
     draw(cx, window);
     let file_focused = |cx: &mut TestAppContext| {
         cx.update_window(window, |_, w, cx| view.read(cx).ui.cad_export_file.as_ref().and_then(|f| f.upgrade()).is_some_and(|f| f.read(cx).focus_handle(cx).is_focused(w))).unwrap()
