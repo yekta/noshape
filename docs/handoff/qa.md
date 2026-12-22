@@ -30,7 +30,7 @@ before re-arming after a unit-list edit). Every result and PENDING line: /root/q
     before: it would also hide a slowdown in today's candidates) and name it in the verdict.
   - bool's knurl fix is on main (1061e08ee5; bool: all seven in 2.3-10 s on spark). Unit qa-knurls1222b (bin/knurls1222b.sh) times all 24 against v0.4.71 in turns on the local host with the
     release CLI that qa-impfix1222 builds after 17:05 (it now takes a green with core's and bool's fixes if there is one by 17:45): suites/knurls-new-1222.txt, alert "qa cut knurls".
-  - USER-FLOW-5: not measured yet (my runner didn't copy its start, fixed). Unit qa-uis-uf5a1222 replays both takes on green 02cc9b976f, which has psui's fixes (its log's result line still names 93e254d995).
+  - USER-FLOW-5: 221/249 on both takes on green 02cc9b976f (17:29; causes in psui's handoff). USER-FLOW-1 not measured on 93e254d995 (vibe2's load was 88, both takes reached the time limit); qa-uflow-watch replays it on the next green.
   - USER-FLOW-4: 534/534 on both takes on green 8482f3e686 (SCORE updated). Unit qa-uflow-watch (bin/uflow-watch.sh, log compat/uflow-watch.log), rules of 12-22 15:3x (lead): USER-FLOW-1 and
     -4 on each green whose code or takes changed; every flow but 3 for each new candidate; USER-FLOW-3 only while vibe2 is quiet, once per candidate, until psui raises the time limit
     (UI-SCRIPT-WATCHDOG-LONG-TAKES: psui's 0a30895930, 3 s a step; on the first green with it drop `quiet` and flow 3's own rule from uflow-watch.sh). Alerts "qa uflow REGRESSION" / "NOT MEASURED" (a take that hits the limit is not measured, never a miss). Keep it one loop: two delete each other's takes on vibe2.
