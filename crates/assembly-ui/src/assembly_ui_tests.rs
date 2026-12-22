@@ -4025,13 +4025,17 @@ fn assembly_rows_fill_24_of_their_26_px(cx: &mut TestAppContext) {
     let path = two_parts_document(cx, "asm-row-fill", |ctx| {
         let top = |ctx: &mut Ctx, i: &str| call(ctx, "assembly_entities", json!({ "instance": i, "kind": "faces", "normal": [0, 0, 1] }))["faces"][0]["id"].clone();
         let (a, b) = (top(ctx, "Part 1 <1>"), top(ctx, "Part 2 <1>"));
-        call(ctx, "assembly_mate", json!({ "type": "revolute", "a": { "instance": "Part 1 <1>", "entity": a }, "b": { "instance": "Part 2 <1>", "entity": b } }));
+        for kind in ["revolute", "slider"] {
+            call(ctx, "assembly_mate", json!({ "type": kind, "a": { "instance": "Part 1 <1>", "entity": a }, "b": { "instance": "Part 2 <1>", "entity": b } }));
+        }
     });
     let (window, view) = open_assembly(cx, &path);
     draw(cx, window);
     let bounds = |cx: &mut TestAppContext, id: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id);
     let (a, b) = (bounds(cx, "inst-row Part 1 <1>").expect("Part 1"), bounds(cx, "inst-row Part 2 <1>").expect("Part 2"));
     assert_eq!((f32::from(b.top() - a.top()), f32::from(a.size.height)), (26., 24.), "(instances' pitch, fill)");
+    let (a, b) = (bounds(cx, "mate-row Revolute 1").expect("Revolute 1"), bounds(cx, "mate-row Slider 1").expect("Slider 1"));
+    assert_eq!((f32::from(b.top() - a.top()), f32::from(a.size.height)), (26., 24.), "(mates' pitch, fill)");
     let select = |cx: &mut TestAppContext, id: &'static str| {
         let at = bounds(cx, id).expect(id).center();
         gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(at, gpui_kit::Modifiers::default());

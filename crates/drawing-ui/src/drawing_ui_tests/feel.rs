@@ -5221,7 +5221,9 @@ mod states;
 /// filled the full 26 px, from their own indent; the hover is 25 px, from the arrow column's end, a reference's whole.
 #[gpui::test]
 fn the_sheets_panels_rows_fill_as_lives(cx: &mut TestAppContext) {
+    SUGGESTED.set(true);
     let (window, editor) = drawing(cx, "sheets-row-fill");
+    real_sheet(cx, window, &editor);
     cx.update(|cx| editor.update(cx, |e, cx| e.toggle_sheets_panel(cx)));
     draw(cx, window);
     let view = cx.update(|cx| editor.read(cx).current_sheet().real_views().find(|v| editor.read(cx).current_sheet().parent_of(v.id).is_none()).expect("a view").id);
