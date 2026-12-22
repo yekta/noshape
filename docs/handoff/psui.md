@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-22 08:01 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-22 09:36 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -37,16 +37,16 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (2026-12-22 09:07 UTC; wins over everything below)
+## NOW (2026-12-22 09:36 UTC; wins over everything below)
 - LANDED 099f1d0fea: a configured reference row's card, the tooltip panic (qa has the sha). 85500136fe scorer: qa re-scored, 396 of 427.
-- IN THE LAND QUEUE from psui-uf3, both being checked at 09:05: f1694c4a (17:00 cut: fillet's / chamfer's Enter, the region behind Extend's line) and 236848de (that one, plus
-  17:00 cut: every sketch tool's click that edits holds the hover, `edits` in sketch.rs ToolDown; plus the palette's Text above / below lines and the isometric view). When they're
-  on main: the shas of the two hover commits to qa AND the lead.
-- THIRD LAND, sent 09:06, subject "psui: drawings: a click on a view under a closed sheet selects it…": the Sheets panel's arrow column and closed sheets (`closed_views`), Exclude from
+- LANDED: the two hover commits 3c3f02fae6 (09:11, in qa's CI run 51019461367) and ab30c88eaa (09:35, with a4ed3bba30; not in that run, the second CI run takes them). Lead and qa have the shas.
+- THIRD LAND, queued 09:09 as 6e86a73e (not on main at 09:35), subject "psui: drawings: a click on a view under a closed sheet selects it…": the Sheets panel's arrow column and closed sheets (`closed_views`), Exclude from
   cut takes the nearer of two edges on one another (`hits_where`, `ModelEdge::depth`), a new Group's row, the bare value read for a fit, the runner's pick while another list is open.
   Tests: drawing-ui 270, drawing 241, ops 601 passed.
 - HOVER-STALE-AFTER-EDIT (lead 07:59): the clicks are answered by live2's hm1219-sktools takes (js `pre` = live's preselection; /root/psui-scratch/pre_after.py tabulates it). Undo, redo,
   Delete, a chamfer's Enter and Escape out of a tool have no evidence: asked, HOVER-AFTER-UNDO. Ours in those cases is unchanged.
+  Escape with no tool on: live keeps what is picked selected and lit (hm1217-keysel-d, -escsel-sk; key_pre.py tabulates before / after a key). Uncommitted test in psui-uf3:
+  `escape_with_no_tool_on_keeps_the_line_under_the_pointer_lit` (sketch_hover_feel_tests.rs; Mac run, log ps-mac-esclit.log): green -> a matrix row and land; red -> fix ours.
 - qa's 30 drawing takes (TICKETS "qa 12-22 08:0x"), what I found:
   - DRW-VPROPS-CLEARS-SELECTION: NOT "opening clears it". 21 of live's 31 openings keep the view; the ten that don't had the menu's row over empty sheet (1065, 298). Don't clear on opening;
     asked, DRW-MENU-ROW-OVER-SHEET.
@@ -61,7 +61,8 @@ docs/DECISIONS.md (read first; it wins over anything here).
   skasm's next build; s515 on doesn't count. dr-b and manip-mf-look show Part Studio rows only.
 - OPEN: P2 DRW-ORDINATE-MENU-ON-VIEW, ours: waits for live/drawing/extoveredge.json (asked), then the annotation's priority in crates/drawing build.rs `hit_reach`.
   drw-chooser-config-caret needs a studio both sides have ("audit 1990" is only in live2's document).
-- live2 answered `drwlooks`, `grprow`, `extband` 08:04 (end of behaviours.md; Extend's band: #ffc685 on every move, #ffa90a only at the second click; ours not compared again).
+- live2 answered `drwlooks`, `grprow`, `extband` 08:04 (end of behaviours.md). Its Extend colours are the REACHED line's (ana_band.py, x 1100), not the picked line's,
+  whose turn to orange (`extend_crossed`, from mc-reach-1122 R6) is open: asked, EXTEND-PICKED-LINE-COLOUR (-> live/sketch/extpicked.json). Don't change `extend_crossed` before.
   Still asked: DRW-REFCARD, DRW-EXT-OVER-EDGE, LINEREACH-DRAW, DRW-CLOSED-SHEET-REF (what clears such a selection, Delete on it).
 - qa wants the score of drw-sheet-ref-change-config from card-px (its app has the fix) and of drw-chooser-sort.
 - Runners: /root/psui-scratch/ps-run.sh <tag> <filters> (spark, detached), ps-macrun.sh <tag> <filters> (Mac), both part-studio-ui with a GPU required; card-run.sh drawing-ui; draw-run.sh <tag> <packages> <filters> on the host rb.sh picks; ops-run.sh <tag> the full ops tests on spark.
