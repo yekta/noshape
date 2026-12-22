@@ -5404,6 +5404,7 @@ impl PartStudioView {
                     // dropped over the group lands at the top slot.
                     .when(!open, |d| d.drag_over::<RollbackDrag>(|s, _, _, _| s.border_b_2().border_color(p().accent)))
                     .on_drop(cx.listener(|this, _: &RollbackDrag, _, cx| this.drop_rollback(Some(0), cx)))
+                    .on_drop(cx.listener(|this, d: &FeatureDrag, _, cx| this.drop_on_default_geometry(d, cx)))
                     .into_any_element(),
             );
             if open {
@@ -5417,6 +5418,7 @@ impl PartStudioView {
                         .group("dg-rows")
                         .drag_over::<RollbackDrag>(|s, _, _, _| s.border_b_2().border_color(p().accent))
                         .on_drop(cx.listener(|this, _: &RollbackDrag, _, cx| this.drop_rollback(Some(0), cx)))
+                        .on_drop(cx.listener(|this, d: &FeatureDrag, _, cx| this.drop_on_default_geometry(d, cx)))
                         // The clamped line keeps the hollow dot at its left end (qa FEEL-ROLLBACK-CLAMP-HOVER, live x~47).
                         .when(cx.has_active_drag(), |d| d.child(rollback_drop_dot(pal.accent).bottom(px(-2.)).group_drag_over::<RollbackDrag>("dg-rows", |s| s.visible())))
                         // Live: the line ends in a 9 px tick; drawn over the rows.
@@ -7940,6 +7942,7 @@ impl PartStudioView {
                     return;
                 }
                 let x = f32::from(e.event.position.x);
+                this.ui.feature_drop_scroll = f32::from(this.ui.list_scroll.offset().y);
                 let slot = Some((i, e.event.position.y >= e.bounds.center().y));
                 let x0 = this.ui.feature_drop_x.get().filter(|_| this.ui.feature_drop.get() == slot).map_or(x, |(x0, _)| x0);
                 this.ui.feature_drop_x.set(Some((x0, x)));

@@ -2186,6 +2186,43 @@ fn a_list_scrolled_under_a_still_drag_drops_at_its_line(cx: &mut TestAppContext)
     assert_eq!((at("Sketch 2"), at("Sketch 10")), (Some(8), Some(9)), "Sketch 2 just before Sketch 10 (its line), not before the row under the pointer: {order:?}");
 }
 
+/// Live2 hm1222-listdrag2: Sketch 40 held near the list's top until the list is scrolled there, the pointer now over
+/// Default geometry: let go, it drops at its line, where the pointer last moved.
+#[gpui::test]
+fn a_drag_carried_over_default_geometry_drops_at_its_line(cx: &mut TestAppContext) {
+    let features: Vec<serde_json::Value> = (1..=60).map(|n| serde_json::json!({ "type": "newSketch", "name": format!("Sketch {n}"), "plane": "Top", "shapes": [{ "corner_rectangle": [[0.0, 0.0], [10.0, 10.0]] }] })).collect();
+    let (window, view) = part_studio_from(cx, "fl-autoscroll-top", Some(serde_json::json!({ "units": "mm", "features": features })));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let l = List { window, view };
+    let origin = l.at(cx, "feature:Origin");
+    let row_h = f32::from(l.bounds(cx, "feature:Sketch 1").expect("Sketch 1's row").size.height);
+    let scroll = |cx: &mut TestAppContext, y: f32| {
+        cx.update(|cx| l.view.update(cx, |v, cx| {
+            let o = v.ui.list_scroll.offset();
+            v.ui.list_scroll.set_offset(point(o.x, px(y)));
+            cx.notify();
+        }));
+        draw(cx, window);
+    };
+    scroll(cx, -20. * row_h);
+    let names: Vec<String> = (1..=60).map(|n| format!("Sketch {n}")).collect();
+    let rows: Vec<_> = names.iter().filter_map(|n| Some((n.clone(), l.bounds(cx, &format!("feature:{n}"))?))).collect();
+    let (under, b) = rows.iter().min_by(|a, b| f32::from(a.1.center().y - origin.y).abs().total_cmp(&f32::from(b.1.center().y - origin.y).abs())).expect("rows").clone();
+    // Level with Origin's row.
+    scroll(cx, -20. * row_h + f32::from(origin.y - b.center().y));
+    let from = l.at(cx, "feature:Sketch 18");
+    let to = l.at_y(cx, &format!("feature:{under}"), 4.);
+    l.drag(cx, from, to, false);
+    assert!(cx.update(|cx| cx.has_active_drag() && l.view.read(cx).ui.feature_drop.get().is_some()), "dragged over {under}");
+    scroll(cx, 0.);
+    assert!(["Origin", "Top", "Front", "Right"].iter().any(|n| l.bounds(cx, &format!("feature:{n}")).is_some_and(|b| b.contains(&to))), "the pointer over Default geometry");
+    l.release(cx, to);
+    wait_until(cx, window, |cx| !l.view.read(cx).ui_busy());
+    let order = l.order(cx);
+    let at = |name: &str| order.iter().position(|n| n == name);
+    assert_eq!(at("Sketch 18").map(|i| i + 1), at(&under), "just before {under}, its line: {order:?}");
+}
+
 /// Parts list › Properties… on two parts (live q2962): one modal for both, "2 selected", the differing fields empty
 /// ("Multiple values") and the common ones shown; a Description typed and saved goes to both and nothing else changes
 /// (each keeps its name, part number and Exclude from all BOMs); a row clicked shows that part alone, Ctrl+click brings

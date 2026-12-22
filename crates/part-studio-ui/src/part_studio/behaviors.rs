@@ -6,7 +6,7 @@
 //! feature-list reordering rules and the automatic Add/Remove choices of a
 //! new Extrude.
 
-use super::{PartStudioView, feature_icon, kind_matches};
+use super::{FeatureDrag, PartStudioView, feature_icon, kind_matches};
 use crate::scene_builder::{PickKind, PickTarget};
 use crate::theme::{p, with_alpha};
 use glam::DVec2;
@@ -746,6 +746,8 @@ pub struct UiState {
     /// A feature drag's drop slot: the hovered row and whether the cursor is
     /// in its lower half (lands after it; live F33).
     pub feature_drop: std::rc::Rc<std::cell::Cell<Option<(usize, bool)>>>,
+    /// The list's scroll offset at the drag's last move over a feature row.
+    pub feature_drop_scroll: f32,
     /// A feature drag's pointer x when it came onto its drop slot and now (live: every 19 px sideways steps the drop a
     /// folder level).
     pub feature_drop_x: std::rc::Rc<std::cell::Cell<Option<(f32, f32)>>>,
@@ -1248,6 +1250,7 @@ impl UiState {
             preview_tool_adds: false,
             preview_tone: false,
             feature_drop: Default::default(),
+            feature_drop_scroll: 0.0,
             feature_drop_x: Default::default(),
             rollback_held: Default::default(),
             folder_drop: Default::default(),
@@ -5366,6 +5369,18 @@ impl PartStudioView {
                 }
             });
         });
+    }
+
+    /// A row let go over Default geometry: nothing, unless the list scrolled there under the still pointer; then it drops
+    /// at its line, carried off with the list (live2 hm1222-listdrag2).
+    pub(super) fn drop_on_default_geometry(&mut self, d: &FeatureDrag, cx: &mut Context<Self>) {
+        let slot = self.ui.feature_drop.take();
+        let scrolled = (f32::from(self.ui.list_scroll.offset().y) - self.ui.feature_drop_scroll).abs() > 0.5;
+        let Some((row, after)) = slot.filter(|_| scrolled) else { return cx.notify() };
+        match d.folder {
+            Some(f) => self.drop_folder_at(f, row, after, cx),
+            None => self.drop_features(d.id, row, after, cx),
+        }
     }
 
     /// Drop of dragged features onto the row at `to`: moves every selected
