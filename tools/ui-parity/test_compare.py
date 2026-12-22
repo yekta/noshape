@@ -306,3 +306,8 @@ _view = lambda kind, **more: _one({"drawing": {"selection": [{"kind": kind, "own
 for theirs in ("EDGE", "VIEW"):
     assert run.compare(_view(theirs), _view("VIEW", light=True))[2] is None, theirs
 assert run.compare(_view("EDGE"), _view("VIEW"))[2] is not None
+# A placed hole table live's reader has no name for; a BOM table it names must be there.
+_table = lambda *names: _one({"drawing": {"selection": [{"kind": "TABLE", "owner": n} for n in names]}})
+assert run.compare(_table(), _table("Hole table"))[2] is None
+assert run.compare(_table(), _table("BOM table"))[2] is not None
+assert run.compare(_table("Hole table"), _table())[2] is not None

@@ -1772,6 +1772,17 @@ def light_frame_read(a, b):
     lb.sort(key=lambda x: (str(x.get("kind")), str(x.get("owner"))) if isinstance(x, dict) else ("", ""))
 
 
+def hole_table_unread(a, b):
+    """Live's reader names a selected BOM or revision table, never a hole table: with one placed it says nothing, while
+    its shots show the table's orange frame (live2 2026-12-22 19:13, drw-hole-table s5-s6)."""
+    la, lb = ((a or {}).get("drawing") or {}).get("selection"), ((b or {}).get("drawing") or {}).get("selection")
+    if not (isinstance(la, list) and isinstance(lb, list)):
+        return
+    hole = lambda x: isinstance(x, dict) and x.get("kind") == "TABLE" and x.get("owner") == "Hole table"
+    if not any(map(hole, la)):
+        lb[:] = [x for x in lb if not hole(x)]
+
+
 def view_frame_late(a, b, clicked):
     """A view clicked this step, or by an earlier one with no pointer move since (`clicked`): live draws its dark frame
     only after the click's read, by its next pointer move (live2 11-15: 0.25-0.4 s; drw-toolbar-tips-view-showhide: a
@@ -2964,6 +2975,7 @@ def compare(live, ours, whole_document=True):
         document_loading(a, b)
         hole_callout_export_text(a, b)
         light_frame_read(a, b)
+        hole_table_unread(a, b)
         view_frame_late(a, b, frame_late.get(name))
         section_cut_point_read(a, b)
         placed_alike(a, b)
