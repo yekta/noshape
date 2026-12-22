@@ -256,7 +256,8 @@ fn a_fillets_enter_lights_nothing_until_the_pointer_moves(cx: &mut TestAppContex
 }
 
 /// Live2 hm1219-sktools-fillet, both takes: with Sketch fillet on, a rectangle's corner approached from NE, SW and E
-/// lights at these px from it, not a step farther out.
+/// lights at these px from it, not a step farther out (live's 7.9 to 8.1; here half a pixel more, clear of the 8 px
+/// square's edge, where the corner's half pixel rounds either way).
 #[gpui::test]
 fn a_fillets_corner_lights_from_lives_reach(cx: &mut TestAppContext) {
     let Some(_gpu) = gpu_pointer() else { return };
@@ -272,7 +273,7 @@ fn a_fillets_corner_lights_from_lives_reach(cx: &mut TestAppContext) {
     let corner = ends.iter().copied().min_by(|p, q| p.distance(DVec2::new(500., 300.)).total_cmp(&q.distance(DVec2::new(500., 300.)))).unwrap();
     let pointer = Pointer::new(cx, window, &view);
     let mut wrong = Vec::new();
-    for (dx, dy, want) in [(7.9, -6.9, false), (6.9, -5.9, true), (-7.1, 8.1, false), (-6.1, 7.1, true), (8.0, 1.1, false), (7.0, 1.1, true)] {
+    for (dx, dy, want) in [(8.6, -6.9, false), (6.9, -5.9, true), (-7.1, 8.6, false), (-6.1, 7.1, true), (8.6, 1.1, false), (7.0, 1.1, true)] {
         pointer.move_to(cx, &view, corner + DVec2::new(60., -60.));
         pointer.move_to(cx, &view, corner + DVec2::new(dx, dy));
         let got = hovered(cx, &view);
