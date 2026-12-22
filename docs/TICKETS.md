@@ -6,24 +6,27 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 
 ## qa 12-22 08:0x: the 31 drawing takes that still don't match (green 44fd6cfae1, scored with 85500136fe), by cause; owner psui, one with live2
 
+qa 12-22 14:4x: the open ones replayed on green 02cc768d20: 8 more match, so **406 of 427 takes, 4310 of 4402 states**; 21 are left: 15 wait for live2's word on the reference (View properties, Hole table), 2 for a shot of live (MAX / MIN),
+1 for a retake (insert-view-top-1to1), 1 is the test (chooser-config-caret), 2 are ours (dimension-text-above-below s9, ordinate-reset-menu).
+
 | takes | cause | side | row |
 |---|---|---|---|
 | 10 drw-vprops-*-ok s2 | opening View properties: live's selection goes empty, ours keeps the view | ours, P2 | DRW-VPROPS-CLEARS-SELECTION |
 | 5 drw-hole-table, -flip-x, -flip-y, -properties (s3), -precision-bottom-to-top (s10) | the origin click in the Hole table tool selects an edge in ours; live selects nothing (its December takes too) | ours, P2 | DRW-HOLE-TABLE-ORIGIN-SELECTS (new) |
 | drw-dimension-tolerance-max, -min (s7) | the palette's fourth field, Value: live reads MAX / MIN, ours is empty | ours, P2 | DRW-DIMENSION-PALETTE (3) |
-| drw-dimension-text-above-below (s9) | Enter in Text above adds a line break in live ("REF\n"); ours drops it | ours, P2 | DRW-DIMENSION-PALETTE |
-| drw-dimension-tolerance-fit, -fit-tolerance-only, -fit-with-tolerance (s8) | live's text field gives the bare value for every tolerance type; our readout adds the fit ("1.575 H7") for Fit only | the test, P3 | DRW-FIT-TEXT-READOUT (new) |
-| drw-revision-table-bottom-to-top-ok, -hide-callouts-ok (s1) | the scenarios lack `"config_files": {"release_settings.json": {"managed_workflows": true}}`; the three that have it match | the test, P3 | DRW-REVISION-TABLE-TOOL |
-| drw-insert-view-isometric (s8) | after an isometric view is placed live ends the tool; ours goes on to Projected view with an edge selected | ours, P2 | DRW-ISOMETRIC-STARTS-PROJECTED (new) |
-| drw-section-exclude-from-cut (s13) | a click in the section at px (726, 328): live excludes Part 2, ours Part 1; the click at (641, 390) then adds Part 1 in live and takes it out again in ours | probably ours, P2 | DRW-SECTION-EXCLUDE-PICK (new) |
-| drw-export-formats (s8) | Format is clicked while the Version list is open: live ends on PDF, ours only shuts the list. Check whether live's recorder clicked twice | not settled, P3 | DRW-EXPORT-OPEN-LIST-CLICK (new) |
+| drw-dimension-text-above-below (s9) | the line break is fixed (a4ed3bba30); on green 02cc768d20 still 11 of 16 states: at s9 live keeps the dimension selected, ours has nothing selected | ours, P2 | DRW-DIMENSION-PALETTE |
+| drw-dimension-tolerance-fit, -fit-tolerance-only, -fit-with-tolerance (s8) | live's text field gives the bare value for every tolerance type; our readout adds the fit ("1.575 H7") for Fit only. 3 of 3 match on green 02cc768d20 | done | DRW-FIT-TEXT-READOUT |
+| drw-revision-table-bottom-to-top-ok, -hide-callouts-ok (s1) | the scenarios lack `"config_files": {"release_settings.json": {"managed_workflows": true}}`; the three that have it match. Both match on green 02cc768d20 (13 of 13) | done | DRW-REVISION-TABLE-TOOL |
+| drw-insert-view-isometric (s8) | after an isometric view is placed live ends the tool; ours goes on to Projected view with an edge selected. Fixed (a4ed3bba30): 12 of 12 on green 02cc768d20 | done | DRW-ISOMETRIC-STARTS-PROJECTED |
+| drw-section-exclude-from-cut (s13) | a click in the section at px (726, 328): live excludes Part 2, ours Part 1; the click at (641, 390) then adds Part 1 in live and takes it out again in ours. Fixed (d7aa2bd309): 23 of 23 on green 02cc768d20 | done | DRW-SECTION-EXCLUDE-PICK |
+| drw-export-formats (s8) | Format is clicked while the Version list is open: live ends on PDF, ours only shuts the list. Check whether live's recorder clicked twice. 11 of 11 on green 02cc768d20 | done | DRW-EXPORT-OPEN-LIST-CLICK |
 | drw-chooser-sort | fixed (129937dcf8): 21 of 21 states match on green 3fa713d494 (qa 12-22 13:08) | done | DRW-CHOOSER-SORT-ESCAPE |
 | drw-chooser-config-caret | 7 of 23 states on green 3fa713d494: s5 hovers "audit 1990", a studio only live2's document has | the test | DRW-CHOOSER-READ-AS-PANEL |
-| drw-ordinate-reset-menu | 7 of 12 states on green 3fa713d494 (s7); psui's fix c7dcf45f96 is newer, qa rescores it on a green that has it | ours | DRW-ORDINATE-MENU-ON-VIEW |
+| drw-ordinate-reset-menu | 7 of 12 states on green 02cc768d20, which has c7dcf45f96: s7's fourth row is "Reset ordinate" in live, "Unbreak dimension" in ours. psui's 3aaccfa65c (on main 14:33) adds that row: qa rescores it on the next green | ours | DRW-ORDINATE-MENU-ON-VIEW |
 | drw-sheet-ref-change-config | fixed (099f1d0fea): 6 of 6 states match on green 3fa713d494 (qa 12-22 13:08) | done | DRW-CONFIG-REFERENCE-TOOLTIP-NEWLINE |
 | drw-insert-view-top-1to1 | retake asked | the reference, most likely | DRW-INSERTED-VIEW-SELECTION-KIND (live2) |
 
-- [ ] P2 **DRW-HOLE-TABLE-ORIGIN-SELECTS (psui)**, [ ] P2 **DRW-ISOMETRIC-STARTS-PROJECTED (psui)**, [x] (matches, psui 12-22 11:3x: 23/23) P2 **DRW-SECTION-EXCLUDE-PICK (psui)**, [x] (matches, psui 12-22 11:3x: 3 takes 10/10) P3 **DRW-FIT-TEXT-READOUT (psui)**,
+- [ ] P2 **DRW-HOLE-TABLE-ORIGIN-SELECTS (psui)**, [x] (matches, qa 12-22 14:4x: 12/12) P2 **DRW-ISOMETRIC-STARTS-PROJECTED (psui)**, [x] (matches, psui 12-22 11:3x: 23/23) P2 **DRW-SECTION-EXCLUDE-PICK (psui)**, [x] (matches, psui 12-22 11:3x: 3 takes 10/10) P3 **DRW-FIT-TEXT-READOUT (psui)**,
   [x] (matches, psui 12-22 11:3x: 11/11) P3 **DRW-EXPORT-OPEN-LIST-CLICK (psui)**: as in the table. Each closes when its takes match.
   psui 12-22 08:26: (1) DRW-VPROPS-CLEARS-SELECTION as written is wrong: in 21 of live's 31 recorded openings of View properties the view stays selected (12-03 and 12-07 too); in these ten the
   right-click was at (940, 638), so the menu's row lay over empty sheet. Likely the click also reaches the sheet; asked of live2 (DRW-MENU-ROW-OVER-SHEET), not coded. (2) DRW-HOLE-TABLE-ORIGIN-SELECTS: live's December
