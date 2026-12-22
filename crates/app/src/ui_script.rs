@@ -1358,6 +1358,9 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                             let plan = drag_plan(&step);
                             let _ = cx.update(|window, cx| window.dispatch_event(PlatformInput::MouseDown(MouseDownEvent { button: plan.button, position: a, modifiers: mods, click_count: 1, first_mouse: false }), cx));
                             pointer = Some(b);
+                            if plan.press_ms > 0 {
+                                sleep(cx, plan.press_ms).await;
+                            }
                             for &(d, wait) in path.iter().flatten() {
                                 let _ = cx.update(|window, cx| window.dispatch_event(PlatformInput::MouseMove(MouseMoveEvent { position: a + d, pressed_button: Some(plan.button), modifiers: mods }), cx));
                                 sleep(cx, wait).await;
@@ -1368,6 +1371,9 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                                 if k < plan.moves || plan.settle {
                                     sleep(cx, plan.interval_ms).await;
                                 }
+                            }
+                            if plan.end_ms > 0 {
+                                sleep(cx, plan.end_ms).await;
                             }
                             if plan.hold {
                                 held = Some((plan.button, b, a));
@@ -2170,12 +2176,16 @@ fn path_moves(to: &Value) -> Option<Vec<(Point<Pixels>, u64)>> {
 
 /// How a document "drag" step moves: its button (`"button"`: "left", "right" or "middle"), `"moves"` (15) and
 /// `"interval_ms"` (30) between them. A left drag waits the interval after its last move too (live's runner); a right or
-/// middle one lets go at once, a flick (qa FEEL-NAV-INERTIA). `"hold": true` keeps the button down for the shot; a
+/// middle one lets go at once, a flick (qa FEEL-NAV-INERTIA). A left press rests 200 ms before the first move, as live's
+/// runner's (hm1218-snapprio-k3 s529: three moves in 30 ms fell in the press's first 50 ms, a click), and `"end_ms"`
+/// after the last. `"hold": true` keeps the button down for the shot; a
 /// "release" step lets it go.
 struct DragPlan {
     button: MouseButton,
     moves: usize,
     interval_ms: u64,
+    press_ms: u64,
+    end_ms: u64,
     settle: bool,
     hold: bool,
 }
@@ -2194,7 +2204,8 @@ fn drag_plan(step: &Value) -> DragPlan {
         Some("middle") => MouseButton::Middle,
         _ => MouseButton::Left,
     };
-    DragPlan { button, moves: step["moves"].as_u64().map_or(15, |n| n.clamp(1, 1000) as usize), interval_ms: step["interval_ms"].as_u64().unwrap_or(30), settle: button == MouseButton::Left, hold: step["hold"].as_bool().unwrap_or(false) }
+    let left = button == MouseButton::Left;
+    DragPlan { button, moves: step["moves"].as_u64().map_or(15, |n| n.clamp(1, 1000) as usize), interval_ms: step["interval_ms"].as_u64().unwrap_or(30), press_ms: if left { 200 } else { 0 }, end_ms: if left { step["end_ms"].as_u64().unwrap_or(0).min(2000) } else { 0 }, settle: left, hold: step["hold"].as_bool().unwrap_or(false) }
 }
 
 #[cfg(test)]
@@ -2278,8 +2289,12 @@ mod tests {
         use gpui_kit::MouseButton;
         let plain = super::drag_plan(&json!({ "do": "drag" }));
         assert_eq!((plain.button, plain.moves, plain.interval_ms, plain.settle), (MouseButton::Left, 15, 30, true));
+        assert_eq!((plain.press_ms, plain.end_ms), (200, 0));
+        let quick = super::drag_plan(&json!({ "do": "drag", "moves": 3, "interval_ms": 10, "end_ms": 30 }));
+        assert_eq!((quick.press_ms, quick.end_ms), (200, 30));
         let flick = super::drag_plan(&json!({ "do": "drag", "button": "right", "moves": 6, "interval_ms": 8 }));
         assert_eq!((flick.button, flick.moves, flick.interval_ms, flick.settle), (MouseButton::Right, 6, 8, false));
+        assert_eq!(flick.press_ms, 0);
         let pan = super::drag_plan(&json!({ "do": "drag", "button": "middle", "moves": 0 }));
         assert_eq!((pan.button, pan.moves), (MouseButton::Middle, 1));
         assert!(!pan.hold && super::drag_plan(&json!({ "do": "drag", "hold": true })).hold, "held only when asked");
