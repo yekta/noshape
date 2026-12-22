@@ -14270,6 +14270,22 @@ pub fn already_coincident(sk: &Sketch, c: ConstraintTool, ids: &[EntityId]) -> b
     }
 }
 
+/// The same relation of two entities, picked in the other order.
+fn picked_the_other_way(k: &ConstraintKind) -> Option<ConstraintKind> {
+    Some(match *k {
+        ConstraintKind::Coincident { a, b } => ConstraintKind::Coincident { a: b, b: a },
+        ConstraintKind::Concentric { a, b } => ConstraintKind::Concentric { a: b, b: a },
+        ConstraintKind::Parallel { a, b } => ConstraintKind::Parallel { a: b, b: a },
+        ConstraintKind::Perpendicular { a, b } => ConstraintKind::Perpendicular { a: b, b: a },
+        ConstraintKind::Tangent { a, b } => ConstraintKind::Tangent { a: b, b: a },
+        ConstraintKind::Equal { a, b } => ConstraintKind::Equal { a: b, b: a },
+        ConstraintKind::Collinear { a, b } => ConstraintKind::Collinear { a: b, b: a },
+        ConstraintKind::Horizontal { a, b: Some(b) } => ConstraintKind::Horizontal { a: b, b: Some(a) },
+        ConstraintKind::Vertical { a, b: Some(b) } => ConstraintKind::Vertical { a: b, b: Some(a) },
+        _ => return None,
+    })
+}
+
 /// Apply constraint `c` to a selection: n-ary constraints chain the first
 /// entity with each other one, one-entity constraints apply to each entity.
 /// Returns the number of constraints applied: added, or there already (not added again).
@@ -14312,9 +14328,11 @@ pub fn apply_constraint(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) ->
     let mut n = 0;
     let mut last_err = None;
     // One the sketch already has isn't added again, but counts as applied (live, ui-parity sketch-horizontal-key: H on
-    // a horizontal line adds nothing and clears the selection).
+    // a horizontal line adds nothing and clears the selection), whichever way round it was picked (live2
+    // hm1222-sd385-glyph-parallel s40: Parallel on two lines PARALLEL since the second was drawn).
     for k in kinds {
-        if sk.constraints().any(|c| c.kind == k) {
+        let turned = picked_the_other_way(&k);
+        if sk.constraints().any(|c| c.kind == k || turned.as_ref() == Some(&c.kind)) {
             n += 1;
             continue;
         }
@@ -20228,6 +20246,19 @@ mod tests {
             assert!(p.distance(mm(5.0, 5.0)) < 1e-9 && q.distance(mm(20.0, 8.0)) < 1e-9, "reversed {reversed}: A stays: {p} {q}");
             assert!((e - s).normalize().dot((q - p).normalize()).abs() < 1e-9, "perpendicular");
             assert!(e.distance(mm(23.41, 20.05)) < 2e-4, "reversed {reversed}: B's top end turned to {e}, live (23.41, 20.05)");
+        }
+    }
+
+    /// Live2 hm1222-sd385-glyph-parallel s40: Parallel on two lines that are PARALLEL already, picked either way round,
+    /// adds nothing.
+    #[test]
+    fn a_constraint_two_lines_have_isnt_added_again_picked_the_other_way() {
+        let mut sk = Sketch::new();
+        let a = sk.add_line(v(0.0, 0.0), v(0.02, 0.004));
+        let b = sk.add_line(v(0.0, 0.01), v(0.02, 0.014));
+        for ids in [[a, b], [b, a], [a, b]] {
+            assert_eq!(apply_constraint(&mut sk, ConstraintTool::Parallel, &ids), Ok(1));
+            assert_eq!(sk.constraints().count(), 1);
         }
     }
 
