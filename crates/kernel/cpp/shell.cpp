@@ -13128,6 +13128,41 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
               double sign, Built& out)
 {
   const bool dbg = std::getenv("NOSHAPE_SHELL_DEBUG") != nullptr;
+  if (dbg) // UF3-TEMP
+  {
+    int n = 0;
+    for (TopExp_Explorer x(solid, TopAbs_FACE); x.More(); x.Next(), ++n)
+    {
+      const TopoDS_Face& f = TopoDS::Face(x.Current());
+      double u0, u1, v0, v1;
+      BRepTools::UVBounds(f, u0, u1, v0, v1);
+      occ::handle<Geom_Surface> g = BRep_Tool::Surface(f);
+      BRepTopAdaptor_FClass2d cls(f, 1e-9);
+      const double d = (f.Orientation() == TopAbs_REVERSED ? -1.0 : 1.0) * sign * t;
+      double lo = 1e9, hi = -1e9; int past = 0, in = 0; double fu0 = 1e9, fu1 = -1e9, fv0 = 1e9, fv1 = -1e9;
+      const int m = 80;
+      for (int a = 0; a <= m; ++a)
+        for (int b = 0; b <= m; ++b)
+        {
+          const double u = u0 + (u1 - u0) * a / m, v = v0 + (v1 - v0) * b / m;
+          if (cls.Perform(gp_Pnt2d(u, v)) == TopAbs_OUT)
+            continue;
+          ++in;
+          GeomLProp_SLProps lp(g, u, v, 2, 1e-12);
+          if (!lp.IsNormalDefined() || !lp.IsCurvatureDefined())
+            continue;
+          const double kd = std::max(lp.MaxCurvature() * d, lp.MinCurvature() * d);
+          lo = std::min(lo, kd), hi = std::max(hi, kd);
+          if (kd >= 1)
+            ++past, fu0 = std::min(fu0, u), fu1 = std::max(fu1, u), fv0 = std::min(fv0, v), fv1 = std::max(fv1, v);
+        }
+      int ne = 0;
+      for (TopExp_Explorer y(f, TopAbs_EDGE); y.More(); y.Next()) ++ne;
+      const gp_Pnt c = g->Value(0.5 * (u0 + u1), 0.5 * (v0 + v1));
+      std::fprintf(stderr, "FOLD %d type %d removed %d edges %d kd %.3f..%.3f past %d/%d uv [%.4g %.4g]x[%.4g %.4g] fold [%.4g %.4g]x[%.4g %.4g] mid %.3f %.3f %.3f\n", n, (int)BRepAdaptor_Surface(f).GetType(),
+                   (int)std::any_of(removed.begin(), removed.end(), [&](const TopoDS_Shape& r) { return r.IsSame(f); }), ne, lo, hi, past, in, u0, u1, v0, v1, fu0, fu1, fv0, fv1, c.X() * 1e3, c.Y() * 1e3, c.Z() * 1e3);
+    }
+  }
   auto       t_last = std::chrono::steady_clock::now();
   auto       lap = [&](const char* what) {
     if (!dbg)

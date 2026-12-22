@@ -5403,3 +5403,31 @@ fn edges_run_as_lives_do() {
     let revolved = against.iter().filter(|(tag, _)| *tag == "d").count();
     assert!(slot <= 4 && revolved <= 2 && against.len() == slot + revolved, "{against:?}");
 }
+
+/// Probe: live2 USER-FLOW-3's Shell 1, the lower half of the split without its split face, after Fillet 1 (live builds
+/// 2.5 mm and refuses 1.5). NOSHAPE_UF3_T is the thickness in mm, NOSHAPE_UF3_DUMP a file for the part it shells.
+#[test]
+#[ignore = "T2: probe"]
+fn user_flow_3_shell_probe() {
+    let mut t = user_flow_3_split();
+    let lower = |r: &RegenResult| r.context.bodies.iter().find(|b| { let bb = b.shape.bounding_box(true).unwrap(); (bb.max.z - 18e-3).abs() < 1e-6 && bb.max.x > 60e-3 }).expect("the lower half").clone();
+    let top = |r: &RegenResult| {
+        let b = lower(r);
+        let at = b.shape.faces().iter().position(|f| (f.centroid().unwrap().z - 18e-3).abs() < 1e-9).unwrap();
+        vec![Reference::Face((*b.faces[at]).clone())]
+    };
+    let split = top(&t.regen());
+    t.add("fillet", &[("entities", q(split)), ("radius", e("2 mm")), ("isAsymmetric", ParamValue::Bool(true)), ("otherRadius", e("1 mm"))]);
+    let r = t.regen();
+    if let Ok(file) = std::env::var("NOSHAPE_UF3_DUMP") {
+        std::fs::write(file, lower(&r).shape.to_brep_bytes().unwrap()).unwrap();
+    }
+    let thickness = std::env::var("NOSHAPE_UF3_T").unwrap_or_else(|_| "2.5".into());
+    let shell = t.shell(top(&r), &format!("{thickness} mm"));
+    let start = std::time::Instant::now();
+    let r = t.regen();
+    let at = r.display.features.iter().find(|f| f.id == shell).unwrap();
+    println!("shell {thickness}: {:?} {:?} in {:.2} s", at.status, at.message, start.elapsed().as_secs_f64());
+    let b = lower(&r);
+    println!("  {:.4} mm³ {} faces valid {}", noshape_kernel::volume_properties(&b.shape).unwrap().mass / MM3, b.shape.count(noshape_kernel::ShapeType::Face), b.shape.is_valid());
+}
