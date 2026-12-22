@@ -53,6 +53,15 @@ docs/DECISIONS.md (read first; it wins over anything here).
   9. ui-parity driver: "Edit" is "Edit…", not "Edit sketch appearance…" (uf4 s515 on was compared in the wrong dialog).
 - TESTS all green on the Mac: scene 579 + 10, Part Studio UI 1348 + the list module re-run 32, assembly 295, drawing 234, app-core 130.
 - RUNNING: vibe2 slot queue, rp10.sh (build of the same tree + trim, extend3, uf4 with shots -> ~/tmp/psui/rp10, rp10.wait).
+- UPDATE 2026-12-22 00:55 UTC, waiting on runs:
+  - rp10: next in vibe2's slot after qa's compat run (local copy goes to /root/psui-scratch/rp10). Read it with `RP=rp10 python3 look3.py 1 336`
+    (badge, fill, related line per step, ours vs live; it flags rp9's old look, so it works), then `uf4cmp.py` and `extpx.py`.
+  - USER-FLOW-3: /root/psui-scratch/uf3arm.sh waits for a green holding 444e0309eb, stages it on vibe2 and queues uf3g.sh (t1 + t2, shots
+    -> ~/tmp/psui/uf3g). The scenario opens no "Edit" menu, so it doesn't need 4039eab1.
+  - uf4 live shots: 73 from s336 on are left over from earlier takes; uf4look.py now skips any older than s01's. s1-s335 are fine.
+  - uf4 s173-s335 on rp9: nothing new. s336-s514 can't be read on rp9 (built before skasm's s162 fix, our "single chain" notice covers the
+    toolbar; the notice itself is right, live keeps it until x or the sketch closes). Claimed in the relay; read again on rp10.
+  - Assembly rows: settled at 24 px (mass-override-1119's 26 px box is the Mass panel's selection box). Drawing rows: live2's shot asked.
 - NEXT, in this order (lead 2026-12-22, written 2026-12-22 00:47 UTC):
   a. 4039eab1 (psui-uf3) is in the land queue, being checked on top of bool's: `git log origin/main`; if it fails, fix forward there.
   b. rp10 (vibe2, next in the slot queue after qa's release check: DON'T cancel or requeue it). When rp10.wait says RP-DONE, read
