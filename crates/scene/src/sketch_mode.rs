@@ -481,7 +481,8 @@ const HANDLE_TIP_LEVEL_PX: f64 = 6.75;
 /// ta1218-vert f20: 17.9 px keeps, f21: 20.9 px drops)...
 const TANGENT_START_NEAR_PX: f64 = 19.5;
 /// A move this far off the Tangent arc's first run from its start ends the run (ta1218-vert, arcs-sk s78: the walk
-/// toward the end turns 78-89 degrees; the recorder's whole-pixel steps stray a few).
+/// toward the end turns 78-89 degrees, sk35-tangent-arc-drag-line-start s18 30; the recorder's whole-pixel steps stray a
+/// few).
 const TANGENT_RUN_TURN_DEG: f64 = 30.0;
 /// ...or its arc sweeps within these degrees (f22: 86.3 drops, f24: 88.6 keeps; f26: 100.4 keeps, f: 102.7 drops).
 const TANGENT_START_SWEEP_DEG: (f64, f64) = (87.5, 101.5);
@@ -24098,6 +24099,33 @@ mod tests {
             click(&mut ed, &mut d, mm(30.0, 20.0));
             let kinds: Vec<&str> = d.sketch.constraints().map(|c| c.kind.name()).collect();
             assert_eq!(kinds.contains(&"Vertical"), keeps, "walked to {first:?}: {kinds:?}");
+        }
+        // Hovers round the arc, the second 30 degrees off the first (live sk35-tangent-arc-drag-line-start, its pixels).
+        {
+            let (mut ed, mut d) = editor(Tool::Line);
+            let px = |x: f64, y: f64| v((x - 1083.0) * PX, (519.5 - y) * PX);
+            let go = |ed: &mut SketchEditor, d: &mut SketchData, a: (f64, f64), b: (f64, f64)| {
+                let n = ((b.0 - a.0).hypot(b.1 - a.1) / 10.0).ceil().max(3.0);
+                for k in 1..=n as u32 {
+                    let f = f64::from(k) / n;
+                    ed.pointer_move(d, px(a.0 + (b.0 - a.0) * f, a.1 + (b.1 - a.1) * f), false, false);
+                }
+            };
+            click(&mut ed, &mut d, px(1101.0, 501.0));
+            go(&mut ed, &mut d, (1101.0, 501.0), (1191.0, 501.0));
+            click(&mut ed, &mut d, px(1191.0, 501.0));
+            ed.set_tool(Tool::Select);
+            ed.set_tool(Tool::TangentArc);
+            go(&mut ed, &mut d, (1250.0, 200.0), (1181.0, 501.0));
+            go(&mut ed, &mut d, (1181.0, 501.0), (1191.0, 501.0));
+            click(&mut ed, &mut d, px(1191.0, 501.0));
+            let hovers = [(1191., 501.), (1206., 497.), (1220., 483.), (1224., 461.), (1213., 439.), (1191., 428.), (1191., 428.)];
+            for h in hovers.windows(2) {
+                go(&mut ed, &mut d, h[0], h[1]);
+            }
+            click(&mut ed, &mut d, px(1191.0, 428.0));
+            let kinds: Vec<&str> = d.sketch.constraints().map(|c| c.kind.name()).collect();
+            assert!(kinds.contains(&"Vertical"), "round the arc: {kinds:?}");
         }
         // Straight to the end, in one move or walked, it drops (hm1218-vperp A1, A2).
         for walked in [false, true] {
