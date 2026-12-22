@@ -1597,6 +1597,19 @@ const XF_ROTATE_BOX_DEG: f64 = 18.0;
 /// 14 px kept).
 const XF_ARROW_MIN_DRAG_PX: f64 = 10.0;
 const XF_SCALE_BOX_AFTER: (f64, f64) = (138.5, 46.0);
+/// `e` is a side of the polygon `q` or the circle its first side touches or ends on.
+fn polygon_holds(sk: &Sketch, q: &noshape_model::sketch_feature::SketchPattern, e: EntityId) -> bool {
+    let centre = DVec2::from_array(q.center);
+    let own_circle = || match sk.curve(e) {
+        Some(Curve2::Circle { center, .. }) => (center - centre).length() < 1e-9 && sk.constraints().any(|c| {
+            let seed = |x: EntityId| q.seeds.contains(&x.0) || q.seeds.iter().any(|s| sk.entity(EntityId(*s)).is_some_and(|l| l.point_refs().contains(&x)));
+            matches!(c.kind, ConstraintKind::Tangent { a, b, .. } | ConstraintKind::Coincident { a, b } if (a == e && seed(b)) || (b == e && seed(a)))
+        }),
+        _ => false,
+    };
+    q.seeds.contains(&e.0) || q.instances.iter().flatten().any(|i| *i == e.0) || own_circle()
+}
+
 /// A drawing preview's dash-dot guide (the text box, the polygon's and the centre point arc's circles, that arc's radius): 30 px on,
 /// 6 off, 4 on, 6 off, #449CCD (live dashdot-guides-1124).
 const DASH_DOT_PERIOD_PX: f64 = 46.0;
@@ -4921,6 +4934,18 @@ impl SketchEditor {
                     // jumped there).
                     if self.offset_pending.is_none() {
                         return EditOutcome::none();
+                    }
+                    // (A polygon's circle or side alone isn't placed by it: the circle is unpicked, a side stays picked;
+                    // Enter makes it. Live2 ev1214-probe-offset-pick-hexagon, -probe-sketch-offset-how s46 and s79,
+                    // ev1215-probe-offset-click-space-c.)
+                    if let Some(&[one]) = self.offset_pending.as_deref()
+                        && let Some(polygon) = data.patterns.iter().find(|q| q.polygon && polygon_holds(&data.sketch, q, one))
+                    {
+                        if !polygon.seeds.contains(&one.0) {
+                            self.offset_pending = None;
+                            self.selection.clear();
+                        }
+                        return EditOutcome::redraw();
                     }
                     // (Placed by a click the tool ends: live's tool is none after it.)
                     let out = self.commit_offset(data);
@@ -23433,6 +23458,30 @@ mod tests {
         d.sketch.add_point(mm(-19.8263, -19.964));
         click(&mut ed, &mut d, mm(-20.0, -20.0));
         assert_eq!(ed.offset_pending, Some(vec![circle]));
+    }
+
+    /// Live2 ev1214-probe-sketch-offset-how s41-s79, ev1215-probe-offset-click-space-c (t1 = t2): a hexagon's circle
+    /// picked for an offset is dropped by a click in space, its side stays picked, nothing made; Enter makes it.
+    #[test]
+    fn a_click_in_space_places_no_offset_of_a_polygon() {
+        let (mut ed, mut d) = editor(Tool::Polygon);
+        click(&mut ed, &mut d, v(-0.03, -0.02));
+        click(&mut ed, &mut d, v(-0.02, -0.02));
+        assert!(ed.finish_polygon(&mut d).changed);
+        let side = EntityId(d.patterns[0].seeds[0]);
+        let circle = d.sketch.entities().find(|e| e.kind() == EntityKind::Circle).unwrap().id;
+        let made = d.sketch.entities().count();
+        for (picked, kept) in [(circle, None), (side, Some(vec![side]))] {
+            let (mut ed, _) = editor(Tool::Select);
+            ed.selection = vec![picked];
+            ed.set_tool(Tool::Offset);
+            ed.start_offset(&d.sketch, vec![picked]);
+            click(&mut ed, &mut d, v(0.03, 0.03));
+            assert_eq!((ed.offset_pending.clone(), ed.tool, d.sketch.entities().count()), (kept, Tool::Offset, made));
+            ed.start_offset(&d.sketch, vec![picked]);
+            let mut offset = d.clone();
+            assert!(ed.commit_offset(&mut offset).changed && offset.sketch.entities().count() > made);
+        }
     }
 
     #[test]
