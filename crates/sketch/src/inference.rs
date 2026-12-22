@@ -780,7 +780,17 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
             // A woken line (snapped onto in this tool session; not one joined at the anchor): parallel and
             // perpendicular through the start (live/feel/sketch-snaps.json "wakeSummary": a sketch line → PARALLEL +
             // PERPENDICULAR through the start; not offered until it is woken).
-            for &w in &ctx.woken {
+            // (An arc is woken from its missing span too, the pointer in reach of its full circle there: live
+            // ev1214-probe-below-profile-hover s46, ev1215-probe-below-profile-end-*: 0.6 to 5.9 px off it, 10 of 10.)
+            let on_missing_span = |e: EntityId| match sk.curve(e) {
+                Some(c @ Curve2::Arc { center, radius, .. }) => {
+                    let rim = center + (cursor - center).normalize_or_zero() * radius;
+                    seen(rim - cursor) <= r && c.closest(rim).2 > r
+                }
+                _ => false,
+            };
+            let missing = sk.entities().map(|e| e.id).filter(|e| !ctx.woken.contains(e) && on_missing_span(*e));
+            for w in ctx.woken.iter().copied().chain(missing) {
                 if excluded(sk, ctx, w) {
                     continue;
                 }

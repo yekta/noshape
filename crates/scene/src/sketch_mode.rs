@@ -2875,6 +2875,8 @@ impl SketchEditor {
         // or a quadrant (not an end or a centre) and ranks with the points (live sk31-busy-mid-end-tan: L1 crossing the
         // vertical through L3's end over L1's midpoint; sk31-busy-acquire-hv: it sticks over the edge's ±1 mm).
         let aligned = |i: &Inference| i.constraints.iter().any(|c| matches!(c, AutoConstraint::HorizontalWith(_) | AutoConstraint::VerticalWith(_)));
+        let tangent_line = |i: &Inference| i.constraints.iter().any(|c| matches!(c, AutoConstraint::TangentTo(e) if !i.constraints.contains(&AutoConstraint::OnCurve(*e))));
+        let perpendicular = |i: &Inference| i.constraints.iter().any(|c| matches!(c, AutoConstraint::PerpendicularTo(_)));
         let on_mid = best.as_ref().is_some_and(|b| matches!(b.kind, InferenceKind::Midpoint | InferenceKind::Quadrant));
         if best.as_ref().is_some_and(|b| !point_like(b) || on_mid) {
             let zones: Vec<&Inference> = all.iter().filter(|i| is_line_zone(i)).collect();
@@ -2969,8 +2971,6 @@ impl SketchEditor {
             let outranked = crossings.iter().any(aligned);
             // (A line tangent to a curve ranks over one perpendicular to a line, nearer or not: live2 s47, 0.11 mm
             // nearer.)
-            let tangent_line = |i: &Inference| i.constraints.iter().any(|c| matches!(c, AutoConstraint::TangentTo(e) if !i.constraints.contains(&AutoConstraint::OnCurve(*e))));
-            let perpendicular = |i: &Inference| i.constraints.iter().any(|c| matches!(c, AutoConstraint::PerpendicularTo(_)));
             let below_tangent = crossings.iter().any(tangent_line);
             // (Two points' level and vertical within half a snap reach of the pointer rank over one's on a curve, nearer
             // or not: live2 hm1221-ptcircref2 180° and 270°, 2.3 and 2.1 px off and off the circle; at 5.1 px, 170° and
@@ -2994,11 +2994,13 @@ impl SketchEditor {
         }
         // Live's getInference: the target snapped to last stays while anything under the pointer is on it (WT@9146346
         // lastInferenceTarget), among snaps of its rank: a point or a line's end coming into reach still takes over from
-        // the line (live 11-18 sticky-snap, real pointer).
+        // the line (live 11-18 sticky-snap, real pointer), and a line tangent to a curve from one perpendicular to a line
+        // (live ev1214-probe-below-profile-hover s46).
         let held_target = self.snap_target.get().filter(|_| !self.exact_inference);
         if let Some(t) = held_target
             && let Some(b) = best.as_ref().filter(|b| !b.targets().any(|x| x == t))
             && let Some(on) = all.iter().find(|i| i.priority <= b.priority && i.targets().any(|x| x == t))
+            && !(tangent_line(b) && perpendicular(on) && !tangent_line(on))
         {
             best = Some(on.clone());
         }
@@ -25486,6 +25488,52 @@ mod tests {
         d.sketch.add_constraint(ConstraintKind::Distance { a, b, value: 0.008, mode: DistanceMode::Center }).unwrap();
         assert!(d.sketch.solve().is_solved());
         assert!(((d.sketch.point(h0).unwrap() - d.sketch.point(start).unwrap()).length() - 0.008).abs() < 1e-9);
+    }
+
+    /// Live ev1214-probe-below-profile-hover s39-s46, ev1215-probe-below-profile-end-2px-left / -2px-right / -4px-right (10
+    /// takes): a line from below a slot's end arc, its end over the arc's missing span, is TANGENT to the arc and level
+    /// with the slanted line's middle, whichever of the four spots is clicked.
+    #[test]
+    fn a_line_ending_over_an_arcs_missing_span_is_tangent_to_it() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        for x in [1153.5, 1155.5, 1157.5, 1159.5] {
+            let (mut ed, mut d) = editor(Tool::Line);
+            let w = 0.275365e-3;
+            ed.world_per_px = w;
+            let at = |x: f64, y: f64| v((x - 1082.5) * w, (519.0 - y) * w);
+            ed.screen_map = Some((at(0.0, 0.0), v(w, 0.0), v(0.0, -w)));
+            let base = d.sketch.add_line(mm(0.0, 0.0), mm(30.0148, 0.0));
+            let arc = d.sketch.add_arc(mm(30.0148, 10.1197), mm(30.0148, 0.0), mm(30.0148, 20.2393));
+            d.sketch.add_line(mm(30.0148, 20.2393), mm(0.0, 20.2393));
+            d.sketch.add_line(mm(0.0, 20.2393), mm(0.0, 0.0));
+            d.sketch.add_circle(mm(15.1451, 10.0508), 4.7502e-3);
+            let below = d.sketch.add_line(mm(0.0, -7.8479), mm(30.0148, -7.8479));
+            for l in [base, below] {
+                d.sketch.add_constraint(ConstraintKind::Horizontal { a: l, b: None }).expect("level");
+            }
+            click(&mut ed, &mut d, at(1228.5, 511.5));
+            click(&mut ed, &mut d, at(1282.5, 496.5));
+            ed.cancel();
+            ed.cancel();
+            ed.set_tool(Tool::Line);
+            // (The way back passes the slanted line's middle.)
+            ed.pointer_move(&mut d, at(1256.5, 507.5), false, false);
+            // (Live's pixels, walked in four moves.)
+            let (from, to) = (at(1155.5, 536.5), at(x, 500.5));
+            click(&mut ed, &mut d, from);
+            for k in 1..4 {
+                ed.pointer_move(&mut d, from.lerp(to, f64::from(k) / 4.0), false, false);
+            }
+            click(&mut ed, &mut d, to);
+            let line = d.sketch.entities().filter(|e| e.kind() == EntityKind::Line).map(|e| e.id).max().expect("line");
+            let (s, e) = d.sketch.endpoints(line).expect("ends");
+            let end = d.sketch.point(e).unwrap();
+            let kinds: Vec<_> = d.sketch.constraints().map(|c| format!("{:?}", c.kind)).collect();
+            let has = |k: &str| kinds.iter().any(|c| c.starts_with(k));
+            assert!(d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Tangent { a, b } if [a, b] == [line, arc] || [b, a] == [line, arc])), "x {x}: {kinds:?}");
+            assert!(!has("Perpendicular") && has("Horizontal"), "x {x}, base {base:?}: {kinds:?}");
+            assert!((end - mm(19.9917, 3.0979)).length() < 0.15e-3, "x {x}: from {:?} to {end:?}", d.sketch.point(s));
+        }
     }
 
     /// Live2 hm1219-splhandle s125-s139, t1 = t2: the spline selected, its end handle dragged, an empty click keeps the
