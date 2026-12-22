@@ -18,21 +18,19 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   Live (t1=t2): Trim cuts the cross line to (20,0)-(20,20); drags of the cross line (MIDPOINT on (20,0)) and corner (10,20) move nothing;
   arcs Revolve: region click (15,10) preselects JGC but selects NOTHING (ch []), Revolve 1 error (cause unknown; qa treats a mismatch as open question).
   q toggles the selection and the Line tool's construction state (psui told via lead).
-- NOW 12-22 00:48. Closed: HOOKPICK (hookpick.json: greatest SKETCH x, then sketch y; reach = screen box), LEVELPAR (levelpar.json), ASYM-FILLET-SIDE,
+- NOW 12-22 01:15. Closed: HOOKPICK (hookpick.json: greatest SKETCH x, then sketch y; reach = screen box), LEVELPAR (levelpar.json), ASYM-FILLET-SIDE,
   EXT-AHEAD, USER-FLOW-4. Relay = lead-scratch/relay/live2-c153-0750.md.
-  ON L4, runs by itself: l24-pp-c407 (c405/qall3.txt), in this order: offloop left1 (in), right1, order, h2; levelpar k2, kr (k in); ptczoom-a, -b;
-  splplumb-d, -f; ptclevel a-f; dragclick t1, t2. No take analysed after offloop-neg.
-  1. OFFLOOP (skasm 23:22): a-f, neg in live/sketch/offloop.json. PROVISIONAL rule (its summary, relay 00:38): walk from the first-picked side towards the
-     side at its START; the original moves unless pinned, on the LAST side the copy moves; the copy lands right of the first side's direction.
-     Predictions: left1 last = right, copy inside; right1 last = top; order = as b. h2 replaces h (typed too early). Then c405/build.py left1 right1 order h2,
-     ana.py; make the rule final or drop it in the summary; ANSWERED, relay to skasm; (g) = left1 if it lands inwards. Delete the offloop dumps.
-  2. Drawing-list row height for psui (lead 00:47): find the request in REQUESTS / relay first.
-  3. LEVELPAR-2 (skasm 23:02, REQUESTS), two short takes; check against k/k2/kr (c402/ana.py: two right-to-left lines, which wins) before building.
-  4. PTCIRCLE-ZOOM: ptczoom-a (R 36, 102 px), -b (61, 20) (c401/zoom.py) -> ptcircle-zoom.json.
-  5. SPLHANDLE-PLUMB: splplumb-d, -f (c401/plumb.py) -> splhandle-plumb.json.
-  6. Flipped asymmetric Fillets in the UI, a few edges (block, split block, loft end): does the 2 mm change sides? Seed not built. Measured only on
-     USER-FLOW-3's rim. Moves up if core reaches its flipped stage first.
-  7. PTCIRCLE-LEVEL, DRAGCLICK (c404/gen.py) -> ptcircle-level.json, dragclick.json; BOXPOINT (skasm 00:04); LINEREACH-DRAW (psui 22:29).
+  ON L4, runs by itself: l24-pp-c411 (c405/qall6.txt), in this order: ptczoom-a, -b (lead 01:13: first, then post for skasm); offloop top1, pb, pr, pt, pl, h3;
+  levelpar k2, kr, m0, m4, m12; hm1222-filflip; splplumb-d, -f; ptclevel a-f; dragclick t1, t2.
+  1. PTCIRCLE-ZOOM: c401/anaz.py a b -> live/sketch/ptcircle-zoom.json, then relay to skasm (hooksnap s120/s126).
+  2. OFFLOOP: the rule posted 00:38 is WRONG (left1, right1 broke it), dropped from offloop.json + relay. Known: the first-picked side's original moves unless
+     pinned; the later picks' order is irrelevant (order = b). top1 / pb / pr / pt / pl test why; c405/build.py + ana.py <case>. h3 = the arc loop: the click
+     opens no field there, Enter does. Then ANSWERED, relay, delete the offloop dumps by list.
+  3. LEVELPAR-2 (skasm 23:02): k: the OLDER line, crossed first, was lit (fits "first crossed wins"); c402/ana.py k2 kr, then m0 m4 m12 (part 2).
+  4. Flipped Fillets: DONE over REST, sides swap 116/116 (asym-fillet-side-1221). Left: hm1222-filflip, does the dialog's arrow set flipAsymmetric (c409/filread.js).
+  Done 12-22: drawing list rows = 26 px (psui, live/psui/drwrows-1222.json; a view row hovered not taken).
+  5. SPLHANDLE-PLUMB: c401/anap.py d f (not run yet; writes c401/plumb.json) -> splhandle-plumb.json.
+  6. PTCIRCLE-LEVEL, DRAGCLICK (c404/gen.py) -> ptcircle-level.json, dragclick.json; BOXPOINT (skasm 00:04); LINEREACH-DRAW (psui 22:29).
   /featurescript is 429 until ~12-22 21:10 UTC: don't call it, not even to test; after that one script for all entities, stop at the first 429/503.
   After each: ANSWERED in REQUESTS, relay, delete dumps by exact list. systemd-run needs ABSOLUTE paths.
 - DONE 12-21 08:50: USER-FLOW-3 queued f0cce6e03d (hm1221-userflow3--t1/t2, t1 = t2, 482 steps; behaviours.md 'USER-FLOW-3'; relay 08:50;
