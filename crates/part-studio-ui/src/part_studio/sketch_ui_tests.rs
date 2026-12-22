@@ -9628,7 +9628,7 @@ fn the_configuration_box_switches_by_down_and_return(cx: &mut TestAppContext) {
     assert_eq!(features(cx), before, "the feature list as it was");
 }
 
-/// Live cf137-switch-dialog-open s26: a configuration picked with Extrude 1's dialog open keeps the keyboard on the
+/// Live cf137-switch-dialog-open s26 s29: a configuration picked with Extrude 1's dialog open keeps the keyboard on the
 /// box's list (its empty focusser, "other"), not the dialog's selection field.
 #[gpui::test]
 fn a_configuration_pick_keeps_the_keyboard_with_a_dialog_open(cx: &mut TestAppContext) {
@@ -9664,6 +9664,10 @@ fn a_configuration_pick_keeps_the_keyboard_with_a_dialog_open(cx: &mut TestAppCo
     draw(cx, window);
     assert_eq!(focus(cx), "other", "the box's list keeps the keyboard");
     assert!(cx.update(|cx| view.read(cx).edit.is_some()), "the dialog stays open");
+    // (s29) Its Escape cancels the dialog.
+    keys(cx, window, &["escape"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert!(cx.update(|cx| view.read(cx).edit.is_none()), "Escape closes the dialog");
 }
 
 /// Live config-undo-1129 (CONFIG-SWITCH-UNDO-STEP): a configuration switch is an undo step but no document change.
@@ -12152,7 +12156,8 @@ fn use_inside_the_sketchs_own_face_uses_its_outline(cx: &mut TestAppContext) {
 }
 
 /// Live2 hm1218-facelit (t1 = t2; sketch on the block's top, `l`): with the Line tool and nothing drawn the face being
-/// sketched on doesn't light; a line drawn, Escape ends the tool and the face lights as the sketch's piece of it.
+/// sketched on doesn't light; a line drawn, Escape ends the tool and the face lights as the sketch's piece of it. Under
+/// Line, Center point circle and Corner rectangle it stays dark with the line drawn too (live2 hm1222-facetool).
 #[gpui::test]
 fn the_face_being_sketched_on_lights_once_a_line_is_drawn_and_the_tool_ended(cx: &mut TestAppContext) {
     let Some(_gpu) = feel::gpu_pointer() else { return };
@@ -12186,6 +12191,13 @@ fn the_face_being_sketched_on_lights_once_a_line_is_drawn_and_the_tool_ended(cx:
     assert_eq!(cx.update(|cx| view.read(cx).sketch.as_ref().map(|s| s.tool)), Some(Tool::Select), "Escape ends the tool");
     let (after, raw) = hover(cx);
     assert!(matches!(after, Some(Reference::SketchRegion { .. })) || after == Some(top), "the face under the pointer lit (picked {raw})");
+    for tool in [Tool::Line, Tool::Circle, Tool::CornerRect] {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(tool, w, cx))).unwrap();
+        let (under, raw) = hover(cx);
+        assert_eq!(under, None, "{tool:?}: the face stays dark (picked {raw})");
+        keys(cx, window, &["escape"]);
+        assert_eq!(hover(cx).0, after, "{tool:?} ended by Escape: lit again");
+    }
 }
 
 /// Live of468-use-face: in a sketch on the block's top, a click inside the face selects it (the sketch's face, its
@@ -16463,11 +16475,11 @@ fn a_canceled_new_sketch_says_so_and_restore_reopens_it(cx: &mut TestAppContext)
     let menu = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("camera-menu").expect("the camera menu button");
     gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(menu.center(), Modifiers::default());
     draw(cx, window);
-    // Past the 5 s of other info toasts (live vw395-orient-normal: Restore still offered 25 s on).
-    cx.executor().advance_clock(std::time::Duration::from_secs(8));
+    // Past the 5 s of other info toasts (live vw395-orient-normal: Restore still offered 28 s on, gone at 31).
+    cx.executor().advance_clock(std::time::Duration::from_secs(27));
     draw(cx, window);
     let kept = cx.update(|cx| view.read(cx).message.as_ref().map(|(_, t)| t.clone()));
-    assert_eq!(kept.as_deref(), Some("Sketch 1 has been canceled."), "kept with the camera menu open, 8 s on");
+    assert_eq!(kept.as_deref(), Some("Sketch 1 has been canceled."), "kept with the camera menu open, 27 s on");
     keys(cx, window, &["escape"]);
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.restore_canceled_edit(w, cx))).unwrap();
     wait_until(cx, window, |cx| view.read(cx).sketch.is_some() && !view.read(cx).ui_busy());
@@ -16476,6 +16488,13 @@ fn a_canceled_new_sketch_says_so_and_restore_reopens_it(cx: &mut TestAppContext)
         (v.sketch_data(cx).map_or(0, |d| d.sketch.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Line).count()), v.message.clone())
     });
     assert_eq!((lines, after.is_none()), (4, true), "Restore reopens the rectangle, the toast gone ({features} features while canceled)");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.cancel_edit(w, cx))).unwrap();
+    wait_until(cx, window, |cx| view.read(cx).sketch.is_none() && !view.read(cx).ui_busy());
+    let shown = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).message.is_some());
+    assert!(shown(cx), "canceled again");
+    cx.executor().advance_clock(std::time::Duration::from_secs(31));
+    draw(cx, window);
+    assert!(!shown(cx), "gone after 30 s");
 }
 
 /// Live sketch/200-233: a tool's shortcut while that tool is on turns it off (L, L, L: Line, none, Line); with a line

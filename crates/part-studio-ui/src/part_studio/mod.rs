@@ -4189,8 +4189,10 @@ impl PartStudioView {
         {
             let feature = e.dialog.read(cx).feature.clone();
             let text = format!("{} has been canceled.", feature.name);
-            self.message = Some((FeatureStatus::Info, text.clone()));
-            self.canceled_edit = Some((feature, e.index, e.is_new, text));
+            self.canceled_edit = Some((feature, e.index, e.is_new, text.clone()));
+            // Live vw395-orient-normal: still there at 28 s, gone at 31; Escape leaves it.
+            self.flash_for(FeatureStatus::Info, text, Duration::from_secs(30), cx);
+            self.ui.flashed = None;
         }
         self.leave_sketch(cx);
         self.end_sketch_orient();

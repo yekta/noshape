@@ -1271,7 +1271,14 @@ impl PartStudioView {
         } else if let Some(p) = t.get("sketch_point") {
             let frame = self.sketch.as_ref().map(|ed| ed.frame).or(self.ui.last_sketch_frame).ok_or("not in a sketch")?;
             let p = mm(p).ok_or("sketch_point: [x, y] mm")?;
-            frame.to_world(DVec2::new(p.x, p.y))
+            // On a mate connector, whose origin the sketch takes, live's recorder counts from the world origin on its
+            // plane as on a face (live bo128-pin-sub s11-s12).
+            let plane = self.edit.as_ref().and_then(|e| e.dialog.read(cx).feature.params.query("sketchPlane").first().cloned());
+            let from = match plane {
+                Some(Reference::MateConnector { .. }) => frame.normal * frame.origin.dot(frame.normal),
+                _ => frame.origin,
+            };
+            from + frame.x * p.x + frame.y * p.y
         } else if let Some(p) = ["face", "edge", "vertex", "world"].iter().find_map(|k| t.get(*k)) {
             // ("world": any model point, on empty space or a manipulator; live's workflow scenarios.)
             mm(p).ok_or("a model point: [x, y, z] mm")?

@@ -322,7 +322,8 @@ fn a_fillets_enter_lights_nothing_until_the_pointer_moves(cx: &mut TestAppContex
     pointer.settle(cx, &view);
     let boxed = cx.update(|cx| view.read(cx).dim_input.is_some());
     let made = lit(cx);
-    // Wide enough that the label on the arc's centre keeps clear of the corner.
+    // The label sits on the arc's centre, clear of the corner in live (s215-s221: 11 px right and up of it). R2 and R4
+    // are nearer here, where the label's reach covers the corner.
     keys(cx, window, &["1", "0", "enter"]);
     pointer.settle(cx, &view);
     let closed = cx.update(|cx| view.read(cx).dim_input.is_none());
