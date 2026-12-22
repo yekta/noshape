@@ -7766,7 +7766,7 @@ impl SketchEditor {
                 });
                 // A spline's handle tip never with its own end, and from a little nearer (live2 splhandle-plumb).
                 let handle_tip = sk.entities().any(|e| matches!(e.geometry, noshape_sketch::Geometry::FitSpline { handles: Some((h0, h1)), .. } if h0 == id || h1 == id));
-                let r = if handle_tip { self.world_per_px * HANDLE_TIP_LEVEL_PX } else { r };
+                let (r_level, right) = if handle_tip { (self.world_per_px * HANDLE_TIP_LEVEL_PX, self.world_per_px * metric.as_ref().map_or(1.0, |m| (m.0 * DVec2::X).x.signum())) } else { (r, 0.0) };
                 let woken = self.woken.iter().copied().filter(|w| *w != id && !siblings.contains(w)).filter_map(|w| Some((w, sk.point(w)?)));
                 // The sketch origin always, as when drawing (live spline-image-1125: a Bezier control point dragged
                 // level with it takes HORIZONTAL, a spline's handle swung plumb above it VERTICAL).
@@ -7780,15 +7780,16 @@ impl SketchEditor {
                     .chain(woken)
                     .chain(origin)
                     .filter_map(|(other, q)| {
-                        let (dy, dx) = (seen(DVec2::new(0.0, pos.y - q.y)), seen(DVec2::new(pos.x - q.x, 0.0)));
+                        let off = |p: DVec2, h: bool| seen(if h { DVec2::new(0.0, p.y - q.y) } else { DVec2::new(p.x - q.x + right, 0.0) });
+                        let reach = |h: bool| if h { r_level } else { r };
                         // Not where the drag found them level already (drag16-sk-arc-end: a semicircle's ends held on
                         // the axis took a HORIZONTAL between them).
                         let was = self.drag_origin.as_ref().and_then(|o| Some((o.point(id)?, o.point(other)?)));
                         let level_before = |h: bool| was.is_some_and(|(a, b)| if h { (a.y - b.y).abs() < 1e-12 } else { (a.x - b.x).abs() < 1e-12 });
                         // With the Origin, the pointer level too: a split point held on its line, the pointer off it,
                         // takes nothing (live sk28-split-point-drag, sk36-split-rect-bottom-then-drag).
-                        let pointer_level = |h: bool| other != noshape_sketch::ORIGIN || self.cursor.is_none_or(|c| seen(if h { DVec2::new(0.0, c.y - q.y) } else { DVec2::new(c.x - q.x, 0.0) }) <= r);
-                        [(dy, DVec2::new(pos.x, q.y), true), (dx, DVec2::new(q.x, pos.y), false)].into_iter().filter(|(d, _, h)| *d <= r && pointer_level(*h) && (other == noshape_sketch::ORIGIN || !level_before(*h)) && level_partner(sk, id, other, *h).is_some()).min_by(|a, b| a.0.total_cmp(&b.0)).map(|(d, at, h)| (d, other, at, h))
+                        let pointer_level = |h: bool| other != noshape_sketch::ORIGIN || self.cursor.is_none_or(|c| off(c, h) <= reach(h));
+                        [(off(pos, true), DVec2::new(pos.x, q.y), true), (off(pos, false), DVec2::new(q.x, pos.y), false)].into_iter().filter(|(d, _, h)| *d <= reach(*h) && pointer_level(*h) && (other == noshape_sketch::ORIGIN || !level_before(*h)) && level_partner(sk, id, other, *h).is_some()).min_by(|a, b| a.0.total_cmp(&b.0)).map(|(d, at, h)| (d, other, at, h))
                     })
                     .min_by(|a, b| a.0.total_cmp(&b.0))
                     .map(|(_, other, at, h)| (other, at, Drop::Level(h)))
@@ -14492,6 +14493,8 @@ mod tests {
             ((1.0, 109.5), false, (0.0, 109.5)),
             ((6.0, 109.5), false, (0.0, 109.5)),
             ((-6.0, 109.5), false, (0.0, 109.5)),
+            ((-8.0, 109.5), false, (0.0, 109.5)),
+            ((-9.0, 109.5), false, (-9.0, 109.5)),
             ((7.0, 109.5), false, (7.0, 109.5)),
             ((10.0, 109.5), false, (10.0, 109.5)),
             ((164.0, -6.5), false, (164.0, 0.0)),
