@@ -283,3 +283,9 @@ row = {"kind": "table", "text": "Revision Revision description Date approved App
 placed = _one({"drawing": {"annotations": [row], "selection": [{"kind": "TABLE", "owner": "Revision table"}]}})
 none = _one({"drawing": {"annotations": [], "selection": []}})
 assert run.compare(placed, none)[2] is None, run.compare(placed, none)[2]
+# Section view's Exclude | Include tabs became a select on the Standard tab in live on 12-12: an older take reads as now.
+planes = {"label": "Section planes", "kind": "query", "items": [], "state": "ok"}
+old = {"dialog": {"title": "Section view", "tabs": [{"label": "Exclude", "selected": False}, {"label": "Include", "selected": True}], "fields": [dict(planes)]}}
+run.normalize_live(old)
+assert [t["label"] for t in old["dialog"]["tabs"]] == ["Standard", "Intersection"], old
+assert old["dialog"]["fields"] == [planes, {"label": None, "kind": "enum", "text": "Include", "state": "ok"}], old

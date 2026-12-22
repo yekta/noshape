@@ -979,10 +979,24 @@ def noshape_names(x):
     return x
 
 
+def section_tabs_as_now(dialog):
+    """A Section view dialog of a take from before live's change of 12-12 (sv1212): its Exclude | Include tabs are the
+    unlabelled select under "Section planes" now, on the new Standard | Intersection's first tab."""
+    tabs, fields = dialog.get("tabs"), dialog.get("fields")
+    if dialog.get("title") != "Section view" or not isinstance(tabs, list) or [t.get("label") for t in tabs] != ["Exclude", "Include"] or not isinstance(fields, list):
+        return
+    chosen = next((t["label"] for t in tabs if t.get("selected")), "Exclude")
+    dialog["tabs"] = [{"label": "Standard", "selected": True}, {"label": "Intersection", "selected": False}]
+    at = next((i + 1 for i, x in enumerate(fields) if x.get("label") == "Section planes"), 0)
+    fields.insert(at, {"label": None, "kind": "enum", "text": chosen, "state": "ok"})
+
+
 def normalize_live(state):
     """Live's state in the agreed form: cloud-only menu rows dropped, no highlighted row as null (live: -1)."""
     if isinstance(state, dict):
         state.update(noshape_names(state))
+        if isinstance(state.get("dialog"), dict):
+            section_tabs_as_now(state["dialog"])
     # A focused checkbox: the DOM gives its value "on" and no selection; it has no text.
     focus = (state or {}).get("focus")
     # (A checkbox's value attribute: "on" by default, IGES compatibility mode's "individual".)
