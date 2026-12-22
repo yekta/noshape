@@ -1,27 +1,33 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-22 04:28 UTC. Read docs/DECISIONS.md
+Updated 2026-12-22 05:16 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 2026-12-22 04:28 UTC (newest)
-- ON MAIN: chords, reach (69c1017e6d), the offset loop rule (5ca7e1920e). QUEUED 04:20 as 00c1fb2b (worktree skasm-mac, branch agent/skasm-chords; folds
-  daf8c142): hooksnap s459, the lines hanging on an offset loop, the arc end's reach (live2 arcend.json, 12 of 12). UI 1351, scene 587 + 10, sketch 66 + 250,
-  0 failed. If it fails: fix forward from skasm-mac.
-- NEXT (lead's order, 03:31): 1. hooksnap s608 (59 steps a take): the box takes three Points up to ~13 px outside it. Not the constraint icons (live2 04:03);
-  crossing something or the box's size widens the reach: live2's boxhook2 answers it (relay). Then code it in the `DragState::Box` branch of
-  crates/scene/src/sketch_mode.rs, with boxpoint.json's 3 px for Points, right to left only. 2. Read the replays below, post USER-FLOW-4's open steps in the relay.
-- REPLAYS (vibe2, build of 00c1fb2b): my waiting slot ticket (rp176.sh) starts ~/tmp/skasm/pool.sh, 3 apps, at most 90 min, results in ~/tmp/skasm/all and
-  pool.log: uf4 t1 + t2, k3d t2, k3 t1, k1 t1, hooksnap t1 + t2, boxclick t1. It waits for ~/tmp/skasm/ready (local ~/tmp/skasm/build-uf3.sh sets it). Until
-  ALL-DONE don't run rb.sh from worktree skasm-uf3 (vibe2's run.py there is a wrapper, the real one is run_real.py; a sync restores it).
-- The 02:52 build's results (~/tmp/skasm/all-0252): hooksnap t1 598, t2 600 of 668 (s608 59, s459 9 fixed, t1 s528 2: live ignored a Ctrl+Z); USER-FLOW-4 t1
-  189 of 534, all from s178 on. dimdraw-r1..3 match, 585 of 585: s25's come-and-go VERTICAL is settled. All wake, unwake and rim takes match but the known ptcircz s53,
-  ptcircref2 s184, s189, s209, s219 (PTCIRCLE-LEVEL), unwake2-chain2 s50, chain3 s54, sktools2-spline s147 (on hold); sktools2-split s130 = SPLIT-CROSS.
-- ev1213-sketch-second-line-1deg-off-parallel s16: live PARALLEL after one jump from line 1's end to beside it, ours nothing. Our rule against line ends is from
-  12-13 (c852e58abf); no older result of the take found. 8 takes, one geometry; sd385-glyph-parallel s24, sn200-rise-5 s22 go the other way.
-  Asked: WAKE-JUMP. Unfinished patch (its test fails): ~/tmp/skasm/wake-jump.patch.
-- live2 next for me: boxhook2, LEVELPAR-2, SPLHANDLE-PLUMB, PTCIRCLE-LEVEL, DRAGCLICK, SPLIT-CROSS, WAKE-JUMP.
+### STATE 2026-12-22 05:16 UTC (newest)
+- ON MAIN: chords, reach, the offset loop rule, hooksnap s459, the lines hanging on an offset loop (4a0630e3c5), the arc end's reach (4c65e9c2b7).
+- STEP 1, LAND s608 (box select): commit 6a56f0c5fa in worktree skasm-mac (branch agent/skasm-chords), NOT queued yet. A right-to-left box of more than 10000 px2 takes
+  Points up to 13.5 px and curves up to 1.6 px outside it, a smaller one Points up to 2.5 px (live2 boxpoint.json, closed). Scene 590 + 10 green. UI: 1117 of
+  1362 passed, then the session restarted; the rest runs in unit skasm-box-rest (~/tmp/skasm/box-rest.out ends DONE; log box-ui3.log). Check that
+  box-ok.txt and box-ui3.log together cover box-all.txt (sort with LC_ALL=C). Green: tools/tiers/land.sh from skasm-mac.
+- STEP 2, REPLAYS ON SPARK (lead 05:19; vibe2's ticket withdrawn): unit skasm-build-spark builds 6a56f0c5fa from worktree skasm-uf3 (~/tmp/skasm/build-spark.out ends
+  DONE) and sets spark ~/tmp/skasm/ready; spark's ~/tmp/skasm/spark-start.sh then opens the slot ticket: spark-pool.sh, 3 apps, at most 90 min, results in
+  spark ~/tmp/skasm/all and pool.log (ALL-DONE): uf4 t1 + t2, k3d t2, k3 t1, k1 t1, hooksnap t1 + t2, boxclick t1. No rb.sh to spark from skasm-uf3 until then.
+  If the guard killed it (free RAM, /run/noshape-hold): start it again, never work around it. Then read hooksnap s608 on, uf4 from s195 on (not s515 on
+  before 4039eab1 counts), post uf4's open steps in the relay. boxclick t1 failed to start its app on vibe2: read its log.
+- STEP 3, LEVELPAR-2 (levelpar.json, levelpar_2; answered 05:08): of two right-to-left level lines crossed, live lights the OLDER one (k, k2, kr); the newer is itself
+  PARALLEL to it. uf4 s455 took the newer: an offset copy (OFFSET only, no PARALLEL of its own), the older one HORIZONTAL. One rule fits all four: a crossed line
+  that is PARALLEL to an earlier one doesn't count, the newest of the others wins. Code: `parallel_to_passed_line` in crates/scene/src/sketch_mode.rs (takes
+  the newest now); cases k, k2, kr into the test `a_level_line_is_parallel_to_a_right_to_left_line_crossed_on_the_way` (the drawn lines there are all HORIZONTAL).
+  Part 2: a line up from the midpoint of a level line, 1, 4.5, 12.5 px right of the Origin's plumb: VERTICAL, ours PERPENDICULAR (inference.rs ~679, `off_x(a) <= ra_v`);
+  gs, hs further off stay PERPENDICULAR. Read how far off they are before choosing the reach.
+- The 02:52 build's results (vibe2 ~/tmp/skasm/all-0252): hooksnap t1 598, t2 600 of 668 (s608 59, s459 9, t1 s528 2: live ignored a Ctrl+Z); USER-FLOW-4 t1
+  189 of 534, all from s178 on. dimdraw-r1..3 match. All wake, unwake and rim takes match but the known ptcircz s53, ptcircref2 s184, s189, s209,
+  s219 (PTCIRCLE-LEVEL), unwake2-chain2 s50, chain3 s54, sktools2-spline s147 (on hold); sktools2-split s130 = SPLIT-CROSS.
+- ev1213-sketch-second-line-1deg-off-parallel s16: live PARALLEL after one jump from line 1's end to beside it, ours nothing. 8 takes, one geometry;
+  sd385-glyph-parallel s24 and sn200-rise-5 s22 go the other way. Asked: WAKE-JUMP. Unfinished patch: ~/tmp/skasm/wake-jump.patch.
+- live2 next for me: SPLHANDLE-PLUMB, PTCIRCLE-LEVEL, DRAGCLICK, SPLIT-CROSS, WAKE-JUMP.
 - Curve reach unexplained, listed: ptcdist 0-circle-4 / -5 (4.5 px, not lit). In tests use live's own pixels (pointer = pixel + (0.5, -0.5)).
 - Lead 02:22: don't loosen a test's tolerance without a live capture. HOOKPICK is final (lead). spark: replays not released yet (DECISIONS); one heavy job there.
 - Waking rule (on main): a jump off a line doesn't wake it (hm1218-wake s154, s182, s346); a short line wakes once a walk along it leaves its middle
@@ -39,7 +45,7 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   splhandle s136, s182, s208, s234, s260; sktools2-spline s162), ours clears it. Other drags unknown: don't generalise yet.
 - LISTED, not fitted: splhandle s125, s171, s197, s223, s249 (live bends the spline on a handle drag with a selection, ours moves
   it whole; 5 seeds, no rule); extend2 s130 (varies between live's takes).
-- CLEANUP when done: vibe2 ~/agents/skasm-uf3/target and ~/tmp/skasm/rp176-rp180, rp178sc; the skasm-mac copies there and on the Macs are in use (land.sh precheck, tests):
+- CLEANUP when done: vibe2 ~/agents/skasm-uf3 and ~/tmp/skasm/rp176-rp180, rp178sc, all-0252; spark ~/agents/skasm-uf3 and ~/tmp/skasm; the skasm-mac copies there and on the Macs are in use (land.sh precheck, tests):
   remove them only when the worktree goes (deleting vibe2's cost a 12 min cold clippy). vibex9 is gone for good.
 - /featurescript is blocked for our account until about 12-22 21:10 UTC: don't call it.
 - rp171 done: extend s151 and extend2 s144 = the fix above; splhandle s103: our end handle snaps plumb (VERTICAL) about
