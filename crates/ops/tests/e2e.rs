@@ -12165,6 +12165,9 @@ fn assembly_measure_and_mass_properties() {
     let m = call(&mut ctx, "assembly_measure", json!({ "tab": "Assembly 1", "connectors": ["Mate connector 1"], "entities": [{ "instance": "Part 1 <2>", "entity": bottom }] }));
     let gap = m["measurements"].as_array().unwrap().iter().find_map(|x| x["value"]["distance"].as_f64()).unwrap_or_else(|| panic!("{m}"));
     assert!((gap.abs() - 5.0).abs() < 1e-6, "the connector to the face: {m}");
+    // Its components run to the connector (z 10), from the face at z 5 (live msa436-mate-connector-vertex s15).
+    let dz = m["measurements"].as_array().unwrap().iter().find_map(|x| x["value"]["dz"].as_f64()).unwrap_or_else(|| panic!("{m}"));
+    assert!((dz - 5.0).abs() < 1e-6, "{m}");
     let e = try_call(&mut ctx, "assembly_measure", json!({ "tab": "Assembly 1", "connectors": ["Fastened 1"] })).unwrap_err();
     assert_eq!(e.param.as_deref(), Some("connectors[0]"), "{e:?}");
     let e = try_call(&mut ctx, "assembly_measure", json!({ "tab": "Assembly 1", "entities": [{ "instance": "Part 1 <1>", "entity": "face:nope" }] })).unwrap_err();
