@@ -1,12 +1,19 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-22 01:34 UTC. Read docs/DECISIONS.md
+Updated 2026-12-22 02:01 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 2026-12-22 01:34 UTC (newest)
+### STATE 2026-12-22 02:01 UTC (newest)
 - LANDED: s203, Extend selection + s162, HOOKPICK, LEVELPAR, s178 (tip d18b93d4fe). HOOKPICK is final (lead).
+- NEXT TO LAND: branch agent/skasm-chords (worktree skasm-mac, on top of agent/skasm-wake), 2 commits. (1) A click on a circle or arc lands by
+  live's 5 deg chords (`Curve2::closest_on_chords`; live2 hm1222-ptczoom; s120, s126, s460, boxclick s148 fit). (2) A line, circle or arc is in
+  reach within 7.5 px of half a pixel right of and below the pointer (`curve_in_reach`; hm1222-ptcdist). Sketch 66 + 248 and scene 585 + 10
+  pass; UI halves run in ~/tmp/skasm/reach-uia.log (ymini) and reach-uib.log (ymini2): both green, then land.sh from skasm-mac. Ellipses and
+  splines keep the nearest point and the old reach (not measured). Unexplained: ptcdist 0-circle-4 / -5 (4.5 px above the pointer, not lit).
+- rp180 (rim takes, ptcircz, ptcircref2, boxclick, extend3; into rp180/) is queued when ~/tmp/skasm/build180.log is done; that build has both
+  commits, so rp176 to rp179 run with them too, if it's ready before their turn (compare the binary's time with the log's).
 - QUEUED 01:33 as 446f6af5 (worktree skasm-mac, branch agent/skasm-wake, 6 commits; the lead reports it; it holds and replaces 2359238a): fit
   frames dimension labels (hooksnap s131), no join to a Point the drag carries (s588), the back-face HOOKPICK test (live 8 of 8), waking
   for PARALLEL, Mirror stays the tool shown with a construction mirror line (uf4 s418), a model corner beats a sketch line's end or
@@ -26,7 +33,7 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   TANGENT 89 deg off it). Replay k1 on a new build before fitting: the last result is from 12-19.
 - ~/tmp/skasm/trials.py <take> <a> <b> [ours.json]: steps with pixels, live hover and constraint differences; tanspan.py: lines tangent to arcs.
 - lead 01:13: rp176 keeps its ticket and runs before the T2; its 01:07 build already holds s131 + s588, so it also checks s460 and s569. s327 stays open
-  until s120/s126; PTCIRCLE-ZOOM is now first in live2's queue.
+  until s120/s126 are confirmed.
 - OFFLOOP has NO RULE (live/sketch/offloop.json): the first pick's original moves unless pinned; the other sides differ by which side is
   picked first and in or out (b: o o o c, left1: o c c c, right1: all o). live2 has top1, pb, pr, pt, pl running; I asked OFFLOOP-2
   (REQUESTS.md). Don't code one before those. h and h2 are unusable (the 3 was not taken). uf4 s192-s514 wait for it.
@@ -34,17 +41,17 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 - hooksnap t1 + t2 (rp174, HOOKPICK in, the rest not; 571 and 573 of 668): s327 still differs, but not by HOOKPICK: s120/s126 put our left Point 0.13 mm
   off, so it's in reach one 2 px step earlier and is held (live 8.93 px, ours 8.32, reach 8.5). s459: the arc 5.95 px to the
   left in live, 6.02 in ours (limit 6.0), from the view s131 left. s568: the same view. s608: BOXPOINT (asked).
-- s120/s126/s459: chords fit, but one seed at R 53 px fits 42, 9, 47 or 14 chords: wait for PTCIRCLE-ZOOM.
+- s120/s126/s459: fixed by the two commits above; hooksnap (rp176) has to confirm s327.
 - USER-FLOW-4 t1 (rp174, built before 2 and 3): next after s162 is s178, then all of s192-s534 follows from it (fillet
   corners). Live's split of the change over the loop isn't fitted: asked OFFLOOP. psui can't read look diffs before that.
   ~/tmp/skasm/stepdiffs2.py = stepdiffs without constraint lists, constraint deltas printed where they change.
-- Asked of live2 (REQUESTS.md): PTCIRCLE-ZOOM (s120/s126), SPLHANDLE-PLUMB (splhandle s103), PTCIRCLE-LEVEL (sktools2-point
+- Asked of live2 (REQUESTS.md): SPLHANDLE-PLUMB (splhandle s103), PTCIRCLE-LEVEL (sktools2-point
   s153), OFFLOOP (uf4 s178), DRAGCLICK, LEVELPAR-2 (two right-to-left lines; how near the Origin's plumb), BOXPOINT (Points just outside a box).
 - DRAGCLICK: after a spline handle drag with something selected the next empty click keeps the selection (12 of 12 in live:
   splhandle s136, s182, s208, s234, s260; sktools2-spline s162), ours clears it. Other drags unknown: don't generalise yet.
 - LISTED, not fitted: splhandle s125, s171, s197, s223, s249 (live bends the spline on a handle drag with a selection, ours moves
   it whole; 5 seeds, no rule); extend2 s130 (varies between live's takes).
-- CLEANUP when done: vibe2 ~/agents/skasm-uf3/target and ~/tmp/skasm/rp176-rp179, rp178sc; the skasm-mac copies there and on the Macs are in use (land.sh precheck, tests):
+- CLEANUP when done: vibe2 ~/agents/skasm-uf3/target and ~/tmp/skasm/rp176-rp180, rp178sc; the skasm-mac copies there and on the Macs are in use (land.sh precheck, tests):
   remove them only when the worktree goes (deleting vibe2's cost a 12 min cold clippy). vibex9 is gone for good.
 - /featurescript is blocked for our account until about 12-22 21:10 UTC: don't call it.
 - rp171 done: extend s151 and extend2 s144 = the fix above; splhandle s103: our end handle snaps plumb (VERTICAL) about
