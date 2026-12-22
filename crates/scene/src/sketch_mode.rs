@@ -9747,8 +9747,9 @@ impl SketchEditor {
             return true;
         }
         // (Not with Offset or a Transform / pattern, a construction curve selected: live om204-offset-construction,
-        // tf203-construction-direct.)
-        if matches!(self.tool, Tool::Offset | Tool::Transform | Tool::LinearPattern | Tool::CircularPattern) || (!self.selection.is_empty() && self.selection == self.construction_refused) {
+        // tf203-construction-direct; nor with Mirror, a construction line as the mirror line: live2 hm1221-userflow4 s418,
+        // ev1214-probe-sketch-mirror-construction-line s48.)
+        if matches!(self.tool, Tool::Offset | Tool::Mirror | Tool::Transform | Tool::LinearPattern | Tool::CircularPattern) || (!self.selection.is_empty() && self.selection == self.construction_refused) {
             return false;
         }
         // (Not with Trim or Extend, the selection kept: live cq173-trim-construction; nor with a model edge selected:
@@ -25707,9 +25708,10 @@ mod tests {
         assert!(!ed.construction_shown(&d), "a solid line added: off");
         ed.selection = vec![m];
         assert!(!ed.construction_shown(&d), "another solid line alone: off");
-        // Live om204-offset-construction, tf203-construction-direct: not with Offset or Transform.
+        // Live om204-offset-construction, tf203-construction-direct, live2 hm1221-userflow4 s418: not with Offset, Transform
+        // or Mirror.
         ed.selection = vec![l];
-        for t in [Tool::Offset, Tool::Transform] {
+        for t in [Tool::Offset, Tool::Transform, Tool::Mirror] {
             ed.tool = t;
             assert!(!ed.construction_shown(&d), "{t:?}: off");
         }
