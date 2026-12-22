@@ -1486,8 +1486,10 @@ bool sheets_of(Kept& K, const std::vector<Cut2d>& cuts, double run, std::vector<
       for (const TopoDS_Shape& p : parts)
         if (edges.Contains(p))
           own = TopoDS::Edge(edges(edges.FindIndex(p)).Oriented(TopAbs_FORWARD)), ++n;
-      if (n != 1 || !sheet_from_edge(x.sheet.face, own, x.tip[0], x.tip[1]))
-        return why = "a fold's edge not one", false;
+      if (n != 1)
+        return why = "a fold's edge in " + std::to_string(n) + " of " + std::to_string(parts.Size()) + " parts", false;
+      if (!sheet_from_edge(x.sheet.face, own, x.tip[0], x.tip[1]))
+        return why = "no sheet from a fold's edge", false;
       out.push_back(x.sheet);
     }
   }
@@ -2637,44 +2639,6 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
     }
   }
   lap("cut");
-  if (dbg && std::getenv("NOSHAPE_SHEETS_FACES")) // UF3-TEMP: each face's share of the volume, plain, adaptive and meshed.
-  {
-    const TopoDS_Shape copy = BRepBuilderAPI_Copy(result).Shape();
-    BRepMesh_IncrementalMesh(copy, 2e-6, false, 0.05, true);
-    double sums[3] = {0, 0, 0};
-    ShapeIMap m;
-    TopExp::MapShapes(copy, TopAbs_FACE, m);
-    for (int i = 1; i <= m.Extent(); ++i)
-    {
-      TopLoc_Location l;
-      const auto&     T = BRep_Tool::Triangulation(TopoDS::Face(m(i)), l);
-      double          v = 0;
-      if (!T.IsNull())
-        for (int j = 1; j <= T->NbTriangles(); ++j)
-        {
-          int a, b, c;
-          T->Triangle(j).Get(a, b, c);
-          v += T->Node(a).XYZ().Dot(T->Node(b).XYZ().Crossed(T->Node(c).XYZ())) / 6;
-        }
-      if (m(i).Orientation() == TopAbs_REVERSED)
-        v = -v;
-      GProp_GProps g0, g1;
-      BRepGProp::VolumeProperties(m(i), g0), BRepGProp::VolumeProperties(m(i), g1, 1e-7);
-      const double w[3] = {g0.Mass(), g1.Mass(), v};
-      for (int k = 0; k < 3; ++k)
-        sums[k] += w[k];
-      if (std::max({w[0], w[1], w[2]}) - std::min({w[0], w[1], w[2]}) < 0.05e-9)
-        continue;
-      gp_Pnt p;
-      gp_Dir n;
-      int    edges = 0;
-      for (TopExp_Explorer x(m(i), TopAbs_EDGE); x.More(); x.Next())
-        ++edges;
-      point_in(TopoDS::Face(m(i)), p, n);
-      std::fprintf(stderr, "sheets:   face %d %s, %d edges, at %.3f %.3f %.3f: plain %.4f adaptive %.4f meshed %.4f (%d triangles)\n", i, BRep_Tool::Surface(TopoDS::Face(m(i)))->DynamicType()->Name(), edges, p.X() * 1e3, p.Y() * 1e3, p.Z() * 1e3, w[0] * 1e9, w[1] * 1e9, w[2] * 1e9, T.IsNull() ? 0 : T->NbTriangles());
-    }
-    std::fprintf(stderr, "sheets: the wall plain %.4f adaptive %.4f meshed %.4f\n", sums[0] * 1e9, sums[1] * 1e9, sums[2] * 1e9);
-  }
   if (dbg && joined) // UF3-TEMP
   {
     std::map<int, ShapeIMap> now;
