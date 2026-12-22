@@ -5780,6 +5780,59 @@ fn a_dimension_label_follows_its_variable(cx: &mut TestAppContext) {
     assert!(off.len() == 1 && off[0].ends_with("85") && !off[0].contains("80"), "the opened sketch's label: {off:?}");
     cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().show_expressions = true));
     assert_eq!(label(cx), ["#height = 85"], "with Show expressions");
+    // Still where it was placed along its 50 mm, and 10 mm off.
+    let ((along, across), _) = cx.update(|cx| label_on_line(&view.read(cx).sketch_data(cx).unwrap()));
+    assert!((along - 0.8).abs() < 1e-6 && (across - 10.0).abs() < 1e-6, "{along} along, {across} mm across");
+}
+
+/// The only dimension's label by the only line (its ratio along, mm across), and the line's length in mm.
+fn label_on_line(d: &noshape_model::sketch_feature::SketchData) -> ((f64, f64), f64) {
+    let l = d.sketch.entities().find(|e| e.kind() == noshape_sketch::EntityKind::Line).unwrap().id;
+    let (a, b) = d.sketch.endpoints(l).map(|(a, b)| (d.sketch.point(a).unwrap(), d.sketch.point(b).unwrap())).unwrap();
+    let at = DVec2::from_array(*d.dimension_labels.values().next().expect("a placed label"));
+    let u = (b - a).normalize();
+    (((at - a).dot(u) / a.distance(b), u.perp_dot(at - a) * 1e3), a.distance(b) * 1e3)
+}
+
+/// Live2 hm1222-dimfollow: a line's LENGTH label placed a quarter along keeps its ratio and its distance across as a new
+/// value is typed and as the line is dragged; Undo gives the label its place back.
+#[gpui::test]
+fn a_placed_label_goes_with_its_line_and_comes_back_with_undo(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "sketch-label-follows", Tool::Line);
+    click(cx, window, &view, (500., 400.));
+    click(cx, window, &view, (640., 400.));
+    keys(cx, window, &["escape"]);
+    let cid = cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.activate_tool(Tool::Select, w, cx);
+            let cid = v.with_sketch(cx, |_, data| {
+                let l = data.sketch.entities().find(|e| e.kind() == noshape_sketch::EntityKind::Line).unwrap().id;
+                let (a, b) = data.sketch.endpoints(l).map(|(a, b)| (data.sketch.point(a).unwrap(), data.sketch.point(b).unwrap())).unwrap();
+                let at = a.lerp(b, 0.25) + (b - a).normalize().perp() * 0.01;
+                crate::sketch_mode::add_dimension(data, noshape_sketch::ConstraintKind::Length { curve: l, value: 0.0 }, Some(at), None).expect("a dimension")
+            }).unwrap();
+            v.regen_sync(w, cx);
+            cid
+        })
+    }).unwrap();
+    let data = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).sketch_data(cx).unwrap());
+    let kept = |d: &noshape_model::sketch_feature::SketchData, what: &str| {
+        let ((along, across), _) = label_on_line(d);
+        assert!((along - 0.25).abs() < 1e-6 && (across - 10.0).abs() < 1e-6, "{what}: {along} along, {across} mm across");
+    };
+    let start = data(cx);
+    kept(&start, "placed");
+    let typed = label_on_line(&start).1 * 2.0;
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.commit_dimension(cid, &format!("{typed} mm"), w, cx))).unwrap();
+    let twice = data(cx);
+    kept(&twice, "typed");
+    assert!((label_on_line(&twice).1 - typed).abs() < 1e-6 && twice.dimension_labels != start.dimension_labels, "typed twice as long, the label moved");
+    keys(cx, window, &["secondary-z"]);
+    assert_eq!(data(cx).dimension_labels, start.dimension_labels, "undone");
+    drag(cx, window, &view, (570., 400.), (610., 460.), 6);
+    let dragged = data(cx);
+    kept(&dragged, "dragged");
+    assert!(dragged.dimension_labels != start.dimension_labels, "the line moved");
 }
 
 /// core-workflow 8.4.1: Top › Rename, Esc, then the focus elsewhere (a context menu taking it) records nothing: the
@@ -11040,12 +11093,16 @@ fn an_open_sketch_follows_a_variable_studio_change(cx: &mut TestAppContext) {
         })
     };
     assert!((length(cx) - 20.0).abs() < 1e-6, "#len = 20 mm: {} mm", length(cx));
+    let label = |cx: &mut TestAppContext| cx.update(|cx| label_on_line(&view.read(cx).sketch_data(cx).unwrap()).0);
+    let placed = label(cx);
     cx.update(|cx| model.update(cx, |d, cx| d.edit_tab(vs_tab, "Edit variable", cx, |c| {
         if let noshape_model::document::TabContent::VariableStudio(vs) = c {
             vs.variables[0].expr = noshape_units::ExprValue::new("35 mm");
         }
     })));
     assert!((length(cx) - 35.0).abs() < 1e-6, "#len = 35 mm, the sketch still open: {} mm", length(cx));
+    let now = label(cx);
+    assert!((now.0 - placed.0).abs() < 1e-6 && (now.1 - placed.1).abs() < 1e-6, "its label goes along: {placed:?}, then {now:?}");
     assert!(cx.update(|cx| view.read(cx).sketch.is_some()), "the sketch stays open");
 }
 

@@ -15,6 +15,7 @@ use noshape_model::partstudio::PartStudio;
 use noshape_model::reference::{FeatureId, Reference};
 use noshape_model::regen::RegenResult;
 use noshape_model::sketch_feature::SketchData;
+use noshape_scene::dimension_labels::{LabelPlaces, carrying_labels};
 use noshape_scene::sketch_mode::{self as sm, ConstraintTool, SketchEditor, Tool};
 use noshape_sketch::{ConstraintId, ConstraintKind, DistanceMode, EntityId, EntityKind, Geometry};
 use noshape_units::{Dim, UnitPrefs};
@@ -356,8 +357,9 @@ pub(super) struct SketchTarget {
     /// The Part Studio regenerated up to the sketch, as while editing it.
     pub regen: RegenResult,
     pub units: UnitPrefs,
+    /// The dimension labels before the edit: they go along with it as it's committed.
+    labels: LabelPlaces,
 }
-
 
 pub(super) fn target(od: &mut OpenDoc, tab: TabId, a: &Args) -> Result<SketchTarget, OpError> {
     let ps = doc::studio(od.doc(), tab)?;
@@ -379,13 +381,14 @@ pub(super) fn target(od: &mut OpenDoc, tab: TabId, a: &Args) -> Result<SketchTar
     })?;
     // As the opened sketch in the app (`take_solved_draft`): its Uses where the model has them now, its dimensions as
     // their variables give them (user strong-hook: #height 80 -> 85 mm; the next solve moves the geometry to them).
+    let labels = LabelPlaces::of(&data);
     if let Some(s) = regen.context.sketch(id) {
         data.sketch.adopt_geometry_where(&s.sketch, |e| e.external);
         data.sketch.adopt_values(&s.sketch);
     }
     let frame = regen.context.sketch(id).map(|s| s.frame).unwrap_or(PlaneFrame::TOP);
     let units = od.doc().settings.units;
-    Ok(SketchTarget { tab, id, index, name, data, frame, regen, units })
+    Ok(SketchTarget { tab, id, index, name, data, frame, regen, units, labels })
 }
 
 pub(super) fn editor(t: &SketchTarget) -> SketchEditor {
@@ -470,7 +473,8 @@ pub(crate) fn link_sketch_offset(ctx: &mut Ctx, args: &Value) -> Result<(), OpEr
 }
 
 /// Commit the edited sketch data ("Edit : Sketch 1").
-pub(super) fn commit(od: &mut OpenDoc, t: SketchTarget) -> Result<(), OpError> {
+pub(super) fn commit(od: &mut OpenDoc, mut t: SketchTarget) -> Result<(), OpError> {
+    t.labels.carry(&mut t.data);
     let ps = doc::studio(od.doc(), t.tab)?;
     let config = ps.configuration.defaults();
     let mut feature = ps.configuration.for_editing(&ps.features[t.index], &config);
@@ -574,6 +578,10 @@ fn constraint_json(data: &SketchData, sketch: FeatureId, c: &noshape_sketch::Con
         if let Some(e) = data.dimension_exprs.get(&c.id.0) {
             v["expression"] = json!(e.text);
         }
+        if let Some([x, y]) = data.dimension_labels.get(&c.id.0) {
+            let k = crate::ops::query::len_scale(units);
+            v["label"] = json!([r9(x * k), r9(y * k)]);
+        }
         if let Some(t) = data.dimension_tolerances.get(&c.id.0) {
             let unit = sm::dim_unit(&c.kind);
             let q = |x: f64| noshape_units::format_quantity_exact(noshape_units::Quantity::new(x, unit), units);
@@ -596,7 +604,7 @@ pub(super) fn sketch_state(od: &mut OpenDoc, tab: TabId, id: FeatureId, before: 
     let r = od.regenerate(tab, None)?;
     // As the app shows it: its Uses where the model has them now, its dimensions as their variables give them.
     if let Some(s) = r.context.sketch(id) {
-        data.sketch.adopt_solved(&s.sketch);
+        carrying_labels(&mut data, |d| d.sketch.adopt_solved(&s.sketch));
     }
     // Features the edit broke downstream (or that were already failing), as feature replies report them.
     let failed: Vec<Value> = features

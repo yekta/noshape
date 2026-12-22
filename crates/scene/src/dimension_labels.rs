@@ -1,0 +1,256 @@
+//! Sketch dimension labels that go with their geometry, as live's: it keeps a label by where it sits in its dimension
+//! (labelRatio, labelDistance, labelAngle), not by a place on the plane.
+
+use glam::{DMat2, DVec2};
+use noshape_model::sketch_feature::SketchData;
+use noshape_sketch::{Constraint, ConstraintId, ConstraintKind, Curve2, DistanceMode, EntityId, EntityKind, Sketch};
+
+use crate::sketch_mode::{line_of, rep_point};
+
+/// What a label is placed by: it sits at `at` + `axes` × its own two numbers, which stay as the geometry changes.
+#[derive(Clone, Copy, Debug)]
+struct Frame {
+    at: DVec2,
+    axes: DMat2,
+}
+
+impl Frame {
+    /// A linear dimension: the ratio along `span`, the distance across it (live2 hm1222-dimfollow: a LENGTH of 30 typed 60
+    /// keeps its label a quarter along and 10 mm above).
+    fn linear(at: DVec2, span: DVec2, across: DVec2) -> Self {
+        Self { at, axes: DMat2::from_cols(span, across) }
+    }
+
+    /// Round `centre`: the angle from `ray`, the distance in lengths of `ray`.
+    fn round(centre: DVec2, ray: DVec2) -> Self {
+        Self::linear(centre, ray, ray.perp())
+    }
+
+    fn of(sk: &Sketch, k: &ConstraintKind) -> Option<Self> {
+        let along = |a: DVec2, b: DVec2| Some(Self::linear(a, b - a, (b - a).try_normalize()?.perp()));
+        match *k {
+            ConstraintKind::Distance { a, b, mode: DistanceMode::Centerline, .. } => {
+                let axis_last = sk.kind(b) == Some(EntityKind::Line) && sk.entity(b).is_some_and(|e| e.construction);
+                let (other, axis) = if axis_last { (a, b) } else { (b, a) };
+                let (q, (l0, l1)) = (rep_point(sk, other)?, line_of(sk, axis)?);
+                Some(Self::linear(q, noshape_sketch::reflect(q, l0, l1) - q, (l1 - l0).try_normalize()?))
+            }
+            ConstraintKind::Distance { a, b, mode, .. } => {
+                let (mut at, mut span) = between(sk, a, b)?;
+                let across = match line_of(sk, a).or_else(|| line_of(sk, b)) {
+                    Some((l0, l1)) => {
+                        let d = (l1 - l0).try_normalize()?;
+                        span = d.perp() * span.dot(d.perp());
+                        d
+                    }
+                    None => span.try_normalize()?.perp(),
+                };
+                // Measured to the circles' rims.
+                let (sa, sb) = match mode {
+                    DistanceMode::Minimum => (1.0, 1.0),
+                    DistanceMode::Maximum => (-1.0, -1.0),
+                    DistanceMode::NearFar => (1.0, -1.0),
+                    _ => (0.0, 0.0),
+                };
+                let u = span.try_normalize()?;
+                at += u * radius(sk, a) * sa;
+                span -= u * (radius(sk, a) * sa + radius(sk, b) * sb);
+                Some(Self::linear(at, span, across))
+            }
+            // Its height from the first point (live2 hm1222-dimfollow: the second one dragged up leaves it).
+            ConstraintKind::HorizontalDistance { a, b, .. } => between(sk, a, b).map(|(at, d)| Self::linear(at, DVec2::new(d.x, 0.0), DVec2::Y)),
+            ConstraintKind::VerticalDistance { a, b, .. } => between(sk, a, b).map(|(at, d)| Self::linear(at, DVec2::new(0.0, d.y), DVec2::X)),
+            ConstraintKind::Length { curve, .. } | ConstraintKind::Rho { conic: curve, .. } => match sk.curve(curve)? {
+                Curve2::Line { a, b } => along(a, b),
+                Curve2::Arc { center, radius, start_angle, .. } => Some(Self::round(center, DVec2::from_angle(start_angle) * radius)),
+                c => {
+                    let (t0, t1) = c.domain();
+                    along(c.point(t0), c.point(t1))
+                }
+            },
+            // The angle round the centre, the distance in radii (live2 hm1221-userflow4 s321: 3.855 mm typed 5 takes the
+            // label from 30.3 to 39.5 px).
+            ConstraintKind::Radius { curve, .. } | ConstraintKind::Diameter { curve, .. } => match sk.curve(curve)? {
+                Curve2::Circle { center, radius } | Curve2::Arc { center, radius, .. } => Some(Self::round(center, DVec2::X * radius)),
+                _ => None,
+            },
+            ConstraintKind::EllipseRadius { ellipse, major: is_major, .. } => match sk.curve(ellipse)? {
+                Curve2::Ellipse { center, major, minor } | Curve2::EllipticalArc { center, major, minor, .. } => {
+                    along(center, center + if is_major { major } else { major.try_normalize()?.perp() * minor })
+                }
+                _ => None,
+            },
+            ConstraintKind::ArcAngle { arc, .. } => match sk.curve(arc)? {
+                Curve2::Arc { center, start_angle, .. } => Some(Self::round(center, DVec2::from_angle(start_angle))),
+                _ => None,
+            },
+            // The angle from the first line, the distance from the vertex (live's stored angles: 174 of 229 labels lie
+            // between the lines read so, those outside just past the second one).
+            ConstraintKind::Angle { a, b, .. } => {
+                let ((a0, a1), (b0, b1)) = (line_of(sk, a)?, line_of(sk, b)?);
+                let (da, db) = ((a1 - a0).try_normalize()?, (b1 - b0).try_normalize()?);
+                let den = da.perp_dot(db);
+                (den.abs() > 1e-9).then(|| Self::round(a0 + da * ((b0 - a0).perp_dot(db) / den), da))
+            }
+            _ => None,
+        }
+    }
+
+    /// Where a label that was at `label` here goes with the dimension as `now`.
+    fn carried(&self, now: &Self, label: DVec2) -> Option<DVec2> {
+        // (Of no size, it has no ratio to keep.)
+        let own = self.axes.inverse() * (label - self.at);
+        let to = now.at + now.axes * own;
+        (self.axes.determinant().abs() > 1e-15 && to.is_finite()).then_some(to)
+    }
+}
+
+/// From the first entity's place to the second's, a line's its start (the distance across is measured from the first:
+/// live2 hm1222-dimfollow, the second of two parallel lines dragged along itself leaves the label).
+fn between(sk: &Sketch, a: EntityId, b: EntityId) -> Option<(DVec2, DVec2)> {
+    let place = |e: EntityId| line_of(sk, e).map(|l| l.0).or_else(|| rep_point(sk, e));
+    let at = place(a)?;
+    Some((at, place(b)? - at))
+}
+
+fn radius(sk: &Sketch, e: EntityId) -> f64 {
+    match sk.curve(e) {
+        Some(Curve2::Circle { radius, .. } | Curve2::Arc { radius, .. }) => radius,
+        _ => 0.0,
+    }
+}
+
+/// The placed labels of a sketch and the dimensions they sit on, before an edit.
+#[derive(Clone, Debug, Default)]
+pub struct LabelPlaces(Vec<(ConstraintId, [f64; 2], Frame)>);
+
+impl LabelPlaces {
+    pub fn of(data: &SketchData) -> Self {
+        let frame = |c: &Constraint| Frame::of(&data.sketch, &c.kind);
+        Self(data.dimension_labels.iter().filter_map(|(id, l)| Some((ConstraintId(*id), *l, frame(data.sketch.constraint(ConstraintId(*id))?)?))).collect())
+    }
+
+    /// Moves each label with its dimension, now as in `data`. One moved since (dragged, or carried already) stays.
+    pub fn carry(&self, data: &mut SketchData) {
+        for (id, was, before) in &self.0 {
+            let Some(now) = data.sketch.constraint(*id).and_then(|c| Frame::of(&data.sketch, &c.kind)) else { continue };
+            if now.at == before.at && now.axes == before.axes {
+                continue;
+            }
+            if let Some(l) = data.dimension_labels.get_mut(&id.0)
+                && l == was
+                && let Some(to) = before.carried(&now, DVec2::from_array(*was))
+            {
+                *l = to.to_array();
+            }
+        }
+    }
+}
+
+/// `edit` with the labels going along with what it moves.
+pub fn carrying_labels<R>(data: &mut SketchData, edit: impl FnOnce(&mut SketchData) -> R) -> R {
+    let labels = LabelPlaces::of(data);
+    let r = edit(data);
+    labels.carry(data);
+    r
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const MM: f64 = 1e-3;
+
+    fn v(x: f64, y: f64) -> DVec2 {
+        DVec2::new(x, y) * MM
+    }
+
+    /// A sketch with a dimension labelled at `label` (mm), and its constraint.
+    fn labelled(build: impl FnOnce(&mut Sketch) -> ConstraintKind, label: DVec2) -> (SketchData, ConstraintId) {
+        let mut d = SketchData::default();
+        let kind = build(&mut d.sketch);
+        let cid = d.sketch.add_constraint(kind).unwrap();
+        d.dimension_labels.insert(cid.0, label.to_array());
+        (d, cid)
+    }
+
+    /// The label (mm) once `points` (now, then) moved.
+    fn after(d: &mut SketchData, cid: ConstraintId, points: &[(DVec2, DVec2)]) -> DVec2 {
+        carrying_labels(d, |d| {
+            let moves: Vec<_> = points.iter().flat_map(|(p, q)| {
+                let ids: Vec<_> = d.sketch.entities().filter(|e| e.kind() == EntityKind::Point && d.sketch.point(e.id).is_some_and(|x| x.distance(*p) < 1e-9)).map(|e| e.id).collect();
+                assert!(!ids.is_empty(), "a point at {p:?}");
+                ids.into_iter().map(|id| (id, *q))
+            }).collect();
+            for (id, q) in moves {
+                d.sketch.set_point(id, q).unwrap();
+            }
+        });
+        DVec2::from_array(d.dimension_labels[&cid.0]) / MM
+    }
+
+    fn near(a: DVec2, x: f64, y: f64) {
+        assert!(a.distance(DVec2::new(x, y)) < 1e-6, "{a:?}, not {x} {y}");
+    }
+
+    /// Live2 hm1222-dimfollow: 30 typed 60, the free end moving out; then the line dragged whole.
+    #[test]
+    fn a_lengths_label_keeps_its_ratio_along_and_its_distance_across() {
+        let (mut d, cid) = labelled(|s| ConstraintKind::Length { curve: s.add_line(v(-70.0, 25.0), v(-40.0, 25.0)), value: 0.03 }, v(-62.5, 35.0));
+        near(after(&mut d, cid, &[(v(-70.0, 25.0), v(-100.0, 25.0))]), -85.0, 35.0);
+        near(after(&mut d, cid, &[(v(-100.0, 25.0), v(-87.0, 41.0)), (v(-40.0, 25.0), v(-27.0, 41.0))]), -72.0, 51.0);
+        // Turned a quarter, it turns along.
+        near(after(&mut d, cid, &[(v(-27.0, 41.0), v(-87.0, 101.0))]), -97.0, 56.0);
+    }
+
+    /// The same take: the points' horizontal distance typed 60, the second point dragged up.
+    #[test]
+    fn a_horizontal_distances_label_keeps_its_height_from_the_first_point() {
+        let build = |s: &mut Sketch| ConstraintKind::HorizontalDistance { a: s.add_point(v(-70.0, -35.0)), b: s.add_point(v(-40.0, -25.0)), value: 0.03 };
+        let (mut d, cid) = labelled(build, v(-62.5, -47.0));
+        near(after(&mut d, cid, &[(v(-70.0, -35.0), v(-100.0, -35.0))]), -85.0, -47.0);
+        near(after(&mut d, cid, &[(v(-100.0, -35.0), v(-92.0, -35.0)), (v(-40.0, -25.0), v(-32.0, -13.0))]), -77.0, -47.0);
+    }
+
+    /// The same take: two parallel lines' distance typed 30, then the second line dragged, the first held level with it.
+    #[test]
+    fn a_label_between_parallel_lines_goes_across_with_them_and_along_with_the_first() {
+        let build = |s: &mut Sketch| {
+            let (a, b) = (s.add_line(v(20.0, 20.0), v(50.0, 20.0)), s.add_line(v(20.0, 35.0), v(50.0, 35.0)));
+            ConstraintKind::Distance { a, b, value: 0.015, mode: DistanceMode::Center }
+        };
+        let (mut d, cid) = labelled(build, v(58.0, 24.0));
+        near(after(&mut d, cid, &[(v(20.0, 35.0), v(20.0, 50.0)), (v(50.0, 35.0), v(50.0, 50.0))]), 58.0, 28.0);
+        let moved = [(v(20.0, 20.0), v(20.0, 32.0)), (v(50.0, 20.0), v(50.0, 32.0)), (v(20.0, 50.0), v(31.0, 62.0)), (v(50.0, 50.0), v(61.0, 62.0))];
+        near(after(&mut d, cid, &moved), 58.0, 40.0);
+    }
+
+    /// Live stores an angle's label by its angle from the first line and its distance from the vertex.
+    #[test]
+    fn an_angles_label_keeps_its_angle_from_the_first_line_and_its_distance() {
+        let build = |s: &mut Sketch| {
+            let (a, b) = (s.add_line(v(0.0, 0.0), v(40.0, 0.0)), s.add_line(v(0.0, 0.0), v(0.0, 30.0)));
+            ConstraintKind::Angle { a, b, value: std::f64::consts::FRAC_PI_2 }
+        };
+        let (mut d, cid) = labelled(build, v(12.0, 5.0));
+        near(after(&mut d, cid, &[(v(0.0, 30.0), v(25.0, 25.0))]), 12.0, 5.0);
+        near(after(&mut d, cid, &[(v(40.0, 0.0), v(0.0, 40.0))]), -5.0, 12.0);
+    }
+
+    /// A point's distance to a line of none has no ratio: the label stays, and one placed by hand since is left alone.
+    #[test]
+    fn a_label_stays_without_a_size_or_once_moved_by_hand() {
+        let build = |s: &mut Sketch| {
+            let (a, b) = (s.add_point(v(10.0, 0.0)), s.add_line(v(0.0, 0.0), v(40.0, 0.0)));
+            ConstraintKind::Distance { a, b, value: 0.0, mode: DistanceMode::Center }
+        };
+        let (mut d, cid) = labelled(build, v(15.0, 5.0));
+        near(after(&mut d, cid, &[(v(10.0, 0.0), v(10.0, 20.0))]), 15.0, 5.0);
+        let labels = LabelPlaces::of(&d);
+        d.dimension_labels.insert(cid.0, v(1.0, 2.0).to_array());
+        let p = d.sketch.entities().find(|e| d.sketch.point(e.id).is_some_and(|x| x.distance(v(10.0, 20.0)) < 1e-9)).unwrap().id;
+        d.sketch.set_point(p, v(10.0, 30.0)).unwrap();
+        labels.carry(&mut d);
+        near(DVec2::from_array(d.dimension_labels[&cid.0]) / MM, 1.0, 2.0);
+    }
+}

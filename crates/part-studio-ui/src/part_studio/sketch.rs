@@ -24,6 +24,7 @@ use noshape_model::reference::{DatumPlane, FeatureId, Reference};
 use noshape_model::regen::RegenOptions;
 use noshape_model::sketch_feature::SketchData;
 use noshape_render::{Drawable, Instance};
+use noshape_scene::dimension_labels::{LabelPlaces, carrying_labels};
 use noshape_units::{Dim, Quantity};
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -683,7 +684,12 @@ impl PartStudioView {
         let r = dialog.update(cx, |d, _| {
             d.sketch_data_mut().map(|data| {
                 data.sketch.set_quick_solves(quick);
+                // (A drag's labels go along at its release, in the editor.)
+                let labels = (!editor.geometry_dragging()).then(|| LabelPlaces::of(data));
                 let r = f(&mut editor, data);
+                if let Some(labels) = labels.filter(|_| !editor.geometry_dragging()) {
+                    labels.carry(data);
+                }
                 data.sketch.set_quick_solves(false);
                 r
             })
@@ -824,8 +830,10 @@ impl PartStudioView {
         // (The draft's starting state, as the handle arms: not an undo step.)
         let changed = dialog.update(cx, |d, _| {
             d.sketch_data_mut().is_some_and(|data| {
-                let values = data.sketch.adopt_values_where(&solved.sketch, same);
-                (first && data.sketch.adopt_geometry(&solved.sketch)) || values
+                carrying_labels(data, |data| {
+                    let values = data.sketch.adopt_values_where(&solved.sketch, same);
+                    (first && data.sketch.adopt_geometry(&solved.sketch)) || values
+                })
             })
         });
         if changed {

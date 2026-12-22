@@ -18,6 +18,8 @@ use noshape_model::sketch_feature::SketchData;
 use noshape_render::{LineData, LineSegment, PointData, PointSprite};
 use noshape_sketch::{AutoConstraint, ConstraintId, ConstraintKind, Curve2, DistanceMode, DragHandle, EntityId, EntityKind, Inference, InferenceContext, InferenceKind, Sketch, SketchTool, Transform};
 use noshape_units::{Dim, ExprValue, Quantity, UnitPrefs};
+
+use crate::dimension_labels::LabelPlaces;
 use std::f64::consts::{PI, TAU};
 use std::sync::Arc;
 
@@ -1006,8 +1008,8 @@ pub struct SketchEditor {
     drag: Option<DragState>,
     /// The sketch as a geometry drag found it: each step solves from it.
     drag_origin: Option<Arc<Sketch>>,
-    /// The circles the radius and diameter labels sat by as the drag began ([`round_places`]).
-    drag_round: Vec<RoundPlace>,
+    /// The dimension labels as the button went down: they go along with a drag at its release.
+    drag_labels: LabelPlaces,
     /// A geometry drag's release solves the sketch; off: the UI solves a slow sketch's off the UI thread.
     pub solve_on_drop: bool,
     /// Curves a dragged point lay on when its drag began: its drop takes nothing on them.
@@ -2101,6 +2103,7 @@ pub struct DimensionSolve {
     pub opts: noshape_sketch::SolveOptions,
     /// The shape kept when the value can't be solved.
     solved: Sketch,
+    labels: LabelPlaces,
     value: f64,
 }
 
@@ -2185,7 +2188,7 @@ impl SketchEditor {
             glyph_row_at: None,
             drag: None,
             drag_origin: None,
-            drag_round: Vec::new(),
+            drag_labels: LabelPlaces::default(),
             solve_on_drop: true,
             drag_held: Vec::new(),
             drag_with: None,
@@ -4564,7 +4567,7 @@ impl SketchEditor {
     }
 
     pub fn tool_down(&mut self, data: &mut SketchData, p: DVec2, hovered: Option<EntityId>, shift: bool, double_click: bool) -> EditOutcome {
-        self.drag_round.clear();
+        self.drag_labels = LabelPlaces::of(data);
         if self.text_dialog_open() {
             return EditOutcome::none();
         }
@@ -7476,7 +7479,6 @@ impl SketchEditor {
                 // A point pressed alone goes onto the pointer (live drag16-sk-line-length-end: pressed 1.8 mm off its
                 // end, the end is dropped at the pointer).
                 self.drag = Some(DragState::Geometry { handle, at: None });
-                self.drag_round = round_places(sk);
                 Some(DragStep { handle, to: p, off: self.drag_off(), origin: None, with: self.dragged_along(p), begins: true })
             }
             DragState::Geometry { handle, at } if at != Some(p) => Some(DragStep { handle, to: p, off: self.drag_off(), origin: self.drag_origin.clone(), with: self.dragged_along(p), begins: false }),
@@ -8066,7 +8068,7 @@ impl SketchEditor {
         }
         self.press = None;
         let drag_origin = self.drag_origin.take();
-        let drag_round = std::mem::take(&mut self.drag_round);
+        let drag_labels = std::mem::take(&mut self.drag_labels);
         self.drag_held.clear();
         self.drag_with = None;
         // An arrow clicked, not dragged, opens no box (live sketch-entity-copy-paste: the click after a paste on its
@@ -8356,7 +8358,7 @@ impl SketchEditor {
             None => EditOutcome::none(),
         };
         self.box_end = None;
-        carry_round_labels(data, &drag_round);
+        drag_labels.carry(data);
         out
     }
 
@@ -9406,6 +9408,7 @@ impl SketchEditor {
         }
         // The shape to keep when the new value can't be solved.
         let solved = data.sketch.clone();
+        let labels = LabelPlaces::of(data);
         let dim = dim_unit(&c.kind);
         // Stored with the workspace unit (live: "1" reopens as "1 mm", "2*5"
         // as "(2*5) mm"; "1 in" and "#var" stay), so a later change of the
@@ -9483,12 +9486,12 @@ impl SketchEditor {
             Some((curve, p)) => noshape_sketch::SolveOptions { light: vec![curve], still: vec![p], ..data.sketch.dimension_edit_options(cid) },
             None => (!scaled).then(|| data.sketch.free_line_edit_options(cid)).flatten().unwrap_or_else(|| data.sketch.dimension_edit_options(cid)),
         };
-        Ok(DimensionSolve { cid, opts, solved, value })
+        Ok(DimensionSolve { cid, opts, solved, labels, value })
     }
 
     /// [`Self::apply_dimension`] after its solve (`report`, `data.sketch` solved).
     pub fn finish_dimension(&mut self, data: &mut SketchData, job: DimensionSolve, report: noshape_sketch::SolveReport) -> Result<(), String> {
-        let DimensionSolve { cid, solved, value, .. } = job;
+        let DimensionSolve { cid, solved, labels, value, .. } = job;
         // The next fillet defaults to the radius just typed (live, 568).
         if let Some(ConstraintKind::Radius { curve, value }) = data.sketch.constraint(cid).map(|c| c.kind.clone())
             && self.fillet_session == Some(curve)
@@ -9508,7 +9511,7 @@ impl SketchEditor {
             }
         }
         if report.is_solved() {
-            carry_round_labels(data, &round_places(&solved));
+            labels.carry(data);
         }
         if !report.is_solved() {
             // Live (qa5 dim conflict): the value is taken (the label reads it,
@@ -12577,7 +12580,7 @@ fn curve_mid(sk: &Sketch, id: EntityId) -> Option<DVec2> {
 }
 
 /// Representative point of an entity for distances (point, center, midpoint).
-fn rep_point(sk: &Sketch, id: EntityId) -> Option<DVec2> {
+pub(crate) fn rep_point(sk: &Sketch, id: EntityId) -> Option<DVec2> {
     if let Some(p) = sk.point(id) {
         return Some(p);
     }
@@ -12588,7 +12591,7 @@ fn rep_point(sk: &Sketch, id: EntityId) -> Option<DVec2> {
     }
 }
 
-fn line_of(sk: &Sketch, id: EntityId) -> Option<(DVec2, DVec2)> {
+pub(crate) fn line_of(sk: &Sketch, id: EntityId) -> Option<(DVec2, DVec2)> {
     match sk.curve(id)? {
         Curve2::Line { a, b } => Some((a, b)),
         _ => None,
@@ -12856,42 +12859,6 @@ fn linear_dim(out: &mut Vec<[DVec2; 2]>, p1: DVec2, p2: DVec2, u: Option<DVec2>,
     arrow(out, q1, -dir, s);
     arrow(out, q2, dir, s);
     DimLine { index, q1, dir, len, t }
-}
-
-/// A radius or diameter dimension's circle: its label keeps its angle round the centre and its distance in radii (live's
-/// labelAngle and labelRatio; live2 hm1221-userflow4 s321: 3.855 mm typed 5 takes the label from 30.3 to 39.5 px).
-#[derive(Clone, Copy, Debug)]
-struct RoundPlace(ConstraintId, DVec2, f64);
-
-impl RoundPlace {
-    fn of(sk: &Sketch, c: &noshape_sketch::Constraint) -> Option<Self> {
-        let (ConstraintKind::Radius { curve, .. } | ConstraintKind::Diameter { curve, .. }) = c.kind else { return None };
-        match sk.curve(curve)? {
-            Curve2::Circle { center, radius } | Curve2::Arc { center, radius, .. } if radius > 0.0 => Some(Self(c.id, center, radius)),
-            _ => None,
-        }
-    }
-
-    /// Where a label that was at `label` goes with the circle as it is in `sk`.
-    fn carried(&self, sk: &Sketch, label: DVec2) -> Option<DVec2> {
-        let now = Self::of(sk, sk.constraint(self.0)?)?;
-        Some(now.1 + (label - self.1) * (now.2 / self.2))
-    }
-}
-
-fn round_places(sk: &Sketch) -> Vec<RoundPlace> {
-    sk.constraints().filter_map(|c| RoundPlace::of(sk, c)).collect()
-}
-
-/// Moves the radius and diameter labels with their circles, `before` as they were when the labels were put there.
-fn carry_round_labels(data: &mut SketchData, before: &[RoundPlace]) {
-    for r in before {
-        if let Some(l) = data.dimension_labels.get_mut(&r.0.0)
-            && let Some(at) = r.carried(&data.sketch, DVec2::new(l[0], l[1]))
-        {
-            *l = [at.x, at.y];
-        }
-    }
 }
 
 /// A radius or diameter dimension as its text sits (live sketch-edit-feel-1122 S2): outside the curve a leader from
@@ -15476,7 +15443,7 @@ mod tests {
         ed.apply_dimension(&mut d, len, "50", &UnitPrefs::default(), &noshape_units::EmptyScope).unwrap();
         let c = d.sketch.curve(line).unwrap();
         assert!((c.start_point() - v(-0.003, 0.003)).length() < 1e-9 && (c.end_point() - v(0.047, 0.003)).length() < 1e-9, "{c:?}");
-        assert_eq!(d.dimension_labels.get(&len.0), Some(&[0.022, 0.008]));
+        assert!(DVec2::from_array(d.dimension_labels[&len.0]).distance(v(0.022, 0.008)) < 1e-9, "{:?}", d.dimension_labels);
         ed.apply_dimension(&mut d, len, "40", &UnitPrefs::default(), &noshape_units::EmptyScope).unwrap();
         let c = d.sketch.curve(line).unwrap();
         assert!((c.start_point() - v(0.002, 0.003)).length() < 1e-9 && (c.end_point() - v(0.042, 0.003)).length() < 1e-9, "back: {c:?}");

@@ -11,6 +11,7 @@ use gpui_kit::*;
 use noshape_model::display::PlaneFrame;
 use noshape_model::reference::FeatureId;
 use noshape_render::{Drawable, Instance, LineData, LineSegment};
+use noshape_scene::dimension_labels::carrying_labels;
 
 /// Dimensions on display: the sketch and the hovered dimension.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -85,7 +86,7 @@ impl PartStudioView {
         // As the regeneration solved it (user strong-hook: #height 80 -> 85 mm, the shape at 85 and its label at 80).
         let mut data = (**stored).clone();
         if let Some(s) = self.context.as_ref().and_then(|c| c.sketch(shown.sketch)) {
-            data.sketch.adopt_solved(&s.sketch);
+            carrying_labels(&mut data, |d| d.sketch.adopt_solved(&s.sketch));
         }
         let data = &data;
         let frame: PlaneFrame = self.display.sketches.iter().find(|s| s.feature == shown.sketch)?.frame;

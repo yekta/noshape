@@ -924,7 +924,7 @@ fn sketch_dimension_follows_its_variable() {
     let line = |vertical: bool| rect["created"].as_array().unwrap().iter().find(|e| e["type"] == "line" && (num(&e["start"][0]) == num(&e["end"][0])) == vertical).unwrap()["id"].clone();
     let (side, base) = (line(true), line(false));
     let width = call(&mut ctx, "sketch_dimension", json!({ "sketch": sk, "entities": [base], "value": "30 mm" }))["dimension"].clone();
-    let dim = call(&mut ctx, "sketch_dimension", json!({ "sketch": sk, "entities": [side], "value": "#height" }))["dimension"].clone();
+    let dim = call(&mut ctx, "sketch_dimension", json!({ "sketch": sk, "entities": [side], "value": "#height", "label": [-10, 12.5] }))["dimension"].clone();
     let regions = call(&mut ctx, "sketch_get", json!({ "sketch": sk }))["regions"].clone();
     call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [regions[0]["id"]], "depth": "10 mm" } }));
     let check = |ctx: &mut Ctx, w: f64, h: f64| {
@@ -932,7 +932,11 @@ fn sketch_dimension_follows_its_variable() {
         let d = g["constraints"].as_array().unwrap().iter().find(|c| c["id"] == dim).unwrap().clone();
         assert_eq!((d["value"].as_str(), d["expression"].as_str()), (Some(format!("{h}").as_str()), Some("#height")), "{d}");
         let l = g["entities"].as_array().unwrap().iter().find(|e| e["id"] == side).unwrap().clone();
-        assert!(((num(&l["end"][1]) - num(&l["start"][1])).abs() - h).abs() < 1e-6, "{l}");
+        let (y0, y1) = (num(&l["start"][1]).min(num(&l["end"][1])), num(&l["start"][1]).max(num(&l["end"][1])));
+        assert!((y1 - y0 - h).abs() < 1e-6, "{l}");
+        // Its label a quarter up the side and 10 mm beside it, as placed on the 50 mm side.
+        let (x, y) = (num(&d["label"][0]) - num(&l["start"][0]), (num(&d["label"][1]) - y0) / h);
+        assert!((x.abs() - 10.0).abs() < 1e-6 && (y - 0.25).abs() < 1e-6, "{d} by {l}");
         let vol = num(&call(ctx, "query_parts", json!({}))["parts"][0]["volume"]);
         assert!((vol - w * h * 10.0).abs() < 1e-3, "{vol}");
     };
