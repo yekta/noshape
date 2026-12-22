@@ -6,8 +6,12 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 ## NOW
 
 ### STATE 2026-12-22 18:01 UTC (newest; the block below is 17:05, where they differ this one holds)
-- c879338e: NOT on main yet. Its first check was green, but main had changed part-studio-ui, so it has been rechecked since 17:17 (vibe2 is loaded). When it lands: its
-  sha to the lead AND qa, then land agent/skasm-lit.
+- c879338e LANDED as 644abf6a01 (sha sent to the lead and qa 18:15). NEXT: settle tk2's waking takes below, then rebase and land agent/skasm-lit (on main by 01:00
+  for the 05:00 cut). wr is green: 483 + 878 on 451cdeb42b; cc7e794b39 (scene only) has 611.
+- tk2 DONE 18:09: 74 match. SEVEN waking takes differ, each with one constraint or point too many in ours, so check for a rule, not only timing: ev1213-sketch-second-line-
+  end-0p3 / -0p6 / -1p2-above-first-end-y (s16), -2deg-off-perpendicular-after-hovering-first (s17), -3deg-off-backwards-after-hovering-first (s17),
+  -reversed-both-points-under-first (s17), -slanted-end-over-first-end (s18). Run them on 644abf6a01 too: does the lit rule cause them? The six hm1220-zreach-*-wake-*
+  differ first in the start's tooltip (the reference); four of them match only 31 of 46 states, so read past it.
 - agent/skasm-lit (worktree skasm-mac, clean) now has 6 commits: the lit rule's three and steep6's test (4317afaf8d), and
   - 451cdeb42b: qa's P1 SK-CONSTRAINT-WHICH-MOVES. Equal: the circle drawn first keeps its radius, unless only its centre is held. Midpoint: an end plumb or
     level with another point slides along that onto the held line. Coincident on 3+ lines: the first drawn keeps its heading. And SK-CIRCLE-TANGENT-TO-EXTENSION: a
