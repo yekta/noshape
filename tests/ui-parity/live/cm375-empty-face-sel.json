@@ -1,20 +1,20 @@
 {
  "scenario": "cm375-empty-face-sel",
- "recorded": "2026-12-06T05:36:54.292Z",
+ "recorded": "2026-12-22T21:58:30.384Z",
  "app": {
   "name": "live",
-  "version": "web runtime 0adacf98979b8345c542",
+  "version": "web runtime 4c2d0459d25659e861f8",
   "platform": "linux (Chrome over CDP, software GL)",
   "viewport": [
    1919,
    992
   ],
-  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-03.2"
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-16.1"
  },
  "live": {
   "document": "060c0461ca301a2c112f155e",
   "workspace": "96663039d748842f7c25efc6",
-  "element": "3a2bc1b33a65c135393ef4ef",
+  "element": "3813e9256fc05186377b668b",
   "start": "block",
   "startElement": "d0643b8ab31b96fd21acb45e",
   "runner": "live2 .nstate-uip-4.json"
@@ -102,7 +102,7 @@
     "key": "f"
    },
    "ok": true,
-   "ti": 27301,
+   "ti": 37490,
    "pointer": {
     "at": [
      1000,
@@ -111,7 +111,7 @@
     "hover": [],
     "element": "div.navbar-document-and-workspace-names.os-row"
    },
-   "tdown": 27308,
+   "tdown": 37496,
    "state": {
     "focus": {
      "kind": "none"
@@ -187,8 +187,9 @@
     },
     "measure": null
    },
-   "t": 29226,
-   "te": 29227
+   "t": 39393,
+   "te": 39393,
+   "shot": "hm1222-cm375-empty-face-sel--t1-s01.png"
   },
   {
    "step": 2,
@@ -198,7 +199,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 29227,
+   "ti": 39714,
    "state": {
     "focus": {
      "kind": "none"
@@ -274,8 +275,8 @@
     },
     "measure": null
    },
-   "t": 32730,
-   "te": 32730
+   "t": 43087,
+   "te": 43087
   },
   {
    "step": 3,
@@ -290,13 +291,66 @@
     }
    },
    "ok": true,
-   "ti": 32730,
-   "tmove": 32792,
-   "moves": 1,
+   "ti": 43087,
+   "tmove": 43161,
+   "moves": 2,
+   "mt": [
+    43161,
+    43173,
+    43183,
+    43210,
+    43234,
+    43270,
+    43320,
+    43376,
+    43399,
+    43418,
+    43428,
+    43445,
+    43462,
+    43479,
+    43495,
+    43511,
+    43528,
+    43545,
+    43564,
+    43579,
+    43598,
+    43617,
+    43635,
+    43646,
+    43664,
+    43681,
+    43697,
+    43715,
+    43728,
+    43746,
+    43763,
+    43786,
+    43798,
+    43812,
+    43829,
+    43846,
+    43862,
+    43879,
+    43895,
+    43912,
+    43928,
+    43945,
+    43962,
+    43978,
+    43995,
+    44012,
+    44028,
+    44045,
+    44062,
+    44078,
+    45438
+   ],
    "hover": [
     "JHK"
    ],
-   "tdown": 34110,
+   "tdown": 45437,
    "at": [
     1173,
     482
@@ -395,8 +449,9 @@
      "panel": null
     }
    },
-   "t": 36308,
-   "te": 36308
+   "t": 47468,
+   "te": 47468,
+   "shot": "hm1222-cm375-empty-face-sel--t1-s03.png"
   },
   {
    "step": 4,
@@ -406,7 +461,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 36308,
+   "ti": 47730,
    "state": {
     "focus": {
      "kind": "none"
@@ -497,8 +552,8 @@
      "panel": null
     }
    },
-   "t": 39144,
-   "te": 39144
+   "t": 50472,
+   "te": 50472
   },
   {
    "step": 5,
@@ -509,10 +564,75 @@
     }
    },
    "ok": true,
-   "ti": 39144,
-   "tmove": 39202,
-   "moves": 1,
-   "tdown": 39713,
+   "ti": 50472,
+   "tmove": 50518,
+   "moves": 2,
+   "mt": [
+    50518,
+    50544,
+    50566,
+    50586,
+    50608,
+    50635,
+    50663,
+    50714,
+    50729,
+    50746,
+    50762,
+    50779,
+    50795,
+    50812,
+    50830,
+    50846,
+    50863,
+    50882,
+    50896,
+    50913,
+    50934,
+    50950,
+    50965,
+    50984,
+    50996,
+    51012,
+    51030,
+    51047,
+    51062,
+    51079,
+    51095,
+    51112,
+    51130,
+    51146,
+    51186,
+    51279,
+    51294,
+    51307,
+    51320,
+    51333,
+    51346,
+    51363,
+    51384,
+    51398,
+    51412,
+    51434,
+    51447,
+    51463,
+    51478,
+    51495,
+    51513,
+    51529,
+    51546,
+    51562,
+    51579,
+    51598,
+    51612,
+    51632,
+    51652,
+    51673,
+    51686,
+    51703,
+    51965
+   ],
+   "tdown": 51965,
    "at": [
     1560,
     960
@@ -531,34 +651,35 @@
     "list": {
      "kind": "context-menu",
      "rows": [
-      "Edit Extrude 1\u2026",
-      "Edit Sketch 1\u2026",
+      "Edit Extrude 1…",
+      "Edit Sketch 1…",
       "Show dimensions",
-      "Show dependencies of Extrude 1\u2026",
-      "New sketch\u2026",
-      "Offset plane\u2026",
-      "Extrude\u2026",
-      "Revolve\u2026",
+      "Show dependencies of Extrude 1…",
+      "New sketch…",
+      "Offset plane…",
+      "Extrude…",
+      "Revolve…",
       "Hide Part 1",
-      "Isolate\u2026",
-      "Make transparent\u2026",
-      "Section view\u2026",
+      "Curve/surface analysis…",
+      "Isolate…",
+      "Make transparent…",
+      "Section view…",
       "Copy Part 1",
-      "Create Drawing of Part 1\u2026",
-      "Export as DXF/DWG\u2026",
-      "Export\u2026",
-      "Where used for Part 1\u2026",
+      "Create Drawing of Part 1…",
+      "Export as DXF/DWG…",
+      "Export…",
+      "Where used for Part 1…",
       "Clear selection",
       "Select",
-      "Select other\u2026",
+      "Select other…",
       "Zoom to fit",
       "Zoom to selection",
       "View normal to",
-      "Delete Part 1\u2026",
+      "Delete Part 1…",
       "Delete Extrude 1",
-      "Assign material for Part 1\u2026",
-      "Edit appearance for Part 1\u2026",
-      "Add appearance to face\u2026"
+      "Assign material for Part 1…",
+      "Edit appearance for Part 1…",
+      "Add appearance to face…"
      ],
      "highlighted": null,
      "disabled": []
@@ -645,8 +766,9 @@
      "panel": null
     }
    },
-   "t": 41860,
-   "te": 41860
+   "t": 54153,
+   "te": 54153,
+   "shot": "hm1222-cm375-empty-face-sel--t1-s05.png"
   },
   {
    "step": 6,
@@ -656,7 +778,7 @@
     "ms": 1300
    },
    "ok": true,
-   "ti": 41860,
+   "ti": 54449,
    "state": {
     "focus": {
      "kind": "none"
@@ -667,34 +789,35 @@
     "list": {
      "kind": "context-menu",
      "rows": [
-      "Edit Extrude 1\u2026",
-      "Edit Sketch 1\u2026",
+      "Edit Extrude 1…",
+      "Edit Sketch 1…",
       "Show dimensions",
-      "Show dependencies of Extrude 1\u2026",
-      "New sketch\u2026",
-      "Offset plane\u2026",
-      "Extrude\u2026",
-      "Revolve\u2026",
+      "Show dependencies of Extrude 1…",
+      "New sketch…",
+      "Offset plane…",
+      "Extrude…",
+      "Revolve…",
       "Hide Part 1",
-      "Isolate\u2026",
-      "Make transparent\u2026",
-      "Section view\u2026",
+      "Curve/surface analysis…",
+      "Isolate…",
+      "Make transparent…",
+      "Section view…",
       "Copy Part 1",
-      "Create Drawing of Part 1\u2026",
-      "Export as DXF/DWG\u2026",
-      "Export\u2026",
-      "Where used for Part 1\u2026",
+      "Create Drawing of Part 1…",
+      "Export as DXF/DWG…",
+      "Export…",
+      "Where used for Part 1…",
       "Clear selection",
       "Select",
-      "Select other\u2026",
+      "Select other…",
       "Zoom to fit",
       "Zoom to selection",
       "View normal to",
-      "Delete Part 1\u2026",
+      "Delete Part 1…",
       "Delete Extrude 1",
-      "Assign material for Part 1\u2026",
-      "Edit appearance for Part 1\u2026",
-      "Add appearance to face\u2026"
+      "Assign material for Part 1…",
+      "Edit appearance for Part 1…",
+      "Add appearance to face…"
      ],
      "highlighted": null,
      "disabled": []
@@ -781,62 +904,8 @@
      "panel": null
     }
    },
-   "t": 45173,
-   "te": 45175,
-   "liveRead": [
-    {
-     "read": "menus",
-     "result": [
-      {
-       "rect": [
-        1560,
-        337,
-        226,
-        627
-       ],
-       "rows": [
-        "Edit Extrude 1\u2026",
-        "Edit Sketch 1\u2026",
-        "Show dimensions",
-        "Show dependencies of Extrude 1\u2026",
-        "---",
-        "New sketch\u2026",
-        "Offset plane\u2026",
-        "Extrude\u2026",
-        "Revolve\u2026",
-        "---",
-        "Hide Part 1",
-        "Isolate\u2026",
-        "Make transparent\u2026",
-        "Section view\u2026",
-        "---",
-        "Copy Part 1",
-        "---",
-        "Create Drawing of Part 1\u2026",
-        "Export as DXF/DWG\u2026",
-        "Export\u2026",
-        "---",
-        "Where used for Part 1\u2026",
-        "---",
-        "Clear selection",
-        "Select \u25b8",
-        "Select other\u2026",
-        "---",
-        "Zoom to fit",
-        "Zoom to selection",
-        "View normal to",
-        "---",
-        "Delete Part 1\u2026",
-        "Delete Extrude 1",
-        "---",
-        "Assign material for Part 1\u2026",
-        "Edit appearance for Part 1\u2026",
-        "Add appearance to face\u2026"
-       ]
-      }
-     ]
-    }
-   ]
+   "t": 57607,
+   "te": 57607
   },
   {
    "step": 7,
@@ -845,8 +914,8 @@
     "name": "menu"
    },
    "ok": true,
-   "ti": 47086,
-   "shot": "/root/live-scratch/uipshots/cm375-empty-face-sel-menu.png",
+   "ti": 57607,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1222-cm375-empty-face-sel--t1-menu.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -857,34 +926,35 @@
     "list": {
      "kind": "context-menu",
      "rows": [
-      "Edit Extrude 1\u2026",
-      "Edit Sketch 1\u2026",
+      "Edit Extrude 1…",
+      "Edit Sketch 1…",
       "Show dimensions",
-      "Show dependencies of Extrude 1\u2026",
-      "New sketch\u2026",
-      "Offset plane\u2026",
-      "Extrude\u2026",
-      "Revolve\u2026",
+      "Show dependencies of Extrude 1…",
+      "New sketch…",
+      "Offset plane…",
+      "Extrude…",
+      "Revolve…",
       "Hide Part 1",
-      "Isolate\u2026",
-      "Make transparent\u2026",
-      "Section view\u2026",
+      "Curve/surface analysis…",
+      "Isolate…",
+      "Make transparent…",
+      "Section view…",
       "Copy Part 1",
-      "Create Drawing of Part 1\u2026",
-      "Export as DXF/DWG\u2026",
-      "Export\u2026",
-      "Where used for Part 1\u2026",
+      "Create Drawing of Part 1…",
+      "Export as DXF/DWG…",
+      "Export…",
+      "Where used for Part 1…",
       "Clear selection",
       "Select",
-      "Select other\u2026",
+      "Select other…",
       "Zoom to fit",
       "Zoom to selection",
       "View normal to",
-      "Delete Part 1\u2026",
+      "Delete Part 1…",
       "Delete Extrude 1",
-      "Assign material for Part 1\u2026",
-      "Edit appearance for Part 1\u2026",
-      "Add appearance to face\u2026"
+      "Assign material for Part 1…",
+      "Edit appearance for Part 1…",
+      "Add appearance to face…"
      ],
      "highlighted": null,
      "disabled": []
@@ -971,8 +1041,8 @@
      "panel": null
     }
    },
-   "t": 49362,
-   "te": 49362
+   "t": 59658,
+   "te": 59658
   },
   {
    "step": 8,
@@ -981,7 +1051,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 49362,
+   "ti": 59659,
    "pointer": {
     "at": [
      1560,
@@ -990,7 +1060,7 @@
     "hover": [],
     "element": "ul.context-menu-list.contextmenu-list"
    },
-   "tdown": 49370,
+   "tdown": 59663,
    "state": {
     "focus": {
      "kind": "none"
@@ -1081,8 +1151,9 @@
      "panel": null
     }
    },
-   "t": 52864,
-   "te": 52864
+   "t": 63071,
+   "te": 63071,
+   "shot": "hm1222-cm375-empty-face-sel--t1-s08.png"
   },
   {
    "step": 9,
@@ -1092,7 +1163,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 52864,
+   "ti": 63324,
    "state": {
     "focus": {
      "kind": "none"
@@ -1183,8 +1254,8 @@
      "panel": null
     }
    },
-   "t": 55624,
-   "te": 55624
+   "t": 66099,
+   "te": 66099
   },
   {
    "step": 10,
@@ -1193,8 +1264,8 @@
     "name": "after"
    },
    "ok": true,
-   "ti": 55624,
-   "shot": "/root/live-scratch/uipshots/cm375-empty-face-sel-after.png",
+   "ti": 66099,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1222-cm375-empty-face-sel--t1-after.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -1285,8 +1356,8 @@
      "panel": null
     }
    },
-   "t": 57655,
-   "te": 57655
+   "t": 68251,
+   "te": 68251
   },
   {
    "step": 11,
@@ -1295,7 +1366,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 57655,
+   "ti": 68251,
    "pointer": {
     "at": [
      1560,
@@ -1304,7 +1375,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 57659,
+   "tdown": 68262,
    "state": {
     "focus": {
      "kind": "none"
@@ -1395,8 +1466,9 @@
      "panel": null
     }
    },
-   "t": 61021,
-   "te": 61021
+   "t": 71647,
+   "te": 71647,
+   "shot": "hm1222-cm375-empty-face-sel--t1-s11.png"
   },
   {
    "step": 12,
@@ -1406,7 +1478,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 61021,
+   "ti": 71896,
    "state": {
     "focus": {
      "kind": "none"
@@ -1497,9 +1569,19 @@
      "panel": null
     }
    },
-   "t": 63777,
-   "te": 63777
+   "t": 74620,
+   "te": 74620
   }
  ],
- "t0_epoch_ms": 1796535387104
+ "t0_epoch_ms": 1797976672995,
+ "account": {
+  "reset": [],
+  "now": {
+   "sketchShowConstraints": false,
+   "previousSketchFont": "OpenSans-Regular.ttf",
+   "sketchShowExpressions": false,
+   "sketchShowErrors": true,
+   "sketchAutoNormalView": false
+  }
+ }
 }
