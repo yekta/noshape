@@ -379,6 +379,39 @@ impl Curve2 {
         }
     }
 
+    /// Where live puts a point clicked at `p` onto a circle or arc (live2 hm1222-ptczoom, 79 clicks): the curve is a chain
+    /// of 5° chords from 0° (an arc: from its start, the last chord the rest). `p` drops onto the chord whose infinite line
+    /// is nearest, of those it lies no further past the end of than off the line, and the foot moves out along the radius.
+    /// Two as near: the later (live ev1213-sketch-line-ended-near-circle-rim). None: another curve, or beyond the arc's ends.
+    pub fn closest_on_chords(&self, p: DVec2) -> Option<DVec2> {
+        let (center, radius, start, sweep) = match self {
+            Curve2::Circle { center, radius } => (*center, *radius, 0.0, std::f64::consts::TAU),
+            Curve2::Arc { center, radius, start_angle, end_angle } => {
+                angle_in_range((p - *center).to_angle(), *start_angle, end_angle - start_angle, 0.0)?;
+                (*center, *radius, *start_angle, end_angle - start_angle)
+            }
+            _ => return None,
+        };
+        let step = 5f64.to_radians();
+        let at = |a: f64| DVec2::from_angle(a) * radius;
+        let p = p - center;
+        let mut best: Option<(f64, DVec2)> = None;
+        for i in 0..(sweep / step - 1e-9).ceil() as usize {
+            let a = at(start + step * i as f64);
+            let chord = at(start + (step * (i + 1) as f64).min(sweep)) - a;
+            let length = chord.length();
+            let Some(dir) = chord.try_normalize() else { continue };
+            let t = (p - a).dot(dir);
+            let foot = a + dir * t;
+            let off = (p - foot).length();
+            let past = (-t).max(t - length).max(0.0);
+            if past <= off + radius * 1e-9 && best.is_none_or(|(d, _)| off <= d + radius * 1e-9) {
+                best = Some((off, foot));
+            }
+        }
+        best?.1.try_normalize().map(|d| center + d * radius)
+    }
+
     fn closest_numeric(&self, p: DVec2) -> (f64, DVec2, f64) {
         let size = self.size().max(1e-9);
         self.closest_from_samples(p, &self.tessellate_params(size * 2e-3))

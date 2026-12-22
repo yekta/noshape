@@ -498,7 +498,8 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                     _ => c.closest(cursor).1,
                 };
                 if seen(q - cursor) <= r && (!matches!(c, Curve2::Circle { .. } | Curve2::Arc { .. }) || left_ok(q - cursor)) {
-                    push(&mut out, InferenceKind::OnCurve, q, Some(e.id), None, vec![AutoConstraint::OnCurve(e.id)], 3);
+                    // (In reach by the curve's nearest point, put where live's chords have it.)
+                    out.push(Inference { kind: InferenceKind::OnCurve, position: c.closest_on_chords(cursor).unwrap_or(q), entity: Some(e.id), reference: None, constraints: vec![AutoConstraint::OnCurve(e.id)], distance: seen(q - cursor), priority: 3 });
                 }
             }
         }
@@ -1121,6 +1122,40 @@ mod tests {
         let ctx = InferenceContext { anchor: Some(v(0.0, 40.0)), ..ctx };
         let r = infer(&sk, v(100.0, 40.01), &ctx).into_iter().next().unwrap();
         assert_eq!((r.kind, r.constraints), (InferenceKind::Horizontal, vec![AutoConstraint::HorizontalLine]));
+    }
+
+    /// Live2 hm1219-hooksnap s120, s126, s460, hm1219-boxclick s119, s145, s148, ev1213-sketch-line-end-1p5-outside / -inside
+    /// and -line-ended-near-circle-rim (mm; pointer, where the Point or the Line's end went): up to 7.3 px off the curve.
+    #[test]
+    fn a_click_on_a_circle_or_arc_lands_by_its_5_degree_chords() {
+        let slot = (v(40.2033, 45.0222), 10.0, Some((v(40.2033, 55.0222), v(40.2033, 35.0222))));
+        let wide = (v(-24.9205, -9.8), 17.9238, Some((v(-9.9131, 0.0), v(-39.9279, 0.0))));
+        let small = (v(25.0582, -19.964), 4.9566, None);
+        let rim = (v(20.1017, 15.0074), 4.9566, None);
+        for ((center, radius, ends), px, at, live) in [
+            (slot, 0.275365, v(30.0148, 50.2541), v(31.2488, 49.4738)),
+            (slot, 0.275365, v(30.5655, 52.1817), v(32.3523, 51.2158)),
+            (slot, 0.189643, v(33.1875, 40.0001), v(32.0984, 39.1647)),
+            (wide, 0.275365, v(-15.6958, 5.645), v(-15.7281, 5.587)),
+            (small, 0.177765, v(22.0429, -16.7988), v(21.6475, -16.3675)),
+            (small, 0.177765, v(19.5541, -17.6876), v(20.4206, -18.2146)),
+            (rim, 0.275365, v(26.7104, 15.2828), v(25.0579, 14.9467)),
+            (rim, 0.275365, v(23.6814, 15.2828), v(25.0469, 15.3425)),
+            (rim, 0.275365, v(20.1017, 15.0074) + DVec2::splat(14.0 * 0.275365), v(23.6217, 18.4969)),
+        ] {
+            let mut sk = Sketch::new();
+            let c = match ends {
+                Some((s, e)) => sk.add_arc(center, s, e),
+                None => sk.add_circle(center, radius),
+            };
+            let ctx = InferenceContext { snap_radius: 7.5 * px, ..Default::default() };
+            let on = infer(&sk, at, &ctx).into_iter().find(|i| i.kind == InferenceKind::OnCurve && i.entity == Some(c)).unwrap();
+            assert!((on.position - live).length() < 3e-4, "{at:?}: {:?}, live {live:?}", on.position);
+        }
+        // Past an arc's end: the end, no chord's line run on.
+        let mut sk = Sketch::new();
+        let c = sk.add_arc(v(0.0, 0.0), v(10.0, 0.0), v(0.0, 10.0));
+        assert_eq!(sk.curve(c).unwrap().closest_on_chords(v(10.0, -0.1)), None);
     }
 
     #[test]
