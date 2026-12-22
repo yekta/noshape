@@ -200,29 +200,6 @@ impl Nearest {
         }
         best.map(|b| b.1)
     }
-
-    /// The points within `r` of `p` (squared distances), in no order; `todo` the tree's parts still to look at (kept
-    /// from call to call: a surface's thousands of samples each asked once, [`folds`]).
-    fn within(&self, p: DVec3, r2: f64, out: &mut Vec<usize>, todo: &mut Vec<(usize, usize)>) {
-        todo.clear();
-        todo.push((0usize, self.pts.len()));
-        while let Some((lo, hi)) = todo.pop() {
-            if lo >= hi {
-                continue;
-            }
-            let mid = (lo + hi) / 2;
-            let (a, b) = self.boxes[mid];
-            if (a - p).max(DVec3::ZERO).max(p - b).length_squared() > r2 {
-                continue;
-            }
-            let i = self.order[mid] as usize;
-            if (self.pts[i] - p).length_squared() <= r2 {
-                out.push(i);
-            }
-            todo.push((lo, mid));
-            todo.push((mid + 1, hi));
-        }
-    }
 }
 
 /// A NURBS curve's length from `t0` to `t1` (Gauss–Legendre, 4 points on each of 4 pieces a knot span it is on).
@@ -300,14 +277,14 @@ pub(super) struct Grid {
 
 impl Grid {
     pub(super) fn folds(&self) -> bool {
-        *self.folds.get_or_init(|| folds(&self.pts, &self.near))
+        *self.folds.get_or_init(|| folds(&self.pts))
     }
 }
 
 /// Whether samples ([`samples`]: u by u, each a run of the v values) of a surface come back near each other: two
 /// within a sample's farthest neighbour of it, a quarter as far apart as the shorter way between them along its rows
 /// and columns (a helical thread strip's neighbouring turns).
-fn folds(pts: &[(DVec2, DVec3)], near: &Nearest) -> bool {
+fn folds(pts: &[(DVec2, DVec3)]) -> bool {
     let nv = pts.iter().take_while(|x| x.0.x == pts[0].0.x).count().max(1);
     let nu = pts.len() / nv;
     if nu * nv != pts.len() || nu < 2 || nv < 2 {
@@ -334,28 +311,120 @@ fn folds(pts: &[(DVec2, DVec3)], near: &Nearest) -> bool {
     if lu.max(lv) < 8.0 * lu.min(lv) {
         return false;
     }
-    let (mut out, mut todo) = (Vec::new(), Vec::new());
-    for i in 0..nu {
-        for j in 0..nv {
-            let p = at(i, j);
-            let h = [(i.wrapping_sub(1), j), (i + 1, j), (i, j.wrapping_sub(1)), (i, j + 1)]
+    // (The farthest neighbour of each, squared.)
+    let reach: Vec<f64> = (0..pts.len())
+        .map(|k| {
+            let (i, j) = (k / nv, k % nv);
+            [(i.wrapping_sub(1), j), (i + 1, j), (i, j.wrapping_sub(1)), (i, j + 1)]
                 .iter()
                 .filter(|&&(a, b)| a < nu && b < nv)
-                .map(|&(a, b)| (at(a, b) - p).length_squared())
-                .fold(0.0f64, f64::max);
-            out.clear();
-            near.within(p, h, &mut out, &mut todo);
-            for &k in &out {
-                let (a, b) = (k / nv, k % nv);
-                let v_then_u = (along_v[i * nv + b] - along_v[i * nv + j]).abs() + (along_u[a * nv + b] - along_u[i * nv + b]).abs();
-                let u_then_v = (along_u[a * nv + j] - along_u[i * nv + j]).abs() + (along_v[a * nv + b] - along_v[a * nv + j]).abs();
-                if (pts[k].1 - p).length() < 0.25 * v_then_u.min(u_then_v) {
+                .map(|&(a, b)| (at(a, b) - at(i, j)).length_squared())
+                .fold(0.0f64, f64::max)
+        })
+        .collect();
+    let folded = |x: usize, y: usize| {
+        let (i, j, a, b) = (x / nv, x % nv, y / nv, y % nv);
+        let d2 = (at(a, b) - at(i, j)).length_squared();
+        let v_then_u = (along_v[i * nv + b] - along_v[i * nv + j]).abs() + (along_u[a * nv + b] - along_u[i * nv + b]).abs();
+        let u_then_v = (along_u[a * nv + j] - along_u[i * nv + j]).abs() + (along_v[a * nv + b] - along_v[a * nv + j]).abs();
+        d2 <= reach[x].max(reach[y]) && d2.sqrt() < 0.25 * v_then_u.min(u_then_v)
+    };
+    // Blocks of samples in pairs, split until a pair is too far apart for its samples' reach or for the longest way
+    // between them (each step along u the longest any column has there, each along v any row's), or down to a few
+    // samples (every sample against all in its reach took 0.1 s on one round of c2-impeller-loft).
+    let longest = |n: usize, m: usize, step: &dyn Fn(usize, usize) -> f64| {
+        let mut far = vec![0.0; n];
+        for i in 1..n {
+            far[i] = far[i - 1] + (0..m).map(|j| step(i, j)).fold(0.0f64, f64::max);
+        }
+        far
+    };
+    let far_u = longest(nu, nv, &|i, j| along_u[i * nv + j] - along_u[(i - 1) * nv + j]);
+    let far_v = longest(nv, nu, &|j, i| along_v[i * nv + j] - along_v[i * nv + j - 1]);
+    let blocks = Block::tree([0, nu, 0, nv], nv, pts, &reach, &far_u, &far_v);
+    let mut todo = vec![(0usize, 0usize)];
+    while let Some((x, y)) = todo.pop() {
+        let (p, q) = (&blocks[x], &blocks[y]);
+        if x != y {
+            let d2 = (q.lo - p.hi).max(p.lo - q.hi).max(DVec3::ZERO).length_squared();
+            let way = Block::way(p.at[0], p.at[1], q.at[0], q.at[1], &far_u) + Block::way(p.at[2], p.at[3], q.at[2], q.at[3], &far_v);
+            if d2 > p.reach.max(q.reach) || d2.sqrt() > 0.25 * way * (1.0 + 1e-9) {
+                continue;
+            }
+        }
+        match (p.halves, q.halves) {
+            (None, None) => {
+                if p.samples(nv).any(|k| q.samples(nv).any(|l| folded(k, l))) {
                     return true;
                 }
             }
+            (Some(h), _) if x == y => todo.extend([(h, h), (h + 1, h + 1), (h, h + 1)]),
+            (Some(h), None) => todo.extend([(h, y), (h + 1, y)]),
+            (Some(h), Some(_)) if p.count() >= q.count() => todo.extend([(h, y), (h + 1, y)]),
+            (_, Some(h)) => todo.extend([(x, h), (x, h + 1)]),
         }
     }
     false
+}
+
+/// A block of a grid of samples ([`folds`]): its first and past-its-last u and v index, its samples' box and greatest
+/// reach, and where its two halves are (side by side).
+struct Block {
+    at: [usize; 4],
+    lo: DVec3,
+    hi: DVec3,
+    reach: f64,
+    halves: Option<usize>,
+}
+
+impl Block {
+    /// `at` and its halves, theirs and so on, each split across its longer way: `at` first.
+    fn tree(at: [usize; 4], nv: usize, pts: &[(DVec2, DVec3)], reach: &[f64], far_u: &[f64], far_v: &[f64]) -> Vec<Block> {
+        let new = |at| Block { at, lo: DVec3::INFINITY, hi: DVec3::NEG_INFINITY, reach: 0.0, halves: None };
+        let mut blocks = vec![new(at)];
+        let mut next = 0;
+        while next < blocks.len() {
+            let [i0, i1, j0, j1] = blocks[next].at;
+            if blocks[next].count() > 4 {
+                let across_u = i1 - i0 > 1 && (j1 - j0 < 2 || far_u[i1 - 1] - far_u[i0] >= far_v[j1 - 1] - far_v[j0]);
+                let (i, j) = ((i0 + i1) / 2, (j0 + j1) / 2);
+                blocks[next].halves = Some(blocks.len());
+                blocks.extend(if across_u { [new([i0, i, j0, j1]), new([i, i1, j0, j1])] } else { [new([i0, i1, j0, j]), new([i0, i1, j, j1])] });
+            }
+            next += 1;
+        }
+        for x in (0..blocks.len()).rev() {
+            let (mut lo, mut hi, mut far) = (DVec3::INFINITY, DVec3::NEG_INFINITY, 0.0f64);
+            match blocks[x].halves {
+                Some(h) => {
+                    for b in &blocks[h..h + 2] {
+                        (lo, hi, far) = (lo.min(b.lo), hi.max(b.hi), far.max(b.reach));
+                    }
+                }
+                None => {
+                    for k in blocks[x].samples(nv) {
+                        (lo, hi, far) = (lo.min(pts[k].1), hi.max(pts[k].1), far.max(reach[k]));
+                    }
+                }
+            }
+            (blocks[x].lo, blocks[x].hi, blocks[x].reach) = (lo, hi, far);
+        }
+        blocks
+    }
+
+    fn count(&self) -> usize {
+        (self.at[1] - self.at[0]) * (self.at[3] - self.at[2])
+    }
+
+    fn samples(&self, nv: usize) -> impl Iterator<Item = usize> + use<> {
+        let [i0, i1, j0, j1] = self.at;
+        (i0..i1).flat_map(move |i| (j0..j1).map(move |j| i * nv + j))
+    }
+
+    /// The longest way from an index in `a0..a1` to one in `b0..b1`.
+    fn way(a0: usize, a1: usize, b0: usize, b1: usize, far: &[f64]) -> f64 {
+        (far[b1 - 1] - far[a0]).max(far[a1 - 1] - far[b0])
+    }
 }
 
 pub(super) fn cached_grid(ns: &FreeSurface, uv: [f64; 4]) -> std::sync::Arc<Grid> {
@@ -1562,8 +1631,7 @@ mod tests {
 
     /// The k-d tree's nearest point is the scan's, the first of equals included: a 41 x 23 grid on a wavy sheet with
     /// its first row collapsed to one point (a pole) and every point of its last row twice, against 2000 points near
-    /// it, 500 far off it, the grid's own points and points halfway between two; and the points within a distance are
-    /// the scan's.
+    /// it, 500 far off it, the grid's own points and points halfway between two.
     #[test]
     fn nearest_samples_are_the_scans() {
         let mut pts = Vec::new();
@@ -1588,17 +1656,71 @@ mod tests {
         qs.extend((0..500).map(|_| DVec3::new(rnd() * 60.0 - 25.0, rnd() * 60.0 - 25.0, rnd() * 80.0 - 40.0)));
         qs.extend(pts.iter().copied());
         qs.extend(pts.windows(2).map(|w| (w[0] + w[1]) * 0.5));
-        let (mut out, mut todo) = (Vec::new(), Vec::new());
         for q in qs {
             assert_eq!(near.of(q), scan(q), "at {q}");
-            let r2 = 0.6 * (q.z.abs() + 0.5);
-            out.clear();
-            near.within(q, r2, &mut out, &mut todo);
-            out.sort_unstable();
-            let all: Vec<usize> = (0..pts.len()).filter(|&i| (pts[i] - q).length_squared() <= r2).collect();
-            assert_eq!(out, all, "within {r2} of {q}");
         }
         assert_eq!(Nearest::new(Vec::new()).of(DVec3::ZERO), None);
+    }
+
+    /// A long strip found to come back near itself where a scan of every sample against every other finds it: helical
+    /// strips of every pitch from turns that lie on each other to far apart, a flat arc from half a turn to a turn and
+    /// a half, a hairpin from closed to open, both ways round.
+    #[test]
+    fn strips_that_fold_are_the_scans() {
+        let scan = |pts: &[(DVec2, DVec3)], nv: usize| {
+            let (nu, at) = (pts.len() / nv, |i: usize, j: usize| pts[i * nv + j].1);
+            let along = |i: usize, j: usize, a: usize, b: usize| -> f64 {
+                if i == a { (j.min(b)..j.max(b)).map(|x| (at(i, x + 1) - at(i, x)).length()).sum() } else { (i.min(a)..i.max(a)).map(|x| (at(x + 1, j) - at(x, j)).length()).sum() }
+            };
+            let far = |i: usize, j: usize| {
+                let mut h = 0.0f64;
+                for (a, b) in [(i.wrapping_sub(1), j), (i + 1, j), (i, j.wrapping_sub(1)), (i, j + 1)] {
+                    if a < nu && b < nv {
+                        h = h.max((at(a, b) - at(i, j)).length());
+                    }
+                }
+                h
+            };
+            let (lu, lv) = ((0..nv).map(|j| along(0, j, nu - 1, j)).fold(0.0, f64::max), (0..nu).map(|i| along(i, 0, i, nv - 1)).fold(0.0, f64::max));
+            f64::max(lu, lv) >= 8.0 * f64::min(lu, lv)
+                && (0..pts.len()).any(|x| {
+                    let (i, j) = (x / nv, x % nv);
+                    let h = far(i, j);
+                    (0..pts.len()).any(|y| {
+                        let (a, b) = (y / nv, y % nv);
+                        let d = (at(a, b) - at(i, j)).length();
+                        d <= h && d < 0.25 * f64::min(along(i, j, i, b) + along(i, b, a, b), along(i, j, a, j) + along(a, j, a, b))
+                    })
+                })
+        };
+        let mut found = [0; 2];
+        for shape in 0..3 {
+            for step in 0..14 {
+                let x = step as f64 / 13.0;
+                for (nu, nv) in [(60, 5), (24, 17)] {
+                    let strip = |s: f64, w: f64| match shape {
+                        0 => DVec3::new((s * 12.0).cos(), (s * 12.0).sin(), s * (0.05 + 2.0 * x) + 0.3 * w),
+                        1 => DVec3::new((1.0 + 0.2 * w) * (s * 6.3 * (0.5 + x)).cos(), (1.0 + 0.2 * w) * (s * 6.3 * (0.5 + x)).sin(), 0.0),
+                        _ => DVec3::new(1.0 - (2.0 * s - 1.0).abs(), (2.0 * s - 1.0) * 0.5 * x, 0.05 * w),
+                    };
+                    let mut grid = |turned: bool| {
+                        let (n, m) = if turned { (nv, nu) } else { (nu, nv) };
+                        let pts: Vec<(DVec2, DVec3)> = (0..n * m)
+                            .map(|k| {
+                                let uv = DVec2::new((k / m) as f64 / (n - 1) as f64, (k % m) as f64 / (m - 1) as f64);
+                                (uv, if turned { strip(uv.y, uv.x) } else { strip(uv.x, uv.y) })
+                            })
+                            .collect();
+                        let it = folds(&pts);
+                        assert_eq!(it, scan(&pts, m), "shape {shape} at {x}, {n} x {m}");
+                        found[it as usize] += 1;
+                    };
+                    grid(false);
+                    grid(true);
+                }
+            }
+        }
+        assert!(found.iter().all(|&n| n > 20), "{found:?}");
     }
 
     /// Two wavy strips of three spans each, one the other's mirror (their control points ±0.1 off a plane): apart by
