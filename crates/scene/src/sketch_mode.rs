@@ -9960,6 +9960,15 @@ impl SketchEditor {
         self.remeasured = self.selection.clone();
     }
 
+    /// A drawing tool is about to start: with the Construction button lit by what is selected, it draws construction
+    /// (live2 ev1214-session-sketch-2 s115: a spline handle's tip picked, `c`, a construction circle).
+    pub fn draw_as_shown(&mut self, data: &SketchData, tool: Tool) {
+        if tool.draws() && !self.selection.is_empty() && self.construction_shown(data) {
+            self.construction = true;
+            self.construction_from_selection = false;
+        }
+    }
+
     /// The Construction button's state (live 1853 addendum): construction
     /// mode, or a selection of construction curves only.
     pub fn construction_shown(&self, data: &SketchData) -> bool {
@@ -26542,6 +26551,29 @@ mod tests {
         let p = d.sketch.add_point(v(0.05, 0.05));
         ed.selection = vec![a, b, p];
         assert!(!ed.construction_shown(&d), "two construction lines and a solid point: off");
+    }
+
+    /// Live2 ev1214-session-sketch-2 s97-s117, ev1214-probe-offset-pick-hexagon: a spline handle's tip picked lights
+    /// Construction; a circle started then is construction, and Escape ends it. With a solid line picked it's solid.
+    #[test]
+    fn a_circle_started_with_construction_lit_is_construction() {
+        for lit in [true, false] {
+            let (mut ed, mut d) = editor(Tool::Select);
+            let s = d.sketch.add_fit_spline_with_handles(&[v(0.0, 0.0), v(0.03, 0.02), v(0.06, 0.0)]).unwrap();
+            let line = d.sketch.add_line(v(0.0, -0.01), v(0.04, -0.01));
+            let picked = if lit { d.sketch.handle_arms(s)[1].unwrap() } else { line };
+            ed.note_arm_pick(picked, lit);
+            ed.selection = vec![picked];
+            assert_eq!(ed.construction_shown(&d), lit);
+            ed.draw_as_shown(&d, Tool::Circle);
+            ed.set_tool(Tool::Circle);
+            click(&mut ed, &mut d, v(0.06, -0.04));
+            click(&mut ed, &mut d, v(0.07, -0.04));
+            let circle = d.sketch.entities().filter(|e| e.kind() == EntityKind::Circle).last().expect("a circle");
+            assert_eq!(circle.construction, lit);
+            ed.cancel();
+            assert!(!ed.construction_shown(&d) && ed.tool == Tool::Select);
+        }
     }
 
     /// Live cq159, cq173, tx161, pi175, ea167, us162: the Construction button after `q` and what it makes.

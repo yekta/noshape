@@ -3432,7 +3432,11 @@ impl PartStudioView {
             self.needs_regen = true;
         }
         let drew = self.sketch.as_ref().is_some_and(|s| s.tool.draws());
+        let data = self.sketch_data(cx);
         if let Some(ed) = &mut self.sketch {
+            if let Some(data) = &data {
+                ed.draw_as_shown(data, tool);
+            }
             ed.set_tool(tool);
         }
         if drew != tool.draws() {
