@@ -1672,6 +1672,56 @@ fn a_tangent_arcs_drags_keep_the_line_level_and_its_free_end() {
     }
 }
 
+/// Live chaindrag, 14 cases: an upright with a tangent arc from its end, the arc's far end free or with a level line on
+/// it. The upright's free end dragged: the arc keeps its radius and far end, the joint slides along the upright (from
+/// 180° away from the free end); an upright moved out of the radius' reach grows the arc. The joint dragged: it lands
+/// at the pointer and the radius follows. The far end never moves.
+#[test]
+fn an_upright_dragged_beside_its_tangent_arc_keeps_the_arcs_radius_and_far_end() {
+    let mm = |x: f64, y: f64| v(x, y) * 1e-3;
+    let half = [(-59.754, 10.051), (-39.79, 10.051), (-19.826, 10.051)];
+    // The free end, [joint, centre, far end], the joint dragged?, the dragged point's end, live's joint and centre.
+    let cases = [
+        ((-59.754, 50.254), half, false, (-56.174, 53.008), (-56.174, -1.356), (-36.21, -1.356)),
+        ((-59.754, 50.254), half, false, (-65.812, 50.254), (-65.812, 10.051), (-42.819, 10.051)),
+        ((-59.754, 50.254), half, false, (-49.841, 50.254), (-49.841, -7.199), (-29.877, -7.199)),
+        ((60.03, 50.254), [(60.03, 10.051), (79.858, 10.051), (80.131, -9.775)], false, (63.609, 53.008), (63.609, 9.775), (83.438, 9.775)),
+        ((-59.754, -29.877), half, true, (-56.174, 13.08), (-56.174, 13.08), (-37.874, 13.08)),
+        ((-59.754, -29.877), half, true, (-65.812, 10.051), (-65.812, 10.051), (-42.819, 10.051)),
+        ((-59.754, -29.877), half, true, (-49.841, 10.051), (-49.841, 10.051), (-34.834, 10.051)),
+        ((60.03, -29.877), [(60.029, 10.051), (80.131, 10.051), (80.131, 30.153)], true, (63.609, 13.08), (63.609, 13.08), (80.691, 13.08)),
+    ];
+    for (i, (free, [joint, centre, far], at_joint, to, live_joint, live_centre)) in cases.into_iter().enumerate() {
+        for level in [false, true] {
+            let mut sk = Sketch::new();
+            let line = sk.add_line(mm(free.0, free.1), mm(joint.0, joint.1));
+            let (free_id, line_end) = sk.endpoints(line).unwrap();
+            let (c, j, f) = (sk.add_point(mm(centre.0, centre.1)), sk.add_point(mm(joint.0, joint.1)), sk.add_point(mm(far.0, far.1)));
+            // (The arc runs from the joint round the side away from the upright's free end.)
+            let up = free.1 > joint.1;
+            let arc = if up { sk.add_arc_between(c, j, f) } else { sk.add_arc_between(c, f, j) }.unwrap();
+            sk.add_constraint(ConstraintKind::Vertical { a: line, b: None }).unwrap();
+            sk.add_constraint(ConstraintKind::Coincident { a: line_end, b: j }).unwrap();
+            sk.add_constraint(ConstraintKind::Tangent { a: line, b: arc }).unwrap();
+            if level {
+                let l = sk.add_line(mm(far.0, far.1), mm(far.0 - 9.913, far.1));
+                sk.add_constraint(ConstraintKind::Coincident { a: f, b: sk.endpoints(l).unwrap().0 }).unwrap();
+                sk.add_constraint(ConstraintKind::Horizontal { a: l, b: None }).unwrap();
+            }
+            assert!(sk.solve().is_solved(), "case {i}");
+            let handles = [(DragHandle::Point(if at_joint { j } else { free_id }), mm(to.0, to.1))];
+            assert!(sk.begin_drag(&handles));
+            // As a held pointer: each step solves from the drag's start.
+            assert!(sk.drag(&handles).drag_solved, "case {i}, level line {level}");
+            let live_free = if at_joint { (to.0, free.1) } else { to };
+            for (n, p, w) in [("free end", free_id, live_free), ("joint", j, live_joint), ("centre", c, live_centre), ("far end", f, far)] {
+                let at = sk.point(p).unwrap() * 1e3;
+                assert!((at - v(w.0, w.1)).length() < 0.01, "case {i}, level line {level}: {n} {at:?}, live {w:?}");
+            }
+        }
+    }
+}
+
 /// Live sk38-angle-free-lines s37: two free lines from one start, (10,10)-(40,14) drawn and picked first, then
 /// (10,10)-(25,30); their angle 45.67° typed as 60°: the first line turns about the start, the second stays.
 #[test]

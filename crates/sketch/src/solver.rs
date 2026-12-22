@@ -2755,6 +2755,9 @@ impl Sketch {
         }
         let [(DragHandle::Point(p), t)] = handles else { return None };
         let (p, t) = (*p, *t);
+        if let Some(placed) = self.lives_tangent_arc_drag(p, t) {
+            return Some(placed);
+        }
         // Nothing but `ok` constraints on `ids`, and their points used by `curve` alone.
         let loose = |curve: EntityId, ids: &[EntityId], ok: &dyn Fn(&ConstraintKind) -> bool| {
             !self.constraints().any(|c| !ok(&c.kind) && c.kind.entities().iter().any(|e| ids.contains(e)))
@@ -2807,6 +2810,76 @@ impl Sketch {
             }
         }
         None
+    }
+
+    /// An end of a Horizontal or Vertical line with a tangent arc on its other end or on this one, nothing else on the
+    /// two (live chaindrag, 14 cases). The arc's far end stays. The line's free end dragged: the arc keeps its radius,
+    /// the joint slides along the line (from a half circle away from the free end). The joint dragged: it lands at the
+    /// pointer, the radius following. `None` where that doesn't apply or the radius can't reach the far end.
+    fn lives_tangent_arc_drag(&self, p: EntityId, t: DVec2) -> Option<Vec<(DragHandle, DVec2)>> {
+        let mut at_p = self.coincident_class(p);
+        at_p.push(p);
+        self.entities().filter(|e| !e.external).find_map(|line| {
+            let Geometry::Line { start, end } = line.geometry else { return None };
+            let (free, line_end, at_joint) = if p == start || p == end {
+                let other = if p == start { end } else { start };
+                // (An arc on the dragged end makes it the joint.)
+                if at_p.len() > 1 { (other, p, true) } else { (p, other, false) }
+            } else if at_p.contains(&start) {
+                (end, start, true)
+            } else if at_p.contains(&end) {
+                (start, end, true)
+            } else {
+                return None;
+            };
+            let mut joint = self.coincident_class(line_end);
+            joint.push(line_end);
+            let mut on_joint = self.entities().filter(|e| e.id != line.id && e.kind() != EntityKind::Point && e.point_refs().iter().any(|q| joint.contains(q)));
+            let arc = on_joint.next().filter(|a| !a.external)?;
+            let Geometry::Arc { center, start: a, end: b } = arc.geometry else { return None };
+            let far = if joint.contains(&a) { b } else { a };
+            if on_joint.next().is_some() || !(joint.contains(&a) || joint.contains(&b)) || joint.contains(&far) {
+                return None;
+            }
+            let (mut level, mut tangent) = (None, false);
+            let own: Vec<EntityId> = [line.id, arc.id, center, free].into_iter().chain(joint.iter().copied()).collect();
+            for k in self.constraints().filter(|k| k.driving && k.kind.entities().iter().any(|e| own.contains(e))) {
+                match k.kind {
+                    ConstraintKind::Horizontal { a, b: None } if a == line.id => level = Some(DVec2::X),
+                    ConstraintKind::Vertical { a, b: None } if a == line.id => level = Some(DVec2::Y),
+                    ConstraintKind::Tangent { a, b } if [a, b].contains(&line.id) && [a, b].contains(&arc.id) => tangent = true,
+                    ConstraintKind::Coincident { a, b } if joint.contains(&a) && joint.contains(&b) => {}
+                    _ => return None,
+                }
+            }
+            let shared = |q: EntityId, own: EntityId| self.entities().any(|e| e.id != own && e.point_refs().contains(&q));
+            let along = level.filter(|_| tangent && !shared(free, line.id) && !shared(center, arc.id))?;
+            let (f0, j0, c0, q) = (self.point(free)?, self.point(line_end)?, self.point(center)?, self.point(far)?);
+            let r = (c0 - j0).length();
+            let across = (c0 - j0 - along * along.dot(c0 - j0)).normalize_or_zero();
+            let onto = |at: DVec2, from: DVec2| at + across * across.dot(from - at);
+            let (free_to, joint_to, centre_to) = if at_joint {
+                let reach = q - t;
+                let radius = reach.length_squared() / (2.0 * across.dot(reach));
+                (onto(f0, t), t, t + across * radius)
+            } else {
+                let foot = onto(j0, t) + across * r;
+                let square = r * r - across.dot(q - foot).powi(2);
+                if square < 0.0 {
+                    return None;
+                }
+                let (level_q, now) = (foot + along * along.dot(q - foot), along.dot(c0 - q));
+                let side = if now.abs() > 1e-3 * r { now.signum() } else { along.dot(j0 - f0).signum() };
+                let centre = level_q + along * (side * square.sqrt());
+                (t, centre - across * r, centre)
+            };
+            if !(centre_to.is_finite() && across.dot(centre_to - joint_to) > 0.0) {
+                return None;
+            }
+            let dragged = if at_joint { joint_to } else { free_to };
+            Some([(p, dragged), (free, free_to), (line_end, joint_to), (center, centre_to), (far, q)].into_iter()
+                .enumerate().filter(|(i, (id, _))| *i == 0 || *id != p).map(|(_, (id, at))| (DragHandle::Point(id), at)).collect())
+        })
     }
 
     /// A line dragged by its body with an end shared with another line (live2 sketch-drags run4 c2): it keeps its
