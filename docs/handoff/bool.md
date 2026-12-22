@@ -2,9 +2,9 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-22 09:19 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-22 10:18 UTC.
 
-## RESUME HERE (12-22 09:19 UTC)
+## RESUME HERE (12-22 10:18 UTC)
 1. FIRST: SPEED-KNURL-DECLINED (P1; verdict by ~11:45, on main by 13:00 for the 17:00 cut, else the 05:00 one). DONE AND
    COMMITTED: 974a30ce4c, branch bool-knurl2 in bool-twot (parked/bool-knurl2). Two causes, both in brep's boolean.rs:
    (a) 1784650280's merge of a crossing into a section's near end, now not where the other two faces' section passes there
@@ -13,13 +13,19 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-22 09:19 UT
    knifehandle 32/32 as live, a new T1 (4 and 10 grooves, 0.4 s; both declined before). OCCT's fallback was WRONG there, not
    only slow: 4 grooves left uncut, 269 mm3 taken by 10 grooves that take 37.5. App on spark (release CLI): 5.0 and 9.7 s
    (qa's machine, v0.4.107: 105 and 348 s).
-   GATE: my side only, 5 parts on spark, unit bool-side-knurl2 (/root/bool-scratch/gate-side2.sh), out side-knurl.out, logs
-   side-knurl/<part>.log, tickets SLOT_FIRST=1 (lead's leave, this gate only). Main's side = core-vol's gate's BASE
-   (19be3fe942; the same kernel, brep, lock and patches as my base f8761eed81, replay key 520e8f81..), never its branch side.
-   Keys and roles in side-knurl/keys. Both sides in: `gate-host.py run --part verdict --cmp base new` with the two roles on
-   spark, or cmpfiles on the two tsv of ~/agents/bool-gate/cache. The script touches spark's ~/.slot-held/bool-done at its end.
-   SHELL CORPUS (vibe2, change and parent): unit bool-shc-knurl, out shc.out, results ~/tmp/bool/shc-kn/{new,old}.txt: must
-   be alike but for the times. THEN land.sh as a unit from bool-twot, the sha to qa and the lead.
+   Same CLI but for boolean.rs, same host (spark, beside other jobs): 25 x 10 25.6 -> 2.5 s, 25 x 25 92.9 -> 5.6 s.
+   GATE 10:17: VERDICT FAIL, NOT LANDED: one document worse, c2-parting-line-draft-parting-line: main 17/17 as live, with
+   the fix 10/17, first at feature 10 "Split 3": BOTTOM and TOP each 13/36/26 faces/edges/vertices for live's 13/34/24.
+   All else passes: replays 4358 cases, 3937 ours on both sides, 0 new differences; 189 saved documents alike; Shell corpus
+   211/211 alike; brep, kernel 736, model 847, model-core 163 tests.
+   NEXT: which of (a), (b) splits those edges (each part 2 edges and 2 vertices more): NOSHAPE_PARITY_ONLY with each cause's
+   change alone (spark builds the ops test in ~3 min), narrow that rule, a T1 from that Split's Boolean, then the gate again.
+   bool-knurl2 (parked) is rebased on d7aa2bd309 = de0b7b1ed8; no brep, kernel or OCCT patch changed on main since f8761eed81.
+   THE GATE AGAIN: only the new side. Main's side is cached on spark: replays 520e8f81710fb985-570a4f564118, the suite and its saved
+   documents 3766d7860c11a3fd-52225efef3b2 = f8761eed81 ITSELF (core-vol's main 19be3fe942 has the same replay key but
+   other model code, so not its suite). gate-side2.sh queues the new side's five parts, gate-rest.sh the saved part and the
+   verdict (its main side's parts end at once, cached); ctests.sh the crate tests. SLOT_FIRST was for the first run only: ask.
+   Before landing also the 211 shells again (vibe2 ~/tmp/bool/shc-kn/run.sh; kbin-old stays right).
 2. T2-FUSE-TWO-CASES-INVALID (P2): FOUND, the test's fix in /root/bool-scratch/fuse-replay.diff, own land after the knurls.
    - 3eb0efc59f048742: tool 6 is itself invalid when read back (a vertex 9e-18 m past its tolerance: BREP text's 15 digits);
      our result has the recorded 70 faces and only that same fault. Bisect: declined at every step from v0.4.71 on.
@@ -28,6 +34,8 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-22 09:19 UT
      13430.002 (x86 and spark alike; not explained, ours was 13430.504).
    FILLET2-SEGV-SHELL2-FAILS-SLOWER (qa, P2; after these): NOT the sliver check (it never runs on that Shell 2). The time is
    the slabs' fuse, 33 slabs, 1.35 of 1.6 s in a dev build: ours declines it ("a non-manifold result"), OCCT runs.
+   Which rule: `whole_pair` (7de67304bd, on purpose): slab 21, a wall in facets, touches slab 12's B-spline wall along its
+   ridges and one whole edge of each coincides. Making it ours = that edge twice, once a solid. Low value: live errors too.
    segv.diff there: a cheaper pre-check for removes_a_cavity (for cli-suppress-segv), untimed.
 3. GATES
    - bool-accept f6d751c319 (parked/bool-accept, in bool-twot-gate): bool, parity and heavy
@@ -48,30 +56,29 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-22 09:19 UT
    - bool-gate-drop LANDED (0af1f6ae1b), its parked branch deleted. c3cd7003e8: rb.sh sends a waiting plain cargo run to the
      idlest of the Macs and spark; spark's slot no longer holds cargo runs. bool-handoff's tools are OLDER than main's on
      purpose while core-vol's gate reads rb.sh and gate-host.py there: move that worktree only once the gate is done.
-4. SHELL S1 (then S2, S3; DECISIONS 6c095a227a). WIP parked/bool-s1 = b3a2c01265, branch bool-s1 (bool-twot holds the knurl till it lands); it carries a
-   cherry-pick of core-vol 064c345cc2: drop it when that lands. Crate tests, corpus, gate NOT run on it.
+4. SHELL S1 (then S2, S3; DECISIONS 6c095a227a). WIP parked/bool-s1 = befa39ab31, branch bool-s1 (bool-twot is on
+   bool-knurl2); it carries a cherry-pick of core-vol 064c345cc2: drop it when that lands. Crate tests, corpus, gate NOT run.
    Route: crates/kernel/cpp/shell_sheets.cpp, behind env NOSHAPE_SHELL_SHEETS; shell.cpp only includes and calls it.
    LIVE: /root/onshape-research/live/bool/shell-fold-1222/index.md. The studio (never the import, for what builds): with the
    fillet 1.0 3014.4244, 1.2 3509.7879, 1.4 3969.399 (41 f), 1.5-2.0 and 3.0 error, 2.5 5839.1578 (35 f); without the fillet 1.4
    3958.0337 (33 f), 2.5 5831.3879 (27 f). Our cases ARE the import: live on it 3013.6125 / 3508.2518 / 3968.3351.
-   BUILD NOW (debug): box 0.4-2.5 as live less our box's own 0.196; nofil 0.5 1610.81, 1 3003.256, 1.4 3958.129, 1.5
-   4174.504; fil 0.4 1315.21, 1.2 3511.704 (58 f), 1.4 3972.695 (71 f). fil 1.0 built (3014.72) until the 0.9 um rule.
+   BUILD NOW (debug): box 0.8 3139.932, 1.5 5555.545 (22 f), 2.5 8628.945 (15 f; live 8629.141); nofil 1 3003.256 (36),
+   1.4 3958.129 (39), 1.5 4174.504 (36); fil 0.4 1315.208 (48), 1 3013.546 (48), 1.2 3509.114 (48), 1.4 3968.810 (51).
    FOUND this session:
    - the corner between two folding fillets is solved as one shared edge followed across the fold (corner_of,
      end_at_mitres): along the solid's edge it doubles back;
    - live ends a folding offset ~0.9 um of the offset's own length short of the fold (0.81-1.02 measured, at 6 places) and
      the straight part leaves there along the tangent (before_fold, SHORT): the rim now 35.628 / 35.462 for live's
      35.630 / 35.465;
-   - THE WALL IS RIGHT, THE TEST'S "Ok" VOLUME ISN'T: at 1.4 every inner face's area is within 0.25 mm2 of live's, and the
-   wall by faces_volume_precise is closed (the same to 0.02 mm3 about 4 points 100 mm apart): 3968.810 at 1.4 (live on the
-   import 3968.335), 3509.113 at 1.2 (3508.252), the part before 6205.328. The "Ok" number of the same shape is 3972.695 /
-   3511.704 (nofil 1.4 and the box: both agree). BRepMesh leaves out parts of the offset faces, so it can't judge.
-   NEXT: (a) why "Ok" (the probe's own volume, after the kernel's props) differs from faces_volume_precise by 3.9 / 2.6
-   on the filleted cases: a user would read that number; and the 0.5-0.9 mm3 left; (b) fil 1.0 "a fold's edge not one" (the message now says why: by the sheet's
-   side the fold goes back on itself); (c) 2.5: "an offsets' common line not found", gap 30.8 um at s 5.3586 (limit 25);
-   then whether a thin real hollow is left in the hose where live has none: "decision needed"; (d) face counts (54-71 for
-   live's 41: tube halves, strip + straight part, faces split by cells); the joined cavity reads BadOrientation; (e)
-   partial folds (t 1.8-2), fil-3; (f) route order: sheets first only where a kept face folds, else last; history, strip
+   - the volume 4 mm3 off was the wall's box, 150 m wide by the control points of the sheets' run-on: ends_with_its_faces
+     trims the surfaces in place. Left against live's import: -0.07 / +0.86 / +0.47 mm3 at 1.0 / 1.2 / 1.4, areas within 0.25 mm2;
+     live's own studio and import differ by 0.81 / 1.54 / 1.06;
+   - loose sheet ends stayed inside the cavity's cells as faces (71 faces for 51): SetAvoidInternalShapes; the cavity is valid;
+   - fil 1.5 lost a wall's piece in the sheets' fuse (5169 for ~4185): each sheet's pieces must now make up its area, tried
+     again looser, else a failure. fil 1.5 is refused (live too), nofil 1.5 builds (live errors).
+   - 2.5 mm hose: folds in two strips only, so it is S2's ("a folded face not run on").
+   NEXT: (d) the last faces (51 / 39 for live's 41 / 33: tube halves, strip + straight part; is joined_on_sheets needed beside
+   the unify?); (f) route order: sheets first only where a kept face folds, else last; history, strip
    UF3-TEMP and env switches, a real test for the T2 probe shell_fold_cases_dump, speed (4-10 s debug); (g) crate suites,
    Shell corpus with the change and its parent, live-refused cases, g++-13, gate, land. It fixes SHELL-FILLET-LOST (P1).
    THE RULE: drop where an offset folds (thickness x bend >= 1); the rest runs straight on along its tangent; a smooth

@@ -39,6 +39,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   still fails as live in about 0.8 s, or with bool's word that the check needs the time.
   The other two are fine: cli-suppress-segv 1017 -> 1165 ms (+15%), c2-surf-workshop-loft 21 -> 28 ms.
   bool 12-22 09:2x: not the sliver check, which never runs on this Shell 2. The time is its 33 slabs' fuse: our Boolean declines it ("a non-manifold result") and OCCT runs. Open.
+  12-22 10:18 bool: the slabs' fuse is declined on purpose (two solids sharing a whole edge without joining, 7de67304bd); low value, live errors too.
 
 ## qa 12-22 06:00: the drawing takes on green 44fd6cfae1 (vibe2, suites/parity-1222/drw.log): 396 of 427 match, 4249 of 4396 states
 Scored again 07:45 from the same recordings with psui's scorer fix (85500136fe): 386 -> 396, the ten submenu takes; no other take changed its result. The next line counts the first scoring.
@@ -98,6 +99,7 @@ Each fails alone with the same message on x86 too (vibe2, the land queue's test 
   Suspects, not bisected by commit: ca45e817cc (it changes how two faces' sections are made) and 14c277481d, the only two changes to crates/brep's boolean.rs in v0.4.71..v0.4.72.
   bool 12-22 09:2x: FIXED, in the gate, not landed (974a30ce4c). Both knurls are ours again: 5.0 and 9.7 s in the app (release CLI on spark, another machine than qa's). Causes: 1784650280
   and 497c3f4fc9. OCCT's result there was wrong too, not only slow: on 4 grooves of the Ø25 × 10 it cut nothing, on 10 grooves of the Ø25 × 25 it took 269 mm³ where they take 37.5.
+  12-22 10:18 bool: fix ready but NOT landed: its gate finds c2-parting-line-draft-parting-line worse (Split 3: each part 36 edges for live's 34); all else passes. Both knurls on one host, without and with it: 25.6 -> 2.5 s, 92.9 -> 5.6 s.
 - [ ] P2 **T2-SPHERES-CURVED-CUT-DECLINED (bool)** OURS declines, OCCT's result is used. kernel `bool_patterns::spheres_cut_from_a_curved_part_as_its_points_say`: "a piece shorter than its
   vertices' distance". In the app the feature stays Ok but differs from live: cf-surface-pattern's Surface Pattern 3 129/386/259 faces/edges/vertices, live 131/387/258 (the same in
   qa's runs of 12-08, 12-10 and 12-22, so not new).
