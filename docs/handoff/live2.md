@@ -1,4 +1,4 @@
-# live2 handoff (12-22 20:45 UTC): RESUME HERE
+# live2 handoff (12-22 21:10 UTC): RESUME HERE
 
 live2 captures live Onshape for the other agents (UI takes, REST probes) and answers their questions. Everything older: docs/handoff/archive/live2.md.
 Scratch = /root/live2-scratch/l24 (`l24` below); recorder = /root/live2-scratch/uip/run.mjs + patch.js + selpx.py.
@@ -23,23 +23,21 @@ Scratch = /root/live2-scratch/l24 (`l24` below); recorder = /root/live2-scratch/
 
 ## Settled 12-22 evening (all in live/REQUESTS.md)
 - COINCIDENT-N-LINES (skasm): (a) to (f) + the repeats of (e). Rule for (b), (c), (d2), (f): slide = the foot on line 1 of the nearest plumb start. (e): line 3's direction, line 1 turned about its midpoint, slid by line 3's foot (l24/c421/erule.py, 0.0001 mm). Open only: what makes (e) take line 3's direction.
-- MATE-TURN-TIE-AXIS (skasm): not a tie. mateConnectorCS is the connector, matedCS the frame after the mate's turn; implicit.rs:54 was coded from matedCS. The R4 fillet's own X is (0,1,0); turn_for_axes then gives (a), (b) PLUS_Y and (d) MINUS_Y. Left: (c), (f), (a) again (hm1222-mateturn-2; predicted MINUS_Y for (c) and (f)); reader l24/c421/mft.py; my "smallest turn" (mrule.py) is refuted by g1 of 12-01.
-- EQUAL-CIRCLE-KEEP, UF5-UPRIGHT-PICK, THIN-FACE-PICK (a table, not a rule), MATE-BOX-TIPS, CORNER-THREE-ROUNDS, STD-CONE-POINT-SHORTEST, DRW-MENU-ROW-OVER-SHEET, HOLE-TABLE-ORIGIN-LIT, MAX / MIN, DIM-LABEL-FOLLOWS.
+- MATE-TURN-TIE-AXIS (skasm), closed: mateConnectorCS is the connector, matedCS the frame after the mate's turn. The fillet's own X is (0,1,0), an extruded cylinder's along x too. (a), (b) PLUS_Y, the rest MINUS_Y. live/skasm/mate-turn-tie-1222.
+- EQUAL-CIRCLE-KEEP, UF5-UPRIGHT-PICK, THIN-FACE-PICK (a table, not a rule), MATE-BOX-TIPS, CORNER-THREE-ROUNDS, STD-CONE-POINT-SHORTEST, DRW-MENU-ROW-OVER-SHEET, HOLE-TABLE-ORIGIN-LIT, MAX / MIN, DIM-LABEL-FOLLOWS, FRAME-MENU-LINKED-ROWS, DXF-ARC-READS-CIRCLE, BOX-WINDOW-HIDDEN-EDGES (hidden = visible), GLYPH-ROW-LINE (arc, jumps). The lead's 19:07 list is done and reported.
 
 ## Queued to land
-- 9ef14435 (live2-cov): 42 takes' views, ten vprops / hole-table retakes, hole-table-precision-bottom-to-top, insert-view-top-1to1. When on main: name the takes in the relay for qa and psui (qa replays them).
+- live2-cov: 9ef14435 (insert-view-top-1to1) queued; its three earlier commits are on main and named in the relay. On top, local only: ea167-trim's retake; land.sh once 9ef14435 is on main. When on main: name the takes in the relay for qa and psui.
 - c5566261 (from the live-handoff worktree, branch live2-keeptools): 13 Boolean takes without the stale Keep tools seed (qa KEEP-TOOLS-SEED-STALE). When on main: tell qa the sha.
 
 ## Recording or queued, and where each answer goes
-- hm1222-boxhidden--t1/t2 -> psui 20:05 item 1, BOX-WINDOW-HIDDEN-EDGES (P2): boxes a, b, c, e, d, db; edges by id in l24/c421/box/<t1|t2>.json, box in each drag step's dragPx.
 - hm1222-heldline--t1/t2 -> psui 20:05 item 2 (P3): js label = state + offset, `pre` = what is lit.
-- hm1222-ea167-trim--t1 (read: live draws the line; the trim removes the whole arc) and --t2 -> qa P3 item 1. hm1222-dxfarc -> DXF-ARC-READS-CIRCLE. hm1222-framemenu -> FRAME-MENU-LINKED-ROWS.
-- diaarrow2-c12 / -c40 / -a40 -> psui/dia-arrow-1222.json. glyphrow2 -> sketch/glyphrow-line.json. closedref2, libsearch2 -> matrix-open-1222.json. cm375 / fa143 --t1/t2: compare and land (PSUI-BATCH-1450 item 3).
+- diaarrow2-c12 / -c40 / -a40 -> psui/dia-arrow-1222.json. closedref2, libsearch2 -> matrix-open-1222.json. cm375 / fa143 --t1/t2: compare and land (PSUI-BATCH-1450 item 3).
 - qa 19:48: asm41-tip (does the mate row's tooltip show values?), subasm-undo (already answered by behaviours.md, psui 20:05 item 3), dr441-insert ×3, doc-units-angle-decimals, ps-shift-mod-click-faces. Not queued: dr441-export-empty-drawing (L4 only; four old drawings of unknown origin in L4's document), the 13 vs-ps-* and vs-insert-set-last-viewed.
-- skasm: ptclevel -> ptcircle-level.json; dragclick ((a) to (e), (g)) -> dragclick.json; midspan (c420/ana_mid.py) -> levelpar.json `midspan`; dimloop-*, arcmid -> dimloop.json, arcmidsplit.json. SLOT-RIM-DRAG (five short drags of a Point on a slot's end arc, P3) must be added to REQUESTS again.
+- skasm: ptclevel -> ptcircle-level.json; dragclick ((a) to (e), (g)) -> dragclick.json; midspan (c420/ana_mid.py) -> levelpar.json `midspan`; dimloop-*, arcmid -> dimloop.json, arcmidsplit.json. COINCIDENT-N-LINES-2 (coinlines-g: l24/c421/coin.py, fit.py) and SLOT-RIM-DRAG (slotrim: slot centre after each drag) -> REQUESTS under each.
 - psui: linereach (c411/ana_reach.py), extband2 -> sketch/extpicked.json, zoomreach (c420/ana_menu.py) -> extoveredge.json, refcard1-3 -> drawing/refcard.json. qa P3: viewtop (the Projected view's parent after step 7).
 - Unchecked ISO sheets (the reader assumes 11 x 8.5): drw-sheet-properties-iso, drw-inspection-table-iso-scrolled.
 
 ## Clean up at the end
-- Leftover tabs on L4: list c410/g_left.js, delete `ELS=<ids> bash c410/run4.sh $PWD/c410/g_rmel.js`. The corner cases' Part Studio (id in c421/ke) in L2's scratch document. The "live2 uip …" documents.
+- Leftover tabs on L4: list c410/g_left.js, delete `ELS=<ids> bash c410/run4.sh $PWD/c410/g_rmel.js`. The "live2 uip …" documents.
 - REST by hand: L2 `bash c410/run.sh $PWD/<script>.js <KE>`, L4 `bash c410/run4.sh …`; use `await import('node:fs')` in those scripts.
