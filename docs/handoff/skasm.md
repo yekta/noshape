@@ -1,32 +1,31 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-22 22:12 UTC. Read docs/DECISIONS.md
+Updated 2026-12-22 23:04 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 2026-12-22 22:12 UTC (newest)
+### STATE 2026-12-22 23:04 UTC (newest)
 
-- **ON MAIN**: a04b011a12 (lit stack), 764ab42bb4 (hinge). Lead and qa told.
-- **IN THE LAND QUEUE, FOR 05:00: 609cad5d** (branch agent/skasm-arcend; checking since 21:45, the lead holds the candidate for it until 23:15): a point in the 5 px round a
-  constraint's SECOND tile is picked again (ea167-delete s28, pg191-ellarc-delete s32). Broken in v0.4.105 by 9f13c43e8b. When it lands: main sha to the lead AND qa, then replay
-  both takes on the first green with it, here: copy /root/green/noshape to ~/tmp/skasm/rel/vgreen/, `bash ~/tmp/skasm/rel/green.sh green 5971 <take>` (one app at a time, about 1 min each).
-- **agent/skasm-next, tip 595bfe576f, NOT QUEUED, for 17:00** (worktree skasm-mac, on top of 609cad5d), 11 commits: hooksnap s629; sk547 s14; Equal on two circles; parx s160;
-  Coincident on lines with plumb starts, and cases (e), (g2) (the line NEAREST line 1 joins first; free: the plumb line turns both); aligned rectangle's corner; Mirror box drag; a pasted
-  text (Construction lit, kept through one empty click); and **d55262396a = 6ee955396a, the fillet frame** (X is world Y on an axis along x, live2 mate-turn-tie-1222).
-  The lead wants the frame fix queued APART: it is alone on main in worktree skasm-uf3, branch agent/skasm-frame. Queue it once the mate takes match.
-  Tests on the stack: assembly 187, ops 115, connectors 15, scene 623 + 10, solver 66 + 256, clippy clean. UI (par-test on ymini, ~/tmp/skasm/all-ui.log): 6 of 8 parts at 22:12,
-  1,028 passed, 0 failed; it ran before 595bfe576f, which touches only noshape-scene.
-- **REPLAY tknx** (unit skasm-tknx, waiting in spark's slot since 20:03): 147 takes, among them every fillet / spline / cylinder mate take, 30 other mates, ex135, rp133 (old P2 rows).
-  The app is building on spark (~/tmp/skasm/sbm-next2.log); a background watcher then renames app-next2 to app-next and tknx-all.txt to tknx.txt IF tknx hasn't started. Check that it
-  did (`ssh spark 'wc -l tmp/skasm/tknx.txt'` = 147), else do it by hand. Results: spark:tmp/skasm/tknx. Then land skasm-next and the frame fix, one after the other.
-- **HINGE, hm1222-userflow5 s178: still differs.** On green 49b175a2 ours holds exactly 90 deg, live 89.7217 in both takes; asm433-rev-limits reads exactly 90. No pointer place gives
-  89.7217 (a recorded drag is 15 moves, 60 ms apart). Asked live2: HINGE-LIMIT-STEPS. qa told: open, P3, no regression.
-- **SETTLED: `moves` in a recording counts the recorder's calls**, not pointer moves; each call walks in steps of 10 px or less, as our replay (live2-scratch/uip/run.mjs:9).
-- **TO CODE: SLOT-RIM-DRAG (hooksnap s649), answered by live2** (REQUESTS.md under that name, live/skasm/slot-rim-1222.json): Newton on |centre - Point| - r from the old centre, least
-  change with y costing 7 times x: (14.4410, 19.4468) for s648. Exception (e): where x alone can do it, y stays. Only for a level slot: the 7 isn't explained, ask for a take before
-  using it on an upright or slanted one.
-- **WAITING FOR live2**: HINGE-LIMIT-STEPS, COINCIDENT-N-LINES-3 (could refute the nearest-line reading).
+- **ON MAIN**: a04b011a12 (lit stack), 764ab42bb4 (hinge), 0bbdc72ae2 (a point beside a constraint's second tile; in green ce23b55d47, ea167-delete and pg191-ellarc-delete match).
+- **agent/skasm-next, tip 692c2bd71c, clean, NOT QUEUED, for 17:00** (worktree skasm-mac; still on top of 609cad5d38, on main as 0bbdc72ae2: a rebase drops it). The 11 commits of
+  595bfe576f (hooksnap s629, sk547 s14, Equal on circles, parx, Coincident on lines, aligned rectangle, Mirror box drag, pasted text, clippy, the frame fix) and, new:
+  - **4efbf8bb15 SLOT-RIM-DRAG, coded** (`place_slot_by_rim`, solver.rs): a Point dragged on a level, sized slot's round end places the whole slot (x alone where it reaches, else
+    least change with y 7 times x), then the solve confirms it on a copy. The three slotrim2 cases and hooksnap s649's numbers are its test. An upright or slanted slot keeps the old drag.
+  - 22c899bb72 an upright line's tile beside the walk onto it (hm1217-recttile2-r s45); e6c743a64a the replay opens the Slot / Offset group under either name (10 takes);
+    692c2bd71c a test only (sk35: passes with and without the stack's changes tried, so it doesn't explain the take, which still differs on green cb76678f66).
+  Tests: at 4efbf8bb15 solver 66 + 257, scene 623 + 10, clippy clean on both, UI 1,372 passed, 0 failed. After it only the 47 tile tests, app clippy and the sk35 test ran: rerun
+  the scene and UI suites on the tip before queueing. Drop d55262396a from the stack if the frame lands first.
+- **The fillet frame, 6ee955396a** (worktree skasm-uf3, branch agent/skasm-frame), alone, NOT QUEUED: queue it when the mate takes in tknx match.
+- **REPLAY tknx** (unit skasm-tknx, third in spark's queue at 23:00, not started): 171 takes now. Its app-next was replaced at 22:59 by a build of 692c2bd71c plus one debug field
+  (`linesDBG` in the UI-DUMP; not committed). Added: snapprio k5 / k6, zreach wake-nc and preach, and qa's sample-2 sketch misses (sk35, te150d-perp-p1, vperp2, drag16-sk-glyph-horizontal,
+  recttile2-r / -t2 and others). `hv` in it is my own variant of sketch-hover-over-c, always "differs": read its linesDBG only. Log ~/tmp/skasm/tknx.log, results spark:tmp/skasm/tknx.
+- **OPEN, a real bug: a text picked 70 px away from itself** (sketch-hover-over-c s33: two texts "HH", iso view; the click at (10,48), 1.4 px from the rectangle's top line, picks entity 26,
+  a box line of the second text; live picks the line). Next: read `linesDBG` of step 33 in spark:tmp/skasm/tknx/hv.json.stderr, or ~/tmp/skasm/dbgtext.log (the same sketch built in a test).
+- **qa's sample-2** (app of 14:07): my reading of its sketch misses is in the relay (23:0x). Open there: recttile2-t2 s74 (row after a jump, no rule known).
+- **HINGE, hm1222-userflow5 s178**: ours 90, live 89.7217, both takes. Open, P3.
+- **SETTLED: `moves` in a recording counts the recorder's calls**, not pointer moves (live2-scratch/uip/run.mjs:9).
+- **WAITING FOR live2**: HINGE-LIMIT-STEPS, COINCIDENT-N-LINES-3, RIM-DRAG-PATH (new, P2: a fillet's or slot's arc pulled without a Point; the centre after each move).
 - **tk9's 26 differences, what is left** (~/tmp/skasm/tk9.log; `tk/` also holds logs of an older app: check their times):
   - in the replay: sn152 s20 and ev1213-...-1p5-outside-circle-rim s17 (first move after `l`: should be fixed by the lit stack), dt157, mirror-box, tx161, parx, sk546, sk547.
   - takes to redo or leave: tx186-new-italic, tx187-style-memory (Bold / Italic carried over in live's account), tx186-edit-bold (menu row older than hm1217), ev1211 / ev1212 "Delete 2
