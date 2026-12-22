@@ -262,10 +262,10 @@ impl DrawingEditor {
                 }
             }
             // Nor a Deviation's or Limits' stacked values (live dp213-tol-deviation, -tol-limits: "1.575"), nor a
-            // dimension's fit (live drw-dimension-tolerance-fit, -fit-tolerance-only, -fit-with-tolerance).
+            // dimension's fit, MAX or MIN (live drw-dimension-tolerance-fit, -fit-tolerance-only, -fit-with-tolerance, -max, -min).
             if sheet.annotations.iter().any(|a| {
                 use noshape_model::drawing::Tolerance;
-                a.id == id && (matches!(a.format.tolerance, Tolerance::Deviation { .. } | Tolerance::Limits { .. }) || dim && matches!(a.format.tolerance, Tolerance::Fit { .. }))
+                a.id == id && (matches!(a.format.tolerance, Tolerance::Deviation { .. } | Tolerance::Limits { .. }) || dim && matches!(a.format.tolerance, Tolerance::Fit { .. } | Tolerance::Max | Tolerance::Min))
             }) {
                 words.truncate(1);
             }

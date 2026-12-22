@@ -34,6 +34,11 @@ use noshape_model::drawing::{Annotation, AnnotationKind, DimUnits, FitMode, FitS
 pub const SYMBOLS: [&str; 14] = ["°", "Ø", "℄", "⌵", "↧", "⌴", "▢", "⌒", "±", "Ⓤ", "Ⓘ", "✟", "✝", "▷"];
 /// Precision list: label and decimals (None: the drawing's).
 pub use noshape_ops::drawing::PRECISIONS;
+/// The word a Max or Min tolerance shows beside the palette's tolerance button.
+fn limit_word(tol: &'static str) -> Option<&'static str> {
+    matches!(tol, "MAX" | "MIN").then_some(tol)
+}
+
 /// Tolerance lists (D35; hole callouts have no Basic).
 pub use noshape_ops::drawing::{DIM_TOLERANCES, HOLE_TOLERANCES};
 
@@ -498,7 +503,7 @@ impl DrawingEditor {
                 { "label": "Text above", "kind": "input", "value": d.above.read(cx).value().to_string() },
                 { "label": "Prefix", "kind": "input", "value": value(&d.prefix) },
                 { "label": "Quantity", "kind": "combo", "value": value(&d.value) },
-                { "label": "Value", "kind": "text", "value": null },
+                { "label": "Value", "kind": "text", "value": limit_word(d.tol) },
                 { "label": "Units", "kind": "select", "value": unit_label },
                 { "label": "Suffix", "kind": "input", "value": value(&d.suffix) },
                 { "label": "Text below", "kind": "input", "value": d.below.read(cx).value().to_string() },
@@ -796,9 +801,10 @@ impl DrawingEditor {
                 .child(crate::ui_script::mark(field(&d.prefix, Some(80.), 30.), || "field:Prefix".into()))
                 .child(crate::ui_script::mark(value_combo, || "field:Quantity".into()))
                 // Live drawing-hole-callout-panel: "Tolerance: <type>".
-                .child(crate::ui_script::mark(div().id("dp-tol-tip").debug_selector(|| "dp-tol-tip".into()), { let t = format!("Tolerance: {tol}"); move || format!("button:{t}") }).tooltip(crate::ui::tooltip(format!("Tolerance: {tol}"))).child(pbutton("dp-tol", tol_icon, 45., tol_items.clone(), false)))
-                .child(crate::ui_script::mark(crate::ui_script::mark(div().id("dp-units-tip"), || "button:Dimension units".into()), || "dropdown:Units".into()).tooltip(crate::ui::tooltip("Dimension units")).child(pbutton("dp-units", div().text_size(px(14.)).font_weight(FontWeight::BOLD).text_color(ink).child(unit_label).into_any_element(), 60., unit_items, false)))
-                .child(crate::ui_script::mark(field(&d.suffix, Some(80.), 30.), || "field:Suffix".into()))
+                .child(crate::ui_script::mark(div().ml(px(3.)).id("dp-tol-tip").debug_selector(|| "dp-tol-tip".into()), { let t = format!("Tolerance: {tol}"); move || format!("button:{t}") }).tooltip(crate::ui::tooltip(format!("Tolerance: {tol}"))).child(pbutton("dp-tol", tol_icon, 45., tol_items.clone(), false)))
+                .children(limit_word(d.tol).map(|w| div().debug_selector(|| "dp-limit-word".into()).w(px(33.)).pl(px(5.)).text_size(px(12.)).text_color(gpui_kit::rgb(0x333333)).child(w)))
+                .child(crate::ui_script::mark(crate::ui_script::mark(div().ml(px(4.)).debug_selector(|| "dp-units".into()).id("dp-units-tip"), || "button:Dimension units".into()), || "dropdown:Units".into()).tooltip(crate::ui::tooltip("Dimension units")).child(pbutton("dp-units", div().text_size(px(14.)).font_weight(FontWeight::BOLD).text_color(ink).child(unit_label).into_any_element(), 60., unit_items, false)))
+                .child(crate::ui_script::mark(div().ml(px(4.)).child(field(&d.suffix, Some(80.), 30.)), || "field:Suffix".into()))
         };
         // The dual row (live asbdd-9, a dimension showing its dual): "[ 0.39 ▾
         // (in) ▾ 👁 ]" on grey, the value read only; precision, units and
@@ -895,7 +901,9 @@ impl DrawingEditor {
             let blue = gpui_kit::rgb(0x1b72c4);
             let reset = h_flex().gap(px(1.)).child(div().text_size(px(9.)).text_color(blue).child("←")).child(div().text_size(px(13.)).text_color(ink).child("X")).child(div().text_size(px(9.)).text_color(blue).child("→")).into_any_element();
             let parens = h_flex().text_size(px(13.)).child(div().text_color(blue).child("(")).child(div().text_color(ink).child("XX")).child(div().text_color(blue).child(")")).into_any_element();
-            let oval = div().px(px(3.)).rounded_full().border_1().border_color(blue).text_size(px(11.)).text_color(ink).child("XX").into_any_element();
+            // (Greyed under a Basic tolerance, live hm1222-paltol.)
+            let (rule, word) = if d.tol == "Basic" { (gpui_kit::rgb(0x999999), gpui_kit::rgb(0x999999)) } else { (blue, ink) };
+            let oval = div().px(px(3.)).rounded_full().border_1().border_color(rule).text_size(px(11.)).text_color(word).child("XX").into_any_element();
             let dual = v_flex().items_center().line_height(px(11.)).child(div().text_size(px(12.)).text_color(blue).child("[XX]")).child(div().text_size(px(8.)).text_color(ink).child("x.xx")).into_any_element();
             toggles = toggles
                 .child(icon_toggle("dp-reset", reset, "Reset text position", false, |d| {
@@ -1064,7 +1072,8 @@ impl DrawingEditor {
                         this.launcher_palette_left(cx);
                     }
                 }))
-                .w(px(if hole { 497. } else { 405. }))
+                // (Live hm1222-paltol: 407 px, 35 more with the word MAX or MIN after the tolerance button.)
+                .w(px(if hole { 497. } else if limit_word(d.tol).is_some() { 442. } else { 407. }))
                 // Live: 1 px body padding, rows 2 px apart (hole callouts 3).
                 .p(px(if hole { 3. } else { 1. }))
                 .gap(px(if hole { 3. } else { 2. }))

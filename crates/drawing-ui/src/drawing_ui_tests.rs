@@ -713,6 +713,32 @@ fn the_dimension_palettes_value_follows_a_precision_picked(cx: &mut TestAppConte
     assert!(matches!(over, Some(noshape_model::drawing::AnnotationKind::LinearDimension { override_text: None, .. })), "no override: {over:?}");
 }
 
+/// Live hm1222-paltol: with a MAX or MIN tolerance the word stands 7 px right of the tolerance button, and the units
+/// move 35 px right; none with another tolerance.
+#[gpui::test]
+fn a_max_or_min_tolerance_shows_its_word_beside_the_button(cx: &mut TestAppContext) {
+    SUGGESTED.set(true);
+    DIMENSIONED.set(true);
+    let (window, editor) = drawing(cx, "palette-limit-word");
+    DIMENSIONED.set(false);
+    real_sheet(cx, window, &editor);
+    let id = cx.update(|cx| editor.read(cx).current_sheet().annotations.iter().find(|a| matches!(a.kind, noshape_model::drawing::AnnotationKind::LinearDimension { .. })).map(|a| a.id)).expect("a linear dimension");
+    cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_dim_palette(id, w, cx))).unwrap();
+    let mut places = |t: &'static str| {
+        cx.update(|cx| editor.update(cx, |e, cx| e.edit_palette(|d| d.tol = t, cx)));
+        draw(cx, window);
+        let mut v = gpui::VisualTestContext::from_window(window, cx);
+        let button = v.debug_bounds("dp-tol-tip").expect("the tolerance button");
+        let units = v.debug_bounds("dp-units").expect("the units");
+        (v.debug_bounds("dp-limit-word").map(|b| f32::from(b.left() - button.right())), f32::from(units.left() - button.right()))
+    };
+    assert_eq!(places("None"), (None, 6.));
+    for t in ["MAX", "MIN"] {
+        assert_eq!(places(t), (Some(2.), 41.), "(its text 5 px in)");
+    }
+    assert_eq!(places("Basic"), (None, 6.));
+}
+
 /// Live2 dim-palette-halo: a transparent halo (40 px left, 20 right, 30 above and below) around the dimension palette
 /// closes a palette not yet clicked into, and keeps it open once it has been (a click into Prefix, a Precision pick).
 #[gpui_kit::test]
