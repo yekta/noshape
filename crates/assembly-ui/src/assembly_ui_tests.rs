@@ -1397,6 +1397,50 @@ fn a_replicates_own_mates_are_not_among_the_assemblys_mates(cx: &mut TestAppCont
     assert_eq!(all, ["Fastened 1", "Fastened 1"]);
 }
 
+/// Live rp517-indiv-all-three s17, rp517-features-two s15: a pick on the Replicate's own seed or copy is a missing
+/// selection: the row stays black, its tooltip counts them.
+#[gpui::test]
+fn a_replicates_row_counts_the_picks_it_cannot_use(cx: &mut TestAppContext) {
+    let path = two_parts_document(cx, "replicate-missing", |ctx| {
+        let face = |ctx: &mut Ctx, instance: &str, z: f64| call(ctx, "assembly_entities", json!({ "tab": "Assembly 1", "instance": instance, "kind": "faces", "normal": [0, 0, z] }))["faces"][0]["id"].clone();
+        let (top, bottom) = (face(ctx, "Part 1 <1>", 1.0), face(ctx, "Part 2 <1>", -1.0));
+        call(ctx, "assembly_mate_connector", json!({ "tab": "Assembly 1", "on": { "instance": "Part 1 <1>", "entity": top } }));
+        call(ctx, "assembly_mate", json!({ "tab": "Assembly 1", "type": "fastened", "a": { "instance": "Part 2 <1>", "entity": bottom }, "b": { "connector": "Mate connector 1" } }));
+        call(ctx, "assembly_pattern", json!({ "tab": "Assembly 1", "kind": "replicate", "seeds": ["Part 2 <1>"], "scope_refs": [{ "instance": "Part 1 <1>" }] }));
+    });
+    let (window, view) = open_assembly_with_front(cx, &path);
+    let tip = |cx: &mut TestAppContext| {
+        draw(cx, window);
+        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+        let row = vcx.debug_bounds("pattern-row Replicate 1").expect("Replicate 1's row").center();
+        vcx.simulate_mouse_move(gpui_kit::point(row.x, row.y + px(200.)), None, gpui_kit::Modifiers::default());
+        cx.executor().advance_clock(std::time::Duration::from_millis(1500));
+        draw(cx, window);
+        crate::ui_script::clear_tooltip();
+        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+        vcx.simulate_mouse_move(row, None, gpui_kit::Modifiers::default());
+        cx.executor().advance_clock(std::time::Duration::from_millis(1500));
+        draw(cx, window);
+        crate::ui_script::shown_tooltip()
+    };
+    assert_eq!(tip(cx).as_deref(), Some("Replicate 1"));
+    for (count, name) in [(1, "Part 2 <1>"), (2, "Part 2 <2>")] {
+        cx.update(|cx| {
+            view.update(cx, |v, cx| {
+                let on = instance(v, name, cx);
+                v.edit("Replicate 1", cx, |asm| {
+                    let noshape_model::assembly::PatternKind::Replicate { scope_refs, .. } = &mut asm.patterns[0].kind else { panic!("a Replicate") };
+                    scope_refs.push(noshape_model::assembly::ScopeEntity { instance: on, path: vec![], entity: None });
+                });
+            })
+        });
+        assert_eq!(tip(cx), Some(format!("Replicate 1: {count} missing selection(s).")));
+    }
+    let state = cx.update(|cx| view.read(cx).ui_state(cx));
+    let row = state["features"]["rows"].as_array().unwrap().iter().find(|r| r["name"] == "Replicate 1").cloned();
+    assert_eq!(row.map(|r| r["state"].clone()), Some(json!("ok")), "{}", state["features"]);
+}
+
 /// Live asm42-linear-pattern-edit-later s28: an edited pattern's row is selected and edited; its seed's row is selected,
 /// not related.
 #[gpui::test]

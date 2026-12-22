@@ -1211,6 +1211,15 @@ impl AssemblyView {
         )
     }
 
+    /// The picks of a Replicate's match scope it can't use: on its own seed or on one of its copies (live
+    /// rp517-indiv-all-three, rp517-features-two), or on an instance that is gone.
+    fn missing_scope_picks(&self, pat: &InstancePattern, cx: &App) -> usize {
+        let PatternKind::Replicate { scope_refs, .. } = &pat.kind else { return 0 };
+        let Some(asm) = self.assembly(cx) else { return 0 };
+        let unusable = |id: InstanceId| pat.seeds.contains(&id) || pat.generated.iter().any(|g| g.instance == id) || asm.instance(id).is_none();
+        scope_refs.iter().filter(|r| unusable(r.instance)).count()
+    }
+
     /// A pattern's row; `expanded`: its caret open (its instances listed).
     pub(super) fn pattern_row(&self, pat: &InstancePattern, error: Option<String>, expanded: bool, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
@@ -1259,8 +1268,12 @@ impl AssemblyView {
             .child(pattern_icon(icon, error.is_some() && !suppressed, cx))
             .child(crate::assembly_view::suppressed_text(div().flex_1().truncate(), suppressed).child(crate::ui::user_text(pat.name.clone())))
             // Live: "Replicate 1 has error: A target scope must be selected." (mistake-asm-replicate-features-nothing s9);
-            // a healthy row its name (asm26-replicate-timed s14).
-            .map(|d| crate::assembly_flyout::with_row_tip(d, error.map_or_else(|| pat.name.clone(), |e| format!("{} has error: {e}", pat.name))))
+            // a healthy row its name (asm26-replicate-timed s14), with the picks it can't use (rp517-indiv-all-three s17).
+            .map(|d| {
+                let missing = self.missing_scope_picks(pat, cx);
+                let healthy = || if missing == 0 { pat.name.clone() } else { format!("{}: {missing} missing selection(s).", pat.name) };
+                crate::assembly_flyout::with_row_tip(d, error.map_or_else(healthy, |e| format!("{} has error: {e}", pat.name)))
+            })
             .on_hover(cx.listener(move |this, h: &bool, _, cx| {
                 let new = if *h { Some(id) } else { None };
                 if this.list_hover_mate != new {
