@@ -1198,6 +1198,25 @@ fn a_loops_new_offset_distance_scales_nothing() {
     ] {
         sk.add_constraint(k).unwrap();
     }
+    // The lines hanging on the loop: up from the bottom's middle to the top, one ending on the slanted side, one on the right side.
+    let mut hanging = |a: (f64, f64), b: (f64, f64)| {
+        let (a, b) = (sk.add_point(mm(a.0, a.1)), sk.add_point(mm(b.0, b.1)));
+        (sk.add_line_between(a, b).unwrap(), a, b)
+    };
+    let up = hanging((30.0148, 0.0), (30.0148, 10.0508));
+    let to_slant = hanging((45.1599, 7.0218), (56.5668, 7.0218));
+    let to_side = hanging((2.2029, 25.1959), (20.1017, 25.1959));
+    for k in [
+        ConstraintKind::Midpoint { point: up.1, curve: bottom },
+        ConstraintKind::Perpendicular { a: up.0, b: bottom },
+        ConstraintKind::Coincident { a: up.2, b: top },
+        ConstraintKind::Parallel { a: to_slant.0, b: bottom },
+        ConstraintKind::Coincident { a: to_slant.2, b: slant },
+        ConstraintKind::Parallel { a: to_side.0, b: bottom },
+        ConstraintKind::Coincident { a: to_side.2, b: side },
+    ] {
+        sk.add_constraint(k).unwrap();
+    }
     let r = sk.offset(&[bottom, slant, top, side, arc, left], -0.005).unwrap();
     assert!(sk.solve().is_solved());
     let lowest = |sk: &Sketch| r.created.iter().filter_map(|e| sk.point(*e)).fold(DVec2::splat(f64::INFINITY), DVec2::min);
@@ -1215,6 +1234,12 @@ fn a_loops_new_offset_distance_scales_nothing() {
     assert!((sk.point(c).unwrap() - mm(12.0508, 40.0656)).length() < 1e-6, "{:?}", sk.point(c));
     let copy = r.created.iter().find_map(|e| match sk.curve(*e)? { Curve2::Arc { radius, .. } => Some(radius), _ => None }).unwrap();
     assert!((copy - 15.0508e-3).abs() < 1e-6, "{copy}");
+    // The hanging lines go along as wholes.
+    for (l, a, b) in [(up, (30.508, 0.0), (30.508, 12.0508)), (to_slant, (45.1599, 9.0218), (56.5668, 9.0218)), (to_side, (6.2029, 25.1959), (24.1017, 25.1959))] {
+        for (q, at) in [(l.1, a), (l.2, b)] {
+            assert!((sk.point(q).unwrap() - mm(at.0, at.1)).length() < 1e-6, "{:?}, live {at:?}", sk.point(q));
+        }
+    }
 }
 
 /// A loop of lines through `points` (mm), the first on the Origin if it's there, offset 5 mm with side `first` picked first

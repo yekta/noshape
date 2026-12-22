@@ -225,7 +225,7 @@ impl Inference {
 
 /// Whether a constraint holds line `l`'s direction: its own Horizontal / Vertical or Fix, or a Parallel /
 /// Perpendicular to a line so held (a rectangle's sides); an external line's is held too.
-fn direction_held(sk: &Sketch, l: EntityId) -> bool {
+pub(crate) fn direction_held(sk: &Sketch, l: EntityId) -> bool {
     let mut seen = vec![l];
     let mut i = 0;
     while let Some(&x) = seen.get(i) {
