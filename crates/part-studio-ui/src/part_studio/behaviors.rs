@@ -1788,6 +1788,10 @@ impl PartStudioView {
             if picked.is_some() && self.unresolved_pick_creator(r).is_some() {
                 continue;
             }
+            // A dialog's "Edge point" lights nothing (live pl94-line-angle s11, cv50-bridging-spline-to-corner s10).
+            if picked.is_some() && matches!(r, Reference::Implicit { .. }) {
+                continue;
+            }
             // A point on an edge (its midpoint, an end) stands for that edge (live ui-parity fillet-asymmetric-toggle:
             // an edge clicked at its midpoint lights up Extrude 1).
             let mut r = r;

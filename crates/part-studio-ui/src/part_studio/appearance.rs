@@ -42,6 +42,12 @@ enum ColorField {
     Channel(usize),
 }
 
+/// The colour a feature's editor starts from: its own, else a sketch's #999 and black for the rest.
+fn feature_color(s: &noshape_model::PartStudio, f: FeatureId, own: Option<[f32; 4]>) -> [f32; 4] {
+    let sketch = s.feature(f).is_some_and(|x| x.type_id == "sketch");
+    own.unwrap_or(if sketch { [srgb_to_lin(0x99), srgb_to_lin(0x99), srgb_to_lin(0x99), 1.0] } else { [0.0, 0.0, 0.0, 1.0] })
+}
+
 /// What the open Appearance editor edits.
 #[derive(Clone, Debug, PartialEq)]
 pub enum EditTarget {
@@ -272,9 +278,12 @@ impl PartStudioView {
             // appearance's black (live request 1663: Sketch 1 999999, Extrude 1 000000).
             (EditTarget::Feature(f, None), Some(s)) => {
                 let target = AppearanceTarget::Feature(*f);
-                let own = s.appearances.iter().find(|a| a.target == target).map(|a| a.color);
-                let sketch = s.feature(*f).is_some_and(|x| x.type_id == "sketch");
-                (own.unwrap_or(if sketch { [srgb_to_lin(0x99), srgb_to_lin(0x99), srgb_to_lin(0x99), 1.0] } else { [0.0, 0.0, 0.0, 1.0] }), TessQuality::Auto)
+                (feature_color(s, *f, s.appearances.iter().find(|a| a.target == target).map(|a| a.color)), TessQuality::Auto)
+            }
+            // Several at once start new (live ev1212-fl-menu-two-rows-add-appearance-escape: 000000).
+            (EditTarget::Features(fs), Some(s)) if !fs.is_empty() => {
+                let first = fs.iter().find(|f| s.feature(**f).is_some_and(|x| x.type_id != "sketch")).unwrap_or(&fs[0]);
+                (feature_color(s, *first, None), TessQuality::Auto)
             }
             // The cell's color, else the part's current one.
             (EditTarget::ConfiguredCell(b, row), Some(s)) => {

@@ -1545,6 +1545,12 @@ fn rows() -> Vec<Row> {
             l.hover(cx, "feature:Extrude 1", 450);
             expect(crate::ui_script::shown_tooltip(), Some("Extrude 1 <- Sketch 1".to_string()), "tooltip")
         } },
+        Row { id: "hover / a rolled-back row's tooltip", live: "its name alone: 'Extrude 2' (ev1212-fl-hover-rolled-back-row-tooltip s6)", gap: false, check: |l, cx| {
+            l.view.update(cx, |v, cx| v.set_rollback(Some(2), cx));
+            draw(cx, l.window);
+            l.hover(cx, "feature:Extrude 2", 450);
+            expect(crate::ui_script::shown_tooltip(), Some("Extrude 2".to_string()), "tooltip")
+        } },
         Row { id: "hover / a row clicked into a dialog's field keeps its tooltip", live: "workflow 07 step 3 (qa FEEL-ROW-DEPENDENCY-TIP-IN-DIALOG): Linear pattern of features, a click on Extrude 2's row fills Features to pattern; the pointer left on it, 'Extrude 2 <- Sketch 2' beside the row 4 s later", gap: false, check: |l, cx| {
             cx.update_window(l.window, |_, w, cx| l.view.update(cx, |v, cx| {
                 v.selection.clear();

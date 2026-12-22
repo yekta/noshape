@@ -455,6 +455,11 @@ fn a_collapsed_array_heading_click_opens_its_first_entry(cx: &mut TestAppContext
         cx.update(|cx| d.update(cx, |d, cx| { d.add_pick(r, cx); }));
     }
     wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    // Live ahc68-bnd-below s16, -loft-below s16: the titles 31 px apart; the second entry reaches 80 px down the box.
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let mut top = |sel: &'static str| f32::from(vcx.debug_bounds(sel).unwrap_or_else(|| panic!("no {sel}")).center().y);
+    let (title, first, second) = (top("qh-sheetProfilesArray"), top("dqt-sheetProfilesArray-0"), top("dqt-sheetProfilesArray-1"));
+    assert_eq!((second - first, (first - title).round()), (31.0, 30.0), "the entries under the title");
     let mut got = Vec::new();
     for sel in ["qh-sheetProfilesArray", "qh-sheetProfilesArray", "dqt-sheetProfilesArray-1"] {
         assert!(click_on(cx, window, sel), "no {sel}");

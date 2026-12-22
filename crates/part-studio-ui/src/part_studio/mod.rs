@@ -7489,7 +7489,8 @@ impl PartStudioView {
                 })
                 .flatten();
             // A Tag names no inputs (live tg130-form-parts s19: "Tag 1" with Sketch 1 its flat view's sketch).
-            let no_parents = f.type_id == "tag";
+            // A rolled-back row names itself alone (live ev1212-fl-hover-rolled-back-row-tooltip).
+            let no_parents = f.type_id == "tag" || rolled_back;
             let view = cx.entity().downgrade();
             move |cx: &App| -> SharedString {
                 if let Some(t) = &suppressed_tip {

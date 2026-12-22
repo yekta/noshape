@@ -2241,6 +2241,26 @@ fn a_part_or_face_lights_the_features_that_changed_it(cx: &mut TestAppContext) {
     assert!(lit.contains(&block) && lit.contains(&draft) && !lit.contains(&union), "{part:?}: {lit:?}");
 }
 
+/// Live pl94-line-angle s11, ev1214-plane-mid-plane-remembered-edge-then-face s6 / s11: a dialog's "Edge point" lights no
+/// row; a face picked beside it lights its feature.
+#[gpui::test]
+fn a_dialogs_edge_point_lights_no_row(cx: &mut TestAppContext) {
+    let (window, view, top, _) = block_part(cx, "edge-point-related");
+    let block = top.depends_on().expect("the face's feature");
+    let edge = cx.update(|cx| view.read(cx).display.bodies[0].edge_refs[0].clone());
+    let point = Reference::Implicit { on: Box::new(edge), inference: noshape_model::reference::Inference::Midpoint };
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("cPlane", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let d = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+    let mut got = Vec::new();
+    for picks in [vec![point.clone()], vec![point, top]] {
+        cx.update(|cx| d.update(cx, |d, cx| d.set_value("entities", noshape_model::ParamValue::Query(picks), cx)));
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        got.push(cx.update(|cx| view.read(cx).related_features(cx).contains(&block)));
+    }
+    assert_eq!(got, vec![false, true], "Extrude 1 lit: by the point, by the point and the face");
+}
+
 /// Live (ui-parity extrude-remove-tab): Extrude opened on a part's face takes Add by itself, and that isn't an undo
 /// step (Undo off); a change after it is, and undoing it keeps Add.
 #[gpui::test]
@@ -8195,14 +8215,17 @@ fn two_features_appearance_gives_the_keyboard_to_the_faces_field(cx: &mut TestAp
     let (window, view, _, _) = block_part(cx, "appearance-two-features-focus");
     let ids = cx.update(|cx| view.read(cx).studio(cx).unwrap().features.iter().filter(|f| f.name == "Sketch 1" || f.name == "Extrude 1").map(|f| f.id).collect::<Vec<_>>());
     assert_eq!(ids.len(), 2, "Sketch 1 and Extrude 1");
+    let rgb = std::cell::Cell::new([1u8; 3]);
     let focus = |cx: &mut TestAppContext, target: super::super::appearance::EditTarget| {
         cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_appearance(target, w, cx))).unwrap();
         draw(cx, window);
         let f = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap()["focus"].clone();
+        rgb.set(cx.update(|cx| view.read(cx).ui.appearance_edit.as_ref().expect("the editor").rgb));
         keys(cx, window, &["escape"]);
         (f["kind"].as_str().unwrap_or_default().to_string(), f["label"].as_str().map(str::to_string))
     };
     assert_eq!(focus(cx, super::super::appearance::EditTarget::Features(ids.clone())), ("field".into(), Some("Faces or features".into())), "two features");
+    assert_eq!(rgb.get(), [0, 0, 0], "it starts black");
     assert_ne!(focus(cx, super::super::appearance::EditTarget::Features(vec![ids[0]])).1, Some("Faces or features".into()), "the sketch alone");
 }
 

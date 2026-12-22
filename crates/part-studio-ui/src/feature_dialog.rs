@@ -4513,12 +4513,12 @@ impl FeatureDialog {
                                     cx.notify();
                                 }))
                         });
-                        // Live (dom/psui-loft-entries.json): 24 px entries 30 px apart.
+                        // Live (ahc68-bnd-below, -loft-below): 24 px entries 31 px apart, the first 10 px under the title.
                         if collapse {
                             if k > 0 {
                                 field = field.child(div().h(px(1.)).bg(gpui_kit::rgba(0x00000033)));
                             }
-                            field = field.child(div().h(px(5.)));
+                            field = field.child(div().h(px(if k == 0 { 10. } else { 4. })));
                         }
                         let row = h_flex()
                             .id(SharedString::from(format!("dq-{path}-{k}")))
@@ -4597,6 +4597,9 @@ impl FeatureDialog {
                             let inner = self.render_params(item_specs, Some((arr_id, k)), window, cx);
                             // Clicks inside stay with the entry's own fields.
                             field = field.child(v_flex().id(SharedString::from(format!("dqo-{path}-{k}"))).pl(px(20.)).pr(px(4.)).pb(px(4.)).children(inner).on_click(|_, _, cx| cx.stop_propagation()));
+                        }
+                        if collapse {
+                            field = field.child(div().h(px(2.)));
                         }
                     }
                     let path_s = path.to_string();
