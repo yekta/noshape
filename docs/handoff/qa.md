@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-22 05:55)
+# QA handoff (agent qa; current state only, updated 2026-12-22 05:59)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,7 +7,7 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-22 05:55 UTC)
+## RESUME HERE (12-22 05:59 UTC)
 Waiter: `bash /root/qa-scratch/bin/wait4.sh` (run_in_background, timeout 7200000; decode per Tools; re-arm after each fire; TaskStop
 before re-arming after a unit-list edit). Counters: 1-4 SPD30REL/mac alerts/cut-auto compat/qa cut (qa-alerts), then NU units, NU+5
 loop.log, NU+6 UIPDEPQ, NU+7 NETSTORE count (new compat run), NU+8 /root/green/SHA (new green), NU+9 abmac-holds. Every result and
@@ -15,9 +15,11 @@ PENDING line: /root/qa-scratch/scores-1212.txt. agent_status right before every 
 - **v0.4.108** = f86ddc5fa1 (GO 02:30: OKERR 0/194 vs 0.4.107, NETSTORE 7/7, MACDIFF 0/190; tagged 05:14). Unit **qa-rel0108**
   (bin/rel0108.sh, log compat/rel-0.4.108-install.log): waits for release.yml run 50979135090, then the 3-OS install + update smoke
   (line RELSMOKE-3OS, evidence compat/rel-0.4.108-evidence) and the baseline. Report to the lead; then drop 0.4.106 from vibe2 ~/qa-rel.
-- **17:00 cut**: unit **qa-cand1222b** (log compat/cand1222b.log) needs a ci.yml run on main or last-green after 05:16, T1 green on 3 OSes,
-  holding 69c1017e6d; pins it, checks it, verdict by 16:10. Fallback 5c120a1e81 (no snapping fix). **By hand**: if the 06:17 run fails, is not
-  there by 07:00 or lacks the fix, start ci.yml on last-green at once (lead). With the verdict, say whether core's eye bolt fix is in it.
+- **17:00 cut**: unit **qa-cand1222b** (log compat/cand1222b.log) watches CI only once v0.4.108's baseline is in; it needs a ci.yml run on main or last-green after 05:16,
+  T1 green on 3 OSes, holding 69c1017e6d (last-green has it since 05:44); pins it, checks it, verdict by 16:10. Fallback 5c120a1e81 (no snapping fix). **By hand**: if the
+  06:17 run fails, is not there by 07:00 or lacks the fix, start ci.yml on last-green at once (lead). Wanted in it if green by about 13:00: skasm's s608 (e9877f54), core's eye bolt
+  + Fillet fix (parked/core-eye), bool's knurl fix. If they land after the pin, tell the lead: a second CI run on a newer last-green is worth it. With the verdict, say which of
+  the three are in. The eye bolt changes shape at every size (mated ones move): expected in the compat check; Ok -> Error is not.
 - **Impeller**: unit **qa-impab** (suites/parity-1222/impab.log): c2-impeller-loft, b3f445b50e (core's "4.3 s") against v0.4.105-107 and f86ddc5f
   at 6 and 12 threads on ymini; waits for the Mac's build slot. >= 20 % slower at the same threads = P0 for core; tell the lead before the verdict.
 - **Parity run** (DECISIONS 0a87f948de; pinned green 44fd6cfae1; suites/parity-1222): models 164/189 documents, 2566/2681 features; the Mac's
@@ -28,12 +30,17 @@ PENDING line: /root/qa-scratch/scores-1212.txt. agent_status right before every 
   margin, no comparison with 12-08), land the sample list (sample/sample-2026-12-22.json; keep it for next week), failures to owners as found.
 - **Then the roll**: `bin/uip-run.sh <run dir> roll <list> roll` (45 min parts, only when the slot is idle): first the 2,526 "not run" of
   suites/1208-0625-4c486a54/uip.log, then takes without a result, then the oldest (suites/uip-results.json: result, green, time per take).
-- **T2 of 12-22**: every failure triaged by side (ours, the reference, the test) in TICKETS "qa 12-22 05:20"; a ticket says the side before its
-  priority (lead). P1: EYE-BOLT-DIN444 (core), SPEED-KNURL-DECLINED (bool). Unit **qa-five** (t2five.log) replays the two knurls and the two
-  invalid Fuse cases (T2-FUSE-TWO-CASES-INVALID) on spark: put what it says in those rows. spark has the blend and shell corpora now; the lead's
-  t2-nightly.sh there needs NOSHAPE_PARITY_MODELS=$HOME/parity/models.
-- **spark** (DECISIONS): one heavy job, via its ~/bin/slot; no private documents, no speed numbers against other hosts. Its tunnel drops at times:
-  start jobs detached there and poll for a file.
+- **Knurls**: unit **qa-knab** (tmp-eye/knab.log, knab.tsv, on this host, one at a time): 24 knurls in v0.4.71, then in v0.4.108 once it is out; ends KNAB-DONE. The list goes to
+  bool and into SPEED-KNURL-DECLINED. Delete /root/qa-scratch/tmp-eye when the knurl and eye bolt rows close.
+- **Feature speed v0.4.108 vs v0.4.89**: the cut's "none slower" (05:29) was NOT measured: all three documents timed out in vibe2's queue. Unit **qa-feat89** (compat/feat89.log)
+  times cli-fillet2-segv, c2-surf-workshop-loft and cli-suppress-segv on ymini: tell the lead. cut-verdict.sh now writes "NOT MEASURED" for such a document.
+- **T2 of 12-22**: every failure triaged by side (ours, the reference, the test) in TICKETS "qa 12-22 05:20"; a ticket says the side before its priority (lead). P1:
+  EYE-BOLT-DIN444 (core), SPEED-KNURL-DECLINED (bool). The two invalid Fuse cases replay on spark (~/tmp/qa-t2fuse.sh, log ~/tmp/qa-t2fuse.log, ends FUSE-DONE): the result goes
+  into T2-FUSE-TWO-CASES-INVALID.
+- **Drawing takes** on 44fd6cfae1: 386 of 427; the differences are triaged in TICKETS "qa 12-22 06:00".
+- **spark** (DECISIONS): ~/bin/slot there is for replays, suites, gates and timing, one at a time; crate tests and builds go through `cargo` directly, outside the slot. No private
+  documents, no speed numbers against other hosts. Its tunnel drops at times: start jobs detached there and poll for a file.
+- Never source the Mac's ~/noshape-host/env.sh just to look around: it takes a ticket in the build queue and waits. Read ~/noshape-host/slotq and slot1.d/pid instead.
 - nightly.sh waits for an active qa-cand* unit until 05:00 before it takes vibe2's slot.
 - vibe2 ~/qa-rel keeps 0.4.107, 0.4.106, 0.4.89 (compat reference), 0.4.43 (hat15). ~/agents/qa-bisect/target stays: every compat check builds its CLI there.
 - SCORE rows never repeat (bin/score-row.py: a run in the table or older than its last row = no row / "not measured").
