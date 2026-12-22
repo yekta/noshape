@@ -37,24 +37,34 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (2026-12-22 12:31 UTC; wins over everything below)
-- LANDED: 129937dcf8 (image search, chooser's Escape). IN THE QUEUE since 11:57: 2400e91f (ordinate's right-click, revision table's OK, the fillet corner test, run.py).
-- COMMITTED in psui-uf3 on top of it (80d5c61452, a6f7c66e00), to land once its tests pass: USER-FLOW-4's looks s1-s534 with their matrix rows. Tests on spark:
-  uf4fix3-spark.sh (~/tmp/psui/uf4fix3.log: scene, hover and key tests, FIRST-DONE; uf4fix3-sk.log: the whole sketch group, SK-DONE). Drawing-ui whole: 244 pass.
-  Then: `/root/psui-scratch/land-eh2.sh`.
-  1. Clicks (`ClickRest`): a Line's FIRST click keeps its snap and the lit Origin (s13 s49 s65); a click that ends a segment and the Tangent arc's clicks leave the
-     end plain until the pointer moves (s37 s40 s53 s69 s94 s455). A spline's clicks keep theirs (s6-spline-esc). Other tools: no evidence, unchanged.
-  2. Dimension with something picked: the region and another dimension's label stay dark (`placing_dimension`). 3. Enter in a value box: dark until the next move.
-  4. A dimension to a circle's centre lights the circle (arcs unmeasured). 5. A new fillet's R label goes with the centre. 6. A sketch's row lights curves, no points (s513).
-  7. Reset ordinate on a value's own line and corner. 8. A selected reference row under its open menu keeps #B0DCF4.
+## NOW (2026-12-22 13:40 UTC; wins over everything below)
+- LANDED: 129937dcf8, 2400e91f (as 9b9ad09775). LANDING: psui-uf3's stack up to 6bd46c0b1b (`land-eh2.sh` started 13:41, log /root/psui-scratch/land-eh.log: read it for
+  QUEUED or a clippy error; if it failed, that first). The hover test that failed with a6f7c66e00 (a fillet's Enter) is settled: the R2 label now sits on the arc's
+  centre, over the corner, so the label lit, rightly; the test types 10 (8c07072d6d). The stack:
+  1. USER-FLOW-4's looks s1-s534 (`ClickRest`, `placing_dimension`, `dimension_lit`, Enter in a value box, the fillet's R label, a sketch row's curves, Reset ordinate on a
+     value's line, a reference row under its open menu), each with its matrix row. ClickRest: a Line's FIRST click keeps its snap and the lit Origin, its next clicks and
+     the Tangent arc's leave the end plain; a spline's clicks keep theirs; other tools have no evidence and are unchanged.
+  2. HOVER-AFTER-UNDO, answered 13:01 (live/sketch/hoverundo.json), DONE: undo, redo, Delete keep what is lit and still there, a restored line stays dark until a move; the
+     Esc that leaves a tool unlights; a point dragged away stays lit through undo and redo, let go where it was pressed it doesn't (`hold_hover_after_key`,
+     `sketch_hover_kept`, `sketch_pressed_at`; GPU `keys_that_change_the_sketch_light_nothing_under_the_still_pointer`). Three matrix rows written.
+  Tests: scene 601, drawing-ui 244; the sketch group on a7d2d71e51 1136 pass, 2 label tests failed, fixed in 6bd46c0b1b (they and the two still-pointer tests pass). The
+  whole group on 6bd46c0b1b runs on spark: ~/tmp/psui/hau4b.log, hau4b.done (about 27 min from 13:39).
+- NEXT 1: USER-FLOW-5 (assembly + drawing, 307 steps, both takes alike; landing as 942084d6): once on main, replay it on spark; to the lead: the score and the first step
+  that differs. Its UI and look steps are mine.
+- NEXT 2, on an app with the stack: drw-ordinate-reset-menu (closes DRW-ORDINATE-MENU-ON-VIEW), drw-revision-table-bottom-to-top-ok, -hide-callouts-ok
+  (DRW-REVISION-TABLE-TOOL), userflow4 t1's looks again. qa replays seven takes on 3fa713d494 on vibe2.
+- OLD TICKETS ON SPARK (running since 13:24, don't start twice): 354 takes, ~/tmp/psui/oldtix/<take>.txt, last line = the result; OLD-DONE in oldtix.wait; tix.py maps takes to
+  tickets. At 13:42 47 done: 33 match, 14 differ (list: /root/psui-scratch/old-first.txt). Close what matches. The 14, not looked into yet:
+  assembly inserts land 1 to 13 mm off (asm418-insert-cancel-x, -part1-twice, -two-parts s6; asm-insert-spline-part-ok s4); ahc68-bnd-below, -loft-below s16 (a field's
+  kind query / other), -bnd-u s22, -bnd-v s28; cell217-height-1, -mm s13 (annotation 4 / 29 mm off); focus: ad404-3px-fast4 s9, bk471-sketch-extrude s113;
+  bo128-pin-sub, -wall-sub s12.
 - USER-FLOW-4 left: s486-s489 a selected ARC's glyph row is drawn in ours (Show constraints off), not in live; s479-s488 the row's place (asked: GLYPH-ROW-LINE, 12:17).
-  To skasm (12:19): the upright drawn black at a singular position (s267), the linear pattern's spacing line and count leader (s492-s525).
+  skasm has the under-defined upright (s267) and the linear pattern's labels (s492-s525), its tests running. A chamfer click's grey line (#818898): live2 repeats it, not confirmed.
   NOT differences: the pair's preview while hovering the second pick (s246 s300 s349: the runner's single jump; live B373 has it), the blue / black antialiasing.
   Scripts: uf4col.py, uf4loose.py <lo> <hi> (two halves at once; RP=rp10 for s9-s239, rp11 from s240), uf4crop.py; many live `wait` / `shot` pngs are an older take's.
-- NEXT, on an app with these fixes: replay drw-ordinate-reset-menu (closes DRW-ORDINATE-MENU-ON-VIEW), drw-revision-table-bottom-to-top-ok, -hide-callouts-ok
-  (DRW-REVISION-TABLE-TOOL), userflow4 t1 looks. qa replays seven takes on 3fa713d494 on vibe2 (chooser-sort, ref-change-config, asm-group ...).
-- Matrix rows left (rows.py): 130, 720, 1131, 1500, 1194 and 1169 (the one ≠) wait for live2 (MATRIX-OPEN-ROWS, HOVER-AFTER-UNDO).
-- ON SPARK (don't start twice): oldtix.wait (354 takes of my old tickets, oldtix/<take>.txt; tix.py maps takes to tickets): close what matches.
+- Matrix rows left (rows.py): 130, 721, 1132, 1194's follow-ups, 1514 and 1170 (the one ≠, S5 band in Normal view): all wait for MATRIX-OPEN-ROWS, which live2 runs on L4 after
+  skasm's spline takes. The "–" rows are notes.
+- GPU tests share one lock: never run two sketch groups at once on spark (both crawl). A drawing-ui or part-studio-ui test binary can be run directly from target/debug/deps.
 
 ## BEFORE (2026-12-22 10:39 UTC)
 - LANDED: hover commits 3c3f02fae6, ab30c88eaa; a4ed3bba30; third land d7aa2bd309 (09:56). psui's part of the 17:00 cut is done.
