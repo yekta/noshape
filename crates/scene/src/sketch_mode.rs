@@ -13866,25 +13866,58 @@ fn slid_onto(on: DVec2, dir: DVec2, at: DVec2, way: Option<DVec2>) -> DVec2 {
     }
 }
 
-/// Coincident on three lines or more: the first drawn keeps its line, the others turn about their midpoints onto it, an
-/// end plumb or level with another point staying so (live ev1214-sketch-three-lines-selected-toolbar-coincident s39: all
-/// at line 1's 9 deg).
+/// Coincident on lines: the first drawn keeps its line, the others turn about their midpoints onto it, an end plumb or
+/// level with another point staying so (live ev1214-sketch-three-lines-selected-toolbar-coincident s39: all at line 1's
+/// 9 deg). Ends plumb with a held point on that line go to it, and every free end slides back along the line by the foot
+/// of the nearest of them (live hm1222-coinlines-b to -f; two lines without one are the solver's).
 fn place_coincident_lines(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
-    if c != ConstraintTool::Coincident || ids.len() < 3 {
+    if c != ConstraintTool::Coincident || ids.len() < 2 {
         return;
     }
     let Some(&kept) = ids.iter().min() else { return };
-    let Some(Curve2::Line { a: on, b: to }) = sk.curve(kept) else { return };
+    let (Some(Curve2::Line { a: on, b: to }), Some((ks, ke))) = (sk.curve(kept), sk.endpoints(kept)) else { return };
     let Some(dir) = (to - on).try_normalize() else { return };
-    for &l in ids.iter().filter(|l| **l != kept) {
-        let pinned = sk.entity(l).is_some_and(|e| e.external) || sk.constraints().any(|k| k.kind == ConstraintKind::Fix { entity: l });
-        let (Some(Curve2::Line { a, b }), Some((s, e)), false) = (sk.curve(l), sk.endpoints(l), pinned) else { continue };
+    let held = |e: EntityId| sk.entity(e).is_some_and(|x| x.external) || sk.constraints().any(|k| k.kind == ConstraintKind::Fix { entity: e });
+    let pinned = |p: EntityId| held(p) || sk.constraints().any(|k| matches!(k.kind, ConstraintKind::Coincident { a, b } if (a == p && held(b)) || (b == p && held(a))));
+    let lines: Vec<_> = ids
+        .iter()
+        .filter(|l| **l != kept && !held(**l))
+        .filter_map(|l| match (sk.curve(*l), sk.endpoints(*l)) {
+            (Some(Curve2::Line { a, b }), Some(ends)) => Some((a, b, ends)),
+            _ => None,
+        })
+        .collect();
+    let back = lines
+        .iter()
+        .flat_map(|(a, b, (s, e))| [(*s, *a), (*e, *b)])
+        .flat_map(|(p, at)| sk.constraints().filter(move |k| aligns(&k.kind, p)).map(move |k| (k.kind.clone(), p, at)))
+        .filter_map(|(k, p, at)| match k {
+            ConstraintKind::Vertical { a, b: Some(b) } | ConstraintKind::Horizontal { a, b: Some(b) } => Some((if a == p { b } else { a }, at)),
+            _ => None,
+        })
+        .filter(|(q, _)| held(*q))
+        .filter_map(|(q, at)| sk.point(q).map(|q| (q, at - q)))
+        .filter(|(q, _)| (*q - on).perp_dot(dir).abs() < 1e-9)
+        .min_by(|x, y| x.1.length().total_cmp(&y.1.length()))
+        .map(|(_, off)| dir * off.dot(dir));
+    if ids.len() == 2 && back.is_none() {
+        return;
+    }
+    let back = back.unwrap_or_default();
+    let mut moves: Vec<(EntityId, DVec2)> = [(ks, on), (ke, to)].into_iter().filter(|(p, _)| !pinned(*p)).map(|(p, at)| (p, at - back)).collect();
+    if held(kept) {
+        moves.clear();
+    }
+    for (a, b, (s, e)) in lines {
         let mid = slid_onto(on, dir, (a + b) * 0.5, None);
         let half = dir * (b - a).length() * 0.5 * if dir.dot(b - a) >= 0.0 { 1.0 } else { -1.0 };
         for (p, was, at) in [(s, a, mid - half), (e, b, mid + half)] {
             let way = aligned_along(sk, p);
-            let _ = sk.set_point(p, if way.is_some() { slid_onto(on, dir, was, way) } else { at });
+            moves.push((p, if way.is_some() { slid_onto(on, dir, was, way) } else { at - back }));
         }
+    }
+    for (p, at) in moves {
+        let _ = sk.set_point(p, at);
     }
 }
 
@@ -24624,21 +24657,44 @@ mod tests {
         }
     }
 
-    /// Live2 hm1222-coinlines-a: Coincident on three lines, line 1 from the Origin, none starting plumb over it: line 1
-    /// stays, lines 2 and 3 go onto it with their own lengths, each about its own midpoint's foot.
+    /// Live2 hm1222-coinlines: Coincident on lines, line 1 from the Origin. The others go onto it with their own lengths,
+    /// each about its own midpoint's foot (a); with starts plumb over the Origin (b, c, d2, f) those go to it and every
+    /// free end slides back by the foot of the nearest.
     #[test]
-    fn coincident_on_three_lines_turns_two_about_their_midpoints_feet() {
+    fn coincident_on_lines_turns_them_about_their_midpoints_feet_and_slides_plumb_starts_home() {
+        type L = [f64; 4];
+        const ONE: L = [0., 0., 20.1017, 3.1667];
+        const TWO: L = [0., 10.0508, 20.1017, 16.1089];
+        let slid: L = [0., 0., 18.5566, 2.9233];
+        let two: L = [0., 0., 20.6425, 3.2519];
         let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
-        let mut sk = Sketch::new();
-        let o = origin_point(&mut sk);
-        let l = [(0., 0., 20.1017, 3.1667), (3.029, 10.0508, 23.1307, 16.1089), (7.1595, 22.1669, 25.0582, 30.1525)].map(|(a, b, c, d)| sk.add_line(mm(a, b), mm(c, d)));
-        let start = sk.endpoints(l[0]).unwrap().0;
-        sk.add_constraint(ConstraintKind::Coincident { a: start, b: o }).unwrap();
-        assert_eq!(apply_constraint(&mut sk, ConstraintTool::Coincident, &l), Ok(2));
-        assert!(solve_after_constraint(&mut sk, ConstraintTool::Coincident, &l));
-        for (e, w) in l.into_iter().zip([(0., 0., 20.1017, 3.1667), (4.4043, 0.6938, 25.1432, 3.9609), (10.0597, 1.5848, 29.4203, 4.6347)]) {
-            let Some(Curve2::Line { a, b }) = sk.curve(e) else { panic!() };
-            assert!((a - mm(w.0, w.1)).length() < 1e-6 && (b - mm(w.2, w.3)).length() < 1e-6, "{a} {b}, live {w:?}");
+        // (take, lines as drawn, picks, live's lines after)
+        let takes: [(&str, Vec<L>, Vec<usize>, Vec<L>); 5] = [
+            ("a", vec![ONE, [3.029, 10.0508, 23.1307, 16.1089], [7.1595, 22.1669, 25.0582, 30.1525]], vec![0, 1, 2], vec![ONE, [4.4043, 0.6938, 25.1432, 3.9609], [10.0597, 1.5848, 29.4203, 4.6347]]),
+            ("b", vec![ONE, TWO], vec![0, 1], vec![slid, two]),
+            ("c", vec![ONE, TWO, [0., 22.1669, 18.1741, 30.1525]], vec![0, 2, 1], vec![slid, two, [0., 0., 21.1479, 3.3315]]),
+            ("d2", vec![ONE, [0., 22.1669, 14.0436, 31.2539], [0., 10.0508, 27.2611, 15.0074]], vec![0, 1, 2], vec![slid, [0., 0., 17.6744, 2.7843], [0., 0., 27.3667, 4.3112]]),
+            ("f", vec![ONE, TWO, [7.1595, 22.1669, 25.0582, 30.1525]], vec![0, 1, 2], vec![slid, two, [8.5147, 1.3414, 27.8753, 4.3913]]),
+        ];
+        for (take, drawn, picks, live) in takes {
+            let mut sk = Sketch::new();
+            let o = origin_point(&mut sk);
+            let l: Vec<EntityId> = drawn.iter().map(|w| sk.add_line(mm(w[0], w[1]), mm(w[2], w[3]))).collect();
+            for (i, (e, w)) in l.iter().zip(&drawn).enumerate() {
+                let start = sk.endpoints(*e).unwrap().0;
+                if i == 0 {
+                    sk.add_constraint(ConstraintKind::Coincident { a: start, b: o }).unwrap();
+                } else if w[0] == 0. {
+                    sk.add_constraint(ConstraintKind::Vertical { a: start, b: Some(o) }).unwrap();
+                }
+            }
+            let ids: Vec<EntityId> = picks.iter().map(|i| l[*i]).collect();
+            assert!(apply_constraint(&mut sk, ConstraintTool::Coincident, &ids).is_ok(), "{take}");
+            assert!(solve_after_constraint(&mut sk, ConstraintTool::Coincident, &ids), "{take}");
+            for (e, w) in l.into_iter().zip(live) {
+                let Some(Curve2::Line { a, b }) = sk.curve(e) else { panic!() };
+                assert!((a - mm(w[0], w[1])).length() < 1e-6 && (b - mm(w[2], w[3])).length() < 1e-6, "{take}: {a} {b}, live {w:?}");
+            }
         }
     }
 
