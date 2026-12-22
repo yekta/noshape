@@ -573,3 +573,9 @@ Core's IMPELLER-43 passed g++-13, clippy, all tests and full parity while the im
 no number for, doesn't show. A land that touches how fillets, chamfers or Booleans build also compares the volume and face
 count of every feature in every document, main against the change (core's volall.py, qa's shapes.py), and explains each
 difference. A new way to build a body checks its result's volume against bounds from its inputs before it says Ok.
+
+## 2026-12-22 19:11, spark replays run 6 apps at a time
+qa ran 12 takes at 6 and at 3 apps wide on spark with one binary: the same states in all 12, 9.7 GB at most without cache,
+416 s against 575 s. Replay tickets on spark run 6 wide (`xargs -P6`, uishards-part.sh 6), still one job in the slot, and
+timing runs still have the host to themselves. vibe2 stays at 3. A take that differs while a build ran beside it is run again
+before it counts.
