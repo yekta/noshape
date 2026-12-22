@@ -6375,6 +6375,9 @@ impl AssemblyView {
 
     /// Tab › Export… of an Assembly tab: the whole assembly.
     pub fn open_export_all(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.assembly(cx).is_some_and(|a| a.instances.is_empty()) {
+            return crate::os_ui::open_no_geometry_export(window, cx);
+        }
         self.open_asm_export(None, window, cx);
     }
 

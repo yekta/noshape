@@ -298,6 +298,18 @@ pub fn param_checkbox(id: impl Into<ElementId>, label: impl Into<SharedString>, 
     checkbox(id, label.clone(), on).debug_selector(move || format!("param {name}")).tooltip(crate::ui::tooltip(label))
 }
 
+/// A tab with nothing to export (live export-tab-no-geometry; an empty assembly: exp377-asm-tab): the notice and Cancel, no fields.
+pub fn open_no_geometry_export(window: &mut Window, cx: &mut App) {
+    use gpui_kit::component::WindowExt as _;
+    const NOTICE: &str = "Selected tab contains no supported geometry for export.";
+    window.open_dialog(cx, move |dialog, _, cx| {
+        crate::ui_script::note_dialog(|| serde_json::json!({ "kind": "modal", "title": "Export", "fields": [], "buttons": ["Cancel"], "text": NOTICE }));
+        modal(dialog, "Export", 600.)
+            .child(modal_body().child(info_box(NOTICE)))
+            .footer(modal_footer().child(modal_cancel(cancel_button("cancel", "Cancel", cx))))
+    });
+}
+
 /// [`checkbox`] in a modal: recorded as one of its fields (`label` as live's recorder reads it).
 pub fn modal_checkbox(id: impl Into<ElementId>, label: impl Into<SharedString>, on: bool) -> Stateful<Div> {
     let label: SharedString = label.into();

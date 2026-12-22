@@ -6508,3 +6508,18 @@ fn a_selected_mate_connector_is_measured_from_its_origin(cx: &mut TestAppContext
     toggle(cx);
     assert_eq!(cx.update(|cx| (view.read(cx).selected_mate, view.read(cx).ui.entity_sel.len())), (Some(id), 1), "both stay selected");
 }
+
+/// Live exp377-asm-tab: Export… of an empty assembly's tab says there is no geometry, with Cancel alone.
+#[gpui::test]
+fn an_empty_assemblys_export_has_no_geometry(cx: &mut TestAppContext) {
+    let path = two_parts_document(cx, "export-empty", |ctx| {
+        call(ctx, "assembly_delete", json!({ "instances": ["Part 1 <1>", "Part 2 <1>"] }));
+    });
+    let (window, view) = open_assembly(cx, &path);
+    assert_eq!(cx.update(|cx| view.read(cx).assembly(cx).unwrap().instances.len()), 0);
+    crate::ui_script::clear_dialog();
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.open_export_all(w, cx))).unwrap();
+    draw(cx, window);
+    let shown = crate::ui_script::open_dialog().expect("the Export dialog");
+    assert_eq!((&shown["text"], &shown["buttons"]), (&json!("Selected tab contains no supported geometry for export."), &json!(["Cancel"])));
+}
