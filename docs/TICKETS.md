@@ -9,8 +9,15 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 Side: ours, both. Neither is new: no feature goes from Ok to Error.
 
 - [ ] P3 **BRITATAP-FILLET1-VOLUME (core)**: c2-surf-workshop-britatap's Fillet 1 (#21, its last feature), Ok, 14 faces and 25 edges as live, but 755 mm3 (0.12 %) short, inside live's band. Volume mm3 / area mm2: v0.4.108 and v0.4.109 650,253.83 / 63,010.59;
-  177824d958 650,283.16 / 63,019.93; live 651,038.16 / 63,024.69. The 29 mm3 step came after 72bd9719ef (core's three impeller commits or bool's 1061e08ee5; core asked, not bisected). After core's current work (lead).
-- [ ] P3 **IMPELLER-38-OLDER-SAVE (core)**: "Fillet Ansaugflansch zum Gehaeuse" (#38) is Ok since ba70dc6466 on the impeller saved by plain main (24bb14c0dc) but still an Error on the older copy (qa/corpus/c2-impeller-loft.noshape), as in v0.4.108. Why they differ is asked.
+  177824d958 650,283.16 / 63,019.93; live 651,038.16 / 63,024.69. The 29 mm3 step comes from core's rounds, not bool's 1061e08ee5 (core 19:08, both volumes reproduced): the direct build now declines this round and a loft takes over, nearer to live but not intended; which of the three impeller commits did it isn't bisected. After core's current work (lead).
+- [ ] P3 **IMPELLER-38-OLDER-SAVE (core)**: "Fillet Ansaugflansch zum Gehaeuse" (#38) is Ok since ba70dc6466 on the impeller saved by plain main (24bb14c0dc) but still an Error on the older copy (qa/corpus/c2-impeller-loft.noshape), as in v0.4.108. Not the picks (core 19:08): #38 fails with the 11 right edges picked again too. The two copies start to differ in steps 31-34, the older one's walls are in fewer faces, and the new builder declines there; why isn't known. Other documents saved by older versions could hit it.
+
+## qa 12-22 19:1x: a fine knurl that live builds; owner bool
+
+- [ ] P2 **KNURL-10X71-CP30-FAILS (bool)** (ours; a user gets an error and an uncut part): the B94.6 Diamond knurl on a Ø10 x 71 rod, 80° / 30°, 30 TPI, fails after about 3 minutes with "it needed more than 8192 MB
+  of memory" in v0.4.71, v0.4.108 and on 177824d958 (which has 1061e08ee5). **Live builds it** (REQUESTS 1914, behaviours.md 11-03): OK in 250 s, 5167.682 mm3, 3475.973 mm2, 17947 faces. Ours built it on 11-03
+  (b3d2e7f0b5: 5167.836 mm3, 17947 faces, 44 s), so it broke between then and v0.4.71. The T2 custom_features `knurl_b94_at_30_tpi_on_a_10_mm_rod` stops at the same limit.
+  `python3 /root/qa-scratch/bin/knurl2.py <cli> DIAMOND <out> 5 71 80 30 CP30`.
 
 ## qa 12-22 15:4x: a long scenario runs into the app's own time limit; owner psui (the test's side)
 
