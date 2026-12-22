@@ -301,7 +301,7 @@ pub const PARALLEL_REACH_DEG: f64 = 15.0;
 /// deg; b598df894e, 7048979df9: hovered a quarter along, PARALLEL at 4, 6.5 and 10 deg; ev1214: 48, 58 and 68 px
 /// lines' middles hovered give it at 5 deg; 41.1 px 5.65 deg off and 43.6 px 4.1 deg off don't, 45.5 and 47.4 px do).
 pub const SHORT_LINE_PX: f64 = 44.5;
-/// How much less than the snap radius a point or a circle's rim reaches to the pointer's left, in px.
+/// How much less than the snap radius a point reaches to the pointer's left, in px.
 pub const POINTER_RIGHT_SHORT_PX: f64 = 1.5;
 /// Whether `v` on screen (a target from the pointer) is no farther than `left` to the pointer's left, the edge in.
 pub fn left_within(v: DVec2, left: f64) -> bool {
@@ -309,6 +309,20 @@ pub fn left_within(v: DVec2, left: f64) -> bool {
 }
 /// The snap radius `InferenceContext::snap_radius` stands for, in px (the editor's).
 const SNAP_RADIUS_PX: f64 = 7.5;
+/// Whether curve `c` is within snap reach `r` of the pointer at `p`. Live measures a circle, an arc or a line beside it from
+/// half a pixel right of and below it (live2 hm1222-ptcdist: a level line 7.33 px below is taken, 7.33 above not; a plumb
+/// one 7.83 px right is, 7.83 left not, 6.66 is; ev1213-sketch-line-end-{1p5,1p75}-outside-circle-rim: a rim 6.02 px left
+/// is, 7.01 not). Past a line's end, from the pointer (live 590: an end 7 px left is taken, 8 not).
+pub fn curve_in_reach(c: &Curve2, p: DVec2, screen: Option<&crate::geom::ScreenMetric>, r: f64) -> bool {
+    let Some(m) = screen else { return c.closest(p).2 <= r };
+    let from = p + m.0.inverse() * DVec2::splat(0.5 * r / SNAP_RADIUS_PX);
+    if let Curve2::Line { a, b } = c {
+        let q = m.closest_on_segment(*a, *b, p);
+        let beside = q != *a && q != *b;
+        return if beside { m.len(m.closest_on_segment(*a, *b, from) - from) <= r } else { m.len(q - p) <= r };
+    }
+    c.chord_distance(from, m).unwrap_or_else(|| m.len(c.closest(p).1 - p)) <= r
+}
 /// A line started this near a held line square to it (px), or this near its midpoint, is Perpendicular to it (live
 /// behaviours "Reach brackets", 11-21: Perpendicular at 20.1 px from the line, Vertical at 24.2 px; at 28.8 px from
 /// the midpoint, Vertical at 31.2 px). Beside the segment, not past an end, the line's reach is 24.1 px (live
@@ -370,8 +384,7 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
     // it (live/feel/sketch-snaps.json: INFERENCE_POINT_SIZE_PX 15; 7 px straight out, 9–10 diagonally, not 8 / 11).
     // (Less with the pointer to its right: a target reaches 6 px to the pointer's left, live2 bc5d877260, 33962d4c,
     // 2398c1a3: a circle's centre 7.3 px left, 7 above, 7 below, 5.8 right of the pointer's snaps, 6.95 px right of it
-    // doesn't; a circle's rim 5.4 px left of the pointer snaps, 6.3 doesn't; hm1218-snapprio s2199: a line's end 6 px
-    // left of it stays, the edge in.)
+    // doesn't; hm1218-snapprio s2199: a line's end 6 px left of it stays, the edge in. Curves: `curve_in_reach`.)
     let left_ok = |v: DVec2| ctx.screen.is_none_or(|m| left_within(m.0 * v, r - POINTER_RIGHT_SHORT_PX * r / SNAP_RADIUS_PX));
     let in_point = |v: DVec2, headless: f64| match ctx.screen {
         Some(m) => m.box_len(v) < r && left_ok(v),
@@ -443,7 +456,9 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
             }
             _ => {
                 let Some(c) = sk.curve(e.id) else { continue };
-                if !c.bbox().expanded(ctx.screen.map_or(r, |m| m.reach(r * MIDPOINT_ACROSS))).contains(cursor) {
+                // (`curve_in_reach` measures from half a pixel off the pointer on both axes.)
+                let widest = MIDPOINT_ACROSS.max(1.0 + std::f64::consts::FRAC_1_SQRT_2 / SNAP_RADIUS_PX);
+                if !c.bbox().expanded(ctx.screen.map_or(r, |m| m.reach(r * widest))).contains(cursor) {
                     continue;
                 }
                 // midpoints
@@ -474,7 +489,7 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                     let (_, q, _) = c.closest(cursor);
                     let to_a = a - *center;
                     let dist = to_a.length();
-                    if seen(q - cursor) <= r && left_ok(q - cursor) && dist > *radius * (1.0 + 1e-9) {
+                    if curve_in_reach(&c, cursor, ctx.screen.as_ref(), r) && dist > *radius * (1.0 + 1e-9) {
                         let turn = (*radius / dist).acos();
                         let toward = to_a / dist * *radius;
                         let tangent_points = [DVec2::from_angle(turn).rotate(toward), DVec2::from_angle(-turn).rotate(toward)].map(|v| *center + v);
@@ -497,8 +512,8 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                     (Curve2::Line { a, b }, Some(m)) => m.closest_on_segment(*a, *b, cursor),
                     _ => c.closest(cursor).1,
                 };
-                if seen(q - cursor) <= r && (!matches!(c, Curve2::Circle { .. } | Curve2::Arc { .. }) || left_ok(q - cursor)) {
-                    // (In reach by the curve's nearest point, put where live's chords have it.)
+                if curve_in_reach(&c, cursor, ctx.screen.as_ref(), r) {
+                    // (A circle's: where live's chords have it.)
                     out.push(Inference { kind: InferenceKind::OnCurve, position: c.closest_on_chords(cursor).unwrap_or(q), entity: Some(e.id), reference: None, constraints: vec![AutoConstraint::OnCurve(e.id)], distance: seen(q - cursor), priority: 3 });
                 }
             }
@@ -1122,6 +1137,52 @@ mod tests {
         let ctx = InferenceContext { anchor: Some(v(0.0, 40.0)), ..ctx };
         let r = infer(&sk, v(100.0, 40.01), &ctx).into_iter().next().unwrap();
         assert_eq!((r.kind, r.constraints), (InferenceKind::Horizontal, vec![AutoConstraint::HorizontalLine]));
+    }
+
+    /// Live2 hm1222-ptcdist (the Point tool), ev1213-sketch-line-end-{1p5,1p75}-outside-circle-rim, px: which lines and
+    /// circles near the pointer take the click.
+    #[test]
+    fn a_curve_reaches_as_live2_hm1222_ptcdist() {
+        let screen = Some(crate::geom::ScreenMetric(glam::DMat2::from_diagonal(v(1.0, -1.0))));
+        let ctx = InferenceContext { snap_radius: 7.5, screen, ..Default::default() };
+        // The pointer on the origin: a line's nearest point from it (y up), or a circle's centre and radius.
+        let line = |at: DVec2| {
+            let mut sk = Sketch::new();
+            let along = at.normalize().perp() * 200.0;
+            sk.add_line(at - along, at + along * 1.7);
+            sk
+        };
+        for (at, taken) in [
+            (v(0.0, -7.332), true),
+            (v(0.0, -8.169), false),
+            (v(0.0, 5.502), true),
+            (v(0.0, 7.333), false),
+            (v(-6.664, 0.0), true),
+            (v(-7.832, 0.0), false),
+            (v(7.831, 0.0), true),
+            (v(-1.0, -1.0) * 4.666, true),
+            (v(-1.0, -1.0) * 5.582, false),
+            (v(1.0, 1.0) * 4.667, true),
+            (v(1.0, 1.0) * 5.582, false),
+        ] {
+            assert_eq!(!infer(&line(at), DVec2::ZERO, &ctx).is_empty(), taken, "a line at {at:?}");
+        }
+        // Live 590: a level line's end, the pointer past it along the line.
+        for (x, taken) in [(-7.0, true), (-8.0, false)] {
+            let mut sk = Sketch::new();
+            sk.add_line(v(x - 100.0, 0.0), v(x, 0.0));
+            assert_eq!(!infer(&sk, DVec2::ZERO, &ctx).is_empty(), taken, "a line's end {x}");
+        }
+        for (to, radius, taken) in [
+            (v(-24.0, -1.0), 18.0, true),
+            (v(-25.0, -1.0), 18.0, false),
+            (v(-22.5, 36.5), 36.451, true),
+            (v(-40.5, 16.5), 36.888, false),
+        ] {
+            let mut sk = Sketch::new();
+            sk.add_circle(to, radius);
+            assert_eq!(!infer(&sk, DVec2::ZERO, &ctx).is_empty(), taken, "a circle at {to:?}");
+        }
     }
 
     /// Live2 hm1219-hooksnap s120, s126, s460, hm1219-boxclick s119, s145, s148, ev1213-sketch-line-end-1p5-outside / -inside

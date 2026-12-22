@@ -379,37 +379,46 @@ impl Curve2 {
         }
     }
 
-    /// Where live puts a point clicked at `p` onto a circle or arc (live2 hm1222-ptczoom, 79 clicks): the curve is a chain
-    /// of 5° chords from 0° (an arc: from its start, the last chord the rest). `p` drops onto the chord whose infinite line
-    /// is nearest, of those it lies no further past the end of than off the line, and the foot moves out along the radius.
-    /// Two as near: the later (live ev1213-sketch-line-ended-near-circle-rim). None: another curve, or beyond the arc's ends.
-    pub fn closest_on_chords(&self, p: DVec2) -> Option<DVec2> {
+    /// A circle's or arc's chords as live draws and picks it: 5° each from 0° (an arc: from its start, the last one the
+    /// rest). None for another curve.
+    fn chords(&self) -> Option<impl Iterator<Item = (DVec2, DVec2)>> {
         let (center, radius, start, sweep) = match self {
             Curve2::Circle { center, radius } => (*center, *radius, 0.0, std::f64::consts::TAU),
-            Curve2::Arc { center, radius, start_angle, end_angle } => {
-                angle_in_range((p - *center).to_angle(), *start_angle, end_angle - start_angle, 0.0)?;
-                (*center, *radius, *start_angle, end_angle - start_angle)
-            }
+            Curve2::Arc { center, radius, start_angle, end_angle } => (*center, *radius, *start_angle, end_angle - start_angle),
             _ => return None,
         };
         let step = 5f64.to_radians();
-        let at = |a: f64| DVec2::from_angle(a) * radius;
-        let p = p - center;
+        let at = move |a: f64| center + DVec2::from_angle(start + a) * radius;
+        Some((0..(sweep / step - 1e-9).ceil() as usize).map(move |i| (at(step * i as f64), at((step * (i + 1) as f64).min(sweep)))))
+    }
+
+    /// Where live puts a point clicked at `p` onto a circle or arc (live2 hm1222-ptczoom, 79 clicks): `p` drops onto the
+    /// chord whose infinite line is nearest, of those it lies no further past the end of than off the line, and the foot
+    /// moves out along the radius. Two as near: the later (live ev1213-sketch-line-ended-near-circle-rim). None: another
+    /// curve, or beyond the arc's ends.
+    pub fn closest_on_chords(&self, p: DVec2) -> Option<DVec2> {
+        let (Curve2::Circle { center, radius } | Curve2::Arc { center, radius, .. }) = self else { return None };
+        if let Curve2::Arc { start_angle, end_angle, .. } = self {
+            angle_in_range((p - *center).to_angle(), *start_angle, end_angle - start_angle, 0.0)?;
+        }
+        let slack = radius * 1e-9;
         let mut best: Option<(f64, DVec2)> = None;
-        for i in 0..(sweep / step - 1e-9).ceil() as usize {
-            let a = at(start + step * i as f64);
-            let chord = at(start + (step * (i + 1) as f64).min(sweep)) - a;
-            let length = chord.length();
-            let Some(dir) = chord.try_normalize() else { continue };
+        for (a, b) in self.chords()? {
+            let Some(dir) = (b - a).try_normalize() else { continue };
             let t = (p - a).dot(dir);
             let foot = a + dir * t;
             let off = (p - foot).length();
-            let past = (-t).max(t - length).max(0.0);
-            if past <= off + radius * 1e-9 && best.is_none_or(|(d, _)| off <= d + radius * 1e-9) {
+            let past = (-t).max(t - (b - a).length()).max(0.0);
+            if past <= off + slack && best.is_none_or(|(d, _)| off <= d + slack) {
                 best = Some((off, foot));
             }
         }
-        best?.1.try_normalize().map(|d| center + d * radius)
+        (best?.1 - *center).try_normalize().map(|d| *center + d * *radius)
+    }
+
+    /// How far on screen `p` is from a circle or arc as live draws it (in chords); None for another curve.
+    pub fn chord_distance(&self, p: DVec2, screen: &ScreenMetric) -> Option<f64> {
+        self.chords()?.map(|(a, b)| screen.len(screen.closest_on_segment(a, b, p) - p)).min_by(f64::total_cmp)
     }
 
     fn closest_numeric(&self, p: DVec2) -> (f64, DVec2, f64) {

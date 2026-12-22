@@ -140,7 +140,8 @@ fn rows() -> Vec<Row> {
     let d = (H, H);
     vec![
         // Reach. A point is a 15 px square (catalogue: 7 px straight out, 9–10 diagonally, not 8 / 11).
-        // (With the pointer to its right a point or a circle's rim reaches 6 px: live2 bc5d877260, 2398c1a3, 33962d4c.)
+        // (With the pointer to its right a point reaches 6 px: live2 bc5d877260, 33962d4c; a circle's rim is taken 6.02 px off,
+        // 7.01 not: 2398c1a3, the pointer half a px further than asked here.)
         point_row("reach/line-end/straight", VERTICAL_LINE, S, C(0., 80.), (1., 0.), false, &["COINCIDENT"]),
         point_row("reach/line-end/diagonal", VERTICAL_LINE, S, C(0., 80.), d, true, &["COINCIDENT"]),
         // (Live's steep L, the pointer along (0.45, 0.89) on screen: 0.83 across it, 0.55 along; 9 px snaps, 10 doesn't.)
@@ -149,12 +150,12 @@ fn rows() -> Vec<Row> {
         // A midpoint near a crossing (live sketch-gaps 1a): no intersection point; the midpoint wins wherever it is in
         // reach (6 px towards the crossing), then the crossing line's on-curve point (7 px on, 3 px from the crossing).
         Row { snaps: 6.0, not_from: Some(7.5), far: Far::Without, ..point_row("reach/line-midpoint/near-a-crossing", CROSSING, S, C(0., 0.), (0., 1.), false, &["MIDPOINT"]) },
-        Row { snaps: 5.5, not_from: Some(6.5), ..point_row("reach/arc-end/straight", ARC, S, C(0., 0.), (1., 0.), false, &["COINCIDENT"]) },
+        Row { snaps: 5.5, not_from: Some(7.5), ..point_row("reach/arc-end/straight", ARC, S, C(0., 0.), (1., 0.), false, &["COINCIDENT"]) },
         point_row("reach/arc-end/diagonal", ARC, S, C(0., 0.), (H, -H), true, &["COINCIDENT"]),
         Row { snaps: 5.5, not_from: Some(6.5), ..point_row("reach/arc-centre/straight", ARC, S, C(-60., -17.5), (1., 0.), false, &["COINCIDENT"]) },
         point_row("reach/arc-centre/diagonal", ARC, S, C(-60., -17.5), d, true, &["COINCIDENT"]),
         Row { snaps: 5.5, not_from: Some(6.5), far: Far::Without, ..point_row("reach/arc-midpoint", ARC, S, C(-60., 45.), (1., 0.), false, &["MIDPOINT"]) },
-        Row { snaps: 5.5, not_from: Some(6.5), ..band_row("reach/circle-rim/outside", CIRCLE, S, C(130., 0.), (1., 0.), &["COINCIDENT"]) },
+        Row { snaps: 5.5, not_from: Some(7.5), ..band_row("reach/circle-rim/outside", CIRCLE, S, C(130., 0.), (1., 0.), &["COINCIDENT"]) },
         band_row("reach/circle-rim/inside", CIRCLE, S, C(130., 0.), (-1., 0.), &["COINCIDENT"]),
         Row { snaps: 5.5, not_from: Some(6.5), not: &["CONCENTRIC"], ..point_row("reach/circle-centre/straight", CIRCLE, S, C(80., 0.), (1., 0.), false, &["COINCIDENT"]) },
         point_row("reach/circle-centre/diagonal", CIRCLE, S, C(80., 0.), d, true, &["COINCIDENT"]),

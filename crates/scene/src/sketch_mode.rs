@@ -3643,12 +3643,12 @@ impl SketchEditor {
             let reach = self.world_per_px * 9.0;
             let metric = self.screen_metric();
             let near = |e: EntityId| data.sketch.point(e).is_none_or(|q| metric.as_ref().map_or((q - p).length(), |m| m.len(q - p)) <= reach);
-            // (A circle's or arc's rim to the pointer's left wakes only as near as it snaps: live2 2398c1a3
-            // -line-end-{1p75,2}-outside-circle-rim, a line ending 6.3 px right of the rim takes no TANGENT.)
-            let left_px = INFERENCE_PX - noshape_sketch::inference::POINTER_RIGHT_SHORT_PX;
+            // (A circle's or arc's rim wakes only as near as it snaps: live2 2398c1a3 -line-end-{1p75,2}-outside-circle-rim,
+            // a line ending 7 px right of the rim takes no TANGENT.)
             let rim_ok = |h: EntityId| {
-                !matches!(data.sketch.curve(h), Some(Curve2::Circle { .. } | Curve2::Arc { .. }))
-                    || data.sketch.closest_point(h, p).is_none_or(|(q, _)| metric.as_ref().is_none_or(|m| (m.0 * (q - p)).x > -self.world_per_px * left_px))
+                data.sketch.curve(h).is_none_or(|c| {
+                    metric.is_none() || !matches!(c, Curve2::Circle { .. } | Curve2::Arc { .. }) || noshape_sketch::inference::curve_in_reach(&c, p, metric.as_ref(), self.world_per_px * INFERENCE_PX)
+                })
             };
             // A line wakes from inside it: not at or past an end (live2 b598df894e, ev1214: an end rested on, then a move
             // 3 mm straight off along it, gives no PARALLEL, 34 or 40 px long), nor at a short line's midpoint, which
@@ -16699,27 +16699,19 @@ mod tests {
         }
     }
 
-    /// Live2 33962d4c, 2398c1a3 (ev1213-sketch-circle-centre-*-of-circle-centre, -line-end-*-circle-rim,
-    /// -arc-start-1p5-outside-circle-rim; Top, 3.6 px/mm, no hover), a circle (20, 15) r 5: a second circle's centre 1,
-    /// 1.5, 1.6 right of its centre, 1.7 left, 1.7 above lands on it; a line from (35, 22) ending 1.5 outside or inside
-    /// the rim level with the centre ends on the rim, 1.75 or 2 outside doesn't (nor TANGENT); a 3-point arc started
-    /// 1.5 outside it, ended at (35, 15): its start on the rim, a half circle (MIDPOINT).
+    /// Live2 33962d4c (ev1213-sketch-circle-centre-*-of-circle-centre; Top, 3.6 px/mm, no hover), a circle (20, 15) r 5: a
+    /// second circle's centre 1, 1.5, 1.6 right of its centre, 1.7 left, 1.7 above lands on it, 2.5 right doesn't.
     #[test]
-    fn rim_and_centre_reach_as_live2_2398c1a3() {
+    fn a_circles_centre_reaches_as_live2_33962d4c() {
         let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
         let wpp = 1e-3 / 3.6;
         let (c, rad) = (mm(20.0, 15.0), 5.0e-3);
-        let cases: [(&str, Tool, &[DVec2], bool); 11] = [
+        let cases: [(&str, Tool, &[DVec2], bool); 6] = [
             ("centre 1 right", Tool::Circle, &[mm(21.0, 15.0), mm(21.0, 17.0)], true),
             ("centre 1.5 right", Tool::Circle, &[mm(21.5, 15.0), mm(21.5, 17.0)], true),
             ("centre 1.6 right", Tool::Circle, &[mm(21.6, 15.0), mm(21.6, 17.0)], true),
             ("centre 1.7 left", Tool::Circle, &[mm(18.3, 15.0), mm(18.3, 17.0)], true),
             ("centre 1.7 above", Tool::Circle, &[mm(20.0, 16.7), mm(22.0, 16.7)], true),
-            ("end 1.5 out", Tool::Line, &[mm(35.0, 22.0), mm(26.5, 15.0)], true),
-            ("end 1.5 in", Tool::Line, &[mm(35.0, 22.0), mm(23.5, 15.0)], true),
-            ("end 1.75 out", Tool::Line, &[mm(35.0, 22.0), mm(26.75, 15.0)], false),
-            ("end 2 out", Tool::Line, &[mm(35.0, 22.0), mm(27.0, 15.0)], false),
-            ("arc start 1.5 out", Tool::Arc3, &[mm(26.5, 15.0), mm(35.0, 15.0), mm(30.8, 18.0)], true),
             ("centre 2.5 right", Tool::Circle, &[mm(22.5, 15.0), mm(22.5, 17.0)], false),
         ];
         let kinds = |d: &SketchData| -> Vec<String> { d.sketch.constraints().map(|c| format!("{:?}", c.kind).split([' ', '{', '(']).next().unwrap_or_default().to_owned()).collect() };
@@ -16739,15 +16731,43 @@ mod tests {
             let k = kinds(&d);
             let got = match (tool, &new) {
                 (Tool::Circle, Some(Curve2::Circle { center, .. })) => center.distance(c) < 1e-9,
-                (Tool::Line, Some(Curve2::Line { b, .. })) => (b.distance(c) - rad).abs() < 1e-9 || k.iter().any(|x| x == "Tangent"),
-                (Tool::Arc3, Some(Curve2::Arc { center, radius, .. })) => {
-                    assert!(center.distance(mm(30.0, 15.0)) < 2e-5 && (radius - 5.0e-3).abs() < 2e-5, "{name}: a half circle, {center:?} r {radius}");
-                    k.iter().any(|x| x.starts_with("Midpoint"))
-                }
                 _ => panic!("{name}: {new:?}"),
             };
             assert_eq!(got, want, "{name}: {k:?} {new:?}");
         }
+    }
+
+    /// Live2 2398c1a3 (ev1213-sketch-line-end-{1p5-inside,1p5,1p75,2}-outside-circle-rim, -arc-start-1p5-outside-circle-rim,
+    /// their own pixels), a circle (20.1, 15) r 5: a line's end or a 3-point arc's start up to 6 px off its rim lands on
+    /// it, where live's 5° chords put it, 7 and 8 px off stays (no TANGENT); that arc is a half circle (MIDPOINT).
+    #[test]
+    fn a_circles_rim_reaches_as_live2_2398c1a3() {
+        let wpp = 0.275365e-3;
+        // (A pixel's pointer: half a pixel right and up of it.)
+        let at = |x: f64, y: f64| v((x + 0.5 - 1082.5) * wpp, (519.0 - y + 0.5) * wpp);
+        let drawn = |tool: Tool, clicks: &[(f64, f64)]| {
+            let (mut ed, mut d) = editor(Tool::Circle);
+            ed.world_per_px = wpp;
+            ed.screen_map = Some((v(-1082.5 * wpp, 519.0 * wpp), v(wpp, 0.0), v(0.0, -wpp)));
+            click(&mut ed, &mut d, at(1155.0, 465.0));
+            click(&mut ed, &mut d, at(1173.0, 465.0));
+            ed.cancel();
+            ed.set_tool(tool);
+            for (x, y) in clicks {
+                click(&mut ed, &mut d, at(*x, *y));
+            }
+            let curve = d.sketch.entities().filter_map(|e| d.sketch.curve(e.id)).find(|c| !matches!(c, Curve2::Circle { .. })).unwrap();
+            (curve, d.sketch.constraints().map(|c| c.kind.clone()).collect::<Vec<_>>())
+        };
+        for (x, end, on) in [(1168.0, v(0.0250469, 0.0153425), true), (1179.0, v(0.0250579, 0.0149467), true), (1180.0, v(0.0269858, 0.0152828), false), (1181.0, v(0.0272611, 0.0152828), false)] {
+            let (line, kinds) = drawn(Tool::Line, &[(1210.0, 439.0), (x, 464.0)]);
+            assert!(matches!(line, Curve2::Line { b, .. } if b.distance(end) < 1e-6), "{x}: {line:?}, live {end:?}");
+            assert!(if on { matches!(kinds[..], [ConstraintKind::Coincident { .. }]) } else { kinds.is_empty() }, "{x}: {kinds:?}");
+        }
+        let (arc, kinds) = drawn(Tool::Arc3, &[(1179.0, 464.0), (1210.0, 465.0), (1194.0, 454.0)]);
+        // (Live's centre is 0.05 mm off its ends' midpoint, along the arc's axis.)
+        assert!(matches!(arc, Curve2::Arc { center, radius, .. } if center.distance(v(0.0301526, 0.0149236)) < 6e-5 && (radius - 5.0948e-3).abs() < 1e-6), "{arc:?}");
+        assert!(kinds.iter().any(|k| matches!(k, ConstraintKind::MidpointOf { .. })), "a half circle: {kinds:?}");
     }
 
     /// Live (psui ev1213-sketch-rect-side-selected-drag-corner s18): a corner rectangle (10.19, 5.09)-(30.01, 20.24)
@@ -24349,7 +24369,7 @@ mod tests {
         let vertical = |ed: &SketchEditor| ed.inference.as_ref().is_some_and(|i| i.constraints.iter().any(|c| matches!(c, AutoConstraint::VerticalWith(_))));
         let (mut ed, mut d) = editor(Tool::Point);
         ed.screen_map = Some((DVec2::ZERO, v(PX, 0.0), v(0.0, -PX)));
-        d.sketch.add_circle(mm(0.0, 72.0), (first - mm(0.0, 72.0)).length());
+        d.sketch.add_circle(mm(31.0, 60.0), (first - mm(31.0, 60.0)).length());
         click(&mut ed, &mut d, first);
         click(&mut ed, &mut d, mm(31.5, 50.5));
         ed.pointer_move(&mut d, mm(30.5, 52.0), false, false);
@@ -24357,7 +24377,7 @@ mod tests {
 
         let (mut ed, mut d) = editor(Tool::Point);
         ed.screen_map = Some((DVec2::ZERO, v(PX, 0.0), v(0.0, -PX)));
-        d.sketch.add_circle(mm(0.0, 72.0), (first - mm(0.0, 72.0)).length());
+        d.sketch.add_circle(mm(31.0, 60.0), (first - mm(31.0, 60.0)).length());
         d.sketch.add_point(first);
         ed.pointer_move(&mut d, mm(40.0, 30.0), false, false);
         ed.pointer_move(&mut d, mm(31.5, 50.5), false, false);
