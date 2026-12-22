@@ -1,35 +1,30 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-22 15:31 UTC. Read docs/DECISIONS.md
+Updated 2026-12-22 16:17 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 2026-12-22 15:31 UTC (newest)
+### STATE 2026-12-22 16:17 UTC (newest)
 - Print less per command: cap every listing with head; no code ranges over 60 lines; never print a spline's `curve` or whole states. Context cap 200k.
-- ON MAIN: everything to f78f37bb (8482f3e686). It holds USER-FLOW-4's blue uprights too (8d49486092): psui told, not replayed.
-- IN THE LAND QUEUE: a41761b2 (a spline's handle dragged with a selection, or its arm dragged; "start = two moves" is in it). If it fails, that comes first.
-- WAKE-JUMP, NEXT TO LAND: worktree skasm-mac, branch agent/skasm-walkjump2, clean, 4 commits over a41761b2:
-  - dbaafacc27: the spline tests take whole pixels, rounded down (the app did already).
-  - 2b658951d8: the WALK rule (`walked_off_line`; a walk to line 2's start wakes line 1, a jump never does) and the PARALLEL reach (`parallel_in_reach`).
-    snap_matrix_tests.rs `wake/sketch-line/parallel` is now 6 / 7.5 px to the right, live2's measure (steep2, steep3: 6.8 snaps, 7.0 doesn't).
-  - 3f60c561ea: a handle picked at its tip stays the tip while its arm is dragged (sketch-2 s101); a construction line's end lights no Construction
-    button, a text box's corner does (sketch-heavy s53).
-  - 4e312f7c5b: a drawing tool started with Construction lit by what is picked draws construction (sketch-2 s115).
-  - Tests: scene 605 passed. UI on 4e312f7c5b: ymini half 878 passed; the ymini2 half was still running (~/tmp/skasm/wn-1.log). On dbaafacc27 + the walk
-    rule both halves passed but for that matrix row, since fixed.
-  - LAND IT when a41761b2 is on main, wn-1.log is green and tk1 + tk2 show no take newly failing from waking or parallels (hm1218-parx s161 is psui's old
-    ticket, not new). land.sh from skasm-mac, in the background. The lead wants it on main by about 01:00 for the 05:00 cut: send the lead AND qa the sha.
-  - Open: hm1222-steep4 (what on the walk wakes line 1).
-- CURRENT sketch_mode.rs CHANGE, not finished: branch agent/skasm-polyoffset-wip, 932ee1838f, one commit over 4e312f7c5b (cherry-pick it onto
-  agent/skasm-walkjump2; a separate commit, never land it as WIP). A click in space places no offset of a polygon's circle (it's unpicked) or side (it stays
-  picked); Enter makes it (live2 ev1214-probe-offset-pick-hexagon, -probe-sketch-offset-how s46 / s79, ev1215-probe-offset-click-space-c, sketch-2 s129).
-  605 pass, its own new test fails in its SETUP: the polygon needs Enter (a third click or the count) before `d.patterns[0]` exists. The rule itself is untested.
-- REPLAYS on spark, merged to three tickets (units skasm-tk1..3, logs ~/tmp/skasm/tk<n>.log, end "tk<n>.txt DONE", output spark ~/tmp/skasm/tk/run-<take>.log
-  and <take>.json; the app is the walk rule's code, without 3f60c561ea and 4e312f7c5b). About 3.5 min a take, 3 at a time:
-  - tk1 (running since 15:13): waking and parallel takes; unit skasm-cap ends it at 16:05 after about 45 (cap.log). tk2: 86 more, one recording a take.
-    tk3: hooksnap t2, snapprio k2, k4-k6 and 82 takes of open sketch tickets.
-  - Dropped for now: 85 more waking takes (~/tmp/skasm/w8.txt) and the 165 old skasm takes; queue them on the next app, built from skasm-mac's head.
+- ON MAIN: everything to 3c48c01ad9 (the spline handle and arm drags).
+- IN THE LAND QUEUE since 16:08: c879338eb4 (5 commits, branch agent/skasm-walkjump2): the walk rule and PARALLEL's reach, a handle picked at its tip, a drawing
+  tool started with Construction lit, a click in space places no offset of a polygon. UI 483 + 878, scene 606, solver 254 + 66 passed. If it fails, that comes
+  first. When it lands: its sha to the lead AND qa, for the 05:00 cut.
+- NEXT TO LAND, on top of it: worktree skasm-mac, branch agent/skasm-lit.
+  - a30a11c185: THE LIT RULE (`lit_line`, `lit_from`). A pointer move wakes a line when it lands within 7.5 px of it (from the middle of the pointer's pixel)
+    with neither its ends nor its midpoint in the 7.5 px square round that. It replaces the walk rule, its 58 px box and 60 deg, the 45 px short line and
+    `along` / `left_end` / `ends_or_middle`. Fits all 102 recorded places and all 833 two-line live takes (~/tmp/skasm/fit4.py, litall.py, litn1.py; the walk in
+    them is the recorder's: max(3, ceil(px / 10)) moves, floored).
+  - the commit after it: the same rule for another shown sketch's line (hm1218-parx s160: psui's ticket SKETCH-PARALLEL-OTHER-SKETCH-WAKE, l. 276).
+  - LAND IT when the UI halves are green (~/tmp/skasm/wp-1.log and wp-2.log are for a30a11c185; run `ui2.sh` again with the second commit) and c879338e has
+    landed (requeueing from skasm-mac before that folds and restarts it).
+  - hm1222-steep6 (live2, queued) checks the midpoint's square: no PARALLEL at 0, 4 and 6 px from it, PARALLEL at 10 and 18.
+- REPLAYS on spark: tk1 done, 40 takes match; hm1218-parx (the rule above) and hm1219-unwake2-chain2 / -chain3 t1 + t2 differ (ours adds HORIZONTAL to an
+  unrelated line's end 7 px off the start's level: which point stays awake; one setup, listed, not fitted). tk2 and tk3 wait in the slot (units skasm-tk2, -tk3, logs
+  ~/tmp/skasm/tk<n>.log); their app is being rebuilt from a30a11c185 (~/tmp/skasm/sb.log; worktree skasm-uf3). tk2 starts with sd385-glyph-parallel, the
+  offset takes and the two long sketch sessions.
+  - Dropped for now: 85 more waking takes (~/tmp/skasm/w8.txt) and the 165 old skasm takes.
   - tk0 read: splhandle t1 266/266 and 8 below-profile takes match; hooksnap t1 only s529 (live varies). ev1214-session-sketch-2 (s101, s115 coded, s129 the WIP),
     ev1214-session-sketch-heavy and -heavy-mirror-after-trim (s53 coded; s61: Horizontal on a slanted construction line moves the rest 2.08 mm along x in live,
     not in ours: one session, no rule).
