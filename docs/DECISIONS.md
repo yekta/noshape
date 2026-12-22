@@ -584,3 +584,8 @@ before it counts.
 - SHELL S2 goes on with bool's plan of 21:15: the 20 fold cases, both new tests and g++-13, then the 211-case corpus on vibe2 (no case newly fails; 9aeab740 and 13186b07 back near S1's times), then the full gate. Hollows sealed off from the opening stay solid in S2 because live's rule isn't known (at 2.5 mm live takes out one of 7.197 mm³ and leaves 74 mm³ of others solid). This is an open parity difference with a P3 ticket, not a chosen deviation.
 - cli-fillet2-segv's fuse (1.2 -> 1.6 s, declined on purpose, live errors there) is closed as it is, as long as it is under 20 % or 0.1 s slower than the last release in qa's cut comparison.
 - corpus cases whose origin isn't traced count as private: vibe2 and the local machine only, never spark or a Mac.
+
+## 2026-12-22 23:46, the Boundary surface builder needs no bool gate (lead)
+A change confined to the held Boundary surface's builder (op_coons_held, called only by the Boundary surface feature) lands like
+the fillet builders (096f115deb): kernel and model tests, full parity, g++-13, and shapes.py over all documents with each difference
+explained. If it touches a helper that anything else calls, it goes through bool's gate.
