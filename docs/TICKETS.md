@@ -435,9 +435,12 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   faces, 3170.947 mm³. Ours on 158529542e: 0.5 mm refused at the slab work bound (4.5 M steps, 23.8 s on a loaded
   vibe2); 0.1 mm fails every route in 1.5 s. Build both as live does. At 1 mm (lead 12-17, gate SHELLS_KNOWN): live
   49 faces, 115 edges, 18598.695 mm³; ours 48 faces, 131 edges (4 more than OCCT's alone, 127), 18615.428 mm³.
+- [ ] P1 **SHELL-FILLET-LOST (bool)** (12-22, found on main): a 40 x 30 x 20 mm box with its top edges filleted 2 mm
+  along the top / 1 mm down, shelled 2.5 mm without the top, returns OK with a wrong wall: 8362.5 mm³, 11 faces, the
+  fillets gone and the rim 1 mm low. Live: 8629.1409 mm³, 15 faces (shell-fold-1222). Comes with Shell S1.
 - [ ] P1 **SHELL-FAMILY-REFUSED (bool)** (lead 12-17): four more shell corpus cases near 1b21da33 that ours refuses
   on 158529542e (vibe2 under load): bf37be35 (1b21's body, faces 21+22, 0.5 mm) refused at the work bound in 28.3 s;
-  34128ac8 (1b21's body, face 22, 0.1 mm) fails in 1.9 s; 0f8ff1a9 and ca43c447 (40-face variants, face 33, 0.1 mm)
+  34128ac8 (1b21's body, face 22, 0.1 mm) failed in 1.9 s, FIXED (landed 5d9e832148); 0f8ff1a9 and ca43c447 (40-face variants, face 33, 0.1 mm)
   fail in 4.3 s and 2.4 s. All synthetic (core's fuzz seeds 3000-3029). Live (shell-fuzz-1217 "bf37 / 34128", live2
   12-17): bf37 OK, 52 faces, 118 edges, 40309.664 mm³ (massproperties), 23 ms; 34128 OK, 83 faces, 200 edges, 3174.773
   mm³, 36 ms. bf37's volume is only 4.9 mm³ under the body's 40314.591: check what live built before matching it.
