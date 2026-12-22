@@ -2497,6 +2497,28 @@ impl PartStudioView {
         Some(scene_builder::PickTarget { reference: r, kind: PickKind::SketchCurve, anchor: Some(p) })
     }
 
+    /// `before_edge_under` or `before_sketch_curve_under`: the nearer to the pointer, the one in front where they cross under
+    /// it (live ahc68-bnd-v s28: a held sketch line in front of the block's edge comes out).
+    fn before_line_under(&self, position: glam::DVec2, cx: &App) -> Option<scene_builder::PickTarget> {
+        let (edge, curve) = (self.before_edge_under(position, cx), self.before_sketch_curve_under(position, cx));
+        let (Some(e), Some(c)) = (&edge, &curve) else { return edge.or(curve) };
+        let vp = self.viewport.read(cx);
+        let (o, d) = vp.ray(position);
+        let place = |t: &scene_builder::PickTarget| t.anchor.and_then(|p| Some((vp.project(p)?.distance(position), (p - o).dot(d))));
+        let (Some((edge_px, edge_depth)), Some((curve_px, curve_depth))) = (place(e), place(c)) else { return edge };
+        let curve_first = if (edge_px - curve_px).abs() < 1.0 { curve_depth < edge_depth - 1e-5 * d.length() } else { curve_px < edge_px };
+        if curve_first { curve } else { edge }
+    }
+
+    /// The sketch line the active field holds that `before_line_under` takes before the edge there.
+    fn held_line_before_edge(&self, position: glam::DVec2, cx: &App) -> Option<scene_builder::PickTarget> {
+        let held = self.edit.as_ref()?.dialog.read(cx).active_refs();
+        if !held.iter().any(|r| matches!(r, Reference::SketchEntity { .. })) {
+            return None;
+        }
+        self.before_line_under(position, cx).filter(|t| t.kind == PickKind::SketchCurve && held.contains(&t.reference))
+    }
+
     /// A shown plane under the pointer on the open feature's own preview where the model before it has no face (live
     /// mi54-face-mirror s22: Right plane clicked through a Mirror's preview face unpicks it; a Fillet's band over its
     /// part takes the part's faces, not Front plane in front of them).
@@ -3374,7 +3396,12 @@ impl PartStudioView {
                 let own_pick = target.as_ref().is_some_and(|t| matches!(t.kind, PickKind::Edge | PickKind::Face) && own.is_some_and(|f| behaviors::made_by(&t.reference, f))) && !on_cap();
                 let target = match target {
                     Some(t) if !own.is_some_and(|f| behaviors::made_by(&t.reference, f)) && !hidden => Some(t),
-                    t => hidden.then(|| self.before_held_face_under(*position, cx)).flatten().or_else(|| self.held_face_under(*position, cx)).or_else(|| self.before_vertex_under(*position, cx)).or_else(|| self.before_edge_under(*position, cx)).or_else(|| self.before_sketch_curve_under(*position, cx)).or_else(|| own_pick.then(|| self.before_held_face_near(*position, cx)).flatten()).or_else(|| self.before_plane_under(*position, cx)).or_else(|| self.before_face_under(*position, false, cx)).or(t),
+                    t => hidden.then(|| self.before_held_face_under(*position, cx)).flatten().or_else(|| self.held_face_under(*position, cx)).or_else(|| self.before_vertex_under(*position, cx)).or_else(|| self.before_line_under(*position, cx)).or_else(|| own_pick.then(|| self.before_held_face_near(*position, cx)).flatten()).or_else(|| self.before_plane_under(*position, cx)).or_else(|| self.before_face_under(*position, false, cx)).or(t),
+                };
+                // (A sketch line the active field holds, in front of or nearer than the edge: it comes out, live ahc68-bnd-v s28.)
+                let target = match target {
+                    Some(t) if t.kind == PickKind::Edge => self.held_line_before_edge(*position, cx).or(Some(t)),
+                    t => t,
                 };
                 // A double click's second press after its first took a selected sketch line out at its middle takes nothing,
                 // neither the line again nor the face under it, and the line's sketch lights as a face's double click lights

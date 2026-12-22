@@ -2765,6 +2765,55 @@ fn a_click_through_the_preview_takes_the_plane_behind_unless_the_model_is_in_fro
     assert_eq!((open, behind_the_block), (Some(Reference::Plane(DatumPlane::Right)), None));
 }
 
+/// Live ahc68-bnd-u s22, ahc68-bnd-v s28: Sketch 3's line crosses in front of the block's top right edge at its middle. In
+/// a reopened Boundary surface a click there adds the line to the open U entry; held by the open V entry, it comes out.
+#[gpui::test]
+fn a_held_sketch_line_crossing_an_edge_is_clicked_off(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "dlg-bsurf-held-crossing", Some(starts["curves"].clone()));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.sketches.len() >= 2);
+    draw(cx, window);
+    let pointer = Pointer::new(cx, window, &view);
+    let click = |cx: &mut TestAppContext, p: [f64; 3]| {
+        let at = cx.update(|cx| view.read(cx).viewport.read(cx).project(glam::DVec3::from_array(p) * 1e-3)).expect("on screen");
+        pointer.move_to(cx, &view, at);
+        pointer.click(cx, &view, at);
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        draw(cx, window);
+    };
+    let kinds = |cx: &mut TestAppContext| cx.update(|cx| {
+        let d = view.read(cx).edit.as_ref().expect("the Boundary surface dialog").dialog.read(cx);
+        d.feature.params.array("vProfilesArray").iter().map(|it| it.query("vProfileEntities").iter().map(|r| if matches!(r, Reference::Edge(_)) { "edge" } else { "line" }).collect::<Vec<_>>()).collect::<Vec<_>>()
+    });
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("boundarySurface", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_some());
+    click(cx, [20.0, 30.0, 10.0]);
+    click(cx, [20.0, 0.0, 0.0]);
+    let heading = |cx: &mut TestAppContext| {
+        draw(cx, window);
+        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+        let at = vcx.debug_bounds("qh-vProfilesArray").expect("V profiles' heading").center();
+        vcx.simulate_click(at, Modifiers::default());
+        draw(cx, window);
+    };
+    heading(cx);
+    click(cx, [0.0, 15.0, 10.0]);
+    click(cx, [40.0, 15.0, 0.0]);
+    assert_eq!(kinds(cx), [["line"], ["edge"]], "V profiles picked");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.accept_edit(false, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_none());
+    let id = cx.update(|cx| view.read(cx).studio(cx).unwrap().features.iter().find(|f| f.name == "Boundary surface 1").expect("Boundary surface 1").id);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(id, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_some());
+    draw(cx, window);
+    heading(cx);
+    heading(cx);
+    click(cx, [40.0, 15.0, 10.0]);
+    assert_eq!(kinds(cx), [vec![], vec!["edge"]], "the held line comes out");
+}
+
 /// Live bs208-reedit-swap s19: a reopened Boundary surface's U profile clicked again where its preview's edge lies
 /// over it unpicks it (U profiles Sketch 3's line alone); s23: another edge refills it and V profiles takes over.
 #[gpui::test]
