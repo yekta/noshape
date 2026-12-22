@@ -37,6 +37,20 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
+## UPDATE (2026-12-22 17:31 UTC; wins over NOW)
+
+- LANDED: 78c07d96's 16 commits and the comparer fix. QUEUED 17:07: 351ba29f (labels, line reach, list drag, glyph row, script limit, matrix; the lead wants it on main by ~23:00 for
+  the 05:00 release; a failure comes first). After it: "landing 12-22" matrix rows to final, tick UI-SCRIPT-WATCHDOG-LONG-TAKES.
+- ON TOP, not queued yet (psui-uf3): e4b39f9111 `unread_dim` out (drw-styles-radial), 1cbccf8856 hole452's remembered tapped depth, 875a273487 custom table rows and columns sized
+  by written / formatted cells (cell217, cell139). Tested: drawing 23 + ops drawing 51 + drawing-ui 222. Queue them once 351ba29f is on main.
+- USER-FLOW-5: 221/249 both takes. Left: s178 + 20 the hinge at its 90 deg limit (skasm, P2, relay psui-1222-1441.md: exactly 90), s256 + s283 the upright pick and s299-s307 the BOM's
+  edges, both how the selection is read (UF5-UPRIGHT-PICK asked of live2); don't change the app for them. The BOM table's size is still to compare: live's frame in
+  live2-scratch/l24/ev/shots/hm1222-userflow5-probe-s8-bom.png spans x 743-1179, y 143-281 px at 0.25539 mm/px; ours comes from ~/tmp/psui/uf5s/shots on spark.
+- THE USER'S CASE (variable 80 -> 85, sketch open and reopened): live's takes hm1218-vars-a..e (a: s93 reopened at 85, s139-s158 open while it changes to 90). Ticket on spark:
+  oldtix.sh runs vars.sh (app lblapp, shots of a in ~/tmp/psui/vars/shots) then uf5s.sh. To check: the number, and the label halfway along the line, 18 mm below it.
+- OLD TICKETS: oldtix-q3.sh on spark reruns the 37 differing ones first, then the rest, on uf5app (results ~/tmp/psui/oldtix-n). Not ours: hole452 (remembered value), dxf485 (recorder, asked),
+  asm-insert-spline-part-ok (skasm's P3). Probably fixed: bo128-* (its click was placed wrongly).
+
 ## NOW (2026-12-22 16:35 UTC; wins over everything below)
 
 **Land:** queued 15:29 as 78c07d96, its batch being checked since 15:37 (watch `git log origin/main`). 16 separate commits: round labels; assembly (placing over a face, Insert's OK, Restore, Shift+N, first limit
