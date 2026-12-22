@@ -1,21 +1,22 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-22 07:36 UTC. Read docs/DECISIONS.md
+Updated 2026-12-22 07:57 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 2026-12-22 07:36 UTC (newest)
+### STATE 2026-12-22 07:57 UTC (newest)
+- Lead 07:4x: print less per command (I grew 190k in 30 minutes): no see.py over more than 2 steps, no code ranges over 60 lines.
 - ON MAIN: chords, reach, the offset loop rule, s459, the lines hanging on an offset loop, the arc end's reach, s608's box select, LEVELPAR-2, the
   spline handle rule (68fa4462af).
-- NOT LANDED: 8 commits, worktree skasm-mac, branch agent/skasm-chords, HEAD f5fefe13f0 (on 129b1c5189), one per change (7 fixes, the replay tool):
-  handle plumb reach; replayed drags rest 200 ms; fillet leg (uf4 s198); remeasured Length (hooksnap s617); a Point on a circle's centre levels the next
-  one (boxclick s130, my regression of 12-21); a point dragged with the selection keeps its place off the pointer (hooksnap s628, s648); SPLIT-CROSS.
-  Tested so far: sketch 66 + 250, scene 591 + 10 without the last three, app ui_script 9; boxclick's test fails under the old rule.
-- RUNNING (local logs ~/tmp/skasm; mt.sh <host> <log> <cmds> prints the summary): ymini new.log (scene, clippy), sync.log (clippy); ymini2 newui.log (UI),
-  split.log (scene --lib). The new tests for the drag and the split have not run yet. All green: rebase, `git diff --stat`, land.sh in the background.
-- SPARK: sb.log builds f5fefe13f0 from worktree skasm-uf3 (waits for the slot). Then replay: spark ~/tmp/skasm/pool.txt lists the takes, all/ is empty
-  (the 06:52 results are in all-0652); `touch ready` and start spark-start.sh (setsid nohup). Add hm1219-sktools2-split--t1 / t2. READ: pd.sh <take>.
+- NOT LANDED: 7 commits, worktree skasm-mac, branch agent/skasm-chords, HEAD d8802a3a26 (on 129b1c5189), one per change: handle plumb reach; the replay
+  tool rests 200 ms after a drag's press; fillet leg (uf4 s198); remeasured Length (hooksnap s617); a Point on a circle's centre levels the next one
+  (boxclick s130, my regression of 12-21); a point dragged with the selection keeps its place off the pointer (hooksnap s628, s648); SPLIT-CROSS.
+  GREEN: sketch 66 + 250, scene 594 + 10 (both Macs, all seven), app ui_script 9, clippy sketch / scene / UI.
+- RUNNING: UI tests on ymini2, ~/tmp/skasm/newui.log (the last check). Green: rebase onto origin/main, `git diff --stat origin/main...HEAD`, land.sh in the
+  background (17:00 cut: green by about 13:00). mt.sh <host> <log> <cmds> runs one part on a Mac.
+- SPARK: ~/tmp/skasm/sb.sh builds d8802a3a26 from worktree skasm-uf3 (log sb.log, waits for the slot). Then replay: on spark ~/tmp/skasm/pool.txt lists the
+  takes (add hm1219-sktools2-split--t1 / t2), all/ is empty (06:52 results: all-0652); `touch ready`, start spark-start.sh (setsid nohup). READ: pd.sh <take>.
 - RESULTS of the 06:52 pool (build 6a56f0c5fa): uf4 t1 = t2 209 of 534; hooksnap t1 621, t2 623 of 668; boxclick t1 131 of 283; k1 231 of 231; k3d t2 116 of
   117; k3 t1 180 of 184. Open steps by cause are in the relay (07:26), psui told which look steps are valid.
 - AFTER THE REPLAY check uf4 s249 (live places an ANGLE dimension on the slanted side and the bottom; ours none), s330, Mirror s428 / s437, pattern s497:
@@ -23,12 +24,12 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 - SPLIT-CROSS as coded: a line whose middle is in reach, else a curve that isn't a line, else the one drawn last; 7.5 px from one pixel right of the
   pointer; cut on the nearer of crossing (COINCIDENT) and middle (MIDPOINT). Seeds sktools2-split s130, s137, s144. s151 differs still: live splits an arc at
   its middle, te150-split-arc didn't: ARC-MID-SPLIT asked.
-- WAKE-JUMP: live2's square (line 2's start within 58 px in x and y of line 1's first point) fits its 49 cases, not 5 old takes; with the jump within ~50 deg
-  of line 1's direction two of those fit. Left: sd385, ev1213-sketch-third-line-3deg-off-second, ev1213-sketch-selected-line-hover-its-end-and-other-line.
+- WAKE-JUMP: the lead calls it answered (relay 07:31), but don't code the plain square: live2's square (line 2's start within 58 px in x and y of line 1's first point) fits its 49 cases, not 5 old takes; with the jump within ~50 deg
+  of line 1's direction two of those fit. Still against it: sd385, ev1213-sketch-third-line-3deg-off-second, ev1213-sketch-selected-line-hover-its-end-and-other-line.
   Asked in the relay; code it when answered (~/tmp/skasm/wj.py lists the old takes; wake-jump.patch is the older idea).
 - LEFT WINDOW (lead's question): "1-2 px wider on the left" is 7.5 px from one pixel right of the pointer, already used for the arc end, the handle and
   Split. It explains none of the steps still open.
-- hooksnap s628: also the tangent arc keeps its radius and far end in live: one shape only, CHAIN-DRAG asked. hooksnap t1 s528: live ignored a Ctrl+Z.
+- LEFT in hooksnap once this lands: s628: also the tangent arc keeps its radius and far end in live: one shape only, CHAIN-DRAG asked. hooksnap t1 s528: live ignored a Ctrl+Z.
 - SPLHANDLE-PLUMB (live/sketch/splhandle-plumb.json, relay 06:28): plumb right 6 yes, 7 no; left 8 yes, 9 no; level 6.5 yes, below 7.5 no, above 8.5 no. The
   spline's own first and middle points snap once woken. The same 1 px shift shows in SPLIT-CROSS and the arc end: maybe general, not proven.
 - Still asked of live2: PTCIRCLE-LEVEL, DRAGCLICK, MIDSPAN, CHAIN-DRAG, ARC-MID-SPLIT, the WAKE-JUMP leftovers.
