@@ -309,6 +309,8 @@ pub fn left_within(v: DVec2, left: f64) -> bool {
 }
 /// The snap radius `InferenceContext::snap_radius` stands for, in px (the editor's).
 const SNAP_RADIUS_PX: f64 = 7.5;
+/// How far off the Origin's plumb a line's midpoint still makes a line up from it Vertical (live: 12.5 px, not 54).
+const MIDPOINT_OVER_ORIGIN_PX: f64 = 13.0;
 /// Whether curve `c` is within snap reach `r` of the pointer at `p`. Live measures a circle, an arc or a line beside it from
 /// half a pixel right of and below it (live2 hm1222-ptcdist: a level line 7.33 px below is taken, 7.33 above not; a plumb
 /// one 7.83 px right is, 7.83 left not, 6.66 is; ev1213-sketch-line-end-{1p5,1p75}-outside-circle-rim: a rim 6.02 px left
@@ -677,9 +679,10 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                     let on = 1e-9 * (1.0 + a.length());
                     let mid = (la + lb) * 0.5 - a;
                     // From its midpoint: Perpendicular, whatever was drawn after it (live2 levelpar gs, hs, userflow4 s69),
-                    // but Vertical with the midpoint plumb over the Origin (live sketch-line-on-line-mid i-v, 0.5 px off).
+                    // but Vertical with the midpoint about plumb over the Origin (live sketch-line-on-line-mid i-v, 0.5 px off;
+                    // live2 levelpar m0, m4, m12: 1, 4.5 and 12.5 px off).
                     if mid.length() <= on {
-                        return !(ctx.origin && off_x(a) <= ra_v);
+                        return !(ctx.origin && off_x(a) <= MIDPOINT_OVER_ORIGIN_PX * r / SNAP_RADIUS_PX);
                     }
                     // From its end (a chain): Vertical (live sketch-line-chain), but Perpendicular from the end of a line drawn
                     // rightward with that end at -x (live2 hm1219-chaincorner a-c, f1, f3, f4; leftward f2 or at +x e1-e4: Vertical).
@@ -1052,6 +1055,15 @@ mod tests {
         };
         let over_origin = InferenceContext { tool: SketchTool::Line, anchor: Some(v(0.0, 1.0)), snap_radius: 0.05, woken: vec![held], origin: true, ..Default::default() };
         assert_eq!(infer(&sk, v(0.01, 2.5), &over_origin)[0].constraints, vec![AutoConstraint::VerticalLine]);
+        for (px, vertical) in [(1.0, true), (4.5, true), (12.5, true), (54.0, false)] {
+            let mut sk = Sketch::new();
+            let x = px * 0.05 / SNAP_RADIUS_PX;
+            let held = sk.add_line(v(x - 0.5, 1.0), v(x + 0.5, 1.0));
+            sk.add_constraint(ConstraintKind::Horizontal { a: held, b: None }).unwrap();
+            let ctx = InferenceContext { anchor: Some(v(x, 1.0)), woken: vec![held], ..over_origin.clone() };
+            let want = if vertical { AutoConstraint::VerticalLine } else { AutoConstraint::PerpendicularTo(held) };
+            assert_eq!(infer(&sk, v(x, 1.5), &ctx)[0].constraints, vec![want], "{px} px off the Origin's plumb");
+        }
         assert_eq!(up(&sk, held, 0.0, 1.0).constraints, vec![AutoConstraint::PerpendicularTo(held)]);
         assert_eq!(up(&sk, held, -0.3, 1.0).constraints, vec![AutoConstraint::PerpendicularTo(held)]);
         let later = sk.add_line(v(0.0, 1.0), v(0.0, 2.5));

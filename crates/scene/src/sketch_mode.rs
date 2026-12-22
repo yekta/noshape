@@ -4324,11 +4324,12 @@ impl SketchEditor {
     /// The line a level (or plumb) first line is PARALLEL to instead of Horizontal (or Vertical): the newest level one
     /// drawn right to left (plumb one drawn downwards) that the pointer lit and crossed on its way from where Line
     /// started to the new line's start; not one drawn the other way, walked round or jumped over (live2 levelpar a-f, i,
-    /// aj; userflow4 s81, s94, s455).
+    /// aj; userflow4 s81, s94, s455), nor one itself PARALLEL to an earlier line (levelpar k, k2, kr).
     fn parallel_to_passed_line(&self, sk: &Sketch, anchor: Option<DVec2>) -> Option<(InferenceKind, EntityId)> {
         let start = anchor.filter(|_| self.tool == Tool::Line && self.chain_end.is_none())?;
+        let follows = |line: EntityId| sk.constraints().any(|c| matches!(c.kind, ConstraintKind::Parallel { a, b } if a.max(b) == line));
         let along = |level: bool| {
-            let passed = self.passed_lines.iter().filter(|x| x.lit && x.crossed).filter_map(|x| match sk.curve(x.line)? {
+            let passed = self.passed_lines.iter().filter(|x| x.lit && x.crossed && !follows(x.line)).filter_map(|x| match sk.curve(x.line)? {
                 Curve2::Line { a, b } => Some((x.line, a, b - a)),
                 _ => None,
             });
@@ -28470,7 +28471,8 @@ mod tests {
         let level = [(45.0, -15.0), (65.0, -15.0)];
         let plumb = [(25.0, 30.0), (25.0, 45.0)];
         let l2r = |y: f64| ((20.0, y), (50.0, y));
-        // (lines drawn before, the pointer at `l`, the way from there, the new line, jumped, the parallel line)
+        // (lines drawn before, the pointer at `l`, the way from there, the new line, jumped, the parallel line); in "k…"
+        // the second line is PARALLEL to the first
         type Case<'a> = (&'a str, Vec<((f64, f64), (f64, f64))>, (f64, f64), Vec<(f64, f64)>, [(f64, f64); 2], bool, Option<usize>);
         let cases: Vec<Case> = vec![
             ("a", vec![r2l], (35.0, 30.0), vec![], level, false, Some(0)),
@@ -28485,13 +28487,15 @@ mod tests {
             ("userflow4 s81", vec![((55.073, 10.0508), (20.1017, 10.0508))], (30.0, 18.0), vec![], [(45.0, 7.0), (65.0, 7.0)], false, Some(0)),
             ("userflow4 s94", vec![((55.073, 10.0508), (20.1017, 10.0508))], (65.0, 7.0), vec![], [(2.0, 25.0), (14.0, 25.0)], false, Some(0)),
             ("userflow4 s455", vec![((52.0, 12.0), (26.0, 12.0)), ((55.0, 15.0), (27.0, 15.0))], (32.7, 20.4), vec![], [(20.0, -30.0), (40.0, -30.0)], false, Some(1)),
+            ("k", vec![((50.0, 20.0), (20.0, 20.0)), r2l], (20.0, 10.0), vec![(10.0, 12.0), (10.0, 30.0), (35.0, 30.0)], level, false, Some(0)),
+            ("k2", vec![r2l, ((50.0, 20.0), (20.0, 20.0))], (20.0, 20.0), vec![(10.0, 22.0), (10.0, 30.0), (35.0, 30.0)], level, false, Some(0)),
         ];
         for (case, drawn, at, way, [start, end], jumped, parallel) in cases {
             let (mut ed, mut d) = editor(Tool::Select);
             ed.world_per_px = 1e-3 / 5.6;
             let lines: Vec<EntityId> = drawn.iter().map(|(a, b)| d.sketch.add_line(mm(*a), mm(*b))).collect();
             for (l, (a, b)) in lines.iter().zip(&drawn) {
-                let held = if a.1 == b.1 { ConstraintKind::Horizontal { a: *l, b: None } } else { ConstraintKind::Vertical { a: *l, b: None } };
+                let held = if case.starts_with('k') && *l != lines[0] { ConstraintKind::Parallel { a: *l, b: lines[0] } } else if a.1 == b.1 { ConstraintKind::Horizontal { a: *l, b: None } } else { ConstraintKind::Vertical { a: *l, b: None } };
                 d.sketch.add_constraint(held).unwrap();
             }
             ed.pointer_move(&mut d, mm(at), false, false);
