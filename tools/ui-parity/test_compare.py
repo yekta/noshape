@@ -185,6 +185,17 @@ with tempfile.TemporaryDirectory() as d:
     assert [s["on"]["button"] for s in run.popup_buttons_as_live(steps, live)] == ["cv-ok", "ok", "cv-cancel"]
     assert run.popup_buttons_as_live([{"do": "click", "on": {"button": "ok"}}], Path(d, "none.json")) is None
 
+# A Part Studio's Variable table, never read by live's 11-08 recorder (no `configurations`): none on ours either; read by a
+# newer one, or in a Variable Studio, it counts.
+table = {"tables": [{"title": "Variable Studio 1", "rows": []}]}
+tab = lambda kind: {"tabs": [{"name": "T", "kind": kind, "active": True}]}
+b = run.old_reader_variables({"variables": None}, {"variables": dict(table), "document": tab("partstudio")})
+assert b["variables"] is None, b
+b = run.old_reader_variables({"variables": None, "configurations": None}, {"variables": dict(table), "document": tab("partstudio")})
+assert b["variables"] == table, b
+b = run.old_reader_variables({"variables": None}, {"variables": dict(table), "document": tab("variablestudio")})
+assert b["variables"] == table, b
+
 # An Assembly live read with its Part Studio readers (no `assembly` key): its empty Variable table is ours' none.
 live_vars = {"tables": [], "configuration": None}
 b = run.assembly_read_as_part_studio({"variables": live_vars}, {"assembly": {"instances": []}, "variables": None})

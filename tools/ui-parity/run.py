@@ -2157,11 +2157,14 @@ def clicked_caret(a, b, step):
 
 def old_reader_variables(a, b):
     """Live's older recorder (states with no `configurations`) read no Part Studio configuration: `variables` null
-    outside a Variable Studio. Ours' Part Studio read with no variable table reads null against it."""
+    outside a Variable Studio. Ours' Part Studio reads null against it, its Variable table too (13 vs-ps-* takes of
+    11-08 to 11-11): what the table holds is compared only against a newer take."""
     if not (isinstance(a, dict) and isinstance(b, dict)) or "configurations" in a or a.get("variables") is not None:
         return b
     v = b.get("variables")
-    if isinstance(v, dict) and not v.get("tables"):
+    tabs = (b.get("document") or {}).get("tabs") or []
+    in_part_studio = any(isinstance(t, dict) and t.get("active") and t.get("kind") == "partstudio" for t in tabs)
+    if isinstance(v, dict) and (in_part_studio or not v.get("tables")):
         b["variables"] = None
     return b
 
