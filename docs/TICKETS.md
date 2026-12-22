@@ -6,15 +6,20 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 
 ## qa 12-22 05:20: nightly T2 of 12-22 (spark, 8b893b3d3): the failures that are new since T2-NIGHTLY-22-FAILURES; owners bool, core, psui
 Each fails alone with the same message on x86 too (vibe2, the land queue's test builds of 12-22), so none is spark's. Run one: `cargo test -p <crate> <name> -- --ignored --exact --nocapture`.
-- [ ] P1 **EYE-BOLT-DIN444-NOT-GENERATED (bool)** OURS fails, a user sees it (qa 12-22 05:25, was T2-EYE-BOLT-M5-NON-MANIFOLD). Assembly › Insert › Standard content › DIN ›
+- [ ] P1 **EYE-BOLT-DIN444-NOT-GENERATED (core)** OURS fails, a user sees it (qa 12-22 05:25, was T2-EYE-BOLT-M5-NON-MANIFOLD). Assembly › Insert › Standard content › DIN ›
   Eye bolts › Eye bolt DIN 444: M5, M6, M8, M10, M12 and M16 insert with a red row, "… was not generated: Boolean operation would result in non-manifold
   body." (v0.4.107: 18 of 18 at the shortest, middle and longest length; M20-M36 build, 12 of 12). A regression: v0.4.43 0 of 30 fail; bisected over the released CLIs on
   M5, M12 and M16: v0.4.78 0 of 9, v0.4.79 9 of 9. T2: assembly `standard_content_parts_regenerate_with_mate_connectors` (tries M5 only).
+  Cause (read in the code, not bisected by commit): 64fceb4f22 (11-30, in v0.4.79) made regen/eval.rs's non-manifold check cover unions too, for live b33's two crescents that touch
+  along lines; the bolt's own union now trips it. Whether live's rule is narrower, or our union's result there is wrong, is open. Test all of M5-M16, not only M5.
 - [ ] P2 **T2-SPHERES-CURVED-CUT-DECLINED (bool)** OURS declines, OCCT's result is used. kernel `bool_patterns::spheres_cut_from_a_curved_part_as_its_points_say`: "a piece shorter than its
   vertices' distance". In the app the feature stays Ok but differs from live: cf-surface-pattern's Surface Pattern 3 129/386/259 faces/edges/vertices, live 131/387/258 (the same in
   qa's runs of 12-08, 12-10 and 12-22, so not new).
 - [ ] P2 **T2-GPF-SHELL3-VOLUME (bool)** OURS, against our own older result (v0.4.91's), not live. kernel `shell::cli_shell_gpf_shell3_on_the_merged_cylinder`: valid, 53628.5536 mm³ for the
   pinned 53629.125. In the app Shell 3 is Ok in v0.4.107. bool: try it with core's 064c345cc2 (exact volumes) first; the pin stays until then.
+- [ ] P3 **T2-BOOL-CORPUS-RECORDINGS (bool)** OURS against old recordings (mostly OCCT's), not live. kernel `bool_replay::bool_corpus_replay` on spark: 273 of 1838 cases differ, 251 of them in
+  face history only; 22 in geometry. Two were valid and are invalid now: 3eb0efc59f048742 (Fuse, 10 tools, "occt (an invalid result)") and 767df9552e31cb86 (Fuse, 101 tools, occt_tree).
+  Look at those two; the rest needs new recordings before the test says anything. Not run on x86 (vibex9 had no corpus).
 - [ ] P3 **T2-SCREW-THREAD-OCCT-REFERENCE (bool)** the REFERENCE fails, ours is right (qa's first report, a P1 "inside out", was wrong). kernel
   `bool_patterns::a_screws_thread_cut_as_fast_as_occts`: our cut succeeds; the OCCT run it is timed against (`timed(false)`) is refused since 7617d940a1, rightly: OCCT's cut is
   8.648e-8 m³, live's 8.5195e-8. c2-config-parts-screws matches live 63 of 63 (12-22). The test should accept the refusal.
