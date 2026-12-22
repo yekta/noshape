@@ -4,6 +4,10 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## core 12-22 20:1x: a fuse leaves a pin's ellipse 0.063 mm off its curve, so the part's volume reads 2.46 mm3 too high; owner bool
+
+- [ ] P2 **FUSE-ELLIPSE-PCURVE (bool)**: asm-isaac-ball a2e4a2's Chamfer 2 (our prism fused round a 5.9 mm pin; crates/model/tests/features_c.rs a_concave_chamfer_a_hole_runs_through_fills_the_corner_as_live): the shape is right (every face's area, and a fine mesh's volume 41594.58), but Volume says 41596.93 (live 41594.47, 41594.47 by hand: the part's 41554.155 + 40.316). The fuse writes the ellipse on the pin's cylinder as one quintic over the whole turn, 0.0627 mm off the 3D curve, and grows the edge's tolerance to that; the tool's own edge had degree 7 at 2.2e-6 m. Our integrals follow the curve on the face. Wanted: that curve within ~1e-7 m, as many spans as it takes. The three BREPs: /root/core-scratch/i43/cc (before, tool, fused).
+
 ## qa 12-22 18:45: shapes after every feature, v0.4.108 against 177824d958 (195 saved documents): two differences to look at; owner core
 
 Side: ours, both. Neither is new: no feature goes from Ok to Error.

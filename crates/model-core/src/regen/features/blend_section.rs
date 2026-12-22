@@ -2832,15 +2832,23 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
             }
             // (A concave chain's rounds fused at once, OCCT's fuses can lose the part where their lofts meet its walls
             // tangentially (c2-impeller-loft's #38 round its loft side: three pieces): then one round at a time.)
-            if op == k::BooleanOp::Fuse && tools.len() > 1 && (s.open_edges()? > 0 || s.count(ShapeType::Solid) != 1) {
+            let mut open = s.open_edges()? > 0;
+            let mut kept = open || within_tools(&named.shape, &s, op, &tools);
+            if tools.len() > 1 && (!kept || op == k::BooleanOp::Fuse && (open || s.count(ShapeType::Solid) != 1)) {
                 let mut acc = named.clone();
+                let mut all_kept = true;
                 for t in &tools {
                     let (s1, n1) = bool_named_with(ev, op, &acc, std::slice::from_ref(t), &k::BooleanOptions::default())?;
+                    all_kept = all_kept && (s1.open_edges()? > 0 || within_tools(&acc.shape, &s1, op, std::slice::from_ref(t)));
                     acc = NamedShape::new(s1, n1);
                 }
-                if acc.shape.open_edges()? == 0 && acc.shape.count(ShapeType::Solid) >= 1 {
+                if all_kept && acc.shape.open_edges()? == 0 && acc.shape.count(ShapeType::Solid) >= 1 {
                     (s, n) = (acc.shape, acc.names.faces);
+                    (open, kept) = (false, true);
                 }
+            }
+            if !open && !kept {
+                return Err(fail("the rounds' Booleans lost the part"));
             }
             // (A concave round's loft a hair off a free-form wall leaves skins of a few um apart from the part: dropped
             // (c2-impeller-loft's #38 loft side, 0.01 mm3 along 30 mm).)
@@ -2864,7 +2872,7 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                 false => Some(k::boolean(k::BooleanOp::Cut, std::slice::from_ref(&uncut.shape), &shapes, &k::BooleanOptions { fuzzy: 1e-3 * spec.r1.max(spec.r2), ..Default::default() })?),
             };
             match res {
-                Some(res) if res.shape.count(ShapeType::Solid) == 1 && res.shape.open_edges()? == 0 => {
+                Some(res) if res.shape.count(ShapeType::Solid) == 1 && res.shape.open_edges()? == 0 && within_tools(&uncut.shape, &res.shape, k::BooleanOp::Cut, &again) => {
                     let mut args: Vec<&crate::naming::ShapeNames> = vec![&uncut.names];
                     args.extend(again.iter().map(|t| &t.names));
                     let n = ev.name_result(&args, &res.history, &res.shape, &BTreeMap::new(), None);
@@ -5916,6 +5924,75 @@ pub fn apart_senses(shape: &Shape, f1: usize, f2: usize, spec: &BlendSpec, flips
     sides_geometry(shape, f1, f2, spec, flips).map(|_| ())
 }
 
+/// Whether a blend's Boolean left the part there: `after` has at most the tools' volume more (a fuse) or less (a cut)
+/// than `before`. OCCT can hand back a valid single solid that is only a piece of a tool (c2-impeller-loft's Fillet
+/// Flansch zum Stroemungskanal: 2.26 mm3 of a part of 119,957).
+fn within_tools(before: &Shape, after: &Shape, op: k::BooleanOp, tools: &[NamedShape]) -> bool {
+    within(before, after, op, tools.iter().map(|t| &t.shape))
+}
+
+/// The faces `before` has that `after` hasn't, and the other way round. A free-form part's rebuilt faces (all of them
+/// after a Boolean at the working scale) count as the same where box and number of edges are: their integrals take long
+/// (c2-impeller-loft: 0.4 to 2 s a Boolean).
+fn changed_faces(before: &Shape, after: &Shape) -> [Vec<Shape>; 2] {
+    let only = |a: &Shape, b: &Shape| -> Vec<Shape> { a.faces().into_iter().filter(|f| b.index_of(f, ShapeType::Face).is_none()).collect() };
+    let (gone, made) = (only(before, after), only(after, before));
+    if gone.iter().all(plain_face) {
+        return [gone, made];
+    }
+    let looks = |f: &Shape| f.bounding_box(false).ok().map(|b| (b, f.count(ShapeType::Edge)));
+    let tol = before.bounding_box(false).map_or(0.0, |b| b.diagonal()) * 1e-6;
+    let mut made: Vec<_> = made.into_iter().map(|f| (looks(&f), f)).collect();
+    let gone = gone
+        .into_iter()
+        .filter(|f| {
+            let Some((b, n)) = looks(f) else { return true };
+            let twin = made.iter().position(|(l, _)| l.as_ref().is_some_and(|(m, k)| n == *k && (b.min - m.min).abs().max_element().max((b.max - m.max).abs().max_element()) < tol));
+            twin.map(|i| made.swap_remove(i)).is_none()
+        })
+        .collect();
+    [gone, made.into_iter().map(|(_, f)| f).collect()]
+}
+
+fn plain_face(f: &Shape) -> bool {
+    matches!(f.face_surface(), Ok(k::Surface::Plane(_) | k::Surface::Cylinder { .. } | k::Surface::Cone { .. } | k::Surface::Sphere { .. } | k::Surface::Torus { .. }))
+}
+
+/// Whether only faces beside the tools are among a part's `gone` ones, one of them free-form: enough there. `false` for
+/// plain faces, whose volume is quick, and where no face is left.
+fn only_near_faces_gone(before: &Shape, gone: &[Shape], tools: &[&Shape]) -> bool {
+    if gone.iter().all(plain_face) || gone.len() == before.faces().len() {
+        return false;
+    }
+    let by: Vec<k::BoundingBox> = tools.iter().filter_map(|t| t.bounding_box(false).ok()).collect();
+    gone.iter().all(|f| f.bounding_box(false).is_ok_and(|b| by.iter().any(|t| b.min.cmple(t.max).all() && t.min.cmple(b.max).all())))
+}
+
+fn within<'a>(before: &Shape, after: &Shape, op: k::BooleanOp, tools: impl Iterator<Item = &'a Shape>) -> bool {
+    let started = std::time::Instant::now();
+    let tools: Vec<&Shape> = tools.collect();
+    let [gone, made] = changed_faces(before, after);
+    if only_near_faces_gone(before, &gone, &tools) {
+        return true;
+    }
+    let volumes = || -> k::Result<(f64, f64)> {
+        Ok((k::volume_change(&Shape::compound(&gone), &Shape::compound(&made))?, tools.iter().map(|t| t.volume().map(f64::abs)).sum::<k::Result<f64>>()?))
+    };
+    // (Not `volume_change_estimate`: -532 for +450 of a box fused to a 20 mm one.)
+    let Ok((change, most)) = volumes() else { return true };
+    let change = if op == k::BooleanOp::Cut { -change } else { change };
+    let size = before.bounding_box(false).map_or(0.0, |b| b.diagonal());
+    let fits_within = |slack: f64| change > -0.01 * most - slack && change < 1.01 * most + slack;
+    // (An edge loose by more than a um reads as much off as its tolerance along it: asm-isaac-ball's a2e4a2 Chamfer 2,
+    // whose fuse leaves an ellipse 0.063 mm off its curve on a pin, +42.78 mm3 for a tool of 40.32.)
+    let loose = || -> f64 { gone.iter().chain(&made).flat_map(|f| f.edges()).map(|e| (e.max_edge_tolerance(), e)).filter(|(t, _)| *t > 1e-6).filter_map(|(t, e)| Some(t * e.edge_info().ok()?.length)).sum() };
+    let fits = fits_within(size.powi(3) * 1e-9) || fits_within(size.powi(3) * 1e-9 + loose() * size / 3.0);
+    if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() {
+        eprintln!("blend volume: {op:?} {:.6} of {:.6} mm3 in {:.1} ms, fits {fits}, {} faces gone, {} made", change * 1e9, most * 1e9, started.elapsed().as_secs_f64() * 1e3, gone.len(), made.len());
+    }
+    fits
+}
+
 /// A face blend between two planar faces of one body without a common edge
 /// (live psb 10-26 b, GA/GC: an L bracket with an inside chamfer, and one
 /// with a groove between base and wall). Like faceBlend.fs:
@@ -5975,7 +6052,7 @@ pub fn apart_blend(ev: &mut EvalCtx, bi: usize, f1: usize, f2: usize, spec: &Ble
     let named = NamedShape::new(shape, names);
     let un = k::unify_same_domain(&named.shape)?;
     let names = ev.name_result(&[&named.names], &un.history, &un.shape, &BTreeMap::new(), None);
-    if !un.shape.is_valid() || un.shape.count(ShapeType::Solid) != 1 {
+    if !un.shape.is_valid() || un.shape.count(ShapeType::Solid) != 1 || !within_tools(&body.shape, &un.shape, op, &tools) {
         return Err(fail("the result is not one valid solid"));
     }
     ev.replace_body(bi, un.shape, names);
@@ -6415,7 +6492,7 @@ pub fn planar_chamfer_cut(ev: &mut EvalCtx, bi: usize, edges: &[usize], d: f64) 
     let (cut, names) = bool_named(ev, k::BooleanOp::Cut, &body_named(&body), &tools)?;
     let cut = NamedShape::new(cut, names);
     let un = k::unify_same_domain(&cut.shape)?;
-    if !un.shape.is_valid() || un.shape.count(ShapeType::Solid) != 1 {
+    if !un.shape.is_valid() || un.shape.count(ShapeType::Solid) != 1 || !within_tools(&body.shape, &un.shape, k::BooleanOp::Cut, &tools) {
         return Ok(false);
     }
     let names = ev.name_result(&[&cut.names], &un.history, &un.shape, &BTreeMap::new(), None);
@@ -6512,7 +6589,7 @@ pub fn planar_concave_chamfer(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec
     let (fused, names) = bool_named(ev, k::BooleanOp::Fuse, &body_named(&body), &tools)?;
     let fused = NamedShape::new(fused, names);
     let un = k::unify_same_domain(&fused.shape)?;
-    if !un.shape.is_valid() || un.shape.count(ShapeType::Solid) != 1 || un.shape.volume()? <= shape.volume()? {
+    if !un.shape.is_valid() || un.shape.count(ShapeType::Solid) != 1 || !within_tools(&body.shape, &un.shape, k::BooleanOp::Fuse, &tools) || un.shape.volume()? <= shape.volume()? {
         return Ok(false);
     }
     let names = ev.name_result(&[&fused.names], &un.history, &un.shape, &BTreeMap::new(), None);
@@ -6558,14 +6635,15 @@ pub fn rim_chamfer_cut(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: k::Ch
             None => generated.clone(),
         })
         .collect();
-    let (cut, names) = bool_named(ev, k::BooleanOp::Cut, &body_named(&body), &[NamedShape::new(rc.tool, names)])?;
+    let tool = [NamedShape::new(rc.tool, names)];
+    let (cut, names) = bool_named(ev, k::BooleanOp::Cut, &body_named(&body), &tool)?;
     if cut.count(ShapeType::Solid) != 1 {
         return Ok(false);
     }
     let cut = NamedShape::new(cut, names);
     // (The stop face's pieces the cut leaves merge with it: their curves are the cut's B-spline sections.)
     let un = k::unify_same_domain_precise(&cut.shape)?;
-    if !un.shape.is_valid() || un.shape.count(ShapeType::Solid) != 1 {
+    if !un.shape.is_valid() || un.shape.count(ShapeType::Solid) != 1 || !within_tools(&body.shape, &un.shape, k::BooleanOp::Cut, &tool) {
         return Ok(false);
     }
     let names = ev.name_result(&[&cut.names], &un.history, &un.shape, &BTreeMap::new(), None);
@@ -6826,7 +6904,7 @@ pub fn arc_chamfer_run_on(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: k:
     let changed: Vec<u32> = new_faces.iter().enumerate().filter(|(_, f)| shape.index_of(f, ShapeType::Face).is_none()).map(|(i, _)| i as u32).collect();
     // (Material taken off: one solid with a chamfer cone the part didn't have; the two volumes took 8-12 ms here.)
     let cone = changed.iter().any(|&i| matches!(new_faces[i as usize].face_surface(), Ok(k::Surface::Cone { .. })));
-    if un.shape.count(ShapeType::Solid) != 1 || !cone || !un.shape.faces_valid(&changed) {
+    if un.shape.count(ShapeType::Solid) != 1 || !cone || !un.shape.faces_valid(&changed) || !within_tools(shape, &un.shape, k::BooleanOp::Cut, &tools) {
         return Ok(false);
     }
     ev.replace_body(bi, un.shape, un.names.faces);
@@ -6909,7 +6987,7 @@ pub fn ring_blend(ev: &mut EvalCtx, bi: usize, rims: &Rims, edges: &[usize], siz
     let (cut, names) = bool_named(ev, k::BooleanOp::Cut, &body_named(&body), &cuts)?;
     let cut = NamedShape::new(cut, names);
     let un = k::unify_same_domain(&cut.shape)?;
-    if !un.shape.is_valid() || un.shape.count(ShapeType::Solid) != 1 {
+    if !un.shape.is_valid() || un.shape.count(ShapeType::Solid) != 1 || !within_tools(&body.shape, &un.shape, k::BooleanOp::Cut, &cuts) {
         return Err(fail("the result is not one valid solid"));
     }
     let names = ev.name_result(&[&cut.names], &un.history, &un.shape, &BTreeMap::new(), None);
@@ -7070,7 +7148,7 @@ pub fn face_rim_overflow_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], siz
     }
     let cut = NamedShape::new(cut, names);
     let un = k::unify_same_domain(&cut.shape)?;
-    if !un.shape.is_valid() || un.shape.count(ShapeType::Solid) != 1 {
+    if !un.shape.is_valid() || un.shape.count(ShapeType::Solid) != 1 || !within_tools(&body.shape, &un.shape, k::BooleanOp::Cut, &tools) {
         return Ok(false);
     }
     let names = ev.name_result(&[&cut.names], &un.history, &un.shape, &BTreeMap::new(), None);
@@ -7168,7 +7246,7 @@ pub fn stopped_concave_arc_round(ev: &mut EvalCtx, bi: usize, edges: &[usize], r
     let (fused, names) = bool_named(ev, k::BooleanOp::Fuse, &body_named(&body), &adds)?;
     let fused = NamedShape::new(fused, names);
     let un = k::unify_same_domain(&fused.shape)?;
-    if !un.shape.is_valid() || un.shape.count(ShapeType::Solid) != 1 {
+    if !un.shape.is_valid() || un.shape.count(ShapeType::Solid) != 1 || !within_tools(&body.shape, &un.shape, k::BooleanOp::Fuse, &adds) {
         return Err(fail("the result is not one valid solid"));
     }
     let names = ev.name_result(&[&fused.names], &un.history, &un.shape, &BTreeMap::new(), None);
@@ -7298,7 +7376,7 @@ pub fn run_on_rim_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64) ->
     let (cut, names) = bool_named(ev, k::BooleanOp::Cut, &body_named(&body), &cuts)?;
     let cut = NamedShape::new(cut, names);
     let un = k::unify_same_domain(&cut.shape)?;
-    if !un.shape.is_valid() || un.shape.count(ShapeType::Solid) != 1 {
+    if !un.shape.is_valid() || un.shape.count(ShapeType::Solid) != 1 || !within_tools(&body.shape, &un.shape, k::BooleanOp::Cut, &cuts) {
         return Err(fail("the result is not one valid solid"));
     }
     let names = ev.name_result(&[&cut.names], &un.history, &un.shape, &BTreeMap::new(), None);
@@ -7777,6 +7855,9 @@ pub fn coaxial_round(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64) -> FR
         let opts = k::BooleanOptions { glue, scaled: true, ..Default::default() };
         let shapes: Vec<Shape> = tools.iter().map(|t| t.shape.clone()).collect();
         let res = k::boolean(op, std::slice::from_ref(&named.shape), &shapes, &opts)?;
+        if !within_tools(&named.shape, &res.shape, op, tools) {
+            return Err(fail("the rounds' Booleans lost the part"));
+        }
         let mut args: Vec<&crate::naming::ShapeNames> = vec![&named.names];
         args.extend(tools.iter().map(|t| &t.names));
         let n = ev.name_result(&args, &res.history, &res.shape, &BTreeMap::new(), None);
@@ -8179,7 +8260,7 @@ pub fn cliff_rim_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], sizes: &[f6
     let (cut, names) = bool_named(ev, k::BooleanOp::Cut, &body_named(&body), &cuts)?;
     let cut = NamedShape::new(cut, names);
     let un = k::unify_same_domain(&cut.shape)?;
-    if !un.shape.is_valid() || un.shape.count(ShapeType::Solid) != 1 {
+    if !un.shape.is_valid() || un.shape.count(ShapeType::Solid) != 1 || !within_tools(&body.shape, &un.shape, k::BooleanOp::Cut, &cuts) {
         return Err(fail("the result is not one valid solid"));
     }
     let names = ev.name_result(&[&cut.names], &un.history, &un.shape, &BTreeMap::new(), None);
@@ -9027,12 +9108,19 @@ pub fn cliff_boss_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], sizes: &[f
         let steps = steps?;
         let mut part = body_named(&body);
         for (tools, res) in adds.chunks(at_once).zip(&steps) {
+            if !within_tools(&part.shape, &res.shape, k::BooleanOp::Fuse, tools) {
+                return Ok(None);
+            }
             let args: Vec<&crate::naming::ShapeNames> = std::iter::once(&part.names).chain(tools.iter().map(|t| &t.names)).collect();
             let names = ev.name_result(&args, &res.history, &res.shape, &BTreeMap::new(), None);
             part = NamedShape::new(res.shape.clone(), names);
         }
         if let (Some(open), false) = (steps.last(), plugs.is_empty()) {
-            part = plugged(ev, &part, open, &plugs, trims)?;
+            let filled = plugged(ev, &part, open, &plugs, trims)?;
+            if !within(&part.shape, &open.shape, k::BooleanOp::Cut, plugs.iter().map(|x| &x.pocket)) || !within(&open.shape, &filled.shape, k::BooleanOp::Fuse, plugs.iter().map(|x| &x.tool.shape)) {
+                return Ok(None);
+            }
+            part = filled;
         }
         let un = k::unify_same_domain(&part.shape)?;
         let whole = un.shape.is_valid() && un.shape.count(ShapeType::Solid) == 1 && un.shape.open_edges()? == 0;
@@ -9300,6 +9388,9 @@ pub fn variable_round_in(ev: &mut EvalCtx, bi: usize, laws: &[(usize, RadiusLaw)
             continue;
         }
         let (s, n) = bool_named(ev, op, &named, &tools)?;
+        if !within_tools(&named.shape, &s, op, &tools) {
+            return Err(fail("the rounds' Booleans lost the part"));
+        }
         named = NamedShape::new(s, n);
     }
     let un = k::unify_same_domain(&named.shape)?;
@@ -9938,7 +10029,7 @@ fn canal_corner(shape: &Shape, names: &[Name], r: f64, scale: f64) -> FResult<Op
 
 #[cfg(test)]
 mod tests {
-    use super::{ChainEdge, Section, Support, ball_edge, ball_section, ball_tools, chain, chain_ordered, grid_key, into_face, own_sections, plane_cylinder_contacts, rolling_ball, settle, tangency_ball, with_concave_balls};
+    use super::{NamedShape, changed_faces, only_near_faces_gone, within_tools, ChainEdge, Section, Support, ball_edge, ball_section, ball_tools, chain, chain_ordered, grid_key, into_face, own_sections, plane_cylinder_contacts, rolling_ball, settle, tangency_ball, with_concave_balls};
     use glam::DVec3;
     use noshape_kernel::{self as k, Shape, ShapeType};
 
@@ -10263,5 +10354,33 @@ mod tests {
         let q = DVec3::new(4.1, 0.0, 20.0);
         let (c, _) = tangency_ball(&body, &ef, [&a, &b], q, [0.4; 2], scale).unwrap().expect("the seam's ball");
         assert!(c.y.abs() < 1e-9 && (c.z - 19.6).abs() < 1e-9 && c.x < 4.1, "{c}");
+    }
+
+    /// A blend's Boolean that hands back only a piece of a tool, or takes more than the tool, isn't the part's blend.
+    #[test]
+    fn a_blends_boolean_keeps_the_part() {
+        let block = |lo: DVec3, hi: DVec3| k::make_box_corners(lo, hi).unwrap();
+        let part = block(DVec3::ZERO, DVec3::splat(20.0));
+        let tool = NamedShape::new(block(DVec3::new(15.0, 5.0, 15.0), DVec3::new(25.0, 15.0, 22.0)), Vec::new());
+        let done = |op| k::boolean(op, std::slice::from_ref(&part), std::slice::from_ref(&tool.shape), &k::BooleanOptions::default()).unwrap().shape;
+        let kept = |after: &Shape, op| within_tools(&part, after, op, std::slice::from_ref(&tool));
+        assert!(kept(&done(k::BooleanOp::Fuse), k::BooleanOp::Fuse), "the part and its tool");
+        assert!(kept(&done(k::BooleanOp::Cut), k::BooleanOp::Cut), "the part less its tool");
+        assert!(!kept(&tool.shape, k::BooleanOp::Fuse), "the tool alone");
+        assert!(!kept(&tool.shape, k::BooleanOp::Cut), "a cut leaving the tool");
+        assert!(!kept(&block(DVec3::ZERO, DVec3::new(20.0, 20.0, 30.0)), k::BooleanOp::Fuse), "more than the tool added");
+        assert!(!kept(&done(k::BooleanOp::Fuse), k::BooleanOp::Cut), "a cut adding");
+        // (A free-form wall: the faces beside the tool alone may go.)
+        let rim = k::Segment2d::Ellipse { center: glam::DVec2::ZERO, major_radius: 20.0, minor_radius: 10.0, rotation: 0.0 };
+        let part = k::extrude(&k::make_face_2d(&k::Plane::xy(), &[rim], &[]).unwrap(), DVec3::Z * 20.0).unwrap().shape;
+        let foot = block(DVec3::new(-30.0, -30.0, -5.0), DVec3::new(30.0, 30.0, 0.0));
+        let part = k::boolean(k::BooleanOp::Fuse, std::slice::from_ref(&part), std::slice::from_ref(&foot), &k::BooleanOptions::default()).unwrap().shape;
+        let tool = block(DVec3::new(15.0, -2.0, 15.0), DVec3::new(25.0, 2.0, 22.0));
+        let cut = k::boolean(k::BooleanOp::Cut, std::slice::from_ref(&part), std::slice::from_ref(&tool), &k::BooleanOptions::default()).unwrap().shape;
+        let near = |after: &Shape| only_near_faces_gone(&part, &changed_faces(&part, after)[0], &[&tool]);
+        assert!(near(&cut), "the wall and the top cut");
+        assert!(!near(&foot), "the foot alone");
+        let tool = NamedShape::new(tool, Vec::new());
+        assert!(!within_tools(&part, &foot, k::BooleanOp::Cut, std::slice::from_ref(&tool)), "a cut leaving the foot");
     }
 }
