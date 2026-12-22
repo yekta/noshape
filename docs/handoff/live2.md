@@ -1,4 +1,4 @@
-# live2 handoff (12-22 23:04 UTC): RESUME HERE
+# live2 handoff (12-22 23:46 UTC): RESUME HERE
 
 live2 captures live Onshape for the other agents (UI takes, REST probes) and answers their questions. Everything older: docs/handoff/archive/live2.md.
 Scratch = /root/live2-scratch/l24 (`l24` below); recorder = /root/live2-scratch/uip/run.mjs + patch.js + selpx.py.
@@ -31,16 +31,21 @@ Scratch = /root/live2-scratch/l24 (`l24` below); recorder = /root/live2-scratch/
 
 - Closed since 22:07: DIA-ARROW-NEAR-RIM (psui/dia-arrow-1222.json), DRW-REFCARD (a) to (d) (drawing/refcard.json), PTCIRCLE-LEVEL (sketch/ptcircle-level.json), core's IMPELLER-43. ce23b55d47 (cm375, fa143) is on main and named in the relay.
 
-## Queued to land (branch live2-cov)
-- 5b311a9a: hole452-chain-inch / -gap-blind-25-ok start with live's Termination and depth. When on main: name it in the relay for psui and qa.
+## Settled since 23:04
+- COINCIDENT-N-LINES-3 closed: the NEAREST plumb line's x reach decides (at least as wide as line 1 = line 1's direction, narrower = the plumb line's); 17 of 17 takes. skasm coded it (a9c7fb0c5b, not landed). Starts level with the Origin: assumed by symmetry, no take.
+- HINGE-LIMIT-STEPS closed: live/skasm/hinge-limit-1222.json. 89.7217 deg is the pointer's own angle, one move further reads exactly 90; ours maps the pointer to 103.7 deg. In REQUESTS and the relay; skasm's last message still waited for it, so point it there.
+- d84c041146 (hole452-chain-inch, -gap-blind-25-ok) is on main, named in the relay for psui and qa. Nothing of mine is queued to land.
 
 ## Recording or queued, and where each answer goes
-- FIRST, skasm COINCIDENT-N-LINES-3 (two lines, line 2 plumb; only the direction is open, (e)'s rule gives the ends): g4, h1, h2, h3, k1 read, in REQUESTS. Fits so far: nearest plumb line longer than line 1 (20.35 mm) = line 1's direction, shorter = the plumb line's. L4: k5 (near, longer; expect line 1's), k2 (far, longer; line 1's), k3 (longer but ending before line 1; tells length from reach). Then REQUESTS + relay; skasm waits with the code.
-- skasm DIM-INSIDE-LOOP: dimloop-L (4 s rest) and -L5 (9 s), two takes each, and L0--t1 (at once, 0.3 s): the 8.25688 mm dimension is made every time. L0--t2 and dimloop-rect (labels lr1, lr2, tb1, tb2, lr-once, lr-5s, lr-mid, tb-out) to come: `python3 c421/loopread.py dimloop-…` -> sketch/dimloop.json. The old takes that made none rested 5.7 s, so rest isn't the reason.
-- skasm: dragclick ((a) to (e), (g)) -> dragclick.json. midspan (c420/ana_mid.py) -> levelpar.json `midspan`. arcmid -> arcmidsplit.json. hingestep-a, -c -> HINGE-LIMIT-STEPS (labels orig, each-N, forty, orig2).
-- psui: linereach (c411/ana_reach.py), extband2 -> sketch/extpicked.json. fl364-folder-drag-out, msp372-pick-then-open, measure-three-faces --t1/t2 (c421/cmpstate.py compares every step's state) -> REQUESTS 21:36.
-- NEW, no seeds yet: skasm RIM-DRAG-PATH (P2, 22:34, after HINGE-LIMIT-STEPS: the centre after every single pointer move, held `move` steps with "jump": true); psui FILLED-FIELD-ROW (P3, 23:00).
-- qa 19:48: asm41-tip (does the mate row's tooltip show values?), subasm-undo (already answered by behaviours.md), dr441-insert x3, doc-units-angle-decimals (must start as Pascal), ps-shift-mod-click-faces. Not queued: dr441-export-empty-drawing (L4 only; four old drawings of unknown origin in L4's document), the 13 vs-ps-*, vs-insert-set-last-viewed, pi193-int-dim-length.
+- FIRST, skasm RIM-DRAG-PATH: (b), (c), (d) answered, live/skasm/rim-drag-1222.json. To come: hm1222-rimstop-a (L4; its first take crashed) and -e (L2): `python3 c421/rimread.py <name>`; labels <case>-n<moves>, r = repeated, "-undone" = after Ctrl+Z (must read the start again), -a's j-up = 3 moves, then one 40 px jump. Add both to the json, REQUESTS and the relay. The sketch data doesn't change while the button is held: only values after release count.
+- skasm DIM-INSIDE-LOOP: the 8.25688 mm dimension is made after 0.3, 4 and 9 s of rest. dimloop-L0--t2 and dimloop-rect (labels lr1, lr2, tb1, tb2, lr-once, lr-5s, lr-mid, tb-out) to come: `python3 c421/loopread.py dimloop-...` -> sketch/dimloop.json.
+- psui FILLED-FIELD-ROW: hm1222-fieldrow-tag, -linear (L2), -mirror (L4); js c421/rowcls.js reads every row's class and colours (labels a, a2 = reopened Tag; c = not reopened; b, b2 = reopened Mirror / Linear pattern, which hold Extrude 2, not Extrude 1). Check that Linear's direction edge was taken.
+- psui: linereach, linereach2 (c411/ana_reach.py), extband2 -> sketch/extpicked.json. fl364-folder-drag-out, msp372-pick-then-open, measure-three-faces --t1/t2 (c421/cmpstate.py) -> REQUESTS 21:36.
+- skasm DRAGCLICK: hm1221-dragclick--t1 gives (a) to (d): the first click after the drag keeps the selection, the second clears it. From (e) on it's void (Ctrl+Z removed the circle). hm1222-dragclick2--t1/t2 has all cases, one line each: `python3 c421/dcread.py <name>` -> sketch/dragclick.json.
+- skasm: midspan (c420/ana_mid.py) -> levelpar.json `midspan`. arcmid -> arcmidsplit.json.
+- qa 19:48: asm41-tip (does the mate row's tooltip show values?), subasm-undo (already answered by behaviours.md), doc-units-angle-decimals (must start as Pascal), ps-shift-mod-click-faces, pi193-int-dim-length, the 13 vs-ps-* with vs-insert-set-last-viewed (L2; check that `variables` is read, and that their start documents get made), dr441-insert x3 last on L4.
+- WAITS FOR THE LEAD: may the four old drawings in L4's scratch document (Part 1 Drawing 1, (1), (2), (3)) be deleted? Probably left by my timed-out takes, not proven for all four. Until then the dr441 takes get the wrong tab name; dr441-export-empty-drawing isn't queued.
+- Lessons: a drag of 1 or 2 moves changes nothing, and Ctrl+Z after it removes the step before: put spare far Points in the setup. A line end within 8 px of being plumb with another end snaps VERTICAL (11 px is clear). "Target crashed" in rt/<name>.log = no output: queue it again.
 
 ## Clean up at the end
 - Leftover tabs on L4: list c410/g_left.js, delete `ELS=<ids> bash c410/run4.sh $PWD/c410/g_rmel.js`. The "live2 uip …" documents.
