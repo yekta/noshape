@@ -4174,6 +4174,9 @@ fn tab_after_clearing_a_field_puts_its_value_back(cx: &mut TestAppContext) {
     });
     assert_eq!(depth, "10 mm", "its value back, no error");
     assert_eq!(dialog.read_with(cx, |d, _| d.field_error("depth")), None, "Depth not pink");
+    let state = cx.update_window(window, |_, w, cx| dialog.read(cx).ui_state(w, cx)).unwrap();
+    let shown = state["fields"].as_array().and_then(|f| f.iter().find(|f| f["label"] == "Depth")).cloned().expect("Depth");
+    assert_eq!((shown["text"].as_str(), shown["state"].as_str()), (Some("10 mm"), Some("ok")), "drawn without the empty box's error");
     assert_eq!(cx.update(|cx| view.read(cx).undo_redo_state(cx)), (false, false), "cleared, Tab");
 }
 

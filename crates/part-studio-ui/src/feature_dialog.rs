@@ -3131,7 +3131,12 @@ impl FeatureDialog {
     fn put_back(&mut self, path: &str, v: ParamValue) {
         let Some((vals, id)) = self.values_for_path_mut(path) else { return };
         let other = vals.get(&id) != Some(&v);
+        let parses = matches!(&v, ParamValue::Expr(e) if noshape_units::parse(&e.text).is_ok());
         vals.set(&id, v);
+        // The emptied box's own parse error goes with it (same take, s8-s11: ok).
+        if parses {
+            self.parse_errors.remove(path);
+        }
         self.typed_pending |= other;
     }
 
