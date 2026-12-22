@@ -579,3 +579,6 @@ qa ran 12 takes at 6 and at 3 apps wide on spark with one binary: the same state
 416 s against 575 s. Replay tickets on spark run 6 wide (`xargs -P6`, uishards-part.sh 6), still one job in the slot, and
 timing runs still have the host to themselves. vibe2 stays at 3. A take that differs while a build ran beside it is run again
 before it counts.
+- 12-22 23:1x (lead): SHELL S2 goes on with bool's plan of 21:15: the 20 fold cases, both new tests and g++-13, then the 211-case corpus on vibe2 (no case newly fails; 9aeab740 and 13186b07 back near S1's times), then the full gate. Hollows sealed off from the opening stay solid in S2 because live's rule isn't known (at 2.5 mm live takes out one of 7.197 mm³ and leaves 74 mm³ of others solid). This is an open parity difference with a P3 ticket, not a chosen deviation.
+- 12-22 23:1x (lead): cli-fillet2-segv's fuse (1.2 -> 1.6 s, declined on purpose, live errors there) is closed as it is, as long as it is under 20 % or 0.1 s slower than the last release in qa's cut comparison.
+- 12-22 23:1x (lead): corpus cases whose origin isn't traced count as private: vibe2 and the local machine only, never spark or a Mac.
