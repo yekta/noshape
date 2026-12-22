@@ -30,8 +30,11 @@ before re-arming after a unit-list edit). Every result and PENDING line: /root/q
     before: it would also hide a slowdown in today's candidates) and name it in the verdict.
   - bool's knurl fix cuts all seven slow knurls in 2.3-10 s with v0.4.71's volumes; its second gate runs on spark. When it's on main: the seven with bin/knurl2.py on a green.
   - USER-FLOW-5 (942084d6, hm1222-userflow5--t1/t2) is taken along by name once it's on main.
-  - USER-FLOW-4: 534/534 on both takes on green 8482f3e686 (SCORE updated). USER-FLOW-3 ran into the app's time limit there (UI-SCRIPT-WATCHDOG-LONG-TAKES, psui); replayed alone in
-    unit qa-uis-uf3r1222 (suites/uf3r1222.log): then put its count in SCORE's flow table.
+  - USER-FLOW-4: 534/534 on both takes on green 8482f3e686 (SCORE updated). Unit qa-uflow-watch (bin/uflow-watch.sh, log compat/uflow-watch.log), rules of 12-22 15:3x (lead): USER-FLOW-1 and
+    -4 on each green whose code or takes changed; every flow but 3 for each new candidate; USER-FLOW-3 only while vibe2 is quiet, once per candidate, until psui raises the time limit
+    (UI-SCRIPT-WATCHDOG-LONG-TAKES). Alerts "qa uflow REGRESSION" / "NOT MEASURED" (a take that hits the limit is not measured, never a miss). Keep it one loop: two delete each other's takes on vibe2.
+  - The user's snapping case (hm1219-hooksnap, reported steps 120, 126, 327) is replayed in the released Linux app from its .deb: units qa-snaprel-04108 (a trial and a comparison) and
+    qa-snaprel-04109 (bin/snaprel.sh <version>, log compat/snap-<version>.log). The lead wants it with v0.4.109's GO. Expected from skasm: s529 (live varies), s629, s649 differ, no others.
 - **psui's fixes rescored** on green 3fa713d494 (13:08, suites/drwsort1222): drw-chooser-sort 21/21 (DRW-CHOOSER-SORT-ESCAPE closed), drw-sheet-ref-change-config 6/6; -config-caret 7/23 is the test.
   To rescore: drw-ordinate-reset-menu (7/12) and drw-revision-table-hide-callouts-ok on a green with c7dcf45f96 and 6558af553c (bin/uis-q.sh <tag> '<takes>' <n>).
 - **Drawing takes**: 406 of 427, 4310 of 4402 states (suites/parity-1222/drw/all.score): the index's number. The 21 left are in TICKETS "qa 12-22 08:0x": 18 wait for live2 (REQUESTS "qa 2026-12-22 14:45", by name),
