@@ -300,9 +300,88 @@ void least_step(const double A[4][4], const double b[4], double x[4])
     x[i] = X(i + 1);
 }
 
-// (`part`: from its first to its second parameter alone, which may run on past the edge's end into its start; `to`: from
-// where it comes nearest the first of two points to where nearest the second.)
-bool weld_of(const TopoDS_Edge& e, const Kept& A, const Kept& B, Weld& w, std::string& why, const double* part = nullptr, double fit = 2e-8, const gp_Pnt* to = nullptr)
+// A point of a weld: on both offsets.
+struct Pt
+{
+  double   s;
+  gp_Pnt   p;
+  gp_Pnt2d uv[2];
+  double   gap = 0;
+};
+
+// A weld's curves through as many of its points as they need.
+bool fitted(Weld& w, const Kept* const K[2], const std::function<bool(double, Pt&)>& at, double fit, std::string& why)
+{
+  std::vector<Pt> pts;
+  for (int i = 0; i <= 32; ++i)
+  {
+    Pt x;
+    if (!at(w.s0 + (w.s1 - w.s0) * i / 32, x))
+      return why = "an offsets' common line not found", false;
+    pts.push_back(x);
+  }
+  for (int round = 0; round < 10; ++round)
+  {
+    if (std::getenv("NOSHAPE_SHELL_DEBUG"))
+      std::fprintf(stderr, "sheets:   weld round %d: %zu points\n", round, pts.size());
+    const int                          n  = (int)pts.size();
+    occ::handle<TColgp_HArray1OfPnt>   h3 = new TColgp_HArray1OfPnt(1, n);
+    occ::handle<TColStd_HArray1OfReal> hs = new TColStd_HArray1OfReal(1, n);
+    for (int i = 0; i < n; ++i)
+      h3->SetValue(i + 1, pts[(size_t)i].p), hs->SetValue(i + 1, pts[(size_t)i].s);
+    GeomAPI_Interpolate i3(h3, hs, false, 1e-15);
+    i3.Perform();
+    if (!i3.IsDone())
+      return why = "an offsets' common line not fitted", false;
+    w.c3 = i3.Curve();
+    for (int k = 0; k < 2; ++k)
+    {
+      occ::handle<TColgp_HArray1OfPnt2d> h2 = new TColgp_HArray1OfPnt2d(1, n);
+      for (int i = 0; i < n; ++i)
+        h2->SetValue(i + 1, pts[(size_t)i].uv[k]);
+      Geom2dAPI_Interpolate i2(h2, hs, false, 1e-15);
+      i2.Perform();
+      if (!i2.IsDone())
+        return why = "an offsets' common line not fitted", false;
+      w.pc[k] = i2.Curve();
+    }
+    std::vector<Pt> next = {pts.front()};
+    double          worst = 0, at_s = 0;
+    for (size_t i = 0; i + 1 < pts.size(); ++i)
+    {
+      const double s   = 0.5 * (pts[i].s + pts[i + 1].s);
+      double       err = 0;
+      for (int k = 0; k < 2; ++k)
+      {
+        const gp_Pnt2d q = w.pc[k]->Value(s);
+        err              = std::max(err, K[k]->off->Value(q.X(), q.Y()).Distance(w.c3->Value(s)));
+      }
+      if (err > worst)
+        worst = err, at_s = s;
+      Pt x;
+      if (err > fit + 0.6 * std::max(pts[i].gap, pts[i + 1].gap))
+      {
+        if (!at(s, x))
+          return why = "an offsets' common line not found", false;
+        next.push_back(x);
+      }
+      next.push_back(pts[i + 1]);
+    }
+    if (next.size() == pts.size())
+    {
+      for (const Pt& x : pts)
+        w.gap = std::max(w.gap, x.gap);
+      return true;
+    }
+    if (round > 6 && std::getenv("NOSHAPE_SHELL_DEBUG")) // UF3-TEMP
+      std::fprintf(stderr, "sheets:   weld round %d worst %.1e at s %.6f of %.6f..%.6f\n", round, worst, at_s, w.s0, w.s1);
+    pts = std::move(next);
+  }
+  return why = "an offsets' common line not fitted", false;
+}
+
+// (`part`: from its first to its second parameter alone, which may run on past the edge's end into its start.)
+bool weld_of(const TopoDS_Edge& e, const Kept& A, const Kept& B, Weld& w, std::string& why, const double* part = nullptr)
 {
   w.from                           = e;
   const Kept*                   K[2] = {&A, &B};
@@ -319,13 +398,6 @@ bool weld_of(const TopoDS_Edge& e, const Kept& A, const Kept& B, Weld& w, std::s
   const bool   ring = TopExp::FirstVertex(e).IsSame(TopExp::LastVertex(e));
   if (part != nullptr)
     w.s0 = part[0], w.s1 = part[1];
-  struct Pt
-  {
-    double   s;
-    gp_Pnt   p;
-    gp_Pnt2d uv[2];
-    double   gap = 0;
-  };
   auto at_once = [&](double s, Pt& x) {
     gp_Pnt C;
     gp_Vec T;
@@ -473,96 +545,78 @@ bool weld_of(const TopoDS_Edge& e, const Kept& A, const Kept& B, Weld& w, std::s
       std::fprintf(stderr, "sheets:   nearest at s %.6f of %.6f..%.6f: gap %.2e at %.3f %.3f %.3f\n", s, w.s0, w.s1, x.gap, x.p.X() * 1e3, x.p.Y() * 1e3, x.p.Z() * 1e3);
     return false;
   };
-  if (to != nullptr)
+  return fitted(w, K, at, 2e-8, why);
+}
+
+// The line two folding faces' offsets meet on, from one common vertex of their sheets to the other: followed by the
+// first one's way across its fold, as along the corner's own edge it doubles back.
+bool corner_of(const Kept& A, const Kept& B, const TopoDS_Face sheets[2], const TopoDS_Vertex v[2], Weld& w, std::string& why)
+{
+  const Kept*                          K[2] = {&A, &B};
+  std::map<double, std::array<double, 4>> known;
+  for (int e = 0; e < 2; ++e)
   {
-    double ends[2];
+    std::array<double, 4>& x = known[e];
     for (int k = 0; k < 2; ++k)
     {
-      auto away = [&](double s) { Pt x; return at(s, x) ? x.p.Distance(to[k]) : 1e300; };
-      constexpr int N = 48;
-      int           best = 0;
-      double        d = 1e300;
-      for (int i = 0; i <= N; ++i)
-        if (const double q = away(w.s0 + (w.s1 - w.s0) * i / N); q < d)
-          d = q, best = i;
-      double a = w.s0 + (w.s1 - w.s0) * std::max(0, best - 1) / N, b = w.s0 + (w.s1 - w.s0) * std::min(N, best + 1) / N;
-      for (int i = 0; i < 40; ++i)
-      {
-        const double m0 = a + 0.382 * (b - a), m1 = a + 0.618 * (b - a);
-        away(m0) <= away(m1) ? b = m1 : a = m0;
-      }
-      ends[k] = 0.5 * (a + b);
-      if (away(ends[k]) > 1e299)
-        return why = "a corner between folds not found", false;
+      const gp_Pnt2d q = BRep_Tool::Parameters(v[e], sheets[k]);
+      x[2 * (size_t)k] = q.X(), x[2 * (size_t)k + 1] = q.Y();
     }
-    w.s0 = std::min(ends[0], ends[1]), w.s1 = std::max(ends[0], ends[1]);
   }
-  std::vector<Pt> pts;
-  for (int i = 0; i <= 32; ++i)
-  {
-    Pt x;
-    if (!at(w.s0 + (w.s1 - w.s0) * i / 32, x))
-      return why = "a smooth edge's offset not found", false;
-    pts.push_back(x);
-  }
-  for (int round = 0; round < 10; ++round)
-  {
-    if (std::getenv("NOSHAPE_SHELL_DEBUG"))
-      std::fprintf(stderr, "sheets:   weld round %d: %zu points\n", round, pts.size());
-    const int                          n  = (int)pts.size();
-    occ::handle<TColgp_HArray1OfPnt>   h3 = new TColgp_HArray1OfPnt(1, n);
-    occ::handle<TColStd_HArray1OfReal> hs = new TColStd_HArray1OfReal(1, n);
-    for (int i = 0; i < n; ++i)
-      h3->SetValue(i + 1, pts[(size_t)i].p), hs->SetValue(i + 1, pts[(size_t)i].s);
-    GeomAPI_Interpolate i3(h3, hs, false, 1e-15);
-    i3.Perform();
-    if (!i3.IsDone())
-      return why = "a smooth edge's offset not fitted", false;
-    w.c3 = i3.Curve();
-    for (int k = 0; k < 2; ++k)
+  const std::array<double, 4> x0 = known[0], x1 = known[1];
+  auto part = [&](int j) { return std::abs(x1[(size_t)j] - x0[(size_t)j]) / (A.own[2 * j + 1] - A.own[2 * j]); };
+  const int by = part(0) >= part(1) ? 0 : 1;
+  auto at = [&](double s, Pt& x) {
+    auto hi = known.lower_bound(s), lo = hi;
+    if (hi == known.end())
+      return false;
+    if (hi->first > s)
+      --lo;
+    const double          f = hi == lo ? 0 : (s - lo->first) / (hi->first - lo->first);
+    std::array<double, 4> q;
+    for (size_t j = 0; j < 4; ++j)
+      q[j] = lo->second[j] + f * (hi->second[j] - lo->second[j]);
+    q[(size_t)by] = x0[(size_t)by] + s * (x1[(size_t)by] - x0[(size_t)by]);
+    x.s           = s;
+    for (int it = 0; it < 40; ++it)
     {
-      occ::handle<TColgp_HArray1OfPnt2d> h2 = new TColgp_HArray1OfPnt2d(1, n);
-      for (int i = 0; i < n; ++i)
-        h2->SetValue(i + 1, pts[(size_t)i].uv[k]);
-      Geom2dAPI_Interpolate i2(h2, hs, false, 1e-15);
-      i2.Perform();
-      if (!i2.IsDone())
-        return why = "a smooth edge's offset not fitted", false;
-      w.pc[k] = i2.Curve();
-    }
-    std::vector<Pt> next = {pts.front()};
-    double          worst = 0, at_s = 0;
-    for (size_t i = 0; i + 1 < pts.size(); ++i)
-    {
-      const double s   = 0.5 * (pts[i].s + pts[i + 1].s);
-      double       err = 0;
+      gp_Pnt P[2];
+      gp_Vec D[4];
       for (int k = 0; k < 2; ++k)
+        K[k]->off->D1(q[2 * (size_t)k], q[2 * (size_t)k + 1], P[k], D[2 * k], D[2 * k + 1]);
+      const gp_Vec d(P[0], P[1]);
+      if (d.Magnitude() < 1e-11)
       {
-        const gp_Pnt2d q = w.pc[k]->Value(s);
-        err              = std::max(err, K[k]->off->Value(q.X(), q.Y()).Distance(w.c3->Value(s)));
+        x.p = gp_Pnt(0.5 * (P[0].XYZ() + P[1].XYZ()));
+        for (int k = 0; k < 2; ++k)
+          x.uv[k].SetCoord(q[2 * (size_t)k], q[2 * (size_t)k + 1]);
+        known[s] = q;
+        return true;
       }
-      if (err > worst)
-        worst = err, at_s = s;
-      Pt x;
-      if (err > fit + 0.6 * std::max(pts[i].gap, pts[i + 1].gap))
+      const int    j[3]   = {1 - by, 2, 3};
+      const gp_Vec col[3] = {D[1 - by], -D[2], -D[3]};
+      double       m[3], y[3], part_of = 1;
+      for (int i = 0; i < 3; ++i)
+        if ((m[i] = col[i].Magnitude()) < 1e-12)
+          return false;
+      const gp_Vec a = col[0] / m[0], b = col[1] / m[1], c = col[2] / m[2];
+      const double det = a.Dot(b.Crossed(c));
+      if (std::abs(det) < 1e-9)
+        return false;
+      y[0] = d.Dot(b.Crossed(c)) / det, y[1] = a.Dot(d.Crossed(c)) / det, y[2] = a.Dot(b.Crossed(d)) / det;
+      for (int i = 0; i < 3; ++i)
       {
-        if (!at(s, x))
-          return why = "a smooth edge's offset not found", false;
-        next.push_back(x);
+        const Kept& k = *K[j[i] / 2];
+        y[i] /= m[i];
+        part_of = std::min(part_of, 0.02 * (k.own[2 * (j[i] % 2) + 1] - k.own[2 * (j[i] % 2)]) / std::max(1e-300, std::abs(y[i])));
       }
-      next.push_back(pts[i + 1]);
+      for (int i = 0; i < 3; ++i)
+        q[(size_t)j[i]] += part_of * y[i];
     }
-    if (next.size() == pts.size())
-    {
-      for (const Pt& x : pts)
-        w.gap = std::max(w.gap, x.gap);
-      return true;
-    }
-    if (round > 6 && std::getenv("NOSHAPE_SHELL_DEBUG")) // UF3-TEMP
-      std::fprintf(stderr, "sheets:   weld round %d worst %.1e at s %.6f of %.6f..%.6f\n", round, worst, at_s, w.s0, w.s1);
-    pts = std::move(next);
-  }
-  return why = "a smooth edge's offset not fitted", false;
+    return false;
+  };
+  w.s0 = 0, w.s1 = 1;
+  return fitted(w, K, at, 2e-7, why);
 }
 
 // A weld going round both its faces, in parts from side line to side line of either.
@@ -1600,12 +1654,10 @@ bool end_at_mitres(std::vector<Sheet>& sheets, const std::vector<Kept>& kept, st
           e = TopoDS::Edge(ea(k)), ++n;
       if (v.size() != 2 || n != 1)
         continue;
-      const gp_Pnt to[2] = {BRep_Tool::Pnt(v[0]), BRep_Tool::Pnt(v[1])};
-      Weld         w;
-      if (!weld_of(e, *A, *B, w, why, nullptr, 2e-7, to))
+      const TopoDS_Face   both[2] = {sheets[i].face, sheets[j].face};
+      Weld                w;
+      if (!corner_of(*A, *B, both, v.data(), w, why))
         return false;
-      if (w.c3->Value(w.s0).Distance(to[0]) > w.c3->Value(w.s0).Distance(to[1]))
-        std::swap(v[0], v[1]);
       TopoDS_Edge  m;
       const double tol = 1.5 * w.gap + 2e-7;
       bld.MakeEdge(m, w.c3, tol);
@@ -1616,6 +1668,12 @@ bool end_at_mitres(std::vector<Sheet>& sheets, const std::vector<Kept>& kept, st
         const double away = w.c3->Value(k == 0 ? w.s0 : w.s1).Distance(BRep_Tool::Pnt(v[(size_t)k]));
         if (std::getenv("NOSHAPE_SHELL_DEBUG"))
           std::fprintf(stderr, "sheets:   a corner between folds ends %.2e m off its vertex (%.1e)\n", away, BRep_Tool::Tolerance(v[(size_t)k]));
+        if (std::getenv("NOSHAPE_SHELL_DEBUG"))
+        {
+          const gp_Pnt q = w.c3->Value(k == 0 ? w.s0 : w.s1), o = BRep_Tool::Pnt(v[(size_t)k]);
+          const gp_Pnt2d a = w.pc[0]->Value(k == 0 ? w.s0 : w.s1), b = w.pc[1]->Value(k == 0 ? w.s0 : w.s1);
+          std::fprintf(stderr, "sheets:     s %.6f at %.4f %.4f %.4f vertex %.4f %.4f %.4f folds %.4f %.4f sheets %zu %zu gap %.1e\n", k == 0 ? w.s0 : w.s1, q.X() * 1e3, q.Y() * 1e3, q.Z() * 1e3, o.X() * 1e3, o.Y() * 1e3, o.Z() * 1e3, kept_length(*A, a.X(), a.Y()), kept_length(*B, b.X(), b.Y()), i, j, w.gap);
+        }
         bld.UpdateVertex(v[(size_t)k], away + tol);
         bld.Add(m, v[(size_t)k].Oriented(k == 0 ? TopAbs_FORWARD : TopAbs_REVERSED));
       }
@@ -2029,7 +2087,7 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
         const occ::handle<Geom_Curve>   l   = line_on(KA->off, c[0], s0, s1);
         const occ::handle<Geom2d_Curve> pc[2] = {line_in(KA->off, c[0], s0, s1), line_in(KB->off, beside, s0, s1)};
         if (l.IsNull() || pc[0].IsNull() || pc[1].IsNull())
-          return why = "a smooth edge's offset not fitted", false;
+          return why = "an offsets' common line not fitted", false;
         TopoDS_Edge one;
         bld.MakeEdge(one, l, off);
         bld.Range(one, s0, s1);
