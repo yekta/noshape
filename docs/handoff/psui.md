@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-22 14:23 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-22 15:00 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -37,42 +37,40 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (2026-12-22 14:44 UTC; wins over everything below)
+## NOW (2026-12-22 15:00 UTC; wins over everything below)
 
-**On main:** 27e17da232 as 89a3f2d598 (5 commits). **Committed on it in psui-uf3 (HEAD 896d28985b, tree clean), NOT queued:**
-1. d91f36ccb9 round labels go with their circle; an arc pasted by its centre of mass
-2. bb261e9768 assembly: placing over a face, Insert's OK, Restore 30 s, Shift+N on a mate, the FIRST limit change starts from zero
-3. d741f1adbf sketch Restore 30 s, the face under a drawing tool, docs
-4. 583e147a54 the label is carried at the drag's end (labels are hidden while dragging, as live)
-5. af3155f649 Loft / Boundary entries 31 px apart (the ahc68 click landed on the second entry), a dialog's "Edge point" lights no row
-   (cv50, pl94), two features' appearance starts black, a rolled-back row's tooltip is its name; 5 tickets ticked
-6. 896d28985b NOT compiled yet: a click on a placed view projects from it (UF5 s221; test a_placed_view_clicked_is_projected_from_next),
-   a folder's count has its folders, Insert view of an assembly reports Explode/Position + Display state (UF5 s209)
+**Committed in psui-uf3 on 89a3f2d598, tree clean, NOT queued. Next: land them all with land-eh2.sh as soon as both runs below are green
+(lead: separate commits; one that fails is taken out, the rest lands), then tell the lead.**
+1-6. d91f36ccb9 round labels; bb261e9768 assembly (placing over a face, Insert's OK, Restore, Shift+N, first limit change from zero);
+   d741f1adbf; 583e147a54; af3155f649 Loft / Boundary entries, two features' appearance; 896d28985b UF5 s221 + s209, folder count
+7. 6b8c950e6a drawings: a reference row's click selects it (no Reference manager), a closed sheet's views add up, Delete takes them
+8. 88281f9c5e assembly dialogs' tooltips (`os_ui::param_checkbox`; the value box's own in quantity_field.rs); the limits test's second change
+9. Insert image's library search as live2 measured (list 200 px, Down / Up, Escape) (select_item.rs `library_keys`, `library_results`)
+10. ui-parity run.py `renamed_feature_owner` (UF5 s191: live's reader keeps the old name)   11. matrix rows
+12. a selected mate connector is measured (readout, panel, op assembly_measure `connectors`; old take msa436-mate-connector-vertex)
+13. an empty assembly's Export notice (exp377-asm-tab; `os_ui::open_no_geometry_export`)
 
-**Tests:** scene lib 605 passed; assembly `limit mate insert plac` 96 passed; part studio group 145 passed (before 5). Commit 5's tests and
-both whole crates: /root/psui-scratch/ym2.log (ymini, waiting behind mac-watch since 14:36; empty = not started: then run
-`-p noshape-part-studio-ui --lib` and `-p noshape-assembly-ui --lib` on spark instead). Drawing lib + model-core interaction:
-/root/psui-scratch/sp1.log (spark, synced before 6's last line). **Lead: land 1-5 as soon as they are green, don't hold them for s221**
-(`git branch` at af3155f649 or land all six if 6 is green by then).
+**Runs:** sp2 (spark, commits 1-6; /root/psui-scratch/sp2.log): assembly 297, drawing 245 passed, part-studio-ui past 715 of 1207 with no
+failure, then model-data and ops e2e. When it is done: `touch /root/psui-scratch/sp2.done`, and sp3 (a task waiting for that file) tests
+drawing + app-core + assembly and builds the app into ~/tmp/psui/uf5app. m1 (ymini2, commits 7-13, in its slot's queue;
+/root/psui-scratch/m1.log): assembly, drawing, app-core, ops coverage with UPDATE_DOCS (copy docs/AGENT_API.md back from
+~/noshape-host/agents/psui-uf3/src, commit it), the sketch tools matrix.
 
-**USER-FLOW-5** (`uf5all.py <take> <ours.json>`: every differing step in 1 s; relay psui-1222-1441.md; told the lead): t1 172/249 on uf5app
-(165 before), t2 running (~/tmp/psui/uf5b.wait). Order from the lead:
-- a. s221 (in 6): replay from there; s224-s307 follow from it.
-- b. s168-s186: in 2. The lead asks to check that a changed limit leaves a part already in range where it is. The takes say otherwise
-  (UF5 s168: 30° goes to 0 with a 45° → new maximum; asm26 s40, asm40 s24, asm41 s35; mate limits r1-r4): answer with them after a recheck.
-- c. s70-s72, s75, s125: tooltips of the mate dialog. Live: a checkbox shows its name (Offset, Limits), a box "Offset Z distance: 0 mm";
-  ours has neither. By the same rule Offset X / Y, "Rotation angle: 0 deg", Tangent propagation, Unsuppressed (no take). Code:
-  assembly_mate_dialog.rs `os::checkbox(…)`, `axis_row`. `dtips.py` = all tooltips live read in assembly dialogs.
-- d. drw-dimension-text-above-below s9 (qa): after the text is entered live keeps the dimension selected, ours has nothing selected.
-- e. drw-ordinate-reset-menu: qa rescores it on the first green with 3aaccfa65c (12/12 on my 14:02 build).
-- then s191-s203: a renamed mate's selection keeps its first name (EV1212-RENAMED-FEATURE-SELECTION-OWNER is the feature twin); the
-  hinge's drag end 0.14° off (s180). Score to the lead when both takes ran, and again on the build with the commits.
+**USER-FLOW-5:** 172/249 on both takes, the same steps (app without the commits; told the lead 14:51). Next: replay on sp3's app
+(`nohup setsid ~/bin/slot timeout 5400 bash ~/tmp/psui/uf5.sh uf5c > ~/tmp/psui/uf5c.wait`; copy tools/ui-parity/run.py to uf5root first),
+both scores to the lead. Lead agrees: the first limit change jumps to 0 as live. Then the hinge's drag end (s178: live 89.722°, ours 89.857°,
+under a pixel). `uf5all.py <take> <ours.json>` lists what differs (into a file).
+**drw-dimension-text-above-below s9:** live has the Front EDGE selected after Enter, in one take only: retake asked, don't code it.
+**live2:** PSUI-BATCH-1450 (tooltips of the X / Y limits and the cone, the retake, 3 stale takes). Its `hm1222-closedref2`, listdrag2 (row 1516),
+libsearch2, DRAW-TOOL-LINE-REACH, DIM-LABEL-FOLLOWS, DIA-ARROW-NEAR-RIM are queued with it. Answers: relay live2-c153-0750.md, last sections.
+**Old tickets:** 144 of 354 run, 107 match; the second ticket waits (oldtix2.wait). New among the differing: pi193-int-dim-length (skasm),
+pl383-material-search (stale).
 
 **USER-FLOW-4:** 534/534, looks read to the end; s525 was already fixed. Left: diameter arrows, line reach (asked), x 1051 (skasm),
 GLYPH-ROW-LINE. **Lead: send live2 the open questions in ONE batch; skasm's part by the relay file.**
 
-**Old tickets** (`ot-pull.sh` refreshes ot/res.tsv; `tixdone.py`; replays + today's scorer: `run.py --compare-only --out ot/j`): 132 of 354 run,
-97 match. Resubmit `~/bin/slot timeout 5400 bash ~/tmp/psui/oldtix.sh` when its ticket ends (14:54), behind bool's and skasm's; add
+**Old tickets** (`ot-pull.sh` refreshes ot/res.tsv; `tixdone.py`; replays + today's scorer: `run.py --compare-only --out ot/j`): 144 of 354 run,
+107 match. Resubmit `~/bin/slot timeout 5400 bash ~/tmp/psui/oldtix.sh` when its ticket ends (14:54), behind bool's and skasm's; add
 ot/next.list (feat19-revolve-axis-off-plane). The 35 by cause, so far (check first whether the take is old → live2 retakes):
 - newer build matches: asm418-insert-two-parts, cf137, bo128-pin-sub. Fixed in 2 / 5 / 6: asm418-insert-part1-twice, -cancel-x, ahc68-bnd-below,
   -loft-below, cv50-bridging, ev1212 rolled-back tooltip, two-rows appearance, second folder.
