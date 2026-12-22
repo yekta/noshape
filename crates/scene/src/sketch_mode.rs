@@ -465,6 +465,9 @@ pub struct GlyphInfo {
 /// vertical. Live draws its inferences 15 px wide (woolsthorpe INFERENCE_POINT_SIZE_PX / INFERENCE_LINE_WIDTH_PX) and
 /// picks the pointer's pixel (INFERENCE_PICK_RADIUS_PX 0).
 const INFERENCE_PX: f64 = 7.5;
+/// The reach within which a dragged spline handle's tip lands level or plumb with the Origin or a woken point (live:
+/// 6.5 px, not 7).
+const HANDLE_TIP_LEVEL_PX: f64 = 6.75;
 /// A Tangent arc's start keeps its H/V with the end when the tool's first move from it stays this near (live2
 /// ta1218-vert f20: 17.9 px keeps, f21: 20.9 px drops)...
 const TANGENT_START_NEAR_PX: f64 = 19.5;
@@ -7759,11 +7762,11 @@ impl SketchEditor {
                 let arc_end = sk.entities().find_map(|e| match e.geometry {
                     noshape_sketch::Geometry::Arc { start, end, .. } if start == id => Some(end),
                     noshape_sketch::Geometry::Arc { start, end, .. } if end == id => Some(start),
-                    // A spline's handle tip with its end: the handle snaps level or plumb (live spline-image-1125 (3)).
-                    noshape_sketch::Geometry::FitSpline { ref points, handles: Some((h0, _)) } if h0 == id => points.first().copied(),
-                    noshape_sketch::Geometry::FitSpline { ref points, handles: Some((_, h1)) } if h1 == id => points.last().copied(),
                     _ => None,
                 });
+                // A spline's handle tip never with its own end, and from a little nearer (live2 splhandle-plumb).
+                let handle_tip = sk.entities().any(|e| matches!(e.geometry, noshape_sketch::Geometry::FitSpline { handles: Some((h0, h1)), .. } if h0 == id || h1 == id));
+                let r = if handle_tip { self.world_per_px * HANDLE_TIP_LEVEL_PX } else { r };
                 let woken = self.woken.iter().copied().filter(|w| *w != id && !siblings.contains(w)).filter_map(|w| Some((w, sk.point(w)?)));
                 // The sketch origin always, as when drawing (live spline-image-1125: a Bezier control point dragged
                 // level with it takes HORIZONTAL, a spline's handle swung plumb above it VERTICAL).
@@ -14432,8 +14435,8 @@ mod tests {
         assert!(d.sketch.constraints().any(|k| matches!(k.kind, ConstraintKind::Coincident { a, b } if (a, b) == (p, end) || (a, b) == (end, p))), "COINCIDENT");
     }
 
-    /// Live (skasm spline-image-1125 (3)-(5)): a spline's handle swung near plumb snaps exactly vertical with a
-    /// VERTICAL; its end dropped on its start (on the origin) takes no constraint; a Bezier control point dragged level
+    /// Live (skasm spline-image-1125 (3)-(5)): a spline's handle swung near plumb over the Origin snaps exactly vertical
+    /// with a VERTICAL; its end dropped on its start (on the origin) takes no constraint; a Bezier control point dragged level
     /// with the origin takes HORIZONTAL.
     #[test]
     fn spline_and_bezier_drags_snap_as_live() {
@@ -14455,7 +14458,7 @@ mod tests {
         let a = 89.07f64.to_radians();
         drag(&mut ed, &mut d, hp, start + v(a.cos(), a.sin()) * len);
         assert!((d.sketch.point(h0).unwrap().x - start.x).abs() < 1e-12, "plumb: {}", d.sketch.point(h0).unwrap());
-        assert!(d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Vertical { a, b: Some(b) } if a == h0 && b == refs[0])));
+        assert!(d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Vertical { a, b: Some(b) } if a == h0 && d.sketch.point(b).is_some_and(|q| q.length() < 1e-12))));
         let n = d.sketch.constraints().count();
         let end = d.sketch.point(refs[3]).unwrap();
         drag(&mut ed, &mut d, end, start);
@@ -14473,6 +14476,58 @@ mod tests {
         assert!(d.sketch.point(ctrl[1]).unwrap().y.abs() < 1e-12, "level with the origin");
         assert!(d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Horizontal { a, b: Some(_) } if a == ctrl[1])));
         assert_eq!([0, 2, 3].iter().map(|i| d.sketch.point(ctrl[*i]).unwrap()).collect::<Vec<_>>(), others, "the other control points stay");
+    }
+
+    /// Live2 splhandle-plumb (px from the Origin, x right, y down): a spline's end handle dropped up to 6.5 px off plumb or
+    /// level with the Origin lands on it, from 7 px it stays; with a free point only once the pointer passed over it;
+    /// never plumb or level with its own end.
+    #[test]
+    fn a_splines_handle_tip_lands_plumb_or_level_with_the_origin_not_with_its_end() {
+        let mm_per_px = 1.0 / 3.63154;
+        let at = |(x, y): (f64, f64)| v(x, -y) * mm_per_px * 1e-3;
+        let point = (146.0, 72.63);
+        let own_end = (72.63, -47.21);
+        // (the drop, the pointer over the point first, where the tip lands)
+        let cases = [
+            ((1.0, 109.5), false, (0.0, 109.5)),
+            ((6.0, 109.5), false, (0.0, 109.5)),
+            ((-6.0, 109.5), false, (0.0, 109.5)),
+            ((7.0, 109.5), false, (7.0, 109.5)),
+            ((10.0, 109.5), false, (10.0, 109.5)),
+            ((164.0, -6.5), false, (164.0, 0.0)),
+            ((164.0, 6.5), false, (164.0, 0.0)),
+            ((164.0, -7.5), false, (164.0, -7.5)),
+            ((150.0, 109.5), false, (150.0, 109.5)),
+            ((150.0, 109.5), true, (146.0, 109.5)),
+            ((152.0, 109.5), true, (146.0, 109.5)),
+            ((153.0, 109.5), true, (153.0, 109.5)),
+            ((own_end.0 + 1.0, 127.5), false, (own_end.0 + 1.0, 127.5)),
+            ((own_end.0 + 3.0, 127.5), false, (own_end.0 + 3.0, 127.5)),
+            ((164.0, own_end.1 + 1.0), false, (164.0, own_end.1 + 1.0)),
+        ];
+        for (to, woken, lands) in cases {
+            let (mut ed, mut d) = editor(Tool::Select);
+            ed.world_per_px = mm_per_px * 1e-3;
+            d.sketch.add_point(at(point));
+            let s = d.sketch.add_fit_spline_with_handles(&[(-10.0, 15.0), (5.0, 25.0), (20.0, 13.0)].map(|(x, y)| v(x, y) * 1e-3)).unwrap();
+            let (_, tip) = d.sketch.entity(s).unwrap().spline_handles().unwrap();
+            let from = d.sketch.point(tip).unwrap();
+            let n = d.sketch.constraints().count();
+            ed.pointer_move(&mut d, from, false, false);
+            ed.tool_down(&mut d, from, Some(tip), false, false);
+            for q in woken.then(|| at(point)).into_iter().chain([at(to)]) {
+                let start = ed.cursor.unwrap();
+                for k in 1..=40 {
+                    let p = start.lerp(q, k as f64 / 40.0);
+                    ed.pointer_move(&mut d, p, false, false);
+                    ed.tool_drag(&mut d, p);
+                }
+            }
+            ed.tool_up(&mut d, at(to));
+            let q = d.sketch.point(tip).unwrap();
+            assert!((q - at(lands)).length() < 1e-9, "{to:?} woken {woken}: {:?}", q / (mm_per_px * 1e-3));
+            assert_eq!(d.sketch.constraints().count() - n, (to != lands) as usize, "{to:?} woken {woken}");
+        }
     }
 
     fn count(data: &SketchData, k: EntityKind) -> usize {
