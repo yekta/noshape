@@ -17,13 +17,10 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 | drw-insert-view-isometric (s8) | after an isometric view is placed live ends the tool; ours goes on to Projected view with an edge selected | ours, P2 | DRW-ISOMETRIC-STARTS-PROJECTED (new) |
 | drw-section-exclude-from-cut (s13) | a click in the section at px (726, 328): live excludes Part 2, ours Part 1; the click at (641, 390) then adds Part 1 in live and takes it out again in ours | probably ours, P2 | DRW-SECTION-EXCLUDE-PICK (new) |
 | drw-export-formats (s8) | Format is clicked while the Version list is open: live ends on PDF, ours only shuts the list. Check whether live's recorder clicked twice | not settled, P3 | DRW-EXPORT-OPEN-LIST-CLICK (new) |
-| drw-chooser-sort | the Sort menu doesn't highlight the order in use; Escape doesn't close the chooser while its search box has the keyboard (psui 12-22: 11 of 21 states, first s6; fixes being tested, not on main) | ours, P2 | DRW-CHOOSER-SORT-ESCAPE (new) |
-| drw-chooser-config-caret | see the row | the test | DRW-CHOOSER-READ-AS-PANEL |
-| drw-ordinate-reset-menu | see the row | probably ours | DRW-ORDINATE-MENU-ON-VIEW |
-| drw-sheet-ref-change-config | fixed (099f1d0fea): 6 of 6 states match, psui's replay on spark 12-22 | done | DRW-CONFIG-REFERENCE-TOOLTIP-NEWLINE |
-| drw-chooser-sort, -config-caret | see the row | the test | DRW-CHOOSER-READ-AS-PANEL |
-| drw-ordinate-reset-menu | see the row | probably ours | DRW-ORDINATE-MENU-ON-VIEW |
-| drw-sheet-ref-change-config | the fix is on main (099f1d0fea); qa replays it on the next green | ours | DRW-CONFIG-REFERENCE-TOOLTIP-NEWLINE |
+| drw-chooser-sort | fixed (129937dcf8): 21 of 21 states match on green 3fa713d494 (qa 12-22 13:08) | done | DRW-CHOOSER-SORT-ESCAPE |
+| drw-chooser-config-caret | 7 of 23 states on green 3fa713d494: s5 hovers "audit 1990", a studio only live2's document has | the test | DRW-CHOOSER-READ-AS-PANEL |
+| drw-ordinate-reset-menu | 7 of 12 states on green 3fa713d494 (s7); psui's fix c7dcf45f96 is newer, qa rescores it on a green that has it | ours | DRW-ORDINATE-MENU-ON-VIEW |
+| drw-sheet-ref-change-config | fixed (099f1d0fea): 6 of 6 states match on green 3fa713d494 (qa 12-22 13:08) | done | DRW-CONFIG-REFERENCE-TOOLTIP-NEWLINE |
 | drw-insert-view-top-1to1 | retake asked | the reference, most likely | DRW-INSERTED-VIEW-SELECTION-KIND (live2) |
 
 - [ ] P2 **DRW-HOLE-TABLE-ORIGIN-SELECTS (psui)**, [ ] P2 **DRW-ISOMETRIC-STARTS-PROJECTED (psui)**, [x] (matches, psui 12-22 11:3x: 23/23) P2 **DRW-SECTION-EXCLUDE-PICK (psui)**, [x] (matches, psui 12-22 11:3x: 3 takes 10/10) P3 **DRW-FIT-TEXT-READOUT (psui)**,
@@ -83,13 +80,15 @@ no live table saved, so for those only the first check holds.
 - [ ] P2 **DRW-ORDINATE-MENU-ON-VIEW (psui)** OURS, fixed 12-22 (live2 extoveredge: the reach is counted from the measured corner, over the gap), the replay to come (drw-ordinate-reset-menu s7, take of 12-10, first counted now): a right-click in the Top view at [40, 0, 10] (px 828, 384)
   opens the ordinate dimension's menu in live (Add to ordinate dimension group, Reset ordinate, …); ours opens the view's and selects the view.
   psui 12-22: looks like OURS; both have the same ordinate dimension at s6, and at that corner live's right-click takes the dimension, ours the view. Cause not found yet.
-- [ ] P2 **DRW-CHOOSER-SORT-ESCAPE (psui)** OURS (drw-chooser-sort, psui's replay on spark 12-22: 11 of 21 states, first difference s6): the Insert view chooser's Sort menu doesn't highlight the order in
-  use, and Escape doesn't close the chooser while its search box has the keyboard. Both fixed in psui's worktree, being tested; not for the 17:00 cut.
-- [ ] P3 **DRW-CHOOSER-READ-AS-PANEL (psui)** side not settled, probably THE TEST (drw-chooser-sort and -config-caret s3, takes of 12-10, first counted now): after Insert in the Insert view panel live's state
+  qa 12-22 13:08: 7 of 12 states on green 3fa713d494, which lacks the fix (c7dcf45f96); rescored on the next green that has it.
+- [x] (landed 129937dcf8, qa 12-22 13:08: 21 of 21 states on green 3fa713d494) P2 **DRW-CHOOSER-SORT-ESCAPE (psui)** OURS (drw-chooser-sort, psui's replay on spark 12-22: 11 of 21 states, first difference s6): the Insert view chooser's Sort menu doesn't highlight the order in
+  use, and Escape doesn't close the chooser while its search box has the keyboard. Both fixed; in the 05:00 cut of 12-23 at the earliest.
+- [ ] P3 **DRW-CHOOSER-READ-AS-PANEL (psui)** THE TEST (drw-chooser-sort and -config-caret s3, takes of 12-10, first counted now): after Insert in the Insert view panel live's state
   is the chooser (kind "feature", its tabs); ours still reads the panel. In the 17 other takes that click Insert, live's state is the panel too, so only these two takes' recorder read the chooser.
   psui 12-22: THE TEST at s3, on main (85500136fe). Then -sort stops at s6 (the runner didn't find the Sort button; its mark is on main too, its replay is queued on spark) and -config-caret at s5 (it hovers
   "audit 1990", a Part Studio only live2's own document has: the scenario needs one both sides have).
   psui 12-22 10:2x: -sort's replay 11/21: OURS from s6 on: the Sort menu's order in use not highlighted, and Escape in the chooser's search box did nothing (s17-s20). Both fixed, landing; replay after.
+  qa 12-22 13:08, green 3fa713d494: -sort matches (21/21), and s3 matches in both. Left: -config-caret (7/23), whose scenario needs a studio both sides have.
 - [ ] P3 **DRW-INSERTED-VIEW-SELECTION-KIND (live2)** THE REFERENCE most likely, retake asked (12-22): drw-insert-view-top-1to1 s7 (recorded 11-15) reads the placed view as VIEW; the ten other takes
   that place a first view read EDGE, as ours does (skasm; four of them recorded the day before, on the same Onshape build). It is the only one placing Top at 1:1: VIEW again in the retake = a real rule,
   skasm codes it; EDGE = close. No scorer rule: it would hide a real difference in the other takes.

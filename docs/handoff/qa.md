@@ -29,9 +29,9 @@ before re-arming after a unit-list edit). Every result and PENDING line: /root/q
   - bool's knurl fix cuts all seven slow knurls in 2.3-10 s with v0.4.71's volumes; its second gate runs on spark. When it's on main: the seven with bin/knurl2.py on a green.
   - USER-FLOW-4: 534/534 on both takes on skasm's build; on green d7aa2bd309 still 260/534 (its fixes landed later). qa-uflow-watch replays it with the others for each candidate (by name);
     when a green matches, update the flow table at the top of SCORE.
-- **psui's two scores are in**: drw-sheet-ref-change-config 6/6 (row closed); drw-chooser-sort 11/21, two bugs of ours (DRW-CHOOSER-SORT-ESCAPE, psui is testing the fixes; rescore when it lands).
-  Neither is in drw/all.score yet (397 of 427 with the first).
-- **Drawing takes**: 396 of 427, 4249 of 4396 states (suites/parity-1222/drw/all.score, scored with 85500136fe): the index's number. The 31 left are in TICKETS "qa 12-22 08:0x"; psui has its 30
+- **psui's fixes rescored** on green 3fa713d494 (13:08, suites/drwsort1222): drw-chooser-sort 21/21 (DRW-CHOOSER-SORT-ESCAPE closed), drw-sheet-ref-change-config 6/6; -config-caret 7/23 is the test.
+  To rescore: drw-ordinate-reset-menu (7/12) and drw-revision-table-hide-callouts-ok on a green with c7dcf45f96 and 6558af553c (bin/uis-q.sh <tag> '<takes>' <n>).
+- **Drawing takes**: 398 of 427, 4267 of 4402 states (suites/parity-1222/drw/all.score: green 44fd6cfae1 scored with 85500136fe, five takes from 3fa713d494): the index's number. The 29 left are in TICKETS "qa 12-22 08:0x"; psui has its 30
   (order: View properties, Hole table, dimension palette, ...), live2 one (asked).
 - **Done**: impeller (SPEED-IMPELLER, core), v0.4.108 vs v0.4.89 (FILLET2-SEGV-SHELL2-FAILS-SLOWER P2, bool takes it after the knurls and fuse cases; no further bisecting).
 - **Parity run** (DECISIONS 0a87f948de; pinned green 44fd6cfae1; suites/parity-1222): models 164/189 documents, 2566/2681 features; the Mac's v0.4.107 timing is in SCORE. Unit
