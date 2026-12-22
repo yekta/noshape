@@ -610,7 +610,32 @@ impl Prepared {
         }
         let s = s.expect("at least one substep");
         let landed = self.drags_land(&s, opts);
+        if !landed && let Some(at) = self.at_limit(&s, opts) {
+            return (at, false);
+        }
         (s, landed)
+    }
+
+    /// A drag past a mate's limit, stopped just short of it, solved again with the mate held at the limit; None when no
+    /// limit is that near, or the held one takes the dragged points farther from the pointer. (The solver gives up on its
+    /// steps past the limit a little inside it: 89.86 deg of 90 seen askew, live hm1222-userflow5 s178.)
+    fn at_limit(&self, s: &Solved, opts: &SolveOptions) -> Option<Solved> {
+        let near = |i: usize| if i == 0 { 1f64.to_radians() } else { 2e-4 };
+        let held: Vec<(MateId, usize, f64)> = self.mates.iter().filter_map(|(id, _, m)| {
+            let v = s.mate_values.get(id)?;
+            m.limits.iter().filter(|l| l.0 < 4).find_map(|&(i, lo, hi)| {
+                let at = [lo, hi].into_iter().flatten().find(|b| (v[i] - b).abs() < near(i))?;
+                Some((*id, i, at))
+            })
+        }).collect();
+        if held.is_empty() || !opts.hold_values.is_empty() {
+            return None;
+        }
+        let mut o = opts.clone();
+        o.start = Some(s.placements.iter().cloned().collect());
+        o.hold_values = held;
+        let at = self.solve(&o);
+        (self.drags_off(&at, opts)? <= self.drags_off(s, opts)? + 1e-6).then_some(at)
     }
 
     /// The instance moves on its own: not fixed, no mate, pattern or group holding it to another (a drag carries it alone,
@@ -697,14 +722,19 @@ impl Prepared {
     /// Every dragged point of `opts` within 1 µm of its target (of its
     /// pointer ray with `drag_view`) in `solved`.
     fn drags_land(&self, solved: &Solved, opts: &SolveOptions) -> bool {
-        opts.drags.iter().all(|(id, local, target)| {
-            let Some((_, p)) = solved.placements.iter().find(|(i, _)| i == id) else { return false };
+        self.drags_off(solved, opts).is_some_and(|d| d < 1e-6)
+    }
+
+    /// How far the farthest dragged point of `opts` is from its target (its pointer ray with `drag_view`) in `solved`.
+    fn drags_off(&self, solved: &Solved, opts: &SolveOptions) -> Option<f64> {
+        opts.drags.iter().try_fold(0.0, |far: f64, (id, local, target)| {
+            let (_, p) = solved.placements.iter().find(|(i, _)| i == id)?;
             let off = placement_to_frame(p).transform_point(*local) - *target;
             let off = match opts.drag_view.map(|v| v.normalize_or_zero()) {
                 Some(v) if v != DVec3::ZERO => off - v * off.dot(v),
                 _ => off,
             };
-            off.length() < 1e-6
+            Some(far.max(off.length()))
         })
     }
 

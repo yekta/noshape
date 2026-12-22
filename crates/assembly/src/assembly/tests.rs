@@ -374,6 +374,16 @@ fn a_revolute_drag_stops_at_its_limits() {
     let ends = [100.0, -100.0].map(drag_to);
     let (lo, hi) = (ends[0].min(ends[1]), ends[0].max(ends[1]));
     assert!((lo - 30.0).abs() < 1e-3 && (hi - 60.0).abs() < 1e-3, "stops at 30° and 60°: {ends:?}");
+    // Seen askew (live hm1222-userflow5 s178, asm433-rev-limits-drag-positive: exactly the limit).
+    let view = DVec3::new(-0.433013, 0.75, -0.5);
+    let far = DVec3::new(0.1, 0.05, 0.0);
+    for turn in (-150..=150).step_by(10).filter(|t| !(-20..=20).contains(t)) {
+        let target = axis + DQuat::from_rotation_z(f64::from(turn).to_radians()) * (corner + far - axis);
+        let opts = SolveOptions { drags: vec![(InstanceId(2), far, target)], drag_view: Some(view), start: Some(start.clone()), ..Default::default() };
+        let at = res.prepared.solve_drag(&opts, &[corner + far], true).0.mate_values[&MateId(10)][0].to_degrees();
+        let inside = (-60..=-40).contains(&turn);
+        assert!(inside || (at - 30.0).abs() < 1e-5 || (at - 60.0).abs() < 1e-5, "{turn}° askew stops at {at}");
+    }
 }
 
 /// A drag step one solve lands takes that solve (a Slider's block pulled
