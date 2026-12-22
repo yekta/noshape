@@ -2602,7 +2602,13 @@ mod cut_again_tests {
         let (target, tools) = (parts[0].children().remove(0), parts[1].children());
         let opts = BooleanOptions { parallel: true, ..Default::default() };
         let exact = boolean(BooleanOp::Cut, std::slice::from_ref(&target), &tools, &opts).ok().map(|r| r.shape);
-        assert!(exact.as_ref().is_none_or(non_manifold) && !non_manifold(&target));
+        assert!(!non_manifold(&target));
+        // (`boolean` itself may have done OCCT's wrong cut again: then it is the right part.)
+        if let Some(exact) = exact.as_ref().filter(|x| !non_manifold(x)) {
+            assert_eq!(exact.count(ShapeType::Solid), 2);
+            assert!((exact.volume().unwrap() * 1e9 - 10028.278).abs() < 0.5);
+            return;
+        }
         let fuzzy = parts_tolerance(&target, &tools).unwrap();
         let again = boolean(BooleanOp::Cut, std::slice::from_ref(&target), &tools, &BooleanOptions { fuzzy, ..opts }).unwrap();
         assert!(cut_again_keeps(&target, exact.as_ref(), &again.shape));

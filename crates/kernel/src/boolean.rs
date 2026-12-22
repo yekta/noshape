@@ -389,15 +389,23 @@ pub fn impossible_cut(objects: &[Shape], tools: &[Shape], res: &OpResult) -> Opt
     let sizes: Vec<DVec3> = tools.iter().map(|t| t.bounding_box(false).map(|b| b.size())).collect::<Result<_>>().ok()?;
     // What the tools' faces moved by a micrometre hold, at most: solids alike but for a tolerance cut to nothing, rightly.
     let slack = sizes.iter().map(|d| 2e-6 * (d.x * d.y + d.y * d.z + d.z * d.x)).sum::<f64>();
+    if tools.iter().map(|t| t.count(crate::ShapeType::Face)).sum::<usize>() > MOST_CHANGED_FACES {
+        return None;
+    }
     let (change, error) = crate::props::volume_change_within(&object, &res.shape, 1e-3, MOST_CHANGED_FACES).ok()??;
-    if change - error > slack && crate::props::volume_estimate(&object).is_ok_and(|v| v > 0.0 && change - error > 1e-6 * v) {
+    // (By the whole volumes before a cut is called wrong: a free-form face's quick integral can be off by more than it says.)
+    let gone = || Some(object.volume().ok()? - res.shape.volume().ok()?);
+    if change - error > slack
+        && crate::props::volume_estimate(&object).is_ok_and(|v| v > 0.0 && change - error > 1e-6 * v)
+        && gone().is_some_and(|g| -g > slack)
+    {
         return Some("the cut added volume");
     }
     let taken = (-change - error) / each;
     let tools_volume = |vol: &dyn Fn(&Shape) -> Result<f64>| tools.iter().map(|t| vol(t).ok().filter(|v| *v > 0.0)).sum::<Option<f64>>();
     if taken > slack
         && tools_volume(&crate::props::volume_estimate).is_none_or(|m| taken > 0.9 * m)
-        && tools_volume(&|t: &Shape| t.volume()).is_some_and(|m| taken > m * (1.0 + 1e-3) + slack)
+        && tools_volume(&|t: &Shape| t.volume()).is_some_and(|m| gone().is_some_and(|g| taken.min(g / each) > m * (1.0 + 1e-3) + slack))
     {
         return Some("the cut took away more than its tools' volume");
     }
@@ -409,8 +417,9 @@ pub fn impossible_cut(objects: &[Shape], tools: &[Shape], res: &OpResult) -> Opt
         .then_some("the cut has a tool's face but took nothing away")
 }
 
-/// Past this many changed faces a cut's volume isn't judged (10000 of a knurl took seconds).
-const MOST_CHANGED_FACES: usize = 400;
+/// Past this many changed faces, or tools' faces, a cut's volume isn't judged (10000 of a knurl took seconds, a gear's 264 of
+/// B-splines as long as their cut).
+const MOST_CHANGED_FACES: usize = 120;
 
 /// The faces of a Boolean's result that come from its tools and from no object (a tool only touching one shares its face).
 fn tool_faces(objects: u32, res: &OpResult) -> Vec<Shape> {
