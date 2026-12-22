@@ -14040,16 +14040,18 @@ fn carry_free_line(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
 
 /// Which of two picks Equal changes: the bigger, in either pick order (live sk35-equal-lines-ab/-ba: the 40 mm line
 /// shrinks to 20; live2 11-17 part 2b), never one that can't move (live used22-equal-to-used s21: the own line grows to
-/// the used one's length). Two circles: the second takes the first's radius (live sk35-equal-circles-ab r10 to r5,
-/// ev1212-sketch-two-circles-select-then-key-e s27 r3.03 to r4.96, ev1211-equal-two-circles-undo-redo, cn180), unless
-/// only the first's centre is held (cn195-equal-circles-big-first: the first on the Origin shrinks to the second's r4.13).
+/// the used one's length). Two circles: the one centred further left keeps its radius, unless only its centre is held:
+/// one on the Origin takes the other's (live2 hm1222-equalkeep, -equalkeep2, cn180, cn195-equal-circles-big-first,
+/// sk35-equal-circles-ab, sk546-drag-equal-circles-rim s34; height, size, drawing and pick order don't matter).
 fn equal_mover(sk: &Sketch, first: EntityId, second: EntityId) -> EntityId {
     let pinned = |x: EntityId| sk.entity(x).is_some_and(|e| e.external) || sk.constraints().any(|k| k.kind == ConstraintKind::Fix { entity: x });
     let circle = |x: EntityId| sk.kind(x) == Some(EntityKind::Circle);
     if circle(first) && circle(second) && !pinned(first) && !pinned(second) {
         let held = |q: EntityId| pinned(q) || sk.constraints().any(|k| matches!(k.kind, ConstraintKind::Coincident { a, b } if (a == q && pinned(b)) || (b == q && pinned(a))));
         let centre_held = |x: EntityId| sk.entity(x).and_then(|e| e.point_refs().first().copied()).is_some_and(held);
-        return if centre_held(first) && !centre_held(second) { first } else { second };
+        let x = |c: EntityId| sk.entity(c).and_then(|e| sk.point(*e.point_refs().first()?)).map_or(0.0, |q| q.x);
+        let (left, right) = if x(second) < x(first) { (second, first) } else { (first, second) };
+        return if centre_held(left) && !centre_held(right) { left } else { right };
     }
     let size = |x: EntityId| match sk.curve(x) {
         Some(Curve2::Line { a, b }) => (b - a).length(),
@@ -20319,28 +20321,42 @@ mod tests {
         }
     }
 
-    /// Live ev1212-sketch-two-circles-select-then-key-e s27: Equal on two circles keeps the first's radius (r4.957; the
-    /// second's r3.029 grows to it), whichever is bigger (cn180: the big second shrinks); cn195-equal-circles-big-first:
-    /// a first circle centred on the Origin takes the second's (r10.189 to r4.13).
+    /// Live2 hm1222-equalkeep and -equalkeep2 (8 cases), cn195-equal-circles-big-first and sk546-drag-equal-circles-rim s34:
+    /// Equal on two circles keeps the radius of the one further left, but one centred on the Origin takes the other's;
+    /// no centre moves, in any pick order.
     #[test]
-    fn equal_on_two_circles_keeps_the_first_unless_only_its_centre_is_held() {
+    fn equal_on_two_circles_keeps_the_left_one_unless_it_is_on_the_origin() {
         let radius = |sk: &Sketch, c: EntityId| match sk.curve(c) {
             Some(Curve2::Circle { radius, .. }) => radius * 1e3,
             _ => f64::NAN,
         };
-        for (first, second, on_origin, kept) in [(4.957, 3.029, false, 4.957), (4.13, 10.189, false, 4.13), (10.189, 4.13, true, 4.13)] {
+        // (the first drawn's centre and radius, the second's, the radius both end with), mm
+        let cases = [
+            ((36.07, 15.01), 6.188, (12.12, 19.41), 3.971, 3.971),
+            ((12.67, 10.33), 3.971, (37.73, 17.76), 6.188, 3.971),
+            ((40.2, -31.53), 4.203, (15.15, -41.17), 6.339, 6.339),
+            ((79.31, 46.12), 5.957, (75.73, 20.51), 3.971, 3.971),
+            ((0.0, 0.0), 5.27, (28.91, -9.22), 7.943, 7.943),
+            ((0.0, 0.0), 10.189, (30.015, 5.094), 4.13, 4.13),
+        ];
+        for ((ca, ra, cb, rb, kept), reversed) in cases.into_iter().flat_map(|x| [(x, false), (x, true)]) {
             let mut sk = Sketch::new();
-            let a = sk.add_circle(if on_origin { v(0.0, 0.0) } else { v(0.01, 0.01) }, first * 1e-3);
-            let b = sk.add_circle(v(0.04, 0.01), second * 1e-3);
-            if on_origin {
+            let at = |c: (f64, f64)| v(c.0 * 1e-3, c.1 * 1e-3);
+            let a = sk.add_circle(at(ca), ra * 1e-3);
+            let b = sk.add_circle(at(cb), rb * 1e-3);
+            let centre = |sk: &Sketch, c: EntityId| sk.entity(c).unwrap().point_refs()[0];
+            if ca == (0.0, 0.0) {
                 let o = origin_point(&mut sk);
-                let centre = sk.entity(a).unwrap().point_refs()[0];
-                sk.add_constraint(ConstraintKind::Coincident { a: centre, b: o }).unwrap();
+                let c = centre(&sk, a);
+                sk.add_constraint(ConstraintKind::Coincident { a: c, b: o }).unwrap();
             }
-            assert_eq!(apply_constraint(&mut sk, ConstraintTool::Equal, &[a, b]), Ok(1));
-            assert!(solve_after_constraint(&mut sk, ConstraintTool::Equal, &[a, b]));
-            let (ra, rb) = (radius(&sk, a), radius(&sk, b));
-            assert!((ra - kept).abs() < 1e-9 && (rb - kept).abs() < 1e-9, "r{first} then r{second}, on the Origin {on_origin}: {ra} {rb}");
+            let ids = if reversed { [b, a] } else { [a, b] };
+            assert_eq!(apply_constraint(&mut sk, ConstraintTool::Equal, &ids), Ok(1));
+            assert!(solve_after_constraint(&mut sk, ConstraintTool::Equal, &ids));
+            for (c, was) in [(a, ca), (b, cb)] {
+                assert!((radius(&sk, c) - kept).abs() < 1e-9, "{ca:?} and {cb:?}, reversed {reversed}: {}", radius(&sk, c));
+                assert!((sk.point(centre(&sk, c)).unwrap() - at(was)).length() < 1e-9, "{was:?} moved");
+            }
         }
     }
 
@@ -24590,6 +24606,24 @@ mod tests {
             let (a, b) = ends(&sk, e);
             let d = b - a;
             assert!(a.length() < 1e-6 && (d.y.atan2(d.x) - 3.167f64.atan2(20.102)).abs() < 1e-4, "{a} {b}");
+        }
+    }
+
+    /// Live2 hm1222-coinlines-a: Coincident on three lines, line 1 from the Origin, none starting plumb over it: line 1
+    /// stays, lines 2 and 3 go onto it with their own lengths, each about its own midpoint's foot.
+    #[test]
+    fn coincident_on_three_lines_turns_two_about_their_midpoints_feet() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let mut sk = Sketch::new();
+        let o = origin_point(&mut sk);
+        let l = [(0., 0., 20.1017, 3.1667), (3.029, 10.0508, 23.1307, 16.1089), (7.1595, 22.1669, 25.0582, 30.1525)].map(|(a, b, c, d)| sk.add_line(mm(a, b), mm(c, d)));
+        let start = sk.endpoints(l[0]).unwrap().0;
+        sk.add_constraint(ConstraintKind::Coincident { a: start, b: o }).unwrap();
+        assert_eq!(apply_constraint(&mut sk, ConstraintTool::Coincident, &l), Ok(2));
+        assert!(solve_after_constraint(&mut sk, ConstraintTool::Coincident, &l));
+        for (e, w) in l.into_iter().zip([(0., 0., 20.1017, 3.1667), (4.4043, 0.6938, 25.1432, 3.9609), (10.0597, 1.5848, 29.4203, 4.6347)]) {
+            let Some(Curve2::Line { a, b }) = sk.curve(e) else { panic!() };
+            assert!((a - mm(w.0, w.1)).length() < 1e-6 && (b - mm(w.2, w.3)).length() < 1e-6, "{a} {b}, live {w:?}");
         }
     }
 
