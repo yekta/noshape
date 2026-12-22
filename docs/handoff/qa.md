@@ -41,8 +41,8 @@ before re-arming after a unit-list edit). Every result and PENDING line: /root/q
   suites/1208-0625-4c486a54/uip.log, then takes without a result, then the oldest (suites/uip-results.json: result, green, time per take).
 - **"Not measured" is never a pass** (lead 12-22; docs/TESTS.md; old copies in /root/qa-scratch/bak-1222): the gate scripts hold on anything missing. cut-verdict.sh wants at least 194 (okerr)
   and 190 (macOS) documents: if a document is removed on purpose, lower those counts.
-- **Knurls**: unit **qa-knab** (tmp-eye/knab.log, knab.tsv, on this host, one at a time): 24 knurls in v0.4.71 done, v0.4.108 running since 08:45; ends KNAB-DONE. The list goes to
-  bool and into SPEED-KNURL-DECLINED. Delete /root/qa-scratch/tmp-eye when the knurl and eye bolt rows close.
+- **Knurls**: done, the list is in SPEED-KNURL-DECLINED (7 of 24 much worse in v0.4.108, one of them fails). When bool's fix is on main, run those 7 on a green with bin/knurl2.py (first number is the
+  RADIUS). Delete /root/qa-scratch/tmp-eye when the knurl and eye bolt rows close.
 - **A build of an old commit on the Mac** never goes into agents/qa-bisect's folder from another tree: old file times would leave stale code in the next candidate CLI. Own folder, target cloned
   with `cp -cRp`, both removed after (bin/impab.sh).
 - **Queue time and limits**: a time limit around a Mac or vibe2 slot run also counts the wait. uiscore.sh, abmac.sh, abymini.sh, featymini.sh and cand1222b.sh have longer ones now; maccand.sh's build is still 2 h.
