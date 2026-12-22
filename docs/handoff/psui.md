@@ -42,7 +42,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
   4. Line's H/V dash is #E2BC2C (sketch/52, uf4); a 3 point arc's stays #FECB33 (sketch-tools-1123). PER TOOL, both measured.
   5. No pointer dot before the first click with Line, Circle, Corner rect; arcs, conic, spline, text keep it (1123 shots).
      CenterRect / Point / Polygon / Ellipse unmeasured or from 1123's common rule: left as they were.
-- UPDATE 2026-12-22 00:12 UTC (psui-uf3 rebased, 7 commits, NOT landed yet):
+- UPDATE 2026-12-22 00:46 UTC (psui-uf3 QUEUED to land as 4039eab1, 7 commits; check `git log origin/main`):
   - Item 2's row failed because of the TEST: no GPU there, so a hover needs `place_pointer` + `ViewportEvent::Hover(None)`. Fixed,
     with Select's point as its control; sketchtools 10/10. e2513d339d's other groups were all green (scene 577 + 10, matrix
     274, feel 154, audit 138, rest 695).
@@ -51,9 +51,9 @@ docs/DECISIONS.md (read first; it wins over anything here).
      evidence for the drawing lists: they follow the shared row.
   8. A related row's 1 px #90CEF1 line, selected ones and the open sketch's own row too (485 of 485 live fills).
   9. ui-parity driver: "Edit" is "Edit…", not "Edit sketch appearance…" (uf4 s515 on was compared in the wrong dialog).
-- RUNNING: Mac, first the rebased stack without 6-9 (t-par.log), then everything that uses tree_row (/root/psui-scratch/t-list.sh ->
-  t-list.log, ends in ALL-DONE); vibe2 slot queue: rp10.sh (build + trim, extend3, uf4 with shots -> ~/tmp/psui/rp10, .wait).
-- LEFT BEFORE LANDING: t-list.log all green, then land.sh. THEN compare rp10's pixels with live's: 1-5 (extpx.py, uf4look.py with
+- TESTS all green on the Mac: scene 579 + 10, Part Studio UI 1348 + the list module re-run 32, assembly 295, drawing 234, app-core 130.
+- RUNNING: vibe2 slot queue, rp10.sh (build of the same tree + trim, extend3, uf4 with shots -> ~/tmp/psui/rp10, rp10.wait).
+- LEFT: compare rp10's pixels with live's: 1-5 (extpx.py, uf4look.py with
   rp9 -> rp10), 6-8 (uf4cmp.py <from> <to> <max>: toolbar and list boxes that change per step, live vs ours).
 - uf4 s1-s172 toolbar and dialog looks: DONE by uf4cmp.py; besides 6-8 only s34 (after the arc menu closes ours lights the
   button under the resting pointer, live didn't: maybe the recorder's pointer, not chased).
