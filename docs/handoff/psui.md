@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-22 09:36 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-22 10:39 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -37,7 +37,25 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (2026-12-22 09:36 UTC; wins over everything below)
+## NOW (2026-12-22 10:39 UTC; wins over everything below)
+- LANDED: hover commits 3c3f02fae6, ab30c88eaa; a4ed3bba30; third land d7aa2bd309 (09:56). psui's part of the 17:00 cut is done.
+- IN THE LAND QUEUE: 0c734b78 (Escape-keeps-lit test) and dda4eb0d (10:37, holds it too): Insert image's library search lists matches; Escape closes Insert view's chooser from its
+  search box; Sort's order in use highlighted; a right-clicked reference row stays filled; Measure's two-circle row. drawing-ui 243 and part-studio-ui 70 (measure, sketchtools, select_item) passed on the Mac.
+  After it lands: replay drw-chooser-sort, drw-sheet-ref-change-config (row fill against live's shots -2..-5) and asm-group-two-instances (a new Group's red name), then tell qa to rescore drw-chooser-sort
+  (its row DRW-CHOOSER-SORT-ESCAPE).
+- REPLAYS READ: five assembly takes all states as live; drw-sheet-ref-change-config 6/6 (ticket closed by qa); drw-chooser-sort 11/21 (fixed in dda4eb0d).
+- WAITING on spark (~/tmp/psui/tk-px.wait, shots tkpx/, app of 10:21 = d7aa2bd309 + the Escape test, behind skasm's pool; a local watcher runs): the third land's 7 drawing takes; the four "to verify" tickets
+  LOFT-GUIDES-FOCUS, VIEW-PERSPECTIVE-OFF-ORTHO, PART-MENU-COPY-ROW, ASM-WHERE-USED-SELECTION (tick each whose take matches); sketch-image-edit / -place, sketch-tool-insert-image.
+  camera-perspective-off is no scenario (camera-menu-perspective-view-off is). Don't rebuild psui-uf3's app on spark before it ends.
+- UNCOMMITTED in psui-uf3, not compiled: DRW-ORDINATE-MENU-ON-VIEW (live/drawing/extoveredge.json: a right press takes the dimension over a view edge within 7 px, its extension line counted from the
+  measured point over the gap). `menu_dimension` in scene/src/drawing_tools/pick.rs, used in drawing_tools.rs on_mouse_down (right press, Select, hover None or an Edge). Left: compile, a test
+  (corner 0 and 6 px: the ordinate's menu; 7 px above: the view's), full ops e2e, a matrix row, replay drw-ordinate-reset-menu. Hover and left click weren't measured: unchanged.
+- MATRIX (lead 10:18): `python3 /root/psui-scratch/rows.py` lists the open rows (never print the file). One ≠ left: S5 Normal view's band width, needs live. Asked in one batch, MATRIX-OPEN-ROWS (REQUESTS ~10:25, ->
+  live/psui/matrix-open-1222.json): S5 band, a face under a drawing tool with lines drawn, a left click on a reference row, the image library's list, a list drag held at the top, an arc's paste offset. Also
+  waiting: HOVER-AFTER-UNDO, EXTEND-PICKED-LINE-COLOUR (-> live/sketch/extpicked.json). The rows marked – are notes.
+- Mac tests: `/root/psui-scratch/mac2.sh <tag> <package:filter,filter>…` (log mac-<tag>.log); edits made before its sync ends may be missed.
+
+## Earlier today (09:36; what is above wins)
 - LANDED 099f1d0fea: a configured reference row's card, the tooltip panic (qa has the sha). 85500136fe scorer: qa re-scored, 396 of 427.
 - LANDED: the two hover commits 3c3f02fae6 (09:11, in qa's CI run 51019461367) and ab30c88eaa (09:35, with a4ed3bba30; not in that run, the second CI run takes them). Lead and qa have the shas.
 - THIRD LAND, queued 09:09 as 6e86a73e (not on main at 09:35), subject "psui: drawings: a click on a view under a closed sheet selects it…": the Sheets panel's arrow column and closed sheets (`closed_views`), Exclude from
