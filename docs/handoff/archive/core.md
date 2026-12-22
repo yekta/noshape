@@ -1,4 +1,161 @@
 # core: handoff history (archived 11-15 19:25 UTC)
+NOW (12-22 02:11 UTC): ORDER (lead 12-22 01:45): volume reading first (~2 h), then FIL38 S2, then the 0.22 mm3 in the loft's untouched faces, then the Fill tangent fit. (1) THE 0.28 IS SOLVED: our volume_properties was right, my "exact" tool was wrong: it left the loft walls' 12-24 um corner gaps open, our integrator closes them. With gaps closed ours is 6205.328 / 6205.802, equal to our reading. That also changes the T1 comment the lead asked for (0.34 less / 0.03 more came from the wrong tool): about the body's centre live reports 0.39 (not flipped) / 0.22 (flipped) mm3 MORE than its STEPs enclose; ours is 0.59 / 0.29 under those STEPs. The per-face 0.141 / 0.044 and 0.22 figures are from the old tool: redo them with gx before chasing the 0.22. Live's reported volumes on other free-form bodies are also 1e-5 to 1e-3 off its own STEPs' exact volumes.
+CLOSED 12-20: BSURF fix LANDED 0c8d00412b. #31 Extrude impellerraum face count = Parasolid artefact (DECISIONS e3050c7ef2): live splits the channel edges (within 0.3 um of R29.5) at 12 points of its own approximation; ours cross at ~60, only y=0 matches. cli-shell-gpf 88 -> 89 first at bool's 6e5f0c6785: noted to bool (live2 may count live's faces); core-bis + ymini dirs removed.
+FIL38 PARKED 03:30 on local branch core-fil38 in core-pbase (d12536e889 + 2ac6e928ef clippy fixes; patch /root/tmp/core/fil38-park.patch, timing probe /root/tmp/core/fil38-tmpt-probe.patch). NUMBERS (ymini tlock, 4 interleaved release pairs, main 0f8a1317ec): #38 main 798-800 ms ERROR vs branch 5857-5897 ms OK (live 319); impeller sum 6037-6047 vs 12374-12444 ms. Time: 10-tool all-at-once fuse 2.2 s (occt_tree, fails) + one at a time 2.8 s (per tool ms 11 11 23 234 847 997 299 321 13 17: the two edge 59/57 side lofts 0.85-1.0 s each); tools fused first then one fuse: 2.6 s, 0 solids (worse). Full Mac parity vs main: same score 163/189, 2565/2681; only the impeller changes: #38 ERROR->OK 111/292/182 120147.4 mm3 (live 76/224/149 119822.4), #43 error text, #46 OK->ERROR non-manifold, #47 OK->ERROR overlap. #42 Fillet Bohrungen Flansch is already wrong on main (adds ~1195 mm3, live +304; live: 7 TORUS hole rounds) -> likely the real cause downstream. Faces (q38 probe, CLI query_entities created_by): 48 of ours (24/side) vs live 18 round faces; per side round area 964 vs live 946 mm2; edge 67 tip round leaves 2 bspline faces at z -2.4/-2.96 (x 123.8-124.9, 137 mm2) above the plate bottom z -4 where live stays <= -4 (tool sticking out past the flange wall: extra volume); tool cap planes left as faces (x -37 17.2 mm2, x 122 1.93 mm2). To resume: avoid OCCT on the side lofts (speed), trim edge 67's fan at the flange wall, then #42.
+FIL38 ON THE #42 FIX (04:3x, core-fil38 rebased onto 7e3365501d, one impeller run ymini2): #38 unchanged (#42 is after it: 5863 ms, 111/292/182, 120147.4); #42 +302.3 mm3 (live +303.75); #43 ERROR Failed to fillet selections (2073 ms); #46 ERROR non-manifold (as before); #47 now a 5-face 6.4 mm3 fragment (worse). So #46/#47 come from #38's extra geometry, not #42. #42 FIX QUEUED 7e336550 (core-f5, branch core-f42): cliff_boss_blend (boss base, wall shorter than the round: torus over the wall's rim, trimmed by the plane's outline prism), #42 +303.73 vs live +303.75, full Mac parity: only impeller #42-#47 change, no Ok->Error.
+CLOSED: P0 CHAMFER3-SMOOTH-CHECK-SPEED (lead: correct behaviour change, TICKETS 96092a98aa; P2 CHAMFER-FAIL-RETRIES opened).
+SNC SPEED (tlock A/B ymini, 4 interleaved pairs, /root/tmp/core/ab1.out, script ab.sh): main 8c1402968b sum 5.33 s (regen 5.38-5.41), branch sum 6.04-6.15 s (regen 6.21-6.32), +13-15%, under the 20% rule. Ansaugflansch 293 -> 800 ms, Flansch 728 -> 995 ms (both fail on both sides; the rest is our Rust paths + 2 op_fillet calls in Ansaugflansch, extended supports then body).
+SNC CHECKS on 46a6857969: .ft.sh ymini2 green (sk 64+243, kernel 713, md 134, mc 159, model 839), clippy clean; g++-13 vibex9 OK; full Mac parity ymini2 vs 8c1402968b identical score 163/189, 2565/2681, only impeller features 31-47 differ (SNC faces); saved impeller copies = main (checked on b055478874). Scripts in core-snc: .pone2.sh (times) .pone6.sh (kernel profile) .pone8.sh (tlock) .pfull.sh .ft.sh .g13.sh.
+different Macs: compare times only within one host.
+NEXT (lead 12-17 04:4x, in order):
+ 1. TRUNKHANGER-15-TJUNCTION-CONIC (2-day time box from 12-17 04:4x, staged lands per DECISIONS 12-14). Live face
+    data requested (REQUESTS 12-17 04:35, live/core/trunk-15-1217/f15.json; not in at 06:57). Worktree core-knf.
+    STAGE 1 (commit 8c9f73defa on main d179e6d7da, checks running 06:57: vibe2 .thchk.sh -> /root/tmp/core/thchk.out;
+    full Mac release parity branch ymini2 -> th-pf-branch.out vs base core-pbase (d179e6d7da) ymini -> th-pf-base.out):
+    blend_section.rs ball_tools `curved_corner`: three convex edges at a vertex, faces not all planes / edges not all
+    lines. (i) normals independent: ball touching the 3 faces (new `ball_touching`, Newton on 3 Supports, also used by
+    three_face_ball), each edge's end = its section through the ball (corner_ends -> `ends` in build, so lofts end
+    there too; a curved edge may have the ball up to r/4 behind the vertex), tool = tetra cone centre->feet (x3r, or
+    1.5x past the vertex) minus the ball. (ii) the T (normals coplanar: edges a,b collinear sharing x; c leaves along b
+    sharing z; c's other face w tangent at q to a's other y): a's round rolls on between x and w in planes square to b
+    until the ball touches z (bisected), lofted (8 stations), fused with the cone at that ball; b and c start there.
+    Trunk-hanger: all 4 corners build (T balls 2.745 mm along, corner b ball 1.235 mm; tools ~3.0 mm3). Land if parity
+    shows 0 other differences + clippy + model-core lib + model all (ruling f1bedcbd58); sphere corner is NOT right for
+    conic sections (1.5 is CONIC rho 0.5): change to live's patch when f15.json is in.
+    STAGE 1 STATUS: QUEUED d9c17446 at 07:24 from core-knf (0 parity differences vs main, 163/189 2565/2681; clippy clean;
+    model-core lib 158/158, model all 830/830). If it fails in the queue, fix forward from core-knf first.
+    Stage 2: edge 89 ends at a junction with straight edge 36 at (-27.5,-3.75,9.58) (junction(): rolling_ball on the
+    straight edge's supports); its stations run to 1.073 of edge 89.
+    STAGE 2 (worktree core-th2 = stage 1 + WIP with TMPT probes; patch /root/tmp/core/th-wip-0820.patch; probe .th1m.sh
+    on ymini2, logs /root/tmp/core/th1N.out, full log ymini2 ~/noshape-host/tmp/core-th2-th/dbg.log). LIVE DATA IN:
+    /root/onshape-research/live/core/trunk-15-1217 (index.md, f15.json): 57 faces all SPLINE 2x3 rational, NO corner
+    patch anywhere (rounds trimmed against each other) -> stage 1's cone-less-ball corner tools must go eventually;
+    T: groove round ends on a cross-section at y=10.25 exactly, branch round SaCOG runs on to y~12.3-12.7; kinks
+    (-27.5,+-3.75,9.584): stepped ends (0.1-0.2 mm edges); 9 three-edged fade faces (apexes listed in f15.json `fades`).
+    WIP pieces: (a) `fades(end)` (convex free end with tangent faces vanishes); (b) `kink_at`: two convex chain edges at
+    a vertex with no shared face, not tangent (edges 89/36, 78/34): no junction ball; both run on (stride r/4) until
+    the section is past the other edge's square end plane (`done`); (c) after the station loop: drop interior stations
+    whose centre/contact is past a junction section's plane (fixed the inside-out loft of edges 12/114; first version
+    testing all wire corners dropped 6 stations on some edges and broke R3.5 edges 4/67: narrowed, result pending th16).
+    PROBE ON VIBE2: core-th2 .th1v.sh (doc from /home/ngyekta/parity/models, dir vibe2 ~/tmp/core/th2v, dbg.log
+    there), logs /root/tmp/core/th17-th28.out.
+    FIXED 12-17 09:2x: (1) fade-apex lofts: new `loft_to_points` (loft without the end vertex + [vertex, next] piece,
+    fused) as the fallback when the loft fails (also the run-on `all` loft); the apex pieces build (valid, ~0 mm3).
+    (2) edge 23 + twin: the junction section's side on an Extruded support was a Line (straight-shortcut) among the
+    stations' cubic splines -> ThruSections failed; ball_section_deep's `side` now builds Extruded sides as the
+    interpolated spline even when straight (check parity: changes every swept-support side that was a line).
+SMOOTH DONE: 8aadd4bc LANDED 22:24 as 9c52b92be6 (retry out). qa on it vs v0.4.102: OKERR clean (dock, AppleWatchDock SAME;
+ cli-delete-gpf only Fillet 3's message), speed under the bar, A/B 187 CONFIRM docs ok. Held T1 + P1 FILLET-SMOOTH-MIX-RETRY open.
+MOVEFILL LANDED 9ac8d3f982 (a1d37f88). Cleanup: core-cf untracked .*.sh; Mac ~/noshape-host/core-imp.
+qa FYI 12-18 (not a hold): tickets/cli-shell-gpf Part 2: v0.4.102 88 faces/235 edges/143 vertices 53629.13 mm3, since
+ 800b8f77 89/238/145 53629.43 (17 features same status); suspect a fillet commit since v0.4.102 (5f6ad0e52e corner
+ balls?): diff faces, find the commit, check which matches live (ask qa for live's count). After #38/trunk-hanger.
+FIL38 (12-18 02:15; P1, NEXT after live2's capture): c2-impeller-loft #38 Fillet Ansaugflansch zum Gehaeuse (r 3,
+ tangentPropagation, allowEdgeOverflow false; live 119822.4 mm3, 76 faces) fails. CAUSE (OCCT probe on vibe2
+ ~/tmp/core/chfi: chfi.cpp, ball.cpp, dih.cpp, syn.cpp, build with g++-15 against /opt/occt static libs in a
+ --start-group; part imp37b.brep): the tube/underside edge (line, V 22.6 deg) tangent-chains onto the spline edge of
+ F17, the Loft Gehaeuse's 63 mm2 BSpline transition (19x4 poles: top arc of the R32.5 circle at x 0 -> line x 10 on
+ Top); V opens 22.6 -> 55 deg along it. OCCT: StripeStatus 2 (WalkingFailure), the cylinder segment computes, the
+ spline segment fails; r 1 fails, r 0.3 passes. At x=0 the 3 mm ball's tube-side contact (z -9.28, y +-21.1) sits on
+ the F17/F16 seam and lands on F16 (loft side BSpline 111x4, 12293 mm2), not adjacent to the edge. An analytic
+ look-alike (tilted plane instead of the loft) passes in OCCT.
+ SYNTHETIC (core-probe features_c::probe_loft_fillet, script .loft.sh, NOSHAPE_RB_HOST=ymini): circle R32.5 centre
+ (0,-34) on Right split at (+-21.19,-9.355) -> U on Top (line x 10 y+-30, lines to 82.4, arc centre (96.75,0) through
+ (130,0)), Loft start NORMAL_TO_PROFILE 1; plate x -44..140 y+-40 z -4..0 Add; rod circle extruded 40 mm to -x Add.
+ Ours: 441256.42 mm3, 13 faces (tube 7141.684 = impeller's), fillet y +-12.5 alone/both: "Unfilleted edge overlapped
+ by fillet." live2 has the same spec (02:13): volume/faces after the rod, 6a one edge, 6b both, fillet faces.
+ LIVE (live2, /root/onshape-research/live/core/impeller-fillet-1218, index.md): synthetic step 5 = 13 faces,
+ 441301.157 mm3 (ours 441256.42, -45; transitions 66.563 vs ours 65.98). Tube edges alone (6a/6b): live FAILS
+ "Adjoining edge not filleted." (ours "Unfilleted edge overlapped by fillet." -> side T1 with the #38 fix, lead OK).
+ 6c all 7 concave z=-4 edges (2 tube lines, 2 transition splines, 2 loft sides, loft tip): live FILLET_FAILED too.
+ So the synthetic does NOT reproduce live's #38 success. KEY DIFFERENCE: live's #37 tube is NOT a cylinder: Move face 2
+ extends each loft face back as its own EXTRUDED piece (3x2107.329, 2x409.863 = 7141.7), seams at y +-21.19 (z -9.35)
+ in line with the transition/loft seam; live's #38 round (cylinder 286.28 x -40..0.01, y -23.05..-20.05) leaves an
+ EXTRUDED 4.501 sliver to that seam and hands over via SPLINE 9.439 + OTHER 9.310 + tiny splines 0.12/0.10 to an OTHER
+ 540.834 round along the loft (x 0.14..125.55). Ours merges into ONE cylinder (F20 7141.684; ours #37 52 faces vs
+ live 63), and live fails on one cylinder too. Probe now: tube made by Move face TRANSLATE 40 mm -X of the loft's x=0
+ cap (core-probe probe_loft_fillet, run -> /root/tmp/core/loft6.out). NEXT: if ours makes a cylinder there, ask
+ live2 (via lead if live2 > 200k) for 6d = that Move face variant + fillet all 7 (faces, status); the fix is likely
+ Move face keeping live's per-face EXTRUDED pieces (then our fillet on them), not the fillet builder alone.
+ trunk-hanger stage 2 PARKED 16:40: th-wip-1640.patch adds (on top of the 14:18 state) loft_to_points dropping balls
+  bunched < 0.5x median gap (fixed all fade-to-point self-intersections), the same drop next to junction sections,
+  deep 0.05r for any Extruded support. Offline per-tool probes: tf9.out; last run th34.out (not yet read).
+    STATE 12-17 14:18: details in git history of this file (4a8250f844) + patches th-wip-1400/1640.patch; open: final
+    Cut by 58 tools fails (BOPAlgo_AlertBuilderFailed), tf6.out per-tool plain->scaled trace unread; remove all TMPT after.
+ 2. BSURF: CLOSED 12-20 (see top).
+ Settled 12-17: pipe Boundary Top/Bottom INFO = live (no fix); singularities Boundary 398 ms < live 1370 (P1, item 2).
+Cleanup when F29 work ends: core-hd2 (lead: remove after this handoff lands), core-f15 (uncommitted CORNER3 debug, never land) (untracked .pb.sh .pbp.sh .dmp.sh), ymini ~/noshape-host/tmp/core-cf,
+ ymini2 ~/noshape-host/{tmp,agents}/core-{cf,pbase}, vibex9 ~/agents/core-cf; core-cf untracked .*.sh.
+PARKED: core-se ba397f6128 WIP split-edge sense (ruling aebefa2d6a; TICKETS SURFACE-SENSE-PARASOLID P3).
+OLDER QUEUE:
+1. F29 TOPOLOGY (c2-impeller-loft "Fillet Stevenrohr zum Halter", RULING 9eb5e47488: core owns its whole time; lands only
+   if no slower than the old path; gap to live's 57.5 ms is a P0 after the topology). Live: /root/tmp/core/live29.txt
+   (39 faces). OLD path (main): 45 faces, valid; per side vs live: face 30 7.9709 (live 7.9946, to x 5.026), long 8.5762
+   x to 6.724 (live 8.9186 to 7), short 2.3133 (live 2.7077), extras: plane 0.2027 (t's wedge cut 0.1r short of the
+   three-face ball's section), plane 0.3864 (u's LEAN cut), free-end sliver 0.0208 (x 0.085..0.446; live long from 0.704).
+   Earlier variants (branch core-f29-s2-wip): exact wedge TMPE=0 53 faces + 2.8 s fuse; u uncut / joined / full wedge
+   worse or fail. Live topology: crease JhJ from Ih (7, .634, -44.544) on the x=7 face to JhE (5.026, 1.141, -42.655)
+   on face 30's extension; u round edges JhV (y=0 seam), JhZ (x=7), JhJ, Jhd, Jhh; t round JhR, JhN, JhJ, KhZB+KhVB.
+   CREASE-SURFACE SPLIT tried 12-15 (worktree core-s2, branch core-f29-s2 WIP 12ee9fa24d on stage 1; probe .k29.sh on
+   vibex9, env TMPK [+TMPO=<r>]): rounds_crease now also returns both ball centres per point; crease_face lofts rulings
+   from each crease point away from the two centres' midpoint (radical plane); t (exact wedge) and u split by it with
+   keep_by_face. RESULT: all fail "Failed to fillet selections." (body fuse not valid: "section blend: boolean valid
+   false"). u without its plane cut keeps a 1.53 mm3 run-on (base 0.86); with the plane kept (TMPO 0/0.3/1 r) the
+   far-point side test keeps the wrong u piece at O=0 (0.176 vs 0.407); 16-17 s per run (base 5.9 s, vibex9 debug log).
+   10:2x TMPG (largest piece; WIP 2nd commit on core-f29-s2): u keeps 0.407 at O=0 / 0.805 at O=0.3; t+u alone fuse
+   valid (1 solid, 14 faces) at O=0.3, fails at O=0; the body fuse still fails both; 26-28 s per run on vibex9.
+   NEXT (if pursued): pick pieces by a point inside the round's own section, not a far edge point; find why the fuse is invalid
+   (coincident crease faces of t and u: try one k::split of both tools by the face, then fuse the kept pieces before
+   the body); if Booleans keep failing, build the corner's faces directly (sew) instead. T1 on faces/areas.
+   A SCORE cause covering >= 3 docs goes ahead of the corners.
+0. (lead 12-15) If qa files a P0 naming 7202353f27 (Shell's spline quarter circles built on exact ones; cli-fillet-segv
+   Fillet 4 1750 -> 3350 ms in v0.4.99/100): first, fix for the 17:00 cut with an alternating A/B on a release build.
+DONE 12-14: TICKETS 988bed7bca (FILL-PLATE-EDGE-KINDS, FILL-SHAPE-AREA; recount 5 < 10, Fill (a) shelved). EDGE
+NAMING closed for core: live2 probes show ours names as live; enclosure s133 / ue470 s151 are end-on edge picks in ortho
+views (psui). trunk-hanger "0.75" message is downstream of "1.5" (P2). Impeller Stevenrohr is item 3.
+SCORE note: lofts-projected after Fill 5 differs at Loft 2/3 ("Surface 4/5" 1/4/4 vs live 1/3/3) and Boundary surface
+1 (569.81 vs 590.55, edges 4 other vs 2 line 2 other): separate causes.
+TODO: TICKETS note WORKSHOP-PIPE-BSURF-RELAXED (lean landed; rest PARKED: shared edge 18 deg off, Bottom u1 29 deg).
+Cleanup later: vibex9 ~/tmp/core cli-*/pm-*, ~/agents/core-pipe/target; Mac ~/noshape-host/tmp/core-pm37{,m}, core-c3.
+
+## FIL38 S2: what live builds at the tube / transition / loft-side corner (12-22 01:3x UTC)
+mm, +y side; -y is the mirror image. Read from live38.json's vertices and edge midpoints against OUR #37 body
+(run/s37.brep = STEP of rolled-back #37, probes run/{area,seams,ball}.cpp, built locally against /root/occt).
+
+### The volume gap (ours 120224.9, live 119822.4) is geometry, not the integrator
+Read back from STEP, the -y side round (run/b38.txt face 11) has no edge for v 0.139..0.265 of its wall side (~16 mm), edge
+tolerances to 0.12 mm; "Loft Gehaeuse" reads 11695.2 there (11756.1 in session, live 11663.7). Cause: the Boolean fuse of
+side lofts that are TANGENT to the loft wall. face_moments needs no fix.
+
+### Faces round the corner (#37, run/seams output)
+f14 plane z -4 | f20 tube cylinder | f18 transition | f12 loft wall. e90 tube line y 12.5; e91 f14/f18
+(0,12.5)->(6.684,26.231); e77 f14/f12 (= chain edge 57); e97 f20/f18 at x 0, tangent;
+e76 f12/f18 crease (0,21.186,-9.355)->(6.684,26.231,-4), normals 0 deg apart at the tube end, 11/30/54/79 deg along it.
+
+### Live's four faces per side
+Ball centres at z -7, r 3, so a centre's plane contact is straight above it at z -4.
+1. Tube CYLINDER, to the ball c01 = (-0.3581, 23.0489): there the ball on the tube also touches f18, a hair from e76
+   (f18 3.0000 at (1.415,21.574,-8.919), u 1.0004). At x 0 (S1's junction ball) it is 0.22 mm INSIDE f18: S1's error.
+2. SPLINE 9.439: the ball at c01 turning from its tube contact to its f18 contact (1.4534,21.6073,-8.9082): about a sphere.
+3. OTHER 9.310: ball on the plane and f18 (extended past e76), c01 -> c12 = (0.1375, 23.8223).
+4. OTHER 540.48: ball on the plane and f12. Contact reaches e76 at (3.7671,23.2934,-7.1185) (= S1's ball
+   (1.7114,25.4752,-7), right), but the round goes ON over f12 extended to c12, trimmed by f18:
+   (3.7671,23.2934,-7.1185) -> (2.5902,22.0992,-7.3342).
+3 and 4 meet in a mitre (0.1375,23.8223,-4) -> (2.5902,22.0992,-7.3342), mid (1.979,22.5371,-4.9968): planar to ~0.01 mm,
+in the vertical plane through c12. c12 is 3.07 from e76: the ball does NOT pivot on the crease (S1's crease_sections).
+
+### Plan (not coded)
+- crates/kernel/cpp/blend_direct.cpp already takes concave ("added") tools; sections() only calls it for cuts. Use it for this
+  chain in place of the fuse (also the 6 s: the side lofts' fuse is ~1 s each). Tool sides must lie on the part's faces:
+  deep = 0 along f12, sections past the contact only where f18 trims the round.
+- Tools: tube prism to c01; section at c01 revolved to f18's contact; ball on f18-extended c01->c12; ball on f12, then on
+  f12-extended back to c12. Neighbours share ONE planar end section (the builder drops coincident planar caps as
+  "internal"). At c12 that section lies in the bisector plane, an ellipse arc (r / cos(half the turn), r).
+- Round 4 as one surface: loft once, cut the on-f12 and trimmed-by-f18 tools from it, unify after.
+- Loop: NOSHAPE_DUMP_OPS + kernel tests/crash_inputs.rs replay blend_direct without a regeneration.
+- Checks: per side 286.28 / 9.439 / 9.310 / 540.48 and the vertices above. Then S3: 540.48 also rounds half the tip
+  (to x 125.55, y 0.39), and the slivers at (-39.8, +-34, -8).
+
 NOW (12-22 01:42 UTC): ORDER (lead 12-22 01:24): (1) USER-FLOW-3 Fillet 1 volume: MEASURED, no code change; numbers, tools and open points in /root/core-scratch/asymvol/NOTES.md. In short: 0.22 mm3 of the gap is in faces the fillet doesn't touch (before Fillet 1 ours 6218.996, live 6219.227); the fillet's own walls + rounds are 0.141 (not flipped) / 0.044 (flipped) under live's STEP; our volume_properties reads 0.28 under a Green's flux of the same body. The earlier claim that live's STEP encloses 0.3-0.5 mm3 less than it reports is WRONG for the flipped one (0.03 more); the T1 an_asymmetric_fillet_round_a_split_lofts_rim_mitres_its_corners_as_live's comment still says it: correct it and tighten its 1.2 mm3 band. OPEN: which untouched faces hold the 0.22, and why volume_properties is 0.28 off. (2) FIL38 S2: still NO S2 CODE; plan in 'FIL38 S2' below. Worktree core-fil38, origin parked/core-fil38 168099f3df (rebased on cab7c57202). FIRST STEP: an ignored model-core lib test in blend_section.rs that reads run/s37.brep (scaled to m), calls rolling_ball_tools on the #38 chain (edges there 57 59 62 63 64 65 71 and the flange ones 1 3 66 70 of the regenerated body: check the ids on the STEP body) and prints the direct build's result: no impeller regeneration. The patch from tube contact to f18 contact at c01: sections in planes turned about the vertical through c01, each a circle touching the plane at c01's foot and the wall (radius just over 3 between the ends; a plain revolve leaves the wall between its two contacts). blend_direct needs every tool face on a part face (same_surface, or within 1e-4 of the size) or a planar cap shared with its neighbour, and one rim edge a tool. (3) then the Fill tangent fit (live/core/fill-g0-rule-1221, /root/core-scratch/fill/NOTES-1221.md). Before landing S2: remove TMPDBG and TMPDBG_BREP from blend_section.rs and the untracked .b38.sh .ck.sh .m38.sh .q38t.sh; full parity ymini2, crate tests, clippy, g++-13 if C++, release timing under tlock. NOT RUN on parked/core-fil38 since the rebase: anything.
 NOW (12-22 01:21 UTC): ORDER (lead 12-22 00:51): (1) USER-FLOW-3 Fillet 1 DONE, landed 444e0309eb: not flipped 21 faces / 6205.33 mm3, flipped 21 faces / 6205.80, live 21 / 6206.31 (checked on the branch before landing, not rerun on main). (2) FIL38 S2 IN PROGRESS: live's corner worked out, direct-build plan in 'FIL38 S2' below, NO S2 CODE YET. (3) then the Fill tangent fit (live/core/fill-g0-rule-1221, /root/core-scratch/fill/NOTES-1221.md). BRANCH: worktree core-fil38, origin parked/core-fil38 15a02dd837 = S1 + WIP, rebased on main dd1226d615; parked/core-fil38b deleted (replaced). Not run since the rebase: full parity, tests, clippy; the impeller alone gives #38 97/258/162, 120224.9 mm3 (live 76/224/149, 119822.4). Before landing remove from blend_section.rs the TMPDBG tool dump and the TMPDBG_BREP dump (it wrote another feature's body: named by edge count), and the untracked .b38.sh .ck.sh .m38.sh .q38t.sh (copies in /root/core-scratch/fil38). SPEED: #38 about 6 s against live's 319 ms (lead: time it in release on ymini2 under ~/noshape-host/tlock.py; not timed this session). NOT FIXED: a slot's four upright edges (z 16) and a revolved cylinder's two rims run against live's (T1 edges_run_as_lives_do allows these 6 of 124): an unflipped asymmetric fillet there puts its first radius on the wrong face. CLEANUP: core-uf3fil and its host copies are gone (ymini, ymini2, vibe2); my only worktree is core-fil38, on ymini2 agents/core-fil38 and tmp/core-fil38. ymini2's slot had a 5-10 min queue and the first build after a rebase takes about 8 min.
 DONE 12-19: FILLET5 fix landed cb49ef73a5 (Fillet 5 2393 -> 633 ms); qa closed P0 FILLET5 at 209a2beb22, cli-suppress-segv recorded as a parity slowdown (ruling 5110cf25b7); P2 FILLET-FAIL-BOUND-SPEED (29ece80fc1) stays open.
