@@ -1,15 +1,18 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-22 01:16 UTC. Read docs/DECISIONS.md
+Updated 2026-12-22 01:18 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 2026-12-22 01:16 UTC (newest)
+### STATE 2026-12-22 01:18 UTC (newest)
 - LANDED: s203, Extend selection + s162, HOOKPICK, LEVELPAR, s178 (tip d18b93d4fe). HOOKPICK is final (lead).
 - QUEUED 01:13 as 2359238a (worktree skasm-mac, branch agent/skasm-fitlabels; the lead reports it): fit frames dimension labels (hooksnap
   s131), no join to a Point the drag carries (s588), HOOKPICK on a face seen from behind as a test (live 8 of 8).
-- NEXT TO LAND: branch agent/skasm-wake on top of it, 2 commits: waking for PARALLEL, and Mirror stays the tool shown with a construction
+- NEXT TO LAND: branch agent/skasm-wake on top of it, 3 commits. The third (a model corner beats a sketch line's end or middle for a
+  dragged end, scene set_drag_external; live 12 of 12 drops, the corner on the Origin not, 6 of 6) was made after the halves below started:
+  its own tests are in ~/tmp/skasm/corner.log (ymini2, `model_corner model_edge between_a_model`), waiting for the Mac's slot; land it
+  only when those pass, and rerun scene. The other two: waking for PARALLEL, and Mirror stays the tool shown with a construction
   mirror line (uf4 s418). Scene and sketch pass. UI tests run in two halves: ~/tmp/skasm/wakeui-a.log (ymini, hover_matrix +
   dialogs) and wakeui-b.log (ymini2, the rest). Both green: land.sh from skasm-mac.
   Waking rule: a jump off a line doesn't wake it (hm1218-wake s154, s182, s346); a short line wakes once a walk along it leaves its
@@ -18,6 +21,13 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 - vibe2, one slot: rp176 (ticket 01:07: hooksnap t1 + t2, uf4 t1, then the rest of rp175's takes; ~/tmp/skasm/rp176.log) runs worktree
   skasm-uf3's build: main + the three queued fixes + psui-uf3 4039eab1. A rebuild with the waking commit is waiting (~/tmp/skasm/build177.log);
   when it is done rp177 is started (10 waking takes, marker RP177, results in ~/tmp/skasm/rp176/). Lead: the T2 waits behind it.
+- Older takes not in the repo (~/tmp/skasm/snapk/tests/ui-parity -> snapchunks-stage; run trials.py / stepdiffs2.py from ~/tmp/skasm/snapk): k3d
+  s120 is the corner fix above; s104 varies in live (fast drag: k3 joins nothing, k3d the arc's start): not fitted. k1 s556 (ours a TANGENT more, to
+  an arc 7.8 mm away): the arc stays woken from an earlier contest at its end; not "off the arc's span" (live ev1214-session-sketch-heavy s46 takes
+  TANGENT 89 deg off it). Replay k1 on a new build before fitting: the last result is from 12-19.
+- ~/tmp/skasm/trials.py <take> <a> <b> [ours.json]: steps with pixels, live hover and constraint differences; tanspan.py: lines tangent to arcs.
+- lead 01:13: rp176 keeps its ticket and runs before the T2; its 01:07 build already holds s131 + s588, so it also checks s460 and s569. s327 stays open
+  until s120/s126; PTCIRCLE-ZOOM is now first in live2's queue.
 - OFFLOOP has NO RULE (live/sketch/offloop.json): the first pick's original moves unless pinned; the other sides differ by which side is
   picked first and in or out (b: o o o c, left1: o c c c, right1: all o). live2 has top1, pb, pr, pt, pl running; I asked OFFLOOP-2
   (REQUESTS.md). Don't code one before those. h and h2 are unusable (the 3 was not taken). uf4 s192-s514 wait for it.
@@ -35,8 +45,8 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   splhandle s136, s182, s208, s234, s260; sktools2-spline s162), ours clears it. Other drags unknown: don't generalise yet.
 - LISTED, not fitted: splhandle s125, s171, s197, s223, s249 (live bends the spline on a handle drag with a selection, ours moves
   it whole; 5 seeds, no rule); extend2 s130 (varies between live's takes).
-- CLEANUP when done: vibe2 ~/agents/skasm-uf3/target, ~/agents/skasm-mac (2.4 GB, look first), ~/tmp/skasm/rp171-rp175;
-  ymini ~/noshape-host/agents/skasm-mac. vibex9 is gone for good.
+- CLEANUP when done: vibe2 ~/agents/skasm-uf3/target and ~/tmp/skasm/rp175-rp177; the skasm-mac copies there and on the Macs are in use (land.sh precheck, tests):
+  remove them only when the worktree goes (deleting vibe2's cost a 12 min cold clippy). vibex9 is gone for good.
 - /featurescript is blocked for our account until about 12-22 21:10 UTC: don't call it.
 - rp171 done: extend s151 and extend2 s144 = the fix above; splhandle s103: our end handle snaps plumb (VERTICAL) about
   6 px off, live doesn't. Live's one snapped seed was ~1.9 px off. Asked: SPLHANDLE-PLUMB. Don't fit before it.
