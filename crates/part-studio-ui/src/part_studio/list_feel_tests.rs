@@ -477,7 +477,7 @@ fn rows() -> Vec<Row> {
             expect((f32::from(b.size.height), f32::from(b.right() - row.right())), (24., 0.), "(height, right edge - the list's)")
         } },
         Row { id: "features / rows 26 px apart, filled 24 px high", live: "selected, related and hovered rows 24 px high, 26 px apart (live2 hm1221-userflow4 s16, and every list fill in the feel and asm shots)", gap: false, check: |l, cx| {
-            let (a, b) = (l.bounds(cx, "feature:Extrude 1").ok_or("no Extrude 1")?, l.bounds(cx, "feature:Extrude 2").ok_or("no Extrude 2")?);
+            let (a, b) = (l.bounds(cx, "feature:Extrude 1").ok_or("no Extrude 1")?, l.bounds(cx, "feature:Sketch 2").ok_or("no Sketch 2")?);
             expect((f32::from(b.top() - a.top()), f32::from(a.size.height)), (26., 24.), "(pitch, band)")
         } },
         Row { id: "parts / rows 26 px apart, the clicked row keeps its tooltip", live: "Part 1 and Part 2 26 px apart (24 px band); a click on Part 1 leaves its 'Part 1' tooltip shown (qa wf23b 17 s11)", gap: false, check: |l, cx| {
