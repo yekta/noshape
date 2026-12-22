@@ -1125,6 +1125,34 @@ fn a_25_by_10_knurl_at_30_tpi() {
     knurl_as_recorded("cdf1714d75779e72", 1e-7);
 }
 
+/// Ten crossing grooves of the Ø25 × 25 CP20 and four of the Ø25 × 10 CP30 knurl, both once left to OCCT (minutes for our
+/// seconds; the second's four grooves not cut at all): the first's three sections through one point are split there on
+/// all three faces, the second's cylinder 3.3 um inside the grooves' ridges is not on them.
+#[test]
+fn a_few_grooves_of_the_25_mm_knurls_are_cut_by_noshapes_boolean() {
+    let _ = k::set_working_scale(1000.0);
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/booleans");
+    let near = |t: &k::Shape| {
+        let m = t.centroid().unwrap();
+        m.y.atan2(m.x).to_degrees().abs() < 5.0
+    };
+    for (name, few, volume, faces) in [("ae71f76b6e894374", None, 1.22343182255743e-5, 47), ("cdf1714d75779e72", Some(near), 4.906694845404778e-6, 34)] {
+        let c = k::bool_corpus::load(&dir, name).expect("the recorded case");
+        let tools: Vec<k::Shape> = match few {
+            Some(near) => c.tools.iter().filter(|t| near(t)).cloned().collect(),
+            None => [&c.tools[..2], &c.tools[c.tools.len() / 2 + 16..][..8]].concat(),
+        };
+        k::set_rust_boolean_only(true);
+        let r = k::boolean(c.op, &c.objects, &tools, &c.opts);
+        let why = k::last_rust_decline();
+        k::set_rust_boolean_only(false);
+        let r = r.unwrap_or_else(|e| panic!("{name}: noshape's Boolean declined: {why} ({e})"));
+        let v = r.shape.volume().unwrap();
+        assert!(r.shape.is_valid() && (v - volume).abs() <= 1e-7 * volume, "{name}: valid {}, volume {v:.15e}", r.shape.is_valid());
+        assert_eq!(r.shape.count(k::ShapeType::Face), faces, "{name}");
+    }
+}
+
 /// The Ø25 × 71 CP12 45° / 30° knurl (recorded, 74 grooves): two mirrored grooves' flanks meet in a 32 um curve at the
 /// cylinder's end (from their bottom edges' crossing to their ridges') beside the long one OCCT's section gives; it
 /// is asked again from between their edges' crossings no curve ends at.
@@ -4293,4 +4321,19 @@ fn a_rim_chamfers_tool_along_a_bore_cuts_as_occt() {
     let (a, b) = (joined(&r), joined(&occt));
     assert_eq!(a, b);
     assert_eq!(b.2, b.0 - 2, "{b:?}");
+}
+
+/// c2-parting-line-draft-parting-line's Split 3: a part split by a sheet along its parting edge, an edge fitted onto the
+/// sheet 0.1 to 3.4 µm off it. Their section lies along that edge, not beside it: each half has live's 13 faces, 34 edges
+/// and 24 vertices (36 and 26 where it is split at the places it comes nearest).
+#[test]
+fn a_part_split_along_its_parting_edge_keeps_that_edge_whole() {
+    let _ = k::set_working_scale(1000.0);
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/split/parting-line-draft-split-3.brep");
+    let inputs = k::read_brep(std::path::Path::new(path)).unwrap();
+    let sheet = inputs.sub_shapes(k::ShapeType::Face).pop().expect("the sheet");
+    let halves = k::split(&inputs.solids(), &[sheet], &k::BooleanOptions::default()).unwrap().shape;
+    assert!(halves.is_valid());
+    let counts: Vec<_> = halves.solids().iter().map(|s| [k::ShapeType::Face, k::ShapeType::Edge, k::ShapeType::Vertex].map(|t| s.count(t))).collect();
+    assert_eq!(counts, [[13, 34, 24]; 2]);
 }

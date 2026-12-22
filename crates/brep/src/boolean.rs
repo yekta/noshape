@@ -2092,6 +2092,23 @@ impl Ctx<'_> {
             let off = |q: DVec3| (self.faces[g].to3(self.faces[g].to2(q)) - q).length();
             [-0.1, -0.03, -0.01, 0.0, 0.01, 0.03, 0.1].iter().map(|du| u + du).filter(|w| (0.0..=1.0).contains(w)).all(|w| off(self.seg_at(&sx, w)) <= reach)
         };
+        // (The face's edge nearest the curve from `x` to `y` off the other face's surface by about the same all along: past
+        // their tolerances, never by less than half its most. One fitted to that surface comes back to it.)
+        let beside = |x: f64, y: f64| {
+            let Some(g) = other else { return false };
+            let (mut least, mut most) = (f64::INFINITY, 0.0f64);
+            for k in 1..8 {
+                let p = path.at(x + (y - x) * k as f64 / 8.0);
+                let Some((e, u, _)) = self.faces[f].edges.iter().map(|&(e, _)| (e, self.seg_param(&self.edge_seg(e), p))).map(|(e, (u, d))| (e, u, d)).min_by(|x, y| x.2.total_cmp(&y.2)) else { return false };
+                let q = self.seg_at(&self.edge_seg(e), u);
+                let off = (self.faces[g].to3(self.faces[g].to2(q)) - q).length();
+                if off <= self.edges[e].t + self.faces[g].t {
+                    return false;
+                }
+                (least, most) = (least.min(off), most.max(off));
+            }
+            least > 0.5 * most
+        };
         for k in 0..cuts.len() - 1 {
             let (a, b) = (cuts[k], cuts[k + 1]);
             if apart(a.0, b.0) <= vtol {
@@ -2132,11 +2149,14 @@ impl Ctx<'_> {
             };
             // (A section within its own tolerance of the boundary all along, past the band of its accuracy: on the
             // boundary, as OCCT's common block of the two (two mirrored lofts' section along their shared end circle,
-            // 0.2-2.3 um off it, its tolerance 5.1 um).)
+            // 0.2-2.3 um off it, its tolerance 5.1 um; c2-parting-line-draft's Split 3, an edge fitted onto the sheet
+            // 0.1-3.4 um off it). Not where that edge keeps its distance from the other face: the section is off it
+            // (the Ø25 x 10 CP30 knurl's cylinder, 3.0 um inside its grooves' ridges all along).)
             let along = matches!(path, Path::Nurbs { .. })
                 && dist > GREY * tol
                 && dist <= vtol
-                && (0..=32).all(|k| distance_with(c2.at((a.0 + (b.0 - a.0) * k as f64 / 32.0 - t0) / (t1 - t0)), &bound, spans) <= vtol);
+                && (0..=32).all(|k| distance_with(c2.at((a.0 + (b.0 - a.0) * k as f64 / 32.0 - t0) / (t1 - t0)), &bound, spans) <= vtol)
+                && !beside(a.0, b.0);
             if let (Path::Nurbs { .. }, true) = (path, dist > GREY * tol && !along) {
                 // (The distance's local minima along it, each narrowed down.)
                 let margin = 3.0 * GREY * tol;
@@ -6665,6 +6685,10 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
     // section's: a crossing given the section's 5 um, and a section's end taken for crossings within it, split
     // curves within 5 um of them that the faces on either side didn't split alike (the knurl sweep: Ø63 and Ø100 at
     // 20 and 30 TPI non-manifold).)
+    let mut of_pair: HashMap<(usize, usize), Vec<usize>> = HashMap::default();
+    for (k, &(_, a, b)) in cx.sections.iter().enumerate() {
+        of_pair.entry((a.min(b), a.max(b))).or_default().push(k);
+    }
     for (f, crossings) in all_crossings.into_iter().enumerate() {
         let segs = cx.face_segs[f].clone();
         let crossings = crossings?;
@@ -6696,13 +6720,26 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
                 continue;
             }
             // (Within a B-spline section's own tolerance of its end: that end, OCCT's pave of the curve (a section
-            // ending on an edge 3 um past another's crossing, c2-knifehandle's split).)
+            // ending on an edge 3 um past another's crossing, c2-knifehandle's split). Not where the two sections'
+            // other faces cross too: that section is split at the crossing as well, on faces where neither ends (the
+            // Ø25 x 25 CP20 knurl: "an edge without its curve on a free-form face", OCCT's 348 s for our 20).)
+            let other = |a: usize| cx.sections.get(cx.seg_section[f][a]).map(|&(_, a, b)| if a == f { b } else { a });
+            let third = || {
+                let (Some(a), Some(b)) = (other(i), other(j)) else { return false };
+                of_pair.get(&(a.min(b), a.max(b))).is_some_and(|ks| {
+                    ks.iter().any(|&k| {
+                        let s = &cx.sections[k].0;
+                        let ts = if let Geo::Nurbs { id, .. } = s.g { cx.ncurves[id as usize].tol } else { 0.0 };
+                        cx.seg_param(s, p).1 <= ts.max(tol)
+                    })
+                })
+            };
             let end = [i, j].into_iter().find_map(|a| {
                 let Geo::Nurbs { id, .. } = segs[a].g else { return None };
                 let ta = cx.ncurves[id as usize].tol;
                 segs[a].v.iter().copied().find(|&w| (cx.p(w) - p).length() <= ta)
             });
-            if let Some(w) = end {
+            if let Some(w) = end.filter(|_| !third()) {
                 cx.pool.merge_with(w, p, 0.0);
                 continue;
             }
