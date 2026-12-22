@@ -24,6 +24,10 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 
 - [ ] P2 **DRW-HOLE-TABLE-ORIGIN-SELECTS (psui)**, [ ] P2 **DRW-ISOMETRIC-STARTS-PROJECTED (psui)**, [ ] P2 **DRW-SECTION-EXCLUDE-PICK (psui)**, [ ] P3 **DRW-FIT-TEXT-READOUT (psui)**,
   [ ] P3 **DRW-EXPORT-OPEN-LIST-CLICK (psui)**: as in the table. Each closes when its takes match.
+  psui 12-22 08:26: (1) DRW-VPROPS-CLEARS-SELECTION as written is wrong: in 21 of live's 31 recorded openings of View properties the view stays selected (12-03 and 12-07 too); in these ten the
+  right-click was at (940, 638), so the menu's row lay over empty sheet. Likely the click also reaches the sheet; asked of live2 (DRW-MENU-ROW-OVER-SHEET), not coded. (2) DRW-HOLE-TABLE-ORIGIN-SELECTS: live's December
+  takes (dr454-hole-table s10, -types s6) read the picked origin as an EDGE, as ours does; only the November ones don't. The recorder, or the place clicked: asked (HOLE-TABLE-ORIGIN-LIT).
+  (3) Text above / below with line breaks and DRW-ISOMETRIC-STARTS-PROJECTED are fixed, landing. (4) MAX / MIN waits for a shot of where live draws the word (DRW-PALETTE-TEXT).
 
 ## qa 12-22 07:45: feature timing against v0.4.89 for the three documents that had never been measured; owner bool
 

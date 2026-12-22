@@ -37,15 +37,22 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (2026-12-22 08:01 UTC; wins over everything below)
+## NOW (2026-12-22 08:26 UTC; wins over everything below)
 - LANDED 099f1d0fea: a configured reference row's card, the tooltip panic (qa has the sha). 85500136fe scorer: qa re-scored, 396 of 427.
-- LANDING from psui-uf3, wanted in the 17:00 cut (lead): Extend's first click no longer lights the region behind the line (uf4 s137); a fillet's or chamfer's
-  Enter leaves nothing lit until the pointer moves (s211-s221; the chamfer by analogy, no shot). GPU tests `extends_picked_line_doesnt_light_the_region_behind_it`,
-  `a_fillets_enter_lights_nothing_until_the_pointer_moves` (both fail on the old code on spark). When on main: the sha to qa AND the lead. A failed land comes first.
-- NEXT (lead 07:59), HOVER-STALE-AFTER-EDIT: the lit item stays stale when a click or Enter changes the sketch under a still pointer. Check Trim, Split, Offset, Mirror,
-  the patterns, Escape out of a tool, undo in the hover matrix and live's shots; where live lights nothing, fix it at the shared place (`hold_sketch_hover` in
-  part_studio/sketch.rs; callers now: ToolDown's `mirrors || committed || extends`, a drop, Esc mid-shape, `hold_hover_after_corner`), not tool by tool. Ask live2 for
-  the ones without a shot, a chamfer's Enter included.
+- QUEUED 08:14, f1694c4a (17:00 cut), subject "nothing lights under the still pointer after a fillet's or chamfer's Enter, nor the region behind the line Extend just picked".
+- NEXT LAND, same worktree psui-uf3, two commits: 61d1f83478 (17:00 cut) every sketch tool's click that edits holds the hover (`edits` in sketch.rs ToolDown; Select and Dimension
+  don't); e016818766 the palette's Text above / below take several lines, an isometric view ends Insert view. land-edit-hold.sh queues them once both suites are green (Mac:
+  ps-mac-eh-new.log, its only expected failure the Slot case of `a_tools_click_that_edits_lights_nothing_until_the_pointer_moves`, corrected since; spark: drw-suite.wait).
+  When each is on main: the sha to qa AND the lead. Run one land at a time from psui-uf3.
+- HOVER-STALE-AFTER-EDIT (lead 07:59): the clicks are answered by live2's hm1219-sktools takes (js `pre` = live's preselection; /root/psui-scratch/pre_after.py tabulates it). Undo, redo,
+  Delete, a chamfer's Enter and Escape out of a tool have no evidence: asked, HOVER-AFTER-UNDO. Ours in those cases is unchanged.
+- qa's 30 drawing takes (TICKETS "qa 12-22 08:0x"), what I found:
+  - DRW-VPROPS-CLEARS-SELECTION: NOT "opening clears it". 21 of live's 31 openings keep the view; the ten that don't had the menu's row over empty sheet (1065, 298). Don't clear on opening;
+    asked, DRW-MENU-ROW-OVER-SHEET.
+  - DRW-HOLE-TABLE-ORIGIN-SELECTS: live's December takes read the same EDGE as ours; the five that differ are from 11-06 to 11-14. Asked, HOLE-TABLE-ORIGIN-LIT; if the recorder, a `since` mark.
+  - DRW-DIMENSION-PALETTE: text above / below done; "MAX" / "MIN" waits for a shot of where live draws it (DRW-PALETTE-TEXT). DRW-ISOMETRIC-STARTS-PROJECTED done.
+  - DRW-SECTION-EXCLUDE-PICK: the click is on the pin's rim over the hole's, seen from above; live takes the pin (Part 2), ours the block (`edge_body_at`, drawing_section.rs). Not started.
+  - Then the P3s: the fit text readout, the `managed_workflows` seed in two scenarios, DRW-EXPORT-OPEN-LIST-CLICK.
 - WAITING in spark's slot (free about 08:22): five assembly takes (~/tmp/psui/asm-px.wait, shots asmpx/; app psui-spark) for interaction-feel.md "Assembly list rows";
   drw-sheet-ref-change-config and drw-chooser-sort (~/tmp/psui/card-px.wait, cardpx/) for "Drawing Sheets panel rows", the card against live's
   drw-sheet-ref-change-config-2.png, and DRW-CHOOSER-READ-AS-PANEL. Don't rebuild psui-uf3's app on spark before card-px ends.
@@ -53,7 +60,8 @@ docs/DECISIONS.md (read first; it wins over anything here).
   skasm's next build; s515 on doesn't count. dr-b and manip-mf-look show Part Studio rows only.
 - OPEN: P2 DRW-ORDINATE-MENU-ON-VIEW, ours: waits for live/drawing/extoveredge.json (asked), then the annotation's priority in crates/drawing build.rs `hit_reach`.
   drw-chooser-config-caret needs a studio both sides have ("audit 1990" is only in live2's document).
-- Asked of live2: DRW-REFCARD, DRW-EXT-OVER-EDGE, `drwlooks` (arrow column hovered; a view under a closed sheet clicked), `grprow`, `extband`, then LINEREACH-DRAW.
+- Asked of live2 earlier: DRW-REFCARD, DRW-EXT-OVER-EDGE, `drwlooks`, `grprow`, `extband`, then LINEREACH-DRAW.
+- qa wants the score of drw-sheet-ref-change-config from card-px (its app has the fix) and of drw-chooser-sort.
 - Runners: /root/psui-scratch/ps-run.sh <tag> <filters> (spark, detached), ps-macrun.sh <tag> <filters> (Mac), both part-studio-ui with a GPU required; card-run.sh drawing-ui.
 - Closed, don't reopen: tooltip expansion timing (~90 hovers; USER-FLOW-3 s109, uf4 s223/s240); uf4 s48; "Add comment" left out on purpose. USER-FLOW-3 474/481:
   s444-449 are bool's Shell.
