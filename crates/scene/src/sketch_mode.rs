@@ -5710,7 +5710,7 @@ impl SketchEditor {
     }
 
     /// A sketch point in screen pixels (itself without a screen map).
-    fn plane_to_screen(&self, p: DVec2) -> DVec2 {
+    pub fn plane_to_screen(&self, p: DVec2) -> DVec2 {
         let Some((o, ex, ey)) = self.screen_map else { return p };
         let m = glam::DMat2::from_cols(ex, ey);
         if m.determinant().abs() < 1e-30 {

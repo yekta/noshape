@@ -143,6 +143,56 @@ fn sketch_hover_reach_and_priority_as_live(cx: &mut TestAppContext) {
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
+/// Live2 hm1222-drawreach (Normal view, the line in the middle of its pixel): with a drawing tool on a line lights over 15
+/// pointer pixels, 6 above to 8 below a level one and 8 left to 6 right of a plumb one, with no tool over 12, the same
+/// from inside a rectangle and outside. Line, Center point circle and Corner rectangle are alike.
+#[gpui::test]
+fn a_drawing_tool_reaches_farther_across_a_line_than_no_tool(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view) = sketch_with(cx, "sketch-draw-reach", Tool::CornerRect);
+    keys(cx, window, &["n"]);
+    let still = |cx: &gpui_kit::App| !view.read(cx).ui_busy() && view.read(cx).viewport.read(cx).animation().is_none();
+    wait_until(cx, window, still);
+    click(cx, window, &view, (400., 250.));
+    click(cx, window, &view, (560., 390.));
+    let feature = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().feature);
+    let pointer = Pointer::new(cx, window, &view);
+    let mut wrong = Vec::new();
+    // The pointer's pixel minus the line's: the first and the last that light.
+    for (tool, level, plumb) in [(Tool::Select, (-5, 6), (-6, 5)), (Tool::Line, (-6, 8), (-8, 6)), (Tool::Circle, (-6, 8), (-8, 6)), (Tool::CornerRect, (-6, 8), (-8, 6))] {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(tool, w, cx))).unwrap();
+        wait_until(cx, window, still);
+        let count = lines_on_screen(cx, &view).len();
+        assert_eq!(count, 4, "the rectangle's sides");
+        for n in 0..count {
+            // The line's middle at the middle of its pixel.
+            let (_, a, b) = lines_on_screen(cx, &view)[n];
+            let off = (a + b) * 0.5;
+            pointer.vp.update(cx, |vp, cx| {
+                let height = vp.size().y;
+                vp.camera.pan(off.floor() + 0.5 - off, height);
+                cx.notify();
+            });
+            draw(cx, window);
+            let (id, a, b) = lines_on_screen(cx, &view)[n];
+            let mid = (a + b) * 0.5;
+            let is_level = (a.y - b.y).abs() < 0.01;
+            let ((first, last), across) = if is_level { (level, DVec2::Y) } else { (plumb, DVec2::X) };
+            // Off the midpoint, which has a snap of its own.
+            let at = (mid + (b - a).normalize() * 30.0).floor();
+            for (d, want) in [(first - 1, false), (first, true), (last, true), (last + 1, false)] {
+                pointer.move_to(cx, &view, at + across * d as f64);
+                let got = hovered(cx, &view);
+                if matches!(&got, Some(Reference::SketchEntity { sketch, entity }) if *sketch == feature && *entity == id) != want {
+                    wrong.push(format!("{tool:?}, line {id} (level {is_level}) at {d:+} px: lit {got:?}"));
+                }
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
 /// Live2 hm1220-skfillet-reach: Sketch fillet lights what Select does. Beside an open L's corner, 15 px along either
 /// line, the line lights 4 px out and nothing 7 px out (live: lit to 4.6, unlit from 5.6; a click there fillets nothing).
 #[gpui::test]
