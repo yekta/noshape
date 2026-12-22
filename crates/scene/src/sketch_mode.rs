@@ -3463,13 +3463,16 @@ impl SketchEditor {
         self.drag_snap.filter(|(_, _, d)| !matches!(d, Drop::Level(_))).map(|(t, _, _)| t)
     }
 
-    /// A model edge `snap` for the dragged point, when no sketch target is in reach and the edge is within a line's
-    /// reach on screen (live2 "feel (sketch)" (2): a dragged end lands on a line from 7 px); `None` clears it.
+    /// A model edge or corner `snap` for the dragged point, within a line's reach on screen (live2 "feel (sketch)" (2): a
+    /// dragged end lands on a line from 7 px); an edge only when no sketch target is in reach; `None` clears it.
     pub fn set_drag_external(&mut self, snap: Option<ExternalSnap>) {
         let reach = |q: DVec2| self.cursor.is_some_and(|c| self.screen_metric().map_or((q - c).length(), |m| m.len(q - c)) <= self.world_per_px * INFERENCE_PX);
         // (A curve beats an alignment: the edge wins over a level / plumb snap.)
         let aligned = |snap: &Option<(EntityId, DVec2, Drop)>| snap.is_none_or(|(_, _, d)| matches!(d, Drop::Level(_)));
-        self.drag_external = snap.filter(|s| aligned(&self.drag_snap) && !self.shift_held && self.drag_with.is_none() && matches!(s, ExternalSnap::Edge { position, .. } | ExternalSnap::Vertex { position, .. } if reach(*position)));
+        // (A corner beats a sketch line's end or middle, nearer or not: live2 hm1218-snapprio-k3, -k3d, -k6, 12 of 12 drops;
+        // the one on the Origin doesn't, 6 of 6.)
+        let corner = |s: &ExternalSnap| matches!(s, ExternalSnap::Vertex { position, .. } if position.length() > 1e-9);
+        self.drag_external = snap.filter(|s| (aligned(&self.drag_snap) || corner(s)) && !self.shift_held && self.drag_with.is_none() && matches!(s, ExternalSnap::Edge { position, .. } | ExternalSnap::Vertex { position, .. } if reach(*position)));
         if self.drag_external.is_some() {
             self.drag_snap = None;
         }

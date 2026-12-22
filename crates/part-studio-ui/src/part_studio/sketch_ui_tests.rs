@@ -13230,6 +13230,42 @@ fn a_line_end_dragged_near_a_model_corner_lands_on_it(cx: &mut TestAppContext) {
     assert!(held, "held at the corner by the model's point");
 }
 
+/// Live2 hm1218-snapprio-k3 s497, s505, -k3d s119, s127: let go between a block's corner and a sketch line's end or
+/// middle nearer to it, the dragged end lands on the corner.
+#[gpui::test]
+fn a_line_end_dragged_between_a_model_corner_and_a_sketch_point_lands_on_the_corner(cx: &mut TestAppContext) {
+    let (window, view, _edge, _pick, a, b) = sketch_on_top_face(cx, "drag-between-corner-and-point", Tool::Select);
+    let along = (b - a).normalize();
+    let inward = {
+        let n = along.perp();
+        if (block_centre(cx, &view) - a).dot(n) > 0.0 { n } else { -n }
+    };
+    let wpp = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().world_per_px);
+    // (px from the corner, along the edge and into the face.)
+    let at = |x: f64, y: f64| a + along * x * wpp + inward * y * wpp;
+    let from = at(110.0, 90.0);
+    for middle in [false, true] {
+        let rival = at(5.0, 6.5);
+        let far = at(5.0 + 40.0, 6.5 - if middle { 0.0 } else { -28.0 });
+        let (line, rival_line) = cx.update(|cx| {
+            view.update(cx, |v, cx| {
+                v.with_sketch(cx, |_, d| (d.sketch.add_line(at(160.0, 90.0), from), d.sketch.add_line(if middle { rival * 2.0 - far } else { rival }, far))).unwrap()
+            })
+        });
+        draw(cx, window);
+        let (s, to) = (on_screen(cx, &view, from), on_screen(cx, &view, at(2.5, 3.5)));
+        drag(cx, window, &view, (s.x, s.y), (to.x, to.y), 8);
+        let off = cx.update(|cx| {
+            let d = view.read(cx).sketch_data(cx).unwrap();
+            let (_, end) = d.sketch.endpoints(line).unwrap();
+            d.sketch.point(end).unwrap().distance(a) / wpp
+        });
+        assert!(off < 1e-2, "middle {middle}: {off} px off the corner");
+        cx.update(|cx| view.update(cx, |v, cx| v.with_sketch(cx, |_, d| [line, rival_line].map(|l| d.sketch.remove_entity(l)))));
+        draw(cx, window);
+    }
+}
+
 /// The same with the line along the edge, level (live's HORIZONTAL line (10,15)-(30,15), its end dragged to 1.1 off
 /// the corner: the end on the corner, HORIZONTAL kept), in a sketch slow to solve: the drag's steps solve off the UI
 /// thread (the replay's took the edge beside the corner, 39.167, the corner measured from the lagging cursor).
