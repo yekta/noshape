@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-22 15:16)
+# QA handoff (agent qa; current state only, updated 2026-12-22 17:15)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -11,7 +11,7 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 Waiter: `bash /root/qa-scratch/bin/wait4.sh` (run_in_background, timeout 7200000; `bash bin/fired.sh <task output>` says what fired and tails the logs; re-arm after each fire; TaskStop
 before re-arming after a unit-list edit). Every result and PENDING line: /root/qa-scratch/scores-1212.txt. agent_status right before every message_agent; >200k -> PENDING line / lead relay.
 - **v0.4.108 is done**: smoke GO on all 3 systems (update from 0.4.107), baseline clean (0 Ok -> Error in 194 documents).
-- **v0.4.109 is cut** (tag 15:15, 45d5a88d12, from 72bd9719ef; my GO 15:12). Release run **51092948317** (branch CI 51092915380), macOS bundle up to 2.5 h, so about 17:45. Unit **qa-rel0109** (bin/rel0109.sh,
+- **v0.4.109 is cut** (tag 15:15, 45d5a88d12, from 72bd9719ef; my GO 15:12). Release run **51092948317** (branch CI 51092915380), macOS bundle up to 2.5 h, so 18:00 to 18:45 (the last two took 2 h 45 and 3 h 30). Unit **qa-rel0109** (bin/rel0109.sh,
   compat/rel-0.4.109-install.log) has found the run: 3-OS install and update smoke from v0.4.108 when it's done, then the baseline after 17:05 (195 documents). **Tell the lead GO / NO-GO** at "RELSMOKE-3OS". Known issues: WAKE-JUMP, the knurls.
   A CI run by hand: `gh workflow run ci.yml --ref main -f commit=<full sha>`, never --ref last-green.
   - vibe2: my assembly runner (rest-runs.sh, pid 1196398) is paused (SIGSTOP) so the checks get the slot; unit **qa-restcont1222** resumes it after CAND1222D-DONE or at 17:00: check that it did.
@@ -30,7 +30,7 @@ before re-arming after a unit-list edit). Every result and PENDING line: /root/q
     before: it would also hide a slowdown in today's candidates) and name it in the verdict.
   - bool's knurl fix is on main (1061e08ee5; bool: all seven in 2.3-10 s on spark). Unit qa-knurls1222b (bin/knurls1222b.sh) times all 24 against v0.4.71 in turns on the local host with the
     release CLI that qa-impfix1222 builds after 17:05 (it now takes a green with core's and bool's fixes if there is one by 17:45): suites/knurls-new-1222.txt, alert "qa cut knurls".
-  - USER-FLOW-5 (942084d6, hm1222-userflow5--t1/t2) is taken along by name once it's on main.
+  - USER-FLOW-5: not measured yet (my runner didn't copy its start, fixed). Unit qa-uis-uf5a1222 replays both takes on green 02cc9b976f, which has psui's fixes (its log's result line still names 93e254d995).
   - USER-FLOW-4: 534/534 on both takes on green 8482f3e686 (SCORE updated). Unit qa-uflow-watch (bin/uflow-watch.sh, log compat/uflow-watch.log), rules of 12-22 15:3x (lead): USER-FLOW-1 and
     -4 on each green whose code or takes changed; every flow but 3 for each new candidate; USER-FLOW-3 only while vibe2 is quiet, once per candidate, until psui raises the time limit
     (UI-SCRIPT-WATCHDOG-LONG-TAKES: psui's 0a30895930, 3 s a step; on the first green with it drop `quiet` and flow 3's own rule from uflow-watch.sh). Alerts "qa uflow REGRESSION" / "NOT MEASURED" (a take that hits the limit is not measured, never a miss). Keep it one loop: two delete each other's takes on vibe2.
@@ -38,8 +38,8 @@ before re-arming after a unit-list edit). Every result and PENDING line: /root/q
     qa-snaprel-04109 (bin/snaprel.sh <version>, log compat/snap-<version>.log). The lead wants it with v0.4.109's GO. Expected from skasm: s529 (live varies), s629, s649 differ, no others.
 - **psui's fixes rescored** on green 3fa713d494 (13:08, suites/drwsort1222): drw-chooser-sort 21/21 (DRW-CHOOSER-SORT-ESCAPE closed), drw-sheet-ref-change-config 6/6; -config-caret 7/23 is the test.
   To rescore: drw-ordinate-reset-menu (7/12) and drw-revision-table-hide-callouts-ok on a green with c7dcf45f96 and 6558af553c (bin/uis-q.sh <tag> '<takes>' <n>).
-- **Drawing takes**: 407 of 427, 4315 of 4402 states (suites/parity-1222/drw/all.score): the index's number. The 20 left are in TICKETS "qa 12-22 08:0x": 18 wait for live2 (REQUESTS "qa 2026-12-22 14:45", by name),
-  1 is the test, 1 waits for live2's retake (dimension-text-above-below s9; PSUI-BATCH-1450 item 2).
+- **Drawing takes**: 407 of 417, 4279 of 4312 states (suites/parity-1222/drw/all.score, less the ten drw-vprops-*-ok, whose recordings are wrong: live/drawing/misplaced-sheet-1222.json). The 10 left (TICKETS "qa 12-22 08:0x"):
+  3 ours (tolerance-max, -min, text-above-below), 6 wait for live2's retakes (24 queued with the repaired recorder; replay them when they land), 1 is the test. The 7 misplaced-sheet takes that were never scored: unit qa-uis-drwk1222.
 - **Done**: impeller (SPEED-IMPELLER, core), v0.4.108 vs v0.4.89 (FILLET2-SEGV-SHELL2-FAILS-SLOWER P2, bool takes it after the knurls and fuse cases; no further bisecting).
 - **Parity run** (DECISIONS 0a87f948de; pinned green 44fd6cfae1; suites/parity-1222): models 164/189 documents, 2566/2681 features; the Mac's v0.4.107 timing is in SCORE. Unit
   **qa-parity1222** (bin/parity1222c.sh, run.log): assemblies (27, one slot ticket each) and exchange on vibe2, then the export score, ends PARITY1222-DONE.
