@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-22 14:48)
+# QA handoff (agent qa; current state only, updated 2026-12-22 15:14)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,19 +7,14 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-22 14:48 UTC)
+## RESUME HERE (12-22 15:14 UTC)
 Waiter: `bash /root/qa-scratch/bin/wait4.sh` (run_in_background, timeout 7200000; `bash bin/fired.sh <task output>` says what fired and tails the logs; re-arm after each fire; TaskStop
 before re-arming after a unit-list edit). Every result and PENDING line: /root/qa-scratch/scores-1212.txt. agent_status right before every message_agent; >200k -> PENDING line / lead relay.
 - **v0.4.108 is done**: smoke GO on all 3 systems (update from 0.4.107), baseline clean (0 Ok -> Error in 194 documents).
-- **17:00 cut (lead 09:4x, 10:2x). Order: candidate 3 if its checks finish by 16:45, then 2, then 1. Alerts "qa cut candidate [2|3]" and "qa cut CI3" in /tmp/lead/qa-alerts:**
-  1. **81582776dd**: **GO** (10:15; lead told), pinned in compat/cut-pin. 0 Ok -> Error (194 documents), NETSTORE 7/7, MACDIFF 0 (190), Mac A/B 0 holds.
-  2. **d7aa2bd309**: **GO** (14:43; lead told), pinned as the fallback. Adds over 1: eye bolts, hover after Fillet / Chamfer / Extend and sketch tool clicks, skasm's eight, drawing fixes.
-  3. **72bd9719ef** (CI **51041396526**, 11:05, Linux and macOS green, Windows green 12:37; no knurl fix; 0 Ok -> Error in 194 documents, NETSTORE 7/7, Mac A/B 5 of 5 ok; only MACDIFF's Mac half is left, first in ymini's queue): unit **qa-cand1222d** (compat/cand1222d.log) does the whole check when it's
-     green, final verdict by **16:45**, pins only on GO; tell the lead at once. A Mac / Linux difference d7aa2bd309 doesn't have: cut the fallback, no rerun. ymini not free by 15:20: tell the lead. Known issue for the notes: a line after a very fast pointer jump can take PARALLEL (WAKE-JUMP, skasm). Unit qa-ci3 cancels the 12:17 scheduled run. Expected shape changes: 3/4 button heads, 7/16 nylon insert nuts, metric screws' end
-     chamfer, eye bolts. Ok -> Error is never accepted. A run by hand: `gh workflow run ci.yml --ref main -f commit=<full sha>`, never --ref last-green.
+- **17:00 cut: final verdict GO on 72bd9719ef** (15:12; lead told with the plain contents list, compat/contents-1222.md), pinned; fallback d7aa2bd309 (GO 14:43), then 81582776dd. Known issues: WAKE-JUMP, the knurls (as in v0.4.108).
+  Unit **qa-rel0109** (bin/rel0109.sh, compat/rel-0.4.109-install.log) waits for the v0.4.109 tag: 3-OS install and update smoke, then the release's baseline after 17:05 (195 documents). Tell the lead GO / NO-GO.
+  A CI run by hand: `gh workflow run ci.yml --ref main -f commit=<full sha>`, never --ref last-green.
   - vibe2: my assembly runner (rest-runs.sh, pid 1196398) is paused (SIGSTOP) so the checks get the slot; unit **qa-restcont1222** resumes it after CAND1222D-DONE or at 17:00: check that it did.
-  - The verdict must **list exactly what is in the candidate** (the lead writes the release notes from it): in plain words: draft in
-    /root/qa-scratch/compat/contents-1222.md, check it against `git log v0.4.108..<sha>`.
   - The compat loop is paused (compat/stop-loop holds its release, 0.4.89: cut-auto.sh reads the baseline there); unit qa-loopback1222 starts it again after CAND1222D-DONE or at 17:00.
 - **For the 05:00 cut of 12-23 (lead 12:0x):**
   - **HOLD (lead 13:1x): any build with ba70dc6466 (core's impeller fix, on main since 12:46) without core's follow-up.** On the impeller saved by plain main (24bb14c0dc) feature "Fillet
