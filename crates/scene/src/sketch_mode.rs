@@ -3185,17 +3185,34 @@ impl SketchEditor {
             return Some(inf);
         }
         let from = (self.tool == Tool::Line).then(|| self.clicks.last().map(|c| c.pos)).flatten();
-        Some(Self::link_mids(sk, inf, &links, from))
+        // (The midpoints the Line's start is level or plumb with, as its end is.)
+        let start = self.clicks.last().and_then(|c| c.inference.as_ref()).filter(|_| self.tool == Tool::Line);
+        let shared: Vec<EntityId> = links
+            .iter()
+            .filter(|(k, _, line, _)| {
+                start.is_some_and(|s| {
+                    self.start_mid_links.iter().filter(|l| l.2 == *line).any(|l| {
+                        let both = |f: fn(EntityId) -> AutoConstraint| s.constraints.contains(&f(l.0)) && inf.constraints.contains(&f(*k));
+                        both(AutoConstraint::HorizontalWith) || both(AutoConstraint::VerticalWith)
+                    })
+                })
+            })
+            .map(|l| l.0)
+            .collect();
+        Some(Self::link_mids(sk, inf, &links, from, &shared))
     }
 
-    /// [`Self::link_woken_mids`] with the links found; `from`: the start of the Line being ended.
-    fn link_mids(sk: &mut Sketch, mut inf: Inference, links: &[MidLink], from: Option<DVec2>) -> Inference {
+    /// [`Self::link_woken_mids`] with the links found; `from`: the start of the Line being ended, `shared` the midpoints
+    /// its start is aligned with the same way.
+    fn link_mids(sk: &mut Sketch, mut inf: Inference, links: &[MidLink], from: Option<DVec2>, shared: &[EntityId]) -> Inference {
         for &(k, at, line, quadrant) in links {
             if !inf.constraints.iter().any(|c| matches!(c, AutoConstraint::HorizontalWith(p) | AutoConstraint::VerticalWith(p) if *p == k)) {
                 continue;
             }
-            // (A Line drawn from that midpoint is aligned with it by itself: VERTICAL, no point, live sketch-line-on-line-mid-i.)
-            if from.is_some_and(|f| f.distance(at) < 1e-9) {
+            // (A Line drawn from that midpoint is aligned with it by itself: VERTICAL, no point, live sketch-line-on-line-mid-i;
+            // so is one whose start took the same level from it: the start's point there is the only one, live2 hm1218-wake
+            // s202.)
+            if from.is_some_and(|f| f.distance(at) < 1e-9) || shared.contains(&k) {
                 let own = |c: AutoConstraint| match c {
                     AutoConstraint::HorizontalWith(p) if p == k => AutoConstraint::HorizontalLine,
                     AutoConstraint::VerticalWith(p) if p == k => AutoConstraint::VerticalLine,
@@ -3632,13 +3649,17 @@ impl SketchEditor {
             };
             // A line wakes from inside it: not at or past an end (live2 b598df894e, ev1214: an end rested on, then a move
             // 3 mm straight off along it, gives no PARALLEL, 34 or 40 px long), nor at a short line's midpoint, which
-            // wakes the midpoint instead (733b98ab19, 7048979df9, ev1214).
+            // wakes the midpoint instead (733b98ab19, 7048979df9, ev1214), until a walk along it leaves that
+            // (hm1219-unwake-plain s46, -shift; not from 8 px beside it, 0bcd9163c0).
+            let now_at = p;
             let ends_or_middle = |h: EntityId, p: DVec2| match data.sketch.curve(h) {
                 Some(Curve2::Line { a, b }) => {
                     let m = metric.unwrap_or(noshape_sketch::ScreenMetric(glam::DMat2::IDENTITY));
                     let (q, box_px) = (m.closest_on_segment(a, b, p), self.world_per_px * INFERENCE_PX);
                     let at_end = m.len(q - a).min(m.len(q - b)) < box_px;
-                    at_end || (m.len(b - a) < self.world_per_px * noshape_sketch::inference::SHORT_LINE_PX && m.box_len((a + b) * 0.5 - p) <= box_px)
+                    let in_middle = |p: DVec2| m.box_len((a + b) * 0.5 - p) <= box_px;
+                    let beside = |l: DVec2| in_middle(l) && m.len(m.closest_on_segment(a, b, l) - l) > box_px;
+                    at_end || (m.len(b - a) < self.world_per_px * noshape_sketch::inference::SHORT_LINE_PX && (in_middle(now_at) || last.is_some_and(beside)))
                 }
                 _ => false,
             };
@@ -3649,7 +3670,7 @@ impl SketchEditor {
             // (The app's Escape leaves no hover, so the last pointer place counts too: 0bcd9163c0 replayed.)
             let left_end = |h: EntityId| {
                 let m = metric.unwrap_or(noshape_sketch::ScreenMetric(glam::DMat2::IDENTITY));
-                let on = |pt: EntityId| self.snapped_point == Some(pt) || last.zip(data.sketch.point(pt)).is_some_and(|(l, q)| m.len(q - l) < self.world_per_px * INFERENCE_PX);
+                let on = |pt: EntityId| last.zip(data.sketch.point(pt)).is_some_and(|(l, q)| m.len(q - l) < self.world_per_px * INFERENCE_PX);
                 // (Not from a click placed there: a line drawn from a line's end is square to it, the snaps matrix's
                 // line/from-a-line/perpendicular.)
                 // (Nor from a jump: the matrix's pointer goes from the setup line's end straight to its middle.)
@@ -3658,14 +3679,15 @@ impl SketchEditor {
             };
             // A line wakes only by a move along it from over it (live2 hm1218-wake3: a walk off it 21 deg from its
             // direction or along it then a jump wakes it; an arrival and a rest, small moves toward it, a walk across or
-            // off it square never do).
+            // off it square never do; nor does a jump away, hm1218-wake s154, s182, s346).
             let along = |h: EntityId| {
                 let Some(Curve2::Line { a, b }) = data.sketch.curve(h) else { return true };
                 let (Some(l), Some(u)) = (last, (b - a).try_normalize()) else { return false };
                 let m = metric.unwrap_or(noshape_sketch::ScreenMetric(glam::DMat2::IDENTITY));
                 let (d, du) = (m.0 * (p - l), m.0 * u);
-                let over = m.len(m.closest_on_segment(a, b, l) - l) <= reach;
-                over && d.length() > 0.0 && d.dot(du).abs() >= d.perp_dot(du).abs()
+                let over = |q: DVec2, px: f64| m.len(m.closest_on_segment(a, b, q) - q) <= px;
+                let walked = m.len(p - l) <= self.world_per_px * 2.0 * INFERENCE_PX;
+                over(l, reach) && (walked || over(p, reach)) && d.length() > 0.0 && d.dot(du).abs() >= d.perp_dot(du).abs()
             };
             if let Some(h) = picked.filter(|(h, at)| !is_point(&data.sketch, *h) && rim_ok(*h) && !ends_or_middle(*h, *at) && !left_end(*h) && along(*h)).map(|(h, _)| h) {
                 self.wake_curve(h);
@@ -6007,7 +6029,7 @@ impl SketchEditor {
                     Some(e) => (e, Vec::new()),
                     None => {
                         let links = std::mem::take(&mut self.start_mid_links);
-                        let inference = prev.inference.map(|i| Self::link_mids(sk, i, &links, None));
+                        let inference = prev.inference.map(|i| Self::link_mids(sk, i, &links, None, &[]));
                         Self::point_for(sk, &Click { pos: prev.pos, inference })
                     }
                 };
@@ -6228,7 +6250,7 @@ impl SketchEditor {
                 }
                 let c = self.clicks.remove(0);
                 let links = std::mem::take(&mut self.start_mid_links);
-                let c = Click { pos: c.pos, inference: c.inference.map(|i| Self::link_mids(sk, i, &links, None)) };
+                let c = Click { pos: c.pos, inference: c.inference.map(|i| Self::link_mids(sk, i, &links, None, &[])) };
                 // The rim on a line at the foot of the centre's perpendicular (6 px): the circle tangent to the line
                 // (live sketch-circle-rim-on-line: TANGENT, not COINCIDENT with the origin lying there too).
                 let on_mid = click.inference.as_ref().is_some_and(|i| matches!(i.constraints.first(), Some(AutoConstraint::MidpointOf(_))));
@@ -16574,6 +16596,62 @@ mod tests {
         }
     }
 
+    /// Live2 hm1218-wake s154, s182, s346 (0.1778 mm/px, a 55 px line): one jump onto a line by its middle, a rest there
+    /// and a jump away give no PARALLEL. s202: a line whose start is level with that middle gets one MIDPOINT, not another
+    /// for its end.
+    #[test]
+    fn a_line_jumped_onto_and_away_from_doesnt_wake_as_live2_hm1218_wake() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let wpp = 0.177765e-3;
+        for (a, b) in [(mm(16.1766, -1.8665), mm(26.3093, -10.0437)), (mm(0.0889, -14.1323), mm(5.9551, -14.1323))] {
+            let (mut ed, mut d) = editor(Tool::Line);
+            ed.world_per_px = wpp;
+            ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+            let line = d.sketch.add_line(mm(20.1017, -11.9784), mm(28.0872, -17.7611));
+            for p in [mm(-20.0, -14.0), mm(24.0, -15.0) + v(2.0, -2.0) * wpp, a] {
+                ed.pointer_move(&mut d, p, false, false);
+                ed.hover = d.sketch.pick(p, wpp * 4.0);
+            }
+            click(&mut ed, &mut d, a);
+            ed.pointer_move(&mut d, b, false, false);
+            click(&mut ed, &mut d, b);
+            let kinds: Vec<ConstraintKind> = d.sketch.constraints().map(|c| c.kind.clone()).collect();
+            assert!(!kinds.iter().any(|k| matches!(k, ConstraintKind::Parallel { .. })), "{kinds:?}");
+            let mids = kinds.iter().filter(|k| matches!(k, ConstraintKind::Midpoint { curve, .. } if *curve == line)).count();
+            assert_eq!(mids, usize::from(a.y < -0.01), "{kinds:?}");
+        }
+    }
+
+    /// Live2 hm1219-unwake-plain s46, -shift s46 (0.2754 mm/px): the end of a 36 px line rested on, then a walk in 8.6 px
+    /// steps 21 deg off its direction, by its middle: the next line takes PARALLEL to it.
+    #[test]
+    fn a_line_walked_off_from_its_end_by_its_middle_wakes_as_live2_hm1219_unwake() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let wpp = 0.275365e-3;
+        let (mut ed, mut d) = editor(Tool::Line);
+        ed.world_per_px = wpp;
+        ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+        let end = mm(28.0872, -17.761);
+        click(&mut ed, &mut d, mm(20.1017, -11.9784));
+        click(&mut ed, &mut d, end);
+        ed.cancel();
+        ed.set_tool(Tool::Line);
+        ed.pointer_move(&mut d, end, false, false);
+        ed.hover = d.sketch.pick(end, wpp * 4.0);
+        for k in 1..=14 {
+            let p = end + v(-65.0, 101.0) * (wpp * f64::from(k) / 14.0);
+            ed.pointer_move(&mut d, p, false, false);
+            // (Lit 6.2 px beside it, dark at 9.4, as in live.)
+            ed.hover = d.sketch.pick(p, wpp * 7.5);
+        }
+        let start = mm(10.1885, 10.0508);
+        click(&mut ed, &mut d, start);
+        // (3 px off the parallel at the end, as live's click.)
+        let dir = (end - mm(20.1017, -11.9784)).normalize();
+        ed.pointer_move(&mut d, start + dir * 31.0e-3 + dir.perp() * (3.0 * wpp), false, false);
+        assert_eq!(ed.inference.as_ref().map(|i| i.kind), Some(InferenceKind::Parallel), "{:?}", ed.inference);
+    }
+
     /// Live2 0464861b3e (ev1213-sketch-second-line-*deg-off-parallel; Top, 3.6 px/mm): a line (10.19, 5.09)-(30.01,
     /// 12.25), Escape, l; the pointer goes from its end to (12, 20) (passing over the line by its end), then a line from
     /// there 1, 3, 5, 6 or 7 deg steeper as seeded (from the start live took: 6.13 deg, 7.6 px off at the end, the
@@ -17288,17 +17366,23 @@ mod tests {
             click(&mut ed, &mut d, mid + half);
             ed.cancel();
             ed.set_tool(Tool::Line);
-            let rest = mid + half * 2.0 * at;
-            ed.pointer_move(&mut d, rest, false, false);
-            ed.hover = d.sketch.pick(rest, ed.world_per_px * 4.0);
-            ed.pointer_move(&mut d, mm(60.0, 60.0), false, false);
-            // (The hover, a move late, goes once the pointer is off the line.)
+            // (Live's recorder walks the pointer in steps of 10 px at most: from the line's end to the place hovered, then
+            // to the new start. The hover goes once it's off the line.)
+            let rest = mid - half * 2.0 * at;
+            for (from, to) in [(mid + half, rest), (rest, a)] {
+                let n = ((to - from).length() / (10.0 * wpp)).ceil();
+                for k in 1..=n as u32 {
+                    let p = from + (to - from) * (f64::from(k) / n);
+                    ed.pointer_move(&mut d, p, false, false);
+                    ed.hover = d.sketch.pick(p, ed.world_per_px * 4.0);
+                }
+            }
             ed.hover = None;
             let t = base + deg.to_radians();
             click(&mut ed, &mut d, a);
             click(&mut ed, &mut d, a + v(t.cos(), t.sin()) * (new_len * 1e-3));
             let parallel = d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Parallel { .. }));
-            assert_eq!(parallel, want, "{len} mm ref hovered {at} off its middle, {new_len} mm line, {deg} deg");
+            assert_eq!(parallel, want, "{len} mm ref hovered {at} of it past its middle, {new_len} mm line, {deg} deg");
         }
     }
 
