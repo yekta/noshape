@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-22 17:09)
+# QA handoff (agent qa; current state only, updated 2026-12-22 19:54)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,64 +7,51 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-22 18:55 UTC)
-Waiter: `bash /root/qa-scratch/bin/wait4.sh` (run_in_background, timeout 7200000; `bash bin/fired.sh <task output>` says what fired and tails the logs; re-arm after each fire; TaskStop
-before re-arming after a unit-list edit). Every result and PENDING line: /root/qa-scratch/scores-1212.txt. agent_status right before every message_agent; >200k -> PENDING line / lead relay.
-One look at everything: `bash bin/st.sh [alert lines] [log lines]`.
-- **v0.4.109 is out, GO given** (tag 45d5a88d12, from 72bd9719ef): installed, updated from v0.4.108 and restarted on all 3 systems (compat/rel-0.4.109-evidence). The user's snapping case matches in the published .deb: steps 120, 126, 327 on both takes,
-  648 and 650 of 668 states (v0.4.108: 571 and 573); left: s529 (live varies), s629, s649. Its baseline (unit qa-rel0109, bin/relbase0109.sh) waits until vibe2's load is under 24 or 22:00, then okerr vs v0.4.108, REL0109-DONE.
-- A CI run by hand: `gh workflow run ci.yml --ref main -f commit=<full sha>`, never --ref last-green.
-- My assembly runner on vibe2 (rest-runs.sh, pid 1196398) is paused (SIGSTOP) since 17:35: when vibe2 is calm `kill -CONT` it and
-  rerun **asm-hinge-live** (its ticket was stopped, so it will say NOT FINISHED).
-- **vibe2 (lead 18:4x)**: 30 GB, no swap, load about 100 while two lands test (a land was stopped with SIGTERM at 18:12, most likely memory): **no second memory-heavy job of mine there while both land slots test**; new work at nice 19; only
-  the 05:00 checks go ahead. Replays look at the load twice and again when their turn comes (uiscore.sh: "HOST BUSY", not measured, tried again). Running there: only the v0.4.109 baseline (nice 19). qa-compat-loop is stopped again (compat/stop-loop); start it after the cut:
-  `rm compat/stop-loop; systemd-run -q --unit qa-compat-loop -p WorkingDirectory=/root/qa-scratch -E HOME=/root -E PATH=$PATH /usr/bin/bash bin/compat-loop3.sh 0.4.89`. **~/agents/qa-bisect stays until the candidate's CLI is built, then remove it** (lead).
-- **6 apps instead of 3 on spark (lead 18:1x)**: suites/wide6, inside my rest-1 ticket, started 18:51: 12 takes 6 wide, then the same 3 wide as a control. Unit qa-wide6 compares both with the sample's 3-wide result: alert "qa cut wide6", suites/wide6/result.txt.
-  **All 12 the same and under 14 GB without cache**: 3 -> 6 in compat/uishards-part.sh's callers (UIP runs: bin/uip-run.sh; spark only), tell skasm (tk.sh, xargs -P3) and psui, and the lead (DECISIONS says at most 3). Any take differs: stay at 3, name it to the lead. At 18:54: 4.3 GB, no build beside it (say so: untested together with a build).
-  Then put compat/uishards-part.sh back on spark (the copy there has one extra line at the top that starts the test).
-- **For the 05:00 cut of 12-23 (lead 12:0x):**
-  - **By about 23:00: start a CI run by hand on the newest last-green's exact commit**, full checks after (pattern bin/cand1222d.sh with 195 documents). Green at 18:43: 6ac18a55f3, 4995e1ad80, 1061e08ee5, 3c48c01ad9, 37ec3617b1, skasm 644abf6a01 (its five changes: scores-1212.txt).
-    Expected by then: core-vol, psui 351ba29f and its eight commits, maybe skasm's next stack and core's #43. **If skasm's stack is green by 01:00, start a second run on that green**; the newer one is released if its CI and my checks both finish in time. The verdict lists what it has that v0.4.109 doesn't, in plain words.
-  - **The candidate gets, besides cand1222d.sh's checks**: `bin/shapes-run.sh 0.4.108 <sha8>`, the seven knurls again with volume and time (bin/knurl2.py; list below), c2-impeller-loft in compat/speed-parity.txt (4.98 -> 6.65 s).
-  - **177824d958's full check is clean** (18:50): no Ok -> Error in two separate runs, no new slow document (cli-fillet2-segv and c2-surf-workshop-loft were already over in v0.4.109; the loft is 25 -> 33 ms on ymini, 7 of it a feature that failed before: no row).
-  - **core's #43 (4473e627fa, parked/core-i43)**: core's parity log on ymini still shows #43 as an Error. Unit **qa-i43** builds that commit's CLI on ymini and measures the saved impeller after every feature: alert "qa cut impeller #43", compat/i43-shapes.txt.
-    Send core and the lead #43 and #47 (live adds +33.75 and +130.98; ours without #43 adds 0 and +97.25). I asked the lead to keep #43 out of 05:00 until this is explained.
-  - **ba70dc6466 is checked** (17:59): v0.4.108 (b79734155e) against 177824d958, 195 documents, 4,540 features, no Ok -> Error; only #38 on the saved impeller changed, Error -> Ok. The lead lifted the hold; the three impeller commits stay in.
-  - **Shapes (lead 18:0x)**: every feature whose volume or face count differs from v0.4.108's goes in the report. On 177824d958 only the saved impeller (expected; #38-#42 within 1.6 mm3 of live) and britatap's Fillet 1 (+29 mm3, nearer to live; TICKETS "shapes after every feature").
-    For the candidate expect also CORE-VOL's ten volumes and maybe #43; **anything else to the lead**. bin/shapes.py walks the rollback bar; bodies slower than 3 s are measured every 10th feature and at the end (NOSKIP=1: all). It needs that sha's CLI as vibe2's compat CLI and about 20 min on the local host.
-  - core's impeller fix (queued as 7e4501a7): #38 and #47 get live's volume; only the impeller's #38-#47 differ from main, all closer to live. **Known slowdown, accepted by the lead, no hold**:
-    4.98 -> 6.65 s in the release parity run on ymini2 (live 2.57 s); core works on the speed. After today's cut add `c2-impeller-loft|...` with these numbers to compat/speed-parity.txt (not
-    before: it would also hide a slowdown in today's candidates) and name it in the verdict.
-  - **Knurls**: on 177824d958 all seven bad ones are Ok with v0.4.71's volumes and face counts: tooth/helix R x H, s (v0.4.108): 45/30 12.5x10 CP30 15.5 (118); 25x50 CP12: 15/30 23 (254), 15/45 40 (failed), 15/15 9 (88), 30/30 24 (238), 30/15 15 (130);
-    45/45 12.5x25 CP20 24.7 (411); this host was busy. Unit qa-knurls1222b still runs the 24th (R5 x 71 80/30 CP30, fails in every version) and repeats rows over 1.2x: suites/knurls-new-1222.txt, alert "qa cut knurls", KNEW-DONE. Then close
-    SPEED-KNURL-DECLINED (or keep what's left), delete /root/qa-scratch/tmp-eye if the eye bolt row is closed too; bool only hears of it if one fails, differs or is slow.
-  - USER-FLOW-5: 221/249 on both takes on green 02cc9b976f (17:29; causes in psui's handoff). USER-FLOW-1 not measured on 93e254d995 (vibe2's load was 88, both takes reached the time limit); qa-uflow-watch replays it on the next green.
-  - USER-FLOW-4: 534/534 on both takes on green 8482f3e686 (SCORE updated). Unit qa-uflow-watch (bin/uflow-watch.sh, log compat/uflow-watch.log), rules of 12-22 15:3x (lead): USER-FLOW-1 and
-    -4 on each green whose code or takes changed; every flow but 3 for each new candidate; USER-FLOW-3 only while vibe2 is quiet, once per candidate, until psui raises the time limit
-    (UI-SCRIPT-WATCHDOG-LONG-TAKES: psui's 0a30895930, 3 s a step; on the first green with it drop `quiet` and flow 3's own rule from uflow-watch.sh). Alerts "qa uflow REGRESSION" / "NOT MEASURED" (a take that hits the limit is not measured, never a miss). Keep it one loop: two delete each other's takes on vibe2.
-  - The user's snapping case (hm1219-hooksnap, reported steps 120, 126, 327) is replayed in the released Linux app from its .deb: units qa-snaprel-04108 (a trial and a comparison) and
-    qa-snaprel-04109 (bin/snaprel.sh <version>, log compat/snap-<version>.log). Unit **qa-calmreplay** (bin/calmreplay1222.sh; only when vibe2's load is under 24) replays it on the green, which has skasm's arc radius fix 8482f3e686 (s629, s649), then the 7 drawing takes never scored: alerts "qa cut replay hooksnap1222 / drwk1222": tell the lead and skasm if that confirms it.
-- **psui's fixes rescored** on green 3fa713d494 (13:08, suites/drwsort1222): drw-chooser-sort 21/21 (DRW-CHOOSER-SORT-ESCAPE closed), drw-sheet-ref-change-config 6/6; -config-caret 7/23 is the test.
-  To rescore: drw-ordinate-reset-menu (7/12) and drw-revision-table-hide-callouts-ok on a green with c7dcf45f96 and 6558af553c (bin/uis-q.sh <tag> '<takes>' <n>).
-- **Drawing takes**: 407 of 417, 4279 of 4312 states (suites/parity-1222/drw/all.score, less the ten drw-vprops-*-ok, whose recordings are wrong: live/drawing/misplaced-sheet-1222.json). The 10 left (TICKETS "qa 12-22 08:0x"):
-  3 ours (tolerance-max, -min, text-above-below), 6 wait for live2's retakes (24 queued with the repaired recorder; replay them when they land), 1 is the test. The 7 misplaced-sheet takes that were never scored (their run was stopped 17:35 for vibe2's load) are in unit qa-calmreplay:
-  doc-tab-menu-change-to-version, dr441-export-dxf, dr441-export-empty-drawing, dr441-insert-above-below, dr441-insert-diagonal, dr441-insert-esc-before-place, tm446-tab-menu-empty-then-view. psui sends the landed commit for its 3.
-- **Done**: impeller (SPEED-IMPELLER, core), v0.4.108 vs v0.4.89 (FILLET2-SEGV-SHELL2-FAILS-SLOWER P2, bool takes it after the knurls and fuse cases; no further bisecting).
-- **Parity run** (DECISIONS 0a87f948de; pinned green 44fd6cfae1; suites/parity-1222): models 164/189 documents, 2566/2681 features; the Mac's v0.4.107 timing is in SCORE. Unit
-  **qa-parity1222** (bin/parity1222c.sh, run.log): assemblies (27, one slot ticket each) and exchange on vibe2, then the export score, ends PARITY1222-DONE.
-- **Sample** (sample-1 read: 104 of 119, TICKETS "qa 12-22 17:40"; its 3 doubtful recordings are asked in REQUESTS and count as misses until live2 confirms; skasm's 451cdeb42b, not landed, fixes 4: replay those first when it's green; 1,160 takes): the "only when idle" run of 09:29 never started a take, spark's slot is never idle. Since 13:46 it runs in **ordinary slot tickets** (about 60 min each) on
-  green **5cb14ec2fd** (not the parity run's 44fd6cfae1: owners get failures of today's code, d7b85d34a8's drag fix included). bin/sample1222.sh, units **qa-sample-spark** (own build first, about 90 min) and
-  qa-sample-vibe2 (stopped 17:35: spark only). Two phases (lead 14:4x): suites/sample-1222/sample.log = the 296 sketch takes, rest.log = the 864 others
-  (unit **qa-samplerest-spark**), one ticket each on spark; all.list = the whole sample. "fail"/"NEW" lines per part, end "sample DONE" / "rest DONE". wait4.sh fires on each part.
-  **After each part**: failures by owner and cause to the lead, skasm, psui (lead 13:4x: their next work comes from it). **By hand after it**: the SCORE main row, the index row ("sample", rate ± 95 % margin, each area's
-  margin, its green, no comparison with 12-08), land the sample list (sample/sample-2026-12-22.json; keep it for next week).
+## RESUME HERE (12-22 19:54 UTC)
+Waiter: `sleep 5; bash /root/qa-scratch/bin/wait4.sh` (run_in_background, timeout 7200000; re-arm after each fire; TaskStop before re-arming after a unit-list edit). Every new "qa cut" line in /tmp/lead/qa-alerts fires it.
+One look at everything: `bash bin/st.sh [alert lines] [log lines]`. Results and PENDING lines: /root/qa-scratch/scores-1212.txt. agent_status right before every message_agent; >200k -> PENDING line / lead relay.
+
+**1. The 05:00 candidate of 12-23 (v0.4.110)**
+- **What must be in and what is out (lead 19:5x):** psui's **351ba29f must be in** (the user's variable bug). Its check restarted at 19:35 behind bool's Shell change, expected on main 20:30 to 21:30. **CORE-VOL is out** until core lands it again (its land failed 19:35: older saved impeller
+  71,064.370 mm3, test expects 71,064.288): don't expect its ten volumes. **Impeller #43 is out** (4473e627fa: Error with the document's own picks, and with the right 17 edges Ok with a 2.26 mm3 body). Maybe: skasm 554cc764 and f2d8545c, core's check against vanished parts (if clean by about 23:00).
+- **About 23:00:** newest last-green, `gh workflow run ci.yml --ref main -f commit=<full sha>` (never --ref last-green). **If 351ba29f isn't on main then: tell the lead before starting the CI run.** If skasm's stack is green by 01:00, a second run on that green; the newer one goes out if its CI and my checks finish in time.
+- **Checks on it:** pattern bin/cand1222d.sh with 195 documents (all of Ok -> Error, speed, NETSTORE); then
+  - `bin/shapes-run.sh 0.4.108 <sha8>` (needs that sha as vibe2's compat CLI; about 20 min here). **Lost bodies come first in the list** ("LOST": more than 10 % of a solid gone, even when the feature is Ok; lead's order, tested with planted faults).
+  - **the ten slow documents, every feature:** `bin/shapes-full.sh <sha8> <full sha> qa-speed/bin/noshape-compat-cli` (four private ones here, about 40 min; six on ymini, whose CLI it builds). v0.4.108's side is done (shapes/0.4.108-full, 10 of 10); `python3 bin/shapes.py diff 0.4.108 shapes/0.4.108 <sha8> shapes/<sha8> -`
+    takes the full walks by itself once both are there: run it again after shapes-full. Mac and Linux gave the same shapes for v0.4.108.
+  - Expected against v0.4.108: the saved impeller's #38-#47, the seven knurls, britatap's Fillet 1 (+29 mm3). **Anything else to the lead.** 177824d958 had only these, nothing lost.
+  - The seven knurls **in turns with v0.4.108**, volume and time (bin/knurl2.py <cli> DIAMOND <out> R H tooth helix pitch; R H: 12.5 10 45 30 CP30; 25 50 at 15 30, 15 45, 15 15, 30 30, 30 15 CP12; 12.5 25 45 45 CP20; CLIs in tmp-eye). On 177824d958: Ok, v0.4.71's volumes, 9 to 40 s (88 to 411 s, one failed).
+  - `c2-impeller-loft|...` in compat/speed-parity.txt (4.98 -> 6.65 s, accepted by the lead) and named in the verdict, which lists in plain words what the candidate has that v0.4.109 doesn't.
+- **After the candidate's CLI is built: remove ~/agents/qa-bisect on vibe2** (7.8 GB, lead). After the cut start the compat loop: `rm compat/stop-loop; systemd-run -q --unit qa-compat-loop -p WorkingDirectory=/root/qa-scratch -E HOME=/root -E PATH=$PATH /usr/bin/bash bin/compat-loop3.sh 0.4.89`.
+- v0.4.109 is out (tag 45d5a88d12, from 72bd9719ef), GO confirmed on all 3 systems; its baseline is done (OKERR 0 against v0.4.108, 195 documents).
+
+**2. Hosts**
+- **vibe2**: 30 GB, no swap. No second memory-heavy job of mine while both land slots test; nice 19; only the 05:00 checks go ahead. A run of mine that ends with SIGTERM was stopped by the memory guard: start it again. Paused there: my assembly runner rest-runs.sh (pid 1196398, SIGSTOP); when calm `kill -CONT` it, then rerun **asm-hinge-live**.
+- **spark**: replays run 6 apps at a time (DECISIONS ed7cd66965; compat/uishards-part.sh does it by itself there; vibe2 3). A take that differs while a build ran beside it is replayed before it counts.
+- **This server** also runs live2's browser: anything of mine that can grow runs as a unit with MemoryMax and MemorySwapMax=0 (19:20: my knurl took 11.6 GB and cost live2 two takes). NOSHAPE_BOOL_FALLBACK=0 keeps OCCT out of a Boolean test.
+
+**3. Running units**
+- **qa-volall**: core's volall.py on v0.4.108 against 177824d958, non-private documents, for the lead's question which script to keep in the repo. compat/volall-1222.txt, alert "qa cut volall". Compare with compat/177824d9-shapes.txt (impeller and britatap should be in both); volall.py sees only each document's end state,
+  shapes.py every feature, so I'd propose shapes.py. Tell the lead (and core).
+- **qa-calmq-rest1**: nine sample takes on today's green, only when vibe2's load is under 24 (bin/calmq.sh; suites/rest1b1222). Settles bo539-keep-tools-reedit (psui waits for it), hole17 (skasm), asm41, asm418, rp517, msp372, asm-menu-unlock.
+- **qa-sample-spark / qa-samplerest-spark** (green 5cb14ec2fd; suites/sample-1222/sample.log = 296 sketch takes, rest.log = the 864 others). Read so far: sample-1 104 of 119, rest-1 141 of 160 (TICKETS "qa 12-22 17:40" and "19:43"). sample-2 (164) and rest-2 (81) are queued.
+  **After each part**: failures by side, cause and owner to the lead, skasm, psui; look at every differing number, not only the first (the slider on a fillet looked like 0.00002 mm and was 126 mm). **After both**: SCORE main row, index row ("sample", rate ± 95 % margin, each area's margin, its green, no comparison with 12-08), land sample/sample-2026-12-22.json.
+- **qa-uflow-watch**: USER-FLOW-1 and -4 on each green whose code or takes changed (231/231, 534/534), -5 with its start copied (221/249), -3 only when vibe2 is quiet until psui's 0a30895930 is green (then drop its own rule from uflow-watch.sh), all but 3 per candidate. One loop only.
+- **qa-parity1222** (assemblies, exchange, then the export score; PARITY1222-DONE).
+
+**4. Waiting for others**
+- **hooksnap s629 / s649**: 8482f3e686 does NOT fix them (green 751cc13dc0: t1 648, t2 650 of 668, as v0.4.109). skasm sends the sha for s629 -> replay both takes; s649 waits for live2's SLOT-RIM-DRAG. Open until my replay matches (lead).
+- skasm's 451cdeb42b green -> the three WHICH-MOVES takes (Equal, Midpoint, Coincident), then sketch-mirror-box-select. sk547-line-rubber-hover-mid s14 stays open until skasm names the sha.
+- psui's three drawing takes (tolerance-max, -min, text-above-below) and its branch fixes 16f6697118, 4f8ceb8d1c, 32bdb6767c: rescore when landed. Also drw-ordinate-reset-menu and drw-revision-table-hide-callouts-ok on a green with c7dcf45f96 and 6558af553c.
+- bool: KNURL-10X71-CP30-FAILS (last good v0.4.52, first bad v0.4.53, first suspect 6f2fe7b9e9). skasm: ASM-SLIDER-FILLET-ORIENTATION-BACK. core: #43 / #47 volumes -> walk the saved impeller again (bin/i43shapes.sh <sha>).
+- live2: retakes in REQUESTS "qa 12-22 19:48" (check the entry is still there: its save dropped the first one) and the three doubtful sketch recordings; replay each when it lands. Append to REQUESTS with >>, never rewrite it.
+- **Drawing takes**: 414 of 417 scored or matching (the 7 never-scored ones match, 89 of 89 states, four after evening out the tab's name; SCORE not updated for them yet).
 - **Before the roll**: suites/parity-1222/roll-first.list (11 ev1212 takes of two old verify units that could never fire; stopped 12-22).
 - **Then the roll**: `bin/uip-run.sh <run dir> roll <list> roll` (45 min parts, only when the slot is idle): first the 2,526 "not run" of
   suites/1208-0625-4c486a54/uip.log, then takes without a result, then the oldest (suites/uip-results.json: result, green, time per take).
 - **"Not measured" is never a pass** (lead 12-22; docs/TESTS.md; old copies in /root/qa-scratch/bak-1222): the gate scripts hold on anything missing. cut-verdict.sh wants at least 194 (okerr)
   and 190 (macOS) documents: if a document is removed on purpose, lower those counts.
-- **Knurls**: done, the list is in SPEED-KNURL-DECLINED (7 of 24 much worse in v0.4.108, one of them fails). When bool's fix is on main, run those 7 on a green with bin/knurl2.py (first number is the
-  RADIUS). Delete /root/qa-scratch/tmp-eye when the knurl and eye bolt rows close.
+- Delete /root/qa-scratch/tmp-eye (CLIs for the knurl runs) after the candidate's knurls; the eye bolt row is closed.
 - **A build of an old commit on the Mac** never goes into agents/qa-bisect's folder from another tree: old file times would leave stale code in the next candidate CLI. Own folder, target cloned
   with `cp -cRp`, both removed after (bin/impab.sh).
 - **Queue time and limits**: a time limit around a Mac or vibe2 slot run also counts the wait. uiscore.sh, abmac.sh, abymini.sh, featymini.sh and cand1222b.sh have longer ones now; maccand.sh's build is still 2 h.
