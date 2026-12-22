@@ -4103,10 +4103,9 @@ impl SketchEditor {
                 let x = [-b - r, -b + r].map(|t| a + dir * t).into_iter().min_by(|x, y| (*x - p).length().total_cmp(&(*y - p).length()))?;
                 // A line touching the circle: its point, a 15 px square (the matrix's line-end/circle/tangent: 6 px
                 // holds, at 10 only on the circle); the zones overlap along it.
-                if disc <= (radius * radius) * 1e-3 {
-                    return self.point_in_reach(i, x);
-                }
-                self.crossing_in_reach(i, x)
+                // (Crossed too: live2 hm1219-hooksnap s459, dead level with the start and 7.2 px off the arc, the crossing 8.6
+                // px away: only on the arc; at 5 px, sk575-centre-rim-up-column s25, both.)
+                self.point_in_reach(i, x)
             }
             _ => self.direction_onto(i, on, c.tangent(c.closest(on).0)),
         }
@@ -29039,6 +29038,30 @@ mod tests {
         }
         let i = ed.inference.clone().expect("an inference");
         assert!(i.constraints.contains(&AutoConstraint::TangentTo(c)), "{i:?}");
+    }
+
+    /// Live2 hm1219-hooksnap s459: a line's end clicked dead level with its start, 7.2 px inside a circle, the level meeting
+    /// the circle 8.6 px from the pointer: on the circle by its chords, no Horizontal. At 5 px (live sk575-centre-rim-up-
+    /// column s25, upright), both.
+    #[test]
+    fn a_level_line_meeting_a_circle_out_of_reach_ends_on_the_circle_alone() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let px = 0.189643;
+        let end = |x: f64| {
+            let (mut ed, mut d) = editor(Tool::Line);
+            ed.world_per_px = px * 1e-3;
+            let c = d.sketch.add_circle(mm(40.2033, 45.0222), 10e-3);
+            click(&mut ed, &mut d, mm(-24.8432, 40.0002));
+            click(&mut ed, &mut d, mm(x, 40.0002));
+            let on = d.sketch.constraints().any(|k| matches!(k.kind, ConstraintKind::Coincident { a, b } if a == c || b == c));
+            let level = d.sketch.constraints().any(|k| matches!(k.kind, ConstraintKind::Horizontal { b: None, .. }));
+            let l = d.sketch.entities().find(|e| e.kind() == EntityKind::Line).unwrap().id;
+            (on, level, line_of(&d.sketch, l).unwrap().1)
+        };
+        let (on, level, at) = end(33.1875);
+        assert!(on && !level && at.distance(mm(32.0984, 39.1647)) < 1e-6, "{on} {level} {at:?}");
+        let (on, level, _) = end(31.5558 + 5.0 * px);
+        assert!(on && level, "5 px: {on} {level}");
     }
 
     /// Live sk28-trim-click-drag-undo s30: a line (0,0)-(40,0) trimmed at (30,0) back to the vertical through (20,±10)
