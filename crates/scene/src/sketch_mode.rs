@@ -1262,9 +1262,10 @@ pub struct SketchEditor {
     /// The model edge woken last and its ends in the sketch (live sketch-gaps 1c: a line from a start then offers
     /// PERPENDICULAR to it; live2 wake-parallel: its ends give horizontal / vertical alignment, never a parallel).
     pub woken_edge: Option<(noshape_model::reference::Reference, DVec2, DVec2)>,
-    /// A sketch's first Line start: an edge lit there stays lit while the pointer leaves it (live2 hm1218-vperp2 n-B-in10:
-    /// no hover change on a 37 px move off it; the same line later clears it).
-    edge_held: Option<DVec2>,
+    /// A sketch's first Line is started: an edge lit on the way stays lit, however far off the line starts or goes (live2
+    /// hm1218-vperp2 n-B-in10: no hover change on a 37 px move off it; the same line later clears it; live
+    /// sk547-line-rubber-hover-mid s14: started 29 px off it).
+    edge_held: bool,
     /// Whether a Line was drawn since the sketch opened.
     line_drawn: bool,
     /// The point outside the sketch woken last: snapped onto while drawing (an external vertex snap; live 11-17
@@ -2308,7 +2309,7 @@ impl SketchEditor {
             edge_acquiring: None,
             edge_seen: None,
             woken_edge: None,
-            edge_held: None,
+            edge_held: false,
             line_drawn: false,
             woken_point: None,
             acquired: None,
@@ -3784,11 +3785,15 @@ impl SketchEditor {
             }
             // Another shown sketch's line wakes as one of this sketch does, passed over on the way to a Line's start (live2
             // hm1218-parx s160; not lit, -parxr, or hidden, -parx-hid1, it doesn't). A level or plumb one gives a line no
-            // direction it hasn't, so it leaves the one woken before it.
+            // direction it hasn't, so it leaves the one woken before it. A model edge does too, a plumb one also (live
+            // sk547-line-rubber-hover-mid s14: PERPENDICULAR to the block's side crossed 29 px before the start; by its
+            // corner, hm1218-linelit, HORIZONTAL).
             if self.tool == Tool::Line && self.clicks.is_empty() {
                 let (_, lit) = self.lit_from(p);
                 let slanted = |a: DVec2, z: DVec2| (a.x - z.x).abs() > 1e-9 && (a.y - z.y).abs() > 1e-9;
-                let passed = self.sketch_lines.get().into_iter().flatten().filter(|l| slanted(l.1, l.2)).filter_map(|l| lit(l.1, l.2).map(|off| (l, off)));
+                let lines = self.sketch_lines.get().into_iter().flatten().filter(|l| slanted(l.1, l.2));
+                let edges = self.model_lines.get().into_iter().flatten().filter(|l| l.1 != l.2);
+                let passed = lines.chain(edges).filter_map(|l| lit(l.1, l.2).map(|off| (l, off)));
                 if let Some((l, _)) = passed.min_by(|x, y| x.1.total_cmp(&y.1)) {
                     self.woken_edge = Some(l.clone());
                 }
@@ -4463,7 +4468,7 @@ impl SketchEditor {
     }
 
     /// Whether the woken edge is still lit with the pointer at `p`: within a Line's hover reach of it on screen, or held
-    /// from a sketch's first Line start (live2 hm1218-vperp2: PERPENDICULAR exactly while the start edge is lit).
+    /// by a sketch's first Line (live2 hm1218-vperp2: PERPENDICULAR exactly while the start edge is lit).
     fn woken_edge_lit(&self, p: DVec2) -> bool {
         let Some((_, s, e)) = self.woken_edge.as_ref() else { return false };
         let metric = self.screen_metric();
@@ -4472,7 +4477,7 @@ impl SketchEditor {
             let q = p - (*s + d * ((p - *s).dot(d) / d.length_squared().max(f64::MIN_POSITIVE)).clamp(0.0, 1.0));
             metric.as_ref().map_or(q.length(), |m| m.len(q)) <= self.world_per_px * EDGE_LIT_PX
         };
-        lit(p) || self.edge_held.is_some_and(lit)
+        self.edge_held || lit(p)
     }
 
     /// A centre point arc's clicked centre as an alignment anchor, unless it sits on a point (whose own alignments
@@ -6147,9 +6152,7 @@ impl SketchEditor {
                     return EditOutcome::redraw();
                 }
                 let Some(prev) = self.clicks.last().cloned() else {
-                    if !self.line_drawn {
-                        self.edge_held = Some(click.pos);
-                    }
+                    self.edge_held = !self.line_drawn;
                     // A start on a line or its midpoint wakes it, however the pointer came: the new line goes on square to it (the
                     // snaps matrix's line/from-a-line/perpendicular; live2 55afb12348 "on the line").
                     let on = click.inference.as_ref().and_then(|i| i.constraints.iter().find_map(|c| match *c {
@@ -6177,7 +6180,7 @@ impl SketchEditor {
                     return EditOutcome::none();
                 }
                 self.line_drawn = true;
-                self.edge_held = None;
+                self.edge_held = false;
                 let fresh = self.chain_end.is_none();
                 let (a, autos_a) = match self.chain_end {
                     Some(e) => (e, Vec::new()),
@@ -29485,6 +29488,34 @@ mod tests {
             let i = ed.inference.clone().expect("an inference");
             let want = if perpendicular { (InferenceKind::Perpendicular, vec![AutoConstraint::PerpendicularTo(WOKEN_EDGE)]) } else { (InferenceKind::Horizontal, vec![AutoConstraint::HorizontalLine]) };
             assert_eq!((i.kind, i.constraints), want, "from {start}");
+        }
+    }
+
+    /// Live, the sketch's first line on the block's top, the pointer walked from the panel to its start: over the block's
+    /// left side (sk547-line-rubber-hover-mid s14, 5.6 px/mm) the level line is PERPENDICULAR to it; past its corner
+    /// (hm1218-linelit s19) or from inside the block (es564-dim-click-empty s14), HORIZONTAL.
+    #[test]
+    fn a_line_after_a_walk_over_a_model_edge_is_perpendicular_to_it() {
+        let edge = noshape_model::reference::Reference::SketchEntity { sketch: FeatureId(9), entity: 3 };
+        type Px = (i32, i32);
+        let walks: [(Px, Px, Px, bool); 3] = [((319, 201), (1111, 491), (1223, 491), true), ((800, 850), (1107, 491), (1219, 491), false), ((1173, 482), (1111, 463), (1223, 463), false)];
+        for (from, start, end, perpendicular) in walks {
+            let (mut ed, mut d) = editor(Tool::Line);
+            let px = 1e-3 / 5.6;
+            ed.world_per_px = px;
+            let at = |x: i32, y: i32| v((x - 1082) as f64 * px, (519 - y) as f64 * px);
+            assert!(ed.model_lines.set(vec![(edge.clone(), v(0.0, 0.0), v(0.0, 0.03))]).is_ok());
+            let (dx, dy) = ((start.0 - from.0) as f64, (start.1 - from.1) as f64);
+            let n = (dx.hypot(dy) / 10.0).ceil() as i32;
+            for k in 1..=n {
+                let t = k as f64 / n as f64;
+                ed.pointer_move(&mut d, at((from.0 as f64 + dx * t).floor() as i32, (from.1 as f64 + dy * t).floor() as i32), false, false);
+            }
+            click(&mut ed, &mut d, at(start.0, start.1));
+            ed.pointer_move(&mut d, at(end.0, end.1), false, false);
+            let i = ed.inference.clone().expect("an inference");
+            let want = if perpendicular { (InferenceKind::Perpendicular, vec![AutoConstraint::PerpendicularTo(WOKEN_EDGE)]) } else { (InferenceKind::Horizontal, vec![AutoConstraint::HorizontalLine]) };
+            assert_eq!((i.kind, i.constraints), want, "from {from:?}");
         }
     }
 
