@@ -1,20 +1,20 @@
 {
  "scenario": "drw-vprops-tangent-phantom-ok",
- "recorded": "2026-11-27T05:01:36.572Z",
+ "recorded": "2026-12-22T18:55:58.055Z",
  "app": {
   "name": "live",
-  "version": "web runtime 0adacf98979b8345c542",
+  "version": "web runtime 4c2d0459d25659e861f8",
   "platform": "linux (Chrome over CDP, software GL)",
   "viewport": [
    1919,
    992
   ],
-  "recorder": "2026-11-14.2 dd39e3cf + live2 2026-11-18.1"
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-16.1"
  },
  "live": {
   "document": "060c0461ca301a2c112f155e",
   "workspace": "96663039d748842f7c25efc6",
-  "element": "98328c1b00eb9f7a66d81a5a",
+  "element": "abaf3a0de091adf53df1d478",
   "start": "block-drawing",
   "startElement": "d0643b8ab31b96fd21acb45e",
   "runner": "live2 .nstate-uip-4.json"
@@ -45,7 +45,7 @@
   "tooltip": null,
   "sketch": null,
   "drawing": {
-   "tab": "Part 1 Drawing 1 (3)",
+   "tab": "Part 1 Drawing 1 (4)",
    "sheet": "Sheet1",
    "sheets": [
     "Sheet1"
@@ -101,16 +101,16 @@
    "selection": [],
    "viewport": {
     "sheet_px": [
-     623,
+     432,
      110,
-     1716,
+     1526,
      955
     ],
     "sheet_mm": [
      279.4,
      215.9
     ],
-    "mmPerPixel": 0.25563
+    "mmPerPixel": 0.25539
    }
   }
  },
@@ -124,13 +124,87 @@
     }
    },
    "ok": true,
-   "ti": 202935,
-   "tmove": 204125,
-   "moves": 1,
-   "tdown": 204521,
+   "ti": 236215,
+   "tmove": 237562,
+   "moves": 2,
+   "mt": [
+    237562,
+    237583,
+    237593,
+    237629,
+    237651,
+    237907,
+    237934,
+    237949,
+    238075,
+    238136,
+    238227,
+    238290,
+    238369,
+    238474,
+    238536,
+    238601,
+    238671,
+    238718,
+    238891,
+    238985,
+    239072,
+    239171,
+    239314,
+    239402,
+    239683,
+    239709,
+    239802,
+    239886,
+    239971,
+    240026,
+    240332,
+    240384,
+    240473,
+    240607,
+    240636,
+    240718,
+    240791,
+    240872,
+    241098,
+    241126,
+    241272,
+    241335,
+    241452,
+    241524,
+    241591,
+    241638,
+    241703,
+    241768,
+    241837,
+    241895,
+    241982,
+    242051,
+    242180,
+    242246,
+    242308,
+    242384,
+    242448,
+    242522,
+    242597,
+    242657,
+    242744,
+    242860,
+    242939,
+    243007,
+    243079,
+    243134,
+    243198,
+    243535
+   ],
+   "tdown": 243535,
    "at": [
-    940,
+    749,
     638
+   ],
+   "atExact": [
+    749.26,
+    638.1832
    ],
    "state": {
     "focus": {
@@ -148,13 +222,13 @@
       "View orientation",
       "Tangent edges",
       "Adjust linestyle...",
-      "Insert custom table of start block Copy 2 ...",
+      "Insert custom table of start block Copy 7 ...",
       "",
       "View properties...",
       "Order",
       "Align views",
       "",
-      "Switch to start block Copy 2",
+      "Switch to start block Copy 7",
       "Move to sheet...",
       "Copy",
       "Paste as table",
@@ -234,7 +308,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1 (3)",
+     "tab": "Part 1 Drawing 1 (4)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -295,21 +369,22 @@
      ],
      "viewport": {
       "sheet_px": [
-       623,
+       432,
        110,
-       1716,
+       1526,
        955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.25563
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 231377,
-   "te": 231377
+   "t": 259768,
+   "te": 259768,
+   "shot": "hm1222-drw-vprops-tangent-phantom-ok--t1-s01.png"
   },
   {
    "step": 2,
@@ -320,13 +395,61 @@
     }
    },
    "ok": true,
-   "ti": 231377,
-   "tmove": 231468,
-   "moves": 2,
-   "tdown": 232586,
+   "ti": 260178,
+   "tmove": 260301,
+   "moves": 3,
+   "mt": [
+    260301,
+    260332,
+    260346,
+    260422,
+    260454,
+    260505,
+    260589,
+    260682,
+    260739,
+    260782,
+    260821,
+    260873,
+    260892,
+    260914,
+    260935,
+    260948,
+    260968,
+    260992,
+    261011,
+    261025,
+    261072,
+    261093,
+    261118,
+    261144,
+    261165,
+    261182,
+    261209,
+    261230,
+    261261,
+    261282,
+    261295,
+    261312,
+    261327,
+    261364,
+    261380,
+    261392,
+    261419,
+    261887,
+    261976,
+    262009,
+    262031,
+    262744
+   ],
+   "tdown": 262744,
    "at": [
-    1065,
-    298
+    875,
+    299
+   ],
+   "atExact": [
+    875,
+    298.8359375
    ],
    "state": {
     "focus": {
@@ -451,7 +574,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1 (3)",
+     "tab": "Part 1 Drawing 1 (4)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -504,24 +627,30 @@
       }
      ],
      "annotations": [],
-     "selection": [],
+     "selection": [
+      {
+       "kind": "VIEW",
+       "owner": "Front"
+      }
+     ],
      "viewport": {
       "sheet_px": [
-       75,
-       80,
-       1716,
-       959
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.17026
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 258468,
-   "te": 258468
+   "t": 278347,
+   "te": 278347,
+   "shot": "hm1222-drw-vprops-tangent-phantom-ok--t1-s02.png"
   },
   {
    "step": 3,
@@ -531,7 +660,7 @@
     "ms": 800
    },
    "ok": true,
-   "ti": 258468,
+   "ti": 278647,
    "state": {
     "focus": {
      "kind": "other",
@@ -655,7 +784,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1 (3)",
+     "tab": "Part 1 Drawing 1 (4)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -708,24 +837,29 @@
       }
      ],
      "annotations": [],
-     "selection": [],
+     "selection": [
+      {
+       "kind": "VIEW",
+       "owner": "Front"
+      }
+     ],
      "viewport": {
       "sheet_px": [
-       75,
-       80,
-       1716,
-       959
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.17026
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 285158,
-   "te": 285158
+   "t": 295058,
+   "te": 295058
   },
   {
    "step": 4,
@@ -737,12 +871,82 @@
     }
    },
    "ok": true,
-   "ti": 285158,
-   "tmove": 285190,
+   "ti": 295059,
+   "tmove": 295113,
    "moves": 1,
+   "mt": [
+    295113,
+    295129,
+    295150,
+    295228,
+    295292,
+    295382,
+    295454,
+    295522,
+    295598,
+    295687,
+    295760,
+    295854,
+    296068,
+    296099,
+    296152,
+    296229,
+    296454,
+    296487,
+    296550,
+    296603,
+    296697,
+    296755,
+    296867,
+    296935,
+    297019,
+    297114,
+    297250,
+    297359,
+    297397,
+    297454,
+    297520,
+    297637,
+    297720,
+    297826,
+    297902,
+    298013,
+    298081,
+    298185,
+    298247,
+    298341,
+    298413,
+    298522,
+    298588,
+    298918,
+    298938,
+    298959,
+    299045,
+    299130,
+    299427,
+    299459,
+    299516,
+    299591,
+    299663,
+    299715,
+    299771,
+    299818,
+    299869,
+    299920,
+    299960,
+    300014,
+    300048,
+    300078,
+    300091,
+    300107
+   ],
    "at": [
-    620,
+    239,
     338
+   ],
+   "atExact": [
+    239,
+    337.5
    ],
    "via": "native select in the drawing: option picked by its label",
    "state": {
@@ -868,7 +1072,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1 (3)",
+     "tab": "Part 1 Drawing 1 (4)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -921,24 +1125,30 @@
       }
      ],
      "annotations": [],
-     "selection": [],
+     "selection": [
+      {
+       "kind": "VIEW",
+       "owner": "Front"
+      }
+     ],
      "viewport": {
       "sheet_px": [
-       75,
-       80,
-       1716,
-       959
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.17026
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 301716,
-   "te": 301716
+   "t": 317531,
+   "te": 317531,
+   "shot": "hm1222-drw-vprops-tangent-phantom-ok--t1-s04.png"
   },
   {
    "step": 5,
@@ -948,7 +1158,7 @@
     "ms": 800
    },
    "ok": true,
-   "ti": 301716,
+   "ti": 317888,
    "state": {
     "focus": {
      "kind": "other",
@@ -1072,7 +1282,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1 (3)",
+     "tab": "Part 1 Drawing 1 (4)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -1125,24 +1335,29 @@
       }
      ],
      "annotations": [],
-     "selection": [],
+     "selection": [
+      {
+       "kind": "VIEW",
+       "owner": "Front"
+      }
+     ],
      "viewport": {
       "sheet_px": [
-       75,
-       80,
-       1716,
-       959
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.17026
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 328241,
-   "te": 328241
+   "t": 334986,
+   "te": 334986
   },
   {
    "step": 6,
@@ -1153,13 +1368,46 @@
     }
    },
    "ok": true,
-   "ti": 328241,
-   "tmove": 328422,
-   "moves": 1,
-   "tdown": 328746,
+   "ti": 334987,
+   "tmove": 335251,
+   "moves": 2,
+   "mt": [
+    335251,
+    335275,
+    335298,
+    335351,
+    335377,
+    335411,
+    335440,
+    335498,
+    335524,
+    335546,
+    335573,
+    335591,
+    335612,
+    335639,
+    335657,
+    335674,
+    335694,
+    335707,
+    335723,
+    335739,
+    335756,
+    335773,
+    335791,
+    335807,
+    335822,
+    335838,
+    336112
+   ],
+   "tdown": 336112,
    "at": [
-    674,
+    293,
     90
+   ],
+   "atExact": [
+    293,
+    89.5
    ],
    "state": {
     "focus": {
@@ -1187,7 +1435,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1 (3)",
+     "tab": "Part 1 Drawing 1 (4)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -1243,21 +1491,22 @@
      "selection": [],
      "viewport": {
       "sheet_px": [
-       623,
+       432,
        110,
-       1716,
+       1526,
        955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.25563
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 355317,
-   "te": 355317
+   "t": 352067,
+   "te": 352067,
+   "shot": "hm1222-drw-vprops-tangent-phantom-ok--t1-s06.png"
   },
   {
    "step": 7,
@@ -1266,7 +1515,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 355317,
+   "ti": 352389,
    "state": {
     "focus": {
      "kind": "other",
@@ -1293,7 +1542,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1 (3)",
+     "tab": "Part 1 Drawing 1 (4)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -1349,22 +1598,32 @@
      "selection": [],
      "viewport": {
       "sheet_px": [
-       623,
+       432,
        110,
-       1716,
+       1526,
        955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.25563
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 396159,
-   "te": 396159
+   "t": 382142,
+   "te": 382142
   }
  ],
- "t0_epoch_ms": 1795755508461
+ "t0_epoch_ms": 1797965537085,
+ "account": {
+  "reset": [],
+  "now": {
+   "sketchShowConstraints": false,
+   "previousSketchFont": "OpenSans-Regular.ttf",
+   "sketchShowExpressions": false,
+   "sketchShowErrors": true,
+   "sketchAutoNormalView": false
+  }
+ }
 }

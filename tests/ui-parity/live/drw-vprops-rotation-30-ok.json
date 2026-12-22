@@ -1,20 +1,20 @@
 {
  "scenario": "drw-vprops-rotation-30-ok",
- "recorded": "2026-11-27T05:27:49.526Z",
+ "recorded": "2026-12-22T18:41:43.187Z",
  "app": {
   "name": "live",
-  "version": "web runtime 0adacf98979b8345c542",
+  "version": "web runtime 4c2d0459d25659e861f8",
   "platform": "linux (Chrome over CDP, software GL)",
   "viewport": [
    1919,
    992
   ],
-  "recorder": "2026-11-14.2 dd39e3cf + live2 2026-11-18.1"
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-16.1"
  },
  "live": {
   "document": "060c0461ca301a2c112f155e",
   "workspace": "96663039d748842f7c25efc6",
-  "element": "e28475f51fccecd24c42745b",
+  "element": "d72f9f779f8b3599ad9f6eb1",
   "start": "block-drawing",
   "startElement": "d0643b8ab31b96fd21acb45e",
   "runner": "live2 .nstate-uip-4.json"
@@ -45,7 +45,7 @@
   "tooltip": null,
   "sketch": null,
   "drawing": {
-   "tab": "Part 1 Drawing 1 (3)",
+   "tab": "Part 1 Drawing 1 (4)",
    "sheet": "Sheet1",
    "sheets": [
     "Sheet1"
@@ -101,16 +101,16 @@
    "selection": [],
    "viewport": {
     "sheet_px": [
-     623,
+     432,
      110,
-     1716,
+     1526,
      955
     ],
     "sheet_mm": [
      279.4,
      215.9
     ],
-    "mmPerPixel": 0.25563
+    "mmPerPixel": 0.25539
    }
   }
  },
@@ -124,13 +124,87 @@
     }
    },
    "ok": true,
-   "ti": 203952,
-   "tmove": 205349,
-   "moves": 1,
-   "tdown": 205700,
+   "ti": 248236,
+   "tmove": 249514,
+   "moves": 2,
+   "mt": [
+    249515,
+    249525,
+    249543,
+    249572,
+    249593,
+    249694,
+    249720,
+    249752,
+    249955,
+    249998,
+    250081,
+    250136,
+    250219,
+    250302,
+    250388,
+    250428,
+    250509,
+    250649,
+    250772,
+    250795,
+    250858,
+    250927,
+    250998,
+    251054,
+    251126,
+    251193,
+    251295,
+    251356,
+    251408,
+    251452,
+    251539,
+    251758,
+    251778,
+    251857,
+    251936,
+    252033,
+    252439,
+    252489,
+    252570,
+    252657,
+    252828,
+    252931,
+    252990,
+    253066,
+    253141,
+    253440,
+    253480,
+    253605,
+    253694,
+    253799,
+    253932,
+    254009,
+    254355,
+    254401,
+    254486,
+    254552,
+    254676,
+    254769,
+    254815,
+    254888,
+    254986,
+    255090,
+    255398,
+    255454,
+    255500,
+    255597,
+    256047,
+    256334
+   ],
+   "tdown": 256333,
    "at": [
-    940,
+    749,
     638
+   ],
+   "atExact": [
+    749.26,
+    638.1832
    ],
    "state": {
     "focus": {
@@ -148,13 +222,13 @@
       "View orientation",
       "Tangent edges",
       "Adjust linestyle...",
-      "Insert custom table of start block Copy 2 ...",
+      "Insert custom table of start block Copy 7 ...",
       "",
       "View properties...",
       "Order",
       "Align views",
       "",
-      "Switch to start block Copy 2",
+      "Switch to start block Copy 7",
       "Move to sheet...",
       "Copy",
       "Paste as table",
@@ -234,7 +308,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1 (3)",
+     "tab": "Part 1 Drawing 1 (4)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -295,21 +369,22 @@
      ],
      "viewport": {
       "sheet_px": [
-       623,
+       432,
        110,
-       1716,
+       1526,
        955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.25563
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 231431,
-   "te": 231432
+   "t": 272706,
+   "te": 272706,
+   "shot": "hm1222-drw-vprops-rotation-30-ok--t1-s01.png"
   },
   {
    "step": 2,
@@ -320,13 +395,61 @@
     }
    },
    "ok": true,
-   "ti": 231432,
-   "tmove": 231518,
-   "moves": 2,
-   "tdown": 232673,
+   "ti": 273244,
+   "tmove": 273514,
+   "moves": 3,
+   "mt": [
+    273514,
+    273536,
+    273561,
+    273586,
+    273671,
+    273787,
+    273799,
+    273926,
+    274009,
+    274054,
+    274077,
+    274098,
+    274123,
+    274147,
+    274158,
+    274181,
+    274197,
+    274216,
+    274239,
+    274259,
+    274295,
+    274310,
+    274338,
+    274350,
+    274378,
+    274392,
+    274409,
+    274432,
+    274450,
+    274491,
+    274518,
+    274546,
+    274559,
+    274590,
+    274611,
+    274627,
+    274650,
+    274983,
+    275008,
+    275025,
+    275043,
+    275758
+   ],
+   "tdown": 275758,
    "at": [
-    1065,
-    298
+    875,
+    299
+   ],
+   "atExact": [
+    875,
+    298.8359375
    ],
    "state": {
     "focus": {
@@ -451,7 +574,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1 (3)",
+     "tab": "Part 1 Drawing 1 (4)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -504,24 +627,30 @@
       }
      ],
      "annotations": [],
-     "selection": [],
+     "selection": [
+      {
+       "kind": "VIEW",
+       "owner": "Front"
+      }
+     ],
      "viewport": {
       "sheet_px": [
-       75,
-       80,
-       1716,
-       959
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.17026
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 259048,
-   "te": 259048
+   "t": 292817,
+   "te": 292817,
+   "shot": "hm1222-drw-vprops-rotation-30-ok--t1-s02.png"
   },
   {
    "step": 3,
@@ -531,7 +660,7 @@
     "ms": 800
    },
    "ok": true,
-   "ti": 259048,
+   "ti": 293196,
    "state": {
     "focus": {
      "kind": "other",
@@ -655,7 +784,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1 (3)",
+     "tab": "Part 1 Drawing 1 (4)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -708,24 +837,29 @@
       }
      ],
      "annotations": [],
-     "selection": [],
+     "selection": [
+      {
+       "kind": "VIEW",
+       "owner": "Front"
+      }
+     ],
      "viewport": {
       "sheet_px": [
-       75,
-       80,
-       1716,
-       959
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.17026
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 286517,
-   "te": 286517
+   "t": 310422,
+   "te": 310424
   },
   {
    "step": 4,
@@ -736,13 +870,84 @@
     }
    },
    "ok": true,
-   "ti": 286517,
-   "tmove": 286650,
-   "moves": 1,
-   "tdown": 286964,
+   "ti": 310427,
+   "tmove": 310688,
+   "moves": 2,
+   "mt": [
+    310688,
+    310716,
+    310753,
+    310807,
+    310864,
+    310923,
+    310970,
+    311033,
+    311084,
+    311123,
+    311182,
+    311218,
+    311265,
+    311325,
+    311397,
+    311487,
+    311770,
+    311932,
+    311963,
+    312015,
+    312111,
+    312221,
+    312361,
+    312489,
+    312548,
+    312832,
+    312864,
+    312955,
+    313008,
+    313099,
+    313194,
+    313286,
+    313702,
+    313774,
+    313856,
+    314005,
+    314118,
+    314229,
+    314318,
+    314415,
+    314490,
+    315047,
+    315118,
+    315195,
+    315305,
+    315340,
+    315409,
+    315529,
+    315650,
+    315808,
+    316013,
+    316138,
+    316346,
+    316479,
+    316646,
+    316846,
+    316987,
+    317117,
+    317255,
+    317350,
+    317375,
+    317392,
+    317407,
+    317424,
+    317690
+   ],
+   "tdown": 317690,
    "at": [
-    620,
+    239,
     310
+   ],
+   "atExact": [
+    239,
+    309.5
    ],
    "state": {
     "focus": {
@@ -867,7 +1072,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1 (3)",
+     "tab": "Part 1 Drawing 1 (4)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -920,24 +1125,30 @@
       }
      ],
      "annotations": [],
-     "selection": [],
+     "selection": [
+      {
+       "kind": "VIEW",
+       "owner": "Front"
+      }
+     ],
      "viewport": {
       "sheet_px": [
-       75,
-       80,
-       1716,
-       959
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.17026
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 313729,
-   "te": 313729
+   "t": 333161,
+   "te": 333161,
+   "shot": "hm1222-drw-vprops-rotation-30-ok--t1-s04.png"
   },
   {
    "step": 5,
@@ -946,11 +1157,14 @@
     "key": "mod+a"
    },
    "ok": true,
-   "ti": 313729,
+   "ti": 333492,
    "pointer": {
-    "at": null,
+    "at": [
+     992,
+     38
+    ],
     "hover": [],
-    "element": null
+    "element": "div.navbar-document-and-workspace-names.os-row"
    },
    "state": {
     "focus": {
@@ -1075,7 +1289,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1 (3)",
+     "tab": "Part 1 Drawing 1 (4)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -1128,24 +1342,30 @@
       }
      ],
      "annotations": [],
-     "selection": [],
+     "selection": [
+      {
+       "kind": "VIEW",
+       "owner": "Front"
+      }
+     ],
      "viewport": {
       "sheet_px": [
-       75,
-       80,
-       1716,
-       959
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.17026
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 339113,
-   "te": 339113
+   "t": 348793,
+   "te": 348793,
+   "shot": "hm1222-drw-vprops-rotation-30-ok--t1-s05.png"
   },
   {
    "step": 6,
@@ -1154,8 +1374,8 @@
     "text": "30"
    },
    "ok": true,
-   "ti": 339113,
-   "tdown": 339113,
+   "ti": 349058,
+   "tdown": 349058,
    "state": {
     "focus": {
      "kind": "other",
@@ -1279,7 +1499,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1 (3)",
+     "tab": "Part 1 Drawing 1 (4)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -1332,24 +1552,30 @@
       }
      ],
      "annotations": [],
-     "selection": [],
+     "selection": [
+      {
+       "kind": "VIEW",
+       "owner": "Front"
+      }
+     ],
      "viewport": {
       "sheet_px": [
-       75,
-       80,
-       1716,
-       959
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.17026
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 365672,
-   "te": 365672
+   "t": 365898,
+   "te": 365898,
+   "shot": "hm1222-drw-vprops-rotation-30-ok--t1-s06.png"
   },
   {
    "step": 7,
@@ -1358,13 +1584,16 @@
     "key": "Enter"
    },
    "ok": true,
-   "ti": 365672,
+   "ti": 366299,
    "pointer": {
-    "at": null,
+    "at": [
+     992,
+     38
+    ],
     "hover": [],
-    "element": null
+    "element": "div.navbar-document-and-workspace-names.os-row"
    },
-   "tdown": 365678,
+   "tdown": 366312,
    "state": {
     "focus": {
      "kind": "other",
@@ -1488,7 +1717,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1 (3)",
+     "tab": "Part 1 Drawing 1 (4)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -1541,24 +1770,30 @@
       }
      ],
      "annotations": [],
-     "selection": [],
+     "selection": [
+      {
+       "kind": "VIEW",
+       "owner": "Front"
+      }
+     ],
      "viewport": {
       "sheet_px": [
-       75,
-       80,
-       1716,
-       959
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.17026
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 391803,
-   "te": 391803
+   "t": 382415,
+   "te": 382415,
+   "shot": "hm1222-drw-vprops-rotation-30-ok--t1-s07.png"
   },
   {
    "step": 8,
@@ -1568,7 +1803,7 @@
     "ms": 600
    },
    "ok": true,
-   "ti": 391803,
+   "ti": 382751,
    "state": {
     "focus": {
      "kind": "other",
@@ -1692,7 +1927,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1 (3)",
+     "tab": "Part 1 Drawing 1 (4)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -1745,24 +1980,29 @@
       }
      ],
      "annotations": [],
-     "selection": [],
+     "selection": [
+      {
+       "kind": "VIEW",
+       "owner": "Front"
+      }
+     ],
      "viewport": {
       "sheet_px": [
-       75,
-       80,
-       1716,
-       959
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.17026
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 417829,
-   "te": 417829
+   "t": 398619,
+   "te": 398619
   },
   {
    "step": 9,
@@ -1773,13 +2013,43 @@
     }
    },
    "ok": true,
-   "ti": 417829,
-   "tmove": 417946,
-   "moves": 1,
-   "tdown": 418245,
+   "ti": 398620,
+   "tmove": 398828,
+   "moves": 2,
+   "mt": [
+    398828,
+    398854,
+    398871,
+    398888,
+    398928,
+    398957,
+    398978,
+    399004,
+    399021,
+    399041,
+    399064,
+    399089,
+    399105,
+    399119,
+    399137,
+    399154,
+    399170,
+    399187,
+    399204,
+    399219,
+    399237,
+    399252,
+    399270,
+    399547
+   ],
+   "tdown": 399547,
    "at": [
-    674,
+    293,
     90
+   ],
+   "atExact": [
+    293,
+    89.5
    ],
    "state": {
     "focus": {
@@ -1807,7 +2077,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1 (3)",
+     "tab": "Part 1 Drawing 1 (4)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -1863,21 +2133,22 @@
      "selection": [],
      "viewport": {
       "sheet_px": [
-       623,
+       432,
        110,
-       1716,
+       1526,
        955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.25563
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 444311,
-   "te": 444311
+   "t": 415493,
+   "te": 415493,
+   "shot": "hm1222-drw-vprops-rotation-30-ok--t1-s09.png"
   },
   {
    "step": 10,
@@ -1886,7 +2157,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 444312,
+   "ti": 416004,
    "state": {
     "focus": {
      "kind": "other",
@@ -1913,7 +2184,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1 (3)",
+     "tab": "Part 1 Drawing 1 (4)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -1969,22 +2240,32 @@
      "selection": [],
      "viewport": {
       "sheet_px": [
-       623,
+       432,
        110,
-       1716,
+       1526,
        955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.25563
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 483722,
-   "te": 483722
+   "t": 447605,
+   "te": 447605
   }
  ],
- "t0_epoch_ms": 1795757080730
+ "t0_epoch_ms": 1797964668670,
+ "account": {
+  "reset": [],
+  "now": {
+   "sketchShowConstraints": false,
+   "previousSketchFont": "OpenSans-Regular.ttf",
+   "sketchShowExpressions": false,
+   "sketchShowErrors": true,
+   "sketchAutoNormalView": false
+  }
+ }
 }

@@ -1,18 +1,23 @@
 {
  "scenario": "drw-hole-table",
- "recorded": "2026-11-06T09:53:56.672Z",
+ "recorded": "2026-12-22T19:02:26.046Z",
  "app": {
   "name": "live",
-  "version": "web runtime ca5abdc1f92d5fa41125",
+  "version": "web runtime 4c2d0459d25659e861f8",
   "platform": "linux (Chrome over CDP, software GL)",
-  "recorder": "2026-11-06.1 backfilled"
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-16.1"
  },
  "live": {
-  "document": "372245a4cbbdaa48cb0bdfdb",
-  "workspace": "4c74b00690b3ab194f1c78a9",
-  "element": "0b0454b743c1b20ff4fa3293",
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "96663039d748842f7c25efc6",
+  "element": "848252558da35c3449ac95ec",
   "start": "hole-plate-drawing",
-  "startElement": "164441c15ca44d6dfc6c413e"
+  "startElement": "906fcbd34e71cf14d3489c36",
+  "runner": "live2 .nstate-uip-4.json"
  },
  "start": {
   "focus": {
@@ -21,6 +26,7 @@
   },
   "dialog": null,
   "dialogs": [],
+  "panels": null,
   "list": null,
   "selection": {
    "count": 0,
@@ -39,7 +45,7 @@
   "tooltip": null,
   "sketch": null,
   "drawing": {
-   "tab": "Part 1 Drawing 1",
+   "tab": "Part 1 Drawing 1 (4)",
    "sheet": "Sheet1",
    "sheets": [
     "Sheet1"
@@ -49,6 +55,10 @@
     {
      "name": "Front",
      "kind": "base",
+     "position": [
+      81,
+      81
+     ],
      "parent": null,
      "scale": "1:1",
      "brokenOut": 0
@@ -56,6 +66,10 @@
     {
      "name": "Isometric",
      "kind": "isometric",
+     "position": [
+      198.4,
+      160.8
+     ],
      "parent": "Front",
      "scale": "1:1",
      "brokenOut": 0
@@ -63,6 +77,10 @@
     {
      "name": "Right",
      "kind": "projected",
+     "position": [
+      198.4,
+      81
+     ],
      "parent": "Front",
      "scale": "1:1",
      "brokenOut": 0
@@ -70,13 +88,30 @@
     {
      "name": "Top",
      "kind": "projected",
+     "position": [
+      81,
+      160.8
+     ],
      "parent": "Front",
      "scale": "1:1",
      "brokenOut": 0
     }
    ],
    "annotations": [],
-   "selection": []
+   "selection": [],
+   "viewport": {
+    "sheet_px": [
+     432,
+     110,
+     1526,
+     955
+    ],
+    "sheet_mm": [
+     279.4,
+     215.9
+    ],
+    "mmPerPixel": 0.25539
+   }
   }
  },
  "steps": [
@@ -89,7 +124,25 @@
     }
    },
    "ok": true,
+   "ti": 231784,
+   "tmove": 231969,
+   "moves": 2,
+   "mt": [
+    231969,
+    231989,
+    232003,
+    232020,
+    232046,
+    232079,
+    232311,
+    232573
+   ],
+   "tdown": 232573,
    "at": [
+    954,
+    59
+   ],
+   "atExact": [
     954,
     59
    ],
@@ -105,24 +158,37 @@
       "Hole table",
       "Show location data",
       "Location precision",
-      "0",
-      "0.1",
-      "0.12",
-      "0.123",
-      "0.123 (Drawing)",
-      "0.1234",
-      "0.12345",
-      "0.123456",
       "Views",
       "Sheet",
       "Sheet1",
       "Order",
-      "Top to bottom",
-      "Bottom to top",
       "Select fixed corner"
+     ],
+     "fields": [
+      {
+       "label": "Show location data",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Location precision",
+       "kind": "select",
+       "value": "0.123 (Drawing)"
+      },
+      {
+       "label": "Sheet Sheet1",
+       "kind": "select",
+       "value": ""
+      },
+      {
+       "label": "Order",
+       "kind": "select",
+       "value": "Top to bottom"
+      }
      ]
     },
     "dialogs": [],
+    "panels": null,
     "list": null,
     "selection": {
      "count": 0,
@@ -141,7 +207,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1",
+     "tab": "Part 1 Drawing 1 (4)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -151,6 +217,10 @@
       {
        "name": "Front",
        "kind": "base",
+       "position": [
+        81,
+        81
+       ],
        "parent": null,
        "scale": "1:1",
        "brokenOut": 0
@@ -158,6 +228,10 @@
       {
        "name": "Isometric",
        "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
        "parent": "Front",
        "scale": "1:1",
        "brokenOut": 0
@@ -165,6 +239,10 @@
       {
        "name": "Right",
        "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
        "parent": "Front",
        "scale": "1:1",
        "brokenOut": 0
@@ -172,16 +250,35 @@
       {
        "name": "Top",
        "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
        "parent": "Front",
        "scale": "1:1",
        "brokenOut": 0
       }
      ],
      "annotations": [],
-     "selection": []
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
     }
    },
-   "t": 244302
+   "t": 248613,
+   "te": 248614,
+   "shot": "hm1222-drw-hole-table--t1-s01.png"
   },
   {
    "step": 2,
@@ -192,9 +289,54 @@
     }
    },
    "ok": true,
+   "ti": 248915,
+   "tmove": 250142,
+   "moves": 2,
+   "mt": [
+    250143,
+    250156,
+    250177,
+    250198,
+    250227,
+    250309,
+    250409,
+    250491,
+    250548,
+    250617,
+    250694,
+    250744,
+    250780,
+    250836,
+    250904,
+    251005,
+    251092,
+    251140,
+    251223,
+    251315,
+    251404,
+    251458,
+    251525,
+    251575,
+    251631,
+    251672,
+    251722,
+    251757,
+    251808,
+    251846,
+    251885,
+    251936,
+    251975,
+    252021,
+    252312
+   ],
+   "tdown": 252312,
    "at": [
     749,
     326
+   ],
+   "atExact": [
+    749.26,
+    325.7368000000002
    ],
    "state": {
     "focus": {
@@ -208,14 +350,6 @@
       "Hole table",
       "Show location data",
       "Location precision",
-      "0",
-      "0.1",
-      "0.12",
-      "0.123",
-      "0.123 (Drawing)",
-      "0.1234",
-      "0.12345",
-      "0.123456",
       "Views",
       "Top",
       "×",
@@ -228,12 +362,33 @@
       "Sheet",
       "Sheet1",
       "Order",
-      "Top to bottom",
-      "Bottom to top",
       "Select fixed corner"
+     ],
+     "fields": [
+      {
+       "label": "Show location data",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Location precision",
+       "kind": "select",
+       "value": "0.123 (Drawing)"
+      },
+      {
+       "label": "Sheet Sheet1",
+       "kind": "select",
+       "value": ""
+      },
+      {
+       "label": "Order",
+       "kind": "select",
+       "value": "Top to bottom"
+      }
      ]
     },
     "dialogs": [],
+    "panels": null,
     "list": null,
     "selection": {
      "count": 0,
@@ -252,7 +407,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1",
+     "tab": "Part 1 Drawing 1 (4)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -262,6 +417,10 @@
       {
        "name": "Front",
        "kind": "base",
+       "position": [
+        81,
+        81
+       ],
        "parent": null,
        "scale": "1:1",
        "brokenOut": 0
@@ -269,6 +428,10 @@
       {
        "name": "Isometric",
        "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
        "parent": "Front",
        "scale": "1:1",
        "brokenOut": 0
@@ -276,6 +439,10 @@
       {
        "name": "Right",
        "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
        "parent": "Front",
        "scale": "1:1",
        "brokenOut": 0
@@ -283,16 +450,35 @@
       {
        "name": "Top",
        "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
        "parent": "Front",
        "scale": "1:1",
        "brokenOut": 0
       }
      ],
      "annotations": [],
-     "selection": []
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
     }
    },
-   "t": 261219
+   "t": 269599,
+   "te": 269599,
+   "shot": "hm1222-drw-hole-table--t1-s02.png"
   },
   {
    "step": 3,
@@ -310,9 +496,32 @@
     }
    },
    "ok": true,
+   "ti": 269938,
+   "tmove": 271467,
+   "moves": 2,
+   "mt": [
+    271468,
+    271495,
+    271523,
+    271677,
+    271695,
+    271785,
+    271857,
+    271965,
+    272063,
+    272152,
+    272476,
+    272510,
+    272840
+   ],
+   "tdown": 272840,
    "at": [
     671,
     404
+   ],
+   "atExact": [
+    670.9493342877595,
+    404.04746571224075
    ],
    "state": {
     "focus": {
@@ -326,14 +535,6 @@
       "Hole table",
       "Show location data",
       "Location precision",
-      "0",
-      "0.1",
-      "0.12",
-      "0.123",
-      "0.123 (Drawing)",
-      "0.1234",
-      "0.12345",
-      "0.123456",
       "Views",
       "Top",
       "×",
@@ -348,12 +549,33 @@
       "Sheet",
       "Sheet1",
       "Order",
-      "Top to bottom",
-      "Bottom to top",
       "Select fixed corner"
+     ],
+     "fields": [
+      {
+       "label": "Show location data",
+       "kind": "checkbox",
+       "value": true
+      },
+      {
+       "label": "Location precision",
+       "kind": "select",
+       "value": "0.123 (Drawing)"
+      },
+      {
+       "label": "Sheet Sheet1",
+       "kind": "select",
+       "value": ""
+      },
+      {
+       "label": "Order",
+       "kind": "select",
+       "value": "Top to bottom"
+      }
      ]
     },
     "dialogs": [],
+    "panels": null,
     "list": null,
     "selection": {
      "count": 0,
@@ -372,7 +594,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1",
+     "tab": "Part 1 Drawing 1 (4)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -382,6 +604,10 @@
       {
        "name": "Front",
        "kind": "base",
+       "position": [
+        81,
+        81
+       ],
        "parent": null,
        "scale": "1:1",
        "brokenOut": 0
@@ -389,6 +615,10 @@
       {
        "name": "Isometric",
        "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
        "parent": "Front",
        "scale": "1:1",
        "brokenOut": 0
@@ -396,6 +626,10 @@
       {
        "name": "Right",
        "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
        "parent": "Front",
        "scale": "1:1",
        "brokenOut": 0
@@ -403,16 +637,40 @@
       {
        "name": "Top",
        "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
        "parent": "Front",
        "scale": "1:1",
        "brokenOut": 0
       }
      ],
      "annotations": [],
-     "selection": []
+     "selection": [
+      {
+       "kind": "EDGE",
+       "owner": "Top"
+      }
+     ],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
     }
    },
-   "t": 278070
+   "t": 288815,
+   "te": 288815,
+   "shot": "hm1222-drw-hole-table--t1-s03.png"
   },
   {
    "step": 4,
@@ -423,9 +681,77 @@
     }
    },
    "ok": true,
+   "ti": 289041,
+   "tmove": 289200,
+   "moves": 2,
+   "mt": [
+    289200,
+    289225,
+    289237,
+    289254,
+    289354,
+    289402,
+    289490,
+    289582,
+    289741,
+    289759,
+    289802,
+    289857,
+    289895,
+    289958,
+    290023,
+    290066,
+    290128,
+    290198,
+    290240,
+    290294,
+    290340,
+    290410,
+    290475,
+    290515,
+    290577,
+    290623,
+    290687,
+    290747,
+    290799,
+    290865,
+    290924,
+    290995,
+    291043,
+    291129,
+    291198,
+    291245,
+    291328,
+    291375,
+    291438,
+    291542,
+    291581,
+    291640,
+    291690,
+    291733,
+    291794,
+    291830,
+    291889,
+    291947,
+    292024,
+    292076,
+    292128,
+    292197,
+    292280,
+    292345,
+    292392,
+    292446,
+    292496,
+    292783
+   ],
+   "tdown": 292783,
    "at": [
     198,
     90
+   ],
+   "atExact": [
+    198,
+    89.5
    ],
    "state": {
     "focus": {
@@ -434,6 +760,7 @@
     },
     "dialog": null,
     "dialogs": [],
+    "panels": null,
     "list": null,
     "selection": {
      "count": 0,
@@ -452,7 +779,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1",
+     "tab": "Part 1 Drawing 1 (4)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -462,6 +789,10 @@
       {
        "name": "Front",
        "kind": "base",
+       "position": [
+        81,
+        81
+       ],
        "parent": null,
        "scale": "1:1",
        "brokenOut": 0
@@ -469,6 +800,10 @@
       {
        "name": "Isometric",
        "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
        "parent": "Front",
        "scale": "1:1",
        "brokenOut": 0
@@ -476,6 +811,10 @@
       {
        "name": "Right",
        "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
        "parent": "Front",
        "scale": "1:1",
        "brokenOut": 0
@@ -483,16 +822,35 @@
       {
        "name": "Top",
        "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
        "parent": "Front",
        "scale": "1:1",
        "brokenOut": 0
       }
      ],
      "annotations": [],
-     "selection": []
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
     }
    },
-   "t": 294602
+   "t": 308124,
+   "te": 308124,
+   "shot": "hm1222-drw-hole-table--t1-s04.png"
   },
   {
    "step": 5,
@@ -506,9 +864,112 @@
     }
    },
    "ok": true,
+   "ti": 308418,
+   "tmove": 309770,
+   "moves": 2,
+   "mt": [
+    309770,
+    309789,
+    309836,
+    309978,
+    309999,
+    310102,
+    310179,
+    310289,
+    310575,
+    310594,
+    310665,
+    310725,
+    310801,
+    311082,
+    311111,
+    311187,
+    311273,
+    311353,
+    311641,
+    311681,
+    311736,
+    311786,
+    311880,
+    311986,
+    312072,
+    312176,
+    312275,
+    312358,
+    312633,
+    312663,
+    312678,
+    312741,
+    312800,
+    312861,
+    312948,
+    313014,
+    313378,
+    313408,
+    313453,
+    313748,
+    313782,
+    313872,
+    313954,
+    314201,
+    314242,
+    314315,
+    314395,
+    314480,
+    314916,
+    314953,
+    314985,
+    315344,
+    315400,
+    315484,
+    315593,
+    315680,
+    316009,
+    316040,
+    316117,
+    316163,
+    316224,
+    316442,
+    316578,
+    316730,
+    316902,
+    317053,
+    317281,
+    317473,
+    317647,
+    317764,
+    317867,
+    317985,
+    318141,
+    318364,
+    318566,
+    318708,
+    318835,
+    318983,
+    319124,
+    319288,
+    319415,
+    319513,
+    319792,
+    319812,
+    319830,
+    319881,
+    319947,
+    320028,
+    320127,
+    320254,
+    320424,
+    320534,
+    320915
+   ],
+   "tdown": 320915,
    "at": [
     1019,
     485
+   ],
+   "atExact": [
+    1019.3299928418039,
+    485.4996420901932
    ],
    "state": {
     "focus": {
@@ -517,6 +978,7 @@
     },
     "dialog": null,
     "dialogs": [],
+    "panels": null,
     "list": null,
     "selection": {
      "count": 0,
@@ -535,7 +997,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1",
+     "tab": "Part 1 Drawing 1 (4)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -545,6 +1007,10 @@
       {
        "name": "Front",
        "kind": "base",
+       "position": [
+        81,
+        81
+       ],
        "parent": null,
        "scale": "1:1",
        "brokenOut": 0
@@ -552,6 +1018,10 @@
       {
        "name": "Isometric",
        "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
        "parent": "Front",
        "scale": "1:1",
        "brokenOut": 0
@@ -559,6 +1029,10 @@
       {
        "name": "Right",
        "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
        "parent": "Front",
        "scale": "1:1",
        "brokenOut": 0
@@ -566,16 +1040,35 @@
       {
        "name": "Top",
        "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
        "parent": "Front",
        "scale": "1:1",
        "brokenOut": 0
       }
      ],
      "annotations": [],
-     "selection": []
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
     }
    },
-   "t": 310178
+   "t": 337935,
+   "te": 337935,
+   "shot": "hm1222-drw-hole-table--t1-s05.png"
   },
   {
    "step": 6,
@@ -584,6 +1077,16 @@
     "key": "Escape"
    },
    "ok": true,
+   "ti": 338253,
+   "pointer": {
+    "at": [
+     980,
+     36
+    ],
+    "hover": [],
+    "element": "div.navbar-document-and-workspace-names.os-row"
+   },
+   "tdown": 338273,
    "state": {
     "focus": {
      "kind": "other",
@@ -591,6 +1094,7 @@
     },
     "dialog": null,
     "dialogs": [],
+    "panels": null,
     "list": null,
     "selection": {
      "count": 0,
@@ -609,7 +1113,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 1",
+     "tab": "Part 1 Drawing 1 (4)",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -619,6 +1123,10 @@
       {
        "name": "Front",
        "kind": "base",
+       "position": [
+        81,
+        81
+       ],
        "parent": null,
        "scale": "1:1",
        "brokenOut": 0
@@ -626,6 +1134,10 @@
       {
        "name": "Isometric",
        "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
        "parent": "Front",
        "scale": "1:1",
        "brokenOut": 0
@@ -633,6 +1145,10 @@
       {
        "name": "Right",
        "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
        "parent": "Front",
        "scale": "1:1",
        "brokenOut": 0
@@ -640,16 +1156,46 @@
       {
        "name": "Top",
        "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
        "parent": "Front",
        "scale": "1:1",
        "brokenOut": 0
       }
      ],
      "annotations": [],
-     "selection": []
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
     }
    },
-   "t": 327158
+   "t": 355565,
+   "te": 355565,
+   "shot": "hm1222-drw-hole-table--t1-s06.png"
   }
- ]
+ ],
+ "t0_epoch_ms": 1797965927908,
+ "account": {
+  "reset": [],
+  "now": {
+   "sketchShowConstraints": false,
+   "previousSketchFont": "OpenSans-Regular.ttf",
+   "sketchShowExpressions": false,
+   "sketchShowErrors": true,
+   "sketchAutoNormalView": false
+  }
+ }
 }
