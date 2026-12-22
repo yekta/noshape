@@ -312,8 +312,8 @@ const SNAP_RADIUS_PX: f64 = 7.5;
 /// Whether curve `c` is within snap reach `r` of the pointer at `p`. Live measures a circle, an arc or a line beside it from
 /// half a pixel right of and below it (live2 hm1222-ptcdist: a level line 7.33 px below is taken, 7.33 above not; a plumb
 /// one 7.83 px right is, 7.83 left not, 6.66 is; ev1213-sketch-line-end-{1p5,1p75}-outside-circle-rim: a rim 6.02 px left
-/// is, 7.01 not). Past a line's end, from the pointer (live 590: an end 7 px left is taken, 8 not); past an arc's, as a
-/// point (not measured in live).
+/// is, 7.01 not). Past a line's end, from the pointer (live 590: an end 7 px left is taken, 8 not); past an arc's,
+/// from a pixel right of it (live2 hm1222-arcend: an end 6 px left, 7 above or 8 right is taken, 7 left or 8 above not).
 pub fn curve_in_reach(c: &Curve2, p: DVec2, screen: Option<&crate::geom::ScreenMetric>, r: f64) -> bool {
     let Some(m) = screen else { return c.closest(p).2 <= r };
     let from = p + m.0.inverse() * DVec2::splat(0.5 * r / SNAP_RADIUS_PX);
@@ -322,11 +322,8 @@ pub fn curve_in_reach(c: &Curve2, p: DVec2, screen: Option<&crate::geom::ScreenM
         let beside = q != *a && q != *b;
         return if beside { m.len(m.closest_on_segment(*a, *b, from) - from) <= r } else { m.len(q - p) <= r };
     }
-    let past_arc = matches!(c, Curve2::Arc { center, start_angle, end_angle, .. }
-        if crate::geom::angle_in_range((p - *center).to_angle(), *start_angle, end_angle - start_angle, 0.0).is_none());
-    if past_arc {
-        let end = c.closest(p).1 - p;
-        return m.len(end) <= r && left_within(m.0 * end, r - POINTER_RIGHT_SHORT_PX * r / SNAP_RADIUS_PX);
+    if let Some(end) = c.arc_end_at(p) {
+        return (m.0 * (end - p) - DVec2::X * (r / SNAP_RADIUS_PX)).length() <= r;
     }
     c.chord_distance(from, m).unwrap_or_else(|| m.len(c.closest(p).1 - p)) <= r
 }
@@ -1180,6 +1177,28 @@ mod tests {
             let mut sk = Sketch::new();
             sk.add_line(v(x - 100.0, 0.0), v(x, 0.0));
             assert_eq!(!infer(&sk, DVec2::ZERO, &ctx).is_empty(), taken, "a line's end {x}");
+        }
+        // Live2 hm1222-arcend: a half circle over the top, the pointer right of or below its right end, left of its left one.
+        for (right, at, taken) in [
+            (true, v(-5.0, 0.0), true),
+            (true, v(-6.0, 0.0), true),
+            (true, v(-7.0, 0.0), false),
+            (true, v(-8.0, 0.0), false),
+            (true, v(0.0, 5.0), true),
+            (true, v(0.0, 6.0), true),
+            (true, v(0.0, 7.0), true),
+            (true, v(0.0, 8.0), false),
+            (false, v(5.0, 0.0), true),
+            (false, v(6.0, 0.0), true),
+            (false, v(7.0, 0.0), true),
+            (false, v(8.0, 0.0), true),
+        ] {
+            let mut sk = Sketch::new();
+            let radius = 36.5;
+            let centre = at + v(if right { -radius } else { radius }, 0.0);
+            sk.add_arc_angles(centre, radius, 0.0, std::f64::consts::PI);
+            let i = infer(&sk, DVec2::ZERO, &ctx).into_iter().find(|i| i.position.distance(at) < 1e-9);
+            assert_eq!(i.is_some(), taken, "an arc's end at {at:?}");
         }
         for (to, radius, taken) in [
             (v(-24.0, -1.0), 18.0, true),

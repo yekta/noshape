@@ -393,14 +393,21 @@ impl Curve2 {
         Some((0..(sweep / step - 1e-9).ceil() as usize).map(move |i| (at(step * i as f64), at((step * (i + 1) as f64).min(sweep)))))
     }
 
+    /// The arc's end `p` is nearest to on it, `p` past that end or exactly at its angle; None beside the arc.
+    pub(crate) fn arc_end_at(&self, p: DVec2) -> Option<DVec2> {
+        let Curve2::Arc { radius, start_angle, end_angle, .. } = self else { return None };
+        let q = self.closest(p).1;
+        [*start_angle, *end_angle].into_iter().map(|t| self.point(t)).find(|e| q.distance(*e) <= radius * 1e-9)
+    }
+
     /// Where live puts a point clicked at `p` onto a circle or arc (live2 hm1222-ptczoom, 79 clicks): `p` drops onto the
     /// chord whose infinite line is nearest, of those it lies no further past the end of than off the line, and the foot
     /// moves out along the radius. Two as near: the later (live ev1213-sketch-line-ended-near-circle-rim). None: another
     /// curve, or beyond the arc's ends.
     pub fn closest_on_chords(&self, p: DVec2) -> Option<DVec2> {
         let (Curve2::Circle { center, radius } | Curve2::Arc { center, radius, .. }) = self else { return None };
-        if let Curve2::Arc { start_angle, end_angle, .. } = self {
-            angle_in_range((p - *center).to_angle(), *start_angle, end_angle - start_angle, 0.0)?;
+        if self.arc_end_at(p).is_some() {
+            return None;
         }
         let slack = radius * 1e-9;
         let mut best: Option<(f64, DVec2)> = None;
