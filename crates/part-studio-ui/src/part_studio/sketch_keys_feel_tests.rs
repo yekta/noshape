@@ -246,6 +246,37 @@ fn press_label(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<P
     event(cx, ViewportEvent::ToolUp { position: at, modifiers: Modifiers::default() });
 }
 
+/// Live2 hm1221-userflow4 s321, s525: a label double-clicked, its value typed and Enter: the dimension goes dark under the
+/// still pointer, and lights again on the next move over it. s376: with something picked for a dimension another one's
+/// label under the pointer doesn't light.
+#[gpui::test]
+fn a_dimensions_label_goes_dark_with_enter_and_while_one_is_placed(cx: &mut TestAppContext) {
+    let (window, view, cid, at) = dimensioned_line(cx, "dim-label-dark");
+    let over = |cx: &mut TestAppContext, on: bool| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+            let vp = v.viewport.clone();
+            v.on_viewport_event(&vp, &ViewportEvent::LabelHover(on.then(|| super::super::dim_label_hit(cid))), w, cx);
+        })).unwrap();
+    };
+    let lit = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().hover_constraint);
+    keys(cx, window, &["escape"]);
+    over(cx, true);
+    assert_eq!(lit(cx), Some(cid), "hovered");
+    press_label(cx, window, &view, cid, at, 1);
+    press_label(cx, window, &view, cid, at, 2);
+    keys(cx, window, &["2", "5", "enter"]);
+    assert_eq!((lit(cx), dimensions(cx, &view).len()), (None, 1), "the value taken");
+    over(cx, true);
+    assert_eq!(lit(cx), Some(cid), "moved over it");
+    over(cx, false);
+    keys(cx, window, &["d"]);
+    let p = sk(cx, &view, 3., 5.);
+    click(cx, window, &view, p);
+    assert_eq!(cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().tool_picks().len()), 1, "the line picked");
+    over(cx, true);
+    assert_eq!(lit(cx), None, "placing");
+}
+
 /// Live2 ev1212-sketch-dimension-select-delete: with the Dimension tool still on after a length is typed, a click on
 /// its label selects it and Delete removes it.
 #[gpui::test]

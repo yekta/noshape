@@ -1571,7 +1571,7 @@ impl PartStudioView {
         // Mid-draw what the snap lands on lights, not what the pointer's pick is (the rubber band under it): the point,
         // the line for its midpoint or a point on it (live hover-matrix-1121 sk/inference-on-point-at,
         // inference-mid-of-line-at).
-        if let Some((ed, e)) = self.sketch.as_ref().filter(|ed| ed.mid_draw()).and_then(|ed| Some((ed, ed.inference.as_ref()?.entity?))) {
+        if let Some((ed, e)) = self.sketch.as_ref().filter(|ed| ed.mid_draw()).and_then(|ed| Some((ed, ed.shown_inference()?.entity?))) {
             return vec![Reference::SketchEntity { sketch: ed.feature, entity: e.0 }];
         }
         // Live sketch-drag-1125: nothing lights while the open sketch's geometry is dragged (qa SKETCH-DRAG-FILLS-HOVER:

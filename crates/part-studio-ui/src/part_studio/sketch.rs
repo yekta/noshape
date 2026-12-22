@@ -1944,6 +1944,13 @@ impl PartStudioView {
         self.sketch.as_ref().is_some_and(|ed| ed.tool.draws() || matches!(ed.tool, Tool::Trim | Tool::Offset))
     }
 
+    /// The Dimension tool has something picked: its next press places the label or picks geometry, so another dimension's
+    /// label under the pointer doesn't light (live2 hm1221-userflow4 s376: the circle's centre under one lights, and is
+    /// picked).
+    fn placing_dimension(&self) -> bool {
+        self.sketch.as_ref().is_some_and(|ed| ed.tool == Tool::Dimension && !ed.tool_picks().is_empty())
+    }
+
     /// The open sketch's entity scene pick `id` stands for.
     fn sketch_entity_of_pick(&self, id: u32) -> Option<noshape_sketch::EntityId> {
         let feature = self.sketch.as_ref()?.feature;
@@ -2073,7 +2080,10 @@ impl PartStudioView {
         // (Nor a plane parallel to it: live2 hm1219-pointpick-model s27, t1 = t2: in a sketch on the block's top face the Top
         // plane under the pointer stays dark and the click clears the selection.)
         let parallel = r.as_ref().is_some_and(|r| self.parallel_to_sketch_plane(r));
-        if drawing || parallel || self.over_extended_line(cx) || (!use_face && r.as_ref().is_some_and(|r| self.is_own_sketch_plane(r, cx))) {
+        // Nor a region while a dimension is being placed over it (live2 hm1221-userflow4 s249, s283, s303, s352; with nothing
+        // picked it lights).
+        let placing = self.placing_dimension() && matches!(r, Some(Reference::SketchRegion { .. }));
+        if drawing || placing || parallel || self.over_extended_line(cx) || (!use_face && r.as_ref().is_some_and(|r| self.is_own_sketch_plane(r, cx))) {
             if self.hover.take().is_some() {
                 self.refresh_scene(false, cx);
             }
@@ -2208,7 +2218,7 @@ impl PartStudioView {
             // A dimension label in the frame (`sketch_dimension_overlay`):
             // what its GPUI element did on hover and press.
             ViewportEvent::LabelHover(id) => {
-                let new = id.and_then(dim_label_of).filter(|_| !self.labels_inert());
+                let new = id.and_then(dim_label_of).filter(|_| !self.labels_inert() && !self.placing_dimension());
                 let prev = self.ui_mut().and_then(|u| std::mem::replace(&mut u.label_hover, new));
                 if let Some(ed) = &mut self.sketch {
                     let hover = match new {
@@ -3876,6 +3886,17 @@ impl PartStudioView {
                 // A chamfer's second box keeps the focus (live sketch-tools-1123).
                 if self.dim_input.is_none() {
                     window.focus(&self.focus, cx);
+                    // The value taken, nothing lights under the still pointer, the dimension neither (live2
+                    // hm1221-userflow4 s321, s525).
+                    self.hold_sketch_hover(self.viewport.read(cx).pointer_position());
+                    self.ui.sketch_hover_held_by_esc = false;
+                    if let Some(u) = self.ui_mut() {
+                        u.label_hover = None;
+                    }
+                    if let Some(ed) = &mut self.sketch {
+                        ed.hover_constraint = None;
+                    }
+                    self.viewport.update(cx, |v, _| v.say_label_again());
                 }
             }
             Some(Err(e)) if e == crate::sketch_mode::SKETCH_NOT_SOLVED => {
@@ -6751,7 +6772,7 @@ impl PartStudioView {
                     .whitespace_nowrap()
                     .children(dim_label_parts(text))
                     .on_hover(cx.listener(move |this, h: &bool, _, cx| {
-                        let h = *h && !this.labels_inert();
+                        let h = *h && !this.labels_inert() && !this.placing_dimension();
                         if let Some(u) = this.ui_mut() {
                             u.label_hover = if h { Some(cid) } else { u.label_hover.filter(|c| *c != cid) };
                         }
@@ -7316,7 +7337,7 @@ impl PartStudioView {
         // ---- inference icon next to the cursor
         // (By the pointer, not the snapped point: live2's combo crops, centred on the pointer, keep the glyphs in place
         // while the point holds still.)
-        let snapping = ed.tool.draws() && ed.inference.is_some() || ed.dragged_point().is_some();
+        let snapping = ed.tool.draws() && ed.shown_inference().is_some() || ed.dragged_point().is_some();
         if snapping
             && let Some(at) = ed.cursor.or(ed.inference.as_ref().map(|i| i.position))
             && let Some((x, y)) = project(at)

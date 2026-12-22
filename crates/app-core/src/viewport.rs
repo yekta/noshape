@@ -1223,6 +1223,11 @@ impl Viewport {
         self.hover_id_stale = true;
     }
 
+    /// The studio let go of the lit label under the still pointer: the next move over it says it again.
+    pub fn say_label_again(&mut self) {
+        self.hover_label = None;
+    }
+
     /// A camera or geometry change's hover re-pick waits for the view to settle (60 ms of quiet, wall-clock time).
     pub fn hover_refresh_pending(&self) -> bool {
         self.hover_refresh_pending

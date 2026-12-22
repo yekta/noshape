@@ -178,6 +178,67 @@ fn sketch_fillet_lights_a_line_beside_a_corner_as_select(cx: &mut TestAppContext
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
+/// Live2 hm1221-userflow4 s249, s283, s303, s352: with a line picked for a dimension the region under the pointer stays
+/// dark; before the pick it lights. s16-s94: a line's click leaves its new end plain under the still pointer. s470: so
+/// does a slot's width click its new side.
+#[gpui::test]
+fn a_region_stays_dark_while_a_dimension_is_placed_and_a_click_leaves_its_end_plain(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view) = sketch_with(cx, "dim-over-region", Tool::CornerRect);
+    click(cx, window, &view, (400., 250.));
+    click(cx, window, &view, (650., 400.));
+    let tool = |cx: &mut TestAppContext, t: Tool| cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(t, w, cx))).unwrap();
+    tool(cx, Tool::Dimension);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let pointer = Pointer::new(cx, window, &view);
+    let region = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().hover_region.is_some());
+    let lit = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).highlighted_hover(cx).len());
+    let inside = DVec2::new(560., 340.);
+    pointer.move_to(cx, &view, inside);
+    let before = region(cx);
+    let (_, a, b) = lines_on_screen(cx, &view)[0];
+    pointer.move_to(cx, &view, (a + b) * 0.5);
+    pointer.click(cx, &view, (a + b) * 0.5);
+    pointer.move_to(cx, &view, inside);
+    let picks = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().tool_picks().len());
+    assert_eq!((before, picks, region(cx), lit(cx)), (true, 1, false, 0), "(region before, picks, region while placing, lit)");
+    keys(cx, window, &["escape", "escape"]);
+    tool(cx, Tool::Line);
+    let mut wrong = Vec::new();
+    for p in [DVec2::new(700., 250.), DVec2::new(800., 300.), DVec2::new(760., 420.)] {
+        pointer.move_to(cx, &view, p);
+        pointer.click(cx, &view, p);
+        pointer.settle(cx, &view);
+        if lit(cx) != 0 {
+            wrong.push(format!("line at {p:?}: lit {:?}", cx.update(|cx| view.read(cx).highlighted_hover(cx))));
+        }
+    }
+    keys(cx, window, &["escape", "escape"]);
+    // The last line picked, a slot 30 px wide round it.
+    let mid = DVec2::new(780., 360.);
+    pointer.move_to(cx, &view, mid);
+    pointer.click(cx, &view, mid);
+    tool(cx, Tool::Slot);
+    let side = mid + DVec2::new(28., 9.);
+    pointer.move_to(cx, &view, side);
+    let count = |cx: &mut TestAppContext| lines_on_screen(cx, &view).len();
+    let lines = count(cx);
+    pointer.click(cx, &view, side);
+    pointer.settle(cx, &view);
+    let made = count(cx) - lines;
+    let dims = cx.update(|cx| {
+        let v = view.read(cx);
+        let d = v.sketch_data(cx).unwrap();
+        let ed = v.sketch.as_ref().unwrap();
+        (ed.tool, ed.dimension_lit(&d).len(), ed.hover_constraint, ed.dim_edit.is_some())
+    });
+    if made != 2 || lit(cx) != 0 || dims.1 != 0 {
+        wrong.push(format!("slot: {made} sides made, {} lit, (tool, dimension's lit, hovered, box) {dims:?}", lit(cx)));
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
 /// Live2 hm1221-userflow4 s137, both takes: at rest on the end Extend just picked nothing lights, the region the line
 /// ends in neither (ours lit its outline).
 #[gpui::test]
