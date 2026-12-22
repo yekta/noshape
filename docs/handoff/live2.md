@@ -18,14 +18,16 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
   Live (t1=t2): Trim cuts the cross line to (20,0)-(20,20); drags of the cross line (MIDPOINT on (20,0)) and corner (10,20) move nothing;
   arcs Revolve: region click (15,10) preselects JGC but selects NOTHING (ch []), Revolve 1 error (cause unknown; qa treats a mismatch as open question).
   q toggles the selection and the Line tool's construction state (psui told via lead).
-- NOW 12-22 01:15. Closed: HOOKPICK (hookpick.json: greatest SKETCH x, then sketch y; reach = screen box), LEVELPAR (levelpar.json), ASYM-FILLET-SIDE,
+- NOW 12-22 02:15. Closed: HOOKPICK (hookpick.json: greatest SKETCH x, then sketch y; reach = screen box), LEVELPAR (levelpar.json), ASYM-FILLET-SIDE,
   EXT-AHEAD, USER-FLOW-4. Relay = lead-scratch/relay/live2-c153-0750.md.
-  ON L4, runs by itself: l24-pp-c413 (c405/qall8.txt), in this order: offloop top1, pb, pr, pt, pl, h3;
-  levelpar k2, kr, m0, m4, m12; hm1222-filflip; splplumb-d, -f; ptclevel a-f; dragclick t1, t2.
-  1. PTCIRCLE-ZOOM: CLOSED 01:44 (5 deg chords; skasm b326ecebb1, s120/s126 0.000 px; ptcircle-zoom.json). LINEREACH-DRAW: its far_and_lines has Point-tool reach numbers.
-  2. OFFLOOP: the rule posted 00:38 is WRONG (left1, right1 broke it), dropped from offloop.json + relay. Known: the first-picked side's original moves unless
-     pinned; the later picks' order is irrelevant (order = b). top1 / pb / pr / pt / pl test why; c405/build.py + ana.py <case>. h3 = the arc loop: the click
-     opens no field there, Enter does. Then ANSWERED, relay, delete the offloop dumps by list.
+  ON L4, runs by itself: offloop-h3 (l24-pp-c413), then unit l24-pp-swap10 starts l24-pp-c414 (c405/qall9.txt): offloop mir, low, tall, cwb, cwr;
+  levelpar k2, kr, m0, m4, m12; hm1222-filflip; splplumb-d, -f; ptclevel a-f; dragclick t1, t2. Check rt/run.log + systemctl is-active first.
+  1. PTCIRCLE-ZOOM: CLOSED 01:44 (5 deg chords; skasm b326ecebb1, s120/s126 0.000 px; ptcircle-zoom.json). LINEREACH-DRAW: its far_and_lines has reach numbers.
+  2. OFFLOOP: NO RULE, a pattern (relay 02:08, offloop.json summary.pattern). Unpinned 40x20: the inner loop grows, the outer stays, except one side. Copy
+     outside: the RIGHT side (its copy moves in), none if right was picked first. Copy inside: right (top first), left (left first). b = order = pb,
+     right1 = pr. Pinned a c d e f as listed there. mir / low / tall / cwb / cwr ask why right (far from the Origin? the shape?): c405/build.py mir low tall
+     cwb cwr. h3 = arc loop (Enter opens the field; the click didn't): build.py h3, ana.py h3. If still no rule: give skasm the table and say so.
+     Then ANSWERED in REQUESTS, relay, delete all hm1221-offloop-* dumps by list.
   3. LEVELPAR-2 (skasm 23:02): k: the OLDER line, crossed first, was lit (fits "first crossed wins"); c402/ana.py k2 kr, then m0 m4 m12 (part 2).
   4. Flipped Fillets: DONE over REST, sides swap 116/116 (asym-fillet-side-1221). Left: hm1222-filflip, does the dialog's arrow set flipAsymmetric (c409/filread.js).
   Done 12-22: drawing list rows = 26 px (psui, live/psui/drwrows-1222.json; a view row hovered not taken).
