@@ -17,11 +17,12 @@ before re-arming after a unit-list edit). Every result and PENDING line: /root/q
      Replaces 3c3f02fae6, whose run 51019461367 failed at a checkout because last-green moved (cancelled). Adds over 1: core's eye bolt, psui's hover after Fillet / Chamfer Enter and
      Extend's region, the Sheets panel's tooltip card, skasm's eight, and psui's ab30c88eaa (sketch tool clicks light nothing), a4ed3bba30 (dimension palette lines, isometric view), d7aa2bd309
      (drawing looks, Exclude from cut).
-  3. **With bool's knurl fix** ("knurl" in its subject): unit **qa-ci3** (bin/ci3-1222.sh, compat/ci3-1222.log). In last-green by 12:17: the scheduled run is used once its log says it tests the
-     fix; later: a run by hand (`gh workflow run ci.yml --ref main -f commit=<full sha>`, never --ref last-green); not in by **13:00**: no run, it goes into 05:00. A scheduled run
-     without the fix is cancelled (shared Mac runners). `touch compat/ci3-now` starts one at once. Unit **qa-cand1222d** (compat/cand1222d.log) then does the whole check again, final
-     verdict by **16:45**, and pins only on GO.
-  - The verdict must **list exactly what is in the candidate** (the lead writes the release notes from it): user-facing changes apart from test and tool ones, `git log v0.4.108..<sha>`.
+  3. **last-green without the knurl fix** (lead 10:4x; the knurls go into 05:00): unit **qa-ci3** (bin/ci3-1222.sh, compat/ci3-1222.log) starts a run by hand on last-green (at least 21e0728b44:
+     skasm's four, core's screws and nuts) when 51031979038's macOS jobs are done, 13:00 at the latest, and cancels the 12:17 scheduled run. Never --ref last-green: `gh workflow run ci.yml
+     --ref main -f commit=<full sha>`. `touch compat/ci3-now` starts it at once. Unit **qa-cand1222d** (compat/cand1222d.log) then does the whole check, final verdict by **16:45**, pins only on GO.
+     Expected shape changes: 3/4 button heads, 7/16 nylon insert nuts, metric screws' end chamfer, eye bolts. Ok -> Error is never accepted.
+  - The verdict must **list exactly what is in the candidate** (the lead writes the release notes from it): in plain words: draft in
+    /root/qa-scratch/compat/contents-1222.md, check it against `git log v0.4.108..<sha>`.
   - The compat loop is paused (compat/stop-loop holds its release, 0.4.89: cut-auto.sh reads the baseline there); unit qa-loopback1222 starts it again after CAND1222D-DONE or at 17:00.
   - Unit qa-crab1014: the advisory feature times of 81582776dd vs v0.4.89 (compat/cut-1222-1014.txt), not part of the verdict.
 - **psui's two scores are in**: drw-sheet-ref-change-config 6/6 (row closed); drw-chooser-sort 11/21, two bugs of ours (DRW-CHOOSER-SORT-ESCAPE, psui is testing the fixes; rescore when it lands).
