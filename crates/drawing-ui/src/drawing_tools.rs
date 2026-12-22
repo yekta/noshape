@@ -1677,11 +1677,7 @@ impl DrawingEditor {
             return;
         }
         self.update_hover(cx);
-        let over_edges = e.button == MouseButton::Right
-            && matches!(self.tool, Tool::Select)
-            && self.hover.and_then(|h| self.built.as_ref()?.picks.get(h as usize)).is_none_or(|t| matches!(t, PickTarget::Edge { .. }));
-        let pick = over_edges.then(|| self.pk().menu_dimension()).flatten().or(self.hover);
-        self.drag = Drag::Pending { button: drag_button(e.button), start: self.cursor, start_px: lp, pick };
+        self.drag = Drag::Pending { button: drag_button(e.button), start: self.cursor, start_px: lp, pick: self.hover };
         cx.stop_propagation();
     }
 

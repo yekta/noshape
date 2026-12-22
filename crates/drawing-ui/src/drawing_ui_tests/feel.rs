@@ -5311,9 +5311,10 @@ fn a_view_under_a_closed_sheet_is_selected_by_a_click(cx: &mut TestAppContext) {
 }
 
 /// Live2 drawing/extoveredge: an ordinate's line starts a gap below the corner it measures, where two edges of the view
-/// end. A right click takes the ordinate on the corner, to 6 px above it and along the line, the view from 7 px above.
+/// end. Hover, click and right click all take the ordinate on the corner, to 6 px above it and along the line, the view
+/// from 7 px above.
 #[gpui::test]
-fn a_right_click_near_an_ordinates_corner_takes_the_ordinate_over_the_views_edges(cx: &mut TestAppContext) {
+fn the_pointer_near_an_ordinates_corner_takes_the_ordinate_over_the_views_edges(cx: &mut TestAppContext) {
     SUGGESTED.set(true);
     SETUP.set(Some(|ctx, dw| {
         let (a, b) = low_corners(&call(ctx, "drawing_get", json!({ "drawing": dw })));
@@ -5329,8 +5330,28 @@ fn a_right_click_near_an_ordinates_corner_takes_the_ordinate_over_the_views_edge
         (far, e.tol_mm(1.0))
     });
     let mut wrong = Vec::new();
+    let places = [(0.0, -10.0, true), (0.0, -3.0, true), (0.0, 0.0, true), (0.0, 1.0, true), (0.0, 3.0, true), (0.0, 6.0, true), (0.0, 7.5, false), (0.0, 12.0, false), (-5.0, 0.0, true), (-12.0, 0.0, false)];
+    for (dx, up, ordinate) in places {
+        cx.update(|cx| editor.update(cx, |e, cx| { e.selection.clear(); cx.notify(); }));
+        let p = at_window(cx, &editor, [corner[0] + dx * px, corner[1] + up * px]);
+        let mut v = VisualTestContext::from_window(window, cx);
+        v.simulate_mouse_move(p, None, Modifiers::default());
+        let lit = cx.update(|cx| editor.read(cx).hover.and_then(|h| editor.read(cx).sel_of_pick(h)));
+        let mut v = VisualTestContext::from_window(window, cx);
+        v.simulate_mouse_down(p, MouseButton::Left, Modifiers::default());
+        v.simulate_mouse_up(p, MouseButton::Left, Modifiers::default());
+        draw(cx, window);
+        let sel = cx.update(|cx| editor.read(cx).selection.clone());
+        for got in [lit, sel.first().cloned()] {
+            if matches!(got, Some(Sel::Annotation(_))) != ordinate {
+                wrong.push((dx, up, got.into_iter().collect()));
+            }
+        }
+        cx.update(|cx| editor.update(cx, |e, cx| e.cancel(cx)));
+        draw(cx, window);
+    }
     // Each press above or left of the one before: its menu opens down and right.
-    for (dx, up, ordinate) in [(0.0, -10.0, true), (0.0, -3.0, true), (0.0, 0.0, true), (0.0, 1.0, true), (0.0, 3.0, true), (0.0, 6.0, true), (0.0, 7.5, false), (0.0, 12.0, false), (-5.0, 0.0, true), (-12.0, 0.0, false)] {
+    for (dx, up, ordinate) in places {
         cx.update(|cx| editor.update(cx, |e, cx| { e.selection.clear(); cx.notify(); }));
         let p = at_window(cx, &editor, [corner[0] + dx * px, corner[1] + up * px]);
         let mut v = VisualTestContext::from_window(window, cx);
