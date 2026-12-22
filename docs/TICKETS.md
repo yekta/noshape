@@ -4,6 +4,27 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## qa 12-22 05:20: nightly T2 of 12-22 (spark, 8b893b3d3): the failures that are new since T2-NIGHTLY-22-FAILURES; owners bool, core, psui
+Each fails alone with the same message on x86 too (vibe2, the land queue's test builds of 12-22), so none is spark's. Run one: `cargo test -p <crate> <name> -- --ignored --exact --nocapture`.
+- [ ] P1 **T2-SCREW-THREAD-CUT-INSIDE-OUT (bool)** kernel `bool_patterns::a_screws_thread_cut_as_fast_as_occts`: the cut fails, "boolean failed: a face of the
+  result came out inside out" (the shape is c2-config-parts-screws' Sweep 1). That error is 7617d940a1's (12-18): likely, not bisected.
+- [ ] P2 **T2-SPHERES-CURVED-CUT-DECLINED (bool)** kernel `bool_patterns::spheres_cut_from_a_curved_part_as_its_points_say`: "noshape's Boolean declined: a piece
+  shorter than its vertices' distance" (cf-surface-pattern's sphere cut, where OCCT's result is invalid: 2b6fef75a2).
+- [ ] P2 **T2-GPF-SHELL3-VOLUME (bool)** kernel `shell::cli_shell_gpf_shell3_on_the_merged_cylinder`: valid, 53628.5536 mm³ for the pinned 53629.125 (0.57 mm³ short).
+- [ ] P2 **T2-EYE-BOLT-M5-NON-MANIFOLD (bool)** assembly `standard_content_parts_regenerate_with_mate_connectors`: 1 of 333 standard parts fails, DIN Eye bolt
+  M5x0.8 x 20 x 20 x 9: "Boolean operation would result in non-manifold body.", so it can't be inserted.
+- [ ] P3 **T2-STD-ORACLE-FAULTY-FIELDS (core)** model `std_oracle::{shell,sweep,transform}_regenerates_as_std`, and `boolean_…` again: same message and bodies as std's,
+  but ours also marks the field at fault (Shell too thick: entities; Sweep with nothing selected: profiles and path, std only path; Transform
+  rotate without an axis: axis; Subtract without targets: targets). Live marks both for the Sweep (a5c39e7d6d) and Targets for the Boolean
+  (930db00f04), so there the test is out of date; Shell and Transform need a live reading or a capture first.
+- [ ] P3 **T2-PARASOLID-LOFT-FACES (core, was dx)** kernel `export::parasolid_round_trip`: the loft comes back with 6 faces, the test wants 7 (its side face split at a seam that isn't
+  tangent). Right if the loft itself now has the split, else a lost split.
+- [ ] P3 **T2-BACK-FACE-CULL-5PX (psui)** scene `back_face_cull::culling_a_closed_solids_back_faces_changes_no_pixel_everywhere`: cylinder, view [0.3, -1.0, 0.8],
+  Perspective, ShadedWithEdges: 5 pixels differ, at most 3 allowed, first at (405, 132); lavapipe on both hosts.
+- Spark's own, no owner: the kernel tests' process was SIGKILLed (all of a run's kernel tests in one process against the 16 GB cap), so 4 of 124 never finished;
+  custom_features::knurl_b94_at_30_tpi_on_a_10_mm_rod and knurl_feature_b94_tooth_and_helix_angles stop at the 8192 MB limit; parity_impeller_loft_regenerates_in_time lacks its
+  document; blend_replay::occt_blend_corpus_time and shell::shell_corpus_time lack their corpora; shell::a_96_slab_fuzz_… passes alone (8 s).
+
 ## bool 12-21: Shell builds a folded offset's walls trimmed, as live does (USER-FLOW-3); owner bool
 - [ ] P1 **SHELL-TRIM-FOLDED-OFFSET (bool)** (lead 12-21, DECISIONS 6c095a227a). Live (Parasolid) trims an offset that
   folds: USER-FLOW-3's part (split, Draft 1, Move face 1, Fillet 1), shelled 2.5 mm on face JZS, builds in live (s453)
@@ -8752,6 +8773,9 @@ neither build. knifehandle Fillet 2 shows a kernel message in place of Onshape's
   - dx / featurescript: custom_features::std_sheet_metal_matches_onshape (sm1 0 parts, sm2 SHEET_METAL_FLANGE_NO_EDGES);
     knurl_b94_at_30_tpi_on_a_10_mm_rod "needed more than 15035 MB of memory".
   - asm: oracle_asm::asm_fuzz_live_matches 75 of 80; assemblies_match_live is P2 ORACLE-ASM-R3-TOLERANCE. (asm 5f0163137: f5 and f50 fixed (a Ball part keeps its start turn), 76/80 on Linux; f53, f54, f55, f64 are the test's KNOWN solver differences (Cylindrical loops, a half-turn's point), not tolerances)
+  - qa 12-22 (8b893b3d3, spark and x86): still failing: a_25_by_10_knurl "declined: a non-manifold result", a_25_by_25_knurl "declined: an edge without its curve on a
+    free-form face"; std_sheet_metal_matches_onshape; parting_line_draft_on_curves_as_live, now at A1 (radius 9.861 vs ours 9.942 at a live sample);
+    draft_curve::level_parting_line_matches_occt (exact match, docs/TESTS.md). The new ones: T2-… rows, "qa 12-22 05:20" above.
   - regen_profile::bench_edit_latency_reuse (no message beyond its timings; big-plate depth edit 327 ms).
 - [x] verified (qa 11-20 02:36, main 5b62f6ca8 / green a06ec927: nightly T2 on 5b62f6ca8: CP1 matches live (the test still fails on R3 by ~2e-6 mm: P2 ORACLE-ASM-R3-TOLERANCE)) 3f5f69ed (core: extruded cylinders framed as live, z toward the sketch; CP1 matches, out of KNOWN; R3/C1 now flip the pin as live, the solver's −157.5° turn is skasm's) P0 `model/tests/oracle_asm::assemblies_match_live` CP1 regressed by 339de774 (cylinder frame); fs suspects the
   cylinder axis should point toward the sketch (also CP1, R3, C1). Red at the halt.
