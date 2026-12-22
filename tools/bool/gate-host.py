@@ -634,8 +634,11 @@ def shells(kbin, out, role):
         if not ours:
             env["NOSHAPE_BOOL_RUST"] = "0"
         log = f"{out}/shells-{role}-{'ours' if ours else 'occt'}.log"
-        with open(log, "w") as f:
-            subprocess.run([kbin, "shell::shell_corpus_probe", "--exact", "--ignored", "--nocapture"], env=env, stdout=f, stderr=subprocess.DEVNULL, timeout=3600)
+        with open(log, "w") as f, open(log[:-4] + ".err", "w") as e:
+            rc = subprocess.run([kbin, "shell::shell_corpus_probe", "--exact", "--ignored", "--nocapture"], env=env, stdout=f, stderr=e, timeout=3600).returncode
+        # (A crash ends the whole run: said here, or its missing shells read as changed ones, 12-22.)
+        if rc:
+            print(f"gate-host: {os.path.basename(log)}: the run ended early (exit {rc}); its missing shells count as changed", flush=True)
         got = {}
         # ("case <name> ok <volume> <faces> <ms> ...": all but the time; any failure alike (a slow host's "took too
         # long" for "failed").)
