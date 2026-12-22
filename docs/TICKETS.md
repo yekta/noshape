@@ -671,7 +671,7 @@ Each fails alone with the same message on x86 too (vibe2, the land queue's test 
   faces, 3170.947 mm³. Ours on 158529542e: 0.5 mm refused at the slab work bound (4.5 M steps, 23.8 s on a loaded
   vibe2); 0.1 mm fails every route in 1.5 s. Build both as live does. At 1 mm (lead 12-17, gate SHELLS_KNOWN): live
   49 faces, 115 edges, 18598.695 mm³; ours 48 faces, 131 edges (4 more than OCCT's alone, 127), 18615.428 mm³.
-- [ ] P1 **SHELL-FILLET-LOST (bool)** (12-22, found on main): a 40 x 30 x 20 mm box with its top edges filleted 2 mm
+- [x] P1 **SHELL-FILLET-LOST (bool)** **Fixed 04d20d23ae (12-22 20:16): 8629.1409 mm³ and 15 faces at 2.5 mm, as live; 0.8 and 1.5 mm too.** (12-22, found on main): a 40 x 30 x 20 mm box with its top edges filleted 2 mm
   along the top / 1 mm down, shelled 2.5 mm without the top, returns OK with a wrong wall: 8362.5 mm³, 11 faces, the
   fillets gone and the rim 1 mm low. Live: 8629.1409 mm³, 15 faces (shell-fold-1222). Comes with Shell S1.
 - [ ] P1 **SHELL-FAMILY-REFUSED (bool)** (lead 12-17): four more shell corpus cases near 1b21da33 that ours refuses
