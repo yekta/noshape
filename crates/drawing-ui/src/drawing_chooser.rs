@@ -343,7 +343,7 @@ impl DrawingEditor {
             .gap(px(5.))
             .child(div().flex_1().min_w_0().child(Input::new(search).small().h(px(30.)).text_size(px(13.33)).focus_bordered(false).when(self.chooser.search_focused, |i| i.border_color(gpui_kit::rgb(0x3e94ff)))))
             .child(
-                div().debug_selector(|| "dr-ch-sort".into()).on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation()).child(
+                div().debug_selector(|| "dr-ch-sort".into()).map(|d| crate::ui_script::mark(d, || "button:Sort".into())).on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation()).child(
                     Button::new("dr-ch-sort").ghost().w(px(30.)).h(px(28.)).child(crate::assets::icon("tm-sort", 20., cx)).os_dropdown_menu("dr-ch-sort-dd", true, move |menu, _, _| {
                         let (e1, e2) = (ed.clone(), ed.clone());
                         let pick = |e: Entity<Self>, desc: bool| {

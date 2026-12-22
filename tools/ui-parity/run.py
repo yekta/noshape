@@ -640,7 +640,9 @@ def submenu_as_read(a, b, top_menu):
         return b
     b = dict(b)
     if not top_menu:
-        b["list"] = bl["submenu"]
+        # (A drawing's submenu is the drawing's too: `recorder_form` drops it for a recorder that read no drawing menus.)
+        sub = bl["submenu"]
+        b["list"] = dict(sub, drawing=True) if bl.get("drawing") and isinstance(sub, dict) else sub
     elif not (isinstance((a or {}).get("list"), dict) and "submenu" in a["list"]):
         b["list"] = {k: v for k, v in bl.items() if k != "submenu"}
     return b
@@ -2180,6 +2182,19 @@ def old_reader_insert_view(live, ours):
     return ours
 
 
+def view_chooser_as_panel(a, b):
+    """Insert view's chooser ("Select a part or assembly") open beside its panel: two takes of 12-10 (drw-chooser-sort,
+    -config-caret) read the chooser as the dialog, every other take and ours the panel. Ours' chooser is its panel's
+    `texts`: where they hold live's title and tabs, live's reading stands."""
+    da, db = (a or {}).get("dialog"), (b or {}).get("dialog")
+    if not (isinstance(da, dict) and isinstance(db, dict) and da.get("kind") == "feature" and db.get("title") == "Insert view"):
+        return b
+    title = next((p.get("title") for p in a.get("panels") or [] if p.get("id") == "_OSDRAWINGVIEW"), None)
+    tabs = [t.get("label") for t in da.get("tabs") or []][:2]
+    texts = db.get("texts") or []
+    return dict(b, dialog=da) if title and len(tabs) == 2 and all(t in texts for t in [title, *tabs]) else b
+
+
 def insert_panel(state):
     d = (state or {}).get("dialog")
     if isinstance(d, dict) and d.get("kind") == "panel" and d.get("title") == "Insert parts and assemblies":
@@ -2497,6 +2512,7 @@ def compare(live, ours, whole_document=True):
         b = old_reader_measure_panel(a, b)
         b = variable_template_owner(a, b)
         b = old_reader_insert_view(a, b)
+        b = view_chooser_as_panel(a, b)
         b = old_drawing_menu_without_change_to_version(a, b, live.get("recorded"))
         b = clicked_caret(a, b, step)
         a = unknown_picks(a, b)
