@@ -2002,6 +2002,11 @@ def material_as_panel(a, b):
     da, db = (a or {}).get("dialog"), (b or {}).get("dialog")
     # Live's panel still loading its library (no tabs, no fields; material-custom-tab-cancel's step 2, its tabs 1.5 s
     # later): its wait, not a state of its own; ours, drawn at once, is read as that.
+    # Live's Material dialog has had a Variable tab since 12-12 (ev1212-view-menu-assign-material-escape); the takes to
+    # 12-10 show Library and Custom alone.
+    if isinstance(da, dict) and isinstance(db, dict) and [t.get("label") for t in da.get("tabs") or []] == ["Library", "Custom"]:
+        db = dict(db, tabs=[t for t in db.get("tabs") or [] if t.get("label") != "Variable"])
+        b = dict(b, dialog=db)
     if isinstance(da, dict) and isinstance(db, dict) and da.get("kind") == "material" == db.get("kind") and not da.get("tabs") and not da.get("fields"):
         return dict(b, dialog={k: (da[k] if k in ("tabs", "fields") else db.get(k)) for k in da})
     if not (isinstance(da, dict) and isinstance(db, dict) and da.get("kind") == "panel" and da.get("title") == "Material"
@@ -2793,6 +2798,13 @@ def compare(live, ours, whole_document=True):
             dr = side.get("drawing")
             if isinstance(dr, dict) and isinstance(dr.get("annotations"), list):
                 dr["annotations"] = sorted(dr["annotations"], key=lambda x: (str(x.get("kind")), str(x.get("text")), [round(v) for v in (x.get("position") or [])]))
+        # Live's recorder reads the Revision table from the 11-27 takes on, and the table picked by placing it; ours reads
+        # it in neither, as the earlier takes (drw-revision-table, -delete): dropped from live's.
+        def revision(x):
+            return x == {"kind": "TABLE", "owner": "Revision table"} or (x.get("kind") == "table" and str(x.get("text")).startswith("Revision Revision description "))
+        for k in ("annotations", "selection"):
+            if isinstance((a.get("drawing") or {}).get(k), list):
+                a["drawing"][k] = [x for x in a["drawing"][k] if not revision(x)]
         # Live's recorder reads a table cell's text with its MText codes ("{\\pxql;AB}", live2 drw-table-cell-dblclick-type),
         # which it strips from notes: read as the plain text (underline, overline and strike, "\\L\\K", take no ";":
         # cell139-underline-strike).

@@ -260,3 +260,16 @@ _l = {"steps": [{"step": 1, "state": _sel("###name = #value")}]}
 assert run.compare(_l, {"steps": [{"step": 1, "state": _sel("Variable 1")}]})[2] is None
 assert run.compare(_l, {"steps": [{"step": 1, "state": _sel("Variable 1", "FACE")}]})[2] is not None
 assert run.compare({"steps": [{"step": 1, "state": _sel("Sketch 1")}]}, {"steps": [{"step": 1, "state": _sel("Variable 1")}]})[2] is not None
+
+# The Material dialog's Variable tab, new in live on 12-12: allowed against an older take, asked of a newer one.
+def material(*labels):
+    return {"dialog": {"kind": "material", "title": "Material", "tabs": [{"label": l, "selected": l == "Library"} for l in labels], "fields": [{"label": "Search", "value": ""}]}}
+_one = lambda state: {"steps": [{"step": 1, "do": {"do": "wait"}, "state": state}]}
+two, three = _one(material("Library", "Custom")), _one(material("Library", "Custom", "Variable"))
+assert run.compare(two, three)[2] is None, run.compare(two, three)[2]
+assert run.compare(three, two)[2] is not None
+# The Revision table and its pick: read by live's recorder only from 11-27 on.
+row = {"kind": "table", "text": "Revision Revision description Date approved Approver A* - -", "position": None}
+placed = _one({"drawing": {"annotations": [row], "selection": [{"kind": "TABLE", "owner": "Revision table"}]}})
+none = _one({"drawing": {"annotations": [], "selection": []}})
+assert run.compare(placed, none)[2] is None, run.compare(placed, none)[2]

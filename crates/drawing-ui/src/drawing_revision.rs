@@ -291,6 +291,10 @@ impl DrawingEditor {
 
     pub(crate) fn close_revision_dlg(&mut self, accept: bool, cx: &mut Context<Self>) {
         let Some(d) = self.revision_dlg.take() else { return };
+        // Its table's properties leave nothing selected, by ✓ as by Escape (live drw-revision-table-*).
+        if d.table.is_some() {
+            self.selection.clear();
+        }
         match (d.table, d.original) {
             (Some(id), Some((kind, corner))) if !accept => self.edit_table(id, "Revision table properties", cx, |t| {
                 t.kind = kind;
@@ -322,7 +326,7 @@ impl DrawingEditor {
                     }));
                 }
                 m
-            })
+            }).map(|d| crate::ui_script::mark(d, move || format!("dropdown:{label}")))
         };
         let multi = select("rev-multi", [("See sheet 1", d.see_sheet1), ("Linked", !d.see_sheet1)], |d, i| d.see_sheet1 = i == 0);
         // Visible rows: a list of 1 to 100 (live: a select).
