@@ -12,6 +12,31 @@ Side: ours, both. Neither is new: no feature goes from Ok to Error.
   177824d958 650,283.16 / 63,019.93; live 651,038.16 / 63,024.69. The 29 mm3 step comes from core's rounds, not bool's 1061e08ee5 (core 19:08, both volumes reproduced): the direct build now declines this round and a loft takes over, nearer to live but not intended; which of the three impeller commits did it isn't bisected. After core's current work (lead).
 - [ ] P3 **IMPELLER-38-OLDER-SAVE (core)**: "Fillet Ansaugflansch zum Gehaeuse" (#38) is Ok since ba70dc6466 on the impeller saved by plain main (24bb14c0dc) but still an Error on the older copy (qa/corpus/c2-impeller-loft.noshape), as in v0.4.108. Not the picks (core 19:08): #38 fails with the 11 right edges picked again too. The two copies start to differ in steps 31-34, the older one's walls are in fewer faces, and the new builder declines there; why isn't known. Other documents saved by older versions could hit it.
 
+## qa 12-22 19:45: the score sample's other areas, part 1 (green 5cb14ec2fd, spark): 141 of 160 takes match, 2760 of 2841 states; the 19 others by side and cause
+
+Recordings: /root/qa-scratch/suites/sample-1222/rest-out1 (ours), tests/ui-parity/live (live's). Nine of them are queued on today's green (suites/rest1b1222); a row that matches there closes.
+
+Ours:
+- [ ] P2 **EXTRUDE-DEPTH-CLEARED-STAYS-RED (psui)**: ev1212-extrude-edit-depth-cleared-then-escape s8-11: Edit Extrude, Depth emptied, Tab: the field reads 10 mm again on both sides; live's is ok, ours stays in the error state.
+- [ ] P3 **EXPORT-DXF-NAME-FOCUS (psui)**: sketch-row-menu-export-dxf s2: Export as DXF/DWG opens with the File name focused and its whole text selected in live; ours reports a focused element without a label, text or selection. It matched on 11-20 (a06ec927).
+- [ ] P3 **REPLICATE-ROW-TOOLTIP-REASON (assembly, lead to route)**: rp517-indiv-all-three s17: the row's tooltip reads "Replicate 1: 1 missing selection(s)." in live, "Replicate 1" in ours.
+- [ ] P3 **SUBASSEMBLY-MOVE-UNDO (assembly, lead to route; side not settled)**: asm-menu-unlock s2-4: after Move to new subassembly live's Undo stays off, ours is on. Live's four other subassembly takes also never show it on; live2 asked whether Undo really does nothing there.
+- [ ] P3 **POINT-TOOL-JUMP-SNAP (skasm; side not settled)**: hole17-sketch-three-points-ok s6-9: points clicked at (8, 8), (32, 8), (32, 22) with jumps: live keeps them free (31.8118, 8.5097), ours snaps HORIZONTAL and VERTICAL (31.8118, 8.1993). The take is from 11-29.
+- [ ] P3 **KEEP-TOOLS-FIRST-OPEN (test or psui, not settled)**: bo539-keep-tools-reedit s1: a new Boolean opens with Keep tools off in live, on in ours. Another take in the same shard may have left it on; it is replayed with other neighbours.
+- Known, still open: ev1212-fl-menu-two-rows-add-appearance-escape s9 (EV1212-ADD-APPEARANCE-DIALOG-FOCUS), asm453-revolute-drag-after-ok s13 (ASM-453), msp372-pick-then-open s13 (MEASURE-PANEL-372: after Escape live's readout shows the Area again, ours nothing).
+  asm418-insert-two-parts s6 is psui's fix after this green.
+
+The test's side:
+- [ ] P3 **VS-PS-TABLE-READER (psui)**: live's recordings of 11-08 never read a Part Studio's Variable table, ours' state now does, so 13 vs-ps-* takes (list: every live/vs-ps-*.json but vs-ps-inserted-edit and vs-ps-variable-table-after-edit) and vs-insert-set-last-viewed
+  s5-10 can't match. Either run.py leaves `variables` out where such a recording reads none, or live2 retakes them (asked).
+- [ ] P4 **SLIDER-PIN-TOLERANCE (psui)**: asm-import-step-slider-pin-on-r4-fillet-ok s17-20: 67.732927 against 67.732945 mm; run.py's tolerance for an instance's place is below 0.00002 mm.
+- section-view-pin-cylinder matches with main's current run.py (6/6).
+
+Live's recording (retakes asked in REQUESTS 12-22 19:4x): doc-units-angle-decimals (its document has Pressure in psi), ps-shift-mod-click-faces (11-28, before live's face menu had Curve/surface analysis), asm41-over-two-fastened s33 (its tooltip holds labels without values).
+rc68-target-length s17: live's length iteration stops at 120.003 mm, ours reads the 120 mm asked for: accepted, not counted as a fault of ours.
+
+The 7 drawing takes that had never been scored, on green def9307e4e: all match (89 of 89 states). Four of them (dr441-export-empty-drawing, dr441-insert-above-below, -diagonal, -esc-before-place) only once the tab's name is evened out: live's document already held a drawing, so its tab is "Part 1 Drawing 2".
+
 ## qa 12-22 19:1x: a fine knurl that live builds; owner bool
 
 - [ ] P2 **KNURL-10X71-CP30-FAILS (bool)** (ours; a user gets an error and an uncut part): the B94.6 Diamond knurl on a Ø10 x 71 rod, 80° / 30°, 30 TPI, fails after about 3 minutes with "it needed more than 8192 MB
