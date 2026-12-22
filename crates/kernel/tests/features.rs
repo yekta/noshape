@@ -1123,7 +1123,7 @@ fn deleting_faces_leaves_its_input_as_it_was() {
 /// c2-impeller-loft's Delete face 2, the flange's end (face 27, the plane x = 6 mm): put onto the housing's B-spline
 /// below it, run on past its edges, and made one face with it, where the housing bulges 0.68 mm past the end at its
 /// corners (their edges with the flange's underside become one). OCCT's defeature (2 s) gives the same part: 34 faces,
-/// 96,645.148 mm³.
+/// 96,645.252 mm³.
 #[test]
 fn a_flanges_end_is_deleted_onto_the_housing_below_it() {
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/defeature/impeller-delete-face-2.brep");
@@ -1133,7 +1133,7 @@ fn a_flanges_end_is_deleted_onto_the_housing_below_it() {
     assert!(r.shape.is_valid());
     assert_eq!(r.shape.faces().len(), faces.len() - 1);
     let v = r.shape.volume().unwrap() * 1e9;
-    assert!((v - 96_645.148).abs() < 0.05, "{v} mm³");
+    assert!((v - 96_645.252).abs() < 0.05, "{v} mm³");
     // The housing's face is one with the end's: its image the face on the housing's surface, the end's none.
     assert!(r.history.modified(0, ShapeType::Face, 27).is_empty());
     assert_eq!(r.history.modified(0, ShapeType::Face, 33).len(), 1);

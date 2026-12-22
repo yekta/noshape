@@ -1903,26 +1903,44 @@ std::vector<double> swept_knots(const BRepAdaptor_Surface& s, bool along_u)
   return out;
 }
 
+// A B-spline surface's own knots along u or v (empty on any other surface).
+std::vector<double> bspline_knots(const BRepAdaptor_Surface& s, bool along_u)
+{
+  std::vector<double> out;
+  if (s.GetType() != GeomAbs_BSplineSurface)
+    return out;
+  const occ::handle<Geom_BSplineSurface> b = s.BSpline();
+  for (int i = 1; i <= (along_u ? b->NbUKnots() : b->NbVKnots()); ++i)
+    out.push_back(along_u ? b->UKnot(i) : b->VKnot(i));
+  return out;
+}
+
 std::vector<double> surface_breaks(const BRepAdaptor_Surface& s, bool along_u)
 {
   // (A swept B-spline's every knot: an interpolated cubic is C2 at all of them, no C2 breaks, and the integral ran
   // across 88 spans in 16 steps: the prism of a Shell wall's offset curve 8e-5 short in volume, the impeller's inlet.)
   if (std::vector<double> kn = swept_knots(s, along_u); kn.size() > 2)
     return kn;
-  std::vector<double> out;
-  const int           n = along_u ? s.NbUIntervals(GeomAbs_C2) : s.NbVIntervals(GeomAbs_C2);
-  if (n <= 1)
+  std::vector<double> out, t = bspline_knots(s, along_u);
+  if (t.empty())
+  {
+    const int n = along_u ? s.NbUIntervals(GeomAbs_C2) : s.NbVIntervals(GeomAbs_C2);
+    if (n <= 1)
+      return out;
+    NCollection_Array1<double> c2(1, n + 1);
+    if (along_u)
+      s.UIntervals(c2, GeomAbs_C2);
+    else
+      s.VIntervals(c2, GeomAbs_C2);
+    t.assign(c2.begin(), c2.end());
+  }
+  if (t.size() <= 2)
     return out;
-  NCollection_Array1<double> t(1, n + 1);
-  if (along_u)
-    s.UIntervals(t, GeomAbs_C2);
-  else
-    s.VIntervals(t, GeomAbs_C2);
   const bool   per    = along_u ? s.IsUPeriodic() : s.IsVPeriodic();
   const double period = per ? (along_u ? s.UPeriod() : s.VPeriod()) : 0;
-  for (int i = 1; i <= n + 1; ++i)
+  for (double x : t)
     for (int k = per ? -1 : 0; k <= (per ? 1 : 0); ++k)
-      out.push_back(t(i) + k * period);
+      out.push_back(x + k * period);
   return out;
 }
 

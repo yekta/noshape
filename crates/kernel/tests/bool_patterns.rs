@@ -3392,7 +3392,7 @@ fn bolts_with_whole_turn_thread_roots_cut_as_occt() {
 /// c2-impeller-loft's mirrored halves fused (recorded b4a6c1dc): their r 32.5 mm circle on the mirror plane is two arcs
 /// in one and a whole circle in the other. The circle's piece past the free-form face ends on the face edge it leaves
 /// across by that edge's own nearest point, not its curve's (an arc of the same circle is 0 from it anywhere): ours,
-/// as OCCT's (1.5 s), 33 faces and 94,807.060968 mm³.
+/// as OCCT's (1.5 s), 33 faces and 94,807.144265 mm³.
 #[test]
 fn mirrored_halves_sharing_a_circle_fuse_as_occt() {
     let _ = k::set_working_scale(1000.0);
@@ -3406,7 +3406,7 @@ fn mirrored_halves_sharing_a_circle_fuse_as_occt() {
     assert!(r.is_valid());
     assert_eq!(r.count(k::ShapeType::Face), 33);
     let v = r.volume().unwrap() * 1e9;
-    assert!((v - 94_807.060968).abs() <= 1e-4, "volume {v} mm³, OCCT's 94,807.060968");
+    assert!((v - 94_807.144265).abs() <= 1e-4, "volume {v} mm³, OCCT's 94,807.144265");
 }
 
 /// c2-loft-paths-guides' Mirror 1 (recorded 41b45987): two lofts mirrored across x 0 fused, their caps' circle shared.

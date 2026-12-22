@@ -2051,3 +2051,19 @@ fn a_sphere_face_bounded_by_its_seam_is_not_planar() {
     let block = make_box_corners(DVec3::ZERO, DVec3::new(0.01, 0.02, 0.03)).unwrap();
     assert!(block.faces().iter().all(|f| f.face_plane().unwrap().is_some()));
 }
+
+/// A trimmed B-spline face's area is integrated knot span by knot span, as an untrimmed one's: a wavy sheet of 60 spans
+/// cut askew measures what it does whole. (A cubic is C2 at its knots: the integral took it for one smooth span, and
+/// lofts and sweeps of many spans read up to 7e-5 off.)
+#[test]
+fn a_trimmed_face_of_many_spans_measures_as_its_whole() {
+    let mm = 1e-3;
+    let (nx, ny) = (61, 9);
+    let heights: Vec<f64> = (0..nx * ny).map(|k| ((k / ny * 7919 + k % ny * 104) % 17) as f64 * 0.003 * mm).collect();
+    let sheet = bspline_surface_from_grid(&Plane::xy(), 0.0, mm, 0.0, 3.0 * mm, &heights, nx, ny, 3, 1e-9).unwrap();
+    let area = |s: &Shape| s.faces().iter().map(|f| f.area().unwrap()).sum::<f64>();
+    let whole = area(&sheet);
+    let cut = split_by_plane(&sheet, &Plane::from_normal(DVec3::new(25.0 * mm, 10.0 * mm, 0.0), DVec3::new(1.0, 0.7, 0.0).normalize())).unwrap().shape;
+    assert_eq!(cut.count(ShapeType::Face), 2);
+    assert!(close(area(&cut) / whole, 1.0, 1e-6), "{} of {whole}", area(&cut));
+}
