@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-22 00:5x)
+# QA handoff (agent qa; current state only, updated 2026-12-22 05:55)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,34 +7,36 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-22 00:5x UTC)
+## RESUME HERE (12-22 05:55 UTC)
 Waiter: `bash /root/qa-scratch/bin/wait4.sh` (run_in_background, timeout 7200000; decode per Tools; re-arm after each fire; TaskStop
 before re-arming after a unit-list edit). Counters: 1-4 SPD30REL/mac alerts/cut-auto compat/qa cut (qa-alerts), then NU units, NU+5
 loop.log, NU+6 UIPDEPQ, NU+7 NETSTORE count (new compat run), NU+8 /root/green/SHA (new green), NU+9 abmac-holds. Every result and
 PENDING line: /root/qa-scratch/scores-1212.txt. agent_status right before every message_agent; >200k -> PENDING line / lead relay.
-- **v0.4.107 done** (tag 5703463797, from 25db42c3): 3-OS install + update smoke GO, baseline compat/rel-0.4.107-status.jsonl
-  (194 docs, OKERR 0 vs 0.4.106). 7cc0ab61 vs 0.4.107: OKERR 0/194, NETSTORE 7/7, MACDIFF 0/190. Sent to the lead 21:03.
-- **In flight for 05:00 12-22 (lead 21:0x): unit qa-cand1222** (bin/cand1222.sh, log compat/cand1222.log): Mac A/B of the fallback
-  7cc0ab61 vs 0.4.107; the first ci.yml run created after 21:10 -> T1 green on 3 OSes -> its tested sha into compat/cut-pin + A/B;
-  qa-compat-loop runs its compat check + maccand.sh. All clean -> the verdict at once; anything missing at 04:10 or not GO -> the
-  fallback is pinned and gets the verdict. compat/verdict-early then silences the 04:50 timer's second verdict. If the unit died:
-  `echo <full sha> > compat/cut-pin; CUT_EARLY=1 bash bin/cut-auto.sh verdict`. Candidates need a T1 CI run; last-green is T0 only.
-- **05:00 state at 00:47**: CI 50902022144 green, **f86ddc5fa1 pinned** (23:13). Its Mac A/B vs 0.4.107: 5 of 5 docs clean (largest over 1 s:
-  1.034x); CONFIRM rows follow the compat check. Compat check in vibe2's slot since 00:44; then maccand.sh (its Linux half needs one more
-  slot ticket, behind psui rp10, tiers/t2.sh and a replay queued at 00:47: the likeliest cause of a late MACDIFF). **Fallback 7cc0ab61**:
-  every check clean, A/B vs 0.4.107 0 holds; it takes over at 04:10 by itself. Verdict = "qa cut verdict" in /tmp/lead/qa-alerts -> lead.
-- **Armed: unit qa-parity1222** (bin/parity1222.sh, log suites/parity-1222/run.log; DECISIONS 0a87f948de; starts after CAND1222-DONE): pins the
-  newest green, then on ymini v0.4.107's model timing vs live (84 docs, 6 threads; 11-13 was 73/84, 25.2 s with 12) and the full model run;
-  on vibe2 drw-* takes -> assemblies + exchange (bin/rest-v2.sh) + export score -> the scenario sample. Sample: 1,220 scenarios, one take each,
-  seed 20261222, list qa-scratch/sample/sample-2026-12-22.json (bin/sample-draw.py; keep it for next week); margins bin/sample-score.py.
-  **By hand after it**: the SCORE main row, the index row ("sample", rate ± 95 % margin, each area's margin, no comparison with 12-08), land the
-  sample list, the Mac timing to the lead, failures to owners as parts finish (suites/parity-1222/<phase>.log, "NEW" / "fail" lines).
-- **Then the roll**: `bin/uip-run.sh <run dir> roll <list> roll` (45 min parts, only when vibe2's slot is idle): first the 2,526 "not run" of
+- **v0.4.108** = f86ddc5fa1 (GO 02:30: OKERR 0/194 vs 0.4.107, NETSTORE 7/7, MACDIFF 0/190; tagged 05:14). Unit **qa-rel0108**
+  (bin/rel0108.sh, log compat/rel-0.4.108-install.log): waits for release.yml run 50979135090, then the 3-OS install + update smoke
+  (line RELSMOKE-3OS, evidence compat/rel-0.4.108-evidence) and the baseline. Report to the lead; then drop 0.4.106 from vibe2 ~/qa-rel.
+- **17:00 cut**: unit **qa-cand1222b** (log compat/cand1222b.log) needs a ci.yml run on main or last-green after 05:16, T1 green on 3 OSes,
+  holding 69c1017e6d; pins it, checks it, verdict by 16:10. Fallback 5c120a1e81 (no snapping fix). **By hand**: if the 06:17 run fails, is not
+  there by 07:00 or lacks the fix, start ci.yml on last-green at once (lead). With the verdict, say whether core's eye bolt fix is in it.
+- **Impeller**: unit **qa-impab** (suites/parity-1222/impab.log): c2-impeller-loft, b3f445b50e (core's "4.3 s") against v0.4.105-107 and f86ddc5f
+  at 6 and 12 threads on ymini; waits for the Mac's build slot. >= 20 % slower at the same threads = P0 for core; tell the lead before the verdict.
+- **Parity run** (DECISIONS 0a87f948de; pinned green 44fd6cfae1; suites/parity-1222): models 164/189 documents, 2566/2681 features; the Mac's
+  v0.4.107 timing is in SCORE. Unit **qa-parity1222**: drawing takes on vibe2 (part 1: 427 takes) -> assemblies, exchange, export -> the sample.
+  Unit **qa-parity-spark** (bin/parity-spark2.sh, spark.log): the green built on spark, then 24 takes there and on vibe2, ends SPARK-CMP-DONE.
+  When they agree: `UIP_HOST=spark bash bin/uip-run.sh suites/parity-1222 sample suites/parity-1222/sample.list` as a unit, and tell the lead.
+  uip-run.sh survives a dropped tunnel (05:34). **By hand after it**: the SCORE main row, the index row ("sample", rate ± 95 % margin, each area's
+  margin, no comparison with 12-08), land the sample list (sample/sample-2026-12-22.json; keep it for next week), failures to owners as found.
+- **Then the roll**: `bin/uip-run.sh <run dir> roll <list> roll` (45 min parts, only when the slot is idle): first the 2,526 "not run" of
   suites/1208-0625-4c486a54/uip.log, then takes without a result, then the oldest (suites/uip-results.json: result, green, time per take).
-- SCORE rows never repeat (bin/score-row.py: a run in the table or older than its last row = no row / "not measured"). nightly.sh waits
-  for an active qa-cand* unit until 05:00 before it takes vibe2's slot.
-- vibe2 ~/qa-rel keeps 0.4.107, 0.4.106 (nightly), 0.4.89 (compat reference), 0.4.43 (hat15); drop 0.4.106 after the next release.
-  ~/agents/qa-bisect/target stays: every compat check builds its CLI there. Waiter no longer watches the green (counter NU+8 fixed).
+- **T2 of 12-22**: every failure triaged by side (ours, the reference, the test) in TICKETS "qa 12-22 05:20"; a ticket says the side before its
+  priority (lead). P1: EYE-BOLT-DIN444 (core), SPEED-KNURL-DECLINED (bool). Unit **qa-five** (t2five.log) replays the two knurls and the two
+  invalid Fuse cases (T2-FUSE-TWO-CASES-INVALID) on spark: put what it says in those rows. spark has the blend and shell corpora now; the lead's
+  t2-nightly.sh there needs NOSHAPE_PARITY_MODELS=$HOME/parity/models.
+- **spark** (DECISIONS): one heavy job, via its ~/bin/slot; no private documents, no speed numbers against other hosts. Its tunnel drops at times:
+  start jobs detached there and poll for a file.
+- nightly.sh waits for an active qa-cand* unit until 05:00 before it takes vibe2's slot.
+- vibe2 ~/qa-rel keeps 0.4.107, 0.4.106, 0.4.89 (compat reference), 0.4.43 (hat15). ~/agents/qa-bisect/target stays: every compat check builds its CLI there.
+- SCORE rows never repeat (bin/score-row.py: a run in the table or older than its last row = no row / "not measured").
 - SCORE.md: nightly trend-break note at 12-22 landed (20e1dc3414).
 - **vibex9 GONE for good (lead 12-21 19:3x, DECISIONS)**: every qa route is vibe2 via ~/bin/slot, timing on the Macs (tlock). Done:
   compat-check.sh H9=vibe2 (one slot ticket); relstatus.sh all docs one slot ticket; cut-verdict.sh A/B rows marked m=1 go to abmac
@@ -97,9 +99,9 @@ PENDING line: /root/qa-scratch/scores-1212.txt. agent_status right before every 
   never on the Mac, never in the repo. Never print the Onshape credentials. No AI attribution. On the Mac: CLI and `open` only,
   write only inside ~/noshape-host.
 
-## Hosts (12-21)
+## Hosts (12-22)
 - vibe2 (via ~/bin/slot, land queue first): compat, baselines, ui-parity suites/replays, private docs. ymini/ymini2: A/B timings
-  (tlock.py), bisect + macOS CLI builds, mac compat. vibex7/8/9 are gone.
+  (tlock.py), bisect + macOS CLI builds, mac compat. vibex7/8/9 are gone. spark: replays, T2 (rules above).
 
 ## Expected userdocs differences (not regressions)
 - dock B Govde 85/206/126 -> 83/200/122 since 61295b96f (Rib Round 1's tori one face each; accepted by the lead 11-20 15:0x;
