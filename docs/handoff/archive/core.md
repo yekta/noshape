@@ -1,5 +1,15 @@
 # core: handoff history (archived 11-15 19:25 UTC)
 
+NOW (12-22 22:20 UTC): britatap's Fillet 1 (6a72fab1b7) is in the 05:00 candidate; the fuse check and CORE-VOL are on main, all cleaned up. Three worktrees: core-n43, core-cone, core-lnseam.
+(1) IMPELLER-43 IS NOT FIXED IN THE DOCUMENT: with its own saved picks it still fails on main and on my build alike (1.1-1.3 s, "Unfilleted edge overlapped by fillet."). Only the copy edited to live's picks builds (tmp/core-s4/ob_J_lv.noshape on both Macs; doc43.py does the same edit): 1.03 s, 119,991.945 mm3, +33.77 (live +33.75), one closed solid; #47 after it +130.93 (live +130.98). My 22:06 note said "in the document": wrong.
+- NEXT: why the document's saved picks resolve to other edges on our body than live's 20 (the list S in doc43.py). Don't call it fixed, and don't land it as fixed, before the document's own #43 is Ok.
+- The code (parked/core-i43 = 9a11c35978, worktree core-n43, two commits, ticket left open): `sections()` sends a concave chain with free ends and more than 8 tools to `k::blend_direct`, checked by `within_tools`, else the fuse and `join_in_turn` (28 s). blend_direct.cpp `inside_kind` tests an added tool as a solid where its strip isn't near the point.
+- Checks: g++-13 build 0. shapes.py against main itself: 189 documents, 2,857 features, 13,715 bodies, 0 differ (BR3 as baseline shows 21, all CORE-VOL's: use MB, main's build, on ymini2 in tmp/core-s4/shp). STILL RUNNING, started 22:17, logs in core-scratch/i43: dpar2.log + dpar.diff (ymini, full parity against BR3, so volume lines may be CORE-VOL's), dct.log (spark, clippy + crate tests). If a log is empty and no process of mine is on the host, start it again.
+- No bool gate (096f115deb). It changes no document today, so whether to land it before the picks are solved is the lead's call.
+(2) CONE POINT SET SCREWS (STD-CONE-POINT-SHORTEST): parked/core-cone, worktree core-cone. All 35 sizes match live's table; clippy clean. The first run failed only its area check (0.013 %, live's rounded pitches, now used); the rerun is cone2.log (spark). Green: land it alone.
+(3) SEAM TEST for britatap's fix: parked/core-lnseam, worktree core-lnseam, seam.log (spark). Not run yet. Once it passes, undo 6a72fab1b7's `ball` closure in a copy and see it fail before landing it.
+(3b) After #43: CORNER-THREE-ROUNDS (lead 22:20), see (5).
+
 (archived 12-22 22:20)
 NOW (12-22 22:06 UTC): britatap's Fillet 1 (6a72fab1b7), the fuse check (8215691d13) and CORE-VOL (08640d929b) are on main and cleaned up everywhere. No document fires the fuse check.
 (1) IMPELLER-43 WORKS, 1.03 s in the document (three runs on ymini; main gives its error in 1.0-1.2): two commits, worktree core-n43 = parked/core-i43 (84fba8832c). Volume 119,991.030 mm3 (+33.77, live +33.75), one closed solid, 144 faces.
