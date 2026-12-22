@@ -42,21 +42,24 @@ docs/DECISIONS.md (read first; it wins over anything here).
   4. Line's H/V dash is #E2BC2C (sketch/52, uf4); a 3 point arc's stays #FECB33 (sketch-tools-1123). PER TOOL, both measured.
   5. No pointer dot before the first click with Line, Circle, Corner rect; arcs, conic, spline, text keep it (1123 shots).
      CenterRect / Point / Polygon / Ellipse unmeasured or from 1123's common rule: left as they were.
-- TESTS of e2513d339d (Mac, 1 slot; log /root/psui-scratch/t-par.log, on the Mac src/par-<group>.log), read 2026-12-21 23:37:
-  scene 577 + 10 ok. sketchtools 9 ok, 1 FAILED: the_sketch_tools_matrix_matches_live, my new row "extend / a line's end
-  hovered lights the line" (pointer (399,300), the line's end at (400,300)): the hover isn't the Line. It failed the same
-  before and after I based the rule on sketch_reach_pick, so that wasn't the cause, or not all of it: NOT diagnosed.
-  First print what ed.hover is there (None or the Point) and whether the test's hover goes through sketch_hover_pick at all.
-  Until then item 2 is unproven in the app too (rp9 was built before it).
-  Groups matrix, feel, audit, rest: still running at that time, no result. An earlier run (before the per-tool split of
-  4 and 5) had 1270 sketch UI tests ok and only this row failing.
-- LEFT BEFORE LANDING: (a) fix item 2, or take it and its row out so the rest can land; (b) all groups of t-par.sh green, ending in
-  ALL-DONE; (c) land.sh. AFTER: replay extend3 + uf4 with shots (rp9.sh pattern, vibe2) and compare 1-5's pixels with live's;
-  the solid band and disc of item 1 haven't been seen in pixels yet. f60247ae6c already lists the Extend and Tangent arc
-  rows as "landing": correct "a line hovered 2 px from its end" if item 2 is dropped.
+- UPDATE 2026-12-22 00:12 UTC (psui-uf3 rebased, 7 commits, NOT landed yet):
+  - Item 2's row failed because of the TEST: no GPU there, so a hover needs `place_pointer` + `ViewportEvent::Hover(None)`. Fixed,
+    with Select's point as its control; sketchtools 10/10. e2513d339d's other groups were all green (scene 577 + 10, matrix
+    274, feel 154, audit 138, rest 695).
+  6. A NEW sketch's row (render_editing_placeholder) had no under-defined badge and tooltip; it has (uf4 s16).
+  7. List rows (ui::tree_row, also assembly and drawing): 26 px apart, the fill 24 px (live's shots, all but ours' "Oo-"). NO live
+     evidence for the drawing lists: they follow the shared row.
+  8. A related row's 1 px #90CEF1 line, selected ones and the open sketch's own row too (485 of 485 live fills).
+  9. ui-parity driver: "Edit" is "Edit…", not "Edit sketch appearance…" (uf4 s515 on was compared in the wrong dialog).
+- RUNNING: Mac, first the rebased stack without 6-9 (t-par.log), then everything that uses tree_row (/root/psui-scratch/t-list.sh ->
+  t-list.log, ends in ALL-DONE); vibe2 slot queue: rp10.sh (build + trim, extend3, uf4 with shots -> ~/tmp/psui/rp10, .wait).
+- LEFT BEFORE LANDING: t-list.log all green, then land.sh. THEN compare rp10's pixels with live's: 1-5 (extpx.py, uf4look.py with
+  rp9 -> rp10), 6-8 (uf4cmp.py <from> <to> <max>: toolbar and list boxes that change per step, live vs ours).
+- uf4 s1-s172 toolbar and dialog looks: DONE by uf4cmp.py; besides 6-8 only s34 (after the arc menu closes ours lights the
+  button under the resting pointer, live didn't: maybe the recorder's pointer, not chased).
 - USER-FLOW-4 s1-s172: every sketch hover compared (scripts /root/psui-scratch/uf4look.py, uf4all.py, uf4where.py; live shots
   uf4/live, ours rp9/). Not mine: s80/s93 LEVELPAR (skasm), s164/s167 masked by s162. s67/s89 wait for LINEREACH-DRAW
-  (REQUESTS). s48 = the recorder's move onto the resting pointer, not real. TODO: toolbar and dialog looks; s173+ on a build
+  (REQUESTS). s48 = the recorder's move onto the resting pointer, not real. TODO: s173+ on a build
   with skasm's s162 fix.
 - MAC: ONE slot, FIFO (~/noshape-host/slotq); rb.sh waits SILENTLY for it (even `echo`): list the queue before calling a run
   dead. The sketch UI suite takes ~22 min on 2 threads: split by module as t-par.sh does.
