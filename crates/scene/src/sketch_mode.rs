@@ -4571,7 +4571,7 @@ impl SketchEditor {
         if self.tool.is_pattern()
             && let Some(h) = self.handle_at(&data.sketch, p)
         {
-            self.pattern_grab = self.selection_center(&data.sketch).and_then(|c| match h {
+            self.pattern_grab = self.linear_anchor(&data.sketch).and_then(|c| match h {
                 PatternHandle::LinearCount => Some((self.pattern_count, (p - c).dot(DVec2::from_angle(self.pattern_angle)))),
                 PatternHandle::LinearSecondCount => Some((self.pattern_second_count, (p - c).dot(DVec2::from_angle(self.pattern_second_angle)))),
                 _ => None,
@@ -8479,6 +8479,7 @@ impl SketchEditor {
                 continue;
             }
             // Where the pattern tool put them (linear_count_label, linear_spacing_feet).
+            let c = leading_point(&data.sketch, &seeds).unwrap_or(c);
             let dir = DVec2::from_angle(p.angle);
             let diag = dir.rotate(DVec2::new(1.0, -1.0));
             let across = if diag.dot(dir.perp()) >= 0.0 { dir.perp() } else { -dir.perp() };
@@ -8609,7 +8610,7 @@ impl SketchEditor {
         let px = self.world_per_px;
         match self.tool {
             Tool::LinearPattern => {
-                let Some(c) = self.selection_center(sk) else { return out };
+                let Some(c) = self.linear_anchor(sk) else { return out };
                 let dir = DVec2::from_angle(self.pattern_angle);
                 let step = dir * self.pattern_distance;
                 // Live (sketch/136): a square at the first instance (spacing and
@@ -8660,9 +8661,15 @@ impl SketchEditor {
         if self.pattern_label_wpp > 0.0 { self.pattern_label_wpp } else { self.world_per_px }
     }
 
+    /// What a linear pattern's handles, labels and spacing dimension hang from: the point its direction line starts at
+    /// (live2 hm1221-userflow4 s495, s501: a slot's lower left corner, in the preview and once made; a circle's centre).
+    fn linear_anchor(&self, sk: &Sketch) -> Option<DVec2> {
+        leading_point(sk, &self.selection).or_else(|| self.selection_center(sk))
+    }
+
     /// A linear pattern direction's "3x" label centre (live sketch-gaps3).
     fn linear_count_label(&self, second: bool, sk: &Sketch) -> Option<DVec2> {
-        let c = self.selection_center(sk)?;
+        let c = self.linear_anchor(sk)?;
         let (dir, step, _, diag) = self.linear_direction(second);
         let across = if diag.dot(dir.perp()) >= 0.0 { dir.perp() } else { -dir.perp() };
         Some(c + step + (dir * PATTERN_LABEL_ALONG_PX + across * PATTERN_DIM_PX) * self.label_wpp())
@@ -8721,7 +8728,7 @@ impl SketchEditor {
         let mut out = Vec::new();
         match self.tool {
             Tool::LinearPattern => {
-                let Some(c) = self.selection_center(sk) else { return out };
+                let Some(c) = self.linear_anchor(sk) else { return out };
                 for (h, distance, count) in [
                     (PatternHandle::LinearStep, self.pattern_distance, self.pattern_count),
                     (PatternHandle::LinearSecondStep, self.pattern_second_distance, self.pattern_second_count),
@@ -8993,7 +9000,7 @@ impl SketchEditor {
         let px = self.world_per_px;
         match h {
             PatternHandle::LinearStep => {
-                if let Some(c) = self.selection_center(sk) {
+                if let Some(c) = self.linear_anchor(sk) {
                     let d = p - c;
                     if d.length() > px * 3.0 {
                         self.pattern_angle = d.to_angle();
@@ -9003,14 +9010,14 @@ impl SketchEditor {
             }
             PatternHandle::LinearCount => {
                 // Each spacing dragged adds (or removes) an instance.
-                if let (Some(c), Some((n0, a0))) = (self.selection_center(sk), self.pattern_grab) {
+                if let (Some(c), Some((n0, a0))) = (self.linear_anchor(sk), self.pattern_grab) {
                     let along = (p - c).dot(DVec2::from_angle(self.pattern_angle));
                     let k = ((along - a0) / self.pattern_distance.max(1e-12)).round() as i64;
                     self.pattern_count = (n0 as i64 + k).clamp(2, 100) as usize;
                 }
             }
             PatternHandle::LinearSecondStep => {
-                if let Some(c) = self.selection_center(sk) {
+                if let Some(c) = self.linear_anchor(sk) {
                     let d = p - c;
                     if d.length() > px * 3.0 {
                         self.pattern_second_angle = d.to_angle();
@@ -9019,7 +9026,7 @@ impl SketchEditor {
                 }
             }
             PatternHandle::LinearSecondCount => {
-                if let (Some(c), Some((n0, a0))) = (self.selection_center(sk), self.pattern_grab) {
+                if let (Some(c), Some((n0, a0))) = (self.linear_anchor(sk), self.pattern_grab) {
                     let along = (p - c).dot(DVec2::from_angle(self.pattern_second_angle));
                     let k = ((along - a0) / self.pattern_second_distance.max(1e-12)).round() as i64;
                     self.pattern_second_count = (n0 as i64 + k).clamp(1, 100) as usize;
@@ -10846,7 +10853,7 @@ impl SketchEditor {
                 Some(DragState::Handle(h)) => Some(*h),
                 _ => None,
             };
-            let sel_c = self.selection_center(&data.sketch);
+            let sel_c = self.linear_anchor(&data.sketch);
             let lit = if active.is_none() { self.cursor.and_then(|c| self.handle_at(&data.sketch, c)) } else { None };
             let xf = |h: PatternHandle| match active {
                 Some(a) if a == h => XF_HELD,
@@ -12096,6 +12103,14 @@ fn pattern_dimensions_after(data: &SketchData, last: Option<u32>) -> Vec<Constra
     made
 }
 
+/// The point a linear pattern of `seeds` starts from: their leftmost, the lowest of a tie (live2 hm1218-patdir 1-6,
+/// patclick a-g).
+fn leading_point(sk: &Sketch, seeds: &[EntityId]) -> Option<DVec2> {
+    let points = seeds.iter().flat_map(|e| if is_point(sk, *e) { vec![*e] } else { sk.entity(*e).map(|x| x.point_refs().to_vec()).unwrap_or_default() });
+    let own = points.filter(|p| sk.entity(*p).is_some_and(|x| !x.external)).filter_map(|p| sk.point(p));
+    own.reduce(|a, b| if b.x < a.x - 1e-9 || (b.x <= a.x + 1e-9 && b.y < a.y) { b } else { a })
+}
+
 fn link_linear_pattern(data: &mut SketchData, seeds: &[EntityId], groups: &[Vec<EntityId>], step: DVec2, wpp: f64) -> Option<EntityId> {
     let sk = &mut data.sketch;
     let mut seed_points: Vec<EntityId> = seeds
@@ -12109,12 +12124,8 @@ fn link_linear_pattern(data: &mut SketchData, seeds: &[EntityId], groups: &[Vec<
         });
     let tol = step.length().max(1e-9) * 1e-7;
     let find = |sk: &Sketch, g: &[EntityId], at: DVec2| g.iter().copied().find(|e| is_point(sk, *e) && sk.point(*e).is_some_and(|q| (q - at).length() <= tol));
-    // The direction starts at the seeds' leftmost point, the lowest of a tie (live2 hm1218-patdir 1-6, patclick a-g).
-    let at = |e: &EntityId| sk.point(*e).unwrap_or(DVec2::INFINITY);
-    let lead = (0..seed_points.len()).min_by(|i, j| {
-        let (a, b) = (at(&seed_points[*i]), at(&seed_points[*j]));
-        if (a.x - b.x).abs() <= tol { a.y.total_cmp(&b.y) } else { a.x.total_cmp(&b.x) }
-    })?;
+    let at = leading_point(sk, seeds)?;
+    let lead = seed_points.iter().position(|p| sk.point(*p) == Some(at))?;
     seed_points.swap(0, lead);
     let s0 = seed_points[0];
     let p0 = sk.point(s0)?;
@@ -23590,6 +23601,10 @@ mod tests {
             ed.pattern_count = 2;
             ed.pattern_distance = 0.025;
             ed.pattern_angle = 0.0;
+            // Its square and spacing dimension hang from there (live2 hm1221-userflow4 s495).
+            let foot = mm(start.0 + 12.5, start.1) - v(0.0, PATTERN_DIM_PX * ed.world_per_px);
+            assert!((ed.pattern_handles(&d.sketch)[0].1 - mm(start.0 + 25.0, start.1)).length() < 1e-9, "case {}: the square", n + 1);
+            assert!((ed.pattern_value_labels(&d.sketch)[0].1 - foot).length() < 1e-9, "case {}: the spacing", n + 1);
             click(&mut ed, &mut d, mm(60.0, 60.0));
             let line = d.sketch.entities().find(|e| e.kind() == EntityKind::Line && e.construction).map(|e| e.id).expect("direction line");
             let (a, b) = d.sketch.endpoints(line).expect("ends");
