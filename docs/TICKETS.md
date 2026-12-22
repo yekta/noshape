@@ -13,14 +13,14 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 ## qa 12-22 08:0x: the 31 drawing takes that still don't match (green 44fd6cfae1, scored with 85500136fe), by cause; owner psui, one with live2
 
 qa 12-22 14:4x: the open ones replayed on green 02cc768d20: 8 more match, then 1 more on f759e4193f (15:38), so **407 of 427 takes, 4315 of 4402 states**; 20 are left: 15 wait for live2's word on the reference (View properties, Hole table), 2 for a shot of live (MAX / MIN),
-1 for a retake (insert-view-top-1to1), 1 is the test (chooser-config-caret), 1 is ours (dimension-text-above-below s9).
+2 for a retake (insert-view-top-1to1, dimension-text-above-below s9), 1 is the test (chooser-config-caret); none is known to be ours.
 
 | takes | cause | side | row |
 |---|---|---|---|
 | 10 drw-vprops-*-ok s2 | opening View properties: live's selection goes empty, ours keeps the view | ours, P2 | DRW-VPROPS-CLEARS-SELECTION |
 | 5 drw-hole-table, -flip-x, -flip-y, -properties (s3), -precision-bottom-to-top (s10) | the origin click in the Hole table tool selects an edge in ours; live selects nothing (its December takes too) | ours, P2 | DRW-HOLE-TABLE-ORIGIN-SELECTS (new) |
 | drw-dimension-tolerance-max, -min (s7) | the palette's fourth field, Value: live reads MAX / MIN, ours is empty | ours, P2 | DRW-DIMENSION-PALETTE (3) |
-| drw-dimension-text-above-below (s9) | the line break is fixed (a4ed3bba30); on greens 02cc768d20 and f759e4193f still 11 of 16 states: at s9 live keeps the dimension selected, ours has nothing selected | ours, P2 | DRW-DIMENSION-PALETTE |
+| drw-dimension-text-above-below (s9) | the line break is fixed (a4ed3bba30); on greens 02cc768d20 and f759e4193f still 11 of 16 states: at s9 live keeps the dimension selected, ours has nothing selected | the reference, most likely: live selects an edge after Enter with nothing clicked, in one take; retake asked (psui, PSUI-BATCH-1450 item 2), ours is fixed if it repeats | DRW-DIMENSION-PALETTE |
 | drw-dimension-tolerance-fit, -fit-tolerance-only, -fit-with-tolerance (s8) | live's text field gives the bare value for every tolerance type; our readout adds the fit ("1.575 H7") for Fit only. 3 of 3 match on green 02cc768d20 | done | DRW-FIT-TEXT-READOUT |
 | drw-revision-table-bottom-to-top-ok, -hide-callouts-ok (s1) | the scenarios lack `"config_files": {"release_settings.json": {"managed_workflows": true}}`; the three that have it match. Both match on green 02cc768d20 (13 of 13) | done | DRW-REVISION-TABLE-TOOL |
 | drw-insert-view-isometric (s8) | after an isometric view is placed live ends the tool; ours goes on to Projected view with an edge selected. Fixed (a4ed3bba30): 12 of 12 on green 02cc768d20 | done | DRW-ISOMETRIC-STARTS-PROJECTED |
