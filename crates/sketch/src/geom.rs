@@ -65,7 +65,8 @@ impl ScreenMetric {
     pub fn closest_on_segment(&self, a: DVec2, b: DVec2, p: DVec2) -> DVec2 {
         let (d, w) = (self.0 * (b - a), self.0 * (p - a));
         let t = if d.length_squared() > 0.0 { (w.dot(d) / d.length_squared()).clamp(0.0, 1.0) } else { 0.0 };
-        a + (b - a) * t
+        // (`b` itself at the end: a + (b - a) can miss it by a rounding.)
+        if t == 1.0 { b } else { a + (b - a) * t }
     }
 }
 

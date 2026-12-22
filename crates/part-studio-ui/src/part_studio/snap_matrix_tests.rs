@@ -150,7 +150,7 @@ fn rows() -> Vec<Row> {
         // A midpoint near a crossing (live sketch-gaps 1a): no intersection point; the midpoint wins wherever it is in
         // reach (6 px towards the crossing), then the crossing line's on-curve point (7 px on, 3 px from the crossing).
         Row { snaps: 6.0, not_from: Some(7.5), far: Far::Without, ..point_row("reach/line-midpoint/near-a-crossing", CROSSING, S, C(0., 0.), (0., 1.), false, &["MIDPOINT"]) },
-        Row { snaps: 5.5, not_from: Some(7.5), ..point_row("reach/arc-end/straight", ARC, S, C(0., 0.), (1., 0.), false, &["COINCIDENT"]) },
+        Row { snaps: 5.5, not_from: Some(6.5), ..point_row("reach/arc-end/straight", ARC, S, C(0., 0.), (1., 0.), false, &["COINCIDENT"]) },
         point_row("reach/arc-end/diagonal", ARC, S, C(0., 0.), (H, -H), true, &["COINCIDENT"]),
         Row { snaps: 5.5, not_from: Some(6.5), ..point_row("reach/arc-centre/straight", ARC, S, C(-60., -17.5), (1., 0.), false, &["COINCIDENT"]) },
         point_row("reach/arc-centre/diagonal", ARC, S, C(-60., -17.5), d, true, &["COINCIDENT"]),
