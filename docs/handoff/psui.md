@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-22 20:21 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-22 21:36 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -37,23 +37,20 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (2026-12-22 20:21 UTC)
+## NOW (2026-12-22 21:36 UTC)
 
 **In order:**
-1. **351ba29f is on main** (51e4765d24, 20:19 UTC): labels, the user's variable case, line reach, list drag, script limit. The lead can tell the user once it's released.
-2. **psui-next, 23 commits, being queued since 20:20** from worktree psui-uf3 (log /root/psui-scratch/land-eh.log; `git log origin/main` for "psui: hover matrix: Replicate's missing picks"):
-   the eight, the permanent variable test, ahc68-bnd-v and -bnd-u, a drawing view exported as VIEW, Hole table properties, mate limit tooltips, run.py's rules, EXTRUDE-DEPTH-CLEARED-STAYS-RED,
-   Export as DXF/DWG's focus, Replicate's missing picks, a view's label as its name (Front, was FRONT). Wanted on main by about 23:00. Green before queuing: Part Studio 1370, drawing-ui 248,
-   assembly-ui 301 + Replicate's 6, ops' drawing e2e 38, test_compare.py.
-3. After the land: the "landing 12-22" matrix rows to final; the TICKETS lines in /root/psui-scratch/tickets-todo.txt; tick UI-SCRIPT-WATCHDOG-LONG-TAKES; tell qa the commit (promised); tell live2
-   that caa5076dbe and 6fd6462255 (view retakes) can land: they need psui-next's export of VIEW, or about 40 drawing takes fail.
-4. **Old takes:** oldtix-q3.sh waits in spark's slot (on psui-next's app of 20:08; before it drw5.sh: 35 takes, drw5.out; 244 takes, 6 apps, results ~/tmp/psui/oldtix-n, `rows.py`-style counts only). It confirms the 18 of ot/classified.md that look fixed; tick the
-   matching ones, then fix what a user notices first (wrong picks, wrong values, things in the wrong place).
+1. **f41c1e56 (23 commits) is on main** as b4272d4eda (21:34 UTC); tickets and matrix rows done.
+2. **psui-next, 6 new commits, to be queued** from worktree psui-uf3 once the whole Part Studio suite is green on spark (/root/psui-scratch/ps-suite.sh, t1.log) and features_b on ymini2 (t2.log):
+   Bridging curve takes an edge's midpoint; Measure's sign to a mate connector in an assembly; a reopened Delete part's names; a folder below the rollback bar greys; Edit curve's lost pick
+   (the sketch is drawn only once nothing of it is left in the fields: drawing it all the time breaks two checks measured in live); a Frame's two linked-document rows on.
+   Tests green so far: custom 20, assembly 187, ops' Measure e2e, the new Part Studio tests. After the land: a matrix row each, tickets (/root/psui-scratch/tickets-todo.txt, from "MEASURE sign").
+3. **Old takes: 244 run, 184 match**, all 60 others classified in /root/psui-scratch/ot/classified.md. Three rerun in spark's slot (oldtix-r); then drw5 (35 drawing takes, drw5.out ends DRW5-DONE).
 
 **Open questions**
 - Lead: SUBASSEMBLY-MOVE-UNDO. Live has no undo for Move to new subassembly (behaviours.md 24166: Undo off, Ctrl+Z does nothing); ours has. Proposed: keep ours, record it as accepted.
 - qa replays bo539-keep-tools-reedit first (Keep tools may be left over from another take).
-- live2: THIN-FACE-PICK (UF5 s256, s283 and qa's s60), FRAME-MENU-LINKED-ROWS, hm1222-dxfarc, -uprightpick, -matetips2 (rotation angle, Linear pattern, Gear ratio), insert-view-top-1to1,
+- live2: THIN-FACE-PICK (UF5 s256, s283 and qa's s60), FOLDER-EXPAND-HOVER, MEASURE-ESC-THREE-FACES, hm1222-dxfarc, -uprightpick, -matetips2 (rotation angle, Linear pattern, Gear ratio),
   PSUI-BATCH-1450's rest, closedref2, libsearch2, DIA-ARROW-NEAR-RIM, hm1222-glyphrow2, EXTEND-PICKED-LINE-COLOUR, DIM-INSIDE-LOOP. To ask: what lights where a held sketch line crosses an edge.
 
 **Drawing takes on 12-22's app** (23, /root/psui-scratch/drwcmp.py on drw4out/): all match but -text-above-below s9-s12 (live's EDGE after Enter is its reader's), Hole table properties s8-s9,
