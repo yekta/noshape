@@ -67,3 +67,8 @@
   SKETCH-DRAG-CARRY-SEL) + escsel. Answered today: core Move face (c307, own doc live2 core movface scratch; case 2 live FULL slab 56408.605,
   ours notch 55544.765), bool shell 0.1 mm sliver (c309; index.md shell-fuzz-1217; KGeC kept on KFmC side only). FS evaluate 429 since 22:40: use
   bodydetails/massproperties/tessellatedfaces (bin/c307mp, c309geo).
+
+- DONE 12-21 08:13: SKFILLET-BOX-CORNERS (psui) queued 183e34e055 (hm1221-skfillet-boxcorners--t1/t2; live/sketch/skfillet-box-corners.json;
+  REQUESTS ANSWERED; psui messaged). l24/c392: gen.py, box.js (focused input + ancestors' rects), ana.py.
+- DONE 12-21 04:4x: USER-FLOW-2 landed f2325a0e8b (hm1221-userflow2--t1/t2; behaviours.md 'USER-FLOW-2'). Dumps deleted 08:13.
+  Cleanup 12-21: scratch 11 -> 4.2 GB.
