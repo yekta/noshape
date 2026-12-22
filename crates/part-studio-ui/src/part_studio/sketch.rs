@@ -7133,8 +7133,18 @@ impl PartStudioView {
                         // A 10 px gap from the line to the tile's nearest corner: 20 px across a level or upright line,
                         // 24 off a slanted one (live te150h-c7-glyphs still, te151-trim-end-hover trim).
                         let off = if hover_only { -39.0 } else { 10.0 + 10.0 * (nx.abs() + ny.abs()) };
-                        let (nx, ny) = if hover_only { (nx, ny) } else { line_right(g.entity).unwrap_or((nx, ny)) };
-                        (x + nx * off, y + ny * off, -10.0 - 11.0 * (n - 1.0) + 22.0 * kf, -9.0)
+                        // Walked onto, a level line's row goes beside the pointer's last move: down onto it left, up
+                        // right, along it above (live2 hm1222-glyphrow; an upright one's and a jump's aren't settled).
+                        let step = self.ui.glyph_row_moves.get(&g.entity).copied().unwrap_or_default();
+                        let walked = walked_row_spot(step, 39.0, 0.0).filter(|_| hover_only && nx.abs() < 0.02);
+                        let at = walked.zip(self.ui.glyph_row_places.get(&g.entity).copied().and_then(&project));
+                        if let Some(((tx, ty), (px, py))) = at {
+                            let first = if tx < -11.0 { tx - 22.0 * (n - 1.0) } else if tx < 11.0 { tx - 11.0 * (n - 1.0) } else { tx };
+                            (px, py, first - 10.0 + 22.0 * kf, ty - 10.0)
+                        } else {
+                            let (nx, ny) = if hover_only { (nx, ny) } else { line_right(g.entity).unwrap_or((nx, ny)) };
+                            (x + nx * off, y + ny * off, -10.0 - 11.0 * (n - 1.0) + 22.0 * kf, -9.0)
+                        }
                     } else if arc_row {
                         // A hovered arc's row (Show constraints off): centred ~39 px straight above the arc's point where
                         // the hover began, clear of the arc (live2 sc183-arc-hover-1211: centre (+8, -41) / (0, -38)).
@@ -9359,18 +9369,23 @@ fn point_glyph_spot(pointer: Option<(f32, f32)>) -> (f32, f32) {
     (R * ux, R * uy)
 }
 
-/// A hovered circle's nearest glyph centre (Show constraints off) from the pointer, given its last move (viewport px, y
-/// down): 40 px along the move's perpendicular on the screen-up side (moving down: left; up: right), 3 px back along it;
-/// straight above after a jump or no move.
+/// A hovered circle's nearest glyph centre (Show constraints off) from the pointer, given its last move: 40 px across the
+/// move, 6 px back along it; straight above after a jump or no move.
 fn circle_row_spot(step: DVec2) -> (f32, f32) {
+    walked_row_spot(step, 40.0, -6.0).unwrap_or((0.0, -40.0))
+}
+
+/// `across` px along the perpendicular of the pointer's last move (viewport px, y down) on the screen-up side (moving
+/// down: left; up: right), `along` px on along it; none after a jump or no move.
+fn walked_row_spot(step: DVec2, across: f64, along: f64) -> Option<(f32, f32)> {
     let len = step.length();
     if !(0.5..=50.0).contains(&len) {
-        return (0.0, -40.0);
+        return None;
     }
     let d = step / len;
     let n = if d.x > 0.0 { DVec2::new(d.y, -d.x) } else { DVec2::new(-d.y, d.x) };
-    let at = n * 40.0 - d * 6.0;
-    (at.x as f32, at.y as f32)
+    let at = n * across + d * along;
+    Some((at.x as f32, at.y as f32))
 }
 
 /// The centre of the circle through three points (none when they are in a line).

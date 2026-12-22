@@ -587,6 +587,52 @@ fn a_second_points_glyph_goes_left_when_its_spot_is_taken(cx: &mut TestAppContex
     assert!(a2.x + two[0].x < a1.x, "left, past the first point");
 }
 
+/// Live2 hm1222-glyphrow (Show constraints off): a level line's row goes beside the walk onto it: moving down left of the
+/// pointer, up right of it, along the line centred above; after a jump above, as before.
+#[gpui::test]
+fn a_level_lines_glyph_row_goes_beside_the_walk_onto_it(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "glyph-row-walked", Tool::Select);
+    let (o, dx, dy) = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().screen_map.unwrap());
+    let plane = |q: DVec2| o + glam::DMat2::from_cols(dx, dy) * q;
+    let line = cx
+        .update(|cx| view.update(cx, |v, cx| v.with_sketch(cx, |_, data| {
+            let l = data.sketch.add_line(plane(DVec2::new(400., 400.)), plane(DVec2::new(600., 400.)));
+            for k in [noshape_sketch::ConstraintKind::Horizontal { a: l, b: None }, noshape_sketch::ConstraintKind::Fix { entity: l }] {
+                data.sketch.add_constraint(k).unwrap();
+            }
+            l
+        })))
+        .expect("in a sketch");
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    // The row's box from the pointer (left, top), its two tiles 42 px wide in all.
+    let row = |cx: &mut TestAppContext, step: DVec2| {
+        let at = cx.update(|cx| view.update(cx, |v, cx| {
+            let ed = v.sketch.as_mut().expect("sketch mode");
+            ed.set_show_constraints(false);
+            let p = plane(DVec2::new(500., 400.));
+            (ed.hover, ed.cursor, ed.glyph_row_at) = (Some(line), Some(p), Some((line, p)));
+            let world = ed.frame.to_world(p);
+            v.ui.glyph_row_places.insert(line, p);
+            v.ui.glyph_row_moves.insert(line, step);
+            cx.notify();
+            v.viewport.read(cx).project(world).unwrap()
+        }));
+        draw(cx, window);
+        let boxes = cx.update(|cx| view.read(cx).ui.glyph_boxes.iter().filter(|b| b.1 == line).map(|b| DVec2::new(f64::from(b.2), f64::from(b.3)) - at).collect::<Vec<_>>());
+        assert_eq!(boxes.len(), 2, "{boxes:?}");
+        boxes.into_iter().reduce(DVec2::min).unwrap()
+    };
+    for (what, step, want) in [
+        ("down onto it", DVec2::new(0., 5.), DVec2::new(-71., -10.)),
+        ("up onto it", DVec2::new(0., -5.), DVec2::new(29., -10.)),
+        ("along it", DVec2::new(5., 0.), DVec2::new(-21., -49.)),
+        ("a jump", DVec2::new(0., 100.), DVec2::new(-21., -48.)),
+    ] {
+        let got = row(cx, step);
+        assert!(got.distance(want) < 2.5, "{what}: {got:?}, live {want:?}");
+    }
+}
+
 /// The hover × state matrix's constraint glyph row (live bundle tokens, live-exploration §1.9): plain white, hovered
 /// #fcda7f, selected #fab601 also while hovered; a conflicting one red with a white icon in each state; a Use glyph blue.
 /// Live batch 12 (sketch-hover-glyph-states, -defined, -face): no border in any state, a glyph hovered with another
