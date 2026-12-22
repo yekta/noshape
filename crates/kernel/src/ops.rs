@@ -410,10 +410,12 @@ pub enum ShellMethod {
     Planes,
     /// Only the direct wall of a solid of planes, cylinders and cones.
     Quadrics,
+    /// Only the faces' offset sheets, cut by one another.
+    Sheets,
 }
 
 /// Which way this thread's last [`shell_solid`] was built: "regions" (cuts
-/// of the offsets' cavity), "offset" (OCCT's offset), "slabs".
+/// of the offsets' cavity), "offset" (OCCT's offset), "sheets", "slabs".
 pub fn last_shell_path() -> String {
     ffi::last_shell_path()
 }
@@ -440,6 +442,7 @@ pub fn shell_solid(solid: &Shape, faces: &[Shape], thickness: f64, side: ShellSi
         ShellMethod::Slabs => 2,
         ShellMethod::Planes => 3,
         ShellMethod::Quadrics => 4,
+        ShellMethod::Sheets => 5,
     };
     op(ffi::op_shell_solid(solid.raw(), &l, thickness, side == ShellSide::Outside, m))
 }

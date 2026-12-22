@@ -1892,7 +1892,9 @@ fn dumped_shell_probe() {
     set_working_scale(1000.0).unwrap();
     let removed: Vec<Shape> = faces.iter().map(|&i| all[i].clone()).collect();
     let t0 = std::time::Instant::now();
-    let r = shell_solid(&s, &removed, t, ShellSide::Inside, ShellMethod::Auto);
+    // (NOSHAPE_SHELL_DIRECT: our direct builder alone, or the offset sheets, none of the ways after it.)
+    let method = match std::env::var("NOSHAPE_SHELL_DIRECT").as_deref() { Ok("sheets") => ShellMethod::Sheets, Ok(_) => ShellMethod::Quadrics, _ => ShellMethod::Auto };
+    let r = shell_solid(&s, &removed, t, ShellSide::Inside, method);
     println!("shell: {:.0} ms, {:?}", t0.elapsed().as_secs_f64() * 1e3, r.map(|r| (vol(&r.shape) * 1e9, r.shape.faces().len())).map_err(|e| e.to_string()));
 }
 
@@ -2470,5 +2472,41 @@ fn step_round_trip_shell_probe() {
             direct = format!(" | direct {:.0} ms {} {:.6} {}", t1.elapsed().as_secs_f64() * 1e3, if d.is_ok() { "ok" } else { "failed" }, d.as_ref().map(|r| vol(&r.shape) * 1e9).unwrap_or(0.0), d.as_ref().map(|r| r.shape.faces().len()).unwrap_or(0));
         }
         eprintln!("case {name} faces {n0} -> {} rt {rt}{direct}", all.len());
+    }
+}
+
+/// A shelled fixture of live2 SHELL-FOLD (12-22): the face removed, the thickness (mm), the wall.
+fn fold_case(name: &str, removed: usize, t: f64) -> noshape_kernel::Result<(f64, usize)> {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell");
+    set_working_scale(1000.0).unwrap();
+    let s = read_brep(&dir.join(format!("{name}.brep"))).unwrap();
+    let all = s.faces();
+    let r = shell_solid(&s, &all[removed..=removed], t * 1e-3, ShellSide::Inside, ShellMethod::Auto)?;
+    assert_eq!(last_shell_path(), "sheets", "{name} at {t} mm");
+    assert!(r.shape.is_valid(), "{name} at {t} mm");
+    // (Each face kept on the outside still has its record, each new one's a kept face made it.)
+    let made: usize = (0..all.len()).map(|i| r.history.generated(0, ShapeType::Face, i as u32).len()).sum();
+    assert!(made > 0, "{name} at {t} mm: no inner face has a source");
+    Ok((vol(&r.shape) * 1e9, r.shape.count(ShapeType::Face)))
+}
+
+/// A 40 × 30 × 20 box, its top edge filleted 2 mm / 1 mm: walls as thick as the fillet's smaller radius and more, whose
+/// offset folds. Live's volumes (SHELL-FILLET-LOST: at 2.5 mm the fillet was lost).
+#[test]
+fn a_shell_thicker_than_its_fillets_drops_what_folds() {
+    for (t, live, faces) in [(0.8, 3140.1566, 22), (1.5, 5555.7408, 22), (2.5, 8629.1409, 15)] {
+        let (v, n) = fold_case("fold-box", 4, t).unwrap();
+        assert!((v - live).abs() < 1e-4 * live, "{t} mm: {v} for live's {live}");
+        assert_eq!(n, faces, "{t} mm");
+    }
+}
+
+/// USER-FLOW-3's lower half with its fillet and without: a cup with a hose bent tighter than the wall. Live's volumes of
+/// this import; at 1.5 mm live has no wall and ours says so too.
+#[test]
+fn a_cup_with_a_bent_hose_shells_as_live() {
+    for (name, removed, t, live) in [("fold-hose-fillet", 17, 1.4, 3968.3351), ("fold-hose", 16, 1.4, 3958.0337)] {
+        let (v, _) = fold_case(name, removed, t).unwrap();
+        assert!((v - live).abs() < 3e-4 * live, "{name} at {t} mm: {v} for live's {live}");
     }
 }

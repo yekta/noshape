@@ -193,6 +193,7 @@
 extern "C" int noshape_should_break();
 
 #include "offset_quad.hpp"
+#include "shell_sheets.hpp"
 
 namespace noshape {
 
@@ -15364,7 +15365,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
   Pinches                         pinches;
   base = joined_pinches(base, removed, joined, pinches);
   through(joined);
-  bool from_unjoined = false;
+  bool from_unjoined = false, from_sheets = false;
   const double sign = outward ? 1.0 : -1.0;
   if (!outward && in_onshape_mitre_band(base, removed, thickness))
     fail_op("shell failed (Parasolid can't build this wall: live G51)");
@@ -15415,7 +15416,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
   const bool offset_ok = gap > 1e-5 && !collapses && !low_strip(base, removed_set, thickness);
   Built      b;
   t_shell_path = "";
-  // method: 0 = automatic, 1 = offset only, 2 = slabs only, 3 = planes only, 4 = quadrics only (tests).
+  // method: 0 = automatic, 1 = offset only, 2 = slabs only, 3 = planes only, 4 = quadrics only, 5 = sheets only (tests).
   const bool dbg = std::getenv("NOSHAPE_SHELL_DEBUG") != nullptr;
   auto       timed = [&](const char* what, auto&& run) {
     // (Also when it starts: a path the budget stops never reports its end.)
@@ -15431,6 +15432,20 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
     return ok;
   };
   bool       quadrics_tried = false; // (its second place in the order: not again once failed)
+  // (The faces' offset sheets: where an offset folds or a tube is free-form before the ways that lose
+  // such a face, else after them all.)
+  const auto by_sheets = [&](bool folding) {
+    std::vector<std::pair<TopoDS_Shape, TopoDS_Shape>> from;
+    std::string                                        why;
+    if (outward || removed.empty() || !shell_by_sheets(base, removed, thickness, b.result, b.history, from, why, folding))
+    {
+      if (dbg)
+        std::fprintf(stderr, "sheets: %s\n", why.c_str());
+      return false;
+    }
+    from_unjoined = false;
+    return from_sheets = true;
+  };
   const bool done = (method == 0 && removed.empty() && !outward && timed("inversion", [&] { return by_inversion(base, thickness, b); })) ||
                     (method == 0 && timed("regions", [&] { return by_regions(base, removed, thickness, sign, b); })) ||
                     (method == 0 && !std::getenv("NOSHAPE_SHELL_NO_SMOOTH") && timed("smooth", [&] { return by_smooth(base, removed, thickness, sign, b); })) ||
@@ -15439,6 +15454,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
                     // free-form sharp edges, a twisted hexagon vase, 1.4-2.4 s against 3.7); where it can't, it says so in
                     // 0-7 ms.)
                     (method == 0 && !std::getenv("NOSHAPE_SHELL_NO_QUADRICS") && timed("quadrics", [&] { return quadrics_tried = true, by_quadrics(base, removed, thickness, sign, b); })) ||
+                    (method == 0 && timed("sheets", [&] { return by_sheets(true); })) ||
                     ((method == 0 || method == 1) && (offset_ok || method == 1) && timed("offset", [&] { return by_offset(base, removed, thickness, sign, b); })) ||
                     ((method == 0 || method == 3) && !std::getenv("NOSHAPE_SHELL_NO_PLANES") && timed("planes", [&] {
                        const bool ok = by_planes(base, removed, thickness, sign, b);
@@ -15455,10 +15471,12 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
                     ((method == 0 || method == 2) && timed("slabs", [&] {
                        from_unjoined = !joined.IsNull();
                        return by_slabs_retried(from_unjoined ? unjoined : base, from_unjoined ? removed_unjoined : removed, thickness, sign, b);
-                     }));
+                     })) ||
+                    ((method == 0 || method == 5) && timed("sheets", [&] { return by_sheets(false); }));
   if (!done)
     fail_op("shell failed");
-  if (gap <= 1e-8)
+  // (Not the offset sheets': they decide each cell of the cavity themselves.)
+  if (gap <= 1e-8 && !from_sheets)
     fill_touch_pockets(from_unjoined ? unjoined : base, b);
   if (!joined.IsNull() && !from_unjoined)
   {
