@@ -37,7 +37,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - LANDED: 4039eab1 as cab7c57202. rp10 (that tree, local copy /root/psui-scratch/rp10) is read: Trim 223/223, Extend 216/216; Extend's band, disc and
   preview dot right in our pixels; badge + 24 px fills + related line the same as live on 293 of the 297 uf4 steps with a live shot
   (s195-s199 follow skasm's s178 geometry; s514 not looked into beyond the menu).
-- IN psui-uf3, 1 commit on origin/main, NOT queued: drawing Sheets panel rows (`sheets_row` in drawing_extra.rs), assembly rows
+- IN psui-uf3, 1 commit (b73f804b80; drawing rows 26 px, assembly rows 24 px), NOT queued: drawing Sheets panel rows (`sheets_row` in drawing_extra.rs), assembly rows
   (`ui::list_band`, a selected mate's line), `ui::related_line` drawn over the row (as a border it moved the row's text), 3 tests, 3 matrix rows.
   Tests RUN on ymini, not finished: /root/psui-scratch/t-rows.log (ends ALL-DONE; new-asm / new-drw / new-list, then the whole suites).
   The earlier t-drw run wrote an empty log: its result is UNKNOWN, not green. Green -> `touch -c`, land.sh.
@@ -53,7 +53,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
   e. s48/s49, Line hovered on (0,40): live shows the snap square, ours none. Not looked into.
   (Blue counts in marks.py differ by antialiasing only where the shape is the same; #FFC92A vs live's #FDCB33 is that too.)
 - uf4 toolbar / list / dialogs / tooltips s1-s514: no other difference ("Add comment" in the row menu is left out on purpose).
-- USER-FLOW-3: uf3g.sh queued on vibe2 with green 84401d399d (holds 444e0309eb and cab7c57202) -> ~/tmp/psui/uf3g; then the full count and
+- USER-FLOW-3: uf3g.sh RUNNING on vibe2 since 02:47 (lead), with green 84401d399d (holds 444e0309eb and cab7c57202) -> ~/tmp/psui/uf3g; then the full count and
   the row lighting at s286, s326, s387.
 - After those: uf4 from s515 on a build with cab7c57202 (rp10 has it).
 
