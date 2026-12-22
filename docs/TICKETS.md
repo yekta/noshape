@@ -456,6 +456,9 @@ Each fails alone with the same message on x86 too (vibe2, the land queue's test 
   rolled gaps; 189 feet in `roll` that fail at about 1 ms each (probably past the surface's own end, not proven); two
   Booleans, 628 ms (idea: the 7 whole-circle bosses as plugs, then one Boolean); unify 78, sewing 33, is_valid 29 ms.
   Slower in the same document too: #46 58 -> 241 ms, #40 18 -> 118, #45 31 -> 122, #29 160 -> 233.
+  qa 12-22 20:44 (ymini, v0.4.108 / main fcf02e15de in turns, medians of 3): the document 5.25 / 6.88 s, #47 0.19 / 2.08 s,
+  #46 "Extrude Bohrungssitz Ansaugflansch" 0.06 / 0.29 s, #43 0.57 / 0.96 s (an Error in both). Not blocking (lead 20:47: #38 builds now,
+  so they work on another body); time #46 again when this work goes on.
 - [ ] P2 **IMPELLER-43 (core)** (lead 12-22): c2-impeller-loft's #43 "Fillet Flansch zum Strömungskanal": live builds it,
   ours gives an error on its own body, on main and with S4 alike, and takes 0.6-1.1 s to give it.
 - [ ] P1 **MOVE-FACE-EXTEND (core)** (live2 6d, c315/out-6d-t*.json): Move face TRANSLATE 40 mm -X of the synthetic loft's
