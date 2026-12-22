@@ -24,7 +24,8 @@ before re-arming after a unit-list edit). Every result and PENDING line: /root/q
   - The verdict must **list exactly what is in the candidate** (the lead writes the release notes from it): user-facing changes apart from test and tool ones, `git log v0.4.108..<sha>`.
   - The compat loop is paused (compat/stop-loop holds its release, 0.4.89: cut-auto.sh reads the baseline there); unit qa-loopback1222 starts it again after CAND1222D-DONE or at 17:00.
   - Unit qa-crab1014: the advisory feature times of 81582776dd vs v0.4.89 (compat/cut-1222-1014.txt), not part of the verdict.
-- **Tooltip**: psui replays drw-sheet-ref-change-config and drw-chooser-sort on spark (its build has 099f1d0fea) and sends the scores; close DRW-CONFIG-REFERENCE-TOOLTIP-NEWLINE if it matches.
+- **psui's two scores are in**: drw-sheet-ref-change-config 6/6 (row closed); drw-chooser-sort 11/21, two bugs of ours (DRW-CHOOSER-SORT-ESCAPE, psui is testing the fixes; rescore when it lands).
+  Neither is in drw/all.score yet (397 of 427 with the first).
 - **Drawing takes**: 396 of 427, 4249 of 4396 states (suites/parity-1222/drw/all.score, scored with 85500136fe): the index's number. The 31 left are in TICKETS "qa 12-22 08:0x"; psui has its 30
   (order: View properties, Hole table, dimension palette, ...), live2 one (asked).
 - **Done**: impeller (SPEED-IMPELLER, core), v0.4.108 vs v0.4.89 (FILLET2-SEGV-SHELL2-FAILS-SLOWER P2, bool takes it after the knurls and fuse cases; no further bisecting).
