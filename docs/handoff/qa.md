@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-22 05:59)
+# QA handoff (agent qa; current state only, updated 2026-12-22 06:05)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,7 +7,7 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-22 05:59 UTC)
+## RESUME HERE (12-22 06:05 UTC)
 Waiter: `bash /root/qa-scratch/bin/wait4.sh` (run_in_background, timeout 7200000; decode per Tools; re-arm after each fire; TaskStop
 before re-arming after a unit-list edit). Counters: 1-4 SPD30REL/mac alerts/cut-auto compat/qa cut (qa-alerts), then NU units, NU+5
 loop.log, NU+6 UIPDEPQ, NU+7 NETSTORE count (new compat run), NU+8 /root/green/SHA (new green), NU+9 abmac-holds. Every result and
@@ -30,6 +30,13 @@ PENDING line: /root/qa-scratch/scores-1212.txt. agent_status right before every 
   margin, no comparison with 12-08), land the sample list (sample/sample-2026-12-22.json; keep it for next week), failures to owners as found.
 - **Then the roll**: `bin/uip-run.sh <run dir> roll <list> roll` (45 min parts, only when the slot is idle): first the 2,526 "not run" of
   suites/1208-0625-4c486a54/uip.log, then takes without a result, then the oldest (suites/uip-results.json: result, green, time per take).
+- **CI for 17:00**: unit **qa-ci0617** (compat/ci0617.log, "qa cut CI" lines in qa-alerts) follows the 06:17 run and says which commit it tests; no run by 07:00, a failure or
+  no 69c1017e6d: it starts ci.yml on last-green once by itself. Ends CI0617-DONE or STOP.
+- **"Not measured" is never a pass** (lead 12-22 06:0x; old copies in /root/qa-scratch/bak-1222): okerr.py and macdiff.py print "NOT MEASURED n"; cut-verdict.sh holds on a missing
+  section, MACDIFF or speed table, a dead filter, or fewer than 194 (okerr) / 190 (macOS) documents; held.sh refuses an unreadable history; the release smoke wants 3 passed Check and
+  3 Restart jobs. v0.4.108's own evidence was complete except the feature timing against v0.4.89. If a document is removed on purpose, lower those two counts.
+- **Drawing scorer** (lead): psui fixed it (not landed at 06:04). Once on main: score the ten DRW-SUBMENU takes again from vibe2 ~/agents/qa-parity/out (`run.py --compare-only`) before
+  the number goes into the index. drw-chooser-sort needs a new replay.
 - **Knurls**: unit **qa-knab** (tmp-eye/knab.log, knab.tsv, on this host, one at a time): 24 knurls in v0.4.71, then in v0.4.108 once it is out; ends KNAB-DONE. The list goes to
   bool and into SPEED-KNURL-DECLINED. Delete /root/qa-scratch/tmp-eye when the knurl and eye bolt rows close.
 - **Feature speed v0.4.108 vs v0.4.89**: the cut's "none slower" (05:29) was NOT measured: all three documents timed out in vibe2's queue. Unit **qa-feat89** (compat/feat89.log)
