@@ -4942,7 +4942,9 @@ impl SketchEditor {
                         // A text isn't mirrored, nor a curve mirrored about this line already (live om155-mirror-arc-twice);
                         // the mirror line goes unselected (tx161-mirror).
                         let symmetric = |q: EntityId| data.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Symmetric { a, b, axis: x } if x == axis && (a == q || b == q)));
-                        let refs: Vec<EntityId> = data.sketch.entity(e).map(|x| x.point_refs().to_vec()).unwrap_or_default();
+                        // (By the curve's own pair, an ellipse by its points: a loop's last side has both ends mirrored with
+                        // its neighbours and is still copied, live hm1221-userflow4 s437.)
+                        let refs: Vec<EntityId> = data.sketch.entity(e).filter(|x| matches!(x.kind(), EntityKind::Ellipse | EntityKind::EllipticalArc)).map(|x| x.point_refs().to_vec()).unwrap_or_default();
                         let mirrored = symmetric(e) || (!refs.is_empty() && refs.iter().all(|q| symmetric(*q)));
                         if data.text_of_entity(e).is_some() || mirrored || circle_crosses_line(&data.sketch, e, axis) {
                             self.selection.retain(|x| *x != axis);
@@ -20678,6 +20680,28 @@ mod tests {
         ed.selection.push(line);
         ed.set_tool(Tool::Transform);
         assert_eq!(ed.selection, vec![line]);
+    }
+
+    /// Live2 hm1221-userflow4 s415-s437: a loop drawn as one chain, its sides mirrored one click each: the last one too,
+    /// both its ends already mirrored with its neighbours; a side clicked again adds nothing.
+    #[test]
+    fn a_loops_last_side_is_mirrored_after_its_neighbours() {
+        let mm = |x: f64, y: f64| v(x / 1000.0, y / 1000.0);
+        let (mut ed, mut d) = editor(Tool::Line);
+        for at in [mm(0.0, 0.0), mm(50.0, 3.0), mm(45.0, 41.0), mm(-4.0, 38.0), mm(0.0, 0.0)] {
+            ed.pointer_move(&mut d, at, false, false);
+            click(&mut ed, &mut d, at);
+        }
+        ed.cancel();
+        d.sketch.add_line(mm(70.0, -10.0), mm(70.0, 50.0));
+        let curves = |d: &SketchData| d.sketch.entities().filter(|e| e.kind() == EntityKind::Line).count();
+        assert_eq!(curves(&d), 5);
+        ed.set_tool(Tool::Mirror);
+        for (n, at) in [(5, mm(70.0, 20.0)), (6, mm(25.0, 1.5)), (7, mm(47.5, 22.0)), (8, mm(20.5, 39.5)), (9, mm(-2.0, 19.0)), (9, mm(-2.0, 19.0))] {
+            ed.pointer_move(&mut d, at, false, false);
+            click(&mut ed, &mut d, at);
+            assert_eq!(curves(&d), n, "{at:?} {:?}", ed.message);
+        }
     }
 
     #[test]
