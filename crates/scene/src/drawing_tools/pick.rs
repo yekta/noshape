@@ -142,6 +142,8 @@ impl<'a> SheetPick<'a> {
                 .or_else(|| self.built?.hit_where(self.cursor, self.tol_mm(SELECT_FORMAT_REACH_PX), &|t| matches!(t, PickTarget::FormatLine(_)))),
             _ => self.built.and_then(|b| b.hit(self.cursor, tol)),
         };
+        let on_edge = hover.and_then(|h| self.built?.picks.get(h as usize)).is_none_or(|t| matches!(t, PickTarget::Edge { .. }));
+        let hover = if on_edge && matches!(self.tool, Tool::Select) { self.dimension_over_edges().or(hover) } else { hover };
         // Tools that take only view edges (or sketch geometry) look for those
         // under whatever else is on top (an annotation, a centerline).
         let edges_only = |also_sketch: bool| self.built.and_then(|b| b.hit_where(self.cursor, tol, &|t: &PickTarget| matches!(t, PickTarget::Edge { .. }) || (also_sketch && matches!(t, PickTarget::SketchEntity(_)))));
@@ -307,34 +309,36 @@ impl<'a> SheetPick<'a> {
         b.picks.iter().enumerate().filter(|(_, t)| matches!(t, PickTarget::Edge { view: v, edge } if *v == view && round(*v, *edge))).map(|(i, _)| i as u32).collect()
     }
 
-    /// The dimension a right press takes over the view's edges under it: the nearest with a line within the pickbox, its
-    /// extension lines counted from the points it measures, over the gap (live2 drawing/extoveredge.json: on the corner
-    /// itself, to 6 px past it, not 7).
-    pub fn menu_dimension(&self) -> Option<u32> {
+    /// The dimension that wins over the view's edges under the pointer: the nearest with a line within the pickbox, its
+    /// extension lines counted from the points it measures, over the gap (live2 drawing/extoveredge.json: hover, click
+    /// and right-click alike, on the corner itself, to 6 px past it, not 7).
+    fn dimension_over_edges(&self) -> Option<u32> {
         /// mm on the sheet: longer than the gap (1/16 in) an extension line leaves at its point.
         const GAP: f64 = 2.5;
         let b = self.built?;
-        let mut best: Option<(u32, f64)> = None;
-        for a in self.current_sheet().annotations.iter() {
-            let dimension = matches!(a.kind, AnnotationKind::OrdinateDimension { .. } | AnnotationKind::OrdinateGroup { .. } | AnnotationKind::RadialDimension { .. } | AnnotationKind::AngularDimension { .. });
-            if !dimension && self.dimension_frame(a).is_none() {
-                continue;
-            }
-            let Some(pick) = b.picks.iter().position(|t| matches!(t, PickTarget::Annotation(id) if *id == a.id)) else { continue };
-            let lines: Vec<_> = b.geometry.lines.iter().filter(|l| l.pick as usize == pick).collect();
-            let mut near = b.nearest_where(self.cursor, &|t| matches!(t, PickTarget::Annotation(id) if *id == a.id)).map_or(f64::INFINITY, |(_, d)| d);
-            let points = self.resolved_annotation(a.id).map(|a| self.attach_points(&a)).unwrap_or_default();
-            for (_, p) in points {
-                let start = lines.iter().flat_map(|l| &l.points).copied().min_by(|q, r| len(sub(*q, p)).total_cmp(&len(sub(*r, p))));
-                if let Some(q) = start.filter(|q| len(sub(*q, p)) <= GAP) {
-                    near = near.min(views::dist_to_segment(self.cursor, p, q));
+        let sheet = self.current_sheet();
+        let reach = self.tol_mm(PICKBOX_PX);
+        let dimension = |id: u64| sheet.annotations.iter().find(|a| a.id == id).is_some_and(|a| matches!(a.kind, AnnotationKind::OrdinateDimension { .. } | AnnotationKind::OrdinateGroup { .. } | AnnotationKind::RadialDimension { .. } | AnnotationKind::AngularDimension { .. }) || self.dimension_frame(a).is_some());
+        let dims: Vec<(u32, u64)> = b.picks.iter().enumerate().filter_map(|(i, t)| match t {
+            PickTarget::Annotation(id) if dimension(*id) => Some((i as u32, *id)),
+            _ => None,
+        }).collect();
+        if dims.is_empty() {
+            return None;
+        }
+        let mut best = b.nearest_where(self.cursor, &|t| matches!(t, PickTarget::Annotation(id) if dims.iter().any(|d| d.1 == *id)));
+        for (pick, id) in dims {
+            let points = self.resolved_annotation(id).map(|a| self.attach_points(&a)).unwrap_or_default();
+            for (_, p) in points.into_iter().filter(|(_, p)| len(sub(*p, self.cursor)) < reach + GAP) {
+                let drawn = b.geometry.lines.iter().filter(|l| l.pick == pick).flat_map(|l| &l.points).copied();
+                let Some(start) = drawn.min_by(|q, r| len(sub(*q, p)).total_cmp(&len(sub(*r, p)))).filter(|q| len(sub(*q, p)) <= GAP) else { continue };
+                let d = views::dist_to_segment(self.cursor, p, start);
+                if best.is_none_or(|(_, bd)| d < bd) {
+                    best = Some((pick, d));
                 }
             }
-            if best.is_none_or(|(_, d)| near < d) {
-                best = Some((pick as u32, near));
-            }
         }
-        best.filter(|(_, d)| *d < self.tol_mm(PICKBOX_PX)).map(|(k, _)| k)
+        best.filter(|(_, d)| *d < reach).map(|(k, _)| k)
     }
 
     /// The view a Select press at `at` drags when it lands on a hole circle that lights its centre mark (live2
