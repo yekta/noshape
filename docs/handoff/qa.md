@@ -83,8 +83,8 @@ before re-arming after a unit-list edit). Every result and PENDING line: /root/q
   only: those in score-local.log "differences by key").
 - crash979-before-shell Shell 1 "slower than 0.4.89" (cut alert, vibex9 load) CLOSED: ymini2 tlock 3 pairs, released 0.4.89 22 ms vs
   main 35 ms (bin/featy2.sh <shaA> <tagA> <shaB> <tagB> <kind> <doc> [runs]; old trees can't build on the Mac: use the released CLI).
-- **Open, waiting on owners (no rerun until asked)**: skasm snapk2 s297 (SNAPK2 stack landed 12-21; rerun when skasm asks), sktools3
-  cparc/intersect/use, unwake s46; psui hovsk3 s354 (POINT-ROW-DELAY 5e4014b781 on main), slot3 s193; live2 pointpick s842 retake.
+- **Open, waiting on owners (no rerun until asked)**: psui hovsk3 s354 (POINT-ROW-DELAY 5e4014b781 on main), slot3 s193; live2 pointpick s842 retake.
+  skasm's (snapk2, sktools3 cparc/intersect/use, unwake) all match on its own spark replay of 21e0728b44's sketch code (t1 each); skasm updates the tickets and replays 97 more sketch takes itself: don't queue those.
 - Old unit qa-uis-z*45sktools2b still gated. uis-q's last arg = number of takes; its ERE must match whole take names.
 
 ## Open rows to verify when their owner names a fix (rerun the takes, mark [x] with the commit)
