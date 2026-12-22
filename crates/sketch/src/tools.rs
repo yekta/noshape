@@ -1126,7 +1126,13 @@ impl Sketch {
         for k in 1..count {
             let off = step * k as f64;
             let mut res = EditResult::default();
-            self.copy_entities(ids, &move |p| p + off, &|v| v, false, &|_| false, &mut res)?;
+            let (points, _) = self.copy_entities(ids, &move |p| p + off, &|v| v, false, &|_| false, &mut res)?;
+            // Ends joined by COINCIDENT stay joined in each copy (live2 hm1221-userflow4 s497: a slot's four corners).
+            let copy = |p: &EntityId| points.get(p).copied();
+            let joints: Vec<_> = self.constraints().filter_map(|c| if let ConstraintKind::Coincident { a, b } = &c.kind { copy(a).zip(copy(b)) } else { None }).collect();
+            for (a, b) in joints {
+                self.add_c(&mut res, ConstraintKind::Coincident { a, b });
+            }
             out.push(res.created);
         }
         Ok(out)

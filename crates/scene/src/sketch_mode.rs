@@ -18255,6 +18255,29 @@ mod tests {
         }
     }
 
+    /// Live2 hm1221-userflow4 s460-s497 (both takes): a slot round a line, its 2 arcs and 2 sides patterned 3x: each copy
+    /// keeps its four corners COINCIDENT, 10 more with the pattern line's 2.
+    #[test]
+    fn a_patterned_slots_copies_keep_their_corners_joined() {
+        let mm = |x: f64, y: f64| v(x / 1000.0, y / 1000.0);
+        let (mut ed, mut d) = editor(Tool::Slot);
+        let axis = d.sketch.add_line(mm(20.0959, -29.9534), mm(40.0056, -29.9534));
+        click(&mut ed, &mut d, mm(30.0, -29.9534));
+        click(&mut ed, &mut d, mm(30.0, -19.9534));
+        ed.cancel();
+        let joined = |d: &SketchData| d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Coincident { .. })).count();
+        let before = joined(&d);
+        ed.set_tool(Tool::LinearPattern);
+        ed.selection = d.sketch.entities().filter(|e| e.id != axis && d.sketch.curve(e.id).is_some()).map(|e| e.id).collect();
+        assert_eq!(ed.selection.len(), 4);
+        click(&mut ed, &mut d, mm(-20.0, -60.0));
+        assert_eq!(joined(&d) - before, 10);
+        let after = d.sketch.solve();
+        assert!(after.is_solved() && after.conflicting().is_empty(), "{:?}", after.status);
+        assert!(!after.redundant.iter().any(|c| d.sketch.constraint(*c).is_some_and(|c| c.kind.is_dimension())), "no dimension turns red");
+        assert_eq!(count(&d, EntityKind::Arc), 6);
+    }
+
     /// Live2 hm1218-patclick a, c, d, f, g: a corner rectangle's 4 lines, an L of 2 joined lines or 2 separate lines
     /// commit on an empty click (13 and 7 entities: 3 copies and a construction line), the tool ending; b, e: a circle
     /// and a line stay.
