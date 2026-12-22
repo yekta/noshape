@@ -1,33 +1,31 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-22 04:00 UTC. Read docs/DECISIONS.md
+Updated 2026-12-22 04:28 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 2026-12-22 04:00 UTC (newest)
-- ON MAIN (69c1017e6d): chords, reach, the rounding at a line's end. QUEUED 03:56 as daf8c142 (worktree skasm-mac, branch agent/skasm-chords): the offset
-  loop rule (live2 OFFLOOP), hooksnap s459 (a level or plumb line and an arc join only where they meet within a point's reach: 5 px yes, 8.6 px no), and the lines
-  hanging on an offset loop (they go along whole). UI 1351, scene 587 + 10, sketch 66 + 250, 0 failed. If it fails: fix forward from skasm-mac.
-- NEXT STEP 1: land the ARC END commit (skasm-mac, on top of daf8c142: 7.5 px from a pixel right of the pointer, live2 arcend.json, 12 of 12) once
-  ~/tmp/skasm/arcend-ui.log (ymini2, started 04:00) is green; sketch + scene are.
-- NEXT STEP 2 (lead's order, first of the open items): hooksnap s608, 59 of its steps on each take. live2's boxpoint.json: a right-to-left box takes a Point only
-  within 2.5 px (not at 3.5; ours only inside), so the 3 extra picks of s608 are probably the COINCIDENT icons the box crosses. live2 records hm1222-boxhook
-  for that. Then code both in the `DragState::Box` branch of crates/scene/src/sketch_mode.rs (Points: 3 px, right to left only).
-- hooksnap on the chords build: t1 598, t2 600 of 668. s120, s126, s327 match (the user's snapping report: confirmed fixed, told the lead). Open steps by cause:
-  s608 on 59; s459 9 (fixed, queued); t1 s528 2 (live ignored a Ctrl+Z). s203 is the arc's end point, no level crossing.
-- USER-FLOW-4 t1: 189 of 534, everything open follows from s178 (offset loop + hanging lines, queued). Replay it on a build with daf8c142, then read s195 on.
-- THE POOL (vibe2 ~/tmp/skasm/pool.log, one ticket, 3 apps, ends by 04:19): 6 takes (dimdraw-r1..3, k3d, k3, k1) failed for a missing starts.json and run again
-  at the end of the same list. Read so far, all else matches: ptcircz s53 and ptcircref2 s184, s189, s209, s219 (PTCIRCLE-LEVEL, known), unwake2-chain2 s50, chain3 s54
-  (known), sktools2-spline s147 (on hold), sktools2-split s130 NEW: Split cuts on another line's crossing (asked: SPLIT-CROSS in REQUESTS.md).
-  Until ALL-DONE don't run rb.sh from worktree skasm-uf3 (vibe2's run.py there is a wrapper; the sync puts the real one back). After it: rebuild, replay uf4 + hooksnap.
-- live2 next for me: boxhook, LEVELPAR-2, SPLHANDLE-PLUMB, PTCIRCLE-LEVEL, DRAGCLICK, SPLIT-CROSS.
+### STATE 2026-12-22 04:28 UTC (newest)
+- ON MAIN: chords, reach (69c1017e6d), the offset loop rule (5ca7e1920e). QUEUED 04:20 as 00c1fb2b (worktree skasm-mac, branch agent/skasm-chords; folds
+  daf8c142): hooksnap s459, the lines hanging on an offset loop, the arc end's reach (live2 arcend.json, 12 of 12). UI 1351, scene 587 + 10, sketch 66 + 250,
+  0 failed. If it fails: fix forward from skasm-mac.
+- NEXT (lead's order, 03:31): 1. hooksnap s608 (59 steps a take): the box takes three Points up to ~13 px outside it. Not the constraint icons (live2 04:03);
+  crossing something or the box's size widens the reach: live2's boxhook2 answers it (relay). Then code it in the `DragState::Box` branch of
+  crates/scene/src/sketch_mode.rs, with boxpoint.json's 3 px for Points, right to left only. 2. Read the replays below, post USER-FLOW-4's open steps in the relay.
+- REPLAYS (vibe2, build of 00c1fb2b): my waiting slot ticket (rp176.sh) starts ~/tmp/skasm/pool.sh, 3 apps, at most 90 min, results in ~/tmp/skasm/all and
+  pool.log: uf4 t1 + t2, k3d t2, k3 t1, k1 t1, hooksnap t1 + t2, boxclick t1. It waits for ~/tmp/skasm/ready (local ~/tmp/skasm/build-uf3.sh sets it). Until
+  ALL-DONE don't run rb.sh from worktree skasm-uf3 (vibe2's run.py there is a wrapper, the real one is run_real.py; a sync restores it).
+- The 02:52 build's results (~/tmp/skasm/all-0252): hooksnap t1 598, t2 600 of 668 (s608 59, s459 9 fixed, t1 s528 2: live ignored a Ctrl+Z); USER-FLOW-4 t1
+  189 of 534, all from s178 on. dimdraw-r1..3 match, 585 of 585: s25's come-and-go VERTICAL is settled. All wake, unwake and rim takes match but the known ptcircz s53,
+  ptcircref2 s184, s189, s209, s219 (PTCIRCLE-LEVEL), unwake2-chain2 s50, chain3 s54, sktools2-spline s147 (on hold); sktools2-split s130 = SPLIT-CROSS.
+- ev1213-sketch-second-line-1deg-off-parallel s16: live PARALLEL after one jump from line 1's end to beside it, ours nothing. Our rule against line ends is from
+  12-13 (c852e58abf); no older result of the take found. 8 takes, one geometry; sd385-glyph-parallel s24, sn200-rise-5 s22 go the other way.
+  Asked: WAKE-JUMP. Unfinished patch (its test fails): ~/tmp/skasm/wake-jump.patch.
+- live2 next for me: boxhook2, LEVELPAR-2, SPLHANDLE-PLUMB, PTCIRCLE-LEVEL, DRAGCLICK, SPLIT-CROSS, WAKE-JUMP.
 - Curve reach unexplained, listed: ptcdist 0-circle-4 / -5 (4.5 px, not lit). In tests use live's own pixels (pointer = pixel + (0.5, -0.5)).
 - Lead 02:22: don't loosen a test's tolerance without a live capture. HOOKPICK is final (lead). spark: replays not released yet (DECISIONS); one heavy job there.
 - Waking rule (on main): a jump off a line doesn't wake it (hm1218-wake s154, s182, s346); a short line wakes once a walk along it leaves its middle
   (hm1219-unwake-plain, -shift s45), not from 8 px beside it (0bcd9163c0); the pool's wake and unwake takes all match.
-- dimdraw t2 s25: our VERTICAL comes and goes between runs of the same take (12-19 06:39 matched, 13:40 not): don't fit before rp178.
-  sktools2 s27: seen only on a 12-19 15:20 build; rp162 no longer had it for point; rp176's split confirms.
 - Older takes not in the repo (~/tmp/skasm/snapk/tests/ui-parity -> snapchunks-stage; run trials.py / stepdiffs2.py from ~/tmp/skasm/snapk): k3d
   s120 is the corner fix above; s104 varies in live (fast drag: k3 joins nothing, k3d the arc's start): not fitted. k1 s556 (ours a TANGENT more, to
   an arc 7.8 mm away): the arc stays woken from an earlier contest at its end; not "off the arc's span" (live ev1214-session-sketch-heavy s46 takes
