@@ -792,6 +792,9 @@ struct Folds
 };
 
 constexpr double REGULAR = 1e-3;
+// (Where a sheet that folds ends: short of it, as its own parameters are no measure at the fold itself; what that leaves
+// out is a ten thousandth of the way on.)
+constexpr double ENDS    = 1e-2;
 
 bool folds_of(const Kept& K, Folds& F, std::string& why)
 {
@@ -810,7 +813,7 @@ bool folds_of(const Kept& K, Folds& F, std::string& why)
   F.across            = votes[0] >= votes[1] ? 0 : 1;
   const int    c = F.across, o = 1 - c;
   const double c0 = K.own[2 * c], c1 = K.own[2 * c + 1];
-  auto         regular = [&](double w, double x) { return (c == 0 ? kept_length(K, x, w) : kept_length(K, w, x)) >= REGULAR; };
+  auto         regular = [&](double w, double x) { return (c == 0 ? kept_length(K, x, w) : kept_length(K, w, x)) >= ENDS; };
   int          count = -1;
   for (int i = 0; i <= 32; ++i)
   {
@@ -1223,7 +1226,15 @@ bool sheets_of(Kept& K, const std::vector<Cut2d>& cuts, double run, std::vector<
               const gp_Pnt2d x = pc->Value(s);
               gp_Pnt         y;
               gp_Vec         du, dv;
-              K.base->D1(x.X(), x.Y(), y, du, dv);
+              // (Along the face's way at the fold itself.)
+              double in = x.Coord(c + 1), past = r == 0 ? K.own[2 * c] : K.own[2 * c + 1];
+              if (kept_length(K, c == 0 ? past : x.X(), c == 0 ? x.Y() : past) < REGULAR)
+                for (int i = 0; i < 50; ++i)
+                {
+                  const double m = 0.5 * (in + past);
+                  (kept_length(K, c == 0 ? m : x.X(), c == 0 ? x.Y() : m) >= REGULAR ? in : past) = m;
+                }
+              K.base->D1(c == 0 ? in : x.X(), c == 0 ? x.Y() : in, y, du, dv);
               w = c == 0 ? du : dv;
               if (w.Magnitude() < 1e-12)
                 return false;
@@ -1445,7 +1456,7 @@ TopoDS_Face with_parts(const TopoDS_Face& f, const TopoDS_Edge& e, const std::ve
 
 // Edges two sheets end on together that pass another two's by a hair (the folds of two fillets beside each other, a few
 // um apart in height) meet it in one vertex: what would run between them is too short for an intersection to find.
-void meet_at_corners(std::vector<Sheet>& sheets, double within)
+void meet_at_corners(std::vector<Sheet>& sheets, double t, double within)
 {
   TopTools_IndexedDataMapOfShapeListOfShape of;
   for (const Sheet& q : sheets)
@@ -1470,13 +1481,29 @@ void meet_at_corners(std::vector<Sheet>& sheets, double within)
       const BRepExtrema_DistShapeShape dd(a.e, b.e);
       if (!dd.IsDone() || dd.NbSolution() < 1 || dd.Value() > within || dd.SupportTypeShape1(1) != BRepExtrema_IsOnEdge || dd.SupportTypeShape2(1) != BRepExtrema_IsOnEdge)
         continue;
+      // (Where each goes through the other's sheets, which their intersection ends on.)
+      auto through = [&](const TopoDS_Edge& e, const NCollection_List<TopoDS_Shape>& others, const gp_Pnt& by, double& at, gp_Pnt& p) {
+        double best = within;
+        for (const TopoDS_Shape& f : others)
+        {
+          const BRepExtrema_DistShapeShape d2(e, f);
+          for (int k = 1; d2.IsDone() && d2.Value() < 1e-6 && k <= d2.NbSolution(); ++k)
+            if (const double away = d2.PointOnShape1(k).Distance(by); d2.SupportTypeShape1(k) == BRepExtrema_IsOnEdge && away < best)
+              best = away, p = d2.PointOnShape1(k), d2.ParOnEdgeS1(k, at);
+        }
+        return best < within;
+      };
       double sa, sb;
+      gp_Pnt pa = dd.PointOnShape1(1), pb = dd.PointOnShape2(1);
       dd.ParOnEdgeS1(1, sa), dd.ParOnEdgeS2(1, sb);
+      if (double qa, qb; dd.Value() > 1e-7)
+        if (gp_Pnt x, y; through(a.e, fb, pa, qa, x) && through(b.e, fa, pb, qb, y))
+          sa = qa, sb = qb, pa = x, pb = y;
       TopoDS_Vertex v;
-      bld.MakeVertex(v, gp_Pnt(0.5 * (dd.PointOnShape1(1).XYZ() + dd.PointOnShape2(1).XYZ())), 0.5 * dd.Value() + std::max(BRep_Tool::Tolerance(a.e), BRep_Tool::Tolerance(b.e)) + 1e-7);
+      bld.MakeVertex(v, gp_Pnt(0.5 * (pa.XYZ() + pb.XYZ())), std::max(0.03 * t, 0.55 * pa.Distance(pb) + std::max(BRep_Tool::Tolerance(a.e), BRep_Tool::Tolerance(b.e)) + 1e-7));
       a.at.emplace_back(sa, v), b.at.emplace_back(sb, v);
       if (std::getenv("NOSHAPE_SHELL_DEBUG"))
-        std::fprintf(stderr, "sheets:   two ends %.2e m apart meet at %.4f %.4f %.4f\n", dd.Value(), dd.PointOnShape1(1).X() * 1e3, dd.PointOnShape1(1).Y() * 1e3, dd.PointOnShape1(1).Z() * 1e3);
+        std::fprintf(stderr, "sheets:   two ends %.2e m apart meet at %.4f %.4f %.4f and %.4f %.4f %.4f\n", dd.Value(), pa.X() * 1e3, pa.Y() * 1e3, pa.Z() * 1e3, pb.X() * 1e3, pb.Y() * 1e3, pb.Z() * 1e3);
     }
   for (Joint& q : joints)
   {
@@ -1966,7 +1993,7 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
       auto                      regular = [&](double s) {
         s = s > s1 ? s - whole : s;
         const gp_Pnt2d a = A.on(pc[0]->Value(s)), b = B.on(pc[1]->Value(s));
-        return kept_length(A, a.X(), a.Y()) >= REGULAR && kept_length(B, b.X(), b.Y()) >= REGULAR;
+        return kept_length(A, a.X(), a.Y()) >= ENDS && kept_length(B, b.X(), b.Y()) >= ENDS;
       };
       constexpr int N     = 96;
       int           first = 0;
@@ -2059,7 +2086,7 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
   for (size_t k = 0; k < faces_kept.size(); ++k)
     if (rims[k][0] != nullptr || rims[k][1] != nullptr ? !halves_of(faces_kept[k], rims[k].data(), rim_side[k].data(), sheets, why) : !sheets_of(faces_kept[k], cuts[k], run, sheets, why))
       return false;
-  meet_at_corners(sheets, 0.03 * t);
+  meet_at_corners(sheets, t, 0.03 * t);
   if (dbg)
     for (size_t k = 0; k < sheets.size(); ++k)
     {
