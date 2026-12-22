@@ -9185,12 +9185,12 @@ impl SketchEditor {
         }
         // Live (behaviours "qa (2026-10-28) sketch.md 7.22", SKETCH-DIM-CURVE-PAIR):
         // the yellow warning bubble; the picks clear, the tool stays on.
-        // Live2 dim-arc-1210 (bk471): two curves' dimension placed inside a closed region they both bound gives none. (A
-        // hole's curve doesn't count: live ev1211-use-face-locate-hole, a used side to a circle inside the face, 7.88.)
+        // Live2 dim-arc-1210 (bk471): the distance of two parallel lines placed inside a closed region they both bound gives
+        // none; an angle there is made (hm1221-userflow4 s249, both takes).
         let on_outer = |r: &noshape_sketch::Region, e: EntityId| r.outer.sources.iter().any(|s| s.entity == e);
         if let [a, b] = ids[..]
-            && !is_point(&data.sketch, a)
-            && !is_point(&data.sketch, b)
+            && let (Some(Curve2::Line { a: s, b: e }), Some(Curve2::Line { a: s2, b: e2 })) = (data.sketch.curve(a), data.sketch.curve(b))
+            && (e - s).perp_dot(e2 - s2).abs() <= 1e-6 * (e - s).length() * (e2 - s2).length()
             && data.sketch.regions().iter().any(|r| r.contains(p) && on_outer(r, a) && on_outer(r, b))
         {
             return EditOutcome::redraw();
@@ -25939,6 +25939,23 @@ mod tests {
             assert!((d.sketch.measure(c.id).unwrap() * 1e3 - want).abs() < 1e-6, "placed at {at:?}: {:?}", d.sketch.measure(c.id));
         }
     }
+    /// Live2 hm1221-userflow4 s243-s249 (both takes): Dimension, a slanted side and the bottom of a closed loop, placed
+    /// between them inside it: their angle, 63.75 deg.
+    #[test]
+    fn an_angle_placed_inside_the_closed_region_of_its_lines_is_made() {
+        let mm = |x: f64, y: f64| v(x / 1000.0, y / 1000.0);
+        let (mut ed, mut d) = editor(Tool::Dimension);
+        let c = [mm(0.0, 0.0), mm(59.150389, 0.0), mm(53.7562, 10.94), mm(0.0, 10.94)];
+        for i in 0..4 {
+            d.sketch.add_line(c[i], c[(i + 1) % 4]);
+        }
+        for at in [mm(56.69, 5.0), mm(50.0, 0.0), mm(55.0, 2.0)] {
+            ed.pointer_move(&mut d, at, false, false);
+            click(&mut ed, &mut d, at);
+        }
+        assert_eq!(d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Angle { .. })).count(), 1, "{:?}", ed.toast);
+    }
+
     /// Live2 dim-arc-1210 (bk471-hole-fillet): two upright lines of an L profile picked, the distance is made placed
     /// above the profile or left of both lines, none placed inside the L between them (the picks clear, the tool stays).
     #[test]
