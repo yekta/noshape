@@ -5976,8 +5976,9 @@ impl SketchEditor {
                 let autos = click.inference.as_ref().map(|i| i.constraints.clone()).unwrap_or_default();
                 Self::apply_auto(sk, pid, None, &autos);
                 self.placed_point = Some(pid);
-                // (One placed onto a point neither wakes nor leaves that point woken: hooksnap s126.)
-                match autos.iter().find_map(|a| if let AutoConstraint::CoincidentPoint(q) = a { Some(*q) } else { None }) {
+                // (One placed onto the tool's own point neither wakes nor leaves that point woken: hooksnap s126. On a
+                // circle's centre it does: boxclick s130.)
+                match autos.iter().find_map(|a| if let AutoConstraint::CoincidentPoint(q) = a { Some(*q) } else { None }).filter(|q| self.tool_points.contains(q)) {
                     Some(q) => {
                         self.tool_points.retain(|t| *t != q);
                         self.woken.retain(|t| *t != q);
@@ -24583,6 +24584,20 @@ mod tests {
         ed.pointer_move(&mut d, mm(31.5, 50.5), false, false);
         ed.pointer_move(&mut d, mm(30.5, 52.0), false, false);
         assert!(vertical(&ed), "a point from before: {:?}", ed.inference);
+    }
+
+    /// Live hm1219-boxclick s130 (3.6315 px/mm; 18 takes agree): Point tool, a point on a circle's centre, one on the
+    /// Origin, a third 61 px along the first's level is HORIZONTAL with it.
+    #[test]
+    fn a_point_placed_on_a_circles_centre_levels_the_next_one() {
+        let mm = |x: f64, y: f64| v(x, y) * (PX * 3.63154);
+        let (mut ed, mut d) = editor(Tool::Point);
+        ed.screen_map = Some((DVec2::ZERO, v(PX, 0.0), v(0.0, -PX)));
+        d.sketch.add_circle(mm(8.261, 12.2538), 4.9566 * PX * 3.63154);
+        click(&mut ed, &mut d, mm(8.0, 12.0));
+        click(&mut ed, &mut d, mm(0.0, 0.0));
+        ed.pointer_move(&mut d, mm(25.0, 12.0), false, false);
+        assert!(ed.inference.as_ref().is_some_and(|i| i.constraints.iter().any(|c| matches!(c, AutoConstraint::HorizontalWith(_)))), "{:?}", ed.inference);
     }
 
     /// Live hm1218-snapprio k3 s302 (5.6 px/mm): a Line tool's first move half a pixel from a line's end, the block's
