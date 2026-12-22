@@ -4,6 +4,12 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## qa 12-22 15:4x: a long scenario runs into the app's own time limit; owner psui (the test's side)
+
+- [ ] P2 **UI-SCRIPT-WATCHDOG-LONG-TAKES (psui)** (the test, not the app's behaviour): ui_script.rs `watchdog` allows 180 s + the scenario's waits + 2 s a step, 1,235 s for hm1221-userflow3 (481
+  steps). The takes need 19 to 20.5 min on vibe2 three at a time, so on 12-22 (load 50, green 8482f3e686) both were ended at the limit and gave no result ("not measured"; no panic in the shard log). Wanted: 3 s a step in
+  `watchdog` and the same in run.py `run_one`, whose limit has to stay above it; and run.py's "no recording" line shows "UI-SCRIPT FAIL: not done after …" first, since it's cut at 600 characters before it gets there.
+
 ## qa 12-22 08:0x: the 31 drawing takes that still don't match (green 44fd6cfae1, scored with 85500136fe), by cause; owner psui, one with live2
 
 qa 12-22 14:4x: the open ones replayed on green 02cc768d20: 8 more match, so **406 of 427 takes, 4310 of 4402 states**; 21 are left: 15 wait for live2's word on the reference (View properties, Hole table), 2 for a shot of live (MAX / MIN),
