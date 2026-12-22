@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-22 12:00 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-22 14:23 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -37,52 +37,33 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (2026-12-22 13:40 UTC; wins over everything below)
-- LANDED: 129937dcf8, 2400e91f (as 9b9ad09775). LANDING: psui-uf3's stack up to 6bd46c0b1b (`land-eh2.sh` started 13:41, log /root/psui-scratch/land-eh.log: read it for
-  QUEUED or a clippy error; if it failed, that first). The hover test that failed with a6f7c66e00 (a fillet's Enter) is settled: the R2 label now sits on the arc's
-  centre, over the corner, so the label lit, rightly; the test types 10 (8c07072d6d). The stack:
-  1. USER-FLOW-4's looks s1-s534 (`ClickRest`, `placing_dimension`, `dimension_lit`, Enter in a value box, the fillet's R label, a sketch row's curves, Reset ordinate on a
-     value's line, a reference row under its open menu), each with its matrix row. ClickRest: a Line's FIRST click keeps its snap and the lit Origin, its next clicks and
-     the Tangent arc's leave the end plain; a spline's clicks keep theirs; other tools have no evidence and are unchanged.
-  2. HOVER-AFTER-UNDO, answered 13:01 (live/sketch/hoverundo.json), DONE: undo, redo, Delete keep what is lit and still there, a restored line stays dark until a move; the
-     Esc that leaves a tool unlights; a point dragged away stays lit through undo and redo, let go where it was pressed it doesn't (`hold_hover_after_key`,
-     `sketch_hover_kept`, `sketch_pressed_at`; GPU `keys_that_change_the_sketch_light_nothing_under_the_still_pointer`). Three matrix rows written.
-  Tests: scene 601, drawing-ui 244; the sketch group on a7d2d71e51 1136 pass, 2 label tests failed, fixed in 6bd46c0b1b (they and the two still-pointer tests pass). The
-  whole group on 6bd46c0b1b runs on spark: ~/tmp/psui/hau4b.log, hau4b.done (about 27 min from 13:39).
-- NEXT 1: USER-FLOW-5 (assembly + drawing, 307 steps, both takes alike; landing as 942084d6): once on main, replay it on spark; to the lead: the score and the first step
-  that differs. Its UI and look steps are mine.
-- NEXT 2, on an app with the stack: drw-ordinate-reset-menu (closes DRW-ORDINATE-MENU-ON-VIEW), drw-revision-table-bottom-to-top-ok, -hide-callouts-ok
-  (DRW-REVISION-TABLE-TOOL), userflow4 t1's looks again. qa replays seven takes on 3fa713d494 on vibe2.
-- OLD TICKETS ON SPARK (running since 13:24, don't start twice): 354 takes, ~/tmp/psui/oldtix/<take>.txt, last line = the result; OLD-DONE in oldtix.wait; tix.py maps takes to
-  tickets. At 13:42 47 done: 33 match, 14 differ (list: /root/psui-scratch/old-first.txt). Close what matches. The 14, not looked into yet:
-  assembly inserts land 1 to 13 mm off (asm418-insert-cancel-x, -part1-twice, -two-parts s6; asm-insert-spline-part-ok s4); ahc68-bnd-below, -loft-below s16 (a field's
-  kind query / other), -bnd-u s22, -bnd-v s28; cell217-height-1, -mm s13 (annotation 4 / 29 mm off); focus: ad404-3px-fast4 s9, bk471-sketch-extrude s113;
-  bo128-pin-sub, -wall-sub s12.
-- USER-FLOW-4 left: s486-s489 a selected ARC's glyph row is drawn in ours (Show constraints off), not in live; s479-s488 the row's place (asked: GLYPH-ROW-LINE, 12:17).
-  skasm has the under-defined upright (s267) and the linear pattern's labels (s492-s525), its tests running. A chamfer click's grey line (#818898): live2 repeats it, not confirmed.
-  NOT differences: the pair's preview while hovering the second pick (s246 s300 s349: the runner's single jump; live B373 has it), the blue / black antialiasing.
-  Scripts: uf4col.py, uf4loose.py <lo> <hi> (two halves at once; RP=rp10 for s9-s239, rp11 from s240), uf4crop.py; many live `wait` / `shot` pngs are an older take's.
-- Matrix rows left (rows.py): 130, 721, 1132, 1194's follow-ups, 1514 and 1170 (the one ≠, S5 band in Normal view): all wait for MATRIX-OPEN-ROWS, which live2 runs on L4 after
-  skasm's spline takes. The "–" rows are notes.
-- GPU tests share one lock: never run two sketch groups at once on spark (both crawl). A drawing-ui or part-studio-ui test binary can be run directly from target/debug/deps.
+## NOW (2026-12-22 14:23 UTC; wins over everything below)
 
-## BEFORE (2026-12-22 10:39 UTC)
-- LANDED: hover commits 3c3f02fae6, ab30c88eaa; a4ed3bba30; third land d7aa2bd309 (09:56). psui's part of the 17:00 cut is done.
-- IN THE LAND QUEUE: 0c734b78 (Escape-keeps-lit test) and dda4eb0d (10:37, holds it too): Insert image's library search lists matches; Escape closes Insert view's chooser from its
-  search box; Sort's order in use highlighted; a right-clicked reference row stays filled; Measure's two-circle row. drawing-ui 243 and part-studio-ui 70 (measure, sketchtools, select_item) passed on the Mac.
-  After it lands: replay drw-chooser-sort, drw-sheet-ref-change-config (row fill against live's shots -2..-5) and asm-group-two-instances (a new Group's red name), then tell qa to rescore drw-chooser-sort
-  (its row DRW-CHOOSER-SORT-ESCAPE).
-- REPLAYS READ: five assembly takes all states as live; drw-sheet-ref-change-config 6/6 (ticket closed by qa); drw-chooser-sort 11/21 (fixed in dda4eb0d).
-- WAITING on spark (~/tmp/psui/tk-px.wait, shots tkpx/, app of 10:21 = d7aa2bd309 + the Escape test, behind skasm's pool; a local watcher runs): the third land's 7 drawing takes; the four "to verify" tickets
-  LOFT-GUIDES-FOCUS, VIEW-PERSPECTIVE-OFF-ORTHO, PART-MENU-COPY-ROW, ASM-WHERE-USED-SELECTION (tick each whose take matches); sketch-image-edit / -place, sketch-tool-insert-image.
-  camera-perspective-off is no scenario (camera-menu-perspective-view-off is). Don't rebuild psui-uf3's app on spark before it ends.
-- UNCOMMITTED in psui-uf3, not compiled: DRW-ORDINATE-MENU-ON-VIEW (live/drawing/extoveredge.json: a right press takes the dimension over a view edge within 7 px, its extension line counted from the
-  measured point over the gap). `menu_dimension` in scene/src/drawing_tools/pick.rs, used in drawing_tools.rs on_mouse_down (right press, Select, hover None or an Edge). Left: compile, a test
-  (corner 0 and 6 px: the ordinate's menu; 7 px above: the view's), full ops e2e, a matrix row, replay drw-ordinate-reset-menu. Hover and left click weren't measured: unchanged.
-- MATRIX (lead 10:18): `python3 /root/psui-scratch/rows.py` lists the open rows (never print the file). One ≠ left: S5 Normal view's band width, needs live. Asked in one batch, MATRIX-OPEN-ROWS (REQUESTS ~10:25, ->
-  live/psui/matrix-open-1222.json): S5 band, a face under a drawing tool with lines drawn, a left click on a reference row, the image library's list, a list drag held at the top, an arc's paste offset. Also
-  waiting: HOVER-AFTER-UNDO, EXTEND-PICKED-LINE-COLOUR (-> live/sketch/extpicked.json). The rows marked – are notes.
-- Mac tests: `/root/psui-scratch/mac2.sh <tag> <package:filter,filter>…` (log mac-<tag>.log); edits made before its sync ends may be missed.
+**Queued:** 27e17da232 (5 commits, checking since 13:47): UF4's looks, HOVER-AFTER-UNDO, the fillet test with R10.
+**Committed on top in psui-uf3, NOT tested yet, NOT queued:**
+- 04c6231ce5 scene/sketch: radius and diameter labels go with their circle (`RoundPlace`, `carry_round_labels`, `drag_round`:
+  live's labelAngle / labelRatio; UF4 s321); a pasted arc lands by its centre of mass (`Curve2::mass_centre`; its test passed).
+- 3b73888fd8 assembly: placing over a face, OK in Insert clears the picked face, "cancelled. Restore" 30 s, Shift+N renames a mate,
+  button:cancel marks (UF5 s55), Escape on a closed list, and a reopened mate's FIRST limit change starts from zero, later ones go
+  on from the preview (`MateSession::opened_values`; UF5 s168 against mate limits r1-r4). The last whole crate run was 296 pass
+  with 1 fail (a_typed_limit_turns_…), which the opened_values rule answers; not run since.
+- ff6c74dd09 a cancelled sketch's Restore 30 s (mod.rs didn't compile before the last fix: check), the face-under-tool test, docs.
+**Running on spark:** ~/tmp/psui/ins5t.sh (ins5t.done; logs ins5t-s / -a / -p: scene, assembly, part studio). Green → rebase, land-eh2.sh.
+**Replays on spark:** rp12.wait (lane 404 goes on with bo128, the drawing takes, cell139, ahc68; asm418-insert-two-parts, cf137, bo128 so
+far match), uf5b.wait (USER-FLOW-5 t1, t2 on uf5app = the build with the X marks and the mate rename, without the limit rule),
+nb.wait (hm1222-normband shots in nb/shots, in the slot queue: line band 5 / 4 rows → row 1170), oldtix (lane 0 till ~14:54, then
+resubmit `~/bin/slot timeout 5400 bash ~/tmp/psui/oldtix.sh`; ~91 of 354 taken; tick with tixdone.py).
+**USER-FLOW-5** (06:41 app): t1 and t2 165/249, first difference s55 (button:cancel not shown: the runner's mark, fixed); then the
+mate rename (fixed) sent the typing elsewhere, so the drawing steps are unread. Report the new score.
+**USER-FLOW-4:** 534/534 states on the 14:02 build. Looks s1-s510 read: left are the diameter's label and arrows (below), and
+s445 on: a blue / dark upright at x 1051 (skasm, under-defined) and glyph rows s479-s489 (GLYPH-ROW-LINE). s511-s534 unread.
+**Asked of live2** (REQUESTS.md, 14:1x): DRAW-TOOL-LINE-REACH (P1: with the Line tool live leaves a line dark 7-8 px off, ours lights to
+7.8: `in_sketch_reach`), DIA-ARROW-NEAR-RIM (both arrows inside when the text is ~18 px past a 12 px rim: `radial_dim`),
+DIM-LABEL-FOLLOWS (linear labels: labelRatio + labelDistance; ours stay where put). MATRIX-OPEN-ROWS 1, 2, 6 answered and
+taken; 3, 4, 5 open (rows 130, 721, 1516).
+**Not differences (don't reopen):** UF4 orange ring just after a click, the blue line at x 531, s246 / s300 previews, s48 (no move event).
+**Next:** tests → land; UF5's score to the lead and its drawing steps; oldtix; row 1170; "landing 12-22" rows once on main; ahc68
+empty-area click (P3).
 
 ## Earlier today (09:36; what is above wins)
 - LANDED 099f1d0fea: a configured reference row's card, the tooltip panic (qa has the sha). 85500136fe scorer: qa re-scored, 396 of 427.
