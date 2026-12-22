@@ -2,6 +2,7 @@
  "name": "hm1216-dlg-fillet-in--t2",
  "about": "block: 40 x 30 x 10 box on Top at the origin (iso view: Top, Front y=0 and Right x=40 faces show). 3D hover in a feature dialog (lead 12-16 P0 matrix): Fillet, field Entities to fillet active: hover face [20, 15, 10], edge [20, 0, 10], vertex [40, 0, 10] unselected; click edge into the field; hover it (selected + hovered), the face unselected; hover the refused vertex; the preview round on the top-front edge at 45 deg (default 3.175 mm) at [20, 0.93, 9.07]; empty; Escape. Hovers jump + 0 px repeat (DECISIONS 8bd7d52ec3); hlog (preselection|selection) + shot after each. Live (2 takes alike): field active, nothing picked: face hover preselects the face (JHK), edge the edge (JHV), vertex (refused) an adjacent edge (JHF). After the edge is picked: hovering the selected edge preselects NOTHING (unlike a selected face in Extrude/Shell); the face still preselects; the vertex the adjacent edge (JHF); the preview round preselects nothing; empty clears.",
  "start": "block",
+ "remembered": {"fillet": {"length:Millimeter": {"radius": "4 mm"}}},
  "steps": [
   {
    "do": "click",
