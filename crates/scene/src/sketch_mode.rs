@@ -1278,6 +1278,9 @@ pub struct SketchEditor {
     /// The same for a model vertex or another sketch's point (live rev591-line-up s77: a line ended on a model vertex,
     /// Escape, `l`, a line from (0, 35) back to that vertex: no HORIZONTAL with it).
     held_vertex_at: Option<DVec2>,
+    /// The model edges that end under the pointer at the tool change: they don't wake as it leaves along them (live
+    /// rev591-line-down s77: a line back to such an edge's other end takes no HORIZONTAL with it).
+    held_edges: Vec<noshape_model::reference::Reference>,
     /// A Line start's woken midpoints and quadrants, linked when the line is made.
     start_mid_links: Vec<MidLink>,
     /// The first entity id made since the sketch was opened ([`InferenceContext::opened_below`]); None in a headless
@@ -2347,6 +2350,7 @@ impl SketchEditor {
             woken_quads: Vec::new(),
             held_quad_at: None,
             held_vertex_at: None,
+            held_edges: Vec::new(),
             start_mid_links: Vec::new(),
             opened_below: None,
             snapped_point: None,
@@ -2517,6 +2521,13 @@ impl SketchEditor {
         // centre straight above the ellipse's just-placed top quadrant takes no VERTICAL with it.)
         self.held_quad_at = self.cursor;
         self.held_vertex_at = self.cursor;
+        self.held_edges = match self.cursor {
+            Some(p) => {
+                let (on_point, _) = self.lit_from(p);
+                self.model_lines.get().into_iter().flatten().filter(|l| on_point(l.1) || on_point(l.2)).map(|l| l.0.clone()).collect()
+            }
+            None => Vec::new(),
+        };
         self.snapped_point = self.hover;
         self.edge_acquiring = None;
         self.woken_edge = None;
@@ -3905,10 +3916,14 @@ impl SketchEditor {
             // sk547-line-rubber-hover-mid s14: PERPENDICULAR to the block's side crossed 29 px before the start; by its
             // corner, hm1218-linelit, HORIZONTAL).
             if self.tool == Tool::Line && self.clicks.is_empty() {
-                let (_, lit) = self.lit_from(p);
+                let (on_point, lit) = self.lit_from(p);
+                if !self.held_edges.is_empty() {
+                    let under: Vec<_> = self.model_lines.get().into_iter().flatten().filter(|l| on_point(l.1) || on_point(l.2) || lit(l.1, l.2).is_some()).map(|l| l.0.clone()).collect();
+                    self.held_edges.retain(|e| under.contains(e));
+                }
                 let slanted = |a: DVec2, z: DVec2| (a.x - z.x).abs() > 1e-9 && (a.y - z.y).abs() > 1e-9;
                 let lines = self.sketch_lines.get().into_iter().flatten().filter(|l| slanted(l.1, l.2));
-                let edges = self.model_lines.get().into_iter().flatten().filter(|l| l.1 != l.2);
+                let edges = self.model_lines.get().into_iter().flatten().filter(|l| l.1 != l.2 && !self.held_edges.contains(&l.0));
                 let passed = lines.chain(edges).filter_map(|l| lit(l.1, l.2).map(|off| (l, off)));
                 if let Some((l, _)) = passed.min_by(|x, y| x.1.total_cmp(&y.1)) {
                     self.woken_edge = Some(l.clone());
@@ -18184,6 +18199,35 @@ mod tests {
             ed.pointer_move(&mut d, mm(x, -29.877), false, false);
             let at = ed.inference.as_ref().filter(|i| i.kind == InferenceKind::Tangent).map(|i| i.position);
             assert_eq!(at.is_some_and(|q| (q - mm(0.0, -29.877)).length() < 1e-9), tangent, "{x}: {:?}", ed.inference);
+        }
+    }
+
+    /// Live rev591-line-down s67-77: Line starts with the pointer on the lower corner of a block's upright edge; a line from
+    /// above the Origin, level with the upper corner, back to that corner is Vertical with the Origin alone. The same walk
+    /// from a start 9 px to the corner's left wakes the edge it passes.
+    #[test]
+    fn a_model_edge_that_ends_under_the_pointer_at_a_lines_start_doesnt_wake() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let wpp = 1e-3 / 3.632;
+        let edge = noshape_model::reference::Reference::SketchEntity { sketch: FeatureId(9), entity: 3 };
+        let (low, top) = (mm(20.1017, 5.0943), mm(20.1017, 35.1091));
+        for (from, wakes) in [(low, false), (low - v(9.0 * wpp, 0.0), true)] {
+            let (mut ed, mut d) = editor(Tool::Select);
+            ed.world_per_px = wpp;
+            ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+            assert!(ed.model_lines.set(vec![(edge.clone(), low, top)]).is_ok());
+            ed.pointer_move(&mut d, from, false, false);
+            ed.set_tool(Tool::Line);
+            let start = mm(0.0, 35.1091);
+            let via = if wakes { low.lerp(top, 0.3) } else { from };
+            for (a, b) in [(from, via), (via, start)] {
+                let n = ((b - a).length() / wpp / 10.0).ceil().max(1.0) as u32;
+                for k in 1..=n {
+                    ed.pointer_move(&mut d, a.lerp(b, f64::from(k) / f64::from(n)), false, false);
+                }
+            }
+            let level = ed.inference.as_ref().is_some_and(|i| i.constraints.iter().any(|c| matches!(c, AutoConstraint::HorizontalWith(_))));
+            assert_eq!((ed.woken_edge.is_some(), level), (wakes, wakes), "{:?}", ed.inference);
         }
     }
 
