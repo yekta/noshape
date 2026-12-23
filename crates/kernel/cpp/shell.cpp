@@ -2423,6 +2423,33 @@ TopoDS_Face offset_out(const TopoDS_Face& f, const gp_Pnt& p, const gp_Dir& n, d
   return TopoDS_Face();
 }
 
+// The straight edges OCCT's simple offset leaves as B-splines (degree 1, two poles) made the lines they are, their parameters
+// kept: along the seam of a sleeve one wall thick its two faces' slabs have two such, one longer, which no Boolean told to
+// overlap, and the slabs' union lost one.
+void straight_edges_as_lines(const TopoDS_Shape& s)
+{
+  ShapeIMap edges;
+  TopExp::MapShapes(s, TopAbs_EDGE, edges);
+  for (int i = 1; i <= edges.Extent(); ++i)
+  {
+    const TopoDS_Edge&                   e = TopoDS::Edge(edges(i));
+    TopLoc_Location                      loc;
+    double                               a = 0, b = 0;
+    const occ::handle<Geom_Curve>        c = BRep_Tool::Curve(e, loc, a, b);
+    const occ::handle<Geom_BSplineCurve> k = c.IsNull() ? occ::handle<Geom_BSplineCurve>() : occ::down_cast<Geom_BSplineCurve>(c);
+    if (k.IsNull() || k->Degree() != 1 || k->NbPoles() != 2 || k->IsRational() || k->IsPeriodic())
+      continue;
+    const gp_Vec along(k->Pole(1), k->Pole(2));
+    const double length = along.Magnitude(), range = k->LastParameter() - k->FirstParameter();
+    if (length < 1e-9 || std::abs(length - range) > 1e-9 * range)
+      continue;
+    const gp_Dir       dir(along);
+    const BRep_Builder builder;
+    builder.UpdateEdge(e, occ::handle<Geom_Curve>(new Geom_Line(k->Pole(1).Translated(gp_Vec(dir) * -k->FirstParameter()), dir)), loc, BRep_Tool::Tolerance(e));
+    builder.Range(e, a, b, true);
+  }
+}
+
 TopoDS_Shape slab(const TopoDS_Face& f, double d, const TopoDS_Shape& src, SourceMap& sources)
 {
   gp_Pnt p;
@@ -2549,6 +2576,7 @@ TopoDS_Shape slab(const TopoDS_Face& f, double d, const TopoDS_Shape& src, Sourc
   // Independent copy: booleans mishandle a tool sharing a face with the object.
   BRepBuilderAPI_Copy cp(r);
   r = cp.Shape();
+  straight_edges_as_lines(r);
   for (TopExp_Explorer e(r, TopAbs_FACE); e.More(); e.Next())
     sources.Bind(e.Current(), Source{src, (uint8_t)REL_GENERATED});
   return r;
