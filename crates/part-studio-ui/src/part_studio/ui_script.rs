@@ -798,8 +798,10 @@ impl PartStudioView {
     fn ui_sketch_state(&self, cx: &App) -> Value {
         use noshape_sketch::{ConstraintKind as K, EntityKind};
         let Some(data) = self.sketch_data(cx) else { return Value::Null };
-        // The Sketch dialog before its plane is picked: no sketch model yet.
-        let Some(ed) = self.sketch.as_ref() else {
+        let ed = self.sketch.as_ref();
+        // The Sketch dialog before its plane is picked: no sketch model yet. (A sketch that lost its plane draws nothing,
+        // but its curves are still listed: live ce438-sketch-plane-repick s26, live2 12-23.)
+        if ed.is_none() && data.sketch.entities().next().is_none() {
             if self.edit.as_ref().is_some_and(|e| e.sketch_reached) {
                 return json!({ "tool": null, "entities": [], "constraints": [], "dimensions": [], "geometry": [] });
             }
@@ -807,20 +809,20 @@ impl PartStudioView {
         };
         // A held geometry drag: the sketch as the press found it (live drag16-*: it changes on release).
         let data = match &self.ui.sketch_press_data {
-            Some(pressed) if ed.geometry_dragging() => pressed.clone(),
+            Some(pressed) if ed.is_some_and(|ed| ed.geometry_dragging()) => pressed.clone(),
             _ => data,
         };
         let sk = &data.sketch;
         // The first active toolbar button (live): Construction while it shows active, unless a drawing tool (left of it) is on.
         use crate::sketch_mode::Tool as T;
+        let shown = ed.map_or(T::Select, |ed| ed.shown_tool());
         let right_of_construction = matches!(
-            ed.shown_tool(),
+            shown,
             T::Select | T::Fillet | T::Chamfer | T::Trim | T::Extend | T::Split | T::Offset | T::Slot | T::Mirror | T::LinearPattern | T::CircularPattern | T::Transform | T::InsertDxf | T::InsertImage | T::Dimension | T::Constraint(_)
         );
-        let tool = if right_of_construction && ed.construction_shown(&data) {
+        let tool = if right_of_construction && ed.is_some_and(|ed| ed.construction_shown(&data)) {
             Some("Construction".to_string())
         } else {
-            let shown = ed.shown_tool();
             (shown != T::Select).then(|| crate::ui::onshape_title(shown.label()).split(" (").next().unwrap_or_default().to_string())
         };
         let owned: std::collections::HashSet<_> = sk.entities().filter(|e| e.kind() != EntityKind::Point).flat_map(|e| e.point_refs()).collect();

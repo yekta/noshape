@@ -2617,6 +2617,9 @@ fn a_sketch_that_lost_its_plane_has_lives_menu_and_a_missing_entity(cx: &mut Tes
     assert_eq!((row["state"].as_str(), row["hidden"].as_bool()), (Some("error"), Some(false)), "{row}");
     let field = l.first_field(cx, "Sketch 2");
     assert_eq!((&field["items"], &field["redItems"], field["state"].as_str()), (&serde_json::json!(["Missing Entity"]), &serde_json::json!([]), Some("ok")), "{field}");
+    // Open, it draws nothing, but its circle is still listed (live2 12-23).
+    let state = cx.update_window(l.window, |_, w, cx| l.view.read(cx).ui_state(w, cx)).unwrap();
+    assert_eq!(state["sketch"]["entities"], serde_json::json!(["circle"]), "{}", state["sketch"]);
     // Hidden, its tooltip has no "(Hidden)" (live ce438-two-level-cascade s35).
     l.keys(cx, "escape");
     let sketch = Reference::Sketch(l.feature(cx, "Sketch 2"));
