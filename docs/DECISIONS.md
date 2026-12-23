@@ -589,3 +589,8 @@ before it counts.
 A change confined to the held Boundary surface's builder (op_coons_held, called only by the Boundary surface feature) lands like
 the fillet builders (096f115deb): kernel and model tests, full parity, g++-13, and shapes.py over all documents with each difference
 explained. If it touches a helper that anything else calls, it goes through bool's gate.
+
+## 2026-12-23 00:31, Undo after Move to new subassembly stays (lead)
+Live offers no Undo after "Move to new subassembly" (Undo is off, Ctrl+Z does nothing; behaviours.md 24166). Ours undoes the move.
+A missing undo is a shortcoming, not a behaviour to copy, so ours stays. SUBASSEMBLY-MOVE-UNDO is closed; the replays count this
+difference (Undo on for ours only, after this command) as accepted.
