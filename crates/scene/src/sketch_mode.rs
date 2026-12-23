@@ -3903,7 +3903,10 @@ impl SketchEditor {
             let metric = self.screen_metric();
             let near = |e: EntityId| data.sketch.point(e).is_none_or(|q| metric.as_ref().map_or((q - p).length(), |m| m.len(q - p)) <= reach);
             // (A circle's or arc's rim wakes only as near as it snaps: live2 2398c1a3 -line-end-{1p75,2}-outside-circle-rim,
-            // a line ending 7 px right of the rim takes no TANGENT.)
+            // a line ending 7 px right of the rim takes no TANGENT; and only as the pointer arrives on it, not where it rests
+            // as Line starts: ev1213-sketch-drag-line-end-1p5-outside-circle-rim s17, a line 8 deg off the tangent of the
+            // circle just drawn.)
+            let arrived = last.is_none_or(|l| metric.as_ref().map_or((l - p).length(), |m| m.len(l - p)) > self.world_per_px * 0.05);
             let rim_ok = |h: EntityId| {
                 data.sketch.curve(h).is_none_or(|c| {
                     metric.is_none() || !matches!(c, Curve2::Circle { .. } | Curve2::Arc { .. }) || noshape_sketch::inference::curve_in_reach(&c, p, metric.as_ref(), self.world_per_px * INFERENCE_PX)
@@ -3911,7 +3914,7 @@ impl SketchEditor {
             };
             let picked = data.sketch.pick_on_screen(p, reach, metric.as_ref()).or(self.hover.filter(|h| near(*h)));
             let line = |h: &EntityId| matches!(data.sketch.curve(*h), Some(Curve2::Line { .. }));
-            let rim = picked.filter(|h| !is_point(&data.sketch, *h) && !line(h) && rim_ok(*h));
+            let rim = picked.filter(|h| arrived && !is_point(&data.sketch, *h) && !line(h) && rim_ok(*h));
             if let Some(h) = self.lit_line(&data.sketch, p).or(rim) {
                 self.wake_curve(h);
             }
@@ -7958,10 +7961,14 @@ impl SketchEditor {
         // A point (or a midpoint) is live's 15 px square on screen (live/feel/sketch-snaps.json), its distance the
         // larger screen coordinate; without a view, a circle.
         // (To the pointer's left 1.5 px less, as a drawn end's: live2 614f16bf, 4c55fbd4 an end dragged 2.5 mm
-        // diagonally up and right of another, 6.4 px, doesn't land on it.)
+        // diagonally up and right of another, 6.4 px, doesn't land on it; to its right a pixel more:
+        // ev1213-sketch-drag-free-end-{2,2p5}-straight-left-of-line-end, 8 px lands, 10 doesn't.)
         let left = r - self.world_per_px * noshape_sketch::inference::POINTER_RIGHT_SHORT_PX;
         let in_point = |v: DVec2, headless: f64| match &metric {
-            Some(m) => (m.box_len(v) < r && (m.0 * v).x > -left).then(|| m.box_len(v)),
+            Some(m) => {
+                let q = m.0 * v;
+                (q.y.abs() < r && q.x > -left && q.x < r.max(headless)).then(|| m.box_len(v))
+            }
             None => (v.length() <= headless).then(|| v.length()),
         };
         let users: Vec<EntityId> = sk.users_of_point(id);
@@ -15356,6 +15363,30 @@ mod tests {
         }
     }
 
+    /// Live ev1213-sketch-drag-line-end-1p5-outside-circle-rim s8-s17: the circle's rim the pointer rests on as Line starts
+    /// doesn't wake: a line 8 deg off its tangent stays as drawn. Walked onto, it does (-near-tangent-line-with-hover).
+    #[test]
+    fn a_rim_the_pointer_rests_on_as_line_starts_does_not_wake() {
+        for back in [false, true] {
+            let (mut ed, mut d) = editor(Tool::Circle);
+            let wpp = 0.275365e-3;
+            ed.world_per_px = wpp;
+            ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+            click(&mut ed, &mut d, v(0.0201017, 0.0150074));
+            click(&mut ed, &mut d, v(0.0250583, 0.0150074));
+            ed.set_tool(Tool::Select);
+            ed.set_tool(Tool::Line);
+            if back {
+                ed.pointer_move(&mut d, v(0.040, 0.010), false, false);
+            }
+            ed.pointer_move(&mut d, v(0.0250583, 0.0150074), false, false);
+            click(&mut ed, &mut d, v(0.0360728, 0.0282249));
+            click(&mut ed, &mut d, v(0.0300148, 0.0221669));
+            let tangent = d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Tangent { .. }));
+            assert_eq!(tangent, back, "walked back onto the rim: {back}");
+        }
+    }
+
     /// Live sk546-drag-equal-circles-rim: both circles grow together, their centres staying.
     #[test]
     fn a_rim_drag_grows_both_equal_circles() {
@@ -18108,6 +18139,15 @@ mod tests {
             let ends: Vec<DVec2> = d.sketch.entities().filter_map(|e| d.sketch.curve(e.id)).filter_map(|c| if let Curve2::Line { b, .. } = c { Some(b) } else { None }).collect();
             assert_eq!(ends.len(), 2);
             assert_eq!(ends[0].distance(ends[1]) < 1e-9, want, "dragged {off} off the end: ends {ends:?}");
+        }
+        // (-free-end-2-straight-left-of-line-end, -2p5-: 8 px left of an end lands on it, 10 doesn't.)
+        for (left, want) in [(8.0, true), (10.0, false)] {
+            let (mut ed, mut d) = setup(Tool::Select);
+            let (a, b) = (d.sketch.add_line(mm(10.0, 30.0), mm(18.0, 36.0)), d.sketch.add_line(mm(40.0, 20.0), mm(40.0, 45.0)));
+            drag(&mut ed, &mut d, mm(18.0, 36.0), mm(40.0, 20.0) - v(left * wpp, 0.0));
+            let at = |p: Option<EntityId>| p.and_then(|p| d.sketch.point(p)).unwrap();
+            let landed = at(d.sketch.endpoints(a).map(|e| e.1)).distance(at(d.sketch.endpoints(b).map(|e| e.0))) < 1e-9;
+            assert_eq!(landed, want, "{left} px left of the end");
         }
         let (mut ed, mut d) = setup(Tool::Line);
         click(&mut ed, &mut d, mm(10.0, 5.0));

@@ -2053,3 +2053,26 @@ fn trimming_both_arms_of_a_cross_leaves_one_coincident_at_the_corner() {
     let shared = sk.endpoints(h).zip(sk.endpoints(w)).map_or(0, |((a, b), (c, d))| [a, b].iter().filter(|p| **p == c || **p == d).count());
     assert_eq!(kinds.iter().filter(|k| k.starts_with("Coincident")).count() + shared, 1, "{kinds:?}, {shared} shared");
 }
+
+/// Live ev1213-sketch-drag-free-end-onto-other-line-end, -onto-line-interior: a line drawn PARALLEL to another, its end
+/// dragged round: its start stays and the other line turns about its own start, its end going the shortest way.
+#[test]
+fn a_parallel_lines_dragged_end_turns_the_other_line() {
+    let mm = |x: f64, y: f64| DVec2::new(x, y) * 1e-3;
+    for (to, other_end) in [(mm(30.0148, 12.2538), mm(24.0595, -1.0943)), (mm(25.0582, 10.6016), mm(19.5126, -1.8492))] {
+        let mut sk = Sketch::new();
+        let a = sk.add_line(mm(10.1885, 5.0943), mm(30.0148, 12.2537));
+        let b = sk.add_line(mm(12.1161, 20.2393), mm(31.7461, 27.328));
+        sk.add_constraint(ConstraintKind::Parallel { a: b, b: a }).unwrap();
+        let end = sk.endpoints(b).unwrap().1;
+        let from = sk.point(end).unwrap();
+        sk.begin_drag(&[(DragHandle::Point(end), from)]);
+        for k in 1..=25 {
+            sk.drag(&[(DragHandle::Point(end), from.lerp(to, f64::from(k) / 25.0))]);
+        }
+        let at = |p| sk.point(p).unwrap();
+        let ((a0, a1), (b0, _)) = (sk.endpoints(a).unwrap(), sk.endpoints(b).unwrap());
+        assert!(at(a0).distance(mm(10.1885, 5.0943)) < 1e-6 && at(b0).distance(mm(12.1161, 20.2393)) < 1e-6, "both starts stay");
+        assert!(at(a1).distance(other_end) < 1e-5, "the other line's end {:?}, live {other_end:?}", at(a1));
+    }
+}
