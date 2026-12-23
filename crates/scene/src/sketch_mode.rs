@@ -1527,6 +1527,10 @@ pub fn save_auto_normal_view(on: bool) {
 /// Inference guide lines and snap markers (`INFERENCE_SNAP_LINE_COLOR`).
 const INFERENCE_COLOR: [u8; 4] = [0xff, 0xc2, 0x0e, 255];
 /// Geometry being drawn (`SKETCH_PREVIEW_COLOR`).
+fn preview_color() -> [u8; 4] {
+    crate::palette::rgb8(crate::view_look::sketch().preview)
+}
+#[cfg(test)]
 const PREVIEW_COLOR: [u8; 4] = [0x44, 0x9c, 0xcd, 255];
 /// The Use tool's hovered edges: the hover's light orange (live sketch-tools-1123 use-convert (254,199,136)).
 const USE_HOVER_COLOR: [u8; 4] = [0xff, 0xc6, 0x85, 255];
@@ -10500,7 +10504,7 @@ impl SketchEditor {
         let v = self.frame.to_world(c) + self.frame.normal * 1e-6;
         // A third of it through the lit disc or band, drawn over them (live: #C3B89C is #449CCD at 32 % over the hover's
         // #FFC686, in sRGB; drawn under them it was hidden).
-        let [r, g, b, _] = PREVIEW_COLOR;
+        let [r, g, b, _] = preview_color();
         points.points.push(PointSprite { position: [v.x as f32, v.y as f32, v.z as f32], color: [r, g, b, 82], pick_id: 0, size: 6.0, style: LineSegment::ON_TOP, _pad: 0 });
         points
     }
@@ -10513,7 +10517,8 @@ impl SketchEditor {
             let v = frame.to_world(p) + frame.normal * 1e-6;
             [v.x as f32, v.y as f32, v.z as f32]
         };
-        let preview_color = PREVIEW_COLOR;
+        let preview_color = preview_color();
+        let ink = crate::palette::rgb8(crate::view_look::sketch().ink);
         let guide_color = INFERENCE_COLOR;
         let on_top = LineSegment::ON_TOP;
         // Manipulators drawn wider than `poly`'s 2 px, added after it (in order).
@@ -10883,12 +10888,12 @@ impl SketchEditor {
                     Some(_) => mid,
                     None => mid - dir * px * 4.0,
                 };
-                wide.push((vec![back, far], [0, 0, 0, 255], 1.0));
+                wide.push((vec![back, far], ink, 1.0));
                 for (tip, d) in [(mid, -dir), (far, dir)].into_iter().filter(|_| !self.offset_label_hot(&data.sketch)) {
                     let base = tip - d * px * OFFSET_DIM_ARROW_PX;
                     for i in 0..=6 {
                         let t = i as f64 / 6.0 * 2.0 - 1.0;
-                        wide.push((vec![tip, base + d.perp() * px * 1.75 * t], [0, 0, 0, 255], 1.0));
+                        wide.push((vec![tip, base + d.perp() * px * 1.75 * t], ink, 1.0));
                     }
                 }
             }
@@ -10922,7 +10927,7 @@ impl SketchEditor {
         if let Some((at, u, sides)) = self.polygon_side_control() {
             let reading = if u.x < 0.0 { -u } else { u };
             for sg in hatched_text(&sides.to_string(), at, reading, self.world_per_px, 16.0) {
-                wide.push((vec![sg[0], sg[1]], [0, 0, 0, 255], 1.0));
+                wide.push((vec![sg[0], sg[1]], ink, 1.0));
             }
             let px = self.world_per_px;
             for k in [-1.0, 1.0] {
@@ -10930,7 +10935,7 @@ impl SketchEditor {
                 let base = tip - u * px * 10.0 * k;
                 for i in 0..=10 {
                     let t = i as f64 / 10.0 * 2.0 - 1.0;
-                    wide.push((vec![tip, base + u.perp() * px * 5.0 * t], [0x33, 0x33, 0x33, 255], 1.0));
+                    wide.push((vec![tip, base + u.perp() * px * 5.0 * t], crate::palette::rgb8(crate::view_look::sketch().arrow), 1.0));
                 }
             }
         }
@@ -10991,7 +10996,7 @@ impl SketchEditor {
         if let Some(DragState::TrimPath { points: path }) = &self.drag
             && path.len() > 1
         {
-            poly(path, crate::palette::rgb8(0x555555), false);
+            poly(path, crate::palette::rgb8(crate::view_look::sketch().path), false);
         }
         // Dimension being placed: drawn like a placed one (live sketch/12:
         // black, the line broken around the 16 px value at the cursor).

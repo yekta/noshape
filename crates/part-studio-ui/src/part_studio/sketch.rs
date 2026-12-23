@@ -25,6 +25,7 @@ use noshape_model::regen::RegenOptions;
 use noshape_model::sketch_feature::SketchData;
 use noshape_render::{Drawable, Instance};
 use noshape_scene::dimension_labels::{LabelPlaces, carrying_labels};
+use noshape_scene::view_look;
 use noshape_units::{Dim, Quantity};
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -286,28 +287,27 @@ fn glyph_linger_redraw(cx: &mut Context<PartStudioView>) -> Task<()> {
 const PREVIEW_TEXT_PX: f64 = 9.0;
 /// How near a dimension's line the pointer hovers it, in px.
 const DIM_LINE_REACH_PX: f64 = 4.0;
-const PREVIEW_TEXT_COLOR: u32 = 0x449ccd;
 /// A line's active on-the-fly box in the sketch plane: 24 px high, 5 px side padding, 1 px border and 14 px text in
 /// `#788188` on white at 80 % (live workflow 05: (235,241,245) over the face's (155,187,206)).
 const OTF_BOX_TEXT_PX: f64 = PREVIEW_TEXT_PX * 14.0 / 13.0;
-const OTF_BOX_COLOR: u32 = 0x788188;
 const OTF_BOX_FILL_ALPHA: f32 = 0.8;
 /// A point of another shown sketch, picked by a Select click in a sketch (a shown sketch point's ~10 px hover disc).
 const OTHER_SKETCH_POINT_REACH_PX: f64 = 5.0;
 /// A constraint glyph's box and icon colours (live bundle tokens, live-exploration §1.9): white, hovered #fcda7f,
 /// selected #fab601; blue tints for external references; red boxes with white icons for conflicts. No outline. Selected
 /// wins over hovered.
+#[cfg(test)]
 fn constraint_glyph_colors(conflict: bool, external: bool, selected: bool, hovered: bool) -> (u32, u32) {
-    match (conflict, external, selected, hovered) {
-        (true, _, true, _) => (0xbd3039, 0xffffff),
-        (true, _, false, true) => (0xaa252d, 0xffffff),
-        (true, _, false, false) => (0xd66e74, 0xffffff),
-        (false, true, true, _) => (0x90cef1, 0x000000),
-        (false, true, false, true) => (0xb2ddf6, 0x000000),
-        (false, true, false, false) => (0xdef1fb, 0x000000),
-        (false, false, true, _) => (0xfab601, 0x000000),
-        (false, false, false, true) => (0xfcda7f, 0x000000),
-        _ => (0xffffff, 0x000000),
+    let look = view_look::tile(conflict, external, selected, hovered);
+    (look.fill, look.ink)
+}
+
+/// The box of a constraint's tile.
+fn tile_box(tile: Div, look: &view_look::TileLook) -> Div {
+    let tile = tile.bg(gpui_kit::rgb_static(look.fill)).rounded(px(look.radius));
+    match look.edge {
+        Some(edge) => tile.border_1().border_color(gpui_kit::rgb_static(edge)),
+        None => tile,
     }
 }
 
@@ -3071,11 +3071,11 @@ impl PartStudioView {
         }
         ink.indices.extend(idx.iter().map(|k| k + base));
         let up = self.gpu.uploader();
-        let mut white = noshape_scene::palette::lin(0xffffff);
+        let mut white = noshape_scene::palette::lin(view_look::sketch().box_fill);
         white[3] = OTF_BOX_FILL_ALPHA;
         vec![
             Instance::new(Drawable::Mesh(up.upload_mesh(&fill))).with_color(white).unlit().unpickable().ignore_clip().on_top().layer(33),
-            Instance::new(Drawable::Mesh(up.upload_mesh(&ink))).with_color(noshape_scene::palette::lin(OTF_BOX_COLOR)).unlit().unpickable().ignore_clip().on_top().layer(34),
+            Instance::new(Drawable::Mesh(up.upload_mesh(&ink))).with_color(noshape_scene::palette::lin(view_look::sketch().box_edge)).unlit().unpickable().ignore_clip().on_top().layer(34),
         ]
     }
 
@@ -3112,7 +3112,7 @@ impl PartStudioView {
             mesh.pick_ids.push(0);
         }
         mesh.indices = idx;
-        Some(Instance::new(Drawable::Mesh(self.gpu.uploader().upload_mesh(&mesh))).with_color(noshape_scene::palette::lin(PREVIEW_TEXT_COLOR)).unlit().unpickable().ignore_clip().on_top().layer(32))
+        Some(Instance::new(Drawable::Mesh(self.gpu.uploader().upload_mesh(&mesh))).with_color(noshape_scene::palette::lin(view_look::sketch().preview)).unlit().unpickable().ignore_clip().on_top().layer(32))
     }
 
     /// Use tool: preview the projection of the hovered edge / face edges.
@@ -6357,6 +6357,7 @@ impl PartStudioView {
         });
 
         let ed = self.sketch.as_ref().expect("sketch");
+        let drawn = view_look::sketch();
         let frame = ed.frame;
         let vp = self.vp().read(cx);
         let project = |q: DVec2| vp.project(frame.to_world(q)).map(|s| (s.x as f32, s.y as f32));
@@ -7292,8 +7293,7 @@ impl PartStudioView {
             let hovered = ed.hover_constraint == Some(cid);
             // (Red whether or not Show errors is ticked: live errors-1118's Sketch HV, unticked.)
             let conflict = ed.conflicting.contains(&cid);
-            let (bg, fg) = constraint_glyph_colors(conflict, g.external, selected, hovered);
-            let (bg, fg) = (rgb(bg), rgb(fg));
+            let look = view_look::tile(conflict, g.external, selected, hovered);
             out.push(
                 // (Named for the ui-script's `constraint_glyph` target.)
                 crate::ui_script::mark(div(), || format!("glyph:{}:{}", g.icon, cid.0))
@@ -7320,7 +7320,7 @@ impl PartStudioView {
                             .items_center()
                             .justify_center()
                             .map(|t| match (ring, hovered || selected) {
-                                (false, _) => t.bg(bg).child(icon_px(g.icon, 18.0, fg)),
+                                (false, _) => t.map(|t| tile_box(t, &look)).child(icon_px(g.icon, 18.0, gpui_kit::rgb_static(look.ink))),
                                 (true, false) => t.child(div().size(px(9.)).rounded_full().border_2().border_color(rgb(0x000000)).bg(rgb(0xffffff))),
                                 (true, true) => t.child(div().size(px(12.)).rounded_full().bg(rgb(if selected { 0xfab601 } else { 0xffc685 }))),
                             })
@@ -7404,6 +7404,7 @@ impl PartStudioView {
             let ents: Vec<noshape_sketch::EntityId> = pat.instances.iter().flatten().map(|e| noshape_sketch::EntityId(*e)).filter(|e| data.sketch.kind(*e).is_some_and(|k| k != noshape_sketch::EntityKind::Point)).collect();
             let pid = pat.id;
             let glyph_hovered = ed.hover_pattern == Some(pid);
+            let tile = view_look::tile(false, false, false, glyph_hovered);
             let hovered = glyph_hovered || ed.hover.is_some_and(|h| ents.contains(&h) || pat.seeds.contains(&h.0));
             if !(show_all || hovered) {
                 continue;
@@ -7433,9 +7434,9 @@ impl PartStudioView {
                     .flex()
                     .items_center()
                     .justify_center()
-                    .bg(rgb(if glyph_hovered { 0xfcda7f } else { 0xffffff }))
+                    .map(|t| tile_box(t, &tile))
                     .cursor_pointer()
-                    .child(icon_px(icon, 18.0, rgb(0x000000)))
+                    .child(icon_px(icon, 18.0, gpui_kit::rgb_static(tile.ink)))
                     .on_hover(cx.listener(move |this, h: &bool, _, cx| {
                         if let Some(ed) = &mut this.sketch {
                             let new = if *h { Some(pid) } else if ed.hover_pattern == Some(pid) { None } else { ed.hover_pattern };
@@ -7620,7 +7621,7 @@ impl PartStudioView {
             // 90%, 1 px `#788188` border and gray 14 px text.
             if !active {
                 let w = crate::sketch_mode::label_width_px(&value) as f32 * 13.0 / 14.0;
-                out.push(div().absolute().left(px(x - w * 0.5)).top(px(y - 12.0)).text_size(px(13.)).text_color(rgb(0x449ccd)).whitespace_nowrap().child(value).into_any_element());
+                out.push(div().absolute().left(px(x - w * 0.5)).top(px(y - 12.0)).text_size(px(13.)).text_color(rgb(drawn.preview)).whitespace_nowrap().child(value).into_any_element());
                 continue;
             }
             if in_plane_box {
@@ -7637,11 +7638,11 @@ impl PartStudioView {
                     .flex()
                     .items_center()
                     .rounded(px(1.))
-                    .bg(with_alpha(rgb(0xffffff), 0.9))
+                    .bg(with_alpha(rgb(drawn.box_fill), 0.9))
                     .border_1()
-                    .border_color(rgb(0x788188))
+                    .border_color(rgb(drawn.box_edge))
                     .text_size(px(14.))
-                    .text_color(rgb(0x788188))
+                    .text_color(rgb(drawn.box_text))
                     .whitespace_nowrap()
                     .child(value)
                     .into_any_element(),
@@ -7655,7 +7656,7 @@ impl PartStudioView {
         for (pos, text) in ed.preview_values(&data, &units).into_iter().filter(|_| !in_plane) {
             let Some((x, y)) = project(pos) else { continue };
             let w = crate::sketch_mode::label_width_px(&text) as f32 * 13.0 / 14.0;
-            out.push(div().absolute().left(px(x - w * 0.5)).top(px(y - 12.0)).text_size(px(13.)).text_color(rgb(0x449ccd)).whitespace_nowrap().child(text).into_any_element());
+            out.push(div().absolute().left(px(x - w * 0.5)).top(px(y - 12.0)).text_size(px(13.)).text_color(rgb(drawn.preview)).whitespace_nowrap().child(text).into_any_element());
         }
         // The committed polygon's Ø in a grey box (live skasm-poly-6: bg
         // (248,249,250), 1 px (158,166,172), text (97,107,115); a readout).
@@ -7690,7 +7691,7 @@ impl PartStudioView {
         {
             // Live (sketch/12, hm1217-dim-look): like a placed value, 16 px black centred on the cursor, no box.
             let text = crate::sketch_mode::dim_value_text(&kind, v / crate::sketch_mode::dim_display_scale(&kind), &units);
-            out.push(div().absolute().left(px(x - 150.0)).w(px(300.)).top(px(y - 11.0)).h(px(22.)).flex().items_center().justify_center().text_size(px(16.)).text_color(rgb(0x000000)).whitespace_nowrap().child(text).into_any_element());
+            out.push(div().absolute().left(px(x - 150.0)).w(px(300.)).top(px(y - 11.0)).h(px(22.)).flex().items_center().justify_center().text_size(px(16.)).text_color(rgb(drawn.ink)).whitespace_nowrap().child(text).into_any_element());
         }
 
         // ---- pending fillet's radius label ("R5" up-left of its leader; live sketch/1934)
@@ -7700,7 +7701,7 @@ impl PartStudioView {
             let full = noshape_units::format_quantity(Quantity::new(r, Dim::LENGTH), &units);
             let text = format!("R{}", full.split(' ').next().unwrap_or_default());
             let w = crate::sketch_mode::label_width_px(&text) as f32;
-            out.push(div().absolute().left(px(x - w)).top(px(y - 11.)).h(px(22.)).flex().items_center().text_size(px(16.)).text_color(rgb(0x000000)).whitespace_nowrap().child(text).into_any_element());
+            out.push(div().absolute().left(px(x - w)).top(px(y - 11.)).h(px(22.)).flex().items_center().text_size(px(16.)).text_color(rgb(drawn.ink)).whitespace_nowrap().child(text).into_any_element());
         }
 
         // ---- pending chamfer's distance labels ("5", no unit; live sketch/1960)
@@ -7709,7 +7710,7 @@ impl PartStudioView {
             let full = noshape_units::format_quantity(Quantity::new(d, Dim::LENGTH), &units);
             let text = full.split(' ').next().unwrap_or_default().to_string();
             let w = crate::sketch_mode::label_width_px(&text) as f32;
-            out.push(div().absolute().left(px(x - w * 0.5)).top(px(y - 11.)).h(px(22.)).flex().items_center().text_size(px(16.)).text_color(rgb(0x000000)).whitespace_nowrap().child(text).into_any_element());
+            out.push(div().absolute().left(px(x - w * 0.5)).top(px(y - 11.)).h(px(22.)).flex().items_center().text_size(px(16.)).text_color(rgb(drawn.ink)).whitespace_nowrap().child(text).into_any_element());
         }
 
         // ---- pending slot's width ("Ø20", live sketch/304)
@@ -7719,7 +7720,7 @@ impl PartStudioView {
             let full = noshape_units::format_quantity(Quantity::new(d, Dim::LENGTH), &units);
             let text = format!("Ø{}", full.split(' ').next().unwrap_or_default());
             let w = crate::sketch_mode::label_width_px(&text) as f32;
-            out.push(div().absolute().left(px(x - w * 0.5)).top(px(y - 11.)).h(px(22.)).flex().items_center().text_size(px(16.)).text_color(rgb(0x000000)).whitespace_nowrap().child(text).into_any_element());
+            out.push(div().absolute().left(px(x - w * 0.5)).top(px(y - 11.)).h(px(22.)).flex().items_center().text_size(px(16.)).text_color(rgb(drawn.ink)).whitespace_nowrap().child(text).into_any_element());
         }
 
         // ---- offset distance: its label between the curve and the copy (click
@@ -7747,7 +7748,7 @@ impl PartStudioView {
                     .when(!in_plane && ed.offset_label_hot(&data.sketch), |d| d.bg(rgb(0xccb396)).border_color(rgb(0xd99c3e)))
                     .text_size(px(16.))
                     // In an oblique view drawn in the plane (`sketch_dimension_fills`); this box stays to hover and click.
-                    .text_color(if in_plane { gpui::transparent_black() } else { rgb(0x000000).into() })
+                    .text_color(if in_plane { gpui::transparent_black() } else { rgb(drawn.ink).into() })
                     .cursor_pointer()
                     .whitespace_nowrap()
                     // (Its click is the graphics area's: a picked curve in reach under it takes the click.)
