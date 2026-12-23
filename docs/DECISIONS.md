@@ -644,3 +644,8 @@ Onshape's look stops now, and its tickets close as "own look"; which state shows
 A change in the kernel's common.cpp that only spreads the measuring of areas and volumes over cores needs no Boolean gate when every value is
 bit for bit the same as main's on every document, with one thread and with all. Full Mac parity, kernel and model tests, g++-13, shapes.py and
 feature_times.py still apply (Booleans and blends call these sums to accept a result). One value that differs in the last bit brings the gate back.
+- **The Boundary surface's new blend comes back with one exception** (lead, 12-23 14:13): studios saved with the older rule for a revolve's edge
+  directions keep the old blend, all others get the new one. c2-surf-workshop-singularities may end 0.5 % from Onshape (was 0.1 %): its Loft 3 is
+  short, which is its own ticket (P2) and the next one after the blend. Before it lands: core's patch check over both saves of every document,
+  old against new; any other patch further from Onshape than before stops it. That check runs for every change to a surface builder from now on:
+  a status that stays Ok says nothing about a wrong shape (v0.4.111's NO-GO).
