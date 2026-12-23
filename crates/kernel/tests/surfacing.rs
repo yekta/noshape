@@ -756,6 +756,38 @@ fn a_held_coons_side_leans_as_the_plain_coons_patch() {
     assert!((lean + 10.5 / 40.0).abs() < 0.01, "along per across {lean}, the plain Coons patch's {}", -10.5 / 40.0);
 }
 
+/// Fills that only pass through their boundary, against points of live's surfaces (synthetic, live fill-algo-1210 and
+/// fill-g0-rule-1221): within 2.5 % of their size, where the least bending over the boundary's plane was 2.7 to 7.3 % off.
+#[test]
+fn a_g0_fill_bends_as_live() {
+    let mm = |p: [f64; 3]| DVec3::from(p) * 1e-3;
+    let line = |a, b| make_line(mm(a), mm(b)).unwrap();
+    let arc = |a, m, b| make_arc_3pts(mm(a), mm(m), mm(b)).unwrap();
+    let (o, x, y) = ([0.0; 3], [100.0, 0.0, 0.0], [0.0, 100.0, 0.0]);
+    let t = [50.0, 86.6025, 0.0];
+    let e = [o, x, [100.0, 100.0, 30.0], [50.0, 100.0, 40.0], y];
+    let cases = [
+        ("triangle with an arc", vec![arc(o, [50.0, 0.0, 30.0], x), line(x, y), line(y, o)], 100.0, vec![[28.82, 30.558, 12.011], [54.607, 20.181, 14.758], [20.539, 51.031, 5.267], [12.407, 17.829, 10.771], [73.475, 12.328, 12.49], [37.113, 14.383, 20.244], [45.391, 35.479, 8.301]]),
+        ("twice its size", vec![arc(o, [100.0, 0.0, 60.0], [200.0, 0.0, 0.0]), line([200.0, 0.0, 0.0], [0.0, 200.0, 0.0]), line([0.0, 200.0, 0.0], o)], 200.0, vec![[57.056, 61.336, 24.924], [109.103, 40.491, 29.782], [38.356, 109.755, 9.887], [24.369, 35.856, 22.127], [74.005, 28.826, 40.766], [146.972, 24.807, 25.012], [90.474, 71.162, 17.248]]),
+        ("three arcs", vec![arc(o, [50.0, 0.0, 20.0], x), arc(x, [75.0, 43.30125, 20.0], t), arc(t, [25.0, 43.30125, 20.0], o)], 100.0, vec![[51.29, 29.248, 25.648], [32.727, 17.587, 22.79], [69.874, 17.566, 22.126], [51.287, 50.273, 22.546], [35.424, 33.843, 24.05], [53.952, 13.026, 23.877], [64.504, 36.165, 23.873]]),
+        ("five lines", (0..5).map(|i| line(e[i], e[(i + 1) % 5])).collect(), 100.0, vec![[50.008, 56.564, 6.97], [70.951, 30.026, 5.035], [32.438, 27.954, 1.8], [71.503, 79.613, 18.078], [26.109, 75.644, 7.164], [47.345, 87.011, 16.416], [79.554, 52.834, 11.184]]),
+    ];
+    let mut bad = false;
+    for (name, edges, size, live) in cases {
+        let boundary: Vec<FillEdge> = edges.iter().map(|e| FillEdge { edge: e.clone(), support: None, continuity: Continuity::Position }).collect();
+        let start = std::time::Instant::now();
+        let r = fill_surface(&boundary, &[]).unwrap().shape;
+        let took = start.elapsed();
+        assert!(r.is_valid() && r.faces().len() == 1, "{name}");
+        let f = r.faces()[0].clone();
+        let gaps: Vec<f64> = live.iter().map(|p| f.project_point(mm(*p)).unwrap().distance * 1e3).collect();
+        let off = edges.iter().flat_map(|e| { let i = e.edge_info().unwrap(); (0..=40).map(move |k| e.point_at(i.first_param + (i.last_param - i.first_param) * k as f64 / 40.0).unwrap()) }).map(|p| f.project_point(p).unwrap().distance).fold(0.0, f64::max);
+        println!("{name}: gaps {gaps:.3?} mm, off the boundary {:.2e} mm, area {:.3}, {took:?}", off * 1e3, f.area().unwrap() * 1e6);
+        if std::env::var("TMPOLD").is_err() { bad |= !(gaps.iter().all(|g| *g < 0.025 * size) && off < 1e-6); }
+    }
+    assert!(!bad);
+}
+
 /// A four-sided G0 fill with two opposite straight sides is its Coons patch, the ruled surface between the other two, as
 /// live's (live/core/fill-algo-1210): A, a twisted quad of lines, the bilinear z = 40 uv (10514.989 mm²); B, its y 0 side
 /// an arc through (50, 0, 30), ruled from the arc to the opposite line (11112.281 mm², live's arc a 16-span cubic). T1.

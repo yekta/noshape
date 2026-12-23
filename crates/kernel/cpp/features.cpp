@@ -16073,7 +16073,7 @@ struct CubicBasis
       flat(4 + i) = a + (b - a) * i / s;
   }
   // The four functions not zero at t (from the returned first index, 0-based) and their derivatives up to d.
-  int eval(double t, int d, double out[3][4]) const
+  int eval(double t, int d, double (*out)[4]) const
   {
     math_Matrix M(1, d + 1, 1, 4);
     int         first = 0;
@@ -16093,6 +16093,281 @@ bool inside_polygon(const std::vector<gp_Pnt2d>& poly, double x, double y)
       in = !in;
   return in;
 }
+
+// The 16 functions of two bases not zero at (u, v), with their derivatives.
+struct SplineAt
+{
+  int    iu, iv, nv;
+  double fu[4][4], fv[4][4];
+  SplineAt(const CubicBasis& bu, const CubicBasis& bv, double u, double v, int d) : iu(bu.eval(u, d, fu)), iv(bv.eval(v, d, fv)), nv(bv.n) {}
+  double d(int du, int dv, int x) const { return fu[du][x / 4] * fv[dv][x % 4]; }
+  int    pole(int x) const { return (iu + x / 4) * nv + iv + x % 4; }
+  // The (du, dv) derivative of coordinate c of poles x (`comps` a pole).
+  double value(const std::vector<double>& x, int comps, int c, int du, int dv) const
+  {
+    double r = 0;
+    for (int k = 0; k < 16; ++k)
+      r += d(du, dv, k) * x[(size_t)(comps * pole(k) + c)];
+    return r;
+  }
+};
+
+// Least squares over cubic B-splines on a rectangle: `comps` unknowns a pole, interleaved, coupled up to three poles away.
+struct SplineSystem
+{
+  const CubicBasis&   bu;
+  const CubicBasis&   bv;
+  int                 comps, m, bw;
+  std::vector<double> band;
+  std::vector<double> rhs;
+  SplineSystem(const CubicBasis& u, const CubicBasis& v, int c)
+      : bu(u), bv(v), comps(c), m(c * u.n * v.n), bw(c * (3 * v.n + 3) + c - 1), band((size_t)m * (bw + 1), 0.0), rhs((size_t)m, 0.0)
+  {
+  }
+  // weight * (sum of row[c][x] * unknown c of function x - target)^2
+  void add(const SplineAt& a, const double (*row)[16], double weight, double target)
+  {
+    for (int c = 0; c < comps; ++c)
+      for (int x = 0; x < 16; ++x)
+      {
+        const double w = weight * row[c][x];
+        if (w == 0)
+          continue;
+        const int r = comps * a.pole(x) + c;
+        rhs[(size_t)r] += w * target;
+        for (int e = 0; e < comps; ++e)
+          for (int y = 0; y < 16; ++y)
+            if (const int q = comps * a.pole(y) + e; q >= r)
+              band[(size_t)r * (bw + 1) + (q - r)] += w * row[e][y];
+      }
+  }
+  bool factor()
+  {
+    for (int r = 0; r < m; ++r)
+    {
+      double* br = &band[(size_t)r * (bw + 1)];
+      for (int q = std::max(0, r - bw); q < r; ++q)
+      {
+        const double* bq  = &band[(size_t)q * (bw + 1)];
+        const double  lqr = bq[r - q];
+        if (lqr != 0)
+          for (int c = r, end = std::min(m - 1, q + bw); c <= end; ++c)
+            br[c - r] -= lqr * bq[c - q];
+      }
+      if (!(br[0] > 0))
+        return false;
+      const double dg = std::sqrt(br[0]);
+      for (int c = 0; c <= std::min(m - 1 - r, bw); ++c)
+        br[c] /= dg;
+    }
+    return true;
+  }
+  std::vector<double> solve(std::vector<double> x) const
+  {
+    for (int r = 0; r < m; ++r)
+    {
+      const double* br = &band[(size_t)r * (bw + 1)];
+      x[(size_t)r] /= br[0];
+      for (int c = 1; c <= std::min(m - 1 - r, bw); ++c)
+        x[(size_t)(r + c)] -= br[c] * x[(size_t)r];
+    }
+    for (int r = m - 1; r >= 0; --r)
+    {
+      const double* br = &band[(size_t)r * (bw + 1)];
+      for (int c = 1; c <= std::min(m - 1 - r, bw); ++c)
+        x[(size_t)r] -= br[c] * x[(size_t)(r + c)];
+      x[(size_t)r] /= br[0];
+    }
+    return x;
+  }
+  // f(u, v, weight) at 4 x 4 Gauss points in every cell, the weights outside `poly` times `outside`.
+  template <class F>
+  void over(const std::vector<gp_Pnt2d>& poly, double outside, F&& f) const
+  {
+    const double gx[4] = {-0.8611363115940526, -0.3399810435848563, 0.3399810435848563, 0.8611363115940526};
+    const double gw[4] = {0.3478548451374538, 0.6521451548625461, 0.6521451548625461, 0.3478548451374538};
+    const double du = (bu.b - bu.a) / bu.spans, dv = (bv.b - bv.a) / bv.spans;
+    for (int i = 0; i < 4 * bu.spans; ++i)
+      for (int j = 0; j < 4 * bv.spans; ++j)
+      {
+        const double u = bu.a + du * (i / 4 + 0.5 + 0.5 * gx[i % 4]), v = bv.a + dv * (j / 4 + 0.5 + 0.5 * gx[j % 4]);
+        f(u, v, gw[i % 4] * gw[j % 4] * 0.25 * du * dv * (inside_polygon(poly, u, v) ? 1.0 : outside));
+      }
+  }
+};
+
+// The third derivatives of every unknown, squared.
+void add_third_derivatives(SplineSystem& s, const std::vector<gp_Pnt2d>& poly, double inside, double outside)
+{
+  s.over(poly, outside / inside, [&](double u, double v, double w) {
+    const SplineAt a(s.bu, s.bv, u, v, 3);
+    const double   times[4] = {1, 3, 3, 1};
+    for (int c = 0; c < s.comps; ++c)
+      for (int k = 0; k < 4; ++k)
+      {
+        double row[3][16] = {};
+        for (int x = 0; x < 16; ++x)
+          row[c][x] = a.d(3 - k, k, x);
+        s.add(a, row, w * inside * times[k], 0);
+      }
+  });
+}
+
+CubicBasis basis_over(double a, double b, double size, int spans)
+{
+  return CubicBasis(a, b, std::max(2, (int)std::lround((b - a) / size * spans)));
+}
+
+// Live's fill of a boundary it only passes through (synthetic G0 fills, live fill-algo-1210 and fill-g0-rule-1221): the
+// surface of least third derivatives, free at its boundary, over the boundary laid out flat: a soap film over the
+// boundary's plane, flattened by the conformal map nearest to its projection. (Live's patches are triharmonic in their
+// own parameters to 0.02 mm, and those lie between the plane's coordinates and such a flattening.)
+struct FreeFill
+{
+  CubicBasis          pu, pv; // over the plane
+  std::vector<double> flat;   // the flattening's poles over it, two a pole
+  CubicBasis          bu, bv; // over the flattened boundary
+  std::vector<double> poles;  // three a pole
+  gp_Pnt2d            flattened(const gp_Pnt2d& p) const
+  {
+    const SplineAt a(pu, pv, p.X(), p.Y(), 0);
+    return gp_Pnt2d(a.value(flat, 2, 0, 0, 0), a.value(flat, 2, 1, 0, 0));
+  }
+};
+
+// `p`: the boundary's points in the plane's frame (its size about 8), `loop` the boundary as a polygon in the plane.
+std::optional<FreeFill> free_fill(const std::vector<gp_XYZ>& p, const std::vector<gp_Pnt2d>& loop)
+{
+  const int    spans = 24;
+  const double on    = 1e6;
+  // (Beyond the boundary the film and its flattening go on smoothly, at next to no weight.)
+  const double extend = 1e-7;
+  Bnd_Box2d    box;
+  for (const gp_XYZ& q : p)
+    box.Add(gp_Pnt2d(q.X(), q.Y()));
+  double x0, y0, x1, y1;
+  box.Get(x0, y0, x1, y1);
+  const double     size = std::max(x1 - x0, y1 - y0);
+  const CubicBasis pu = basis_over(x0, x1, size, spans), pv = basis_over(y0, y1, size, spans);
+  // The film's height.
+  SplineSystem film(pu, pv, 1);
+  double       row[3][16];
+  for (const gp_XYZ& q : p)
+  {
+    const SplineAt a(pu, pv, q.X(), q.Y(), 0);
+    for (int x = 0; x < 16; ++x)
+      row[0][x] = a.d(0, 0, x);
+    film.add(a, row, on, q.Z());
+  }
+  add_third_derivatives(film, loop, extend, extend);
+  film.over(loop, 0, [&](double u, double v, double w) {
+    const SplineAt a(pu, pv, u, v, 1);
+    for (int k = 0; k < 2; ++k)
+    {
+      for (int x = 0; x < 16; ++x)
+        row[0][x] = a.d(1 - k, k, x);
+      film.add(a, row, w, 0);
+    }
+  });
+  if (!film.factor())
+    return std::nullopt;
+  const std::vector<double> z = film.solve(film.rhs);
+  // The conformal map U of the film nearest to (u, v): |grad U - grad (u, v)|^2 over the film, U's gradient turning and
+  // scaling only.
+  const double conformal = 300;
+  SplineSystem map(pu, pv, 2);
+  add_third_derivatives(map, loop, extend, extend);
+  map.over(loop, 0, [&](double u, double v, double w) {
+    const SplineAt a(pu, pv, u, v, 1);
+    const double   zu = a.value(z, 1, 0, 1, 0), zv = a.value(z, 1, 0, 0, 1);
+    // An orthonormal frame of the film: along its slope and across it.
+    const double g = std::hypot(zu, zv), area = std::sqrt(1 + g * g);
+    const double cx = g > 1e-12 ? zu / g : 1, cy = g > 1e-12 ? zv / g : 0;
+    const double f[2][2] = {{cx / area, cy / area}, {-cy, cx}};
+    double       d[2][16];
+    for (int k = 0; k < 2; ++k)
+      for (int x = 0; x < 16; ++x)
+        d[k][x] = f[k][0] * a.d(1, 0, x) + f[k][1] * a.d(0, 1, x);
+    double r[2][16];
+    for (int k = 0; k < 2; ++k)
+      for (int c = 0; c < 2; ++c)
+      {
+        for (int x = 0; x < 16; ++x)
+        {
+          r[c][x]     = d[k][x];
+          r[1 - c][x] = 0;
+        }
+        map.add(a, r, w * area, f[k][c]);
+      }
+    for (int x = 0; x < 16; ++x)
+    {
+      r[0][x] = d[0][x];
+      r[1][x] = -d[1][x];
+    }
+    map.add(a, r, w * area * conformal, 0);
+    for (int x = 0; x < 16; ++x)
+    {
+      r[0][x] = d[1][x];
+      r[1][x] = d[0][x];
+    }
+    map.add(a, r, w * area * conformal, 0);
+  });
+  // (Held at one point: the map is free to shift.)
+  const gp_XYZ&  first = p.front();
+  const SplineAt hold(pu, pv, first.X(), first.Y(), 0);
+  for (int c = 0; c < 2; ++c)
+  {
+    double r[2][16];
+    for (int x = 0; x < 16; ++x)
+    {
+      r[c][x]     = hold.d(0, 0, x);
+      r[1 - c][x] = 0;
+    }
+    map.add(hold, r, 1.0, c == 0 ? first.X() : first.Y());
+  }
+  if (!map.factor())
+    return std::nullopt;
+  FreeFill out{pu, pv, map.solve(map.rhs), pu, pv, {}};
+  // The surface over the flattened boundary.
+  std::vector<gp_Pnt2d> q, flat_loop;
+  Bnd_Box2d             fb;
+  for (const gp_XYZ& c : p)
+  {
+    q.push_back(out.flattened(gp_Pnt2d(c.X(), c.Y())));
+    fb.Add(q.back());
+  }
+  for (const gp_Pnt2d& c : loop)
+    flat_loop.push_back(out.flattened(c));
+  fb.Get(x0, y0, x1, y1);
+  const double fs = std::max(x1 - x0, y1 - y0);
+  out.bu          = basis_over(x0, x1, fs, spans);
+  out.bv          = basis_over(y0, y1, fs, spans);
+  SplineSystem                       fill(out.bu, out.bv, 1);
+  std::array<std::vector<double>, 3> right;
+  right.fill(std::vector<double>((size_t)fill.m, 0.0));
+  for (size_t k = 0; k < p.size(); ++k)
+  {
+    const SplineAt a(out.bu, out.bv, q[k].X(), q[k].Y(), 0);
+    for (int x = 0; x < 16; ++x)
+    {
+      row[0][x] = a.d(0, 0, x);
+      for (int c = 0; c < 3; ++c)
+        right[(size_t)c][(size_t)a.pole(x)] += on * row[0][x] * p[k].Coord(c + 1);
+    }
+    fill.add(a, row, on, 0);
+  }
+  add_third_derivatives(fill, flat_loop, 1, 1e-3);
+  if (!fill.factor())
+    return std::nullopt;
+  out.poles.resize(3 * (size_t)fill.m);
+  for (int c = 0; c < 3; ++c)
+  {
+    const std::vector<double> x = fill.solve(std::move(right[(size_t)c]));
+    for (size_t i = 0; i < x.size(); ++i)
+      out.poles[3 * i + (size_t)c] = x[i];
+  }
+  return out;
+}
 } // namespace
 
 // Parasolid's fill where blends meet (live 2104: Onshape's G1 fill of a setback corner, cf-setback-fillet's three
@@ -16103,10 +16378,11 @@ bool inside_polygon(const std::vector<gp_Pnt2d>& poly, double x, double y)
 // 31.3199), where OCCT's plate, the least bending over the whole plane, overshoots (26.93 / 27.85 / 38.00).
 // `supports[i]` null: edge i only passed through. Null where it doesn't come out a valid face. `share`: on the edges
 // themselves (a face of a part being rebuilt), not copies.
-std::optional<TopoDS_Face> fair_g1_fill(const std::vector<TopoDS_Edge>& edges, const std::vector<TopoDS_Face>& supports, bool share,
-                                        const std::vector<bool>& curvature)
+// `free`: a boundary only passed through, by [`free_fill`].
+static std::optional<TopoDS_Face> fair_fill(const std::vector<TopoDS_Edge>& edges, const std::vector<TopoDS_Face>& supports, bool share,
+                                            const std::vector<bool>& curvature, bool free)
 {
-  if (edges.size() < 2 || supports.size() != edges.size())
+  if (edges.size() < (free ? 1u : 2u) || supports.size() != edges.size())
     return std::nullopt;
   // The boundary as one wire, on copies of the edges (their curves on the new face are added to them).
   TopoDS_Compound c0;
@@ -16180,7 +16456,7 @@ std::optional<TopoDS_Face> fair_g1_fill(const std::vector<TopoDS_Edge>& edges, c
     if (at < 0)
       return std::nullopt;
     const BRepAdaptor_Curve c(e);
-    const int               k = 16;
+    const int               k = free ? 64 : 16;
     const TopoDS_Face&      sf = supports[(size_t)at];
     double                  f2 = 0, l2 = 0;
     occ::handle<Geom2d_Curve> pc;
@@ -16279,9 +16555,28 @@ std::optional<TopoDS_Face> fair_g1_fill(const std::vector<TopoDS_Edge>& edges, c
   if (diag < 1e-12)
     return std::nullopt;
   const double s = 8.0 / diag;
-  auto to_uv = [&](const gp_Pnt& p) { const gp_XYZ d = p.XYZ() - cen; return gp_Pnt2d(d.Dot(e1.XYZ()) * s, d.Dot(e2.XYZ()) * s); };
+  auto on_plane = [&](const gp_Pnt& p) { const gp_XYZ d = p.XYZ() - cen; return gp_Pnt2d(d.Dot(e1.XYZ()) * s, d.Dot(e2.XYZ()) * s); };
+  std::optional<FreeFill> ff;
+  if (free)
+  {
+    lap = std::make_unique<KernelTimer>("fill.free.solve");
+    std::vector<gp_XYZ>   p;
+    std::vector<gp_Pnt2d> flat_loop;
+    for (const gp_Pnt& q : P)
+    {
+      const gp_Pnt2d uv = on_plane(q);
+      p.emplace_back(uv.X(), uv.Y(), (q.XYZ() - cen).Dot(nz.XYZ()) * s);
+    }
+    for (const gp_Pnt& q : loop)
+      flat_loop.push_back(on_plane(q));
+    ff = free_fill(p, flat_loop);
+    if (!ff)
+      return std::nullopt;
+  }
+  auto to_uv = [&](const gp_Pnt& p) { return ff ? ff->flattened(on_plane(p)) : on_plane(p); };
   const double ue = (umax - umin) * s, ve = (vmax - vmin) * s, h = std::max(ue, ve) / 16;
-  const CubicBasis bu(umin * s, umax * s, std::max(1, (int)std::lround(ue / h))), bv(vmin * s, vmax * s, std::max(1, (int)std::lround(ve / h)));
+  const CubicBasis bu = ff ? ff->bu : CubicBasis(umin * s, umax * s, std::max(1, (int)std::lround(ue / h)));
+  const CubicBasis bv = ff ? ff->bv : CubicBasis(vmin * s, vmax * s, std::max(1, (int)std::lround(ve / h)));
   const int nu = bu.n, nv = bv.n, n = nu * nv, m = 3 * n;
   std::vector<gp_Pnt2d> poly;
   for (const gp_Pnt& p : loop)
@@ -16452,7 +16747,7 @@ std::optional<TopoDS_Face> fair_g1_fill(const std::vector<TopoDS_Edge>& edges, c
     return true;
   };
   math_Vector X(1, m);
-  if (!solve(nullptr, X))
+  if (!ff && !solve(nullptr, X))
     return std::nullopt;
   if (std::any_of(g2_face.begin(), g2_face.end(), [](int f) { return f >= 0; }))
     for (int pass = 0; pass < 3; ++pass)
@@ -16465,7 +16760,11 @@ std::optional<TopoDS_Face> fair_g1_fill(const std::vector<TopoDS_Edge>& edges, c
   NCollection_Array2<gp_Pnt> poles(1, nu, 1, nv);
   for (int i = 0; i < nu; ++i)
     for (int j = 0; j < nv; ++j)
-      poles(i + 1, j + 1) = gp_Pnt(cen + gp_XYZ(X(1 + 3 * (i * nv + j)), X(2 + 3 * (i * nv + j)), X(3 + 3 * (i * nv + j))) / s);
+    {
+      const double* f     = ff ? &ff->poles[3 * (size_t)(i * nv + j)] : &X(1 + 3 * (i * nv + j));
+      const gp_XYZ  q     = ff ? e1.XYZ() * f[0] + e2.XYZ() * f[1] + nz.XYZ() * f[2] : gp_XYZ(f[0], f[1], f[2]);
+      poles(i + 1, j + 1) = gp_Pnt(cen + q / s);
+    }
   auto knots = [&](const CubicBasis& b, NCollection_Array1<double>& k, NCollection_Array1<int>& mlt) {
     for (int i = 0; i <= b.spans; ++i)
     {
@@ -16516,7 +16815,7 @@ std::optional<TopoDS_Face> fair_g1_fill(const std::vector<TopoDS_Edge>& edges, c
     // Its curve on the face: the surface's parameters are the plane's coordinates, and it passes through the
     // boundary, so the edge projected on the plane, fitted over the edge's own parameter (OCCT's projection onto the
     // surface took up to 1.4 s a fill).
-    const int                   kk = 32;
+    const int                   kk = free ? 64 : 32;
     NCollection_Array1<gp_Pnt2d> q(1, kk + 1);
     NCollection_Array1<double>   prm(1, kk + 1);
     for (int jj = 0; jj <= kk; ++jj)
@@ -16579,6 +16878,15 @@ std::optional<TopoDS_Face> fair_g1_fill(const std::vector<TopoDS_Edge>& edges, c
   {
       return std::nullopt;
   }
+}
+
+std::optional<TopoDS_Face> fair_g1_fill(const std::vector<TopoDS_Edge>& edges, const std::vector<TopoDS_Face>& supports, bool share,
+                                        const std::vector<bool>& curvature)
+{
+  if (!std::getenv("TMPOLD") && !share && std::all_of(supports.begin(), supports.end(), [](const TopoDS_Face& f) { return f.IsNull(); }))
+    if (std::optional<TopoDS_Face> f = fair_fill(edges, supports, share, curvature, true))
+      return f;
+  return fair_fill(edges, supports, share, curvature, false);
 }
 
 // A four-sided G0 fill with two opposite straight sides: the ruled surface between the other two, each in its own
