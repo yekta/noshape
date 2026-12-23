@@ -1168,8 +1168,7 @@ fn transform_cases() -> Vec<(&'static str, Studio)> {
 #[test]
 #[ignore = "T2: oracle vs live (exact values, known-difference lists)"]
 fn transform_regenerates_as_std() {
-    let report: String = transform_cases().iter().filter(|(name, _)| only(name)).filter_map(|(name, s)| same_as_std(name, "transform", s)).collect();
-    assert!(report.is_empty(), "native Transform differs from std:\n{report}");
+    oracle("transform", transform_cases());
 }
 
 /// std's loftEditLogic: a new loft whose start profile lies on the cube's
@@ -1232,9 +1231,15 @@ fn q(r: Reference) -> ParamValue {
 
 /// Failures where live's dialog marks fields that std's error doesn't name: ours marks live's, so the fields aren't
 /// compared. Sweep: Profiles and Path (live2 sw1212-sweep-open). Boolean: Tools (ui-parity boolean-new-edit-reedit),
-/// Targets (live/errors-1123/boolean.md). Shell: Faces to remove (live/errors-1123/shell.md).
-const LIVE_MARKS_MORE: &[(&str, &str)] =
-    &[("sweep", "nothing selected"), ("booleanBodies", "nothing selected"), ("booleanBodies", "subtract, no targets"), ("shell", "too thick")];
+/// Targets (live/errors-1123/boolean.md). Shell: Faces to remove (live/errors-1123/shell.md). Transform: Axis (live2
+/// TRANSFORM-NO-AXIS-FIELD).
+const LIVE_MARKS_MORE: &[(&str, &str)] = &[
+    ("sweep", "nothing selected"),
+    ("booleanBodies", "nothing selected"),
+    ("booleanBodies", "subtract, no targets"),
+    ("shell", "too thick"),
+    ("transform", "rotate, no axis"),
+];
 
 fn oracle(ty: &str, cases: Vec<(&'static str, Studio)>) {
     let compare = |(name, s): &(&'static str, Studio)| same_as_std_but(name, ty, s, !LIVE_MARKS_MORE.contains(&(ty, name)));
