@@ -4,6 +4,18 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## qa 12-23 15:4x: v0.4.111's 130 open takes, replayed on 04e2763054 (suites/cand1223): 73 match
+
+57 don't. The same 57 on v0.4.110's app: 49 differ at the same step, 7 at another one, 1 matches there (ec116-reedit-swap, being replayed). Those without a ticket so far, sides not looked at one by one unless said:
+
+- [ ] P2 **SKETCH-GLYPH-CLICK-FLOW (skasm)** (side: ours): hm1217-flow t1 and t2 s222: a click 40 px above the point (25, 20), on a constraint tile by the take's name for it ("off-glyph"), selects one thing in live, nothing in ours. Both takes matched on 12-18; v0.4.110 fails the same way.
+- [ ] P2 **PICKS-1223 (psui)** (side: ours probably): hm1223-userflow6 t1 and t2 s189 (recorded today): after clicks on the top at (15, 27, 3) and (40, 3, 3) live's readout gives an area, 38.722 mm2, ours a face tangent angle, 29.570 deg. sel27-fillet-preselect-chain s6: after Loop/chain on a face, Fillet lists "Edge of Fillet 1" first in live, "Edge of Extrude 1" in ours. gd457-drag-wide-lr s9: nothing selected in live, one thing in ours. overlap-two-parts-menu-rows s7: one item in the dialog's first field in live, two in ours. ev1214-probe-drw-centerline-grips-find s10: one thing selected on the drawing in live, nothing in ours.
+- [ ] P2 **DIALOG-FIELDS-1223 (psui)** (side open): hole17-metric-tab-types s7 (2.92 mm in live, 12 mm in ours), hm1216-dlg2-draft-pre--t1 s9 (Draft's angle 5 deg / 3 deg, perhaps a remembered value the take doesn't seed), ec499-delete-chip s11 (a check mark on / off), sel27-clear-in-dialog s10 and fields-helix-end-point-profiles-3 s5 (which field has the keyboard), sc17-insert-snap-hole-ok s6 ("field:Size is not shown"), un414-mass-kg s14 (our document menu stays open), rel-props-after-release s13 (a field "Part" in live, "Category" in ours).
+- [ ] P2 **FLANGE-EDIT-HISTORY-ERROR (core)** (side: ours probably): ev1214-session-flange-edit-history s126: one more edge at (-5, 8.66, 8) picked in the open dialog: live stays ok, ours shows an error.
+- [ ] P3 **UNITS-PRESSURE-SEED (live2)** (the test): doc-menu-units, doc-units-accel, doc-units-frequency and un414-inch-type-units s2: live's document has Pressure in psi, ours in pascal, as doc-units-angle-decimals above. Start the takes with it.
+- [ ] P2 **ASM-TAKES-1223 (lead to route)** (side open): asm41-parallel s24, asm42-pattern-mated-seed s40, drag16-asm-cylindrical s3 (live's instance stays put: probably the reference, as SAMPLE-ASM-REST-REFERENCE), np135-drag-then-add s1 (0.5918 / 0.5875), asm-insert-ok-pending s2 and rp517-chip-x s14 (another instance or its number).
+- Small or known: hm1219-hooksnap t1 s529 (Redo off in live), ev1214-timing-mouse-navigation s13 (camera 0.41 / 0.415), ev1212-fl-reorder-above-input-tooltip-dwell-stay s6 (its tooltip; matched on 12-14, fails in v0.4.110 too).
+
 ## psui 12-23 08:0x: a line drawn level or plumb is PERPENDICULAR in ours, HORIZONTAL or VERTICAL in live; owner skasm
 
 - [x] (fixed, skasm 12-23, a23d98566e: an edge over 54 px from the first Line start no longer wakes; hm1218-hovcomb-ps--t1 passes s185) P2 **SKETCH-PASSED-EDGE-WAKES-FAR (skasm)** (side: ours; spark replays 12-23 on main 1ce852ee2d): hm1218-hovcomb-ps--t1, -t2, -t3 s185: Sketch on the
@@ -81,7 +93,7 @@ The 7 drawing takes that had never been scored, on green def9307e4e: all match (
 
 ## qa 12-23 10:4x: the early check of 7ef31806ad for v0.4.111 (against v0.4.110, 253 documents, 4,288 features, macOS release CLIs in turns)
 
-- [ ] P0 **SHELL-GPF-SPEED-0111 (bool)** (side: ours; holds v0.4.111) tickets/cli-shell-gpf, Part Studio 1 › Shell 3: v0.4.110 1359 ms, 7ef31806ad 2278 ms,
+- [ ] P0 **SHELL-GPF-SPEED-0111 (bool)** (side: ours; qa 12-23 15:47: v0.4.111 goes without the faster Shell, there Shell 3 is at v0.4.110's time, 1328 -> 1326 ms; stays open for main) tickets/cli-shell-gpf, Part Studio 1 › Shell 3: v0.4.110 1359 ms, 7ef31806ad 2278 ms,
   both Ok (median of 5). Suspect: dea9633c57 (the hose shells), being timed against its parent. Nothing else is slower; 0 Ok -> Error.
 
 ## qa 12-23 07:5x: the sample's part 5 (rest-5, 183 of 199 takes on 5cb14ec2fd); its 16 misses replayed on green 19e5750983 (suites/restmiss5): 6 match now, 10 left
