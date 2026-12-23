@@ -58,6 +58,14 @@ alert, toast, progress, scrollbar, splitter, empty state, colour swatch, shortcu
 
 Each has its states (idle, hover, pressed, focused, selected, disabled, error, busy where it applies), takes its look only
 from tokens, keeps its Onshape behaviour, and is in the gallery and its picture test, light and dark.
+
+**No dead space between neighbours** (user, 12-23). Items directly side by side or one below the other with no divider between them
+(list and tree rows, menu items, tabs, toolbar and rail buttons, segmented choices, table rows, chips) leave no functional gap: the
+space between their hover shapes is only visual. Each item's hit area reaches to the middle of the gap, and the first and last reach
+the group's own edge; the hover, pressed and selected shape is drawn inset inside it. So a pointer moving along the group always has
+exactly one item under it, and hover, click, right click, drag, drop and tooltip all use that same area. The components do this
+themselves: a container never puts a plain `gap` or margin between such items. A divider or a real group break may be dead.
+
 A click target never gets smaller than it is today. Text fits in all of the app's languages.
 
 ## Icons
