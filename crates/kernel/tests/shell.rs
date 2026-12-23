@@ -2530,6 +2530,16 @@ fn a_cup_with_a_hose_too_bent_for_its_wall_shells() {
     }
 }
 
+/// At 3 mm and more live has no wall. The hose is too thin to be hollow but for a sliver at its joint, sealed off, which
+/// stays solid; ours takes the pocket out, 267 mm³ at 3 mm on a grid of points.
+#[test]
+fn a_cup_with_a_hose_too_thin_for_its_wall_has_its_pocket() {
+    let (v, _) = fold_case("fold-hose", 16, 3.0).unwrap();
+    assert!((6219.0 - v - 267.0).abs() < 4.0, "{v}");
+    let (v, _) = fold_case("fold-hose-fillet", 17, 3.5).unwrap();
+    assert!((v - 6029.97).abs() < 0.5, "{v}");
+}
+
 /// At 1.5 mm live has no wall. Ours leaves what the part's points at least that far from every kept face leave (within
 /// the 1 % their grid reads).
 #[test]
