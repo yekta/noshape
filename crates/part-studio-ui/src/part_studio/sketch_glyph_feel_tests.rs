@@ -1910,3 +1910,45 @@ fn a_point_beside_a_constraints_second_tile_is_picked(cx: &mut TestAppContext) {
         assert_eq!(picked, [point], "circle {circle}: {tiles}");
     }
 }
+
+/// Live2 12-23 (1 px scans): a level line's Horizontal tile takes a click 5 px past its edges, but its menu opens only in
+/// its middle 10 × 10 px; between the two the right-click's menu is that of what lies behind the tile, here the plane.
+#[gpui::test]
+fn a_tiles_menu_opens_in_its_middle_only(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view) = sketch_with(cx, "tile-right-click", Tool::Select);
+    let (o, dx, dy) = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().screen_map.unwrap());
+    let plane = |x: f64, y: f64| o + glam::DMat2::from_cols(dx, dy) * DVec2::new(x, y);
+    let level = cx
+        .update(|cx| view.update(cx, |v, cx| v.with_sketch(cx, |_, data| {
+            let sk = &mut data.sketch;
+            let line = sk.add_line(plane(420.0, 300.0), plane(620.0, 300.0));
+            sk.add_constraint(noshape_sketch::ConstraintKind::Horizontal { a: line, b: None }).unwrap()
+        })))
+        .expect("in a sketch");
+    cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().set_show_constraints(true)));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    draw(cx, window);
+    let pointer = Pointer::new(cx, window, &view);
+    let (bx, by) = cx.update(|cx| view.read(cx).ui.glyph_boxes.iter().find(|b| b.0 == level).map(|b| (f64::from(b.2).round(), f64::from(b.3).round()))).expect("the Horizontal's tile");
+    let mut wrong = Vec::new();
+    for (x, y, own) in [(10.0, 10.0, true), (5.0, 5.0, true), (14.0, 14.0, true), (3.0, 10.0, false), (16.0, 10.0, false), (-3.0, 10.0, false), (10.0, 2.0, false)] {
+        let at = DVec2::new(bx + x, by + y);
+        pointer.move_to(cx, &view, DVec2::new(700.0, 450.0));
+        pointer.move_to(cx, &view, at);
+        draw(cx, window);
+        if cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().hover_constraint) != Some(level) {
+            wrong.push(format!("({x}, {y}): the tile isn't lit"));
+        }
+        pointer.right_click(cx, &view, at);
+        let rows: Vec<String> = cx.update(|cx| view.read(cx).context_menu.as_ref().map(|(_, menu, _)| menu.read(cx).labels()).unwrap_or_default());
+        let (tile, behind) = (rows.iter().any(|r| r == "Delete sketch entity"), rows.iter().any(|r| r.starts_with("Hide ") && r.ends_with(" plane")));
+        if (tile, behind) != (own, !own) {
+            wrong.push(format!("({x}, {y}): {rows:?}"));
+        }
+        keys(cx, window, &["escape"]);
+        draw(cx, window);
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}

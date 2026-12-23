@@ -2107,6 +2107,27 @@ impl PartStudioView {
         }
     }
 
+    /// Whether a right press at window point `at` opens the menu of the glyph whose tile is at (`bx`, `by`): only the
+    /// tile's middle does (live2 12-23, 1 px scan: a 20 px tile lights and takes a click 5 px past its edges, its menu
+    /// opens from 5 px inside them; between the two the menu is that of what lies behind).
+    fn right_press_on_tile(&self, at: Point<Pixels>, bx: f32, by: f32, cx: &App) -> bool {
+        let o = self.viewport.read(cx).origin();
+        let inside = |v: Pixels, b: f32| (b + GLYPH_MARGIN..b + 20.0 - GLYPH_MARGIN).contains(&f32::from(v));
+        inside(at.x - o.x, bx) && inside(at.y - o.y, by)
+    }
+
+    /// The glyph `c`, lit under the pointer, gives the hover to what lies behind it.
+    fn light_behind_glyph(&mut self, c: noshape_sketch::ConstraintId, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(ed) = self.sketch.as_mut().filter(|ed| ed.hover_constraint == Some(c)) {
+            ed.hover_constraint = None;
+        }
+        let Some((gpu_id, _)) = self.ui.sketch_gpu_hover else { return };
+        let vp = self.viewport.clone();
+        self.ui.glyph_through = true;
+        self.sketch_hover(gpu_id, &vp, window, cx);
+        self.ui.glyph_through = false;
+    }
+
     fn sketch_hover(&mut self, gpu_id: Option<u32>, vp: &Entity<Viewport>, window: &mut Window, cx: &mut Context<Self>) -> bool {
         // A pick from another place ends the hold, its move not seen yet.
         if let Some(at) = self.ui.sketch_hover_held_at.filter(|at| at.distance(vp.read(cx).pointer_position()) <= 0.5) {
@@ -2131,14 +2152,16 @@ impl PartStudioView {
         // A glyph's clear margin (not its tile) gives way to the open sketch's entity under the pointer (live sk2-1121
         // dim-circle-rims: a 5 mm circle's rim 1 px below its glyph's tile lights the circle).
         let at = vp.read(cx).pointer_position();
-        let row = self.glyph_under(at).1;
-        let tile = self.ui.glyph_tile;
+        // (A right press the tiles let through: what lies behind them.)
+        let through = self.ui.glyph_through;
+        let row = !through && self.glyph_under(at).1;
+        let tile = self.ui.glyph_tile.filter(|_| !through);
         let own = self.picks_own_sketch_entity(*id);
         let lit = self.sketch.as_ref().and_then(|ed| ed.hover_constraint);
         let yields = lit.is_some_and(|c| self.glyph_yields_to(c, *id, cx));
         // A margin given way on the move to a pick that has gone stale is taken back by this pick.
         let on_label = self.ui_ref().is_some_and(|u| u.label_hover.is_some());
-        let regained = (tile.is_none() && !row && lit.is_none() && !on_label)
+        let regained = (tile.is_none() && !row && lit.is_none() && !on_label && !through)
             .then(|| self.glyph_margin_under(at, None))
             .flatten()
             .filter(|c| !self.glyph_yields_to(*c, *id, cx));
@@ -7475,6 +7498,10 @@ impl PartStudioView {
                         // Live (qa4 round 5 s5 driven dims (3), GLYPH-MENU): a
                         // constraint glyph's menu is the sketch menu, its
                         // delete reading "Delete sketch entity".
+                        if !this.right_press_on_tile(ev.position, bx, by, cx) {
+                            this.light_behind_glyph(cid, window, cx);
+                            return;
+                        }
                         cx.stop_propagation();
                         this.open_sketch_context_menu(ev.position, Some(cid), window, cx);
                     }))
