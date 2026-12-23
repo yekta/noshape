@@ -36,7 +36,7 @@ pub fn solid_colors(dark: bool) -> noshape_render::overlay::solid_cube::SolidCol
         label: pick(0x33353bf2, 0xf0f0f3f2),
         hover: pick(0xa9c4f7ff, 0x3f63b0ff),
         hover_strong: pick(0x5b8defff, 0x7ba4f7ff),
-        arrow: pick(0xc4c8cfff, 0x4b4d54ff),
+        arrow: pick(0xc4c8cfff, 0x82858fff),
         axes: [pick(0xd6404bff, 0xef6a73ff), pick(0x2c9a56ff, 0x58c281ff), pick(0x3b78e7ff, 0x78a6f8ff)],
     }
 }

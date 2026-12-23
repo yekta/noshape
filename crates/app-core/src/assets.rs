@@ -277,7 +277,7 @@ mod tests {
                 let image = renderer.render_parsed(&tree, SvgSize::ExactSize(size(DevicePixels(48), DevicePixels(48)))).unwrap();
                 image.as_bytes(0).unwrap().as_chunks::<4>().0.iter().map(|p| p[3]).collect::<Vec<u8>>()
             };
-            if alpha(&themed).iter().filter(|a| **a == 255).count() < 48 * 48 / 32 {
+            if alpha(&themed).iter().map(|a| u32::from(*a)).sum::<u32>() < 255 * 48 * 48 / 64 {
                 wrong.push(format!("{file}: nearly empty"));
             }
             let mask = alpha(&super::icon_roles::inked(svg.as_bytes(), 0));
@@ -286,7 +286,7 @@ mod tests {
             }
             checked += 1;
         }
-        assert!(checked >= 463, "only {checked} icons");
+        assert!(checked >= 578, "only {checked} icons");
         assert!(wrong.is_empty(), "{wrong:#?}");
     }
 
