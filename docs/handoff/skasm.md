@@ -1,10 +1,10 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-23 16:08 UTC. Read docs/DECISIONS.md
+Updated 2026-12-23 16:31 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 
-## Now (12-23 16:08 UTC; this part wins over what is below)
+## Now (12-23 16:31 UTC; this part wins over what is below)
 - **Rule from the user** (DECISIONS 7cb755fa3f), vibe stays free: a script that uses a core for more than a minute runs on vibe2, a Mac or
   spark, not here. At most ~40 lines printed per call; no whole takes or logs. One Mac per test run. End the turn at 180k.
 - **Part 1 is on main.** Order (lead): part 2, then the edge fix, then the solver change ALONE, last.
@@ -33,8 +33,16 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 - **Lead, 16:05: land the six causes as soon as the five takes match (as far as these causes go: hookP keeps s46/s111) and the crates' full tests pass; don't wait for the open
   one.** Part 2 first (it was in the queue's check at 16:03). Five takes: unit skasm-five, spark ~/tmp/skasm/five.txt.log, with app-feel of 16:02 (all fixes but the replayer one). For live2's
   next small sets (up to 15 min) use `SLOT_FIRST=1 ~/bin/slot` on spark until 12-24 05:00; the longer feel.txt (81 takes) waits in the ordinary queue (unit skasm-feel).
-- Tests: scene 643 + 10 pass with the fixes; sketch 260 of 261, the one failure was in the new test itself, fixed, runs again as skasm-fe5 (fe5.log); part-studio-ui's sketch tests run as
-  skasm-fe4 (fe4.log, ymini), clippy after them. Still to run before landing: the rest of part-studio-ui, and scene's and sketch's users in the land queue.
+- The branch is e481d29d40 (= parked/skasm-feel): the edge fix, near-tangent, box, concentric, pattern centre, value over an arc, replayer, plane through a region.
+- Tests: scene 643 + 10, sketch 69 + 261, part-studio-ui 1330 sketch tests + 76 others pass, clippy ran without an error. Left: `a_planes_line_through_a_region_is_picked_for_the_dimension` failed
+  twice because it looked from a slanted view (Front is no line there); it now looks normal to the sketch, not run yet: skasm-fe9 (ymini2, fe9.log) runs it with the hover tests and clippy.
+- **The five takes, 16:21-16:28** (spark, bis/app-feel): defbox-t1 130 of 140, only the first click after a box differs (not coded, live2 retakes it: hm1223-boxclick). hookP: s234 fixed; left are s27's tooltip
+  (timing), s46/s111 (TANGENT-OR-AXIS) and s240 (an arc and the line's end it starts from: live makes a 0 mm dimension, ours says "between a curve and one of its points"; P3, not coded).
+  tiltedX: the line starts as live's now; s97 is new: 9 px up the screen (25 mm on the sketch) from a line's end live turns to Tangent arc, ours stays Line (asked, CHAIN-ARC-TILTED; our switch in
+  `pointer_move`, `left_chain_end`, measures on the sketch, not on the screen). states-t1: the recording is older than its scenario (172 of 181 steps), can't be compared; asked again.
+  pg205 s30: tile places, as before, not one of the six.
+- **Still needed before landing:** the flange take (its s96, s178, s186, s205 are three of the fixes and the box) and arcsdrag: unit skasm-three (spark, SLOT_FIRST, three.txt.log); drag-fully-defined s82,
+  over-constrained s117 and near-tangent s18 are in feel.txt (ordinary queue). Then part 2 on main, rebase, `touch -c`, land. If a fix fails its take, take that one out and land the rest.
 
 ### 3. The solver change (worktree skasm-p2, agent/skasm-par2 = parked/skasm-parallel, on the edge fix): **CONFIRMED by live2**
 - hm1223-distpar (t1 = t2): two lines with only a distance between them, one's end dragged: the other turns with it. Now a test (`a_line_a_distance_from_another_turns_with_it`);
@@ -47,7 +55,7 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   ~/tmp/skasm/fp (fp.sh, `list`; `dl.py TAKE . 60` lists where each difference starts, `sd.py TAKE STEP..` what differs there).
 - flangeP: four causes, all fixed above (s205's lost Redo comes from the box rule). hookP: s234 fixed; **s46 and s111 open**: a line from an arc's end whose tangent is about 2 deg
   off horizontal takes TANGENT in live (6 px off it, 143 px long), HORIZONTAL in ours; s138, off vertical, takes VERTICAL in both. No rule fits yet: asked, TANGENT-OR-AXIS.
-  tiltedP: s91's click is 7 px from the Origin and from the corner alike; replayed with a clearer click as skasm-tiltedX (my own file, same live recording). states t1: in the five.
+  tiltedP: s91's click is 7 px from the Origin and from the corner alike; replayed with a clearer click as skasm-tiltedX (my own file, same live recording). 
 - par.txt's five: s117 and s82 are the box rule; polygon-dims s26 waits for live2's hm1223-polyscan; session-sketch-heavy s61 no cause found, left; time-drags s78 (live adds a
   second identical COINCIDENT at each drop on the same edge): ours keeps one, by the lead's ruling. pg205-ipoly-q-side2 s30: our TANGENT tiles stand elsewhere than live's (relay 15:15 (e)).
 - The comparison replay (ab.txt, no solver change) shows all six misses are there without it: none is caused by the solver change.
