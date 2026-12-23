@@ -3781,7 +3781,7 @@ impl SketchEditor {
         if let Some(k) = from {
             let c = self.clicks[0].pos;
             let elliptical = self.tool == Tool::EllipticalArc;
-            let prev = self.center_arc_last.filter(|_| elliptical).or(self.cursor).unwrap_or(self.clicks[k].pos);
+            let prev = if elliptical { self.center_arc_last } else { self.cursor }.unwrap_or(self.clicks[k].pos);
             if !elliptical || (p - c).length() >= self.world_per_px {
                 let delta = ((p - c).to_angle() - (prev - c).to_angle() + PI).rem_euclid(TAU) - PI;
                 // Straight over the centre an elliptical arc's goes counter-clockwise (live pg205-ellarc-other-way, 2 takes).
@@ -5781,7 +5781,10 @@ impl SketchEditor {
         let off = |q: DVec2| centre - self.plane_to_screen(q);
         let hidden = sk.hidden_poles();
         let points = sk.entities().filter(|e| !e.external && !hidden.contains(&e.id)).filter_map(|e| Some((e.id, off(sk.point(e.id)?))));
-        points.filter(|(e, d)| d.abs().max_element() <= FREE_OVER_FIXED_PX && !held(*e)).min_by(|a, b| a.1.length().total_cmp(&b.1.length())).map(|x| x.0)
+        // (A fit spline's handle tip from as far as its own square: live sketch-hover-over-d s73.)
+        let tips: Vec<EntityId> = sk.entities().filter(|e| sk.is_spline_arm(e.id)).filter_map(|e| Some(sk.endpoints(e.id)?.1)).collect();
+        let reach = |e: &EntityId| if tips.contains(e) { HANDLE_TIP_SQUARE_PX } else { FREE_OVER_FIXED_PX };
+        points.filter(|(e, d)| d.abs().max_element() <= reach(e) && !held(*e)).min_by(|a, b| a.1.length().total_cmp(&b.1.length())).map(|x| x.0)
     }
 
     /// [`Self::in_pixel_square`] for a fit spline handle's tip.
@@ -16304,6 +16307,28 @@ mod tests {
             let arc = d.sketch.entities().find(|e| e.kind() == EntityKind::EllipticalArc).unwrap().id;
             let start = d.sketch.endpoints(arc).and_then(|(a, _)| d.sketch.point(a)).unwrap();
             assert_eq!(start.y > 0.0, !round, "{x} {round}: starts at {start}");
+        }
+    }
+
+    /// ...whichever pixels the pointer stops on, its first move onto the centre too (the app's frames join quick moves).
+    #[test]
+    fn an_elliptical_arcs_first_move_onto_its_centre_keeps_its_way() {
+        let wpp = 8.1233e-3 / 29.0;
+        for (x, y) in [-0.49, 0.0, 0.2, 0.49].into_iter().flat_map(|x| [-0.49, 0.0, 0.3].map(|y| (x, y))) {
+            for steps in [1, 2, 6, 7] {
+                let (mut ed, mut d) = editor(Tool::EllipticalArc);
+                ed.world_per_px = wpp;
+                ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+                for p in [v(0.0, 0.0), v(72.0 * wpp, 0.0), v(0.0, 29.0 * wpp)] {
+                    ed.pointer_move(&mut d, p, false, false);
+                    click(&mut ed, &mut d, p);
+                }
+                for k in 1..=steps {
+                    let down = (29.0 - 58.0 * f64::from(k) / f64::from(steps)).round();
+                    ed.pointer_move(&mut d, v(x, y + down) * wpp, false, false);
+                }
+                assert!(ed.center_arc_sweep > 0.0, "{x} {y} in {steps}: {}", ed.center_arc_sweep.to_degrees());
+            }
         }
     }
 

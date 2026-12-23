@@ -6288,6 +6288,10 @@ impl PartStudioView {
 
     /// A selected text measures as the letter region pressed in, else its letters' area.
     pub(super) fn sketch_text_readout(&self, cx: &App) -> Option<Vec<(String, String)>> {
+        self.sketch_text_area(cx).map(|a| vec![("Area".to_string(), self.measure_fmt(Quantity::new(a, Dim { length: 2, angle: 0 }), cx))])
+    }
+
+    pub(super) fn sketch_text_area(&self, cx: &App) -> Option<f64> {
         let ed = self.sketch.as_ref()?;
         let data = self.sketch_data(cx)?;
         let picks = ed.readout_entities();
@@ -6308,12 +6312,12 @@ impl PartStudioView {
         // Picked by a press inside one of its regions: that region (live text23-delete s22: the O's counter, 46.430 mm²).
         let pressed = ed.pressed_region.as_ref().filter(|k| data.whole_texts(&ed.selection) == [t] && text_letter_glyph(k).is_some_and(|g| data.text_of_entity(g) == Some(t)));
         if let Some(r) = pressed.and_then(|k| shown.regions.iter().find(|r| r.key == *k)) {
-            return Some(vec![("Area".to_string(), self.measure_fmt(Quantity::new(r.area.abs(), Dim { length: 2, angle: 0 }), cx))]);
+            return Some(r.area.abs());
         }
         // The letters' regions only, not the box's frame round them.
         let of_text = |key: &[u32]| text_letter_glyph(key).is_some_and(|g| data.text_of_entity(g) == Some(t));
         let area: f64 = shown.regions.iter().filter(|r| !r.imprinted && of_text(&r.key)).map(|r| r.area.abs()).sum();
-        (area > 0.0).then(|| vec![("Area".to_string(), self.measure_fmt(Quantity::new(area, Dim { length: 2, angle: 0 }), cx))])
+        (area > 0.0).then_some(area)
     }
 
     fn mixed_text(&self, m: &noshape_model::regen::measure::Measurement, cx: &App) -> String {
