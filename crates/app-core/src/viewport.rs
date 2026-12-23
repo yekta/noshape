@@ -526,6 +526,10 @@ pub struct Viewport {
     hover_unconfirmed: bool,
     /// The scene's geometry changed since `hover` was picked: its id is said again even when the pick repeats it.
     hover_id_stale: bool,
+    /// The geometry changed and its frame isn't sent yet: the pick buffer's ids are the old scene's.
+    ids_behind: bool,
+    /// A hover came meanwhile: picked again with that frame.
+    hover_held: bool,
     /// Selected entities, shown in the cursor image (Onshape's
     /// selection-count cursor: 1-5, "5+" for more). Set by the owner.
     pub selection_count: usize,
@@ -923,6 +927,8 @@ impl Viewport {
             last_inside: DVec2::ZERO,
             hover_unconfirmed: false,
             hover_id_stale: false,
+            ids_behind: false,
+            hover_held: false,
             selection_count: 0,
             menu_open: false,
             tool_cursor: None,
@@ -1047,6 +1053,7 @@ impl Viewport {
         }
         if geometry_changed {
             self.hover_id_stale = true;
+            self.ids_behind = true;
             self.clear_frame_cache();
         }
         if geometry_changed || filter_changed {
@@ -1735,7 +1742,7 @@ impl Viewport {
     }
 
     /// The camera or the scene changed since the last frame sent: a pick now would show that frame's view.
-    fn frame_behind(&self) -> bool {
+    pub fn frame_behind(&self) -> bool {
         self.pick_dirty || self.last_submitted_view.is_some_and(|v| v.0 != self.camera)
     }
 
@@ -1750,6 +1757,9 @@ impl Viewport {
         for (p, purpose) in std::mem::take(&mut self.picks_after_frame) {
             let (x, y) = self.device_px(p);
             self.request_pick(PickRect::around(x, y, PICK_HALF), purpose);
+        }
+        if std::mem::take(&mut self.hover_held) {
+            self.request_hover();
         }
     }
 
@@ -1957,6 +1967,12 @@ impl Viewport {
     }
 
     fn set_hover(&mut self, id: Option<u32>, cx: &mut Context<Self>) {
+        // The old scene's id stands for something else in the new one (Fillet started on an edge lit the edge beside it
+        // while a slow renderer's frames were out).
+        if id.is_some() && self.ids_behind {
+            self.hover_held = true;
+            return;
+        }
         // (After the scene's geometry changed the same id may stand for something else: said again.)
         if self.hover != id || std::mem::take(&mut self.hover_id_stale) {
             self.hover = id;
@@ -2022,6 +2038,7 @@ impl Viewport {
         let rehover = layout | std::mem::take(&mut self.pick_hover_dirty);
         let pick = rehover | std::mem::take(&mut self.pick_drawn_dirty);
         self.last_submitted_view = Some(view);
+        self.ids_behind = false;
         if layout {
             self.pick_layout_epoch += 1;
         }

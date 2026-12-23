@@ -59,7 +59,7 @@ impl Pointer {
     pub(super) fn hover_back(&self, cx: &mut TestAppContext, view: &Entity<PartStudioView>) {
         let t = std::time::Instant::now();
         self.frame(cx, view);
-        while cx.update(|cx| self.vp.read(cx).pick_pending() || self.vp.read(cx).hover_pending() || !self.vp.read(cx).hover_settled() || self.vp.read(cx).hover_refresh_pending()) && waiting(t) {
+        while cx.update(|cx| self.vp.read(cx).pick_pending() || self.vp.read(cx).hover_pending() || !self.vp.read(cx).hover_settled() || self.vp.read(cx).hover_refresh_pending() || self.vp.read(cx).frame_behind()) && waiting(t) {
             self.frame(cx, view);
         }
         self.settle(cx, view);
@@ -69,7 +69,7 @@ impl Pointer {
     pub(super) fn settle(&self, cx: &mut TestAppContext, view: &Entity<PartStudioView>) {
         let t = std::time::Instant::now();
         self.frames(cx, view);
-        while cx.update(|cx| view.read(cx).ui.scene_task.is_some() || self.vp.read(cx).pick_pending() || self.vp.read(cx).hover_pending() || self.vp.read(cx).hover_refresh_pending()) && waiting(t) {
+        while cx.update(|cx| view.read(cx).ui.scene_task.is_some() || self.vp.read(cx).pick_pending() || self.vp.read(cx).hover_pending() || self.vp.read(cx).hover_refresh_pending() || self.vp.read(cx).frame_behind()) && waiting(t) {
             self.frames(cx, view);
         }
     }
@@ -3420,6 +3420,54 @@ fn a_selected_edge_keeps_its_selection_while_its_neighbours_preselect(cx: &mut T
     draw(cx, window);
     let cells = [([10., 0., 10.], Pre::Selected), ([20., 15., 10.], Pre::Face), ([40., 15., 10.], Pre::Edge(1)), ([40., 0., 10.], Pre::Edge(2))];
     hover_all(cx, &cells, true);
+}
+
+/// A renderer still busy with earlier frames when a tool changes the scene: a hover picked meanwhile reads the old
+/// scene's picks, which lit another edge than the one under the pointer. Nothing wrong lights, and the edge does once
+/// the frame is sent.
+#[gpui::test]
+fn a_hover_while_the_new_scenes_frame_waits_lights_no_other_edge(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "hover-behind", Some(starts["block"].clone()));
+    wait_until(cx, window, |cx| view.read(cx).display.bodies.iter().any(|b| b.kind == noshape_model::display::BodyKind::Solid) && !view.read(cx).ui_busy());
+    block_isometric(cx, window, &view);
+    let pointer = Pointer::new(cx, window, &view);
+    let p = cx.update(|cx| view.read(cx).viewport.read(cx).project(glam::DVec3::new(0.03, 0.0, 0.01)).unwrap());
+    pointer.click(cx, &view, p);
+    let sel = cx.update(|cx| view.read(cx).selection.clone());
+    assert!(matches!(sel.as_slice(), [Reference::Edge(_)]), "the top front edge selected, got {sel:?}");
+    pointer.move_to(cx, &view, DVec2::new(12.0, 12.0));
+    // The frame slots taken: the next scene's has to wait.
+    let t = std::time::Instant::now();
+    while cx.update(|cx| pointer.vp.read(cx).frame_pending()) && waiting(t) {
+        cx.update(|cx| view.read(cx).gpu.deliver_frames());
+        draw(cx, window);
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    cx.update(|cx| pointer.vp.update(cx, |v, cx| v.hold_frame_slots(true, cx)));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("fillet", w, cx))).unwrap();
+    draw(cx, window);
+    assert!(cx.update(|cx| pointer.vp.read(cx).frame_behind()), "the new scene's frame waits");
+    let win = pointer.window_point(cx, p);
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(win, None, Modifiers::default());
+    let t = std::time::Instant::now();
+    loop {
+        cx.update(|cx| view.read(cx).gpu.deliver_frames());
+        cx.executor().advance_clock(std::time::Duration::from_millis(20));
+        cx.run_until_parked();
+        let hover = cx.update(|cx| view.read(cx).hover.clone());
+        assert!(hover.is_none() || hover.as_ref() == Some(&sel[0]), "another edge lit: {hover:?}");
+        if cx.update(|cx| pointer.vp.read(cx).hover_settled()) || !waiting(t) {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    assert!(cx.update(|cx| pointer.vp.read(cx).frame_behind()), "the new scene's frame still waits");
+    cx.update(|cx| pointer.vp.update(cx, |v, cx| v.hold_frame_slots(false, cx)));
+    pointer.hover_back(cx, &view);
+    assert_eq!(cx.update(|cx| view.read(cx).hover.clone()).as_ref(), Some(&sel[0]), "the edge under the pointer lit");
 }
 
 /// live2 hm1217-sktface-sk, hm1218-facelit (t1 = t2 each): in a sketch on the block's top face, with no tool the front
