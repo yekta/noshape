@@ -92,8 +92,8 @@ fn generate() -> String {
     s += &read("licenses/OCCT_LGPL_EXCEPTION.txt");
     s += "\n\n";
     s += &read("licenses/OCCT-LICENSE_LGPL_21.txt");
-    s += &format!("\n\n{rule}\nFonts: Roboto (Apache License 2.0; Roboto SemiBold under the SIL Open Font License 1.1) and Inconsolata\n(SIL Open Font License 1.1)\n{rule}\n\n");
-    for f in ["fonts/LICENSE-Roboto.txt", "fonts/OFL-Roboto-SemiBold.txt", "fonts/OFL-Inconsolata.txt"] {
+    s += &format!("\n\n{rule}\nFonts: Roboto (Apache License 2.0; Roboto SemiBold under the SIL Open Font License 1.1), DM Sans and\nInconsolata (SIL Open Font License 1.1)\n{rule}\n\n");
+    for f in ["fonts/LICENSE-Roboto.txt", "fonts/OFL-Roboto-SemiBold.txt", "fonts/OFL-DMSans.txt", "fonts/OFL-Inconsolata.txt"] {
         s += &format!("--- {f} ---\n\n{}\n\n", read(&format!("../../app/assets/{f}")));
     }
     s += &format!("{rule}\nRust packages ({}): name version: licence\n{rule}\n\n", rows.len());
@@ -123,7 +123,7 @@ fn the_shipped_notices_are_current() {
     // (A Windows checkout may have turned its line ends into CRLF.)
     let shipped = std::fs::read_to_string(&path).unwrap_or_default().replace("\r\n", "\n");
     assert!(shipped == now, "crates/ops/assets/THIRD-PARTY-NOTICES.txt is out of date with Cargo.lock: run UPDATE_NOTICES=1 cargo test -p noshape-ops --test all notices::");
-    for needle in ["Open CASCADE exception", "GNU LESSER GENERAL PUBLIC LICENSE", "Roboto", "SIL OPEN FONT LICENSE", "gpui"] {
+    for needle in ["Open CASCADE exception", "GNU LESSER GENERAL PUBLIC LICENSE", "Roboto", "DM Sans", "SIL OPEN FONT LICENSE", "gpui"] {
         assert!(shipped.contains(needle), "the notices mention {needle}");
     }
 }
