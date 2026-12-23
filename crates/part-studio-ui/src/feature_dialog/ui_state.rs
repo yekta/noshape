@@ -40,7 +40,7 @@ impl FeatureDialog {
         }
         // The Sketch dialog's plane field reads focused only while active and shown so (`plane_shows_focus`).
         let sketch_idle = |k: &str| self.feature.type_id == "sketch" && k.strip_prefix("q:").is_some_and(|p| !self.plane_shows_focus || self.active_query.as_deref() != Some(p));
-        if let Some((key, _)) = self.tab_stops.iter().find(|(k, h)| h.is_focused(window) && !sketch_idle(k)) {
+        if let Some((key, _)) = self.tab_stops.iter().find(|(k, h)| h.is_focused(window) && !sketch_idle(k) && !k.starts_with("ro:")) {
             let label = match key.split_once(':') {
                 Some(("q" | "cb" | "add", path)) => self.spec_for_path(path).map(|s| crate::i18n::spec(s.label)),
                 // A tolerance (±) button reads its box's label, none beside an icon (live ch53-restore s8: "Distance").

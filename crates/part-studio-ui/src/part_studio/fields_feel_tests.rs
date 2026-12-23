@@ -839,6 +839,10 @@ fn a_press_on_a_computed_value_leaves_nothing_focused(cx: &mut TestAppContext) {
     vcx.simulate_click(at, Modifiers::default());
     draw(cx, window);
     assert_eq!(focus(cx).as_deref(), Some("none"), "nothing after a press on the computed value");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("tab");
+    draw(cx, window);
+    let on = cx.update_window(window, |_, w, cx| dialog.read(cx).focused_control(w, cx)).unwrap();
+    assert_eq!(on.as_deref(), Some("flip:roundUpTurns"), "Tab goes on from the value to the control after it");
 }
 
 /// Live gd457-extrude-drag s11: a box dragged in a new Extrude that picks nothing leaves its Faces field the keyboard;
