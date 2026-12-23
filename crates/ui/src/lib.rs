@@ -2,6 +2,7 @@
 //! their behaviour (focus, keys, delays, hit sizes) from the callers and the wrapped library. The gallery shows them all.
 
 mod button;
+mod dimension;
 mod field;
 mod form;
 mod icon;
@@ -14,6 +15,7 @@ mod toggle;
 mod tooltip;
 
 pub use button::{Button, Kind, State, button, icon_button, split_tool_button, tool_button, tool_caret, tool_group};
+pub use dimension::*;
 pub use field::{chip, dropdown_field, field, field_text, labelled, selection_field};
 pub use form::*;
 pub use icon::{Glyph, glyph};

@@ -169,6 +169,9 @@ rail-ink = "#1651b0"
 rail-button = 31
 strip-other = "bridge.strip-inactive"
 strip-line = "#aaaaaa"
+brand = 21
+name = 22
+name-weight = 700
 notice = 85
 list-toggle-line = "bridge.border-strong"
 list-toggle-hover = "bridge.panel-hover"
@@ -267,7 +270,22 @@ track = "#777777"
 track-off = "#d7d7d7"
 knob = "#ffffff"
 rim = "#888888"
+track-on = "#777777"
+track-height = 2
+knob-size = 11
+knob-shadow = [{ blur = 1.5, color = "black / 60%" }]
+knob-shadow-off = [{ blur = 1.5, color = "black / 10%" }]
 help = "#a0a0a0"
+
+[form.foot.button]
+width = 49
+height = 22
+radius = 3
+fill = "#ffffff"
+on = "#eaeaea"
+line = "#aaaaaa"
+text = "#333333"
+weight = 400
 
 [button]
 height = 34
@@ -292,6 +310,7 @@ line-margin = 0
 hover = "bridge.row-hover"
 radius = 0
 related-line = "#90cef1"
+edited-weight = 600
 
 [menu]
 row = 22
@@ -302,8 +321,69 @@ corner = 0
 [rollback]
 height = 7
 radius = 0
+grip-width = 0
+grip-height = 0
 hover = "#c8d9e2"
 focus = "#a0c7dd"
+
+[dimension]
+width = 209
+left = 104
+bare-width = 150
+bare-height = 26
+bare-left = 70
+grip = 13
+height = 34
+gap = 4
+radius = 0
+fill = "#ffffff"
+line = "#cccccc"
+shadow = [{ y = 4, blur = 6, spread = -1, color = "black / 10%" }, { y = 2, blur = 4, spread = -2, color = "black / 10%" }]
+focus = "#1651b0"
+rest = "#d7d7d7"
+drawing = "#1651b0"
+tool = 20
+tool-opacity = 0.5
+tool-hover = "bridge.panel-hover"
+action = 22
+action-radius = 4
+cancel-line = "#cccccc"
+
+[notice]
+radius = 5.25
+shadow = []
+prompt-radius = 4
+prompt-shadow = [{ y = 2, blur = 10, color = "black / 20%" }]
+
+[notice.info]
+fill = "bridge.info-fill"
+line = "bridge.info-outline"
+text = "bridge.info-text"
+close = "#467bb6"
+
+[notice.success]
+fill = "#ddf6cc"
+line = "#a2db7d"
+text = "#333333"
+close = "#028502"
+
+[notice.warning]
+fill = "bridge.warn-fill"
+line = "bridge.warn-outline"
+text = "bridge.text"
+close = "#987107"
+
+[notice.danger]
+fill = "bridge.error-fill"
+line = "bridge.error-outline"
+text = "bridge.text"
+close = "#bd3039"
+
+[notice.prompt]
+fill = "#def1fb"
+line = "#b2ddf6"
+text = "#094174"
+close = "#467bb6"
 
 [keys]
 style = "outlined"
@@ -384,6 +464,7 @@ mirror = "#f2ff80"
 [view3d.dimension]
 driving = "view3d.sketch.defined"
 driven = "#666666"
+callout = "#000000"
 
 [view3d.tool]
 fill = "#3a3d40"

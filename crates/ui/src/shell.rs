@@ -1,7 +1,7 @@
-use crate::{layers, line, paint, shadow, t};
+use crate::{Glyph, glyph, layers, line, paint, shadow, t};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{Div, InteractiveElement as _, ParentElement, Stateful, Styled, div, px};
-use noshape_theme::PanelStyle;
+use gpui_kit::{AnyElement, Div, FontWeight, InteractiveElement as _, ParentElement, Stateful, Styled, div, px};
+use noshape_theme::{NoticeTone, PanelStyle};
 use std::cell::Cell;
 
 /// Whether panels float over the 3D view, or are docked around it.
@@ -108,15 +108,22 @@ pub fn strip_cell(cell: Stateful<Div>, any: bool, on: bool) -> Stateful<Div> {
         .when(on, |d| d.border_r_0())
 }
 
+/// The width of the floating look's tab for the list.
+const TAB: f32 = 10.;
+
 /// The button at the graphics area's left edge that hides or shows the list.
-pub fn list_toggle(cell: Stateful<Div>) -> Stateful<Div> {
+pub fn list_toggle(cell: Stateful<Div>, shown: bool, icon: impl FnOnce() -> AnyElement) -> Stateful<Div> {
     let t = t();
     let hover = paint(t.shell.list_toggle_hover);
-    let cell = cell.w(px(33.)).h(px(34.)).flex().items_center().justify_center().bg(paint(t.surface.panel)).cursor_pointer().hover(move |d| d.bg(hover));
+    let cell = cell.w(px(33.)).h(px(34.)).flex().items_center().cursor_pointer();
     if floating() {
-        return cell.rounded_r(px(t.radius.control)).shadow(shadow(|s| &s.panel));
+        // As wide as the room between the list and a dialog.
+        let arrow = glyph(if shown { Glyph::ChevronLeft } else { Glyph::ChevronRight }, TAB, paint(t.icon.secondary));
+        let tab = line(0.).w(px(TAB)).h_full().justify_center().rounded_r(px(t.radius.small)).bg(paint(t.surface.panel)).shadow(shadow(|s| &s.panel));
+        return cell.group("list-toggle").child(tab.group_hover("list-toggle", move |d| d.bg(hover)).child(arrow));
     }
     let border = px(t.size.border);
+    let cell = cell.justify_center().bg(paint(t.surface.panel)).hover(move |d| d.bg(hover)).child(icon());
     cell.ml(-border).border(border).border_color(paint(t.shell.list_toggle_line))
 }
 
@@ -157,4 +164,40 @@ pub fn document_tab<E: Styled + ParentElement>(tab: E, on: bool) -> E {
     }
     let tab = tab.h(px(if on { look.height + t.size.border } else { look.height })).rounded_b(px(look.radius));
     if on { tab.child(div().absolute().left_0().right_0().bottom_0().h(px(t.size.focus_ring)).bg(paint(look.on_line))) } else { tab }
+}
+
+/// The app's name in the bar at the top.
+pub fn brand() -> Div {
+    div().text_size(px(t().shell.brand))
+}
+
+/// The document's name beside it.
+pub fn document_name<E: Styled>(name: E) -> E {
+    name.text_size(px(t().shell.name)).font_weight(FontWeight(t().shell.name_weight))
+}
+
+/// The workspace or version shown, after the document's name.
+pub fn workspace_name<E: Styled>(name: E) -> E {
+    let t = t();
+    let name = name.flex_none().text_color(paint(t.text.faint));
+    if !floating() {
+        return name.mt(px(6.)).text_size(px(16.));
+    }
+    name.px(px(t.space.sm)).py(px(t.space.xxs)).rounded(px(t.radius.small)).bg(paint(t.state.hover)).text_size(px(t.font.size.label)).font_weight(FontWeight(t.font.weight.medium))
+}
+
+/// The colours, corners and shadow of a message.
+pub fn notice<E: Styled>(card: E, tone: &NoticeTone) -> E {
+    let look = &t().notice;
+    toned(card, tone).rounded(px(look.radius)).shadow(layers(&look.shadow))
+}
+
+/// What a running tool waits for, e.g. a mirror line.
+pub fn notice_prompt<E: Styled>(card: E) -> E {
+    let look = &t().notice;
+    toned(card, &look.prompt).rounded(px(look.prompt_radius)).shadow(layers(&look.prompt_shadow))
+}
+
+fn toned<E: Styled>(card: E, tone: &NoticeTone) -> E {
+    card.bg(paint(tone.fill)).border(px(t().size.border)).border_color(paint(tone.line)).text_color(paint(tone.text))
 }

@@ -1073,7 +1073,7 @@ impl Workspace {
                             .on_click(|_, _, cx| crate::files::show_start_window(cx))
                             .child(crate::assets::icon("noshape-logo", 24., cx))
                             // The wordmark: #4a4a4a, white in dark mode (live dk-921).
-                            .child(div().text_size(px(21.)).font_weight(FontWeight::NORMAL).text_color(crate::theme::themed(0x4a4a4a, 0xffffff)).child("Noshape")),
+                            .child(noshape_ui::brand().font_weight(FontWeight::NORMAL).text_color(crate::theme::themed(0x4a4a4a, 0xffffff)).child("Noshape")),
                     )
                     .child(self.render_doc_menu(cx))
                     .child(match self.renaming_doc.as_ref() {
@@ -1098,7 +1098,7 @@ impl Workspace {
                                     cx.notify();
                                 }
                             }))
-                            .child(gpui_kit::component::input::Input::new(st).h(px(30.)).text_size(px(22.)).font_weight(FontWeight::BOLD).px(px(3.)).text_color(pal.text))
+                            .child(gpui_kit::component::input::Input::new(st).h(px(30.)).map(noshape_ui::document_name).px(px(3.)).text_color(pal.text))
                             .map(|d| noshape_app_core::ui_script::mark(d, || "navbar:name".into()))
                             .into_any_element(),
                         None => div()
@@ -1106,8 +1106,7 @@ impl Workspace {
                             .flex_none()
                             .pr(px(4.))
                             .py(px(2.))
-                            .text_size(px(22.))
-                            .font_weight(FontWeight::BOLD)
+                            .map(noshape_ui::document_name)
                             .text_color(pal.text)
                             .truncate()
                             .cursor_text()
@@ -1135,7 +1134,7 @@ impl Workspace {
                         // Version and workspace names are the user's; a history entry keeps the workspace's. Its
                         // tooltip is the name; a click does nothing (live ws-1118 h1 / h2).
                         let shown = viewing_version.clone().or(change_version.clone()).unwrap_or(branch_name);
-                        div().id("navbar-workspace").flex_none().mt(px(6.)).text_size(px(16.)).text_color(pal.text_faint).cursor_text().map(|d| noshape_app_core::ui_script::mark(d, || "navbar:workspace".into())).tooltip(crate::ui::user_tooltip(shown.clone())).child(crate::ui::user_text(shown))
+                        div().id("navbar-workspace").map(noshape_ui::workspace_name).cursor_text().map(|d| noshape_app_core::ui_script::mark(d, || "navbar:workspace".into())).tooltip(crate::ui::user_tooltip(shown.clone())).child(crate::ui::user_text(shown))
                     })
                     .child(div().flex_1())
                     .children(self.render_notices_button(cx))

@@ -3294,8 +3294,7 @@ impl AssemblyView {
         div()
             .id("asm-list-toggle")
             .occlude()
-            .map(noshape_ui::list_toggle)
-            .child(crate::assets::icon("treelist", 20., cx))
+            .map(|d| noshape_ui::list_toggle(d, !collapsed, || crate::assets::icon("treelist", 20., cx).into_any_element()))
             .tooltip(crate::ui::tooltip(if collapsed { "Show the Instances list" } else { "Collapse the Instances list" }))
             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                 this.ui.list_collapsed = !this.ui.list_collapsed;

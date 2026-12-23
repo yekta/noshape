@@ -6778,9 +6778,9 @@ impl PartStudioView {
                             }
                         }))
                         .absolute()
-                        .left(px(if compact { x - 70.0 } else { x - 104.0 }) + self.ui.dim_box_offset.x)
+                        .left(px(x) - noshape_ui::dimension_offset(compact) + self.ui.dim_box_offset.x)
                         .top(px(if compact { y - 13.0 } else { y - 30.0 }) + self.ui.dim_box_offset.y)
-                        .w(px(if compact { 150. } else { 209. }))
+                        .map(|d| noshape_ui::dimension_box(d, compact))
                         .occlude()
                         // (The input's own Esc would put the committed text back first.)
                         .capture_action(cx.listener({
@@ -6846,18 +6846,8 @@ impl PartStudioView {
                             // `.dimension-dialog-drag { cursor: move }`: dragging it moves the box.
                             div()
                                 .id("dim-box-drag")
-                                .h(px(13.))
-                                .flex()
-                                .items_center()
-                                .justify_center()
-                                .bg(rgb(0xffffff))
-                                .border_1()
-                                // Dark keeps the light outline (live dk-932: #ccc on #333).
-                                .border_color(gpui_kit::rgb_static(0xcccccc))
-                                .text_size(px(9.33))
-                                .text_color(pal.text)
+                                .map(noshape_ui::dimension_grip)
                                 .cursor(CursorStyle::Move)
-                                .child("◻◻◻")
                                 .on_drag(DimBoxMove(Default::default()), |d, offset, _, cx| {
                                     *d.0.lock() = offset;
                                     cx.new(|_| DimBoxGhost)
@@ -6870,24 +6860,18 @@ impl PartStudioView {
                                 })),
                         ))
                         .child(
-                            h_flex()
-                                .h(px(if compact { 26. } else { 34. }))
-                                .when(!compact, |r| r.pb(px(5.)).bg(rgb(0xffffff)).border_1().border_t_0().border_color(gpui_kit::rgb_static(0xcccccc)).shadow_md())
+                            noshape_ui::dimension_row(compact, || div().w(px(20.)).flex().justify_center().child(crate::ui::glyph("ui-chevron-right", 12., rgb(0xd7d7d7))))
                                 // A press in the wrapper beside the field only leaves the box (live sk28-fillet-four-corners s21).
                                 .when(compact, |r| r.child(div().w(px(20.)).h_full().on_mouse_down(MouseButton::Left, cx.listener(|this, _, window, cx| {
                                     cx.stop_propagation();
                                     this.leave_dim_box(window, cx);
                                 }))))
-                                .when(!compact, |r| r.child(div().w(px(20.)).flex().justify_center().child(crate::ui::glyph("ui-chevron-right", 12., rgb(0xd7d7d7)))))
                                 .child(div().relative().child(gpui_kit::base::input::input_frame(crate::quantity_field::invalid_field(
                                     div()
                                         .id("sk-dim-field")
                                         .debug_selector(|| "sk-dim-field".into())
-                                        .w(px(100.))
-                                        .h(px(24.))
-                                        .border_b_1()
                                         // Live sketch-edit-feel-1122: #1651B0 while focused, grey once the focus left.
-                                        .border_color(if box_focused { gpui_kit::rgb_static(0x1651b0) } else { gpui_kit::rgb_static(0xd7d7d7) })
+                                        .map(|d| noshape_ui::dimension_field(d, box_focused, compact))
                                         // A press on the unfocused box takes it back, all selected.
                                         .capture_any_mouse_down(cx.listener({
                                             let st = st.clone();
@@ -6910,17 +6894,11 @@ impl PartStudioView {
                                 .when(!compact, |r| r.child(
                                     div()
                                         .id("sk-dim-tol")
-                                        .ml(px(5.))
-                                        .size(px(20.))
-                                        .flex()
-                                        .items_center()
-                                        .justify_center()
-                                        .rounded(px(3.))
                                         // Live dom/dimension-input-box.txt: `parameter-state-toggle`,
                                         // the tolerance-precision icon (our redrawn `tolerance`) at opacity 0.5.
-                                        .opacity(0.5)
+                                        .map(|d| noshape_ui::dimension_tool(d, allowed))
                                         .when(allowed, |d| {
-                                            d.cursor_pointer().hover(|d| d.bg(pal.panel_hover)).tooltip(crate::ui::tooltip("Tolerance and precision")).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                                            d.tooltip(crate::ui::tooltip("Tolerance and precision")).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                                 if let Some(ui) = this.ui_mut() {
                                                     ui.tol_open = if ui.tol_open == Some(cid) { None } else { Some(cid) };
                                                     ui.opts.remove("tol.upper");
@@ -6935,16 +6913,8 @@ impl PartStudioView {
                                 .child(
                                     div()
                                         .id("sk-dim-ok")
-                                        .size(px(22.))
-                                        .flex()
-                                        .items_center()
-                                        .justify_center()
-                                        .rounded(px(4.))
                                         // Live: pale green (disabled) while the field is invalid.
-                                        .bg(pal.accept).when(dim_invalid, crate::ui::disabled_accept)
-                                        .cursor_pointer()
-                                        .when(!dim_invalid, |d| d.hover(|d| d.bg(rgb(0x74ce3a))))
-                                        .child(Icon::new(gpui_kit::component::IconName::Check).with_size(px(16.)).text_color(gpui_kit::rgb_static(0xffffff)))
+                                        .map(|d| noshape_ui::dimension_accept(d, dim_invalid, Icon::new(gpui_kit::component::IconName::Check).with_size(px(16.)).text_color(gpui_kit::rgb_static(0xffffff))))
                                         .on_click(cx.listener({
                                             let st = st.clone();
                                             move |this, _: &ClickEvent, window, cx| {
@@ -6956,20 +6926,8 @@ impl PartStudioView {
                                 .child(
                                     div()
                                         .id("sk-dim-cancel")
-                                        .ml(px(4.))
-                                        .mr(px(6.))
-                                        .size(px(22.))
-                                        .flex()
-                                        .items_center()
-                                        .justify_center()
-                                        .rounded(px(4.))
-                                        .bg(rgb(0xffffff))
-                                        .border_1()
-                                        .border_color(rgb(0xcccccc))
-                                        .cursor_pointer()
-                                        .hover(|d| d.bg(pal.panel_hover))
                                         // Its ✕ stays #bd3039 in dark (live dk-932), where a dialog's turns #ff6b6b.
-                                        .child(crate::assets::icon("dim-cancel", 22., cx))
+                                        .map(|d| noshape_ui::dimension_cancel(d, crate::assets::icon("dim-cancel", 22., cx)))
                                         .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                                             this.sketch_cancel(cx);
                                             window.focus(&this.focus, cx);
@@ -7728,12 +7686,7 @@ impl PartStudioView {
                         .absolute()
                         .left(px(x - 51.0))
                         .top(px(y - 13.0))
-                        .w(px(102.))
-                        .h(px(28.))
-                        .bg(rgb(0xffffff))
-                        .border_1()
-                        .border_color(rgb(0x1651b0))
-                        .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(1.)), blur_radius: px(3.), spread_radius: px(0.), inset: false }])
+                        .map(|d| noshape_ui::drawing_field(d, |d| d.shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(1.)), blur_radius: px(3.), spread_radius: px(0.), inset: false }])))
                         .child(field)
                 };
                 let frame = frame

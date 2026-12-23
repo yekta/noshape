@@ -14,7 +14,7 @@ pub const PAGES: [Page; 4] = [
     Page { name: "Buttons", height: 880., draw: buttons },
     Page { name: "Fields", height: 900., draw: fields },
     Page { name: "Lists", height: 760., draw: lists },
-    Page { name: "Panels", height: 720., draw: panels },
+    Page { name: "Panels", height: 860., draw: panels },
 ];
 
 const STATES: [(&str, State); 5] = [("Idle", State::Idle), ("Hover", State::Hover), ("Pressed", State::Pressed), ("On", State::On), ("Disabled", State::Disabled)];
@@ -161,5 +161,25 @@ fn panels() -> Vec<Div> {
         toggle(named("draft"), "Draft", false, false, State::Idle).into_any_element(),
         toggle(named("merge"), "Merge with all", true, true, State::Idle).into_any_element(),
     ]);
-    vec![bar, div().h_flex().items_start().gap(px(t().space.md)).child(panel().p(px(t().space.sm)).flex_1().child(feature_list())).child(extrude.flex_1())]
+    let left = div().flex().flex_col().gap(px(t().space.md)).flex_1().child(panel().p(px(t().space.sm)).child(feature_list())).child(dimension()).children(messages());
+    vec![bar, div().h_flex().items_start().gap(px(t().space.md)).child(left).child(extrude.flex_1())]
+}
+
+fn dimension() -> Div {
+    let named = |name: &str| SharedString::from(format!("{}-dimension-{name}", t().name));
+    let side = |name: &str| div().id(named(name));
+    let sign = || div().size(px(t().size.icon_small));
+    let row = dimension_row(false, div)
+        .child(dimension_field(side("field"), true, false).justify_end().px(px(t().space.sm)).child("36 mm"))
+        .child(dimension_tool(side("tolerance"), true).child(sample_icon(ink())))
+        .child(div().flex_1())
+        .child(dimension_accept(side("ok"), false, sign()))
+        .child(dimension_cancel(side("cancel"), sign()));
+    dimension_box(div(), false).child(dimension_grip(side("grip"))).child(row)
+}
+
+fn messages() -> [Div; 2] {
+    let look = &t().notice;
+    let card = |tone, icon, text: &'static str| notice(div().h_flex().gap(px(t().space.sm)).px(px(t().space.md)).py(px(t().space.xs)), tone).child(sample_icon(paint(icon))).child(text);
+    [card(&look.info, t().icon.accent, "Extrude 2 was updated."), card(&look.danger, t().icon.danger, "Select at least one face or sketch region.")]
 }

@@ -23,19 +23,19 @@ pub fn form_place() -> Point<Pixels> {
     point(px(look.left), px(look.top))
 }
 
-/// The name in front of a dropdown of one of a table's levels, e.g. a hole's type and size.
-pub fn level_label() -> Div {
+/// A dropdown of one of a table's levels, e.g. a hole's type and size, with its name.
+pub fn level_field(name: impl IntoElement, control: impl IntoElement) -> Div {
     let t = t();
-    let label = div().w(px(88.)).flex_none().pr(px(6.));
     if labels_above() {
-        return label.pl(px(t.space.xxs)).text_size(px(t.font.size.label)).text_color(paint(t.text.secondary));
+        return form_field(Some(name.into_any_element()), None, control, Vec::new());
     }
-    label.flex().justify_end().text_size(px(12.)).text_color(paint(t.form.level))
+    let label = div().w(px(88.)).flex_none().pr(px(6.)).flex().justify_end().text_size(px(12.)).text_color(paint(t.form.level)).truncate().child(name);
+    line(0.).w_full().pr(px(t.space.xs)).child(label).child(control)
 }
 
-/// The room after such a dropdown.
-pub fn level_end() -> f32 {
-    if labels_above() { 0. } else { t().space.xs }
+/// Between two of them.
+pub fn level_gap() -> f32 {
+    if labels_above() { t().form.gap } else { 0. }
 }
 
 /// The height of a dialog with this much under its header.
@@ -418,4 +418,52 @@ pub fn side_button(button: Stateful<Div>, on: bool, underlined: bool) -> Statefu
 pub fn form_foot() -> Div {
     let look = &t().form.foot;
     line(t().space.sm).flex_none().h(px(look.height)).pl(px(look.left)).pr(px(look.right))
+}
+
+/// The small button beside a dialog's slider; `on` while it holds.
+pub fn foot_button(button: Stateful<Div>, on: bool) -> Stateful<Div> {
+    let look = &t().form.foot.button;
+    let lit = paint(look.on);
+    button
+        .flex_none()
+        .w(px(look.width))
+        .h(px(look.height))
+        .rounded(px(look.radius))
+        .border(px(t().size.border))
+        .border_color(paint(look.line))
+        .bg(if on { lit } else { paint(look.fill) })
+        .hover(move |s| s.bg(lit))
+        .flex()
+        .items_center()
+        .justify_center()
+        .text_size(px(t().font.size.label))
+        .font_weight(FontWeight(look.weight))
+        .text_color(paint(look.text))
+}
+
+/// A slider's track and knob, `at` (0 to 1) of the way along `width`; `still` while it can't be moved.
+pub fn slider(at: f32, width: f32, still: bool) -> [Div; 3] {
+    let look = &t().form.foot;
+    let room = slider_height();
+    let track = || div().absolute().top(px((room - look.track_height) / 2.)).left_0().h(px(look.track_height)).rounded(px(look.track_height / 2.));
+    let knob = div()
+        .absolute()
+        .top(px((room - look.knob_size) / 2.))
+        .left(px(at * width - look.knob_size / 2.))
+        .size(px(look.knob_size))
+        .rounded_full()
+        .bg(paint(look.knob))
+        .border(px(t().size.border))
+        .border_color(paint(if still { look.track_off } else { look.rim }))
+        .shadow(layers(if still { &look.knob_shadow_off } else { &look.knob_shadow }));
+    [
+        track().w(px(width)).bg(paint(if still { look.track_off } else { look.track })),
+        track().w(px(at * width)).bg(paint(if still { look.track_off } else { look.track_on })),
+        knob,
+    ]
+}
+
+/// The height a [`slider`] takes.
+pub fn slider_height() -> f32 {
+    t().form.foot.knob_size + 2.
 }

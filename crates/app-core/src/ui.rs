@@ -1130,6 +1130,11 @@ pub fn row_ink(selected: bool) -> gpui_kit::Rgba {
     crate::theme::rgba(if selected { text.selected } else { text.primary })
 }
 
+/// The weight of the row whose dialog is open.
+pub fn edited_weight() -> gpui_kit::FontWeight {
+    gpui_kit::FontWeight(noshape_ui::t().row.edited_weight)
+}
+
 /// A tree row with the standard hover / selected fills (§3.4).
 pub fn tree_row(id: impl Into<ElementId>, selected: bool) -> Stateful<Div> {
     let pal = p();
