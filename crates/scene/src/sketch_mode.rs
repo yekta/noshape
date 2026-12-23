@@ -8096,13 +8096,20 @@ impl SketchEditor {
         let curves = || sk.entities().filter(|e| e.kind() != EntityKind::Point && !users.contains(&e.id) && !e.handle_of.is_some_and(|c| users.contains(&c)) && !e.point_refs().contains(&id) && !self.drag_held.contains(&e.id) && !e.point_refs().iter().any(|p| plumb(*p)));
         // Live (audit 1969): by a line's midpoint the drop takes it (MIDPOINT); an arc's too (live2 hms1215-none-g-point
         // s65: dropped 0.2 mm from it, MIDPOINT, not COINCIDENT on the arc).
+        let middle = |c: &Curve2| match *c {
+            Curve2::Line { a, b } => Some((a + b) * 0.5),
+            Curve2::Arc { start_angle, end_angle, .. } => Some(c.point(0.5 * (start_angle + end_angle))),
+            _ => None,
+        };
         let mid = curves()
             .filter_map(|e| {
-                let q = match sk.curve(e.id)? {
-                    Curve2::Line { a, b } => (a + b) * 0.5,
-                    c @ Curve2::Arc { start_angle, end_angle, .. } => c.point(0.5 * (start_angle + end_angle)),
-                    _ => return None,
-                };
+                let q = middle(&sk.curve(e.id)?)?;
+                // (Nor the middle of a curve the drag moves: live cd463-fillet-arc-end-probe s53, a filleted corner
+                // dragged beside its own arc's middle.)
+                let was = self.drag_origin.as_ref().and_then(|o| middle(&o.curve(e.id)?));
+                if was.is_some_and(|o| seen(q - o) > self.world_per_px * 0.05) {
+                    return None;
+                }
                 Some((e.id, q, in_point(q - pos, r_mid)?))
             })
             .min_by(|a, b| a.2.total_cmp(&b.2));
@@ -23377,6 +23384,37 @@ mod tests {
         let top = d.sketch.entities().filter_map(|e| d.sketch.point(e.id)).map(|p| p.y).fold(f64::MIN, f64::max);
         let right = d.sketch.entities().filter_map(|e| d.sketch.point(e.id)).map(|p| p.x).fold(f64::MIN, f64::max);
         assert!((top - 0.02006).abs() < 1e-5 && (right - 0.036).abs() < 2e-4, "top {top}, right {right}");
+    }
+
+    /// Live cd463-fillet-arc-end-probe s53: a filleted corner dragged out by itself: its arc comes along, so the corner takes
+    /// no MIDPOINT on it when it is let go beside the arc's middle.
+    #[test]
+    fn a_filleted_corner_dragged_takes_no_midpoint_on_its_own_arc() {
+        let (mut ed, mut d) = editor(Tool::CornerRect);
+        ed.apply_unit_defaults(noshape_units::LengthUnit::Millimeter);
+        click(&mut ed, &mut d, v(0.0, 0.0));
+        click(&mut ed, &mut d, v(0.03009, 0.02006));
+        let pin = d.sketch.pick(v(0.0, 0.0), PX).expect("the bottom-left corner");
+        d.sketch.add_constraint(ConstraintKind::Fix { entity: pin }).unwrap();
+        ed.set_tool(Tool::Fillet);
+        click(&mut ed, &mut d, v(0.03009, 0.02006));
+        assert!(ed.commit_corner(&mut d).changed);
+        ed.cancel();
+        ed.cancel();
+        ed.set_tool(Tool::Select);
+        let arc = d.sketch.entities().find(|e| e.kind() == EntityKind::Arc).expect("the fillet").id;
+        let middle = |d: &SketchData| match d.sketch.curve(arc) {
+            Some(c @ Curve2::Arc { start_angle, end_angle, .. }) => c.point(0.5 * (start_angle + end_angle)),
+            _ => panic!("no arc"),
+        };
+        let before = middle(&d);
+        let kinds = d.sketch.constraints().count();
+        let to = v(0.0321, 0.02207);
+        ed.world_per_px = 2.5e-4; // the take's zoom: the arc's middle is 6 px from the pointer
+        drag(&mut ed, &mut d, v(0.03009, 0.02006), to);
+        assert!(middle(&d).distance(before) > 1e-3, "the arc comes along");
+        assert_eq!(d.sketch.constraints().count(), kinds, "nothing added");
+        assert!(d.sketch.entities().filter_map(|e| d.sketch.point(e.id)).any(|p| p.distance(to) < 2e-4), "the corner is at the pointer");
     }
 
     /// Live sketch-tools-1123 chamfer.md: the first box opens 15 mm off distance A's edge and 7.5 mm past its middle
