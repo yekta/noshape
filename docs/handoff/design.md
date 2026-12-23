@@ -1,4 +1,4 @@
-# design: current state (2026-12-23 19:38 UTC)
+# design: current state (2026-12-23 19:56 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md; the lead's reviews:
 /root/lead-scratch/design/review-design-1.md and -2.md. Print at most ~40 lines per call; end the turn at 180k tokens, unasked.
