@@ -11,8 +11,8 @@ pub struct Page {
 }
 
 pub const PAGES: [Page; 4] = [
-    Page { name: "Buttons", height: 700., draw: buttons },
-    Page { name: "Fields", height: 800., draw: fields },
+    Page { name: "Buttons", height: 880., draw: buttons },
+    Page { name: "Fields", height: 900., draw: fields },
     Page { name: "Lists", height: 760., draw: lists },
     Page { name: "Panels", height: 720., draw: panels },
 ];
@@ -111,7 +111,7 @@ fn feature_list() -> Div {
         feature("Extrude 1", 0, State::Idle),
         feature("Fillet 1, hovered", 0, State::Hover),
         feature("Extrude 2, edited", 0, State::On),
-        divider().into_any_element(),
+        divider().my(px(t().space.xs)).into_any_element(),
         section_header(id("parts", State::Idle), "Parts", Some(1), Some(false), vec![]).into_any_element(),
     ])
 }

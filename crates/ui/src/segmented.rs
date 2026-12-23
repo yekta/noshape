@@ -9,7 +9,7 @@ pub fn segmented(id: impl Into<SharedString>, options: impl IntoIterator<Item = 
     let id: SharedString = id.into();
     let on_take = Rc::new(on_take);
     let gap = t.space.xxs;
-    line(gap).w_full().h(px(t.size.control)).p(px(gap)).rounded(px(t.radius.control)).bg(paint(t.surface.control)).children(options.into_iter().enumerate().map(move |(i, name)| {
+    line(gap).w_full().h(px(t.size.control)).min_h(px(t.size.control)).p(px(gap)).rounded(px(t.radius.control)).bg(paint(t.surface.app)).children(options.into_iter().enumerate().map(move |(i, name)| {
         let on_take = on_take.clone();
         let hover = paint(t.state.hover);
         div()
