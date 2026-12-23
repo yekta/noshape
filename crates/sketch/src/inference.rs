@@ -783,6 +783,27 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                     push(&mut out, InferenceKind::AlignHorizontal, DVec2::new(a.x, hpos.y), Some(hp), Some(hpos), vec![c, AutoConstraint::HorizontalWith(hp)], 1);
                 }
             }
+            // The tangent of a circle the line passes close by (live2 fb48cd75 ev1213-sketch-near-tangent-line-without-hover:
+            // a 45 deg line 0.3 mm, 1 px, outside tangency, no hover: TANGENT, its end moved): the touch point between the
+            // start and the pointer, the line clear of the circle by NEAR_TANGENT_PX at most. (Crossing it, the end near
+            // the rim takes the tangent point only within its own reach, above.)
+            let len = d.length();
+            let passes_by = |center: DVec2, radius: f64| {
+                let to_c = center - a;
+                let (dist, along) = (to_c.length(), to_c.dot(d / len));
+                let side = to_c - d / len * along;
+                if len < 1e-12 || dist <= radius * (1.0 + 1e-9) || along <= 0.0 || along >= len || side.length() < radius {
+                    return None;
+                }
+                let gap = side * (1.0 - radius / side.length());
+                if seen(gap) > NEAR_TANGENT_PX * r / SNAP_RADIUS_PX {
+                    return None;
+                }
+                // (The tangent on the line's side of the centre: the nearer of the two in angle.)
+                let (base, off) = (to_c.y.atan2(to_c.x), (radius / dist).asin());
+                let u = [base - off, base + off].map(|t| DVec2::new(t.cos(), t.sin())).into_iter().fold(DVec2::ZERO, |best, u| if u.dot(d) > best.dot(d) { u } else { best });
+                (u.dot(d) > 0.0).then_some(u)
+            };
             // A woken line (snapped onto in this tool session; not one joined at the anchor): parallel and
             // perpendicular through the start (live/feel/sketch-snaps.json "wakeSummary": a sketch line → PARALLEL +
             // PERPENDICULAR through the start; not offered until it is woken).
@@ -809,12 +830,13 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                     let dist = to_c.length();
                     // The one with the circle on the line's right, whatever the pointer (live2 LINE-TANGENT-WHICH-SIDE: from
                     // (5,5) at clicks 7°-45° the 43° tangent, mirrored the -11° one). (Ending at the touching point is the
-                    // snap above, on either side.)
+                    // snap above, on either side.) A line already past the circle and close by it keeps its own side (live
+                    // ev1213-sketch-hovered-circle-then-near-tangent-line s18).
                     if dist > radius * (1.0 + 1e-9) {
                         let (base, off) = (to_c.y.atan2(to_c.x), (radius / dist).asin());
-                        let t = base + off;
-                        let u = DVec2::new(t.cos(), t.sin());
-                        if d.dot(u) > 0.0 && (near(ang, t) || near(ang, base - off)) {
+                        let own = if matches!(sk.curve(w), Some(Curve2::Circle { .. })) { passes_by(center, radius) } else { None };
+                        let u = own.unwrap_or_else(|| DVec2::from_angle(base + off));
+                        if d.dot(u) > 0.0 && (near(ang, base + off) || near(ang, base - off)) {
                             push(&mut out, InferenceKind::Tangent, a + u * d.dot(u), Some(w), Some(a), vec![AutoConstraint::TangentTo(w)], 2);
                             // Ending level with a woken point takes both, as a chain's tangent does (live
                             // ev1214-session-sketch-heavy s47: TANGENT to the woken arc + HORIZONTAL with a midpoint;
@@ -862,31 +884,13 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                     push(&mut out, InferenceKind::Parallel, proj_on(u), Some(w), Some(a), vec![AutoConstraint::ParallelTo(w)], 2);
                 }
             }
-            // A circle the line passes close by takes TANGENT unwoken (live2 fb48cd75
-            // ev1213-sketch-near-tangent-line-without-hover: a 45 deg line 0.3 mm, 1 px, outside tangency, no hover:
-            // TANGENT, its end moved, as after a rim hover): the touch point between the start and the pointer, the
-            // line clear of the circle by NEAR_TANGENT_PX at most. (Crossing it, the end near the rim takes the tangent
-            // point only within its own reach, above.)
-            let len = d.length();
             for e in sk.entities() {
-                if len < 1e-12 || ctx.woken.contains(&e.id) || excluded(sk, ctx, e.id) {
+                if ctx.woken.contains(&e.id) || excluded(sk, ctx, e.id) {
                     continue;
                 }
                 let Some(Curve2::Circle { center, radius }) = sk.curve(e.id) else { continue };
-                let to_c = center - a;
-                let (dist, along) = (to_c.length(), to_c.dot(d / len));
-                let side = to_c - d / len * along;
-                if dist <= radius * (1.0 + 1e-9) || along <= 0.0 || along >= len || side.length() < radius {
-                    continue;
-                }
-                let gap = side * (1.0 - radius / side.length());
-                if seen(gap) <= NEAR_TANGENT_PX * r / SNAP_RADIUS_PX {
-                    let (base, off) = (to_c.y.atan2(to_c.x), (radius / dist).asin());
-                    // (The tangent on the line's side of the centre: the nearer of the two in angle.)
-                    let u = [base - off, base + off].map(|t| DVec2::new(t.cos(), t.sin())).into_iter().fold(DVec2::ZERO, |best, u| if u.dot(d) > best.dot(d) { u } else { best });
-                    if u.dot(d) > 0.0 {
-                        push(&mut out, InferenceKind::Tangent, a + u * d.dot(u), Some(e.id), Some(a), vec![AutoConstraint::TangentTo(e.id)], 2);
-                    }
+                if let Some(u) = passes_by(center, radius) {
+                    push(&mut out, InferenceKind::Tangent, a + u * d.dot(u), Some(e.id), Some(a), vec![AutoConstraint::TangentTo(e.id)], 2);
                 }
             }
             if let Some(ap) = ctx.anchor_point {
@@ -1630,6 +1634,18 @@ mod tests {
                 assert!((deg - want).abs() < 0.5, "click y {y} flip {flip}: {deg:.1}°");
             }
         }
+    }
+
+    /// Live ev1213-sketch-hovered-circle-then-near-tangent-line s18: drawn past a woken circle, 1 px clear of it with the
+    /// circle on the line's left, the line keeps that side.
+    #[test]
+    fn a_line_past_a_woken_circle_keeps_its_side() {
+        let mut sk = Sketch::new();
+        let c = sk.add_circle(v(20.1017, 15.0074), 4.9565);
+        let ctx = InferenceContext { tool: SketchTool::Line, anchor: Some(v(30.8409, 11.703)), snap_radius: 2.12, angle_tolerance: 12f64.to_radians(), woken: vec![c], ..Default::default() };
+        let r = infer(&sk, v(16.79, 26.02), &ctx);
+        let t = r.iter().find(|x| x.kind == InferenceKind::Tangent).unwrap_or_else(|| panic!("{r:?}"));
+        assert!((t.position - v(16.2508, 25.44)).length() < 0.6, "{:?}", t.position);
     }
 
     /// Live ev1214-session-sketch-heavy s47: a near-vertical line from below a woken arc's tangent, ending level with a
