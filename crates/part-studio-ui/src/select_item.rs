@@ -1448,12 +1448,12 @@ impl SelectItemPanel {
         let library = match &user_lib {
             Some((_, title)) => {
                 let sel = self.image_select("sel-lib-library", cx);
-                let items = vec![(SharedString::from("user"), SharedString::from(title.clone())), (SharedString::from("onshape"), SharedString::from("Onshape images"))];
+                let items = vec![(SharedString::from("user"), SharedString::from(title.clone())), (SharedString::from("onshape"), SharedString::from("Noshape images"))];
                 let current = if self.img_user { "user" } else { "onshape" };
                 sel.update(cx, |s, _| s.set_items(items, current));
                 sel.into_any_element()
             }
-            None => fixed("Onshape images"),
+            None => fixed("Noshape images"),
         };
         // The search box above Library (live insert-image-libraries-1127: 288 × 30, #aaa border, Library 10 px below).
         let search = match &self.lib_image_search {
@@ -1588,7 +1588,7 @@ impl SelectItemPanel {
             }
         };
         for n in noshape_scene::environment_maps::NAMES {
-            add(n, "Onshape images", "Environment maps", ImageAt::Onshape(n));
+            add(n, "Noshape images", "Environment maps", ImageAt::Onshape(n));
         }
         if let Some(lib) = &self.images_lib {
             let root = lib.folder.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();

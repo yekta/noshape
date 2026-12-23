@@ -1010,6 +1010,7 @@ LIVE_BRAND = [
     ("Onshape controlled", "Noshape controlled"),
     ("Show Onshape drawing templates", "Show Noshape drawing templates"),
     ("Import to Onshape", "Import to Noshape"),
+    ("Onshape images", "Noshape images"),
 ]
 
 

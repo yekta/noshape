@@ -304,7 +304,7 @@ impl AssemblyView {
                             }),
                     ),
                 );
-                body = body.child(row("Library", "Onshape images".into())).child(row("Type", "Environment maps".into())).child(image_row);
+                body = body.child(row("Library", "Noshape images".into())).child(row("Type", "Environment maps".into())).child(image_row);
                 if let Some(preview) = self.env_preview(choice) {
                     body = body.child(div().pt(px(24.)).flex().justify_center().child(img(ImageSource::Render(preview)).w(px(240.)).h(px(120.))));
                 }
