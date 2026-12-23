@@ -43,7 +43,28 @@ docs/DECISIONS.md (read first; it wins over anything here).
 
 **Lead's order, 15:56:** 1) the cylinder axis P0 as soon as the full tests of its crates pass on the Mac; 2) qa's v0.4.111 list (TICKETS, "qa 12-23 15:4x"), first what misses on both apps; 3) live2's sketch sessions: replay each as it lands, UI misses mine, sketch ones skasm's; 4) the open tickets, look-only ones close as "own look". **Always run the full tests of every crate touched before queuing.** End the turn at 180k. Report only lands and blockers.
 
-**State, 12-23 21:31 (this block wins over the older ones below):**
+**State, 12-23 23:13 (this block wins over the older ones below):**
+- **On main:** 93673f76c6 tile drag by the first move; a7b648fdfe state reader (used sketch in error); f47e4c7014 a take's `"pressure"` seed (19 takes, UNITS-PRESSURE-SEED: tick when dlg3 matches); a3a0c96ce9 sc17-auto-size-hole's click aims at the top face live hit.
+- **Being queued** from psui-spark (branch psui-fast), unit psui-landanim, started 23:12; read /root/psui-scratch/land-anim.log first (LANDSH-EXIT 0 = queued; precheck takes up to 10 min, don't edit the worktree meanwhile). Four commits on main of 23:11:
+  - 1b31c8e051 Midpoint on a part's arc edge takes the point to the arc's middle, also from the arc's far side.
+  - 49e6a5ede2 replay runner plays takes without a recording (tick UIP-ALL-NEEDS-RECORDING once on main; test_app_stop.py fails without it).
+  - e18d02b427 Auto-size (M8 on a Ø10 hole, flat face refused and kept selected), the Insert fields named for replays, AGENT_API.md.
+  - bfac2fe4a0 Midpoint: a second point waits for the third, three clicked points make a Midpoint (`picks_needed` in scene/src/sketch_mode.rs, used by the click, `pick_fits` and `completes_later`).
+- **Their full tests: finished, all green** on ymini, 23:12 (run33.sh, run33.log): sketch, scene, model-data, assembly, assembly-ui 305, part-studio-ui 1411, ops 602 + 116. Run before the last rebase, which brought 3 commits that touch crates/.
+- **vibe2 slot:** app v2app2 (built 22:45 from both branches, so it has all of the above). feel3 is done (2 of 15 match), results in ~/tmp/psui/v2feel3/*.txt (one line each), outputs in v2feel3/<display>. dlg3 (37 takes: doc-units, un414, sc17, hole17, dlg2-draft, sel27-clear) and long3 (edgemid t1/t2, longer limit) still wait or run: v2dlg3.done, v2long3.done. A background wait on dlg3 is running.
+- **feel3, read only as result lines so far, causes not traced:**
+  - hm1223-tiledrag t1, t2 match in full (236 states each).
+  - on-edges t1/t2 s160 still differ (selection 1 in live, 0 in ours), tilefast t1/t2 s64 the same way, tileblue t1 s91 the other way (live 0, ours 1), though the app has the tile drag. TILE-DRAG-MIDDLE stays open.
+  - edgemid2 t2 s98: live 2 selected, ours 0, though the feel test passes with 2 picks: the app takes another path than the test, or the state reader counts otherwise. t1 s68: longer tooltip text (timing).
+  - userflow6 t1/t2 reach s312: ours still shows "Sketch 1 has been canceled. Restore", live nothing.
+  - ev1214-session-flange-edit-history s126 still differs (FLANGE-EDIT-HISTORY-ERROR, P2). flange-probe-a/b/c gave no result (0 states): read their .log.
+- **Flange, known:** a rebuilt flange at live's scale (0.275365 mm/px, Top) picks the bore's rim at 6 of 6 points with Chamfer open, so shape and scale aren't it. The probes (scratch probe/) play the session as it is (a), without the rollback (b), without rollback, reorder and suppression (c). The test is kept as /root/psui-scratch/chamfer-bore-test.patch, not in the tree.
+- feel2 (older app) before that: fields-helix-end-point-profiles-3 and edit-curve-details match; feel-hook s46 (TANGENT) and feel-zoom t2 s137 are sketch behaviour (skasm; it says zoom is fixed on main).
+- live2 (21:21): overlap-two-parts-menu-rows s27 is the take's own miss, a second click always takes the face off. Its answers on the fastener sizes are still open.
+- **Next, in order:** land-anim.log; the feel3 misses (tile drags, edgemid2 s98, userflow6 s312); the flange probes' logs; dlg3 and long3, then tick PICKS-1223, DIALOG-FIELDS-1223, UNITS-PRESSURE-SEED only with those matches; live2's sketch sessions; cleanup by exact name (vibe2 ~/tmp/psui/v2app, v2app2, v2src, ~/agents/psui-spark/target) after the replays.
+- Scripts in /root/psui-scratch: run33.sh (full), run34.sh (sketch + midpoint test), run35.sh <host> <filter> and run36.sh (uf3: part-studio-ui by filter, app crate), v2refresh.sh (merged tree of both branches to vibe2's v2src).
+
+**State, 12-23 21:31 (older):**
 - **Lands:** the Tab fix is on main (3537468a). b05f6c66 (tile drag) and 29986ecb (state reader, from psui-uf3) are in the queue's tests.
 - **On psui-fast (worktree psui-spark), above b05f6c66, NOT queued:** 964e78c466 Midpoint on a part's arc edge + a fixup (a sketch tool's picked midpoint lights its edge's feature: related_features skipped it as a dialog's "Edge point"); 4420580a44 the replay runner's `--all` without recordings (ticket UIP-ALL-NEEDS-RECORDING, tested both ways) and hole17-countersink's seed; 134e2b1ecd Auto-size (Ø10: M8, flat face refused and kept selected, live's words; standard content fields named) + a fixup (its compile error in the row's mark). Autosquash before landing.
 - **Tests, none of these count yet:** run33 (full) stopped at assembly-ui's compile errors: the mark on an AnyElement (fixed, not compiled yet) and `size_for` "not found". The latter is probably a stale model-data build on ymini: rb.sh keeps mtimes older than run32's build. All changed files are touched since (`touch -c`). For the same reason run33's green ops result doesn't count. Run again: `run33.sh ymini` (sum on stdout, log psui-scratch/run33.log; it regenerates docs/AGENT_API.md there: copy ymini:noshape-host/agents/psui-spark/src/docs/AGENT_API.md back and commit it).
