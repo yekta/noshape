@@ -1,4 +1,4 @@
-# design: current state (2026-12-23 21:41 UTC)
+# design: current state (2026-12-23 23:11 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md; the lead's reviews:
 /root/lead-scratch/design/review-design-1.md and -2.md. Print at most ~40 lines per call; end the turn at 180k tokens, unasked.
@@ -7,33 +7,46 @@ parked/design-ui), design-theme (detached, only for this file). Scratch: /root/d
 
 ## Land 1 is on main (f3f939f9); look has been told
 
-## Land 2: `b7401e6c28` (parked/design-land2), in design-handoff, rebased onto main 21:40; not queued: its checks still run
+## Land 2: `c40d205b38` (parked/design-land2), in design-handoff; not queued: waits for one recheck of Classic dark's checkbox
 
-- The six Classic differences are fixed (slider's filled track, tick and its outline, disabled buttons, tooltip, a dropdown's line, the sketch
-  dialog's foot). Also fixed, seen in no picture: Classic's disabled main, Cancel and red buttons had changed. Before the rebase this was `2ba0dcbe6f`.
-- The rebase met look's newer plane colours in light.toml and dark.toml; look's stand, nothing else conflicted.
-- **Running, all on `2ba0dcbe6f` (started 21:38; none has a result yet)**; read the logs in /root/design-scratch:
-  l2clip.log (clippy, ymini), l2test.log (tests of ui, theme, app-core, part-studio-ui, spark), clip.log (design-ui's clippy, ymini2).
-- **The small Classic compare waits for spark's slot** (~/tmp/design/small.sh, log small.log there, "exit N" at its end). It builds
-  ~/agents/design-handoff/src there, which must stay at `2ba0dcbe6f` till then (noshape-old has the same base): don't run rb.sh from
-  design-handoff on spark before it is done. Seven scenes, then old and new each twice on view-cube-iso and measure-two-faces. The lead: if the
-  old build differs from itself there, they are noise and don't hold the land.
-- All good: land.sh from design-handoff in the background, NOSHAPE_LAND_QUEUE_HOST=vibe2. Then design-ui: its own Classic compare, land,
-  tell look about `[icon] secondary-line`.
+- `b7401e6c28` (on main of 21:40): tests of ui, theme, app-core, part-studio-ui 1553 passed, 0 failed (ymini2). Clippy clean, but on the code
+  before that rebase (`2ba0dcbe6f`). `c40d205b38` adds one small fix; it is **neither compiled nor tested yet** (refs and guard pass).
+- The small Classic compare (on `2ba0dcbe6f`, /root/design-scratch copy: spark ~/tmp/design/small.log): 43 same, 7 different, all 7 the ticked
+  checkbox in Classic dark (extrude-symmetric 02 03, fillet-asymmetric-toggle 02 03, sketch-key-m 01 02 03; 52 px a box). My fix had the two
+  colours the wrong way round: the box's outline is accent.fill, the focus ring round it the paler one. Now `[boolean] ring` (was line-on).
+- **view-cube-iso 01, 03 and measure-two-faces 05 are noise**: old against old differs in view-cube-iso, new against new in measure-two-faces,
+  and each picture of one build equals one of the other's.
+- The recheck of those three scenes is the first part of uicmp.sh on spark (below). When it says "different 0": in design-handoff
+  `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` in the background.
 
-## After land 2: the lead's five points from look's window pictures (end of review-design-2.md, 21:50)
+## design-ui: `e6c9470ec9` (parked/design-ui), on land 2's `c40d205b38`
 
-1. The slider lit on the wrong side in dark: fixed in design-ui (dark.toml `[form.foot]`), to be seen in a picture.
-2. The tab bar's folder ("CAD Imports") stands higher than the tabs and has another shape: same height, line and corners as a tab. Open.
-3. The blue "hidden" badge on sketch icons is loud: a neutral mark (row greyed, an eye-off at its right end; clicks as they are). Open.
-4. The drawing toolbar's menu arrows are blue: one neutral chevron everywhere. Open.
-5. The assembly's strip and list filter: done in design-ui, to be seen in a picture.
+- Before the checkbox fix (`9378684eef`): clippy of the 14 app crates clean (ymini2), tests of ui, theme, app-core, part-studio-ui, assembly-ui 1871
+  passed, 0 failed (ymini). After it only refs, the guard: compile it once more before it lands.
+- **Two jobs wait for spark's slot**, uicmp.sh and then buildpics.sh (logs of the same names in ~/tmp/design, "exit N" at the end):
+  - uicmp.sh copies ~/tmp/design/l2tree (land 2's tree) into ~/agents/design-handoff/src, builds it, compares it with Classic before land 2
+    (noshape-base, "land 2 against Classic before it"), then builds design-ui and compares all scenes with land 2's build.
+  - buildpics.sh takes the pictures for the user with look's icons, then the fade check with saved frames.
+  - A change to either branch must be sent there before they start: resync.sh spark for design-ui, `git archive` into l2tree for land 2.
+- ~/.slot-aside on spark: tickets are set aside there on purpose, so others go first, and come back with their places. A missing ticket is
+  not a lost one: don't stop and requeue (I did at 22:32, and gave up my 21:56 places).
+- **After a rebase, `touch -c` the files it changed before rb.sh**: the synced files keep older times than the last build, cargo then reuses a
+  stale theme crate ("no field `solid`" on ymini2, 22:03; the code was right).
+- Then: land; tell look about `[icon] secondary-line`.
+
+## The lead's five points from look's window pictures (end of review-design-2.md, 21:50): all in design-ui, none seen in a picture yet
+
+1. The slider's lit side in dark. 5. The assembly's strip and list filter. Both were done before.
+2. The tab bar's folder is drawn by `document_tab`, as a tab. 4. `ui::menu_arrow`: one neutral chevron for every menu arrow in the new look.
+3. The blue mark isn't "hidden": it says that the sketch isn't fully defined, as in Onshape, so it stays; in the new look it is a small grey disc
+   at the icon's lower right corner (`noshape_ui::open_mark`, 8 px). Tell the lead with the pictures.
 
 ## What fills the context (measured over 21:31-21:42: 74k to 240k in 46 calls)
 
 About 3.7k tokens per call, no single big one: two or three code listings of up to 13 kB in the same call, long thinking and scripts, and four large
 picture sheets. So: at most 4 kB printed per call, one function by its name and not a range of lines, pictures compared by script with
 numbers, and a crop of at most 800 px only when a number doesn't explain it. Read the size every 10 calls; at 180k stop.
+Right after a compaction the context is already near 90k (22:50), so about 90k are left for work.
 
 ## Pictures (of a03c6cc285, before look's icons): fetched to /root/design-scratch/pics; not yet given to the lead
 
