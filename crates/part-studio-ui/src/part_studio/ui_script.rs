@@ -968,6 +968,7 @@ impl PartStudioView {
         // click-commit, sketch-linear-pattern-click-commit, a hexagon's sketch-circumscribed-polygon): one per pattern's
         // centre / shared step here.
         let (mut circular, mut linear) = (Vec::new(), Vec::new());
+        let mut told = std::collections::HashSet::new();
         // (A Fix put on the box's sides is the user's: live tx161-fix-drag s32, two FIX.)
         let in_text_box = |c: &noshape_sketch::Constraint| !matches!(c.kind, K::Horizontal { .. } | K::Fix { .. }) && c.kind.entities().iter().all(|e| text_box.contains(e));
         for c in sk.constraints().filter(|c| c.driving && !in_text_box(c)) {
@@ -996,7 +997,14 @@ impl PartStudioView {
                         linear.push((*ref_seed, *ref_inst));
                     }
                 }
-                k => constraints.push(k.name().to_uppercase().replace(' ', "_")),
+                k => {
+                    // The same constraint on the same entities counts once, on live's side too (docs/DECISIONS.md, 12-23).
+                    let mut on = k.entities();
+                    on.sort();
+                    if told.insert((k.name(), on)) {
+                        constraints.push(k.name().to_uppercase().replace(' ', "_"));
+                    }
+                }
             }
         }
         constraints.extend(std::iter::repeat_n("CIRCULAR_PATTERN".to_string(), 2 * circular.len()));
