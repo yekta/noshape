@@ -5,7 +5,7 @@ use super::PartStudioView;
 use crate::os_menu::{OsMenu, OsMenuItem};
 use crate::os_ui::OsDropupExt as _;
 use crate::scene_builder::{PickKind, PickTarget};
-use crate::theme::{p, with_alpha};
+use crate::theme::p;
 use crate::ui::{TipExt as _, TipSide};
 use glam::DVec3;
 use gpui_kit::component::Sizable as _;
