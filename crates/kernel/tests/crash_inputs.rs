@@ -253,6 +253,18 @@ fn a_cut_leaving_an_open_edge_is_impossible() {
     assert_ne!(boolean::impossible_cut(&[open], &[corner], &left), Some("the cut left an open edge"), "its object was open");
 }
 
+/// cli-suppress-stall's Chamfer 6, wider than its faces: three of its six tools fold through themselves and OCCT's cut is
+/// wrong, which no tolerance mends, so it fails after one try (three more took 0.7 s to the same error).
+#[test]
+fn a_wrong_cut_by_a_folded_tool_is_not_tried_again() {
+    let inputs = Shape::from_bin_bytes(include_bytes!("data/crash/folded-chamfer-tools.bin")).unwrap();
+    let (objects, tools) = (inputs.children()[0].children(), inputs.children()[1].children());
+    // (610,000 steps; with the three more tries 1,480,000.)
+    let (r, spent) = noshape_kernel::with_work("a cut by folded tools", 1_000_000, || boolean(BooleanOp::Cut, &objects, &tools, &BooleanOptions { tools_touch: true, takes_open: true, ..Default::default() }));
+    assert!(!spent, "tried again");
+    assert!(r.is_err_and(|e| e.to_string().contains("the cut isn't its object less its tools")));
+}
+
 /// c2-genesis-trunk-hanger's Fillet "3", its corner tools off its part: OCCT leaves the cut open, and a blend, which looks
 /// for that itself and cuts again by its radius' tolerance, gets it back as it is; any other cut is tried again, then fails.
 #[test]
