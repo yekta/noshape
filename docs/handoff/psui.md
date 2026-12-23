@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-23 01:03 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-23 01:39 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -37,35 +37,31 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (2026-12-23 01:03 UTC)
+## NOW (2026-12-23 01:39 UTC)
 
-**In order:**
-1. Done: the six fixes are on main (bf927a2a5e, 23:30); their matrix rows and ticket notes landed with this handoff.
-2. **Second batch: QUEUED again 00:46 as 1a5b4d4d** (withdrawn 00:31 so core's release fix went first), being checked since 01:01 (four commits, psui-next in psui-uf3; don't edit that worktree until it lands). All suites green: ops e2e 382, coverage 12, app 66,
-   Assembly 302, Part Studio 1,377 passed, 0 failed. It is meant for the 17:00 release. When it's on main: in psui-handoff run `python3 /root/psui-scratch/b2-ticks.py <main sha>` (ticks
-   BOX-WINDOW-HIDDEN-EDGES and REFERENCE-MANAGER-TABS, makes the arc's matrix row final), land the docs. If it fails, fix forward and tell the lead at once.
-   **Batch 3, committed on psui-next3 (worktree psui-spark, HEAD 4785faf733, four commits on 655bf874), NOT queued:** 27f91c14f2 (tm446's take compared to its end), 6d837a57df (two selected parts' face menu: Curve/surface
-   analysis…, live overlap-two-parts-menu-rows), 0528a0bdbe (Replicate's scope chips have their ×, live rp517-chip-x), 4785faf733 (run.py accepts our Undo after Move to new subassembly, DECISIONS 12-23 00:31).
-   Green on spark 01:01: all of Assembly (303 passed), Part Studio's menu and mass tests (69), store's undo tests (7). When batch 2 is on main: rebase psui-next3 on it, `touch -c`, land.sh from psui-spark (background, ~10 min precheck).
-   Then a feel-matrix row for Replicate's chip ×, and tell qa (both of its takes fixed).
-   Branch psui-next3 (psui-spark, 27f91c14f2 on top of the batch): tm446's take compared to its end again; DRW-INSERT-VIEW-DOC-PICKER is stale, the picker is built. Land and tick when its replay (`later`) matches.
-3. **Waiting in spark's slot:** drw5 (35 drawing takes; ~/tmp/psui/drw5.out ends DRW5-DONE) and oldtix-r (hole452-chain-metric, mp413-override-mass, vp136-scale-ratio; results in oldtix-r/). Read by counts, tick or fix.
-   drw4 is done (19:42, read); its second ticket in the slot ends at once. Old takes: 184 of 244 match, the other 60 classified in /root/psui-scratch/ot/classified.md.
-   **b2tk** (queued 23:4x, detached): 13 takes the two batches touch, on ~/tmp/psui/b2app (built from 51a9974a07, the same code): EV1212-FOLDER-ROLLBACK's 4, ec116-reedit-swap,
-   dp120-reedit-add, cv50-bridging-spline-to-corner, msa436 x2, cl218-suppress-frame, frame-feature-menu-update-linked, ver-linked-selective-update, bo539-keep-tools-reedit.
-   Results in ~/tmp/psui/b2tk/*.txt, end line B2TK-DONE in b2tk.wait. Tick TICKETS 647 and the rows' tickets by them.
-   **later** (queued 23:57): 38 takes of the Later list with no recent match (later.list; results later/*.txt, LATER-DONE in later.wait): nout, tdel, hovcomb-ps, parx, rev591, boxhist, drw-chooser-config-caret, tm446.
-4. Done 12-22 23:56: 42 old tickets ticked whose takes all match (ot/done.txt, tickold.py), matrix row 1170 (=). The held sketch line over an edge needs no code (the batch's test, 6 of live's 7 spots; at the 7th lies the
-   surface ours builds and live's fails). EV1212-FOLDER-ROLLBACK: all four parts are coded, b2tk replays them.
+**In order (lead 12-23 01:4x):**
+1. **Batch 3** (branch psui-next3, worktree psui-spark, five commits, tip c9914a75f5; all its tests green): in land.sh's precheck since 01:39 (log /root/psui-scratch/land-b3.log; look for QUEUED).
+   Allowed beside core's fix (d542c452, in check since 01:36). Don't edit the worktree until it lands. If the precheck was cut off by a compaction: `bash /root/psui-scratch/land-b3.sh` again, in the background.
+   When it's on main: in psui-handoff `python3 /root/psui-scratch/b3-ticks.py <main sha>` (three matrix rows, TAG-SKETCH-FIELD-ROW ticked), land the docs, tell qa overlap-two-parts-menu-rows and rp517-chip-x are fixed.
+2. **My own open tickets** (`grep -nE "^- \[ \] .*\(psui" docs/TICKETS.md`; about 55; P2 titles in /root/psui-scratch/open-p2.txt). From P0 down: P0 are ERR-LIST-TOOLTIP-CHROME, ERR-LOFT-TITLE-SUFFIX, FEEL-EDIT-BODY-SHADE,
+   TRANSFORM-ROTATE-EDGE-SENSE; then the 5 P1. P0 and P1 this session, P2 after. Most are probably fixed and never ticked.
+   - Tick one only if a take or test on current main shows it matches, and name that evidence.
+   - Fix what is still wrong, what a user notices first.
+   - Put all the takes needed for this in ONE spark ticket.
+3. **DRW-CENTERLINE-END-GRIPS** (P2, mine now): in live a selected centerline has grips at its ends.
+4. **qa's sample-3**: waits for spark; qa sends its rows once scored, and they go ahead of the P2s.
 
-**qa's old-takes sample (00:3x), the rest:** mp410-face-tab (✓ on in ours on the green, the code has live's rule since 12-03) and hm1218-thinreach-rb--t2 s175 are in `later` on the newer app: read before any change.
-un414-inch-type-units: the recording's timing. EV1212-TOP-DROP-ROW-TOOLTIP stays P3 (one take, against the rule live's other drops follow). The sample outside sketching (19 of 160) has nothing left to code for psui.
+**Done:** batch 2 is on main (094cc4e2d8), ticks and matrix row c8357c596a. EDGE-ON-FACE-PICK and THIN-FACE-PICK closed: ours takes the face under the pointer (DECISIONS c7a0d047de).
 
-**Open questions**
-- qa replays bo539-keep-tools-reedit first (Keep tools may be left over from another take), then the tolerance takes, view labels and its two sample rows: all in b4272d4eda.
-- live2: FOLDER-EXPAND-HOVER, MEASURE-ESC-THREE-FACES, DIA-ARROW-NEAR-RIM (exact px still recording: don't fix a number yet), DRW-REFCARD (a) and (b), hm1222-matetips2, EXTEND-PICKED-LINE-COLOUR, DIM-INSIDE-LOOP.
-- Answered 12-22 21:09-22:02, to tick with the second batch: BOX-WINDOW-HIDDEN-EDGES (hidden edges count as visible ones; the third edge of s57 leaves exactly through the box's corner, not copied), DRW-EXT-OVER-EDGE (screen px),
-  GLYPH-ROW-LINE (a line's jump has no rule: left above), Top 1:1 (EDGE, nothing to code), THIN-FACE-PICK (a table, thinface-1222.json: still to read), closedref2, libsearch2, dxfarc, uprightpick.
+**Replays in spark's slot, two detached tickets on b2app (batch 2's code, not batch 3's):** m1 (41 takes: drawings, old tickets, the batches' own; it sits in drw5's place) and m2 (40 takes, the Later list; in oldtix-r's place).
+One result line each in ~/tmp/psui/m1/*.txt and m2/*.txt; ~/tmp/psui/m1.done and m2.done appear at the end (M1-DONE, M2-DONE). Neither had started at 01:24. drop.list holds the 9 takes left out because they already match.
+Read by counts, then tick or fix: m1 has EV1212-FOLDER-ROLLBACK's rollback-above take (EV1212-FOLDER-ROLLBACK-UNPACK-RENAME; its other three match already), cv50 (BRIDGING-CURVE-PICKS), hole452-chain-metric (HOLE-452-SEEDS), the drawing takes.
+m2 has tm446 (DRW-INSERT-VIEW-DOC-PICKER is stale: tick if it matches), mp410-face-tab and hm1218-thinreach-rb--t2 s175 (read before any change), parx (SKETCH-PARALLEL-OTHER-SKETCH-WAKE), nout, tdel, hovcomb-ps, rev591, boxhist.
+
+**qa's old-takes sample:** un414-inch-type-units is the recording's timing. EV1212-TOP-DROP-ROW-TOOLTIP stays P3 (one take, against the rule live's other drops follow). bo539-keep-tools-reedit is the test's fault. Nothing else left to code.
+
+**Open questions to live2:** FOLDER-EXPAND-HOVER, MEASURE-ESC-THREE-FACES, DIA-ARROW-NEAR-RIM (exact px; psui/dia-arrow-1222.json is there since 22:18, not read), DRW-REFCARD (a) and (b), hm1222-matetips2, EXTEND-PICKED-LINE-COLOUR, DIM-INSIDE-LOOP.
+Not coded, not recorded: a clicked Loft or Fillet list (arrays) keeps its rows as before; FILLED-FIELD-ROW was read for Tag and Mirror only.
 
 **Drawing takes on 12-22's app** (23, /root/psui-scratch/drwcmp.py on drw4out/): all match but -text-above-below s9-s12 (live's EDGE after Enter is its reader's), Hole table properties s8-s9,
 the two section-hatch takes and -orientation-top s4 (all three expected to match on psui-next's app), the view label (fixed since). Rerun them on the next app build.
@@ -75,5 +71,5 @@ just after a click, drw-hole-table s5-s6. The slider pin on a fillet (ASM-SLIDER
 
 **Later:** matrix row 721 (asked); DRW-REFCARD, parx 3-app repro, hm1218-qprobe, tdel-dt-n1, nout, rr12 rev591 s77, hovcomb-ps s262,
 drw-chooser-config-caret.
-When all is landed: delete worktree psui-spark, branches psui-reach, psui-tools, psui-tools-land, psui-next, psui-next2, psui-next3, psui-next-backup; on spark ~/tmp/psui/{uf4app,uf5app,uf5root,lblapp,lblapp2,b2app} by exact name.
+When all is landed: delete worktree psui-spark, branches psui-reach, psui-tools, psui-tools-land, psui-next, psui-next2, psui-next3, psui-next-backup; on spark ~/tmp/psui/{uf4app,uf5app,uf5root (m1 and m2 don't use it),lblapp,lblapp2,b2app (after m1 and m2)} by exact name.
 The warm copy on vibe2 (~/agents/psui-uf3) was deleted 12-22 (disk at 85 %); land.sh's precheck makes it anew (~6 GB, the first one slower). ymini2's ~/noshape-host/agents/psui-uf3 (25 GB) may go once the batches are landed.
