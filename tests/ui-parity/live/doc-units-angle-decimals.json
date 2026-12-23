@@ -1,19 +1,23 @@
 {
  "scenario": "doc-units-angle-decimals",
- "recorded": "2026-11-12T20:17:42.673Z",
+ "recorded": "2026-12-23T00:33:38.683Z",
  "app": {
   "name": "live",
-  "version": "web runtime ca5abdc1f92d5fa41125",
+  "version": "web runtime 4c2d0459d25659e861f8",
   "platform": "linux (Chrome over CDP, software GL)",
-  "recorder": "2026-11-10.5 0a4d2573 + live2 2026-11-12.1"
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-16.1"
  },
  "live": {
-  "document": "19481190b9741369412ad450",
-  "workspace": "3ed9f36f75b5fc3f2e2e2e1f",
-  "element": "8e5be1ce66322b091c02608c",
+  "document": "6a743be9d75b539b5c2374a7",
+  "workspace": "38ff912b713c911478bd87d2",
+  "element": "c8ec0624637585fbd61c1c86",
   "start": "doc-tabs",
-  "startElement": "8e5be1ce66322b091c02608c",
-  "runner": "live2 .nstate-uip-1.json"
+  "startElement": "c8ec0624637585fbd61c1c86",
+  "runner": "live2 .nstate-uip-4.json"
  },
  "start": {
   "focus": {
@@ -143,7 +147,103 @@
     }
    },
    "ok": true,
+   "ti": 71392,
+   "tmove": 71467,
+   "moves": 2,
+   "mt": [
+    71467,
+    71477,
+    71485,
+    71503,
+    71520,
+    71537,
+    71553,
+    71570,
+    71587,
+    71602,
+    71619,
+    71636,
+    71655,
+    71669,
+    71687,
+    71704,
+    71720,
+    71736,
+    71753,
+    71798,
+    71827,
+    71839,
+    71862,
+    71920,
+    71952,
+    71980,
+    72011,
+    72044,
+    72104,
+    72122,
+    72147,
+    72178,
+    72215,
+    72268,
+    72301,
+    72319,
+    72343,
+    72368,
+    72393,
+    72410,
+    72421,
+    72447,
+    72487,
+    72509,
+    72526,
+    72546,
+    72568,
+    72582,
+    72602,
+    72614,
+    72634,
+    72652,
+    72677,
+    72702,
+    72720,
+    72745,
+    72754,
+    72770,
+    72787,
+    72803,
+    72821,
+    72836,
+    72853,
+    72870,
+    72887,
+    72903,
+    72921,
+    72936,
+    72954,
+    72970,
+    72986,
+    73003,
+    73020,
+    73037,
+    73054,
+    73069,
+    73086,
+    73103,
+    73119,
+    73136,
+    73153,
+    73170,
+    73187,
+    73204,
+    73228,
+    73502
+   ],
+   "tdown": 73502,
    "at": [
+    155,
+    20
+   ],
+   "atExact": [
     155,
     20
    ],
@@ -320,7 +420,9 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 56098
+   "t": 75412,
+   "te": 75413,
+   "shot": "hm1222-doc-units-angle-decimals--t1-s01.png"
   },
   {
    "step": 2,
@@ -331,9 +433,48 @@
     }
    },
    "ok": true,
+   "ti": 75699,
+   "tmove": 75764,
+   "moves": 3,
+   "mt": [
+    75764,
+    75779,
+    75793,
+    75809,
+    75821,
+    75836,
+    75857,
+    75874,
+    75886,
+    75909,
+    75921,
+    75937,
+    75959,
+    75971,
+    75985,
+    76008,
+    76022,
+    76042,
+    76058,
+    76069,
+    76091,
+    76107,
+    76119,
+    76141,
+    76414,
+    76423,
+    76435,
+    76453,
+    77171
+   ],
+   "tdown": 77171,
    "at": [
     252,
     236
+   ],
+   "atExact": [
+    252.3203125,
+    235.6875
    ],
    "state": {
     "focus": {
@@ -463,7 +604,7 @@
       {
        "label": "Pressure default unit",
        "kind": "select",
-       "value": "Pound per square inch"
+       "value": "Pascal"
       },
       {
        "label": "Pressure display decimals",
@@ -602,7 +743,9 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 59554
+   "t": 79328,
+   "te": 79328,
+   "shot": "hm1222-doc-units-angle-decimals--t1-s02.png"
   },
   {
    "step": 3,
@@ -614,9 +757,47 @@
     }
    },
    "ok": true,
+   "ti": 79600,
+   "tmove": 79608,
+   "moves": 1,
+   "mt": [
+    79608,
+    79632,
+    79656,
+    79670,
+    79687,
+    79712,
+    79726,
+    79743,
+    79773,
+    79782,
+    79793,
+    79804,
+    79824,
+    79840,
+    79853,
+    79871,
+    79887,
+    79905,
+    79937,
+    79962,
+    79975,
+    79988,
+    80006,
+    80022,
+    80043,
+    80065,
+    80087,
+    80103,
+    80119
+   ],
    "at": [
     525,
     334
+   ],
+   "atExact": [
+    524.5,
+    334.1875
    ],
    "via": "native select: the Display decimals after \"Angle default unit\", option picked by its label",
    "state": {
@@ -747,7 +928,7 @@
       {
        "label": "Pressure default unit",
        "kind": "select",
-       "value": "Pound per square inch"
+       "value": "Pascal"
       },
       {
        "label": "Pressure display decimals",
@@ -886,7 +1067,9 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 62052
+   "t": 82282,
+   "te": 82282,
+   "shot": "hm1222-doc-units-angle-decimals--t1-s03.png"
   },
   {
    "step": 4,
@@ -897,7 +1080,43 @@
     }
    },
    "ok": true,
+   "ti": 82579,
+   "tmove": 82699,
+   "moves": 2,
+   "mt": [
+    82699,
+    82712,
+    82752,
+    82773,
+    82833,
+    82878,
+    82918,
+    82935,
+    82965,
+    83025,
+    83055,
+    83071,
+    83094,
+    83109,
+    83132,
+    83163,
+    83172,
+    83186,
+    83209,
+    83222,
+    83241,
+    83278,
+    83303,
+    83320,
+    83345,
+    83628
+   ],
+   "tdown": 83628,
    "at": [
+    542,
+    93
+   ],
+   "atExact": [
     542,
     93
    ],
@@ -1019,7 +1238,9 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 64708
+   "t": 85537,
+   "te": 85537,
+   "shot": "hm1222-doc-units-angle-decimals--t1-s04.png"
   },
   {
    "step": 5,
@@ -1030,7 +1251,58 @@
     }
    },
    "ok": true,
+   "ti": 85770,
+   "tmove": 85809,
+   "moves": 2,
+   "mt": [
+    85809,
+    85819,
+    85836,
+    85853,
+    85869,
+    85886,
+    85902,
+    85919,
+    85936,
+    85953,
+    85977,
+    85993,
+    86010,
+    86037,
+    86061,
+    86103,
+    86129,
+    86168,
+    86200,
+    86223,
+    86242,
+    86256,
+    86275,
+    86302,
+    86331,
+    86367,
+    86388,
+    86421,
+    86431,
+    86455,
+    86473,
+    86491,
+    86511,
+    86520,
+    86540,
+    86556,
+    86574,
+    86589,
+    86611,
+    86633,
+    86911
+   ],
+   "tdown": 86911,
    "at": [
+    155,
+    20
+   ],
+   "atExact": [
     155,
     20
    ],
@@ -1207,7 +1479,9 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 67279
+   "t": 88918,
+   "te": 88918,
+   "shot": "hm1222-doc-units-angle-decimals--t1-s05.png"
   },
   {
    "step": 6,
@@ -1218,9 +1492,48 @@
     }
    },
    "ok": true,
+   "ti": 89256,
+   "tmove": 89339,
+   "moves": 3,
+   "mt": [
+    89339,
+    89359,
+    89383,
+    89401,
+    89422,
+    89483,
+    89502,
+    89529,
+    89551,
+    89571,
+    89597,
+    89628,
+    89682,
+    89692,
+    89710,
+    89749,
+    89758,
+    89816,
+    89842,
+    89866,
+    89883,
+    89912,
+    89925,
+    89943,
+    90229,
+    90240,
+    90253,
+    90275,
+    90989
+   ],
+   "tdown": 90989,
    "at": [
     252,
     236
+   ],
+   "atExact": [
+    252.3203125,
+    235.6875
    ],
    "state": {
     "focus": {
@@ -1350,7 +1663,7 @@
       {
        "label": "Pressure default unit",
        "kind": "select",
-       "value": "Pound per square inch"
+       "value": "Pascal"
       },
       {
        "label": "Pressure display decimals",
@@ -1489,7 +1802,20 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 70773
+   "t": 93183,
+   "te": 93183,
+   "shot": "hm1222-doc-units-angle-decimals--t1-s06.png"
   }
- ]
+ ],
+ "t0_epoch_ms": 1797985947447,
+ "account": {
+  "reset": [],
+  "now": {
+   "sketchShowConstraints": false,
+   "previousSketchFont": "OpenSans-Regular.ttf",
+   "sketchShowExpressions": false,
+   "sketchShowErrors": true,
+   "sketchAutoNormalView": false
+  }
+ }
 }
