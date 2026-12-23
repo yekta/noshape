@@ -6399,8 +6399,13 @@ impl SketchEditor {
                     let _ = sk.add_constraint(ConstraintKind::Vertical { a: q, b: Some(b) });
                 }
                 self.line_ends = Some((a, b));
-                // Closing onto an existing point ends the chain (Onshape); the Origin doesn't (live walk3-1121 (2)).
-                let closed = click.inference.as_ref().is_some_and(|i| i.kind == InferenceKind::Endpoint && !i.entity.is_some_and(|e| e == noshape_sketch::ORIGIN || is_origin(sk, e)));
+                // Closing onto an existing point ends the chain (Onshape); the Origin (live walk3-1121 (2)) and a model
+                // corner (live2 hm1223-feel-on-edges s50) don't.
+                let of_the_sketch = |i: &Inference| {
+                    let point = i.entity.or_else(|| i.constraints.iter().find_map(|c| if let AutoConstraint::CoincidentPoint(e) = c { Some(*e) } else { None }));
+                    point.is_some_and(|p| p != noshape_sketch::ORIGIN && sk.entity(p).is_some_and(|e| !(e.external && e.reference_only)))
+                };
+                let closed = click.inference.as_ref().is_some_and(|i| i.kind == InferenceKind::Endpoint && of_the_sketch(i));
                 self.finish_create(data, &[line]);
                 if closed {
                     self.clicks.clear();
@@ -30255,6 +30260,27 @@ mod tests {
             click(&mut ed, &mut d, p);
         }
         assert_eq!(count(&d, EntityKind::Line), 3, "{:?}", d.sketch.entities().filter_map(|e| d.sketch.curve(e.id)).collect::<Vec<_>>());
+    }
+
+    /// Live2 hm1223-feel-on-edges s43-s50: a Line chain clicked from corner to corner of a block's top goes on from each
+    /// corner, and from a corner it has already used.
+    #[test]
+    fn a_line_chain_over_model_corners_keeps_its_segments() {
+        let (mut ed, mut d) = editor(Tool::Line);
+        let corner = |ed: &mut SketchEditor, d: &mut SketchData, at: DVec2, entity: u32| {
+            ed.pointer_move(d, at, false, false);
+            ed.apply_external_snap(ExternalSnap::Vertex { position: at, reference: noshape_model::reference::Reference::SketchEntity { sketch: FeatureId(9), entity } });
+            ed.tool_down(d, at, None, false, false);
+            ed.tool_up(d, at);
+        };
+        corner(&mut ed, &mut d, v(0.01, 0.005), 1);
+        corner(&mut ed, &mut d, v(0.05, 0.005), 2);
+        corner(&mut ed, &mut d, v(0.05, 0.035), 3);
+        assert_eq!(count(&d, EntityKind::Line), 2, "the second click goes on from the corner");
+        let corners = d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Coincident { .. })).count();
+        assert_eq!((corners, shared_ends(&d.sketch).len()), (3, 1), "live's four Coincidents: three corners and the joint");
+        click(&mut ed, &mut d, v(0.03, 0.05));
+        assert_eq!(count(&d, EntityKind::Line), 3);
     }
 
     /// Live walk3-1121 (6a): a tangent arc started at a line's end on the Origin is made, Tangent to the line and
