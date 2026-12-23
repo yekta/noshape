@@ -9,7 +9,7 @@ use glam::{Mat4, Vec3};
 use std::hash::{Hash, Hasher};
 use std::sync::{Arc, Weak};
 
-const SIZE: u32 = 512;
+const SIZE: u32 = 256;
 pub(crate) const FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::R8Unorm;
 /// The ground shown round the parts and the height over it where a part's shadow has faded to a third, as shares of
 /// their size.

@@ -31,9 +31,9 @@ fn vs_blur(@builtin(vertex_index) i: u32, @builtin(instance_index) pass_: u32) -
 fn fs_blur(i: Out) -> @location(0) vec4<f32> {
     var sum = 0.0;
     var weights = 0.0;
-    for (var k = -6; k <= 6; k++) {
+    for (var k = -3; k <= 3; k++) {
         let x = f32(k);
-        let w = exp(-x * x / 14.0);
+        let w = exp(-x * x / 3.5);
         sum += w * textureSampleLevel(map, smooth_, i.uv + i.step * x, 0.0).r;
         weights += w;
     }
