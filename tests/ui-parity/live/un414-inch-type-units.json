@@ -1,23 +1,23 @@
 {
  "scenario": "un414-inch-type-units",
- "recorded": "2026-12-06T15:37:27.092Z",
+ "recorded": "2026-12-23T05:35:30.832Z",
  "app": {
   "name": "live",
-  "version": "web runtime 0adacf98979b8345c542",
+  "version": "web runtime 4c2d0459d25659e861f8",
   "platform": "linux (Chrome over CDP, software GL)",
   "viewport": [
    1919,
    992
   ],
-  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-03.2"
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-16.1"
  },
  "live": {
-  "document": "644517511b64134f38edd2ae",
-  "workspace": "b3f761018dee07404eee9fb0",
-  "element": "48752f497fe55f8d2e01cd5c",
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "96663039d748842f7c25efc6",
+  "element": "b0f0fa5522e98549b2f11dc0",
   "start": "block",
-  "startElement": "40a0ffc6dd06ae7f02cd1191",
-  "runner": "live2 .nstate-uip-2.json"
+  "startElement": "d0643b8ab31b96fd21acb45e",
+  "runner": "live2 .nstate-uip-4.json"
  },
  "start": {
   "focus": {
@@ -104,8 +104,106 @@
     }
    },
    "ok": true,
-   "ti": 26560,
-   "tdown": 28093,
+   "ti": 35250,
+   "tmove": 35294,
+   "moves": 2,
+   "mt": [
+    35294,
+    35303,
+    35315,
+    35332,
+    35349,
+    35366,
+    35382,
+    35399,
+    35416,
+    35433,
+    35449,
+    35466,
+    35484,
+    35500,
+    35516,
+    35532,
+    35550,
+    35566,
+    35582,
+    35599,
+    35616,
+    35632,
+    35649,
+    35666,
+    35683,
+    35699,
+    35716,
+    35732,
+    35749,
+    35806,
+    35857,
+    35879,
+    35906,
+    35943,
+    35987,
+    36023,
+    36057,
+    36084,
+    36114,
+    36155,
+    36185,
+    36215,
+    36242,
+    36292,
+    36323,
+    36353,
+    36378,
+    36413,
+    36439,
+    36456,
+    36481,
+    36500,
+    36517,
+    36550,
+    36577,
+    36599,
+    36617,
+    36634,
+    36650,
+    36667,
+    36682,
+    36701,
+    36716,
+    36732,
+    36752,
+    36767,
+    36782,
+    36800,
+    36817,
+    36833,
+    36850,
+    36866,
+    36883,
+    36899,
+    36916,
+    36933,
+    36949,
+    36966,
+    36982,
+    37000,
+    37016,
+    37033,
+    37051,
+    37066,
+    37092,
+    37364
+   ],
+   "tdown": 37364,
+   "at": [
+    155,
+    20
+   ],
+   "atExact": [
+    155,
+    20
+   ],
    "state": {
     "focus": {
      "kind": "none"
@@ -113,7 +211,62 @@
     "dialog": null,
     "dialogs": [],
     "panels": null,
-    "list": null,
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Rename document",
+      "Move to\u2026",
+      "Document details\u2026",
+      "Restore deleted workspaces\u2026",
+      "Copy workspace\u2026",
+      "Update workspace\u2026",
+      "Workspace units\u2026",
+      "Workspace properties\u2026",
+      "Switch to view only mode",
+      "Print\u2026",
+      "Close document"
+     ],
+     "highlighted": null,
+     "disabled": []
+    },
+    "lists": [
+     {
+      "kind": "menu",
+      "rows": [
+       "Rename document",
+       "Move to\u2026",
+       "Document details\u2026",
+       "Restore deleted workspaces\u2026",
+       "Copy workspace\u2026",
+       "Update workspace\u2026",
+       "Workspace units\u2026",
+       "Workspace properties\u2026",
+       "Switch to view only mode",
+       "Print\u2026",
+       "Close document"
+      ],
+      "highlighted": null,
+      "disabled": []
+     },
+     {
+      "kind": "context-menu",
+      "rows": [
+       "Rename document",
+       "Move to\u2026",
+       "Document details\u2026",
+       "Restore deleted workspaces\u2026",
+       "Copy workspace\u2026",
+       "Update workspace\u2026",
+       "Workspace units\u2026",
+       "Workspace properties\u2026",
+       "Switch to view only mode",
+       "Print\u2026",
+       "Close document"
+      ],
+      "highlighted": null,
+      "disabled": []
+     }
+    ],
     "selection": {
      "count": 0,
      "items": []
@@ -181,211 +334,9 @@
     },
     "measure": null
    },
-   "t": 37426,
-   "te": 37426,
-   "liveAction": {
-    "js": "u-inch",
-    "result": {
-     "before": [
-      [
-       "Millimeter",
-       "Centimeter/Foot/Inch"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Inch per second squared",
-       "Foot per second squared/Inch per second squared/Meter per second squared"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Degree",
-       "Degree/Radian"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Degree per second",
-       "Degree per second/Radian per second/Revolutions per minute"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound",
-       "Gram/Kilogram/Ounce"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound per cubic inch",
-       "Gram per cubic centimeter/Gram per liter/Gram per milliliter"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound-force",
-       "Kilonewton/Newton/Pound-force"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Hertz",
-       "Hertz"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Inch-pound",
-       "Foot-pound/Inch-pound/Newton-meter"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound per square inch",
-       "Gigapascal/Kilopascal/Kilopound per square inch"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Foot-pound force",
-       "Foot-pound force/Joule"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ]
-     ],
-     "done": [
-      [
-       [
-        "Millimeter",
-        "Inch",
-        "Yard"
-       ],
-       0,
-       "Inch",
-       null
-      ]
-     ],
-     "after": [
-      [
-       "Inch",
-       "Centimeter/Foot/Inch"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Inch per second squared",
-       "Foot per second squared/Inch per second squared/Meter per second squared"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Degree",
-       "Degree/Radian"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Degree per second",
-       "Degree per second/Radian per second/Revolutions per minute"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound",
-       "Gram/Kilogram/Ounce"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound per cubic inch",
-       "Gram per cubic centimeter/Gram per liter/Gram per milliliter"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound-force",
-       "Kilonewton/Newton/Pound-force"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Hertz",
-       "Hertz"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Inch-pound",
-       "Foot-pound/Inch-pound/Newton-meter"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound per square inch",
-       "Gigapascal/Kilopascal/Kilopound per square inch"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Foot-pound force",
-       "Foot-pound force/Joule"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ]
-     ],
-     "ok": [
-      542,
-      93,
-      "ns-dialog-button-ok button-ok"
-     ],
-     "panelStillOpen": false
-    }
-   }
+   "t": 39301,
+   "te": 39301,
+   "shot": "hm1222-un414-inch-type-units--t1-s01.png"
   },
   {
    "step": 2,
@@ -396,15 +347,205 @@
     }
    },
    "ok": true,
-   "ti": 26560,
-   "tdown": 28093,
+   "ti": 39610,
+   "tmove": 39681,
+   "moves": 3,
+   "mt": [
+    39681,
+    39698,
+    39717,
+    39737,
+    39754,
+    39765,
+    39790,
+    39802,
+    39816,
+    39840,
+    39849,
+    39865,
+    39892,
+    39901,
+    39915,
+    39941,
+    39966,
+    39989,
+    40000,
+    40018,
+    40047,
+    40067,
+    40082,
+    40110,
+    40381,
+    40389,
+    40398,
+    40416,
+    41134
+   ],
+   "tdown": 41134,
+   "at": [
+    252,
+    236
+   ],
+   "atExact": [
+    252.3203125,
+    235.6875
+   ],
    "state": {
     "focus": {
      "kind": "none"
     },
-    "dialog": null,
+    "dialog": {
+     "kind": "panel",
+     "title": "Workspace units",
+     "text": [
+      "Length",
+      "Length default unit",
+      "Display decimals",
+      "Linear acceleration default unit",
+      "Display decimals",
+      "Angle",
+      "Angle default unit",
+      "Display decimals",
+      "Angular velocity default unit",
+      "Display decimals",
+      "Mechanical",
+      "Mass default unit",
+      "Display decimals",
+      "Density default unit",
+      "Display decimals",
+      "Force default unit",
+      "Display decimals",
+      "Frequency default unit",
+      "Display decimals",
+      "Moment default unit",
+      "Display decimals",
+      "Pressure default unit",
+      "Display decimals",
+      "Energy default unit",
+      "Display decimals"
+     ],
+     "fields": [
+      {
+       "label": "Length default unit",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Length display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Linear acceleration default unit",
+       "kind": "select",
+       "value": "Inch per second squared"
+      },
+      {
+       "label": "Linear acceleration display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Angle default unit",
+       "kind": "select",
+       "value": "Degree"
+      },
+      {
+       "label": "Angle display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Angular velocity default unit",
+       "kind": "select",
+       "value": "Degree per second"
+      },
+      {
+       "label": "Angular velocity display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Mass default unit",
+       "kind": "select",
+       "value": "Pound"
+      },
+      {
+       "label": "Mass display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Density default unit",
+       "kind": "select",
+       "value": "Pound per cubic inch"
+      },
+      {
+       "label": "Density display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Force default unit",
+       "kind": "select",
+       "value": "Pound-force"
+      },
+      {
+       "label": "Force display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Frequency default unit",
+       "kind": "select",
+       "value": "Hertz"
+      },
+      {
+       "label": "Frequency display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Moment default unit",
+       "kind": "select",
+       "value": "Inch-pound"
+      },
+      {
+       "label": "Moment display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Pressure default unit",
+       "kind": "select",
+       "value": "Pound per square inch"
+      },
+      {
+       "label": "Pressure display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Energy default unit",
+       "kind": "select",
+       "value": "Foot-pound force"
+      },
+      {
+       "label": "Energy display decimals",
+       "kind": "select",
+       "value": "0.123"
+      }
+     ]
+    },
     "dialogs": [],
-    "panels": null,
+    "panels": [
+     {
+      "id": "model-settings-content",
+      "title": "Workspace units",
+      "text": "Workspace units / Length / Length default unit / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Display decimals / 0 / 0.1 / 0.12 / 0.123 / 0.1234 / 0.12345 / Linear acceleration default unit / Foot per second squared / Inch per second squared / Meter per second squared / Millimeter per second squared / Display decimals / 0 / 0.1 / 0.12 / 0.123 / 0.1234 / 0.12345 / 0.123456 / Angle / Angle default unit / Degree / Radian / Display decimals / 0 / 0.1 / 0.12 / 0.123 / 0.1234 / 0.12345 / 0.1",
+      "inputs": []
+     }
+    ],
     "list": null,
     "selection": {
      "count": 0,
@@ -473,211 +614,9 @@
     },
     "measure": null
    },
-   "t": 37426,
-   "te": 37426,
-   "liveAction": {
-    "js": "u-inch",
-    "result": {
-     "before": [
-      [
-       "Millimeter",
-       "Centimeter/Foot/Inch"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Inch per second squared",
-       "Foot per second squared/Inch per second squared/Meter per second squared"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Degree",
-       "Degree/Radian"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Degree per second",
-       "Degree per second/Radian per second/Revolutions per minute"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound",
-       "Gram/Kilogram/Ounce"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound per cubic inch",
-       "Gram per cubic centimeter/Gram per liter/Gram per milliliter"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound-force",
-       "Kilonewton/Newton/Pound-force"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Hertz",
-       "Hertz"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Inch-pound",
-       "Foot-pound/Inch-pound/Newton-meter"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound per square inch",
-       "Gigapascal/Kilopascal/Kilopound per square inch"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Foot-pound force",
-       "Foot-pound force/Joule"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ]
-     ],
-     "done": [
-      [
-       [
-        "Millimeter",
-        "Inch",
-        "Yard"
-       ],
-       0,
-       "Inch",
-       null
-      ]
-     ],
-     "after": [
-      [
-       "Inch",
-       "Centimeter/Foot/Inch"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Inch per second squared",
-       "Foot per second squared/Inch per second squared/Meter per second squared"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Degree",
-       "Degree/Radian"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Degree per second",
-       "Degree per second/Radian per second/Revolutions per minute"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound",
-       "Gram/Kilogram/Ounce"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound per cubic inch",
-       "Gram per cubic centimeter/Gram per liter/Gram per milliliter"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound-force",
-       "Kilonewton/Newton/Pound-force"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Hertz",
-       "Hertz"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Inch-pound",
-       "Foot-pound/Inch-pound/Newton-meter"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound per square inch",
-       "Gigapascal/Kilopascal/Kilopound per square inch"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Foot-pound force",
-       "Foot-pound force/Joule"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ]
-     ],
-     "ok": [
-      542,
-      93,
-      "ns-dialog-button-ok button-ok"
-     ],
-     "panelStillOpen": false
-    }
-   }
+   "t": 43262,
+   "te": 43262,
+   "shot": "hm1222-un414-inch-type-units--t1-s02.png"
   },
   {
    "step": 3,
@@ -689,15 +628,185 @@
     }
    },
    "ok": true,
-   "ti": 26560,
-   "tdown": 28093,
+   "ti": 43512,
+   "tmove": 43532,
+   "moves": 1,
+   "mt": [
+    43532,
+    43555,
+    43572,
+    43598,
+    43617,
+    43633,
+    43650,
+    43668,
+    43694,
+    43717,
+    43745,
+    43767,
+    43784
+   ],
+   "at": [
+    362,
+    180
+   ],
+   "via": "native select: option picked by its label",
    "state": {
     "focus": {
      "kind": "none"
     },
-    "dialog": null,
+    "dialog": {
+     "kind": "panel",
+     "title": "Workspace units",
+     "text": [
+      "Length",
+      "Length default unit",
+      "Display decimals",
+      "Linear acceleration default unit",
+      "Display decimals",
+      "Angle",
+      "Angle default unit",
+      "Display decimals",
+      "Angular velocity default unit",
+      "Display decimals",
+      "Mechanical",
+      "Mass default unit",
+      "Display decimals",
+      "Density default unit",
+      "Display decimals",
+      "Force default unit",
+      "Display decimals",
+      "Frequency default unit",
+      "Display decimals",
+      "Moment default unit",
+      "Display decimals",
+      "Pressure default unit",
+      "Display decimals",
+      "Energy default unit",
+      "Display decimals"
+     ],
+     "fields": [
+      {
+       "label": "Length default unit",
+       "kind": "select",
+       "value": "Inch"
+      },
+      {
+       "label": "Length display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Linear acceleration default unit",
+       "kind": "select",
+       "value": "Inch per second squared"
+      },
+      {
+       "label": "Linear acceleration display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Angle default unit",
+       "kind": "select",
+       "value": "Degree"
+      },
+      {
+       "label": "Angle display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Angular velocity default unit",
+       "kind": "select",
+       "value": "Degree per second"
+      },
+      {
+       "label": "Angular velocity display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Mass default unit",
+       "kind": "select",
+       "value": "Pound"
+      },
+      {
+       "label": "Mass display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Density default unit",
+       "kind": "select",
+       "value": "Pound per cubic inch"
+      },
+      {
+       "label": "Density display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Force default unit",
+       "kind": "select",
+       "value": "Pound-force"
+      },
+      {
+       "label": "Force display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Frequency default unit",
+       "kind": "select",
+       "value": "Hertz"
+      },
+      {
+       "label": "Frequency display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Moment default unit",
+       "kind": "select",
+       "value": "Inch-pound"
+      },
+      {
+       "label": "Moment display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Pressure default unit",
+       "kind": "select",
+       "value": "Pound per square inch"
+      },
+      {
+       "label": "Pressure display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Energy default unit",
+       "kind": "select",
+       "value": "Foot-pound force"
+      },
+      {
+       "label": "Energy display decimals",
+       "kind": "select",
+       "value": "0.123"
+      }
+     ]
+    },
     "dialogs": [],
-    "panels": null,
+    "panels": [
+     {
+      "id": "model-settings-content",
+      "title": "Workspace units",
+      "text": "Workspace units / Length / Length default unit / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Display decimals / 0 / 0.1 / 0.12 / 0.123 / 0.1234 / 0.12345 / 0.123456 / Linear acceleration default unit / Foot per second squared / Inch per second squared / Meter per second squared / Millimeter per second squared / Display decimals / 0 / 0.1 / 0.12 / 0.123 / 0.1234 / 0.12345 / 0.123456 / Angle / Angle default unit / Degree / Radian / Display decimals / 0 / 0.1 / 0.12 / 0.123 / 0.1234 / 0.",
+      "inputs": []
+     }
+    ],
     "list": null,
     "selection": {
      "count": 0,
@@ -766,211 +875,9 @@
     },
     "measure": null
    },
-   "t": 37426,
-   "te": 37426,
-   "liveAction": {
-    "js": "u-inch",
-    "result": {
-     "before": [
-      [
-       "Millimeter",
-       "Centimeter/Foot/Inch"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Inch per second squared",
-       "Foot per second squared/Inch per second squared/Meter per second squared"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Degree",
-       "Degree/Radian"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Degree per second",
-       "Degree per second/Radian per second/Revolutions per minute"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound",
-       "Gram/Kilogram/Ounce"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound per cubic inch",
-       "Gram per cubic centimeter/Gram per liter/Gram per milliliter"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound-force",
-       "Kilonewton/Newton/Pound-force"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Hertz",
-       "Hertz"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Inch-pound",
-       "Foot-pound/Inch-pound/Newton-meter"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound per square inch",
-       "Gigapascal/Kilopascal/Kilopound per square inch"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Foot-pound force",
-       "Foot-pound force/Joule"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ]
-     ],
-     "done": [
-      [
-       [
-        "Millimeter",
-        "Inch",
-        "Yard"
-       ],
-       0,
-       "Inch",
-       null
-      ]
-     ],
-     "after": [
-      [
-       "Inch",
-       "Centimeter/Foot/Inch"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Inch per second squared",
-       "Foot per second squared/Inch per second squared/Meter per second squared"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Degree",
-       "Degree/Radian"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Degree per second",
-       "Degree per second/Radian per second/Revolutions per minute"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound",
-       "Gram/Kilogram/Ounce"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound per cubic inch",
-       "Gram per cubic centimeter/Gram per liter/Gram per milliliter"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound-force",
-       "Kilonewton/Newton/Pound-force"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Hertz",
-       "Hertz"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Inch-pound",
-       "Foot-pound/Inch-pound/Newton-meter"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound per square inch",
-       "Gigapascal/Kilopascal/Kilopound per square inch"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Foot-pound force",
-       "Foot-pound force/Joule"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ]
-     ],
-     "ok": [
-      542,
-      93,
-      "ns-dialog-button-ok button-ok"
-     ],
-     "panelStillOpen": false
-    }
-   }
+   "t": 45927,
+   "te": 45927,
+   "shot": "hm1222-un414-inch-type-units--t1-s03.png"
   },
   {
    "step": 4,
@@ -981,8 +888,42 @@
     }
    },
    "ok": true,
-   "ti": 26560,
-   "tdown": 28093,
+   "ti": 46234,
+   "tmove": 46312,
+   "moves": 2,
+   "mt": [
+    46312,
+    46323,
+    46336,
+    46350,
+    46384,
+    46408,
+    46440,
+    46452,
+    46467,
+    46494,
+    46526,
+    46535,
+    46549,
+    46567,
+    46583,
+    46600,
+    46616,
+    46633,
+    46660,
+    46668,
+    46692,
+    46959
+   ],
+   "tdown": 46959,
+   "at": [
+    542,
+    93
+   ],
+   "atExact": [
+    542,
+    93
+   ],
    "state": {
     "focus": {
      "kind": "none"
@@ -1058,211 +999,9 @@
     },
     "measure": null
    },
-   "t": 37426,
-   "te": 37426,
-   "liveAction": {
-    "js": "u-inch",
-    "result": {
-     "before": [
-      [
-       "Millimeter",
-       "Centimeter/Foot/Inch"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Inch per second squared",
-       "Foot per second squared/Inch per second squared/Meter per second squared"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Degree",
-       "Degree/Radian"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Degree per second",
-       "Degree per second/Radian per second/Revolutions per minute"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound",
-       "Gram/Kilogram/Ounce"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound per cubic inch",
-       "Gram per cubic centimeter/Gram per liter/Gram per milliliter"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound-force",
-       "Kilonewton/Newton/Pound-force"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Hertz",
-       "Hertz"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Inch-pound",
-       "Foot-pound/Inch-pound/Newton-meter"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound per square inch",
-       "Gigapascal/Kilopascal/Kilopound per square inch"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Foot-pound force",
-       "Foot-pound force/Joule"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ]
-     ],
-     "done": [
-      [
-       [
-        "Millimeter",
-        "Inch",
-        "Yard"
-       ],
-       0,
-       "Inch",
-       null
-      ]
-     ],
-     "after": [
-      [
-       "Inch",
-       "Centimeter/Foot/Inch"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Inch per second squared",
-       "Foot per second squared/Inch per second squared/Meter per second squared"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Degree",
-       "Degree/Radian"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Degree per second",
-       "Degree per second/Radian per second/Revolutions per minute"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound",
-       "Gram/Kilogram/Ounce"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound per cubic inch",
-       "Gram per cubic centimeter/Gram per liter/Gram per milliliter"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound-force",
-       "Kilonewton/Newton/Pound-force"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Hertz",
-       "Hertz"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Inch-pound",
-       "Foot-pound/Inch-pound/Newton-meter"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound per square inch",
-       "Gigapascal/Kilopascal/Kilopound per square inch"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Foot-pound force",
-       "Foot-pound force/Joule"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ]
-     ],
-     "ok": [
-      542,
-      93,
-      "ns-dialog-button-ok button-ok"
-     ],
-     "panelStillOpen": false
-    }
-   }
+   "t": 49084,
+   "te": 49084,
+   "shot": "hm1222-un414-inch-type-units--t1-s04.png"
   },
   {
    "step": 5,
@@ -1272,7 +1011,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 37426,
+   "ti": 49291,
    "state": {
     "focus": {
      "kind": "none"
@@ -1348,41 +1087,8 @@
     },
     "measure": null
    },
-   "t": 40778,
-   "te": 40778,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
-      },
-      {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      }
-     ]
-    }
-   ]
+   "t": 52640,
+   "te": 52640
   },
   {
    "step": 6,
@@ -1391,8 +1097,8 @@
     "name": "units-inch"
    },
    "ok": true,
-   "ti": 42614,
-   "shot": "/root/live-scratch/uipshots/un414-inch-type-units-units-inch.png",
+   "ti": 52640,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1222-un414-inch-type-units--t1-units-inch.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -1468,8 +1174,8 @@
     },
     "measure": null
    },
-   "t": 44628,
-   "te": 44628
+   "t": 54685,
+   "te": 54685
   },
   {
    "step": 7,
@@ -1480,10 +1186,67 @@
     }
    },
    "ok": true,
-   "ti": 44628,
-   "tmove": 45001,
-   "moves": 1,
-   "tdown": 45315,
+   "ti": 54685,
+   "tmove": 55031,
+   "moves": 3,
+   "mt": [
+    55031,
+    55041,
+    55050,
+    55066,
+    55083,
+    55100,
+    55116,
+    55133,
+    55149,
+    55167,
+    55182,
+    55200,
+    55217,
+    55233,
+    55250,
+    55268,
+    55284,
+    55301,
+    55315,
+    55333,
+    55350,
+    55367,
+    55383,
+    55401,
+    55417,
+    55434,
+    55451,
+    55467,
+    55484,
+    55500,
+    55516,
+    55533,
+    55550,
+    55577,
+    55602,
+    55637,
+    55686,
+    55715,
+    55761,
+    55997,
+    56016,
+    56050,
+    56072,
+    56156,
+    56187,
+    56210,
+    56238,
+    56256,
+    56272,
+    56290,
+    56336,
+    56384,
+    56503,
+    56764,
+    56771
+   ],
+   "tdown": 56764,
    "at": [
     70,
     313
@@ -1770,8 +1533,9 @@
     },
     "measure": null
    },
-   "t": 47917,
-   "te": 47917
+   "t": 59128,
+   "te": 59128,
+   "shot": "hm1222-un414-inch-type-units--t1-s07.png"
   },
   {
    "step": 8,
@@ -1780,7 +1544,7 @@
     "until": "dialog"
    },
    "ok": true,
-   "ti": 47917,
+   "ti": 59382,
    "state": {
     "focus": {
      "kind": "field",
@@ -2059,8 +1823,8 @@
     },
     "measure": null
    },
-   "t": 52266,
-   "te": 52267
+   "t": 63716,
+   "te": 63716
   },
   {
    "step": 9,
@@ -2070,7 +1834,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 52267,
+   "ti": 63717,
    "state": {
     "focus": {
      "kind": "field",
@@ -2349,8 +2113,8 @@
     },
     "measure": null
    },
-   "t": 55261,
-   "te": 55261
+   "t": 66859,
+   "te": 66859
   },
   {
    "step": 10,
@@ -2361,10 +2125,43 @@
     }
    },
    "ok": true,
-   "ti": 55261,
-   "tmove": 55295,
-   "moves": 1,
-   "tdown": 55679,
+   "ti": 66860,
+   "tmove": 66935,
+   "moves": 2,
+   "mt": [
+    66935,
+    66947,
+    66967,
+    66989,
+    67006,
+    67019,
+    67035,
+    67072,
+    67102,
+    67147,
+    67322,
+    67414,
+    67466,
+    67619,
+    67630,
+    67652,
+    67686,
+    67715,
+    67747,
+    67810,
+    67938,
+    67999,
+    68129,
+    68191,
+    68255,
+    68304,
+    68364,
+    68384,
+    68399,
+    68419,
+    68683
+   ],
+   "tdown": 68683,
    "at": [
     359,
     257
@@ -2657,8 +2454,9 @@
     },
     "measure": null
    },
-   "t": 57566,
-   "te": 57566
+   "t": 70649,
+   "te": 70649,
+   "shot": "hm1222-un414-inch-type-units--t1-s10.png"
   },
   {
    "step": 11,
@@ -2667,15 +2465,13 @@
     "key": "mod+a"
    },
    "ok": true,
-   "ti": 57566,
+   "ti": 70876,
    "pointer": {
     "at": [
      358,
      257
     ],
-    "hover": [
-     "FAgvuZAayZRza3J_0"
-    ],
+    "hover": [],
     "element": "input.os-param-number.dropdown-source"
    },
    "state": {
@@ -2962,8 +2758,9 @@
     },
     "measure": null
    },
-   "t": 59442,
-   "te": 59442
+   "t": 72777,
+   "te": 72777,
+   "shot": "hm1222-un414-inch-type-units--t1-s11.png"
   },
   {
    "step": 12,
@@ -2972,8 +2769,8 @@
     "text": "1"
    },
    "ok": true,
-   "ti": 59442,
-   "tdown": 59442,
+   "ti": 73017,
+   "tdown": 73017,
    "state": {
     "focus": {
      "kind": "field",
@@ -3258,8 +3055,9 @@
     },
     "measure": null
    },
-   "t": 61377,
-   "te": 61377
+   "t": 74935,
+   "te": 74935,
+   "shot": "hm1222-un414-inch-type-units--t1-s12.png"
   },
   {
    "step": 13,
@@ -3268,18 +3066,16 @@
     "key": "Tab"
    },
    "ok": true,
-   "ti": 61377,
+   "ti": 75150,
    "pointer": {
     "at": [
      358,
      257
     ],
-    "hover": [
-     "FAgvuZAayZRza3J_0"
-    ],
+    "hover": [],
     "element": "input.os-param-number.dropdown-source"
    },
-   "tdown": 61383,
+   "tdown": 75156,
    "state": {
     "focus": {
      "kind": "field",
@@ -3558,8 +3354,9 @@
     },
     "measure": null
    },
-   "t": 63347,
-   "te": 63347
+   "t": 77047,
+   "te": 77047,
+   "shot": "hm1222-un414-inch-type-units--t1-s13.png"
   },
   {
    "step": 14,
@@ -3569,7 +3366,7 @@
     "ms": 1800
    },
    "ok": true,
-   "ti": 63347,
+   "ti": 77281,
    "state": {
     "focus": {
      "kind": "field",
@@ -3848,85 +3645,8 @@
     },
     "measure": null
    },
-   "t": 66980,
-   "te": 66980,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
-      },
-      {
-       "cls": "feature-dialog-main ns-dialog-frame",
-       "text": "Extrude 1 | Solid | Surface | Thin | New | Add | Remove | Intersect | Faces and sketch regions to extrude | Face of Sketch 1 | \u00d7 | Blind | Depth | Direction | Starting offset | Symmetric | Draft | Second end position",
-       "inputs": [
-        {
-         "l": "Select box focus",
-         "t": "text",
-         "v": ""
-        },
-        {
-         "l": "",
-         "t": "text",
-         "v": "1 in"
-        },
-        {
-         "l": "Direction",
-         "t": "checkbox",
-         "v": false
-        },
-        {
-         "l": "Starting offset",
-         "t": "checkbox",
-         "v": false
-        },
-        {
-         "l": "Symmetric",
-         "t": "checkbox",
-         "v": false
-        },
-        {
-         "l": "Draft",
-         "t": "checkbox",
-         "v": false
-        },
-        {
-         "l": "Second end position",
-         "t": "checkbox",
-         "v": false
-        }
-       ],
-       "buttons": [
-        "Select box focus"
-       ]
-      },
-      {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      }
-     ]
-    }
-   ]
+   "t": 80903,
+   "te": 80903
   },
   {
    "step": 15,
@@ -3935,8 +3655,8 @@
     "name": "typed-1"
    },
    "ok": true,
-   "ti": 68827,
-   "shot": "/root/live-scratch/uipshots/un414-inch-type-units-typed-1.png",
+   "ti": 80903,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1222-un414-inch-type-units--t1-typed-1.png",
    "state": {
     "focus": {
      "kind": "field",
@@ -4215,8 +3935,8 @@
     },
     "measure": null
    },
-   "t": 70864,
-   "te": 70864
+   "t": 82925,
+   "te": 82925
   },
   {
    "step": 16,
@@ -4227,10 +3947,16 @@
     }
    },
    "ok": true,
-   "ti": 70864,
-   "tmove": 70899,
-   "moves": 1,
-   "tdown": 71174,
+   "ti": 82926,
+   "tmove": 82966,
+   "moves": 2,
+   "mt": [
+    82966,
+    82976,
+    82987,
+    83247
+   ],
+   "tdown": 83247,
    "at": [
     359,
     257
@@ -4523,8 +4249,9 @@
     },
     "measure": null
    },
-   "t": 73063,
-   "te": 73063
+   "t": 85118,
+   "te": 85118,
+   "shot": "hm1222-un414-inch-type-units--t1-s16.png"
   },
   {
    "step": 17,
@@ -4533,15 +4260,13 @@
     "key": "mod+a"
    },
    "ok": true,
-   "ti": 73063,
+   "ti": 85353,
    "pointer": {
     "at": [
      358,
      257
     ],
-    "hover": [
-     "FAgvuZAayZRza3J_0"
-    ],
+    "hover": [],
     "element": "input.os-param-number.dropdown-source"
    },
    "state": {
@@ -4828,8 +4553,9 @@
     },
     "measure": null
    },
-   "t": 74917,
-   "te": 74917
+   "t": 87226,
+   "te": 87226,
+   "shot": "hm1222-un414-inch-type-units--t1-s17.png"
   },
   {
    "step": 18,
@@ -4838,8 +4564,8 @@
     "text": "20 mm"
    },
    "ok": true,
-   "ti": 74917,
-   "tdown": 74917,
+   "ti": 87450,
+   "tdown": 87450,
    "state": {
     "focus": {
      "kind": "field",
@@ -5137,8 +4863,9 @@
     },
     "measure": null
    },
-   "t": 77286,
-   "te": 77286
+   "t": 89932,
+   "te": 89932,
+   "shot": "hm1222-un414-inch-type-units--t1-s18.png"
   },
   {
    "step": 19,
@@ -5147,18 +4874,16 @@
     "key": "Tab"
    },
    "ok": true,
-   "ti": 77286,
+   "ti": 90141,
    "pointer": {
     "at": [
      358,
      257
     ],
-    "hover": [
-     "FAgvuZAayZRza3J_0"
-    ],
+    "hover": [],
     "element": "input.os-param-number.dropdown-source"
    },
-   "tdown": 77291,
+   "tdown": 90146,
    "state": {
     "focus": {
      "kind": "field",
@@ -5437,8 +5162,9 @@
     },
     "measure": null
    },
-   "t": 79189,
-   "te": 79189
+   "t": 92047,
+   "te": 92047,
+   "shot": "hm1222-un414-inch-type-units--t1-s19.png"
   },
   {
    "step": 20,
@@ -5448,7 +5174,7 @@
     "ms": 1800
    },
    "ok": true,
-   "ti": 79189,
+   "ti": 92259,
    "state": {
     "focus": {
      "kind": "field",
@@ -5727,85 +5453,8 @@
     },
     "measure": null
    },
-   "t": 82821,
-   "te": 82821,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
-      },
-      {
-       "cls": "feature-dialog-main ns-dialog-frame",
-       "text": "Extrude 1 | Solid | Surface | Thin | New | Add | Remove | Intersect | Faces and sketch regions to extrude | Face of Sketch 1 | \u00d7 | Blind | Depth | Direction | Starting offset | Symmetric | Draft | Second end position",
-       "inputs": [
-        {
-         "l": "Select box focus",
-         "t": "text",
-         "v": ""
-        },
-        {
-         "l": "",
-         "t": "text",
-         "v": "0.787 in"
-        },
-        {
-         "l": "Direction",
-         "t": "checkbox",
-         "v": false
-        },
-        {
-         "l": "Starting offset",
-         "t": "checkbox",
-         "v": false
-        },
-        {
-         "l": "Symmetric",
-         "t": "checkbox",
-         "v": false
-        },
-        {
-         "l": "Draft",
-         "t": "checkbox",
-         "v": false
-        },
-        {
-         "l": "Second end position",
-         "t": "checkbox",
-         "v": false
-        }
-       ],
-       "buttons": [
-        "Select box focus"
-       ]
-      },
-      {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      }
-     ]
-    }
-   ]
+   "t": 95891,
+   "te": 95891
   },
   {
    "step": 21,
@@ -5814,8 +5463,8 @@
     "name": "typed-20mm"
    },
    "ok": true,
-   "ti": 84658,
-   "shot": "/root/live-scratch/uipshots/un414-inch-type-units-typed-20mm.png",
+   "ti": 95891,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1222-un414-inch-type-units--t1-typed-20mm.png",
    "state": {
     "focus": {
      "kind": "field",
@@ -6094,8 +5743,8 @@
     },
     "measure": null
    },
-   "t": 86685,
-   "te": 86686
+   "t": 97890,
+   "te": 97890
   },
   {
    "step": 22,
@@ -6106,10 +5755,16 @@
     }
    },
    "ok": true,
-   "ti": 86686,
-   "tmove": 86724,
-   "moves": 1,
-   "tdown": 87008,
+   "ti": 97890,
+   "tmove": 97934,
+   "moves": 2,
+   "mt": [
+    97934,
+    97943,
+    97952,
+    98214
+   ],
+   "tdown": 98214,
    "at": [
     359,
     257
@@ -6402,8 +6057,9 @@
     },
     "measure": null
    },
-   "t": 88875,
-   "te": 88875
+   "t": 100101,
+   "te": 100101,
+   "shot": "hm1222-un414-inch-type-units--t1-s22.png"
   },
   {
    "step": 23,
@@ -6412,15 +6068,13 @@
     "key": "mod+a"
    },
    "ok": true,
-   "ti": 88875,
+   "ti": 100317,
    "pointer": {
     "at": [
      358,
      257
     ],
-    "hover": [
-     "FAgvuZAayZRza3J_0"
-    ],
+    "hover": [],
     "element": "input.os-param-number.dropdown-source"
    },
    "state": {
@@ -6707,8 +6361,9 @@
     },
     "measure": null
    },
-   "t": 90732,
-   "te": 90732
+   "t": 102158,
+   "te": 102158,
+   "shot": "hm1222-un414-inch-type-units--t1-s23.png"
   },
   {
    "step": 24,
@@ -6717,8 +6372,8 @@
     "text": "1 in + 5 mm"
    },
    "ok": true,
-   "ti": 90732,
-   "tdown": 90732,
+   "ti": 102381,
+   "tdown": 102381,
    "state": {
     "focus": {
      "kind": "field",
@@ -7016,8 +6671,9 @@
     },
     "measure": null
    },
-   "t": 93724,
-   "te": 93724
+   "t": 105355,
+   "te": 105355,
+   "shot": "hm1222-un414-inch-type-units--t1-s24.png"
   },
   {
    "step": 25,
@@ -7026,18 +6682,16 @@
     "key": "Tab"
    },
    "ok": true,
-   "ti": 93724,
+   "ti": 105579,
    "pointer": {
     "at": [
      358,
      257
     ],
-    "hover": [
-     "FAgvuZAayZRza3J_0"
-    ],
+    "hover": [],
     "element": "input.os-param-number.dropdown-source"
    },
-   "tdown": 93734,
+   "tdown": 105587,
    "state": {
     "focus": {
      "kind": "field",
@@ -7316,8 +6970,9 @@
     },
     "measure": null
    },
-   "t": 95660,
-   "te": 95660
+   "t": 107501,
+   "te": 107501,
+   "shot": "hm1222-un414-inch-type-units--t1-s25.png"
   },
   {
    "step": 26,
@@ -7327,7 +6982,7 @@
     "ms": 1800
    },
    "ok": true,
-   "ti": 95660,
+   "ti": 107752,
    "state": {
     "focus": {
      "kind": "field",
@@ -7606,85 +7261,8 @@
     },
     "measure": null
    },
-   "t": 99287,
-   "te": 99287,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
-      },
-      {
-       "cls": "feature-dialog-main ns-dialog-frame",
-       "text": "Extrude 1 | Solid | Surface | Thin | New | Add | Remove | Intersect | Faces and sketch regions to extrude | Face of Sketch 1 | \u00d7 | Blind | Depth | Direction | Starting offset | Symmetric | Draft | Second end position",
-       "inputs": [
-        {
-         "l": "Select box focus",
-         "t": "text",
-         "v": ""
-        },
-        {
-         "l": "",
-         "t": "text",
-         "v": "1.197 in"
-        },
-        {
-         "l": "Direction",
-         "t": "checkbox",
-         "v": false
-        },
-        {
-         "l": "Starting offset",
-         "t": "checkbox",
-         "v": false
-        },
-        {
-         "l": "Symmetric",
-         "t": "checkbox",
-         "v": false
-        },
-        {
-         "l": "Draft",
-         "t": "checkbox",
-         "v": false
-        },
-        {
-         "l": "Second end position",
-         "t": "checkbox",
-         "v": false
-        }
-       ],
-       "buttons": [
-        "Select box focus"
-       ]
-      },
-      {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      }
-     ]
-    }
-   ]
+   "t": 111367,
+   "te": 111367
   },
   {
    "step": 27,
@@ -7693,8 +7271,8 @@
     "name": "typed-expr"
    },
    "ok": true,
-   "ti": 101163,
-   "shot": "/root/live-scratch/uipshots/un414-inch-type-units-typed-expr.png",
+   "ti": 111368,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1222-un414-inch-type-units--t1-typed-expr.png",
    "state": {
     "focus": {
      "kind": "field",
@@ -7973,8 +7551,8 @@
     },
     "measure": null
    },
-   "t": 103223,
-   "te": 103223
+   "t": 113380,
+   "te": 113380
   },
   {
    "step": 28,
@@ -7983,18 +7561,16 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 103223,
+   "ti": 113381,
    "pointer": {
     "at": [
      358,
      257
     ],
-    "hover": [
-     "FAgvuZAayZRza3J_0"
-    ],
+    "hover": [],
     "element": "input.os-param-number.dropdown-source"
    },
-   "tdown": 103227,
+   "tdown": 113385,
    "state": {
     "focus": {
      "kind": "none"
@@ -8070,8 +7646,9 @@
     },
     "measure": null
    },
-   "t": 106765,
-   "te": 106765
+   "t": 116870,
+   "te": 116870,
+   "shot": "hm1222-un414-inch-type-units--t1-s28.png"
   },
   {
    "step": 29,
@@ -8081,7 +7658,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 106765,
+   "ti": 117090,
    "state": {
     "focus": {
      "kind": "none"
@@ -8157,8 +7734,8 @@
     },
     "measure": null
    },
-   "t": 109682,
-   "te": 109682
+   "t": 119783,
+   "te": 119783
   },
   {
    "step": 30,
@@ -8167,18 +7744,16 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 109682,
+   "ti": 119784,
    "pointer": {
     "at": [
      358,
      257
     ],
-    "hover": [
-     "FAgvuZAayZRza3J_0"
-    ],
+    "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 109696,
+   "tdown": 119789,
    "state": {
     "focus": {
      "kind": "none"
@@ -8254,8 +7829,9 @@
     },
     "measure": null
    },
-   "t": 113061,
-   "te": 113061
+   "t": 123098,
+   "te": 123098,
+   "shot": "hm1222-un414-inch-type-units--t1-s30.png"
   },
   {
    "step": 31,
@@ -8265,7 +7841,7 @@
     "ms": 600
    },
    "ok": true,
-   "ti": 113061,
+   "ti": 123325,
    "state": {
     "focus": {
      "kind": "none"
@@ -8341,8 +7917,8 @@
     },
     "measure": null
    },
-   "t": 115506,
-   "te": 115506
+   "t": 125747,
+   "te": 125747
   },
   {
    "step": 32,
@@ -8351,18 +7927,16 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 115506,
+   "ti": 125747,
    "pointer": {
     "at": [
      358,
      257
     ],
-    "hover": [
-     "FAgvuZAayZRza3J_0"
-    ],
+    "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 115513,
+   "tdown": 125753,
    "state": {
     "focus": {
      "kind": "none"
@@ -8438,8 +8012,9 @@
     },
     "measure": null
    },
-   "t": 118875,
-   "te": 118875
+   "t": 129092,
+   "te": 129092,
+   "shot": "hm1222-un414-inch-type-units--t1-s32.png"
   },
   {
    "step": 33,
@@ -8449,7 +8024,7 @@
     "ms": 600
    },
    "ok": true,
-   "ti": 118875,
+   "ti": 129304,
    "state": {
     "focus": {
      "kind": "none"
@@ -8525,8 +8100,8 @@
     },
     "measure": null
    },
-   "t": 121322,
-   "te": 121322
+   "t": 131699,
+   "te": 131699
   },
   {
    "step": 34,
@@ -8537,8 +8112,53 @@
     }
    },
    "ok": true,
-   "ti": 121322,
-   "tdown": 122765,
+   "ti": 131700,
+   "tmove": 131727,
+   "moves": 2,
+   "mt": [
+    131727,
+    131737,
+    131746,
+    131763,
+    131781,
+    131797,
+    131812,
+    131829,
+    131846,
+    131864,
+    131880,
+    131897,
+    131914,
+    131930,
+    131949,
+    131967,
+    131980,
+    131996,
+    132025,
+    132041,
+    132057,
+    132076,
+    132098,
+    132114,
+    132140,
+    132176,
+    132209,
+    132233,
+    132258,
+    132285,
+    132320,
+    132337,
+    132596
+   ],
+   "tdown": 132596,
+   "at": [
+    155,
+    20
+   ],
+   "atExact": [
+    155,
+    20
+   ],
    "state": {
     "focus": {
      "kind": "none"
@@ -8546,7 +8166,62 @@
     "dialog": null,
     "dialogs": [],
     "panels": null,
-    "list": null,
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Rename document",
+      "Move to\u2026",
+      "Document details\u2026",
+      "Restore deleted workspaces\u2026",
+      "Copy workspace\u2026",
+      "Update workspace\u2026",
+      "Workspace units\u2026",
+      "Workspace properties\u2026",
+      "Switch to view only mode",
+      "Print\u2026",
+      "Close document"
+     ],
+     "highlighted": null,
+     "disabled": []
+    },
+    "lists": [
+     {
+      "kind": "menu",
+      "rows": [
+       "Rename document",
+       "Move to\u2026",
+       "Document details\u2026",
+       "Restore deleted workspaces\u2026",
+       "Copy workspace\u2026",
+       "Update workspace\u2026",
+       "Workspace units\u2026",
+       "Workspace properties\u2026",
+       "Switch to view only mode",
+       "Print\u2026",
+       "Close document"
+      ],
+      "highlighted": null,
+      "disabled": []
+     },
+     {
+      "kind": "context-menu",
+      "rows": [
+       "Rename document",
+       "Move to\u2026",
+       "Document details\u2026",
+       "Restore deleted workspaces\u2026",
+       "Copy workspace\u2026",
+       "Update workspace\u2026",
+       "Workspace units\u2026",
+       "Workspace properties\u2026",
+       "Switch to view only mode",
+       "Print\u2026",
+       "Close document"
+      ],
+      "highlighted": null,
+      "disabled": []
+     }
+    ],
     "selection": {
      "count": 0,
      "items": []
@@ -8614,231 +8289,9 @@
     },
     "measure": null
    },
-   "t": 136590,
-   "te": 136590,
-   "liveAction": {
-    "js": "u-restore",
-    "result": {
-     "before": [
-      [
-       "Inch",
-       "Centimeter/Foot/Inch"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Inch per second squared",
-       "Foot per second squared/Inch per second squared/Meter per second squared"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Degree",
-       "Degree/Radian"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Degree per second",
-       "Degree per second/Radian per second/Revolutions per minute"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound",
-       "Gram/Kilogram/Ounce"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound per cubic inch",
-       "Gram per cubic centimeter/Gram per liter/Gram per milliliter"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound-force",
-       "Kilonewton/Newton/Pound-force"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Hertz",
-       "Hertz"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Inch-pound",
-       "Foot-pound/Inch-pound/Newton-meter"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound per square inch",
-       "Gigapascal/Kilopascal/Kilopound per square inch"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Foot-pound force",
-       "Foot-pound force/Joule"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ]
-     ],
-     "done": [
-      [
-       [
-        "Millimeter",
-        "Inch",
-        "Yard"
-       ],
-       0,
-       "Millimeter",
-       "0.123"
-      ],
-      [
-       [
-        "Degree",
-        "Radian"
-       ],
-       4,
-       "Degree",
-       "0.123"
-      ],
-      [
-       [
-        "Gram",
-        "Kilogram",
-        "Ounce",
-        "Pound"
-       ],
-       8,
-       "Pound",
-       "0.123"
-      ]
-     ],
-     "after": [
-      [
-       "Millimeter",
-       "Centimeter/Foot/Inch"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Inch per second squared",
-       "Foot per second squared/Inch per second squared/Meter per second squared"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Degree",
-       "Degree/Radian"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Degree per second",
-       "Degree per second/Radian per second/Revolutions per minute"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound",
-       "Gram/Kilogram/Ounce"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound per cubic inch",
-       "Gram per cubic centimeter/Gram per liter/Gram per milliliter"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound-force",
-       "Kilonewton/Newton/Pound-force"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Hertz",
-       "Hertz"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Inch-pound",
-       "Foot-pound/Inch-pound/Newton-meter"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound per square inch",
-       "Gigapascal/Kilopascal/Kilopound per square inch"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Foot-pound force",
-       "Foot-pound force/Joule"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ]
-     ],
-     "ok": [
-      542,
-      93,
-      "ns-dialog-button-ok button-ok"
-     ],
-     "panelStillOpen": false
-    }
-   }
+   "t": 134503,
+   "te": 134503,
+   "shot": "hm1222-un414-inch-type-units--t1-s34.png"
   },
   {
    "step": 35,
@@ -8849,15 +8302,205 @@
     }
    },
    "ok": true,
-   "ti": 121322,
-   "tdown": 122765,
+   "ti": 134727,
+   "tmove": 134781,
+   "moves": 3,
+   "mt": [
+    134781,
+    134796,
+    134811,
+    134825,
+    134847,
+    134862,
+    134886,
+    134897,
+    134911,
+    134938,
+    134961,
+    134977,
+    135003,
+    135016,
+    135028,
+    135053,
+    135065,
+    135088,
+    135111,
+    135129,
+    135152,
+    135167,
+    135179,
+    135203,
+    135467,
+    135475,
+    135485,
+    135496,
+    136213
+   ],
+   "tdown": 136213,
+   "at": [
+    252,
+    236
+   ],
+   "atExact": [
+    252.3203125,
+    235.6875
+   ],
    "state": {
     "focus": {
      "kind": "none"
     },
-    "dialog": null,
+    "dialog": {
+     "kind": "panel",
+     "title": "Workspace units",
+     "text": [
+      "Length",
+      "Length default unit",
+      "Display decimals",
+      "Linear acceleration default unit",
+      "Display decimals",
+      "Angle",
+      "Angle default unit",
+      "Display decimals",
+      "Angular velocity default unit",
+      "Display decimals",
+      "Mechanical",
+      "Mass default unit",
+      "Display decimals",
+      "Density default unit",
+      "Display decimals",
+      "Force default unit",
+      "Display decimals",
+      "Frequency default unit",
+      "Display decimals",
+      "Moment default unit",
+      "Display decimals",
+      "Pressure default unit",
+      "Display decimals",
+      "Energy default unit",
+      "Display decimals"
+     ],
+     "fields": [
+      {
+       "label": "Length default unit",
+       "kind": "select",
+       "value": "Inch"
+      },
+      {
+       "label": "Length display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Linear acceleration default unit",
+       "kind": "select",
+       "value": "Inch per second squared"
+      },
+      {
+       "label": "Linear acceleration display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Angle default unit",
+       "kind": "select",
+       "value": "Degree"
+      },
+      {
+       "label": "Angle display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Angular velocity default unit",
+       "kind": "select",
+       "value": "Degree per second"
+      },
+      {
+       "label": "Angular velocity display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Mass default unit",
+       "kind": "select",
+       "value": "Pound"
+      },
+      {
+       "label": "Mass display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Density default unit",
+       "kind": "select",
+       "value": "Pound per cubic inch"
+      },
+      {
+       "label": "Density display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Force default unit",
+       "kind": "select",
+       "value": "Pound-force"
+      },
+      {
+       "label": "Force display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Frequency default unit",
+       "kind": "select",
+       "value": "Hertz"
+      },
+      {
+       "label": "Frequency display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Moment default unit",
+       "kind": "select",
+       "value": "Inch-pound"
+      },
+      {
+       "label": "Moment display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Pressure default unit",
+       "kind": "select",
+       "value": "Pound per square inch"
+      },
+      {
+       "label": "Pressure display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Energy default unit",
+       "kind": "select",
+       "value": "Foot-pound force"
+      },
+      {
+       "label": "Energy display decimals",
+       "kind": "select",
+       "value": "0.123"
+      }
+     ]
+    },
     "dialogs": [],
-    "panels": null,
+    "panels": [
+     {
+      "id": "model-settings-content",
+      "title": "Workspace units",
+      "text": "Workspace units / Length / Length default unit / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Display decimals / 0 / 0.1 / 0.12 / 0.123 / 0.1234 / 0.12345 / 0.123456 / Linear acceleration default unit / Foot per second squared / Inch per second squared / Meter per second squared / Millimeter per second squared / Display decimals / 0 / 0.1 / 0.12 / 0.123 / 0.1234 / 0.12345 / 0.123456 / Angle / Angle default unit / Degree / Radian / Display decimals / 0 / 0.1 / 0.12 / 0.123 / 0.1234 / 0.",
+      "inputs": []
+     }
+    ],
     "list": null,
     "selection": {
      "count": 0,
@@ -8926,231 +8569,9 @@
     },
     "measure": null
    },
-   "t": 136590,
-   "te": 136590,
-   "liveAction": {
-    "js": "u-restore",
-    "result": {
-     "before": [
-      [
-       "Inch",
-       "Centimeter/Foot/Inch"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Inch per second squared",
-       "Foot per second squared/Inch per second squared/Meter per second squared"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Degree",
-       "Degree/Radian"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Degree per second",
-       "Degree per second/Radian per second/Revolutions per minute"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound",
-       "Gram/Kilogram/Ounce"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound per cubic inch",
-       "Gram per cubic centimeter/Gram per liter/Gram per milliliter"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound-force",
-       "Kilonewton/Newton/Pound-force"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Hertz",
-       "Hertz"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Inch-pound",
-       "Foot-pound/Inch-pound/Newton-meter"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound per square inch",
-       "Gigapascal/Kilopascal/Kilopound per square inch"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Foot-pound force",
-       "Foot-pound force/Joule"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ]
-     ],
-     "done": [
-      [
-       [
-        "Millimeter",
-        "Inch",
-        "Yard"
-       ],
-       0,
-       "Millimeter",
-       "0.123"
-      ],
-      [
-       [
-        "Degree",
-        "Radian"
-       ],
-       4,
-       "Degree",
-       "0.123"
-      ],
-      [
-       [
-        "Gram",
-        "Kilogram",
-        "Ounce",
-        "Pound"
-       ],
-       8,
-       "Pound",
-       "0.123"
-      ]
-     ],
-     "after": [
-      [
-       "Millimeter",
-       "Centimeter/Foot/Inch"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Inch per second squared",
-       "Foot per second squared/Inch per second squared/Meter per second squared"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Degree",
-       "Degree/Radian"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Degree per second",
-       "Degree per second/Radian per second/Revolutions per minute"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound",
-       "Gram/Kilogram/Ounce"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound per cubic inch",
-       "Gram per cubic centimeter/Gram per liter/Gram per milliliter"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound-force",
-       "Kilonewton/Newton/Pound-force"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Hertz",
-       "Hertz"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Inch-pound",
-       "Foot-pound/Inch-pound/Newton-meter"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound per square inch",
-       "Gigapascal/Kilopascal/Kilopound per square inch"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Foot-pound force",
-       "Foot-pound force/Joule"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ]
-     ],
-     "ok": [
-      542,
-      93,
-      "ns-dialog-button-ok button-ok"
-     ],
-     "panelStillOpen": false
-    }
-   }
+   "t": 138271,
+   "te": 138271,
+   "shot": "hm1222-un414-inch-type-units--t1-s35.png"
   },
   {
    "step": 36,
@@ -9162,15 +8583,185 @@
     }
    },
    "ok": true,
-   "ti": 121322,
-   "tdown": 122765,
+   "ti": 138490,
+   "tmove": 138516,
+   "moves": 1,
+   "mt": [
+    138516,
+    138540,
+    138563,
+    138590,
+    138612,
+    138629,
+    138647,
+    138663,
+    138689,
+    138713,
+    138739,
+    138752,
+    138763
+   ],
+   "at": [
+    362,
+    180
+   ],
+   "via": "native select: option picked by its label",
    "state": {
     "focus": {
      "kind": "none"
     },
-    "dialog": null,
+    "dialog": {
+     "kind": "panel",
+     "title": "Workspace units",
+     "text": [
+      "Length",
+      "Length default unit",
+      "Display decimals",
+      "Linear acceleration default unit",
+      "Display decimals",
+      "Angle",
+      "Angle default unit",
+      "Display decimals",
+      "Angular velocity default unit",
+      "Display decimals",
+      "Mechanical",
+      "Mass default unit",
+      "Display decimals",
+      "Density default unit",
+      "Display decimals",
+      "Force default unit",
+      "Display decimals",
+      "Frequency default unit",
+      "Display decimals",
+      "Moment default unit",
+      "Display decimals",
+      "Pressure default unit",
+      "Display decimals",
+      "Energy default unit",
+      "Display decimals"
+     ],
+     "fields": [
+      {
+       "label": "Length default unit",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Length display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Linear acceleration default unit",
+       "kind": "select",
+       "value": "Inch per second squared"
+      },
+      {
+       "label": "Linear acceleration display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Angle default unit",
+       "kind": "select",
+       "value": "Degree"
+      },
+      {
+       "label": "Angle display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Angular velocity default unit",
+       "kind": "select",
+       "value": "Degree per second"
+      },
+      {
+       "label": "Angular velocity display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Mass default unit",
+       "kind": "select",
+       "value": "Pound"
+      },
+      {
+       "label": "Mass display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Density default unit",
+       "kind": "select",
+       "value": "Pound per cubic inch"
+      },
+      {
+       "label": "Density display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Force default unit",
+       "kind": "select",
+       "value": "Pound-force"
+      },
+      {
+       "label": "Force display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Frequency default unit",
+       "kind": "select",
+       "value": "Hertz"
+      },
+      {
+       "label": "Frequency display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Moment default unit",
+       "kind": "select",
+       "value": "Inch-pound"
+      },
+      {
+       "label": "Moment display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Pressure default unit",
+       "kind": "select",
+       "value": "Pound per square inch"
+      },
+      {
+       "label": "Pressure display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Energy default unit",
+       "kind": "select",
+       "value": "Foot-pound force"
+      },
+      {
+       "label": "Energy display decimals",
+       "kind": "select",
+       "value": "0.123"
+      }
+     ]
+    },
     "dialogs": [],
-    "panels": null,
+    "panels": [
+     {
+      "id": "model-settings-content",
+      "title": "Workspace units",
+      "text": "Workspace units / Length / Length default unit / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Display decimals / 0 / 0.1 / 0.12 / 0.123 / 0.1234 / 0.12345 / Linear acceleration default unit / Foot per second squared / Inch per second squared / Meter per second squared / Millimeter per second squared / Display decimals / 0 / 0.1 / 0.12 / 0.123 / 0.1234 / 0.12345 / 0.123456 / Angle / Angle default unit / Degree / Radian / Display decimals / 0 / 0.1 / 0.12 / 0.123 / 0.1234 / 0.12345 / 0.1",
+      "inputs": []
+     }
+    ],
     "list": null,
     "selection": {
      "count": 0,
@@ -9239,231 +8830,9 @@
     },
     "measure": null
    },
-   "t": 136590,
-   "te": 136590,
-   "liveAction": {
-    "js": "u-restore",
-    "result": {
-     "before": [
-      [
-       "Inch",
-       "Centimeter/Foot/Inch"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Inch per second squared",
-       "Foot per second squared/Inch per second squared/Meter per second squared"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Degree",
-       "Degree/Radian"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Degree per second",
-       "Degree per second/Radian per second/Revolutions per minute"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound",
-       "Gram/Kilogram/Ounce"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound per cubic inch",
-       "Gram per cubic centimeter/Gram per liter/Gram per milliliter"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound-force",
-       "Kilonewton/Newton/Pound-force"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Hertz",
-       "Hertz"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Inch-pound",
-       "Foot-pound/Inch-pound/Newton-meter"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound per square inch",
-       "Gigapascal/Kilopascal/Kilopound per square inch"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Foot-pound force",
-       "Foot-pound force/Joule"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ]
-     ],
-     "done": [
-      [
-       [
-        "Millimeter",
-        "Inch",
-        "Yard"
-       ],
-       0,
-       "Millimeter",
-       "0.123"
-      ],
-      [
-       [
-        "Degree",
-        "Radian"
-       ],
-       4,
-       "Degree",
-       "0.123"
-      ],
-      [
-       [
-        "Gram",
-        "Kilogram",
-        "Ounce",
-        "Pound"
-       ],
-       8,
-       "Pound",
-       "0.123"
-      ]
-     ],
-     "after": [
-      [
-       "Millimeter",
-       "Centimeter/Foot/Inch"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Inch per second squared",
-       "Foot per second squared/Inch per second squared/Meter per second squared"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Degree",
-       "Degree/Radian"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Degree per second",
-       "Degree per second/Radian per second/Revolutions per minute"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound",
-       "Gram/Kilogram/Ounce"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound per cubic inch",
-       "Gram per cubic centimeter/Gram per liter/Gram per milliliter"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound-force",
-       "Kilonewton/Newton/Pound-force"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Hertz",
-       "Hertz"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Inch-pound",
-       "Foot-pound/Inch-pound/Newton-meter"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound per square inch",
-       "Gigapascal/Kilopascal/Kilopound per square inch"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Foot-pound force",
-       "Foot-pound force/Joule"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ]
-     ],
-     "ok": [
-      542,
-      93,
-      "ns-dialog-button-ok button-ok"
-     ],
-     "panelStillOpen": false
-    }
-   }
+   "t": 140859,
+   "te": 140859,
+   "shot": "hm1222-un414-inch-type-units--t1-s36.png"
   },
   {
    "step": 37,
@@ -9475,15 +8844,193 @@
     }
    },
    "ok": true,
-   "ti": 121322,
-   "tdown": 122765,
+   "ti": 141090,
+   "tmove": 141098,
+   "moves": 1,
+   "mt": [
+    141098,
+    141113,
+    141129,
+    141146,
+    141162,
+    141179,
+    141196,
+    141213,
+    141229,
+    141246,
+    141262,
+    141288,
+    141308,
+    141330,
+    141346,
+    141365,
+    141379
+   ],
+   "at": [
+    525,
+    180
+   ],
+   "atExact": [
+    524.5,
+    179.59375
+   ],
+   "via": "native select: the Display decimals after \"Length default unit\", option picked by its label",
    "state": {
     "focus": {
      "kind": "none"
     },
-    "dialog": null,
+    "dialog": {
+     "kind": "panel",
+     "title": "Workspace units",
+     "text": [
+      "Length",
+      "Length default unit",
+      "Display decimals",
+      "Linear acceleration default unit",
+      "Display decimals",
+      "Angle",
+      "Angle default unit",
+      "Display decimals",
+      "Angular velocity default unit",
+      "Display decimals",
+      "Mechanical",
+      "Mass default unit",
+      "Display decimals",
+      "Density default unit",
+      "Display decimals",
+      "Force default unit",
+      "Display decimals",
+      "Frequency default unit",
+      "Display decimals",
+      "Moment default unit",
+      "Display decimals",
+      "Pressure default unit",
+      "Display decimals",
+      "Energy default unit",
+      "Display decimals"
+     ],
+     "fields": [
+      {
+       "label": "Length default unit",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Length display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Linear acceleration default unit",
+       "kind": "select",
+       "value": "Inch per second squared"
+      },
+      {
+       "label": "Linear acceleration display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Angle default unit",
+       "kind": "select",
+       "value": "Degree"
+      },
+      {
+       "label": "Angle display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Angular velocity default unit",
+       "kind": "select",
+       "value": "Degree per second"
+      },
+      {
+       "label": "Angular velocity display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Mass default unit",
+       "kind": "select",
+       "value": "Pound"
+      },
+      {
+       "label": "Mass display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Density default unit",
+       "kind": "select",
+       "value": "Pound per cubic inch"
+      },
+      {
+       "label": "Density display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Force default unit",
+       "kind": "select",
+       "value": "Pound-force"
+      },
+      {
+       "label": "Force display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Frequency default unit",
+       "kind": "select",
+       "value": "Hertz"
+      },
+      {
+       "label": "Frequency display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Moment default unit",
+       "kind": "select",
+       "value": "Inch-pound"
+      },
+      {
+       "label": "Moment display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Pressure default unit",
+       "kind": "select",
+       "value": "Pound per square inch"
+      },
+      {
+       "label": "Pressure display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Energy default unit",
+       "kind": "select",
+       "value": "Foot-pound force"
+      },
+      {
+       "label": "Energy display decimals",
+       "kind": "select",
+       "value": "0.123"
+      }
+     ]
+    },
     "dialogs": [],
-    "panels": null,
+    "panels": [
+     {
+      "id": "model-settings-content",
+      "title": "Workspace units",
+      "text": "Workspace units / Length / Length default unit / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Display decimals / 0 / 0.1 / 0.12 / 0.123 / 0.1234 / 0.12345 / Linear acceleration default unit / Foot per second squared / Inch per second squared / Meter per second squared / Millimeter per second squared / Display decimals / 0 / 0.1 / 0.12 / 0.123 / 0.1234 / 0.12345 / 0.123456 / Angle / Angle default unit / Degree / Radian / Display decimals / 0 / 0.1 / 0.12 / 0.123 / 0.1234 / 0.12345 / 0.1",
+      "inputs": []
+     }
+    ],
     "list": null,
     "selection": {
      "count": 0,
@@ -9552,231 +9099,9 @@
     },
     "measure": null
    },
-   "t": 136590,
-   "te": 136590,
-   "liveAction": {
-    "js": "u-restore",
-    "result": {
-     "before": [
-      [
-       "Inch",
-       "Centimeter/Foot/Inch"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Inch per second squared",
-       "Foot per second squared/Inch per second squared/Meter per second squared"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Degree",
-       "Degree/Radian"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Degree per second",
-       "Degree per second/Radian per second/Revolutions per minute"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound",
-       "Gram/Kilogram/Ounce"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound per cubic inch",
-       "Gram per cubic centimeter/Gram per liter/Gram per milliliter"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound-force",
-       "Kilonewton/Newton/Pound-force"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Hertz",
-       "Hertz"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Inch-pound",
-       "Foot-pound/Inch-pound/Newton-meter"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound per square inch",
-       "Gigapascal/Kilopascal/Kilopound per square inch"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Foot-pound force",
-       "Foot-pound force/Joule"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ]
-     ],
-     "done": [
-      [
-       [
-        "Millimeter",
-        "Inch",
-        "Yard"
-       ],
-       0,
-       "Millimeter",
-       "0.123"
-      ],
-      [
-       [
-        "Degree",
-        "Radian"
-       ],
-       4,
-       "Degree",
-       "0.123"
-      ],
-      [
-       [
-        "Gram",
-        "Kilogram",
-        "Ounce",
-        "Pound"
-       ],
-       8,
-       "Pound",
-       "0.123"
-      ]
-     ],
-     "after": [
-      [
-       "Millimeter",
-       "Centimeter/Foot/Inch"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Inch per second squared",
-       "Foot per second squared/Inch per second squared/Meter per second squared"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Degree",
-       "Degree/Radian"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Degree per second",
-       "Degree per second/Radian per second/Revolutions per minute"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound",
-       "Gram/Kilogram/Ounce"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound per cubic inch",
-       "Gram per cubic centimeter/Gram per liter/Gram per milliliter"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound-force",
-       "Kilonewton/Newton/Pound-force"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Hertz",
-       "Hertz"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Inch-pound",
-       "Foot-pound/Inch-pound/Newton-meter"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound per square inch",
-       "Gigapascal/Kilopascal/Kilopound per square inch"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Foot-pound force",
-       "Foot-pound force/Joule"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ]
-     ],
-     "ok": [
-      542,
-      93,
-      "ns-dialog-button-ok button-ok"
-     ],
-     "panelStillOpen": false
-    }
-   }
+   "t": 143453,
+   "te": 143453,
+   "shot": "hm1222-un414-inch-type-units--t1-s37.png"
   },
   {
    "step": 38,
@@ -9788,15 +9113,195 @@
     }
    },
    "ok": true,
-   "ti": 121322,
-   "tdown": 122765,
+   "ti": 143723,
+   "tmove": 143741,
+   "moves": 1,
+   "mt": [
+    143741,
+    143750,
+    143775,
+    143808,
+    143830,
+    143845,
+    143855,
+    143880,
+    143909,
+    143935,
+    143954,
+    143977,
+    143997,
+    144024,
+    144033,
+    144045,
+    144062,
+    144079,
+    144107,
+    144133,
+    144147,
+    144172,
+    144196
+   ],
+   "at": [
+    362,
+    334
+   ],
+   "via": "native select: option picked by its label",
    "state": {
     "focus": {
      "kind": "none"
     },
-    "dialog": null,
+    "dialog": {
+     "kind": "panel",
+     "title": "Workspace units",
+     "text": [
+      "Length",
+      "Length default unit",
+      "Display decimals",
+      "Linear acceleration default unit",
+      "Display decimals",
+      "Angle",
+      "Angle default unit",
+      "Display decimals",
+      "Angular velocity default unit",
+      "Display decimals",
+      "Mechanical",
+      "Mass default unit",
+      "Display decimals",
+      "Density default unit",
+      "Display decimals",
+      "Force default unit",
+      "Display decimals",
+      "Frequency default unit",
+      "Display decimals",
+      "Moment default unit",
+      "Display decimals",
+      "Pressure default unit",
+      "Display decimals",
+      "Energy default unit",
+      "Display decimals"
+     ],
+     "fields": [
+      {
+       "label": "Length default unit",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Length display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Linear acceleration default unit",
+       "kind": "select",
+       "value": "Inch per second squared"
+      },
+      {
+       "label": "Linear acceleration display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Angle default unit",
+       "kind": "select",
+       "value": "Degree"
+      },
+      {
+       "label": "Angle display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Angular velocity default unit",
+       "kind": "select",
+       "value": "Degree per second"
+      },
+      {
+       "label": "Angular velocity display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Mass default unit",
+       "kind": "select",
+       "value": "Pound"
+      },
+      {
+       "label": "Mass display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Density default unit",
+       "kind": "select",
+       "value": "Pound per cubic inch"
+      },
+      {
+       "label": "Density display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Force default unit",
+       "kind": "select",
+       "value": "Pound-force"
+      },
+      {
+       "label": "Force display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Frequency default unit",
+       "kind": "select",
+       "value": "Hertz"
+      },
+      {
+       "label": "Frequency display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Moment default unit",
+       "kind": "select",
+       "value": "Inch-pound"
+      },
+      {
+       "label": "Moment display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Pressure default unit",
+       "kind": "select",
+       "value": "Pound per square inch"
+      },
+      {
+       "label": "Pressure display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Energy default unit",
+       "kind": "select",
+       "value": "Foot-pound force"
+      },
+      {
+       "label": "Energy display decimals",
+       "kind": "select",
+       "value": "0.123"
+      }
+     ]
+    },
     "dialogs": [],
-    "panels": null,
+    "panels": [
+     {
+      "id": "model-settings-content",
+      "title": "Workspace units",
+      "text": "Workspace units / Length / Length default unit / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Display decimals / 0 / 0.1 / 0.12 / 0.123 / 0.1234 / 0.12345 / Linear acceleration default unit / Foot per second squared / Inch per second squared / Meter per second squared / Millimeter per second squared / Display decimals / 0 / 0.1 / 0.12 / 0.123 / 0.1234 / 0.12345 / 0.123456 / Angle / Angle default unit / Degree / Radian / Display decimals / 0 / 0.1 / 0.12 / 0.123 / 0.1234 / 0.12345 / 0.1",
+      "inputs": []
+     }
+    ],
     "list": null,
     "selection": {
      "count": 0,
@@ -9865,231 +9370,9 @@
     },
     "measure": null
    },
-   "t": 136590,
-   "te": 136590,
-   "liveAction": {
-    "js": "u-restore",
-    "result": {
-     "before": [
-      [
-       "Inch",
-       "Centimeter/Foot/Inch"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Inch per second squared",
-       "Foot per second squared/Inch per second squared/Meter per second squared"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Degree",
-       "Degree/Radian"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Degree per second",
-       "Degree per second/Radian per second/Revolutions per minute"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound",
-       "Gram/Kilogram/Ounce"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound per cubic inch",
-       "Gram per cubic centimeter/Gram per liter/Gram per milliliter"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound-force",
-       "Kilonewton/Newton/Pound-force"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Hertz",
-       "Hertz"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Inch-pound",
-       "Foot-pound/Inch-pound/Newton-meter"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound per square inch",
-       "Gigapascal/Kilopascal/Kilopound per square inch"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Foot-pound force",
-       "Foot-pound force/Joule"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ]
-     ],
-     "done": [
-      [
-       [
-        "Millimeter",
-        "Inch",
-        "Yard"
-       ],
-       0,
-       "Millimeter",
-       "0.123"
-      ],
-      [
-       [
-        "Degree",
-        "Radian"
-       ],
-       4,
-       "Degree",
-       "0.123"
-      ],
-      [
-       [
-        "Gram",
-        "Kilogram",
-        "Ounce",
-        "Pound"
-       ],
-       8,
-       "Pound",
-       "0.123"
-      ]
-     ],
-     "after": [
-      [
-       "Millimeter",
-       "Centimeter/Foot/Inch"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Inch per second squared",
-       "Foot per second squared/Inch per second squared/Meter per second squared"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Degree",
-       "Degree/Radian"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Degree per second",
-       "Degree per second/Radian per second/Revolutions per minute"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound",
-       "Gram/Kilogram/Ounce"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound per cubic inch",
-       "Gram per cubic centimeter/Gram per liter/Gram per milliliter"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound-force",
-       "Kilonewton/Newton/Pound-force"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Hertz",
-       "Hertz"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Inch-pound",
-       "Foot-pound/Inch-pound/Newton-meter"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound per square inch",
-       "Gigapascal/Kilopascal/Kilopound per square inch"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Foot-pound force",
-       "Foot-pound force/Joule"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ]
-     ],
-     "ok": [
-      542,
-      93,
-      "ns-dialog-button-ok button-ok"
-     ],
-     "panelStillOpen": false
-    }
-   }
+   "t": 146276,
+   "te": 146276,
+   "shot": "hm1222-un414-inch-type-units--t1-s38.png"
   },
   {
    "step": 39,
@@ -10101,15 +9384,193 @@
     }
    },
    "ok": true,
-   "ti": 121322,
-   "tdown": 122765,
+   "ti": 146512,
+   "tmove": 146521,
+   "moves": 1,
+   "mt": [
+    146521,
+    146533,
+    146546,
+    146562,
+    146580,
+    146595,
+    146612,
+    146629,
+    146645,
+    146662,
+    146679,
+    146705,
+    146738,
+    146750,
+    146762,
+    146778,
+    146795
+   ],
+   "at": [
+    525,
+    334
+   ],
+   "atExact": [
+    524.5,
+    334.1875
+   ],
+   "via": "native select: the Display decimals after \"Angle default unit\", option picked by its label",
    "state": {
     "focus": {
      "kind": "none"
     },
-    "dialog": null,
+    "dialog": {
+     "kind": "panel",
+     "title": "Workspace units",
+     "text": [
+      "Length",
+      "Length default unit",
+      "Display decimals",
+      "Linear acceleration default unit",
+      "Display decimals",
+      "Angle",
+      "Angle default unit",
+      "Display decimals",
+      "Angular velocity default unit",
+      "Display decimals",
+      "Mechanical",
+      "Mass default unit",
+      "Display decimals",
+      "Density default unit",
+      "Display decimals",
+      "Force default unit",
+      "Display decimals",
+      "Frequency default unit",
+      "Display decimals",
+      "Moment default unit",
+      "Display decimals",
+      "Pressure default unit",
+      "Display decimals",
+      "Energy default unit",
+      "Display decimals"
+     ],
+     "fields": [
+      {
+       "label": "Length default unit",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Length display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Linear acceleration default unit",
+       "kind": "select",
+       "value": "Inch per second squared"
+      },
+      {
+       "label": "Linear acceleration display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Angle default unit",
+       "kind": "select",
+       "value": "Degree"
+      },
+      {
+       "label": "Angle display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Angular velocity default unit",
+       "kind": "select",
+       "value": "Degree per second"
+      },
+      {
+       "label": "Angular velocity display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Mass default unit",
+       "kind": "select",
+       "value": "Pound"
+      },
+      {
+       "label": "Mass display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Density default unit",
+       "kind": "select",
+       "value": "Pound per cubic inch"
+      },
+      {
+       "label": "Density display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Force default unit",
+       "kind": "select",
+       "value": "Pound-force"
+      },
+      {
+       "label": "Force display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Frequency default unit",
+       "kind": "select",
+       "value": "Hertz"
+      },
+      {
+       "label": "Frequency display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Moment default unit",
+       "kind": "select",
+       "value": "Inch-pound"
+      },
+      {
+       "label": "Moment display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Pressure default unit",
+       "kind": "select",
+       "value": "Pound per square inch"
+      },
+      {
+       "label": "Pressure display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Energy default unit",
+       "kind": "select",
+       "value": "Foot-pound force"
+      },
+      {
+       "label": "Energy display decimals",
+       "kind": "select",
+       "value": "0.123"
+      }
+     ]
+    },
     "dialogs": [],
-    "panels": null,
+    "panels": [
+     {
+      "id": "model-settings-content",
+      "title": "Workspace units",
+      "text": "Workspace units / Length / Length default unit / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Display decimals / 0 / 0.1 / 0.12 / 0.123 / 0.1234 / 0.12345 / Linear acceleration default unit / Foot per second squared / Inch per second squared / Meter per second squared / Millimeter per second squared / Display decimals / 0 / 0.1 / 0.12 / 0.123 / 0.1234 / 0.12345 / 0.123456 / Angle / Angle default unit / Degree / Radian / Display decimals / 0 / 0.1 / 0.12 / 0.123 / 0.1234 / 0.12345 / 0.1",
+      "inputs": []
+     }
+    ],
     "list": null,
     "selection": {
      "count": 0,
@@ -10178,231 +9639,9 @@
     },
     "measure": null
    },
-   "t": 136590,
-   "te": 136590,
-   "liveAction": {
-    "js": "u-restore",
-    "result": {
-     "before": [
-      [
-       "Inch",
-       "Centimeter/Foot/Inch"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Inch per second squared",
-       "Foot per second squared/Inch per second squared/Meter per second squared"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Degree",
-       "Degree/Radian"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Degree per second",
-       "Degree per second/Radian per second/Revolutions per minute"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound",
-       "Gram/Kilogram/Ounce"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound per cubic inch",
-       "Gram per cubic centimeter/Gram per liter/Gram per milliliter"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound-force",
-       "Kilonewton/Newton/Pound-force"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Hertz",
-       "Hertz"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Inch-pound",
-       "Foot-pound/Inch-pound/Newton-meter"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound per square inch",
-       "Gigapascal/Kilopascal/Kilopound per square inch"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Foot-pound force",
-       "Foot-pound force/Joule"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ]
-     ],
-     "done": [
-      [
-       [
-        "Millimeter",
-        "Inch",
-        "Yard"
-       ],
-       0,
-       "Millimeter",
-       "0.123"
-      ],
-      [
-       [
-        "Degree",
-        "Radian"
-       ],
-       4,
-       "Degree",
-       "0.123"
-      ],
-      [
-       [
-        "Gram",
-        "Kilogram",
-        "Ounce",
-        "Pound"
-       ],
-       8,
-       "Pound",
-       "0.123"
-      ]
-     ],
-     "after": [
-      [
-       "Millimeter",
-       "Centimeter/Foot/Inch"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Inch per second squared",
-       "Foot per second squared/Inch per second squared/Meter per second squared"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Degree",
-       "Degree/Radian"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Degree per second",
-       "Degree per second/Radian per second/Revolutions per minute"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound",
-       "Gram/Kilogram/Ounce"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound per cubic inch",
-       "Gram per cubic centimeter/Gram per liter/Gram per milliliter"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound-force",
-       "Kilonewton/Newton/Pound-force"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Hertz",
-       "Hertz"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Inch-pound",
-       "Foot-pound/Inch-pound/Newton-meter"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound per square inch",
-       "Gigapascal/Kilopascal/Kilopound per square inch"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Foot-pound force",
-       "Foot-pound force/Joule"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ]
-     ],
-     "ok": [
-      542,
-      93,
-      "ns-dialog-button-ok button-ok"
-     ],
-     "panelStillOpen": false
-    }
-   }
+   "t": 148855,
+   "te": 148855,
+   "shot": "hm1222-un414-inch-type-units--t1-s39.png"
   },
   {
    "step": 40,
@@ -10414,15 +9653,195 @@
     }
    },
    "ok": true,
-   "ti": 121322,
-   "tdown": 122765,
+   "ti": 149093,
+   "tmove": 149108,
+   "moves": 1,
+   "mt": [
+    149108,
+    149117,
+    149139,
+    149171,
+    149189,
+    149211,
+    149228,
+    149256,
+    149289,
+    149324,
+    149346,
+    149379,
+    149395,
+    149422,
+    149432,
+    149446,
+    149462,
+    149479,
+    149508,
+    149530,
+    149546,
+    149573,
+    149595
+   ],
+   "at": [
+    362,
+    489
+   ],
+   "via": "native select: option picked by its label",
    "state": {
     "focus": {
      "kind": "none"
     },
-    "dialog": null,
+    "dialog": {
+     "kind": "panel",
+     "title": "Workspace units",
+     "text": [
+      "Length",
+      "Length default unit",
+      "Display decimals",
+      "Linear acceleration default unit",
+      "Display decimals",
+      "Angle",
+      "Angle default unit",
+      "Display decimals",
+      "Angular velocity default unit",
+      "Display decimals",
+      "Mechanical",
+      "Mass default unit",
+      "Display decimals",
+      "Density default unit",
+      "Display decimals",
+      "Force default unit",
+      "Display decimals",
+      "Frequency default unit",
+      "Display decimals",
+      "Moment default unit",
+      "Display decimals",
+      "Pressure default unit",
+      "Display decimals",
+      "Energy default unit",
+      "Display decimals"
+     ],
+     "fields": [
+      {
+       "label": "Length default unit",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Length display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Linear acceleration default unit",
+       "kind": "select",
+       "value": "Inch per second squared"
+      },
+      {
+       "label": "Linear acceleration display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Angle default unit",
+       "kind": "select",
+       "value": "Degree"
+      },
+      {
+       "label": "Angle display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Angular velocity default unit",
+       "kind": "select",
+       "value": "Degree per second"
+      },
+      {
+       "label": "Angular velocity display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Mass default unit",
+       "kind": "select",
+       "value": "Pound"
+      },
+      {
+       "label": "Mass display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Density default unit",
+       "kind": "select",
+       "value": "Pound per cubic inch"
+      },
+      {
+       "label": "Density display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Force default unit",
+       "kind": "select",
+       "value": "Pound-force"
+      },
+      {
+       "label": "Force display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Frequency default unit",
+       "kind": "select",
+       "value": "Hertz"
+      },
+      {
+       "label": "Frequency display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Moment default unit",
+       "kind": "select",
+       "value": "Inch-pound"
+      },
+      {
+       "label": "Moment display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Pressure default unit",
+       "kind": "select",
+       "value": "Pound per square inch"
+      },
+      {
+       "label": "Pressure display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Energy default unit",
+       "kind": "select",
+       "value": "Foot-pound force"
+      },
+      {
+       "label": "Energy display decimals",
+       "kind": "select",
+       "value": "0.123"
+      }
+     ]
+    },
     "dialogs": [],
-    "panels": null,
+    "panels": [
+     {
+      "id": "model-settings-content",
+      "title": "Workspace units",
+      "text": "Workspace units / Length / Length default unit / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Display decimals / 0 / 0.1 / 0.12 / 0.123 / 0.1234 / 0.12345 / Linear acceleration default unit / Foot per second squared / Inch per second squared / Meter per second squared / Millimeter per second squared / Display decimals / 0 / 0.1 / 0.12 / 0.123 / 0.1234 / 0.12345 / 0.123456 / Angle / Angle default unit / Degree / Radian / Display decimals / 0 / 0.1 / 0.12 / 0.123 / 0.1234 / 0.12345 / 0.1",
+      "inputs": []
+     }
+    ],
     "list": null,
     "selection": {
      "count": 0,
@@ -10491,231 +9910,9 @@
     },
     "measure": null
    },
-   "t": 136590,
-   "te": 136590,
-   "liveAction": {
-    "js": "u-restore",
-    "result": {
-     "before": [
-      [
-       "Inch",
-       "Centimeter/Foot/Inch"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Inch per second squared",
-       "Foot per second squared/Inch per second squared/Meter per second squared"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Degree",
-       "Degree/Radian"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Degree per second",
-       "Degree per second/Radian per second/Revolutions per minute"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound",
-       "Gram/Kilogram/Ounce"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound per cubic inch",
-       "Gram per cubic centimeter/Gram per liter/Gram per milliliter"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound-force",
-       "Kilonewton/Newton/Pound-force"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Hertz",
-       "Hertz"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Inch-pound",
-       "Foot-pound/Inch-pound/Newton-meter"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound per square inch",
-       "Gigapascal/Kilopascal/Kilopound per square inch"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Foot-pound force",
-       "Foot-pound force/Joule"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ]
-     ],
-     "done": [
-      [
-       [
-        "Millimeter",
-        "Inch",
-        "Yard"
-       ],
-       0,
-       "Millimeter",
-       "0.123"
-      ],
-      [
-       [
-        "Degree",
-        "Radian"
-       ],
-       4,
-       "Degree",
-       "0.123"
-      ],
-      [
-       [
-        "Gram",
-        "Kilogram",
-        "Ounce",
-        "Pound"
-       ],
-       8,
-       "Pound",
-       "0.123"
-      ]
-     ],
-     "after": [
-      [
-       "Millimeter",
-       "Centimeter/Foot/Inch"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Inch per second squared",
-       "Foot per second squared/Inch per second squared/Meter per second squared"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Degree",
-       "Degree/Radian"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Degree per second",
-       "Degree per second/Radian per second/Revolutions per minute"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound",
-       "Gram/Kilogram/Ounce"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound per cubic inch",
-       "Gram per cubic centimeter/Gram per liter/Gram per milliliter"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound-force",
-       "Kilonewton/Newton/Pound-force"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Hertz",
-       "Hertz"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Inch-pound",
-       "Foot-pound/Inch-pound/Newton-meter"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound per square inch",
-       "Gigapascal/Kilopascal/Kilopound per square inch"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Foot-pound force",
-       "Foot-pound force/Joule"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ]
-     ],
-     "ok": [
-      542,
-      93,
-      "ns-dialog-button-ok button-ok"
-     ],
-     "panelStillOpen": false
-    }
-   }
+   "t": 151670,
+   "te": 151670,
+   "shot": "hm1222-un414-inch-type-units--t1-s40.png"
   },
   {
    "step": 41,
@@ -10727,15 +9924,193 @@
     }
    },
    "ok": true,
-   "ti": 121322,
-   "tdown": 122765,
+   "ti": 151883,
+   "tmove": 151888,
+   "moves": 1,
+   "mt": [
+    151888,
+    151899,
+    151912,
+    151929,
+    151945,
+    151962,
+    151978,
+    151995,
+    152011,
+    152029,
+    152045,
+    152074,
+    152104,
+    152116,
+    152128,
+    152145,
+    152162
+   ],
+   "at": [
+    525,
+    489
+   ],
+   "atExact": [
+    524.5,
+    488.78125
+   ],
+   "via": "native select: the Display decimals after \"Mass default unit\", option picked by its label",
    "state": {
     "focus": {
      "kind": "none"
     },
-    "dialog": null,
+    "dialog": {
+     "kind": "panel",
+     "title": "Workspace units",
+     "text": [
+      "Length",
+      "Length default unit",
+      "Display decimals",
+      "Linear acceleration default unit",
+      "Display decimals",
+      "Angle",
+      "Angle default unit",
+      "Display decimals",
+      "Angular velocity default unit",
+      "Display decimals",
+      "Mechanical",
+      "Mass default unit",
+      "Display decimals",
+      "Density default unit",
+      "Display decimals",
+      "Force default unit",
+      "Display decimals",
+      "Frequency default unit",
+      "Display decimals",
+      "Moment default unit",
+      "Display decimals",
+      "Pressure default unit",
+      "Display decimals",
+      "Energy default unit",
+      "Display decimals"
+     ],
+     "fields": [
+      {
+       "label": "Length default unit",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Length display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Linear acceleration default unit",
+       "kind": "select",
+       "value": "Inch per second squared"
+      },
+      {
+       "label": "Linear acceleration display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Angle default unit",
+       "kind": "select",
+       "value": "Degree"
+      },
+      {
+       "label": "Angle display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Angular velocity default unit",
+       "kind": "select",
+       "value": "Degree per second"
+      },
+      {
+       "label": "Angular velocity display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Mass default unit",
+       "kind": "select",
+       "value": "Pound"
+      },
+      {
+       "label": "Mass display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Density default unit",
+       "kind": "select",
+       "value": "Pound per cubic inch"
+      },
+      {
+       "label": "Density display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Force default unit",
+       "kind": "select",
+       "value": "Pound-force"
+      },
+      {
+       "label": "Force display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Frequency default unit",
+       "kind": "select",
+       "value": "Hertz"
+      },
+      {
+       "label": "Frequency display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Moment default unit",
+       "kind": "select",
+       "value": "Inch-pound"
+      },
+      {
+       "label": "Moment display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Pressure default unit",
+       "kind": "select",
+       "value": "Pound per square inch"
+      },
+      {
+       "label": "Pressure display decimals",
+       "kind": "select",
+       "value": "0.123"
+      },
+      {
+       "label": "Energy default unit",
+       "kind": "select",
+       "value": "Foot-pound force"
+      },
+      {
+       "label": "Energy display decimals",
+       "kind": "select",
+       "value": "0.123"
+      }
+     ]
+    },
     "dialogs": [],
-    "panels": null,
+    "panels": [
+     {
+      "id": "model-settings-content",
+      "title": "Workspace units",
+      "text": "Workspace units / Length / Length default unit / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Display decimals / 0 / 0.1 / 0.12 / 0.123 / 0.1234 / 0.12345 / Linear acceleration default unit / Foot per second squared / Inch per second squared / Meter per second squared / Millimeter per second squared / Display decimals / 0 / 0.1 / 0.12 / 0.123 / 0.1234 / 0.12345 / 0.123456 / Angle / Angle default unit / Degree / Radian / Display decimals / 0 / 0.1 / 0.12 / 0.123 / 0.1234 / 0.12345 / 0.1",
+      "inputs": []
+     }
+    ],
     "list": null,
     "selection": {
      "count": 0,
@@ -10804,231 +10179,9 @@
     },
     "measure": null
    },
-   "t": 136590,
-   "te": 136590,
-   "liveAction": {
-    "js": "u-restore",
-    "result": {
-     "before": [
-      [
-       "Inch",
-       "Centimeter/Foot/Inch"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Inch per second squared",
-       "Foot per second squared/Inch per second squared/Meter per second squared"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Degree",
-       "Degree/Radian"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Degree per second",
-       "Degree per second/Radian per second/Revolutions per minute"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound",
-       "Gram/Kilogram/Ounce"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound per cubic inch",
-       "Gram per cubic centimeter/Gram per liter/Gram per milliliter"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound-force",
-       "Kilonewton/Newton/Pound-force"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Hertz",
-       "Hertz"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Inch-pound",
-       "Foot-pound/Inch-pound/Newton-meter"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound per square inch",
-       "Gigapascal/Kilopascal/Kilopound per square inch"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Foot-pound force",
-       "Foot-pound force/Joule"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ]
-     ],
-     "done": [
-      [
-       [
-        "Millimeter",
-        "Inch",
-        "Yard"
-       ],
-       0,
-       "Millimeter",
-       "0.123"
-      ],
-      [
-       [
-        "Degree",
-        "Radian"
-       ],
-       4,
-       "Degree",
-       "0.123"
-      ],
-      [
-       [
-        "Gram",
-        "Kilogram",
-        "Ounce",
-        "Pound"
-       ],
-       8,
-       "Pound",
-       "0.123"
-      ]
-     ],
-     "after": [
-      [
-       "Millimeter",
-       "Centimeter/Foot/Inch"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Inch per second squared",
-       "Foot per second squared/Inch per second squared/Meter per second squared"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Degree",
-       "Degree/Radian"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Degree per second",
-       "Degree per second/Radian per second/Revolutions per minute"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound",
-       "Gram/Kilogram/Ounce"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound per cubic inch",
-       "Gram per cubic centimeter/Gram per liter/Gram per milliliter"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound-force",
-       "Kilonewton/Newton/Pound-force"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Hertz",
-       "Hertz"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Inch-pound",
-       "Foot-pound/Inch-pound/Newton-meter"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound per square inch",
-       "Gigapascal/Kilopascal/Kilopound per square inch"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Foot-pound force",
-       "Foot-pound force/Joule"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ]
-     ],
-     "ok": [
-      542,
-      93,
-      "ns-dialog-button-ok button-ok"
-     ],
-     "panelStillOpen": false
-    }
-   }
+   "t": 154232,
+   "te": 154232,
+   "shot": "hm1222-un414-inch-type-units--t1-s41.png"
   },
   {
    "step": 42,
@@ -11039,8 +10192,61 @@
     }
    },
    "ok": true,
-   "ti": 121322,
-   "tdown": 122765,
+   "ti": 154449,
+   "tmove": 154495,
+   "moves": 2,
+   "mt": [
+    154495,
+    154505,
+    154528,
+    154547,
+    154572,
+    154605,
+    154613,
+    154629,
+    154655,
+    154674,
+    154696,
+    154712,
+    154741,
+    154761,
+    154789,
+    154822,
+    154845,
+    154863,
+    154893,
+    154912,
+    154938,
+    154952,
+    154961,
+    154989,
+    155007,
+    155033,
+    155046,
+    155071,
+    155084,
+    155105,
+    155127,
+    155146,
+    155162,
+    155187,
+    155202,
+    155221,
+    155245,
+    155254,
+    155264,
+    155292,
+    155563
+   ],
+   "tdown": 155563,
+   "at": [
+    542,
+    93
+   ],
+   "atExact": [
+    542,
+    93
+   ],
    "state": {
     "focus": {
      "kind": "none"
@@ -11116,231 +10322,9 @@
     },
     "measure": null
    },
-   "t": 136590,
-   "te": 136590,
-   "liveAction": {
-    "js": "u-restore",
-    "result": {
-     "before": [
-      [
-       "Inch",
-       "Centimeter/Foot/Inch"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Inch per second squared",
-       "Foot per second squared/Inch per second squared/Meter per second squared"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Degree",
-       "Degree/Radian"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Degree per second",
-       "Degree per second/Radian per second/Revolutions per minute"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound",
-       "Gram/Kilogram/Ounce"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound per cubic inch",
-       "Gram per cubic centimeter/Gram per liter/Gram per milliliter"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound-force",
-       "Kilonewton/Newton/Pound-force"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Hertz",
-       "Hertz"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Inch-pound",
-       "Foot-pound/Inch-pound/Newton-meter"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound per square inch",
-       "Gigapascal/Kilopascal/Kilopound per square inch"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Foot-pound force",
-       "Foot-pound force/Joule"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ]
-     ],
-     "done": [
-      [
-       [
-        "Millimeter",
-        "Inch",
-        "Yard"
-       ],
-       0,
-       "Millimeter",
-       "0.123"
-      ],
-      [
-       [
-        "Degree",
-        "Radian"
-       ],
-       4,
-       "Degree",
-       "0.123"
-      ],
-      [
-       [
-        "Gram",
-        "Kilogram",
-        "Ounce",
-        "Pound"
-       ],
-       8,
-       "Pound",
-       "0.123"
-      ]
-     ],
-     "after": [
-      [
-       "Millimeter",
-       "Centimeter/Foot/Inch"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Inch per second squared",
-       "Foot per second squared/Inch per second squared/Meter per second squared"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Degree",
-       "Degree/Radian"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Degree per second",
-       "Degree per second/Radian per second/Revolutions per minute"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound",
-       "Gram/Kilogram/Ounce"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound per cubic inch",
-       "Gram per cubic centimeter/Gram per liter/Gram per milliliter"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound-force",
-       "Kilonewton/Newton/Pound-force"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Hertz",
-       "Hertz"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Inch-pound",
-       "Foot-pound/Inch-pound/Newton-meter"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Pound per square inch",
-       "Gigapascal/Kilopascal/Kilopound per square inch"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ],
-      [
-       "Foot-pound force",
-       "Foot-pound force/Joule"
-      ],
-      [
-       "0.123",
-       "0/0.1/0.12"
-      ]
-     ],
-     "ok": [
-      542,
-      93,
-      "ns-dialog-button-ok button-ok"
-     ],
-     "panelStillOpen": false
-    }
-   }
+   "t": 157894,
+   "te": 157894,
+   "shot": "hm1222-un414-inch-type-units--t1-s42.png"
   },
   {
    "step": 43,
@@ -11350,7 +10334,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 136590,
+   "ti": 158115,
    "state": {
     "focus": {
      "kind": "none"
@@ -11426,8 +10410,8 @@
     },
     "measure": null
    },
-   "t": 139921,
-   "te": 139921
+   "t": 161439,
+   "te": 161439
   },
   {
    "step": 44,
@@ -11436,8 +10420,8 @@
     "name": "restored"
    },
    "ok": true,
-   "ti": 139921,
-   "shot": "/root/live-scratch/uipshots/un414-inch-type-units-restored.png",
+   "ti": 161439,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1222-un414-inch-type-units--t1-restored.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -11513,9 +10497,19 @@
     },
     "measure": null
    },
-   "t": 141967,
-   "te": 141967
+   "t": 163469,
+   "te": 163469
   }
  ],
- "t0_epoch_ms": 1796571420638
+ "t0_epoch_ms": 1798004095676,
+ "account": {
+  "reset": [],
+  "now": {
+   "sketchShowConstraints": false,
+   "previousSketchFont": "OpenSans-Regular.ttf",
+   "sketchShowExpressions": false,
+   "sketchShowErrors": true,
+   "sketchAutoNormalView": false
+  }
+ }
 }
