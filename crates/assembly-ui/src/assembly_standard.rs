@@ -33,7 +33,7 @@ pub struct StdPick {
 pub struct StdUi {
     /// Component, size and length chosen in the tab.
     pub spec: Option<StandardSpec>,
-    /// Auto-size: waiting for a hole (circular edge, cylindrical or planar face).
+    /// Auto-size: waiting for a hole (circular edge or cylindrical face).
     pub auto_size: bool,
     /// Holes picked with auto-size: Insert fastens a part in each.
     pub holes: Vec<MateConnectorRef>,
@@ -201,6 +201,8 @@ impl AssemblyView {
         let units = self.units(cx);
         let toward = self.std_toward(o, cx);
         let holes = standard::hole_connectors(&o.context, Some(&o.body), &t.reference, toward, &units);
+        // A flat face sizes nothing, a hole in it or not (live sc17-auto-size-hole: the block's top face).
+        let holes = if standard::planar_face(&o.context, Some(&o.body), &t.reference) { Vec::new() } else { holes };
         let context = o.context.clone();
         let spec = self.std_spec();
         let Some(c) = standard::component(&spec) else { return };
@@ -210,11 +212,13 @@ impl AssemblyView {
             Some(sc.diameter_m(sc.size(&s.size)?))
         });
         let size = match (existing, holes.first()) {
-            (Some(d), _) => standard::auto_size(c, d),
+            (Some(d), _) => standard::size_for(c, d),
             // A tapped Hole sizes by its thread (live 2204).
             (None, Some((p, d))) => standard::auto_size_hole(c, &context, p, *d),
             (None, None) => {
                 self.message = Some((true, "Selection is not valid for auto-sizing. Selection must be a circular edge or cylindrical face or from existing standard content.".into()));
+                // What was clicked is selected all the same (live sc17-auto-size-hole; 2204 for a size not found).
+                self.select_entity(t);
                 cx.notify();
                 return;
             }
@@ -224,10 +228,12 @@ impl AssemblyView {
                 self.std_edit_spec(cx, |s| s.set_size(size));
                 self.ui.std.holes = holes.iter().map(|(p, _)| p.connector(&t.path)).collect();
                 self.ui.std.auto_size = false;
-                let n = self.ui.std.holes.len();
-                self.message = Some((false, if n > 1 { format!("Size {size}: Insert fastens one in each of the {n} holes.") } else { format!("Size {size}: Insert fastens it in the selected hole.") }));
+                self.message = Some((false, format!("Component has been sized to {size}.")));
             }
-            None => self.message = Some((true, standard::NO_MATCHING_SIZE.to_string())),
+            None => {
+                self.message = Some((true, standard::NO_MATCHING_SIZE.to_string()));
+                self.select_entity(t);
+            }
         }
         self.update_capture(cx);
         cx.notify();
@@ -433,7 +439,10 @@ impl AssemblyView {
         let locked = props_edit.is_some();
         let props = std_props(&spec);
         // Live: rows of 12 px #333 labels in a 90 px column, 7 px in.
-        let row = |name: &str, h: f32, field: AnyElement| h_flex().h(px(h)).flex_none().px(px(7.)).child(div().w(px(90.)).flex_none().text_size(px(12.)).text_color(gpui_kit::rgb(0x333333)).child(name.to_string())).child(field).into_any_element();
+        let row = |name: &str, h: f32, field: AnyElement| {
+            let mark = format!("field:{name}");
+            h_flex().h(px(h)).flex_none().px(px(7.)).child(div().w(px(90.)).flex_none().text_size(px(12.)).text_color(gpui_kit::rgb(0x333333)).child(name.to_string())).child(crate::ui_script::mark(div().child(field), move || mark)).into_any_element()
+        };
         let rule = || div().h(px(1.)).flex_none().bg(gpui_kit::rgb(0xd7d7d7)).into_any_element();
         // Group 1 (105 px, scrolls): Standard › Category › Class › Component, 181 px selects.
         let levels: [(&'static str, &'static str, String, Vec<String>); 4] = [

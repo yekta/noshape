@@ -3476,6 +3476,7 @@ fn standard_content_auto_size_and_bom() {
     let washer = CATALOGUE.iter().find(|c| c.name == "Plain washer normal grade A ISO 7089").unwrap();
     // A 6.4 mm clearance hole: bolts round down, nuts round up; a 6 mm shaft takes an M6 washer.
     assert_eq!(auto_size(bolt, 0.0064), Some("M6"));
+    assert_eq!(auto_size(bolt, 0.010), Some("M8"), "thinner than the hole (live sc17-auto-size-edge)");
     assert_eq!(auto_size(nut, 0.0064), Some("M8"));
     assert_eq!(auto_size(nut, 0.006), Some("M6"));
     assert_eq!(auto_size(washer, 0.006), Some("M6"));

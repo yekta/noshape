@@ -7414,7 +7414,7 @@ fn standard_content_into_a_hole() {
     call(&mut ctx, "assembly_set_state", json!({ "instances": [block], "fixed": true }));
     let hole = call(&mut ctx, "assembly_entities", json!({ "instance": block, "kind": "faces", "surface": "cylinder" }))["faces"][0]["id"].as_str().unwrap().to_string();
     let s = call(&mut ctx, "assembly_insert_standard", json!({ "component": "Hex socket head cap screw ISO 4762", "holes": [{ "instance": block, "entity": hole }], "auto_size": true }));
-    assert_eq!(s["spec"]["size"], "M10", "auto-size rounds down to the Ø10 hole: {s}");
+    assert_eq!(s["spec"]["size"], "M8", "auto-size takes the size thinner than the Ø10 hole (live sc17-auto-size-edge): {s}");
     assert_eq!(s["inserted"].as_array().unwrap().len(), 1, "{s}");
     let screw = s["inserted"][0].as_str().unwrap().to_string();
     assert!(last(&mut ctx).starts_with("Assembly 1 :: Insert : "), "{}", last(&mut ctx));

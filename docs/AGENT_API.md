@@ -3819,7 +3819,7 @@ Examples:
 | `finish` | string |  | Finish. |
 | `holes` | array of object |  | Faces or edges to fasten into: [{"instance", "entity"}] (a circular edge or cylindrical face: one hole; a planar face: every hole in it). One instance per hole, each with a Fastened mate. Without holes: one unplaced instance. |
 | `toward` | array of number |  | For an edge or cylinder: the hole end whose face points most this way (assembly coordinates; the dialog uses the view direction). Default [0, 0, 1]. |
-| `auto_size` | boolean |  | Auto-size: the size fitting the first hole (bolts and screws round down, nuts and washers up). |
+| `auto_size` | boolean |  | Auto-size: the size fitting the first hole (bolts and screws thinner than it, nuts and washers round up). |
 | `placement` | one of `insert`, `closest`, `furthest` |  | Insert, Insert closest to selection (against the face, under what is there) or Insert furthest from selection (at the end of the stack). |
 | `flip` | boolean |  | Flip the part on its mate connector (the `a` key). |
 

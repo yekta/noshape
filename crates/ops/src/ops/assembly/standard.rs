@@ -34,7 +34,7 @@ pub fn ops() -> Vec<Op> {
     insert_fields.extend([
         opt("holes", json!({ "type": "array", "items": { "type": "object" } }), "Faces or edges to fasten into: [{\"instance\", \"entity\"}] (a circular edge or cylindrical face: one hole; a planar face: every hole in it). One instance per hole, each with a Fastened mate. Without holes: one unplaced instance."),
         opt("toward", json!({ "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 }), "For an edge or cylinder: the hole end whose face points most this way (assembly coordinates; the dialog uses the view direction). Default [0, 0, 1]."),
-        opt("auto_size", json!({ "type": "boolean", "default": false }), "Auto-size: the size fitting the first hole (bolts and screws round down, nuts and washers up)."),
+        opt("auto_size", json!({ "type": "boolean", "default": false }), "Auto-size: the size fitting the first hole (bolts and screws thinner than it, nuts and washers round up)."),
         opt("placement", json!({ "type": "string", "enum": ["insert", "closest", "furthest"], "default": "insert" }), "Insert, Insert closest to selection (against the face, under what is there) or Insert furthest from selection (at the end of the stack)."),
         opt("flip", json!({ "type": "boolean", "default": false }), "Flip the part on its mate connector (the `a` key)."),
     ]);

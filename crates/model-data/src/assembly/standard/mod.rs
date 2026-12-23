@@ -454,8 +454,14 @@ pub fn config_values(spec: &StandardSpec) -> ConfigValues {
 
 /// Auto-size: the size fitting a hole or shaft of diameter `d` (meters).
 /// Bolts and screws round down (no interference), nuts and washers round up
-/// (washers by their bolt size, which rounds down).
+/// (washers by their bolt size, which rounds down). A screw is thinner than the hole it goes through: a Ø10 hole takes
+/// M8, not M10 (live sc17-auto-size-edge).
 pub fn auto_size(c: &'static Component, d: f64) -> Option<&'static str> {
+    size_for(c, if c.shape == Shape::Screw { d - 2e-6 } else { d })
+}
+
+/// The size for a mating part of nominal diameter `d` (a bolt for a nut): its own, else as [`auto_size`] rounds.
+pub fn size_for(c: &'static Component, d: f64) -> Option<&'static str> {
     let tol = 1e-6;
     let dm = |s: &Size| c.diameter_m(s);
     let pick = if c.shape == Shape::Washer || !c.shape.fits_over() {
@@ -490,7 +496,7 @@ pub fn auto_size_tapped(c: &'static Component, thread: &str, major: f64) -> Opti
     if c.sizes.iter().any(|s| label_thread(&s.label).is_some()) {
         return c.sizes.iter().find(|s| label_thread(&s.label).is_some_and(|t| same_thread(t, thread))).map(|s| s.name.as_str());
     }
-    auto_size(c, major)
+    size_for(c, major)
 }
 
 /// Message when auto-size finds nothing (Onshape's wording).

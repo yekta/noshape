@@ -851,6 +851,37 @@ fn a_holes_rim_clicked_picks_its_edge(cx: &mut TestAppContext) {
     }
 }
 
+/// Auto-size fastener on the block with a Ø10 hole (live sc17-auto-size-hole, sc17-auto-size-edge): its top face is
+/// refused, stays selected and leaves the size; the hole's rim makes the bolt M8 and selects nothing.
+#[gpui::test]
+fn auto_size_takes_a_holes_rim_and_refuses_a_flat_face(cx: &mut TestAppContext) {
+    use noshape_model::assembly::standard::{CATALOGUE, StandardSpec};
+    let Some(_gpu) = gpu_pointer() else { return };
+    let m = matrix_of(cx, "auto-size", &named_start("pin-block-apart"), |h| take_camera([35., 0., 22.], 0.06966, h));
+    cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| {
+        v.toggle_insert(w, cx);
+        let mut spec = StandardSpec::new(CATALOGUE.iter().find(|c| c.name == "Hex head bolt grade A & B ISO 4014").unwrap());
+        spec.set_size("M12");
+        v.ui.std.spec = Some(spec);
+        v.ui.std.auto_size = true;
+    })).unwrap();
+    settle(cx, m.window, &m.view);
+    let click = |cx: &mut TestAppContext, at: [f64; 3]| {
+        let p = m.screen(cx, at);
+        m.hover(cx, p);
+        m.click_at(cx, p);
+        cx.update(|cx| {
+            let v = m.view.read(cx);
+            (v.ui.std.spec.as_ref().unwrap().size.clone(), v.ui.entity_sel.len(), v.message.as_ref().map(|(_, t)| t.clone()).unwrap_or_default())
+        })
+    };
+    let (size, selected, message) = click(cx, [15., -10., 20.]);
+    assert!(size == "M12" && selected == 1 && message.starts_with("Selection is not valid for auto-sizing."), "the top face: {size}, {selected} selected, {message}");
+    m.view.update(cx, |v, _| v.ui.entity_sel.clear());
+    let (size, selected, message) = click(cx, [5., 0., 20.]);
+    assert_eq!((size.as_str(), selected, message.as_str()), ("M8", 0, "Component has been sized to M8."), "the hole's rim");
+}
+
 /// Live asm-hover-combined-1126 (4) d4b / d4e (live's three parts): Fastened with both picks in and the preview shown
 /// (Part 3 moved onto Part 1's top), Part 1's front face hovered: Part 1's edges light (#f0d010 > #f0d070) beside the
 /// face's outline and its connector; Part 2's side hovered: its outline lights tan (#505050 > #d0b070).
