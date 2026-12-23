@@ -44,7 +44,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 **1. Queued 23:1x:** bfac2fe4a0 (psui-spark, 4 commits): Midpoint on a part's arc edge, Midpoint's third point, Auto-size, the replay runner's --all. On main: tick UIP-ALL-NEEDS-RECORDING (evidence: test_app_stop.py fails without it).
 
 **2. Committed, NOT queued, tests not finished:**
-- **psui-uf3, b7ebe96aa6** (scene, part-studio-ui), four causes found in feel3:
+- **psui-uf3, 4b998ed449** (scene, part-studio-ui), four causes found in feel3:
   - a box in a sketch also took the hidden copies of the block's edges and corners that constraints refer to (`reference_only`). Live takes the sketch's line only; none of 123 recorded sketch boxes that select holds a model entity.
   - a corner tile's 5 px reach at the first move counted from its fractional corner, live's counts from the drawn pixel (x 1006 yes, 1007 no).
   - Redo brought a moved tile's place back; in live it is back in its row after Undo and Redo.
@@ -52,9 +52,9 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - **psui-spark, af4bc500a6** on top of the queued four (assembly-ui, a part-studio-ui test): Insert of a fastener on a preselected hole leaves nothing selected. It also adds the take's order to the Midpoint feel test: far click, Undo, then beside the middle.
 - v0.4.111 has the code of the box, Redo and notice faults too, and there a tile always went along, so none is new on main: no P0 for the 05:00 release.
 
-**3. Test runs waiting in the Macs' slots at 23:25, run37 still waiting:**
-- run37.sh ymini2: scene + part-studio-ui in full, on psui-uf3's source as committed (synced again 23:24). Log /root/psui-scratch/run37.log, ends RUN37-EXIT. Green: land psui-uf3.
-- run38.sh ymini: done, the Midpoint feel test passes (1 of 1). Still to run: assembly-ui and part-studio-ui in full for af4bc500a6.
+**3. Test runs waiting in the Macs' slots at 23:25, both started again after run37:**
+- run37 (psui-uf3 in full) is done: scene 651 ok, part-studio-ui 1410 ok and 1 failed, my own new tile test, whose search found no corner between pixels. The test is corrected, the product code unchanged; `run35.sh ymini2 a_tile_goes_along_only` reruns it. Green: land psui-uf3 (land-tix.sh).
+- run38.sh ymini: done, the Midpoint feel test passes (1 of 1). run39.sh ymini runs assembly-ui and part-studio-ui in full for af4bc500a6 (run39.log). Green: land psui-spark.
 
 **4. Replays on vibe2 (app v2app2, built 22:45, without section 2):**
 - feel3, read: tiledrag matches, but its states hold no tile position, so it proves nothing about tile drags. tilefast, tileblue, on-edges, userflow6 s312: the app was wrong, section 2. In tileblue's W drag I infer that live has no tile there either, so both draw a box.
