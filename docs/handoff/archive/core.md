@@ -1,4 +1,8 @@
 # core: handoff history (archived 11-15 19:25 UTC)
+## Moved 12-23 14:16
+NOW (12-23 14:13 UTC).
+  PLAN, needs the lead's word: the old blend stays in studios with legacy_revolve_edge_directions, the new one everywhere else; then patches.py's only WORSE row left is singularities (0.4 %), from Loft 3. live2 is asked for the pipe with Mid's flip2 on (BOUNDARY-BLEND-TWO; ours new Top 517.9, Bottom 818.9): how live blends a curve that leaves backwards.
+(C) FILLET 8 (SPEED-KNIFE-FILLET8, core-kn8, parked/core-kn8): 82 ms in v0.4.109, 164 in v0.4.110. blend_direct is tried first and spends 75-80 ms projecting a tool side's points onto the lofted handle (OCCT, 0.6-0.9 ms a point), then declines, and the old fillet does the work. Points decided by span boxes + Newton (foot_by_boxes): the captured op 119.5 -> 59 ms, same result; control capture 29 the same. The commit on top has timers (TMPC, "PAIR") to find the other 59 ms: run .r.sh (ymini, output core-scratch/kn-timers.txt), drop them, then clippy, kernel + model-core, g++-13, full Mac parity, qa's shapes.py, feature_times.py against v0.4.110 and main. The branch core-pipefix in that worktree is only debug of (B).
 ## Moved 12-23 14:13
 NOW (12-23 13:27 UTC).
 ORDER (lead 12-23 12:20): knurl volume queued now; the variance fix with a test against Onshape's figures; core-t2std's land; Fill's tangent fit; TRANSFORM-NO-AXIS-FIELD (live2); qa's P3s. Report only lands and blockers. A document going Ok -> Error interrupts everything.
