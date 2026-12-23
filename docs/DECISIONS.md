@@ -627,3 +627,9 @@ doesn't count, nor does anything that ran there on 12-23 between 03:23 and 03:34
 ## 2026-12-23 04:52, our memory limit on spark is 24 GB (user)
 Up from 16 GB; each job gets 21 GB at most (`~/bin/capped`), still one heavy job at a time. The production guard is unchanged: under 15 GB
 free on the machine it kills our jobs and holds new ones until 35 GB are free, so a job killed there is run again and never counted.
+
+## 2026-12-23 04:58, vibe stays free (user)
+vibe, the machine all agents run on, is for editing, git, small scripts and live's recordings. Builds, test suites, corpus and shape
+walks, knurls, timings and anything that needs more than a core for more than a minute run on vibe2, the Macs or spark; private documents
+on vibe2, as a mode-700 copy. What an agent opens it closes when it is done: browsers, displays, servers, loops. live2 has one Chrome per
+lane (56 had piled up with 18 GB: chrome.sh now refuses a second) and restarts each lane's Chrome once a day between two takes.
