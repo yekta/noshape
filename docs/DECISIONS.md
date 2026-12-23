@@ -662,3 +662,6 @@ feature_times.py still apply (Booleans and blends call these sums to accept a re
 - **No dead space between neighbouring items** (user, 12-23): docs/DESIGN.md "Components". Rows, tabs, menu items and buttons without a divider between
   them share the gap as hit area; the gap between their hover shapes is visual only. A test per component walks the pointer across the group.
 - **Hover and selected switch instantly** (user, 12-23): no opacity or colour transitions between an item's states, docs/DESIGN.md "Components".
+- 12-23 22:38: cli-suppress-stall's Chamfer 6 (0.39 -> 1.2 s, an error in both versions) doesn't hold v0.4.112: the check that rejects
+  OCCT's invalid cut is right, the extra time is its 1 µm retry, and no real document is slower. bool makes the retry cheaper
+  after the cut, with its own gate. Every other feature stays under the 20 % / 0.1 s rule.
