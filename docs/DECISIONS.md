@@ -652,3 +652,6 @@ feature_times.py still apply (Booleans and blends call these sums to accept a re
 - **spark: builds and replays take turns** (lead, 12-23 14:35): plain cargo builds and tests now queue first come first served, and after each slot
   job the waiting builds have 20 minutes before the next ticket starts. So neither starves the other; no need to wrap a build in a ticket.
   A build wrapped in the same ticket as its own replays is fine too. Tickets stay at 90 minutes at most.
+- **One COINCIDENT, not two** (lead, 12-23 16:04): Onshape adds a second identical Coincident each time an end is dropped on the edge it already lies on. We keep
+  one: the copy holds nothing, and deleting one of two tiles that look the same changes nothing on screen. The replayer counts identical
+  constraints on the same entities once, on both sides; a missing or different constraint still counts.
