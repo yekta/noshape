@@ -1,5 +1,7 @@
 # noshape icons
 
+> **The new look's icons are in `flat/`** and follow docs/DESIGN.md "Icons" (roles, not colours). What is below is about Classic's art, which goes at the switch-over.
+
 297 icons.
 
 > **Rendering (read this first).** Icons are **multi-color** and the app renders them

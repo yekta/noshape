@@ -66,6 +66,17 @@ A click target never gets smaller than it is today. Text fits in all of the app'
   across the set, readable at 16.
 - Two tones with one meaning: **primary** is what the tool makes or changes, **secondary** is what was there before.
 - Files hold roles (primary, secondary, accent, danger, warning, success, the three axes), never colours. A test enforces it.
+- **Drawing one.** Main edges lie 3, 6, 9, 12, 15, 18 or 21 units in: whole pixels at 16 points. Bodies fill 3 to 21; circles
+  and points may reach 2 to 22. Corners are 1.5 to 3 units round outside, 1 or less inside. Tones never touch: 1.5 units of
+  nothing between them. Things and features are filled shapes; actions and plain glyphs (undo, search, eye) are lines 2 units
+  wide with round ends. A cube is a part, a rhombus lying below it the sketch or plane it stands on.
+- **Features** show the body in secondary and, in place on it, the face or shape they make in primary: a fillet is a block
+  with one round corner. Patterns have a secondary seed and primary copies, in a row with an arrow or in a ring. Deleting is
+  an x beside the thing. Two tools that are neighbours must differ in silhouette at 16 points, not in a detail.
+- **Sketch tools** are wires: what is drawn is a primary line, the points one clicks dots on it, what it refers to secondary.
+- Its tones are fills, never shading. The secondary tone has 3:1 on its surface too; as a one-colour mask it is 45 % strong.
+- New art goes to `icons/flat/<name>.svg` (`fill="var(--primary)"`) and shows only in the new look; what isn't drawn yet shows
+  Classic's. Check it with `tools/icongen/sheet.py out.png [name …]`, at 1x too, beside its toolbar neighbours.
 - File names stay as they are, so call sites don't change. Plain glyphs (chevron, search, close) may start from an MIT / ISC
   set, with its licence kept.
 - Drawing symbols (hatches, welds, GD&T) follow their standards: their geometry stays, only their colours become roles.

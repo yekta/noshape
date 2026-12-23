@@ -28,6 +28,7 @@ pub mod graphics_prefs;
 pub mod help;
 pub mod graphics_prefs_dialog;
 pub mod i18n;
+pub mod icon_roles;
 pub mod isolate_ui;
 pub mod material_libraries;
 pub mod library;

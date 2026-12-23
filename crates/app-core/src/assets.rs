@@ -1,6 +1,7 @@
 //! Embedded application assets (noshape's CAD icons) layered over GPUI Kit's
 //! component icons.
 
+use crate::icon_roles;
 use gpui_kit::{AssetSource, Result, SharedString};
 use std::borrow::Cow;
 
@@ -14,13 +15,14 @@ pub struct AppAssets;
 impl AssetSource for AppAssets {
     fn load(&self, path: &str) -> Result<Option<Cow<'static, [u8]>>> {
         if let Some(f) = AppIcons::get(path) {
-            return Ok(Some(f.data));
+            // Shown as a mask: only the strength of each shape counts.
+            return Ok(Some(if path.starts_with("icons/flat/") { icon_roles::inked(&f.data, 0).into() } else { f.data }));
         }
         gpui_kit::assets::Assets.load(path)
     }
 
     fn list(&self, path: &str) -> Result<Vec<SharedString>> {
-        let mut v: Vec<SharedString> = AppIcons::iter().filter(|p| p.starts_with(path) && !p.starts_with("icons/dark/")).map(|p| p.to_string().into()).collect();
+        let mut v: Vec<SharedString> = AppIcons::iter().filter(|p| p.starts_with(path) && !p.starts_with("icons/dark/") && !p.starts_with("icons/flat/")).map(|p| p.to_string().into()).collect();
         v.extend(gpui_kit::assets::Assets.list(path)?);
         Ok(v)
     }
@@ -31,8 +33,16 @@ pub fn has_icon(name: &str) -> bool {
     AppIcons::get(&format!("icons/{name}.svg")).is_some()
 }
 
+/// The new look's art for an icon, where it shows and is drawn.
+fn flat_icon(name: &str) -> Option<Cow<'static, [u8]>> {
+    icon_roles::new_look().then(|| AppIcons::get(&format!("icons/flat/{name}.svg")))?.map(|f| f.data)
+}
+
 /// Asset path of an app icon, falling back to a generic icon.
 pub fn icon_path(name: &str) -> SharedString {
+    if flat_icon(name).is_some() {
+        return format!("icons/flat/{name}.svg").into();
+    }
     if has_icon(name) {
         format!("icons/{name}.svg").into()
     } else {
@@ -72,7 +82,7 @@ fn icon_image(name: &str, size: f32, cx: &App) -> Option<Arc<RenderImage>> {
 
 fn icon_image_inked(name: &str, size: f32, ink: Option<u32>, cx: &App) -> Option<Arc<RenderImage>> {
     // Accept both "extrude" and the asset path "icons/extrude.svg".
-    let name = name.trim_start_matches("icons/").trim_end_matches(".svg");
+    let name = name.trim_start_matches("icons/").trim_start_matches("flat/").trim_end_matches(".svg");
     let scale = SCALE_X100.load(Ordering::Relaxed) as f32 / 100.0;
     let device_px = (size * scale).round().max(1.0) as u32;
     // Theming › Dark mode (not inside the drawing editor, which stays light).
@@ -81,20 +91,28 @@ fn icon_image_inked(name: &str, size: f32, ink: Option<u32>, cx: &App) -> Option
     if let Some(img) = ICON_CACHE.lock().ok()?.get(&key) {
         return Some(img.clone());
     }
-    let (name, file) = match AppIcons::get(&format!("icons/{name}.svg")) {
-        Some(f) => (name, f),
-        None => ("part", AppIcons::get("icons/part.svg")?),
-    };
-    let data = match ink {
-        // The light art's ink and accent in one colour (masks keep theirs).
-        Some(c) => Cow::Owned(recolor(&file.data, |hex| matches!(hex, b"333" | b"333333" | b"000" | b"000000" | b"1651b0").then(|| format!("{c:06x}").into_bytes()))),
-        None if dark => dark_icon(name, file.data),
-        None => file.data,
+    let data = match (flat_icon(name), ink) {
+        (Some(flat), Some(c)) => icon_roles::inked(&flat, c).into(),
+        (Some(flat), None) => icon_roles::themed(&flat, dark).into(),
+        (None, _) => classic_icon(name, ink, dark)?,
     };
     // The icons are drawn on a 24-unit canvas; render it at the target size.
     let image = cx.svg_renderer().render_single_frame(&data, device_px as f32 / 24.0).ok()?;
     ICON_CACHE.lock().ok()?.insert(key, image.clone());
     Some(image)
+}
+
+fn classic_icon(name: &str, ink: Option<u32>, dark: bool) -> Option<Cow<'static, [u8]>> {
+    let (name, file) = match AppIcons::get(&format!("icons/{name}.svg")) {
+        Some(f) => (name, f),
+        None => ("part", AppIcons::get("icons/part.svg")?),
+    };
+    Some(match ink {
+        // The light art's ink and accent in one colour (masks keep theirs).
+        Some(c) => Cow::Owned(recolor(&file.data, |hex| matches!(hex, b"333" | b"333333" | b"000" | b"000000" | b"1651b0").then(|| format!("{c:06x}").into_bytes()))),
+        None if dark => dark_icon(name, file.data),
+        None => file.data,
+    })
 }
 
 /// The dark theme's art for an icon: `icons/dark/<name>.svg` where one is
@@ -232,6 +250,44 @@ mod tests {
         }
         assert!(checked >= 75, "only {checked} icons carry faces");
         assert!(leaks.is_empty(), "see-through inside: {leaks:?}");
+    }
+
+    /// The new look's icons name roles, never colours, replace an icon of the same name, and draw something in both tones.
+    #[test]
+    fn flat_icons_hold_roles_only() {
+        use gpui_kit::{DevicePixels, SvgRenderer, SvgSize, size};
+        let renderer = SvgRenderer::new(std::sync::Arc::new(super::AppAssets));
+        let mut wrong = Vec::new();
+        let mut checked = 0;
+        for file in super::AppIcons::iter().filter(|f| f.starts_with("icons/flat/")) {
+            let svg = String::from_utf8(super::AppIcons::get(&file).unwrap().data.into_owned()).unwrap();
+            if super::AppIcons::get(&file.replace("flat/", "")).is_none() {
+                wrong.push(format!("{file}: no icon has this name"));
+            }
+            for paint in ["fill=\"", "stroke=\""] {
+                wrong.extend(svg.split(paint).skip(1).map(|v| v.split('"').next().unwrap()).filter(|v| *v != "none" && !v.starts_with("var(--")).map(|v| format!("{file}: {paint}{v}\" is not a role")));
+            }
+            let themed = super::icon_roles::themed(svg.as_bytes(), false);
+            if super::contains(&themed, b"var(") {
+                wrong.push(format!("{file}: a role without a colour"));
+                continue;
+            }
+            let alpha = |svg: &[u8]| {
+                let tree = renderer.parse_svg(svg).unwrap();
+                let image = renderer.render_parsed(&tree, SvgSize::ExactSize(size(DevicePixels(48), DevicePixels(48)))).unwrap();
+                image.as_bytes(0).unwrap().chunks_exact(4).map(|p| p[3]).collect::<Vec<u8>>()
+            };
+            if alpha(&themed).iter().filter(|a| **a == 255).count() < 48 * 48 / 16 {
+                wrong.push(format!("{file}: nearly empty"));
+            }
+            let mask = alpha(&super::icon_roles::inked(svg.as_bytes(), 0));
+            if svg.contains("--secondary") && !mask.iter().any(|a| (0x71..=0x75).contains(a)) {
+                wrong.push(format!("{file}: its secondary shapes aren't fainter in a mask"));
+            }
+            checked += 1;
+        }
+        assert!(checked >= 136, "only {checked} icons");
+        assert!(wrong.is_empty(), "{wrong:#?}");
     }
 
     #[test]
