@@ -2852,7 +2852,7 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
             if tools.is_empty() {
                 continue;
             }
-            let (mut s, mut n) = bool_named_with(ev, op, &named, &tools, &k::BooleanOptions { tools_touch, ..Default::default() })?;
+            let (mut s, mut n) = bool_named_with(ev, op, &named, &tools, &k::BooleanOptions { tools_touch, takes_open: true, ..Default::default() })?;
             // (Closed rounds crossing at a thin wall's bottom: OCCT's cut can leave the part as it was (c2-rings-loft's
             // Fillet 1 at Extrude 1 depth 10.4 mm); again with a tolerance of a 200th of the radius.)
             let unchanged = |s: &Shape| (named.shape.volume().unwrap_or(0.0) - s.volume().unwrap_or(0.0)).abs() < 1e-3 * tools.iter().map(|t| t.shape.volume().unwrap_or(0.0)).sum::<f64>();
@@ -2878,7 +2878,7 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                 let mut acc = named.clone();
                 let mut all_kept = true;
                 for t in &tools {
-                    let (s1, n1) = bool_named_with(ev, op, &acc, std::slice::from_ref(t), &k::BooleanOptions::default())?;
+                    let (s1, n1) = bool_named_with(ev, op, &acc, std::slice::from_ref(t), &k::BooleanOptions { takes_open: true, ..Default::default() })?;
                     all_kept = s1.open_edges()? > 0 || within_tools(&acc.shape, &s1, op, std::slice::from_ref(t));
                     if !all_kept {
                         break;
@@ -2912,7 +2912,7 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
             let shapes: Vec<Shape> = again.iter().map(|t| t.shape.clone()).collect();
             let res = match again.is_empty() {
                 true => None,
-                false => Some(k::boolean(k::BooleanOp::Cut, std::slice::from_ref(&uncut.shape), &shapes, &k::BooleanOptions { fuzzy: 1e-3 * spec.r1.max(spec.r2), ..Default::default() })?),
+                false => Some(k::boolean(k::BooleanOp::Cut, std::slice::from_ref(&uncut.shape), &shapes, &k::BooleanOptions { fuzzy: 1e-3 * spec.r1.max(spec.r2), takes_open: true, ..Default::default() })?),
             };
             match res {
                 Some(res) if res.shape.count(ShapeType::Solid) == 1 && res.shape.open_edges()? == 0 && within_tools(&uncut.shape, &res.shape, k::BooleanOp::Cut, &again) => {

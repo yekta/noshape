@@ -214,6 +214,7 @@ fn write_failed(dir: &Path, name: &str, bytes: &[u8], call: &Call, error: &str, 
             error.replace('\n', " "),
         );
         let text = if opts.tools_touch { text + "tools_touch 1\n" } else { text };
+        let text = if opts.takes_open { text + "takes_open 1\n" } else { text };
         let _ = std::fs::write(dir.join(format!("{name}.txt")), text);
     }
 }
@@ -263,6 +264,7 @@ fn write_case(dir: &Path, name: &str, bytes: &[u8], call: &Call, res: &OpResult,
             path,
         );
         let text = if opts.tools_touch { text + "tools_touch 1\n" } else { text };
+        let text = if opts.takes_open { text + "takes_open 1\n" } else { text };
         let _ = std::fs::write(dir.join(format!("{name}.txt")), text);
     }
 }
@@ -314,7 +316,7 @@ pub fn load(dir: &Path, name: &str) -> Option<Case> {
         "inside_checked" => Glue::InsideChecked,
         _ => Glue::Off,
     };
-    let opts = BooleanOptions { fuzzy: num("fuzzy")?, glue, unify: flag("unify"), parallel: flag("parallel"), obb: flag("obb"), scaled: flag("scaled"), tools_touch: flag("tools_touch") };
+    let opts = BooleanOptions { fuzzy: num("fuzzy")?, glue, unify: flag("unify"), parallel: flag("parallel"), obb: flag("obb"), scaled: flag("scaled"), tools_touch: flag("tools_touch"), takes_open: flag("takes_open") };
     let inputs = match std::fs::read(dir.join(format!("{name}.bin"))) {
         Ok(bin) => Shape::from_bin_bytes(&bin).ok()?,
         Err(_) => Shape::from_brep_bytes(&std::fs::read(dir.join(format!("{name}.brep"))).ok()?).ok()?,

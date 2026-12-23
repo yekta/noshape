@@ -63,11 +63,15 @@ pub struct BooleanOptions {
     /// cut one tool at a time, where the second tool's cut always changes what the first left.
     #[serde(default)]
     pub tools_touch: bool,
+    /// The caller looks for edges a cut left open and cuts again its own way (a blend, by its radius' tolerance): such a
+    /// cut comes back as it is, neither tried again nor an error.
+    #[serde(default)]
+    pub takes_open: bool,
 }
 
 impl Default for BooleanOptions {
     fn default() -> Self {
-        BooleanOptions { fuzzy: 0.0, glue: Glue::Off, unify: false, parallel: true, obb: false, scaled: false, tools_touch: false }
+        BooleanOptions { fuzzy: 0.0, glue: Glue::Off, unify: false, parallel: true, obb: false, scaled: false, tools_touch: false, takes_open: false }
     }
 }
 
@@ -295,8 +299,9 @@ fn boolean_once(op: BooleanOp, objects: &[Shape], tools: &[Shape], opts: &Boolea
         // the tool met 9.5, all valid to its checker): ours again by OCCT's, then either again with a fuzzy tolerance,
         // else an error. OCCT's also along sampled lines.
         let mut ours = crate::last_boolean_path() == "rust";
-        let wrong = |r: &OpResult, lines: usize| impossible_cut(objects, tools, r).or_else(|| cut_differs(objects, tools, &r.shape, lines).then_some("the cut isn't its object less its tools"));
-        let mut bad = if ours { impossible_cut(objects, tools, &res) } else { wrong(&res, 16) };
+        let wrong = |r: &OpResult, lines: usize| impossible_cut(objects, tools, r).or_else(|| (lines > 0 && cut_differs(objects, tools, &r.shape, lines)).then_some("the cut isn't its object less its tools"));
+        let judged = |r: &OpResult, lines: usize| wrong(r, lines).filter(|why| !(opts.takes_open && *why == LEFT_OPEN));
+        let mut bad = judged(&res, if ours { 0 } else { 16 });
         if bad.is_some() && ours {
             let mode = crate::brep_bridge::rust_boolean_mode();
             crate::set_rust_boolean(Some(false));
@@ -304,7 +309,7 @@ fn boolean_once(op: BooleanOp, objects: &[Shape], tools: &[Shape], opts: &Boolea
             crate::set_rust_boolean(mode);
             res = again?;
             ours = false;
-            bad = wrong(&res, 16);
+            bad = judged(&res, 16);
         }
         // A cut OCCT got wrong, leaving a solid of no volume or a copy of a tool (c2-impeller-loft's Fillet 47: its
         // cutters' torus grazing the floor of a 2 mm wide boss, the part left with tool-shaped voids and the tools
@@ -381,7 +386,7 @@ pub fn impossible_cut(objects: &[Shape], tools: &[Shape], res: &OpResult) -> Opt
     }
     let open = |s: &Shape| ffi::solid_has_open_edge(s.raw()).unwrap_or(false);
     if open(&res.shape) && !objects.iter().chain(tools).any(open) {
-        return Some("the cut left an open edge");
+        return Some(LEFT_OPEN);
     }
     let object = if objects.len() == 1 { objects[0].clone() } else { Shape::compound(objects) };
     // (Of several objects each can lose the tools: they may overlap. A tool's volume by its box where that settles it.)
@@ -429,6 +434,8 @@ pub fn impossible_cut(objects: &[Shape], tools: &[Shape], res: &OpResult) -> Opt
     }
     area.is_some_and(|area| change.abs() + error < 1e-7 * area).then_some("the cut has a tool's face but took nothing away")
 }
+
+const LEFT_OPEN: &str = "the cut left an open edge";
 
 /// Past this many changed faces, or tools' faces, a cut's volume isn't judged (10000 of a knurl took seconds, a gear's 264 of
 /// B-splines as long as their cut).
