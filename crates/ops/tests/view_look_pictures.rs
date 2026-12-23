@@ -26,15 +26,13 @@ fn pictures() {
         let Ok(off) = ctx.offscreen() else { return eprintln!("no GPU") };
         for look in ["classic", "light", "dark"] {
             palette::set_dark(look == "dark");
+            view_look::set_new_look(look != "classic");
             let up = off.renderer.uploader();
-            let options = SceneOptions { display_mode: DisplayMode::ShadedWithEdges, ..Default::default() };
+            let options = SceneOptions { display_mode: DisplayMode::ShadedWithEdges, show_planes: file == FILES[0], ..Default::default() };
             let mut scene = builder::build(&model.display, &options, &mut off.cache, &up).scene;
             let mut style = png::viewport_style(&GraphicsPrefs::default());
             style.background_top = palette::background();
             style.background_bottom = style.background_top;
-            if look != "classic" {
-                style.look = view_look::look(look == "dark");
-            }
             let (w, h) = (1600, 1000);
             let (lo, hi) = scene.bounds().expect("something to draw");
             let cut = noshape_render::ClipPlane { normal: glam::Vec3::X, d: (lo.x + hi.x) * 0.5, center: (lo + hi) * 0.5, tangent: glam::Vec3::Y };
@@ -47,6 +45,7 @@ fn pictures() {
             }
         }
         palette::set_dark(false);
+        view_look::set_new_look(false);
         drop(std::fs::remove_file(&copy));
     }
 }
