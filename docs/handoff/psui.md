@@ -37,7 +37,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (2026-12-23 16:42 UTC; read this section first)
+## NOW (2026-12-23 17:19 UTC; read this section first)
 
 **0. Rules.** Noshape has its own look (docs/DESIGN.md): no work whose only aim is Onshape's look; which state shows when stays mine (P0 / P1). No new typed-in colours, sizes, radii, opacities. design and look ask before editing a part-studio-ui file I have open: small worktrees, land often.
 
@@ -49,19 +49,18 @@ docs/DECISIONS.md (read first; it wins over anything here).
 
 **2. Next land: psui-spark, branch psui-fast, HEAD ba9ec08960**, all three on top of 292e7a3f: 5b988d681e a folder dragged with a selected feature, b046488b01 the P0 cylinder axis with its corrected test, ba9ec08960 a tile's right-click (live2 confirmed the 10 x 10 px from above, relay 15:56). **Its full tests are green (run17, run18); it only waits for 1 to be on main.** Then rebase, `touch -c`, /root/psui-scratch/land-anim.sh as unit psui-spark; tick FEEL-MC-CYL-SIDE-AXIS-MID (its tests).
 
-**3. After that: psui-uf3, branch psui-tix, HEAD 5dfce96297**, four commits on ba9ec08960, for qa's list (only part-studio-ui and takes):
-- 860ed62220 a window box doesn't take an edge leaving through its upper left corner; 1959d7d84d the Dimension tool takes a straight part edge's midpoint as a point; 8944c70c25 20 takes seeded with what live's account remembered; 5dfce96297 Space empties a dialog's active field, a press on a computed value leaves nothing focused.
-- **Full part-studio-ui run (run21): 1405 passed, 0 failed.** It can land right after 2.
-- The state of qa's rows is in TICKETS (PICKS-1223, DIALOG-FIELDS-1223). Still open there: ec499-delete-chip (Edit curve: a click on a shown control point), the selected centerline clicked in a drawing (ours deselects it, live keeps it; sample one more take first), the preselect chain's order (P3).
+**3. After that: psui-uf3, branch psui-tix, HEAD e8fa052534**, six commits on ba9ec08960, for qa's list:
+- 860ed62220 a window box doesn't take an edge leaving through its upper left corner; 1959d7d84d the Dimension tool takes a straight part edge's midpoint as a point; 8944c70c25 20 takes seeded with what live's account remembered; 5dfce96297 Space empties a dialog's active field, a press on a computed value leaves nothing focused. **These four: full part-studio-ui green (run21, 1405).** They can land right after 2, without the next two.
+- 25318992ab Check interference from two parts' menu takes the selected part only (test: two_parts_faces_give_the_two_parts_menu); e8fa052534 Edit curve's control points: a click chooses one, the next ones toggle (`FeatureManipulator::Points.index` is an Option now, new `TogglePoints`; model-core, custom, model tests, part-studio-ui; test: a_click_on_edit_curves_control_point_chooses_it_and_the_next_ones_toggle). **Neither compiled yet.** Full tests queued 17:18: units psui-run23a (ymini: part-studio-ui) and psui-run23b (ymini2: model-core, custom, model); logs /root/psui-scratch/run23a.log, run23b.log, end RUN23-EXIT. Both need green before they are queued to land. After green, replay ec499-delete-chip and overlap-two-parts-menu-rows on an app that has them (the app on spark is 5dfce96297, without them).
+- The state of qa's rows is in TICKETS (PICKS-1223, DIALOG-FIELDS-1223). Left: the preselect chain's order (P3); not read yet: hm1219-hooksnap t1 s529 (Redo off in live), ev1214-timing-mouse-navigation s13.
 
-**4. Replays on spark** (lead 16:40; fix13 is gone, split into three tickets queued 16:38, app from 5dfce96297 in ~/agents/psui-spark/src; don't rb.sh there from psui-spark until feel1.build is finished):
-- **feel1 DONE 17:05**: no UI miss before the first sketch miss; all three handed to skasm (relay 17:07: on-edges s50, a line after a click on the block's corner isn't made, P1; zoom s137; hook s46). Replay on-edges again once skasm has the chain fix: what comes after it can't be judged yet. The app for fixa and fixb is built.
-- **feel1** (SLOT_FIRST: builds the app, then sessions zoom, on-edges, hook). SLOT_FIRST is allowed for small sets of sketch sessions, up to 15 minutes each, until 12-24 05:00; nothing else.
-- **fixa** (36 takes, my own fixes first) and **fixb** (35, the rest of qa's list, the cube, the takes that could contradict the Dimension midpoint): ordinary queue, 45 minutes each, on the app feel1 builds.
-- `bash /root/psui-scratch/waitdone.sh feel1` (fixa, fixb) prints what doesn't match; lists and scripts in /root/psui-scratch (feel1t.sh, fixt.sh). NO-APP in a .done = feel1's build failed: read feel1.build, queue again.
+**4. Replays on spark, ordinary queue, 45 minutes each, on the app from 5dfce96297 (~/tmp/psui/drwpalapp); none has started at 17:18:**
+- **fixa** (36 takes, my own fixes first), **fixb** (35, the rest of qa's list, the cube, the takes that could contradict the Dimension midpoint), **fixc** (47, queued 17:15: the takes named by my older open tickets, plus the ten hm1217 "-n2" ones for the tile's right-click). `bash /root/psui-scratch/waitdone.sh fixa` (fixb, fixc) prints what doesn't match; lists in /root/psui-scratch. NO-APP in a .done = the app is gone.
 - hm1217-flow t1, t2 -> UIP-CLICK-PIXEL-TOL and SKETCH-GLYPH-CLICK-FLOW; ce438-sketch-plane-repick -> CASCADE-438; asm-rmb-spline-face -> ASM-FACE-MENU-EXTRA-ROWS; text-above-below -> DRW-DIMENSION-PALETTE; loft-surface-thin-tabs, lf360-tab-switch (live2's retake synced) -> LOFT-THIN-TAB-FOCUS; ev1212-fl-hover-fillet-error-row-after-reorder-tooltip -> EV1212-TOP-DROP-ROW-TOOLTIP; if356-cube-right and view-cube-* -> RUNNER-TARGETS-356-413; the rest -> PICKS-1223, DIALOG-FIELDS-1223.
+- fixc's ev1212-fillet-edit-radius-zero-undo-redo: the range rule is already in `draft_checkpoint`, so it probably matches now.
 - sketch-hover-* and dov357 / sk36 are there to contradict the Dimension midpoint: a new miss there means the rule is too wide.
-- Next batch: the hm1217 "-n2" takes with the tile's right-click.
+- SLOT_FIRST is allowed for small sets of sketch sessions, up to 15 minutes each, until 12-24 05:00; nothing else.
+- The first sketch sessions (feel1, 17:05): no UI miss before the first sketch miss in any of the three. **skasm 17:16 (relay): the Line chain at a block's corner is fixed (0adb45f521 on agent/skasm-feel), zoom s137 too; skasm builds an app on spark, replays on-edges first and writes its path in the relay. I take over from the first UI miss there.**
 
 **5. Who replays what (relay 16:40): psui zoom, on-edges, hook; skasm flange, tilted, states.** **live2's sketch sessions** (relay 14:36): hm1223-feel-hook, -feel-flange, -feel-tilted, -feel-states, -feel-zoom, -feel-on-edges, two takes each. Ready since 16:32: hook t1, flange t1 / t2, zoom t1, on-edges t1; tilted and states follow. skasm has replayed hook and flange (docs/handoff/skasm.md 3b) and has fixes on agent/skasm-feel: read there first. Flange s224 (which of two tiles on one spot Delete takes) isn't fixed in live either. Replay each on spark as soon as live2 says so, fix by what a user notices first: the most important work of the day.
 
@@ -69,4 +68,4 @@ docs/DECISIONS.md (read first; it wins over anything here).
 
 **7. Tool:** `python3 /root/psui-scratch/lo.py <take> <from> <to> [ours dir] [state keys]` shows live beside ours step by step; qa's outputs are in spark:agents/qa-parity/out.
 
-**Cleanup when fixa and fixb are done, by exact name:** spark ~/tmp/psui/drwpalapp and ~/agents/psui-spark/target.
+**Cleanup when fixa, fixb and fixc are done, by exact name:** spark ~/tmp/psui/drwpalapp and ~/agents/psui-spark/target.
