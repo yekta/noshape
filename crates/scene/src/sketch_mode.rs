@@ -7667,6 +7667,17 @@ impl SketchEditor {
         }
     }
 
+    /// A constraint tile pressed with no tool on, the pointer's first move already past it: the drag box-selects from the
+    /// press, the tile stays (live2 hm1223-tilefast).
+    pub fn glyph_press_missed(&mut self) {
+        if self.tool == Tool::Select
+            && let Some(DragState::Glyph { start, moved: false, .. }) = self.drag
+        {
+            self.drag = Some(DragState::Box { start });
+            self.box_remove = false;
+        }
+    }
+
     /// A solved [`DragStep`]: the drag moves on from it (`solved`: what [`DragStep::solve`] returned).
     pub fn drag_stepped(&mut self, data: &SketchData, step: &DragStep, solved: SolvedStep) -> EditOutcome {
         let SolvedStep { origin, held } = solved;

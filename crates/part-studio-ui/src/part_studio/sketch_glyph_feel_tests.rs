@@ -1952,3 +1952,61 @@ fn a_tiles_menu_opens_in_its_middle_only(cx: &mut TestAppContext) {
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
+
+/// Live2 hm1223-tiledrag, -tilefast (two takes each): a drag takes a constraint tile along when its first move is on the
+/// tile or at most 5 px outside it, wherever on it the press was; a first move past that is a selection box.
+#[gpui::test]
+fn a_tile_goes_along_only_if_the_drags_first_move_is_on_it(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view) = sketch_with(cx, "glyph-first-move", Tool::Line);
+    let screen = |cx: &mut TestAppContext, x: f64, y: f64| {
+        cx.update(|cx| {
+            let v = view.read(cx);
+            let ed = v.sketch.as_ref().unwrap();
+            v.viewport.read(cx).project(ed.frame.to_world(DVec2::new(x, y) * 1e-3)).unwrap()
+        })
+    };
+    let pointer = Pointer::new(cx, window, &view);
+    for (x, y) in [(5., 5.), (25., 5.)] {
+        let at = screen(cx, x, y);
+        pointer.move_to(cx, &view, at);
+        pointer.click(cx, &view, at);
+    }
+    keys(cx, window, &["escape"]);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Select, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    cx.update(|cx| view.update(cx, |v, cx| {
+        v.sketch.as_mut().unwrap().set_show_constraints(true);
+        cx.notify();
+    }));
+    // Presses at `from` px off the tile's middle, moves by `steps`: whether the tile moved, whether a box is drawn.
+    let drag = |cx: &mut TestAppContext, from: (f64, f64), steps: &[(f64, f64)]| {
+        cx.update(|cx| view.update(cx, |v, cx| v.with_sketch(cx, |_, data| data.glyph_offsets.clear())));
+        let park = screen(cx, 15.0, -20.0);
+        pointer.move_to(cx, &view, park);
+        draw(cx, window);
+        let middle = cx.update(|cx| view.read(cx).ui.glyph_boxes.first().map(|b| DVec2::new(f64::from(b.2) + 10.0, f64::from(b.3) + 10.0))).expect("the line's Horizontal shown");
+        let at = middle + DVec2::new(from.0, from.1);
+        pointer.move_to(cx, &view, at);
+        let mut to = at;
+        let press = pointer.window_point(cx, at);
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_down(press, gpui_kit::MouseButton::Left, Modifiers::default());
+        for s in steps {
+            to += DVec2::new(s.0, s.1);
+            let p = pointer.window_point(cx, to);
+            gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(p, gpui_kit::MouseButton::Left, Modifiers::default());
+        }
+        let seen = cx.update(|cx| (!view.read(cx).sketch_data(cx).unwrap().glyph_offsets.is_empty(), view.read(cx).sketch.as_ref().unwrap().box_ends().is_some()));
+        let p = pointer.window_point(cx, to);
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_up(p, gpui_kit::MouseButton::Left, Modifiers::default());
+        draw(cx, window);
+        seen
+    };
+    let (tile, boxed) = ((true, false), (false, true));
+    assert_eq!(drag(cx, (0.0, 7.0), &[(-10.0, -12.0), (-20.0, -20.0)]), tile, "7 px below the middle, the first move still on it");
+    assert_eq!(drag(cx, (0.0, 7.0), &[(10.0, 15.0), (20.0, 20.0)]), boxed, "its first move 12 px past the tile");
+    assert_eq!(drag(cx, (0.0, 7.0), &[(2.0, 3.0), (2.0, 3.0), (20.0, 20.0)]), tile, "the same way in small steps");
+    assert_eq!(drag(cx, (0.0, 0.0), &[(14.0, 0.0), (30.0, 0.0)]), tile, "from the middle, 4 px past it");
+    assert_eq!(drag(cx, (0.0, 0.0), &[(17.0, 0.0), (30.0, 0.0)]), boxed, "from the middle, 7 px past it");
+}

@@ -2629,10 +2629,13 @@ impl PartStudioView {
                 }
                 let tool = self.sketch.as_ref().map(|s| s.tool);
                 let overlay_pressed = self.sketch.as_ref().is_some_and(|s| s.pressed_label.is_some() || s.pressed_glyph.is_some());
+                self.ui.glyph_press_tile = None;
                 if let Some((cid, e, _)) = self.sketch.as_ref().and_then(|s| s.pressed_glyph)
                     && let Some(b) = self.ui.glyph_boxes.iter().find(|b| b.0 == cid && b.1 == e)
                 {
-                    let at = to_plane(self, DVec2::new(f64::from(b.2) + 10.0, f64::from(b.3) + 10.0), cx);
+                    let tile = DVec2::new(f64::from(b.2), f64::from(b.3));
+                    self.ui.glyph_press_tile = Some(tile);
+                    let at = to_plane(self, tile + 10.0, cx);
                     if let Some(ed) = &mut self.sketch {
                         ed.pressed_glyph_at = at;
                     }
@@ -2852,6 +2855,15 @@ impl PartStudioView {
             }
             ViewportEvent::ToolDrag { position, .. } => {
                 let Some(p) = to_plane(self, *position, cx) else { return true };
+                // The first move after a press on a constraint tile: the tile comes along only from itself or its margin
+                // (live2 hm1223-tiledrag, -tilefast: 5 px outside it yes, 6 px a selection box).
+                if let Some(tile) = self.ui.glyph_press_tile.take() {
+                    let (m, off) = (f64::from(GLYPH_MARGIN), *position - tile);
+                    let on = |v: f64| (-m..20.0 + m).contains(&v);
+                    if let Some(ed) = self.sketch.as_mut().filter(|_| !on(off.x) || !on(off.y)) {
+                        ed.glyph_press_missed();
+                    }
+                }
                 // Ctrl during a box selection removes from the selection.
                 if let Some(ed) = &mut self.sketch {
                     ed.box_remove = window.modifiers().control;

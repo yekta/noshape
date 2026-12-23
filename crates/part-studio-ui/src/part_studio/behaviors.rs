@@ -289,6 +289,8 @@ pub struct UiState {
     pub glyph_boxes: Vec<(noshape_sketch::ConstraintId, noshape_sketch::EntityId, f32, f32)>,
     /// The glyph whose clear margin gave the hover (and the press) to the sketch entity under the pointer.
     pub glyph_yielded: Option<noshape_sketch::ConstraintId>,
+    /// The pressed constraint tile's corner in the view, until the pointer's first move.
+    pub glyph_press_tile: Option<DVec2>,
     /// While a right press beside a tile's middle looks for what lies behind it.
     pub glyph_through: bool,
     /// The glyph whose 20 px tile (not its clear margin) is under the pointer.
@@ -1051,6 +1053,7 @@ impl UiState {
             tile_row_click: None,
             glyph_boxes: Vec::new(),
             glyph_yielded: None,
+            glyph_press_tile: None,
             glyph_through: false,
             glyph_tile: None,
             inference: None,
