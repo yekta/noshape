@@ -14305,18 +14305,46 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       };
       // (Or without a slab: on OCCT's copy of sweep seed 2115's part the fuse dropped a concave filler, a hole in
       // the wall. A slab's centre, inside it, must be inside the union.)
-      const auto drops_a_slab = [&](const TopoDS_Shape& u) {
-        BRepClass3d_SolidClassifier in_union(u);
-        for (size_t k = 0; k < tool_props.size(); ++k)
+      std::vector<std::optional<gp_Pnt>> tool_at;
+      const auto                         dropped_slabs = [&](const TopoDS_Shape& u) {
+        if (tool_at.empty())
         {
-          const gp_Pnt c = tool_props[k].CentreOfMass();
-          if (!in_tool(k, c))
-            continue;
-          in_union.Perform(c, 1e-7);
-          if (in_union.State() == TopAbs_OUT)
-            return true;
+          BRepClass3d_SolidClassifier part(solid);
+          int                         k = 0;
+          for (const TopoDS_Shape& x : tools)
+          {
+            std::optional<gp_Pnt> at = tool_props[(size_t)k].CentreOfMass();
+            // (A half ring's centre isn't in it: a point just inside one of its faces, in the part.)
+            if (!in_tool((size_t)k, *at))
+            {
+              at.reset();
+              for (TopExp_Explorer e(x, TopAbs_FACE); e.More() && !at; e.Next())
+              {
+                gp_Pnt p;
+                gp_Dir n;
+                if (!inner_point(TopoDS::Face(e.Current()), p, n))
+                  continue;
+                p.Translate(gp_Vec(n) * -1e-2 * t);
+                part.Perform(p, 1e-7);
+                if (in_tool((size_t)k, p) && (sign > 0 || part.State() == TopAbs_IN))
+                  at = p;
+              }
+            }
+            tool_at.push_back(at);
+            ++k;
+          }
         }
-        return false;
+        std::vector<size_t>         out;
+        BRepClass3d_SolidClassifier in_union(u);
+        for (size_t k = 0; k < tool_at.size(); ++k)
+        {
+          if (!tool_at[k])
+            continue;
+          in_union.Perform(*tool_at[k], 1e-7);
+          if (in_union.State() == TopAbs_OUT)
+            out.push_back(k);
+        }
+        return out;
       };
       // (Or without a piece of one: on Linux's fuse of sweep seed 1663's 34 slabs, a sliver of a slab by the input's
       // tiny steps, its cavity 0.04 mm from the part where the macOS build's fuse, its slabs differing in the last
@@ -14358,7 +14386,7 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       // a time, as op_boolean's tree, gave the union.)
       const auto broken = [&](const TopoDS_Shape& u) {
         slab_props();
-        return solid_count(u) == 0 || volume_of(u) < biggest * (1 - 1e-6) || drops_a_slab(u);
+        return solid_count(u) == 0 || volume_of(u) < biggest * (1 - 1e-6) || !dropped_slabs(u).empty();
       };
       const bool ours       = quick_boolean_ours();
       const bool one_broken = !ours && broken(fu_out);
@@ -14421,6 +14449,26 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
         HHist        tr_hist;
         // (Not again where the fuse was two at a time already: the same slabs, the same union.)
         const bool   tree = one && fuse_tree_scaled(all, bop_parallel(), tr_out, tr_hist);
+        // (Two at a time can drop slabs too, a sleeve one wall thick whose two faces' slabs are the same: fused back.)
+        if (tree)
+          if (const std::vector<size_t> gone = dropped_slabs(tr_out); !gone.empty())
+          {
+            ShapeList    a1, a2;
+            TopoDS_Shape with;
+            HHist        wh;
+            a1.Append(tr_out);
+            for (const size_t k : gone)
+              a2.Append(all[k]);
+            const bool back = quick_boolean(0, a1, a2, bop_parallel(), with, wh, true) && dropped_slabs(with).size() < gone.size();
+            if (dbg)
+              std::fprintf(stderr, "slabs: %zu slabs dropped two at a time, fused back: %s\n", gone.size(), back ? "yes" : "no");
+            if (back)
+            {
+              tr_out = with;
+              if (!tr_hist.IsNull() && !wh.IsNull())
+                tr_hist->Merge(wh);
+            }
+          }
         // (A fuse short only of a piece of a slab is kept unless the one two at a time is whole: on qa's
         // bop-pairs-gpf-5267's Shell 4 the one fuse was flagged and the 17 slabs two at a time came back as one, its
         // Shell failed.)
@@ -15359,6 +15407,91 @@ void fill_touch_pockets(const TopoDS_Shape& solid, Built& b)
   b.result = r;
 }
 
+// A shape's tolerances as they are now: OCCT widens its arguments' in place (a sleeve's corner to 0.94 mm by a way that
+// then failed, and our Boolean took the wall's corner for the same one).
+struct Tolerances
+{
+  std::vector<std::pair<TopoDS_Shape, double>> were;
+
+  void note(const TopoDS_Shape& s)
+  {
+    if (s.IsNull())
+      return;
+    ShapeIMap parts;
+    for (const TopAbs_ShapeEnum k : {TopAbs_VERTEX, TopAbs_EDGE, TopAbs_FACE})
+      TopExp::MapShapes(s, k, parts);
+    for (int i = 1; i <= parts.Extent(); ++i)
+      were.emplace_back(parts(i), of(parts(i)));
+  }
+
+  static double of(const TopoDS_Shape& x)
+  {
+    return x.ShapeType() == TopAbs_VERTEX ? BRep_Tool::Tolerance(TopoDS::Vertex(x)) : x.ShapeType() == TopAbs_EDGE ? BRep_Tool::Tolerance(TopoDS::Edge(x)) : BRep_Tool::Tolerance(TopoDS::Face(x));
+  }
+
+  // How many had changed.
+  int put_back() const
+  {
+    int n = 0;
+    for (const auto& [x, t] : were)
+    {
+      if (of(x) == t)
+        continue;
+      ++n;
+      if (x.ShapeType() == TopAbs_VERTEX)
+        occ::down_cast<BRep_TVertex>(x.TShape())->Tolerance(t);
+      else if (x.ShapeType() == TopAbs_EDGE)
+        occ::down_cast<BRep_TEdge>(x.TShape())->Tolerance(t);
+      else
+        occ::down_cast<BRep_TFace>(x.TShape())->Tolerance(t);
+    }
+    return n;
+  }
+};
+
+// Whether the result has material under every kept face, half a wall deep (a point the part has too thin a wall for is in
+// it or not by the part itself).
+bool keeps_its_wall(const TopoDS_Shape& solid, const ShapeIMap& removed, const TopoDS_Shape& result, double t, double sign)
+{
+  std::vector<TopoDS_Face> kept;
+  for (TopExp_Explorer e(solid, TopAbs_FACE); e.More(); e.Next())
+    if (!removed.Contains(e.Current()))
+      kept.push_back(TopoDS::Face(e.Current()));
+  constexpr int     N = 5;
+  std::atomic<bool> missing = false;
+  const int         parts   = std::min(16, (int)kept.size());
+  OSD_Parallel::For(0, parts, [&](int part) {
+    BRepClass3d_SolidClassifier in_solid(solid), in_result(result);
+    for (size_t i = (size_t)part; i < kept.size() && !missing; i += (size_t)parts)
+    {
+      const TopoDS_Face&        f = kept[i];
+      const BRepAdaptor_Surface on(f);
+      BRepTopAdaptor_FClass2d   in(f, 1e-9);
+      double                    u0, u1, v0, v1;
+      BRepTools::UVBounds(f, u0, u1, v0, v1);
+      for (int k = 0; k < N * N && !missing; ++k)
+      {
+        const gp_Pnt2d q(u0 + (u1 - u0) * (k % N + 0.5) / N, v0 + (v1 - v0) * (k / N + 0.5) / N);
+        if (in.Perform(q) != TopAbs_IN)
+          continue;
+        gp_Pnt p;
+        gp_Vec du, dv;
+        on.D1(q.X(), q.Y(), p, du, dv);
+        const gp_Vec n = du.Crossed(dv);
+        if (n.Magnitude() < 1e-20)
+          continue;
+        p.Translate(n.Normalized() * ((f.Orientation() == TopAbs_REVERSED ? -1 : 1) * sign * 0.5 * t));
+        in_result.Perform(p, 1e-7);
+        if (in_result.State() != TopAbs_OUT)
+          continue;
+        in_solid.Perform(p, 1e-7);
+        missing = missing || in_solid.State() == (sign > 0 ? TopAbs_OUT : TopAbs_IN);
+      }
+    }
+  });
+  return !missing;
+}
+
 OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, double thickness, bool outward,
                                 uint8_t method)
 {
@@ -15457,18 +15590,32 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
   Built      b;
   t_shell_path = "";
   // method: 0 = automatic, 1 = offset only, 2 = slabs only, 3 = planes only, 4 = quadrics only, 5 = sheets only (tests).
+  Tolerances tolerances;
+  tolerances.note(base);
+  tolerances.note(unjoined);
   const bool dbg = std::getenv("NOSHAPE_SHELL_DEBUG") != nullptr;
   auto       timed = [&](const char* what, auto&& run) {
     // (Also when it starts: a path the budget stops never reports its end.)
     if (dbg)
       std::fprintf(stderr, "shell: %s ...\n", what);
     const auto t0 = std::chrono::steady_clock::now();
-    const bool ok = run();
+    bool       ok = run();
+    const auto t1 = std::chrono::steady_clock::now();
+    if (const int widened = ok ? 0 : tolerances.put_back(); dbg && widened > 0)
+      std::fprintf(stderr, "shell: %s widened %d of the part's tolerances: put back\n", what, widened);
+    if (ok && !keeps_its_wall(base, removed_set, b.result, thickness, sign))
+    {
+      if (dbg)
+        std::fprintf(stderr, "shell: %s left a kept face without its wall\n", what);
+      ok = from_sheets = from_unjoined = false;
+      b                                = Built();
+      tolerances.put_back();
+    }
     if (ok)
       t_shell_path = what;
     if (dbg)
-      std::fprintf(stderr, "shell: %s %s in %.0f ms\n", what, ok ? "done" : "failed",
-                   std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
+      std::fprintf(stderr, "shell: %s %s in %.0f ms, its walls checked in %.1f ms\n", what, ok ? "done" : "failed",
+                   std::chrono::duration<double, std::milli>(t1 - t0).count(), std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t1).count());
     return ok;
   };
   bool       quadrics_tried = false; // (its second place in the order: not again once failed)
