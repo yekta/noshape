@@ -17110,7 +17110,6 @@ struct HeldSide
   std::vector<double>            t0;  // where each edge starts in t; one more entry, 1
   std::vector<TopoDS_Face>       sup;
   std::vector<double>            sign;  // +1 where T x N runs away from the support's material
-  std::vector<bool>              arc;   // runs by arc length, not by its curve's own parameter
   bool                           flip = false;
   bool                           held = false;
   bool                           g2   = false;  // held in curvature
@@ -17164,7 +17163,7 @@ struct HeldSide
       ++i;
     const double x = (t - t0[i]) / (t0[i + 1] - t0[i]), a = cs[i].FirstParameter(), b = cs[i].LastParameter();
     w              = rev[i] ? b - x * (b - a) : a + x * (b - a);
-    if (!arc[i])
+    if (!g2)
       return i;
     GCPnts_AbscissaPoint ap(cs[i], (rev[i] ? -x : x) * len[i], rev[i] ? b : a);
     if (ap.IsDone())
@@ -17187,42 +17186,8 @@ struct HeldSide
     gp_Pnt       p;
     gp_Vec       v;
     cs[i].D1(w, p, v);
-    const double span = (arc[i] ? len[i] / std::max(1e-12, v.Magnitude()) : cs[i].LastParameter() - cs[i].FirstParameter()) / (t0[i + 1] - t0[i]);
+    const double span = (g2 ? len[i] / std::max(1e-12, v.Magnitude()) : cs[i].LastParameter() - cs[i].FirstParameter()) / (t0[i + 1] - t0[i]);
     return d1_memo[key] = v * ((rev[i] != flip) ? -span : span);
-  }
-  bool straight() const
-  {
-    return std::all_of(cs.begin(), cs.end(), [](const BRepAdaptor_Curve& c) { return c.GetType() == GeomAbs_Line; });
-  }
-  int degree() const
-  {
-    int d = 1;
-    for (const BRepAdaptor_Curve& c : cs)
-      if (c.GetType() == GeomAbs_BSplineCurve || c.GetType() == GeomAbs_BezierCurve)
-        d = std::max(d, c.Degree());
-    return d;
-  }
-  // The length in t of the side's first span, or its last, by the knots where the curve changes by over 0.01 mm: a curve
-  // interpolated through many points (a side of an earlier held patch) has a knot at each.
-  double first_span(bool last) const
-  {
-    const bool               tail = last != flip;
-    const size_t             i    = tail ? cs.size() - 1 : 0;
-    const BRepAdaptor_Curve& c    = cs[i];
-    const double             all  = t0[i + 1] - t0[i];
-    if (c.GetType() != GeomAbs_BSplineCurve)
-      return all;
-    const double                      c0 = c.FirstParameter(), c1 = c.LastParameter();
-    const occ::handle<Geom_BSplineCurve> b = occ::down_cast<Geom_BSplineCurve>(c.BSpline()->Copy());
-    if (b->IsPeriodic())
-      b->SetNotPeriodic();
-    b->Segment(c0, c1);
-    const bool end = tail != rev[i];
-    while (b->NbKnots() > 2 && b->RemoveKnot(end ? b->NbKnots() - 1 : 2, 0, 1e-5))
-    {
-    }
-    const double from = end ? b->Knot(b->NbKnots() - 1) : c0, to = end ? c1 : b->Knot(2);
-    return all * (arc[i] ? GCPnts_AbscissaPoint::Length(c, from, to) / len[i] : (to - from) / (c1 - c0));
   }
   // keep with its part along the support's normal at t replaced by the normal acceleration of a curve on the support
   // leaving with velocity d (its normal curvature that way times |d|^2); keep as it is where the normal isn't defined
@@ -17327,35 +17292,6 @@ struct HeldSide
   }
 };
 
-// Whether a side runs along e by arc length, as live: a conic, or a curve where two faces cut each other (one that is no
-// isoline of the face it is held to). Lines and circles run the same either way, a spline by its own parameter.
-bool by_arc_length(const TopoDS_Edge& e, const TopoDS_Face& f)
-{
-  const GeomAbs_CurveType type = BRepAdaptor_Curve(e).GetType();
-  if (type == GeomAbs_Line || type == GeomAbs_Circle)
-    return false;
-  if (type != GeomAbs_BSplineCurve && type != GeomAbs_BezierCurve)
-    return true;
-  if (f.IsNull())
-    return false;
-  double                         a, b;
-  bool                           stored = false;
-  const occ::handle<Geom2d_Curve> pc = BRep_Tool::CurveOnSurface(e, f, a, b, &stored);
-  if (pc.IsNull() || !stored)
-    return false;
-  double u0, u1, v0, v1;
-  BRepTools::UVBounds(f, u0, u1, v0, v1);
-  const gp_Pnt2d p = pc->Value(a);
-  double         du = 0, dv = 0;
-  for (int k = 1; k <= 8; ++k)
-  {
-    const gp_Pnt2d q = pc->Value(a + (b - a) * k / 8);
-    du               = std::max(du, std::abs(q.X() - p.X()));
-    dv               = std::max(dv, std::abs(q.Y() - p.Y()));
-  }
-  return du > 1e-4 * (u1 - u0) && dv > 1e-4 * (v1 - v0);
-}
-
 // The edges as one chain from an end, or false where they don't chain.
 bool held_side(const std::vector<TopoDS_Edge>& es, const std::vector<TopoDS_Face>& fs, const std::vector<bool>& g2, HeldSide& out)
 {
@@ -17397,7 +17333,6 @@ bool held_side(const std::vector<TopoDS_Edge>& es, const std::vector<TopoDS_Face
     out.cs.emplace_back(es[i]);
     out.rev.push_back(r);
     out.sup.push_back(fs[i]);
-    out.arc.push_back(by_arc_length(es[i], fs[i]));
     out.g2 = (k == 0 || out.g2) && g2[i];
     out.len.push_back(GCPnts_AbscissaPoint::Length(out.cs.back()));
     const gp_Pnt tail = r ? ends(i).first : ends(i).second;
@@ -17436,10 +17371,10 @@ bool held_side(const std::vector<TopoDS_Edge>& es, const std::vector<TopoDS_Face
 OpOut op_coons_held(const OcShapeList& edges, rust::Slice<const uint32_t> counts, const OcShapeList& supports,
                     rust::Slice<const double> magnitudes, rust::Slice<const uint8_t> curvature)
 {
-  // Boundary surface of two U and two V profiles with sides held to faces: Coons' patch, its blend across a direction
-  // the polynomial of what holds there (live): linear between free sides, quadratic with one side held, cubic with both.
-  // A held side's cross derivative is the plain patch's put in the support's tangent plane, times its magnitude. Each
-  // edge of a side runs by its own parameter or by arc length (by_arc_length). The
+  // Boundary surface of two U and two V profiles with sides held to faces: Coons' patch blended by cubic Hermite
+  // across the held sides, their cross-boundary derivative continuing the support square to the side, its length the
+  // row's magnitude times the distance across the patch; linear across a direction where neither side is held. Each
+  // edge of a side runs by its own parameter, one held in curvature by arc length (live's pipe Top and bridging). The
   // twists are Gregory's, so both held sides at a corner keep their cross derivatives (live holds G1 to 0.05 deg).
   if (counts.size() != 4 || magnitudes.size() != 4 || supports.items.size() != edges.items.size() ||
       curvature.size() != edges.items.size())
@@ -17476,29 +17411,28 @@ OpOut op_coons_held(const OcShapeList& edges, rust::Slice<const uint32_t> counts
   if (!meets(c0.at(0), g0.at(0)) || !meets(c0.at(1), g1.at(0)) || !meets(c1.at(0), g0.at(1)) || !meets(c1.at(1), g1.at(1)))
     fail_op("held Coons patch: the sides don't meet at four corners");
   const bool hv = c0.held || c1.held, hu = g0.held || g1.held;
-  // Cross derivatives of the held sides: dS/dv along v = 0, 1 (E) and dS/du along u = 0, 1 (F). It leans along the side
-  // as the plain patch's does (live's pipe Bottom up to 47 deg off square). A magnitude m multiplies it by
-  // 1 + (m - 1) (2 y - y^2 / 2), y = x (1 - x), without the square between straight sides: the sides across keep theirs
-  // at the corners (fitted to live's bsurf-mag-1207: exact between straight sides, else within 0.06 mm).
+  // Cross derivatives: dS/dv along v = 0, 1 (E) and dS/du along u = 0, 1 (F); an unheld side's the chord across.
+  // A held side's is the plain Coons patch's cross derivative put in the support's tangent plane, its part across the
+  // side times the row's magnitude: live's leans along the side as that one does (pipe Bottom up to 47 deg off square).
   auto in_plane = [&](const HeldSide& s, double x, const gp_Vec& d, double mag) {
     const gp_Vec a = s.across(x), t = s.d1(x);
     const gp_Vec l = t.Magnitude() > 1e-12 ? t.Normalized() : t;
-    const size_t mate = &s - side < 2 ? 0 : 2;
-    const double y    = x * (1 - x);
-    return (a * d.Dot(a) + l * d.Dot(l)) * (1 + (mag - 1) * (2 * y - (side[mate].straight() && side[mate + 1].straight() ? 0 : 0.5 * y * y)));
+    return a * (mag * d.Dot(a)) + l * d.Dot(l);
   };
   auto E = [&](int j, double u) {
+    const gp_Vec    chord(c0.at(u), c1.at(u));
     const HeldSide& s = j == 0 ? c0 : c1;
     if (!s.held)
-      return gp_Vec();
-    const gp_Vec d = gp_Vec(c0.at(u), c1.at(u)) + (g0.d1(j) - gp_Vec(g0.at(0), g0.at(1))) * (1 - u) + (g1.d1(j) - gp_Vec(g1.at(0), g1.at(1))) * u;
+      return chord;
+    const gp_Vec d = chord + g0.d1(j) * (1 - u) + g1.d1(j) * u - gp_Vec(g0.at(0), g0.at(1)) * (1 - u) - gp_Vec(g1.at(0), g1.at(1)) * u;
     return in_plane(s, u, d, magnitudes[(size_t)j]);
   };
   auto F = [&](int i, double v) {
+    const gp_Vec    chord(g0.at(v), g1.at(v));
     const HeldSide& s = i == 0 ? g0 : g1;
     if (!s.held)
-      return gp_Vec();
-    const gp_Vec d = gp_Vec(g0.at(v), g1.at(v)) + (c0.d1(i) - gp_Vec(c0.at(0), c0.at(1))) * (1 - v) + (c1.d1(i) - gp_Vec(c1.at(0), c1.at(1))) * v;
+      return chord;
+    const gp_Vec d = chord + c0.d1(i) * (1 - v) + c1.d1(i) * v - gp_Vec(c0.at(0), c0.at(1)) * (1 - v) - gp_Vec(c1.at(0), c1.at(1)) * v;
     return in_plane(s, v, d, magnitudes[2 + (size_t)i]);
   };
   // The u data meet the U sides' own derivatives at the corners (else the patch would leave those sides there), and the
@@ -17566,175 +17500,84 @@ OpOut op_coons_held(const OcShapeList& edges, rust::Slice<const uint32_t> counts
         Tv[a - 2][b - 2] = d1(fu, b % 2).XYZ();
       }
     }
-  auto basis = [](const HeldSide& at0, const HeldSide& at1, double x, double out[4]) {
-    const double y = 1 - x;
-    out[2] = out[3] = 0;
-    if (at0.held && at1.held)
+  auto basis = [](bool hermite, double x, double out[4]) {
+    const double x2 = x * x, x3 = x2 * x;
+    if (hermite)
     {
-      out[0] = y * y * (1 + 2 * x);
-      out[1] = x * x * (1 + 2 * y);
-      out[2] = x * y * y;
-      out[3] = -x * x * y;
-      return;
+      out[0] = 1 - 3 * x2 + 2 * x3;
+      out[1] = 3 * x2 - 2 * x3;
+      out[2] = x - 2 * x2 + x3;
+      out[3] = x3 - x2;
     }
-    out[0] = at0.held ? 1 - x * x : at1.held ? y * y : y;
-    out[1] = 1 - out[0];
-    if (at0.held)
-      out[2] = x * y;
-    if (at1.held)
-      out[3] = -x * y;
-  };
-  // The patch at (u, v) from the u data at v and the v data at u.
-  auto blend = [&](const std::array<gp_XYZ, 4>& ud, const std::array<gp_XYZ, 4>& vd, double u, double v) {
-    double bu[4], bv[4];
-    basis(g0, g1, u, bu);
-    basis(c0, c1, v, bv);
-    gp_XYZ r;
-    for (int a = 0; a < 4; ++a)
-      r += ud[(size_t)a] * bu[a] + vd[(size_t)a] * bv[a];
-    for (int a = 0; a < 4; ++a)
-      for (int b = 0; b < 4; ++b)
-        if (bu[a] != 0 && bv[b] != 0)
-        {
-          gp_XYZ       m  = M[a][b];
-          const double gu = std::abs(u - (a - 2)), gv = std::abs(v - (b - 2));
-          if (a >= 2 && b >= 2 && gu + gv > 1e-12)
-            m = (Tv[a - 2][b - 2] * gu + Tu[a - 2][b - 2] * gv) / (gu + gv);
-          r -= m * (bu[a] * bv[b]);
-        }
-    return r;
-  };
-  // A side held in curvature adds its second cross derivative to the blend across it, as live: the patch's own there,
-  // its part along the support's normal the support's (N kn |D|^2). bends[k]: that change along side k (c0, c1, g0, g1).
-  auto                bent = [&](size_t k) { return side[k].g2; };
-  const double        hb   = 3e-3;
-  std::vector<gp_XYZ> bends[4];
-  gp_XYZ              ends[4][2][3];  // its value, slope and second derivative along the side at both ends
-  for (size_t k = 0; k < 4; ++k)
-  {
-    if (!bent(k))
-      continue;
-    const bool            along_u = k < 2;
-    const int             w       = (int)(k % 2);
-    const double          in      = w == 0 ? hb : -hb;
-    std::array<gp_XYZ, 4> inward[4];  // the data across the side, at the side and three steps in
-    for (int q = 0; q < 4; ++q)
-      for (int a = 0; a < 4; ++a)
-        inward[q][(size_t)a] = (along_u ? udata(a, w + q * in) : vdata(a, w + q * in)).XYZ();
-    auto change = [&](double x, const std::array<gp_XYZ, 4>& along) {
-      gp_XYZ c[4];
-      for (int q = 0; q < 4; ++q)
-        c[q] = along_u ? blend(inward[q], along, x, w + q * in) : blend(along, inward[q], w + q * in, x);
-      const gp_Vec d2((c[0] * 2 - c[1] * 5 + c[2] * 4 - c[3]) / (hb * hb));
-      return (side[k].bend(x, along[(size_t)(2 + w)], d2) - d2).XYZ();
-    };
-    for (int i = 0; i < n; ++i)
-      bends[k].push_back(change(t[(size_t)i], (along_u ? dv : du)[(size_t)i]));
-    for (int e = 0; e < 2; ++e)
+    else
     {
-      gp_XYZ       f[4];
-      const double step = e == 0 ? hb : -hb;
-      for (int q = 0; q < 4; ++q)
-      {
-        std::array<gp_XYZ, 4> along;
-        for (int a = 0; a < 4; ++a)
-          along[(size_t)a] = (along_u ? vdata(a, e + q * step) : udata(a, e + q * step)).XYZ();
-        f[q] = change(e + q * step, along);
-      }
-      ends[k][e][0] = f[0];
-      ends[k][e][1] = (f[1] * 4 - f[0] * 3 - f[2]) / (2 * step);
-      ends[k][e][2] = (f[0] * 2 - f[1] * 5 + f[2] * 4 - f[3]) / (step * step);
+      out[0] = 1 - x;
+      out[1] = x;
+      out[2] = out[3] = 0;
     }
-  }
-  // The patch's degree along the sides of a direction (0: c0, c1).
-  auto degree = [&](size_t mate) { return std::max(5, std::max(side[mate].degree(), side[mate + 1].degree())); };
-  // Where a corner's other side bends otherwise the change gives way in the end pole over the first knot span of the
-  // sides along it (live's (1 - u / u1)^5), and where that side is held also in the next, so its derivative across
-  // stays. The blend takes the change less its cubic Hermite along the side (left[k]), which only the side's own pole
-  // row has.
-  std::vector<gp_XYZ> left[4];
-  for (size_t k = 0; k < 4; ++k)
-  {
-    if (!bent(k))
-      continue;
-    const size_t mate = k < 2 ? 0 : 2;
-    const int    deg  = degree(mate);
-    left[k].resize((size_t)n);
-    for (size_t e = 0; e < 2; ++e)
-    {
-      const double span  = std::min(side[mate].first_span(e == 1), side[mate + 1].first_span(e == 1));
-      const double s     = e == 0 ? span : -span;
-      gp_XYZ*      f     = ends[k][e];
-      const bool   other = side[2 - mate + e].held;
-      const gp_XYZ p0 = f[0], p1 = other ? p0 + f[1] * (s / deg) : gp_XYZ();
-      f[1] -= (p1 - p0) * (deg / s);
-      f[2] -= (p0 - p1 * 2) * (deg * (deg - 1) / (s * s));
-      for (int i = 0; i < n; ++i)
-      {
-        const double x = e == 0 ? t[(size_t)i] : 1 - t[(size_t)i], y = x / span, z = 1 - y;
-        if (z > 0)
-          bends[k][(size_t)i] -= (p0 * z + p1 * (deg * y)) * std::pow(z, deg - 1);
-        left[k][(size_t)i] += f[1] * ((e == 0 ? 1 : -1) * x * (1 - x) * (1 - x));
-      }
-    }
-    for (int i = 0; i < n; ++i)
-      bends[k][(size_t)i] -= left[k][(size_t)i];
-    const gp_XYZ s0 = ends[k][0][1], s1 = ends[k][1][1];
-    ends[k][0][2] += s0 * 4 + s1 * 2;
-    ends[k][1][2] -= s0 * 2 + s1 * 4;
-  }
-  gp_XYZ corner[2][2];
-  for (size_t a = 0; a < 2; ++a)
-    for (size_t b = 0; b < 2; ++b)
-      if (bent(2 + a) && bent(b))
-        corner[a][b] = (ends[b][a][2] + ends[2 + a][b][2]) * 0.5;
-  // The own pole row of a side across the patch: a second derivative 1 at the side, gone after the first span.
-  std::vector<double> own[4];
-  for (size_t k = 0; k < 4; ++k)
-  {
-    if (!bent(k))
-      continue;
-    const size_t mate = k < 2 ? 2 : 0;
-    const bool   last = k % 2 == 1;
-    const double span = std::min(side[mate].first_span(last), side[mate + 1].first_span(last));
-    for (double x : t)
-    {
-      const double y = (last ? 1 - x : x) / span, z = 1 - y;
-      own[k].push_back(z > 0 ? 0.5 * span * span * y * y * std::pow(z, degree(mate) - 2) : 0.0);
-    }
-  }
-  // The blend of a second derivative at end w of a direction: value and slope 0 at both ends, and at the other end the
-  // second derivative too where that one is held in curvature.
-  auto bend_basis = [](bool other, int w, double x) {
-    const double y = w == 0 ? x : 1 - x, z = 1 - y;
-    return other ? 0.5 * y * y * z * z * z : 0.5 * y * y * z * z;
   };
   NCollection_Array2<gp_Pnt> grid(1, n, 1, n);
   for (int i = 0; i < n; ++i)
     for (int j = 0; j < n; ++j)
     {
-      const double u = t[(size_t)i], v = t[(size_t)j];
-      gp_XYZ       r = blend(du[(size_t)j], dv[(size_t)i], u, v);
-      double       ku[2], kv[2];
-      for (size_t a = 0; a < 2; ++a)
-      {
-        ku[a] = bent(2 + a) ? bend_basis(bent(3 - a), (int)a, u) : 0;
-        kv[a] = bent(a) ? bend_basis(bent(1 - a), (int)a, v) : 0;
-        if (bent(2 + a))
-          r += bends[2 + a][(size_t)j] * ku[a] + left[2 + a][(size_t)j] * own[2 + a][(size_t)i];
-        if (bent(a))
-          r += bends[a][(size_t)i] * kv[a] + left[a][(size_t)i] * own[a][(size_t)j];
-      }
-      for (size_t a = 0; a < 2; ++a)
-        for (size_t b = 0; b < 2; ++b)
-          r -= corner[a][b] * (ku[a] * kv[b]);
+      double bu[4], bv[4];
+      basis(hu, t[(size_t)i], bu);
+      basis(hv, t[(size_t)j], bv);
+      gp_XYZ r;
+      for (int a = 0; a < 4; ++a)
+        r += du[(size_t)j][(size_t)a] * bu[a] + dv[(size_t)i][(size_t)a] * bv[a];
+      for (int a = 0; a < 4; ++a)
+        for (int b = 0; b < 4; ++b)
+          if (bu[a] != 0 && bv[b] != 0)
+          {
+            gp_XYZ       m  = M[a][b];
+            const double gu = std::abs(t[(size_t)i] - (a - 2)), gv = std::abs(t[(size_t)j] - (b - 2));
+            if (a >= 2 && b >= 2 && gu + gv > 1e-12)
+              m = (Tv[a - 2][b - 2] * gu + Tu[a - 2][b - 2] * gv) / (gu + gv);
+            r -= m * (bu[a] * bv[b]);
+          }
       grid(i + 1, j + 1) = gp_Pnt(r);
     }
   GeomAPI_PointsToBSplineSurface fit;
   fit.Interpolate(grid, Approx_IsoParametric);
   if (!fit.IsDone())
     fail_op("held Coons patch: no surface through its grid");
-  BRepBuilderAPI_MakeFace mf(fit.Surface(), Precision::Confusion());
+  occ::handle<Geom_BSplineSurface> surf = fit.Surface();
+  // A side held in curvature: per pole row across it, the pole next but one to the side moved along the support's normal
+  // so the row bends across as the support does there (C'' = k |C'|^2 N, as the loft matches curvature); the patch
+  // stays as fitted beyond the first spans. Rows at the corners lie on the adjacent sides.
+  auto bend = [&](const HeldSide& s, bool along_v, bool last) {
+    if (!s.g2 || surf->UDegree() != 3 || surf->VDegree() != 3)
+      return;
+    const NCollection_Array1<double>& ka = along_v ? surf->UKnotSequence() : surf->VKnotSequence();
+    const NCollection_Array1<double>& kb = along_v ? surf->VKnotSequence() : surf->UKnotSequence();
+    const int    na = along_v ? surf->NbUPoles() : surf->NbVPoles(), nb = along_v ? surf->NbVPoles() : surf->NbUPoles();
+    auto         ua = [&](int j) { return ka(ka.Lower() + j); };
+    auto         ub = [&](int j) { return kb(kb.Lower() + j); };
+    const double a = last ? ua(na + 2) - ua(na - 1) : ua(4) - ua(1), b = last ? ua(na + 1) - ua(na - 2) : ua(5) - ua(2);
+    const double b0 = ub(0), b1 = ub(nb + 3);
+    for (int q = 2; q < nb; ++q)
+    {
+      auto pole = [&](int k) {
+        const int r = last ? na + 1 - k : k;
+        return along_v ? surf->Pole(r, q).XYZ() : surf->Pole(q, r).XYZ();
+      };
+      const gp_XYZ p0 = pole(1), p1 = pole(2), p2 = pole(3);
+      const gp_Vec d1((p1 - p0) * (3 / a)), d2(((p2 - p1) * (3 / b) - (p1 - p0) * (3 / a)) * (2 / a));
+      const double g = (ub(q) + ub(q + 1) + ub(q + 2)) / 3;
+      const gp_Pnt p(p2 + (s.bend((g - b0) / (b1 - b0), d1, d2) - d2).XYZ() * (a * b / 6));
+      const int    r = last ? na - 2 : 3;
+      if (along_v)
+        surf->SetPole(r, q, p);
+      else
+        surf->SetPole(q, r, p);
+    }
+  };
+  bend(c0, false, false);
+  bend(c1, false, true);
+  bend(g0, true, false);
+  bend(g1, true, true);
+  BRepBuilderAPI_MakeFace mf(surf, Precision::Confusion());
   if (!mf.IsDone())
     fail_op("held Coons patch: no face");
   std::vector<TopoDS_Shape> args(edges.items.begin(), edges.items.end());
