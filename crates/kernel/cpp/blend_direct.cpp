@@ -2,6 +2,7 @@
 // put on the part's faces in 2D, only the real intersections computed, each face split and the kept pieces sewn.
 
 #include "internal.hpp"
+#include "offset_quad.hpp"
 #include <OSD_Parallel.hxx>
 #include <Geom2d_BSplineCurve.hxx>
 #include <NCollection_HArray1.hxx>
@@ -293,9 +294,19 @@ std::vector<std::pair<gp_Pnt, gp_Vec>> lies_on_samples(const TopoDS_Face& t)
 // Boxes round a B-spline surface's poles, one per span (its p+1 x q+1 poles hold the span), its knots first refined to
 // at least 64 spans each way (the same surface: a loft's single span across held the whole wall in each box): no point
 // of the surface lies nearer a point than the nearest box. Empty when `s` is not a non-periodic B-spline.
-std::vector<std::array<double, 6>> span_boxes(occ::handle<Geom_Surface> s)
+struct SpanBox
 {
-  std::vector<std::array<double, 6>> out;
+  double x0, y0, z0, x1, y1, z1;
+  double u0, u1, v0, v1;
+  double distance2(const gp_Pnt& q) const
+  {
+    const double dx = std::max({x0 - q.X(), 0.0, q.X() - x1}), dy = std::max({y0 - q.Y(), 0.0, q.Y() - y1}), dz = std::max({z0 - q.Z(), 0.0, q.Z() - z1});
+    return dx * dx + dy * dy + dz * dz;
+  }
+};
+std::vector<SpanBox> span_boxes(occ::handle<Geom_Surface> s)
+{
+  std::vector<SpanBox> out;
   if (const occ::handle<Geom_RectangularTrimmedSurface> tr = occ::down_cast<Geom_RectangularTrimmedSurface>(s))
     s = tr->BasisSurface();
   occ::handle<Geom_BSplineSurface> b = occ::down_cast<Geom_BSplineSurface>(s);
@@ -320,6 +331,7 @@ std::vector<std::array<double, 6>> span_boxes(occ::handle<Geom_Surface> s)
       u ? b->InsertUKnot(t, 1, 0) : b->InsertVKnot(t, 1, 0);
   }
   const int p = b->UDegree(), q = b->VDegree();
+  const NCollection_Array1<double>&ku = b->UKnotSequence(), &kv = b->VKnotSequence();
   for (int i = 1; i + p <= b->NbUPoles(); ++i)
     for (int j = 1; j + q <= b->NbVPoles(); ++j)
     {
@@ -329,21 +341,48 @@ std::vector<std::array<double, 6>> span_boxes(occ::handle<Geom_Surface> s)
           box.Add(b->Pole(a, c));
       double x0, y0, z0, x1, y1, z1;
       box.Get(x0, y0, z0, x1, y1, z1);
-      out.push_back({x0, y0, z0, x1, y1, z1});
+      out.push_back({x0, y0, z0, x1, y1, z1, ku(i + p), ku(i + p + 1), kv(j + q), kv(j + q + 1)});
     }
   return out;
 }
 
-// Whether `q` is farther than `r` from every box.
-bool farther_than(const std::vector<std::array<double, 6>>& boxes, const gp_Pnt& q, double r)
+// The nearest point to `q` of a B-spline surface `s` among its span boxes `near`: Newton from the nearest box, then from
+// each other box that comes nearer than the best foot so far and isn't beside one. None where Newton fails or many do.
+std::optional<gp_Pnt2d> foot_by_boxes(const occ::handle<Geom_Surface>& s, const std::vector<const SpanBox*>& near_q, const gp_Pnt& q)
 {
-  for (const auto& [x0, y0, z0, x1, y1, z1] : boxes)
+  std::vector<gp_Pnt2d> feet;
+  std::optional<gp_Pnt2d> best;
+  double                  best2 = 0;
+  const auto beside = [](double x, double a, double b) { return x >= a - 1.01 * (b - a) && x <= b + 1.01 * (b - a); };
+  for (int tries = 0; tries < 12; ++tries)
   {
-    const double dx = std::max({x0 - q.X(), 0.0, q.X() - x1}), dy = std::max({y0 - q.Y(), 0.0, q.Y() - y1}), dz = std::max({z0 - q.Z(), 0.0, q.Z() - z1});
-    if (dx * dx + dy * dy + dz * dz <= r * r)
-      return false;
+    const SpanBox* next = nullptr;
+    double         near2 = 0, mid2 = 0;
+    for (const SpanBox* b : near_q)
+    {
+      const double d = b->distance2(q);
+      if ((best && d >= best2) || (next != nullptr && d > near2))
+        continue;
+      if (std::any_of(feet.begin(), feet.end(), [&](const gp_Pnt2d& f) { return beside(f.X(), b->u0, b->u1) && beside(f.Y(), b->v0, b->v1); }))
+        continue;
+      const double m = q.SquareDistance(gp_Pnt(0.5 * (b->x0 + b->x1), 0.5 * (b->y0 + b->y1), 0.5 * (b->z0 + b->z1)));
+      if (next != nullptr && d == near2 && m >= mid2)
+        continue;
+      next = b, near2 = d, mid2 = m;
+    }
+    if (next == nullptr)
+      return best;
+    const gp_Pnt2d mid(0.5 * (next->u0 + next->u1), 0.5 * (next->v0 + next->v1));
+    gp_Pnt2d       uv = mid;
+    if (!quad::newton_foot(s, q.XYZ(), uv))
+      return std::nullopt;
+    const double d2 = q.SquareDistance(s->Value(uv.X(), uv.Y()));
+    feet.push_back(mid);
+    feet.push_back(uv);
+    if (!best || d2 < best2)
+      best = uv, best2 = d2;
   }
-  return true;
+  return std::nullopt;
 }
 
 // Whether a free-form face (its lies_on_samples `ts`: a lofted tool's side) lies on part face `g` where it covers it: of
@@ -359,7 +398,7 @@ bool farther_than(const std::vector<std::array<double, 6>>& boxes, const gp_Pnt&
 // points on `g` added when it lies on it.)
 bool lies_on(const std::vector<std::pair<gp_Pnt, gp_Vec>>& ts, const TopoDS_Face& g, const Bnd_Box& gbox, double atol, double& dev,
              std::unique_ptr<GeomAPI_ProjectPointOnSurf>& pg, std::unique_ptr<BRepTopAdaptor_FClass2d>& in_g,
-             std::optional<std::vector<std::array<double, 6>>>& hull, std::vector<bool>& taken)
+             std::optional<std::vector<SpanBox>>& hull, std::vector<bool>& taken)
 {
   const TopoDS_Face               gf = TopoDS::Face(g.Oriented(TopAbs_FORWARD));
   const occ::handle<Geom_Surface> sg = BRep_Tool::Surface(gf);
@@ -367,48 +406,95 @@ bool lies_on(const std::vector<std::pair<gp_Pnt, gp_Vec>>& ts, const TopoDS_Face
   // so the nearest point is at the same parameters (c2-impeller-loft's housing, 131 of a run-on round's points: the
   // same distances to 1e-16 in 31 ms, not 95 ms through the offset's own evaluations).)
   const occ::handle<Geom_OffsetSurface> off = occ::down_cast<Geom_OffsetSurface>(sg);
+  const occ::handle<Geom_Surface>       base = off ? off->BasisSurface() : sg;
   Bnd_Box                         near_g = gbox;
   near_g.Enlarge(50 * atol);
   std::vector<size_t> on;
   dev = 0;
   taken.resize(ts.size());
+  // One point, its nearest on `g`'s surface at (ug, vg), d away: off the face, on it, or failing it.
+  enum class At { Off, On, Fails };
+  auto at = [&](size_t k, double ug, double vg, double d) {
+    if (d > 50 * atol)
+      return At::Off;
+    if (!in_g)
+      in_g = std::make_unique<BRepTopAdaptor_FClass2d>(gf, 1e-9);
+    if (in_g->Perform(gp_Pnt2d(ug, vg), true) != TopAbs_IN)
+      return At::Off;
+    gp_Pnt qg;
+    gp_Vec dug, dvg;
+    sg->D1(ug, vg, qg, dug, dvg);
+    const gp_Vec ng = dug.Crossed(dvg), nt = ts[k].second;
+    return d > atol || nt.Magnitude() < 1e-300 || ng.Magnitude() < 1e-300 || !gp_Dir(nt).IsParallel(gp_Dir(ng), 0.05) ? At::Fails : At::On;
+  };
+  // (On a B-spline surface by its boxes first: a projection evaluates its whole grid, 0.6 ms a point on a lofted handle,
+  // c2-hunting-knife's Fillet 8, 80 ms to find a side off it. Only what they leave open, and the farthest point on the
+  // face, for its distance, are projected.)
+  std::vector<size_t>                    open;
+  std::vector<const SpanBox*>            near_q;
+  std::vector<std::pair<size_t, double>> found;
+  double                                 most = 0;
   for (size_t k = 0; k < ts.size(); ++k)
   {
-    const auto& [q, nt] = ts[k];
+    const gp_Pnt& q = ts[k].first;
     if (taken[k] || near_g.IsOut(q))
       continue;
     // (An offset surface's points within its offset of the basis'.)
     if (!hull)
-      hull = span_boxes(off ? off->BasisSurface() : sg);
-    if (!hull->empty() && farther_than(*hull, q, 51 * atol + (off ? std::abs(off->Offset()) : 0.0)))
+      hull = span_boxes(base);
+    const double reach = 51 * atol + (off ? std::abs(off->Offset()) : 0.0);
+    near_q.clear();
+    for (const SpanBox& b : *hull)
+      if (b.distance2(q) <= reach * reach)
+        near_q.push_back(&b);
+    if (!hull->empty() && near_q.empty())
       continue;
+    const std::optional<gp_Pnt2d> uv = hull->empty() ? std::nullopt : foot_by_boxes(base, near_q, q);
+    if (!uv)
+    {
+      open.push_back(k);
+      continue;
+    }
+    const double d = q.Distance(sg->Value(uv->X(), uv->Y()));
+    switch (at(k, uv->X(), uv->Y(), d))
+    {
+      case At::Fails: return false;
+      case At::Off: break;
+      case At::On:
+        found.emplace_back(k, d);
+        most = std::max(most, d);
+    }
+  }
+  for (const auto& [k, d] : found)
+    if (d < most - std::max(1e-6 * most, 1e-9 * atol))
+      on.push_back(k);
+    else
+      open.push_back(k);
+  std::sort(open.begin(), open.end());
+  for (const size_t k : open)
+  {
     if (!pg)
     {
       const auto [a0, a1, b0, b1] = projector_bounds(gf);
       pg = std::make_unique<GeomAPI_ProjectPointOnSurf>();
-      pg->Init(off ? off->BasisSurface() : sg, a0, a1, b0, b1);
+      pg->Init(base, a0, a1, b0, b1);
     }
     GeomAPI_ProjectPointOnSurf& pr = *pg;
+    const gp_Pnt&               q  = ts[k].first;
     pr.Perform(q);
     if (!pr.IsDone() || pr.NbPoints() == 0)
       continue;
     double ug, vg;
     pr.LowerDistanceParameters(ug, vg);
     const double d = off ? q.Distance(sg->Value(ug, vg)) : pr.LowerDistance();
-    if (d > 50 * atol)
-      continue;
-    if (!in_g)
-      in_g = std::make_unique<BRepTopAdaptor_FClass2d>(gf, 1e-9);
-    if (in_g->Perform(gp_Pnt2d(ug, vg), true) != TopAbs_IN)
-      continue;
-    gp_Pnt qg;
-    gp_Vec dug, dvg;
-    sg->D1(ug, vg, qg, dug, dvg);
-    const gp_Vec ng = dug.Crossed(dvg);
-    if (d > atol || nt.Magnitude() < 1e-300 || ng.Magnitude() < 1e-300 || !gp_Dir(nt).IsParallel(gp_Dir(ng), 0.05))
-      return false;
-    dev = std::max(dev, d);
-    on.push_back(k);
+    switch (at(k, ug, vg, d))
+    {
+      case At::Fails: return false;
+      case At::Off: break;
+      case At::On:
+        dev = std::max(dev, d);
+        on.push_back(k);
+    }
   }
   if (on.size() < 3)
     return false;
@@ -1172,7 +1258,7 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
     {
       std::vector<std::unique_ptr<GeomAPI_ProjectPointOnSurf>> pj(pfaces.Extent() + 1);
       std::vector<std::unique_ptr<BRepTopAdaptor_FClass2d>>    cl(pfaces.Extent() + 1);
-      std::vector<std::optional<std::vector<std::array<double, 6>>>> hl(pfaces.Extent() + 1);
+      std::vector<std::optional<std::vector<SpanBox>>>       hl(pfaces.Extent() + 1);
       for (TopExp_Explorer x(tools[i], TopAbs_FACE); x.More(); x.Next())
       {
         std::vector<Lies>& out = lies[i].emplace_back();
