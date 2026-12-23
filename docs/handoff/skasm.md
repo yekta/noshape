@@ -16,8 +16,10 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 - **agent/skasm-rim 5eedee359f** (8 commits, rebased on f912800332), checked out nowhere; hm1219-hooksnap--t1 / --t2 decide its slot commit. **agent/skasm-explode f799033d08** (worktree skasm-nx, clean) sits on it:
   17932e4588 (Explode dialog's keyboard and type menu; its 9 tests pass, clippy rc 0; not replayed) and the Replicate commit.
 - **vibe2 app build** of f799033d08 (everything above) started 03:56 through rb.sh from skasm-nx: log ~/tmp/skasm/v2-build.log, app ~/tmp/skasm/app-nx on vibe2. Use it for (1), the ex135 takes and the rim takes.
-- **spark is unreachable since about 03:30.** My three tickets there (skasm-tktip, -tkrim, -tkexp) are dead and must be queued again: tk-tip.sh tktip.txt (its first line runs tk-rim.sh tkrim4.txt = hooksnap t1/t2,
-  sn152, recttile2-r), tk-rim.sh tkrim64.txt (zreach), tk-exp.sh tkexp.txt (six ex135, three Construction-under-Mirror takes, sk546). Apps there: app-tip, app-rim, app-exp. Same lists: ~/tmp/skasm/tktip.txt and tkrim.txt here.
+- **spark is back (03:58) and my three tickets there went on running; don't queue them again.** Only their ssh ends here are gone, so ~/tmp/skasm/tktip.log, tkrim.log and tkexp.log get nothing:
+  read ~/tmp/skasm/{tktip,tkrim,tkexp}/run-<take>.log on spark. If a ticket stopped early (its output has nowhere to go), queue its rest with the output into a file there.
+  First result, app-rim: **hm1219-hooksnap--t2 matches (668), --t1 666/668 (only s529's Redo, where live's own takes vary), sn152 matches (37)**: the slot and sn152 commits hold. recttile2-r s46: live "Delete 3 sketch
+  entities", ours 2; its dump is in tkrim. Still to read before the rim branch lands: tktip (107; sc183, rims, sketch-drag), zreach (64), tkexp (10).
 - **EXPLODE-FLIP**: the button's behaviour is asked of live2 (relay, 02:26: the part, the Distance text, the keyboard, the icon's look, a second click, Rotation, reopened step). Known: ex135-specify-direction shows
   the icon svg-icon-flip-direction-opposite once Specify direction is on. No answer yet when this was written; look in the relay first.
 - **The spline part**: asm-insert-spline-part-ok s4 (start spline-fillet-asm; Insert, Part 1's row, a click on empty space): the second Part 1 lands 1.13 mm off live in x and 0.15 mm in z, y equal. **Millimetres, not
