@@ -594,3 +594,8 @@ explained. If it touches a helper that anything else calls, it goes through bool
 Live offers no Undo after "Move to new subassembly" (Undo is off, Ctrl+Z does nothing; behaviours.md 24166). Ours undoes the move.
 A missing undo is a shortcoming, not a behaviour to copy, so ours stays. SUBASSEMBLY-MOVE-UNDO is closed; the replays count this
 difference (Undo on for ours only, after this command) as accepted.
+
+## 2026-12-23 01:39, a face seen nearly edge-on can be picked (lead)
+Live's five takes of a face 2 to 6 px high show no consistent rule, and a step's riser that thin can't be picked there at all. Ours
+takes the face under the pointer. Not being able to pick what is under the pointer is a shortcoming, so ours stays; THIN-FACE-PICK
+and EDGE-ON-FACE-PICK's s60 are closed. Its s14 (which edge's midpoint a click on the nearly edge-on front face takes) stays open.
