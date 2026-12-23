@@ -1,4 +1,4 @@
-use crate::{State, bold, line, paint, shadow, t};
+use crate::{State, line, paint, shadow, t};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{AnyElement, Div, ElementId, InteractiveElement as _, ParentElement as _, SharedString, Stateful, Styled as _, div, px};
 
@@ -63,17 +63,4 @@ pub fn shortcut(keys: &str) -> Div {
             .text_color(paint(t.text.secondary))
             .child(name)
     }))
-}
-
-/// A tooltip's box: the name, its keys and, once the pointer has rested, what it does.
-pub fn tooltip(name: impl Into<SharedString>, keys: &str, description: Option<SharedString>) -> Div {
-    let t = t();
-    menu()
-        .gap(px(t.space.xs))
-        .px(px(t.space.sm))
-        .bg(paint(t.surface.tooltip))
-        .max_w(px(t.size.control * 9.))
-        .text_size(px(t.font.size.label))
-        .child(line(t.space.sm).child(div().when(description.is_some(), |d| d.font_weight(bold())).child(name.into())).when(!keys.is_empty(), |d| d.child(shortcut(keys))))
-        .children(description.map(|text| div().text_color(paint(t.text.secondary)).child(text)))
 }

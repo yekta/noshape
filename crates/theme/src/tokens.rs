@@ -64,6 +64,8 @@ tokens! {
         panel: PanelLook,
         boolean: BooleanLook,
         field: FieldLook,
+        tool: ToolLook,
+        tooltip: TooltipLook,
         view3d: View3d,
         bridge: Bridge<Color>,
         /// Typed-in colours of screens not migrated yet, by their Classic light value.
@@ -81,10 +83,35 @@ choices! {
     /// A field's label beside it, or above it.
     FieldLabel { Inline = "inline", Stacked = "stacked" }
 }
+choices! {
+    /// A running tool's button looks pushed in, or is only filled.
+    ToolPressed { Sunken = "sunken", Flat = "flat" }
+}
 
 tokens! { PanelLook { style: PanelStyle } }
 tokens! { BooleanLook { style: BooleanStyle } }
 tokens! { FieldLook { label: FieldLabel } }
+
+tokens! {
+    /// The toolbar's buttons.
+    ToolLook {
+        /// Fill of a running tool.
+        on: Color,
+        pressed: ToolPressed,
+    }
+}
+
+tokens! {
+    TooltipLook {
+        /// The name's band, which is all of a short tooltip.
+        height: f32,
+        padding: f32,
+        radius: f32,
+        /// The widest a tooltip gets before its text wraps.
+        width: f32,
+        shadow: Vec<ShadowLayer>,
+    }
+}
 
 tokens! {
     Surface {
@@ -248,7 +275,7 @@ tokens! {
         /// A raised part of a control: a switch's thumb, the chosen tab.
         control: Vec<ShadowLayer>,
         panel: Vec<ShadowLayer>,
-        /// Menus, popovers, tooltips.
+        /// Menus, popovers.
         popup: Vec<ShadowLayer>,
         dialog: Vec<ShadowLayer>,
     }

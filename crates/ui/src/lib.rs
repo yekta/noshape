@@ -9,15 +9,17 @@ mod panel;
 mod row;
 mod segmented;
 mod toggle;
+mod tooltip;
 
-pub use button::{Button, Kind, State, button, icon_button, tool_button, tool_caret, tool_group};
+pub use button::{Button, Kind, State, button, icon_button, split_tool_button, tool_button, tool_caret, tool_group};
 pub use field::{chip, dropdown_field, field, field_text, labelled, selection_field};
 pub use icon::{Glyph, glyph};
-pub use menu::{menu, menu_item, menu_separator, shortcut, tooltip};
+pub use menu::{menu, menu_item, menu_separator, shortcut};
 pub use panel::{dialog, dialog_header, panel, rail_button, toolbar, toolbar_separator};
 pub use row::{count, divider, row, section_header};
 pub use segmented::segmented;
 pub use toggle::toggle;
+pub use tooltip::{tip, tip_body, tip_line, tip_name, tooltip};
 
 use gpui_kit::{BoxShadow, Div, FontWeight, Hsla, Pixels, Styled as _, div, point, px};
 use noshape_theme::{Color, Shadow, ShadowLayer, Theme};

@@ -148,6 +148,17 @@ style = "checkbox"
 [field]
 label = "inline"
 
+[tool]
+on = "state.hover"
+pressed = "sunken"
+
+[tooltip]
+height = 26
+padding = 4
+radius = 0
+width = 400
+shadow = [{ y = 1, blur = 2, color = "#000000 / 20%" }]
+
 [view3d]
 background = "#ffffff"
 sheet-surround = "#dcdcdc"
