@@ -123,6 +123,7 @@ tokens! {
         ink_hover: Color,
         /// A checkbox's outline while it is off.
         line: Color,
+        line_on: Color,
     }
 }
 choices! {
@@ -270,6 +271,7 @@ tokens! {
         height: f32,
         left: f32,
         right: f32,
+        gap: f32,
         track: Color,
         track_off: Color,
         knob: Color,
@@ -457,6 +459,12 @@ tokens! {
         cancel: Color,
         cancel_hover: Color,
         cancel_text: Color,
+        /// Disabled: the main button's fill and the kinds' texts.
+        off: Color,
+        off_text: Color,
+        secondary_off_text: Color,
+        cancel_off_text: Color,
+        danger_off_text: Color,
         /// Laid over `danger.fill`.
         danger_hover: Color,
         danger_pressed: Color,
@@ -698,6 +706,10 @@ tokens! {
         height: f32,
         padding: f32,
         radius: f32,
+        /// Around a dialog control's text, which has no body.
+        side: f32,
+        top: f32,
+        bottom: f32,
         /// The widest a tooltip gets before its text wraps.
         width: f32,
         shadow: Vec<ShadowLayer>,

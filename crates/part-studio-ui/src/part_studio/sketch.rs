@@ -5198,7 +5198,6 @@ impl PartStudioView {
             h_flex().justify_center().py(px(6.)).child(
                 crate::os_ui::danger_button("cm-delete-all", "Delete all", cx)
                     .disabled(none)
-                    .when(none, |b| b.opacity(0.4))
                     .tooltip("Delete all selected constraints")
                     .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                         let ids = listed.clone();
