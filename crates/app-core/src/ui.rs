@@ -4,7 +4,7 @@
 
 use crate::assets;
 use crate::theme::p;
-use gpui_kit::component::button::{Button, ButtonCustomVariant, ButtonVariants as _};
+use gpui_kit::component::button::Button;
 use gpui_kit::component::tooltip::Tooltip;
 use gpui_kit::component::{ActiveTheme as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -871,12 +871,10 @@ pub fn row_name_tip(text: SharedString, anchor: Bounds<Pixels>, cx: &mut App) ->
     cx.new(|_| PlacedTooltip { text, side: TipSide::Right, anchor, width: Default::default(), pressed: Default::default(), expanded: None, user: true, fade: Some((std::time::Duration::from_millis(300), 0.)), upright: false, recorded: true, live: None }).into()
 }
 
-/// A square icon button with no fill at rest and `#eaeaea` on hover (§4.1):
+/// A square icon button with no fill at rest (§4.1):
 /// panel headers, the viewport's quick tools. `on` draws the toggled fill.
 pub fn icon_button(id: impl Into<ElementId>, icon: &str, size: f32, on: bool, cx: &App) -> Button {
-    let pal = p();
-    let variant = ButtonCustomVariant::new(cx).color(gpui_kit::transparent_white()).foreground(pal.text.into()).hover(pal.panel_hover.into()).active(pal.panel_active.into()).shadow(false);
-    Button::new(id).custom(variant).child(assets::icon(icon, TOOL_ICON, cx)).w(px(size)).h(px(size)).p_0().rounded(px(5.)).when(on, |b| b.bg(pal.panel_active))
+    noshape_ui::icon_button(id, assets::icon(icon, TOOL_ICON, cx), noshape_ui::Kind::Ghost, tool_state(on), cx).size(px(size))
 }
 
 /// A toolbar button with an icon and a label, like Onshape's "Sketch" (§3.2).
@@ -910,35 +908,10 @@ pub fn tool_caret(id: impl Into<ElementId>, cx: &App) -> Button {
     caret_cell(id, glyph("tool-caret", 10., p().text), cx)
 }
 
-/// A toolbar dropdown row's shortcut chips for an Onshape shortcut string such as "shift-f" or "ctrl+m" (live2
-/// feel/shadows "Toolbar dropdown list box model": `.shortcut-key` min-width 17, padding 0 2px, 1 px #AAA border,
-/// radius 2, 11 px on a 16.5 px line, no background, touching). They sit on the foot of their 22.5 px line, as live's
-/// inline blocks on its baseline.
-pub fn shortcut_chips(shortcut: &str) -> Div {
-    let keys: Vec<String> = shortcut.split(['-', '+']).filter(|k| !k.is_empty()).map(|k| k.to_lowercase()).collect();
-    let pal = p();
-    h_flex().h(px(22.5)).items_end().children(keys.into_iter().map(move |k| {
-        div().min_w(px(17.)).px(px(2.)).h(px(19.5)).flex().items_center().justify_center().rounded(px(2.)).border_1().border_color(gpui::rgb(0xaaaaaa)).text_size(px(11.)).line_height(px(16.5)).text_color(pal.text).child(k)
-    }))
-}
-
-/// A toolbar dropdown row (live2 feel/shadows "Toolbar dropdown list box model"): 32 px tall (34.5 with chips), the
-/// 20 px full-color icon at the list's left + 8, the name at 14 px from + 32, the shortcut chips 8 px in from the
-/// right. Add `.on_click` to the result.
+/// A toolbar dropdown's row with the tool's 20 px full-color icon. Add `.on_click` to the result.
 pub fn menu_tool_item(name: &'static str, icon: &str, shortcut: Option<&'static str>) -> gpui_kit::component::menu::PopupMenuItem {
     let icon = icon.to_string();
-    gpui_kit::component::menu::PopupMenuItem::element(move |_, cx| {
-        let pal = p();
-        let row = h_flex()
-            .relative()
-            // (The row's own 6 px padding: 5 here and the menu item's 1.)
-            .h(px(if shortcut.is_some() { 34.5 } else { 32. }))
-            .w_full()
-            .child(div().pl(px(5.)).flex_none().flex().items_center().child(assets::icon(&icon, TOOL_ICON, cx)))
-            .child(div().flex_1().mx(px(4.)).text_size(px(14.)).text_color(pal.text).child(name))
-            .children(shortcut.map(shortcut_chips));
-        crate::ui_script::mark(row, || format!("menu:{name}"))
-    })
+    gpui_kit::component::menu::PopupMenuItem::element(move |_, cx| crate::ui_script::mark(noshape_ui::tool_menu_row(assets::icon(&icon, TOOL_ICON, cx), name, shortcut), || format!("menu:{name}")))
 }
 
 /// A select's text row, marked for the ui-parity runner as `menu:<name>` (live msp372-unit-swap: `{"dropdown":
@@ -1012,10 +985,9 @@ pub fn toolbar() -> Div {
     h_flex().h(px(TOOLBAR_H)).flex_none().px(px(2.)).gap(px(2.)).bg(p().panel).overflow_hidden()
 }
 
-/// Toolbar group separator: 2 px wide, 26 px tall, `#d7d7d7`, 2 px from
-/// the tools on each side (§3.2, measured live).
+/// The line between groups of tools.
 pub fn tool_separator() -> Div {
-    div().flex_none().w(px(2.)).h(px(26.)).bg(p().border)
+    noshape_ui::toolbar_separator()
 }
 
 /// The "Search tools…" box at the right end of a toolbar (§3.2); while the
@@ -1141,10 +1113,9 @@ pub fn list_band<E: Styled>(row: E) -> E {
     row.h(px(ROW_H - 2.)).my(px(1.))
 }
 
-/// Live's 1 px #90CEF1 line under a related row, also a selected one (live2 hm1221-userflow4 s137; all 485 in its shots).
-/// Drawn over the row's last pixel: a border would move its text up (live's stays).
+/// The line under a related row, also a selected one.
 pub fn related_line<E: Styled + ParentElement>(row: E) -> E {
-    row.relative().child(div().absolute().left_0().right_0().bottom_0().h(px(1.)).bg(gpui_kit::rgb(0x90cef1)).debug_selector(|| "related-line".into()))
+    row.relative().child(noshape_ui::related_line().debug_selector(|| "related-line".into()))
 }
 
 /// A 26 px tree row with the standard hover / selected fills (§3.4).
@@ -1157,6 +1128,7 @@ pub fn tree_row(id: impl Into<ElementId>, selected: bool) -> Stateful<Div> {
         .gap(px(3.))
         .text_size(px(ROW_TEXT))
         .text_color(pal.text)
+        .rounded(px(noshape_ui::t().row.radius))
         .when(selected, |d| d.bg(pal.accent_soft))
         .when(!selected, |d| d.hover(|d| d.bg(pal.row_hover)))
 }

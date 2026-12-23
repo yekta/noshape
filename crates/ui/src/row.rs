@@ -5,9 +5,9 @@ use gpui_kit::{AnyElement, Div, ElementId, InteractiveElement as _, ParentElemen
 /// A line of a list or tree, `depth` levels in. The caller adds the icon, the name and what stands at the end.
 pub fn row(id: impl Into<ElementId>, depth: usize, state: State) -> Stateful<Div> {
     let t = t();
-    let hover = paint(t.state.hover);
+    let hover = paint(t.row.hover);
     let fill = match state {
-        State::Hover => Some(t.state.hover),
+        State::Hover => Some(t.row.hover),
         State::Pressed => Some(t.state.pressed),
         State::On => Some(t.state.selected),
         State::Idle | State::Disabled => None,
@@ -18,7 +18,7 @@ pub fn row(id: impl Into<ElementId>, depth: usize, state: State) -> Stateful<Div
         .h(px(t.size.row))
         .pl(px(t.space.sm + depth as f32 * t.space.lg))
         .pr(px(t.space.sm))
-        .rounded(px(t.radius.control))
+        .rounded(px(t.row.radius))
         .text_size(px(t.font.size.body))
         .text_color(paint(match state {
             State::On => t.text.selected,
@@ -27,6 +27,11 @@ pub fn row(id: impl Into<ElementId>, depth: usize, state: State) -> Stateful<Div
         }))
         .when_some(fill, |d, fill| d.bg(paint(fill)))
         .when(state == State::Idle, |d| d.hover(move |d| d.bg(hover)))
+}
+
+/// The line under a row that belongs with the selected one, over the row's last pixel: a border would move its text.
+pub fn related_line() -> Div {
+    div().absolute().left_0().right_0().bottom_0().h(px(t().size.border)).bg(paint(t().row.related_line))
 }
 
 /// The title of a part of a panel: Features 12. `open` gives it an arrow to fold the part with.

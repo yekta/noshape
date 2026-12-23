@@ -151,6 +151,20 @@ label = "inline"
 [tool]
 on = "state.hover"
 pressed = "sunken"
+line-width = 2
+line-height = 26
+line-margin = 0
+
+[row]
+hover = "bridge.row-hover"
+radius = 0
+related-line = "#90cef1"
+
+[keys]
+style = "outlined"
+height = 19.5
+line = 22.5
+min-width = 17
 
 [tooltip]
 height = 26

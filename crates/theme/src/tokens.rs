@@ -65,6 +65,8 @@ tokens! {
         boolean: BooleanLook,
         field: FieldLook,
         tool: ToolLook,
+        row: RowLook,
+        keys: KeysLook,
         tooltip: TooltipLook,
         view3d: View3d,
         bridge: Bridge<Color>,
@@ -91,6 +93,10 @@ choices! {
     /// A running tool's button looks pushed in, or is only filled.
     ToolPressed { Sunken = "sunken", Flat = "flat" }
 }
+choices! {
+    /// A shortcut's keys: outlined and touching, or filled and apart.
+    KeyStyle { Outlined = "outlined", Filled = "filled" }
+}
 
 tokens! { PanelLook { style: PanelStyle } }
 tokens! { BooleanLook { style: BooleanStyle } }
@@ -102,6 +108,31 @@ tokens! {
         /// Fill of a running tool.
         on: Color,
         pressed: ToolPressed,
+        /// The line between groups of tools, and the room on each side of it.
+        line_width: f32,
+        line_height: f32,
+        line_margin: f32,
+    }
+}
+
+tokens! {
+    /// Lines of lists and trees.
+    RowLook {
+        hover: Color,
+        radius: f32,
+        /// Under a row that belongs with the selected one.
+        related_line: Color,
+    }
+}
+
+tokens! {
+    /// A shortcut's keys, in menus and tooltips.
+    KeysLook {
+        style: KeyStyle,
+        height: f32,
+        /// The line of text they stand on the foot of.
+        line: f32,
+        min_width: f32,
     }
 }
 

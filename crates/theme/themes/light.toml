@@ -183,6 +183,20 @@ label = "stacked"
 [tool]
 on = "state.pressed"
 pressed = "flat"
+line-width = 1
+line-height = 18
+line-margin = 8
+
+[row]
+hover = "state.hover"
+radius = 8
+related-line = "accent.outline"
+
+[keys]
+style = "filled"
+height = 18
+line = 18
+min-width = 18
 
 [tooltip]
 height = 28
