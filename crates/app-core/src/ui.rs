@@ -264,7 +264,7 @@ pub fn split_tool_button_with(id: impl Into<ElementId>, content: impl IntoElemen
     noshape_ui::split_tool_button(id, content, tool_state(active)).w(px(TOOL_CELL)).h(px(TOOL_CELL))
 }
 
-pub use noshape_ui::tool_group;
+pub use noshape_ui::{toggle_room, tool_group};
 pub use split_tool_button as sketch_split_tool_button;
 
 /// Onshape's toolbar tooltip: the title ("Extrude (shift+e)") appears first;
@@ -1099,12 +1099,12 @@ pub fn undo_redo_with(doc: &Entity<crate::doc_model::DocModel>, cell: f32, tips:
 
 /// A dialog's checkbox, or switch: a row at least 27 px high (live DOM). Add `.on_click`.
 pub fn os_checkbox(id: impl Into<ElementId>, label: impl Into<SharedString>, on: bool) -> Stateful<Div> {
-    os_checkbox_focused(id, label, on, false)
+    os_checkbox_focused(id, label.into(), on, false)
 }
 
 /// [`os_checkbox`] with keyboard focus (feature dialogs; live feel/mirror 35, Merge with all just clicked).
-pub fn os_checkbox_focused(id: impl Into<ElementId>, label: impl Into<SharedString>, on: bool, focused: bool) -> Stateful<Div> {
-    noshape_ui::toggle(id, label.into(), on, focused, noshape_ui::State::Idle).min_h(px(noshape_ui::t().size.row.max(27.)))
+pub fn os_checkbox_focused(id: impl Into<ElementId>, label: impl IntoElement, on: bool, focused: bool) -> Stateful<Div> {
+    noshape_ui::toggle(id, label, on, focused, noshape_ui::State::Idle).min_h(px(noshape_ui::t().size.row.max(27.)))
 }
 
 /// A list row's height: rows are 26 px apart, a selected or hovered one filled 24 px high (live2 hm1221-userflow4 s16;

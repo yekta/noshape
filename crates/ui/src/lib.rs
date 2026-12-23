@@ -18,7 +18,7 @@ pub use menu::{menu, menu_item, menu_separator, shortcut, tool_menu_row};
 pub use panel::{dialog, dialog_header, panel, rail_button, toolbar, toolbar_separator};
 pub use row::{count, divider, related_line, row, section_header};
 pub use segmented::segmented;
-pub use toggle::toggle;
+pub use toggle::{toggle, toggle_room};
 pub use tooltip::{tip, tip_body, tip_line, tip_name, tooltip};
 
 use gpui_kit::{BoxShadow, Div, FontWeight, Hsla, Pixels, Styled as _, div, point, px};
