@@ -447,7 +447,7 @@ pub fn regenerating_row() -> AnyElement {
     let pal = crate::theme::p();
     gpui_kit::component::h_flex()
         .id("regenerating-row")
-        .h(px(crate::ui::ROW_H))
+        .h(px(crate::ui::row_h()))
         .flex_none()
         .gap(px(6.))
         .pl(px(9.))

@@ -19,7 +19,7 @@ pub use form::*;
 pub use icon::{Glyph, glyph};
 pub use menu::{key_fill, menu, menu_item, menu_separator, shortcut, tool_menu_row};
 pub use panel::{dialog, dialog_header, panel, rail_button, toolbar, toolbar_separator};
-pub use row::{count, divider, related_line, row, section_header};
+pub use row::{count, divider, related_line, rollback_line, row, section_header};
 pub use segmented::segmented;
 pub use shell::*;
 pub use toggle::{toggle, toggle_room};

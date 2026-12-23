@@ -1000,7 +1000,7 @@ impl AssemblyView {
             .debug_selector(|| "asm-origin-row".into())
             .map(|d| crate::ui_script::mark(d, || "instance:Origin".into()))
             // Live assembly/10: the Part Studio's origin row (dot icon x 73, name x 86).
-            .h(px(crate::ui::ROW_H))
+            .h(px(crate::ui::row_h()))
             .pl(px(22.))
             .pr(px(3.))
             .gap(px(3.))

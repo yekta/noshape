@@ -2432,7 +2432,7 @@ fn cached_rows_stack_in_a_long_list(cx: &mut TestAppContext) {
     let shown = tops(cx);
     assert!(shown.len() >= 5, "the rows in view are cached: {shown:?}");
     for w in shown.windows(2) {
-        assert!((w[1].1 - w[0].1 - crate::ui::ROW_H).abs() < 0.5, "one row below the other: {shown:?}");
+        assert!((w[1].1 - w[0].1 - crate::ui::row_h()).abs() < 0.5, "one row below the other: {shown:?}");
     }
     let cached = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).row_cache.iter().map(|(id, (_, e))| (*id, e.entity_id())).collect::<std::collections::HashMap<_, _>>());
     let before = cached(cx);
