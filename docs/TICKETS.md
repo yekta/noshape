@@ -1199,7 +1199,7 @@ Each fails alone with the same message on x86 too (vibe2, the land queue's test 
   contact edges (blend's direct path), the Boolean only as a fallback.
 ## lead via psui 12-09 05:2x: Insert view's document picker (tm446; behaviours.md "Insert view › Insert"); owner skasm/psui, parked P2
 
-- [ ] P2 **DRW-INSERT-VIEW-DOC-PICKER (psui)** (tm446-tab-menu-empty-then-view s8+, "excluded" from step 8 until this lands): in a
+- [x] (matches, replayed 12-23 on 094cc4e2d8: tm446-tab-menu-empty-then-view, 25 states) P2 **DRW-INSERT-VIEW-DOC-PICKER (psui)** (tm446-tab-menu-empty-then-view s8+, "excluded" from step 8 until this lands): in a
   drawing, Insert view's **Insert** button opens the **"Select a part or assembly"** picker in the feature-dialog slot (kind feature,
   no title at first): tabs **Current document | Other documents** and **Part Studios | Assemblies**, a **"Search parts or sketches"**
   box, filter icons **Part Studios | Parts | Sketches | Flat patterns** (tooltips exactly so; behaviours.md "Flat pattern view"),
@@ -1912,7 +1912,7 @@ Drawings and Variable Studio go to psui while studios is parked.
   (Insert row above…) stays open; cell217-height-1 s13 annotation x 125.6/129.6; cell217-height-expr s13 "0.1000"/"0.1200";
   cell217-height-mm s13 "3.0000"/"0.1181" (mm vs in); dp213-tol-deviation s10 text "1.575"/"1.575 .000 .000", -tol-limits s10
   "1.575"/"1.575 1.575", -value-escape s10 "2"/"1.575").
-- [ ] P3 **PICKS-AND-MENUS-212-220 (psui)** (wr212-presel s3: F then the face (-3, -10, 15): live picks the FACE, ours a SKETCH_ENTITY; *psui 12-22:* wr212-presel s3 is a tie (6.3 px from the line, reach 6.75); cl218-suppress-frame s15: both linked-document rows are on in live (hm1222-framemenu): fixed, on main (bf927a2a5e).
+- [x] (replayed 12-23 on 094cc4e2d8: cl218-suppress-frame matches, 22 states; wr212-presel s3 is a tie, inside live's own reach) P3 **PICKS-AND-MENUS-212-220 (psui)** (wr212-presel s3: F then the face (-3, -10, 15): live picks the FACE, ours a SKETCH_ENTITY; *psui 12-22:* wr212-presel s3 is a tie (6.3 px from the line, reach 6.75); cl218-suppress-frame s15: both linked-document rows are on in live (hm1222-framemenu): fixed, on main (bf927a2a5e).
   psui 12-22: cl218-suppress-frame s15: only Update / Open linked document, on in live (its Frame profile comes from Onshape's library), off in ours (no linked document).
   ex220-arrow-nudge s8: dragging Extrude's arrow 1 mm, live focus the Depth field, ours none; cut list menu row: cl218-delete s15
   "Show dependencies…"/"Zoom to selection", cl218-suppress-frame s15 "Update linked document…"/"Zoom to selection").
@@ -2137,7 +2137,7 @@ fr121 Frame 3/12, th122 Thicken 6/12. First differences by owner (`python3 /root
   s22, ip117-reedit-swap s14 (same class as FIELD-FOCUS-AFTER-PICK-AND-TAB).
 - [x] P2 **ISOCLINE-FOCUS-TITLE (psui)** no change (psui 12-03: live's pre-regen frame; the other 11 il118 takes read "Isocline 1", error, at the same step): right after the Isocline dialog opens, the focused dialog reads "Isocline 1"; live
   "Isocline". il118-sphere-split-30 s3.
-- [ ] P2 **RUNNER-ROW-SCROLL-INTO-VIEW (psui)**: the runner's {"feature": ...} fails "feature:X is not shown" for rows below the list's
+- [x] (matches, replayed 12-23 on 094cc4e2d8: dp120-reedit-add 27 states, ec116-reedit-swap 31) P2 **RUNNER-ROW-SCROLL-INTO-VIEW (psui)**: the runner's {"feature": ...} fails "feature:X is not shown" for rows below the list's
   fold on the measure-matrix start (27 rows: Plane 1, Mate connector 1, Sketch 10, the new feature); live's runner (Playwright)
   scrolls the row into view first. dp120-plane s5, dp120-mate-connector s6, dp120-cyl s14, dp120-reedit-add s14, ec116-reedit-swap
   s14, fr121-line s14, th122-cyl s14, il118-sphere-top-30 s29; the measure check needs a right-click "Edit Sketch 10…" for it.
@@ -2277,7 +2277,7 @@ Owners: check on today's main first, some may be fixed since 07:20.
 ## qa 12-01 22:2x: depth batches 50-60 (125 takes; parts 1-3 on green 37c1e7927 of 19:18, the last 5 3-wide on e5f9e8215; suites/uipdep5060-1201): 90/125 scenarios, 2776/3163 states
 Owners: check on today's main first. Not filed: ch53-tangent-propagation, mi54-feature-fillet, fv51-asymmetric (live's Fillet opens at 4 mm, ours 5) and gu57 x4 (live's Gusset Length 20 mm, ours 25): the takes' "remembered" has no fillet / gusset length, live 22:3x: account leftovers (Fillet and Gusset remember them per account), added to the takes' remembered in b76eb6bef5; rerun in qa-dep7577.
 - [x] (matches, psui 12-22, spark replay on 12-22's app: 6 of 6 takes) P2 **UI-SCRIPT-PART-STUDIO-ON-ASM-START (psui)** (dp59-list-both, -preselect, -reclick-deselect, -suppress, -undo, -viewport-one: 6 takes, 0 states each): two-blocks has an assembly, so ui_script.rs opens_on_tab opens these part-studio takes on "start two-blocks asm"; live's runner opens the Part Studio (rows Sketch 1, ...). The scenario's area "part-studio" should open the Part Studio.
-- [ ] P2 **BRIDGING-CURVE-PICKS (psui)** (cv50-bridging-spline-to-corner s3, s6, s16, s20): Bridging curve opens with Edit control points checked in live (ours unchecked); live's Start chip is "Edge of Sketch 3" where ours takes the "Vertex of Sketch 3"; the error reads "Select a single edge or face for tangency matching." (ours "Select a vertex or edge at the ..."); focus after it "Start magnitude" (ours "Start"). *psui 12-22:* an edge's midpoint is a point to it (cv50 s16): fixed, on main (bf927a2a5e).
+- [x] (matches, replayed 12-23 on 094cc4e2d8: cv50-bridging-spline-to-corner, 29 states) P2 **BRIDGING-CURVE-PICKS (psui)** (cv50-bridging-spline-to-corner s3, s6, s16, s20): Bridging curve opens with Edit control points checked in live (ours unchecked); live's Start chip is "Edge of Sketch 3" where ours takes the "Vertex of Sketch 3"; the error reads "Select a single edge or face for tangency matching." (ours "Select a vertex or edge at the ..."); focus after it "Start magnitude" (ours "Start"). *psui 12-22:* an edge's midpoint is a point to it (cv50 s16): fixed, on main (bf927a2a5e).
   psui 12-22: only s10's related row left (Extrude 1 marked while its edge point is picked; live not).
 - [ ] P2 **EDIT-CURVE-APPROXIMATE-COUNT (core)** (cv50-edit-curve-elevate s22): Approximate on: live's Control points 37, ours 39.
 - [ ] REOPENED fixed, to verify (core 59efb3c35f 12-02 + b5b26e62cc 12-03: failed trims blame Curves to adjust) P2 **TRIM-CURVE-ERRORS (core)** STILL FAILS 12-07 22:40 on green 8d2134dd (uipv-tv0-1207): cv50-trim-curve-planes s30 .features.rows[7].related: live true / ours false (39/41 states). (cv50-trim-curve-extend s17, cv50-trim-curve-planes s30, s40): the edge at (10,-35,0): in -extend live's Trim curve goes to error, ours ok, and live's help point chip reads "Vertex of Composite curve 1" (ours "Vertex"); in -planes live keeps the edge (1 item, error "Curve does not intersect boundary."), ours refuses it (0 items, "Select a curve to adjust.").
