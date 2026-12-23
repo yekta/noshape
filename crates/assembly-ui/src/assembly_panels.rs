@@ -4735,12 +4735,9 @@ impl AssemblyView {
         Some(step)
     }
 
-    /// ✓: store the step (an empty Instances field keeps the dialog open).
+    /// ✓: store the step, with an empty Instances field too (live ex135-rotation s22).
     pub(super) fn accept_step_edit(&mut self, cx: &mut Context<Self>) {
         let Some(s) = &self.step_edit else { return };
-        if s.instances.is_empty() {
-            return;
-        }
         let Some(step) = self.step_from_edit(cx) else { return };
         let (vi, k) = (s.view, s.step);
         // (Its instances selected again: live ex135-specify-direction s27.)

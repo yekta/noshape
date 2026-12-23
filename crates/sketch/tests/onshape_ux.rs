@@ -2066,8 +2066,11 @@ fn a_parallel_lines_dragged_end_turns_the_other_line() {
         sk.add_constraint(ConstraintKind::Parallel { a: b, b: a }).unwrap();
         let end = sk.endpoints(b).unwrap().1;
         let from = sk.point(end).unwrap();
-        sk.begin_drag(&[(DragHandle::Point(end), from)]);
+        let origin = sk.begin_drag(&[(DragHandle::Point(end), from)]).then(|| sk.clone());
         for k in 1..=25 {
+            if let Some(o) = &origin {
+                sk.restore_geometry(o);
+            }
             sk.drag(&[(DragHandle::Point(end), from.lerp(to, f64::from(k) / 25.0))]);
         }
         let at = |p| sk.point(p).unwrap();
