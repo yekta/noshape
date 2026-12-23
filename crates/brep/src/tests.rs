@@ -623,3 +623,15 @@ fn arcs_meeting_end_to_start_leave_no_gap_between_them() {
     let (mid, width) = crate::boolean::gap(&[(0.0, 1.0), (1.0, 1.0)]).unwrap();
     assert!((mid - (2.0 + 0.5 * (std::f64::consts::TAU - 2.0))).abs() < 1e-12 && (width - (std::f64::consts::TAU - 2.0)).abs() < 1e-12, "{mid} {width}");
 }
+
+/// Straight edges between the same two vertices are split at the same ones, either way round; one that only shares an
+/// end, or passes two of them with another between, keeps its own.
+#[test]
+fn edges_along_one_line_are_split_alike() {
+    let mut c = [vec![1, 5, 4], vec![1, 7, 5], vec![5, 1], vec![1, 9], vec![1, 8, 5]];
+    let mut grown = crate::boolean::along_one_line(&mut c.iter_mut().collect::<Vec<_>>());
+    grown.sort_unstable();
+    grown.dedup();
+    assert_eq!(c, [vec![1, 7, 5, 4], vec![1, 7, 5], vec![5, 7, 1], vec![1, 9], vec![1, 8, 5]]);
+    assert_eq!(grown, [0, 2]);
+}

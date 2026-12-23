@@ -623,6 +623,15 @@ impl GFace {
                         if ds < 0.0 && (at0 || at1) {
                             q0.x = r * (th0 + TAU);
                         }
+                        // (Its first vertex a little off its curve, on the wrong side of the seam it starts at (2.5 um,
+                        // a one-wall sleeve's slab, its circle's vertex moved to the ellipse): at the seam's other side.)
+                        if onto(q0.x + ds).is_none() {
+                            let (lo, hi) = (r * th0, r * (th0 + TAU));
+                            let (from, other) = if ds < 0.0 { (lo, hi) } else { (hi, lo) };
+                            if (q0.x - from).abs() <= slack {
+                                q0.x = other;
+                            }
+                        }
                         if onto(q0.x + ds).is_none() {
                             return Err(Decline("an ellipse across a cylinder's seam"));
                         }
@@ -2255,7 +2264,10 @@ impl Ctx<'_> {
             } else {
                 inside_with(mid, &bound, spans)
             };
-            before = away.then_some(inside);
+            // (Not a stretch within the tolerance of a vertex it ends at, where the boundary's curves needn't meet: a sleeve
+            // slab's corner 16 um below its edge's curve, all past it told inside.)
+            let at_corner = [a.1, b.1].iter().any(|x| matches!(x, End::Vertex(w) if apart(a.0, b.0) <= self.pool.t[*w as usize]));
+            before = (away && !at_corner).then_some(inside);
             if !inside {
                 continue;
             }
@@ -4834,7 +4846,6 @@ impl Ctx<'_> {
         Ok(())
     }
 
-    /// The pool vertices strictly inside `s`, in order from its start.
     /// The pool vertices strictly inside `s`, in order from its start: of `lists` (each sorted by x), the
     /// ones not `own`'s (an argument's vertices never lie inside its own edges).
     /// (`te`: the edge's own tolerance: a vertex within the sum of the two's is on it, OCCT's rule.)
@@ -5494,6 +5505,50 @@ pub fn boolean_with(op: Op, args: &[&Body], tol: f64, touching_only: bool, src: 
 struct Touching<'a> {
     only: bool,
     or_plain: Option<&'a std::cell::Cell<bool>>,
+}
+
+/// Two straight curves between the same two vertices are one line (OCCT's common block): a vertex splitting one there
+/// splits the other, however far off that one's own tolerance it is (a one-wall sleeve's slabs: 17.9 um off two edges
+/// 10 um wide, on two others wide enough). `lines`: each one's split points; returned, the ones that got more.
+pub(crate) fn along_one_line(lines: &mut [&mut Vec<u32>]) -> Vec<usize> {
+    let mut grown = Vec::new();
+    for _ in 0..4 {
+        let split: HashSet<u32> = lines.iter().filter(|c| c.len() > 2).flat_map(|c| c.iter().copied()).collect();
+        let mut next: HashMap<u32, Vec<(u32, usize)>> = HashMap::default();
+        for (e, c) in lines.iter().enumerate() {
+            for w in c.windows(2).filter(|w| split.contains(&w[0]) && split.contains(&w[1])) {
+                next.entry(w[0]).or_default().push((w[1], e));
+            }
+        }
+        let mut finer: HashMap<(usize, u32, u32), Vec<u32>> = HashMap::default();
+        for c in lines.iter().filter(|c| c.len() > 2) {
+            for (i, u) in c.iter().enumerate() {
+                for &(v, e) in next.get(u).into_iter().flatten() {
+                    let Some(j) = c.iter().position(|&x| x == v).filter(|&j| j.abs_diff(i) > 1) else { continue };
+                    let mut inner = c[i.min(j) + 1..i.max(j)].to_vec();
+                    if j < i {
+                        inner.reverse();
+                    }
+                    if inner.iter().any(|w| lines[e].contains(w)) {
+                        continue;
+                    }
+                    let had = finer.entry((e, *u, v)).or_default();
+                    if inner.len() > had.len() {
+                        *had = inner;
+                    }
+                }
+            }
+        }
+        if finer.is_empty() {
+            break;
+        }
+        for ((e, u, v), inner) in finer {
+            let k = lines[e].windows(2).position(|w| w == [u, v]).expect("the piece it was found by");
+            lines[e].splice(k + 1..k + 1, inner);
+            grown.push(e);
+        }
+    }
+    grown
 }
 
 fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<&dyn SectionSource>, groups: &[(DVec3, f64)], regroup: std::sync::Arc<std::sync::Mutex<Vec<(DVec3, f64)>>>) -> R<Output> {
@@ -7097,6 +7152,9 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
             chain.insert(k, w);
         }
     }
+    let is_line = |e: usize| cx.edges[e].g == Geo::Line && !cx.edges[e].micro;
+    along_one_line(&mut edge_chains.iter_mut().enumerate().filter(|x| is_line(x.0)).map(|x| x.1).collect::<Vec<_>>());
+    let mut split_lines: Vec<Vec<u32>> = edge_chains.iter().enumerate().filter(|(e, c)| c.len() > 2 && is_line(*e)).map(|x| x.1.clone()).collect();
     for (e, chain) in edge_chains.into_iter().enumerate() {
         let s = cx.edge_seg(e);
         if cx.edges[e].micro {
@@ -7177,7 +7235,7 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
     };
     // (Each chain's parameters on its curve where split_params found it (not one turned from another period's):
     // pieces_at then skips finding them again, a B-spline's point search each.)
-    let section_ts: Vec<std::sync::OnceLock<Vec<f64>>> = (0..cx.sections.len()).map(|_| std::sync::OnceLock::new()).collect();
+    let mut section_ts: Vec<std::sync::OnceLock<Vec<f64>>> = (0..cx.sections.len()).map(|_| std::sync::OnceLock::new()).collect();
     // (A new vertex where two sections of one face pair meet, one going on as the other (OCCT's curve broken where its
     // marching stopped: asm-infento-subs' tyre, a torus's section with a tread tool's arc broken 42 um before the
     // arc's edge tangent to the tool's flat face) splits no section of another pair running along it there (the
@@ -7208,7 +7266,7 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
         let sg = &cx.sections[k].0;
         p != pair(k) && (cx.seg_at(sg, (t + 1e-4).min(1.0)) - cx.seg_at(sg, (t - 1e-4).max(0.0))).normalize_or_zero().dot(d).abs() > 0.999
     };
-    let section_chains = by_period(cx.sections.len(), &|k| cx.sections[k].0, &|k| {
+    let mut section_chains = by_period(cx.sections.len(), &|k| cx.sections[k].0, &|k| {
         let (chain, ts) = cx.split_params(&cx.sections[k].0, &by_x, sec_acc(&cx.sections[k].0), false, cx.band(cx.sections[k].1, cx.sections[k].2))?;
         let n = chain.len();
         let keep: Vec<bool> = (0..n).map(|i| i == 0 || i + 1 == n || !along_joint(k, chain[i], ts[i])).collect();
@@ -7217,14 +7275,32 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
         Ok(chain)
     })?;
     let own: Vec<usize> = (0..extra_segs.len()).filter(|&k| extra_of[k] == usize::MAX).collect();
-    let own_ts: Vec<std::sync::OnceLock<Vec<f64>>> = (0..own.len()).map(|_| std::sync::OnceLock::new()).collect();
+    let mut own_ts: Vec<std::sync::OnceLock<Vec<f64>>> = (0..own.len()).map(|_| std::sync::OnceLock::new()).collect();
     let mut own_chains = by_period(own.len(), &|i| extra_segs[own[i]].1, &|i| {
         let (chain, ts) = cx.split_params(&extra_segs[own[i]].1, &by_x, sec_acc(&extra_segs[own[i]].1), false, cx.face_band(extra_segs[own[i]].0))?;
         let _ = own_ts[i].set(ts);
         Ok(chain)
-    })?
-    .into_iter()
-    .zip(own_ts);
+    })?;
+    // (The sections and the other faces' edges along a split edge, as along_one_line.)
+    {
+        let straight = |s: &Seg| s.g == Geo::Line;
+        let (mut lines, mut ts): (Vec<&mut Vec<u32>>, Vec<&mut std::sync::OnceLock<Vec<f64>>>) = section_chains
+            .iter_mut()
+            .zip(&mut section_ts)
+            .enumerate()
+            .filter(|(k, _)| straight(&cx.sections[*k].0))
+            .map(|x| x.1)
+            .chain(own_chains.iter_mut().zip(&mut own_ts).enumerate().filter(|(i, _)| straight(&extra_segs[own[*i]].1)).map(|x| x.1))
+            .filter_map(|(c, t)| Some((c.as_mut().ok()?, t)))
+            .unzip();
+        lines.extend(split_lines.iter_mut());
+        for k in along_one_line(&mut lines) {
+            if let Some(t) = ts.get_mut(k) {
+                t.take();
+            }
+        }
+    }
+    let mut own_chains = own_chains.into_iter().zip(own_ts);
     // (Vertices to merge found at the crossings or splitting the curves: done again from the start before the pieces
     // are classified, both kinds found in one round (cf-surface-pattern's 85 tools: 16 groups at the crossings, then
     // 379 splitting, each a round of its own before).)
