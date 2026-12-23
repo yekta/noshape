@@ -762,7 +762,6 @@ impl BuiltScene {
     }
 }
 
-const EDGE_COLOR: u32 = theme::viewport::EDGE;
 /// Mesh parts' triangle lines (live G35, part-studio/551).
 pub const MESH_LINE_COLOR: u32 = 0x464646;
 
@@ -818,7 +817,7 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
         if !display_only {
             picks.bodies.push((face_base, b.face_refs.len() as u32, edge_base, part_index, b.edge_refs.len() as u32));
         }
-        let mut color = b.color;
+        let mut color = crate::view_look::part_color(b.color);
         if opts.neutral_bodies && b.kind == BodyKind::Solid {
             // The overlap shows through nearly unchanged (live analysis/83).
             color = theme::lin(0xd1d6da);
@@ -899,7 +898,7 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
             let edge_color = match (b.kind, opts.display_mode) {
                 (BodyKind::Wire, _) => theme::lin(theme::viewport::EDGE),
                 (_, DisplayMode::HiddenLine) => theme::lin(theme::viewport::EDGE_UNSHADED),
-                _ => theme::lin(EDGE_COLOR),
+                _ => crate::view_look::edge(color),
             };
             let edge_color = if opts.ghost_bodies.contains(&b.id) { ghost_color(edge_color, opts.ghost_mix.unwrap_or(ISOLATE_GHOST)) } else { edge_color };
             // A mesh part's triangle sides: thin dark-grey lines at every zoom

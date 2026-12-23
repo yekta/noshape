@@ -31,7 +31,11 @@ fn pictures() {
             let options = SceneOptions { display_mode: DisplayMode::ShadedWithEdges, show_planes: file == FILES[0], ..Default::default() };
             let mut scene = builder::build(&model.display, &options, &mut off.cache, &up).scene;
             let mut style = png::viewport_style(&GraphicsPrefs::default());
-            style.background_top = palette::background();
+            style.background_top = match look {
+                "classic" => palette::background(),
+                "light" => palette::lin(0xf1f1f3),
+                _ => palette::lin(0x161618),
+            };
             style.background_bottom = style.background_top;
             let (w, h) = (1600, 1000);
             let (lo, hi) = scene.bounds().expect("something to draw");

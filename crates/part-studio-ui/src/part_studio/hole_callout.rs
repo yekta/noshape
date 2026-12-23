@@ -4,6 +4,7 @@
 //! the first hole's rim ("Ø6.35 THRU", "Ø6.350 H7 +0.015/−0.000 THRU").
 
 use super::PartStudioView;
+use crate::theme;
 use glam::DVec3;
 use gpui_kit::App;
 use noshape_model::drawing::font;
@@ -20,6 +21,8 @@ const LEADER_PX: f64 = 14.0;
 const ARROW_PX: f64 = 10.0;
 const TEXT_X_PX: f64 = 6.0;
 const TEXT_Y_PX: f64 = 8.0;
+/// The rim round text and leader (new look).
+const RIM_PX: f64 = 1.25;
 
 impl PartStudioView {
     pub(super) fn hole_callout_overlay(&self, cx: &App) -> Vec<Instance> {
@@ -58,7 +61,8 @@ impl PartStudioView {
         let f32v = |p: DVec3| [p.x as f32, p.y as f32, p.z as f32];
         let mut mesh = MeshData::default();
         let mut strokes = LineData::default();
-        let black = [0u8, 0, 0, 255];
+        let look = noshape_scene::view_look::label();
+        let ink = theme::rgb8(look.text);
         // A run of text from `x` on the baseline `y`; returns its width.
         let run = |mesh: &mut MeshData, strokes: &mut LineData, text: &str, x: f64, y: f64, height: f64| -> f64 {
             let mut x0 = x;
@@ -85,7 +89,7 @@ impl PartStudioView {
                 } else {
                     for pl in font::text_strokes(&t) {
                         let pts: Vec<[f32; 3]> = pl.iter().map(|p| f32v(at(knee, p[0], p[1]))).collect();
-                        strokes.push_polyline(&pts, black, 0, 1.2, LineSegment::ON_TOP);
+                        strokes.push_polyline(&pts, ink, 0, 1.2, LineSegment::ON_TOP);
                     }
                 }
                 x0 += font::text_width(&s, height) + height * 0.2;
@@ -113,7 +117,7 @@ impl PartStudioView {
         }
         let shelf = knee + u * (width + 2.0 * TEXT_X_PX * wpp);
         let mut lines_data = LineData::default();
-        lines_data.push_polyline(&[f32v(tip + lift), f32v(knee + lift), f32v(shelf + lift)], black, 0, 1.0, LineSegment::ON_TOP);
+        lines_data.push_polyline(&[f32v(tip + lift), f32v(knee + lift), f32v(shelf + lift)], ink, 0, 1.0, LineSegment::ON_TOP);
         // Filled arrowhead on the rim, pointing at the hole.
         let side = n.cross(w).normalize_or_zero();
         let back = tip + w * ARROW_PX * wpp;
@@ -126,14 +130,35 @@ impl PartStudioView {
         }
         mesh.indices.extend([base, base + 1, base + 2]);
         let up = self.gpu.uploader();
-        let mut out = vec![Instance::new(Drawable::Lines(up.upload_lines(&lines_data))).per_primitive_color().unpickable().ignore_clip().layer(30)];
+        let mut out = Vec::new();
+        if let Some(rim) = look.rim {
+            let rim_px = theme::rgb8(rim);
+            let mut wide = LineData::default();
+            for l in [&lines_data, &strokes] {
+                wide.segments.extend(l.segments.iter().map(|s| LineSegment { color: rim_px, width: s.width + 2.0 * RIM_PX as f32, ..*s }));
+            }
+            out.push(Instance::new(Drawable::Lines(up.upload_lines(&wide))).per_primitive_color().unpickable().ignore_clip().layer(28));
+            // The glyphs again, moved out all round.
+            let mut round = MeshData::default();
+            for k in 0..8 {
+                let (sin, cos) = (k as f64 * std::f64::consts::FRAC_PI_4).sin_cos();
+                let off = f32v((u * cos + v * sin) * (RIM_PX * wpp));
+                let base = round.positions.len() as u32;
+                round.positions.extend(mesh.positions.iter().map(|p| [p[0] + off[0], p[1] + off[1], p[2] + off[2]]));
+                round.normals.extend(&mesh.normals);
+                round.pick_ids.extend(&mesh.pick_ids);
+                round.indices.extend(mesh.indices.iter().map(|i| base + i));
+            }
+            out.push(Instance::new(Drawable::Mesh(up.upload_mesh(&round))).with_color(theme::lin(rim)).unlit().unpickable().ignore_clip().on_top().layer(28));
+        }
+        out.push(Instance::new(Drawable::Lines(up.upload_lines(&lines_data))).per_primitive_color().unpickable().ignore_clip().layer(30));
         if !strokes.segments.is_empty() {
             out.push(Instance::new(Drawable::Lines(up.upload_lines(&strokes))).per_primitive_color().unpickable().ignore_clip().layer(30));
         }
         if !mesh.indices.is_empty() {
             // Through everything as its leader, not depth-tested half a pixel over the face: there it lost most of
             // its fill and read pale and hollow (live's glyphs solid black).
-            out.push(Instance::new(Drawable::Mesh(up.upload_mesh(&mesh))).with_color([0.0, 0.0, 0.0, 1.0]).unlit().unpickable().ignore_clip().on_top().layer(30));
+            out.push(Instance::new(Drawable::Mesh(up.upload_mesh(&mesh))).with_color(theme::lin(look.text)).unlit().unpickable().ignore_clip().on_top().layer(30));
         }
         out
     }
