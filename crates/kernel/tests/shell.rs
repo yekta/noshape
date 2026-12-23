@@ -2530,3 +2530,13 @@ fn a_cup_with_a_bent_hose_shells_where_live_does_not() {
         assert!((v - wall).abs() < 1e-2 * wall, "{name}: {v} for {wall}");
     }
 }
+
+/// The folding hose's faces are whole, as live's: a closed face stays one, and a fillet's offset goes on past its fold in
+/// the same face. (Live's 35 at 2.5 mm have the five of the hollow it takes out.)
+#[test]
+fn a_cup_with_a_bent_hose_has_lives_faces() {
+    for (name, removed, t, live) in [("fold-hose-fillet", 17, 1.4, 41), ("fold-hose", 16, 1.4, 33), ("fold-hose-fillet", 17, 2.5, 30)] {
+        let (_, n) = fold_case(name, removed, t).unwrap();
+        assert_eq!(n, live, "{name} at {t} mm");
+    }
+}
