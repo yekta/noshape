@@ -334,7 +334,7 @@ fn a_surface_loft_to_a_point_between_guides_is_live_s_coons_face() {
 /// c2-surf-workshop-singularities' Loft 3 (live core singularities-loft3-1129): from a spline in y = 0, where the Base
 /// part's face runs on along y, to (0, -56.63, 0) mm along two guides, Normal to guide on the one in x = 0. Default: live
 /// 3377.830 mm²; Match tangent to that face: live 3459.512 (ours 3455.35, its start derivative live's to 0.6%); Match
-/// curvature: live 3480.951 (ours 3471.03, its start bend the face's).
+/// curvature: live 3480.951, a quintic face (ours 3477.8, within 0.07 mm of points on live's).
 #[test]
 fn a_surface_loft_to_a_point_matches_tangent_to_the_face_it_leaves() {
     let bezier = |poles: &[[f64; 3]]| {
@@ -349,12 +349,18 @@ fn a_surface_loft_to_a_point_matches_tangent_to_the_face_it_leaves() {
     let guides = [make_wire(&[in_x0]).unwrap(), make_wire(&[in_z0]).unwrap()];
     let face = extrude(&profile, DVec3::new(0.0, 0.056, 0.0)).unwrap().shape;
     let profile = make_wire(&[profile]).unwrap();
-    for (faces, curvature, live, tol) in [(vec![], false, 3377.830, 2e-5), (vec![face.clone()], false, 3459.512, 1.5e-3), (vec![face], true, 3480.951, 3.5e-3)] {
+    for (faces, curvature, live, tol) in [(vec![], false, 3377.830, 2e-5), (vec![face.clone()], false, 3459.512, 1.5e-3), (vec![face], true, 3480.951, 1e-3)] {
         let r = loft_to_point(&profile, apex, &guides, None, &faces, &[true, false], curvature).unwrap();
         let f = r.faces();
         assert!(f.len() == 1 && f[0].is_valid());
         let area = f[0].area().unwrap() * 1e6;
         assert!(close(area, live, tol), "{} adjacent faces, curvature {curvature}: {area} mm², live {live}", faces.len());
+        if curvature {
+            for p in [[10.7557, -14.5822, 34.3865], [27.7536, -9.6249, 27.9285], [23.5727, -33.2148, 24.5621], [36.7039, -25.8904, 15.9642], [31.8788, -45.5464, 6.7890]] {
+                let gap = f[0].project_point(DVec3::from(p) * 1e-3).unwrap().distance * 1e3;
+                assert!(gap < 0.07, "{gap:.3} mm off live's face at {p:?}");
+            }
+        }
     }
 }
 

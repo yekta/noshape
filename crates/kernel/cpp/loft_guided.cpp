@@ -20,6 +20,7 @@
 #include <Geom_Conic.hxx>
 #include <Geom_Line.hxx>
 #include <BSplCLib.hxx>
+#include <BSplSLib.hxx>
 #include <math_Gauss.hxx>
 #include <math_Matrix.hxx>
 #include <GeomAdaptor_Curve.hxx>
@@ -2211,6 +2212,82 @@ std::unique_ptr<OcShape> loft_guided_open(const OcShapeList& profiles, const OcS
   return wrap(sew.SewedShape());
 }
 
+namespace {
+// The B-spline surface through at(u, v) on [0, 1]^2, smooth between the breaks `ub` and `vb`: exact where `at` is a
+// polynomial of these degrees there, else its spans halved until within `tol`. Null where that fails or a crease stays.
+// (Not a cubic fit through a grid: a surface held to this one in curvature follows a fit's ripple.)
+occ::handle<Geom_BSplineSurface> smooth_surface(const std::function<gp_XYZ(double, double)>& at, const std::vector<double>& ub, const std::vector<double>& vb,
+                                                int du, int dv, double tol)
+{
+  auto flat = [](const std::vector<double>& breaks, int d, int halves) {
+    std::vector<double> k(d + 1, 0.0);
+    double              from = 0;
+    for (size_t i = 0; i <= breaks.size(); ++i)
+    {
+      const double to = i < breaks.size() ? breaks[i] : 1.0;
+      for (int h = 1; h < halves; ++h)
+        k.push_back(from + (to - from) * h / halves);
+      k.insert(k.end(), i < breaks.size() ? d : d + 1, to);
+      from = to;
+    }
+    return k;
+  };
+  for (int halves = 1; halves <= 16; halves *= 2)
+  {
+    std::vector<double>              ku = flat(ub, du, halves), kv = flat(vb, dv, halves);
+    const NCollection_Array1<double> fu(ku[0], 1, (int)ku.size()), fv(kv[0], 1, (int)kv.size());
+    const int                        nu = (int)ku.size() - du - 1, nv = (int)kv.size() - dv - 1;
+    NCollection_Array1<double>       tu(1, nu), tv(1, nv);
+    BSplCLib::BuildSchoenbergPoints(du, fu, tu);
+    BSplCLib::BuildSchoenbergPoints(dv, fv, tv);
+    NCollection_Array2<gp_Pnt> poles(1, nu, 1, nv);
+    for (int i = 1; i <= nu; ++i)
+      for (int j = 1; j <= nv; ++j)
+        poles(i, j) = gp_Pnt(at(tu(i), tv(j)));
+    int problem = 0;
+    BSplSLib::Interpolate(du, dv, fu, fv, tu, tv, poles, problem);
+    if (problem != 0)
+      return nullptr;
+    auto knots = [](const std::vector<double>& flat_knots) {
+      std::vector<double> k;
+      std::vector<int>    m;
+      for (double x : flat_knots)
+        if (k.empty() || x > k.back())
+          k.push_back(x), m.push_back(1);
+        else
+          ++m.back();
+      return std::make_pair(k, m);
+    };
+    auto [uk, um] = knots(ku);
+    auto [vk, vm] = knots(kv);
+    occ::handle<Geom_BSplineSurface> s =
+      new Geom_BSplineSurface(poles, NCollection_Array1<double>(uk[0], 1, (int)uk.size()), NCollection_Array1<double>(vk[0], 1, (int)vk.size()),
+                              NCollection_Array1<int>(um[0], 1, (int)um.size()), NCollection_Array1<int>(vm[0], 1, (int)vm.size()), du, dv);
+    bool ok = true;
+    for (size_t i = 0; i + 1 < uk.size() && ok; ++i)
+      for (size_t j = 0; j + 1 < vk.size() && ok; ++j)
+        for (const double a : {0.1, 0.45, 0.8})
+          for (const double b : {0.1, 0.45, 0.8})
+          {
+            const double u = uk[i] + a * (uk[i + 1] - uk[i]), v = vk[j] + b * (vk[j + 1] - vk[j]);
+            ok = ok && s->Value(u, v).Distance(gp_Pnt(at(u, v))) <= tol;
+          }
+    if (!ok)
+      continue;
+    for (int i = s->NbUKnots() - 1; i > 1; --i)
+      for (int m = s->UMultiplicity(i) - 1; m >= 0 && s->RemoveUKnot(i, m, tol); --m)
+      {
+      }
+    for (int i = s->NbVKnots() - 1; i > 1; --i)
+      for (int m = s->VMultiplicity(i) - 1; m >= 0 && s->RemoveVKnot(i, m, tol); --m)
+      {
+      }
+    return s->IsCNu(1) && s->IsCNv(1) ? s : nullptr;
+  }
+  return nullptr;
+}
+} // namespace
+
 // A surface loft from an open profile to a point between two guides from the profile's ends to it (live core
 // q-singularity-loft-1119, c2-surf-workshop-singularities' Problem loft). Live's face is the Coons sum of the profile,
 // the point and the guides, each curve by its own parameter: across the guides the smoothstep W(u) = 3u^2 - 2u^3,
@@ -2218,8 +2295,7 @@ std::unique_ptr<OcShape> loft_guided_open(const OcShapeList& profiles, const OcS
 // start derivative onto the normal at the guides' own (blended by W); a guide with a condition then takes that term's
 // turn off its side: psi(v) h(u) P'(end), h the cubic Hermite of that side, psi = phi with C1 caps to rest over
 // v in [0, 1/32] and [7/8, 1]. (Live's three variants within 0.2 mm; live adds a small slope along the normal of a rule
-// not known.) Match curvature adds chi(v) K(u), chi = v^2 (1 - v)^3 / 2, K bending the start as the adjacent face.
-// (Live's face is quintic, 0.29% more area.)
+// not known.) Match curvature is quintic (below).
 std::unique_ptr<OcShape> loft_to_point(const OcShape& profile, P3 apex, const OcShapeList& guides, P3 start_normal, bool curvature,
                                        const OcShapeList& start_faces, rust::Slice<const bool> guide_conditions)
 {
@@ -2239,6 +2315,13 @@ std::unique_ptr<OcShape> loft_to_point(const OcShape& profile, P3 apex, const Oc
       gp_Vec v;
       c->D1(t_of(t), p, v);
       return v * (rev ? a - b : b - a);
+    }
+    gp_Vec d2(double t) const
+    {
+      gp_Pnt p;
+      gp_Vec v, w;
+      c->D2(t_of(t), p, v, w);
+      return w * ((b - a) * (b - a));
     }
   };
   const Par    P(as_wire(profile.shape, "loft profile"));
@@ -2341,7 +2424,82 @@ std::unique_ptr<OcShape> loft_to_point(const OcShape& profile, P3 apex, const Oc
   };
   const int NU = 48, NV = 64;
   std::vector<std::vector<gp_Pnt>> grid(NU + 1, std::vector<gp_Pnt>(NV + 1));
-  std::vector<gp_XYZ>              K(NU + 1, gp_XYZ(0, 0, 0));
+  // Match curvature, live's quintic face (read off c2-surf-workshop-singularities' Loft 3, singularities-loft3-1129: 0.06 mm
+  // and 0.09 % of its area): across the guides the quintic smoothstep; toward the point the start derivative by
+  // v - 4 v^3 + 4.5 v^4 - 1.5 v^5 and the bend by v^2 (1 - v)^3 / 2, each the guides' own blended by W with its part along
+  // the face's normal the face's; a guide with a condition keeps the plain sum's cross derivative but for v (1 - 4 v)^2 of
+  // the first quarter, where the start's tangent holds.
+  if (curvature && match)
+  {
+    const gp_Vec b0 = G[0].d2(0), b1 = G[1].d2(0);
+    auto         W5 = [](double u) { return u * u * u * (10 - 15 * u + 6 * u * u); };
+    struct Column
+    {
+      double u = -1, w5 = 0;
+      gp_XYZ d, T, K, side;
+    };
+    auto column = [&](double u) {
+      Column       c;
+      const double w = W(u), u3 = u * u * u;
+      c.u  = u;
+      c.w5 = W5(u);
+      const gp_Pnt p        = P.at(u);
+      const gp_Vec guides_d = g0 * (1 - w) + g1 * w, guides_b = b0 * (1 - w) + b1 * w, nf = face_normal(p);
+      const gp_Vec start    = guides_d - nf * guides_d.Dot(nf);
+      gp_Vec       nb;
+      const double bend = face_bend(p, start, nb);
+      c.d = p.XYZ() - P0.XYZ() * (1 - c.w5) - P1.XYZ() * c.w5;
+      c.T = start.XYZ() - (g0 * (1 - c.w5) + g1 * c.w5).XYZ() + c.d;
+      c.K = (guides_b + nb * (bend - guides_b.Dot(nb)) - b0 * (1 - c.w5) - b1 * c.w5).XYZ();
+      if (cond[0])
+        c.side += dp0.XYZ() * (u - u3 * (6 - 8 * u + 3 * u * u));
+      if (cond[1])
+        c.side -= dp1.XYZ() * (u3 * (4 - 7 * u + 3 * u * u));
+      return c;
+    };
+    const gp_XYZ K0 = column(0).K, K1 = column(1).K;
+    Column       c;
+    auto         at = [&](double u, double v) {
+      if (c.u != u)
+        c = column(u);
+      const double slope = v * (1 + v * v * (-4 + v * (4.5 - 1.5 * v))), cap = v < 0.25 ? v * (1 - 4 * v) * (1 - 4 * v) : 0;
+      const gp_XYZ k     = c.K - K0 * (1 - c.w5) - K1 * c.w5;  // (off the guides, which stay)
+      return G[0].at(v).XYZ() * (1 - c.w5) + G[1].at(v).XYZ() * c.w5 + c.d * (1 - v) + c.T * slope +
+             k * (0.5 * v * v * (1 - v) * (1 - v) * (1 - v)) + c.side * (cap - slope);
+    };
+    auto breaks = [](const Par& g, std::vector<double>& out) {
+      NCollection_Array1<double> t(1, g.c->NbIntervals(GeomAbs_CN) + 1);
+      g.c->Intervals(t, GeomAbs_CN);
+      for (int i = 2; i < t.Length(); ++i)
+        out.push_back(g.rev ? (g.b - t(i)) / (g.b - g.a) : (t(i) - g.a) / (g.b - g.a));
+    };
+    auto degree = [](const Par& g) {
+      const GeomAbs_CurveType t = g.c->GetType();
+      return t == GeomAbs_BSplineCurve || t == GeomAbs_BezierCurve ? std::min(9, std::max(5, g.c->Degree())) : 5;
+    };
+    auto sorted = [](std::vector<double> x) {
+      std::sort(x.begin(), x.end());
+      x.erase(std::unique(x.begin(), x.end(), [](double a, double b) { return b - a < 1e-6; }), x.end());
+      return x;
+    };
+    std::vector<double> ub, vb{0.25};
+    breaks(P, ub);
+    breaks(G[0], vb);
+    breaks(G[1], vb);
+    const double size = std::sqrt(box.SquareExtent()) + P0.Distance(C);
+    const occ::handle<Geom_BSplineSurface> surf =
+      smooth_surface(at, sorted(ub), sorted(vb), degree(P), std::max(degree(G[0]), degree(G[1])), 1e-7 * size);
+    if (!surf.IsNull())
+    {
+      BRepBuilderAPI_MakeFace mf(surf, 1e-7);
+      if (mf.IsDone())
+        return wrap(as_analytic(mf.Face(), 1e-6 * (1 + size)));
+    }
+    for (int i = 0; i <= NU; ++i)
+      for (int j = 0; j <= NV; ++j)
+        grid[i][j] = gp_Pnt(at((double)i / NU, (double)j / NV));
+    return wrap(simplest_face(grid, 1e-6 * (1 + std::sqrt(box.SquareExtent()))));
+  }
   for (int i = 0; i <= NU; ++i)
   {
     const double u = (double)i / NU, w = W(u);
@@ -2364,32 +2522,8 @@ std::unique_ptr<OcShape> loft_to_point(const OcShape& profile, P3 apex, const Oc
     if ((normal || match) && cond[1])
       side += dp1.XYZ() * (u * u * (u - 1));
     auto at = [&](double v) { return G[0].at(v).XYZ() * (1 - w) + G[1].at(v).XYZ() * w + d * (1 - v) + T * phi(v) - side * psi(v); };
-    // Match curvature: the second derivative's part along the face normal at the start made the face's own,
-    // through chi(v) = v^2 (1 - v)^3 / 2 (live's quintic face).
-    if (curvature && match)
-    {
-      const double h = 1e-4;
-      // (Measured with phi for psi: psi's cap at the start is a local turn, not the face's bend.)
-      auto         un = [&](double v) { return at(v) + side * (psi(v) - phi(v)); };
-      const gp_XYZ p0 = un(0), p1 = un(h), p2 = un(2 * h);
-      const gp_Vec sv((p1 * 4 - p0 * 3 - p2) / (2 * h)), svv((p0 - p1 * 2 + p2) / (h * h));
-      gp_Vec       nf;
-      const double want = face_bend(gp_Pnt(p0), sv, nf);
-      K[i] = (nf * (want - nf.Dot(svv))).XYZ();
-    }
     for (int j = 0; j <= NV; ++j)
       grid[i][j] = gp_Pnt(at((double)j / NV));
-  }
-  // The guides kept: the term faded off them as the profile's ends are (W).
-  for (int i = 0; i <= NU; ++i)
-  {
-    const double w = W((double)i / NU);
-    const gp_XYZ k = K[i] - K[0] * (1 - w) - K[NU] * w;
-    for (int j = 0; j <= NV; ++j)
-    {
-      const double v = (double)j / NV;
-      grid[i][j].ChangeCoord() += k * (0.5 * v * v * (1 - v) * (1 - v) * (1 - v));
-    }
   }
   return wrap(simplest_face(grid, 1e-6 * (1 + std::sqrt(box.SquareExtent()))));
 }

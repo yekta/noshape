@@ -1004,7 +1004,7 @@ Each fails alone with the same message on x86 too (vibe2, the land queue's test 
 
 ## core 12-11 00:18: Loft to a point with Match curvature; owner core
 
-- [ ] P2 **LOFT-CURVATURE-TO-POINT (core)**: c2-surf-workshop-singularities Loft 3 warns "Match curvature conditions to a
+- [x] (core 12-23: live's face read term by term, 3477.8 of 3480.95 mm2 and within 0.06 mm; was 3471.0 and 0.44; the blends of the start derivative's own slopes, 0.09 %, stay unread) P2 **LOFT-CURVATURE-TO-POINT (core)**: c2-surf-workshop-singularities Loft 3 warns "Match curvature conditions to a
   point are applied as Match tangent" (qa compat 6b5c58ec); live OK with no message (parity live.jsonl). Live honours
   curvature to a point (core/singularities-loft3-1129.json: MATCH_CURVATURE 3480.951 mm2, degree 5x5; MATCH_TANGENT
   3459.512). Real curvature-to-point support, no warning.
