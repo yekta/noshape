@@ -96,6 +96,7 @@
 #include <Geom_TrimmedCurve.hxx>
 #include <Geom_BoundedSurface.hxx>
 #include <Geom2d_Line.hxx>
+#include <Geom2d_Conic.hxx>
 #include <GeomLib.hxx>
 #include <GC_MakeArcOfCircle.hxx>
 #include <BRepPrimAPI_MakeCone.hxx>
@@ -120,6 +121,7 @@
 #include <BRepTools.hxx>
 #include <BRepTools_WireExplorer.hxx>
 #include <BRep_TEdge.hxx>
+#include <BRep_GCurve.hxx>
 #include <BRep_TFace.hxx>
 #include <BRep_TVertex.hxx>
 #include <BRep_Tool.hxx>
@@ -2423,6 +2425,73 @@ TopoDS_Face offset_out(const TopoDS_Face& f, const gp_Pnt& p, const gp_Dir& n, d
   return TopoDS_Face();
 }
 
+// The face with its circles' and ellipses' stretches past their first turn (from 2 pi on) moved back into it, on a copy; null
+// where it has none, or one that can't be moved.
+TopoDS_Face in_first_turn(const TopoDS_Face& f)
+{
+  const auto back = [](const TopoDS_Edge& e) {
+    double                        a, b;
+    const occ::handle<Geom_Curve> c = BRep_Tool::Curve(e, a, b);
+    if (c.IsNull())
+      return 0.0;
+    const GeomAdaptor_Curve k(c);
+    if (k.GetType() != GeomAbs_Circle && k.GetType() != GeomAbs_Ellipse)
+      return 0.0;
+    return 2 * M_PI * std::floor(a / (2 * M_PI) + 1e-9);
+  };
+  bool any = false;
+  for (TopExp_Explorer e(f, TopAbs_EDGE); e.More() && !any; e.Next())
+    any = back(TopoDS::Edge(e.Current())) != 0;
+  if (!any)
+    return TopoDS_Face();
+  const auto moved = [](const occ::handle<Geom2d_Curve>& c, double by) -> occ::handle<Geom2d_Curve> {
+    if (const occ::handle<Geom2d_Line> l = occ::down_cast<Geom2d_Line>(c); !l.IsNull())
+      return new Geom2d_Line(l->Value(by), l->Direction());
+    if (const occ::handle<Geom2d_BSplineCurve> s = occ::down_cast<Geom2d_BSplineCurve>(c); !s.IsNull())
+    {
+      const occ::handle<Geom2d_BSplineCurve> m = occ::down_cast<Geom2d_BSplineCurve>(s->Copy());
+      NCollection_Array1<double>             k(1, m->NbKnots());
+      for (int i = 1; i <= m->NbKnots(); ++i)
+        k(i) = m->Knot(i) - by;
+      m->SetKnots(k);
+      return occ::handle<Geom2d_Curve>(m);
+    }
+    return occ::down_cast<Geom2d_Conic>(c).IsNull() ? occ::handle<Geom2d_Curve>() : c;
+  };
+  const TopoDS_Face r = TopoDS::Face(BRepBuilderAPI_Copy(f).Shape());
+  ShapeIMap         edges;
+  TopExp::MapShapes(r, TopAbs_EDGE, edges);
+  for (int i = 1; i <= edges.Extent(); ++i)
+  {
+    const TopoDS_Edge& e  = TopoDS::Edge(edges(i));
+    const double       by = back(e);
+    if (by == 0)
+      continue;
+    for (const occ::handle<BRep_CurveRepresentation>& x : occ::down_cast<BRep_TEdge>(e.TShape())->ChangeCurves())
+    {
+      const occ::handle<BRep_GCurve> g = occ::down_cast<BRep_GCurve>(x);
+      if (g.IsNull())
+        continue;
+      if (g->IsCurveOnSurface())
+      {
+        const occ::handle<Geom2d_Curve> p = moved(g->PCurve(), by);
+        if (p.IsNull())
+          return TopoDS_Face();
+        g->PCurve(p);
+      }
+      if (g->IsCurveOnClosedSurface())
+      {
+        const occ::handle<Geom2d_Curve> p = moved(g->PCurve2(), by);
+        if (p.IsNull())
+          return TopoDS_Face();
+        g->PCurve2(p);
+      }
+      g->SetRange(g->First() - by, g->Last() - by);
+    }
+  }
+  return r;
+}
+
 TopoDS_Shape slab(const TopoDS_Face& f, double d, const TopoDS_Shape& src, SourceMap& sources)
 {
   gp_Pnt p;
@@ -2544,7 +2613,12 @@ TopoDS_Shape slab(const TopoDS_Face& f, double d, const TopoDS_Shape& src, Sourc
         break;
     }
     if (r.IsNull() || !BRepCheck_Analyzer(r).IsValid())
-      return TopoDS_Shape();
+    {
+      // (The simple offset puts the wall along an ellipse's stretch past its first turn at the stretch a turn before, its
+      // edges 1.6 m wide: a sleeve cut at a slant, its seam at the cut's end.)
+      const TopoDS_Face g = in_first_turn(f);
+      return g.IsNull() ? TopoDS_Shape() : slab(g, d, src, sources);
+    }
   }
   // Independent copy: booleans mishandle a tool sharing a face with the object.
   BRepBuilderAPI_Copy cp(r);

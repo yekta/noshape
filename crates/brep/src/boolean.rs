@@ -623,6 +623,15 @@ impl GFace {
                         if ds < 0.0 && (at0 || at1) {
                             q0.x = r * (th0 + TAU);
                         }
+                        // (Its first vertex a little off its curve, on the wrong side of the seam it starts at (2.5 um,
+                        // a one-wall sleeve's slab, its circle's vertex moved to the ellipse): at the seam's other side.)
+                        if onto(q0.x + ds).is_none() {
+                            let (lo, hi) = (r * th0, r * (th0 + TAU));
+                            let (from, other) = if ds < 0.0 { (lo, hi) } else { (hi, lo) };
+                            if (q0.x - from).abs() <= slack {
+                                q0.x = other;
+                            }
+                        }
                         if onto(q0.x + ds).is_none() {
                             return Err(Decline("an ellipse across a cylinder's seam"));
                         }
@@ -2255,7 +2264,10 @@ impl Ctx<'_> {
             } else {
                 inside_with(mid, &bound, spans)
             };
-            before = away.then_some(inside);
+            // (Not a stretch within the tolerance of a vertex it ends at, where the boundary's curves needn't meet: a sleeve
+            // slab's corner 16 um below its edge's curve, all past it told inside.)
+            let at_corner = [a.1, b.1].iter().any(|x| matches!(x, End::Vertex(w) if apart(a.0, b.0) <= self.pool.t[*w as usize]));
+            before = (away && !at_corner).then_some(inside);
             if !inside {
                 continue;
             }
