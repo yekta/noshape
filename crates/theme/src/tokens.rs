@@ -123,7 +123,7 @@ tokens! {
         ink_hover: Color,
         /// A checkbox's outline while it is off.
         line: Color,
-        line_on: Color,
+        ring: Color,
     }
 }
 choices! {
