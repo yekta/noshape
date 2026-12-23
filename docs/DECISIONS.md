@@ -655,3 +655,6 @@ feature_times.py still apply (Booleans and blends call these sums to accept a re
 - **One COINCIDENT, not two** (lead, 12-23 16:04): Onshape adds a second identical Coincident each time an end is dropped on the edge it already lies on. We keep
   one: the copy holds nothing, and deleting one of two tiles that look the same changes nothing on screen. The replayer counts identical
   constraints on the same entities once, on both sides; a missing or different constraint still counts.
+- **Feature icons follow the user's mockup** (user, 12-23 17:3x: "I actually liked the fillet, chamfer and draft icons I set, you should base the
+  style of the 3d icons around them"): the rule is in docs/DESIGN.md "Icons". Where an older icon rule there (tones 1.5 units apart, 3:1 for the
+  secondary tone, bodies in thin parts) disagrees with those three icons, the icons win. Fillet, chamfer and draft are redrawn as in the mockup.

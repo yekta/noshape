@@ -45,7 +45,7 @@ included. In development builds, saving a theme file updates the running app. Pa
 drawing's sheet) use a scoped light theme. Users can add theme files of their own in the config folder.
 
 **Contrast**, checked by a test for every shipped theme: text at least 4.5:1 on its surface, icons and control outlines that
-carry meaning 3:1. Disabled items are exempt. State is never shown by colour alone.
+carry meaning 3:1. Disabled items and an icon's pale secondary tone are exempt: the primary shape alone must say what the icon is. State is never shown by colour alone.
 
 **3D highlights stay warm** (amber): under-defined sketch lines are blue, so a blue selection would be lost among them.
 
@@ -62,6 +62,10 @@ A click target never gets smaller than it is today. Text fits in all of the app'
 
 ## Icons
 
+- **The model is the fillet, chamfer and draft icon of the user's mockup** (user, 12-23): the block is one big, pale, solid
+  shape that fills the icon, with soft corners; the changed part is one bold dark shape laid over it, with an even thin gap in the
+  background's colour around it. Every feature icon (Part Studio, sheet metal, assembly) is built that way: big pale body, one bold
+  dark piece, no thin outlines, no small bits. The tones are the mockup's too (secondary about #D1D1D1 in light, #5E5E61 in dark).
 - Our own drawings on a 24-unit grid, shown at 16 to 24 points. Solid, simple silhouettes, one corner radius and one weight
   across the set, readable at 16.
 - Two tones with one meaning: **primary** is what the tool makes or changes, **secondary** is what was there before.
@@ -74,7 +78,8 @@ A click target never gets smaller than it is today. Text fits in all of the app'
   with one round corner. Patterns have a secondary seed and primary copies, in a row with an arrow or in a ring. Deleting is
   an x beside the thing. Two tools that are neighbours must differ in silhouette at 16 points, not in a detail.
 - **Sketch tools** are wires: what is drawn is a primary line, the points one clicks dots on it, what it refers to secondary.
-- Its tones are fills, never shading. The secondary tone has 3:1 on its surface too; as a one-colour mask it is 45 % strong.
+- Its tones are fills, never shading. The secondary tone is pale and needs no 3:1; as a one-colour mask it keeps the
+  same distance from the primary as on a panel.
 - New art goes to `icons/flat/<name>.svg` (`fill="var(--primary)"`) and shows only in the new look; what isn't drawn yet shows
   Classic's. Check it with `tools/icongen/sheet.py out.png [name …]`, at 1x too; `tools/icongen/toolbars.py folder` draws the real
   toolbars at 1x and 2x and names the neighbours that look most alike.
