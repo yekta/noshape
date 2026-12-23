@@ -904,6 +904,64 @@ fn an_edges_curve_analysis_from_its_menu_keeps_its_length(cx: &mut TestAppContex
     assert!(edge.first().is_some_and(|l| l.starts_with("Length")) && open == (true, 1, edge.len()), "the edge's readout {edge:?}; with Curve/surface open (open, selected, readout rows): {open:?}");
 }
 
+/// Live mp413-override-mass s23-s24: "1 lb" typed in Mass' Override box lists the unit lb, Enter applies the mass and
+/// the list goes. A half-typed unit is completed by Enter; Esc closes the list alone.
+#[gpui::test]
+fn the_mass_override_box_lists_its_units(cx: &mut TestAppContext) {
+    let b = Bench::open(cx, "mass-units", 1.0);
+    let part = b.reference(cx, E::Part("Part 1")).unwrap();
+    let Reference::Body(body) = part.clone() else { panic!("Part 1") };
+    cx.update(|cx| b.view.update(cx, |v, cx| {
+        let tab = v.tab;
+        v.doc.update(cx, |doc, cx| doc.edit_studio(tab, "Material", cx, |ps| ps.part_properties.entry(body).or_default().density = Some(8000.0)));
+    }));
+    wait_until(cx, b.window, |cx| !b.view.read(cx).ui_busy());
+    cx.update(|cx| b.view.update(cx, |v, cx| {
+        v.selection = vec![part];
+        v.open_mass(cx);
+    }));
+    let bounds = |cx: &mut TestAppContext, sel: &'static str| gpui_kit::VisualTestContext::from_window(b.window, cx).debug_bounds(sel);
+    let click = |cx: &mut TestAppContext, sel: &'static str| {
+        let t = std::time::Instant::now();
+        while bounds(cx, sel).is_none() && waiting(t) {
+            cx.executor().advance_clock(std::time::Duration::from_millis(20));
+            draw(cx, b.window);
+        }
+        let at = bounds(cx, sel).unwrap().center();
+        gpui_kit::VisualTestContext::from_window(b.window, cx).simulate_click(at, Modifiers::default());
+        draw(cx, b.window);
+    };
+    let list = |cx: &mut TestAppContext| cx.update(|cx| b.view.read(cx).ui.cell_completion.as_ref().map(|c| c.ui_state(None)["rows"].clone()));
+    let press = |cx: &mut TestAppContext, key: &str| {
+        gpui_kit::VisualTestContext::from_window(b.window, cx).simulate_keystrokes(key);
+        draw(cx, b.window);
+    };
+    let typed = |cx: &mut TestAppContext, text: &str| {
+        press(cx, "secondary-a");
+        gpui_kit::VisualTestContext::from_window(b.window, cx).simulate_input(text);
+        draw(cx, b.window);
+    };
+    let kg = |cx: &mut TestAppContext| cx.update(|cx| b.view.read(cx).ui.mass_override_edit.clone().and_then(|(_, kg)| kg)).unwrap_or_default();
+    click(cx, "mass-override");
+    if cx.update(|cx| b.view.read(cx).ui.mass_override_input.is_none()) {
+        click(cx, "mass-override-value");
+    }
+    typed(cx, "1 lb");
+    assert_eq!(list(cx), Some(serde_json::json!(["lb"])));
+    press(cx, "enter");
+    assert_eq!(list(cx), None);
+    assert!((kg(cx) - 0.453_592_37).abs() < 1e-9, "{}", kg(cx));
+    typed(cx, "2 k");
+    assert_eq!(list(cx), Some(serde_json::json!(["kg"])));
+    press(cx, "escape");
+    assert!(list(cx).is_none() && cx.update(|cx| b.view.read(cx).ui.mass_override_input.is_some()), "Esc closes the list alone");
+    typed(cx, "2 k");
+    press(cx, "enter");
+    assert!((kg(cx) - 0.453_592_37).abs() < 1e-9, "the unit completed, not applied yet: {}", kg(cx));
+    press(cx, "enter");
+    assert!((kg(cx) - 2.0).abs() < 1e-9, "{}", kg(cx));
+}
+
 /// live2 mass-override-1119: on one part with a material the Center of mass and inertia Override boxes enable (a part
 /// without one keeps them greyed); ticked, the values they had become editable. A centre's X typed moves the inertia
 /// to the new centre (parallel axis); Lxy typed leaves Lyx as it was; ✓ stores both on the part, no feature added.

@@ -2322,6 +2322,17 @@ impl PartStudioView {
                     let ref_active = self.ui.mass_ref_active;
                     // Center of mass / inertia Override (live2 mass-override-1119): ticking keeps the values shown,
                     // which become editable.
+                    let mass_units = self.ui.cell_completion.as_ref().filter(|c| c.key == MASS_OVERRIDE_KEY).zip(self.ui.mass_override_input.as_ref()).map(|(c, (st, _))| {
+                        let (view, st, units) = (cx.entity(), st.clone(), self.doc.read(cx).session.doc.settings.units);
+                        c.render(&self.display.variables, &units, move |i, window, cx| {
+                            view.update(cx, |this, cx| {
+                                if let Some(c) = this.ui.cell_completion.take() {
+                                    c.accept(Some(i), &st, window, cx);
+                                }
+                                cx.notify();
+                            })
+                        })
+                    });
                     let more = m.more_overrides.clone();
                     let override_check = |id: &'static str, inertia: bool, label: String, cx: &mut Context<Self>| match more.clone() {
                         Some(o) => {
@@ -2403,7 +2414,7 @@ impl PartStudioView {
                                 let shown = m.mass.clone().unwrap_or_default();
                                 // Ticked, the box takes what is typed next, the checkbox keeping the keyboard till then
                                 // (live mp413-override-mass s20-s23).
-                                let check = crate::ui::os_checkbox("mass-override", "Override", on).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
+                                let check = crate::ui::os_checkbox("mass-override", "Override", on).debug_selector(|| "mass-override".into()).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                                     this.ui.mass_override_input = None;
                                     this.ui.mass_override_edit = Some((body.clone(), (!on).then_some(kg)));
                                     if !on {
@@ -2416,11 +2427,19 @@ impl PartStudioView {
                             }
                             _ => disabled_check("mass-override").into_any_element(),
                         }).child(match (&self.ui.mass_override_input, &m.override_part) {
-                            (Some((input, _)), Some((_, true, _))) => div().flex_1().mr(px(5.)).h(px(24.)).border_b_1().border_color(pal.accent).child(gpui_kit::component::input::Input::new(input).xsmall().appearance(false).text_size(px(13.33)).text_align(TextAlign::Right)).into_any_element(),
+                            (Some((input, _)), Some((_, true, _))) => div().relative().flex_1().mr(px(5.)).h(px(24.)).border_b_1().border_color(pal.accent)
+                                // The list open: Esc closes only the list.
+                                .capture_action(cx.listener(|this, _: &gpui_kit::component::input::Escape, _, cx| {
+                                    if this.ui.cell_completion.take_if(|c| c.key == MASS_OVERRIDE_KEY).is_some() {
+                                        cx.stop_propagation();
+                                        cx.notify();
+                                    }
+                                }))
+                                .children(mass_units).child(gpui_kit::component::input::Input::new(input).xsmall().appearance(false).text_size(px(13.33)).text_align(TextAlign::Right)).into_any_element(),
                             (_, Some((body, true, kg))) => {
                                 let (body, text) = (body.clone(), m.mass.clone().unwrap_or_default());
                                 let kg = *kg;
-                                div().id("mass-override-value").flex_1().mr(px(5.)).h(px(24.)).flex().items_center().justify_end().border_b_1().border_color(pal.border).text_size(px(13.33)).text_color(pal.text).cursor_text().child(text.clone()).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.edit_mass_override(body.clone(), kg, text.clone(), window, cx))).into_any_element()
+                                div().id("mass-override-value").debug_selector(|| "mass-override-value".into()).flex_1().mr(px(5.)).h(px(24.)).flex().items_center().justify_end().border_b_1().border_color(pal.border).text_size(px(13.33)).text_color(pal.text).cursor_text().child(text.clone()).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.edit_mass_override(body.clone(), kg, text.clone(), window, cx))).into_any_element()
                             }
                             _ => precise_value("mass", m.mass.clone().unwrap_or_default(), cx).mr(px(5.)).into_any_element(),
                         }))
@@ -3070,6 +3089,9 @@ fn measure_fmt_in(q: Quantity, units: &noshape_units::UnitPrefs) -> String {
 /// properties without material + the material-not-defined notice").
 const NO_MATERIAL: &str = "One or more parts do not have a material defined.";
 
+/// The Mass Override box's unit list (`UiState::cell_completion`).
+pub(super) const MASS_OVERRIDE_KEY: &str = "mass-override";
+
 impl PartStudioView {
     /// Open or close the Mass properties panel. A part without a material
     /// has a red chip and blank mass, centre of mass and inertia; Onshape's
@@ -3086,11 +3108,19 @@ impl PartStudioView {
             let enter = matches!(ev, InputEvent::PressEnter { .. });
             if matches!(ev, InputEvent::Change) {
                 this.ui.mass_override_ticked = false;
+                this.ui.cell_completion = crate::var_complete::VarCompletion::compute_mass(MASS_OVERRIDE_KEY, st.read(cx));
+                cx.notify();
             }
             if !enter && !matches!(ev, InputEvent::Blur) {
                 return;
             }
             let typed = st.read(cx).value().to_string();
+            let list = this.ui.cell_completion.take_if(|c| c.key == MASS_OVERRIDE_KEY);
+            if let Some(c) = list.filter(|c| enter && c.enter_inserts(&typed)) {
+                c.accept(None, st, window, cx);
+                this.ui.cell_completion = None;
+                return cx.notify();
+            }
             // A bare number is in the document's mass unit ("2" → "2 lb"
             // live); another unit converts.
             let (msym, mfac) = crate::properties_dialog::mass_unit(&this.doc.read(cx).session.doc.settings.units);

@@ -166,7 +166,7 @@ impl PartStudioView {
                     // The Material panel's Variable field (live2 ev1213-material-variable-tab-type-length-variable: "#width 30 mm").
                     return Some(c.ui_state(Some((&self.scope_variables(None, cx), &units))));
                 }
-                Some(c.ui_state((c.key == super::behaviors::DYN_SUPPRESSION_KEY || c.key.starts_with("cp-")).then_some((&self.display.variables, &units))))
+                Some(c.ui_state((c.key == super::behaviors::DYN_SUPPRESSION_KEY || c.key == super::menus::MASS_OVERRIDE_KEY || c.key.starts_with("cp-")).then_some((&self.display.variables, &units))))
             })
             .or_else(|| self.ui_select_other_state(cx))
             .or_else(|| self.ui_mini_toolbar_state())

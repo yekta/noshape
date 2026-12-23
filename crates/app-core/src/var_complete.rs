@@ -195,6 +195,14 @@ impl VarCompletion {
         Self::compute_with(key, state, variables, ALL_UNITS)
     }
 
+    /// A mass box's units (live mp413-override-mass s23: "1 lb" lists lb); it takes a number and a unit, no expression.
+    pub fn compute_mass(key: &str, state: &InputState) -> Option<Self> {
+        let mut c = Self::compute_with(key, state, &BTreeMap::new(), &["g", "kg", "lb", "oz"])?;
+        c.entries.retain(|e| matches!(e, Entry::Unit(_)));
+        c.new_variable = None;
+        (!c.entries.is_empty()).then_some(c)
+    }
+
     fn compute_with(key: &str, state: &InputState, variables: &BTreeMap<String, noshape_units::Quantity>, units: &'static [&'static str]) -> Option<Self> {
         let text = state.value().to_string();
         let cursor = state.cursor();
