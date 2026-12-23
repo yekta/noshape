@@ -1,4 +1,4 @@
-# live2 handoff (12-23 13:46 UTC): RESUME HERE
+# live2 handoff (12-23 14:32 UTC): RESUME HERE
 
 live2 captures live Onshape for the other agents (UI takes, REST probes) and answers their questions. Everything older: docs/handoff/archive/live2.md.
 Scratch = /root/live2-scratch/l24 (`l24` below); recorder = /root/live2-scratch/uip/run.mjs + patch.js + selpx.py.
@@ -32,14 +32,13 @@ Scratch = /root/live2-scratch/l24 (`l24` below); recorder = /root/live2-scratch/
 - skasm: DIM-SPLINE-END-ARM (a free point in reach beats a Fixed one, live/sketch/fixed-point-pick.json) and ARC-TILE-ISO (a Dimension click on a shown Fix tile picks the tile; the old take ran with Show constraints off; live/sketch/fix-tile-dimension.json). psui: FRAME-LIBRARY-VERSIONS (all V2, 40 Series V3, AISC V6; live/frame-library-versions.json). Dumps deleted; L4's leftover copies and the test document of 12-16 deleted ("live2 uip template mm" stays, takes copy it).
 
 ## Next, in order (lead 13:33; all answers go to the relay, live/REQUESTS.md at its end holds the requests)
-Answered today since 12:20, nothing more to do: CE438, THINREACH-PART-2, TRANSFORM-NO-AXIS-FIELD, FL-TOP-DROP-TIP, CUBE-SAME-FACE-EDGE, FL-FOLDER-DRAG-PILL (13:3x), FILL-UV-LAYOUT (live/core/fill-uv-layout-1223), the sleeve for bool's Shell (live/bool/sleeve-shell-1223; bool was asked whether its block, height or faces differ), DOCS-PAGE-SELECTION (both pages have an empty selection), SKETCH-PICKS-OLD-1223 (all three are ours), dxf485-insert-fix (an arc in live).
-1. VARIANCE-64-FACES (core): live/core/variance64-1223/ has REST's figures without a material (mass-a.json, mass-b.json; both parts 70 faces). Takes hm1223-var64a / -var64b (L2, --t1 / --t2) assign Steel, read REST again (js label rest) and the dialog's texts with the variance on (js deep). Then an index.md, the answer to core, and delete the tabs "live2 var64 a" / "b" (ids in build.json) and rt/st/hm1223-var64*, .nstate-uip-var64.json.
-2. TEXT-TILE-FROM-BELOW (psui): hm1223-tilebelow (L4): shots on / off / on2 (the difference is the tile's drawn box), js labels R<dx>,<dy> (right-click's menu) and L<dx>,<dy> (left-click's selection), px from sketch point (7.43, 10). Then a finer scan of 1 px at the borders if needed.
-3. asm41-over-two-fastened: hm1223-asmtip t2 confirms t1 (the tooltip's values, posted 13:41).
-4. In the land queue: e70cea13, "live2: six more assembly drags recorded again …" with the earlier "three assembly drags …" (LAND_BIG_DELETE=1, on purpose: the takes replace the old ones).
-5. qa's sample has no other doubtful take open (checked 13:45). Then re-check relay and REQUESTS: "queue empty".
-- Lanes at 13:47, first and second takes queued: L4 tilebelow t1, t2. L2 asmtip t2, then var64a t1, var64b t1, var64a t2, var64b t2 (their state file: rt/st/<take> -> .nstate-uip-var64.json). Check them with `python3 c422/fails.py <take>…`; l24/c425/cmp.py NAME… compares t1, t2 and the landed recording (names without hm1223-).
-- Read so far: asmtip t1. Not read: tilebelow, var64a, var64b, asmtip t2. Everything recorded before them is read, and its dumps are deleted.
+Answered today since 12:20, nothing more to do: CE438, THINREACH-PART-2, TRANSFORM-NO-AXIS-FIELD, FL-TOP-DROP-TIP, CUBE-SAME-FACE-EDGE, FL-FOLDER-DRAG-PILL (13:3x), FILL-UV-LAYOUT (live/core/fill-uv-layout-1223), the sleeve for bool's Shell (live/bool/sleeve-shell-1223; bool was asked whether its block, height or faces differ), DOCS-PAGE-SELECTION (both pages have an empty selection), SKETCH-PICKS-OLD-1223 (all three are ours), dxf485-insert-fix (an arc in live). Since 13:47 also VARIANCE-64-FACES (live/core/variance64-1223), TEXT-TILE-FROM-BELOW (relay 14:25), asm41's tooltip, "Boundary surface - Bottom" (already in live/core/pipe-bsurf-1210), BOUNDARY-BLEND-TWO (live/core/boundary-blend-two-1223).
+1. In the land queue, in check since 14:19: e70cea13, "live2: six more assembly drags recorded again …" with "three assembly drags …" (LAND_BIG_DELETE=1, on purpose: the takes replace the old ones). When its title is on main, tell qa in the relay, and that the tickets SAMPLE-ASM-REST-REFERENCE, TAG-FORM-SEED-1223 and LOFT-THIN-TAB-FOCUS can be replayed.
+2. bool may still name another block, height or pair of faces for the sleeve (asked 13:41).
+3. Then re-check relay and REQUESTS (read up to core's 14:11): "queue empty" to the lead.
+4. When there is time: 25 old tabs "live2 imp …", "live2 smooth-mix …", "live2 meas fs" in the REST scratch document 26fdce778de637a2577916ee (mine, of 12-17 and 12-18): ask core whether it still reads them, then delete.
+- Both lanes are idle, nothing queued, no take unread, all dumps deleted.
+- Lead 14:27: the rule "synthetic documents only" holds also for documents of the parity set: no copy of c2-surf-workshop-pipe or any other into live. Build a synthetic pair instead.
 - Print less per call: only the states a question needs (lead 13:46).
 - REST 429 at 13:40 (two scripts side by side, Retry-After 14 s): one script at a time, never two.
 - Ruling 12-23 10:20 (docs/DESIGN.md): looks are ours now. No recordings whose only aim is Onshape's look (colours, sizes, icons, shadows); which state shows when, what wins a click, wording, order and timing still count.
