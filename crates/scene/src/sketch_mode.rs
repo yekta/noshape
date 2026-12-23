@@ -1240,6 +1240,9 @@ pub struct SketchEditor {
     pub woken_quads: Vec<(EntityId, usize)>,
     /// Where the pointer was at the tool change: a quadrant snapped there doesn't wake until the pointer leaves it.
     held_quad_at: Option<DVec2>,
+    /// The same for a model vertex or another sketch's point (live rev591-line-up s77: a line ended on a model vertex,
+    /// Escape, `l`, a line from (0, 35) back to that vertex: no HORIZONTAL with it).
+    held_vertex_at: Option<DVec2>,
     /// A Line start's woken midpoints and quadrants, linked when the line is made.
     start_mid_links: Vec<MidLink>,
     /// The first entity id made since the sketch was opened ([`InferenceContext::opened_below`]); None in a headless
@@ -2303,6 +2306,7 @@ impl SketchEditor {
             trim_dropped: Vec::new(),
             woken_quads: Vec::new(),
             held_quad_at: None,
+            held_vertex_at: None,
             start_mid_links: Vec::new(),
             opened_below: None,
             snapped_point: None,
@@ -2469,6 +2473,7 @@ impl SketchEditor {
         // (Nor the quadrant the last click left under the pointer: live cc192-tangent-ellipse-circle s26, a circle's
         // centre straight above the ellipse's just-placed top quadrant takes no VERTICAL with it.)
         self.held_quad_at = self.cursor;
+        self.held_vertex_at = self.cursor;
         self.snapped_point = self.hover;
         self.edge_acquiring = None;
         self.woken_edge = None;
@@ -3692,6 +3697,7 @@ impl SketchEditor {
     }
 
     pub fn pointer_move(&mut self, data: &mut SketchData, p: DVec2, shift: bool, alt: bool) -> EditOutcome {
+        self.held_vertex_at = self.held_vertex_at.filter(|h| self.screen_len(p - *h) <= INFERENCE_PX);
         // Polygon side count from the pointer's distance to the centre: one side per tenth of the 2nd click's radius
         // out, one less in, rounded (live behaviours "skasm (2026-10-27) sketch polygon side count" at r 109 px, and
         // sk39-polygon-default-after s18 at r 36 px: 44 sides).
@@ -4103,7 +4109,9 @@ impl SketchEditor {
                 self.edge_acquiring = Some((reference.clone(), std::time::Instant::now()));
             }
         }
-        if let ExternalSnap::Vertex { reference, position } = &snap {
+        if let ExternalSnap::Vertex { reference, position } = &snap
+            && self.held_vertex_at.is_none_or(|h| self.screen_len(*position - h) > INFERENCE_PX)
+        {
             self.woken_point = Some((reference.clone(), *position));
         }
         // A model edge's midpoint the pointer passes wakes for any click after (live
@@ -16592,6 +16600,33 @@ mod tests {
                 }
             }
         }
+    }
+
+    /// Live rev591-line-up s67-77: a line ended on a model vertex, Escape twice and `l`, the pointer still there: a line
+    /// started level with that vertex, at the Origin's x, gets VERTICAL alone, no HORIZONTAL with the vertex; the pointer
+    /// passing it again wakes it.
+    #[test]
+    fn a_model_vertex_under_a_tools_start_doesnt_wake() {
+        let vertex = noshape_model::reference::Reference::SketchEntity { sketch: FeatureId(9), entity: 3 };
+        let corner = v(0.0201, 0.0351);
+        let over = |ed: &mut SketchEditor, d: &mut SketchData, p: DVec2| {
+            ed.pointer_move(d, p, false, false);
+            if (corner - p).length() < 7.5 * PX {
+                ed.apply_external_snap(ExternalSnap::Vertex { position: corner, reference: vertex.clone() });
+            }
+        };
+        let (mut ed, mut d) = editor(Tool::Line);
+        over(&mut ed, &mut d, corner);
+        assert!(ed.woken_point.is_some(), "woken by the pointer coming onto it");
+        ed.cancel();
+        ed.cancel();
+        ed.set_tool(Tool::Line);
+        over(&mut ed, &mut d, corner);
+        assert!(ed.woken_point.is_none(), "the pointer still on it");
+        over(&mut ed, &mut d, v(0.0, 0.0351));
+        assert!(ed.woken_point.is_none(), "the pointer gone elsewhere");
+        over(&mut ed, &mut d, corner);
+        assert!(ed.woken_point.is_some(), "come back onto it");
     }
 
     /// Live2 hm1219-unwake2 (Top, 3.6 px/mm): line A (20, -12)-(28, -18), another line, Escape twice, `l`; a rest on A's
