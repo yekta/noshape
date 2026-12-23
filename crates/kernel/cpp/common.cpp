@@ -2536,6 +2536,44 @@ Moments face_moments(const TopoDS_Face& face, bool volume, const gp_XYZ& o = gp_
   return total;
 }
 
+// `work(i)` for each of `n` faces, on OCCT's pool from 64 `slow` ones (a knurl's 10k B-spline faces). In batches: a loop keeps
+// the threads it found free at its start, and a part's volume and area are measured at once. A cancelled
+// regeneration's: the faces left skipped, then stopped (seconds on a knurl's).
+void for_each_face(size_t n, size_t slow, const std::function<void(size_t)>& work)
+{
+  constexpr size_t         batch  = 256;
+  const std::atomic<bool>* cancel = thread_cancel_flag();
+  const auto stop   = [&] { return cancel != nullptr && cancel->load(std::memory_order_relaxed); };
+  const bool coarse = t_props_coarse; // (the caller's; each of the pool's threads has its own)
+  for (size_t from = 0; from < n && !stop(); from += batch)
+    OSD_Parallel::For((int)from, (int)std::min(n, from + batch), [&](int i) {
+      if (stop())
+        return;
+      const bool before = t_props_coarse;
+      t_props_coarse    = coarse;
+      try
+      {
+        work((size_t)i);
+      }
+      catch (...)
+      {
+        t_props_coarse = before;
+        throw;
+      }
+      t_props_coarse = before;
+    }, slow < 64);
+  if (stop())
+    fail_op("cancelled");
+}
+
+// Each face's moments, in the faces' order: summed, the same as one by one.
+std::vector<Moments> each_moments(const std::vector<TopoDS_Face>& fs, bool volume, const gp_XYZ& o = gp_XYZ())
+{
+  std::vector<Moments> each(fs.size());
+  for_each_face(fs.size(), fs.size(), [&](size_t i) { each[i] = face_moments(fs[i], volume, o); });
+  return each;
+}
+
 // Moments about `o` as moments about the origin.
 Moments unshift(const Moments& m, const gp_XYZ& o)
 {
@@ -2737,14 +2775,8 @@ GProp_GProps surface_props(const TopoDS_Shape& s)
   out = GProp_GProps(gp::Origin());
   if (analytic.NbChildren())
     BRepGProp::SurfaceProperties(analytic, out, props_eps(1e-7), true);
-  // (A cancelled regeneration's: stopped between faces, nothing cached; a gear body's centroid for qSplitBy took 0.2 s.)
-  const std::atomic<bool>* cancel = thread_cancel_flag();
-  for (const TopoDS_Face& f : wrapping)
-  {
-    if (cancel != nullptr && cancel->load(std::memory_order_relaxed))
-      fail_op("cancelled");
-    out.Add(MomentProps(face_moments(f, false)));
-  }
+  for (const Moments& m : each_moments(wrapping, false))
+    out.Add(MomentProps(m));
   return out;
 }
 
@@ -2857,13 +2889,17 @@ double area_fast(const OcShape& s)
   require_non_null(s.shape, "shape");
   if (has_mesh_faces(s.shape))
     return surface_props(s.shape).Mass();
-  double total = 0;
+  std::vector<TopoDS_Face> fs;
   for (TopExp_Explorer x(s.shape, TopAbs_FACE); x.More(); x.Next())
-  {
-    const double a = revolved_area(TopoDS::Face(x.Current()));
-    total += a >= 0 ? a : surface_props(x.Current()).Mass();
-  }
-  return total;
+    fs.push_back(TopoDS::Face(x.Current()));
+  // (A plane's or a cylinder's takes less than handing it to another thread.)
+  const auto          slow = std::count_if(fs.begin(), fs.end(), [](const TopoDS_Face& f) { return !analytic_only(f); });
+  std::vector<double> each(fs.size());
+  for_each_face(fs.size(), (size_t)slow, [&](size_t i) {
+    const double a = revolved_area(fs[i]);
+    each[i]        = a >= 0 ? a : surface_props(fs[i]).Mass();
+  });
+  return std::accumulate(each.begin(), each.end(), 0.0);
 }
 
 static bool self_intersects_unbudgeted(const TopoDS_Shape& shape);

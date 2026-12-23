@@ -2100,3 +2100,34 @@ fn a_trimmed_rational_face_of_many_spans_measures_exactly() {
         assert!(close(both / (1.5 * PI * r * h), 1.0, 1e-9), "periodic {periodic}: {both}");
     }
 }
+
+/// A free-form plate of six faces, trimmed across its spans, and 72 of them in one shape.
+fn a_plate_and_many() -> (Shape, Shape) {
+    let mm = 1e-3;
+    let (nx, ny) = (61, 9);
+    let heights: Vec<f64> = (0..nx * ny).map(|k| ((k / ny * 7919 + k % ny * 104) % 17) as f64 * 0.003 * mm).collect();
+    let sheet = bspline_surface_from_grid(&Plane::xy(), 0.0, mm, 0.0, 3.0 * mm, &heights, nx, ny, 3, 1e-9).unwrap();
+    let cut = split_by_plane(&sheet, &Plane::from_normal(DVec3::new(25.0 * mm, 10.0 * mm, 0.0), DVec3::new(1.0, 0.7, 0.0).normalize())).unwrap().shape;
+    // (An offset of a B-spline: a volume that no Gauss rule has exactly.)
+    let one = thicken(&cut.faces()[0], 2.0 * mm, 0.0).unwrap().shape;
+    let many = Shape::compound(&vec![one.clone(); 72]);
+    (one, many)
+}
+
+/// A part's area measured on all cores is its faces' in their order, to the last bit; asked for by more threads than
+/// there are cores at once, as a parts list or a regeneration does, every one gets it (none waits for another's).
+#[test]
+fn many_faces_area_is_their_sum_from_busy_threads_too() {
+    let (one, many) = a_plate_and_many();
+    let each: Vec<f64> = one.faces().iter().map(|f| f.area().unwrap()).collect();
+    let want = (0..72).flat_map(|_| &each).fold(0.0, |sum, a| sum + a).to_bits();
+    let (done, all) = std::sync::mpsc::channel();
+    for _ in 0..32 {
+        let (done, many) = (done.clone(), many.clone());
+        std::thread::spawn(move || (0..3).for_each(|_| done.send((many.area().unwrap().to_bits(), mass_properties(&many).is_ok())).unwrap()));
+    }
+    for k in 0..96 {
+        let got = all.recv_timeout(std::time::Duration::from_secs(120)).unwrap_or_else(|e| panic!("measure {k}: {e}"));
+        assert_eq!(got, (want, true), "measure {k}");
+    }
+}
