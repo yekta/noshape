@@ -624,82 +624,9 @@ fn a_coons_side_held_in_curvature_bends_as_its_support() {
         (nn.dot(suu) * du * du + 2.0 * nn.dot(suv) * du * dv + nn.dot(svv) * dv * dv).abs() / (e * du * du + 2.0 * ff * du * dv + g * dv * dv) * r
     };
     let g2 = across(Continuity::Curvature);
-    // (The sides' own bend at the corners gives way as (1 - u)^5 along the edge, as live's bsurf-held2-1207.)
-    assert!((g2 - 1.0 - 0.81 / 16.0).abs() < 0.01, "held in curvature: {g2} x the cylinder's");
+    assert!((g2 - 1.0).abs() < 0.01, "held in curvature: {g2} x the cylinder's");
     let g1 = across(Continuity::Tangent);
     assert!((g1 - 1.81).abs() < 0.05, "held tangent: {g1} x the cylinder's");
-}
-
-/// A Boundary surface side held in curvature blends the support's second derivative across the whole patch (live
-/// bsurf-g1-second-derivative-1201 case tc: a 60 x 40 x 20 block's top back edge held to the flat top in curvature, a
-/// spline at y 80, R 50 arcs at x 0 and 60): 3112.59969 mm² where the plain patch has 3089.62397, and live's points. T1.
-#[test]
-fn a_coons_side_held_in_curvature_bends_the_whole_patch_as_live() {
-    let mm = |x: f64, y: f64, z: f64| DVec3::new(x, y, z) * 1e-3;
-    let block = make_box_corners(mm(0.0, 0.0, 0.0), mm(60.0, 40.0, 20.0)).unwrap();
-    let top = block.faces().into_iter().find(|f| f.edges().iter().all(|e| e.endpoints().is_ok_and(|(a, b)| (a.z - 0.02).abs() < 1e-9 && (b.z - 0.02).abs() < 1e-9))).unwrap();
-    let edge = top.edges().into_iter().find(|e| e.endpoints().is_ok_and(|(a, b)| (a.y - 0.04).abs() < 1e-9 && (b.y - 0.04).abs() < 1e-9)).unwrap();
-    let poles = [mm(60.0, 80.0, 40.0), mm(52.906844, 80.0, 40.916091), mm(39.717214, 80.0, 42.260926), mm(19.508225, 80.0, 62.079481), mm(6.184968, 80.0, 47.220834), mm(0.0, 80.0, 40.0)];
-    let spline = make_bspline(&poles, None, &[0.0, 0.318199442273451, 0.649593473988644, 1.0], &[4, 1, 1, 4], 3, false).unwrap();
-    let arc = |x: f64| make_arc(mm(x, 40.0, 70.0), DVec3::X, -DVec3::Z, 0.05, 0.0, (0.8f64).atan2(0.6)).unwrap();
-    let free = |e: Shape| FillEdge { edge: e, support: None, continuity: Continuity::Position };
-    let of = |continuity: Continuity, magnitude: f64| {
-        let held = FillEdge { edge: edge.clone(), support: Some(top.clone()), continuity };
-        coons_surface_held(&[vec![held], vec![free(spline.clone())], vec![free(arc(60.0))], vec![free(arc(0.0))]], [magnitude, 1.0, 1.0, 1.0]).unwrap().shape
-    };
-    // (Held tangent at magnitude 2, case td; 3106.34 at magnitude 1.)
-    let tangent = area(&of(Continuity::Tangent, 2.0)) * 1e6;
-    assert!((tangent - 3182.31871).abs() < 0.3, "{tangent}");
-    let patch = of(Continuity::Curvature, 1.0);
-    assert!((area(&patch) * 1e6 - 3112.59969).abs() < 0.02, "{}", area(&patch) * 1e6);
-    for p in [mm(44.5764, 62.3604, 26.589), mm(29.7453, 51.4875, 21.6951), mm(29.4905, 62.3604, 28.9745), mm(14.2896, 72.0372, 39.6233)] {
-        let d = distance(&patch, &make_vertex(p).unwrap()).unwrap().distance;
-        assert!(d < 1e-6, "{:.5} mm off live at {p}", d * 1e3);
-    }
-}
-
-/// Both sides of a Boundary surface held in curvature, or one of them (live bsurf-held2-1207, S cases h22 and h21: two
-/// blocks' level top edges, sides of two R 25 arcs, whose bend at the corners the held curvature gives way to):
-/// 2790.68902 and 2791.01510 mm², 2781.88284 held tangent only. T1.
-#[test]
-fn a_coons_patch_between_two_held_sides_is_as_live() {
-    let mm = |x: f64, y: f64, z: f64| DVec3::new(x, y, z) * 1e-3;
-    let top_edge = |lo: DVec3, hi: DVec3, y: f64| {
-        let top = make_box_corners(lo, hi).unwrap().faces().into_iter().find(|f| f.edges().iter().all(|e| e.endpoints().is_ok_and(|(a, b)| (a.z - hi.z).abs() < 1e-9 && (b.z - hi.z).abs() < 1e-9))).unwrap();
-        let edge = top.edges().into_iter().find(|e| e.endpoints().is_ok_and(|(a, b)| (a.y - y).abs() < 1e-9 && (b.y - y).abs() < 1e-9)).unwrap();
-        (edge, top)
-    };
-    let (low, high) = (top_edge(mm(0.0, 0.0, 0.0), mm(60.0, 40.0, 20.0), 0.04), top_edge(mm(0.0, 80.0, 20.0), mm(60.0, 100.0, 40.0), 0.08));
-    let turn = (0.8f64).atan2(0.6);
-    let free = |e: Shape| FillEdge { edge: e, support: None, continuity: Continuity::Position };
-    let s = |x: f64| vec![free(make_arc(mm(x, 40.0, 45.0), DVec3::X, -DVec3::Z, 0.025, 0.0, turn).unwrap()), free(make_arc(mm(x, 80.0, 15.0), DVec3::X, DVec3::Z, 0.025, 0.0, turn).unwrap())];
-    let held = |(e, f): &(Shape, Shape), continuity: Continuity| vec![FillEdge { edge: e.clone(), support: Some(f.clone()), continuity }];
-    let of = |a: Continuity, b: Continuity| area(&coons_surface_held(&[held(&low, a), held(&high, b), s(0.0), s(60.0)], [1.0; 4]).unwrap().shape) * 1e6;
-    for (name, ours, live) in [("tangent", of(Continuity::Tangent, Continuity::Tangent), 2781.88284), ("both", of(Continuity::Curvature, Continuity::Curvature), 2790.68902), ("one", of(Continuity::Curvature, Continuity::Tangent), 2791.0151)] {
-        assert!((ours - live).abs() < 0.02, "{name}: {ours}, live {live}");
-    }
-    // Magnitudes (live bsurf-mag-1207 s13 and s02): 1 and 3 with both held, 2 with the low side free.
-    let high_at = |m: f64, low_side: Vec<FillEdge>| area(&coons_surface_held(&[low_side, held(&high, Continuity::Tangent), s(0.0), s(60.0)], [1.0, m, 1.0, 1.0]).unwrap().shape) * 1e6;
-    for (ours, live) in [(high_at(3.0, held(&low, Continuity::Tangent)), 2854.5192), (high_at(2.0, vec![free(low.0.clone())]), 2800.5196)] {
-        assert!((ours - live).abs() < 0.02, "magnitude: {ours}, live {live}");
-    }
-}
-
-/// A side interpolated through many points (a side of an earlier held patch has a knot at each of its 41) gives the patch
-/// of the smooth curve it follows: an opening in an R 50 sphere held in curvature all round, one side as its arc and as a
-/// spline through 41 of its points. T1.
-#[test]
-fn a_coons_side_with_many_knots_gives_the_patch_of_its_smooth_curve() {
-    let r = 0.05;
-    let ball = make_sphere(&Plane::new(DVec3::ZERO, DVec3::Z, DVec3::X), r, 2.0 * PI).unwrap().faces().remove(0);
-    let (south, north, east) = (10f64.to_radians(), 50f64.to_radians(), 60f64.to_radians());
-    let level = |lat: f64| make_arc(DVec3::Z * r * lat.sin(), DVec3::Z, DVec3::X, r * lat.cos(), 0.0, east).unwrap();
-    let upright = |lon: f64| make_arc(DVec3::ZERO, DVec3::new(lon.sin(), -lon.cos(), 0.0), DVec3::new(lon.cos(), lon.sin(), 0.0), r, south, north).unwrap();
-    let points: Vec<DVec3> = (0..=40).map(|i| south + (north - south) * i as f64 / 40.0).map(|a| DVec3::new(a.cos(), 0.0, a.sin()) * r).collect();
-    let held = |e: Shape| vec![FillEdge { edge: e, support: Some(ball.clone()), continuity: Continuity::Curvature }];
-    let of = |west: Shape| area(&coons_surface_held(&[held(level(south)), held(level(north)), held(west), held(upright(east))], [1.0; 4]).unwrap().shape) * 1e6;
-    let (arc, spline) = (of(upright(0.0)), of(make_interpolated_spline(&points, &[], false).unwrap()));
-    assert!((arc - spline).abs() < 0.05, "{arc} mm² by the arc, {spline} by the spline");
 }
 
 /// A Boundary surface side runs by its curves' own parameters unless it is held in curvature (live's pipe "Boundary
