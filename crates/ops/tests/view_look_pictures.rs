@@ -25,7 +25,7 @@ fn pictures() {
         let _gpu = noshape_ops::doc::gpu_lock();
         let Ok(off) = ctx.offscreen() else { return eprintln!("no GPU") };
         for look in ["classic", "light", "dark"] {
-            palette::set_dark(look == "dark");
+            palette::set_current(palette::shipped(if look == "classic" { "classic-light" } else { look }).unwrap());
             view_look::set_new_look(look != "classic");
             let up = off.renderer.uploader();
             let options = SceneOptions { display_mode: DisplayMode::ShadedWithEdges, show_planes: file == FILES[0], ..Default::default() };
@@ -48,7 +48,7 @@ fn pictures() {
                 std::fs::write(format!("{out}/{file}{view}-{look}.png"), png::encode_png(frame.bgra, w, h, w, h).unwrap()).unwrap();
             }
         }
-        palette::set_dark(false);
+        palette::set_current(palette::shipped("classic-light").unwrap());
         view_look::set_new_look(false);
         drop(std::fs::remove_file(&copy));
     }

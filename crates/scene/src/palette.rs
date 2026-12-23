@@ -2,6 +2,8 @@
 
 use noshape_theme::{Color, Mode, View3d};
 
+pub use noshape_theme::{set_current, shipped};
+
 /// The `[view3d]` tokens of the theme in effect.
 pub fn view() -> &'static View3d {
     &noshape_theme::current().view3d
