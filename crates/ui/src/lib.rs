@@ -17,7 +17,7 @@ mod start;
 mod toggle;
 mod tooltip;
 
-pub use button::{Button, Kind, State, button, icon_button, split_tool_button, tool_button, tool_caret, tool_group};
+pub use button::{Button, Kind, State, button, icon_button, sketch_split_tool_button, split_tool_button, tool_button, tool_caret, tool_group};
 pub use dimension::*;
 pub use field::{chip, dropdown_field, field, field_text, labelled, selection_field};
 pub use form::*;
