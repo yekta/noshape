@@ -1079,26 +1079,16 @@ pub fn with_part_overrides(mp: MassProperties, p: &crate::partstudio::PartProper
     with_overrides(mp, p.mass_override, p.com_override.map(DVec3::from), p.inertia_override.map(|a| glam::DMat3::from_cols_array(&a)))
 }
 
-/// Live's calculation variance (Parasolid's estimates, live 1731: a 60 × 40 × 20 block 48000 ± 1.321 mm³, 8800 ± 3.634e-2
-/// mm², its centre ± 1.000e-3 mm, every inertia entry ± 1.058e-4 lb mm² for 0.831 lb, 0.831 ± 2.912e-9 lb; scaled ×10:
-/// the volume's bound ×100, the area's ×10, the inertia's ×1000, the centre's the same). As floors under ours (in
-/// metres): the volume's this × V / the box's diagonal, the area's this × the diagonal, the centre's, the inertia's
-/// this × the mass, the mass's this × the volume's bound × the density.
-const LIVE_VOLUME_PER: f64 = 2.07e-6;
-const LIVE_AREA_PER: f64 = 4.86e-7;
-const LIVE_CENTRE: f64 = 1e-6;
-const LIVE_INERTIA_PER_MASS: f64 = 1.273e-10;
-const LIVE_MASS_PER: f64 = 1.25e-4;
-/// The Face tab's (planar faces; live 1731: the block's top 2400 ± 1.793e-2 mm², its area moments ± 2.400e+3 mm⁴ = A ×
-/// 1 mm², its perimeter 200 ± 1.339e-4 mm).
-const LIVE_FACE_AREA_PER: f64 = 2.49e-7;
-const LIVE_FACE_MOMENT_PER_AREA: f64 = 1e-6;
-const LIVE_PERIMETER: f64 = 1.33e-7;
+/// Live's calculation variance is a millionth of a power of the amount measured, in metres, whatever the shape and the
+/// density: of a volume V, the volume's V^(2/3), the area's V^(1/3), the centre's 1, every inertia entry's V, the mass's
+/// (in kg) the volume's (live 1731: a 60 × 40 × 20 block of 7850 kg/m³; mp410-variance s20: a 40 × 30 × 10 one of 2700);
+/// on the Face tab, of an area A, the area's A^(2/3), the perimeter's A^(1/3), the moments' A. Floors under ours.
+const LIVE_ACCURACY: f64 = 1e-6;
 
 /// Mass properties › Show calculation variance (skasm audit G31): a bound on each value of [`mass_properties`]
 /// (`mass` when every part has a density), as live shows them: from each part's kernel bounds
 /// ([`k::mass_property_bounds`]) carried through the combination (summed, the centre's moved by its parts' mass
-/// bounds, the inertia's by the parallel-axis terms), at least live's magnitudes (`LIVE_*`: Parasolid's estimates are
+/// bounds, the inertia's by the parallel-axis terms), at least live's ([`LIVE_ACCURACY`],
 /// far above our integration's error); one bound for every inertia entry, as live. About two more integrations a part.
 pub fn mass_property_variance(ctx: &Context, bodies: &[crate::reference::BodyId], densities: &dyn Fn(&crate::reference::BodyId) -> Option<f64>) -> Option<MassProperties> {
     let whole = mass_properties(ctx, bodies, densities)?;
@@ -1122,24 +1112,14 @@ pub fn mass_property_variance(ctx: &Context, bodies: &[crate::reference::BodyId]
         let abs = |m: glam::DMat3| glam::DMat3::from_cols(m.x_axis.abs(), m.y_axis.abs(), m.z_axis.abs());
         inertia += abs(pb.inertia * rho) + abs(shift) * dw;
     }
-    // Live's magnitudes as floors, over the parts' box.
-    let mut lo = DVec3::splat(f64::INFINITY);
-    let mut hi = DVec3::splat(f64::NEG_INFINITY);
-    for b in ctx.bodies.iter().filter(|b| b.kind == crate::display::BodyKind::Solid && (bodies.is_empty() || bodies.contains(&b.id))) {
-        if let Ok(bb) = b.shape.bounding_box(false) {
-            lo = lo.min(bb.min);
-            hi = hi.max(bb.max);
-        }
-    }
-    let diag = (hi - lo).length().max(f64::MIN_POSITIVE);
-    let volume = volume.max(LIVE_VOLUME_PER * whole.volume / diag);
-    let weight = whole.mass.unwrap_or(whole.volume);
-    let mass = mass.max(LIVE_MASS_PER * volume * weight / whole.volume.max(f64::MIN_POSITIVE));
-    let com = com.max(DVec3::splat(LIVE_CENTRE));
-    let i = inertia.to_cols_array().iter().fold(LIVE_INERTIA_PER_MASS * weight, |m, x| m.max(*x));
+    let cube_root = whole.volume.cbrt();
+    let volume = volume.max(LIVE_ACCURACY * cube_root * cube_root);
+    let mass = mass.max(LIVE_ACCURACY * cube_root * cube_root);
+    let com = com.max(DVec3::splat(LIVE_ACCURACY));
+    let i = inertia.to_cols_array().iter().fold(LIVE_ACCURACY * whole.volume, |m, x| m.max(*x));
     Some(MassProperties {
         volume,
-        surface_area: area.max(LIVE_AREA_PER * diag),
+        surface_area: area.max(LIVE_ACCURACY * cube_root),
         density: None,
         mass: whole.mass.map(|_| mass),
         center_of_mass: com,
@@ -1159,20 +1139,15 @@ pub struct FaceVariance {
 /// [`FaceVariance`] of `faces` together.
 pub fn face_property_variance(faces: &[Shape]) -> Option<FaceVariance> {
     let (mut area, mut ours_area, mut ours_perimeter) = (0.0, 0.0, 0.0);
-    let mut lo = DVec3::splat(f64::INFINITY);
-    let mut hi = DVec3::splat(f64::NEG_INFINITY);
     for f in faces {
         area += k::surface_properties(f).ok()?.mass;
         ours_area += k::mass_property_bounds(f, k::PropsKind::Surface).ok()?.mass;
         for e in f.edges() {
             ours_perimeter += k::mass_property_bounds(&e, k::PropsKind::Linear).map(|b| b.mass).unwrap_or(0.0);
         }
-        let bb = f.bounding_box(false).ok()?;
-        lo = lo.min(bb.min);
-        hi = hi.max(bb.max);
     }
-    let diag = (hi - lo).length();
-    Some(FaceVariance { area: ours_area.max(LIVE_FACE_AREA_PER * diag), perimeter: ours_perimeter.max(LIVE_PERIMETER), moment: LIVE_FACE_MOMENT_PER_AREA * area })
+    let cube_root = area.cbrt();
+    Some(FaceVariance { area: ours_area.max(LIVE_ACCURACY * cube_root * cube_root), perimeter: ours_perimeter.max(LIVE_ACCURACY * cube_root), moment: LIVE_ACCURACY * area })
 }
 
 /// Inertia tensors of parts (each about its own center of mass, the
@@ -1357,25 +1332,25 @@ mod tests {
         assert_eq!(owners(&ctx, |b| b.composite.is_some()).iter().map(|b| b.id.index).collect::<Vec<_>>(), vec![1], "the composite when only it holds it");
     }
 
-    /// Show calculation variance (G31) as live 1731: a 60 × 40 × 20 mm block (in metres) 48000 ± 1.321 mm³, 8800 ±
-    /// 3.634e-2 mm², its centre ± 1.000e-3 mm, every inertia entry ± 1.273e-4 mm² × its mass; its top face 2400 ±
-    /// 1.793e-2 mm², area moments ± 2400 mm⁴, perimeter ± 1.339e-4 mm.
+    /// Show calculation variance (G31) as live shows it: a 60 × 40 × 20 mm block of 0.831 lb and its top face (live 1731),
+    /// a 40 × 30 × 10 one of 0.071 lb (mp410-variance s20).
     #[test]
     fn mass_property_variance_is_lives() {
+        let near = |x: f64, want: f64| (x - want).abs() <= 5e-4 * want;
+        // (Live's lb and lb mm² here; the model is in metres and kg.)
+        const LB: f64 = 0.45359237;
+        for (size, density, volume, area, inertia, mass) in [([0.06, 0.04, 0.02], 7850.0, 1.321, 3.634e-2, 1.058e-4, 2.912e-9), ([0.04, 0.03, 0.01], 2700.0, 5.241e-1, 2.289e-2, 2.646e-5, 1.156e-9)] {
+            let block = k::make_box(&k::Plane::xy(), size[0], size[1], size[2]).unwrap();
+            let ctx = Context { bodies: vec![body(0, block)].into(), ..Default::default() };
+            let v = mass_property_variance(&ctx, &[], &|_| Some(density)).unwrap();
+            assert!(near(v.volume * 1e9, volume) && near(v.surface_area * 1e6, area) && near(v.mass.unwrap() / LB, mass), "{size:?}: {v:?}");
+            assert!(v.center_of_mass.to_array().iter().all(|c| near(c * 1e3, 1e-3)), "{size:?}: {v:?}");
+            assert!(v.inertia.to_cols_array().iter().all(|x| near(x * 1e6 / LB, inertia)), "{size:?}: {v:?}");
+        }
         let a = k::make_box(&k::Plane::xy(), 0.06, 0.04, 0.02).unwrap();
-        let ctx = Context { bodies: vec![body(0, a.clone())].into(), ..Default::default() };
-        let v = mass_property_variance(&ctx, &[], &|_| Some(8000.0)).unwrap();
-        let near = |x: f64, want: f64, rel: f64| (x - want).abs() <= rel * want;
-        assert!(near(v.volume * 1e9, 1.321, 0.02), "{v:?}");
-        assert!(near(v.surface_area * 1e6, 3.634e-2, 0.02), "{v:?}");
-        assert!((0..3).all(|i| near(v.center_of_mass[i] * 1e3, 1e-3, 1e-9)), "{:?}", v.center_of_mass);
-        let i = v.inertia.to_cols_array();
-        assert!(i.iter().all(|x| near(*x * 1e6, 1.273e-4 * 0.06 * 0.04 * 0.02 * 8000.0, 0.01)), "{i:?}");
-        let m = v.mass.unwrap();
-        assert!(near(m, 1.25e-4 * v.volume * 8000.0, 1e-9), "{m}");
         let top = a.faces().into_iter().find(|x| x.bounding_box(false).unwrap().min.z > 0.019).unwrap();
         let f = face_property_variance(std::slice::from_ref(&top)).unwrap();
-        assert!(near(f.area * 1e6, 1.793e-2, 0.02) && near(f.moment * 1e12, 2400.0, 1e-6) && near(f.perimeter * 1e3, 1.33e-4, 0.01), "{f:?}");
+        assert!(near(f.area * 1e6, 1.793e-2) && near(f.moment * 1e12, 2400.0) && near(f.perimeter * 1e3, 1.339e-4), "{f:?}");
     }
 
     /// A measured variable's Extend entities: two parallel faces 10 apart across, offset 10 sideways, are 10 apart on
