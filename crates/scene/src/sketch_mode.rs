@@ -1211,9 +1211,6 @@ pub struct SketchEditor {
     split_first: Option<(EntityId, SplitCut)>,
     /// Extend on a line: the end picked (the nearer one), which follows the pointer (live 11-18 sketch-tools t4-ext).
     pub extend_end: Option<EntityId>,
-    /// The pointer has moved on from a boundary the picked end's preview had snapped onto: the picked line then shows
-    /// selected (live mc-reach-1122 R6, walked over it), not yet as it lands there (live2 hm1221-userflow4 s139).
-    extend_crossed: bool,
     /// The draft holds the regeneration's solve of the sketch (taken on opening, or an edit came first): live edits
     /// the geometry it shows, not the stored one an upstream change has since moved.
     pub draft_solved: bool,
@@ -2288,7 +2285,6 @@ impl SketchEditor {
             mirror_axis: None,
             extend_from: None,
             split_first: None,
-            extend_crossed: false,
             extend_end: None,
             pending_image: None,
             editing_image: None,
@@ -3761,9 +3757,6 @@ impl SketchEditor {
             self.click_rests = ClickRest::Moved;
         }
         self.dim_pick_rests &= self.cursor == Some(p);
-        if self.tool == Tool::Extend && self.extend_end.is_some() {
-            self.extend_crossed |= self.cursor.is_some_and(|c| c != p && self.extend_preview(&data.sketch, c).is_some_and(|(_, on)| on.is_some()));
-        }
         self.cursor = Some(p);
         self.shift_held = shift;
         self.alt_held = alt;
@@ -4821,7 +4814,6 @@ impl SketchEditor {
                             }
                             // A line: its nearer end is picked and follows the pointer (live 11-18 sketch-tools).
                             self.extend_end = nearer_line_end(&data.sketch, id, p);
-                            self.extend_crossed = false;
                             self.pointer_rests = true;
                             self.drag = Some(DragState::ExtendPick { start: p });
                             return EditOutcome::redraw();
@@ -10938,9 +10930,9 @@ impl SketchEditor {
             && let Some(id) = self.extend_from
             && data.sketch.entity(id).is_some()
         {
-            // (Selected orange once the pointer passed over a boundary: live mc-reach-1122 R6.)
+            // (On, past and back short of a boundary alike: live2 hm1222-extband2, 29 shots.)
             // A solid 5 px band, the line faint in its core, an 11 px disc on the end (live hm1219-sktools-extend3).
-            let color = crate::palette::rgb8(if self.extend_crossed { crate::palette::viewport::SELECTION } else { crate::palette::viewport::QUERY_HOVER });
+            let color = crate::palette::rgb8(crate::palette::viewport::QUERY_HOVER);
             let pts = data.sketch.tessellate(id, self.world_per_px * 0.25);
             wide.push((pts.clone(), color, 5.0));
             wide.push((pts, EXTEND_LINE_CORE, 2.0));
@@ -20105,14 +20097,12 @@ mod tests {
         assert_eq!(ed.extend_target(&data.sketch, v(0.05 - 6.6 * PX, 0.06)).map(|t| t.1), Some(Some(x)), "just short: on the crossing");
         assert_eq!(ed.extend_target(&data.sketch, v(0.05 - 10.6 * PX, 0.06)).map(|t| t.1), Some(None), "10.6 px short: at the pointer");
         // Live mc-reach-1122 R6: the preview runs past the boundary to the pointer, onto it only while the pointer is on
-        // it; passing over it turns the picked line selected.
+        // it.
         let (past, _) = ed.extend_preview(&data.sketch, v(0.05 + 42.0 * PX, 0.062)).unwrap();
-        assert!((past - v(0.05 + 42.0 * PX, 0.06)).length() < 1e-9 && !ed.extend_crossed, "jumped past: to the pointer's foot, {past:?}");
+        assert!((past - v(0.05 + 42.0 * PX, 0.06)).length() < 1e-9, "jumped past: to the pointer's foot, {past:?}");
         ed.pointer_move(&mut data, v(0.05 + 2.0 * PX, 0.0605), false, false);
         assert_eq!(ed.extend_preview(&data.sketch, v(0.05 + 2.0 * PX, 0.0605)).map(|(_, on)| on), Some(Some(x)), "on the boundary: snapped");
-        assert!(!ed.extend_crossed, "landed on the boundary: still yellow-green (live2 hm1221-userflow4 s139)");
         ed.pointer_move(&mut data, v(0.05 + 3.0 * PX, 0.0605), false, false);
-        assert!(ed.extend_crossed, "moved on over the boundary");
         click(&mut ed, &mut data, v(0.05 + 42.0 * PX, 0.062));
         assert!((data.sketch.curve(l).unwrap().end_point() - v(0.05, 0.06)).length() < 1e-9, "stopped on the crossing line");
         assert!(data.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Coincident { a, b } if (a, b) == (end, x))));
@@ -20147,7 +20137,14 @@ mod tests {
         click(&mut ed, &mut data, v(0.03 - 2.0 * PX, 0.06));
         assert_eq!(marks(&ed, &data), (1, 0, 0, 0), "at rest on the pick");
         ed.pointer_move(&mut data, v(0.05, 0.06), false, false);
-        assert_eq!((marks(&ed, &data), ed.extend_crossed), ((1, 0, 0, 4), false), "on the curve");
+        assert_eq!(marks(&ed, &data), (1, 0, 0, 4), "on the curve");
+        // Live2 hm1222-extband2: the picked line keeps its yellow-green on, 20 and 40 px past and back short of the curve.
+        for x in [0.05, 0.05 + 20.0 * PX, 0.05 + 40.0 * PX, 0.045, 0.05] {
+            ed.pointer_move(&mut data, v(x, 0.06), false, false);
+            let (lines, _) = ed.overlay(&data, &UnitPrefs::default());
+            let bands: Vec<_> = lines.segments.iter().filter(|s| s.width == 5.0).map(|s| s.color).collect();
+            assert!(!bands.is_empty() && bands.iter().all(|c| *c == crate::palette::rgb8(crate::palette::viewport::QUERY_HOVER)), "the pointer at {x}: {bands:?}");
+        }
         click(&mut ed, &mut data, v(0.05, 0.06));
         assert_eq!(ed.selection, vec![x], "the line reached");
         click(&mut ed, &mut data, v(0.03 - 2.0 * PX, 0.10));
