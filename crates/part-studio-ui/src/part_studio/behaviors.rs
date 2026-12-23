@@ -5362,15 +5362,15 @@ impl PartStudioView {
         // Live (qa4 round 5 v3 s8, REORDER-INVALID): a move above a
         // dependency is done; the feature then fails on its missing selection.
         let order = to.and_then(|to| interaction::reordered_at(&studio.features, &moving, to, after)).unwrap_or(current);
+        let along = self.dragged_folder(cx);
+        if along.is_some_and(|f| !studio.folder_fits_in(f, Some(folder))) {
+            return;
+        }
         let desc = noshape_ops::studio::move_description(studio, &moving);
         self.doc.update(cx, |doc, cx| {
             doc.edit_studio(self.tab, &desc, cx, |ps| {
                 noshape_ops::studio::reorder(ps, &order, &moving, false);
-                for id in &moving {
-                    if let Some(f) = ps.feature_mut(*id) {
-                        f.folder = Some(folder);
-                    }
-                }
+                move_into(ps, &moving, along, Some(folder));
                 // A folder with features is placed by them.
                 if let Some(fd) = ps.folder_mut(folder) {
                     fd.after = None;
@@ -5391,16 +5391,16 @@ impl PartStudioView {
         let parent = studio.folder(folder).and_then(|f| f.parent);
         let Some(to) = studio.index_of(edge) else { return };
         let Some(order) = interaction::reordered_at(&studio.features, &moving, to, below) else { return };
+        let along = self.dragged_folder(cx);
+        if along.is_some_and(|f| !studio.folder_fits_in(f, parent)) {
+            return;
+        }
         let below_bar = !below && studio.rollback == Some(to);
         let desc = noshape_ops::studio::move_description(studio, &moving);
         self.doc.update(cx, |doc, cx| {
             doc.edit_studio(self.tab, &desc, cx, |ps| {
                 noshape_ops::studio::reorder(ps, &order, &moving, below_bar);
-                for id in &moving {
-                    if let Some(f) = ps.feature_mut(*id) {
-                        f.folder = parent;
-                    }
-                }
+                move_into(ps, &moving, along, parent);
             });
         });
     }
@@ -5429,17 +5429,17 @@ impl PartStudioView {
         self.ui.row_tip_target_held = before.and_then(|b| studio.features.get(b)).filter(|f| !moving.contains(&f.id)).map(|f| (f.id, moving.clone()));
         let steps = self.ui.feature_drop_x.take().map_or(0, |(x0, x)| (x / LIST_LEVEL_PX).floor() as i32 - (x0 / LIST_LEVEL_PX).floor() as i32);
         let folder = drop_folder(studio, &moving, to, after, steps);
+        let along = self.dragged_folder(cx);
+        if along.is_some_and(|f| !studio.folder_fits_in(f, folder)) {
+            return;
+        }
         // Before the bar's first rolled-back row: below the bar.
         let below_bar = !after && studio.rollback == Some(to);
         let desc = noshape_ops::studio::move_description(studio, &moving);
         self.doc.update(cx, |doc, cx| {
             doc.edit_studio(self.tab, &desc, cx, |ps| {
                 // Their folder first: the order keeps each folder's features together.
-                for id in &moving {
-                    if let Some(f) = ps.feature_mut(*id) {
-                        f.folder = folder;
-                    }
-                }
+                move_into(ps, &moving, along, folder);
                 noshape_ops::studio::reorder(ps, &order, &moving, below_bar);
             });
         });
@@ -5496,10 +5496,18 @@ impl PartStudioView {
     }
 
     /// What a drag of `pressed` carries (live feel/featurelist.json): the selected features and the pressed row, in
-    /// list order (pressing doesn't clear the selection).
+    /// list order (pressing doesn't clear the selection), and a selected folder's features.
     pub(super) fn dragged_features(&self, pressed: FeatureId, cx: &App) -> Vec<FeatureId> {
         let Some(studio) = self.studio(cx) else { return vec![pressed] };
-        studio.features.iter().map(|f| f.id).filter(|f| *f == pressed || self.selected_features.contains(f)).collect()
+        let inside = self.dragged_folder(cx).map(|f| studio.folder_features(f)).unwrap_or_default();
+        studio.features.iter().map(|f| f.id).filter(|f| *f == pressed || self.selected_features.contains(f) || inside.contains(f)).collect()
+    }
+
+    /// The selected folder, which a feature row's drag carries whole (live fl364-folder-drag-out s16: Extrude 2 dragged
+    /// out of its selected folder takes the folder below Sketch 3).
+    pub(super) fn dragged_folder(&self, cx: &App) -> Option<u32> {
+        let studio = self.studio(cx)?;
+        self.ui.selected_folder.filter(|f| !studio.folder_features(*f).is_empty())
     }
 
     /// "Show dependencies": parents above the arrow, children below.
@@ -6637,6 +6645,19 @@ pub struct MeasureHover {
 /// Sideways pointer movement per folder level of a feature drag's drop (live feel/featurelist.json: Math.floor(clientX
 /// / 19)).
 pub(super) const LIST_LEVEL_PX: f32 = 19.0;
+
+/// Moved features go into `parent`, those of a folder moved along staying in it.
+fn move_into(ps: &mut noshape_model::partstudio::PartStudio, moving: &[FeatureId], along: Option<u32>, parent: Option<u32>) {
+    let inside = along.map(|f| ps.folder_features(f)).unwrap_or_default();
+    for id in moving.iter().filter(|id| !inside.contains(id)) {
+        if let Some(f) = ps.feature_mut(*id) {
+            f.folder = parent;
+        }
+    }
+    if let Some(f) = along.and_then(|f| ps.folder_mut(f)) {
+        f.parent = parent;
+    }
+}
 
 /// The folder a drop between two feature rows lands in (live feel/featurelist.json "folders"): the row's own folder
 /// from its top half, the folder of the row above from its bottom half; `steps` sideways levels (negative: left) move

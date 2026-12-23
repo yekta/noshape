@@ -7962,7 +7962,7 @@ impl PartStudioView {
             .on_drag(
                 FeatureDrag {
                     id,
-                    name: match self.selected_features.len() + usize::from(!selected) {
+                    name: match self.selected_features.len() + usize::from(!selected) + usize::from(self.dragged_folder(cx).is_some()) {
                         n if n > 1 => format!("{n} items").into(),
                         _ => name.clone().into(),
                     },

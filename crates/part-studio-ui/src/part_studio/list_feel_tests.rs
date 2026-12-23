@@ -2666,6 +2666,35 @@ fn a_drag_across_the_rollback_bar_keeps_the_bar_among_the_rows_that_stay(cx: &mu
     }
 }
 
+/// Live fl364-folder-drag-out s16: Extrude 1 dragged out of its selected folder to below Sketch 2 takes the whole folder
+/// there; with nothing selected it leaves the folder. A selected folder isn't dropped into itself.
+#[gpui::test]
+fn a_feature_dragged_out_of_its_selected_folder_takes_the_folder(cx: &mut TestAppContext) {
+    let rect = |n: u32, x: f64| serde_json::json!({ "type": "newSketch", "name": format!("Sketch {n}"), "plane": "Top", "shapes": [{ "corner_rectangle": [[x, 0.0], [x + 20.0, 20.0]] }] });
+    let extrude = |n: u32| serde_json::json!({ "type": "extrude", "name": format!("Extrude {n}"), "params": { "entities": [format!("Sketch {n} region 0")], "endBound": "BLIND", "depth": "10 mm" } });
+    let doc = serde_json::json!({ "units": "mm", "features": [rect(1, 0.0), extrude(1), rect(2, 40.0), extrude(2)] });
+    for (case, selected, to, order, inside) in [
+        ("folder selected", true, 2, ["Sketch 2", "Sketch 1", "Extrude 1", "Extrude 2"], ["Sketch 1", "Extrude 1"].as_slice()),
+        ("nothing selected", false, 2, ["Sketch 1", "Sketch 2", "Extrude 1", "Extrude 2"], &["Sketch 1"]),
+        ("into itself", true, 0, ["Sketch 1", "Extrude 1", "Sketch 2", "Extrude 2"], &["Sketch 1", "Extrude 1"]),
+    ] {
+        let l = cascade_studio(cx, &format!("folder-drag-{}", case.replace(' ', "-")), doc.clone(), 2);
+        nest(&l, cx, &[("Housing", &["Sketch 1", "Extrude 1"], 1)]);
+        let f = l.feature(cx, "Extrude 1");
+        l.view.update(cx, |v, cx| {
+            let folder = v.studio(cx).and_then(|s| s.folders.first().map(|f| f.id));
+            v.ui.selected_folder = folder.filter(|_| selected);
+            v.drop_features(f, to, true, cx);
+        });
+        wait_until(cx, l.window, |cx| !l.view.read(cx).ui_busy());
+        let held: Vec<String> = cx.update(|cx| {
+            let v = l.view.read(cx);
+            v.studio(cx).map(|s| s.features.iter().filter(|f| f.folder.is_some()).map(|f| f.name.clone()).collect()).unwrap_or_default()
+        });
+        assert_eq!((l.order(cx), held), (names(&order), names(inside)), "{case}");
+    }
+}
+
 /// Live ev1212-fl-suppress-sketch-then-delete-its-extrude s7: Sketch 2 suppressed, Extrude 2's (error) row menu has no
 /// Edit Sketch 2… nor Show dimensions.
 #[gpui::test]
