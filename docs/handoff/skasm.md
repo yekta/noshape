@@ -4,12 +4,26 @@ Updated 2026-12-23 11:33 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 
-## Now (12-23 11:33 UTC; this part wins over what is below)
+## Now (12-23 11:49 UTC; this part wins over what is below)
 - **Rule from the user** (DECISIONS 7cb755fa3f), vibe stays free: a script that uses a core for more than a minute runs on vibe2, a Mac or
   spark, not here. At most ~40 lines printed per call; no whole takes or logs. One Mac per test run. End the turn at 180k.
 - **In the land queue since 10:52 as 8327308a: agent/skasm-part1** (worktree skasm-p1, unit skasm-land1, log ~/tmp/skasm/land1.log): the Explode branch up to 8e016dfeff in four
   commits. Full UI lib green on the Mac (1,397), solver and scene too. Once on main: send the sha to the
   lead and qa (relay), close the tickets below, remove worktree skasm-p1 and its vibe2 copy.
+- **New on agent/skasm-explode since eaba889284 (tip c1bcefdfb1), on top of the second land:**
+  - 0a81b34b43 a distance between two lines keeps them parallel (as live): before, a drag tore a fully dimensioned outline apart
+    (hm1218-arcs s236, 4 takes). An extra row in equations.rs `distance`; where the lines are parallel by other relations it's left out of the
+    rank analysis (solver.rs `without_spare_parallels`), so nothing turns over-defined. Solver 68 + 261 pass.
+  - c1bcefdfb1 a Tangent arc's start keeps its Vertical by any turn of the pointer (hm1218-glyphs s107); the Point tool's points on nothing level no
+    later one (hm1219-pointpick-glyph s68); a pasted text reads Length (tx161-copy-paste s36); tx186-new-italic and tx187 seeded with live's
+    Bold / Italic. Scene 639 pass, UI text tests 43.
+  - **Running: unit skasm-wide on ymini2** (model-core, model, scene, whole UI lib, then clippy; log ~/tmp/skasm/wide.log). Read it before the land.
+  - Both are synced into spark's waiting build (app-xq), and their takes are appended to tile.txt (123 now): the last 76 are theirs, 60 of them drags in
+    sketches with a linear dimension. If one of them breaks, land up to eaba889284 and take the bad commit out.
+- The lead's item 3 (ellarc-other-way, over-d, sp154c, text23 s33, the ev1213 line-end drag) is in the second land, each with a test.
+- Looked at and left: hm1218-hovcomb-ps--t1 s262 (live's OK click is missing from the recording: 5 s gap between s261 and s262, the dialog gone);
+  hm1217-recttile2-r--t1 s46 (a right click by a constraint's tile counts it in "Delete 3 sketch entities"; one take); rev591-line-down s77; om190-offset-ellipse
+  (0.008 mm at the spline's end); pg205-ipoly s30 (asked as CIRCLE-OVER-SIDE).
 - **1. The second land: agent/skasm-explode eaba889284** (worktree skasm-nx): rebase it on main once part 1 is in (drop the commits up to 8e016dfeff:
   `git rebase --onto origin/main 8e016dfeff`). Condition: tile.txt matching; the tests are done.
   - **Tests, all on ymini2, all pass:** solver 68 + 260, scene 638, measure 21, Explode dialog 19, full UI lib 1,397 (at 479969a9a0; only
