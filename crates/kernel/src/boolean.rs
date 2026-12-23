@@ -314,7 +314,10 @@ fn boolean_once(op: BooleanOp, objects: &[Shape], tools: &[Shape], opts: &Boolea
         // A cut OCCT got wrong, leaving a solid of no volume or a copy of a tool (c2-impeller-loft's Fillet 47: its
         // cutters' torus grazing the floor of a 2 mm wide boss, the part left with tool-shaped voids and the tools
         // beside it), or the above: again with a fuzzy tolerance, up to 50 um and only here, the first right result kept.
-        if opts.fuzzy == 0.0 && (bad.is_some() || (!ours && wrong_cut(objects, tools, &res.shape))) {
+        // (Not where a tool folds through itself, a chamfer wider than its face: no tolerance unfolds it, and the three
+        // tries took 0.7 s of cli-suppress-stall's Chamfer 6 to the same error.)
+        let folded = || bad.is_some() && tools.iter().any(|t| t.self_intersects());
+        if opts.fuzzy == 0.0 && (bad.is_some() || (!ours && wrong_cut(objects, tools, &res.shape))) && !folded() {
             for fuzzy in [1e-6, 1e-5, 5e-5] {
                 if let Ok(r) = ck(ffi::op_boolean(code, &a, &t, &BooleanOptions { fuzzy, ..*opts }.ffi())).map(OpResult::from_ffi)
                     && !wrong_cut(objects, tools, &r.shape)
