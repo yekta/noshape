@@ -3106,6 +3106,46 @@ void mark_dead(std::vector<Kept>& kept, const std::vector<TopoDS_Shape>& removed
   for (size_t k = 0; k < kept.size(); ++k)
     for (const gp_Pnt& p : off[k])
       sides.add(p), of.push_back(k);
+  // (Between two faces' offsets by an inward edge the cavity goes round it, in the end by their mitre: points of that way too.)
+  TopTools_IndexedDataMapOfShapeListOfShape by_edge;
+  for (const Kept& K : kept)
+    TopExp::MapShapesAndAncestors(K.face, TopAbs_EDGE, TopAbs_FACE, by_edge);
+  const auto into = [](const TopoDS_Edge& e, const TopoDS_Face& f, double w, gp_Vec& n) {
+    double                          a, b;
+    const occ::handle<Geom2d_Curve> pc = BRep_Tool::CurveOnSurface(e, f, a, b);
+    if (pc.IsNull())
+      return false;
+    const gp_Pnt2d q = pc->Value(a + (b - a) * w);
+    gp_Pnt         p;
+    gp_Vec         du, dv;
+    BRepAdaptor_Surface(f, false).D1(q.X(), q.Y(), p, du, dv);
+    n = du.Crossed(dv);
+    if (n.Magnitude() < 1e-20)
+      return false;
+    n = n.Normalized() * (f.Orientation() == TopAbs_REVERSED ? 1 : -1);
+    return true;
+  };
+  for (int i = 1; i <= by_edge.Extent(); ++i)
+  {
+    const TopoDS_Edge& e = TopoDS::Edge(by_edge.FindKey(i));
+    if (by_edge.FindFromIndex(i).Extent() != 2 || BRep_Tool::Degenerated(e))
+      continue;
+    const TopoDS_Face       fa = TopoDS::Face(by_edge.FindFromIndex(i).First()), fb = TopoDS::Face(by_edge.FindFromIndex(i).Last());
+    const BRepAdaptor_Curve c(e);
+    const double            first = c.FirstParameter(), last = c.LastParameter();
+    const int               n = (int)std::clamp(GCPnts_AbscissaPoint::Length(c) / (0.2 * t), 2.0, 500.0);
+    for (int k = 0; k < n; ++k)
+    {
+      const double w = (k + 0.5) / n;
+      gp_Vec       na, nb;
+      if (!into(e, fa, w, na) || !into(e, fb, w, nb) || na.Dot(nb) < -0.99)
+        continue;
+      const gp_Pnt p = c.Value(first + (last - first) * w);
+      for (int m = 0; m <= 8; ++m)
+        if (const gp_Pnt r = p.Translated((na * (8 - m) + nb * m).Normalized() * t); !faces.any(r, [](int) { return true; }))
+          sides.add(r), of.push_back(kept.size());
+    }
+  }
   // (From the opening on, over sides near one another: by a fold the cavity's side is a straight piece no face's offset is.)
   std::vector<char> seen(of.size(), 0);
   std::vector<int>  next;
@@ -3117,7 +3157,9 @@ void mark_dead(std::vector<Kept>& kept, const std::vector<TopoDS_Shape>& removed
   while (!next.empty())
   {
     const int i = next.back();
-    next.pop_back(), kept[of[(size_t)i]].dead = false;
+    next.pop_back();
+    if (of[(size_t)i] < kept.size())
+      kept[of[(size_t)i]].dead = false;
     sides.any(sides.at[(size_t)i], [&](int j) {
       if (!seen[(size_t)j])
         seen[(size_t)j] = 1, next.push_back(j);
@@ -3199,6 +3241,59 @@ bool too_thick(const std::vector<TopoDS_Shape>& cavity, const TopoDS_Shape& soli
   if (std::getenv("NOSHAPE_SHELL_DEBUG"))
     std::fprintf(stderr, "sheets: %d of %d points of the wall further than it is thick\n", off, wall);
   return off > 2e-2 * wall; // (some of it hollows sealed off, solid in the end)
+}
+
+// Whether the cavity comes nearer than the wall to a kept face anywhere on its sides or at their corners (but nearest
+// of all to the opening's edge, where the wall ends).
+bool too_thin(const std::vector<TopoDS_Shape>& cavity, const std::vector<Kept>& kept, const ShapeIMap& open_parts, double t)
+{
+  std::vector<Bnd_Box>                 boxes(kept.size());
+  std::vector<std::unique_ptr<Spread>> spread;
+  for (size_t k = 0; k < kept.size(); ++k)
+    BRepBndLib::Add(kept[k].face, boxes[k]), spread.push_back(std::make_unique<Spread>(kept[k].face));
+  std::vector<gp_Pnt> at;
+  ShapeIMap           faces, corners;
+  for (const TopoDS_Shape& c : cavity)
+    TopExp::MapShapes(c, TopAbs_FACE, faces), TopExp::MapShapes(c, TopAbs_VERTEX, corners);
+  for (int i = 1; i <= corners.Extent(); ++i)
+    at.push_back(BRep_Tool::Pnt(TopoDS::Vertex(corners.FindKey(i))));
+  for (int i = 1; i <= faces.Extent(); ++i)
+  {
+    const TopoDS_Face&        f = TopoDS::Face(faces.FindKey(i));
+    const BRepAdaptor_Surface on(f);
+    BRepTopAdaptor_FClass2d   in(f, 1e-9);
+    double                    u0, u1, v0, v1;
+    BRepTools::UVBounds(f, u0, u1, v0, v1);
+    constexpr int N = 16;
+    for (int k = 0; k < N * N; ++k)
+      if (const gp_Pnt2d q(u0 + (u1 - u0) * (k % N + 0.5) / N, v0 + (v1 - v0) * (k / N + 0.5) / N); in.Perform(q) == TopAbs_IN)
+        at.push_back(on.Value(q.X(), q.Y()));
+  }
+  std::vector<char> thin(at.size(), 0);
+  OSD_Parallel::For(0, (int)at.size(), [&](int i) {
+    const gp_Pnt& q = at[(size_t)i];
+    const Bnd_Box here(q, q);
+    double        wall = 0.98 * t, end = t;
+    for (size_t k = 0; k < kept.size(); ++k)
+    {
+      if (here.Distance(boxes[k]) > 0.98 * t || (!spread[k]->at.empty() && spread[k]->from(q) > 0.98 * t))
+        continue;
+      BRepExtrema_DistShapeShape dd(BRepBuilderAPI_MakeVertex(q).Vertex(), kept[k].face);
+      if (!dd.IsDone() || dd.NbSolution() == 0)
+        continue;
+      double& least = open_parts.Contains(dd.SupportOnShape2(1)) ? end : wall;
+      least         = std::min(least, dd.Value());
+    }
+    thin[(size_t)i] = wall < 0.98 * t && wall <= end;
+  });
+  const auto off = std::count(thin.begin(), thin.end(), 1);
+  if (std::getenv("NOSHAPE_SHELL_DEBUG"))
+  {
+    std::fprintf(stderr, "sheets: %lld of %zu points of the cavity's sides nearer than the wall is thick\n", (long long)off, at.size());
+    if (const auto i = std::find(thin.begin(), thin.end(), 1); i != thin.end())
+      std::fprintf(stderr, "sheets:   the first at %.3f %.3f %.3f\n", at[(size_t)(i - thin.begin())].X() * 1e3, at[(size_t)(i - thin.begin())].Y() * 1e3, at[(size_t)(i - thin.begin())].Z() * 1e3);
+  }
+  return off > 0;
 }
 
 // An edge as a face's side: its curve on the face's surface, its ends the way it runs there.
@@ -4687,6 +4782,9 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       return why = "no cavity at the opening", false;
     cavity = std::move(open);
   }
+  if (too_thin(cavity, faces_kept, open_parts, t))
+    return why = "a wall thinner than asked", false;
+  lap("not thin");
   // The cavity's own faces: those of one cell only.
   std::map<int, int> uses;
   ShapeIMap          all;
