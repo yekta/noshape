@@ -177,7 +177,7 @@ impl Sketch {
         out
     }
 
-    /// With nothing dimensioned to hold: the points of Horizontal / Vertical
+    /// The points of Horizontal / Vertical
     /// lines away from the dragged geometry, held in their level (live drag
     /// probes 9 g4: an undimensioned slot's top dragged, its Horizontal
     /// bottom stays and its end slides out as the arcs grow).

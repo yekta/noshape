@@ -22725,6 +22725,44 @@ mod tests {
         assert!((h.x - 30.1599e-3).abs() < 1e-6, "the upright stays: {h}");
     }
 
+    /// The same outline drawn as in that take, with a side dimensioned or not: the upright stays while the arc's end is
+    /// dragged up and round, and when it's let go.
+    #[test]
+    fn an_arcs_end_dragged_beside_a_dimensioned_side_leaves_the_upright() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        for dimensioned in [false, true] {
+            let (mut ed, mut d) = editor(Tool::Line);
+            for p in [mm(0.0, 0.0), mm(60.42, 0.0), mm(60.42, 30.4727), mm(30.1599, 30.4727), mm(30.1599, 60.1735)] {
+                click(&mut ed, &mut d, p);
+            }
+            ed.set_tool(Tool::TangentArc);
+            for p in [mm(30.1599, 60.1735), mm(10.1101, 60.1735)] {
+                click(&mut ed, &mut d, p);
+            }
+            ed.set_tool(Tool::Select);
+            if dimensioned {
+                let right = d.sketch.entities().filter(|e| e.kind() == EntityKind::Line).nth(1).unwrap().id;
+                add_dimension(&mut d, ConstraintKind::Length { curve: right, value: 0.0 }, Some(mm(70.0, 15.0)), None).unwrap();
+            }
+            let (start, high) = (mm(10.1101, 60.1735), d.sketch.pick(mm(30.1599, 60.1735), PX).unwrap());
+            ed.pointer_move(&mut d, start, false, false);
+            let end = d.sketch.pick(start, PX * 4.0);
+            ed.tool_down(&mut d, start, end, false, false);
+            let mut from = start;
+            for to in [mm(2.0, 68.0), mm(-3.0 * PX * 1e3, 58.0372)] {
+                for k in 1..=12 {
+                    ed.tool_drag(&mut d, from.lerp(to, k as f64 / 12.0));
+                    let x = d.sketch.point(high).unwrap().x;
+                    assert!((x - 30.1599e-3).abs() < 1e-6, "dimensioned {dimensioned}: the upright stays at step {k}: {x}");
+                }
+                from = to;
+            }
+            ed.tool_up(&mut d, from);
+            assert!((d.sketch.point(high).unwrap().x - 30.1599e-3).abs() < 1e-6, "dimensioned {dimensioned}: let go");
+            assert!(d.sketch.point(end.unwrap()).unwrap().distance(mm(0.0, 58.0372)) < 1e-6);
+        }
+    }
+
     /// Live dd458-driven-to-driving s41: a horizontal line's free end, its start on the Origin, dragged along level
     /// takes a second HORIZONTAL (level with the Origin).
     #[test]

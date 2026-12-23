@@ -2626,6 +2626,16 @@ impl Sketch {
         if !opts.light.is_empty() {
             self.drag_graph();
         }
+        // Beside dimensioned curves the level and upright lines keep their place too, where the drag still gets to the
+        // pointer (live2 hm1223-feel-zoom s137: an arc's end dragged, one side of the outline dimensioned: the upright at
+        // the arc's other end stays, the arc grows).
+        if !opts.still.is_empty() {
+            let both = SolveOptions { still_across: self.drag_levels(handles), ..opts.clone() };
+            let mut trial = self.clone();
+            if !both.still_across.is_empty() && solve_held(&mut trial, &both, &targets) && trial.targets_met(&targets) && trial.collapsed_lines(self).is_empty() {
+                opts = both;
+            }
+        }
         let start = self.clone();
         let report = if opts.light.is_empty() {
             let r = run(self, &opts, &targets);
