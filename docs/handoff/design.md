@@ -1,4 +1,4 @@
-# design: current state (2026-12-23 21:10 UTC)
+# design: current state (2026-12-23 21:30 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md; the lead's reviews:
 /root/lead-scratch/design/review-design-1.md and -2.md. Print at most ~40 lines per call; end the turn at 180k tokens, unasked.
@@ -7,13 +7,20 @@ parked/design-ui), design-theme (detached, only for this file). Scratch: /root/d
 
 ## Land 1 is on main (f3f939f9); look has been told
 
-## Land 2: `41379bd238` (parked/design-land2), checked out in design-handoff; not queued yet (21:10: its compare still waits in spark's queue)
+## Land 2: `41379bd238` (parked/design-land2), checked out in design-handoff; not queued yet (21:10: its compare is read, six fixes to do)
 
 - Tests of theme, ui, app-core, part-studio-ui and drawing-ui passed on ymini (1794 passed, 0 failed). It merges cleanly with main and with look's fcef60af.
-- **Missing: the second Classic compare**, waiting for spark's slot (the first ticket was lost at my two-hour limit;
-  queued again 20:51 by ~/tmp/design/ticket.sh, which runs on spark by itself; log there: ~/tmp/design/land2cmp.log, ends with "exit"; pictures ~/tmp/design/px2; for a summary point pxsum.sh at px2). The first had 125 of 142 pictures different, few
-  causes, all fixed in `dd58a2e4f3` and `41379bd238`. Taken for noise, to be confirmed: 3D outlines in measure-two-faces 02 and 05, view-cube-iso 03;
-  the very faint 768 px in drw-bom-table.light.
+- **Second Classic compare read (21:29): 101 of 142 pictures the same, 41 different. Not ready to land: six small changes to Classic are real.**
+  Fix them in design-handoff (and carry the fix into design-ui), then compare again the 11 scenes named here, not all of them:
+  1. the form slider's filled track in dark is darker than before (extrude-symmetric.dark 01, 73x2 at 495,510);
+  2. the ✓ of a ticked checkbox is smaller, and in dark its light blue outline is gone (extrude-symmetric 02, fillet-asymmetric-toggle 02, sketch-key-m 01);
+  3. "Delete profile", disabled, has a slightly other grey, by 6 levels (prefs-shortcuts-tabs, all);
+  4. the bold tooltip ("Direction") is 2 px wider and 1 px higher (extrude-end-type-up-to-face 03);
+  5. an open or focused dropdown's blue underline is 2 px thick, was 1 (plane-mid-plane 02, 194x1 at 488,259);
+  6. the sketch dialog's foot button stands 1 px further left (sketch-key-m, at x 684).
+  Noise: docs-columns-all (the clock), appearance-part-mixer-tab 03 (the caret), view-cube-iso.light 03 (the old build differs from itself by the
+  same 15329 px). **Open: view-cube-iso 01 and measure-two-faces.dark 05**, where the old build gave the same picture twice and the new one another.
+  Pictures on spark: ~/tmp/design/px2/a (old) and b (new); enlarged pairs /root/design-scratch/pxz.png.
 - Compare good: run land.sh from design-handoff in the background with NOSHAPE_LAND_QUEUE_HOST=vibe2.
 
 ## agent/design-ui `a03c6cc285` (parked/design-ui), rebased onto `41379bd238`
@@ -25,8 +32,8 @@ parked/design-ui), design-theme (detached, only for this file). Scratch: /root/d
   fills them and outlines them only while their line has a colour (focus, error). It was put in by script (/root/design-scratch/boxes.py): look at
   the pictures of a few dialogs. Left out: table cells, sketch and drawing in-canvas fields, datum, gdt, triad, Create drawing's name.
 - Checked: clippy of all 14 app crates 0 problems (all in). Tests of ui, theme and assembly-ui 328 passed, 0 failed, but on the tree **before**
-  input_box; the guard's 2 tests pass on the commit. **Running** on the commit: all other app crates and assembly-ui again
-  (/root/design-scratch/in1.log on ymini, in2.log on ymini2).
+  input_box; the guard's 2 tests pass on the commit. **All app crates pass on the commit: 2282 passed,
+  0 failed, 19 ignored.**
 - **The check for fades is written, not run**: ~/tmp/design/fades.sh and fades.py on spark (counts how often the picture changes after each move
   or click; steps in fades.txt, their places read off a picture). It runs by itself after the pictures; its lines are at the end of
   buildpics.log, windows in fades-start.png and fades-end.png (look at them: were the clicks where they should be?).
