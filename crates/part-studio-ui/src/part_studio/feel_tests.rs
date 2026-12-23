@@ -2615,9 +2615,44 @@ fn sketch_tools_take_a_part_edges_midpoint_as_a_point(cx: &mut TestAppContext) {
                 _ => false,
             };
             assert!(same, "{tool:?} at {q:?}: {picks:?}, not {point:?}");
+            // Its feature's row lights, by the midpoint as by the edge (live hm1223-userflow6 s189).
+            let lit = cx.update(|cx| view.read(cx).related_features(cx).into_iter().collect::<Vec<_>>());
+            let edge_of = cx.update(|cx| view.read(cx).studio(cx).unwrap().features.iter().position(|f| lit == [f.id]));
+            assert!(edge_of.is_some_and(|i| i > 0), "{tool:?} at {q:?} lights {lit:?}");
             gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("escape");
         }
     }
+    // Midpoint with the sketch's own point first (live2 hm1223-edgemid2): the edge's middle 6 px off is a second point,
+    // no constraint; the arc 16 px off its middle takes the point to its middle and stays where it is.
+    let own = DVec2::new(0.030, 0.015);
+    let click = |cx: &mut TestAppContext, q: DVec2| {
+        let p = at(cx, q.x, q.y);
+        pointer.move_to(cx, &view, p);
+        pointer.click(cx, &view, p);
+    };
+    let tool = |cx: &mut TestAppContext, t: Tool| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(t, w, cx))).unwrap();
+        draw(cx, window);
+    };
+    let point = |cx: &mut TestAppContext| cx.update(|cx| {
+        let d = view.read(cx).sketch_data(cx).unwrap();
+        let p = d.sketch.entities().find(|e| e.kind() == noshape_sketch::EntityKind::Point && !e.external).unwrap().id;
+        (d.sketch.point(p).unwrap(), d.sketch.constraints().filter(|c| matches!(c.kind, noshape_sketch::ConstraintKind::Midpoint { .. })).count())
+    });
+    tool(cx, Tool::Point);
+    click(cx, own);
+    tool(cx, Tool::Constraint(ConstraintTool::Midpoint));
+    click(cx, own);
+    click(cx, arc_near);
+    let picks = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().tool_picks().len());
+    let (p, made) = point(cx);
+    assert!(picks == 2 && made == 0 && p.distance(own) < 1e-5, "beside the middle: {picks} picks, {made} constraints, the point at {p:?}");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("escape");
+    tool(cx, Tool::Constraint(ConstraintTool::Midpoint));
+    click(cx, own);
+    click(cx, arc_far);
+    let (p, made) = point(cx);
+    assert!(made == 1 && p.distance(arc_mid) < 1e-5, "on the arc: {made} constraints, the point at {p:?}, the middle {arc_mid:?}");
 }
 
 /// Live B357 dov357-origin-first (psui REQUESTS DIM-ORIGIN-VERTEX): in a sketch on the block's top face, the Dimension

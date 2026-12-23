@@ -1065,11 +1065,18 @@ impl Sketch {
     fn midpoint_onto_arc(&mut self, point: EntityId, arc: EntityId) {
         let Some(Curve2::Arc { center, radius, start_angle, end_angle }) = self.curve(arc) else { return };
         let (Some(p), Some((s, e))) = (self.point(point), self.endpoints(arc)) else { return };
+        let span = end_angle - start_angle;
+        // A part's edge stays where it is: the point goes to its middle, from any side (live2 hm1223-edgemid2 s74).
+        if self.entity(arc).is_some_and(|e| e.external) {
+            if self.constraints_on(point).is_empty() {
+                let _ = self.set_point(point, center + DVec2::from_angle(start_angle + span * 0.5) * radius);
+            }
+            return;
+        }
         if [point, arc, s, e].iter().any(|id| !self.constraints_on(*id).is_empty()) {
             return;
         }
         let d = p - center;
-        let span = end_angle - start_angle;
         let at = (d.y.atan2(d.x) - start_angle).rem_euclid(std::f64::consts::TAU);
         if d.length() < 1e-12 || at >= span {
             return;

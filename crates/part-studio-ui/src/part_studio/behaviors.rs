@@ -1834,8 +1834,9 @@ impl PartStudioView {
             if picked.is_some() && self.unresolved_pick_creator(r).is_some() {
                 continue;
             }
-            // A dialog's "Edge point" lights nothing (live pl94-line-angle s11, cv50-bridging-spline-to-corner s10).
-            if picked.is_some() && matches!(r, Reference::Implicit { .. }) {
+            // A dialog's "Edge point" lights nothing (live pl94-line-angle s11, cv50-bridging-spline-to-corner s10); a
+            // sketch tool's lights its edge's feature (live hm1223-userflow6 s189).
+            if picked.is_some() && matches!(r, Reference::Implicit { .. }) && !taken_from.contains(r) {
                 continue;
             }
             // A point on an edge (its midpoint, an end) stands for that edge (live ui-parity fillet-asymmetric-toggle:
