@@ -241,7 +241,7 @@ impl AssemblyView {
 
     /// Insert: one instance per picked hole, fastened there, or one that
     /// follows the cursor and snaps to mate connectors (click places it).
-    fn std_insert(&mut self, mode: Stack, cx: &mut Context<Self>) {
+    pub(super) fn std_insert(&mut self, mode: Stack, cx: &mut Context<Self>) {
         let spec = self.std_spec();
         // Live: a size the server can't build inserts nothing.
         if let Some(msg) = self.ui.std.failed_size.as_deref().and_then(|f| standard::component(&spec).and_then(|c| c.failure(f))) {
@@ -274,10 +274,15 @@ impl AssemblyView {
         }
         let flip = self.ui.std.flip;
         let ids = self.edit_insert(&noshape_ops::assembly::insert_standard_description(&spec), cx, |a| noshape_ops::assembly::insert_standard(a, &spec, &holes, flip, mode));
-        if let Some(ids) = ids
-            && holes.is_empty()
-        {
-            self.start_placing(ids, cx);
+        if let Some(ids) = ids {
+            if holes.is_empty() {
+                self.start_placing(ids, cx);
+            } else {
+                // The holes picked before are used up: nothing stays selected (live sc17-edge-preselect-insert,
+                // -face-preselect-insert).
+                self.clear_selection();
+                self.refresh_scene(false, cx);
+            }
         }
         self.message = None;
         cx.notify();

@@ -2654,6 +2654,18 @@ fn sketch_tools_take_a_part_edges_midpoint_as_a_point(cx: &mut TestAppContext) {
     click(cx, arc_far);
     let (p, made) = point(cx);
     assert!(made == 1 && p.distance(arc_mid) < 1e-5, "on the arc: {made} constraints, the point at {p:?}, the middle {arc_mid:?}");
+    // Taken back, then beside the middle again (live2 hm1223-edgemid2 s98): two picks as before.
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("escape");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("secondary-z");
+    draw(cx, window);
+    let (p, made) = point(cx);
+    assert!(made == 0 && p.distance(own) < 1e-5, "undone: {made} constraints, the point at {p:?}");
+    tool(cx, Tool::Constraint(ConstraintTool::Midpoint));
+    click(cx, own);
+    click(cx, arc_near);
+    let picks = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().tool_picks().len());
+    let (p, made) = point(cx);
+    assert!(picks == 2 && made == 0 && p.distance(own) < 1e-5, "beside the middle after an undo: {picks} picks, {made} constraints, the point at {p:?}");
 }
 
 /// Live B357 dov357-origin-first (psui REQUESTS DIM-ORIGIN-VERTEX): in a sketch on the block's top face, the Dimension

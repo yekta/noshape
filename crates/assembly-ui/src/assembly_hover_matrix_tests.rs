@@ -882,6 +882,35 @@ fn auto_size_takes_a_holes_rim_and_refuses_a_flat_face(cx: &mut TestAppContext) 
     assert_eq!((size.as_str(), selected, message.as_str()), ("M8", 0, "Component has been sized to M8."), "the hole's rim");
 }
 
+/// Live sc17-edge-preselect-insert, -face-preselect-insert: the hole's rim or the face round it selected, then Insert
+/// puts the bolt in the hole and leaves nothing selected.
+#[gpui::test]
+fn a_fastener_inserted_on_a_selected_hole_leaves_nothing_selected(cx: &mut TestAppContext) {
+    use noshape_model::assembly::standard::{CATALOGUE, StandardSpec};
+    let Some(_gpu) = gpu_pointer() else { return };
+    for (what, at) in [("rim", [5., 0., 20.]), ("face", [15., -10., 20.])] {
+        let m = matrix_of(cx, &format!("preselect-{what}"), &named_start("pin-block-apart"), |h| take_camera([35., 0., 22.], 0.06966, h));
+        let p = m.screen(cx, at);
+        m.hover(cx, p);
+        m.click_at(cx, p);
+        let state = |cx: &mut TestAppContext| cx.update(|cx| {
+            let v = m.view.read(cx);
+            (v.ui.entity_sel.len(), v.selected.len(), v.assembly(cx).unwrap().instances.len())
+        });
+        // (Its instance goes along in `selected`.)
+        assert_eq!(state(cx), (1, 1, 2), "{what} selected");
+        cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| {
+            v.toggle_insert(w, cx);
+            let mut spec = StandardSpec::new(CATALOGUE.iter().find(|c| c.name == "Hex head bolt grade A & B ISO 4014").unwrap());
+            spec.set_size("M10");
+            v.ui.std.spec = Some(spec);
+            v.std_insert(noshape_ops::assembly::Stack::Plain, cx);
+        })).unwrap();
+        settle(cx, m.window, &m.view);
+        assert_eq!(state(cx), (0, 0, 3), "{what}: inserted, nothing selected");
+    }
+}
+
 /// Live asm-hover-combined-1126 (4) d4b / d4e (live's three parts): Fastened with both picks in and the preview shown
 /// (Part 3 moved onto Part 1's top), Part 1's front face hovered: Part 1's edges light (#f0d010 > #f0d070) beside the
 /// face's outline and its connector; Part 2's side hovered: its outline lights tan (#505050 > #d0b070).
