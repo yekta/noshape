@@ -37,26 +37,28 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (2026-12-23 10:22 UTC; read this section first)
+## NOW (2026-12-23 11:33 UTC; read this section first)
 
 **0. New rule (lead, 12-23; docs/DESIGN.md, AGENTS.md, af5ea233d4).** Noshape has a look of its own, themeable; behaviour stays Onshape's.
 - No more work whose only aim is Onshape's look. Which state shows when (what is highlighted, when a tooltip or note appears, what wins a click) stays mine, P0 / P1. Closed as "own look": FEEL-DRW-CENTERLINE-GRIPS, FEEL-EDIT-BODY-TINT.
 - No new typed-in colours, sizes, radii or opacities; new UI from `noshape-ui` as soon as the component exists.
 - Agents design (crates/theme, crates/ui, gallery, then the screens) and look (icons, view cube, 3D look): ids in the roster. design asks before editing a part-studio-ui file I have open: small worktrees, land often, answer at once.
 
-**1. Landings.** On main: Mass' Override box lists its units (922d740d72). Nothing of mine is queued. **Uncommitted, both behaviour:**
-- psui-uf3 (sketch.rs, sketch_ui_tests.rs; copy /root/psui-scratch/text-box-line.patch): a text right-clicked within 5 px of its box's line has that line's menu (hm1217-tdel-dt s92, hm1217-tcnt-abc-n2 s40; live2's answer of 06:30). Mac run `/root/psui-scratch/mc.sh "rclick text letter sketch_menu context_menu"` waits for ymini's slot -> mc.log. When it passes: rebase, commit, land, replay both takes.
-- psui-spark (branch psui-fast; copy /root/psui-scratch/palette-reads.patch): a dimension whose palette was clicked into reads selected in the test export (drw-dimension-text-above-below s9; the app was right already). Spark run: 40 passed, 1 FAILED, my new test a_dimension_whose_palette_was_clicked_into_reads_selected: its fixture has no dimension with its text over a view (the `expect` before any check), so move one there in the test. Then palrd.sh again, and the 41 palette takes: the app to spark:~/tmp/psui/drwpalapp, `drwpal.sh drwpal 420 520` in the slot (the app built at ~10:16 still has a dropped centerline change: don't use it).
+**1. First: MC-CYL-AXIS-ENDS (P0, FEEL-MC-CYL-SIDE-AXIS-MID).** live2 confirmed it at 10:46 (relay, as the lead passed it on): on a cylinder's side the FIRST move onto the face gives the axis middle; every later move gives the nearest on screen of bottom, middle and top, hidden or not; leaving the face starts over.
+- Not coded yet. The choice is `choose` in crates/assembly/src/assembly/inference.rs; it needs to know whether this is the first move on the face (state in the hover, reset when the face is left). The cells cyl6 and cyl10 are in /root/psui-scratch/mc-cyl-test.patch: read them again against this rule before using them. Mac tests: `/root/psui-scratch/mc.sh "<filter>"` -> mc.log.
+- Not the same thing: "Fastened on a rounded corner" in live/behaviours.md (assembly, clicks on a rounded face).
 
-**2. Waiting for live2 (REQUESTS, psui 12-23):**
-- DIM-VALUE-HIT-BOX (P1, hm1217-flow s222): ours' 27 px box round a dimension's value takes a click live gives to the circle beside it. The failing test is /root/psui-scratch/rim-test.patch. Fix: the box's height and place in `sketch_dimension_overlay` (sketch.rs), once measured (angled view: 23 px, from 9.5 above to 13.5 below the value).
-- MC-CYL-AXIS-ENDS (P0, FEEL-MC-CYL-SIDE-AXIS-MID): when a cylinder's side gives an axis end. The cells cyl6 and cyl10 are in /root/psui-scratch/mc-cyl-test.patch; the rule is `choose` in crates/assembly/src/assembly/inference.rs.
-- ce438-sketch-plane-repick's shot (P3). (tdel-dt s92 was answered at 06:30 in the relay.)
+**2. Then DIM-VALUE-HIT-BOX (P1, hm1217-flow s222)**, when live2's number arrives: ours' 27 px box round a dimension's value takes a click live gives to the circle beside it. Failing test: /root/psui-scratch/rim-test.patch. Fix: the box's height and place in `sketch_dimension_overlay` (sketch.rs; angled view 23 px, from 9.5 above to 13.5 below the value).
 
-**3. Replays.** Both batches done on main 9acf392f31: tix4a 20 of 26, tix4b 22 of 26; tickets ticked / noted. The takes that differ: hm1217-flow s222, hm1218-thinreach-rb s175, if356-cube-right s5 (asked of live2), hm1217-tdel-dt s92, -tcnt-abc-n2 s40, drw-dimension-text-above-below s9 (fixes above, untested), mp413-override-mass (fixed on main, to replay), ver381-delete-branch (live's server delay). Left to run: mp410-variance once more on current main. flowdump (hm1217-flow s222): our click there takes a dimension (constraint 7), its label box is the cause: DIM-VALUE-HIT-BOX.
+**3. Two fixes committed, tests pass, neither landed: each waits for its replay.** Both are in the app built on spark at 10:54 (~/tmp/psui/drwpalapp).
+- Text menu: psui-uf3, branch psui-tix, 68dea2f412 (sketch.rs, sketch_ui_tests.rs). A text right-clicked within 5 px of a line of its box (four sides and the upright middle) has Copy, Transform and Align view; a straight letter edge within 1.8 px goes first and has Extrude and Revolve. Mac: 45 passed. The 5 and 1.8 px come from the takes; my distances for the letter i (hm1217-tcnt-il-n2) don't fit them everywhere, so its replay decides. Batch **txt16** (22 takes). If they match: land with /root/psui-scratch/land-tix.sh as unit psui-uf3.
+- Palette reading: psui-spark, branch psui-fast, 88afbe0da6 (drawing-ui: the test export only; the app was right). Spark: 41 passed. Batch **drwpal** (44 takes: 41 palette takes, vp136-scale-ratio, mp410-variance, mp413-override-mass). If they match: land it and tick DRW-DIMENSION-PALETTE. The branch also has a4b58903ab, a copy of the text commit for the shared app: drop it before landing.
+- Both batches were queued in spark's slot at 10:55 and had not started at 11:27. Results: spark ~/tmp/psui/<batch>.done and <batch>/*.txt; `bash /root/psui-scratch/waitdone.sh <batch>` waits and prints those that don't match.
 
-- Asked of live2 on 12-23, all P3: CUBE-SAME-FACE-EDGE (if356-cube-right s5), THINREACH-PART-2 (hm1218-thinreach-rb s175), FL-FOLDER-DRAG-PILL, FL-TOP-DROP-TIP; and hm1217-tcnt s40 is the same question as tdel-dt s92 (a text's right-click menu beside a letter: Copy / Transform instead of Extrude / Revolve).
+**4. Tickets the batches settle:** DRW-VIEW-SCALE-ON-OK (vp136-scale-ratio: the label's place was fixed in b983a9389b, its last replay is older), RUNNER-TARGETS-356-413 (mp410, mp413: Mass units fixed in 922d740d72). Takes that still differ on main: hm1217-flow s222 (2), hm1218-thinreach-rb s175 and if356-cube-right s5 (asked), ver381-delete-branch (live's server delay).
 
-**4. After that:** qa's sample-3 rows when they come (before the P2s); open P0, P1, P2 (`tickets.py`). The land check's test phase: 334 s against 1,234-1,585 s before; the lead has the numbers.
+**5. Asked of live2, no answer yet, all P3:** CUBE-SAME-FACE-EDGE, THINREACH-PART-2, FL-FOLDER-DRAG-PILL, FL-TOP-DROP-TIP, ce438-sketch-plane-repick's shot.
 
-**Cleanup when done, by exact name:** branches psui-reach, psui-tools, psui-tools-land, psui-next, psui-next2, psui-next3, psui-next-backup, psui-tix-backup (now), psui-slow, psui-slowtests, psui-slow2, psui-slow3, psui-pipes, psui-hover; /tmp/psf; spark ~/tmp/psui/{uf4app,uf5app,uf5root,lblapp,lblapp2,psui-sk-test,b2app,pst,pst-p1,pst-new,pst-old,perf1.data} and ~/agents/psui-spark/target (47 GB, after 3); vibe2 ~/tmp/psui/{pstbin,pst1}; ymini ~/noshape-host/agents/psui-spark (after 2); ymini2 ~/noshape-host/agents/{psui-uf3,psui-handoff}.
+**6. After that:** qa's sample-3 rows when they come (before the P2s), then open P0, P1, P2 (`python3 /root/psui-scratch/tickets.py`). The hover matrix gets a row for each landed case.
+
+**Cleanup:** done 12-23 (14 old branches, spark's old test apps, unused build copies on both Macs; drafts kept in /root/psui-scratch/old-patches). When the batches are done, by exact name: spark ~/tmp/psui/drwpalapp and ~/agents/psui-spark/target.
