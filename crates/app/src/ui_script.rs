@@ -157,6 +157,10 @@ pub fn prepare() -> Option<PathBuf> {
     let starts_path = std::env::var_os("NOSHAPE_UI_STARTS").map(PathBuf::from).unwrap_or_else(|| path.with_file_name("starts.json"));
     let starts = if name == "empty" { json!({}) } else { read_json(&starts_path).unwrap_or_else(|e| fail(&e)) };
     let mut start = if name == "empty" { json!({ "units": "mm", "features": [] }) } else { starts.get(&name).cloned().unwrap_or_else(|| fail(&format!("no start {name} in {}", starts_path.display()))) };
+    // The document's Pressure unit, where live's isn't Pascal (README "### start").
+    if let Some(unit) = scenario.get("pressure") {
+        start["pressure"] = unit.clone();
+    }
     // A start's files are beside starts.json, in files/ (README "### start").
     if start.get("files").is_some() {
         start["files_dir"] = json!(starts_path.with_file_name("files"));

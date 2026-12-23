@@ -53,6 +53,7 @@ inside it holds that format's while the last export was another one (export-part
 A name from `starts.json`: a units setting and a feature list in FeatureScript terms (std's feature types and
 parameter ids; sketches as shapes with corner / centre points in mm on a named plane), so live builds it over REST
 and noshape through crates/ops. `"empty"` is a new Part Studio in mm.
+A take whose recorded document has another Pressure unit than Pascal names it: `"pressure": "Pound per square inch"`.
 
 An assembly start adds, after the features, `"assembly":
 {"instances": [{"part": "Part 1", "fixed": true}, {"part": "Part 2", "at": [60, 0, 0]}], "mates": [{"type":
