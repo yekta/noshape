@@ -1,49 +1,49 @@
-# design: current state (2026-12-23 17:57 UTC)
+# design: current state (2026-12-23 18:44 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md; the lead's reviews:
 /root/lead-scratch/design/review-design-1.md and -2.md. Print at most ~40 lines per call; end the turn at 180k tokens, unasked.
-Worktrees: noshape-wt/design-theme (land 1, branch agent/design-base), design-ui (branch agent/design-ui, pushed as
-parked/design-ui, stacked on it), design-handoff (detached, only for this file). Scratch: /root/design-scratch.
-
-## In work: no functional dead space between neighbours (the user's rule, docs/DESIGN.md "Components")
-
-WIP on agent/design-ui, `a82a2f3f11` (parked/design-ui, still based on 90acf843b6), **no test result yet**. It sits on top of the drawing dialogs' WIP, so
-it is not in land 2 (`4d91da735f`) as it stands.
-- One place: `vendor/gpui-pre/src/joined.rs` and `InteractiveElement::joined()`. A joined container gives each child a cell (middle
-  of the gap, the container's edge when at most 12 px away; a gap over 24 px is a break). A hitbox on the child's edge reaches to the
-  cell's edge, so hover, click, drag, drop and tooltip share it. What is drawn, and the containers' `gap`, stay.
-- Joined in crates/ui: menu, menu_frame, dropdown_list, segmented, toolbar, toolbar_card, rail, strip, corner_tools, tab_bar,
-  form_tabs, section_header, selection_field, picks_box. In the screens: Part Studio and sketch toolbars, undo/redo, the tab strip,
-  the Documents page's sidebar and folder switches.
-- Tests: `crates/ui/src/joined_tests.rs` (12 pointer walks, all four themes; the segmented one clicks only, in one theme). First run
-  on ymini2: background task bvj2m8077 (the first run stopped at compile errors, fixed), log `/root/design-scratch/ui-test.log`. It synced before the last edits to the screens.
-- Left: os_select's inner list (rows with a side margin stand in a scroll container that isn't joined), table rows, feature list
-  header, in_context, history panel, section dialog, assembly and drawing panels; the guard (a plain `.gap` between interactive
-  neighbours); clippy and the tests of app, part-studio-ui, start-ui, app-core. DragMoveEvent's bounds now include the reach: check the
-  tab strip's autoscroll tests.
-- Same commit: the secondary icon tone is #d1d1d1 (light) and #5e5e61 (dark), as the lead asked at 17:51. The contrast check never
-  covered it. What used it as ink (list toggle's arrow, three bridge entries) takes `text.faint` now.
+Worktrees: noshape-wt/design-handoff (detached at land 2, run land.sh for it there), design-ui (branch agent/design-ui, pushed as
+parked/design-ui), design-theme (detached, only for this file). Scratch: /root/design-scratch.
 
 ## Land 1 is on main (f3f939f9); look has been told
 
-## Land 2: rebased on main, `7fb5d135f4` (parked/design-land2), checked out in worktree design-handoff
+## Land 2: rebased on main, `7fb5d135f4` (parked/design-land2), checked out in design-handoff
 
-- One conflict (feature_dialog.rs: psui's `debug_selector` on the tabs), solved. Tests of ui, app-core and part-studio-ui on ymini2:
-  background task btl4w86pu, log `/root/design-scratch/land2-test.log`.
-- **Not queued**: the Classic compare on spark still waits for its slot (task b6xqqv901; the pictures, b40mhxya2, wait too). The
-  first compare had 130 of 142 pictures different; the fixes since aren't confirmed. Explain the new result, then run land.sh from
-  design-handoff in the background with NOSHAPE_LAND_QUEUE_HOST=vibe2.
+- Tests of ui, app-core and part-studio-ui passed on ymini: 1534, 0 failed.
+- **Not queued**: the Classic compare on spark waits for its slot (first in line, behind bool's gate; remote pid 3171703, background task
+  bs4wemxn4). The pictures wait too (remote pid 3719363, task b2dxjfz7u copies them to /root/design-scratch/pics). The first compare had 130 of
+  142 pictures different; the fixes since aren't confirmed. Explain the new result (pxrep.sh), then run land.sh from design-handoff in the
+  background with NOSHAPE_LAND_QUEUE_HOST=vibe2.
 - Then rebase agent/design-ui: `git rebase --onto <land 2> 4d91da735f`.
-- Clippy of agent/design-ui (dialogs, joined containers, start-ui, app) on ymini: task b5pjm3fpi, log `quick-ymini.log`.
 
-## Next: 24 pt toolbar icons (lead 17:57)
+## agent/design-ui's tip `b6eab0d496`: nothing after `a82a2f3f11` has been compiled or tested yet
 
-Toolbar icons are 24 pt as in the mockup, in the same buttons and spacing: no button gets wider, nothing more goes into the overflow.
-Feature list, menus and dialogs keep their sizes. `TOOL_ICON` (20) and `TOOL_CELL` (32) are in app-core/src/ui.rs, and `icon_button`
-uses TOOL_ICON too, so split it. The size becomes a token; Classic keeps 20. Look's sheet:
-/root/lead-scratch/design/icons-block-24.png.
+Two runs wait for the Macs' slots: ymini2 (task bnikxj42l, log ui-test.log: pointer walks and theme tests, then clippy of theme, ui, app-core,
+part-studio-ui, drawing-ui, start-ui, app) and ymini (task b2sggb63f, log app-test.log: tests of app-core, part-studio-ui, start-ui,
+assembly-ui). I resynced both to the tip while they waited (task bpb2uj3q9): before trusting a result, check that the copy has the tip.
+Scripts: uit.sh <host>, apt.sh <host> <log> <crates…>. Assembly-ui, history-ui and drawing-ui also need clippy and tests.
 
-## agent/design-ui (parked/design-ui), rebased on land 1's `90acf843b6`
+- **No functional dead space (the user's rule, docs/DESIGN.md "Components")**: one place, `vendor/gpui-pre/src/joined.rs` and
+  `InteractiveElement::joined()`. A joined container gives each child a cell (middle of the gap, the container's edge when at most 12 px
+  away; a gap over 24 px is a break; children without width or height don't count). A hitbox on the child's edge reaches to the cell's edge,
+  so hover, click, drag, drop and tooltip share it. What is drawn, and the containers' `gap`, stay. The cell is part of the cached views' key.
+- Joined in crates/ui: menu, menu_frame, dropdown_list, segmented, toolbar, toolbar_card, rail, strip, corner_tools, tab_bar, form_tabs,
+  section_header, selection_field, picks_box, list_panel. In the screens: Part Studio and sketch toolbars, undo/redo, the tab strip, the document
+  bar, the feature list and the parts list, os_select's rows, the Documents page's sidebar, folder switches and Properties footer, the mate
+  bar, Insert's header, the drawing's cell panel, the history header.
+- Tests: `crates/ui/src/joined_tests.rs`: 13 pointer walks, along the middle and both sides of each group, all four themes (the segmented one clicks
+  only, one theme). The walks along the sides are new: a group that fails there may only need a larger `edge`.
+- The guard has a kind `dead-space`: plain gaps with two or more things to click, read off the indentation; numbers per crate only go
+  down (its two tests pass, run alone with /root/design-scratch/guard2/run.sh; dead.py <part of a path…> lists the places). DragMoveEvent's
+  bounds include the reach: check the tab strip's autoscroll tests.
+- Left for the rule: table rows, in_context, the places dead.py lists (many are only rows with a button inside).
+- **24 pt toolbar icons** (lead 17:57): `size.icon-tool` (24; Classic 20) replaces the unused `icon-large`; `bar_icon()` in app-core/src/ui.rs; same
+  buttons, a labelled one gives the 4 px from its own room. Panel headers, rail and menus keep 20. To be seen in pictures.
+- The secondary icon tone is #d1d1d1 (light) and #5e5e61 (dark); what used it as ink takes `text.faint`.
+- The drawing's Measure panel (`[drawing-dialog.picks]`), and one header and name (`drawing_bar`, `drawing_title`) for the drawing's dialogs.
+  Left by hand: drawing_extra.rs Rename, the custom table's picker, the choosers' ✕.
+
+## agent/design-ui (parked/design-ui), older notes
 
 **`e4cdcd0017` is the end of land 2** (review 2's points, menus and lists, the Documents page, `[modal]`, the fixes for Classic); on top `4d91da735f`,
 the Measure panel and Mass and section properties (`[measure]`, crates/ui/src/measure.rs), goes with it if its tests are green.
