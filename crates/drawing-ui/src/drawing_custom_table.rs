@@ -696,6 +696,7 @@ impl DrawingEditor {
                         .border_1()
                         .border_color(gpui_kit::rgb(0xaaaaaa))
                         .bg(gpui_kit::rgb(0xeeeeee))
+                        .map(noshape_ui::input_box)
                         .cursor_pointer()
                         .when_some(pending.as_ref(), |r, t| r.child(ct::badge(&t.display)))
                         .child(div().flex_1().text_size(px(14.)).child(label))

@@ -338,6 +338,7 @@ impl VisibilityDialog {
             .border_1()
             .border_color(gpui_kit::rgb(if invalid { ERROR } else { BORDER }))
             .when(open, |d| d.border_2().border_color(gpui_kit::rgb(FOCUS)).pl(px(9.)))
+            .map(noshape_ui::input_box)
             .text_size(px(14.))
             .text_color(if invalid { gpui_kit::rgb(ERROR) } else { pal.text })
             .when(!enabled, |d| d.opacity(0.5).cursor_not_allowed())

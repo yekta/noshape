@@ -777,7 +777,7 @@ impl PartStudioView {
                         .px(px(6.))
                         .gap(px(6.))
                         .child(div().id("hs-filter-btn").tooltip(crate::ui::tooltip("Filter assembly contents")).child(crate::ui::glyph("filter", 18., pal.text)))
-                        .child(div().flex_1().h(px(28.)).rounded(px(3.)).border_1().border_color(rgb(0xcccccc)).child(crate::ui::input_with_placeholder(&filter, "Filter by name", cx).appearance(false).cleanable(true).text_size(px(12.)).h(px(26.)).pl(px(5.))))
+                        .child(div().flex_1().h(px(28.)).rounded(px(3.)).border_1().border_color(rgb(0xcccccc)).map(noshape_ui::input_box).child(crate::ui::input_with_placeholder(&filter, "Filter by name", cx).appearance(false).cleanable(true).text_size(px(12.)).h(px(26.)).pl(px(5.))))
                         .child(div().id("hs-list-btn").tooltip(crate::ui::tooltip("Show search results as list")).child(crate::assets::icon("list", 18., cx))),
                 )
                 .child(tree)
@@ -982,6 +982,7 @@ impl PartStudioView {
             .border_1()
             .border_color(rgb(if editing { 0xdddddd } else { 0x9aa5af }))
             .bg(rgb(0xffffff))
+            .map(noshape_ui::input_box)
             .text_size(px(13.))
             .text_color(rgb(0x333333))
             .when(!editing, |d| d.cursor_pointer())

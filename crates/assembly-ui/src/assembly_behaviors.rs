@@ -1968,7 +1968,7 @@ impl AssemblyView {
                         ),
                 )
                 // Live: a 214 px white field with a 1 px `#1651b0` border, 3 px in.
-                .child(gpui_kit::base::input::input_frame(div().m(px(3.)).h(px(30.)).px(px(4.)).flex().items_center().border_1().border_color(rgb(0x1651b0)).bg(rgb(0xffffff)).child(Input::new(&d.input).appearance(false).text_size(px(13.33)).text_color(rgb(0x000000)).pl(px(2.)))))
+                .child(gpui_kit::base::input::input_frame(div().m(px(3.)).h(px(30.)).px(px(4.)).flex().items_center().border_1().border_color(rgb(0x1651b0)).bg(rgb(0xffffff)).map(noshape_ui::input_box).child(Input::new(&d.input).appearance(false).text_size(px(13.33)).text_color(rgb(0x000000)).pl(px(2.)))))
                 .into_any_element(),
         )
     }
@@ -3578,78 +3578,43 @@ impl AssemblyView {
         let current = self.ui.filter.clone();
         // Onshape filter row (live assembly/10): funnel, a 30 px "Filter by name"
         // box (1 px #aaa, radius 3, italic gray placeholder), then the ≡ list button.
-        h_flex()
-            .h(px(30.))
-            .mt(px(7.))
-            .flex_none()
-            .pl(px(5.))
-            .pr(px(8.))
-            .gap(px(12.))
-            .child(
-                // Live assembly/752: the funnel turns blue while the filter has text.
-                Button::new("asm-filter-cmds").ghost().child(crate::assets::icon(if current.is_empty() { "filter" } else { "filter-active" }, 20., cx)).w(px(22.)).h(px(26.)).p_0().tooltip("Filter assembly contents").os_dropdown_menu("asm-filter-cmds-dd", false, move |mut menu, _, _| {
-                    for c in FilterCommand::ALL {
-                        let v = view.clone();
-                        let current = current.clone();
-                        menu = menu.item(crate::os_menu::OsMenuItem::new(format!("{}  {}", c.label(), c.token())).checked(current.commands.contains(&c)).on_click(move |_, window, cx| {
-                            v.update(cx, |this, cx| {
-                                let text = this.ui.filter_input.as_ref().map(|s| s.read(cx).value().to_string()).unwrap_or_default();
-                                let mut words: Vec<String> = text.split_whitespace().map(|w| w.to_string()).collect();
-                                if let Some(i) = words.iter().position(|w| w.eq_ignore_ascii_case(c.token())) {
-                                    words.remove(i);
-                                } else {
-                                    words.insert(0, c.token().to_string());
-                                }
-                                this.set_list_filter(&words.join(" "), window, cx);
-                            })
-                        }));
-                    }
-                    menu
-                }),
-            )
-            .child(
-                div()
-                    .id("asm-filter-box")
-                    .w(px(122.))
-                    .flex_none()
-                    .relative()
-                    .h(px(30.))
-                    .px(px(1.))
-                    .flex()
-                    .items_center()
-                    .border_1()
-                    .border_color(gpui_kit::rgb(0xaaaaaa))
-                    .rounded(px(3.))
-                    // Live (dom/assembly-lists): the box has the funnel's tooltip.
-                    .tooltip(crate::ui::tooltip("Filter assembly contents"))
-                    .child(crate::ui_script::mark(div().flex_1().child(crate::ui::input_with_placeholder(&st, "Filter by name", cx).appearance(false).text_size(px(13.33)).pl(px(5.))), || "field:Filter by name".into()))
-                    .when(self.ui.filter_focused && self.ui.filter.is_empty(), |d| d.child(div().absolute().top(px(31.)).left_0().child(deferred(anchored().child(filter_help())).with_priority(2)))),
-            )
-            .child(div().flex_1())
-            .child({
-                // Live assembly/750–753: a 30 px toggle (no menu); hover #eaeaea,
-                // on `os-active`: #eaeaea pressed in under a #b6b6b6 top edge.
-                let flat = self.ui.filter_flat;
-                div()
-                    .id("asm-filter-flat")
-                    .size(px(30.))
-                    .flex_none()
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    .rounded(px(2.))
-                    .cursor_pointer()
-                    .hover(|d| d.bg(gpui_kit::rgb(0xeaeaea)))
-                    .relative()
-                    .when(flat, |d| d.bg(gpui_kit::rgb(0xeaeaea)).border_l_1().border_r_1().border_color(gpui_kit::rgb(0xe4e4e4)).child(div().absolute().top_0().left_0().right_0().h(px(1.)).bg(gpui_kit::rgb(0xb6b6b6))))
-                    .child(crate::assets::icon("instance-list-view", 20., cx))
-                    .tooltip(|w, cx| gpui_kit::component::tooltip::Tooltip::new("Show search results as list").build(w, cx))
-                    .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
-                        this.ui.filter_flat = !this.ui.filter_flat;
-                        cx.notify();
-                    }))
-            })
-            .into_any_element()
+        // Live assembly/752: the funnel turns blue while the filter has text.
+        let funnel = Button::new("asm-filter-cmds").ghost().child(crate::assets::icon(if current.is_empty() { "filter" } else { "filter-active" }, 20., cx)).w(px(22.)).mr(px(-2.)).h(px(26.)).p_0().tooltip("Filter assembly contents").os_dropdown_menu("asm-filter-cmds-dd", false, move |mut menu, _, _| {
+            for c in FilterCommand::ALL {
+                let v = view.clone();
+                let current = current.clone();
+                menu = menu.item(crate::os_menu::OsMenuItem::new(format!("{}  {}", c.label(), c.token())).checked(current.commands.contains(&c)).on_click(move |_, window, cx| {
+                    v.update(cx, |this, cx| {
+                        let text = this.ui.filter_input.as_ref().map(|s| s.read(cx).value().to_string()).unwrap_or_default();
+                        let mut words: Vec<String> = text.split_whitespace().map(|w| w.to_string()).collect();
+                        if let Some(i) = words.iter().position(|w| w.eq_ignore_ascii_case(c.token())) {
+                            words.remove(i);
+                        } else {
+                            words.insert(0, c.token().to_string());
+                        }
+                        this.set_list_filter(&words.join(" "), window, cx);
+                    })
+                }));
+            }
+            menu
+        });
+        let typed = crate::ui_script::mark(div().flex_1().child(crate::ui::input_with_placeholder(&st, "Filter by name", cx).appearance(false).text_size(px(13.33)).pl(px(5.))), || "field:Filter by name".into());
+        let field = noshape_ui::search_input(div())
+            .id("asm-filter-box")
+            // Live (dom/assembly-lists): the box has the funnel's tooltip.
+            .tooltip(crate::ui::tooltip("Filter assembly contents"))
+            .child(typed)
+            .when(self.ui.filter_focused && self.ui.filter.is_empty(), |d| d.child(div().absolute().top(px(31.)).left_0().child(deferred(anchored().child(filter_help())).with_priority(2))));
+        // Live assembly/750–753: a toggle (no menu) beside the box.
+        let flat = noshape_ui::search_toggle(div().id("asm-filter-flat"), self.ui.filter_flat, crate::assets::icon("instance-list-view", 20., cx))
+            .tooltip(|w, cx| gpui_kit::component::tooltip::Tooltip::new("Show search results as list").build(w, cx))
+            .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                this.ui.filter_flat = !this.ui.filter_flat;
+                cx.notify();
+            }));
+        // The whole box takes clicks and shows the I-beam.
+        let field = gpui_kit::base::input::input_frame(field);
+        noshape_ui::search_line(div()).child(noshape_ui::search_box(div()).child(funnel).child(field)).child(flat).into_any_element()
     }
 
     /// Does an instance row pass the list filter?

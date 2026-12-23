@@ -387,7 +387,7 @@ impl DrawingEditor {
                 // Rows placed as live's (drw-section-exclude-from-cut / -edit-depth-direction clicks: the input at y 121, the flip
                 // row 153, Exclude from cut 234).
                 // As the creating dialog's: an underline, 2 px while focused (live drawing/20, workflows-1123 08 s7).
-                .child(div().px(px(10.)).pt(px(8.)).child(gpui_kit::base::input::input_frame(div().h(px(25.)).flex().items_end().map(|d0| if label_focused { d0.border_b_2() } else { d0.border_b_1() }).border_color(pal.accent).child(Input::new(&label).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).appearance(false).small()))))
+                .child(div().px(px(10.)).pt(px(8.)).child(gpui_kit::base::input::input_frame(div().h(px(25.)).flex().items_end().map(|d0| if label_focused { d0.border_b_2() } else { d0.border_b_1() }).border_color(pal.accent).map(noshape_ui::input_box).child(Input::new(&label).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).appearance(false).small()))))
                 // The tool button (live 499–504, as in the creating dialog): the cutting line's points are being picked,
                 // so it shows active; Opposite direction at the row's right end, its arrow turned by each click (live2
                 // drw-section-edit-depth-direction, live section-probe-1121).

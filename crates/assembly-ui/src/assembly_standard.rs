@@ -564,7 +564,7 @@ impl AssemblyView {
             // Live skb/800: both fields editable (white), ⟲ resets the
             // Description, the note, then [Save] [Cancel].
             let field = |st: &Entity<InputState>| {
-                gpui_kit::base::input::input_frame(div().w(px(161.)).h(px(26.)).flex_none().bg(gpui_kit::rgb(0xffffff)).border_b_1().border_color(gpui_kit::rgb(0xcccccc)).child(crate::os_ui::input_h(Input::new(st).appearance(false).text_size(px(12.)), 25.))).into_any_element()
+                gpui_kit::base::input::input_frame(div().w(px(161.)).h(px(26.)).flex_none().bg(gpui_kit::rgb(0xffffff)).border_b_1().border_color(gpui_kit::rgb(0xcccccc)).map(noshape_ui::input_box).child(crate::os_ui::input_h(Input::new(st).appearance(false).text_size(px(12.)), 25.))).into_any_element()
             };
             let reset = small_button("std-description-reset").child(crate::assets::icon(&icon_path("reset-default"), 18., cx)).tooltip(crate::ui::tooltip("Reset to default")).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                 let d = this.std_spec().description();

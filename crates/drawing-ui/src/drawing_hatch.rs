@@ -538,6 +538,7 @@ impl DrawingEditor {
                 .border_b_1()
                 .border_color(gpui_kit::rgb(RULE))
                 .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
+                .map(noshape_ui::input_box)
                 .child(div().flex_1().child(Input::new(input).text_size(px(13.33)).text_color(gpui_kit::rgb(0x333333)).appearance(false).xsmall()))
                 .child(crate::ui_script::wrap(div().capture_any_mouse_down(move |_, _, cx| pressed.set(crate::os_ui::dropdown_open(id, cx))).child(Button::new(id).ghost().xsmall().dropdown_caret(true).on_click(move |_, window, cx| {
                     if was_open.take() {

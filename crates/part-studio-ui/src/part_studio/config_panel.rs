@@ -1525,6 +1525,7 @@ impl PartStudioView {
                         .rounded(px(2.))
                         .flex()
                         .items_center()
+                        .map(noshape_ui::input_box)
                         .child(crate::ui::input_with_placeholder(&filter, "Filter inputs", cx).appearance(false).small().text_size(px(13.33)).pl(px(6.)))
                         .child(canvas({
                             let a = self.ui.cfg_filter_anchor.clone();
@@ -2510,6 +2511,7 @@ impl PartStudioView {
                 .border_1()
                 .border_color(gpui_kit::rgb(0xbbbbbb))
                 .rounded(px(3.))
+                .map(noshape_ui::input_box)
                 .cursor_pointer()
                 .text_size(px(13.33))
                 .text_color(pal.text)
@@ -3013,6 +3015,7 @@ impl PartStudioView {
                                     .border_b_1()
                                     .border_color(if bad { gpui_kit::rgb(0xbd3039) } else { gpui_kit::rgb(0xd7d7d7) })
                                     .when(bad, |d| d.bg(gpui_kit::rgb(0xf9ebec)))
+                                    .map(noshape_ui::input_box)
                                     .child(Input::new(st).small().appearance(false).text_size(px(14.)).when(right, |i| i.text_align(TextAlign::Right))),
                             ))
                             .into_any_element()

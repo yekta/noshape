@@ -1066,6 +1066,7 @@ impl AssemblyView {
                             .rounded(px(2.))
                             .flex()
                             .items_center()
+                            .map(noshape_ui::input_box)
                             .child(crate::ui::input_with_placeholder(f, "Filter inputs", cx).appearance(false).small().text_size(px(13.)).pl(px(6.))),
                     ))
                     .into_any_element(),

@@ -450,7 +450,7 @@ impl DrawingEditor {
                                 cx.stop_propagation();
                                 this.cancel(cx);
                             }
-                        })).flex().items_end().map(|d0| if d.label_focused { d0.border_b_2() } else { d0.border_b_1() }).border_color(pal.accent).child(Input::new(&d.label).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).appearance(false).small())))
+                        })).flex().items_end().map(|d0| if d.label_focused { d0.border_b_2() } else { d0.border_b_1() }).border_color(pal.accent).map(noshape_ui::input_box).child(Input::new(&d.label).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).appearance(false).small())))
                         .child(
                             h_flex()
                                 .mt(px(5.))

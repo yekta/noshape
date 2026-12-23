@@ -197,7 +197,16 @@ tokens! {
 
 tokens! {
     /// The search box over a list and the room around it.
-    SearchLook { height: f32, top: f32, bottom: f32, left: f32, right: f32, gap: f32 }
+    SearchLook {
+        height: f32, top: f32, bottom: f32, left: f32, right: f32, gap: f32,
+        /// The room between the box and a button beside it.
+        beside: f32,
+        /// The box's own width beside a button; 0: all there is.
+        beside_width: f32,
+        /// The outline of a pressed button beside it, and its top edge.
+        toggle_line: Color,
+        toggle_edge: Color,
+    }
 }
 
 tokens! {

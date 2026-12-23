@@ -256,6 +256,7 @@ impl PartStudioView {
                         .border_b_1()
                         .border_color(if err.is_some() { gpui_kit::rgb(0xbd3039) } else { gpui_kit::rgb(0xd7d7d7) })
                         .when(err.is_some(), |d| d.bg(gpui_kit::rgb(0xf9ebec)))
+                        .map(noshape_ui::input_box)
                         .child(Input::new(st).small().appearance(false).text_size(px(13.33))),
                 ))
                 // An empty message: the error look without a tooltip.

@@ -504,6 +504,7 @@ impl PartStudioView {
                             .items_center()
                             .border_1()
                             .border_color(gpui_kit::rgb(0xd7d7d7))
+                            .map(noshape_ui::input_box)
                             .text_size(px(13.33))
                             .child(div().flex_1().truncate().child(libraries.get(library).cloned().unwrap_or_default()))
                             // Live (assign-material-01): a native select's 8 x 6 #777 arrow.
@@ -577,6 +578,7 @@ impl PartStudioView {
                         cx.stop_propagation();
                         cx.notify();
                     }))
+                    .map(noshape_ui::input_box)
                     .child(div().flex_1().child(Input::new(&search).text_size(px(14.)).appearance(false)))
                     .when(!query.is_empty(), |d| {
                         d.child(
@@ -599,6 +601,7 @@ impl PartStudioView {
                         .pr(px(10.))
                         .border_1()
                         .border_color(gpui_kit::rgb(0xd7d7d7))
+                        .map(noshape_ui::input_box)
                         .cursor_pointer()
                         // Live's select box is also "Select box activate" (mp410-material s5: a click opens the list, the
                         // search keeps the keyboard).

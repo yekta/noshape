@@ -1102,6 +1102,7 @@ impl SelectItemPanel {
                 .rounded(px(3.))
                 .border_1()
                 .border_color(gpui_kit::rgb(0xcccccc))
+                .map(noshape_ui::input_box)
                 .child(crate::ui::input_with_placeholder(&search, "Search by name, folder, or configuration", cx).appearance(false).cleanable(true).text_size(px(12.)).h(px(28.)).pl(px(5.))),
         );
         let user = title(Kind::Frames);
@@ -1280,6 +1281,7 @@ impl SelectItemPanel {
                 .rounded(px(3.))
                 .border_1()
                 .border_color(gpui_kit::rgb(0xcccccc))
+                .map(noshape_ui::input_box)
                 .child(crate::ui::input_with_placeholder(&search, "Search by name, folder, or configuration", cx).appearance(false).cleanable(true).text_size(px(12.)).h(px(28.)).pl(px(5.))),
         );
         let mut libraries = Vec::new();
@@ -1492,6 +1494,7 @@ impl SelectItemPanel {
                 .rounded(px(3.))
                 .border_1()
                 .border_color(gpui_kit::rgb(0xaaaaaa))
+                .map(noshape_ui::input_box)
                 .child(crate::ui::input_with_placeholder(&search, LIBRARY_SEARCH, cx).appearance(false).cleanable(true).text_size(px(12.)).h(px(28.)).pl(px(5.))),
         );
         let mut col = v_flex().flex_1().min_h_0().gap(px(2.)).child(search_box).child(row("Library", library));
@@ -1686,6 +1689,7 @@ impl SelectItemPanel {
                 .rounded(px(3.))
                 .border_1()
                 .border_color(gpui_kit::rgb(0xcccccc))
+                .map(noshape_ui::input_box)
                 .child(crate::ui::input_with_placeholder(&search, "Search by name, folder, or configuration", cx).appearance(false).cleanable(true).text_size(px(12.)).h(px(28.)).pl(px(5.))),
         );
         let rows = hits.iter().map(|h| LibraryRow { name: h.name.clone(), root: h.root.clone(), crumbs: h.crumbs.clone(), thumb: self.thumbs.get(&h.key).cloned(), icon: "form" }).collect();
@@ -1970,7 +1974,7 @@ impl SelectItemPanel {
                     h_flex()
                         .h(px(26.))
                         .child(label(name.clone()))
-                        .child(gpui_kit::base::input::input_frame(div().flex_1().border_b_1().border_color(gpui_kit::rgb(0xd7d7d7)).child(Input::new(&field).appearance(false).text_size(px(13.33)).h(px(25.)).when(right, |i| i.text_align(TextAlign::Right)))))
+                        .child(gpui_kit::base::input::input_frame(div().flex_1().border_b_1().border_color(gpui_kit::rgb(0xd7d7d7)).map(noshape_ui::input_box).child(Input::new(&field).appearance(false).text_size(px(13.33)).h(px(25.)).when(right, |i| i.text_align(TextAlign::Right)))))
                         .into_any_element()
                 }
             };
@@ -2213,6 +2217,7 @@ impl SelectItemPanel {
                         .rounded_l(px(3.))
                         .border_1()
                         .border_color(gpui_kit::rgb(0xcccccc))
+                        .map(noshape_ui::input_box)
                         .child(crate::ui::input_with_placeholder(&url, placeholder, cx).appearance(false).cleanable(true).text_size(px(12.)).h(px(28.)).pl(px(6.))),
                 )
                 .child(
@@ -2605,6 +2610,7 @@ impl Render for SelectItemPanel {
                             .rounded(px(3.))
                             .border_1()
                             .border_color(gpui_kit::rgb(0xcccccc))
+                            .map(noshape_ui::input_box)
                             .child(crate::ui::input_with_placeholder(&search, search_placeholder, cx).appearance(false).cleanable(true).text_size(px(12.)).h(px(28.)).pl(px(5.))),
                     ),
                 );

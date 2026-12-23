@@ -6,6 +6,7 @@ license.workspace = true
 description = "noshape's release management UI: the release and obsoletion dialogs, the release workflow, revision history and tools, and Company settings (numbering schemes, release management, revision tools). Built on noshape-app-core and noshape-preferences-ui; the noshape binary registers what it needs of the app (release_hooks)."
 
 [dependencies]
+noshape-ui.workspace = true
 noshape-app-core.workspace = true
 noshape-preferences-ui.workspace = true
 noshape-model.workspace = true

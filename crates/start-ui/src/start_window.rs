@@ -2068,6 +2068,7 @@ impl StartView {
                 .border_1()
                 .border_color(rgb(0xaaaaaa))
                 .bg(rgb(0xffffff))
+                .map(noshape_ui::input_box)
                 .child(Input::new(search).appearance(false).h(px(28.)).text_size(px(14.)).pl(px(9.))),
         );
         if labels.labels.is_empty() {
@@ -2521,6 +2522,7 @@ impl StartView {
                                 .border_1()
                                 .border_color(rgb(0xaaaaaa))
                                 .rounded_l(px(4.))
+                                .map(noshape_ui::input_box)
                                 .child(div().flex_1().child(Input::new(&self.history_search).appearance(false).cleanable(true).text_size(px(14.)).h(px(28.)).px(px(6.))))
                                 // ▾: the filter panel (live documents/117).
                                 .child(
@@ -5612,6 +5614,7 @@ fn prompt_name(prompt: NamePrompt, window: &mut Window, cx: &mut App, then: impl
                                 .rounded(px(3.))
                                 .bg(rgb(0xffffff))
                                 .map(|d| if focused { d.border_2().border_color(rgb(0x3e94ff)).pl(px(9.)).pr(px(14.)) } else { d.border_1().border_color(rgb(0xaaaaaa)).pl(px(10.)).pr(px(15.)) })
+                                .map(noshape_ui::input_box)
                                 .child(Input::new(&state).appearance(false).text_size(px(14.)).px(px(0.))),
                         )
                     })

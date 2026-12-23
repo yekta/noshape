@@ -967,10 +967,10 @@ impl DrawingEditor {
             .map(|b| crate::ui_script::mark(b, move || format!("dropdown:{shown}")))
             .into_any_element()
         };
-        let field = |input: &Entity<InputState>| h_flex().h(px(25.)).border_b_1().border_color(line).text_color(field_ink).child(div().flex_1().child(Input::new(input).appearance(false).xsmall().text_size(px(13.33)))).into_any_element();
+        let field = |input: &Entity<InputState>| h_flex().h(px(25.)).border_b_1().border_color(line).text_color(field_ink).map(noshape_ui::input_box).child(div().flex_1().child(Input::new(input).appearance(false).xsmall().text_size(px(13.33)))).into_any_element();
         // Multi-line (Enter starts a new line): a view label's Prefix / Suffix.
         // Prefix / Suffix: a boxed field three lines high (live workflows-1123 08 s16).
-        let area_field = |input: &Entity<TextareaState>| div().min_h(px(50.)).px(px(3.)).border_1().rounded(px(2.)).border_color(line).text_color(field_ink).child(Textarea::new(input).appearance(false).xsmall().text_size(px(13.33))).into_any_element();
+        let area_field = |input: &Entity<TextareaState>| div().min_h(px(50.)).px(px(3.)).border_1().rounded(px(2.)).border_color(line).text_color(field_ink).map(noshape_ui::input_box).child(Textarea::new(input).appearance(false).xsmall().text_size(px(13.33))).into_any_element();
         // Reference block.
         let reference = h_flex()
             .gap(px(3.))
@@ -1132,7 +1132,7 @@ impl DrawingEditor {
                 menu
             })
         };
-        rows.push(row("Scale", h_flex().h(px(26.)).border_b_1().border_color(line).text_color(field_ink).child(div().flex_1().child(Input::new(&props.scale_input).appearance(false).xsmall().text_size(px(13.33)))).child(scale_menu).into_any_element()));
+        rows.push(row("Scale", h_flex().h(px(26.)).border_b_1().border_color(line).text_color(field_ink).map(noshape_ui::input_box).child(div().flex_1().child(Input::new(&props.scale_input).appearance(false).xsmall().text_size(px(13.33)))).child(scale_menu).into_any_element()));
         let check = |id: &'static str, t: &'static str, on: bool, f: fn(&mut ViewProps, bool), cx: &mut Context<Self>| {
             // A rotated view can't be re-aligned with its parent (help H:views).
             let locked = id == "vp-unaligned" && on && (apart || v.rotation.abs() > 1e-9);

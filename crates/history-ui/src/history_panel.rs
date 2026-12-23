@@ -2345,6 +2345,7 @@ impl Render for HistoryPanel {
                                                     .border_1()
                                                     .border_color(rgb(0xaaaaaa))
                                                     .rounded_l(px(4.))
+                                                    .map(noshape_ui::input_box)
                                                     .child(div().flex_1().map(|d| crate::ui_script::mark(d, || "field:Search history".into())).child(Input::new(&self.search).appearance(false).text_size(px(14.)).pl(px(12.))))
                                                     .child(
                                                         div()

@@ -164,7 +164,7 @@ impl Render for RevisionToolsView {
                         .child(bullet("Obsolete all previous revisions related to the previous object type and part number"))
                         .child(bullet("Allow the part number to be released again with a new object type"))
                         .child(label("Part number:"))
-                        .child(gpui_kit::base::input::input_frame(div().w(px(FIELD_W)).h(px(32.)).border_1().rounded(px(4.)).border_color(rgb(0xcccccc)).flex().items_center().child(Input::new(&self.part_number).appearance(false).px(px(9.)))))
+                        .child(gpui_kit::base::input::input_frame(div().w(px(FIELD_W)).h(px(32.)).border_1().rounded(px(4.)).border_color(rgb(0xcccccc)).flex().items_center().map(noshape_ui::input_box).child(Input::new(&self.part_number).appearance(false).px(px(9.)))))
                         .child(label("Object type:"))
                         .child(div().w(px(FIELD_W)).child(select))
                         .child(h_flex().mt(px(14.)).child(os::primary_button("revtools-find", "Find revisions").disabled(!can_find).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.find(cx)))))

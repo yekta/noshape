@@ -223,7 +223,7 @@ impl DrawingEditor {
             h_flex()
                 .gap(px(2.))
                 .child(div().text_size(px(12.)).text_color(gpui_kit::rgb(0x777777)).child(label))
-                .child(div().w(px(w)).border_b_1().border_color(gpui_kit::rgb(0xdddddd)).child(Input::new(input).appearance(false).xsmall().text_size(px(13.33)).text_color(gpui_kit::rgb(0x000000))))
+                .child(div().w(px(w)).border_b_1().border_color(gpui_kit::rgb(0xdddddd)).map(noshape_ui::input_box).child(Input::new(input).appearance(false).xsmall().text_size(px(13.33)).text_color(gpui_kit::rgb(0x000000))))
         };
         body = body
             .child(div().mt(px(6.)).h(px(20.)).w_full().bg(gpui_kit::rgb(join(color))).border_1().border_color(gpui_kit::rgb(0xcccccc)))

@@ -886,6 +886,7 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
                 .border_1()
                 .border_color(rgb(0xaaaaaa))
                 .bg(crate::theme::p().panel)
+                .map(noshape_ui::input_box)
                 .child(gpui_kit::component::input::Input::new(&search).appearance(false).text_size(px(13.33)).pl(px(5.))),
         );
         let url_row = div().flex_none().py(px(6.)).px(px(6.)).map(|d| crate::ui_script::mark(d, || "field:Search or paste URL".into())).child(
@@ -895,6 +896,7 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
                 .border_1()
                 .border_color(rgb(0xaaaaaa))
                 .bg(crate::theme::p().panel)
+                .map(noshape_ui::input_box)
                 .child(gpui_kit::component::input::Input::new(&url).appearance(false).text_size(px(13.33)).pl(px(5.)))
                 .child(div().px(px(6.)).child(os::glyph(os::GLYPH_SEARCH, 14., crate::theme::p().text_muted))),
         );
