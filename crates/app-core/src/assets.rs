@@ -286,7 +286,7 @@ mod tests {
             }
             checked += 1;
         }
-        assert!(checked >= 136, "only {checked} icons");
+        assert!(checked >= 216, "only {checked} icons");
         assert!(wrong.is_empty(), "{wrong:#?}");
     }
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Contact sheet of the two-tone icons (docs/DESIGN.md "Icons"), to judge them at real size.
 
-    tools/icongen/sheet.py out.png [name ...]
+    tools/icongen/sheet.py [--from folder] out.png [name ...]
 
 Each icon at 16, 20 and 24 points, then selected and disabled, light and dark: out.png at 2x, out-1x.png at 1x with
 its pixels enlarged three times. Needs the `resvg` command and Pillow.
@@ -14,19 +14,20 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-ICONS = Path(__file__).resolve().parents[2] / "crates/app/assets/icons/flat"
-# Kept equal to ICON_ROLES in crates/app-core/src/icon_roles.rs.
+REPO = Path(__file__).resolve().parents[2]
+ICONS = REPO / "crates/app/assets/icons/flat"
+ROLES = re.findall(r'\("([a-z-]+)", 0x(\w{6})ff, 0x(\w{6})ff\)', (REPO / "crates/app-core/src/icon_roles.rs").read_text())
 THEMES = {
-    "light": {"bg": "#ffffff", "primary": "#1d1e22", "secondary": "#8f929a", "selected": ("#e8eef8", "#1f4287", "#6a8bc8")},
-    "dark": {"bg": "#232326", "primary": "#ececee", "secondary": "#72747c", "selected": ("#25304d", "#b9cdf8", "#6985c6")},
+    "light": {"bg": "#ffffff", "roles": {n: f"#{a}" for n, a, _ in ROLES}, "selected": ("#e8eef8", "#1f4287", "#6a8bc8")},
+    "dark": {"bg": "#232326", "roles": {n: f"#{b}" for n, _, b in ROLES}, "selected": ("#25304d", "#b9cdf8", "#6985c6")},
 }
 CELLS = ((16, "idle"), (20, "idle"), (24, "idle"), (20, "selected"), (20, "disabled"))
 ROW, COLUMN, LABEL = 32, 190, 160
 
 
-def art(name, primary, secondary):
+def art(name, roles):
     body = re.sub(r"</?svg[^>]*>", "", (ICONS / f"{name}.svg").read_text())
-    return body.replace("var(--primary)", primary).replace("var(--secondary)", secondary)
+    return re.sub(r"var\(--([a-z-]+)\)", lambda m: roles[m[1]], body)
 
 
 def column(names, theme, scale, tmp):
@@ -35,13 +36,14 @@ def column(names, theme, scale, tmp):
     for i, name in enumerate(names):
         x, y = 8, i * ROW
         for size, state in CELLS:
-            primary, secondary = c["primary"], c["secondary"]
+            roles = c["roles"]
             if state == "selected":
-                back, primary, secondary = c["selected"]
+                back, ink, faint = c["selected"]
+                roles = {n: faint if n == "secondary" else ink for n in roles}
                 out.append(f'<rect x="{x - 4}" y="{y + 2}" width="28" height="28" rx="6" fill="{back}"/>')
             fade = ' opacity=".38"' if state == "disabled" else ""
             place = f"translate({x} {y + (ROW - size) // 2}) scale({size / 24})"
-            out.append(f'<g{fade} transform="{place}">{art(name, primary, secondary)}</g>')
+            out.append(f'<g{fade} transform="{place}">{art(name, roles)}</g>')
             x += size + 14
     height = ROW * len(names)
     (tmp / "sheet.svg").write_text(
@@ -73,8 +75,12 @@ def sheet(names, scale, zoom, tmp):
 
 
 def main():
+    global ICONS
     if len(sys.argv) < 2:
         sys.exit(__doc__)
+    if sys.argv[1] == "--from":
+        ICONS = Path(sys.argv[2])
+        del sys.argv[1:3]
     out = Path(sys.argv[1])
     names = sys.argv[2:] or sorted(p.stem for p in ICONS.glob("*.svg"))
     with tempfile.TemporaryDirectory() as tmp:
