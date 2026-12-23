@@ -13590,6 +13590,11 @@ fn circle_mode(sk: &Sketch, k: ConstraintKind, picks: &[(EntityId, DVec2)], wpp:
     if circ(a) && circ(b)
         && let (Some((qa, ca)), Some((qb, cb))) = (on_rim(a), on_rim(b))
     {
+        // (Concentric ones have no centre line: the gap between them, whichever is picked first: live2
+        // hm1223-feel-flangeP s96, the outer circle first.)
+        if ca.distance(cb) < 1e-9 {
+            return ConstraintKind::Distance { a, b, value, mode: DistanceMode::Minimum };
+        }
         let toward_b = |q: DVec2, c: DVec2| (cb - ca).try_normalize().is_none_or(|u| (q - c).dot(u) >= -0.5 * wpp);
         let mode = match (toward_b(qa, ca), !toward_b(qb, cb)) {
             (true, true) => DistanceMode::Minimum,
@@ -26486,6 +26491,18 @@ mod tests {
         let kinds: Vec<&str> = d.sketch.constraints().map(|c| c.kind.name()).collect();
         assert!(kinds.contains(&"Coincident"), "{kinds:?}");
         assert!(kinds.contains(&"Horizontal"), "{kinds:?}");
+    }
+
+    /// Live2 hm1223-feel-flangeP s96: two concentric circles, the outer picked first: 20.09, not -20.09.
+    #[test]
+    fn concentric_circles_measure_the_gap_whichever_is_picked_first() {
+        let mut sk = Sketch::new();
+        let (outer, inner) = (sk.add_circle(v(0.0, 0.0), 60.0), sk.add_circle(v(0.0, 0.0), 40.0));
+        for (a, b, qa, qb) in [(outer, inner, 60.0, 40.0), (inner, outer, 40.0, 60.0)] {
+            let k = ConstraintKind::Distance { a, b, value: 0.0, mode: DistanceMode::Center };
+            let k = circle_mode(&sk, k, &[(a, v(-qa, 0.0)), (b, v(-qb, 0.0))], 0.01);
+            assert!(sk.measure_new(&k).is_some_and(|m| (m - 20.0).abs() < 1e-9), "{k:?}: {:?}", sk.measure_new(&k));
+        }
     }
 
     #[test]
