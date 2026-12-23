@@ -2166,6 +2166,21 @@ def clicked_caret(a, b, step):
     return b
 
 
+def undo_after_new_subassembly(a, b, step, since):
+    """Live has no undo for Move to new subassembly; ours undoes it, an accepted difference (DECISIONS 2026-12-23): Undo
+    on in ours alone reads as live's from that command until live's own Undo comes on. `since`: the scenario's flag."""
+    on = (step or {}).get("on")
+    if (step or {}).get("do") == "click" and isinstance(on, dict) and on.get("menu") == "Move to new subassembly":
+        since["on"] = True
+    ua, ub = (a or {}).get("undo"), (b or {}).get("undo")
+    if not since.get("on") or not (isinstance(ua, dict) and isinstance(ub, dict)):
+        return b
+    if ua.get("undo"):
+        since["on"] = False
+        return b
+    return dict(b, undo=dict(ub, undo=False))
+
+
 def old_reader_variables(a, b):
     """Live's older recorder (states with no `configurations`) read no Part Studio configuration: `variables` null
     outside a Variable Studio. Ours' Part Studio reads null against it, its Variable table too (13 vs-ps-* takes of
@@ -2547,6 +2562,7 @@ def compare(live, ours, whole_document=True):
     # Live's start document came from an import whose toast can still show in the first steps (hd579-extrude-field s12):
     # in a take that imports nothing it isn't compared.
     imports = any((s.get("do") or {}).get("do") == "pick_files" for s in steps)
+    since_move = {}
     for name, a, b, failed, t, step in pairs:
         do_kind = (step or {}).get("do")
         boxed = do_kind == "drag" or (boxed and do_kind not in ("click", "dblclick", "rclick"))
@@ -2569,6 +2585,7 @@ def compare(live, ours, whole_document=True):
         b = submenu_as_read(a, b, top_menu)
         b = mass_within_variance(a, b)
         b = old_reader_variables(a, b)
+        b = undo_after_new_subassembly(a, b, step, since_move)
         b = empty_feature_list(a, b)
         b = assembly_read_as_part_studio(a, b)
         b = old_reader_measure_panel(a, b)

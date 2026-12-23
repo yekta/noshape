@@ -37,8 +37,8 @@ pub type ThreeWay<'a> = dyn Fn(&str, Option<&[u8]>, Option<&[u8]>, Option<&[u8]>
 /// Edits Ctrl+Z can't revert that also end the undo of the tabs they
 /// change: Dissolve subassembly takes no step (request 1582). (Ours restores
 /// whole tab states, which would bring the dissolved instances back, so the
-/// edits before it go.) Move to new subassembly is one undo step (live
-/// asm43-sub-move s14: Undo stays on).
+/// edits before it go.) Move to new subassembly is one undo step, where live
+/// has none (behaviours.md 24166; kept: DECISIONS 2026-12-23).
 pub const NOT_UNDOABLE_PURGING: &[&str] = &["Dissolve subassembly"];
 
 /// Whether a change description is one of [`NOT_UNDOABLE_PREFIXES`] or
