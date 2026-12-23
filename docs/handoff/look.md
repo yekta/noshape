@@ -1,54 +1,54 @@
-# look: handoff (2026-12-23, 13:28 UTC)
+# look: handoff (2026-12-23, 14:38 UTC)
 
 Owns the icons, the 3D view's look and the view cube (docs/DESIGN.md; briefs in `/root/lead-scratch/design/prompt-common.txt`
 and `prompt-look.txt`). Everything shows only with `NOSHAPE_THEME=light|dark`; Classic is unchanged.
 
-## State: branch `agent/look-icons`, worktree `/root/projects/noshape-wt/look-icons`
+## On main and in the queue
 
-Pushed as `parked/look-icons` (`1a98166b3c`), tree clean. Bottom to top:
+- On main (`2a1335817e`): the icon loader, 355 icons, the solid view cube, the icon test.
+- Queued as `4c077462` (8 commits): the full set (782 icons, approved by the lead), the cube's idle arrows raised in dark, the
+  second tone a step brighter in dark, docs/VIEW3D-LOOK.md and the benchmark `ops/tests/frame_gpu_perf.rs`.
 
-- **Queued to land:** `c65d13f2` (loader, 355 icons, solid view cube, icon test). Red twice only through design's and core's
-  changes in its batch; retested alone since 13:12.
-- **Lands as soon as that is on main** (lead, approved): up to **`6cb0be3485`**: the whole set (782 icons), the cube's idle arrows
-  raised in dark, the lead's second review, the second tone a step brighter in dark, `tools/icongen/toolbars.py`. app-core
-  `--lib` had one failure, the old tone written in an `icon_roles` test; corrected in this commit, **not run since**: run
-  `cargo test -p noshape-app-core --lib icon` and `assets::`, then land.sh.
-- `14a69dac71`: docs/VIEW3D-LOOK.md and the GPU benchmark (passes). Lands next.
-- `58ea9d673f`: 3D look steps 1 to 3: `render/src/look.rs` (`Look` in `Style`, one uniform block), soft light, ground shadow
-  (`ground_shadow.rs`, `.wgsl`), Graphics preferences "Ground shadow" and "Soft light" (rows only in the new look; op
-  `ui preferences`), values in `scene/src/view_look.rs` until the theme files have them, `ops/tests/view_look_pictures.rs`.
-- `1a98166b3c`: rounded planes, picked by their whole rectangle; names inside the corner (this last bit not compiled yet).
-- **Tests (13:13, Mac):** render, scene, ops `prefs` green with all of it but the last bit; Classic pictures not compared yet.
+## Branch `agent/look-icons` = `parked/look-icons`, worktree `/root/projects/noshape-wt/look-icons`, tree clean
 
-## Speed (Apple M6, NIST file turning, occlusion off, ms a frame)
+Above the queued part (`450767d18c`), bottom to top, none queued yet:
 
-1600x1000: Classic 3.47 to 3.51, new look 3.73 to 3.80. 3200x2000: 5.35, and 5.47 to 5.49. So at most 0.3 of the 1 ms is used.
-With occlusion (the default) 8 to 9 and 13 to 19 in both looks: its three passes cost more than all the rest and vary with the
-GPU's clock. Tables in VIEW3D-LOOK.md.
+- `e11082ae92` soft light, ground shadow, their Graphics preferences; `b270d47c0c` rounded planes; `531c9da256` part colours, edges in
+  their part's shade, hole callout readable on any background; `7c50171cea` hovered-while-selected amber, no shadow while sketching.
+- `acc25e39ed` sketch tool values and constraint tiles; `eb958b2d83` hidden-line faces; `fd5608203f` op docs; `95c6951e0e` a type fix.
+- `03a3882c81` cut faces: outline in the part's shade, quieter hatch (`CapLook`). **Not compiled yet.**
+
+Values: `render/src/look.rs` (`Look`, one uniform block; Classic = `Look::default()`) and `scene/src/view_look.rs`.
+
+## Tests (ymini2)
+
+- Up to `7c50171cea`: clippy clean, render, scene, app-core, part-studio-ui, coverage, prefs, pictures and benchmark green.
+- The sketch and hidden-line commits: render, scene, prefs, pictures green; clippy and app tests run again as `n8`.
+- **Classic compare, old code against new: not every box is None.** 5 of 9 are; the other four differ in 14 pixels in all, each by
+  1 level of 255 (big-plate 1, live-30-features 3, its cut view 3, nist-low 7), the same in repeated runs. Cause not proven.
+- Speed: at most 0.3 ms of the 1 ms (1600x1000 and 3200x2000, NIST file, occlusion off), measured before the later commits. A repeat
+  was too noisy to use (Classic 5.8 to 9.0 ms); do it again on a quiet Mac with a section view and both states.
 
 ## Running (don't start again)
 
-- ymini2, three runs ahead at 13:29: Classic drawn by the code before the look -> `/root/look-scratch/shots/b0`, log `shots-b0.log`.
-  Then `python3 /root/look-scratch/draw/same.py shots/b0 shots/n4` (in `/root/look-scratch`): every box must be None.
-- spark, waiting for its slot since 12:47: clippy of render, scene, app-core, ops (an older tree) -> `/root/look-scratch/c1.log`.
+- ymini2: `/root/look-scratch/mac-check.sh n8 app` (clippy, app tests; logs `mac-n8/`). Then `mac-check.sh n9` for the tip.
+- spark: app build of worktree `look-window` (log `appbuild-2.log`), and `shots.sh b1 before …`; both wait behind qa, about 15:45.
 
-## Pictures
+## Worktrees
 
-- Lead's folder `/root/lead-scratch/design/`: `icons-all-*.png`, `toolbars-{light,dark}-{1x,2x}.png` (approved).
-- `/root/look-scratch/out/n4.png`: planes, low camera, section view; `out/n2.png`: three models. Classic, light, dark side by side.
-- The cube: `out/app2/cube-states.png` (light), `out/app3/dark-all.png` (dark, still with the old faint arrows).
-- `/root/look-scratch/mac-all.sh <new name>`: pictures, benchmark and the crates' tests on the Mac (log `mac-<name>.log`, pictures
-  `shots/<name>`); `mac-look.sh <new name>`: only the pictures; `draw/grid.py folder out.png` lays them out.
-- **Edits made before the Mac's last build ended are skipped by cargo:** first
-  `git diff --name-only 1d1b45af42 HEAD | xargs touch -c`.
+- `look-window` (branch `agent/look-window`): `origin/parked/design-ui` merged with this branch **for pictures only, never to land**; lacks
+  `03a3882c81`. Remove it, and its copy on spark, when the pictures are done.
+- `look-handoff`: detached at main, only to land this file.
 
-## Tools
+## Tools, in `/root/look-scratch`
 
-- Drawing scripts `/root/look-scratch/draw` (`geo.py`, `r1`–`r4.py`, `b1`–`b9.py`, `conv7.py`); `ink.py folder` checks roles and ink;
-  `big.py folder out.png` the large sheet. Output folders must be new. The SVGs in `icons/flat/` are the source.
-- `/root/look-scratch/shot.sh` = vibe2 `~/agents/look-shot.sh <light|dark> <file> <out.png> [x y …]`; needs a new app build there for the
-  new icons and arrows. Only at load below 24; the lead: vibe2 after 13:00, a Mac first.
-- `NOSHAPE_THEME` only turns the new look on; light or dark follows the app's own dark mode until `noshape-theme` decides it.
+- `mac-check.sh <new name> ["scene app ops pictures"]`: one build, clippy, the test groups side by side; pictures `shots/<name>`.
+  `mac-step.sh <name> full` also has the benchmark and the op docs' coverage.
+- `draw/same.py`, `draw/count.py old new`: Classic compare. `n5-sheet.png`, `n7-sheet.png`: Classic, light and dark.
+- `shots.sh <run> <"before after"> <"light dark"> <scene or document on spark …>`: whole 1600x1000 windows into `win/<run>/…`. "before" is
+  design-ui's binary on spark, "after" look-window's. Not proven to work yet.
+- Hosts: Macs and spark (one heavy job at a time, through the slot); not vibe2 (its disk was full; the lead removed our output there).
+- Edited files need `touch -c` if a build ran meanwhile; never sync a worktree while its run compiles.
 
 ## Found
 
@@ -57,13 +57,13 @@ GPU's clock. Tables in VIEW3D-LOOK.md.
 
 ## Next
 
-1. `b0` against `n4`: Classic the same pixel for pixel. Then `mac-all.sh n5` (touch first) on the tip, and look at the plane names.
-2. `c65d13f2` on main: land up to `6cb0be3485`, then `14a69dac71`, then the two 3D look commits once 1. is green and clippy clean.
-3. App build on vibe2 (below load 24 only; 84 at 13:28): dark arrows, new icons in toolbars and dialogs, shadow and planes.
-4. Shadow still to do: none while sketching; fixed map bounds during a mate drag; a rotated part's ground uses its box, so it can
-   lie a little low; its making measured on its own. Plane names in the theme's font.
-5. Highlights (plan step 5: a colour of its own for hovered while selected, per kind; they stay warm), sketch graphics (step 6).
-6. When `noshape-theme` is on main (design's land 1): the icon roles, `solid_colors` and `view_look.rs` move into its theme files;
-   neutral parts come from `parts.default`.
+1. `n8`, then `n9` on the tip; Classic pictures `n7` against `n9` must be the same; look at the cut views. Track down the 14 pixels.
+2. Merge the tip into look-window, build on spark, window pictures before and after in light and dark (bracket, imported part, one
+   assembly) into `/root/lead-scratch/design/`, one line to the lead. Check there: cube arrows, toolbar icons, the two preference rows,
+   constraint tiles, hidden line, hole callout in dark.
+3. Land the 3D commits when green and after `4c077462`.
+4. When `noshape-theme` is on main (design tells): move `view_look.rs`, the icon roles and `solid_colors` into the theme files as
+   `[view3d]` tokens, the callout text among them; the theme's font for cube and plane names; dimension label boxes.
+5. Shadow: fixed map bounds during a mate drag; a rotated part's ground uses its box; its making measured on its own.
 
-End the turn at 180k (lead, 13:29).
+End the turn at 180k (lead).
