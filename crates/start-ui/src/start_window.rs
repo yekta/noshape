@@ -5362,7 +5362,7 @@ impl Location {
                     .px(px(8.))
                     .gap(px(12.))
                     .border_b_1()
-                    .border_color(rgb(os::MODAL_DIVIDER))
+                    .border_color(os::modal_rule())
                     .child(div().id("loc-home").map(|d| crate::ui_script::mark(d, || "button:Home".into())).cursor_pointer().child(os::glyph(os::GLYPH_HOME, 20., pal.text)).on_click(go(self.root.clone())))
                     .child(
                         div()

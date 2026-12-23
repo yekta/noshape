@@ -16,9 +16,10 @@ use gpui_kit::*;
 use std::cell::Cell;
 use std::rc::Rc;
 
-/// Modal outline and header/footer dividers (Bootstrap's `#dee2e6`, as
-/// Onshape's modals render).
-pub const MODAL_DIVIDER: u32 = 0xdee2e6;
+/// A dialog's lines, over and under its body.
+pub fn modal_rule() -> gpui_kit::Hsla {
+    noshape_ui::paint(noshape_ui::t().modal.rule)
+}
 
 // Documents-page glyphs on Onshape's 20-unit grid, drawn as masks.
 pub const GLYPH_OWNED: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><circle cx="10" cy="10" r="8.3" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="10" cy="6.8" r="2.6"/><path d="M3.7 14.7c1.1-2.4 3.5-3.9 6.3-3.9s5.2 1.5 6.3 3.9a7.9 7.9 0 0 1-12.6 0z"/></svg>"#;
@@ -150,56 +151,21 @@ pub fn modal_doc_page(dialog: Dialog, title: impl Into<SharedString>, width: f32
     modal_with(dialog, title, width, true, false)
 }
 
-fn modal_with(dialog: Dialog, title: impl Into<SharedString>, width: f32, dark: bool, help: bool) -> Dialog {
-    let pal = p();
+fn modal_with(dialog: Dialog, title: impl Into<SharedString>, width: f32, page: bool, help: bool) -> Dialog {
     let title: SharedString = title.into();
     crate::ui_script::note_modal(&title);
-    dialog
-        .w(px(width))
-        .margin_top(px(26.))
-        .close_button(false)
-        .p_0()
-        .gap_0()
-        .rounded(px(4.))
-        // Dark: the frame is a faint #3c3c3c (live dk-999), the rules #495057.
-        .border_color(if noshape_scene::palette::is_dark() { gpui_kit::rgb_static(0x3c3c3c) } else { rgb(MODAL_DIVIDER) })
-        .title(
-            h_flex()
-                .w(px(width - 2.))
-                .h(px(47.))
-                .pl(px(10.))
-                .pr(px(12.))
-                .border_b_1()
-                .border_color(rgb(MODAL_DIVIDER))
-                // Live (document/80, drawing/90, document/23): 18 px `#666`, regular.
-                .child(div().text_size(px(18.)).when(dark, |d| d.text_color(rgb(0x333333)).font_weight(FontWeight::MEDIUM)).when(!dark, |d| d.text_color(pal.text_muted).font_weight(FontWeight::NORMAL)).whitespace_nowrap().child(title))
-                .child(div().flex_1())
-                .when(help, |d| d.child(div().flex_none().mr(px(5.)).child(crate::ui::glyph("help-dot", 16., crate::theme::help_dot(0x888888)))))
-                .child(div().flex_none().child(DialogClose::new().child(
-                    div()
-                        .id("modal-close")
-                        .map(|d| crate::ui_script::mark(d, || "button:close".into()))
-                        .size(px(22.))
-                        .flex()
-                        .items_center()
-                        .justify_center()
-                        .cursor_pointer()
-                        .text_color(pal.text_faint)
-                        .hover(|d| d.text_color(pal.text_muted))
-                        .child(Icon::empty().data(GLYPH_MODAL_CLOSE).size(px(16.))),
-                ))),
-        )
+    noshape_ui::modal(dialog.w(noshape_ui::modal_width(width)).margin_top(px(26.)).close_button(false).p_0().gap_0()).title(
+        noshape_ui::modal_header()
+            .child(noshape_ui::modal_title(page).child(title))
+            .child(div().flex_1())
+            .when(help, |d| d.child(div().flex_none().mr(px(5.)).child(crate::ui::glyph("help-dot", 16., crate::theme::help_dot(0x888888)))))
+            .child(div().flex_none().child(DialogClose::new().child(
+                noshape_ui::modal_close(div().id("modal-close").map(|d| crate::ui_script::mark(d, || "button:close".into()))).child(Icon::empty().data(GLYPH_MODAL_CLOSE).size(px(16.))),
+            ))),
+    )
 }
 
-/// Modal body: 10 px padding, 14 px text.
-pub fn modal_body() -> Div {
-    gpui_kit::component::v_flex().px(px(10.)).pt(px(8.)).pb(px(10.)).gap(px(6.)).text_size(px(14.)).text_color(p().text)
-}
-
-/// Modal footer: right-aligned buttons, 8 px apart, below a divider.
-pub fn modal_footer() -> Div {
-    h_flex().w_full().justify_end().gap(px(8.)).px(px(14.)).py(px(13.)).border_t_1().border_color(rgb(MODAL_DIVIDER))
-}
+pub use noshape_ui::{modal as modal_frame, modal_body, modal_footer};
 
 /// A footer button that confirms the dialog (runs its `on_ok`).
 pub fn modal_ok(button: impl IntoElement) -> Div {
@@ -213,9 +179,9 @@ pub fn modal_cancel(button: impl IntoElement) -> Div {
     crate::ui_script::mark(div().flex_none().debug_selector(|| "modal-cancel".into()).child(DialogClose::new().child(button)), || "button:modal-cancel".into())
 }
 
-/// A bold 14 px field label ("Document name").
+/// The name over a field ("Document name").
 pub fn field_label(text: impl Into<SharedString>) -> Div {
-    div().pt(px(4.)).text_size(px(14.)).font_weight(FontWeight::SEMIBOLD).text_color(p().text).child(text.into())
+    noshape_ui::modal_name().pt(px(4.)).child(text.into())
 }
 
 /// An info box ("No additional folders"): `#def1fb`, outline `#b2ddf6`,
@@ -225,7 +191,7 @@ pub fn info_box(text: impl Into<SharedString>) -> Div {
     let text: SharedString = text.into();
     let said = text.to_string();
     // Live's recorder reads every alert as the page's `message`.
-    crate::ui_script::mark_message(div().px(px(14.)).py(px(15.)).rounded(px(3.)).bg(pal.info_fill).border_1().border_color(pal.info_outline).text_size(px(14.)).text_color(pal.info_text).child(text), || said)
+    crate::ui_script::mark_message(div().px(px(14.)).py(px(15.)).rounded(px(noshape_ui::t().modal.note_radius)).bg(pal.info_fill).border_1().border_color(pal.info_outline).text_size(px(14.)).text_color(pal.info_text).child(text), || said)
 }
 
 /// [`info_box`] whose text ends in a bold, underlined link right after its last word (live upload-only-1118: "…to process
@@ -238,7 +204,7 @@ pub fn info_box_link(id: impl Into<ElementId>, text: &str, link: &str, on_click:
     let styled = StyledText::new(full.clone()).with_highlights([(at.clone(), style)]);
     let said = full.clone();
     let text = InteractiveText::new(id, styled).on_click(vec![at], move |_, window, cx| on_click(window, cx));
-    crate::ui_script::mark_message(div().px(px(14.)).py(px(15.)).rounded(px(3.)).bg(pal.info_fill).border_1().border_color(pal.info_outline).text_size(px(14.)).text_color(pal.info_text).child(text), || said)
+    crate::ui_script::mark_message(div().px(px(14.)).py(px(15.)).rounded(px(noshape_ui::t().modal.note_radius)).bg(pal.info_fill).border_1().border_color(pal.info_outline).text_size(px(14.)).text_color(pal.info_text).child(text), || said)
 }
 
 /// A dialog's checkbox, or switch. Add `.on_click`.
@@ -309,17 +275,7 @@ fn checkbox_with(id: impl Into<ElementId>, label: AnyElement, on: bool) -> State
 /// Chrome's native checkbox box (13 px, `#0075ff` when checked): the Preferences pages' checkboxes and the drawing
 /// dialogs' native ones (moved from `PreferencesView::checkbox_box`).
 pub fn checkbox_box(on: bool) -> Div {
-    div()
-        .size(px(13.))
-        .flex_none()
-        .flex()
-        .items_center()
-        .justify_center()
-        .rounded(px(2.))
-        .border_1()
-        .border_color(if on { rgb(0x0075ff) } else { rgb(0x767676) })
-        .bg(if on { rgb(0x0075ff) } else { rgb(0xffffff) })
-        .when(on, |d| d.child(Icon::new(gpui_kit::component::IconName::Check).size(px(11.)).text_color(gpui_kit::rgb_static(0xffffff))))
+    noshape_ui::check_box(on, || Icon::new(gpui_kit::component::IconName::Check).size(px(11.)).text_color(gpui_kit::rgb_static(0xffffff)).into_any_element())
 }
 
 /// A dialog row with a 12 px `#666` label at the left and a value field
@@ -338,7 +294,7 @@ pub fn param_row(label: impl Into<SharedString>, field: impl IntoElement) -> Div
         .pr(px(3.))
         .gap(px(6.))
         .child(div().flex_none().text_size(px(12.)).text_color(pal.text_muted).child(label.into()))
-        .child(div().flex_1().min_w_0().h(px(26.)).border_b_1().border_color(pal.border).hover(|d| d.border_color(pal.accent)).child(field))
+        .child(noshape_ui::param_value(div().flex_1().min_w_0()).child(field))
 }
 
 /// [`param_row`] for a field that draws its own underline (a
@@ -373,18 +329,10 @@ pub fn query_box_error(el: Stateful<Div>) -> Stateful<Div> {
 /// [`query_box`] whose label's tooltip is `tip` instead of the label (live:
 /// a field in error shows the error, "Select one or more instances.").
 pub fn query_box_tip(id: impl Into<ElementId>, label: impl Into<SharedString>, tip: Option<SharedString>, active: bool, rows: Vec<AnyElement>) -> Stateful<Div> {
-    let pal = p();
     let empty = rows.is_empty();
     let label: SharedString = label.into();
     let tip = tip.unwrap_or_else(|| label.clone());
-    gpui_kit::component::v_flex()
-        .id(id)
-        .min_h(px(26.))
-        .rounded(px(2.))
-        .border_1()
-        .border_color(if active { pal.accent } else { pal.border })
-        .bg(if active { pal.query_active } else { pal.panel })
-        .cursor_pointer()
+    noshape_ui::pick_list(gpui_kit::component::v_flex().id(id).min_h(px(26.)), active)
         .child(
             div()
                 .id("query-label")
@@ -393,7 +341,7 @@ pub fn query_box_tip(id: impl Into<ElementId>, label: impl Into<SharedString>, t
                 // 13.33 px line, 26 px with the border.
                 .when(empty, |d| d.pt(px(6.)).pb(px(5.)).line_height(px(13.33)).text_size(px(12.)))
                 .when(!empty, |d| d.pt(px(2.)).text_size(px(10.)))
-                .text_color(rgb(0x555555))
+                .text_color(crate::theme::rgba(noshape_ui::t().modal.picks_text))
                 // Live: the label's tooltip is the label ("Mate connectors", "Instances").
                 .tooltip(crate::ui::tooltip(tip))
                 .child(label),
@@ -405,7 +353,7 @@ pub fn query_box_tip(id: impl Into<ElementId>, label: impl Into<SharedString>, t
 /// Its text names entities (instances, mates, "Face of Extrude 1"): user
 /// text, never translated.
 pub fn query_row(id: impl Into<ElementId>, text: impl Into<SharedString>) -> Stateful<Div> {
-    h_flex().id(id).h(px(24.)).pl(px(6.)).pr(px(4.)).gap(px(4.)).text_size(px(13.33)).text_color(rgb(0x555555)).child(div().flex_1().min_w_0().truncate().child(crate::ui::entity_text(text)))
+    h_flex().id(id).h(px(24.)).pl(px(6.)).pr(px(4.)).gap(px(4.)).text_size(px(13.33)).text_color(crate::theme::rgba(noshape_ui::t().modal.picks_text)).child(div().flex_1().min_w_0().truncate().child(crate::ui::entity_text(text)))
 }
 
 /// Hover/selected styling of a plain clickable row.

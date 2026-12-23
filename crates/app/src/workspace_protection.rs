@@ -44,7 +44,7 @@ pub fn open_dialog(doc: Entity<DocModel>, branch: BranchId, window: &mut Window,
             .pr(px(12.))
             .gap(px(6.))
             .border_b_1()
-            .border_color(rgb(os::MODAL_DIVIDER))
+            .border_color(os::modal_rule())
             .child(div().text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child("Workspace protection for"))
             .child(div().px(px(4.)).rounded(px(3.)).border_1().border_color(rgb(0xfab601)).bg(rgb(0xfff4d6)).text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child(crate::ui::user_text(name.clone())))
             .child(div().flex_1())

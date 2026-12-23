@@ -75,6 +75,7 @@ tokens! {
         rollback: RollbackLook,
         notice: NoticeLook,
         dimension: DimensionLook,
+        modal: ModalLook,
         keys: KeysLook,
         menu: MenuLook,
         select: SelectLook,
@@ -278,6 +279,52 @@ tokens! {
         line: Color,
         text: Color,
         weight: f32,
+    }
+}
+
+tokens! {
+    /// A dialog in the middle of the window.
+    ModalLook {
+        radius: f32,
+        line: Color,
+        /// Under its header and over its buttons.
+        rule: Color,
+        header: f32,
+        left: f32,
+        right: f32,
+        title: f32,
+        weight: f32,
+        ink: Color,
+        /// The title on the Documents page.
+        page_weight: f32,
+        page_ink: Color,
+        close: f32,
+        close_radius: f32,
+        close_mark: Color,
+        close_mark_hover: Color,
+        close_hover: Color,
+        /// Beside, over and under the body.
+        pad: f32,
+        top: f32,
+        bottom: f32,
+        gap: f32,
+        text: f32,
+        name_weight: f32,
+        foot_gap: f32,
+        foot_x: f32,
+        foot_y: f32,
+        note_radius: f32,
+        /// The box that lists what is picked.
+        picks_radius: f32,
+        picks_fill: Color,
+        picks_line: Color,
+        picks_active: Color,
+        picks_text: Color,
+        /// A checkbox with no name beside it.
+        check_radius: f32,
+        check_fill: Color,
+        check_line: Color,
+        check_on: Color,
     }
 }
 
