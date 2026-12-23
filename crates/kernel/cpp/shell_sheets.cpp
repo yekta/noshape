@@ -4056,9 +4056,9 @@ bool hollowed(const TopoDS_Shape& solid, const TopoDS_Shape& cavity, const std::
   return true;
 }
 
-// `less`: without the sheets that bound no cavity; `made`: all the sheets were.
+// `less`: without the sheets that bound no cavity; `settled`: trying without them is no use (some fold and all were made) or not yet its turn.
 static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t, TopoDS_Shape& result, occ::handle<BRepTools_History>& history,
-                      std::vector<std::pair<TopoDS_Shape, TopoDS_Shape>>& faces, std::string& why, bool folding, bool less, bool& made)
+                      std::vector<std::pair<TopoDS_Shape, TopoDS_Shape>>& faces, std::string& why, bool folding, bool less, bool& settled)
 {
   const bool dbg  = std::getenv("NOSHAPE_SHELL_DEBUG") != nullptr;
   auto       last = std::chrono::steady_clock::now();
@@ -4242,10 +4242,11 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       return false;
     K.folds = K.dead || F.any;
   }
-  if (folding && std::none_of(faces_kept.begin(), faces_kept.end(), [](const Kept& K) {
-        return K.folds || ((K.closed[0] || K.closed[1] || K.opened >= 0) && BRepAdaptor_Surface(K.face, false).GetType() > GeomAbs_Torus);
-      }))
-    return why = "no face's offset folds, none is a free-form tube", false;
+  const bool plain = std::none_of(faces_kept.begin(), faces_kept.end(), [](const Kept& K) {
+    return K.folds || ((K.closed[0] || K.closed[1] || K.opened >= 0) && BRepAdaptor_Surface(K.face, false).GetType() > GeomAbs_Torus);
+  });
+  if (folding && plain)
+    return settled = true, why = "no face's offset folds, none is a free-form tube", false;
   for (Kept& K : faces_kept)
     if (!K.dead)
       end_at_corners(K, run, [&](const TopoDS_Edge& e) {
@@ -4576,7 +4577,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       sheets.erase(sheets.begin() + (long)j);
     }
   lap("made");
-  made = true;
+  settled = !plain;
   NCollection_List<TopoDS_Shape> args;
   for (const Sheet& s : sheets)
     args.Append(s.face);
@@ -5162,8 +5163,9 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
                      occ::handle<BRepTools_History>& history, std::vector<std::pair<TopoDS_Shape, TopoDS_Shape>>& faces, std::string& why, bool folding)
 {
   // (A sheet that can't be made may be one the cavity never comes to. All of them first: a sheet run on past its face can
-  // bound the cavity where the face's own offset doesn't.)
-  bool made = false;
-  return by_sheets(solid, removed, t, result, history, faces, why, folding, false, made) || (!made && by_sheets(solid, removed, t, result, history, faces, why, folding, true, made));
+  // bound the cavity where the face's own offset doesn't. Where nothing folds the ordinary ways, a tenth of a second
+  // quicker, come first; after them the second try is made even with all the sheets there.)
+  bool settled = false;
+  return by_sheets(solid, removed, t, result, history, faces, why, folding, false, settled) || (!settled && by_sheets(solid, removed, t, result, history, faces, why, folding, true, settled));
 }
 } // namespace noshape
