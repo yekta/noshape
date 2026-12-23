@@ -320,7 +320,7 @@ pub fn build(result: &AssemblyResult, opts: &AsmSceneOptions, cache: &mut AsmGpu
         pick_time += tp.elapsed();
         let t = to_mat4(&o.transform);
         let first_instance = scene.instances.len();
-        let mut color = o.color;
+        let mut color = crate::view_look::part_color(o.color);
         let ghost = opts.ghost_tops.contains(&o.top()) || noshape_model::assembly::occurrence_in(&opts.ghost_paths, &o.path);
         let dimmed = opts.isolate.as_ref().is_some_and(|s| !noshape_model::assembly::occurrence_in(s, &o.path)) || ghost;
         if ghost {
@@ -346,7 +346,7 @@ pub fn build(result: &AssemblyResult, opts: &AsmSceneOptions, cache: &mut AsmGpu
         // Isolate's knob at the far left: the others aren't drawn (live asm/isolate-1122 ps-01-off-0).
         let gone = dimmed && !ghost && color[3] <= 0.0;
         let front = opts.front_internal && opts.isolate.is_some() && !dimmed && !sketch;
-        let edge_color = if sketch { theme::lin(0x999999) } else if previewed { theme::lin(0xf7c171) } else { theme::lin(theme::viewport::EDGE) };
+        let edge_color = if sketch { theme::lin(0x999999) } else if previewed { theme::lin(0xf7c171) } else { crate::view_look::edge(color) };
         let mut finest_cached = None;
         for (li, mesh) in levels.iter().enumerate() {
             let is_finest = li + 1 == levels.len();
