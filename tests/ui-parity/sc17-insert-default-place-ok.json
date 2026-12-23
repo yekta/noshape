@@ -1,9 +1,21 @@
 {
  "name": "sc17-insert-default-place-ok",
- "about": "pin-block-apart (Part 1, fixed: a 40 x 40 x 20 block with a \u00d810 through hole at the origin; Part 2 a \u00d810 pin beside it). Insert \u203a Standard content, the default (M12 x 100) inserted, placed by a click in empty space, \u2713: the bolt instance and its name in the list",
+ "about": "pin-block-apart (Part 1, fixed: a 40 x 40 x 20 block with a Ø10 through hole at the origin; Part 2 a Ø10 pin beside it). Insert › Standard content, the default (M12 x 100) inserted, placed by a click in empty space, ✓: the bolt instance and its name in the list",
  "area": "asm",
  "source": "live batch 17 (lead 11-29: fasteners and holes as makers use them)",
  "start": "pin-block-apart",
+ "config_files": {
+  "standard_content.json": {
+   "last": {
+    "standard": "ISO",
+    "category": "Bolts & screws",
+    "class": "Hex head bolts & screws",
+    "component": "Hex head bolt grade A & B ISO 4014",
+    "size": "M12",
+    "length": "100"
+   }
+  }
+ },
  "steps": [
   {
    "do": "click",

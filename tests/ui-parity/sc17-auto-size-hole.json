@@ -1,9 +1,21 @@
 {
  "name": "sc17-auto-size-hole",
- "about": "pin-block-apart (Part 1, fixed: a 40 x 40 x 20 block with a \u00d810 through hole at the origin; Part 2 a \u00d810 pin beside it). Standard content: Auto-size fastener, then a click on the block's \u00d810 hole wall: live selects the wall (one face) and the Size stays M12; then M12 and Length 100 picked again, Escape twice",
+ "about": "pin-block-apart (Part 1, fixed: a 40 x 40 x 20 block with a Ø10 through hole at the origin; Part 2 a Ø10 pin beside it). Standard content: Auto-size fastener, then a click on the block's Ø10 hole wall: live selects the wall (one face) and the Size stays M12; then M12 and Length 100 picked again, Escape twice",
  "area": "asm",
  "source": "live batch 17 (lead 11-29: fasteners and holes as makers use them)",
  "start": "pin-block-apart",
+ "config_files": {
+  "standard_content.json": {
+   "last": {
+    "standard": "ISO",
+    "category": "Bolts & screws",
+    "class": "Hex head bolts & screws",
+    "component": "Hex head bolt grade A & B ISO 4014",
+    "size": "M12",
+    "length": "100"
+   }
+  }
+ },
  "steps": [
   {
    "do": "click",

@@ -2,6 +2,13 @@
  "name": "hm1216-dlg2-draft-in--t2",
  "about": "block: 40 x 30 x 10 box on Top at the origin (iso view). 3D hover in feature dialog fields, part 2 (lead 12-16 P0 matrix). Draft: Neutral plane active: hover face/edge/vertex, pick the top face (neutral plane), hover it (selected), the front face, the edge; pick the front face (Entities to draft), hover it (selected; drafted preview), the vertex, the preview (20,0,8); empty; Escape. Hovers jump + 0 px repeat (DECISIONS 8bd7d52ec3); hlog (preselection|selection) + shot after each. Live (2 takes alike): Neutral plane active: the top face preselects (JHK); the top-front edge gives the top face; the vertex gives a side face (JHO). Picking the top face fills Neutral plane but nothing shows as selected (selection 0, hover stays JHK|). The focus moves to Entities to draft: the front face preselects (JHC), the edge (refused) gives the top face; picking the front face selects it (JHC|JHC) and it preselects again on hover; the vertex gives JHO; over the preview the front face JHC preselects; empty clears.",
  "start": "block",
+ "remembered": {
+  "draft": {
+   "angle:Degree": {
+    "angle": "5 deg"
+   }
+  }
+ },
  "steps": [
   {
    "do": "click",
