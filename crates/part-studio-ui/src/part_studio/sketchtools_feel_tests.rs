@@ -247,7 +247,7 @@ fn rows() -> Vec<Row> {
                 let v = view.read(cx);
                 let (ed, data) = (v.sketch.as_ref().unwrap(), v.sketch_data(cx).unwrap());
                 let (_, points) = ed.overlay(&data, &noshape_units::UnitPrefs::default());
-                let lit = noshape_scene::palette::rgb8(noshape_scene::palette::viewport::PREHIGHLIGHT);
+                let lit = noshape_scene::palette::view().highlight.hover.rgb8();
                 let dots: Vec<glam::Vec3> = points.points.iter().filter(|p| p.color == lit).map(|p| glam::Vec3::from(p.position)).collect();
                 let piece = if dots.len() == 2 { (dots[1] - dots[0]).length() as f64 } else { 0. };
                 (dots.len(), piece, line_lengths(&data).into_iter().fold(0f64, f64::max))

@@ -1,0 +1,53 @@
+//! Noshape's design tokens as plain data (docs/DESIGN.md): theme files in TOML, checked and resolved into a [`Theme`].
+//!
+//! A colour is `"#rrggbb"`, a palette colour (`"gray.200"`) or another role (`"text.primary"`), with an optional opacity:
+//! `"gray.1000 / 40%"`, `"accent.fill / opacity.muted"`. A number may name another number (`"radius.control"`). A theme
+//! that `extends` another gives only what differs, and references see the values it changed.
+
+mod color;
+mod contrast;
+mod parse;
+mod tokens;
+
+use std::sync::OnceLock;
+use std::sync::atomic::{AtomicPtr, Ordering};
+
+pub use color::Color;
+pub use contrast::{Shortfall, shortfalls};
+pub use parse::{HexMap, Problem, ShadowLayer, ThemeError, parse};
+pub use tokens::*;
+
+/// The themes that ship with the app: name and source.
+pub const SHIPPED: [(&str, &str); 2] = [("classic-light", include_str!("../themes/classic-light.toml")), ("classic-dark", include_str!("../themes/classic-dark.toml"))];
+
+/// A shipped theme's source, for `parse`.
+pub fn shipped_source(name: &str) -> Option<String> {
+    SHIPPED.iter().find(|(n, _)| *n == name).map(|(_, source)| source.to_string())
+}
+
+/// A shipped theme, read once.
+pub fn shipped(name: &str) -> Option<&'static Theme> {
+    static THEMES: [OnceLock<Theme>; SHIPPED.len()] = [const { OnceLock::new() }; SHIPPED.len()];
+    let i = SHIPPED.iter().position(|(n, _)| *n == name)?;
+    Some(THEMES[i].get_or_init(|| parse(name, SHIPPED[i].1, &shipped_source).unwrap_or_else(|e| panic!("a shipped theme is broken:\n{e}"))))
+}
+
+static CURRENT: AtomicPtr<Theme> = AtomicPtr::new(std::ptr::null_mut());
+
+/// The theme in effect; Classic light until [`set_current`].
+pub fn current() -> &'static Theme {
+    // SAFETY: only `set_current` stores a pointer, and it takes a `&'static Theme`.
+    unsafe { CURRENT.load(Ordering::Acquire).as_ref() }.unwrap_or_else(default_theme)
+}
+
+#[cold]
+fn default_theme() -> &'static Theme {
+    shipped("classic-light").expect("classic-light ships with the app")
+}
+
+pub fn set_current(theme: &'static Theme) {
+    CURRENT.store(std::ptr::from_ref(theme).cast_mut(), Ordering::Release);
+}
+
+#[cfg(test)]
+mod tests;

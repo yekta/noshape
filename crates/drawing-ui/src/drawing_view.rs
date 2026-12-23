@@ -1897,7 +1897,7 @@ impl DrawingEditor {
     pub(crate) fn render_style(&self) -> Style {
         let mut style = Style::default();
         // Gray drawing area around the white sheet; Onshape highlight colors.
-        let bg = crate::theme::lin(self.model_bg.unwrap_or(crate::theme::viewport::DRAWING_BG));
+        let bg = crate::theme::lin(self.model_bg.unwrap_or(crate::theme::view().sheet_surround.hex()));
         style.background_top = bg;
         style.background_bottom = bg;
         // Drawings use their own (behaviours 1480, asb/u-906/907): hover #CCB292, selected #CC925C; a tool's hovered
@@ -2730,7 +2730,7 @@ impl DrawingEditor {
             .min_h_0()
             .relative()
             .overflow_hidden()
-            .bg(rgb(self.model_bg.unwrap_or(crate::theme::viewport::DRAWING_BG)))
+            .bg(rgb(self.model_bg.unwrap_or(crate::theme::view().sheet_surround.hex())))
             // Live (dom/cursors.txt): no tool `auto`; the tools Onshape's
             // DrawingCrosshair-01.cur, Centermark DrawingCrosshairBox3-01.cur.
             .on_hover(cx.listener(|this, h: &bool, _, cx| {

@@ -332,7 +332,7 @@ pub fn build(result: &AssemblyResult, opts: &AsmSceneOptions, cache: &mut AsmGpu
             color[3] = 0.85;
         }
         if opts.error_tops.contains(&o.top()) {
-            let e = theme::lin(theme::viewport::ERROR);
+            let e = theme::linear(theme::view().error.line);
             color = [color[0] * 0.4 + e[0] * 0.6, color[1] * 0.4 + e[1] * 0.6, color[2] * 0.4 + e[2] * 0.6, color[3]];
         }
         // Sketch instances (wire bodies) are drawn as their translucent
@@ -399,7 +399,7 @@ pub fn build(result: &AssemblyResult, opts: &AsmSceneOptions, cache: &mut AsmGpu
                 scene.instances.push(inst);
             }
             if dimmed && !gone && opts.front_internal {
-                let e = theme::lin(theme::viewport::EDGE);
+                let e = theme::linear(theme::view().edge.shaded);
                 scene.instances.push(Instance::new(Drawable::Lines(cached.edges.clone())).with_color([e[0], e[1], e[2], 0.08]).with_transform(t).unpickable().hidden_only().layer(1));
             }
             if opts.xray_tops.contains(&o.top()) {
@@ -407,7 +407,7 @@ pub fn build(result: &AssemblyResult, opts: &AsmSceneOptions, cache: &mut AsmGpu
                 scene.instances.push(Instance::new(Drawable::Lines(cached.edges.clone())).with_color(theme::lin(hidden)).with_transform(t).unpickable().hidden_only().see_through_self().layer(1));
             }
             if !dimmed && (!opts.hide_edges || sketch) {
-                let edge_color = if !sketch && mode == DisplayMode::HiddenLine { theme::lin(theme::viewport::EDGE_UNSHADED) } else { edge_color };
+                let edge_color = if !sketch && mode == DisplayMode::HiddenLine { theme::linear(theme::view().edge.unshaded) } else { edge_color };
                 let line_w = opts.graphics.line_width;
                 let edges = Instance::new(Drawable::Lines(cached.edges.clone())).with_color(edge_color).with_transform(t).pick_base(edge_base).line_scale(line_w).layer(1);
                 // A part's own dark edges at live's ink (a sketch's grey and an Insert preview's amber stay as they are).
@@ -928,9 +928,9 @@ pub fn overlay_pick(built: &AsmBuilt, id: u32) -> Option<OverlayPick> {
 
 fn axis_colors() -> [[u8; 4]; 3] {
     [
-        theme::rgb8(theme::pick(theme::viewport::AXIS_X, theme::viewport_dark::AXIS_X)),
-        theme::rgb8(theme::pick(theme::viewport::AXIS_Y, theme::viewport_dark::AXIS_Y)),
-        theme::rgb8(theme::pick(theme::viewport::AXIS_Z, theme::viewport_dark::AXIS_Z)),
+        theme::view().axis.x.rgb8(),
+        theme::view().axis.y.rgb8(),
+        theme::view().axis.z.rgb8(),
     ]
 }
 /// A hovered move-triad handle's stroke: (flanks, centre). Live asm-triad-hover-1126: a shaded tube, flanks mid
@@ -1088,7 +1088,7 @@ impl MateGlyphs {
             let lift = n * (half * 0.02);
             let at = |a: f64, b: f64| -> [f32; 3] { (f.origin + lift + u * (a * half) + v * (b * half)).as_vec3().into() };
             let blue = if *st == MateGlyphState::Inactive { [0xc8, 0xc8, 0xc8, 255] } else { GLYPH_BLUE };
-            let ink = if *st == MateGlyphState::Error { theme::rgb8(theme::viewport::ERROR) } else { DARK };
+            let ink = if *st == MateGlyphState::Error { theme::view().error.line.rgb8() } else { DARK };
             let mut pen = GlyphPen { lines: &mut ol, points: &mut pts, at: &at, blue, ink };
             const WHITE: [u8; 4] = [255, 255, 255, 255];
             if *hl != MateGlyphLit::No {
@@ -1245,9 +1245,9 @@ pub enum OriginLook {
 
 impl OriginLook {
     fn disc_ring(self) -> ([u8; 4], [u8; 4]) {
-        let [disc, ring, _] = theme::viewport::POINT_HOVER;
+        let hover = &theme::view().point.hover;
         let (disc, ring) = match self {
-            OriginLook::Hovered => (disc, ring),
+            OriginLook::Hovered => (hover.disc.hex(), hover.ring.hex()),
             OriginLook::Selected => (0xffac12, 0xb2780c),
             OriginLook::Picked => (0xffc417, 0xb2890e),
         };
@@ -1309,8 +1309,8 @@ pub fn with_highlights(built: &AsmBuilt, result: &AssemblyResult, h: &Highlights
     let mut pts = PointData::default();
     // A selected vertex's disc over the move manipulator, as its edge's band (live triad-depth-1122 t6).
     let mut sel_pts = PointData::default();
-    let sel = theme::lin(theme::viewport::SELECTION);
-    let hov = theme::lin(theme::viewport::PREHIGHLIGHT);
+    let sel = theme::linear(theme::view().highlight.selected);
+    let hov = theme::linear(theme::view().highlight.hover);
     // A mate dialog's picked corner (live asm-hover-matrix-1128 s3b: #fbc116).
     let picked = theme::lin(0xfbc116);
     let mark = |path: &InstancePath, r: &Reference, flag: u32, scene: &mut Scene, pts: &mut PointData, sel_pts: &mut PointData| {
@@ -1428,7 +1428,7 @@ pub fn with_highlights(built: &AsmBuilt, result: &AssemblyResult, h: &Highlights
         pts.points.push(PointSprite { position: t.frame.origin.as_vec3().into(), color: DARK, pick_id: 0, size: if t.strong { 7.0 } else { 5.0 }, style: LineSegment::ON_TOP, _pad: 0 });
     }
     for (a, b, strong) in &h.mate_lines {
-        lines.segments.push(LineSegment { a: a.as_vec3().into(), b: b.as_vec3().into(), color: theme::rgb8(theme::viewport::SELECTION), pick_id: 0, width: if *strong { 2.0 } else { 1.2 }, style: LineSegment::ON_TOP, dash_from: 0.0 });
+        lines.segments.push(LineSegment { a: a.as_vec3().into(), b: b.as_vec3().into(), color: theme::view().highlight.selected.rgb8(), pick_id: 0, width: if *strong { 2.0 } else { 1.2 }, style: LineSegment::ON_TOP, dash_from: 0.0 });
     }
     for arc in &h.value_arcs {
         let (f, r) = (&arc.frame, arc.radius);
@@ -1532,7 +1532,7 @@ pub fn with_highlights(built: &AsmBuilt, result: &AssemblyResult, h: &Highlights
             let color = match lit {
                 _ if hl => HANDLE_HL,
                 Some((_, (_, ring))) => ring,
-                None => theme::rgb8(theme::pick(theme::viewport::ORIGIN, theme::viewport_dark::ORIGIN)),
+                None => theme::view().origin.rgb8(),
             };
             op.points.push(PointSprite { position: [0.0; 3], color, pick_id: id, size: 11.0, style: 4 | LineSegment::ON_TOP, _pad: 0 });
         }

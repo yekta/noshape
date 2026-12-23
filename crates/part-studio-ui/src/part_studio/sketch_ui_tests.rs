@@ -7588,7 +7588,8 @@ fn a_hovered_edge_midpoint_lights_only_the_point(cx: &mut TestAppContext) {
             (lit, marker)
         })
     };
-    let [disc, ring, centre] = crate::theme::viewport::POINT_HOVER;
+    let hover = &crate::theme::view().point.hover;
+    let [disc, ring, centre] = [hover.disc.hex(), hover.ring.hex(), hover.center.hex()];
     for (pick, at) in [(&on_edge, "on the edge"), (&on_face, "on the face beside it")] {
         let (lit, marker) = look(cx, pick, false);
         assert!(!lit.contains(&edge), "{at}: the edge stays dark ({lit:?})");
@@ -7653,10 +7654,10 @@ fn a_plane_picked_in_a_dialog_is_lighter_than_a_selected_plane(cx: &mut TestAppC
         let right = v.display.planes.iter().find(|p| p.name == "Right").expect("the Right plane").reference.clone();
         [false, true].map(|dialog| {
             let scene = crate::scene_builder::with_highlights(built, &v.display, std::slice::from_ref(&right), None, &[], Vec::new(), crate::scene_builder::Highlighting { dialog, ..Default::default() }, v.gpu.uploader());
-            scene.instances.iter().map(|i| i.color[3]).filter(|a| [crate::theme::viewport::PLANE_SELECTED_ALPHA, crate::theme::viewport::PLANE_PICKED_ALPHA].contains(a)).collect::<Vec<f32>>()
+            scene.instances.iter().map(|i| i.color[3]).filter(|a| [crate::theme::view().plane.selected.a, crate::theme::view().plane.picked.a].contains(a)).collect::<Vec<f32>>()
         })
     });
-    assert_eq!(fills, [vec![crate::theme::viewport::PLANE_SELECTED_ALPHA], vec![crate::theme::viewport::PLANE_PICKED_ALPHA]]);
+    assert_eq!(fills, [vec![crate::theme::view().plane.selected.a], vec![crate::theme::view().plane.picked.a]]);
 }
 
 /// A selected region of the sketch being edited is filled amber, (246,204,122) over the Top plane (live
@@ -7678,7 +7679,7 @@ fn a_selected_region_of_the_edited_sketch_is_filled_amber(cx: &mut TestAppContex
             scene.instances[built.static_instances..].iter().filter(|i| !i.region_tint && matches!(i.drawable, noshape_render::Drawable::Mesh(_))).map(|i| i.color[3]).collect::<Vec<f32>>()
         })
     });
-    assert_eq!(fills, [vec![], vec![crate::theme::viewport::SKETCH_REGION_SELECTED_ALPHA]]);
+    assert_eq!(fills, [vec![], vec![crate::theme::view().region.selected.a]]);
 }
 
 /// Live 1993 (b): Edit healthy moment on a broken chip (the Fillet moved above its Extrude) opens the Repair panel at

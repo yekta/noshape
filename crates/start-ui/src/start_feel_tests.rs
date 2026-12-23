@@ -350,14 +350,14 @@ fn a_click_on_a_documents_name_opens_it(cx: &mut TestAppContext) {
 /// bm 20: a hovered row #def1fb, a selected one #b2ddf6.
 #[test]
 fn rows_light_and_select_in_lives_blues() {
-    let pal = noshape_app_core::theme::PALETTE;
+    let pal = noshape_app_core::theme::light();
     assert_eq!((pal.row_hover, pal.accent_soft), (noshape_app_core::theme::rgb_const(0xdef1fb), noshape_app_core::theme::rgb_const(0xb2ddf6)));
 }
 
 /// Live docs-page-gaps-1122: a dragged row is its selected blue faded to rgb(216,238,250).
 #[test]
 fn a_dragged_row_fades_to_lives_light_blue() {
-    let blue = noshape_app_core::theme::PALETTE.accent_soft;
+    let blue = noshape_app_core::theme::light().accent_soft;
     let a = super::DRAGGED_ROW_OPACITY;
     let over_white = |c: f32| (255. * (c * a + (1. - a))).round();
     let got = [over_white(blue.r), over_white(blue.g), over_white(blue.b)];

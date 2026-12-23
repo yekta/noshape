@@ -1535,7 +1535,7 @@ impl PartStudioView {
             let data = work.await;
             let _ = this.update(cx, |this, cx| {
                 if this.ui.removed_outline.as_ref().is_some_and(|(k, _)| *k == key) {
-                    let outline = data.map(|d| scene_builder::silhouette_instance(&d, crate::theme::viewport::REMOVED_OUTLINE, this.gpu.uploader()));
+                    let outline = data.map(|d| scene_builder::silhouette_instance(&d, crate::theme::view().edge.removed.hex(), this.gpu.uploader()));
                     this.ui.removed_outline = Some((key, outline));
                     this.refresh_scene(false, cx);
                 }

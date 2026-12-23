@@ -126,7 +126,7 @@ fn profiles(dpr: f32, before: u32, after: u32) -> Option<Vec<Profile>> {
 fn print_failed_tool() {
     let Some(mut r) = noshape_render::gpu_or_skip(Renderer::new()) else { return };
     let mut display = block();
-    let c = noshape_scene::palette::lin(noshape_scene::palette::viewport::TOOL_PREVIEW_FAIL);
+    let c = noshape_scene::palette::linear(noshape_scene::palette::view().tool.failed);
     for alpha in [0.9f32, 1.0] {
         let b = &mut display.bodies[0];
         b.color = [c[0], c[1], c[2], alpha];

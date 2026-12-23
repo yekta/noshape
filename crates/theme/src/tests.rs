@@ -1,0 +1,101 @@
+use super::*;
+
+/// A theme file on top of Classic light.
+fn on_classic(text: &str) -> Result<Theme, ThemeError> {
+    parse("mine", &format!("extends = \"classic-light\"\n{text}"), &shipped_source)
+}
+
+fn problem(text: &str) -> String {
+    on_classic(text).expect_err("the theme has a mistake").to_string()
+}
+
+#[test]
+fn shipped_themes_are_whole() {
+    for (name, _) in SHIPPED {
+        let theme = shipped(name).unwrap();
+        assert_eq!(theme.mode == Mode::Dark, name.ends_with("dark"), "{name}");
+        assert!(theme.bridge_hex.0.windows(2).all(|w| w[0].0 < w[1].0), "{name}: gpui searches the table by its first colour");
+    }
+    assert!(shipped("no such theme").is_none());
+}
+
+#[test]
+fn a_theme_gives_only_what_differs() {
+    let mine = on_classic("[radius]\ncontrol = 9").unwrap();
+    let classic = shipped("classic-light").unwrap();
+    assert_eq!((mine.radius.control, mine.radius.panel), (9.0, classic.radius.panel));
+    assert_eq!(mine.view3d, classic.view3d);
+}
+
+#[test]
+fn references_see_what_the_theme_changed() {
+    // Classic light's icon.axis-x is view3d.axis.x, and its driving dimensions are view3d.sketch.defined.
+    let mine = on_classic("palette.red = \"#f00\"\npalette.blue.500 = \"#00f\"\n[view3d]\naxis.x = \"red\"\nsketch.defined = \"blue.500 / 50%\"").unwrap();
+    assert_eq!(mine.icon.axis_x, Color::rgb(0xff0000));
+    assert_eq!(mine.view3d.dimension.driving, Color::rgb(0x0000ff).with_alpha(0.5));
+}
+
+#[test]
+fn colors_and_opacities() {
+    let c = on_classic("[state]\nhover = \"#11223380\"\npressed = \"#123 / 0.35\"\nselected = \"text.primary / opacity.muted\"\n[space]\nmd = \"radius.control\"").unwrap();
+    assert_eq!(c.state.hover, Color { r: 0x11, g: 0x22, b: 0x33, a: 128.0 / 255.0 });
+    assert_eq!(c.state.pressed, Color::rgb(0x112233).with_alpha(0.35));
+    assert_eq!(c.state.selected, c.text.primary.with_alpha(c.opacity.muted));
+    assert_eq!(c.space.md, c.radius.control);
+}
+
+#[test]
+fn mistakes_name_the_file_line_and_key() {
+    for (text, expected) in [
+        ("[text]\nprimry = \"#fff\"", "mine:3: text.primry: no such token (did you mean \"text.primary\"?)"),
+        ("[text]\nprimary = \"grey.100\"", "mine:3: text.primary: there is no \"grey.100\" to refer to"),
+        ("[text]\nprimary = \"#12345\"", "mine:3: text.primary: \"#12345\" isn't a colour: write #rgb, #rrggbb or #rrggbbaa"),
+        ("[border]\nsubtle = 0x123456", "mine:3: border.subtle: expected a colour, found a hexadecimal number (write colours as \"#rrggbb\")"),
+        ("[text]\nprimary = \"#fff / 140%\"", "mine:3: text.primary: the opacity \"140%\" isn't between 0 and 1 (or 0% and 100%)"),
+        ("[text]\nlink = \"text.link\"", "mine:3: text.link: refers to itself"),
+        ("[radius]\npanel = \"big\"", "mine:3: radius.panel: there is no \"big\" to refer to"),
+        ("[radius]\npanel = -1", "mine:3: radius.panel: -1 is negative"),
+        ("[panel]\nstyle = \"flying\"", "mine:3: panel.style: expected \"docked\" or \"floating\", found \"flying\""),
+        ("[shadow]\npanel = [{ blurr = 3, color = \"#000\" }]", "mine:3: shadow.panel: a shadow has no \"blurr\" (it has x, y, blur, spread and color)"),
+        ("[palette]\nred = \"rot\"", "mine:3: palette.red: there is no \"rot\" to refer to"),
+        ("[bridge-hex]\n\"#1651b0\" = \"#fff / 50%\"", "mine:3: bridge-hex.#1651b0: must be opaque: the old colour's own opacity stays"),
+    ] {
+        assert_eq!(problem(text), expected);
+    }
+    assert!(problem("[text\n").starts_with("mine:2: "), "{}", problem("[text\n"));
+}
+
+#[test]
+fn every_mistake_is_reported() {
+    let e = on_classic("[border]\nsubtle = 1\nfocus = 2").unwrap_err();
+    assert_eq!(e.problems.iter().map(|p| p.key.as_str()).collect::<Vec<_>>(), ["border.subtle", "border.focus"]);
+}
+
+#[test]
+fn a_theme_that_extends_nothing_must_have_every_token() {
+    let e = parse("mine", "name = \"Mine\"\nmode = \"light\"", &shipped_source).unwrap_err();
+    assert!(e.to_string().contains("mine: surface.app: is missing"), "{e}");
+}
+
+#[test]
+fn extending_a_missing_theme_or_in_a_circle() {
+    let find = |name: &str| (name == "b").then(|| "extends = \"a\"".to_string());
+    assert_eq!(parse("a", "extends = \"c\"", &find).unwrap_err().to_string(), "a:1: extends: there is no theme \"c\"");
+    assert_eq!(parse("a", "extends = \"b\"", &find).unwrap_err().to_string(), "b:1: extends: \"a\" extends this theme in turn");
+}
+
+/// The new themes must have none. Classic keeps today's colours, so what is too faint there is listed and may not grow.
+#[test]
+fn themes_can_be_read() {
+    let known: [(&str, &[&str]); 2] = [
+        ("classic-light", &["text.faint on surface.app", "text.faint on surface.panel", "text.faint on surface.raised", "text.faint on surface.control", "border.control on surface.panel", "action.text on action.hover", "success.text on success.soft", "warning.fill on surface.panel"]),
+        ("classic-dark", &["text.faint on surface.app", "text.faint on surface.panel", "text.faint on surface.raised", "text.faint on surface.control", "action.text on action.fill", "action.text on action.hover", "action.text on action.pressed", "danger.text on danger.soft", "view3d.edge.unshaded on view3d.background"]),
+    ];
+    let mut bad = Vec::new();
+    for (name, _) in SHIPPED {
+        let allowed = known.iter().find(|(n, _)| *n == name).map_or(&[][..], |(_, pairs)| pairs);
+        let new = shortfalls(shipped(name).unwrap()).into_iter().filter(|s| !allowed.contains(&s.pair.as_str()));
+        bad.extend(new.map(|s| format!("{name}: {} is {:.2}:1, needs {}:1", s.pair, s.ratio, s.needed)));
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}

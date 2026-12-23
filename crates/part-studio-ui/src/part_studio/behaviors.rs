@@ -3760,7 +3760,7 @@ impl PartStudioView {
             let old: std::collections::HashSet<&noshape_model::BodyId> = before.bodies.iter().map(|b| &b.id).collect();
             let failed = self.tool_failed();
             let adds = self.ui.preview_tool_adds;
-            let c = crate::theme::lin(if failed { crate::theme::viewport::TOOL_PREVIEW_FAIL } else { crate::theme::viewport::TOOL_PREVIEW });
+            let c = crate::theme::linear(if failed { crate::theme::view().tool.failed } else { crate::theme::view().tool.fill });
             let mut d = (*self.display).clone();
             // An Add: the parts as they were (the preview blend mixes the tool
             // in). A Remove / Intersect (not blended yet: its tool would hide
@@ -4578,12 +4578,12 @@ impl PartStudioView {
         // A picked face's outline is drawn whole on top, also where the model before the feature hides it (live
         // workflows-1122 11 s12: Bend's face to bend, the plate's underside, outlined all round through the plate).
         let (mut lines, mut outlines, mut discs) = (LineData::default(), LineData::default(), noshape_render::PointData::default());
-        for (refs, color) in [(&acc, crate::theme::viewport::PREHIGHLIGHT), (&sel, crate::theme::viewport::SELECTION), (&hov, 0xf2ff80)] {
+        for (refs, color) in [(&acc, crate::theme::view().highlight.hover), (&sel, crate::theme::view().highlight.selected), (&hov, crate::theme::view().highlight.chip)] {
             // A picked edge Fillet's preview consumed: the selected edge's 5 px band over its round (live b3/dlg-edge-selected:
             // the 1.3 mm round between its tangent lines, #FFA90A at both, #DDA027..#FFAF25 between); a face's boundary and
             // another feature's pick (a flange's edge under its wall, bright orange) stay a line.
             let band = if fillet { noshape_render::LineSegment::CORE | noshape_render::LineSegment::BAND } else { 0 };
-            let rgba = [(color >> 16) as u8, (color >> 8) as u8, color as u8, 255];
+            let rgba = color.rgb8();
             // A picked vertex the preview takes away (Corner break's corner): its disc where it was (live workflows-1123 03
             // steps 16-20).
             for b in before.bodies.iter().filter(|b| !b.hidden) {
@@ -4884,16 +4884,16 @@ impl PartStudioView {
         // 11 px disc with a thin darker ring 3–4 px out and a light centre:
         // orange while hovered (#f8c488, #c49a6a, #ffd8ac), yellow-orange once
         // selected (#fac012, #c4960b, #ffd65b).
-        let marker = |points: &mut Vec<PointSprite>, m: glam::DVec3, [disc, ring, centre]: [u32; 3]| {
-            points.push(sprite(m, disc, 11.0, 0));
-            points.push(sprite(m, ring, 8.0, PointSprite::RING));
-            points.push(sprite(m, centre, 5.0, 0));
+        let marker = |points: &mut Vec<PointSprite>, m: glam::DVec3, look: &noshape_theme::Marker| {
+            points.push(sprite(m, look.disc.hex(), 11.0, 0));
+            points.push(sprite(m, look.ring.hex(), 8.0, PointSprite::RING));
+            points.push(sprite(m, look.center.hex(), 5.0, 0));
         };
         for r in &self.selection {
             if let Reference::Implicit { on, inference: noshape_model::reference::Inference::Midpoint } = r
                 && let Some(m) = self.edge_midpoint(on)
             {
-                marker(&mut points, m, crate::theme::viewport::POINT_SELECTED);
+                marker(&mut points, m, &crate::theme::view().point.selected);
             }
         }
         match &self.hover {
@@ -4903,7 +4903,7 @@ impl PartStudioView {
             Some(Reference::Implicit { on, inference: noshape_model::reference::Inference::Midpoint }) if self.sketch.is_none() && self.ui.select_other.is_none() => {
                 // Only the point lights, as the hovered marker, on a selected edge with a solid orange centre (user 11-21
                 // shots hover-point*, live hover-matrix-1121 mid-paths).
-                let look = if self.selection.contains(on) { crate::theme::viewport::POINT_HOVER_ON_SELECTED } else { crate::theme::viewport::POINT_HOVER };
+                let look = if self.selection.contains(on) { &crate::theme::view().point.hover_on_selected } else { &crate::theme::view().point.hover };
                 match self.edge_midpoint(on) {
                     // (Its band look: the edge hovered's dark marker, live2 hover-matrix-1211.)
                     Some(m) if self.ui.midpoint_band => points.push(sprite(m, 0x000000, 9.0, PointSprite::RING)),
@@ -4922,7 +4922,7 @@ impl PartStudioView {
                     && !self.display.sketches.iter().filter(|s| s.feature == *sketch).flat_map(|s| &s.points).any(|p| p.entity == *entity && (p.standalone || p.center)) =>
             {
                 if let Some(at) = self.ui.hover_pick.as_ref().and_then(|t| t.anchor) {
-                    points.push(sprite(at, crate::theme::viewport::POINT_HOVER[0], 10.0, 0));
+                    points.push(sprite(at, crate::theme::view().point.hover.disc.hex(), 10.0, 0));
                 }
             }
             // Live (qa4-r5-s9-6a/6b): hovering anywhere on the edge shows a

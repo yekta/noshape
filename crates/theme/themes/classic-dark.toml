@@ -1,0 +1,197 @@
+# Classic dark: today's dark mode, exactly. Deleted together with Classic light.
+name = "Classic dark"
+mode = "dark"
+extends = "classic-light"
+
+[surface]
+app = "#333333"
+panel = "#333333"
+raised = "#333333"
+control = "#333333"
+tooltip = "#4b5761"
+
+[state]
+hover = "#666666"
+pressed = "#555555"
+selected = "#134e96"
+related = "#092046"
+
+[text]
+primary = "#ffffff"
+secondary = "#cccccc"
+link = "#b2ddf6"
+
+[icon]
+primary = "#ffffff"
+
+[border]
+subtle = "#666666"
+control = "#888888"
+
+[action]
+fill = "#3e94ff"
+pressed = "#3e94ff"
+
+[accent]
+fill = "#3e94ff"
+soft = "#0a4780"
+outline = "#134e96"
+text = "#90cef1"
+
+[success]
+soft = "#0b450b"
+outline = "#028502"
+text = "#a2db7d"
+
+[warning]
+soft = "#6a4f06"
+outline = "#987107"
+text = "#fcda7f"
+
+[danger]
+fill = "#ff6b6b"
+soft = "#683232"
+outline = "#932229"
+text = "#ff6b6b"
+
+[info]
+fill = "#90cef1"
+soft = "#094174"
+outline = "#467bb6"
+text = "#d0dbe5"
+
+[shadow]
+panel = [{ y = 2, blur = 10, color = "#000000 / 40%" }]
+
+[view3d]
+background = "#333333"
+origin = "#ffffff"
+
+[view3d.plane]
+fill = "#666666 / 20%"
+outline = "#ffffff / 35%"
+text = "#ffffff"
+
+[view3d.region]
+fill = "#f2f2f2 / 20%"
+
+[view3d.sketch]
+defined = "#ffffff"
+under-defined = "#3e94ff"
+conflict = "#ff6b6b"
+
+[view3d.dimension]
+driven = "#cccccc"
+
+[view3d.axis]
+x = "#dd979b"
+y = "#a2db7d"
+z = "#90cef1"
+
+[view3d.cube]
+face = "#333333"
+frame = "#999999"
+label = "#ffffff / 85%"
+
+[bridge]
+app-bg = "#333333"
+panel = "#333333"
+panel-raised = "#333333"
+panel-hover = "#666666"
+panel-active = "#555555"
+tool-hover = "#666666"
+tool-hover-group = "#666666"
+tool-active = "#555555"
+rail = "#2c2c2c"
+text-rolled-back = "#cccccc"
+text-invalid = "#ff6b6b"
+dialog-bg = "#333333f2"
+modal-bg = "#333333"
+search-fill = "#555860"
+info-fill = "#094174"
+info-outline = "#467bb6"
+info-text = "#d0dbe5"
+error-fill = "#683232"
+error-outline = "#932229"
+warn-fill = "#6a4f06"
+warn-outline = "#987107"
+field-outline = "#888888"
+panel-inactive = "#1c1c1c"
+border = "#666666"
+border-strong = "#888888"
+text = "#ffffff"
+text-muted = "#cccccc"
+accent = "#3e94ff"
+emphasis = "#90cef1"
+accent-soft = "#134e96"
+row-hover = "#0a4780"
+table-header = "#555555"
+table-header-focus = "#333333"
+bg-senary = "#1c1c1c"
+strip-inactive = "#1c1c1c"
+button-disabled = "#283f65"
+button-disabled-text = "#858585"
+link = "#b2ddf6"
+query-active = "#142434"
+row-related = "#092046"
+tooltip = "#4b5761"
+tab-bar = "#555555"
+tab-inactive = "#1c1c1c"
+cancel = "#ff6b6b"
+info = "#90cef1"
+illustration = "#555555"
+icon-tertiary = "#999999"
+overlay-shadow = "#00000066"
+
+[bridge-hex]
+"#00007f" = "#def1fb"
+"#0000d0" = "#90cef1"
+"#028502" = "#a2db7d"
+"#094174" = "#def1fb"
+"#134e96" = "#a2b9df"
+"#1651b0" = "#3e94ff"
+"#1c1c1c" = "#ffffff"
+"#333333" = "#ffffff"
+"#3d4647" = "#ffffff"
+"#3e94ff" = "#90cef1"
+"#40aa1d" = "#ffffff"
+"#467bb6" = "#90cef1"
+"#555555" = "#f5f5f5"
+"#666666" = "#cccccc"
+"#672f8f" = "#a64dff"
+"#6a4f06" = "#dba517"
+"#777777" = "#999999"
+"#8000ff" = "#a64dff"
+"#888888" = "#cccccc"
+"#90cef1" = "#def1fb"
+"#932229" = "#bd3039"
+"#987107" = "#fcda7f"
+"#999999" = "#d7d7d7"
+"#9aa5af" = "#cccccc"
+"#a2b9df" = "#134e96"
+"#a2db7d" = "#028502"
+"#aa252d" = "#dd979b"
+"#aaaaaa" = "#888888"
+"#b2ddf6" = "#134e96"
+"#bd3039" = "#ff6b6b"
+"#cccccc" = "#555555"
+"#cd0000" = "#dd979b"
+"#cedbe5" = "#666666"
+"#d0dbe5" = "#4b5761"
+"#d7d7d7" = "#666666"
+"#dd979b" = "#683232"
+"#ddf6cc" = "#0b450b"
+"#dee2e6" = "#495057"
+"#def1fb" = "#0a4780"
+"#eaeaea" = "#666666"
+"#ecf0f4" = "#555555"
+"#ecf5fc" = "#092046"
+"#eeeeee" = "#666666"
+"#f1f5fa" = "#142434"
+"#f5f5f5" = "#333333"
+"#f9ebec" = "#683232"
+"#fab601" = "#dba517"
+"#fafafa" = "#2c2c2c"
+"#fcda7f" = "#fff8e6"
+"#fff8e6" = "#6a4f06"
+"#ffffff" = "#333333"

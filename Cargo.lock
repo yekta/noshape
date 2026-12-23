@@ -4648,6 +4648,7 @@ dependencies = [
  "noshape-scene",
  "noshape-sketch",
  "noshape-store",
+ "noshape-theme",
  "noshape-units",
  "noshape-workspace-hack",
  "objc2 0.6.5",
@@ -5016,6 +5017,7 @@ dependencies = [
  "noshape-scene",
  "noshape-sketch",
  "noshape-store",
+ "noshape-theme",
  "noshape-ui-test-support",
  "noshape-units",
  "noshape-workspace-hack",
@@ -5099,6 +5101,7 @@ dependencies = [
  "noshape-model",
  "noshape-render",
  "noshape-sketch",
+ "noshape-theme",
  "noshape-units",
  "noshape-workspace-hack",
  "serde",
@@ -5164,6 +5167,14 @@ dependencies = [
  "uuid",
  "windows 0.62.2",
  "zstd",
+]
+
+[[package]]
+name = "noshape-theme"
+version = "0.0.0-dev"
+dependencies = [
+ "noshape-workspace-hack",
+ "toml 1.1.8+spec-1.1.0",
 ]
 
 [[package]]
@@ -5294,6 +5305,7 @@ dependencies = [
  "serde",
  "serde_core",
  "serde_json",
+ "serde_spanned 1.1.2",
  "simd-adler32",
  "slab",
  "slotmap",
@@ -5302,7 +5314,9 @@ dependencies = [
  "subtle",
  "syn 2.0.119",
  "syn 3.0.9",
+ "toml 1.1.8+spec-1.1.0",
  "toml_datetime 1.1.2+spec-1.1.0",
+ "toml_parser",
  "ttf-parser",
  "typenum",
  "usvg 0.46.0",
@@ -5311,6 +5325,7 @@ dependencies = [
  "windows-core 0.62.2",
  "windows-numerics 0.3.1",
  "windows-sys 0.61.2",
+ "winnow 1.0.4",
  "yoke",
  "zerocopy",
  "zerofrom",

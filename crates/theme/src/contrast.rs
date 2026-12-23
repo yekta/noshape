@@ -1,0 +1,65 @@
+//! Whether a theme can be read: text 4.5:1 on its surface, icons and outlines that carry meaning 3:1 (WCAG 2.2 AA).
+
+use crate::{Color, Theme};
+
+const TEXT: f32 = 4.5;
+const GRAPHIC: f32 = 3.0;
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Shortfall {
+    /// The keys, as `text.faint on surface.panel`.
+    pub pair: String,
+    pub ratio: f32,
+    pub needed: f32,
+}
+
+/// Every pair of the theme that is too faint.
+pub fn shortfalls(t: &Theme) -> Vec<Shortfall> {
+    let mut out = Vec::new();
+    let opaque = |c: Color| c.over(t.surface.app);
+    let panel = opaque(t.surface.panel);
+    let surfaces = [("surface.app", t.surface.app), ("surface.panel", panel), ("surface.raised", opaque(t.surface.raised)), ("surface.control", t.surface.control.over(panel))];
+    let mut check = |name: &str, color: Color, on: &str, below: Color, needed: f32| {
+        let ratio = color.over(below).contrast(below);
+        if ratio < needed {
+            out.push(Shortfall { pair: format!("{name} on {on}"), ratio, needed });
+        }
+    };
+    for (on, below) in surfaces {
+        check("text.primary", t.text.primary, on, below, TEXT);
+        check("text.secondary", t.text.secondary, on, below, TEXT);
+        check("text.faint", t.text.faint, on, below, TEXT);
+        check("icon.primary", t.icon.primary, on, below, GRAPHIC);
+        check("border.focus", t.border.focus, on, below, GRAPHIC);
+    }
+    check("text.link", t.text.link, "surface.panel", panel, TEXT);
+    check("border.control", t.border.control, "surface.panel", panel, GRAPHIC);
+    check("text.primary", t.text.primary, "surface.tooltip", opaque(t.surface.tooltip), TEXT);
+    for (on, fill) in [("state.hover", t.state.hover), ("state.pressed", t.state.pressed), ("state.related", t.state.related)] {
+        check("text.primary", t.text.primary, on, fill.over(panel), TEXT);
+        check("icon.primary", t.icon.primary, on, fill.over(panel), GRAPHIC);
+    }
+    check("text.selected", t.text.selected, "state.selected", t.state.selected.over(panel), TEXT);
+    for (on, fill) in [("action.fill", t.action.fill), ("action.hover", t.action.hover), ("action.pressed", t.action.pressed)] {
+        check("action.text", t.action.text, on, fill.over(panel), TEXT);
+    }
+    for (name, tone) in [("accent", &t.accent), ("success", &t.success), ("warning", &t.warning), ("danger", &t.danger), ("info", &t.info)] {
+        check(&format!("{name}.text"), tone.text, &format!("{name}.soft"), tone.soft.over(panel), TEXT);
+        check(&format!("{name}.text"), tone.text, "surface.panel", panel, TEXT);
+        check(&format!("{name}.fill"), tone.fill, "surface.panel", panel, GRAPHIC);
+    }
+    let (v, bg) = (&t.view3d, t.view3d.background);
+    for (name, line) in [
+        ("view3d.edge.unshaded", v.edge.unshaded),
+        ("view3d.origin", v.origin),
+        ("view3d.sketch.defined", v.sketch.defined),
+        ("view3d.sketch.under-defined", v.sketch.under_defined),
+        ("view3d.sketch.conflict", v.sketch.conflict),
+        ("view3d.dimension.driving", v.dimension.driving),
+        ("view3d.dimension.driven", v.dimension.driven),
+    ] {
+        check(name, line, "view3d.background", bg, GRAPHIC);
+    }
+    check("view3d.plane.text", v.plane.text, "view3d.background", bg, TEXT);
+    out
+}

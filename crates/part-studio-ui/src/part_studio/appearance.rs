@@ -1357,7 +1357,7 @@ impl PartStudioView {
             let with_own: Vec<FeatureId> = studio.appearances.iter().filter_map(|a| if let AppearanceTarget::Feature(f) = a.target { Some(f) } else { None }).collect();
             for sk in self.display.sketches.iter().filter(|s| !with_own.contains(&s.feature)) {
                 let f = sk.feature;
-                let color = sk.color.unwrap_or_else(|| crate::theme::lin(crate::theme::viewport::INACTIVE));
+                let color = sk.color.unwrap_or_else(|| crate::theme::linear(crate::theme::view().sketch.inactive));
                 rows.push((
                     vec![sk.name.clone()],
                     row(SharedString::from(format!("ap-sk-{f}")), color, sk.name.clone(), false, false)

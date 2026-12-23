@@ -1,8 +1,9 @@
 //! The new themes' 3D view (docs/VIEW3D-LOOK.md). Moves to the theme files (`[view3d]`) with `noshape-theme`.
 
 use crate::GraphicsPrefs;
-use crate::palette::{lin, pick, viewport, viewport_dark};
+use crate::palette::{lin, linear, pick, view};
 use noshape_render::{CapLook, Light, Look};
+use noshape_theme::Color;
 use std::sync::LazyLock;
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -19,27 +20,20 @@ static NEW: LazyLock<AtomicBool> = LazyLock::new(|| AtomicBool::new(matches!(std
 
 /// A datum plane's colours and its corners' radius, a share of its shorter side.
 pub struct PlaneLook {
-    pub fill: u32,
-    pub fill_alpha: f32,
-    pub outline: u32,
-    pub outline_alpha: f32,
-    pub text: u32,
+    pub fill: Color,
+    pub outline: Color,
+    pub text: Color,
     pub corner: f64,
 }
 
 pub fn plane() -> PlaneLook {
     if !new_look() {
         // Onshape: CONSTRUCTION_PLANE_AMBIENT_COLOR at CONSTRUCTION_PLANE_OPACITY, outline at 35%.
-        return PlaneLook {
-            fill: pick(viewport::PLANE_FILL, viewport_dark::PLANE_FILL),
-            fill_alpha: pick(viewport::PLANE_FILL_ALPHA, viewport_dark::PLANE_FILL_ALPHA),
-            outline: pick(viewport::PLANE_OUTLINE, viewport_dark::PLANE_OUTLINE),
-            outline_alpha: pick(viewport::PLANE_OUTLINE_ALPHA, viewport_dark::PLANE_OUTLINE_ALPHA),
-            text: pick(viewport::PLANE_TEXT, viewport_dark::PLANE_TEXT),
-            corner: 0.0,
-        };
+        let plane = &view().plane;
+        return PlaneLook { fill: plane.fill, outline: plane.outline, text: plane.text, corner: 0.0 };
     }
-    PlaneLook { fill: pick(0x7d8aa3, 0xa9b6cc), fill_alpha: 0.1, outline: pick(0x5b6b86, 0xa9b6cc), outline_alpha: pick(0.38, 0.34), text: pick(0x3c4a66, 0xc6d0e4), corner: 0.06 }
+    let color = |light, dark| Color::rgb(pick(light, dark));
+    PlaneLook { fill: color(0x7d8aa3, 0xa9b6cc).with_alpha(0.1), outline: color(0x5b6b86, 0xa9b6cc).with_alpha(pick(0.38, 0.34)), text: color(0x3c4a66, 0xc6d0e4), corner: 0.06 }
 }
 
 /// The new themes' colours of the eight default parts, in the order of `PART_COLORS`.
@@ -59,7 +53,7 @@ pub fn part_color(c: [f32; 4]) -> [f32; 4] {
 /// The edges of a part of this colour: a deep shade of it, a light one on a dark part in dark.
 pub fn edge(part: [f32; 4]) -> [f32; 4] {
     if !new_look() {
-        return lin(viewport::EDGE);
+        return linear(view().edge.shaded);
     }
     let luminance = 0.2126 * part[0] + 0.7152 * part[1] + 0.0722 * part[2];
     let (share, base) = match crate::palette::is_dark() {
@@ -179,7 +173,7 @@ mod tests {
     #[test]
     fn classic_keeps_the_parts_and_their_edges() {
         for c in noshape_model::regen::PART_COLORS {
-            assert_eq!((part_color(c), edge(c)), (c, lin(viewport::EDGE)));
+            assert_eq!((part_color(c), edge(c)), (c, linear(view().edge.shaded)));
         }
         assert!(label().rim.is_none());
         assert_eq!(tile(false, false, false, false), TileLook { fill: 0xffffff, ink: 0x000000, edge: None, radius: 0.0 });

@@ -1,0 +1,12 @@
+[package]
+name = "noshape-theme"
+description = "The design tokens as plain data: colours, opacity, type, spacing, radii, shadows and the 3D view's look, read from TOML theme files. No GPUI"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+toml = { version = "1", default-features = false, features = ["std", "parse"] }
+noshape-workspace-hack = { version = "0.1", path = "../workspace-hack" }

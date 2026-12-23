@@ -892,12 +892,12 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
                 scene.instances.push(mesh);
             }
             if opts.faint_through_bodies.contains(&b.id) {
-                let e = theme::lin(theme::viewport::EDGE);
+                let e = theme::linear(theme::view().edge.shaded);
                 scene.instances.push(Instance::new(Drawable::Lines(cached.edges.clone())).with_color([e[0], e[1], e[2], 0.08]).unpickable().hidden_only().layer(1));
             }
             let edge_color = match (b.kind, opts.display_mode) {
-                (BodyKind::Wire, _) => theme::lin(theme::viewport::EDGE),
-                (_, DisplayMode::HiddenLine) => theme::lin(theme::viewport::EDGE_UNSHADED),
+                (BodyKind::Wire, _) => theme::linear(theme::view().edge.shaded),
+                (_, DisplayMode::HiddenLine) => theme::linear(theme::view().edge.unshaded),
                 _ => crate::view_look::edge(color),
             };
             let edge_color = if opts.ghost_bodies.contains(&b.id) { ghost_color(edge_color, opts.ghost_mix.unwrap_or(ISOLATE_GHOST)) } else { edge_color };
@@ -1004,7 +1004,7 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
                     }
                 };
                 if let Some((solid, dashed)) = lines {
-                    let red = theme::lin(theme::viewport::BOUNDARY_EDGE);
+                    let red = theme::linear(theme::view().edge.boundary);
                     scene.instances.push(Instance::new(Drawable::Lines(solid)).with_color(red).unpickable().layer(3));
                     scene.instances.push(Instance::new(Drawable::Lines(dashed)).with_color(red).unpickable().layer(3));
                 }
@@ -1146,10 +1146,10 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
             let look = crate::view_look::plane();
             // Picked by its whole rectangle, whatever its corners show.
             let rounded = (look.corner > 0.0).then(|| plane_ring(pl, look.corner));
-            let (fill, outline) = (theme::lin(look.fill), theme::lin(look.outline));
-            let outline_alpha = look.outline_alpha * if opts.faint_planes { FAINT_PLANE_ALPHA } else { 1.0 };
+            let (fill, outline) = (theme::linear(look.fill), theme::linear(look.outline));
+            let outline_alpha = outline[3] * if opts.faint_planes { FAINT_PLANE_ALPHA } else { 1.0 };
             if !opts.faint_planes {
-                let fill = Instance::new(Drawable::Mesh(up.upload_mesh(&mesh))).with_color([fill[0], fill[1], fill[2], look.fill_alpha]).ignore_clip().unlit().layer(5);
+                let fill = Instance::new(Drawable::Mesh(up.upload_mesh(&mesh))).with_color(fill).ignore_clip().unlit().layer(5);
                 let parallel = opts.sketch_normal.is_some_and(|n| f.normal.cross(n).length() < 1e-9);
                 scene.instances.extend(shown_as(if parallel || opts.sketch_plane.as_ref() == Some(&pl.reference) { fill.pick_through() } else { fill }, rounded.as_deref().map(|r| Drawable::Mesh(up.upload_mesh(&ring_mesh(r, n))))));
             }
@@ -1164,7 +1164,7 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
             // Isolate takes the names away (qa5 KB3). A FeatureScript feature's
             // planes have none (live 11-02, "Leave planes").
             if !opts.faint_planes && !matches!(pl.reference, Reference::ConstructionPlane { .. }) {
-                let text = theme::lin(look.text);
+                let text = theme::linear(look.text);
                 let contours = plane_name_contours(&pl.name);
                 // In pixels from the corner, in the plane: the renderer sizes it for each frame's camera.
                 let to_px = |q: glam::DVec2| glam::DVec3::new(PLANE_NAME_INSET_PX + q.x * PLANE_NAME_ASC_PX, q.y * PLANE_NAME_ASC_PX - PLANE_NAME_BASELINE_PX, 0.0);
@@ -1193,7 +1193,7 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
         // Onshape draws the origin as an 11 px ring with a center dot (point style 4), over everything: the edge-on
         // planes crossing it while sketching (live sketch/06), a part through it or in front (live workflows 21, 37).
         // Only where it shows does it take the pointer: the on-top copy (lit with it) is out of the pick pass.
-        let glyph = |pick_id: u32, style: u32| PointData { points: vec![PointSprite { position: [0.0; 3], color: theme::rgb8(theme::pick(theme::viewport::ORIGIN, theme::viewport_dark::ORIGIN)), pick_id, size: 11.0, style, _pad: 0 }] };
+        let glyph = |pick_id: u32, style: u32| PointData { points: vec![PointSprite { position: [0.0; 3], color: theme::view().origin.rgb8(), pick_id, size: 11.0, style, _pad: 0 }] };
         origin_glyphs = vec![scene.instances.len(), scene.instances.len() + 1];
         scene.instances.push(Instance::new(Drawable::Points(up.upload_points(&glyph(id, 4)))).per_primitive_color().ignore_clip().layer(6));
         scene.instances.push(Instance::new(Drawable::Points(up.upload_points(&glyph(id, 4 | LineSegment::ON_TOP)))).per_primitive_color().unpickable().ignore_clip().layer(6));
@@ -1279,7 +1279,7 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
                 points.points.push(PointSprite { position: p.position, color, pick_id: id, size, style, _pad: 0 });
             }
             for d in &sk.dimensions {
-                let color: [u8; 4] = theme::rgb8(if d.driven { theme::pick(theme::viewport::DIM_DRIVEN, theme::viewport_dark::DIM_DRIVEN) } else { theme::pick(theme::viewport::SKETCH_FULL, theme::viewport_dark::SKETCH_FULL) });
+                let color: [u8; 4] = if d.driven { theme::view().dimension.driven } else { theme::view().dimension.driving }.rgb8();
                 for seg in &d.lines {
                     lines.segments.push(LineSegment { a: seg[0], b: seg[1], color, pick_id: 0, width: 1.0, style: LineSegment::ON_TOP, dash_from: 0.0 });
                 }
@@ -1370,12 +1370,12 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
                 // rgb(245,248,250): 0.265). Dark: `#f2f2f2` at 20%
                 // (`--os-sketch-face-color`), #616161 over one plane's #3d3d3d.
                 let fill = if editing && !opts.sketch_dragging {
-                    let c = theme::lin(theme::pick(theme::viewport::SKETCH_REGION, theme::viewport_dark::SKETCH_REGION));
+                    let c = theme::linear(theme::view().region.fill);
                     // Flat: lit, the fill came out darker and grayer
                     // ((215,218,221) over the plane).
                     // Picked as solid (live2 USER P0 11-17: the region beats the planes behind it; see-through, the
                     // planes drawn after it took its pixels in the pick).
-                    Instance::new(Drawable::Mesh(up.upload_mesh(&mesh))).with_color([c[0], c[1], c[2], theme::pick(0.265, 0.2)]).unlit().pick_solid(true)
+                    Instance::new(Drawable::Mesh(up.upload_mesh(&mesh))).with_color(c).unlit().pick_solid(true)
                 } else {
                     Instance::new(Drawable::Mesh(up.upload_mesh(&mesh))).with_color([0.0, 0.0, 0.0, 0.0]).pick_only()
                 };
@@ -1394,7 +1394,7 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
                             m.pick_ids.extend(std::iter::repeat_n(0, r.positions.len()));
                             m.indices.extend(r.indices.iter().map(|i| i + base));
                         }
-                        let c = theme::lin(theme::pick(theme::viewport::SKETCH_REGION, theme::viewport_dark::SKETCH_REGION));
+                        let c = theme::linear(theme::view().region.fill);
                         scene.instances.push(Instance::new(Drawable::Mesh(up.upload_mesh(&m))).with_color([c[0], c[1], c[2], theme::pick(0.33, 0.2)]).unlit().unpickable().ignore_clip().layer(9));
                     }
                 }
@@ -1449,13 +1449,12 @@ pub fn sketch_curve_color(opts: &SceneOptions, sk: &noshape_model::display::Sket
     match sk.color.filter(|_| !editing) {
         Some(c) => lin_to_u8(c),
         // (A handle arm: Onshape's thin grey handle line, sketch/100–101.)
-        None if c.handle => theme::rgb8(theme::viewport::SKETCH_HANDLE_LINE),
+        None if c.handle => theme::view().sketch.handle.rgb8(),
         None => sketch_color(&opts.graphics, c.state, c.construction, editing || opts.through_sketches.contains(&sk.feature), c.external),
     }
 }
 
 fn sketch_color(g: &crate::graphics_prefs::GraphicsPrefs, st: SketchEntityState, construction: bool, editing: bool, external: bool) -> [u8; 4] {
-    use theme::viewport as v;
     // Constrained / underconstrained / inactive colors come from the Graphics preferences.
     let hex = if !editing {
         g.inactive_color
@@ -1469,7 +1468,7 @@ fn sketch_color(g: &crate::graphics_prefs::GraphicsPrefs, st: SketchEntityState,
             SketchEntityState::Full => g.sketch_constrained,
             // Construction geometry stays in the constrained colour over-defined (live sketch-hover-over-d).
             SketchEntityState::Over if construction => g.sketch_constrained,
-            SketchEntityState::Over => theme::pick(v::SKETCH_OVER, theme::viewport_dark::SKETCH_OVER),
+            SketchEntityState::Over => theme::view().sketch.conflict.hex(),
             SketchEntityState::Inactive => g.inactive_color,
         }
     };
@@ -1727,9 +1726,9 @@ pub fn with_highlights(built: &BuiltScene, display: &StudioDisplay, selection: &
     let mut overlay_regions: Vec<(MeshData, [f32; 4], bool, bool, bool)> = Vec::new();
     let mut overlay_lines = LineData::default();
     let mut hidden_hover = LineData::default();
-    let sel_color = theme::lin(theme::viewport::SELECTION);
-    let err_color = theme::lin(theme::viewport::ERROR);
-    let hov_color = theme::lin(theme::viewport::PREHIGHLIGHT);
+    let sel_color = theme::linear(theme::view().highlight.selected);
+    let err_color = theme::linear(theme::view().error.line);
+    let hov_color = theme::linear(theme::view().highlight.hover);
     // Onshape outlines hovered and selected faces (their boundary edges
     // light orange / amber) instead of tinting a hovered face.
     // Lit faces (pick id, flag): their boundary edges are found from their ids after the marks.
@@ -1801,11 +1800,9 @@ pub fn with_highlights(built: &BuiltScene, display: &StudioDisplay, selection: &
                 let fill = if error {
                     [c[0], c[1], c[2], 0.3]
                 } else if editing {
-                    let k = theme::lin(theme::viewport::SKETCH_REGION_SELECTED);
-                    [k[0], k[1], k[2], theme::viewport::SKETCH_REGION_SELECTED_ALPHA]
+                    theme::linear(theme::view().region.selected)
                 } else {
-                    let k = theme::lin(theme::viewport::PICKED_REGION);
-                    [k[0], k[1], k[2], theme::viewport::PICKED_REGION_ALPHA]
+                    theme::linear(theme::view().region.picked)
                 };
                 overlay_regions.push((MeshData { positions: reg.positions.clone(), normals: vec![n; reg.positions.len()], pick_ids: vec![0; reg.positions.len()], indices: reg.indices.clone() }, fill, !error, !error && !editing, false));
             }
@@ -1824,9 +1821,8 @@ pub fn with_highlights(built: &BuiltScene, display: &StudioDisplay, selection: &
             let ring = if corner > 0.0 { plane_ring(pl, corner) } else { vec![c(-1.0, -1.0), c(1.0, -1.0), c(1.0, 1.0), c(-1.0, 1.0)] };
             if flag == state::SELECTED {
                 let n: [f32; 3] = f.normal.as_vec3().into();
-                let (fill, alpha) = if dialog { (theme::viewport::PLANE_PICKED_FILL, theme::viewport::PLANE_PICKED_ALPHA) } else { (theme::viewport::PLANE_SELECTED_FILL, theme::viewport::PLANE_SELECTED_ALPHA) };
-                let k = theme::lin(fill);
-                overlay_regions.push((ring_mesh(&ring, n), [k[0], k[1], k[2], alpha], true, false, true));
+                let fill = theme::linear(if dialog { theme::view().plane.picked } else { theme::view().plane.selected });
+                overlay_regions.push((ring_mesh(&ring, n), fill, true, false, true));
             }
             let border = if flag == state::HOVER { hov_color } else if flag == state::ERROR { err_color } else { sel_color };
             for i in 0..ring.len() {
@@ -2135,11 +2131,10 @@ pub fn error_geometry(mesh: &noshape_model::display::MeshBuffers, ghost: bool, u
         // part face shows over it.
         let positions = mesh.positions.iter().zip(&mesh.normals).map(|(p, n)| std::array::from_fn(|i| p[i] + n[i] * 1e-6)).collect();
         let m = MeshData { positions, normals: mesh.normals.clone(), pick_ids: vec![0; mesh.positions.len()], indices: mesh.indices.clone() };
-        let mut fill = theme::lin(if ghost { theme::viewport::ERROR_FILL } else { theme::viewport::ERROR });
-        fill[3] = if ghost { theme::viewport::ERROR_FILL_ALPHA } else { theme::viewport::ERROR_PART_ALPHA };
+        let fill = theme::linear(if ghost { theme::view().error.ghost } else { theme::view().error.part });
         out.push(Instance::new(Drawable::Mesh(up.upload_mesh(&m))).with_color(fill).unlit().unpickable().ignore_clip().layer(8));
     }
-    let color = lin_to_u8(theme::lin(theme::viewport::ERROR));
+    let color = lin_to_u8(theme::linear(theme::view().error.line));
     let mut lines = LineData::default();
     for pl in &mesh.edges {
         for w in pl.windows(2) {
@@ -2159,7 +2154,7 @@ pub fn error_geometry(mesh: &noshape_model::display::MeshBuffers, ghost: bool, u
 pub fn debug_geometry(debug: &noshape_model::display::DebugGeometry, up: &Uploader) -> Vec<Instance> {
     use noshape_model::display::ColoredDebug;
     let mut out = Vec::new();
-    let color = lin_to_u8(theme::lin(theme::viewport::DEBUG_MAGENTA));
+    let color = lin_to_u8(theme::linear(theme::view().debug.line));
     let mut lines = LineData::default();
     for pl in &debug.lines {
         lines.push_polyline(pl, color, 0, 2.5, LineSegment::ON_TOP);
@@ -2196,7 +2191,7 @@ pub fn debug_geometry(debug: &noshape_model::display::DebugGeometry, up: &Upload
         out.push(Instance::new(Drawable::Lines(up.upload_lines(&solid_lines))).per_primitive_color().unpickable().ignore_clip().layer(12));
     }
     if !debug.points.is_empty() {
-        let c = lin_to_u8(theme::lin(theme::viewport::DEBUG_MAGENTA_POINT));
+        let c = lin_to_u8(theme::linear(theme::view().debug.point));
         let pts = PointData { points: debug.points.iter().map(|p| PointSprite { position: *p, color: c, pick_id: 0, size: 7.0, style: LineSegment::ON_TOP, _pad: 0 }).collect() };
         out.push(Instance::new(Drawable::Points(up.upload_points(&pts))).per_primitive_color().unpickable().ignore_clip().layer(20));
     }
@@ -2211,7 +2206,7 @@ pub fn query_region(display: &StudioDisplay, r: &Reference, up: &Uploader) -> Op
     let sk = display.sketches.iter().find(|s| s.feature == *sketch)?;
     let reg = sk.regions.iter().find(|g| &g.key == key)?;
     let n: [f32; 3] = sk.frame.normal.as_vec3().into();
-    let k = theme::lin(theme::viewport::QUERY_HOVER);
+    let k = theme::linear(theme::view().highlight.chip);
     let m = MeshData { positions: reg.positions.clone(), normals: vec![n; reg.positions.len()], pick_ids: vec![0; reg.positions.len()], indices: reg.indices.clone() };
     Some(Instance::new(Drawable::Mesh(up.upload_mesh(&m))).with_color([k[0], k[1], k[2], 0.7]).unpickable().ignore_clip().layer(8).unlit().over_transparent())
 }
@@ -2229,7 +2224,7 @@ pub fn vertex_disc(position: [f32; 3], rgb: [u8; 4]) -> [PointSprite; 2] {
 /// faces' pick ids would hide it too): a click there reaches what is behind.
 pub fn query_faces(display: &StudioDisplay, faces: &[Reference], up: &Uploader) -> Option<Instance> {
     let m = faces_mesh(display, |r| faces.contains(r))?;
-    let k = theme::lin(theme::viewport::QUERY_HOVER);
+    let k = theme::linear(theme::view().highlight.chip);
     Some(Instance::new(Drawable::Mesh(up.upload_mesh(&m))).with_color([k[0], k[1], k[2], QUERY_FACE_ALPHA]).unpickable())
 }
 
@@ -2240,7 +2235,7 @@ pub fn compare_feature(display: &StudioDisplay, feature: FeatureId, up: &Uploade
     let (faces, lines) = compare_feature_geometry(display, feature);
     let mut out = Vec::new();
     if let Some(m) = faces {
-        let k = theme::lin(theme::viewport::SELECTION);
+        let k = theme::linear(theme::view().highlight.selected);
         out.push(Instance::new(Drawable::Mesh(up.upload_mesh(&m))).with_color([k[0], k[1], k[2], COMPARE_FEATURE_ALPHA]).unpickable().front_only().on_top());
     }
     if !lines.segments.is_empty() {
@@ -2252,7 +2247,7 @@ pub fn compare_feature(display: &StudioDisplay, feature: FeatureId, up: &Uploade
 /// [`compare_feature`]'s faces (one mesh) and orange edges, before the GPU.
 pub fn compare_feature_geometry(display: &StudioDisplay, feature: FeatureId) -> (Option<MeshData>, LineData) {
     let mine = |r: &Reference| r.depends_on() == Some(feature);
-    let color = lin_to_u8(theme::lin(theme::viewport::SELECTION));
+    let color = lin_to_u8(theme::linear(theme::view().highlight.selected));
     let mut lines = LineData::default();
     for b in display.bodies.iter().filter(|b| !b.hidden && b.face_refs.iter().any(mine)) {
         // The edges bounding the feature's faces (an edge's own name doesn't say which feature made it).
@@ -2298,7 +2293,7 @@ pub const QUERY_FACE_ALPHA: f32 = 0.5;
 /// Feature pattern behind the block).
 pub fn hidden_edges_dashed(display: &StudioDisplay, faces: &[Reference], up: &Uploader) -> Option<Instance> {
     let edges: std::collections::HashSet<Reference> = faces_edges(display, faces).into_iter().flatten().flatten().collect();
-    let color = lin_to_u8(theme::lin(theme::viewport::SELECTION));
+    let color = lin_to_u8(theme::linear(theme::view().highlight.selected));
     let mut lines = LineData::default();
     for b in display.bodies.iter().filter(|b| !b.hidden) {
         for (pl, r) in b.mesh.edges.iter().zip(&b.edge_refs) {
@@ -2317,7 +2312,7 @@ pub fn hidden_edges_dashed(display: &StudioDisplay, faces: &[Reference], up: &Up
 /// outline itself; the inner edges stay black). A face boundary used by one
 /// face only (a sheet's) always shows.
 pub fn hover_silhouette(display: &StudioDisplay, faces: &[Reference], up: &Uploader) -> Option<Instance> {
-    silhouette(display, faces, theme::viewport::PREHIGHLIGHT, 2.6, up)
+    silhouette(display, faces, theme::view().highlight.hover.hex(), 2.6, up)
 }
 
 /// The silhouette of `faces` (see [`hover_silhouette`]) in `color`, `width` px.
@@ -2506,11 +2501,11 @@ impl noshape_render::camera_geometry::CameraGeometry for ConnectorGlyphs {
             out.push(Instance::new(Drawable::Lines(up.upload_lines(&l))).per_primitive_color().unpickable().ignore_clip().layer(31));
             // Axes: Z up from the centre, X / Y ticks outside the ring; over a lit owner vertex's disc, which covers the
             // rim's centre (live b3/ps-mc-hover: the blue axis whole down to the centre).
-            let axis = |hex: u32| fade(theme::rgb8(hex));
+            let axis = |c: noshape_theme::Color| fade(c.rgb8());
             let mut a = LineData::default();
-            a.push_polyline(&[f(o), f(o + z * (MC_Z_AXIS_PX * px))], axis(theme::pick(theme::viewport::AXIS_Z, theme::viewport_dark::AXIS_Z)), 0, 3.0, LineSegment::ON_TOP);
-            a.push_polyline(&[f(o + x * (19.5 * px)), f(o + x * (29.0 * px))], axis(theme::pick(theme::viewport::AXIS_X, theme::viewport_dark::AXIS_X)), 0, 2.5, LineSegment::ON_TOP);
-            a.push_polyline(&[f(o + y * (19.5 * px)), f(o + y * (29.0 * px))], axis(theme::pick(theme::viewport::AXIS_Y, theme::viewport_dark::AXIS_Y)), 0, 2.5, LineSegment::ON_TOP);
+            a.push_polyline(&[f(o), f(o + z * (MC_Z_AXIS_PX * px))], axis(theme::view().axis.z), 0, 3.0, LineSegment::ON_TOP);
+            a.push_polyline(&[f(o + x * (19.5 * px)), f(o + x * (29.0 * px))], axis(theme::view().axis.x), 0, 2.5, LineSegment::ON_TOP);
+            a.push_polyline(&[f(o + y * (19.5 * px)), f(o + y * (29.0 * px))], axis(theme::view().axis.y), 0, 2.5, LineSegment::ON_TOP);
             out.push(Instance::new(Drawable::Lines(up.upload_lines(&a))).per_primitive_color().unpickable().ignore_clip().over_lines().layer(31));
         }
         out

@@ -1,0 +1,530 @@
+//! The tokens. A field's key in a theme file is its path, with dashes: `Theme::view3d.plane.outline` is `outline` under
+//! `[view3d.plane]`. To add one, add the field here and its value to the theme files that extend nothing.
+
+use crate::parse::{HexMap, Reader, ShadowLayer, Token, join};
+use crate::Color;
+
+macro_rules! tokens {
+    ($(#[$meta:meta])* $name:ident { $($(#[$doc:meta])* $field:ident: $ty:ty),* $(,)? }) => {
+        $(#[$meta])*
+        #[derive(Clone, Debug, PartialEq)]
+        pub struct $name {
+            $($(#[$doc])* pub $field: $ty),*
+        }
+
+        impl Token for $name {
+            fn read(r: &mut Reader, key: &str) -> Option<Self> {
+                $(let $field = <$ty as Token>::read(r, &join(key, stringify!($field)));)*
+                Some(Self { $($field: $field?),* })
+            }
+        }
+    };
+}
+
+macro_rules! choices {
+    ($(#[$meta:meta])* $name:ident { $($variant:ident = $text:literal),* $(,)? }) => {
+        $(#[$meta])*
+        #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+        pub enum $name {
+            $($variant),*
+        }
+
+        impl Token for $name {
+            fn read(r: &mut Reader, key: &str) -> Option<Self> {
+                r.choice(key, &[$(($text, $name::$variant)),*])
+            }
+        }
+    };
+}
+
+tokens! {
+    Theme {
+        /// Shown where themes are chosen.
+        name: String,
+        mode: Mode,
+        surface: Surface,
+        state: State,
+        text: Text,
+        icon: Icon,
+        border: Border,
+        /// The main button, and whatever is switched on.
+        action: Action,
+        accent: Tone,
+        success: Tone,
+        warning: Tone,
+        danger: Tone,
+        info: Tone,
+        opacity: Opacity,
+        font: Font,
+        space: Space,
+        radius: Radius,
+        size: Size,
+        shadow: Shadow,
+        motion: Motion,
+        panel: PanelLook,
+        boolean: BooleanLook,
+        field: FieldLook,
+        view3d: View3d,
+        bridge: Bridge<Color>,
+        /// Typed-in colours of screens not migrated yet, by their Classic light value.
+        bridge_hex: HexMap,
+    }
+}
+
+choices! { Mode { Light = "light", Dark = "dark" } }
+choices! {
+    /// Panels against the window's edges, or floating over the canvas.
+    PanelStyle { Docked = "docked", Floating = "floating" }
+}
+choices! { BooleanStyle { Checkbox = "checkbox", Switch = "switch" } }
+choices! {
+    /// A field's label beside it, or above it.
+    FieldLabel { Inline = "inline", Stacked = "stacked" }
+}
+
+tokens! { PanelLook { style: PanelStyle } }
+tokens! { BooleanLook { style: BooleanStyle } }
+tokens! { FieldLook { label: FieldLabel } }
+
+tokens! {
+    Surface {
+        /// The window behind everything.
+        app: Color,
+        /// Panels, toolbars, feature dialogs.
+        panel: Color,
+        /// Menus, popovers, modal dialogs.
+        raised: Color,
+        /// Fields, dropdowns, the track of segmented tabs.
+        control: Color,
+        tooltip: Color,
+        /// Over the window behind a modal dialog.
+        backdrop: Color,
+    }
+}
+
+tokens! {
+    /// Fills laid on a surface.
+    State {
+        hover: Color,
+        pressed: Color,
+        selected: Color,
+        /// Belongs to the selected item: the sketch of a selected extrude.
+        related: Color,
+    }
+}
+
+tokens! {
+    Text {
+        primary: Color,
+        secondary: Color,
+        /// Placeholders, counts, rolled-back features.
+        faint: Color,
+        on_accent: Color,
+        /// On `state.selected`.
+        selected: Color,
+        link: Color,
+    }
+}
+
+tokens! {
+    /// What an icon file's roles are drawn in.
+    Icon {
+        /// What the tool makes or changes.
+        primary: Color,
+        /// What was there before.
+        secondary: Color,
+        accent: Color,
+        success: Color,
+        warning: Color,
+        danger: Color,
+        axis_x: Color,
+        axis_y: Color,
+        axis_z: Color,
+    }
+}
+
+tokens! {
+    Border {
+        /// Dividers and panel outlines.
+        subtle: Color,
+        /// A control's outline, where it says that something is a control.
+        control: Color,
+        focus: Color,
+    }
+}
+
+tokens! {
+    Action {
+        fill: Color,
+        hover: Color,
+        pressed: Color,
+        text: Color,
+    }
+}
+
+tokens! {
+    Tone {
+        /// A solid badge or button; text on it is `text.on-accent`.
+        fill: Color,
+        /// An alert's or chip's background.
+        soft: Color,
+        outline: Color,
+        /// On `soft` and on panels.
+        text: Color,
+    }
+}
+
+tokens! {
+    Opacity {
+        disabled: f32,
+        muted: f32,
+        /// An item being dragged.
+        ghost: f32,
+        backdrop: f32,
+    }
+}
+
+tokens! {
+    Font {
+        /// Families in order: the first that has the character.
+        ui: Vec<String>,
+        mono: Vec<String>,
+        size: FontSize,
+        weight: FontWeight,
+        line: FontLine,
+    }
+}
+
+tokens! {
+    /// In points.
+    FontSize {
+        caption: f32,
+        label: f32,
+        body: f32,
+        title: f32,
+        heading: f32,
+    }
+}
+
+tokens! { FontWeight { regular: f32, medium: f32, bold: f32 } }
+
+tokens! {
+    /// Line heights, as a multiple of the font size.
+    FontLine { tight: f32, normal: f32 }
+}
+
+tokens! { Space { xxs: f32, xs: f32, sm: f32, md: f32, lg: f32, xl: f32 } }
+
+tokens! {
+    Radius {
+        /// Checkboxes, chips, badges.
+        small: f32,
+        /// Buttons, fields, rows.
+        control: f32,
+        /// Menus, popovers, tooltips.
+        popup: f32,
+        /// Floating panels and dialogs.
+        panel: f32,
+    }
+}
+
+tokens! {
+    Size {
+        control: f32,
+        control_small: f32,
+        row: f32,
+        toolbar: f32,
+        rail: f32,
+        icon_small: f32,
+        icon: f32,
+        icon_large: f32,
+        border: f32,
+        focus_ring: f32,
+    }
+}
+
+tokens! {
+    Shadow {
+        /// A raised part of a control: a switch's thumb, the chosen tab.
+        control: Vec<ShadowLayer>,
+        panel: Vec<ShadowLayer>,
+        /// Menus, popovers, tooltips.
+        popup: Vec<ShadowLayer>,
+        dialog: Vec<ShadowLayer>,
+    }
+}
+
+tokens! {
+    /// In milliseconds. Hover delays are behaviour and aren't here.
+    Motion { fast: f32, normal: f32, slow: f32 }
+}
+
+tokens! {
+    View3d {
+        background: Color,
+        /// The gray around a drawing's sheet.
+        sheet_surround: Color,
+        /// The origin and point bodies.
+        origin: Color,
+        highlight: Highlight,
+        edge: Edge,
+        point: Point,
+        plane: Plane,
+        region: Region,
+        sketch: SketchLines,
+        dimension: Dimension,
+        tool: ToolBody,
+        error: ErrorLook,
+        debug: Debug3d,
+        axis: Axes,
+        cube: ViewCube,
+    }
+}
+
+tokens! {
+    /// Faces, edges and outlines under the pointer or picked.
+    Highlight {
+        hover: Color,
+        selected: Color,
+        /// The entity of a dialog's hovered chip.
+        chip: Color,
+    }
+}
+
+tokens! {
+    Edge {
+        shaded: Color,
+        /// In the hidden-line and wireframe modes.
+        unshaded: Color,
+        /// "Highlight boundary edges": a surface's open edges.
+        boundary: Color,
+        /// Around a part that a feature removes.
+        removed: Color,
+    }
+}
+
+tokens! {
+    /// The marker on a vertex or an edge's midpoint.
+    Point {
+        hover: Marker,
+        selected: Marker,
+        /// Hovered, on a selected edge.
+        hover_on_selected: Marker,
+    }
+}
+
+tokens! { Marker { disc: Color, ring: Color, center: Color } }
+
+tokens! {
+    Plane {
+        fill: Color,
+        outline: Color,
+        text: Color,
+        /// Laid over the fill of a selected plane.
+        selected: Color,
+        /// The same for a plane picked in an open dialog's field.
+        picked: Color,
+    }
+}
+
+tokens! {
+    Region {
+        /// Closed regions of the sketch being edited.
+        fill: Color,
+        /// A selected region of the sketch being edited.
+        selected: Color,
+        /// A region picked outside sketch mode.
+        picked: Color,
+    }
+}
+
+tokens! {
+    SketchLines {
+        defined: Color,
+        under_defined: Color,
+        conflict: Color,
+        /// Sketches that aren't being edited, and wire bodies.
+        inactive: Color,
+        /// A spline's handles.
+        handle: Color,
+        /// The middle of the piece Trim would take.
+        trim: Color,
+        /// The line picked in the Mirror tool.
+        mirror: Color,
+    }
+}
+
+tokens! { Dimension { driving: Color, driven: Color } }
+
+tokens! {
+    /// The preview of a body that a Remove or Intersect cuts with.
+    ToolBody { fill: Color, failed: Color }
+}
+
+tokens! {
+    ErrorLook {
+        line: Color,
+        /// A failed feature's instances that aren't in the result.
+        ghost: Color,
+        /// Its part of the result, laid over the shading.
+        part: Color,
+    }
+}
+
+tokens! {
+    /// What FeatureScript's debug() shows.
+    Debug3d { line: Color, point: Color }
+}
+
+tokens! { Axes { x: Color, y: Color, z: Color } }
+
+tokens! {
+    ViewCube {
+        face: Color,
+        /// Edges, corners and arrows.
+        frame: Color,
+        highlight: Color,
+        label: Color,
+    }
+}
+
+macro_rules! bridge {
+    ($($(#[$doc:meta])* $field:ident),* $(,)?) => {
+        /// The roles of today's screens (`theme::p()`), until they are migrated. New code uses the roles above.
+        #[derive(Clone, Copy, Debug, PartialEq)]
+        pub struct Bridge<C> {
+            $($(#[$doc])* pub $field: C),*
+        }
+
+        impl<C: Copy> Bridge<C> {
+            pub fn map<D>(&self, f: impl Fn(C) -> D) -> Bridge<D> {
+                Bridge { $($field: f(self.$field)),* }
+            }
+        }
+
+        impl Token for Bridge<Color> {
+            fn read(r: &mut Reader, key: &str) -> Option<Self> {
+                $(let $field = Color::read(r, &join(key, stringify!($field)));)*
+                Some(Self { $($field: $field?),* })
+            }
+        }
+    };
+}
+
+bridge! {
+    /// Main window and viewport background (`--os-background-primary`).
+    app_bg,
+    /// Panels: feature list, toolbar, dialogs (`--os-panel-background--active`).
+    panel,
+    /// Popovers and menus (`--os-context-menu-background--idle`).
+    panel_raised,
+    /// Hovered buttons and icon buttons (`--os-icon-button-fill--hover`).
+    panel_hover,
+    /// Toggled-on icon buttons (`--os-icon-button-fill--selected`).
+    panel_active,
+    /// Toolbar tool hover (measured live: `#eaeaea`).
+    tool_hover,
+    /// Hover of a split tool group, both halves (`--os-icon-button-fill--hover-group`).
+    tool_hover_group,
+    /// Toolbar tool whose dialog is open (`--os-icon-button-fill--selected`).
+    tool_active,
+    /// Left and right panel rails (`--os-left-panel-background`).
+    rail,
+    /// Keyboard focus ring and focused form fields (`--os-focus`).
+    focus,
+    /// Rollback bar (`#cccccc` at brightness .9).
+    rollback,
+    /// Rolled-back feature rows (`--os-color-noreaster-200`).
+    text_rolled_back,
+    /// Invalid text: failed features, invalid dialog titles (`--os-text-invalid`).
+    text_invalid,
+    /// Feature dialog body (`--os-feature-dialog-background`, white at 95%).
+    dialog_bg,
+    /// Modal dialogs (Create Drawing, Select a part…): opaque white over a
+    /// 50% black backdrop (live drawing/01, assembly/100).
+    modal_bg,
+    modal_backdrop,
+    /// Tool search box (`--os-tool-search-button-fill--idle`).
+    search_fill,
+    /// Info alerts: fill, outline, text (`--os-info-*`).
+    info_fill,
+    info_outline,
+    info_text,
+    /// Error alerts: fill and outline (`--os-error-*`).
+    error_fill,
+    error_outline,
+    /// Warning alerts: fill and outline (`--os-warn-*`).
+    warn_fill,
+    warn_outline,
+    /// Boxed form field outline (`--os-form-field-outline`).
+    field_outline,
+    /// Context menu outline (`--os-context-menu-outline`).
+    menu_outline,
+    /// Inactive panels, the document bar (`--os-navbar-background`).
+    panel_inactive,
+    /// Dividers and panel outlines (`--os-outline-tertiary`).
+    border,
+    /// Input and button outlines (`--os-outline-secondary`).
+    border_strong,
+    /// Primary text (`--os-text-primary`).
+    text,
+    /// Secondary text (`--os-text-secondary`).
+    text_muted,
+    /// Inactive text, rolled-back features (`--os-tree-item-text--inactive`).
+    text_faint,
+    /// Onshape blue (`--os-accent-primary`).
+    accent,
+    /// Active tab titles and other emphasized text (`--os-emphasis-fill`;
+    /// the tab's underline stays `accent`).
+    emphasis,
+    /// Primary button hover (`--os-button-fill-primary--hover`).
+    accent_hover,
+    /// Selected list rows (`--os-tree-item-background--selected`).
+    accent_soft,
+    /// Hovered list rows and menu items (`--os-tree-item-background--hover`).
+    row_hover,
+    /// Table header cells (`--os-background-septenary`: light #eaeaea like
+    /// hovers, but #555 in dark; live dk-928).
+    table_header,
+    /// The column header over the focused or edited cell (live fv-1121 vs1-click: #d7d7d7).
+    table_header_focus,
+    /// `--os-background-senary`: white, #1c1c1c in dark. Table data cells and
+    /// the open panel's strip button (live dk-928, dk-929, dk-961).
+    bg_senary,
+    /// The right strip's other buttons while a panel is open (#eaeaea; dark
+    /// #1c1c1c like every strip button, live dk-929).
+    strip_inactive,
+    /// A disabled primary button on the account pages (Save theme…): fill
+    /// and text: #1651b0 at 40 % (live prefs/00 #a2b9df; dk-904 #283f65 with
+    /// #858585 in dark).
+    button_disabled,
+    button_disabled_text,
+    /// Text links on the account pages ("Learn more about default units.";
+    /// live dk-904: #b2ddf6 in dark).
+    link,
+    /// A selection (query) box while it takes the picks
+    /// (`--os-info-background-secondary`; dark live dk-926).
+    query_active,
+    /// Feature rows related to the selected one, e.g. the sketch of a
+    /// selected extrude (light sampled; dark live dk-926 rgb(9,32,70)).
+    row_related,
+    /// Tooltip fill (`--os-tooltip-fill`).
+    tooltip,
+    /// Bottom tab bar background (`--os-tab-bar-background`).
+    tab_bar,
+    /// Inactive tab (`--os-tab-bar-tab--inactive`).
+    tab_inactive,
+    /// Feature dialog accept check (`--os-feature-dialog-accept--idle`).
+    accept,
+    /// Feature dialog cancel X (`--os-icon-accent-cancel`).
+    cancel,
+    success,
+    warning,
+    error,
+    info,
+    /// Empty-state illustrations: notes, documents (`--os-icon-fill-quinary`, #eee; #555 in dark).
+    illustration,
+    /// Tree expanders and other grey glyphs (`--os-icon-fill-tertiary`, #666; #999 in dark).
+    icon_tertiary,
+    overlay_shadow,
+}

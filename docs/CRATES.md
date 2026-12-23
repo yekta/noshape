@@ -9,6 +9,7 @@ target structure and the rules that keep it.
 
 | Layer | Crate | What |
 |---|---|---|
+| 0 | **`noshape-theme`** | the design tokens as plain data (docs/DESIGN.md): the types (`tokens`), the theme files (`themes/*.toml`), parsing with inheritance and references, the contrast check, the theme in effect (`current`). No GPUI |
 | 0 | `noshape-units`, `noshape-sketch`, `noshape-kernel`, `noshape-featurescript` | quantities, the sketch solver, the OCCT kernel bridge, the FeatureScript language |
 | 0 | `noshape-brep` (below `noshape-kernel`) | noshape's own B-rep, pure Rust: index-based topology, a Boolean for solids bounded by planes, cylinders and cones (docs/BOOLEAN-SPEEDUP.md phase 3) and a display mesher (`mesh`); the kernel converts OCCT shapes to it and back (`brep_bridge.rs`, `cpp/rust_boolean.cpp`) |
 | 1 | **`noshape-model-data`** | the document data model: documents, tabs, Part Studio feature lists, feature schemas, params, references, configurations, variables, and the data types of Assemblies, Drawings (sheets, views, annotations, templates, fonts) and Feature Studios. Serde types and plain methods on them; **no evaluation** |

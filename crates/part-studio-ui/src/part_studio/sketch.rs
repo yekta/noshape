@@ -9195,9 +9195,9 @@ const PATTERN_LABEL_PAD: f32 = 6.;
 /// line and the grid under it; as a dimension's label, tan (213, 189, 158) when hovered and orange
 /// (213, 163, 100) once a click picked it (live 11-04 pattern manipulators, sketch-feel-1125).
 fn pattern_label_box(y: f32, h: f32, picked: bool) -> Div {
-    use crate::theme::{pick, viewport as l, viewport_dark as d};
+    use crate::theme::{pick, rgba, view};
     let fill = if picked { rgb(0xd5a364) } else { gpui_kit::rgb_static(pick(0xf5f8fa, 0x3d3d3d)) };
-    let text = if picked { rgb(0x000000) } else { gpui_kit::rgb_static(pick(l::SKETCH_FULL, d::SKETCH_FULL)) };
+    let text = if picked { rgb(0x000000) } else { rgba(view().sketch.defined) };
     let label = div().absolute().top(px(y - h * 0.5)).h(px(h)).px(px(PATTERN_LABEL_PAD)).flex().items_center().bg(fill).text_size(px(16.)).text_color(text);
     if picked { label } else { label.hover(|s| s.bg(rgb(0xd5bd9e)).text_color(rgb(0x000000))) }
 }
@@ -9209,17 +9209,13 @@ fn dimension_label_colors(ed: &SketchEditor, cid: noshape_sketch::ConstraintId, 
         (Some(rgb(0xd5bd9e)), rgb(0x000000))
     } else {
         // Dark (live dk-933): white values, driven #ccc, conflicts #ff6b6b.
-        use crate::theme::{pick, viewport as l, viewport_dark as d};
+        use crate::theme::{pick, rgba, view};
         // An over-constraining dimension: red on a #d46c74 box (live batch 12 sketch-hover-over-a / -c).
         if ed.conflicting.contains(&cid) {
-            return (pick(Some(rgb(0xd46c74)), None), gpui_kit::rgb_static(pick(l::SKETCH_OVER, d::SKETCH_OVER)));
+            return (pick(Some(rgb(0xd46c74)), None), rgba(view().sketch.conflict));
         }
-        let hex = if driving {
-            pick(l::SKETCH_FULL, d::SKETCH_FULL)
-        } else {
-            pick(l::DIM_DRIVEN, d::DIM_DRIVEN)
-        };
-        (None, gpui_kit::rgb_static(hex))
+        let dimension = &view().dimension;
+        (None, rgba(if driving { dimension.driving } else { dimension.driven }))
     }
 }
 

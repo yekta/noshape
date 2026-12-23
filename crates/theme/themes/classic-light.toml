@@ -1,0 +1,289 @@
+# Classic light: today's look, exactly. Shown until the switch-over (docs/DESIGN.md), then deleted.
+name = "Classic light"
+mode = "light"
+
+[surface]
+app = "#ffffff"
+panel = "#ffffff"
+raised = "#ffffff"
+control = "#ffffff"
+tooltip = "#d0dbe5"
+backdrop = "#000000 / opacity.backdrop"
+
+[state]
+hover = "#eaeaea"
+pressed = "#d7d7d7"
+selected = "#b2ddf6"
+related = "#ecf0f4"
+
+[text]
+primary = "#333333"
+secondary = "#666666"
+faint = "#999999"
+on-accent = "#ffffff"
+selected = "text.primary"
+link = "#0b5394"
+
+[icon]
+primary = "#333333"
+secondary = "#999999"
+accent = "accent.fill"
+success = "success.fill"
+warning = "warning.fill"
+danger = "danger.fill"
+axis-x = "view3d.axis.x"
+axis-y = "view3d.axis.y"
+axis-z = "view3d.axis.z"
+
+[border]
+subtle = "#d7d7d7"
+control = "#aaaaaa"
+focus = "#3e94ff"
+
+[action]
+fill = "#1651b0"
+hover = "#769fcc"
+pressed = "#1651b0"
+text = "text.on-accent"
+
+[accent]
+fill = "#1651b0"
+soft = "#def1fb"
+outline = "#b2ddf6"
+text = "#1651b0"
+
+[success]
+fill = "#009400"
+soft = "#ddf6cc"
+outline = "#a2db7d"
+text = "#028502"
+
+[warning]
+fill = "#fab601"
+soft = "#fff8e6"
+outline = "#fcda7f"
+text = "#6a4f06"
+
+[danger]
+fill = "#bd3039"
+soft = "#f9ebec"
+outline = "#dd979b"
+text = "#aa252d"
+
+[info]
+fill = "#1651b0"
+soft = "#def1fb"
+outline = "#b2ddf6"
+text = "#094174"
+
+[opacity]
+disabled = 0.4
+muted = 0.6
+ghost = 0.5
+backdrop = 0.5
+
+[font]
+ui = ["Roboto"]
+mono = ["Inconsolata"]
+
+[font.size]
+caption = 11
+label = 12
+body = 14
+title = 14
+heading = 18
+
+[font.weight]
+regular = 400
+medium = 500
+bold = 700
+
+[font.line]
+tight = 1.2
+normal = 1.43
+
+[space]
+xxs = 2
+xs = 4
+sm = 8
+md = 12
+lg = 16
+xl = 24
+
+[radius]
+small = 2
+control = 3
+popup = 4
+panel = 0
+
+[size]
+control = 28
+control-small = 22
+row = 26
+toolbar = 40
+rail = 40
+icon-small = 12
+icon = 16
+icon-large = 24
+border = 1
+focus-ring = 2
+
+[shadow]
+control = []
+panel = [{ y = 2, blur = 10, color = "#000000 / 20%" }]
+popup = [{ y = 5, blur = 10, color = "#000000 / 20%" }]
+dialog = [{ y = 5, blur = 10, color = "#000000 / 20%" }]
+
+[motion]
+fast = 0
+normal = 0
+slow = 0
+
+[panel]
+style = "docked"
+
+[boolean]
+style = "checkbox"
+
+[field]
+label = "inline"
+
+[view3d]
+background = "#ffffff"
+sheet-surround = "#dcdcdc"
+origin = "#000000"
+
+[view3d.highlight]
+hover = "#ffc685"
+selected = "#ffa90a"
+chip = "#f2ff80"
+
+[view3d.edge]
+shaded = "#000000"
+unshaded = "#000000"
+boundary = "#e00000"
+removed = "#ffc04c"
+
+[view3d.point.hover]
+disc = "#f8c488"
+ring = "#c49a6a"
+center = "#ffd8ac"
+
+[view3d.point.selected]
+disc = "#fac012"
+ring = "#c4960b"
+center = "#ffd65b"
+
+[view3d.point.hover-on-selected]
+disc = "#f8c488"
+ring = "#c49a6a"
+center = "#ffb32e"
+
+[view3d.plane]
+fill = "#cedbe5 / 20%"
+outline = "#1d60aa / 35%"
+text = "#1651b0"
+selected = "#ffc862 / 77%"
+picked = "#fad082 / 40%"
+
+[view3d.region]
+fill = "#9aa5af / 26.5%"
+selected = "#f9bd3f / 60%"
+picked = "#cd9d3c / 34%"
+
+[view3d.sketch]
+defined = "#000000"
+under-defined = "#0000d0"
+conflict = "#cd0000"
+inactive = "#999999"
+handle = "#808080"
+trim = "#d7bb94"
+mirror = "#f2ff80"
+
+[view3d.dimension]
+driving = "view3d.sketch.defined"
+driven = "#666666"
+
+[view3d.tool]
+fill = "#3a3d40"
+failed = "#9b3d40"
+
+[view3d.error]
+line = "#bd3039"
+ghost = "#7b1e24 / 60%"
+part = "#bd3039 / 25%"
+
+[view3d.debug]
+line = "#ff2bc1"
+point = "#e224e3"
+
+[view3d.axis]
+x = "#cd0000"
+y = "#009400"
+z = "#0000d0"
+
+[view3d.cube]
+face = "#ffffff"
+frame = "#cedbe5 / 60%"
+highlight = "#90cef1 / 60%"
+label = "#000000 / 85%"
+
+[bridge]
+app-bg = "#ffffff"
+panel = "#ffffff"
+panel-raised = "#ffffff"
+panel-hover = "#eaeaea"
+panel-active = "#eaeaea"
+tool-hover = "#eaeaea"
+tool-hover-group = "#d7d7d7"
+tool-active = "#eaeaea"
+rail = "#fafafa"
+focus = "#3e94ff"
+rollback = "#b8b8b8"
+text-rolled-back = "#999999"
+text-invalid = "#aa252d"
+dialog-bg = "#fffffff2"
+modal-bg = "#ffffff"
+modal-backdrop = "#00000080"
+search-fill = "#eeeeee"
+info-fill = "#def1fb"
+info-outline = "#b2ddf6"
+info-text = "#094174"
+error-fill = "#f9ebec"
+error-outline = "#dd979b"
+warn-fill = "#fff8e6"
+warn-outline = "#fcda7f"
+field-outline = "#aaaaaa"
+menu-outline = "#cccccc"
+panel-inactive = "#eaeaea"
+border = "#d7d7d7"
+border-strong = "#aaaaaa"
+text = "#333333"
+text-muted = "#666666"
+text-faint = "#999999"
+accent = "#1651b0"
+emphasis = "#1651b0"
+accent-hover = "#769fcc"
+accent-soft = "#b2ddf6"
+row-hover = "#def1fb"
+table-header = "#eaeaea"
+table-header-focus = "#d7d7d7"
+bg-senary = "#ffffff"
+strip-inactive = "#eaeaea"
+button-disabled = "#a2b9df"
+button-disabled-text = "#ffffff"
+link = "#0b5394"
+query-active = "#def1fb"
+row-related = "#ecf0f4"
+tooltip = "#d0dbe5"
+tab-bar = "#d7d7d7"
+tab-inactive = "#eaeaea"
+accept = "#009400"
+cancel = "#bd3039"
+success = "#009400"
+warning = "#fab601"
+error = "#bd3039"
+info = "#1651b0"
+illustration = "#eeeeee"
+icon-tertiary = "#666666"
+overlay-shadow = "#00000033"

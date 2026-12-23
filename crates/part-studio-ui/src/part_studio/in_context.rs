@@ -143,7 +143,7 @@ impl PartStudioView {
                 let Some(&(first, count)) = m.face_ranges.get(fi) else { continue };
                 let indices = m.indices.get(first as usize..(first + count) as usize).unwrap_or(&[]).to_vec();
                 fills.push(MeshData { positions: m.positions.clone(), normals: m.normals.clone(), pick_ids: vec![0; m.positions.len()], indices });
-                outline_face(b, fi, crate::theme::rgb8(crate::theme::viewport::SELECTION), &mut lines);
+                outline_face(b, fi, crate::theme::view().highlight.selected.rgb8(), &mut lines);
             }
         }
         // The see-through context faces don't show the usual hover tint: a
@@ -159,11 +159,11 @@ impl PartStudioView {
                     let indices = m.indices.get(first as usize..(first + count) as usize).unwrap_or(&[]).to_vec();
                     selected.push(MeshData { positions: m.positions.clone(), normals: m.normals.clone(), pick_ids: vec![0; m.positions.len()], indices });
                 }
-                outline_face(b, fi, crate::theme::rgb8(crate::theme::viewport::SELECTION), &mut lines);
+                outline_face(b, fi, crate::theme::view().highlight.selected.rgb8(), &mut lines);
             }
         }
         if let Some((b, fi)) = self.hover.as_ref().filter(|r| !selection.contains(r)).and_then(&face) {
-            outline_face(b, fi, crate::theme::rgb8(crate::theme::viewport::PREHIGHLIGHT), &mut lines);
+            outline_face(b, fi, crate::theme::view().highlight.hover.rgb8(), &mut lines);
         }
         if let Some(f) = self.ui.context_arrow_hover.and_then(|id| self.studio(cx)?.features.iter().find(|f| f.id == id)) {
             for r in noshape_model::in_context::context_refs(&f.params) {

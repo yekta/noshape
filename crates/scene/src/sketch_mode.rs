@@ -10950,7 +10950,7 @@ impl SketchEditor {
                     poly(&pd.sketch.tessellate(*id, self.world_per_px), preview_color, false);
                 }
             } else if let Some((arc, ok)) = self.fillet_preview(&data.sketch) {
-                poly(&arc, if ok { preview_color } else { crate::palette::rgb8(crate::palette::pick(crate::palette::viewport::SKETCH_OVER, crate::palette::viewport_dark::SKETCH_OVER)) }, false);
+                poly(&arc, if ok { preview_color } else { crate::palette::view().sketch.conflict.rgb8() }, false);
             }
             // Live (sketch/1934): the radius manipulator is the hollow drag
             // arrow from the arc's midpoint toward its centre; the "R" label
@@ -11064,9 +11064,9 @@ impl SketchEditor {
             let pts: Vec<DVec2> = (0..=n).map(|i| at(t0 + (t1 - t0) * i as f64 / n as f64)).collect();
             // The piece a 5 px hover-orange band with a 2 px greyer core, its end dots orange (live hm1219-sktools-trim:
             // the core is one colour over a black or a blue curve, so it isn't the curve showing through).
-            let color = crate::palette::rgb8(crate::palette::viewport::PREHIGHLIGHT);
+            let color = crate::palette::view().highlight.hover.rgb8();
             wide.push((pts.clone(), color, 5.0));
-            wide.push((pts, crate::palette::rgb8(crate::palette::viewport::TRIM_SPAN_CORE), 2.0));
+            wide.push((pts, crate::palette::view().sketch.trim.rgb8(), 2.0));
             for q in [at(t0), at(t1)] {
                 points.points.push(PointSprite { position: w(q), color, pick_id: 0, size: 9.0, style: on_top, _pad: 0 });
             }
@@ -11074,7 +11074,7 @@ impl SketchEditor {
         // Mirror: its line yellow-green while it waits selected for the entities (live sketch-tools-1123, no hover band);
         // unlit once something is mirrored (workflows-1122 22 s35).
         if let Some(axis) = self.shown_mirror_line() {
-            let color = crate::palette::rgb8(crate::palette::viewport::MIRROR_LINE);
+            let color = crate::palette::view().sketch.mirror.rgb8();
             wide.push((data.sketch.tessellate(axis, self.world_per_px * 0.25), color, 2.0));
         }
         // Extend: the curve picked first, lit yellow-green (live 12e).
@@ -11084,7 +11084,7 @@ impl SketchEditor {
         {
             // (On, past and back short of a boundary alike: live2 hm1222-extband2, 29 shots.)
             // A solid 5 px band, the line faint in its core, an 11 px disc on the end (live hm1219-sktools-extend3).
-            let color = crate::palette::rgb8(crate::palette::viewport::QUERY_HOVER);
+            let color = crate::palette::view().highlight.chip.rgb8();
             let pts = data.sketch.tessellate(id, self.world_per_px * 0.25);
             wide.push((pts.clone(), color, 5.0));
             wide.push((pts, EXTEND_LINE_CORE, 2.0));
@@ -11100,7 +11100,7 @@ impl SketchEditor {
             && let (Some(h), Some(c)) = (self.hover, self.cursor)
             && let Some(q) = nearer_line_end(&data.sketch, h, c).and_then(|e| data.sketch.point(e))
         {
-            let color = crate::palette::rgb8(crate::palette::viewport::PREHIGHLIGHT);
+            let color = crate::palette::view().highlight.hover.rgb8();
             points.points.push(PointSprite { position: w(q), color, pick_id: 0, size: 9.0, style: on_top, _pad: 0 });
         }
         let mut extend_snap = None;
@@ -11297,7 +11297,7 @@ impl SketchEditor {
             let picks = self.tool_picks();
             related.retain(|e| !hover_roles.iter().any(|(h, _)| h == e) || picks.contains(e) || self.mirror_axis == Some(*e));
             for (e, master) in hover_roles.iter().filter(|(e, master)| *master || !dim_lit.contains(e)) {
-                let color = if *master { [0xf2, 0xff, 0x80, 255] } else { crate::palette::rgb8(crate::palette::viewport::PREHIGHLIGHT) };
+                let color = if *master { [0xf2, 0xff, 0x80, 255] } else { crate::palette::view().highlight.hover.rgb8() };
                 if is_point(&data.sketch, *e) {
                     if let Some(p) = data.sketch.point(*e) {
                         points.points.push(PointSprite { position: w(p), color, pick_id: 0, size: 9.0, style: on_top, _pad: 0 });
@@ -11321,7 +11321,7 @@ impl SketchEditor {
         // A hovered pattern glyph (live sketch/2222): every instance's curves
         // secondary yellow, the seed's included; their centre points and the construction line through them orange.
         if let Some(pat) = self.hover_pattern.and_then(|id| data.patterns.iter().find(|p| p.id == id)) {
-            let orange = crate::palette::rgb8(crate::palette::viewport::PREHIGHLIGHT);
+            let orange = crate::palette::view().highlight.hover.rgb8();
             let centres: Vec<DVec2> = pat.seeds.iter().chain(pat.instances.iter().flatten()).filter_map(|e| match data.sketch.curve(EntityId(*e)) {
                 Some(Curve2::Circle { center, .. } | Curve2::Arc { center, .. }) => Some(center),
                 _ => data.sketch.point(EntityId(*e)),
@@ -11362,7 +11362,7 @@ impl SketchEditor {
                     // (The tip itself is the sketch's point, drawn with its hover and selection states.)
                     let drawn = |arm: &EntityId| self.scene_arms.as_ref().is_none_or(|shown| shown.contains(arm));
                     if !data.sketch.handle_arms(e.id).iter().flatten().filter(|arm| drawn(arm)).any(|arm| data.sketch.endpoints(*arm).is_some_and(|(p, q)| (p, q) == (end, h))) {
-                        lines.push_polyline(&[w(a), w(b)], crate::palette::rgb8(crate::palette::viewport::SKETCH_HANDLE_LINE), 0, 1.0, on_top);
+                        lines.push_polyline(&[w(a), w(b)], crate::palette::view().sketch.handle.rgb8(), 0, 1.0, on_top);
                     }
                 }
             }
@@ -11447,7 +11447,7 @@ impl SketchEditor {
             && let Some(SplitCut { at: q, on: SplitOn::Middle }) = self.split_cut(&data.sketch, h, c)
         {
             snap_square(q);
-            points.points.push(PointSprite { position: w(q), color: crate::palette::rgb8(crate::palette::viewport::PREHIGHLIGHT), pick_id: 0, size: 9.0, style: on_top, _pad: 0 });
+            points.points.push(PointSprite { position: w(q), color: crate::palette::view().highlight.hover.rgb8(), pick_id: 0, size: 9.0, style: on_top, _pad: 0 });
         }
         // Profile inspector issues: red markers, the focused one larger with its curves.
         let issue_red = [0xbd, 0x30, 0x39, 255];
@@ -11468,7 +11468,7 @@ impl SketchEditor {
             lines.push_polyline(&pts3, crate::palette::rgb8(SKETCH_BOX_COLOR), 0, 1.0, 0);
         }
         for sg in &dim_preview {
-            lines.segments.push(LineSegment { a: w(sg[0]), b: w(sg[1]), color: crate::palette::rgb8(crate::palette::pick(crate::palette::viewport::SKETCH_FULL, crate::palette::viewport_dark::SKETCH_FULL)), pick_id: 0, width: 1.5, style: on_top, dash_from: 0.0 });
+            lines.segments.push(LineSegment { a: w(sg[0]), b: w(sg[1]), color: crate::palette::view().sketch.defined.rgb8(), pick_id: 0, width: 1.5, style: on_top, dash_from: 0.0 });
         }
         // Dimension graphics. The dimension line is broken around its value
         // (Onshape draws no box behind the text).
@@ -11488,19 +11488,20 @@ impl SketchEditor {
             let hovered = self.hover_constraint == Some(g.constraint);
             // Onshape dimension colors: black driving, gray driven, gold hover/selection;
             // dark (live dk-932, the dark --os-dimension-* tokens): white, #ccc, #fcda7f / #dba517.
-            use crate::palette::{pick, rgb8, viewport as vc, viewport_dark as vd};
+            use crate::palette::{pick, rgb8, view};
+            let look = view();
             let mut color = rgb8(if selected {
                 pick(0x6f5610, 0xdba517)
             } else if hovered && g.driving {
                 pick(0x9c7611, 0xfcda7f)
             } else if hovered {
-                pick(vc::DIM_DRIVEN, vd::DIM_DRIVEN)
+                look.dimension.driven.hex()
             } else if self.conflicting.contains(&g.constraint) {
-                pick(vc::SKETCH_OVER, vd::SKETCH_OVER)
+                look.sketch.conflict.hex()
             } else if g.driving {
-                pick(vc::SKETCH_FULL, vd::SKETCH_FULL)
+                look.dimension.driving.hex()
             } else {
-                pick(vc::DIM_DRIVEN, vd::DIM_DRIVEN)
+                look.dimension.driven.hex()
             });
             // Live (sk-hover-matrix-1123 raw/mx DL-N / DL-SS, workflow 32 step 42): every dimension stroke peaks at 83 % of its
             // colour (black #272829, hovered #aa8b38, selected #857037 over #edf2f6), only overlaps such as the arrowheads
@@ -20480,14 +20481,14 @@ mod tests {
             ed.pointer_move(&mut data, v(x, 0.06), false, false);
             let (lines, _) = ed.overlay(&data, &UnitPrefs::default());
             let bands: Vec<_> = lines.segments.iter().filter(|s| s.width == 5.0).map(|s| s.color).collect();
-            assert!(!bands.is_empty() && bands.iter().all(|c| *c == crate::palette::rgb8(crate::palette::viewport::QUERY_HOVER)), "the pointer at {x}: {bands:?}");
+            assert!(!bands.is_empty() && bands.iter().all(|c| *c == crate::palette::view().highlight.chip.rgb8()), "the pointer at {x}: {bands:?}");
         }
         click(&mut ed, &mut data, v(0.05, 0.06));
         assert_eq!(ed.selection, vec![x], "the line reached");
         click(&mut ed, &mut data, v(0.03 - 2.0 * PX, 0.10));
         assert_eq!((ed.extend_from, ed.selection.clone()), (Some(l2), vec![x, l2]), "the pick added");
         assert_eq!(ed.shown_extend_line(), Some(l2), "drawn yellow-green, not as selected");
-        let band = crate::palette::rgb8(crate::palette::viewport::QUERY_HOVER);
+        let band = crate::palette::view().highlight.chip.rgb8();
         ed.pointer_move(&mut data, v(0.035, 0.10), false, false);
         let (lines, points) = ed.overlay(&data, &UnitPrefs::default());
         let drawn = |color: [u8; 4], width: f32| lines.segments.iter().position(|s| s.color == color && s.width == width);
@@ -23882,7 +23883,7 @@ mod tests {
         let cid = d.sketch.add_constraint(ConstraintKind::Symmetric { a, b, axis }).unwrap();
         ed.hover_constraint = Some(cid);
         let (lines, points) = ed.overlay(&d, &noshape_units::UnitPrefs::default());
-        let orange = crate::palette::rgb8(crate::palette::viewport::PREHIGHLIGHT);
+        let orange = crate::palette::view().highlight.hover.rgb8();
         // Live (sketch/2203–2217): two free points about a line: all orange, no yellow.
         let yellow = [0xf2, 0xff, 0x80, 255];
         assert_eq!(points.points.iter().filter(|p| p.color == orange).count(), 2, "both points orange");
@@ -23906,7 +23907,7 @@ mod tests {
         let line = d.sketch.add_line(v(0.0, 0.0), v(0.04, 0.0));
         let cid = d.sketch.add_constraint(ConstraintKind::Length { curve: line, value: 0.04 }).unwrap();
         ed.selected_constraints = vec![cid];
-        let orange = crate::palette::rgb8(crate::palette::viewport::PREHIGHLIGHT);
+        let orange = crate::palette::view().highlight.hover.rgb8();
         let halo = [0xf2, 0xff, 0x80, 150];
         let looks = |ed: &SketchEditor| {
             let (lines, _) = ed.overlay(&d, &noshape_units::UnitPrefs::default());
@@ -24647,7 +24648,7 @@ mod tests {
         assert!(d.sketch.solve().is_solved());
         ed.hover_pattern = Some(d.patterns[0].id);
         let (lines, points) = ed.overlay(&d, &noshape_units::UnitPrefs::default());
-        let orange = crate::palette::rgb8(crate::palette::viewport::PREHIGHLIGHT);
+        let orange = crate::palette::view().highlight.hover.rgb8();
         let yellow = [0xf2, 0xff, 0x80, 255];
         let circles = lines.segments.iter().filter(|s| s.color == yellow).count();
         assert!(circles >= 3 * 8, "3 yellow circles: {circles} segments");
@@ -27804,7 +27805,7 @@ mod tests {
         let lit = |ed: &SketchEditor, d: &SketchData| {
             let segs = ed.overlay(d, &units).0.segments;
             let n = |c: [u8; 4]| segs.iter().filter(|s| s.color == c).count() > 0;
-            (n(crate::palette::rgb8(crate::palette::viewport::PREHIGHLIGHT)), n([0xf2, 0xff, 0x80, 150]))
+            (n(crate::palette::view().highlight.hover.rgb8()), n([0xf2, 0xff, 0x80, 150]))
         };
         ed.selected_constraints = vec![h];
         let base = lit(&ed, &d);
@@ -28107,10 +28108,10 @@ mod tests {
         let c = data.sketch.add_circle(mm(14.0, 3.0), 6e-3);
         (ed.hover, ed.cursor) = (Some(c), Some(mm(14.0, 9.0)));
         let (lines, points) = ed.overlay(&data, &units);
-        let orange = crate::palette::rgb8(crate::palette::viewport::PREHIGHLIGHT);
+        let orange = crate::palette::view().highlight.hover.rgb8();
         let band: Vec<&LineSegment> = lines.segments.iter().filter(|g| g.color == orange && g.width == 5.0).collect();
         assert!(band.len() > 10 && band.iter().all(|g| g.a[1].min(g.b[1]) > -1e-6), "the upper arc's band: {} segments", band.len());
-        let core_color = crate::palette::rgb8(crate::palette::viewport::TRIM_SPAN_CORE);
+        let core_color = crate::palette::view().sketch.trim.rgb8();
         let core = lines.segments.iter().position(|g| g.color == core_color && g.width == 2.0).expect("a core along the band");
         let first_band = lines.segments.iter().position(|g| g.color == orange && g.width == 5.0).unwrap();
         assert!(core > first_band, "the core drawn over the band");
