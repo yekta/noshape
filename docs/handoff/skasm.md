@@ -1,23 +1,26 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-23 10:48 UTC. Read docs/DECISIONS.md
+Updated 2026-12-23 11:33 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 
-## Now (12-23 10:48 UTC; this part wins over what is below)
+## Now (12-23 11:33 UTC; this part wins over what is below)
 - **Rule from the user** (DECISIONS 7cb755fa3f), vibe stays free: a script that uses a core for more than a minute runs on vibe2, a Mac or
   spark, not here. At most ~40 lines printed per call; no whole takes or logs. One Mac per test run. End the turn at 180k.
-- **Being queued: agent/skasm-part1** (worktree skasm-p1, unit skasm-land1, log ~/tmp/skasm/land1.log): the Explode branch up to 8e016dfeff in four
-  commits. Full UI lib green on the Mac (1,397), solver and scene too. A cold clippy precheck on vibe2 comes first. Once on main: send the sha to the
+- **In the land queue since 10:52 as 8327308a: agent/skasm-part1** (worktree skasm-p1, unit skasm-land1, log ~/tmp/skasm/land1.log): the Explode branch up to 8e016dfeff in four
+  commits. Full UI lib green on the Mac (1,397), solver and scene too. Once on main: send the sha to the
   lead and qa (relay), close the tickets below, remove worktree skasm-p1 and its vibe2 copy.
-- **1. The second land: agent/skasm-explode dcbd561009** (worktree skasm-nx): rebase it on main once part 1 is in (drop the commits up to 8e016dfeff:
-  `git rebase --onto origin/main 8e016dfeff`). Conditions: fxd green and tile.txt matching.
-  - **fxd** (unit skasm-fxd, ymini2, log ~/tmp/skasm/fxd.log): all of the tip but the full UI lib. Solver (68 + 260) passed already in fxc.
-  - **tile.txt** (unit skasm-sq builds the tip on spark as app-xq, then 41 takes; results on spark ~/tmp/skasm/tile.txt.log). It waits behind bool's
-    gate, fin2.txt and base.txt (the drag takes on app-next, the 12-22 build, to compare). If an ibjoin or midorg take breaks: one short question to
+- **1. The second land: agent/skasm-explode eaba889284** (worktree skasm-nx): rebase it on main once part 1 is in (drop the commits up to 8e016dfeff:
+  `git rebase --onto origin/main 8e016dfeff`). Condition: tile.txt matching; the tests are done.
+  - **Tests, all on ymini2, all pass:** solver 68 + 260, scene 638, measure 21, Explode dialog 19, full UI lib 1,397 (at 479969a9a0; only
+    scene changed after it), clippy without warnings in our code.
+  - **tile.txt** (unit skasm-sq builds the tip on spark as app-xq, then 47 takes; results on spark ~/tmp/skasm/tile.txt.log). It waits behind bool's
+    gate and base.txt (the drag takes on app-next, the 12-22 build, to compare). If an ibjoin or midorg take breaks: one short question to
     live2 in REQUESTS (how far off the line counts as walked along it), no trying of numbers.
   - New since 10:35, tested by fxd, not replayed yet (in tile.txt):
     - An elliptical arc came out on the wrong side when the pointer's first move after its start landed on the centre (pg205-ellarc-other-way, -way2).
+    - The reach check dropped a free point 8 to 9.5 px off beside a Fixed one, by hover and click (part 1 has that gap; `in_sketch_reach`).
+    - A line started plumb with the first line's start keeps that line's end awake (hm1218-patclick-g s21; my rule of 12-19 was too wide).
     - A spline handle's free tip beats a Fixed end from 10 px, the tip's own square (sketch-hover-over-d s73).
     - A text selected as its sketch closes still reads its Area (text23-hover-select s33; `closed_text_area`).
     - Joined ends touch up to 0.0005 mm (sp154c-tangent-arcs s43).
@@ -26,6 +29,9 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   the rim), pg205-ipoly-q-side2 s30 (live takes the polygon's circle beside its tangent point's Horizontal tile; ours the tile's margin),
   rev591-line-down s77 (our start is level with a revolved rim's edge it only just reached: an extra HORIZONTAL), tx161-copy-paste(-follow) s36 (a
   pasted text reads Length 159.003 in live, ours its Area), hm1218-glyphs--t1 s107, hm1219-pointpick-glyph--t1 s68, hm1218-hovcomb-ps--t1 s262.
+- **fin2.txt is done** (app-xp, 17 of 29 match). Open there: hm1218-bracket s211 (SKETCH-LINE-FROM-EDGE-VERTICAL; the 1.5 px may fix it, in
+  tile.txt), hm1218-arcs s236 (a drag: live's point stays at x 30, ours goes to 35.04; its s79 is fixed), and om190-offset-ellipse, tx186, tx187
+  as before.
 - None of my open tickets is only about looks, so none closes as "own look".
   - New since 10:07, each with a test and none replayed yet:
     - A circle's only tile (Show constraints on) is centred 19 px out from the rim, not 41 (my 12-17 change was wrong for one tile): it covered the
