@@ -329,5 +329,16 @@ for other in (_ours(text="V1 \u21e8 V1"), _ours(on=True), _ours(name="15 Series"
     assert run.compare(_live(), other)[2] is not None
 # A tab dragged to another's left edge drops where live's recorder released it: on its middle from `dragPx` on.
 _drag = [{"do": "drag", "from": {"doc_tab": "B"}, "to": {"doc_tab": "A", "edge": "left"}}]
-assert run.tab_drops_as_live(_drag, {"steps": [{"dragPx": [[583, 975], [179, 975]]}]}) == [{**_drag[0], "to": {"doc_tab": "A"}}]
-assert run.tab_drops_as_live(_drag, {"steps": [{"at": [[785, 976], [85, 976]]}]}) is None
+with tempfile.TemporaryDirectory() as d:
+    take = Path(d, "take.json")
+    take.write_text(json.dumps({"steps": [{"dragPx": [[583, 975], [179, 975]]}]}))
+    assert run.steps_as_live(_drag, take) == [{**_drag[0], "to": {"doc_tab": "A"}}]
+    take.write_text(json.dumps({"steps": [{"at": [[785, 976], [85, 976]]}]}))
+    assert run.steps_as_live(_drag, take) is None
+# Every rewrite takes a scenario and its take's file as `run_one` hands them over.
+_dir = Path(run.__file__).resolve().parents[2] / "tests" / "ui-parity"
+_dropped = 0
+for take in sorted((_dir / "live").glob("tab*.json")):
+    if (_dir / take.name).exists():
+        _dropped += run.steps_as_live(json.loads((_dir / take.name).read_text()).get("steps") or [], take) is not None
+assert _dropped, "no tab drag of the recorded takes is rewritten"
