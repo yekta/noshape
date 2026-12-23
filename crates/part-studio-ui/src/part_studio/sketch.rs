@@ -1795,8 +1795,10 @@ impl PartStudioView {
         })
     }
 
-    /// The letter outline of `text` nearest the cursor, within its reach, when it is straight: its direction in the
-    /// world (live tx466-rightclick-edit s26: a right-click on the A's stroke has Align view with vertical axis).
+    /// The straight letter outline of `text` the cursor is beside, within its reach, a nearer curve notwithstanding (live
+    /// hm1217-tdel-dt-n1 s74: 5.1 px over the e's bar, 2.9 px off its bowl), else the nearest outline when it is straight:
+    /// its direction in the world (live tx466-rightclick-edit s26: a right-click on the A's stroke has Align view with
+    /// vertical axis).
     fn text_outline_line_near(&self, text: u32) -> Option<DVec3> {
         let ed = self.sketch.as_ref()?;
         let (p, shown) = (ed.cursor?, self.display.sketches.iter().find(|s| s.feature == ed.feature)?);
@@ -1810,10 +1812,16 @@ impl PartStudioView {
                 (a + (b - a) * t).distance(p)
             }).fold(f64::INFINITY, f64::min)
         };
-        let c = shown.curves.iter().filter(|c| noshape_sketch::text::glyph_text_id(noshape_sketch::EntityId(c.entity)) == ours).filter(|c| off(&c.points) <= reach).min_by(|a, b| off(&a.points).total_cmp(&off(&b.points)))?;
-        let (a, b) = (local(c.points.first()?), local(c.points.last()?));
-        let straight = (b - a).length() > 0.0 && c.points.iter().all(|q| (local(q) - a).perp_dot((b - a).normalize()).abs() < ed.world_per_px * 0.01);
-        straight.then(|| ed.frame.to_world(b) - ed.frame.to_world(a))
+        let ends = |c: &&noshape_model::display::SketchCurveDisplay| Some((local(c.points.first()?), local(c.points.last()?)));
+        let straight = |c: &&noshape_model::display::SketchCurveDisplay| {
+            ends(c).is_some_and(|(a, b)| (b - a).length() > 0.0 && c.points.iter().all(|q| (local(q) - a).perp_dot((b - a).normalize()).abs() < ed.world_per_px * 0.01))
+        };
+        let beside = |c: &&noshape_model::display::SketchCurveDisplay| ends(c).is_some_and(|(a, b)| (0.0..=(b - a).length_squared()).contains(&(p - a).dot(b - a)));
+        let near: Vec<_> = shown.curves.iter().filter(|c| noshape_sketch::text::glyph_text_id(noshape_sketch::EntityId(c.entity)) == ours).filter(|c| off(&c.points) <= reach).collect();
+        let by_reach = |a: &&noshape_model::display::SketchCurveDisplay, b: &&noshape_model::display::SketchCurveDisplay| off(&a.points).total_cmp(&off(&b.points));
+        let c = near.iter().copied().filter(|c| straight(c) && beside(c)).min_by(by_reach).or_else(|| near.iter().copied().min_by(by_reach).filter(straight))?;
+        let (a, b) = ends(&c)?;
+        Some(ed.frame.to_world(b) - ed.frame.to_world(a))
     }
 
     /// A piece of the face the open sketch sits on outside its loops (not one of its own regions).

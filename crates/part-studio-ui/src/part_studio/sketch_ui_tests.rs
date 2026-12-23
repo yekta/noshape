@@ -18242,7 +18242,7 @@ fn a_text_right_clicked_on_a_letters_outline_has_curve_analysis(cx: &mut TestApp
         draw(cx, window);
         cx.update(|cx| view.read(cx).context_menu.as_ref().map(|(_, m, _)| m.read(cx).labels()).unwrap_or_default()).into_iter().filter(|l| l != "———").collect()
     };
-    // A curved outline's middle (the O's), and a straight one's (the N's stroke).
+    // A curved outline (the O's), and a straight one's middle (the N's stroke).
     let pick = |cx: &mut TestAppContext, straight: bool| cx.update(|cx| {
         let v = view.read(cx);
         let ed = v.sketch.as_ref().unwrap();
@@ -18257,13 +18257,14 @@ fn a_text_right_clicked_on_a_letters_outline_has_curve_analysis(cx: &mut TestApp
             .expect("a glyph outline shown");
         (local(&c.points[c.points.len() / 2]), c.entity)
     });
-    let (outline, glyph) = pick(cx, false);
+    // (Live's own spot in the O's hole, 18 px from the N's stem.)
+    let (_, glyph) = pick(cx, false);
     let live = [
         "Confirm Sketch 1", "Edit text", "Extrude…", "Revolve…", "Curve/surface analysis…", "Clear selection", "Select", "Select other…", "Add comment",
         "Zoom to fit", "Zoom to selection", "View normal to sketch plane", "Delete sketch entity",
     ];
     // (Add comment is collaboration, cloud.)
-    assert_eq!(menu(cx, outline + DVec2::new(0.0002, 0.0), glyph), live.iter().filter(|l| **l != "Add comment").map(|l| l.to_string()).collect::<Vec<_>>());
+    assert_eq!(menu(cx, DVec2::new(0.02, 0.015), glyph), live.iter().filter(|l| **l != "Add comment").map(|l| l.to_string()).collect::<Vec<_>>());
     // A straight stroke: a line's Align view with vertical axis too (live tx466-rightclick-edit s26, the A's stroke).
     let (stroke, glyph2) = pick(cx, true);
     let got = menu(cx, stroke + DVec2::new(0.0, 0.0001), glyph2);
@@ -18313,6 +18314,39 @@ fn a_click_inside_a_letter_selects_the_text(cx: &mut TestAppContext) {
         (d.whole_texts(&v.sketch.as_ref().unwrap().selection).len(), v.ui.glyph_boxes.len())
     }));
     assert_eq!((whole, tiles), (1, 0), "the text selected, no tile");
+}
+
+/// Live hm1217-tdel-dt-n1 s74 (Open Sans, 10 mm): a text right-clicked 5.1 px over the e's bar, 2.9 px off its bowl, has the
+/// bar's Align view with vertical axis; beside the D's bowl (s38), 9.9 px from a straight edge, it has none. (s92, inside
+/// the e's lower bowl 9.3 px from a straight edge, has it too: which edge live takes there isn't known.)
+#[gpui::test]
+fn a_letters_straight_edge_beside_the_pointer_gives_align_view_past_a_nearer_curve(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "sketch-text-rclick-align", Tool::Select);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        v.with_sketch(cx, |_, data| { data.add_text("Default text", "Open Sans", false, false, DVec2::new(0.005, 0.005), 0.01).unwrap(); data.sketch.solve(); });
+        v.regen_sync(w, cx);
+    }))
+    .unwrap();
+    cx.run_until_parked();
+    let glyph = cx.update(|cx| {
+        let v = view.read(cx);
+        let ed = v.sketch.as_ref().unwrap();
+        v.display.sketches.iter().find(|s| s.feature == ed.feature).unwrap().curves.iter().map(|c| c.entity).find(|e| noshape_sketch::text::glyph_text_id(noshape_sketch::EntityId(*e)).is_some()).expect("a glyph outline shown")
+    });
+    let got = [(19.04, 10.83), (10.23, 10.28)].map(|(x, y)| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+            v.close_context_menu(cx);
+            let ed = v.sketch.as_mut().unwrap();
+            ed.cursor = Some(DVec2::new(x * 1e-3, y * 1e-3));
+            ed.world_per_px = 0.000278;
+            v.hover = Some(Reference::SketchEntity { sketch: ed.feature, entity: glyph });
+            v.open_sketch_context_menu(gpui_kit::point(px(600.), px(400.)), None, w, cx);
+        }))
+        .unwrap();
+        draw(cx, window);
+        cx.update(|cx| view.read(cx).context_menu.as_ref().map(|(_, m, _)| m.read(cx).labels()).unwrap_or_default()).iter().any(|l| l == "Align view with vertical axis")
+    });
+    assert_eq!(got, [true, false], "Align view with vertical axis (over the e's bar, beside the D's bowl)");
 }
 
 /// Live text23-move-drag s22: a drag from inside the O (20, 15) of NOSHAPE's box at (5.155, 10.044) holds the text still
