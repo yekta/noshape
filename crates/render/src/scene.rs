@@ -1120,6 +1120,8 @@ pub struct Scene {
     pub body_outline_rgb: Option<[u8; 3]>,
     /// No ambient occlusion: Onshape darkens shaded opaque faces only (not Hidden line or Translucent).
     pub no_occlusion: bool,
+    /// No shadow on the ground: a sketch is open.
+    pub no_ground_shadow: bool,
     pub clip: Option<ClipPlane>,
     /// Up to two more section planes (with `clip`): geometry is removed
     /// where any plane clips it.
@@ -1326,7 +1328,7 @@ impl Scene {
             (i.pick_base, i.hatch_id, i.reflection.is_some(), i.compare, i.body, i.mesh_lod, i.line_lod, i.lod_box, i.see_through_self, i.outline_through, i.pick_over).hash(&mut h);
         }
         self.states.hash(&mut h);
-        (self.hover_outline, self.hover_outline_rgb, self.body_outline, self.body_outline_rgb, self.no_occlusion, self.clip_selected, self.clip_hovered, self.section_interference).hash(&mut h);
+        (self.hover_outline, self.hover_outline_rgb, self.body_outline, self.body_outline_rgb, self.no_occlusion, self.no_ground_shadow, self.clip_selected, self.clip_hovered, self.section_interference).hash(&mut h);
         format!("{:?}{:?}{:?}{:?}", self.clip, self.clip_extra, self.compare, self.preview_mix).hash(&mut h);
         h.finish()
     }

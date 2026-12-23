@@ -51,6 +51,10 @@ ambient. Dark: the same light on `parts.default`, a lower key.
 
 **3. Edges** (`color`, `line_vertex`). Colour, width and ink from the theme; the same draw calls and vertices. A wider line
 covers more pixels: at 1.25 px instead of 1 about a quarter more line fragments. Silhouettes keep today's cull.
+An edge is a deep shade of its part's own colour, not black; in dark a dark part gets light edges (`view_look::edge`).
+
+**Parts without an appearance** show the theme's eight colours instead of Onshape's (`view_look::part_color`, matched on the
+stored default): the first is a neutral silver. What a document stores and exports stays Onshape's.
 
 **4. Planes with rounded corners** (`scene/builder.rs`). The visible fill becomes a rounded polygon (4 x 6 corner points,
 radius a share of the shorter side, so no work per zoom) and the outline the same path. What is picked stays the full
@@ -62,8 +66,10 @@ plane's fill (`with_highlights`) uses the same polygon.
 draws. The view cube's face labels take the same font.
 
 **6. Hover, selected, hovered while selected.** Same state bits and passes, colours from the uniform block. Hovered while
-selected is a mix of two colours today; the new look has a colour of its own for it per kind (face, edge, point, plane,
-region), chosen in the shader where `highlight` and `highlight_stroke` choose now. No cost.
+selected looks like selected today; the new look has a brighter amber for it (`Look::both`, whole on an edge, 30 % on a
+face). No cost.
+
+**Labels on parts** (a hole's callout): the theme's ink with a thin rim of the opposite tone, readable on a part and beside it.
 
 **7. Sketch graphics.** Line states, points, dimensions and constraint tiles: colours and radii read when the sketch scene and
 the overlay are built. Rounded tiles use the overlay's rounded rectangles. No new pass.
