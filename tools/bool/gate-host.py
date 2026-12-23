@@ -177,7 +177,10 @@ def replay_tasks(role, out, kbin, jobs, okey, only=None):
     """Shards (directories of links to the cases' files) balanced by the recorded times, longest first. A shard
     holds one case of a name and one kind (parity56's against OCCT run here, or not; its memory class). `only`: one
     group's cases."""
-    cases = {k: x for k, x in corpus_cases().items() if only is None or group(x) == only}
+    every = corpus_cases()
+    if not every:
+        sys.exit(f"gate-host: no replay cases under {CORPORA}")
+    cases = {k: x for k, x in every.items() if only is None or group(x) == only}
     pools = {}
     for x in sorted(cases.values(), key=lambda x: (x["name"], x["key"])):
         heavy = "solo" if any(c in SOLO for c in x["corpora"]) else "heavy" if any(c in HEAVY for c in x["corpora"]) else ""
@@ -186,7 +189,7 @@ def replay_tasks(role, out, kbin, jobs, okey, only=None):
             variant += 1
         pools["_seen"].add((x["vs_occt"], heavy, variant, x["name"]))
         pools.setdefault((x["vs_occt"], heavy, variant), []).append(x)
-    pools.pop("_seen")
+    pools.pop("_seen", None)
     total = sum(x["ms"] + 30 for x in cases.values())
     tasks = []
     for (vs, heavy, variant), xs in sorted(pools.items()):
@@ -655,6 +658,9 @@ def compare(base_r, new_r, base_s, new_s, spd):
     case no longer taken, a document's outcome otherwise changed, a timing case slower beyond the noise; else PASS."""
     fail, check, info = [], [], []
     if base_r is not None and new_r is not None:
+        # (An empty corpus must not pass: 12-23, spark's link to the corpora was gone.)
+        if not base_r or not new_r:
+            fail.append(f"no replay cases: nothing under {CORPORA}, or an empty result")
         b = {r[0]: r for r in base_r}
         n = {r[0]: r for r in new_r}
         per = {}
@@ -938,7 +944,7 @@ def main():
             rows = sorted(r for v in parts.values() if v for r in v)
             if not lack:
                 write_tsv(f"{a.out}/{key}-replay.tsv", rows)
-                if not any(r[3].startswith("noresult") for r in rows):
+                if rows and not any(r[3].startswith("noresult") for r in rows):
                     shutil.copy(f"{a.out}/{key}-replay.tsv", f"{CACHE}/{key}-replay.tsv")
             return rows
         b, n = a.cmp
