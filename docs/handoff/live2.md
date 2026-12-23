@@ -1,4 +1,4 @@
-# live2 handoff (12-23 05:50 UTC): RESUME HERE
+# live2 handoff (12-23 05:53 UTC): RESUME HERE
 
 live2 captures live Onshape for the other agents (UI takes, REST probes) and answers their questions. Everything older: docs/handoff/archive/live2.md.
 Scratch = /root/live2-scratch/l24 (`l24` below); recorder = /root/live2-scratch/uip/run.mjs + patch.js + selpx.py.
@@ -31,10 +31,20 @@ Scratch = /root/live2-scratch/l24 (`l24` below); recorder = /root/live2-scratch/
 - In the land queue as b442b93c (one batch, recordings only): frame-feature-menu-update-linked, fl364-folder-drag-out (+ script), sketch-line-menu-planes-section, tx178-rclick, section-view-two-planes. qa is told.
 - skasm: DIM-SPLINE-END-ARM (a free point in reach beats a Fixed one, live/sketch/fixed-point-pick.json) and ARC-TILE-ISO (a Dimension click on a shown Fix tile picks the tile; the old take ran with Show constraints off; live/sketch/fix-tile-dimension.json). psui: FRAME-LIBRARY-VERSIONS (all V2, 40 Series V3, AISC V6; live/frame-library-versions.json). Dumps deleted; L4's leftover copies and the test document of 12-16 deleted ("live2 uip template mm" stays, takes copy it).
 
-## Next, in order
-1. Once b442b93c is on main: land 004b4382d2 (un414-inch-type-units, two takes alike, committed on live2-cov), then delete by exact list the hm1222- dumps of that one and of the five in the batch, and tell qa in the relay. Not before: a new land.sh from the same worktree would restart the batch being checked.
-2. No take is waiting: both lanes are empty (05:48) and no request in REQUESTS or the relay is unanswered. Look at both again first.
-3. Lane Chromes (lead ~04:58, DECISIONS 7cb755fa3f): l24-lanechrome.timer (every 15 min, ev/lanechrome.sh) closes a lane's Chrome when its queue has been empty for over an hour; lane.sh starts it again. The daily restart is built but OFF: it ends the Onshape sign-in, so the lead must agree first (asked 05:0x, no answer yet). On yes: `touch c420/restart.ok`, then after each lane's first restart record one known short take and compare its pixels. Neither a close nor a restart has run yet: look at rt/run.log ("chrome:") after the first one.
+## Next, in order (lead 12-23 05:5x; requests from other agents go first whenever one arrives)
+1. b442b93c: a background wait looks for it on main every 5 minutes (`git merge-base --is-ancestor b442b93cb4 origin/main`; start it again if it's gone). Once there: land 004b4382d2 (un414-inch-type-units, committed on live2-cov), delete by exact list the hm1222- dumps (--t1, --t2) of that one and of the batch's five, tell qa in the relay. Not before: a new land.sh from the same worktree would restart the batch being checked. If the land fails, that is the next task.
+2. Lane Chromes, first restarts (none has run yet): L2, then L4, one at a time: `systemd-run -q --unit l24-restart-L2 -p KillMode=process -E HOME=/root -E PATH=$PATH bash <l24>/ev/lanechrome.sh restart 2`, look at rt/run.log ("signin:", "chrome:"), then record one known short take and compare its pixels with the shots of before: L2 hm1222-frame-feature-menu-update-linked--t1 (84 s), L4 hm1222-section-view-two-planes--t1 (64 s); copy the seed under a new inner name. Keep those two dumps until then, even when item 1 deletes the rest.
+3. New user flow for qa, the next free USER-FLOW number (look in REQUESTS and the relay), all synthetic, built as a single user would: a sketch with dimensions driven by a variable, extrude, fillet, shell, a hole pattern; go back, change the variable and an early sketch dimension, and check that labels, geometry and later features follow; also undo / redo, rolling the feature list back, and a mate onto a filleted edge. Two takes, body volumes read at each milestone. In the relay for qa when it lands. Extrude: L4 only (sticky.py). Not started.
+- Done: sound check of the takes landed or queued since 04:57: the six recordings (5 in the batch + un414) have 0 failed steps, no crashed tab, t1 = t2; skasm's takes were compared too.
+
+## Sign-in limits (lead 12-23 05:5x: yes to signing in again, for the daily restart and after the idle close)
+- Main account only, never pro2. Credentials are read inside the sign-in process (bin/login2.mjs), never printed or logged; it returns one status word.
+- One lane at a time, between takes, holding that lane's queue lock. The daily restart only when that Chrome has been up 24 hours. At most 6 sign-ins a lane a day (counted over 24 hours, c420/signins.log); past that keep the Chrome open and tell the lead.
+- A captcha, an emailed code, a lock, an "unusual activity" notice or a refusal: no second try, the timer goes off, tell the lead.
+- All of it is in bin/relogin2.sh, the only way a lane signs in (tested dry only: limit, stop, already signed in; no real sign-in yet). A stop writes c420/signin.stop, switches l24-lanechrome.timer off and posts in the relay; c420/signin.alert holds the same lines: look at it at the start of each turn and pass it on to the lead. ev/lanechrome.sh: the idle close after 90 minutes and the daily restart (c420/restart.ok is set, the timer is on). lane.sh no longer loads the credentials. Backups: *.bak1223.
+- With a lane's Chrome closed, c410/run.sh (L2) uses its last saved cookies: a 401 or 204 there means the lane is signed out.
+
+## Notes
 - Recorder, 12-23: `{"button":"Document menu"}` and the Workspace units fields now work from any start, not only whole documents (uip/run.mjs, backup run.mjs.bak1223).
 - Lessons: Escape doesn't clear a selection: click empty space and read that it is empty. `"quick": true` on every plain step makes a take 3 to 4 times faster (then put waits of 600-800 ms). `python3 c422/fails.py <take>…` lists failed steps ("ok":false is only in the jsonl, not in the log). "Target crashed" = queue it again, look at `free -m`. A drag of 1 or 2 moves changes nothing. A line end within 8 px of plumb with another end snaps VERTICAL. A file rt/st/<take> names the state file lane.sh uses.
 
