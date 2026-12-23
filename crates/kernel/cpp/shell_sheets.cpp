@@ -76,6 +76,7 @@
 #include <Geom2d_BSplineCurve.hxx>
 #include <Geom2d_TrimmedCurve.hxx>
 #include <GeomLProp_SLProps.hxx>
+#include <GeomAPI_ProjectPointOnSurf.hxx>
 #include <Geom_BSplineSurface.hxx>
 #include <Geom_OffsetSurface.hxx>
 #include <Geom_Plane.hxx>
@@ -3554,6 +3555,180 @@ TopoDS_Face past_its_fold(const std::vector<TopoDS_Face>& offs, const std::vecto
   return TopoDS::Face(f.Oriented(facing < 0 ? TopAbs_REVERSED : TopAbs_FORWARD));
 }
 
+// Whether the cavity's faces, but those in the opening, all stay well inside the part: points on them nowhere further
+// apart than the wall is thick, each at least 0.7 of it from every kept face, so that nothing between them gets out.
+bool well_inside(const std::vector<TopoDS_Face>& inner, const std::vector<Kept>& kept, double t)
+{
+  std::vector<gp_Pnt> net;
+  for (const TopoDS_Face& f : inner)
+  {
+    const BRepAdaptor_Surface on(f);
+    BRepTopAdaptor_FClass2d   in(f, 1e-9);
+    double                    u0, u1, v0, v1, du = 0, dv = 0;
+    BRepTools::UVBounds(f, u0, u1, v0, v1);
+    for (int i = 0; i < 81; ++i)
+    {
+      gp_Pnt p;
+      gp_Vec a, b;
+      on.D1(u0 + (u1 - u0) * (i % 9) / 8.0, v0 + (v1 - v0) * (i / 9) / 8.0, p, a, b);
+      du = std::max(du, a.Magnitude()), dv = std::max(dv, b.Magnitude());
+    }
+    const double nu = std::ceil(1.2 * du * (u1 - u0) / (0.7 * t)), nv = std::ceil(1.2 * dv * (v1 - v0) / (0.7 * t));
+    if (!(nu >= 1 && nv >= 1 && nu * nv < 40000))
+      return false;
+    for (int i = 0; i < (int)nu; ++i)
+      for (int j = 0; j < (int)nv; ++j)
+        if (const gp_Pnt2d q(u0 + (u1 - u0) * (i + 0.5) / nu, v0 + (v1 - v0) * (j + 0.5) / nv); in.Perform(q) != TopAbs_OUT)
+          net.push_back(on.Value(q.X(), q.Y()));
+    for (TopExp_Explorer x(f, TopAbs_EDGE); x.More(); x.Next())
+    {
+      if (BRep_Tool::Degenerated(TopoDS::Edge(x.Current())))
+        continue;
+      const BRepAdaptor_Curve c(TopoDS::Edge(x.Current()));
+      const double            a = c.FirstParameter(), b = c.LastParameter();
+      double                  d = 0;
+      for (int i = 0; i <= 16; ++i)
+      {
+        gp_Pnt p;
+        gp_Vec v;
+        c.D1(a + (b - a) * i / 16.0, p, v), d = std::max(d, v.Magnitude());
+      }
+      const double n = std::ceil(1.2 * d * (b - a) / (0.5 * t));
+      if (!(n < 40000))
+        return false;
+      for (int i = 0; i <= (int)n; ++i)
+        net.push_back(c.Value(a + (b - a) * i / std::max(1.0, n)));
+    }
+  }
+  std::vector<char> ok(kept.size(), 0);
+  OSD_Parallel::For(0, (int)kept.size(), [&](int k) {
+    try
+    {
+      Bnd_Box box;
+      BRepBndLib::Add(kept[(size_t)k].face, box);
+      box.Enlarge(0.7 * t);
+      const Spread                                spread(kept[(size_t)k].face);
+      const occ::handle<Geom_Surface>             s = BRep_Tool::Surface(kept[(size_t)k].face);
+      std::unique_ptr<GeomAPI_ProjectPointOnSurf> foot;
+      for (const gp_Pnt& p : net)
+      {
+        if (box.IsOut(p))
+          continue;
+        if (spread.in)
+        {
+          if (spread.from(p) < 0.7 * t)
+            return;
+          continue;
+        }
+        // (The whole surface is nowhere further off than the face.)
+        if (!foot)
+          foot = std::make_unique<GeomAPI_ProjectPointOnSurf>(p, s);
+        else
+          foot->Perform(p);
+        if (foot->IsDone() && foot->NbPoints() > 0 && foot->LowerDistance() >= 0.7 * t)
+          continue;
+        BRepExtrema_DistShapeShape dd(BRepBuilderAPI_MakeVertex(p).Vertex(), kept[(size_t)k].face);
+        if (!dd.IsDone() || dd.NbSolution() < 1 || dd.Value() < 0.7 * t)
+          return;
+      }
+      ok[(size_t)k] = 1;
+    }
+    catch (const Standard_Failure&)
+    {
+    }
+  });
+  return std::all_of(ok.begin(), ok.end(), [](char x) { return x != 0; });
+}
+
+// The part without its cavity, no cut made: a removed face gets the cavity's openings in it as holes, and the cavity's
+// other faces join the part's own. False where they don't plainly make one part (the cut then tells).
+bool hollowed(const TopoDS_Shape& solid, const TopoDS_Shape& cavity, const std::vector<TopoDS_Shape>& removed, const std::vector<Kept>& kept, double t,
+              TopoDS_Shape& wall, BRepTools_History& history)
+{
+  TopExp_Explorer only(solid, TopAbs_SOLID);
+  if (!only.More() || only.Current().Orientation() != TopAbs_FORWARD)
+    return false;
+  const TopoDS_Shape part = only.Current();
+  if (only.Next(); only.More())
+    return false;
+  std::vector<std::vector<TopoDS_Face>> mouths(removed.size());
+  std::vector<TopoDS_Face>              inner;
+  for (TopExp_Explorer x(cavity, TopAbs_FACE); x.More(); x.Next())
+  {
+    const TopoDS_Face&        f = TopoDS::Face(x.Current());
+    const BRepAdaptor_Surface on(f);
+    bool                      open = false;
+    for (size_t k = 0; k < removed.size() && !open && on.GetType() == GeomAbs_Plane; ++k)
+    {
+      const BRepAdaptor_Surface at(TopoDS::Face(removed[k]));
+      gp_Pnt                    p;
+      gp_Dir                    n;
+      if (at.GetType() != GeomAbs_Plane || !at.Plane().Axis().IsParallel(on.Plane().Axis(), 1e-9) || at.Plane().Distance(on.Plane().Location()) > 1e-9 || !point_in(f, p, n))
+        continue;
+      if (BRepClass_FaceClassifier(TopoDS::Face(removed[k]), p, 1e-7).State() == TopAbs_IN)
+        mouths[k].push_back(f), open = true;
+    }
+    if (!open)
+      inner.push_back(f);
+  }
+  if (inner.empty() || std::all_of(mouths.begin(), mouths.end(), [](const auto& m) { return m.empty(); }) || !well_inside(inner, kept, t))
+    return false;
+  BRep_Builder bld;
+  TopoDS_Solid out;
+  bld.MakeSolid(out);
+  bool joined = false;
+  for (TopExp_Explorer s(part, TopAbs_SHELL); s.More(); s.Next())
+  {
+    if (s.Current().Orientation() != TopAbs_FORWARD)
+      return false;
+    TopoDS_Shell sh;
+    bool         here = false;
+    bld.MakeShell(sh);
+    for (TopExp_Explorer x(s.Current(), TopAbs_FACE); x.More(); x.Next())
+    {
+      const TopoDS_Face& f = TopoDS::Face(x.Current());
+      size_t             k = 0;
+      while (k < removed.size() && (mouths[k].empty() || !removed[k].IsSame(f)))
+        ++k;
+      if (k == removed.size())
+      {
+        bld.Add(sh, f);
+        continue;
+      }
+      const TopoDS_Shape fwd  = f.Oriented(TopAbs_FORWARD);
+      TopoDS_Shape       ring = fwd.EmptyCopied();
+      for (TopoDS_Iterator w(fwd); w.More(); w.Next())
+        bld.Add(ring, w.Value());
+      for (const TopoDS_Face& m : mouths[k])
+      {
+        // (An island in the opening: more than one face is left of this one.)
+        if (m.NbChildren() != 1)
+          return false;
+        for (TopExp_Explorer w(m, TopAbs_WIRE); w.More(); w.Next())
+          bld.Add(ring, f.Orientation() == TopAbs_REVERSED ? w.Current() : w.Current().Reversed());
+      }
+      ring.Orientation(f.Orientation());
+      bld.Add(sh, ring);
+      history.AddModified(f, ring);
+      here = true;
+    }
+    if (here && joined)
+      return false;
+    if (here)
+      for (const TopoDS_Face& f : inner)
+        bld.Add(sh, f.Reversed());
+    joined = joined || here;
+    if (!BRep_Tool::IsClosed(sh))
+      return false;
+    sh.Closed(true);
+    bld.Add(out, sh);
+  }
+  if (!joined || !BRepCheck_Analyzer(out).IsValid())
+    return false;
+  wall = out;
+  return true;
+}
+
 bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t, TopoDS_Shape& result,
                      occ::handle<BRepTools_History>& history, std::vector<std::pair<TopoDS_Shape, TopoDS_Shape>>& faces, std::string& why, bool folding)
 {
@@ -4541,7 +4716,8 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
   // (Its faces one for each surface again, where the wall is valid with them so.)
   std::unique_ptr<BRepAlgoAPI_Cut>              cut;
   std::unique_ptr<ShapeUpgrade_UnifySameDomain> un;
-  const double                                  all_of = volume_of(solid);
+  double                                        all_of = 0;
+  occ::handle<BRepTools_History>                direct;
   result.Nullify();
   for (int as_one = run_ons > 0 ? 3 : wholes > 0 ? 2 : 1; as_one >= 0; --as_one)
   {
@@ -4559,6 +4735,17 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
     }
     if (one.IsNull())
       continue;
+    lap("one");
+    direct = new BRepTools_History;
+    if (hollowed(solid, one, removed, faces_kept, t, result, *direct))
+    {
+      if (dbg)
+        std::fprintf(stderr, "sheets: cavity %d put in without a cut, %.6f + %.6f of %.6f mm3\n", as_one, volume_of(result) * 1e9, volume_of(one) * 1e9, volume_of(solid) * 1e9);
+      break;
+    }
+    direct.Nullify();
+    lap("direct");
+    all_of          = all_of != 0 ? all_of : volume_of(solid);
     auto       c    = std::make_unique<BRepAlgoAPI_Cut>(solid, one);
     const bool good = !c->HasErrors() && BRepCheck_Analyzer(c->Shape()).IsValid() && std::abs(volume_of(c->Shape()) + volume_of(one) - all_of) < 1e-3 * all_of;
     if (dbg)
@@ -4576,7 +4763,7 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
     return why = "the cavity's cut failed", false;
   lap("cavity");
   history = new BRepTools_History;
-  history->Merge(cut->History());
+  history->Merge(cut ? cut->History() : direct);
   // (Each inner face from the kept face whose sheet it is.)
   {
     ShapeIMap walls, taken;
@@ -4593,7 +4780,7 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
         now.Append(in_whole[i]);
       for (const TopoDS_Shape& f : now)
       {
-        const NCollection_List<TopoDS_Shape>& m = cut->Modified(f);
+        const NCollection_List<TopoDS_Shape> m = cut ? cut->Modified(f) : NCollection_List<TopoDS_Shape>();
         if (m.IsEmpty())
           end.Append(f);
         for (const TopoDS_Shape& g : m)
