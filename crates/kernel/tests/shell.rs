@@ -2578,6 +2578,43 @@ fn a_bar_on_a_thin_web_is_hollow_down_to_the_web() {
     assert!((hollow - 22886.6946).abs() < 3.0, "{hollow} by {} of {} faces {}", last_shell_path(), vol(&s) * 1e9, s.faces().len());
 }
 
+/// A block with a sleeve on it, its hole ending on the block, shelled from the hole's floor and the bottom: the floor
+/// opens (the offset sheets once left it closed; live's volumes: live/bool/sleeve-shell-1223).
+#[test]
+fn a_holes_floor_opens_as_live() {
+    set_working_scale(1000.0).unwrap();
+    let mm = 1e-3;
+    let on_block = fuse(&bx([-20.0 * mm, -20.0 * mm, 0.0], [20.0 * mm, 20.0 * mm, 20.0 * mm]), &cyl_z(0.0, 0.0, 19.0 * mm, 7.0 * mm, 16.0 * mm)).unwrap().shape;
+    let hole = |from: f64| cut(&on_block, &cyl_z(0.0, 0.0, from * mm, 6.0 * mm, (36.0 - from) * mm)).unwrap().shape;
+    let blind = hole(20.0);
+    let mut wrong = Vec::new();
+    for (name, part, t, open, live) in [
+        ("blind", &blind, 0.9, "floor bottom", 4635.918),
+        ("blind", &blind, 0.9, "rim bottom", 4741.127),
+    ] {
+        let mut faces = Vec::new();
+        for face in open.split(' ') {
+            let found: Vec<Shape> = part.faces().into_iter().filter(|f| {
+                let (c, b) = (f.centroid().unwrap() / mm, f.bounding_box(true).unwrap());
+                let (up, wide) = ((b.max.z - b.min.z) / mm < 1e-3, (b.max.x - b.min.x) / mm > 39.0);
+                match face {
+                    "rim" => up && (c.z - 35.0).abs() < 1e-6,
+                    "bottom" => up && c.z.abs() < 1e-6,
+                    _ => up && !wide && (c.z - 20.0).abs() < 1e-6,
+                }
+            }).collect();
+            assert_eq!(found.len(), 1, "{name} {face}");
+            faces.extend(found);
+        }
+        let got = shell_solid(part, &faces, t * mm, ShellSide::Inside, ShellMethod::Auto).map(|r| vol(&r.shape) * 1e9);
+        println!("{name} {t} {open}: {got:?} for {live} by {}", last_shell_path());
+        if !got.as_ref().is_ok_and(|v| (v - live).abs() < 1e-6 * live) {
+            wrong.push(format!("{name} {t} {open}: {got:?} for {live}"));
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
 /// At 1.5 mm live has no wall. Ours leaves what the part's points at least that far from every kept face leave (within
 /// the 1 % their grid reads).
 #[test]
