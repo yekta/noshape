@@ -43,7 +43,8 @@ docs/DECISIONS.md (read first; it wins over anything here).
 
 **Lead's order, 15:56:** 1) the cylinder axis P0 as soon as the full tests of its crates pass on the Mac; 2) qa's v0.4.111 list (TICKETS, "qa 12-23 15:4x"), first what misses on both apps; 3) live2's sketch sessions: replay each as it lands, UI misses mine, sketch ones skasm's; 4) the open tickets, look-only ones close as "own look". **Always run the full tests of every crate touched before queuing.** End the turn at 180k. Report only lands and blockers.
 
-**State, 19:0x (this block wins over the older ones below):**
+**State, 19:3x (this block wins over the older ones below):**
+- Lead, 19:31: 77c6ad5e is in the queue's tests since 19:05. TILE-DRAG-MIDDLE: a white tile moves from anywhere on it; whether a light blue one (tied to the block's own geometry, the one in on-edges) moves at all is being recorded: wait. After the compaction go on: read v2new, v2fixb, v2fixc, v2fixu on vibe2, tick their tickets, then the open tickets, P1 first. End the turn at 180k.
 - psui-uf3 (seven commits, 77c6ad5e77 after land.sh's rebase): 1409 tests passed on ymini2, land.sh's precheck was running and it is QUEUED since 19:02 as 77c6ad5e. Then watch main for "take the midpoint of an arc edge".
 - psui-spark (branch psui-fast, one commit): an open feature-row tooltip follows its feature to its error (`row_tip_text`). 1406 tests passed on ymini; land.sh running 19:26 (unit psui-lands, land-anim.log).
 - **fixa is done** (spark, 29 of 36; tickets ticked). Left: hm1223-userflow6 t1 / t2 hit the time limit (again on vibe2 with 1200 s), text23-hover-select s33 (fixed on main by skasm's 05381baa5e, again on vibe2 too), the two ev1212 tooltips (one fixed on psui-spark, one unsteady in live), hm1217-tcnt-abc = TEXT-LETTER-HOVER-WHOLE. Spark's app and target are removed.
