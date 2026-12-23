@@ -1,4 +1,8 @@
 # core: handoff history (archived 11-15 19:25 UTC)
+## Moved 12-23 13:27
+FILL (core-fillg0, C++ in features.cpp fair_g1_fill / free_fill, not queued). THE RULE (core-scratch/fill/NOTES-1221.md): live's G0 fill is triharmonic in its own (u, v) to 0.001-0.02 mm, so |D3 S|^2 is least, free at the edges; no tangent rule (the blend of the neighbours' tangents was a by-product). Its (u, v) is a flattening, not the plane. Coded: a soap film over the boundary's plane, flattened by the conformal map nearest to the projection (one linear solve, weight 300), then |D3| over it.
+  Gap to live, mm per 100 mm patch, now (the shipped plate: 3.5-5): C2 1.7, x2 1.4, x0.5 1.3, split 1.1, T3arc 0.25, E 1.4; live's own scatter with scale or a split edge 0.55-0.63. 38 ms a fill (1.6 before).
+  LEFT: .fl.sh (kernel test a_g0_fill_bends_as_live, on ymini2), .pf.sh (every parity model, the old fill by TMPOLD against the new: 17 recorded documents' fills are all G0), then take out the TMPOLD switch and the test's println, tickets, g++-13, model tests, shapes.py, feature_times.py. features.cpp outside the fillet builders: ask the lead whether op_fill needs bool's gate (op_coons_held didn't).
 ## Moved 12-23 12:49
 NOW (12-23 12:15 UTC). The Boundary surface is on main (fba3c3da7f, 11:44); core-heldk is gone everywhere (its scripts: core-scratch/heldk-scripts).
 ORDER (lead 12-23 11:0x): SPEED-KNURL-VOLUME, then (5). A document going Ok -> Error interrupts everything. bool has cli-shell-gpf's and cli-fillet2-segv's Shell 3 (S2).
