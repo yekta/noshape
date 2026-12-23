@@ -1057,18 +1057,23 @@ fn a_reopened_tags_part_clicked_off_and_on_advances(cx: &mut TestAppContext) {
     wait_until(cx, window, |cx| !view.read(cx).ui_busy());
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.accept_edit(false, w, cx))).unwrap();
     wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_none());
-    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(tag, w, cx))).unwrap();
-    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
-    let d = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
-    let mut active = Vec::new();
-    for _ in 0..2 {
-        cx.update(|cx| d.update(cx, |d, cx| {
-            d.keyboard_left = true;
-            d.add_picks([part.clone()], cx);
-        }));
-        active.push(cx.update(|cx| d.read(cx).active_query.clone()));
+    // The keyboard left the field with the click, or stayed in it (live tg166-tag-reedit s39).
+    for keyboard_left in [false, true] {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(tag, w, cx))).unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        let d = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+        let mut active = Vec::new();
+        for _ in 0..2 {
+            cx.update(|cx| d.update(cx, |d, cx| {
+                d.keyboard_left = keyboard_left;
+                d.add_picks([part.clone()], cx);
+            }));
+            active.push(cx.update(|cx| d.read(cx).active_query.clone()));
+        }
+        assert_eq!(active, vec![Some("positivePart".to_string()), Some("negativePart".to_string())], "active field after Part 1 off, on (keyboard left: {keyboard_left})");
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.cancel_edit(w, cx))).unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_none());
     }
-    assert_eq!(active, vec![Some("positivePart".to_string()), Some("negativePart".to_string())], "active field after Part 1 off, on");
 }
 
 /// Live tg110-frame-face / tg110-align-point (qa TAG-FRAME-PROFILE-FACE): with Tag's Sketch profile active, a sketch's

@@ -1244,7 +1244,7 @@ impl FeatureDialog {
         }
         let full = max.is_some_and(|n| q.len() >= n);
         let filled = was_empty && !q.is_empty();
-        if removed && !(self.keyboard_left && self.filled_at_open.contains(&path)) {
+        if removed && !self.filled_at_open.contains(&path) {
             self.advance_disarmed = Some(path.clone());
         }
         // An empty field blamed by the last regeneration isn't red once it has a pick: live clears it at the pick, before
