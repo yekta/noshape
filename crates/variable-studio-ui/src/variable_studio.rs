@@ -1610,6 +1610,7 @@ impl VariableStudioView {
                     .child(
                         h_flex()
                             .id("vs-collapse")
+                            .joined()
                             .gap(px(3.))
                             .cursor_pointer()
                             // The fold glyph (the title beside it is its name's field).

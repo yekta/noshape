@@ -205,6 +205,7 @@ impl Render for ShortcutSheet {
                             .flex_none()
                             .h(px(55.))
                             .px(px(10.))
+                            .joined()
                             .gap(px(6.))
                             .border_b_1()
                             .border_color(pal.border)

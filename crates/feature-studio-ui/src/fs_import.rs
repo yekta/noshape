@@ -355,6 +355,7 @@ impl Render for ImportPanel {
             .h(px(40.))
             .flex_none()
             .px(px(6.))
+            .joined()
             .gap(px(6.))
             .border_b_1()
             .border_color(rgb(LINE))

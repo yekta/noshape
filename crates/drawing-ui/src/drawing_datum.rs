@@ -592,6 +592,7 @@ impl DrawingEditor {
                         .id(("dt-row", k))
                         .mt(px(3.))
                         .h(px(26.))
+                        .joined()
                         .gap(px(4.))
                         .cursor_pointer()
                         .child(crate::ui::caret(open))

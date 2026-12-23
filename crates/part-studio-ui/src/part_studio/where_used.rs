@@ -164,6 +164,7 @@ impl PartStudioView {
         } else {
             body = body.child(
                 h_flex()
+                    .joined()
                     .gap(px(6.))
                     .child(div().text_size(px(12.)).font_weight(FontWeight::MEDIUM).child("Results:"))
                     .child(div().id("wu-refresh").cursor_pointer().child(crate::ui::glyph("refresh", 14., pal.text_muted)).tooltip(crate::ui::tooltip("Refresh")).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.refresh_where_used(cx))))
@@ -211,6 +212,7 @@ impl PartStudioView {
                         .id(SharedString::from(format!("wu-row-{i}")))
                         .h(px(28.))
                         .px(px(4.))
+                        .joined()
                         .gap(px(6.))
                         .text_size(px(12.))
                         .when(selected == Some(i), |d| d.bg(pal.accent_soft))

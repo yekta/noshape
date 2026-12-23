@@ -2115,6 +2115,7 @@ impl StartView {
                 // (The arrow stands left of the icon, which is level with the other places'.)
                 .pl(px((noshape_ui::t().start.nav.inset - 13.).max(0.)))
                 .pr(px(8.))
+                .joined()
                 .gap(px(if noshape_ui::floating() { 2. } else { 4. }))
                 .child(os::glyph(if open { os::GLYPH_CHEVRON_DOWN } else { os::GLYPH_CHEVRON_RIGHT }, 10., pal.text))
                 .child(os::glyph(os::GLYPH_LABEL, 20., pal.text))
@@ -2559,6 +2560,7 @@ impl StartView {
                     h_flex()
                         .px(px(12.))
                         .pt(px(6.))
+                        .joined()
                         .gap(px(6.))
                         .child(toggle("vh-merges", "hide-merges", self.history_hide_merges, if self.history_hide_merges { "Hide merges" } else { "Show merges" }, cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.history_hide_merges = !this.history_hide_merges;
@@ -4432,6 +4434,7 @@ impl StartView {
                                 .right(px(pins.right_w + pins.max - pins.scrolled))
                                 .bg(bg)
                                 .when_some(hover, |b, h| b.group_hover(PIN_ROW, move |s| s.bg(h)))
+                                .joined()
                                 .gap(px(8.))
                                 .pl(px(8.))
                                 .pr(px(13.))

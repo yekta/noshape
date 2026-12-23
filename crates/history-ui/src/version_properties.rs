@@ -491,6 +491,7 @@ impl Render for ItemProperties {
                     .child(div().flex_1())
                     .child(
                         h_flex()
+                            .joined()
                             .gap(px(5.))
                             .pr(px(4.))
                             .child(footer_button("item-apply", "Apply", true, dirty).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.save(false, window, cx))))

@@ -551,6 +551,7 @@ impl PartStudioView {
                 return div().w(px(70.)).child(st.clone()).into_any_element();
             }
             h_flex()
+                .joined()
                 .gap_1()
                 .child(
                     div()

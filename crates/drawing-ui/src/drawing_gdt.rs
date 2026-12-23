@@ -552,6 +552,7 @@ impl DrawingEditor {
                         .mt(px(11.))
                         .pl(px(1.))
                         .pb(px(10.))
+                        .joined()
                         .gap(px(6.))
                         .border_b_1()
                         .border_color(gpui_kit::rgb(0xdddddd))

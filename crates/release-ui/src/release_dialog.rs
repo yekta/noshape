@@ -1971,6 +1971,7 @@ impl Render for ReleaseDialog {
                     .flex_none()
                     .h_full()
                     .px(px(6.))
+                    .joined()
                     .gap(px(4.))
                     .font_weight(FontWeight::NORMAL)
                     .child(gpui_kit::base::input::input_frame(div().flex_1().h(px(28.)).flex().items_center().border_1().rounded(px(3.)).border_color(gpui_kit::rgb(0xcccccc)).map(|d| crate::ui_script::mark(d, || "field:Search items".into())).child(Input::new(&self.search).appearance(false).small())))
@@ -2339,6 +2340,7 @@ impl Render for ReleaseDialog {
                     h_flex()
                         .flex_1()
                         .px(px(10.))
+                        .joined()
                         .gap(px(6.))
                         // Live rel-1121b: a released package's review has no Edit properties.
                         .when(!(self.mode == Mode::Review && self.candidate.is_none()), |d| {

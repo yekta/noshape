@@ -504,6 +504,7 @@ impl AssemblyView {
             .h(px(35.))
             .flex_none()
             .px(px(6.))
+            .joined()
             .gap(px(4.))
             .bg(rgb(0xeaeaea))
             .border_t_1()

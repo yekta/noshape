@@ -249,6 +249,7 @@ impl DrawingEditor {
         // drw-tools-1119 rad-note 30).
         h_flex()
             .p(px(3.))
+            .joined()
             .gap(px(3.))
             .bg(BAR)
             .border_1()

@@ -1451,6 +1451,7 @@ impl Render for MateDialog {
                         h_flex()
                             .h(px(match t { MateType::Width => 22., MateType::Tangent => 26., _ => 30. }))
                             .px(px(3.))
+                            .joined()
                             .gap(px(4.))
                             .when(t != MateType::Width, |d| {
                                 d.child(crate::ui_script::mark(

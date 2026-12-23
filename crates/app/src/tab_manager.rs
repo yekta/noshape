@@ -790,6 +790,7 @@ impl Render for TabManager {
                     .h(px(30.))
                     .flex_none()
                     .px(px(6.))
+                    .joined()
                     .gap(px(3.))
                     .border_t_1()
                     .border_color(pal.border)

@@ -757,6 +757,7 @@ fn config_section(doc: &Entity<DocModel>, a: &noshape_model::partstudio::PartStu
                 h_flex()
                     .id(SharedString::from(format!("cmp-cfg-{base}-{}", input.id)))
                     .h(px(28.))
+                    .joined()
                     .gap(px(6.))
                     .text_size(px(12.))
                     .child(div().flex_none().text_color(pal.text_muted).child(crate::ui::user_text(input.name.clone())))

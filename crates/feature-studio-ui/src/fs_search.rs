@@ -492,6 +492,7 @@ impl Render for FsSearchPane {
             h_flex()
                 .h(px(28.))
                 .px(px(8.))
+                .joined()
                 .gap(px(6.))
                 .child(div().id("fss-expand").cursor_pointer().child(os::glyph(os::GLYPH_EXPAND_ALL, 18., pal.text)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                     this.collapsed.clear();
