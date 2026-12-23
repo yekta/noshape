@@ -9,6 +9,7 @@ use noshape_render::{Camera, Scene, perf};
 use noshape_scene::GraphicsPrefs;
 use noshape_scene::builder::{self, DisplayMode, SceneOptions};
 use noshape_scene::png::viewport_style;
+use noshape_scene::view_look;
 use std::sync::Arc;
 
 const PASSES: [&str; 3] = ["r.pass.sil-cull", "r.pass.color", "r.pass.ao"];
@@ -41,8 +42,9 @@ fn nist_assembly_turning() {
     eprintln!("BENCH scene: {} bodies, {triangles} triangles, {} instances", model.display.bodies.len(), scene.instances.len());
     for round in 0..3 {
         for (width, height, dpr) in [(1600, 1000, 1.0), (3200, 2000, 2.0)] {
-            for occlusion in [0.0, 0.375] {
-                let style = viewport_style(&GraphicsPrefs { ambient_occlusion: occlusion, ..Default::default() });
+            for (name, look, occlusion) in [("classic", Default::default(), 0.0), ("new", view_look::look(false), 0.0), ("classic", Default::default(), 0.375), ("new", view_look::look(false), 0.375)] {
+                let mut style = viewport_style(&GraphicsPrefs { ambient_occlusion: occlusion, ..Default::default() });
+                style.look = look;
                 let mut camera = Camera::default();
                 camera.fit_box(lo.as_dvec3(), hi.as_dvec3(), f64::from(width) / f64::from(height));
                 off.renderer.set_present(1, Present::Texture);
@@ -68,7 +70,7 @@ fn nist_assembly_turning() {
                     total += v.iter().sum::<f32>() / FRAMES as f32;
                     format!("{s} {:.2} / {:.2} ({})", percentile(&v, 0.5), percentile(&v, 0.95), v.len())
                 });
-                eprintln!("BENCH round {round} {width}x{height} occlusion {occlusion}: {total:.2} ms a frame; median / p95 ms: {}", times.join(", "));
+                eprintln!("BENCH round {round} {width}x{height} {name} occlusion {occlusion}: {total:.2} ms a frame; median / p95 ms: {}", times.join(", "));
             }
         }
     }

@@ -5,9 +5,11 @@
 //! and optionally a [`PickBuffer`] of per-pixel pick ids.
 
 mod ao;
+mod ground_shadow;
 mod hover_outline;
 pub mod camera;
 pub mod camera_geometry;
+pub mod look;
 pub mod overlay;
 mod overlay_gpu;
 pub mod perf;
@@ -21,6 +23,7 @@ pub mod worker;
 
 pub use camera::{Camera, Projection, StandardView};
 pub use renderer::{Completed, DepthSample, EdgeDistanceFn, Frame, FrameRequest, PICK_PASS, PickBuffer, PickClass, PickRect, Present, PresentTexture, RenderError, RenderParams, Renderer, segment_square_distance};
+pub use look::{Light, Look};
 pub use scene::*;
 pub use test_gpu::gpu_or_skip;
 /// The wgpu the renderer uses (for platform interop, e.g. zero-copy presentation).

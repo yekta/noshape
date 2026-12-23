@@ -47,8 +47,10 @@ fn general_prefs() -> Map<String, Value> {
 
 /// The Graphics preferences dialog's number fields and their ranges
 /// (crates/app-core/src/graphics_prefs_dialog.rs rows).
-const NUMBERS: [(&str, f64, f64); 9] = [
+const NUMBERS: [(&str, f64, f64); 11] = [
     ("ambient_occlusion", 0.0, 1.0),
+    ("ground_shadow", 0.0, 1.0),
+    ("soft_light", 0.0, 1.0),
     ("fov_deg", 20.0, 120.0),
     ("line_width", 0.1, 3.0),
     ("shininess", 0.01, 1.0),

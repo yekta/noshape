@@ -1,0 +1,225 @@
+//! The soft shadow the parts cast on the ground under them (docs/VIEW3D-LOOK.md): their height over their lowest point
+//! seen from below, kept as darkness in a small blurred texture that is only remade when what casts it changes, and
+//! drawn as one quad behind everything.
+
+use crate::renderer::Globals;
+use crate::scene::{Drawable, Instance, Scene, compare, state};
+use bytemuck::{Pod, Zeroable};
+use glam::{Mat4, Vec3};
+use std::hash::{Hash, Hasher};
+use std::sync::{Arc, Weak};
+
+const SIZE: u32 = 512;
+pub(crate) const FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::R8Unorm;
+/// The ground shown round the parts and the height over it where a part's shadow has faded to a third, as shares of
+/// their size.
+const MARGIN: f32 = 0.3;
+const REACH: f32 = 0.22;
+/// The view direction's downward part under which the shadow is gone, and over which it is whole (2 and 12 degrees).
+const FADE: [f32; 2] = [0.035, 0.208];
+
+#[repr(C)]
+#[derive(Clone, Copy, Pod, Zeroable)]
+struct Quad {
+    view_proj: [[f32; 4]; 4],
+    lo: [f32; 2],
+    hi: [f32; 2],
+    ground: f32,
+    strength: f32,
+    pad: [f32; 2],
+}
+
+pub(crate) struct GroundShadow {
+    pipeline_layout: wgpu::PipelineLayout,
+    module: wgpu::ShaderModule,
+    blur: wgpu::RenderPipeline,
+    /// The quad's, for a frame's samples per pixel.
+    quad: Option<(u32, wgpu::RenderPipeline)>,
+    quad_uniform: wgpu::Buffer,
+    pub globals: wgpu::Buffer,
+    /// The map, and the blur's second texture.
+    views: [wgpu::TextureView; 2],
+    /// Reads one of them.
+    binds: [wgpu::BindGroup; 2],
+    scene: Weak<Scene>,
+    key: u64,
+    /// Where the map lies: its corners and the ground's height.
+    place: Option<(Vec3, Vec3)>,
+}
+
+/// What a frame draws: the quad's pipeline and what it reads.
+pub(crate) type GroundQuad = (wgpu::RenderPipeline, wgpu::BindGroup);
+
+/// The opaque parts' faces, each body at its coarsest display level.
+pub(crate) fn casters(scene: &Scene) -> Vec<u32> {
+    let casts = |i: &Instance| {
+        matches!(i.drawable, Drawable::Mesh(_))
+            && i.color[3] >= 0.999
+            && matches!(i.compare, 0 | compare::TARGET)
+            && !(i.unlit || i.pick_only || i.mask_only || i.back_silhouette || i.lod_box || i.selected_only || i.unlit_only || i.on_top)
+            && i.ghost == 0.0
+            && i.pixel_scale.is_none()
+    };
+    let mut coarsest = std::collections::HashMap::new();
+    for i in scene.instances.iter().filter(|i| i.mesh_lod > 0 && casts(i)) {
+        coarsest.entry(i.body).and_modify(|l: &mut u8| *l = (*l).min(i.mesh_lod)).or_insert(i.mesh_lod);
+    }
+    let shown = |i: &Instance| i.mesh_lod == 0 || coarsest.get(&i.body) == Some(&i.mesh_lod);
+    scene.instances.iter().enumerate().filter(|(_, i)| casts(i) && shown(i)).map(|(k, _)| k as u32).collect()
+}
+
+/// The box the casters fill.
+fn bounds(scene: &Scene, casters: &[u32]) -> Option<(Vec3, Vec3)> {
+    let mut b: Option<(Vec3, Vec3)> = None;
+    for i in casters.iter().map(|&k| &scene.instances[k as usize]) {
+        let Drawable::Mesh(m) = &i.drawable else { continue };
+        let Some((lo, hi)) = m.0.bounds else { continue };
+        for c in 0..8 {
+            let p = i.transform.transform_point3(Vec3::new(if c & 1 == 0 { lo.x } else { hi.x }, if c & 2 == 0 { lo.y } else { hi.y }, if c & 4 == 0 { lo.z } else { hi.z }));
+            b = Some(b.map_or((p, p), |(a, z)| (a.min(p), z.max(p))));
+        }
+    }
+    b.filter(|(lo, hi)| lo.is_finite() && hi.is_finite() && lo != hi)
+}
+
+/// What the map shows, as one number: the casters' meshes and places, what is hidden and the section planes. Hover,
+/// selection and the camera leave it.
+fn key(scene: &Scene, casters: &[u32]) -> u64 {
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    for i in casters.iter().map(|&k| &scene.instances[k as usize]) {
+        let Drawable::Mesh(m) = &i.drawable else { continue };
+        (Arc::as_ptr(&m.0) as usize, i.transform.to_cols_array().map(f32::to_bits), i.ignore_clip, i.pick_base).hash(&mut h);
+    }
+    for c in scene.clip.iter().chain(&scene.clip_extra) {
+        (c.normal.to_array().map(f32::to_bits), c.d.to_bits()).hash(&mut h);
+    }
+    let hidden = scene.states.iter().fold(0u64, |a, s| (a.rotate_left(5) ^ u64::from(s & state::HIDDEN)).wrapping_mul(0x517c_c1b7_2722_0a95));
+    hidden.hash(&mut h);
+    h.finish()
+}
+
+impl GroundShadow {
+    pub fn new(device: &wgpu::Device) -> Self {
+        let module = device.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("ground-shadow"), source: wgpu::ShaderSource::Wgsl(include_str!("ground_shadow.wgsl").into()) });
+        let both = wgpu::ShaderStages::VERTEX_FRAGMENT;
+        let layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("ground-shadow"),
+            entries: &[
+                wgpu::BindGroupLayoutEntry { binding: 0, visibility: both, ty: wgpu::BindingType::Buffer { ty: wgpu::BufferBindingType::Uniform, has_dynamic_offset: false, min_binding_size: None }, count: None },
+                wgpu::BindGroupLayoutEntry { binding: 1, visibility: both, ty: wgpu::BindingType::Texture { sample_type: wgpu::TextureSampleType::Float { filterable: true }, view_dimension: wgpu::TextureViewDimension::D2, multisampled: false }, count: None },
+                wgpu::BindGroupLayoutEntry { binding: 2, visibility: both, ty: wgpu::BindingType::Sampler(wgpu::SamplerBindingType::Filtering), count: None },
+            ],
+        });
+        let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor { label: Some("ground-shadow"), bind_group_layouts: &[Some(&layout)], immediate_size: 0 });
+        let blur = pipeline(device, &pipeline_layout, &module, ["vs_blur", "fs_blur"], FORMAT, None, 1);
+        let uniform = |label, size| device.create_buffer(&wgpu::BufferDescriptor { label: Some(label), size, usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST, mapped_at_creation: false });
+        let quad_uniform = uniform("ground-shadow", std::mem::size_of::<Quad>() as u64);
+        let globals = uniform("globals-ground", std::mem::size_of::<Globals>() as u64);
+        let sampler = device.create_sampler(&wgpu::SamplerDescriptor { label: Some("ground-shadow"), mag_filter: wgpu::FilterMode::Linear, min_filter: wgpu::FilterMode::Linear, ..Default::default() });
+        let views = [(); 2].map(|_| {
+            let size = wgpu::Extent3d { width: SIZE, height: SIZE, depth_or_array_layers: 1 };
+            let usage = wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::TEXTURE_BINDING;
+            device.create_texture(&wgpu::TextureDescriptor { label: Some("ground-shadow"), size, mip_level_count: 1, sample_count: 1, dimension: wgpu::TextureDimension::D2, format: FORMAT, usage, view_formats: &[] }).create_view(&Default::default())
+        });
+        let binds = [0, 1].map(|i: usize| {
+            device.create_bind_group(&wgpu::BindGroupDescriptor {
+                label: Some("ground-shadow"),
+                layout: &layout,
+                entries: &[
+                    wgpu::BindGroupEntry { binding: 0, resource: quad_uniform.as_entire_binding() },
+                    wgpu::BindGroupEntry { binding: 1, resource: wgpu::BindingResource::TextureView(&views[i]) },
+                    wgpu::BindGroupEntry { binding: 2, resource: wgpu::BindingResource::Sampler(&sampler) },
+                ],
+            })
+        });
+        Self { pipeline_layout, module, blur, quad: None, quad_uniform, globals, views, binds, scene: Weak::new(), key: 0, place: None }
+    }
+
+    /// The instances to draw into the map again, or none when it still shows this scene.
+    pub fn changed(&mut self, scene: &Arc<Scene>) -> Option<Vec<u32>> {
+        if std::ptr::eq(self.scene.as_ptr(), Arc::as_ptr(scene)) {
+            return None;
+        }
+        self.scene = Arc::downgrade(scene);
+        let casters = casters(scene);
+        let key = key(scene, &casters);
+        if key == self.key {
+            return None;
+        }
+        self.key = key;
+        self.place = bounds(scene, &casters).map(|(lo, hi)| {
+            let round = Vec3::new(1.0, 1.0, 0.0) * (hi - lo).max_element() * MARGIN;
+            (lo - round, hi + round)
+        });
+        self.place.is_some().then_some(casters)
+    }
+
+    /// The frame's globals as the map's camera has them: straight down onto the ground's rectangle.
+    pub fn map_globals(&self, frame: &Globals) -> Globals {
+        let mut g = *frame;
+        let Some((lo, hi)) = self.place else { return g };
+        let (centre, half) = ((lo + hi) * 0.5, ((hi - lo) * 0.5).max(Vec3::splat(1e-9)));
+        g.view_proj = (Mat4::from_translation(Vec3::new(0.0, 0.0, 0.5)) * Mat4::from_scale(Vec3::new(1.0 / half.x, 1.0 / half.y, 0.4 / half.z)) * Mat4::from_translation(-centre)).to_cols_array_2d();
+        g.look.ground_z = lo.z;
+        g.look.ground_reach = (hi - lo).max_element() / (1.0 + 2.0 * MARGIN) * REACH;
+        g
+    }
+
+    /// Draw the casters' heights (`draw`: into the pass given), then soften them.
+    pub fn encode(&self, encoder: &mut wgpu::CommandEncoder, draw: impl FnOnce(&mut wgpu::RenderPass)) {
+        fn pass<'a>(encoder: &'a mut wgpu::CommandEncoder, view: &wgpu::TextureView) -> wgpu::RenderPass<'a> {
+            encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+                label: Some("ground-shadow"),
+                color_attachments: &[Some(wgpu::RenderPassColorAttachment { view, depth_slice: None, resolve_target: None, ops: wgpu::Operations { load: wgpu::LoadOp::Clear(wgpu::Color::BLACK), store: wgpu::StoreOp::Store } })],
+                depth_stencil_attachment: None,
+                timestamp_writes: None,
+                occlusion_query_set: None,
+                multiview_mask: None,
+            })
+        }
+        draw(&mut pass(encoder, &self.views[0]));
+        for step in 0..4 {
+            let mut p = pass(encoder, &self.views[(step + 1) % 2]);
+            p.set_pipeline(&self.blur);
+            p.set_bind_group(0, &self.binds[step % 2], &[]);
+            p.draw(0..3, step as u32..step as u32 + 1);
+        }
+    }
+
+    /// The frame's quad, unless the camera is level with the ground or under it.
+    pub fn quad(&mut self, device: &wgpu::Device, queue: &wgpu::Queue, frame: &Globals, strength: f32, msaa: u32, target: (wgpu::TextureFormat, wgpu::TextureFormat)) -> Option<GroundQuad> {
+        let (lo, hi) = self.place?;
+        let t = ((-frame.camera_fwd[2] - FADE[0]) / (FADE[1] - FADE[0])).clamp(0.0, 1.0);
+        let over = frame.camera_pos[3] < 0.5 || frame.camera_pos[2] > lo.z;
+        let strength = strength * t * t * (3.0 - 2.0 * t);
+        if !over || strength < 0.002 {
+            return None;
+        }
+        let quad = Quad { view_proj: frame.view_proj, lo: [lo.x, lo.y], hi: [hi.x, hi.y], ground: lo.z, strength, pad: [0.0; 2] };
+        queue.write_buffer(&self.quad_uniform, 0, bytemuck::bytes_of(&quad));
+        if self.quad.as_ref().is_none_or(|q| q.0 != msaa) {
+            self.quad = Some((msaa, pipeline(device, &self.pipeline_layout, &self.module, ["vs_quad", "fs_quad"], target.0, Some(target.1), msaa)));
+        }
+        Some((self.quad.as_ref()?.1.clone(), self.binds[0].clone()))
+    }
+}
+
+fn pipeline(device: &wgpu::Device, layout: &wgpu::PipelineLayout, module: &wgpu::ShaderModule, entry: [&str; 2], format: wgpu::TextureFormat, depth: Option<wgpu::TextureFormat>, msaa: u32) -> wgpu::RenderPipeline {
+    device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+        label: Some("ground-shadow"),
+        layout: Some(layout),
+        vertex: wgpu::VertexState { module, entry_point: Some(entry[0]), buffers: &[], compilation_options: Default::default() },
+        fragment: Some(wgpu::FragmentState {
+            module,
+            entry_point: Some(entry[1]),
+            targets: &[Some(wgpu::ColorTargetState { format, blend: depth.map(|_| wgpu::BlendState::ALPHA_BLENDING), write_mask: wgpu::ColorWrites::ALL })],
+            compilation_options: Default::default(),
+        }),
+        primitive: Default::default(),
+        // Everything is drawn over it: no test, no depth of its own.
+        depth_stencil: depth.map(|format| wgpu::DepthStencilState { format, depth_write_enabled: Some(false), depth_compare: Some(wgpu::CompareFunction::Always), stencil: Default::default(), bias: Default::default() }),
+        multisample: wgpu::MultisampleState { count: msaa, ..Default::default() },
+        multiview_mask: None,
+        cache: None,
+    })
+}

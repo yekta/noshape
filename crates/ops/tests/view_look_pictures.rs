@@ -1,0 +1,52 @@
+//! Pictures of the 3D view in Classic and in the new light and dark looks (docs/VIEW3D-LOOK.md), to judge them and to
+//! prove Classic unchanged: `NOSHAPE_TEST_OUT=<folder> cargo test -p noshape-ops --test all view_look_pictures:: -- --ignored`
+
+use glam::DVec3;
+use noshape_model::document::TabContent;
+use noshape_ops::Ctx;
+use noshape_render::{Camera, RenderParams};
+use noshape_scene::builder::{self, DisplayMode, SceneOptions};
+use noshape_scene::{GraphicsPrefs, palette, png, view_look};
+
+const FILES: [&str; 3] = ["live-30-features", "big-plate", "nist-mtc-crada-assembly"];
+
+#[test]
+#[ignore = "T2: pictures"]
+fn pictures() {
+    let out = std::env::var("NOSHAPE_TEST_OUT").expect("NOSHAPE_TEST_OUT: the folder to write to");
+    std::fs::create_dir_all(&out).unwrap();
+    for file in FILES {
+        let copy = std::env::temp_dir().join(format!("noshape-look-{}-{file}.noshape", std::process::id()));
+        std::fs::copy(format!("{}/../../tests/perf/{file}.noshape", env!("CARGO_MANIFEST_DIR")), &copy).unwrap();
+        let mut ctx = Ctx::new();
+        let od = ctx.doc(copy.to_str()).unwrap();
+        let studio = od.doc().tabs.iter().find(|t| matches!(t.content, TabContent::PartStudio(_))).expect("a Part Studio").id;
+        let model = od.regenerate(studio, None).unwrap();
+        let _gpu = noshape_ops::doc::gpu_lock();
+        let Ok(off) = ctx.offscreen() else { return eprintln!("no GPU") };
+        for look in ["classic", "light", "dark"] {
+            palette::set_dark(look == "dark");
+            let up = off.renderer.uploader();
+            let options = SceneOptions { display_mode: DisplayMode::ShadedWithEdges, ..Default::default() };
+            let mut scene = builder::build(&model.display, &options, &mut off.cache, &up).scene;
+            let mut style = png::viewport_style(&GraphicsPrefs::default());
+            style.background_top = palette::background();
+            style.background_bottom = style.background_top;
+            if look != "classic" {
+                style.look = view_look::look(look == "dark");
+            }
+            let (w, h) = (1600, 1000);
+            let (lo, hi) = scene.bounds().expect("something to draw");
+            let cut = noshape_render::ClipPlane { normal: glam::Vec3::X, d: (lo.x + hi.x) * 0.5, center: (lo + hi) * 0.5, tangent: glam::Vec3::Y };
+            for (view, down, clip) in [("", -0.8, None), ("-low", -0.12, None), ("-cut", -0.8, Some(cut))] {
+                scene.clip = clip;
+                let mut camera = Camera { rotation: Camera::look_rotation(DVec3::new(-1.0, 1.0, down).normalize(), DVec3::Z), ..Default::default() };
+                camera.fit_box(lo.as_dvec3(), hi.as_dvec3(), f64::from(w) / f64::from(h));
+                let frame = off.renderer.render(RenderParams { scene: &scene, camera: &camera, width: w, height: h, device_pixel_ratio: 1.0, style: &style, pick: false }).unwrap();
+                std::fs::write(format!("{out}/{file}{view}-{look}.png"), png::encode_png(frame.bgra, w, h, w, h).unwrap()).unwrap();
+            }
+        }
+        palette::set_dark(false);
+        drop(std::fs::remove_file(&copy));
+    }
+}

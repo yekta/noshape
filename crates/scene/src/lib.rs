@@ -15,6 +15,7 @@ pub mod png;
 pub mod print;
 pub mod sketch_mode;
 pub mod system_info;
+pub mod view_look;
 
 pub use graphics_prefs::GraphicsPrefs;
 

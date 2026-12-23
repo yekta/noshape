@@ -1,5 +1,30 @@
 // noshape viewport shaders. Reverse-Z depth (1 = near, 0 = far).
 
+// The theme's look (look.rs).
+struct Look {
+    face_selected: vec3<f32>,
+    edge_width: f32,         // px, logical (live's DEFAULT_LINE_WIDTH 1: ~0.84 px of ink at DPR 1)
+    body_selected: vec3<f32>,
+    edge_ink: f32,           // an unlit part edge's opacity (live psui/edge-ink-1125: 0.85)
+    face_picked: vec3<f32>,
+    region_front: f32,
+    picked_outline: vec3<f32>,
+    region_back: f32,
+    body_outline: vec3<f32>,
+    region_back_shade: f32,
+    body_hover_edge: vec3<f32>,
+    soft_light: f32,         // how much of the light below shows; 0: Classic's
+    query: vec3<f32>,
+    rim: f32,
+    sky: f32,
+    ground: f32,
+    key: f32,
+    wrap: f32,
+    fill: f32,
+    ground_z: f32,           // the ground shadow's map
+    ground_reach: f32,
+};
+
 struct Globals {
     view_proj: mat4x4<f32>,
     camera_pos: vec4<f32>,   // xyz eye (orthographic: Onshape's, for lighting), w = 1 perspective / 0 orthographic
@@ -22,6 +47,7 @@ struct Globals {
     depth_unit: vec4<f32>,   // x = our depth per unit of Onshape's depth buffer (perspective: per w), y = a lit line's width px (0: the band), z = a pixel's size at w = 1, w = orthographic depth per distance (0 perspective)
     compare: vec4<f32>,      // compare mode: xyz Onshape's eye, w its near distance
     compare2: vec4<f32>,     // x its far distance, y on (1), z mix alpha
+    look: Look,
 };
 
 struct Inst {
@@ -45,10 +71,6 @@ fn load_inst(slot: u32) {
     inst = insts[slots[slot]];
 }
 
-// The part edges' width in logical px (`PART_EDGE_WIDTH`; live's DEFAULT_LINE_WIDTH 1: ~0.84 px of ink at DPR 1).
-const EDGE_WIDTH: f32 = 1.0;
-// An unlit part edge's opacity (`PART_EDGE_INK`, live psui/edge-ink-1125).
-const EDGE_INK: f32 = 0.85;
 // Live's BACKFACE_SILHOUETTE_WIDTH_FACTOR (feel/look.json): back-face silhouettes 1.2 × the edge width.
 const BACKFACE_SILHOUETTE_WIDTH_FACTOR: f32 = 1.2;
 const HOVER: u32 = 1u;
@@ -67,8 +89,6 @@ const PICKED: u32 = 4096u;
 const INSTANCE: u32 = 8192u;
 const LINED: u32 = 16384u;
 const FILLED: u32 = 32768u;
-// Entity of a hovered dialog selection row (Onshape, live: #f2ff80).
-const QUERY_COLOR: vec3<f32> = vec3<f32>(0.888, 1.0, 0.216);
 
 fn srgb_to_linear(c: vec3<f32>) -> vec3<f32> {
     let lo = c / 12.92;
@@ -110,7 +130,7 @@ fn highlight(base: vec3<f32>, st: u32) -> vec3<f32> {
     if ((st & ACCENT) != 0u) { c = mix(c, g.accent.rgb, 0.55); }
     if ((st & SELECTED) != 0u) { c = mix(c, g.select.rgb, 0.7); }
     if ((st & HOVER) != 0u) { c = mix(c, g.hover.rgb, 0.55); }
-    if ((st & QUERY) != 0u) { c = mix(c, QUERY_COLOR, 0.7); }
+    if ((st & QUERY) != 0u) { c = mix(c, g.look.query, 0.7); }
     return c;
 }
 
@@ -122,33 +142,14 @@ fn highlight_stroke(base: vec3<f32>, st: u32) -> vec3<f32> {
     if ((st & ACCENT) != 0u) { c = mix(c, g.accent.rgb, 0.55); }
     if ((st & SELECTED) != 0u) { c = g.select.rgb; }
     if ((st & HOVER) != 0u) { c = g.hover.rgb; }
-    if ((st & (PICKED | OUTLINE)) == (PICKED | OUTLINE)) { c = PICKED_OUTLINE; }
+    if ((st & (PICKED | OUTLINE)) == (PICKED | OUTLINE)) { c = g.look.picked_outline; }
     // A mate dialog's picked edge, as its face's boundary (live asm-hover-matrix-1128 s3a: #ffc20e; hovered again
     // lighter, s3a2).
-    if ((st & (PICKED | SELECTED | HOVER)) == (PICKED | SELECTED)) { c = PICKED_OUTLINE; }
-    if ((st & QUERY) != 0u) { c = QUERY_COLOR; }
+    if ((st & (PICKED | SELECTED | HOVER)) == (PICKED | SELECTED)) { c = g.look.picked_outline; }
+    if ((st & QUERY) != 0u) { c = g.look.query; }
     return c;
 }
 
-// A selected face or part, with half of the usual light contrast. Fitted
-// to live selection/04's top face where no datum plane lies over it:
-// (229,163,34) (was (227,158,0)). Under a plane live blends in sRGB and we
-// in linear light, so the plane adds more blue there (ours (224,176,114)
-// vs live (229,170,56)).
-const FACE_SELECTED: vec3<f32> = vec3<f32>(0.887, 0.414, 0.018);
-// A whole selected part / instance (state BODY): live (242,182,72) lit,
-// outlined (state OUTLINE) in (255,192,76), 2 px (live ins-902); a part
-// picked in the parts list reads (243,183,72) on its top face where no
-// plane lies over it (selection/09).
-const BODY_SELECTED: vec3<f32> = vec3<f32>(1.0, 0.536, 0.074);
-// A face a mate dialog picked (state PICKED): live (229,183,37) on the top face where FACE_SELECTED reads (229,163,34).
-const FACE_PICKED: vec3<f32> = vec3<f32>(0.887, 0.534, 0.021);
-// Its boundary (state PICKED | OUTLINE on the edges): live #FFC20E (qa asm-mate-preview-0bc7: (255,194,14)).
-const PICKED_OUTLINE: vec3<f32> = vec3<f32>(1.0, 0.5395, 0.0044);
-const BODY_OUTLINE: vec3<f32> = vec3<f32>(1.0, 0.527, 0.073);
-// A hovered face's boundary on a whole selected part (state BODY | HOVER | OUTLINE on its edges): live #ffc368, solid
-// (asm-hover-combined-1126 (1) d1a: the dark amber edges become #ffc368, the fill kept).
-const BODY_HOVER_EDGE: vec3<f32> = vec3<f32>(1.0, 0.5457, 0.1384);
 
 // ---------------------------------------------------------------- background
 
@@ -273,7 +274,16 @@ fn light_fragment(world: vec3<f32>, n: vec3<f32>, base: vec3<f32>, ambient: f32,
     let h = normalize(light + eye);
     let c = linear_to_srgb(base);
     let spec = pow(max(dot(n, h), 0.0), max(g.specular.w * 1000.0, 1.0)) * linear_to_srgb(g.specular.rgb);
-    let lit = c * ambient + max(dot(n, light), 0.0) * diffuse * c + spec;
+    var lit = c * ambient + max(dot(n, light), 0.0) * diffuse * c + spec;
+    if (g.look.soft_light != 0.0) {
+        // `ambient` and `diffuse` are 0.5 but for the shift of Show dimensions.
+        let around = mix(g.look.ground, g.look.sky, n.z * 0.5 + 0.5) + ambient - 0.5;
+        let key = max((dot(n, light) + g.look.wrap) / (1.0 + g.look.wrap), 0.0) * (g.look.key + diffuse - 0.5);
+        let fill = max(dot(n, normalize(g.camera_up.xyz * 0.3 - right - g.camera_fwd.xyz * 0.5)), 0.0) * g.look.fill;
+        let edge_on = 1.0 - clamp(dot(n, eye), 0.0, 1.0);
+        let rim = edge_on * edge_on * edge_on * g.look.rim;
+        lit = mix(lit, c * (around + key + fill + rim) + spec, g.look.soft_light);
+    }
     return srgb_to_linear(clamp(lit, vec3(0.0), vec3(1.0)));
 }
 
@@ -367,6 +377,14 @@ fn compare_tint(i: MeshOut, front: bool, own: vec3<f32>) -> vec3<f32> {
     return srgb_to_linear(tint);
 }
 
+// The ground shadow's map (ground_shadow.rs): how close to the ground a part is, the closest kept.
+@fragment
+fn fs_ground(i: MeshOut) -> @location(0) vec4<f32> {
+    load_inst(i.slot);
+    if ((state_of(i.pick) & HIDDEN) != 0u || clipped(i.world)) { discard; }
+    return vec4(exp((g.look.ground_z - i.world.z) / g.look.ground_reach), 0.0, 0.0, 1.0);
+}
+
 // A version's facing normal and depth (w < 0: nothing there).
 @fragment
 fn fs_compare_dn(i: MeshOut, @builtin(front_facing) front: bool) -> @location(0) vec4<f32> {
@@ -416,11 +434,11 @@ fn mesh_shade(i: MeshOut, front: bool, st: u32) -> vec4<f32> {
     if (flat_map) {
     } else if (!unlit && (inst.params.y & 4u) != 0u) {
         c = zebra(i.world, i.normal, front);
-        if ((st & SELECTED) != 0u) { c = mix(c, FACE_SELECTED, 0.5); }
+        if ((st & SELECTED) != 0u) { c = mix(c, g.look.face_selected, 0.5); }
     } else if (!unlit) {
         // (A hovered selection row's: its yellow-green over the selection, `highlight`.)
         if ((st & SELECTED) != 0u && (st & (ERROR | QUERY | TINT)) == 0u) {
-            let sel = select(select(FACE_SELECTED, FACE_PICKED, (st & PICKED) != 0u), BODY_SELECTED, (st & BODY) != 0u);
+            let sel = select(select(g.look.face_selected, g.look.face_picked, (st & PICKED) != 0u), g.look.body_selected, (st & BODY) != 0u);
             // A whole part keeps more of its shading (live "psui (10-27, interaction 5.x)": top (243,183,72), front (192,144,57), right (224,169,66)).
             let body = (st & BODY) != 0u;
             c = mix(sel * select(0.97, 1.0, body), shade(i.world, i.normal, front, sel), select(0.45, 0.6, body));
@@ -449,15 +467,12 @@ fn mesh_shade(i: MeshOut, front: bool, st: u32) -> vec4<f32> {
         let persp = g.camera_pos.w > 0.5;
         let ndv = dot(normalize(i.normal), select(-g.camera_fwd.xyz, normalize(g.camera_pos.xyz - i.world), persp));
         let back = ndv < 0.0;
-        a = 1.0 - pow(1.0 - select(REGION_TINT_FRONT, REGION_TINT_BACK, back), 1.0 / max(abs(ndv), 0.25));
-        if (back) { c = srgb_to_linear(linear_to_srgb(c) * REGION_TINT_BACK_SHADE); }
+        a = 1.0 - pow(1.0 - select(g.look.region_front, g.look.region_back, back), 1.0 / max(abs(ndv), 0.25));
+        if (back) { c = srgb_to_linear(linear_to_srgb(c) * g.look.region_back_shade); }
     }
     return vec4(c, a);
 }
 
-const REGION_TINT_FRONT: f32 = 0.2;
-const REGION_TINT_BACK: f32 = 0.3;
-const REGION_TINT_BACK_SHADE: f32 = 0.7;
 
 @fragment
 fn fs_mesh(i: MeshOut, @builtin(front_facing) front: bool) -> @location(0) vec4<f32> {
@@ -500,9 +515,9 @@ fn vs_backsil(v: MeshIn, @builtin(instance_index) slot: u32) -> BackSilOut {
     let half_vp = g.viewport.xy * 0.5;
     let vel = (dn.xy - p.xy / p.w * dn.w) / p.w * half_vp;
     let len = length(vel);
-    // The part's silhouette width (EDGE_WIDTH × live's factor × the line width preference): half of it out, less
+    // The part's silhouette width (g.look.edge_width × live's factor × the line width preference): half of it out, less
     // where the face turns straight away.
-    let width = EDGE_WIDTH * BACKFACE_SILHOUETTE_WIDTH_FACTOR * inst.extra.x;
+    let width = g.look.edge_width * BACKFACE_SILHOUETTE_WIDTH_FACTOR * inst.extra.x;
     let push = 0.5 * g.viewport.z * width * (1.0 - abs(ndv));
     var o: BackSilOut;
     o.pos = p;
@@ -558,7 +573,7 @@ fn fs_outline(i: MeshOut) -> @location(0) vec4<f32> {
     if (dot(normalize(i.normal), v) > 0.0) { discard; }
     // Hovered, not selected: drawn inside the part's image instead (`fs_hover_mask`, hover_outline.wgsl).
     if (hover_outlined(st)) { discard; }
-    if ((st & BODY) != 0u) { return enc(vec4(BODY_OUTLINE, 1.0)); }
+    if ((st & BODY) != 0u) { return enc(vec4(g.look.body_outline, 1.0)); }
     return enc(vec4(g.select.rgb, 1.0));
 }
 
@@ -1199,23 +1214,23 @@ fn line_vertex(index: u32, l: LineIn, state_mask: u32, state_add: u32) -> LineOu
     if (own_edge && (l.style & 8u) != 0u) { alpha = 1.0; }
     if ((st & DIM) != 0u) { alpha = alpha * 0.3; }
     // params.x bit 6 (Instance::part_edges): unlit, an edge darkens what is under it in proportion, as live's.
-    if ((inst.params.x & 64u) != 0u && (st & (HOVER | SELECTED | QUERY | ERROR | BODY)) == 0u) { alpha = alpha * EDGE_INK; }
+    if ((inst.params.x & 64u) != 0u && (st & (HOVER | SELECTED | QUERY | ERROR | BODY)) == 0u) { alpha = alpha * g.look.edge_ink; }
     // A selected part's edges are a darker amber, so the part reads as one
     // amber body: half the part amber in sRGB, 806026 where a 2× edge covers
     // its pixel (live2 hl-pixels-1118), 9D772F on a 1× edge's antialiased
     // pixel (and live assembly/04-insert-ghost's (156,117,47)).
-    if ((st & (BODY | HOVER | SELECTED)) == BODY) { base = BODY_SELECTED * 0.216; }
+    if ((st & (BODY | HOVER | SELECTED)) == BODY) { base = g.look.body_selected * 0.216; }
     // Hovering a selected part edge or face keeps the selection's look (live); a mate dialog's pick has its own
     // (highlight_stroke).
     let keep_selected = (own_edge || face_band) && (st & (SELECTED | PICKED)) == SELECTED;
     o.color = vec4(select(highlight_stroke(base, st), g.select.rgb, keep_selected), alpha);
-    if ((st & (BODY | HOVER | OUTLINE | SELECTED)) == (BODY | HOVER | OUTLINE)) { o.color = vec4(BODY_HOVER_EDGE, alpha); }
+    if ((st & (BODY | HOVER | OUTLINE | SELECTED)) == (BODY | HOVER | OUTLINE)) { o.color = vec4(g.look.body_hover_edge, alpha); }
     o.pick = pick;
     // Patterns run on from the polyline's earlier segments (`dash_from`, at this segment's scale on screen).
     let seg = length(l.b - l.a);
     o.along = (t + select(0.0, l.dash_from / seg, seg > 0.0)) * len;
     o.world = mix(wa, wb, t);
-    // Bit 20 (internal): a part edge (Instance::part_edges), its plain line at EDGE_INK under a lit band too.
+    // Bit 20 (internal): a part edge (Instance::part_edges), its plain line at g.look.edge_ink under a lit band too.
     o.style = l.style | select(0u, 1048576u, (inst.params.x & 64u) != 0u);
     o.across = side * side_half;
     // A part edge's own highlight band (fs_line); 2: on a lit face's boundary (LINED), its core at 78 % over the face's
@@ -1284,7 +1299,7 @@ fn fs_line(i: LineOut) -> @location(0) vec4<f32> {
         // Over a hovered face's boundary line (style 4096, LineSegment::OVER_LIT_FACE): the core at 78 % over that line's
         // #ffc685, uniform #ffaf25 (live b3/dlg-face-otherhover13).
         if ((i.style & 4096u) != 0u) { return vec4(col * 0.78 + linear_to_srgb(g.hover.rgb) * 0.22, i.color.a); }
-        let edge = clamp(i.under_half + 0.5 - a, 0.0, 1.0) * select(0.22, 0.0, (i.style & 1024u) != 0u) * select(1.0, EDGE_INK, (i.style & 1048576u) != 0u);
+        let edge = clamp(i.under_half + 0.5 - a, 0.0, 1.0) * select(0.22, 0.0, (i.style & 1024u) != 0u) * select(1.0, g.look.edge_ink, (i.style & 1048576u) != 0u);
         let alpha = 0.78 + edge;
         return vec4((col * 0.78 + linear_to_srgb(i.under) * edge) / alpha, alpha * i.color.a);
     }
@@ -1299,7 +1314,7 @@ fn fs_line_plain(i: LineOut) -> @location(0) vec4<f32> {
         let dpr = max(g.viewport.z, 1.0);
         let a = abs(i.across);
         let col = linear_to_srgb(i.color.rgb);
-        let edge = clamp(i.under_half + 0.5 - a, 0.0, 1.0) * select(0.22, 0.0, (i.style & 1024u) != 0u) * select(1.0, EDGE_INK, (i.style & 1048576u) != 0u);
+        let edge = clamp(i.under_half + 0.5 - a, 0.0, 1.0) * select(0.22, 0.0, (i.style & 1024u) != 0u) * select(1.0, g.look.edge_ink, (i.style & 1048576u) != 0u);
         if (a >= 2.5 * dpr) { discard; }
         if (a > 2.5 * dpr - max(1.0, 0.6 * dpr) - 0.25) { return vec4(col, i.color.a); }
         if (i.core > 1.5) { return vec4(col * 0.78 + linear_to_srgb(i.under) * 0.22, i.color.a); }
@@ -1608,6 +1623,6 @@ fn fs_mesh_reflect(i: MeshOut, @builtin(front_facing) front: bool) -> @location(
     // Selection and hover still tint the mirror.
     let st = state_of(i.pick);
     var c = light_fragment(i.world, n, env, 1.0, 0.5);
-    if ((st & SELECTED) != 0u) { c = mix(c, FACE_SELECTED, 0.5); }
+    if ((st & SELECTED) != 0u) { c = mix(c, g.look.face_selected, 0.5); }
     return enc(vec4(c, base.a));
 }
