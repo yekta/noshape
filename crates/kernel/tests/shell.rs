@@ -2544,19 +2544,19 @@ fn a_cup_with_a_hose_too_thin_for_its_wall_has_its_pocket() {
     assert!((v - 6029.97).abs() < 0.5, "{v}");
 }
 
-/// A bar of a diamond section on a web twice the wall thick, in a frame of an hourglass section, shelled from one of its
-/// sloping faces: the web's two walls fill it, so the hollow ends where the web begins (it once went on to the plate,
-/// 0.02 mm from the web's side).
-#[test]
-fn a_bar_on_a_thin_web_is_hollow_down_to_the_web() {
-    set_working_scale(1000.0).unwrap();
+/// A bar of a diamond section on a web 2 mm thick between two plates 1 mm thick, in a frame of an hourglass section, with two
+/// sleeves 1 mm thick through it, their faces' seams at `seam` degrees. Metres.
+fn bar_in_a_frame(seam: f64) -> Shape {
     let mm = 1e-3;
     let prism = |p: &[(f64, f64)]| {
         let p: Vec<DVec3> = p.iter().map(|p| DVec3::new(0.0, p.0, p.1) * mm).collect();
         extrude(&make_face_from_wire(&make_polyline(&p, true).unwrap(), true).unwrap(), DVec3::new(60.0 * mm, 0.0, 0.0)).unwrap().shape
     };
     let block = |a: [f64; 3], b: [f64; 3]| bx(a.map(|x| x * mm), b.map(|x| x * mm));
-    let round = |y: f64, r: f64| cyl_z(20.0 * mm, y * mm, -21.0 * mm, r * mm, 42.0 * mm);
+    let round = |y: f64, r: f64| {
+        let turn = Transform::Rotate { origin: DVec3::new(20.0, y, 0.0) * mm, axis: DVec3::Z, angle: seam.to_radians() };
+        cyl_z(20.0 * mm, y * mm, -21.0 * mm, r * mm, 42.0 * mm).transformed(&turn).unwrap()
+    };
     let (c, slope) = (30f64.to_radians().cos(), 30f64.to_radians().tan());
     let (y, z) = (10.0 / c, (10.0 - c) * 2.0);
     let (waist, waist_z) = (10.43, 1.93);
@@ -2570,7 +2570,16 @@ fn a_bar_on_a_thin_web_is_hollow_down_to_the_web() {
         s = cut(&s, &round(20.0 * side, 6.0)).unwrap().shape;
     }
     s = fuse(&s, &prism(&[(1.0, -z), (y, 0.0), (1.0, z), (-1.0, z), (-y, 0.0), (-1.0, -z)])).unwrap().shape;
-    s = unify_same_domain(&s).unwrap().shape;
+    unify_same_domain(&s).unwrap().shape
+}
+
+/// A bar of a diamond section on a web twice the wall thick, in a frame of an hourglass section, shelled from one of its
+/// sloping faces: the web's two walls fill it, so the hollow ends where the web begins (it once went on to the plate,
+/// 0.02 mm from the web's side).
+#[test]
+fn a_bar_on_a_thin_web_is_hollow_down_to_the_web() {
+    set_working_scale(1000.0).unwrap();
+    let (s, mm) = (bar_in_a_frame(0.0), 1e-3);
     let open = faces_where(&s, |p| p.y > 2.0 * mm && p.y < 10.0 * mm && p.z < -2.0 * mm && p.z > -17.0 * mm && p.x < 31.0 * mm && p.x > 28.0 * mm);
     assert_eq!(open.len(), 1);
     let r = shell_solid(&s, &open, mm, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
@@ -2579,19 +2588,52 @@ fn a_bar_on_a_thin_web_is_hollow_down_to_the_web() {
     assert!((hollow - 22886.6946).abs() < 3.0, "{hollow} by {} of {} faces {}", last_shell_path(), vol(&s) * 1e9, s.faces().len());
 }
 
-/// A block with a sleeve on it, its hole ending on the block, shelled from the hole's floor and the bottom: the floor
-/// opens (the offset sheets once left it closed; live's volumes: live/bool/sleeve-shell-1223).
+/// The same part shelled from its frame's lower slope and the edge above it: its sleeves are as thick as the wall, so both
+/// stay whole (one once vanished, its outer and inner faces' slabs the same solid, lost in their fuse).
 #[test]
-fn a_holes_floor_opens_as_live() {
+fn sleeves_one_wall_thick_stay_whole() {
+    set_working_scale(1000.0).unwrap();
+    let mm = 1e-3;
+    let seams: Vec<f64> = std::env::var("SEAMS").map(|v| v.split(',').map(|x| x.parse().unwrap()).collect()).unwrap_or(vec![0.0, 180.0]);
+    for seam in seams {
+        let s = bar_in_a_frame(seam);
+        let slope = 30f64.to_radians().tan();
+        let mut open = faces_where(&s, |p| p.y > 10.5 * mm && p.z < -2.0 * mm && (p.z + (1.93 + (p.y / mm - 10.43) * slope) * mm).abs() < 1e-6);
+        open.retain(|f| f.bounding_box(true).unwrap().max.x > 59.9 * mm);
+        open.extend(faces_where(&s, |p| (p.y - 39.0 * mm).abs() < 1e-6 && p.z < -18.0 * mm));
+        assert_eq!(open.len(), 2);
+        let r = shell_solid(&s, &open, mm, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
+        for y in [-20.0, 20.0] {
+            let rod = |r: f64| cyl_z(20.0 * mm, y * mm, -18.0 * mm, r * mm, 6.0 * mm);
+            let ring = cut(&rod(7.0), &rod(6.0)).unwrap().shape;
+            let (all, left) = (vol(&ring) * 1e9, vol(&common(&r, &ring).unwrap().shape) * 1e9);
+            println!("seam {seam} sleeve {y}: {left:.4} of {all:.4} mm3, {:.4} by {}", vol(&r) * 1e9, last_shell_path());
+            assert!(std::env::var_os("SEAMS").is_some() || (left - all).abs() < 1e-6 * all, "seam {seam} sleeve {y}: {left} of {all} mm3");
+        }
+    }
+}
+
+/// A block with a sleeve on it, its hole ending on the block or going through: the sleeve stays solid where it is one
+/// wall thick as where it is thicker (live's volumes: live/bool/sleeve-shell-1223).
+#[test]
+fn a_sleeve_on_a_block_stays_solid_as_live() {
     set_working_scale(1000.0).unwrap();
     let mm = 1e-3;
     let on_block = fuse(&bx([-20.0 * mm, -20.0 * mm, 0.0], [20.0 * mm, 20.0 * mm, 20.0 * mm]), &cyl_z(0.0, 0.0, 19.0 * mm, 7.0 * mm, 16.0 * mm)).unwrap().shape;
     let hole = |from: f64| cut(&on_block, &cyl_z(0.0, 0.0, from * mm, 6.0 * mm, (36.0 - from) * mm)).unwrap().shape;
-    let blind = hole(20.0);
+    let (blind, through) = (hole(20.0), hole(-1.0));
     let mut wrong = Vec::new();
     for (name, part, t, open, live) in [
-        ("blind", &blind, 0.9, "floor bottom", 4635.918),
-        ("blind", &blind, 0.9, "rim bottom", 4741.127),
+        ("blind", &blind, 1.0, "rim bottom", 5176.611), ("blind", &blind, 0.9, "rim bottom", 4741.127),
+        ("blind", &blind, 1.0, "bottom side", 4454.611), ("blind", &blind, 0.9, "bottom side", 4084.469),
+        ("blind", &blind, 1.0, "rim floor", 6507.513), ("blind", &blind, 0.9, "rim floor", 5949.234),
+        ("blind", &blind, 1.0, "floor bottom", 5063.513), ("blind", &blind, 0.9, "floor bottom", 4635.918),
+        ("blind", &blind, 1.0, "rim", 6620.611), ("blind", &blind, 0.9, "rim", 6054.443),
+        ("blind", &blind, 1.0, "bottom", 5176.611), ("blind", &blind, 0.9, "bottom", 4741.127),
+        ("through", &through, 1.0, "rim bottom", 5839.487), ("through", &through, 0.9, "rim bottom", 5335.990),
+        ("through", &through, 1.0, "rim top", 5839.487), ("through", &through, 0.9, "rim top", 5335.990),
+        ("through", &through, 1.0, "bottom side", 5117.487), ("through", &through, 0.9, "bottom side", 4679.332),
+        ("through", &through, 1.0, "rim", 7129.549), ("through", &through, 0.9, "rim", 6514.692),
     ] {
         let mut faces = Vec::new();
         for face in open.split(' ') {
@@ -2601,7 +2643,9 @@ fn a_holes_floor_opens_as_live() {
                 match face {
                     "rim" => up && (c.z - 35.0).abs() < 1e-6,
                     "bottom" => up && c.z.abs() < 1e-6,
-                    _ => up && !wide && (c.z - 20.0).abs() < 1e-6,
+                    "side" => (c.x - 20.0).abs() < 1e-6,
+                    "floor" => up && !wide && (c.z - 20.0).abs() < 1e-6,
+                    _ => up && wide && (c.z - 20.0).abs() < 1e-6,
                 }
             }).collect();
             assert_eq!(found.len(), 1, "{name} {face}");
