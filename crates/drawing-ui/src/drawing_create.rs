@@ -670,6 +670,7 @@ impl Render for CreateDrawingDialog {
                         h_flex()
                             .h(px(56.))
                             .px(px(15.))
+                            .joined()
                             .gap_2()
                             .justify_end()
                             .border_t_1()

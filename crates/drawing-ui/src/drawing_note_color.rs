@@ -230,7 +230,7 @@ impl DrawingEditor {
             .child(h_flex().mt(px(4.)).gap(px(8.)).child(field("#", &d.hex, 56.)).child(field("R", &d.rgb[0], 28.)).child(field("G", &d.rgb[1], 28.)).child(field("B", &d.rgb[2], 28.)));
         // Custom colors: ⊞ saves the current colour with the drawing.
         let customs = self.drawing.props.custom_colors.clone();
-        let mut custom_row = h_flex().gap(px(2.)).mt(px(4.));
+        let mut custom_row = h_flex().joined().gap(px(2.)).mt(px(4.));
         for (i, c) in customs.into_iter().enumerate() {
             custom_row = custom_row.child(swatch(SharedString::from(format!("nc-custom-{i}")), c, cx));
         }

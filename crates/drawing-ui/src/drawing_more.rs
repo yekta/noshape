@@ -768,6 +768,7 @@ impl DrawingEditor {
             .top(px(DIALOG_TOP))
             .left(px(self.dialog_left()))
             .p_3()
+            .joined()
             .gap_2()
             .bg(pal.panel_raised)
             .border_1()

@@ -593,8 +593,9 @@ impl DrawingEditor {
             }
             crate::drawing_panels::panel_text(j, text.0)
         });
-        let add_row = h_flex().px(px(4.)).pt(px(4.)).gap(px(4.)).child(action("ct-add", "insert", "Add", true, studio_name.is_none(), cx)).when_some(studio_name.clone(), |r, n| r.child(div().flex_1().child(select("ct-studio", n, studio_items))));
+        let add_row = h_flex().joined().px(px(4.)).pt(px(4.)).gap(px(4.)).child(action("ct-add", "insert", "Add", true, studio_name.is_none(), cx)).when_some(studio_name.clone(), |r, n| r.child(div().flex_1().child(select("ct-studio", n, studio_items))));
         let insert_row = h_flex()
+            .joined()
             .px(px(4.))
             .pt(px(2.))
             .gap(px(4.))
@@ -676,7 +677,7 @@ impl DrawingEditor {
         let pal = p();
         let ink = gpui_kit::rgb(0x333333);
         let title = if pk == Picker::Studio { "Select a Part Studio" } else { "Select a custom table" };
-        let mut body = v_flex().p(px(6.)).gap(px(6.));
+        let mut body = v_flex().joined().p(px(6.)).gap(px(6.));
         match pk {
             // (The chooser draws it.)
             Picker::Studio => {}
