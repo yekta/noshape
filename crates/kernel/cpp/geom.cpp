@@ -1962,8 +1962,44 @@ double volume_change(const OcShape& a, const OcShape& b)
   return faces_volume_precise(added, o) - faces_volume_precise(gone, o);
 }
 
+// A face's volume term about `o` by few points whatever its spans: 2 to 8 pieces of 4 points an edge, 2 to 4 pieces of 4 across.
+static double face_volume_coarse(BRepGProp_Face& face, BRepGProp_Domain& domain, const gp_Pnt& o)
+{
+  static constexpr double at[4] = {-0.8611363115940526, -0.3399810435848563, 0.3399810435848563, 0.8611363115940526};
+  static constexpr double wt[4] = {0.3478548451374538, 0.6521451548625461, 0.6521451548625461, 0.3478548451374538};
+  double u0, u1, v0, v1, sum = 0;
+  face.Bounds(u0, u1, v0, v1);
+  const int across = std::clamp(face.SUIntSubs(), 2, 4);
+  for (domain.Init(); domain.More(); domain.Next())
+  {
+    if (!face.Load(domain.Value()))
+      continue;
+    const double l0 = face.FirstParameter(), l1 = face.LastParameter();
+    const int    along = std::clamp(face.LIntSubs(), 2, 8);
+    const double half  = (l1 - l0) / (2 * along);
+    for (int k = 0; k < 4 * along; ++k)
+    {
+      gp_Pnt2d p;
+      gp_Vec2d d;
+      face.D12d(l0 + half * (2 * (k / 4) + 1 + at[k % 4]), p, d);
+      const double v = std::clamp(p.Y(), v0, v1), to = std::clamp(p.X(), u0, u1), step = (to - u0) / (2 * across);
+      double       row = 0;
+      for (int j = 0; j < 4 * across; ++j)
+      {
+        gp_Pnt x;
+        gp_Vec n;
+        face.Normal(u0 + step * (2 * (j / 4) + 1 + at[j % 4]), v, x, n);
+        row += wt[j % 4] * n.Dot(gp_Vec(o, x));
+      }
+      sum += wt[k % 4] * half * d.Y() * step * row;
+    }
+  }
+  return sum / 3;
+}
+
 // `volume_change` to `eps` of each free-form face's own term, with what it can be off by: {change, error}, about the middle of the
-// faces that changed. By plain Gauss where `eps` is 0 (milliseconds; its error 3e-4 of a free-form face's term, not measured).
+// faces that changed. By plain Gauss where `eps` is 0 (milliseconds; its error 3e-4 of a free-form face's term, not measured),
+// by few points where it is below 0 (its error 2e-2).
 // Empty past `most` such faces, or where a face can't be integrated.
 rust::Vec<double> volume_change_within(const OcShape& a, const OcShape& b, double eps, size_t most)
 {
@@ -2006,6 +2042,12 @@ rust::Vec<double> volume_change_within(const OcShape& a, const OcShape& b, doubl
       BRepGProp_Domain domain(f);
       BRepGProp_Vinert v;
       v.SetLocation(o);
+      if (eps < 0)
+      {
+        m   = face_volume_coarse(face, domain, o);
+        off = 2e-2 * std::abs(m);
+        return;
+      }
       double part = plain ? 1e-6 : 3e-4;
       if (eps > 0)
         part = std::max(v.Perform(face, domain, eps), 1e-9);

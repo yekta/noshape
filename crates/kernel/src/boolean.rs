@@ -394,12 +394,15 @@ pub fn impossible_cut(objects: &[Shape], tools: &[Shape], res: &OpResult) -> Opt
     }
     let within = |eps: f64| crate::props::volume_change_within(&object, &res.shape, eps, MOST_CHANGED_FACES).ok()?;
     let tools_volume = |vol: &dyn Fn(&Shape) -> Result<f64>| tools.iter().map(|t| vol(t).ok().filter(|v| *v > 0.0)).sum::<Option<f64>>();
+    let of_tool = |t: &Shape, eps: f64| crate::props::volume_change_within(&Shape::compound(&[]), t, eps, MOST_CHANGED_FACES);
     let of_tools = std::cell::LazyCell::new(|| tool_faces(objects.len() as u32, res));
     // (By quick integrals first, a tenth of the exact ones' time: nearly every cut is far from each of the three.)
     let (change, error) = within(0.0)?;
     let took = -change / each;
-    let quick = |t: &Shape| Ok(crate::props::volume_change_within(&Shape::compound(&[]), t, 0.0, MOST_CHANGED_FACES)?.map_or(0.0, |v| v.0));
-    let too_much = || took > slack && tools_volume(&quick).is_none_or(|m| took > m * (1.0 + 1e-3) + slack);
+    let quick = |t: &Shape| Ok(of_tool(t, 0.0)?.map_or(0.0, |v| v.0));
+    // (The tools' by a few points a face where it took clearly less than that: a quarter of the time.)
+    let least = || tools.iter().map(|t| of_tool(t, -1.0).ok()?.map(|v| v.0 - v.1)).sum::<Option<f64>>();
+    let too_much = || took > slack && least().is_none_or(|m| took > m) && tools_volume(&quick).is_none_or(|m| took > m * (1.0 + 1e-3) + slack);
     let area = std::cell::LazyCell::new(|| if of_tools.is_empty() { Some(0.0) } else { crate::props::area_estimate(&Shape::compound(&of_tools)).ok() });
     let nothing = || change.abs() - error <= slack && area.is_some_and(|area| change.abs() - error < 1e-7 * area);
     if change <= slack && !too_much() && !nothing() {
