@@ -922,8 +922,7 @@ const SMALL_BOX_PX: f64 = 45.0;
 
 /// How far outside a right-to-left box a Point or a curve is still taken, by the box's area in pixels, whatever its shape and
 /// what it crosses (live2 boxpoint.json: 100 x 100 takes a Point 2.5 px out, 3.5 not; 101 x 101 one 13.5 px out, 14.1 not, and
-/// a line or circle 1.6 px out, 2.5 not). A small one takes the line it was started on, whichever side of it the press's pixel
-/// is (ss-sketch-drag-fully-defined s82).
+/// a line or circle 1.6 px out, 2.5 not).
 fn box_reach(size: DVec2, px: f64, point: bool) -> f64 {
     const MAX_SMALL_BOX_PX2: f64 = 10_000.0;
     let big = (size.x * size.y / (px * px)).round() > MAX_SMALL_BOX_PX2;
@@ -931,7 +930,7 @@ fn box_reach(size: DVec2, px: f64, point: bool) -> f64 {
         (true, true) => 14.0,
         (true, false) => 2.0,
         (false, true) => 3.0,
-        (false, false) => 1.0,
+        (false, false) => 0.0,
     }
 }
 
@@ -8448,7 +8447,10 @@ impl SketchEditor {
                         let inside = pts.iter().all(|q| q.x >= lo.x && q.y >= lo.y && q.x <= hi.x && q.y <= hi.y);
                         let reach = box_reach(hi - lo, px, e.kind() == EntityKind::Point);
                         let near = |lo: DVec2, hi: DVec2| crosses_box(&pts, lo, hi) || (reach > 0.0 && crosses_box(&pts, lo + half - reach, hi + half + reach));
-                        let hit = inside || (crossing && near(lo, hi));
+                        // The line it was started on comes with it, whichever side of it the press's pixel is
+                        // (ss-sketch-drag-fully-defined s82); one it only ends beside doesn't (sk28-offset-loop-typed s38).
+                        let started_on = e.kind() != EntityKind::Point && crosses_box(&pts, a + half - px, a + half + px);
+                        let hit = inside || (crossing && (started_on || near(lo, hi)));
                         if hit && self.box_remove {
                             self.selection.retain(|x| *x != e.id);
                         } else if hit && !self.selection.contains(&e.id) {
@@ -19518,6 +19520,9 @@ mod tests {
         ed.selection.clear();
         press(&mut ed, &mut d, held, &[mm(0.0, 25.0) - DVec2::X * 0.4 * PX, mm(-1.0, 25.0), mm(-2.0, 25.0)]);
         assert_eq!(ed.selection, vec![held], "a flat box takes the line it starts on");
+        ed.selection.clear();
+        press(&mut ed, &mut d, held, &[mm(0.0, 16.0), mm(-2.0, 17.0), mm(-5.0, 18.0) + DVec2::X * 0.4 * PX]);
+        assert_eq!(ed.selection, vec![held], "not the line it ends beside");
         ed.selection.clear();
         press(&mut ed, &mut d, held, &[mm(0.0, 15.0), mm(8.0, 15.0), mm(16.0, 15.0)]);
         assert!(ed.selection.is_empty(), "nothing inside: {:?}", ed.selection);
