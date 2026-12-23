@@ -12,6 +12,7 @@ mod derived_mirror;
 mod drawing_drawn_by;
 mod dx_perf;
 mod e2e;
+mod frame_gpu_perf;
 mod hidden_edges;
 mod install;
 mod live;
