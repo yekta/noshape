@@ -53,10 +53,13 @@ thread_local! {
     static DRAGS: std::cell::RefCell<std::collections::HashMap<EntityId, CubeDrag>> = Default::default();
 }
 
-/// Where a ui-parity `{"view_cube": name}` target shows (tests/ui-parity/README.md), in window coordinates: the
-/// centre of the points the cube's own hit test gives to that cell, for a cube drawn at `origin` and turned by
-/// `rotation`. A face turned away is clicked where the Trimetric view has it, as live's recorder does (if356-cube-right:
-/// Front from the Right view, a click on Right).
+/// Where live's recorder clicks the cube's Top, Front and Right, from the drawn cube's centre (1829, 166.5): every take's (1829, 140), (1808, 172), (1851, 172).
+const LIVE_CELLS: [(&str, [f32; 2]); 3] = [("Top", [0.0, -26.5]), ("Front", [-21.0, 5.5]), ("Right", [22.0, 5.5])];
+
+/// Where a ui-parity `{"view_cube": name}` target shows (tests/ui-parity/README.md), in window coordinates: the pixel
+/// live's recorder clicks for Top, Front and Right, whatever the cube shows there ([`LIVE_CELLS`]), else the centre of
+/// the points the cube's own hit test gives to that cell, for a cube drawn at `origin` and turned by `rotation` (a face
+/// turned away: where the Trimetric view has it).
 pub fn ui_cell_point(name: &str, origin: Option<Point<Pixels>>, rotation: DQuat) -> Result<Point<Pixels>, String> {
     let cell = match name {
         "Top" => [0, 0, 1],
@@ -68,6 +71,10 @@ pub fn ui_cell_point(name: &str, origin: Option<Point<Pixels>>, rotation: DQuat)
         _ => return Err(format!("no view cube cell {name}")),
     };
     let origin = origin.ok_or("the view cube isn't drawn")?;
+    if let Some((_, [x, y])) = LIVE_CELLS.iter().find(|(n, _)| *n == name) {
+        let [cx, cy] = noshape_render::overlay::view_cube::CENTER.map(|c| c as f32);
+        return Ok(origin + point(px(cx + x), px(cy + y)));
+    }
     // Pixels from the widget centre, y up.
     let cells = |rotation: DQuat| -> Vec<DVec2> {
         (-25..=25).flat_map(|i| (-25..=25).map(move |j| DVec2::new(i as f64 * 3.0, j as f64 * 3.0))).filter(|p| widget_hit(rotation, *p) == Some(CubeCell(cell))).collect()
@@ -147,10 +154,8 @@ pub fn view_cube<V: 'static>(menu: AnyElement, hooks: CubeHooks<V>, viewport: DV
     // A cell's action, on a click (a press that hardly moved).
     let act = move |this: &mut V, cell: CubeCell, modifiers: Modifiers, cx: &mut Context<V>| {
         let Some(arrow) = Arrow::of(cell) else {
-            // The face already in view turns to the opposite one (live batch 13 view-cube-same-face-twice).
-            let face = cell.0.iter().filter(|c| **c != 0).count() == 1;
-            let shown = face && (hooks.rotation)(this, cx).angle_between(cell.rotation()) < 1e-3;
-            (hooks.click)(this, if shown { CubeCell(cell.0.map(|c| -c)) } else { cell }, cx);
+            // The face already in view stays (live2 12-23); the frame round it is the opposite face's.
+            (hooks.click)(this, cell, cx);
             return;
         };
         // Onshape: click 15°, Shift+click 90°, Ctrl+click 5°.
