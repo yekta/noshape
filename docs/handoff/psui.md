@@ -51,10 +51,11 @@ docs/DECISIONS.md (read first; it wins over anything here).
 
 **3. After that: psui-uf3, branch psui-tix, HEAD 5dfce96297**, four commits on ba9ec08960, for qa's list (only part-studio-ui and takes):
 - 860ed62220 a window box doesn't take an edge leaving through its upper left corner; 1959d7d84d the Dimension tool takes a straight part edge's midpoint as a point; 8944c70c25 20 takes seeded with what live's account remembered; 5dfce96297 Space empties a dialog's active field, a press on a computed value leaves nothing focused.
-- Full part-studio-ui run (run20): 1404 passed, 1 failed, the new Space test's own setup (the focus stayed in the dialog); fixed. run21 (unit psui-run21, log run21.log, ends RUN21-EXIT) runs everything again; green -> it can land after 2.
+- **Full part-studio-ui run (run21): 1405 passed, 0 failed.** It can land right after 2.
 - The state of qa's rows is in TICKETS (PICKS-1223, DIALOG-FIELDS-1223). Still open there: ec499-delete-chip (Edit curve: a click on a shown control point), the selected centerline clicked in a drawing (ours deselects it, live keeps it; sample one more take first), the preselect chain's order (P3).
 
 **4. Replays on spark** (lead 16:40; fix13 is gone, split into three tickets queued 16:38, app from 5dfce96297 in ~/agents/psui-spark/src; don't rb.sh there from psui-spark until feel1.build is finished):
+- **feel1 DONE 17:05**: no UI miss before the first sketch miss; all three handed to skasm (relay 17:07: on-edges s50, a line after a click on the block's corner isn't made, P1; zoom s137; hook s46). Replay on-edges again once skasm has the chain fix: what comes after it can't be judged yet. The app for fixa and fixb is built.
 - **feel1** (SLOT_FIRST: builds the app, then sessions zoom, on-edges, hook). SLOT_FIRST is allowed for small sets of sketch sessions, up to 15 minutes each, until 12-24 05:00; nothing else.
 - **fixa** (36 takes, my own fixes first) and **fixb** (35, the rest of qa's list, the cube, the takes that could contradict the Dimension midpoint): ordinary queue, 45 minutes each, on the app feel1 builds.
 - `bash /root/psui-scratch/waitdone.sh feel1` (fixa, fixb) prints what doesn't match; lists and scripts in /root/psui-scratch (feel1t.sh, fixt.sh). NO-APP in a .done = feel1's build failed: read feel1.build, queue again.
