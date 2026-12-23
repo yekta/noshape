@@ -72,6 +72,7 @@ tokens! {
         button: ButtonLook,
         tool: ToolLook,
         row: RowLook,
+        rollback: RollbackLook,
         keys: KeysLook,
         tooltip: TooltipLook,
         view3d: View3d,
@@ -283,6 +284,11 @@ tokens! {
         /// Under a row that belongs with the selected one.
         related_line: Color,
     }
+}
+
+tokens! {
+    /// The bar in the feature list that rolls the part back: under the pointer, and with the keyboard.
+    RollbackLook { height: f32, radius: f32, hover: Color, focus: Color }
 }
 
 tokens! {

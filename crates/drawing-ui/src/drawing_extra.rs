@@ -109,7 +109,7 @@ fn sheets_row(id: impl Into<SharedString>, fill: SheetsFill) -> Stateful<Div> {
     h_flex()
         .id(id)
         .relative()
-        .h(px(crate::ui::ROW_H))
+        .h(px(crate::ui::row_h()))
         .flex_none()
         .pl(px(5.))
         .pr(px(3.))

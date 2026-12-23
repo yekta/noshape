@@ -27,7 +27,9 @@ pub fn tab_bar_h() -> f32 {
     noshape_ui::t().shell.tabs
 }
 /// Tree and list rows (§3.4).
-pub const ROW_H: f32 = 26.;
+pub fn row_h() -> f32 {
+    noshape_ui::t().size.row
+}
 /// List row text: 10pt (§2.2).
 pub const ROW_TEXT: f32 = 13.33;
 /// Toolbar icons and their button cell (§3.2).
@@ -1114,7 +1116,7 @@ pub fn os_checkbox_focused(id: impl Into<ElementId>, label: impl IntoElement, on
 /// A list row's height: rows are 26 px apart, a selected or hovered one filled 24 px high (live2 hm1221-userflow4 s16;
 /// 577 of its earlier shots, and 1727 fills of the assembly's: root, instance, nested, mate and folder rows).
 pub fn list_band<E: Styled>(row: E) -> E {
-    row.h(px(ROW_H - 2.)).my(px(1.))
+    row.h(px(row_h() - 2.)).my(px(1.))
 }
 
 /// The line under a related row, also a selected one.
@@ -1122,7 +1124,13 @@ pub fn related_line<E: Styled + ParentElement>(row: E) -> E {
     row.relative().child(noshape_ui::related_line().debug_selector(|| "related-line".into()))
 }
 
-/// A 26 px tree row with the standard hover / selected fills (§3.4).
+/// The colour of a list row's name.
+pub fn row_ink(selected: bool) -> gpui_kit::Rgba {
+    let text = &noshape_ui::t().text;
+    crate::theme::rgba(if selected { text.selected } else { text.primary })
+}
+
+/// A tree row with the standard hover / selected fills (§3.4).
 pub fn tree_row(id: impl Into<ElementId>, selected: bool) -> Stateful<Div> {
     let pal = p();
     list_band(h_flex().id(id))
@@ -1131,7 +1139,7 @@ pub fn tree_row(id: impl Into<ElementId>, selected: bool) -> Stateful<Div> {
         .pr(px(3.))
         .gap(px(3.))
         .text_size(px(ROW_TEXT))
-        .text_color(pal.text)
+        .text_color(row_ink(selected))
         .rounded(px(noshape_ui::t().row.radius))
         .when(selected, |d| d.bg(pal.accent_soft))
         .when(!selected, |d| d.hover(|d| d.bg(pal.row_hover)))

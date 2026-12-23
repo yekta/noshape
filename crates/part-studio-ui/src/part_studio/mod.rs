@@ -5318,7 +5318,7 @@ impl PartStudioView {
         // Default geometry. Filtered, the rows the query keeps stay and each
         // run of the others is one "..." row (live 10-27: ":hidden" lists
         // Top, Front and Right).
-        let dg_ellipsis = || div().h(px(26.)).flex_none().pl(px(23.)).flex().items_center().text_size(px(crate::ui::ROW_TEXT)).font_weight(FontWeight::BOLD).text_color(pal.text).child("...").into_any_element();
+        let dg_ellipsis = || div().h(px(crate::ui::row_h())).flex_none().pl(px(23.)).flex().items_center().text_size(px(crate::ui::ROW_TEXT)).font_weight(FontWeight::BOLD).text_color(pal.text).child("...").into_any_element();
         let mut dg_gap = false;
         for (label, r) in DEFAULT_GEOMETRY {
             let hidden = hidden_defaults.contains(&r);
@@ -5495,7 +5495,7 @@ impl PartStudioView {
             }
         }
 
-        let ellipsis = || div().h(px(26.)).flex_none().pl(px(5.)).flex().items_center().text_size(px(crate::ui::ROW_TEXT)).font_weight(FontWeight::BOLD).text_color(pal.text).child("...").into_any_element();
+        let ellipsis = || div().h(px(crate::ui::row_h())).flex_none().pl(px(5.)).flex().items_center().text_size(px(crate::ui::ROW_TEXT)).font_weight(FontWeight::BOLD).text_color(pal.text).child("...").into_any_element();
         // Live (qa4 r5 s8 (6), ui 10-25 c): rows in a folder are indented
         // 19 px per level, with a 1 px #d7d7d7 guide under each enclosing
         // folder's chevron (9 px in from its row).
@@ -5526,10 +5526,10 @@ impl PartStudioView {
         // Rows out of the list's view (with 2 rows to spare) are left out,
         // each run of them replaced by one empty block of their height: a
         // filter key that brings back every feature builds and lays out only
-        // what shows (qa4). Feature, folder and "..." rows are all ROW_H
+        // what shows (qa4). Feature, folder and "..." rows are all row_h()
         // tall; the others are always drawn and only estimated here. A scroll
         // notifies this slice, which then draws the rows that came into view.
-        let row_h = crate::ui::ROW_H;
+        let row_h = crate::ui::row_h();
         let shown = {
             let (b, offset) = (self.ui.list_scroll.bounds(), self.ui.list_scroll.offset());
             let spare = 2. * row_h;
@@ -5641,7 +5641,7 @@ impl PartStudioView {
                 for b in &bodies {
                     if noshape_model::interaction::filter_row(&self.ui.filter_query, &b.name, b.hidden) == Some(false) {
                         if !std::mem::replace(&mut gap, true) {
-                            rows.push(div().h(px(26.)).flex_none().pl(px(23.)).flex().items_center().text_size(px(crate::ui::ROW_TEXT)).font_weight(FontWeight::BOLD).text_color(pal.text).child("…").into_any_element());
+                            rows.push(div().h(px(crate::ui::row_h())).flex_none().pl(px(23.)).flex().items_center().text_size(px(crate::ui::ROW_TEXT)).font_weight(FontWeight::BOLD).text_color(pal.text).child("…").into_any_element());
                         }
                         continue;
                     }
@@ -5939,7 +5939,7 @@ impl PartStudioView {
         };
         // Its own size: a cached view's content doesn't hold it open, so in a list taller than its panel the rows shrank
         // to nothing, drawn over each other.
-        row.cached(StyleRefinement::default().w_full().h(px(crate::ui::ROW_H)).flex_none()).into_any_element()
+        row.cached(StyleRefinement::default().w_full().h(px(crate::ui::row_h())).flex_none()).into_any_element()
     }
 
     /// What a feature row shows, as a number; `None` when it follows state outside it (the edited or renamed row,
@@ -6073,7 +6073,7 @@ impl PartStudioView {
                 e
             }
         };
-        row.cached(StyleRefinement::default().w_full().h(px(26.)).flex_none()).into_any_element()
+        row.cached(StyleRefinement::default().w_full().h(px(crate::ui::row_h())).flex_none()).into_any_element()
     }
 
     /// What a part row shows, as a number; `None` while it is renamed, dragged over or marked for the ui-parity driver.
@@ -6593,7 +6593,7 @@ impl PartStudioView {
     /// A sketch listed under its Derived row (live part-studio/1582): the
     /// sketch icon and name, 12 px in; a click selects the sketch.
     fn render_derived_sketch_row(&self, id: FeatureId, copy: usize, cx: &mut Context<Self>) -> AnyElement {
-        let Some(sk) = self.display.sketches.iter().find(|s| s.feature == id) else { return div().h(px(crate::ui::ROW_H)).into_any_element() };
+        let Some(sk) = self.display.sketches.iter().find(|s| s.feature == id) else { return div().h(px(crate::ui::row_h())).into_any_element() };
         let r = Reference::Sketch(id);
         let selected = self.selection.contains(&r);
         crate::ui::tree_row(SharedString::from(format!("dsk-{id}-{copy}")), selected)
@@ -6615,7 +6615,7 @@ impl PartStudioView {
     /// eye on hover hides or shows it alone; its menu is a plane's (New sketch…, Size to Part Studio | Hide /
     /// Show | Hide other planes, Hide all planes | Section view… | Zoom to selection, View normal to).
     fn render_construction_plane_row(&self, r: Reference, cx: &mut Context<Self>) -> AnyElement {
-        let Some(pl) = self.display.planes.iter().find(|p| p.reference == r) else { return div().h(px(crate::ui::ROW_H)).into_any_element() };
+        let Some(pl) = self.display.planes.iter().find(|p| p.reference == r) else { return div().h(px(crate::ui::row_h())).into_any_element() };
         let pal = p();
         // Live 11-02: the eye, tooltip and menu follow the plane's own state ("Plane 1 (Hidden)"), the grey its
         // being drawn (not while its feature is hidden).
@@ -6632,7 +6632,7 @@ impl PartStudioView {
         // tree_row's, but grey under the pointer too (live 11-02: no blue hover band on these rows).
         let row = h_flex()
             .id(SharedString::from(format!("cpl-{key}")))
-            .h(px(crate::ui::ROW_H))
+            .h(px(crate::ui::row_h()))
             .flex_none()
             .gap(px(3.))
             .text_size(px(crate::ui::ROW_TEXT))
@@ -7354,7 +7354,7 @@ impl PartStudioView {
         let bar = div()
             .id(SharedString::from(format!("rollback-{index}")))
             .debug_selector(|| "rollback".into())
-            .h(px(crate::ui::ROW_H))
+            .h(px(crate::ui::row_h()))
             // Live (menus/rmb-ps-rollback-bar): x 45-234, `#c8d9e2` on hover,
             // tooltip "Rollback bar".
             .pl(px(5.))
@@ -7377,7 +7377,7 @@ impl PartStudioView {
                     cx.notify();
                 }
             }))
-            .child(div().w_full().h(px(7.)).bg(rollback_bar_colour(focused, self.ui.rollback_hovered == Some(index), pal.rollback)))
+            .child(noshape_ui::rollback_line(rollback_bar_colour(focused, self.ui.rollback_hovered == Some(index), pal.rollback)))
             // Live (ps-feel2-1118): the drag starts past 6 px (no drop line at 6, one at 9).
             .drag_threshold(ROLLBACK_DRAG_PX)
             .on_drag(RollbackDrag, {
@@ -7583,7 +7583,7 @@ impl PartStudioView {
             pal.text_faint
         } else {
             // Live L27: a warning's row is red like an error's, unless it only lost selections.
-            if row_reads_red(status, state.and_then(|s| s.message.as_deref())) { pal.text_invalid } else { pal.text }
+            if row_reads_red(status, state.and_then(|s| s.message.as_deref())) { pal.text_invalid } else { crate::ui::row_ink(selected || editing) }
         };
         let underdefined = !rolled_back && state.is_some_and(|s| s.underdefined);
         let id = f.id;
@@ -10531,8 +10531,8 @@ fn several_parts_menu(menu: crate::os_menu::OsMenu, view: &Entity<PartStudioView
 /// it the keyboard, else grey.
 pub(super) fn rollback_bar_colour(focused: bool, hovered: bool, grey: gpui_kit::Rgba) -> gpui_kit::Rgba {
     match (hovered, focused) {
-        (true, _) => gpui_kit::rgb(0xc8d9e2),
-        (false, true) => gpui_kit::rgb(0xa0c7dd),
+        (true, _) => crate::theme::rgba(noshape_ui::t().rollback.hover),
+        (false, true) => crate::theme::rgba(noshape_ui::t().rollback.focus),
         (false, false) => grey,
     }
 }

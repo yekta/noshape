@@ -62,3 +62,9 @@ pub fn count(number: usize) -> Div {
 pub fn divider() -> Div {
     div().flex_none().w_full().h(px(t().size.border)).bg(paint(t().border.subtle))
 }
+
+/// The bar in the feature list that rolls the part back.
+pub fn rollback_line(fill: impl Into<gpui_kit::Hsla>) -> Div {
+    let look = &t().rollback;
+    div().w_full().h(px(look.height)).rounded(px(look.radius)).bg(fill.into())
+}
