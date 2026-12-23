@@ -1,4 +1,4 @@
-# design: current state (2026-12-23 19:57 UTC)
+# design: current state (2026-12-23 20:46 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md; the lead's reviews:
 /root/lead-scratch/design/review-design-1.md and -2.md. Print at most ~40 lines per call; end the turn at 180k tokens, unasked.
@@ -16,15 +16,15 @@ parked/design-ui), design-theme (detached, only for this file). Scratch: /root/d
   the very faint 768 px in drw-bom-table.light.
 - Compare good: run land.sh from design-handoff in the background with NOSHAPE_LAND_QUEUE_HOST=vibe2.
 
-## agent/design-ui `4ac83c2d52` (parked/design-ui), rebased onto `41379bd238`
+## agent/design-ui `c4a0fb8eec` (parked/design-ui), rebased onto `41379bd238`
 
 - **All 13 pointer walks pass in all four themes** (ymini2, 19:46, with theme and ui: 23 passed, 0 failed). Fixed: the tabs reach the top of their bar
   (across a container the reach is 20 px, along it 12), buttons that share a border (Classic's strip) meet in its middle. The rail's and
   the strip's dead sides were the margin outside their cards, so the rail's is now a margin and the walks leave both out.
 - Clippy over all 14 app crates: no problem in our crates (ymini, 19:47).
 - Tests of drawing-ui, history-ui and app: 340 passed, 0 failed, on the tree **before** the rebase and before the icon rows below.
-- **Running or waiting, on the rebased tree**: tests of all app crates, t-a.log (ymini: app-core, part-studio-ui, ui, theme, app) and t-b.log (ymini2: the
-  other studios); app build and pictures in one spark ticket (buildpics.sh, buildpics.log; into /root/design-scratch/pics): ds-extrude (dialog,
+- **Tests of all app crates on the rebased tree: 2304 passed, 0 failed, 19 ignored** (both Macs, before the state change below).
+- **Waiting on spark** (one ticket, fourth at 20:30; the compare is first): buildpics.sh, app build and pictures into /root/design-scratch/pics: ds-extrude (dialog,
   then its dropdown), ds-sketch-part (dimension field beside the bracket), ds-menu, ds-docs (its start was missing before), ds-hole, ds-measure.
 - Then: the best pictures to /root/lead-scratch/design/, one line to the lead. They have look's new icons only if that land is under them.
 - Land it like land 2, after look's fcef60af (no conflict with it as of 19:43). No Classic compare of it has run yet: it needs one too.
@@ -32,10 +32,11 @@ parked/design-ui), design-theme (detached, only for this file). Scratch: /root/d
   spring, 13 checkboxes). `theme::states_at_once` (app-core, called from main.rs) sets the library's `duration_fast` and springs to zero, which
   covers its switch, tab mark, slider and field border too. The guard has a kind `animation`: allowed are only the spinner, two tooltip
   fades, the mate flyout and the document preview (5). [motion] is used by nothing yet. look read the cube and 3D view: no fades, not measured in the
-  running app. **Not compiled yet**: after-a.sh runs its tests and clippy on ymini after t-a (state.log).
+  running app. Tested (crates/app/src/state_tests.rs, the guard) and clippy clean on ymini
+  but for one unused import in that test, since removed.
 - **Not done**: the check in the running app that no row, tab, segmented choice, switch or checkbox fades or slides. Plan: ffmpeg x11grab at 60 fps on
   spark while a scene clicks and hovers, count the frames that change after each step inside the dialog and the list.
-- The spark ticket for the pictures syncs before that change: resync.sh spark while it waits.
+- The spark ticket for the pictures has this change (resynced while it waited).
 - `[icon] secondary-line` (#a6a6ab, dark #808086, Classic as `secondary`) is in the theme for look, which reads it once this is on main; tell it then.
 - Newly joined: icon and header rows in every studio (62 places). Left alone on purpose: OK / Cancel footers, forms, a document tab's inside (the ✕ would
   reach the tab's edge and close it by accident), the compare bar's links.
