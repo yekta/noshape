@@ -3048,6 +3048,11 @@ struct Spread
         return on.Plane().Distance(p);
       case GeomAbs_Cylinder:
         return std::abs(across(on.Cylinder().Position()).second - on.Cylinder().Radius());
+      case GeomAbs_Cone: {
+        const auto [z, r] = across(on.Cone().Position());
+        const double R = on.Cone().RefRadius(), c = std::cos(on.Cone().SemiAngle()), s = std::sin(on.Cone().SemiAngle());
+        return std::min(std::abs((r - R) * c - z * s), std::abs((r + R) * c + z * s));
+      }
       case GeomAbs_Sphere:
         return std::abs(on.Sphere().Location().Distance(p) - on.Sphere().Radius());
       case GeomAbs_Torus: {
@@ -3113,6 +3118,8 @@ void mark_dead(std::vector<Kept>& kept, const std::vector<TopoDS_Shape>& removed
     for (int i = 0; i < 81; ++i)
       on.D1(u0 + (u1 - u0) * (i % 9) / 8.0, v0 + (v1 - v0) * (i / 9) / 8.0, p, a, b), du = std::max(du, a.Magnitude()), dv = std::max(dv, b.Magnitude());
     const int nu = (int)std::clamp(du * (u1 - u0) / (0.1 * t), 8.0, 250.0), nv = (int)std::clamp(dv * (v1 - v0) / (0.1 * t), 8.0, 250.0);
+    if (work_steps((uint64_t)(nu * nv / 30)))
+      return;
     for (int i = 0; i < nu * nv; ++i)
       if (const gp_Pnt2d q(u0 + (u1 - u0) * (i % nu + 0.5) / nu, v0 + (v1 - v0) * (i / nu + 0.5) / nv); in.Perform(q) != TopAbs_OUT)
       {
@@ -3272,54 +3279,83 @@ bool too_thick(const std::vector<TopoDS_Shape>& cavity, const TopoDS_Shape& soli
 }
 
 // Whether the cavity comes nearer than the wall to a kept face anywhere on its sides or at their corners (but nearest
-// of all to the opening's edge, where the wall ends).
+// of all to the opening's edge, where the wall ends). By one point a cell first: its others only where a face can come
+// near them, never for the face the side itself is the offset of.
 bool too_thin(const std::vector<TopoDS_Shape>& cavity, const std::vector<Kept>& kept, const Spreads& spread, const ShapeIMap& open_parts, double t)
 {
   std::vector<Bnd_Box> boxes(kept.size());
   for (size_t k = 0; k < kept.size(); ++k)
     BRepBndLib::Add(kept[k].face, boxes[k]);
-  std::vector<gp_Pnt> at;
-  ShapeIMap           faces, corners;
+  const double least = 0.98 * t;
+  // How far a point is from a face (but no further than `enough`, then 1e300), and whether from the opening's edge.
+  const auto from = [&](const gp_Pnt& q, size_t k, double enough) -> std::pair<double, bool> {
+    if (Bnd_Box(q, q).Distance(boxes[k]) > enough || spread[k]->at_least(q) > enough || (!spread[k]->at.empty() && spread[k]->from(q) > enough))
+      return {1e300, false};
+    BRepExtrema_DistShapeShape dd(BRepBuilderAPI_MakeVertex(q).Vertex(), kept[k].face);
+    if (!dd.IsDone() || dd.NbSolution() == 0)
+      return {1e300, false};
+    return {dd.Value(), open_parts.Contains(dd.SupportOnShape2(1))};
+  };
+  const auto thin = [&](const gp_Pnt& q, const std::vector<size_t>& of) {
+    double wall = least, end = t;
+    for (const size_t k : of)
+    {
+      const auto [d, open] = from(q, k, least);
+      (open ? end : wall)  = std::min(open ? end : wall, d);
+    }
+    return wall < least && wall <= end;
+  };
+  ShapeIMap faces, corners;
   for (const TopoDS_Shape& c : cavity)
     TopExp::MapShapes(c, TopAbs_FACE, faces), TopExp::MapShapes(c, TopAbs_VERTEX, corners);
-  for (int i = 1; i <= corners.Extent(); ++i)
-    at.push_back(BRep_Tool::Pnt(TopoDS::Vertex(corners.FindKey(i))));
-  for (int i = 1; i <= faces.Extent(); ++i)
-  {
-    const TopoDS_Face&        f = TopoDS::Face(faces.FindKey(i));
-    const BRepAdaptor_Surface on(f);
-    BRepTopAdaptor_FClass2d   in(f, 1e-9);
-    double                    u0, u1, v0, v1;
+  std::vector<size_t> all(kept.size());
+  std::iota(all.begin(), all.end(), (size_t)0);
+  std::atomic<int> off{0}, fine{0};
+  if (work_steps(20 * (uint64_t)faces.Extent() + (uint64_t)corners.Extent()))
+    return true;
+  OSD_Parallel::For(0, corners.Extent(), [&](int i) { off += thin(BRep_Tool::Pnt(TopoDS::Vertex(corners.FindKey(i + 1))), all); });
+  OSD_Parallel::For(0, faces.Extent(), [&](int i) {
+    constexpr int                    N = 16, CELL = 4, CELLS = (N / CELL) * (N / CELL);
+    const TopoDS_Face&               f = TopoDS::Face(faces.FindKey(i + 1));
+    const BRepAdaptor_Surface        on(f);
+    BRepTopAdaptor_FClass2d          in(f, 1e-9);
+    std::vector<std::vector<gp_Pnt>> cells(CELLS);
+    double                           u0, u1, v0, v1;
     BRepTools::UVBounds(f, u0, u1, v0, v1);
-    constexpr int N = 16;
     for (int k = 0; k < N * N; ++k)
       if (const gp_Pnt2d q(u0 + (u1 - u0) * (k % N + 0.5) / N, v0 + (v1 - v0) * (k / N + 0.5) / N); in.Perform(q) == TopAbs_IN)
-        at.push_back(on.Value(q.X(), q.Y()));
-  }
-  std::vector<char> thin(at.size(), 0);
-  OSD_Parallel::For(0, (int)at.size(), [&](int i) {
-    const gp_Pnt& q = at[(size_t)i];
-    const Bnd_Box here(q, q);
-    double        wall = 0.98 * t, end = t;
-    for (size_t k = 0; k < kept.size(); ++k)
+        cells[(size_t)(k % N / CELL + k / N / CELL * (N / CELL))].push_back(on.Value(q.X(), q.Y()));
+    std::vector<std::vector<size_t>> near_to(CELLS);
+    std::vector<char>                its_own(kept.size(), 1);
+    for (size_t c = 0; c < cells.size(); ++c)
     {
-      if (here.Distance(boxes[k]) > 0.98 * t || spread[k]->at_least(q) > 0.98 * t || (!spread[k]->at.empty() && spread[k]->from(q) > 0.98 * t))
+      if (cells[c].empty())
         continue;
-      BRepExtrema_DistShapeShape dd(BRepBuilderAPI_MakeVertex(q).Vertex(), kept[k].face);
-      if (!dd.IsDone() || dd.NbSolution() == 0)
-        continue;
-      double& least = open_parts.Contains(dd.SupportOnShape2(1)) ? end : wall;
-      least         = std::min(least, dd.Value());
+      const gp_Pnt mid = cells[c][cells[c].size() / 2];
+      double       r   = 0;
+      for (const gp_Pnt& q : cells[c])
+        r = std::max(r, q.Distance(mid));
+      for (size_t k = 0; k < kept.size(); ++k)
+      {
+        const double d = from(mid, k, std::max(least + r, 1.001 * t)).first;
+        its_own[k]     = its_own[k] && std::abs(d - t) < 1e-3 * t;
+        if (d <= least + r)
+          near_to[c].push_back(k);
+      }
     }
-    thin[(size_t)i] = wall < 0.98 * t && wall <= end;
+    for (size_t c = 0; c < cells.size(); ++c)
+    {
+      std::vector<size_t>& of = near_to[c];
+      of.erase(std::remove_if(of.begin(), of.end(), [&](size_t k) { return its_own[k] != 0; }), of.end());
+      if (of.empty())
+        continue;
+      fine += (int)cells[c].size();
+      for (const gp_Pnt& q : cells[c])
+        off += thin(q, of);
+    }
   });
-  const auto off = std::count(thin.begin(), thin.end(), 1);
   if (std::getenv("NOSHAPE_SHELL_DEBUG"))
-  {
-    std::fprintf(stderr, "sheets: %lld of %zu points of the cavity's sides nearer than the wall is thick\n", (long long)off, at.size());
-    if (const auto i = std::find(thin.begin(), thin.end(), 1); i != thin.end())
-      std::fprintf(stderr, "sheets:   the first at %.3f %.3f %.3f\n", at[(size_t)(i - thin.begin())].X() * 1e3, at[(size_t)(i - thin.begin())].Y() * 1e3, at[(size_t)(i - thin.begin())].Z() * 1e3);
-  }
+    std::fprintf(stderr, "sheets: %d points of the cavity's sides nearer than the wall is thick (%d corners, %d faces, %d points told one by one)\n", off.load(), corners.Extent(), faces.Extent(), fine.load());
   return off > 0;
 }
 
