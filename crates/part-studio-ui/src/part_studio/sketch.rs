@@ -3967,18 +3967,18 @@ impl PartStudioView {
         }
         let Some((step, mut sketch)) = self.with_sketch(cx, |ed, data| Some((ed.drag_step(&data.sketch, p)?, data.sketch.clone()))).flatten() else { return false };
         let solve = cx.background_spawn(async move {
-            let origin = step.solve(&mut sketch);
-            (step, sketch, origin)
+            let solved = step.solve(&mut sketch);
+            (step, sketch, solved)
         });
         self.ui.sketch_drag = Some(cx.spawn_in(window, async move |this, cx| {
-            let (step, sketch, origin) = solve.await;
+            let (step, sketch, solved) = solve.await;
             let _ = this.update_in(cx, |this: &mut Self, window, cx| {
                 this.ui.sketch_drag = None;
                 // (A drag ended meanwhile, Esc: the step is dropped.)
                 let out = this.with_sketch(cx, |ed, data| {
                     ed.geometry_dragging().then(|| {
                         data.sketch = sketch;
-                        ed.drag_stepped(data, &step, origin)
+                        ed.drag_stepped(data, &step, solved)
                     })
                 });
                 if let Some(out) = out.flatten() {
