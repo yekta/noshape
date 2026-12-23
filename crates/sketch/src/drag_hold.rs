@@ -153,7 +153,14 @@ impl Sketch {
         // A point coincident with the dragged one goes with it.
         points.retain(|q| !self.constraints().any(|c| c.driving && matches!(c.kind, ConstraintKind::Coincident { a, b } if (a, b) == (*p, *q) || (a, b) == (*q, *p))));
         let sized_only = |q: &EntityId| !units(q).iter().any(|u| placed.contains_key(u));
-        points.sort_by(|a, b| sized_only(a).cmp(&sized_only(b)).then(b.cmp(a)));
+        // Of two lines tied only by a Parallel the other one turns, whichever was drawn first (live sk546-drag-parallel-end,
+        // ev1213-sketch-drag-free-end-onto-other-line-end, -onto-line-interior); a Perpendicular one's dragged line slides
+        // (sk546-drag-perpendicular-end).
+        let ties = || self.constraints().filter(|c| c.driving && { let us: HashSet<EntityId> = c.kind.entities().iter().flat_map(units).collect(); comp.iter().all(|u| us.contains(u)) });
+        let own = units(p);
+        let own_last = comp.len() == 2 && own.len() == 1 && ties().next().is_some() && ties().all(|c| matches!(c.kind, ConstraintKind::Parallel { .. }));
+        let last = |q: &EntityId| own_last && units(q).iter().any(|u| own.contains(u));
+        points.sort_by(|a, b| sized_only(a).cmp(&sized_only(b)).then(last(a).cmp(&last(b))).then(b.cmp(a)));
         Some(points)
     }
 
