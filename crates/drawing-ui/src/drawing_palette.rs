@@ -878,7 +878,7 @@ impl DrawingEditor {
         let radial = matches!(d.cur.kind, AnnotationKind::RadialDimension { .. });
         // A hole callout's Override box, after the fit toggles (live2 drw-hcallout-fit 26).
         let mut hole_override: Option<AnyElement> = None;
-        let mut toggles = h_flex().gap(px(if hole { 4. } else { 2. })).child(crate::ui_script::wrap(div().id("dp-sym-tip").tooltip(crate::ui::tooltip("Insert symbol")).child(symbols).into_any_element(), || "button:Symbols".into()));
+        let mut toggles = h_flex().joined().gap(px(if hole { 4. } else { 2. })).child(crate::ui_script::wrap(div().id("dp-sym-tip").tooltip(crate::ui::tooltip("Insert symbol")).child(symbols).into_any_element(), || "button:Symbols".into()));
         if hole {
             // Live (behaviours "Hole callout palette (single)"): symbol · inspection · dual dimension · Override (no
             // Parentheses).

@@ -422,7 +422,7 @@ impl DrawingEditor {
             }
             m
         }).map(|d| crate::ui_script::mark(d, move || format!("dropdown:{shown}")));
-        let mut tools = h_flex().pl(px(4.)).pt(px(3.)).pb(px(3.)).gap(px(2.));
+        let mut tools = h_flex().joined().pl(px(4.)).pt(px(3.)).pb(px(3.)).gap(px(2.));
         for (i, (tip, icon)) in SHAPES.iter().enumerate() {
             // Live dom drawing-detail-dialog: 30 px buttons, radius 2; the active
             // one `#cfdbe5` with a 1 px `#9aa5af` border.

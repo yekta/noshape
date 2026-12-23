@@ -291,6 +291,7 @@ impl DrawingEditor {
                 .child(
                     v_flex()
                         .p(px(3.))
+                        .joined()
                         .gap(px(6.))
                         .child(div().mt(px(1.)).mb(px(1.)).h(px(25.)).flex().items_end().border_b_1().border_color(gpui_kit::rgb(0xdddddd)).map(noshape_ui::input_box).child(Input::new(&d.label).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).appearance(false).small()))
                         .child(query("da-center", "Center", 0, cx))

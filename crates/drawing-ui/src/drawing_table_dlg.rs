@@ -660,7 +660,7 @@ impl DrawingEditor {
                 .when(!editing && !bom, |v| {
                     let picked = d.cut_source.is_some().then(|| source_label.clone());
                     v.child(
-                        h_flex().px(px(4.)).pt(px(2.)).gap(px(4.)).child(
+                        h_flex().joined().px(px(4.)).pt(px(2.)).gap(px(4.)).child(
                             h_flex()
                                 .id("table-dlg-insert-composite")
                                 .flex_1()

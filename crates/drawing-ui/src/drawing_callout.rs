@@ -562,6 +562,7 @@ impl DrawingEditor {
                 .left(px(self.dialog_left()))
                 .w(px(200.))
                 .pb(px(4.))
+                .joined()
                 .gap(px(4.))
                 .bg(pal.dialog_bg)
                 .map(noshape_ui::drawing_card)
