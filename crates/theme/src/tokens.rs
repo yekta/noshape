@@ -813,6 +813,8 @@ tokens! {
         primary: Color,
         /// What was there before.
         secondary: Color,
+        /// The same for thin lines, which need more.
+        secondary_line: Color,
         accent: Color,
         success: Color,
         warning: Color,

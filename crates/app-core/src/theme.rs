@@ -62,6 +62,16 @@ fn install(theme: &'static Theme, light: &'static Theme, look: &'static Installe
     gpui_kit::set_hex_theme((!look.hex.is_empty()).then_some(&look.hex[..]), theme.mode == noshape_theme::Mode::Dark);
 }
 
+/// Hover, pressed, selected, focused and disabled show at once: the component library's own springs and fades between
+/// two states (a checkbox's tick, a switch's thumb, a tab's mark, a field's border) take no time.
+pub fn states_at_once(cx: &mut gpui_kit::App) {
+    let motion = &mut gpui_kit::component::Theme::global_mut(cx).motion;
+    motion.duration_fast = std::time::Duration::ZERO;
+    for spring in [&mut motion.spring_control, &mut motion.spring_move] {
+        *spring = gpui_kit::base::Spring::new(std::time::Duration::ZERO);
+    }
+}
+
 /// The light palette, whatever the theme: what stays light in dark mode
 /// (the drawing editor and its dialogs, as live's drawing iframe).
 pub fn light() -> &'static Palette {
@@ -175,5 +185,45 @@ mod white_guard {
             }
         }
         assert!(bad.is_empty(), "bare white() backgrounds:\n{}", bad.join("\n"));
+    }
+}
+
+#[cfg(test)]
+mod state_tests {
+    use gpui_kit::base::spring;
+    use gpui_kit::component::Theme;
+    use gpui_kit::*;
+    use std::{cell::Cell, rc::Rc};
+
+    /// Draws what a checkbox's tick does: a spring towards its state.
+    struct Tick {
+        on: bool,
+        shown: Rc<Cell<f32>>,
+    }
+
+    impl Render for Tick {
+        fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            let policy = cx.global::<Theme>().motion.spring_control;
+            self.shown.set(spring("tick", if self.on { 1. } else { 0. }, policy, window, cx));
+            div()
+        }
+    }
+
+    #[gpui::test]
+    fn a_state_shows_in_the_next_frame(cx: &mut TestAppContext) {
+        for at_once in [false, true] {
+            cx.update(gpui_kit::init);
+            if at_once {
+                cx.update(super::states_at_once);
+            }
+            let shown = Rc::new(Cell::new(-1.));
+            let (tick, cx) = cx.add_window_view(|_, _| Tick { on: false, shown: shown.clone() });
+            tick.update(cx, |tick, cx| {
+                tick.on = true;
+                cx.notify();
+            });
+            cx.run_until_parked();
+            assert_eq!(shown.get() == 1., at_once, "{}", shown.get());
+        }
     }
 }
