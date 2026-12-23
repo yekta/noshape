@@ -875,6 +875,11 @@ bool                     shape_is_partner(const OcShape& a, const OcShape& b);
 uint64_t                 shape_partner_hash(const OcShape& s);
 rust::Vec<double>        shape_location(const OcShape& s);
 std::unique_ptr<OcShape> shape_unlocated(const OcShape& s);
+// Where a shape stands, without the shape (an empty compound there); a shape put where `place` stands (none: its TShape,
+// forward, at the identity location).
+std::unique_ptr<OcShape> shape_place(const OcShape& s);
+std::unique_ptr<OcShape> shape_at_place(const OcShape& s, const OcShape& place);
+std::unique_ptr<OcShape> shape_unplaced(const OcShape& s);
 std::unique_ptr<OcShape> op_frame_cylinders_at(const OcShape& s, P3 origin, P3 axis);
 OpOut                    op_divide_closed(const OcShape& s);
 uint32_t                 sub_count(const OcShape& s, uint8_t kind);

@@ -1,5 +1,6 @@
 //! Regeneration results as bytes (the persistent regeneration cache's entries): a header, the value as JSON (zstd),
-//! its shapes as OCCT's binary B-rep, each once in a table the JSON numbers into, and a checksum. A context holding
+//! its shapes as OCCT's binary B-rep, each once in a table the JSON numbers into (a pattern's instances as one shape and
+//! their places, so they share it, and its mesh, again), and a checksum. A context holding
 //! FeatureScript attributes or variables isn't stored (they can hold functions): its studio regenerates as before.
 
 use super::context::Context;
@@ -9,7 +10,7 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 
 /// What starts every entry: a different start (another format) is never read.
-const MAGIC: &[u8; 8] = b"NSCTX002";
+const MAGIC: &[u8; 8] = b"NSCTX003";
 
 /// A context as bytes, or `None` where it can't be stored.
 pub fn encode(ctx: &Context) -> Option<Vec<u8>> {
@@ -196,22 +197,33 @@ struct BlobWriter {
     hashes: Vec<[u8; 16]>,
 }
 
+impl BlobWriter {
+    /// The shape's bytes in the store: their hash.
+    fn keep(&mut self, shape: &noshape_kernel::Shape) -> Result<[u8; 16], String> {
+        let id = shape.hash_code();
+        if let Some((_, h)) = self.memo.0.get(&id).and_then(|v| v.iter().find(|(s, _)| s.is_equal(shape))) {
+            return Ok(*h);
+        }
+        let text = |e: noshape_kernel::KernelError| e.to_string();
+        let bytes = if shape.is_null() {
+            Vec::new()
+        } else if let Some((base, place)) = shape.split_place().map_err(text)? {
+            [noshape_kernel::MOVED.as_slice(), &self.keep(&base)?, &place.to_bin_bytes(false).map_err(text)?].concat()
+        } else {
+            shape.to_bin_bytes(false).map_err(text)?
+        };
+        let h = content_hash(&bytes);
+        if !self.store.has_blob(&h) {
+            self.store.put_blob(&h, bytes);
+        }
+        self.memo.0.entry(id).or_default().push((shape.clone(), h));
+        Ok(h)
+    }
+}
+
 impl noshape_kernel::ShapeCodec for BlobWriter {
     fn put(&mut self, shape: &noshape_kernel::Shape) -> Result<u64, String> {
-        let id = shape.hash_code();
-        let known = self.memo.0.get(&id).and_then(|v| v.iter().find(|(s, _)| s.is_equal(shape)).map(|(_, h)| *h));
-        let hash = match known {
-            Some(h) => h,
-            None => {
-                let bytes = if shape.is_null() { Vec::new() } else { shape.to_bin_bytes(false).map_err(|e| e.to_string())? };
-                let h = content_hash(&bytes);
-                if !self.store.has_blob(&h) {
-                    self.store.put_blob(&h, bytes);
-                }
-                self.memo.0.entry(id).or_default().push((shape.clone(), h));
-                h
-            }
-        };
+        let hash = self.keep(shape)?;
         let at = match self.hashes.iter().position(|x| *x == hash) {
             Some(i) => i,
             None => {
@@ -238,12 +250,8 @@ struct BlobReader {
     hashes: Vec<[u8; 16]>,
 }
 
-impl noshape_kernel::ShapeCodec for BlobReader {
-    fn put(&mut self, _shape: &noshape_kernel::Shape) -> Result<u64, String> {
-        Err("a reader writes nothing".into())
-    }
-    fn get(&mut self, at: u64) -> Result<noshape_kernel::Shape, String> {
-        let hash = *self.hashes.get(at as usize).ok_or("no such shape")?;
+impl BlobReader {
+    fn read(&self, hash: [u8; 16]) -> Result<noshape_kernel::Shape, String> {
         if let Some(s) = read_cache().lock().get(&hash) {
             return Ok(s.clone());
         }
@@ -251,13 +259,29 @@ impl noshape_kernel::ShapeCodec for BlobReader {
         if content_hash(&bytes) != hash {
             return Err("shape changed".into());
         }
-        let shape = if bytes.is_empty() { noshape_kernel::Shape::null() } else { noshape_kernel::Shape::from_bin_bytes(&bytes).map_err(|e| e.to_string())? };
+        let text = |e: noshape_kernel::KernelError| e.to_string();
+        let shape = if bytes.is_empty() {
+            noshape_kernel::Shape::null()
+        } else if let Some((base, place)) = bytes.strip_prefix(noshape_kernel::MOVED).and_then(|b| b.split_first_chunk::<16>()) {
+            self.read(*base)?.at_place(&noshape_kernel::Shape::from_bin_bytes(place).map_err(text)?).map_err(text)?
+        } else {
+            noshape_kernel::Shape::from_bin_bytes(&bytes).map_err(text)?
+        };
         let mut c = read_cache().lock();
         if c.len() > 8192 {
             c.clear();
         }
-        c.insert(hash, shape.clone());
-        Ok(shape)
+        // (The one another thread read meanwhile, if any: its copies share it.)
+        Ok(c.entry(hash).or_insert(shape).clone())
+    }
+}
+
+impl noshape_kernel::ShapeCodec for BlobReader {
+    fn put(&mut self, _shape: &noshape_kernel::Shape) -> Result<u64, String> {
+        Err("a reader writes nothing".into())
+    }
+    fn get(&mut self, at: u64) -> Result<noshape_kernel::Shape, String> {
+        self.read(*self.hashes.get(at as usize).ok_or("no such shape")?)
     }
 }
 
@@ -268,7 +292,7 @@ pub fn context_key(key: super::RegenKey) -> super::RegenKey {
 }
 
 /// What starts a feature's context entry.
-const CONTEXT_MAGIC: &[u8; 8] = b"NSCTF001";
+const CONTEXT_MAGIC: &[u8; 8] = b"NSCTF002";
 
 /// A stored feature's state, without its context: what stepping past it needs.
 pub struct FeatureLight {

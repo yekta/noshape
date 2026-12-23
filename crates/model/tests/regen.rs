@@ -340,6 +340,36 @@ fn a_regeneration_with_part_keyed_maps_is_kept() {
     assert_eq!(states.len(), first.display.features.len());
 }
 
+/// A pattern's instances share one shape, so one mesh serves them all: read back they still do, each exactly where it
+/// was. (Each came back as a shape of its own: a reopened studio of 1000 instances meshed and uploaded 1000 parts.)
+#[test]
+fn kept_pattern_instances_still_share_their_shape() {
+    use noshape_model::regen::persist;
+    let (ps, units) = studio_with_block();
+    let first = Regenerator::new().regenerate(&ps, &ConfigValues::default(), &units, &RegenOptions::default());
+    let mut ctx = (*first.context).clone();
+    let seed = ctx.bodies.untracked()[0].clone();
+    for k in 1..4 {
+        let shape = seed.shape.translated(glam::DVec3::new(0.1 / 3.0 * k as f64, 0.007, 0.0)).unwrap();
+        assert!(shape.is_partner(&seed.shape));
+        let id = noshape_model::reference::BodyId { index: k, ..seed.id.clone() };
+        let feature = id.feature;
+        ctx.bodies.push(std::sync::Arc::new(noshape_model::regen::context::Body::new(id, format!("Part {}", k + 1), seed.kind, shape, seed.faces.clone(), 0, feature)));
+    }
+    let store = std::sync::Arc::new(MemStore::default());
+    let entry = persist::encode_context(store.clone(), &mut Default::default(), &ctx).expect("kept");
+    let whole = persist::encode_result(&ctx, &first.display.features).expect("kept");
+    for back in [persist::decode_context(store, &entry).expect("read"), persist::decode_result(&whole).expect("read").0] {
+        let (was, now) = (ctx.bodies.untracked(), back.bodies.untracked());
+        assert_eq!(now.len(), 4);
+        for (a, b) in was.iter().zip(now) {
+            assert!(b.shape.is_partner(&now[0].shape), "one shape for all");
+            assert_eq!(a.shape.location(), b.shape.location(), "not a digit moved");
+            assert_eq!(a.shape.volume().unwrap(), b.shape.volume().unwrap());
+        }
+    }
+}
+
 /// The directory store: kept, read back, another build's entry not read, a missing key nothing, past its cap the
 /// least recently used gone.
 #[test]

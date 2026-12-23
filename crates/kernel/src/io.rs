@@ -1408,31 +1408,69 @@ pub fn with_shape_codec<R>(codec: Box<dyn ShapeCodec>, f: impl FnOnce() -> R) ->
     (r, codec)
 }
 
-/// A table of the shapes' bytes: filled while serializing, read while deserializing.
-struct BlobTable(Vec<Vec<u8>>);
+/// What starts the bytes of a moved shape: then its unplaced shape's number (or hash), then its place. Pattern
+/// instances read back so share one TShape again, hence one mesh (OCCT's own bytes start otherwise).
+pub const MOVED: &[u8; 8] = b"NSMOVED1";
+
+/// A table of the shapes' bytes: filled while serializing, read while deserializing. A shape is in it once.
+#[derive(Default)]
+struct BlobTable {
+    blobs: Vec<Vec<u8>>,
+    /// Shapes written, by [`Shape::hash_code`]; shapes read, by number.
+    written: std::collections::HashMap<u64, Vec<(Shape, u64)>>,
+    read: std::collections::HashMap<u64, Shape>,
+}
 
 impl ShapeCodec for BlobTable {
     fn put(&mut self, shape: &Shape) -> std::result::Result<u64, String> {
-        let bytes = if shape.is_null() { Vec::new() } else { shape.to_bin_bytes(false).map_err(|e| e.to_string())? };
-        self.0.push(bytes);
-        Ok(self.0.len() as u64 - 1)
+        let id = shape.hash_code();
+        if let Some((_, at)) = self.written.get(&id).and_then(|v| v.iter().find(|(s, _)| s.is_equal(shape))) {
+            return Ok(*at);
+        }
+        let text = |e: KernelError| e.to_string();
+        let bytes = if shape.is_null() {
+            Vec::new()
+        } else if let Some((base, place)) = shape.split_place().map_err(text)? {
+            let base = self.put(&base)?;
+            [MOVED.as_slice(), &base.to_le_bytes(), &place.to_bin_bytes(false).map_err(text)?].concat()
+        } else {
+            shape.to_bin_bytes(false).map_err(text)?
+        };
+        self.blobs.push(bytes);
+        let at = self.blobs.len() as u64 - 1;
+        self.written.entry(id).or_default().push((shape.clone(), at));
+        Ok(at)
     }
     fn get(&mut self, at: u64) -> std::result::Result<Shape, String> {
-        let bytes = self.0.get(at as usize).ok_or("no such shape")?;
-        if bytes.is_empty() {
-            return Ok(Shape::null());
+        if let Some(s) = self.read.get(&at) {
+            return Ok(s.clone());
         }
-        Shape::from_bin_bytes(bytes).map_err(|e| e.to_string())
+        let bytes = self.blobs.get(at as usize).ok_or("no such shape")?;
+        let text = |e: KernelError| e.to_string();
+        let shape = if bytes.is_empty() {
+            Shape::null()
+        } else if let Some((base, place)) = bytes.strip_prefix(MOVED).and_then(|b| b.split_first_chunk::<8>()) {
+            let (base, place) = (u64::from_le_bytes(*base), Shape::from_bin_bytes(place).map_err(text)?);
+            // (Written before it: never itself.)
+            if base >= at {
+                return Err("no such shape".into());
+            }
+            self.get(base)?.at_place(&place).map_err(text)?
+        } else {
+            Shape::from_bin_bytes(bytes).map_err(text)?
+        };
+        self.read.insert(at, shape.clone());
+        Ok(shape)
     }
 }
 
 /// Runs `f` with shapes (de)serialized as numbers into `blobs`: filled while serializing, read while deserializing.
 /// Returns `f`'s result and the table.
 pub fn with_shape_blobs<R>(blobs: Vec<Vec<u8>>, f: impl FnOnce() -> R) -> (R, Vec<Vec<u8>>) {
-    let (r, codec) = with_shape_codec(Box::new(BlobTable(blobs)), f);
+    let (r, codec) = with_shape_codec(Box::new(BlobTable { blobs, ..Default::default() }), f);
     // (Ours: the table back.)
     let any: Box<dyn std::any::Any> = codec;
-    let table = any.downcast::<BlobTable>().map(|t| t.0).unwrap_or_default();
+    let table = any.downcast::<BlobTable>().map(|t| t.blobs).unwrap_or_default();
     (r, table)
 }
 

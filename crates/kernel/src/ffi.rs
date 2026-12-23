@@ -524,6 +524,9 @@ pub(crate) mod ffi {
         fn shape_partner_hash(s: &OcShape) -> Result<u64>;
         fn shape_location(s: &OcShape) -> Result<Vec<f64>>;
         fn shape_unlocated(s: &OcShape) -> Result<UniquePtr<OcShape>>;
+        fn shape_place(s: &OcShape) -> Result<UniquePtr<OcShape>>;
+        fn shape_at_place(s: &OcShape, place: &OcShape) -> Result<UniquePtr<OcShape>>;
+        fn shape_unplaced(s: &OcShape) -> Result<UniquePtr<OcShape>>;
         fn op_frame_cylinders_at(s: &OcShape, origin: P3, axis: P3) -> Result<UniquePtr<OcShape>>;
         fn op_divide_closed(s: &OcShape) -> Result<OpOut>;
         fn sub_count(s: &OcShape, kind: u8) -> Result<u32>;
