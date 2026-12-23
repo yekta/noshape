@@ -1,11 +1,24 @@
-# design: current state (2026-12-23 17:18 UTC)
+# design: current state (2026-12-23 17:42 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md; the lead's reviews:
 /root/lead-scratch/design/review-design-1.md and -2.md. Print at most ~40 lines per call; end the turn at 180k tokens, unasked.
 Worktrees: noshape-wt/design-theme (land 1, branch agent/design-base), design-ui (branch agent/design-ui, pushed as
 parked/design-ui, stacked on it), design-handoff (detached, only for this file). Scratch: /root/design-scratch.
 
-## Land 1 (the theme crate): queued 17:12 as `90acf843`, second in the queue at 17:17
+## Next task: no functional dead space between neighbours (lead 17:46, the user's rule, docs/DESIGN.md "Components")
+
+"When things are directly side by side or one below the other like list items, tab bar items without dividers etc. they shouldn't have functional dead
+spaces between them; empty spaces between their hovers should only be visual, not functional." Each item's hit area reaches the middle of the gap (the
+first and last reach the group's edge); the hover, pressed and selected shape is drawn inset inside it. Hover, click, right click, drag, drop and
+tooltip all use that one area. The visual spacing stays as it is.
+1. Build it into crates/ui, not into each screen: list and tree rows, menus and dropdown lists, tab bar, toolbar, rail and strip buttons, segmented
+   choices, table rows, chips. No `gap` or margin between such items in a container.
+2. One test for each: the pointer walks across the whole group pixel by pixel and finds exactly one item hovered everywhere; a click in the gap picks
+   that item. The guard catches a plain gap between interactive neighbours, if that can be done simply.
+3. Then the screens already moved over (feature list, toolbar, dialogs, tabs, documents) and the ones on land 2.
+It goes in with land 2 if that is quick, otherwise straight after. Not started. Land 1, telling look and land 2 below go on meanwhile.
+
+## Land 1 (the theme crate): queued 17:12 as `90acf843`, in the queue's checks since 17:19, not on main at 17:40
 
 agent/design-base `90acf843b6`: theme crate, guard, light and dark, noshape-ui, gallery. It left the queue 16:37 (conflict with look's 3D look) and
 was rebased by hand: look's code stays, Classic's values come from the theme (`view_look.rs` `PlaneLook` holds theme colours; its Classic branch
@@ -15,7 +28,8 @@ A failure in the queue is fixed in design-theme, then land.sh again (NOSHAPE_LAN
 `waitland.sh` says when it's on main. Then **tell look in one line** (id from /root/lead-scratch/roster.md): it's on main; `[view3d]` in
 crates/theme/themes/*.toml, `noshape_theme::current().view3d`; look may touch view_look.rs, asm_scene.rs, builder.rs and palette.rs again, runs its
 Classic compare and moves its values and `ICON_ROLES` to the theme files, sending me the token names (the hole callout's text too).
-Until then neither of us touches those files. Afterwards lower the guard's counts (`LOWER_STYLE_GUARD=1`).
+Until then I leave those files alone; look has a fix for the plane block in builder.rs (planes taking a part's click) and
+queues it once land 1 is on main (agreed: nothing of mine changes crates/scene). Afterwards lower the guard's counts (`LOWER_STYLE_GUARD=1`).
 
 ## agent/design-ui (parked/design-ui), rebased on land 1's `90acf843b6`
 
@@ -23,22 +37,23 @@ Until then neither of us touches those files. Afterwards lower the guard's count
 the Measure panel and Mass and section properties (`[measure]`, crates/ui/src/measure.rs), goes with it if its tests are green.
 Check it out detached in design-handoff and run land.sh there (design-theme's name would fold land 1), once land 1 is on main, half a and b are
 green and the Classic compare is explained picture by picture.
-- Before the rebase: half a 1549 passed, half b 746 passed, no problems. On the rebased tip both halves run since 17:08: `check2.sh ymini a`,
-  `check2.sh ymini2 b` (check-a.log, check-b.log; the sync is at the start, so don't start an rb.sh for a host whose run is still working).
+- **Both halves are green on the rebased tip** (0734f86136, with Measure and Mass): 1549 and 746 passed, 0 failed, no problems. Since then only land 1's
+  re-export in scene's palette.rs and its fix in ops' tests came in underneath. rb.sh syncs at its start: none for a host whose run still works.
 - The first compare (4f2768959a, 142 pictures) had 130 different: bold button texts, checkbox outlines; fixed since, **not confirmed by a new compare
   yet**: it waits for its slot on spark (~/tmp/design, pxcmp.sh; read with pxrep.sh). Unexplained: a 768 px, very faint difference in
   drw-bom-table.light; view-cube-iso (the old app there, 7ff622169b, lacks look's view cube; build a newer old app if needed).
 - hole_callout.rs keeps look's `view_look::label()`, so `[view3d.dimension] callout` is unused for now.
 - `python3 /root/design-scratch/refs.py` after every edit of a theme file: it finds token names that don't exist.
 **On top, not in land 2:** `3633633fed` the appearance editor and the section dialog (`[appearance]`, `[section]`; crates/ui/src/appearance.rs, section.rs):
-its clippy runs after half a on ymini (quick-ymini.log). `6553330ec4` the drawing's dialogs share one frame, header, ✓ and ✕ (`[drawing-dialog]`,
-crates/ui/src/drawing.rs; 133 places by script dr.py): **not compiled**; look for h_flex, pal and BoxShadow imports now unused. A few ✓ used
+not through clippy yet. `6553330ec4` and `340bc25746` the drawing's dialogs share one frame, header, ✓ and ✕ (`[drawing-dialog]`,
+crates/ui/src/drawing.rs; 133 places by script dr.py): **not compiled yet**; clippy of
+both runs on ymini since about 17:35 (`quick.sh`, quick-ymini.log): look for h_flex, pal and BoxShadow imports now unused. A few ✓ used
 `pal.accept` and are now `#009500` in Classic too: check that against the compare.
 Found in the dark pictures: the appearance palette's swatches were recoloured by `[bridge-hex]`, so a swatch showed another colour than it gave (in
 Classic dark on main too; fixed for every theme, **say so to the lead**), and its R, G, B and A numbers are black on dark: readable now in light and
 dark, left as it is in Classic dark (one more contrast shortfall for the list).
-The compare's "before" app: main's 8772ae22d5, built on spark by `oldbuild.sh` (from design-handoff's host copy) and put in place of `noshape-old` if the
-compare hasn't begun (oldbuild.log); so every difference left is mine.
+The compare's "before" app: main's 8772ae22d5, built on spark by `oldbuild.sh`, in place as `noshape-old` since 17:23, before the
+compare began; so every difference left is mine.
 Left on the Documents page: the panel's fields, the history filter, columns menu, advanced search, prompts, label checklist, folders caption.
 The drawing's Measure panel (drawing_keys.rs) is still old.
 
