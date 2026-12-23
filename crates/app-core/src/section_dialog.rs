@@ -124,22 +124,7 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
         move |_: &ClickEvent, w: &mut Window, cx: &mut App| v.update(cx, |this, cx| on(this, a, w, cx))
     };
     let tab = |label: &'static str, on_tab: bool, intersection: bool| {
-        div()
-            .id(label)
-            .flex_1()
-            .h(px(26.))
-            .flex()
-            .items_center()
-            .justify_center()
-            .text_size(px(12.))
-            .cursor_pointer()
-            .relative()
-            .when(on_tab, |d| d.text_color(pal.accent).font_weight(FontWeight::MEDIUM))
-            .when(!on_tab, |d| d.text_color(pal.text))
-            .child(label)
-            // Live part-studio/70: a 2 px blue underline on the active tab, 1 px
-            // #d7d7d7 on the other, over the label's box (both labels on one baseline).
-            .child(div().absolute().left_0().right_0().bottom_0().h(px(if on_tab { 2. } else { 1. })).bg(if on_tab { pal.accent } else { gpui_kit::rgb(0xd7d7d7) }))
+        noshape_ui::section_tab(div().id(label), on_tab, label)
             .on_click(act(Action::Intersection(intersection)))
             .map(|d| crate::ui_script::mark(d, move || format!("tab:{label}")))
     };
@@ -181,10 +166,7 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
             // Live part-studio/70-71: 27 px empty, 42 px with one chip.
             .min_h(px(27.))
             .when(empty, |d| d.justify_center())
-            .rounded(px(2.))
-            .border_1()
-            .border_color(if on_field { pal.accent } else { gpui_kit::rgb(0xd7d7d7) })
-            .bg(if on_field { gpui_kit::rgb(0xdef1fb) } else { gpui_kit::rgb(0xffffff) })
+            .map(|d| noshape_ui::section_field(d, on_field))
             .cursor_pointer()
             .child(div().px(px(6.)).when(empty, |d| d.text_size(px(12.))).when(!empty, |d| d.pt(px(2.)).text_size(px(10.))).text_color(pal.text_muted).child(caption))
             .children(rows)
@@ -196,8 +178,8 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
     let item_rows = props.items.iter().enumerate().map(|(i, n)| chip(SharedString::from(format!("sec-item-{i}")), n.clone(), false, Action::RemoveItem(i), format!("button:x:{items_caption}:{i}"))).collect();
     let planes_field = field("sec-planes", "Section planes".into(), !props.items_active, plane_rows, false);
     let items_field = field("sec-items", items_caption.into(), props.items_active, item_rows, true);
-    let white = gpui_kit::rgb(0xffffff);
-    let frame = gpui_kit::rgb(0xcccccc);
+    let inks = noshape_ui::section_plane_inks();
+    let frame = inks.frame;
     let popup = props.popup.map(|pp| {
         let opt = |i: usize, label: &'static str| {
             div()
@@ -213,7 +195,7 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
                 .child(label)
                 .on_click(act(Action::PopupPick(i)))
         };
-        let square = || div().size(px(6.)).border_1().border_color(gpui_kit::rgb(0x999999));
+        let square = || div().size(px(6.)).border_1().border_color(inks.dot);
         let button = |id: &'static str, tip: &'static str, a: Action| div().id(id).size(px(26.)).flex_none().flex().items_center().justify_center().rounded(px(3.)).cursor_pointer().tooltip(crate::ui::tooltip(tip)).on_click(act(a));
         v_flex()
             .id("sec-plane-popup")
@@ -223,10 +205,7 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
             .left(px(231.))
             .top(px(71.))
             .w(px(308.))
-            .bg(white)
-            .border_1()
-            .border_color(frame)
-            .rounded(px(3.))
+            .map(noshape_ui::section_plane)
             .map(noshape_ui::form_edge)
             .child(h_flex().h(px(16.)).justify_center().gap(px(1.)).border_b_1().border_color(frame).child(square()).child(square()).child(square()))
             .child(
@@ -244,18 +223,18 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
                                     .h(px(26.))
                                     .px(px(6.))
                                     .border_b_1()
-                                    .border_color(gpui_kit::rgb(0x999999))
+                                    .border_color(inks.line)
                                     .cursor_pointer()
-                                    .child(div().flex_1().text_size(px(14.)).text_color(gpui_kit::rgb(0x666666)).child("Select a plane"))
+                                    .child(div().flex_1().text_size(px(14.)).text_color(inks.ink).child("Select a plane"))
                                     .child(crate::ui::glyph("ui-caret-down", 12., pal.text))
                                     .on_click(act(Action::PopupList)),
                             )
                             .when(pp.list_open, |d| {
-                                d.child(v_flex().absolute().top(px(27.)).left_0().w(px(203.)).bg(white).border_1().border_color(frame).child(opt(0, "Top")).child(opt(1, "Front")).child(opt(2, "Right")))
+                                d.child(v_flex().absolute().top(px(27.)).left_0().w(px(203.)).map(noshape_ui::section_plane_list).child(opt(0, "Top")).child(opt(1, "Front")).child(opt(2, "Right")))
                             }),
                     )
                     .child(button("sec-pop-flip", "Flip plane", Action::PopupFlip).border_1().border_color(frame).hover(|d| d.bg(pal.panel_hover)).child(crate::assets::icon("flip-direction", 20., cx)))
-                    .child(button("sec-pop-ok", "Commit current plane", Action::PopupCommit).bg(gpui_kit::rgb(0x009400)).child(crate::assets::icon("dialog-ok", 20., cx)))
+                    .child(button("sec-pop-ok", "Commit current plane", Action::PopupCommit).bg(inks.accept).child(crate::assets::icon("dialog-ok", 20., cx)))
                     .child(button("sec-pop-cancel", "Cancel", Action::PopupCancel).border_1().border_color(frame).hover(|d| d.bg(pal.panel_hover)).child(crate::assets::icon("dialog-cancel", 20., cx))),
             )
     });
@@ -274,12 +253,12 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
                 .child(crate::ui_script::mark(div().id("sec-ok").map(|d| noshape_ui::accept_box(d, false, false)).cursor_pointer().child(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx))).on_click(act(Action::Accept)), || "button:ok".into()))
                 .child(crate::ui_script::mark(div().id("sec-cancel").map(|d| noshape_ui::cancel_box(d, true)).cursor_pointer().child(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx))).on_click(act(Action::Cancel)), || "button:cancel".into())),
         )
-        .child(h_flex().child(tab("Standard", !props.intersection, false)).child(tab("Intersection", props.intersection, true)))
+        .child(noshape_ui::section_tabs([tab("Standard", !props.intersection, false), tab("Intersection", props.intersection, true)]))
         .child(
             // Live part-studio/71: fields 3 px in, 7 px under the tabs, 5 px
             // apart; the plane button right after the field.
             v_flex()
-                .px(px(3.))
+                .px(noshape_ui::section_side())
                 .pt(px(7.))
                 .gap(px(5.))
                 .child(
@@ -300,7 +279,7 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
                 )
                 .children(props.select.map(|s| {
                     // Live sv1212 dlg1: 194 × 26 from the dialog's left edge, 5 px under Section planes; "Selection type" on hover.
-                    div().id("sec-selection-type-box").ml(px(-3.)).w(px(194.)).h(px(26.)).tooltip(crate::ui::tooltip("Selection type")).child(s)
+                    div().id("sec-selection-type-box").map(noshape_ui::section_select).h(px(26.)).tooltip(crate::ui::tooltip("Selection type")).child(s)
                 }))
                 // Live sv1212 dlg1: Items 7 px under the select, the help ? 9 px under Items and 4 px above the bottom.
                 .child(items_field.mt(px(2.)))

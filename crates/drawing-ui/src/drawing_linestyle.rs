@@ -178,11 +178,9 @@ impl DrawingEditor {
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    h_flex()
-                        .h(px(28.))
-                        .pl(px(10.))
-                        .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).child("Adjust linestyle"))
-                        .child(div().id("ls-ok").w(px(28.)).h(px(27.)).flex().items_center().justify_center().bg(pal.accept).cursor_pointer().child(crate::drawing_chrome::ok_check(16.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_linestyle(true, cx))))
+                    noshape_ui::drawing_bar(28., 10.)
+                        .child(noshape_ui::drawing_title("Adjust linestyle"))
+                        .child(div().id("ls-ok").map(|d| noshape_ui::drawing_accept(d, false)).cursor_pointer().child(crate::drawing_chrome::ok_check(16.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_linestyle(true, cx))))
                         .child(div().id("ls-close").w(px(28.)).h(px(27.)).flex().items_center().justify_center().cursor_pointer().child(crate::ui::glyph("close", 14., pal.cancel)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_linestyle(false, cx)))),
                 )
                 // Live drawing-adjust-linestyle: the tooltip over the label and the field (live2's hover 5 px above the

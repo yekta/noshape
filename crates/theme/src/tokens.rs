@@ -77,6 +77,9 @@ tokens! {
         dimension: DimensionLook,
         modal: ModalLook,
         measure: MeasureLook,
+        appearance: AppearanceLook,
+        section: SectionLook,
+        drawing_dialog: DrawingDialog,
         keys: KeysLook,
         menu: MenuLook,
         select: SelectLook,
@@ -391,6 +394,53 @@ choices! {
 tokens! {
     /// The field of what is measured: its name, then a row for each pick.
     MeasurePicks { radius: f32, line: Color, active: Color, fill: Color, ink: Color, name_empty: f32, name: f32, text: f32, stripe: Color }
+}
+tokens! {
+    /// The appearance editor: colours to choose from, a slider, small fields.
+    AppearanceLook {
+        ground: Color,
+        /// Around a colour, and under one that is see-through.
+        frame: Color,
+        swatch_radius: f32,
+        taken: Color,
+        tab_line: Color,
+        label: Color,
+        ink: Color,
+        text: f32,
+        line: Color,
+        edit: Color,
+        track: Color,
+        knob: Color,
+        knob_line: Color,
+        add: Color,
+        pick: Color,
+        cross: Color,
+    }
+}
+tokens! {
+    /// The Section view dialog, and the box that asks for a plane beside it.
+    SectionLook {
+        side: f32,
+        tab_line: Color,
+        radius: f32,
+        line: Color,
+        active: Color,
+        fill: Color,
+        fill_active: Color,
+        /// How far the list stands out to the left of its row.
+        select_out: f32,
+        select_width: f32,
+        plane: SectionPlane,
+    }
+}
+tokens! { SectionPlane { fill: Color, frame: Color, radius: f32, dot: Color, line: Color, ink: Color, accept: Color } }
+tokens! {
+    /// The drawing's floating dialogs.
+    DrawingDialog { shadow: Vec<ShadowLayer>, line: Color, accept: Color, accept_off: Color, text: f32, picks: DrawingPicks }
+}
+tokens! {
+    /// The field of what is picked, in a drawing's dialog. `rule` stands under the setting after it.
+    DrawingPicks { radius: f32, line: Color, fill: Color, name: f32, rule: Color }
 }
 tokens! { MeasureSelect { radius: f32, fill: Color, line: Color, text: f32, ink: Color, arrow: Color } }
 
@@ -867,7 +917,7 @@ tokens! {
         rail: f32,
         icon_small: f32,
         icon: f32,
-        icon_large: f32,
+        icon_tool: f32,
         border: f32,
         focus_ring: f32,
     }

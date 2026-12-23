@@ -379,12 +379,14 @@ impl OsSelect {
                             .overflow_y_scroll()
                             .track_scroll(&self.scroll)
                             .when(overflow, |d| d.pr(px(bar_w)))
-                            // The insets are rows: padding on a scroll container
+                            // The insets are rows without width, room the first and
+                            // the last item answer for: padding on a scroll container
                             // counts as overflow, and a 3-item list showed a
                             // scrollbar (qa4 F31, icons2).
-                            .child(div().h(px(look.top)).flex_none())
+                            .joined()
+                            .child(div().w_0().h(px(look.top)).flex_none())
                             .children(rows)
-                            .child(div().h(px(look.bottom)).flex_none()),
+                            .child(div().w_0().h(px(look.bottom)).flex_none()),
                     )
                     .when(overflow, |d| d.child(gpui_kit::component::menu::native_scrollbar(&self.scroll, cx)))
                     .on_drag_move(cx.listener(|this, e: &DragMoveEvent<gpui_kit::component::menu::NativeThumbDrag>, window, cx| {

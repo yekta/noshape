@@ -39,6 +39,7 @@ pub fn section_header(id: impl Into<ElementId>, title: impl Into<SharedString>, 
     let t = t();
     let arrow = open.map(|open| glyph(if open { Glyph::ChevronDown } else { Glyph::ChevronRight }, t.size.icon_small, paint(t.text.secondary)));
     line(t.space.sm)
+        .joined()
         .id(id)
         .w_full()
         .h(px(t.size.control))

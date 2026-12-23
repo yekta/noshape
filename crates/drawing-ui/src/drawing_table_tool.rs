@@ -159,25 +159,21 @@ impl DrawingEditor {
                 .w(px(200.))
                 .pb(px(3.))
                 .bg(pal.dialog_bg)
-                .shadow(crate::drawing_chrome::dialog_shadow())
+                .map(noshape_ui::drawing_card)
                 .text_color(ink)
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    h_flex()
-                        .h(px(28.))
-                        .pl(px(11.))
-                        .border_b_1()
-                        .border_color(gpui_kit::rgb(0xd3d7d9))
-                        .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).child("Table"))
-                        .child(div().id("tt-ok").w(px(28.)).h(px(27.)).flex().items_center().justify_center().bg(if placed { pal.accept } else { gpui_kit::rgb(crate::drawing_chrome::OK_DISABLED) }).when(placed, |e| e.cursor_pointer()).child(crate::drawing_chrome::ok_check(18.)).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
+                    noshape_ui::drawing_header()
+                        .child(noshape_ui::drawing_title("Table"))
+                        .child(div().id("tt-ok").map(|d| noshape_ui::drawing_accept(d, !placed)).when(placed, |e| e.cursor_pointer()).child(crate::drawing_chrome::ok_check(18.)).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                             // ✓ stays disabled until the table is placed (live 530).
                             if placed {
                                 this.close_table_tool(true, window, cx)
                             }
                         })))
-                        .child(div().id("tt-close").w(px(28.)).h(px(27.)).flex().items_center().justify_center().cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.close_table_tool(false, window, cx)))),
+                        .child(div().id("tt-close").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.close_table_tool(false, window, cx)))),
                 )
                 .child(div().h(px(4.)))
                 .child(row("Rows", &d.rows))

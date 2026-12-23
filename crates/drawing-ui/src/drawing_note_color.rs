@@ -273,27 +273,19 @@ impl DrawingEditor {
                 }))
                 .w(px(220.))
                 .bg(pal.dialog_bg)
-                .shadow(crate::drawing_chrome::dialog_shadow())
+                .map(noshape_ui::drawing_card)
                 .text_color(gpui_kit::rgb(0x333333))
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    h_flex()
-                        .h(px(28.))
-                        .pl(px(7.))
-                        .border_b_1()
-                        .border_color(gpui_kit::rgb(0xd3d7d9))
-                        .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).child("Note color"))
+                    noshape_ui::drawing_bar(28., 7.)
+                        .border_b_1().border_color(noshape_ui::paint(noshape_ui::t().drawing_dialog.line))
+                        .child(noshape_ui::drawing_title("Note color"))
                         .child(
                             div()
                                 .id("nc-ok")
-                                .w(px(28.))
-                                .h(px(27.))
-                                .flex()
-                                .items_center()
-                                .justify_center()
-                                .bg(if changed { pal.accept } else { gpui_kit::rgb(crate::drawing_chrome::OK_DISABLED) })
+                                .map(|d| noshape_ui::drawing_accept(d, !changed))
                                 .when(changed, |e| e.cursor_pointer())
                                 .child(crate::drawing_chrome::ok_check(18.))
                                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -302,7 +294,7 @@ impl DrawingEditor {
                                     }
                                 })),
                         )
-                        .child(div().id("nc-cancel").w(px(28.)).h(px(27.)).flex().items_center().justify_center().cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_note_color(false, cx)))),
+                        .child(div().id("nc-cancel").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_note_color(false, cx)))),
                 )
                 .child(h_flex().border_b_1().border_color(gpui_kit::rgb(0xeeeeee)).child(tab("nc-tab-pal", "Palette", !mixer, false, cx)).child(tab("nc-tab-mix", "Mixer", mixer, true, cx)))
                 .child(body)

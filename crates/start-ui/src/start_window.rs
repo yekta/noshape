@@ -2108,7 +2108,7 @@ impl StartView {
     fn render_labels_nav(&mut self, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
         let open = self.labels_open;
-        let mut col = v_flex().child(
+        let mut col = v_flex().joined().child(
             h_flex()
                 .id("nav-labels")
                 .map(|d| noshape_ui::start_nav(d, false, false))
@@ -2841,6 +2841,7 @@ impl StartView {
                 .h(px(64.))
                 .flex_none()
                 .px(px(20.))
+                .joined()
                 .gap(px(3.))
                 .justify_end()
                 .child(div().id("props-undo-w").when(!changed_any, |d| d.opacity(0.25)).map(|d| crate::ui_script::mark(d, || "button:Properties › Undo".into())).child(crate::ui::icon_button("props-undo", "undo", 30., false, cx)).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.props_undo(false, window, cx))))
@@ -3165,7 +3166,7 @@ impl StartView {
             .map(noshape_ui::start_side)
             .child(div().pt(px(8.)).flex().justify_center().child(create))
             .child(
-                v_flex()
+                v_flex().joined()
                     .pt(px(15.))
                     .child(self.nav_item("nav-owned", os::GLYPH_OWNED, "Owned by me", Source::All, cx))
                     .child(self.nav_item("nav-recent", os::GLYPH_RECENT, "Recently opened", Source::Recent, cx))
@@ -3767,7 +3768,7 @@ impl StartView {
         let sort = self.folder_sort;
         h_flex()
             .flex_none()
-            .gap(px(4.))
+            .joined().gap(px(4.))
             .when(self.view == ViewMode::Grid, |d| {
                 d.child(
                     div()

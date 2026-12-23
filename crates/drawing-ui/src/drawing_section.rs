@@ -420,30 +420,21 @@ impl DrawingEditor {
                 .left(px(self.dialog_left()))
                 .w(px(200.))
                 .bg(pal.dialog_bg)
-                .shadow(crate::drawing_chrome::dialog_shadow())
+                .map(noshape_ui::drawing_card)
                 .text_color(pal.text)
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    h_flex()
-                        .h(px(28.))
-                        .pl(px(11.))
-                        .border_b_1()
-                        .border_color(gpui_kit::rgb(0xd3d7d9))
-                        .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).child("Section view"))
+                    noshape_ui::drawing_header()
+                        .child(noshape_ui::drawing_title("Section view"))
                         // ✓ is enabled once the section view can be placed.
                         // ✓ waits for Up to entity's entity too (live drw-section-view-section-depth).
-                        .child(div().w(px(28.)).h(px(27.)).flex().items_center().justify_center().bg(gpui_kit::rgb(0x009500)).when(!line_done || awaiting_entity, |d| d.bg(gpui_kit::rgb(crate::drawing_chrome::OK_DISABLED))).child(crate::drawing_chrome::ok_check(18.)))
+                        .child(div().id("ok-box").map(|d| noshape_ui::drawing_accept(d, !line_done || awaiting_entity)).child(crate::drawing_chrome::ok_check(18.)))
                         .child(
                             div()
                                 .id("ds-cancel")
-                                .w(px(28.))
-                                .h(px(27.))
-                                .flex()
-                                .items_center()
-                                .justify_center()
-                                .cursor_pointer()
+                                .map(noshape_ui::drawing_cancel).cursor_pointer()
                                 .child(crate::drawing_chrome::cancel_x(cx))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.cancel(cx))),
                         ),

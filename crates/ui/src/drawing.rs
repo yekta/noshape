@@ -1,0 +1,75 @@
+use crate::{accept_box, cancel_box, floating, form_header, layers, paint, t};
+use gpui_kit::{Div, FontWeight, IntoElement, ParentElement as _, Stateful, Styled, div, px};
+
+/// The edge of a drawing's floating dialog.
+pub fn drawing_card<E: Styled>(card: E) -> E {
+    let card = card.shadow(layers(&t().drawing_dialog.shadow));
+    if floating() { card.rounded(px(t().form.radius)) } else { card }
+}
+
+/// Its header: the name, then ✓ and ✕.
+pub fn drawing_header() -> Div {
+    if floating() {
+        return form_header();
+    }
+    drawing_bar(28., 11.).border_b_1().border_color(paint(t().drawing_dialog.line))
+}
+
+/// A header without a line under it, `height` and `left` in Classic.
+pub fn drawing_bar(height: f32, left: f32) -> Div {
+    if floating() {
+        return form_header();
+    }
+    div().flex().items_center().h(px(height)).pl(px(left))
+}
+
+/// The dialog's name in its header.
+pub fn drawing_title(name: impl IntoElement) -> Div {
+    let name = div().flex_1().child(name);
+    if floating() { name } else { name.text_size(px(t().drawing_dialog.text)).font_weight(FontWeight::MEDIUM) }
+}
+
+pub fn drawing_accept(cell: Stateful<Div>, blocked: bool) -> Stateful<Div> {
+    if floating() {
+        return accept_box(cell, blocked, false);
+    }
+    let look = &t().drawing_dialog;
+    sign_cell(cell).bg(paint(if blocked { look.accept_off } else { look.accept }))
+}
+
+pub fn drawing_cancel(cell: Stateful<Div>) -> Stateful<Div> {
+    if floating() { cancel_box(cell, false) } else { sign_cell(cell) }
+}
+
+fn sign_cell(cell: Stateful<Div>) -> Stateful<Div> {
+    cell.w(px(28.)).h(px(27.)).flex().items_center().justify_center()
+}
+
+/// The field of what is picked, with its name; a [`drawing_pick`] each follows.
+pub fn drawing_picks(name: &'static str) -> Div {
+    let look = &t().drawing_dialog.picks;
+    div()
+        .flex()
+        .flex_col()
+        .mx(px(4.))
+        .my(px(3.))
+        .px(px(6.))
+        .py(px(4.))
+        .rounded(px(look.radius))
+        .border(px(t().size.border))
+        .border_color(paint(look.line))
+        .bg(paint(look.fill))
+        .child(div().text_size(px(look.name)).text_color(paint(t().bridge.text_muted)).child(name))
+}
+
+/// One pick: its name and the ✕ that takes it out.
+pub fn drawing_pick(name: impl IntoElement, remove: Stateful<Div>) -> Div {
+    let remove = remove.h_full().flex().items_center().px(px(4.)).cursor_pointer().text_color(paint(t().bridge.text_muted));
+    div().flex().items_center().h(px(22.)).text_size(px(t().drawing_dialog.text)).child(div().flex_1().child(name)).child(remove.child("×"))
+}
+
+/// A setting's row under the picks.
+pub fn drawing_setting() -> Div {
+    let look = &t().drawing_dialog;
+    div().flex().items_center().h(px(26.)).border_b(px(t().size.border)).border_color(paint(look.picks.rule)).text_size(px(look.text - 1.))
+}

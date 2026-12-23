@@ -58,7 +58,7 @@ link = "blue.600"
 
 [icon]
 primary = "grey.900"
-secondary = "grey.500"
+secondary = "#d1d1d1"
 accent = "blue.500"
 success = "success.fill"
 warning = "warning.fill"
@@ -156,7 +156,7 @@ toolbar = 46
 rail = 47
 icon-small = 14
 icon = 18
-icon-large = 24
+icon-tool = 24
 border = 1
 focus-ring = 2
 
@@ -548,6 +548,58 @@ check-fill = "surface.panel"
 check-line = "border.control"
 check-on = "accent.fill"
 
+[appearance]
+ground = "surface.panel"
+frame = "white / 0%"
+swatch-radius = 4
+taken = "accent.fill"
+tab-line = "white / 0%"
+label = "text.secondary"
+ink = "text.primary"
+text = 12
+line = "surface.control"
+edit = "border.focus"
+track = "border.control"
+knob = "white"
+knob-line = "border.control"
+add = "text.secondary"
+pick = "text.primary"
+cross = "text.secondary"
+
+[section]
+side = 12
+tab-line = "white / 0%"
+radius = "radius.control"
+line = "border.control"
+active = "border.focus"
+fill = "surface.control"
+fill-active = "accent.soft"
+select-out = 0
+select-width = 170
+
+[section.plane]
+fill = "surface.raised"
+frame = "border.subtle"
+radius = "radius.popup"
+dot = "border.control"
+line = "border.control"
+ink = "text.secondary"
+accept = "accent.fill"
+
+[drawing-dialog]
+shadow = [{ y = 1, blur = 3, color = "black / 8%" }, { y = 8, blur = 24, color = "black / 12%" }]
+line = "white / 0%"
+accept = "action.fill"
+accept-off = "action.fill"
+text = 13
+
+[drawing-dialog.picks]
+radius = "radius.control"
+line = "measure.picks.active"
+fill = "measure.picks.fill"
+name = 12
+rule = "white / 0%"
+
 [measure]
 width = 252
 right = 12
@@ -918,7 +970,7 @@ warning = "warning.fill"
 error = "danger.fill"
 info = "info.fill"
 illustration = "surface.control"
-icon-tertiary = "icon.secondary"
+icon-tertiary = "text.faint"
 overlay-shadow = "black / 20%"
 
 [bridge-hex]
@@ -942,12 +994,12 @@ overlay-shadow = "black / 20%"
 "#777777" = "text.faint"
 "#788188" = "text.faint"
 "#8000ff" = "purple.600"
-"#888888" = "icon.secondary"
+"#888888" = "text.faint"
 "#90cef1" = "accent.outline"
 "#932229" = "danger.fill"
 "#987107" = "warning.text"
 "#999999" = "text.faint"
-"#9aa5af" = "icon.secondary"
+"#9aa5af" = "text.faint"
 "#a2b9df" = "accent.outline"
 "#a2db7d" = "success.outline"
 "#aa252d" = "danger.text"

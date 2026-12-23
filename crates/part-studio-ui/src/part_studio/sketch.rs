@@ -8056,7 +8056,7 @@ impl PartStudioView {
                 }
             }))
         };
-        let mut bar = h_flex().flex_initial().min_w_0().overflow_hidden().gap(px(2.));
+        let mut bar = h_flex().h_full().flex_initial().min_w_0().overflow_hidden().joined().gap(px(2.));
         bar = bar
             .child(history_btn("sk-undo", "undo", "Undo (cmd+z/ctrl+z)", Box::new(Undo), can_undo, cx))
             .child(history_btn("sk-redo", "redo", "Redo (ctrl+y/shift+cmd+z)", Box::new(Redo), can_redo, cx))

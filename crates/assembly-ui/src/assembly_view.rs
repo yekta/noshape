@@ -6434,7 +6434,7 @@ impl AssemblyView {
                 h_flex()
                     .h(px(35.))
                     .px(px(5.))
-                    .gap(px(3.))
+                    .joined().gap(px(3.))
                     .child(type_select)
                     .child(div().flex_1())
                     // Live mate-hud.txt: the same icon as the dialog's flip.

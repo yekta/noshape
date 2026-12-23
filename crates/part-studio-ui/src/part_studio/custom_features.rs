@@ -220,7 +220,7 @@ impl PartStudioView {
         let main = match &face {
             Some(f) => {
                 let id = f.type_id.clone();
-                let btn = crate::ui::split_tool_button_with("tb-add-custom", crate::ui::initials_icon(&f.name), false, cx).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.start_feature(&id, window, cx)));
+                let btn = crate::ui::split_tool_button_with("tb-add-custom", crate::ui::initials_icon(&f.name).size(px(crate::ui::bar_icon())), false, cx).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.start_feature(&id, window, cx)));
                 let (name, id) = (f.name.clone(), f.type_id.clone());
                 let view = cx.entity();
                 let btn = btn.os_context_menu(move |m, _, cx| my_feature_menu(m, view.clone(), id.clone(), cx));

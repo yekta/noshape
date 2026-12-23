@@ -5379,7 +5379,7 @@ impl AssemblyView {
                     .h(px(40.))
                     .pl(px(5.))
                     .pr(px(5.))
-                    .gap(px(3.))
+                    .joined().gap(px(3.))
                     .border_b_1()
                     .border_color(rgb(0xeeeeee))
                     .child(header_btn("ins-other-home", "home", "Go to document filters".into()).on_click(cx.listener(|this, _: &ClickEvent, w, cx| this.other_docs_back(true, w, cx))))

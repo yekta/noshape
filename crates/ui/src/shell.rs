@@ -12,7 +12,7 @@ pub fn floating() -> bool {
 /// The bar of tools under the title bar.
 pub fn toolbar_card() -> Div {
     let t = t();
-    let bar = div().flex().flex_none().items_center().gap(px(t.space.xxs)).bg(paint(t.surface.panel)).overflow_hidden();
+    let bar = div().flex().flex_none().items_center().joined().gap(px(t.space.xxs)).bg(paint(t.surface.panel)).overflow_hidden();
     if !floating() {
         return bar.h(px(t.shell.toolbar)).px(px(t.space.xxs));
     }
@@ -51,12 +51,13 @@ pub fn toolbar_slot<E: Styled>(slot: E) -> E {
 /// The strip of buttons at the window's left, which open its panels.
 pub fn rail() -> Div {
     let t = t();
-    let rail = div().flex().flex_col().flex_1().min_h_0().w(px(t.shell.rail));
+    let rail = div().flex().flex_col().flex_1().min_h_0().joined();
     if floating() {
-        return rail.pl(px(t.shell.side)).pt(px(t.space.sm)).gap(px(t.space.xxs));
+        // The card it stands on starts at the margin.
+        return rail.w(px(t.shell.rail - t.shell.side)).ml(px(t.shell.side)).pt(px(t.space.sm)).gap(px(t.space.xxs));
     }
     let border = px(t.size.border);
-    rail.pt(px(t.space.xxs)).gap(px(t.space.xs)).bg(paint(t.shell.rail_fill)).border_color(paint(t.border.subtle)).border_r(border).border_t(border)
+    rail.w(px(t.shell.rail)).pt(px(t.space.xxs)).gap(px(t.space.xs)).bg(paint(t.shell.rail_fill)).border_color(paint(t.border.subtle)).border_r(border).border_t(border)
 }
 
 /// The card a floating [`rail`] stands on, down to the tab bar.
@@ -84,6 +85,7 @@ pub fn rail_mark(left: bool) -> Option<Div> {
 /// The strip of buttons at the graphics area's right edge.
 pub fn strip(strip: Div) -> Div {
     let t = t();
+    let strip = strip.joined();
     if !floating() {
         return strip.pt(px(t.size.border)).mr(px(-t.size.border));
     }
@@ -118,7 +120,7 @@ pub fn list_toggle(cell: Stateful<Div>, shown: bool, icon: impl FnOnce() -> AnyE
     let cell = cell.w(px(33.)).h(px(34.)).flex().items_center().cursor_pointer();
     if floating() {
         // As wide as the room between the list and a dialog.
-        let arrow = glyph(if shown { Glyph::ChevronLeft } else { Glyph::ChevronRight }, TAB, paint(t.icon.secondary));
+        let arrow = glyph(if shown { Glyph::ChevronLeft } else { Glyph::ChevronRight }, TAB, paint(t.text.faint));
         let tab = line(0.).w(px(TAB)).h_full().justify_center().rounded_r(px(t.radius.small)).bg(paint(t.surface.panel)).shadow(shadow(|s| &s.panel));
         return cell.group("list-toggle").child(tab.group_hover("list-toggle", move |d| d.bg(hover)).child(arrow));
     }
@@ -130,7 +132,7 @@ pub fn list_toggle(cell: Stateful<Div>, shown: bool, icon: impl FnOnce() -> AnyE
 /// Measure and its neighbours at the graphics area's bottom right.
 pub fn corner_tools(bar: Stateful<Div>) -> Stateful<Div> {
     let t = t();
-    let bar = bar.absolute().bottom_0().flex().items_center();
+    let bar = bar.absolute().bottom_0().flex().items_center().joined();
     if floating() {
         return bar.right(px(t.shell.side)).p(px(t.space.xs)).gap(px(t.space.xxs)).rounded(px(t.radius.panel)).bg(paint(t.surface.panel)).shadow(shadow(|s| &s.panel));
     }
@@ -140,7 +142,7 @@ pub fn corner_tools(bar: Stateful<Div>) -> Stateful<Div> {
 /// The Features or instance list beside the [`rail`].
 pub fn list_panel() -> Div {
     let t = t();
-    let list = div().flex().flex_col().size_full().bg(paint(t.surface.panel)).border_color(paint(t.border.subtle));
+    let list = div().flex().flex_col().joined().size_full().bg(paint(t.surface.panel)).border_color(paint(t.border.subtle));
     if !floating() {
         let border = px(t.size.border);
         return list.border_r(border).border_t(border).border_b(border);
@@ -151,7 +153,7 @@ pub fn list_panel() -> Div {
 /// The document's tabs under the 3D view.
 pub fn tab_bar() -> Div {
     let t = t();
-    line(t.shell.tab.gap).relative().w_full().min_w_0().flex_none().h(px(t.shell.tabs)).bg(paint(t.shell.tabs_fill))
+    line(t.shell.tab.gap).joined().relative().w_full().min_w_0().flex_none().h(px(t.shell.tabs)).bg(paint(t.shell.tabs_fill))
 }
 
 /// One of the document's tabs; `on` is the one shown.

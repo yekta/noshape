@@ -613,24 +613,22 @@ impl DrawingEditor {
                 .w(px(if editing { 295. } else { 210. }))
                 .pb(px(6.))
                 .bg(pal.dialog_bg)
-                .shadow(crate::drawing_chrome::dialog_shadow())
+                .map(noshape_ui::drawing_card)
                 .text_color(ink)
                 .text_size(px(12.))
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    h_flex()
-                        .h(px(28.))
-                        .pl(px(11.))
-                        .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).child(match (bom, editing) {
+                    noshape_ui::drawing_bar(28., 11.)
+                        .child(noshape_ui::drawing_title(match (bom, editing) {
                             (true, false) => "BOM table",
                             (false, false) => "Cut list table",
                             (true, true) => "BOM table properties",
                             (false, true) => "Cut list table properties",
                         }))
-                        .when(editing, |h| h.child(div().id("table-dlg-ok").w(px(28.)).h(px(27.)).flex().items_center().justify_center().bg(pal.accept).cursor_pointer().child(crate::drawing_chrome::ok_check(16.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_table_dlg(true, cx)))))
-                        .child(div().id("table-dlg-close").w(px(28.)).h(px(27.)).flex().items_center().justify_center().cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_table_dlg(false, cx)))),
+                        .when(editing, |h| h.child(div().id("table-dlg-ok").map(|d| noshape_ui::drawing_accept(d, false)).cursor_pointer().child(crate::drawing_chrome::ok_check(16.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_table_dlg(true, cx)))))
+                        .child(div().id("table-dlg-close").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_table_dlg(false, cx)))),
                 )
                 // Properties: the Reference link to the source tab (help TB18);
                 // inserting: Insert + the drawing's suitable sources.

@@ -6,13 +6,14 @@ use std::path::{Path, PathBuf};
 
 type Counts = BTreeMap<String, usize>;
 
-const KINDS: [(&str, &str); 6] = [
+const KINDS: [(&str, &str); 7] = [
     ("colour", "a role of the theme, e.g. noshape_theme::current().text.muted, or theme::p() on a screen that still has the old look"),
     ("size", "noshape_theme::current().size, .space or .font.size"),
     ("radius", "noshape_theme::current().radius"),
     ("shadow", "noshape_theme::current().shadow"),
     ("opacity", "noshape_theme::current().opacity, or a role that already has the right strength"),
     ("font", "noshape_theme::current().font"),
+    ("dead-space", ".joined() beside the gap, or a group of noshape_ui: no room between two things to click may be dead"),
 ];
 
 fn is_word(c: u8) -> bool {
@@ -59,19 +60,49 @@ fn typed_in(line: &str, mut found: impl FnMut(&'static str)) {
     }
 }
 
+fn indent(line: &str) -> usize {
+    line.len() - line.trim_start().len()
+}
+
+/// Whether the element whose builder has the plain gap `lines[at]` holds two or more things to click: read off the
+/// indentation, so what a function called there builds isn't seen.
+fn dead_space(lines: &[&str], at: usize) -> bool {
+    let line = lines[at];
+    if !line.contains(".gap(px(") && !line.contains(".gap_") || line.contains(".joined()") || line.trim_start().starts_with("let ") {
+        return false;
+    }
+    let depth = indent(line);
+    if lines[..at].iter().rev().take_while(|l| indent(l) >= depth).any(|l| indent(l) == depth && l.contains(".joined()")) {
+        return false;
+    }
+    let rest = lines[at + 1..].iter().take_while(|l| l.trim().is_empty() || indent(l) >= depth);
+    let mut clicks = 0;
+    for l in rest {
+        if indent(l) == depth && l.contains(".joined()") {
+            return false;
+        }
+        clicks += usize::from(l.contains(".on_click(") || l.contains(".on_mouse_down("));
+    }
+    clicks > 1
+}
+
 /// The counts of one source file, without its test modules.
 fn count(source: &str, counts: &mut Counts) {
-    let mut lines = source.lines();
-    while let Some(line) = lines.next() {
+    let all: Vec<&str> = source.lines().collect();
+    let mut lines = all.iter().copied().enumerate();
+    while let Some((at, line)) = lines.next() {
         if line.trim() == "#[cfg(test)]" {
-            let Some(item) = lines.by_ref().find(|l| !l.trim_start().starts_with("#[")) else { return };
+            let Some((_, item)) = lines.by_ref().find(|(_, l)| !l.trim_start().starts_with("#[")) else { return };
             if item.trim_end().ends_with('{') {
                 let end = format!("{}}}", &item[..item.len() - item.trim_start().len()]);
-                lines.by_ref().find(|l| l.trim_end() == end);
+                lines.by_ref().find(|(_, l)| l.trim_end() == end);
             }
             continue;
         }
         typed_in(line, |kind| *counts.entry(kind.into()).or_default() += 1);
+        if dead_space(&all, at) {
+            *counts.entry("dead-space".into()).or_default() += 1;
+        }
     }
 }
 
@@ -134,7 +165,7 @@ fn typed_in_looks_only_become_fewer() {
             let now = counts.get(kind).copied().unwrap_or(0);
             let limit = allowed.get(&(name.clone(), kind.into())).copied().unwrap_or(0);
             if now > limit {
-                over.push(format!("crates/{name} types in {now} looks of the kind \"{kind}\", {limit} are allowed: use {instead}"));
+                over.push(format!("crates/{name} has {now} of the kind \"{kind}\", {limit} are allowed: use {instead}"));
             }
             if limit.min(now) > 0 {
                 table += &format!("{name} {kind} {}\n", limit.min(now));
@@ -160,4 +191,10 @@ fn it_sees_what_is_typed_in() {
     let mut counts = Counts::new();
     count("a(px(1.));\n#[cfg(test)]\nmod tests {\n    fn f() {\n        px(2.);\n    }\n}\nb(px(3.));\n", &mut counts);
     assert_eq!(counts, Counts::from([("size".into(), 2)]));
+    let group = "h_flex()\n    .gap(t.space.xs)\n    .gap_1()\n    .child(a.on_click(f))\n    .child(b.on_click(f))\n";
+    for (source, dead) in [(group.to_string(), 1), (group.replace(".gap_1()", ".gap_1().joined()"), 0), (group.replace(".gap(t.space.xs)", ".joined()"), 0), (group.replace("b.on_click(f)", "b"), 0)] {
+        let mut counts = Counts::new();
+        count(&source, &mut counts);
+        assert_eq!(counts.get("dead-space").copied().unwrap_or(0), dead, "{source}");
+    }
 }

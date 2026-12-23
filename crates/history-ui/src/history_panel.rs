@@ -2231,7 +2231,7 @@ impl Render for HistoryPanel {
                     .flex_none()
                     .pl(px(5.))
                     .pr(px(6.))
-                    .gap(px(4.))
+                    .joined().gap(px(4.))
                     .child(div().flex_1().text_size(px(14.)).font_weight(FontWeight::BOLD).text_color(pal.text).child("Versions and history"))
                     // Live order (document/22): release, create version, compare, ×.
                     // Release management: a candidate with the active tab's objects

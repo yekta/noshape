@@ -251,7 +251,7 @@ impl DrawingEditor {
                 .w(px(295.))
                 .pb(px(6.))
                 .bg(pal.dialog_bg)
-                .shadow(crate::drawing_chrome::dialog_shadow())
+                .map(noshape_ui::drawing_card)
                 .text_color(gpui_kit::rgb(0x333333))
                 .text_size(px(12.))
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())

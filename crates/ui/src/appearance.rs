@@ -1,0 +1,111 @@
+use crate::{form_tab, form_tabs, medium, paint, t};
+use gpui_kit::prelude::FluentBuilder as _;
+use gpui_kit::{Div, Hsla, IntoElement, ParentElement as _, Pixels, Stateful, Styled, div, px};
+use noshape_theme::{AppearanceLook, FieldStyle, TabStyle};
+
+fn a() -> &'static AppearanceLook {
+    &t().appearance
+}
+
+pub fn appearance_ground() -> Hsla {
+    paint(a().ground)
+}
+
+/// What a see-through colour, and the colour square, lie on.
+pub fn appearance_frame() -> Hsla {
+    paint(a().frame)
+}
+
+/// A colour's corners.
+pub fn appearance_corner() -> Pixels {
+    px(a().swatch_radius)
+}
+
+/// One colour to choose: `colour` as it is in every theme, in its frame.
+pub fn appearance_swatch(cell: Stateful<Div>, colour: impl Into<Hsla>, taken: Option<impl IntoElement>) -> Stateful<Div> {
+    let a = a();
+    let fill = div().size(px(16.)).flex().items_center().justify_center().bg(colour.into()).rounded((px(a.swatch_radius - 1.)).max(px(0.)));
+    cell.size(px(18.)).p(px(1.)).bg(paint(a.frame)).child(fill.when_some(taken, |d, mark| d.shadow(vec![glow()]).child(mark)))
+}
+
+fn glow() -> gpui_kit::BoxShadow {
+    let spread = if a().swatch_radius > 0. { t().size.border } else { 0. };
+    let blur = if a().swatch_radius > 0. { 0. } else { 1. };
+    gpui_kit::BoxShadow { color: paint(a().taken), offset: gpui_kit::point(px(0.), px(0.)), blur_radius: px(blur), spread_radius: px(spread), inset: false }
+}
+
+/// Palette and Mixer.
+pub fn appearance_tabs(tabs: [Stateful<Div>; 2]) -> Div {
+    match t().form.tabs {
+        TabStyle::Underlined => div().flex().items_center().h(px(26.)).flex_none().border_b_1().border_color(paint(a().tab_line)).children(tabs),
+        TabStyle::Segmented => div().flex_none().px(px(5.)).child(form_tabs(tabs)),
+    }
+}
+
+/// One of [`appearance_tabs`], `width` wide where they are underlined.
+pub fn appearance_tab(tab: Stateful<Div>, taken: bool, width: f32, name: impl IntoElement) -> Stateful<Div> {
+    if t().form.tabs == TabStyle::Segmented {
+        return form_tab(tab, taken, name);
+    }
+    let on = paint(a().taken);
+    tab.w(px(width))
+        .h(px(26.))
+        .relative()
+        .flex()
+        .items_center()
+        .justify_center()
+        .text_size(px(12.))
+        .cursor_pointer()
+        .text_color(if taken { on } else { paint(t().text.primary) })
+        .when(taken, |d| d.font_weight(medium()).child(div().absolute().left_0().right_0().bottom_0().h(px(2.)).bg(on)))
+        .child(name)
+}
+
+/// The box of a colour's number, 27 px of a row; [`appearance_input`] goes in it.
+pub fn appearance_field(cell: Div, focused: bool) -> Div {
+    let line = paint(if focused { a().edit } else { a().line });
+    match t().field.style {
+        FieldStyle::Underlined => cell.h(px(27.)).border_b_1().border_color(line),
+        FieldStyle::Filled => cell.h(px(24.)).mt(px(1.)).rounded(px(t().radius.control)).border_1().border_color(line).bg(paint(t().surface.control)),
+    }
+}
+
+/// The text typed into [`appearance_field`].
+pub fn appearance_input<E: Styled>(input: E) -> E {
+    let height = match t().field.style {
+        FieldStyle::Underlined => 26.,
+        FieldStyle::Filled => 22.,
+    };
+    input.h(px(height)).text_size(px(a().text)).text_color(paint(a().ink)).pl(px(3.)).pr(px(2.))
+}
+
+/// What a field or a group of colours is called.
+pub fn appearance_label<E: Styled>(name: E) -> E {
+    name.text_size(px(12.)).line_height(px(16.)).text_color(paint(a().label))
+}
+
+/// The line under the setting with a list.
+pub fn appearance_choice<E: Styled>(field: E) -> E {
+    field.rounded(px(if t().field.style == FieldStyle::Filled { t().radius.control } else { 0. })).border_0().border_b_1().border_color(paint(a().line))
+}
+
+/// The slider's line and its knob.
+pub fn appearance_track<E: Styled>(line: E) -> E {
+    line.h(px(2.)).bg(paint(a().track))
+}
+
+pub fn appearance_knob<E: Styled>(knob: E) -> E {
+    let shade = gpui_kit::BoxShadow { color: gpui_kit::hsla(0., 0., 0., 0.6), offset: gpui_kit::point(px(0.), px(0.)), blur_radius: px(3.), spread_radius: px(0.), inset: false };
+    knob.size(px(11.)).rounded_full().bg(paint(a().knob)).border_1().border_color(paint(a().knob_line)).shadow(vec![shade])
+}
+
+/// The button that keeps a colour.
+pub fn appearance_add() -> Div {
+    let ink = paint(a().add);
+    div().size(px(19.)).flex().items_center().justify_center().rounded(px(a().swatch_radius)).border_1().border_color(ink).text_size(px(14.)).text_color(ink)
+}
+
+/// A picked face's name, and the sign that lets go of it.
+pub fn appearance_pick() -> (Hsla, Hsla) {
+    (paint(a().pick), paint(a().cross))
+}
