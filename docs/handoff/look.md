@@ -1,41 +1,45 @@
-# look: handoff (2026-12-23, 12:20 UTC)
+# look: handoff (2026-12-23, 13:04 UTC)
 
 Owns the icons, the 3D view's look and the view cube (docs/DESIGN.md; briefs in `/root/lead-scratch/design/prompt-common.txt`
 and `prompt-look.txt`). Everything shows only with `NOSHAPE_THEME=light|dark`; Classic is unchanged.
 
 ## State: branch `agent/look-icons`, worktree `/root/projects/noshape-wt/look-icons`
 
-Pushed as `parked/look-icons` (`d280e3ad7f`), tree clean.
+Pushed as `parked/look-icons` (`111ff62aa9`), tree clean. Bottom to top:
 
-- **Queued to land:** `c65d13f2` (loader, 355 icons, solid view cube, icon test). In check on vibe2, alone in its batch since
-  12:12. Approved by the lead.
-- **On top, not queued yet:** `af1ffbc052`, `16395520b1`, `db0b46ee46`, `fa188d2c30`, `1d1b45af42`: 427 more icons (**the set is
-  complete, 782**), the cube's idle arrows raised in dark (not looked at in the app yet), the aligned rectangle's base line in
-  the secondary tone, `sheet.py` for any canvas shape, the blank check by ink sum. Left as Classic's on purpose: colour
-  legends (`connectivity-analysis-*`, `dihedral-*`), `noshape-logo`, `tab-card-notch`.
-- **Last commit, `d280e3ad7f`:** docs/VIEW3D-LOOK.md (the 3D look's plan) and `crates/ops/tests/frame_gpu_perf.rs`.
-- **Tests:** app-core `--lib` on the 782 icons before `1d1b45af42`: 132 passed, 1 failed (`flat_icons_hold_roles_only`:
-  auto-version, hide-auto-versions, hatch-2-0). `1d1b45af42` fixes the three; `draw/mask.py`, a copy of that check, finds
-  nothing more. The real test hasn't run on the fix yet.
+- **Queued to land:** `c65d13f2` (loader, 355 icons, solid view cube, icon test). Its batch went red on design's and core's
+  changes, not on this one; the queue checks it again by itself.
+- **Lands as soon as that is on main** (lead, approved): up to **`e9e34cd2bc`**: the whole set (782 icons), the cube's idle arrows
+  raised in dark, the lead's second review (drawing dimensions and tables, tangent mate, fixed instance, `labs` names), the
+  second tone a step brighter in dark, `tools/icongen/toolbars.py`. `assets::` tests passed on it before the tone change
+  (`icon_roles` has a contrast test: run `cargo test -p noshape-app-core --lib icon` once more before land.sh).
+- `08ae7c2ee9`: docs/VIEW3D-LOOK.md and the GPU benchmark (works; numbers in the next commit's text).
+- `85ae5a6850`: **3D look steps 1 to 3**: `render/src/look.rs` (`Look` in `Style`, one uniform block), soft light, ground shadow
+  (`ground_shadow.rs`, `.wgsl`), Graphics preferences "Ground shadow" and "Soft light" (rows only in the new look; op
+  `ui preferences`), values in `scene/src/view_look.rs` until the theme files have them, `ops/tests/view_look_pictures.rs`. render
+  and scene compiled and drew right on the Mac (n2); app-core and ops not compiled since the settings came in.
+- `111ff62aa9`: **step 4, half**: rounded planes (whole rectangle still picked). Not compiled.
+- Not proven yet: Classic pixel for pixel the same (compare `*-classic.png` with pictures from code before `85ae5a6850`).
 
-## The GPU benchmark
+## The GPU baseline (Apple M6, NIST file turning, ms a frame)
 
-`NOSHAPE_PERF=1 cargo test -p noshape-ops --test all frame_gpu_perf:: -- --ignored --nocapture`: the NIST file turning, offscreen, at
-1600x1000 and 3200x2000 (2x), with occlusion off and at the default 37.5 %, three rounds; it prints `BENCH` lines. **No number yet.** The file
-holds a Part Studio of about 400 parts, no assembly tab: the first version stopped on that; the corrected one hasn't
-compiled yet. rb.sh drops env prefixes: run it through `bash -c 'NOSHAPE_PERF=1 …'`.
+1600x1000: 3.2 to 3.5 without occlusion, 8.3 to 9.0 with it (the default). 3200x2000: 5.3, and 15 to 19. The three occlusion
+passes cost more than all the rest. The 1 ms is judged without occlusion: those runs repeat within 0.3 ms. Run through
+`bash -c 'NOSHAPE_PERF=1 NOSHAPE_PERF_PASSES=1 cargo test -p noshape-ops --test all frame_gpu_perf:: -- --ignored --nocapture'`.
 
-## Running (ymini2, waiting for its one slot at 12:17)
+## Running (don't start again; each log ends with its exit lines)
 
-- app-core `--lib` on the fixed icons -> `/root/look-scratch/t12.log`; the benchmark -> `/root/look-scratch/p2.log`. Each ends with
-  `exit N`. Check the logs before starting either again.
+- ymini2, four runs ahead of it at 13:05: `85ae5a6850`: pictures, benchmark of both looks, render tests -> `/root/look-scratch/p4.log`,
+  pictures to `/root/look-scratch/shots/n3`.
+- spark, waiting for its slot: clippy of render, scene, app-core, ops -> `/root/look-scratch/c1.log`.
 
-## Pictures (`/root/look-scratch/out`)
+## Pictures
 
-- **All 782 icons:** `/root/lead-scratch/design/icons-all-light.png` and `icons-all-dark.png` (made by `draw/all.py`).
-- `final-b8.png`, `final-b9.png` (every icon of the last two batches, large and at 20 px), `b7-114746.png` (hatches, welds,
-  light and dark), `b8-115139.png` (batch 8 light and dark, before the circular flip and Add mate connector were redrawn).
-- App: `app2/cube-states.png` (light, all hover states), `app3/dark-all.png` (dark, with the old faint arrows).
+- Lead's folder `/root/lead-scratch/design/`: `icons-all-*.png`, `toolbars-{light,dark}-{1x,2x}.png` (approved).
+- `/root/look-scratch/out/n2.png`: Classic, light, dark side by side with the new light and the ground shadow (three models).
+- `/root/look-scratch/mac-look.sh <new name>` draws the working tree's pictures on the Mac into `shots/<name>`;
+  `draw/grid.py folder out.png` lays them out.
+- The cube: `out/app2/cube-states.png` (light), `out/app3/dark-all.png` (dark, still with the old faint arrows).
 
 ## Tools
 
@@ -52,9 +56,10 @@ compiled yet. rb.sh drops env prefixes: run it through `bash -c 'NOSHAPE_PERF=1 
 
 ## Next
 
-1. The land's result; if it failed, fix first.
-2. `t12.log` green: land the icons and arrows up to `1d1b45af42`. `p2.log`: put the numbers in VIEW3D-LOOK.md "Speed" (it says
-   "Not measured yet"), then land that commit.
-3. Build the app on vibe2 (after 13:00, load below 24), look at the dark arrows and the new icons in toolbars and dialogs.
-4. The 3D look in the plan's order once `noshape-theme` is on main (queued as `design-theme-64293edf`): uniform block and
-   `new_look` constant first, Classic proven unchanged. Move the role table and `solid_colors` into its theme files.
+1. `p4.log`, `c1.log`; fix what they say. Compare Classic before and after. Put both looks' numbers into VIEW3D-LOOK.md.
+2. `c65d13f2` on main: land up to `e9e34cd2bc`, then the benchmark commit, then steps 1 to 4 once green.
+3. App build on vibe2 (load was 86 at 13:03; below 24 only): dark arrows, new icons in toolbars and dialogs, shadow and planes.
+4. Shadow still to decide or do: none while sketching; fixed map bounds during a mate drag; a rotated part's ground uses its
+   box, so it can lie a little low. Plane names in the theme's font. Then highlights (step 5) and sketch graphics (step 6).
+5. When `noshape-theme` is on main (`design-theme-64293edf`, in check): the icon roles, `solid_colors` and `view_look.rs` move
+   into its theme files; neutral parts come from `parts.default`.
