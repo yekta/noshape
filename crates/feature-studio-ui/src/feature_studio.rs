@@ -1884,7 +1884,7 @@ impl FeatureStudioView {
             .when(labs, |d| d.cursor_pointer())
             .child(switch)
             .child(div().text_size(px(14.)).text_color(pal.text).child(crate::i18n::tr("Co-complete")))
-            .child(crate::assets::icon("onshape-labs-blue", 20., cx))
+            .child(crate::assets::icon("labs-blue", 20., cx))
             .when(labs, |d| {
                 d.on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                     this.co_complete = !this.co_complete;
