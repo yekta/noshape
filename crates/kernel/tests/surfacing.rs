@@ -723,15 +723,16 @@ fn coons_patches_between_two_half_cylinders_are_as_live() {
     let high = [rim(c1, 8.0, DVec3::X, DVec3::Y, 20.0), rim(c1, 8.0, DVec3::Y, -DVec3::X, 20.0)];
     let side = |e: &Shape, f: Option<&Shape>, continuity: Continuity| vec![FillEdge { edge: e.clone(), support: f.cloned(), continuity }];
     let (g0, g1, g2) = (Continuity::Position, Continuity::Tangent, Continuity::Curvature);
-    // (Live's second patch with a rim free, 800.175 and 804.913 mm²: ours 793.12 and 806.96, BOUNDARY-HELD-FREE-RIM.)
-    for (a, b, live1, live2) in [(g2, g2, 744.946, Some(799.184)), (g1, g1, 744.440, Some(799.201)), (g2, g0, 764.972, None), (g0, g2, 727.046, None)] {
+    // (Live's second patch with only the upper rim free, 800.175 mm²: ours 794.27, BOUNDARY-HELD-FREE-RIM.)
+    for (a, b, live1, live2) in [(g2, g2, 744.946, Some(799.184)), (g1, g1, 744.440, Some(799.201)), (g2, g0, 764.972, None), (g0, g2, 727.046, Some(804.913)), (g0, g0, 743.094, Some(801.715))] {
         let of = |k: usize, v0: Vec<FillEdge>, v1: Vec<FillEdge>| coons_surface_held(&[side(&low[k].0, (a != g0).then_some(&low[k].1), a), side(&high[k].0, (b != g0).then_some(&high[k].1), b), v0, v1], [1.0; 4]);
         let first = of(0, side(&top, None, g0), side(&mid, None, g0)).unwrap().shape;
         assert!((area(&first) * 1e6 - live1).abs() < 0.05, "{a:?} {b:?}: {}, live {live1}", area(&first) * 1e6);
         let Some(live2) = live2 else { continue };
+        let join = if a == g0 { g2 } else { a };
         let face = first.faces().remove(0);
         let shared = face.edges().into_iter().find(|e| distance(e, &make_vertex(mid.point_at(0.5).unwrap()).unwrap()).is_ok_and(|d| d.distance < 1e-6)).unwrap();
-        let second = of(1, side(&shared, Some(&face), a), side(&bottom, None, g0)).unwrap().shape;
+        let second = of(1, side(&shared, Some(&face), join), side(&bottom, None, g0)).unwrap().shape;
         assert!((area(&second) * 1e6 - live2).abs() < 0.06, "{a:?} {b:?}, held to the first: {}, live {live2}", area(&second) * 1e6);
         // The shared edge in cubic pieces that meet in their tangents only, 0.0003 mm off, as a Split leaves its edges: 784.03
         // where the blend took their errors for bends (c2-surf-workshop-singularities: 986 mm² for live's 964.14).
@@ -744,7 +745,7 @@ fn coons_patches_between_two_half_cylinders_are_as_live() {
         let knots: Vec<f64> = (0..=n).map(|i| i as f64).collect();
         let mults: Vec<u32> = (0..=n).map(|i| if i == 0 || i == n { 4 } else { 2 }).collect();
         let pieces = make_bspline(&poles, None, &knots, &mults, 3, false).unwrap();
-        let cut = of(1, side(&pieces, Some(&face), a), side(&bottom, None, g0)).unwrap().shape;
+        let cut = of(1, side(&pieces, Some(&face), join), side(&bottom, None, g0)).unwrap().shape;
         assert!((area(&cut) * 1e6 - live2).abs() < 0.3, "{a:?} {b:?}, held to the first along a cut edge: {}, live {live2}", area(&cut) * 1e6);
     }
 }

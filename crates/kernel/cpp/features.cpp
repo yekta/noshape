@@ -17203,6 +17203,13 @@ struct HeldSide
         d = std::max(d, c.Degree());
     return d;
   }
+  // The equal spans of the quintic spline a circle's arc runs as in live: one at 53 degrees, two at 90.
+  int arc_spans() const
+  {
+    if (cs.size() != 1 || cs[0].GetType() != GeomAbs_Circle)
+      return 1;
+    return (int)std::ceil((cs[0].LastParameter() - cs[0].FirstParameter()) / (M_PI / 3) - 1e-9);
+  }
   // The length in t of the side's first span, or its last, by the knots where the curve changes by over 0.01 mm: a curve
   // interpolated through many points (a side of an earlier held patch) has a knot at each.
   double first_span(bool last) const
@@ -17823,7 +17830,28 @@ OpOut op_coons_held(const OcShapeList& edges, rust::Slice<const uint32_t> counts
     for (size_t b = 0; b < 2; ++b)
       if (bent(2 + a) && bent(b))
         corner[a][b] = (ends[b][a][2] + ends[2 + a][b][2]) * 0.5;
-  // The own pole row of a side across the patch: a second derivative 1 at the side, gone after the first span.
+  // The third pole's basis function of the splines along a direction, x from one of its ends: a second derivative 1 there,
+  // gone after the first span, or running on over the simple knots of an arc's quintic.
+  auto third_pole = [&](size_t mate, bool last, double x) {
+    const int deg = degree(mate), spans = std::max(side[mate].arc_spans(), side[mate + 1].arc_spans());
+    if (spans > 1 && deg == 5)
+    {
+      std::array<double, 7> knot{};
+      for (int i = 1; i <= 3; ++i)
+        knot[(size_t)i + 3] = std::min(1.0, (double)i / spans);
+      std::array<double, 6> b{};
+      for (size_t i = 0; i < 6; ++i)
+        b[i] = x >= knot[i] && x < knot[i + 1] ? 1 : 0;
+      auto part = [](double a, double len) { return len > 0 ? a / len : 0; };
+      for (size_t d = 1; d <= 5; ++d)
+        for (size_t i = 0; i + d < 6; ++i)
+          b[i] = part(x - knot[i], knot[i + d] - knot[i]) * b[i] + part(knot[i + d + 1] - x, knot[i + d + 1] - knot[i + 1]) * b[i + 1];
+      return b[0] * knot[4] * knot[5] / 20;
+    }
+    const double span = std::min(side[mate].first_span(last), side[mate + 1].first_span(last)), y = x / span, z = 1 - y;
+    return z > 0 ? 0.5 * span * span * y * y * std::pow(z, deg - 2) : 0.0;
+  };
+  // The own pole row of a side across the patch.
   std::vector<double> own[4];
   for (size_t k = 0; k < 4; ++k)
   {
@@ -17831,12 +17859,8 @@ OpOut op_coons_held(const OcShapeList& edges, rust::Slice<const uint32_t> counts
       continue;
     const size_t mate = k < 2 ? 2 : 0;
     const bool   last = k % 2 == 1;
-    const double span = std::min(side[mate].first_span(last), side[mate + 1].first_span(last));
     for (double x : t)
-    {
-      const double y = (last ? 1 - x : x) / span, z = 1 - y;
-      own[k].push_back(z > 0 ? 0.5 * span * span * y * y * std::pow(z, degree(mate) - 2) : 0.0);
-    }
+      own[k].push_back(third_pole(mate, last, last ? 1 - x : x));
   }
   // The blend of a second derivative at end w of a direction: value and slope 0 at both ends, and at the other end the
   // second derivative too where that one is held in curvature.
