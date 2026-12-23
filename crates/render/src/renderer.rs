@@ -2493,13 +2493,17 @@ struct Pipelines {
     quad_index: Option<wgpu::Buffer>,
     msaa: u32,
     /// The [`Lazy`] pipelines are compiling (see [`Pipelines::start_deferred`]).
-    deferred_started: bool,
+    deferred_started: std::sync::atomic::AtomicBool,
 }
+
+/// The pipelines of the renderers on the process's one device ([`shared_device`]), by sample count and silhouette cull:
+/// made once, not again by every offscreen renderer.
+static SHARED_PIPELINES: std::sync::Mutex<Vec<(u32, bool, Arc<Pipelines>)>> = std::sync::Mutex::new(Vec::new());
 
 impl Pipelines {
     /// Compile the pipelines the first frame didn't need.
-    fn start_deferred(&mut self) {
-        if std::mem::replace(&mut self.deferred_started, true) {
+    fn start_deferred(&self) {
+        if self.deferred_started.swap(true, Ordering::AcqRel) {
             return;
         }
         for p in [
@@ -2589,9 +2593,11 @@ pub struct Renderer {
     /// plane and textures).
     section_caps: crate::section_caps::SectionCaps,
     cap_pipeline_layout: wgpu::PipelineLayout,
-    pipelines: Option<Pipelines>,
+    /// On the process's one device: its pipelines are [`SHARED_PIPELINES`].
+    on_shared_device: bool,
+    pipelines: Option<Arc<Pipelines>>,
     /// The other sample count's set (a software rasteriser's moving and settled frames, worker.rs).
-    pipelines_alt: Option<Pipelines>,
+    pipelines_alt: Option<Arc<Pipelines>>,
     /// Ambient occlusion pass (built for the current MSAA count when used).
     ao: Option<crate::ao::AoPass>,
     ao_alt: Option<crate::ao::AoPass>,
@@ -2811,7 +2817,9 @@ impl Renderer {
     /// device per renderer, dropped after each test, crashed lavapipe now and then inside libvulkan (GPU-TEST-SEGV).
     pub async fn new_async() -> Result<Self, RenderError> {
         let (adapter, device, queue) = shared_device()?;
-        Ok(Self::with_device(adapter, device.clone(), queue.clone()))
+        static SHADER: std::sync::OnceLock<wgpu::ShaderModule> = std::sync::OnceLock::new();
+        let shader = SHADER.get_or_init(|| Self::shader(device)).clone();
+        Ok(Self { on_shared_device: true, ..Self::with_shader(adapter, device.clone(), queue.clone(), shader) })
     }
 
     /// A renderer on the first adapter `prefer` accepts (e.g. the GPU the UI
@@ -2881,6 +2889,18 @@ impl Renderer {
     /// device should have [`Self::WANTED_FEATURES`] where the adapter has
     /// them and at least downlevel limits.
     pub fn with_device(adapter: &wgpu::Adapter, device: wgpu::Device, queue: wgpu::Queue) -> Self {
+        let shader = Self::shader(&device);
+        Self::with_shader(adapter, device, queue, shader)
+    }
+
+    fn shader(device: &wgpu::Device) -> wgpu::ShaderModule {
+        device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some("noshape-shaders"),
+            source: wgpu::ShaderSource::Wgsl(include_str!("shaders.wgsl").into()),
+        })
+    }
+
+    fn with_shader(adapter: &wgpu::Adapter, device: wgpu::Device, queue: wgpu::Queue, shader: wgpu::ShaderModule) -> Self {
         let adapter_info = adapter.get_info();
         let frames_in_flight = frames_in_flight_for(&adapter_info);
         log::info!("noshape renderer using {:?} ({:?})", adapter_info.name, adapter_info.backend);
@@ -2888,11 +2908,6 @@ impl Renderer {
         DEPTH_FORMAT_CHOICE.get_or_init(|| if float_stencil { wgpu::TextureFormat::Depth32FloatStencil8 } else { wgpu::TextureFormat::Depth24PlusStencil8 });
 
         crate::perf::milestone("renderer: device ready");
-        let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("noshape-shaders"),
-            source: wgpu::ShaderSource::Wgsl(include_str!("shaders.wgsl").into()),
-        });
-
         let globals_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
             label: Some("globals"),
             entries: &[
@@ -3057,6 +3072,7 @@ impl Renderer {
             section_caps,
             sil,
             cap_pipeline_layout,
+            on_shared_device: false,
             pipelines: None,
             pipelines_alt: None,
             ao: None,
@@ -3144,6 +3160,11 @@ impl Renderer {
             return;
         }
         self.pipelines_alt = self.pipelines.take();
+        let mut shared = self.on_shared_device.then(|| SHARED_PIPELINES.lock().unwrap_or_else(|e| e.into_inner()));
+        if let Some((_, _, p)) = shared.iter().flat_map(|s| s.iter()).find(|p| (p.0, p.1) == (msaa, self.sil.is_some())) {
+            self.pipelines = Some(p.clone());
+            return;
+        }
         let built = std::time::Instant::now();
         let m = PipelineMaker {
             device: self.device.clone(),
@@ -3238,7 +3259,7 @@ impl Renderer {
         // A selected face where it shows (depth tested): the band beside it in its boundary's colour.
         let mesh_body_face = lazy(LayoutKind::Main, P { label: "body-face", vs: "vs_mesh", fs: "fs_body_face", buffers: MESH_BUFFERS, format: crate::hover_outline::MASK_FORMAT, blend: None, depth: Some((false, ge)), bias: face, samples: msaa }, Extra { writes: wgpu::ColorWrites::GREEN, ..PLAIN });
         let compare_mix = lazy(LayoutKind::Main, P { label: "compare-mix", vs: "vs_background", fs: "fs_compare_mix", buffers: &[], format: PRESENT_FORMAT, blend: alpha, depth: None, bias: none, samples: 1 }, PLAIN);
-        self.pipelines = Some(Pipelines {
+        let pipelines = Arc::new(Pipelines {
             background,
             mesh_opaque,
             mesh_solid,
@@ -3291,8 +3312,12 @@ impl Renderer {
                 self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor { label: Some("line quad indices"), contents: bytemuck::cast_slice(&idx), usage: wgpu::BufferUsages::INDEX })
             }),
             msaa,
-            deferred_started: false,
+            deferred_started: false.into(),
         });
+        if let Some(shared) = &mut shared {
+            shared.push((msaa, self.sil.is_some(), pipelines.clone()));
+        }
+        self.pipelines = Some(pipelines);
         if crate::perf::enabled() {
             log::info!(target: "perf", "renderer: first-frame pipelines for {msaa}x MSAA built in {:.0} ms ({:.0} ms since start)", built.elapsed().as_secs_f64() * 1e3, crate::perf::process_start().elapsed().as_secs_f64() * 1e3);
         }
@@ -4372,7 +4397,7 @@ impl Renderer {
             }
         }
         if matches!(r.kind, ReadKind::Texture { .. } | ReadKind::Frame { .. })
-            && let Some(p) = &mut self.pipelines
+            && let Some(p) = &self.pipelines
         {
             p.start_deferred();
         }
