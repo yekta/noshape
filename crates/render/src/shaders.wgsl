@@ -275,7 +275,7 @@ fn shade(world: vec3<f32>, normal_in: vec3<f32>, front: bool, base: vec3<f32>) -
 // Onshape's lightFragment: `ambient` and `diffuse` times `base`, one light
 // from the viewer's upper right (diffuse 0.5) and the material's highlight.
 fn light_fragment(world: vec3<f32>, n: vec3<f32>, base: vec3<f32>, ambient: f32, diffuse: f32) -> vec3<f32> {
-    // On its own, so that Classic's sums round as they always did.
+    // On its own: with it in here, a few of Classic's pixels round otherwise on a Mac.
     if (g.look.soft_light != 0.0) { return soft_fragment(world, n, base, ambient, diffuse); }
     let right = normalize(cross(g.camera_fwd.xyz, g.camera_up.xyz));
     let light = normalize(right + g.camera_up.xyz - g.camera_fwd.xyz);
