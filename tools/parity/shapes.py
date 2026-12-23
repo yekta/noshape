@@ -118,8 +118,9 @@ def test():
     print(o + ('TEST OK' if ok else 'TEST FAILED')); return ok
 
 
-a = sys.argv[1:]
-if a[:1] == ['walk'] and len(a) == 4: walk(*a[1:])
-elif a[:1] == ['diff'] and len(a) in (5, 6): diff(*a[1:])
-elif a == ['test']: sys.exit(not test())
-else: sys.exit(__doc__)
+if __name__ == '__main__':
+    a = sys.argv[1:]
+    if a[:1] == ['walk'] and len(a) == 4: walk(*a[1:])
+    elif a[:1] == ['diff'] and len(a) in (5, 6): diff(*a[1:])
+    elif a == ['test']: sys.exit(not test())
+    else: sys.exit(__doc__)

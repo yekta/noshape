@@ -212,6 +212,12 @@ The LOST lines come first: solids with more than 10 % of their volume gone. Expl
 measure, only every 10th feature is measured; `NOSKIP=1` measures them all (the ten slow documents, into `<dir>-full`, which diff then takes).
 `shapes.py test` checks the check itself: it plants a shrunk body, a lost body and a missing walk, and must report all three.
 
+**Speed, feature by feature: `tools/parity/feature_times.py`** (core, 12-23). For every cut, and before a land that touches fillets, Booleans or
+volumes: `feature_times.py <last release's CLI> <the change's CLI> <docs dir> [<k>/<n>]`, both release builds, on one machine (a Mac: 2 parts
+side by side, about 2 minutes for 189 documents). It lists each feature that is over 20 % and 0.1 s slower after three more runs in turns
+(SLOW), each whose status changed (STATUS) and what couldn't be measured. A feature that fails counts too: failing slower is slower. Compare
+with the released CLI, not with an earlier build of main. `feature_times.py test` checks the check itself.
+
 **2026-10-26, this machine (16 cores, idle), after a full build, every test binary run back to back:**
 - Before the split: 98 binaries, 616 s of test time. Dominated by single tests: standard-content recipes vs live
   (144 s, 90 s, 34 s, 29 s, 28 s…), std_oracle (69 s), custom_features' std sheet metal (45 s), parting-line draft
