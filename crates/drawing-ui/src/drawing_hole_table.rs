@@ -460,7 +460,7 @@ impl DrawingEditor {
                 .w(px(200.))
                 .pb(px(8.))
                 .bg(pal.dialog_bg)
-                .shadow(crate::drawing_chrome::dialog_shadow())
+                .map(noshape_ui::drawing_card)
                 .text_color(ink)
                 .text_size(px(12.))
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
@@ -484,12 +484,7 @@ impl DrawingEditor {
                         .child(
                             div()
                                 .id("hole-table-ok")
-                                .w(px(28.))
-                                .h(px(27.))
-                                .flex()
-                                .items_center()
-                                .justify_center()
-                                .bg(pal.accept)
+                                .map(|d| noshape_ui::drawing_accept(d, false))
                                 .when(!origin, |d| d.opacity(0.3))
                                 .child(crate::drawing_chrome::ok_check(16.))
                                 .when(editing.is_some(), |d| d.cursor_pointer().on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_hole_table_props(true, cx))))
@@ -497,7 +492,7 @@ impl DrawingEditor {
                                 // pointer until a click places it.
                                 .when(editing.is_none() && origin, |d| d.cursor_pointer().on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.start_hole_table_placing(cx)))),
                         )
-                        .child(div().id("hole-table-close").w(px(28.)).h(px(27.)).flex().items_center().justify_center().cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                        .child(div().id("hole-table-close").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             if editing.is_some() {
                                 this.close_hole_table_props(false, cx);
                             } else {

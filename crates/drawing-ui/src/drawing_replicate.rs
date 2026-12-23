@@ -258,30 +258,23 @@ impl DrawingEditor {
                 .w(px(200.))
                 .pb(px(3.))
                 .bg(pal.dialog_bg)
-                .shadow(crate::drawing_chrome::dialog_shadow())
+                .map(noshape_ui::drawing_card)
                 .text_color(ink)
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    h_flex()
-                        .h(px(30.))
-                        .pl(px(11.))
-                        .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).child("Replicate region"))
+                    noshape_ui::drawing_bar(30., 11.)
+                        .child(noshape_ui::drawing_title("Replicate region"))
                         .child(
                             div()
                                 .id("rr-ok")
-                                .w(px(28.))
-                                .h(px(27.))
-                                .flex()
-                                .items_center()
-                                .justify_center()
-                                .bg(gpui_kit::rgb(if ready { 0x009500 } else { crate::drawing_chrome::OK_DISABLED }))
+                                .map(|d| noshape_ui::drawing_accept(d, !ready))
                                 .cursor_pointer()
                                 .child(crate::drawing_chrome::ok_check(18.))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_replicate(true, cx))),
                         )
-                        .child(div().id("rr-close").w(px(28.)).h(px(27.)).flex().items_center().justify_center().cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_replicate(false, cx)))),
+                        .child(div().id("rr-close").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_replicate(false, cx)))),
                 )
                 // The rectangle tool (live: center-point rectangle; pressed
                 // while placing).

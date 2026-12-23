@@ -374,9 +374,9 @@ impl DrawingEditor {
         // selection box "Select entities to measure", the unit "Inches (Drawing)" and Show dual unit.
         // The selection box: its caption, then a row per pick with its ✕ (live2 mu-mm-edge-mm-dual.png).
         let field = self.measure_pick_names().into_iter().enumerate().fold(
-            v_flex().mx(px(4.)).my(px(3.)).px(px(6.)).py(px(4.)).border_1().border_color(pal.accent).bg(gpui_kit::rgb(0xe8f1fb)).child(div().text_size(px(11.)).text_color(pal.text_muted).child("Select entities to measure")),
+            noshape_ui::drawing_picks("Select entities to measure"),
             |f, (i, name)| {
-                f.child(h_flex().h(px(22.)).text_size(px(13.)).child(div().flex_1().child(name)).child(div().id(("measure-pick-x", i)).px(px(4.)).cursor_pointer().text_color(pal.text_muted).child("×").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                f.child(noshape_ui::drawing_pick(name, div().id(("measure-pick-x", i)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some(m) = &mut this.measure
                         && i < m.len()
                     {
@@ -391,7 +391,7 @@ impl DrawingEditor {
         let results = (!rows.is_empty()).then(|| {
             let labels = rows.iter().fold(v_flex().items_end().pl(px(10.)), |c, (k, _)| c.child(format!("{k}:")));
             let values = rows.iter().fold(v_flex(), |c, (_, v)| c.child(v.clone()));
-            v_flex().px(px(8.)).pt(px(4.)).pb(px(6.)).text_size(px(13.)).child(div().child("Measurements (Projected geometry)")).child(h_flex().gap(px(8.)).child(labels).child(values))
+            v_flex().px(px(8.)).pt(px(4.)).pb(px(6.)).text_size(px(noshape_ui::t().drawing_dialog.text)).child(div().child("Measurements (Projected geometry)")).child(h_flex().gap(px(8.)).child(labels).child(values))
                 .when_some(relation, |c, r| c.child(div().pt(px(18.)).child(format!("Relation: {r}"))))
         });
         // Live2 wake-1118 (mu1c.png, mu-mm-units.png): live's fixed order, the drawing's own unit suffixed "(Drawing)"
@@ -428,21 +428,17 @@ impl DrawingEditor {
                 .left(px(self.dialog_left()))
                 .w(px(220.))
                 .bg(pal.dialog_bg)
-                .shadow(crate::drawing_chrome::dialog_shadow())
+                .map(noshape_ui::drawing_card)
                 .text_color(pal.text)
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    h_flex()
-                        .h(px(28.))
-                        .pl(px(11.))
-                        .border_b_1()
-                        .border_color(gpui_kit::rgb(0xd3d7d9))
-                        .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).child("Measure"))
-                        .child(div().id("measure-close").w(px(28.)).h(px(27.)).flex().items_center().justify_center().cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.toggle_measure(cx)))),
+                    noshape_ui::drawing_header()
+                        .child(noshape_ui::drawing_title("Measure"))
+                        .child(div().id("measure-close").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.toggle_measure(cx)))),
                 )
-                .child(v_flex().p(px(3.)).child(field).child(div().h(px(26.)).flex().items_center().border_b_1().border_color(gpui_kit::rgb(0xdddddd)).text_size(px(12.)).child(units)).child(dual_box).children(results))
+                .child(v_flex().p(px(3.)).child(field).child(noshape_ui::drawing_setting().child(units)).child(dual_box).children(results))
                 .into_any_element(),
         )
     }

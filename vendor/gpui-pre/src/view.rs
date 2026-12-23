@@ -342,6 +342,7 @@ struct ViewElementCacheKey {
     bounds: Bounds<Pixels>,
     content_mask: ContentMask<Pixels>,
     text_style: TextStyle,
+    hit_cell: Option<crate::joined::HitCell>, // NOSHAPE PATCH (joined.rs)
 }
 
 impl<V: View> Element for ViewElement<V> {
@@ -550,6 +551,7 @@ fn prepaint_view(
                     && element_state.cache_key.bounds == bounds
                     && element_state.cache_key.content_mask == content_mask
                     && element_state.cache_key.text_style == text_style
+                    && element_state.cache_key.hit_cell == window.hit_cell
                     && !window.dirty_views.contains(&entity_id)
                     && !window.refreshing
                     && element_state.frame + 1 == window.noshape_frame
@@ -597,6 +599,7 @@ fn prepaint_view(
                             bounds,
                             content_mask,
                             text_style,
+                            hit_cell: window.hit_cell,
                         },
                     },
                 )

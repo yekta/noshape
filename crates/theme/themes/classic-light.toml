@@ -124,7 +124,7 @@ toolbar = 40
 rail = 40
 icon-small = 12
 icon = 16
-icon-large = 24
+icon-tool = 20
 border = 1
 focus-ring = 2
 
@@ -515,6 +515,58 @@ check-radius = 2
 check-fill = "#ffffff"
 check-line = "#767676"
 check-on = "#0075ff"
+
+[appearance]
+ground = "#ffffff / 95%"
+frame = "#ffffff"
+swatch-radius = 0
+taken = "#1651b0"
+tab-line = "#eeeeee"
+label = "#666666"
+ink = "#000000"
+text = 13
+line = "#d7d7d7"
+edit = "#1651b0"
+track = "#777777"
+knob = "#ffffff"
+knob-line = "#888888"
+add = "#999999"
+pick = "#555555"
+cross = "#777777"
+
+[section]
+side = 3
+tab-line = "#d7d7d7"
+radius = 2
+line = "#d7d7d7"
+active = "bridge.accent"
+fill = "#ffffff"
+fill-active = "#def1fb"
+select-out = 3
+select-width = 194
+
+[section.plane]
+fill = "#ffffff"
+frame = "#cccccc"
+radius = 3
+dot = "#999999"
+line = "#999999"
+ink = "#666666"
+accept = "#009400"
+
+[drawing-dialog]
+shadow = [{ y = 0, blur = 4, color = "#9aa5af / 70%" }]
+line = "#d3d7d9"
+accept = "#009500"
+accept-off = "#cae8ca"
+text = 13
+
+[drawing-dialog.picks]
+radius = 0
+line = "bridge.accent"
+fill = "#e8f1fb"
+name = 11
+rule = "#dddddd"
 
 [measure]
 width = 220

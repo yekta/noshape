@@ -136,7 +136,7 @@ pub fn form_selection_gap() -> Option<AnyElement> {
 /// The choices of a [`form_tab`] row; ones that don't fit beside each other wrap.
 pub fn form_tabs(tabs: impl IntoIterator<Item = Stateful<Div>>) -> Div {
     let t = t();
-    let row = div().flex().flex_wrap().w_full().min_w_0().children(tabs);
+    let row = div().flex().flex_wrap().joined().w_full().min_w_0().children(tabs);
     match t.form.tabs {
         TabStyle::Underlined => row.items_center(),
         TabStyle::Segmented => row.min_h(px(t.size.control)).p(px(t.space.xxs)).rounded(px(t.radius.control)).bg(paint(t.segment.track)),
@@ -316,6 +316,7 @@ pub fn search_input(input: Div) -> Div {
 pub fn dropdown_list() -> Div {
     let t = t();
     div()
+        .joined()
         .rounded(px(t.list.radius))
         .bg(paint(t.list.fill))
         .border(px(t.size.border))
@@ -356,11 +357,12 @@ pub fn picks_box(id: impl Into<ElementId>, picking: Picking, picks: Vec<AnyEleme
     let empty = picks.is_empty();
     let inner = px(t.space.xs - t.size.border);
     field(picking == Picking::Active, picking == Picking::Error)
+        .joined()
         .id(id)
         .max_h(px(t.form.max_height / 4.))
         .overflow_y_scroll()
         .cursor_pointer()
-        .when(!empty, |d| d.items_start().p(inner).child(div().flex().flex_wrap().w_full().min_w_0().gap(px(t.space.xs)).children(picks)))
+        .when(!empty, |d| d.items_start().p(inner).child(div().flex().flex_wrap().joined().w_full().min_w_0().gap(px(t.space.xs)).children(picks)))
 }
 
 /// A pick in a [`picks_box`]; `wide` ones have a line each, to be put in order.

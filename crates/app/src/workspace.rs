@@ -1034,6 +1034,7 @@ impl Workspace {
                     .w_full()
                     .h_full()
                     .pr_2()
+                    .joined()
                     .gap(px(4.))
                     .on_hover(cx.listener(|this, h: &bool, _, cx| {
                         this.navbar_hovered = *h;
@@ -1755,6 +1756,7 @@ impl Workspace {
             .h_full()
             .items_start()
             .pl(px(5.))
+            .joined()
             .gap(px(2.))
             .overflow_x_scroll()
             .track_scroll(&self.tab_scroll)

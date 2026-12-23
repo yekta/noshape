@@ -145,7 +145,7 @@ fn reference_card(name: &str, version: Option<&str>, in_progress: bool, config: 
         .text_size(px(12.))
         .text_color(rgb(0x666666))
         .bg(rgb(0xffffff))
-        .shadow(crate::drawing_chrome::dialog_shadow())
+        .map(noshape_ui::drawing_card)
         .child(head)
         .when(!config.is_empty(), |d| d.child(h_flex().items_start().pl(px(4.)).pr(px(14.)).pt(px(1.)).pb(px(4.)).gap(px(11.)).child(labels).child(values)))
 }
@@ -2201,7 +2201,7 @@ impl DrawingEditor {
             .id("dr-row-rename")
             .w(px(205.))
             .bg(pal.dialog_bg)
-            .shadow(crate::drawing_chrome::dialog_shadow())
+            .map(noshape_ui::drawing_card)
             .text_color(rgb(0x333333))
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
             .on_mouse_move(cx.listener(Self::pointer_off_sheet))
@@ -2221,7 +2221,7 @@ impl DrawingEditor {
                     .border_color(rgb(0xd3d7d9))
                     .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).child("Rename"))
                     .child(div().id("row-rename-ok").w(px(28.)).h(px(27.)).flex().items_center().justify_center().bg(rgb(0x009500)).cursor_pointer().child(crate::drawing_chrome::ok_check(18.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.apply_row_rename(true, cx))))
-                    .child(div().id("row-rename-cancel").w(px(28.)).h(px(27.)).flex().items_center().justify_center().cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.apply_row_rename(false, cx)))),
+                    .child(div().id("row-rename-cancel").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.apply_row_rename(false, cx)))),
             )
             .child(div().p(px(4.)).child(Input::new(st).small()));
         // Live: the panel spans x 40..300 and the popup starts at 260.

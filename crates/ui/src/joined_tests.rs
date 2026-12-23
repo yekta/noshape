@@ -1,0 +1,208 @@
+//! No dead space between neighbours (docs/DESIGN.md "Components"): the pointer walks over each group pixel by pixel, in
+//! every theme, and exactly one item is under it everywhere; a click there takes that item.
+
+use crate::*;
+use gpui::TestAppContext;
+use gpui_kit::prelude::*;
+use gpui_kit::{AnyElement, App, Bounds, Context, Modifiers, Render, SharedString, Stateful, VisualTestContext, Window, WindowBounds, WindowOptions, div, point, px, size};
+use std::cell::RefCell;
+use std::collections::BTreeSet;
+use std::rc::Rc;
+
+const NAMES: [&str; 3] = ["a", "b", "c"];
+
+#[derive(Clone, Default)]
+struct Log {
+    hovered: Rc<RefCell<BTreeSet<usize>>>,
+    clicked: Rc<RefCell<Vec<usize>>>,
+}
+
+impl Log {
+    fn hover(&self, i: usize) -> impl Fn(&bool, &mut Window, &mut App) + 'static {
+        let hovered = self.hovered.clone();
+        move |on, _, _| {
+            if *on { hovered.borrow_mut().insert(i) } else { hovered.borrow_mut().remove(&i) };
+        }
+    }
+
+    fn click(&self, i: usize) {
+        self.clicked.borrow_mut().push(i);
+    }
+
+    fn cell(&self, i: usize) -> Stateful<Div> {
+        self.watch(i, div().id(NAMES[i]))
+    }
+
+    fn watch(&self, i: usize, item: Stateful<Div>) -> Stateful<Div> {
+        let log = self.clone();
+        item.on_hover(self.hover(i)).on_click(move |_, _, _| log.click(i))
+    }
+
+    fn button(&self, i: usize, button: Button) -> AnyElement {
+        let log = self.clone();
+        button.on_hover(self.hover(i)).on_click(move |_, _, _| log.click(i)).into_any_element()
+    }
+}
+
+struct Stage(Rc<dyn Fn() -> AnyElement>);
+
+impl Render for Stage {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div().size_full().flex().items_start().p(px(20.)).child(div().flex().debug_selector(|| "group".into()).child((self.0)()))
+    }
+}
+
+/// Walks along the middle of what `group` draws, `down` or across, from edge to edge. The first and last `edge` px are
+/// the container's own (a card's margin).
+#[track_caller]
+fn walk(cx: &mut TestAppContext, down: bool, edge: f32, group: impl Fn(&Log) -> AnyElement + 'static) {
+    cx.update(gpui_kit::init);
+    let group = Rc::new(group);
+    let mut wrong = Vec::new();
+    // On this thread only: the tests run side by side.
+    for (theme, _) in noshape_theme::SHIPPED {
+        noshape_theme::scoped(noshape_theme::shipped(theme).unwrap(), || walk_in(theme, cx, down, edge, group.clone(), &mut wrong));
+    }
+    assert!(wrong.is_empty(), "\n{}", wrong.join("\n"));
+}
+
+/// Walks along the middle and both sides of the group; what is wrong goes to `wrong`, a line for each stretch.
+fn walk_in(theme: &str, cx: &mut TestAppContext, down: bool, edge: f32, group: Rc<impl Fn(&Log) -> AnyElement + 'static>, wrong: &mut Vec<String>) {
+    let log = Log::default();
+    let build: Rc<dyn Fn() -> AnyElement> = Rc::new({
+        let (log, group) = (log.clone(), group.clone());
+        move || group(&log)
+    });
+    let bounds = Bounds { origin: point(px(0.), px(0.)), size: size(px(600.), px(400.)) };
+    let window = cx.update(|cx| cx.open_window(WindowOptions { window_bounds: Some(WindowBounds::Windowed(bounds)), ..Default::default() }, |_, cx| cx.new(|_| Stage(build))).unwrap());
+    let mut cx = VisualTestContext::from_window(window.into(), cx);
+    cx.run_until_parked();
+    let area = cx.debug_bounds("group").expect("the group is drawn");
+    let (from, to) = if down { (area.top(), area.bottom()) } else { (area.left(), area.right()) };
+    let (near, far) = if down { (area.left(), area.right()) } else { (area.top(), area.bottom()) };
+    for (line, beside) in [("middle", near + (far - near) / 2.), ("first side", near + px(edge + 0.5)), ("last side", far - px(edge + 0.5))] {
+        let mut at = from + px(edge + 0.5);
+        let mut seen: Vec<usize> = Vec::new();
+        let mut last = String::new();
+        while at < to - px(edge) {
+            let p = if down { point(beside, at) } else { point(at, beside) };
+            cx.simulate_mouse_move(p, None, Modifiers::default());
+            let hovered: Vec<usize> = log.hovered.borrow().iter().copied().collect();
+            log.clicked.borrow_mut().clear();
+            cx.simulate_click(p, Modifiers::default());
+            let clicked = log.clicked.borrow().clone();
+            let now = if hovered.len() == 1 && clicked == hovered { String::new() } else { format!("hovered {hovered:?}, clicked {clicked:?}") };
+            if now != last && !now.is_empty() {
+                wrong.push(format!("{theme}, {line}: {now} from {:?} of {:?}", at - from, to - from));
+            }
+            last = now;
+            seen.extend(hovered);
+            at += px(1.);
+        }
+        seen.dedup();
+        if seen != [0, 1, 2] {
+            wrong.push(format!("{theme}, {line}: the items in order were {seen:?}"));
+        }
+    }
+}
+
+fn sign() -> AnyElement {
+    glyph(Glyph::Check, 12., paint(t().text.primary)).into_any_element()
+}
+
+#[gpui::test]
+fn menu_items(cx: &mut TestAppContext) {
+    walk(cx, true, 0., |log| menu().w(px(200.)).children((0..3).map(|i| log.watch(i, menu_item(NAMES[i], None, NAMES[i], "", false, State::Idle)))).into_any_element());
+}
+
+#[gpui::test]
+fn dropdown_rows(cx: &mut TestAppContext) {
+    walk(cx, true, 1., |log| dropdown_list().w(px(200.)).children((0..3).map(|i| dropdown_row(log.cell(i), false))).into_any_element());
+}
+
+#[gpui::test]
+fn list_rows(cx: &mut TestAppContext) {
+    walk(cx, true, 0., |log| div().flex().flex_col().joined().w(px(200.)).children((0..3).map(|i| log.watch(i, row(NAMES[i], i, State::Idle)))).into_any_element());
+}
+
+/// The Features list: its rows reach the sides of the panel around them.
+#[gpui::test]
+fn panel_rows(cx: &mut TestAppContext) {
+    walk(cx, true, 1., |log| list_panel().w(px(200.)).h_auto().child(div().flex().flex_col().joined().children((0..3).map(|i| log.watch(i, row(NAMES[i], i, State::Idle))))).into_any_element());
+}
+
+#[gpui::test]
+fn tools(cx: &mut TestAppContext) {
+    walk(cx, false, 0., |log| toolbar_card().children((0..3).map(|i| log.button(i, tool_button(NAMES[i], sign(), None, State::Idle)))).into_any_element());
+}
+
+/// Both halves of a split tool, and the tool after it.
+#[gpui::test]
+fn split_tools(cx: &mut TestAppContext) {
+    walk(cx, false, 0., |log| {
+        let group = tool_group("split", log.button(0, split_tool_button("a", sign(), State::Idle)), log.button(1, tool_caret("b", sign(), State::Idle)));
+        toolbar_card().child(group).child(log.button(2, tool_button("c", sign(), None, State::Idle))).into_any_element()
+    });
+}
+
+/// The margins around the rail's and the strip's cards aren't theirs.
+#[gpui::test]
+fn rail_buttons(cx: &mut TestAppContext) {
+    walk(cx, true, 1., |log| rail().ml_0().children((0..3).map(|i| rail_cell(log.cell(i)).child(sign()))).into_any_element());
+}
+
+#[gpui::test]
+fn strip_buttons(cx: &mut TestAppContext) {
+    walk(cx, true, 0., |log| strip(div().flex().flex_col()).mr_0().children((0..3).map(|i| strip_cell(log.cell(i), false, false).child(sign()))).into_any_element());
+}
+
+#[gpui::test]
+fn corner_buttons(cx: &mut TestAppContext) {
+    walk(cx, false, 0., |log| {
+        let bar = corner_tools(div().id("bar")).relative().right_0();
+        bar.children((0..3).map(|i| log.button(i, icon_button(NAMES[i], sign(), Kind::Ghost, State::Idle)))).into_any_element()
+    });
+}
+
+#[gpui::test]
+fn document_tabs(cx: &mut TestAppContext) {
+    walk(cx, false, 0., |log| tab_bar().w_auto().children((0..3).map(|i| document_tab(log.cell(i).w(px(60.)), i == 1).child(NAMES[i]))).into_any_element());
+}
+
+#[gpui::test]
+fn dialog_tabs(cx: &mut TestAppContext) {
+    walk(cx, false, 0., |log| form_tabs((0..3).map(|i| form_tab(log.cell(i), i == 0, NAMES[i]))).w(px(240.)).into_any_element());
+}
+
+#[gpui::test]
+fn chips(cx: &mut TestAppContext) {
+    walk(cx, false, 1., |log| {
+        let chips = (0..3).map(|i| pick_chip(log.cell(i), false, false, false).w(px(60.)).child(NAMES[i]).into_any_element()).collect();
+        div().w(px(200.)).child(picks_box("box", Picking::No, chips)).into_any_element()
+    });
+}
+
+/// The choices bring their own clicks, so only those are watched.
+#[gpui::test]
+fn segments(cx: &mut TestAppContext) {
+    cx.update(gpui_kit::init);
+    let log = Log::default();
+    let build: Rc<dyn Fn() -> AnyElement> = Rc::new({
+        let log = log.clone();
+        move || {
+            let log = log.clone();
+            div().w(px(200.)).child(segmented("choice", NAMES.map(SharedString::from), 0, move |i, _, _| log.click(i))).into_any_element()
+        }
+    });
+    let window = cx.update(|cx| cx.open_window(WindowOptions::default(), |_, cx| cx.new(|_| Stage(build))).unwrap());
+    let mut cx = VisualTestContext::from_window(window.into(), cx);
+    cx.run_until_parked();
+    let area = cx.debug_bounds("group").unwrap();
+    for x in 0..200 {
+        cx.simulate_click(point(area.left() + px(x as f32 + 0.5), area.center().y), Modifiers::default());
+        assert_eq!(log.clicked.borrow().len(), x + 1, "a click {x} px into the choices");
+    }
+    let mut taken = log.clicked.borrow().clone();
+    taken.dedup();
+    assert_eq!(taken, [0, 1, 2]);
+}

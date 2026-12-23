@@ -190,21 +190,17 @@ impl DrawingEditor {
                 .left(px(self.dialog_left()))
                 .w(px(WIDTH))
                 .bg(pal.dialog_bg)
-                .shadow(crate::drawing_chrome::dialog_shadow())
+                .map(noshape_ui::drawing_card)
                 .text_color(ink)
                 .text_size(px(12.))
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    h_flex()
-                        .h(px(28.))
-                        .pl(px(11.))
-                        .border_b_1()
-                        .border_color(gpui_kit::rgb(0xd3d7d9))
-                        .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).child("Edge condition"))
-                        .child(div().id("ec-ok").w(px(28.)).h(px(27.)).flex().items_center().justify_center().cursor_pointer().bg(gpui_kit::rgb(0x009500)).when(!can_accept, |d| d.bg(gpui_kit::rgb(crate::drawing_chrome::OK_DISABLED))).child(crate::drawing_chrome::ok_check(18.)).when(can_accept, |d| d.on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_edge_condition_dlg(true, cx)))))
-                        .child(div().id("ec-cancel").w(px(28.)).h(px(27.)).flex().items_center().justify_center().cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_edge_condition_dlg(false, cx)))),
+                    noshape_ui::drawing_header()
+                        .child(noshape_ui::drawing_title("Edge condition"))
+                        .child(div().id("ec-ok").map(|d| noshape_ui::drawing_accept(d, !can_accept)).cursor_pointer().child(crate::drawing_chrome::ok_check(18.)).when(can_accept, |d| d.on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_edge_condition_dlg(true, cx)))))
+                        .child(div().id("ec-cancel").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_edge_condition_dlg(false, cx)))),
                 )
                 .child(
                     v_flex()

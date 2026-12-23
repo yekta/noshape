@@ -4712,7 +4712,7 @@ impl PartStudioView {
                 .id("part-studio-toolbar")
                 .w_full()
                 .relative()
-                .child(h_flex().flex_none().gap(px(2.)).child(self.toolbar_undo_redo(cx)))
+                .child(h_flex().flex_none().joined().gap(px(2.)).child(self.toolbar_undo_redo(cx)))
                 .child(div().absolute().top_0().left_0().right_0().flex().justify_center().child(self.render_paused_banner(cx)))
                 .into_any_element();
         }
@@ -4722,7 +4722,7 @@ impl PartStudioView {
         // the right edge).
         // Tool sets collapse from the right as the window narrows
         // (`toolbar_collapse_from`); the bar clips them when narrower still.
-        let mut bar = h_flex().flex_none().relative().gap(px(2.)).child(self.toolbar_undo_redo(cx)).child(crate::ui::tool_separator());
+        let mut bar = h_flex().h_full().flex_none().relative().joined().gap(px(2.)).child(self.toolbar_undo_redo(cx)).child(crate::ui::tool_separator());
         let customizing = self.ui.tb_custom.is_some();
         let hidden = self.ui.toolbar.hide_search;
         // Customize toolbar… edits a draft: the toolbar shows it.
@@ -4799,7 +4799,7 @@ impl PartStudioView {
             }
             first = false;
             bar = if customizing {
-                bar.child(crate::toolbar_customize::toolset(gi, h_flex().gap(px(2.)).children(buttons), true, field, cx))
+                bar.child(crate::toolbar_customize::toolset(gi, h_flex().joined().gap(px(2.)).children(buttons), true, field, cx))
             } else {
                 bar.children(buttons)
             };
@@ -4835,7 +4835,7 @@ impl PartStudioView {
                         })
                     }))
             })
-            .child(h_flex().flex_initial().min_w_0().overflow_hidden().child(bar))
+            .child(h_flex().h_full().flex_initial().min_w_0().overflow_hidden().child(bar))
             .when(!hidden, |d| {
                 d.child(
                     crate::ui::search_tools_toggle("tb-search", self.palette.is_some())
@@ -5604,6 +5604,7 @@ impl PartStudioView {
         }
         v_flex()
             .id("feature-list")
+            .joined()
             .debug_selector(|| "feature-list".into())
             .key_context("FeatureList")
             .track_focus(&self.ui.list_focus)
@@ -5677,7 +5678,7 @@ impl PartStudioView {
             })
             .filter(|(key, _, rows, _)| *key == "Parts" || !rows.is_empty())
             .collect();
-        let mut col = v_flex().size_full().id("parts-area").overflow_y_scroll();
+        let mut col = v_flex().size_full().id("parts-area").joined().overflow_y_scroll();
         let show_props = self.show_part_props(cx);
         for (title, key, rows, ids) in sections {
             let collapsed = self.ui.collapsed_sections.contains(key);

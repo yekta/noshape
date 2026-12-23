@@ -11,3 +11,8 @@ rust-version.workspace = true
 noshape-theme.workspace = true
 gpui-kit.workspace = true
 noshape-workspace-hack = { version = "0.1", path = "../workspace-hack" }
+
+[dev-dependencies]
+# The pointer walks of joined_tests.rs run on GPUI's test platform (docs/TESTS.md "UI keystroke tests").
+noshape-ui-test-support = { path = "../ui-test-support" }
+gpui = { package = "gpui-pre", version = "=0.3.9" }

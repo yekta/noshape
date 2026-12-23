@@ -7,23 +7,14 @@ use gpui_kit::component::Sizable as _;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
-/// The disabled ✓ cell's fill.
-pub const OK_DISABLED: u32 = 0xcae8ca;
-
 /// The ✕ of a drawing tool dialog's header (`{"button": "cancel"}` for the ui-parity driver).
 pub fn cancel_x(cx: &App) -> AnyElement {
-    crate::ui_script::wrap(crate::assets::icon("drawing-cancel", 17., cx), || "button:cancel".into())
+    crate::ui_script::wrap(noshape_ui::cancel_sign(crate::assets::icon("drawing-cancel", 17., cx)), || "button:cancel".into())
 }
 
 /// The ✓ of a drawing tool dialog's header, `size` px (`{"button": "ok"}` for the ui-parity driver).
 pub fn ok_check(size: f32) -> AnyElement {
-    crate::ui_script::wrap(crate::ui::glyph("check", size, gpui_kit::white()).into_any_element(), || "button:ok".into())
-}
-
-/// The drawing tool dialogs' shadow (live dom drawing-detail-dialog:
-/// `rgba(154, 165, 175, 0.7) 0 0 4px`).
-pub fn dialog_shadow() -> Vec<BoxShadow> {
-    vec![BoxShadow { color: hsla(208. / 360., 0.12, 0.645, 0.7), offset: point(px(0.), px(0.)), blur_radius: px(4.), spread_radius: px(0.), inset: false }]
+    crate::ui_script::wrap(noshape_ui::accept_sign(crate::ui::glyph("check", size, gpui_kit::white())), || "button:ok".into())
 }
 
 /// A [`DrCheckbox`] click handler, given the new value.

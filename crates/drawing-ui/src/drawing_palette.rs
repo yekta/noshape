@@ -1082,7 +1082,7 @@ impl DrawingEditor {
                 .rounded(px(6.))
                 .border_1()
                 .border_color(gpui_kit::rgb(0xbbbbbb))
-                .shadow(crate::drawing_chrome::dialog_shadow())
+                .map(noshape_ui::drawing_card)
                 .text_color(ink)
                 .capture_any_mouse_down(cx.listener(|this, _, _, cx| {
                     if let Some(p) = this.palette.as_mut().filter(|p| !p.touched) {

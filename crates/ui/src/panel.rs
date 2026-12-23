@@ -1,6 +1,6 @@
 use crate::{Glyph, Kind, State, bold, glyph, icon_button, line, paint, shadow, t};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{Div, ElementId, IntoElement, ParentElement as _, SharedString, Styled as _, div, px};
+use gpui_kit::{Div, ElementId, InteractiveElement as _, IntoElement, ParentElement as _, SharedString, Styled as _, div, px};
 use noshape_theme::PanelStyle;
 
 /// A panel over the 3D view, or beside it when the theme docks its panels.
@@ -20,7 +20,7 @@ pub fn panel() -> Div {
 /// The bar of tools over the 3D view.
 pub fn toolbar() -> Div {
     let t = t();
-    panel().flex_row().items_center().gap(px(t.space.xxs)).h(px(t.size.toolbar)).px(px(t.space.sm))
+    panel().flex_row().items_center().joined().gap(px(t.space.xxs)).h(px(t.size.toolbar)).px(px(t.space.sm))
 }
 
 pub fn toolbar_separator() -> Div {

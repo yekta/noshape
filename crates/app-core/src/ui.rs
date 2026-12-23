@@ -32,9 +32,13 @@ pub fn row_h() -> f32 {
 }
 /// List row text: 10pt (§2.2).
 pub const ROW_TEXT: f32 = 13.33;
-/// Toolbar icons and their button cell (§3.2).
+/// Icons of panel headers, the rail and tool menus, and a toolbar button's cell (§3.2).
 pub const TOOL_ICON: f32 = 20.;
 pub const TOOL_CELL: f32 = 32.;
+/// A toolbar's own icons; a larger one takes no more room than TOOL_ICON.
+pub fn bar_icon() -> f32 {
+    noshape_ui::t().size.icon_tool
+}
 /// The dropdown caret cell of a split tool (§3.2, measured 18 px live).
 pub const TOOL_CARET_W: f32 = 18.;
 /// Feature-list icons (17 px at 0.8 opacity, §3.4).
@@ -260,7 +264,7 @@ pub fn search_highlight<E: Styled>(b: E) -> E {
 /// A 32x32 toolbar button holding a 20 px full-color icon (§3.2). Add
 /// `.on_click` / `.dropdown_menu` to the result.
 pub fn tool_button(id: impl Into<ElementId>, icon: &str, active: bool, cx: &App) -> Button {
-    noshape_ui::tool_button(id, assets::icon(icon, TOOL_ICON, cx), None, tool_state(active)).w(px(TOOL_CELL)).h(px(TOOL_CELL))
+    noshape_ui::tool_button(id, assets::icon(icon, bar_icon(), cx), None, tool_state(active)).w(px(TOOL_CELL)).h(px(TOOL_CELL))
 }
 
 fn tool_state(active: bool) -> noshape_ui::State {
@@ -269,7 +273,7 @@ fn tool_state(active: bool) -> noshape_ui::State {
 
 /// The icon half of a split tool. Put it in a [`tool_group`] with a [`tool_caret`].
 pub fn split_tool_button(id: impl Into<ElementId>, icon: &str, active: bool, cx: &App) -> Button {
-    split_tool_button_with(id, assets::icon(icon, TOOL_ICON, cx), active, cx)
+    split_tool_button_with(id, assets::icon(icon, bar_icon(), cx), active, cx)
 }
 
 /// [`split_tool_button`] showing `content` (a custom feature's initials) in place of an icon.
@@ -279,7 +283,7 @@ pub fn split_tool_button_with(id: impl Into<ElementId>, content: impl IntoElemen
 
 pub use noshape_ui::{toggle_room, tool_group};
 pub fn sketch_split_tool_button(id: impl Into<ElementId>, icon: &str, active: bool, cx: &App) -> Button {
-    noshape_ui::sketch_split_tool_button(id, assets::icon(icon, TOOL_ICON, cx), tool_state(active)).w(px(TOOL_CELL)).h(px(TOOL_CELL))
+    noshape_ui::sketch_split_tool_button(id, assets::icon(icon, bar_icon(), cx), tool_state(active)).w(px(TOOL_CELL)).h(px(TOOL_CELL))
 }
 
 /// Onshape's toolbar tooltip: the title ("Extrude (shift+e)") appears first;
@@ -878,7 +882,8 @@ pub fn icon_button(id: impl Into<ElementId>, icon: &str, size: f32, on: bool, cx
 
 /// A toolbar button with an icon and a label, like Onshape's "Sketch" (§3.2).
 pub fn text_tool_button(id: impl Into<ElementId>, icon: &str, label: impl Into<SharedString>, active: bool, cx: &App) -> Button {
-    noshape_ui::tool_button(id, assets::icon(icon, TOOL_ICON, cx), Some(label.into()), tool_state(active)).h(px(TOOL_CELL))
+    let icon = div().mx(px((TOOL_ICON - bar_icon()) / 2.)).child(assets::icon(icon, bar_icon(), cx));
+    noshape_ui::tool_button(id, icon, Some(label.into()), tool_state(active)).h(px(TOOL_CELL))
 }
 
 /// A toolbar dropdown kept inside the window: it scrolls when its tools don't
@@ -1068,6 +1073,7 @@ pub fn undo_redo_with(doc: &Entity<crate::doc_model::DocModel>, cell: f32, tips:
     // Live: Undo @42, Redo @76 (dom/toolbar-partstudio.txt), 2 px apart like every tool.
     h_flex()
         .flex_none()
+        .joined()
         .gap(px(2.))
         .child(with_tooltip(
             "tt-undo",

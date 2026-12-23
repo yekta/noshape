@@ -240,10 +240,10 @@ impl DrawingEditor {
         let cell_text = if single { self.cell_text(cs.table, r0, c0) } else { String::new() };
         let row1 = if bom {
             h_flex().h(px(30.)).pl(px(1.)).gap(px(2.)).child(size_cols).child(size_rows).child(div().flex_1().min_w_0().pl(px(8.)).overflow_hidden().whitespace_nowrap().text_size(px(13.33)).child(cell_text)).child(override_box())
-        } else if sizes_only { h_flex().h(px(30.)).pl(px(1.)).gap(px(2.)).child(size_cols).child(size_rows) } else { h_flex()
+        } else if sizes_only { h_flex().h(px(30.)).pl(px(1.)).joined().gap(px(2.)).child(size_cols).child(size_rows) } else { h_flex()
             .h(px(30.))
             .pl(px(1.))
-            .gap(px(2.))
+            .joined().gap(px(2.))
             .child(icon_btn("cp-row-above", "cell-insert-row-above", "Insert row above", false, true, cx).on_click(table_op("Insert row above", std::rc::Rc::new(move |t: &mut Table| t.insert_row(r0)), Some((1, 0)))))
             .child(icon_btn("cp-row-below", "cell-insert-row-below", "Insert row below", false, true, cx).on_click(table_op("Insert row below", std::rc::Rc::new(move |t: &mut Table| t.insert_row(r1 + 1)), Some((0, 0)))))
             .child(icon_btn("cp-col-left", "cell-insert-col-left", "Insert column left", false, true, cx).on_click(table_op("Insert column left", std::rc::Rc::new(move |t: &mut Table| t.insert_col(c0)), Some((0, 1)))))
@@ -430,19 +430,15 @@ impl DrawingEditor {
                 .bottom(px(bottom))
                 .w(px(590.))
                 .bg(pal.dialog_bg)
-                .shadow(crate::drawing_chrome::dialog_shadow())
+                .map(noshape_ui::drawing_card)
                 .text_color(gpui_kit::rgb(0x333333))
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    h_flex()
-                        .h(px(28.))
-                        .pl(px(11.))
-                        .border_b_1()
-                        .border_color(gpui_kit::rgb(0xd3d7d9))
-                        .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).child("Cell"))
-                        .child(div().id("cp-close").w(px(28.)).h(px(27.)).flex().items_center().justify_center().cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    noshape_ui::drawing_header()
+                        .child(noshape_ui::drawing_title("Cell"))
+                        .child(div().id("cp-close").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.cell_sel = None;
                             cx.notify();
                         }))),

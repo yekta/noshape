@@ -601,13 +601,11 @@ impl DrawingEditor {
             .child(action("ct-insert", "table-insert", "Insert", d.studio.is_some(), d.chosen.is_none(), cx))
             .when_some(d.chosen.as_ref().map(|t| t.display.clone()), |r, n| r.child(div().flex_1().child(select("ct-table", n, table_items))));
         let close = |id: &'static str, cx: &mut Context<Self>| {
-            div().id(id).w(px(28.)).h(px(27.)).flex().items_center().justify_center().cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_custom_dlg(false, cx)))
+            div().id(id).map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_custom_dlg(false, cx)))
         };
-        let title = h_flex()
-            .h(px(28.))
-            .pl(px(11.))
-            .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).child(if editing { "Custom table properties" } else { "Custom table" }))
-            .when(editing, |h| h.child(div().id("ct-ok").w(px(28.)).h(px(27.)).flex().items_center().justify_center().bg(pal.accept).cursor_pointer().child(crate::drawing_chrome::ok_check(16.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_custom_dlg(true, cx)))))
+        let title = noshape_ui::drawing_bar(28., 11.)
+            .child(noshape_ui::drawing_title(if editing { "Custom table properties" } else { "Custom table" }))
+            .when(editing, |h| h.child(div().id("ct-ok").map(|d| noshape_ui::drawing_accept(d, false)).cursor_pointer().child(crate::drawing_chrome::ok_check(16.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_custom_dlg(true, cx)))))
             .child(close("ct-close", cx));
         let mut dlg = v_flex()
             .id("dr-custom-dlg")
@@ -618,7 +616,7 @@ impl DrawingEditor {
             .w(px(if editing { 300. } else { 210. }))
             .pb(px(6.))
             .bg(pal.dialog_bg)
-            .shadow(crate::drawing_chrome::dialog_shadow())
+            .map(noshape_ui::drawing_card)
             .text_color(ink)
             .text_size(px(12.))
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
@@ -753,7 +751,7 @@ impl DrawingEditor {
             .left(px(self.dialog_left() + 216.))
             .w(px(300.))
             .bg(pal.dialog_bg)
-            .shadow(crate::drawing_chrome::dialog_shadow())
+            .map(noshape_ui::drawing_card)
             .text_color(ink)
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
             .on_mouse_move(cx.listener(Self::pointer_off_sheet))

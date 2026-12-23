@@ -331,15 +331,10 @@ impl DrawingEditor {
     }
 
     pub(crate) fn dialog_header(title: &'static str, ok_on: bool, ok: impl Fn(&mut Self, &mut Context<Self>) + 'static, cancel: impl Fn(&mut Self, &mut Context<Self>) + 'static, ids: (&'static str, &'static str), cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
-        h_flex()
-            .h(px(28.))
-            .pl(px(11.))
-            .border_b_1()
-            .border_color(gpui_kit::rgb(0xd3d7d9))
-            .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).child(title))
-            .child(div().id(ids.0).w(px(28.)).h(px(27.)).flex().items_center().justify_center().bg(if ok_on { pal.accept } else { gpui_kit::rgb(crate::drawing_chrome::OK_DISABLED) }).child(crate::drawing_chrome::ok_check(18.)).when(ok_on, |e| e.cursor_pointer().on_click(cx.listener(move |this, _: &ClickEvent, _, cx| ok(this, cx)))))
-            .child(div().id(ids.1).w(px(28.)).h(px(27.)).flex().items_center().justify_center().cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| cancel(this, cx))))
+        noshape_ui::drawing_header()
+            .child(noshape_ui::drawing_title(title))
+            .child(div().id(ids.0).map(|d| noshape_ui::drawing_accept(d, !ok_on)).child(crate::drawing_chrome::ok_check(18.)).when(ok_on, |e| e.cursor_pointer().on_click(cx.listener(move |this, _: &ClickEvent, _, cx| ok(this, cx)))))
+            .child(div().id(ids.1).map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| cancel(this, cx))))
             .into_any_element()
     }
 
@@ -382,7 +377,7 @@ impl DrawingEditor {
                 .top(px(at[1] as f32))
                 .w(px(223.))
                 .bg(pal.dialog_bg)
-                .shadow(crate::drawing_chrome::dialog_shadow())
+                .map(noshape_ui::drawing_card)
                 .text_color(gpui_kit::rgb(0x333333))
                 .text_size(px(12.))
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
@@ -439,7 +434,7 @@ impl DrawingEditor {
                 .w(px(200.))
                 .pb(px(3.))
                 .bg(pal.dialog_bg)
-                .shadow(crate::drawing_chrome::dialog_shadow())
+                .map(noshape_ui::drawing_card)
                 .text_color(ink)
                 .text_size(px(12.))
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())

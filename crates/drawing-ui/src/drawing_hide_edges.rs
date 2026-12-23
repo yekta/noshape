@@ -7,7 +7,8 @@
 
 use crate::drawing_view::*;
 use crate::theme::p;
-use gpui_kit::component::{h_flex, v_flex};
+use gpui_kit::prelude::FluentBuilder as _;
+use gpui_kit::component::v_flex;
 use gpui_kit::*;
 use noshape_model::drawing::ViewId;
 use noshape_model::reference::{BodyId, TopoName};
@@ -92,11 +93,9 @@ impl DrawingEditor {
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    h_flex()
-                        .h(px(28.))
-                        .pl(px(10.))
-                        .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).child("Show/hide edges"))
-                        .child(div().id("he-ok").w(px(28.)).h(px(27.)).flex().items_center().justify_center().bg(pal.accept).cursor_pointer().child(crate::drawing_chrome::ok_check(16.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_hide_edges(true, cx))))
+                    noshape_ui::drawing_bar(28., 10.)
+                        .child(noshape_ui::drawing_title("Show/hide edges"))
+                        .child(div().id("he-ok").map(|d| noshape_ui::drawing_accept(d, false)).cursor_pointer().child(crate::drawing_chrome::ok_check(16.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_hide_edges(true, cx))))
                         .child(div().id("he-close").w(px(28.)).h(px(27.)).flex().items_center().justify_center().cursor_pointer().child(crate::ui::glyph("close", 14., pal.cancel)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_hide_edges(false, cx)))),
                 )
                 .child(div().px(px(10.)).pt(px(6.)).text_size(px(13.)).child("Select edges in a view to show/hide"))

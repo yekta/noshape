@@ -1,24 +1,31 @@
 //! Noshape's components (docs/DESIGN.md). They take every colour, size, radius and shadow from the theme's tokens, and
 //! their behaviour (focus, keys, delays, hit sizes) from the callers and the wrapped library. The gallery shows them all.
 
+mod appearance;
 mod button;
 mod dimension;
+mod drawing;
 mod field;
 mod form;
 mod icon;
+#[cfg(test)]
+mod joined_tests;
 mod measure;
 mod menu;
 mod modal;
 mod panel;
 mod row;
+mod section;
 mod segmented;
 mod shell;
 mod start;
 mod toggle;
 mod tooltip;
 
+pub use appearance::*;
 pub use button::{Button, Kind, State, button, icon_button, sketch_split_tool_button, split_tool_button, tool_button, tool_caret, tool_group};
 pub use dimension::*;
+pub use drawing::*;
 pub use field::{chip, dropdown_field, field, field_text, labelled, selection_field};
 pub use form::*;
 pub use icon::{Glyph, glyph};
@@ -27,6 +34,7 @@ pub use menu::{key_fill, menu, menu_frame, menu_item, menu_line, menu_line_heigh
 pub use modal::*;
 pub use panel::{dialog, dialog_header, panel, rail_button, toolbar, toolbar_separator};
 pub use row::{count, divider, related_line, rollback_line, row, section_header};
+pub use section::*;
 pub use segmented::segmented;
 pub use shell::*;
 pub use start::*;

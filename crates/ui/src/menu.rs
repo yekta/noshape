@@ -1,6 +1,6 @@
 use crate::{State, floating, line, paint, shadow, t};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{AnyElement, BoxShadow, Div, ElementId, InteractiveElement as _, IntoElement, ParentElement as _, SharedString, Stateful, StyleRefinement, Styled, div, point, px};
+use gpui_kit::{AnyElement, BoxShadow, Div, ElementId, InteractiveElement, IntoElement, ParentElement as _, SharedString, Stateful, StyleRefinement, Styled, div, point, px};
 use noshape_theme::KeyStyle;
 
 /// The box a menu's items stand in.
@@ -9,6 +9,7 @@ pub fn menu() -> Div {
     div()
         .flex()
         .flex_col()
+        .joined()
         .p(px(t.space.xs))
         .rounded(px(t.radius.popup))
         .bg(paint(t.surface.raised))
@@ -20,9 +21,9 @@ pub fn menu() -> Div {
 }
 
 /// The box of a menu that lays its rows out itself.
-pub fn menu_frame<E: Styled>(frame: E) -> E {
+pub fn menu_frame<E: Styled + InteractiveElement>(frame: E) -> E {
     let t = t();
-    frame.p(px(t.menu.inset)).rounded(px(t.radius.popup)).bg(paint(t.surface.raised)).border_color(paint(t.border.subtle)).shadow(shadow(|s| &s.popup))
+    frame.joined().p(px(t.menu.inset)).rounded(px(t.radius.popup)).bg(paint(t.surface.raised)).border_color(paint(t.border.subtle)).shadow(shadow(|s| &s.popup))
 }
 
 pub fn menu_row_corner<E: Styled>(row: E) -> E {
