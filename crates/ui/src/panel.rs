@@ -25,7 +25,7 @@ pub fn toolbar() -> Div {
 
 pub fn toolbar_separator() -> Div {
     let t = t();
-    div().flex_none().w(px(t.size.border)).h(px(t.size.icon)).mx(px(t.space.sm)).bg(paint(t.border.subtle))
+    div().flex_none().w(px(t.tool.line_width)).h(px(t.tool.line_height)).mx(px(t.tool.line_margin)).bg(paint(t.border.subtle))
 }
 
 /// A button of the rail that opens a panel; `news` puts a dot on it (an error in the panel).

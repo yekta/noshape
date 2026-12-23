@@ -1,6 +1,7 @@
 use crate::{State, line, paint, shadow, t};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{AnyElement, Div, ElementId, InteractiveElement as _, ParentElement as _, SharedString, Stateful, Styled as _, div, px};
+use gpui_kit::{AnyElement, Div, ElementId, InteractiveElement as _, IntoElement, ParentElement as _, SharedString, Stateful, Styled as _, div, px};
+use noshape_theme::KeyStyle;
 
 /// The box a menu's items stand in.
 pub fn menu() -> Div {
@@ -41,26 +42,43 @@ pub fn menu_separator() -> Div {
     div().flex_none().h(px(t.size.border)).mx(px(t.space.sm)).my(px(t.space.xs)).bg(paint(t.border.subtle))
 }
 
+/// What a row of the toolbar's menus holds: the tool's icon, its name and its keys.
+pub fn tool_menu_row(icon: impl IntoElement, name: impl Into<SharedString>, keys: Option<&str>) -> Div {
+    let t = t();
+    line(t.space.xs)
+        .relative()
+        .w_full()
+        .py(px(t.space.xs + t.space.xxs))
+        // (The library's menu item adds the last pixel.)
+        .pl(px(t.space.xs + t.size.border))
+        .child(div().flex().flex_none().child(icon))
+        .child(div().flex_1().mr(px(t.space.xs)).text_size(px(t.font.size.body)).text_color(paint(t.text.primary)).child(name.into()))
+        .children(keys.map(shortcut))
+}
+
 /// A command's keys: `shift-f`, `ctrl+m`.
 pub fn shortcut(keys: &str) -> Div {
     let t = t();
-    line(t.space.xxs).flex_none().children(keys.split(['-', '+']).filter(|k| !k.is_empty()).map(|key| {
+    let outlined = t.keys.style == KeyStyle::Outlined;
+    let keys = keys.split(['-', '+']).filter(|k| !k.is_empty()).map(|key| {
         let name = match key {
-            "shift" => "⇧".into(),
+            k if outlined => k.to_lowercase(),
             k if k.chars().count() == 1 => k.to_uppercase(),
             k => k[..1].to_uppercase() + &k[1..],
         };
-        div()
+        let key = div()
             .flex()
             .items_center()
             .justify_center()
-            .h(px(t.size.icon))
-            .min_w(px(t.size.icon))
-            .px(px(t.space.xs))
+            .h(px(t.keys.height))
+            .min_w(px(t.keys.min_width))
             .rounded(px(t.radius.small))
-            .bg(paint(t.state.pressed))
-            .text_size(px(t.font.size.caption))
-            .text_color(paint(t.text.secondary))
-            .child(name)
-    }))
+            .text_size(px(t.font.size.caption));
+        let key = match t.keys.style {
+            KeyStyle::Outlined => key.px(px(t.space.xxs)).border(px(t.size.border)).border_color(paint(t.border.control)).text_color(paint(t.text.primary)),
+            KeyStyle::Filled => key.px(px(t.space.xs)).bg(paint(t.state.pressed)).text_color(paint(t.text.secondary)),
+        };
+        key.child(name)
+    });
+    line(if outlined { 0. } else { t.space.xxs }).flex_none().h(px(t.keys.line)).items_end().children(keys)
 }

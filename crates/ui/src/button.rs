@@ -55,6 +55,7 @@ fn base(id: impl Into<ElementId>, kind: Kind, state: State, cx: &App) -> Button 
     let fill = match state {
         State::Idle | State::Disabled => fills.idle,
         State::Hover => fills.hover,
+        State::On if kind == Kind::Ghost => paint(t().tool.on),
         State::Pressed | State::On => fills.pressed,
     };
     let sunken = kind == Kind::Ghost && t().tool.pressed == ToolPressed::Sunken;
@@ -84,7 +85,6 @@ fn tool(id: impl Into<ElementId>, state: State, cx: &App) -> Button {
     let sunken = t.tool.pressed == ToolPressed::Sunken;
     base(id, Kind::Ghost, state, cx)
         .h(px(t.size.control))
-        .when(on, |b| b.bg(paint(t.tool.on)))
         .when(on && sunken, |b| b.shadow(vec![pressed_inset_shadow()]))
 }
 
