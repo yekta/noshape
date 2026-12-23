@@ -37,11 +37,16 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (2026-12-23 18:25 UTC; read this section first)
+## NOW (2026-12-23 18:27 UTC; read this section first)
 
 **0. Rules.** Noshape has its own look (docs/DESIGN.md): no work whose only aim is Onshape's look; which state shows when stays mine (P0 / P1). No new typed-in colours, sizes, radii, opacities. design and look ask before editing a part-studio-ui file I have open: small worktrees, land often.
 
 **Lead's order, 15:56:** 1) the cylinder axis P0 as soon as the full tests of its crates pass on the Mac; 2) qa's v0.4.111 list (TICKETS, "qa 12-23 15:4x"), first what misses on both apps; 3) live2's sketch sessions: replay each as it lands, UI misses mine, sketch ones skasm's; 4) the open tickets, look-only ones close as "own look". **Always run the full tests of every crate touched before queuing.** End the turn at 180k. Report only lands and blockers.
+
+**Lead, 18:3x (newest order):**
+- **fixa, fixb, fixc go to vibe2** (open again, idle, land queue empty): in its one slot (`~/bin/slot`), with ONE app built from the stack about to land (psui-uf3), then cancel the three spark tickets. NOT STARTED yet. Scripts to adapt: spark ~/tmp/psui/fixt.sh and drwpal.sh (list, limits 420 / 520 s, 6 apps), lists /root/psui-scratch/fix{a,b,c}.list; tickets of at most 90 minutes; the land queue goes first on vibe2. Cancelling on spark: only my own three waiting `slot timeout ... fixt.sh` processes, by literal pid checked first. (If kept on spark: bool's gate, design's compare, then mine.) A result there with the old app (5dfce96297) counts less than one with the new stack.
+- **TILE-DRAG-MIDDLE:** if live2's scan isn't there when the rest is ready, land without it.
+- Compact at 180k by ending the turn (this one reached 215k); the run on ymini2 goes on and queues the stack by itself.
 
 **1. On main since 18:24: the cylinder axis P0 (d333ae44fa, its ticket is ticked), the folder drag, a tile's right-click (32ab6e344a). psui-spark is clean and has nothing left to land.**
 
