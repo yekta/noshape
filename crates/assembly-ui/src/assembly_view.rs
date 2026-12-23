@@ -7488,7 +7488,7 @@ impl AssemblyView {
                     .left_0()
                     .right_0()
                     // Centered on the window (live), not the graphics area.
-                    .pr(px(crate::ui::RAIL_W + if self.ui.list_collapsed { 0. } else { crate::ui::left_panel_w(self.tab) }))
+                    .pr(px(crate::ui::rail_w() + if self.ui.list_collapsed { 0. } else { crate::ui::left_panel_w(self.tab) }))
                     .flex()
                     .justify_center()
                     .child(toasts)
@@ -7505,7 +7505,7 @@ impl AssemblyView {
                     .top(px(9.))
                     .left_0()
                     .right_0()
-                    .pr(px(crate::ui::RAIL_W + if self.ui.list_collapsed { 0. } else { crate::ui::left_panel_w(self.tab) }))
+                    .pr(px(crate::ui::rail_w() + if self.ui.list_collapsed { 0. } else { crate::ui::left_panel_w(self.tab) }))
                     .flex()
                     .justify_center()
                     .child(crate::os_ui::message_bubble_with_link(
@@ -7548,7 +7548,7 @@ impl AssemblyView {
                     .top(px(9.))
                     .left_0()
                     .right_0()
-                    .pr(px(crate::ui::RAIL_W + if self.ui.list_collapsed { 0. } else { crate::ui::left_panel_w(self.tab) }))
+                    .pr(px(crate::ui::rail_w() + if self.ui.list_collapsed { 0. } else { crate::ui::left_panel_w(self.tab) }))
                     .flex()
                     .justify_center()
                     .child(col)
@@ -7973,7 +7973,7 @@ impl AssemblyView {
     /// blink there renders it and not this view, which the workspace draws
     /// as a cached view (gpui renders a notifying view's ancestors again).
     pub fn front_host(&mut self, cx: &mut Context<Self>) -> (AnyView, f32) {
-        (self.slices(cx).front.into(), crate::ui::TOOLBAR_H)
+        (self.slices(cx).front.into(), crate::ui::toolbar_h())
     }
 
     /// The front layer (`front_host`), laid out as this view's area under
@@ -8431,9 +8431,9 @@ impl Render for AssemblyView {
             // Customizing: drawn every frame (a dragged tool leaves the bar
             // while the drag runs, and nothing notifies the cached slice).
             .child(if self.ui.tb_custom.is_some() {
-                div().w_full().h(px(crate::ui::TOOLBAR_H)).flex_none().child(slices.toolbar.clone()).into_any_element()
+                noshape_ui::toolbar_slot(div()).child(slices.toolbar.clone()).into_any_element()
             } else {
-                slices.toolbar.clone().cached(StyleRefinement::default().w_full().h(px(crate::ui::TOOLBAR_H)).flex_none()).into_any_element()
+                slices.toolbar.clone().cached(noshape_ui::toolbar_slot(StyleRefinement::default())).into_any_element()
             })
             .child(
                 h_flex()
@@ -8448,11 +8448,8 @@ impl Render for AssemblyView {
                     .when(!self.ui.list_collapsed, |d| {
                         d.child(
                             div().w(px(crate::ui::left_panel_w(self.tab))).h_full().flex_none().child(
-                                v_flex()
-                                    .size_full()
-                                    .bg(pal.panel)
-                                    .border_r_1()
-                                    .border_color(pal.border)
+                                noshape_ui::list_panel()
+                                    .when(!noshape_ui::floating(), |d| d.border_t_0().border_b_0())
                                     .children(list_head)
                                     .child(slices.rows.clone().cached(StyleRefinement::default().w_full().flex_1().min_h_0())),
                             ),

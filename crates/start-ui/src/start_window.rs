@@ -3034,7 +3034,7 @@ impl StartView {
     fn render_title_bar(&self, search_focused: bool, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
         TitleBar::new()
-            .h(px(crate::ui::NAVBAR_H))
+            .h(px(crate::ui::navbar_h()))
             .bg(pal.panel_inactive)
             .border_b_1()
             .border_color(pal.border)
@@ -4854,7 +4854,7 @@ impl Render for StartView {
             // The bell's panel under the top bar's right end (as in a document's window).
             .children(self.notifications_open.then(|| {
                 let view = cx.entity();
-                div().absolute().top(px(crate::ui::NAVBAR_H)).right(px(40.)).child(crate::notifications::panel(
+                div().absolute().top(px(crate::ui::navbar_h())).right(px(40.)).child(crate::notifications::panel(
                     move |_, cx| {
                         view.update(cx, |this, cx| {
                             this.notifications_open = false;

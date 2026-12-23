@@ -148,10 +148,49 @@ style = "checkbox"
 [field]
 style = "underlined"
 label = "inline"
+picking = "bridge.query-active"
 
 [segment]
 track = "bridge.panel-inactive"
 thumb = "surface.panel"
+
+[shell]
+navbar = 40
+toolbar = 36
+rail = 40
+list = 206
+tabs = 30
+side = 0
+gap = 0
+navbar-fill = "bridge.panel-inactive"
+rail-fill = "bridge.rail"
+rail-on = "#eaeaea"
+rail-ink = "#1651b0"
+rail-button = 31
+strip-other = "bridge.strip-inactive"
+strip-line = "#aaaaaa"
+tabs-fill = "bridge.tab-bar"
+
+[shell.tab]
+height = 27
+top = 0
+radius = 5
+gap = 0
+fill = "bridge.tab-inactive"
+on = "bridge.panel"
+text = "bridge.text-muted"
+on-text = "bridge.text"
+on-line = "bridge.accent"
+shadow = [{ y = 1, blur = 2, color = "#000000 / 12%" }]
+on-shadow = [{ y = 1, blur = 2, color = "#000000 / 12%" }]
+
+[search]
+height = 30
+top = 7
+bottom = 0
+left = 5
+right = 8
+gap = 14
 
 [list]
 row = 26
@@ -168,6 +207,8 @@ on = "accent.fill"
 on-text = "#ffffff"
 
 [form]
+left = 0
+top = 3
 width = 220
 max-height = 720
 fill = "bridge.dialog-bg"

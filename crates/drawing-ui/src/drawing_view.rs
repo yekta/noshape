@@ -167,7 +167,7 @@ pub fn open_tool_menu(entries: &[MenuEntry], ed: &Entity<DrawingEditor>, e: &Cli
     let (entries, ed2) = (entries.to_vec(), ed.clone());
     let menu = crate::os_menu::OsMenu::build(window, cx, move |m, w, cx| fill_os_menu(m.toolbar_list(), &entries, &ed2, w, cx));
     let x = e.position().x - px(34.);
-    crate::os_menu::open_anchored(point(x, px(crate::ui::NAVBAR_H + 36.)), Anchor::TopLeft, menu, window, cx);
+    crate::os_menu::open_anchored(point(x, px(crate::ui::navbar_h() + 36.)), Anchor::TopLeft, menu, window, cx);
 }
 
 /// Once the menu is gone, what is under the resting pointer is hovered (a browser's hover follows the page under it:
@@ -2903,7 +2903,7 @@ impl DrawingEditor {
             .on_action(cx.listener(|this, _: &ViewNormal, _, cx| this.set_tool(Tool::Note, cx)))
             .on_action(cx.listener(|this, _: &TogglePlanes, _, cx| this.set_tool(Tool::Projected { parent: None }, cx)))
             .on_key_down(cx.listener(Self::on_key))
-            .child(slices.toolbar.clone().cached(StyleRefinement::default().w_full().h(px(crate::ui::TOOLBAR_H)).flex_none()))
+            .child(slices.toolbar.clone().cached(noshape_ui::toolbar_slot(StyleRefinement::default())))
             .child({
                 // The open Sheets panel lies over the canvas (live2 shortcuts-1118: Ctrl+S leaves the sheet where it
                 // is); the closed one's sheet chips are on the canvas.

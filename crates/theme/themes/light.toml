@@ -180,10 +180,49 @@ style = "switch"
 [field]
 style = "filled"
 label = "stacked"
+picking = "surface.panel"
 
 [segment]
 track = "surface.app"
 thumb = "surface.panel"
+
+[shell]
+navbar = 52
+toolbar = 54
+rail = 60
+list = 248
+tabs = 60
+side = 12
+gap = 8
+navbar-fill = "surface.app"
+rail-fill = "surface.panel"
+rail-on = "state.pressed"
+rail-ink = "icon.primary"
+rail-button = 34
+strip-other = "surface.panel"
+strip-line = "border.subtle"
+tabs-fill = "surface.app"
+
+[shell.tab]
+height = 36
+top = 12
+radius = 10
+gap = 4
+fill = "white / 0%"
+on = "surface.panel"
+text = "text.secondary"
+on-text = "text.primary"
+on-line = "white / 0%"
+shadow = []
+on-shadow = [{ y = 1, blur = 2, color = "black / 4%" }, { y = 4, blur = 16, color = "black / 5%" }]
+
+[search]
+height = 32
+top = 0
+bottom = 6
+left = 8
+right = 4
+gap = 4
 
 [list]
 row = 30
@@ -200,6 +239,8 @@ on = "state.pressed"
 on-text = "text.primary"
 
 [form]
+left = 10
+top = 0
 width = 288
 max-height = 880
 fill = "surface.panel"

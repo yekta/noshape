@@ -360,7 +360,7 @@ fn rows() -> Vec<Row> {
             let (a, b) = (noshape_model::document::TabId::new_random(), noshape_model::document::TabId::new_random());
             crate::ui::remember_left_panel_w(a, 320.);
             near(crate::ui::left_panel_w(a), 320., "the widened tab")?;
-            near(crate::ui::left_panel_w(b), crate::ui::LEFT_PANEL_W, "another tab")
+            near(crate::ui::left_panel_w(b), crate::ui::left_panel_min_w(), "another tab")
         } },
         Row { id: "menus / a submenu opens on hover", live: "a ▸ row's submenu opens with no delay (one 10 ms poll) and closes ~30 ms after the pointer moves to another row", gap: false, check: |c, cx| {
             let (one, two, three) = ("Row 1".to_string(), "Row 2".to_string(), "Row 3".to_string());

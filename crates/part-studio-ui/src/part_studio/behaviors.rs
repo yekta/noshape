@@ -113,7 +113,7 @@ fn feature_dialog_pos_path() -> std::path::PathBuf {
 
 /// Where feature dialogs open (its top left in the graphics area).
 pub(crate) fn feature_dialog_pos() -> Point<Pixels> {
-    FEATURE_DIALOG_POS.with(|c| c.get()).map_or(point(px(0.), px(3.)), |(x, y)| point(px(x), px(y)))
+    FEATURE_DIALOG_POS.with(|c| c.get()).map_or_else(noshape_ui::form_place, |(x, y)| point(px(x), px(y)))
 }
 
 /// A feature dialog moved to `p` (kept for every tab; [`save_feature_dialog_pos`] stores it).

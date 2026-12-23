@@ -2345,7 +2345,7 @@ impl Render for FeatureStudioView {
             crate::cached_slice::Slice::observing(&t, &self.doc, cx);
             t
         });
-        let toolbar = toolbar.clone().cached(StyleRefinement::default().w_full().h(px(crate::ui::TOOLBAR_H)).flex_none());
+        let toolbar = toolbar.clone().cached(noshape_ui::toolbar_slot(StyleRefinement::default()));
         let below = |cell: &Rc<std::cell::Cell<Bounds<Pixels>>>| {
             let b = cell.get();
             point(b.left(), b.bottom() + px(2.))

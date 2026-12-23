@@ -4497,10 +4497,7 @@ impl FeatureDialog {
                             let h = self.live_h(LIVE_EMPTY_FIELD);
                             if items == 0 { h } else { 26. }
                         }))
-                        .rounded(px(2.))
-                        .border_1()
-                        .border_color(if error { pal.error } else if active || inner_active { pal.accent } else { pal.border })
-                        .bg(if active { pal.query_active } else if error { gpui_kit::rgb(0xf9ebec) } else { pal.panel })
+                        .map(|d| noshape_ui::group_box(d, active, active || inner_active, error))
                         .cursor_pointer()
                         .child(div().debug_selector(|| format!("qh-{path}")).track_focus(&arr_focus).px(px(6.)).when(items == 0, |d| d.pt(px(6.)).pb(px(5.)).text_size(px(12.)).line_height(px(13.33))).when(items > 0, |d| d.pt(px(7.)).text_size(px(10.)).line_height(px(9.))).text_color(pal.text_muted).child(crate::ui::spec_text(s.label)));
                     // Arrays may be reordered (live: unless PREVENT_ARRAY_REORDER)
@@ -4720,10 +4717,7 @@ impl FeatureDialog {
                     .mb(px(5.))
                     .p(px(4.))
                     .gap(px(4.))
-                    .rounded(px(2.))
-                    .border_1()
-                    .border_color(if blamed { pal.error } else { pal.border })
-                    .when(blamed, |d| d.bg(gpui_kit::rgb(0xf9ebec)))
+                    .map(|d| noshape_ui::group_box(d, false, false, blamed))
                     .child(
                         h_flex()
                             .justify_between()
@@ -4822,18 +4816,7 @@ impl FeatureDialog {
                     div()
                         .id(SharedString::from(format!("add-{path}")))
                         .debug_selector(|| format!("add-{path}"))
-                        .h(px(30.))
-                        .flex()
-                        .items_center()
-                        .justify_center()
-                        .rounded(px(3.))
-                        .border_1()
-                        .border_color(gpui_kit::rgb(0xaaaaaa))
-                        .bg(pal.panel)
-                        .hover(|d| d.bg(pal.panel_hover))
-                        .cursor_pointer()
-                        .text_size(px(14.))
-                        .text_color(pal.text)
+                        .map(noshape_ui::wide_button)
                         .child(format!("Add {item_label}"))
                         .map(|d| crate::ui_script::mark(d, || format!("button:Add {item_label}")))
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {

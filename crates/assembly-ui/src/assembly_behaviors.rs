@@ -700,6 +700,11 @@ pub(crate) const MEASURE_TOP: f32 = 279.;
 pub(crate) const MEASURE_RIGHT: f32 = 13.;
 
 impl AssemblyView {
+    /// Whether the instance list stands at the left of the graphics area.
+    pub fn list_open(&self) -> bool {
+        !self.ui.list_collapsed
+    }
+
     // ------------------------------------------------------------ targets
 
     /// Top-level instance under the cursor (graphics or instance list).

@@ -65,6 +65,8 @@ tokens! {
         boolean: BooleanLook,
         field: FieldLook,
         segment: SegmentLook,
+        shell: ShellLook,
+        search: SearchLook,
         list: ListLook,
         form: FormLook,
         button: ButtonLook,
@@ -117,11 +119,52 @@ choices! {
     MarkStyle { Icons = "icons", Plain = "plain" }
 }
 
-tokens! { FieldLook { style: FieldStyle, label: FieldLabel } }
+tokens! { FieldLook {
+        style: FieldStyle,
+        label: FieldLabel,
+        /// A field of picks taking the next one.
+        picking: Color,
+    } }
 
 tokens! {
     /// The track and the raised part of segmented tabs.
     SegmentLook { track: Color, thumb: Color }
+}
+
+tokens! {
+    /// The document window around the 3D view.
+    ShellLook {
+        /// The room each part takes, a floating one's margins included.
+        navbar: f32,
+        toolbar: f32,
+        rail: f32,
+        list: f32,
+        tabs: f32,
+        /// Left of the first and right of the last floating part.
+        side: f32,
+        /// Between floating parts.
+        gap: f32,
+        navbar_fill: Color,
+        rail_fill: Color,
+        rail_on: Color,
+        rail_ink: Color,
+        rail_button: f32,
+        /// The right strip's buttons beside the one whose panel is open, and their outline.
+        strip_other: Color,
+        strip_line: Color,
+        tab: ShellTab,
+        tabs_fill: Color,
+    }
+}
+
+tokens! {
+    /// The document's tabs under the 3D view.
+    ShellTab { height: f32, top: f32, radius: f32, gap: f32, fill: Color, on: Color, text: Color, on_text: Color, on_line: Color, shadow: Vec<ShadowLayer>, on_shadow: Vec<ShadowLayer> }
+}
+
+tokens! {
+    /// The search box over a list and the room around it.
+    SearchLook { height: f32, top: f32, bottom: f32, left: f32, right: f32, gap: f32 }
 }
 
 tokens! {
@@ -132,6 +175,9 @@ tokens! {
 tokens! {
     /// The feature dialogs.
     FormLook {
+        /// Where it opens in the graphics area.
+        left: f32,
+        top: f32,
         width: f32,
         max_height: f32,
         fill: Color,

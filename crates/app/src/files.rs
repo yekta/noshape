@@ -87,7 +87,7 @@ impl Render for DocLoading {
         gpui_kit::component::v_flex()
             .size_full()
             .bg(rgb(0xffffff))
-            .child(TitleBar::new().h(px(crate::ui::NAVBAR_H)))
+            .child(TitleBar::new().h(px(crate::ui::navbar_h())))
             .child(div().flex_1().relative().when(shown, |d| d.child(noshape_app_core::display_cache::loading_overlay(self.step))))
     }
 }

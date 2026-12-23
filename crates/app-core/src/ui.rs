@@ -11,13 +11,21 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
 /// Document top bar (§3.1).
-pub const NAVBAR_H: f32 = 40.;
+pub fn navbar_h() -> f32 {
+    noshape_ui::t().shell.navbar
+}
 /// Feature / sketch / assembly / drawing toolbar (§3.2).
-pub const TOOLBAR_H: f32 = 36.;
+pub fn toolbar_h() -> f32 {
+    noshape_ui::t().shell.toolbar
+}
 /// Left document-panel rail (§3.3).
-pub const RAIL_W: f32 = 40.;
+pub fn rail_w() -> f32 {
+    noshape_ui::t().shell.rail
+}
 /// Bottom tab bar (§3.5).
-pub const TAB_BAR_H: f32 = 30.;
+pub fn tab_bar_h() -> f32 {
+    noshape_ui::t().shell.tabs
+}
 /// Tree and list rows (§3.4).
 pub const ROW_H: f32 = 26.;
 /// List row text: 10pt (§2.2).
@@ -30,7 +38,9 @@ pub const TOOL_CARET_W: f32 = 18.;
 /// Feature-list icons (17 px at 0.8 opacity, §3.4).
 pub const LIST_ICON: f32 = 17.;
 /// Left panel default width (§3.4).
-pub const LEFT_PANEL_W: f32 = 206.;
+pub fn left_panel_min_w() -> f32 {
+    noshape_ui::t().shell.list
+}
 
 thread_local! {
     /// Each tab's list width (live: `left-content-pane<elementId>PanelLength` per user and per tab, feel/chrome.json
@@ -43,7 +53,7 @@ thread_local! {
             .unwrap_or_default(),
     );
     /// The width a tab not resized has: the default, or the one a replayed take's lane had (`set_default_left_panel_w`).
-    static DEFAULT_LEFT_W: std::cell::Cell<f32> = const { std::cell::Cell::new(LEFT_PANEL_W) };
+    static DEFAULT_LEFT_W: std::cell::Cell<f32> = std::cell::Cell::new(left_panel_min_w());
 }
 
 fn left_widths_path() -> std::path::PathBuf {
@@ -53,13 +63,13 @@ fn left_widths_path() -> std::path::PathBuf {
 /// Tab `tab`'s Features / instance list width. Onshape's splitter between it and the graphics (`div.os-splitter`, live
 /// dom/cursor-rows.json) widens it from the default; it never gets narrower, and each tab keeps its own.
 pub fn left_panel_w(tab: noshape_model::document::TabId) -> f32 {
-    LEFT_W.with(|m| m.borrow().get(&tab.0).copied()).unwrap_or_else(|| DEFAULT_LEFT_W.with(|w| w.get())).max(LEFT_PANEL_W)
+    LEFT_W.with(|m| m.borrow().get(&tab.0).copied()).unwrap_or_else(|| DEFAULT_LEFT_W.with(|w| w.get())).max(left_panel_min_w())
 }
 
 /// Every tab not resized is `w` px wide (a UI-script replay of a take recorded with a wider list: its graphics area as
 /// live's, qa START-VIEW-SCALE).
 pub fn set_default_left_panel_w(w: f32) {
-    DEFAULT_LEFT_W.with(|d| d.set(w.max(LEFT_PANEL_W)));
+    DEFAULT_LEFT_W.with(|d| d.set(w.max(left_panel_min_w())));
 }
 
 /// Tab `tab`'s list is `w` px wide from now on (not saved: [`drag_left_panel`] saves).
@@ -98,8 +108,8 @@ pub fn left_splitter() -> Stateful<Div> {
 /// all but 160 px of the graphics (live max x 1760 of 1920). True when the
 /// width changed.
 pub fn drag_left_panel(e: &DragMoveEvent<LeftSplitDrag>, tab: noshape_model::document::TabId) -> bool {
-    let max = (f32::from(e.bounds.size.width) - 160.).max(LEFT_PANEL_W);
-    let w = f32::from(e.event.position.x - e.bounds.left()).round().clamp(LEFT_PANEL_W, max);
+    let max = (f32::from(e.bounds.size.width) - 160.).max(left_panel_min_w());
+    let w = f32::from(e.event.position.x - e.bounds.left()).round().clamp(left_panel_min_w(), max);
     if w == left_panel_w(tab) {
         return false;
     }
@@ -982,7 +992,7 @@ pub fn with_rich_tooltip(id: impl Into<ElementId>, title: impl Into<SharedString
 
 /// The toolbar row: white, 36 px, no bottom border (§3.2).
 pub fn toolbar() -> Div {
-    h_flex().h(px(TOOLBAR_H)).flex_none().px(px(2.)).gap(px(2.)).bg(p().panel).overflow_hidden()
+    noshape_ui::toolbar_card()
 }
 
 /// The line between groups of tools.
@@ -1230,27 +1240,14 @@ pub fn alert(kind: AlertKind) -> Div {
 /// A button on a side rail: full width x 31 px, 20 px icon (§3.3, §3.6).
 /// `active` draws the 4 px blue indicator on the given edge.
 pub fn rail_button(id: impl Into<ElementId>, icon: &str, active: bool, indicator_left: bool, cx: &App) -> Stateful<Div> {
-    let pal = p();
-    div()
-        .id(id)
-        .relative()
-        .w_full()
-        .h(px(31.))
-        .flex()
-        .items_center()
-        .justify_center()
-        .cursor_pointer()
-        .hover(|d| d.bg(pal.panel_hover))
-        // Live (document/rail-panel-*, dk-996): the active one's icon and bar
-        // #1651b0 on #eaeaea; dark #90cef1 on the rail's own #2c2c2c.
+    noshape_ui::rail_cell(div().id(id))
+        // Live (document/rail-panel-*, dk-996): the active one's icon and bar are blue, on grey in the light theme only.
         .map(|d| {
-            let dark = noshape_scene::palette::is_dark();
             if !active {
                 return d.child(assets::icon(icon, TOOL_ICON, cx));
             }
-            let ink = if dark { 0x90cef1 } else { 0x1651b0 };
-            let bar = div().absolute().top_0().bottom_0().w(px(4.)).bg(gpui_kit::rgb_static(ink));
-            d.when(!dark, |d| d.bg(gpui_kit::rgb_static(0xeaeaea))).child(assets::icon_inked(icon, TOOL_ICON, ink, cx)).child(if indicator_left { bar.left_0() } else { bar.right_0() })
+            let ink = noshape_ui::t().shell.rail_ink;
+            d.bg(noshape_ui::paint(noshape_ui::t().shell.rail_on)).child(assets::icon_inked(icon, TOOL_ICON, ink.hex(), cx)).children(noshape_ui::rail_mark(indicator_left))
         })
 }
 
@@ -1403,7 +1400,7 @@ impl PanelOffsets {
         // Live's panel container: right of the 40 px rail (over the feature
         // list too), its top 3 px under the toolbar where feature dialogs
         // open ("Panels vs feature dialogs": snapped top = y 79).
-        let b = Bounds::from_corners(point(px(RAIL_W), e.bounds.top() + px(3.)), e.bounds.bottom_right());
+        let b = Bounds::from_corners(point(px(rail_w()), e.bounds.top() + px(3.)), e.bounds.bottom_right());
         let offset = match press.rect {
             Some(r0) => {
                 let r = Bounds { origin: r0.origin + (e.event.position - press.pointer), size: r0.size };
@@ -1709,11 +1706,11 @@ mod tests {
     fn a_replays_list_width_is_the_default_of_tabs_not_resized() {
         let (tab, resized) = (noshape_model::document::TabId(7), noshape_model::document::TabId(8));
         remember_left_panel_w(resized, 300.);
-        assert_eq!(left_panel_w(tab), LEFT_PANEL_W);
+        assert_eq!(left_panel_w(tab), left_panel_min_w());
         set_default_left_panel_w(587.);
         assert_eq!((left_panel_w(tab), left_panel_w(resized)), (587., 300.));
         set_default_left_panel_w(100.);
-        assert_eq!(left_panel_w(tab), LEFT_PANEL_W);
+        assert_eq!(left_panel_w(tab), left_panel_min_w());
     }
 
     /// Live's toolbar tooltips write the key in lower case (live2 p2b2 toolbar0: "Coincident (i)", "Concentric
