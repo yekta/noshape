@@ -661,3 +661,4 @@ feature_times.py still apply (Booleans and blends call these sums to accept a re
 - **Planes are almost square** (user, 12-23 17:40): in the new look a datum plane's corners are only slightly rounded, about 1.5 % of its shorter side (a theme value).
 - **No dead space between neighbouring items** (user, 12-23): docs/DESIGN.md "Components". Rows, tabs, menu items and buttons without a divider between
   them share the gap as hit area; the gap between their hover shapes is visual only. A test per component walks the pointer across the group.
+- **Hover and selected switch instantly** (user, 12-23): no opacity or colour transitions between an item's states, docs/DESIGN.md "Components".

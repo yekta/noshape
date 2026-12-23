@@ -66,6 +66,10 @@ the group's own edge; the hover, pressed and selected shape is drawn inset insid
 exactly one item under it, and hover, click, right click, drag, drop and tooltip all use that same area. The components do this
 themselves: a container never puts a plain `gap` or margin between such items. A divider or a real group break may be dead.
 
+**States switch at once** (user, 12-23). Hover, pressed, selected, focused and disabled looks change in the very next frame, on and off:
+no fade, no colour or opacity transition, no sliding highlight, in the components and in the 3D view alike. The `[motion]` tokens are
+only for things that open, close or move (a tooltip, a toast, the camera), never for a state.
+
 A click target never gets smaller than it is today. Text fits in all of the app's languages.
 
 ## Icons
