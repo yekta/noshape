@@ -78,6 +78,11 @@ The 7 drawing takes that had never been scored, on green def9307e4e: all match (
   steps). The takes need 19 to 20.5 min on vibe2 three at a time, so on 12-22 (load 50, green 8482f3e686) both were ended at the limit and gave no result ("not measured"; no panic in the shard log). Wanted: 3 s a step in
   `watchdog` and the same in run.py `run_one`, whose limit has to stay above it; and run.py's "no recording" line shows "UI-SCRIPT FAIL: not done after …" first, since it's cut at 600 characters before it gets there.
 
+## qa 12-23 10:4x: the early check of 7ef31806ad for v0.4.111 (against v0.4.110, 253 documents, 4,288 features, macOS release CLIs in turns)
+
+- [ ] P0 **SHELL-GPF-SPEED-0111 (bool)** (side: ours; holds v0.4.111) tickets/cli-shell-gpf, Part Studio 1 › Shell 3: v0.4.110 1359 ms, 7ef31806ad 2278 ms,
+  both Ok (median of 5). Suspect: dea9633c57 (the hose shells), being timed against its parent. Nothing else is slower; 0 Ok -> Error.
+
 ## qa 12-23 07:5x: the sample's part 5 (rest-5, 183 of 199 takes on 5cb14ec2fd); its 16 misses replayed on green 19e5750983 (suites/restmiss5): 6 match now, 10 left
 
 - [ ] P2 **SAMPLE-ASM-REST-REFERENCE (live2)** (the reference): drag16-asm-free s2, drag16-asm-revolute s3, asm42-gear-typed s62: live's instances stay at the identity in every step, also after a drag or a mate that moves the part (drag16-asm-revolute has "assemblyFrom": "rest"): the recorder read them at rest. Ours moves (asm-free by 8.77, 7.5, 3.6 mm). Record again with the moved transforms.
