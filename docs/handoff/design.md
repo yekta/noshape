@@ -1,48 +1,54 @@
-# design: current state (2026-12-23 11:34 UTC)
+# design: current state (2026-12-23 12:23 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md. Print at most ~40
 lines per call. Worktrees: noshape-wt/design-theme (branch agent/design-theme, step 1.1), design-ui (agent/design-ui, stacked
-on it), design-handoff (detached, only for this file). Scratch: /root/design-scratch.
+on it, pushed as parked/design-ui, 3bc487e454), design-handoff (detached, only for this file). Scratch: /root/design-scratch.
 
-## Step 1.1 (theme crate, Classic as theme files): being queued to land
+## Step 1.1 (theme crate, Classic as theme files): in the land queue
 
-- One commit on agent/design-theme. `/root/design-scratch/land1.log` has land.sh's answer (its clippy precheck runs first);
-  look for QUEUED there, then `git log origin/main --grep "design: the theme crate"`. **look is not told yet**: one line once it
-  is on main (id from /root/lead-scratch/roster.md): the format, `[view3d]` in crates/theme/themes/*.toml,
-  `noshape_theme::current().view3d`.
-- Proven: `proof_same_values` (every old constant against its token, both themes) passed by name; the proof is deleted now.
-  app-core and scene tests green; scene's T2 tests (11 ignored) not run. Clippy over the workspace clean (before the
-  workspace-hack change and the squash).
-- Not run yet: the theme tests with Classic dark's shortfalls listed (its first run found exactly those 9; the queue runs them),
-  and the tests of part-studio-ui, assembly-ui, drawing-ui and start-ui (the queue runs the edited crates').
-- `cargo hakari generate` was needed (toml 1): workspace-hack and Cargo.lock are in the commit.
-- **Owed: the picture compare**, old against new. On vibe2: `~/tmp/design/noshape-old` (green 23b75ea528, same crates as my base),
-  `noshape-new` (step 1.1 before the squash; only a test and workspace-hack changed since), `pxcmp.sh`. A background wait
-  (/root/design-scratch/pxwait.sh, 2 h limit, started 11:21) runs it once vibe2's load is under 24; log px1.log, pictures
-  ~/tmp/design/px1. If it stopped: a Mac's or spark's software renderer, or vibe2 after ~13:00 (the release). A recording
-  that differs: run it twice with the old binary first. Delete both binaries (2.3 GB) afterwards.
+- 64293edf, queued 11:38, CHECKING at 12:22. When `git log origin/main --grep "design: the theme crate"` finds it, **tell look
+  in one line** (id from /root/lead-scratch/roster.md, not told yet): the format, `[view3d]` in crates/theme/themes/*.toml,
+  `noshape_theme::current().view3d`. If it failed, fix that first.
+- Proven: every old constant against its token (the proof test is deleted). The picture compare, old build against new, 20
+  recordings in Classic light and dark, 142 pictures: 103 equal at once. The 24 recordings with a difference ran twice more
+  with both builds: 85 of their 88 steps have an old and a new picture that are equal to the pixel. Not matched:
+  view-cube-iso.dark 01 (looked at: same colours, lines not smoothed yet when the picture was taken), and
+  measure-two-faces.light 05 and view-cube-iso.dark 03 (the old build differs from itself there too; not looked at).
+  Both binaries, the pictures and design-theme's copy on vibe2 are deleted.
 
-## Stacked on agent/design-ui, not landed (four commits)
+## On agent/design-ui, not landed
 
-1. **Guard** (1.2): crates/app/tests/style_guard.rs counts typed-in colours, sizes, radii, shadows, opacities and fonts per UI
-   crate. Its table style_guard.txt is **empty**: fill it at landing time, from main's counts. LOWER_STYLE_GUARD=1 only
-   lowers, so the first filling needs the counts of the failing test's message (or a one-off script). Compiled alone it
-   counts today's code; not run through cargo yet.
-2. **light and dark** (1.3): themes, NOSHAPE_THEME=light|dark (`theme::start`), DM Sans in four weights with aligned
-   figures added by tools/fonts/make-ui-font.py (OFL). gpui's `set_hex_theme` now takes `dark` apart from the table, as `light`
-   has a table too. /root/design-scratch/contrast.py finds no shortfall in either; the crate's own contrast test has not run on
-   them. The app has not been built or looked at with them. Open: a fallback font for Greek, Cyrillic and Vietnamese (DM
-   Sans has none; ja and ko come from the system as today).
-3. **noshape-ui** (1.4): button, icon, tool and split buttons, rail button, field, selection field with chips, dropdown field,
-   segmented, toggle (switch or checkbox), row, section header, menu, tooltip, panel, toolbar, dialog. These are **looks only**:
-   app-core's behaviour (typing, focus and tab order, keys, tooltip delays, quantity stepping, OsSelect, OsMenu) is not moved over
-   yet, and no screen uses the crate.
-4. **noshape-gallery** (1.5): light and dark side by side (`noshape_theme::scoped`), reload on save (not tried), pictures with
-   /root/design-scratch/shots.sh (into /root/design-scratch/shots). The four pages drew; three fixes since are not redrawn.
-   No picture test yet. Tool icons are a stand-in magnifier.
+1. a53955fd21 **guard** (1.2): counts of typed-in looks per UI crate, filled; LOWER_STYLE_GUARD=1 lowers them. Without cargo:
+   `CARGO_MANIFEST_DIR=<design-ui>/crates/app [LOWER_STYLE_GUARD=1] /root/design-scratch/guard/guard`. Main may have moved: refresh.
+2. a95b532ee7 **light and dark** (1.3), DM Sans, NOSHAPE_THEME. No fallback font needed: no language of the app lacks letters in
+   DM Sans that the system didn't already supply; typed Greek and Cyrillic names should come from Roboto (not looked at).
+3. cfeb78c6a4, 6bcaabbb3e **noshape-ui and noshape-gallery** (1.4, 1.5).
+4. 5861c3aa04 tooltips and toolbar buttons; d7c9c00401 dialog checkboxes (switches in the new look); 1766d6faac icon buttons, menu
+   rows, shortcut keys, separators, tree rows; e43833e8dd the shared dialogs' buttons and checkboxes (os_ui), with a solid fill
+   and disabled colours added to the vendored gpui-component button (`ButtonCustomVariant::solid`).
+5. 3bc487e454 the feature dialog's switches cut their labels off; they get their label and the whole row now.
 
-/root/design-scratch/uicheck.sh is clippy of theme, ui and gallery on vibe2 (clippy needs no build slot there). It was clean
-before the last commit and the rebase.
+Checked: theme's 10 tests (after 1766d6faac); clippy of theme, ui, gallery, app-core and app-core's 130 tests on e43833e8dd, clean.
+**Not checked:** 3bc487e454 isn't compiled. Its run waits on spark since 12:17 (`pstest.sh spark`, log pstest.log: clippy, then
+the tests of theme, app-core, part-studio-ui). No other studio's tests have run with the new widgets, no ui-parity recording in
+light or dark was compared, the gallery's live reload isn't tried, and it has no picture test yet.
+
+The app was looked at in light and dark (build of 1766d6faac): Isolate and Extrude, coherent in both. Still in the old look
+there: the feature dialog's selection box, dropdown, fields and tabs, square panels, the rollback bar, toolbar and tab bar shape.
+
+Kept for later: wrappers in app-core that no longer need `cx` still take it (`_: &App`), as psui has their callers open;
+`checkbox_box` (Preferences' native look) and `search_tools_toggle` are not moved.
+
+## Pictures
+
+- /root/lead-scratch/design/: gallery-buttons, -fields, -lists, -panels.png (light left, dark right in each) and app-extrude-,
+  app-documents-{light,dark}.png. All from before e43833e8dd: the gallery still shows ⇧ (now "Shift") and no Cancel button,
+  the Extrude pictures the cut labels.
+- `/root/design-scratch/shots.sh vibe2` redraws the gallery into /root/design-scratch/shots (the Mac has no GPU for it).
+- `/root/design-scratch/appbuild.sh vibe2` builds the app and draws the gallery (16 min cold), then
+  `/root/design-scratch/themes.sh <recordings>` shows it in both themes. themes.sh needs two edits first: drop the noshape-old
+  part, and write `~/tmp/design/themes/sc` itself (starts.json, a link to files) instead of copying `try/sc`, which is deleted.
+- Edits made while an rb.sh build runs may be skipped by the next one: `touch -c` them.
 
 ## Classic's contrast shortfalls (listed in crates/theme/src/tests.rs, not to be fixed)
 
@@ -62,13 +68,13 @@ faint text on the four surfaces, button text in three states, danger text on its
 - `[bridge]` holds today's 58 `theme::p()` roles and `[bridge-hex]` the typed-in colours by their Classic light value. Both go at
   the switch-over.
 - Classic light and dark are exempt from the contrast rule only for the pairs listed in the test.
-- `NOSHAPE_THEME` isn't read yet; it comes with `light` and `dark`.
+- `NOSHAPE_THEME=light|dark` (on agent/design-ui) shows the new look; without it the app is Classic.
+- `[button]`, `[tool]`, `[row]`, `[keys]`, `[tooltip]` (on agent/design-ui) hold what Classic and the new look draw differently.
 
 ## Next
 
-1. Step 1.1 on main, tell look; the picture compare.
-2. Rebase design-ui, fill the guard's table, run its tests, land guard, themes, components one after the other.
-3. Look at the app with NOSHAPE_THEME=light and dark. Move the widgets' behaviour from app-core into noshape-ui with its
-   tests; the gallery's picture test.
-4. Send the lead the gallery's pictures, then step 2 of docs/DESIGN.md: the Part Studio screen (ask psui before editing a file of
-   crates/part-studio-ui it has open).
+1. 1.1 on main, tell look.
+2. Read pstest.log, fix. Rebase design-ui on main, refresh the guard, land in small pieces in the order above.
+3. The feature dialog (feature_dialog.rs and os_ui.rs are free; psui has part_studio/mod.rs, sketch.rs, input*.rs and
+   app-core's viewport.rs open): selection box with chips, dropdown, fields, tabs, from noshape-ui's looks.
+4. The gallery's picture test; then the rest of step 2 of docs/DESIGN.md, the Part Studio screen.
