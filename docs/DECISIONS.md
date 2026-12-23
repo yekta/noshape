@@ -649,3 +649,6 @@ feature_times.py still apply (Booleans and blends call these sums to accept a re
   short, which is its own ticket (P2) and the next one after the blend. Before it lands: core's patch check over both saves of every document,
   old against new; any other patch further from Onshape than before stops it. That check runs for every change to a surface builder from now on:
   a status that stays Ok says nothing about a wrong shape (v0.4.111's NO-GO).
+- **spark: builds and replays take turns** (lead, 12-23 14:35): plain cargo builds and tests now queue first come first served, and after each slot
+  job the waiting builds have 20 minutes before the next ticket starts. So neither starves the other; no need to wrap a build in a ticket.
+  A build wrapped in the same ticket as its own replays is fine too. Tickets stay at 90 minutes at most.
