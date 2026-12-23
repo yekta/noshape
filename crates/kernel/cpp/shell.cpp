@@ -15465,9 +15465,9 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
     std::vector<std::pair<TopoDS_Shape, TopoDS_Shape>> from;
     std::string                                        why;
     // (Bounded by its steps, the same on any machine: a free-form tube's Shell takes 11 s on a Mac, over the budget's 30
-    // on a slow one, main's CI on Windows; its time is its own.)
+    // on a slow one, main's CI on Windows; its time is its own, 300 s only a hang guard.)
     const ScopedWork work(SHEET_WORK);
-    const OwnTime    own(10 * blend_budget_seconds());
+    const OwnTime    own(300);
     const bool       ok = !outward && !removed.empty() && shell_by_sheets(base, removed, thickness, b.result, b.history, from, why, folding);
     if (dbg)
       std::fprintf(stderr, "sheets: work %llu steps%s, %.1f s\n", (unsigned long long)work.w.used, work.w.hit ? " (spent)" : "", own.took());
