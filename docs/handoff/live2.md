@@ -1,4 +1,4 @@
-# live2 handoff (12-23 01:24 UTC): RESUME HERE
+# live2 handoff (12-23 02:24 UTC): RESUME HERE
 
 live2 captures live Onshape for the other agents (UI takes, REST probes) and answers their questions. Everything older: docs/handoff/archive/live2.md.
 Scratch = /root/live2-scratch/l24 (`l24` below); recorder = /root/live2-scratch/uip/run.mjs + patch.js + selpx.py.
@@ -24,18 +24,23 @@ Scratch = /root/live2-scratch/l24 (`l24` below); recorder = /root/live2-scratch/
 - "EDGE = over 60 orange px in a view's box" is a convention our test export copies: a short edge under the tool's cursor (51 to 57 px) reads [].
 
 ## Settled since 23:48 (all in live/REQUESTS.md and the relay)
-- skasm: RIM-DRAG-PATH (live/skasm/rim-drag-1222.json), DIM-INSIDE-LOOP (sketch/dimloop.json), HINGE stays P3 without a retake.
-- psui: FILLED-FIELD-ROW (psui/filled-field-row-1223.json), EXTEND-PICKED-LINE-COLOUR (sketch/extpicked.json), LINEREACH-DRAW (sketch/linereach-1223.json, two identical takes).
-- qa 19:48: items 1, 3 to 6. 5ef86a5f5e (doc-units-angle-decimals, ps-shift-mod-click-faces) is on main and named. ff754554 (four dr441 takes, pi193-int-dim-length) is queued; needed LAND_BIG_DELETE=1, because the Insert dialog now lists one Part Studio instead of 30. "live2 uip dr441" is deleted.
+- skasm: RIM-DRAG-PATH, DIM-INSIDE-LOOP, HINGE stays P3. ARC-MID-SPLIT (sketch/arcmidsplit.json): a constraint icon lies over that arc's middle, live lights the icon and the click selects the constraint (three takes, seen in the pixels); nothing special about the Origin.
+- psui: FILLED-FIELD-ROW, EXTEND-PICKED-LINE-COLOUR, LINEREACH-DRAW.
+- qa 19:48: items 1, 3 to 6 on main (5ef86a5f5e, 86c2a0ba). Item 2: 15 vs-ps-* retakes queued as 55f50980 (nothing changed in live, they now hold `variables`); named for qa in the relay.
 
-## Recording or queued, and where each answer goes
-- skasm DRAGCLICK: dragclick2--t1 = --t2, sketch/dragclick.json, relay. Only b, c, f count (there the drag moved something: the first click after does nothing, the second is ordinary). In a, d, e, g, h, i nothing moved, as the pointer hadn't moved since the selecting click. hm1223-dragclick3--t1/--t2 (L2) leave and come back first: `python3 c421/dcread.py <name>`, and check that each drag moved geometry (skallfull before / after) and the hlog `pre` (labels still-<case>, back-<case>).
-- skasm ARC-MID-SPLIT: sketch/arcmidsplit.json has -a and -b (Origin arc not lit, not split; off the Origin 4 of 4 split). hm1222-arcmid-d (L2) draws the off-Origin arc first: `python3 c421/arcread.py hm1222-arcmid-d`.
-- skasm CIRCLE-OVER-SIDE: hm1223-circleoverside--t1/--t2 (L2; seed c421/mkcos.py). Labels <case><px from the side>:lit / :sel, `on` = Show constraints on. Check first that the polygon, the four circles and four lines exist and that f's circle and g's line are construction -> sketch/circle-over-side.json.
-- skasm midspan: b45, b80, c80 on L4, the rest on L2 (c420/ana_mid.py) -> levelpar.json `midspan`.
-- psui: fl364-folder-drag-out, msp372-pick-then-open, measure-three-faces --t1/t2 (L2; c421/cmpstate.py) -> REQUESTS 21:36.
-- qa item 2: 15 vs-ps-* and vs-insert-set-last-viewed (L4). The first two are fine: `variables` is read and the start document gets made. `python3 c421/ssum.py NAME…` groups what differs from the stored take. Then landretake.py put, land, name the commit for qa.
-- Lessons: a drag of 1 or 2 moves changes nothing, and Ctrl+Z after it removes the step before: put spare far Points in the setup. A line end within 8 px of being plumb with another end snaps VERTICAL (11 px is clear). "Target crashed" in rt/<name>.log = no output: queue it again. A file rt/st/<take> names the state file lane.sh uses for that take.
+## Recording or queued, and where each answer goes (in the lead's order)
+1. MIRROR-CONSTRUCTION-LIT (skasm, ev1214-probe-sketch-mirror s86): hm1223-mirrorlit--t1/--t2 (L4; c422/mkmir.py). js labels read c422/bar.js: `lit` = look of Construction, Mirror, Line and every button with a rare look, plus `sel`. Cases line, constr (starts as a construction line), esc (Escape twice before Mirror), ctrl (no Construction press), none. First check that `constr-made` made the line construction. No reader yet.
+2. EDGE (lead: a Point or line end under a constraint icon, a dimension label, a text; two zooms, two takes): 12 seeds rt/sc/hm1223-edge-{icon,label,text}-z{1,2}--t{1,2}.json written (c422/mkedge.py), NOT QUEUED. The setup alone runs first on L4: hm1223-edgep-{icon-z1b,icon-z2,label-z1,label-z2,text-z1,text-z2} (edgep-icon-z1 crashed, no output).
+   - In each setup check: "ok":false, the model (label `model`), and that the cover really lies on the targets: `python3 c422/tiles.py hm1223-edgep-icon-z1b-glyphs hm1223-edgep-icon-z1b-covered` prints the icon tiles in px (20 px tile; fill 222,241,251 at rest, 178,221,246 hovered, 144,206,241 selected). Targets in px: icon P0 (1000,320), E0 (1300,320), P14 (1014,580); label P0 (1000,350), E0 (1300,350), P26 (1026,610); text P0 (940,313), E0 (980,313), Pbelow (925,334). If they miss: correct the px in mkedge.py, run it again, then queue the takes (text on L4 only).
+   - Known: over an icon the normal preselection is empty (the icon has its own hover), so read icon hover from the pixels. With the constraint selected, a point on the arc 4 px right of the tile lit nothing: the icon's reach is still to be measured.
+   - Answer -> live/sketch/edge-covered.json, relay to skasm and psui, report to the lead (the user's own complaints).
+3. DRAGCLICK (skasm): hm1223-dragclick3--t1 read (`python3 c422/dc3.py <take>`, `python3 c421/dcread.py <take>`): right after a click nothing is preselected until the pointer moves; with the pointer moved away and back all nine drags move something, and the first click after keeps the selection, the second clears it. --t2 (L2) recording: if equal, write sketch/dragclick.json (its `did_not_move` part is then explained), ANSWERED in REQUESTS (~11411), relay.
+4. CIRCLE-OVER-SIDE (skasm): hm1223-circleoverside2--t1/--t2 (L2; c422/mkcos2.py, reader `python3 c422/cosread.py <take>`; `:clr` must be an empty selection). The first version is void: Escape does not clear a selection in live, so clicks toggled. Its geometry was right. -> sketch/circle-over-side.json, REQUESTS ~11873.
+5. midspan: b45, b80, c80 read (all exactly on the midpoint, MIDPOINT + VERTICAL); a10 recorded, not read; a16, s45, b20, b30 on L4 (`python3 c420/ana_mid.py <k>`) -> levelpar.json `midspan`, relay skasm.
+6. psui: fl364-folder-drag-out (L4), msp372-pick-then-open, measure-three-faces (L2) --t1/t2 (c421/cmpstate.py) -> REQUESTS 21:36.
+7. qa: hm1222-vs-insert-set-last-viewed--t2 (L4): the Insert dialog's order was count, width, height in the stored take and width, count, height in --t1; `python3 c422/vsdiff.py` compares --t1 with the stored take. Put it only if --t2 agrees.
+8. qa's new P3 lines at the end of REQUESTS (00:15, 00:32), two takes each, no seeds yet: sketch-line-menu-planes-section, tx178-rclick s29-32, section-view-two-planes, un414-inch-type-units.
+- Lessons: Escape doesn't clear a selection: click empty space with nothing under it and read that it is empty. A drag of 1 or 2 moves changes nothing, and Ctrl+Z after it removes the step before. A line end within 8 px of being plumb with another end snaps VERTICAL (11 px is clear). "Target crashed" = no output, queue it again; look at `free -g` (at 02:22 a qa process of 8 GB had filled memory; qa was told, 9 GB free again at 02:23). A file rt/st/<take> names the state file lane.sh uses for that take.
 
 ## Clean up at the end
 - LEAVE (lead, 12-22): four old drawings in L4's scratch document 060c0461ca301a2c112f155e, not all proven mine: "Part 1 Drawing 1" and its (1), (2), (3), ids 9ed84c016daab626e465427f, 3a27f92159e0738c87834879, 4f0b57d94bff885e07b4a00b, 0e3b95019d33aaf0416334a0. Dates I read earlier, by name in that order (which date is the last edit and which the creation wasn't checked): 12-15 00:12, 12-22 01:01, 08:04, 09:34. Creator: not read, REST's metadata doesn't give it and the document's history no longer reaches back that far.
