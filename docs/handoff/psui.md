@@ -37,11 +37,18 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (2026-12-23 18:27 UTC; read this section first)
+## NOW (2026-12-23 19:0x UTC; read this section first)
 
 **0. Rules.** Noshape has its own look (docs/DESIGN.md): no work whose only aim is Onshape's look; which state shows when stays mine (P0 / P1). No new typed-in colours, sizes, radii, opacities. design and look ask before editing a part-studio-ui file I have open: small worktrees, land often.
 
 **Lead's order, 15:56:** 1) the cylinder axis P0 as soon as the full tests of its crates pass on the Mac; 2) qa's v0.4.111 list (TICKETS, "qa 12-23 15:4x"), first what misses on both apps; 3) live2's sketch sessions: replay each as it lands, UI misses mine, sketch ones skasm's; 4) the open tickets, look-only ones close as "own look". **Always run the full tests of every crate touched before queuing.** End the turn at 180k. Report only lands and blockers.
+
+**State, 19:0x (this block wins over the older ones below):**
+- psui-uf3 (seven commits, 77c6ad5e77 after land.sh's rebase): 1409 tests passed on ymini2, land.sh's precheck was running (land-tix.log in /root/psui-scratch says QUEUED when done). Then watch main for "take the midpoint of an arc edge".
+- psui-spark (branch psui-fast, one commit on 5301d6e159): an open feature-row tooltip follows its feature to its error (`row_tip_text`, read anew while open; test an_open_row_tooltip_follows_its_feature_to_an_error). Full part-studio-ui run: unit psui-run27 on ymini, run27.log. Green = land it by hand.
+- Replays: fixa goes on on spark with the older app (three misses so far: two ev1212 tooltips, the first is what psui-spark fixes, the second isn't steady in live; hm1217-tcnt-abc = TEXT-LETTER-HOVER-WHOLE, skasm). fixb and fixc are cancelled on spark and queued in vibe2's slot behind the app build: scripts ~/tmp/psui/v2build.sh, v2run.sh, v2all.sh, results ~/tmp/psui/v2new, v2fixb, v2fixc (`.done` files), app ~/tmp/psui/v2app from psui-uf3's tree, in ~/agents/psui-spark. "new" = ec499-delete-chip, overlap-two-parts-menu-rows, hm1223-edgemid t1 / t2.
+- live2 (relay 18:58): the Midpoint tool has the same middle rule; hm1223-edgemid2 lands soon, replay it. TILE-DRAG: don't shrink the tile; wait for hm1223-tileblue (a light blue tile probably doesn't move).
+- Cleanup then, by exact name: spark ~/tmp/psui/drwpalapp, ~/agents/psui-spark/target; vibe2 ~/tmp/psui/v2app.
 
 **Lead, 18:3x (newest order):**
 - **fixa, fixb, fixc go to vibe2** (open again, idle, land queue empty): in its one slot (`~/bin/slot`), with ONE app built from the stack about to land (psui-uf3), then cancel the three spark tickets. NOT STARTED yet. Scripts to adapt: spark ~/tmp/psui/fixt.sh and drwpal.sh (list, limits 420 / 520 s, 6 apps), lists /root/psui-scratch/fix{a,b,c}.list; tickets of at most 90 minutes; the land queue goes first on vibe2. Cancelling on spark: only my own three waiting `slot timeout ... fixt.sh` processes, by literal pid checked first. (If kept on spark: bool's gate, design's compare, then mine.) A result there with the old app (5dfce96297) counts less than one with the new stack.
