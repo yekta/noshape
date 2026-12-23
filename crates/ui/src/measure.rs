@@ -22,6 +22,11 @@ pub fn measure_side(own: f32) -> Pixels {
     px(if m().side > 0. { m().side } else { own })
 }
 
+/// Around a setting that is on or off, which has its own room at its sides.
+pub fn measure_toggle(row: Div) -> Div {
+    row.px(px((m().side - t().space.xs).max(0.)))
+}
+
 /// A row's height, `n` in Classic.
 pub fn measure_tall(n: f32) -> Pixels {
     px(n + m().tall)
@@ -120,7 +125,7 @@ pub fn measure_picks(active: bool) -> Div {
         .rounded(px(look.radius))
         .border(px(t().size.border))
         .border_color(paint(if active { look.active } else { look.line }))
-        .when(active, |d| d.bg(paint(look.fill)))
+        .bg(paint(if active { look.fill } else { look.rest }))
 }
 
 /// The field's name, small once something is picked.

@@ -2252,7 +2252,12 @@ impl PartStudioView {
                     }))
             };
             // Read-only Override (live: a gray `#999` filled box).
-            let disabled_check = |id: &'static str| h_flex().id(id).h(noshape_ui::measure_tall(27.)).pl(px(4.)).gap(px(4.)).text_size(noshape_ui::measure_text()).text_color(pal.text_muted).child(div().size(px(12.)).rounded(px(3.)).bg(gpui_kit::rgb(0x999999))).child("Override");
+            let disabled_check = |id: &'static str| {
+                if noshape_ui::switches() {
+                    return noshape_ui::toggle_inline(noshape_ui::toggle(id, "Override", false, false, noshape_ui::State::Disabled));
+                }
+                h_flex().id(id).h(noshape_ui::measure_tall(27.)).pl(px(4.)).gap(px(4.)).text_size(noshape_ui::measure_text()).text_color(pal.text_muted).child(div().size(px(12.)).rounded(px(3.)).bg(gpui_kit::rgb(0x999999))).child("Override")
+            };
             // Live (part-studio/121): the letter in #999, a coloured arrow glyph.
             let axis = |i: usize| {
                 let (letter, color) = noshape_ui::measure_axis(i);
@@ -2273,7 +2278,7 @@ impl PartStudioView {
                     body = body
                         .child(field("Faces to measure", fv.faces.clone(), true, blank && !fv.faces.is_empty(), false).mt(px(5.)).mb(px(0.)))
                         .child(field("Mate connector for reference frame", Vec::new(), false, false, false).mt(px(5.)).mb(px(0.)))
-                        .child(div().mt(px(9.)).h(noshape_ui::measure_tall(27.)).child(super::analysis_tools::marked_check("Show calculation variance", crate::ui::os_checkbox("mass-variance", "Show calculation variance", self.ui.mass_variance).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        .child(noshape_ui::measure_toggle(div()).mt(px(9.)).h(noshape_ui::measure_tall(27.)).child(super::analysis_tools::marked_check("Show calculation variance", crate::ui::os_checkbox("mass-variance", "Show calculation variance", self.ui.mass_variance).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.ui.mass_variance = !this.ui.mass_variance;
                             cx.notify();
                         })), cx)))
@@ -2314,7 +2319,7 @@ impl PartStudioView {
                     let override_check = |id: &'static str, inertia: bool, label: String, cx: &mut Context<Self>| match more.clone() {
                         Some(o) => {
                             let on = if inertia { o.inertia_on } else { o.com_on };
-                            let check = crate::ui::os_checkbox(id, "Override", on)
+                            let check = noshape_ui::toggle_inline(crate::ui::os_checkbox(id, "Override", on))
                                 .debug_selector(move || id.to_string())
                                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                     this.ui.mass_cell_input = None;
@@ -2373,7 +2378,7 @@ impl PartStudioView {
                         // Live (dom/dialog-mass-properties.txt): the rows from here are
                         // 27 / 26 / 29 px tall, 2 px apart (3 px above X): X, Y and Z
                         // sit 31 px apart, the inertia rows 28.
-                        .child(div().mt(px(9.)).h(noshape_ui::measure_tall(27.)).child(super::analysis_tools::marked_check("Show calculation variance", crate::ui::os_checkbox("mass-variance", "Show calculation variance", self.ui.mass_variance).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        .child(noshape_ui::measure_toggle(div()).mt(px(9.)).h(noshape_ui::measure_tall(27.)).child(super::analysis_tools::marked_check("Show calculation variance", crate::ui::os_checkbox("mass-variance", "Show calculation variance", self.ui.mass_variance).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.ui.mass_variance = !this.ui.mass_variance;
                             cx.notify();
                         })), cx)))
@@ -2385,7 +2390,7 @@ impl PartStudioView {
                                 let shown = m.mass.clone().unwrap_or_default();
                                 // Ticked, the box takes what is typed next, the checkbox keeping the keyboard till then
                                 // (live mp413-override-mass s20-s23).
-                                let check = crate::ui::os_checkbox("mass-override", "Override", on).debug_selector(|| "mass-override".into()).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
+                                let check = noshape_ui::toggle_inline(crate::ui::os_checkbox("mass-override", "Override", on)).debug_selector(|| "mass-override".into()).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                                     this.ui.mass_override_input = None;
                                     this.ui.mass_override_edit = Some((body.clone(), (!on).then_some(kg)));
                                     if !on {
@@ -2451,9 +2456,7 @@ impl PartStudioView {
                     .debug_selector(|| "mass-dialog".into())
                     .occlude()
                     .child(crate::ui::panel_probe("ps-mass"))
-                    .absolute()
-                    .top(px(3.))
-                    .left(px(0.))
+                    .map(|d| noshape_ui::form_placed(d, 0., 3.))
                     .w(px(440.))
                     .bg(pal.dialog_bg)
                     .map(noshape_ui::form_edge)

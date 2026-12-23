@@ -5386,9 +5386,7 @@ impl PartStudioView {
                     this.sketch_cancel(cx);
                     window.focus(&this.focus, cx);
                 }))
-                .absolute()
-                .top(px(3.))
-                .left(px(0.))
+                .map(|d| noshape_ui::form_placed(d, 0., 3.))
                 .w(px(404.))
                 .occlude()
                 .bg(gpui_kit::rgba(0xfffffff2))

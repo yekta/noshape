@@ -402,7 +402,7 @@ choices! {
 }
 tokens! {
     /// The field of what is measured: its name, then a row for each pick.
-    MeasurePicks { radius: f32, line: Color, active: Color, fill: Color, ink: Color, name_empty: f32, name: f32, text: f32, stripe: Color }
+    MeasurePicks { radius: f32, line: Color, active: Color, rest: Color, fill: Color, ink: Color, name_empty: f32, name: f32, text: f32, stripe: Color }
 }
 tokens! {
     /// The appearance editor: colours to choose from, a slider, small fields.

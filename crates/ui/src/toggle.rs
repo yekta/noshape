@@ -18,6 +18,19 @@ pub fn toggle(id: impl Into<ElementId>, label: impl IntoElement, on: bool, focus
     row.id(id).when(state == State::Idle, |d| d.hover(move |d| d.text_color(hover))).when(state == State::Disabled, |d| d.opacity(t.opacity.disabled)).when(state != State::Disabled, |d| d.cursor_pointer())
 }
 
+/// A [`toggle`] that stands in a line with other things: as wide as it is.
+pub fn toggle_inline(row: Stateful<Div>) -> Stateful<Div> {
+    match t().boolean.style {
+        BooleanStyle::Switch => row.w_auto().flex_none(),
+        BooleanStyle::Checkbox => row,
+    }
+}
+
+/// Whether a setting that is on or off is a switch.
+pub fn switches() -> bool {
+    t().boolean.style == BooleanStyle::Switch
+}
+
 /// Gives a [`toggle`] beside other things the room it needs: a switch stands at the far end of its row.
 pub fn toggle_room<E: Styled>(around: E) -> E {
     match t().boolean.style {
