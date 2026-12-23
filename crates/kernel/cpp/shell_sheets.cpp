@@ -3204,6 +3204,50 @@ void mark_dead(std::vector<Kept>& kept, const std::vector<TopoDS_Shape>& removed
   }
 }
 
+// Whether a removed face none of the `openings` lies on has a point further than the wall from every kept face (but by an
+// inward edge, where walls meet in a mitre): the hollow should open there. (One nearer all over, a thin rim, stays closed.)
+bool left_closed(const std::vector<TopoDS_Shape>& removed, const std::vector<TopoDS_Face>& openings, const std::vector<Kept>& kept, const ShapeIMap& inward, const ShapeIMap& open_parts, double t)
+{
+  const auto far_off = [&](const gp_Pnt& p) {
+    const TopoDS_Shape v     = BRepBuilderAPI_MakeVertex(p).Vertex();
+    double             least = 1e300;
+    bool               mitre = false;
+    for (const Kept& K : kept)
+    {
+      work_steps(10);
+      BRepExtrema_DistShapeShape d(v, K.face);
+      if (!d.IsDone() || d.NbSolution() < 1 || d.Value() >= least)
+        continue;
+      least = d.Value();
+      mitre = inward.Contains(d.SupportOnShape2(1)) && !open_parts.Contains(d.SupportOnShape2(1));
+    }
+    return least > 1.02 * t && !mitre;
+  };
+  for (const TopoDS_Shape& r : removed)
+  {
+    const TopoDS_Face& f = TopoDS::Face(r);
+    gp_Pnt             p;
+    gp_Dir             n;
+    if (std::any_of(openings.begin(), openings.end(), [&](const TopoDS_Face& o) {
+          if (!point_in(o, p, n))
+            return false;
+          BRepExtrema_DistShapeShape d(BRepBuilderAPI_MakeVertex(p).Vertex(), f);
+          return d.IsDone() && d.Value() < 1e-6;
+        }))
+      continue;
+    if (point_in(f, p, n) && far_off(p))
+      return true;
+    double u0, u1, v0, v1;
+    BRepTools::UVBounds(f, u0, u1, v0, v1);
+    BRepTopAdaptor_FClass2d   in(f, 1e-9);
+    const BRepAdaptor_Surface on(f, false);
+    for (int i = 0; i < 64; ++i)
+      if (const gp_Pnt2d q(u0 + (u1 - u0) * (i % 8 + 0.5) / 8, v0 + (v1 - v0) * (i / 8 + 0.5) / 8); in.Perform(q) == TopAbs_IN && far_off(on.Value(q.X(), q.Y())))
+        return true;
+  }
+  return false;
+}
+
 // Whether some of the part outside the cavity lies further than the wall from every kept face (but by an inward edge,
 // where walls meet in a mitre, and by the opening's edges): a sheet of the cavity's was lost, or a cell read wrong.
 bool too_thick(const std::vector<TopoDS_Shape>& cavity, const TopoDS_Shape& solid, const std::vector<Kept>& kept, const Spreads& spread, const ShapeIMap& inward, const ShapeIMap& open_parts, double t)
@@ -4868,6 +4912,12 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     for (TopExp_Explorer x(c, TopAbs_FACE); x.More(); x.Next())
       if (uses[all.FindIndex(x.Current())] == 1)
         own.push_back(TopoDS::Face(x.Current()));
+  std::vector<TopoDS_Face> openings;
+  for (const TopoDS_Face& f : own)
+    if (const auto k = sheet_of.find(split.FindIndex(f)); k != sheet_of.end() && sheets[(size_t)k->second].source.IsNull())
+      openings.push_back(f);
+  if (left_closed(removed, openings, faces_kept, inward, open_parts, t))
+    return why = "a removed face left closed", false;
   // (A closed face's two halves that touch: one face.)
   std::vector<TopoDS_Face> in_whole = own;
   int                      wholes   = 0;
