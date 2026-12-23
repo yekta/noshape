@@ -2879,7 +2879,10 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                 let mut all_kept = true;
                 for t in &tools {
                     let (s1, n1) = bool_named_with(ev, op, &acc, std::slice::from_ref(t), &k::BooleanOptions::default())?;
-                    all_kept = all_kept && (s1.open_edges()? > 0 || within_tools(&acc.shape, &s1, op, std::slice::from_ref(t)));
+                    all_kept = s1.open_edges()? > 0 || within_tools(&acc.shape, &s1, op, std::slice::from_ref(t));
+                    if !all_kept {
+                        break;
+                    }
                     acc = NamedShape::new(s1, n1);
                 }
                 if all_kept && acc.shape.open_edges()? == 0 && acc.shape.count(ShapeType::Solid) >= 1 {
