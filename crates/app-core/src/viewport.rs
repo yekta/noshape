@@ -345,6 +345,9 @@ enum AxisTag {
     Tagged,
 }
 
+/// [`Viewport::label_yields`]: the label's id, the pointer (viewport-local logical px).
+pub type LabelYields = std::rc::Rc<dyn Fn(u64, DVec2, &Viewport, &App) -> bool>;
+
 pub struct Viewport {
     gpu: Gpu,
     target_id: u64,
@@ -643,6 +646,8 @@ pub struct Viewport {
     pub manipulator_shaft: Vec<Option<DVec3>>,
     /// Pick ids that win ties in the pick radius (edges/points over faces).
     pub pick_priority: Arc<dyn Fn(u32) -> i32 + Send + Sync>,
+    /// Whether a hit-tested overlay label gives way at a pointer place to what is drawn beside it (none: never).
+    pub label_yields: Option<LabelYields>,
     /// Which pick ids are edges and faces: over a face an edge is taken from [`EDGE_OVER_FACE_REACH`] px.
     pub pick_class: Arc<dyn Fn(u32) -> noshape_render::PickClass + Send + Sync>,
     /// Each pick id's body (0 for none): an edge reaches no further over another body's face.
@@ -985,6 +990,7 @@ impl Viewport {
             manipulator_across: Vec::new(),
             manipulator_shaft: Vec::new(),
             pick_priority: Arc::new(|_| 0),
+            label_yields: None,
             pick_class: Arc::new(|_| noshape_render::PickClass::Other),
             pick_body: Arc::new(|_| 0),
             pick_edge_distance: Arc::new(|_, _, _, _| None),
@@ -1323,6 +1329,20 @@ impl Viewport {
         let view_proj = self.camera.projection_matrix(size.x / size.y.max(1.0), self.scene_radius()) * self.camera.view_matrix();
         let o = self.bounds.origin;
         noshape_render::overlay::label_at(&self.overlay_labels, [f32::from(o.x), f32::from(o.y)], &view_proj, size, self.scale, p)
+    }
+
+    /// The middle of a hit-tested label's box on screen and its half size (logical px).
+    pub fn label_middle(&self, id: u64) -> Option<(DVec2, DVec2)> {
+        let l = self.overlay_labels.iter().find(|l| l.hit == Some(id))?;
+        let b = l.quads.first()?.bounds.map(|v| f64::from(v / self.scale));
+        let half = DVec2::new(b[2] - b[0], b[3] - b[1]) * 0.5;
+        let corner = self.project(l.anchor)? + DVec2::new(f64::from(l.offset[0]) + b[0], f64::from(l.offset[1]) + b[1]);
+        Some((corner + half, half))
+    }
+
+    /// The label the pointer takes at `p`: the one there, unless it gives way.
+    fn label_taken_at(&self, p: DVec2, cx: &App) -> Option<u64> {
+        self.label_at(p).filter(|id| !self.label_yields.as_ref().is_some_and(|y| y(*id, p, self, cx)))
     }
 
     fn set_hover_label(&mut self, id: Option<u64>, cx: &mut Context<Self>) {
@@ -3012,7 +3032,7 @@ impl Viewport {
         self.box_pick_pending = false;
         self.press_path = (0.0, p);
         self.last_pos = p;
-        if let Some(id) = self.label_at(p) {
+        if let Some(id) = self.label_taken_at(p, cx) {
             cx.emit(ViewportEvent::LabelDown { id, button: e.button, click_count: e.click_count, modifiers: e.modifiers });
             if e.button != MouseButton::Left {
                 self.drag = Drag::None;
@@ -3194,7 +3214,7 @@ impl Viewport {
                 }
             }
             Drag::None | Drag::Pending(_) => {
-                let label = if self.pointer_inside { self.label_at(p) } else { None };
+                let label = if self.pointer_inside { self.label_taken_at(p, cx) } else { None };
                 self.set_hover_label(label, cx);
                 // (The executor's clock: the test clock in tests, so a move's speed never depends on the machine.)
                 let now = self.exec.now();

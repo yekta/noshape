@@ -61,6 +61,8 @@ pub struct Label {
     /// What the pointer finds over the label's quads and rectangles
     /// ([`Overlay::label_at`]); `None`: not hit tested.
     pub hit: Option<u64>,
+    /// How far round them it still does (logical px, in x and in y).
+    pub hit_margin: [f32; 2],
 }
 
 /// A GPUI quad: a div's background and solid border, as GPUI's `fs_quad`
@@ -352,7 +354,8 @@ pub fn label_at(labels: &[Label], window_origin: [f32; 2], view_proj: &DMat4, lo
     let (px, py) = (point.x as f32 * dpr, point.y as f32 * dpr);
     labels.iter().rev().filter(|l| l.hit.is_some()).find_map(|label| {
         let corner = label_corner(label, window_origin, &project, dpr)?;
-        let inside = label.quads.iter().map(|q| q.bounds).chain(label.rects.iter().map(|r| r.0)).any(|b| px >= corner[0] + b[0] && px < corner[0] + b[2] && py >= corner[1] + b[1] && py < corner[1] + b[3]);
+        let [mx, my] = label.hit_margin.map(|m| m * dpr);
+        let inside = label.quads.iter().map(|q| q.bounds).chain(label.rects.iter().map(|r| r.0)).any(|b| px >= corner[0] + b[0] - mx && px < corner[0] + b[2] + mx && py >= corner[1] + b[1] - my && py < corner[1] + b[3] + my);
         inside.then_some(label.hit).flatten()
     })
 }

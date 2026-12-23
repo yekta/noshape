@@ -521,3 +521,97 @@ fn a_dimension_click_on_a_fix_tile_takes_the_tile(cx: &mut TestAppContext) {
     });
     assert_eq!(got, (vec![fix], 0, 1), "the tile selected, nothing picked, only the width");
 }
+
+/// Live2 12-23 DIM-VALUE-HIT-BOX (square on to the sketch, "Ø12", two takes alike): the value lights over 52 x 38 px round
+/// its text; a line seen past the plate it lies on (40 x 26 px) takes the pointer over its whole reach, one under the
+/// plate never does. The lines' places are from the text's middle.
+#[gpui::test]
+fn a_dimensions_value_gives_way_to_a_line_past_its_plate(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view) = sketch_with(cx, "value-plate", Tool::Line);
+    cx.update(|cx| view.read(cx).viewport.clone()).update(cx, |vp, cx| {
+        vp.camera.set_view(noshape_render::StandardView::Top);
+        vp.request_frame(cx);
+    });
+    draw(cx, window);
+    click(cx, window, &view, (500., 400.));
+    click(cx, window, &view, (700., 400.));
+    keys(cx, window, &["escape", "escape"]);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Dimension, w, cx))).unwrap();
+    draw(cx, window);
+    click(cx, window, &view, (570., 400.));
+    click(cx, window, &view, (600., 500.));
+    keys(cx, window, &["enter", "escape", "escape"]);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        v.activate_tool(Tool::Select, w, cx);
+        v.sketch.as_mut().unwrap().set_show_constraints(false);
+    }))
+    .unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let pointer = Pointer::new(cx, window, &view);
+    let middle = label_at(cx, &view).expect("the length's value");
+    let cid = cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.constraints().find(|c| c.kind.is_dimension()).map(|c| c.id)).expect("the length");
+    let lit = |cx: &mut TestAppContext, off: DVec2| {
+        pointer.move_to(cx, &view, middle + off);
+        cx.update(|cx| view.read(cx).sketch.as_ref().map(|ed| (ed.hover, ed.hover_constraint == Some(cid))).unwrap())
+    };
+    let mut wrong = Vec::new();
+    // Alone: its box. (Its dimension line runs level through it, so only up and down is read past it.)
+    let half = cx.update(|cx| view.read(cx).viewport.read(cx).label_middle(crate::part_studio::sketch::dim_label_hit(cid))).expect("its box").1.x + 7.0;
+    for (off, on) in [((0., 0.), true), ((0., -17.), true), ((0., 18.), true), ((0., -21.), false), ((0., 21.), false), ((half - 2., -15.), true), ((half + 3., -15.), false), ((-half + 2., 15.), true), ((-half - 3., 15.), false)] {
+        let got = lit(cx, DVec2::new(off.0, off.1)).1;
+        if got != on {
+            wrong.push(format!("alone, {off:?}: the value lit {got} (live {on})"));
+        }
+    }
+    // A line beside it: (its place, upright or level, a pointer place, whether the line takes it).
+    let side = half - 6.5;
+    for (at, upright, off, line_wins) in [
+        (-11., false, (0., -11.), true),
+        (-11., false, (0., -7.), true),
+        (-11., false, (0., 0.), false),
+        (-16., false, (0., -12.), true),
+        (-8., false, (0., -8.), false),
+        (-8., false, (0., -14.), false),
+        (13., false, (0., 13.), false),
+        (18., false, (0., 15.), true),
+        (-side - 2., true, (-side, 0.), true),
+        (side + 2., true, (side, 0.), true),
+        (-side + 3., true, (-side + 1., 0.), false),
+        (side - 3., true, (side - 1., 0.), false),
+        (0., true, (0., 0.), false),
+        (0., true, (0., -14.), true),
+        (0., true, (4., -14.), true),
+    ] {
+        let line = cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+            let (ed, vp) = (v.sketch.as_ref().unwrap(), v.viewport.read(cx));
+            let local = |p: DVec2| {
+                let (eye, along) = vp.ray(p);
+                ed.frame.to_local(eye + along * ((ed.frame.origin - eye).dot(ed.frame.normal) / along.dot(ed.frame.normal)))
+            };
+            let (across, along) = if upright { (DVec2::X, DVec2::Y) } else { (DVec2::Y, DVec2::X) };
+            let on = middle + across * at;
+            let (a, b) = (local(on - along * 60.0), local(on + along * 60.0));
+            let dialog = v.edit.as_ref().unwrap().dialog.clone();
+            let line = dialog.update(cx, |d, _| d.sketch_data_mut().unwrap().sketch.add_line(a, b));
+            v.regen_sync(w, cx);
+            line
+        }))
+        .unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        pointer.move_to(cx, &view, middle + DVec2::new(150.0, 90.0));
+        let (hover, value) = lit(cx, DVec2::new(off.0, off.1));
+        if (hover == Some(line), value) != (line_wins, !line_wins) {
+            wrong.push(format!("a line {at} px off (upright {upright}), the pointer at {off:?}: hover {hover:?}, the value lit {value} (live the {})", if line_wins { "line" } else { "value" }));
+        }
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+            let dialog = v.edit.as_ref().unwrap().dialog.clone();
+            dialog.update(cx, |d, _| d.sketch_data_mut().unwrap().sketch.remove_entity(line));
+            v.regen_sync(w, cx);
+        }))
+        .unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}

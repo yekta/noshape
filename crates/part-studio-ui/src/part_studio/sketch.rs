@@ -6080,9 +6080,33 @@ impl PartStudioView {
     /// Whether the open sketch's dimension labels lie in its plane: in any view but one square on to the sketch, its x to
     /// the right, live draws their text and box like geometry in the plane, at the screen label's size (dim-iso-1125).
     pub(super) fn sketch_dims_in_plane(&self, cx: &App) -> bool {
-        let Some(ed) = self.sketch.as_ref() else { return false };
-        let cam = &self.viewport.read(cx).camera;
-        cam.forward().dot(ed.frame.normal).abs() < 0.999 || cam.right().dot(ed.frame.x).abs() < 0.999
+        self.sketch.as_ref().is_some_and(|ed| dims_in_plane(ed, &self.viewport.read(cx).camera))
+    }
+
+    /// Whether a dimension's value gives way at `at` to a curve beside it. Live's value is a plate over the curves, its
+    /// text and about 6 px round it: a curve seen past the plate within the pointer's reach wins, on the plate too; one
+    /// under it never does (live2 12-23 DIM-VALUE-HIT-BOX: lines 11 and 16 px above the text's middle, 22 beside and 18
+    /// below it win; 8 above, 17 beside and 13 below never). So does a constraint's tile past the value's own box.
+    pub(super) fn dim_label_yields(&self, id: u64, at: DVec2, vp: &crate::viewport::Viewport, cx: &App) -> bool {
+        const REACH_PX: f64 = 6.0;
+        let Some(ed) = self.sketch.as_ref().filter(|ed| !dims_in_plane(ed, &vp.camera)) else { return false };
+        let (Some((middle, half)), true) = (vp.label_middle(id), dim_label_of(id).is_some()) else { return false };
+        let Some(data) = self.sketch_data(cx) else { return false };
+        let off = (at - middle).abs();
+        if (off.x > half.x || off.y > half.y) && self.glyph_under(at).1 {
+            return true;
+        }
+        let (centre, plate) = (middle + DVec2::new(0.0, 1.5), DVec2::new(half.x + 0.5, 12.0));
+        let px = vp.camera.world_per_pixel(vp.size().y.max(1.0));
+        let (eye, along) = vp.ray(at);
+        let cursor = ed.frame.to_local(eye + along * ((ed.frame.origin - eye).dot(ed.frame.normal) / along.dot(ed.frame.normal)));
+        data.sketch.entities().filter(|e| !e.reference_only && data.sketch.curve(e.id).is_some()).any(|e| {
+            data.sketch.distance_to(e.id, cursor).is_some_and(|d| d <= REACH_PX * px)
+                && data.sketch.tessellate(e.id, 0.2 * px).windows(2).any(|w| {
+                    let (Some(a), Some(b)) = (vp.project(ed.frame.to_world(w[0])), vp.project(ed.frame.to_world(w[1]))) else { return false };
+                    noshape_scene::sketch_mode::clip_outside_box([a, b], centre, plate).iter().any(|[a, b]| noshape_scene::sketch_mode::segment_distance(at, *a, *b) <= REACH_PX)
+                })
+        })
     }
 
     /// The dimension labels in the sketch plane (`sketch_dims_in_plane`): glyph outlines at the 16 px label's size along
@@ -6185,6 +6209,9 @@ impl PartStudioView {
                 if in_plane {
                     l.masks.clear();
                     l.quads.iter_mut().for_each(|q| (q.background, q.border_color) = ([0.0; 4], [0.0; 4]));
+                } else {
+                    // Live2 12-23 DIM-VALUE-HIT-BOX: 52 x 38 px round a 29 x 12 px "Ø12" (`dim_label_yields`).
+                    l.hit_margin = [7.0, 5.5];
                 }
                 out.push(l);
             }
@@ -9162,6 +9189,10 @@ fn dimension_label_colors(ed: &SketchEditor, cid: noshape_sketch::ConstraintId, 
         };
         (None, gpui_kit::rgb_static(hex))
     }
+}
+
+fn dims_in_plane(ed: &SketchEditor, cam: &noshape_render::Camera) -> bool {
+    cam.forward().dot(ed.frame.normal).abs() < 0.999 || cam.right().dot(ed.frame.x).abs() < 0.999
 }
 
 /// Overlay label ids of the sketch's dimension labels (`Label::hit`).

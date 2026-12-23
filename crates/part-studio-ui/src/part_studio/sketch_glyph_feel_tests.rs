@@ -1405,6 +1405,80 @@ fn concentric_circle(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, E
     (window, view, Concentric { circle, centre, partner, concentric, equal })
 }
 
+/// Live2 hm1217-flow s209-s222 (2 takes alike, 3.65 px/mm, Show constraints off): the pointer rests on a dimensioned
+/// circle's rim, jumps straight up to 4 px inside the concentric circle's rim, which lights at once and which the
+/// click selects.
+#[gpui::test]
+fn a_jump_from_one_circles_rim_to_the_concentric_ones_picks_that_one(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view) = sketch_with(cx, "rim-to-rim", Tool::Circle);
+    cx.update(|cx| view.read(cx).viewport.clone()).update(cx, |vp, cx| {
+        vp.camera.set_view(noshape_render::StandardView::Top);
+        vp.request_frame(cx);
+    });
+    draw(cx, window);
+    click(cx, window, &view, (500., 400.));
+    click(cx, window, &view, (522., 400.));
+    click(cx, window, &view, (500., 400.));
+    click(cx, window, &view, (553.2, 361.));
+    keys(cx, window, &["escape", "escape"]);
+    let circles = |cx: &mut TestAppContext| cx.update(|cx| {
+        let v = view.read(cx);
+        let d = v.sketch_data(cx).unwrap();
+        let mut rims: Vec<_> = d.sketch.entities().filter_map(|e| match d.sketch.curve(e.id) {
+            Some(noshape_sketch::Curve2::Circle { center, radius }) => {
+                let c = on_screen_in(v, center, cx).unwrap();
+                Some((e.id, c, (on_screen_in(v, center + DVec2::X * radius, cx).unwrap() - c).length()))
+            }
+            _ => None,
+        }).collect();
+        rims.sort_by(|a, b| a.2.total_cmp(&b.2));
+        rims
+    });
+    let place = |cx: &mut TestAppContext, on: DVec2, text: DVec2| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Dimension, w, cx))).unwrap();
+        draw(cx, window);
+        click(cx, window, &view, (on.x, on.y));
+        click(cx, window, &view, (text.x, text.y));
+        keys(cx, window, &["enter", "escape", "escape"]);
+    };
+    let [(small, at, r), (big, _, rim)] = circles(cx)[..] else { panic!("two circles") };
+    let diagonal = DVec2::new(1.0, -1.0).normalize();
+    // (Its value ends up 26 px left of and 10 px below the second point, as live's once 10 mm became 12.)
+    place(cx, at + diagonal * r, at + DVec2::new(-8.0, -48.8));
+    place(cx, at - diagonal * rim, at + DVec2::new(-95.0, 84.0));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        v.activate_tool(Tool::Select, w, cx);
+        v.sketch.as_mut().unwrap().set_show_constraints(false);
+    })).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let pointer = Pointer::new(cx, window, &view);
+    let hover = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().hover);
+    // (Where the dimensions left them.)
+    let [(_, at, _), (_, _, rim)] = circles(cx)[..] else { panic!("two circles") };
+    pointer.move_to(cx, &view, at + DVec2::new(-128.0, -91.0));
+    let first = at + DVec2::new(18.25, -18.5);
+    pointer.move_to(cx, &view, first);
+    assert_eq!(hover(cx), Some(small), "s211: the inner circle lights");
+    let second = DVec2::new(first.x, at.y - ((rim - 4.0).powi(2) - (first.x - at.x).powi(2)).sqrt());
+    pointer.move_to(cx, &view, second);
+    let dump = cx.update(|cx| {
+        let v = view.read(cx);
+        let o = v.viewport.read(cx).origin();
+        v.ui_pick_dump(gpui_kit::point(o.x + gpui_kit::px(second.x as f32), o.y + gpui_kit::px(second.y as f32)), cx).to_string()
+    });
+    let boxes: Vec<_> = cx.update(|cx| {
+        let (v, vp) = (view.read(cx), view.read(cx).viewport.read(cx));
+        let cids = v.sketch_data(cx).unwrap().sketch.constraints().filter(|c| c.kind.is_dimension()).map(|c| c.id).collect::<Vec<_>>();
+        cids.into_iter().filter_map(|c| vp.label_middle(crate::part_studio::sketch::dim_label_hit(c))).map(|(m, half)| (second - m, half)).collect()
+    });
+    assert!(cx.update(|cx| view.read(cx).viewport.read(cx).label_at(second).is_some()), "the pointer in the value's reach (from each value, its half size): {boxes:?}");
+    assert_eq!(hover(cx), Some(big), "s217: {:.1} px inside its rim the outer one lights: {dump}", rim - (second - at).length());
+    click(cx, window, &view, (second.x, second.y));
+    assert_eq!(cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().selection.clone()), vec![big], "s222: the click selects it");
+}
+
 /// Live2 hm1217-recttile a1-a3 and d, recttile2-q3 (Show constraints off): a selected line's tile row shows only while
 /// the line is hovered; a plain click on a line hides its row while the pointer stays on it, a Shift click keeps the row
 /// at rest until something else is hovered.
