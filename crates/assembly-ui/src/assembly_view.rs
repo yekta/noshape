@@ -373,7 +373,7 @@ fn fixed_warning_badge(selector: String, cx: &App) -> Div {
 
 /// Live's "related-highlight" list row (live 305): #ecf0f4 with a
 /// #90cef1 line under it.
-fn related_row<E: Styled + ParentElement>(d: E) -> E {
+pub(super) fn related_row<E: Styled + ParentElement>(d: E) -> E {
     crate::ui::related_line(d.bg(gpui_kit::rgb(0xecf0f4)))
 }
 
@@ -1441,6 +1441,20 @@ impl AssemblyView {
         tops.extend(self.selected.iter().copied().filter(|t| self.pattern.is_none() && self.picked_inside(*t)));
         tops.extend(self.mate_dialog_connectors(cx).into_iter().map(|(_, owner)| owner));
         tops
+    }
+
+    /// A pattern's or Replicate's row is related while one of its copies is picked (live rp133-delete-copy s22: a face;
+    /// rp517-copy-row-tip s17: its row).
+    pub(super) fn pattern_related(&self, id: MateId, asm: &Assembly) -> bool {
+        let copy = |i: InstanceId| asm.generated_by(i).is_some_and(|g| g.id == id);
+        self.ui.entity_sel.iter().any(|(path, _)| path.first().is_some_and(|t| copy(*t))) || self.selected.iter().any(|i| copy(*i)) || (self.scope_on_copy(asm) && self.pattern.as_ref().is_some_and(|p| p.editing == Some(id)))
+    }
+
+    /// An open Replicate's scope holds a face of one of its own copies, a new one's only in the preview (live
+    /// rp517-features-two s9, rp517-repick-removes s12: its row related).
+    pub(super) fn scope_on_copy(&self, asm: &Assembly) -> bool {
+        let Some(p) = self.pattern.as_ref().filter(|p| p.kind == PatternDialogKind::Replicate) else { return false };
+        p.scope_refs.iter().any(|r| asm.instance(r.instance).is_none() || p.editing.is_some_and(|id| asm.generated_by(r.instance).is_some_and(|g| g.id == id)))
     }
 
     /// The named mate connectors in the open mate dialog's fields, with their instances: their rows show as selected

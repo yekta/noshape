@@ -180,9 +180,7 @@ impl AssemblyView {
         for i in &asm.instances {
             if let Some(p) = asm.generated_by(i.id) {
                 if placed_groups.insert(p.id) {
-                    // (Related while a copy's entity is picked: live rp133-delete-copy s21, a face of Part 2 <2>.)
-                    let copy_picked = self.ui.entity_sel.iter().any(|(path, _)| path.first().and_then(|t| asm.generated_by(*t)).is_some_and(|g| g.id == p.id));
-                    rows.push(row(&p.name, if p.suppressed { "suppressed" } else { pattern_state(p.id) }, pattern_edited(p.id), pattern_edited(p.id), copy_picked, false));
+                    rows.push(row(&p.name, if p.suppressed { "suppressed" } else { pattern_state(p.id) }, pattern_edited(p.id), pattern_edited(p.id), self.pattern_related(p.id, asm), false));
                 }
                 continue;
             }
@@ -220,7 +218,7 @@ impl AssemblyView {
         }
         if let Some(p) = self.pattern.as_ref().filter(|p| p.editing.is_none()) {
             let ok = self.pattern_from_session(p, cx).is_ok() && !super::panels::mirror_pending(p) && !matches!(p.preview, Some(Err(_)));
-            rows.push(row(&p.name, if ok { "ok" } else { "error" }, true, true, false, false));
+            rows.push(row(&p.name, if ok { "ok" } else { "error" }, true, true, self.scope_on_copy(asm), false));
         }
         // The mate whose dialog is open too (live asm-mate-menu-edit, asm-mate-edit-escape).
         let mate_selected = |id: MateId| self.selected_mate == Some(id) || (self.selected_mate.is_some() && self.ui.more_mates.contains(&id)) || self.ui.np_driver.as_ref().is_some_and(|d| d.mates.contains(&id)) || relation_picks.contains(&id) || editing == Some(id);

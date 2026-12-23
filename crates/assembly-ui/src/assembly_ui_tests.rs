@@ -1557,6 +1557,10 @@ fn a_replicates_copy_stays_on_delete_and_goes_when_suppressed(cx: &mut TestAppCo
     cx.run_until_parked();
     let (count, selected) = cx.update(|cx| (view.read(cx).assembly(cx).unwrap().instances.len(), view.read(cx).selected.clone()));
     assert_eq!((count, selected), (3, vec![copy]));
+    let related = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).ui_state(cx))["features"]["rows"].as_array().unwrap().iter().find(|r| r["name"] == "Replicate 1").map(|r| r["related"].clone());
+    assert_eq!(related(cx), Some(true.into()), "its copy selected relates the Replicate's row (live rp517-copy-row-tip s17)");
+    cx.update(|cx| view.update(cx, |v, _| v.selected.clear()));
+    assert_eq!(related(cx), Some(false.into()));
     cx.update(|cx| view.update(cx, |v, cx| v.edit("Suppress Replicate 1", cx, |a| a.patterns[0].suppressed = true)));
     let names: Vec<String> = cx.update(|cx| view.read(cx).ui_state(cx))["assembly"]["instances"].as_array().unwrap().iter().map(|i| i["name"].as_str().unwrap().to_string()).collect();
     assert_eq!(names, ["Part 1 <1>", "Part 2 <1>"]);
@@ -1629,6 +1633,18 @@ fn a_scope_pick_on_the_preview_copy_names_the_copy(cx: &mut TestAppContext) {
         v.scope_entity_name(&pick, &std::collections::HashMap::new())
     });
     assert_eq!(name, "Part 2 <2>");
+    let related = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).ui_state(cx))["features"]["rows"].as_array().unwrap().iter().find(|r| r["name"] == "Replicate 1").map(|r| r["related"].clone());
+    assert_eq!(related(cx), Some(false.into()));
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            let pat = v.assembly(cx).unwrap().patterns[0].clone();
+            let copy = pat.generated[0].instance;
+            v.open_pattern_edit(pat, w, cx);
+            v.pattern.as_mut().unwrap().scope_refs.push(noshape_model::assembly::ScopeEntity { instance: copy, path: Vec::new(), entity: None });
+        })
+    })
+    .unwrap();
+    assert_eq!(related(cx), Some(true.into()), "a face of its copy in the scope relates the Replicate's row (live rp517-repick-removes s12)");
 }
 
 /// Live mistake-asm-mate-connector-realign-edge s11 (ASM-MISTAKE-ERRORS): a connector realigned onto another instance

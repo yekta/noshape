@@ -1234,6 +1234,7 @@ impl AssemblyView {
         let edited = self.pattern.as_ref().is_some_and(|p| p.editing == Some(id));
         let selected = edited || self.selected_mate == Some(id) || self.ui.range_patterns.contains(&id) || (self.ui.group.is_some() && self.ui.group_patterns.contains(&id));
         let suppressed = pat.suppressed;
+        let related = !selected && self.assembly(cx).is_some_and(|a| self.pattern_related(id, a));
         let row = h_flex()
             .id(SharedString::from(format!("pat-{}", id.0)))
             .debug_selector({
@@ -1250,6 +1251,7 @@ impl AssemblyView {
             .text_sm()
             .text_color(if suppressed { pal.text_faint } else if error.is_some() { pal.error } else { pal.text })
             .when(selected, |d| d.bg(pal.accent_soft))
+            .when(related, crate::assembly_view::related_row)
             .hover(|d| d.bg(pal.panel_hover))
             .child(
                 div()
