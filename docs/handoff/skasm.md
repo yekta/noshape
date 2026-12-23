@@ -4,33 +4,35 @@ Updated 2026-12-23 05:00 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 
-## Now (12-23 05:00 UTC; this part wins over what is below)
-- **New rule from the user** (DECISIONS 7cb755fa3f), vibe stays free: a script that uses a core for more than a minute (such as
-  my dragclick.py over all recordings) runs on vibe2, a Mac or spark, not here.
-- **P1 letter click** (SKETCH-TEXT-CLICK-INSIDE-LETTER-BACK): agent/skasm-letter b655e75361, tests and clippy clean, not
-  replayed (text23-hover-select needs an x86 app). Asked the lead: land on the tests alone, or wait for vibe2? Not answered.
-- **vibe2 is closed to us until the lead says so.** Then: rep.sh (app-nx, rp133-reedit-individual + rp133-indiv-two), and if both
-  match land agent/skasm-rep. agent/skasm-p1 = an older letter commit + Replicate: remake it before use.
-- **agent/skasm-explode d1620867a1** (worktree skasm-nx, on agent/skasm-rim): its top commit is UNTESTED, nothing replayed:
-  1. Construction: a solid curve's end counts as solid beside other picks (ev1215-fillet-corner-order s40, sketch-hover-over-d s65).
-  2. Select takes a spline's end over its handle's tip when the pointer is nearer the end (sketch-hover-over-d s65).
-  3. Any geometry drag swallows the next click (DRAGCLICK); the SplineHandle special case is gone.
-  4. A circle within about 2 px of a line is picked over it, the construction one first (CIRCLE-OVER-SIDE; `pick_impl` in
-     crates/sketch/src/eval.rs, needs EntityKind / Entity imports checked: never compiled). Its exception (11 px below, +2/+3) is left.
-  5. rev591-spline-down s105 VERTICAL / PERPENDICULAR: a level line 1.2e-9 off after a solve counted as slanted (limit was
-     1e-9, now AXIS_SLOP 1e-6). It was NOT the MIDSPAN case.
-- **Runs left going** (logs ~/tmp/skasm, all queued behind others at 04:58): solid1.log = scene lib tests on ymini2; solid3.log =
-  solver lib tests + clippy of sketch, scene, UI on ymini2; ui1.log = UI sketch tests on ymini. Synced BEFORE item 4 was
-  written: their results don't cover it, so rerun noshape-sketch (all tests), the scene lib and clippy after them.
-- **sketch-hover-over-a s39** (Dimension on a Fixed arc, placed above it: live opens the radius box, ours makes nothing): cause not
-  found; the new scene test a_fixed_arc_takes_a_radius_dimension says whether it's the scene or the UI layer.
-- Asked live2 (relay, DIM-SPLINE-END-ARM): Dimension on a spline's end takes the handle in live (sketch-hover-over-d s73, 16.66).
-- **MIDSPAN closed** (relay 04:45, levelpar.json `midspan`): from line 1's end straight along it to its midpoint, lit without a
-  break: PERPENDICULAR; off it in between: VERTICAL. Not coded.
-- Clippy of the Mirror change (noshape-scene): rc 0. EXPLODE-FLIP: no live answer yet. Spline part's drop: parked P3 (1.13 mm).
-- Spark: skasm-zrim, -ztip, -zexp still queued at 04:44, no results.
-- Order: P1; Replicate; test and replay the top commit of agent/skasm-explode; MIDSPAN; EXPLODE-FLIP; rim and tktip.
-- Lead: at most ~40 lines printed per call; no whole takes, logs or source files.
+## Now (12-23 05:27 UTC; this part wins over what is below)
+- **Rule from the user** (DECISIONS 7cb755fa3f), vibe stays free: a script that uses a core for more than a minute (a replay, a
+  scan of all recordings) runs on vibe2, a Mac or spark, not here. At most ~40 lines printed per call; no whole takes or logs.
+- **1. Replicate (lead 05:2x: vibe2 is free again, land it when both takes match).** rep.sh (app-nx: rp133-reedit-individual,
+  rp133-indiv-two) is queued in vibe2's slot behind qa's nightly; result in vibe2 ~/tmp/skasm/rep.log. Both match: in worktree
+  skasm-land `git checkout agent/skasm-rep`, fetch, `git diff --stat origin/main...HEAD` (2 files in crates/assembly-ui),
+  land.sh in the background, tick REPLICATE-MATCH-DROPDOWN. No match: don't land, find the cause.
+- **2. P1 letter click** (SKETCH-TEXT-CLICK-INSIDE-LETTER-BACK): agent/skasm-letter b655e75361, tests and clippy clean, not
+  replayed. text23-hover-select is in the spark ticket below, and vibe2 can replay it now too. Asked the lead: land on the tests
+  alone, or after the replay? Not answered. agent/skasm-p1 is an older copy: don't use it.
+- **3. agent/skasm-explode f085b193fb** (worktree skasm-nx, clean, on agent/skasm-rim). Top commits, none replayed:
+  - d1620867a1: Construction counts a solid curve's end; a spline's end over its handle's tip; any geometry drag swallows the next
+    click; a circle within ~2 px of a line picked over it, a construction one first (CIRCLE-OVER-SIDE, exception 11 px below left);
+    AXIS_SLOP 1e-6 (rev591-spline-down s105: a level line 1.2e-9 off after a solve; not MIDSPAN).
+  - cbb1d2c10e: MIDSPAN (`follow_lines`, `start_from_off` in sketch_mode.rs / inference.rs): up from a midpoint Perpendicular when
+    the pointer walked there along the line, Vertical from off it; Vertical within 13 px of the Origin's plumb as before.
+  - f085b193fb: the letter click again (drops out on a rebase once it has landed).
+  - Tests at cbb1d2c10e: solver 68 + 258, scene 631, clippy of sketch, scene and UI rc 0.
+  - **Running:** ~/tmp/skasm/ui2.log = all UI lib tests + clippy at f085b193fb on ymini2; ui1.log = sketch-filtered UI tests on ymini,
+    without the letter commit. No results yet.
+- **4. Spark tickets** skasm-zrim, -ztip, -zexp: queued at 05:24, no results. app-exp is f085b193fb since 05:24, and tkexp.txt has 42 takes:
+  the Explode, Mirror and sk546 ones, the letter click, the fixes above, MIDSPAN's (sketch-line-on-line-mid-*, hm1221-userflow4), and
+  leftovers of old tickets to see which can close. Logs there: ~/tmp/skasm/{tkrim64,tktip,tkexp}.txt.log; grep Killed / 137.
+  Good: queue agent/skasm-rim, then agent/skasm-explode; shas to the lead and qa (relay).
+- **sketch-hover-over-a s39**: cause found. Our placing click hits the arc's own Fix tile (20 px out along the radius, measured
+  face-on only), with Show constraints on a tile press and so no dimension. Asked live2 (relay, ARC-TILE-ISO) where the tile is in iso. Don't fit.
+- Waiting for live2: ARC-TILE-ISO, DIM-SPLINE-END-ARM, EXPLODE-FLIP, BOX-VERTICAL, CAME-FROM-TILTED.
+- REVOLVE-CONTAINED-ADD-NOTE: recordings disagree on whether the note stays after OK; feat19-revolve-angle-typed is in tkexp.
+- Spline part's drop: parked P3 (1.13 mm). Then: one docs commit closing the tickets whose takes match; cleanup.
 
 ## NOW
 
