@@ -3124,7 +3124,7 @@ fn dimension_line_cell(cx: &mut TestAppContext, m: &Matrix, line_at: [f64; 3], p
     let segs = cx.update(|cx| {
         let v = m.view.read(cx);
         let (Some(ed), Some(data)) = (v.sketch.as_ref(), v.sketch_data(cx)) else { return Vec::new() };
-        ed.dimension_graphics(&data).into_iter().flat_map(|g| g.segments).collect::<Vec<_>>()
+        ed.dimension_graphics(&data, &Default::default()).into_iter().flat_map(|g| g.segments).collect::<Vec<_>>()
     });
     let seg = segs.iter().filter(|s| (s[1] - s[0]).x.abs() > 4.0 * (s[1] - s[0]).y.abs()).max_by(|a, b| (a[1] - a[0]).length().total_cmp(&(b[1] - b[0]).length())).copied().unwrap_or_else(|| panic!("the dimension line: {segs:?}"));
     let mid = (seg[0] + (seg[1] - seg[0]) * 0.28) * 1000.0;
@@ -5304,7 +5304,7 @@ fn a_dimension_whose_variable_changed_keeps_the_draft_on_the_shown_geometry(cx: 
     let ext = cx.update(|cx| {
         let v = m.view.read(cx);
         let (ed, data) = (v.sketch.as_ref().unwrap(), v.sketch_data(cx).unwrap());
-        ed.dimension_graphics(&data).into_iter().flat_map(|g| g.segments).filter(|s| (s[0].x - s[1].x).abs() < 1e-12).map(|s| s[0].x).fold(f64::MIN, f64::max)
+        ed.dimension_graphics(&data, &Default::default()).into_iter().flat_map(|g| g.segments).filter(|s| (s[0].x - s[1].x).abs() < 1e-12).map(|s| s[0].x).fold(f64::MIN, f64::max)
     });
     assert!((ext - shown.x).abs() < 1e-9, "the 48's extension line at the wall: {ext} vs {}", shown.x);
     // The corner lights under the pointer resting where it is drawn.

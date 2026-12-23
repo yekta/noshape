@@ -9568,20 +9568,22 @@ impl SketchEditor {
     }
 
     /// Dimension graphics (extension/dimension lines, arrows, arcs) in local coords.
-    pub fn dimension_graphics(&self, data: &SketchData) -> Vec<DimGraphic> {
+    pub fn dimension_graphics(&self, data: &SketchData, units: &UnitPrefs) -> Vec<DimGraphic> {
         let sk = &data.sketch;
         let s = self.world_per_px;
         let mut out = Vec::new();
         if self.geometry_dragging() {
             return out;
         }
+        let labels: std::collections::HashMap<ConstraintId, DVec2> = self.dimension_labels(data, units).into_iter().map(|(cid, _, text, _)| (cid, label_half(&text, s))).collect();
         for c in sk.constraints() {
             if c.kind.value().is_none() {
                 continue;
             }
             let Some(pos) = self.label_pos(data, c.id, &c.kind) else { continue };
             let mut segs = Vec::new();
-            let line = dim_segments(sk, &c.kind, Some(&c.hints), pos, s, &mut segs);
+            let half = labels.get(&c.id).copied().unwrap_or(DVec2::ZERO);
+            let line = dim_segments(sk, &c.kind, Some(&c.hints), pos, half, s, &mut segs);
             out.push(DimGraphic { constraint: c.id, driving: c.driving, segments: segs, line });
         }
         out
@@ -9589,9 +9591,9 @@ impl SketchEditor {
 
     /// The dimension whose dimension or extension line passes within `reach_px` of `p` on screen, the nearest (live
     /// sk-hover-matrix-1123 DL / DE: they hover and take a press for the dimension, as its value does).
-    pub fn dimension_line_at(&self, data: &SketchData, p: DVec2, reach_px: f64) -> Option<ConstraintId> {
+    pub fn dimension_line_at(&self, data: &SketchData, units: &UnitPrefs, p: DVec2, reach_px: f64) -> Option<ConstraintId> {
         let metric = self.screen_metric().unwrap_or(noshape_sketch::ScreenMetric(glam::DMat2::IDENTITY));
-        self.dimension_graphics(data)
+        self.dimension_graphics(data, units)
             .into_iter()
             .flat_map(|g| g.segments.into_iter().map(move |s| (g.constraint, s)))
             .map(|(c, s)| (c, metric.len(p - metric.closest_on_segment(s[0], s[1], p))))
@@ -10842,9 +10844,9 @@ impl SketchEditor {
             for (cid, at) in chamfer_dim_labels(&pd.sketch, &dims, self.world_per_px) {
                 let Some(c) = pd.sketch.constraint(cid) else { continue };
                 let mut segs = Vec::new();
-                let line = dim_segments(&pd.sketch, &c.kind, Some(&c.hints), at, self.world_per_px, &mut segs);
                 let text = dim_value_text(&c.kind, c.kind.value().unwrap_or(0.0) / dim_display_scale(&c.kind), units);
-                let half = DVec2::new(label_width_px(&text) * 0.5 + 3.0, 10.0) * self.world_per_px;
+                let half = label_half(&text, self.world_per_px);
+                let line = dim_segments(&pd.sketch, &c.kind, Some(&c.hints), at, half, self.world_per_px, &mut segs);
                 dim_preview.extend(around_text(&segs, line, at, half, self.world_per_px));
             }
             if let Some((start, apex)) = self.chamfer_arrow() {
@@ -10874,9 +10876,9 @@ impl SketchEditor {
                 && let Some(c) = pd.sketch.constraint(cid)
             {
                 let mut segs = Vec::new();
-                let line = dim_segments(&pd.sketch, &c.kind, Some(&c.hints), at, self.world_per_px, &mut segs);
                 let text = dim_value_text(&c.kind, c.kind.value().unwrap_or(0.0) / dim_display_scale(&c.kind), units);
-                let half = DVec2::new(label_width_px(&text) * 0.5 + 3.0, 10.0) * self.world_per_px;
+                let half = label_half(&text, self.world_per_px);
+                let line = dim_segments(&pd.sketch, &c.kind, Some(&c.hints), at, half, self.world_per_px, &mut segs);
                 dim_preview.extend(around_text(&segs, line, at, half, self.world_per_px));
             }
         }
@@ -10891,9 +10893,9 @@ impl SketchEditor {
         if let Some((kind, pos, v)) = self.dimension_preview(data) {
             let mut segs = Vec::new();
             let hints = self.preview_angle_hints(&data.sketch, &kind, pos);
-            let line = dim_segments(&data.sketch, &kind, hints.as_ref(), pos, self.world_per_px, &mut segs);
             let text = dim_value_text(&kind, v / dim_display_scale(&kind), units);
-            let half = DVec2::new(label_width_px(&text) * 0.5 + 3.0, 10.0) * self.world_per_px;
+            let half = label_half(&text, self.world_per_px);
+            let line = dim_segments(&data.sketch, &kind, hints.as_ref(), pos, half, self.world_per_px, &mut segs);
             dim_preview.extend(around_text(&segs, line, pos, half, self.world_per_px));
         }
         // Trim: the hovered curve's piece between its intersections, lit with its end dots (live, qa5 sketch tools).
@@ -11321,12 +11323,12 @@ impl SketchEditor {
         let gaps: std::collections::HashMap<ConstraintId, (DVec2, DVec2)> = self
             .dimension_labels(data, units)
             .into_iter()
-            .map(|(cid, pos, text, _)| (cid, (pos, DVec2::new(label_width_px(&text) * 0.5 + 3.0, 10.0) * self.world_per_px)))
+            .map(|(cid, pos, text, _)| (cid, (pos, label_half(&text, self.world_per_px))))
             .collect();
         // Live (behaviours "skasm (2026-10-28) rectangle glyphs and vertical
         // dimension text"): the text always sits centred on the dimension
         // line, steep ones too (a "2.5" beside its line had been dragged there).
-        for mut g in self.dimension_graphics(data) {
+        for mut g in self.dimension_graphics(data, units) {
             if let Some((c, half)) = gaps.get(&g.constraint) {
                 g.segments = around_text(&g.segments, g.line, *c, *half, self.world_per_px);
             }
@@ -12781,6 +12783,11 @@ pub fn label_width_px(text: &str) -> f64 {
     text.chars().count() as f64 * 8.7 + 4.0
 }
 
+/// Half the box a dimension's line is broken around, for its value's `text` (world units).
+fn label_half(text: &str, px: f64) -> DVec2 {
+    DVec2::new(label_width_px(text) * 0.5 + 3.0, 10.0) * px
+}
+
 /// The parts of a segment outside an axis-aligned box (center, half size).
 fn clip_outside_box(sg: [DVec2; 2], c: DVec2, half: DVec2) -> Vec<[DVec2; 2]> {
     let (a, b) = (sg[0], sg[1]);
@@ -12883,8 +12890,9 @@ fn linear_dim(out: &mut Vec<[DVec2; 2]>, p1: DVec2, p2: DVec2, u: Option<DVec2>,
 /// A radius or diameter dimension as its text sits (live sketch-edit-feel-1122 S2): outside the curve a leader from
 /// the text to it, the arrow pointing in; inside a circle the whole diameter through the text, an arrow at each end;
 /// inside an arc the radius from the centre through the text, its arrow at the arc; off an arc's ends a short leader
-/// to the nearer end.
-fn radial_dim(out: &mut Vec<[DVec2; 2]>, c: DVec2, r: f64, pos: DVec2, diameter: bool, span: Option<(f64, f64)>, s: f64) {
+/// to the nearer end. The leader stops 3 px before the text's box (`half` its size); where that leaves none of it past
+/// the rim, the dimension is drawn as with the text inside (live2 dia-arrow-1222).
+fn radial_dim(out: &mut Vec<[DVec2; 2]>, c: DVec2, r: f64, (pos, half): (DVec2, DVec2), diameter: bool, span: Option<(f64, f64)>, s: f64) {
     let v = (pos - c).try_normalize().unwrap_or(DVec2::X);
     let tip = c + v * r;
     if let Some((a0, a1)) = span
@@ -12896,8 +12904,9 @@ fn radial_dim(out: &mut Vec<[DVec2; 2]>, c: DVec2, r: f64, pos: DVec2, diameter:
         arrow(out, end, end - pos, s);
         return;
     }
-    if (pos - c).length() > r {
-        out.push([tip, pos]);
+    let cut = ((half.x - s) / v.x.abs().max(1e-9)).min((half.y + 0.5 * s) / v.y.abs().max(1e-9)) + 3.0 * s;
+    if (pos - c).length() - r >= cut + s {
+        out.push([tip, pos - v * cut]);
         arrow(out, tip, -v, s);
     } else if diameter {
         let t2 = c - v * r;
@@ -12978,7 +12987,7 @@ fn chamfer_dim_labels(sk: &Sketch, dims: &[ConstraintId], px: f64) -> Vec<(Const
 }
 
 /// `hints`: the placed constraint's (an angle's sector); a dimension being placed has none and follows the pointer.
-fn dim_segments(sk: &Sketch, k: &ConstraintKind, hints: Option<&noshape_sketch::Hints>, pos: DVec2, s: f64, out: &mut Vec<[DVec2; 2]>) -> Option<DimLine> {
+fn dim_segments(sk: &Sketch, k: &ConstraintKind, hints: Option<&noshape_sketch::Hints>, pos: DVec2, half: DVec2, s: f64, out: &mut Vec<[DVec2; 2]>) -> Option<DimLine> {
     let mut line = None;
     match k {
         // Centerline: from the entity to its mirror image across the axis.
@@ -13042,8 +13051,8 @@ fn dim_segments(sk: &Sketch, k: &ConstraintKind, hints: Option<&noshape_sketch::
         ConstraintKind::Radius { curve, .. } | ConstraintKind::Diameter { curve, .. } => {
             let dia = matches!(k, ConstraintKind::Diameter { .. });
             match sk.curve(*curve) {
-                Some(Curve2::Circle { center, radius }) => radial_dim(out, center, radius, pos, dia, None, s),
-                Some(Curve2::Arc { center, radius, start_angle, end_angle }) => radial_dim(out, center, radius, pos, dia, Some((start_angle, end_angle)), s),
+                Some(Curve2::Circle { center, radius }) => radial_dim(out, center, radius, (pos, half), dia, None, s),
+                Some(Curve2::Arc { center, radius, start_angle, end_angle }) => radial_dim(out, center, radius, (pos, half), dia, Some((start_angle, end_angle)), s),
                 _ => {}
             }
         }
@@ -24273,7 +24282,7 @@ mod tests {
         assert!(((label - mid) / PX - DVec2::new(-32.0, 61.0)).length() < 1e-6, "{:?}", (label - mid) / PX);
         ed.commit_otf(&mut d, "0.7", &UnitPrefs::default(), &noshape_units::EmptyScope).unwrap();
         let mid = curve_mid(&d.sketch, conic).unwrap();
-        let g = ed.dimension_graphics(&d).into_iter().find(|g| matches!(d.sketch.constraint(g.constraint).map(|c| &c.kind), Some(ConstraintKind::Rho { .. }))).unwrap();
+        let g = ed.dimension_graphics(&d, &UnitPrefs::default()).into_iter().find(|g| matches!(d.sketch.constraint(g.constraint).map(|c| &c.kind), Some(ConstraintKind::Rho { .. }))).unwrap();
         let [a, b] = g.segments[0];
         assert!((a - mid).length() < 1e-9 && (b.x - mid.x).abs() < 1e-9, "a vertical leader from the middle: {a:?} {b:?}");
         assert!(((b.y - label.y) / PX + 6.0).abs() < 1e-6, "ends on the label's bottom edge");
@@ -27947,15 +27956,40 @@ mod tests {
         let (ed, mut d) = editor(Tool::Select);
         let c = d.sketch.add_circle(v(0.0, 0.0), 0.01);
         let cid = add_dimension(&mut d, ConstraintKind::Diameter { curve: c, value: 0.02 }, Some(v(0.03, 0.0)), None).unwrap();
-        let segs = |d: &SketchData| ed.dimension_graphics(d).into_iter().find(|g| g.constraint == cid).unwrap().segments;
+        let segs = |d: &SketchData| ed.dimension_graphics(d, &UnitPrefs::default()).into_iter().find(|g| g.constraint == cid).unwrap().segments;
         let reach = |d: &SketchData| segs(d).iter().flatten().fold(f64::MAX, |m, p| m.min(p.x));
         assert!(reach(&d) > 0.009, "outside: from the near rim only, nothing past the centre: {}", reach(&d));
         d.dimension_labels.insert(cid.0, [0.003, 0.0]);
         assert!(reach(&d) < -0.0099, "inside: the whole diameter: {}", reach(&d));
         let arc = d.sketch.add_arc_angles(v(0.1, 0.0), 0.01, 0.0, std::f64::consts::PI);
         let rid = add_dimension(&mut d, ConstraintKind::Radius { curve: arc, value: 0.01 }, Some(v(0.08, -0.004)), None).unwrap();
-        let g = ed.dimension_graphics(&d).into_iter().find(|g| g.constraint == rid).unwrap().segments;
+        let g = ed.dimension_graphics(&d, &UnitPrefs::default()).into_iter().find(|g| g.constraint == rid).unwrap().segments;
         assert!(g.iter().flatten().all(|p| p.x < 0.0905 && p.y < 0.0005), "off the arc's ends: a leader to the left end only: {g:?}");
+    }
+
+    /// Live2 dia-arrow-1222: a 63 px wide value dragged off the rim (40 px and 12 px circles alike): one arrow outside while
+    /// any leader is left before the text's box, from 38 px right, 15 px up, 19 px at 45 deg; one px nearer the whole
+    /// diameter (a radius from the centre) with its arrows inside.
+    #[test]
+    fn a_radial_dimensions_arrows_go_inside_when_its_leader_has_no_room() {
+        let half = v(63.0 * 0.5 + 3.0, 10.0);
+        for r in [12.0, 40.0] {
+            for (dir, from) in [(v(1.0, 0.0), 38.0), (v(0.0, 1.0), 15.0), (v(1.0, 1.0).normalize(), 19.0)] {
+                for (d, outside) in [(from, true), (from - 1.0, false)] {
+                    for diameter in [true, false] {
+                        let mut segs = Vec::new();
+                        radial_dim(&mut segs, DVec2::ZERO, r, (dir * (r + d), half), diameter, None, 1.0);
+                        let line = segs[0];
+                        let want = if outside { r } else if diameter { -r } else { 0.0 };
+                        assert!((line[0].dot(dir) - want).abs() < 1e-9, "r {r}, {dir} {d} px off, diameter {diameter}: {line:?}");
+                        if outside {
+                            let left = d + r - line[1].dot(dir);
+                            assert!((left - (from - 1.5)).abs() < 1.01, "{dir}: the leader stops {left} px before the text's centre");
+                        }
+                    }
+                }
+            }
+        }
     }
 
     /// Live sketch-edit-feel-1122 S2: an angle keeps the sector it was placed in; its text dragged outside it (into the
@@ -27970,7 +28004,7 @@ mod tests {
         let cid = add_dimension(&mut d, ConstraintKind::Angle { a, b, value: 58.57f64.to_radians() }, Some(inside), None).unwrap();
         let opposite = DVec2::from_angle(233f64.to_radians()) * 0.02;
         d.dimension_labels.insert(cid.0, [opposite.x, opposite.y]);
-        let g = ed.dimension_graphics(&d).into_iter().find(|g| g.constraint == cid).unwrap().segments;
+        let g = ed.dimension_graphics(&d, &UnitPrefs::default()).into_iter().find(|g| g.constraint == cid).unwrap().segments;
         let at = |deg: f64| g.iter().flatten().any(|p| (p.length() - 0.02).abs() < 1e-4 && (p.to_angle().to_degrees().rem_euclid(360.0) - deg).abs() < 3.0);
         assert!(at(29.0), "the placed sector's arc is still drawn");
         assert!(at(233.0), "the arc runs on to the text");

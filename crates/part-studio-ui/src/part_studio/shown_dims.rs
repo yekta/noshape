@@ -97,7 +97,7 @@ impl PartStudioView {
         let w = |p: DVec2| frame.to_world(p);
         let v = |d: DVec2| frame.x * d.x + frame.y * d.y;
         let asc = LABEL_ASC_PX * ed.world_per_px;
-        let mut graphics = ed.dimension_graphics(data);
+        let mut graphics = ed.dimension_graphics(data, &units);
         let mut labels = Vec::new();
         for (cid, p, text, _) in ed.dimension_labels(data, &units) {
             let layout = super::plane_text(&text);

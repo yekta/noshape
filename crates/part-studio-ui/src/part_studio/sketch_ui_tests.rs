@@ -4766,11 +4766,16 @@ fn a_dimensions_text_dragged_keeps_its_value_type_and_geometry(cx: &mut TestAppC
         cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| { let vp = v.viewport.clone(); v.on_viewport_event(&vp, &ev, w, cx); })).unwrap();
         draw(cx, window);
     };
-    for (text, to) in [("40°", (-12.0, -8.0)), ("Ø16", (45.0, -5.0))] {
+    for (n, (text, to)) in [("40°", (-12.0, -8.0)), ("Ø16", (45.0, -5.0))].into_iter().enumerate() {
         let label = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).dimension_label_at(text, cx)).map(|(x, y)| DVec2::new(f64::from(x), f64::from(y)));
         let from = label(cx).expect("the label shown");
         let to = { let p = at(cx, to.0, to.1); DVec2::new(p.0, p.1) };
         send(cx, ViewportEvent::PointerMove { position: from, modifiers: Modifiers::default() });
+        // (The value's own press, as its label in the overlay gives it: a leader ends before the text.)
+        cx.update(|cx| view.update(cx, |v, cx| {
+            let cid = v.sketch_data(cx).unwrap().sketch.constraints().filter(|c| c.kind.is_dimension()).nth(n).unwrap().id;
+            v.sketch.as_mut().unwrap().pressed_label = Some((cid, false, true));
+        }));
         send(cx, ViewportEvent::ToolDown { position: from, modifiers: Modifiers::default(), click_count: 1 });
         for k in 1..=6 {
             send(cx, ViewportEvent::ToolDrag { position: from + (to - from) * (k as f64 / 6.0) });

@@ -221,7 +221,7 @@ fn dimensions_go_while_geometry_is_dragged(cx: &mut TestAppContext) {
         cx.update(|cx| {
             let v = view.read(cx);
             let data = v.sketch_data(cx).unwrap();
-            (v.placed_dimension_labels(&data, cx).len(), v.sketch.as_ref().unwrap().dimension_graphics(&data).len())
+            (v.placed_dimension_labels(&data, cx).len(), v.sketch.as_ref().unwrap().dimension_graphics(&data, &Default::default()).len())
         })
     };
     let event = |ev: ViewportEvent, cx: &mut TestAppContext| {
