@@ -252,24 +252,17 @@ impl PartStudioView {
                 .bottom_0()
                 .w(px(380.))
                 .bg(pal.dialog_bg)
-                .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+                .map(noshape_ui::form_edge)
                 .text_color(pal.text)
                 .child(
-                    h_flex()
-                        .h(px(29.))
-                        .bg(pal.panel)
-                        .border_b_1()
-                        .border_color(pal.border)
-                        .child(div().flex_1().pl(px(8.)).text_size(px(13.)).font_weight(FontWeight::MEDIUM).child("Where used"))
+                    noshape_ui::form_header()
+                        .child(div().flex_1().pl(px(2.)).child("Where used"))
                         .child(
                             div()
                                 .id("wu-close")
-                                .size(px(28.))
-                                .flex()
-                                .items_center()
-                                .justify_center()
+                                .map(|d| noshape_ui::cancel_box(d, false))
                                 .cursor_pointer()
-                                .child(crate::ui::glyph("close", 12., pal.text_muted))
+                                .child(noshape_ui::cancel_sign(crate::ui::glyph("close", 12., pal.text_muted)))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                     this.ui.where_used = None;
                                     cx.notify();

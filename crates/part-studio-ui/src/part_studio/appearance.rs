@@ -979,19 +979,14 @@ impl PartStudioView {
                     (false, false) => d.left(px(-5.)).bottom(px(2.)),
                 })
                 .w(px(220.))
-                .h(px(if faces.is_some() { 401. } else { 400. }))
+                .h(noshape_ui::form_height(if faces.is_some() { 372. } else { 371. }))
                 .bg(with_alpha(gpui_kit::rgb(0xffffff), 0.95))
-                .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+                .map(noshape_ui::form_edge)
                 .text_color(pal.text)
                 .child(
-                    h_flex()
-                        .h(px(29.))
-                        .flex_none()
-                        .bg(gpui_kit::rgb(0xffffff))
-                        .border_b_1()
-                        .border_color(gpui_kit::rgb(0xd7d7d7))
-                        .child(crate::ui::panel_title("ps-appearance", div().flex_1().pl(px(6.)).text_size(px(13.)).font_weight(FontWeight::MEDIUM).child(title)))
-                        .child(div().id("ap-ok").size(px(28.)).flex().items_center().justify_center().bg(pal.accept).when(!changed, crate::ui::disabled_accept).cursor(CursorStyle::Arrow).child(crate::ui_script::wrap(crate::assets::icon("dialog-ok", 24., cx).into_any_element(), || "button:ok".into())).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                    noshape_ui::form_header()
+                        .child(crate::ui::panel_title("ps-appearance", div().flex_1().child(title)))
+                        .child(div().id("ap-ok").map(|d| noshape_ui::accept_box(d, !changed)).cursor(CursorStyle::Arrow).child(crate::ui_script::wrap(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)).into_any_element(), || "button:ok".into())).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             if changed {
                                 this.accept_appearance(cx);
                             }
@@ -999,12 +994,9 @@ impl PartStudioView {
                         .child(
                             div()
                                 .id("ap-cancel")
-                                .size(px(28.))
-                                .flex()
-                                .items_center()
-                                .justify_center()
+                                .map(|d| noshape_ui::cancel_box(d, false))
                                 .cursor(CursorStyle::Arrow)
-                                .child(crate::ui_script::wrap(crate::assets::icon("dialog-cancel", 24., cx).into_any_element(), || "button:cancel".into()))
+                                .child(crate::ui_script::wrap(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx)).into_any_element(), || "button:cancel".into()))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.cancel_appearance(cx))),
                         ),
                 )

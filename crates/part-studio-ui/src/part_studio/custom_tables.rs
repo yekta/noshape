@@ -515,19 +515,14 @@ impl PartStudioView {
                 .top_0()
                 .right_0()
                 .w(px(300.))
-                .h(px(580.))
+                .h(noshape_ui::form_height(551.))
                 .bg(pal.dialog_bg)
-                .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+                .map(noshape_ui::form_edge)
                 .text_color(pal.text)
                 .child(
-                    h_flex()
-                        .h(px(29.))
-                        .flex_none()
-                        .bg(crate::theme::p().panel)
-                        .border_b_1()
-                        .border_color(gpui_kit::rgb(0xd7d7d7))
-                        .child(div().flex_1().pl(px(4.)).text_size(px(13.)).font_weight(FontWeight::MEDIUM).child("Add custom tables"))
-                        .child(div().id("cta-close").size(px(28.)).flex().items_center().justify_center().opacity(0.5).cursor_pointer().child(crate::os_ui::glyph(crate::os_ui::GLYPH_CLOSE, 14., pal.text)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    noshape_ui::form_header()
+                        .child(div().flex_1().ml(px(-2.)).child("Add custom tables"))
+                        .child(div().id("cta-close").map(|d| noshape_ui::cancel_box(d, false)).opacity(0.5).cursor_pointer().child(noshape_ui::cancel_sign(crate::os_ui::glyph(crate::os_ui::GLYPH_CLOSE, 14., pal.text))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.ui.ct.add = None;
                             cx.notify();
                         }))),

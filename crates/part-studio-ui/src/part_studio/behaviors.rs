@@ -2842,7 +2842,7 @@ impl PartStudioView {
                 .left_0()
                 .w(px(220.))
                 .bg(pal.dialog_bg)
-                .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+                .map(noshape_ui::form_edge)
                 .text_color(pal.text)
                 // The list open: Esc closes only the list (before the input's own Escape).
                 .capture_action(cx.listener(|this, _: &gpui_kit::component::input::Escape, _, cx| {
@@ -2858,34 +2858,22 @@ impl PartStudioView {
                     }
                 }))
                 .child(
-                    h_flex()
-                        .h(px(29.))
-                        .bg(gpui_kit::rgb(0xffffff))
-                        .border_b_1()
-                        .border_color(gpui_kit::rgb(0xd7d7d7))
-                        .child(div().flex_1().pl(px(6.)).text_size(px(13.)).font_weight(FontWeight::MEDIUM).truncate().child("Dynamic suppression"))
+                    noshape_ui::form_header()
+                        .child(div().flex_1().truncate().child("Dynamic suppression"))
                         .child(
                             div()
                                 .id("dyn-ok")
-                                .size(px(28.))
-                                .flex()
-                                .items_center()
-                                .justify_center()
-                                .bg(pal.accept)
+                                .map(|d| noshape_ui::accept_box(d, false))
                                 .cursor_pointer()
-                                .child(crate::ui_script::wrap(crate::assets::icon("dialog-ok", 24., cx).into_any_element(), || "button:ok".into()))
+                                .child(crate::ui_script::wrap(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)).into_any_element(), || "button:ok".into()))
                                 .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.accept_dynamic_suppression(window, cx))),
                         )
                         .child(
                             div()
                                 .id("dyn-x")
-                                .size(px(28.))
-                                .flex()
-                                .items_center()
-                                .justify_center()
+                                .map(|d| noshape_ui::cancel_box(d, true))
                                 .cursor_pointer()
-                                .hover(|d| d.bg(pal.panel_hover))
-                                .child(crate::assets::icon("dialog-cancel", 24., cx))
+                                .child(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx)))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.cancel_dynamic_suppression(cx))),
                         ),
                 )
@@ -3085,7 +3073,6 @@ impl PartStudioView {
                     .into_any_element()
             })
             .collect();
-        let shadow = vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }];
         v_flex()
             .id("regen-times")
             .occlude()
@@ -3096,24 +3083,18 @@ impl PartStudioView {
             .bg(gpui_kit::rgb(0xffffff))
             .border_l_1()
             .border_color(gpui_kit::rgb(0xc3c3c3))
-            .shadow(shadow)
+            .map(noshape_ui::form_edge)
             .text_color(pal.text)
             .child(
-                h_flex()
-                    .h(px(29.))
-                    .border_b_1()
-                    .border_color(gpui_kit::rgb(0xd7d7d7))
-                    .child(div().flex_1().pl(px(7.)).text_size(px(14.)).child("Regeneration times"))
+                noshape_ui::form_header()
+                    .child(div().flex_1().pl(px(1.)).text_size(px(14.)).child("Regeneration times"))
                     .child(
                         div()
                             .id("rt-close")
-                            .size(px(28.))
-                            .flex()
-                            .items_center()
-                            .justify_center()
+                            .map(|d| noshape_ui::cancel_box(d, false))
                             .cursor_pointer()
                             .opacity(0.5)
-                            .child(crate::ui::glyph("close", 16., gpui_kit::rgb(0x000000)))
+                            .child(noshape_ui::cancel_sign(crate::ui::glyph("close", 16., gpui_kit::rgb(0x000000))))
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                 this.ui.show_regen_times = false;
                                 cx.notify();
@@ -4473,17 +4454,12 @@ impl PartStudioView {
                 .top(px(top))
                 .w(px(SELECT_OTHER_SIZE.0))
                 .bg(pal.dialog_bg)
-                .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+                .map(noshape_ui::form_edge)
                 .text_color(pal.text)
                 .child(
-                    h_flex()
-                        .h(px(29.))
-                        .flex_none()
-                        .bg(gpui_kit::rgb(0xffffff))
-                        .border_b_1()
-                        .border_color(pal.border)
-                        .child(div().flex_1().pl(px(9.)).text_size(px(13.)).font_weight(FontWeight::MEDIUM).child("Select other"))
-                        .child(div().id("so-close").size(px(28.)).flex().items_center().justify_center().child(crate::assets::icon("dialog-cancel", 24., cx)).on_click(close)),
+                    noshape_ui::form_header()
+                        .child(div().flex_1().pl(px(3.)).child("Select other"))
+                        .child(div().id("so-close").map(|d| noshape_ui::cancel_box(d, false)).child(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx))).on_click(close)),
                 )
                 .child(
                     div()
@@ -5265,7 +5241,7 @@ impl PartStudioView {
                 .border_1()
                 .border_color(rgb(0xcccccc))
                 .bg(hsla(0., 0., 1., 0.95))
-                .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+                .map(noshape_ui::form_edge)
                 .child(rows)
                 .into_any_element(),
         )
@@ -5620,7 +5596,7 @@ impl PartStudioView {
                 .left(px(0.))
                 .w(px(300.))
                 .bg(pal.dialog_bg)
-                .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+                .map(noshape_ui::form_edge)
                 .child(
                     h_flex()
                         .h(px(29.))
@@ -5679,7 +5655,7 @@ impl PartStudioView {
                 .left(px(0.))
                 .w(px(300.))
                 .bg(pal.dialog_bg)
-                .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+                .map(noshape_ui::form_edge)
                 .child(
                     h_flex()
                         .h(px(29.))

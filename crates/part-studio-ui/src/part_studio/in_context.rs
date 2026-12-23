@@ -633,37 +633,25 @@ impl PartStudioView {
                 .left_0()
                 .w(px(220.))
                 .bg(pal.dialog_bg)
-                .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+                .map(noshape_ui::form_edge)
                 .text_color(pal.text)
                 .child(
-                    h_flex()
-                        .h(px(29.))
-                        .bg(rgb(0xffffff))
-                        .border_b_1()
-                        .border_color(rgb(0xd7d7d7))
-                        .child(div().flex_1().pl(px(6.)).text_size(px(13.)).font_weight(FontWeight::MEDIUM).truncate().child("Select items to insert"))
+                    noshape_ui::form_header()
+                        .child(div().flex_1().truncate().child("Select items to insert"))
                         .child(
                             div()
                                 .id("insert-go-ok")
-                                .size(px(28.))
-                                .flex()
-                                .items_center()
-                                .justify_center()
-                                .bg(pal.accept)
+                                .map(|d| noshape_ui::accept_box(d, false))
                                 .cursor_pointer()
-                                .child(crate::ui_script::wrap(crate::assets::icon("dialog-ok", 24., cx).into_any_element(), || "button:ok".into()))
+                                .child(crate::ui_script::wrap(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)).into_any_element(), || "button:ok".into()))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.accept_insert_go(cx))),
                         )
                         .child(
                             div()
                                 .id("insert-go-cancel")
-                                .size(px(28.))
-                                .flex()
-                                .items_center()
-                                .justify_center()
+                                .map(|d| noshape_ui::cancel_box(d, true))
                                 .cursor_pointer()
-                                .hover(|d| d.bg(pal.panel_hover))
-                                .cursor(gpui_kit::CursorStyle::Arrow).child(crate::assets::icon("dialog-cancel", 24., cx))
+                                .cursor(gpui_kit::CursorStyle::Arrow).child(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx)))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                     this.close_insert_go(cx);
                                 })),
@@ -766,7 +754,7 @@ impl PartStudioView {
                 .w(px(250.))
                 .h(px(379.))
                 .bg(gpui_kit::rgba(0xfffffff2))
-                .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+                .map(noshape_ui::form_edge)
                 .child(
                     h_flex()
                         .h(px(28.))

@@ -227,7 +227,7 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
             .border_1()
             .border_color(frame)
             .rounded(px(3.))
-            .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+            .map(noshape_ui::form_edge)
             .child(h_flex().h(px(16.)).justify_center().gap(px(1.)).border_b_1().border_color(frame).child(square()).child(square()).child(square()))
             .child(
                 h_flex()
@@ -267,17 +267,12 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
         .child(crate::ui::panel_probe(key))
         .w(px(220.))
         .bg(pal.dialog_bg)
-        .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+        .map(noshape_ui::form_edge)
         .child(
-            h_flex()
-                .h(px(29.))
-                .pl(px(6.))
-                .bg(pal.panel)
-                .border_b_1()
-                .border_color(pal.border)
-                .child(crate::ui::panel_title(key, div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child("Section view")))
-                .child(crate::ui_script::mark(div().id("sec-ok").size(px(28.)).flex().items_center().justify_center().bg(pal.accept).cursor_pointer().child(crate::assets::icon("dialog-ok", 24., cx)).on_click(act(Action::Accept)), || "button:ok".into()))
-                .child(crate::ui_script::mark(div().id("sec-cancel").size(px(28.)).flex().items_center().justify_center().cursor_pointer().hover(|d| d.bg(pal.panel_hover)).child(crate::assets::icon("dialog-cancel", 24., cx)).on_click(act(Action::Cancel)), || "button:cancel".into())),
+            noshape_ui::form_header()
+                .child(crate::ui::panel_title(key, div().flex_1().text_color(pal.text).child("Section view")))
+                .child(crate::ui_script::mark(div().id("sec-ok").map(|d| noshape_ui::accept_box(d, false)).cursor_pointer().child(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx))).on_click(act(Action::Accept)), || "button:ok".into()))
+                .child(crate::ui_script::mark(div().id("sec-cancel").map(|d| noshape_ui::cancel_box(d, true)).cursor_pointer().child(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx))).on_click(act(Action::Cancel)), || "button:cancel".into())),
         )
         .child(h_flex().child(tab("Standard", !props.intersection, false)).child(tab("Intersection", props.intersection, true)))
         .child(

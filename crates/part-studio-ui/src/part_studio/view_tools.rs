@@ -244,7 +244,7 @@ impl PartStudioView {
                 .w(px(600.))
                 .occlude()
                 .bg(gpui_kit::rgb(0xf5f5f5))
-                .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+                .map(noshape_ui::form_edge)
                 .on_mouse_down_out(cx.listener(|this, _: &MouseDownEvent, window, cx| this.close_palette(window, cx)))
                 .capture_key_down(cx.listener(move |this, ev: &KeyDownEvent, window, cx| {
                     let n = this.palette_items(cx).len();
