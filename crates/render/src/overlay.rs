@@ -182,6 +182,8 @@ pub struct ViewCube {
     /// X, Y and Z, if rasterized.
     pub axis_labels: Option<[AxisLabel; 3]>,
     pub colors: CubeColors,
+    /// The new look's solid cube; `None`: Classic's.
+    pub solid: Option<solid_cube::SolidColors>,
 }
 
 /// Onshape's view cube colors (straight alpha).
@@ -300,6 +302,26 @@ impl OverlayDraw {
     }
 }
 
+#[cfg(test)]
+impl OverlayDraw {
+    /// The triangles composited on the CPU over white: the colour at `p` (device px).
+    fn pixel(&self, p: DVec2) -> [f32; 3] {
+        let mut c = [1.0f32; 3];
+        for t in self.indices.as_chunks::<3>().0 {
+            let v = t.map(|i| self.vertices[i as usize]);
+            let side = |u: [f32; 2], v: [f32; 2]| (v[0] - u[0]) as f64 * (p.y - u[1] as f64) - (v[1] - u[1]) as f64 * (p.x - u[0] as f64);
+            let s = [1, 2, 0].map(|i| side(v[i].position, v[(i + 1) % 3].position));
+            if !(s.iter().all(|s| *s >= 0.0) || s.iter().all(|s| *s <= 0.0)) {
+                continue;
+            }
+            let sum: f64 = s.iter().sum();
+            let k: [f32; 4] = std::array::from_fn(|i| (0..3).map(|j| v[j].color[i] * if sum == 0.0 { 1.0 / 3.0 } else { (s[j] / sum) as f32 }).sum());
+            c = [0, 1, 2].map(|i| k[i] + c[i] * (1.0 - k[3]));
+        }
+        c
+    }
+}
+
 /// A model point in logical px of a frame (`view_proj`, `logical` size),
 /// or `None` behind the camera.
 fn project_px(view_proj: &DMat4, logical: DVec2, p: DVec3) -> Option<DVec2> {
@@ -385,7 +407,10 @@ impl Overlay {
             }
         }
         if let Some(cube) = &self.view_cube {
-            view_cube::build(cube, camera.rotation, dpr, &mut out);
+            match &cube.solid {
+                Some(colors) => solid_cube::build(cube, colors, camera.rotation, dpr, &mut out),
+                None => view_cube::build(cube, camera.rotation, dpr, &mut out),
+            }
         }
         out
     }
@@ -426,6 +451,8 @@ pub fn fill_mesh(contours: &[Vec<DVec2>], to_world: impl Fn(DVec2) -> DVec3, nor
     let len = positions.len();
     Some(crate::scene::MeshData { positions, normals: vec![n; len], pick_ids: vec![0; len], indices: buf.indices })
 }
+
+pub mod solid_cube;
 
 /// Onshape's view cube: geometry shared by the drawing ([`Overlay`]) and
 /// the app's hit testing (pixels from the widget center, y up).
@@ -610,7 +637,7 @@ pub mod view_cube {
 
     /// A rounded square in the plane through `c` spanned by `u` and `v`:
     /// half side `a`, corner radius `r`, 9 segments per corner.
-    fn rounded_square(c: DVec3, u: DVec3, v: DVec3, a: f64, r: f64) -> Vec<DVec3> {
+    pub(super) fn rounded_square(c: DVec3, u: DVec3, v: DVec3, a: f64, r: f64) -> Vec<DVec3> {
         let mut out = Vec::with_capacity(40);
         for (k, (su, sv)) in [(1.0, 1.0), (-1.0, 1.0), (-1.0, -1.0), (1.0, -1.0)].into_iter().enumerate() {
             let corner = c + u * (su * (a - r)) + v * (sv * (a - r));
@@ -797,10 +824,16 @@ pub mod view_cube {
     /// center (y up) and alpha (faded as the axis turns end-on, faint behind
     /// the cube).
     pub fn axis_label_places(rotation: DQuat) -> [(DVec2, f32); 3] {
+        let pieces = cube_shapes(rotation);
+        let (inv, eye) = (rotation.inverse(), rotation * DVec3::Z);
+        let covered = |p: DVec3| behind_cube(p, eye) && pieces.iter().any(|s| point_in_poly((inv * p).truncate(), &s.poly));
+        axis_label_places_with(rotation, |p| if covered(p) { HIDDEN_AXIS_OPACITY } else { 1.0 })
+    }
+
+    /// [`axis_label_places`] beside a cube that leaves `shown` of a letter at a point.
+    pub(super) fn axis_label_places_with(rotation: DQuat, shown: impl Fn(DVec3) -> f32) -> [(DVec2, f32); 3] {
         let inv = rotation.inverse();
         let eye = rotation * DVec3::Z;
-        let pieces = cube_shapes(rotation);
-        let covered = |p: DVec3| behind_cube(p, eye) && pieces.iter().any(|s| point_in_poly((inv * p).truncate(), &s.poly));
         let origin = DVec3::splat(-(HALF_EDGE + AXIS_GAP));
         let len = 2.0 * HALF_EDGE;
         [DVec3::X, DVec3::Y, DVec3::Z].map(|axis| {
@@ -809,21 +842,25 @@ pub mod view_cube {
             let at = origin + axis * (len + (7.5f64.hypot(12.0) / 2.0 + 3.0));
             let t = (((eye.dot(axis).abs().min(1.0).acos()).to_degrees() - 2.0) / 6.0).clamp(0.0, 1.0);
             let fade = (t * t * (3.0 - 2.0 * t)) as f32;
-            let alpha = if covered(at) { fade.min(HIDDEN_AXIS_OPACITY) } else { fade };
-            ((inv * at).truncate(), alpha)
+            ((inv * at).truncate(), fade.min(shown(at)))
         })
     }
 
     /// The triad's line runs: (from, to, axis index, hidden), pixels from
     /// the widget center (y up). What the cube hides shows through faintly.
     pub fn axis_runs(rotation: DQuat) -> Vec<(DVec2, DVec2, usize, bool)> {
+        let pieces = cube_shapes(rotation);
+        axis_runs_with(rotation, |p| pieces.iter().any(|s| point_in_poly(p, &s.poly)))
+    }
+
+    /// [`axis_runs`] past a cube drawn where `drawn` says.
+    pub(super) fn axis_runs_with(rotation: DQuat, drawn: impl Fn(DVec2) -> bool) -> Vec<(DVec2, DVec2, usize, bool)> {
         let inv = rotation.inverse();
         let eye = rotation * DVec3::Z;
         let to_view = |w: DVec3| (inv * w).truncate();
-        let pieces = cube_shapes(rotation);
         // Hidden = behind the cube and under something drawn: the rounded
         // corners leave the axes visible next to them (live).
-        let covered = |p: DVec3| behind_cube(p, eye) && pieces.iter().any(|s| point_in_poly(to_view(p), &s.poly));
+        let covered = |p: DVec3| behind_cube(p, eye) && drawn(to_view(p));
         let origin = DVec3::splat(-(HALF_EDGE + AXIS_GAP));
         let mut runs = Vec::new();
         for (i, axis) in [DVec3::X, DVec3::Y, DVec3::Z].into_iter().enumerate() {
@@ -898,34 +935,38 @@ pub mod view_cube {
         }
         if let Some(labels) = &cube.axis_labels {
             for ((v, alpha), label) in axis_label_places(rotation).into_iter().zip(labels) {
-                if alpha <= 0.0 {
-                    continue;
-                }
-                // The label's 20x16 box is centered on the point, laid out like
-                // GPUI's layout does it (gpui `taffy.rs`): its offset in the
-                // widget is rounded to device pixels before layout (half toward
-                // zero), the text element centered in it, and the text's
-                // absolute position rounded again. The glyph then goes where
-                // `Window::paint_glyph` puts it.
-                // In f32, as the widget computes it (`left(px(CENTER[0] as f32 + v.x as f32 - 10.0))`).
-                let local = [CENTER[0] as f32 + v.x as f32 - 10.0, CENTER[1] as f32 - v.y as f32 - 8.0];
-                let bx = cube.origin[0] + round_half_toward_zero(local[0] * dpr);
-                let by = cube.origin[1] + round_half_toward_zero(local[1] * dpr);
-                let tx = round_half_toward_zero(bx + label.text_x);
-                let ty = round_half_toward_zero(by);
-                let (gx, gy) = (tx + label.glyph[0], ty + label.glyph[1]);
-                let n = SUBPIXEL_VARIANTS_X as f32;
-                let qx = round_half_toward_zero(gx * n) / n;
-                let variant = ((qx.fract() * n) as usize).min(SUBPIXEL_VARIANTS_X - 1);
-                let mask = &label.masks[variant];
-                let top_left = [qx.trunc() as i32 + mask.offset[0], round_half_toward_zero(gy) as i32 + mask.offset[1]];
-                let mut color = label.color;
-                color[3] *= alpha;
-                out.grow(top_left[0] as f32, top_left[1] as f32);
-                out.grow((top_left[0] + mask.width as i32) as f32, (top_left[1] + mask.height as i32) as f32);
-                out.masks.push((mask.clone(), top_left, color));
+                axis_label(cube.origin, v, alpha, label, label.color, dpr, out);
             }
         }
+    }
+
+    /// An axis label centred on `v` (px from the widget's centre, y up).
+    pub(super) fn axis_label(origin: [f32; 2], v: DVec2, alpha: f32, label: &AxisLabel, mut color: Rgba, dpr: f32, out: &mut OverlayDraw) {
+        if alpha <= 0.0 {
+            return;
+        }
+        // The label's 20x16 box is centered on the point, laid out like
+        // GPUI's layout does it (gpui `taffy.rs`): its offset in the
+        // widget is rounded to device pixels before layout (half toward
+        // zero), the text element centered in it, and the text's
+        // absolute position rounded again. The glyph then goes where
+        // `Window::paint_glyph` puts it.
+        // In f32, as the widget computes it (`left(px(CENTER[0] as f32 + v.x as f32 - 10.0))`).
+        let local = [CENTER[0] as f32 + v.x as f32 - 10.0, CENTER[1] as f32 - v.y as f32 - 8.0];
+        let bx = origin[0] + round_half_toward_zero(local[0] * dpr);
+        let by = origin[1] + round_half_toward_zero(local[1] * dpr);
+        let tx = round_half_toward_zero(bx + label.text_x);
+        let ty = round_half_toward_zero(by);
+        let (gx, gy) = (tx + label.glyph[0], ty + label.glyph[1]);
+        let n = SUBPIXEL_VARIANTS_X as f32;
+        let qx = round_half_toward_zero(gx * n) / n;
+        let variant = ((qx.fract() * n) as usize).min(SUBPIXEL_VARIANTS_X - 1);
+        let mask = &label.masks[variant];
+        let top_left = [qx.trunc() as i32 + mask.offset[0], round_half_toward_zero(gy) as i32 + mask.offset[1]];
+        color[3] *= alpha;
+        out.grow(top_left[0] as f32, top_left[1] as f32);
+        out.grow((top_left[0] + mask.width as i32) as f32, (top_left[1] + mask.height as i32) as f32);
+        out.masks.push((mask.clone(), top_left, color));
     }
 }
 
@@ -1129,21 +1170,10 @@ mod cube_hover_map {
     /// widget's top left).
     fn cube_pixel(rot: DQuat, hover: Option<CubeCell>, p: DVec2) -> [f32; 3] {
         let colors = super::CubeColors { face: [1.0, 1.0, 1.0, 1.0], frame: [0.808, 0.859, 0.898, 0.6], highlight: [0.565, 0.808, 0.945, 0.6], label: [0.0, 0.0, 0.0, 0.85], axes: [[0.0; 4]; 3] };
-        let cube = super::ViewCube { origin: [0.0, 0.0], hover, face_labels: Vec::new(), axis_labels: None, colors };
+        let cube = super::ViewCube { origin: [0.0, 0.0], hover, face_labels: Vec::new(), axis_labels: None, colors, solid: None };
         let mut out = super::OverlayDraw::default();
         build(&cube, rot, 1.0, &mut out);
-        let mut c = [1.0f32; 3];
-        for t in out.indices.as_chunks::<3>().0 {
-            let [a, b, d] = t.map(|i| out.vertices[i as usize]);
-            let side = |u: [f32; 2], v: [f32; 2]| (v[0] - u[0]) as f64 * (p.y - u[1] as f64) - (v[1] - u[1]) as f64 * (p.x - u[0] as f64);
-            let (s0, s1, s2) = (side(a.position, b.position), side(b.position, d.position), side(d.position, a.position));
-            if !((s0 >= 0.0 && s1 >= 0.0 && s2 >= 0.0) || (s0 <= 0.0 && s1 <= 0.0 && s2 <= 0.0)) {
-                continue;
-            }
-            let k = a.color;
-            c = [0, 1, 2].map(|i| k[i] + c[i] * (1.0 - k[3]));
-        }
-        c
+        out.pixel(p)
     }
 
     // Live walk7 corner_frt: at iso the near corner hovered shows a whole disc, 14 px across, of the highlight laid over

@@ -2415,6 +2415,7 @@ impl Viewport {
             face_labels: cube_face_labels().clone(),
             axis_labels: self.axis_masks.as_ref().map(|m| m.1.clone()),
             colors,
+            solid: crate::icon_roles::new_look().then(|| crate::view_cube::solid_colors(noshape_scene::palette::is_dark())),
         });
         let overlay = Overlay { world_fills: self.plane_labels.clone(), labels: self.overlay_labels.clone(), window_origin: [f32::from(o.x), f32::from(o.y)], view_cube };
         if self.overlay_sent.as_deref() == Some(&overlay) {

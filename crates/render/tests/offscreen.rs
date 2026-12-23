@@ -1562,7 +1562,7 @@ fn view_cube_overlay_is_drawn_in_the_top_right_corner_only() {
     let plain = frame(&mut r, 1);
     // A red face (Onshape's is white, like the background here).
     let colors = CubeColors { face: [1.0, 0.0, 0.0, 1.0], frame: [0.808, 0.859, 0.898, 0.6], highlight: [0.565, 0.808, 0.945, 0.6], label: [0.0, 0.0, 0.0, 0.85], axes: [[0.804, 0.0, 0.0, 1.0], [0.0, 0.58, 0.0, 1.0], [0.0, 0.0, 0.816, 1.0]] };
-    let cube = ViewCube { origin: [(w - 15 - 150) as f32, 15.0], hover: None, face_labels: Vec::new(), axis_labels: None, colors };
+    let cube = ViewCube { origin: [(w - 15 - 150) as f32, 15.0], hover: None, face_labels: Vec::new(), axis_labels: None, colors, solid: None };
     r.set_overlay(4, Some(std::sync::Arc::new(Overlay { world_fills: Vec::new(), labels: Vec::new(), window_origin: [0.0; 2], view_cube: Some(cube) })));
     let with = frame(&mut r, 2);
     let px = |f: &Frame, x: u32, y: u32| -> [u8; 3] {
@@ -1607,7 +1607,7 @@ fn overlay_path_pixel_clip_drops_pixels_outside_path_bounds() {
     };
     let colors = CubeColors { face: [1.0; 4], frame: [0.808, 0.859, 0.898, 0.6], highlight: [0.565, 0.808, 0.945, 0.6], label: [0.0, 0.0, 0.0, 0.85], axes: [[0.804, 0.0, 0.0, 1.0], [0.0, 0.58, 0.0, 1.0], [0.0, 0.0, 0.816, 1.0]] };
     // Half-pixel origin: the up arrow's base lies on a pixel boundary.
-    let cube = ViewCube { origin: [61.0, 0.5], hover: None, face_labels: Vec::new(), axis_labels: None, colors };
+    let cube = ViewCube { origin: [61.0, 0.5], hover: None, face_labels: Vec::new(), axis_labels: None, colors, solid: None };
     r.set_overlay(6, Some(std::sync::Arc::new(Overlay { world_fills: Vec::new(), labels: Vec::new(), window_origin: [0.0; 2], view_cube: Some(cube) })));
     let soft = frame(&mut r, 1);
     r.set_text_shading(TextShading { clip_path_pixels: true, ..Default::default() });
