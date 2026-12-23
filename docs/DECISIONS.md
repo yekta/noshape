@@ -605,3 +605,9 @@ On qa's imported impeller part one fillet takes 2.06 s against v0.4.109's 1.61 s
 keeps a Boolean that lost material from ever counting as Ok. In the documents it costs at most 54 ms in the features measured. It
 guards against wrong bodies, so it doesn't hold this cut. Making it cheap on imported parts is a P1 for the release after it, and it is
 never removed or skipped for speed.
+
+## 2026-12-23 02:31, every feature timed before fillets, Booleans or volumes land (lead)
+A land that touches fillets, chamfers, Booleans or volume readings runs tools/parity/feature_times.py over every document, A being the
+last release's released CLI, B the change's release build, on the same quiet Mac (two parts side by side at most). SLOW, STATUS and
+NOT MEASURED rows are fixed or explained before it is queued. qa runs the same for every cut. It comes on top of shapes.py (056dbba9e8).
+Private documents are timed on vibe2 only.
