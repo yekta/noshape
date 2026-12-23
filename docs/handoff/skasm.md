@@ -1,31 +1,30 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-23 02:25 UTC. Read docs/DECISIONS.md
+Updated 2026-12-23 03:55 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 2026-12-23 02:25 UTC (newest; where it differs from anything below, this one holds)
+### STATE 2026-12-23 03:55 UTC (newest; where it differs from anything below, this one holds)
 
-- **The frame d1e9818e passed its tests and is in T0** (lead). Once on main: remove worktree skasm-uf3 and its copies, tell qa in the relay (asm-import-step-slider-pin-on-r4-fillet-ok).
-- **skasm-next** (worktree skasm-land, clean, HEAD c1a75e3858 after land.sh's rebase, was 84aafb5a18): `tools/tiers/land.sh` there once core's 64f27da6 is in its check
-  (vibe2 ~/land/daemon.log, new lines from 8241 on: "batch of .*core-(folds:64f27da|ftool:f692f72)"). At 02:21 both were still pending. A background watcher writes ~/tmp/skasm/dl.txt.
-- **agent/skasm-rim** (worktree skasm-nx) tip **6931fdcca0**. Solver, scene and UI suites on it: 0 failed (ymini2, 02:21). Clippy on 02dc9e1725 (sketch, scene, UI, app): rc 0, nothing in our crates.
-  - **Without the fix the tests fail, both checked**: the slot's round end with a selection (bb2943fbe1) and the rim drag (e9e1fb6e96).
-  - New, 6931fdcca0: Mirror and the patterns started on a selected construction line keep the Construction button lit until they end (probe-sketch-mirror s86, sketch-mirror-construction-line
-    s15-s17, ev1214-session-sketch-2 s139, s154; not Transform, tf203). No replay yet.
-- **Spark app for the rim branch**: a build of 02dc9e1725 (without 6931fdcca0) runs through rb.sh from skasm-nx, log ~/tmp/skasm/spark-rim-build.log; it waited behind psui's until 02:17.
-  When it says Finished: `cp ~/agents/skasm-nx/target/debug/noshape ~/tmp/skasm/app-rim` on spark, then ONE ticket: `~/bin/slot bash ~/tmp/skasm/tk-rim.sh tkrim.txt` as a systemd-run unit
-  here (as skasm-tktip), log ~/tmp/skasm/tkrim.log. Both files are there: hooksnap t1 / t2 first (they decide bb2943fbe1), sn152-near-horizontal, recttile2-r with a dump, the 64 zreach w1440 / w1280 takes.
-  Don't sync skasm-nx to spark while the build or the ticket runs: the ticket reads run.py from there.
-- **ex135-* (6 takes)**: the parts move as live's; the difference is our state report, not the app. It had no entry for the Explode step's Distance having the keyboard and no name for the type menu.
-  WIP on **agent/skasm-explode f25e80b61f** (on 6931fdcca0; not for landing yet): also the title "Explode step 1" once the type or Specify direction changes, and on to the explode lines' field after a direction pick.
-  Its test still FAILS: in the test `is_focused()` of the Distance field stays false although it's focused and the window activated (assembly_feel_tests.rs, "the keyboard in Distance"); 8 others pass.
-  A gap for users: live has a flip-direction button in that dialog once Specify direction is on, ours has none (behaviours.md, batch 135). Not coded, no ticket yet.
-- Asked of live2 in the relay: BOX-VERTICAL (drag16-sk-glyph-horizontal s10, a box 0 px wide) and CAME-FROM-TILTED (te150d-perp-p1 / -p3). Don't code either before the answers.
-- tknx closes these once skasm-next is on main (all their takes in it match): SK-CIRCLE-TANGENT-TO-EXTENSION, SPLINE-HANDLE-SAMPLE, SKETCH-PARALLEL-OTHER-SKETCH-WAKE (parx), ASM-INSERT-TWO-CLICKS-ONE-INSTANCE,
-  REPLICATE-MATCH-DROPDOWN (all but -reedit-individual). EXPLODE-TRIAD-DRAG: its drag steps match.
-- skasm-mac is gone (worktree, copies on ymini, ymini2, vibe2). Its copy on spark stays until tktip is done (tk-tip.sh reads it). mt.sh and loc.sh are deleted; use locn.sh.
+- **On main**: the fillet frame c73234283e, the sketch batch **f912800332** (14 commits), tickets b07c64d539 (three closed, four say what is left). qa has the rerun list in the relay.
+- **The lead's order (03:55)**: (1) Replicate: replay rp133-reedit-individual on vibe2 through its slot (qa's release takes first), then land it. (2) EXPLODE-FLIP with its op and e2e test.
+  (3) Construction under Mirror: coded on the rim branch (5eedee359f), waits only for its replays. (4) the spline part, see below. (5) the rim and tktip replays when spark is back; if it isn't by
+  05:00, the rim takes on vibe2 in tickets of at most 90 min (3 apps at a time).
+- **Replicate**: branch **agent/skasm-rep** in worktree **skasm-land** (cherry-pick of f799033d08 on main, 2 files, assembly-ui only): `tools/tiers/land.sh` there after the replay. It only changes our
+  state report: the app already dropped the copies. Tests 11 of 11 and clippy rc 0 on the Mac, on the rim branch's base.
+- **agent/skasm-rim 5eedee359f** (8 commits, rebased on f912800332), checked out nowhere; hm1219-hooksnap--t1 / --t2 decide its slot commit. **agent/skasm-explode f799033d08** (worktree skasm-nx, clean) sits on it:
+  17932e4588 (Explode dialog's keyboard and type menu; its 9 tests pass, clippy rc 0; not replayed) and the Replicate commit.
+- **vibe2 app build** of f799033d08 (everything above) started 03:56 through rb.sh from skasm-nx: log ~/tmp/skasm/v2-build.log, app ~/tmp/skasm/app-nx on vibe2. Use it for (1), the ex135 takes and the rim takes.
+- **spark is unreachable since about 03:30.** My three tickets there (skasm-tktip, -tkrim, -tkexp) are dead and must be queued again: tk-tip.sh tktip.txt (its first line runs tk-rim.sh tkrim4.txt = hooksnap t1/t2,
+  sn152, recttile2-r), tk-rim.sh tkrim64.txt (zreach), tk-exp.sh tkexp.txt (six ex135, three Construction-under-Mirror takes, sk546). Apps there: app-tip, app-rim, app-exp. Same lists: ~/tmp/skasm/tktip.txt and tkrim.txt here.
+- **EXPLODE-FLIP**: the button's behaviour is asked of live2 (relay, 02:26: the part, the Distance text, the keyboard, the icon's look, a second click, Rotation, reopened step). Known: ex135-specify-direction shows
+  the icon svg-icon-flip-direction-opposite once Specify direction is on. No answer yet when this was written; look in the relay first.
+- **The spline part**: asm-insert-spline-part-ok s4 (start spline-fillet-asm; Insert, Part 1's row, a click on empty space): the second Part 1 lands 1.13 mm off live in x and 0.15 mm in z, y equal. **Millimetres, not
+  metres.** Likely live centres a larger bounding box of the spline face (not checked). Not coded.
+- Hinge hm1222-userflow5 s178 (P3): I tried live's angles again, they don't rise evenly; no rule. PTCIRCLE-LEVEL contradicts PTCIRC's 0 deg click; not coded.
+- Asked of live2, open: EXPLODE-FLIP, BOX-VERTICAL, CAME-FROM-TILTED. Don't code these before the answers.
+- Cleanup left: skasm-mac's copy on spark after tktip; worktrees skasm-land and skasm-nx with their copies after landing; vibe2's app-nx after the replays.
 
 ### STATE 2026-12-23 01:50 UTC (older)
 
