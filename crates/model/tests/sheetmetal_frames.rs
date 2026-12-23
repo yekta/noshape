@@ -871,11 +871,11 @@ fn frame_alignment_points_as_std() {
     let m = &r.display.feature_state(frame).expect("state").manipulators;
     let Some((_, M::Points { points, index })) = m.iter().find(|(k, _)| k == "points") else { panic!("{m:?}") };
     let mid = DVec3::new(mm(100.0), 0.0, 0.0);
-    assert!(points.len() == 9 && *index == 4 && (points[4] - mid).length() < 1e-9, "{m:?}");
+    assert!(points.len() == 9 && *index == Some(4) && (points[4] - mid).length() < 1e-9, "{m:?}");
     assert!(points.iter().all(|p| near(p.x, mm(100.0), 1e-9)) && points.iter().map(|p| (*p - mid).length()).fold(0.0, f64::max) > mm(28.0), "{points:?}");
     let Some((_, M::Angular { axis_direction, rotation_origin, .. })) = m.iter().find(|(k, _)| k == "angleManipulator") else { panic!("{m:?}") };
     assert!(axis_direction.x.abs() > 0.999 && near((*rotation_origin - mid).length(), mm(40.0), 1e-9), "{m:?}");
-    let moved = M::Points { points: points.clone(), index: 0 };
+    let moved = M::Points { points: points.clone(), index: Some(0) };
     let f = s.ps.features.iter().find(|f| f.id == frame).unwrap().clone();
     let before = Regenerator::new().regenerate(&s.ps, &ConfigValues::default(), &s.units, &RegenOptions { upto: Some(s.ps.features.len() - 1), ..Default::default() }).context;
     let changed = noshape_model::custom::std_feature::manipulator_change_in((*before).clone(), "frame", f.id, &f.name, &s.units, &f.params, "points", &moved).expect("std's change function ran");

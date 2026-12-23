@@ -556,7 +556,14 @@ fn add_manipulators(i: &mut Interp, a: Vec<Value>) -> R<Value> {
             })(),
             "FLIP" => (|| Some(M::Flip { base: vec3_of(m.get("base"))?, direction: vec3_of(m.get("direction"))?.normalize_or_zero(), flipped: m.get("flipped").as_bool()?, other_direction: vec3_of(m.get("otherDirection")).map(|d| d.normalize_or_zero()), secondary }))(),
             "LINEAR_3D" => (|| Some(M::Triad { base: vec3_of(m.get("base"))?, offset: vec3_of(m.get("offset"))? }))(),
-            "POINTS" => (|| Some(M::Points { points: m.get("points").as_array()?.iter().filter_map(vec3_of).collect(), index: m.get("index").as_number()? as usize }))(),
+            "POINTS" => (|| {
+                let index = m.get("index").as_number()?;
+                Some(M::Points { points: m.get("points").as_array()?.iter().filter_map(vec3_of).collect(), index: (index >= 0.0).then_some(index as usize) })
+            })(),
+            "TOGGLE_POINTS" => (|| {
+                let selected = m.get("selectedIndices").as_array()?.iter().filter_map(|i| i.as_number()).map(|i| i as usize).collect();
+                Some(M::TogglePoints { points: m.get("points").as_array()?.iter().filter_map(vec3_of).collect(), selected })
+            })(),
             _ => None,
         };
         if let Some(manip) = manip {
@@ -626,7 +633,13 @@ pub fn manipulator_value(m: &crate::display::FeatureManipulator) -> Option<Value
         M::Points { points, index } => {
             put("manipulatorType", ty("POINTS")?);
             put("points", Value::array(points.iter().map(|p| point_value(*p)).collect()));
-            put("index", Value::num(*index as f64));
+            put("index", Value::num(index.map_or(-1.0, |i| i as f64)));
+        }
+        M::TogglePoints { points, selected } => {
+            put("manipulatorType", ty("TOGGLE_POINTS")?);
+            put("points", Value::array(points.iter().map(|p| point_value(*p)).collect()));
+            put("selectedIndices", Value::array(selected.iter().map(|i| Value::num(*i as f64)).collect()));
+            put("suppressedIndices", Value::array(Vec::new()));
         }
     }
     Some(Value::Map(std::sync::Arc::new(out), super::std_tag("manipulator.fs", "Manipulator")))

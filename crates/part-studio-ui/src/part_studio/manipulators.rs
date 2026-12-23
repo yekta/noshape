@@ -1346,7 +1346,7 @@ fn std_handle(m: &noshape_model::display::FeatureManipulator, i: usize) -> Optio
             }
             Handle::StdArc(ArcHandle { origin: *axis_origin + *axis_direction * axis_direction.dot(rel), axis: *axis_direction, radial, angle: *angle, param: "", flip: None, secondary: *secondary, max: max.abs().max(min.abs()), grey: false, min_px: 0.0 }, i)
         }
-        M::Points { .. } | M::Triad { .. } => return None,
+        M::Points { .. } | M::TogglePoints { .. } | M::Triad { .. } => return None,
     })
 }
 

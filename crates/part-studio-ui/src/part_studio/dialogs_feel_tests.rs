@@ -2495,6 +2495,60 @@ fn a_shift_click_6_px_inside_an_edge_near_a_corner_takes_the_edge(cx: &mut TestA
     assert_eq!(origin, Some(serde_json::json!(["Edge of Extrude 1"])), "lit {lit:?} at {target:?}; the point chosen {held:?}");
 }
 
+/// Live ec499-delete-chip: with a circle in Edit curve a click on it lands on a control point, which turns Edit control
+/// points on with the circle's last point (6, on the same spot as 0) in Control point indices, the circle kept; from then
+/// on a click on a point adds it, a click on one that is in takes it out.
+#[gpui::test]
+fn a_click_on_edit_curves_control_point_chooses_it_and_the_next_ones_toggle(cx: &mut TestAppContext) {
+    noshape_model::custom::register();
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "circle": [[20, 15], [25, 15]] }] }
+    ] });
+    let (window, view) = part_studio_from(cx, "edit-curve-points", Some(start));
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.sketches.is_empty());
+    let circle = cx.update(|cx| {
+        let sketch = view.read(cx).studio(cx).unwrap().features.iter().find(|f| f.name == "Sketch 1").unwrap().clone();
+        let Some(noshape_model::params::ParamValue::Sketch(data)) = sketch.params.get("sketch") else { panic!("the sketch") };
+        let entity = data.sketch.entities().find(|e| e.kind() == noshape_sketch::EntityKind::Circle).expect("the circle").id;
+        noshape_model::reference::Reference::SketchEntity { sketch: sketch.id, entity: entity.0 }
+    });
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("editCurve", w, cx))).unwrap();
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the Edit curve dialog").dialog.clone());
+    cx.update(|cx| dialog.update(cx, |d, cx| d.set_value("wire", noshape_model::params::ParamValue::Query(vec![circle]), cx)));
+    cx.update_window(window, |_, _, cx| view.update(cx, |v, cx| v.zoom_fit(cx))).unwrap();
+    draw(cx, window);
+    let points = |cx: &gpui_kit::App| match view.read(cx).std_points(cx) {
+        Some((_, noshape_model::display::FeatureManipulator::Points { points, .. } | noshape_model::display::FeatureManipulator::TogglePoints { points, .. })) => points,
+        _ => Vec::new(),
+    };
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && points(cx).len() == 7);
+    draw(cx, window);
+    let click = |cx: &mut TestAppContext, i: usize| {
+        cx.update_window(window, |_, w, cx| {
+            let at = view.read(cx).viewport.read(cx).project(points(cx)[i]).expect("on screen");
+            view.update(cx, |v, cx| {
+                let vp = v.viewport.clone();
+                v.on_viewport_event(&vp, &ViewportEvent::Click { pick: None, position: at, modifiers: Modifiers::default() }, w, cx);
+            });
+        })
+        .unwrap();
+        draw(cx, window);
+    };
+    let read = |cx: &gpui_kit::App| {
+        let p = &dialog.read(cx).feature.params;
+        let picked: Vec<String> = p.array("selectedIndices").iter().filter_map(|it| it.expr("indexValue").map(|e| e.text.clone())).collect();
+        (p.bool("editControlPoints"), picked, p.query("wire").len())
+    };
+    for (point, picked) in [(0, vec!["6"]), (2, vec!["6", "2"]), (0, vec!["2"])] {
+        click(cx, point);
+        let want = (true, picked.iter().map(|s| s.to_string()).collect::<Vec<_>>(), 1);
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy() && read(cx) == want);
+        wait_until(cx, window, |cx| points(cx).len() == 7);
+        assert_eq!(cx.update(|cx| read(cx)), want, "(Edit control points, indices, curves) after a click on point {point}");
+    }
+}
+
 /// Live2 ours-1118 pattern (p1audit skip-02..04): with Skip instances on, "Instances to skip" takes the instances' rings:
 /// the one under the pointer lights, a click skips its instance (the item (1, 0), the preview one part fewer) and a
 /// second click on it keeps it again; the seed's dot takes nothing.

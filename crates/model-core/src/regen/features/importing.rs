@@ -115,7 +115,7 @@ pub fn import_derived(ev: &mut EvalCtx) -> FResult<()> {
         let id = ev.params.text("mateConnectorId").trim().to_string();
         let index = if id.is_empty() { ev.integer("mateConnectorIndex").unwrap_or(0).max(0) as usize } else { src.connectors.iter().position(|c| c.name == id).unwrap_or(0) };
         let points = src.connectors.iter().map(|c| m.transform_point3(c.origin)).collect();
-        ev.manipulators.push(("mateConnectorManipulator".into(), crate::display::FeatureManipulator::Points { points, index }));
+        ev.manipulators.push(("mateConnectorManipulator".into(), crate::display::FeatureManipulator::Points { points, index: Some(index) }));
     }
     let mut n = 0u32;
     for (inst, f) in frames.iter().enumerate() {
@@ -506,7 +506,7 @@ fn decal_manipulators(ev: &mut EvalCtx, record: &crate::regen::context::DecalRec
     ev.manipulators.push(("angleManipulator".into(), M::Angular { axis_origin: at, axis_direction: axis, rotation_origin: at + turn_from * (w / 4.0), angle, min: f64::NEG_INFINITY, max: f64::INFINITY, secondary: false, primary: Some("angle".into()) }));
     if with_origin {
         let points = (0..9).map(|i| world_at([0.5 * (i % 3) as f64, 0.5 * (i / 3) as f64])).collect();
-        ev.manipulators.push(("imageOriginManipulator".into(), M::Points { points, index: ev.integer("imageOriginIndex").unwrap_or(4).clamp(0, 8) as usize }));
+        ev.manipulators.push(("imageOriginManipulator".into(), M::Points { points, index: Some(ev.integer("imageOriginIndex").unwrap_or(4).clamp(0, 8) as usize) }));
     }
 }
 

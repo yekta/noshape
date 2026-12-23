@@ -599,8 +599,10 @@ pub enum FeatureManipulator {
     /// `flipManipulator`: an arrow along `direction` (flipped: the other
     /// way, or `other_direction`), a click flips it.
     Flip { base: DVec3, direction: DVec3, flipped: bool, other_direction: Option<DVec3>, secondary: bool },
-    /// `pointsManipulator`: points, one of them selected.
-    Points { points: Vec<DVec3>, index: usize },
+    /// `pointsManipulator`: points, one of them selected or none (std's -1).
+    Points { points: Vec<DVec3>, index: Option<usize> },
+    /// `togglePointsManipulator`: points, a click selects one or takes it out again.
+    TogglePoints { points: Vec<DVec3>, selected: Vec<usize> },
     /// `triadManipulator` (LINEAR_3D): a triad at `base + offset`, dragged freely in 3D (Edit curve's control point).
     Triad { base: DVec3, offset: DVec3 },
 }

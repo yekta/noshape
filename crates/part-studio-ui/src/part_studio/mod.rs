@@ -1829,7 +1829,12 @@ impl PartStudioView {
         }
         // A FeatureScript points manipulator (live 1709, Frame's alignment points): 7 px white dots ringed grey, the
         // chosen one ringed light blue, the hovered one blue.
-        if let Some((_, points, index)) = self.std_points(cx) {
+        let std_points = self.std_points(cx).and_then(|(_, m)| match m {
+            noshape_model::display::FeatureManipulator::Points { points, index } => Some((points, index.into_iter().collect())),
+            noshape_model::display::FeatureManipulator::TogglePoints { points, selected } => Some((points, selected)),
+            _ => None,
+        });
+        if let Some((points, chosen)) = std_points {
             use noshape_render::{LineSegment, PointSprite};
             let style = LineSegment::ON_TOP | PointSprite::HOLLOW | PointSprite::THICK;
             let sprites = points
@@ -1838,7 +1843,7 @@ impl PartStudioView {
                 .map(|(i, p)| {
                     let color = if self.ui.std_point_hover == Some(i) {
                         [0x13, 0x4e, 0x96, 255]
-                    } else if i == index {
+                    } else if chosen.contains(&i) {
                         [0x8c, 0xb8, 0xf0, 255]
                     } else {
                         [0x8a, 0x8a, 0x8a, 255]
@@ -2745,26 +2750,32 @@ impl PartStudioView {
         }
     }
 
-    /// The edited feature's FeatureScript points manipulator (std's `pointsManipulator`): its index among the
-    /// feature's manipulators, its points and the chosen one.
-    fn std_points(&self, cx: &App) -> Option<(usize, Vec<glam::DVec3>, usize)> {
+    /// The edited feature's FeatureScript points manipulator (std's `pointsManipulator` or `togglePointsManipulator`):
+    /// its index among the feature's manipulators and itself. Patterns and Routing curve draw their toggled points
+    /// themselves.
+    fn std_points(&self, cx: &App) -> Option<(usize, noshape_model::display::FeatureManipulator)> {
+        use noshape_model::display::FeatureManipulator as M;
+        let own = matches!(self.edit.as_ref()?.dialog.read(cx).feature.type_id.as_str(), "routingCurve" | "linearPattern" | "circularPattern" | "curvePattern");
         let n = self.feature_manipulators(cx).len();
-        (0..n).find_map(|i| match self.std_manipulator(i, cx)?.1 {
-            noshape_model::display::FeatureManipulator::Points { points, index } => Some((i, points, index)),
-            _ => None,
+        (0..n).filter_map(|i| Some((i, self.std_manipulator(i, cx)?.1))).find(|(_, m)| match m {
+            M::Points { .. } => true,
+            M::TogglePoints { .. } => !own,
+            _ => false,
         })
     }
 
-    /// The points manipulator's point under `p` (viewport px).
+    /// The points manipulator's point under `p` (viewport px); of two on one spot the later (live ec499-delete-chip: a
+    /// circle's last control point, not its first).
     fn std_point_at(&self, p: glam::DVec2, cx: &App) -> Option<usize> {
-        let (_, points, _) = self.std_points(cx)?;
+        let (noshape_model::display::FeatureManipulator::Points { points, .. } | noshape_model::display::FeatureManipulator::TogglePoints { points, .. }) = self.std_points(cx)?.1 else { return None };
         let vp = self.viewport.read(cx);
-        points.iter().enumerate().filter_map(|(i, q)| Some((i, vp.project(*q)?.distance(p)))).filter(|(_, d)| *d <= f64::from(STD_POINT_PX) / 2.0 + 3.0).min_by(|a, b| a.1.total_cmp(&b.1)).map(|(i, _)| i)
+        points.iter().enumerate().filter_map(|(i, q)| Some((i, vp.project(*q)?.distance(p)))).filter(|(_, d)| *d <= f64::from(STD_POINT_PX) / 2.0 + 3.0).min_by(|a, b| (a.1 * 1e3).round().total_cmp(&(b.1 * 1e3).round()).then(b.0.cmp(&a.0))).map(|(i, _)| i)
     }
 
     /// A points manipulator's point lights under the pointer; a click chooses it (std's change function runs).
     fn std_points_event(&mut self, ev: &ViewportEvent, window: &mut Window, cx: &mut Context<Self>) -> bool {
-        let Some((mi, points, index)) = self.std_points(cx) else {
+        use noshape_model::display::FeatureManipulator as M;
+        let Some((mi, manip)) = self.std_points(cx) else {
             if self.ui.std_point_hover.take().is_some() {
                 self.refresh_scene(false, cx);
             }
@@ -2781,9 +2792,18 @@ impl PartStudioView {
             }
             ViewportEvent::Click { position, .. } => {
                 let Some(i) = self.std_point_at(*position, cx) else { return false };
-                if i == index {
-                    return true;
-                }
+                let moved = match manip {
+                    M::Points { index, .. } if index == Some(i) => return true,
+                    M::Points { points, .. } => M::Points { points, index: Some(i) },
+                    M::TogglePoints { points, mut selected } => {
+                        match selected.iter().position(|s| *s == i) {
+                            Some(at) => drop(selected.remove(at)),
+                            None => selected.push(i),
+                        }
+                        M::TogglePoints { points, selected }
+                    }
+                    _ => return false,
+                };
                 // Derived's base mate connector is ours to set (std's change function rebuilds the source studio):
                 // its index and the name the derived copy of it carries.
                 if let Some(dialog) = self.edit.as_ref().map(|e| e.dialog.clone())
@@ -2797,7 +2817,7 @@ impl PartStudioView {
                     });
                     return true;
                 }
-                self.std_manip_change(mi, noshape_model::display::FeatureManipulator::Points { points, index: i }, cx);
+                self.std_manip_change(mi, moved, cx);
                 self.std_manip_end(None, window, cx);
                 true
             }

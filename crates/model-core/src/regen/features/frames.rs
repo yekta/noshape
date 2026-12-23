@@ -569,7 +569,7 @@ fn frame_manipulators(ev: &mut EvalCtx, profile: &FrameProfile, seg: &PathSeg, (
     let origin = if seg.line { (seg.start + seg.end) * 0.5 } else { seg.start };
     let (t, align) = (seg.t0, profile.alignment_point(index));
     let points = (0..9).map(|i| profile.alignment_point(i) - align).map(|d| origin + x * d.x * mirror + t.cross(x) * d.y).collect();
-    ev.manipulators.push(("points".into(), M::Points { points, index: index as usize }));
+    ev.manipulators.push(("points".into(), M::Points { points, index: Some(index as usize) }));
     let width = profile.max.x - profile.min.x;
     ev.manipulators.push(("angleManipulator".into(), M::Angular { axis_origin: origin, axis_direction: t * mirror, rotation_origin: origin + x0 * mirror * width, angle, min: 0.0, max: std::f64::consts::TAU, secondary: false, primary: Some("angle".into()) }));
 }
