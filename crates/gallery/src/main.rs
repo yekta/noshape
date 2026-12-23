@@ -52,7 +52,7 @@ impl Render for Gallery {
                     .line_height(relative(t().font.line.normal))
                     .text_color(paint(t().text.primary))
                     .child(tabs)
-                    .children((page.draw)(cx))
+                    .children((page.draw)())
             })
         };
         div().h_flex().items_start().size_full().children(self.themes.map(half))

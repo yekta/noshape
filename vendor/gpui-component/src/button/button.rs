@@ -52,6 +52,8 @@ pub struct ButtonCustomVariant {
     pressed_inset: bool,
     // NOSHAPE PATCH: hovered, the button drops any shadow (an Onshape running tool hovered is flat).
     flat_hover: bool,
+    // NOSHAPE PATCH: the colour is painted at full strength, and these are its fill and text while disabled.
+    solid: Option<(Hsla, Hsla)>,
 }
 
 pub trait ButtonVariants: Sized {
@@ -118,7 +120,13 @@ impl ButtonCustomVariant {
             shadow: false,
             pressed_inset: false,
             flat_hover: false,
+            solid: None,
         }
+    }
+
+    /// NOSHAPE PATCH: a button painted in exactly these colours; `disabled` is its fill and text while disabled.
+    pub fn solid(color: Hsla, foreground: Hsla, hover: Hsla, active: Hsla, disabled: (Hsla, Hsla)) -> Self {
+        Self { color, foreground, hover, active, shadow: false, pressed_inset: false, flat_hover: true, solid: Some(disabled) }
     }
 
     /// NOSHAPE PATCH: no shadow while hovered.
@@ -1039,6 +1047,7 @@ impl ButtonVariant {
             Self::Success => cx.theme().tokens.button_success.into(),
             Self::Info => cx.theme().tokens.button_info.into(),
             Self::Ghost | Self::Link | Self::Text => cx.theme().transparent.into(),
+            Self::Custom(colors) if colors.solid.is_some() => colors.color.into(),
             Self::Custom(colors) => colors.color.mix_oklab(cx.theme().transparent, 0.2).into(),
         }
     }
@@ -1378,9 +1387,12 @@ impl ButtonVariant {
             Self::Success => cx.theme().tokens.button_success.background.opacity(0.15),
             Self::Info => cx.theme().tokens.button_info.background.opacity(0.15),
             Self::Secondary => cx.theme().tokens.button_secondary.background.opacity(1.5),
-            Self::Custom(style) => style.color.opacity(0.15).into(),
+            Self::Custom(style) => style.solid.map_or(style.color.opacity(0.15), |(fill, _)| fill).into(),
         };
-        let fg = cx.theme().muted_foreground.opacity(0.5);
+        let fg = match self {
+            Self::Custom(ButtonCustomVariant { solid: Some((_, text)), .. }) => *text,
+            _ => cx.theme().muted_foreground.opacity(0.5),
+        };
         let (bg, border) = if outline {
             (
                 self.outline_background(ButtonStyleState::Normal, cx)

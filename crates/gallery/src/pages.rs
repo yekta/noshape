@@ -7,7 +7,7 @@ pub struct Page {
     /// Of its picture.
     #[cfg_attr(not(feature = "shots"), expect(dead_code))]
     pub height: f32,
-    pub draw: fn(&App) -> Vec<Div>,
+    pub draw: fn() -> Vec<Div>,
 }
 
 pub const PAGES: [Page; 4] = [
@@ -48,23 +48,23 @@ fn ink() -> Hsla {
     paint(t().icon.primary)
 }
 
-fn buttons(cx: &App) -> Vec<Div> {
-    let kinds = [("Primary", Kind::Primary), ("Secondary", Kind::Secondary), ("Ghost", Kind::Ghost), ("Danger", Kind::Danger)];
-    let labelled = kinds.map(|(name, kind)| states(name, move |s| button(id(name, s), "Create", kind, s, cx).into_any_element()));
+fn buttons() -> Vec<Div> {
+    let kinds = [("Primary", Kind::Primary), ("Secondary", Kind::Secondary), ("Cancel", Kind::Cancel), ("Ghost", Kind::Ghost), ("Danger", Kind::Danger)];
+    let labelled = kinds.map(|(name, kind)| states(name, move |s| button(id(name, s), "Create", kind, s).into_any_element()));
     let icons = [
-        states("OK", |s| icon_button(id("ok", s), glyph(Glyph::Check, t().size.icon_small, paint(t().action.text)), Kind::Primary, s, cx).into_any_element()),
-        states("Cancel", |s| icon_button(id("cancel", s), glyph(Glyph::Close, t().size.icon_small, ink()), Kind::Secondary, s, cx).into_any_element()),
-        states("Rail", |s| rail_button(id("rail", s), sample_icon(ink()), s == State::Idle, s, cx).into_any_element()),
+        states("OK", |s| icon_button(id("ok", s), glyph(Glyph::Check, t().size.icon_small, paint(t().action.text)), Kind::Primary, s).into_any_element()),
+        states("Cancel", |s| icon_button(id("cancel", s), glyph(Glyph::Close, t().size.icon_small, ink()), Kind::Secondary, s).into_any_element()),
+        states("Rail", |s| rail_button(id("rail", s), sample_icon(ink()), s == State::Idle, s).into_any_element()),
     ];
     let tools = [
-        states("Tool", |s| tool_button(id("tool", s), sample_icon(ink()), None, s, cx).into_any_element()),
-        states("Named tool", |s| tool_button(id("named", s), sample_icon(ink()), Some("Sketch".into()), s, cx).into_any_element()),
-        states("Split tool", |s| tool_group(id("group", s), split_tool_button(id("split", s), sample_icon(ink()), s, cx), tool_caret(id("caret", s), glyph(Glyph::ChevronDown, t().font.size.label, paint(t().text.secondary)), s, cx)).into_any_element()),
+        states("Tool", |s| tool_button(id("tool", s), sample_icon(ink()), None, s).into_any_element()),
+        states("Named tool", |s| tool_button(id("named", s), sample_icon(ink()), Some("Sketch".into()), s).into_any_element()),
+        states("Split tool", |s| tool_group(id("group", s), split_tool_button(id("split", s), sample_icon(ink()), s), tool_caret(id("caret", s), glyph(Glyph::ChevronDown, t().font.size.label, paint(t().text.secondary)), s)).into_any_element()),
     ];
     vec![part("Buttons", labelled), part("Icon buttons", icons), part("Tools", tools)]
 }
 
-fn fields(_: &App) -> Vec<Div> {
+fn fields() -> Vec<Div> {
     let close = || glyph(Glyph::Close, t().size.icon_small, paint(t().text.selected));
     let named = |name: &str| SharedString::from(format!("{}-{name}", t().name));
     let chips = |n: usize| (0..n).map(|i| chip(named(&format!("chip-{i}")), ["Face of Sketch 2", "Edge of Extrude 1", "Face of Fillet 1"][i], close()).into_any_element()).collect();
@@ -116,7 +116,7 @@ fn feature_list() -> Div {
     ])
 }
 
-fn lists(_: &App) -> Vec<Div> {
+fn lists() -> Vec<Div> {
     let item = |name: &'static str, keys: &str, danger: bool, state: State| menu_item(id(name, state), Some(glyph(Glyph::Search, t().size.icon_small, ink()).into_any_element()), name, keys, danger, state).into_any_element();
     let menu = menu().children([
         item("Edit…", "", false, State::Idle),
@@ -137,13 +137,13 @@ fn lists(_: &App) -> Vec<Div> {
     ]
 }
 
-fn panels(cx: &App) -> Vec<Div> {
-    let tool = |name: &'static str| tool_button(id(name, State::Idle), sample_icon(ink()), None, State::Idle, cx).into_any_element();
+fn panels() -> Vec<Div> {
+    let tool = |name: &'static str| tool_button(id(name, State::Idle), sample_icon(ink()), None, State::Idle).into_any_element();
     let bar = toolbar().children([
         tool("undo"),
         tool("redo"),
         toolbar_separator().into_any_element(),
-        tool_button(id("sketch", State::Idle), sample_icon(ink()), Some("Sketch".into()), State::On, cx).into_any_element(),
+        tool_button(id("sketch", State::Idle), sample_icon(ink()), Some("Sketch".into()), State::On).into_any_element(),
         toolbar_separator().into_any_element(),
         tool("extrude"),
         tool("revolve"),
@@ -152,7 +152,7 @@ fn panels(cx: &App) -> Vec<Div> {
     let close = glyph(Glyph::Close, t().size.icon_small, paint(t().text.selected));
     let named = |name: &str| SharedString::from(format!("{}-dialog-{name}", t().name));
     let choice = |name: &str, options: [&'static str; 3], i| segmented(named(name), options.map(SharedString::from), i, |_, _, _| {});
-    let extrude = dialog(dialog_header(&named("extrude"), sample_icon(ink()), "Extrude 2", true, cx)).children([
+    let extrude = dialog(dialog_header(&named("extrude"), sample_icon(ink()), "Extrude 2", true)).children([
         choice("body", ["Solid", "Surface", "Thin"], 0).into_any_element(),
         choice("result", ["New", "Add", "Remove"], 1).into_any_element(),
         labelled("Faces and sketch regions", selection_field(named("faces"), "", true, false, vec![chip(named("face"), "Face of Sketch 2", close).into_any_element()])).into_any_element(),

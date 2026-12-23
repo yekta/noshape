@@ -247,7 +247,7 @@ pub fn search_highlight<E: Styled>(b: E) -> E {
 /// A 32x32 toolbar button holding a 20 px full-color icon (§3.2). Add
 /// `.on_click` / `.dropdown_menu` to the result.
 pub fn tool_button(id: impl Into<ElementId>, icon: &str, active: bool, cx: &App) -> Button {
-    noshape_ui::tool_button(id, assets::icon(icon, TOOL_ICON, cx), None, tool_state(active), cx).w(px(TOOL_CELL)).h(px(TOOL_CELL))
+    noshape_ui::tool_button(id, assets::icon(icon, TOOL_ICON, cx), None, tool_state(active)).w(px(TOOL_CELL)).h(px(TOOL_CELL))
 }
 
 fn tool_state(active: bool) -> noshape_ui::State {
@@ -260,8 +260,8 @@ pub fn split_tool_button(id: impl Into<ElementId>, icon: &str, active: bool, cx:
 }
 
 /// [`split_tool_button`] showing `content` (a custom feature's initials) in place of an icon.
-pub fn split_tool_button_with(id: impl Into<ElementId>, content: impl IntoElement, active: bool, cx: &App) -> Button {
-    noshape_ui::split_tool_button(id, content, tool_state(active), cx).w(px(TOOL_CELL)).h(px(TOOL_CELL))
+pub fn split_tool_button_with(id: impl Into<ElementId>, content: impl IntoElement, active: bool, _: &App) -> Button {
+    noshape_ui::split_tool_button(id, content, tool_state(active)).w(px(TOOL_CELL)).h(px(TOOL_CELL))
 }
 
 pub use noshape_ui::tool_group;
@@ -874,12 +874,12 @@ pub fn row_name_tip(text: SharedString, anchor: Bounds<Pixels>, cx: &mut App) ->
 /// A square icon button with no fill at rest (§4.1):
 /// panel headers, the viewport's quick tools. `on` draws the toggled fill.
 pub fn icon_button(id: impl Into<ElementId>, icon: &str, size: f32, on: bool, cx: &App) -> Button {
-    noshape_ui::icon_button(id, assets::icon(icon, TOOL_ICON, cx), noshape_ui::Kind::Ghost, tool_state(on), cx).size(px(size))
+    noshape_ui::icon_button(id, assets::icon(icon, TOOL_ICON, cx), noshape_ui::Kind::Ghost, tool_state(on)).size(px(size))
 }
 
 /// A toolbar button with an icon and a label, like Onshape's "Sketch" (§3.2).
 pub fn text_tool_button(id: impl Into<ElementId>, icon: &str, label: impl Into<SharedString>, active: bool, cx: &App) -> Button {
-    noshape_ui::tool_button(id, assets::icon(icon, TOOL_ICON, cx), Some(label.into()), tool_state(active), cx).h(px(TOOL_CELL))
+    noshape_ui::tool_button(id, assets::icon(icon, TOOL_ICON, cx), Some(label.into()), tool_state(active)).h(px(TOOL_CELL))
 }
 
 /// A toolbar dropdown kept inside the window: it scrolls when its tools don't
@@ -894,18 +894,18 @@ pub fn fit_tool_menu(menu: gpui_kit::component::menu::PopupMenu, window: &Window
 
 /// The drawing toolbar's caret cell: live drawing/08 shows a filled 8 x 4 px blue
 /// triangle (`#2767ae`) there instead of the Part Studio's dark chevron.
-pub fn tool_caret_blue(id: impl Into<ElementId>, cx: &App) -> Button {
-    caret_cell(id, glyph("drawing-tool-caret", 12., gpui_kit::rgb(0x2767ae)), cx)
+pub fn tool_caret_blue(id: impl Into<ElementId>, _: &App) -> Button {
+    caret_cell(id, glyph("drawing-tool-caret", 12., gpui_kit::rgb(0x2767ae)))
 }
 
-fn caret_cell(id: impl Into<ElementId>, arrow: impl IntoElement, cx: &App) -> Button {
-    noshape_ui::tool_caret(id, arrow, noshape_ui::State::Idle, cx).w(px(TOOL_CARET_W)).h(px(TOOL_CELL))
+fn caret_cell(id: impl Into<ElementId>, arrow: impl IntoElement) -> Button {
+    noshape_ui::tool_caret(id, arrow, noshape_ui::State::Idle).w(px(TOOL_CARET_W)).h(px(TOOL_CELL))
 }
 
 /// The 18 px dropdown caret cell next to a split tool (§3.2).
-pub fn tool_caret(id: impl Into<ElementId>, cx: &App) -> Button {
+pub fn tool_caret(id: impl Into<ElementId>, _: &App) -> Button {
     // Live: the 10 x 6 `expanded` sprite at 1:1, about 2 px thick.
-    caret_cell(id, glyph("tool-caret", 10., p().text), cx)
+    caret_cell(id, glyph("tool-caret", 10., p().text))
 }
 
 /// A toolbar dropdown's row with the tool's 20 px full-color icon. Add `.on_click` to the result.
@@ -1104,7 +1104,7 @@ pub fn os_checkbox(id: impl Into<ElementId>, label: impl Into<SharedString>, on:
 
 /// [`os_checkbox`] with keyboard focus (feature dialogs; live feel/mirror 35, Merge with all just clicked).
 pub fn os_checkbox_focused(id: impl Into<ElementId>, label: impl Into<SharedString>, on: bool, focused: bool) -> Stateful<Div> {
-    noshape_ui::toggle(id, label, on, focused, noshape_ui::State::Idle).min_h(px(noshape_ui::t().size.row.max(27.)))
+    noshape_ui::toggle(id, label.into(), on, focused, noshape_ui::State::Idle).min_h(px(noshape_ui::t().size.row.max(27.)))
 }
 
 /// A list row's height: rows are 26 px apart, a selected or hovered one filled 24 px high (live2 hm1221-userflow4 s16;

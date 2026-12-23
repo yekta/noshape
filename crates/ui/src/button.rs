@@ -3,8 +3,8 @@ pub use gpui_kit::component::button::Button;
 use gpui_kit::component::Disableable as _;
 use gpui_kit::component::button::{ButtonCustomVariant, ButtonVariants as _, pressed_inset_shadow};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{App, Div, ElementId, Hsla, InteractiveElement as _, IntoElement, ParentElement as _, SharedString, Styled as _, div, px, transparent_white};
-use noshape_theme::ToolPressed;
+use gpui_kit::{Div, ElementId, InteractiveElement as _, IntoElement, ParentElement as _, SharedString, Styled as _, div, px};
+use noshape_theme::{Color, ToolPressed};
 
 /// How much a button stands out.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -12,6 +12,8 @@ pub enum Kind {
     /// The one that carries on: OK, Create.
     Primary,
     Secondary,
+    /// It closes a modal dialog and does nothing.
+    Cancel,
     /// No fill at rest.
     Ghost,
     /// It deletes something.
@@ -31,10 +33,10 @@ pub enum State {
 }
 
 struct Fills {
-    idle: Hsla,
-    hover: Hsla,
-    pressed: Hsla,
-    text: Hsla,
+    idle: Color,
+    hover: Color,
+    pressed: Color,
+    text: Color,
 }
 
 fn fills(kind: Kind) -> Fills {
@@ -42,76 +44,88 @@ fn fills(kind: Kind) -> Fills {
     let panel = t.surface.panel;
     let (idle, hover, pressed, text) = match kind {
         Kind::Primary => (t.action.fill, t.action.hover, t.action.pressed, t.action.text),
-        Kind::Secondary => (t.surface.control, t.state.hover.over(t.surface.control), t.state.pressed.over(t.surface.control), t.text.primary),
+        Kind::Secondary => (t.button.secondary, t.button.secondary_hover.over(t.button.secondary), t.state.pressed.over(t.button.secondary), t.text.primary),
+        Kind::Cancel => (t.button.cancel, t.button.cancel_hover.over(t.button.cancel), t.button.cancel, t.button.cancel_text),
         Kind::Ghost => (panel.with_alpha(0.), t.state.hover, t.state.pressed, t.text.primary),
         Kind::Danger => (t.danger.fill, t.danger.fill.with_alpha(t.opacity.muted).over(t.danger.text), t.danger.text, t.text.on_accent),
     };
-    Fills { idle: paint(idle), hover: paint(hover), pressed: paint(pressed), text: paint(text) }
+    Fills { idle, hover, pressed, text }
 }
 
 /// The library's button in one of our looks.
-fn base(id: impl Into<ElementId>, kind: Kind, state: State, cx: &App) -> Button {
+fn base(id: impl Into<ElementId>, kind: Kind, state: State) -> Button {
     let fills = fills(kind);
     let fill = match state {
         State::Idle | State::Disabled => fills.idle,
         State::Hover => fills.hover,
-        State::On if kind == Kind::Ghost => paint(t().tool.on),
+        State::On if kind == Kind::Ghost => t().tool.on,
         State::Pressed | State::On => fills.pressed,
     };
     let sunken = kind == Kind::Ghost && t().tool.pressed == ToolPressed::Sunken;
-    // The library paints a custom variant's own colour at a fraction of its strength: a fill is set on the button. It
-    // would also cover the look of an open menu, so a button without a fill sets none.
-    let filled = kind != Kind::Ghost || !matches!(state, State::Idle | State::Disabled);
-    let variant = ButtonCustomVariant::new(cx).color(transparent_white()).foreground(fills.text).hover(fills.hover).active(fills.pressed).shadow(false).flat_hover(true).pressed_inset(sunken);
-    Button::new(id).custom(variant).when(filled, |b| b.bg(fill)).text_color(fills.text).p_0().rounded(px(t().radius.control)).when(state == State::Disabled, |b| b.disabled(true).opacity(t().opacity.disabled))
+    let faded = t().opacity.disabled;
+    let (off, off_text) = match kind {
+        Kind::Primary | Kind::Danger => (paint(fills.idle.with_alpha(faded).over(t().surface.panel)), paint(fills.text)),
+        Kind::Secondary | Kind::Cancel | Kind::Ghost => (paint(fills.idle), paint(fills.text.with_alpha(faded))),
+    };
+    let variant = ButtonCustomVariant::solid(paint(fill), paint(fills.text), paint(fills.hover), paint(fills.pressed), (off, off_text)).pressed_inset(sunken);
+    Button::new(id).custom(variant).p_0().rounded(px(t().radius.control)).disabled(state == State::Disabled)
+}
+
+/// A button's icon, paler while the button is disabled.
+fn icon_of(icon: impl IntoElement, state: State) -> Div {
+    div().flex().when(state == State::Disabled, |d| d.opacity(t().opacity.disabled)).child(icon)
 }
 
 /// A button with a label.
-pub fn button(id: impl Into<ElementId>, label: impl Into<SharedString>, kind: Kind, state: State, cx: &App) -> Button {
+pub fn button(id: impl Into<ElementId>, label: impl Into<SharedString>, kind: Kind, state: State) -> Button {
     let t = t();
-    base(id, kind, state, cx).h(px(t.size.control)).px(px(t.space.md)).child(div().text_size(px(t.font.size.body)).font_weight(medium()).child(label.into()))
+    base(id, kind, state)
+        .h(px(t.button.height))
+        .px(px(t.button.padding))
+        .when(kind == Kind::Secondary, |b| b.border(px(t.size.border)).border_color(paint(t.button.outline)))
+        .child(div().text_size(px(t.font.size.body)).font_weight(medium()).child(label.into()))
 }
 
 /// A square button with an icon: a dialog's ✓ and ✕, a panel header's tools.
-pub fn icon_button(id: impl Into<ElementId>, icon: impl IntoElement, kind: Kind, state: State, cx: &App) -> Button {
+pub fn icon_button(id: impl Into<ElementId>, icon: impl IntoElement, kind: Kind, state: State) -> Button {
     let side = px(t().size.control);
-    base(id, kind, state, cx).size(side).child(icon)
+    base(id, kind, state).size(side).child(icon_of(icon, state))
 }
 
 /// A toolbar button's look: no fill at rest, a running tool filled.
-fn tool(id: impl Into<ElementId>, state: State, cx: &App) -> Button {
+fn tool(id: impl Into<ElementId>, state: State) -> Button {
     let t = t();
     let on = state == State::On;
     let sunken = t.tool.pressed == ToolPressed::Sunken;
-    base(id, Kind::Ghost, state, cx)
+    base(id, Kind::Ghost, state)
         .h(px(t.size.control))
         .when(on && sunken, |b| b.shadow(vec![pressed_inset_shadow()]))
 }
 
 /// A tool of the toolbar, with its name beside the icon when `label` is given.
-pub fn tool_button(id: impl Into<ElementId>, icon: impl IntoElement, label: Option<SharedString>, state: State, cx: &App) -> Button {
+pub fn tool_button(id: impl Into<ElementId>, icon: impl IntoElement, label: Option<SharedString>, state: State) -> Button {
     let t = t();
     let labelled = label.is_some();
-    tool(id, state, cx)
+    tool(id, state)
         .when(!labelled, |b| b.w(px(t.size.control)))
         .when(labelled, |b| b.px(px(t.space.sm)))
-        .child(line(t.space.xs + t.space.xxs).child(icon).children(label.map(|l| div().text_size(px(t.font.size.body)).font_weight(medium()).child(l))))
+        .child(line(t.space.xs + t.space.xxs).child(icon_of(icon, state)).children(label.map(|l| div().text_size(px(t.font.size.body)).font_weight(medium()).child(l))))
 }
 
 /// The tool half of a split tool: its right side meets the [`tool_caret`].
-pub fn split_tool_button(id: impl Into<ElementId>, icon: impl IntoElement, state: State, cx: &App) -> Button {
+pub fn split_tool_button(id: impl Into<ElementId>, icon: impl IntoElement, state: State) -> Button {
     let t = t();
-    tool(id, state, cx).w(px(t.size.control)).rounded(px(0.)).rounded_l(px(t.radius.control)).child(icon)
+    tool(id, state).w(px(t.size.control)).rounded(px(0.)).rounded_l(px(t.radius.control)).child(icon_of(icon, state))
 }
 
 /// The arrow beside a split tool.
-pub fn tool_caret(id: impl Into<ElementId>, arrow: impl IntoElement, state: State, cx: &App) -> Button {
+pub fn tool_caret(id: impl Into<ElementId>, arrow: impl IntoElement, state: State) -> Button {
     let t = t();
-    tool(id, state, cx)
+    tool(id, state)
         .w(px(t.size.icon))
         .rounded(px(0.))
         .rounded_r(px(t.radius.control))
-        .child(arrow)
+        .child(icon_of(arrow, state))
 }
 
 /// A split tool: pointing at either half shows that they belong together, the arrow a little darker.
