@@ -68,17 +68,50 @@ pub(crate) fn casters(scene: &Scene) -> Vec<u32> {
     scene.instances.iter().enumerate().filter(|(_, i)| casts(i) && shown(i)).map(|(k, _)| k as u32).collect()
 }
 
-/// The box the casters fill.
+/// The points of a mesh that reach furthest both ways along its axes and the diagonals between them.
+pub(crate) type Outer = [Vec3; 26];
+
+/// [`Outer`] of a mesh, from at most 4096 of its points: an upload must not get slower.
+pub(crate) fn outer(positions: &[[f32; 3]]) -> Outer {
+    let Some(&first) = positions.first() else { return [Vec3::ZERO; 26] };
+    let mut points = [Vec3::from(first); 26];
+    let mut far = [f32::NEG_INFINITY; 26];
+    for &[x, y, z] in positions.iter().step_by(positions.len().div_ceil(4096)) {
+        let along = [x, y, z, x + y, x - y, x + z, x - z, y + z, y - z, x + y + z, x + y - z, x - y + z, x - y - z];
+        for (k, a) in along.into_iter().flat_map(|a| [a, -a]).enumerate() {
+            if a > far[k] {
+                far[k] = a;
+                points[k] = Vec3::new(x, y, z);
+            }
+        }
+    }
+    points
+}
+
+/// A part's lowest point: its box's, or one of its own when it is tilted (its box's corners then lie under it).
+fn lowest(transform: &Mat4, (lo, hi): (Vec3, Vec3), outer: &Outer) -> f32 {
+    let down = transform.row(2).truncate();
+    let tilted = down.to_array().iter().filter(|c| c.abs() > 1e-5 * down.length()).count() > 1;
+    if tilted {
+        return outer.iter().map(|&p| transform.transform_point3(p).z).fold(f32::INFINITY, f32::min);
+    }
+    transform.transform_point3(Vec3::select(down.cmpgt(Vec3::ZERO), lo, hi)).z
+}
+
+/// The box the casters fill, down to their lowest point.
 fn bounds(scene: &Scene, casters: &[u32]) -> Option<(Vec3, Vec3)> {
     let mut b: Option<(Vec3, Vec3)> = None;
+    let mut ground = f32::INFINITY;
     for i in casters.iter().map(|&k| &scene.instances[k as usize]) {
         let Drawable::Mesh(m) = &i.drawable else { continue };
         let Some((lo, hi)) = m.0.bounds else { continue };
+        ground = ground.min(lowest(&i.transform, (lo, hi), &m.0.outer));
         for c in 0..8 {
             let p = i.transform.transform_point3(Vec3::new(if c & 1 == 0 { lo.x } else { hi.x }, if c & 2 == 0 { lo.y } else { hi.y }, if c & 4 == 0 { lo.z } else { hi.z }));
             b = Some(b.map_or((p, p), |(a, z)| (a.min(p), z.max(p))));
         }
     }
+    let b = b.map(|(lo, hi)| (lo.with_z(ground), hi));
     b.filter(|(lo, hi)| lo.is_finite() && hi.is_finite() && lo != hi)
 }
 
@@ -222,4 +255,25 @@ fn pipeline(device: &wgpu::Device, layout: &wgpu::PipelineLayout, module: &wgpu:
         multiview_mask: None,
         cache: None,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_tilted_part_stands_on_its_own_lowest_point() {
+        let rod: Vec<[f32; 3]> = (0..64).map(|k| k as f32 * std::f32::consts::TAU / 64.0).flat_map(|a| [[-3.0, a.cos(), a.sin()], [3.0, a.cos(), a.sin()]]).collect();
+        let (bounds, points) = (crate::scene::bounds_of(rod.iter().copied()).unwrap(), outer(&rod));
+        for turn in [Mat4::IDENTITY, Mat4::from_rotation_y(std::f32::consts::PI)] {
+            assert!((lowest(&turn, bounds, &points) + 1.0).abs() < 1e-5);
+        }
+        for degrees in [10.0f32, 22.5, 45.0, 70.0] {
+            for turn in [Mat4::from_rotation_x(degrees.to_radians()), Mat4::from_rotation_y(degrees.to_radians())] {
+                let exact = rod.iter().map(|&p| turn.transform_point3(p.into()).z).fold(f32::INFINITY, f32::min);
+                let found = lowest(&turn, bounds, &points);
+                assert!(found >= exact - 1e-5 && found < exact + 0.09, "{degrees}: {found}, exactly {exact}");
+            }
+        }
+    }
 }

@@ -121,6 +121,8 @@ pub(crate) struct GpuMesh {
     /// folded into the instance's model matrix.
     dequant: Mat4,
     pub(crate) bounds: Option<(Vec3, Vec3)>,
+    /// Where it reaches furthest, for the ground under a tilted part.
+    pub(crate) outer: crate::ground_shadow::Outer,
     /// What was uploaded, as a hash ([`crate::scene::keep_content_keys`]; else 0).
     pub(crate) content: u64,
 }
@@ -4903,7 +4905,7 @@ impl Uploader {
         let dequant = Mat4::from_translation(lo) * Mat4::from_scale(ext / POS_STEPS);
         let max_pick = pick_ids.iter().copied().max().unwrap_or(0);
         let content = crate::scene::content_key(&[bytemuck::cast_slice(positions), bytemuck::cast_slice(normals), bytemuck::cast_slice(pick_ids), bytemuck::cast_slice(colors), bytemuck::cast_slice(indices)]);
-        MeshHandle(Arc::new(GpuMesh { vertices, indices: indices_buf, index_count: indices.len() as u32, index_format, max_pick, dequant, bounds, content }))
+        MeshHandle(Arc::new(GpuMesh { vertices, indices: indices_buf, index_count: indices.len() as u32, index_format, max_pick, dequant, bounds, outer: crate::ground_shadow::outer(positions), content }))
     }
 
     pub fn upload_lines(&self, lines: &LineData) -> LinesHandle {
