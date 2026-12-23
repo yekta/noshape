@@ -17,7 +17,8 @@ land 1, branch agent/design-base), design-ui (branch agent/design-ui, pushed as 
 
 Everything after "gallery: whole pages": tooltips, toolbar buttons, checkboxes and switches, icon buttons, menu rows, keys, shared
 dialog buttons; the feature dialog; the document window (title bar, toolbar, rail and list as cards, tabs); list rows (30 px in
-the new look), the rollback bar; header, OK and Cancel, corners and shadow of the Part Studio's and app-core's other dialogs.
+the new look), the rollback bar; header, OK and Cancel, corners and shadow of the Part
+Studio's, app-core's and the assembly's other dialogs; right-click menus, notices, the buttons at the bottom right.
 One code path: noshape-ui's functions draw from tokens, Classic's tokens hold today's values, shape tokens (`form.tabs`,
 `field.style`, `form.action.marks`, `panel.style` …) choose the drawing.
 
@@ -39,9 +40,7 @@ One code path: noshape-ui's functions draw from tokens, Classic's tokens hold to
 
 ## Open in the new look
 
-- The assembly's dialogs still have typed-in headers and OK/Cancel: hdr-asm.py and box.py in the scratch folder do the same
-  edit there (assembly-ui's `.opacity(0.2)` for a blocked ✓ needs `accept_box` too).
-- Zebra stripes' ✓ keeps its own green. Rows of tolerances and arrays in the dialog, the buttons at the bottom right.
+- Zebra stripes' ✓ keeps its own green. Rows of tolerances and arrays in the dialog.
 - The view ends at its area; the cards stand on the same background colour, the model isn't drawn under them.
 - look's icons aren't on main yet (parked as parked/look-icons, queued by look).
 - The gallery's live reload isn't tried and it has no picture test.
