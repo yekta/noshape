@@ -476,6 +476,18 @@ def guard_apps():
             signal.signal(getattr(signal, name), _stop_apps_and_exit)
 
 
+def tab_drops_as_live(steps, live):
+    """A tab dragged to another tab's `edge`: live's recorder from 2026-11-30 on (a drag's pixels in `dragPx`) releases it
+    on the tab's middle all the same (tab46-delete-active-reorder: 179 and 381 on 202 px tabs from 78; the older
+    doc-tab-drag-reorder at 85), so ours does too. None when nothing changes."""
+    out = json.loads(json.dumps(steps))
+    for s, l in zip(out, live.get("steps") or []):
+        to = s.get("to")
+        if s.get("do") == "drag" and isinstance(to, dict) and "doc_tab" in to and "edge" in to and l.get("dragPx"):
+            del to["edge"]
+    return out if out != steps else None
+
+
 def run_one(app, scenario, out, display, timeout, height=None, live=None):
     global PLAYING
     env = dict(os.environ)
@@ -524,6 +536,7 @@ def run_one(app, scenario, out, display, timeout, height=None, live=None):
     steps = select_other_rows_as_live(data.get("steps") or [], live) if live else None
     steps = (popup_buttons_as_live(steps or data.get("steps") or [], live) or steps) if live else None
     steps = (hover_rests_as_live(steps or data.get("steps") or [], live) or steps) if live else None
+    steps = (tab_drops_as_live(steps or data.get("steps") or [], live) or steps) if live else None
     if steps:
         script = Path(config, Path(scenario).name)
         script.write_text(json.dumps(dict(data, steps=steps)))

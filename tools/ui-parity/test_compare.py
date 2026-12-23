@@ -327,3 +327,7 @@ _live = lambda: _one(json.loads(json.dumps(_refs)))
 assert run.compare(_live(), _ours())[2] is None, run.compare(_live(), _ours())
 for other in (_ours(text="V1 \u21e8 V1"), _ours(on=True), _ours(name="15 Series")):
     assert run.compare(_live(), other)[2] is not None
+# A tab dragged to another's left edge drops where live's recorder released it: on its middle from `dragPx` on.
+_drag = [{"do": "drag", "from": {"doc_tab": "B"}, "to": {"doc_tab": "A", "edge": "left"}}]
+assert run.tab_drops_as_live(_drag, {"steps": [{"dragPx": [[583, 975], [179, 975]]}]}) == [{**_drag[0], "to": {"doc_tab": "A"}}]
+assert run.tab_drops_as_live(_drag, {"steps": [{"at": [[785, 976], [85, 976]]}]}) is None
