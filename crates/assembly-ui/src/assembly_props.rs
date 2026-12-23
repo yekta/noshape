@@ -334,40 +334,28 @@ impl AssemblyView {
             v_flex()
                 .w(px(220.))
                 .bg(pal.dialog_bg)
-                .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+                .map(noshape_ui::form_edge)
                 .text_color(pal.text)
                 // Esc from the expression (unedited: its field passes it on) closes the panel as anywhere else (live
                 // asm-menu-dynamic-suppression-edit-expression).
                 .on_action(cx.listener(|this, _: &gpui_kit::component::input::Escape, window, cx| this.on_cancel(&crate::actions::Cancel, window, cx)))
                 .child(
-                    h_flex()
-                        .h(px(29.))
-                        .bg(rgb(0xffffff))
-                        .border_b_1()
-                        .border_color(rgb(0xd7d7d7))
-                        .child(div().flex_1().pl(px(6.)).text_size(px(13.)).font_weight(FontWeight::MEDIUM).truncate().child("Dynamic suppression"))
+                    noshape_ui::form_header()
+                        .child(div().flex_1().truncate().child("Dynamic suppression"))
                         .child(
                             div()
                                 .id("dynsup-ok")
-                                .size(px(28.))
-                                .flex()
-                                .items_center()
-                                .justify_center()
-                                .bg(pal.accept)
+                                .map(|d| noshape_ui::accept_box(d, false, false))
                                 .cursor_pointer()
-                                .child(crate::ui_script::wrap(crate::assets::icon("dialog-ok", 24., cx).into_any_element(), || "button:ok".into()))
+                                .child(crate::ui_script::wrap(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)).into_any_element(), || "button:ok".into()))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.accept_dynamic_suppression(cx))),
                         )
                         .child(
                             div()
                                 .id("dynsup-cancel")
-                                .size(px(28.))
-                                .flex()
-                                .items_center()
-                                .justify_center()
+                                .map(|d| noshape_ui::cancel_box(d, true))
                                 .cursor_pointer()
-                                .hover(|d| d.bg(pal.panel_hover))
-                                .cursor(gpui_kit::CursorStyle::Arrow).child(crate::ui_script::wrap(crate::assets::icon("dialog-cancel", 24., cx).into_any_element(), || "button:cancel".into()))
+                                .cursor(gpui_kit::CursorStyle::Arrow).child(crate::ui_script::wrap(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx)).into_any_element(), || "button:cancel".into()))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                     this.ui.dynamic_suppression = None;
                                     cx.notify();
@@ -1024,36 +1012,24 @@ impl AssemblyView {
             v_flex()
                 .w(px(220.))
                 .bg(pal.dialog_bg)
-                .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+                .map(noshape_ui::form_edge)
                 .child(
-                    h_flex()
-                        .h(px(29.))
-                        .bg(rgb(0xffffff))
-                        .border_b_1()
-                        .border_color(rgb(0xd7d7d7))
-                        .child(div().flex_1().pl(px(6.)).text_size(px(13.)).font_weight(FontWeight::MEDIUM).truncate().child("Origin of new Part Studio"))
+                    noshape_ui::form_header()
+                        .child(div().flex_1().truncate().child("Origin of new Part Studio"))
                         .child(
                             div()
                                 .id("psic-ok")
-                                .size(px(28.))
-                                .flex()
-                                .items_center()
-                                .justify_center()
-                                .bg(pal.accept)
+                                .map(|d| noshape_ui::accept_box(d, false, false))
                                 .cursor_pointer()
-                                .child(crate::ui_script::wrap(crate::assets::icon("dialog-ok", 24., cx).into_any_element(), || "button:ok".into()))
+                                .child(crate::ui_script::wrap(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)).into_any_element(), || "button:ok".into()))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.accept_ps_in_context(cx))),
                         )
                         .child(
                             div()
                                 .id("psic-cancel")
-                                .size(px(28.))
-                                .flex()
-                                .items_center()
-                                .justify_center()
+                                .map(|d| noshape_ui::cancel_box(d, true))
                                 .cursor_pointer()
-                                .hover(|d| d.bg(pal.panel_hover))
-                                .cursor(gpui_kit::CursorStyle::Arrow).child(crate::ui_script::wrap(crate::assets::icon("dialog-cancel", 24., cx).into_any_element(), || "button:cancel".into()))
+                                .cursor(gpui_kit::CursorStyle::Arrow).child(crate::ui_script::wrap(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx)).into_any_element(), || "button:cancel".into()))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                     this.ui.ps_in_context = None;
                                     cx.notify();

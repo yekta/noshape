@@ -6575,7 +6575,7 @@ impl PartStudioView {
             .child(
                 noshape_ui::form_header()
                     .child(div().flex_1().text_color(pal.text).child(title))
-                    .child(div().id("folder-ok").map(|d| noshape_ui::accept_box(d, false)).cursor_pointer().child(noshape_ui::accept_sign(crate::ui::glyph("check", 16., gpui_kit::rgb_static(0xffffff)))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.commit_folder_prompt(window, cx))))
+                    .child(div().id("folder-ok").map(|d| noshape_ui::accept_box(d, false, false)).cursor_pointer().child(noshape_ui::accept_sign(crate::ui::glyph("check", 16., gpui_kit::rgb_static(0xffffff)))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.commit_folder_prompt(window, cx))))
                     .child(div().id("folder-cancel").map(|d| noshape_ui::cancel_box(d, false)).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 14., gpui_kit::rgb(0xd52b1e)))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                         this.folder_prompt = None;
                         let fh = this.focus.clone();

@@ -917,19 +917,13 @@ impl AssemblyView {
             );
         let title = if implicit { "Mate connector".to_string() } else { s.name.clone() };
         let ok = s.on.is_some() || s.touched;
-        let header = h_flex()
-            .h(px(29.))
-            .flex_none()
-            .bg(rgb(0xffffff))
-            .border_b_1()
-            .border_color(rgb(0xd7d7d7))
+        let header = noshape_ui::form_header()
             .child(
                 div()
                     .id("mcd-title")
                     .flex_1()
-                    .pl(px(6.))
-                    .text_size(px(13.))
-                    .font_weight(FontWeight::MEDIUM)
+                    
+                    
                     .truncate()
                     .when(mc_error.is_some(), |d| d.text_color(pal.text_invalid))
                     .when_some(mc_error.as_ref().map(|e| format!("{title} did not regenerate properly: {e}")), |d, t| d.tooltip(crate::ui::tooltip(t)))
@@ -954,26 +948,17 @@ impl AssemblyView {
                 .child(
                     div()
                         .id("mcd-ok")
-                        .size(px(28.))
-                        .flex()
-                        .items_center()
-                        .justify_center()
-                        .bg(pal.accept)
-                        .when(!ok, |d| d.opacity(0.2))
+                        .map(|d| noshape_ui::accept_box(d, !ok, false))
                         .when(ok, |d| d.cursor_pointer())
-                        .child(crate::ui_script::wrap(crate::assets::icon("dialog-ok", 24., cx).into_any_element(), || "button:ok".into()))
+                        .child(crate::ui_script::wrap(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)).into_any_element(), || "button:ok".into()))
                         .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.accept_mc(window, cx))),
                 )
                 .child(
                     div()
                         .id("mcd-cancel")
-                        .size(px(28.))
-                        .flex()
-                        .items_center()
-                        .justify_center()
+                        .map(|d| noshape_ui::cancel_box(d, true))
                         .cursor_pointer()
-                        .hover(|d| d.bg(pal.panel_hover))
-                        .cursor(gpui_kit::CursorStyle::Arrow).child(crate::ui_script::wrap(crate::assets::icon("dialog-cancel", 24., cx).into_any_element(), || "button:cancel".into()))
+                        .cursor(gpui_kit::CursorStyle::Arrow).child(crate::ui_script::wrap(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx)).into_any_element(), || "button:cancel".into()))
                         .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.close_mc(window, cx))),
                 )
         };
@@ -982,7 +967,7 @@ impl AssemblyView {
             .debug_selector(|| "mc-dialog".into())
             .w(px(220.))
             .bg(pal.dialog_bg)
-            .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+            .map(noshape_ui::form_edge)
             .text_color(pal.text)
             .child(header)
             .child(body)
@@ -2327,21 +2312,16 @@ impl AssemblyView {
             }))
             .w(px(220.))
             .bg(pal.dialog_bg)
-            .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+            .map(noshape_ui::form_edge)
             .text_color(pal.text)
             .child(
-                h_flex()
-                    .h(px(29.))
-                    .bg(pal.panel)
-                    .border_b_1()
-                    .border_color(pal.border)
+                noshape_ui::form_header()
                     .child(
                         div()
                             .id("pat-title")
                             .flex_1()
-                            .pl(px(6.))
-                            .text_size(px(13.))
-                            .font_weight(FontWeight::MEDIUM)
+                            
+                            
                             .text_color(if valid || count_error { pal.text } else { pal.text_invalid })
                             .truncate()
                             .child(crate::ui::user_text(s.name.clone()))
@@ -2354,13 +2334,9 @@ impl AssemblyView {
                     .child(
                         div()
                             .id("pat-ok")
-                            .size(px(28.))
-                            .flex()
-                            .items_center()
-                            .justify_center()
-                            .bg(pal.accept).when(!ok_on, crate::ui::disabled_accept)
-                            .when(ok_on, |d| d.hover(|d| d.bg(gpui_kit::rgb(0x74ce3a))).cursor_pointer())
-                            .child(crate::ui_script::wrap(crate::assets::icon("dialog-ok", 24., cx).into_any_element(), || "button:ok".into()))
+                            .map(|d| noshape_ui::accept_box(d, !ok_on, true))
+                            .when(ok_on, |d| d.cursor_pointer())
+                            .child(crate::ui_script::wrap(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)).into_any_element(), || "button:ok".into()))
                             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                 if ok_on {
                                     this.accept_pattern(cx);
@@ -2370,13 +2346,9 @@ impl AssemblyView {
                     .child(
                         div()
                             .id("pat-cancel")
-                            .size(px(28.))
-                            .flex()
-                            .items_center()
-                            .justify_center()
+                            .map(|d| noshape_ui::cancel_box(d, true))
                             .cursor_pointer()
-                            .hover(|d| d.bg(pal.panel_hover))
-                            .child(crate::ui_script::wrap(crate::assets::icon("dialog-cancel", 24., cx).into_any_element(), || "button:cancel".into()))
+                            .child(crate::ui_script::wrap(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx)).into_any_element(), || "button:cancel".into()))
                             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| close(this, cx))),
                     ),
             )
@@ -2611,7 +2583,6 @@ impl AssemblyView {
             this.ui.derived_mirror = None;
             cx.notify();
         };
-        let button = |id: &'static str, icon: &'static str, bg: Hsla| div().id(id).size(px(28.)).flex().items_center().justify_center().cursor_pointer().bg(bg).child(crate::assets::icon(icon, 24., cx));
         Some(
             v_flex()
                 .id("derived-mirror-dialog")
@@ -2625,18 +2596,17 @@ impl AssemblyView {
                 .on_action(cx.listener(move |this, _: &crate::actions::Cancel, _, cx| close(this, cx)))
                 .w(px(220.))
                 .bg(pal.dialog_bg)
-                .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+                .map(noshape_ui::form_edge)
                 .text_color(pal.text)
                 .child(
-                    h_flex()
-                        .h(px(29.))
-                        .bg(pal.panel)
-                        .border_b_1()
-                        .border_color(pal.border)
-                        .child(div().flex_1().pl(px(6.)).text_size(px(13.)).font_weight(FontWeight::MEDIUM).truncate().child(crate::ui::user_text(name)))
+                    noshape_ui::form_header()
+                        .child(div().flex_1().truncate().child(crate::ui::user_text(name)))
                         .child(
-                            button("dm-ok", "dialog-ok", pal.accept.into())
-                                .when(pending, crate::ui::disabled_accept)
+                            div()
+                                .id("dm-ok")
+                                .map(|d| noshape_ui::accept_box(d, pending, false))
+                                .cursor_pointer()
+                                .child(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)))
                                 .debug_selector(|| "dm-ok".into())
                                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                     if !pending {
@@ -2644,7 +2614,7 @@ impl AssemblyView {
                                     }
                                 })),
                         )
-                        .child(button("dm-cancel", "dialog-cancel", gpui_kit::transparent_black()).hover(|d| d.bg(pal.panel_hover)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| close(this, cx)))),
+                        .child(div().id("dm-cancel").map(|d| noshape_ui::cancel_box(d, true)).cursor_pointer().child(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| close(this, cx)))),
                 )
                 .child(
                     v_flex()
@@ -2910,14 +2880,11 @@ impl AssemblyView {
                 .w(px(781.))
                 // Solid: the feature dialog's ✓ / ✕ under it don't show through (live 65).
                 .bg(Rgba { a: 1.0, ..pal.dialog_bg })
-                .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+                .map(noshape_ui::form_edge)
                 .text_color(pal.text)
                 .child(
-                    h_flex()
-                        .h(px(29.))
-                        .border_b_1()
-                        .border_color(rgb(0xd7d7d7))
-                        .child(div().flex_1().pl(px(6.)).text_size(px(13.)).font_weight(FontWeight::MEDIUM).child("Mirror strategy"))
+                    noshape_ui::form_header()
+                        .child(div().flex_1().child("Mirror strategy"))
                         .child(
                             div()
                                 .id("ms-close")
@@ -3828,41 +3795,27 @@ impl AssemblyView {
                 cx.notify();
             }))
             .w(px(300.))
-            .h(px(587.))
+            .h(noshape_ui::form_height(558.))
             .bg(pal.dialog_bg)
-            .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+            .map(noshape_ui::form_edge)
             .text_color(pal.text)
             .child(
-                h_flex()
-                    .h(px(29.))
-                    .flex_none()
-                    .bg(pal.panel)
-                    .border_b_1()
-                    .border_color(pal.border)
-                    .child(div().flex_1().pl(px(6.)).text_size(px(13.)).font_weight(FontWeight::MEDIUM).truncate().child("Change configuration"))
+                noshape_ui::form_header()
+                    .child(div().flex_1().truncate().child("Change configuration"))
                     .child(
                         div()
                             .id("cfg-ok")
-                            .size(px(28.))
-                            .flex()
-                            .items_center()
-                            .justify_center()
-                            .bg(pal.accept)
-                            .hover(|d| d.bg(gpui_kit::rgb(0x74ce3a)))
+                            .map(|d| noshape_ui::accept_box(d, false, true))
                             .cursor_pointer()
-                            .child(crate::ui_script::wrap(crate::assets::icon("dialog-ok", 24., cx).into_any_element(), || "button:ok".into()))
+                            .child(crate::ui_script::wrap(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)).into_any_element(), || "button:ok".into()))
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.apply_config(cx))),
                     )
                     .child(
                         div()
                             .id("cfg-close")
-                            .size(px(28.))
-                            .flex()
-                            .items_center()
-                            .justify_center()
+                            .map(|d| noshape_ui::cancel_box(d, true))
                             .cursor_pointer()
-                            .hover(|d| d.bg(pal.panel_hover))
-                            .child(crate::assets::icon("dialog-cancel", 24., cx))
+                            .child(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx)))
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                 this.config_panel = None;
                                 cx.notify();
@@ -4016,38 +3969,25 @@ impl AssemblyView {
             .child(crate::ui::panel_probe("asm-replace"))
             .w(px(220.))
             .bg(pal.dialog_bg)
-            .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+            .map(noshape_ui::form_edge)
             .text_color(pal.text)
             .child(
-                h_flex()
-                    .h(px(29.))
-                    .pl(px(6.))
-                    .bg(rgb(0xffffff))
-                    .border_b_1()
-                    .border_color(rgb(0xd7d7d7))
-                    .child(crate::ui::panel_title("asm-replace", div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).text_color(if missing { red } else { pal.text }).child("Replace instance")))
+                noshape_ui::form_header()
+                    .child(crate::ui::panel_title("asm-replace", div().flex_1().text_color(if missing { red } else { pal.text }).child("Replace instance")))
                     .child(
                         div()
                             .id("rep-ok")
-                            .size(px(28.))
-                            .flex()
-                            .items_center()
-                            .justify_center()
-                            .bg(pal.accept)
+                            .map(|d| noshape_ui::accept_box(d, false, false))
                             .cursor_pointer()
-                            .child(crate::ui_script::wrap(crate::assets::icon("dialog-ok", 24., cx).into_any_element(), || "button:ok".into()))
+                            .child(crate::ui_script::wrap(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)).into_any_element(), || "button:ok".into()))
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.accept_replace(cx))),
                     )
                     .child(
                         div()
                             .id("rep-close")
-                            .size(px(28.))
-                            .flex()
-                            .items_center()
-                            .justify_center()
+                            .map(|d| noshape_ui::cancel_box(d, true))
                             .cursor_pointer()
-                            .hover(|d| d.bg(pal.panel_hover))
-                            .child(crate::ui_script::wrap(crate::assets::icon("dialog-cancel", 24., cx).into_any_element(), || "button:cancel".into()))
+                            .child(crate::ui_script::wrap(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx)).into_any_element(), || "button:cancel".into()))
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_replace(cx))),
                     ),
             )
@@ -4981,38 +4921,25 @@ impl AssemblyView {
             .occlude()
             .w(px(220.))
             .bg(pal.dialog_bg)
-            .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+            .map(noshape_ui::form_edge)
             .text_color(pal.text)
             .child(
-                h_flex()
-                    .h(px(29.))
-                    .pl(px(6.))
-                    .bg(rgb(0xffffff))
-                    .border_b_1()
-                    .border_color(rgb(0xd7d7d7))
-                    .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).text_color(if invalid { red } else { pal.text }).map(|d| if s.named { d.child(crate::ui::user_text(title)) } else { d.child(title) }))
+                noshape_ui::form_header()
+                    .child(div().flex_1().text_color(if invalid { red } else { pal.text }).map(|d| if s.named { d.child(crate::ui::user_text(title)) } else { d.child(title) }))
                     .child(
                         div()
                             .id("se-ok")
-                            .size(px(28.))
-                            .flex()
-                            .items_center()
-                            .justify_center()
-                            .bg(pal.accept)
+                            .map(|d| noshape_ui::accept_box(d, false, false))
                             .cursor_pointer()
-                            .child(crate::ui_script::wrap(crate::assets::icon("dialog-ok", 24., cx).into_any_element(), || "button:ok".into()))
+                            .child(crate::ui_script::wrap(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)).into_any_element(), || "button:ok".into()))
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.accept_step_edit(cx))),
                     )
                     .child(
                         div()
                             .id("se-cancel")
-                            .size(px(28.))
-                            .flex()
-                            .items_center()
-                            .justify_center()
+                            .map(|d| noshape_ui::cancel_box(d, true))
                             .cursor_pointer()
-                            .hover(|d| d.bg(pal.panel_hover))
-                            .child(crate::ui_script::wrap(crate::assets::icon("dialog-cancel", 24., cx).into_any_element(), || "button:cancel".into()))
+                            .child(crate::ui_script::wrap(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx)).into_any_element(), || "button:cancel".into()))
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.cancel_step_edit(cx))),
                     ),
             )

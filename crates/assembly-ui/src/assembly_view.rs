@@ -6321,7 +6321,7 @@ impl AssemblyView {
             .w(px(280.))
             .max_h(px(560.))
             .bg(pal.dialog_bg)
-            .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+            .map(noshape_ui::form_edge)
             .text_color(pal.text)
             .when_some(drag, |d, key| d.child(crate::ui::panel_probe(key)))
             .child(
@@ -6416,7 +6416,7 @@ impl AssemblyView {
             .border_1()
             .border_color(border)
             .rounded(px(3.))
-            .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+            .map(noshape_ui::form_edge)
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
             // It follows the pointer from the press (gpui starts a drag only past its threshold).
             .on_drag_move(cx.listener(|this, e: &DragMoveEvent<HudDrag>, _, cx| {
@@ -6660,7 +6660,7 @@ impl AssemblyView {
             .w(px(300.))
             .max_h_full()
             .bg(pal.dialog_bg)
-            .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+            .map(noshape_ui::form_edge)
             .text_color(pal.text)
             .child(crate::cached_slice::Slice::sized(&s.insert_top, row(), cx))
             .children(if source0 { self.insert_search_box(cx) } else { None })
@@ -6913,24 +6913,15 @@ impl AssemblyView {
         // 840–841): the same panel, 559 px, titled so, with only ✕ and no
         // Inserted / Undo footer.
         if self.picking_replacement() {
-            return h_flex()
-                        .h(px(29.))
-                        .flex_none()
-                        .pl(px(6.))
-                        .bg(crate::theme::p().panel)
-                        .border_b_1()
-                        .border_color(gpui_kit::rgb(0xd7d7d7))
-                        .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).truncate().child("Select replacement component"))
+            return noshape_ui::form_header()
+                        .child(div().flex_1().truncate().child("Select replacement component"))
                         .child(
                             div()
                                 .id("rep-picker-close")
-                                .size(px(28.))
-                                .flex()
-                                .items_center()
-                                .justify_center()
+                                .map(|d| noshape_ui::cancel_box(d, false))
                                 .opacity(0.5)
                                 .cursor_pointer()
-                                .child(crate::os_ui::glyph(crate::os_ui::GLYPH_CLOSE, 20., pal.text))
+                                .child(noshape_ui::cancel_sign(crate::os_ui::glyph(crate::os_ui::GLYPH_CLOSE, 20., pal.text)))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                     if let Some(s) = &mut this.replace_panel {
                                         s.picking = false;
@@ -6942,29 +6933,17 @@ impl AssemblyView {
         }
         let inserted = self.inserted_count(cx);
         // Header: title, green check (dim until something is inserted), red X.
-                h_flex()
-                    .h(px(29.))
-                    .flex_none()
-                    .pl(px(6.))
-                    .bg(crate::theme::p().panel)
-                    .border_b_1()
-                    .border_color(gpui_kit::rgb(0xd7d7d7))
-                    .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).truncate().child("Insert parts and assemblies"))
+                noshape_ui::form_header()
+                    .child(div().flex_1().truncate().child("Insert parts and assemblies"))
                     .child(
                         div()
                             .id("insert-ok")
-                            .size(px(28.))
-                            .flex()
-                            .items_center()
-                            .justify_center()
-                            .bg(gpui_kit::rgb(0x009400))
-                            // Live dom/dialog-assembly-insert: the ok-button sprite, disabled until something is inserted.
-                            .when(inserted == 0, crate::ui::disabled_accept)
+                            .map(|d| noshape_ui::accept_box(d, inserted == 0, false))
                             .cursor_pointer()
-                            .child(crate::ui_script::wrap(crate::assets::icon("dialog-ok", 24., cx).into_any_element(), || "button:ok".into()))
+                            .child(crate::ui_script::wrap(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)).into_any_element(), || "button:ok".into()))
                             .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.close_insert(window, cx))),
                     )
-                    .child(Button::new("insert-close").ghost().cursor(gpui_kit::CursorStyle::Arrow).child(crate::ui_script::wrap(crate::assets::icon("dialog-cancel", 24., cx).into_any_element(), || "button:cancel".into())).w(px(28.)).h(px(28.)).p_0().rounded(px(0.)).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.cancel_insert(window, cx))))
+                    .child(noshape_ui::form_cancel("insert-close", || crate::assets::icon("dialog-cancel", 24., cx).into_any_element()).cursor(gpui_kit::CursorStyle::Arrow).map(|b| crate::ui_script::mark(b, || "button:cancel".into())).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.cancel_insert(window, cx))))
                     .into_any_element()
     }
 
@@ -7067,21 +7046,16 @@ impl AssemblyView {
             .id("relation-dialog")
             .w(px(220.))
             .bg(pal.dialog_bg)
-            .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+            .map(noshape_ui::form_edge)
             .text_color(pal.text)
             .child(
-                h_flex()
-                    .h(px(29.))
-                    .bg(pal.panel)
-                    .border_b_1()
-                    .border_color(pal.border)
+                noshape_ui::form_header()
                     .child(
                         div()
                             .id("rel-title")
                             .flex_1()
-                            .pl(px(6.))
-                            .text_size(px(13.))
-                            .font_weight(FontWeight::MEDIUM)
+                            
+                            
                             .text_color(if valid { pal.text } else { pal.text_invalid })
                             .truncate()
                             .map(|d| match title_tip {
@@ -7093,25 +7067,17 @@ impl AssemblyView {
                     .child(
                         div()
                             .id("rel-ok")
-                            .size(px(28.))
-                            .flex()
-                            .items_center()
-                            .justify_center()
-                            .bg(pal.accept).when(!ok_on, crate::ui::disabled_accept)
-                            .when(ok_on, |d| d.hover(|d| d.bg(gpui_kit::rgb(0x74ce3a))).cursor_pointer())
-                            .child(crate::ui_script::wrap(crate::assets::icon("dialog-ok", 24., cx).into_any_element(), || "button:ok".into()))
+                            .map(|d| noshape_ui::accept_box(d, !ok_on, true))
+                            .when(ok_on, |d| d.cursor_pointer())
+                            .child(crate::ui_script::wrap(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)).into_any_element(), || "button:ok".into()))
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.accept_relation(cx))),
                     )
                     .child(
                         div()
                             .id("rel-cancel")
-                            .size(px(28.))
-                            .flex()
-                            .items_center()
-                            .justify_center()
+                            .map(|d| noshape_ui::cancel_box(d, true))
                             .cursor_pointer()
-                            .hover(|d| d.bg(pal.panel_hover))
-                            .child(crate::ui_script::wrap(crate::assets::icon("dialog-cancel", 24., cx).into_any_element(), || "button:cancel".into()))
+                            .child(crate::ui_script::wrap(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx)).into_any_element(), || "button:cancel".into()))
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                 this.relation = None;
                                 this.ui.checkbox_focus = None;

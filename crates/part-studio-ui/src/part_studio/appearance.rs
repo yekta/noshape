@@ -986,7 +986,7 @@ impl PartStudioView {
                 .child(
                     noshape_ui::form_header()
                         .child(crate::ui::panel_title("ps-appearance", div().flex_1().child(title)))
-                        .child(div().id("ap-ok").map(|d| noshape_ui::accept_box(d, !changed)).cursor(CursorStyle::Arrow).child(crate::ui_script::wrap(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)).into_any_element(), || "button:ok".into())).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                        .child(div().id("ap-ok").map(|d| noshape_ui::accept_box(d, !changed, false)).cursor(CursorStyle::Arrow).child(crate::ui_script::wrap(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)).into_any_element(), || "button:ok".into())).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             if changed {
                                 this.accept_appearance(cx);
                             }

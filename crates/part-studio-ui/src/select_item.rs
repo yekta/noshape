@@ -2739,7 +2739,7 @@ impl Render for SelectItemPanel {
                             d.child(
                                 div()
                                     .id("sel-ok")
-                                    .map(|d| noshape_ui::accept_box(d, false))
+                                    .map(|d| noshape_ui::accept_box(d, false, false))
                                     .when(!enabled, |d| d.opacity(0.4))
                                     .when(enabled, |d| d.cursor_pointer().on_click(cx.listener(|_, _: &ClickEvent, _, cx| cx.emit(SelectItemEvent::Confirm))))
                                     .child(crate::ui_script::wrap(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)).into_any_element(), || "button:ok".into())),
