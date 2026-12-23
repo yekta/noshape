@@ -215,7 +215,7 @@ jobs:
     needs: build-macos
     if: ${{ !cancelled() && (needs.build-macos.result == 'success' || needs.build-macos.result == 'skipped') && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success') && inputs.jobs != 'smoke' && inputs.jobs != 'model' }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 240
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:

@@ -179,8 +179,18 @@ pub(crate) fn process_alive(pid: u32) -> bool {
 
 /// Run `tool` in the app serving `path`.
 pub fn call(port: u16, token: &str, tool: &str, args: &Value) -> Result<OpOutput, OpError> {
+    call_within(port, token, tool, args, None)
+}
+
+/// [`call`], given up when the app sends no answer for `limit`.
+fn call_within(port: u16, token: &str, tool: &str, args: &Value, limit: Option<Duration>) -> Result<OpOutput, OpError> {
     let io = |e: std::io::Error| OpError::new("live", format!("the app's live connection failed: {e}"));
-    let mut s = TcpStream::connect(("127.0.0.1", port)).map_err(io)?;
+    let mut s = match limit {
+        Some(t) => TcpStream::connect_timeout(&(std::net::Ipv4Addr::LOCALHOST, port).into(), t),
+        None => TcpStream::connect(("127.0.0.1", port)),
+    }
+    .map_err(io)?;
+    s.set_read_timeout(limit).and_then(|_| s.set_write_timeout(limit)).map_err(io)?;
     let line = serde_json::to_string(&json!({ "token": token, "tool": tool, "args": args })).expect("json");
     s.write_all(line.as_bytes()).and_then(|_| s.write_all(b"\n")).map_err(io)?;
     let mut reply = String::new();
@@ -318,11 +328,15 @@ pub fn serve_app(info: PathBuf, requests: impl Fn(Request) + Send + 'static) -> 
     serve_at(info, Path::new(""), requests)
 }
 
+/// How long a second start waits for the running app to take its document. The app's own thread answers, not its UI,
+/// so only an app that hangs takes this long.
+const HAND_OVER_LIMIT: Duration = Duration::from_secs(3);
+
 /// Hand document `path` to the app serving at `info`, if one runs: whether it took it (then this start ends).
 pub fn open_in_app(info: &Path, path: &Path) -> bool {
     let Some((port, token)) = server_at(info) else { return false };
     let path = std::path::absolute(path).unwrap_or_else(|_| path.to_path_buf());
-    call(port, &token, APP_OPEN, &json!({ "path": path })).is_ok()
+    call_within(port, &token, APP_OPEN, &json!({ "path": path }), Some(HAND_OVER_LIMIT)).is_ok()
 }
 
 // ------------------------------------------------------------ forwarding

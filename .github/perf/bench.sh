@@ -31,6 +31,9 @@
 # to the first frame drawing the model (its preview display) and the refined one (PLAN 2.7 ≤ 0.5 s), with AB_BIN too.
 # LATENCY_DOC: also `NOSHAPE_PERF_SCRIPT=ui-latency` on that Part Studio (feature dialogs opened and list rows
 # clicked, the UI thread's part of showing each: `latency.log`), with AB_BIN too.
+# LIMIT: seconds a run may take past DELAY (default 120 on macOS, 600 elsewhere: a software renderer). A launch that hangs
+# ends its document's other runs of the same kind (HUNG): on 12-23 a stuck parts-1000 waited out every timeout, 4 h of
+# two Mac runners. Every launch has a temp folder of its own, or it hands its document to an app still stuck there.
 # AB_BIN / AB_OUT: every run (but the pick bench) also with another build (the previous release, the same-job
 # baseline perf.yml compares with), alternating which goes first.
 set -u
@@ -39,12 +42,19 @@ MODES=("$@")
 FRAMES=${FRAMES:-300}
 DELAY=${DELAY:-90}
 BENCH_ENV=${BENCH_ENV:-}
+LIMIT=${LIMIT:-$([[ "$(uname)" == Darwin ]] && echo 120 || echo 600)}
+HUNG=
 mkdir -p "$OUT"
 shot() {
   if [[ "$(uname)" == Darwin ]]; then screencapture -x "$1"; else import -window root "$1"; fi
 }
 wait_for() { # pattern log seconds
   for _ in $(seq "$3"); do grep -qa "$1" "$2" && return 0; sleep 1; done
+  return 1
+}
+quits() { # pid seconds: whether it ended by itself; stopped if not
+  for _ in $(seq "$2"); do kill -0 "$1" 2>/dev/null || return 0; sleep 1; done
+  kill "$1" 2>/dev/null; sleep 1; kill -9 "$1" 2>/dev/null
   return 1
 }
 RUNS=()
@@ -73,7 +83,7 @@ one() {
     echo "cold start: clearing $(du -sk "$cache" 2>/dev/null | cut -f1) KB cache, Metal: $(find "$cache" -maxdepth 3 -type d -name com.apple.metal | tr '\n' ' ')"
     find "$cache" -maxdepth 3 -type d -name com.apple.metal -prune -exec rm -rf {} +
   fi
-  env NOSHAPE_PERF=1 NOSHAPE_PERF_ORBIT="$FRAMES" NOSHAPE_PERF_ORBIT_DELAY="$DELAY" \
+  env TMPDIR="$work" NOSHAPE_PERF=1 NOSHAPE_PERF_ORBIT="$FRAMES" NOSHAPE_PERF_ORBIT_DELAY="$DELAY" \
     NOSHAPE_PERF_BENCH="$kind" NOSHAPE_PRESENT="$mode" RUST_LOG=info ${BENCH_ENV//,/ } ${extra//,/ } \
     "$bin" "$work/bench.noshape" > "$log" 2>&1 &
   pid=$!
@@ -87,7 +97,7 @@ one() {
       sleep 1.5; shot "$out/$mode-orbit-2.png"
     fi
   fi
-  wait_for 'BENCH SUMMARY' "$log" $((DELAY + 600)) || echo "::warning::no BENCH SUMMARY for $mode $kind"
+  wait_for 'BENCH SUMMARY' "$log" $((DELAY + LIMIT)) || { echo "::warning::no BENCH SUMMARY for $label $kind of $(basename "$DOC")"; HUNG=1; }
   kill "$pid" 2>/dev/null; sleep 2; kill -9 "$pid" 2>/dev/null
   grep -a "viewport frames\|GPU:\|orbit bench\|BENCH FIRST\|BENCH SUMMARY\|regen\[\|panicked\|ERROR" "$log" | cut -c1-400
   # The run's GPU statistics (whole run: the summary line above is cut before them), each pass's with NOSHAPE_PERF_PASSES.
@@ -100,6 +110,7 @@ for run in "${RUNS[@]}"; do
   # ONLY="<label>:<kind> ...": just those runs (perf.yml re-measures the rows a baseline comparison flagged).
   [[ -n ${ONLY:-} && " $ONLY " != *" $label:$kind "* ]] && continue
   mode=${label%%+*}
+  [[ -n $HUNG ]] && { echo "== $label $kind skipped: a run before it hung"; continue; }
   # AB_BIN: the same run of that build too, into AB_OUT, right before or after (alternately, so the runner slowing
   # down through the job weighs on both alike); the pick bench only for the build measured.
   if [[ -n ${AB_BIN:-} && $kind != pick ]]; then
@@ -117,7 +128,7 @@ latency() {
   work=$(mktemp -d)
   cp "$LATENCY_DOC" "$work/latency.noshape"
   echo "== latency $(basename "$LATENCY_DOC") ($bin)"
-  env NOSHAPE_PERF=1 NOSHAPE_PERF_SCRIPT=ui-latency NOSHAPE_PRESENT="${MODES[0]}" RUST_LOG=info ${BENCH_ENV//,/ } \
+  env TMPDIR="$work" NOSHAPE_PERF=1 NOSHAPE_PERF_SCRIPT=ui-latency NOSHAPE_PRESENT="${MODES[0]}" RUST_LOG=info ${BENCH_ENV//,/ } \
     "$bin" "$work/latency.noshape" > "$log" 2>&1 &
   local pid=$!
   # The window focused, as a user's (an unfocused one is frame-capped, perf_script.rs): on macOS the script activates
@@ -127,7 +138,7 @@ latency() {
     for _ in $(seq 1 120); do w=$(xdotool search --pid "$pid" 2>/dev/null | head -1); [[ -n $w ]] && break; sleep 0.25; done
     [[ -n $w ]] && xdotool windowfocus "$w" 2>/dev/null
   fi
-  wait_for 'BENCH SUMMARY row-click' "$log" $((DELAY + 300)) || echo "::warning::no latency BENCH SUMMARY"
+  wait_for 'BENCH SUMMARY row-click' "$log" $((DELAY + LIMIT)) || echo "::warning::no latency BENCH SUMMARY"
   kill "$pid" 2>/dev/null; sleep 2; kill -9 "$pid" 2>/dev/null
   grep -a "BENCH SUMMARY\|panicked\|ERROR" "$log" | cut -c1-400
   rm -rf "$work"
@@ -143,11 +154,10 @@ open_times() {
       work=$(mktemp -d)
       for ext in "" -wal -shm; do [[ -f "$doc$ext" ]] && cp "$doc$ext" "$work/open.noshape$ext"; done
       run_log="$work/run.log"
-      env NOSHAPE_PERF=1 NOSHAPE_PERF_SCRIPT=open NOSHAPE_PRESENT="${MODES[0]}" RUST_LOG=info ${BENCH_ENV//,/ } \
+      env TMPDIR="$work" NOSHAPE_PERF=1 NOSHAPE_PERF_SCRIPT=open NOSHAPE_PRESENT="${MODES[0]}" RUST_LOG=info ${BENCH_ENV//,/ } \
         "$bin" "$work/open.noshape" > "$run_log" 2>&1 &
-      local pid=$!
-      for _ in $(seq 180); do kill -0 "$pid" 2>/dev/null || break; sleep 1; done
-      kill "$pid" 2>/dev/null; sleep 1; kill -9 "$pid" 2>/dev/null
+      local hung=
+      quits $! 60 || hung=1
       awk -v doc="$(basename "$doc" .noshape)" '
         /opening document: / { for (i = 1; i <= NF; i++) if ($i == "document:") o = $(i + 1) }
         /open: preview model frame presented: / { for (i = 1; i <= NF; i++) if ($i == "presented:") p = $(i + 1) }
@@ -155,6 +165,7 @@ open_times() {
         END { if (p == "") p = f; printf "BENCH OPEN %s model=%s full=%s\n", doc, (p == "" ? "-" : p - o), (f == "" ? "-" : f - o) }
       ' "$run_log" | tee -a "$log"
       rm -rf "$work"
+      [[ -n $hung ]] && { echo "::warning::$(basename "$doc") did not finish opening"; break; }
     done
   done
 }
@@ -187,12 +198,11 @@ startup() { # name config-dir cache-dir clear-shader-caches
   if [[ $4 == 1 && "$(uname)" == Darwin ]]; then
     find "$(getconf DARWIN_USER_CACHE_DIR)" -maxdepth 3 -type d -name com.apple.metal -prune -exec rm -rf {} +
   fi
+  [[ -n $HUNG ]] && { echo "== startup $name skipped: a run before it hung"; rm -rf "$work"; return; }
   echo "== startup $name ($BIN)"
-  env NOSHAPE_PERF=1 NOSHAPE_PERF_SCRIPT=open NOSHAPE_PRESENT="${MODES[0]}" NOSHAPE_CONFIG_DIR="$cfg" NOSHAPE_CACHE_DIR="$cache" \
+  env TMPDIR="$work" NOSHAPE_PERF=1 NOSHAPE_PERF_SCRIPT=open NOSHAPE_PRESENT="${MODES[0]}" NOSHAPE_CONFIG_DIR="$cfg" NOSHAPE_CACHE_DIR="$cache" \
     RUST_LOG=info ${BENCH_ENV//,/ } "$BIN" "$work/start.noshape" > "$log" 2>&1 &
-  local pid=$!
-  for _ in $(seq 120); do kill -0 "$pid" 2>/dev/null || break; sleep 1; done
-  kill "$pid" 2>/dev/null; sleep 1; kill -9 "$pid" 2>/dev/null
+  quits $! "$LIMIT" || { echo "::warning::startup $name did not finish"; HUNG=1; }
   grep -a "first viewport frame presented\|window: created\|panicked" "$log" | cut -c1-200
   rm -rf "$work"
 }

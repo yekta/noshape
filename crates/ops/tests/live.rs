@@ -171,3 +171,19 @@ fn a_second_start_hands_its_document_to_the_running_app() {
     assert!(!noshape_ops::live::open_in_app(&info, &doc), "the app quit");
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// An app that hangs takes the connection and never answers: the second start opens the document itself.
+#[test]
+fn a_second_start_does_not_wait_for_an_app_that_hangs() {
+    let dir = std::env::temp_dir().join(format!("noshape-app-hangs-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let info = dir.join("app.json");
+    let hung = std::net::TcpListener::bind(("127.0.0.1", 0)).unwrap();
+    let port = hung.local_addr().unwrap().port();
+    std::fs::write(&info, serde_json::json!({ "port": port, "token": "t", "pid": std::process::id(), "path": "" }).to_string()).unwrap();
+    let (tx, rx) = std::sync::mpsc::channel();
+    let doc = dir.join("a.noshape");
+    std::thread::spawn(move || tx.send(noshape_ops::live::open_in_app(&info, &doc)));
+    assert_eq!(rx.recv_timeout(std::time::Duration::from_secs(30)), Ok(false));
+    std::fs::remove_dir_all(&dir).unwrap();
+}
