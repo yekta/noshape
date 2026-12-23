@@ -280,6 +280,8 @@ pub struct UiState {
     pub pointer_last: Option<(DVec2, DVec2)>,
     /// The pointer when each point's glyph row (Show constraints off) appeared, kept while the row shows.
     pub point_row_pointers: std::collections::HashMap<noshape_sketch::EntityId, Option<DVec2>>,
+    /// The most glyphs each circle's row has had while it shows: where the row starts.
+    pub circle_row_slots: std::collections::HashMap<noshape_sketch::EntityId, f32>,
     /// The entity a Select click landed on (Show constraints off) and whether Shift was held: a line's tile row then
     /// stays at rest (Shift) or hides while the pointer stays on it.
     pub tile_row_click: Option<(noshape_sketch::EntityId, bool)>,
@@ -1041,6 +1043,7 @@ impl UiState {
             hover_began: None,
             pointer_last: None,
             point_row_pointers: std::collections::HashMap::new(),
+            circle_row_slots: std::collections::HashMap::new(),
             tile_row_click: None,
             glyph_boxes: Vec::new(),
             glyph_yielded: None,

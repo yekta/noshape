@@ -1192,6 +1192,29 @@ fn a_circles_concentric_glyph_sits_in_its_row_left_of_it(cx: &mut TestAppContext
     assert!(boxes(cx).is_empty(), "none over the centre");
 }
 
+/// Show constraints on, a circle's only glyph is centred 18 to 20 px out from its rim (live sk546-drag-equal-circles-rim:
+/// the Equal tile stays off the other circle's rim, which a press there drags; cg573-place-curves).
+#[gpui::test]
+fn a_circles_only_glyph_sits_by_its_rim(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view, Concentric { circle, concentric, equal, .. }) = concentric_circle(cx, "glyph-circle-lone");
+    cx.update(|cx| view.update(cx, |v, cx| {
+        v.with_sketch(cx, |_, d| d.sketch.remove_constraint(concentric));
+        v.sketch.as_mut().unwrap().set_show_constraints(true);
+        cx.notify();
+    }));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let (rim, tile) = cx.update(|cx| {
+        let v = view.read(cx);
+        let ed = v.sketch.as_ref().unwrap();
+        let Some(noshape_sketch::Curve2::Circle { center, radius }) = v.sketch_data(cx).unwrap().sketch.curve(circle) else { panic!("the circle") };
+        let b = v.ui.glyph_boxes.iter().find(|b| b.0 == equal && b.1 == circle).expect("Equal shown");
+        (v.viewport.read(cx).project(ed.frame.to_world(center - DVec2::X * radius)).unwrap(), DVec2::new(f64::from(b.2) + 10.0, f64::from(b.3) + 10.0))
+    });
+    assert!((tile - rim - DVec2::new(-19.0, 0.0)).abs().max_element() <= 1.5, "centred {tile:?}, the rim {rim:?}");
+}
+
 /// Live2 hm1216-gsel, Show constraints on: a click selects a glyph without touching the selection; Shift+click on the
 /// other replaces it; Delete removes the selected one's constraint, and Equal moves into the
 /// Concentric slot; a right-click, unselected or selected, opens the same menu ending in Delete sketch entity.
