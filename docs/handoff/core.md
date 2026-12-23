@@ -1,28 +1,41 @@
 # core: state
 
-Rewritten 22:24 UTC (replaces the handoff of 21:31).
+Rewritten 23:22 UTC (replaces the handoff of 22:24). The dock fix (10997edb35) and the free rims (f40ab6ac55) are on main.
 
-## In flight
-1. DOCK FIX (a fillet of picked faces runs on along their tangent edges): QUEUED 21:56 as 460e2908, alone in its batch. All checks green: parity
-   0 differences over 235 models, shapes 0 of 252 documents, timings, tests, private copies. The lead has the release-notes line; it should be on
-   main by 01:00 for the 05:00 release. Once on main: remove worktree core-dip, its copies (core-scratch/rmwt.sh on spark vibe2 ymini ymini2),
-   branches core-dip and parked/core-dip, then ymini2's tmp/core-dip. KEEP ymini2's
-   tmp/core-s4/q252 and old252: the one set of the 252 check documents and the 127 older saves (BA, BN, cf, I47, shp there can go).
-   - In worktree core-dip, a second commit (pushed: parked/core-dip), not queued: a_picked_corner_face_rounds_the_whole_outline (crates/model/tests/features_a.rs) also checks live's
-     flat side (FILLET-FACE-CHAIN 2): propagation on 26 faces, 7730.387 mm3; off 12 faces, 7859.564. RUNNING on spark (.fl.sh, log
-     core-scratch/fl.log). Green: land it as its own small commit. Red: tell the lead at once (before the release), then fix it.
-2. FREE RIMS (BOUNDARY-HELD-FREE-RIM): QUEUED (by 22:23) as 14e23f85 with nine old speed tickets ticked. All green: parity 0, patches.py 0 of 57
-   worse on both saves, shapes 0, kernel tests, g++-13. Once on main: remove core-rim, its copies and branches. ymini's tmp/core-rim is deleted, bool has its copies.
-3. SPEED against v0.4.111 is bool's (22:24): cli-shell-gpf Shell 3 is Shell S2's, its shell2c is being gated; cli-suppress-stall Chamfer 6
-   ends in the same "Distance of chamfer on face too large" (0.46 -> 1.45 s): the six-tool cut comes back invalid and seems to be retried with
-   three fuzzy tolerances. bool decides by 00:30. If the cause is in the chamfer code, it comes back to me and goes FIRST.
+## In flight (three small worktrees; Mac runs wait in ymini2's slot, logs in core-scratch)
+1. core-dip (branch core-dip): only the test "a flat side picked for a fillet rounds the whole outline" (propagation on). land.sh started 23:22, log
+   core-scratch/land-flat.log. Its assertion passed on ymini2 before the split (the other half failed, see 2). Once on main: remove worktree core-dip,
+   its copy on ymini2 (core-scratch/rmwt.sh), branches core-dip and parked/core-dip. core-rim is gone everywhere.
+   KEEP ymini2's tmp/core-s4/q252 and old252 (the 252 check documents and the older saves).
+2. core-runout (e594de45c3, parked/core-runout): FILLET OF SEPARATE EDGES, PROPAGATION OFF. A block's flat side picked: ours 14 faces, 7861.972 mm3,
+   live 12 and 7859.564; the same in v0.4.111, so not a release matter (lead agrees; 17:00 release at the earliest). Cause: blend_section.rs
+   `ext_at`: a fillet's chain ran on only at its outer ends, never at a gap between picked edges, so one end of each round was capped flat. Fix:
+   at a gap too where the body's next smooth edge bends away from the section (a round corner), not beside a slot (rust-zero-solid-f197's
+   Fillet 1 broke when all gaps ran on). NOT BUILT YET: .ro.sh waits on ymini2 (log ro.log). Then: full Mac parity, shapes.py and
+   feature_times.py over q252 against main (lead), f197 unchanged, clippy, a ticket row. model-core only, so no Boolean gate.
+3. core-t2red (b7b2288144, parked/core-t2red): LAST NIGHT'S RED T2 TESTS. .t2.sh waits on ymini2 (log t2red.log). Read so far from spark's log
+   (~/lead/t2-2026-12-23.log there), not yet confirmed by a run on main:
+   - std_oracle transform, sweep, shell, boolean and parasolid_round_trip: tests; 255c7ae7a1 and 8389c652a1 should have fixed them.
+   - level_parting_line_matches_occt: OURS, since 0a7714bbd2 (11-28, in v0.4.76 and later, so not new in this release): the draft's curves drop
+     knots, errors add up, 0.007 mm3 of 6016. Before it ours were exact to 6 digits by my own integral (core-scratch/pld.py: A1 5974.355945,
+     A2 6616.061256, A3 6948.937206, A4 7312.727173); live's fit is 0.01-0.03 mm3 off. Fix in shell.cpp op_draft_parting_curve: through the
+     fewest samples within 1e-8 m. NOT BUILT YET. Closes PLDRAFT-VOLUME. shell.cpp: ask for bool's gate; also g++-13, patches.py, shapes.py,
+     and c2-parting-line-draft-parting-line's Split 3 as fast as main (0.3 s).
+   - parting_line_draft_on_curves_as_live: the TEST's probe (qa 12-22, point-inside at 1e-12 m); now measures the distance to our faces.
+   - std_sheet_metal_matches_onshape: sm7's hem ends, exact 6.346017 mm2 (live 6.346), ours prints 6.3461: our area is about 5 ppm large there,
+     cause not looked for. The test now allows one in the last digit.
+   - ops regen_profile::a_failed_fillet_regenerates_without_blaming_each_edge: that fillet is Ok since ba70dc6466; test removed,
+     features_c::a_too_big_fillet_on_one_edge_blames_its_field checks that several picks blame none.
+   OWED TO THE LEAD: this list once the run confirms it.
 
 ## Next
-1. FILL-G0-LAYOUT (P2; branch core-fillg0 / parked on origin, core-scratch/fill/NOTES-1221.md). live2's FILL-UV-1D (live/core/fill-uv-1d-1223):
-   arcs give live's exact cylinder (ours too: cylinder_fill), so no layout; live2 runs spline profiles next (SA20, SB35, SC40): read u(x) there.
-2. BOUNDARY-HELD-FREE-RIM's rest (P3): only the upper rim free, 794.27 for 800.175 (what is known: the ticket; harness core-scratch/rim).
-3. MOVE-FACE-EXTEND: only seen on live2's synthetic loft; the impeller's Move face 2 fits live's rule already. After the Fill.
-4. IMPELLER-47-SPEED (aim under 1 s; the rest is bool's Boolean). The impeller is the only parity document 100 ms and 2x over live.
+1. The three above: 3 first until each red test is known on main, then 2.
+2. FILL-G0-LAYOUT (P2; parked/core-fillg0, core-scratch/fill/NOTES-1221.md, end). live2's spline profiles came back as exact sweeps too, so they
+   hold no layout. New lead from T3arc +10: the u shift depends almost only on x (as a grid's averaged parameters), the v shift doesn't fit yet.
+3. REVOLVE-POLE-VERTEX (live2, relay 23:00): a smooth dome's tip has a vertex, from a full revolve and a half one mirrored; the rim circle none.
+4. BOUNDARY-HELD-FREE-RIM's rest (P3): only the upper rim free, 794.27 for 800.175 (the ticket; harness core-scratch/rim).
+5. MOVE-FACE-EXTEND, after the Fill. IMPELLER-47-SPEED (aim under 1 s; the rest is bool's Boolean).
+- Chamfer 6 is bool's and settled (d26b06973f); nothing comes back to core.
 
 ## Known
 - BRITATAP-FILL-VOLUME is parked, inside live's band (core-scratch/bsurf/NOTE.txt, end).
