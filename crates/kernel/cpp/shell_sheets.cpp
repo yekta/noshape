@@ -29,6 +29,7 @@
 #include <BRepBuilderAPI_MakeWire.hxx>
 #include <Bnd_Box.hxx>
 #include <GCPnts_AbscissaPoint.hxx>
+#include <math.hxx>
 #include <math_Gauss.hxx>
 #include <math_Matrix.hxx>
 #include <gp_Lin.hxx>
@@ -62,9 +63,11 @@
 #include <BRep_Tool.hxx>
 #include <ElSLib.hxx>
 #include <GProp_GProps.hxx>
+#include <Geom2dAdaptor_Curve.hxx>
 #include <BSplCLib.hxx>
 #include <Geom2dAPI_Interpolate.hxx>
 #include <NCollection_Array1.hxx>
+#include <OSD_Parallel.hxx>
 #include <NCollection_Array2.hxx>
 #include <Geom2d_Line.hxx>
 #include <GeomAPI.hxx>
@@ -4068,15 +4071,61 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
     args.Append(s.face);
   // The sheets cut by one another: each one's pieces make up all of it, or a cavity's side would be open (the fuse drops
   // a piece it can't close, by a mitre a hair off a corner): again a little looser.
-  auto area = [](const TopoDS_Shape& f) {
-    GProp_GProps g;
-    // (To a tolerance: over a run-on's many spans the plain integral is off by 5 %.)
-    BRepGProp::SurfaceProperties(f, g, 1e-4);
-    return g.Mass();
+  // First in the surface's own parameters, by its edges alone: where a sheet's pieces make up all of it there, they do in
+  // space (whose area takes a second over a run-on's many spans).
+  auto flat_area = [](const TopoDS_Shape& f) {
+    const TopoDS_Face face = TopoDS::Face(f.Oriented(TopAbs_FORWARD));
+    double            sum  = 0;
+    for (TopExp_Explorer x(face, TopAbs_EDGE); x.More(); x.Next())
+    {
+      const TopoDS_Edge& e = TopoDS::Edge(x.Current());
+      if (e.Orientation() != TopAbs_FORWARD && e.Orientation() != TopAbs_REVERSED)
+        continue;
+      double                          a, b;
+      const occ::handle<Geom2d_Curve> c = BRep_Tool::CurveOnSurface(e, face, a, b);
+      if (c.IsNull())
+        continue;
+      const Geom2dAdaptor_Curve  on(c, a, b);
+      const int                  spans = on.NbIntervals(GeomAbs_CN);
+      NCollection_Array1<double> at(1, spans + 1);
+      on.Intervals(at, GeomAbs_CN);
+      const int split = on.GetType() == GeomAbs_Line ? 1 : 4, points = 8;
+      math_Vector where(1, points), weight(1, points);
+      math::GaussPoints(points, where), math::GaussWeights(points, weight);
+      double way = 0;
+      for (int k = 0; k < spans * split; ++k)
+      {
+        const double s0 = at(k / split + 1), h = (at(k / split + 2) - s0) / split;
+        for (int i = 1; i <= points; ++i)
+        {
+          gp_Pnt2d p;
+          gp_Vec2d d;
+          on.D1(s0 + h * (k % split + 0.5 + where(i) / 2), p, d);
+          way += weight(i) * h / 2 * (p.X() * d.Y() - p.Y() * d.X()) / 2;
+        }
+      }
+      sum += e.Orientation() == TopAbs_REVERSED ? -way : way;
+    }
+    return sum;
   };
-  std::vector<double> whole;
+  std::vector<double> flat;
   for (const Sheet& s : sheets)
-    whole.push_back(area(s.face));
+    flat.push_back(flat_area(s.face));
+  // (In space to a tolerance: over a run-on's many spans the plain integral is off by 5 %.)
+  ShapeIMap           measured;
+  std::vector<double> areas;
+  auto                measure = [&](const NCollection_List<TopoDS_Shape>& fs) {
+    for (const TopoDS_Shape& f : fs)
+      measured.Add(f);
+    const int had = (int)areas.size();
+    areas.resize((size_t)measured.Extent());
+    OSD_Parallel::For(had, measured.Extent(), [&](const int i) {
+      GProp_GProps g;
+      BRepGProp::SurfaceProperties(measured(i + 1), g, 1e-4);
+      areas[(size_t)i] = g.Mass();
+    });
+  };
+  auto area = [&](const TopoDS_Shape& f) { return areas[(size_t)measured.FindIndex(f) - 1]; };
   // (Of what the fuse loses of a sheet, what matters is what would be a cavity's side: inside the part, no nearer than the
   // wall to any kept face.)
   // (`part`: of its area, what is lost; pieces that don't account for that are none: false.)
@@ -4147,19 +4196,33 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
   std::unique_ptr<BOPAlgo_Builder>            gf;
   int                                         lost = -1;
   std::vector<NCollection_List<TopoDS_Shape>> parts(sheets.size()); // (each sheet's)
+  std::vector<double>                         whole(sheets.size(), 0);  // (its area, where its pieces' tells)
+  std::vector<bool>                           all_there(sheets.size());
   auto parts_of = [&](size_t k) {
     const NCollection_List<TopoDS_Shape>& m    = gf->Modified(sheets[k].face);
     double                                sum  = 0, off = 0;
     bool                                  back = false;
     for (const TopoDS_Shape& x : m)
     {
-      const double a = area(x);
+      const double a = flat_area(x);
       sum += a, back = back || a < 0;
     }
-    if (m.IsEmpty() || (!back && std::abs(sum - whole[k]) < 1e-4 * whole[k]))
+    all_there[k] = m.IsEmpty() || (!back && std::abs(sum - flat[k]) < 1e-4 * flat[k]);
+    if (all_there[k])
+      return m;
+    NCollection_List<TopoDS_Shape> fs;
+    fs.Append(sheets[k].face);
+    for (const TopoDS_Shape& x : m)
+      fs.Append(x);
+    measure(fs);
+    whole[k] = area(sheets[k].face), sum = 0, back = false;
+    for (const TopoDS_Shape& x : m)
+      sum += area(x), back = back || area(x) < 0;
+    if (!back && std::abs(sum - whole[k]) < 1e-4 * whole[k])
       return m;
     NCollection_List<TopoDS_Shape> out;
     const bool                     ok = traced(sheets[k].face, *gf, out);
+    measure(out);
     for (const TopoDS_Shape& x : out)
       off += area(x);
     if (dbg)
@@ -4184,7 +4247,9 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
     for (size_t k = 0; k < sheets.size() && lost < 0; ++k)
     {
       const NCollection_List<TopoDS_Shape>& m   = parts[k] = parts_of(k);
-      double                                sum = m.IsEmpty() ? whole[k] : 0;
+      double                                sum = 0;
+      if (all_there[k])
+        continue;
       for (const TopoDS_Shape& x : m)
         sum += area(x);
       if (dbg && std::abs(sum - whole[k]) > 1e-3 * whole[k])
