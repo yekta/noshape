@@ -86,11 +86,8 @@ fn parasolid_round_trip() {
             let back = read_parasolid(&path, LengthUnit::Meter).unwrap_or_else(|e| panic!("{name} binary={binary}: {e}"));
             assert!(back.is_valid(), "{name} binary={binary}: invalid");
             assert_eq!(back.count(ShapeType::Solid), s.count(ShapeType::Solid), "{name}");
-            // Parasolid's faces: periodic ones (a revolved spline's spun face too)
-            // whole; a face closed on a B-surface with a seam that isn't tangent
-            // (the loft's side face, through the square's corner) in two.
-            let split = usize::from(name == "loft");
-            assert_eq!(back.count(ShapeType::Face), s.count(ShapeType::Face) + split, "{name} binary={binary}: faces");
+            // (Periodic faces whole, a revolved spline's spun face too; the loft's four sides meet at the square's corners.)
+            assert_eq!(back.count(ShapeType::Face), s.count(ShapeType::Face), "{name} binary={binary}: faces");
             let v = volume_properties(&back).unwrap().mass;
             // Exact but for tolerant edges rebuilt from their fins' curves.
             assert!((v - want).abs() < 5e-6 * want, "{name} binary={binary}: {v} vs {want}");

@@ -1230,8 +1230,15 @@ fn q(r: Reference) -> ParamValue {
     ParamValue::Query(vec![r])
 }
 
+/// Failures where live's dialog marks fields that std's error doesn't name: ours marks live's, so the fields aren't
+/// compared. Sweep: Profiles and Path (live2 sw1212-sweep-open). Boolean: Tools (ui-parity boolean-new-edit-reedit),
+/// Targets (live/errors-1123/boolean.md). Shell: Faces to remove (live/errors-1123/shell.md).
+const LIVE_MARKS_MORE: &[(&str, &str)] =
+    &[("sweep", "nothing selected"), ("booleanBodies", "nothing selected"), ("booleanBodies", "subtract, no targets"), ("shell", "too thick")];
+
 fn oracle(ty: &str, cases: Vec<(&'static str, Studio)>) {
-    let report: String = cases.iter().filter(|(name, _)| only(name)).filter_map(|(name, s)| same_as_std(name, ty, s)).collect();
+    let compare = |(name, s): &(&'static str, Studio)| same_as_std_but(name, ty, s, !LIVE_MARKS_MORE.contains(&(ty, name)));
+    let report: String = cases.iter().filter(|(name, _)| only(name)).filter_map(compare).collect();
     assert!(report.is_empty(), "native {ty} differs from std:\n{report}");
 }
 
@@ -1474,9 +1481,7 @@ fn boolean_regenerates_as_std() {
         s.add("booleanBodies", |p| set(p, &r));
         (name, s)
     };
-    // Nothing selected: live marks Tools at fault (ui-parity boolean-new-edit-reedit), std's opBoolean names no field.
-    let (name, s) = two("nothing selected", |_, _| {});
-    assert_eq!(same_as_std_but(name, "booleanBodies", &s, false), None);
+    cases.push(two("nothing selected", |_, _| {}));
     cases.push(two("union", |p, r| p.set("tools", ParamValue::Query(vec![body_ref(r, 0), body_ref(r, 1)]))));
     cases.push(two("union of one part", |p, r| p.set("tools", q(body_ref(r, 0)))));
     cases.push(two("subtract", |p, r| {
