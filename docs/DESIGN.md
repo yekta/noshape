@@ -77,6 +77,8 @@ A click target never gets smaller than it is today. Text fits in all of the app'
 - Its tones are fills, never shading. The secondary tone has 3:1 on its surface too; as a one-colour mask it is 45 % strong.
 - New art goes to `icons/flat/<name>.svg` (`fill="var(--primary)"`) and shows only in the new look; what isn't drawn yet shows
   Classic's. Check it with `tools/icongen/sheet.py out.png [name …]`, at 1x too, beside its toolbar neighbours.
+- Kept as they are: colour legends (`connectivity-analysis-*`, `dihedral-*`: they show the analysis' own colours), the logo and
+  `tab-card-notch` (a cut in the page). Hatches and weld signs keep their geometry; only their colours are roles.
 - File names stay as they are, so call sites don't change. Plain glyphs (chevron, search, close) may start from an MIT / ISC
   set, with its licence kept.
 - Drawing symbols (hatches, welds, GD&T) follow their standards: their geometry stays, only their colours become roles.
