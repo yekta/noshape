@@ -3365,7 +3365,7 @@ impl Renderer {
 
     /// The ground shadow behind a frame's parts, its map drawn again first when they changed.
     fn ground_shadow(&mut self, scene: &Arc<Scene>, globals: &Globals, style: &Style, msaa: u32) -> Option<crate::ground_shadow::GroundQuad> {
-        if style.look.ground_shadow <= 0.0 || style.software || scene.compare.is_some() || scene.no_occlusion {
+        if style.look.ground_shadow <= 0.0 || style.software || scene.compare.is_some() || scene.no_occlusion || scene.no_ground_shadow {
             return None;
         }
         if self.ground_shadow.is_none() {

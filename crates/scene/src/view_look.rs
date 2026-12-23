@@ -97,7 +97,8 @@ pub fn look(dark: bool) -> Look {
         false => Light { sky: 0.6, ground: 0.36, key: 0.42, wrap: 0.25, fill: 0.06, rim: 0.1 },
         true => Light { sky: 0.52, ground: 0.3, key: 0.42, wrap: 0.25, fill: 0.06, rim: 0.2 },
     };
-    Look { edge_ink: 0.72, light, soft_light: 1.0, ground_shadow: if dark { 0.45 } else { 0.26 }, ..Look::default() }
+    let [r, g, b, _] = lin(0xffcb5c);
+    Look { edge_ink: 0.72, both: [r, g, b], both_share: [1.0, 0.3], light, soft_light: 1.0, ground_shadow: if dark { 0.45 } else { 0.26 }, ..Look::default() }
 }
 
 #[cfg(test)]

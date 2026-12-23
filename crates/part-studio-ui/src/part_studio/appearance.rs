@@ -5,6 +5,7 @@
 
 use super::PartStudioView;
 use crate::theme::{p, with_alpha};
+use noshape_scene::view_look::part_color;
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -270,7 +271,7 @@ impl PartStudioView {
             (EditTarget::Parts(b), Some(s)) => {
                 let first = b.first();
                 let props = first.and_then(|b| s.part_properties.get(b));
-                let c = props.and_then(|p| p.appearance).map(|a| a.color).or_else(|| first.and_then(|b| self.display.body(b)).map(|b| b.color)).unwrap_or([0.7, 0.7, 0.7, 1.0]);
+                let c = props.and_then(|p| p.appearance).map(|a| a.color).or_else(|| first.and_then(|b| self.display.body(b)).map(|b| part_color(b.color))).unwrap_or([0.7, 0.7, 0.7, 1.0]);
                 (c, props.and_then(|p| p.tessellation).unwrap_or(TessQuality::Auto))
             }
             (EditTarget::Faces(_, Some(i)) | EditTarget::Feature(_, Some(i)), Some(s)) => (s.appearances.get(*i).map(|a| a.color).unwrap_or([0.8, 0.3, 0.2, 1.0]), TessQuality::Auto),
@@ -294,7 +295,7 @@ impl PartStudioView {
             // face, black (live appearance-1123 q1-panel-add-face-appearance-click: 000000).
             (EditTarget::Faces(faces, None), _) => {
                 let body = faces.iter().find_map(|r| self.display.bodies.iter().find(|b| b.face_refs.contains(r)));
-                (body.map(|b| b.color).unwrap_or([0.0, 0.0, 0.0, 1.0]), TessQuality::Auto)
+                (body.map(|b| part_color(b.color)).unwrap_or([0.0, 0.0, 0.0, 1.0]), TessQuality::Auto)
             }
             _ => ([0.831, 0.44, 0.007, 1.0], TessQuality::Auto),
         };
@@ -1307,7 +1308,7 @@ impl PartStudioView {
         if !sketches_tab {
             for body in self.display.bodies.iter().filter(|b| b.kind != noshape_model::display::BodyKind::Wire) {
                 let props = studio.part_properties.get(&body.id);
-                let color = props.and_then(|p| p.appearance).map(|a| a.color).unwrap_or(body.color);
+                let color = props.and_then(|p| p.appearance).map(|a| a.color).unwrap_or_else(|| part_color(body.color));
                 let (b1, b2) = (body.id.clone(), body.id.clone());
                 let view = cx.entity();
                 let rename_popup = if rename_part.as_ref() == Some(&body.id) { rename_popup.take() } else { None };

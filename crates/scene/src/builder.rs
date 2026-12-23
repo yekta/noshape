@@ -772,7 +772,7 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
     let _t = noshape_render::perf::scope("s.build");
     // Live (behaviours "psui (2026-10-27, P2) PS-SECTION overlap"): a Part Studio's section caps are flat
     // interference red where two parts overlap, as an assembly's (the earlier capture saw no overlap).
-    let mut scene = Scene { section_interference: true, no_occlusion: matches!(opts.display_mode, DisplayMode::HiddenLine | DisplayMode::Translucent), ..Default::default() };
+    let mut scene = Scene { section_interference: true, no_occlusion: matches!(opts.display_mode, DisplayMode::HiddenLine | DisplayMode::Translucent), no_ground_shadow: opts.editing_sketch.is_some(), ..Default::default() };
     let mut picks = PickMap::default();
 
     // ---------------------------------------------------------------- bodies
@@ -1720,7 +1720,7 @@ pub struct Highlighting<'a> {
 pub fn with_highlights(built: &BuiltScene, display: &StudioDisplay, selection: &[Reference], hover: Option<&Reference>, accent: &[Reference], extra: Vec<Instance>, mode: Highlighting, up: &Uploader) -> Scene {
     let Highlighting { errors, dialog, untinted_parts, untinted_faces, regions_outlined, curves_hovered, faces_hovered, hovered_too, editing_sketch, vertex_marked } = mode;
     let _t = noshape_render::perf::scope("s.with_highlights");
-    let mut scene = Scene { instances: built.scene.instances[..built.static_instances].to_vec(), states: vec![0; built.picks.len() + 1], clip: built.scene.clip, clip_extra: built.scene.clip_extra.clone(), clip_selected: built.scene.clip_selected, clip_hovered: [false; 3], compare: built.scene.compare, preview_mix: built.scene.preview_mix, section_interference: built.scene.section_interference, hover_outline: false, hover_outline_rgb: None, body_outline: false, body_outline_rgb: None, no_occlusion: built.scene.no_occlusion };
+    let mut scene = Scene { instances: built.scene.instances[..built.static_instances].to_vec(), states: vec![0; built.picks.len() + 1], clip: built.scene.clip, clip_extra: built.scene.clip_extra.clone(), clip_selected: built.scene.clip_selected, clip_hovered: [false; 3], compare: built.scene.compare, preview_mix: built.scene.preview_mix, section_interference: built.scene.section_interference, hover_outline: false, hover_outline_rgb: None, body_outline: false, body_outline_rgb: None, no_occlusion: built.scene.no_occlusion, no_ground_shadow: built.scene.no_ground_shadow };
     let mut overlay_pts = PointData::default();
     // (mesh, colour, flat after the see-through meshes, a picked region's tint)
     // (mesh, colour, picked, tint, pick through)

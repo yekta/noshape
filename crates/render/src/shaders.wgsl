@@ -23,6 +23,9 @@ struct Look {
     fill: f32,
     ground_z: f32,           // the ground shadow's map
     ground_reach: f32,
+    both_face: f32,          // how much of `both` a selected face or edge under the pointer shows
+    both: vec3<f32>,
+    both_edge: f32,
 };
 
 struct Globals {
@@ -443,6 +446,7 @@ fn mesh_shade(i: MeshOut, front: bool, st: u32) -> vec4<f32> {
             let body = (st & BODY) != 0u;
             c = mix(sel * select(0.97, 1.0, body), shade(i.world, i.normal, front, sel), select(0.45, 0.6, body));
             if ((st & (BODY | PICKED)) == 0u) { c = srgb_to_linear(linear_to_srgb(c) * face_selected_dim(i.normal, front)); }
+            if ((st & HOVER) != 0u) { c = mix(c, g.look.both, g.look.both_face); }
         } else if ((inst.params.y & 16u) != 0u) {
             c = shade_preview(i.normal, front, c);
         } else {
@@ -1223,7 +1227,8 @@ fn line_vertex(index: u32, l: LineIn, state_mask: u32, state_add: u32) -> LineOu
     // Hovering a selected part edge or face keeps the selection's look (live); a mate dialog's pick has its own
     // (highlight_stroke).
     let keep_selected = (own_edge || face_band) && (st & (SELECTED | PICKED)) == SELECTED;
-    o.color = vec4(select(highlight_stroke(base, st), g.select.rgb, keep_selected), alpha);
+    let selected = mix(g.select.rgb, g.look.both, select(0.0, g.look.both_edge, (st & HOVER) != 0u));
+    o.color = vec4(select(highlight_stroke(base, st), selected, keep_selected), alpha);
     if ((st & (BODY | HOVER | OUTLINE | SELECTED)) == (BODY | HOVER | OUTLINE)) { o.color = vec4(g.look.body_hover_edge, alpha); }
     o.pick = pick;
     // Patterns run on from the polyline's earlier segments (`dash_from`, at this segment's scale on screen).
