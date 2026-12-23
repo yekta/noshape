@@ -17,12 +17,12 @@ One look at everything: `bash bin/st.sh [alert lines] [log lines]`. Results and 
 - **The verdict's numbers**: scores-1212.txt 04:23 to 05:47 and compat/a0e5be88*. All clean; the script's own NO-GO (05:38) was only the hats' more exact volumes against v0.4.89 (08640d929b). User flow 3's Shell 1 at 1.5 mm builds now (453 of 481 states; was 474); bool: walls right. bin/uf3shell.py builds that part from the CLI.
 
 **After the release**
-- **cut-verdict.sh (lead)**: compare the private documents with the last release (v0.4.110's own statuses), not with v0.4.89, and an explained volume difference is no NO-GO: the next line in qa-alerts must be right.
+- **Baseline (lead, done 12-23 05:5x)**: cut-check, cut-auto, cut-verdict, compat-loop3 and cand1223 take it from bin/lastrel.sh: gh's latest release, with its CLI on vibe2 (~/qa-rel); none = NO VERDICT. A check made against an older release is run again. Explained volume changes (same topology) are listed with their reason in compat/accepted-volumes.txt (bin/volfilter.py); an unlisted one is still a NO-GO. Tested on copies of a0e5be88's result; not yet in a real cut.
 - Import c2-impeller-loft again with vibe2's refs.jsonl of 12-22 19:12: #43 119,958.180 -> 119,991.945 mm3, #47 119,542.004 -> 119,672.931 (core).
-- Delete tmp-eye, tmp-ll, rel0109, /root/tmp/qa/five-0.4.109, /root/tmp/qa/app-cand, ymini2's qa-cut/ll and qa-cut/vol, spark's ~/agents/qa-cand. genesis and the ~70 other missing models into the Ok -> Error and shapes sets; featspeed into cand1223.sh / cut-verdict.sh. Compat loop is stopped: `rm compat/stop-loop` and start it with the new release.
+- Delete tmp-eye, tmp-ll, rel0109, /root/tmp/qa/five-0.4.109, /root/tmp/qa/app-cand, ymini2's qa-cut/ll and qa-cut/vol, spark's ~/agents/qa-cand. genesis and the ~70 other missing models into the Ok -> Error and shapes sets; featspeed into cand1223.sh / cut-verdict.sh. Compat loop is stopped: `rm compat/stop-loop` and start it (bin/resume-cloop.sh; it finds the release itself).
 - The impeller's P2s stay open: volume check 48 1621 -> 2079 ms on the import (DECISIONS 08003bb2be), a knurl's volume 4.62 -> 5.41 s, knife Fillet 8 82 -> 166 ms.
 
-**For the next release** (vibe2, all on main's green 84a6bc9672, queued 05:40): **qa-calmq-land0309** (12 takes: hooksnap t1 / t2, sk547 and nine others) and **qa-calmq-restmiss** (tag restmiss34: the 29 misses of the sample's parts 3 and 4; what still differs gets a ticket with its side. Known: rv565-more-set-boolean = the test, cs105-tol-small and if358-asm-box-lr-all have lines in TICKETS). **qa-uflow-watch** runs again. frame-feature-menu-update-linked: ours is live's but for "V1 -> V1" (FRAME-LIBRARY-DOC-VERSION, psui told 05:43); live's retake keeps the panel under `panels`, ours in `dialog`. Nine UI changes have no recording, asked of live2 in REQUESTS 03:16; replay its 13 takes when they land. Look again: qa-1026-main 0.21 -> 0.25 s.
+**For the next release** (vibe2, all on main's green 84a6bc9672, queued 05:40, again 05:52): **qa-calmq-land0309** (12 takes: hooksnap t1 / t2, sk547 and nine others) and **qa-calmq-restmiss** (tag restmiss34: the 29 misses of the sample's parts 3 and 4; what still differs gets a ticket with its side. Known: rv565-more-set-boolean = the test, cs105-tol-small and if358-asm-box-lr-all have lines in TICKETS). **qa-uflow-watch** runs again. frame-feature-menu-update-linked: ours is live's but for "V1 -> V1" (FRAME-LIBRARY-DOC-VERSION, psui told 05:43); live's retake keeps the panel under `panels`, ours in `dialog`. Nine UI changes have no recording, asked of live2 in REQUESTS 03:16; replay its 13 takes when they land. Look again: qa-1026-main 0.21 -> 0.25 s. At 05:51 the lead had all three taken off vibe2 (load 80); uflowwatch12230541 doesn't count. uiscore.sh now also stops a running part after three looks (20 s apart) at a load of 24 or more: HOST BUSY, and calmq / uflow-watch try again when it is calm.
 
 **vibe stays free (user, DECISIONS 7cb755fa3f)**: shape walks and knurls = `bin/walks.sh <last release> <full sha>` (public documents and knurls on ymini2, the five private ones on vibe2 as a mode-700 copy; the vibe2 half hasn't run yet: look at its first run). cand1223.sh calls it. shapes.py walk, knurl*.py, volpair.py, featspeed.py and ab5.py refuse to start on vibe; the old scripts are in bin/retired. maccand.sh takes the A/B's macOS CLI instead of building a second one; MACDIFF counts 191 documents.
 
@@ -61,7 +61,7 @@ One look at everything: `bash bin/st.sh [alert lines] [log lines]`. Results and 
   documents, no speed numbers against other hosts. Its tunnel drops at times: start jobs detached there and poll for a file.
 - Never source the Mac's ~/noshape-host/env.sh just to look around: it takes a ticket in the build queue and waits. Read ~/noshape-host/slotq and slot1.d/pid instead.
 - nightly.sh waits for an active qa-cand* unit until 05:00, then skips the night (12-23 was stopped at 05:32: no row).
-- vibe2 ~/qa-rel keeps 0.4.108, 0.4.107, 0.4.89 (compat reference), 0.4.43 (hat15). ~/agents/qa-bisect was removed 12-22 (lead); a compat check builds its CLI there again.
+- vibe2 ~/qa-rel keeps 0.4.109 (compat reference until v0.4.110 is out), 0.4.108, 0.4.107, 0.4.89, 0.4.43 (hat15). ~/agents/qa-bisect was removed 12-22 (lead); a compat check builds its CLI there again.
 - SCORE rows never repeat (bin/score-row.py: a run in the table or older than its last row = no row / "not measured").
 - SCORE.md: nightly trend-break note at 12-22 landed (20e1dc3414).
 - **vibex9 GONE for good (lead 12-21 19:3x, DECISIONS)**: every qa route is vibe2 via ~/bin/slot, timing on the Macs (tlock). Done:
@@ -136,7 +136,7 @@ One look at everything: `bash bin/st.sh [alert lines] [log lines]`. Results and 
   (ticket, authored, user), is NO-GO naming the doc and feature, checked first. okerr.py compares compat/rel-<v>-status.jsonl
   (relstatus.sh <v>, once per release; cut-auto check starts it; needs ~/qa-rel/<v>/noshape-cli on vibe2) with
   compat/<sha>-status.jsonl (compat-check.sh via userdocs.py QA_STATUS). Missing statuses: falls back to the 0.4.89 diff lines, named.
-  0.4.89 stays the file-compat baseline. Baks *.bak-1210.
+  Since 12-23 the file-compat baseline is the last release too (bin/lastrel.sh). Baks *.bak-1210.
 
 ## Tools
 - userdocs.py <cliA> <tagA> <cliB> <tagB> <doc>...: fresh 600 copies in ~/tmp/qa/ud-<pid>, per Part Studio feature status /
