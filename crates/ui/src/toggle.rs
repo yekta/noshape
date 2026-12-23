@@ -1,22 +1,28 @@
 use crate::{Glyph, State, glyph, line, paint, shadow, t};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{Div, ElementId, InteractiveElement as _, IntoElement as _, ParentElement as _, SharedString, Stateful, StatefulInteractiveElement as _, Styled as _, div, px};
+use gpui_kit::{Div, ElementId, InteractiveElement as _, IntoElement as _, ParentElement as _, SharedString, Stateful, Styled as _, div, px};
 use noshape_theme::BooleanStyle;
 
-/// A setting that is on or off: a switch at the row's end or a checkbox at its start, as the theme says. A click
-/// gives it the keyboard.
-pub fn toggle(id: impl Into<ElementId>, label: impl Into<SharedString>, on: bool, state: State) -> Stateful<Div> {
+/// A setting that is on or off: a switch at the row's end or a checkbox at its start, as the theme says.
+pub fn toggle(id: impl Into<ElementId>, label: impl Into<SharedString>, on: bool, focused: bool, state: State) -> Stateful<Div> {
     let t = t();
-    let label = div().flex_1().min_w_0().truncate().child(label.into());
-    let row = line(t.space.sm).w_full().min_h(px(t.size.row)).text_size(px(t.font.size.body)).text_color(paint(t.text.primary));
+    let label = label.into();
+    let row = line(0.).flex_none().min_h(px(t.size.row)).px(px(t.space.xs)).text_size(px(t.font.size.body));
     let row = match t.boolean.style {
-        BooleanStyle::Switch => row.px(px(t.space.xxs)).child(label).child(switch(on, state)),
-        BooleanStyle::Checkbox => row.child(checkbox(on, state)).child(label),
+        BooleanStyle::Switch => row.gap(px(t.space.sm)).text_color(paint(t.text.primary)).child(div().flex_1().min_w_0().truncate().child(label)).child(switch(on, focused, state)),
+        BooleanStyle::Checkbox => row.gap(px(t.space.xs)).text_color(paint(t.text.secondary)).child(checkbox(on, focused, state)).child(label),
     };
-    row.id(id).focusable().when(state == State::Disabled, |d| d.opacity(t.opacity.disabled)).when(state != State::Disabled, |d| d.cursor_pointer())
+    row.id(id).when(state == State::Disabled, |d| d.opacity(t.opacity.disabled)).when(state != State::Disabled, |d| d.cursor_pointer())
 }
 
-fn switch(on: bool, state: State) -> Div {
+/// The keyboard's ring around a mark, over its outline.
+fn ring(corner: f32) -> Div {
+    let t = t();
+    let out = t.size.focus_ring;
+    div().absolute().top(px(-out)).left(px(-out)).right(px(-out)).bottom(px(-out)).rounded(px(corner + out)).border(px(out)).border_color(paint(t.border.focus))
+}
+
+fn switch(on: bool, focused: bool, state: State) -> Div {
     let t = t();
     let height = t.size.icon;
     let knob = height - 2. * t.space.xxs;
@@ -30,6 +36,7 @@ fn switch(on: bool, state: State) -> Div {
         .flex()
         .flex_none()
         .items_center()
+        .relative()
         .when(on, |d| d.justify_end())
         .w(px(height + knob))
         .h(px(height))
@@ -37,9 +44,10 @@ fn switch(on: bool, state: State) -> Div {
         .rounded_full()
         .bg(paint(track))
         .child(div().size(px(knob)).rounded_full().bg(paint(dot)).shadow(shadow(|s| &s.control)))
+        .when(focused, |d| d.child(ring(height)))
 }
 
-fn checkbox(on: bool, state: State) -> Div {
+fn checkbox(on: bool, focused: bool, state: State) -> Div {
     let t = t();
     let (fill, outline) = match (on, state) {
         (true, _) => (t.accent.fill, t.accent.fill),
@@ -51,10 +59,14 @@ fn checkbox(on: bool, state: State) -> Div {
         .flex_none()
         .items_center()
         .justify_center()
+        .relative()
+        // Half a point under the middle of an odd row, on a whole one.
+        .mt(px(t.size.border))
         .size(px(t.size.icon_small))
         .rounded(px(t.radius.small))
         .border(px(t.size.border))
         .border_color(paint(outline))
         .bg(paint(fill))
         .children(on.then(|| glyph(Glyph::Check, t.size.icon_small - t.space.xs, paint(t.text.on_accent)).into_any_element()))
+        .when(focused, |d| d.child(ring(t.radius.small)))
 }

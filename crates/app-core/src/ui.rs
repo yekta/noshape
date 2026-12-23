@@ -6,7 +6,7 @@ use crate::assets;
 use crate::theme::p;
 use gpui_kit::component::button::{Button, ButtonCustomVariant, ButtonVariants as _};
 use gpui_kit::component::tooltip::Tooltip;
-use gpui_kit::component::{ActiveTheme as _, Sizable as _, h_flex, v_flex};
+use gpui_kit::component::{ActiveTheme as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
@@ -1125,46 +1125,14 @@ pub fn undo_redo_with(doc: &Entity<crate::doc_model::DocModel>, cell: f32, tips:
         .into_any_element()
 }
 
-/// Onshape's dialog checkbox (live DOM): a 27 px row, a 12 px box 4 px
-/// from the left (1 px `#888`, radius 3; checked `#1651b0` with a white
-/// check), then the 13.33 px `#666` label 4 px after it. Add `.on_click`.
+/// A dialog's checkbox, or switch: a row at least 27 px high (live DOM). Add `.on_click`.
 pub fn os_checkbox(id: impl Into<ElementId>, label: impl Into<SharedString>, on: bool) -> Stateful<Div> {
     os_checkbox_focused(id, label, on, false)
 }
 
-/// [`os_checkbox`] with keyboard focus (feature dialogs; live feel/mirror 35, Merge with all just clicked): a 2 px
-/// `#3e94ff` ring over the box's edge, 14 px across, no glow.
+/// [`os_checkbox`] with keyboard focus (feature dialogs; live feel/mirror 35, Merge with all just clicked).
 pub fn os_checkbox_focused(id: impl Into<ElementId>, label: impl Into<SharedString>, on: bool, focused: bool) -> Stateful<Div> {
-    let pal = p();
-    h_flex()
-        .id(id)
-        .h(px(27.))
-        .pl(px(4.))
-        .pr(px(4.))
-        .gap(px(4.))
-        .flex_none()
-        .cursor_pointer()
-        .text_size(px(13.33))
-        .text_color(pal.text_muted)
-        .child(
-            div()
-                .size(px(12.))
-                // Live (dom/dialog-fillet): the box is 8 px from the row's
-                // top (centering alone puts it at 7.5, drawn at 7).
-                .mt(px(1.))
-                .flex_none()
-                .flex()
-                .items_center()
-                .justify_center()
-                .relative()
-                .rounded(px(3.))
-                .border_1()
-                .border_color(if on || focused { pal.accent } else { gpui_kit::rgb(0x888888) })
-                .bg(if on { pal.accent } else { gpui_kit::rgb(0xffffff) })
-                .when(on, |d| d.child(gpui_kit::component::Icon::new(gpui_kit::component::IconName::Check).with_size(px(10.)).text_color(gpui_kit::rgb_static(0xffffff))))
-                .when(focused, |d| d.child(div().absolute().top(px(-2.)).left(px(-2.)).size(px(14.)).rounded(px(4.)).border_2().border_color(gpui_kit::rgb(0x3e94ff)))),
-        )
-        .child(label.into())
+    noshape_ui::toggle(id, label, on, focused, noshape_ui::State::Idle).min_h(px(noshape_ui::t().size.row.max(27.)))
 }
 
 /// A list row's height: rows are 26 px apart, a selected or hovered one filled 24 px high (live2 hm1221-userflow4 s16;
