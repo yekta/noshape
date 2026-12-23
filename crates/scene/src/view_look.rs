@@ -70,6 +70,11 @@ pub fn edge(part: [f32; 4]) -> [f32; 4] {
     [part[0] * share + base, part[1] * share + base, part[2] * share + base, 1.0]
 }
 
+/// A face in the hidden-line view: Classic's white, the view's background in the new themes.
+pub fn unshaded_face() -> u32 {
+    if new_look() { pick(0xf3f3f4, 0x161618) } else { 0xffffff }
+}
+
 /// A label that lies on a part or beside it (a hole's callout), and the rim that keeps it readable on both.
 pub struct LabelLook {
     pub text: u32,
