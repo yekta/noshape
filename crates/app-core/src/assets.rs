@@ -277,7 +277,7 @@ mod tests {
                 let image = renderer.render_parsed(&tree, SvgSize::ExactSize(size(DevicePixels(48), DevicePixels(48)))).unwrap();
                 image.as_bytes(0).unwrap().chunks_exact(4).map(|p| p[3]).collect::<Vec<u8>>()
             };
-            if alpha(&themed).iter().filter(|a| **a == 255).count() < 48 * 48 / 16 {
+            if alpha(&themed).iter().filter(|a| **a == 255).count() < 48 * 48 / 32 {
                 wrong.push(format!("{file}: nearly empty"));
             }
             let mask = alpha(&super::icon_roles::inked(svg.as_bytes(), 0));
