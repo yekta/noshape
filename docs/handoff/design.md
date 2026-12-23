@@ -1,4 +1,4 @@
-# design: current state (2026-12-23 20:52 UTC)
+# design: current state (2026-12-23 21:10 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md; the lead's reviews:
 /root/lead-scratch/design/review-design-1.md and -2.md. Print at most ~40 lines per call; end the turn at 180k tokens, unasked.
@@ -7,7 +7,7 @@ parked/design-ui), design-theme (detached, only for this file). Scratch: /root/d
 
 ## Land 1 is on main (f3f939f9); look has been told
 
-## Land 2: `41379bd238` (parked/design-land2), checked out in design-handoff; not queued yet
+## Land 2: `41379bd238` (parked/design-land2), checked out in design-handoff; not queued yet (21:10: its compare still waits in spark's queue)
 
 - Tests of theme, ui, app-core, part-studio-ui and drawing-ui passed on ymini (1794 passed, 0 failed). It merges cleanly with main and with look's fcef60af.
 - **Missing: the second Classic compare**, waiting for spark's slot (the first ticket was lost at my two-hour limit;
@@ -16,7 +16,21 @@ parked/design-ui), design-theme (detached, only for this file). Scratch: /root/d
   the very faint 768 px in drw-bom-table.light.
 - Compare good: run land.sh from design-handoff in the background with NOSHAPE_LAND_QUEUE_HOST=vibe2.
 
-## agent/design-ui `c4a0fb8eec` (parked/design-ui), rebased onto `41379bd238`
+## agent/design-ui `a03c6cc285` (parked/design-ui), rebased onto `41379bd238`
+
+- **New: the assembly's right strip and its list's filter field** (from look's pictures) use the Part Studio's components (`strip`, `strip_cell`;
+  new `search_line`, `search_box`, `search_toggle` in crates/ui/src/form.rs, with their own pointer walk). Classic keeps its measures by
+  calculation; the Classic compare must confirm it.
+- **New: `noshape_ui::input_box`** on 63 hand-drawn input boxes and 9 dropdown boxes in all studios: Classic returns them untouched; the new look
+  fills them and outlines them only while their line has a colour (focus, error). It was put in by script (/root/design-scratch/boxes.py): look at
+  the pictures of a few dialogs. Left out: table cells, sketch and drawing in-canvas fields, datum, gdt, triad, Create drawing's name.
+- Checked: clippy of all 14 app crates 0 problems (all in). Tests of ui, theme and assembly-ui 328 passed, 0 failed, but on the tree **before**
+  input_box; the guard's 2 tests pass on the commit. **Running** on the commit: all other app crates and assembly-ui again
+  (/root/design-scratch/in1.log on ymini, in2.log on ymini2).
+- **The check for fades is written, not run**: ~/tmp/design/fades.sh and fades.py on spark (counts how often the picture changes after each move
+  or click; steps in fades.txt, their places read off a picture). It runs by itself after the pictures; its lines are at the end of
+  buildpics.log, windows in fades-start.png and fades-end.png (look at them: were the clicks where they should be?).
+- The picture job on spark has this commit (resynced while it waits) and a new scene, ds-asm.
 
 - **All 13 pointer walks pass in all four themes** (ymini2, 19:46, with theme and ui: 23 passed, 0 failed). Fixed: the tabs reach the top of their bar
   (across a container the reach is 20 px, along it 12), buttons that share a border (Classic's strip) meet in its middle. The rail's and
@@ -35,9 +49,6 @@ parked/design-ui), design-theme (detached, only for this file). Scratch: /root/d
   fades, the mate flyout and the document preview (5). [motion] is used by nothing yet. look read the cube and 3D view: no fades, not measured in the
   running app. Tested (crates/app/src/state_tests.rs, the guard) and clippy clean on ymini
   but for one unused import in that test, since removed.
-- **Not done**: the check in the running app that no row, tab, segmented choice, switch or checkbox fades or slides. Plan: ffmpeg x11grab at 60 fps on
-  spark while a scene clicks and hovers, count the frames that change after each step inside the dialog and the list.
-- The spark ticket for the pictures has this change (resynced while it waited).
 - `[icon] secondary-line` (#a6a6ab, dark #808086, Classic as `secondary`) is in the theme for look, which reads it once this is on main; tell it then.
 - Newly joined: icon and header rows in every studio (62 places). Left alone on purpose: OK / Cancel footers, forms, a document tab's inside (the ✕ would
   reach the tab's edge and close it by accident), the compare bar's links.
