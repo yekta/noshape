@@ -1401,6 +1401,23 @@ fn a_revolve_about_a_rectangles_left_edge_turns_its_cylinder_down() {
     assert!((axes[0] - DVec3::NEG_Z).length() < 1e-9, "cylinder z {:?}", axes[0]);
 }
 
+/// Live feat19-revolve-angle-typed and std adjustAngle: an angle typed past a turn or below 0 is taken within one turn.
+#[test]
+fn a_revolve_angle_is_taken_within_one_turn() {
+    let volume = |typed: &str| {
+        let mut t = T::new();
+        let mut sk = noshape_sketch::Sketch::new();
+        let left = sk.corner_rectangle(DVec2::ZERO, DVec2::new(0.005, 0.03)).curves[3];
+        let s = t.sketch(Reference::Plane(DatumPlane::Front), sk);
+        let r = t.regions(s)[0].clone();
+        t.add("revolve", &[("entities", q(vec![r])), ("axis", q(vec![Reference::SketchEntity { sketch: s, entity: left.0 }])), ("fullRevolve", b(false)), ("angle", e(typed))]);
+        total_volume(&t.ok().context) / (std::f64::consts::PI * 0.005f64.powi(2) * 0.03)
+    };
+    for (typed, part) in [("-30 deg", 330.0), ("400 deg", 40.0), ("360 deg", 360.0), ("90 deg", 90.0)] {
+        assert!((volume(typed) - part / 360.0).abs() < 1e-6, "{typed}: {} of a turn", volume(typed));
+    }
+}
+
 /// qa THREAD-ON-REVOLVED-CYLINDER (live workflow 21): a Front rectangle 0,0-5,30 mm revolved about its left edge, an
 /// External thread with its defaults (ANSI 3/8, Blind 10 mm, Split face) on the top edge: live builds it, "Exact match
 /// for thread size not found.", the cylinder split 10 mm down.

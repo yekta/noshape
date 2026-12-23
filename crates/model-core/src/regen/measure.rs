@@ -533,6 +533,9 @@ fn is_right_angle(t: f64) -> bool {
 /// context (bundle `isDistanceQuickMeasureInCircularContextType`).
 const LINE_DISTANCES: [&str; 6] = ["Min dist", "Max dist", "Center dist", "Parallel axes dist", "Perp axes dist", "Center axes dist"];
 
+/// Two shapes this near touch: a sketch's joined ends meet to its solver's tolerance, not exactly.
+const TOUCHING: f64 = 1e-7;
+
 /// Rows that make a circular context (bundle `isDistanceMeasureInCircularContextType`).
 const CIRCULAR: [&str; 4] = ["Center dist", "Center axes dist", "Parallel axes dist", "Perp axes dist"];
 
@@ -694,7 +697,7 @@ pub fn measure_shapes(shapes: &[Vec<Shape>]) -> Vec<(String, Measurement)> {
     let max = || max_row(a, b).into_iter();
     let angle = k::angle_between(a, b).ok();
     let point = |s: &Shape| (s.shape_type() == ShapeType::Vertex).then(|| s.vertex_point().ok()).flatten();
-    let touching = || min_row(a, b).is_some_and(|(_, m)| matches!(m, Measurement::Distance { distance, .. } if distance.abs() < 1e-9));
+    let touching = || min_row(a, b).is_some_and(|(_, m)| matches!(m, Measurement::Distance { distance, .. } if distance.abs() < TOUCHING));
     let on_face = || [("Face tangent angle".to_string(), Measurement::Angle(0.0)), ("Curvature deviation".to_string(), Measurement::Percent(0.0))];
     // A curve lying in a face (an ellipse on its plane, a spline edge on the face it bounds): the face's tangent
     // angle and curvature deviation first (live measure-matrix ellipse#9, spline#8, top#10).
@@ -1447,6 +1450,7 @@ mod tests {
             measure_shapes(&[vec![arc(0.0, 0.0)], vec![arc(cx, PI)]]).into_iter().map(|(l, _)| l).filter(|l| l.ends_with(" dist")).collect()
         };
         assert_eq!(order(0.02), ["Center dist", "Min dist", "Max dist"], "sharing (0.01, 0)");
+        assert_eq!(order(0.02 + 3e-8), ["Center dist", "Min dist", "Max dist"], "joined as a solved sketch's ends are");
         assert_eq!(order(0.03), ["Center dist", "Max dist", "Min dist"], "apart");
     }
 

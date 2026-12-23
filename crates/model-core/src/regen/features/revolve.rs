@@ -183,6 +183,12 @@ fn angle_to(origin: DVec3, axis: DVec3, from: DVec3, to: DVec3) -> Option<f64> {
     Some(ang)
 }
 
+/// std adjustAngle: a typed angle within one turn, -30 deg being 330 (live feat19-revolve-angle-typed); a full turn stays.
+fn blind_angle(ev: &EvalCtx, id: &str) -> FResult<f64> {
+    let a = ev.angle(id)?;
+    Ok(if (a - TAU).abs() < 1e-11 { TAU } else { a.rem_euclid(TAU) })
+}
+
 /// One side's end (`prefix` "end" or "start" selects the parameter ids).
 fn side_end(ev: &EvalCtx, p: &Profile, origin: DVec3, axis: DVec3, first: bool) -> FResult<Side> {
     let (bound_id, face_id, body_id, vertex_id, has_off, off_id, off_flip) = if first {
@@ -195,7 +201,7 @@ fn side_end(ev: &EvalCtx, p: &Profile, origin: DVec3, axis: DVec3, first: bool) 
         // std revolve.fs: a blind second end position is a start angle in
         // the revolve's own sense (the sweep runs from it to the end); its
         // flip only applies to the up-to types (live oracle_p1 R4/R4b).
-        return Ok(Side::Angle(if first { ev.angle("angle")? } else { ev.angle("angleBack")?.rem_euclid(TAU) }));
+        return Ok(Side::Angle(blind_angle(ev, if first { "angle" } else { "angleBack" })?));
     }
     // An offset turns the bound on the revolve's own way: the end past the entity, the start (whose `axis` here is
     // the revolve's reversed) short of it (live c2-opt-revolve-thin-up-to: end up to Right + 10 deg, 100 deg;
@@ -367,13 +373,13 @@ fn side_names(ev: &EvalCtx, p: &Profile, res: &k::OpResult, far: &Role) -> Vec<c
 
 /// Full revolve on, or a Blind revolve of 0° on one side (live errors-1123 revolve angle0: a full ring, no error).
 fn full_revolve(ev: &EvalCtx) -> bool {
-    ev.bool("fullRevolve") || (ev.is("endBound", "BLIND") && !ev.bool("symmetric") && !ev.bool("hasStartBound") && ev.angle("angle").is_ok_and(|a| a.abs() < 1e-12))
+    ev.bool("fullRevolve") || (ev.is("endBound", "BLIND") && !ev.bool("symmetric") && !ev.bool("hasStartBound") && blind_angle(ev, "angle").is_ok_and(|a| a.abs() < 1e-12))
 }
 
 fn partial(ev: &EvalCtx, p: &Profile, origin: DVec3, axis: DVec3) -> FResult<NamedShape> {
     let blind = ev.is("endBound", "BLIND");
     if blind && ev.bool("symmetric") {
-        let a = ev.angle("angle")?;
+        let a = blind_angle(ev, "angle")?;
         let res = k::revolve_between(&p.shape, origin, axis, -a * 0.5, a * 0.5).map_err(revolve_failed)?;
         let names = sweep_names(ev, p, &res, true, true);
         return half_turn_caps_joined(ev, res.shape, names, origin, axis, a);
@@ -389,7 +395,7 @@ fn partial(ev: &EvalCtx, p: &Profile, origin: DVec3, axis: DVec3) -> FResult<Nam
         // Two blind angles: one revolve from the start angle to the end
         // (start 45°, end 90°: 45° to 90°; start 330°, end 30°: −30° to 30°).
         (Side::Angle(a), Some(Side::Angle(_))) if ev.is("startBound", "BLIND") => {
-            let start = ev.angle("angleBack")?.rem_euclid(TAU);
+            let start = blind_angle(ev, "angleBack")?;
             let from = if start < a { start } else { start - TAU };
             let res = k::revolve_between(&p.shape, origin, axis, from, a).map_err(revolve_failed)?;
             let names = sweep_names(ev, p, &res, true, true);
