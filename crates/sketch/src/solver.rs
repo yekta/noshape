@@ -2336,10 +2336,14 @@ impl Sketch {
             }
             self.put_back(before);
         }
-        if let [(DragHandle::Point(p), to)] = *handles {
+        // (What is selected with the Point follows: live2 hm1219-hooksnap s649, two circles over the Origin.)
+        if let [(DragHandle::Point(p), to), along @ ..] = handles
+            && to.is_finite()
+        {
             let mut trial = self.clone();
-            if let Some(held) = trial.place_slot_by_rim(p, to) {
-                let report = trial.drag_from_here(&held);
+            if let Some(held) = trial.place_slot_by_rim(*p, *to) {
+                let all: Vec<_> = held.iter().chain(along.iter().filter(|(h, _)| !held.iter().any(|(k, _)| k == h))).copied().collect();
+                let report = trial.drag_from_here(&all);
                 if report.drag_solved && held.iter().all(|(h, at)| matches!(*h, DragHandle::Point(q) if trial.point(q).is_some_and(|now| (now - *at).length() < 1e-9))) {
                     *self = trial;
                     return report;

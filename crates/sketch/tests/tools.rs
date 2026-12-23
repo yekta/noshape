@@ -82,6 +82,33 @@ fn a_trimmed_off_end_held_by_a_relation_stays_a_point() {
     assert_eq!(sk.kind(s), None);
 }
 
+/// Live ea167-trim and ea167-trim-line-first: a quarter ellipse trimmed away whole leaves its ends that are level or
+/// plumb with its centre, on the origin; an end only Coincident on a line goes.
+#[test]
+fn an_arc_trimmed_away_whole_leaves_its_ends_level_with_the_origin() {
+    for on_line in [false, true] {
+        let mut sk = Sketch::new();
+        let o = sk.add_point(v(0.0, 0.0));
+        let line = sk.add_line(v(0.0, -4.8), v(0.0, 15.0));
+        let (centre, start, end) = (sk.add_point(v(0.0, 0.0)), sk.add_point(v(0.0, 8.1)), sk.add_point(v(-20.1, 0.0)));
+        let arc = sk.add_arc_between(centre, start, end).unwrap();
+        sk.add_constraint(ConstraintKind::Coincident { a: centre, b: o }).unwrap();
+        sk.add_constraint(ConstraintKind::Horizontal { a: end, b: Some(centre) }).unwrap();
+        sk.add_constraint(if on_line { ConstraintKind::Coincident { a: start, b: line } } else { ConstraintKind::Vertical { a: start, b: Some(o) } }).unwrap();
+        sk.trim(arc, v(-14.2, 5.7)).unwrap();
+        assert_eq!([arc, centre, start, end].map(|e| sk.kind(e).is_some()), [false, false, !on_line, true], "start on the line: {on_line}");
+        assert!(sk.constraints().any(|c| c.kind == ConstraintKind::Horizontal { a: end, b: Some(o) }));
+        assert_eq!(sk.constraints().count(), if on_line { 1 } else { 2 });
+    }
+    // Nothing level with it: all of it goes.
+    let mut sk = Sketch::new();
+    let h = sk.add_line(v(5.0, 0.0), v(39.0, 0.0));
+    let (s, _) = sk.endpoints(h).unwrap();
+    sk.add_constraint(ConstraintKind::Horizontal { a: h, b: None }).unwrap();
+    sk.trim(h, v(9.0, 0.0)).unwrap();
+    assert_eq!(sk.kind(s), None);
+}
+
 #[test]
 fn trim_circle_to_arc_and_delete_isolated() {
     let mut sk = Sketch::new();

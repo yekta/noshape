@@ -92,6 +92,9 @@ pub struct InferenceContext {
     /// isn't Perpendicular to it by the usual reach (live2 hm1219-p26h: 23.7 px off at 26 deg, Vertical).
     #[serde(default)]
     pub veered_from: Vec<EntityId>,
+    /// The pointer came to the line's start, a line's midpoint, from off that line (live2 levelpar midspan).
+    #[serde(default)]
+    pub start_from_off: bool,
 }
 
 /// Placeholder id for the sketch origin in inference constraints.
@@ -116,6 +119,7 @@ impl Default for InferenceContext {
             start_aligned: false,
             came_from: Vec::new(),
             veered_from: Vec::new(),
+            start_from_off: false,
         }
     }
 }
@@ -336,6 +340,9 @@ pub fn parallel_in_reach(d: DVec2, dir: DVec2, screen: &crate::geom::ScreenMetri
 pub const PERPENDICULAR_LINE_REACH_PX: f64 = 20.2;
 pub const PERPENDICULAR_BESIDE_REACH_PX: f64 = 24.1;
 const PERPENDICULAR_MID_REACH_PX: f64 = 30.0;
+/// How far a line's direction may be off an axis, by a solve's rounding, and still be level or upright (rev591-spline-down
+/// s105: 1.2e-9 off after the spline's solve).
+const AXIS_SLOP: f64 = 1e-6;
 /// The reach of a line the pointer came straight from ([`InferenceContext::came_from`]): live2 hm1220-zreach preach-53
 /// is Perpendicular 52.6 px off at every zoom and window size; nothing farther is recorded.
 const PERPENDICULAR_CAME_FROM_REACH_PX: f64 = 54.0;
@@ -677,10 +684,11 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                     let on = 1e-9 * (1.0 + a.length());
                     let mid = (la + lb) * 0.5 - a;
                     // From its midpoint: Perpendicular, whatever was drawn after it (live2 levelpar gs, hs, userflow4 s69),
+                    // reached along the line; reached from off it, Vertical (midspan s80 / s80direct, gsway / gsone);
                     // but Vertical with the midpoint about plumb over the Origin (live sketch-line-on-line-mid i-v, 0.5 px off;
                     // live2 levelpar m0, m4, m12: 1, 4.5 and 12.5 px off).
                     if mid.length() <= on {
-                        return !(ctx.origin && off_x(a) <= MIDPOINT_OVER_ORIGIN_PX * r / SNAP_RADIUS_PX);
+                        return !ctx.start_from_off && !(ctx.origin && off_x(a) <= MIDPOINT_OVER_ORIGIN_PX * r / SNAP_RADIUS_PX);
                     }
                     // From its end (a chain): Vertical (live sketch-line-chain), but Perpendicular from the end of a line drawn
                     // rightward with that end at -x (live2 hm1219-chaincorner a-c, f1, f3, f4; leftward f2 or at +x e1-e4: Vertical).
@@ -840,7 +848,7 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                     continue;
                 }
                 // horizontal / vertical woken lines add nothing over the H/V hints
-                if dir.x.abs() < 1e-9 || dir.y.abs() < 1e-9 {
+                if dir.x.abs() < AXIS_SLOP || dir.y.abs() < AXIS_SLOP {
                     continue;
                 }
                 let proj_on = |u: DVec2| a + u * d.dot(u);
@@ -909,7 +917,7 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                                 Some(_) => (CHAIN_PERPENDICULAR_REACH_PX * r / SNAP_RADIUS_PX / seen(d)).min(1.0).asin(),
                                 None => ctx.angle_tolerance,
                             };
-                            if dir.x.abs() > 1e-9 && dir.y.abs() > 1e-9 && near_within(ang, perp.y.atan2(perp.x), tol) {
+                            if dir.x.abs() > AXIS_SLOP && dir.y.abs() > AXIS_SLOP && near_within(ang, perp.y.atan2(perp.x), tol) {
                                 push(&mut out, InferenceKind::Perpendicular, proj_on(perp), Some(e.id), Some(a), vec![AutoConstraint::PerpendicularTo(e.id)], 2);
                             }
                         }
@@ -1025,6 +1033,16 @@ mod tests {
         };
         assert_eq!(left(-4.0), vec![AutoConstraint::PerpendicularTo(used)]);
         assert_eq!(left(0.0), vec![AutoConstraint::HorizontalLine]);
+    }
+
+    /// Live rev591-spline-down s105: a line from a point 18 px under a level line a solve left 1.2e-9 off level is Vertical.
+    #[test]
+    fn a_level_line_a_solve_left_a_hair_off_is_level() {
+        let mut sk = Sketch::new();
+        let level = sk.add_line(v(0.0, 0.5), v(2.0, 0.5 + 2.4e-9));
+        let start = sk.add_point(v(0.0, 0.0));
+        let ctx = InferenceContext { tool: SketchTool::Line, anchor: Some(v(0.0, 0.0)), anchor_point: Some(start), snap_radius: 0.05, woken: vec![level], ..Default::default() };
+        assert_eq!(infer(&sk, v(0.001, 4.0), &ctx)[0].constraints, vec![AutoConstraint::VerticalLine]);
     }
 
     /// Live hist25-chain-in-sketch: a chain's second line, started at the first one's end 15 px over a held edge and

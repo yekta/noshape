@@ -1339,7 +1339,9 @@ impl PartStudioView {
         let e = match screen {
             Some(_) => {
                 let centre = ed.pick_pixel_centre(p, Some(self.viewport.read(cx).pointer_position()));
-                data.sketch.pick_on_screen_in(p, r, report, screen.as_ref(), &|q| ed.in_pixel_square(q, centre))
+                let e = data.sketch.pick_on_screen_in(p, r, report, screen.as_ref(), &|q| ed.in_pixel_square(q, centre));
+                let held = |e| self.sketch_point_held(&data.sketch, e);
+                e.filter(|e| data.sketch.point(*e).is_some() && held(*e)).and_then(|_| ed.free_point_over_fixed(&data.sketch, centre, &held)).or(e)
             }
             None => data.sketch.pick_on_screen_in(p, r, report, None, &|q| (q - p).length() <= r),
         }?;
@@ -1377,6 +1379,13 @@ impl PartStudioView {
         ed.split_pick(&data, at)
     }
 
+    /// Whether the open sketch's point `e` can't move: Fixed itself (also where that over-constrains it), or fully
+    /// constrained.
+    fn sketch_point_held(&self, sk: &noshape_sketch::Sketch, e: noshape_sketch::EntityId) -> bool {
+        let report = self.sketch.as_ref().and_then(|ed| self.context.as_ref()?.sketches.iter().find(|s| s.feature == ed.feature)).map(|s| &s.report);
+        report.is_some_and(|r| r.state(e) == Some(noshape_sketch::ConstraintState::FullyConstrained)) || sk.constraints().any(|c| matches!(c.kind, noshape_sketch::ConstraintKind::Fix { entity } if entity == e))
+    }
+
     /// The fit spline handle arm whose tip's pick square holds `p`, with no tool: live has no tip entity, a click at the
     /// tip or 10 px off it takes the arm over the curve, 11 px the spline (live2 jj3/jj4, ev1214-session-sketch-2 s96);
     /// or along the arm, its spline no nearer (below). `true` with it: taken at its tip.
@@ -1386,7 +1395,11 @@ impl PartStudioView {
         let sk = &self.sketch_data(cx)?.sketch;
         let centre = ed.pick_pixel_centre(p, Some(self.viewport.read(cx).pointer_position()));
         let tips = sk.entities().filter(|e| sk.is_spline_arm(e.id)).filter_map(|e| Some((e.id, sk.point(sk.endpoints(e.id)?.1)?)));
-        let tip = tips.filter(|(_, tip)| ed.in_handle_tip_square(*tip, centre)).min_by(|a, b| (a.1 - p).length().total_cmp(&(b.1 - p).length())).map(|x| x.0);
+        // (Not with the pointer nearer a point it is on: live sketch-hover-over-d s65, the spline's end 2 px off, its tip
+        // 14; a Fixed end gives way to the free tip.)
+        let free = ed.free_point_over_fixed(sk, centre, &|e| self.sketch_point_held(sk, e)).and_then(|e| sk.point(e));
+        let on_nearer_point = |tip: DVec2| sk.entities().any(|e| sk.point(e.id).is_some_and(|q| q != tip && ed.in_pixel_square(q, centre) && (q - p).length() < (tip - p).length() && !(free == Some(tip) && self.sketch_point_held(sk, e.id))));
+        let tip = tips.filter(|(_, tip)| ed.in_handle_tip_square(*tip, centre) && !on_nearer_point(*tip)).min_by(|a, b| (a.1 - p).length().total_cmp(&(b.1 - p).length())).map(|x| x.0);
         // Along its arm too, where its spline runs beside it as near (within half a pixel): the arm, drawn over the spline
         // (live2 ev1214-probe-offset-pick-hexagon-selfix s101: 7.8 px off both, 2 mm from the end, the endHandle).
         let m = ed.screen_metric()?;

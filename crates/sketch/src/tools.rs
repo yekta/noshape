@@ -345,6 +345,32 @@ impl Sketch {
         stay
     }
 
+    /// A curve trimmed away whole leaves each end that is Horizontal or Vertical with another point as a Point, one level
+    /// with the curve's own centre now with the point the centre was on (live ea167-trim, ea167-trim-line-first).
+    fn remove_trimmed_whole(&mut self, id: EntityId, ends: [EntityId; 2]) -> Vec<EntityId> {
+        let own = self.entity(id).map(|e| e.point_refs()).unwrap_or_default();
+        let goes = |sk: &Self, p: EntityId| own.contains(&p) && sk.users_of_point(p).iter().all(|u| *u == id);
+        let mut stay = Vec::new();
+        for (c, kind) in self.constraints().map(|c| (c.id, c.kind.clone())).collect::<Vec<_>>() {
+            let (ConstraintKind::Horizontal { a, b: Some(b) } | ConstraintKind::Vertical { a, b: Some(b) }) = kind else { continue };
+            let Some((end, other)) = [(a, b), (b, a)].into_iter().find(|(p, _)| ends.contains(p)) else { continue };
+            let heir = if !goes(self, other) { other } else if ends.contains(&other) { continue } else {
+                let on = self.constraints().find_map(|k| match k.kind {
+                    ConstraintKind::Coincident { a, b } if a == other => Some(b),
+                    ConstraintKind::Coincident { a, b } if b == other => Some(a),
+                    _ => None,
+                });
+                let Some(on) = on.filter(|p| self.kind(*p) == Some(EntityKind::Point)) else { continue };
+                on
+            };
+            let level = if matches!(kind, ConstraintKind::Horizontal { .. }) { ConstraintKind::Horizontal { a: end, b: Some(heir) } } else { ConstraintKind::Vertical { a: end, b: Some(heir) } };
+            if heir == other || self.retarget_constraint(c, level).is_ok() {
+                stay.push(end);
+            }
+        }
+        self.remove_entities_but(&[id], &stay)
+    }
+
     /// Creates a new entity for the part `[t0, t1]` of `id`.
     fn new_piece(&mut self, id: EntityId, t0: f64, t1: f64, p0: EntityId, p1: EntityId, res: &mut EditResult) -> Result<EntityId> {
         let construction = self.entity(id).ok_or(SketchError::UnknownEntity(id))?.construction;
@@ -441,7 +467,7 @@ impl Sketch {
         let hi = inner.iter().find(|x| x.t > tp).copied();
         match (lo, hi) {
             (None, None) => {
-                let removed = self.remove_entities(&[id]);
+                let removed = self.remove_trimmed_whole(id, [s, e]);
                 res.merge_removed(removed);
             }
             (None, Some(h)) => {

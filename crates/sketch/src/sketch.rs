@@ -839,6 +839,11 @@ impl Sketch {
     /// Constraints that reference removed entities are removed. Returns all
     /// removed entity ids.
     pub fn remove_entities(&mut self, ids: &[EntityId]) -> Vec<EntityId> {
+        self.remove_entities_but(ids, &[])
+    }
+
+    /// [`Sketch::remove_entities`], the points `stay` of the removed curves staying behind.
+    pub(crate) fn remove_entities_but(&mut self, ids: &[EntityId], stay: &[EntityId]) -> Vec<EntityId> {
         let mut removed: Vec<EntityId> = Vec::new();
         // (A handle arm goes only with its spline.)
         let arm_alone = |i: &EntityId| self.entities.get(i).and_then(|e| e.handle_of).is_some_and(|s| !ids.contains(&s));
@@ -871,7 +876,7 @@ impl Sketch {
             }
         }
         for p in candidates {
-            if set.contains(&p) {
+            if set.contains(&p) || stay.contains(&p) {
                 continue;
             }
             let used = self.entities.values().any(|e| !set.contains(&e.id) && e.point_refs().contains(&p));

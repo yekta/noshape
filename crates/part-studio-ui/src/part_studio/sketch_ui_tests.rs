@@ -17075,6 +17075,36 @@ fn a_spline_arm_clicked_reads_its_length_as_live(cx: &mut TestAppContext) {
     assert_eq!(readout, vec![("Length".to_string(), format!("{:.3} mm", arm.2 * 1e3))], "the arm's readout, as live's");
 }
 
+/// Live sketch-hover-over-d s65: a click 2 px off a spline's end takes the end, its handle's tip (9.5 px across, 8 up)
+/// having it in its square too; the tip itself still takes the arm.
+#[gpui::test]
+fn a_click_on_a_splines_end_takes_it_over_its_handles_tip(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "spline-end-tip", Tool::Spline);
+    let wpp = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().world_per_px);
+    let at = |x: f64, y: f64| DVec2::new(x, y) * (9.5 * wpp / 3.3268);
+    for q in [at(-10.0, 0.0), at(0.0, 5.7827), at(9.9645, 0.089)] {
+        let p = on_screen(cx, &view, q);
+        click(cx, window, &view, (p.x, p.y));
+    }
+    keys(cx, window, &["escape", "escape"]);
+    draw(cx, window);
+    let (arm, end, end_at, tip_at) = cx.update(|cx| {
+        let sk = &view.read(cx).sketch_data(cx).unwrap().sketch;
+        let of = |a: noshape_sketch::EntityId| sk.endpoints(a).unwrap();
+        let arm = sk.entities().filter(|e| sk.is_spline_arm(e.id)).map(|e| e.id).max_by(|a, b| sk.point(of(*a).0).unwrap().x.total_cmp(&sk.point(of(*b).0).unwrap().x)).expect("the end arm");
+        (arm, of(arm).0, sk.point(of(arm).0).unwrap(), sk.point(of(arm).1).unwrap())
+    });
+    let (end_px, tip_px) = (on_screen(cx, &view, end_at), on_screen(cx, &view, tip_at));
+    assert!((end_px - tip_px).abs().max_element() < 10.0, "the end is in the tip's square: {:?}", end_px - tip_px);
+    for (at, want) in [(DVec2::new(end_px.x + 0.7, end_px.y + 1.9), end), (tip_px, arm)] {
+        click(cx, window, &view, (at.x, at.y));
+        let selected = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().selection.clone());
+        assert_eq!(selected, vec![want]);
+        keys(cx, window, &["escape"]);
+        cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().selection.clear()));
+    }
+}
+
 /// Live2 jj3/jj4 (ev1214-session-sketch-2 s96): live has no tip entity: a click at a spline's end handle tip, or up to
 /// 10 px left of it, takes the arm over the curve beside it; 13 px left, the spline.
 #[gpui::test]
@@ -18314,6 +18344,12 @@ fn a_click_inside_a_letter_selects_the_text(cx: &mut TestAppContext) {
         (d.whole_texts(&v.sketch.as_ref().unwrap().selection).len(), v.ui.glyph_boxes.len())
     }));
     assert_eq!((whole, tiles), (1, 0), "the text selected, no tile");
+    // One entity still after ✓ (s34).
+    let count = cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        v.finish_sketch(w, cx);
+        v.ui_state(w, cx)["selection"]["count"].clone()
+    })).unwrap();
+    assert_eq!(count, serde_json::json!(1), "the text selected after the sketch's ✓");
 }
 
 /// Live hm1217-tdel-dt-n1 s74 (Open Sans, 10 mm): a text right-clicked 5.1 px over the e's bar, 2.9 px off its bowl, has the
@@ -19173,4 +19209,69 @@ fn an_edge_on_plane_is_alone_on_its_trace(cx: &mut TestAppContext) {
     assert!(alone(cx, "Right", 2.0), "2 px off its trace");
     assert!(!alone(cx, "Right", 6.0), "6 px off its trace");
     assert!(!alone(cx, "Front", 0.0), "Front's trace is the horizontal through the origin");
+}
+
+/// Live2 hm1223-splend, hm1223-fixpick (sketch-hover-over-d s73): a spline's end Fixed gives way to its free handle tip in
+/// reach, for a Dimension click and in Select; free, the nearer of the two.
+#[gpui::test]
+fn a_free_point_in_reach_beats_a_fixed_one(cx: &mut TestAppContext) {
+    let mm = |x: f64, y: f64| DVec2::new(x, y) * 1e-3;
+    let (window, view) = sketch_with(cx, "fixed-point-pick", Tool::Select);
+    let (feature, a, b, c) = cx.update(|cx| view.update(cx, |v, cx| {
+        let wpp = v.sketch.as_ref().unwrap().world_per_px;
+        let ids = v.with_sketch(cx, |_, d| {
+            let mut point = |x: f64| d.sketch.add_point(DVec2::new(x * wpp, 0.02));
+            (point(0.0), point(9.0), point(60.0))
+        }).unwrap();
+        (v.sketch.as_ref().unwrap().feature, ids.0, ids.1, ids.2)
+    }));
+    let _ = (feature, c);
+    let sync = |cx: &mut TestAppContext| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.regen_sync(w, cx))).unwrap();
+        draw(cx, window);
+    };
+    sync(cx);
+    let at = |cx: &mut TestAppContext, e: noshape_sketch::EntityId, dx: f64| {
+        let q = cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.point(e).unwrap());
+        let wpp = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().world_per_px);
+        q + DVec2::new(dx * wpp, 0.0)
+    };
+    let pick = |cx: &mut TestAppContext, e, dx: f64| {
+        let q = at(cx, e, dx);
+        let p = on_screen(cx, &view, q);
+        cx.update(|cx| view.update(cx, |v, cx| {
+            v.viewport.update(cx, |vp, _| vp.place_pointer(p));
+            v.sketch_reach_pick(q, cx)
+        }))
+    };
+    assert_eq!([0.0, 3.0, 6.0].map(|dx| pick(cx, a, dx)), [Some(a), Some(a), Some(b)], "both free: the nearer");
+    cx.update(|cx| view.update(cx, |v, cx| v.with_sketch(cx, |_, d| d.sketch.add_constraint(noshape_sketch::ConstraintKind::Fix { entity: a }).unwrap())));
+    sync(cx);
+    assert_eq!([-4.0, 0.0, 3.0, 6.0].map(|dx| pick(cx, a, dx)), [Some(a), Some(b), Some(b), Some(b)], "the first Fixed");
+    // The spline of sketch-hover-over-d, both ends Fixed.
+    let (end, tip, arm) = cx.update(|cx| view.update(cx, |v, cx| v.with_sketch(cx, |_, d| {
+        let s = d.sketch.add_fit_spline_with_handles(&[mm(-40.0, 30.0), mm(-30.0, 36.0), mm(-20.0, 30.0)]).unwrap();
+        let (start, end) = d.sketch.endpoints(s).unwrap();
+        for e in [start, end] {
+            d.sketch.add_constraint(noshape_sketch::ConstraintKind::Fix { entity: e }).unwrap();
+        }
+        let near = |a: noshape_sketch::EntityId| d.sketch.endpoints(a).and_then(|(p, _)| d.sketch.point(p)).map_or(f64::MAX, |p| (p - mm(-20.0, 30.0)).length());
+        let arm = d.sketch.entities().filter(|e| d.sketch.is_spline_arm(e.id)).map(|e| e.id).min_by(|a, b| near(*a).total_cmp(&near(*b))).expect("the end arm");
+        (end, d.sketch.endpoints(arm).unwrap().1, arm)
+    })).unwrap());
+    sync(cx);
+    let (e, t) = (at(cx, end, 0.0), at(cx, tip, 0.0));
+    let wpp = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().world_per_px);
+    let toward = |px: f64| (t - e).normalize() * (px * wpp);
+    let mut got = Vec::new();
+    for tool in [Tool::Dimension, Tool::Select] {
+        let q = t - toward(8.0);
+        let p = on_screen(cx, &view, q);
+        got.push(cx.update(|cx| view.update(cx, |v, cx| {
+            v.sketch.as_mut().unwrap().tool = tool;
+            v.viewport.update(cx, |vp, _| vp.place_pointer(p));
+            v.sketch_reach_pick(q, cx)
+        })));
+    }
+    assert_eq!(got, [Some(tip), Some(arm)], "8 px short of the tip, {} px from the end", (t - e).length() / wpp - 8.0);
 }

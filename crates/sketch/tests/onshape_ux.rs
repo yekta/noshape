@@ -957,6 +957,43 @@ fn a_point_dragged_on_a_slots_round_end_takes_the_slot_as_live() {
 }
 
 #[test]
+fn a_selection_dragged_by_its_point_on_a_slots_round_end_takes_the_slot_as_live() {
+    // Live hm1219-hooksnap s649: two circles over the Origin selected with the Point move down by its 40.0146 mm.
+    let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+    let mut sk = Sketch::new();
+    let line = sk.add_line(mm(40.2033, 45.0222), mm(56.1745, 45.0222));
+    sk.add_constraint(ConstraintKind::Horizontal { a: line, b: None }).unwrap();
+    let slot = sk.slot_around(line, 0.02).unwrap();
+    sk.add_constraint(ConstraintKind::Diameter { curve: slot.curves[1], value: 0.02 }).unwrap();
+    let (from, to) = (mm(31.2488, 49.4738), mm(14.9396, 9.4592));
+    let point = sk.add_point(from);
+    sk.add_constraint(ConstraintKind::Coincident { a: point, b: slot.curves[3] }).unwrap();
+    let origin_point = sk.add_point(DVec2::ZERO);
+    sk.add_constraint(ConstraintKind::Fix { entity: origin_point }).unwrap();
+    let centres = [5.2323e-3, 9.0869e-3].map(|r| {
+        let c = sk.add_circle(mm(0.0, 72.0080), r);
+        let centre = sk.entity(c).unwrap().point_refs()[0];
+        sk.add_constraint(ConstraintKind::Vertical { a: centre, b: Some(origin_point) }).unwrap();
+        centre
+    });
+    assert!(sk.solve().is_solved());
+    let h = |f: f64| std::iter::once((DragHandle::Point(point), from + (to - from) * f))
+        .chain(centres.map(|c| (DragHandle::Point(c), mm(0.0, 72.0080) + (to - from) * f))).collect::<Vec<_>>();
+    let origin = sk.begin_drag(&h(0.0)).then(|| sk.clone());
+    for k in 1..=20 {
+        if let Some(o) = &origin {
+            sk.restore_geometry(o);
+        }
+        sk.drag(&h(k as f64 / 20.0));
+    }
+    let (near, far) = sk.endpoints(line).unwrap();
+    let at = |p| sk.point(p).unwrap();
+    assert!((at(point) - to).length() < 1e-6, "{:?}", at(point));
+    assert!((at(near) - mm(14.4410, 19.4468)).length() < 1e-6 && (at(far) - mm(56.1745, 19.4468)).length() < 1e-6, "{:?} {:?}", at(near), at(far));
+    assert!(centres.iter().all(|c| (at(*c) - mm(0.0, 31.9934)).length() < 1e-6), "{:?}", centres.map(at));
+}
+
+#[test]
 fn a_dragged_slot_keeps_its_horizontal_bottom_level() {
     // Live drag probes 9 g4: a slot without dimensions (its bottom
     // Horizontal, its arcs Equal), the top line's start dragged up and out

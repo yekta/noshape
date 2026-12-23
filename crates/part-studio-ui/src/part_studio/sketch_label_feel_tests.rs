@@ -478,3 +478,46 @@ fn a_glyph_tile_and_a_dimension_label_hover_alike_under_a_selection_or_a_tool(cx
         "(state, selected, the tile lit, its colour, the label lit)"
     );
 }
+
+/// Live2 hm1223-arctile, hm1223-arctile2: a Dimension click on a shown Fix tile selects the tile and starts no dimension.
+#[gpui::test]
+fn a_dimension_click_on_a_fix_tile_takes_the_tile(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view, _) = rect_dimensioned(cx, "dimension-fix-tile");
+    let fix = cx.update(|cx| view.update(cx, |v, cx| {
+        v.sketch.as_mut().unwrap().set_show_constraints(true);
+        v.with_sketch(cx, |_, d| {
+            let line = d.sketch.entities().find(|e| e.kind() == noshape_sketch::EntityKind::Line).unwrap().id;
+            d.sketch.add_constraint(noshape_sketch::ConstraintKind::Fix { entity: line }).unwrap()
+        }).unwrap()
+    }));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        v.regen_sync(w, cx);
+        v.activate_tool(Tool::Dimension, w, cx);
+    })).unwrap();
+    draw(cx, window);
+    let pointer = Pointer::new(cx, window, &view);
+    let selector: &'static str = cx.update(|cx| {
+        let v = view.read(cx);
+        let data = v.sketch_data(cx).unwrap();
+        let g = v.sketch.as_ref().unwrap().constraint_glyphs(&data).into_iter().find(|g| g.constraint == fix).expect("the Fix glyph");
+        &*Box::leak(format!("glyph-{}-{}", g.constraint.0, g.entity.0).into_boxed_str())
+    });
+    let origin = cx.update(|cx| view.read(cx).viewport.read(cx).origin());
+    let tile = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(selector).expect("the tile shown").center();
+    let at = DVec2::new(f32::from(tile.x - origin.x) as f64, f32::from(tile.y - origin.y) as f64);
+    pointer.move_to(cx, &view, at + DVec2::new(0.0, 40.0));
+    pointer.move_to(cx, &view, at);
+    pointer.frames(cx, &view);
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    vcx.simulate_click(pointer.window_point(cx, at), Modifiers::default());
+    draw(cx, window);
+    let got = cx.update(|cx| {
+        let v = view.read(cx);
+        let ed = v.sketch.as_ref().unwrap();
+        let dims = v.sketch_data(cx).unwrap().sketch.constraints().filter(|c| c.kind.value().is_some()).count();
+        (ed.selected_constraints.to_vec(), ed.tool_picks().len(), dims)
+    });
+    assert_eq!(got, (vec![fix], 0, 1), "the tile selected, nothing picked, only the width");
+}

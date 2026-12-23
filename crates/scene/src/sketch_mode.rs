@@ -20,7 +20,7 @@ use noshape_sketch::{AutoConstraint, ConstraintId, ConstraintKind, Curve2, Dista
 use noshape_units::{Dim, ExprValue, Quantity, UnitPrefs};
 
 use crate::dimension_labels::LabelPlaces;
-use std::f64::consts::{PI, TAU};
+use std::f64::consts::{FRAC_PI_2, PI, TAU};
 use std::sync::Arc;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -297,6 +297,24 @@ pub struct DragStep {
     begins: bool,
 }
 
+fn is_rim(sk: &Sketch, e: EntityId) -> bool {
+    sk.entity(e).is_some_and(|e| matches!(e.geometry, noshape_sketch::Geometry::Circle { .. } | noshape_sketch::Geometry::Arc { .. }))
+}
+
+/// Live holds a dragged rim by its point nearest the pointer where the drag starts (`p`), not where it was pressed, and
+/// moves that point by the pointer's way from the press (live2 rim-drag-1222: 56 drags of a slot's cap, a fillet and a
+/// lone arc).
+fn rim_off(sk: &Sketch, handle: DragHandle, p: DVec2) -> DVec2 {
+    let DragHandle::Entity { id, grab } = handle else { return DVec2::ZERO };
+    let (c, r) = match sk.entity(id).map(|e| &e.geometry) {
+        Some(noshape_sketch::Geometry::Circle { center, radius }) => (sk.point(*center), Some(*radius)),
+        Some(noshape_sketch::Geometry::Arc { center, start, .. }) => (sk.point(*center), sk.point(*start).zip(sk.point(*center)).map(|(s, c)| (s - c).length())),
+        _ => return DVec2::ZERO,
+    };
+    let (Some(c), Some(r)) = (c, r) else { return DVec2::ZERO };
+    (p - c).try_normalize().map_or(DVec2::ZERO, |u| c + u * r - grab)
+}
+
 impl DragStep {
     /// Live: a drag's result depends only on where it ends (drag probes 12: four paths to one pixel, the same
     /// points), so each step solves from the drag's start (a jump too far for one solve goes there in steps,
@@ -481,22 +499,24 @@ const HANDLE_TIP_LEVEL_PX: f64 = 6.75;
 /// ta1218-vert f20: 17.9 px keeps, f21: 20.9 px drops)...
 const TANGENT_START_NEAR_PX: f64 = 19.5;
 /// A move this far off the Tangent arc's first run from its start ends the run (ta1218-vert, arcs-sk s78: the walk
-/// toward the end turns 78-89 degrees, sk35-tangent-arc-drag-line-start s18 30; the recorder's whole-pixel steps stray a
-/// few).
-const TANGENT_RUN_TURN_DEG: f64 = 30.0;
+/// toward the end turns 78-89 degrees, sk35-tangent-arc-drag-line-start s18 30, 26 from a start half a pixel off; the
+/// recorder's whole-pixel steps stray a few).
+const TANGENT_RUN_TURN_DEG: f64 = 20.0;
 /// ...or its arc sweeps within these degrees (f22: 86.3 drops, f24: 88.6 keeps; f26: 100.4 keeps, f: 102.7 drops).
 const TANGENT_START_SWEEP_DEG: (f64, f64) = (87.5, 101.5);
 /// How near the last line's end a first click aligns with it, on screen ([`SketchEditor::last_line_end`]: 3 mm, 11 px,
 /// does, 10 mm doesn't).
 const LAST_LINE_END_PX: f64 = 15.0;
-/// How far off a line the pointer may head as Line starts on it for the line to count as come from (live2 hm1217-preach
-/// s12: 22 deg, Perpendicular; narrow-p26: 26 deg, Vertical; the midpoint of that bracket).
-const CAME_FROM_MAX_DEG: f64 = 24.0;
+/// How far off a line, on screen, the pointer may head as Line starts on it for the line to count as come from (live2
+/// hm1217-preach s12: 22 deg, te150d-perp-p1: 24.1 in a tilted view, Perpendicular; narrow-p26: 26 deg, Vertical).
+const CAME_FROM_MAX_DEG: f64 = 25.0;
 /// How far from a curve, on screen, a sketch tool's pointer reaches it (live2 11-17 hover-p0: a line lights to 7 px, 8
 /// gives the region or plane).
 pub const CURVE_REACH_PX: f64 = 7.8;
 /// Half the side of a sketch point's pick square on screen (live tarc581: a 16 px square about the point).
 const POINT_SQUARE_PX: f64 = 8.0;
+/// As [`POINT_SQUARE_PX`], for a free point beside a Fixed one (live2 hm1223-fixpick: 9 px off taken, 10 px not).
+const FREE_OVER_FIXED_PX: f64 = 9.5;
 /// The same with another drawing tool: between live 587 / 590's 6.9 px that lit and 7.6 that didn't (a pixel's centre
 /// off a line's end, Line, Circle and Corner rectangle alike).
 const DRAW_POINT_SQUARE_PX: f64 = 7.2;
@@ -515,6 +535,9 @@ const RIM_TANGENT_CIRCLE_PX: f64 = 11.5;
 /// How far off a woken model edge a Line's pointer keeps it lit, on screen (live2 hm1218-vperp2: lit 9.9 px off, cleared
 /// 12 px off).
 const EDGE_LIT_PX: f64 = 11.0;
+/// ...and how far from it a sketch's first Line may start and still hold it (live sk547-line-rubber-hover-mid: passed
+/// 29 px before the start, held; hm1218-hovcomb-ps s185: 119 px, not; a sketch's own line left behind reaches as far).
+const EDGE_HELD_PX: f64 = 54.0;
 const EDGE_WAKE_REST: std::time::Duration = std::time::Duration::from_millis(60);
 /// How long the pointer rests on sketch geometry to wake the point it was on as the tool started (live2 ev1215 (f)-(h)
 /// and ev1213-sketch-hover-first-line-start-*: 0.8 s rests on the first line's start or inside did; a pass over line 2
@@ -853,14 +876,12 @@ pub enum PickList {
 /// The click a box selection just made do nothing (live2 hm1219-boxclick2, t1 = t2): any click after a small box (both
 /// sides under [`SMALL_BOX_PX`]). After a bigger window box (or a glyph's drag) a click on something selected keeps it (14 of 20 takes:
 /// boxclick, pointpick, pointpick-glyph, boxhist pp1/pp2), an empty click clears. After a bigger crossing box an empty
-/// click drops only what the box added (boxhist n0/p7 keep, n1/n2 clear). After a spline handle's drag with something
-/// selected an empty click does nothing (live2 hm1219-splhandle, hm1219-sktools2-spline: 12 of 12, undone first or not).
+/// click drops only what the box added (boxhist n0/p7 keep, n1/n2 clear). A geometry drag is `Any` too.
 #[derive(Clone, Debug, PartialEq)]
 pub enum BoxClick {
     Any,
     Window,
     Added(Vec<EntityId>),
-    SplineHandle,
     /// A text just pasted: the first empty click keeps it selected (live2 tx161-copy-paste s39, tx161-copy-paste-follow s50).
     TextPaste { clicked: bool },
 }
@@ -949,6 +970,10 @@ pub struct SketchEditor {
     /// The lines the pointer was on as Line started that its first move headed more than [`CAME_FROM_MAX_DEG`] off
     /// ([`InferenceContext::veered_from`]).
     veered_from: Vec<EntityId>,
+    /// The lines the pointer has stayed on since it was on them off their midpoints ([`Self::follow_lines`]).
+    followed: Vec<EntityId>,
+    /// `followed` as the Line tool's first click was made.
+    start_followed: Option<Vec<EntityId>>,
     /// The level lines drawn right to left and the plumb ones drawn downwards that the pointer lit, and crossed, since
     /// Line started ([`Self::parallel_to_passed_line`]).
     passed_lines: Vec<PassedLine>,
@@ -1020,6 +1045,8 @@ pub struct SketchEditor {
     /// A drag pressed outside the selection moves the selection along (live si451-drag-onto-selected): where the
     /// dragged handle and each selected point were when it began.
     drag_with: Option<DragAlong>,
+    /// How far off the pointer a dragged circle's or arc's rim is held ([`rim_off`]).
+    drag_rim: DVec2,
     box_end: Option<DVec2>,
     /// Ctrl held during the box selection: it removes from the selection.
     pub box_remove: bool,
@@ -1059,6 +1086,8 @@ pub struct SketchEditor {
     /// Offset started on a selected centre alone: it drops the centre and the Construction button stays shown while Offset
     /// is on (live2 hms1215-offset-a s136, -b s78).
     offset_centre_shown: bool,
+    /// Mirror or a pattern started with the Construction button lit by what was selected ([`draw_as_shown`](Self::draw_as_shown)).
+    construction_kept: bool,
     /// The text whose glyphs were last clicked within reach of its middle line: live picks that construction line, so the
     /// Construction button shows (live construction-btn-1203: HH's crossbar, not a NOSHAPE stroke).
     text_middle_click: Option<u32>,
@@ -1305,6 +1334,8 @@ pub struct SketchEditor {
     /// Signed angle the cursor swept around a center point arc's center
     /// (the arc follows the cursor's direction).
     center_arc_sweep: f64,
+    /// Where the pointer last was clear of an elliptical arc's centre (nearer than a pixel its angle says nothing).
+    center_arc_last: Option<DVec2>,
     /// Label/glyph pressed in the GPUI overlay (consumed by the next tool_down).
     pub pressed_label: Option<(ConstraintId, bool, bool)>,
     pub pressed_glyph: Option<(ConstraintId, EntityId, bool)>,
@@ -2165,6 +2196,8 @@ impl SketchEditor {
             held_vertex: None,
             came_from: Vec::new(),
             veered_from: Vec::new(),
+            followed: Vec::new(),
+            start_followed: None,
             passed_lines: Vec::new(),
             inference: None,
             snap_target: std::cell::Cell::new(None),
@@ -2194,6 +2227,7 @@ impl SketchEditor {
             solve_on_drop: true,
             drag_held: Vec::new(),
             drag_with: None,
+            drag_rim: DVec2::ZERO,
             box_end: None,
             box_remove: false,
             after_box: None,
@@ -2211,6 +2245,7 @@ impl SketchEditor {
             construction_picked: Vec::new(),
             construction_refused: Vec::new(),
             offset_centre_shown: false,
+            construction_kept: false,
             text_middle_click: None,
             show_constraints: opened_options.show_constraints,
             show_expressions: opened_options.show_expressions,
@@ -2329,6 +2364,7 @@ impl SketchEditor {
             polygon_typed: String::new(),
             polygon_base_sides: 6,
             center_arc_sweep: 0.0,
+            center_arc_last: None,
             pressed_label: None,
             pressed_glyph: None,
             pressed_glyph_at: None,
@@ -2389,6 +2425,8 @@ impl SketchEditor {
             self.start_woke = None;
             self.came_from.clear();
             self.veered_from.clear();
+            self.followed.clear();
+            self.start_followed = None;
             self.passed_lines.clear();
             self.last_move = None;
         }
@@ -2694,7 +2732,7 @@ impl SketchEditor {
             if m.len(at - m.closest_on_segment(a, b, at)) > self.world_per_px * INFERENCE_PX {
                 continue;
             }
-            if (p - at).normalize_or_zero().perp_dot((b - a).normalize()).abs() > CAME_FROM_MAX_DEG.to_radians().sin() {
+            if (m.0 * (p - at)).normalize_or_zero().perp_dot((m.0 * (b - a)).normalize_or_zero()).abs() > CAME_FROM_MAX_DEG.to_radians().sin() {
                 veered.push(e.id);
                 continue;
             }
@@ -2705,6 +2743,30 @@ impl SketchEditor {
             }
         }
         (came, veered)
+    }
+
+    /// Keeps the lines a move from `from` to `p` stays on: from an end, or anywhere off the midpoint, on.
+    fn follow_lines(&mut self, sk: &Sketch, from: Option<DVec2>, p: DVec2) {
+        let m = self.screen_metric().unwrap_or(noshape_sketch::ScreenMetric(glam::DMat2::IDENTITY));
+        let (reach, mid_reach) = (self.world_per_px * CURVE_REACH_PX, self.world_per_px * INFERENCE_PX * noshape_sketch::inference::POINT_REACH);
+        let lines = sk.entities().filter_map(|e| match sk.curve(e.id) {
+            Some(Curve2::Line { a, b }) => Some((e.id, a, b)),
+            _ => None,
+        });
+        let followed = lines.filter(|&(id, a, b)| {
+            let on = |q: DVec2| m.len(q - m.closest_on_segment(a, b, q)) <= reach;
+            let off_mid = |q: DVec2| m.len(q - (a + b) * 0.5) > mid_reach;
+            on(p) && (off_mid(p) || self.followed.contains(&id) || from.is_some_and(|q| on(q) && off_mid(q)))
+        });
+        self.followed = followed.map(|(id, ..)| id).collect();
+    }
+
+    /// The Line tool's first line starts on the midpoint of a line the pointer came to from off it.
+    fn start_from_off(&self, sk: &Sketch) -> bool {
+        let Some(start) = self.clicks.first().filter(|_| self.tool == Tool::Line && self.chain_end.is_none()) else { return false };
+        let Some(followed) = &self.start_followed else { return false };
+        let on_mid = |e: EntityId| matches!(sk.curve(e), Some(Curve2::Line { a, b }) if ((a + b) * 0.5 - start.pos).length() <= 1e-9 * (1.0 + start.pos.length()));
+        !followed.iter().any(|e| on_mid(*e))
     }
 
     fn line_start_aligned(&self) -> bool {
@@ -2762,6 +2824,7 @@ impl SketchEditor {
             start_aligned: self.tool == Tool::Line && self.chain_end.is_none() && self.line_start_aligned(),
             came_from: left.0,
             veered_from: left.1,
+            start_from_off: self.start_from_off(sk),
         };
         let mut all = noshape_sketch::infer(sk, p, &ctx);
         // (A woken quadrant wins over its ellipse's centre on the same row or column: live pg164-ell-trim, the start
@@ -3522,9 +3585,13 @@ impl SketchEditor {
     }
 
     /// Whether a press on `entity` is a drag by its `moves`th move, `d` from it: past the click's motion; a spline's
-    /// handle from the third move, 2 px off (live2 splarmpath: 2 moves drag nothing, 2.24 px in 3 does).
+    /// handle from the third move, 2 px off (live2 splarmpath: 2 moves drag nothing, 2.24 px in 3 does); a circle's or
+    /// arc's rim from the third too (live2 rim-drag-1222: nothing after 4 and 8 px, nor after 4 px and a 40 px jump).
     fn starts_drag(&self, sk: &Sketch, entity: EntityId, d: DVec2, moves: usize) -> bool {
         let handle = if is_point(sk, entity) { DragHandle::Point(entity) } else { DragHandle::Entity { id: entity, grab: DVec2::ZERO } };
+        if is_rim(sk, entity) {
+            return moves > 2 && !self.below_drag_start(d);
+        }
         if !sk.is_spline_handle(handle) {
             return !self.below_drag_start(d);
         }
@@ -3712,11 +3779,19 @@ impl SketchEditor {
         };
         if let Some(k) = from {
             let c = self.clicks[0].pos;
-            let prev = self.cursor.unwrap_or(self.clicks[k].pos);
-            let delta = ((p - c).to_angle() - (prev - c).to_angle() + PI).rem_euclid(TAU) - PI;
-            self.center_arc_sweep += delta;
+            let elliptical = self.tool == Tool::EllipticalArc;
+            let prev = self.center_arc_last.filter(|_| elliptical).or(self.cursor).unwrap_or(self.clicks[k].pos);
+            if !elliptical || (p - c).length() >= self.world_per_px {
+                let delta = ((p - c).to_angle() - (prev - c).to_angle() + PI).rem_euclid(TAU) - PI;
+                // Straight over the centre an elliptical arc's goes counter-clockwise (live pg205-ellarc-other-way, 2 takes).
+                let t = ((c - prev).dot(p - prev) / (p - prev).length_squared().max(f64::MIN_POSITIVE)).clamp(0.0, 1.0);
+                let over = elliptical && delta < -FRAC_PI_2 && (prev + (p - prev) * t - c).length() < self.world_per_px;
+                self.center_arc_sweep += if over { delta + TAU } else { delta };
+                self.center_arc_last = Some(p);
+            }
         } else {
             self.center_arc_sweep = 0.0;
+            self.center_arc_last = None;
         }
         let last = self.cursor;
         if last != Some(p) {
@@ -3737,7 +3812,7 @@ impl SketchEditor {
                 match self.tangent_run {
                     Some((u, end, _)) if dir.dot(u) < TANGENT_RUN_TURN_DEG.to_radians().cos() => self.tangent_run = Some((u, end, true)),
                     run => {
-                        self.tangent_run = Some((run.map_or(dir, |r| r.0), p, false));
+                        self.tangent_run = Some((run.and_then(|_| (m.0 * (p - start)).try_normalize()).unwrap_or(dir), p, false));
                         self.tangent_start_aside = self.tangent_start_left_aside(&data.sketch, from, p);
                     }
                 }
@@ -3878,6 +3953,14 @@ impl SketchEditor {
                 for q in passed {
                     self.wake_quad(q);
                 }
+            }
+            if self.tool == Tool::Line {
+                if self.clicks.is_empty() {
+                    self.start_followed = None;
+                } else if self.start_followed.is_none() {
+                    self.start_followed = Some(std::mem::take(&mut self.followed));
+                }
+                self.follow_lines(&data.sketch, self.tool_start_at.or(last), p);
             }
             self.inference = self.infer(&data.sketch, p, shift);
             self.sketch_line_tangent(p);
@@ -4492,14 +4575,16 @@ impl SketchEditor {
     /// Whether the woken edge is still lit with the pointer at `p`: within a Line's hover reach of it on screen, or held
     /// by a sketch's first Line (live2 hm1218-vperp2: PERPENDICULAR exactly while the start edge is lit).
     fn woken_edge_lit(&self, p: DVec2) -> bool {
+        let held = self.edge_held && self.clicks.last().is_some_and(|start| self.woken_edge_within(start.pos, EDGE_HELD_PX));
+        held || self.woken_edge_within(p, EDGE_LIT_PX)
+    }
+
+    /// Whether `p` is within `px` of the woken edge on screen.
+    fn woken_edge_within(&self, p: DVec2, px: f64) -> bool {
         let Some((_, s, e)) = self.woken_edge.as_ref() else { return false };
-        let metric = self.screen_metric();
-        let lit = |p: DVec2| {
-            let d = *e - *s;
-            let q = p - (*s + d * ((p - *s).dot(d) / d.length_squared().max(f64::MIN_POSITIVE)).clamp(0.0, 1.0));
-            metric.as_ref().map_or(q.length(), |m| m.len(q)) <= self.world_per_px * EDGE_LIT_PX
-        };
-        self.edge_held || lit(p)
+        let d = *e - *s;
+        let q = p - (*s + d * ((p - *s).dot(d) / d.length_squared().max(f64::MIN_POSITIVE)).clamp(0.0, 1.0));
+        self.screen_metric().map_or(q.length(), |m| m.len(q)) <= self.world_per_px * px
     }
 
     /// A centre point arc's clicked centre as an alignment anchor, unless it sits on a point (whose own alignments
@@ -5686,6 +5771,15 @@ impl SketchEditor {
         (centre - self.plane_to_screen(q)).abs().max_element() <= self.point_square_px()
     }
 
+    /// The free point a pick at pixel `centre` takes over a Fixed one there, whatever the two distances (live2
+    /// hm1223-fixpick, hm1223-splend): the nearest in reach. `held`: points that can't move.
+    pub fn free_point_over_fixed(&self, sk: &Sketch, centre: DVec2, held: &dyn Fn(EntityId) -> bool) -> Option<EntityId> {
+        let off = |q: DVec2| centre - self.plane_to_screen(q);
+        let hidden = sk.hidden_poles();
+        let points = sk.entities().filter(|e| !e.external && !hidden.contains(&e.id)).filter_map(|e| Some((e.id, off(sk.point(e.id)?))));
+        points.filter(|(e, d)| d.abs().max_element() <= FREE_OVER_FIXED_PX && !held(*e)).min_by(|a, b| a.1.length().total_cmp(&b.1.length())).map(|x| x.0)
+    }
+
     /// [`Self::in_pixel_square`] for a fit spline handle's tip.
     pub fn in_handle_tip_square(&self, q: DVec2, centre: DVec2) -> bool {
         (centre - self.plane_to_screen(q)).abs().max_element() <= HANDLE_TIP_SQUARE_PX
@@ -6217,13 +6311,14 @@ impl SketchEditor {
                 Self::apply_auto(sk, b, Some(line), &autos_b);
                 // Live2 2c8f8ecd87, 1ccf3e4d40: both points at the last line's points' pixel x take one VERTICAL, the
                 // ends' (live2 ev1213-sketch-drag-line-end-2p5-off-other-line-end: the new end dragged takes the last
-                // line's end along under it, the starts stay).
+                // line's end along under it, the starts stay). The very x: in a tilted view a third of a pixel off gives
+                // none (live sn152-near-horizontal).
                 if let (true, Some((p, q))) = (fresh, self.line_ends)
                     && let (Some(pp), Some(pq), Some(pa), Some(pb)) = (sk.point(p), sk.point(q), sk.point(a), sk.point(b))
                     && a != p
                     && b != q
-                    && (pa.x - pp.x).abs() < self.world_per_px * 0.5
-                    && (pb.x - pq.x).abs() < self.world_per_px * 0.5
+                    && (pa.x - pp.x).abs() < self.world_per_px * 0.05
+                    && (pb.x - pq.x).abs() < self.world_per_px * 0.05
                     // (Once: a point already plumb with another takes no second, live2 ev1214-sketch-*-toolbar-*: the
                     // start above the first line's start on the Origin; dimension-placement-distance-r1: the end below
                     // the first line's end, woken by the walk off it: one VERTICAL.)
@@ -7479,6 +7574,7 @@ impl SketchEditor {
                     DragHandle::Entity { .. } => Vec::new(),
                 };
                 self.drag_with = self.selection_dragged_along(sk, entity, handle, start);
+                self.drag_rim = if self.drag_with.is_none() { rim_off(sk, handle, p) } else { DVec2::ZERO };
                 // A drag aligns only with points it snaps onto itself.
                 self.woken.clear();
                 self.woken_mids.clear();
@@ -7829,7 +7925,7 @@ impl SketchEditor {
 
     /// With a selection moved along, the pressed point keeps its place off the pointer (live2 hm1219-hooksnap s628, s648).
     fn drag_off(&self) -> DVec2 {
-        self.drag_with.as_ref().map_or(DVec2::ZERO, |(_, off, _)| *off)
+        self.drag_with.as_ref().map_or(self.drag_rim, |(_, off, _)| *off)
     }
 
     /// The selection's points moved along with a drag's handle at `p`.
@@ -8140,13 +8236,9 @@ impl SketchEditor {
                 // A loose spline keeps its end derivatives through the drop too (live drag16-sk-spline-end s14: its end
                 // let go level with the Origin, HORIZONTAL added, the derivatives as drawn).
                 let spline_ends = data.sketch.loose_fit_spline_ends(handle);
-                let on_handle = match handle {
-                    DragHandle::Point(id) => data.sketch.entities().filter_map(|e| e.spline_handles()).any(|(a, b)| id == a || id == b),
-                    DragHandle::Entity { id, .. } => data.sketch.entity(id).is_some_and(|e| e.handle_of.is_some()),
-                };
-                if on_handle && !self.selection.is_empty() {
-                    self.after_box = Some(BoxClick::SplineHandle);
-                }
+                // Any geometry drag swallows the next click, wherever it lands; the second acts (live2 hm1223-dragclick3,
+                // hm1222-dragclick2, t1 = t2: with something selected or nothing, 5 s later too, undone first too).
+                self.after_box = Some(BoxClick::Any);
                 // A point the drag couldn't move takes nothing from where the pointer let go (live drag16-sk-arc-center:
                 // a semicircle's centre held on its ends' midpoint, dragged off the axis: no HORIZONTAL added).
                 let stuck = |id: EntityId| drag_origin.as_ref().and_then(|o| o.point(id)).zip(data.sketch.point(id)).is_some_and(|(a, b)| a.distance(b) < self.world_per_px * 0.5);
@@ -8225,8 +8317,9 @@ impl SketchEditor {
                 let (lo, hi) = (a.min(b), a.max(b));
                 let px = if self.screen_map.is_some() { 1.0 } else { self.world_per_px };
                 if (hi - lo).length() > px * 3.0 {
-                    // Left to right: window (entirely inside); right to left: crossing.
-                    let crossing = b.x < a.x;
+                    // Left to right: window (entirely inside); right to left, by a pixel or more: crossing (live2
+                    // hm1223-boxvert2: straight up or down is a window).
+                    let crossing = a.x - b.x > px * 0.5;
                     // A curve's own points (its ends, a circle's centre) come with it, not as picks of their own (live
                     // sketch-mirror-preselected-batch: a line and a circle boxed, 2 selected); a lone point is one.
                     let owned: std::collections::HashSet<EntityId> = data.sketch.entities().filter(|e| e.kind() != EntityKind::Point).flat_map(|e| e.point_refs()).collect();
@@ -8252,7 +8345,7 @@ impl SketchEditor {
                     }
                     let small = (hi - lo).max_element() < SMALL_BOX_PX * px;
                     self.after_box = Some(if small { BoxClick::Any } else if crossing { BoxClick::Added(added) } else { BoxClick::Window });
-                } else if after_box.as_ref().is_some_and(|b| b.swallows() || *b == BoxClick::SplineHandle) {
+                } else if after_box.as_ref().is_some_and(BoxClick::swallows) {
                     // An empty click after a small box or a spline handle's drag does nothing.
                 } else if after_box == Some(BoxClick::TextPaste { clicked: false }) {
                     self.after_box = Some(BoxClick::TextPaste { clicked: true });
@@ -9886,6 +9979,7 @@ impl SketchEditor {
                 }
             }
             if !ids.is_empty() {
+                unlink_patterns_along(data, &ids);
                 data.sketch.remove_entities(&ids);
                 changed = true;
             }
@@ -10007,11 +10101,17 @@ impl SketchEditor {
 
     /// A drawing tool is about to start: with the Construction button lit by what is selected, it draws construction
     /// (live2 ev1214-session-sketch-2 s115: a spline handle's tip picked, `c`, a construction circle).
+    /// Mirror and the patterns keep it lit till they end, whatever is picked then (live2 ev1214-probe-sketch-mirror-
+    /// construction-line s86-s98, sketch-mirror-construction-line s15-s17, ev1214-session-sketch-2 s139, s154); Mirror
+    /// with nothing selected too (live2 mirror-construction-lit: the button as it was just before, Escape puts it out).
     pub fn draw_as_shown(&mut self, data: &SketchData, tool: Tool) {
-        if tool.draws() && !self.selection.is_empty() && self.construction_shown(data) {
+        let shown = self.construction_shown(data);
+        let lit = shown && !self.selection.is_empty();
+        if tool.draws() && lit {
             self.construction = true;
             self.construction_from_selection = false;
         }
+        self.construction_kept = shown && tool == Tool::Mirror || lit && matches!(tool, Tool::LinearPattern | Tool::CircularPattern);
     }
 
     /// The Construction button's state (live 1853 addendum): construction
@@ -10039,7 +10139,9 @@ impl SketchEditor {
         if !self.construction && self.construction_from_selection && picked {
             return false;
         }
-        if self.tool == Tool::Offset && self.offset_centre_shown {
+        if self.tool == Tool::Offset && self.offset_centre_shown
+            || self.construction_kept && matches!(self.tool, Tool::Mirror | Tool::LinearPattern | Tool::CircularPattern)
+        {
             return true;
         }
         // (Not with Offset or a Transform / pattern, a construction curve selected: live om204-offset-construction,
@@ -10076,7 +10178,10 @@ impl SketchEditor {
             is_point(sk, id) && owners.peek().is_some() && owners.all(|e| e.construction && data.text_of_entity(e.id).is_some())
         };
         // (Model geometry counts as solid: live text23-dim-corner s26, the corner and a part's edge, Dimension shown.)
-        let counted = |id: EntityId| centre(id) || lone(id) || construction_end(id) || sk.entity(id).is_some_and(|e| e.external || (!is_point(sk, id) && !e.reference_only));
+        // (A solid curve's end counts as solid beside others: live ev1215-fillet-corner-order--t1 s40, a line's end and a
+        // circle's centre, Dimension shown; sketch-hover-over-d s65, a spline's end and its handle.)
+        let solid_end = |id: EntityId| is_point(sk, id) && sk.entities().any(|e| !is_point(sk, e.id) && !e.construction && !e.reference_only && e.center() != Some(id) && e.point_refs().contains(&id));
+        let counted = |id: EntityId| centre(id) || lone(id) || construction_end(id) || solid_end(id) || sk.entity(id).is_some_and(|e| e.external || (!is_point(sk, id) && !e.reference_only));
         let shown = self.selection.iter().copied().chain(self.picks.iter().map(|p| p.0)).filter(|id| counted(*id));
         // (A selected text, all its box lines, is one solid entity: live text23-hover-select s24, nothing shown; some of
         // its box's sides are construction: text23-box-select s22.)
@@ -12528,6 +12633,35 @@ pub fn centre_pasted_sketch(data: &mut SketchData) {
     data.sketch.solve();
 }
 
+/// A linear pattern whose direction line is among `ids`, about to be deleted, goes with it; its copies stay (live2
+/// hm1217-cpat-c, 2 takes).
+fn unlink_patterns_along(data: &mut SketchData, ids: &[EntityId]) {
+    let sk = &data.sketch;
+    let on = |p: EntityId| sk.constraints().filter_map(move |c| match c.kind {
+        ConstraintKind::Coincident { a, b } if a == p => Some(b),
+        ConstraintKind::Coincident { a, b } if b == p => Some(a),
+        _ => None,
+    }).collect::<Vec<_>>();
+    let lines: Vec<(Vec<EntityId>, Vec<EntityId>)> = ids.iter().filter(|e| sk.kind(**e) == Some(EntityKind::Line)).filter_map(|e| sk.endpoints(*e)).map(|(a, b)| (on(a), on(b))).collect();
+    let mut gone: Vec<u32> = Vec::new();
+    let mut links: Vec<ConstraintId> = Vec::new();
+    for p in data.patterns.iter().filter(|p| !p.circular) {
+        let copies: Vec<EntityId> = p.instances.iter().flatten().map(|e| EntityId(*e)).flat_map(|e| sk.entity(e).map(|x| x.point_refs().to_vec()).unwrap_or_default().into_iter().chain([e])).collect();
+        let own = || sk.constraints().filter_map(|c| match c.kind {
+            ConstraintKind::PatternLink { inst, ref_seed, ref_inst, .. } if copies.contains(&inst) => Some((c.id, ref_seed, ref_inst)),
+            _ => None,
+        });
+        if own().any(|(_, s, i)| lines.iter().any(|(a, b)| a.contains(&s) && b.contains(&i))) {
+            gone.push(p.id);
+            links.extend(own().map(|l| l.0));
+        }
+    }
+    for c in links {
+        let _ = data.sketch.remove_constraint(c);
+    }
+    data.patterns.retain(|p| !gone.contains(&p.id));
+}
+
 /// A pattern's seed and instance curves still in the sketch (their centre points aren't selected with them).
 fn pattern_members(data: &SketchData, id: u32) -> Vec<EntityId> {
     let ids = data.patterns.iter().filter(|p| p.id == id).flat_map(|p| p.seeds.iter().chain(p.instances.iter().flatten()));
@@ -13896,9 +14030,9 @@ fn slid_onto(on: DVec2, dir: DVec2, at: DVec2, way: Option<DVec2>) -> DVec2 {
 /// Coincident on lines: the first drawn keeps its line, the others turn about their midpoints onto it, an end plumb or
 /// level with another point staying so (live ev1214-sketch-three-lines-selected-toolbar-coincident s39: all at line 1's
 /// 9 deg). Ends plumb with a held point on that line go to it, and every free end slides back along the line by the foot
-/// of the nearest of them (live hm1222-coinlines-b to -f; two lines without one are the solver's). When the line nearest
-/// line 1 has no such end, it joins line 1 first and both then turn to the plumb line's direction, which only drops onto
-/// the held point (live hm1222-coinlines-e, -g2: drawn third or second alike).
+/// of the nearest of them (live hm1222-coinlines-b to -f; two lines without one are the solver's). When the line of
+/// that nearest end is narrower than line 1 (its x reach, for a plumb end), all take its direction instead and it only
+/// drops onto the held point (live hm1222-coinlines-e, -g2, -g4, -h1 to -k8: its length, angle and distance don't matter).
 fn place_coincident_lines(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
     if c != ConstraintTool::Coincident || ids.len() < 2 {
         return;
@@ -13931,10 +14065,9 @@ fn place_coincident_lines(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) 
         .filter(|(_, q, _)| (*q - on).perp_dot(dir).abs() < 1e-9)
         .collect();
     let nearest = tied.iter().min_by(|x, y| x.2.length().total_cmp(&y.2.length())).copied();
-    let off_line_1 = |i: usize| ((lines[i].0 + lines[i].1) * 0.5 - on).perp_dot(dir).abs();
-    let first = (0..lines.len()).min_by(|x, y| off_line_1(*x).total_cmp(&off_line_1(*y)));
+    let narrower = |i: usize, off: DVec2| off.try_normalize().is_some_and(|up| (lines[i].1 - lines[i].0).perp_dot(up).abs() + 1e-6 < (to - on).perp_dot(up).abs());
     if let Some((turner, q, off)) = nearest
-        && first.is_some_and(|f| tied.iter().all(|t| t.0 != f))
+        && narrower(turner, off)
         && !held(kept)
         && let Some(way) = (lines[turner].1 - lines[turner].0).try_normalize()
     {
@@ -15206,6 +15339,32 @@ mod tests {
     /// Trim trims the hovered part of a cross on any side, down to the crossing (DECISIONS 4a21e974ae: live2 ev1214
     /// trimmed the right and top parts, and the left too wherever its hover registered, -trim-hovered-right-part-27,
     /// 370d97b4; its left and bottom takes without a hover trimmed nothing, not ported).
+    /// Live2 hm1223-boxvert2: a box dragged straight up across a line, or 3 px to the right, takes nothing; 1 or 3 px to
+    /// the left takes the line.
+    #[test]
+    fn a_box_dragged_straight_up_is_a_window() {
+        for (dx, taken) in [(-1e-9, 0), (0.0, 0), (3.0, 0), (-1.0, 1), (-3.0, 1)] {
+            let (mut ed, mut d) = editor(Tool::Select);
+            d.sketch.add_line(v(0.01, 0.01), v(0.04, 0.01));
+            drag(&mut ed, &mut d, v(0.025, 0.004), v(0.025 + dx * PX, 0.016));
+            assert_eq!(ed.selection.len(), taken, "{dx} px across");
+        }
+    }
+
+    /// Live sk546-drag-equal-circles-rim: both circles grow together, their centres staying.
+    #[test]
+    fn a_rim_drag_grows_both_equal_circles() {
+        let (mut ed, mut d) = editor(Tool::Select);
+        let a = d.sketch.add_circle(v(0.012088, 0.0150212), 0.0040886);
+        let b = d.sketch.add_circle(v(0.0300423, 0.0150212), 0.0040886);
+        d.sketch.add_constraint(ConstraintKind::Equal { a: b, b: a }).unwrap();
+        drag(&mut ed, &mut d, v(0.016, 0.015), v(0.019, 0.015));
+        let got = [a, b].map(|c| match d.sketch.curve(c) { Some(Curve2::Circle { center, radius }) => (center, radius), _ => panic!("a circle") });
+        for ((c, r), x) in got.into_iter().zip([0.012088, 0.0300423]) {
+            assert!((r - 0.0069328).abs() < 3e-4 && (c - v(x, 0.0150212)).length() < 1e-6, "{got:?}");
+        }
+    }
+
     #[test]
     fn trim_trims_the_hovered_part_of_a_cross_on_any_side() {
         let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
@@ -16094,6 +16253,28 @@ mod tests {
         assert_eq!(count(&d, EntityKind::EllipticalArc), 1, "{picked:?}");
     }
 
+    /// Live pg205-ellarc-other-way, -other-way2: from (0, 8) straight down over the centre to (0, -8), half a pixel off it
+    /// either side, the left half comes out; walked round the right side, that one.
+    #[test]
+    fn an_elliptical_arc_walked_over_its_centre_goes_counter_clockwise() {
+        for (x, round) in [(0.5, false), (-0.5, false), (0.5, true)] {
+            let (mut ed, mut d) = editor(Tool::EllipticalArc);
+            for p in [v(0.0, 0.0), v(0.0201, 0.0), v(0.0, 0.0081)] {
+                ed.pointer_move(&mut d, p, false, false);
+                click(&mut ed, &mut d, p);
+            }
+            for k in 1..=6 {
+                let f = f64::from(k) / 6.0;
+                let p = if round { DVec2::from_angle(FRAC_PI_2 - PI * f) * 0.0081 } else { v(x * PX, 0.0081 - 0.0162 * f) };
+                ed.pointer_move(&mut d, p, false, false);
+            }
+            click(&mut ed, &mut d, v(0.0, -0.0081));
+            let arc = d.sketch.entities().find(|e| e.kind() == EntityKind::EllipticalArc).unwrap().id;
+            let start = d.sketch.endpoints(arc).and_then(|(a, _)| d.sketch.point(a)).unwrap();
+            assert_eq!(start.y > 0.0, !round, "{x} {round}: starts at {start}");
+        }
+    }
+
     /// Live xf-mirror-1206 om399-mirror-across2: a circle crossing the mirror line isn't mirrored, the line unselected;
     /// one clear of it is (om204-mirror-two).
     #[test]
@@ -16466,7 +16647,8 @@ mod tests {
     /// Live2 2c8f8ecd87, 1ccf3e4d40 (Top, 3.6 px/mm): a line (10.19, 5.09)-(30.01, 5.09), then Escape once or twice
     /// and l, or the next stroke dragged with the tool on: a line drawn the same way with both points at the first's
     /// pixel x takes one point VERTICAL. None after the Line button, after a click in Select (live
-    /// ev1212-sketch-line-selected-q-then-new-line: Escape, the line clicked, q), drawn the other way, 1 px off, only the
+    /// ev1212-sketch-line-selected-q-then-new-line: Escape, the line clicked, q), drawn the other way, 1 px off (or a third
+    /// of one, live sn152-near-horizontal in the tilted view), only the
     /// start or only the end there, slanted, or with a stroke between; vertical lines (5,5)-(5,25), (15,5)-(15,25) get no
     /// HORIZONTAL. Nor with model edges in the plane (live sk547-two-selected-esc-tool, ev1214-session-hover-on-selected).
     #[test]
@@ -16494,7 +16676,7 @@ mod tests {
         type Seg = ((f64, f64), (f64, f64));
         let (first, level): (Seg, Seg) = (((10.1885, 5.0943), (30.0148, 5.0943)), ((10.1885, 15.0074), (30.0148, 15.0074)));
         let px = 1.0 / 3.6;
-        let cases: [(&str, Seg, Seg, Option<Seg>, usize); 13] = [
+        let cases: [(&str, Seg, Seg, Option<Seg>, usize); 14] = [
             ("once", first, level, None, 1),
             ("model", first, level, None, 0),
             ("clicked", first, level, None, 0),
@@ -16503,6 +16685,7 @@ mod tests {
             ("button", first, level, None, 0),
             ("once", first, (level.1, level.0), None, 0),
             ("once", first, ((level.0.0 + px, level.0.1), (level.1.0 + px, level.1.1)), None, 0),
+            ("once", ((4.998, 5.1114), (35.051, 5.1114)), ((4.8847, 15.2208), (35.1392, 15.2208)), None, 0),
             ("once", first, (level.0, (25.1, 15.0074)), None, 0),
             ("once", first, ((14.0, 15.0074), level.1), None, 0),
             ("once", first, ((20.1, 25.2), level.1), None, 0),
@@ -19666,6 +19849,20 @@ mod tests {
         assert!((radius - 0.01).abs() < 1e-9, "radius {radius}");
     }
 
+    /// Live sketch-hover-over-a s38-s39: a Fixed arc's radius opens its value box.
+    #[test]
+    fn a_fixed_arc_takes_a_radius_dimension() {
+        let (mut ed, mut d) = editor(Tool::Dimension);
+        let mm = |x: f64, y: f64| v(x / 1000.0, y / 1000.0);
+        let arc = d.sketch.add_arc(mm(-30.1235, -27.1485), mm(-20.1668, -19.5924), mm(-40.1472, -19.6814));
+        d.sketch.add_constraint(ConstraintKind::Fix { entity: arc }).unwrap();
+        click(&mut ed, &mut d, mm(-30.1, -14.6492));
+        assert_eq!(ed.picks.first().map(|p| p.0), Some(arc));
+        click(&mut ed, &mut d, mm(-30.0, -8.0));
+        assert!(d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Radius { curve, .. } if curve == arc)), "{:?}", ed.toast);
+        assert!(ed.dim_edit.is_some());
+    }
+
     #[test]
     fn a_picked_circle_centre_shows_construction() {
         for centre in [true, false] {
@@ -19680,6 +19877,16 @@ mod tests {
             ed.tool_up(&mut d, p);
             assert_eq!((ed.picks.len(), ed.construction_shown(&d)), (1, centre));
         }
+        // A line's end and then a circle's centre: Dimension stays shown (live ev1215-fillet-corner-order--t1 s40).
+        let (mut ed, mut d) = editor(Tool::Dimension);
+        let circle = d.sketch.add_circle(v(0.03, 0.0), 0.004);
+        let line = d.sketch.add_line(v(0.0, 0.02), v(0.03, 0.02));
+        let (end, centre) = (d.sketch.endpoints(line).unwrap().0, d.sketch.entity(circle).unwrap().center().unwrap());
+        for (p, e) in [(v(0.0, 0.02), end), (v(0.03, 0.0), centre)] {
+            ed.tool_down(&mut d, p, Some(e), false, false);
+            ed.tool_up(&mut d, p);
+        }
+        assert_eq!((ed.picks.len(), ed.construction_shown(&d)), (2, false), "a line's end and a circle's centre");
         // A construction line's end doesn't (live2 ev1214-session-sketch-heavy s53), a text box's corner does (live
         // text23-dim-corner).
         let (mut ed, mut d) = editor(Tool::Dimension);
@@ -24141,8 +24348,9 @@ mod tests {
             let kinds: Vec<&str> = d.sketch.constraints().map(|c| c.kind.name()).collect();
             assert_eq!(kinds.contains(&"Vertical"), keeps, "walked to {first:?}: {kinds:?}");
         }
-        // Hovers round the arc, the second 30 degrees off the first (live sk35-tangent-arc-drag-line-start, its pixels).
-        {
+        // Hovers round the arc, the second 30 degrees off the first (live sk35-tangent-arc-drag-line-start, its pixels; the
+        // line's end on the pixel and half a pixel off it).
+        for end in [(1191.0, 501.0), (1190.6, 501.5)] {
             let (mut ed, mut d) = editor(Tool::Line);
             let px = |x: f64, y: f64| v((x - 1083.0) * PX, (519.5 - y) * PX);
             let go = |ed: &mut SketchEditor, d: &mut SketchData, a: (f64, f64), b: (f64, f64)| {
@@ -24153,8 +24361,8 @@ mod tests {
                 }
             };
             click(&mut ed, &mut d, px(1101.0, 501.0));
-            go(&mut ed, &mut d, (1101.0, 501.0), (1191.0, 501.0));
-            click(&mut ed, &mut d, px(1191.0, 501.0));
+            go(&mut ed, &mut d, (1101.0, 501.0), end);
+            click(&mut ed, &mut d, px(end.0, end.1));
             ed.set_tool(Tool::Select);
             ed.set_tool(Tool::TangentArc);
             go(&mut ed, &mut d, (1250.0, 200.0), (1181.0, 501.0));
@@ -24166,7 +24374,7 @@ mod tests {
             }
             click(&mut ed, &mut d, px(1191.0, 428.0));
             let kinds: Vec<&str> = d.sketch.constraints().map(|c| c.kind.name()).collect();
-            assert!(kinds.contains(&"Vertical"), "round the arc: {kinds:?}");
+            assert!(kinds.contains(&"Vertical"), "round the arc from {end:?}: {kinds:?}");
         }
         // Straight to the end, in one move or walked, it drops (hm1218-vperp A1, A2).
         for walked in [false, true] {
@@ -24213,6 +24421,28 @@ mod tests {
         assert!(d.sketch.solve().is_solved());
         let radii: Vec<f64> = d.sketch.entities().filter_map(|e| match d.sketch.curve(e.id) { Some(Curve2::Circle { radius, .. }) => Some(radius), _ => None }).collect();
         assert!(radii.iter().all(|r| (r - radii[0]).abs() < 1e-9), "{radii:?}");
+    }
+
+    /// Live2 hm1217-cpat-c (2 takes): the direction line of a linear pattern deleted takes the pattern with it, the circles
+    /// stay.
+    #[test]
+    fn a_linear_pattern_goes_with_its_deleted_direction_line() {
+        let (mut ed, mut d) = editor(Tool::Select);
+        let c = d.sketch.add_circle(v(0.0201, 0.0), 0.00496);
+        ed.selection = vec![c];
+        ed.set_tool(Tool::LinearPattern);
+        ed.pattern_count = 3;
+        ed.pattern_distance = 0.025;
+        ed.pattern_angle = 0.0;
+        click(&mut ed, &mut d, v(0.09, 0.04));
+        assert_eq!(d.patterns.len(), 1);
+        ed.set_tool(Tool::Select);
+        ed.selection = d.sketch.entities().filter(|e| e.kind() == EntityKind::Line).map(|e| e.id).collect();
+        assert!(ed.delete_selection(&mut d));
+        assert!(d.patterns.is_empty());
+        assert_eq!(d.sketch.entities().filter(|e| e.kind() == EntityKind::Circle).count(), 3);
+        let kinds: Vec<&str> = d.sketch.constraints().map(|c| c.kind.name()).collect();
+        assert!(kinds.is_empty(), "{kinds:?}");
     }
 
     /// Live2 hm1218-patdir 1-6: a linear pattern's direction line starts at the seeds' leftmost point, the lowest of
@@ -24798,15 +25028,27 @@ mod tests {
         let two: L = [0., 0., 20.6425, 3.2519];
         let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
         // (take, lines as drawn, picks, live's lines after)
-        let takes: [Take; 7] = [
+        let takes: [Take; 18] = [
             ("a", vec![ONE, [3.029, 10.0508, 23.1307, 16.1089], [7.1595, 22.1669, 25.0582, 30.1525]], vec![0, 1, 2], vec![ONE, [4.4043, 0.6938, 25.1432, 3.9609], [10.0597, 1.5848, 29.4203, 4.6347]]),
             ("b", vec![ONE, TWO], vec![0, 1], vec![slid, two]),
             ("c", vec![ONE, TWO, [0., 22.1669, 18.1741, 30.1525]], vec![0, 2, 1], vec![slid, two, [0., 0., 21.1479, 3.3315]]),
             ("d2", vec![ONE, [0., 22.1669, 14.0436, 31.2539], [0., 10.0508, 27.2611, 15.0074]], vec![0, 1, 2], vec![slid, [0., 0., 17.6744, 2.7843], [0., 0., 27.3667, 4.3112]]),
             ("f", vec![ONE, TWO, [7.1595, 22.1669, 25.0582, 30.1525]], vec![0, 1, 2], vec![slid, two, [8.5147, 1.3414, 27.8753, 4.3913]]),
-            // The nearest line free: the plumb one, farther off, turns the two others to its own direction.
+            // The nearest plumb line narrower than line 1: the others turn to its own direction.
             ("e", vec![ONE, [3.029, 10.0508, 23.1307, 16.1089], [0., 22.1669, 18.1741, 30.1525]], vec![0, 2, 1], vec![[0., 0., 10.1589, 4.4637], [-4.3896, -1.9288, 14.8314, 6.5168], [0., 0., 18.1741, 7.9856]]),
             ("g2", vec![ONE, [0., 22.1669, 16.5219, 29.6018], [3.029, 10.0508, 23.1307, 15.0074]], vec![0, 1, 2], vec![[0., 0., 9.9341, 4.4703], [0., 0., 16.5219, 7.4349], [-4.5027, -2.0262, 14.3775, 6.4699]]),
+            ("g4", vec![ONE, [0., 22.1669, 16.5219, 29.6018], [3.029, 34.0076, 23.406, 40.0656]], vec![0, 1, 2], vec![[0., 0., 9.9341, 4.4703], [0., 0., 16.5219, 7.4349], [-1.1538, -0.5192, 18.2323, 8.2045]]),
+            ("h1", vec![ONE, [0., 22.1669, 16.5219, 27.1235]], vec![0, 1], vec![[0., 0., 13.3014, 3.9904], [0., 0., 16.5219, 4.9566]]),
+            ("h2", vec![ONE, [0., 10.0508, 16.5219, 17.4857]], vec![0, 1], vec![[0., 0., 14.4682, 6.5107], [0., 0., 16.5219, 7.4349]]),
+            ("h3", vec![ONE, [0., 22.1669, 16.5219, 29.6018]], vec![0, 1], vec![[0., 0., 9.9341, 4.4703], [0., 0., 16.5219, 7.4349]]),
+            ("k1", vec![ONE, [0., 10.0508, 16.5219, 15.0074]], vec![0, 1], vec![[0., 0., 16.6361, 4.9908], [0., 0., 16.5219, 4.9566]]),
+            ("k3", vec![ONE, [0., 22.1669, 17.0726, 36.4859]], vec![0, 1], vec![[0., 0., 3.5616, 2.9871], [0., 0., 17.0726, 14.319]]),
+            ("k6b", vec![ONE, [0., 22.1669, 17.0726, 58.2397]], vec![0, 1], vec![[0., 0., -1.767, -3.7336], [0., 0., 17.0726, 36.0728]]),
+            ("k8", vec![ONE, [0., 10.0508, 16.5219, 15.0074], [0., 22.1669, 23.1307, 32.6308]], vec![0, 1, 2], vec![[0., 0., 16.6361, 4.9908], [0., 0., 16.5219, 4.9566], [0., 0., 24.3296, 7.2989]]),
+            // As wide as line 1 or wider: line 1's direction, whatever its length.
+            ("k2", vec![ONE, [0., 22.1669, 23.1307, 32.6308]], vec![0, 1], vec![[0., 0., 16.6942, 2.6299], [0., 0., 24.6286, 3.8799]]),
+            ("k5", vec![ONE, [0., 10.0508, 23.1307, 16.935]], vec![0, 1], vec![[0., 0., 18.5566, 2.9233], [0., 0., 23.7341, 3.7389]]),
+            ("k7", vec![ONE, [0., 40.0656, 22.5799, 22.1669]], vec![0, 1], vec![[0., 0., 13.9428, 2.1965], [0., 0., 23.8721, 3.7607]]),
         ];
         for (take, drawn, picks, live) in takes {
             let mut sk = Sketch::new();
@@ -26295,6 +26537,30 @@ mod tests {
         assert!(ed.selection.is_empty(), "the second");
     }
 
+    /// Live2 hm1223-dragclick3 (t1 = t2): the click after any geometry drag changes nothing, on another entity or empty
+    /// space, with something selected or nothing; the one after it acts.
+    #[test]
+    fn the_click_after_a_geometry_drag_changes_nothing() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        for (selected, on_circle) in [(true, false), (true, true), (false, true)] {
+            let (mut ed, mut d) = editor(Tool::Select);
+            let line = d.sketch.add_line(mm(-20.0, 0.0), mm(20.0, 0.0));
+            let circle = d.sketch.add_circle(mm(0.0, 40.0), 0.005);
+            if selected {
+                ed.selection.push(line);
+            }
+            let kept = ed.selection.clone();
+            drag(&mut ed, &mut d, mm(10.0, 0.0), mm(10.0, 4.0));
+            assert!((d.sketch.point(d.sketch.endpoints(line).unwrap().0).unwrap() - mm(-20.0, 0.0)).length() > 1e-3, "the line moved");
+            let at = if on_circle { mm(5.0, 40.0) } else { mm(-40.0, -40.0) };
+            click(&mut ed, &mut d, at);
+            assert_eq!(ed.selection, kept, "the first click, {selected} {on_circle}");
+            click(&mut ed, &mut d, at);
+            assert_eq!(ed.selection.contains(&circle), on_circle, "the second, {selected}");
+            assert!(on_circle || ed.selection.is_empty());
+        }
+    }
+
     /// Live2 splarmpath: the spline selected, its end handle's tip dragged: the spline gives way to it (it doesn't move
     /// along), its ends sliding level and its start derivative kept.
     #[test]
@@ -27269,6 +27535,57 @@ mod tests {
         let during = (ed.selection.clone(), ed.construction_shown(&d));
         ed.cancel();
         assert_eq!((before, during, ed.tool, ed.construction_shown(&d)), (true, (vec![], true), Tool::Select, false));
+    }
+
+    /// Live2 ev1214-probe-sketch-mirror-construction-line s86-s99, ev1214-session-sketch-2 s139: Mirror or a pattern
+    /// started on a construction line keeps Construction lit till Escape; a construction line picked by Mirror (s48,
+    /// hm1221-userflow4 s418) or taken to Transform (tf203-construction-direct) doesn't light it.
+    #[test]
+    fn mirror_and_patterns_started_on_a_construction_line_keep_construction_lit() {
+        for (tool, kept) in [(Tool::Mirror, true), (Tool::LinearPattern, true), (Tool::CircularPattern, true), (Tool::Transform, false)] {
+            let (mut ed, mut d) = editor(Tool::Select);
+            let line = d.sketch.add_line(v(0.0, -0.01), v(0.0, 0.03));
+            d.sketch.set_construction(line, true).unwrap();
+            ed.selection.push(line);
+            ed.draw_as_shown(&d, tool);
+            ed.set_tool(tool);
+            let started = ed.construction_shown(&d);
+            ed.selection.clear();
+            let picked = ed.construction_shown(&d);
+            ed.set_tool(Tool::Select);
+            assert_eq!((started, picked, ed.construction_shown(&d)), (kept, kept, false), "{tool:?}");
+            ed.draw_as_shown(&d, tool);
+            ed.set_tool(tool);
+            ed.selection.push(line);
+            assert!(!ed.construction_shown(&d), "{tool:?}: picked by the tool");
+        }
+    }
+
+    /// Live2 mirror-construction-lit (hm1223-mirrorlit, two takes): Mirror keeps the Construction button as it was just
+    /// before; the Escape that ends it puts the button out.
+    #[test]
+    fn mirror_keeps_the_construction_button_as_it_was() {
+        // (a line selected, it is construction, the button pressed; lit before Mirror and under it)
+        for (selected, construction, pressed, lit) in [(true, false, true, true), (false, false, true, true), (true, true, true, false), (true, false, false, false)] {
+            let (mut ed, mut d) = editor(Tool::Select);
+            let line = d.sketch.add_line(v(0.0, -0.01), v(0.0, 0.03));
+            d.sketch.set_construction(line, construction).unwrap();
+            if selected {
+                ed.selection.push(line);
+            }
+            if pressed {
+                ed.toggle_construction(&mut d);
+            }
+            let before = ed.construction_shown(&d);
+            ed.draw_as_shown(&d, Tool::Mirror);
+            ed.set_tool(Tool::Mirror);
+            let under = ed.construction_shown(&d);
+            while ed.tool != Tool::Select {
+                assert!(ed.cancel());
+            }
+            ed.selection.clear();
+            assert_eq!((before, under, ed.construction_shown(&d)), (lit, lit, false), "selected {selected}, construction {construction}, pressed {pressed}");
+        }
     }
 
     /// Live2 hms1215-dim-c, -trim-a/b/c: Dimension and Trim drop a selected model edge when they start; Trim drops a
@@ -28474,6 +28791,44 @@ mod tests {
         assert!((r(a) - 9.85).abs() < 0.1 && (r(b) - r(a)).abs() < 1e-6, "{} {}", r(a), r(b));
     }
 
+    /// Live2 rim-drag-1222 (0.27536 mm per px): a dragged arc is held by its point nearest the pointer where the drag
+    /// starts, its third move. A lone arc keeps its centre, a sized one (a fillet's, a slot's cap) its radius; the centre
+    /// goes straight to it. (`(moves, centre x, y, radius)`, 4 px each.)
+    #[test]
+    fn an_arcs_rim_is_dragged_by_its_point_under_the_drags_start() {
+        let cases = [
+            // Arc before, its angles (deg), the press (px), one move (px), sized, live's arc after n moves.
+            ([55.4259, 20.3199, 19.7489], [-0.2336, 91.0239], (1334.0, 395.0), (-4.0, 0.0), false, [(2, 55.4259, 20.3199, 19.7489), (3, 55.4259, 20.3199, 17.9369), (6, 55.4259, 20.3199, 16.5916), (12, 55.4259, 20.3199, 15.7447)]),
+            ([55.0296, 20.0656, 20.0000], [0.0000, 90.0000], (1334.0, 395.0), (-4.0, 0.0), true, [(2, 55.0296, 20.0656, 20.0000), (3, 54.1201, 18.4657, 20.0000), (6, 53.9393, 17.0299, 20.0000), (12, 55.2780, 15.8879, 20.0000)]),
+            ([40.2033, 45.0222, 10.0000], [-270.0000, -90.0000], (1196.0, 339.0), (0.0, 4.0), true, [(2, 40.2033, 45.0222, 10.0000), (3, 40.1681, 45.0159, 10.0000), (6, 39.2220, 44.5191, 10.0000), (12, 36.7835, 40.9816, 10.0000)]),
+            ([40.2033, 45.0222, 10.0000], [-270.0000, -90.0000], (1196.0, 339.0), (-4.0, 0.0), true, [(2, 40.2033, 45.0222, 10.0000), (3, 37.1872, 45.8827, 10.0000), (6, 34.0203, 46.4205, 10.0000), (12, 27.5324, 47.0477, 10.0000)]),
+        ];
+        let at = |x: f64, y: f64| v((x - 1082.0) / 3.63154e3, (519.5 - y) / 3.63154e3);
+        for (before, angles, press, step, sized, after) in cases {
+            for (moves, x, y, r) in after {
+                let (mut ed, mut d) = editor(Tool::Select);
+                ed.world_per_px = 1e-3 / 3.63154;
+                let c = v(before[0], before[1]) * 1e-3;
+                let end = |a: f64| c + DVec2::from_angle(a.to_radians()) * before[2] * 1e-3;
+                let arc = d.sketch.add_arc(c, end(angles[0]), end(angles[1]));
+                if sized {
+                    d.sketch.add_constraint(ConstraintKind::Radius { curve: arc, value: before[2] * 1e-3 }).unwrap();
+                }
+                let p = |n: usize| at(press.0 + step.0 * n as f64, press.1 + step.1 * n as f64);
+                ed.pointer_move(&mut d, p(0), false, false);
+                ed.hover = Some(arc);
+                ed.tool_down(&mut d, p(0), Some(arc), false, false);
+                for n in 1..=moves {
+                    ed.tool_drag(&mut d, p(n));
+                }
+                ed.tool_up(&mut d, p(moves));
+                let Some(Curve2::Arc { center, radius, .. }) = d.sketch.curve(arc) else { panic!("the arc") };
+                let off = ((center - v(x, y) * 1e-3).length()).max((radius - r * 1e-3).abs());
+                assert!(off < 1e-7, "{moves} from {before:?}: {center:?} {radius}, live ({x}, {y}) {r}");
+            }
+        }
+    }
+
     #[test]
     fn elliptical_arc_four_clicks() {
         let (mut ed, mut d) = editor(Tool::EllipticalArc);
@@ -28526,6 +28881,32 @@ mod tests {
         for k in [-8.0, 8.0] {
             assert!(!tangent(mm(20.0, k * px)), "{k} px across");
         }
+    }
+
+    /// Live2 levelpar midspan (s80 / s80direct, gsway / gsone): from a level line's midpoint a plumb line is PERPENDICULAR
+    /// with the pointer walked there along the line, VERTICAL when it left the line and came back from above.
+    #[test]
+    fn a_line_up_from_a_midpoint_reached_from_off_the_line_is_vertical() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let kinds = |way: &[(f64, f64)]| {
+            let (mut ed, mut d) = editor(Tool::Line);
+            click(&mut ed, &mut d, mm(20.0, 10.0));
+            click(&mut ed, &mut d, mm(60.0, 10.0));
+            ed.set_tool(Tool::Select);
+            ed.set_tool(Tool::Line);
+            let before = d.sketch.constraints().count();
+            for (x, y) in way {
+                ed.pointer_move(&mut d, mm(*x, *y), false, false);
+            }
+            click(&mut ed, &mut d, mm(40.0, 10.0));
+            ed.pointer_move(&mut d, mm(40.0, 17.0), false, false);
+            click(&mut ed, &mut d, mm(40.0, 25.0));
+            let mut names: Vec<_> = d.sketch.constraints().skip(before).map(|c| format!("{:?}", c.kind).split([' ', '{']).next().unwrap().to_owned()).collect();
+            names.sort();
+            names
+        };
+        assert_eq!(kinds(&[(55.0, 10.0), (50.0, 10.0), (45.0, 10.0)]), ["Midpoint", "Perpendicular"], "along it");
+        assert_eq!(kinds(&[(55.0, 10.0), (50.0, 20.0), (40.0, 25.0), (40.0, 15.0)]), ["Midpoint", "Vertical"], "from above");
     }
 
     /// Live inference-1866 (normal to Top): a Line from a line's midpoint straight up stores MIDPOINT + PERPENDICULAR when
@@ -29763,12 +30144,13 @@ mod tests {
 
     /// Live, the sketch's first line on the block's top, the pointer walked from the panel to its start: over the block's
     /// left side (sk547-line-rubber-hover-mid s14, 5.6 px/mm) the level line is PERPENDICULAR to it; past its corner
-    /// (hm1218-linelit s19) or from inside the block (es564-dim-click-empty s14), HORIZONTAL.
+    /// (hm1218-linelit s19), from inside the block (es564-dim-click-empty s14) or 119 px past it (hm1218-hovcomb-ps s185),
+    /// HORIZONTAL.
     #[test]
     fn a_line_after_a_walk_over_a_model_edge_is_perpendicular_to_it() {
         let edge = noshape_model::reference::Reference::SketchEntity { sketch: FeatureId(9), entity: 3 };
         type Px = (i32, i32);
-        let walks: [(Px, Px, Px, bool); 3] = [((319, 201), (1111, 491), (1223, 491), true), ((800, 850), (1107, 491), (1219, 491), false), ((1173, 482), (1111, 463), (1223, 463), false)];
+        let walks: [(Px, Px, Px, bool); 4] = [((319, 201), (1111, 491), (1223, 491), true), ((800, 850), (1107, 491), (1219, 491), false), ((1173, 482), (1111, 463), (1223, 463), false), ((1136, 476), (963, 500), (1014, 500), false)];
         for (from, start, end, perpendicular) in walks {
             let (mut ed, mut d) = editor(Tool::Line);
             let px = 1e-3 / 5.6;

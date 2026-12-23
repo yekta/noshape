@@ -231,9 +231,23 @@ impl PartStudioView {
                 v
             })
         });
+        // A whole text stays one entity after its sketch's ✓ (live text23-hover-select s34).
+        let closed_text = |f: &FeatureId, e: u32| {
+            let Some(noshape_model::params::ParamValue::Sketch(d)) = self.studio(cx)?.feature(*f)?.params.get("sketch") else { return None };
+            let ids: Vec<_> = self.selection.iter().filter_map(|r| match r {
+                Reference::SketchEntity { sketch, entity } if sketch == f => Some(noshape_sketch::EntityId(*entity)),
+                _ => None,
+            }).collect();
+            d.text_of_entity(noshape_sketch::EntityId(e)).filter(|t| d.whole_texts(&ids).contains(t))
+        };
+        let mut closed_texts = std::collections::HashSet::new();
+        let closed: Vec<Reference> = self.selection.iter().filter(|r| match r {
+            Reference::SketchEntity { sketch, entity } => closed_text(sketch, *entity).is_none_or(|t| closed_texts.insert((*sketch, t))),
+            _ => true,
+        }).cloned().collect();
         let mut items: Vec<Value> = picked
             .as_ref()
-            .unwrap_or(&self.selection)
+            .unwrap_or(&closed)
             .iter()
             .map(|r| {
                 let (kind, owner) = self.selection_kind_owner(r, cx);

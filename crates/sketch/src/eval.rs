@@ -1,12 +1,15 @@
 //! Evaluation helpers for drawing and picking: tessellation, closest point,
 //! distance and bounding boxes of entities.
 
-use crate::entities::EntityKind;
+use crate::entities::{Entity, EntityKind};
 use crate::geom::{BBox, Curve2, ScreenMetric};
 use crate::ids::EntityId;
 use crate::sketch::Sketch;
 use crate::solver::{ConstraintState, SolveReport};
 use glam::DVec2;
+
+/// How much farther than a line a circle may be and still be picked over it, of the pick's reach (about 2 of 7.8 px).
+const CIRCLE_OVER_LINE: f64 = 0.25;
 
 impl Sketch {
     /// Polyline approximation of an entity with chordal deviation `<= tol`
@@ -99,6 +102,7 @@ impl Sketch {
 
     fn pick_impl(&self, p: DVec2, radius: f64, report: Option<&SolveReport>, screen: Option<&ScreenMetric>, point_in: Option<&dyn Fn(DVec2) -> bool>) -> Option<EntityId> {
         let mut best: Option<(u8, f64, EntityId)> = None;
+        let mut near: Vec<(f64, &Entity)> = Vec::new();
         let reach = screen.map_or(radius, |s| s.reach(radius));
         // (A used spline's poles aren't drawn: a click 1 mm from one took it, not the spline lit.)
         let hidden = self.hidden_poles();
@@ -122,6 +126,9 @@ impl Sketch {
             let pri = if e.kind() == EntityKind::Point {
                 u8::from(report.is_some_and(|r| r.state(e.id) == Some(ConstraintState::FullyConstrained)))
             } else { 2 };
+            if matches!(e.kind(), EntityKind::Circle | EntityKind::Line) {
+                near.push((d, e));
+            }
             // (At the same distance a real curve wins over a construction one under it: live2
             // ev1214-sketch-hover-state-matrix s377, a line lying on a construction line, the click on both takes the line.)
             let tie = |b: &(u8, f64, EntityId)| (d - b.1).abs() <= radius * 1e-6;
@@ -131,6 +138,40 @@ impl Sketch {
                 best = Some((pri, d, e.id));
             }
         }
-        best.map(|b| b.2)
+        let (_, d, id) = best?;
+        // A circle and a line about as near: the construction one, else the circle, though the line is nearer (live2
+        // hm1223-circleoverside2, 32 of 34 clicks at a polygon side's middle: 1.6 px between them).
+        let taken = self.entity(id)?;
+        let rank = |e: &Entity| (e.construction, e.kind() == EntityKind::Circle);
+        let over = near.iter().filter(|(x, e)| e.kind() != taken.kind() && !(e.construction && taken.construction) && x - d <= radius * CIRCLE_OVER_LINE && rank(e) > rank(taken)).min_by(|a, b| a.0.total_cmp(&b.0));
+        let curve = matches!(taken.kind(), EntityKind::Circle | EntityKind::Line);
+        Some(over.filter(|_| curve).map_or(id, |(_, e)| e.id))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Live2 hm1223-circleoverside2 (3.63 px/mm): a circle touching a line at its middle, clicked 11 px along it, from 1 px
+    /// outside to 3 px beyond the line: a construction curve over a solid one, a solid circle over a solid line; farther
+    /// off (4.9 px between them) the nearer.
+    #[test]
+    fn a_circle_wins_over_a_line_it_touches_unless_the_line_is_construction() {
+        for (circle_cons, line_cons, circle_first, circle_wins) in [(true, false, true, true), (false, false, true, true), (false, false, false, true), (false, true, true, false)] {
+            let mut sk = Sketch::new();
+            let mut circle = None;
+            if circle_first {
+                circle = Some(sk.add_circle(DVec2::ZERO, 38.0));
+            }
+            let line = sk.add_line(DVec2::new(38.0, -60.0), DVec2::new(38.0, 60.0));
+            let circle = circle.unwrap_or_else(|| sk.add_circle(DVec2::ZERO, 38.0));
+            sk.set_construction(circle, circle_cons).unwrap();
+            sk.set_construction(line, line_cons).unwrap();
+            for x in [-1.0, 0.0, 1.0, 2.0, 3.0] {
+                assert_eq!(sk.pick(DVec2::new(38.0 + x, 11.0), 7.8), Some(if circle_wins { circle } else { line }), "{circle_cons} {line_cons} {x}");
+            }
+            assert_eq!(sk.pick(DVec2::new(38.0, 20.0), 7.8), Some(line), "4.9 px off the circle, on the line");
+        }
     }
 }
