@@ -281,8 +281,10 @@ mod tests {
                 wrong.push(format!("{file}: nearly empty"));
             }
             let mask = alpha(&super::icon_roles::inked(svg.as_bytes(), 0));
-            if svg.contains("--secondary") && !mask.iter().any(|a| a.abs_diff(super::icon_roles::SECONDARY_ALPHA) <= 2) {
-                wrong.push(format!("{file}: its secondary shapes aren't fainter in a mask"));
+            for (role, pale) in super::icon_roles::PALE_ALPHAS {
+                if svg.contains(&format!("--{role})")) && !mask.iter().any(|a| a.abs_diff(pale) <= 2) {
+                    wrong.push(format!("{file}: its {role} shapes aren't fainter in a mask"));
+                }
             }
             checked += 1;
         }
