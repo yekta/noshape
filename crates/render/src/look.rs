@@ -35,11 +35,23 @@ pub struct Look {
     /// A picked sketch region's tint seen from the front and the back, and how dark its back reads.
     pub region_tint: [f32; 2],
     pub region_back_shade: f32,
+    pub cap: CapLook,
     pub light: Light,
     /// How much of `light` shows, 0..1; 0: Classic's one light.
     pub soft_light: f32,
     /// How dark the parts' shadow on the ground is (0: none).
     pub ground_shadow: f32,
+}
+
+/// A cut face in a section view: its outline's share of the part's colour (0: black) and ink, the strength of its hatch
+/// and of the section plane's own colour over it.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq, bytemuck::Pod, bytemuck::Zeroable)]
+pub struct CapLook {
+    pub edge: f32,
+    pub ink: f32,
+    pub hatch: f32,
+    pub tint: f32,
 }
 
 /// The new look's light, in shares of the part's own colour (sRGB): what comes from the sky and the ground wherever a
@@ -72,6 +84,7 @@ impl Default for Look {
             edge_ink: crate::scene::PART_EDGE_INK,
             region_tint: [0.2, 0.3],
             region_back_shade: 0.7,
+            cap: CapLook { edge: 0.0, ink: 1.0, hatch: 1.0, tint: 1.0 },
             light: Light::default(),
             soft_light: 0.0,
             ground_shadow: 0.0,
@@ -108,6 +121,7 @@ pub(crate) struct LookUniform {
     both_face: f32,
     both: Rgb,
     both_edge: f32,
+    cap: CapLook,
 }
 
 impl From<&Look> for LookUniform {
@@ -138,6 +152,7 @@ impl From<&Look> for LookUniform {
             both_face: l.both_share[1],
             both: l.both,
             both_edge: l.both_share[0],
+            cap: l.cap,
         }
     }
 }
