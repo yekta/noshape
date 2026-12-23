@@ -5529,4 +5529,12 @@ fn a_picked_corner_face_rounds_the_whole_outline() {
     assert!(shape.faces().len() == 26 && (v - 7730.387).abs() < 0.01, "{} faces, {v} mm3", shape.faces().len());
     t.set(f, "tangentPropagation", b(false));
     assert_eq!(t.regen().display.features.last().unwrap().status, FeatureStatus::Error);
+    // A flat side picked: the same outline.
+    let front = b0.shape.faces().iter().position(|f| f.face_plane().ok().flatten().is_some_and(|p| p.unit_normal().y < -0.9)).unwrap();
+    t.set(f, "entities", q(vec![Reference::Face((*b0.faces[front]).clone())]));
+    t.set(f, "tangentPropagation", b(true));
+    let r = t.ok();
+    let shape = &r.context.bodies[0].shape;
+    let v = shape.volume().unwrap() * 1e9;
+    assert!(shape.faces().len() == 26 && (v - 7730.387).abs() < 0.01, "a flat side: {} faces, {v} mm3", shape.faces().len());
 }
