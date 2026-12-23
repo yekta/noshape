@@ -1,42 +1,48 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-22 23:45 UTC. Read docs/DECISIONS.md
+Updated 2026-12-23 00:36 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 2026-12-22 23:45 UTC (newest; where it differs from 23:04 below, this one holds)
+### STATE 2026-12-23 00:36 UTC (newest; where it differs from 23:04 below, this one holds)
 
-Three things to land for 17:00, each on its own; nothing of mine is in the land queue.
+In the land queue: **the far text pick, d1081637** (agent/skasm-text; UI suite 1,373 passed). Everything else waits for the two replays.
 
-1. **The text picked 70 px away: fixed, 57de14a19c**, branch agent/skasm-text, worktree **skasm-mac**, alone on main of ~23:25. Cause: over
-   any line the GPU picked, a text's box line within `in_sketch_reach` won, and that returns true for every text line at any distance. Now the
-   box line must be no farther than the picked line + 0.5 px. The new test fails without the fix (the whole text gets selected), passes
-   with it; the 42 text tests pass. The full UI suite runs on ymini2: ~/tmp/skasm/uitxt.log (513 passed, 0 failed so far, clippy after it). When green:
-   `git diff --stat origin/main...HEAD`, land.sh in the background from skasm-mac. Not replayed yet: on the first green with it, replay
-   sketch-hover-over-c and the tx*/text* takes (tx161-horizontal-mixed above all, the take the old rule came from).
-2. **agent/skasm-next, tip bf18b2dfa2**, worktree **skasm-nx** (skasm-mac holds the text fix), rebased on main of ~23:10, the frame fix dropped from it.
-   - Up to 2b881fb0e3 (= the old tip 692c2bd71c rebased): UI suite 1,373 passed, scene + solver 956 passed, 0 failed. tknx replays this content (its
-     app-next also holds the frame fix). The old tip is kept as branch agent/skasm-next-pre.
-   - New on top, NOT in tknx: bd3af0f552 (Min dist before Max dist for arcs joined in a solved sketch, model-core measure.rs, sp154c-tangent-arcs s43; its
-     test has not run), a9c7fb0c5b (Coincident on lines by the nearest plumb line's width, live2's 17 takes; a linear pattern goes with its deleted direction
-     line, hm1217-cpat-c s49; an elliptical arc over its centre goes counter-clockwise, pg205-ellarc-other-way2 s21; a tangent arc's first run ends at a 20
-     degree turn, sk35 s23), bf18b2dfa2 (the ellipse arc again: places within 1 px of the centre are skipped).
-   - The scene suite at a9c7fb0c5b: one failure, the new test an_elliptical_arc_walked_over_its_centre_goes_counter_clockwise. bf18b2dfa2 is meant to fix it; its
-     run is ~/tmp/skasm/arc1.log (ymini, arc tests + clippy), not read. Then: full scene suite, noshape-model-core's tests, UI suite on the tip.
-   - Either land up to 2b881fb0e3 once tknx is read and the four new ones after, or replay the new ones' takes first. sk35's cause is reasoned from the
-     dump (a start half a pixel off turns 26 degrees, under the old 30), not shown by a replay; the new half-pixel test wasn't run against the old limit.
-3. **The fillet frame: 8aab3904cc** (was 6ee955396a), agent/skasm-frame, worktree skasm-uf3, rebased, not queued: waits for the mate takes in tknx.
+**To land, in this order, each on its own:**
+1. **agent/skasm-next, tip bf18b2dfa2**, on main of ~23:10 (rebase first). Suites on the tip: UI 1,373 passed, scene + model-core + solver 1,122 passed, 0 failed.
+2. **The fillet frame 8aab3904cc**, agent/skasm-frame, worktree skasm-uf3: only if its mate takes match.
+3. **The rim drag 9349d18cd0**, agent/skasm-rim (on top of skasm-next, checked out in worktree skasm-nx): scene suite 636 passed, clippy clean. Its UI suite
+   (ymini2) is ~/tmp/skasm/rimui.log, not read. The new test wasn't run without the fix.
+   Law (live2 rim-drag-1222.json, all 56 drags within 2e-5 mm): the drag starts at the third move; H = the rim's point nearest the pointer there;
+   T = H + (pointer - press). Radius free: centre stays, r = |T - C|. Radius held: the centre goes straight to or from T until r off it.
 
-- **tknx** (171 takes, log ~/tmp/skasm/tknx.log): still waiting on spark at 23:45, next after qa's rest-2. A background watcher waits for DONE; it may be lost.
-- **qa's sample-2: all sketch misses read**, posted in the relay. Open and ours: pg205-ipoly-q-side2 s30 (the click falls in a constraint tile's 3 px margin,
-  live takes the circle). rev591-spline-down s77 is a click's place (psui's UIP-CLICK-PIXEL-TOL); sketch-line-menu-planes-section s41 looks like an older live dialog (both
-  versions occur for the same action, dates not proven).
-- **live2**: COINCIDENT-N-LINES-3 closed (coded above). HINGE-LIMIT-STEPS (c): asm433 goes to exactly 90 at the first move past the maximum, in 15 and 40
-  moves; userflow5's hinge is recording. RIM-DRAG-PATH half read ((c): a 4 px move and then a 40 px jump starts no drag). DRAGCLICK (a) to (d): the first click
-  after a drag keeps the selection, the second clears it; (e) to (i) being redrawn.
-- **Scripts**: ~/tmp/skasm/mt.sh isn't executable: `bash ~/tmp/skasm/mt.sh <host> <log> "<cmds>"`. `cmp.py <take> <step> [back]` compares ours (~/tmp/skasm/s2/) with live.
-- **To clean up after landing**: worktrees skasm-nx and skasm-uf3 with their copies on ymini and spark, branch agent/skasm-next-pre, ~/tmp/skasm/s2, textfix*.patch.
+**Two replays on spark, which one counts for what:**
+- **tknx** (202 takes, started 00:28, log ~/tmp/skasm/tknx.log): app-next = 692c2bd71c + the frame fix. It counts for skasm-next's commits up to 2b881fb0e3 and for
+  the frame (asm-import-step-slider-pin-on-r4-fillet-ok and the other mates' takes). It does NOT have the commits after 2b881fb0e3, the text fix or the rim drag:
+  sp154c-tangent-arcs, sk35-*, hm1217-cpat-c, pg205-ellarc-other-way2, sketch-hover-over-c may differ in it and count from tktip only.
+- **tktip** (101 takes, unit skasm-tktip, queued behind it, log ~/tmp/skasm/tktip.log): app-tip = bf18b2dfa2 + frame + text + rim. It counts for the newer commits
+  (Min dist, Coincident width, pattern with its direction line, elliptical arc over its centre, tangent run 20 degrees), the text fix (tx161-*, sketch-hover-over-c)
+  and the rim drag (sc183-*, circle and arc rims, sketch-drag-*). app-tip was built while tknx ran (00:30-00:32): rerun a tknx take of those minutes before it counts.
+- Differences read so far in tknx, none from skasm-next: snap590-line-diagonal (the recording), tx178-rclick (older menu), ev1213-sketch-arc-ends-on-circle-rim,
+  te150e-r2b, recttile2-t2 (listed, no rule), sp154c (fixed later); drag16-sk-glyph-horizontal and te150d-perp-p1 differ the same on green c331db808f or its neighbour.
+
+**Open rows, ours:**
+- **te150d-perp-p1 s20** (live PERPENDICULAR, ours VERTICAL): `lines_left` (sketch_mode.rs) measures CAME_FROM_MAX_DEG = 24 in the sketch plane. This view is tilted: 45
+  degrees in the plane, 24.1 on screen. Measuring on screen needs a limit just over 24.1 (the live bracket is 22 to 26). Not coded or tried; p3 is alike, p2 and p4 (a hover elsewhere
+  first) are VERTICAL. Live walks to the start in 2 moves, the first 10 px off the line, ours in 5, so the reach check in the same function may matter too.
+- **drag16-sk-glyph-horizontal s10**: a drag from px (1361, 543) up 60 px: live selects nothing, ours 1 item. Not looked into.
+- **pg205-ipoly-q-side2 s30**: not the tile's margin. Live takes the construction circle 1.6 px off over the polygon's side under the pointer. Asked of live2 as CIRCLE-OVER-SIDE.
+- **HINGE, hm1222-userflow5 s178** (P3): live's pointer turns the part to 89.72, ours gets to 90. live/skasm/hinge-limit-1222.json has the angle per move; the pointer on the
+  part's plane, the nearest on screen and one fixed arm don't fit (2.5 degrees off at best): ~/tmp/skasm/hinge.py. Nothing turns in the first two moves.
+- PTCIRCLE-LEVEL is answered (level with the Origin only, 0.068 mm off the circle), not acted on. POINT-TOOL-JUMP-SNAP (P3) stays.
+- qa's sample-2 is read; sample-3 and the new rest have no .score yet (spark:~/agents/qa-parity).
+- **live2**: only CIRCLE-OVER-SIDE, DRAGCLICK (e) to (i), hm1222-wakejump6, MIDSPAN, ARC-MID-SPLIT, DIM-INSIDE-LOOP are open.
+
+- **Worktrees**: skasm-mac is on a detached test stack (5cca32a88d = tip + frame + text + rim, what app-tip is); its branch agent/skasm-text is untouched.
+- **Scripts**: `bash ~/tmp/skasm/mt.sh <host> <log> "<cmds>"`; rimfit.py checks the rim law; loc.sh <display> <take> replays one take here on green.
+- **To clean up after landing**: worktrees skasm-nx and skasm-uf3 with their copies on ymini, ymini2 and spark, branch agent/skasm-next-pre, spark's app-next, app-tip, tk-next.sh,
+  tk-tip.sh, rp178sc, ~/tmp/skasm/s2, textfix*.patch.
 
 ### STATE 2026-12-22 23:04 UTC
 
