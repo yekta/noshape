@@ -1705,17 +1705,20 @@ fn a_view_animation_lights_what_passes_under_the_resting_pointer(cx: &mut TestAp
     pointer.move_to(cx, &view, at);
     let before = cx.update(|cx| view.read(cx).hover.clone());
     assert!(!matches!(before, Some(Reference::Face(_) | Reference::Edge(_))), "off the part before the step: {before:?}");
-    // The animation on a test clock, 10 ms a step with frames for the hover's pick between: a loaded host's slow frames
-    // can't end it before a pick comes back.
+    // The animation on a test clock, 10 ms a step once a hover's pick has come back: however slow the GPU, it can't end
+    // before the picks do (Windows CI 12-23).
     let clock = std::rc::Rc::new(std::cell::Cell::new(cx.update(|cx| pointer.vp.read(cx).now())));
     let c = clock.clone();
     cx.update(|cx| pointer.vp.update(cx, |vp, _| vp.set_clock(move || c.get())));
     cx.update(|cx| pointer.vp.update(cx, |vp, cx| vp.pan_step(1.0, 0.0, cx)));
-    let t = std::time::Instant::now();
     let mut lit_moving = None;
-    while waiting(t) {
+    loop {
+        let answers = cx.update(|cx| pointer.vp.read(cx).hover_answers());
         clock.set(clock.get() + std::time::Duration::from_millis(10));
-        pointer.frames(cx, &view);
+        let t = std::time::Instant::now();
+        while cx.update(|cx| pointer.vp.read(cx).animating() && pointer.vp.read(cx).hover_answers() == answers) && waiting(t) {
+            pointer.frame(cx, &view);
+        }
         let (moving, lit) = cx.update(|cx| (pointer.vp.read(cx).animating(), view.read(cx).hover.clone()));
         if moving && matches!(lit, Some(Reference::Face(_) | Reference::Edge(_))) {
             lit_moving = lit;

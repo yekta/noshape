@@ -432,6 +432,8 @@ pub struct Viewport {
     hover_query_again: bool,
     /// The newest hover pick asked: its token and where (device px) it was asked.
     hover_query_newest: (u64, (i32, i32)),
+    /// Tests: hover picks answered so far.
+    hover_answers: u64,
     /// The previous hover move ([`prehighlight_delay`]), the average GPU
     /// pick time (ms), and the pre-highlight pick waiting for a pause.
     last_move_at: Option<Instant>,
@@ -883,6 +885,7 @@ impl Viewport {
             hover_query: false,
             hover_query_again: false,
             hover_query_newest: (0, (0, 0)),
+            hover_answers: 0,
             last_move_at: None,
             hover_waits_at: None,
             covered: false,
@@ -1205,6 +1208,11 @@ impl Viewport {
     /// A hover query is in flight (what is under the pointer isn't known yet).
     pub fn hover_pending(&self) -> bool {
         self.hover_query
+    }
+
+    /// Tests: how many hover picks have been answered.
+    pub fn hover_answers(&self) -> u64 {
+        self.hover_answers
     }
 
     /// A frame submitted hasn't come back yet.
@@ -1876,6 +1884,7 @@ impl Viewport {
                     return;
                 }
                 self.hover_query = false;
+                self.hover_answers += 1;
                 // The box's first move, picked now: geometry there lights, empty space starts the box.
                 if self.box_pick_pending && self.drag == Drag::Pending(MouseButton::Left) {
                     let (x, y) = self.device_px(self.last_pos);
