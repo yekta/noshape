@@ -6328,6 +6328,10 @@ impl PartStudioView {
         if let Some(r) = pressed.and_then(|k| shown.regions.iter().find(|r| r.key == *k)) {
             return Some(r.area.abs());
         }
+        // Just pasted: its box's lines, as any pasted curves (live tx161-copy-paste s36: "Length 159.003").
+        if ed.reads_total(&picks) {
+            return None;
+        }
         // The letters' regions only, not the box's frame round them.
         let of_text = |key: &[u32]| text_letter_glyph(key).is_some_and(|g| data.text_of_entity(g) == Some(t));
         let area: f64 = shown.regions.iter().filter(|r| !r.imprinted && of_text(&r.key)).map(|r| r.area.abs()).sum();

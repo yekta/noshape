@@ -18158,6 +18158,10 @@ fn a_text_right_clicked_inside_a_letter_has_edit_text(cx: &mut TestAppContext) {
     keys(cx, window, &["secondary-c", "secondary-v"]);
     let (count, texts) = cx.update_window(window, |_, w, cx| (view.read(cx).ui_state(w, cx)["selection"]["count"].clone(), view.read(cx).sketch_data(cx).unwrap().texts.len())).unwrap();
     assert_eq!((count, texts), (5.into(), 2), "the pasted text's lines");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.regen_sync(w, cx))).unwrap();
+    cx.run_until_parked();
+    let pasted = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)["measure"]["readout"].clone()).unwrap();
+    assert_eq!(pasted[0]["name"], "Length", "{pasted}");
     cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().selection = ids));
     // Measured as its letters' area (live text23-hover-select s24: "Area 46.430 mm2").
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.regen_sync(w, cx))).unwrap();
