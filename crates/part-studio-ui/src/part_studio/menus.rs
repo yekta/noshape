@@ -1458,6 +1458,8 @@ impl PartStudioView {
             vec![("Point".to_string(), Measurement::Point(o))]
         } else if self.show_mass && self.ui.mass_ref_active {
             return None;
+        } else if let Some((_, area)) = self.ui.closed_text_area.as_ref().filter(|(kept, _)| self.sketch.is_none() && *kept == self.selection) {
+            vec![("Area".to_string(), Measurement::Area(*area))]
         } else {
             let sel = self.model_picks();
             let sel_count = measured_picks(&sel, self.origin_is_point()).len();
