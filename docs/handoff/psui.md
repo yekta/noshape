@@ -52,18 +52,18 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - **psui-spark, af4bc500a6** on top of the queued four (assembly-ui, a part-studio-ui test): Insert of a fastener on a preselected hole leaves nothing selected. It also adds the take's order to the Midpoint feel test: far click, Undo, then beside the middle.
 - v0.4.111 has the code of the box, Redo and notice faults too, and there a tile always went along, so none is new on main: no P0 for the 05:00 release.
 
-**3. Test runs waiting in the Macs' slots at 23:25, both logs still empty:**
+**3. Test runs waiting in the Macs' slots at 23:25, run37 still waiting:**
 - run37.sh ymini2: scene + part-studio-ui in full, on psui-uf3's source as committed (synced again 23:24). Log /root/psui-scratch/run37.log, ends RUN37-EXIT. Green: land psui-uf3.
-- run38.sh ymini: only the Midpoint feel test, on the source before the assembly-ui change. Log run38.log. Then assembly-ui and part-studio-ui in full for af4bc500a6.
+- run38.sh ymini: done, the Midpoint feel test passes (1 of 1). Still to run: assembly-ui and part-studio-ui in full for af4bc500a6.
 
 **4. Replays on vibe2 (app v2app2, built 22:45, without section 2):**
 - feel3, read: tiledrag matches, but its states hold no tile position, so it proves nothing about tile drags. tilefast, tileblue, on-edges, userflow6 s312: the app was wrong, section 2. In tileblue's W drag I infer that live has no tile there either, so both draw a box.
-- **edgemid2 s98, open:** the app makes a MIDPOINT where live holds point + edge and waits. The feel test passes with the near click first; the take clicks far, undoes, then near. run38 tests that order; if it passes, the cause is elsewhere.
+- **edgemid2 s98, open:** the app makes a MIDPOINT where live holds point + edge and waits. The feel test passes with the near click first; the take clicks far, undoes, then near. run38 (23:3x) tests that order and PASSES, so the order isn't the cause. Left to compare with the take: its half-round plate (a 180 degree arc whose middle is (0, 20), the straight edge's middle on the Origin), the 600 ms hover before the click, the Origin's own point.
 - **dlg3, done, 32 of 37:** sc17 edge- and face-preselect: section 2. sc17-insert-glide-edge s8: live inserts late in that one take (other takes have the instance selected): ask live2 for a second take. un414-inch and -radian: the units were changed in steps the take doesn't replay, so not ours. Not ticked yet: check which tickets' takes are among the 32 (UNITS-PRESSURE-SEED, DIALOG-FIELDS-1223, PICKS-1223).
 - **Flange (FLANGE-EDIT-HISTORY-ERROR, P2):** probes a and b have results (the "0/0 states" line only means no recording). With the whole history the FIRST pick after Chamfer opens, (-5, 8.66, 8), takes Extrude 1's face; the next points take the edge. Without sketch edit, reorder and suppress (c) the first pick takes the edge. Queued: prb3 = flange-probe-d (another point first), -e (sketch edit only), -f (reorder and suppress only), with pick dumps in the logs.
 - long3 (edgemid t1 / t2) waits: v2long3.done; prb3: v2prb3.done.
 
-**5. Next, in order:** run37 -> land psui-uf3; run38 -> edgemid2, then full tests and land psui-spark; prb3 -> the flange; long3; a new app with section 2 on vibe2, replay tilefast, tileblue, on-edges, userflow6, edgemid2 and sc17 preselect, then tick TILE-DRAG-MIDDLE and the rest; live2's sketch sessions; open tickets, P1 first (EV1212-TOP-DROP-ROW-TOOLTIP P3 needs a second live take).
+**5. Next, in order:** run37 -> land psui-uf3; full tests of psui-spark and land it; edgemid2; prb3 -> the flange; long3; a new app with section 2 on vibe2, replay tilefast, tileblue, on-edges, userflow6, edgemid2 and sc17 preselect, then tick TILE-DRAG-MIDDLE and the rest; live2's sketch sessions; open tickets, P1 first (EV1212-TOP-DROP-ROW-TOOLTIP P3 needs a second live take).
 
 **6. vibe2's disk:** ~/agents/psui-spark/target and my old outputs in ~/tmp/psui are deleted (82% before, 74% after). Left there: v2app2, v2src, v2feel3, v2dlg3; delete by exact name after the replays. The next land.sh precheck or app build from psui-spark starts cold.
 
