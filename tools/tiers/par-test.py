@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """`cargo test`, its test binaries run side by side (docs/TESTS.md "Running"): cargo runs them one after another, so a
 run took their sum (12-11: 48 min on CI Linux, part-studio-ui's 35 of it). Builds with `cargo test --no-run`, runs up
-to NOSHAPE_TEST_JOBS binaries at once (default 4), the biggest first, each in its crate's folder as cargo does, prints
+to NOSHAPE_TEST_JOBS binaries at once (default 4, up to 8 on Linux with 10 cores or more), the biggest first, each in its crate's folder as cargo does, prints
 each one's output as it ends, then the doc tests; exits 1 when anything failed. A binary of more than 300 tests runs
-as NOSHAPE_TEST_SHARDS processes (default 4), each a share of its tests: the UI crates' GPU tests take a lock that is
+as NOSHAPE_TEST_SHARDS processes (default 4, or twice the binaries at once where those are more), each a share of its tests: the UI crates' GPU tests take a lock that is
 one per process (Vulkan crashed with devices made on several threads of one process), so one process drew one test at
 a time (part-studio-ui: 28 min of it). A run stopped from outside (SIGTERM or SIGKILL: the host's memory guard) runs
 once more after the others, alone; stopped again, it failed.
@@ -33,8 +33,14 @@ for line in build.stdout:
 if build.wait() != 0:
     sys.exit('par-test: the build failed')
 
-jobs = max(1, int(os.environ.get('NOSHAPE_TEST_JOBS', '4')))
-shards = max(1, int(os.environ.get('NOSHAPE_TEST_SHARDS', '4')))
+# A software renderer (Linux) draws one shard's frames on one or two cores: more shards at once where there are cores
+# for them, smaller ones so they end together. A real GPU is shared by all of them: four.
+cores = os.cpu_count() or 4
+many = min(8, cores // 2) if sys.platform == 'linux' else 4
+jobs = max(1, int(os.environ.get('NOSHAPE_TEST_JOBS', max(4, many))))
+shards = max(1, int(os.environ.get('NOSHAPE_TEST_SHARDS', 2 * jobs if jobs > 4 else 4)))
+if jobs > 4:
+    os.environ.setdefault('LP_NUM_THREADS', str(max(1, cores // jobs)))
 
 def tests(exe, cwd):
     out = subprocess.run([exe, '--list', '--format', 'terse'], cwd=cwd, stdout=subprocess.PIPE, text=True).stdout
