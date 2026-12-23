@@ -1,4 +1,4 @@
-# design: current state (2026-12-23 18:44 UTC)
+# design: current state (2026-12-23 18:51 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md; the lead's reviews:
 /root/lead-scratch/design/review-design-1.md and -2.md. Print at most ~40 lines per call; end the turn at 180k tokens, unasked.
@@ -7,14 +7,20 @@ parked/design-ui), design-theme (detached, only for this file). Scratch: /root/d
 
 ## Land 1 is on main (f3f939f9); look has been told
 
-## Land 2: rebased on main, `7fb5d135f4` (parked/design-land2), checked out in design-handoff
+## Land 2: `dd58a2e4f3` (parked/design-land2), checked out in design-handoff; not queued yet
 
-- Tests of ui, app-core and part-studio-ui passed on ymini: 1534, 0 failed.
-- **Not queued**: the Classic compare on spark waits for its slot (first in line, behind bool's gate; remote pid 3171703, background task
-  bs4wemxn4). The pictures wait too (remote pid 3719363, task b2dxjfz7u copies them to /root/design-scratch/pics). The first compare had 130 of
-  142 pictures different; the fixes since aren't confirmed. Explain the new result (pxrep.sh), then run land.sh from design-handoff in the
-  background with NOSHAPE_LAND_QUEUE_HOST=vibe2.
-- Then rebase agent/design-ui: `git rebase --onto <land 2> 4d91da735f`.
+- `7fb5d135f4` passed its tests (1534). Its Classic compare: 125 of 142 pictures different (list: spark ~/tmp/design/pxsum.txt), few causes, all
+  fixed in `dd58a2e4f3`, which is **not compiled, tested or compared yet**: the named tool's room (it moved the whole toolbar 2 px), checkbox text,
+  corners and hover, the brand's colour, button padding, a running tool's hover fill, the slider's ends, and the drawing editor turning dark in
+  Classic dark. For that last one `noshape_ui::t()` gives the theme's light sibling inside `gpui_kit::with_light_colors`
+  (`noshape_theme::set_light_part`, set by app-core's `install`).
+- Taken for noise, to be confirmed by the new compare: outlines in the 3D view in measure-two-faces 02 and 05 and view-cube-iso 03 (the model still moving?).
+- Running: build and second compare on spark (task bft4boctz, log land2cmp.log, pictures ~/tmp/design/px2, old against `noshape-new`; for a
+  summary point pxsum.sh at px2); tests of theme, ui, app-core, part-studio-ui, drawing-ui on ymini2 (task bofn3vxu5, log land2-test.log).
+- Both good: run land.sh from design-handoff in the background with NOSHAPE_LAND_QUEUE_HOST=vibe2.
+- The pictures for the lead (spark pid 3719363, task b2dxjfz7u) are of the build before the rebase and these fixes.
+- Then rebase agent/design-ui: `git rebase --onto <land 2> 4d91da735f`. Expect conflicts in button.rs (`tool_button`), app-core's ui.rs (24 pt
+  icons) and tokens; a sketch tool's icon (`sketch_split_tool_button`) must then take `bar_icon()` too.
 
 ## agent/design-ui's tip `b6eab0d496`: nothing after `a82a2f3f11` has been compiled or tested yet
 
