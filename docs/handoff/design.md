@@ -1,4 +1,4 @@
-# design: current state (2026-12-23 21:40 UTC)
+# design: current state (2026-12-23 21:41 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md; the lead's reviews:
 /root/lead-scratch/design/review-design-1.md and -2.md. Print at most ~40 lines per call; end the turn at 180k tokens, unasked.
@@ -20,6 +20,20 @@ parked/design-ui), design-theme (detached, only for this file). Scratch: /root/d
   old build differs from itself there, they are noise and don't hold the land.
 - All good: land.sh from design-handoff in the background, NOSHAPE_LAND_QUEUE_HOST=vibe2. Then design-ui: its own Classic compare, land,
   tell look about `[icon] secondary-line`.
+
+## After land 2: the lead's five points from look's window pictures (end of review-design-2.md, 21:50)
+
+1. The slider lit on the wrong side in dark: fixed in design-ui (dark.toml `[form.foot]`), to be seen in a picture.
+2. The tab bar's folder ("CAD Imports") stands higher than the tabs and has another shape: same height, line and corners as a tab. Open.
+3. The blue "hidden" badge on sketch icons is loud: a neutral mark (row greyed, an eye-off at its right end; clicks as they are). Open.
+4. The drawing toolbar's menu arrows are blue: one neutral chevron everywhere. Open.
+5. The assembly's strip and list filter: done in design-ui, to be seen in a picture.
+
+## What fills the context (measured over 21:31-21:42: 74k to 240k in 46 calls)
+
+About 3.7k tokens per call, no single big one: two or three code listings of up to 13 kB in the same call, long thinking and scripts, and four large
+picture sheets. So: at most 4 kB printed per call, one function by its name and not a range of lines, pictures compared by script with
+numbers, and a crop of at most 800 px only when a number doesn't explain it. Read the size every 10 calls; at 180k stop.
 
 ## Pictures (of a03c6cc285, before look's icons): fetched to /root/design-scratch/pics; not yet given to the lead
 
