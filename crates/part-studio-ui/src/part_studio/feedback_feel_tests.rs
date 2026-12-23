@@ -452,6 +452,28 @@ fn a_dropped_extrude_above_its_sketch_shows_its_error(cx: &mut TestAppContext) {
     assert!(tip.as_deref().is_some_and(|t| t.starts_with("Extrude 2 did not regenerate properly: Select face or sketch region")), "on Extrude 2: {tip:?} (before the move: {before:?}, pointer on Extrude 2 at the drop: {})", on.contains(&at));
 }
 
+/// Live2 ev1212-fl-reorder-above-input-tooltip-dwell-stay s6 on a busy machine: Extrude 2's tip opened before the
+/// regeneration was through and kept its name. An open tip follows its feature to the error and back.
+#[gpui::test]
+fn an_open_row_tooltip_follows_its_feature_to_an_error(cx: &mut TestAppContext) {
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = start(cx, "fb-open-tip-error", starts["boss-block"].clone());
+    let named = row_tooltip(cx, window, "Extrude 2");
+    let s2 = cx.update(|cx| view.read(cx).studio(cx).unwrap().features.iter().find(|f| f.name == "Sketch 2").unwrap().id);
+    let tip_after = |cx: &mut TestAppContext, suppressed: bool| {
+        view.update(cx, |v, cx| v.set_suppressed(vec![s2], suppressed, cx));
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        crate::ui_script::clear_tooltip();
+        draw(cx, window);
+        crate::ui_script::shown_tooltip()
+    };
+    let failed = tip_after(cx, true);
+    let back = tip_after(cx, false);
+    assert_eq!(named.as_deref(), Some("Extrude 2 <- Sketch 2"));
+    assert!(failed.as_deref().is_some_and(|t| t.starts_with("Extrude 2 did not regenerate properly")), "Sketch 2 suppressed: {failed:?}");
+    assert_eq!(back, named, "and unsuppressed again");
+}
+
 /// Live2 ev1212-fl-reorder-above-input-tooltip-dwell-stay (vibe2 replay tipr0: ours read "Extrude 2" from the drop on,
 /// live the error): Extrude 2's tip shown, the row dragged with the pointer above Sketch 2 and dropped there, the tip
 /// over the dropped row is its error, not the name it had before the drag, after 3.7 s and on a hover of 1.8 s.

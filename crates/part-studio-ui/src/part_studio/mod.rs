@@ -7449,17 +7449,126 @@ impl PartStudioView {
         self.display.configured_sketch_hidden.iter().find(|(s, _)| *s == f.id).map_or(f.hidden, |(_, h)| *h)
     }
 
-    fn render_feature_row(&self, i: usize, f: &Feature, rolled_back: bool, editing: bool, slot: (usize, f32), cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
-        let related = self.row_ctx.related.contains(&f.id);
+    /// The feature as its row shows it, where that isn't the stored one.
+    fn row_shown_feature(&self, f: &Feature, cx: &App) -> Option<Feature> {
         // The feature being edited shows its draft's name (live: a Hole's
         // row reads "Ø 6.35 mm ↧ 12 mm" while its dialog is open).
         // (Only the edited row builds it: ~2 ms a row on cf-spur-gear's Spur Gear, every row re-drawn as a dialog opens.)
-        let draft = self.edit.as_ref().filter(|e| e.dialog.read(cx).feature.id == f.id).map(|e| e.dialog.read(cx).row_feature());
+        if let Some(e) = self.edit.as_ref().filter(|e| e.dialog.read(cx).feature.id == f.id) {
+            return Some(e.dialog.read(cx).row_feature());
+        }
         // The name shows the active configuration's values (a configured
         // Variable reads "#w = 80 mm" under L; qa4 round 4 S4-a).
-        let configured = draft.is_none().then(|| self.studio(cx).filter(|s| s.configuration.configured.iter().any(|c| c.feature == f.id)).map(|s| s.configuration.for_editing(f, &self.current_config(s)))).flatten();
-        let f = draft.as_ref().or(configured.as_ref()).unwrap_or(f);
+        self.studio(cx).filter(|s| s.configuration.configured.iter().any(|c| c.feature == f.id)).map(|s| s.configuration.for_editing(f, &self.current_config(s)))
+    }
+
+    /// A feature row's tooltip, read anew while it is open: one that opened over a row just dropped follows the
+    /// regeneration to its error (live ev1212-fl-reorder-above-input-tooltip-dwell-stay s6).
+    fn row_tip_text(&self, id: FeatureId, cx: &App) -> Option<SharedString> {
+        let studio = self.studio(cx)?;
+        let i = studio.features.iter().position(|f| f.id == id)?;
+        let f = &studio.features[i];
+        let (rolled_back, editing) = (i >= self.row_ctx.rollback, self.row_ctx.editing_id == Some(id));
+        let shown = self.row_shown_feature(f, cx);
+        let f = shown.as_ref().unwrap_or(f);
+        let name = self.shown_feature_name(f, cx);
+        let state = self.display.feature_state(id);
+        let underdefined = !rolled_back && state.is_some_and(|s| s.underdefined);
+        // Live (ui 10-22 d, behaviours "Feature-row hover tooltips"): the
+        // row tooltip reads `<name>[ [Type]][ (Hidden)][ is not fully
+        // defined | did not regenerate properly: <msg>]`, or `<head> <-
+        // <inputs>`. The [Type] tag shows unless the name contains the
+        // type's name, case-insensitively (as `typed_name`: "MC to hide
+        // [Mate connector]", a Hole's callout "… [Hole]"). Infos stay out
+        // of it (qa5 BOOL1: the graphics bubble).
+        fn typed(name: &str, type_name: &str) -> String {
+            if needs_type_tag(name, type_name) { format!("{name} [{type_name}]") } else { name.to_string() }
+        }
+        // A hidden feature's error reads "<name> did not regenerate properly: <msg> (Hidden)" (live
+        // overdefined-downstream-1125), its name alone "<name> (Hidden)".
+        // A sketch that lost its plane isn't (live ce438-two-level-cascade s35).
+        let lost_plane = f.type_id == "sketch" && state.is_some_and(|s| s.status == FeatureStatus::Error && s.missing > 0);
+        let hidden = if self.feature_hidden(f) && !lost_plane { " (Hidden)" } else { "" };
+        // A Variable's description follows its name (live vd469-description: "#d = 5 mm depth of pocket [Variable]").
+        let described = match f.params.text("description").trim() {
+            d if f.type_id == "assignVariable" && !d.is_empty() => format!("{name} {d}"),
+            _ => name.to_string(),
+        };
+        let named = typed(&described, f.feature_type().map(|t| t.name).unwrap_or(""));
+        let head = format!("{named}{hidden}");
+        // While its dialog is open, the dialog's error (live errors-1123 count 0: the message, not the bare name, one
+        // space after "properly:" where the title's has two).
+        let dialog_msg = self.edit.as_ref().filter(|_| editing).and_then(|e| e.dialog.read(cx).title_status()).filter(|s| s.0 == FeatureStatus::Error);
+        // A rolled-back row reads its name alone (live er391-rollback-above s20, fs-ps-custom-feature-error s11).
+        let regen_msg = state.filter(|_| !rolled_back).and_then(|s| {
+            // OK with lost picks beside ones that resolve: the name, then "1 missing selection" (live
+            // missing-sel-1210, feel/feedback.json "warnings").
+            let Some(m) = s.message.clone() else {
+                return (s.status == FeatureStatus::Ok && s.missing > 0).then(|| format!("{head}\n{}", noshape_model::regen::missing_text(s.missing)));
+            };
+            match s.status {
+                // Live: unresolved selections add a second line ("1 missing selection").
+                FeatureStatus::Error => {
+                    let more = noshape_model::regen::missing_text(s.missing);
+                    Some(if s.missing > 0 && m != more { format!("{named} did not regenerate properly: {m}{hidden}\n{more}") } else { format!("{named} did not regenerate properly: {m}{hidden}") })
+                }
+                // A warning that only lost selections: the name, then "1 missing selection" (live feel/feedback.json
+                // "warnings"); one with its own message reads as an error's (live L27).
+                FeatureStatus::Warning if only_missing_selections(s.status, &m) => Some(format!("{head}\n{m}")),
+                FeatureStatus::Warning => {
+                    let more = noshape_model::regen::missing_text(s.missing);
+                    Some(if s.missing > 0 && m != more { format!("{named} did not regenerate properly: {m}{hidden}\n{more}") } else { format!("{named} did not regenerate properly: {m}{hidden}") })
+                }
+                FeatureStatus::Info => None,
+                _ => Some(m),
+            }
+        });
+        // Its lost selections still add their line (live ms463-extrude-remove-scope-part-gone s44).
+        let lost = state.map_or(0, |s| s.missing);
+        let msg = dialog_msg
+            .map(|(_, m)| match (m.trim_start(), noshape_model::regen::missing_text(lost)) {
+                (m, more) if lost > 0 && m != more => format!("{named} did not regenerate properly: {m}{hidden}\n{more}"),
+                (m, _) => format!("{named} did not regenerate properly: {m}{hidden}"),
+            })
+            .or(regen_msg);
+        // A sketch lists no inputs; an under-defined one says so.
+        let sketch_tip = (f.type_id == "sketch").then(|| format!("{head}{}", if underdefined { " is not fully defined" } else { "" }));
+        // Live (qa4 r5 s8 (3), ui 10-25 c): a suppressed row reads "Extrude 1
+        // (Suppressed)", one its expression suppresses "Fillet 3 (Suppressed
+        // with expression)".
+        let suppressed_tip = (f.suppressed || state.is_some_and(|s| s.status == FeatureStatus::Suppressed))
+            .then(|| format!("{head} ({})", if f.suppression_expr.is_some() { "Suppressed with expression" } else { "Suppressed" }));
+        // Live (ui 10-22 b): a Derived reads "Derived 1 <- <source studio>".
+        let derived_source = (f.type_id == "importDerived")
+            .then(|| {
+                let key = f.params.text("partStudio").trim().to_string();
+                self.doc.read(cx).session.doc.tabs.iter().find(|t| t.id.to_string() == key).map(|t| t.name.clone())
+            })
+            .flatten();
+        // A Tag names no inputs (live tg130-form-parts s19: "Tag 1" with Sketch 1 its flat view's sketch).
+        // A rolled-back row names itself alone (live ev1212-fl-hover-rolled-back-row-tooltip).
+        let no_parents = f.type_id == "tag" || rolled_back;
+        if let Some(t) = suppressed_tip.or(msg).or(sketch_tip) {
+            return Some(t.into());
+        }
+        let parents: Vec<String> = if let Some(src) = derived_source {
+            vec![src]
+        } else if no_parents {
+            Vec::new()
+        } else {
+            // Live lists only the sketches a feature uses ("Extrude 1 <- Sketch 1", "[Hole] <- Sketch 2", "<- Path
+            // [Sketch]"); parts picked in a Boolean or a merge scope aren't named (qa5 BOOL1b, behaviours B4; Fillet /
+            // Chamfer / Shell: the name alone). In live's order (feature_parents).
+            noshape_model::interaction::feature_parents(&studio.features, i).into_iter().filter_map(|p| studio.feature(p).filter(|g| g.type_id == "sketch").map(typed_name)).collect()
+        };
+        Some(if parents.is_empty() { head.into() } else { format!("{head} <- {}", parents.join(", ")).into() })
+    }
+
+    fn render_feature_row(&self, i: usize, f: &Feature, rolled_back: bool, editing: bool, slot: (usize, f32), cx: &mut Context<Self>) -> AnyElement {
+        let pal = p();
+        let related = self.row_ctx.related.contains(&f.id);
+        let shown = self.row_shown_feature(f, cx);
+        let f = shown.as_ref().unwrap_or(f);
         let name = self.shown_feature_name(f, cx);
         let state = self.display.feature_state(f.id);
         let status = if editing && self.edit_invalid(cx) { FeatureStatus::Error } else { state.map(|s| s.shown_status()).unwrap_or(FeatureStatus::Ok) };
@@ -7493,112 +7602,9 @@ impl PartStudioView {
         // error, else what it depends on ("Extrude 1 <- Sketch 1"), else its
         // name, in a box beside the row. Worked out when it opens (the
         // dependencies scan the features above).
-        let tip = {
-            // Live (ui 10-22 d, behaviours "Feature-row hover tooltips"): the
-            // row tooltip reads `<name>[ [Type]][ (Hidden)][ is not fully
-            // defined | did not regenerate properly: <msg>]`, or `<head> <-
-            // <inputs>`. The [Type] tag shows unless the name contains the
-            // type's name, case-insensitively (as `typed_name`: "MC to hide
-            // [Mate connector]", a Hole's callout "… [Hole]"). Infos stay out
-            // of it (qa5 BOOL1: the graphics bubble).
-            fn typed(name: &str, type_name: &str) -> String {
-                if needs_type_tag(name, type_name) { format!("{name} [{type_name}]") } else { name.to_string() }
-            }
-            // A hidden feature's error reads "<name> did not regenerate properly: <msg> (Hidden)" (live
-            // overdefined-downstream-1125), its name alone "<name> (Hidden)".
-            // A sketch that lost its plane isn't (live ce438-two-level-cascade s35).
-            let lost_plane = f.type_id == "sketch" && state.is_some_and(|s| s.status == FeatureStatus::Error && s.missing > 0);
-            let hidden = if self.feature_hidden(f) && !lost_plane { " (Hidden)" } else { "" };
-            // A Variable's description follows its name (live vd469-description: "#d = 5 mm depth of pocket [Variable]").
-            let described = match f.params.text("description").trim() {
-                d if f.type_id == "assignVariable" && !d.is_empty() => format!("{name} {d}"),
-                _ => name.to_string(),
-            };
-            let named = typed(&described, f.feature_type().map(|t| t.name).unwrap_or(""));
-            let head = format!("{named}{hidden}");
-            // While its dialog is open, the dialog's error (live errors-1123 count 0: the message, not the bare name, one
-            // space after "properly:" where the title's has two).
-            let dialog_msg = self.edit.as_ref().filter(|_| editing).and_then(|e| e.dialog.read(cx).title_status()).filter(|s| s.0 == FeatureStatus::Error);
-            // A rolled-back row reads its name alone (live er391-rollback-above s20, fs-ps-custom-feature-error s11).
-            let regen_msg = state.filter(|_| !rolled_back).and_then(|s| {
-                // OK with lost picks beside ones that resolve: the name, then "1 missing selection" (live
-                // missing-sel-1210, feel/feedback.json "warnings").
-                let Some(m) = s.message.clone() else {
-                    return (s.status == FeatureStatus::Ok && s.missing > 0).then(|| format!("{head}\n{}", noshape_model::regen::missing_text(s.missing)));
-                };
-                match s.status {
-                    // Live: unresolved selections add a second line ("1 missing selection").
-                    FeatureStatus::Error => {
-                        let more = noshape_model::regen::missing_text(s.missing);
-                        Some(if s.missing > 0 && m != more { format!("{named} did not regenerate properly: {m}{hidden}\n{more}") } else { format!("{named} did not regenerate properly: {m}{hidden}") })
-                    }
-                    // A warning that only lost selections: the name, then "1 missing selection" (live feel/feedback.json
-                    // "warnings"); one with its own message reads as an error's (live L27).
-                    FeatureStatus::Warning if only_missing_selections(s.status, &m) => Some(format!("{head}\n{m}")),
-                    FeatureStatus::Warning => {
-                        let more = noshape_model::regen::missing_text(s.missing);
-                        Some(if s.missing > 0 && m != more { format!("{named} did not regenerate properly: {m}{hidden}\n{more}") } else { format!("{named} did not regenerate properly: {m}{hidden}") })
-                    }
-                    FeatureStatus::Info => None,
-                    _ => Some(m),
-                }
-            });
-            // Its lost selections still add their line (live ms463-extrude-remove-scope-part-gone s44).
-            let lost = state.map_or(0, |s| s.missing);
-            let msg = dialog_msg
-                .map(|(_, m)| match (m.trim_start(), noshape_model::regen::missing_text(lost)) {
-                    (m, more) if lost > 0 && m != more => format!("{named} did not regenerate properly: {m}{hidden}\n{more}"),
-                    (m, _) => format!("{named} did not regenerate properly: {m}{hidden}"),
-                })
-                .or(regen_msg);
-            // A sketch lists no inputs; an under-defined one says so.
-            let sketch_tip = (f.type_id == "sketch").then(|| format!("{head}{}", if underdefined { " is not fully defined" } else { "" }));
-            // Live (qa4 r5 s8 (3), ui 10-25 c): a suppressed row reads "Extrude 1
-            // (Suppressed)", one its expression suppresses "Fillet 3 (Suppressed
-            // with expression)".
-            let suppressed_tip = (f.suppressed || state.is_some_and(|s| s.status == FeatureStatus::Suppressed))
-                .then(|| format!("{head} ({})", if f.suppression_expr.is_some() { "Suppressed with expression" } else { "Suppressed" }));
-            // Live (ui 10-22 b): a Derived reads "Derived 1 <- <source studio>".
-            let derived_source = (f.type_id == "importDerived")
-                .then(|| {
-                    let key = f.params.text("partStudio").trim().to_string();
-                    self.doc.read(cx).session.doc.tabs.iter().find(|t| t.id.to_string() == key).map(|t| t.name.clone())
-                })
-                .flatten();
-            // A Tag names no inputs (live tg130-form-parts s19: "Tag 1" with Sketch 1 its flat view's sketch).
-            // A rolled-back row names itself alone (live ev1212-fl-hover-rolled-back-row-tooltip).
-            let no_parents = f.type_id == "tag" || rolled_back;
-            let view = cx.entity().downgrade();
-            move |cx: &App| -> SharedString {
-                if let Some(t) = &suppressed_tip {
-                    return t.clone().into();
-                }
-                if let Some(m) = &msg {
-                    return m.clone().into();
-                }
-                if let Some(t) = &sketch_tip {
-                    return t.clone().into();
-                }
-                let parents: Vec<String> = if let Some(src) = &derived_source {
-                    vec![src.clone()]
-                } else if no_parents {
-                    Vec::new()
-                } else {
-                    view.upgrade()
-                        .and_then(|v| {
-                            let studio = v.read(cx).studio(cx)?;
-                            let i = studio.features.iter().position(|g| g.id == id)?;
-                            // Live lists only the sketches a feature uses ("Extrude 1 <-
-                            // Sketch 1", "[Hole] <- Sketch 2", "<- Path [Sketch]"); parts
-                            // picked in a Boolean or a merge scope aren't named (qa5 BOOL1b,
-                            // behaviours B4; Fillet / Chamfer / Shell: the name alone). In live's order (feature_parents).
-                            Some(noshape_model::interaction::feature_parents(&studio.features, i).into_iter().filter_map(|p| studio.feature(p).filter(|g| g.type_id == "sketch").map(typed_name)).collect())
-                        })
-                        .unwrap_or_default()
-                };
-                if parents.is_empty() { head.clone().into() } else { format!("{head} <- {}", parents.join(", ")).into() }
-            }
-        };
+        let view = cx.entity().downgrade();
+        let fallback = name_tip.clone();
+        let tip = move |cx: &App| view.upgrade().and_then(|v| v.read(cx).row_tip_text(id, cx)).unwrap_or_else(|| fallback.clone());
         let manually_suppressed = f.suppressed;
         let hidden = self.feature_hidden(f);
         // Sketches, planes and mate connectors can be hidden from the list.
