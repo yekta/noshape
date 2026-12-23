@@ -160,8 +160,9 @@ pub fn tooltip(text: impl Into<SharedString>) -> impl Fn(&mut Window, &mut App) 
 /// (the box's `max_w` alone cut the line at its right edge, qa ERR-LIST-TOOLTIP-CHROME; live's mate slider-limits title
 /// tip on 2 lines).
 fn tip_text(window: &Window, text: &str, el: impl IntoElement) -> Div {
-    let max = RICH_TOOLTIP_W - 14.;
-    div().debug_selector(|| "tip-text".into()).when(text_width(window, text, 12.) > max, |d| d.w(px(max))).child(el)
+    let t = noshape_ui::t();
+    let max = t.tooltip.width - 2. * t.space.sm;
+    div().debug_selector(|| "tip-text".into()).when(text_width(window, text, t.font.size.label) > max, |d| d.w(px(max))).child(el)
 }
 
 /// A tip's text as live's HTML draws it: a run of spaces as one ("…properly:  A parameter…", "…500000.  Current…";
@@ -200,27 +201,21 @@ pub fn user_tooltip(text: impl Into<SharedString>) -> impl Fn(&mut Window, &mut 
     }
 }
 
-/// Live's tooltip shadow (feel/shadows: `.tooltip`, `0 1px 2px rgba(0,0,0,.2)`).
-fn tooltip_shadow() -> Vec<BoxShadow> {
-    vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(1.)), blur_radius: px(2.), spread_radius: px(0.), inset: false }]
-}
-
 fn styled_tooltip(tip: Tooltip, text: SharedString, window: &mut Window, cx: &mut App) -> AnyView {
     {
-        let pal = p();
+        let t = noshape_ui::t();
         let tip = tip
-            .bg(pal.tooltip)
-            .text_color(pal.text)
+            .bg(noshape_ui::paint(t.surface.tooltip))
+            .text_color(noshape_ui::paint(t.text.primary))
             .border_0()
-            .rounded(px(0.))
-            .shadow(tooltip_shadow())
-            .px(px(7.))
-            .pt(px(4.))
-            .pb(px(3.))
-            .text_size(px(12.))
-            .font_weight(FontWeight::MEDIUM)
-            // Live `.tooltip-inner`: at most 400 px wide, a longer text wraps (errors-1123 mate slider-limits: 2 lines).
-            .max_w(px(RICH_TOOLTIP_W))
+            .rounded(px(t.tooltip.radius))
+            .shadow(noshape_ui::shadow(|_| &t.tooltip.shadow))
+            .px(px(t.space.sm))
+            .py(px(t.space.xs))
+            .text_size(px(t.font.size.label))
+            .font_weight(noshape_ui::medium())
+            // Live `.tooltip-inner`: a longer text wraps (errors-1123 mate slider-limits: 2 lines).
+            .max_w(px(t.tooltip.width))
             .build(window, cx);
         cx.new(|_| MenuAwareTip(tip, text)).into()
     }
@@ -241,48 +236,6 @@ impl Render for MenuAwareTip {
     }
 }
 
-/// Note: a custom variant paints only 20% of `color` at rest, so solid
-/// fills (the active tool) are set with `.bg()` on the button instead.
-fn tool_variant(cx: &App, active: bool, _grouped: bool) -> ButtonCustomVariant {
-    tool_variant_hover(cx, active, ACTIVE_HOVER)
-}
-
-/// A running tool hovered (live toolbar-states addendum 11-16): its hover colour under a 10 % grey overlay, flat (no
-/// top shadow): #eaeaea → #dfdfdf; a sketch tool joined to its ⌄ (#d7d7d7) → #cecece.
-const ACTIVE_HOVER: u32 = 0xdfdfdf;
-const SKETCH_GROUP_ACTIVE_HOVER: u32 = 0xcecece;
-
-fn tool_variant_hover(cx: &App, active: bool, active_hover: u32) -> ButtonCustomVariant {
-    let pal = p();
-    let hover: Rgba = if active { gpui_kit::rgb(active_hover) } else { pal.tool_hover };
-    ButtonCustomVariant::new(cx)
-        .color(gpui_kit::transparent_white())
-        .foreground(pal.text.into())
-        .hover(hover.into())
-        .active(pal.tool_active.into())
-        .flat_hover(active)
-        .shadow(false)
-}
-
-/// A split tool's dropdown arrow (live toolbar-states 11-16): hovered #d7d7d7; open #d7d7d7 with the pressed inset
-/// shadow.
-fn caret_variant(cx: &App) -> ButtonCustomVariant {
-    let pal = p();
-    ButtonCustomVariant::new(cx)
-        .color(gpui_kit::transparent_white())
-        .foreground(pal.text.into())
-        .hover(pal.tool_hover_group.into())
-        .active(pal.tool_hover_group.into())
-        .pressed_inset(true)
-        .shadow(false)
-}
-
-/// Onshape's pressed toolbar button (a running tool, an open dropdown arrow): `inset 0 1px 1px rgba(0,0,0,0.247)`
-/// over #eaeaea (live toolbar-states 11-16).
-pub fn pressed_shadow() -> Vec<BoxShadow> {
-    vec![gpui_kit::component::button::pressed_inset_shadow()]
-}
-
 /// Search tools' "Highlight tool in toolbar" on a toolbar button (live psui/toolbar-highlight 11-17: `.is-highlighted`
 /// on the button itself, background #fcda7f and `box-shadow: inset 0 0 0 2px #fab601`, following its corners; no
 /// border, so nothing in the toolbar moves).
@@ -294,57 +247,25 @@ pub fn search_highlight<E: Styled>(b: E) -> E {
 /// A 32x32 toolbar button holding a 20 px full-color icon (§3.2). Add
 /// `.on_click` / `.dropdown_menu` to the result.
 pub fn tool_button(id: impl Into<ElementId>, icon: &str, active: bool, cx: &App) -> Button {
-    Button::new(id)
-        .custom(tool_variant(cx, active, false))
-        .child(assets::icon(icon, TOOL_ICON, cx))
-        .w(px(TOOL_CELL))
-        .h(px(TOOL_CELL))
-        .p_0()
-        .rounded(px(3.))
-        .when(active, |b| b.bg(p().tool_active).shadow(pressed_shadow()))
+    noshape_ui::tool_button(id, assets::icon(icon, TOOL_ICON, cx), None, tool_state(active), cx).w(px(TOOL_CELL)).h(px(TOOL_CELL))
 }
 
-/// The icon half of a split tool: like [`tool_button`], but with the
-/// group hover (`#d7d7d7`) and only the left corners rounded. Put it in a
-/// [`tool_group`] with a [`tool_caret`].
+fn tool_state(active: bool) -> noshape_ui::State {
+    if active { noshape_ui::State::On } else { noshape_ui::State::Idle }
+}
+
+/// The icon half of a split tool. Put it in a [`tool_group`] with a [`tool_caret`].
 pub fn split_tool_button(id: impl Into<ElementId>, icon: &str, active: bool, cx: &App) -> Button {
     split_tool_button_with(id, assets::icon(icon, TOOL_ICON, cx), active, cx)
 }
 
 /// [`split_tool_button`] showing `content` (a custom feature's initials) in place of an icon.
 pub fn split_tool_button_with(id: impl Into<ElementId>, content: impl IntoElement, active: bool, cx: &App) -> Button {
-    split_tool_button_hover(id, content, active, ACTIVE_HOVER, cx)
+    noshape_ui::split_tool_button(id, content, tool_state(active), cx).w(px(TOOL_CELL)).h(px(TOOL_CELL))
 }
 
-/// [`split_tool_button`] in the sketch toolbar: running and hovered it reads #cecece (live: Line).
-pub fn sketch_split_tool_button(id: impl Into<ElementId>, icon: &str, active: bool, cx: &App) -> Button {
-    split_tool_button_hover(id, assets::icon(icon, TOOL_ICON, cx), active, SKETCH_GROUP_ACTIVE_HOVER, cx)
-}
-
-fn split_tool_button_hover(id: impl Into<ElementId>, content: impl IntoElement, active: bool, active_hover: u32, cx: &App) -> Button {
-    Button::new(id)
-        .custom(tool_variant_hover(cx, active, active_hover))
-        .child(content)
-        .w(px(TOOL_CELL))
-        .h(px(TOOL_CELL))
-        .p_0()
-        .rounded(px(0.))
-        .rounded_l(px(3.))
-        .when(active, |b| b.bg(p().tool_active).shadow(pressed_shadow()))
-}
-
-/// A split tool: hovering either half fills both in `#d7d7d7` (live).
-pub fn tool_group(name: impl Into<SharedString>, main: impl IntoElement, caret: impl IntoElement) -> Div {
-    let pal = p();
-    let name: SharedString = name.into();
-    let (n1, n2) = (name.clone(), name.clone());
-    h_flex()
-        .flex_none()
-        .group(name)
-        // Live (toolbar-states 11-16): the group lit as one, the tool #eaeaea, its arrow #d7d7d7.
-        .child(div().rounded_l(px(3.)).group_hover(n1, |d| d.bg(pal.tool_hover)).child(main))
-        .child(div().rounded_r(px(3.)).group_hover(n2, |d| d.bg(pal.tool_hover_group)).child(caret))
-}
+pub use noshape_ui::tool_group;
+pub use split_tool_button as sketch_split_tool_button;
 
 /// Onshape's toolbar tooltip: the title ("Extrude (shift+e)") appears first;
 /// after 2 s of hovering it expands in place with the tool's description,
@@ -364,9 +285,6 @@ pub struct RichTooltip {
     body: Option<std::rc::Rc<dyn Fn() -> AnyElement>>,
 }
 
-/// Width of the expanded tooltip (live).
-const RICH_TOOLTIP_W: f32 = 400.;
-
 /// Width of a version's tooltip with its description (live2 recheck-1119).
 const VERSION_TIP_W: f32 = 300.;
 
@@ -378,39 +296,28 @@ impl Render for RichTooltip {
             let text = if self.description.is_empty() || !self.expanded { self.title.to_string() } else { format!("{} {}", self.title, self.description) };
             crate::ui_script::note_tooltip(&text);
         }
-        let pal = p();
+        let look = &noshape_ui::t().tooltip;
         // Live (part-studio/10, 11; dom/hover-states.json): both states sit
-        // 3 px under the tool, centered on it; a 26 px title row, 12 px / 500,
-        // 4 px padding; the description 12 px on 18 px lines, 4 px padding.
+        // 3 px under the tool, centered on it; a title row, the description under it.
         // Placed in window coordinates (`anchored`), so gpui's pointer-based
         // tooltip origin doesn't matter. Tooltips are drawn outside the
         // window's element tree, so the UI font is set here.
-        let shadow = tooltip_shadow();
-        let title = div().px(px(4.)).h(px(26.)).flex().items_center().bg(pal.tooltip).font_weight(FontWeight::MEDIUM).whitespace_nowrap().child(self.title.clone());
-        let body = if self.expanded {
-            v_flex()
-                .w(px(RICH_TOOLTIP_W))
-                .bg(gpui_kit::rgb(0xffffff))
-                .child(title)
-                .child(div().p(px(4.)).line_height(px(18.)).map(|d| match &self.body {
-                    Some(body) => d.child(body()),
-                    None => d.child(tool_description(&self.description)),
-                }))
-                .into_any_element()
-        } else {
-            title.into_any_element()
-        };
+        let title = noshape_ui::tip_name(!self.expanded).whitespace_nowrap().child(self.title.clone());
+        let body = self.expanded.then(|| {
+            noshape_ui::tip_body().map(|d| match &self.body {
+                Some(body) => d.child(body()),
+                None => d.child(tool_description(&self.description)),
+            })
+        });
         let measured = self.width.clone();
-        let w = if self.expanded { Some(px(RICH_TOOLTIP_W)) } else { self.width.get() };
-        let content = div()
+        let w = if self.expanded { Some(px(look.width)) } else { self.width.get() };
+        let content = noshape_ui::tip()
             .debug_selector(|| "rich-tooltip".into())
             .relative()
-            .flex_none()
             .font_family(cx.theme().font_family.clone())
-            .text_size(px(12.))
-            .text_color(pal.text)
-            .shadow(shadow)
-            .child(body)
+            .when(self.expanded, |d| d.w(px(look.width)))
+            .child(title)
+            .children(body)
             .child(canvas(move |b, window, _| {
                 if measured.get() != Some(b.size.width) {
                     measured.set(Some(b.size.width));
@@ -423,7 +330,7 @@ impl Render for RichTooltip {
         let a = self.anchor;
         let win = window.viewport_size().width;
         let x = w.map_or(a.left(), |w| (a.center().x - w * 0.5).min(win - w - px(2.)).max(px(2.)));
-        let at = if self.beside && !self.expanded { point(a.right() + px(3.), a.center().y - px(13.)) } else { point(x, a.bottom() + px(3.)) };
+        let at = if self.beside && !self.expanded { point(a.right() + px(3.), a.center().y - px(look.height * 0.5)) } else { point(x, a.bottom() + px(3.)) };
         // Never drawn over an open context menu (QA3: a stale tooltip covered its items).
         div().when(!crate::os_menu::is_open(cx), |d| d.child(anchored().position(at).snap_to_window().child(content)))
     }
@@ -665,35 +572,15 @@ impl Render for PlacedTooltip {
                 None => {}
             }
         }
-        let pal = p();
-        let shadow = tooltip_shadow();
         let a = self.anchor;
-        let h = px(26.);
+        let h = px(noshape_ui::t().tooltip.height);
         let measured = self.width.clone();
-        // Live (errors-1118 tip-chamfer-full): at most 400 px wide, a longer text wraps (18 px lines, 4 px padding:
-        // two lines 44 px high).
-        let title = div()
-            .font_weight(FontWeight::MEDIUM)
-            .min_h(h)
-            .max_w(px(RICH_TOOLTIP_W))
-            .px(px(4.))
-            .py(px(4.))
-            .line_height(px(18.))
-            .flex_none()
-            .bg(pal.tooltip)
-            .map(|d| if self.user { d.child(user_text(self.text.clone())) } else { d.child(html_spaces(&self.text)) });
-        // Live `.tooltip-expand`: the expanded fill, 4 px padding, at most
-        // 400 px wide, under the title.
-        let extra = self.expanded.as_ref().filter(|(_, shown)| *shown).map(|(text, _)| div().max_w(px(RICH_TOOLTIP_W)).p(px(4.)).line_height(px(18.)).bg(gpui_kit::rgb(0xffffff)).when(!self.upright, |d| d.italic()).child(text.clone()));
-        let content = div()
+        let extra = self.expanded.as_ref().filter(|(_, shown)| *shown).map(|(text, _)| noshape_ui::tip_body().when(!self.upright, |d| d.italic()).child(text.clone()));
+        // Live (errors-1118 tip-chamfer-full): a text longer than the tooltip's width wraps.
+        let title = noshape_ui::tip_name(extra.is_none()).map(|d| if self.user { d.child(user_text(self.text.clone())) } else { d.child(html_spaces(&self.text)) });
+        let content = noshape_ui::tip()
             .debug_selector(|| "placed-tooltip".into())
             .font_family(cx.theme().font_family.clone())
-            .text_size(px(12.))
-            .text_color(pal.text)
-            .flex()
-            .flex_col()
-            .flex_none()
-            .shadow(shadow)
             // A version's described tooltip is 300 px wide, title band and description alike (live2 recheck-1119).
             .when(self.upright && extra.is_some(), |d| d.w(px(VERSION_TIP_W)))
             .child(title)
@@ -994,16 +881,7 @@ pub fn icon_button(id: impl Into<ElementId>, icon: &str, size: f32, on: bool, cx
 
 /// A toolbar button with an icon and a label, like Onshape's "Sketch" (§3.2).
 pub fn text_tool_button(id: impl Into<ElementId>, icon: &str, label: impl Into<SharedString>, active: bool, cx: &App) -> Button {
-    let pal = p();
-    let label: SharedString = label.into();
-    Button::new(id)
-        .custom(tool_variant(cx, active, false))
-        .child(h_flex().gap(px(4.)).child(assets::icon(icon, TOOL_ICON, cx)).child(div().text_size(px(14.)).text_color(pal.text).child(label)))
-        .h(px(TOOL_CELL))
-        .pl(px(6.))
-        .pr(px(10.))
-        .rounded(px(3.))
-        .when(active, |b| b.bg(p().tool_active).shadow(pressed_shadow()))
+    noshape_ui::tool_button(id, assets::icon(icon, TOOL_ICON, cx), Some(label.into()), tool_state(active), cx).h(px(TOOL_CELL))
 }
 
 /// A toolbar dropdown kept inside the window: it scrolls when its tools don't
@@ -1019,28 +897,17 @@ pub fn fit_tool_menu(menu: gpui_kit::component::menu::PopupMenu, window: &Window
 /// The drawing toolbar's caret cell: live drawing/08 shows a filled 8 x 4 px blue
 /// triangle (`#2767ae`) there instead of the Part Studio's dark chevron.
 pub fn tool_caret_blue(id: impl Into<ElementId>, cx: &App) -> Button {
-    Button::new(id)
-        .custom(caret_variant(cx))
-        .child(glyph("drawing-tool-caret", 12., gpui_kit::rgb(0x2767ae)))
-        .w(px(TOOL_CARET_W))
-        .h(px(TOOL_CELL))
-        .p_0()
-        .rounded(px(0.))
-        .rounded_r(px(3.))
+    caret_cell(id, glyph("drawing-tool-caret", 12., gpui_kit::rgb(0x2767ae)), cx)
+}
+
+fn caret_cell(id: impl Into<ElementId>, arrow: impl IntoElement, cx: &App) -> Button {
+    noshape_ui::tool_caret(id, arrow, noshape_ui::State::Idle, cx).w(px(TOOL_CARET_W)).h(px(TOOL_CELL))
 }
 
 /// The 18 px dropdown caret cell next to a split tool (§3.2).
 pub fn tool_caret(id: impl Into<ElementId>, cx: &App) -> Button {
-    let pal = p();
-    Button::new(id)
-        .custom(caret_variant(cx))
-        // Live: the 10 x 6 `expanded` sprite at 1:1, about 2 px thick.
-        .child(glyph("tool-caret", 10., pal.text))
-        .w(px(TOOL_CARET_W))
-        .h(px(TOOL_CELL))
-        .p_0()
-        .rounded(px(0.))
-        .rounded_r(px(3.))
+    // Live: the 10 x 6 `expanded` sprite at 1:1, about 2 px thick.
+    caret_cell(id, glyph("tool-caret", 10., p().text), cx)
 }
 
 /// A toolbar dropdown row's shortcut chips for an Onshape shortcut string such as "shift-f" or "ctrl+m" (live2
@@ -1931,7 +1798,7 @@ mod tests {
         // (vendor/gpui-pre/NOSHAPE.md). Live's values are written as they are: no halving at the call sites.
         let dialog = BoxShadow::new(px(0.), px(5.), hsla(0., 0., 0., 0.2)).blur_radius(px(10.));
         assert_eq!(dialog.blur_sigma(), px(5.));
-        let pressed = &pressed_shadow()[0];
+        let pressed = gpui_kit::component::button::pressed_inset_shadow();
         assert!(pressed.inset);
         assert_eq!((pressed.offset, pressed.blur_radius, pressed.blur_sigma()), (point(px(0.), px(1.)), px(1.), px(0.5)));
     }

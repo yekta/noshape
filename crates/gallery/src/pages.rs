@@ -59,7 +59,7 @@ fn buttons(cx: &App) -> Vec<Div> {
     let tools = [
         states("Tool", |s| tool_button(id("tool", s), sample_icon(ink()), None, s, cx).into_any_element()),
         states("Named tool", |s| tool_button(id("named", s), sample_icon(ink()), Some("Sketch".into()), s, cx).into_any_element()),
-        states("Split tool", |s| tool_group(id("group", s), tool_button(id("split", s), sample_icon(ink()), None, s, cx), tool_caret(id("caret", s), s, cx)).into_any_element()),
+        states("Split tool", |s| tool_group(id("group", s), split_tool_button(id("split", s), sample_icon(ink()), s, cx), tool_caret(id("caret", s), glyph(Glyph::ChevronDown, t().font.size.label, paint(t().text.secondary)), s, cx)).into_any_element()),
     ];
     vec![part("Buttons", labelled), part("Icon buttons", icons), part("Tools", tools)]
 }
