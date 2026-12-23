@@ -2131,3 +2131,18 @@ fn many_faces_area_is_their_sum_from_busy_threads_too() {
         assert_eq!(got, (want, true), "measure {k}");
     }
 }
+
+/// A part of many faces varies as they do: 72 solids in one place 72 times as much as one. (The variance's coarser run
+/// was coarse on the calling thread alone: from 64 faces the volume's variance came out next to nothing.)
+#[test]
+fn many_faces_vary_as_their_sum() {
+    let (one, many) = a_plate_and_many();
+    for kind in [PropsKind::Volume, PropsKind::Surface] {
+        let measure = |s: &Shape| if kind == PropsKind::Volume { mass_properties(s) } else { surface_properties(s) }.unwrap().mass;
+        let (a, b) = (measure(&one), measure(&many));
+        assert!((b / (72.0 * a) - 1.0).abs() < 1e-12, "{kind:?}: {b} of 72 x {a}");
+        let (a, b) = (mass_property_bounds(&one, kind).unwrap().mass, mass_property_bounds(&many, kind).unwrap().mass);
+        assert!(a > 1e-11 * measure(&one), "{kind:?}: no variance to compare, {a}");
+        assert!((b / (72.0 * a) - 1.0).abs() < 1e-3, "{kind:?}: {b} of 72 x {a}");
+    }
+}

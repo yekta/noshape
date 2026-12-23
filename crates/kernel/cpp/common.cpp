@@ -2692,20 +2692,11 @@ GProp_GProps volume_props(const TopoDS_Shape& s)
       box.Get(a0, b0, c0, a1, b1, c1);
       o = gp_XYZ((a0 + a1) / 2, (b0 + b1) / 2, (c0 + c1) / 2);
     }
-    // Each face's on OCCT's pool when many (a knurl's 10k B-spline faces), summed in the faces' order: the same
-    // sum as one by one.
     std::vector<TopoDS_Face> fs;
     for (TopExp_Explorer e(s, TopAbs_FACE); e.More(); e.Next())
       fs.push_back(TopoDS::Face(e.Current()));
-    std::vector<Moments> each(fs.size());
-    // (A cancelled regeneration's: the faces left skipped, then stopped; seconds on a knurl's.)
-    const std::atomic<bool>* cancel = thread_cancel_flag();
-    auto stop = [&] { return cancel != nullptr && cancel->load(std::memory_order_relaxed); };
-    OSD_Parallel::For(0, (int)fs.size(), [&](int i) { if (!stop()) each[(size_t)i] = face_moments(fs[(size_t)i], true, o); }, fs.size() < 64);
-    if (stop())
-      fail_op("cancelled");
     Moments m{};
-    for (const Moments& f : each)
+    for (const Moments& f : each_moments(fs, true, o))
       for (int j = 0; j < 10; ++j)
         m[(size_t)j] += f[(size_t)j];
     return MomentProps(unshift(m, o));
