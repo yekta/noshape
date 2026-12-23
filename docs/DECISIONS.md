@@ -611,3 +611,9 @@ A land that touches fillets, chamfers, Booleans or volume readings runs tools/pa
 last release's released CLI, B the change's release build, on the same quiet Mac (two parts side by side at most). SLOW, STATUS and
 NOT MEASURED rows are fixed or explained before it is queued. qa runs the same for every cut. It comes on top of shapes.py (056dbba9e8).
 Private documents are timed on vibe2 only.
+
+## 2026-12-23 03:15, a held candidate gets only its fixes (lead)
+When qa holds a candidate, the next one is the same commit plus the fixes for what held it, on release/v<version>
+(cut-release.sh branch), not a newer main: what has been checked stays checked, and only what a fix can touch is run again, with CI on
+all three systems on the branch. The fixes land on main as well, and what landed meanwhile is the next release's. v0.4.110 is
+0c19c020e5 plus core's fix for the failing fillets, and ships when qa's GO is there, whatever the hour.
