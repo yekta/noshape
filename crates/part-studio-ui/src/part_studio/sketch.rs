@@ -1808,11 +1808,29 @@ impl PartStudioView {
     /// A letter's outline of text `text` within reach of the pointer (an edge's 6 px over a region): live tx186 takes
     /// the O's hole 8.9 px off its outline as the text's region, 2.5 px off as the outline.
     fn text_outline_near(&self, text: u32) -> bool {
+        self.sketch.as_ref().and_then(|ed| ed.cursor).is_some_and(|p| self.text_outline_within(text, p, 6.0))
+    }
+
+    /// Whether the text of `e` (a letter's curve or one of its box's lines) is at sketch point `p`: one of its letters there,
+    /// or a line of a letter or of its box within a pick's reach.
+    fn text_under(&self, e: noshape_sketch::EntityId, p: DVec2, cx: &App) -> bool {
+        const REACH_PX: f64 = 10.0;
+        let (Some(ed), Some(d)) = (self.sketch.as_ref(), self.sketch_data(cx)) else { return false };
+        let Some(t) = d.text_of_entity(e) else { return false };
+        let letter = self.letter_region_at(p).and_then(|k| text_letter_glyph(&k)).and_then(|g| d.text_of_entity(g));
+        let mut lines = d.texts.iter().filter(|x| x.id == t).flat_map(|x| x.box_lines.iter().copied());
+        letter == Some(t)
+            || self.text_outline_within(t, p, REACH_PX)
+            || lines.any(|l| d.sketch.curve(noshape_sketch::EntityId(l)).is_some_and(|c| c.closest(p).2 <= ed.world_per_px * REACH_PX))
+    }
+
+    /// Whether an outline of text `text`'s letters is within `reach` px of sketch point `p`.
+    fn text_outline_within(&self, text: u32, p: DVec2, reach: f64) -> bool {
         let Some(ed) = self.sketch.as_ref() else { return false };
-        let (Some(p), Some(shown)) = (ed.cursor, self.display.sketches.iter().find(|s| s.feature == ed.feature)) else { return false };
+        let Some(shown) = self.display.sketches.iter().find(|s| s.feature == ed.feature) else { return false };
         let ours = noshape_sketch::text::glyph_text_id(noshape_sketch::EntityId(noshape_sketch::text::glyph_id_base(text)));
         let local = |q: &[f32; 3]| ed.frame.to_local(DVec3::new(q[0] as f64, q[1] as f64, q[2] as f64));
-        let reach = ed.world_per_px * 6.0;
+        let reach = ed.world_per_px * reach;
         shown.curves.iter().filter(|c| noshape_sketch::text::glyph_text_id(noshape_sketch::EntityId(c.entity)) == ours).any(|c| {
             c.points.windows(2).any(|w| {
                 let (a, b) = (local(&w[0]), local(&w[1]));
@@ -2538,8 +2556,14 @@ impl PartStudioView {
                 }
                 // The letter region pressed in, also once the hover has settled on its strokes (live
                 // text23-hover-select s24: still the O's counter).
+                // (The hover lags a quick click: a letter lit where the pointer was isn't the one pressed.)
+                let text_lit = |this: &Self, e: noshape_sketch::EntityId, cx: &App| {
+                    let own = |r: &Reference| matches!(r, Reference::SketchEntity { sketch, .. } | Reference::SketchRegion { sketch, .. } if this.sketch.as_ref().is_some_and(|ed| ed.feature == *sketch));
+                    let picked = vp.read(cx).pick_under_pointer().flatten().and_then(|i| this.built.as_ref()?.picks.get(i)).is_some_and(|t| own(&t.reference));
+                    picked || to_plane(this, *position, cx).is_some_and(|q| this.text_under(e, q, cx))
+                };
                 let region = match &self.hover {
-                    Some(Reference::SketchRegion { key, .. }) if text_letter_glyph(key).is_some() => Some(key.clone()),
+                    Some(Reference::SketchRegion { key, .. }) if text_letter_glyph(key).is_some_and(|g| text_lit(self, g, cx)) => Some(key.clone()),
                     _ => to_plane(self, *position, cx).and_then(|q| self.letter_region_at(q)),
                 };
                 if let Some(ed) = &mut self.sketch {
@@ -2637,7 +2661,8 @@ impl PartStudioView {
                     let (o, d) = vp.read(cx).ray(*position);
                     self.sketch.as_ref().and_then(|s| s.plane_point(o, d)).unwrap_or(p)
                 };
-                let hovered = self.hovered_sketch_entity(cx).filter(|e| self.in_sketch_reach(*e, hit, cx) && !self.mirror_skips(*e, cx));
+                let text_gone = |e| self.sketch_data(cx).is_some_and(|d| d.text_of_entity(e).is_some()) && !text_lit(self, e, cx);
+                let hovered = self.hovered_sketch_entity(cx).filter(|e| self.in_sketch_reach(*e, hit, cx) && !text_gone(*e) && !self.mirror_skips(*e, cx));
                 // A point in reach beats a curve, as the hover's (a quick click's hover still the line through it from
                 // the last place: qa FEEL-DIM-TWO-POINTS-ZERO, a line's end at the origin took the line, "0 mm").
                 let near = self.sketch_pick_at(hit, cx).filter(|e| !self.mirror_skips(*e, cx));

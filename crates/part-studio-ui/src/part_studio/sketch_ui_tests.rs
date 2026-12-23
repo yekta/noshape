@@ -18363,6 +18363,38 @@ fn a_click_inside_a_letter_selects_the_text(cx: &mut TestAppContext) {
     assert!(!value.is_empty() && open[0].1.contains(value), "{closed:?}, open {open:?}");
 }
 
+/// Live hm1217-tdel-ab-n1 s48: the pointer jumps from a letter to empty space and clicks at once: nothing is selected
+/// (ours took the text still lit where the pointer had been). Back on the letter the same quick click takes the text.
+#[gpui::test]
+fn a_quick_click_past_a_lit_text_selects_nothing(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "sketch-text-quick-click", Tool::Select);
+    let feature = cx.update(|cx| view.update(cx, |v, cx| {
+        v.with_sketch(cx, |_, data| { data.add_text("NOSHAPE", "Open Sans", false, false, DVec2::new(0.005155, 0.010044), 0.010133).unwrap(); data.sketch.solve(); });
+        v.sketch.as_ref().unwrap().feature
+    }));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.regen_sync(w, cx))).unwrap();
+    cx.run_until_parked();
+    draw(cx, window);
+    let letter = DVec2::new(0.020, 0.015);
+    let key = cx.update(|cx| view.read(cx).letter_region_at(letter)).expect("the O's counter");
+    let line = cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().texts[0].box_lines[0]);
+    let lit = [Reference::SketchRegion { sketch: feature, key }, Reference::SketchEntity { sketch: feature, entity: line }];
+    for (at, whole) in [(DVec2::new(0.020, 0.040), 0), (letter, 1)] {
+        for lit in &lit {
+            let p = on_screen(cx, &view, at);
+            cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+                v.sketch.as_mut().unwrap().selection.clear();
+                v.hover = Some(lit.clone());
+                let vp = v.viewport.clone();
+                v.on_viewport_event(&vp, &ViewportEvent::ToolDown { position: p, modifiers: Modifiers::default(), click_count: 1 }, w, cx);
+                v.on_viewport_event(&vp, &ViewportEvent::ToolUp { position: p, modifiers: Modifiers::default() }, w, cx);
+            })).unwrap();
+            let got = cx.update(|cx| { let v = view.read(cx); v.sketch_data(cx).unwrap().whole_texts(&v.sketch.as_ref().unwrap().selection).len() });
+            assert_eq!(got, whole, "texts selected by a quick click at {at} with {lit:?} still lit");
+        }
+    }
+}
+
 /// Live hm1217-tdel-dt-n1 s74 (Open Sans, 10 mm): a text right-clicked 5.1 px over the e's bar, 2.9 px off its bowl, has the
 /// bar's Align view with vertical axis; beside the D's bowl (s38), 9.9 px from a straight edge, it has none. (s92, inside
 /// the e's lower bowl 9.3 px from a straight edge, has it too: which edge live takes there isn't known.)
