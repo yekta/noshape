@@ -1143,9 +1143,20 @@ fn a_mass_tab_click_enables_ok_till_the_next_pick(cx: &mut TestAppContext) {
         gpui_kit::VisualTestContext::from_window(b.window, cx).simulate_click(at, Modifiers::default());
     };
     let mut got = vec![ok(cx)];
+    // Nothing picked on either tab (live mp410-face-tab s5).
     tab(cx, "Face");
     got.push(ok(cx));
-    let face = cx.update(|cx| b.view.read(cx).display.bodies[0].face_refs[0].clone());
+    tab(cx, "Part");
+    let (part, face) = cx.update(|cx| {
+        let body = &b.view.read(cx).display.bodies[0];
+        (Reference::Body(body.id.clone()), body.face_refs[0].clone())
+    });
+    cx.update(|cx| b.view.update(cx, |v, cx| {
+        v.selection = vec![part];
+        cx.notify();
+    }));
+    tab(cx, "Face");
+    got.push(ok(cx));
     cx.update(|cx| b.view.update(cx, |v, cx| {
         v.selection = vec![face.clone()];
         cx.notify();
@@ -1153,5 +1164,5 @@ fn a_mass_tab_click_enables_ok_till_the_next_pick(cx: &mut TestAppContext) {
     got.push(ok(cx));
     tab(cx, "Part");
     got.push(ok(cx));
-    assert_eq!(got, ["disabled", "enabled", "disabled", "enabled"].map(String::from).to_vec(), "✓ (opened, Face tab, a face picked, Part tab)");
+    assert_eq!(got, ["disabled", "disabled", "enabled", "disabled", "enabled"].map(String::from).to_vec(), "✓ (opened, Face tab, Face tab after Part 1, a face picked, Part tab)");
 }

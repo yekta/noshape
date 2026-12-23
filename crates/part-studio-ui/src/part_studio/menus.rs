@@ -2263,7 +2263,7 @@ impl PartStudioView {
                             let kept = std::mem::take(&mut this.ui.mass_tab_picks[usize::from(faces)]);
                             this.ui.mass_tab_picks[usize::from(!faces)] = std::mem::replace(&mut this.selection, kept);
                             this.ui.material_checked.clear();
-                            this.ui.mass_tab_switched = Some(this.selection.clone());
+                            this.ui.mass_tab_switched = (this.selection != this.ui.mass_tab_picks[usize::from(!faces)]).then(|| this.selection.clone());
                             this.refresh_scene(false, cx);
                         }
                         this.ui.mass_faces = faces;
@@ -2278,7 +2278,7 @@ impl PartStudioView {
             let mut body = v_flex().w_full().child(h_flex().w_full().mb(px(2.)).child(tab("mass-tab-part", "Part", false, cx)).child(tab("mass-tab-face", "Face", true, cx)));
             // The Face tab: ✓ only when it cleared the parts the dialog opened with (live mass-properties-two-faces;
             // opened with nothing, chk21-mass-face: disabled, a face picked too).
-            let can_accept = match face_view {
+            let can_accept = self.ui.mass_tab_switched.as_ref() == Some(&self.selection) || match face_view {
                 Some(_) => !self.ui.mass_opened_with.is_empty(),
                 None => mass_view.as_ref().is_some_and(|m| m.changed || m.reference.is_some()),
             };
