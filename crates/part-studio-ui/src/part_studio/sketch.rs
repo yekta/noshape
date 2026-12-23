@@ -2761,7 +2761,9 @@ impl PartStudioView {
                     {
                         self.external_entity(&r, false, true, cx)
                     }
-                    (None, Some(r @ Reference::Implicit { inference: noshape_model::reference::Inference::Midpoint, .. }), Some(Tool::Dimension)) => self.external_entity(&r, false, true, cx),
+                    (None, Some(r @ Reference::Implicit { inference: noshape_model::reference::Inference::Midpoint, .. }), Some(t)) if super::behaviors::takes_edge_midpoints(t) => {
+                        self.external_entity(&r, false, true, cx)
+                    }
                     (None, Some(r), Some(t @ (Tool::Dimension | Tool::Constraint(_) | Tool::Mirror)))
                         if matches!(r, Reference::Edge(_) | Reference::Vertex(_) | Reference::Origin | Reference::Plane(_) | Reference::FeaturePlane(_) | Reference::ConstructionPlane { .. } | Reference::Face(_))
                             || matches!(&r, Reference::SketchEntity { sketch, .. } if Some(*sketch) != self.sketch.as_ref().map(|s| s.feature)) =>

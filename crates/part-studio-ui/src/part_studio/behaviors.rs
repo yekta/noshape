@@ -4815,15 +4815,6 @@ impl PartStudioView {
         })
     }
 
-    /// Whether `r` is a part's straight edge.
-    fn is_straight_edge(&self, r: &Reference) -> bool {
-        let p3 = |a: [f32; 3]| glam::Vec3::from(a);
-        self.display.bodies.iter().find_map(|b| b.mesh.edges.get(b.edge_refs.iter().position(|x| x == r)?)).is_some_and(|pl| {
-            let along: f32 = pl.windows(2).map(|w| p3(w[0]).distance(p3(w[1]))).sum();
-            pl.len() >= 2 && along - p3(pl[0]).distance(p3(pl[pl.len() - 1])) <= along * 1e-5
-        })
-    }
-
     /// Midpoint marker of the hovered edge or sketch curve (no sketch open;
     /// with a dialog open only when its field takes points, like Onshape);
     /// a hovered shown sketch point's disc.
@@ -5048,9 +5039,10 @@ impl PartStudioView {
                 && (sketch_tool.is_none() || (sketch_tool == Some(crate::sketch_mode::Tool::Select) && matches!(t.reference, Reference::SketchEntity { sketch, .. } if Some(sketch) != own)))
         };
         let raw_edge = self.ui.hover_pick.as_ref().filter(|t| matches!(t.kind, PickKind::Edge) || other_sketch_curve(t)).map(|t| t.reference.clone());
-        // The Dimension tool takes a straight part edge's too (live hm1223-userflow6 s189, both takes: a hole's centre and
-        // an edge clicked at its middle, 34.791 mm to the point). An arc's isn't recorded: it stays the arc.
-        let takes_mids = |t| t == crate::sketch_mode::Tool::Select || (t == crate::sketch_mode::Tool::Dimension && raw_edge.as_ref().or(self.ui.midpoint_armed.as_ref()).is_some_and(|e| self.is_straight_edge(e)));
+        // The Dimension, Coincident and Midpoint tools take a part edge's too, straight or an arc (live2 hm1223-edgemid,
+        // hm1223-userflow6 s189).
+        let on_part_edge = matches!(raw_edge.as_ref().or(self.ui.midpoint_armed.as_ref()), Some(Reference::Edge(_)));
+        let takes_mids = |t| t == crate::sketch_mode::Tool::Select || (on_part_edge && takes_edge_midpoints(t));
         let points_ok = sketch_tool.is_none_or(takes_mids) && self.active_field_filter(cx).is_none_or(field_takes_points) && !self.inference_applies(cx);
         let raw_edge = raw_edge.or_else(|| if points_ok && self.sketch.is_none() { self.midpoint_over_vertex(cx).or_else(|| self.midpoint_off_part(cx)) } else { None });
         // Out of the graphics nothing snaps (HOVER-VERTEX-STAYS: the pointer's last place inside kept an armed edge's
@@ -6342,6 +6334,12 @@ pub(super) const MIDPOINT_WINDOW_PX: f64 = 9.0;
 pub(super) const SKETCH_MIDPOINT_WINDOW_PX: f64 = 5.0;
 /// How far from a part edge's midpoint, each way, the pointer off the part takes it ([`PartStudioView::midpoint_off_part`]).
 const MIDPOINT_OFF_PART_PX: f64 = 7.0;
+
+/// Whether sketch tool `t` picks a part edge's midpoint as a point.
+pub(super) fn takes_edge_midpoints(t: crate::sketch_mode::Tool) -> bool {
+    use crate::sketch_mode::{ConstraintTool, Tool};
+    matches!(t, Tool::Dimension | Tool::Constraint(ConstraintTool::Coincident | ConstraintTool::Midpoint))
+}
 
 /// Whether `pointer` is in the midpoint window, `half` px each way, around the marker at `mid`.
 pub(super) fn in_midpoint_window(mid: DVec2, pointer: DVec2, half: f64) -> bool {
