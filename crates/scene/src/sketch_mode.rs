@@ -13652,9 +13652,10 @@ fn circle_mode(sk: &Sketch, k: ConstraintKind, picks: &[(EntityId, DVec2)], wpp:
 
 /// Centerline dimension when one entity is a construction line and the
 /// cursor is on the other side of it than the other entity (Onshape toggles
-/// between distance and centerline dimensions as the cursor crosses).
+/// between distance and centerline dimensions as the cursor crosses). The hidden
+/// copy of a model edge is none (live2 hm1223-edgemid s315: 9.018, not 18.036).
 fn centerline_or(sk: &Sketch, a: EntityId, b: EntityId, cursor: DVec2) -> Option<ConstraintKind> {
-    let is_cl = |e: EntityId| sk.entity(e).is_some_and(|x| x.construction && x.kind() == EntityKind::Line);
+    let is_cl = |e: EntityId| sk.entity(e).is_some_and(|x| x.construction && !x.reference_only && x.kind() == EntityKind::Line);
     let (other, axis) = if is_cl(b) { (a, b) } else if is_cl(a) { (b, a) } else { return None };
     if is_cl(other) {
         return None;
@@ -16803,6 +16804,20 @@ mod tests {
         let n = |icon: &str| glyphs.iter().filter(|g| g.icon == icon).count();
         assert_eq!((n("coincident"), n("tangent"), n("offset")), (6, 4, 3));
         assert!(glyphs.iter().filter(|g| g.icon == "tangent").all(|g| d.sketch.kind(g.entity) == Some(EntityKind::Arc)), "tangent glyphs on the caps");
+    }
+
+    /// Live2 hm1223-edgemid s315: a point to a model edge, its label across the edge, measures the distance; across a
+    /// construction line of the sketch's own it is the doubled one.
+    #[test]
+    fn a_label_across_a_model_edge_does_not_double_the_dimension() {
+        let mut sk = Sketch::default();
+        let line = sk.add_line(DVec2::new(-0.02, 0.0), DVec2::new(0.02, 0.0));
+        let point = sk.add_point(DVec2::new(0.007, 0.009));
+        sk.set_construction(line, true).unwrap();
+        let across = DVec2::new(0.034, -0.006);
+        assert!(centerline_or(&sk, point, line, across).is_some());
+        sk.set_reference_only(line, true).unwrap();
+        assert!(centerline_or(&sk, point, line, across).is_none());
     }
 
     #[test]
