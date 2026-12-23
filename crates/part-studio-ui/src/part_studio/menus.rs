@@ -2148,15 +2148,11 @@ impl PartStudioView {
         let close = move |id: &'static str, panel: bool, cx: &mut Context<Self>| {
             div()
                 .id(id)
-                .size(px(28.))
-                .flex()
-                .items_center()
-                .justify_center()
+                .map(|d| noshape_ui::cancel_box(d, true))
                 .cursor_pointer()
-                .hover(|d| d.bg(pal.panel_hover))
                 .cursor(gpui_kit::CursorStyle::Arrow)
-                .when(panel, |d| crate::ui_script::mark(d, || "button:close:measure".into()).child(crate::ui::glyph("panel-close", 20., gpui_kit::rgb(0x999999))))
-                .when(!panel, |d| d.child(crate::assets::icon("dialog-cancel", 24., cx)))
+                .when(panel, |d| crate::ui_script::mark(d, || "button:close:measure".into()).child(noshape_ui::cancel_sign(crate::ui::glyph("panel-close", 20., gpui_kit::rgb(0x999999)))))
+                .when(!panel, |d| d.child(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx))))
                 .debug_selector(move || id.to_string())
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     this.set_show_mass(false, cx);
@@ -2498,20 +2494,15 @@ impl PartStudioView {
                     .left(px(0.))
                     .w(px(440.))
                     .bg(pal.dialog_bg)
-                    .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+                    .map(noshape_ui::form_edge)
                     .text_color(pal.text)
                     .child(
-                        h_flex()
-                            .h(px(29.))
-                            .pl(px(6.))
-                            .bg(pal.panel)
-                            .border_b_1()
-                            .border_color(pal.border)
+                        noshape_ui::form_header()
                             // Live (skb/854): faces that aren't coplanar turn the
                             // title red; hovering it gives the reason.
                             .child({
                                 let bad = face_view.as_ref().is_some_and(|f| !f.coplanar);
-                                crate::ui::panel_title("ps-mass", div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).when(bad, |d| d.text_color(pal.text_invalid)).child("Mass and section properties"))
+                                crate::ui::panel_title("ps-mass", div().flex_1().when(bad, |d| d.text_color(pal.text_invalid)).child("Mass and section properties"))
                                     .when(bad, |d| d.tooltip(crate::ui::tooltip("Face selections are not coplanar")))
                             })
                             // Live (ui-mass/07, 10): ✓ turns solid once there is
@@ -2520,14 +2511,9 @@ impl PartStudioView {
                             .child(
                                 div()
                                     .id("mass-ok")
-                                    .size(px(28.))
-                                    .flex()
-                                    .items_center()
-                                    .justify_center()
-                                    .bg(crate::theme::p().accept)
-                                    .when(!can_accept, crate::ui::disabled_accept)
+                                    .map(|d| noshape_ui::accept_box(d, !can_accept))
                                     .cursor(gpui_kit::CursorStyle::Arrow)
-                                    .child(crate::ui_script::wrap(crate::assets::icon("dialog-ok", 24., cx).into_any_element(), || "button:ok".into()))
+                                    .child(crate::ui_script::wrap(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)).into_any_element(), || "button:ok".into()))
                                     .when(can_accept, |d| d.on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.accept_mass_dialog(cx)))),
                             )
                             .child(close("mass-close", false, cx)),
@@ -2642,9 +2628,9 @@ impl PartStudioView {
                 .right_0()
                 .w(px(220.))
                 .bg(pal.dialog_bg)
-                .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+                .map(noshape_ui::form_edge)
                 .text_color(pal.text)
-                .child(h_flex().h(px(29.)).pl(px(6.)).border_b_1().border_color(pal.border).child(crate::ui::panel_title("ps-measure", div().flex_1().h_full().flex().items_center().text_size(px(13.)).font_weight(FontWeight::MEDIUM).child(title))).child(close("measure-close", true, cx)))
+                .child(noshape_ui::form_header().child(crate::ui::panel_title("ps-measure", div().flex_1().h_full().flex().items_center().child(title))).child(close("measure-close", true, cx)))
                 // It takes no whole parts (live 2463).
                 .child(field("Select entities to measure", measured_names, true, false, true).mt(px(5.)).mb(px(5.)))
                 .child(select_row("Measure type:", type_menu))

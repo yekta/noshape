@@ -345,16 +345,12 @@ fn diag_dialog(id: &'static str, title: &'static str, on_close: impl Fn(&ClickEv
         .w(px(220.))
         .occlude()
         .bg(gpui_kit::rgba(0xfffffff2))
-        .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+        .map(noshape_ui::form_edge)
         .text_color(gpui_kit::rgb(0x333333))
         .child(
-            h_flex()
-                .h(px(29.))
-                .bg(crate::theme::p().panel)
-                .border_b_1()
-                .border_color(gpui_kit::rgb(0xd7d7d7))
-                .child(div().flex_1().pl(px(6.)).text_size(px(13.)).font_weight(FontWeight::MEDIUM).child(title))
-                .child(div().id(SharedString::from(format!("{id}-close"))).size(px(28.)).flex().items_center().justify_center().cursor_pointer().child(icon_px("close", 13.0, gpui_kit::rgb(0x777777))).on_click(on_close)),
+            noshape_ui::form_header()
+                .child(div().flex_1().child(title))
+                .child(div().id(SharedString::from(format!("{id}-close"))).map(|d| noshape_ui::cancel_box(d, false)).cursor_pointer().child(noshape_ui::cancel_sign(icon_px("close", 13.0, gpui_kit::rgb(0x777777)))).on_click(on_close)),
         )
 }
 
@@ -5366,7 +5362,6 @@ impl PartStudioView {
         let preview = ed.text_string.clone();
         let is_expr = ed.text_expression;
         let error = ed.message.clone();
-        let pal = p();
         let view = cx.entity();
         // Live (dom/dialog-sketch-text, sketch/132): the standard feature
         // dialog in the sketch dialog's place: a 29 px header "Text" with the
@@ -5389,36 +5384,25 @@ impl PartStudioView {
                 .w(px(404.))
                 .occlude()
                 .bg(gpui_kit::rgba(0xfffffff2))
-                .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+                .map(noshape_ui::form_edge)
                 .text_color(gpui_kit::rgb(0x333333))
                 .child(
-                    h_flex()
-                        .h(px(29.))
-                        .bg(crate::theme::p().panel)
-                        .border_b_1()
-                        .border_color(gpui_kit::rgb(0xd7d7d7))
-                        .child(div().flex_1().pl(px(6.)).text_size(px(13.)).font_weight(FontWeight::MEDIUM).child("Text"))
+                    noshape_ui::form_header()
+                        .child(div().flex_1().child("Text"))
                         .child(
                             div()
                                 .id("sk-text-confirm")
-                                .size(px(28.))
-                                .flex()
-                                .items_center()
-                                .justify_center()
-                                .bg(pal.accept)
+                                .map(|d| noshape_ui::accept_box(d, false))
                                 .cursor(CursorStyle::Arrow)
-                                .child(crate::ui_script::wrap(crate::assets::icon("dialog-ok", 24., cx).into_any_element(), || "button:ok".into()))
+                                .child(crate::ui_script::wrap(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)).into_any_element(), || "button:ok".into()))
                                 .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.accept_sketch_text(window, cx))),
                         )
                         .child(
                             div()
                                 .id("sk-text-cancel")
-                                .size(px(28.))
-                                .flex()
-                                .items_center()
-                                .justify_center()
+                                .map(|d| noshape_ui::cancel_box(d, false))
                                 .cursor(CursorStyle::Arrow)
-                                .child(crate::ui_script::wrap(crate::assets::icon("dialog-cancel", 24., cx).into_any_element(), || "button:cancel".into()))
+                                .child(crate::ui_script::wrap(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx)).into_any_element(), || "button:cancel".into()))
                                 .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                                     this.sketch_cancel(cx);
                                     window.focus(&this.focus, cx);
@@ -5617,7 +5601,7 @@ impl PartStudioView {
                     .px(px(6.))
                     .pt(px(4.))
                     .gap(px(4.))
-                    .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+                    .map(noshape_ui::form_edge)
                     .child(crate::os_ui::param_row("Units", units))
                     .child(origin)
                     .child(diag_help()),

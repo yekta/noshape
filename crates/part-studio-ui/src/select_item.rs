@@ -2728,30 +2728,21 @@ impl Render for SelectItemPanel {
             })
             .occlude()
             .w(px(300.))
-            .h(px(if features { 581. } else { 559. }))
+            .h(noshape_ui::form_height(if features { 552. } else { 530. }))
             .bg(pal.dialog_bg)
-            .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+            .map(noshape_ui::form_edge)
             .text_color(pal.text)
             .child(
-                    h_flex()
-                        .h(px(29.))
-                        .flex_none()
-                        .bg(gpui_kit::rgb(0xffffff))
-                        .border_b_1()
-                        .border_color(gpui_kit::rgb(0xd7d7d7))
-                        .child(div().flex_1().pl(px(6.)).text_size(px(13.)).line_height(px(28.)).font_weight(FontWeight::MEDIUM).child(title))
+                    noshape_ui::form_header()
+                        .child(div().flex_1().line_height(px(28.)).child(title))
                         .when_some(ok, |d, enabled| {
                             d.child(
                                 div()
                                     .id("sel-ok")
-                                    .size(px(28.))
-                                    .flex()
-                                    .items_center()
-                                    .justify_center()
-                                    .bg(gpui_kit::rgb(0x009400))
+                                    .map(|d| noshape_ui::accept_box(d, false))
                                     .when(!enabled, |d| d.opacity(0.4))
                                     .when(enabled, |d| d.cursor_pointer().on_click(cx.listener(|_, _: &ClickEvent, _, cx| cx.emit(SelectItemEvent::Confirm))))
-                                    .child(crate::ui_script::wrap(crate::assets::icon("dialog-ok", 24., cx).into_any_element(), || "button:ok".into())),
+                                    .child(crate::ui_script::wrap(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)).into_any_element(), || "button:ok".into())),
                             )
                         })
                         .child(
@@ -2759,15 +2750,12 @@ impl Render for SelectItemPanel {
                                 .id("sel-close")
                                 .map(|d| crate::ui_script::mark(d, || "button:Close".into()))
                                 .debug_selector(|| "sel-close".into())
-                                .size(px(28.))
-                                .flex()
-                                .items_center()
-                                .justify_center()
+                                .map(|d| noshape_ui::cancel_box(d, false))
                                 .opacity(0.5)
                                 .cursor_pointer()
                                 // Live (403): Bootstrap's btn-close, an 11 px black
                                 // cross at half opacity.
-                                .child(crate::assets::icon("panel-close", 20., cx))
+                                .child(noshape_ui::cancel_sign(crate::assets::icon("panel-close", 20., cx)))
                                 .on_click(cx.listener(|_, _: &ClickEvent, _, cx| cx.emit(SelectItemEvent::Close))),
                         ),
             )

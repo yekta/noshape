@@ -3199,7 +3199,7 @@ impl AssemblyView {
                         .id(SharedString::from(format!("ex-row-{i}")))
                         .debug_selector(move || format!("ex-row-{i}"))
                         .map(|d| crate::ui_script::mark(d, || format!("panel_row:{name}")))
-                        .h(px(26.))
+                        .h(px(crate::ui::row_h()))
                         .border_l(px(5.))
                         .border_color(if active { blue.into() } else { gpui_kit::transparent_black() })
                         // Live 819: the view in explode mode shows only blue text and the bar.
@@ -3339,7 +3339,7 @@ impl AssemblyView {
                         h_flex()
                             .id(SharedString::from(format!("ex-step-{i}-{k}")))
                             .debug_selector(move || format!("ex-step-{i}-{k}"))
-                            .h(px(26.))
+                            .h(px(crate::ui::row_h()))
                             .pl(px(5. + 20. + 15.))
                             .when(step_sel, |d| d.bg(pal.accent_soft))
                             .when(!step_sel, |d| d.hover(|d| d.bg(pal.row_hover)))

@@ -119,25 +119,19 @@ pub fn dialog<V: 'static>(d: IsoDialog<V>, cx: &mut Context<V>) -> AnyElement {
         .child(crate::ui::panel_probe(d.key))
         .w(px(220.))
         .bg(crate::theme::with_alpha(rgb(0xffffff), 0.95))
-        .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+        .map(noshape_ui::form_edge)
         .text_color(pal.text)
         .child(
-            h_flex()
-                .h(px(29.))
-                .border_b_1()
-                .border_color(rgb(0xd7d7d7))
-                .child(crate::ui::panel_title(d.key, div().flex_1().pl(px(6.)).text_size(px(13.)).font_weight(FontWeight::MEDIUM).child(d.title)))
+            noshape_ui::form_header()
+                .child(crate::ui::panel_title(d.key, div().flex_1().child(d.title)))
                 .child(
                     div()
                         .id(SharedString::from(format!("{}-close", d.key)))
-                        .size(px(28.))
-                        .flex()
-                        .items_center()
-                        .justify_center()
+                        .map(|d| noshape_ui::cancel_box(d, false))
                         .cursor_pointer()
                         // Live (ns-dialog close, as dom dialog-animate): an 11 px × at .5.
                         .opacity(0.86)
-                        .child(crate::ui::glyph("close", 21., gpui_kit::rgb(0x333333)))
+                        .child(noshape_ui::cancel_sign(crate::ui::glyph("close", 21., gpui_kit::rgb(0x333333))))
                         .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| close(this, window, cx))),
                 ),
         )

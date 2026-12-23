@@ -6562,7 +6562,7 @@ impl PartStudioView {
             .occlude()
             .w(px(220.))
             .bg(gpui_kit::rgb(0xffffff))
-            .shadow_md()
+            .shadow_md().when(noshape_ui::floating(), noshape_ui::form_edge)
             .on_key_down(cx.listener(|this, e: &KeyDownEvent, window, cx| {
                 if e.keystroke.key == "escape" {
                     cx.stop_propagation();
@@ -6573,13 +6573,10 @@ impl PartStudioView {
                 }
             }))
             .child(
-                h_flex()
-                    .h(px(29.))
-                    .border_b_1()
-                    .border_color(gpui_kit::rgb(0xd7d7d7))
-                    .child(div().flex_1().pl(px(6.)).text_size(px(13.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child(title))
-                    .child(div().id("folder-ok").size(px(28.)).flex().items_center().justify_center().bg(gpui_kit::rgb(0x009400)).cursor_pointer().child(crate::ui::glyph("check", 16., gpui_kit::rgb_static(0xffffff))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.commit_folder_prompt(window, cx))))
-                    .child(div().id("folder-cancel").size(px(28.)).flex().items_center().justify_center().cursor_pointer().child(crate::ui::glyph("close", 14., gpui_kit::rgb(0xd52b1e))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
+                noshape_ui::form_header()
+                    .child(div().flex_1().text_color(pal.text).child(title))
+                    .child(div().id("folder-ok").map(|d| noshape_ui::accept_box(d, false)).cursor_pointer().child(noshape_ui::accept_sign(crate::ui::glyph("check", 16., gpui_kit::rgb_static(0xffffff)))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.commit_folder_prompt(window, cx))))
+                    .child(div().id("folder-cancel").map(|d| noshape_ui::cancel_box(d, false)).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 14., gpui_kit::rgb(0xd52b1e)))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                         this.folder_prompt = None;
                         let fh = this.focus.clone();
                         window.focus(&fh, cx);

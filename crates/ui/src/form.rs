@@ -1,8 +1,8 @@
-use crate::{Button, Glyph, field, glyph, layers, line, medium, paint, shadow, t};
+use crate::{Button, Glyph, field, floating, glyph, layers, line, medium, paint, shadow, t};
 use gpui_kit::component::button::{ButtonCustomVariant, ButtonVariants as _};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{AnyElement, BoxShadow, Div, ElementId, FontWeight, InteractiveElement as _, IntoElement, ParentElement as _, Pixels, Point, Stateful, StatefulInteractiveElement as _, Styled, div, point, px};
-use noshape_theme::{FieldLabel, FieldStyle, MarkStyle, TabStyle};
+use noshape_theme::{Color, FieldLabel, FieldStyle, MarkStyle, TabStyle};
 
 /// A feature dialog's frame.
 pub fn form(frame: Stateful<Div>) -> Stateful<Div> {
@@ -10,10 +10,22 @@ pub fn form(frame: Stateful<Div>) -> Stateful<Div> {
     frame.max_h(px(t.form.max_height)).rounded(px(t.form.radius)).bg(paint(t.form.fill)).text_color(paint(t.text.primary)).shadow(layers(&t.form.shadow))
 }
 
+/// The corners and shadow of a dialog that lays itself out.
+pub fn form_edge<E: Styled>(frame: E) -> E {
+    let t = t();
+    let frame = frame.shadow(layers(&t.form.shadow));
+    if floating() { frame.rounded(px(t.form.radius)) } else { frame }
+}
+
 /// Where a feature dialog opens in the graphics area.
 pub fn form_place() -> Point<Pixels> {
     let look = &t().form;
     point(px(look.left), px(look.top))
+}
+
+/// The height of a dialog with this much under its header.
+pub fn form_height(body: f32) -> Pixels {
+    px(t().form.header.height + body)
 }
 
 /// The dialog's name, ✓ and ✕.
@@ -57,6 +69,41 @@ fn form_action(id: impl Into<ElementId>, icon: impl FnOnce() -> AnyElement, sign
             MarkStyle::Icons => icon(),
             MarkStyle::Plain => glyph(sign, t.size.icon_small, mark).into_any_element(),
         })
+}
+
+/// ✓ of a dialog that draws it as a box of its own, around [`accept_sign`].
+pub fn accept_box(cell: Stateful<Div>, blocked: bool) -> Stateful<Div> {
+    let look = &t().form.action;
+    let hover = paint(look.accept_hover);
+    action_box(cell, if blocked { look.accept_off } else { look.accept }).when(blocked, |d| d.opacity(look.off_opacity)).when(!blocked && floating(), |d| d.hover(move |d| d.bg(hover)))
+}
+
+/// ✕ of a dialog that draws it as a box of its own, around [`cancel_sign`]; `lit` under the pointer.
+pub fn cancel_box(cell: Stateful<Div>, lit: bool) -> Stateful<Div> {
+    let look = &t().form.action;
+    let hover = paint(look.cancel_hover);
+    action_box(cell, look.cancel).when(lit || floating(), |d| d.hover(move |d| d.bg(hover)))
+}
+
+fn action_box(cell: Stateful<Div>, fill: Color) -> Stateful<Div> {
+    let look = &t().form.action;
+    cell.size(px(look.size)).flex().flex_none().items_center().justify_center().rounded(px(look.radius)).bg(paint(fill))
+}
+
+pub fn accept_sign(icon: impl IntoElement) -> AnyElement {
+    action_sign(icon, Glyph::Check, t().form.action.accept_mark)
+}
+
+pub fn cancel_sign(icon: impl IntoElement) -> AnyElement {
+    action_sign(icon, Glyph::Close, t().form.action.cancel_mark)
+}
+
+fn action_sign(icon: impl IntoElement, sign: Glyph, mark: Color) -> AnyElement {
+    let t = t();
+    match t.form.action.marks {
+        MarkStyle::Icons => icon.into_any_element(),
+        MarkStyle::Plain => glyph(sign, t.size.icon_small, paint(mark)).into_any_element(),
+    }
 }
 
 /// The settings between the header and the foot.

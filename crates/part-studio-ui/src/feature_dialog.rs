@@ -2773,7 +2773,7 @@ impl FeatureDialog {
             .occlude()
             .w(px(220.))
             .bg(gpui_kit::rgb(0xffffff))
-            .shadow_md()
+            .shadow_md().when(noshape_ui::floating(), noshape_ui::form_edge)
             .text_color(pal.text)
             // Esc closes the popup only, the field's text selected (live vs45-errors s47: the Esc key's Cancel never
             // reaches the feature dialog).
@@ -2798,13 +2798,10 @@ impl FeatureDialog {
                 _ => {}
             }))
             .child(
-                h_flex()
-                    .h(px(29.))
-                    .border_b_1()
-                    .border_color(gpui_kit::rgb(0xd7d7d7))
-                    .child(div().flex_1().pl(px(6.)).text_size(px(13.)).font_weight(FontWeight::MEDIUM).child("Create variable"))
-                    .child(div().id("cv-ok").map(|d| crate::ui_script::mark(d, || "button:cv-ok".into())).size(px(28.)).flex().items_center().justify_center().bg(pal.accept).when(blocked, crate::ui::disabled_accept).cursor_pointer().child(crate::ui::glyph("check", 16., gpui_kit::rgb_static(0xffffff))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.commit_create_variable(window, cx))))
-                    .child(div().id("cv-cancel").map(|d| crate::ui_script::mark(d, || "button:cv-cancel".into())).size(px(28.)).flex().items_center().justify_center().cursor_pointer().child(crate::ui::glyph("close", 14., gpui_kit::rgb(0xd52b1e))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.cancel_create_variable(window, cx)))),
+                noshape_ui::form_header()
+                    .child(div().flex_1().child("Create variable"))
+                    .child(div().id("cv-ok").map(|d| crate::ui_script::mark(d, || "button:cv-ok".into())).map(|d| noshape_ui::accept_box(d, blocked)).cursor_pointer().child(noshape_ui::accept_sign(crate::ui::glyph("check", 16., gpui_kit::rgb_static(0xffffff)))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.commit_create_variable(window, cx))))
+                    .child(div().id("cv-cancel").map(|d| crate::ui_script::mark(d, || "button:cv-cancel".into())).map(|d| noshape_ui::cancel_box(d, false)).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 14., gpui_kit::rgb(0xd52b1e)))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.cancel_create_variable(window, cx)))),
             )
             .child(target)
             .child(kinds)

@@ -970,7 +970,7 @@ impl VariableStudioView {
                 .right(px(10.))
                 .w(px(220.))
                 .bg(crate::theme::p().panel)
-                .shadow_md()
+                .shadow_md().when(noshape_ui::floating(), noshape_ui::form_edge)
                 .text_color(pal.text)
                 .on_key_down(cx.listener(|this, e: &KeyDownEvent, _, cx| {
                     if e.keystroke.key == "enter" {
@@ -979,18 +979,15 @@ impl VariableStudioView {
                     }
                 }))
                 .child(
-                    h_flex()
-                        .h(px(29.))
-                        .border_b_1()
-                        .border_color(rgb(0xd7d7d7))
+                    noshape_ui::form_header()
                         // Red until it has a name (live vs-913).
-                        .child(div().flex_1().pl(px(6.)).text_size(px(13.)).font_weight(FontWeight::MEDIUM).when(!ok, |d| d.text_color(rgb(0xaa252d))).child(title))
-                        .child(div().id("vci-ok").map(|d| crate::ui_script::mark(d, || "button:ok".into())).size(px(28.)).flex().items_center().justify_center().bg(pal.accept).when(!ok, crate::ui::disabled_accept).cursor_pointer().child(crate::ui::glyph("check", 16., gpui_kit::white())).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
+                        .child(div().flex_1().when(!ok, |d| d.text_color(rgb(0xaa252d))).child(title))
+                        .child(div().id("vci-ok").map(|d| crate::ui_script::mark(d, || "button:ok".into())).map(|d| noshape_ui::accept_box(d, !ok)).cursor_pointer().child(noshape_ui::accept_sign(crate::ui::glyph("check", 16., gpui_kit::white()))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                             // Closed, the keyboard goes back to the page (live vs-cfg-checkbox-dialog: focus none).
                             window.focus(&this.focus, cx);
                             this.commit_input_dialog(cx)
                         })))
-                        .child(div().id("vci-cancel").map(|d| crate::ui_script::mark(d, || "button:cancel".into())).size(px(28.)).flex().items_center().justify_center().cursor_pointer().child(crate::ui::glyph("close", 14., rgb(0xd52b1e))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
+                        .child(div().id("vci-cancel").map(|d| crate::ui_script::mark(d, || "button:cancel".into())).map(|d| noshape_ui::cancel_box(d, false)).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 14., rgb(0xd52b1e)))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                             this.cfg_dialog = None;
                             window.focus(&this.focus, cx);
                             cx.notify();
