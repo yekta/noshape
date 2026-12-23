@@ -15,6 +15,11 @@ pub(crate) const FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::R8Unorm;
 /// their size.
 const MARGIN: f32 = 0.3;
 const REACH: f32 = 0.22;
+/// How far the shadow of a point falls to the side, a unit over the ground: away from a light over the left shoulder
+/// of the isometric view, so a part standing flat on the ground shows more of it than a rim.
+const LEAN: [f32; 2] = [0.36, 0.36];
+/// The blur's passes: along and across, three times as wide each (ground_shadow.wgsl).
+const BLURS: usize = 6;
 /// The view direction's downward part under which the shadow is gone, and over which it is whole (2 and 12 degrees).
 const FADE: [f32; 2] = [0.035, 0.208];
 
@@ -192,7 +197,7 @@ impl GroundShadow {
         let mut g = *frame;
         let Some((lo, hi)) = self.place else { return g };
         let (centre, half) = ((lo + hi) * 0.5, ((hi - lo) * 0.5).max(Vec3::splat(1e-9)));
-        g.view_proj = (Mat4::from_translation(Vec3::new(0.0, 0.0, 0.5)) * Mat4::from_scale(Vec3::new(1.0 / half.x, 1.0 / half.y, 0.4 / half.z)) * Mat4::from_translation(-centre)).to_cols_array_2d();
+        g.view_proj = (Mat4::from_translation(Vec3::new(0.0, 0.0, 0.5)) * Mat4::from_scale(Vec3::new(1.0 / half.x, 1.0 / half.y, 0.4 / half.z)) * Mat4::from_translation(-centre) * lean(lo.z)).to_cols_array_2d();
         g.look.ground_z = lo.z;
         g.look.ground_reach = (hi - lo).max_element() / (1.0 + 2.0 * MARGIN) * REACH;
         g
@@ -211,7 +216,7 @@ impl GroundShadow {
             })
         }
         draw(&mut pass(encoder, &self.views[0]));
-        for step in 0..4 {
+        for step in 0..BLURS {
             let mut p = pass(encoder, &self.views[(step + 1) % 2]);
             p.set_pipeline(&self.blur);
             p.set_bind_group(0, &self.binds[step % 2], &[]);
@@ -237,6 +242,14 @@ impl GroundShadow {
     }
 }
 
+/// Points over the ground (height `ground`) moved to where their shadow falls ([`LEAN`]).
+fn lean(ground: f32) -> Mat4 {
+    let mut m = Mat4::IDENTITY;
+    m.z_axis = Vec3::new(LEAN[0], LEAN[1], 1.0).extend(0.0);
+    m.w_axis = Vec3::new(-ground * LEAN[0], -ground * LEAN[1], 0.0).extend(1.0);
+    m
+}
+
 fn pipeline(device: &wgpu::Device, layout: &wgpu::PipelineLayout, module: &wgpu::ShaderModule, entry: [&str; 2], format: wgpu::TextureFormat, depth: Option<wgpu::TextureFormat>, msaa: u32) -> wgpu::RenderPipeline {
     device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
         label: Some("ground-shadow"),
@@ -260,6 +273,15 @@ fn pipeline(device: &wgpu::Device, layout: &wgpu::PipelineLayout, module: &wgpu:
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_shadow_leans_with_its_height_and_stays_in_the_map() {
+        let on = |p: [f32; 3]| lean(2.0).transform_point3(p.into());
+        assert_eq!(on([1.0, -1.0, 2.0]), Vec3::new(1.0, -1.0, 2.0), "on the ground it stays under the part");
+        assert_eq!(on([1.0, -1.0, 4.0]), Vec3::new(1.0 + 2.0 * LEAN[0], -1.0 + 2.0 * LEAN[1], 4.0));
+        // Where it has faded out (fs_ground: a twentieth is nothing) it still lies on the map.
+        assert!(LEAN[0].max(LEAN[1]) * REACH * 20f32.ln() < MARGIN);
+    }
 
     #[test]
     fn a_tilted_part_stands_on_its_own_lowest_point() {

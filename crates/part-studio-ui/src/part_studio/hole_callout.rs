@@ -21,8 +21,8 @@ const LEADER_PX: f64 = 14.0;
 const ARROW_PX: f64 = 10.0;
 const TEXT_X_PX: f64 = 6.0;
 const TEXT_Y_PX: f64 = 8.0;
-/// The rim round text and leader (new look).
-const RIM_PX: f64 = 1.25;
+/// The rim round text and leader (new look): wide enough to cover a part's edge between two letters.
+const RIM_PX: f64 = 2.0;
 
 impl PartStudioView {
     pub(super) fn hole_callout_overlay(&self, cx: &App) -> Vec<Instance> {

@@ -18,12 +18,12 @@ struct Out {
     @location(1) @interpolate(flat) step: vec2<f32>,
 };
 
-// Four passes: along and across, close and then wide.
+// Six passes: along and across, close and then twice as wide each time.
 @vertex
 fn vs_blur(@builtin(vertex_index) i: u32, @builtin(instance_index) pass_: u32) -> Out {
     let uv = vec2(f32((i << 1u) & 2u), f32(i & 2u));
     let along = select(vec2(0.0, 1.0), vec2(1.0, 0.0), (pass_ & 1u) == 0u);
-    let reach = select(3.1, 1.3, pass_ < 2u);
+    let reach = 1.3 * f32(1u << (pass_ >> 1u));
     return Out(vec4(uv.x * 2.0 - 1.0, 1.0 - uv.y * 2.0, 0.0, 1.0), uv, along * reach / vec2<f32>(textureDimensions(map)));
 }
 
