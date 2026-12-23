@@ -67,6 +67,15 @@ The 7 drawing takes that had never been scored, on green def9307e4e: all match (
   steps). The takes need 19 to 20.5 min on vibe2 three at a time, so on 12-22 (load 50, green 8482f3e686) both were ended at the limit and gave no result ("not measured"; no panic in the shard log). Wanted: 3 s a step in
   `watchdog` and the same in run.py `run_one`, whose limit has to stay above it; and run.py's "no recording" line shows "UI-SCRIPT FAIL: not done after …" first, since it's cut at 600 characters before it gets there.
 
+## qa 12-23 07:5x: the sample's part 5 (rest-5, 183 of 199 takes on 5cb14ec2fd); its 16 misses replayed on green 19e5750983 (suites/restmiss5): 6 match now, 10 left
+
+- [ ] P2 **SAMPLE-ASM-REST-REFERENCE (live2)** (the reference): drag16-asm-free s2, drag16-asm-revolute s3, asm42-gear-typed s62: live's instances stay at the identity in every step, also after a drag or a mate that moves the part (drag16-asm-revolute has "assemblyFrom": "rest"): the recorder read them at rest. Ours moves (asm-free by 8.77, 7.5, 3.6 mm). Record again with the moved transforms.
+- [ ] P2 **FILLET-REMEMBERS-EXPRESSION (psui)** (the test for sure; ours to check): ev1212-delete-face-fillet-undo-redo s7: a new Fillet opens on "(2*2) mm" in live, the last typed text and not its value; the take seeds "remembered" with "4 mm". Seed the expression, and check that ours remembers it after a tick (the note of 11-29 at "Fillet radius (the value, not its expression)" says the opposite of this take).
+- [ ] P2 **FOLDER-NAME-FIELD-CLICK (psui)** (ours or the test, not decided): fields-feature-list-new-folder-empty-1 s3: our UI script says "field:Folder name is not shown", while its own state lists that field in the panel. The only take that clicks it; live puts the caret at the end of "New folder" and drops the selection.
+- [ ] P3 **LOFT-THIN-TAB-FOCUS (live2)** (probably the reference, of 11-27): loft-surface-thin-tabs s5: a click on Thin leaves live's focus nowhere, ours in Profiles. As lf115-surface-normal, it may be older than live's focus change: record again.
+- [ ] P3 **DOCS-PAGE-SELECTION (live2)** (probably the reference, of 11-10): docs-doc-menu-versions-and-history s2: an empty selection in live, none in ours; everything else is equal. Record again.
+- Known, still differ: feat19-revolve-angle-typed s49 (REVOLVE-CONTAINED-ADD-NOTE, skasm), ad404-3px-fast4 s9 (the replay's whole-pixel moves), ev1212-chamfer-tangent-propagation-off-undo-redo s38 (the remembered width inside the reset, 12-13).
+
 ## qa 12-22 17:40: the score sample's sketch takes (sample-1, green 5cb14ec2fd, spark): 104 of 119 match, 4824 of 5060 states; the 15 others by cause
 
 Recordings in /root/qa-scratch/suites/sample-1222/out1 (ours) and wt1 (live's, as scored). Side first: 12 ours, 3 the reference (most likely).
