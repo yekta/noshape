@@ -6,8 +6,8 @@ type Role = (&'static str, u32, u32);
 
 /// Moves to the theme files with `noshape-theme`.
 const ICON_ROLES: [Role; 9] = [
-    ("primary", 0x1d1e22ff, 0xececeeff),
-    ("secondary", 0x8f929aff, 0x888b94ff),
+    ("primary", 0x333333ff, 0xe6e6e8ff),
+    ("secondary", 0xd1d1d1ff, 0x5e5e61ff),
     ("accent", 0x2f6fdeff, 0x7ba9f7ff),
     ("danger", 0xcc3340ff, 0xf07079ff),
     ("warning", 0xb87400ff, 0xf0b440ff),
@@ -18,7 +18,7 @@ const ICON_ROLES: [Role; 9] = [
 ];
 
 /// The share of an ink's strength that a secondary shape gets when the whole icon is one colour.
-const SECONDARY_ALPHA: u32 = 0x73;
+pub(crate) const SECONDARY_ALPHA: u8 = 0x42;
 
 pub use noshape_scene::view_look::new_look;
 
@@ -29,7 +29,7 @@ pub fn themed(svg: &[u8], dark: bool) -> Vec<u8> {
 
 /// `svg` in one ink (`0xrrggbb`), its secondary shapes fainter; also right as a mask.
 pub fn inked(svg: &[u8], ink: u32) -> Vec<u8> {
-    resolve(svg, |(role, ..)| (ink << 8) | if *role == "secondary" { SECONDARY_ALPHA } else { 0xff })
+    resolve(svg, |(role, ..)| (ink << 8) | if *role == "secondary" { u32::from(SECONDARY_ALPHA) } else { 0xff })
 }
 
 fn resolve(svg: &[u8], colour: impl Fn(&Role) -> u32) -> Vec<u8> {
@@ -43,14 +43,14 @@ mod tests {
     #[test]
     fn roles_become_the_themes_colours() {
         let svg = br#"<path fill="var(--primary)"/><path fill="none" stroke="var(--secondary)"/>"#;
-        assert_eq!(themed(svg, false), br##"<path fill="#1d1e22ff"/><path fill="none" stroke="#8f929aff"/>"##);
-        assert_eq!(themed(svg, true), br##"<path fill="#ececeeff"/><path fill="none" stroke="#888b94ff"/>"##);
-        assert_eq!(inked(svg, 0x1f4287), br##"<path fill="#1f4287ff"/><path fill="none" stroke="#1f428773"/>"##);
+        assert_eq!(themed(svg, false), br##"<path fill="#333333ff"/><path fill="none" stroke="#d1d1d1ff"/>"##);
+        assert_eq!(themed(svg, true), br##"<path fill="#e6e6e8ff"/><path fill="none" stroke="#5e5e61ff"/>"##);
+        assert_eq!(inked(svg, 0x1f4287), br##"<path fill="#1f4287ff"/><path fill="none" stroke="#1f428742"/>"##);
     }
 
-    /// The secondary tone reads on the surface its icons stand on (3:1), and the primary leads it (at least twice as strong).
+    /// The primary alone says what an icon is; the secondary stays pale, but is still seen on the surface.
     #[test]
-    fn secondary_reads_and_primary_leads() {
+    fn primary_leads_a_pale_secondary() {
         let luminance = |c: u32| {
             let [r, g, b, _] = c.to_be_bytes().map(|v| {
                 let v = f64::from(v) / 255.0;
@@ -65,7 +65,7 @@ mod tests {
         let tones = |role: &str| ICON_ROLES.iter().find(|r| r.0 == role).map(|r| [r.1, r.2]).unwrap();
         for (k, surface) in [0xffffffff, 0x232326ff].into_iter().enumerate() {
             let (first, second) = (contrast(tones("primary")[k], surface), contrast(tones("secondary")[k], surface));
-            assert!(second >= 3.0 && first >= 2.0 * second, "{first} and {second} on {surface:08x}");
+            assert!(first >= 7.0 && (1.4..3.0).contains(&second), "{first} and {second} on {surface:08x}");
         }
     }
 }

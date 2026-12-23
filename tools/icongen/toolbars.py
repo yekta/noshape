@@ -47,7 +47,7 @@ TOOLBARS = {
         | drawing-line circle tangent-arc corner-rectangle spline+spline-point point-sketch hatch-region trim
         horizontal+vertical+coincident+perpendicular+parallel+tangent""",
 }
-ICON, CELL, CARET, GAP, WIDTH, TITLE = 20, 32, 12, 9, 1500, 24
+ICON, CELL, CARET, GAP, WIDTH, TITLE = 24, 32, 12, 9, 1500, 24
 
 
 def caret(x, y, color):

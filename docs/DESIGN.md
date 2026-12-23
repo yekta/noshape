@@ -79,7 +79,7 @@ A click target never gets smaller than it is today. Text fits in all of the app'
 - Two tones with one meaning: **primary** is what the tool makes or changes, **secondary** is what was there before.
 - Files hold roles (primary, secondary, accent, danger, warning, success, the three axes), never colours. A test enforces it.
 - **Drawing one.** Main edges lie 3, 6, 9, 12, 15, 18 or 21 units in: whole pixels at 16 points. Bodies fill 3 to 21; circles
-  and points may reach 2 to 22. Corners are 1.5 to 3 units round outside, 1 or less inside. Tones never touch: 1.5 units of
+  and points may reach 2 to 22. Corners are 1.5 to 3 units round outside, 1 or less inside. Tones never touch: 1 unit of
   nothing between them. Things and features are filled shapes; actions and plain glyphs (undo, search, eye) are lines 2 units
   wide with round ends. A cube is a part, a rhombus lying below it the sketch or plane it stands on.
 - **Features** show the body in secondary and, in place on it, the face or shape they make in primary: a fillet is a block
