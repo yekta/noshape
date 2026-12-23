@@ -1,7 +1,7 @@
 ## What is this?
 
-noshape is a local clone of Onshape's CAD side, written in Rust with GPUI: it must look and behave exactly like
-Onshape (no deviations; only cloud features such as sign-in, sharing, comments, notifications, and simulation/render
+noshape is a local clone of Onshape's CAD side, written in Rust with GPUI: it must behave exactly like
+Onshape, with a look of its own (docs/DESIGN.md; no deviations in behaviour; only cloud features such as sign-in, sharing, comments, notifications, and simulation/render
 are left out), and be faster than Onshape wherever the work is local. It runs on macOS, Linux and Windows, fully
 offline. Part Studios, sketches, assemblies, drawings, Variable and Feature Studios (FeatureScript), versions and
 branches, import/export. This is the monorepo.
@@ -62,9 +62,9 @@ registry), with the same options and results as the app's dialogs.
   all three. The macOS menu bar is an extra: whatever it holds is also in the app's own UI. Keys are Onshape's on each
   OS (on a Mac Onshape uses Cmd for some shortcuts and keeps Control for others: check, never swap them wholesale);
   file dialogs are the OS's.
-- Onshape parity is the requirement: check how live Onshape looks and behaves before you implement or change
-  something, and match it exactly. Don't propose deviations. Parity is Onshape's look and behaviour, not its
-  shortcomings: its size limits, caps, slowness and failures are not targets (where Onshape refuses or fails and we
+- Parity with Onshape's behaviour is the requirement: check how live Onshape behaves before you implement or change
+  something, and match it exactly. Don't propose deviations. The look is our own: colours, sizes, rounding, shadows, icons
+  and the 3D view's style come from the theme (docs/DESIGN.md). Parity is Onshape's behaviour, not its shortcomings: its size limits, caps, slowness and failures are not targets (where Onshape refuses or fails and we
   can do the work, we do it).
 - Speed is a feature: no blocking work on the UI thread (`cx.background_spawn`), cache derived data, no per-frame
   allocation; the targets are in docs/PLAN.md 2.7. A speed regression is a P0.
@@ -83,7 +83,7 @@ registry), with the same options and results as the app's dialogs.
 - Never run `cargo fmt`/rustfmt on the tree: it isn't rustfmt-formatted; match the surrounding style by hand.
 - Do not edit generated code: `docs/AGENT_API.md`, the workspace-hack crate (`cargo hakari generate`), `Cargo.lock` by
   hand.
-- No Onshape assets or brand marks in the repo: icons are our own drawings on Onshape's 20-unit grid.
+- No Onshape assets or brand marks in the repo: icons are our own drawings (rules: docs/DESIGN.md).
 - Do not insert yourself into our code, commits or PRs in any way: no AI attribution lines.
 - If we are missing a glaring issue when we ask you to do something, say so.
 - Reinvent the wheel but not the car: no library for a simple problem; a well-maintained library for a complex,
@@ -126,7 +126,9 @@ Describe the work in the body only when needed, concisely, in simple language.
   `crates/model-core/src/regen/features/*.rs`. Resolve references through `EvalCtx`'s `resolve_*` helpers, name result
   faces deterministically (`name_result` / `sweep_names`: persistent naming, `naming.rs`, `reference.rs`), merge with
   `apply_operation`.
-- UI: GPUI via `gpui-kit`; colors from `crates/app-core/src/theme.rs`; icons are SVGs in `crates/app/assets/icons/`.
+- UI: GPUI via `gpui-kit`. New UI is built from `crates/ui`'s components and `crates/theme`'s tokens (docs/DESIGN.md); until a
+  screen is migrated, colors come from `crates/app-core/src/theme.rs` and icons from `crates/app/assets/icons/`. No new
+  typed-in colours, sizes, radii or opacities.
 
 ## Running the app
 
@@ -144,7 +146,7 @@ print or commit them). Chrome runs on `DISPLAY=:107` with CDP on `127.0.0.1:9333
 
 ## Docs to read
 
-docs/PLAN.md (how we work, speed targets), docs/PRIORITIES.md (P0–P3), docs/TESTS.md, docs/CRATES.md,
+docs/PLAN.md (how we work, speed targets), docs/DESIGN.md (the look), docs/PRIORITIES.md (P0–P3), docs/TESTS.md, docs/CRATES.md,
 docs/APP-ARCHITECTURE.md, docs/TICKETS.md, docs/handoff/<area>.md, and the checklists in docs/parity/.
 
 ## Decisions and handoffs

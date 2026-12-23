@@ -1,0 +1,111 @@
+# Noshape's design system (lead, 2026-12-23; the user's request)
+
+**Behaves like Onshape, looks like Noshape.** Clicks, menus, shortcuts, focus, wording, dialog order, snapping and reach
+stay exactly as they are. Shapes, colours, type, icons, spacing, shadows and the 3D view's look are ours: modern, calm,
+soft floating surfaces, two-tone icons, light and dark. Everything about the look is data in a theme, never typed into a screen.
+
+The user's two mockups (`/root/lead-scratch/design/mockup-light.png`, `mockup-dark.png`; 1600 x 1000 points at 2x) set the
+direction, not the pixels. The user says they are rough: the view cube is bad and some icons are odd. What a mockup leaves
+out (view cube arrows, the dialogs' help and preview controls, version history, …) stays in the app.
+
+## Layers
+
+| Crate | Holds | May use |
+|---|---|---|
+| `crates/theme` (`noshape-theme`) | tokens as plain data: types, the theme files, parsing, inheritance, checks. No GPUI | nothing of ours |
+| `crates/ui` (`noshape-ui`) | the component library and the icons, on `gpui-kit` | theme |
+| `crates/gallery` (`noshape-gallery`) | a window with every component in every state, every icon, the 3D colours | theme, ui |
+| `scene`, `render` | read the 3D tokens from `noshape-theme` | theme |
+| `app-core`, the studios | screens put together from `noshape-ui` | theme, ui |
+
+Screens never use `gpui-component` directly: `noshape-ui` wraps it (text input, scrolling, popups) and feeds its theme from ours.
+
+## Tokens
+
+Theme files are TOML (`crates/theme/themes/*.toml`). A theme may extend another and then gives only what differs. An
+unknown key, a missing reference or a bad value is an error that names the key and line. Three levels:
+
+1. **Palette:** ramps (`gray.0` … `gray.1000`, `blue`, `amber`, `red`, `green`). Only roles refer to them.
+2. **Roles:** what screens and components use, named for their purpose, never for a colour:
+   - surfaces (`app`, `panel`, `raised`, `control`, `backdrop`), states (`hover`, `pressed`, `selected`, `related`),
+     text (`primary`, `secondary`, `faint`, `on-accent`, `link`), icons (`primary`, `secondary`), `border`, `focus`,
+     and `accent`, `success`, `warning`, `danger`, `info`, each with fill, text and outline;
+   - **opacity** (`disabled`, `muted`, `ghost`, `backdrop`), **type** (families, sizes, weights, line heights),
+     **space**, **radius**, **size** (control, row and toolbar heights, icon sizes, border widths), **shadow**, **motion**;
+   - **view3d**: background, parts, edges, planes, sketch lines by state (under-defined, defined, in conflict, construction),
+     dimensions, constraints, manipulators, axes, view cube, light and shadow strength, line widths, and hover / selected /
+     hovered-while-selected for faces, edges, points, planes and regions.
+3. **Component tokens:** only where a component differs from its roles, or for its shape: `panel.style` docked or floating,
+   `boolean.style` checkbox or switch, `field.label` inline or stacked.
+
+Pick radii, snap distances, hover delays and drag thresholds are behaviour. They are not tokens and no theme changes them.
+
+A token read costs no allocation and needs no `cx`. A theme change repaints everything at once, icons and the 3D view
+included. In development builds, saving a theme file updates the running app. Parts that stay light in dark mode (a
+drawing's sheet) use a scoped light theme. Users can add theme files of their own in the config folder.
+
+**Contrast**, checked by a test for every shipped theme: text at least 4.5:1 on its surface, icons and control outlines that
+carry meaning 3:1. Disabled items are exempt. State is never shown by colour alone.
+
+**3D highlights stay warm** (amber): under-defined sketch lines are blue, so a blue selection would be lost among them.
+
+## Components
+
+Button (primary, secondary, ghost, danger), icon button, split and group tool buttons, toolbar, text / number / quantity
+field, selection field with chips, dropdown, segmented tabs, checkbox, switch, radio, slider, list and tree row, section
+header, menu, context menu, popover, tooltip, dialog (feature and modal), floating panel, rail, tab bar, table, badge,
+alert, toast, progress, scrollbar, splitter, empty state, colour swatch, shortcut chip.
+
+Each has its states (idle, hover, pressed, focused, selected, disabled, error, busy where it applies), takes its look only
+from tokens, keeps its Onshape behaviour, and is in the gallery and its picture test, light and dark.
+A click target never gets smaller than it is today. Text fits in all of the app's languages.
+
+## Icons
+
+- Our own drawings on a 24-unit grid, shown at 16 to 24 points. Solid, simple silhouettes, one corner radius and one weight
+  across the set, readable at 16.
+- Two tones with one meaning: **primary** is what the tool makes or changes, **secondary** is what was there before.
+- Files hold roles (primary, secondary, accent, danger, warning, success, the three axes), never colours. A test enforces it.
+- File names stay as they are, so call sites don't change. Plain glyphs (chevron, search, close) may start from an MIT / ISC
+  set, with its licence kept.
+- Drawing symbols (hatches, welds, GD&T) follow their standards: their geometry stays, only their colours become roles.
+
+## The 3D view
+
+Soft light on neutral parts, clean anti-aliased edges, a soft ground shadow, planes with rounded corners and a faint fill,
+labels in the theme's font, and a new view cube (bevelled, evenly lit, readable labels, clear hover per face, edge and
+corner) with today's hit zones, arrows and menu. Shadow and light have a switch in the graphics settings.
+**Speed is a limit:** docs/PLAN.md 2.7's orbit target holds, at most 1 ms of GPU time more per frame on a Mac for the NIST
+assembly, and what doesn't change between frames is cached.
+
+Floating panels lie over a canvas that fills the window. The **free area** between them is today's graphics area: zoom to
+fit, box selection, the view cube and the recordings' pixel positions refer to it.
+
+## Getting there without two apps
+
+- **One code path, two looks.** Today's look becomes the themes `classic-light` and `classic-dark`, the new one `light` and
+  `dark`. Releases show Classic until the switch-over; `NOSHAPE_THEME=light|dark` shows the new one. A migrated screen may
+  differ from Classic by the nearest token, but nothing may look broken.
+- **Bridge:** screens not migrated yet get the new colours through `theme::p()` and the hex table that dark mode uses today.
+- **Guard:** a test counts typed-in colours, sizes, radii, shadows and opacities per crate outside `theme` and `ui`. The count
+  may only fall. A migrated crate is at zero and stays there.
+- **Behaviour check:** the ui-parity recordings compare state, not looks. A migrated screen passes the same ones in both themes.
+
+## Order
+
+1. Theme crate, Classic as theme files, the bridge, the guard; core components; the gallery; 24 icons as the pattern; the view cube.
+2. The Part Studio screen as in the mockups (top bar, toolbar, rail, feature list, feature dialog, tabs, right strip), all its icons, the 3D look.
+3. Sketching and every feature dialog; menus, tooltips and shared dialogs.
+4. Assemblies, drawings, Variable and Feature Studios, history, releases, start page, Preferences; the remaining icons.
+5. Switch-over: the new look for everyone. Classic, the bridge and the hex table are deleted.
+
+The lead reviews at the end of each step, from whole-window pictures in light and dark. Steps land in small pieces on main.
+
+## Who
+
+- **design:** `theme`, `ui`, `gallery`, the guard, `app-core`'s widgets, then the screens.
+- **look:** icons, the 3D view's look, the view cube.
+- **psui, skasm:** behaviour as before; they build new UI from `noshape-ui` as soon as the component exists.
+- **qa:** the recordings in the new theme, and speed.
+- Work whose only aim is to match Onshape's *look* stops now. Which state shows (what is highlighted, when a tooltip or
+  a note appears) is still behaviour.

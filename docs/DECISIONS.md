@@ -633,3 +633,9 @@ vibe, the machine all agents run on, is for editing, git, small scripts and live
 walks, knurls, timings and anything that needs more than a core for more than a minute run on vibe2, the Macs or spark; private documents
 on vibe2, as a mode-700 copy. What an agent opens it closes when it is done: browsers, displays, servers, loops. live2 has one Chrome per
 lane (56 had piled up with 18 GB: chrome.sh now refuses a second) and restarts each lane's Chrome once a day between two takes.
+
+## 2026-12-23 10:20, Noshape gets its own look (user)
+Behaviour stays Onshape's: clicks, menus, shortcuts, wording, order, snapping. The look becomes our own, fully themeable: colours,
+opacity, type, spacing, rounding, shadows, icons, and the 3D view with its hover and selection colours. Plan and rules: docs/DESIGN.md.
+Two new agents: design (tokens, components, gallery, screens) and look (icons, 3D view, view cube). Work whose only aim is to match
+Onshape's look stops now, and its tickets close as "own look"; which state shows when stays behaviour. Releases keep today's look until the switch-over.
