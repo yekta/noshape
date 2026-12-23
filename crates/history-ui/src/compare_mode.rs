@@ -345,7 +345,7 @@ pub fn base_label(doc: &Entity<DocModel>, cx: &App) -> Option<String> {
 fn render_not_comparable(reason: String) -> AnyElement {
     v_flex()
         .size_full()
-        .pt(px(crate::ui::TOOLBAR_H))
+        .pt(px(crate::ui::toolbar_h()))
         .items_center()
         .justify_center()
         .gap(px(14.))
@@ -1201,7 +1201,7 @@ fn render_code(s: &CompareSession, tab: TabId, a: &noshape_model::custom::Featur
     };
     v_flex()
         .size_full()
-        .pt(px(crate::ui::TOOLBAR_H))
+        .pt(px(crate::ui::toolbar_h()))
         .bg(rgb(0xffffff))
         .child(
             h_flex()

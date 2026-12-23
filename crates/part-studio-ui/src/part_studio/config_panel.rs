@@ -3684,34 +3684,14 @@ impl PartStudioView {
     pub(super) fn render_panel_toggles(&mut self, cx: &mut Context<Self>) -> AnyElement {
         // Onshape's right panel rail (§3.6): a strip of 32 px white buttons
         // flush with the right edge, vertically centered on the viewport.
-        let pal = p();
         let active = self.right_panel;
         let btn = |id: &'static str, icon: &'static str, tip: &'static str, panel: RightPanel, cx: &mut Context<Self>| {
             let on = active == Some(panel);
             div()
                 .id(id)
-                .relative()
-                .w(px(33.))
-                .h(px(34.))
-                .mt(px(-1.))
-                .flex()
-                .items_center()
-                .justify_center()
-                // Live (00, 183): white while no panel is open; with one
-                // open the others turn `#eaeaea` and the open one stays white
-                // and joins the panel (no right border).
-                // Dark (live dk-920, dk-929, dk-930): #333 with no panel; with
-                // one open the others #1c1c1c and the open one #333, joining
-                // its panel; the #aaa outline stays.
-                .bg(match (active.is_none(), on) {
-                    (true, _) | (false, true) => pal.panel,
-                    (false, false) => pal.strip_inactive,
-                })
-                .hover(|d| d.bg(pal.panel_hover))
-                .cursor_pointer()
-                .border_1()
-                .border_color(gpui_kit::rgb_static(0xaaaaaa))
-                .when(on, |d| d.border_r_0())
+                // Live (00, 183): white while no panel is open; with one open the others are grey and the open one joins
+                // its panel.
+                .map(|d| noshape_ui::strip_cell(d, active.is_some(), on))
                 .child(crate::assets::icon(icon, 20., cx))
                 .tip(tip, crate::ui::TipSide::Left)
                 .on_click(cx.listener(move |this, _: &ClickEvent, w, cx| this.toggle_panel(panel, w, cx)))
@@ -3721,8 +3701,7 @@ impl PartStudioView {
             // them): its clicks and hover never reach the model (live,
             // STRIP-CLICK-THROUGH).
             .occlude()
-            .pt(px(1.))
-            .mr(px(-1.))
+            .map(noshape_ui::strip)
             // Live order (part-studio/77): Appearance, Configuration, Custom
             // tables, Inspection table, (Sheet metal table and flat view),
             // Variable table. An empty Part Studio
@@ -3746,18 +3725,7 @@ impl PartStudioView {
                 d.child(
                     div()
                         .id("panel-repair")
-                        .w(px(33.))
-                        .h(px(34.))
-                        .mt(px(-1.))
-                        .flex()
-                        .items_center()
-                        .justify_center()
-                        .bg(pal.panel)
-                        .hover(|d| d.bg(pal.panel_hover))
-                        .cursor_pointer()
-                        .border_1()
-                        .border_r_0()
-                        .border_color(pal.border_strong)
+                        .map(|d| noshape_ui::strip_cell(d, true, true))
                         .child(crate::assets::icon("repair", 20., cx))
                         .map(|d| crate::ui_script::mark(d, || "button:Repair panel".into()))
                         .tip("Repair panel", crate::ui::TipSide::Left)

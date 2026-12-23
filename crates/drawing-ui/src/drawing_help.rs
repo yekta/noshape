@@ -448,7 +448,7 @@ impl DrawingEditor {
         Some(
             div()
                 .absolute()
-                .top(px(crate::ui::TOOLBAR_H + 1.))
+                .top(px(crate::ui::toolbar_h() + 1.))
                 .left_0()
                 .w(px(WIDTH))
                 .debug_selector(|| "tool-help".into())

@@ -1,13 +1,19 @@
 use crate::{Button, Glyph, field, glyph, layers, line, medium, paint, shadow, t};
 use gpui_kit::component::button::{ButtonCustomVariant, ButtonVariants as _};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{AnyElement, BoxShadow, Div, ElementId, FontWeight, InteractiveElement as _, IntoElement, ParentElement as _, Stateful, StatefulInteractiveElement as _, Styled, div, point, px};
+use gpui_kit::{AnyElement, BoxShadow, Div, ElementId, FontWeight, InteractiveElement as _, IntoElement, ParentElement as _, Pixels, Point, Stateful, StatefulInteractiveElement as _, Styled, div, point, px};
 use noshape_theme::{FieldLabel, FieldStyle, MarkStyle, TabStyle};
 
 /// A feature dialog's frame.
 pub fn form(frame: Stateful<Div>) -> Stateful<Div> {
     let t = t();
     frame.max_h(px(t.form.max_height)).rounded(px(t.form.radius)).bg(paint(t.form.fill)).text_color(paint(t.text.primary)).shadow(layers(&t.form.shadow))
+}
+
+/// Where a feature dialog opens in the graphics area.
+pub fn form_place() -> Point<Pixels> {
+    let look = &t().form;
+    point(px(look.left), px(look.top))
 }
 
 /// The dialog's name, ✓ and ✕.
@@ -210,6 +216,26 @@ pub fn dropdown_search(input: impl IntoElement) -> Div {
     }
 }
 
+/// A search box over a list: `row` holds its icon and the [`search_input`].
+pub fn search_row(row: Div) -> Div {
+    let t = t();
+    let row = row.flex().flex_none().items_center().h(px(t.search.height)).mt(px(t.search.top)).mb(px(t.search.bottom)).pl(px(t.search.left)).pr(px(t.search.right)).gap(px(t.search.gap));
+    match t.field.style {
+        FieldStyle::Underlined => row,
+        FieldStyle::Filled => row.rounded(px(t.radius.control)).bg(paint(t.surface.control)),
+    }
+}
+
+/// Where the search is typed.
+pub fn search_input(input: Div) -> Div {
+    let t = t();
+    let input = input.flex().flex_1().items_center().relative().h(px(t.search.height)).px(px(t.size.border));
+    match t.field.style {
+        FieldStyle::Underlined => input.border(px(t.size.border)).border_color(paint(t.border.control)).rounded(px(t.radius.control)),
+        FieldStyle::Filled => input,
+    }
+}
+
 /// The list a dropdown opens.
 pub fn dropdown_list() -> Div {
     let t = t();
@@ -270,6 +296,41 @@ pub fn pick_chip(chip: Stateful<Div>, wide: bool, error: bool, later: bool) -> S
         (false, false) => (t.accent.soft, t.text.selected),
     };
     chip.flex().items_center().min_w_0().max_w_full().when(wide, |d| d.w_full()).h(px(t.size.control_small)).pl(px(t.space.sm)).rounded(px(t.radius.small)).bg(paint(fill)).text_size(px(t.font.size.body)).text_color(paint(text))
+}
+
+/// The box around a list of settings that repeat, such as a pattern's directions. `picks` while its own field takes the
+/// next pick, `focused` also while one inside it does.
+pub fn group_box<E: Styled>(group: E, picks: bool, focused: bool, error: bool) -> E {
+    let t = t();
+    let filled = t.field.style == FieldStyle::Filled;
+    let (outline, fill) = if error {
+        (t.danger.fill, if picks { t.field.picking } else { t.danger.soft })
+    } else if focused {
+        (if filled { t.border.focus } else { t.accent.fill }, if picks { t.field.picking } else { t.surface.panel })
+    } else {
+        (t.border.subtle, t.surface.panel)
+    };
+    group.rounded(px(if filled { t.radius.control } else { t.radius.small })).border(px(t.size.border)).border_color(paint(outline)).bg(paint(fill))
+}
+
+/// A button as wide as the settings it stands among, such as "Add direction".
+pub fn wide_button(button: Stateful<Div>) -> Stateful<Div> {
+    let t = t();
+    let hover = paint(t.button.secondary_hover.over(t.button.secondary));
+    button
+        .flex()
+        .flex_none()
+        .items_center()
+        .justify_center()
+        .h(px(t.search.height))
+        .rounded(px(t.radius.control))
+        .border(px(t.size.border))
+        .border_color(paint(t.button.outline))
+        .bg(paint(t.button.secondary))
+        .hover(move |d| d.bg(hover))
+        .cursor_pointer()
+        .text_size(px(t.font.size.body))
+        .text_color(paint(t.text.primary))
 }
 
 /// A small button beside a field. `underlined` ones get a line under them while hovered, in themes that have it.

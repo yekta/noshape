@@ -4909,7 +4909,7 @@ impl PartStudioView {
         )?;
         // Live (dom): x 40 (the studio's left edge), 10 px under the toolbar
         // (the sleds hang there).
-        Some(div().absolute().top(px(crate::ui::TOOLBAR_H + 10.)).left_0().child(panel).into_any_element())
+        Some(div().absolute().top(px(crate::ui::toolbar_h() + 10.)).left_0().child(panel).into_any_element())
     }
 
     fn tool_button(&mut self, ty: &'static FeatureType, group: &'static [&'static str], key: &'static str, cx: &mut Context<Self>) -> AnyElement {
@@ -5772,13 +5772,7 @@ impl PartStudioView {
         };
         let mut head: Vec<AnyElement> = config_box.into_iter().chain(contexts_section).collect();
         head.extend(filter_input.map(|st| {
-            h_flex()
-                .h(px(30.))
-                .mt(px(7.))
-                .flex_none()
-                .pl(px(5.))
-                .pr(px(8.))
-                .gap(px(14.))
+            noshape_ui::search_row(div())
                 // Live: the funnel is a button (`os-button os-clear`): pointer.
                 // Filtering: a filled blue funnel (live 564).
                 .child(div().flex_none().cursor_pointer().child(crate::assets::icon(if filtered_count.is_some() { "filter-active" } else { "filter" }, 20., cx)))
@@ -5788,17 +5782,7 @@ impl PartStudioView {
                     let empty = st.read(cx).value().is_empty();
                     // The whole box takes clicks and shows the I-beam.
                     gpui_kit::base::input::input_frame(
-                        div()
-                            .map(|d| crate::ui_script::mark(d, || "field:Filter by name or type".into()))
-                            .flex_1()
-                            .relative()
-                            .h(px(30.))
-                            .px(px(1.))
-                            .flex()
-                            .items_center()
-                            .border_1()
-                            .border_color(gpui_kit::rgb(0xaaaaaa))
-                            .rounded(px(3.))
+                        noshape_ui::search_input(crate::ui_script::mark(div(), || "field:Filter by name or type".into()))
                             // The input draws its italic placeholder itself, so the caret
                             // starts on it. Live (dom/caret-inputs.json): border 1 + padding 5,
                             // the caret 6 px from the box's outer edge (1 + 1 + 4 here).
@@ -5870,7 +5854,7 @@ impl PartStudioView {
                     let title = match &filtered_count {
                         // (Other languages: the translated title, truncated where it
                         // meets the icons, live "フィーチ…".)
-                        _ if errors > 0 && crate::ui::left_panel_w(self.tab) < crate::ui::LEFT_PANEL_W + 10. && crate::i18n::current() == crate::i18n::DEFAULT => "Features …".to_string(),
+                        _ if errors > 0 && crate::ui::left_panel_w(self.tab) < crate::ui::left_panel_min_w() + 10. && crate::i18n::current() == crate::i18n::DEFAULT => "Features …".to_string(),
                         Some(k) => format!("Features ({k} of {n_features})"),
                         None => format!("Features ({n_features})"),
                     };
@@ -8582,7 +8566,7 @@ impl PartStudioView {
             .when(greyed, |d| d.opacity(0.4).child(div().id("dialog-greyed").absolute().inset_0().occlude()))
             .child(canvas(move |b, _, _| size.set(b.size), |_, _, _, _| {}).absolute().inset_0());
         // An in-feature mate connector's editor sits right of it, level with it (live 1851: 467 vs the Hole's 246).
-        let nested = self.ui.sub_dialog.as_ref().map(|(n, _)| div().absolute().left(left + px(221.)).top(top).child(n.clone()));
+        let nested = self.ui.sub_dialog.as_ref().map(|(n, _)| div().absolute().left(left + px(noshape_ui::t().form.width + noshape_ui::t().size.border)).top(top).child(n.clone()));
         // (A zero-size anchor: nothing between the dialogs covers the graphics.)
         Some(div().absolute().top_0().left_0().size_0().child(d).children(nested).into_any_element())
     }
@@ -9810,9 +9794,9 @@ impl Render for PartStudioView {
             // Customizing: drawn every frame (a dragged tool leaves the bar
             // while the drag runs, and nothing notifies the cached slice).
             .child(if self.ui.tb_custom.is_some() {
-                div().w_full().h(px(crate::ui::TOOLBAR_H)).flex_none().child(slices.toolbar.clone()).into_any_element()
+                noshape_ui::toolbar_slot(div()).child(slices.toolbar.clone()).into_any_element()
             } else {
-                slices.toolbar.clone().cached(StyleRefinement::default().w_full().h(px(crate::ui::TOOLBAR_H)).flex_none()).into_any_element()
+                slices.toolbar.clone().cached(noshape_ui::toolbar_slot(StyleRefinement::default())).into_any_element()
             })
             .child(
                 h_flex()
@@ -9850,13 +9834,7 @@ impl Render for PartStudioView {
                                 }
                             }))
                             .child(
-                                v_flex()
-                                    .size_full()
-                                    .bg(pal.panel)
-                                    .border_r_1()
-                                    .border_t_1()
-                                    .border_b_1()
-                                    .border_color(pal.border)
+                                noshape_ui::list_panel()
                                     .children(list_head)
                                     .child(slices.features.clone().cached(StyleRefinement::default().w_full().flex_1().min_h_0()))
                                     // Drag the separator to share space between features and parts.
