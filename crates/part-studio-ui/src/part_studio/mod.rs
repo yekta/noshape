@@ -4133,10 +4133,12 @@ impl PartStudioView {
         // The sketch's selected entities stay selected after ✓, as its entities (live used22-box-window and -crossing),
         // but not the Transform tool's (live sk39-transform-free-rect s41: leaving Transform always deselects).
         let kept: Vec<Reference> = self.sketch.as_ref().filter(|ed| ed.tool != crate::sketch_mode::Tool::Transform).map(|ed| ed.selection.iter().map(|e| Reference::SketchEntity { sketch: ed.feature, entity: e.0 }).collect()).unwrap_or_default();
+        let text_area = self.sketch_text_area(cx);
         let was_sketch = self.sketch.is_some();
         let hidden_here = self.sketch_hidden_here();
         self.leave_sketch(cx);
         if !kept.is_empty() {
+            self.ui.closed_text_area = text_area.map(|a| (kept.clone(), a));
             self.selection = kept;
         }
         self.end_sketch_orient();

@@ -18344,12 +18344,19 @@ fn a_click_inside_a_letter_selects_the_text(cx: &mut TestAppContext) {
         (d.whole_texts(&v.sketch.as_ref().unwrap().selection).len(), v.ui.glyph_boxes.len())
     }));
     assert_eq!((whole, tiles), (1, 0), "the text selected, no tile");
+    let open = cx.update(|cx| view.read(cx).sketch_text_readout(cx)).expect("the counter's area");
     // One entity still after ✓ (s34).
     let count = cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
         v.finish_sketch(w, cx);
         v.ui_state(w, cx)["selection"]["count"].clone()
     })).unwrap();
     assert_eq!(count, serde_json::json!(1), "the text selected after the sketch's ✓");
+    // ...reading the same Area (s33).
+    draw(cx, window);
+    let closed = cx.update(|cx| view.read(cx).ui.measure_readout.clone());
+    assert_eq!((closed.len(), closed[0]["name"].as_str()), (1, Some("Area")), "{closed:?}, open {open:?}");
+    let value = closed[0]["value"].as_str().unwrap_or_default().trim_end_matches('0');
+    assert!(!value.is_empty() && open[0].1.contains(value), "{closed:?}, open {open:?}");
 }
 
 /// Live hm1217-tdel-dt-n1 s74 (Open Sans, 10 mm): a text right-clicked 5.1 px over the e's bar, 2.9 px off its bowl, has the
@@ -19274,4 +19281,15 @@ fn a_free_point_in_reach_beats_a_fixed_one(cx: &mut TestAppContext) {
         })));
     }
     assert_eq!(got, [Some(tip), Some(arm)], "8 px short of the tip, {} px from the end", (t - e).length() / wpp - 8.0);
+    // 10 px off the tip to the side too (sketch-hover-over-d s73), 11 not.
+    let off = [10.0, 11.0].map(|px: f64| {
+        let q = t - DVec2::new((t - e).x.signum() * px * wpp, 0.0);
+        let p = on_screen(cx, &view, q);
+        cx.update(|cx| view.update(cx, |v, cx| {
+            v.sketch.as_mut().unwrap().tool = Tool::Dimension;
+            v.viewport.update(cx, |vp, _| vp.place_pointer(p));
+            v.sketch_reach_pick(q, cx)
+        }))
+    });
+    assert_eq!((off[0], off[1] == Some(tip)), (Some(tip), false), "{off:?}");
 }
