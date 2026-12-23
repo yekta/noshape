@@ -173,7 +173,7 @@ pub fn tooltip(text: impl Into<SharedString>) -> impl Fn(&mut Window, &mut App) 
 /// tip on 2 lines).
 fn tip_text(window: &Window, text: &str, el: impl IntoElement) -> Div {
     let t = noshape_ui::t();
-    let max = t.tooltip.width - 2. * t.space.sm;
+    let max = t.tooltip.width - 2. * t.tooltip.side;
     div().debug_selector(|| "tip-text".into()).when(text_width(window, text, t.font.size.label) > max, |d| d.w(px(max))).child(el)
 }
 
@@ -222,8 +222,9 @@ fn styled_tooltip(tip: Tooltip, text: SharedString, window: &mut Window, cx: &mu
             .border_0()
             .rounded(px(t.tooltip.radius))
             .shadow(noshape_ui::shadow(|_| &t.tooltip.shadow))
-            .px(px(t.space.sm))
-            .py(px(t.space.xs))
+            .px(px(t.tooltip.side))
+            .pt(px(t.tooltip.top))
+            .pb(px(t.tooltip.bottom))
             .text_size(px(t.font.size.label))
             .font_weight(noshape_ui::medium())
             // Live `.tooltip-inner`: a longer text wraps (errors-1123 mate slider-limits: 2 lines).

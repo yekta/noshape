@@ -237,7 +237,21 @@ pub fn dropdown_box(value: Stateful<Div>, height: f32, focused: bool, open: bool
     let value = value.flex().items_center().w_full();
     match t.field.style {
         FieldStyle::Underlined if open => value.items_end().h(px(height)).border_b(px(t.size.focus_ring)).border_color(paint(t.accent.fill)),
-        FieldStyle::Underlined => field_box(value, focused, false, hover_line).h(px(height)).pt(px(t.space.xxs)).pl(px(t.space.sm - t.space.xxs)).pr(px(t.space.xs)),
+        FieldStyle::Underlined => {
+            // The line of its state stands on the grey one.
+            let accent = paint(t.accent.fill);
+            let state = div().absolute().left_0().right_0().bottom_0().h(px(t.size.border));
+            value
+                .group("dropdown-box")
+                .relative()
+                .h(px(height))
+                .pt(px(t.space.xxs))
+                .pl(px(t.space.sm - t.space.xxs))
+                .pr(px(t.space.xs))
+                .border_b(px(t.size.border))
+                .border_color(paint(t.border.subtle))
+                .child(state.when(focused, |d| d.bg(accent)).when(!focused && hover_line, |d| d.group_hover("dropdown-box", move |d| d.bg(accent))))
+        }
         FieldStyle::Filled => field_box(value, focused || open, false, true).h(px(t.size.control)).pl(px(t.space.md - t.size.border)).pr(px(t.space.sm)),
     }
 }
@@ -417,7 +431,7 @@ pub fn side_button(button: Stateful<Div>, on: bool, underlined: bool) -> Statefu
 /// What stands under the settings: the preview slider, buttons, help.
 pub fn form_foot() -> Div {
     let look = &t().form.foot;
-    line(t().space.sm).flex_none().h(px(look.height)).pl(px(look.left)).pr(px(look.right))
+    line(look.gap).flex_none().h(px(look.height)).pl(px(look.left)).pr(px(look.right))
 }
 
 /// The small button beside a dialog's slider; `on` while it holds.

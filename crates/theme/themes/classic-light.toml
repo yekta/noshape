@@ -149,6 +149,7 @@ text = 13.33
 ink = "bridge.text-muted"
 ink-hover = "bridge.text-muted"
 line = "#888888"
+line-on = "accent.fill"
 
 [field]
 style = "underlined"
@@ -272,6 +273,7 @@ line = "#1651b0"
 height = 20
 left = 7
 right = 4
+gap = 7
 track = "#777777"
 track-off = "#d7d7d7"
 knob = "#ffffff"
@@ -304,6 +306,11 @@ outline = "border.control"
 cancel = "#d7d7d7"
 cancel-hover = "#eeeeee"
 cancel-text = "#333333"
+off = "action.fill / 15%"
+off-text = "bridge.text-muted / 50%"
+secondary-off-text = "bridge.text-muted / 50%"
+cancel-off-text = "#333333"
+danger-off-text = "text.on-accent / 40%"
 danger-hover = "#000000 / 10%"
 danger-pressed = "#000000 / 22%"
 
@@ -621,6 +628,9 @@ min-width = 17
 [tooltip]
 height = 26
 padding = 4
+side = 7
+top = 4
+bottom = 3
 radius = 0
 width = 400
 shadow = [{ y = 1, blur = 2, color = "#000000 / 20%" }]

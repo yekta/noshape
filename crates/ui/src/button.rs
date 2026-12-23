@@ -67,10 +67,13 @@ fn base_with(id: impl Into<ElementId>, kind: Kind, state: State, on_hover: Color
         State::Pressed | State::On => fills.pressed,
     };
     let sunken = kind == Kind::Ghost && t().tool.pressed == ToolPressed::Sunken;
-    let faded = t().opacity.disabled;
+    let (look, faded) = (&t().button, t().opacity.disabled);
     let (off, off_text) = match kind {
-        Kind::Primary | Kind::Danger => (paint(fills.idle.with_alpha(faded).over(t().surface.panel)), paint(fills.text)),
-        Kind::Secondary | Kind::Cancel | Kind::Ghost => (paint(fills.idle), paint(fills.text.with_alpha(faded))),
+        Kind::Primary => (paint(look.off.over(t().surface.panel)), paint(look.off_text)),
+        Kind::Danger => (paint(fills.idle.with_alpha(faded).over(t().surface.panel)), paint(look.danger_off_text)),
+        Kind::Secondary => (paint(fills.idle), paint(look.secondary_off_text)),
+        Kind::Cancel => (paint(fills.idle), paint(look.cancel_off_text)),
+        Kind::Ghost => (paint(fills.idle), paint(fills.text.with_alpha(faded))),
     };
     let hover = if state == State::On && kind == Kind::Ghost { on_hover } else { fills.hover };
     let variant = ButtonCustomVariant::solid(paint(fill), paint(fills.text), paint(hover), paint(fills.pressed), (off, off_text)).pressed_inset(sunken);

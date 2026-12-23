@@ -181,6 +181,7 @@ text = "font.size.body"
 ink = "text.secondary"
 ink-hover = "text.primary"
 line = "border.control"
+line-on = "accent.fill"
 
 [field]
 style = "filled"
@@ -304,6 +305,7 @@ line = "white / 0%"
 height = 36
 left = 14
 right = 12
+gap = "space.sm"
 track = "grey.200"
 track-off = "border.subtle"
 knob = "surface.panel"
@@ -336,6 +338,11 @@ outline = "black / 0%"
 cancel = "surface.control"
 cancel-hover = "state.pressed"
 cancel-text = "text.primary"
+off = "action.fill / 40%"
+off-text = "action.text"
+secondary-off-text = "text.primary / 40%"
+cancel-off-text = "text.primary / 40%"
+danger-off-text = "text.on-accent"
 danger-hover = "black / 10%"
 danger-pressed = "black / 22%"
 
@@ -653,6 +660,9 @@ min-width = 18
 [tooltip]
 height = 28
 padding = 8
+side = "space.sm"
+top = "space.xs"
+bottom = "space.xs"
 radius = 7
 width = 320
 shadow = [{ y = 1, blur = 2, color = "black / 12%" }, { y = 4, blur = 12, color = "black / 14%" }]
