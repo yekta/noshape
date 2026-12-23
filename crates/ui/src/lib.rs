@@ -11,6 +11,7 @@ mod panel;
 mod row;
 mod segmented;
 mod shell;
+mod start;
 mod toggle;
 mod tooltip;
 
@@ -24,6 +25,7 @@ pub use panel::{dialog, dialog_header, panel, rail_button, toolbar, toolbar_sepa
 pub use row::{count, divider, related_line, rollback_line, row, section_header};
 pub use segmented::segmented;
 pub use shell::*;
+pub use start::*;
 pub use toggle::{toggle, toggle_room};
 pub use tooltip::{tip, tip_body, tip_line, tip_name, tooltip};
 

@@ -365,6 +365,99 @@ grip-height = 0
 hover = "#c8d9e2"
 focus = "#a0c7dd"
 
+[start]
+page = "bridge.app-bg"
+page-line = "#ffffff / 0%"
+page-radius = 0
+page-gap = 0
+bar = "bridge.panel-inactive"
+bar-line = "bridge.border"
+side = "bridge.panel"
+side-line = "bridge.border"
+caption = 14
+title = 16
+title-weight = "font.weight.medium"
+quiet = "#666666"
+split = "bridge.tooltip"
+split-line = 2
+
+[start.nav]
+height = 32
+label-height = 30
+side = 0
+inset = 19
+gap = 6
+radius = 0
+text = 14.67
+label-text = 14
+on-weight = 600
+mark = 4
+on = "#ffffff / 0%"
+on-text = "bridge.accent"
+hover = "#f5f5f5"
+
+[start.create]
+width = 150
+height = 34
+radius = 3
+fill = "#1651b0"
+hover = "#769fcc"
+text = "#ffffff"
+ring = "#3e94ff"
+
+[start.search]
+width = 390
+height = 28
+radius = 2
+fill = "bridge.panel"
+line = "bridge.border-strong"
+focus = "#3e94ff"
+focus-line = 2
+hover = "bridge.border"
+
+[start.table]
+text = 14
+line = "#ececec"
+hover = "bridge.row-hover"
+on = "bridge.accent-soft"
+head-text = 14
+head-weight = 600
+head-ink = "bridge.text"
+head-line = "bridge.border-strong"
+head-hover = "#eeeeee"
+divider = "bridge.border"
+divider-width = 2
+sort = "#333333"
+sort-other = "#d7d7d7"
+sort-idle = "#999999"
+
+[start.tile]
+radius = 4
+folder = "#f5f5f5"
+fill = "#ffffff"
+line = "#eeeeee"
+picture = "#f5f5f5"
+shadow = [{ y = 1, blur = 4, color = "#000000 / 20%" }]
+
+[start.switch]
+radius = 3
+on = "bridge.panel-active"
+hover = "bridge.panel-hover"
+line = "#d7d7d7"
+
+[start.panel]
+name = 17.33
+name-weight = 600
+heading = 14.67
+heading-line = 21
+heading-weight = 600
+heading-ink = "bridge.text"
+value = 13.33
+value-weight = 300
+line = "#cccccc"
+title-line = "#d0dbe5"
+title-height = 32
+
 [dimension]
 width = 209
 left = 104

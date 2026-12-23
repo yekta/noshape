@@ -397,6 +397,99 @@ grip-height = 6
 hover = "accent.fill"
 focus = "accent.fill"
 
+[start]
+page = "surface.panel"
+page-line = "border.subtle"
+page-radius = "radius.panel"
+page-gap = 8
+bar = "surface.app"
+bar-line = "surface.app"
+side = "surface.app"
+side-line = "surface.app"
+caption = 13
+title = 16
+title-weight = "font.weight.bold"
+quiet = "text.muted"
+split = "border.subtle"
+split-line = 1
+
+[start.nav]
+height = 32
+label-height = 30
+side = 8
+inset = 12
+gap = 8
+radius = "radius.control"
+text = 13
+label-text = 13
+on-weight = "font.weight.medium"
+mark = 0
+on = "state.pressed"
+on-text = "text.primary"
+hover = "state.hover"
+
+[start.create]
+width = 188
+height = 34
+radius = "radius.control"
+fill = "action.fill"
+hover = "action.hover"
+text = "action.text"
+ring = "border.focus"
+
+[start.search]
+width = 420
+height = 32
+radius = "radius.control"
+fill = "surface.panel"
+line = "border.subtle"
+focus = "border.focus"
+focus-line = 1
+hover = "state.hover"
+
+[start.table]
+text = 13
+line = "border.subtle"
+hover = "state.hover"
+on = "accent.soft"
+head-text = 12
+head-weight = "font.weight.medium"
+head-ink = "text.muted"
+head-line = "border.subtle"
+head-hover = "state.hover"
+divider = "border.subtle"
+divider-width = 1
+sort = "text.primary"
+sort-other = "border.control"
+sort-idle = "text.faint"
+
+[start.tile]
+radius = "radius.popup"
+folder = "surface.control"
+fill = "surface.panel"
+line = "border.subtle"
+picture = "surface.control"
+shadow = [{ y = 1, blur = 4, color = "black / 10%" }]
+
+[start.switch]
+radius = "radius.small"
+on = "state.pressed"
+hover = "state.hover"
+line = "border.subtle"
+
+[start.panel]
+name = 15
+name-weight = "font.weight.bold"
+heading = 12
+heading-line = 18
+heading-weight = "font.weight.medium"
+heading-ink = "text.muted"
+value = 13
+value-weight = "font.weight.regular"
+line = "border.subtle"
+title-line = "border.subtle"
+title-height = 40
+
 [dimension]
 width = 220
 left = 110
@@ -697,7 +790,7 @@ accent = "accent.fill"
 emphasis = "accent.fill"
 accent-hover = "accent.text"
 accent-soft = "accent.soft"
-row-hover = "accent.soft"
+row-hover = "state.hover"
 table-header = "surface.control"
 table-header-focus = "border.subtle"
 bg-senary = "surface.panel"
