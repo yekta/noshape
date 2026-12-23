@@ -1840,16 +1840,16 @@ impl PartStudioView {
         })
     }
 
-    /// The straight letter outline of `text` the cursor is beside, within its reach, a nearer curve notwithstanding (live
+    /// The straight letter outline of `text` the cursor is beside, within `reach` px, a nearer curve notwithstanding (live
     /// hm1217-tdel-dt-n1 s74: 5.1 px over the e's bar, 2.9 px off its bowl), else the nearest outline when it is straight:
     /// its direction in the world (live tx466-rightclick-edit s26: a right-click on the A's stroke has Align view with
     /// vertical axis).
-    fn text_outline_line_near(&self, text: u32) -> Option<DVec3> {
+    fn text_outline_line_near(&self, text: u32, reach: f64) -> Option<DVec3> {
         let ed = self.sketch.as_ref()?;
         let (p, shown) = (ed.cursor?, self.display.sketches.iter().find(|s| s.feature == ed.feature)?);
         let ours = noshape_sketch::text::glyph_text_id(noshape_sketch::EntityId(noshape_sketch::text::glyph_id_base(text)));
         let local = |q: &[f32; 3]| ed.frame.to_local(DVec3::new(q[0] as f64, q[1] as f64, q[2] as f64));
-        let reach = ed.world_per_px * 6.0;
+        let reach = ed.world_per_px * reach;
         let off = |pts: &[[f32; 3]]| {
             pts.windows(2).map(|w| {
                 let (a, b) = (local(&w[0]), local(&w[1]));
@@ -8413,19 +8413,26 @@ impl PartStudioView {
         // Curve/surface analysis…, Section view… and View normal to through its plane; no Copy / Transform or Construction.
         // Right-clicked on a letter's outline (live tx186-edit-bold s45): Curve/surface analysis… in their place.
         let is_text = text_menu.is_some();
-        let text_face = text_menu.is_some_and(|t| !self.text_outline_near(t));
-        let text_line = text_menu.filter(|_| !text_face).and_then(|t| self.text_outline_line_near(t));
         // The whole text lit (a letter's region under the pointer): the right-click also preselects the text's curve there, a
         // letter's outline or a box line in reach, and Delete counts it (live2 c293: 0 to 5 px "Delete 2 sketch entities",
         // 8 px "Delete sketch entity").
         let whole_text = matches!(&self.hover, Some(Reference::SketchRegion { key, .. }) if text_letter_glyph(key).is_some());
-        let box_line_near = |t: u32| {
-            let (Some(ed), Some(d)) = (self.sketch.as_ref(), self.sketch_data(cx)) else { return false };
-            let (Some(p), Some(m)) = (ed.cursor, ed.screen_metric()) else { return false };
-            let mut lines = d.texts.iter().filter(|x| x.id == t).flat_map(|x| x.box_lines.iter().copied());
-            lines.any(|l| d.sketch.screen_distance_to(noshape_sketch::EntityId(l), p, &m).is_some_and(|x| x <= ed.world_per_px * 6.0))
+        // The text's box line within `reach` px: its direction in the world.
+        let box_line_near = |t: u32, reach: f64| {
+            let (ed, d) = (self.sketch.as_ref()?, self.sketch_data(cx)?);
+            let (p, m) = (ed.cursor?, ed.screen_metric()?);
+            let off = |l: &noshape_sketch::EntityId| d.sketch.screen_distance_to(*l, p, &m).filter(|x| *x <= ed.world_per_px * reach);
+            let line = d.texts.iter().filter(|x| x.id == t).flat_map(|x| x.box_lines.iter()).map(|l| noshape_sketch::EntityId(*l)).filter_map(|l| off(&l).map(|x| (l, x))).min_by(|a, b| a.1.total_cmp(&b.1))?.0;
+            let (a, b) = d.sketch.endpoints(line)?;
+            Some(ed.frame.to_world(d.sketch.point(b)?) - ed.frame.to_world(d.sketch.point(a)?))
         };
-        let preselected = text_menu.filter(|_| whole_text).is_some_and(|t| self.text_outline_near(t) || box_line_near(t));
+        let preselected = text_menu.filter(|_| whole_text).is_some_and(|t| self.text_outline_near(t) || box_line_near(t, 6.0).is_some());
+        // Its box's line beside the pointer (the four sides and the upright middle) is taken before a letter's curve, and before
+        // a straight letter edge 2 px off or more: that line lights, with Copy, Transform and Align view with vertical axis
+        // (live hm1217-tdel-dt 0, 2 and 3.2 px over the bottom line, not 5.8; hm1217-tdel-i on the middle, hm1217-tcnt-il).
+        let box_line = text_menu.and_then(|t| box_line_near(t, 5.0).filter(|_| self.text_outline_line_near(t, 1.8).is_none()));
+        let text_face = box_line.is_none() && text_menu.is_some_and(|t| !self.text_outline_near(t));
+        let text_line = text_menu.filter(|_| !text_face).and_then(|t| box_line.or_else(|| self.text_outline_line_near(t, 6.0)));
         let text_plane = self.edit.as_ref().filter(|_| text_face).and_then(|e| e.dialog.read(cx).feature.params.query("sketchPlane").first().cloned());
         let view = cx.entity();
         let menu = crate::os_menu::OsMenu::build(window, cx, move |mut m, window, cx| {
@@ -8660,7 +8667,7 @@ impl PartStudioView {
                 if has_clip {
                     m = m.item(item("Paste sketch entities", Box::new(|this, w, cx| this.paste_sketch_entities(w, cx))));
                 }
-            } else if is_text {
+            } else if is_text && box_line.is_none() {
             } else if n > 0 {
                 m = m.item(item("Copy sketch entities", Box::new(move |this, _, cx| {
                     let text = this.sketch_data(cx).and_then(|d| this.sketch.as_ref()?.copy_selection(&d));
@@ -8705,7 +8712,7 @@ impl PartStudioView {
                 m = m.separator().item(item("Construction", Box::new(|this, w, cx| this.toggle_construction(w, cx))));
                 // Live (dk-976): with the tools' icons.
             }
-            if all_curves && !tool_active {
+            if all_curves && !tool_active && box_line.is_none() {
                 m = m.separator().item(item("Extrude…", Box::new(|_, w, cx| w.dispatch_action(Box::new(Extrude), cx))).icon_name("extrude")).item(item("Revolve…", Box::new(|_, w, cx| w.dispatch_action(Box::new(Revolve), cx))).icon_name("revolve"));
             }
             m = m.separator();

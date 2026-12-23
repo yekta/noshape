@@ -18396,36 +18396,43 @@ fn a_quick_click_past_a_lit_text_selects_nothing(cx: &mut TestAppContext) {
 }
 
 /// Live hm1217-tdel-dt-n1 s74 (Open Sans, 10 mm): a text right-clicked 5.1 px over the e's bar, 2.9 px off its bowl, has the
-/// bar's Align view with vertical axis; beside the D's bowl (s38), 9.9 px from a straight edge, it has none. (s92, inside
-/// the e's lower bowl 9.3 px from a straight edge, has it too: which edge live takes there isn't known.)
+/// bar's Align view with vertical axis; beside the D's bowl (s38), 9.9 px from a straight edge, it has none. 0, 2 (s92) and
+/// 3.2 px over the box's bottom line it has that line's, 5.8 px over it the e's curve's menu, without it. In an I
+/// (hm1217-tdel-i-n1 s37, s55, s73) the box's middle line, the stem 2.4 px beside it, the box's right side.
 #[gpui::test]
 fn a_letters_straight_edge_beside_the_pointer_gives_align_view_past_a_nearer_curve(cx: &mut TestAppContext) {
     let (window, view) = sketch_with(cx, "sketch-text-rclick-align", Tool::Select);
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
-        v.with_sketch(cx, |_, data| { data.add_text("Default text", "Open Sans", false, false, DVec2::new(0.005, 0.005), 0.01).unwrap(); data.sketch.solve(); });
+        v.with_sketch(cx, |_, data| { data.add_text("Default text", "Open Sans", false, false, DVec2::new(0.005, 0.005), 0.01).unwrap(); data.add_text("I", "Open Sans", false, false, DVec2::new(0.005, 0.105), 0.01).unwrap(); data.sketch.solve(); });
         v.regen_sync(w, cx);
     }))
     .unwrap();
     cx.run_until_parked();
-    let glyph = cx.update(|cx| {
+    let glyph = |cx: &mut TestAppContext, text: u32| cx.update(|cx| {
         let v = view.read(cx);
         let ed = v.sketch.as_ref().unwrap();
-        v.display.sketches.iter().find(|s| s.feature == ed.feature).unwrap().curves.iter().map(|c| c.entity).find(|e| noshape_sketch::text::glyph_text_id(noshape_sketch::EntityId(*e)).is_some()).expect("a glyph outline shown")
+        v.display.sketches.iter().find(|s| s.feature == ed.feature).unwrap().curves.iter().map(|c| c.entity).find(|e| noshape_sketch::text::glyph_text_id(noshape_sketch::EntityId(*e)) == noshape_sketch::text::glyph_text_id(noshape_sketch::EntityId(noshape_sketch::text::glyph_id_base(text)))).expect("a glyph outline shown")
     });
-    let got = [(19.04, 10.83), (10.23, 10.28)].map(|(x, y)| {
+    let got = [(19.04, 10.83), (10.23, 10.28), (19.31, 5.0), (19.31, 5.56), (19.31, 5.9), (19.31, 6.6), (6.88, 110.0), (7.71, 110.0), (8.81, 110.0)].map(|(x, y)| {
+        let glyph = glyph(cx, if y > 100.0 { 2 } else { 1 });
         cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
             v.close_context_menu(cx);
             let ed = v.sketch.as_mut().unwrap();
             ed.cursor = Some(DVec2::new(x * 1e-3, y * 1e-3));
             ed.world_per_px = 0.000278;
+            // Normal to the sketch, as live's view was.
+            ed.screen_map = Some((DVec2::ZERO, DVec2::X * ed.world_per_px, DVec2::Y * ed.world_per_px));
             v.hover = Some(Reference::SketchEntity { sketch: ed.feature, entity: glyph });
             v.open_sketch_context_menu(gpui_kit::point(px(600.), px(400.)), None, w, cx);
         }))
         .unwrap();
         draw(cx, window);
-        cx.update(|cx| view.read(cx).context_menu.as_ref().map(|(_, m, _)| m.read(cx).labels()).unwrap_or_default()).iter().any(|l| l == "Align view with vertical axis")
+        cx.update(|cx| view.read(cx).context_menu.as_ref().map(|(_, m, _)| m.read(cx).labels()).unwrap_or_default())
     });
-    assert_eq!(got, [true, false], "Align view with vertical axis (over the e's bar, beside the D's bowl)");
+    let has = |row: &str| got.iter().map(|m| m.iter().any(|l| l == row)).collect::<Vec<_>>();
+    assert_eq!(has("Align view with vertical axis"), [true, false, true, true, true, false, true, true, true], "over the e's bar, beside the D's bowl, over the bottom line, in the I");
+    assert_eq!(has("Copy sketch entities"), [false, false, true, true, true, false, true, false, true], "the box line's Copy and Transform");
+    assert_eq!(has("Extrude…"), [true, true, false, false, false, true, false, true, false], "a letter's Extrude and Revolve");
 }
 
 /// Live text23-move-drag s22: a drag from inside the O (20, 15) of NOSHAPE's box at (5.155, 10.044) holds the text still
