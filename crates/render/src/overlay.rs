@@ -627,8 +627,11 @@ pub mod view_cube {
     /// the gaps, a white disk under each near corner, the near faces' white
     /// squares.
     /// How far from its centre a corner takes the pointer, in half edges (its disc is 0.24; live chrome-gaps 11-16:
-    /// the knobs' hover regions 35–60 cells of 3 px, ours 41–42 at 0.37).
-    const CORNER_HIT: f64 = 0.37;
+    /// the knobs' hover regions 35–60 cells of 3 px, ours 52 at 0.41; live if358-cube-corner: (1829, 154) too).
+    const CORNER_HIT: f64 = 0.41;
+    /// The cube takes the pointer this much higher than it is drawn (chrome-gaps' hover map: 733 of 831 cells alike, 706
+    /// without; every recorded click then turns where live's does: `the_cubes_recorded_clicks_turn_as_live`).
+    const HIT_UP_PX: f64 = 1.5;
     /// A corner's drawn disc radius, in half edges.
     const CORNER_DISC: f64 = 0.24;
 
@@ -677,6 +680,7 @@ pub mod view_cube {
     /// (live 10-27, iso: (1829,156) lights the corner whose disc spans y
     /// 159–169), before the faces around it.
     pub fn cube_hit(rotation: DQuat, p: DVec2) -> Option<CubeCell> {
+        let p = p - DVec2::new(0.0, HIT_UP_PX);
         let shapes = cube_shapes(rotation);
         let inv = rotation.inverse();
         let top = shapes.iter().rev().find(|s| point_in_poly(p, &s.poly));
@@ -928,7 +932,7 @@ pub mod view_cube {
 
 /// The view cube's hover targets as live's (chrome-gaps 11-16: each 3 px cell of the 150 px widget, read from the
 /// cube's own highlightedId, at the ui-parity starts' camera): faces and corners only, the hidden faces' bands along
-/// the silhouette, round corner knobs. Ours agrees on 84 % of the cells either cube covers.
+/// the silhouette, round corner knobs. Ours agrees on 88 % of the cells either cube covers.
 #[cfg(test)]
 mod cube_hover_map {
     use super::view_cube::*;
@@ -1017,7 +1021,7 @@ mod cube_hover_map {
         let covered = pairs().filter(|(a, b)| **a != '.' || **b != '.').count();
         let same = pairs().filter(|(a, b)| (**a != '.' || **b != '.') && a == b).count();
         let map: String = ours.iter().map(|r| r.iter().collect::<String>() + "\n").collect();
-        assert!(same as f64 >= 0.8 * covered as f64, "{same} of {covered} cells agree with live:\n{map}");
+        assert!(same as f64 >= 0.87 * covered as f64, "{same} of {covered} cells agree with live:\n{map}");
         for t in "TFRLKB*123".chars() {
             let n = |m: &Vec<Vec<char>>| m.iter().flatten().filter(|c| **c == t).count() as f64;
             assert!((n(&ours) - n(&live)).abs() <= 0.3 * n(&live), "{t}: ours {} cells, live {}\n{map}", n(&ours), n(&live));
@@ -1087,6 +1091,38 @@ mod cube_hover_map {
         let g = grid(1828.0, 167.0);
         eprintln!("best centre ({}, {}): {} agree; at (1828, 167): {} of {}\n{}", best.1, best.2, best.0, agree(&g), covered(&g), g.join("\n"));
         assert!(agree(&g) as f64 >= 0.8 * covered(&g) as f64, "{} of {} clicks agree with live:\n{}", agree(&g), covered(&g), g.join("\n"));
+    }
+
+    /// Every click on the cube in the ui-parity takes at 1919 x 992, at its pixel, and the view it turned to (view-cube-*,
+    /// if358-cube-*, if362-cube-*, ev1214-timing-view-tooltip-hover-dialog); the drawn cube's centre is (1829, 166.5) there.
+    #[test]
+    fn the_cubes_recorded_clicks_turn_as_live() {
+        let turned = |eye: [f64; 3], up: [f64; 3]| {
+            let (z, y) = (DVec3::from_array(eye).normalize(), DVec3::from_array(up).normalize());
+            DQuat::from_mat3(&DMat3::from_cols(y.cross(z), y, z))
+        };
+        let iso = turned([1.0, -1.0, 1.0], [-0.408248, 0.408248, 0.816497]);
+        let trimetric = turned([0.433013, -0.75, 0.5], [-0.25, 0.433013, 0.866025]);
+        let clicks = [
+            (iso, 1808.0, 172.0, [0, -1, 0]),
+            (iso, 1830.0, 205.0, [1, -1, -1]),
+            (iso, 1860.0, 145.0, [1, 1, 1]),
+            (iso, 1795.0, 145.0, [-1, -1, 1]),
+            (iso, 1830.0, 165.0, [1, -1, 1]),
+            (iso, 1805.0, 150.0, [-1, 0, 0]),
+            (iso, 1830.0, 195.0, [0, 0, -1]),
+            (iso, 1850.0, 150.0, [0, 1, 0]),
+            (trimetric, 1829.0, 154.0, [1, -1, 1]),
+            (trimetric, 1830.0, 182.0, [0, -1, 0]),
+            (trimetric, 1809.0, 147.0, [-1, 0, 0]),
+            (trimetric, 1849.0, 147.0, [0, 1, 0]),
+            (trimetric, 1838.0, 182.0, [0, 0, -1]),
+            (trimetric, 1816.0, 154.0, [-1, 0, 0]),
+            (trimetric, 1852.0, 150.0, [0, 1, 0]),
+        ];
+        for (rotation, x, y, cell) in clicks {
+            assert_eq!(cube_hit(rotation, DVec2::new(x - 1829.0, 166.5 - y)), Some(CubeCell(cell)), "a click at ({x}, {y})");
+        }
     }
 
     /// The view cube at iso drawn with `hover`, composited on the CPU over white: the colour at `p` (pixels from the

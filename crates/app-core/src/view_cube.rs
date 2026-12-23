@@ -35,7 +35,8 @@ thread_local! {
 
 /// Where a ui-parity `{"view_cube": name}` target shows (tests/ui-parity/README.md), in window coordinates: the
 /// centre of the points the cube's own hit test gives to that cell, for a cube drawn at `origin` and turned by
-/// `rotation`.
+/// `rotation`. A face turned away is clicked where the Trimetric view has it, as live's recorder does (if356-cube-right:
+/// Front from the Right view, a click on Right).
 pub fn ui_cell_point(name: &str, origin: Option<Point<Pixels>>, rotation: DQuat) -> Result<Point<Pixels>, String> {
     let cell = match name {
         "Top" => [0, 0, 1],
@@ -48,7 +49,13 @@ pub fn ui_cell_point(name: &str, origin: Option<Point<Pixels>>, rotation: DQuat)
     };
     let origin = origin.ok_or("the view cube isn't drawn")?;
     // Pixels from the widget centre, y up.
-    let hits: Vec<DVec2> = (-25..=25).flat_map(|i| (-25..=25).map(move |j| DVec2::new(i as f64 * 3.0, j as f64 * 3.0))).filter(|p| widget_hit(rotation, *p) == Some(CubeCell(cell))).collect();
+    let cells = |rotation: DQuat| -> Vec<DVec2> {
+        (-25..=25).flat_map(|i| (-25..=25).map(move |j| DVec2::new(i as f64 * 3.0, j as f64 * 3.0))).filter(|p| widget_hit(rotation, *p) == Some(CubeCell(cell))).collect()
+    };
+    let mut hits = cells(rotation);
+    if hits.is_empty() {
+        hits = cells(noshape_render::Camera::rotation_for(noshape_render::StandardView::Trimetric));
+    }
     if hits.is_empty() {
         return Err(format!("the view cube's {name} isn't visible"));
     }
@@ -283,7 +290,7 @@ mod tests {
         assert_eq!(cube_hit(rot, DVec2::ZERO), Some(CubeCell([1, -1, 1])));
         // Live 10-27: it takes the pointer ~8 px up (its disc is ~7 px), then the Top face.
         assert_eq!(cube_hit(rot, DVec2::new(0.0, 8.5)), Some(CubeCell([1, -1, 1])));
-        assert_eq!(cube_hit(rot, DVec2::new(0.0, 12.0)), Some(CubeCell([0, 0, 1])));
+        assert_eq!(cube_hit(rot, DVec2::new(0.0, 14.5)), Some(CubeCell([0, 0, 1])));
         // Three near faces, three far frames, four corner disks.
         assert_eq!(cube_shapes(rot).len(), 10);
         assert!(CubeCell([0, 0, 1]).rotation().abs_diff_eq(Camera::rotation_for(StandardView::Top), 1e-9));
@@ -302,10 +309,11 @@ mod tests {
             assert_eq!(look(corner), (DVec3::from(dir), DVec3::from(up)), "corner {corner:?}");
         }
         // In the gap along a near edge, 8-9 px from a corner, the hidden face whose frame shows there (live batch 13:
-        // the left and lower outlines turn to Left and Bottom), not the corner.
-        assert_eq!(cube_hit(rot, DVec2::new(-25.0, 15.0)), Some(CubeCell([-1, 0, 0])));
-        assert_eq!(cube_hit(rot, DVec2::new(0.0, -30.0)), Some(CubeCell([0, 0, -1])));
-        assert_eq!(cube_hit(rot, DVec2::new(20.0, 15.0)), Some(CubeCell([0, 1, 0])));
+        // the left and lower outlines turn to Left and Bottom), not the corner: its pixels (1805, 150), (1830, 195) and
+        // (1850, 150) from the drawn cube's centre (1829, 166.5).
+        assert_eq!(cube_hit(rot, DVec2::new(-24.0, 16.5)), Some(CubeCell([-1, 0, 0])));
+        assert_eq!(cube_hit(rot, DVec2::new(1.0, -28.5)), Some(CubeCell([0, 0, -1])));
+        assert_eq!(cube_hit(rot, DVec2::new(21.0, 16.5)), Some(CubeCell([0, 1, 0])));
         // The roll arcs sit around the cube, which stays inside them.
         assert!((HALF_EDGE - 29.5).abs() < 1e-9);
     }
