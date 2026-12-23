@@ -38,7 +38,7 @@ pub use section::*;
 pub use segmented::segmented;
 pub use shell::*;
 pub use start::*;
-pub use toggle::{toggle, toggle_room};
+pub use toggle::{switches, toggle, toggle_inline, toggle_room};
 pub use tooltip::{tip, tip_body, tip_line, tip_name, tooltip};
 
 use gpui_kit::{BoxShadow, Div, FontWeight, Hsla, Pixels, Styled as _, div, point, px};

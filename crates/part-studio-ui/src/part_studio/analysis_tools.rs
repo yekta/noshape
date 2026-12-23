@@ -1547,7 +1547,8 @@ impl PartStudioView {
             (((size.x as f32) - 441.).max(0.), ((size.y as f32) - 202.).max(0.))
         } else {
             // Live 10-27 (PANEL-BLEED): on the feature dialog's corner, 3 px under the graphics' top (page 246, 79).
-            (0., 3.)
+            let at = noshape_ui::form_place();
+            (f32::from(at.x), f32::from(at.y))
         };
         let dialog = v_flex()
             .id("analysis-tool")

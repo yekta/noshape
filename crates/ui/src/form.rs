@@ -23,6 +23,12 @@ pub fn form_place() -> Point<Pixels> {
     point(px(look.left), px(look.top))
 }
 
+/// Puts a dialog where feature dialogs open; `left` and `top` are its own place under docked panels.
+pub fn form_placed<E: Styled>(frame: E, left: f32, top: f32) -> E {
+    let at = if floating() { form_place() } else { point(px(left), px(top)) };
+    frame.absolute().left(at.x).top(at.y)
+}
+
 /// A dropdown of one of a table's levels, e.g. a hole's type and size, with its name.
 pub fn level_field(name: impl IntoElement, control: impl IntoElement) -> Div {
     let t = t();

@@ -464,7 +464,8 @@ impl OsMenu {
     /// Icon-less list style (13 px text, 17 px inset), as on the documents page.
     /// A right-click menu's height (22 px rows, 1 px separators, its 1 px border), for placing it before it is drawn.
     pub fn context_height(&self) -> Pixels {
-        let (row, sep) = (self.row_height.unwrap_or(menu_row_h()), 1. + 2. * self.sep_margin);
+        let row = if self.framed() { noshape_ui::t().menu.row } else { self.row_height.unwrap_or(menu_row_h()) };
+        let sep = noshape_ui::menu_line_height(self.sep_margin);
         px(self.pad() + self.items.iter().map(|i| if matches!(i, OsMenuItem::Separator) { sep } else { row }).sum::<f32>())
     }
 
@@ -491,12 +492,12 @@ impl OsMenu {
 
     /// Its border above and below the rows, and the documents page's 1 px padding.
     fn pad(&self) -> f32 {
-        if self.documents { 4. } else if self.framed() { 2. + 2. * noshape_ui::t().menu.inset } else { 2. }
+        if self.framed() { 2. + 2. * noshape_ui::t().menu.inset } else if self.documents { 4. } else { 2. }
     }
 
     /// Drawn as the theme's own popup, not as the system's list or a field's options.
     fn framed(&self) -> bool {
-        noshape_ui::floating() && !self.documents
+        noshape_ui::floating()
     }
 
     pub fn list_no_icons(mut self) -> Self {
@@ -732,7 +733,7 @@ impl Render for OsMenu {
         // In dropdowns a ✓ takes the icon place too (documents Folders sort menu).
         let any_check = self.items.iter().any(|i| matches!(i, OsMenuItem::Item { checked: true, .. }));
         let snippets = self.snippets;
-        let documents = self.documents;
+        let documents = self.documents && !self.framed();
         let max_height = self.max_height;
         let sep_margin = self.sep_margin;
         let (row_h, icon_x, icon_sz, text_x, text_sz): (f32, f32, f32, f32, f32) = if snippets {
@@ -770,7 +771,7 @@ impl Render for OsMenu {
         {
             native_scroll.set_offset(point(px(0.), px(-((at + 1 - NATIVE_ROWS) as f32 * row_h))));
         }
-        let (text_x, text_sz) = if own_inset { (text_x, text_sz) } else { (self.text_inset.unwrap_or(text_x), self.text_px.unwrap_or(text_sz)) };
+        let (text_x, text_sz) = if own_inset { (text_x, text_sz) } else { (self.text_inset.unwrap_or(text_x), self.text_px.filter(|_| !framed).unwrap_or(text_sz)) };
         let plain_menu = !dropdown && !snippets && select.is_none() && !self.toolbar;
         let camera = self.camera;
         let truncate = self.truncate;

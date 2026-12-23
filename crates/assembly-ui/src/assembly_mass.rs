@@ -293,6 +293,10 @@ impl AssemblyView {
         // Override: a greyed box (live 737–738), white for the assembly's Mass (739).
         // Greyed ones only show the tooltip "Override" (live 728).
         let override_check = |id: &'static str, enabled: bool| {
+            if noshape_ui::switches() {
+                let state = if enabled { noshape_ui::State::Idle } else { noshape_ui::State::Disabled };
+                return noshape_ui::toggle_inline(noshape_ui::toggle(id, "Override", false, false, state)).when(!enabled, |d| d.tooltip(crate::ui::tooltip("Override")));
+            }
             h_flex()
                 .id(id)
                 .h(noshape_ui::measure_tall(27.))
@@ -327,7 +331,7 @@ impl AssemblyView {
                 }
                 cx.notify();
             })))
-            .child(div().mt(px(8.)).child(crate::ui::os_checkbox("amass-variance", "Show calculation variance", variance_on).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+            .child(noshape_ui::measure_toggle(div()).mt(px(8.)).child(crate::ui::os_checkbox("amass-variance", "Show calculation variance", variance_on).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                 if let Some(m) = &mut this.ui.mass {
                     m.variance = !m.variance;
                 }
