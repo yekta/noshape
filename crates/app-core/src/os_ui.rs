@@ -478,19 +478,13 @@ pub fn high_quality_bar(on_disable: impl Fn(&ClickEvent, &mut Window, &mut App) 
 /// success `#ddf6cc` / `#a2db7d` / `#333` (× `#028502`). Position it
 /// yourself (Onshape: top center, 8–9 px down). Icons: toast-*.svg.
 pub fn message_bubble(id: impl Into<ElementId>, kind: impl Into<BubbleKind>, message: impl IntoElement, on_close: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static, cx: &App) -> Stateful<Div> {
-    use crate::ui::AlertKind;
     let kind = kind.into();
-    let (fill, outline, text) = match kind {
-        BubbleKind::Info => crate::ui::alert_colors(AlertKind::Info),
-        BubbleKind::Warning => crate::ui::alert_colors(AlertKind::Warning),
-        BubbleKind::Error => crate::ui::alert_colors(AlertKind::Error),
-        BubbleKind::Success => (rgb(0xddf6cc), rgb(0xa2db7d), rgb(0x333333)),
-    };
-    let (icon, close) = match kind {
-        BubbleKind::Info => ("toast-info", 0x467bb6),
-        BubbleKind::Warning => ("toast-warning", 0x987107),
-        BubbleKind::Error => ("toast-error", 0xbd3039),
-        BubbleKind::Success => ("toast-success", 0x028502),
+    let look = &noshape_ui::t().notice;
+    let (icon, tone) = match kind {
+        BubbleKind::Info => ("toast-info", &look.info),
+        BubbleKind::Warning => ("toast-warning", &look.warning),
+        BubbleKind::Error => ("toast-error", &look.danger),
+        BubbleKind::Success => ("toast-success", &look.success),
     };
     h_flex()
         .id(id)
@@ -502,13 +496,8 @@ pub fn message_bubble(id: impl Into<ElementId>, kind: impl Into<BubbleKind>, mes
         .pr(px(37.))
         .py(px(4.))
         .gap(px(10.))
-        .rounded(px(5.25))
-        .when(noshape_ui::floating(), noshape_ui::form_edge)
-        .bg(fill)
-        .border_1()
-        .border_color(outline)
         .text_size(px(14.))
-        .text_color(text)
+        .map(|d| noshape_ui::notice(d, tone))
         .child(crate::assets::icon(icon, 18., cx))
         .child(div().min_w_0().child(message))
         .child(
@@ -524,7 +513,7 @@ pub fn message_bubble(id: impl Into<ElementId>, kind: impl Into<BubbleKind>, mes
                 .cursor_pointer()
                 .text_size(px(21.))
                 .font_weight(FontWeight::BOLD)
-                .text_color(rgb(close))
+                .text_color(noshape_ui::paint(tone.close))
                 .child("×")
                 .on_click(on_close),
         )
@@ -540,13 +529,8 @@ pub fn prompt_bubble(id: impl Into<ElementId>, message: impl IntoElement, cx: &A
         .pl(px(16.))
         .pr(px(19.))
         .gap(px(6.))
-        .rounded(px(4.))
-        .bg(rgb(0xdef1fb))
-        .border_1()
-        .border_color(rgb(0xb2ddf6))
-        .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(2.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
         .text_size(px(14.))
-        .text_color(rgb(0x094174))
+        .map(noshape_ui::notice_prompt)
         .child(crate::assets::icon("toast-info", 16., cx))
         .child(div().whitespace_nowrap().child(message))
 }

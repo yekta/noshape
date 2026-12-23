@@ -8,6 +8,7 @@ pub enum Glyph {
     Close,
     ChevronDown,
     ChevronRight,
+    ChevronLeft,
     Search,
 }
 
@@ -17,6 +18,7 @@ pub fn glyph(glyph: Glyph, size: f32, color: Hsla) -> Icon {
         Glyph::Close => IconName::Close,
         Glyph::ChevronDown => IconName::ChevronDown,
         Glyph::ChevronRight => IconName::ChevronRight,
+        Glyph::ChevronLeft => IconName::ChevronLeft,
         Glyph::Search => IconName::Search,
     };
     Icon::new(name).size(px(size)).text_color(color)

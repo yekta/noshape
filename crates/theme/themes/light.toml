@@ -201,6 +201,9 @@ rail-ink = "icon.primary"
 rail-button = 34
 strip-other = "surface.panel"
 strip-line = "border.subtle"
+brand = 16
+name = 15
+name-weight = "font.weight.medium"
 notice = 114
 list-toggle-line = "border.subtle"
 list-toggle-hover = "state.hover"
@@ -295,11 +298,26 @@ line = "white / 0%"
 height = 36
 left = 14
 right = 12
-track = "border.control"
+track = "grey.200"
 track-off = "border.subtle"
 knob = "surface.panel"
-rim = "border.control"
+rim = "border.subtle"
+track-on = "grey.700"
+track-height = 4
+knob-size = 14
+knob-shadow = [{ y = 1, blur = 3, color = "black / 22%" }]
+knob-shadow-off = []
 help = "text.faint"
+
+[form.foot.button]
+width = 52
+height = 26
+radius = "radius.control"
+fill = "surface.control"
+on = "grey.200"
+line = "white / 0%"
+text = "text.primary"
+weight = "font.weight.medium"
 
 [button]
 height = 32
@@ -324,6 +342,7 @@ line-margin = 8
 hover = "state.hover"
 radius = 8
 related-line = "accent.outline"
+edited-weight = "font.weight.medium"
 
 [menu]
 row = 26
@@ -332,10 +351,71 @@ inset = 4
 corner = 6
 
 [rollback]
-height = 4
-radius = 2
+height = 2
+radius = 1
+grip-width = 24
+grip-height = 6
 hover = "accent.fill"
 focus = "accent.fill"
+
+[dimension]
+width = 220
+left = 110
+bare-width = 150
+bare-height = 28
+bare-left = 70
+grip = 12
+height = 36
+gap = 4
+radius = "radius.panel"
+fill = "surface.raised"
+line = "white / 0%"
+shadow = [{ y = 1, blur = 3, color = "black / 8%" }, { y = 8, blur = 24, color = "black / 12%" }]
+focus = "border.focus"
+rest = "white / 0%"
+drawing = "border.focus"
+tool = 28
+tool-opacity = 0.8
+tool-hover = "state.hover"
+action = 28
+action-radius = "radius.control"
+cancel-line = "white / 0%"
+
+[notice]
+radius = "radius.popup"
+shadow = [{ y = 1, blur = 3, color = "black / 8%" }, { y = 8, blur = 24, color = "black / 12%" }]
+prompt-radius = "radius.popup"
+prompt-shadow = [{ y = 1, blur = 3, color = "black / 8%" }, { y = 8, blur = 24, color = "black / 12%" }]
+
+[notice.info]
+fill = "surface.raised"
+line = "white / 0%"
+text = "text.primary"
+close = "text.faint"
+
+[notice.success]
+fill = "surface.raised"
+line = "white / 0%"
+text = "text.primary"
+close = "text.faint"
+
+[notice.warning]
+fill = "surface.raised"
+line = "white / 0%"
+text = "text.primary"
+close = "text.faint"
+
+[notice.danger]
+fill = "surface.raised"
+line = "white / 0%"
+text = "text.primary"
+close = "text.faint"
+
+[notice.prompt]
+fill = "surface.raised"
+line = "white / 0%"
+text = "text.primary"
+close = "text.faint"
 
 [keys]
 style = "filled"
@@ -419,6 +499,7 @@ mirror = "#f2ff80"
 [view3d.dimension]
 driving = "view3d.sketch.defined"
 driven = "grey.600"
+callout = "view3d.sketch.defined"
 
 [view3d.tool]
 fill = "grey.800"
@@ -554,7 +635,7 @@ tool-hover-group = "border.subtle"
 tool-active = "surface.control"
 rail = "surface.panel"
 focus = "border.focus"
-rollback = "text.primary"
+rollback = "grey.500"
 text-rolled-back = "text.faint"
 text-invalid = "danger.text"
 dialog-bg = "surface.panel"
@@ -579,7 +660,7 @@ text-faint = "text.faint"
 accent = "accent.fill"
 emphasis = "accent.fill"
 accent-hover = "accent.text"
-accent-soft = "accent.outline"
+accent-soft = "accent.soft"
 row-hover = "accent.soft"
 table-header = "surface.control"
 table-header-focus = "border.subtle"

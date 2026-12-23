@@ -4866,7 +4866,7 @@ impl FeatureDialog {
                 // with its name right-aligned (12 px #999, dark too: dk-977) in an 88 px column and an
                 // underline select ("Hole type ▾ Drilled", "Drill size ▾ 1/4"); the
                 // first underline 27 px under the field above.
-                let mut row = v_flex().w_full();
+                let mut row = v_flex().w_full().gap(px(noshape_ui::level_gap()));
                 let mut prefix_path: Vec<String> = Vec::new();
                 let mut level = 0;
                 loop {
@@ -4902,18 +4902,11 @@ impl FeatureDialog {
                         cx,
                     );
                     sel.update(cx, |s, _| s.set_height(22.));
-                    row = row.child(
-                        h_flex()
-                            .w_full()
-                            .pr(px(noshape_ui::level_end()))
-                            .child(noshape_ui::level_label().truncate().child(name))
-                            // Named by its level too: live's runner takes Hole's "Hole type" by its label
-                            // (ev1212-hole-countersink s10).
-                            .child({
-                                let field = format!("field:{name}");
-                                crate::ui_script::mark(div().flex_1().min_w_0().child(sel), move || field)
-                            }),
-                    );
+                    // Named by its level too: live's runner takes Hole's "Hole type" by its label
+                    // (ev1212-hole-countersink s10).
+                    let field = format!("field:{name}");
+                    let control = crate::ui_script::mark(div().flex_1().min_w_0().child(sel), move || field);
+                    row = row.child(noshape_ui::level_field(name, control));
                     prefix_path.push(chosen);
                     level += 1;
                 }
@@ -5792,7 +5785,6 @@ impl FeatureDialog {
     /// #aaa border, #eaeaea while on or hovered, a 2 px #3e94ff ring while it has the keyboard.
     fn render_final_button(&self, focus: &FocusHandle, cx: &mut Context<Self>) -> AnyElement {
         let ring: Hsla = gpui_kit::rgb(0x3e94ff).into();
-        let grey = gpui_kit::rgb(0xeaeaea);
         div()
             .id("dlg-final")
             .map(|d| {
@@ -5802,19 +5794,7 @@ impl FeatureDialog {
             })
             .track_focus(focus)
             .focus(move |s| s.shadow(vec![BoxShadow { color: ring, offset: point(px(0.), px(0.)), blur_radius: px(0.), spread_radius: px(2.), inset: false }]))
-            .flex_none()
-            .w(px(49.))
-            .h(px(22.))
-            .rounded(px(3.))
-            .border_1()
-            .border_color(gpui_kit::rgb(0xaaaaaa))
-            .bg(if self.show_final { grey } else { gpui_kit::rgb(0xffffff) })
-            .hover(move |s| s.bg(grey))
-            .flex()
-            .items_center()
-            .justify_center()
-            .text_size(px(12.))
-            .text_color(gpui_kit::rgb(0x333333))
+            .map(|d| noshape_ui::foot_button(d, self.show_final))
             .child("Final")
             .cursor_pointer()
             .tooltip(crate::ui::tooltip("Preview Part Studio up to the rollback bar"))
@@ -5839,8 +5819,6 @@ impl FeatureDialog {
 
     fn render_preview_slider(&self, cx: &mut Context<Self>) -> AnyElement {
         const W: f32 = 112.;
-        let look = &noshape_ui::t().form.foot;
-        const HANDLE: f32 = 11.;
         let track = self.preview_track.clone();
         let off = self.show_final;
         let set = move |this: &mut Self, x: Pixels, cx: &mut Context<Self>| {
@@ -5861,22 +5839,10 @@ impl FeatureDialog {
             })
             .relative()
             .w(px(W))
-            .h(px(HANDLE + 2.))
+            .h(px(noshape_ui::slider_height()))
             .flex_none()
             .cursor_pointer()
-            .child(div().absolute().left_0().right_0().top(px((HANDLE + 2.) * 0.5 - 1.)).h(px(2.)).bg(noshape_ui::paint(if off { look.track_off } else { look.track })))
-            .child(
-                div()
-                    .absolute()
-                    .top(px(1.))
-                    .left(px(self.preview * W - HANDLE * 0.5))
-                    .size(px(HANDLE))
-                    .rounded_full()
-                    .bg(noshape_ui::paint(look.knob))
-                    .border_1()
-                    .border_color(noshape_ui::paint(if off { look.track_off } else { look.rim }))
-                    .shadow(vec![BoxShadow { color: hsla(0., 0., 0., if off { 0.1 } else { 0.6 }), offset: point(px(0.), px(0.)), blur_radius: px(1.5), spread_radius: px(0.), inset: false }]),
-            )
+            .children(noshape_ui::slider(self.preview, W, off))
             .child(canvas(move |b, _, _| track.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
             .on_mouse_down(MouseButton::Left, cx.listener(move |this, e: &MouseDownEvent, window, cx| {
                 cx.stop_propagation();

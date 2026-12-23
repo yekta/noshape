@@ -1,6 +1,6 @@
 use crate::{Glyph, State, bold, glyph, line, paint, t};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{AnyElement, Div, ElementId, InteractiveElement as _, ParentElement as _, SharedString, Stateful, Styled as _, div, px};
+use gpui_kit::{relative, AnyElement, Div, ElementId, InteractiveElement as _, ParentElement as _, SharedString, Stateful, Styled as _, div, px};
 
 /// A line of a list or tree, `depth` levels in. The caller adds the icon, the name and what stands at the end.
 pub fn row(id: impl Into<ElementId>, depth: usize, state: State) -> Stateful<Div> {
@@ -66,5 +66,11 @@ pub fn divider() -> Div {
 /// The bar in the feature list that rolls the part back.
 pub fn rollback_line(fill: impl Into<gpui_kit::Hsla>) -> Div {
     let look = &t().rollback;
-    div().w_full().h(px(look.height)).rounded(px(look.radius)).bg(fill.into())
+    let fill = fill.into();
+    let line = div().w_full().h(px(look.height)).rounded(px(look.radius)).bg(fill);
+    if look.grip_width == 0. {
+        return line;
+    }
+    let grip = div().absolute().left(relative(0.5)).ml(px(-look.grip_width / 2.)).top(px((look.height - look.grip_height) / 2.)).w(px(look.grip_width)).h(px(look.grip_height)).rounded(px(look.grip_height / 2.)).bg(fill);
+    line.relative().child(grip)
 }

@@ -7344,7 +7344,7 @@ impl PartStudioView {
             .mr(px(5.))
             .bg(pal.accent_soft)
             .when(self.edit.as_ref().is_some_and(|e| self.row_ctx.related.contains(&e.dialog.read(cx).feature.id)), crate::ui::related_line)
-            .font_weight(FontWeight::SEMIBOLD)
+            .font_weight(crate::ui::edited_weight())
             .when(self.edit_title_red(cx), |d| d.text_color(pal.text_invalid))
             // A custom feature's new row shows its initials box, red while it fails (live wf23 12 s3, 13 s10/11).
             .child(match self.edit.as_ref().filter(|e| noshape_model::custom::is_custom(&e.dialog.read(cx).feature.type_id)).map(|_| type_name) {
@@ -7673,7 +7673,7 @@ impl PartStudioView {
             .when(rolled_back || suppressed, |d| d.italic())
             .when(related && !selected && !editing, |d| d.bg(pal.row_related))
             .when(related, crate::ui::related_line)
-            .when(editing, |d| d.font_weight(FontWeight::SEMIBOLD))
+            .when(editing, |d| d.font_weight(crate::ui::edited_weight()))
             // Live 10-27 (`pending-regen`): edited while regeneration is paused.
             .when(self.row_ctx.pending.contains(&f.id), |d| d.font_weight(FontWeight::BOLD).italic())
             // Live (qa5 derived, 1580–1582): a Derived feature that brought
@@ -8696,9 +8696,8 @@ impl PartStudioView {
             .id("list-toggle")
             .debug_selector(|| "list-toggle".into())
             .occlude()
-            .map(noshape_ui::list_toggle)
             // Live (part-studio/00): the glyph sits 2.5 px right of center.
-            .child(div().ml(px(5.)).child(crate::assets::icon("treelist", 20., cx)))
+            .map(|d| noshape_ui::list_toggle(d, !self.ui.list_collapsed, || div().ml(px(5.)).child(crate::assets::icon("treelist", 20., cx)).into_any_element()))
             .tooltip(crate::ui::tooltip("Features and parts"))
             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                 this.ui.list_collapsed = !this.ui.list_collapsed;

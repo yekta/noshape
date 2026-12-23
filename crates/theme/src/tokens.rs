@@ -73,6 +73,8 @@ tokens! {
         tool: ToolLook,
         row: RowLook,
         rollback: RollbackLook,
+        notice: NoticeLook,
+        dimension: DimensionLook,
         keys: KeysLook,
         menu: MenuLook,
         tooltip: TooltipLook,
@@ -154,6 +156,10 @@ tokens! {
         /// The right strip's buttons beside the one whose panel is open, and their outline.
         strip_other: Color,
         strip_line: Color,
+        /// The app's name and the document's in the bar at the top.
+        brand: f32,
+        name: f32,
+        name_weight: f32,
         /// Where a notice stands, from the window's top.
         notice: f32,
         /// The button that hides or shows the list.
@@ -252,9 +258,81 @@ tokens! {
         track_off: Color,
         knob: Color,
         rim: Color,
+        track_on: Color,
+        track_height: f32,
+        knob_size: f32,
+        knob_shadow: Vec<ShadowLayer>,
+        /// While the slider is still.
+        knob_shadow_off: Vec<ShadowLayer>,
         help: Color,
+        button: FootButton,
     }
 }
+
+tokens! {
+    /// The small button beside a dialog's slider.
+    FootButton {
+        width: f32,
+        height: f32,
+        radius: f32,
+        fill: Color,
+        on: Color,
+        line: Color,
+        text: Color,
+        weight: f32,
+    }
+}
+
+tokens! {
+    /// The box a sketch dimension is typed into.
+    DimensionLook {
+        width: f32,
+        /// From the dimension's value to the box's left edge.
+        left: f32,
+        /// The field alone, as a new shape shows it.
+        bare_width: f32,
+        bare_height: f32,
+        bare_left: f32,
+        grip: f32,
+        height: f32,
+        gap: f32,
+        radius: f32,
+        fill: Color,
+        line: Color,
+        shadow: Vec<ShadowLayer>,
+        /// The field's edge with the keyboard and without.
+        focus: Color,
+        rest: Color,
+        /// Around the field of a shape being drawn.
+        drawing: Color,
+        /// The button for tolerance and precision.
+        tool: f32,
+        tool_opacity: f32,
+        tool_hover: Color,
+        /// ✓ and ✕.
+        action: f32,
+        action_radius: f32,
+        cancel_line: Color,
+    }
+}
+
+tokens! {
+    /// A message over the 3D view or a page.
+    NoticeLook {
+        radius: f32,
+        shadow: Vec<ShadowLayer>,
+        prompt_radius: f32,
+        prompt_shadow: Vec<ShadowLayer>,
+        info: NoticeTone,
+        success: NoticeTone,
+        warning: NoticeTone,
+        danger: NoticeTone,
+        /// What a tool waits for.
+        prompt: NoticeTone,
+    }
+}
+
+tokens! { NoticeTone { fill: Color, line: Color, text: Color, close: Color } }
 
 tokens! {
     /// A dialog's or page's buttons with a label.
@@ -295,6 +373,8 @@ tokens! {
         radius: f32,
         /// Under a row that belongs with the selected one.
         related_line: Color,
+        /// The row whose dialog is open.
+        edited_weight: f32,
     }
 }
 
@@ -305,7 +385,7 @@ tokens! {
 
 tokens! {
     /// The bar in the feature list that rolls the part back: under the pointer, and with the keyboard.
-    RollbackLook { height: f32, radius: f32, hover: Color, focus: Color }
+    RollbackLook { height: f32, radius: f32, grip_width: f32, grip_height: f32, hover: Color, focus: Color }
 }
 
 tokens! {
@@ -629,7 +709,7 @@ tokens! {
     }
 }
 
-tokens! { Dimension { driving: Color, driven: Color } }
+tokens! { Dimension { driving: Color, driven: Color, callout: Color } }
 
 tokens! {
     /// The preview of a body that a Remove or Intersect cuts with.
