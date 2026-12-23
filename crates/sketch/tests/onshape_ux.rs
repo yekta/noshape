@@ -1619,6 +1619,43 @@ fn a_used_rounded_rectangles_corner_spline_picks_and_chains_its_loop() {
     assert_eq!(chain, all);
 }
 
+/// Live2 hm1223-levcirc-b, -e, -f, -g: a circle or a Point is level with the middle of a corner rectangle's left side; a
+/// corner is dragged by (+7, +5) or (-7, -5): both stay, and the opposite side gives way by as much.
+#[test]
+fn what_is_level_with_a_sides_middle_stays_when_a_corner_is_dragged() {
+    let mm = |x: f64, y: f64| DVec2::new(x, y) * 1e-3;
+    for (circle, first, corner, by) in [(true, true, 2, (7.0, 5.0)), (true, false, 2, (7.0, 5.0)), (false, false, 2, (7.0, 5.0)), (true, false, 0, (-7.0, -5.0))] {
+        let mut sk = Sketch::new();
+        let level = |sk: &mut Sketch| {
+            let c = sk.add_point(mm(70.0, 15.0));
+            if circle {
+                sk.add_circle_at(c, 5e-3).unwrap();
+            }
+            c
+        };
+        let before = first.then(|| level(&mut sk));
+        let r = sk.corner_rectangle(mm(55.0, 5.0), mm(85.0, 25.0));
+        let c = before.unwrap_or_else(|| level(&mut sk));
+        let left = *r.curves.iter().find(|c| sk.curve(**c).is_some_and(|l| (l.start_point() + l.end_point() - mm(110.0, 30.0)).length() < 1e-9)).unwrap();
+        let middle = sk.add_point(mm(55.0, 15.0));
+        sk.add_constraint(ConstraintKind::Midpoint { point: middle, curve: left }).unwrap();
+        sk.add_constraint(ConstraintKind::Horizontal { a: c, b: Some(middle) }).unwrap();
+        assert!(sk.solve().is_solved());
+        let (p, was) = (r.points[corner], sk.clone());
+        let (from, by) = (sk.point(p).unwrap(), mm(by.0, by.1));
+        sk.begin_drag(&[(DragHandle::Point(p), from)]);
+        for k in 1..=4 {
+            sk.restore_geometry(&was);
+            assert!(sk.drag(&[(DragHandle::Point(p), from + by * (k as f64 / 4.0))]).drag_solved);
+        }
+        let moved = |q: EntityId| (sk.point(q).unwrap() - was.point(q).unwrap()) * 1e3;
+        let across = r.points[(corner + 2) % 4];
+        for (q, want) in [(c, v(0.0, 0.0)), (middle, v(if corner == 0 { by.x * 1e3 } else { 0.0 }, 0.0)), (p, by * 1e3), (across, v(0.0, -by.y * 1e3))] {
+            assert!((moved(q) - want).length() < 1e-3, "circle {circle}, drawn first {first}, corner {corner}: {:?} for {want:?}", moved(q));
+        }
+    }
+}
+
 /// Live drag16-sk-arc-end s12-16: a semicircle 3 point arc on the X axis (its ends Horizontal to the Origin, its centre
 /// their midpoint), its end dragged off the axis to (45, 10): the centre stays, the ends slide out along the axis
 /// (radius 20); its centre dragged off the axis (drag16-sk-arc-center): nothing moves.

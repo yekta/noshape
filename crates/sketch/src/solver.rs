@@ -15,6 +15,7 @@
 //!   RCM ordering, so cost stays near-linear for large sparse sketches.
 
 use crate::constraints::ConstraintKind;
+use crate::drag_hold::LevelMiddle;
 use crate::dof::{analyze_component, SparseRow};
 use crate::entities::{EntityKind, Geometry};
 use crate::equations::{Builder, Eq, EqKind, Lookup};
@@ -2680,7 +2681,7 @@ impl Sketch {
     /// moved stays at its start where that still solves (live sk28-trim-click-drag-undo s30: a trimmed line's upright,
     /// its top dragged across, slides across with its bottom at its height). A rectangle's corner keeps the drag as it
     /// was: its neighbours can't hold the coordinate they moved in.
-    fn far_ends_kept(&self, start: &Sketch, handles: &[(DragHandle, DVec2)], opts: &SolveOptions, targets: &[DragTarget]) -> Option<(Sketch, SolveReport)> {
+    fn far_ends_kept(&self, start: &Sketch, handles: &[(DragHandle, DVec2)], opts: &SolveOptions, targets: &[DragTarget], middles: &[LevelMiddle]) -> Option<(Sketch, SolveReport)> {
         let dragged: Vec<EntityId> = handles.iter().filter_map(|(h, _)| match *h {
             DragHandle::Point(p) => Some(p),
             DragHandle::Entity { .. } => None,
@@ -2699,7 +2700,7 @@ impl Sketch {
             .iter()
             .filter_map(|q| Some((*q, start.point(*q)?, self.point(*q)?)))
             .flat_map(|(q, a, b)| [(q, 0, a.x, b.x), (q, 1, a.y, b.y)])
-            .filter(|(.., a, b)| (a - b).abs() > 1e-9)
+            .filter(|&(q, comp, a, b)| (a - b).abs() > 1e-9 && !start.point(q).is_some_and(|at| middles.iter().any(|m| m.gives_way(at, comp))))
             .map(|(q, comp, a, _)| (q, comp, a))
             .collect();
         if moved.is_empty() {
@@ -2793,7 +2794,7 @@ impl Sketch {
                 opts = both;
             }
         }
-        let start = self.clone();
+        let mut start = self.clone();
         let report = if opts.light.is_empty() {
             let r = run(self, &opts, &targets);
             self.settle_short_drag(&start, &opts, &targets, r)
@@ -2828,7 +2829,8 @@ impl Sketch {
             return r;
         }
         if report.drag_solved {
-            if let Some((kept, r)) = self.far_ends_kept(&start, handles, &opts, &targets) {
+            let middles = start.level_middles(handles);
+            if let Some((kept, r)) = self.far_ends_kept(&start, handles, &opts, &targets, &middles) {
                 *self = kept;
                 return r;
             }

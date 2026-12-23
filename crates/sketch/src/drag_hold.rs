@@ -27,6 +27,20 @@ pub(crate) struct DragGraph {
     comp_size: HashMap<EntityId, usize>,
 }
 
+/// See [`Sketch::level_middles`]: the level pair, held along `axis`, and where the line's ends are along it.
+pub(crate) struct LevelMiddle {
+    held: [EntityId; 2],
+    ends: Vec<f64>,
+    axis: u8,
+}
+
+impl LevelMiddle {
+    /// Whether a point at `q` is level with one of the line's ends along `axis`, so moves with it.
+    pub(crate) fn gives_way(&self, q: glam::DVec2, axis: u8) -> bool {
+        axis == self.axis && self.ends.iter().any(|e| (q[axis as usize] - e).abs() < 1e-9)
+    }
+}
+
 impl Sketch {
     /// Built once per revision (`drag` builds it before taking its start
     /// copy, so the copies keep it).
@@ -232,9 +246,10 @@ impl Sketch {
                 out.extend(ends.into_iter().flat_map(|p| [(p, 0), (p, 1)]));
             }
         }
+        let middles = self.level_middles(handles);
         out.sort();
         out.dedup();
-        if out.is_empty() {
+        if out.is_empty() && middles.is_empty() {
             return out;
         }
         // The point farthest from the dragged one stays too (g4: the slot's
@@ -251,6 +266,47 @@ impl Sketch {
         });
         if let Some((p, _)) = far {
             out.extend([(p, 0), (p, 1)]);
+        }
+        for m in middles {
+            out.retain(|&(p, k)| !self.point(p).is_some_and(|q| m.gives_way(q, k)));
+            out.extend(m.held.map(|p| (p, m.axis)));
+        }
+        out
+    }
+
+    /// The middles of lines the drag moves that are level (or upright) with a point apart: both stay, and the line's
+    /// other end gives way by as much as the dragged one goes (live2 hm1223-levcirc-b, -e, -f, -g: a circle or a Point,
+    /// drawn before or after the rectangle, either corner dragged).
+    pub(crate) fn level_middles(&mut self, handles: &[(DragHandle, glam::DVec2)]) -> Vec<LevelMiddle> {
+        let ids: Vec<EntityId> = handles.iter().filter_map(|(h, _)| match *h {
+            DragHandle::Point(p) => Some(p),
+            DragHandle::Entity { .. } => None,
+        }).collect();
+        if ids.len() < handles.len() {
+            return Vec::new();
+        }
+        let g = self.drag_graph();
+        let Some(dragged) = g.dragged(handles) else { return Vec::new() };
+        let units = g.reach(&dragged);
+        let line_of = |m: EntityId| {
+            self.constraints().filter(|c| c.driving).find_map(|c| match c.kind {
+                ConstraintKind::Midpoint { point, curve } if point == m && units.contains_key(&curve) => self.entity(curve).filter(|e| e.kind() == EntityKind::Line).map(|e| e.point_refs()),
+                _ => None,
+            })
+        };
+        let mut out = Vec::new();
+        for c in self.constraints().filter(|c| c.driving) {
+            let (a, b, axis) = match c.kind {
+                ConstraintKind::Horizontal { a, b: Some(b) } => (a, b, 1u8),
+                ConstraintKind::Vertical { a, b: Some(b) } => (a, b, 0u8),
+                _ => continue,
+            };
+            if ids.contains(&a) || ids.contains(&b) {
+                continue;
+            }
+            let Some(ends) = line_of(a).or_else(|| line_of(b)) else { continue };
+            let ends = ends.iter().filter_map(|&p| self.point(p)).map(|q| q[axis as usize]).collect();
+            out.push(LevelMiddle { held: [a, b], ends, axis });
         }
         out
     }
