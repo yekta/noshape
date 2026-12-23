@@ -121,7 +121,8 @@ impl AssemblyView {
         };
         let mut at = vp.project(world).ok_or("behind the camera")?;
         let size = vp.size();
-        if at.x < 0.0 || at.y < 0.0 || at.x > size.x || at.y > size.y {
+        // (A point on empty space may be: live's box pressed above the canvas starts none, if358-asm-box-lr-all.)
+        if t.get("world").is_none() && (at.x < 0.0 || at.y < 0.0 || at.x > size.x || at.y > size.y) {
             return Err(format!("{t} is outside the graphics area"));
         }
         // A triad handle as live's runner clicks it, between pixels (its projected point; a menu opened above it has
