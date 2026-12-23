@@ -583,3 +583,27 @@ fn an_upright_held_only_to_first_order_is_under_defined() {
     sk.add_constraint(ConstraintKind::Horizontal { a: a[0], b: Some(a[2]) }).unwrap();
     assert_eq!(sk.solve().state(upright), Some(ConstraintState::FullyConstrained));
 }
+
+/// Live2 hm1223-feel-flangeP s178: a dimension moves a circular pattern's seed; the pattern's centre, held by nothing, stays
+/// on the Origin and the copies turn about it.
+#[test]
+fn a_dimension_edit_leaves_a_circular_patterns_centre() {
+    let mut sk = Sketch::new();
+    let origin = sk.add_point(v(0.0, 0.0));
+    sk.add_constraint(ConstraintKind::Fix { entity: origin }).unwrap();
+    let hole = sk.add_circle(v(0.0, 50.0), 5.8);
+    let c = sk.entity(hole).unwrap().point_refs()[0];
+    sk.add_constraint(ConstraintKind::Vertical { a: origin, b: Some(c) }).unwrap();
+    let far = sk.add_constraint(ConstraintKind::Distance { a: origin, b: c, value: 50.0, mode: DistanceMode::Center }).unwrap();
+    let copies = sk.circular_pattern_linked_groups(&[hole], v(0.0, 0.0), 3, std::f64::consts::TAU).unwrap();
+    assert!(sk.solve().is_solved());
+    sk.set_dimension_value(far, 51.0).unwrap();
+    let opts = sk.dimension_edit_options(far);
+    assert!(sk.solve_with(&opts).is_solved());
+    for (k, g) in copies.iter().enumerate() {
+        let hole = g.iter().find(|e| sk.kind(**e) == Some(EntityKind::Circle)).unwrap();
+        let at = sk.point(sk.entity(*hole).unwrap().point_refs()[0]).unwrap();
+        let want = DVec2::from_angle(std::f64::consts::TAU * (k + 1) as f64 / 3.0).rotate(v(0.0, 51.0));
+        assert!(at.distance(want) < 1e-6, "copy {k}: {at:?}, not {want:?}");
+    }
+}
