@@ -2054,6 +2054,17 @@ def reference_manager_as_panel(a, b):
     """Live's recorder reads the Reference manager as a panel of texts in its recordings from 2026-11-10 on (before, as a
     feature dialog with tabs and fields): ours' dialog put in that form when live's is."""
     da, db = (a or {}).get("dialog"), (b or {}).get("dialog")
+    # From 2026-12-23 on the dialog has only the tabs, and its texts and checkboxes are under `panels`
+    # (frame-feature-menu-update-linked). The button's label, last there, isn't in ours' state.
+    pn = next((p for p in (a or {}).get("panels") or [] if isinstance(p, dict) and p.get("id") == "external-reference-update-dialog"), None)
+    if pn and isinstance(da, dict) and da.get("kind") == "feature" and da.get("title") is None and not da.get("fields"):
+        text, boxes = str(pn.get("text") or "").split(" / "), [i.get("value") for i in pn.get("inputs") or []]
+        text = text[1:-1] if text[-1] in ("Update all", "Update selected") else text[1:]
+        if any(t.get("label") == "Selective update" and t.get("selected") for t in da.get("tabs") or []):
+            rows = [i - 2 for i, t in enumerate(text) if t == "\u21e8"]
+            for i, on in reversed(list(zip(rows, boxes))):
+                text.insert(i, "[x] " if on else "[ ] ")
+        da = a["dialog"] = {"kind": "panel", "title": pn.get("title"), "text": text}
     if not (isinstance(da, dict) and isinstance(db, dict) and da.get("title") == db.get("title") == "Reference manager"
             and da.get("kind") == "panel" and db.get("kind") == "feature"):
         return b

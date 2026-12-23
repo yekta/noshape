@@ -315,3 +315,15 @@ assert run.compare(_table("Hole table"), _table())[2] is not None
 _cam = lambda y: _one({"camera": {"direction": [0.896181, y, -0.334682], "up": [-0.053687, 0.819966, 0.569889], "orthographic": True}})
 assert run.compare(_cam(0.291286), _cam(0.291871))[2] is None
 assert run.compare(_cam(0.291286), _cam(0.293871))[2] is not None
+# The Reference manager read as tabs alone, its texts and checkboxes under `panels`: a version, a tick or a name that
+# differs still does.
+_tabs = [{"label": "Update to latest", "selected": False}, {"label": "Selective update", "selected": True}]
+_refs = {"dialog": {"title": None, "kind": "feature", "tabs": _tabs, "fields": [], "error": None, "ok": None, "titleState": "ok"},
+         "panels": [{"id": "external-reference-update-dialog", "title": "Reference manager", "inputs": [{"placeholder": None, "value": False}],
+                     "text": "Reference manager / Update to latest / Selective update / Newer versions available for 0 documents / 10 Series / V2 / \u21e8 / V2 / Update selected"}]}
+_ours = lambda name="10 Series", text="V2 \u21e8 V2", on=False: _one({"dialog": {"title": "Reference manager", "kind": "feature", "tabs": _tabs, "error": None, "ok": "disabled", "fields": [
+    {"label": "Newer versions available for 0 documents", "kind": "text", "text": ""}, {"label": name, "kind": "boolean", "checked": on, "text": text}]}})
+_live = lambda: _one(json.loads(json.dumps(_refs)))
+assert run.compare(_live(), _ours())[2] is None, run.compare(_live(), _ours())
+for other in (_ours(text="V1 \u21e8 V1"), _ours(on=True), _ours(name="15 Series")):
+    assert run.compare(_live(), other)[2] is not None

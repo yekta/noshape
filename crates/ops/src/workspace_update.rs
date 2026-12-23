@@ -176,8 +176,8 @@ pub fn linked_documents(links: Vec<Link>) -> Vec<LinkedDocument> {
     out
 }
 
-/// The library documents the Frames' profiles come from, at the version Noshape ships (live hm1222-framemenu2: "10
-/// Series", "V2 ⇨ V2").
+/// The library documents the Frames' profiles come from, at live's versions: V2, but 40 Series at V3 and AISC profiles
+/// at V6 (live2 12-23, each seen in the Reference manager).
 pub fn library_documents(doc: &Document) -> Vec<LinkedDocument> {
     use noshape_model::regen::features::frame_library as lib;
     let mut names: Vec<String> = Vec::new();
@@ -191,8 +191,11 @@ pub fn library_documents(doc: &Document) -> Vec<LinkedDocument> {
             }
         }
     }
-    // (10 Series' version is live's; the other documents' weren't seen.)
-    let version = |name: &str| if name == "10 Series" { "V2" } else { "V1" };
+    let version = |name: &str| match name {
+        "40 Series" => "V3",
+        "AISC profiles" => "V6",
+        _ => "V2",
+    };
     names.into_iter().map(|name| LinkedDocument { current: version(&name).into(), name, path: None, versions: Vec::new(), newer: None, at: None, links: Vec::new() }).collect()
 }
 
@@ -361,13 +364,14 @@ mod tests {
     fn frames_of_the_library_name_its_documents_once() {
         let mut doc = Document::new();
         let Some(ps) = doc.tabs.iter_mut().find_map(|t| if let TabContent::PartStudio(ps) = &mut t.content { Some(ps) } else { None }) else { unreachable!() };
-        for profile in ["1001", "1001-S"] {
+        for profile in ["8020/1001", "8020/1001-S", "8020/40-4040", "AISC/W-shape"] {
             let mut f = ps.new_feature("frame", &Default::default()).unwrap();
-            f.params.set("profileSketch", noshape_model::params::ParamValue::Text(format!("frame-library:8020/{profile}")));
+            f.params.set("profileSketch", noshape_model::params::ParamValue::Text(format!("frame-library:{profile}")));
             ps.features.push(f);
         }
         let rows: Vec<_> = library_documents(&doc).iter().map(|d| (d.name.clone(), d.current.clone(), d.version_names()[d.default_pick()].clone(), d.newer)).collect();
-        assert_eq!(rows, [("10 Series".to_string(), "V2".to_string(), "V2".to_string(), None)]);
+        let expected = [("10 Series", "V2"), ("40 Series", "V3"), ("AISC profiles", "V6")];
+        assert_eq!(rows, expected.map(|(name, v)| (name.to_string(), v.to_string(), v.to_string(), None)));
     }
 
     /// The tab bar's out-of-date icon: an Assembly with an instance of
