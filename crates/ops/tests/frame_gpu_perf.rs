@@ -5,14 +5,14 @@
 use noshape_model::document::TabContent;
 use noshape_ops::Ctx;
 use noshape_render::renderer::{FrameRequest, Present};
-use noshape_render::{Camera, Scene, perf};
+use noshape_render::{Camera, Drawable, Scene, perf};
 use noshape_scene::GraphicsPrefs;
 use noshape_scene::builder::{self, DisplayMode, SceneOptions};
 use noshape_scene::png::viewport_style;
 use noshape_scene::view_look;
 use std::sync::Arc;
 
-const PASSES: [&str; 3] = ["r.pass.sil-cull", "r.pass.color", "r.pass.ao"];
+const PASSES: [&str; 4] = ["r.pass.ground-shadow", "r.pass.sil-cull", "r.pass.color", "r.pass.ao"];
 const FRAMES: u64 = 150;
 
 fn percentile(sorted: &[f32], p: f64) -> f32 {
@@ -37,12 +37,27 @@ fn nist_assembly_turning() {
     let options = SceneOptions { display_mode: DisplayMode::ShadedWithEdges, ..Default::default() };
     let built = builder::build(&model.display, &options, &mut off.cache, &up);
     let scene: Arc<Scene> = Arc::new(built.scene);
+    // One part a little aside: shown in turn with `scene`, the ground shadow is made again every frame, as in a drag.
+    let aside = Arc::new({
+        let mut moved = (*scene).clone();
+        let part = moved.instances.iter_mut().find(|i| matches!(i.drawable, Drawable::Mesh(_))).expect("a part");
+        part.transform = glam::Mat4::from_translation(glam::Vec3::X * 1e-3) * part.transform;
+        moved
+    });
     let (lo, hi) = scene.bounds().expect("something to draw");
     let triangles: usize = model.display.bodies.iter().map(|b| b.mesh.indices.len() / 3).sum();
     eprintln!("BENCH scene: {} bodies, {triangles} triangles, {} instances", model.display.bodies.len(), scene.instances.len());
     for round in 0..3 {
         for (width, height, dpr) in [(1600, 1000, 1.0), (3200, 2000, 2.0)] {
-            for (name, look, occlusion) in [("classic", Default::default(), 0.0), ("new", view_look::look(false), 0.0), ("classic", Default::default(), 0.375), ("new", view_look::look(false), 0.375)] {
+            let (classic, new) = (Default::default(), view_look::look(false));
+            for (name, look, occlusion, moving) in [
+                ("classic", classic, 0.0, false),
+                ("new", new, 0.0, false),
+                ("classic, a part moving", classic, 0.0, true),
+                ("new, a part moving", new, 0.0, true),
+                ("classic", classic, 0.375, false),
+                ("new", new, 0.375, false),
+            ] {
                 let mut style = viewport_style(&GraphicsPrefs { ambient_occlusion: occlusion, ..Default::default() });
                 style.look = look;
                 let mut camera = Camera::default();
@@ -52,7 +67,7 @@ fn nist_assembly_turning() {
                     for i in 0..frames {
                         let mut camera = camera;
                         camera.rotation = glam::DQuat::from_rotation_z(i as f64 * 0.02) * camera.rotation;
-                        let request = FrameRequest { scene: scene.clone(), camera, width, height, device_pixel_ratio: dpr, style, invalidate_pick: false };
+                        let request = FrameRequest { scene: if moving && i % 2 == 1 { aside.clone() } else { scene.clone() }, camera, width, height, device_pixel_ratio: dpr, style, invalidate_pick: false };
                         off.renderer.submit_frame(1, i, request).unwrap();
                         while off.renderer.has_pending() {
                             off.renderer.wait_oldest();
