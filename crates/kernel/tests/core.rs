@@ -2067,3 +2067,36 @@ fn a_trimmed_face_of_many_spans_measures_as_its_whole() {
     assert_eq!(cut.count(ShapeType::Face), 2);
     assert!(close(area(&cut) / whole, 1.0, 1e-6), "{} of {whole}", area(&cut));
 }
+
+/// So is a rational B-spline face's, closed or periodic: a cylinder wall of four quarter arcs (R 10, 30 high), three
+/// quarters of it in two halves along the diagonal.
+#[test]
+fn a_trimmed_rational_face_of_many_spans_measures_exactly() {
+    let (r, h) = (0.01, 0.03);
+    let corners = [(1.0, 0.0), (1.0, 1.0), (0.0, 1.0), (-1.0, 1.0), (-1.0, 0.0), (-1.0, -1.0), (0.0, -1.0), (1.0, -1.0)];
+    for periodic in [false, true] {
+        let nu = if periodic { 10 } else { 9 };
+        let at = |i: usize| corners[i % 8];
+        let u_knots = if periodic { vec![-1.0, 0.0, 0.0, 1.0, 1.0, 2.0, 2.0, 3.0, 3.0, 4.0, 4.0, 5.0, 5.0] } else { vec![0.0, 0.0, 0.0, 1.0, 1.0, 2.0, 2.0, 3.0, 3.0, 4.0, 4.0, 4.0] };
+        let surface = BSplineSurfaceData {
+            poles: (0..nu).flat_map(|i| [0.0, h].map(|z| DVec3::new(at(i).0 * r, at(i).1 * r, z))).collect(),
+            nu,
+            nv: 2,
+            weights: Some((0..nu).flat_map(|i| [if i % 2 == 1 { 0.5f64.sqrt() } else { 1.0 }; 2]).collect()),
+            u_knots,
+            v_knots: vec![0.0, 0.0, 1.0, 1.0],
+            u_degree: 2,
+            v_degree: 1,
+            u_periodic: periodic,
+            v_periodic: false,
+        };
+        let half = |loops: [(f64, f64); 3]| {
+            let sides: Vec<BSplineCurve2dData> = (0..3)
+                .map(|i| BSplineCurve2dData { poles: [loops[i], loops[(i + 1) % 3]].map(|(u, v)| glam::DVec2::new(u, v)).to_vec(), weights: None, knots: vec![0.0, 0.0, 1.0, 1.0], degree: 1, periodic: false })
+                .collect();
+            make_bspline_surface(&surface, &sides, false).unwrap().faces()[0].area().unwrap()
+        };
+        let both = half([(0.5, 0.0), (3.5, 0.0), (3.5, 1.0)]) + half([(0.5, 0.0), (3.5, 1.0), (0.5, 1.0)]);
+        assert!(close(both / (1.5 * PI * r * h), 1.0, 1e-9), "periodic {periodic}: {both}");
+    }
+}

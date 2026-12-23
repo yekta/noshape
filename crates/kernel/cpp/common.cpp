@@ -1852,6 +1852,233 @@ Moments inner(const BRepAdaptor_Surface& s, double a, double b, double v, double
   return out;
 }
 
+// `inner` on a B-spline surface of many u spans from one start, at the same points and with the same sums: a row's
+// poles (v fixed) are reduced once and each span's basis functions are kept, where the surface's own evaluation starts
+// anew at every span (c2-hunting-knife's lofts: 0.9 s of volumes).
+class SpanRows
+{
+  static constexpr int kMax = 26;  // (OCCT's highest degree and one)
+  using Pole = std::array<double, 4>;
+  struct Direction
+  {
+    int                 degree = 0;
+    std::vector<double> flat;  // knots, each as often as its multiplicity
+    double              period = 0;
+
+    // x's span, x brought within the period.
+    int span(double& x) const
+    {
+      const double first = flat[(size_t)degree];
+      if (period > 0)
+        x -= period * std::floor((x - first) / period);
+      return (int)(std::upper_bound(flat.begin() + degree, flat.end() - 1 - degree, std::max(x, first)) - flat.begin()) - 1;
+    }
+
+    // The basis functions that aren't 0 on `span` at x, and their derivatives.
+    void basis(int span, double x, double* n, double* d) const
+    {
+      double lower[kMax], left[kMax], right[kMax];
+      n[0] = lower[0] = 1;
+      for (int j = 1; j <= degree; ++j)
+      {
+        if (j == degree)
+          std::copy(n, n + j, lower);
+        left[j]  = x - flat[(size_t)(span + 1 - j)];
+        right[j] = flat[(size_t)(span + j)] - x;
+        double saved = 0;
+        for (int r = 0; r < j; ++r)
+        {
+          const double t = n[r] / (right[r + 1] + left[j - r]);
+          n[r]           = saved + right[r + 1] * t;
+          saved          = left[j - r] * t;
+        }
+        n[j] = saved;
+      }
+      for (int r = 0; r <= degree; ++r)
+      {
+        double v = 0;
+        if (r > 0)
+          v += lower[r - 1] / (flat[(size_t)(span + r)] - flat[(size_t)(span + r - degree)]);
+        if (r < degree)
+          v -= lower[r] / (flat[(size_t)(span + r + 1)] - flat[(size_t)(span + r + 1 - degree)]);
+        d[r] = v * degree;
+      }
+    }
+  };
+  struct Piece
+  {
+    double              to = 0;
+    int                 span = 0;
+    std::vector<double> weights, values;  // per 8 points: their weights; each basis function at them, then its derivative
+  };
+  Direction           u_, v_;
+  int                 rows_ = 0;
+  std::vector<Pole>   poles_;  // (x, y, z times the weight, the weight), the v poles of each u pole in a row
+  double              start_, step_;
+  std::vector<Piece>  pieces_;  // from start_, knot to knot
+  std::vector<Pole>   at_, dv_;
+  std::vector<double> filled_;
+  Piece               last_;
+  bool                rational_ = false;
+  double              sums_[10][8];
+
+  void fill(Piece& piece, double a, double b) const
+  {
+    piece.to    = b;
+    double mid  = (a + b) / 2;
+    const double was = mid;
+    piece.span  = u_.span(mid);
+    const double shift = mid - was;
+    const int    n = segments(b - a, step_), k1 = u_.degree + 1;
+    piece.weights.resize((size_t)(8 * n));
+    piece.values.resize((size_t)(16 * n * k1));
+    double values[2 * kMax];
+    for (int k = 0; k < n; ++k)
+    {
+      const double s0 = a + (b - a) * k / n, h = (b - a) / n;
+      for (int i = 0; i < 8; ++i)
+      {
+        piece.weights[(size_t)(8 * k + i)] = kGaussW[i] * h / 2;
+        u_.basis(piece.span, s0 + h * (kGaussX[i] + 1) / 2 + shift, values, values + k1);
+        for (int r = 0; r < 2 * k1; ++r)
+          piece.values[(size_t)(8 * (2 * k1 * k + r) + i)] = values[r];
+      }
+    }
+  }
+
+  void add(const Piece& piece, const double* nv, const double* dv, int vspan, bool volume, const gp_XYZ& o)
+  {
+    const int k1 = u_.degree + 1, q1 = v_.degree + 1, first = piece.span - u_.degree;
+    for (int i = first; i < first + k1; ++i)
+    {
+      if (filled_[(size_t)i] != 0)
+        continue;
+      filled_[(size_t)i] = 1;
+      Pole         p{}, d{};
+      const Pole*  row = &poles_[(size_t)(i * rows_ + vspan - v_.degree)];
+      for (int j = 0; j < q1; ++j)
+        for (size_t c = 0; c < 4; ++c)
+        {
+          p[c] += row[j][c] * nv[j];
+          d[c] += row[j][c] * dv[j];
+        }
+      at_[(size_t)i] = p;
+      dv_[(size_t)i] = d;
+    }
+    for (size_t at = 0; at < piece.weights.size(); at += 8)
+    {
+      // The point, its derivatives along u and v, each (x, y, z, weight), at 8 points side by side.
+      double        p[4][8]{}, su[4][8]{}, sv[4][8]{};
+      const double* n = &piece.values[at * (size_t)(2 * k1)];
+      for (int r = 0; r < k1; ++r)
+      {
+        const Pole &  a = at_[(size_t)(first + r)], &b = dv_[(size_t)(first + r)];
+        const double *f = n + 8 * r, *d = n + 8 * (k1 + r);
+        for (size_t c = 0; c < (rational_ ? 4u : 3u); ++c)
+          for (int i = 0; i < 8; ++i)
+          {
+            p[c][i] += a[c] * f[i];
+            su[c][i] += a[c] * d[i];
+            sv[c][i] += b[c] * f[i];
+          }
+      }
+      if (rational_)
+        for (int c = 0; c < 3; ++c)
+          for (int i = 0; i < 8; ++i)
+          {
+            const double w = 1 / p[3][i];
+            p[c][i] *= w;
+            su[c][i] = (su[c][i] - p[c][i] * su[3][i]) * w;
+            sv[c][i] = (sv[c][i] - p[c][i] * sv[3][i]) * w;
+          }
+      const double* w = &piece.weights[at];
+      for (int i = 0; i < 8; ++i)
+      {
+        // (`integrand`'s formulas.)
+        const double x = p[0][i] - o.X(), y = p[1][i] - o.Y(), z = p[2][i] - o.Z();
+        const double nx = (su[1][i] * sv[2][i] - su[2][i] * sv[1][i]) * w[i], ny = (su[2][i] * sv[0][i] - su[0][i] * sv[2][i]) * w[i],
+                     nz = (su[0][i] * sv[1][i] - su[1][i] * sv[0][i]) * w[i];
+        const double a = volume ? 0 : std::sqrt(nx * nx + ny * ny + nz * nz);
+        sums_[0][i] += volume ? (x * nx + y * ny + z * nz) / 3 : a;
+        sums_[1][i] += x * (volume ? x / 2 * nx : a);
+        sums_[2][i] += y * (volume ? y / 2 * ny : a);
+        sums_[3][i] += z * (volume ? z / 2 * nz : a);
+        sums_[4][i] += x * x * (volume ? x / 3 * nx : a);
+        sums_[5][i] += y * y * (volume ? y / 3 * ny : a);
+        sums_[6][i] += z * z * (volume ? z / 3 * nz : a);
+        sums_[7][i] += x * y * (volume ? x / 2 * nx : a);
+        sums_[8][i] += y * z * (volume ? y / 2 * ny : a);
+        sums_[9][i] += z * x * (volume ? z / 2 * nz : a);
+      }
+    }
+  }
+
+public:
+  // Along u from `start` to `end`, cut at `breaks` and into steps of at most `step`.
+  SpanRows(const occ::handle<Geom_BSplineSurface>& surface, double start, double end, double step, const std::vector<double>& breaks)
+      : start_(start), step_(step)
+  {
+    occ::handle<Geom_BSplineSurface> b = occ::down_cast<Geom_BSplineSurface>(surface->Copy());
+    u_.period = b->IsUPeriodic() ? b->UPeriod() : 0;
+    v_.period = b->IsVPeriodic() ? b->VPeriod() : 0;
+    b->SetUNotPeriodic();
+    b->SetVNotPeriodic();
+    u_.degree = b->UDegree();
+    v_.degree = b->VDegree();
+    u_.flat.assign(b->UKnotSequence().begin(), b->UKnotSequence().end());
+    v_.flat.assign(b->VKnotSequence().begin(), b->VKnotSequence().end());
+    rows_ = b->NbVPoles();
+    rational_ = b->IsURational() || b->IsVRational();
+    for (int i = 1; i <= b->NbUPoles(); ++i)
+      for (int j = 1; j <= rows_; ++j)
+      {
+        const gp_Pnt p = b->Pole(i, j);
+        const double w = b->Weight(i, j);
+        poles_.push_back({p.X() * w, p.Y() * w, p.Z() * w, w});
+      }
+    at_.resize((size_t)b->NbUPoles());
+    dv_.resize((size_t)b->NbUPoles());
+    filled_.resize((size_t)b->NbUPoles());
+    std::vector<double> cuts;
+    for (double k : breaks)
+      if (k > start + 1e-12 && k < end)
+        cuts.push_back(k);
+    std::sort(cuts.begin(), cuts.end());
+    double from = start;
+    for (double k : cuts)
+    {
+      if (k <= from)
+        continue;
+      fill(pieces_.emplace_back(), from, k);
+      from = k;
+    }
+  }
+
+  // ∫ g(u, v) du from the start to `to` (not before it).
+  Moments to(double to, double v, bool volume, const gp_XYZ& o)
+  {
+    double    nv[kMax], dv[kMax];
+    const int vspan = v_.span(v);
+    v_.basis(vspan, v, nv, dv);
+    std::fill(filled_.begin(), filled_.end(), 0);
+    std::fill(&sums_[0][0], &sums_[0][0] + 80, 0.0);
+    double from = start_;
+    for (const Piece& piece : pieces_)
+    {
+      if (piece.to >= to - 1e-12)
+        break;
+      add(piece, nv, dv, vspan, volume, o);
+      from = piece.to;
+    }
+    fill(last_, from, to);
+    add(last_, nv, dv, vspan, volume, o);
+    Moments out{};
+    for (size_t j = 0; j < 10; ++j)
+      out[j] = std::accumulate(sums_[j], sums_[j] + 8, 0.0);
+    return out;
+  }
+};
+
 // ∫ g(u, v) dv over [a, b] at `u`, as inner along u.
 Moments inner_v(const BRepAdaptor_Surface& s, double a, double b, double u, double step, bool volume, const gp_XYZ& o,
                 const std::vector<double>& breaks)
@@ -2108,12 +2335,18 @@ Moments face_moments(const TopoDS_Face& face, bool volume, const gp_XYZ& o = gp_
   const double ust    = coarse * std::min(ustep, std::max(u1 - u0, 1e-300) / 4) / 2; // halved: converged to 1e-7 relative on a threaded screw
   const double vst    = coarse * std::min(vstep, std::max(v1 - v0, 1e-300) / 4) / 2;
   const std::vector<double> ubreaks = surface_breaks(s, true), vbreaks = surface_breaks(s, false);
+  std::unique_ptr<SpanRows> rows;
+  if (s.GetType() == GeomAbs_BSplineSurface && ubreaks.size() > 2)
+    rows = std::make_unique<SpanRows>(s.BSpline(), u0, uper ? u0 + period : u1, ust, ubreaks);
+  const auto along = [&](double to, double v) {
+    return rows && to > u0 ? rows->to(to, v, volume, o) : inner(s, u0, to, v, ust, volume, o, ubreaks);
+  };
   const auto G = [&](double u, double v) {
     const double turns = uper ? std::floor((u - u0) / period) : 0;
-    Moments      out   = inner(s, u0, u - turns * period, v, ust, volume, o, ubreaks);
+    Moments      out   = along(u - turns * period, v);
     if (turns != 0)
     {
-      const Moments full = inner(s, u0, u0 + period, v, ust, volume, o, ubreaks);
+      const Moments full = along(u0 + period, v);
       for (int j = 0; j < 10; ++j)
         out[(size_t)j] += turns * full[(size_t)j];
     }
