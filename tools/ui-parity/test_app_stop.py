@@ -16,7 +16,9 @@ spec.loader.exec_module(run)
 run.guard_apps()
 app = run.spawn_app(["sleep", "300"])
 print(app.pid, flush=True)
-if sys.argv[2] != "exit":
+if sys.argv[2] == "waiting":
+    app.wait()
+elif sys.argv[2] != "exit":
     time.sleep(300)
 """
 
@@ -33,11 +35,13 @@ def gone(pid):
         return True
 
 
-for how in ("SIGTERM", "SIGINT", "SIGHUP", "exit"):
+for how in ("SIGTERM", "SIGINT", "SIGHUP", "waiting", "exit"):
     run = subprocess.Popen([sys.executable, "-I", "-c", CHILD, RUN, how], stdout=subprocess.PIPE, text=True)
     app = int(run.stdout.readline())
+    if how == "waiting":
+        time.sleep(1)  # until it is in app.wait()
     if how != "exit":
-        run.send_signal(getattr(signal, how))
+        run.send_signal(getattr(signal, "SIGTERM" if how == "waiting" else how))
     run.wait(timeout=10)
     for _ in range(50):
         if gone(app):

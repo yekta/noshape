@@ -448,7 +448,10 @@ def stop_apps():
 
 
 def _stop_apps_and_exit(sig, _frame):
-    stop_apps()
+    # Only killed here: the interrupted code may hold the Popen's wait lock, so a wait() in the handler hangs for good
+    # (spark's slot, 12-23). The exit unwinds that code, then atexit's stop_apps waits for them.
+    for p in list(APPS):
+        p.kill()
     sys.exit(128 + sig)
 
 
