@@ -1145,8 +1145,16 @@ static NearFace& near_face(const TopoDS_Face& f, bool bounded)
   return *faces.front();
 }
 
+// Whether (u, v) is on the surface's end in u or v (`in_v`) and the distance's slopes (fu, fv) fall past it.
+static bool past_end(const BRepAdaptor_Surface& s, double u, double v, double fu, double fv, bool in_v)
+{
+  return in_v ? (v <= s.FirstVParameter() && fv > 0) || (v >= s.LastVParameter() && fv < 0)
+              : (u <= s.FirstUParameter() && fu > 0) || (u >= s.LastUParameter() && fu < 0);
+}
+
 // Newton's steps from (u, v) toward the nearest point of `s` to `p`, held back where they would lead away from it (a
-// centre of curvature near `p`: a ball about as bent as the face it rolls on).
+// centre of curvature near `p`: a ball about as bent as the face it rolls on), and along the surface's end where they
+// would leave it.
 static void walk_to_foot(const BRepAdaptor_Surface& s, const gp_Pnt& p, double& u, double& v)
 {
   gp_Pnt q;
@@ -1165,8 +1173,8 @@ static void walk_to_foot(const BRepAdaptor_Surface& s, const gp_Pnt& p, double& 
       const double a = e * (1 + hold) + r.Dot(duu), c = g * (1 + hold) + r.Dot(dvv), det = a * c - b * b;
       if (!(a > 0 && det > 1e-12 * e * g))
         continue;
-      const double nu = std::clamp(u - (c * fu - b * fv) / det, s.FirstUParameter(), s.LastUParameter());
-      const double nv = std::clamp(v - (a * fv - b * fu) / det, s.FirstVParameter(), s.LastVParameter());
+      const double nu = past_end(s, u, v, fu, fv, false) ? u : std::clamp(u - (past_end(s, u, v, fu, fv, true) ? fu / a : (c * fu - b * fv) / det), s.FirstUParameter(), s.LastUParameter());
+      const double nv = past_end(s, u, v, fu, fv, true) ? v : std::clamp(v - (past_end(s, u, v, fu, fv, false) ? fv / c : (a * fv - b * fu) / det), s.FirstVParameter(), s.LastVParameter());
       const bool   still = std::abs(nu - u) <= 1e-13 * std::max(1.0, std::abs(u)) && std::abs(nv - v) <= 1e-13 * std::max(1.0, std::abs(v));
       if (still)
         return;
@@ -1182,20 +1190,10 @@ static void walk_to_foot(const BRepAdaptor_Surface& s, const gp_Pnt& p, double& 
   }
 }
 
-// The foot of `p` on `s` by Newton's method from (u0, v0): its parameters and point, or none where it stops on no foot
-// (`walk`: after [`walk_to_foot`] where OCCT's locator gives up).
-static std::optional<ProjPoint> foot_near(const BRepAdaptor_Surface& s, const gp_Pnt& p, double u0, double v0, bool walk = false)
+// The foot of `p` on `s` a few Newton steps from (u, v) (where the locator stopped short of one): its parameters and
+// point, or none where they stop on no foot.
+static std::optional<ProjPoint> foot_from(const BRepAdaptor_Surface& s, const gp_Pnt& p, double u, double v)
 {
-  Extrema_GenLocateExtPS loc(s, 1e-12, 1e-12);
-  loc.Perform(p, u0, v0, true);
-  if (!loc.IsDone() && !walk)
-    return std::nullopt;
-  double u = u0, v = v0;
-  if (loc.IsDone())
-    loc.Point().Parameter(u, v);
-  else
-    walk_to_foot(s, p, u, v);
-  // (Where the locator stopped short of a foot, a few Newton steps more on the surface's second derivatives.)
   gp_Pnt q;
   gp_Vec du, dv;
   const double ul = u, vl = v, d0 = s.Value(u, v).Distance(p);
@@ -1227,6 +1225,44 @@ static std::optional<ProjPoint> foot_near(const BRepAdaptor_Surface& s, const gp
   const double d    = off.Magnitude();
   const double side = 1e-9 + 1e-6 * d;
   if (std::abs(off.Dot(du)) > side * du.Magnitude() || std::abs(off.Dot(dv)) > side * dv.Magnitude())
+    return std::nullopt;
+  ProjPoint r{};
+  r.point    = from_pnt(q);
+  r.distance = d;
+  r.u        = u;
+  r.v        = v;
+  return r;
+}
+
+// The foot of `p` on `s` by Newton's method from (u0, v0), or none (`walk`: by [`walk_to_foot`] too, where OCCT's
+// locator gives up or stops on no foot; the nearest point of its end where that is nearer than any foot).
+static std::optional<ProjPoint> foot_near(const BRepAdaptor_Surface& s, const gp_Pnt& p, double u0, double v0, bool walk = false)
+{
+  Extrema_GenLocateExtPS loc(s, 1e-12, 1e-12);
+  loc.Perform(p, u0, v0, true);
+  double u = u0, v = v0;
+  if (loc.IsDone())
+  {
+    loc.Point().Parameter(u, v);
+    if (const std::optional<ProjPoint> r = foot_from(s, p, u, v))
+      return r;
+  }
+  if (!walk)
+    return std::nullopt;
+  u = u0;
+  v = v0;
+  walk_to_foot(s, p, u, v);
+  if (const std::optional<ProjPoint> r = foot_from(s, p, u, v))
+    return r;
+  // Past the surface's end: the nearest point there (a search over the whole face took 1 ms, 190 of them in
+  // c2-impeller-loft's Fillet Bohrungssitz Ansaugflasch).
+  gp_Pnt q;
+  gp_Vec du, dv;
+  s.D1(u, v, q, du, dv);
+  const gp_Vec off(p, q);
+  const double d = off.Magnitude(), side = 1e-9 + 1e-6 * d, fu = off.Dot(du), fv = off.Dot(dv);
+  const bool   end_u = past_end(s, u, v, fu, fv, false), end_v = past_end(s, u, v, fu, fv, true);
+  if (!(end_u || end_v) || (!end_u && std::abs(fu) > side * du.Magnitude()) || (!end_v && std::abs(fv) > side * dv.Magnitude()))
     return std::nullopt;
   ProjPoint r{};
   r.point    = from_pnt(q);

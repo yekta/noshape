@@ -8653,7 +8653,6 @@ struct RimBall {
 /// Bohrungssitz Ansaugflasch: r 2 on 1 mm seats that stand into the housing's round): the torus on the plane, and
 /// under a whole rim a loft of the balls that roll on the face beside the plane and the rim.
 fn part_boss_tools(ev: &EvalCtx, body: &crate::regen::context::Body, edges: &[usize], r: f64, scale: f64) -> FResult<Option<(Vec<NamedShape>, Vec<Plug>)>> {
-    use super::sheetmetal_util::bool_named;
     use glam::DVec2;
     use rayon::prelude::*;
     use std::f64::consts::TAU;
@@ -9027,29 +9026,42 @@ fn part_boss_tools(ev: &EvalCtx, body: &crate::regen::context::Body, edges: &[us
         }
         Ok(Some(BossTools { tools, pockets, cutters }))
     };
-    let each: Vec<FResult<_>> = bosses.par_iter().map(|b| k::with_kernel_legacy(legacy.clone(), || built(b))).collect();
-    let (mut out, mut plugs) = (Vec::new(), Vec::new());
-    for (b, tools) in bosses.iter().zip(each) {
-        let Some(BossTools { tools, pockets, cutters }) = tools? else { return Ok(None) };
+    // (A round's parts joined, or cut back at the plane's sides, beside the other bosses'.)
+    let finished = |b: &PartBoss| -> FResult<Option<BossRound>> {
+        let Some(BossTools { mut tools, pockets, cutters }) = built(b)? else { return Ok(None) };
+        let open = || fail("a boss's round didn't close");
         // (Its foot on a face as bent as the ball: a boolean would have to find where they touch, so it's sewn in.)
         if tools.len() > 1 {
-            let ([t], [pocket]) = (&join_tools(tools)?[..], &join_tools(pockets)?[..]) else { return Err(fail("a boss's round didn't close")) };
-            plugs.push(Plug { pocket: pocket.shape.clone(), tool: t.clone(), cutters });
-            continue;
+            let ([tool], [pocket]) = (&join_tools(tools)?[..], &join_tools(pockets)?[..]) else { return Err(open()) };
+            return Ok(Some(BossRound::Sewn(Plug { pocket: pocket.shape.clone(), tool: tool.clone(), cutters })));
         }
-        for t in tools {
-            if !t.shape.is_valid() || t.shape.count(ShapeType::Solid) != 1 {
-                return Err(fail("a boss's round didn't close"));
-            }
-            if cutters.is_empty() {
-                out.push(t);
+        let tool = tools.pop().ok_or_else(open)?;
+        if !tool.shape.is_valid() || tool.shape.count(ShapeType::Solid) != 1 {
+            return Err(open());
+        }
+        let cut = (!cutters.is_empty()).then(|| k::boolean(k::BooleanOp::Cut, std::slice::from_ref(&tool.shape), &cutters, &k::BooleanOptions::default())).transpose()?;
+        Ok(Some(BossRound::Fused(tool, cut.map(|c| (cutters, c)))))
+    };
+    let each: Vec<FResult<_>> = bosses.par_iter().map(|b| k::with_kernel_legacy(legacy.clone(), || finished(b))).collect();
+    let (mut out, mut plugs) = (Vec::new(), Vec::new());
+    for (b, round) in bosses.iter().zip(each) {
+        let (tool, cut) = match round? {
+            None => return Ok(None),
+            Some(BossRound::Sewn(plug)) => {
+                plugs.push(plug);
                 continue;
             }
-            let side = Arc::new(TopoName::face(feature, Role::Generated(body.edges[b.arcs[0].0].clone())));
-            let cutters: Vec<NamedShape> = cutters.iter().map(|c| NamedShape::new(c.clone(), vec![side.clone(); c.count(ShapeType::Face)])).collect();
-            let (cut, names) = bool_named(ev, k::BooleanOp::Cut, &t, &cutters)?;
-            out.push(NamedShape::new(cut, names));
-        }
+            Some(BossRound::Fused(tool, cut)) => (tool, cut),
+        };
+        let Some((cutters, cut)) = cut else {
+            out.push(tool);
+            continue;
+        };
+        let side = Arc::new(TopoName::face(feature, Role::Generated(body.edges[b.arcs[0].0].clone())));
+        let cutters: Vec<NamedShape> = cutters.into_iter().map(|c| { let n = c.count(ShapeType::Face); NamedShape::new(c, vec![side.clone(); n]) }).collect();
+        let args: Vec<&crate::naming::ShapeNames> = std::iter::once(&tool.names).chain(cutters.iter().map(|c| &c.names)).collect();
+        let names = ev.name_result(&args, &cut.history, &cut.shape, &BTreeMap::new(), None);
+        out.push(NamedShape::new(cut.shape, names));
     }
     Ok(Some((out, plugs)))
 }
@@ -9059,6 +9071,12 @@ struct BossTools {
     tools: Vec<NamedShape>,
     pockets: Vec<NamedShape>,
     cutters: Vec<Shape>,
+}
+
+/// A boss's round: fused onto the part (with what cut it back at the plane's sides, and that cut), or sewn in.
+enum BossRound {
+    Fused(NamedShape, Option<(Vec<Shape>, k::OpResult)>),
+    Sewn(Plug),
 }
 
 /// A round sewn into the part: the pocket cut for it, the region it fills, and what trims that at the plane's sides.
@@ -9251,7 +9269,7 @@ fn cliff_bosses_with(ev: &mut EvalCtx, bi: usize, edges: &[usize], sizes: &[f64]
     let faces = shape.faces();
     let ef = shape.edge_faces()?;
     let feature = ev.feature;
-    let (mut adds, mut plugs) = (Vec::new(), Vec::new());
+    let (mut adds, mut plugs, mut rings) = (Vec::new(), Vec::new(), Vec::new());
     let open: Vec<usize> = edges.iter().copied().filter(|&e| shape.sub_shape(ShapeType::Edge, e).and_then(|x| x.edge_info()).is_ok_and(|i| !i.closed)).collect();
     // (The whole circles first: what isn't a boss among them turns up before the others' tools are built.)
     for (i, &e) in edges.iter().enumerate() {
@@ -9334,12 +9352,16 @@ fn cliff_bosses_with(ev: &mut EvalCtx, bi: usize, edges: &[usize], sizes: &[f64]
             return Ok(false);
         };
         let prism = k::extrude(&k::make_face_from_wire(&outer, true)?, n * (h + r))?.shape;
-        // (The fused part is checked: a tool trimmed where the outline crosses its torus can fail OCCT's check alone.)
-        let tool = k::common(&tool, &prism)?.shape;
+        rings.push((tool, prism, body.edges[e].clone()));
+    }
+    let legacy = k::kernel_legacy();
+    // (The fused part is checked: a tool trimmed where the outline crosses its torus can fail OCCT's check alone.)
+    let trimmed: Vec<k::Result<k::OpResult>> = rings.par_iter().map(|(tool, prism, _)| k::with_kernel_legacy(legacy.clone(), || k::common(tool, prism))).collect();
+    for (tool, (_, _, ename)) in trimmed.into_iter().zip(rings) {
+        let tool = tool?.shape;
         if tool.count(ShapeType::Solid) != 1 {
             return Ok(false);
         }
-        let ename = body.edges[e].clone();
         let blend = Arc::new(TopoName::face(feature, Role::Blend(ename.clone())));
         let generated = Arc::new(TopoName::face(feature, Role::Generated(ename)));
         let names: Vec<Name> = tool.faces().iter().map(|f| if matches!(f.face_surface(), Ok(k::Surface::Torus { .. })) { blend.clone() } else { generated.clone() }).collect();
@@ -9354,7 +9376,6 @@ fn cliff_bosses_with(ev: &mut EvalCtx, bi: usize, edges: &[usize], sizes: &[f64]
         plugs = tools.1;
     }
     // The tools fused on, `at_once` together, then the pockets cut.
-    let legacy = k::kernel_legacy();
     let steps = |at_once: usize| -> k::Result<Vec<k::OpResult>> {
         let mut done: Vec<k::OpResult> = Vec::new();
         let tools = adds.chunks(at_once).map(|t| (k::BooleanOp::Fuse, t.iter().map(|t| t.shape.clone()).collect::<Vec<_>>()));

@@ -516,6 +516,8 @@ Each fails alone with the same message on x86 too (vibe2, the land queue's test 
   qa 12-22 20:44 (ymini, v0.4.108 / main fcf02e15de in turns, medians of 3): the document 5.25 / 6.88 s, #47 0.19 / 2.08 s,
   #46 "Extrude Bohrungssitz Ansaugflansch" 0.06 / 0.29 s, #43 0.57 / 0.96 s (an Error in both). Not blocking (lead 20:47: #38 builds now,
   so they work on another body); time #46 again when this work goes on.
+  core 12-23 (ymini2, alone, three turns): #47 1,475 -> 1,235 ms: the rolled ball's walk stops at the surface's end instead of searching
+  the whole face, the bosses' cuts run side by side. Left: the fuse of 7 tools (304 ms) and the cut of 4 pockets (330 ms), unify 93.
 - [x] P2 **IMPELLER-43 (core)** (lead 12-22): c2-impeller-loft's #43 "Fillet Flansch zum Strömungskanal": live builds it,
   ours gave an error on its own body, on main and with S4 alike.
   core 12-22: builds in the document imported with live's picks (refs.jsonl of 12-22 19:12): +33.77 mm³ (live +33.75), then #47
@@ -582,7 +584,7 @@ Each fails alone with the same message on x86 too (vibe2, the land queue's test 
   overflows: a smooth pick, not a sharp one). Both live cases (1217 25 mm, the groove smooth-mix-1217b 14 faces) as T1s.
 
 ## qa 12-17 16:52: 17:00 cut held (lead: NO-GO stands; fresh GO after these land and the speed A/B is clean, cut off-train); owner core
-- [ ] P0 **DOCK-SMOOTH-FILLET-FAILS (core; fix = core-split-names, lead 12-17 17:16)** the user's dock (and its AppleWatchDock copy), compat on green 800b8f77 vs v0.4.102:
+- [x] (core 12-23: fixed by 5d449aec01; in v0.4.111 both build in both copies) P0 **DOCK-SMOOTH-FILLET-FAILS (core; fix = core-split-names, lead 12-17 17:16)** the user's dock (and its AppleWatchDock copy), compat on green 800b8f77 vs v0.4.102:
   B - Cakil Tasi › Halka Round Ok -> Error 'Could not fillet smooth edges.', then B - Cakil Tasi › USB Pencere R Ok -> Error 'Select
   edges or faces to fillet.' The user built it in Onshape, so live fillets those edges: the smooth-edge rule (live/core/
   fillet-smooth-mix-1217: only a pick set of smooth edges alone fails) misfires here. Private doc: the mode-700 copies only, never live.

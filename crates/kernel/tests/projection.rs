@@ -275,3 +275,27 @@ fn surface_foot_near_past_a_swept_face() {
         assert_eq!(z < 0.01, (bounded.point - foot).length() < 1e-9, "z {z}: the face's own foot {:?}", bounded.point);
     }
 }
+
+/// A ball leaving a B-spline face past its end (c2-impeller-loft's Fillet Bohrungssitz Ansaugflasch): the walk stops at
+/// the nearest point of the end, as the search over the whole face finds it.
+#[test]
+fn a_walk_past_a_spline_faces_end_stops_at_its_nearest_point() {
+    let n = 5;
+    let poles: Vec<DVec3> = (0..n * n).map(|i| (0.01 * (i / n) as f64, 0.01 * (i % n) as f64)).map(|(x, y)| DVec3::new(x, y, 0.004 * (x * 60.0).sin() * (y * 50.0).cos())).collect();
+    let knots = vec![0.0, 0.0, 0.0, 0.0, 0.5, 1.0, 1.0, 1.0, 1.0];
+    let data = k::BSplineSurfaceData { poles, nu: n, nv: n, weights: None, u_knots: knots.clone(), v_knots: knots, u_degree: 3, v_degree: 3, u_periodic: false, v_periodic: false };
+    let face = k::make_bspline_surface(&data, &[], false).unwrap().faces().remove(0);
+    for (p, seed) in [
+        (DVec3::new(0.0185, 0.0412, 0.002), glam::DVec2::new(0.45, 0.9)),
+        (DVec3::new(0.0413, 0.0231, -0.001), glam::DVec2::new(0.9, 0.5)),
+        (DVec3::new(-0.0011, 0.0127, 0.0015), glam::DVec2::new(0.2, 0.4)),
+        (DVec3::new(0.0407, 0.0409, 0.001), glam::DVec2::new(0.8, 0.8)),
+    ] {
+        let want = face.project_point(p).unwrap();
+        for inside in [false, true] {
+            let r = face.foot_walked(p, seed, inside).unwrap().expect("the end's nearest point");
+            assert!(r.point.distance(want.point) < 1e-8, "{p}: walked to {}, nearest {}", r.point, want.point);
+            assert!((r.distance - want.distance).abs() < 1e-10);
+        }
+    }
+}
