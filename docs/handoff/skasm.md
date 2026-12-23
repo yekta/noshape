@@ -1,11 +1,33 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-23 01:50 UTC. Read docs/DECISIONS.md
+Updated 2026-12-23 02:25 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 2026-12-23 01:50 UTC (newest; where it differs from 23:04 below, this one holds)
+### STATE 2026-12-23 02:25 UTC (newest; where it differs from anything below, this one holds)
+
+- **The frame d1e9818e passed its tests and is in T0** (lead). Once on main: remove worktree skasm-uf3 and its copies, tell qa in the relay (asm-import-step-slider-pin-on-r4-fillet-ok).
+- **skasm-next** (worktree skasm-land, clean, HEAD c1a75e3858 after land.sh's rebase, was 84aafb5a18): `tools/tiers/land.sh` there once core's 64f27da6 is in its check
+  (vibe2 ~/land/daemon.log, new lines from 8241 on: "batch of .*core-(folds:64f27da|ftool:f692f72)"). At 02:21 both were still pending. A background watcher writes ~/tmp/skasm/dl.txt.
+- **agent/skasm-rim** (worktree skasm-nx) tip **6931fdcca0**. Solver, scene and UI suites on it: 0 failed (ymini2, 02:21). Clippy on 02dc9e1725 (sketch, scene, UI, app): rc 0, nothing in our crates.
+  - **Without the fix the tests fail, both checked**: the slot's round end with a selection (bb2943fbe1) and the rim drag (e9e1fb6e96).
+  - New, 6931fdcca0: Mirror and the patterns started on a selected construction line keep the Construction button lit until they end (probe-sketch-mirror s86, sketch-mirror-construction-line
+    s15-s17, ev1214-session-sketch-2 s139, s154; not Transform, tf203). No replay yet.
+- **Spark app for the rim branch**: a build of 02dc9e1725 (without 6931fdcca0) runs through rb.sh from skasm-nx, log ~/tmp/skasm/spark-rim-build.log; it waited behind psui's until 02:17.
+  When it says Finished: `cp ~/agents/skasm-nx/target/debug/noshape ~/tmp/skasm/app-rim` on spark, then ONE ticket: `~/bin/slot bash ~/tmp/skasm/tk-rim.sh tkrim.txt` as a systemd-run unit
+  here (as skasm-tktip), log ~/tmp/skasm/tkrim.log. Both files are there: hooksnap t1 / t2 first (they decide bb2943fbe1), sn152-near-horizontal, recttile2-r with a dump, the 64 zreach w1440 / w1280 takes.
+  Don't sync skasm-nx to spark while the build or the ticket runs: the ticket reads run.py from there.
+- **ex135-* (6 takes)**: the parts move as live's; the difference is our state report, not the app. It had no entry for the Explode step's Distance having the keyboard and no name for the type menu.
+  WIP on **agent/skasm-explode f25e80b61f** (on 6931fdcca0; not for landing yet): also the title "Explode step 1" once the type or Specify direction changes, and on to the explode lines' field after a direction pick.
+  Its test still FAILS: in the test `is_focused()` of the Distance field stays false although it's focused and the window activated (assembly_feel_tests.rs, "the keyboard in Distance"); 8 others pass.
+  A gap for users: live has a flip-direction button in that dialog once Specify direction is on, ours has none (behaviours.md, batch 135). Not coded, no ticket yet.
+- Asked of live2 in the relay: BOX-VERTICAL (drag16-sk-glyph-horizontal s10, a box 0 px wide) and CAME-FROM-TILTED (te150d-perp-p1 / -p3). Don't code either before the answers.
+- tknx closes these once skasm-next is on main (all their takes in it match): SK-CIRCLE-TANGENT-TO-EXTENSION, SPLINE-HANDLE-SAMPLE, SKETCH-PARALLEL-OTHER-SKETCH-WAKE (parx), ASM-INSERT-TWO-CLICKS-ONE-INSTANCE,
+  REPLICATE-MATCH-DROPDOWN (all but -reedit-individual). EXPLODE-TRIAD-DRAG: its drag steps match.
+- skasm-mac is gone (worktree, copies on ymini, ymini2, vibe2). Its copy on spark stays until tktip is done (tk-tip.sh reads it). mt.sh and loc.sh are deleted; use locn.sh.
+
+### STATE 2026-12-23 01:50 UTC (older)
 
 On main: the far text pick, 898a7e0df4. **In the land queue: the fillet frame d1e9818e** (worktree skasm-uf3, in check since 01:46; the lead lets it land).
 
@@ -16,9 +38,9 @@ must not grow. I stopped skasm-land's land.sh in its precheck (nothing queued, n
 2. **agent/skasm-rim** (worktree skasm-nx, clean) sits on it, oldest first; hash, what, what it waits for:
    - bd3af0f552, a9c7fb0c5b, bf18b2dfa2 of before the rebase (Min dist order; Coincident width, pattern with its direction line, elliptical arc over its centre, tangent run of
      20 degrees; the arc's sweep over its centre): wait for tktip (sp154c, sk35-tangent-arc-*, hm1217-cpat-c, pg205-ellarc-other-way / -way2).
-   - the rim drag (was 9349d18cd0): waits for tktip (sc183-*, rims, sketch-drag-*). Its test wasn't run without the fix.
+   - the rim drag (was 9349d18cd0): waits for tktip (sc183-*, rims, sketch-drag-*).
    - bb2943fbe1, a selection dragged by its Point on a slot's round end (was 1039cafc09; the user's own session): waits for a replay of hm1219-hooksnap--t1 / --t2 on a build with it;
-     no ticket has it. **Still to do: the check that its test fails without the fix.**
+     no ticket has it.
    - f83271c40e, sn152: the "both points at the last line's pixel x" VERTICAL took half a pixel; in the tilted view the ends are 0.09 mm apart and live adds none. Now 0.05 px.
      The new case fails without the fix, scene lib suite 626 passed. The take itself hasn't been replayed with it.
    - the tip, tools/ui-parity/run.py only: see "zreach" below.
@@ -29,8 +51,6 @@ must not grow. I stopped skasm-land's land.sh in its precheck (nothing queued, n
 the same first difference on green, -rev-drag-spin has -drag-undo's numbers, -cyl-limits-axial-drag gave no line on green (its sibling -axial-down is the same). ex135-* (6) differ
 in focus / dialog steps and gave no line on green: not compared.
 - Same on green: sk35-coincident-points-ba s15, rp133-reedit-individual. Better than green: sk546 (green differs at s34, ours at s44: perhaps the rim law, not in tktip).
-- ev1214-probe-sketch-mirror s86: live keeps the Construction button lit under Mirror after it was pressed on the selected line, until Escape; ours lights Mirror only. One take; hm1221-userflow4
-  s418 says no for a construction line alone. Listed, not coded.
 - **recttile2-r still differs**: the tile rule is in the build. The script: Shift+click on the upright by a walk of (-53, -80), a jump to an empty place, right-click at (+34, -23) from
   the click. Not explained; replay it with loc.sh (its dump has glyphs and glyphRow) on the first green with skasm-next.
 - To read: hm1218-glyphs t1 s106 (a tangent arc's end, VERTICAL missing), hm1219-pointpick-glyph t1 s67 (a HORIZONTAL too many), snapprio-k5 s426, -k6 s500: no result on green yet. All are in tktip.
