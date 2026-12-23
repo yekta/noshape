@@ -1,32 +1,31 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-23 21:27 UTC. Read docs/DECISIONS.md
+Updated 2026-12-23 21:50 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 
-## Now (12-23 21:27 UTC; this part wins over what is below)
+## Now (12-23 21:50 UTC; this part wins over what is below)
 
-### 0. State and order (lead 17:13, 18:28, 18:59: ordinary slot tickets only, no SLOT_FIRST; the solver change alone and last)
-1. **On main:** the stack (to 52a8dd4eab), the Line chain at a model corner (effdd1f2), b71984447a (an end dropped level or plumb is dragged there), 76450ebb94 (level and upright lines hold beside dimensioned ones; zoom
-   s137). psui and qa have the shas in the relay.
-2. **Queued to land:** a filleted corner dragged takes no MIDPOINT on its own arc (cd463-fillet-arc-end-probe s53; the miss is old, not from my changes). Land worktree: skasm-par, branch agent/skasm-two.
-3. **agent/skasm-feel = parked/skasm-feel (worktree skasm-nx), not landed:** the fillet fix (drops out on a rebase), then
-   - the tangent off an arc's end: VERTICAL, then the tangent, then HORIZONTAL; reach 7.3 px at any length (live2 hm1223-tanh, -tanv, -tanr, two takes each). hm1223-tanv s164 (VERTICAL 8.0 px off) stays open;
-   - **f732076ad7, first to land: a small box takes the line it starts on, not one it ends beside** (sk28-offset-loop-typed s38: b71984447a made that one worse, 4 selected for 3).
-   Tests green on ymini: sketch 70 + 261, scene 650 + 11. Landing: `git checkout -B agent/skasm-two origin/main` in skasm-par, cherry-pick, `touch -c`, land.sh in a unit.
-4. **Replays waiting on spark** (app-feel, 21:2x build with all of it): d4.txt (48 takes: the three box takes first, then tangents), five.txt (14: boxes, live2's new takes). Units skasm-d4, skasm-five; results
-   ~/tmp/skasm/<list>.log. b4.txt is done: 81 of 107 match; what is left was on the older app too, except sk28-offset-loop-typed.
-5. **The solver change** (a distance between two lines keeps them parallel; live2 hm1223-distpar): branch agent/skasm-par2 (its worktree is lent to agent/skasm-two), sketch tests green (70 + 264). ALONE, last. The drag fix costs no speed
-   (bench_drag: 4.1 ms at 403 curves before and after).
-6. **live2's answers to use** (relay 21:09, 21:10): with Dimension on, near a polygon's side and its construction circle the circle wins up to 4.7 px from it unless the pointer is exactly on the side; the corner wins over both up to
-   8.5 px (hm1223-polyscan; polygon-dims s26). A line under a dimension's label lights and is taken with no tool too, but WAIT for hm1223-undercentre. ARCS-CORNER-SLIDE: live counts the sketch as fully defined, a drag
-   draws a box; the second take lists each constraint's entities (`constraintRefs`).
-7. From psui (19:42): sketch-hover-dimension-states s10 (VERTICAL with the first line's end; perhaps fixed by 9ccc36b7f6), sketch-hover-over-b s74 (a length typed on a line with one end held: live moves the other end, ours refuses).
-   Both are in d4.txt.
-8. Left, not fitted: flange s187 (a circle and a plane: live has no "Max dist" row; core's measure.rs, P3); sp154r-handle-drag s38, none-f s124; sk28-offset-loop-drag s22; ev1215-sketch-line-tangent-from-outside-arc-* s26 (the start's
-   level with the arc's middle); mid-drag-under-defined s111; offset-pick-hexagon s127; tilted s95 (follows from the s91 tie); POINT-TOOL-JUMP-SNAP (P3).
-9. Sessions are split with psui (relay 16:40): psui zoom, on-edges, hook; I flange, tilted, states. New recordings: /root/live2-scratch/l24/rt/out. `/root/tmp/skasm/show.py TAKE FROM TO` prints live's sketch per step.
-10. Background units keep going after a restart, their watchers don't. Untracked in skasm-nx, not to commit: live's recordings, zz-tilted-origin, tests/ui-parity/zz-solver-base.txt.
+### 0. State and order (lead 21:41: box and tangent fixes, then the solver change ALONE, then live2's new pairs; ordinary slot tickets, no SLOT_FIRST)
+1. **On main:** the stack (to 52a8dd4eab), effdd1f2 (Line chain), b71984447a and 76450ebb94 (dragged ends and level lines), c348edaf69 (a filleted corner takes no MIDPOINT on its own arc).
+2. **Queued to land:** 881ae074, the box fix (a small box takes the line it starts on, not one it ends beside); sk28-offset-loop-typed and ss-sketch-drag-fully-defined match. Land worktree skasm-par, branch agent/skasm-two.
+3. **agent/skasm-par2 (worktree skasm-nx), one commit each; land by cherry-pick from skasm-par, `touch -c`, land.sh in a unit:**
+   - 69a9b5096d the tangent off an arc's end: VERTICAL, then the tangent (7.3 px at any length), then HORIZONTAL. Tests green. Waits for d4.txt; hm1223-tanv s164 (VERTICAL 8.0 px off) may miss, it stays open.
+   - 2bd012a9d6 **the solver change** (a distance between two lines keeps them parallel; also settles ARCS-CORNER-SLIDE by live2's constraintRefs). Tests green on ymini: sketch 71 + 264, scene 650 + 11. ALONE, after the tangent.
+   - 1731c79b9e an arc's middle rested on lines up the next line (ev1215-sketch-line-tangent-from-outside-arc-* s26, four takes).
+   - 907b72e43a with Dimension on, a click exactly on a polygon's side takes the side (hm1223-polyscan s89, polygon-dims s26); with no tool the circle still wins (hm1223-circleoverside2).
+   - 7d1f9674b3 a length typed beside a dimension that can't be solved moves its own line (sketch-hover-over-b s74).
+4. **Running by themselves** (units here; logs in /root/tmp/skasm): skasm-pair (scene and part-studio-ui tests of the last three on ymini, pair.log); skasm-d4, skasm-five (spark, ~/tmp/skasm/d4.txt.log, five.txt.log);
+   skasm-e4: when those end it builds skasm-nx on spark as app-sol and replays e4.txt (73 takes: distpar, arcscorner, middles, defined drags). Don't edit skasm-nx before app-sol is built.
+   So far in d4: polyscan t1 differs only at s89 (fixed by 907b72e43a).
+5. **live2 owes** (REQUESTS.md): hm1223-undercentre (a line under a label with no tool: leave ours until then), sk31-time-drags again, DRAG-KEEPS-LEVEL-CIRCLE (mid-drag-under-defined s111: live keeps a circle level with a
+   dragged rectangle's middle, ours lifts it).
+6. sketch-hover-dimension-states s10 (psui) is in d4.txt.
+7. Left, not fitted: flange s187 (core's measure.rs, P3); sp154r-handle-drag s38 (a handle let go 7.5 px off its level takes HORIZONTAL; our reach is 6.75 px, measured); none-f s124; session-sketch-heavy s61 (live's Horizontal also
+   shifts the outline by 2 mm); tilted s95; POINT-TOOL-JUMP-SNAP (P3). The take's own gaps: sk28-offset-loop-drag s22 (the click never arrived), offset-pick-hexagon s127 (both retakes match).
+8. Sessions are split with psui (relay 16:40): psui zoom, on-edges, hook; I flange, tilted, states. Scripts in /root/tmp/skasm: grow.py TAKE FROM TO (live's sketch as it grows), gd.py and tri.py (live beside ours; first copy the
+   replay's json from spark ~/tmp/skasm/bis/APP to /root/tmp/skasm/o).
+9. Untracked in skasm-nx, not to commit: live's recordings, zz-tilted-origin, tests/ui-parity/zz-solver-base.txt.
 
 ### 4. After that
 - tkexp's misses are gone through: fixed in part 1 or 2, or single takes with no rule (leave): hm1218-hovcomb-ps--t1 s262 (live's OK click missing in the recording),
