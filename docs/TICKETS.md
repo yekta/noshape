@@ -345,6 +345,7 @@ Each fails alone with the same message on x86 too (vibe2, the land queue's test 
   edges); s228 PERPENDICULAR+MIDPOINT / PARALLEL+MIDPOINT (back edge: live keeps it lit to the end); s387 VERTICAL+COINCIDENT /
   PERPENDICULAR+COINCIDENT. live2's rule: PERPENDICULAR only when the start edge is still highlighted at the end, else VERTICAL/HORIZONTAL.
   Ours: /root/qa-scratch/suites/zzzzzzzzzzzvperp/out/hm1218-vperp--t{1,2}.json.
+- [ ] **P2 SKETCH-SPLINE-END-VERTICAL (skasm; psui, spark replays 12-23)** (rev591-spline-down, the same in 3 of 3 runs, 106 of 141 states match): 1. steps 105 to 111: a constraint of the sketch is VERTICAL in live, PERPENDICULAR in ours (the ninth of eleven, after eight COINCIDENT; the other two are VERTICAL in both), so another icon shows. 2. from step 77 (Escape after the spline's Enter): the spline's end derivative is 18.153 in live, 18.1663 in ours (`.sketch.geometry[0].derivatives[0][0]`; 140 such values in the take).
 - [x] (matches, skasm 12-23, spark replay of the batch landed as f912800332: 2 of 2 takes) **P2 SKETCH-PARALLEL-OTHER-SKETCH-WAKE (psui)** (qa; psui owns it (its b2ec2a78ca, on green 40a38bc83e, was meant to pass s161; parxr passes, parx not); hm1218-parx t1+t2 on green 40a38bc83e: 3/5, 872/910 states, both stop at
   s161; parx-hid1 and parxr t1+t2 match). psui's rim592 question: a new Sketch 7 on Top (Sketches 1-6 shown), `l`, line (-55,60) ->
   (-30,85). On the way from the Top click to the first point the pointer crosses Sketch 1's line (5,0)-(15,10) (live lights IB, JFF, JFB);
