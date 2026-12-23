@@ -1,4 +1,4 @@
-# design: current state (2026-12-23 19:28 UTC)
+# design: current state (2026-12-23 19:38 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md; the lead's reviews:
 /root/lead-scratch/design/review-design-1.md and -2.md. Print at most ~40 lines per call; end the turn at 180k tokens, unasked.
@@ -10,26 +10,29 @@ parked/design-ui), design-theme (detached, only for this file). Scratch: /root/d
 ## Land 2: `41379bd238` (parked/design-land2), checked out in design-handoff; not queued yet
 
 - `7fb5d135f4` passed its tests (1534). Its Classic compare: 125 of 142 pictures different (list: spark ~/tmp/design/pxsum.txt), few causes, all
-  fixed in `dd58a2e4f3` and `41379bd238` (a missing export), **not compiled, tested or compared yet**: the named tool's room (it moved the whole toolbar 2 px), checkbox text,
+  fixed in `dd58a2e4f3` and `41379bd238` (a missing export), **not compared yet**: the named tool's room (it moved the whole toolbar 2 px), checkbox text,
   corners and hover, the brand's colour, button padding, a running tool's hover fill, the slider's ends, and the drawing editor turning dark in
   Classic dark. For that last one `noshape_ui::t()` gives the theme's light sibling inside `gpui_kit::with_light_colors`
   (`noshape_theme::set_light_part`, set by app-core's `install`).
 - Taken for noise, to be confirmed by the new compare: outlines in the 3D view in measure-two-faces 02 and 05 and view-cube-iso 03 (the model still moving?).
 - **Spark**: build and second compare wait for the slot (ticket 1798051886743022584.149436, task bft4boctz, log land2cmp.log). The source under
   it was synced to `41379bd238` at 19:28, before its turn. Pictures: ~/tmp/design/px2, old against `noshape-new`; for a summary point pxsum.sh at px2.
-- **ymini**: tests of theme, ui, app-core, part-studio-ui, drawing-ui on `41379bd238`, log land2-test-ymini.log. The same run on ymini2 (task
-  bofn3vxu5, log land2-test.log) has `dd58a2e4f3` and stops at the missing export: ignore it.
-- Both good: run land.sh from design-handoff in the background with NOSHAPE_LAND_QUEUE_HOST=vibe2.
-- The pictures for the lead (spark pid 3719363, task b2dxjfz7u) are of the build before the rebase and these fixes.
+- Tests of theme, ui, app-core, part-studio-ui and drawing-ui passed on ymini at 19:38 on `41379bd238`: 1794 passed, 0 failed.
+- Compare good: run land.sh from design-handoff in the background with NOSHAPE_LAND_QUEUE_HOST=vibe2.
+- The pictures for the lead are in /root/design-scratch/pics (84, fetched 19:32), of the build before the rebase, these fixes and the 24 pt icons;
+  **not looked at yet**, none copied to /root/lead-scratch/design/.
 - Then rebase agent/design-ui: `git rebase --onto <land 2> 4d91da735f`. Expect conflicts in button.rs (`tool_button`), app-core's ui.rs (24 pt
   icons) and tokens; a sketch tool's icon (`sketch_split_tool_button`) must then take `bar_icon()` too.
 
-## agent/design-ui's tip `91e4498139` (parked/design-ui), on top of land 2's older state
+## agent/design-ui's tip `57e5304e2e` (parked/design-ui), on top of land 2's older state
 
-- Tests of app-core, assembly-ui, part-studio-ui and start-ui passed on ymini at 19:13: 1867 passed, 0 failed, 13 ignored.
-- **No result yet**: the pointer walks, the theme's tests and clippy (theme, ui, app-core, part-studio-ui, drawing-ui, start-ui, app): ymini2, task
-  b321iw17p, log ui-test.log. The run before failed because `section.select-left` was negative, which the theme reader refuses (now
-  `select-out`). Clippy and tests of history-ui and drawing-ui, clippy of assembly-ui: not run.
+- On `91e4498139` (since then only joined_tests.rs changed): tests of app-core, assembly-ui, part-studio-ui and start-ui passed on ymini at 19:13: 1867 passed, 0 failed, 13 ignored.
+- Clippy clean: theme, ui, app-core, part-studio-ui, drawing-ui, start-ui, app; the theme's 10 tests pass. Not run: clippy of assembly-ui and
+  history-ui, tests of drawing-ui, history-ui and app.
+- **Pointer walks: 10 of 13 pass in all four themes; three groups are really wrong** (log walk.log, run with `cargo test -p noshape-ui`):
+  document_tabs, light and dark: nothing under the pointer along the bar's top edge; rail_buttons, light and dark: nothing along the first
+  (left) side; strip_buttons, light and dark: nothing along the last side, and in both Classics two buttons overlap where they meet (at 33.5 and
+  66.5 of 100 px, both take the click).
 - Scripts: uit.sh <host>, apt.sh <host> <log> <crates…>.
 
 - **No functional dead space (the user's rule, docs/DESIGN.md "Components")**: one place, `vendor/gpui-pre/src/joined.rs` and
