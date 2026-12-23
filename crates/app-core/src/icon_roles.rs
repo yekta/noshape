@@ -9,7 +9,7 @@ type Role = (&'static str, u32, u32);
 /// Moves to the theme files with `noshape-theme`.
 const ICON_ROLES: [Role; 9] = [
     ("primary", 0x1d1e22ff, 0xececeeff),
-    ("secondary", 0x8f929aff, 0x72747cff),
+    ("secondary", 0x8f929aff, 0x888b94ff),
     ("accent", 0x2f6fdeff, 0x7ba9f7ff),
     ("danger", 0xcc3340ff, 0xf07079ff),
     ("warning", 0xb87400ff, 0xf0b440ff),
@@ -50,7 +50,7 @@ mod tests {
     fn roles_become_the_themes_colours() {
         let svg = br#"<path fill="var(--primary)"/><path fill="none" stroke="var(--secondary)"/>"#;
         assert_eq!(themed(svg, false), br##"<path fill="#1d1e22ff"/><path fill="none" stroke="#8f929aff"/>"##);
-        assert_eq!(themed(svg, true), br##"<path fill="#ececeeff"/><path fill="none" stroke="#72747cff"/>"##);
+        assert_eq!(themed(svg, true), br##"<path fill="#ececeeff"/><path fill="none" stroke="#888b94ff"/>"##);
         assert_eq!(inked(svg, 0x1f4287), br##"<path fill="#1f4287ff"/><path fill="none" stroke="#1f428773"/>"##);
     }
 
