@@ -1,10 +1,10 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-23 22:33 UTC. Read docs/DECISIONS.md
+Updated 2026-12-23 23:21 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 
-## Now (12-23 22:33 UTC; this part wins over what is below)
+## Now (12-23 23:21 UTC; this part wins over what is below)
 
 ### 0. State and order (lead 21:41: box and tangent fixes, then the solver change ALONE, then live2's new pairs; ordinary slot tickets, no SLOT_FIRST)
 1. **On main:** the stack (to 52a8dd4eab), effdd1f2 (Line chain), b71984447a, 76450ebb94 (dragged ends and level lines), c348edaf69 (a filleted corner takes no MIDPOINT on its own arc), 561083edc8 (the box fix).
@@ -18,12 +18,14 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
    - 907b72e43a with Dimension on, a click exactly on a polygon's side takes the side (hm1223-polyscan s89, polygon-dims s26); with no tool the circle still wins (hm1223-circleoverside2).
    - 7d1f9674b3 a length typed beside a dimension that can't be solved moves its own line (sketch-hover-over-b s74).
    Tests on ymini2: sketch 71 + 264, scene 653 + 11, part-studio-ui 1409, only the snap matrix failed (the two rows above).
-4. **Running by themselves** (units here, logs in /root/tmp/skasm): skasm-snap (snap.log); skasm-solb builds skasm-nx on spark as app-sol, then puts e4.txt (all takes for 2 and 3, plus the box takes) into the waiting ticket
-   five.txt (unit skasm-five, spark ~/tmp/skasm/five.txt.log). If solb.log says "not swapped", queue e4.txt itself: `~/bin/slot bash ~/tmp/skasm/bis.sh e4.txt`. An old five.txt.log of 11:30 lies there until it starts.
-   **Then PERP-REACH-DEGREES (mine, new):** the perpendicular reach 360 / L px (`DIRECTION_REACH_PX2`) comes from the same misreading: live takes PERPENDICULAR 5.2 px off, not 7.9, at 150 and 300 px alike; ours 2.4 and 1.2 px.
-   Rows line/from-a-line/perpendicular/150 and /300, table line in docs/parity/interaction-feel.md. Its own commit with its own replays.
-5. **live2 owes** (REQUESTS.md): hm1223-undercentre (a line under a label with no tool: leave ours until then), sk31-time-drags again, DRAG-KEEPS-LEVEL-CIRCLE (mid-drag-under-defined s111: live keeps a circle level with a
-   dragged rectangle's middle, ours lifts it).
+   - (new, 12-23 23:15) **PERP-REACH-DEGREES**: PERPENDICULAR (and the tangent through the start) from 7.5 px at any length instead of 360 / L; no live recording speaks against it (/root/tmp/skasm/perpscan.py). Commit "a line square to
+     another snaps from 7.5 px"; matrix rows and doc row with it.
+   - (new, being tested) **DRAG-KEEPS-LEVEL-CIRCLE**: `level_middles` in crates/sketch/src/drag_hold.rs, test `what_is_level_with_a_sides_middle_stays_when_a_corner_is_dragged`. After the solver change.
+   - bb3585b4a4 "Onshape images" is "Noshape images" (BRAND-IN-UI-TEXT, the last part); needs assembly-ui, part-studio-ui and app-core's i18n tests.
+4. **Running by themselves** (units here, logs in /root/tmp/skasm): skasm-perp (all three crates on ymini2, perp.log: the perpendicular commit), skasm-lev (sketch on ymini, lev.log: the level circle). bool's gate holds spark; behind it,
+   by themselves: skasm-solb builds app-sol (its copy on spark already has the perpendicular change) and puts e4.txt into the waiting ticket five.txt (skasm-five; results spark ~/tmp/skasm/five.txt.log; if solb.log says "not swapped",
+   queue e4.txt: `~/bin/slot bash ~/tmp/skasm/bis.sh e4.txt`); skasm-p7 replays p7.txt (58 perpendicular takes + levcirc-b, undermid, sk31-time-drags, mid-drag). An old five.txt.log of 11:30 lies there until it starts.
+5. **live2 has answered:** the label rule of 12-11 stays (no tool: the label wins everywhere in its lit box, also over a line's end; Dimension on: what lies under it), takes hm1223-undermid; the level circle (levcirc-b on main, -e, -f, -g to come).
 6. sketch-hover-dimension-states s11 (psui) still differs: live gives the second line's end VERTICAL with the first line's end, never hovered on the way (the pointer jumps): the WAKE-JUMP family, not fitted.
 7. Left, not fitted: flange s187 (core's measure.rs, P3); sp154r-handle-drag s38 (a handle let go 7.5 px off its level takes HORIZONTAL; our reach is 6.75 px, measured); none-f s124; session-sketch-heavy s61 (live's Horizontal also
    shifts the outline by 2 mm); tilted s95; POINT-TOOL-JUMP-SNAP (P3). The take's own gaps: sk28-offset-loop-drag s22 (the click never arrived), offset-pick-hexagon s127 (both retakes match).
