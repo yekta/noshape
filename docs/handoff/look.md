@@ -1,114 +1,74 @@
-# look: handoff (2026-12-23, 18:30 UTC)
+# look: handoff (2026-12-23, 19:55 UTC)
 
 Owns the icons, the 3D view's look and the view cube (docs/DESIGN.md; briefs in `/root/lead-scratch/design/prompt-common.txt`
 and `prompt-look.txt`). Everything shows only with `NOSHAPE_THEME=light|dark`; Classic is unchanged.
 
-**Land order (lead 17:57): 1. the click fix, alone. 2. the icons, in one or two batches. 3. the 3D notes with the theme tokens, the missing
-windows.** Nothing of the three is queued yet.
+**On main now:** the click fix (`e47f4488b8`: a part behind a plane gets the pointer; planes almost square) and the
+3D icons (`33298e2ab4`).
 
-## 1. The plane click fault: written, checks running
+**Land order (lead):** 1. the icon follow-up. 2. the theme tokens with the 3D notes. 3. window pictures: bracket, imported part, assembly, hole callout.
 
-In the new look a datum plane in front of a part takes the part's hover and click (on main; Classic is not affected).
+## 1. Icon follow-up: drawn and tested, not queued
 
-- **Fix:** branch `agent/look-planes`, one commit `46cb4d5224`, rebased on main after design's theme crate (`f3f939f9`), so it may land now. The plane's
-  rounded shape is the picked one, in the passes of Classic's quad and border. Corners are 1.5 % of the shorter side (user 17:41: "almost
-  square, just with little rounding").
-- **Test:** `crates/scene/tests/plane_picks.rs`, in Classic, light and dark: face, edge and corner of the part through a plane, the bare plane, a cut-off corner.
-- **Checks:** run `n14` on ymini2 (`/root/look-scratch/mac-n14/`): clippy, build, scene and ops passed at 18:27; the app group, the pictures and `oldcode`
-  were still to come. `oldcode` puts the old `builder.rs` back and **must fail**: it shows that the test catches the fault.
-- **Then:** `draw/count.py shots/b0 shots/n14` (Classic compare, prints nothing when the same; b0 is older than design's crate, so a difference may be
-  design's), `git checkout agent/look-planes` in look-icons, rebase, `land.sh`. Tell the lead when it is queued.
+Branch `agent/look-icons2` (worktree look-handoff), one commit `a444037c4e` on top of the icons' old copy `fcef60af`. The lead's order:
 
-## 2. Icons: the 3D set is drawn, not tested, not landed
+> 1. The pale tone is too weak on line icons. On a big block it works, but on a 2-unit line the second line of Parallel, the dimension tools, the centerlines and the drawing's arrows almost disappear, most of all in light. Give thin lines their own role, `secondary-line`, clearly darker than the block tone and still behind the primary. Start around #A6A6AB in light and #808086 in dark, and judge it at 1x. Let fcef60af land as it is and send this as a small follow-up.
+> 2. Revolve is still the weakest one: at 1x it's a pale drum with a stroke across it. Try a dark half body turning around a pale axis, or the mockup's cut disc drawn more clearly.
 
-Branch `agent/look-icons2`, one commit `d4e19fd31f` (124 icons, `icon_roles.rs`, docs/DESIGN.md, `tools/icongen/toolbars.py`).
+- `secondary-line` has the lead's two values, 45 % as one ink (`PALE_ALPHAS` in `icon_roles.rs`). About 330 icons: strokes up to 2.75 units, thin fills, small
+  dots and arrow heads beside a line; blocks stay pale. The sorting is `/root/look-scratch/ico/lines.py [--write]`.
+- Revolve is the mockup's dark disc, cut open round its axis (`ico/rev.py`); Revolute keeps the drum and arrow.
+- Passed on the Mac: app-core lib 133, style guard 2 (`cargo test -p noshape --test all style_guard::`), the ops icon test. Clippy: only land.sh's, still to run.
+- **Next:** in look-handoff `git switch agent/look-icons2`, `git rebase origin/main` (drops the landed commit), `land.sh` in the background (its clippy takes 6 min).
+- **design doesn't know the new role yet:** its `[icon]` table needs `secondary-line` too. Once `[icon]` is on main, `icon_roles.rs` reads it and its own table goes.
+- Drawn sheets: `/root/lead-scratch/design/toolbars-lines-{light,dark}-{1x,2x}.png` (made just before five small line-tone corrections).
 
-- **106 tools** are blocks now: Part Studio toolbar and menus, sheet metal, assembly tools and mates. Fillet, chamfer and draft are measured from the
-  mockup. Left as they were, since they read in the new tones: the cubes (assembly, part studio, views, section), display modes, tabs.
-- About 20 sketch, drawing and small icons got a dark part where the pale one carried the meaning (axis letters, clock, concentric, merge's x).
-- Tones: secondary #D1D1D1 / #5E5E61, primary #333333 / #E6E6E8; as one ink the secondary is 26 % (`SECONDARY_ALPHA` 0x42). Gap 1 unit.
-  `icon.secondary` in the theme is **design's** (on its branch); once on main, `icon_roles.rs` reads `[icon]` and its table goes.
-- Pictures: `/root/lead-scratch/design/icons-block-24.png` (shown to the user, approved as the pattern), `icons-toolbars.png` (all toolbars, 24 pt, after
-  the corrections below; the lead hasn't judged it yet).
-- **Drawn by** `/root/look-scratch/ico/{k,model,first,second}.py` (`icons-venv/bin/python second.py` writes `ico/out2/`, then copy to
-  `crates/app/assets/icons/flat/`), not in the repo. `lab.py`, `quick.py`: labelled sheets. `fit.py`: fillet, chamfer, draft against the mockup.
-- **Tests:** app-core lib, `style_guard`, the ops icon tests: queued on ymini, log `/root/look-scratch/icons-t1.log` (empty at 18:27).
+## 2. Theme tokens and the 3D notes: last test run in progress
 
-The lead's points of 17:57, all drawn; check them again in the app's windows:
+Branch `agent/look-tokens` (worktree look-icons): the landed fix's old copy `dcd02419`, then `8d5aad2ddc` (tuning), `de06be773b` (tokens), `529d41a7df` (light and names).
 
-> - Size: 24 pt in the toolbar, as in the mockup, with the same buttons and spacing as now. I've told design. Other places keep their sizes.
-> - Extrude: ours reads as a cube, which already means "part". Use the mockup's idea: a bold dark slab raised off a pale base, with the arrow. Keep it clearly different from the "arrow up in a block" icon further right.
-> - Linear pattern: four equal squares read as an app menu. Use the mockup's version, one piece that stands out from its three copies, or a row with a direction. Circular pattern should pair with it.
-> - Delete part and delete face: both are a block with an x. Make the face one show the face being removed, not only a different place for the x.
-> - Revolve: the arrow hides the body at normal size. Give the body more room.
+- **Tokens:** all values of `view_look.rs` and `solid_colors` are in the four theme files under `[view3d]`. design's land 2 changes `tokens.rs`, the theme files and
+  `sketch_mode.rs` too: whoever lands second merges. On top of its `dd58a2e4f3` only the plane tones in light.toml and dark.toml conflicted: take ours.
+- **The lead's notes:** clean 1.25 px plane outline, weaker fills, soft contact shadow, lighter parts. `529d41a7df` lights the front faces: they were 109 to 134 of 255
+  against 213 on top. Measured with fill 0.28: top 223, right 198, front 164; on the NIST box right 213, left 190, too close, so fill is now 0.22 (not yet seen).
+- **Plane names** in light stay `#5f6d88`: the lightest tone the theme's 4.5:1 test allows (`themes_can_be_read`). In dark they are dimmer.
+- **Checks:** `t1` (before the light change): clippy, all groups, Classic pixel for pixel the same, at most 0.8 ms more a frame. `t2` (fill 0.28, lighter names): Classic the same,
+  scene, ops and pictures fine, but the names failed the readability test and clippy had one warning; both fixed. **`t3`** runs on ymini with the final values
+  ("scene app ops pictures"; logs `/root/look-scratch/mac-t3/`, summary `t3.out`).
+- **Next, when t3 is green:** `python3 -W ignore draw/count.py shots/b0 shots/t3` (prints nothing when Classic is the same), rebase on main, `land.sh`.
 
-As drawn: extrude is a dark slab with an arrow over a pale base; linear and circular pattern have one dark piece among pale copies; delete face is a dark top face
-with the x cut into it; revolve's arrow runs round the lower half of the body. design does the 24 pt size in app-core.
+## 3. The pictures of the real app: waiting on spark
 
-The order of 17:37, word for word (pictures in `/root/lead-scratch/design/`):
-
-> from the user: "I actually liked the fillet, chamfer and draft icons I set, you should base the style of the 3d icons around them", meaning the ones in the first mockups. That changes the feature icons, and it comes right after the plane click fault, before the 3D picture polish and the missing windows.
-> Look at: /root/lead-scratch/design/mockup-icons-fcd.png (those three, then rib, shell and hole, 6x, light and dark), mockup-icons-row.png (the whole row), and the originals mockup-light.png / mockup-dark.png (3200 px, 1.6x).
-> What makes them work: one big pale solid block that fills the icon, with soft corners (two of them cut more than the others); one bold dark shape laid over it, showing the changed part; an even thin gap in the background's colour around the dark shape. No thin outlines, no small bits. Tones measured there: light #D1D1D1 and #333333, dark #5E5E61 and #E6E6E8. Ours are thinner, the grey is much darker, and the two tones compete.
-> Do:
-> 1. Fillet, chamfer and draft as in the mockup, as close as you can draw them (measure them in the original). They are the pattern. The secondary role gets the mockup's tones; it no longer needs 3:1 (docs/DESIGN.md "Icons" and DECISIONS are updated on main). The primary shape alone must say what the icon is.
-> 2. Redraw all 3D icons that way: the Part Studio toolbar and its menus, sheet metal, the feature list, assembly tools and mates, parts / tabs. The user also called some of the mockup's icons odd, so take its style, not every drawing: revolve, sweep, loft and helix need a better idea in the same style. Sketch and drawing tools stay line icons, with the new tones; check that their pale parts can still be read, and make a part primary where it carries the meaning.
-> 3. Neighbours must still differ at 16 points: fillet / chamfer, shell / hole, mirror / pattern.
-> First send me one sheet of about 24 icons in the real toolbar, 1x and 2x, light and dark, with the mockup's row above ours; I show it to the user. Go on with the rest without waiting. Classic stays untouched.
-
-
-## 3. The 3D notes and the theme tokens
-
-Branch `agent/look-tokens` (checked out in look-icons) = the fix, then `29205ee466` (tuning), then `20fac829f7` (tokens). **Not compiled yet:** run `t1` waits
-on ymini (`mac-tok.sh t1`, logs `mac-t1/`, with pictures and bench).
-
-- **Tuning:** lighter parts and light, planes' fills 6.5 % / 6 %, quieter names, a smooth 1.25 px border whose pieces don't overlap (`LineSegment::FLUSH`; the
-  overlaps were the dots). It changes the shader: Classic compare and the 1 ms budget before it lands. `agent/look-tune` is its older copy.
-- **Tokens:** all values of `view_look.rs` and `solid_colors` are in the four theme files: `view3d.unshaded-face`, `plane.corner/width`,
-  `edge.ink/part-*/dark-part-*`, `highlight.both*`, `part.*`, `light.*`, `section.*`, `callout.*`, `sketch-tool.*`, `tile.*`, `cube.solid.*`. design has the
-  names. `new_look()` stays for the icons and `part_color`. design's branch changes `tokens.rs`, the theme files, `view_cube.rs` and
-  `sketch_mode.rs` too: whoever lands second merges.
-- The lead's notes of 17:20: lighter faces with more contrast, a soft but visible contact shadow, clean thin plane outlines, lighter names, less fill
-  where planes overlap. spark's pictures lack the shadow (llvmpipe gets none on purpose); look-window draws it there.
-- **Missing windows:** imported part, assembly, hole callout. Run `b3` (36 windows) waits in spark's slot; its app `~/tmp/look/bin/after` (12:51 there) has the
-  tuning and the 1.5 % corners. `fetch.sh b3` waits for it here; start it again if the session ended. Sheets go to `/root/lead-scratch/design/`
-  (`python3 draw/pair.py <run> <scene> <picture> <out.png>`), then one line to the lead.
-
-## On main (`4b0b68510e`)
-
-The icon set in its first style (782), the solid view cube, the benchmark, the 3D look and its two preferences.
-
-- 21 commits went in at 15:59 **without the queue's check**: a race in `land.sh` took them for docs only. The lead fixed the script
-  (`25b85e206b`): rebase before the next land. The lead's word: they stay.
-- Checked after: watcher green on `e6a8269f9e`; Mac clippy of the workspace, 1,596 tests of ops, app-core and the crates over it;
-  spark clippy `-D warnings` and T0. Open: CI run 51379592894 (macOS, Windows), started by the lead, who tells me of a failure.
-  The revert, not pushed and only for a failure I can't fix: `1211020d21`, branch `agent/look-revert`.
-- **Classic compare: 9 of 9 pictures the same pixel for pixel** (`shots/b0` against `shots/n11`). Fragile: it depends on how Metal's
-  compiler rounds (without the soft light's branch 11 pixels differ by 1 level). Repeat after every change of the shaders.
-- Speed (docs/VIEW3D-LOOK.md): turning at most 0.15 ms more; in a drag the shadow's making adds 0.3 to 0.7 ms. The Mac's clock moves,
-  so compare rows of one run.
+- Run `b4`, 38 jobs (`~/tmp/look/jobs-b4.txt`): bracket (`lk-rest`), imported part (NIST), assembly (`lk-asm`), hole callout (`ds-hole`), two selection scenes, the 30-feature
+  document, and the icon scenes at 1x and 2x, light and dark. It was fourth in the slot's queue at 19:41 (`host/run4.sh b4`, started with setsid, so it outlives a session).
+- Its app is `~/tmp/look/bin/b4`, from look-window: design's land 2, both icon commits, the tokens. A rebuild with the last light values was started at 19:49; if
+  it isn't done when the slot comes, the pictures show fill 0.28 and the light names.
+- `/root/look-scratch/fetch.sh b4` fetches them to `win/b4/`. Icon sheets: `python3 draw/icsheet.py b4 <new folder> light1` (and `dark1`, `light2`, `dark2`, four at once).
+  Put sheets in `/root/lead-scratch/design/`, then one line to the lead.
+- **Found in run b3:** the renderer draws no contact shadow without a graphics card, which is why the lead never saw it on the bracket; look-window draws it when
+  `NOSHAPE_PICTURES` is set. Two displays started at once could get the same number, so windows came out black: `job.sh` now starts them one at a time.
+- `/root/lead-scratch/design/windows-{light,dark}.png` are from b3: no shadow, the old light, and black documents in light. Replace them.
+- In b3 the block icons (old Revolve, old line tone) looked right in the app's toolbars at 24 pt, the menus and the feature list.
 
 ## Worktrees
 
-- `look-icons` (branches `agent/look-planes`, `agent/look-tokens`, `agent/look-tune`): 3D work, and lands (its folder on vibe2 is warm).
-- `look-handoff` (branch `agent/look-icons2`; detached at main to land this file): the icons.
-- `look-window` (`agent/look-window`): **for pictures only, never to land**. Remove it with its copy on spark (`~/agents/look-window`,
-  `~/tmp/look/bin`) when the pictures are done.
+- `look-icons` (`agent/look-tokens`): 3D work. `look-handoff` (`agent/look-icons2`): the icons, and this file from a branch at main.
+- `look-window` (`agent/look-window`): **for pictures only, never to land**. Remove it with its copies on spark (`~/agents/look-window`, `~/tmp/look/bin`)
+  when the pictures are done.
 - Don't sync a worktree to a host while its earlier run there waits or compiles.
+- `agent/look-revert` (`1211020d21`) takes back the first 21 commits; only for a failure that can't be fixed.
 
 ## Tools, in `/root/look-scratch`
 
-- `mac-fix.sh` (ymini2, with `oldcode`), `mac-tok.sh` (ymini, with the theme crate), `mac-check.sh`: `<new name> ["scene app ops pictures bench"]`; one build and
-  clippy, the groups side by side; logs `mac-<name>/`, pictures `shots/<name>`.
-- `draw/count.py shots/b0 shots/<name>`: Classic compare. `ico/sheet24.py out.png`: the mockup's row above ours.
-- New window pictures: `~/tmp/look/jobs-<run>.txt` on spark (app, before|after, theme, scene), `setsid -f bash ~/tmp/look/host/run.sh <run>` there,
-  `fetch.sh <run>` here.
+- `mac-tok.sh <new name> ["scene app ops pictures bench"]` (ymini, tree look-icons): clippy, build, the groups side by side; logs `mac-<name>/`, pictures `shots/<name>`.
+- Icons aren't generated in the repo: `ico/{k,model,first,second}.py` draw the blocks, `ico/mask.py` checks all files' roles in seconds, `ico/cmp.py out.png name…` compares a few.
 - Before a squash, rebase first: `reset --soft` onto a newer main reverts other agents' files.
 
 ## Later
 
-1. Check in the windows: cube arrows in dark, toolbar icons, constraint tiles, the hole callout, the two preference rows.
+1. Check in the windows: cube arrows in dark, constraint tiles, the hole callout, the two preference rows.
 2. The theme's font for cube and plane names, dimension label boxes (`dimension_label_colors`, `pattern_label_box`).
 3. Known: the cube has no edge targets (hit zones are Classic's), and hides the axis parts behind it that Classic shows at 30 %.
 
-End the turn at 180k (lead). Read pictures at reduced size.
+**Context (lead 19:53):** "From now on don't read whole sheets into your context: crop to the few icons you are judging, at most 800 px wide, and print at most 40 lines per
+command." End the turn at 180k.
