@@ -2036,6 +2036,12 @@ impl PartStudioView {
         self.sketch.as_ref().is_some_and(|ed| ed.tool == Tool::Dimension && !ed.tool_picks().is_empty())
     }
 
+    /// The Dimension tool on the sketch's own geometry: it is lit and picked through another dimension's label (live2
+    /// hm1223-feel-hookP s234: an arc under a digit of the width).
+    fn dimensioning_geometry(&self) -> bool {
+        self.sketch.as_ref().is_some_and(|ed| ed.tool == Tool::Dimension && matches!(&self.hover, Some(Reference::SketchEntity { sketch, .. }) if *sketch == ed.feature))
+    }
+
     /// The open sketch's entity scene pick `id` stands for.
     fn sketch_entity_of_pick(&self, id: u32) -> Option<noshape_sketch::EntityId> {
         let feature = self.sketch.as_ref()?.feature;
@@ -2137,8 +2143,14 @@ impl PartStudioView {
             }
         }
         // A dimension's label keeps the hover over the sketch's geometry under it, a line's end point too (live2
-        // label-over-curve-1211: 0/12 lit or picked).
-        if let Some(label) = self.ui_ref().and_then(|u| u.label_hover).filter(|_| !row && tile.is_none())
+        // label-over-curve-1211: 0/12 lit or picked), but for the Dimension tool.
+        let dimensioning = own && self.sketch.as_ref().is_some_and(|ed| ed.tool == Tool::Dimension);
+        if let Some(label) = self.ui_ref().and_then(|u| u.label_hover).filter(|_| dimensioning)
+            && let Some(ed) = self.sketch.as_mut().filter(|ed| ed.hover_constraint == Some(label))
+        {
+            ed.hover_constraint = None;
+        }
+        if let Some(label) = self.ui_ref().and_then(|u| u.label_hover).filter(|_| !row && tile.is_none() && !dimensioning)
             && let Some(ed) = self.sketch.as_mut().filter(|ed| ed.hover_constraint.is_none())
         {
             ed.hover_constraint = Some(label);
@@ -2329,12 +2341,13 @@ impl PartStudioView {
             // what its GPUI element did on hover and press.
             ViewportEvent::LabelHover(id) => {
                 let new = id.and_then(dim_label_of).filter(|_| !self.labels_inert() && !self.placing_dimension());
+                let geometry = self.dimensioning_geometry();
                 let prev = self.ui_mut().and_then(|u| std::mem::replace(&mut u.label_hover, new));
                 if let Some(ed) = &mut self.sketch {
                     let hover = match new {
-                        Some(c) => Some(c),
+                        Some(c) if !geometry => Some(c),
                         None if prev.is_some() && ed.hover_constraint == prev => None,
-                        None => ed.hover_constraint,
+                        _ => ed.hover_constraint,
                     };
                     if hover != ed.hover_constraint {
                         ed.hover_constraint = hover;
@@ -2361,7 +2374,7 @@ impl PartStudioView {
                     // The press goes on to the editor too, which turns it
                     // into a label drag / selection.
                     // Live sk553-dim-hover-line-tool: a drawing tool's click on a label draws there.
-                    MouseButton::Left if self.labels_inert() => {}
+                    MouseButton::Left if self.labels_inert() || self.dimensioning_geometry() => {}
                     MouseButton::Left => {
                         let additive = modifiers.shift || modifiers.control;
                         if *click_count >= 2 && d.driving {

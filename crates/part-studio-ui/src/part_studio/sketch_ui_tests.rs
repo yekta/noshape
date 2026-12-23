@@ -17709,6 +17709,41 @@ fn a_click_in_a_dimension_labels_box_on_a_line_selects_the_label(cx: &mut TestAp
     assert_eq!(picked, (vec![], vec![cid]), "the label selected, not the bottom edge");
 }
 
+/// Live2 hm1223-feel-hookP s234: with the Dimension tool on, geometry under another dimension's label is lit and picked.
+#[gpui::test]
+fn the_dimension_tool_picks_a_line_under_a_label(cx: &mut TestAppContext) {
+    let RectWithWidth { window, view, width, .. } = rect_with_width(cx, "dimension-under-label");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Dimension, w, cx))).unwrap();
+    draw(cx, window);
+    let press = on_screen(cx, &view, DVec2::new(0.03, 0.008));
+    let event = |cx: &mut TestAppContext, ev: ViewportEvent| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+            let vp = v.viewport.clone();
+            vp.update(cx, |vp, _| vp.place_pointer(press));
+            v.on_viewport_event(&vp, &ev, w, cx);
+        })).unwrap();
+        draw(cx, window);
+    };
+    let label = super::dim_label_hit(width);
+    let line = cx.update(|cx| {
+        let v = view.read(cx);
+        let ed = v.sketch.as_ref().unwrap();
+        let bottom = v.sketch_data(cx).unwrap().sketch.pick(DVec2::new(0.03, 0.008), 1e-3).expect("the bottom edge");
+        let picks = &v.built.as_ref().unwrap().picks;
+        let of_line = |r: &Reference| matches!(r, Reference::SketchEntity { sketch, entity } if *sketch == ed.feature && *entity == bottom.0);
+        (1..).map_while(|i| Some((i, picks.get(i)?))).find(|(_, t)| of_line(&t.reference)).expect("its pick").0
+    });
+    event(cx, ViewportEvent::LabelHover(Some(label)));
+    assert_eq!(cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().hover_constraint), Some(width), "nothing under it: the label lit");
+    event(cx, ViewportEvent::Hover(Some(line)));
+    assert_eq!(cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().hover_constraint), None, "the line under it lit instead");
+    event(cx, ViewportEvent::LabelDown { id: label, button: gpui_kit::MouseButton::Left, click_count: 1, modifiers: Modifiers::default() });
+    event(cx, ViewportEvent::ToolDown { position: press, modifiers: Modifiers::default(), click_count: 1 });
+    event(cx, ViewportEvent::ToolUp { position: press, modifiers: Modifiers::default() });
+    let (picks, labels) = cx.update(|cx| view.read(cx).sketch.as_ref().map(|ed| (ed.tool_picks().len(), ed.selected_constraints.clone())).unwrap());
+    assert_eq!((picks, labels), (1, vec![]), "the line picked, not the label");
+}
+
 struct RectWithWidth {
     window: AnyWindowHandle,
     view: Entity<PartStudioView>,
