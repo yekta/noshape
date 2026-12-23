@@ -90,6 +90,7 @@ pub fn ops() -> Vec<Op> {
                 req("view", s(), "The view: its name or 1-based row."),
                 req("instances", strings(), "Instance ids or names."),
                 req("direction", json!({ "type": ["array", "object"] }), "Direction / rotation axis: [x, y, z] or a mate connector (see assembly_mate)."),
+                opt("flip", json!({ "type": "boolean", "default": false }), "The other way along the direction (or about the axis): the dialog's icon right of Direction."),
                 opt("distance", json!({ "type": ["string", "number"] }), "Translate by this distance."),
                 opt("angle", json!({ "type": ["string", "number"] }), "Rotate by this angle instead."),
                 opt("pivot", json!({ "type": "array", "items": { "type": "number" } }), "Rotation pivot [x, y, z] in document units."),
@@ -528,7 +529,12 @@ fn explode_step(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         }
         _ => return Err(OpError::param("direction", "[x, y, z] or a mate connector")),
     };
-    let dir = dir.normalize_or_zero();
+    let picked = match a.get("direction") {
+        Some(o @ Value::Object(_)) => Some(resolve_entity(&result, parse_connector(&asm, od, tab, o, "direction")?, &units)),
+        _ => None,
+    };
+    let flip = a.bool_or("flip", false)?;
+    let dir = dir.normalize_or_zero() * if flip { -1.0 } else { 1.0 };
     if dir == DVec3::ZERO {
         return Err(OpError::param("direction", "a non-zero vector"));
     }
@@ -546,6 +552,9 @@ fn explode_step(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         _ => return Err(OpError::invalid("give `distance` (translate) or `angle` (rotate)")),
     };
     step.lines = a.bool_or("lines", true)?;
+    // (A vector is the step as dragged: nothing picked to flip later.)
+    (step.specify, step.flip) = (picked.is_some(), picked.is_some() && flip);
+    step.direction = picked;
     let line_refs: Option<Vec<MateConnectorRef>> = match a.opt_array("line_entities")? {
         Some(list) => Some(list.iter().enumerate().map(|(i, e)| parse_connector(&asm, od, tab, e, &format!("line_entities[{i}]"))).collect::<Result<_, _>>()?),
         None => None,

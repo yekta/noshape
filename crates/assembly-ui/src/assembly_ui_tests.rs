@@ -6625,3 +6625,45 @@ fn an_empty_assemblys_export_has_no_geometry(cx: &mut TestAppContext) {
     let shown = cx.update_window(window, |_, w, cx| gpui_kit::component::WindowExt::has_active_dialog(w, cx)).unwrap();
     assert!(shown, "the notice is open");
 }
+
+/// Live2 hm1223-explodeflip, live ex135-specify-direction s16: Specify direction with nothing picked reads red and shows
+/// the flip right of Direction; the flip turns the step round, a second one back, and an opened step keeps it.
+#[gpui::test]
+fn an_explode_steps_flip_turns_it_round_and_is_kept(cx: &mut TestAppContext) {
+    use noshape_model::assembly::{ExplodeStep, ExplodedView};
+    let (window, view) = pattern_assembly(cx, "explode-flip");
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            let pin = instance(v, "Part 2 <1>", cx);
+            v.edit("Insert : Explode 1", cx, |a| a.exploded_views.push(ExplodedView { name: "Explode 1".into(), steps: vec![ExplodeStep::translate(vec![pin], [0.0, 0.0, 0.03])] }));
+            v.activate_explode_from_menu(0, cx);
+            v.open_step_edit(0, false, w, cx);
+            let shown = |v: &AssemblyView, cx: &gpui_kit::App| {
+                let st = v.ui_state(cx);
+                let flip = st["dialog"]["fields"].as_array().unwrap().iter().find(|f| f["kind"] == "toggle").map(|f| f["checked"] == true);
+                (st["dialog"]["titleState"].as_str().unwrap().to_string(), st["selection"]["count"].as_u64().unwrap(), flip)
+            };
+            assert_eq!(shown(v, cx), ("ok".into(), 1, None), "opened");
+            let s = v.step_edit.as_mut().unwrap();
+            (s.specify, s.active) = (true, 1);
+            v.select_step_field();
+            assert_eq!(shown(v, cx), ("error".into(), 0, Some(false)), "Specify direction, nothing picked");
+            for (flip, z) in [(true, -0.03), (false, 0.03), (true, -0.03)] {
+                v.step_edit.as_mut().unwrap().flip = flip;
+                assert!((v.step_from_edit(cx).unwrap().translation[2] - z).abs() < 1e-12, "flip {flip}");
+            }
+            v.accept_step_edit(cx);
+            let stored = v.assembly(cx).unwrap().exploded_views[0].steps[0].clone();
+            assert!(stored.flip && stored.specify && (stored.translation[2] + 0.03).abs() < 1e-12, "{stored:?}");
+            v.open_step_edit(0, false, w, cx);
+            assert_eq!(shown(v, cx).2, Some(true), "opened again");
+            assert!((v.step_from_edit(cx).unwrap().translation[2] + 0.03).abs() < 1e-12, "and not turned a second time");
+            let focus = |v: &AssemblyView, cx: &gpui_kit::App| v.ui_state(cx)["focus"]["kind"].as_str().map(str::to_string);
+            let vp = v.viewport.clone();
+            assert_eq!(focus(v, cx).as_deref(), Some("field"), "the dialog's own field");
+            v.on_viewport_event(&vp, &crate::viewport::ViewportEvent::ToolDown { position: glam::DVec2::new(700.0, 400.0), modifiers: gpui_kit::Modifiers::default(), click_count: 1 }, w, cx);
+            assert_ne!(focus(v, cx).as_deref(), Some("field"), "a press in the view (live ex135-two-instances s16)");
+        });
+    })
+    .unwrap();
+}

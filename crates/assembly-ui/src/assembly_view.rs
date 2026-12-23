@@ -410,6 +410,15 @@ struct FeatureRow {
     implicit: Vec<(String, MateConnectorRef)>,
 }
 
+/// What of the "Explode step" dialog has the keyboard besides its number field: the field taking picks, the type menu
+/// after a choice in it, or nothing once a pick stays in that field (live ex135-*).
+#[derive(Clone, Copy, PartialEq)]
+pub enum StepFocus {
+    Field,
+    Kind,
+    Away,
+}
+
 /// Explode step edit dialog.
 /// The "Explode step" dialog (live assembly/805–813): a step just made by
 /// a drag (`created`) or one being edited (double click / Edit…).
@@ -417,19 +426,23 @@ pub struct StepEdit {
     pub view: usize,
     pub step: usize,
     pub created: bool,
-    /// A value committed in it: the dialog takes the step's name (live workflow 24 s09: "Explode step 1").
+    /// A value committed in it, its type or Specify direction changed: the dialog takes the step's name (live workflow
+    /// 24 s09, ex135-rotation s15, ex135-specify-direction s15: "Explode step 1").
     pub named: bool,
     pub rotation: bool,
     pub instances: Vec<InstanceId>,
     /// ☐ Specify direction / axis and the picked direction (its Z).
     pub specify: bool,
     pub direction: Option<MateConnectorRef>,
+    /// The icon right of Direction / Axis: the other way (live2 hm1223-explodeflip).
+    pub flip: bool,
     /// Distance or Rotation angle.
     pub value: Entity<crate::quantity_field::QuantityInput>,
     pub lines: bool,
     pub line_refs: Vec<MateConnectorRef>,
     /// Field taking picks: 0 Instances, 1 direction / axis, 2 explode line entities.
     pub active: u8,
+    pub focus: StepFocus,
     /// The step's direction (translation) or axis (rotation) as dragged.
     pub base_dir: DVec3,
     pub pivot: Option<[f64; 3]>,
@@ -3871,7 +3884,10 @@ impl AssemblyView {
                     return;
                 }
                 if self.step_edit.is_some() {
-                    // Explode step dialog: picks go to its active field.
+                    // Explode step dialog: picks go to its active field, the keyboard leaves it (live ex135-two-instances s15).
+                    if let Some(s) = &mut self.step_edit {
+                        s.focus = StepFocus::Away;
+                    }
                     if let Some(t) = self.pick(*pick) {
                         self.step_edit_pick(t, cx);
                     }
@@ -3952,6 +3968,10 @@ impl AssemblyView {
                 let field = self.ui.mate_field_focus;
                 self.focus_from_viewport(window, cx);
                 self.ui.mate_field_focus = field && self.mate.is_some();
+                // (A press on the triad too: live ex135-two-instances s16.)
+                if let Some(s) = &mut self.step_edit {
+                    s.focus = StepFocus::Away;
+                }
                 self.ui.ctx_menu = None;
                 self.ui.mini_toolbar = None;
                 // A press on a hovered mate glyph or connector is its click, never the face behind it (the viewport

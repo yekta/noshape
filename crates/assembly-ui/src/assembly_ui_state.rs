@@ -563,7 +563,9 @@ impl AssemblyView {
             // (Its Rotation angle by name: live asm-mate-connector-rotate-x-45-ok s8.)
             let mc_box = self.mc.as_ref().and_then(|m| m.inputs.iter().position(|q| q.read(cx).is_focused()).map(|i| (m.inputs[i].read(cx).state().clone(), (i == 3).then_some("Rotation angle"))));
             let offset = self.mate.as_ref().and_then(|m| m.dialog.read(cx).focused_offset(cx).map(|st| (st, m.dialog.read(cx).focused_offset_label(cx))));
-            let mut f = if let Some((st, label)) = offset.or(mc_box) {
+            // (The Explode step's Distance or Rotation angle: live ex135-fixed-part s13.)
+            let step = self.step_edit.as_ref().filter(|s| s.value.read(cx).is_focused()).map(|s| (s.value.read(cx).state().clone(), Some(if s.rotation { "Rotation angle" } else { "Distance" })));
+            let mut f = if let Some((st, label)) = offset.or(mc_box).or(step) {
                 let mut f = input(None, &st);
                 f["label"] = json!(label);
                 f
@@ -606,7 +608,9 @@ impl AssemblyView {
             })
         });
         // (The Mate connector dialog's field keeps no keyboard after a viewport pick: live asm-mate-connector-on-face.)
-        let focus = focus.or_else(|| if self.mate.is_none() && !self.mc.as_ref().is_some_and(|m| m.picked) { active_field() } else { None });
+        let step_focus = self.step_edit.as_ref().map_or(super::StepFocus::Field, |s| s.focus);
+        let focus = focus.or_else(|| (step_focus == super::StepFocus::Kind).then(|| json!({ "kind": "field", "label": null, "text": "", "selection": [0, 0], "all": false, "dialog": dialog.as_ref().map(|d| d["title"].clone()) })));
+        let focus = focus.or_else(|| if step_focus == super::StepFocus::Field && self.mate.is_none() && !self.mc.as_ref().is_some_and(|m| m.picked) { active_field() } else { None });
         // [ › Measure: its selection field has the keyboard, as the Part Studio's (live asm-measure-face-cylinder-panel).
         let focus = focus.or_else(|| self.ui.measure.as_ref().map(|_| json!({ "kind": "field", "label": "Select entities to measure", "text": null, "selection": null, "all": false })));
         // The Driving mate selector's box has the keyboard (live asm-mate-menu-edit-driver-mate).
@@ -891,17 +895,19 @@ impl AssemblyView {
         }
         if let Some(s) = &self.step_edit {
             let instances: Vec<String> = s.instances.iter().filter_map(|i| names.get(i).cloned()).collect();
-            let empty = instances.is_empty();
-            let mut fields = vec![choice(if s.rotation { "Rotation" } else { "Translation" }), query("Instances", instances, s.active == 0, empty), check(if s.rotation { "Specify axis" } else { "Specify direction" }, s.specify)];
+            // (Live: only an empty Direction reads red, ex135-specify-direction s16; no instance left doesn't, ex135-rotation s19.)
+            let missing = s.specify && s.direction.is_none();
+            let mut fields = vec![choice(if s.rotation { "Rotation" } else { "Translation" }), query("Instances", instances, s.active == 0, false), check(if s.rotation { "Specify axis" } else { "Specify direction" }, s.specify)];
             if s.specify {
-                fields.push(query(if s.rotation { "Axis" } else { "Direction" }, s.direction.iter().map(&entity).collect(), s.active == 1, false));
+                fields.push(query(if s.rotation { "Axis" } else { "Direction" }, s.direction.iter().map(&entity).collect(), s.active == 1, missing));
+                fields.push(toggle(s.flip));
             }
             fields.push(number(json!(if s.rotation { "Rotation angle" } else { "Distance" }), quantity(&s.value)));
             fields.push(check("Explode lines", s.lines));
             if s.lines {
                 fields.push(query("Edges, vertices, or faces", s.line_refs.iter().map(&entity).collect(), s.active == 2, false));
             }
-            out.push(dialog(self.step_edit_title(cx), !empty, !empty, fields));
+            out.push(dialog(self.step_edit_title(cx), !missing, true, fields));
         }
         if let Some((editing, ids)) = &self.ui.group {
             let title = match editing {

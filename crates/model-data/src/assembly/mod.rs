@@ -603,6 +603,14 @@ pub struct ExplodeStep {
     /// instances' centers).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub line_refs: Vec<MateConnectorRef>,
+    /// ☑ Specify direction / axis, with what is picked for it and its flip (`translation` / `rotation_axis` hold the
+    /// result).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub specify: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub direction: Option<MateConnectorRef>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub flip: bool,
 }
 
 fn is_true(b: &bool) -> bool {
@@ -630,10 +638,10 @@ impl ExplodedView {
 
 impl ExplodeStep {
     pub fn translate(instances: Vec<InstanceId>, t: [f64; 3]) -> Self {
-        Self { instances, translation: t, rotation_axis: None, rotation_angle: 0.0, pivot: None, name: None, lines: true, line_refs: Vec::new() }
+        Self { instances, translation: t, rotation_axis: None, rotation_angle: 0.0, pivot: None, name: None, lines: true, line_refs: Vec::new(), specify: false, direction: None, flip: false }
     }
     pub fn rotate(instances: Vec<InstanceId>, axis: [f64; 3], angle: f64, pivot: [f64; 3]) -> Self {
-        Self { instances, translation: [0.0; 3], rotation_axis: Some(axis), rotation_angle: angle, pivot: Some(pivot), name: None, lines: true, line_refs: Vec::new() }
+        Self { instances, translation: [0.0; 3], rotation_axis: Some(axis), rotation_angle: angle, pivot: Some(pivot), name: None, lines: true, line_refs: Vec::new(), specify: false, direction: None, flip: false }
     }
 }
 

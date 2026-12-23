@@ -4652,6 +4652,7 @@ impl AssemblyView {
             Some(a) => DVec3::from(a).normalize_or(DVec3::Z),
             None => t.normalize_or(DVec3::Z),
         };
+        let base_dir = if step.specify && step.flip { -base_dir } else { base_dir };
         // Live writes angles as "55 deg" (805/810).
         let text = if rotation { noshape_units::format_quantity(Quantity::radians(step.rotation_angle), &units).replace('°', " deg") } else { noshape_units::format_quantity(Quantity::meters(t.length()), &units) };
         let (value, sub) = self.step_value_input(rotation, text, window, cx);
@@ -4663,12 +4664,14 @@ impl AssemblyView {
             named: !created,
             rotation,
             instances: step.instances.clone(),
-            specify: false,
-            direction: None,
+            specify: step.specify,
+            direction: step.direction.clone(),
+            flip: step.flip,
             value,
             lines: step.lines,
             line_refs: step.line_refs.clone(),
             active: 0,
+            focus: super::StepFocus::Field,
             base_dir,
             pivot: step.pivot,
             _sub: sub,
@@ -4713,6 +4716,7 @@ impl AssemblyView {
         // rotation, its origin as the pivot).
         let picked = s.specify.then(|| s.direction.as_ref().and_then(|d| self.result.connector_world(d, &units))).flatten();
         let dir = picked.map(|f| f.z()).unwrap_or(s.base_dir);
+        let dir = if s.specify && s.flip { -dir } else { dir };
         let mut step = if s.rotation {
             let pivot = picked.map(|f| f.origin.into()).or(s.pivot).unwrap_or_default();
             ExplodeStep::rotate(s.instances.clone(), dir.into(), v, pivot)
@@ -4725,6 +4729,9 @@ impl AssemblyView {
         step.name = stored.name;
         step.lines = s.lines;
         step.line_refs = s.line_refs.clone();
+        step.specify = s.specify;
+        step.direction = s.direction.clone().filter(|_| s.specify);
+        step.flip = s.specify && s.flip;
         Some(step)
     }
 
@@ -4736,6 +4743,8 @@ impl AssemblyView {
         }
         let Some(step) = self.step_from_edit(cx) else { return };
         let (vi, k) = (s.view, s.step);
+        // (Its instances selected again: live ex135-specify-direction s27.)
+        self.selected = s.instances.clone();
         self.step_edit = None;
         self.edit("Edit : Explode step", cx, |a| {
             if let Some(slot) = a.exploded_views.get_mut(vi).and_then(|v| v.steps.get_mut(k)) {
@@ -4771,11 +4780,12 @@ impl AssemblyView {
                     }
                     None => s.instances.push(top),
                 }
-                self.selected = s.instances.clone();
             }
             1 => {
                 s.direction = Some(entity);
-                s.active = 0;
+                // (Live ex135-specify-direction s17: on to the explode lines' field.)
+                s.active = if s.lines { 2 } else { 0 };
+                s.focus = super::StepFocus::Field;
             }
             _ => {
                 if !s.line_refs.contains(&entity) {
@@ -4783,7 +4793,16 @@ impl AssemblyView {
                 }
             }
         }
+        self.select_step_field();
         self.reapply_display(cx);
+    }
+
+    /// The instances selected with the step dialog open: those of its active field (live ex135-specify-direction s16-26:
+    /// none while Direction or the explode lines' field takes picks).
+    pub(super) fn select_step_field(&mut self) {
+        if let Some(s) = &self.step_edit {
+            self.selected = if s.active == 0 { s.instances.clone() } else { Vec::new() };
+        }
     }
 
     /// Click on a step dialog field: it becomes the one picks go to.
@@ -4791,7 +4810,10 @@ impl AssemblyView {
         cx.listener(move |this: &mut Self, _: &ClickEvent, _, cx| {
             if let Some(s) = &mut this.step_edit {
                 s.active = k;
+                s.focus = super::StepFocus::Field;
             }
+            this.select_step_field();
+            this.reapply_display(cx);
             cx.notify();
         })
     }
@@ -4812,7 +4834,7 @@ impl AssemblyView {
         let Some(s) = &self.step_edit else { return div().into_any_element() };
         let names: HashMap<InstanceId, String> = self.assembly(cx).map(|a| a.instances.iter().map(|i| (i.id, i.name.clone())).collect()).unwrap_or_default();
         let title = self.step_edit_title(cx);
-        let (rotation, specify, lines, active) = (s.rotation, s.specify, s.lines, s.active);
+        let (rotation, specify, flipped, lines, active) = (s.rotation, s.specify, s.flip, s.lines, s.active);
         let invalid = s.instances.is_empty();
         let red = gpui_kit::rgb(0xbd3039);
         let entity_name = |r: &MateConnectorRef| {
@@ -4890,6 +4912,8 @@ impl AssemblyView {
                                 let (value, sub) = this.step_value_input(rot, zero.to_string(), window, cx);
                                 if let Some(s) = &mut this.step_edit {
                                     s.rotation = rot;
+                                    s.named = true;
+                                    s.focus = super::StepFocus::Kind;
                                     s.value = value;
                                     s._sub = sub;
                                 }
@@ -4901,17 +4925,41 @@ impl AssemblyView {
                 menu
             });
         let mut body = v_flex()
-            .child(div().py(px(1.5)).child(kind_select))
+            .child(crate::ui_script::mark(div().py(px(1.5)).child(kind_select), move || format!("dropdown:{}", if rotation { "Rotation" } else { "Translation" })))
             .child(div().mx(px(3.)).my(px(4.)).child(crate::os_ui::query_box("se-instances", "Instances", active == 0, inst_rows).on_click(Self::step_edit_activate(0, cx))))
             .child(crate::os_ui::param_checkbox("se-specify", if rotation { "Specify axis" } else { "Specify direction" }, specify).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                 if let Some(s) = &mut this.step_edit {
                     s.specify = !s.specify;
+                    s.named = true;
                     s.active = if s.specify { 1 } else { 0 };
+                    s.focus = super::StepFocus::Field;
                 }
+                this.select_step_field();
                 this.reapply_display(cx);
             })));
         if specify {
-            body = body.child(div().mx(px(3.)).my(px(4.)).child(crate::os_ui::query_box("se-direction", if rotation { "Axis" } else { "Direction" }, active == 1, dir_rows).on_click(Self::step_edit_activate(1, cx))));
+            let pal = p();
+            let flip = div()
+                .id("se-flip")
+                .flex_none()
+                .size(px(26.))
+                .flex()
+                .items_center()
+                .justify_center()
+                .cursor_pointer()
+                .hover(|d| d.bg(pal.panel_hover))
+                .tooltip(crate::ui::tooltip("Opposite direction"))
+                .child(crate::assets::icon(if flipped { "flip-direction" } else { "flip-direction-opposite" }, 19., cx))
+                .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    if let Some(s) = &mut this.step_edit {
+                        s.flip = !s.flip;
+                        s.focus = super::StepFocus::Away;
+                    }
+                    this.ui.checkbox_focus = Some("");
+                    this.reapply_display(cx);
+                }));
+            let query = crate::os_ui::query_box("se-direction", if rotation { "Axis" } else { "Direction" }, active == 1, dir_rows).on_click(Self::step_edit_activate(1, cx));
+            body = body.child(h_flex().mx(px(3.)).my(px(4.)).child(div().flex_1().min_w_0().child(query)).child(crate::ui_script::mark_first(flip, || "button:Opposite direction".into())));
         }
         body = body
             .child({
@@ -4925,6 +4973,7 @@ impl AssemblyView {
                         s.active = 0;
                     }
                 }
+                this.select_step_field();
                 this.reapply_display(cx);
             })));
         if lines {

@@ -3505,6 +3505,7 @@ Examples:
 | `view` | string | required | The view: its name or 1-based row. |
 | `instances` | array of string | required | Instance ids or names. |
 | `direction` | array or object | required | Direction / rotation axis: [x, y, z] or a mate connector (see assembly_mate). |
+| `flip` | boolean |  | The other way along the direction (or about the axis): the dialog's icon right of Direction. |
 | `distance` | string or number |  | Translate by this distance. |
 | `angle` | string or number |  | Rotate by this angle instead. |
 | `pivot` | array of number |  | Rotation pivot [x, y, z] in document units. |

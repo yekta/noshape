@@ -2559,12 +2559,16 @@ fn an_explode_drag_opens_its_step_dialog_with_the_arrow_on_the_moved_part(cx: &m
         let moved = glam::DVec3::from(v.assembly(cx).unwrap().exploded_views[0].steps[0].translation);
         let arrow = v.manipulator(cx).expect("the step's arrow").origin;
         assert!(moved.z > 1e-3 && (arrow - (f.origin + moved)).length() < 1e-9, "the arrow on the moved part: {arrow:?}, moved {moved:?} from {:?}", f.origin);
+        assert_eq!(v.ui_state(cx)["focus"]["label"], "Instances", "the keyboard in Instances (live ex135-fixed-part s8)");
     });
     cx.update_window(window, |_, w, cx| {
         view.update(cx, |v, cx| {
             let value = v.step_edit.as_ref().unwrap().value.clone();
             value.update(cx, |q, cx| {
-                q.state().clone().update(cx, |s, cx| s.set_value("30", w, cx));
+                q.state().clone().update(cx, |s, cx| {
+                    cx.emit(gpui_kit::component::input::InputEvent::Focus);
+                    s.set_value("30", w, cx);
+                });
                 q.commit_now(w, cx);
             });
         })
@@ -2575,6 +2579,8 @@ fn an_explode_drag_opens_its_step_dialog_with_the_arrow_on_the_moved_part(cx: &m
         let v = view.read(cx);
         assert!(v.step_edit.is_some(), "Enter on a new value keeps the dialog");
         assert_eq!(v.step_edit_title(cx), "Explode step 1", "named once a value is in");
+        let focus = v.ui_state(cx)["focus"].clone();
+        assert_eq!((&focus["label"], &focus["dialog"]), (&json!("Distance"), &json!("Explode step 1")), "the keyboard in Distance (live s16)");
         assert!(v.history_state(cx).0, "Undo on again (live ex135-negative s18)");
     });
 }

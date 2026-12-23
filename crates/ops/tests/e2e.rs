@@ -5037,6 +5037,14 @@ fn assembly_named_positions_and_exploded_views() {
     let face = call(&mut ctx, "assembly_entities", json!({ "instance": p, "kind": "faces" }))["faces"][0]["id"].clone();
     call(&mut ctx, "assembly_explode_step", json!({ "view": "Explode 1", "step": 1, "instances": [p], "direction": [0, 0, 1], "distance": "30 mm", "line_entities": [{ "instance": p, "entity": face }] }));
     call(&mut ctx, "assembly_explode_step", json!({ "view": "Explode 1", "step": 1, "instances": [p], "direction": [0, 0, 1], "distance": "35 mm" }));
+    // Along a picked face, and flipped (the dialog's icon right of Direction): the other way.
+    let mut along = |flip: bool| {
+        let st = call(&mut ctx, "assembly_explode_step", json!({ "view": "Explode 1", "step": 1, "instances": [p], "direction": { "instance": p, "entity": face }, "flip": flip, "distance": "20 mm" }));
+        std::array::from_fn::<f64, 3, _>(|i| num(&st["exploded"][0]["offset"][i]))
+    };
+    let (there, back) = (along(false), along(true));
+    assert!((0..3).all(|i| (there[i] + back[i]).abs() < 1e-6) && (there.iter().map(|x| x * x).sum::<f64>().sqrt() - 20.0).abs() < 1e-6, "{there:?} {back:?}");
+    call(&mut ctx, "assembly_explode_step", json!({ "view": "Explode 1", "step": 1, "instances": [p], "direction": [0, 0, -1], "flip": true, "distance": "35 mm" }));
     let views = call(&mut ctx, "assembly_list", json!({}))["exploded_views"].clone();
     assert_eq!(views[0]["step_line_entities"], json!([1]), "{views}");
     // Activate <view> in the window: exploded, zoomed to fit; its rollback bar; Done.
