@@ -623,3 +623,7 @@ Replaces the 12-22 rule of a cargo run beside the slot's job: together they fill
 tunnel. `~/bin/slot` and the cargo wrapper now share one lock, take turns, and each job runs with 14 GB at most (`~/bin/capped`), so
 one that needs more dies alone. Start nothing heavy on spark around them. A spark result with "Killed", signal 9 or exit 137 in its log
 doesn't count, nor does anything that ran there on 12-23 between 03:23 and 03:34: run it again.
+
+## 2026-12-23 04:52, our memory limit on spark is 24 GB (user)
+Up from 16 GB; each job gets 21 GB at most (`~/bin/capped`), still one heavy job at a time. The production guard is unchanged: under 15 GB
+free on the machine it kills our jobs and holds new ones until 35 GB are free, so a job killed there is run again and never counted.
