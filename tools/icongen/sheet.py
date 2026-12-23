@@ -25,8 +25,10 @@ CELLS = ((16, "idle"), (20, "idle"), (24, "idle"), (20, "selected"), (20, "disab
 ROW, COLUMN, LABEL = 32, 190, 160
 
 
-def art(name, roles):
-    body = re.sub(r"</?svg[^>]*>", "", (ICONS / f"{name}.svg").read_text())
+def art(name, roles, size):
+    svg = (ICONS / f"{name}.svg").read_text()
+    body = re.sub(r"<svg[^>]*>", lambda m: re.sub(r' (width|height)="[^"]*"', "", m[0]), svg, count=1)
+    body = body.replace("<svg", f'<svg width="{size}" height="{size}"', 1)
     return re.sub(r"var\(--([a-z-]+)\)", lambda m: roles[m[1]], body)
 
 
@@ -42,8 +44,7 @@ def column(names, theme, scale, tmp):
                 roles = {n: faint if n == "secondary" else ink for n in roles}
                 out.append(f'<rect x="{x - 4}" y="{y + 2}" width="28" height="28" rx="6" fill="{back}"/>')
             fade = ' opacity=".38"' if state == "disabled" else ""
-            place = f"translate({x} {y + (ROW - size) // 2}) scale({size / 24})"
-            out.append(f'<g{fade} transform="{place}">{art(name, roles)}</g>')
+            out.append(f'<g{fade} transform="translate({x} {y + (ROW - size) // 2})">{art(name, roles, size)}</g>')
             x += size + 14
     height = ROW * len(names)
     (tmp / "sheet.svg").write_text(
