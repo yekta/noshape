@@ -2515,6 +2515,14 @@ fn a_cup_with_a_bent_hose_shells_as_live() {
     }
 }
 
+/// On a machine too slow for the blends' time budget it shells all the same (main's CI on Windows ran out of its 30 s): the
+/// sheets are bounded by their work, and their time isn't on the budget.
+#[test]
+fn a_cup_with_a_bent_hose_shells_on_a_slow_machine() {
+    let (v, _) = with_blend_budget(0.5, || fold_case("fold-hose", 16, 1.4)).unwrap();
+    assert!((v - 3958.0337).abs() < 3e-4 * 3958.0337, "{v}");
+}
+
 /// The same at 2.5 mm, where the hose's offset folds from end to end. Live takes out a hollow of 7.197 mm³ in the hose
 /// that nothing joins to the opening; ours stays solid there.
 #[test]

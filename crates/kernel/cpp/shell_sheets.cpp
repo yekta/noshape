@@ -3032,6 +3032,27 @@ struct Spread
     }
   }
 
+  // No less than this far from the face: from its whole plane, cylinder, cone, sphere or torus.
+  double at_least(const gp_Pnt& p) const
+  {
+    const auto across = [&](const gp_Ax3& a) { return std::make_pair(gp_Vec(a.Location(), p).Dot(gp_Vec(a.Direction())), gp_Lin(a.Axis()).Distance(p)); };
+    switch (on.GetType())
+    {
+      case GeomAbs_Plane:
+        return on.Plane().Distance(p);
+      case GeomAbs_Cylinder:
+        return std::abs(across(on.Cylinder().Position()).second - on.Cylinder().Radius());
+      case GeomAbs_Sphere:
+        return std::abs(on.Sphere().Location().Distance(p) - on.Sphere().Radius());
+      case GeomAbs_Torus: {
+        const auto [z, r] = across(on.Torus().Position());
+        return std::abs(std::hypot(r - on.Torus().MajorRadius(), z) - on.Torus().MinorRadius());
+      }
+      default:
+        return 0;
+    }
+  }
+
   double from(const gp_Pnt& p) const
   {
     const auto by = std::min_element(at.begin(), at.end(), [&](const auto& a, const auto& b) { return a.first.SquareDistance(p) < b.first.SquareDistance(p); });
@@ -3047,6 +3068,8 @@ struct Spread
     return in->Perform(gp_Pnt2d(u, v)) != TopAbs_OUT ? std::min(least, std::sqrt(foot.SquareDistance())) : least;
   }
 };
+
+using Spreads = std::vector<std::unique_ptr<Spread>>;
 
 // Points by where they are, in cubes.
 struct Cloud
@@ -3170,14 +3193,11 @@ void mark_dead(std::vector<Kept>& kept, const std::vector<TopoDS_Shape>& removed
 
 // Whether some of the part outside the cavity lies further than the wall from every kept face (but by an inward edge,
 // where walls meet in a mitre, and by the opening's edges): a sheet of the cavity's was lost, or a cell read wrong.
-bool too_thick(const std::vector<TopoDS_Shape>& cavity, const TopoDS_Shape& solid, const std::vector<Kept>& kept, const ShapeIMap& inward, const ShapeIMap& open_parts, double t)
+bool too_thick(const std::vector<TopoDS_Shape>& cavity, const TopoDS_Shape& solid, const std::vector<Kept>& kept, const Spreads& spread, const ShapeIMap& inward, const ShapeIMap& open_parts, double t)
 {
   std::vector<Bnd_Box> boxes(kept.size()); // (no face further off than 1.5 t tells)
   for (size_t k = 0; k < kept.size(); ++k)
     BRepBndLib::Add(kept[k].face, boxes[k]);
-  std::vector<std::unique_ptr<Spread>> spread;
-  for (const Kept& K : kept)
-    spread.push_back(std::make_unique<Spread>(K.face));
   std::vector<std::pair<double, size_t>> by(kept.size());
   // (An even grid of points; those on one line are in a solid between where the line goes in and comes out.)
   std::vector<std::unique_ptr<IntCurvesFace_ShapeIntersector>> through;
@@ -3245,12 +3265,11 @@ bool too_thick(const std::vector<TopoDS_Shape>& cavity, const TopoDS_Shape& soli
 
 // Whether the cavity comes nearer than the wall to a kept face anywhere on its sides or at their corners (but nearest
 // of all to the opening's edge, where the wall ends).
-bool too_thin(const std::vector<TopoDS_Shape>& cavity, const std::vector<Kept>& kept, const ShapeIMap& open_parts, double t)
+bool too_thin(const std::vector<TopoDS_Shape>& cavity, const std::vector<Kept>& kept, const Spreads& spread, const ShapeIMap& open_parts, double t)
 {
-  std::vector<Bnd_Box>                 boxes(kept.size());
-  std::vector<std::unique_ptr<Spread>> spread;
+  std::vector<Bnd_Box> boxes(kept.size());
   for (size_t k = 0; k < kept.size(); ++k)
-    BRepBndLib::Add(kept[k].face, boxes[k]), spread.push_back(std::make_unique<Spread>(kept[k].face));
+    BRepBndLib::Add(kept[k].face, boxes[k]);
   std::vector<gp_Pnt> at;
   ShapeIMap           faces, corners;
   for (const TopoDS_Shape& c : cavity)
@@ -3276,7 +3295,7 @@ bool too_thin(const std::vector<TopoDS_Shape>& cavity, const std::vector<Kept>& 
     double        wall = 0.98 * t, end = t;
     for (size_t k = 0; k < kept.size(); ++k)
     {
-      if (here.Distance(boxes[k]) > 0.98 * t || (!spread[k]->at.empty() && spread[k]->from(q) > 0.98 * t))
+      if (here.Distance(boxes[k]) > 0.98 * t || spread[k]->at_least(q) > 0.98 * t || (!spread[k]->at.empty() && spread[k]->from(q) > 0.98 * t))
         continue;
       BRepExtrema_DistShapeShape dd(BRepBuilderAPI_MakeVertex(q).Vertex(), kept[k].face);
       if (!dd.IsDone() || dd.NbSolution() == 0)
@@ -4746,7 +4765,10 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
   }
   if (cavity.empty())
     return why = "no cavity", false;
-  if (any_folds && too_thick(cavity, solid, faces_kept, inward, open_parts, t))
+  Spreads spread;
+  for (const Kept& K : faces_kept)
+    spread.push_back(std::make_unique<Spread>(K.face));
+  if (any_folds && too_thick(cavity, solid, faces_kept, spread, inward, open_parts, t))
     return why = "a wall thicker than asked", false;
   // (Where faces fold, what they leave sealed off from the opening stays solid, as in live: its hose at 2.5 mm.)
   if (!removed.empty() && any_folds)
@@ -4782,7 +4804,8 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       return why = "no cavity at the opening", false;
     cavity = std::move(open);
   }
-  if (too_thin(cavity, faces_kept, open_parts, t))
+  lap("not thick");
+  if (too_thin(cavity, faces_kept, spread, open_parts, t))
     return why = "a wall thinner than asked", false;
   lap("not thin");
   // The cavity's own faces: those of one cell only.
