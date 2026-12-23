@@ -2896,7 +2896,7 @@ impl Render for ReleaseDialog {
                 None => d
                     .when(!self.comments_view, |d| d.child(v_flex().border_t_1().border_b_1().border_color(gpui_kit::rgb(GRID)).child(header).children(filter_row).child(list)).child(form))
                     .when(self.comments_view, |d| d.child(div().border_t_1().border_color(gpui_kit::rgb(GRID)).child(self.render_comments(cx))))
-                    .child(h_flex().h(px(56.)).px(px(12.)).gap(px(8.)).border_t_1().border_color(gpui_kit::rgb(os::MODAL_DIVIDER)).child(left).child(div().flex_1().child(footer))),
+                    .child(h_flex().h(px(56.)).px(px(12.)).gap(px(8.)).border_t_1().border_color(os::modal_rule()).child(left).child(div().flex_1().child(footer))),
             })
     }
 }
@@ -3008,7 +3008,7 @@ fn confirm_delete_draft(doc: Entity<DocModel>, name: String, window: &mut Window
 /// The release dialogs' modal: no title bar (the dialog draws its own
 /// title row, Help image savedraftbutton-relcandidatedialog).
 fn release_modal(dialog: gpui_kit::component::dialog::Dialog) -> gpui_kit::component::dialog::Dialog {
-    dialog.w(px(RC_SIZE.with(|c| c.get()).0)).margin_top(px(26.)).close_button(false).p_0().gap_0().rounded(px(4.)).border_color(gpui_kit::rgb(os::MODAL_DIVIDER))
+    os::modal_frame(dialog.w(px(RC_SIZE.with(|c| c.get()).0)).margin_top(px(26.)).close_button(false).p_0().gap_0())
 }
 
 /// The Release candidate dialog's width and its item list's height (live release.json 1_resize: the dialog resizes

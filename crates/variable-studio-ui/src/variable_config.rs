@@ -1213,7 +1213,7 @@ impl Render for IdsDialog {
                     .child(div().text_size(px(20.)).font_weight(FontWeight::MEDIUM).text_color(rgb(0x1651b0)).child(title))
                     .child(div().text_size(px(14.)).text_color(pal.text).child(info)),
             )
-            .child(div().h(px(1.)).bg(rgb(crate::os_ui::MODAL_DIVIDER)))
+            .child(div().h(px(1.)).bg(crate::os_ui::modal_rule()))
             .child(v_flex().p(px(16.)).gap(px(12.)).child(table("Input ID", "Name", id_rows)).when(multiple, |d| d.child(table("Row IDs", "Row name", option_rows))))
             .child(
                 v_flex()
@@ -1221,7 +1221,7 @@ impl Render for IdsDialog {
                     .py(px(12.))
                     .gap(px(8.))
                     .border_t_1()
-                    .border_color(rgb(crate::os_ui::MODAL_DIVIDER))
+                    .border_color(crate::os_ui::modal_rule())
                     .children(dup_box)
                     .children(warning)
                     .child(

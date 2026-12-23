@@ -1,0 +1,93 @@
+use crate::{paint, t};
+use gpui_kit::prelude::FluentBuilder as _;
+use gpui_kit::{AnyElement, Div, FontWeight, InteractiveElement as _, ParentElement as _, Pixels, Stateful, Styled, div, px};
+use noshape_theme::FieldStyle;
+
+/// A dialog in the middle of the window: its corners and outline.
+pub fn modal<E: Styled>(dialog: E) -> E {
+    let look = &t().modal;
+    dialog.rounded(px(look.radius)).border_color(paint(look.line))
+}
+
+/// How wide a dialog is whose body was laid out for `width`: roomier edges make it wider, not its body narrower.
+pub fn modal_width(width: f32) -> Pixels {
+    px(width + 2. * (t().modal.pad - 10.))
+}
+
+/// The line that takes its title, a help mark and the ✕.
+pub fn modal_header() -> Div {
+    let t = t();
+    let look = &t.modal;
+    div().flex().items_center().w_full().h(px(look.header)).pl(px(look.left)).pr(px(look.right)).border_b(px(t.size.border)).border_color(paint(look.rule))
+}
+
+/// Its title; `page` on the Documents page.
+pub fn modal_title(page: bool) -> Div {
+    let look = &t().modal;
+    let (ink, heavy) = if page { (look.page_ink, look.page_weight) } else { (look.ink, look.weight) };
+    div().text_size(px(look.title)).text_color(paint(ink)).font_weight(FontWeight(heavy)).whitespace_nowrap()
+}
+
+/// Its ✕.
+pub fn modal_close(cell: Stateful<Div>) -> Stateful<Div> {
+    let look = &t().modal;
+    let (mark, fill) = (paint(look.close_mark_hover), paint(look.close_hover));
+    cell.size(px(look.close)).flex().items_center().justify_center().rounded(px(look.close_radius)).cursor_pointer().text_color(paint(look.close_mark)).hover(move |d| d.text_color(mark).bg(fill))
+}
+
+/// What it holds.
+pub fn modal_body() -> Div {
+    let t = t();
+    let look = &t.modal;
+    div().flex().flex_col().px(px(look.pad)).pt(px(look.top)).pb(px(look.bottom)).gap(px(look.gap)).text_size(px(look.text)).text_color(paint(t.text.primary))
+}
+
+/// Its buttons, at the right end.
+pub fn modal_footer() -> Div {
+    let t = t();
+    let look = &t.modal;
+    div().flex().items_center().w_full().justify_end().gap(px(look.foot_gap)).px(px(look.foot_x)).py(px(look.foot_y)).border_t(px(t.size.border)).border_color(paint(look.rule))
+}
+
+/// The name over a field of it.
+pub fn modal_name() -> Div {
+    let look = &t().modal;
+    div().text_size(px(look.text)).font_weight(FontWeight(look.name_weight)).text_color(paint(t().text.primary))
+}
+
+/// The box that lists what is picked, of a dialog that takes picks while it is `active`.
+pub fn pick_list(list: Stateful<Div>, active: bool) -> Stateful<Div> {
+    let t = t();
+    let look = &t.modal;
+    let (line, fill) = if active { (look.picks_active, t.field.picking) } else { (look.picks_line, look.picks_fill) };
+    list.rounded(px(look.picks_radius)).border(px(t.size.border)).border_color(paint(line)).bg(paint(fill)).cursor_pointer()
+}
+
+/// A checkbox alone, its name standing elsewhere.
+pub fn check_box(on: bool, mark: impl FnOnce() -> AnyElement) -> Div {
+    let t = t();
+    let look = &t.modal;
+    let (line, fill) = if on { (look.check_on, look.check_on) } else { (look.check_line, look.check_fill) };
+    div()
+        .size(px(13.))
+        .flex_none()
+        .flex()
+        .items_center()
+        .justify_center()
+        .rounded(px(look.check_radius))
+        .border(px(t.size.border))
+        .border_color(paint(line))
+        .bg(paint(fill))
+        .when(on, |d| d.child(mark()))
+}
+
+/// The value of a small dialog's setting, at its row's end.
+pub fn param_value(cell: Div) -> Div {
+    let t = t();
+    let hover = paint(t.modal.picks_active);
+    if t.field.style == FieldStyle::Filled {
+        let fill = paint(t.state.hover.over(t.surface.control));
+        return cell.h(px(24.)).px(px(t.space.xs)).rounded(px(t.radius.small)).bg(paint(t.surface.control)).hover(move |d| d.bg(fill));
+    }
+    cell.h(px(26.)).border_b(px(t.size.border)).border_color(paint(t.modal.picks_line)).hover(move |d| d.border_color(hover))
+}
