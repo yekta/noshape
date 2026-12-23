@@ -1591,6 +1591,41 @@ fn a_click_on_the_right_planes_outline_picks_it_for_the_dimension(cx: &mut TestA
     assert!(got == (2, 1, false), "(model picks, dimensions, box) {got:?}; lit {lit:?}, {outline:?} px off the outline");
 }
 
+/// Live2 hm1223-feel-flangeP s186: Dimension on with nothing picked, a click on the Front plane's line inside a circle picks
+/// the plane, not the circle's region; off the line nothing is picked.
+#[gpui::test]
+fn a_planes_line_through_a_region_is_picked_for_the_dimension(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view) = sketch_with(cx, "sketch-hover-dim-plane-in-region", Tool::Circle);
+    // Normal to the sketch, the Front plane is a line.
+    view.update(cx, |v, cx| v.view_normal(cx));
+    wait_until(cx, window, |cx| !view.read(cx).viewport.read(cx).animating());
+    draw(cx, window);
+    let screen = |cx: &mut TestAppContext, x: f64, y: f64| {
+        cx.update(|cx| {
+            let v = view.read(cx);
+            let ed = v.sketch.as_ref().unwrap();
+            v.viewport.read(cx).project(ed.frame.to_world(DVec2::new(x, y) * 1e-3)).unwrap()
+        })
+    };
+    for (x, y) in [(20., 6.), (32., 6.)] {
+        let a = screen(cx, x, y);
+        click(cx, window, &view, (a.x, a.y));
+    }
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("escape");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Dimension, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let pointer = Pointer::new(cx, window, &view);
+    for (x, y, planes) in [(26., 3., 0), (20., 0., 1)] {
+        let at = screen(cx, x, y);
+        pointer.move_to(cx, &view, at);
+        pointer.click(cx, &view, at);
+        let picks = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().tool_picks().len());
+        assert_eq!(picks, planes, "at ({x}, {y})");
+    }
+}
+
 /// Live sketch-entity-copy-paste: a line right-clicked and copied from its menu, a right-click where its glyph row was
 /// opens the plain sketch menu, Paste second: the menu ended the line's hover, so the row was gone by the Copy click
 /// (ours kept the hover under the menu, and the row lingered from the pointer's return onto the glyph).
