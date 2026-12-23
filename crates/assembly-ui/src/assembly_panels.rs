@@ -1829,13 +1829,19 @@ impl AssemblyView {
         // Live (dom/dialog-asm-*-filled): a chip's tooltip is its label; its ×
         // ("Delete <label>") removes it.
         // (`connector`: a mate connector made on the pick shows its icon before the × , live 64.)
-        let chip = |id: SharedString, label: String, connector: bool, cx: &mut Context<Self>, remove: Box<dyn Fn(&mut Self)>| -> AnyElement {
+        // (`at`: its field and row, for the parity suite's click on the ×.)
+        let chip = |id: SharedString, label: String, connector: bool, at: (&'static str, usize), cx: &mut Context<Self>, remove: Box<dyn Fn(&mut Self)>| -> AnyElement {
             os::query_row(id.clone(), label.clone())
                 .tooltip(crate::ui::tooltip(label.clone()))
                 .when(connector, |d| d.child(div().flex_none().opacity(0.6).child(crate::assets::icon("mc-select", 16., cx))))
                 .child(
                     div()
                         .id(SharedString::from(format!("{id}-x")))
+                        .debug_selector({
+                            let id = id.clone();
+                            move || format!("{id}-x")
+                        })
+                        .map(|d| crate::ui_script::mark(d, || format!("button:x:{}:{}", at.0, at.1)))
                         .px(px(5.))
                         .text_size(px(16.67))
                         .text_color(rgb(0x666666))
@@ -1845,6 +1851,7 @@ impl AssemblyView {
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             cx.stop_propagation();
                             remove(this);
+                            this.update_capture(cx);
                             this.update_pattern_preview(cx);
                             this.refresh_scene(false, cx);
                             cx.notify();
@@ -1862,6 +1869,7 @@ impl AssemblyView {
                     SharedString::from(format!("pat-seed-{k}")),
                     n,
                     false,
+                    (if kind == PatternDialogKind::Mirror { "Instances to mirror" } else { "Instances" }, k),
                     cx,
                     Box::new(move |this: &mut Self| {
                         if let Some(p) = &mut this.pattern {
@@ -1903,6 +1911,7 @@ impl AssemblyView {
                         SharedString::from(format!("{id}-v")),
                         text,
                         made,
+                        (label, 0),
                         cx,
                         Box::new(move |this: &mut Self| {
                             if let Some(p) = &mut this.pattern {
@@ -2229,6 +2238,7 @@ impl AssemblyView {
                     let scope_tip = if self.replicate_on_edge(s, cx) { "Edge match scope" } else { "Face match scope" };
                     body = body.child(div().id("rep-scope-field").pt(px(6.)).tooltip(crate::ui::tooltip(scope_tip)).child(div().w(px(194.)).h(px(28.)).child(self.replicate_select.clone())));
                     let names: HashMap<InstanceId, String> = self.assembly(cx).map(|a| a.instances.iter().map(|i| (i.id, i.name.clone())).collect()).unwrap_or_default();
+                    let parts_field = replicate_scope_field(scope);
                     let rows: Vec<AnyElement> = s
                         .scope_refs
                         .iter()
@@ -2241,13 +2251,28 @@ impl AssemblyView {
                                 Some(Reference::Edge(_)) => format!("Edge of {part}"),
                                 Some(_) => part,
                             };
-                            os::query_row(SharedString::from(format!("rep-scope-{k}")), label).into_any_element()
+                            // Live rp517-chip-x s11: its × takes the entity out, and the field has the keyboard.
+                            let entity = r.clone();
+                            chip(
+                                SharedString::from(format!("rep-scope-{k}")),
+                                label,
+                                false,
+                                (parts_field, k),
+                                cx,
+                                Box::new(move |this: &mut Self| {
+                                    if let Some(p) = &mut this.pattern {
+                                        p.scope_refs.retain(|x| *x != entity);
+                                        p.active = Some(2);
+                                    }
+                                    this.ui.keyboard_away = false;
+                                    this.ui.checkbox_focus = None;
+                                }),
+                            )
                         })
                         .collect();
                     let active = s.active == Some(2);
                     // Live (qa5 A19): empty, the field is red (label and border).
                     let scope_tip = s.scope_refs.is_empty().then(|| SharedString::from("A target scope must be selected."));
-                    let parts_field = replicate_scope_field(scope);
                     body = body.child(crate::ui_script::mark(div().px(px(3.)).pt(px(5.)), move || format!("field:{parts_field}")).child(os::query_box_tip("rep-parts", parts_field, scope_tip, active, rows).when(s.scope_refs.is_empty(), os::query_box_error).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         if let Some(p) = &mut this.pattern {
                             p.active = Some(2);

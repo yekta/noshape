@@ -1562,6 +1562,37 @@ fn a_replicates_copy_stays_on_delete_and_goes_when_suppressed(cx: &mut TestAppCo
     assert_eq!(names, ["Part 1 <1>", "Part 2 <1>"]);
 }
 
+/// Live rp517-chip-x s11: the × of a Replicate's first scope chip takes that one out and leaves the field with the
+/// keyboard.
+#[gpui::test]
+fn a_replicates_scope_chip_goes_by_its_x(cx: &mut TestAppContext) {
+    let path = replicated_document(cx, "replicate-chip-x");
+    let (window, view) = open_assembly_with_front(cx, &path);
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            let pat = v.assembly(cx).unwrap().patterns[0].clone();
+            v.open_pattern_edit(pat, w, cx);
+            let p = v.pattern.as_mut().unwrap();
+            let seed = p.seeds[0];
+            p.scope_refs.push(noshape_model::assembly::ScopeEntity { instance: seed, path: Vec::new(), entity: None });
+            v.ui.keyboard_away = true;
+            cx.notify();
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    let kept = cx.update(|cx| view.read(cx).pattern.as_ref().unwrap().scope_refs[1].clone());
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let x = vcx.debug_bounds("rep-scope-0-x").expect("the first chip's ×").center();
+    vcx.simulate_click(x, gpui_kit::Modifiers::default());
+    let (left, active, away) = cx.update(|cx| {
+        let v = view.read(cx);
+        let p = v.pattern.as_ref().unwrap();
+        (p.scope_refs.clone(), p.active, v.ui.keyboard_away)
+    });
+    assert_eq!((left, active, away), (vec![kept], Some(2), false));
+}
+
 /// Live rp133-reedit-individual s26: a re-edited Replicate whose scope is cleared (another match mode) shows no copies.
 #[gpui::test]
 fn a_reedited_replicate_without_its_scope_previews_no_copies(cx: &mut TestAppContext) {
