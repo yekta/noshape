@@ -5336,18 +5336,17 @@ impl FeatureDialog {
         )
     }
 
-    /// Set a lookup path, completing lower levels with their defaults.
+    /// Set a lookup path, its lower levels kept where the new branch has them.
     pub(crate) fn set_lookup(&mut self, path: &str, lp: Vec<String>, cx: &mut Context<Self>) {
-        let spec = self.spec_for_path(path);
-        let mut full = lp;
-        if let Some(ParamKind::Lookup { table }) = spec.map(|s| &s.kind) {
-            while let Some(d) = noshape_model::features::hole_tables::table_level_default(table, &full) {
-                full.push(d);
-                if full.len() > 8 {
-                    break;
-                }
-            }
-        }
+        let table = match self.spec_for_path(path).map(|s| &s.kind) {
+            Some(ParamKind::Lookup { table }) => Some(*table),
+            _ => None,
+        };
+        let was = self.values_for_path_mut(path).map(|(v, id)| v.lookup(&id).to_vec()).unwrap_or_default();
+        let full = match table {
+            Some(t) => noshape_model::features::hole_tables::repicked_path(t, &lp, &was),
+            None => lp,
+        };
         self.set_value(path, ParamValue::Lookup(full), cx);
         if self.feature.type_id == "hole" {
             // Copy the size's values into the numeric fields and rebuild the inputs so they show them. Onshape's

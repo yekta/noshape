@@ -557,6 +557,23 @@ pub fn complete_path(table: &str, path: &[String]) -> Vec<String> {
     p
 }
 
+/// The path after a level of `was` is picked anew (`picked` ends with it): each deeper level keeps its value where the
+/// new branch still has it, else takes its default (live hole452-chain-metric s50: Clearance / M5 / Close, then Hole
+/// type Tapped: Fastener fit "Close").
+pub fn repicked_path(table: &str, picked: &[String], was: &[String]) -> Vec<String> {
+    let was = complete_path(table, was);
+    let kept: Vec<(String, &String)> = was.iter().enumerate().filter_map(|(i, v)| Some((table_level_key(table, &was[..i])?, v))).collect();
+    let mut p = canonical_path(table, picked);
+    while p.len() <= 16
+        && let Some(level) = level_info(table, &p)
+    {
+        let key = table_level_key(table, &p);
+        let keeps = kept.iter().find(|(k, _)| Some(k) == key.as_ref()).map(|(_, v)| *v).filter(|v| level.options.iter().any(|o| o.0 == **v));
+        p.push(keeps.cloned().unwrap_or(level.default));
+    }
+    p
+}
+
 fn fmt_num(x: f64, decimals: usize) -> String {
     let s = format!("{x:.decimals$}");
     let s = if s.contains('.') { s.trim_end_matches('0').trim_end_matches('.').to_string() } else { s };
@@ -769,6 +786,29 @@ mod tests {
         assert_eq!(ends(TABLE_ISO_HOLE_EX, &["Tapped", "Straight tap", "M5", "0.80 mm (Coarse)"]), (4, p(&["None", "Close"]), "Loose".into(), "None".into()));
         let m5 = table_values(TABLE_ISO_HOLE_EX, &p(&["Tapped", "Straight tap", "M5", "0.80 mm (Coarse)", "None"])).unwrap();
         assert!((m5.tap_drill_diameter.unwrap() - 4.2e-3).abs() < 1e-9 && (m5.pitch.unwrap() - 0.8e-3).abs() < 1e-12);
+    }
+
+    #[test]
+    fn a_level_picked_anew_keeps_the_deeper_levels_it_still_has_as_live() {
+        type Path = &'static [&'static str];
+        let cases: [(&str, Path, Path, Path); 9] = [
+            // hole452-chain-metric s50, hole452-chain-inch s56.
+            (TABLE_ISO_HOLE_EX, &["Clearance", "M5", "Close"], &["Tapped"], &["Tapped", "Straight tap", "M5", "0.80 mm (Coarse)", "Close"]),
+            (TABLE_ANSI_HOLE_EX, &["Clearance", "1/4", "Close"], &["Tapped"], &["Tapped", "Straight tap", "1/4", "20 tpi (UNC)", "Close"]),
+            // hole17-metric-clearance-m8-normal-ok s10, s13.
+            (TABLE_ISO_HOLE_EX, &["Tapped", "Straight tap", "M5", "0.80 mm (Coarse)", "None"], &["Clearance"], &["Clearance", "M5", "Close"]),
+            (TABLE_ISO_HOLE_EX, &["Clearance", "M5", "Close"], &["Clearance", "M8"], &["Clearance", "M8", "Close"]),
+            // hole17-metric-tapped-m6-ok s10, hd569-restore s7.
+            (TABLE_ISO_HOLE_EX, &["Tapped", "Straight tap", "M5", "0.80 mm (Coarse)", "None"], &["Tapped", "Straight tap", "M6"], &["Tapped", "Straight tap", "M6", "1.00 mm (Coarse)", "None"]),
+            (TABLE_ISO_HOLE_EX, &["Drilled", "6"], &["Tapped"], &["Tapped", "Straight tap", "M5", "0.80 mm (Coarse)", "None"]),
+            // et112-wrap-ansi s7, fields-et112-wrap-iso-11 s6, et52-iso-m10 s6.
+            (TABLE_EXTERNAL_THREAD, &["ANSI", "5/16", "18 tpi"], &["ANSI", "13/16"], &["ANSI", "13/16", "12 tpi"]),
+            (TABLE_EXTERNAL_THREAD, &["ANSI", "3/8", "16 tpi"], &["ANSI", "13/16"], &["ANSI", "13/16", "12 tpi"]),
+            (TABLE_EXTERNAL_THREAD, &["ANSI", "1/4", "20 tpi"], &["ANSI", "3/8"], &["ANSI", "3/8", "16 tpi"]),
+        ];
+        for (table, was, picked, now) in cases {
+            assert_eq!(repicked_path(table, &p(picked), &p(was)), p(now), "{was:?} -> {picked:?}");
+        }
     }
 
     #[test]
