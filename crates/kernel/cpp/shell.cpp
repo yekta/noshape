@@ -2423,6 +2423,33 @@ TopoDS_Face offset_out(const TopoDS_Face& f, const gp_Pnt& p, const gp_Dir& n, d
   return TopoDS_Face();
 }
 
+// The straight edges OCCT's simple offset leaves as B-splines (degree 1, two poles) made the lines they are, their parameters
+// kept: along the seam of a sleeve one wall thick its two faces' slabs have two such, one longer, which no Boolean told to
+// overlap, and the slabs' union lost one.
+void straight_edges_as_lines(const TopoDS_Shape& s)
+{
+  ShapeIMap edges;
+  TopExp::MapShapes(s, TopAbs_EDGE, edges);
+  for (int i = 1; i <= edges.Extent(); ++i)
+  {
+    const TopoDS_Edge&                   e = TopoDS::Edge(edges(i));
+    TopLoc_Location                      loc;
+    double                               a = 0, b = 0;
+    const occ::handle<Geom_Curve>        c = BRep_Tool::Curve(e, loc, a, b);
+    const occ::handle<Geom_BSplineCurve> k = c.IsNull() ? occ::handle<Geom_BSplineCurve>() : occ::down_cast<Geom_BSplineCurve>(c);
+    if (k.IsNull() || k->Degree() != 1 || k->NbPoles() != 2 || k->IsRational() || k->IsPeriodic())
+      continue;
+    const gp_Vec along(k->Pole(1), k->Pole(2));
+    const double length = along.Magnitude(), range = k->LastParameter() - k->FirstParameter();
+    if (length < 1e-9 || std::abs(length - range) > 1e-9 * range)
+      continue;
+    const gp_Dir       dir(along);
+    const BRep_Builder builder;
+    builder.UpdateEdge(e, occ::handle<Geom_Curve>(new Geom_Line(k->Pole(1).Translated(gp_Vec(dir) * -k->FirstParameter()), dir)), loc, BRep_Tool::Tolerance(e));
+    builder.Range(e, a, b, true);
+  }
+}
+
 TopoDS_Shape slab(const TopoDS_Face& f, double d, const TopoDS_Shape& src, SourceMap& sources)
 {
   gp_Pnt p;
@@ -2549,6 +2576,7 @@ TopoDS_Shape slab(const TopoDS_Face& f, double d, const TopoDS_Shape& src, Sourc
   // Independent copy: booleans mishandle a tool sharing a face with the object.
   BRepBuilderAPI_Copy cp(r);
   r = cp.Shape();
+  straight_edges_as_lines(r);
   for (TopExp_Explorer e(r, TopAbs_FACE); e.More(); e.Next())
     sources.Bind(e.Current(), Source{src, (uint8_t)REL_GENERATED});
   return r;
@@ -15437,18 +15465,52 @@ struct Tolerances
 };
 
 // Whether the result has material under every kept face, half a wall deep (a point the part has too thin a wall for is in
-// it or not by the part itself).
+// it or not by the part itself). Where the result still has the kept face, whole or that part of it, facing the same way,
+// it bounds material there: only the other points are looked at, a solid's classifier being slow.
 bool keeps_its_wall(const TopoDS_Shape& solid, const ShapeIMap& removed, const TopoDS_Shape& result, double t, double sign)
 {
+  ShapeIMap whole;
+  TopExp::MapShapes(result, TopAbs_FACE, whole);
   std::vector<TopoDS_Face> kept;
   for (TopExp_Explorer e(solid, TopAbs_FACE); e.More(); e.Next())
-    if (!removed.Contains(e.Current()))
+    if (!removed.Contains(e.Current()) && !whole.Contains(e.Current()))
       kept.push_back(TopoDS::Face(e.Current()));
-  constexpr int     N = 5;
+  if (kept.empty())
+    return true;
+  std::vector<BRepAdaptor_Surface> faces;
+  for (int i = 1; i <= whole.Extent(); ++i)
+    faces.emplace_back(TopoDS::Face(whole(i)), false);
+  // Where a point of a kept face is on a result's face's surface, if it is and the material is on the wall's side there.
+  // (Shared by the threads: a B-spline's adaptor isn't evaluated, it keeps a cache.)
+  const auto still_on = [&](const BRepAdaptor_Surface& on, const gp_Pnt2d& q, const gp_Pnt& p, const gp_Vec& n, const gp_Vec& wall, const BRepAdaptor_Surface& r) -> std::optional<gp_Pnt2d> {
+    if (r.GetType() != on.GetType())
+      return std::nullopt;
+    const double side = r.Face().Orientation() == TopAbs_REVERSED ? -1 : 1;
+    double       u = 0, v = 0;
+    switch (r.GetType())
+    {
+      case GeomAbs_Plane: ElSLib::Parameters(r.Plane(), p, u, v); break;
+      case GeomAbs_Cylinder: ElSLib::Parameters(r.Cylinder(), p, u, v); break;
+      case GeomAbs_Cone: ElSLib::Parameters(r.Cone(), p, u, v); break;
+      case GeomAbs_Sphere: ElSLib::Parameters(r.Sphere(), p, u, v); break;
+      case GeomAbs_Torus: ElSLib::Parameters(r.Torus(), p, u, v); break;
+      default: {
+        TopLoc_Location a, b;
+        const bool      same = BRep_Tool::Surface(on.Face(), a) == BRep_Tool::Surface(r.Face(), b) && a.IsEqual(b);
+        return same && n.Dot(wall) * side < 0 ? std::optional(q) : std::nullopt;
+      }
+    }
+    gp_Pnt x;
+    gp_Vec du, dv;
+    r.D1(u, v, x, du, dv);
+    return x.Distance(p) <= 1e-6 && du.Crossed(dv).Dot(wall) * side < 0 ? std::optional(gp_Pnt2d(u, v)) : std::nullopt;
+  };
+  constexpr int     N       = 5;
+  std::atomic<int>  looked  = 0;
   std::atomic<bool> missing = false;
   const int         parts   = std::min(16, (int)kept.size());
   OSD_Parallel::For(0, parts, [&](int part) {
-    BRepClass3d_SolidClassifier in_solid(solid), in_result(result);
+    std::optional<BRepClass3d_SolidClassifier> in_solid, in_result;
     for (size_t i = (size_t)part; i < kept.size() && !missing; i += (size_t)parts)
     {
       const TopoDS_Face&        f = kept[i];
@@ -15456,6 +15518,7 @@ bool keeps_its_wall(const TopoDS_Shape& solid, const ShapeIMap& removed, const T
       BRepTopAdaptor_FClass2d   in(f, 1e-9);
       double                    u0, u1, v0, v1;
       BRepTools::UVBounds(f, u0, u1, v0, v1);
+      std::map<size_t, BRepTopAdaptor_FClass2d> in_face;
       for (int k = 0; k < N * N && !missing; ++k)
       {
         const gp_Pnt2d q(u0 + (u1 - u0) * (k % N + 0.5) / N, v0 + (v1 - v0) * (k / N + 0.5) / N);
@@ -15467,15 +15530,29 @@ bool keeps_its_wall(const TopoDS_Shape& solid, const ShapeIMap& removed, const T
         const gp_Vec n = du.Crossed(dv);
         if (n.Magnitude() < 1e-20)
           continue;
-        p.Translate(n.Normalized() * ((f.Orientation() == TopAbs_REVERSED ? -1 : 1) * sign * 0.5 * t));
-        in_result.Perform(p, 1e-7);
-        if (in_result.State() != TopAbs_OUT)
+        const gp_Vec wall = n.Normalized() * ((f.Orientation() == TopAbs_REVERSED ? -1 : 1) * sign * 0.5 * t);
+        bool         kept_here = false;
+        for (size_t r = 0; r < faces.size() && !kept_here; ++r)
+          if (const std::optional<gp_Pnt2d> at = still_on(on, q, p, n, wall, faces[r]))
+            kept_here = in_face.try_emplace(r, faces[r].Face(), 1e-9).first->second.Perform(*at) == TopAbs_IN;
+        if (kept_here)
           continue;
-        in_solid.Perform(p, 1e-7);
-        missing = missing || in_solid.State() == (sign > 0 ? TopAbs_OUT : TopAbs_IN);
+        ++looked;
+        p.Translate(wall);
+        if (!in_result)
+          in_result.emplace(result);
+        in_result->Perform(p, 1e-7);
+        if (in_result->State() != TopAbs_OUT)
+          continue;
+        if (!in_solid)
+          in_solid.emplace(solid);
+        in_solid->Perform(p, 1e-7);
+        missing = missing || in_solid->State() == (sign > 0 ? TopAbs_OUT : TopAbs_IN);
       }
     }
   });
+  if (std::getenv("NOSHAPE_SHELL_DEBUG"))
+    std::fprintf(stderr, "shell: %zu kept faces to look under, %d points inside the result of %d faces\n", kept.size(), looked.load(), whole.Extent());
   return !missing;
 }
 
