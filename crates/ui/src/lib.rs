@@ -36,9 +36,9 @@ pub use tooltip::{tip, tip_body, tip_line, tip_name, tooltip};
 use gpui_kit::{BoxShadow, Div, FontWeight, Hsla, Pixels, Styled as _, div, point, px};
 use noshape_theme::{Color, Shadow, ShadowLayer, Theme};
 
-/// The theme in effect.
+/// The theme in effect; its light sibling inside `gpui_kit::with_light_colors`.
 pub fn t() -> &'static Theme {
-    noshape_theme::current()
+    if gpui_kit::hex_theme_active() { noshape_theme::current() } else { noshape_theme::light_part() }
 }
 
 /// A theme colour as GPUI paints it.

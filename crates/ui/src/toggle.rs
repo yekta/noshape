@@ -9,9 +9,12 @@ pub fn toggle(id: impl Into<ElementId>, label: impl IntoElement, on: bool, focus
     let row = line(0.).min_h(px(t.size.row)).px(px(t.space.xs)).text_size(px(t.font.size.body));
     let row = match t.boolean.style {
         BooleanStyle::Switch => row.w_full().min_w_0().gap(px(t.space.sm)).text_color(paint(t.text.primary)).child(div().flex_1().min_w_0().truncate().child(label)).child(switch(on, focused, state)),
-        BooleanStyle::Checkbox => row.flex_none().gap(px(t.space.xs)).text_color(paint(t.text.secondary)).child(checkbox(on, focused, state)).child(label),
+        BooleanStyle::Checkbox => row.flex_none().gap(px(t.space.xs)).text_size(px(t.boolean.text)).text_color(paint(t.boolean.ink)).child(checkbox(on, focused, state)).child(label),
     };
-    let hover = paint(t.text.primary);
+    let hover = paint(match t.boolean.style {
+        BooleanStyle::Switch => t.text.primary,
+        BooleanStyle::Checkbox => t.boolean.ink_hover,
+    });
     row.id(id).when(state == State::Idle, |d| d.hover(move |d| d.text_color(hover))).when(state == State::Disabled, |d| d.opacity(t.opacity.disabled)).when(state != State::Disabled, |d| d.cursor_pointer())
 }
 
@@ -60,6 +63,7 @@ fn checkbox(on: bool, focused: bool, state: State) -> Div {
     let (fill, outline) = match (on, state) {
         (true, _) => (t.accent.fill, t.accent.fill),
         (false, State::Hover | State::Pressed) => (t.surface.panel, t.text.primary),
+        (false, _) if focused => (t.surface.panel, t.accent.fill),
         (false, _) => (t.surface.panel, t.boolean.line),
     };
     div()
@@ -71,7 +75,7 @@ fn checkbox(on: bool, focused: bool, state: State) -> Div {
         // Half a point under the middle of an odd row, on a whole one.
         .mt(px(t.size.border))
         .size(px(t.size.icon_small))
-        .rounded(px(t.radius.small))
+        .rounded(px(t.boolean.radius))
         .border(px(t.size.border))
         .border_color(paint(outline))
         .bg(paint(fill))

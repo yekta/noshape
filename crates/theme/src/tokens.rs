@@ -116,6 +116,11 @@ tokens! { PanelLook { style: PanelStyle } }
 tokens! {
     BooleanLook {
         style: BooleanStyle,
+        /// Of a checkbox and its label.
+        radius: f32,
+        text: f32,
+        ink: Color,
+        ink_hover: Color,
         /// A checkbox's outline while it is off.
         line: Color,
     }
@@ -168,6 +173,7 @@ tokens! {
         strip_line: Color,
         /// The app's name and the document's in the bar at the top.
         brand: f32,
+        brand_ink: Color,
         name: f32,
         name_weight: f32,
         /// Where a notice stands, from the window's top.
@@ -270,6 +276,7 @@ tokens! {
         rim: Color,
         track_on: Color,
         track_height: f32,
+        track_radius: f32,
         knob_size: f32,
         knob_shadow: Vec<ShadowLayer>,
         /// While the slider is still.
@@ -462,7 +469,14 @@ tokens! {
         weight: f32,
         /// Fill of a running tool.
         on: Color,
+        on_hover: Color,
+        /// The same for a sketch tool with an arrow.
+        sketch_on_hover: Color,
         pressed: ToolPressed,
+        /// Of a tool with its name: between icon and name, and at the sides.
+        label_gap: f32,
+        label_left: f32,
+        label_right: f32,
         /// The line between groups of tools, and the room on each side of it.
         line_width: f32,
         line_height: f32,

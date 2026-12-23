@@ -168,7 +168,7 @@ pub fn document_tab<E: Styled + ParentElement>(tab: E, on: bool) -> E {
 
 /// The app's name in the bar at the top.
 pub fn brand() -> Div {
-    div().text_size(px(t().shell.brand))
+    div().text_size(px(t().shell.brand)).text_color(paint(t().shell.brand_ink))
 }
 
 /// The document's name beside it.

@@ -277,7 +277,9 @@ pub fn split_tool_button_with(id: impl Into<ElementId>, content: impl IntoElemen
 }
 
 pub use noshape_ui::{toggle_room, tool_group};
-pub use split_tool_button as sketch_split_tool_button;
+pub fn sketch_split_tool_button(id: impl Into<ElementId>, icon: &str, active: bool, cx: &App) -> Button {
+    noshape_ui::sketch_split_tool_button(id, assets::icon(icon, TOOL_ICON, cx), tool_state(active)).w(px(TOOL_CELL)).h(px(TOOL_CELL))
+}
 
 /// Onshape's toolbar tooltip: the title ("Extrude (shift+e)") appears first;
 /// after 2 s of hovering it expands in place with the tool's description,

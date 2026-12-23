@@ -144,6 +144,10 @@ style = "docked"
 
 [boolean]
 style = "checkbox"
+radius = 3
+text = 13.33
+ink = "bridge.text-muted"
+ink-hover = "bridge.text-muted"
 line = "#888888"
 
 [field]
@@ -171,6 +175,7 @@ rail-button = 31
 strip-other = "bridge.strip-inactive"
 strip-line = "#aaaaaa"
 brand = 21
+brand-ink = "bridge.text-muted"
 name = 22
 name-weight = 700
 notice = 85
@@ -273,6 +278,7 @@ knob = "#ffffff"
 rim = "#888888"
 track-on = "#777777"
 track-height = 2
+track-radius = 0
 knob-size = 11
 knob-shadow = [{ blur = 1.5, color = "#000000 / 60%" }]
 knob-shadow-off = [{ blur = 1.5, color = "#000000 / 10%" }]
@@ -291,7 +297,7 @@ weight = 400
 [button]
 weight = 400
 height = 34
-padding = 12
+padding = 11
 secondary = "surface.panel"
 secondary-hover = "state.hover"
 outline = "border.control"
@@ -303,7 +309,12 @@ danger-pressed = "#000000 / 22%"
 
 [tool]
 weight = 400
+label-gap = 4
+label-left = 6
+label-right = 10
 on = "state.hover"
+on-hover = "#dfdfdf"
+sketch-on-hover = "#cecece"
 pressed = "sunken"
 line-width = 2
 line-height = 26
