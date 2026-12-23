@@ -253,6 +253,20 @@ fn a_cut_leaving_an_open_edge_is_impossible() {
     assert_ne!(boolean::impossible_cut(&[open], &[corner], &left), Some("the cut left an open edge"), "its object was open");
 }
 
+/// c2-genesis-trunk-hanger's Fillet "3", its corner tools off its part: OCCT leaves the cut open, and a blend, which looks
+/// for that itself and cuts again by its radius' tolerance, gets it back as it is; any other cut is tried again, then fails.
+#[test]
+fn an_open_cut_goes_back_to_who_asks_for_it() {
+    let inputs = Shape::from_bin_bytes(include_bytes!("data/crash/open-corner-cut.bin")).unwrap();
+    let (objects, tools) = (inputs.children()[0].children(), inputs.children()[1].children());
+    let cut = |takes_open| boolean(BooleanOp::Cut, &objects, &tools, &BooleanOptions { takes_open, tools_touch: true, ..Default::default() });
+    assert!(cut(true).is_ok_and(|r| r.shape.count(ShapeType::Solid) > 0));
+    match cut(false) {
+        Err(e) => assert!(e.to_string().contains("the cut left an open edge"), "{e}"),
+        Ok(r) => assert_eq!(r.shape.open_edges().unwrap(), 0),
+    }
+}
+
 #[test]
 fn a_cut_adding_volume_is_impossible() {
     let cube = make_box_corners(DVec3::ZERO, DVec3::splat(0.01)).unwrap();
