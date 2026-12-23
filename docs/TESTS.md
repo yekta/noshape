@@ -212,8 +212,8 @@ The LOST lines come first: solids with more than 10 % of their volume gone. Expl
 measure, only every 10th feature is measured; `NOSKIP=1` measures them all (the ten slow documents, into `<dir>-full`, which diff then takes).
 `shapes.py test` checks the check itself: it plants a shrunk body, a lost body and a missing walk, and must report all three.
 
-**Patches: `tools/parity/patches.py`** (core, 12-23). A land that touches a Boundary surface or a Fill compares each patch's own area in the
-last release and in the change with live's, over the parity models saved now AND their older saves (they hold other edges):
+**Patches: `tools/parity/patches.py`** (core, 12-23). Every change to a surface builder (Boundary surface, Fill, Loft and what
+they call; DECISIONS 56d09ae12a) compares each patch's own area in the last release and in the change with live's, over the parity models saved now AND their older saves (they hold other edges):
 `patches.py <CLI A> <CLI B> <parity models> <docs new> <docs old>`, 47 s on ymini for 88 documents. No row may be WORSE, CHANGED or NOT
 MEASURED without its reason in the commit. Where live's surface itself is recorded, the largest gap to it is compared as well.
 

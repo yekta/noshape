@@ -1114,7 +1114,7 @@ OpOut op_coons(const OcShapeList& edges, rust::Slice<const uint32_t> counts);
 // The same with sides held tangent to supports (null: not held), cubic Hermite across them, bent across as their supports
 // where held in curvature (flagged per edge); magnitudes u0, u1, v0, v1.
 OpOut op_coons_held(const OcShapeList& edges, rust::Slice<const uint32_t> counts, const OcShapeList& supports,
-                    rust::Slice<const double> magnitudes, rust::Slice<const uint8_t> curvature);
+                    rust::Slice<const double> magnitudes, rust::Slice<const uint8_t> curvature, bool old_blend);
 OpOut op_rib(const OcShape& base, const OcShape& wire, const PlaneF& plane,
              P3 d1, P3 d2, bool fuse);
 

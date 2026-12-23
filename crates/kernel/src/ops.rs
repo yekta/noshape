@@ -1107,11 +1107,21 @@ pub fn coons_surface(sides: &[Vec<Shape>; 4]) -> Result<OpResult> {
 /// support square to the side, `magnitudes` (u0, u1, v0, v1) times the distance across the patch long; linear across a
 /// direction where neither side is held. The sides run by arc length.
 pub fn coons_surface_held(sides: &[Vec<FillEdge>; 4], magnitudes: [f64; 4]) -> Result<OpResult> {
+    coons_held(sides, magnitudes, false)
+}
+
+/// [`coons_surface_held`] with v0.4.110's blend, for studios saved with the older revolve edges: their sides hold other
+/// curves than live's, on which live's blend goes astray (c2-surf-workshop-pipe's Bottom 720 -> 2402 mm²).
+pub fn coons_surface_held_old(sides: &[Vec<FillEdge>; 4], magnitudes: [f64; 4]) -> Result<OpResult> {
+    coons_held(sides, magnitudes, true)
+}
+
+fn coons_held(sides: &[Vec<FillEdge>; 4], magnitudes: [f64; 4], old_blend: bool) -> Result<OpResult> {
     let edges: Vec<Shape> = sides.iter().flatten().map(|b| b.edge.clone()).collect();
     let supports: Vec<Shape> = sides.iter().flatten().map(|b| b.support.clone().filter(|_| b.continuity != Continuity::Position).unwrap_or_default()).collect();
     let curvature: Vec<u8> = sides.iter().flatten().map(|b| (b.continuity == Continuity::Curvature) as u8).collect();
     let counts: Vec<u32> = sides.iter().map(|s| s.len() as u32).collect();
-    op(ffi::op_coons_held(&vec_to_list(&edges), &counts, &vec_to_list(&supports), &magnitudes, &curvature))
+    op(ffi::op_coons_held(&vec_to_list(&edges), &counts, &vec_to_list(&supports), &magnitudes, &curvature, old_blend))
 }
 
 /// Build solids from the regions fully enclosed by intersecting faces,

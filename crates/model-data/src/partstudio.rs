@@ -500,7 +500,8 @@ pub struct PartStudio {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub legacy_cut_face_names: bool,
     /// Saved with a Revolve before its edges ran as live's (ScopeRule < 22: the profile's copies and a solid's arcs as
-    /// the kernel built them): edge parameters on them keep their places.
+    /// the kernel built them): edge parameters on them keep their places, and held Boundary surfaces their blend (live's
+    /// goes astray on a side curve drawn off such an edge, c2-surf-workshop-pipe's).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub legacy_revolve_edge_directions: bool,
     /// Saved with features before a face's circular edges imprinted on a sketch kept their pieces of a sketch curve

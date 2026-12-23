@@ -3437,6 +3437,54 @@ fn boundary_normal_to_profile_and_tangent_direction_are_held() {
     }
 }
 
+/// A studio saved with the older revolve edges keeps v0.4.110's patch for a Boundary surface held to its neighbours; any
+/// other gets live's blend: a sheet's quarter arc held normal to its profile at magnitude 3, between two straight edges. T1.
+#[test]
+fn a_held_boundary_surface_keeps_its_patch_in_studios_with_the_older_rule() {
+    let run = |older: bool| {
+        let mut s = Studio::new();
+        s.ps.legacy_revolve_edge_directions = older;
+        let mut arc = noshape_sketch::Sketch::new();
+        let a = arc.add_arc(DVec2::new(0.0, 0.01), DVec2::new(0.0, 0.0), DVec2::new(0.01, 0.01)).0;
+        let arc = s.sketch(Reference::Plane(DatumPlane::Right), arc);
+        s.add("extrude", move |p| {
+            p.set("bodyType", ParamValue::Enum("SURFACE".into()));
+            p.set("surfaceEntities", ParamValue::Query(vec![Reference::SketchEntity { sketch: arc, entity: a }]));
+            p.set("depth", expr("20 mm"));
+            p.set("symmetric", ParamValue::Bool(true));
+        });
+        let mut line = noshape_sketch::Sketch::new();
+        let l = line.add_line(DVec2::new(-0.01, 0.0), DVec2::new(0.01, 0.0)).0;
+        let line = s.sketch(Reference::Plane(DatumPlane::Front), line);
+        let r = s.ok();
+        let sheet = r.context.bodies.iter().find(|b| b.kind == BodyKind::Surface).unwrap();
+        let edges = sheet.shape.edges();
+        let mid = |e: &noshape_kernel::Shape| {
+            let i = e.edge_info().unwrap();
+            e.point_at(0.5 * (i.first_param + i.last_param)).unwrap()
+        };
+        let named = |pick: &dyn Fn(DVec3) -> bool| edges.iter().zip(&sheet.edges).filter(|(e, _)| pick(mid(e))).map(|(_, n)| Reference::Edge((**n).clone())).collect::<Vec<_>>();
+        let top = named(&|m| m.z > 0.009);
+        let sides = named(&|m| (m.x.abs() - 0.01).abs() < 1e-9);
+        s.add("boundarySurface", move |p| {
+            let row = |pre: &str, e: Vec<Reference>, c: &str| {
+                let mut x = ParamValues::default();
+                x.set(&format!("{pre}ProfileEntities"), ParamValue::Query(e));
+                x.set(&format!("{pre}Condition"), ParamValue::Enum(c.into()));
+                x.set(&format!("{pre}Magnitude"), ParamValue::Expr(ExprValue::new("3")));
+                x
+            };
+            p.set("uProfilesArray", ParamValue::Array(vec![row("u", vec![Reference::SketchEntity { sketch: line, entity: l }], "NORMAL_TO_PROFILE"), row("u", top, "DEFAULT")]));
+            p.set("vProfilesArray", ParamValue::Array(sides.into_iter().map(|e| row("v", vec![e], "DEFAULT")).collect()));
+        });
+        let r = s.ok();
+        r.context.bodies.iter().rfind(|b| b.kind == BodyKind::Surface).unwrap().shape.faces()[0].area().unwrap() * 1e6
+    };
+    let (older, newer) = (run(true), run(false));
+    assert!((older - 314.159264).abs() < 1e-4, "{older} mm², v0.4.110 314.159264");
+    assert!((newer - 372.6377).abs() < 0.01, "{newer} mm² by live's blend");
+}
+
 /// Live L28: a U row "Normal to profile" on a part edge (no sketch plane)
 /// fails with loft.fs's planar-profile text; the same rows with None work.
 #[test]

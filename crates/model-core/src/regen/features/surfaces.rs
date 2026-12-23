@@ -1317,7 +1317,8 @@ pub fn boundary_surface(ev: &mut EvalCtx) -> FResult<()> {
         let at = |e: &Shape| held.iter().find(|h| h.edge.is_same(e)).cloned().unwrap_or(k::FillEdge { edge: e.clone(), support: None, continuity: k::Continuity::Position });
         // Sides held to faces: the Coons patch blended by cubic Hermite across them (britatap's Bridge patch - Top).
         let magnitudes = [mu.first(), mu.get(1).or(mu.first()), mv.first(), mv.get(1).or(mv.first())].map(|m| m.copied().unwrap_or(1.0));
-        let held_coons = sides.as_ref().filter(|s| !held.is_empty() && s.iter().all(|x| !x.is_empty())).and_then(|s| k::coons_surface_held(&s.clone().map(|side| side.iter().map(at).collect()), magnitudes).ok());
+        let coons = if ev.ctx.legacy_revolve_edge_directions { k::coons_surface_held_old } else { k::coons_surface_held };
+        let held_coons = sides.as_ref().filter(|s| !held.is_empty() && s.iter().all(|x| !x.is_empty())).and_then(|s| coons(&s.clone().map(|side| side.iter().map(at).collect()), magnitudes).ok());
         match (sides.as_ref().filter(|_| !cu && !cv).map(k::coons_surface), held_coons) {
             (Some(Ok(r)), _) | (_, Some(r)) => r.shape,
             _ => {

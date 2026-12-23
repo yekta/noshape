@@ -7028,6 +7028,62 @@ fn rings_iges_bsurfaces_run_forward_inside_their_knots() {
     assert!(faults.is_empty(), "{faults:#?}");
 }
 
+fn face_areas(body: &noshape_kernel::Shape) -> Vec<f64> {
+    body.faces().iter().map(|f| f.area().unwrap() * 1e6).collect()
+}
+
+/// The bodies of `model`'s first `steps` features, built as in a studio with the older revolve edges, then as in one saved
+/// now. None without the parity models.
+fn bodies_by_the_studios_rule(model: &str, steps: usize) -> Option<[Vec<noshape_kernel::Shape>; 2]> {
+    let dir = PathBuf::from(std::env::var("NOSHAPE_PARITY_MODELS").unwrap_or_else(|_| "/root/parity/models".into())).join(model);
+    let (features, live, refs) = read_model(&dir)?;
+    let mut all = live_refs(&live, &refs);
+    add_sketch_refs(&mut all, &features["sketchBodies"], features["features"].as_array().map(Vec::as_slice).unwrap_or_default());
+    let mut ctx = Ctx::new();
+    let file = scratch(&format!("{model}-rule.noshape"));
+    let mut t = Translator::open(&mut ctx, &file, &features, all).expect("opened");
+    for k in 0..steps {
+        t.step(k);
+    }
+    drop(t);
+    let od = ctx.doc(file.to_str()).unwrap();
+    let tab = noshape_ops::doc::find_tab(od.doc(), "Part Studio 1").unwrap();
+    let noshape_model::document::TabContent::PartStudio(ps) = &od.doc().tab(tab).unwrap().content else { panic!("not a Part Studio") };
+    let out = [true, false].map(|older| {
+        let mut ps = ps.clone();
+        ps.legacy_revolve_edge_directions = older;
+        let out = noshape_model::regen::Regenerator::new().regenerate(&ps, &Default::default(), &od.doc().settings.units, &Default::default());
+        out.context.bodies.iter().map(|b| b.shape.clone()).collect()
+    });
+    let _ = std::fs::remove_file(&file);
+    Some(out)
+}
+
+/// c2-surf-workshop-pipe's sheet after its two Boundary surfaces: 4303.46 mm² in live, within 0.1 % in a studio saved now;
+/// in one with the older revolve edges (its save of 28 November) v0.4.110's 4444.6924, where live's blend put its Bottom at
+/// 2402 mm² for 720.
+#[test]
+#[ignore = "T2: live's corpus from /root/parity/models (other people's work, never in the repo)"]
+fn pipe_boundary_surfaces_follow_the_studios_rule() {
+    let Some(rules) = bodies_by_the_studios_rule("c2-surf-workshop-pipe", 19) else { return };
+    let [older, newer] = rules.map(|bodies| bodies.iter().map(|b| face_areas(b).iter().sum::<f64>()).fold(0.0, f64::max));
+    assert!((older - 4444.692437).abs() < 1e-3, "{older} mm², v0.4.110 4444.692437");
+    assert!((newer - 4303.46).abs() < 4.3, "{newer} mm², live 4303.46");
+}
+
+/// c2-surf-workshop-singularities' Boundary surface, held in curvature to a split loft and its mirror image: 964.14 mm² in
+/// live, joined to both. The split's edges are fitted in pieces, whose errors the blend must neither take for another bend at
+/// its corners (986) nor leave on the patch's rim.
+#[test]
+#[ignore = "T2: live's corpus from /root/parity/models (other people's work, never in the repo)"]
+fn singularities_boundary_surface_is_lives() {
+    let Some([_, newer]) = bodies_by_the_studios_rule("c2-surf-workshop-singularities", 14) else { return };
+    let sheet = newer.iter().find(|b| b.faces().len() == 3).expect("one sheet of three faces");
+    assert_eq!(sheet.edges().len(), 10, "joined to both neighbours");
+    let patch = face_areas(sheet).into_iter().fold(f64::MAX, f64::min);
+    assert!((patch - 964.14).abs() < 1.4, "{patch} mm², live 964.14");
+}
+
 /// Live (bool/rings-shell-edit-1123 chain-2132): c2-rings-loft's "Extruded ring" diameter 20.5 → 21.32 mm. Its two
 /// R3.137 arcs are held only by their ends on the trimmed ellipse and a mirror; live keeps their radius (3.1374) and
 /// Extrude 1 is 989.9879 mm³.
