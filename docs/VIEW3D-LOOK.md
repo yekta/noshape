@@ -53,6 +53,9 @@ ambient. Dark: the same light on `parts.default`, a lower key.
 covers more pixels: at 1.25 px instead of 1 about a quarter more line fragments. Silhouettes keep today's cull.
 An edge is a deep shade of its part's own colour, not black; in dark a dark part gets light edges (`view_look::edge`).
 
+**Cut faces** in a section view (`Look::cap`): the outline is a dark shade of the part's colour instead of black, the hatch and the
+section plane's own colour over it are quieter.
+
 **Parts without an appearance** show the theme's eight colours instead of Onshape's (`view_look::part_color`, matched on the
 stored default): the first is a neutral silver. What a document stores and exports stays Onshape's.
 

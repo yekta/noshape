@@ -26,6 +26,10 @@ struct Look {
     both_face: f32,          // how much of `both` a selected face or edge under the pointer shows
     both: vec3<f32>,
     both_edge: f32,
+    cap_edge: f32,           // a cut face's outline: this share of the part's colour, this much ink
+    cap_ink: f32,
+    cap_hatch: f32,
+    cap_tint: f32,           // how much of the section plane's own colour lies over the cut
 };
 
 struct Globals {
@@ -767,7 +771,7 @@ fn fs_section_cap(i: CapOut) -> @location(0) vec4<f32> {
     } else if ((s0.a <= s2.a && s2.a <= s1.a) || (s1.a <= s2.a && s2.a <= s0.a)) {
         s = s2;
     }
-    let edge = textureLoad(cap_edges, p, 0).r;
+    let edge = textureLoad(cap_edges, p, 0).r * g.look.cap_ink;
     if (s.a < 0.001) {
         if (edge <= 0.01) { discard; }
         // Black at `edge` over what is there, as if blended in gamma space
@@ -781,7 +785,7 @@ fn fs_section_cap(i: CapOut) -> @location(0) vec4<f32> {
     let d = i.world - cap.center.xyz;
     let t = vec2(dot(cap.u.xyz, d), dot(cap.v.xyz, d));
     let fade = 0.5;
-    let shade = hatch(t, s.rgb);
+    let shade = hatch(t, s.rgb) * g.look.cap_hatch;
     var col: vec3<f32>;
     if (max(s.r, max(s.g, s.b)) < 0.4) {
         // Dark parts get lighter lines.
@@ -794,14 +798,14 @@ fn fs_section_cap(i: CapOut) -> @location(0) vec4<f32> {
     // in assemblies (a Part Studio's caps stay hatched, live).
     let overlap = parts > 1.0 && cap.index.z != 0u;
     if (overlap) { col = vec3(220.0 / 255.0, 0.0, 0.0); }
-    col = mix(col, cap.selector.rgb, 0.1);
+    col = mix(col, cap.selector.rgb, 0.1 * g.look.cap_tint);
     // A hovered plane's caps: SECTION_PLANE_PRE_HIGHLIGHT_COLOR rgba(255, 198, 133, 0.33).
     if (cap.index.w != 0u) { col = mix(col, vec3(255.0, 198.0, 133.0) / 255.0, 0.33); }
     // Onshape's endcap shader: a selected plane (the Section view dialog's)
     // mixes toward SECTION_PLANE_PRE_HIGHLIGHT_COLOR rgb(255, 198, 133) by
     // ENTITY_HIGHLIGHT_COLOR1's alpha 0.8 (#8fc4e4 parts give live's #e9c698).
     if (cap.index.y != 0u) { col = mix(col, vec3(255.0, 198.0, 133.0) / 255.0, 0.8); }
-    col = mix(col, vec3(0.0), edge);
+    col = mix(col, s.rgb * g.look.cap_edge, edge);
     var a = alpha;
     if (overlap) { a = clamp(alpha + 0.1, 0.0, 1.0); }
     return vec4(col, a);
