@@ -658,3 +658,4 @@ feature_times.py still apply (Booleans and blends call these sums to accept a re
 - **Feature icons follow the user's mockup** (user, 12-23 17:3x: "I actually liked the fillet, chamfer and draft icons I set, you should base the
   style of the 3d icons around them"): the rule is in docs/DESIGN.md "Icons". Where an older icon rule there (tones 1.5 units apart, 3:1 for the
   secondary tone, bodies in thin parts) disagrees with those three icons, the icons win. Fillet, chamfer and draft are redrawn as in the mockup.
+- **Planes are almost square** (user, 12-23 17:40): in the new look a datum plane's corners are only slightly rounded, about 1.5 % of its shorter side (a theme value).
