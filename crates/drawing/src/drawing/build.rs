@@ -2703,10 +2703,6 @@ pub fn assemble_sheet(drawing: &Drawing, si: usize, views: &HashMap<ViewId, Arc<
             // own selectable item, moved freely by `label_at`.
             let label_pick = picks.id(PickTarget::ViewLabel(v.id));
             let at = v.label_at.unwrap_or_default();
-            // The gap to the first line's top: a section's, detail's or auxiliary view's own label sits closer than a
-            // scale or user label (live2 positions: SECTION A - A ~3.1 mm, SCALE 2:1 ~5.6 mm below the geometry;
-            // drw-auxiliary-view-no-indicator: Auxiliary A - A 20.7 mm under the view's centre, as a section's).
-            let aux_label = shown && matches!(v.kind, ViewKind::Auxiliary { .. }) && v.aux_ref.as_ref().is_some_and(|a| !a.letter.is_empty());
             // A detail's label hangs under its whole profile, centred on it, clipped border or not: under a circle
             // by 0.1 r + half the label height (live dx hatch-1122: r 10.04 / 25.09 / 39.64 -> 2.53 / 4.03 / 5.49 at
             // 3.05 mm), under a drawn profile 5.3 mm.
@@ -2720,15 +2716,9 @@ pub fn assemble_sheet(drawing: &Drawing, si: usize, views: &HashMap<ViewId, Arc<
             }).flatten();
             let (lo, hi, gap) = match profile {
                 Some(p) => p,
-                // A section's or auxiliary view's label top sits 1.524 mm under the view's frame: the geometry + 2 mm x
-                // scale each side, at least 0.68 in high (live section-label-gap-1123 DXFs: 5.160 mm under the lines
-                // at 1:1, 5.524 at 2:1).
-                None => (pl.min, pl.max, match &v.kind {
-                    ViewKind::Section { .. } | ViewKind::AlignedSection { .. } => frame_gap(pl.max[1] - pl.min[1], views::view_scale(sheet, v.id)),
-                    _ if aux_label => frame_gap(pl.max[1] - pl.min[1], views::view_scale(sheet, v.id)),
-                    _ if auto_label => 3.02,
-                    _ => 6.0,
-                }),
+                // A detail without its profile hangs its label closer; every other view under its frame (live
+                // section-label-gap-1123 DXFs: 5.160 mm under the lines at 1:1, 5.524 at 2:1).
+                None => (pl.min, pl.max, if matches!(v.kind, ViewKind::Detail { .. }) { 3.02 } else { frame_gap(pl.min, pl.max) }),
             };
             let mut y = lo[1] - gap;
             let label_mark = g.texts.len();
@@ -2745,7 +2735,7 @@ pub fn assemble_sheet(drawing: &Drawing, si: usize, views: &HashMap<ViewId, Arc<
             let scaled = (views::view_scale(sheet, v.id) - 1.0).abs() > 1e-12;
             let plain = matches!(v.kind, ViewKind::Base { .. } | ViewKind::Projected { .. });
             if g.texts.len() == label_mark && plain && (v.placed || scaled && (matches!(v.kind, ViewKind::Base { .. }) || pictorial)) {
-                g.texts.push(Text2 { pos: [(pl.min[0] + pl.max[0]) / 2.0 + at[0], pl.min[1] - 6.0 + at[1]], height: lh, text: String::new(), angle: 0.0, anchor: Anchor::TopCenter, pick: 0 });
+                g.texts.push(Text2 { pos: [(pl.min[0] + pl.max[0]) / 2.0 + at[0], pl.min[1] - frame_gap(pl.min, pl.max) + at[1]], height: lh, text: String::new(), angle: 0.0, anchor: Anchor::TopCenter, pick: 0 });
             }
             g.cad_text_style_since(label_mark, CadTextStyle::ViewLabel);
             // Live's DXF: a label of several lines is one MTEXT ("DETAIL A ^JSCALE 2:1").
@@ -3322,10 +3312,12 @@ pub fn foot_on_line(p: [f64; 2], a: [f64; 2], b: [f64; 2]) -> [f64; 2] {
     [a[0] + d[0] * t, a[1] + d[1] * t]
 }
 
-/// How far a view label's top hangs under geometry `height` mm high: live's view frame adds 2 mm x `scale` each side and
-/// is at least 0.68 in high; the label's top is 0.06 in under the frame.
-pub(crate) fn frame_gap(height: f64, scale: f64) -> f64 {
-    (2.0 * scale).max((17.272 - height) / 2.0) + 1.524
+/// How far a view label's top hangs under geometry `min`-`max` (sheet mm): live's view frame stands out 5 % of the
+/// longer side and is at least 0.68 in high; the label's top is 0.06 in under the frame (live vp136-scale-ratio and
+/// drw-view-properties-scale-typed: Front, Top, Right and Isometric at 1:2 and 2:1).
+pub(crate) fn frame_gap(min: [f64; 2], max: [f64; 2]) -> f64 {
+    let (w, h) = (max[0] - min[0], max[1] - min[1]);
+    (0.05 * w.max(h)).max((17.272 - h) / 2.0) + 1.524
 }
 
 /// Where a pick reach ends: a pointer `tol` away is out (live2 recheck-1119 callout: an edge lights 6 px away, not 7,

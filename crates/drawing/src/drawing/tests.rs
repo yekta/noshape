@@ -4121,9 +4121,15 @@ fn a_detail_label_hangs_under_its_whole_circle() {
         assert!((first.pos[0] - c[0]).abs() < 1e-6, "clip {clip}: centred: {first:?} / {c:?}");
         assert!((first.pos[1] - (c[1] - 1.1 * r - first.height / 2.0)).abs() < 1e-6, "clip {clip}: top 0.1 r + h/2 under the circle: {first:?} / {c:?} r {r}");
     }
-    // A section's label: its top 1.524 mm under the view's frame (geometry + 2 mm x scale each side, at least 0.68 in
+    // A section's label: its top 1.524 mm under the view's frame (5 % of its longer side out, at least 0.68 in
     // high), centred (live section-label-gap-1123: the 10 mm block 5.160 mm under its lines at 1:1, 5.524 at 2:1).
-    assert!((super::build::frame_gap(10.0, 1.0) - 5.160).abs() < 1e-3 && (super::build::frame_gap(20.0, 2.0) - 5.524).abs() < 1e-3);
+    let gap = |w: f64, h: f64| super::build::frame_gap([0.0, 0.0], [w, h]);
+    assert!((gap(40.0, 10.0) - 5.160).abs() < 1e-3 && (gap(80.0, 20.0) - 5.524).abs() < 1e-3);
+    // Live vp136-scale-ratio (1:2), drw-view-properties-scale-typed (2:1): how far below its view's middle each scale
+    // label of the 40 x 30 x 10 block sits (the label's middle, 1.55 mm under its top).
+    for (w, h, below) in [(20.0, 5.0, 11.7), (15.0, 5.0, 11.7), (20.0, 15.0, 11.7), (24.75, 18.37, 13.5), (80.0, 20.0, 17.1), (60.0, 20.0, 16.1), (80.0, 60.0, 37.1), (98.99, 73.48, 44.8)] {
+        assert!((h / 2.0 + gap(w, h) + 1.55 - below).abs() < 0.06, "{w} x {h}: {} / {below}", h / 2.0 + gap(w, h) + 1.55);
+    }
     let section = ViewId(5);
     for turned in [false, true] {
         if turned && let ViewKind::Section { line, .. } = &mut drawing.sheets[0].view_mut(section).unwrap().kind {
@@ -4134,8 +4140,7 @@ fn a_detail_label_hangs_under_its_whole_circle() {
         let built = render_sheet(&drawing, 0, &sources, &cache, false).unwrap();
         assert!(matches!(drawing.sheets[0].view(section).unwrap().kind, ViewKind::Section { .. }));
         let pl = built.placement(section).unwrap();
-        let scale = views::view_scale(&drawing.sheets[0], section);
-        let gap = (2.0 * scale).max((17.272 - (pl.max[1] - pl.min[1])) / 2.0) + 1.524;
+        let gap = super::build::frame_gap(pl.min, pl.max);
         let t = built.geometry.texts.iter().find(|t| built.picks.get(t.pick as usize) == Some(&PickTarget::ViewLabel(section))).expect("SECTION A - A");
         assert!((t.pos[0] - (pl.min[0] + pl.max[0]) / 2.0).abs() < 1e-6 && (t.pos[1] - (pl.min[1] - gap)).abs() < 1e-6, "turned {turned}: {t:?} / {pl:?}");
     }
@@ -5935,7 +5940,7 @@ fn centerline_extends_past_its_picks() {
     let drawing = Drawing::default();
     let env = sheet::PlainEnv { drawing: &drawing, scale: 1000.0 };
     let mut s = Sheet::default();
-    s.annotations.push(Annotation { id: 1, kind: AnnotationKind::Centerline { view: ViewId(1), a: [0.01, 0.02], b: [0.05, 0.02] }, ..Default::default() });
+    s.annotations.push(Annotation { id: 1, kind: AnnotationKind::Centerline { view: ViewId(1), a: [0.01, 0.02], b: [0.05, 0.02], tips: [0.0; 2] }, ..Default::default() });
     let mut g = sheet::SheetGeometry::new(420.0, 297.0);
     g.add_annotations(&s, &env);
     let l = g.lines.iter().find(|l| l.style == sheet::LineStyle::Centerline).expect("the centerline");
