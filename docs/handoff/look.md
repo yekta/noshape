@@ -13,8 +13,11 @@ Branch `agent/look-icons`, worktree `/root/projects/noshape-wt/look-icons`.
   the icon test reads pixels, and before land.sh's rebase; render's tests passed earlier on the same cube code.
 - **Committed on top, not queued:** `af1ffbc052`, 108 more icons (files, FeatureScript, versions, releases, table cells, text,
   inspection), 463 in all. app-core's tests haven't run on it. Land it when the first land is through.
-- **View cube:** `crates/render/src/overlay/solid_cube.rs`, colours in `solid_colors` (`crates/app-core/src/view_cube.rs`). Seen in the app in
-  light, idle only: `/root/look-scratch/out/app1/l1.png` (good). **Not seen yet: dark, and every hover state.**
+- **View cube:** `crates/render/src/overlay/solid_cube.rs`, colours in `solid_colors` (`crates/app-core/src/view_cube.rs`). Seen in the
+  app in light and dark, idle and hovered (front face, corner, two outline edges, arrow, arc), all right:
+  `/root/look-scratch/out/app2/cube-states.png` (its two rows are both light), `out/app3/dark-all.png`. **To fix:** the idle arrows are too faint in dark.
+- `NOSHAPE_THEME=light|dark` only turns the new look on; light or dark still follows the app's own dark mode setting (`darkMode` in
+  `preferences.json`), until `noshape-theme` decides it.
 
 ## Icons
 
@@ -39,17 +42,15 @@ Branch `agent/look-icons`, worktree `/root/projects/noshape-wt/look-icons`.
   outer edges light; from an inner gap that light is away from the pointer.
 - The face labels still use the sketch text font; they should get the theme's font.
 
-## Running
+## Pictures of the app
 
-- A local loop waits until about 11:50 UTC for vibe2's load to fall below 24, then writes the light and dark hover pictures to
-  `/root/look-scratch/out/app2` (`h-light*.png`, `h-dark*.png`: idle, then front face, corner, top edge, outline edge, arrow, arc). If that
-  folder is missing, run it again: `~/agents/look-shot.sh <light|dark> <file> <out.png> [x y …]` on vibe2. **Look at the load first**;
-  no app runs there at 24 or more. It uses `~/agents/look-icons/target/debug/noshape`, built with 277 icons and the present cube.
+`~/agents/look-shot.sh <light|dark> <file> <out.png> [x y …]` on vibe2 (source `/root/look-scratch/shot.sh`; sets dark mode in its own scratch
+home). **Look at the load first**: no app runs there at 24 or more. It uses `~/agents/look-icons/target/debug/noshape`, built with 277 icons.
 
 ## Next
 
 1. If the land fails, fix it first. Then app-core's `--lib` tests on `af1ffbc052` and land it.
-2. Judge the hover and dark pictures, adjust the cube, send the lead the paths.
+2. Raise the cube's idle arrows in dark.
 3. The 3D look, once `noshape-theme` is on main (not there at the last look): everything in `[view3d]`, light, edges, planes, ground shadow,
    highlights, sketch graphics; at most 1 ms more GPU time per frame on the NIST assembly, measured on a Mac before and after. Move the
    role table and `solid_colors` into the theme files.
