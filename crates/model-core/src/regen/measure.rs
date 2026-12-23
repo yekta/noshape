@@ -1336,19 +1336,34 @@ mod tests {
     }
 
     /// Show calculation variance (G31) as live shows it: a 60 × 40 × 20 mm block of 0.831 lb and its top face (live 1731),
-    /// a 40 × 30 × 10 one of 0.071 lb (mp410-variance s20).
+    /// a 40 × 30 × 10 one of 0.071 lb (mp410-variance s20), a 90 × 90 × 5 plate with 64 holes Ø5 (live variance64-1223 a).
     #[test]
     fn mass_property_variance_is_lives() {
         let near = |x: f64, want: f64| (x - want).abs() <= 5e-4 * want;
         // (Live's lb and lb mm² here; the model is in metres and kg.)
         const LB: f64 = 0.45359237;
-        for (size, density, volume, area, inertia, mass) in [([0.06, 0.04, 0.02], 7850.0, 1.321, 3.634e-2, 1.058e-4, 2.912e-9), ([0.04, 0.03, 0.01], 2700.0, 5.241e-1, 2.289e-2, 2.646e-5, 1.156e-9)] {
-            let block = k::make_box(&k::Plane::xy(), size[0], size[1], size[2]).unwrap();
-            let ctx = Context { bodies: vec![body(0, block)].into(), ..Default::default() };
+        let block = |x: f64, y: f64, z: f64| k::make_box(&k::Plane::xy(), x, y, z).unwrap();
+        let plate = {
+            let hole = |i: usize| {
+                let c = DVec3::new((i / 8 + 1) as f64, (i % 8 + 1) as f64, 0.0) * 0.01;
+                k::make_wire(&[k::make_circle(c, DVec3::Z, 0.0025).unwrap()]).unwrap()
+            };
+            let top = block(0.09, 0.09, 0.005).faces().into_iter().find(|f| f.bounding_box(false).unwrap().max.z < 1e-6).unwrap();
+            let face = k::make_face(&k::Plane::xy(), &top.wires()[0], &(0..64).map(hole).collect::<Vec<_>>()).unwrap();
+            k::extrude(&face, DVec3::Z * 0.005).unwrap().shape
+        };
+        let p = k::mass_properties(&plate).unwrap();
+        assert!(plate.faces().len() == 70 && (p.mass * 1e9 - 34216.8147).abs() < 1e-3, "{} faces, {} mm³", plate.faces().len(), p.mass * 1e9);
+        for (name, solid, density, volume, area, inertia, mass) in [
+            ("block", block(0.06, 0.04, 0.02), 7850.0, 1.321, 3.634e-2, 1.058e-4, 2.912e-9),
+            ("small block", block(0.04, 0.03, 0.01), 2700.0, 5.241e-1, 2.289e-2, 2.646e-5, 1.156e-9),
+            ("plate", plate, 7850.0, 1.054, 3.246e-2, 7.544e-5, 2.324e-9),
+        ] {
+            let ctx = Context { bodies: vec![body(0, solid)].into(), ..Default::default() };
             let v = mass_property_variance(&ctx, &[], &|_| Some(density)).unwrap();
-            assert!(near(v.volume * 1e9, volume) && near(v.surface_area * 1e6, area) && near(v.mass.unwrap() / LB, mass), "{size:?}: {v:?}");
-            assert!(v.center_of_mass.to_array().iter().all(|c| near(c * 1e3, 1e-3)), "{size:?}: {v:?}");
-            assert!(v.inertia.to_cols_array().iter().all(|x| near(x * 1e6 / LB, inertia)), "{size:?}: {v:?}");
+            assert!(near(v.volume * 1e9, volume) && near(v.surface_area * 1e6, area) && near(v.mass.unwrap() / LB, mass), "{name}: {v:?}");
+            assert!(v.center_of_mass.to_array().iter().all(|c| near(c * 1e3, 1e-3)), "{name}: {v:?}");
+            assert!(v.inertia.to_cols_array().iter().all(|x| near(x * 1e6 / LB, inertia)), "{name}: {v:?}");
         }
         let a = k::make_box(&k::Plane::xy(), 0.06, 0.04, 0.02).unwrap();
         let top = a.faces().into_iter().find(|x| x.bounding_box(false).unwrap().min.z > 0.019).unwrap();
