@@ -2180,10 +2180,8 @@ impl PartStudioView {
         // plane's face is under the pointer: ~2 px (live dimplane-1122, behaviours "psui plane while dimensioning":
         // qa walk 1's (72, -3) inside Front lights nothing), 6 px with an ellipse picked (live plane-behind-1121); just
         // outside every face too (live sketch-fully-defined: Right's outline 1.5 px off).
-        if let Some(reach) = self.dimension_plane_reach(cx)
-            && matches!(r, None | Some(Reference::Plane(_) | Reference::FeaturePlane(_) | Reference::ConstructionPlane { .. }))
-        {
-            (r, pick) = self.plane_by_outline(vp.read(cx).pointer_position(), reach, vp, cx).map_or((None, None), |(r, id)| (Some(r), Some(id)));
+        if let Some(plane) = self.dimension_plane(r.as_ref(), vp, cx) {
+            (r, pick) = plane.map_or((None, None), |(r, id)| (Some(r), Some(id)));
         }
         // Live Onshape: the sketch's own plane (or face) is never
         // pre-highlighted while sketching on it, except a face for
@@ -2522,12 +2520,12 @@ impl PartStudioView {
                 // So is a plane lit by its outline only, as the pointer comes onto or leaves the outline over one face
                 // or over none (live sketch-fully-defined: Right's outline 1.5 px beside the sketch's own plane).
                 let by_outline = |this: &Self, id: Option<u32>| {
-                    let Some(reach) = this.dimension_plane_reach(cx) else { return false };
                     let plane = |r: &Reference| matches!(r, Reference::Plane(_) | Reference::FeaturePlane(_) | Reference::ConstructionPlane { .. });
-                    if id.and_then(|i| this.built.as_ref()?.picks.get(i)).is_some_and(|t| !plane(&t.reference)) {
-                        return false;
+                    let under = id.and_then(|i| this.built.as_ref()?.picks.get(i)).map(|t| &t.reference);
+                    match this.dimension_plane(under, vp, cx) {
+                        Some(lit) => lit.map(|(r, _)| r) != this.hover.clone().filter(plane),
+                        None => matches!(under, Some(Reference::SketchRegion { .. })) && this.hover.as_ref().is_some_and(plane),
                     }
-                    this.plane_by_outline(vp.read(cx).pointer_position(), reach, vp, cx).map(|(r, _)| r) != this.hover.clone().filter(plane)
                 };
                 if let Some((gpu, resolved)) = self.ui.sketch_gpu_hover
                     && (released || self.sketch_hover_id(gpu, cx) != resolved || by_outline(self, resolved))
@@ -3315,6 +3313,21 @@ impl PartStudioView {
             self.display.planes.iter().find(|q| q.reference == *r).is_some_and(|q| plane_seen_edge_on(q, vp))
         };
         round_pick || self.is_own_sketch_plane(r, cx) || self.plane_holds_lines(r, &picks, cx) || edge_on() || off_outline()
+    }
+
+    /// The plane the Dimension tool lights in place of `under`, what the pointer is on (`Some(None)`: nothing); `None`:
+    /// `under` stands. With nothing picked yet a plane's outline wins over the sketch's region it crosses (live2
+    /// hm1223-feel-flangeP s186: the Front plane's line through a ring is lit and picked).
+    fn dimension_plane(&self, under: Option<&Reference>, vp: &Entity<Viewport>, cx: &App) -> Option<Option<(Reference, u32)>> {
+        let by_outline = |reach: f64| self.plane_by_outline(vp.read(cx).pointer_position(), reach, vp, cx);
+        match under {
+            None | Some(Reference::Plane(_) | Reference::FeaturePlane(_) | Reference::ConstructionPlane { .. }) => self.dimension_plane_reach(cx).map(by_outline),
+            Some(Reference::SketchRegion { sketch, .. }) => {
+                self.sketch.as_ref().filter(|ed| ed.tool == Tool::Dimension && ed.tool_picks().is_empty() && ed.feature == *sketch)?;
+                by_outline(DIM_PLANE_OUTLINE_PX).map(Some)
+            }
+            _ => None,
+        }
     }
 
     /// With entities picked for a dimension, the reach in px of a plane's outline: ~2 px (live dimplane-1122), 6 px
