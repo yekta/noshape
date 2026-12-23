@@ -303,7 +303,7 @@ fn constraint_glyph_colors(conflict: bool, external: bool, selected: bool, hover
 }
 
 /// The box of a constraint's tile.
-fn tile_box(tile: Div, look: &view_look::TileLook) -> Div {
+fn tile_box<T: Styled>(tile: T, look: &view_look::TileLook) -> T {
     let tile = tile.bg(gpui_kit::rgb_static(look.fill)).rounded(px(look.radius));
     match look.edge {
         Some(edge) => tile.border_1().border_color(gpui_kit::rgb_static(edge)),
