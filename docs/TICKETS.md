@@ -6,7 +6,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 
 ## qa 12-23 15:4x: v0.4.111's 130 open takes, replayed on 04e2763054 (suites/cand1223): 73 match
 
-57 don't. The same 57 on v0.4.110's app: 49 differ at the same step, 7 at another one, 1 matches there (ec116-reedit-swap, being replayed). Those without a ticket so far, sides not looked at one by one unless said:
+57 don't. The same 57 on v0.4.110's app: 49 differ at the same step, 7 at another one, 1 matches there (ec116-reedit-swap: replayed 12-23 15:58, matches 3 of 3 on both apps, no ticket). Those without a ticket so far, sides not looked at one by one unless said:
 
 - [ ] P2 **SKETCH-GLYPH-CLICK-FLOW (skasm)** (side: ours): hm1217-flow t1 and t2 s222: a click 40 px above the point (25, 20), on a constraint tile by the take's name for it ("off-glyph"), selects one thing in live, nothing in ours. Both takes matched on 12-18; v0.4.110 fails the same way.
 - [ ] P2 **PICKS-1223 (psui)** (side: ours probably): hm1223-userflow6 t1 and t2 s189 (recorded today): after clicks on the top at (15, 27, 3) and (40, 3, 3) live's readout gives an area, 38.722 mm2, ours a face tangent angle, 29.570 deg. sel27-fillet-preselect-chain s6: after Loop/chain on a face, Fillet lists "Edge of Fillet 1" first in live, "Edge of Extrude 1" in ours. gd457-drag-wide-lr s9: nothing selected in live, one thing in ours. overlap-two-parts-menu-rows s7: one item in the dialog's first field in live, two in ours. ev1214-probe-drw-centerline-grips-find s10: one thing selected on the drawing in live, nothing in ours.
