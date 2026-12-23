@@ -89,4 +89,5 @@ def main():
         sheet(names, 1, 3, Path(tmp)).save(out.with_name(f"{out.stem}-1x.png"))
 
 
-main()
+if __name__ == "__main__":
+    main()

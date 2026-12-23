@@ -532,7 +532,7 @@ impl Render for LabsPrefsView {
         section(
             "Noshape Labs",
             // Live 1870, 1919: the blue flask, Labs on or off.
-            Some(crate::assets::icon("onshape-labs-blue", 20., cx).into_any_element()),
+            Some(crate::assets::icon("labs-blue", 20., cx).into_any_element()),
             v_flex()
                 .child(
                     check_row("pref-labs", on, tr("Enable users to access experimental, proof of concept features."))
