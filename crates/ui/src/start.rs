@@ -168,7 +168,7 @@ pub fn start_panel_name<E: Styled>(name: E) -> E {
     name.text_size(px(l.name)).font_weight(FontWeight(l.name_weight)).text_color(paint(t().bridge.text))
 }
 
-pub fn start_panel_section(section: Div) -> Div {
+pub fn start_panel_section<E: Styled>(section: E) -> E {
     section.border_t(px(t().size.border)).border_color(paint(s().panel.line))
 }
 
