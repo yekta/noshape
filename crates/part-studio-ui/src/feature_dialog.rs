@@ -3904,6 +3904,7 @@ impl FeatureDialog {
                         // others a 1 px #d7d7d7 underline.
                         div()
                             .id(SharedString::from(format!("seg-{path}-{id}")))
+                            .debug_selector(|| format!("tab:{path}:{id}"))
                             .map(|d| crate::ui_script::mark(d, || format!("tab:{}", crate::i18n::spec(label))))
                             .flex_grow(1.)
                             .flex_shrink_0()
@@ -3926,9 +3927,11 @@ impl FeatureDialog {
                                 // selection field: mirror-part-remove-boss-block-ok), but the Solid / Surface / Thin row
                                 // leaves it on the field (live's runtime since 11-21: loft-thin-ok, loft-surface-edges-ok,
                                 // sweep-thin-edge-no-trim-ok, extrude-thin-top-face-ok); the one already selected takes
-                                // it as any tab (live sw93-none and 4 more: Solid clicked on a new Sweep).
+                                // it as any tab (live sw93-none and 4 more: Solid clicked on a new Sweep), and so does Loft's
+                                // Thin after Surface (live loft-surface-thin-tabs s4 three times, lf360-tab-switch s13).
                                 let same = matches!(this.get_value(&path_s), Some(ParamValue::Enum(cur)) if *cur == id_s);
-                                if path_s != "bodyType" || same {
+                                let loft_thin = this.ty.id == "loft" && id_s == "THIN" && matches!(this.get_value(&path_s), Some(ParamValue::Enum(cur)) if cur == "SURFACE");
+                                if path_s != "bodyType" || same || loft_thin {
                                     window.focus(&this.focus, cx);
                                     this.keyboard_left = true;
                                 }

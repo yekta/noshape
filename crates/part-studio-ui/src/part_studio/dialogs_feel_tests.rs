@@ -4734,3 +4734,28 @@ fn a_pick_or_a_row_click_leaves_no_tooltip(cx: &mut TestAppContext) {
     press(cx, at);
     assert_eq!(rest(cx), None, "no tooltip after the row's click");
 }
+
+/// Live loft-surface-thin-tabs (three takes) and lf360-tab-switch: in a new Loft, Surface keeps the focus in Profiles, Thin
+/// after Surface leaves it nowhere, Solid after Thin puts it back in Profiles; fields-lf115-thin-mid-24: Thin straight from
+/// Solid keeps it in Profiles.
+#[gpui::test]
+fn lofts_thin_tab_after_surface_leaves_no_field_focused(cx: &mut TestAppContext) {
+    let (window, view, _, _) = block_part(cx, "loft-tab-focus");
+    let start = |cx: &mut TestAppContext| {
+        view.update(cx, |v, _| v.selection.clear());
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("loft", w, cx))).unwrap();
+        draw(cx, window);
+    };
+    let tab = |cx: &mut TestAppContext, label: &'static str| {
+        let at = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(label).expect("the tab").center();
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(at, Modifiers::default());
+        draw(cx, window);
+        let focus = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap()["focus"].clone();
+        focus["label"].as_str().or(focus["kind"].as_str()).unwrap_or_default().to_string()
+    };
+    start(cx);
+    assert_eq!(["tab:bodyType:SURFACE", "tab:bodyType:THIN", "tab:bodyType:SOLID"].map(|t| tab(cx, t)), ["Profiles", "none", "Profiles"], "Surface, Thin, Solid");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.cancel_edit(w, cx))).unwrap();
+    start(cx);
+    assert_eq!(tab(cx, "tab:bodyType:THIN"), "Profiles", "Thin straight from Solid");
+}
