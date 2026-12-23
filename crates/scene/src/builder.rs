@@ -870,7 +870,7 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
                     DisplayMode::Translucent => mesh.with_color([color[0], color[1], color[2], color[3].min(0.25)]).front_only(),
                     // Faces drawn flat in the background color hide what is behind
                     // them (live part-studio/61: white, unlit, only the edges show).
-                    DisplayMode::HiddenLine => mesh.with_color(theme::lin(0xffffff)).unlit(),
+                    DisplayMode::HiddenLine => mesh.with_color(theme::lin(crate::view_look::unshaded_face())).unlit(),
                 };
                 // (The renderer draws a preview's back faces under the datum
                 // planes and picked regions and its front faces over them.)

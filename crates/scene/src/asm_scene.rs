@@ -386,7 +386,7 @@ pub fn build(result: &AssemblyResult, opts: &AsmSceneOptions, cache: &mut AsmGpu
                 if !sketch {
                     inst = match mode {
                         DisplayMode::Translucent => inst.with_color([color[0], color[1], color[2], color[3].min(0.25)]).front_only(),
-                        DisplayMode::HiddenLine => inst.with_color(theme::lin(0xffffff)).unlit(),
+                        DisplayMode::HiddenLine => inst.with_color(theme::lin(crate::view_look::unshaded_face())).unlit(),
                         DisplayMode::ShadedWithEdges | DisplayMode::Shaded => inst,
                     };
                 }
