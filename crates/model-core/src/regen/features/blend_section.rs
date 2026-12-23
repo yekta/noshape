@@ -2855,15 +2855,22 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                 s = res.shape;
             }
             // (A concave chain's rounds fused at once, OCCT's fuses can lose the part where their lofts meet its walls
-            // tangentially (c2-impeller-loft's #38 round its loft side: three pieces): then in turn.)
+            // tangentially (c2-impeller-loft's #38 round its loft side: three pieces): then one round at a time, up to the
+            // first that fails (halves of them tried again and again took c2-genesis-trunk-hanger's Fillet 1 2.1 -> 6.2 s).)
             let mut open = s.open_edges()? > 0;
             let mut kept = open || within_tools(&named.shape, &s, op, &tools);
-            if tools.len() > 1
-                && (!kept || op == k::BooleanOp::Fuse && (open || s.count(ShapeType::Solid) != 1))
-                && let Some(acc) = join_in_turn(ev, op, &named, &tools, 1e-3 * spec.r1.max(spec.r2))?
-            {
-                (s, n) = (acc.shape, acc.names.faces);
-                (open, kept) = (false, true);
+            if tools.len() > 1 && (!kept || op == k::BooleanOp::Fuse && (open || s.count(ShapeType::Solid) != 1)) {
+                let mut acc = named.clone();
+                let mut all_kept = true;
+                for t in &tools {
+                    let (s1, n1) = bool_named_with(ev, op, &acc, std::slice::from_ref(t), &k::BooleanOptions::default())?;
+                    all_kept = all_kept && (s1.open_edges()? > 0 || within_tools(&acc.shape, &s1, op, std::slice::from_ref(t)));
+                    acc = NamedShape::new(s1, n1);
+                }
+                if all_kept && acc.shape.open_edges()? == 0 && acc.shape.count(ShapeType::Solid) >= 1 {
+                    (s, n) = (acc.shape, acc.names.faces);
+                    (open, kept) = (false, true);
+                }
             }
             if !open && !kept {
                 return Err(fail("the rounds' Booleans lost the part"));
@@ -6097,44 +6104,6 @@ fn sides_geometry(shape: &Shape, f1: usize, f2: usize, spec: &BlendSpec, flips: 
 /// common edge, on their tangent planes at the closest points.
 pub fn apart_senses(shape: &Shape, f1: usize, f2: usize, spec: &BlendSpec, flips: [bool; 2]) -> FResult<()> {
     sides_geometry(shape, f1, f2, spec, flips).map(|_| ())
-}
-
-/// Tools that lose the part when used all at once, used in halves, down to one at a time. One that fails is used again
-/// after the others, then with a tolerance; a fuse may leave pieces apart only at the last (c2-impeller-loft's #43: 33 tools
-/// along B-spline walls, two of them fused only once their neighbours are).
-fn join_in_turn(ev: &EvalCtx, op: k::BooleanOp, part: &NamedShape, tools: &[NamedShape], fuzzy: f64) -> FResult<Option<NamedShape>> {
-    let mut acc = part.clone();
-    let mut left: Vec<&[NamedShape]> = vec![tools];
-    for (fuzzy, apart) in [(0.0, false), (0.0, false), (fuzzy, false), (0.0, true)] {
-        let mut failed = Vec::new();
-        let mut next: Vec<&[NamedShape]> = left.into_iter().rev().collect();
-        while let Some(ts) = next.pop() {
-            if k::thread_cancelled() {
-                return Err(fail("cancelled"));
-            }
-            // (All of them at once lost the part already.)
-            let whole = ts.len() > 1 && ts.len() == tools.len();
-            let opts = k::BooleanOptions { fuzzy, tools_touch: ts.len() > 1, ..Default::default() };
-            let joined = if whole { None } else { super::sheetmetal_util::bool_named_with(ev, op, &acc, ts, &opts).ok() }.filter(|(s, _)| {
-                s.open_edges().is_ok_and(|n| n == 0)
-                    && (apart || op != k::BooleanOp::Fuse || s.count(ShapeType::Solid) <= acc.shape.count(ShapeType::Solid))
-                    && within_tools(&acc.shape, s, op, ts)
-            });
-            match joined {
-                Some((s, n)) => acc = NamedShape::new(s, n),
-                None if ts.len() > 1 => {
-                    let (a, b) = ts.split_at(ts.len() / 2);
-                    next.extend([b, a]);
-                }
-                None => failed.push(ts),
-            }
-        }
-        if failed.is_empty() {
-            return Ok(Some(acc));
-        }
-        left = failed;
-    }
-    Ok(None)
 }
 
 /// Whether a blend's Boolean left the part there: `after` has at most the tools' volume more (a fuse) or less (a cut)
