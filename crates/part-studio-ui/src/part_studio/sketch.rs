@@ -1277,7 +1277,21 @@ impl PartStudioView {
         const TOOL_REACH: f64 = 7.5;
         let screen = ed.screen_metric();
         match (d.sketch.point(e), screen) {
-            (Some(q), Some(_)) => ed.in_pixel_square(q, ed.pick_pixel_centre(p, Some(self.viewport.read(cx).pointer_position()))),
+            // A held point gives way to a free one in that one's own, wider reach (live2 hm1223-fixpick; live
+            // sketch-hover-over-d s73): out of reach itself then, for the hover and the press alike.
+            (Some(q), Some(_)) => {
+                let centre = ed.pick_pixel_centre(p, Some(self.viewport.read(cx).pointer_position()));
+                let square = ed.in_pixel_square(q, centre);
+                let sk = &d.sketch;
+                let held = |x| self.sketch_point_held(sk, x);
+                let free = || ed.free_point_over_fixed(sk, centre, &held);
+                let held_here = || sk.entities().any(|x| sk.point(x.id).is_some_and(|q| ed.in_pixel_square(q, centre)) && held(x.id));
+                match ed.tool {
+                    Tool::Trim => square,
+                    _ if square => !held(e) || free().is_none(),
+                    _ => free() == Some(e) && held_here(),
+                }
+            }
             (Some(q), None) => (q - p).length() <= r,
             // Text box lines stand for their glyphs; keep them.
             // Inside a region straight out from the curve, not a square round the pointer: live2 11-17's slanted iso
