@@ -13,6 +13,7 @@
 #include <array>
 #include <list>
 #include <map>
+#include <unordered_map>
 #include <memory>
 #include <numeric>
 #include <set>
@@ -3085,9 +3086,13 @@ using Spreads = std::vector<std::unique_ptr<Spread>>;
 // Points by where they are, in cubes.
 struct Cloud
 {
-  double                                          size;
-  std::map<std::array<int, 3>, std::vector<int>>  cubes;
-  std::vector<gp_Pnt>                             at;
+  struct Mix
+  {
+    size_t operator()(const std::array<int, 3>& c) const { return ((size_t)c[0] * 73856093u) ^ ((size_t)c[1] * 19349663u) ^ ((size_t)c[2] * 83492791u); }
+  };
+  double                                                         size;
+  std::unordered_map<std::array<int, 3>, std::vector<int>, Mix>  cubes;
+  std::vector<gp_Pnt>                                            at;
 
   std::array<int, 3> cube(const gp_Pnt& p) const { return {(int)std::floor(p.X() / size), (int)std::floor(p.Y() / size), (int)std::floor(p.Z() / size)}; }
   void               add(const gp_Pnt& p) { cubes[cube(p)].push_back((int)at.size()), at.push_back(p); }
@@ -3102,38 +3107,83 @@ struct Cloud
             return true;
     return false;
   }
+  // Takes the points within a cube's size of p out of the cubes, into `out`.
+  void move_near(const gp_Pnt& p, std::vector<int>& out)
+  {
+    const auto c = cube(p);
+    for (int i = 0; i < 27; ++i)
+      if (const auto in = cubes.find({c[0] + i % 3 - 1, c[1] + i / 3 % 3 - 1, c[2] + i / 9 - 1}); in != cubes.end())
+        for (size_t j = 0; j < in->second.size();)
+        {
+          const int k = in->second[j];
+          if (at[(size_t)k].SquareDistance(p) >= size * size)
+          {
+            ++j;
+            continue;
+          }
+          out.push_back(k);
+          in->second[j] = in->second.back();
+          in->second.pop_back();
+        }
+  }
 };
 
 // Marks the kept faces whose offset bounds nothing of the hollow that opens at the removed faces: it lies nearer than the
 // wall to some kept face, or in a hollow sealed off from them, which stays solid. (On points a tenth of the wall apart.)
 void mark_dead(std::vector<Kept>& kept, const std::vector<TopoDS_Shape>& removed, double t)
 {
-  const auto net = [t](const TopoDS_Face& f, const std::function<void(const gp_Pnt&, const gp_Vec&)>& take) {
-    const BRepAdaptor_Surface on(f);
-    BRepTopAdaptor_FClass2d   in(f, 1e-9);
-    double                    u0, u1, v0, v1, du = 0, dv = 0;
-    gp_Pnt                    p;
-    gp_Vec                    a, b;
-    BRepTools::UVBounds(f, u0, u1, v0, v1);
-    for (int i = 0; i < 81; ++i)
-      on.D1(u0 + (u1 - u0) * (i % 9) / 8.0, v0 + (v1 - v0) * (i / 9) / 8.0, p, a, b), du = std::max(du, a.Magnitude()), dv = std::max(dv, b.Magnitude());
-    const int nu = (int)std::clamp(du * (u1 - u0) / (0.1 * t), 8.0, 250.0), nv = (int)std::clamp(dv * (v1 - v0) / (0.1 * t), 8.0, 250.0);
-    if (work_steps((uint64_t)(nu * nv / 30)))
-      return;
-    for (int i = 0; i < nu * nv; ++i)
-      if (const gp_Pnt2d q(u0 + (u1 - u0) * (i % nu + 0.5) / nu, v0 + (v1 - v0) * (i / nu + 0.5) / nv); in.Perform(q) != TopAbs_OUT)
-      {
-        on.D1(q.X(), q.Y(), p, a, b);
-        if (const gp_Vec n = a.Crossed(b); n.Magnitude() > 1e-20)
-          take(p, n.Normalized() * (f.Orientation() == TopAbs_REVERSED ? 1 : -1));
-      }
+  // (Each face's points on all threads, its steps counted first.)
+  const auto net = [t](const std::vector<TopoDS_Face>& of) {
+    std::vector<std::vector<std::pair<gp_Pnt, gp_Vec>>> out(of.size());
+    std::vector<std::array<int, 2>>                     by(of.size(), {0, 0});
+    for (size_t k = 0; k < of.size(); ++k)
+    {
+      const BRepAdaptor_Surface on(of[k]);
+      double                    u0, u1, v0, v1, du = 0, dv = 0;
+      gp_Pnt                    p;
+      gp_Vec                    a, b;
+      BRepTools::UVBounds(of[k], u0, u1, v0, v1);
+      for (int i = 0; i < 81; ++i)
+        on.D1(u0 + (u1 - u0) * (i % 9) / 8.0, v0 + (v1 - v0) * (i / 9) / 8.0, p, a, b), du = std::max(du, a.Magnitude()), dv = std::max(dv, b.Magnitude());
+      const int nu = (int)std::clamp(du * (u1 - u0) / (0.1 * t), 8.0, 250.0), nv = (int)std::clamp(dv * (v1 - v0) / (0.1 * t), 8.0, 250.0);
+      if (!work_steps((uint64_t)(nu * nv / 30)))
+        by[k] = {nu, nv};
+    }
+    OSD_Parallel::For(0, (int)of.size(), [&](int k) {
+      const auto [nu, nv] = by[(size_t)k];
+      if (nu == 0)
+        return;
+      const TopoDS_Face&        f = of[(size_t)k];
+      const BRepAdaptor_Surface on(f);
+      BRepTopAdaptor_FClass2d   in(f, 1e-9);
+      double                    u0, u1, v0, v1;
+      gp_Pnt                    p;
+      gp_Vec                    a, b;
+      BRepTools::UVBounds(f, u0, u1, v0, v1);
+      for (int i = 0; i < nu * nv; ++i)
+        if (const gp_Pnt2d q(u0 + (u1 - u0) * (i % nu + 0.5) / nu, v0 + (v1 - v0) * (i / nu + 0.5) / nv); in.Perform(q) != TopAbs_OUT)
+        {
+          on.D1(q.X(), q.Y(), p, a, b);
+          if (const gp_Vec n = a.Crossed(b); n.Magnitude() > 1e-20)
+            out[(size_t)k].emplace_back(p, n.Normalized() * (f.Orientation() == TopAbs_REVERSED ? 1 : -1));
+        }
+    });
+    return out;
   };
   Cloud                            faces{0.999 * t, {}, {}}, open{t, {}, {}}, sides{0.5 * t, {}, {}};
   std::vector<std::vector<gp_Pnt>> off(kept.size());
-  for (size_t k = 0; k < kept.size(); ++k)
-    net(kept[k].face, [&](const gp_Pnt& p, const gp_Vec& n) { faces.add(p), off[k].push_back(p.Translated(n * t)); });
+  std::vector<TopoDS_Face>         walls, away;
+  for (const Kept& K : kept)
+    walls.push_back(K.face);
   for (const TopoDS_Shape& f : removed)
-    net(TopoDS::Face(f), [&](const gp_Pnt& p, const gp_Vec&) { open.add(p); });
+    away.push_back(TopoDS::Face(f));
+  const auto on_walls = net(walls);
+  for (size_t k = 0; k < kept.size(); ++k)
+    for (const auto& [p, n] : on_walls[k])
+      faces.add(p), off[k].push_back(p.Translated(n * t));
+  for (const auto& ps : net(away))
+    for (const auto& x : ps)
+      open.add(x.first);
   OSD_Parallel::For(0, (int)kept.size(), [&](int k) {
     std::vector<gp_Pnt>& o = off[(size_t)k];
     o.erase(std::remove_if(o.begin(), o.end(), [&](const gp_Pnt& p) { return faces.any(p, [](int) { return true; }); }), o.end());
@@ -3183,24 +3233,23 @@ void mark_dead(std::vector<Kept>& kept, const std::vector<TopoDS_Shape>& removed
     }
   }
   // (From the opening on, over sides near one another: by a fold the cavity's side is a straight piece no face's offset is.)
-  std::vector<char> seen(of.size(), 0);
+  // (A point reached leaves its cube: none is asked about twice; done once every face is reached.)
+  std::vector<char> starts(of.size(), 0);
   std::vector<int>  next;
+  OSD_Parallel::For(0, (int)of.size(), [&](int i) { starts[(size_t)i] = open.any(sides.at[(size_t)i], [](int) { return true; }); });
   for (size_t i = 0; i < of.size(); ++i)
-    if (open.any(sides.at[i], [](int) { return true; }))
-      seen[i] = 1, next.push_back((int)i);
+    if (starts[i])
+      next.push_back((int)i);
+  size_t dead = kept.size();
   for (Kept& K : kept)
     K.dead = true;
-  while (!next.empty())
+  while (!next.empty() && dead > 0)
   {
     const int i = next.back();
     next.pop_back();
-    if (of[(size_t)i] < kept.size())
-      kept[of[(size_t)i]].dead = false;
-    sides.any(sides.at[(size_t)i], [&](int j) {
-      if (!seen[(size_t)j])
-        seen[(size_t)j] = 1, next.push_back(j);
-      return false;
-    });
+    if (of[(size_t)i] < kept.size() && kept[of[(size_t)i]].dead)
+      kept[of[(size_t)i]].dead = false, --dead;
+    sides.move_near(sides.at[(size_t)i], next);
   }
 }
 
