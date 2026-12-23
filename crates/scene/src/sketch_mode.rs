@@ -5792,6 +5792,18 @@ impl SketchEditor {
         self.in_pixel_square(q, self.pick_pixel_centre(p, None))
     }
 
+    /// With Dimension on, a line exactly under the pointer is taken before a construction circle beside it, which wins from
+    /// 1 px off the line (live2 hm1223-polyscan, both takes; ev1211-polygon-dims-undo-redo s26). With no tool the circle
+    /// wins there too (live2 hm1223-circleoverside2).
+    pub fn line_before_circle(&self, sk: &Sketch, picked: EntityId, p: DVec2) -> EntityId {
+        let circle = sk.entity(picked).is_some_and(|e| e.construction && e.kind() == EntityKind::Circle);
+        if self.tool != Tool::Dimension || !circle {
+            return picked;
+        }
+        let off = |e: EntityId| self.screen_metric().map_or_else(|| sk.distance_to(e, p), |m| sk.screen_distance_to(e, p, &m)).unwrap_or(f64::MAX);
+        sk.entities().find(|e| e.kind() == EntityKind::Line && off(e.id) < self.world_per_px * 0.5).map_or(picked, |e| e.id)
+    }
+
     /// The centre of the pixel the pointer is on, for a pick at plane point `p`: the viewport's `pointer` (screen px)
     /// when `p` is its place or its pixel point, else the pointer `p` is the pixel point of (a click sent without a move).
     pub fn pick_pixel_centre(&self, p: DVec2, pointer: Option<DVec2>) -> DVec2 {
@@ -18798,6 +18810,24 @@ mod tests {
                 assert!((e0.x - 30.5655).abs() < 0.05, "{mode}: no snap to the end's x: {e0}");
             }
         }
+    }
+
+    /// Live2 hm1223-polyscan (3.63 px/mm, Dimension on): a polygon's side, its construction circle 1.7 px inside it.
+    #[test]
+    fn dimension_takes_the_line_it_is_exactly_on_before_a_construction_circle() {
+        let (mut ed, mut d) = editor(Tool::Dimension);
+        ed.world_per_px = 2.754e-4;
+        ed.screen_map = Some((DVec2::ZERO, v(2.754e-4, 0.0), v(0.0, -2.754e-4)));
+        let r = 9.9131e-3;
+        let circle = d.sketch.add_circle(DVec2::ZERO, r);
+        let side = d.sketch.add_line(v(r, -5.7e-3), v(r, 5.7e-3));
+        d.sketch.set_construction(circle, true).unwrap();
+        let mut at = |tool: Tool, px: f64| {
+            ed.tool = tool;
+            ed.line_before_circle(&d.sketch, circle, v(r + px * 2.754e-4, 3.0e-3))
+        };
+        assert_eq!([-1.0, 0.0, 1.0].map(|px| at(Tool::Dimension, px)), [circle, side, circle]);
+        assert_eq!(at(Tool::Select, 0.0), circle, "with no tool the circle");
     }
 
     /// Live ev1215-sketch-line-tangent-from-outside-arc-lower s26 (0.275 mm/px): the Line tool rests on an arc's middle,

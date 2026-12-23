@@ -1355,6 +1355,7 @@ impl PartStudioView {
             }
             None => data.sketch.pick_on_screen_in(p, r, report, None, &|q| (q - p).length() <= r),
         }?;
+        let e = ed.line_before_circle(&data.sketch, e, p);
         // A sketch point on the Origin is taken before the Origin (live sk-1 dim-hv-two-points: the line's start there);
         // so is one on a model circle's centre its snap used (live2 hm1218-glyphs s240: the snapped circle's centre).
         let on = |q: DVec2| move |x: &&noshape_sketch::Entity| !x.external && matches!(x.geometry, noshape_sketch::Geometry::Point { pos } if (pos - q).length() <= ed.world_per_px * 1e-3);
