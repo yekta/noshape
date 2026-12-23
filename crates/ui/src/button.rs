@@ -1,9 +1,9 @@
-use crate::{line, medium, paint, t};
+use crate::{line, paint, t};
 pub use gpui_kit::component::button::Button;
 use gpui_kit::component::Disableable as _;
 use gpui_kit::component::button::{ButtonCustomVariant, ButtonVariants as _, pressed_inset_shadow};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{Div, ElementId, InteractiveElement as _, IntoElement, ParentElement as _, SharedString, Styled as _, div, px};
+use gpui_kit::{Div, ElementId, FontWeight, InteractiveElement as _, IntoElement, ParentElement as _, SharedString, Styled as _, div, px};
 use noshape_theme::{Color, ToolPressed};
 
 /// How much a button stands out.
@@ -83,7 +83,7 @@ pub fn button(id: impl Into<ElementId>, label: impl Into<SharedString>, kind: Ki
         .h(px(t.button.height))
         .px(px(t.button.padding))
         .when(kind == Kind::Secondary, |b| b.border(px(t.size.border)).border_color(paint(t.button.outline)))
-        .child(div().text_size(px(t.font.size.body)).font_weight(medium()).child(label.into()))
+        .child(div().text_size(px(t.font.size.body)).font_weight(FontWeight(t.button.weight)).child(label.into()))
 }
 
 /// A square button with an icon: a dialog's ✓ and ✕, a panel header's tools.
@@ -109,7 +109,7 @@ pub fn tool_button(id: impl Into<ElementId>, icon: impl IntoElement, label: Opti
     tool(id, state)
         .when(!labelled, |b| b.w(px(t.size.control)))
         .when(labelled, |b| b.px(px(t.space.sm)))
-        .child(line(t.space.xs + t.space.xxs).child(icon_of(icon, state)).children(label.map(|l| div().text_size(px(t.font.size.body)).font_weight(medium()).child(l))))
+        .child(line(t.space.xs + t.space.xxs).child(icon_of(icon, state)).children(label.map(|l| div().text_size(px(t.font.size.body)).font_weight(FontWeight(t.tool.weight)).child(l))))
 }
 
 /// The tool half of a split tool: its right side meets the [`tool_caret`].

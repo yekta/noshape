@@ -60,7 +60,7 @@ fn checkbox(on: bool, focused: bool, state: State) -> Div {
     let (fill, outline) = match (on, state) {
         (true, _) => (t.accent.fill, t.accent.fill),
         (false, State::Hover | State::Pressed) => (t.surface.panel, t.text.primary),
-        (false, _) => (t.surface.panel, t.border.control),
+        (false, _) => (t.surface.panel, t.boolean.line),
     };
     div()
         .flex()
