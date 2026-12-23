@@ -2001,6 +2001,7 @@ impl AssemblyView {
             .h(px(24.))
             .pl(px(6.))
             .pr_1()
+            .joined()
             .gap_1p5()
             .rounded_sm()
             .text_sm()
@@ -4268,6 +4269,7 @@ impl AssemblyView {
                 h_flex()
                     .h(px(30.))
                     .ml(px(-3.))
+                    .joined()
                     .gap(px(3.))
                     .child(icon_btn("anim-play", "anim-play", "Play", playing).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         if !this.anim.as_ref().is_some_and(|a| a.playing) {
@@ -4398,6 +4400,7 @@ impl AssemblyView {
         if let Some(st) = self.ui.ds_name.clone() {
             body = body.child(
                 h_flex()
+                    .joined()
                     .gap(px(4.))
                     // Live asm-display-states-open-escape: Esc in the name box closes the panel, nothing focused.
                     .capture_key_down(cx.listener(|this, e: &KeyDownEvent, window, cx| {
@@ -4459,6 +4462,7 @@ impl AssemblyView {
             };
             body = body.child(
                 h_flex()
+                    .joined()
                     .gap(px(2.))
                     .child(field)
                     .child(icon_button("ds-update", "refresh", "Update this display state", differs, cx).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {

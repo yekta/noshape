@@ -493,6 +493,7 @@ impl PartStudioView {
                     .pl(px(3.))
                     .pr(px(4.))
                     .py(px(3.))
+                    .joined()
                     .gap(px(1.))
                     .child(
                         crate::ui_script::mark(div().id("matlib-select"), || "dropdown:Library".into())

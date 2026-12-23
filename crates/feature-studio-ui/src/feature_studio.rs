@@ -2187,6 +2187,7 @@ impl FeatureStudioView {
             h_flex()
                 .flex_none()
                 .relative()
+                .joined()
                 .gap(px(2.))
                 .child(
                     crate::ui::tool_group(

@@ -488,6 +488,7 @@ impl DrawingEditor {
                         h_flex()
                             .px(px(8.))
                             .pt(px(4.))
+                            .joined()
                             .gap(px(6.))
                             .child(div().capture_any_mouse_down(cx.listener(Self::checkbox_down)).child(crate::drawing_chrome::DrCheckbox::new("se-offset").label("Offset").checked(offset.is_some()).on_click(cx.listener(|this, _: &bool, w, cx| this.toggle_edit_offset(None, w, cx)))))
                             .when_some(offset.clone(), |r, st| {

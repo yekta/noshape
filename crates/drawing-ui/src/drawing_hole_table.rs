@@ -566,6 +566,7 @@ impl DrawingEditor {
             .tooltip(crate::ui::tooltip(tip))
             .h(px(26.))
             .px(px(4.))
+            .joined()
             .gap(px(2.))
             .child(chevron)
             .child(div().flex_1().text_size(px(13.33)).text_color(ink).child(name))

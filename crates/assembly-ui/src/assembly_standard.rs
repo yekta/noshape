@@ -580,6 +580,7 @@ impl AssemblyView {
                 .child(
                     h_flex()
                         .justify_center()
+                        .joined()
                         .gap(px(4.))
                         .py(px(6.))
                         .child(btn("std-props-save", "Save").on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.std_props_done(true, cx))))

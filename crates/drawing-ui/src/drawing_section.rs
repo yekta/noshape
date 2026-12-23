@@ -514,6 +514,7 @@ impl DrawingEditor {
                                 h_flex()
                                     .h(px(30.))
                                     .px(px(4.))
+                                    .joined()
                                     .gap(px(6.))
                                     .child(crate::drawing_chrome::DrCheckbox::new("ds-cut-angle").label("Cut angle").checked(angle_on).on_click(cx.listener(|this, v: &bool, window, cx| {
                                         if let Some(d) = &mut this.section_dlg {
@@ -638,6 +639,7 @@ impl DrawingEditor {
                                 h_flex()
                                     .h(px(30.))
                                     .px(px(4.))
+                                    .joined()
                                     .gap(px(6.))
                                     .child(crate::drawing_chrome::DrCheckbox::new("ds-offset").label("Offset").checked(d.offset.is_some()).on_click(cx.listener(|this, v: &bool, w, cx| this.toggle_section_offset(*v, w, cx))))
                                     .when_some(d.offset.as_ref().map(|x| x.0.clone()), |e, st| {

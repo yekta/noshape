@@ -129,6 +129,7 @@ impl DrawingEditor {
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
                     h_flex()
+                        .joined()
                         .gap_1()
                         .child(div().flex_1().font_weight(FontWeight::SEMIBOLD).child(title))
                         .when(checkmark, |h| {

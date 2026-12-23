@@ -318,6 +318,7 @@ impl AddItemsDialog {
         h_flex()
             .px(px(6.))
             .py(px(4.))
+            .joined()
             .gap(px(4.))
             .border_b_1()
             .border_color(gpui_kit::rgb(0xdddddd))

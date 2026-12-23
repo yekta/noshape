@@ -236,6 +236,7 @@ impl DrawingEditor {
                         .child(body)
                         .child(
                             h_flex()
+                                .joined()
                                 .gap(px(6.))
                                 .p(px(10.))
                                 .justify_end()

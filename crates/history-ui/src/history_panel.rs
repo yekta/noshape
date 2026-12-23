@@ -2378,6 +2378,7 @@ impl Render for HistoryPanel {
                                         h_flex()
                                             .px(px(12.))
                                             .pt(px(6.))
+                                            .joined()
                                             .gap(px(6.))
                                             .flex_none()
                                             .child(filter_toggle("hist-merges", "hide-merges", self.hide_merges, cx).map(|d| crate::ui_script::mark(d, || merges_tip.into())).tooltip(crate::ui::tooltip(merges_tip.trim_start_matches("button:"))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
