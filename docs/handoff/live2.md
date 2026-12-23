@@ -1,4 +1,4 @@
-# live2 handoff (12-22 23:46 UTC): RESUME HERE
+# live2 handoff (12-23 01:24 UTC): RESUME HERE
 
 live2 captures live Onshape for the other agents (UI takes, REST probes) and answers their questions. Everything older: docs/handoff/archive/live2.md.
 Scratch = /root/live2-scratch/l24 (`l24` below); recorder = /root/live2-scratch/uip/run.mjs + patch.js + selpx.py.
@@ -23,29 +23,19 @@ Scratch = /root/live2-scratch/l24 (`l24` below); recorder = /root/live2-scratch/
 - The recorder deletes every tab made while a take runs: make new starts between two takes, holding the queue's lock (l24/c421/mkstarts-gap.sh, mkcfgdrw.js: config-block-drawing and config2-block-drawing on L2).
 - "EDGE = over 60 orange px in a view's box" is a convention our test export copies: a short edge under the tool's cursor (51 to 57 px) reads [].
 
-## Settled 12-22 evening (all in live/REQUESTS.md)
-- COINCIDENT-N-LINES and -2 (skasm), closed: slide = the foot on line 1 of the nearest plumb start. With the far line the only plumb one ((e), coinlines-g2) that line's direction wins, drawn second or third: line 1 turned about its midpoint, slid by the plumb foot (l24/c421/erule.py, 0.0001 mm). Which direction wins: see COINCIDENT-N-LINES-3 below.
-- SLOT-RIM-DRAG (skasm): Newton on |centre - Point| - r from the old centre, W = diag(1, 1/7), path doesn't matter; user's s648 exact. live/skasm/slot-rim-1222.json.
-- psui: held sketch line (heldline-1222.json), DRW-CLOSED-SHEET-REF, IMAGE-LIBRARY-SEARCH (matrix-open-1222.json), DRW-EXT-OVER-EDGE's reach is in screen px (extoveredge.json `zoom`), no reference card without a configuration (refcard3), MEASURE: 1900 = the three faces added up.
-- drw-insert-view-top-1to1 and the old ISO sheet takes: closed. On main: 1e67644a9a, 06d4af8368 (Keep tools), e65d1fdbd5 (ea167-trim), all named in the relay for qa.
-
-- Closed since 22:07: DIA-ARROW-NEAR-RIM (psui/dia-arrow-1222.json), DRW-REFCARD (a) to (d) (drawing/refcard.json), PTCIRCLE-LEVEL (sketch/ptcircle-level.json), core's IMPELLER-43. ce23b55d47 (cm375, fa143) is on main and named in the relay.
-
-## Settled since 23:04
-- COINCIDENT-N-LINES-3 closed: the NEAREST plumb line's x reach decides (at least as wide as line 1 = line 1's direction, narrower = the plumb line's); 17 of 17 takes. skasm coded it (a9c7fb0c5b, not landed). Starts level with the Origin: assumed by symmetry, no take.
-- HINGE-LIMIT-STEPS closed: live/skasm/hinge-limit-1222.json. 89.7217 deg is the pointer's own angle, one move further reads exactly 90; ours maps the pointer to 103.7 deg. In REQUESTS and the relay; skasm's last message still waited for it, so point it there.
-- d84c041146 (hole452-chain-inch, -gap-blind-25-ok) is on main, named in the relay for psui and qa. Nothing of mine is queued to land.
+## Settled since 23:48 (all in live/REQUESTS.md and the relay)
+- skasm: RIM-DRAG-PATH (live/skasm/rim-drag-1222.json), DIM-INSIDE-LOOP (sketch/dimloop.json), HINGE stays P3 without a retake.
+- psui: FILLED-FIELD-ROW (psui/filled-field-row-1223.json), EXTEND-PICKED-LINE-COLOUR (sketch/extpicked.json), LINEREACH-DRAW (sketch/linereach-1223.json, two identical takes).
+- qa 19:48: items 1, 3 to 6. 5ef86a5f5e (doc-units-angle-decimals, ps-shift-mod-click-faces) is on main and named. ff754554 (four dr441 takes, pi193-int-dim-length) is queued; needed LAND_BIG_DELETE=1, because the Insert dialog now lists one Part Studio instead of 30. "live2 uip dr441" is deleted.
 
 ## Recording or queued, and where each answer goes
-- FIRST, skasm RIM-DRAG-PATH: (b), (c), (d) answered, live/skasm/rim-drag-1222.json. To come: hm1222-rimstop-a (L4; its first take crashed) and -e (L2): `python3 c421/rimread.py <name>`; labels <case>-n<moves>, r = repeated, "-undone" = after Ctrl+Z (must read the start again), -a's j-up = 3 moves, then one 40 px jump. Add both to the json, REQUESTS and the relay. The sketch data doesn't change while the button is held: only values after release count.
-- skasm DIM-INSIDE-LOOP: the 8.25688 mm dimension is made after 0.3, 4 and 9 s of rest. dimloop-L0--t2 and dimloop-rect (labels lr1, lr2, tb1, tb2, lr-once, lr-5s, lr-mid, tb-out) to come: `python3 c421/loopread.py dimloop-...` -> sketch/dimloop.json.
-- psui FILLED-FIELD-ROW: hm1222-fieldrow-tag, -linear (L2), -mirror (L4); js c421/rowcls.js reads every row's class and colours (labels a, a2 = reopened Tag; c = not reopened; b, b2 = reopened Mirror / Linear pattern, which hold Extrude 2, not Extrude 1). Check that Linear's direction edge was taken.
-- psui: linereach, linereach2 (c411/ana_reach.py), extband2 -> sketch/extpicked.json. fl364-folder-drag-out, msp372-pick-then-open, measure-three-faces --t1/t2 (c421/cmpstate.py) -> REQUESTS 21:36.
-- skasm DRAGCLICK: hm1221-dragclick--t1 gives (a) to (d): the first click after the drag keeps the selection, the second clears it. From (e) on it's void (Ctrl+Z removed the circle). hm1222-dragclick2--t1/t2 has all cases, one line each: `python3 c421/dcread.py <name>` -> sketch/dragclick.json.
-- skasm: midspan (c420/ana_mid.py) -> levelpar.json `midspan`. arcmid -> arcmidsplit.json.
-- qa 19:48: asm41-tip (does the mate row's tooltip show values?), subasm-undo (already answered by behaviours.md), doc-units-angle-decimals (must start as Pascal), ps-shift-mod-click-faces, pi193-int-dim-length, the 13 vs-ps-* with vs-insert-set-last-viewed (L2; check that `variables` is read, and that their start documents get made), dr441-insert x3 last on L4.
-- The four dr441 takes (with export-empty-drawing) are last on L4, in their own document "live2 uip dr441" (e6b240f002e831c88a783bcf): a file rt/st/<take> names the state file lane.sh uses for that take, here .nstate-uip-4dr.json. The document is mine: delete it once they are read.
-- Lessons: a drag of 1 or 2 moves changes nothing, and Ctrl+Z after it removes the step before: put spare far Points in the setup. A line end within 8 px of being plumb with another end snaps VERTICAL (11 px is clear). "Target crashed" in rt/<name>.log = no output: queue it again.
+- skasm DRAGCLICK: hm1222-dragclick2--t1 answers all nine cases: the first click after any geometry drag does nothing at all (it neither clears nor selects, also with nothing selected, after 5 s, after Ctrl+Z), the second acts. --t2 (L2, recording): `python3 c421/dcread.py <name>` -> sketch/dragclick.json, REQUESTS, relay.
+- skasm ARC-MID-SPLIT: sketch/arcmidsplit.json has -a and -b (Origin arc not lit, not split; off the Origin 4 of 4 split). hm1222-arcmid-d (L2) draws the off-Origin arc first: `python3 c421/arcread.py hm1222-arcmid-d`.
+- skasm CIRCLE-OVER-SIDE: hm1223-circleoverside--t1/--t2 (L2; seed c421/mkcos.py). Labels <case><px from the side>:lit / :sel, `on` = Show constraints on. Check first that the polygon, the four circles and four lines exist and that f's circle and g's line are construction -> sketch/circle-over-side.json.
+- skasm midspan: b45, b80, c80 on L4, the rest on L2 (c420/ana_mid.py) -> levelpar.json `midspan`.
+- psui: fl364-folder-drag-out, msp372-pick-then-open, measure-three-faces --t1/t2 (L2; c421/cmpstate.py) -> REQUESTS 21:36.
+- qa item 2: 15 vs-ps-* and vs-insert-set-last-viewed (L4). The first two are fine: `variables` is read and the start document gets made. `python3 c421/ssum.py NAME…` groups what differs from the stored take. Then landretake.py put, land, name the commit for qa.
+- Lessons: a drag of 1 or 2 moves changes nothing, and Ctrl+Z after it removes the step before: put spare far Points in the setup. A line end within 8 px of being plumb with another end snaps VERTICAL (11 px is clear). "Target crashed" in rt/<name>.log = no output: queue it again. A file rt/st/<take> names the state file lane.sh uses for that take.
 
 ## Clean up at the end
 - LEAVE (lead, 12-22): four old drawings in L4's scratch document 060c0461ca301a2c112f155e, not all proven mine: "Part 1 Drawing 1" and its (1), (2), (3), ids 9ed84c016daab626e465427f, 3a27f92159e0738c87834879, 4f0b57d94bff885e07b4a00b, 0e3b95019d33aaf0416334a0. Dates I read earlier, by name in that order (which date is the last edit and which the creation wasn't checked): 12-15 00:12, 12-22 01:01, 08:04, 09:34. Creator: not read, REST's metadata doesn't give it and the document's history no longer reaches back that far.

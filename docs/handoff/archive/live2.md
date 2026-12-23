@@ -324,3 +324,17 @@ with ABSOLUTE paths (bash /root/live2-scratch/l24/rt/lane.sh <L> <list>). Lanes:
 - Solids: bodydetails + massproperties (seed 30 pattern, live/bool/seed30-chamfer-1209/b30.js).
 ## Account settings
 - Runner 2026-12-15.1 resets Show constraints / font / sketch toggles before each take (see NOW); scon.js no longer needed.
+## Moved from the handoff, 12-23 01:24
+### Settled 12-22 evening (all in live/REQUESTS.md)
+- COINCIDENT-N-LINES and -2 (skasm), closed: slide = the foot on line 1 of the nearest plumb start. With the far line the only plumb one ((e), coinlines-g2) that line's direction wins, drawn second or third: line 1 turned about its midpoint, slid by the plumb foot (l24/c421/erule.py, 0.0001 mm). Which direction wins: see COINCIDENT-N-LINES-3 below.
+- SLOT-RIM-DRAG (skasm): Newton on |centre - Point| - r from the old centre, W = diag(1, 1/7), path doesn't matter; user's s648 exact. live/skasm/slot-rim-1222.json.
+- psui: held sketch line (heldline-1222.json), DRW-CLOSED-SHEET-REF, IMAGE-LIBRARY-SEARCH (matrix-open-1222.json), DRW-EXT-OVER-EDGE's reach is in screen px (extoveredge.json `zoom`), no reference card without a configuration (refcard3), MEASURE: 1900 = the three faces added up.
+- drw-insert-view-top-1to1 and the old ISO sheet takes: closed. On main: 1e67644a9a, 06d4af8368 (Keep tools), e65d1fdbd5 (ea167-trim), all named in the relay for qa.
+
+- Closed since 22:07: DIA-ARROW-NEAR-RIM (psui/dia-arrow-1222.json), DRW-REFCARD (a) to (d) (drawing/refcard.json), PTCIRCLE-LEVEL (sketch/ptcircle-level.json), core's IMPELLER-43. ce23b55d47 (cm375, fa143) is on main and named in the relay.
+
+### Settled since 23:04
+- COINCIDENT-N-LINES-3 closed: the NEAREST plumb line's x reach decides (at least as wide as line 1 = line 1's direction, narrower = the plumb line's); 17 of 17 takes. skasm coded it (a9c7fb0c5b, not landed). Starts level with the Origin: assumed by symmetry, no take.
+- HINGE-LIMIT-STEPS closed: live/skasm/hinge-limit-1222.json. 89.7217 deg is the pointer's own angle, one move further reads exactly 90; ours maps the pointer to 103.7 deg. In REQUESTS and the relay; skasm's last message still waited for it, so point it there.
+- d84c041146 (hole452-chain-inch, -gap-blind-25-ok) is on main, named in the relay for psui and qa. Nothing of mine is queued to land.
+
