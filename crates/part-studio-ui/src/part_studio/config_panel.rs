@@ -1345,7 +1345,7 @@ impl PartStudioView {
             .border_color(border)
             .cursor_pointer()
             .hover(|d| d.bg(pal.panel_hover))
-            .child(crate::ui::glyph("drawing-tool-caret", 12., pal.text))
+            .child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text))
             // Live (part-studio/181): List, Checkbox, Configuration variable, in
             // a dropdown under the split button, left-aligned and as wide as it,
             // 4 px below; 28.5 px rows, 20 px icons, text 48 px in.

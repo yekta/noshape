@@ -4179,7 +4179,7 @@ impl AssemblyView {
             .small()
             .w(px(110.))
             .px(px(0.))
-            .child(h_flex().w_full().pl(px(6.)).pr(px(6.)).child(div().flex_1().text_size(px(14.)).text_color(pal.text).child(pb_label)).child(crate::ui::glyph("drawing-tool-caret", 12., gpui_kit::rgb(0x333333))))
+            .child(h_flex().w_full().pl(px(6.)).pr(px(6.)).child(div().flex_1().text_size(px(14.)).text_color(pal.text).child(pb_label)).child(crate::ui::menu_arrow("drawing-tool-caret", 12., gpui_kit::rgb(0x333333))))
             .os_dropdown_menu("anim-playback-dd", true, move |mut menu, _, _| {
                 for (label, v) in [("Single", Playback::Single), ("Reciprocate", Playback::Reciprocate), ("Loop", Playback::Loop)] {
                     let view = view.clone();

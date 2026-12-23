@@ -319,7 +319,7 @@ impl AssemblyView {
             .border_color(border)
             .cursor_pointer()
             .hover(|d| d.bg(pal.panel_hover))
-            .child(crate::ui::glyph("drawing-tool-caret", 12., pal.text))
+            .child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text))
             .on_click(move |e: &ClickEvent, window, cx| Self::kinds_menu(view.clone(), e.position(), Anchor::TopLeft, window, cx));
         let link = |id: &'static str, t: &'static str| {
             div()

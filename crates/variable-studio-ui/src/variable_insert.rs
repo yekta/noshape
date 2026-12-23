@@ -242,7 +242,7 @@ fn studio_rows(ctx: &Rows, src: &noshape_model::Document, external: Option<vars:
                                 }
                             }))
                             // Live vs-926: Set to last viewed / Reset to default.
-                            .child(div().id(SharedString::from(format!("ivs-cfg-more-{id}"))).map(|d| crate::ui_script::mark(d, || more_mark)).w(px(20.)).h_full().flex().items_center().justify_center().border_l_1().border_color(rgb(0xaaaaaa)).child(crate::ui::glyph("drawing-tool-caret", 12., pal.text)).on_click({
+                            .child(div().id(SharedString::from(format!("ivs-cfg-more-{id}"))).map(|d| crate::ui_script::mark(d, || more_mark)).w(px(20.)).h_full().flex().items_center().justify_center().border_l_1().border_color(rgb(0xaaaaaa)).child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text)).on_click({
                                 let (st, key, cfg, doc) = (st.clone(), key.clone(), cfg.clone(), doc.clone());
                                 move |e: &ClickEvent, window, cx| {
                                     cx.stop_propagation();

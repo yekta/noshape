@@ -230,7 +230,7 @@ impl DrawingEditor {
                 .when(enabled, |d| d.cursor_pointer().hover(|d| d.bg(pal.row_hover)))
                 .tooltip(crate::ui::tooltip(tip))
                 .child(div().size(px(28.)).flex().items_center().justify_center().child(crate::assets::icon(icon, 20., cx)))
-                .child(crate::ui::glyph("drawing-tool-caret", 12., gpui_kit::rgb(0x000000)))
+                .child(crate::ui::menu_arrow("drawing-tool-caret", 12., gpui_kit::rgb(0x000000)))
         };
         // Popup buttons open a menu under them; the Font / Flag selects open a
         // list as wide as the box (`select`).
@@ -397,7 +397,7 @@ impl DrawingEditor {
             .hover(|d| d.bg(pal.row_hover))
             .tooltip(crate::ui::tooltip("Insert symbol"))
             .child(div().size(px(28.)).flex().items_center().justify_center().text_size(px(17.)).text_color(gpui_kit::rgb(0x333333)).child("Ø"))
-            .child(crate::ui::glyph("drawing-tool-caret", 12., gpui_kit::rgb(0x000000)));
+            .child(crate::ui::menu_arrow("drawing-tool-caret", 12., gpui_kit::rgb(0x000000)));
         // Text format / Date time format: for the property at the caret (a
         // field shown as its value, or a typed token).
         let shown_at = self.note_field_at(&input, cursor, cx);

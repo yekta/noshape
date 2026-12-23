@@ -33,7 +33,7 @@ pub use measure::*;
 pub use menu::{key_fill, menu, menu_frame, menu_item, menu_line, menu_line_height, menu_row_corner, menu_separator, select_box, select_focus, shortcut, tool_menu_row};
 pub use modal::*;
 pub use panel::{dialog, dialog_header, panel, rail_button, toolbar, toolbar_separator};
-pub use row::{count, divider, related_line, rollback_line, row, section_header};
+pub use row::{count, divider, open_mark, related_line, rollback_line, row, section_header};
 pub use section::*;
 pub use segmented::segmented;
 pub use shell::*;

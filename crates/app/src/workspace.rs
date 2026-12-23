@@ -3199,7 +3199,13 @@ impl Workspace {
     /// right-click: Rename, Unpack, Move to document… (live qa5 TABS3).
     fn folder_tab(&self, id: TabId, name: String, cx: &mut Context<Self>) -> Stateful<Div> {
         let pal = p();
-        tab_chip(SharedString::from(format!("folder-{id}")), false)
+        h_flex()
+            .id(SharedString::from(format!("folder-{id}")))
+            .relative()
+            .flex_none()
+            .gap(px(3.))
+            .cursor_pointer()
+            .map(|d| noshape_ui::document_tab(d, false))
             .debug_selector(move || format!("doc-tab-{id}"))
             .map(|d| noshape_app_core::ui_script::mark(d, || format!("doc_tab:{name}")))
             .min_w(px(60.))
@@ -3673,23 +3679,6 @@ fn start_tab_drag(ws: WeakEntity<Workspace>) -> impl Fn(&TabDrag, Point<Pixels>,
         });
         cx.new(|_| d.clone())
     }
-}
-
-/// A tab-bar cell hanging from the bar's top edge (Onshape §3.5).
-fn tab_chip(id: impl Into<ElementId>, active: bool) -> Stateful<Div> {
-    let pal = p();
-    h_flex()
-        .id(id)
-        .relative()
-        .flex_none()
-        .h(px(if active { 28. } else { 27. }))
-        .gap(px(3.))
-        .rounded_b(px(5.))
-        .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.12), offset: point(px(0.), px(1.)), blur_radius: px(2.), spread_radius: px(0.), inset: false }])
-        .text_size(px(14.))
-        .cursor_pointer()
-        .bg(if active { pal.panel } else { pal.tab_inactive })
-        .text_color(if active { pal.text } else { pal.text_muted })
 }
 
 /// A tab-bar breadcrumb (live `.os-tab-bar-breadcrumb`): 27 high in
