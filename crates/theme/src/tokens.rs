@@ -76,6 +76,7 @@ tokens! {
         notice: NoticeLook,
         dimension: DimensionLook,
         modal: ModalLook,
+        measure: MeasureLook,
         keys: KeysLook,
         menu: MenuLook,
         select: SelectLook,
@@ -333,6 +334,52 @@ tokens! {
         check_on: Color,
     }
 }
+
+tokens! {
+    /// The Measure panel and Mass and section properties.
+    MeasureLook {
+        /// The Measure panel, and its place from the graphics area's bottom right corner.
+        width: f32,
+        right: f32,
+        bottom: f32,
+        /// Room at the sides of every row; with 0 each kind of row has its own.
+        side: f32,
+        /// Added to a row's height.
+        tall: f32,
+        name: f32,
+        name_ink: Color,
+        /// A result with its unit in one text.
+        text: f32,
+        line: Color,
+        /// Under a result while it is typed over.
+        edit: Color,
+        number_face: NumberFace,
+        number: f32,
+        number_weight: f32,
+        number_line: Color,
+        /// A number clicked to be copied, and its row.
+        picked: Color,
+        picked_ink: Color,
+        picked_row: Color,
+        axis: f32,
+        axis_ink: Color,
+        x: Color,
+        y: Color,
+        z: Color,
+        foot: Color,
+        picks: MeasurePicks,
+        select: MeasureSelect,
+    }
+}
+choices! {
+    /// A measured number stands out by its typeface, or reads as the text around it.
+    NumberFace { Mono = "mono", Ui = "ui" }
+}
+tokens! {
+    /// The field of what is measured: its name, then a row for each pick.
+    MeasurePicks { radius: f32, line: Color, active: Color, fill: Color, ink: Color, name_empty: f32, name: f32, text: f32, stripe: Color }
+}
+tokens! { MeasureSelect { radius: f32, fill: Color, line: Color, text: f32, ink: Color, arrow: Color } }
 
 tokens! {
     /// The box a sketch dimension is typed into.

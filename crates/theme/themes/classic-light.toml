@@ -498,6 +498,50 @@ check-fill = "#ffffff"
 check-line = "#767676"
 check-on = "#0075ff"
 
+[measure]
+width = 220
+right = 0
+bottom = 2
+side = 0
+tall = 0
+name = 12
+name-ink = "bridge.text-muted"
+text = 13.33
+line = "bridge.border"
+edit = "bridge.accent"
+number-face = "mono"
+number = 14
+number-weight = 700
+number-line = "#d7d7d7"
+picked = "#3367d1"
+picked-ink = "#ffffff"
+picked-row = "#def1fb"
+axis = 15
+axis-ink = "#999999"
+x = "#bd3039"
+y = "#009400"
+z = "#1651b0"
+foot = "#eeeeee"
+
+[measure.picks]
+radius = 2
+line = "bridge.border"
+active = "bridge.accent"
+fill = "bridge.row-hover"
+ink = "#555555"
+name-empty = 12
+name = 10
+text = 13.33
+stripe = "#ffffff / 35%"
+
+[measure.select]
+radius = 0
+fill = "#ffffff / 0%"
+line = "bridge.border"
+text = 14
+ink = "#000000"
+arrow = "#777777"
+
 [dimension]
 width = 209
 left = 104

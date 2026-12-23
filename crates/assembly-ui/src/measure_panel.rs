@@ -170,21 +170,15 @@ fn unit_names(units: &UnitPrefs) -> (String, String) {
 pub fn panel(selected: Vec<String>, rows: Vec<Row>, settings: MeasureSettings, doc_units: UnitPrefs, set: Set, remove: Remove, close: Close, cx: &App) -> Stateful<Div> {
     let pal = p();
     let units = settings.units(&doc_units);
-    let plain = |cx: &App| ButtonCustomVariant::new(cx).color(gpui_kit::transparent_white()).foreground(pal.text.into()).hover(pal.row_hover.into()).active(pal.accent_soft.into()).shadow(false);
+    let plain = |cx: &App| ButtonCustomVariant::new(cx).color(noshape_ui::measure_select_fill()).foreground(pal.text.into()).hover(pal.row_hover.into()).active(pal.accent_soft.into()).shadow(false);
     // Live (part-studio/82, at 1×): the select over the rest of the row, 14 px black text and a 7 px `#777` ▼ 7 px
     // in from the end of its `#d7d7d7` underline (5 px from the panel's edge).
     let select = |id: &'static str, value: String, items: Vec<(String, MeasureSettings)>, cx: &App| {
         let set = set.clone();
         Button::new(id)
             .custom(plain(cx))
-            .child(h_flex().w_full().child(div().flex_1().text_size(px(14.)).text_color(rgb(0x000000)).child(value.clone())).child(crate::ui::glyph("ui-select-caret", 7., rgb(0x777777))))
-            .w_full()
-            .h(px(24.))
-            .pl(px(4.))
-            .pr(px(7.))
-            .rounded(px(0.))
-            .border_b_1()
-            .border_color(pal.border)
+            .child(noshape_ui::measure_choice(value.clone(), |c| crate::ui::glyph("ui-select-caret", 7., c).into_any_element()))
+            .map(noshape_ui::measure_select)
             .map(|d| crate::ui_script::mark(d, || format!("dropdown:{value}")))
             .dropdown_menu(move |mut m, _, _| {
                 for (name, next) in items.iter().cloned() {
@@ -200,31 +194,19 @@ pub fn panel(selected: Vec<String>, rows: Vec<Row>, settings: MeasureSettings, d
     let length_items = LENGTH_UNITS.iter().map(|(n, u)| (n.to_string(), MeasureSettings { length: Some(*u), ..settings })).collect();
     let angle_items = ANGLE_UNITS.iter().map(|(n, u)| (n.to_string(), MeasureSettings { angle: Some(*u), ..settings })).collect();
     let (length_name, angle_name) = unit_names(&units);
+    let side = noshape_ui::measure_side;
     // A 12 px `#666` label, then the select.
-    let select_row = |label: &'static str, menu: AnyElement| h_flex().h(px(26.)).px(px(5.)).gap(px(4.)).child(div().text_size(px(12.)).text_color(pal.text_muted).child(label)).child(div().flex_1().mt(px(2.)).child(menu));
+    let select_row = |label: &'static str, menu: AnyElement| h_flex().h(noshape_ui::measure_tall(26.)).px(side(5.)).gap(px(4.)).child(noshape_ui::measure_name(div()).child(label)).child(div().flex_1().mt(px(2.)).child(menu));
     // Onshape's selection box: `#def1fb` with a 1 px blue border (active), the caption small on top once something
     // is listed; a 20 × 24 × cell per chip (`#666` ink, red on hover) that drops it; every second chip 35 % lighter.
     let nothing = rows.is_empty() && !selected.is_empty();
-    let empty = selected.is_empty();
-    let field = v_flex()
-        .mx(px(3.))
+    let field = noshape_ui::measure_picks(true)
         .mt(px(5.))
         .mb(px(5.))
-        .rounded(px(2.))
-        .border_1()
-        .border_color(pal.accent)
-        .bg(pal.row_hover)
-        .child(div().px(px(6.)).flex().items_center().when(empty, |d| d.h(px(25.)).pt(px(2.)).text_size(px(12.))).when(!empty, |d| d.h(px(16.)).pt(px(2.)).text_size(px(10.))).text_color(rgb(0x555555)).child("Select entities to measure"))
+        .child(noshape_ui::measure_picks_name(selected.is_empty()).child("Select entities to measure"))
         .children(selected.into_iter().enumerate().map(|(i, t)| {
             let remove = remove.clone();
-            h_flex()
-                .id(SharedString::from(format!("measure-chip-{i}")))
-                .h(px(24.))
-                .pl(px(6.))
-                .pr(px(5.))
-                .text_size(px(13.33))
-                .text_color(rgb(0x555555))
-                .when(i % 2 == 1, |d| d.bg(hsla(0., 0., 1., 0.35)))
+            noshape_ui::measure_pick(div().id(SharedString::from(format!("measure-chip-{i}"))), i)
                 .child(div().flex_1().truncate().child(t))
                 .child(
                     div()
@@ -254,23 +236,23 @@ pub fn panel(selected: Vec<String>, rows: Vec<Row>, settings: MeasureSettings, d
             }
             // "12.5 in" -> monospace number on an underline and the unit.
             let (num, unit) = r.value.split_once(' ').map(|(n, u)| (n.to_string(), u.to_string())).unwrap_or((r.value.clone(), String::new()));
-            let value = h_flex().gap(px(2.)).child(crate::ui::measure_value(num)).child(div().text_size(px(12.)).child(unit));
+            let value = h_flex().gap(px(2.)).child(noshape_ui::measure_number(num, false)).child(div().text_size(px(12.)).child(unit));
             // Live (part-studio/82): labels, values and units all `#666`.
-            let row = h_flex().min_h(px(26.)).pl(px(4.)).pr(px(9.)).gap(px(4.)).text_size(px(12.)).text_color(pal.text_muted);
+            let row = noshape_ui::measure_name(h_flex()).min_h(noshape_ui::measure_tall(26.)).pl(side(4.)).pr(side(9.)).gap(px(4.));
             match r.axis {
                 // Live (part-studio/495): the letter, then a glyph in the axis
                 // colour: arrows under a distance, converging arrows under Min
                 // dist, an I-beam under Max dist.
                 Some(i) => {
-                    let (name, color, arrow) = [("X", 0xbd3039, "axis-arrow-x"), ("Y", 0x009400, "axis-arrow-y"), ("Z", 0x1651b0, "axis-arrow-z")][i];
+                    let ((name, color), arrow) = (noshape_ui::measure_axis(i), ["axis-arrow-x", "axis-arrow-y", "axis-arrow-z"][i]);
                     let glyph = if parent.starts_with("Min") {
-                        crate::ui::glyph("measure-min-dist", 16., rgb(color))
+                        crate::ui::glyph("measure-min-dist", 16., color)
                     } else if parent.starts_with("Max") {
-                        crate::ui::glyph("measure-max-dist", 16., rgb(color))
+                        crate::ui::glyph("measure-max-dist", 16., color)
                     } else {
-                        crate::ui::glyph(arrow, 14., rgb(color))
+                        crate::ui::glyph(arrow, 14., color)
                     };
-                    row.pl(px(20.)).child(h_flex().child(div().text_size(px(15.)).text_color(rgb(0x999999)).child(name)).child(glyph)).child(value)
+                    row.pl(side(4.) + px(16.)).child(h_flex().child(name).child(glyph)).child(value)
                 }
                 None => row.child(div().child(format!("{}:", r.label))).child(value),
             }
@@ -282,7 +264,7 @@ pub fn panel(selected: Vec<String>, rows: Vec<Row>, settings: MeasureSettings, d
         .id("measure-panel")
         .debug_selector(|| "measure-panel".into())
         .occlude()
-        .w(px(220.))
+        .w(noshape_ui::measure_width())
         .bg(pal.dialog_bg)
         .map(noshape_ui::form_edge)
         .text_color(pal.text)
@@ -307,12 +289,12 @@ pub fn panel(selected: Vec<String>, rows: Vec<Row>, settings: MeasureSettings, d
         // Live (part-studio/2244): a selection with nothing to measure says so in a 202 px info box.
         .when(nothing, |d| {
             let (fill, outline, text) = crate::ui::alert_colors(crate::ui::AlertKind::Info);
-            d.child(div().mt(px(6.)).mb(px(9.)).ml(px(5.)).w(px(202.)).rounded(px(2.)).border_1().border_color(outline).bg(fill).pt(px(4.)).pb(px(7.)).px(px(11.)).text_size(px(14.)).line_height(px(21.)).text_color(text).child("No measurements available for current selection."))
+            d.child(div().mt(px(6.)).mb(px(9.)).ml(side(5.)).w(noshape_ui::measure_width() - side(5.) - side(13.)).rounded(px(2.)).border_1().border_color(outline).bg(fill).pt(px(4.)).pb(px(7.)).px(px(11.)).text_size(px(14.)).line_height(px(21.)).text_color(text).child("No measurements available for current selection."))
         })
         .children(result_rows)
         // Live: a 1 px `#d7d7d7` line over a 21 px `#eee` band with the ?.
         .child(div().h(px(6.)))
-        .child(h_flex().h(px(22.)).px(px(4.)).justify_end().border_t_1().border_color(pal.border).bg(rgb(0xeeeeee)).child(help))
+        .child(noshape_ui::measure_foot(h_flex()).h(px(22.)).px(px(4.)).justify_end().child(help))
 }
 
 #[cfg(test)]

@@ -3323,7 +3323,7 @@ impl AssemblyView {
         // "12.5 mm" -> the number (monospace, underlined) and its unit.
         let value = |text: String| {
             let (num, unit) = text.split_once(' ').map(|(n, u)| (n.to_string(), u.to_string())).unwrap_or((text, String::new()));
-            h_flex().gap(px(2.)).child(crate::ui::measure_value(num).text_color(pal.text)).child(div().child(unit))
+            h_flex().gap(px(2.)).child(noshape_ui::measure_number(num, false).text_color(pal.text)).child(div().child(unit))
         };
         let length = noshape_units::Dim::LENGTH;
         let mut row = h_flex().gap(px(12.)).pr(px(6.)).text_size(px(13.)).text_color(pal.text_muted).whitespace_nowrap();

@@ -530,6 +530,50 @@ check-fill = "surface.panel"
 check-line = "border.control"
 check-on = "accent.fill"
 
+[measure]
+width = 252
+right = 12
+bottom = 12
+side = 12
+tall = 2
+name = 12
+name-ink = "text.secondary"
+text = 13
+line = "border.subtle"
+edit = "border.focus"
+number-face = "ui"
+number = 13
+number-weight = 500
+number-line = "white / 0%"
+picked = "accent.fill"
+picked-ink = "text.on-accent"
+picked-row = "accent.soft"
+axis = 12
+axis-ink = "text.secondary"
+x = "view3d.axis.x"
+y = "view3d.axis.y"
+z = "view3d.axis.z"
+foot = "white / 0%"
+
+[measure.picks]
+radius = "radius.control"
+line = "border.control"
+active = "border.focus"
+fill = "accent.soft"
+ink = "text.primary"
+name-empty = 12
+name = 11
+text = 13
+stripe = "white / 0%"
+
+[measure.select]
+radius = "radius.control"
+fill = "surface.control"
+line = "surface.control"
+text = 13
+ink = "text.primary"
+arrow = "text.secondary"
+
 [dimension]
 width = 220
 left = 110
