@@ -41,8 +41,10 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
   tiltedX: the line starts as live's now; s97 is new: 9 px up the screen (25 mm on the sketch) from a line's end live turns to Tangent arc, ours stays Line (asked, CHAIN-ARC-TILTED; our switch in
   `pointer_move`, `left_chain_end`, measures on the sketch, not on the screen). states-t1: the recording is older than its scenario (172 of 181 steps), can't be compared; asked again.
   pg205 s30: tile places, as before, not one of the six.
-- **Still needed before landing:** the flange take (its s96, s178, s186, s205 are three of the fixes and the box) and arcsdrag: unit skasm-three (spark, SLOT_FIRST, three.txt.log); drag-fully-defined s82,
-  over-constrained s117 and near-tangent s18 are in feel.txt (ordinary queue). Then part 2 on main, rebase, `touch -c`, land. If a fix fails its take, take that one out and land the rest.
+- **The flange take, 16:51: 213 of 216 states (98 before)**: s96, s178, s186 and s205 all match. Left: s189's readout, a hole's circle and the Front plane: live says "Center dist", ours "Max dist"
+  (not looked into). arcsdrag-t1 101 of 106: s191 (the upright, ARCS-CORNER-SLIDE), and s194, the box from the top line, still misses after it (read it once s191 is settled).
+- **Still needed before landing:** skasm-fe9's test and clippy; drag-fully-defined s82, over-constrained s117 and near-tangent s18 (feel.txt, spark's ordinary queue). Then part 2 on main (not at 16:51),
+  rebase, `touch -c`, land. If a fix fails its take, take that one out and land the rest.
 
 ### 3. The solver change (worktree skasm-p2, agent/skasm-par2 = parked/skasm-parallel, on the edge fix): **CONFIRMED by live2**
 - hm1223-distpar (t1 = t2): two lines with only a distance between them, one's end dragged: the other turns with it. Now a test (`a_line_a_distance_from_another_turns_with_it`);
