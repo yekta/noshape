@@ -1,23 +1,23 @@
 {
  "scenario": "drag16-asm-ball",
- "recorded": "2026-11-29T08:49:25.794Z",
+ "recorded": "2026-12-23T12:33:33.747Z",
  "app": {
   "name": "live",
-  "version": "web runtime 0adacf98979b8345c542",
+  "version": "web runtime 4c2d0459d25659e861f8",
   "platform": "linux (Chrome over CDP, software GL)",
   "viewport": [
    1919,
    992
   ],
-  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-11-29.1"
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-16.1"
  },
  "live": {
-  "document": "060c0461ca301a2c112f155e",
-  "workspace": "96663039d748842f7c25efc6",
-  "element": "5b9634766f52876b0c62109b",
+  "document": "644517511b64134f38edd2ae",
+  "workspace": "b3f761018dee07404eee9fb0",
+  "element": "8d440ac28eb8478bc227edbd",
   "start": "two-blocks",
-  "startElement": "30e13e13ac6a0443bcc154be",
-  "runner": "live2 .nstate-uip-4.json"
+  "startElement": "676edadd6e71f3ef597cc009",
+  "runner": "live2 .nstate-uip-2.json"
  },
  "start": {
   "focus": {
@@ -160,9 +160,9 @@
     -21.243,
     37.495
    ],
-   "width_mm": 93.746,
-   "height_mm": 64.287,
-   "mmPerPixel": 0.072559,
+   "width_mm": 108.335,
+   "height_mm": 57.373,
+   "mmPerPixel": 0.064755,
    "orthographic": true
   },
   "measure": null
@@ -177,12 +177,70 @@
     }
    },
    "ok": true,
-   "ti": 28598,
-   "tmove": 28672,
-   "moves": 1,
-   "tdown": 28998,
+   "ti": 55712,
+   "tmove": 55816,
+   "moves": 2,
+   "mt": [
+    55816,
+    55828,
+    55842,
+    55859,
+    55870,
+    55890,
+    55909,
+    55927,
+    55938,
+    55955,
+    55973,
+    55991,
+    56007,
+    56028,
+    56039,
+    56054,
+    56070,
+    56088,
+    56107,
+    56123,
+    56141,
+    56158,
+    56172,
+    56195,
+    56211,
+    56224,
+    56237,
+    56275,
+    56288,
+    56319,
+    56360,
+    56376,
+    56402,
+    56432,
+    56448,
+    56536,
+    56607,
+    56698,
+    56747,
+    56785,
+    56843,
+    56866,
+    56914,
+    56974,
+    57039,
+    57076,
+    57106,
+    57148,
+    57195,
+    57232,
+    57285,
+    57579
+   ],
+   "tdown": 57578,
    "at": [
-    873,
+    492,
+    58
+   ],
+   "atExact": [
+    491.75,
     58
    ],
    "state": {
@@ -297,7 +355,7 @@
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -432,15 +490,16 @@
       -21.243,
       37.495
      ],
-     "width_mm": 93.746,
-     "height_mm": 64.287,
-     "mmPerPixel": 0.072559,
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 31538,
-   "te": 31538
+   "t": 60342,
+   "te": 60343,
+   "shot": "hm1223-drag16-asm-ball--t1-s01.png"
   },
   {
    "step": 2,
@@ -456,14 +515,133 @@
     }
    },
    "ok": true,
-   "ti": 31538,
-   "tmove": 31810,
-   "moves": 1,
+   "ti": 60778,
+   "tmove": 60885,
+   "moves": 2,
+   "mt": [
+    60885,
+    60909,
+    60935,
+    60971,
+    61016,
+    61143,
+    61311,
+    61478,
+    61664,
+    61894,
+    62101,
+    62274,
+    62484,
+    62704,
+    62956,
+    63103,
+    63334,
+    63497,
+    63692,
+    63741,
+    63884,
+    63930,
+    64055,
+    64079,
+    64100,
+    64118,
+    64138,
+    64159,
+    64180,
+    64201,
+    64226,
+    64256,
+    64282,
+    64305,
+    64327,
+    64349,
+    64374,
+    64407,
+    64429,
+    64454,
+    64476,
+    64504,
+    64537,
+    64564,
+    64602,
+    64632,
+    64657,
+    64683,
+    64712,
+    64742,
+    64773,
+    64805,
+    64829,
+    64850,
+    64877,
+    64913,
+    64944,
+    64965,
+    64986,
+    65008,
+    65040,
+    65064,
+    65089,
+    65116,
+    65142,
+    65162,
+    65378,
+    65435,
+    65608,
+    65670,
+    65898,
+    65937,
+    65970,
+    66007,
+    66030,
+    66056,
+    66083,
+    66110,
+    66134,
+    66157,
+    66194,
+    66224,
+    66256,
+    66299,
+    66324,
+    66356,
+    66381,
+    66520,
+    66573,
+    66719,
+    66911,
+    67129,
+    67431,
+    67661,
+    67845,
+    68003,
+    68183,
+    68408,
+    68594,
+    68808,
+    68991,
+    69239,
+    69476,
+    69676,
+    69850,
+    69889,
+    69915,
+    69938,
+    69970,
+    69999,
+    70035,
+    70066,
+    73860
+   ],
    "hover": [],
-   "tdown": 35702,
+   "tdown": 73860,
    "at": [
-    1562,
-    682
+    1407,
+    702
+   ],
+   "atExact": [
+    1406.501426495966,
+    701.690117792916
    ],
    "state": {
     "focus": {
@@ -577,14 +755,14 @@
       {
        "kind": "FEATURE",
        "owner": null,
-       "id": "MEOYAnmCd9phXt6U4"
+       "id": "MPfR2B4e5XCzUfms7"
       }
      ]
     },
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -719,15 +897,16 @@
       -21.243,
       37.495
      ],
-     "width_mm": 93.746,
-     "height_mm": 64.287,
-     "mmPerPixel": 0.072559,
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 38176,
-   "te": 38176
+   "t": 76179,
+   "te": 76180,
+   "shot": "hm1223-drag16-asm-ball--t1-s02.png"
   },
   {
    "step": 3,
@@ -743,14 +922,93 @@
     }
    },
    "ok": true,
-   "ti": 38176,
-   "tmove": 38225,
-   "moves": 1,
+   "ti": 76526,
+   "tmove": 76657,
+   "moves": 2,
+   "mt": [
+    76657,
+    76741,
+    76985,
+    77150,
+    77194,
+    77383,
+    77412,
+    77440,
+    77462,
+    77482,
+    77503,
+    77524,
+    77717,
+    77937,
+    77979,
+    78123,
+    78271,
+    78471,
+    78665,
+    78840,
+    79086,
+    79334,
+    79632,
+    80022,
+    80284,
+    80528,
+    80783,
+    81075,
+    81123,
+    81311,
+    81353,
+    81555,
+    81581,
+    81603,
+    81633,
+    81654,
+    81676,
+    81698,
+    81729,
+    81769,
+    81832,
+    81909,
+    81959,
+    81993,
+    82034,
+    82074,
+    82116,
+    82160,
+    82576,
+    82678,
+    83044,
+    83100,
+    83479,
+    83532,
+    83572,
+    83610,
+    83648,
+    83681,
+    83708,
+    83729,
+    83757,
+    83791,
+    83830,
+    83873,
+    83929,
+    83976,
+    84024,
+    84066,
+    84102,
+    84140,
+    84170,
+    84205,
+    88058
+   ],
    "hover": [],
-   "tdown": 42207,
+   "tdown": 88058,
    "at": [
-    1034,
-    331
+    815,
+    308
+   ],
+   "atExact": [
+    815.0230965275005,
+    308.04761506833984
    ],
    "state": {
     "focus": {
@@ -866,19 +1124,19 @@
       {
        "kind": "FEATURE",
        "owner": null,
-       "id": "MEOYAnmCd9phXt6U4"
+       "id": "MPfR2B4e5XCzUfms7"
       },
       {
        "kind": "FEATURE",
        "owner": null,
-       "id": "MnAzjippqVou+zsZE"
+       "id": "M9OBLIPNlBIhWKEdg"
       }
      ]
     },
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -951,15 +1209,15 @@
         1,
         0,
         0,
-        0,
-        0,
-        1,
-        0,
-        0,
-        0,
+        -50,
         0,
         1,
         0,
+        10,
+        0,
+        0,
+        1,
+        10,
         0,
         0,
         0,
@@ -1009,19 +1267,20 @@
       6.34
      ],
      "eye_mm": [
-      53.246,
-      -2.942,
-      25.295
+      53.086,
+      -2.666,
+      25.111
      ],
-     "width_mm": 93.746,
-     "height_mm": 64.287,
-     "mmPerPixel": 0.072559,
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 44716,
-   "te": 44716
+   "t": 91338,
+   "te": 91338,
+   "shot": "hm1223-drag16-asm-ball--t1-s03.png"
   },
   {
    "step": 4,
@@ -1030,7 +1289,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 44716,
+   "ti": 91786,
    "state": {
     "focus": {
      "kind": "none"
@@ -1145,19 +1404,19 @@
       {
        "kind": "FEATURE",
        "owner": null,
-       "id": "MEOYAnmCd9phXt6U4"
+       "id": "MPfR2B4e5XCzUfms7"
       },
       {
        "kind": "FEATURE",
        "owner": null,
-       "id": "MnAzjippqVou+zsZE"
+       "id": "M9OBLIPNlBIhWKEdg"
       }
      ]
     },
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -1230,15 +1489,15 @@
         1,
         0,
         0,
-        0,
-        0,
-        1,
-        0,
-        0,
-        0,
+        -50,
         0,
         1,
         0,
+        10,
+        0,
+        0,
+        1,
+        10,
         0,
         0,
         0,
@@ -1288,19 +1547,19 @@
       6.34
      ],
      "eye_mm": [
-      53.246,
-      -2.942,
-      25.295
+      53.086,
+      -2.666,
+      25.111
      ],
-     "width_mm": 93.746,
-     "height_mm": 64.287,
-     "mmPerPixel": 0.072559,
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 49656,
-   "te": 49656
+   "t": 96363,
+   "te": 96363
   },
   {
    "step": 5,
@@ -1310,7 +1569,7 @@
     "ms": 1000
    },
    "ok": true,
-   "ti": 49656,
+   "ti": 96364,
    "state": {
     "focus": {
      "kind": "none"
@@ -1425,19 +1684,19 @@
       {
        "kind": "FEATURE",
        "owner": null,
-       "id": "MEOYAnmCd9phXt6U4"
+       "id": "MPfR2B4e5XCzUfms7"
       },
       {
        "kind": "FEATURE",
        "owner": null,
-       "id": "MnAzjippqVou+zsZE"
+       "id": "M9OBLIPNlBIhWKEdg"
       }
      ]
     },
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -1510,15 +1769,15 @@
         1,
         0,
         0,
-        0,
-        0,
-        1,
-        0,
-        0,
-        0,
+        -50,
         0,
         1,
         0,
+        10,
+        0,
+        0,
+        1,
+        10,
         0,
         0,
         0,
@@ -1568,19 +1827,19 @@
       6.34
      ],
      "eye_mm": [
-      53.246,
-      -2.942,
-      25.295
+      53.086,
+      -2.666,
+      25.111
      ],
-     "width_mm": 93.746,
-     "height_mm": 64.287,
-     "mmPerPixel": 0.072559,
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 53080,
-   "te": 53080
+   "t": 99398,
+   "te": 99398
   },
   {
    "step": 6,
@@ -1591,13 +1850,76 @@
     }
    },
    "ok": true,
-   "ti": 53080,
-   "tmove": 53116,
-   "moves": 1,
-   "tdown": 53602,
+   "ti": 99399,
+   "tmove": 99477,
+   "moves": 2,
+   "mt": [
+    99477,
+    99568,
+    99919,
+    100267,
+    100390,
+    100795,
+    100836,
+    100865,
+    100914,
+    100953,
+    101291,
+    101347,
+    101372,
+    101411,
+    101458,
+    101491,
+    101516,
+    101792,
+    101849,
+    102127,
+    102456,
+    102505,
+    102764,
+    102797,
+    102839,
+    102866,
+    102902,
+    102940,
+    102974,
+    103009,
+    103048,
+    103095,
+    103134,
+    103169,
+    103201,
+    103454,
+    103502,
+    103542,
+    103822,
+    103872,
+    104084,
+    104098,
+    104123,
+    104137,
+    104163,
+    104196,
+    104277,
+    104391,
+    104544,
+    104559,
+    104618,
+    104788,
+    104825,
+    104935,
+    105000,
+    105070,
+    105411
+   ],
+   "tdown": 105411,
    "at": [
-    640,
+    259,
     283
+   ],
+   "atExact": [
+    259,
+    282.625
    ],
    "state": {
     "focus": {
@@ -1716,19 +2038,19 @@
       {
        "kind": "FEATURE",
        "owner": null,
-       "id": "MEOYAnmCd9phXt6U4"
+       "id": "MPfR2B4e5XCzUfms7"
       },
       {
        "kind": "FEATURE",
        "owner": null,
-       "id": "MnAzjippqVou+zsZE"
+       "id": "M9OBLIPNlBIhWKEdg"
       }
      ]
     },
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -1801,15 +2123,15 @@
         1,
         0,
         0,
+        -50,
+        0,
+        -1,
+        0,
+        30,
         0,
         0,
-        1,
-        0,
-        0,
-        0,
-        0,
-        1,
-        0,
+        -1,
+        30,
         0,
         0,
         0,
@@ -1859,19 +2181,20 @@
       6.34
      ],
      "eye_mm": [
-      54.252,
-      -4.685,
-      26.456
+      54.05,
+      -4.335,
+      26.223
      ],
-     "width_mm": 93.746,
-     "height_mm": 64.287,
-     "mmPerPixel": 0.072559,
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 56064,
-   "te": 56064
+   "t": 107930,
+   "te": 107930,
+   "shot": "hm1223-drag16-asm-ball--t1-s06.png"
   },
   {
    "step": 7,
@@ -1880,7 +2203,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 56064,
+   "ti": 108474,
    "state": {
     "focus": {
      "kind": "field",
@@ -1998,19 +2321,19 @@
       {
        "kind": "FEATURE",
        "owner": null,
-       "id": "MEOYAnmCd9phXt6U4"
+       "id": "MPfR2B4e5XCzUfms7"
       },
       {
        "kind": "FEATURE",
        "owner": null,
-       "id": "MnAzjippqVou+zsZE"
+       "id": "M9OBLIPNlBIhWKEdg"
       }
      ]
     },
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -2083,15 +2406,15 @@
         1,
         0,
         0,
+        -50,
+        0,
+        -1,
+        0,
+        30,
         0,
         0,
-        1,
-        0,
-        0,
-        0,
-        0,
-        1,
-        0,
+        -1,
+        30,
         0,
         0,
         0,
@@ -2141,19 +2464,19 @@
       6.34
      ],
      "eye_mm": [
-      54.252,
-      -4.685,
-      26.456
+      54.05,
+      -4.335,
+      26.223
      ],
-     "width_mm": 93.746,
-     "height_mm": 64.287,
-     "mmPerPixel": 0.072559,
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 60993,
-   "te": 60993
+   "t": 113297,
+   "te": 113297
   },
   {
    "step": 8,
@@ -2163,7 +2486,7 @@
     "ms": 1000
    },
    "ok": true,
-   "ti": 60993,
+   "ti": 113297,
    "state": {
     "focus": {
      "kind": "field",
@@ -2281,19 +2604,19 @@
       {
        "kind": "FEATURE",
        "owner": null,
-       "id": "MEOYAnmCd9phXt6U4"
+       "id": "MPfR2B4e5XCzUfms7"
       },
       {
        "kind": "FEATURE",
        "owner": null,
-       "id": "MnAzjippqVou+zsZE"
+       "id": "M9OBLIPNlBIhWKEdg"
       }
      ]
     },
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -2366,15 +2689,15 @@
         1,
         0,
         0,
+        -50,
+        0,
+        -1,
+        0,
+        30,
         0,
         0,
-        1,
-        0,
-        0,
-        0,
-        0,
-        1,
-        0,
+        -1,
+        30,
         0,
         0,
         0,
@@ -2424,19 +2747,19 @@
       6.34
      ],
      "eye_mm": [
-      54.252,
-      -4.685,
-      26.456
+      54.05,
+      -4.335,
+      26.223
      ],
-     "width_mm": 93.746,
-     "height_mm": 64.287,
-     "mmPerPixel": 0.072559,
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 64694,
-   "te": 64694
+   "t": 116475,
+   "te": 116475
   },
   {
    "step": 9,
@@ -2447,12 +2770,45 @@
     }
    },
    "ok": true,
-   "ti": 64694,
-   "tmove": 64746,
-   "moves": 1,
-   "tdown": 65144,
+   "ti": 116475,
+   "tmove": 116635,
+   "moves": 2,
+   "mt": [
+    116635,
+    116675,
+    116746,
+    116821,
+    117111,
+    117157,
+    117247,
+    117336,
+    117420,
+    117472,
+    117524,
+    117623,
+    117681,
+    117850,
+    118124,
+    118343,
+    118810,
+    119471,
+    120161,
+    120879,
+    121045,
+    121199,
+    121423,
+    121582,
+    121725,
+    121781,
+    122185
+   ],
+   "tdown": 122185,
    "at": [
-    805,
+    424,
+    93
+   ],
+   "atExact": [
+    424,
     93
    ],
    "state": {
@@ -2470,7 +2826,7 @@
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -2611,15 +2967,16 @@
       -4.194,
       26.129
      ],
-     "width_mm": 93.746,
-     "height_mm": 64.287,
-     "mmPerPixel": 0.072559,
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 67657,
-   "te": 67658
+   "t": 125436,
+   "te": 125436,
+   "shot": "hm1223-drag16-asm-ball--t1-s09.png"
   },
   {
    "step": 10,
@@ -2628,7 +2985,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 67658,
+   "ti": 125998,
    "state": {
     "focus": {
      "kind": "none"
@@ -2644,7 +3001,7 @@
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -2785,15 +3142,15 @@
       -4.194,
       26.129
      ],
-     "width_mm": 93.746,
-     "height_mm": 64.287,
-     "mmPerPixel": 0.072559,
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 72586,
-   "te": 72586
+   "t": 130933,
+   "te": 130933
   },
   {
    "step": 11,
@@ -2803,7 +3160,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 72586,
+   "ti": 130934,
    "state": {
     "focus": {
      "kind": "none"
@@ -2819,7 +3176,7 @@
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -2960,15 +3317,15 @@
       -4.194,
       26.129
      ],
-     "width_mm": 93.746,
-     "height_mm": 64.287,
-     "mmPerPixel": 0.072559,
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 76537,
-   "te": 76537
+   "t": 134587,
+   "te": 134587
   },
   {
    "step": 12,
@@ -2978,7 +3335,7 @@
     "ms": 600
    },
    "ok": true,
-   "ti": 76537,
+   "ti": 134588,
    "state": {
     "focus": {
      "kind": "none"
@@ -2994,7 +3351,7 @@
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -3135,15 +3492,15 @@
       -4.194,
       26.129
      ],
-     "width_mm": 93.746,
-     "height_mm": 64.287,
-     "mmPerPixel": 0.072559,
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 79537,
-   "te": 79537
+   "t": 137390,
+   "te": 137390
   },
   {
    "step": 13,
@@ -3163,31 +3520,102 @@
       -50
      ]
     },
-    "hold": true,
-    "ours_to": {
-     "rel_px": [
-      156.87,
-      -56.03
-     ]
-    }
+    "hold": true
    },
    "ok": true,
-   "ti": 82111,
+   "ti": 137390,
    "dragPx": [
     [
-     1034.2904624874675,
-     211.38095380563962,
+     815.0230975667674,
+     174.309165412157,
      "canvas"
     ],
     [
-     1174.2904624874675,
-     161.38095380563962
+     955.0230975667674,
+     124.309165412157
     ]
    ],
-   "tmove": 82396,
+   "tmove": 137540,
    "moves": 16,
-   "tdown": 82732,
+   "mt": [
+    137540,
+    137567,
+    137588,
+    137618,
+    137662,
+    137681,
+    137705,
+    137725,
+    137741,
+    137756,
+    137776,
+    137814,
+    137839,
+    137851,
+    137873,
+    137893,
+    137916,
+    137931,
+    137948,
+    137967,
+    137986,
+    138002,
+    138022,
+    138051,
+    138068,
+    138088,
+    138112,
+    138128,
+    138158,
+    138178,
+    138194,
+    138207,
+    138224,
+    138240,
+    138262,
+    138283,
+    138301,
+    138336,
+    138350,
+    138372,
+    138917,
+    139074,
+    139513,
+    139772,
+    140176,
+    140618,
+    140862,
+    141230,
+    141430,
+    141691,
+    141926,
+    142195,
+    142554,
+    142909,
+    143213
+   ],
+   "tdown": 138688,
    "hold": true,
+   "at": [
+    [
+     815,
+     174
+    ],
+    [
+     955,
+     124
+    ]
+   ],
+   "atExact": [
+    [
+     815.0230975667674,
+     174.309165412157
+    ],
+    [
+     955.0230975667674,
+     124.309165412157
+    ]
+   ],
    "state": {
     "focus": {
      "kind": "none"
@@ -3203,7 +3631,7 @@
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -3273,18 +3701,18 @@
        "name": "Part 2 <1>",
        "fixed": false,
        "transform": [
-        1,
-        0,
-        0,
-        -50,
-        0,
-        -1,
-        0,
-        30,
-        0,
-        0,
-        -1,
-        30,
+        0.898792267,
+        -0.036542162,
+        -0.436849095,
+        -38.181546,
+        -0.253592309,
+        -0.856196582,
+        -0.450131485,
+        50.814742,
+        -0.357579924,
+        0.515356268,
+        -0.778809678,
+        47.665129,
         0,
         0,
         0,
@@ -3340,19 +3768,20 @@
       6.34
      ],
      "eye_mm": [
-      55.576,
-      -6.979,
-      27.986
+      55.531,
+      -6.901,
+      27.934
      ],
-     "width_mm": 93.746,
-     "height_mm": 64.287,
-     "mmPerPixel": 0.072559,
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 88208,
-   "te": 88208
+   "t": 146721,
+   "te": 146721,
+   "shot": "hm1223-drag16-asm-ball--t1-s13.png"
   },
   {
    "step": 14,
@@ -3362,7 +3791,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 88208,
+   "ti": 147329,
    "state": {
     "focus": {
      "kind": "none"
@@ -3378,7 +3807,7 @@
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -3448,18 +3877,18 @@
        "name": "Part 2 <1>",
        "fixed": false,
        "transform": [
-        1,
-        0,
-        0,
-        -50,
-        0,
-        -1,
-        0,
-        30,
-        0,
-        0,
-        -1,
-        30,
+        0.898792267,
+        -0.036542162,
+        -0.436849095,
+        -38.181546,
+        -0.253592309,
+        -0.856196582,
+        -0.450131485,
+        50.814742,
+        -0.357579924,
+        0.515356268,
+        -0.778809678,
+        47.665129,
         0,
         0,
         0,
@@ -3515,19 +3944,19 @@
       6.34
      ],
      "eye_mm": [
-      55.576,
-      -6.979,
-      27.986
+      55.531,
+      -6.901,
+      27.934
      ],
-     "width_mm": 93.746,
-     "height_mm": 64.287,
-     "mmPerPixel": 0.072559,
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 91230,
-   "te": 91230
+   "t": 150396,
+   "te": 150396
   },
   {
    "step": 15,
@@ -3536,8 +3965,8 @@
     "name": "drag-held"
    },
    "ok": true,
-   "ti": 93774,
-   "shot": "/root/live-scratch/uipshots/drag16-asm-ball-drag-held.png",
+   "ti": 150396,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1223-drag16-asm-ball--t1-drag-held.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -3553,7 +3982,7 @@
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -3623,18 +4052,18 @@
        "name": "Part 2 <1>",
        "fixed": false,
        "transform": [
-        1,
-        0,
-        0,
-        -50,
-        0,
-        -1,
-        0,
-        30,
-        0,
-        0,
-        -1,
-        30,
+        0.898792267,
+        -0.036542162,
+        -0.436849095,
+        -38.181546,
+        -0.253592309,
+        -0.856196582,
+        -0.450131485,
+        50.814742,
+        -0.357579924,
+        0.515356268,
+        -0.778809678,
+        47.665129,
         0,
         0,
         0,
@@ -3690,19 +4119,19 @@
       6.34
      ],
      "eye_mm": [
-      55.576,
-      -6.979,
-      27.986
+      55.531,
+      -6.901,
+      27.934
      ],
-     "width_mm": 93.746,
-     "height_mm": 64.287,
-     "mmPerPixel": 0.072559,
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 96446,
-   "te": 96446
+   "t": 153069,
+   "te": 153069
   },
   {
    "step": 16,
@@ -3710,8 +4139,8 @@
     "do": "release"
    },
    "ok": true,
-   "ti": 96446,
-   "tup": 96446,
+   "ti": 153069,
+   "tup": 153069,
    "state": {
     "focus": {
      "kind": "none"
@@ -3727,7 +4156,7 @@
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -3797,18 +4226,18 @@
        "name": "Part 2 <1>",
        "fixed": false,
        "transform": [
-        0.881968624,
-        -0.032760892,
-        -0.470168129,
-        -36.708514,
-        -0.27375988,
-        -0.847650595,
-        -0.454471118,
-        52.184409,
-        -0.383649415,
-        0.529542438,
-        -0.756569847,
-        49.125733,
+        0.898792267,
+        -0.036542162,
+        -0.436849095,
+        -38.181546,
+        -0.253592309,
+        -0.856196582,
+        -0.450131485,
+        50.814742,
+        -0.357579924,
+        0.515356268,
+        -0.778809678,
+        47.665129,
         0,
         0,
         0,
@@ -3864,19 +4293,20 @@
       6.34
      ],
      "eye_mm": [
-      55.576,
-      -6.979,
-      27.986
+      55.531,
+      -6.901,
+      27.934
      ],
-     "width_mm": 93.746,
-     "height_mm": 64.287,
-     "mmPerPixel": 0.072559,
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 99174,
-   "te": 99174
+   "t": 156145,
+   "te": 156145,
+   "shot": "hm1223-drag16-asm-ball--t1-s16.png"
   },
   {
    "step": 17,
@@ -3886,7 +4316,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 99174,
+   "ti": 156563,
    "state": {
     "focus": {
      "kind": "none"
@@ -3902,7 +4332,7 @@
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -3972,18 +4402,18 @@
        "name": "Part 2 <1>",
        "fixed": false,
        "transform": [
-        0.881968624,
-        -0.032760892,
-        -0.470168129,
-        -36.708514,
-        -0.27375988,
-        -0.847650595,
-        -0.454471118,
-        52.184409,
-        -0.383649415,
-        0.529542438,
-        -0.756569847,
-        49.125733,
+        0.898792267,
+        -0.036542162,
+        -0.436849095,
+        -38.181546,
+        -0.253592309,
+        -0.856196582,
+        -0.450131485,
+        50.814742,
+        -0.357579924,
+        0.515356268,
+        -0.778809678,
+        47.665129,
         0,
         0,
         0,
@@ -4039,19 +4469,19 @@
       6.34
      ],
      "eye_mm": [
-      55.576,
-      -6.979,
-      27.986
+      55.531,
+      -6.901,
+      27.934
      ],
-     "width_mm": 93.746,
-     "height_mm": 64.287,
-     "mmPerPixel": 0.072559,
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 102485,
-   "te": 102485
+   "t": 159618,
+   "te": 159618
   },
   {
    "step": 18,
@@ -4060,8 +4490,8 @@
     "name": "drag"
    },
    "ok": true,
-   "ti": 105339,
-   "shot": "/root/live-scratch/uipshots/drag16-asm-ball-drag.png",
+   "ti": 159618,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1223-drag16-asm-ball--t1-drag.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -4077,7 +4507,7 @@
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -4147,18 +4577,18 @@
        "name": "Part 2 <1>",
        "fixed": false,
        "transform": [
-        0.881968624,
-        -0.032760892,
-        -0.470168129,
-        -36.708514,
-        -0.27375988,
-        -0.847650595,
-        -0.454471118,
-        52.184409,
-        -0.383649415,
-        0.529542438,
-        -0.756569847,
-        49.125733,
+        0.898792267,
+        -0.036542162,
+        -0.436849095,
+        -38.181546,
+        -0.253592309,
+        -0.856196582,
+        -0.450131485,
+        50.814742,
+        -0.357579924,
+        0.515356268,
+        -0.778809678,
+        47.665129,
         0,
         0,
         0,
@@ -4214,21 +4644,30 @@
       6.34
      ],
      "eye_mm": [
-      55.576,
-      -6.979,
-      27.986
+      55.531,
+      -6.901,
+      27.934
      ],
-     "width_mm": 93.746,
-     "height_mm": 64.287,
-     "mmPerPixel": 0.072559,
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 108051,
-   "te": 108051
+   "t": 161896,
+   "te": 161896
   }
  ],
- "t0_epoch_ms": 1795942143021,
- "assemblyFrom": "rest"
+ "t0_epoch_ms": 1798029158553,
+ "account": {
+  "reset": [],
+  "now": {
+   "sketchShowConstraints": false,
+   "previousSketchFont": "OpenSans-Regular.ttf",
+   "sketchShowExpressions": false,
+   "sketchShowErrors": true,
+   "sketchAutoNormalView": false
+  }
+ }
 }
