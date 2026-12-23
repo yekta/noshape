@@ -617,3 +617,9 @@ When qa holds a candidate, the next one is the same commit plus the fixes for wh
 (cut-release.sh branch), not a newer main: what has been checked stays checked, and only what a fix can touch is run again, with CI on
 all three systems on the branch. The fixes land on main as well, and what landed meanwhile is the next release's. v0.4.110 is
 0c19c020e5 plus core's fix for the failing fillets, and ships when qa's GO is there, whatever the hour.
+
+## 2026-12-23 03:58, spark runs one heavy job at a time, each capped (lead)
+Replaces the 12-22 rule of a cargo run beside the slot's job: together they filled our 16 GB at 03:23, and the kernel killed jobs and the
+tunnel. `~/bin/slot` and the cargo wrapper now share one lock, take turns, and each job runs with 14 GB at most (`~/bin/capped`), so
+one that needs more dies alone. Start nothing heavy on spark around them. A spark result with "Killed", signal 9 or exit 137 in its log
+doesn't count, nor does anything that ran there on 12-23 between 03:23 and 03:34: run it again.
