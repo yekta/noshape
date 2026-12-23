@@ -275,22 +275,34 @@ fn shade(world: vec3<f32>, normal_in: vec3<f32>, front: bool, base: vec3<f32>) -
 // Onshape's lightFragment: `ambient` and `diffuse` times `base`, one light
 // from the viewer's upper right (diffuse 0.5) and the material's highlight.
 fn light_fragment(world: vec3<f32>, n: vec3<f32>, base: vec3<f32>, ambient: f32, diffuse: f32) -> vec3<f32> {
+    // On its own, so that Classic's sums round as they always did.
+    if (g.look.soft_light != 0.0) { return soft_fragment(world, n, base, ambient, diffuse); }
     let right = normalize(cross(g.camera_fwd.xyz, g.camera_up.xyz));
     let light = normalize(right + g.camera_up.xyz - g.camera_fwd.xyz);
     let eye = normalize(g.camera_pos.xyz - world);
     let h = normalize(light + eye);
     let c = linear_to_srgb(base);
     let spec = pow(max(dot(n, h), 0.0), max(g.specular.w * 1000.0, 1.0)) * linear_to_srgb(g.specular.rgb);
-    var lit = c * ambient + max(dot(n, light), 0.0) * diffuse * c + spec;
-    if (g.look.soft_light != 0.0) {
-        // `ambient` and `diffuse` are 0.5 but for the shift of Show dimensions.
-        let around = mix(g.look.ground, g.look.sky, n.z * 0.5 + 0.5) + ambient - 0.5;
-        let key = max((dot(n, light) + g.look.wrap) / (1.0 + g.look.wrap), 0.0) * (g.look.key + diffuse - 0.5);
-        let fill = max(dot(n, normalize(g.camera_up.xyz * 0.3 - right - g.camera_fwd.xyz * 0.5)), 0.0) * g.look.fill;
-        let edge_on = 1.0 - clamp(dot(n, eye), 0.0, 1.0);
-        let rim = edge_on * edge_on * edge_on * g.look.rim;
-        lit = mix(lit, c * (around + key + fill + rim) + spec, g.look.soft_light);
-    }
+    let lit = c * ambient + max(dot(n, light), 0.0) * diffuse * c + spec;
+    return srgb_to_linear(clamp(lit, vec3(0.0), vec3(1.0)));
+}
+
+// The new look's light (look.rs `Light`), over `light_fragment`'s by `soft_light`.
+fn soft_fragment(world: vec3<f32>, n: vec3<f32>, base: vec3<f32>, ambient: f32, diffuse: f32) -> vec3<f32> {
+    let right = normalize(cross(g.camera_fwd.xyz, g.camera_up.xyz));
+    let light = normalize(right + g.camera_up.xyz - g.camera_fwd.xyz);
+    let eye = normalize(g.camera_pos.xyz - world);
+    let h = normalize(light + eye);
+    let c = linear_to_srgb(base);
+    let spec = pow(max(dot(n, h), 0.0), max(g.specular.w * 1000.0, 1.0)) * linear_to_srgb(g.specular.rgb);
+    let one = ambient + max(dot(n, light), 0.0) * diffuse;
+    // `ambient` and `diffuse` are 0.5 but for the shift of Show dimensions.
+    let around = mix(g.look.ground, g.look.sky, n.z * 0.5 + 0.5) + ambient - 0.5;
+    let key = max((dot(n, light) + g.look.wrap) / (1.0 + g.look.wrap), 0.0) * (g.look.key + diffuse - 0.5);
+    let fill = max(dot(n, normalize(g.camera_up.xyz * 0.3 - right - g.camera_fwd.xyz * 0.5)), 0.0) * g.look.fill;
+    let edge_on = 1.0 - clamp(dot(n, eye), 0.0, 1.0);
+    let rim = edge_on * edge_on * edge_on * g.look.rim;
+    let lit = c * mix(one, around + key + fill + rim, g.look.soft_light) + spec;
     return srgb_to_linear(clamp(lit, vec3(0.0), vec3(1.0)));
 }
 
