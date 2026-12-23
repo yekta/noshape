@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-23 00:31 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-23 00:47 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -37,13 +37,15 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (2026-12-23 00:31 UTC)
+## NOW (2026-12-23 00:47 UTC)
 
 **In order:**
 1. Done: the six fixes are on main (bf927a2a5e, 23:30); their matrix rows and ticket notes landed with this handoff.
-2. **Second batch: QUEUED 00:30 as 655bf874** (four commits, psui-next in psui-uf3; don't edit that worktree until it lands). All suites green: ops e2e 382, coverage 12, app 66,
+2. **Second batch: QUEUED again 00:46 as 1a5b4d4d** (withdrawn 00:31 so core's release fix went first) (four commits, psui-next in psui-uf3; don't edit that worktree until it lands). All suites green: ops e2e 382, coverage 12, app 66,
    Assembly 302, Part Studio 1,377 passed, 0 failed. It is meant for the 17:00 release. When it's on main: in psui-handoff run `python3 /root/psui-scratch/b2-ticks.py <main sha>` (ticks
    BOX-WINDOW-HIDDEN-EDGES and REFERENCE-MANAGER-TABS, makes the arc's matrix row final), land the docs. If it fails, fix forward and tell the lead at once.
+   **Batch 3, on psui-next3 (worktree psui-spark), from qa's old-takes sample:** the face menu of two selected parts gets Curve/surface analysis…, Replicate's scope chips get their × (test a_replicates_scope_chip_goes_by_its_x),
+   run.py accepts our Undo after Move to new subassembly (DECISIONS 12-23 00:31). Part Studio's menu tests green (69); Assembly's run on spark (/root/psui-scratch/b3-spark.sh, b3.log), commit when green, rebase on main after the batch, land.
    Branch psui-next3 (psui-spark, 27f91c14f2 on top of the batch): tm446's take compared to its end again; DRW-INSERT-VIEW-DOC-PICKER is stale, the picker is built. Land and tick when its replay (`later`) matches.
 3. **Waiting in spark's slot:** drw5 (35 drawing takes; ~/tmp/psui/drw5.out ends DRW5-DONE) and oldtix-r (hole452-chain-metric, mp413-override-mass, vp136-scale-ratio; results in oldtix-r/). Read by counts, tick or fix.
    drw4 is done (19:42, read); its second ticket in the slot ends at once. Old takes: 184 of 244 match, the other 60 classified in /root/psui-scratch/ot/classified.md.
@@ -55,7 +57,6 @@ docs/DECISIONS.md (read first; it wins over anything here).
    surface ours builds and live's fails). EV1212-FOLDER-ROLLBACK: all four parts are coded, b2tk replays them.
 
 **Open questions**
-- Lead: SUBASSEMBLY-MOVE-UNDO. Live has no undo for Move to new subassembly (behaviours.md 24166: Undo off, Ctrl+Z does nothing); ours has. Proposed: keep ours, record it as accepted.
 - qa replays bo539-keep-tools-reedit first (Keep tools may be left over from another take), then the tolerance takes, view labels and its two sample rows: all in b4272d4eda.
 - live2: FOLDER-EXPAND-HOVER, MEASURE-ESC-THREE-FACES, DIA-ARROW-NEAR-RIM (exact px still recording: don't fix a number yet), DRW-REFCARD (a) and (b), hm1222-matetips2, EXTEND-PICKED-LINE-COLOUR, DIM-INSIDE-LOOP.
 - Answered 12-22 21:09-22:02, to tick with the second batch: BOX-WINDOW-HIDDEN-EDGES (hidden edges count as visible ones; the third edge of s57 leaves exactly through the box's corner, not copied), DRW-EXT-OVER-EDGE (screen px),
