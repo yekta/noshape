@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-22 23:45 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-23 00:31 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -37,27 +37,22 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (2026-12-22 23:45 UTC)
+## NOW (2026-12-23 00:31 UTC)
 
 **In order:**
 1. Done: the six fixes are on main (bf927a2a5e, 23:30); their matrix rows and ticket notes landed with this handoff.
-2. **Second batch: rebased onto bf927a2a5e, on psui-next in psui-uf3 (HEAD 45e51d59de, four commits), NOT queued yet:** dd0b9b110a (an arc's glyph
-   row by the pointer's last move; a row was placed one pointer move late on quick moves, fixed too), 533ed08092 (tests: a box counts hidden edges; a
-   sketch line ending on an edge lights over it for a profile), 3958c7c8b1 (the pointer on a corner a drawing's dimension measures takes the dimension),
-   45e51d59de (REFERENCE-MANAGER-TABS: crates/app/src/ref_manager.rs, app-core reference_panel.rs, ops links / linked_documents / library_documents,
-   document_update_references takes `documents` with a version each; an Assembly tab's icon opens the Assembly's own manager).
-   Tests on the rebased code: ops e2e on ymini2 green (382 passed, 0 failed, 23:42); coverage 12 passed, AGENT_API.md committed. Still running on spark:
-   /root/psui-scratch/b2-spark.sh (ops workspace_update, app + Assembly, Part Studio --lib; t1.log). A session restart kills it: check t1.log's time before
-   calling it alive, and start the script again if it stopped (the 22:58 runs died that way at 23:06).
-   When t1.log is green: `touch -c`, land-eh2.sh in the background. Then its tickets (BOX-WINDOW-HIDDEN-EDGES, REFERENCE-MANAGER-TABS, DRW-EXT-OVER-EDGE /
-   DRW-ORDINATE-MENU-ON-VIEW, GLYPH-ROW-LINE; notes in tickets-todo.txt) and the arc's matrix row made final.
-   Waiting on live2 (REQUESTS 12-22): FILLED-FIELD-ROW (TAG-SKETCH-FIELD-ROW: no change before it). THIN-FACE-PICK is answered: no rule, no change (P3).
+2. **Second batch: QUEUED 00:30 as 655bf874** (four commits, psui-next in psui-uf3; don't edit that worktree until it lands). All suites green: ops e2e 382, coverage 12, app 66,
+   Assembly 302, Part Studio 1,377 passed, 0 failed. It is meant for the 17:00 release. When it's on main: in psui-handoff run `python3 /root/psui-scratch/b2-ticks.py <main sha>` (ticks
+   BOX-WINDOW-HIDDEN-EDGES and REFERENCE-MANAGER-TABS, makes the arc's matrix row final), land the docs. If it fails, fix forward and tell the lead at once.
+   Branch psui-next3 (psui-spark, 27f91c14f2 on top of the batch): tm446's take compared to its end again; DRW-INSERT-VIEW-DOC-PICKER is stale, the picker is built. Land and tick when its replay (`later`) matches.
 3. **Waiting in spark's slot:** drw5 (35 drawing takes; ~/tmp/psui/drw5.out ends DRW5-DONE) and oldtix-r (hole452-chain-metric, mp413-override-mass, vp136-scale-ratio; results in oldtix-r/). Read by counts, tick or fix.
    drw4 is done (19:42, read); its second ticket in the slot ends at once. Old takes: 184 of 244 match, the other 60 classified in /root/psui-scratch/ot/classified.md.
    **b2tk** (queued 23:4x, detached): 13 takes the two batches touch, on ~/tmp/psui/b2app (built from 51a9974a07, the same code): EV1212-FOLDER-ROLLBACK's 4, ec116-reedit-swap,
    dp120-reedit-add, cv50-bridging-spline-to-corner, msa436 x2, cl218-suppress-frame, frame-feature-menu-update-linked, ver-linked-selective-update, bo539-keep-tools-reedit.
    Results in ~/tmp/psui/b2tk/*.txt, end line B2TK-DONE in b2tk.wait. Tick TICKETS 647 and the rows' tickets by them.
-4. Then the Later list. (The held sketch line over an edge is covered by the second batch's test, 6 of live's 7 spots.)
+   **later** (queued 23:57): 38 takes of the Later list with no recent match (later.list; results later/*.txt, LATER-DONE in later.wait): nout, tdel, hovcomb-ps, parx, rev591, boxhist, drw-chooser-config-caret, tm446.
+4. Done 12-22 23:56: 42 old tickets ticked whose takes all match (ot/done.txt, tickold.py), matrix row 1170 (=). The held sketch line over an edge needs no code (the batch's test, 6 of live's 7 spots; at the 7th lies the
+   surface ours builds and live's fails). EV1212-FOLDER-ROLLBACK: all four parts are coded, b2tk replays them.
 
 **Open questions**
 - Lead: SUBASSEMBLY-MOVE-UNDO. Live has no undo for Move to new subassembly (behaviours.md 24166: Undo off, Ctrl+Z does nothing); ours has. Proposed: keep ours, record it as accepted.
@@ -72,7 +67,7 @@ the two section-hatch takes and -orientation-top s4 (all three expected to match
 **Not differences (don't reopen):** Fill's curvature with an adjacent face (accepted, FILL-ADJACENT-FACE-ERROR), EDGE-ON-FACE-PICK s14 and SK-PATTERN-SEED (ties under a pixel), UF4's orange ring
 just after a click, drw-hole-table s5-s6. The slider pin on a fillet (ASM-SLIDER-FILLET-ORIENTATION-BACK) is skasm's.
 
-**Later:** matrix row 1170 (hm1222-normband, nb.wait), 721 (asked); DRW-REFCARD, parx 3-app repro, escdist-t2 s23, hm1218-qprobe, tdel-dt-n1, nout, rr12 rev591 s77, hovcomb-ps s262,
-drw-chooser-config-caret, DRW-INSERT-VIEW-DOC-PICKER (P2), BOUNDARY-SURFACE-PROFILES, QUERY-FIELD-CHIPS-KIND.
+**Later:** matrix row 721 (asked); DRW-REFCARD, parx 3-app repro, hm1218-qprobe, tdel-dt-n1, nout, rr12 rev591 s77, hovcomb-ps s262,
+drw-chooser-config-caret.
 When all is landed: delete worktree psui-spark, branches psui-reach, psui-tools, psui-tools-land, psui-next, psui-next2, psui-next3, psui-next-backup; on spark ~/tmp/psui/{uf4app,uf5app,uf5root,lblapp,lblapp2,b2app} by exact name.
 The warm copy on vibe2 (~/agents/psui-uf3) was deleted 12-22 (disk at 85 %); land.sh's precheck makes it anew (~6 GB, the first one slower). ymini2's ~/noshape-host/agents/psui-uf3 (25 GB) may go once the batches are landed.
