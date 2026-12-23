@@ -1,23 +1,23 @@
 {
  "scenario": "dr441-insert-above-below",
- "recorded": "2026-12-07T08:05:47.414Z",
+ "recorded": "2026-12-23T01:00:43.717Z",
  "app": {
   "name": "live",
-  "version": "web runtime 0adacf98979b8345c542",
+  "version": "web runtime 4c2d0459d25659e861f8",
   "platform": "linux (Chrome over CDP, software GL)",
   "viewport": [
    1919,
-   1079
+   992
   ],
-  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-03.2"
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-16.1"
  },
  "live": {
-  "document": "644517511b64134f38edd2ae",
-  "workspace": "b3f761018dee07404eee9fb0",
-  "element": "d9dca075a4542e53f371185b",
+  "document": "e6b240f002e831c88a783bcf",
+  "workspace": "3880ad6a5fd65033aadc7396",
+  "element": "6a506a8f71de70a52d2d800b",
   "start": "block-drawing-empty",
-  "startElement": "40a0ffc6dd06ae7f02cd1191",
-  "runner": "live2 .nstate-uip-2.json"
+  "startElement": "38eb4588a22f037693d94a0e",
+  "runner": "live2 .nstate-uip-4dr.json"
  },
  "start": {
   "focus": {
@@ -45,7 +45,7 @@
   "tooltip": null,
   "sketch": null,
   "drawing": {
-   "tab": "Part 1 Drawing 2",
+   "tab": "Part 1 Drawing 1",
    "sheet": "Sheet1",
    "sheets": [
     "Sheet1"
@@ -56,16 +56,16 @@
    "selection": [],
    "viewport": {
     "sheet_px": [
-     378,
-     113,
-     1580,
-     1042
+     432,
+     110,
+     1526,
+     955
     ],
     "sheet_mm": [
      279.4,
      215.9
     ],
-    "mmPerPixel": 0.23245
+    "mmPerPixel": 0.25539
    }
   }
  },
@@ -79,10 +79,95 @@
     }
    },
    "ok": true,
-   "ti": 146058,
-   "tmove": 146138,
-   "moves": 1,
-   "tdown": 146430,
+   "ti": 175363,
+   "tmove": 175494,
+   "moves": 2,
+   "mt": [
+    175494,
+    175508,
+    175525,
+    175540,
+    175556,
+    175573,
+    175590,
+    175607,
+    175623,
+    175640,
+    175657,
+    175673,
+    175690,
+    175707,
+    175724,
+    175740,
+    175757,
+    175773,
+    175790,
+    175807,
+    175823,
+    175840,
+    175856,
+    175873,
+    175890,
+    175907,
+    175923,
+    175940,
+    175957,
+    175973,
+    175991,
+    176006,
+    176024,
+    176040,
+    176057,
+    176074,
+    176091,
+    176107,
+    176123,
+    176141,
+    176157,
+    176175,
+    176192,
+    176212,
+    176224,
+    176240,
+    176257,
+    176273,
+    176291,
+    176310,
+    176326,
+    176434,
+    176457,
+    176476,
+    176491,
+    176590,
+    176608,
+    176624,
+    176642,
+    176658,
+    176674,
+    176691,
+    176708,
+    176723,
+    176741,
+    176757,
+    176773,
+    176791,
+    176808,
+    176824,
+    176840,
+    176858,
+    176873,
+    176890,
+    176910,
+    176924,
+    176941,
+    176958,
+    176975,
+    176991,
+    177008,
+    177025,
+    177292
+   ],
+   "tdown": 177292,
    "at": [
     187,
     59
@@ -160,7 +245,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 2",
+     "tab": "Part 1 Drawing 1",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -171,21 +256,22 @@
      "selection": [],
      "viewport": {
       "sheet_px": [
-       378,
-       113,
-       1580,
-       1042
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.23245
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 170095,
-   "te": 170096
+   "t": 190472,
+   "te": 190472,
+   "shot": "hm1222-dr441-insert-above-below--t1-s01.png"
   },
   {
    "step": 2,
@@ -195,7 +281,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 170096,
+   "ti": 190775,
    "state": {
     "focus": {
      "kind": "other",
@@ -265,7 +351,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 2",
+     "tab": "Part 1 Drawing 1",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -276,21 +362,21 @@
      "selection": [],
      "viewport": {
       "sheet_px": [
-       378,
-       113,
-       1580,
-       1042
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.23245
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 196051,
-   "te": 196051
+   "t": 205836,
+   "te": 205836
   },
   {
    "step": 3,
@@ -301,10 +387,20 @@
     }
    },
    "ok": true,
-   "ti": 196051,
-   "tmove": 196175,
-   "moves": 1,
-   "tdown": 196488,
+   "ti": 205836,
+   "tmove": 205939,
+   "moves": 2,
+   "mt": [
+    205940,
+    205957,
+    205974,
+    205990,
+    206015,
+    206055,
+    206077,
+    206350
+   ],
+   "tdown": 206350,
    "at": [
     163,
     121
@@ -353,379 +449,13 @@
        "text": ""
       },
       {
-       "label": "audit 1943 parts",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "audit 1990",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "block 1995",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "frames 1989 c1",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "frames 1989 c2",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "frames 1989 c3",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "frames 1989 c4",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "frames 1989 c5",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "hole 1987 A",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "live2 2233 case 1",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "live2 2233 case 2",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "live2 2233 case 3",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "live2 2233 case r6",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "live2 2233 case r10",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "live2 2233 case r50",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
        "label": "Part Studio 1",
        "kind": "boolean",
        "checked": false,
        "child": false
       },
       {
-       "label": "q flat ops",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "Sketch audit 1969",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start block",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start block Copy 1",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start block Copy 2",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start block Copy 3",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start block Copy 4",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start block Copy 5",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start block Copy 6",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start block Copy 7",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start block Copy 8",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start block-broken",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start block-fillet",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start boss-block",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start bracket",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start chamfer-fillet-block-drawing",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start config-blocks",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start curves",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start curves Copy 1",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start curves-fillet",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start cylinder-drawing",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start frame-drawing",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start frame-l",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start hole-plate",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start hole-sketch",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start hole-types-plate",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start maker-plate",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start maker-plate Copy 1",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start measure-matrix",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start measure-matrix Copy 1",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start measure-ties",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start overlap",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start pin",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start pin-block",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start pin-block-holes",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start plate",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start plate (ui)",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start plate-bend",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start ridge",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start sm-box",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start spline-fillet-asm",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start surfaces",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start surfaces Copy 1",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start two-blocks",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start up-to-next",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start vars",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start wrap-cylinder",
+       "label": "Part Studio 1 Copy 1",
        "kind": "boolean",
        "checked": false,
        "child": false
@@ -740,7 +470,7 @@
      {
       "id": "_OSDRAWINGVIEW",
       "title": "Select a part or assembly",
-      "text": "Select a part or assembly / Current document / Other documents / noshape ui parity lane2-1127 / Main / Part Studios / Assemblies / audit 1943 parts / audit 1990 / block 1995 / frames 1989 c1 / frames 1989 c2 / frames 1989 c3 / frames 1989 c4 / frames 1989 c5 / hole 1987 A / live2 2233 case 1 / live2 2233 case 2 / live2 2233 case 3 / live2 2233 case r6 / live2 2233 case r10 / live2 2233 case r50 / Part Studio 1 / q flat ops / Sketch audit 1969 / start block / start block Copy 1 / start block Copy",
+      "text": "Select a part or assembly / Current document / Other documents / live2 uip dr441 / Main / Part Studios / Assemblies / Part Studio 1 / Part Studio 1 Copy 1 / Import…",
       "inputs": [
        {
         "placeholder": "Search parts or sketches",
@@ -767,7 +497,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 2",
+     "tab": "Part 1 Drawing 1",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -778,21 +508,22 @@
      "selection": [],
      "viewport": {
       "sheet_px": [
-       282,
-       113,
-       1580,
-       959
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.21525
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 222111,
-   "te": 222111
+   "t": 220444,
+   "te": 220444,
+   "shot": "hm1222-dr441-insert-above-below--t1-s03.png"
   },
   {
    "step": 4,
@@ -802,7 +533,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 222111,
+   "ti": 220687,
    "state": {
     "focus": {
      "kind": "field",
@@ -843,379 +574,13 @@
        "text": ""
       },
       {
-       "label": "audit 1943 parts",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "audit 1990",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "block 1995",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "frames 1989 c1",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "frames 1989 c2",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "frames 1989 c3",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "frames 1989 c4",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "frames 1989 c5",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "hole 1987 A",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "live2 2233 case 1",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "live2 2233 case 2",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "live2 2233 case 3",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "live2 2233 case r6",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "live2 2233 case r10",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "live2 2233 case r50",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
        "label": "Part Studio 1",
        "kind": "boolean",
        "checked": false,
        "child": false
       },
       {
-       "label": "q flat ops",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "Sketch audit 1969",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start block",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start block Copy 1",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start block Copy 2",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start block Copy 3",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start block Copy 4",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start block Copy 5",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start block Copy 6",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start block Copy 7",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start block Copy 8",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start block-broken",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start block-fillet",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start boss-block",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start bracket",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start chamfer-fillet-block-drawing",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start config-blocks",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start curves",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start curves Copy 1",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start curves-fillet",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start cylinder-drawing",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start frame-drawing",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start frame-l",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start hole-plate",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start hole-sketch",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start hole-types-plate",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start maker-plate",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start maker-plate Copy 1",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start measure-matrix",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start measure-matrix Copy 1",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start measure-ties",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start overlap",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start pin",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start pin-block",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start pin-block-holes",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start plate",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start plate (ui)",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start plate-bend",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start ridge",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start sm-box",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start spline-fillet-asm",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start surfaces",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start surfaces Copy 1",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start two-blocks",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start up-to-next",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start vars",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start wrap-cylinder",
+       "label": "Part Studio 1 Copy 1",
        "kind": "boolean",
        "checked": false,
        "child": false
@@ -1230,7 +595,7 @@
      {
       "id": "_OSDRAWINGVIEW",
       "title": "Select a part or assembly",
-      "text": "Select a part or assembly / Current document / Other documents / noshape ui parity lane2-1127 / Main / Part Studios / Assemblies / audit 1943 parts / audit 1990 / block 1995 / frames 1989 c1 / frames 1989 c2 / frames 1989 c3 / frames 1989 c4 / frames 1989 c5 / hole 1987 A / live2 2233 case 1 / live2 2233 case 2 / live2 2233 case 3 / live2 2233 case r6 / live2 2233 case r10 / live2 2233 case r50 / Part Studio 1 / q flat ops / Sketch audit 1969 / start block / start block Copy 1 / start block Copy",
+      "text": "Select a part or assembly / Current document / Other documents / live2 uip dr441 / Main / Part Studios / Assemblies / Part Studio 1 / Part Studio 1 Copy 1 / Import…",
       "inputs": [
        {
         "placeholder": "Search parts or sketches",
@@ -1257,7 +622,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 2",
+     "tab": "Part 1 Drawing 1",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -1268,21 +633,21 @@
      "selection": [],
      "viewport": {
       "sheet_px": [
-       282,
-       113,
-       1580,
-       959
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.21525
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 247647,
-   "te": 247647
+   "t": 235050,
+   "te": 235050
   },
   {
    "step": 5,
@@ -1293,18 +658,57 @@
     }
    },
    "ok": true,
-   "ti": 247647,
-   "via": "live's row for the start's Part Studio: \"start block Copy 8\" (the start is a copy)",
-   "tmove": 248141,
-   "moves": 1,
-   "tdown": 248541,
+   "ti": 235050,
+   "via": "live's row for the start's Part Studio: \"Part Studio 1 Copy 1\" (the start is a copy)",
+   "tmove": 235353,
+   "moves": 2,
+   "mt": [
+    235353,
+    235372,
+    235389,
+    235407,
+    235423,
+    235441,
+    235464,
+    235480,
+    235504,
+    235514,
+    235529,
+    235568,
+    235598,
+    235639,
+    235661,
+    235672,
+    235705,
+    235742,
+    235758,
+    235770,
+    235788,
+    235804,
+    235831,
+    235859,
+    235879,
+    235898,
+    235938,
+    235960,
+    235973,
+    236006,
+    236038,
+    236056,
+    236072,
+    236087,
+    236112,
+    236132,
+    236401
+   ],
+   "tdown": 236401,
    "at": [
-    442,
-    463
+    449,
+    323
    ],
    "atExact": [
-    441.5,
-    463.4921875
+    449,
+    323.4921875
    ],
    "state": {
     "focus": {
@@ -1313,7 +717,7 @@
      "label": null
     },
     "dialog": {
-     "title": "audit 1943 parts",
+     "title": null,
      "kind": "feature",
      "tabs": [
       {
@@ -1340,163 +744,13 @@
        "text": ""
       },
       {
-       "label": "audit 1943 parts",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "audit 1990",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "block 1995",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "frames 1989 c1",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "frames 1989 c2",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "frames 1989 c3",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "frames 1989 c4",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "frames 1989 c5",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "hole 1987 A",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "live2 2233 case 1",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "live2 2233 case 2",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "live2 2233 case 3",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "live2 2233 case r6",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "live2 2233 case r10",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "live2 2233 case r50",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
        "label": "Part Studio 1",
        "kind": "boolean",
        "checked": false,
        "child": false
       },
       {
-       "label": "q flat ops",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "Sketch audit 1969",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start block",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start block Copy 1",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start block Copy 2",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start block Copy 3",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start block Copy 4",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start block Copy 5",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start block Copy 6",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start block Copy 7",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start block Copy 8",
+       "label": "Part Studio 1 Copy 1",
        "kind": "boolean",
        "checked": false,
        "child": false
@@ -1506,222 +760,6 @@
        "kind": "boolean",
        "checked": false,
        "child": true
-      },
-      {
-       "label": "start block-broken",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start block-fillet",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start boss-block",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start bracket",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start chamfer-fillet-block-drawing",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start config-blocks",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start curves",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start curves Copy 1",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start curves-fillet",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start cylinder-drawing",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start frame-drawing",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start frame-l",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start hole-plate",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start hole-sketch",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start hole-types-plate",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start maker-plate",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start maker-plate Copy 1",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start measure-matrix",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start measure-matrix Copy 1",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start measure-ties",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start overlap",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start pin",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start pin-block",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start pin-block-holes",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start plate",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start plate (ui)",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start plate-bend",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start ridge",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start sm-box",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start spline-fillet-asm",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start surfaces",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start surfaces Copy 1",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start two-blocks",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start up-to-next",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start vars",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start wrap-cylinder",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
       }
      ],
      "error": null,
@@ -1733,7 +771,7 @@
      {
       "id": "_OSDRAWINGVIEW",
       "title": "Select a part or assembly",
-      "text": "Select a part or assembly / Current document / Other documents / noshape ui parity lane2-1127 / Main / Part Studios / Assemblies / audit 1943 parts / audit 1990 / block 1995 / frames 1989 c1 / frames 1989 c2 / frames 1989 c3 / frames 1989 c4 / frames 1989 c5 / hole 1987 A / live2 2233 case 1 / live2 2233 case 2 / live2 2233 case 3 / live2 2233 case r6 / live2 2233 case r10 / live2 2233 case r50 / Part Studio 1 / q flat ops / Sketch audit 1969 / start block / start block Copy 1 / start block Copy",
+      "text": "Select a part or assembly / Current document / Other documents / live2 uip dr441 / Main / Part Studios / Assemblies / Part Studio 1 / Part Studio 1 Copy 1 / Part 1 / Import…",
       "inputs": [
        {
         "placeholder": "Search parts or sketches",
@@ -1760,7 +798,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 2",
+     "tab": "Part 1 Drawing 1",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -1771,21 +809,22 @@
      "selection": [],
      "viewport": {
       "sheet_px": [
-       282,
-       113,
-       1580,
-       959
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.21525
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 273298,
-   "te": 273298
+   "t": 249679,
+   "te": 249679,
+   "shot": "hm1222-dr441-insert-above-below--t1-s05.png"
   },
   {
    "step": 6,
@@ -1795,7 +834,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 273298,
+   "ti": 249913,
    "state": {
     "focus": {
      "kind": "field",
@@ -1803,7 +842,7 @@
      "label": null
     },
     "dialog": {
-     "title": "audit 1943 parts",
+     "title": null,
      "kind": "feature",
      "tabs": [
       {
@@ -1830,163 +869,13 @@
        "text": ""
       },
       {
-       "label": "audit 1943 parts",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "audit 1990",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "block 1995",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "frames 1989 c1",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "frames 1989 c2",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "frames 1989 c3",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "frames 1989 c4",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "frames 1989 c5",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "hole 1987 A",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "live2 2233 case 1",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "live2 2233 case 2",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "live2 2233 case 3",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "live2 2233 case r6",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "live2 2233 case r10",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "live2 2233 case r50",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
        "label": "Part Studio 1",
        "kind": "boolean",
        "checked": false,
        "child": false
       },
       {
-       "label": "q flat ops",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "Sketch audit 1969",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start block",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start block Copy 1",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start block Copy 2",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start block Copy 3",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start block Copy 4",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start block Copy 5",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start block Copy 6",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start block Copy 7",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start block Copy 8",
+       "label": "Part Studio 1 Copy 1",
        "kind": "boolean",
        "checked": false,
        "child": false
@@ -1996,222 +885,6 @@
        "kind": "boolean",
        "checked": false,
        "child": true
-      },
-      {
-       "label": "start block-broken",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start block-fillet",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start boss-block",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start bracket",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start chamfer-fillet-block-drawing",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start config-blocks",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start curves",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start curves Copy 1",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start curves-fillet",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start cylinder-drawing",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start frame-drawing",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start frame-l",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start hole-plate",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start hole-sketch",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start hole-types-plate",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start maker-plate",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start maker-plate Copy 1",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start measure-matrix",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start measure-matrix Copy 1",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start measure-ties",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start overlap",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start pin",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start pin-block",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start pin-block-holes",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start plate",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start plate (ui)",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start plate-bend",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start ridge",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start sm-box",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start spline-fillet-asm",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start surfaces",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start surfaces Copy 1",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start two-blocks",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start up-to-next",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start vars",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
-      },
-      {
-       "label": "start wrap-cylinder",
-       "kind": "boolean",
-       "checked": false,
-       "child": false
       }
      ],
      "error": null,
@@ -2223,7 +896,7 @@
      {
       "id": "_OSDRAWINGVIEW",
       "title": "Select a part or assembly",
-      "text": "Select a part or assembly / Current document / Other documents / noshape ui parity lane2-1127 / Main / Part Studios / Assemblies / audit 1943 parts / audit 1990 / block 1995 / frames 1989 c1 / frames 1989 c2 / frames 1989 c3 / frames 1989 c4 / frames 1989 c5 / hole 1987 A / live2 2233 case 1 / live2 2233 case 2 / live2 2233 case 3 / live2 2233 case r6 / live2 2233 case r10 / live2 2233 case r50 / Part Studio 1 / q flat ops / Sketch audit 1969 / start block / start block Copy 1 / start block Copy",
+      "text": "Select a part or assembly / Current document / Other documents / live2 uip dr441 / Main / Part Studios / Assemblies / Part Studio 1 / Part Studio 1 Copy 1 / Part 1 / Import…",
       "inputs": [
        {
         "placeholder": "Search parts or sketches",
@@ -2250,7 +923,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 2",
+     "tab": "Part 1 Drawing 1",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -2261,21 +934,21 @@
      "selection": [],
      "viewport": {
       "sheet_px": [
-       282,
-       113,
-       1580,
-       959
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.21525
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 299079,
-   "te": 299079
+   "t": 264130,
+   "te": 264130
   },
   {
    "step": 7,
@@ -2286,17 +959,26 @@
     }
    },
    "ok": true,
-   "ti": 299079,
-   "tmove": 299283,
-   "moves": 1,
-   "tdown": 299622,
+   "ti": 264130,
+   "tmove": 264228,
+   "moves": 2,
+   "mt": [
+    264228,
+    264236,
+    264260,
+    264277,
+    264299,
+    264319,
+    264590
+   ],
+   "tdown": 264590,
    "at": [
-    488,
-    463
+    495,
+    355
    ],
    "atExact": [
-    487.5,
-    462.9921875
+    495,
+    354.9921875
    ],
    "state": {
     "focus": {
@@ -2319,7 +1001,7 @@
       {
        "label": "Use existing",
        "kind": "select",
-       "value": "start block Copy 8 Part 1"
+       "value": "Part Studio 1 Copy 1 Part 1"
       },
       {
        "label": "View orientation",
@@ -2373,7 +1055,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 2",
+     "tab": "Part 1 Drawing 1",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -2384,21 +1066,22 @@
      "selection": [],
      "viewport": {
       "sheet_px": [
-       378,
-       113,
-       1580,
-       1042
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.23245
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 324269,
-   "te": 324269
+   "t": 278170,
+   "te": 278170,
+   "shot": "hm1222-dr441-insert-above-below--t1-s07.png"
   },
   {
    "step": 8,
@@ -2408,7 +1091,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 324269,
+   "ti": 278375,
    "state": {
     "focus": {
      "kind": "other",
@@ -2430,7 +1113,7 @@
       {
        "label": "Use existing",
        "kind": "select",
-       "value": "start block Copy 8 Part 1"
+       "value": "Part Studio 1 Copy 1 Part 1"
       },
       {
        "label": "View orientation",
@@ -2484,7 +1167,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 2",
+     "tab": "Part 1 Drawing 1",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -2495,21 +1178,21 @@
      "selection": [],
      "viewport": {
       "sheet_px": [
-       378,
-       113,
-       1580,
-       1042
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.23245
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 350163,
-   "te": 350163
+   "t": 293212,
+   "te": 293212
   },
   {
    "step": 9,
@@ -2523,17 +1206,54 @@
     }
    },
    "ok": true,
-   "ti": 350163,
-   "tmove": 351262,
-   "moves": 1,
-   "tdown": 351566,
+   "ti": 293212,
+   "tmove": 294433,
+   "moves": 2,
+   "mt": [
+    294433,
+    294455,
+    294471,
+    294487,
+    294602,
+    294642,
+    294707,
+    294749,
+    294814,
+    294862,
+    294917,
+    294967,
+    295016,
+    295083,
+    295128,
+    295168,
+    295211,
+    295272,
+    295317,
+    295382,
+    295447,
+    295502,
+    295576,
+    295631,
+    295697,
+    295763,
+    295817,
+    295896,
+    295941,
+    295996,
+    296056,
+    296094,
+    296156,
+    296209,
+    296537
+   ],
+   "tdown": 296537,
    "at": [
-    765,
-    569
+    784,
+    525
    ],
    "atExact": [
-    765.1868289191125,
-    568.5898353614889
+    784.3979957050824,
+    524.6549749463135
    ],
    "state": {
     "focus": {
@@ -2561,7 +1281,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 2",
+     "tab": "Part 1 Drawing 1",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -2572,7 +1292,7 @@
        "name": "Front",
        "kind": "base",
        "position": [
-        89.8,
+        89.7,
         110.2
        ],
        "parent": null,
@@ -2589,21 +1309,22 @@
      ],
      "viewport": {
       "sheet_px": [
-       378,
-       113,
-       1580,
-       1042
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.23245
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 377244,
-   "te": 377244
+   "t": 311549,
+   "te": 311549,
+   "shot": "hm1222-dr441-insert-above-below--t1-s09.png"
   },
   {
    "step": 10,
@@ -2613,7 +1334,7 @@
     "ms": 1800
    },
    "ok": true,
-   "ti": 377244,
+   "ti": 311751,
    "state": {
     "focus": {
      "kind": "other",
@@ -2640,7 +1361,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 2",
+     "tab": "Part 1 Drawing 1",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -2651,7 +1372,7 @@
        "name": "Front",
        "kind": "base",
        "position": [
-        89.8,
+        89.7,
         110.2
        ],
        "parent": null,
@@ -2668,21 +1389,21 @@
      ],
      "viewport": {
       "sheet_px": [
-       378,
-       113,
-       1580,
-       1042
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.23245
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 405042,
-   "te": 405042
+   "t": 327939,
+   "te": 327939
   },
   {
    "step": 11,
@@ -2691,8 +1412,8 @@
     "name": "base"
    },
    "ok": true,
-   "ti": 405042,
-   "shot": "/root/live-scratch/uipshots/dr441-insert-above-below-base.png",
+   "ti": 327940,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1222-dr441-insert-above-below--t1-base.png",
    "state": {
     "focus": {
      "kind": "other",
@@ -2719,7 +1440,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 2",
+     "tab": "Part 1 Drawing 1",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -2730,7 +1451,7 @@
        "name": "Front",
        "kind": "base",
        "position": [
-        89.8,
+        89.7,
         110.2
        ],
        "parent": null,
@@ -2747,21 +1468,21 @@
      ],
      "viewport": {
       "sheet_px": [
-       378,
-       113,
-       1580,
-       1042
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.23245
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 431041,
-   "te": 431041
+   "t": 343182,
+   "te": 343182
   },
   {
    "step": 12,
@@ -2775,17 +1496,52 @@
     }
    },
    "ok": true,
-   "ti": 431041,
-   "tmove": 432127,
-   "moves": 1,
-   "tdown": 432431,
+   "ti": 343182,
+   "tmove": 344219,
+   "moves": 2,
+   "mt": [
+    344219,
+    344236,
+    344255,
+    344269,
+    344355,
+    344398,
+    344470,
+    344526,
+    344605,
+    344646,
+    344722,
+    344740,
+    344780,
+    344844,
+    344895,
+    344956,
+    345026,
+    345086,
+    345367,
+    345402,
+    345433,
+    345481,
+    345532,
+    345593,
+    345661,
+    345729,
+    345793,
+    345877,
+    345940,
+    346136,
+    346149,
+    346209,
+    346506
+   ],
+   "tdown": 346505,
    "at": [
-    765,
-    224
+    784,
+    211
    ],
    "atExact": [
-    765.1868289191125,
-    224.42376521116677
+    784.3979957050824,
+    211.41231209735145
    ],
    "state": {
     "focus": {
@@ -2813,7 +1569,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 2",
+     "tab": "Part 1 Drawing 1",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -2824,7 +1580,7 @@
        "name": "Front",
        "kind": "base",
        "position": [
-        89.8,
+        89.7,
         110.2
        ],
        "parent": null,
@@ -2835,8 +1591,8 @@
        "name": "Top",
        "kind": "projected",
        "position": [
-        89.8,
-        190.3
+        89.7,
+        190.2
        ],
        "parent": "Front",
        "scale": "2:1",
@@ -2847,21 +1603,22 @@
      "selection": [],
      "viewport": {
       "sheet_px": [
-       378,
-       113,
-       1580,
-       1042
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.23245
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 458070,
-   "te": 458070
+   "t": 360995,
+   "te": 360995,
+   "shot": "hm1222-dr441-insert-above-below--t1-s12.png"
   },
   {
    "step": 13,
@@ -2871,7 +1628,7 @@
     "ms": 1800
    },
    "ok": true,
-   "ti": 458070,
+   "ti": 361177,
    "state": {
     "focus": {
      "kind": "other",
@@ -2898,7 +1655,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 2",
+     "tab": "Part 1 Drawing 1",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -2909,7 +1666,7 @@
        "name": "Front",
        "kind": "base",
        "position": [
-        89.8,
+        89.7,
         110.2
        ],
        "parent": null,
@@ -2920,8 +1677,8 @@
        "name": "Top",
        "kind": "projected",
        "position": [
-        89.8,
-        190.3
+        89.7,
+        190.2
        ],
        "parent": "Front",
        "scale": "2:1",
@@ -2932,21 +1689,21 @@
      "selection": [],
      "viewport": {
       "sheet_px": [
-       378,
-       113,
-       1580,
-       1042
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.23245
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 485954,
-   "te": 485954
+   "t": 377719,
+   "te": 377719
   },
   {
    "step": 14,
@@ -2955,8 +1712,8 @@
     "name": "above"
    },
    "ok": true,
-   "ti": 485954,
-   "shot": "/root/live-scratch/uipshots/dr441-insert-above-below-above.png",
+   "ti": 377720,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1222-dr441-insert-above-below--t1-above.png",
    "state": {
     "focus": {
      "kind": "other",
@@ -2983,7 +1740,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 2",
+     "tab": "Part 1 Drawing 1",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -2994,7 +1751,7 @@
        "name": "Front",
        "kind": "base",
        "position": [
-        89.8,
+        89.7,
         110.2
        ],
        "parent": null,
@@ -3005,8 +1762,8 @@
        "name": "Top",
        "kind": "projected",
        "position": [
-        89.8,
-        190.3
+        89.7,
+        190.2
        ],
        "parent": "Front",
        "scale": "2:1",
@@ -3017,21 +1774,21 @@
      "selection": [],
      "viewport": {
       "sheet_px": [
-       378,
-       113,
-       1580,
-       1042
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.23245
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 514264,
-   "te": 514264
+   "t": 392146,
+   "te": 392146
   },
   {
    "step": 15,
@@ -3045,17 +1802,83 @@
     }
    },
    "ok": true,
-   "ti": 514264,
-   "tmove": 515316,
-   "moves": 1,
-   "tdown": 515624,
+   "ti": 392147,
+   "tmove": 393151,
+   "moves": 2,
+   "mt": [
+    393151,
+    393168,
+    393184,
+    393202,
+    393229,
+    393262,
+    393292,
+    393331,
+    393371,
+    393435,
+    393473,
+    393520,
+    393563,
+    393595,
+    393630,
+    393661,
+    393706,
+    393758,
+    393795,
+    393837,
+    393902,
+    393950,
+    393991,
+    394043,
+    394096,
+    394148,
+    394191,
+    394242,
+    394280,
+    394330,
+    394370,
+    394406,
+    394456,
+    394517,
+    394563,
+    394605,
+    394644,
+    394696,
+    394725,
+    394759,
+    394822,
+    394875,
+    394926,
+    394953,
+    394984,
+    395034,
+    395062,
+    395100,
+    395150,
+    395179,
+    395213,
+    395256,
+    395284,
+    395328,
+    395360,
+    395395,
+    395451,
+    395513,
+    395567,
+    395612,
+    395659,
+    395709,
+    395745,
+    396041
+   ],
+   "tdown": 396041,
    "at": [
-    765,
-    913
+    784,
+    838
    ],
    "atExact": [
-    765.1868289191125,
-    912.755905511811
+    784.3979957050824,
+    837.8976377952756
    ],
    "state": {
     "focus": {
@@ -3083,7 +1906,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 2",
+     "tab": "Part 1 Drawing 1",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -3094,7 +1917,7 @@
        "name": "Front",
        "kind": "base",
        "position": [
-        89.8,
+        89.7,
         110.2
        ],
        "parent": null,
@@ -3105,8 +1928,8 @@
        "name": "Top",
        "kind": "projected",
        "position": [
-        89.8,
-        190.3
+        89.7,
+        190.2
        ],
        "parent": "Front",
        "scale": "2:1",
@@ -3117,21 +1940,22 @@
      "selection": [],
      "viewport": {
       "sheet_px": [
-       378,
-       113,
-       1580,
-       1042
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.23245
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 541820,
-   "te": 541820
+   "t": 410844,
+   "te": 410844,
+   "shot": "hm1222-dr441-insert-above-below--t1-s15.png"
   },
   {
    "step": 16,
@@ -3141,7 +1965,7 @@
     "ms": 1800
    },
    "ok": true,
-   "ti": 541820,
+   "ti": 411052,
    "state": {
     "focus": {
      "kind": "other",
@@ -3168,7 +1992,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 2",
+     "tab": "Part 1 Drawing 1",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -3179,7 +2003,7 @@
        "name": "Front",
        "kind": "base",
        "position": [
-        89.8,
+        89.7,
         110.2
        ],
        "parent": null,
@@ -3190,8 +2014,8 @@
        "name": "Top",
        "kind": "projected",
        "position": [
-        89.8,
-        190.3
+        89.7,
+        190.2
        ],
        "parent": "Front",
        "scale": "2:1",
@@ -3202,21 +2026,21 @@
      "selection": [],
      "viewport": {
       "sheet_px": [
-       378,
-       113,
-       1580,
-       1042
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.23245
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 569520,
-   "te": 569520
+   "t": 429207,
+   "te": 429207
   },
   {
    "step": 17,
@@ -3225,8 +2049,8 @@
     "name": "below"
    },
    "ok": true,
-   "ti": 569520,
-   "shot": "/root/live-scratch/uipshots/dr441-insert-above-below-below.png",
+   "ti": 429207,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1222-dr441-insert-above-below--t1-below.png",
    "state": {
     "focus": {
      "kind": "other",
@@ -3253,7 +2077,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 2",
+     "tab": "Part 1 Drawing 1",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -3264,7 +2088,7 @@
        "name": "Front",
        "kind": "base",
        "position": [
-        89.8,
+        89.7,
         110.2
        ],
        "parent": null,
@@ -3275,8 +2099,8 @@
        "name": "Top",
        "kind": "projected",
        "position": [
-        89.8,
-        190.3
+        89.7,
+        190.2
        ],
        "parent": "Front",
        "scale": "2:1",
@@ -3287,21 +2111,21 @@
      "selection": [],
      "viewport": {
       "sheet_px": [
-       378,
-       113,
-       1580,
-       1042
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.23245
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 596237,
-   "te": 596237
+   "t": 445106,
+   "te": 445107
   },
   {
    "step": 18,
@@ -3310,16 +2134,16 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 596237,
+   "ti": 445107,
    "pointer": {
     "at": [
-     487,
-     462
+     495,
+     354
     ],
     "hover": [],
     "element": "iframe.foreign-data-container"
    },
-   "tdown": 596246,
+   "tdown": 445115,
    "state": {
     "focus": {
      "kind": "other",
@@ -3346,7 +2170,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 2",
+     "tab": "Part 1 Drawing 1",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -3357,7 +2181,7 @@
        "name": "Front",
        "kind": "base",
        "position": [
-        89.8,
+        89.7,
         110.2
        ],
        "parent": null,
@@ -3368,8 +2192,8 @@
        "name": "Top",
        "kind": "projected",
        "position": [
-        89.8,
-        190.3
+        89.7,
+        190.2
        ],
        "parent": "Front",
        "scale": "2:1",
@@ -3380,21 +2204,22 @@
      "selection": [],
      "viewport": {
       "sheet_px": [
-       378,
-       113,
-       1580,
-       1042
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.23245
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 622596,
-   "te": 622596
+   "t": 462176,
+   "te": 462176,
+   "shot": "hm1222-dr441-insert-above-below--t1-s18.png"
   },
   {
    "step": 19,
@@ -3404,7 +2229,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 622596,
+   "ti": 462394,
    "state": {
     "focus": {
      "kind": "other",
@@ -3431,7 +2256,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 2",
+     "tab": "Part 1 Drawing 1",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -3442,7 +2267,7 @@
        "name": "Front",
        "kind": "base",
        "position": [
-        89.8,
+        89.7,
         110.2
        ],
        "parent": null,
@@ -3453,8 +2278,8 @@
        "name": "Top",
        "kind": "projected",
        "position": [
-        89.8,
-        190.3
+        89.7,
+        190.2
        ],
        "parent": "Front",
        "scale": "2:1",
@@ -3465,21 +2290,21 @@
      "selection": [],
      "viewport": {
       "sheet_px": [
-       378,
-       113,
-       1580,
-       1042
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.23245
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 649284,
-   "te": 649284
+   "t": 479636,
+   "te": 479636
   },
   {
    "step": 20,
@@ -3488,8 +2313,8 @@
     "name": "done"
    },
    "ok": true,
-   "ti": 649284,
-   "shot": "/root/live-scratch/uipshots/dr441-insert-above-below-done.png",
+   "ti": 479636,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1222-dr441-insert-above-below--t1-done.png",
    "state": {
     "focus": {
      "kind": "other",
@@ -3516,7 +2341,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 2",
+     "tab": "Part 1 Drawing 1",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -3527,7 +2352,7 @@
        "name": "Front",
        "kind": "base",
        "position": [
-        89.8,
+        89.7,
         110.2
        ],
        "parent": null,
@@ -3538,8 +2363,8 @@
        "name": "Top",
        "kind": "projected",
        "position": [
-        89.8,
-        190.3
+        89.7,
+        190.2
        ],
        "parent": "Front",
        "scale": "2:1",
@@ -3550,22 +2375,32 @@
      "selection": [],
      "viewport": {
       "sheet_px": [
-       378,
-       113,
-       1580,
-       1042
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.23245
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 674542,
-   "te": 674542
+   "t": 494692,
+   "te": 494692
   }
  ],
- "t0_epoch_ms": 1796630612398
+ "t0_epoch_ms": 1797987479778,
+ "account": {
+  "reset": [],
+  "now": {
+   "sketchShowConstraints": false,
+   "previousSketchFont": "OpenSans-Regular.ttf",
+   "sketchShowExpressions": false,
+   "sketchShowErrors": true,
+   "sketchAutoNormalView": false
+  }
+ }
 }

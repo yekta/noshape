@@ -1,23 +1,23 @@
 {
  "scenario": "dr441-export-empty-drawing",
- "recorded": "2026-12-07T08:13:36.358Z",
+ "recorded": "2026-12-23T00:55:08.203Z",
  "app": {
   "name": "live",
-  "version": "web runtime 0adacf98979b8345c542",
+  "version": "web runtime 4c2d0459d25659e861f8",
   "platform": "linux (Chrome over CDP, software GL)",
   "viewport": [
    1919,
-   1079
+   992
   ],
-  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-12-03.2"
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-16.1"
  },
  "live": {
-  "document": "060c0461ca301a2c112f155e",
-  "workspace": "96663039d748842f7c25efc6",
-  "element": "ef2e505d15500298c0eb231c",
+  "document": "e6b240f002e831c88a783bcf",
+  "workspace": "3880ad6a5fd65033aadc7396",
+  "element": "bf1185c9e2171984ffe0d5ed",
   "start": "block-drawing-empty",
-  "startElement": "d0643b8ab31b96fd21acb45e",
-  "runner": "live2 .nstate-uip-4.json"
+  "startElement": "38eb4588a22f037693d94a0e",
+  "runner": "live2 .nstate-uip-4dr.json"
  },
  "start": {
   "focus": {
@@ -45,7 +45,7 @@
   "tooltip": null,
   "sketch": null,
   "drawing": {
-   "tab": "Part 1 Drawing 2",
+   "tab": "Part 1 Drawing 1",
    "sheet": "Sheet1",
    "sheets": [
     "Sheet1"
@@ -56,16 +56,16 @@
    "selection": [],
    "viewport": {
     "sheet_px": [
-     378,
-     113,
-     1580,
-     1042
+     432,
+     110,
+     1526,
+     955
     ],
     "sheet_mm": [
      279.4,
      215.9
     ],
-    "mmPerPixel": 0.23245
+    "mmPerPixel": 0.25539
    }
   }
  },
@@ -79,17 +79,125 @@
     }
    },
    "ok": true,
-   "ti": 147110,
-   "tmove": 157425,
-   "moves": 1,
-   "tdown": 157735,
+   "ti": 177903,
+   "tmove": 188601,
+   "moves": 2,
+   "mt": [
+    188601,
+    188612,
+    188629,
+    188653,
+    188662,
+    188750,
+    188764,
+    188784,
+    188885,
+    188905,
+    188942,
+    188995,
+    189072,
+    189128,
+    189193,
+    189239,
+    189289,
+    189337,
+    189476,
+    189510,
+    189541,
+    189595,
+    189626,
+    189674,
+    189720,
+    189770,
+    189823,
+    189870,
+    189919,
+    189983,
+    190040,
+    190141,
+    190203,
+    190246,
+    190281,
+    190321,
+    190363,
+    190431,
+    190469,
+    190519,
+    190564,
+    190600,
+    190640,
+    190672,
+    190731,
+    190786,
+    190859,
+    190905,
+    190942,
+    190986,
+    191029,
+    191064,
+    191100,
+    191137,
+    191177,
+    191220,
+    191253,
+    191318,
+    191374,
+    191420,
+    191464,
+    191502,
+    191561,
+    191593,
+    191625,
+    191664,
+    191701,
+    191748,
+    191797,
+    191869,
+    191952,
+    191991,
+    192020,
+    192068,
+    192109,
+    192141,
+    192187,
+    192238,
+    192276,
+    192312,
+    192356,
+    192388,
+    192438,
+    192471,
+    192571,
+    192632,
+    192700,
+    192759,
+    192792,
+    192838,
+    192899,
+    192935,
+    192972,
+    193021,
+    193054,
+    193107,
+    193157,
+    193188,
+    193237,
+    193281,
+    193337,
+    193368,
+    193499,
+    193577,
+    193636,
+    193914
+   ],
+   "tdown": 193914,
    "at": [
-    1142,
-    1063
+    583,
+    976
    ],
    "atExact": [
-    1142.0625,
-    1063
+    583,
+    976
    ],
    "state": {
     "focus": {
@@ -104,13 +212,13 @@
       "Delete",
       "Open in new browser tab",
       "Rename",
-      "Properties\u2026",
+      "Properties…",
       "Duplicate",
       "Copy to clipboard",
       "Select as document thumbnail",
-      "Move to document\u2026",
-      "Export\u2026",
-      "Create task\u2026"
+      "Move to document…",
+      "Export…",
+      "Create task…"
      ],
      "highlighted": null,
      "disabled": []
@@ -132,7 +240,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 2",
+     "tab": "Part 1 Drawing 1",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -143,21 +251,22 @@
      "selection": [],
      "viewport": {
       "sheet_px": [
-       378,
-       113,
-       1580,
-       1042
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.23245
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 181443,
-   "te": 181444
+   "t": 207384,
+   "te": 207384,
+   "shot": "hm1222-dr441-export-empty-drawing--t1-s01.png"
   },
   {
    "step": 2,
@@ -167,7 +276,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 181444,
+   "ti": 207680,
    "state": {
     "focus": {
      "kind": "none"
@@ -181,13 +290,13 @@
       "Delete",
       "Open in new browser tab",
       "Rename",
-      "Properties\u2026",
+      "Properties…",
       "Duplicate",
       "Copy to clipboard",
       "Select as document thumbnail",
-      "Move to document\u2026",
-      "Export\u2026",
-      "Create task\u2026"
+      "Move to document…",
+      "Export…",
+      "Create task…"
      ],
      "highlighted": null,
      "disabled": []
@@ -209,7 +318,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 2",
+     "tab": "Part 1 Drawing 1",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -220,21 +329,21 @@
      "selection": [],
      "viewport": {
       "sheet_px": [
-       378,
-       113,
-       1580,
-       1042
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.23245
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 206736,
-   "te": 206736
+   "t": 222346,
+   "te": 222346
   },
   {
    "step": 3,
@@ -243,8 +352,8 @@
     "name": "tabmenu"
    },
    "ok": true,
-   "ti": 206736,
-   "shot": "/root/live-scratch/uipshots/dr441-export-empty-drawing-tabmenu.png",
+   "ti": 222346,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1222-dr441-export-empty-drawing--t1-tabmenu.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -258,13 +367,13 @@
       "Delete",
       "Open in new browser tab",
       "Rename",
-      "Properties\u2026",
+      "Properties…",
       "Duplicate",
       "Copy to clipboard",
       "Select as document thumbnail",
-      "Move to document\u2026",
-      "Export\u2026",
-      "Create task\u2026"
+      "Move to document…",
+      "Export…",
+      "Create task…"
      ],
      "highlighted": null,
      "disabled": []
@@ -286,7 +395,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 2",
+     "tab": "Part 1 Drawing 1",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -297,42 +406,54 @@
      "selection": [],
      "viewport": {
       "sheet_px": [
-       378,
-       113,
-       1580,
-       1042
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.23245
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 230762,
-   "te": 230762
+   "t": 236252,
+   "te": 236252
   },
   {
    "step": 4,
    "do": {
     "do": "click",
     "on": {
-     "menu": "Export\u2026"
+     "menu": "Export…"
     }
    },
    "ok": true,
-   "ti": 230762,
-   "tmove": 232137,
-   "moves": 2,
-   "tdown": 233216,
+   "ti": 236253,
+   "tmove": 237854,
+   "moves": 3,
+   "mt": [
+    237854,
+    237879,
+    237903,
+    237973,
+    238005,
+    238316,
+    238329,
+    238346,
+    238362,
+    239078
+   ],
+   "tdown": 239078,
    "at": [
-    1173,
-    1015
+    587,
+    928
    ],
    "atExact": [
-    1173.09375,
-    1015
+    586.5,
+    928
    ],
    "state": {
     "focus": {
@@ -346,7 +467,7 @@
       {
        "label": "File name View export rules",
        "kind": "input",
-       "value": "Part 1 Drawing 2"
+       "value": "Part 1 Drawing 1"
       },
       {
        "label": "Format",
@@ -357,6 +478,16 @@
        "label": "Version",
        "kind": "select",
        "value": "1.5"
+      },
+      {
+       "label": "Vector quality (DPI)",
+       "kind": "select",
+       "value": "1200"
+      },
+      {
+       "label": "Raster image quality (DPI)",
+       "kind": "select",
+       "value": "400"
       },
       {
        "label": "Overridden dimensions",
@@ -388,7 +519,7 @@
       "Export",
       "Cancel"
      ],
-     "text": "File name View export rules Format PDF DWG DXF DWT SVG PNG JPEG TIFF Inspection list Drawing definition list Version 1.4 1.5 1.6 1.7 Overridden dimensions Show underlines Hide underlines Text Normal Selectable Color Color Black and white Grayscale Options Download Download and store file in a new tab Email with file download link Store file in a new tab Hide inspection items"
+     "text": "File name View export rules Format PDF DWG DXF DWT SVG PNG JPEG TIFF Inspection list Drawing definition list Version 1.4 1.5 1.6 1.7 Vector quality (DPI) 150 200 300 400 600 720 1200 2400 4800 Raster image quality (DPI) 150 200 300 400 600 720 1200 2400 4800 Overridden dimensions Show underlines Hide underlines Text Normal Selectable Color Color Black and white Grayscale Options Download Download and store file in a new tab Store file in a new tab Hide inspection items"
     },
     "dialogs": [],
     "panels": null,
@@ -410,7 +541,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 2",
+     "tab": "Part 1 Drawing 1",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -421,21 +552,22 @@
      "selection": [],
      "viewport": {
       "sheet_px": [
-       75,
-       80,
-       1879,
-       959
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.15488
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 257318,
-   "te": 257318
+   "t": 252931,
+   "te": 252931,
+   "shot": "hm1222-dr441-export-empty-drawing--t1-s04.png"
   },
   {
    "step": 5,
@@ -445,7 +577,7 @@
     "ms": 1800
    },
    "ok": true,
-   "ti": 257318,
+   "ti": 253218,
    "state": {
     "focus": {
      "kind": "other",
@@ -458,7 +590,7 @@
       {
        "label": "File name View export rules",
        "kind": "input",
-       "value": "Part 1 Drawing 2"
+       "value": "Part 1 Drawing 1"
       },
       {
        "label": "Format",
@@ -469,6 +601,16 @@
        "label": "Version",
        "kind": "select",
        "value": "1.5"
+      },
+      {
+       "label": "Vector quality (DPI)",
+       "kind": "select",
+       "value": "1200"
+      },
+      {
+       "label": "Raster image quality (DPI)",
+       "kind": "select",
+       "value": "400"
       },
       {
        "label": "Overridden dimensions",
@@ -500,7 +642,7 @@
       "Export",
       "Cancel"
      ],
-     "text": "File name View export rules Format PDF DWG DXF DWT SVG PNG JPEG TIFF Inspection list Drawing definition list Version 1.4 1.5 1.6 1.7 Overridden dimensions Show underlines Hide underlines Text Normal Selectable Color Color Black and white Grayscale Options Download Download and store file in a new tab Email with file download link Store file in a new tab Hide inspection items"
+     "text": "File name View export rules Format PDF DWG DXF DWT SVG PNG JPEG TIFF Inspection list Drawing definition list Version 1.4 1.5 1.6 1.7 Vector quality (DPI) 150 200 300 400 600 720 1200 2400 4800 Raster image quality (DPI) 150 200 300 400 600 720 1200 2400 4800 Overridden dimensions Show underlines Hide underlines Text Normal Selectable Color Color Black and white Grayscale Options Download Download and store file in a new tab Store file in a new tab Hide inspection items"
     },
     "dialogs": [],
     "panels": null,
@@ -522,7 +664,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 2",
+     "tab": "Part 1 Drawing 1",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -533,21 +675,21 @@
      "selection": [],
      "viewport": {
       "sheet_px": [
-       75,
-       80,
-       1879,
-       959
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.15488
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 283033,
-   "te": 283033
+   "t": 268710,
+   "te": 268710
   },
   {
    "step": 6,
@@ -556,8 +698,8 @@
     "name": "dialog"
    },
    "ok": true,
-   "ti": 283033,
-   "shot": "/root/live-scratch/uipshots/dr441-export-empty-drawing-dialog.png",
+   "ti": 268710,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1222-dr441-export-empty-drawing--t1-dialog.png",
    "state": {
     "focus": {
      "kind": "other",
@@ -570,7 +712,7 @@
       {
        "label": "File name View export rules",
        "kind": "input",
-       "value": "Part 1 Drawing 2"
+       "value": "Part 1 Drawing 1"
       },
       {
        "label": "Format",
@@ -581,6 +723,16 @@
        "label": "Version",
        "kind": "select",
        "value": "1.5"
+      },
+      {
+       "label": "Vector quality (DPI)",
+       "kind": "select",
+       "value": "1200"
+      },
+      {
+       "label": "Raster image quality (DPI)",
+       "kind": "select",
+       "value": "400"
       },
       {
        "label": "Overridden dimensions",
@@ -612,7 +764,7 @@
       "Export",
       "Cancel"
      ],
-     "text": "File name View export rules Format PDF DWG DXF DWT SVG PNG JPEG TIFF Inspection list Drawing definition list Version 1.4 1.5 1.6 1.7 Overridden dimensions Show underlines Hide underlines Text Normal Selectable Color Color Black and white Grayscale Options Download Download and store file in a new tab Email with file download link Store file in a new tab Hide inspection items"
+     "text": "File name View export rules Format PDF DWG DXF DWT SVG PNG JPEG TIFF Inspection list Drawing definition list Version 1.4 1.5 1.6 1.7 Vector quality (DPI) 150 200 300 400 600 720 1200 2400 4800 Raster image quality (DPI) 150 200 300 400 600 720 1200 2400 4800 Overridden dimensions Show underlines Hide underlines Text Normal Selectable Color Color Black and white Grayscale Options Download Download and store file in a new tab Store file in a new tab Hide inspection items"
     },
     "dialogs": [],
     "panels": null,
@@ -634,7 +786,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 2",
+     "tab": "Part 1 Drawing 1",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -645,21 +797,21 @@
      "selection": [],
      "viewport": {
       "sheet_px": [
-       75,
-       80,
-       1879,
-       959
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.15488
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 306594,
-   "te": 306594
+   "t": 283049,
+   "te": 283049
   },
   {
    "step": 7,
@@ -670,17 +822,77 @@
     }
    },
    "ok": true,
-   "ti": 306594,
-   "tmove": 306740,
-   "moves": 1,
-   "tdown": 307055,
+   "ti": 283050,
+   "tmove": 283372,
+   "moves": 2,
+   "mt": [
+    283372,
+    283393,
+    283410,
+    283426,
+    283443,
+    283461,
+    283475,
+    283492,
+    283510,
+    283525,
+    283542,
+    283560,
+    283578,
+    283592,
+    283611,
+    283626,
+    283642,
+    283659,
+    283675,
+    283692,
+    283711,
+    283726,
+    283744,
+    283760,
+    283778,
+    283793,
+    283811,
+    283830,
+    283849,
+    283861,
+    283877,
+    283895,
+    283911,
+    283930,
+    283947,
+    283981,
+    283996,
+    284008,
+    284029,
+    284044,
+    284063,
+    284085,
+    284118,
+    284150,
+    284162,
+    284182,
+    284194,
+    284209,
+    284226,
+    284243,
+    284261,
+    284277,
+    284292,
+    284309,
+    284335,
+    284415,
+    284478,
+    284765
+   ],
+   "tdown": 284764,
    "at": [
     1139,
-    677
+    827
    ],
    "atExact": [
     1138.7890625,
-    676.5
+    826.5
    ],
    "state": {
     "focus": {
@@ -704,11 +916,11 @@
      "undo": false,
      "redo": false
     },
-    "message": null,
+    "message": "Part 1 Drawing 1 is being prepared for export. You will receive a notification with its status. × Close",
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 2",
+     "tab": "Part 1 Drawing 1",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -719,21 +931,22 @@
      "selection": [],
      "viewport": {
       "sheet_px": [
-       378,
-       113,
-       1580,
-       1042
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.23245
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 331961,
-   "te": 331961
+   "t": 297965,
+   "te": 297965,
+   "shot": "hm1222-dr441-export-empty-drawing--t1-s07.png"
   },
   {
    "step": 8,
@@ -743,7 +956,7 @@
     "ms": 4000
    },
    "ok": true,
-   "ti": 331961,
+   "ti": 298252,
    "state": {
     "focus": {
      "kind": "other",
@@ -770,7 +983,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 2",
+     "tab": "Part 1 Drawing 1",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -781,21 +994,21 @@
      "selection": [],
      "viewport": {
       "sheet_px": [
-       378,
-       113,
-       1580,
-       1042
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.23245
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 359754,
-   "te": 359754
+   "t": 315476,
+   "te": 315476
   },
   {
    "step": 9,
@@ -804,8 +1017,8 @@
     "name": "exported"
    },
    "ok": true,
-   "ti": 359754,
-   "shot": "/root/live-scratch/uipshots/dr441-export-empty-drawing-exported.png",
+   "ti": 315476,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1222-dr441-export-empty-drawing--t1-exported.png",
    "state": {
     "focus": {
      "kind": "other",
@@ -832,7 +1045,7 @@
     "tooltip": null,
     "sketch": null,
     "drawing": {
-     "tab": "Part 1 Drawing 2",
+     "tab": "Part 1 Drawing 1",
      "sheet": "Sheet1",
      "sheets": [
       "Sheet1"
@@ -843,134 +1056,32 @@
      "selection": [],
      "viewport": {
       "sheet_px": [
-       378,
-       113,
-       1580,
-       1042
+       432,
+       110,
+       1526,
+       955
       ],
       "sheet_mm": [
        279.4,
        215.9
       ],
-      "mmPerPixel": 0.23245
+      "mmPerPixel": 0.25539
      }
     }
    },
-   "t": 383904,
-   "te": 383904,
-   "liveRead": [
-    {
-     "read": "tip",
-     "result": {
-      "tips": [
-       "Assembly 1",
-       "start empty",
-       "start empty Copy 3",
-       "start empty Copy 2",
-       "start empty Copy 1",
-       "start block",
-       "start block Copy 11",
-       "Part 1 Drawing 2",
-       "start block Copy 10",
-       "start block Copy 9",
-       "Part 1 Drawing 1 (1)",
-       "start block Copy 8",
-       "Part 1 Drawing 1",
-       "start block Copy 7",
-       "start block Copy 6",
-       "start block Copy 5",
-       "start block Copy 4",
-       "start block Copy 3",
-       "start block Copy 2",
-       "start block Copy 1",
-       "start vars",
-       "start block-broken",
-       "start live1866",
-       "start pin-block",
-       "start pin-block asm",
-       "start pin-block-apart asm",
-       "audit 1943 FS",
-       "audit 1943 parts",
-       "audit 1943 sub",
-       "audit 1943",
-       "start two-blocks",
-       "start config-blocks",
-       "start two-blocks asm",
-       "start two-blocks asm Copy 6",
-       "start two-blocks asm Copy 5",
-       "start two-blocks asm Copy 4",
-       "start two-blocks asm Copy 3",
-       "start two-blocks asm Copy 2",
-       "start two-blocks asm Copy 1",
-       "Sketch audit 1969",
-       "hole 1987 A",
-       "cyl probe 1989",
-       "audit 1990",
-       "frames 1989 c1",
-       "frames 1989 c2",
-       "frames 1989 c3",
-       "frames 1989 c4",
-       "frames 1989 c5",
-       "deleted creator 1993",
-       "block 1995",
-       "start sm-sketch",
-       "start plate (ui)",
-       "start plate",
-       "start hole-plate",
-       "start overlap",
-       "start overlap Copy 1",
-       "start config-blocks asm",
-       "live2 2233 case 1",
-       "live2 2233 case 2",
-       "live2 2233 case 3",
-       "live2 2233 case r6",
-       "live2 2233 case r10",
-       "live2 2233 case r50",
-       "Feature Studio 1",
-       "start frame-L",
-       "start frame-drawing",
-       "start pin",
-       "start hole-sketch",
-       "start surfaces",
-       "start surfaces Copy 1",
-       "start curves",
-       "start frame-l",
-       "start sm-box",
-       "start bracket",
-       "start plate-bend",
-       "start boss-block",
-       "Part Studio 1",
-       "start hole-types-plate",
-       "q flat ops",
-       "start chamfer-fillet-block-drawing",
-       "start cylinder-drawing",
-       "start wrap-cylinder",
-       "start loft-guides",
-       "start measure-ties",
-       "start ridge",
-       "start up-to-next",
-       "start pin-block-holes",
-       "start pin-block-holes asm",
-       "start maker-plate",
-       "start maker-plate Copy 1",
-       "start spline-fillet-asm",
-       "start spline-fillet-asm asm",
-       "CAD Imports",
-       "start block-fillet",
-       "start curves-fillet",
-       "start measure-matrix Copy 1",
-       "start measure-matrix",
-       "start measure-matrix Copy 3",
-       "start measure-matrix Copy 2"
-      ],
-      "msgs": [],
-      "head": [],
-      "rows": [],
-      "bubbles": []
-     }
-    }
-   ]
+   "t": 329776,
+   "te": 329776
   }
  ],
- "t0_epoch_ms": 1796631080439
+ "t0_epoch_ms": 1797987142402,
+ "account": {
+  "reset": [],
+  "now": {
+   "sketchShowConstraints": false,
+   "previousSketchFont": "OpenSans-Regular.ttf",
+   "sketchShowExpressions": false,
+   "sketchShowErrors": true,
+   "sketchAutoNormalView": false
+  }
+ }
 }
