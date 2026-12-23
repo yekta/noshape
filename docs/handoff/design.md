@@ -1,4 +1,4 @@
-# design: current state (2026-12-23 17:50 UTC)
+# design: current state (2026-12-23 17:57 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md; the lead's reviews:
 /root/lead-scratch/design/review-design-1.md and -2.md. Print at most ~40 lines per call; end the turn at 180k tokens, unasked.
@@ -7,7 +7,7 @@ parked/design-ui, stacked on it), design-handoff (detached, only for this file).
 
 ## In work: no functional dead space between neighbours (the user's rule, docs/DESIGN.md "Components")
 
-WIP on agent/design-ui, `c7fef80e0d` (parked/design-ui), **not compiled or tested yet**. It sits on top of the drawing dialogs' WIP, so
+WIP on agent/design-ui, `a82a2f3f11` (parked/design-ui, still based on 90acf843b6), **no test result yet**. It sits on top of the drawing dialogs' WIP, so
 it is not in land 2 (`4d91da735f`) as it stands.
 - One place: `vendor/gpui-pre/src/joined.rs` and `InteractiveElement::joined()`. A joined container gives each child a cell (middle
   of the gap, the container's edge when at most 12 px away; a gap over 24 px is a break). A hitbox on the child's edge reaches to the
@@ -16,7 +16,7 @@ it is not in land 2 (`4d91da735f`) as it stands.
   form_tabs, section_header, selection_field, picks_box. In the screens: Part Studio and sketch toolbars, undo/redo, the tab strip,
   the Documents page's sidebar and folder switches.
 - Tests: `crates/ui/src/joined_tests.rs` (12 pointer walks, all four themes; the segmented one clicks only, in one theme). First run
-  on ymini2: background task btmslh155, log `/root/design-scratch/ui-test.log`. It synced before the last edits to the screens.
+  on ymini2: background task bvj2m8077 (the first run stopped at compile errors, fixed), log `/root/design-scratch/ui-test.log`. It synced before the last edits to the screens.
 - Left: os_select's inner list (rows with a side margin stand in a scroll container that isn't joined), table rows, feature list
   header, in_context, history panel, section dialog, assembly and drawing panels; the guard (a plain `.gap` between interactive
   neighbours); clippy and the tests of app, part-studio-ui, start-ui, app-core. DragMoveEvent's bounds now include the reach: check the
@@ -24,18 +24,24 @@ it is not in land 2 (`4d91da735f`) as it stands.
 - Same commit: the secondary icon tone is #d1d1d1 (light) and #5e5e61 (dark), as the lead asked at 17:51. The contrast check never
   covered it. What used it as ink (list toggle's arrow, three bridge entries) takes `text.faint` now.
 
-## Land 1 (the theme crate): queued 17:12 as `90acf843`, in the queue's checks since 17:19, not on main at 17:40
+## Land 1 is on main (f3f939f9); look has been told
 
-agent/design-base `90acf843b6`: theme crate, guard, light and dark, noshape-ui, gallery. It left the queue 16:37 (conflict with look's 3D look) and
-was rebased by hand: look's code stays, Classic's values come from the theme (`view_look.rs` `PlaneLook` holds theme colours; its Classic branch
-reads `theme::view()`), look's new-look values are untouched; `palette::{set_current, shipped}` for ops' view_look_pictures.rs.
-Green on ymini: theme + scene + app-core 790 tests, ops' notices 2; clippy of theme, scene, ops, app; the guard.
-A failure in the queue is fixed in design-theme, then land.sh again (NOSHAPE_LAND_QUEUE_HOST=vibe2).
-`waitland.sh` says when it's on main. Then **tell look in one line** (id from /root/lead-scratch/roster.md): it's on main; `[view3d]` in
-crates/theme/themes/*.toml, `noshape_theme::current().view3d`; look may touch view_look.rs, asm_scene.rs, builder.rs and palette.rs again, runs its
-Classic compare and moves its values and `ICON_ROLES` to the theme files, sending me the token names (the hole callout's text too).
-Until then I leave those files alone; look has a fix for the plane block in builder.rs (planes taking a part's click) and
-queues it once land 1 is on main (agreed: nothing of mine changes crates/scene). Afterwards lower the guard's counts (`LOWER_STYLE_GUARD=1`).
+## Land 2: rebased on main, `7fb5d135f4` (parked/design-land2), checked out in worktree design-handoff
+
+- One conflict (feature_dialog.rs: psui's `debug_selector` on the tabs), solved. Tests of ui, app-core and part-studio-ui on ymini2:
+  background task btl4w86pu, log `/root/design-scratch/land2-test.log`.
+- **Not queued**: the Classic compare on spark still waits for its slot (task b6xqqv901; the pictures, b40mhxya2, wait too). The
+  first compare had 130 of 142 pictures different; the fixes since aren't confirmed. Explain the new result, then run land.sh from
+  design-handoff in the background with NOSHAPE_LAND_QUEUE_HOST=vibe2.
+- Then rebase agent/design-ui: `git rebase --onto <land 2> 4d91da735f`.
+- Clippy of agent/design-ui (dialogs, joined containers, start-ui, app) on ymini: task b5pjm3fpi, log `quick-ymini.log`.
+
+## Next: 24 pt toolbar icons (lead 17:57)
+
+Toolbar icons are 24 pt as in the mockup, in the same buttons and spacing: no button gets wider, nothing more goes into the overflow.
+Feature list, menus and dialogs keep their sizes. `TOOL_ICON` (20) and `TOOL_CELL` (32) are in app-core/src/ui.rs, and `icon_button`
+uses TOOL_ICON too, so split it. The size becomes a token; Classic keeps 20. Look's sheet:
+/root/lead-scratch/design/icons-block-24.png.
 
 ## agent/design-ui (parked/design-ui), rebased on land 1's `90acf843b6`
 
