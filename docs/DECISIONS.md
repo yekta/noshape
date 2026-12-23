@@ -599,3 +599,9 @@ difference (Undo on for ours only, after this command) as accepted.
 Live's five takes of a face 2 to 6 px high show no consistent rule, and a step's riser that thin can't be picked there at all. Ours
 takes the face under the pointer. Not being able to pick what is under the pointer is a shortcoming, so ours stays; THIN-FACE-PICK
 and EDGE-ON-FACE-PICK's s60 are closed. Its s14 (which edge's midpoint a click on the nearly edge-on front face takes) stays open.
+
+## 2026-12-23 02:14, the volume check after a blend's Boolean stays in v0.4.110 (lead)
+On qa's imported impeller part one fillet takes 2.06 s against v0.4.109's 1.61 s with the same result: the check from 8215691d13, which
+keeps a Boolean that lost material from ever counting as Ok. In the documents it costs at most 54 ms in the features measured. It
+guards against wrong bodies, so it doesn't hold this cut. Making it cheap on imported parts is a P1 for the release after it, and it is
+never removed or skipped for speed.
