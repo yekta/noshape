@@ -4,84 +4,59 @@ Updated 2026-12-23 11:33 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 
-## Now (12-23 11:49 UTC; this part wins over what is below)
+## Now (12-23 12:22 UTC; this part wins over what is below)
 - **Rule from the user** (DECISIONS 7cb755fa3f), vibe stays free: a script that uses a core for more than a minute runs on vibe2, a Mac or
   spark, not here. At most ~40 lines printed per call; no whole takes or logs. One Mac per test run. End the turn at 180k.
-- **In the land queue since 10:52 as 8327308a: agent/skasm-part1** (worktree skasm-p1, unit skasm-land1, log ~/tmp/skasm/land1.log): the Explode branch up to 8e016dfeff in four
-  commits. Full UI lib green on the Mac (1,397), solver and scene too. Once on main: send the sha to the
-  lead and qa (relay), close the tickets below, remove worktree skasm-p1 and its vibe2 copy.
-- **New on agent/skasm-explode since eaba889284 (tip c1bcefdfb1), on top of the second land:**
-  - 0a81b34b43 a distance between two lines keeps them parallel (as live): before, a drag tore a fully dimensioned outline apart
-    (hm1218-arcs s236, 4 takes). An extra row in equations.rs `distance`; where the lines are parallel by other relations it's left out of the
-    rank analysis (solver.rs `without_spare_parallels`), so nothing turns over-defined. Solver 68 + 261 pass.
-  - c1bcefdfb1 a Tangent arc's start keeps its Vertical by any turn of the pointer (hm1218-glyphs s107); the Point tool's points on nothing level no
-    later one (hm1219-pointpick-glyph s68); a pasted text reads Length (tx161-copy-paste s36); tx186-new-italic and tx187 seeded with live's
-    Bold / Italic. Scene 639 pass, UI text tests 43.
-  - **Running: unit skasm-wide on ymini2** (model-core, model, scene, whole UI lib, then clippy; log ~/tmp/skasm/wide.log). Read it before the land.
-  - Both are synced into spark's waiting build (app-xq), and their takes are appended to tile.txt (123 now): the last 76 are theirs, 60 of them drags in
-    sketches with a linear dimension. If one of them breaks, land up to eaba889284 and take the bad commit out.
-- The lead's item 3 (ellarc-other-way, over-d, sp154c, text23 s33, the ev1213 line-end drag) is in the second land, each with a test.
-- Looked at and left: hm1218-hovcomb-ps--t1 s262 (live's OK click is missing from the recording: 5 s gap between s261 and s262, the dialog gone);
-  hm1217-recttile2-r--t1 s46 (a right click by a constraint's tile counts it in "Delete 3 sketch entities"; one take); rev591-line-down s77; om190-offset-ellipse
-  (0.008 mm at the spline's end); pg205-ipoly s30 (asked as CIRCLE-OVER-SIDE).
-- **1. The second land: agent/skasm-explode eaba889284** (worktree skasm-nx): rebase it on main once part 1 is in (drop the commits up to 8e016dfeff:
-  `git rebase --onto origin/main 8e016dfeff`). Condition: tile.txt matching; the tests are done.
-  - **Tests, all on ymini2, all pass:** solver 68 + 260, scene 638, measure 21, Explode dialog 19, full UI lib 1,397 (at 479969a9a0; only
-    scene changed after it), clippy without warnings in our code.
-  - **tile.txt** (unit skasm-sq builds the tip on spark as app-xq, then 47 takes; results on spark ~/tmp/skasm/tile.txt.log). It waits behind bool's
-    gate and base.txt (the drag takes on app-next, the 12-22 build, to compare). If an ibjoin or midorg take breaks: one short question to
-    live2 in REQUESTS (how far off the line counts as walked along it), no trying of numbers.
-  - New since 10:35, tested by fxd, not replayed yet (in tile.txt):
-    - An elliptical arc came out on the wrong side when the pointer's first move after its start landed on the centre (pg205-ellarc-other-way, -way2).
-    - The reach check dropped a free point 8 to 9.5 px off beside a Fixed one, by hover and click (part 1 has that gap; `in_sketch_reach`).
-    - A line started plumb with the first line's start keeps that line's end awake (hm1218-patclick-g s21; my rule of 12-19 was too wide).
-    - A spline handle's free tip beats a Fixed end from 10 px, the tip's own square (sketch-hover-over-d s73).
-    - A text selected as its sketch closes still reads its Area (text23-hover-select s33; `closed_text_area`).
-    - Joined ends touch up to 0.0005 mm (sp154c-tangent-arcs s43).
-    - An end dragged straight onto the end its Vertical ties it to takes no Coincident (ev1213-sketch-drag-line-end-onto-other-line-end).
-- **fin.txt is done** (app-xp, 14 of 42 match). Open, one take each, no rule: ev1213-sketch-drag-line-end-onto-circle-rim s23 (live lands at 42.5 deg on
-  the rim), pg205-ipoly-q-side2 s30 (live takes the polygon's circle beside its tangent point's Horizontal tile; ours the tile's margin),
-  rev591-line-down s77 (our start is level with a revolved rim's edge it only just reached: an extra HORIZONTAL), tx161-copy-paste(-follow) s36 (a
-  pasted text reads Length 159.003 in live, ours its Area), hm1218-glyphs--t1 s107, hm1219-pointpick-glyph--t1 s68, hm1218-hovcomb-ps--t1 s262.
-- **fin2.txt is done** (app-xp, 17 of 29 match). Open there: hm1218-bracket s211 (SKETCH-LINE-FROM-EDGE-VERTICAL; the 1.5 px may fix it, in
-  tile.txt), hm1218-arcs s236 (a drag: live's point stays at x 30, ours goes to 35.04; its s79 is fixed), and om190-offset-ellipse, tx186, tx187
-  as before.
-- None of my open tickets is only about looks, so none closes as "own look".
-  - New since 10:07, each with a test and none replayed yet:
-    - A circle's only tile (Show constraints on) is centred 19 px out from the rim, not 41 (my 12-17 change was wrong for one tile): it covered the
-      other circle's rim, so the drag did nothing (sk546-drag-equal-circles-rim s45; live's frame: 18 px; cg573: 20).
-    - A circle's rim the pointer rests on as Line starts doesn't wake: no TANGENT to the circle just drawn (ev1213-sketch-drag-line-end-*-circle-rim
-      s17; live adds none in about 35 takes of this kind).
-    - Of two lines tied only by a PARALLEL the other one turns with a dragged end, whichever was drawn first (drag_hold.rs `hold_order`;
-      ev1213-sketch-drag-free-end-onto-*). A PERPENDICULAR one's dragged line still slides (sk546-drag-perpendicular-end).
-    - A dragged point lands on one up to 8.5 px to its right (live: 8 px lands, 10 doesn't; -free-end-2-, -2p5-straight-left-of-line-end).
-    - Explode step: a click on the triad takes the keyboard off the field; the tick closes with no instances (ex135-two-instances s16, -rotation s22).
-      Whether live keeps the empty step isn't in the take; ours keeps it.
-    - mid-i s16: "walked along the line" now needs the last step within 1.5 px of the line (was 7.5); 1.5 is chosen, not measured (live: on the line
-      itself in hm1217-ibjoin-1). ibjoin-1/-2/-3, midorg-a/-b and mid-ii/-iv are in tile.txt: if one breaks, that number is the first thing to look at.
-- **2. mid-i s19 is NOT caused by the Explode branch**: app-next (12-22 17:59, without the midpoint change) misses it the same way, so do app-tip, app-rim
-  and app-exp. The cause read from the code is the ibjoin rule above; the replay has to confirm it.
-- **3. fin.txt on app-xp** (b13b84f1f5; spark ~/tmp/skasm/fin.txt.log, 42 takes, about 32 done). **Match now:** ea167-trim, -trim-line-first,
-  -trim-reads, feat19, ev1215-fillet-corner-order--t2, ex135-specify-direction (EXPLODE-FLIP), rev591-line-up, rev591-spline-down, hover-over-a.
-  **Still differ, fixed above:** ex135-rotation, -two-instances, sk546, mid-i, the ev1213 drags. **Differ, open:**
-  - sketch-hover-over-d s73: Dimension on a spline's Fixed end: live takes the handle's tip (16.92 mm), ours the end (19.98). `FREE_OVER_FIXED_PX` is 9.5; the
-    tip is about 3 mm (10 px) from the end in this iso view. Work out its pixel distance first. The UI test at 8 px passes.
-  - text23-hover-select s33 (after the sketch's OK the readout is Length 160.162, live Area 46.430); sp154c-tangent-arcs s43 (live Min dist before Max dist: the
-    commit for it doesn't do it in the app).
-  - pg205-ellarc-other-way, -way2 s21 (start and end swapped: the sweep comes out clockwise in the app; the scene test passes; needs a trace).
-  - pg205-ipoly-q-side2 s30: circle over line is coded (CIRCLE_OVER_LINE, live2's CIRCLE-OVER-SIDE answer), but the click selects nothing on app-xp: at that
-    pixel the point's tile margin holds the press (constraint 15 on point 21, `glyph_yields_to`). In tile.txt again.
-  - ev1213-sketch-drag-line-end-onto-circle-rim s23 (x live 23.756, ours 25.058), -line-end-onto-other-line-end s22 (constraints[0]: live HORIZONTAL, ours COINCIDENT; not looked at).
-  - recttile2-r--t1 s46 and boxhist-n0--t2 s171: known, listed below.
-- **fin2.txt** (unit skasm-fin2, app-xp, 29 takes of old tickets; fin2.txt.log): close the tickets whose takes match, in one docs commit. Tickets: SKETCH-LINE-FROM-EDGE-VERTICAL,
-  SKETCH-TANGENT-ARC-END-VERTICAL, SKETCH-PATTERN-DIRECTION-ANCHOR, SKETCH-SNAP-PRIORITY-CROWDED, SPLINE-ARM-DRAG-RESHAPE, SKETCH-SPLINE-INSERT-POINT-CONSTRAINTS,
-  EV1213-SKETCH-HOVER-WOKEN-START-INFERENCE, EV1214-SKETCH-PARALLEL-5DEG-OFF-WAKES, EV1212-DIMENSION-SECOND-CLICK-PICKS-PLANE, EV1214-SKETCH-DRIFT-L2EE, SKETCH-TEXT-STYLE-MEMORY,
-  TAKES-CENTER-ARC-SHOW-CONSTRAINTS, SKETCH-FILLET-CHAMFER-181-183, EXPLODE-TRIAD-DRAG, SKETCH-DRAW-EDGE-CASES; with the branch: EXPLODE-FLIP, REVOLVE-CONTAINED-ADD-NOTE,
-  SKETCH-PASSED-EDGE-WAKES-FAR.
-- **4. Order:** read fxa/fxb and tile.txt.log; fix or take out what breaks; `git diff --stat origin/main...HEAD`; land skasm-explode; tell the lead and qa (relay) the sha;
-  the docs commit; clean up (below, plus spark's app-xp, app-xq); then the open takes above, Construction under Mirror's replay, rev591-line-down s77.
+- **Part 1 is on main** (644dc29dd4, bf8e5823b7, a23d98566e, 1f60e199e1); tickets closed in db490a648a, qa told, worktree gone.
+- **Landing order (lead): part 2, then the edge fix, then the solver change ALONE, last.** Nothing of mine is in the land queue.
+
+### 1. Part 2: worktree skasm-p2, branch agent/skasm-explode, parked/skasm-p2 (f5aca34772), rebased on main of 11:55
+- Ten commits up to 628f6c04cf (what each does: `git log`), then the edge fix f5aca34772 on top.
+- Tests up to 628f6c04cf: all pass on ymini2, with the solver change on top (model-core, model, scene 639, UI lib 1,397, clippy clean in our code).
+- **Waits on spark:** tile.txt, 70 takes on app-xq (~/tmp/skasm/tile.txt.log; unit skasm-sq here), behind psui's and qa's tickets. app-xq is 628f6c04cf's
+  code (built from eba47bc802: the same scene / sketch / UI / assembly-ui / model-core), WITHOUT the edge fix and WITHOUT the solver change. So
+  rev591-line-down must still miss at s77 there, and hm1218-arcs isn't in the list.
+- **base.txt is done** (14 takes on app-next, the 12-22 build): the ten ev1213 drags miss there the same way, so none is a regression.
+- When tile.txt matches: land 628f6c04cf's ten commits, sha to the lead and qa (relay), close the tickets (SKETCH-LINE-FROM-EDGE-VERTICAL,
+  SKETCH-PATTERN-DIRECTION-ANCHOR, SKETCH-TEXT-STYLE-MEMORY, ... as far as the takes match). An ibjoin or midorg take that breaks: one short question to
+  live2 in REQUESTS (how far off the line counts as walked along it), no trying of numbers.
+- hm1220-zreach-w1280-preach-36--t2 and -w1440-preach-36--t1 (SK-INFER-SAMPLE-1222) are in tile.txt: identical takes t1 / t2 differ in ours only, so it looks
+  like timing in our replay. Look at them only if they miss again.
+
+### 2. The edge fix f5aca34772 (rev591-line-down s77): **its scene test is OPEN**
+- The model edge that ends at the corner under the pointer as Line starts doesn't wake while the pointer leaves it (`held_edges`, sketch_mode.rs). In
+  live's whole corpus (90+ takes) a line ending on an existing point never takes a HORIZONTAL or VERTICAL of its own.
+- Unit skasm-sc on ymini2 (scene suite + clippy; log ~/tmp/skasm/sc.log, ends with "rc N"). It had not started compiling at 12:21; the new test is
+  `a_model_edge_that_ends_under_the_pointer_at_a_lines_start_doesnt_wake`. Never compiled yet.
+- To replay with it: rev591-line-down, rev591-line-up, sk547-line-rubber-hover-mid, hm1218-linelit--t1, hm1218-hovcomb-ps--t2.
+
+### 3. The solver change: worktree skasm-nx, branch agent/skasm-parallel, parked/skasm-parallel (498ac6907c)
+- A distance between two LINES keeps them parallel (live hm1218-arcs s236: both picks are lines). A point-to-line one ties nothing (test
+  `a_distance_from_a_lines_end_to_a_line_ties_no_directions`); no live drag take shows that case.
+- **First version, over the 252 documents (ymini ~/noshape-host/tmp/skasm-par, mode 700):**
+  - 1,297 sketches, 132 with such a distance: 0 points moved, 0 newly over-defined or unsolved, 129 alike; c2-sm-louver Sketch 4 (dof 8 > 6) and
+    cf-sheet-metal-overcut-dogbone Sketch 1 (1 > 0) gain defined lines; c2-lora-enclosure-ribs Interface Gap Sketch: a line and a point go from fully
+    to UNDER defined at the same dof 1. Not explained yet.
+  - Whole regeneration through the release CLI, 4,380 features: 0 statuses changed; 4 sketches differ (three in dof only, cf-sheet-metal-model-plus Sketch 3 by 4e-12 m).
+  - Each distance changed by 10 % (556 edits): 62 ended elsewhere, by up to 3.5 mm in the solved ones, nearly all where the lines are parallel anyway; 2 went from Solved to
+    over-defined (c2-bottle-split Sketch 1 #25 x1.1, cf-o-ring-generator Sketch 2 #26 x1.1). So the extra row was wrong where it says nothing new.
+- **Now (b9be722f2f):** the row is added only where nothing else keeps the lines parallel, decided before the solve: by Horizontal / Vertical / Parallel /
+  Perpendicular (`turned_together`), else by rank (`spare_parallels`), kept for the sketch's revision (`cache.spare`). Solver 69 + 262 pass.
+  Drag step, release, ymini: 195 entities 1.6 ms (0.9 without the change; limit 8), 783 entities 6.6 (5.3), 2,949 entities 27.5 (23; 118 before the shortcut).
+- **Running: unit skasm-par4 on ymini** (log ~/tmp/skasm/par4.log, ends with "rc N"): the same document check with this version; no result yet. It prints the status
+  counts of the edits, every edit that ends elsewhere, and the CLI's differences (rcmp.py). Expected: only sketches whose lines nothing else ties, such as dogbone's.
+  Explain each one left, the two over-defined edits and lora's line first.
+- Then: UI lib, model-core, model and scene again with this version; replays par.txt (62 takes on spark, app-par: NOT built, NOT queued; build it with this
+  change). Before landing: rebase on main, squash to one commit, and drop the `NOPAR` switch (sketch/src/lib.rs, equations.rs) and crates/ops/examples/parchk.rs.
+
+### 4. After that
+- tkexp's misses are gone through: fixed in part 1 or 2, or single takes with no rule (leave): hm1218-hovcomb-ps--t1 s262 (live's OK click missing in the recording),
+  hm1217-recttile2-r--t1 s46, hm1219-boxhist-n0--t2 s171, om190-offset-ellipse s32, pg205-ipoly-q-side2 s30, ev1213-sketch-drag-line-end-onto-circle-rim s23.
+- Clean up once landed: worktrees skasm-p2, skasm-nx with their copies on ymini, ymini2, spark; ymini ~/noshape-host/tmp/skasm-par (copies of private
+  documents: delete it as soon as the check is done); spark's app-next, app-tip, app-rim, app-exp, app-xp, app-xq, tk*, bis*, fin*, base*, tile*, par.txt.
+  vibe2: skasm-p1 and skasm-nx are deleted, only the small skasm-keep is left.
 - Reading a take: spark ~/tmp/skasm/cmp.py TAKE FROM TO bis/APP (live beside ours per step), dmp2.py FILE.json.stderr STEPS KEYS (the UI dump).
-- After a rebase `touch -c` the changed .rs files before rb.sh (fx6 failed on a stale app-core).
+- After a rebase `touch -c` the changed .rs files before rb.sh.
 
 ## NOW
 
