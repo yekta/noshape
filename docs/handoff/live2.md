@@ -1,4 +1,4 @@
-# live2 handoff (12-23 16:33 UTC): RESUME HERE
+# live2 handoff (12-23 19:00 UTC): RESUME HERE
 
 live2 captures live Onshape for the other agents (UI takes, REST probes) and answers their questions. Everything older: docs/handoff/archive/live2.md.
 Scratch = /root/live2-scratch/l24 (`l24` below); recorder = /root/live2-scratch/uip/run.mjs + patch.js + selpx.py.
@@ -34,15 +34,20 @@ Scratch = /root/live2-scratch/l24 (`l24` below); recorder = /root/live2-scratch/
 ## Next, in order (lead 14:41 and 15:56)
 Order: 1) long natural sketch sessions, synthetic, 40 to 80 steps, two takes each (hook profile, flange, an existing sketch from a tilted view); 2) combined states (hover on a selected edge while a dimension is placed, box select over constraints, construction lines over model edges, zooming in mid-command); 3) the sample's doubtful recordings. Land each take as a scenario at once, a line to skasm and psui in the relay, what looks new into behaviours.md. Report when 1 and 2 are on main or a sign-in rule stops me; end the turn at 180k.
 - Seeds come from l24/c427 (sess.py = the class, a.py hook, b.py flange, c.py tilted, states, zoom, on-edges) and c428 (dhp, dbox, scan2, chain, edgemid). Read a take with `python3 c427/say.py <take>`, failed steps `c422/fails.py`, compare two takes `c420/cmp12.py <name>`, land with `python3 c428/put.py <take>--tN…` + commit + land.sh in the live2-cov worktree.
-- In the land queue (one stack, 25beac72): hm1223-distpar, -arcsdrag, -polydim, -defbox (--t1, --t2); hm1223-feel-flange--t1/--t2, -feel-hook--t1, -feel-zoom--t1, -feel-on-edges--t1. The relay names them (16:3x).
-- Recording: L2 feel-tilted t1/t2, chainarc t1/t2, feel-states t1/t2, polyscan t1/t2, arcscorner t1/t2. L4 hole17-sketch-three-points-ok t1/t2, feel-hook t2, feel-zoom t2, feel-on-edges t2, edgemid t1/t2.
-- Then: compare the pairs, land them, relay. skasm waits for CHAIN-ARC-TILTED (chainarc: `sketch.tool` after each hover), the 1 px scan (polyscan: hexagon side at px x 1190, circle at 1188 for y 454 and 1185 for y 447), ARCS-CORNER-SLIDE (arcscorner), POINT-TOOL-JUMP-SNAP (hole17: does live keep the points (8,8), (32,8), (32,22) free or snap them). psui waits for DIM-EDGE-MIDPOINT (edgemid: point (7,9), arc edge R20 and the straight edge, 0 to 14 px from the middle; the dimension's value tells midpoint or arc).
+- On main: distpar, arcsdrag, polydim, defbox (960ec937ab); feel-hook, -flange, -zoom, -on-edges, -tilted (both takes) and feel-states--t1 (2bef893c59, 6f7c8f5abf). In the land queue as c1f7fcb0 (three commits): hole17-sketch-three-points-ok again, hm1223-edgemid, -edgemid2, -chainarc (both takes).
+- Recording (c420/L2.q, L4.q say what is left): L2 tanh t2, tanr t1, tanv t2, feel-states t2, polyscan t1, tanr t2, polyscan t2, arcscorner t1/t2. L4 underlabel t1, tileblue t1, underlabel t2, tiledrag t2, tileblue t2. Seeds from l24/c429.
+- Answered: TANGENT-OR-AXIS (VERTICAL within its reach, then the tangent, then HORIZONTAL; tanh t2 and tanv t2 only confirm; read with `c429/tanread.py tanh t2`), CHAIN-ARC-TILTED (closed), POINT-TOOL-JUMP-SNAP (VERTICAL between the 2nd and 3rd point, no HORIZONTAL), DIM-EDGE-MIDPOINT (10 px round a model edge's middle, all three tools).
+- Open for skasm: the tangent's reach 5-8 px beside it at 60/145/300 px (tanr), DIM-UNDER-LABEL (underlabel, `c429/uread.py <take>`), polyscan (1 px scan side against circle), ARCS-CORNER-SLIDE (arcscorner: does corner (30,20) slide; colours of the top line, left line and arc before), constraintRefs (below).
+- Open for psui: TILE-DRAG-MIDDLE: a white tile drags from anywhere on it (tiledrag t1, `c429/tdread.py`, `tdpatch.py`); on-edges s160 is a light blue tile (222,241,251: a constraint with the block's own geometry): does it move at all? tileblue answers (`c429/btiles.py` finds tiles by colour).
+- constraintRefs (skasm 16:05): uip/run.mjs should also write `state.sketch.constraintRefs`, one [name, [sorted entity ids]] per item of `constraints`. A constraint's id is "<entity>.startSnap0"; where the second entity is named isn't known yet: the js step c429/consm.js at the end of hm1223-tanr--t1 lists the model's methods. Then record sk31-time-drags again.
+- When feel-states t2 is in: compare, land, tell skasm and psui, take "first take" off the preselection entry in behaviours.md, report points 1 and 2 of the lead's order as done; then point 3 (doubtful recordings, docs/TICKETS.md, docs/parity/SCORE.md).
+- Lesson: after undo live still snaps to the undone geometry: fresh geometry for every case, never the same spot.
 - core, no hurry: BOUNDARY-FREE-RIM (STEPs of three sets of the plain pair, REQUESTS 16:09).
 - Settled: DISTANCE-HOLDS-PARALLEL, DEFINED-DRAG-BOX (a) to (c), the Horizontal tile's right-click box from above (10 x 10 px). The first click after a selection box sometimes does nothing (hm1223-boxclick): no rule, nothing to build, skasm told.
 - Two takes of feel-flange differ at s224 only: two tiles on one spot, Delete takes the TANGENT or the COINCIDENT.
 - bool may still name another block, height or pair of faces for the sleeve.
 - When there is time: 25 old tabs "live2 imp …", "live2 smooth-mix …", "live2 meas fs" in the REST scratch document 26fdce778de637a2577916ee (mine, of 12-17 and 12-18): ask core whether it still reads them, then delete.
-- Delete the dumps by exact name once the pairs are on main (also feel-hookP, -flangeP, -tiltedP, tileabove0, polytiles, boxclick).
+- Delete the dumps by exact name once the pairs are on main (also feel-hookP, -flangeP, -tiltedP, tileabove0, tileabove, polytiles, boxclick, tiledrag0, tanaxis).
 - Lead 14:27: the rule "synthetic documents only" holds also for documents of the parity set: no copy of c2-surf-workshop-pipe or any other into live. Build a synthetic pair instead.
 - Print less per call: only the states a question needs (lead 13:46).
 - REST 429 at 13:40 (two scripts side by side, Retry-After 14 s): one script at a time, never two.
