@@ -15434,10 +15434,11 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
   bool       quadrics_tried = false; // (its second place in the order: not again once failed)
   // (The faces' offset sheets: where an offset folds or a tube is free-form before the ways that lose
   // such a face, else after them all.)
+  bool       folds    = false;
   const auto by_sheets = [&](bool folding) {
     std::vector<std::pair<TopoDS_Shape, TopoDS_Shape>> from;
     std::string                                        why;
-    if (outward || removed.empty() || !shell_by_sheets(base, removed, thickness, b.result, b.history, from, why, folding))
+    if (outward || removed.empty() || !shell_by_sheets(base, removed, thickness, b.result, b.history, from, why, folding, folds))
     {
       if (dbg)
         std::fprintf(stderr, "sheets: %s\n", why.c_str());
@@ -15455,7 +15456,8 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
                     // 0-7 ms.)
                     (method == 0 && !std::getenv("NOSHAPE_SHELL_NO_QUADRICS") && timed("quadrics", [&] { return quadrics_tried = true, by_quadrics(base, removed, thickness, sign, b); })) ||
                     (method == 0 && timed("sheets", [&] { return by_sheets(true); })) ||
-                    ((method == 0 || method == 1) && (offset_ok || method == 1) && timed("offset", [&] { return by_offset(base, removed, thickness, sign, b); })) ||
+                    // (Where an offset folds and its sheets make no cavity, no way below has a wall either: half a minute of them.)
+                    (!folds && (((method == 0 || method == 1) && (offset_ok || method == 1) && timed("offset", [&] { return by_offset(base, removed, thickness, sign, b); })) ||
                     ((method == 0 || method == 3) && !std::getenv("NOSHAPE_SHELL_NO_PLANES") && timed("planes", [&] {
                        const bool ok = by_planes(base, removed, thickness, sign, b);
                        if (ok && std::getenv("NOSHAPE_SHELL_COMPARE"))
@@ -15472,7 +15474,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
                        from_unjoined = !joined.IsNull();
                        return by_slabs_retried(from_unjoined ? unjoined : base, from_unjoined ? removed_unjoined : removed, thickness, sign, b);
                      })) ||
-                    ((method == 0 || method == 5) && timed("sheets", [&] { return by_sheets(false); }));
+                    ((method == 0 || method == 5) && timed("sheets", [&] { return by_sheets(false); }))));
   if (!done)
     fail_op("shell failed");
   // (Not the offset sheets': they decide each cell of the cavity themselves.)
