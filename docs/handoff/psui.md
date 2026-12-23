@@ -37,35 +37,30 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (2026-12-23 13:45 UTC; read this section first)
+## NOW (2026-12-23 14:50 UTC; read this section first)
 
-**0. New rule (lead, 12-23; docs/DESIGN.md, AGENTS.md, af5ea233d4).** Noshape has a look of its own, themeable; behaviour stays Onshape's.
-- No more work whose only aim is Onshape's look. Which state shows when (what is highlighted, when a tooltip or note appears, what wins a click) stays mine, P0 / P1. Closed as "own look": FEEL-DRW-CENTERLINE-GRIPS, FEEL-EDIT-BODY-TINT.
-- No new typed-in colours, sizes, radii or opacities; new UI from `noshape-ui` as soon as the component exists.
-- Agents design (crates/theme, crates/ui, gallery, then the screens) and look (icons, view cube, 3D look): ids in the roster. design asks before editing a part-studio-ui file I have open: small worktrees, land often, answer at once.
+**0. Rule (lead, 12-23; docs/DESIGN.md, AGENTS.md, af5ea233d4).** Noshape has its own, themeable look; behaviour stays Onshape's. No work whose only aim is Onshape's look; which state shows when stays mine (P0 / P1). No new typed-in colours, sizes, radii, opacities; new UI from `noshape-ui`. design (theme, ui, screens) and look (icons, cube, 3D look) ask before editing a part-studio-ui file I have open: small worktrees, land often, answer at once. look's trees change one line of view_cube.rs (the arrows' colour).
 
-**1. QUEUED on vibe2 since 12:29: d8a5922c, three fixes** (psui-uf3, branch psui-tix; at 13:26 still "#2" in `land.sh --status`). P0 cylinder axis (FEEL-MC-CYL-SIDE-AXIS-MID), P1 a dimension's value (DIM-VALUE-HIT-BOX, hm1217-flow s222), a sketch that lost its plane still lists its curves (ce438 s26). Not in v0.4.111, in the release after it.
-- After it lands: tick FEEL-MC-CYL-SIDE-AXIS-MID (its tests); the other ticks wait for batch fix13 (3).
+**Lead's order, 14:38:** don't wait on spark's lock; the text tile, the cube's edges, Loft's Thin, the quick click, tests on the Macs; then **live2's long sketch sessions: replay each as soon as it lands and fix what differs, together with skasm: the most important work of the day for the user.** End the turn at 180k by yourself. Report only lands and blockers.
 
-**2. Next land: psui-spark, branch psui-fast** (2092b4c218: main a587d975fe, copies of the three queued commits, then four of mine). Rebase on origin/main once 1 is on it (the copies drop out), then land.sh:
-- drawing test export: a dimension whose palette was clicked into reads selected, also when the double-click selected it (drwpal: 43 of 44 match, only drw-dimension-text-above-below s9 didn't, and this is for it).
-- a quick click past a lit text selects nothing: `text_lit` at the press in sketch.rs (`in_sketch_reach` said yes to every text wherever the pointer was). Test fails without it. The hm1217 "selection count 0 / 1" takes should match with it; NOT yet replayed. Why the text was still lit there isn't known: a change that made the viewport repeat its hover after a menu closed made no difference in the tests and was taken out.
-- Loft's Thin after Surface leaves no field focused (LOFT-THIN-TAB-FOCUS; live2's two retakes say it's ours).
-- the text right-click menu (was psui-text).
-- Mac tests on this tree: Part Studio 97 passed (run13.log), drawing palette and dimension tests 42 passed (run9.log, 13:36). HEAD 5ff602827f. Clippy was clean before the last test edits; land.sh runs it again.
-- The Mac's copy: after a run that edits files there, `touch -c` the changed files before the next, else cargo keeps the old binary (cost one run).
+**1. QUEUED on vibe2: d8a5922c, three fixes** (psui-uf3): P0 cylinder axis (FEEL-MC-CYL-SIDE-AXIS-MID), P1 a dimension's value (DIM-VALUE-HIT-BOX), a sketch that lost its plane still lists its curves. In the running check (lead 14:38). When it's on main: tick FEEL-MC-CYL-SIDE-AXIS-MID (its tests), then land 2.
 
-**3. Batch fix13 (26 takes) for 1 and 2 together, NOT started.** /root/psui-scratch/app12.sh builds the app on spark (waiting for cargo's lock since 12:33; its tree there was synced again at 13:26, so it's the final code), copies it to ~/tmp/psui/drwpalapp, queues fix13.list and waits. Log /root/psui-scratch/app12.log (empty until built); results spark ~/tmp/psui/fix13/ and fix13.done. If the compaction ended it: check `ps` on spark for "cargo build -p noshape" and the app's time, then run app12.sh again.
-- hm1217-flow t1, t2 match -> tick UIP-CLICK-PIXEL-TOL; ce438-sketch-plane-repick -> CASCADE-438; if356-cube-right (s5 waits for live2) and mp410-variance -> RUNNER-TARGETS-356-413; asm-rmb-spline-face -> ASM-FACE-MENU-EXTRA-ROWS; text-above-below -> DRW-DIMENSION-PALETTE; loft-surface-thin-tabs, lf360-tab-switch -> LOFT-THIN-TAB-FOCUS.
-- Already matched in drwpal: vp136-scale-ratio (tick DRW-VIEW-SCALE-ON-OK), mp410-variance, mp413-override-mass.
+**2. Next land: psui-spark, branch psui-fast, HEAD 2645c0bf60** (on a587d975fe: copies of the three queued commits, which drop out on the rebase, then seven of mine):
+- drawing test export: a dimension whose palette was clicked into reads selected (42 tests pass on the Mac).
+- a quick click past a lit text selects nothing; Loft's Thin after Surface leaves no field focused; the text right-click menu (97 tests pass, run13.log).
+- NEW, tests not run yet: the view cube (c2bb587112), a tile's right-click (06f78f73d2), a folder dragged with a selected feature (2645c0bf60).
+- Tests: /root/psui-scratch/run14.sh, waiting in ymini's slot since 14:47 (log run14.log; render cube, app-core view_cube, part-studio-ui "glyph cube tile menu"). The folder commit needs a second run: `bash run14.sh "folder drag"`.
+- **The tile commit waits for live2** (relay, "14:36 psui→live2"): the 10 x 10 px right-click box was measured from below only. If from above it is larger, change `right_press_on_tile` in sketch.rs. If there is no answer when 1 lands, take 06f78f73d2 out and land the rest.
+- Land: rebase on origin/main, `touch -c` the changed files, /root/psui-scratch/land-anim.sh as unit psui-spark, report the land to the lead.
 
-**4. The text batch txt16 is done; what doesn't match, and why.**
-- Count 0 / 1 (hm1217-tcnt-abc-n2, -tdel-ab-n1, -tdel-i-n1, t1 and t2): the quick click above.
-- hm1217-tcnt-il-n2, -tdel-ab-n2, -tdel-i-n2 (sketch from below): most likely the Horizontal tile, of which live's right-click takes a smaller part. Asked live2 in the relay (TEXT-TILE-FROM-BELOW, P3).
-- text23-edit-rclick, tx186-edit-bold, tx199-edit-escape ("Section view…"): live's menu before hm1217. tx186-new-italic: live's remembered style. sketch-text-bold-italic-flip-menu s35 ("Delete sketch entity" / "Delete 2 …"): taken for an old recording too, not checked.
+**3. Batch fix13 on spark** (29 takes for 1 and 2's first four commits): one slot ticket that builds the app, then replays (~/tmp/psui/fix13t.sh, queued 14:35; result fix13.done, build log fix13.build). `bash /root/psui-scratch/waitdone.sh fix13` prints what doesn't match. spark's queue now takes turns (DECISIONS): builds first come, first served, 20 minutes for them after each ticket.
+- hm1217-flow t1, t2 match -> tick UIP-CLICK-PIXEL-TOL; ce438-sketch-plane-repick -> CASCADE-438; asm-rmb-spline-face -> ASM-FACE-MENU-EXTRA-ROWS; text-above-below -> DRW-DIMENSION-PALETTE; loft-surface-thin-tabs, lf360-tab-switch -> LOFT-THIN-TAB-FOCUS; ev1212-fl-hover-fillet-error-row-after-reorder-tooltip (the tip re-reads its text since af9e343cd0; the failing replay was older) -> EV1212-TOP-DROP-ROW-TOOLTIP.
+- if356-cube-right and view-cube-same-face-twice need the cube commit: next batch -> RUNNER-TARGETS-356-413. The runner now clicks live's own pixels on the cube (`LIVE_CELLS`).
 
-**5. live2's answers of 11:42 need no code:** THINREACH-PART-2: ours keeps the face under the pointer (thin-face ruling in DECISIONS). CE438: the "Missing Entity" chip was already right in ours. Open there, P3: CUBE-SAME-FACE-EDGE, FL-FOLDER-DRAG-PILL, FL-TOP-DROP-TIP, TEXT-TILE-FROM-BELOW.
+**4. live2's sketch sessions** (relay 14:36): hm1223-feel-hook, -feel-flange, -feel-tilted, -feel-states, -feel-zoom, -feel-on-edges, two takes each, being recorded; live2 writes in the relay when each is ready. Replay all steps on spark, then fix by what a user notices first.
 
-**6. After that:** none of the rows of qa's sample are psui's so far. Then open tickets (`python3 /root/psui-scratch/tickets.py`); at 13:45 every open psui row waits for fix13 or for live2 (skdim18-typed-variable-expr and DRW-VIEW-SCALE-ON-OK closed). Lead: end the turn at 180k by yourself (13:29).
+**5. live2's answers used:** CUBE-SAME-FACE-EDGE, TEXT-TILE-FROM-BELOW, FL-FOLDER-DRAG-PILL (coded, 2), FL-TOP-DROP-TIP (already right). No code needed: THINREACH-PART-2, CE438.
+
+**6. The text batch txt16:** count 0 / 1 = the quick click (2); hm1217-tcnt-il-n2, -tdel-ab-n2, -tdel-i-n2 = the tile's right-click (2); text23-edit-rclick, tx186-edit-bold, tx199-edit-escape = live's older menu; tx186-new-italic = live's remembered style.
 
 **Cleanup when fix13 is done, by exact name:** spark ~/tmp/psui/drwpalapp and ~/agents/psui-spark/target.
