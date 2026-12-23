@@ -37,6 +37,8 @@ mod quit_tests;
 #[cfg(test)]
 mod start_links_tests;
 #[cfg(test)]
+mod state_tests;
+#[cfg(test)]
 mod tooltip_rehover_tests;
 #[cfg(test)]
 mod notification_job_tests;
