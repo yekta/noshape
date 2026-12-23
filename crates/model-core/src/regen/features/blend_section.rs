@@ -2702,9 +2702,18 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
             let fs = &ef[c.index];
             let supports = [fs[0] as usize, fs[1] as usize];
             let mut run_on = Vec::new();
+            let mut sound = None;
             for (q, out) in [(c.start, -tangent_dir(c, true)?), (c.end, tangent_dir(c, false)?)] {
                 if chain.iter().filter(|o| near(o.start, q) || near(o.end, q)).count() > 1 {
                     continue;
+                }
+                // (A round folded on itself has no end to run on, and OCCT can take 100 times longer to split it:
+                // cli-draft-hang's Fillet 4 round a 227 deg turn, 21.5 s to the error it gave in 1.1 s.)
+                if !*sound.get_or_insert_with(|| tool.shape.is_valid()) {
+                    if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() {
+                        eprintln!("section blend: edge {ei}'s round folded on itself, not run on");
+                    }
+                    return Err(fail("a run-on round folded on itself"));
                 }
                 let plane = k::Plane { origin: q, x_dir: out.any_orthonormal_vector(), normal: out };
                 for piece in k::split_by_plane(&tool.shape, &plane)?.shape.solids() {
