@@ -272,6 +272,8 @@ pub struct UiState {
     pub glyph_row_places: std::collections::HashMap<noshape_sketch::EntityId, DVec2>,
     /// The pointer's last move in viewport px when each entity's hover started (a circle's row with Show constraints off).
     pub glyph_row_moves: std::collections::HashMap<noshape_sketch::EntityId, DVec2>,
+    /// The sketch's hover is a letter standing for its text's box line.
+    pub letter_hover: bool,
     /// The sketch entity last hovered and when (the app's clock): a point left soon after was only passed over.
     pub hover_began: Option<(noshape_sketch::EntityId, std::time::Instant)>,
     /// The pointer's last viewport position and its last move there (px).
@@ -1035,6 +1037,7 @@ impl UiState {
             glyph_linger: Vec::new(),
             glyph_row_places: std::collections::HashMap::new(),
             glyph_row_moves: std::collections::HashMap::new(),
+            letter_hover: false,
             hover_began: None,
             pointer_last: None,
             point_row_pointers: std::collections::HashMap::new(),

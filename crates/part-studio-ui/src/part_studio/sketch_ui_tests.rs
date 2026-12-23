@@ -18273,6 +18273,48 @@ fn a_text_right_clicked_on_a_letters_outline_has_curve_analysis(cx: &mut TestApp
     assert!(far.iter().any(|l| l == "Section view…") && far.iter().any(|l| l == "View normal to"), "{far:?}");
 }
 
+/// Live text23-hover-select s22-24: the O's counter of NOSHAPE hovered shows no tile by the pointer, and a click there
+/// selects the text (ours put the bottom line's Horizontal tile 1 px above the pointer, and it took the click).
+#[gpui::test]
+fn a_click_inside_a_letter_selects_the_text(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "sketch-text-letter-click", Tool::Select);
+    let feature = cx.update(|cx| view.update(cx, |v, cx| {
+        v.with_sketch(cx, |_, data| {
+            data.add_text("NOSHAPE", "Open Sans", false, false, DVec2::new(0.005155, 0.010044), 0.010133).unwrap();
+            assert!(data.sketch.constraints().any(|c| matches!(c.kind, noshape_sketch::ConstraintKind::Horizontal { .. })), "its bottom line is level");
+            data.sketch.solve();
+        });
+        let ed = v.sketch.as_mut().unwrap();
+        ed.show_constraints = false;
+        ed.feature
+    }));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.regen_sync(w, cx))).unwrap();
+    cx.run_until_parked();
+    draw(cx, window);
+    let o = DVec2::new(0.020, 0.015);
+    let at = on_screen(cx, &view, o);
+    let key = cx.update(|cx| view.read(cx).letter_region_at(o)).expect("the O's counter");
+    let send = |cx: &mut TestAppContext, ev: ViewportEvent| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+            v.hover = Some(Reference::SketchRegion { sketch: feature, key: key.clone() });
+            let vp = v.viewport.clone();
+            v.on_viewport_event(&vp, &ev, w, cx);
+        })).unwrap();
+        draw(cx, window);
+    };
+    for _ in 0..2 {
+        send(cx, ViewportEvent::PointerMove { position: at, modifiers: Modifiers::default() });
+        assert_eq!(cx.update(|cx| view.read(cx).ui.glyph_boxes.len()), 0, "no tile while a letter is hovered");
+    }
+    send(cx, ViewportEvent::ToolDown { position: at, modifiers: Modifiers::default(), click_count: 1 });
+    send(cx, ViewportEvent::ToolUp { position: at, modifiers: Modifiers::default() });
+    let (whole, tiles) = cx.update(|cx| view.update(cx, |v, cx| {
+        let d = v.sketch_data(cx).unwrap();
+        (d.whole_texts(&v.sketch.as_ref().unwrap().selection).len(), v.ui.glyph_boxes.len())
+    }));
+    assert_eq!((whole, tiles), (1, 0), "the text selected, no tile");
+}
+
 /// Live text23-move-drag s22: a drag from inside the O (20, 15) of NOSHAPE's box at (5.155, 10.044) holds the text still
 /// with "Drag sketch text by its text box." and moves it on release; a drag from the box's bottom line moves it as it goes.
 #[gpui::test]

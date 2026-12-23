@@ -78,6 +78,15 @@ thread_local! {
     static IMAGE_PREVIEW: std::cell::RefCell<Option<(usize, noshape_render::ImageData, Option<noshape_render::ImageHandle>)>> = Default::default();
 }
 
+/// A text's letter: the region inside it, or its outline.
+fn picks_letter(r: &Reference) -> bool {
+    match r {
+        Reference::SketchRegion { key, .. } => text_letter_glyph(key).is_some(),
+        Reference::SketchEntity { entity, .. } => noshape_sketch::text::glyph_text_id(noshape_sketch::EntityId(*entity)).is_some(),
+        _ => false,
+    }
+}
+
 /// A letter of a text: a region bounded by glyph outlines only. One of its glyphs stands for the text (live text23-delete:
 /// a click inside a letter selects the text).
 pub(super) fn text_letter_glyph(key: &[u32]) -> Option<noshape_sketch::EntityId> {
@@ -2177,8 +2186,9 @@ impl PartStudioView {
             };
             let ent = tip_arm.or(ent);
             if ed.hover != ent {
-                let old = ed.hover;
+                let old = ed.hover.filter(|_| !self.ui.letter_hover);
                 ed.hover = ent;
+                self.ui.letter_hover = false;
                 // (On a move the pick comes before the sketch's own cursor has followed.)
                 let at = vp.read(cx).pointer_position();
                 let (o, d) = vp.read(cx).ray(pointer_pixel_point(at));
@@ -2420,6 +2430,10 @@ impl PartStudioView {
                         hov = None;
                     }
                     let mut left = None;
+                    // A letter lights alone: its text's box line shows no tiles (live text23-hover-select
+                    // s22-24: none by the O's counter, hovered or picked; ours took the click).
+                    let letter = hov.is_some() && self.hover.as_ref().is_some_and(picks_letter);
+                    let was_letter = std::mem::replace(&mut self.ui.letter_hover, letter);
                     let on_label = self.ui_ref().is_some_and(|u| u.label_hover.is_some());
                     if let Some(ed) = &mut self.sketch {
                         // A dimension's value over the tile takes the hover (live sk-hover-combined-1201 6c: the H tile under
@@ -2435,7 +2449,7 @@ impl PartStudioView {
                             ed.hover_constraint = None;
                         }
                         // (The row is placed where the hover starts and stays: live2 feel-1417 follow-up.)
-                        if let Some(e) = hov.filter(|_| ed.hover != hov) {
+                        if let Some(e) = hov.filter(|_| ed.hover != hov || was_letter != letter) {
                             ed.glyph_row_at = Some((e, p));
                             self.ui.hover_began = Some((e, cx.background_executor().now()));
                             redraw_after_point_pass(cx);
@@ -2443,7 +2457,7 @@ impl PartStudioView {
                             self.ui.glyph_row_moves.insert(e, self.ui.pointer_last.map_or(DVec2::ZERO, |l| l.1));
                         }
                         // A line left: its glyphs linger (onto one of them, too).
-                        left = ed.hover.filter(|_| ed.hover != hov);
+                        left = ed.hover.filter(|_| ed.hover != hov && !was_letter);
                         ed.hover = hov;
                     }
                     if let Some(old) = left {
@@ -7007,7 +7021,7 @@ impl PartStudioView {
         // into (qa hovsk3 s354: a corner lit by the walk's first move put its row on line 1's middle; live2
         // hm1219-hovcomb354 a: no row but line 1's).
         let passing = self.ui.hover_began.is_some_and(|(e, t)| ed.hover == Some(e) && now.saturating_duration_since(t) < POINT_PASS && data.sketch.kind(e) == Some(noshape_sketch::EntityKind::Point));
-        let hovered = ed.hover.filter(|h| ed.tool == Tool::Select && Some(*h) != hidden_row && !passing);
+        let hovered = ed.hover.filter(|h| ed.tool == Tool::Select && Some(*h) != hidden_row && !passing && !self.ui.letter_hover);
         // (Offset's picked curves stay selected but show no badges: live none under the picked line, qa
         // FEEL-OFFSET-PREVIEW-LOOK.)
         let badged: Vec<noshape_sketch::EntityId> = if ed.offset_pending.is_some() {
