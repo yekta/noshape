@@ -8,7 +8,7 @@ use crate::theme::p;
 
 /// A click callback shared between menu rows (`os_menu::OsMenuItem::Item`).
 pub type ClickHandler = std::rc::Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
-use gpui_kit::component::button::{Button, ButtonCustomVariant, ButtonVariants as _};
+use gpui_kit::component::button::Button;
 use gpui_kit::component::dialog::{Dialog, DialogClose};
 use gpui_kit::component::{Icon, h_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -19,9 +19,6 @@ use std::rc::Rc;
 /// Modal outline and header/footer dividers (Bootstrap's `#dee2e6`, as
 /// Onshape's modals render).
 pub const MODAL_DIVIDER: u32 = 0xdee2e6;
-/// Gray "Cancel" button fill and hover (`--os-button-fill-cancel*`).
-const CANCEL_FILL: u32 = 0xd7d7d7;
-const CANCEL_HOVER: u32 = 0xeeeeee;
 
 // Documents-page glyphs on Onshape's 20-unit grid, drawn as masks.
 pub const GLYPH_OWNED: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><circle cx="10" cy="10" r="8.3" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="10" cy="6.8" r="2.6"/><path d="M3.7 14.7c1.1-2.4 3.5-3.9 6.3-3.9s5.2 1.5 6.3 3.9a7.9 7.9 0 0 1-12.6 0z"/></svg>"#;
@@ -95,80 +92,41 @@ pub fn label_add_glyph(size: f32, color: impl Into<Hsla>) -> Div {
         .child(div().absolute().top_0().left_0().child(glyph(GLYPH_LABEL_ADD_PLUS, size, rgb(0x1651b0))))
 }
 
-/// Onshape's primary button: `#1651b0`, hover `#769fcc`, 34 px, radius 3,
-/// 14 px white text.
-pub fn primary_button(id: impl Into<ElementId>, label: impl Into<SharedString>) -> Button {
-    let label: SharedString = label.into();
-    let name = label.clone();
-    crate::ui_script::note_button(&name);
-    crate::ui_script::mark(Button::new(id).primary().child(div().text_size(px(14.)).child(label)).h(px(34.)).px(px(11.)).rounded(px(3.)), || format!("button:{name}"))
-}
-
-/// Onshape's danger button (Bootstrap `btn-danger`, live documents/70
-/// "Delete forever"): `#bd3039`, white 14 px text.
-pub fn danger_button(id: impl Into<ElementId>, label: impl Into<SharedString>, cx: &App) -> Button {
-    let label: SharedString = label.into();
-    let name = label.clone();
-    let button = Button::new(id)
-        .custom(ButtonCustomVariant::new(cx).color(rgb(0xbd3039).into()).foreground(rgb(0xffffff).into()).hover(rgb(0xd27177).into()).active(rgb(0xa3272f).into()).shadow(false))
-        .bg(rgb(0xbd3039))
-        .child(div().text_size(px(14.)).text_color(gpui_kit::rgb_static(0xffffff)).child(label))
-        .h(px(34.))
-        .px(px(11.))
-        .rounded(px(3.));
-    crate::ui_script::note_button(&name);
-    crate::ui_script::mark(button, || format!("button:{name}"))
-}
-
-/// Onshape's gray modal "Cancel" button: `#d7d7d7`, hover `#eeeeee`,
-/// `#333` text. It stays light in the dark theme (live dark/dk-9bb Export
-/// Drawing, dk-999 Properties: `btn-secondary` rgb(215,215,215)).
-pub fn cancel_button(id: impl Into<ElementId>, label: impl Into<SharedString>, cx: &App) -> Button {
-    let (fill, hover, text) = (gpui_kit::rgb_static(CANCEL_FILL), gpui_kit::rgb_static(CANCEL_HOVER), gpui_kit::rgb_static(0x333333));
-    let label: SharedString = label.into();
-    let name = label.clone();
-    let button = Button::new(id)
-        .custom(ButtonCustomVariant::new(cx).color(fill.into()).foreground(text.into()).hover(hover.into()).active(fill.into()).shadow(false))
-        .bg(fill)
-        .child(div().text_size(px(14.)).text_color(text).child(label))
-        .h(px(34.))
-        .px(px(11.))
-        .rounded(px(3.));
-    crate::ui_script::note_button(&name);
-    crate::ui_script::mark(button, || format!("button:{name}"))
-}
-
-/// Onshape's secondary button: white with a 1 px `#aaaaaa` outline, hover
-/// `#eaeaea`.
-pub fn secondary_button(id: impl Into<ElementId>, label: impl Into<SharedString>, cx: &App) -> Button {
-    let label: SharedString = label.into();
+/// A button with a label, recorded as one of a modal's buttons.
+fn modal_button(id: impl Into<ElementId>, label: SharedString, kind: noshape_ui::Kind) -> Button {
     crate::ui_script::note_button(&label);
-    page_secondary_button(id, label, cx)
+    page_button(id, label, kind)
+}
+
+fn page_button(id: impl Into<ElementId>, label: SharedString, kind: noshape_ui::Kind) -> Button {
+    let name = label.clone();
+    crate::ui_script::mark(noshape_ui::button(id, label, kind, noshape_ui::State::Idle), || format!("button:{name}"))
+}
+
+/// The button that does what the dialog is for.
+pub fn primary_button(id: impl Into<ElementId>, label: impl Into<SharedString>) -> Button {
+    modal_button(id, label.into(), noshape_ui::Kind::Primary)
+}
+
+/// A button that deletes ("Delete forever").
+pub fn danger_button(id: impl Into<ElementId>, label: impl Into<SharedString>, _: &App) -> Button {
+    modal_button(id, label.into(), noshape_ui::Kind::Danger)
+}
+
+/// A modal's Cancel.
+pub fn cancel_button(id: impl Into<ElementId>, label: impl Into<SharedString>, _: &App) -> Button {
+    modal_button(id, label.into(), noshape_ui::Kind::Cancel)
+}
+
+/// A button beside the main one.
+pub fn secondary_button(id: impl Into<ElementId>, label: impl Into<SharedString>, _: &App) -> Button {
+    modal_button(id, label.into(), noshape_ui::Kind::Secondary)
 }
 
 /// [`secondary_button`] on a page, never one of a modal's buttons (a page drawn after the modal in a frame, the
 /// Trash's "Empty trash…").
-pub fn page_secondary_button(id: impl Into<ElementId>, label: impl Into<SharedString>, cx: &App) -> Button {
-    let pal = p();
-    let label: SharedString = label.into();
-    let name = label.clone();
-    let button = Button::new(id)
-        .custom(
-            ButtonCustomVariant::new(cx)
-                .color(pal.panel.into())
-                .foreground(pal.text.into())
-                .hover(pal.panel_hover.into())
-                .active(pal.panel_active.into())
-                .shadow(false),
-        )
-        .bg(pal.panel)
-        .border_1()
-        .border_color(pal.border_strong)
-        .child(div().text_size(px(14.)).child(label))
-        .h(px(34.))
-        .px(px(11.))
-        .rounded(px(3.));
-    crate::ui_script::mark(button, || format!("button:{name}"))
+pub fn page_secondary_button(id: impl Into<ElementId>, label: impl Into<SharedString>, _: &App) -> Button {
+    page_button(id, label.into(), noshape_ui::Kind::Secondary)
 }
 
 /// Restyle a kit dialog as an Onshape modal: white, square-ish corners,
@@ -283,9 +241,7 @@ pub fn info_box_link(id: impl Into<ElementId>, text: &str, link: &str, on_click:
     crate::ui_script::mark_message(div().px(px(14.)).py(px(15.)).rounded(px(3.)).bg(pal.info_fill).border_1().border_color(pal.info_outline).text_size(px(14.)).text_color(pal.info_text).child(text), || said)
 }
 
-/// Onshape's dialog checkbox row: 27 px, a 12 px box (1 px `#888`, radius
-/// 3; checked `#1651b0` with a white check) and a 13.33 px `#666` label
-/// (`#333` on hover). Add `.on_click`.
+/// A dialog's checkbox, or switch. Add `.on_click`.
 pub fn checkbox(id: impl Into<ElementId>, label: impl Into<SharedString>, on: bool) -> Stateful<Div> {
     let label: SharedString = label.into();
     crate::ui_script::mark(checkbox_with(id, label.clone().into_any_element(), on), || format!("checkbox:{label}"))
@@ -340,36 +296,14 @@ pub fn user_checkbox(id: impl Into<ElementId>, label: impl Into<SharedString>, o
 }
 
 fn checkbox_with(id: impl Into<ElementId>, label: AnyElement, on: bool) -> Stateful<Div> {
-    let pal = p();
     let id: ElementId = id.into();
     let selector = id.clone();
-    h_flex()
+    noshape_ui::toggle(id, label, on, false, noshape_ui::State::Idle)
         .debug_selector(move || selector.to_string())
-        .id(id)
         // A click gives it the keyboard, as a browser's checkbox (live ver-branch-no-open); in a dialog Enter and Esc
         // stay the dialog's (its key context is above).
         .focusable()
-        .h(px(27.))
-        .pl(px(4.))
-        .gap(px(4.))
-        .cursor_pointer()
-        .text_size(px(13.33))
-        .text_color(pal.text_muted)
-        .hover(|d| d.text_color(pal.text))
-        .child(
-            div()
-                .size(px(12.))
-                .flex_none()
-                .flex()
-                .items_center()
-                .justify_center()
-                .rounded(px(3.))
-                .border_1()
-                .border_color(if on { pal.accent } else { rgb(0x888888) })
-                .bg(if on { pal.accent } else { rgb(0xffffff) })
-                .when(on, |d| d.child(Icon::new(gpui_kit::component::IconName::Check).size(px(10.)).text_color(gpui_kit::rgb_static(0xffffff)))),
-        )
-        .child(label)
+        .min_h(px(noshape_ui::t().size.row.max(27.)))
 }
 
 /// Chrome's native checkbox box (13 px, `#0075ff` when checked): the Preferences pages' checkboxes and the drawing

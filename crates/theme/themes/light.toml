@@ -180,6 +180,16 @@ style = "switch"
 [field]
 label = "stacked"
 
+[button]
+height = 32
+padding = 14
+secondary = "surface.control"
+secondary-hover = "state.pressed"
+outline = "black / 0%"
+cancel = "surface.control"
+cancel-hover = "state.pressed"
+cancel-text = "text.primary"
+
 [tool]
 on = "state.pressed"
 pressed = "flat"

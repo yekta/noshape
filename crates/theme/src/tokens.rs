@@ -64,6 +64,7 @@ tokens! {
         panel: PanelLook,
         boolean: BooleanLook,
         field: FieldLook,
+        button: ButtonLook,
         tool: ToolLook,
         row: RowLook,
         keys: KeysLook,
@@ -101,6 +102,22 @@ choices! {
 tokens! { PanelLook { style: PanelStyle } }
 tokens! { BooleanLook { style: BooleanStyle } }
 tokens! { FieldLook { label: FieldLabel } }
+
+tokens! {
+    /// A dialog's or page's buttons with a label.
+    ButtonLook {
+        height: f32,
+        padding: f32,
+        /// A button beside the main one.
+        secondary: Color,
+        secondary_hover: Color,
+        outline: Color,
+        /// The button that closes a modal dialog without doing anything.
+        cancel: Color,
+        cancel_hover: Color,
+        cancel_text: Color,
+    }
+}
 
 tokens! {
     /// The toolbar's buttons.
