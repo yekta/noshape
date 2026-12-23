@@ -19281,15 +19281,31 @@ fn a_free_point_in_reach_beats_a_fixed_one(cx: &mut TestAppContext) {
         })));
     }
     assert_eq!(got, [Some(tip), Some(arm)], "8 px short of the tip, {} px from the end", (t - e).length() / wpp - 8.0);
-    // 10 px off the tip to the side too (sketch-hover-over-d s73), 11 not.
-    let off = [10.0, 11.0].map(|px: f64| {
-        let q = t - DVec2::new((t - e).x.signum() * px * wpp, 0.0);
+    // At that take's zoom (s73), in the Fixed end's reach: 10 px off the tip too, 12 not (a pick rounds
+    // to its pixel).
+    let small = |x: f64, y: f64| DVec2::new(x, y) * wpp + mm(0.0, -20.0);
+    let (end, tip) = cx.update(|cx| view.update(cx, |v, cx| v.with_sketch(cx, |_, d| {
+        let s = d.sketch.add_fit_spline_with_handles(&[small(0.0, 0.0), small(32.0, 19.0), small(63.0, 0.0)]).unwrap();
+        let end = d.sketch.endpoints(s).unwrap().1;
+        d.sketch.add_constraint(noshape_sketch::ConstraintKind::Fix { entity: end }).unwrap();
+        let tips = d.sketch.entities().filter(|e| e.handle_of == Some(s)).filter_map(|e| Some(d.sketch.endpoints(e.id)?.1));
+        let off = |t: &noshape_sketch::EntityId| d.sketch.point(*t).map_or(f64::MAX, |q| (q - small(63.0, 0.0)).length());
+        (end, tips.min_by(|a, b| off(a).total_cmp(&off(b))).unwrap())
+    })).unwrap());
+    sync(cx);
+    let (e, t) = (at(cx, end, 0.0), at(cx, tip, 0.0));
+    let apart = on_screen(cx, &view, t) - on_screen(cx, &view, e);
+    let mut centres = Vec::new();
+    let got = [10.0, 12.0].map(|px: f64| {
+        let q = t - (t - e) * (px / apart.abs().max_element());
         let p = on_screen(cx, &view, q);
+        let tip_at = on_screen(cx, &view, t);
+        centres.push(cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().pick_pixel_centre(q, Some(p))) - tip_at);
         cx.update(|cx| view.update(cx, |v, cx| {
             v.sketch.as_mut().unwrap().tool = Tool::Dimension;
             v.viewport.update(cx, |vp, _| vp.place_pointer(p));
-            v.sketch_reach_pick(q, cx)
+            (v.sketch_reach_pick(q, cx), v.in_sketch_reach(end, q, cx))
         }))
     });
-    assert_eq!((off[0], off[1] == Some(tip)), (Some(tip), false), "{off:?}");
+    assert_eq!(got, [(Some(tip), false), (Some(end), true)], "tip {apart} px from the end, picked {centres:?} off it");
 }
