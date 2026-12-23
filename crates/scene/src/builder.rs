@@ -9,7 +9,7 @@
 
 use crate::palette as theme;
 use glam::DVec3;
-use noshape_model::display::{BodyKind, SharedMesh, SketchEntityState, StudioDisplay};
+use noshape_model::display::{BodyKind, PlaneDisplay, SharedMesh, SketchEntityState, StudioDisplay};
 use noshape_model::reference::{FeatureId, Reference};
 use noshape_render::renderer::Uploader;
 use noshape_render::{Drawable, ImageData, ImageHandle, Instance, LineData, LineSegment, LinesHandle, MeshData, MeshHandle, PointData, PointSprite, PointsHandle, Scene, SilhouetteData, SilhouetteSegment, TexturedData, state};
@@ -1144,22 +1144,28 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
             let mut loop_pts = corners.to_vec();
             loop_pts.push(corners[0]);
             border.push_polyline(&loop_pts, [0, 0, 0, 0], id, 2.0, LineSegment::NO_HOLD | LineSegment::DRAWN_PICK);
-            // Onshape: CONSTRUCTION_PLANE_AMBIENT_COLOR at CONSTRUCTION_PLANE_OPACITY, outline at 35%.
-            let fill = theme::lin(theme::pick(theme::viewport::PLANE_FILL, theme::viewport_dark::PLANE_FILL));
-            let outline = theme::lin(theme::pick(theme::viewport::PLANE_OUTLINE, theme::viewport_dark::PLANE_OUTLINE));
-            let outline_alpha = theme::pick(theme::viewport::PLANE_OUTLINE_ALPHA, theme::viewport_dark::PLANE_OUTLINE_ALPHA) * if opts.faint_planes { FAINT_PLANE_ALPHA } else { 1.0 };
+            let look = crate::view_look::plane();
+            // Picked by its whole rectangle, whatever its corners show.
+            let rounded = (look.corner > 0.0).then(|| plane_ring(pl, look.corner));
+            let (fill, outline) = (theme::lin(look.fill), theme::lin(look.outline));
+            let outline_alpha = look.outline_alpha * if opts.faint_planes { FAINT_PLANE_ALPHA } else { 1.0 };
             if !opts.faint_planes {
-                let fill = Instance::new(Drawable::Mesh(up.upload_mesh(&mesh))).with_color([fill[0], fill[1], fill[2], theme::pick(theme::viewport::PLANE_FILL_ALPHA, theme::viewport_dark::PLANE_FILL_ALPHA)]).ignore_clip().unlit().layer(5);
+                let fill = Instance::new(Drawable::Mesh(up.upload_mesh(&mesh))).with_color([fill[0], fill[1], fill[2], look.fill_alpha]).ignore_clip().unlit().layer(5);
                 let parallel = opts.sketch_normal.is_some_and(|n| f.normal.cross(n).length() < 1e-9);
-                scene.instances.push(if parallel || opts.sketch_plane.as_ref() == Some(&pl.reference) { fill.pick_through() } else { fill });
+                scene.instances.extend(shown_as(if parallel || opts.sketch_plane.as_ref() == Some(&pl.reference) { fill.pick_through() } else { fill }, rounded.as_deref().map(|r| Drawable::Mesh(up.upload_mesh(&ring_mesh(r, n))))));
             }
-            scene.instances.push(Instance::new(Drawable::Lines(up.upload_lines(&border))).with_color([outline[0], outline[1], outline[2], outline_alpha]).ignore_clip().pick_behind().layer(5));
+            let line = Instance::new(Drawable::Lines(up.upload_lines(&border))).with_color([outline[0], outline[1], outline[2], outline_alpha]).ignore_clip().pick_behind().layer(5);
+            scene.instances.extend(shown_as(line, rounded.as_deref().map(|r| {
+                let mut path = LineData::default();
+                path.push_polyline(&r.iter().chain(&r[..1]).copied().collect::<Vec<_>>(), [0, 0, 0, 0], 0, 2.0, LineSegment::NO_HOLD);
+                Drawable::Lines(up.upload_lines(&path))
+            })));
             // Its name in the plane at the top-left corner, inside: over the
             // plane's fill, hidden by parts in front (live selection/02);
             // Isolate takes the names away (qa5 KB3). A FeatureScript feature's
             // planes have none (live 11-02, "Leave planes").
             if !opts.faint_planes && !matches!(pl.reference, Reference::ConstructionPlane { .. }) {
-                let text = theme::lin(theme::pick(theme::viewport::PLANE_TEXT, theme::viewport_dark::PLANE_TEXT));
+                let text = theme::lin(look.text);
                 let contours = plane_name_contours(&pl.name);
                 // In pixels from the corner, in the plane: the renderer sizes it for each frame's camera.
                 let to_px = |q: glam::DVec2| glam::DVec3::new(PLANE_NAME_INSET_PX + q.x * PLANE_NAME_ASC_PX, q.y * PLANE_NAME_ASC_PX - PLANE_NAME_BASELINE_PX, 0.0);
@@ -1168,7 +1174,9 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
                     // half width and half height.
                     let ink_w = contours.iter().flatten().fold(0.0_f64, |a, q| a.max(q.x)) * PLANE_NAME_ASC_PX;
                     let max = (pl.half_width / (ink_w + 4.0)).min(pl.half_height / 28.0) as f32;
-                    let corner = pl.corner(-1.0, 1.0).as_vec3();
+                    // Inside a rounded corner.
+                    let inset = 2.0 * pl.half_width.min(pl.half_height) * look.corner * 0.35;
+                    let corner = (pl.corner(-1.0, 1.0) + (f.x - f.y) * inset).as_vec3();
                     let frame = glam::Mat4::from_cols(f.x.as_vec3().extend(0.0), f.y.as_vec3().extend(0.0), f.normal.as_vec3().extend(0.0), corner.extend(1.0));
                     // Just under 1: drawn with the see-through meshes, so it
                     // writes no depth and ambient occlusion leaves it alone
@@ -1478,6 +1486,35 @@ const PLANE_NAME_ASC_PX: f64 = 18.4;
 const PLANE_NAME_INSET_PX: f64 = 2.0;
 const PLANE_NAME_BASELINE_PX: f64 = 17.0;
 
+/// A plane's border with its corners rounded by `share` of its shorter side.
+fn plane_ring(pl: &PlaneDisplay, share: f64) -> Vec<[f32; 3]> {
+    const STEPS: usize = 8;
+    let r = 2.0 * pl.half_width.min(pl.half_height) * share;
+    let (ru, rv) = (r / pl.half_width.max(1e-12), r / pl.half_height.max(1e-12));
+    let corner = |k: usize| [(1.0, 1.0), (-1.0, 1.0), (-1.0, -1.0), (1.0, -1.0)][k];
+    (0..4 * (STEPS + 1))
+        .map(|i| {
+            let (k, step) = (i / (STEPS + 1), i % (STEPS + 1));
+            let (u, v) = corner(k);
+            let (sin, cos) = ((k as f64 + step as f64 / STEPS as f64) * std::f64::consts::FRAC_PI_2).sin_cos();
+            pl.corner(u * (1.0 - ru) + cos * ru, v * (1.0 - rv) + sin * rv).as_vec3().into()
+        })
+        .collect()
+}
+
+/// A convex ring filled.
+fn ring_mesh(ring: &[[f32; 3]], normal: [f32; 3]) -> MeshData {
+    let n = ring.len() as u32;
+    MeshData { positions: ring.to_vec(), normals: vec![normal; ring.len()], pick_ids: vec![0; ring.len()], indices: (1..n - 1).flat_map(|i| [0, i, i + 1]).collect() }
+}
+
+/// `instance`, or where it `looks` otherwise: itself for the pointer only, and what is seen in its place.
+fn shown_as(instance: Instance, looks: Option<Drawable>) -> Vec<Instance> {
+    let Some(drawable) = looks else { return vec![instance] };
+    let seen = Instance { drawable, ..instance.clone() }.unpickable();
+    vec![Instance { pick_only: true, ..instance }, seen]
+}
+
 /// A plane name's glyph outlines (ascender 1), laid out once per name.
 fn plane_name_contours(name: &str) -> Arc<Vec<Vec<glam::DVec2>>> {
     thread_local! {
@@ -1784,18 +1821,19 @@ pub fn with_highlights(built: &BuiltScene, display: &StudioDisplay, selection: &
         if plane_lit && let Some(pl) = display.planes.iter().find(|p| !p.hidden && &p.reference == r) {
             let f = &pl.frame;
             let c = |u: f64, v: f64| -> [f32; 3] { pl.corner(u, v).as_vec3().into() };
-            let corners = [c(-1.0, -1.0), c(1.0, -1.0), c(1.0, 1.0), c(-1.0, 1.0)];
+            let corner = crate::view_look::plane().corner;
+            let ring = if corner > 0.0 { plane_ring(pl, corner) } else { vec![c(-1.0, -1.0), c(1.0, -1.0), c(1.0, 1.0), c(-1.0, 1.0)] };
             if flag == state::SELECTED {
                 let n: [f32; 3] = f.normal.as_vec3().into();
                 let (fill, alpha) = if dialog { (theme::viewport::PLANE_PICKED_FILL, theme::viewport::PLANE_PICKED_ALPHA) } else { (theme::viewport::PLANE_SELECTED_FILL, theme::viewport::PLANE_SELECTED_ALPHA) };
                 let k = theme::lin(fill);
-                overlay_regions.push((MeshData { positions: corners.to_vec(), normals: vec![n; 4], pick_ids: vec![0; 4], indices: vec![0, 1, 2, 0, 2, 3] }, [k[0], k[1], k[2], alpha], true, false, true));
+                overlay_regions.push((ring_mesh(&ring, n), [k[0], k[1], k[2], alpha], true, false, true));
             }
             let border = if flag == state::HOVER { hov_color } else if flag == state::ERROR { err_color } else { sel_color };
-            for i in 0..4 {
+            for i in 0..ring.len() {
                 // Over the parts in front of it, hovered or selected (live box-drag-plane-border-1123; at rest the
                 // plain border and the selected fill stay hidden by them).
-                overlay_lines.segments.push(LineSegment { a: corners[i], b: corners[(i + 1) % 4], color: lin_to_u8(border), pick_id: 0, width: 3.0, style: LineSegment::ON_TOP, dash_from: 0.0 });
+                overlay_lines.segments.push(LineSegment { a: ring[i], b: ring[(i + 1) % ring.len()], color: lin_to_u8(border), pick_id: 0, width: 3.0, style: LineSegment::ON_TOP, dash_from: 0.0 });
             }
         }
         for &id in built.picks.ids_for(r) {
@@ -2937,6 +2975,25 @@ mod connector_zoom_tests {
         for (p, w) in pts.iter().zip(want) {
             assert!(p.distance(w) < 1e-12, "{p:?} vs {w:?}");
         }
+    }
+}
+
+#[cfg(test)]
+mod plane_ring_tests {
+    use noshape_model::display::{PlaneDisplay, PlaneFrame};
+    use noshape_model::reference::Reference;
+
+    /// The rounded border touches the plane's four sides and stays inside them; its corners are quarter circles.
+    #[test]
+    fn a_rounded_plane_keeps_its_sides() {
+        let frame = PlaneFrame { origin: glam::DVec3::ZERO, x: glam::DVec3::X, y: glam::DVec3::Y, normal: glam::DVec3::Z };
+        let plane = PlaneDisplay { reference: Reference::Origin, name: "Top".into(), frame, half_width: 3.0, half_height: 1.0, center: glam::DVec2::ZERO, hidden: false };
+        let ring = super::plane_ring(&plane, 0.1);
+        let most = |i: usize| ring.iter().map(|p| p[i].abs()).fold(0.0, f32::max);
+        assert!((most(0) - 3.0).abs() < 1e-6 && (most(1) - 1.0).abs() < 1e-6, "{ring:?}");
+        let centre = glam::Vec2::new(2.8, 0.8);
+        let corner: Vec<f32> = ring.iter().map(|p| glam::Vec2::new(p[0], p[1])).filter(|p| p.cmpge(centre - 1e-6).all()).map(|p| p.distance(centre)).collect();
+        assert!(corner.len() == 9 && corner.iter().all(|d| (d - 0.2).abs() < 1e-5), "{corner:?}");
     }
 }
 

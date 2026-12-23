@@ -84,6 +84,13 @@ Before the new look (12-23, Apple M6, development build; range of the three roun
 | 3200 x 2000, occlusion off | 0.76 | 4.54 | | 5.3 |
 | 3200 x 2000, occlusion on (default) | 0.5 to 0.6 | 2.7 to 3.3 | 12 to 15 | 15 to 19 |
 
+With the light and the ground shadow (13:13, both looks in one run, occlusion off, the two steady rounds):
+
+| Frame | Classic | new look | more |
+|---|---|---|---|
+| 1600 x 1000 | 3.47 to 3.51 | 3.73 to 3.80 | 0.26 to 0.29 |
+| 3200 x 2000 | 5.35 | 5.47 to 5.49 | 0.12 to 0.14 |
+
 The frames without occlusion repeat within 0.3 ms, so the 1 ms is judged on them; those with it move by 1 to 4 ms as the GPU's
 clock changes. Occlusion alone costs more than everything else: the place to win back time.
 
