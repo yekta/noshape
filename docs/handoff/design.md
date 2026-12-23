@@ -1,22 +1,28 @@
-# design: current state (2026-12-23 17:42 UTC)
+# design: current state (2026-12-23 17:50 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md; the lead's reviews:
 /root/lead-scratch/design/review-design-1.md and -2.md. Print at most ~40 lines per call; end the turn at 180k tokens, unasked.
 Worktrees: noshape-wt/design-theme (land 1, branch agent/design-base), design-ui (branch agent/design-ui, pushed as
 parked/design-ui, stacked on it), design-handoff (detached, only for this file). Scratch: /root/design-scratch.
 
-## Next task: no functional dead space between neighbours (lead 17:46, the user's rule, docs/DESIGN.md "Components")
+## In work: no functional dead space between neighbours (the user's rule, docs/DESIGN.md "Components")
 
-"When things are directly side by side or one below the other like list items, tab bar items without dividers etc. they shouldn't have functional dead
-spaces between them; empty spaces between their hovers should only be visual, not functional." Each item's hit area reaches the middle of the gap (the
-first and last reach the group's edge); the hover, pressed and selected shape is drawn inset inside it. Hover, click, right click, drag, drop and
-tooltip all use that one area. The visual spacing stays as it is.
-1. Build it into crates/ui, not into each screen: list and tree rows, menus and dropdown lists, tab bar, toolbar, rail and strip buttons, segmented
-   choices, table rows, chips. No `gap` or margin between such items in a container.
-2. One test for each: the pointer walks across the whole group pixel by pixel and finds exactly one item hovered everywhere; a click in the gap picks
-   that item. The guard catches a plain gap between interactive neighbours, if that can be done simply.
-3. Then the screens already moved over (feature list, toolbar, dialogs, tabs, documents) and the ones on land 2.
-It goes in with land 2 if that is quick, otherwise straight after. Not started. Land 1, telling look and land 2 below go on meanwhile.
+WIP on agent/design-ui, `c7fef80e0d` (parked/design-ui), **not compiled or tested yet**. It sits on top of the drawing dialogs' WIP, so
+it is not in land 2 (`4d91da735f`) as it stands.
+- One place: `vendor/gpui-pre/src/joined.rs` and `InteractiveElement::joined()`. A joined container gives each child a cell (middle
+  of the gap, the container's edge when at most 12 px away; a gap over 24 px is a break). A hitbox on the child's edge reaches to the
+  cell's edge, so hover, click, drag, drop and tooltip share it. What is drawn, and the containers' `gap`, stay.
+- Joined in crates/ui: menu, menu_frame, dropdown_list, segmented, toolbar, toolbar_card, rail, strip, corner_tools, tab_bar,
+  form_tabs, section_header, selection_field, picks_box. In the screens: Part Studio and sketch toolbars, undo/redo, the tab strip,
+  the Documents page's sidebar and folder switches.
+- Tests: `crates/ui/src/joined_tests.rs` (12 pointer walks, all four themes; the segmented one clicks only, in one theme). First run
+  on ymini2: background task btmslh155, log `/root/design-scratch/ui-test.log`. It synced before the last edits to the screens.
+- Left: os_select's inner list (rows with a side margin stand in a scroll container that isn't joined), table rows, feature list
+  header, in_context, history panel, section dialog, assembly and drawing panels; the guard (a plain `.gap` between interactive
+  neighbours); clippy and the tests of app, part-studio-ui, start-ui, app-core. DragMoveEvent's bounds now include the reach: check the
+  tab strip's autoscroll tests.
+- Same commit: the secondary icon tone is #d1d1d1 (light) and #5e5e61 (dark), as the lead asked at 17:51. The contrast check never
+  covered it. What used it as ink (list toggle's arrow, three bridge entries) takes `text.faint` now.
 
 ## Land 1 (the theme crate): queued 17:12 as `90acf843`, in the queue's checks since 17:19, not on main at 17:40
 
