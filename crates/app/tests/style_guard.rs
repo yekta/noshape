@@ -93,6 +93,9 @@ fn sources(dir: &Path, files: &mut Vec<PathBuf>) {
     }
 }
 
+/// Files that hold the new look's values until the theme files take them.
+const THEME_TABLES: [&str; 2] = ["icon_roles.rs", "view_look.rs"];
+
 fn today() -> BTreeMap<String, Counts> {
     let crates = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
     let mut all = BTreeMap::new();
@@ -105,6 +108,7 @@ fn today() -> BTreeMap<String, Counts> {
         let mut files = Vec::new();
         sources(&src, &mut files);
         files.retain(|file| !is_test_file(file.strip_prefix(&src).unwrap()));
+        files.retain(|file| !THEME_TABLES.iter().any(|table| file.ends_with(table)));
         let counts: &mut Counts = all.entry(name).or_default();
         for file in files {
             count(&std::fs::read_to_string(file).unwrap(), counts);
