@@ -7115,6 +7115,8 @@ impl PartStudioView {
         let mut point_rows: Vec<(f32, f32, f32)> = Vec::new();
         let mut row_pointers = std::mem::take(&mut self.ui.point_row_pointers);
         row_pointers.retain(|e, _| glyphs.iter().any(|g| g.on_point && g.entity == *e));
+        let mut row_slots = std::mem::take(&mut self.ui.circle_row_slots);
+        row_slots.retain(|e, _| glyphs.iter().any(|g| g.entity == *e));
         let mut row_left: HashMap<u32, (f32, f32)> = HashMap::new();
         for g in glyphs {
             // Dragged glyphs sit centered on their stored offset. Live
@@ -7213,12 +7215,15 @@ impl PartStudioView {
                         let first = if tx < -11.0 { tx - 22.0 * (n - 1.0) } else { tx };
                         (px, py, first - 10.0 + 22.0 * kf, ty - 10.0)
                     } else if matches!(data.sketch.curve(g.entity), Some(noshape_sketch::Curve2::Circle { .. })) {
-                        // A circle's row: left of it at its centre's height, its first glyph centred 41 px out from the
-                        // rim on a grey leader, the next 22 px on, at any zoom (live2 hm1216-gconc, -gon-zd, Show
-                        // constraints on: Concentric then Equal centred 41-42 and 18-20 px out; hm1216-gsel: Concentric
-                        // deleted, Equal moves into its slot).
+                        // A circle's row: left of it at its centre's height on a grey leader, its last glyph centred 19 px out
+                        // from the rim, the others 22 px further each, at any zoom (live2 hm1216-gconc, -gon-zd, Show constraints
+                        // on: Concentric then Equal centred 41-42 and 18-20 px out; one alone 18 to 20: cg573-place-curves,
+                        // sk546-drag-equal-circles-rim). A glyph gone, the row keeps its start (hm1216-gsel: Concentric deleted,
+                        // Equal moves into its slot).
+                        let slots = row_slots.entry(g.entity).or_insert(n);
+                        *slots = slots.max(n);
                         side_leader = kf == 0.0;
-                        (x, y, -51.0 + 22.0 * kf, -9.0)
+                        (x, y, -29.0 - 22.0 * (*slots - 1.0) + 22.0 * kf, -9.0)
                     } else if let (true, Some(noshape_sketch::Curve2::Arc { center, .. })) = (show_all, data.sketch.curve(g.entity)) {
                         // Show constraints on, an arc's row is centred 20 px out from its middle along the radius
                         // (live constraint-glyphs-1209).
@@ -7394,6 +7399,7 @@ impl PartStudioView {
         }
         self.ui.glyph_boxes = boxes;
         self.ui.point_row_pointers = row_pointers;
+        self.ui.circle_row_slots = row_slots;
 
         // ---- pattern glyphs (right-click: Edit pattern). Live (behaviours
         // "icons2 … sketch Linear pattern", sketch/2222): the glyph left of the
