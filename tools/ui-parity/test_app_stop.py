@@ -60,3 +60,14 @@ for how in ("SIGTERM", "SIGINT", "SIGHUP", "waiting", "exit"):
     else:
         os.kill(app, signal.SIGKILL)
         raise AssertionError(f"{how}: the app {app} outlived its run")
+
+# A take without a recording plays (`--all`): here an app that ends at once, so the run names that, no traceback.
+import importlib.util
+spec = importlib.util.spec_from_file_location("run", RUN)
+runner = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(runner)
+with tempfile.TemporaryDirectory() as d:
+    take = Path(d) / "take.json"
+    take.write_text('{"name": "take", "start": "empty", "steps": []}')
+    problem = runner.run_one("/bin/true", take, Path(d) / "out.json", ":0", 10, None, Path(d) / "live" / "take.json")
+    assert isinstance(problem, str) and problem, problem

@@ -510,6 +510,8 @@ def steps_as_live(steps, live):
 
 def run_one(app, scenario, out, display, timeout, height=None, live=None):
     global PLAYING
+    # `--all` plays takes without a recording too, at the runner's own pace and places.
+    live = live if live and Path(live).exists() else None
     env = dict(os.environ)
     if height:
         env["NOSHAPE_UI_WINDOW_HEIGHT"] = str(height)
