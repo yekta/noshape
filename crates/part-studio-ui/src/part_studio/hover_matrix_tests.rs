@@ -135,6 +135,15 @@ impl Matrix {
         self.pointer.move_to(cx, &self.view, DVec2::new(30.0, 30.0));
     }
 
+    /// Its crop there for [`dump`], drawn only where a folder is named: no check reads it, and each one took a renderer and
+    /// a whole frame (137 s of the two crop tests' time on a software GPU).
+    fn dump(&self, cx: &mut TestAppContext, name: &str, at: DVec2) {
+        if std::env::var_os("NOSHAPE_HOVER_MATRIX_DUMP").is_some() {
+            return dump(name, &self.crop(cx, at));
+        }
+        self.pointer.frames(cx, &self.view);
+    }
+
     /// The frame as drawn now, 80 × 80 px centred on `at` (row-major RGB).
     pub fn crop(&self, cx: &mut TestAppContext, at: DVec2) -> Vec<[u8; 3]> {
         let (w, h, px) = self.frame(cx);
@@ -185,24 +194,24 @@ fn part_studio_hover_matrix_crops(cx: &mut TestAppContext) {
     for (name, at) in targets {
         let p = m.screen(cx, at);
         m.reset(cx);
-        dump(&format!("{name}-none"), &m.crop(cx, p));
+        m.dump(cx, &format!("{name}-none"), p);
         m.pointer.move_to(cx, &m.view, p);
         if name == "mid" {
             std::thread::sleep(std::time::Duration::from_millis(120));
             m.pointer.move_to(cx, &m.view, p);
         }
-        dump(&format!("{name}-hovered"), &m.crop(cx, p));
+        m.dump(cx, &format!("{name}-hovered"), p);
         m.pointer.click(cx, &m.view, p);
         m.park(cx);
-        dump(&format!("{name}-selected"), &m.crop(cx, p));
+        m.dump(cx, &format!("{name}-selected"), p);
         m.pointer.move_to(cx, &m.view, p);
-        dump(&format!("{name}-selected-hovered"), &m.crop(cx, p));
+        m.dump(cx, &format!("{name}-selected-hovered"), p);
         m.reset(cx);
         m.pointer.move_to(cx, &m.view, other);
         m.pointer.click(cx, &m.view, other);
         m.park(cx);
         m.pointer.move_to(cx, &m.view, p);
-        dump(&format!("{name}-hovered-other-selected"), &m.crop(cx, p));
+        m.dump(cx, &format!("{name}-hovered-other-selected"), p);
     }
     // The midpoint arrived at along the edge, plain and selected.
     let (mid, along) = (m.screen(cx, [20., 0., 20.]), m.screen(cx, [14., 0., 20.]));
@@ -216,7 +225,7 @@ fn part_studio_hover_matrix_crops(cx: &mut TestAppContext) {
         for k in 1..=6 {
             m.pointer.move_to(cx, &m.view, along + (mid - along) * (k as f64 / 6.0));
         }
-        dump(if selected { "mid-arrived-on-selected-edge" } else { "mid-arrived-along-edge" }, &m.crop(cx, mid));
+        m.dump(cx, if selected { "mid-arrived-on-selected-edge" } else { "mid-arrived-along-edge" }, mid);
     }
     // Batch 2: Sketch 2's entities in the Part Studio (ps/sketch-*) and in sketch edit (sk/*); the other selection is
     // the circle's edge.
@@ -230,20 +239,20 @@ fn part_studio_hover_matrix_crops(cx: &mut TestAppContext) {
             let name = if edit { format!("sk-{name}") } else { format!("sketch-{name}") };
             let p = m.screen(cx, at);
             m.reset(cx);
-            dump(&format!("{name}-none"), &m.crop(cx, p));
+            m.dump(cx, &format!("{name}-none"), p);
             approach(cx, &m, p);
-            dump(&format!("{name}-hovered"), &m.crop(cx, p));
+            m.dump(cx, &format!("{name}-hovered"), p);
             m.pointer.click(cx, &m.view, p);
             m.park(cx);
-            dump(&format!("{name}-selected"), &m.crop(cx, p));
+            m.dump(cx, &format!("{name}-selected"), p);
             approach(cx, &m, p);
-            dump(&format!("{name}-selected-hovered"), &m.crop(cx, p));
+            m.dump(cx, &format!("{name}-selected-hovered"), p);
             m.reset(cx);
             m.pointer.move_to(cx, &m.view, other);
             m.pointer.click(cx, &m.view, other);
             m.park(cx);
             approach(cx, &m, p);
-            dump(&format!("{name}-hovered-other-selected"), &m.crop(cx, p));
+            m.dump(cx, &format!("{name}-hovered-other-selected"), p);
         }
     }
     // The Line tool from (45, -10) along x: its length written in the sketch plane (live sk/inference-*-at).
@@ -255,7 +264,7 @@ fn part_studio_hover_matrix_crops(cx: &mut TestAppContext) {
     for k in 1..=10 {
         m.pointer.move_to(cx, &m.view, from + (to - from) * (k as f64 / 10.0));
     }
-    dump("sk-line-tool-length", &m.crop(cx, (from + to) * 0.5));
+    m.dump(cx, "sk-line-tool-length", (from + to) * 0.5);
 }
 
 /// Batch 3 (live b3/): the origin at the block's corner, Mate connector 1, and Fillet 1's selection field (radius 1.3 mm,
@@ -270,21 +279,21 @@ fn part_studio_hover_matrix_b3_crops(cx: &mut TestAppContext) {
     for (name, at) in [("ps-origin", [0., 0., 0.]), ("ps-mc", [40., 30., 20.])] {
         let p = m.screen(cx, at);
         m.reset(cx);
-        dump(&format!("{name}-none"), &m.crop(cx, p));
+        m.dump(cx, &format!("{name}-none"), p);
         approach(cx, &m, p);
         eprintln!("b3 {name} hovered: {}", hovered(cx, &m));
-        dump(&format!("{name}-hovered"), &m.crop(cx, p));
+        m.dump(cx, &format!("{name}-hovered"), p);
         m.pointer.click(cx, &m.view, p);
         m.park(cx);
-        dump(&format!("{name}-selected"), &m.crop(cx, p));
+        m.dump(cx, &format!("{name}-selected"), p);
         approach(cx, &m, p);
-        dump(&format!("{name}-selected-hovered"), &m.crop(cx, p));
+        m.dump(cx, &format!("{name}-selected-hovered"), p);
         m.reset(cx);
         m.pointer.move_to(cx, &m.view, other);
         m.pointer.click(cx, &m.view, other);
         m.park(cx);
         approach(cx, &m, p);
-        dump(&format!("{name}-hovered-other-selected"), &m.crop(cx, p));
+        m.dump(cx, &format!("{name}-hovered-other-selected"), p);
     }
     let open_fillet = |cx: &mut TestAppContext, m: &Matrix| {
         m.reset(cx);
@@ -302,22 +311,22 @@ fn part_studio_hover_matrix_b3_crops(cx: &mut TestAppContext) {
     for (name, at) in [("dlg-edge", [10., 0., 20.]), ("dlg-mid", [20., 0., 20.]), ("dlg-vertex", [40., 0., 20.]), ("dlg-face", [12., 12., 20.])] {
         let p = m.screen(cx, at);
         open_fillet(cx, &m);
-        dump(&format!("{name}-none"), &m.crop(cx, p));
+        m.dump(cx, &format!("{name}-none"), p);
         approach(cx, &m, p);
         eprintln!("b3 {name} hovered: {}", hovered(cx, &m));
-        dump(&format!("{name}-hovered"), &m.crop(cx, p));
+        m.dump(cx, &format!("{name}-hovered"), p);
         close(cx, &m);
     }
     open_fillet(cx, &m);
     m.pointer.move_to(cx, &m.view, edge);
     m.pointer.click(cx, &m.view, edge);
     m.park(cx);
-    dump("dlg-edge-selected", &m.crop(cx, edge));
+    m.dump(cx, "dlg-edge-selected", edge);
     approach(cx, &m, edge);
-    dump("dlg-edge-selected-hovered", &m.crop(cx, edge));
+    m.dump(cx, "dlg-edge-selected-hovered", edge);
     let face = m.screen(cx, [12., 12., 20.]);
     approach(cx, &m, face);
-    dump("dlg-face-hovered-other-selected", &m.crop(cx, face));
+    m.dump(cx, "dlg-face-hovered-other-selected", face);
     close(cx, &m);
 }
 

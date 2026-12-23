@@ -2068,13 +2068,12 @@ fn expanded_folder_of_last_part(l: &List, cx: &mut TestAppContext) {
 
 /// Every row at a pixel ratio of 1 and 2, each on a fresh Part Studio. Prints matched / total (`LIST_ROW=<part of an
 /// id>` runs only those rows).
-#[gpui::test]
-fn the_feature_list_matrix_matches_live(cx: &mut TestAppContext) {
+fn feature_list_matrix(cx: &mut TestAppContext, part: usize) {
     let rows = rows();
     let only = std::env::var("LIST_ROW").ok();
     let mut report = Vec::new();
     let mut moved = Vec::new();
-    for (i, r) in rows.iter().enumerate() {
+    for (i, r) in rows.iter().enumerate().skip(part).step_by(MATRIX_PARTS) {
         if only.as_deref().is_some_and(|o| !r.id.contains(o)) {
             continue;
         }
@@ -2098,8 +2097,31 @@ fn the_feature_list_matrix_matches_live(cx: &mut TestAppContext) {
         }
     }
     let matched = report.iter().filter(|l| l.starts_with('=')).count();
-    eprintln!("feature list matrix: {matched} / {} rows match live\n{}", report.len(), report.join("\n"));
+    eprintln!("feature list matrix, part {part}: {matched} / {} rows match live\n{}", report.len(), report.join("\n"));
     assert!(moved.is_empty(), "rows whose status moved (update interaction-feel.md and the row's gap): {moved:?}");
+}
+
+/// The matrix's rows are dealt to four tests, which run side by side.
+const MATRIX_PARTS: usize = 4;
+
+#[gpui::test]
+fn the_feature_list_matrix_matches_live(cx: &mut TestAppContext) {
+    feature_list_matrix(cx, 0);
+}
+
+#[gpui::test]
+fn the_feature_list_matrix_matches_live_2(cx: &mut TestAppContext) {
+    feature_list_matrix(cx, 1);
+}
+
+#[gpui::test]
+fn the_feature_list_matrix_matches_live_3(cx: &mut TestAppContext) {
+    feature_list_matrix(cx, 2);
+}
+
+#[gpui::test]
+fn the_feature_list_matrix_matches_live_4(cx: &mut TestAppContext) {
+    feature_list_matrix(cx, 3);
 }
 
 /// The origin selected outside a sketch reads as the Origin feature (live esc-ps-face-and-row s2: FEATURE, no owner;

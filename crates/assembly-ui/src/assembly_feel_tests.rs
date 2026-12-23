@@ -18,22 +18,31 @@ fn call(ctx: &mut Ctx, tool: &str, args: Value) -> Value {
 /// The GPU lock, once a GPU's pick is known to come back (psui's part-studio feel tests' check).
 pub(super) fn gpu_pointer() -> Option<parking_lot::MutexGuard<'static, ()>> {
     let lock = noshape_ops::doc::gpu_lock();
-    noshape_render::gpu_or_skip(Gpu::headless_rendering())?;
-    // Pixel checks on one frame per view, whatever the runner's speed (no software rasteriser's 1x frame, settled later).
-    noshape_render::worker::full_frames_only(true);
+    // Its picks and state are what these tests read; a picture checked is drawn in full (`Viewport::record_frames`).
+    noshape_render::worker::full_frames_only(false);
+    noshape_render::worker::moving_frames_only(true);
+    // (Once a process: its renderer took longer than some of the tests on a software GPU.)
+    static COMES_BACK: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    let ok = *COMES_BACK.get_or_init(pick_comes_back);
+    noshape_render::gpu_or_skip(ok.then_some(lock).ok_or("this GPU's pick doesn't come back"))
+}
+
+/// A point drawn at the frame's centre picks there.
+fn pick_comes_back() -> bool {
+    if noshape_render::gpu_or_skip(Gpu::headless_rendering()).is_none() {
+        return false;
+    }
     use noshape_render::{Camera, Drawable, Instance, PointData, PointSprite, RenderParams, Renderer, Scene, StandardView, Style};
-    let mut r = noshape_render::gpu_or_skip(Renderer::new())?;
+    let Some(mut r) = noshape_render::gpu_or_skip(Renderer::new()) else { return false };
     let points = PointData { points: vec![PointSprite { position: [0.0; 3], color: [0, 0, 255, 255], pick_id: 7, size: 6.0, style: 2, _pad: 0 }] };
     let scene = Scene { instances: vec![Instance::new(Drawable::Points(r.upload_points(&points))).per_primitive_color()], ..Default::default() };
     let mut cam = Camera::default();
     cam.set_view(StandardView::Top);
     cam.fit_sphere(glam::DVec3::ZERO, 0.03, 1.0);
-    let ok = r
-        .render(RenderParams { scene: &scene, camera: &cam, width: 64, height: 64, device_pixel_ratio: 1.0, style: &Style::default(), pick: true })
+    r.render(RenderParams { scene: &scene, camera: &cam, width: 64, height: 64, device_pixel_ratio: 1.0, style: &Style::default(), pick: true })
         .ok()
         .and_then(|f| f.pick)
-        .is_some_and(|p| p.pick(32, 32, 3, |id| if id == 7 { 1 } else { 0 }) == Some(7));
-    noshape_render::gpu_or_skip(ok.then_some(lock).ok_or("this GPU's pick doesn't come back"))
+        .is_some_and(|p| p.pick(32, 32, 3, |id| if id == 7 { 1 } else { 0 }) == Some(7))
 }
 
 /// A fresh document at a unique scratch path, built by `make` through the agent API.
@@ -168,10 +177,10 @@ pub(super) fn draw(cx: &mut TestAppContext, window: AnyWindowHandle) {
     cx.run_until_parked();
 }
 
+/// Five frames of the window, the viewport's finished ones delivered (it asks for its own, as in the app: one asked for
+/// here each time drew the same picture over and over).
 pub(super) fn frames(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<AssemblyView>) {
     for _ in 0..5 {
-        let vp = cx.update(|cx| view.read(cx).viewport.clone());
-        cx.update(|cx| vp.update(cx, |v, cx| v.request_frame(cx)));
         cx.update(|cx| view.read(cx).gpu.deliver_frames());
         draw(cx, window);
         cx.executor().advance_clock(std::time::Duration::from_millis(20));
@@ -1126,8 +1135,15 @@ fn frame_pixels(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<
     frames(cx, window, view);
     cx.update(|cx| vp.update(cx, |v, _| v.record_frames(true)));
     let t = std::time::Instant::now();
-    while cx.update(|cx| vp.read(cx).recorded_frames().len()) < 2 && waiting(t) {
-        frames(cx, window, view);
+    // Until the current scene's frame is on screen; asked for only once the last is back.
+    while (cx.update(|cx| vp.read(cx).recorded_frames().len()) < 2 || cx.update(|cx| vp.read(cx).frame_pending())) && waiting(t) {
+        if !cx.update(|cx| vp.read(cx).frame_in_flight()) {
+            cx.update(|cx| vp.update(cx, |v, cx| v.request_frame(cx)));
+        }
+        cx.update(|cx| view.read(cx).gpu.deliver_frames());
+        draw(cx, window);
+        cx.executor().advance_clock(std::time::Duration::from_millis(20));
+        std::thread::sleep(std::time::Duration::from_millis(10));
     }
     let img = cx.update(|cx| vp.read(cx).recorded_frames()).last().cloned().expect("a presented frame");
     cx.update(|cx| vp.update(cx, |v, _| v.record_frames(false)));

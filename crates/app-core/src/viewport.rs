@@ -695,8 +695,10 @@ pub struct Viewport {
     frames_presented: u64,
     /// Of them, shown again from [`Viewport::frame_cache`].
     frames_reused: u64,
-    /// Tests: every presented image, in order ([`Viewport::record_frames`]).
-    frame_log: Option<Vec<Arc<RenderImage>>>,
+    /// Tests: every presented image, in order ([`Viewport::record_frames`]), of the frames submitted after this one.
+    frame_log: Option<(u64, Vec<Arc<RenderImage>>)>,
+    /// Tests: whether frames were drawn in full before [`Viewport::record_frames`].
+    full_before_log: bool,
     /// Tests: each scene the viewport was given, as what its frames draw ([`Viewport::record_scenes`]).
     scene_log: Option<Vec<u64>>,
     /// Frames the renderer reported failed.
@@ -1014,6 +1016,7 @@ impl Viewport {
             frames_presented: 0,
             frames_reused: 0,
             frame_log: None,
+            full_before_log: false,
             scene_log: None,
             frames_failed: 0,
             presented_at: None,
@@ -1436,14 +1439,17 @@ impl Viewport {
         }
     }
 
-    /// Tests: keep every presented image from now on (frame by frame checks), or stop.
+    /// Tests: keep every presented image of the frames submitted from now on (frame by frame checks), drawn at their full
+    /// sample count on a software rasteriser too, or stop.
     pub fn record_frames(&mut self, on: bool) {
-        self.frame_log = on.then(Vec::new);
+        let was = noshape_render::worker::full_frames_only(on || self.full_before_log);
+        self.full_before_log = on && if self.frame_log.is_some() { self.full_before_log } else { was };
+        self.frame_log = on.then(|| (self.seq, Vec::new()));
     }
 
     /// Tests: the images presented since [`Viewport::record_frames`].
     pub fn recorded_frames(&self) -> Vec<Arc<RenderImage>> {
-        self.frame_log.clone().unwrap_or_default()
+        self.frame_log.as_ref().map(|l| l.1.clone()).unwrap_or_default()
     }
 
     fn submit_if_ready(&mut self, cx: &mut Context<Self>) {
@@ -2087,7 +2093,7 @@ impl Viewport {
             crate::gpu::frame_log("frame_reused");
             self.gpu.adopt(job);
             self.ask_picks_after_frame();
-            if let Some(log) = &mut self.frame_log {
+            if let Some((_, log)) = &mut self.frame_log {
                 log.push(entry.2.clone());
             }
             self.last_presented = self.seq;
@@ -2229,7 +2235,7 @@ impl Viewport {
                 }
                 match image {
                     FrameImage::Image(image) => {
-                        if let Some(log) = &mut self.frame_log {
+                        if let Some((_, log)) = self.frame_log.as_mut().filter(|l| seq > l.0) {
                             log.push(image.clone());
                         }
                         self.reads_back = true;

@@ -107,12 +107,20 @@ impl RenderJob {
 /// How long a software rasteriser's view stays unchanged before its frame is drawn again at the full sample count.
 const SETTLE: Duration = Duration::from_millis(150);
 
-static FULL_FRAMES_ONLY: AtomicBool = AtomicBool::new(false);
+static FULL_FRAMES: AtomicBool = AtomicBool::new(false);
+static MOVING_FRAMES: AtomicBool = AtomicBool::new(false);
 
-/// Tests: a software rasteriser's frames drawn at their full sample count at once, never a 1x frame settled later, so a
-/// frame checked shows the same pixels however slow the runner (Windows CI's WARP, nightly 45490384199).
-pub fn full_frames_only(on: bool) {
-    FULL_FRAMES_ONLY.store(on, Ordering::Relaxed);
+/// Tests, while the pictures are recorded: a software rasteriser's frames drawn at their full sample count at once, never
+/// a 1x frame settled later, so a frame checked shows the same pixels however slow the runner (Windows CI's WARP,
+/// nightly 45490384199). Returns what it was.
+pub fn full_frames_only(on: bool) -> bool {
+    FULL_FRAMES.swap(on, Ordering::Relaxed)
+}
+
+/// Tests that read a view's picks and state, not its picture: a software rasteriser's frames at 1x, none settled later
+/// (the picks are the same: their buffer has one sample). [`full_frames_only`] wins.
+pub fn moving_frames_only(on: bool) {
+    MOVING_FRAMES.store(on, Ordering::Relaxed);
 }
 
 /// A software rasteriser's frames (lead 11-22: 4x MSAA on llvmpipe was ~7x the frame): 1x while the view changes
@@ -227,7 +235,7 @@ impl RenderWorker {
                         }
                     }
                     Msg::Adopt(job) => {
-                        if software && !FULL_FRAMES_ONLY.load(Ordering::Relaxed) {
+                        if software && !FULL_FRAMES.load(Ordering::Relaxed) && !MOVING_FRAMES.load(Ordering::Relaxed) {
                             settle.queue((*job).clone(), Instant::now());
                         }
                         renderer.adopt_frame(job.target, job.request())
@@ -293,7 +301,13 @@ impl RenderWorker {
                         if renderer.can_submit(jobs[i].target) {
                             let job = jobs.swap_remove(i);
                             let (target, seq) = (job.target, job.seq);
-                            let req = if software && !FULL_FRAMES_ONLY.load(Ordering::Relaxed) { settle.moving(job, Instant::now()) } else { job.request() };
+                            let req = if !software || FULL_FRAMES.load(Ordering::Relaxed) {
+                                job.request()
+                            } else if MOVING_FRAMES.load(Ordering::Relaxed) {
+                                FrameRequest { style: Style { msaa: 1, ..job.style }, ..job.request() }
+                            } else {
+                                settle.moving(job, Instant::now())
+                            };
                             perf::frame_milestone(seq, "taken by the render thread");
                             if let Err(e) = renderer.submit_frame(target, seq, req) {
                                 on_done(Completed::Frame { target, seq, result: Err(e) });

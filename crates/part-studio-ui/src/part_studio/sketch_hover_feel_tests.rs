@@ -678,6 +678,8 @@ fn the_first_pick_at_rest_lights_what_is_under_the_pointer(cx: &mut TestAppConte
 #[gpui::test]
 fn a_cleared_hover_shows_the_frame_drawn_before_without_drawing(cx: &mut TestAppContext) {
     let Some(_gpu) = gpu_pointer() else { return };
+    // The frames kept to be shown again are those the pointer's moves draw: in full, as the recorded ones.
+    noshape_render::worker::full_frames_only(true);
     RENDERING.set(true);
     let (window, view) = sketch_with(cx, "sketch-hover-reuse", Tool::CornerRect);
     click(cx, window, &view, (500., 300.));

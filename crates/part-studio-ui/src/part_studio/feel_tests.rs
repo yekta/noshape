@@ -8,22 +8,31 @@ use super::*;
 /// why) where it doesn't: CI's Linux runner has no adapter, macOS CI's readback came out white (run 42333748082).
 pub(super) fn gpu_pointer() -> Option<parking_lot::MutexGuard<'static, ()>> {
     let lock = noshape_ops::doc::gpu_lock();
-    noshape_render::gpu_or_skip(Gpu::headless_rendering())?;
-    // Pixel checks on one frame per view, whatever the runner's speed (no software rasteriser's 1x frame, settled later).
-    noshape_render::worker::full_frames_only(true);
+    // Its picks and state are what these tests read; a picture checked is drawn in full (`Viewport::record_frames`).
+    noshape_render::worker::full_frames_only(false);
+    noshape_render::worker::moving_frames_only(true);
+    // (Once a process: its renderer took longer than some of the tests on a software GPU.)
+    static COMES_BACK: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    let ok = *COMES_BACK.get_or_init(pick_comes_back);
+    noshape_render::gpu_or_skip(ok.then_some(lock).ok_or("this GPU's pick doesn't come back"))
+}
+
+/// A point drawn at the frame's centre picks there.
+fn pick_comes_back() -> bool {
+    if noshape_render::gpu_or_skip(Gpu::headless_rendering()).is_none() {
+        return false;
+    }
     use noshape_render::{Camera, Drawable, Instance, PointData, PointSprite, RenderParams, Renderer, Scene, StandardView, Style};
-    let mut r = noshape_render::gpu_or_skip(Renderer::new())?;
+    let Some(mut r) = noshape_render::gpu_or_skip(Renderer::new()) else { return false };
     let points = PointData { points: vec![PointSprite { position: [0.0; 3], color: [0, 0, 255, 255], pick_id: 7, size: 6.0, style: 2, _pad: 0 }] };
     let scene = Scene { instances: vec![Instance::new(Drawable::Points(r.upload_points(&points))).per_primitive_color()], ..Default::default() };
     let mut cam = Camera::default();
     cam.set_view(StandardView::Top);
     cam.fit_sphere(glam::DVec3::ZERO, 0.03, 1.0);
-    let ok = r
-        .render(RenderParams { scene: &scene, camera: &cam, width: 64, height: 64, device_pixel_ratio: 1.0, style: &Style::default(), pick: true })
+    r.render(RenderParams { scene: &scene, camera: &cam, width: 64, height: 64, device_pixel_ratio: 1.0, style: &Style::default(), pick: true })
         .ok()
         .and_then(|f| f.pick)
-        .is_some_and(|p| p.pick(32, 32, 3, |id| if id == 7 { 1 } else { 0 }) == Some(7));
-    noshape_render::gpu_or_skip(ok.then_some(lock).ok_or("this GPU's pick doesn't come back"))
+        .is_some_and(|p| p.pick(32, 32, 3, |id| if id == 7 { 1 } else { 0 }) == Some(7))
 }
 
 /// The pointer in a test window's viewport, by viewport-local CSS px.
@@ -80,13 +89,21 @@ impl Pointer {
         }
     }
 
-    /// One frame drawn and delivered, 20 ms on the test clock.
+    /// One frame of the window drawn, the viewport's finished ones delivered, 20 ms on the test clock. The viewport asks
+    /// for its own frames, as in the app: one asked for here each time drew the same 2400 x 1600 picture over and over
+    /// (llvmpipe: most of this crate's test time).
     fn frame(&self, cx: &mut TestAppContext, view: &Entity<PartStudioView>) {
-        cx.update(|cx| self.vp.update(cx, |v, cx| v.request_frame(cx)));
         cx.update(|cx| view.read(cx).gpu.deliver_frames());
         draw(cx, self.window);
         cx.executor().advance_clock(std::time::Duration::from_millis(20));
-        std::thread::sleep(std::time::Duration::from_millis(10));
+        // Real time only while the GPU works or the viewport waits for a quiet moment: a scene at rest has nothing to wait for.
+        let waits = cx.update(|cx| {
+            let vp = self.vp.read(cx);
+            vp.frame_pending() || vp.pick_pending() || vp.hover_pending() || !vp.hover_settled() || vp.hover_refresh_pending()
+        });
+        if waits {
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
     }
 
     /// Clicks there and lets the click's pick come back (a hover just changed is picked again first; a loaded
@@ -1403,74 +1420,92 @@ fn a_small_arc_picks_its_midpoint_or_end_until_zoomed_in(cx: &mut TestAppContext
 /// fit, 0.2754 mm/px, and 6 notches in, 0.1947): a vertex hovers exactly while the pointer's pixel is -7 to +6 px from
 /// its rounded place on both axes, a 14 px square (its corners 9.9 px off), jumped to from the background in 8
 /// directions or moved in along its lit edges; on the plate's arc its lit midpoint holds 2 px into the square.
-#[gpui::test]
-fn a_vertex_hovers_in_a_14_px_square_round_it(cx: &mut TestAppContext) {
+fn a_vertex_hovers_in_its_square(cx: &mut TestAppContext, start: &str, mm_per_px: f64) {
     let Some(_gpu) = gpu_pointer() else { return };
     RENDERING.set(true);
     let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
     let mut misses = Vec::new();
-    let sweeps = [("block", glam::DVec3::new(0.04, 0.0, 0.01), [glam::DVec3::NEG_X, glam::DVec3::Y, glam::DVec3::NEG_Z]), ("maker-plate", glam::DVec3::new(0.008, 0.0, 0.01), [glam::DVec3::NEG_X, glam::DVec3::X, glam::DVec3::NEG_Z])];
-    for (start, vertex, edges) in sweeps {
-        let (window, view) = part_studio_from(cx, &format!("vertex-reach-{start}"), Some(starts[start].clone()));
-        wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
-        let pointer = Pointer::new(cx, window, &view);
-        for mm_per_px in [0.2754, 0.1947] {
-            let (v, ends, size) = view.update(cx, |v, cx| {
-                v.viewport.update(cx, |vp, cx| {
-                    let size = vp.size();
-                    vp.camera.rotation = noshape_render::Camera::look_rotation(glam::DVec3::new(-0.433013, 0.75, -0.5), glam::DVec3::new(-0.25, 0.433013, 0.866025));
-                    vp.camera.distance = mm_per_px * 1e-3 * size.y / (2.0 * (vp.camera.fov_y * 0.5).tan());
-                    vp.camera.target = vertex;
-                    vp.request_frame(cx);
-                    let v = vp.project(vertex).expect("on screen");
-                    (v, edges.map(|e| (vp.project(vertex + e * 1e-3).expect("on screen") - v).normalize()), size)
-                })
-            });
-            draw(cx, window);
-            let r = v.round();
-            let mut check = |cx: &mut TestAppContext, how: &str, p: DVec2| {
-                let d = p.floor() - r;
-                let inside = (-7.0..=6.0).contains(&d.x) && (-7.0..=6.0).contains(&d.y);
-                // Along the lit arc into its end the arc's midpoint holds to there (live's "0:JIJ" rows).
-                let arc_mid = start == "maker-plate" && mm_per_px == 0.2754 && how == "along an edge" && d.y == -2.0 && (d.x == -7.0 || d.x == -6.0);
-                let lit = match cx.update(|cx| view.read(cx).hover.clone()) {
-                    Some(Reference::Vertex(_)) => "vertex",
-                    Some(Reference::Implicit { inference: noshape_model::reference::Inference::Midpoint, .. }) => "midpoint",
-                    _ => "other",
-                };
-                let ok = match (inside, arc_mid) {
-                    (_, true) => lit == "midpoint",
-                    (true, false) => lit == "vertex",
-                    (false, false) => lit != "vertex",
-                };
-                if !ok {
-                    misses.push(format!("{start} {mm_per_px} mm/px {how} at {d}: {lit}"));
-                }
-            };
-            let dirs = [(1.0, 0.0), (-1.0, 0.0), (0.0, 1.0), (0.0, -1.0), (1.0, 1.0), (1.0, -1.0), (-1.0, 1.0), (-1.0, -1.0)].map(|(x, y)| DVec2::new(x, y).normalize());
-            for dir in dirs {
-                let mut last = None;
-                for k in 0..=10 {
-                    let p = (v + dir * (9.5 - 0.5 * f64::from(k))).floor() + DVec2::splat(0.5);
-                    if last.replace(p) == Some(p) {
-                        continue;
-                    }
-                    pointer.move_to(cx, &view, DVec2::new(20.0, size.y - 20.0));
-                    pointer.move_to(cx, &view, p);
-                    check(cx, "jumped", p);
-                }
+    let (vertex, edges) = match start {
+        "block" => (glam::DVec3::new(0.04, 0.0, 0.01), [glam::DVec3::NEG_X, glam::DVec3::Y, glam::DVec3::NEG_Z]),
+        _ => (glam::DVec3::new(0.008, 0.0, 0.01), [glam::DVec3::NEG_X, glam::DVec3::X, glam::DVec3::NEG_Z]),
+    };
+    let (window, view) = part_studio_from(cx, &format!("vertex-reach-{start}-{mm_per_px}"), Some(starts[start].clone()));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+    let pointer = Pointer::new(cx, window, &view);
+    let (v, ends, size) = view.update(cx, |v, cx| {
+        v.viewport.update(cx, |vp, cx| {
+            let size = vp.size();
+            vp.camera.rotation = noshape_render::Camera::look_rotation(glam::DVec3::new(-0.433013, 0.75, -0.5), glam::DVec3::new(-0.25, 0.433013, 0.866025));
+            vp.camera.distance = mm_per_px * 1e-3 * size.y / (2.0 * (vp.camera.fov_y * 0.5).tan());
+            vp.camera.target = vertex;
+            vp.request_frame(cx);
+            let v = vp.project(vertex).expect("on screen");
+            (v, edges.map(|e| (vp.project(vertex + e * 1e-3).expect("on screen") - v).normalize()), size)
+        })
+    });
+    draw(cx, window);
+    let r = v.round();
+    let mut check = |cx: &mut TestAppContext, how: &str, p: DVec2| {
+        let d = p.floor() - r;
+        let inside = (-7.0..=6.0).contains(&d.x) && (-7.0..=6.0).contains(&d.y);
+        // Along the lit arc into its end the arc's midpoint holds to there (live's "0:JIJ" rows).
+        let arc_mid = start == "maker-plate" && mm_per_px == 0.2754 && how == "along an edge" && d.y == -2.0 && (d.x == -7.0 || d.x == -6.0);
+        let lit = match cx.update(|cx| view.read(cx).hover.clone()) {
+            Some(Reference::Vertex(_)) => "vertex",
+            Some(Reference::Implicit { inference: noshape_model::reference::Inference::Midpoint, .. }) => "midpoint",
+            _ => "other",
+        };
+        let ok = match (inside, arc_mid) {
+            (_, true) => lit == "midpoint",
+            (true, false) => lit == "vertex",
+            (false, false) => lit != "vertex",
+        };
+        if !ok {
+            misses.push(format!("{start} {mm_per_px} mm/px {how} at {d}: {lit}"));
+        }
+    };
+    let dirs = [(1.0, 0.0), (-1.0, 0.0), (0.0, 1.0), (0.0, -1.0), (1.0, 1.0), (1.0, -1.0), (-1.0, 1.0), (-1.0, -1.0)].map(|(x, y)| DVec2::new(x, y).normalize());
+    for dir in dirs {
+        let mut last = None;
+        for k in 0..=10 {
+            let p = (v + dir * (9.5 - 0.5 * f64::from(k))).floor() + DVec2::splat(0.5);
+            if last.replace(p) == Some(p) {
+                continue;
             }
-            for u in ends {
-                pointer.move_to(cx, &view, DVec2::new(20.0, size.y - 20.0));
-                for k in 0..=24 {
-                    let p = (v + u * (12.0 - 0.5 * f64::from(k))).floor() + DVec2::splat(0.5);
-                    pointer.move_to(cx, &view, p);
-                    check(cx, "along an edge", p);
-                }
-            }
+            pointer.move_to(cx, &view, DVec2::new(20.0, size.y - 20.0));
+            pointer.move_to(cx, &view, p);
+            check(cx, "jumped", p);
+        }
+    }
+    for u in ends {
+        pointer.move_to(cx, &view, DVec2::new(20.0, size.y - 20.0));
+        for k in 0..=24 {
+            let p = (v + u * (12.0 - 0.5 * f64::from(k))).floor() + DVec2::splat(0.5);
+            pointer.move_to(cx, &view, p);
+            check(cx, "along an edge", p);
         }
     }
     assert!(misses.is_empty(), "live: a vertex lights only in its 14 px square: {misses:#?}");
+}
+
+#[gpui::test]
+fn a_vertex_hovers_in_a_14_px_square_round_it(cx: &mut TestAppContext) {
+    a_vertex_hovers_in_its_square(cx, "block", 0.2754);
+}
+
+#[gpui::test]
+fn a_vertex_hovers_in_a_14_px_square_round_it_zoomed_in(cx: &mut TestAppContext) {
+    a_vertex_hovers_in_its_square(cx, "block", 0.1947);
+}
+
+#[gpui::test]
+fn a_vertex_hovers_in_a_14_px_square_round_it_at_an_arcs_end(cx: &mut TestAppContext) {
+    a_vertex_hovers_in_its_square(cx, "maker-plate", 0.2754);
+}
+
+#[gpui::test]
+fn a_vertex_hovers_in_a_14_px_square_round_it_at_an_arcs_end_zoomed_in(cx: &mut TestAppContext) {
+    a_vertex_hovers_in_its_square(cx, "maker-plate", 0.1947);
 }
 
 /// Live wr212-presel (wrap-cylinder at fit): a click inside Sketch 2's square, in front of the cylinder's side, selects
@@ -2050,11 +2085,12 @@ fn a_hover_after_a_rest_submits_its_frame_without_a_window_redraw(cx: &mut TestA
         draw(cx, window);
     }
     let lit_before = cx.update(|cx| view.read(cx).hover.clone());
-    // Two seconds with no window frame, on the viewport's clock and the executor's (a slow move: picked at once).
-    let clock = std::rc::Rc::new(std::cell::Cell::new(cx.update(|cx| pointer.vp.read(cx).now()) + std::time::Duration::from_secs(2)));
+    // Twenty seconds with no window frame, on the viewport's clock and the executor's (a slow move, under 0.15 px/ms:
+    // picked at once).
+    let clock = std::rc::Rc::new(std::cell::Cell::new(cx.update(|cx| pointer.vp.read(cx).now()) + std::time::Duration::from_secs(20)));
     let c = clock.clone();
     cx.update(|cx| pointer.vp.update(cx, |vp, _| vp.set_clock(move || c.get())));
-    cx.executor().advance_clock(std::time::Duration::from_secs(2));
+    cx.executor().advance_clock(std::time::Duration::from_secs(20));
     let laid_out = cx.update(|cx| pointer.vp.read(cx).layout_count());
     let win = pointer.window_point(cx, part);
     gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(win, None, Modifiers::default());
