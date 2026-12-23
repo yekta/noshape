@@ -9725,15 +9725,19 @@ impl SketchEditor {
     /// [`Self::apply_dimension`] after its solve (`report`, `data.sketch` solved).
     pub fn finish_dimension(&mut self, data: &mut SketchData, job: DimensionSolve, report: noshape_sketch::SolveReport) -> Result<(), String> {
         let DimensionSolve { cid, solved, labels, value, .. } = job;
+        // Beside a dimension that already couldn't be solved, a value elsewhere in the sketch still is (live
+        // sketch-hover-over-b s74: 30 typed on a line apart from the spline's impossible 50, the line's start moves).
+        let of = data.sketch.constraint(cid).map(|c| c.kind.entities()).unwrap_or_default();
+        let done = report.is_solved() || data.sketch.solved_beside_conflicts(&solved, &of);
         // The next fillet defaults to the radius just typed (live, 568).
         if let Some(ConstraintKind::Radius { curve, value }) = data.sketch.constraint(cid).map(|c| c.kind.clone())
             && self.fillet_session == Some(curve)
-            && report.is_solved()
+            && done
         {
             self.fillet_radius = value;
         }
         // The next chamfer takes the distances just typed (live sketch-tools-1123: 4 / 6 reused).
-        if report.is_solved()
+        if done
             && let Some((a, b)) = self.chamfer_session
             && let Some(v) = data.sketch.constraint(cid).and_then(|c| c.kind.value())
         {
@@ -9743,10 +9747,10 @@ impl SketchEditor {
                 self.chamfer_distance_b = v;
             }
         }
-        if report.is_solved() {
+        if done {
             labels.carry(data);
         }
-        if !report.is_solved() {
+        if !done {
             // Live (qa5 dim conflict): the value is taken (the label reads it,
             // the sketch turns red) but the last solved shape stays.
             let mut kept = solved;
@@ -18810,6 +18814,29 @@ mod tests {
                 assert!((e0.x - 30.5655).abs() < 0.05, "{mode}: no snap to the end's x: {e0}");
             }
         }
+    }
+
+    /// Live sketch-hover-over-b s47, s74: 50 typed between two fixed points can't be solved; 30 typed on a level line apart
+    /// from them still moves the line's start.
+    #[test]
+    fn a_length_typed_beside_an_impossible_one_still_solves() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let (mut ed, mut d) = editor(Tool::Dimension);
+        let (a, b) = (d.sketch.add_point(mm(-15.0, 27.0)), d.sketch.add_point(mm(30.0, 30.0)));
+        let line = d.sketch.add_line(mm(39.82, 0.0), mm(59.8, 0.0));
+        for kind in [ConstraintKind::Fix { entity: a }, ConstraintKind::Fix { entity: b }, ConstraintKind::Horizontal { a: line, b: None }] {
+            d.sketch.add_constraint(kind).unwrap();
+        }
+        let (units, vars) = (UnitPrefs::default(), noshape_units::EmptyScope);
+        let far = d.sketch.add_constraint(ConstraintKind::Distance { a, b, value: 45.0999e-3, mode: DistanceMode::Center }).unwrap();
+        assert!(ed.apply_dimension(&mut d, far, "50", &units, &vars).is_err());
+        let len = d.sketch.add_constraint(ConstraintKind::Length { curve: line, value: 19.98e-3 }).unwrap();
+        assert_eq!(ed.apply_dimension(&mut d, len, "30", &units, &vars), Ok(()));
+        let (s, e) = d.sketch.endpoints(line).unwrap();
+        let (s, e) = (d.sketch.point(s).unwrap() * 1e3, d.sketch.point(e).unwrap() * 1e3);
+        assert!(((e - s).length() - 30.0).abs() < 1e-6, "{s} {e}");
+        assert_eq!([a, b].map(|p| d.sketch.point(p).unwrap()), [mm(-15.0, 27.0), mm(30.0, 30.0)], "the fixed points stay");
+        assert!(ed.apply_dimension(&mut d, far, "60", &units, &vars).is_err(), "the impossible one still is");
     }
 
     /// Live2 hm1223-polyscan (3.63 px/mm, Dimension on): a polygon's side, its construction circle 1.7 px inside it.

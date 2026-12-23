@@ -4102,8 +4102,9 @@ impl PartStudioView {
                 if self.sketch.as_ref().is_some_and(|s| s.dim_edit.is_some()) {
                     self.sync_dim_edit(window, cx);
                 }
-                // Solvable again: the warning goes (live).
-                if self.message.as_ref().is_some_and(|(_, m)| m == crate::sketch_mode::SKETCH_NOT_SOLVED) {
+                // Solvable again: the warning goes (live); it stays beside another conflict (live sketch-hover-over-b s74).
+                let not_solved = self.message.as_ref().is_some_and(|(_, m)| m == crate::sketch_mode::SKETCH_NOT_SOLVED);
+                if not_solved && self.sketch_data(cx).is_none_or(|d| d.sketch.holds()) {
                     self.message = None;
                 }
                 // A chamfer's second box keeps the focus (live sketch-tools-1123).
