@@ -37,17 +37,17 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (2026-12-23 17:41 UTC; read this section first)
+## NOW (2026-12-23 18:25 UTC; read this section first)
 
 **0. Rules.** Noshape has its own look (docs/DESIGN.md): no work whose only aim is Onshape's look; which state shows when stays mine (P0 / P1). No new typed-in colours, sizes, radii, opacities. design and look ask before editing a part-studio-ui file I have open: small worktrees, land often.
 
 **Lead's order, 15:56:** 1) the cylinder axis P0 as soon as the full tests of its crates pass on the Mac; 2) qa's v0.4.111 list (TICKETS, "qa 12-23 15:4x"), first what misses on both apps; 3) live2's sketch sessions: replay each as it lands, UI misses mine, sketch ones skasm's; 4) the open tickets, look-only ones close as "own look". **Always run the full tests of every crate touched before queuing.** End the turn at 180k. Report only lands and blockers.
 
-**1. 292e7a3f is ON MAIN (8145420677 is its last commit).**
+**1. On main since 18:24: the cylinder axis P0 (d333ae44fa, its ticket is ticked), the folder drag, a tile's right-click (32ab6e344a). psui-spark is clean and has nothing left to land.**
 
-**2. Landing now: psui-spark, branch psui-fast, HEAD 659e21dab6**, rebased on it: the folder drag, the P0 cylinder axis, a tile's right-click. Unit psui-run24 (/root/psui-scratch/run24.log) runs the four crates in full on ymini (main changed tiles since run17) and queues the land by itself when green ("QUEUED" / "NOT-LANDED", then RUN24-EXIT). After it is on main: tick MC-CYL-AXIS-ENDS (TICKETS, "psui 12-23: reproduced: at cyl6") naming its tests, report it to the lead.
+**2. Landing now: psui-uf3, branch psui-tix, seven commits rebased on that main**: the six below plus "Dimension, Coincident and Midpoint take the midpoint of an arc edge" (live2 DIM-EDGE-MIDPOINT, take hm1223-edgemid; the reach is 9 px, what ours has: the middle is at px 1082 in the take). The six passed in full before the rebase (run25, 1407). Unit psui-uf3 waits for run26a (part-studio-ui in full, ymini2) and queues the land by itself when green (/root/psui-scratch/land-tix.log: QUEUED / NOT-LANDED, then RUN26LAND-EXIT). Don't edit that worktree until then.
 
-**3. After that: psui-uf3, branch psui-tix, HEAD e8fa052534**, six commits on ba9ec08960, for qa's list:
+**3. The first six commits of psui-uf3 (their shas from before the rebases), for qa's list:**
 - 860ed62220 a window box doesn't take an edge leaving through its upper left corner; 1959d7d84d the Dimension tool takes a straight part edge's midpoint as a point; 8944c70c25 20 takes seeded with what live's account remembered; 5dfce96297 Space empties a dialog's active field, a press on a computed value leaves nothing focused. **These four: full part-studio-ui green (run21, 1405).** They can land right after 2, without the next two.
 - 25318992ab Check interference from two parts' menu takes the selected part only (test: two_parts_faces_give_the_two_parts_menu); e8fa052534 Edit curve's control points: a click chooses one, the next ones toggle (`FeatureManipulator::Points.index` is an Option now, new `TogglePoints`; model-core, custom, model tests, part-studio-ui; test: a_click_on_edit_curves_control_point_chooses_it_and_the_next_ones_toggle). **Neither compiled yet.** Full tests queued 17:18: units psui-run23a (ymini: part-studio-ui) and psui-run23b (ymini2: model-core, custom, model); logs /root/psui-scratch/run23a.log, run23b.log, end RUN23-EXIT. Both need green before they are queued to land. After green, replay ec499-delete-chip and overlap-two-parts-menu-rows on an app that has them (the app on spark is 5dfce96297, without them).
 - The state of qa's rows is in TICKETS (PICKS-1223, DIALOG-FIELDS-1223). Left: the preselect chain's order (P3); not read yet: hm1219-hooksnap t1 s529 (Redo off in live), ev1214-timing-mouse-navigation s13.
@@ -64,7 +64,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 
 **5. Who replays what (relay 16:40): psui zoom, on-edges, hook; skasm flange, tilted, states.** **live2's sketch sessions** (relay 14:36): hm1223-feel-hook, -feel-flange, -feel-tilted, -feel-states, -feel-zoom, -feel-on-edges, two takes each. Ready since 16:32: hook t1, flange t1 / t2, zoom t1, on-edges t1; tilted and states follow. skasm has replayed hook and flange (docs/handoff/skasm.md 3b) and has fixes on agent/skasm-feel: read there first. Flange s224 (which of two tiles on one spot Delete takes) isn't fixed in live either. Replay each on spark as soon as live2 says so, fix by what a user notices first: the most important work of the day.
 
-**6. Asked live2** (relay 16:01, DIM-EDGE-MIDPOINT, P3): an arc edge's middle with Dimension, how far the point wins, Coincident / Midpoint on a part edge's middle. Until answered arcs stay arcs (`is_straight_edge`).
+**6. Asked live2** (relay 17:40, TILE-DRAG-MIDDLE): from where on a tile a drag moves it; live2 has taken it. on-edges t1 has only that miss left, states t1 matches in full (skasm 17:49).
 
 **7. Tool:** `python3 /root/psui-scratch/lo.py <take> <from> <to> [ours dir] [state keys]` shows live beside ours step by step; qa's outputs are in spark:agents/qa-parity/out.
 
