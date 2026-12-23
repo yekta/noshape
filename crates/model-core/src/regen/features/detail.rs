@@ -280,7 +280,9 @@ fn overflows(shape: &Shape, edges: &[usize], r: f64) -> bool {
         let half = n0.normalize().dot(n1.normalize()).clamp(-1.0, 1.0).acos() / 2.0;
         let setback = r * half.tan();
         let line_dist = |q: DVec3| (q - info.start - d * (q - info.start).dot(d)).length();
-        ff.iter().any(|f| f.vertices().iter().filter_map(|v| v.vertex_point().ok()).map(line_dist).fold(0.0, f64::max) < setback * (1.0 - 1e-9))
+        // (An edge's middle too: a half disc's only corners are its straight edge's ends.)
+        let middles = |f: &k::Shape| f.edges().iter().filter_map(|e| e.edge_info().and_then(|i| e.point_at(0.5 * (i.first_param + i.last_param))).ok()).collect::<Vec<_>>();
+        ff.iter().any(|f| f.vertices().iter().filter_map(|v| v.vertex_point().ok()).chain(middles(f)).map(line_dist).fold(0.0, f64::max) < setback * (1.0 - 1e-9))
     })
 }
 

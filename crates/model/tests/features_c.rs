@@ -1109,6 +1109,36 @@ fn a_cylinder_thickened_in_by_its_radius_fails_as_live() {
     assert!(status.0 != FeatureStatus::Error, "9 mm in: {status:?}");
 }
 
+/// A half disc's straight edge rounded with Allow edge overflow off: the disc is 10 mm wide there, though its corners all
+/// lie on the edge (c2-impeller-loft's flange, "Failed to fillet selections."). What a R2 takes off a R10 half disc:
+/// the integral of 2 sqrt(100 - t2) (2 - sqrt(4t - t2)) over t in 0..2, 17.1389 mm3.
+#[test]
+fn a_half_discs_straight_edge_rounds_with_overflow_off() {
+    for overflow in [true, false] {
+        let mut s = Studio::new();
+        let mut sk = noshape_sketch::Sketch::new();
+        sk.add_line(DVec2::new(0.0, mm(-10.0)), DVec2::new(0.0, mm(10.0)));
+        sk.add_arc(DVec2::ZERO, DVec2::new(0.0, mm(-10.0)), DVec2::new(0.0, mm(10.0)));
+        let sid = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+        let region = s.region(sid);
+        s.add("extrude", move |p| {
+            p.set("entities", q(region));
+            p.set("depth", expr("5 mm"));
+        });
+        let r = s.ok();
+        let (before, edge) = (volume(&r, 0), edge_near(&r, 0, DVec3::new(0.0, 0.0, mm(5.0))));
+        s.add("fillet", move |p| {
+            p.set("entities", q(edge));
+            p.set("radius", expr("2 mm"));
+            p.set("allowEdgeOverflow", ParamValue::Bool(overflow));
+        });
+        let r = s.ok();
+        let off = (before - volume(&r, 0)) * 1e9;
+        assert!((off - 17.1389).abs() < 0.01, "overflow {overflow}: {off} mm3 off");
+        assert_eq!(r.context.bodies[0].shape.faces().len(), 5, "overflow {overflow}");
+    }
+}
+
 #[test]
 fn feature_mirror_of_an_extrude_and_its_fillet_picked_fillet_first() {
     // Live mi54-feature-fillet: Fillet 1 alone about the Right plane errors; Fillet 1 then Extrude 1 gives Part 2.
