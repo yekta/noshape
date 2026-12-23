@@ -3034,8 +3034,9 @@ impl SketchEditor {
             let walked_to_origin = best.as_ref().filter(|b| b.kind == InferenceKind::Midpoint).and_then(|b| {
                 let e = b.entity?;
                 let (la, lb) = line_of(sk, e)?;
-                // (Along the line in one move of any length: ibjoin-1 s155, zoomed out, 29 px from its end.)
-                let walked = self.prev_cursor.is_some_and(|l| l != p && dist_to_segment(l, la, lb) <= self.world_per_px * INFERENCE_PX);
+                // (Along the line in one move of any length: ibjoin-1 s155, zoomed out, 29 px from its end. Not a last step that
+                // comes in slantwise, 7 px off the line: sketch-line-on-line-mid-i s16 stays the Midpoint.)
+                let walked = self.prev_cursor.is_some_and(|l| l != p && dist_to_segment(l, la, lb) <= self.world_per_px * 1.5);
                 if !walked {
                     return None;
                 }
@@ -29376,6 +29377,8 @@ mod tests {
         let points = |d: &SketchData| d.sketch.entities().filter(|e| e.kind() == EntityKind::Point).count();
         let (before, points_before) = (d.sketch.constraints().count(), points(&d));
         ed.set_tool(Tool::Line);
+        // (Its last step on the way from the rectangle's corner, 6.5 px right of and below the midpoint.)
+        ed.pointer_move(&mut d, mm(0.1377, 10.0508) + v(6.5, -6.5) * 0.275365e-3, false, false);
         click(&mut ed, &mut d, mm(0.1377, 10.0508));
         for y in [12.0, 18.0, 25.1959] {
             ed.pointer_move(&mut d, mm(0.1377, y), false, false);
