@@ -2561,6 +2561,53 @@ fn a_refused_corner_gives_the_edge_whose_far_end_is_nearest(cx: &mut TestAppCont
     }
 }
 
+/// Live hm1223-userflow6 s189 (both takes): in a sketch the Dimension tool on a straight part edge takes its midpoint as a
+/// point there, the edge itself elsewhere.
+#[gpui::test]
+fn the_dimension_tool_takes_a_part_edges_midpoint_as_a_point(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "dim-edge-midpoint", Some(starts["block"].clone()));
+    wait_until(cx, window, |cx| view.read(cx).display.bodies.iter().any(|b| b.kind == noshape_model::display::BodyKind::Solid) && !view.read(cx).ui_busy());
+    let vp = cx.update(|cx| view.read(cx).viewport.clone());
+    vp.update(cx, |vp, cx| {
+        let size = vp.size();
+        vp.camera.set_view(noshape_render::StandardView::Top);
+        vp.camera.fit_sphere(glam::DVec3::new(0.020, 0.015, 0.005), 0.040, size.x / size.y);
+        vp.request_frame(cx);
+    });
+    draw(cx, window);
+    let pointer = Pointer::new(cx, window, &view);
+    let at = |cx: &mut TestAppContext, x: f64, y: f64| cx.update(|cx| view.read(cx).viewport.read(cx).project(glam::DVec3::new(x, y, 0.010)).unwrap());
+    let middle = at(cx, 0.020, 0.015);
+    pointer.move_to(cx, &view, middle);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        v.selection = v.hover.clone().into_iter().collect();
+        v.start_feature("sketch", w, cx);
+    })).unwrap();
+    draw(cx, window);
+    wait_until(cx, window, |cx| view.read(cx).sketch.is_some() && !view.read(cx).ui_busy());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(crate::sketch_mode::Tool::Dimension, w, cx))).unwrap();
+    draw(cx, window);
+    let picks = |cx: &mut TestAppContext, x: f64| -> Vec<Option<DVec2>> {
+        let p = at(cx, x, 0.0);
+        pointer.move_to(cx, &view, p);
+        pointer.click(cx, &view, p);
+        cx.update(|cx| {
+            let v = view.read(cx);
+            let d = v.sketch_data(cx).unwrap();
+            v.sketch.as_ref().unwrap().tool_picks().iter().map(|e| d.sketch.point(*e)).collect()
+        })
+    };
+    let first = picks(cx, 0.020);
+    assert!(matches!(first.as_slice(), [Some(p)] if p.distance(DVec2::new(0.020, 0.0)) < 1e-6), "the midpoint, a point: {first:?}");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("escape");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(crate::sketch_mode::Tool::Dimension, w, cx))).unwrap();
+    let off = picks(cx, 0.030);
+    assert_eq!(off, vec![None], "off its midpoint the edge");
+}
+
 /// Live B357 dov357-origin-first (psui REQUESTS DIM-ORIGIN-VERTEX): in a sketch on the block's top face, the Dimension
 /// tool on the corner that sits on the sketch origin takes the x edge (readout Length 40), not the y edge or the vertex.
 #[gpui::test]

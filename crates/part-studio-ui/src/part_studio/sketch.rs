@@ -2761,6 +2761,7 @@ impl PartStudioView {
                     {
                         self.external_entity(&r, false, true, cx)
                     }
+                    (None, Some(r @ Reference::Implicit { inference: noshape_model::reference::Inference::Midpoint, .. }), Some(Tool::Dimension)) => self.external_entity(&r, false, true, cx),
                     (None, Some(r), Some(t @ (Tool::Dimension | Tool::Constraint(_) | Tool::Mirror)))
                         if matches!(r, Reference::Edge(_) | Reference::Vertex(_) | Reference::Origin | Reference::Plane(_) | Reference::FeaturePlane(_) | Reference::ConstructionPlane { .. } | Reference::Face(_))
                             || matches!(&r, Reference::SketchEntity { sketch, .. } if Some(*sketch) != self.sketch.as_ref().map(|s| s.feature)) =>
@@ -6313,7 +6314,7 @@ impl PartStudioView {
         // A model edge, vertex or the Origin a tool picked measures as itself, not its projection (live
         // sk36-use-edge-dim-line-then-resize s26: an edge 10 mm above the sketch and a line, "Parallel dist" 18.117).
         let linked = |e: &noshape_sketch::EntityId| {
-            data.sketch.entity(*e).filter(|x| x.reference_only).and_then(|_| data.external_refs.get(&e.0)).filter(|r| matches!(r, Reference::Edge(_) | Reference::Vertex(_) | Reference::Origin)).cloned()
+            data.sketch.entity(*e).filter(|x| x.reference_only).and_then(|_| data.external_refs.get(&e.0)).filter(|r| matches!(r, Reference::Edge(_) | Reference::Vertex(_) | Reference::Origin | Reference::Implicit { .. })).cloned()
         };
         let moved: Vec<Reference> = picks.iter().filter_map(linked).collect();
         picks.retain(|e| linked(e).is_none());
