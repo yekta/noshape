@@ -5175,6 +5175,31 @@ fn an_asymmetric_fillet_round_a_split_lofts_rim_mitres_its_corners_as_live() {
     }
 }
 
+/// live2 USER-FLOW-3's Shell 1 on that part, its filleted split face removed (SHELL-FOLD, 12-22): the hose is bent tighter
+/// than the wall and the fillet is smaller than it. At 1.5 mm live has no wall, so ours is held to its own checked
+/// result. At 2.5 mm live also takes out a hollow of 7.197 mm³ that nothing joins to the opening; ours stays solid there.
+#[test]
+fn a_cup_with_a_bent_hose_shells_in_the_studio_as_live() {
+    let mut t = user_flow_3_split();
+    let lower = |r: &RegenResult| r.context.bodies.iter().find(|b| { let bb = b.shape.bounding_box(true).unwrap(); (bb.max.z - 18e-3).abs() < 1e-6 && bb.max.x > 60e-3 }).expect("the lower half").clone();
+    let top = |r: &RegenResult| {
+        let b = lower(r);
+        let i = b.shape.faces().iter().position(|f| f.centroid().unwrap().z > 18e-3 - 1e-9).unwrap();
+        Reference::Face((*b.faces[i]).clone())
+    };
+    let split = top(&t.regen());
+    let fillet = t.add("fillet", &[("entities", q(vec![split])), ("radius", e("2 mm")), ("isAsymmetric", ParamValue::Bool(true)), ("otherRadius", e("1 mm"))]);
+    let face = top(&t.ok(fillet));
+    let shell = t.add("shell", &[("entities", q(vec![face])), ("thickness", e("1 mm"))]);
+    for (th, wall) in [("1 mm", 3014.4244), ("1.5 mm", 4185.149), ("2.5 mm", 5839.1578 + 7.197)] {
+        t.set(shell, "thickness", e(th));
+        let b = lower(&t.ok(shell));
+        assert!(b.shape.is_valid(), "{th}");
+        let v = noshape_kernel::volume_properties(&b.shape).unwrap().mass / MM3;
+        assert!((v - wall).abs() < 5e-4 * wall, "{th}: {v} mm³ for {wall}");
+    }
+}
+
 /// Which way live's edges run on `edge_side_parts`: part, a point of the edge (mm) and its direction there (live2
 /// ASYM-FILLET-SIDE, 12-21). An asymmetric fillet's radius goes on the face to the edge's left as it runs.
 const LIVE_EDGE_RUNS: &[(&str, [f64; 3], [f64; 3])] = &[
