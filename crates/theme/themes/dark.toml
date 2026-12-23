@@ -106,16 +106,21 @@ dialog = [{ y = 2, blur = 6, color = "black / 35%" }, { y = 16, blur = 48, color
 [view3d]
 sheet-surround = "grey.850"
 origin = "grey.200"
+unshaded-face = "#161618"
 
 [view3d.edge]
 shaded = "#2a2b2e"
 unshaded = "grey.200"
 boundary = "red.400"
+part-base = "#272727"
+part-share = 0.08
+dark-part-base = "#555555"
+dark-part-share = 2
 
 [view3d.plane]
-fill = "#7f9ad0 / 10%"
-outline = "#8ea6d6 / 32%"
-text = "#8b95a5"
+fill = "#a9b6cc / 6%"
+outline = "#a9b6cc / 42%"
+text = "#a3aec4"
 
 [view3d.sketch]
 defined = "grey.100"
@@ -144,3 +149,50 @@ z = "#6c97e6"
 face = "#4a4a50"
 frame = "grey.900"
 label = "grey.100"
+
+[view3d.cube.solid]
+lit = "#6a6d76"
+shade = "#3e4048"
+rim = 0.22
+outline = "#00000080"
+label = "#f0f0f3f2"
+hover = "#3f63b0"
+hover-strong = "#7ba4f7"
+arrow = "#82858f"
+
+[view3d.light]
+sky = 0.52
+ground = 0.3
+key = 0.42
+wrap = 0.25
+fill = 0.06
+rim = 0.2
+shadow = 0.5
+
+[view3d.callout]
+text = "#f1f1f3"
+rim = "#1c1c1f"
+
+[view3d.sketch-tool]
+ink = "#f1f1f3"
+arrow = "#d5d7dc"
+preview = "#62b6e2"
+path = "#a9adb5"
+box-fill = "#2a2a2e"
+box-edge = "#4a4a50"
+box-text = "#c3c6cc"
+
+[view3d.tile.idle]
+fill = "#2c2c30"
+ink = "#e4e5e8"
+edge = "#4a4a50"
+
+[view3d.tile.external.idle]
+fill = "#20323f"
+ink = "#a9d6f2"
+edge = "#35566c"
+
+[view3d.tile.conflict.idle]
+fill = "#47252a"
+ink = "#ff9ca3"
+edge = "#7a3a41"

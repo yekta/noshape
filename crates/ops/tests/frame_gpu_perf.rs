@@ -8,9 +8,17 @@ use noshape_render::renderer::{FrameRequest, Present};
 use noshape_render::{Camera, Drawable, Scene, perf};
 use noshape_scene::GraphicsPrefs;
 use noshape_scene::builder::{self, DisplayMode, SceneOptions};
+use noshape_scene::palette;
 use noshape_scene::png::viewport_style;
 use noshape_scene::view_look;
 use std::sync::Arc;
+
+fn light_look() -> noshape_render::Look {
+    palette::set_current(palette::shipped("light").unwrap());
+    let look = view_look::look();
+    palette::set_current(palette::shipped("classic-light").unwrap());
+    look
+}
 
 const PASSES: [&str; 4] = ["r.pass.ground-shadow", "r.pass.sil-cull", "r.pass.color", "r.pass.ao"];
 const FRAMES: u64 = 150;
@@ -49,7 +57,7 @@ fn nist_assembly_turning() {
     eprintln!("BENCH scene: {} bodies, {triangles} triangles, {} instances", model.display.bodies.len(), scene.instances.len());
     for round in 0..3 {
         for (width, height, dpr) in [(1600, 1000, 1.0), (3200, 2000, 2.0)] {
-            let (classic, new) = (Default::default(), view_look::look(false));
+            let (classic, new) = (Default::default(), light_look());
             for (name, look, occlusion, moving) in [
                 ("classic", classic, 0.0, false),
                 ("new", new, 0.0, false),

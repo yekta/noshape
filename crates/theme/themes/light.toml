@@ -184,17 +184,26 @@ label = "stacked"
 background = "surface.app"
 sheet-surround = "grey.200"
 origin = "grey.800"
+unshaded-face = "#f3f3f4"
 
 [view3d.highlight]
 hover = "#ffc685"
 selected = "#ffa90a"
 chip = "#f2ff80"
+both = "#ffcb5c"
+both-edge = 1
+both-face = 0.3
 
 [view3d.edge]
 shaded = "#3a3c40"
 unshaded = "grey.900"
 boundary = "red.600"
 removed = "#ffc04c"
+ink = 0.72
+part-base = "#1d1d1d"
+part-share = 0.06
+dark-part-base = "#1d1d1d"
+dark-part-share = 0.06
 
 [view3d.point.hover]
 disc = "#f8c488"
@@ -212,11 +221,13 @@ ring = "#c49a6a"
 center = "#ffb32e"
 
 [view3d.plane]
-fill = "#8ea6d6 / 10%"
-outline = "#6f86b5 / 35%"
-text = "#5f6875"
+fill = "#7d8aa3 / 6.5%"
+outline = "#5b6b86 / 50%"
+text = "#5f6d88"
 selected = "#ffc862 / 77%"
 picked = "#fad082 / 40%"
+corner = 0.015
+width = 1.25
 
 [view3d.region]
 fill = "#9aa5af / 26.5%"
@@ -261,6 +272,104 @@ highlight = "#ffc685"
 label = "grey.700"
 
 # Screens that still have the old look take their colours from here.
+
+[view3d.cube.solid]
+lit = "#ffffff"
+shade = "#c3c7cf"
+rim = 0.2
+outline = "#00000021"
+label = "#33353bf2"
+hover = "#a9c4f7"
+hover-strong = "#5b8def"
+arrow = "#c4c8cf"
+
+[view3d.part]
+first = "#d8dadd"
+second = "#9da0a5"
+third = "#3f6fd1"
+fourth = "#e6e6e4"
+fifth = "#8cc3ee"
+sixth = "#f0812f"
+seventh = "#64676c"
+eighth = "#f2b632"
+
+[view3d.light]
+soft = 1
+sky = 0.62
+ground = 0.5
+key = 0.5
+wrap = 0.15
+fill = 0.08
+rim = 0.1
+shadow = 0.34
+
+[view3d.section]
+edge = 0.22
+ink = 0.85
+hatch = 0.55
+tint = 0.3
+
+[view3d.callout]
+text = "#26282c"
+rim = "#ffffff"
+
+[view3d.sketch-tool]
+ink = "#26282c"
+arrow = "#3a3c40"
+preview = "#1f7fb8"
+path = "#5b6068"
+box-fill = "#ffffff"
+box-edge = "#c9ccd2"
+box-text = "#5b6068"
+
+[view3d.tile]
+radius = 5
+
+[view3d.tile.idle]
+fill = "#ffffff"
+ink = "#3a3c40"
+edge = "#d5d7dc"
+
+[view3d.tile.hover]
+fill = "#ffd98a"
+ink = "#2a1d00"
+edge = "#ffd98a"
+
+[view3d.tile.selected]
+fill = "#ffb020"
+ink = "#2a1d00"
+edge = "#ffb020"
+
+[view3d.tile.external.idle]
+fill = "#e4f1fb"
+ink = "#1f4f78"
+edge = "#b9d8ee"
+
+[view3d.tile.external.hover]
+fill = "#b2ddf6"
+ink = "#14283a"
+edge = "#b2ddf6"
+
+[view3d.tile.external.selected]
+fill = "#7cc0ea"
+ink = "#14283a"
+edge = "#7cc0ea"
+
+[view3d.tile.conflict.idle]
+fill = "#fbe4e6"
+ink = "#b3262f"
+edge = "#eeb4b9"
+
+[view3d.tile.conflict.hover]
+fill = "#d9565f"
+ink = "#ffffff"
+edge = "#d9565f"
+
+[view3d.tile.conflict.selected]
+fill = "#c9353f"
+ink = "#ffffff"
+edge = "#c9353f"
+
 [bridge]
 app-bg = "surface.app"
 panel = "surface.panel"

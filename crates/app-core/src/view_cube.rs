@@ -21,23 +21,21 @@ const CLICK_HOLD: std::time::Duration = std::time::Duration::from_millis(490);
 /// VIEW_CUBE_LEFT/RIGHT/TOP/BOTTOM_MARGIN_PX.
 const MARGINS: [f32; 4] = [15.0, 15.0, 15.0, 40.0];
 
-/// The new look's cube in the light or the dark theme. Moves to the theme files' `[view3d]` with `noshape-theme`.
-pub fn solid_colors(dark: bool) -> noshape_render::overlay::solid_cube::SolidColors {
-    let c = |hex: u32| {
-        let [r, g, b, a] = hex.to_be_bytes().map(|v| f32::from(v) / 255.0);
-        [r, g, b, a]
-    };
-    let pick = |light: u32, night: u32| c(if dark { night } else { light });
+/// The new look's cube, from the theme's `[view3d.cube.solid]` and `[view3d.axis]`.
+pub fn solid_colors() -> noshape_render::overlay::solid_cube::SolidColors {
+    let c = |c: noshape_theme::Color| [f32::from(c.r) / 255.0, f32::from(c.g) / 255.0, f32::from(c.b) / 255.0, c.a];
+    let view = noshape_scene::palette::view();
+    let (cube, axis) = (&view.cube.solid, &view.axis);
     noshape_render::overlay::solid_cube::SolidColors {
-        lit: pick(0xffffffff, 0x6a6d76ff),
-        shade: pick(0xc3c7cfff, 0x3e4048ff),
-        rim: if dark { 0.22 } else { 0.2 },
-        outline: pick(0x00000021, 0x00000080),
-        label: pick(0x33353bf2, 0xf0f0f3f2),
-        hover: pick(0xa9c4f7ff, 0x3f63b0ff),
-        hover_strong: pick(0x5b8defff, 0x7ba4f7ff),
-        arrow: pick(0xc4c8cfff, 0x82858fff),
-        axes: [pick(0xd6404bff, 0xef6a73ff), pick(0x2c9a56ff, 0x58c281ff), pick(0x3b78e7ff, 0x78a6f8ff)],
+        lit: c(cube.lit),
+        shade: c(cube.shade),
+        rim: cube.rim,
+        outline: c(cube.outline),
+        label: c(cube.label),
+        hover: c(cube.hover),
+        hover_strong: c(cube.hover_strong),
+        arrow: c(cube.arrow),
+        axes: [c(axis.x), c(axis.y), c(axis.z)],
     }
 }
 

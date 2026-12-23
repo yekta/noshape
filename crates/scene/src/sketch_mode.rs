@@ -1557,7 +1557,7 @@ pub fn save_auto_normal_view(on: bool) {
 const INFERENCE_COLOR: [u8; 4] = [0xff, 0xc2, 0x0e, 255];
 /// Geometry being drawn (`SKETCH_PREVIEW_COLOR`).
 fn preview_color() -> [u8; 4] {
-    crate::palette::rgb8(crate::view_look::sketch().preview)
+    crate::palette::rgb8(crate::palette::view().sketch_tool.preview.hex())
 }
 #[cfg(test)]
 const PREVIEW_COLOR: [u8; 4] = [0x44, 0x9c, 0xcd, 255];
@@ -10609,7 +10609,7 @@ impl SketchEditor {
             [v.x as f32, v.y as f32, v.z as f32]
         };
         let preview_color = preview_color();
-        let ink = crate::palette::rgb8(crate::view_look::sketch().ink);
+        let ink = crate::palette::rgb8(crate::palette::view().sketch_tool.ink.hex());
         let guide_color = INFERENCE_COLOR;
         let on_top = LineSegment::ON_TOP;
         // Manipulators drawn wider than `poly`'s 2 px, added after it (in order).
@@ -11026,7 +11026,7 @@ impl SketchEditor {
                 let base = tip - u * px * 10.0 * k;
                 for i in 0..=10 {
                     let t = i as f64 / 10.0 * 2.0 - 1.0;
-                    wide.push((vec![tip, base + u.perp() * px * 5.0 * t], crate::palette::rgb8(crate::view_look::sketch().arrow), 1.0));
+                    wide.push((vec![tip, base + u.perp() * px * 5.0 * t], crate::palette::rgb8(crate::palette::view().sketch_tool.arrow.hex()), 1.0));
                 }
             }
         }
@@ -11087,7 +11087,7 @@ impl SketchEditor {
         if let Some(DragState::TrimPath { points: path }) = &self.drag
             && path.len() > 1
         {
-            poly(path, crate::palette::rgb8(crate::view_look::sketch().path), false);
+            poly(path, crate::palette::rgb8(crate::palette::view().sketch_tool.path.hex()), false);
         }
         // Dimension being placed: drawn like a placed one (live sketch/12:
         // black, the line broken around the 16 px value at the cursor).

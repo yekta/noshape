@@ -152,17 +152,26 @@ label = "inline"
 background = "#ffffff"
 sheet-surround = "#dcdcdc"
 origin = "#000000"
+unshaded-face = "#ffffff"
 
 [view3d.highlight]
 hover = "#ffc685"
 selected = "#ffa90a"
 chip = "#f2ff80"
+both = "#00000000"
+both-edge = 0
+both-face = 0
 
 [view3d.edge]
 shaded = "#000000"
 unshaded = "#000000"
 boundary = "#e00000"
 removed = "#ffc04c"
+ink = 0.85
+part-base = "view3d.edge.shaded"
+part-share = 0
+dark-part-base = "view3d.edge.shaded"
+dark-part-share = 0
 
 [view3d.point.hover]
 disc = "#f8c488"
@@ -185,6 +194,8 @@ outline = "#1d60aa / 35%"
 text = "#1651b0"
 selected = "#ffc862 / 77%"
 picked = "#fad082 / 40%"
+corner = 0
+width = 2
 
 [view3d.region]
 fill = "#9aa5af / 26.5%"
@@ -227,6 +238,103 @@ face = "#ffffff"
 frame = "#cedbe5 / 60%"
 highlight = "#90cef1 / 60%"
 label = "#000000 / 85%"
+
+[view3d.cube.solid]
+lit = "#ffffff"
+shade = "#c3c7cf"
+rim = 0.2
+outline = "#00000021"
+label = "#33353bf2"
+hover = "#a9c4f7"
+hover-strong = "#5b8def"
+arrow = "#c4c8cf"
+
+[view3d.part]
+first = "#9dcfed"
+second = "#a5a5a5"
+third = "#3b61b4"
+fourth = "#eaeaea"
+fifth = "#c4e2f3"
+sixth = "#f88701"
+seventh = "#7f7f7f"
+eighth = "#fab601"
+
+[view3d.light]
+soft = 0
+sky = 0
+ground = 0
+key = 0
+wrap = 0
+fill = 0
+rim = 0
+shadow = 0
+
+[view3d.section]
+edge = 0
+ink = 1
+hatch = 1
+tint = 1
+
+[view3d.callout]
+text = "#000000"
+rim = "#00000000"
+
+[view3d.sketch-tool]
+ink = "#000000"
+arrow = "#333333"
+preview = "#449ccd"
+path = "#555555"
+box-fill = "#ffffff"
+box-edge = "#788188"
+box-text = "#788188"
+
+[view3d.tile]
+radius = 0
+
+[view3d.tile.idle]
+fill = "#ffffff"
+ink = "#000000"
+edge = "#00000000"
+
+[view3d.tile.hover]
+fill = "#fcda7f"
+ink = "#000000"
+edge = "#00000000"
+
+[view3d.tile.selected]
+fill = "#fab601"
+ink = "#000000"
+edge = "#00000000"
+
+[view3d.tile.external.idle]
+fill = "#def1fb"
+ink = "#000000"
+edge = "#00000000"
+
+[view3d.tile.external.hover]
+fill = "#b2ddf6"
+ink = "#000000"
+edge = "#00000000"
+
+[view3d.tile.external.selected]
+fill = "#90cef1"
+ink = "#000000"
+edge = "#00000000"
+
+[view3d.tile.conflict.idle]
+fill = "#d66e74"
+ink = "#ffffff"
+edge = "#00000000"
+
+[view3d.tile.conflict.hover]
+fill = "#aa252d"
+ink = "#ffffff"
+edge = "#00000000"
+
+[view3d.tile.conflict.selected]
+fill = "#bd3039"
+ink = "#ffffff"
+edge = "#00000000"
 
 [bridge]
 app-bg = "#ffffff"

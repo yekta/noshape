@@ -61,8 +61,8 @@ impl PartStudioView {
         let f32v = |p: DVec3| [p.x as f32, p.y as f32, p.z as f32];
         let mut mesh = MeshData::default();
         let mut strokes = LineData::default();
-        let look = noshape_scene::view_look::label();
-        let ink = theme::rgb8(look.text);
+        let text = noshape_scene::palette::view().callout.text;
+        let ink = theme::rgb8(text.hex());
         // A run of text from `x` on the baseline `y`; returns its width.
         let run = |mesh: &mut MeshData, strokes: &mut LineData, text: &str, x: f64, y: f64, height: f64| -> f64 {
             let mut x0 = x;
@@ -131,7 +131,7 @@ impl PartStudioView {
         mesh.indices.extend([base, base + 1, base + 2]);
         let up = self.gpu.uploader();
         let mut out = Vec::new();
-        if let Some(rim) = look.rim {
+        if let Some(rim) = noshape_scene::view_look::label_rim() {
             let rim_px = theme::rgb8(rim);
             let mut wide = LineData::default();
             for l in [&lines_data, &strokes] {
@@ -158,7 +158,7 @@ impl PartStudioView {
         if !mesh.indices.is_empty() {
             // Through everything as its leader, not depth-tested half a pixel over the face: there it lost most of
             // its fill and read pale and hollow (live's glyphs solid black).
-            out.push(Instance::new(Drawable::Mesh(up.upload_mesh(&mesh))).with_color(theme::lin(look.text)).unlit().unpickable().ignore_clip().on_top().layer(30));
+            out.push(Instance::new(Drawable::Mesh(up.upload_mesh(&mesh))).with_color(theme::linear(text)).unlit().unpickable().ignore_clip().on_top().layer(30));
         }
         out
     }

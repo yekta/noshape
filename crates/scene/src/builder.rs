@@ -870,7 +870,7 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
                     DisplayMode::Translucent => mesh.with_color([color[0], color[1], color[2], color[3].min(0.25)]).front_only(),
                     // Faces drawn flat in the background color hide what is behind
                     // them (live part-studio/61: white, unlit, only the edges show).
-                    DisplayMode::HiddenLine => mesh.with_color(theme::lin(crate::view_look::unshaded_face())).unlit(),
+                    DisplayMode::HiddenLine => mesh.with_color(theme::linear(theme::view().unshaded_face)).unlit(),
                 };
                 // (The renderer draws a preview's back faces under the datum
                 // planes and picked regions and its front faces over them.)
@@ -1130,8 +1130,8 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
         for pl in display.planes.iter().filter(|p| !p.hidden) {
             let id = picks.push(PickTarget { reference: pl.reference.clone(), kind: PickKind::Plane, anchor: Some(pl.frame.origin) });
             let f = &pl.frame;
-            let look = crate::view_look::plane();
-            let ring = plane_ring(pl, look.corner);
+            let look = &theme::view().plane;
+            let ring = plane_ring(pl, f64::from(look.corner));
             let (fill, outline) = (theme::linear(look.fill), theme::linear(look.outline));
             let outline_alpha = outline[3] * if opts.faint_planes { FAINT_PLANE_ALPHA } else { 1.0 };
             if !opts.faint_planes {
@@ -1142,7 +1142,7 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
             }
             let mut border = LineData::default();
             let closed: Vec<[f32; 3]> = ring.iter().chain(&ring[..1]).copied().collect();
-            border.push_polyline(&closed, [0, 0, 0, 0], id, look.width, LineSegment::NO_HOLD | LineSegment::DRAWN_PICK | look.style);
+            border.push_polyline(&closed, [0, 0, 0, 0], id, look.width, LineSegment::NO_HOLD | LineSegment::DRAWN_PICK | crate::view_look::plane_border());
             scene.instances.push(Instance::new(Drawable::Lines(up.upload_lines(&border))).with_color([outline[0], outline[1], outline[2], outline_alpha]).ignore_clip().pick_behind().layer(5));
             // Its name in the plane at the top-left corner, inside: over the
             // plane's fill, hidden by parts in front (live selection/02);
@@ -1159,7 +1159,7 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
                     let ink_w = contours.iter().flatten().fold(0.0_f64, |a, q| a.max(q.x)) * PLANE_NAME_ASC_PX;
                     let max = (pl.half_width / (ink_w + 4.0)).min(pl.half_height / 28.0) as f32;
                     // Inside a rounded corner.
-                    let inset = 2.0 * pl.half_width.min(pl.half_height) * look.corner * 0.35;
+                    let inset = 2.0 * pl.half_width.min(pl.half_height) * f64::from(look.corner) * 0.35;
                     let corner = (pl.corner(-1.0, 1.0) + (f.x - f.y) * inset).as_vec3();
                     let frame = glam::Mat4::from_cols(f.x.as_vec3().extend(0.0), f.y.as_vec3().extend(0.0), f.normal.as_vec3().extend(0.0), corner.extend(1.0));
                     // Just under 1: drawn with the see-through meshes, so it
@@ -1797,7 +1797,7 @@ pub fn with_highlights(built: &BuiltScene, display: &StudioDisplay, selection: &
             && built.picks.ids_for(r).iter().any(|&id| built.picks.get(id).is_some_and(|t| t.kind == PickKind::Plane));
         if plane_lit && let Some(pl) = display.planes.iter().find(|p| !p.hidden && &p.reference == r) {
             let f = &pl.frame;
-            let ring = plane_ring(pl, crate::view_look::plane().corner);
+            let ring = plane_ring(pl, f64::from(theme::view().plane.corner));
             if flag == state::SELECTED {
                 let n: [f32; 3] = f.normal.as_vec3().into();
                 let fill = theme::linear(if dialog { theme::view().plane.picked } else { theme::view().plane.selected });

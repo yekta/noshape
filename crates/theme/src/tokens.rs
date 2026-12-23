@@ -278,6 +278,14 @@ tokens! {
         debug: Debug3d,
         axis: Axes,
         cube: ViewCube,
+        /// Every face in the hidden-line view.
+        unshaded_face: Color,
+        part: PartColors,
+        light: Light3d,
+        section: SectionFace,
+        callout: Callout,
+        sketch_tool: SketchTool,
+        tile: Tiles,
     }
 }
 
@@ -288,6 +296,11 @@ tokens! {
         selected: Color,
         /// The entity of a dialog's hovered chip.
         chip: Color,
+        /// A selected edge or face under the pointer; transparent: it looks selected.
+        both: Color,
+        /// How much of `both` shows on an edge and on a face.
+        both_edge: f32,
+        both_face: f32,
     }
 }
 
@@ -300,6 +313,14 @@ tokens! {
         boundary: Color,
         /// Around a part that a feature removes.
         removed: Color,
+        /// An unlit part edge's opacity.
+        ink: f32,
+        /// A part's edges: this colour plus a share of the part's own (in linear light).
+        part_base: Color,
+        part_share: f32,
+        /// The same on a very dark part.
+        dark_part_base: Color,
+        dark_part_share: f32,
     }
 }
 
@@ -324,6 +345,10 @@ tokens! {
         selected: Color,
         /// The same for a plane picked in an open dialog's field.
         picked: Color,
+        /// The corners' radius, a share of the shorter side; 0: square corners and today's border.
+        corner: f32,
+        /// The border's width in px.
+        width: f32,
     }
 }
 
@@ -385,7 +410,88 @@ tokens! {
         frame: Color,
         highlight: Color,
         label: Color,
+        solid: SolidCube,
     }
+}
+
+tokens! {
+    /// The new look's bevelled cube; its axes are `view3d.axis`.
+    SolidCube {
+        lit: Color,
+        shade: Color,
+        /// How much light the bevels catch.
+        rim: f32,
+        outline: Color,
+        label: Color,
+        hover: Color,
+        hover_strong: Color,
+        arrow: Color,
+    }
+}
+
+tokens! {
+    /// The default parts' colours, in the order parts get them.
+    PartColors { first: Color, second: Color, third: Color, fourth: Color, fifth: Color, sixth: Color, seventh: Color, eighth: Color }
+}
+
+tokens! {
+    /// The light on parts, in shares of a part's own colour.
+    Light3d {
+        /// How much of this light shows; 0: Classic's one light.
+        soft: f32,
+        sky: f32,
+        ground: f32,
+        key: f32,
+        /// How far the key light reaches round a part.
+        wrap: f32,
+        fill: f32,
+        rim: f32,
+        /// The parts' shadow on the ground.
+        shadow: f32,
+    }
+}
+
+tokens! {
+    /// A cut face: its outline's share of the part's colour and ink, its hatch and the section plane's tint over it.
+    SectionFace { edge: f32, ink: f32, hatch: f32, tint: f32 }
+}
+
+tokens! {
+    /// A label on a part or beside it (a hole's callout), and the rim that keeps it readable on both.
+    Callout { text: Color, rim: Color }
+}
+
+tokens! {
+    /// What a sketch's tools draw: values and dimension lines, the geometry being drawn, a trimmed path, a readout's box.
+    SketchTool {
+        ink: Color,
+        arrow: Color,
+        preview: Color,
+        path: Color,
+        box_fill: Color,
+        box_edge: Color,
+        box_text: Color,
+    }
+}
+
+tokens! {
+    /// The tiles of a sketch's constraints.
+    Tiles {
+        radius: f32,
+        idle: Tile,
+        hover: Tile,
+        selected: Tile,
+        /// To geometry outside the sketch.
+        external: TileStates,
+        conflict: TileStates,
+    }
+}
+
+tokens! { TileStates { idle: Tile, hover: Tile, selected: Tile } }
+
+tokens! {
+    /// `edge` transparent: no border.
+    Tile { fill: Color, ink: Color, edge: Color }
 }
 
 macro_rules! bridge {

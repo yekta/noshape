@@ -1,9 +1,9 @@
-//! The new themes' 3D view (docs/VIEW3D-LOOK.md). Moves to the theme files (`[view3d]`) with `noshape-theme`.
+//! What the 3D view's `[view3d]` tokens mean for the scene (docs/VIEW3D-LOOK.md).
 
 use crate::GraphicsPrefs;
-use crate::palette::{lin, linear, pick, view};
+use crate::palette::{linear, view};
 use noshape_render::{CapLook, Light, LineSegment, Look};
-use noshape_theme::Color;
+use noshape_theme::{Color, Tile};
 use std::sync::LazyLock;
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -18,103 +18,41 @@ pub fn set_new_look(on: bool) {
 
 static NEW: LazyLock<AtomicBool> = LazyLock::new(|| AtomicBool::new(matches!(std::env::var("NOSHAPE_THEME").as_deref(), Ok("light" | "dark"))));
 
-/// A datum plane's colours, its corners' radius (a share of its shorter side) and its border: px and [`LineSegment`] styles.
-pub struct PlaneLook {
-    pub fill: Color,
-    pub outline: Color,
-    pub text: Color,
-    pub corner: f64,
-    pub width: f32,
-    pub style: u32,
+/// The [`LineSegment`] style of a datum plane's border.
+pub fn plane_border() -> u32 {
+    if view().plane.corner > 0.0 { LineSegment::SMOOTH | LineSegment::FLUSH } else { 0 }
 }
-
-pub fn plane() -> PlaneLook {
-    if !new_look() {
-        // Onshape: CONSTRUCTION_PLANE_AMBIENT_COLOR at CONSTRUCTION_PLANE_OPACITY, outline at 35%.
-        let plane = &view().plane;
-        return PlaneLook { fill: plane.fill, outline: plane.outline, text: plane.text, corner: 0.0, width: 2.0, style: 0 };
-    }
-    let color = |light, dark| Color::rgb(pick(light, dark));
-    PlaneLook {
-        fill: color(0x7d8aa3, 0xa9b6cc).with_alpha(pick(0.065, 0.06)),
-        outline: color(0x5b6b86, 0xa9b6cc).with_alpha(pick(0.5, 0.42)),
-        text: color(0x5f6d88, 0xa3aec4),
-        corner: 0.015,
-        width: 1.25,
-        style: LineSegment::SMOOTH | LineSegment::FLUSH,
-    }
-}
-
-/// The new themes' colours of the eight default parts, in the order of `PART_COLORS`.
-const PARTS: [u32; 8] = [0xd8dadd, 0x9da0a5, 0x3f6fd1, 0xe6e6e4, 0x8cc3ee, 0xf0812f, 0x64676c, 0xf2b632];
 
 /// The colour a part shows with: the theme's for one that has no appearance of its own.
 pub fn part_color(c: [f32; 4]) -> [f32; 4] {
     if !new_look() {
         return c;
     }
+    let own = &view().part;
+    let own = [own.first, own.second, own.third, own.fourth, own.fifth, own.sixth, own.seventh, own.eighth];
     noshape_model::regen::PART_COLORS.iter().position(|d| d[..3] == c[..3]).map_or(c, |i| {
-        let [r, g, b, _] = lin(PARTS[i]);
+        let [r, g, b, _] = linear(own[i]);
         [r, g, b, c[3]]
     })
 }
 
-/// The edges of a part of this colour: a deep shade of it, a light one on a dark part in dark.
+/// The edges of a part of this colour.
 pub fn edge(part: [f32; 4]) -> [f32; 4] {
-    if !new_look() {
-        return linear(view().edge.shaded);
-    }
+    let edge = &view().edge;
     let luminance = 0.2126 * part[0] + 0.7152 * part[1] + 0.0722 * part[2];
-    let (share, base) = match crate::palette::is_dark() {
-        true if luminance < 0.05 => (2.0, 0.09),
-        true => (0.08, 0.02),
-        false => (0.06, 0.012),
-    };
-    [part[0] * share + base, part[1] * share + base, part[2] * share + base, 1.0]
+    let (base, share) = if luminance < 0.05 { (edge.dark_part_base, edge.dark_part_share) } else { (edge.part_base, edge.part_share) };
+    let [r, g, b, a] = linear(base);
+    [part[0] * share + r, part[1] * share + g, part[2] * share + b, a]
 }
 
-/// A face in the hidden-line view: Classic's white, the view's background in the new themes.
-pub fn unshaded_face() -> u32 {
-    if new_look() { pick(0xf3f3f4, 0x161618) } else { 0xffffff }
+/// `c`, or none where the theme leaves it transparent.
+fn shown(c: Color) -> Option<u32> {
+    (c.a > 0.0).then(|| c.hex())
 }
 
-/// A label that lies on a part or beside it (a hole's callout), and the rim that keeps it readable on both.
-pub struct LabelLook {
-    pub text: u32,
-    pub rim: Option<u32>,
-}
-
-pub fn label() -> LabelLook {
-    if !new_look() {
-        return LabelLook { text: 0x000000, rim: None };
-    }
-    LabelLook { text: pick(0x26282c, 0xf1f1f3), rim: Some(pick(0xffffff, 0x1c1c1f)) }
-}
-
-/// What a sketch's tools draw: values and dimension lines, the geometry being drawn, a trimmed path, a readout's box.
-pub struct SketchLook {
-    pub ink: u32,
-    pub arrow: u32,
-    pub preview: u32,
-    pub path: u32,
-    pub box_fill: u32,
-    pub box_edge: u32,
-    pub box_text: u32,
-}
-
-pub fn sketch() -> SketchLook {
-    if !new_look() {
-        return SketchLook { ink: 0x000000, arrow: 0x333333, preview: 0x449ccd, path: 0x555555, box_fill: 0xffffff, box_edge: 0x788188, box_text: 0x788188 };
-    }
-    SketchLook {
-        ink: pick(0x26282c, 0xf1f1f3),
-        arrow: pick(0x3a3c40, 0xd5d7dc),
-        preview: pick(0x1f7fb8, 0x62b6e2),
-        path: pick(0x5b6068, 0xa9adb5),
-        box_fill: pick(0xffffff, 0x2a2a2e),
-        box_edge: pick(0xc9ccd2, 0x4a4a50),
-        box_text: pick(0x5b6068, 0xc3c6cc),
-    }
+/// The rim round a label that lies on a part or beside it.
+pub fn label_rim() -> Option<u32> {
+    shown(view().callout.rim)
 }
 
 /// A constraint's tile: its fill, its icon's colour, its border and its corners' radius in px.
@@ -126,53 +64,37 @@ pub struct TileLook {
     pub radius: f32,
 }
 
-/// Selected wins over hovered; an external reference is blue, a conflict red.
+/// Selected wins over hovered, a conflict over a reference to outside the sketch.
 pub fn tile(conflict: bool, external: bool, selected: bool, hovered: bool) -> TileLook {
-    if !new_look() {
-        // Live bundle tokens (live-exploration §1.9): no outline.
-        let (fill, ink) = match (conflict, external, selected, hovered) {
-            (true, _, true, _) => (0xbd3039, 0xffffff),
-            (true, _, false, true) => (0xaa252d, 0xffffff),
-            (true, _, false, false) => (0xd66e74, 0xffffff),
-            (false, true, true, _) => (0x90cef1, 0x000000),
-            (false, true, false, true) => (0xb2ddf6, 0x000000),
-            (false, true, false, false) => (0xdef1fb, 0x000000),
-            (false, false, true, _) => (0xfab601, 0x000000),
-            (false, false, false, true) => (0xfcda7f, 0x000000),
-            _ => (0xffffff, 0x000000),
-        };
-        return TileLook { fill, ink, edge: None, radius: 0.0 };
-    }
-    let (fill, ink, edge) = match (conflict, external, selected, hovered) {
-        (true, _, true, _) => (0xc9353f, 0xffffff, 0xc9353f),
-        (true, _, false, true) => (0xd9565f, 0xffffff, 0xd9565f),
-        (true, _, false, false) => pick((0xfbe4e6, 0xb3262f, 0xeeb4b9), (0x47252a, 0xff9ca3, 0x7a3a41)),
-        (false, true, true, _) => (0x7cc0ea, 0x14283a, 0x7cc0ea),
-        (false, true, false, true) => (0xb2ddf6, 0x14283a, 0xb2ddf6),
-        (false, true, false, false) => pick((0xe4f1fb, 0x1f4f78, 0xb9d8ee), (0x20323f, 0xa9d6f2, 0x35566c)),
-        (false, false, true, _) => (0xffb020, 0x2a1d00, 0xffb020),
-        (false, false, false, true) => (0xffd98a, 0x2a1d00, 0xffd98a),
-        _ => pick((0xffffff, 0x3a3c40, 0xd5d7dc), (0x2c2c30, 0xe4e5e8, 0x4a4a50)),
+    let tiles = &view().tile;
+    let of = |idle, hover, chosen| if selected { chosen } else if hovered { hover } else { idle };
+    let Tile { fill, ink, edge } = match (conflict, external) {
+        (true, _) => of(&tiles.conflict.idle, &tiles.conflict.hover, &tiles.conflict.selected),
+        (false, true) => of(&tiles.external.idle, &tiles.external.hover, &tiles.external.selected),
+        (false, false) => of(&tiles.idle, &tiles.hover, &tiles.selected),
     };
-    TileLook { fill, ink, edge: Some(edge), radius: 5.0 }
+    TileLook { fill: fill.hex(), ink: ink.hex(), edge: shown(*edge), radius: tiles.radius }
 }
 
 /// What the 3D view draws with now, under the user's Graphics preferences.
 pub fn current(g: &GraphicsPrefs) -> Look {
-    if !new_look() {
-        return Look::default();
-    }
-    let look = look(crate::palette::is_dark());
-    Look { soft_light: g.soft_light, ground_shadow: look.ground_shadow * g.ground_shadow, ..look }
+    let look = look();
+    Look { soft_light: look.soft_light * g.soft_light, ground_shadow: look.ground_shadow * g.ground_shadow, ..look }
 }
 
-pub fn look(dark: bool) -> Look {
-    let light = match dark {
-        false => Light { sky: 0.62, ground: 0.5, key: 0.5, wrap: 0.15, fill: 0.08, rim: 0.1 },
-        true => Light { sky: 0.52, ground: 0.3, key: 0.42, wrap: 0.25, fill: 0.06, rim: 0.2 },
-    };
-    let [r, g, b, _] = lin(0xffcb5c);
-    Look { edge_ink: 0.72, both: [r, g, b], both_share: [1.0, 0.3], cap: CapLook { edge: 0.22, ink: 0.85, hatch: 0.55, tint: 0.3 }, light, soft_light: 1.0, ground_shadow: if dark { 0.5 } else { 0.34 }, ..Look::default() }
+pub fn look() -> Look {
+    let (view, both) = (view(), linear(view().highlight.both));
+    let (light, section) = (&view.light, &view.section);
+    Look {
+        edge_ink: view.edge.ink,
+        both: [both[0], both[1], both[2]],
+        both_share: [view.highlight.both_edge, view.highlight.both_face],
+        cap: CapLook { edge: section.edge, ink: section.ink, hatch: section.hatch, tint: section.tint },
+        light: Light { sky: light.sky, ground: light.ground, key: light.key, wrap: light.wrap, fill: light.fill, rim: light.rim },
+        soft_light: light.soft,
+        ground_shadow: light.shadow,
+        ..Look::default()
+    }
 }
 
 #[cfg(test)]
@@ -180,11 +102,12 @@ mod tests {
     use super::*;
 
     #[test]
-    fn classic_keeps_the_parts_and_their_edges() {
+    fn classic_is_as_it_was() {
         for c in noshape_model::regen::PART_COLORS {
             assert_eq!((part_color(c), edge(c)), (c, linear(view().edge.shaded)));
         }
-        assert!(label().rim.is_none());
+        assert_eq!(current(&GraphicsPrefs::default()), Look::default());
+        assert!(label_rim().is_none() && plane_border() == 0);
         assert_eq!(tile(false, false, false, false), TileLook { fill: 0xffffff, ink: 0x000000, edge: None, radius: 0.0 });
     }
 }

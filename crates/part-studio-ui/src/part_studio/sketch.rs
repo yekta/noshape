@@ -3147,11 +3147,11 @@ impl PartStudioView {
         }
         ink.indices.extend(idx.iter().map(|k| k + base));
         let up = self.gpu.uploader();
-        let mut white = noshape_scene::palette::lin(view_look::sketch().box_fill);
+        let mut white = noshape_scene::palette::linear(noshape_scene::palette::view().sketch_tool.box_fill);
         white[3] = OTF_BOX_FILL_ALPHA;
         vec![
             Instance::new(Drawable::Mesh(up.upload_mesh(&fill))).with_color(white).unlit().unpickable().ignore_clip().on_top().layer(33),
-            Instance::new(Drawable::Mesh(up.upload_mesh(&ink))).with_color(noshape_scene::palette::lin(view_look::sketch().box_edge)).unlit().unpickable().ignore_clip().on_top().layer(34),
+            Instance::new(Drawable::Mesh(up.upload_mesh(&ink))).with_color(noshape_scene::palette::linear(noshape_scene::palette::view().sketch_tool.box_edge)).unlit().unpickable().ignore_clip().on_top().layer(34),
         ]
     }
 
@@ -3188,7 +3188,7 @@ impl PartStudioView {
             mesh.pick_ids.push(0);
         }
         mesh.indices = idx;
-        Some(Instance::new(Drawable::Mesh(self.gpu.uploader().upload_mesh(&mesh))).with_color(noshape_scene::palette::lin(view_look::sketch().preview)).unlit().unpickable().ignore_clip().on_top().layer(32))
+        Some(Instance::new(Drawable::Mesh(self.gpu.uploader().upload_mesh(&mesh))).with_color(noshape_scene::palette::linear(noshape_scene::palette::view().sketch_tool.preview)).unlit().unpickable().ignore_clip().on_top().layer(32))
     }
 
     /// Use tool: preview the projection of the hovered edge / face edges.
@@ -6483,7 +6483,7 @@ impl PartStudioView {
         });
 
         let ed = self.sketch.as_ref().expect("sketch");
-        let drawn = view_look::sketch();
+        let drawn = &noshape_scene::palette::view().sketch_tool;
         let frame = ed.frame;
         let vp = self.vp().read(cx);
         let project = |q: DVec2| vp.project(frame.to_world(q)).map(|s| (s.x as f32, s.y as f32));
@@ -7757,7 +7757,7 @@ impl PartStudioView {
             // 90%, 1 px `#788188` border and gray 14 px text.
             if !active {
                 let w = crate::sketch_mode::label_width_px(&value) as f32 * 13.0 / 14.0;
-                out.push(div().absolute().left(px(x - w * 0.5)).top(px(y - 12.0)).text_size(px(13.)).text_color(rgb(drawn.preview)).whitespace_nowrap().child(value).into_any_element());
+                out.push(div().absolute().left(px(x - w * 0.5)).top(px(y - 12.0)).text_size(px(13.)).text_color(rgb(drawn.preview.hex())).whitespace_nowrap().child(value).into_any_element());
                 continue;
             }
             if in_plane_box {
@@ -7774,11 +7774,11 @@ impl PartStudioView {
                     .flex()
                     .items_center()
                     .rounded(px(1.))
-                    .bg(with_alpha(rgb(drawn.box_fill), 0.9))
+                    .bg(with_alpha(rgb(drawn.box_fill.hex()), 0.9))
                     .border_1()
-                    .border_color(rgb(drawn.box_edge))
+                    .border_color(rgb(drawn.box_edge.hex()))
                     .text_size(px(14.))
-                    .text_color(rgb(drawn.box_text))
+                    .text_color(rgb(drawn.box_text.hex()))
                     .whitespace_nowrap()
                     .child(value)
                     .into_any_element(),
@@ -7792,7 +7792,7 @@ impl PartStudioView {
         for (pos, text) in ed.preview_values(&data, &units).into_iter().filter(|_| !in_plane) {
             let Some((x, y)) = project(pos) else { continue };
             let w = crate::sketch_mode::label_width_px(&text) as f32 * 13.0 / 14.0;
-            out.push(div().absolute().left(px(x - w * 0.5)).top(px(y - 12.0)).text_size(px(13.)).text_color(rgb(drawn.preview)).whitespace_nowrap().child(text).into_any_element());
+            out.push(div().absolute().left(px(x - w * 0.5)).top(px(y - 12.0)).text_size(px(13.)).text_color(rgb(drawn.preview.hex())).whitespace_nowrap().child(text).into_any_element());
         }
         // The committed polygon's Ø in a grey box (live skasm-poly-6: bg
         // (248,249,250), 1 px (158,166,172), text (97,107,115); a readout).
@@ -7827,7 +7827,7 @@ impl PartStudioView {
         {
             // Live (sketch/12, hm1217-dim-look): like a placed value, 16 px black centred on the cursor, no box.
             let text = crate::sketch_mode::dim_value_text(&kind, v / crate::sketch_mode::dim_display_scale(&kind), &units);
-            out.push(div().absolute().left(px(x - 150.0)).w(px(300.)).top(px(y - 11.0)).h(px(22.)).flex().items_center().justify_center().text_size(px(16.)).text_color(rgb(drawn.ink)).whitespace_nowrap().child(text).into_any_element());
+            out.push(div().absolute().left(px(x - 150.0)).w(px(300.)).top(px(y - 11.0)).h(px(22.)).flex().items_center().justify_center().text_size(px(16.)).text_color(rgb(drawn.ink.hex())).whitespace_nowrap().child(text).into_any_element());
         }
 
         // ---- pending fillet's radius label ("R5" up-left of its leader; live sketch/1934)
@@ -7837,7 +7837,7 @@ impl PartStudioView {
             let full = noshape_units::format_quantity(Quantity::new(r, Dim::LENGTH), &units);
             let text = format!("R{}", full.split(' ').next().unwrap_or_default());
             let w = crate::sketch_mode::label_width_px(&text) as f32;
-            out.push(div().absolute().left(px(x - w)).top(px(y - 11.)).h(px(22.)).flex().items_center().text_size(px(16.)).text_color(rgb(drawn.ink)).whitespace_nowrap().child(text).into_any_element());
+            out.push(div().absolute().left(px(x - w)).top(px(y - 11.)).h(px(22.)).flex().items_center().text_size(px(16.)).text_color(rgb(drawn.ink.hex())).whitespace_nowrap().child(text).into_any_element());
         }
 
         // ---- pending chamfer's distance labels ("5", no unit; live sketch/1960)
@@ -7846,7 +7846,7 @@ impl PartStudioView {
             let full = noshape_units::format_quantity(Quantity::new(d, Dim::LENGTH), &units);
             let text = full.split(' ').next().unwrap_or_default().to_string();
             let w = crate::sketch_mode::label_width_px(&text) as f32;
-            out.push(div().absolute().left(px(x - w * 0.5)).top(px(y - 11.)).h(px(22.)).flex().items_center().text_size(px(16.)).text_color(rgb(drawn.ink)).whitespace_nowrap().child(text).into_any_element());
+            out.push(div().absolute().left(px(x - w * 0.5)).top(px(y - 11.)).h(px(22.)).flex().items_center().text_size(px(16.)).text_color(rgb(drawn.ink.hex())).whitespace_nowrap().child(text).into_any_element());
         }
 
         // ---- pending slot's width ("Ø20", live sketch/304)
@@ -7856,7 +7856,7 @@ impl PartStudioView {
             let full = noshape_units::format_quantity(Quantity::new(d, Dim::LENGTH), &units);
             let text = format!("Ø{}", full.split(' ').next().unwrap_or_default());
             let w = crate::sketch_mode::label_width_px(&text) as f32;
-            out.push(div().absolute().left(px(x - w * 0.5)).top(px(y - 11.)).h(px(22.)).flex().items_center().text_size(px(16.)).text_color(rgb(drawn.ink)).whitespace_nowrap().child(text).into_any_element());
+            out.push(div().absolute().left(px(x - w * 0.5)).top(px(y - 11.)).h(px(22.)).flex().items_center().text_size(px(16.)).text_color(rgb(drawn.ink.hex())).whitespace_nowrap().child(text).into_any_element());
         }
 
         // ---- offset distance: its label between the curve and the copy (click
@@ -7884,7 +7884,7 @@ impl PartStudioView {
                     .when(!in_plane && ed.offset_label_hot(&data.sketch), |d| d.bg(rgb(0xccb396)).border_color(rgb(0xd99c3e)))
                     .text_size(px(16.))
                     // In an oblique view drawn in the plane (`sketch_dimension_fills`); this box stays to hover and click.
-                    .text_color(if in_plane { gpui::transparent_black() } else { rgb(drawn.ink).into() })
+                    .text_color(if in_plane { gpui::transparent_black() } else { rgb(drawn.ink.hex()).into() })
                     .cursor_pointer()
                     .whitespace_nowrap()
                     // (Its click is the graphics area's: a picked curve in reach under it takes the click.)

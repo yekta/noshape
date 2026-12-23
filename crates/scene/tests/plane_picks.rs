@@ -6,6 +6,7 @@ use noshape_model::display::{PlaneDisplay, PlaneFrame, StudioDisplay};
 use noshape_model::reference::{DatumPlane, Reference};
 use noshape_render::renderer::{RenderParams, Renderer};
 use noshape_scene::builder::{self, DisplayMode, GpuCache, PickKind, SceneOptions};
+use noshape_scene::palette;
 
 /// A 0.4 × 0.3 plane over the plate's (0.3 × 0.2) at a height, `east` of its middle.
 fn plane(name: DatumPlane, z: f64, east: f64) -> PlaneDisplay {
@@ -35,6 +36,9 @@ fn a_plane_leaves_the_part_behind_it_to_the_pointer() {
         }
     }
     let rounded = look.is_some();
+    if let Some(theme) = &look {
+        palette::set_current(palette::shipped(theme).unwrap());
+    }
     assert_eq!(noshape_scene::view_look::new_look(), rounded);
     let Some(mut r) = noshape_render::gpu_or_skip(Renderer::new()) else { return };
     let display = studio();
