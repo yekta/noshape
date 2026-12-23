@@ -3,6 +3,13 @@
  "source": "live2 12-15 (bool 12-12 04:06 FILLET-CORNER-ORDER)",
  "start": "empty",
  "name": "ev1215-fillet-corner-order--t2",
+ "remembered": {
+  "fillet": {
+   "length:Millimeter": {
+    "radius": "3.175 mm"
+   }
+  }
+ },
  "about": "bool 12-12 04:06 FILLET-CORNER-ORDER. Empty Part Studio. Sketch 1 on Front: circle centre (0,0) (bool's (18.350,-9.970) moved to the origin; the volume does not depend on it) diameter 18.9792 mm (r 9.4896), vertical line (2.4,14)-(2.4,-14) dimensioned 2.385 mm from the origin (bool's x 20.735 - 18.350); Extrude 1 New 14.097 mm (default direction, part y -14.097..0) on the larger region; Fillet 3.175 mm on the arc edge of the sketch-side face y=0 (picked in the Back view) plus the straight edge where the flat meets the cylinder at the top (z 9.185, picked in the Top view); they meet at one corner. geom.js reads faces/edges/volume after Extrude 1 and Fillet 1. Live: Extrude 1 2625.40 mm\u00b3 (4 faces: 3 planes, 1 cylinder; 6 edges); Fillet 1 R3.175 on the y=0 arc edge + the top straight edge (meeting at one corner): 2529.21 mm\u00b3, 6 faces (3 planes, 2 cylinders, 1 torus), 12 edges, 8 vertices; 96.19 mm\u00b3 removed (bool's 2529.417 case: 2625.598 - 96.18; the 2524.196 case removes 101.40).",
  "steps": [
   {

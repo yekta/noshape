@@ -414,12 +414,20 @@ APP_CANVAS_WIDTH = 1673
 APP_LIST_WIDTH = 206
 
 
-def take_layout(canvas):
+# The heights of live's usual window (1919 px wide).
+USUAL_HEIGHTS = (992, 1079)
+
+
+def take_layout(canvas, height=None):
     """The app's env for a take whose graphics area was `canvas` px wide: a narrower one had a wider feature list (a lane
     with a 587 px list: 1292 px, qa START-VIEW-SCALE), which the app's list takes on, the same area then; a wider one of
-    the other parity replays one pixel narrower."""
+    the other parity replays one pixel narrower. A window of another height was a smaller one with the usual list
+    (hm1220-zreach-w1440-*, -w1280-*): with a wider list instead, live's rest pixel lay 479 px left of ours and each
+    approach started there."""
     if not canvas:
         return {}
+    if canvas < APP_CANVAS_WIDTH and height and height not in USUAL_HEIGHTS:
+        return {"NOSHAPE_UI_WINDOW_WIDTH": str(1919 - APP_CANVAS_WIDTH + canvas)}
     if canvas < APP_CANVAS_WIDTH:
         return {"NOSHAPE_UI_LEFT_PANEL_W": str(APP_LIST_WIDTH + APP_CANVAS_WIDTH - canvas)}
     if (canvas - APP_CANVAS_WIDTH) % 2:
@@ -505,7 +513,7 @@ def run_one(app, scenario, out, display, timeout, height=None, live=None):
     env = dict(os.environ)
     if height:
         env["NOSHAPE_UI_WINDOW_HEIGHT"] = str(height)
-    env.update(take_layout(recorded_canvas_width(live) if live else None))
+    env.update(take_layout(recorded_canvas_width(live) if live else None, height))
     at, exact, rounded = live_clicks(live) if live else (None, None, False)
     if rounded:
         env["NOSHAPE_UI_SKETCH_POINTS_ROUND"] = "1"
@@ -1482,7 +1490,7 @@ def click_placed_points(a, b, pixel):
         # (sk39-spline-end-drag s33: live 45.5205 / ours 45.5173, as drawn one pixel apart).
         if x.get("kind") == "spline" and pa == pb and x.get("derivatives") != y.get("derivatives"):
             pair = json.dumps([x.get("derivatives"), y.get("derivatives")])
-            if pair in EQUATED_DERIVATIVES or (near(fit_derivatives(pa), x.get("derivatives")) and near(fit_derivatives(ours), y.get("derivatives"))):
+            if pair in EQUATED_DERIVATIVES or (fit_of_clicks(pa, x.get("derivatives"), 2 * pixel) and fit_of_clicks(ours, y.get("derivatives"), 2 * pixel)):
                 EQUATED_DERIVATIVES.add(pair)
                 y["derivatives"] = x.get("derivatives")
 
@@ -1512,6 +1520,34 @@ def near(fit, ds, tol=2e-3):
         return all(abs(float(u) - v) <= tol for d, f in zip(ds, fit) for u, v in zip(d, f))
     except (TypeError, ValueError):
         return False
+
+
+def fit_of_clicks(pts, ds, reach):
+    """Whether end derivatives `ds` are the fit of `pts`, or for a three-point spline of a middle point within `reach` of
+    its own: one snapped onto a curve after the fit moves off it (rev591-spline-down s77, s85: Sketch 1's spline)."""
+    fit = fit_derivatives(pts)
+    if near(fit, ds):
+        return True
+    if fit is None or len(pts) != 3 or not near(ds, ds):
+        return False
+    mid = list(pts[1])
+    # Newton on the first end's derivative; the second end then has to agree.
+    for _ in range(8):
+        at = lambda m: fit_derivatives([pts[0], m, pts[2]])
+        f, e = at(mid), 1e-4
+        if f is None:
+            return False
+        gx, gy = at([mid[0] + e, mid[1]]), at([mid[0], mid[1] + e])
+        a, c = (gx[0][0] - f[0][0]) / e, (gx[0][1] - f[0][1]) / e
+        b, d = (gy[0][0] - f[0][0]) / e, (gy[0][1] - f[0][1]) / e
+        det = a * d - b * c
+        if abs(det) < 1e-9:
+            return False
+        u, v = ds[0][0] - f[0][0], ds[0][1] - f[0][1]
+        mid = [mid[0] + (d * u - b * v) / det, mid[1] + (a * v - c * u) / det]
+        if math.dist(mid, pts[1]) > 4 * reach:
+            return False
+    return math.dist(mid, pts[1]) <= reach and near(fit_derivatives([pts[0], mid, pts[2]]), ds)
 
 
 def fit_derivatives(pts):

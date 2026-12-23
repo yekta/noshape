@@ -36,3 +36,8 @@ for path, want in cases:
     if got != want:
         print(f"{json.loads(Path(path).read_text())['steps']}: {got}, want {want}")
     Path(path).unlink()
+# A 1440 x 900 window (its page 813 px high): the window as narrow, the usual list (hm1220-zreach-w1440-preach-36).
+if (got := run.take_layout(1194, 813)) != {"NOSHAPE_UI_WINDOW_WIDTH": "1440"}:
+    print(f"a 1440 px window: {got}")
+if (got := run.take_layout(1292, 992)) != {"NOSHAPE_UI_LEFT_PANEL_W": "587"}:
+    print(f"a 587 px list: {got}")

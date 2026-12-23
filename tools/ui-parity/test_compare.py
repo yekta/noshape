@@ -139,6 +139,22 @@ b["sketch"]["geometry"][0]["derivatives"][0][0] += 1
 run.click_placed_points(a, b, 0.275)
 assert b != a, "a pair never read alike differs"
 
+# A spline's middle point snapped onto a curve after its fit: the derivatives are the fit of the clicked point, within the
+# click's two pixels (rev591-spline-down s77, s85).
+def snapped(mid, d0, d1):
+    return {"sketch": {"geometry": [{"kind": "spline", "points": [[20.1017, 35.1091], mid, [20.1017, 5.0943]], "derivatives": [d0, d1]}]}}
+for mid in ([26.1446, 20.2399], [26.1597, 20.24]):
+    a = snapped(mid, [18.153, -29.7781], [-18.1051, -30.2508])
+    b = snapped([26.1597, 20.2364], [18.1663, -29.7842], [-18.1197, -30.2448])
+    run.click_placed_points(a, b, 0.18)
+    assert b == a, (a, b)
+b = snapped([26.1597, 20.2364], [18.1663, -29.7842], [-18.2197, -30.2448])
+run.click_placed_points(a, b, 0.18)
+assert b != a, "an end that no clicked point fits differs"
+b = snapped([26.1597, 20.2364], [20.5, -29.7842], [-20.45, -30.2448])
+run.click_placed_points(a, b, 0.18)
+assert b != a, "the fit of a point farther off differs"
+
 # A three-point arc's centre, amplified from a third click within two pixels, reads as live's (sketch-dim-arc-angle s6,
 # live's iso camera: 0.56 mm a pixel on Top); a third click farther off still differs.
 def arc(c, end):
