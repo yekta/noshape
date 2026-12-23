@@ -1,0 +1,183 @@
+use crate::{layers, paint, t};
+use gpui_kit::prelude::FluentBuilder as _;
+use gpui_kit::{BoxShadow, Div, FontWeight, InteractiveElement as _, ParentElement as _, Stateful, Styled, div, point, px};
+use noshape_theme::{Color, StartLook};
+
+fn s() -> &'static StartLook {
+    &t().start
+}
+
+/// The Documents page: the folders and documents of a place.
+pub fn start_page(page: Div) -> Div {
+    let s = s();
+    let card = s.page_radius > 0.;
+    page.bg(paint(s.page)).when(card, |d| d.mb(px(s.page_gap)).rounded(px(s.page_radius)).border(px(t().size.border)).border_color(paint(s.page_line)).overflow_hidden())
+}
+
+/// The fill behind cells that stay in place while the others scroll.
+pub fn start_cell_fill(on: bool) -> Color {
+    let s = s();
+    if on { s.table.on.over(s.page) } else { s.page }
+}
+
+pub fn start_cell_hover() -> Color {
+    s().table.hover.over(s().page)
+}
+
+pub fn start_side<E: Styled>(side: E) -> E {
+    side.bg(paint(s().side)).border_r(px(t().size.border)).border_color(paint(s().side_line))
+}
+
+/// A place in the page's sidebar. `label` is one of the user's labels.
+pub fn start_nav(row: Stateful<Div>, on: bool, label: bool) -> Stateful<Div> {
+    let n = &s().nav;
+    let hover = paint(n.hover);
+    row.relative()
+        .flex()
+        .items_center()
+        .mx(px(n.side))
+        .h(px(if label { n.label_height } else { n.height }))
+        .rounded(px(n.radius))
+        .cursor_pointer()
+        .text_size(px(if label { n.label_text } else { n.text }))
+        .text_color(start_nav_ink(on))
+        .when(on, |d| d.bg(paint(n.on)).font_weight(FontWeight(n.on_weight)))
+        .when(on && n.mark > 0., |d| d.child(div().absolute().left_0().top_0().bottom_0().w(px(n.mark)).bg(paint(n.on_text))))
+        .when(!on, |d| d.hover(move |d| d.bg(hover)))
+}
+
+pub fn start_nav_ink(on: bool) -> gpui_kit::Hsla {
+    paint(if on { s().nav.on_text } else { t().bridge.text })
+}
+
+/// The page's main button. `lit` while its menu is open or it has the keyboard.
+pub fn start_create(button: Stateful<Div>, lit: bool) -> Stateful<Div> {
+    let c = &s().create;
+    let hover = paint(c.hover);
+    button
+        .flex()
+        .items_center()
+        .justify_center()
+        .w(px(c.width))
+        .h(px(c.height))
+        .rounded(px(c.radius))
+        .cursor_pointer()
+        .text_color(paint(c.text))
+        .bg(if lit { hover } else { paint(c.fill) })
+        .hover(move |d| d.bg(hover))
+        .when(lit, |d| d.shadow(vec![BoxShadow { color: paint(c.ring), offset: point(px(0.), px(0.)), blur_radius: px(0.), spread_radius: px(2.), inset: false }]))
+}
+
+/// The search field's box; its button stands at the right of it.
+pub fn start_search(field: Div, focused: bool) -> Div {
+    let f = &s().search;
+    let (width, line) = if focused { (f.focus_line, f.focus) } else { (t().size.border, f.line) };
+    field.bg(paint(f.fill)).border(px(width)).border_color(paint(line)).rounded_l(px(f.radius))
+}
+
+pub fn start_search_go(button: Stateful<Div>) -> Stateful<Div> {
+    let f = &s().search;
+    let (hover, floating) = (paint(f.hover), crate::floating());
+    button.border(px(t().size.border)).border_l_0().border_color(paint(f.line)).rounded_r(px(f.radius)).when(floating, |d| d.bg(paint(f.fill))).hover(move |d| d.bg(hover))
+}
+
+/// A line of the page's tables.
+pub fn start_row(row: Stateful<Div>, on: bool) -> Stateful<Div> {
+    let r = &s().table;
+    let hover = paint(start_cell_hover());
+    row.cursor_pointer()
+        .text_size(px(r.text))
+        .text_color(paint(t().bridge.text))
+        .border_b(px(t().size.border))
+        .border_color(paint(r.line))
+        .when(on, |d| d.bg(paint(r.on)))
+        .when(!on, |d| d.hover(move |d| d.bg(hover)))
+}
+
+pub fn start_head<E: Styled>(head: E) -> E {
+    head.border_b(px(t().size.border)).border_color(paint(s().table.head_line))
+}
+
+pub fn start_head_cell<E: Styled>(cell: E) -> E {
+    let r = &s().table;
+    cell.text_size(px(r.head_text)).font_weight(FontWeight(r.head_weight)).text_color(paint(r.head_ink))
+}
+
+pub fn start_head_divider() -> Div {
+    let r = &s().table;
+    div().w(px(r.divider_width)).h(px(22.)).flex_none().bg(paint(r.divider))
+}
+
+pub fn start_title<E: Styled>(title: E) -> E {
+    title.text_size(px(s().title)).font_weight(FontWeight(s().title_weight)).text_color(paint(t().bridge.text))
+}
+
+/// The heading of a group of the page: Folders, Last opened by me.
+pub fn start_caption<E: Styled>(caption: E) -> E {
+    caption.text_size(px(s().caption)).font_weight(FontWeight(t().font.weight.medium)).text_color(paint(t().bridge.text))
+}
+
+/// A folder's tile, or a document's with its picture.
+pub fn start_tile(tile: Stateful<Div>, folder: bool, on: bool, hovered: bool) -> Stateful<Div> {
+    let (l, r) = (&s().tile, &s().table);
+    let hover = paint(start_cell_hover());
+    let tile = tile.rounded(px(l.radius)).border(px(t().size.border)).cursor_pointer().text_size(px(r.text)).text_color(paint(t().bridge.text));
+    match (on, folder) {
+        (true, _) => tile.bg(paint(r.on)).border_color(paint(r.on)),
+        (_, false) => tile.bg(paint(l.fill)).border_color(paint(l.line)).hover(move |d| d.bg(hover)),
+        (_, true) if hovered => tile.bg(paint(l.fill)).border_color(paint(l.line)).shadow(layers(&l.shadow)),
+        (_, true) => tile.bg(paint(l.folder)).border_color(paint(l.line)),
+    }
+}
+
+/// Behind a document's picture on its tile.
+pub fn start_picture<E: Styled>(picture: E) -> E {
+    picture.rounded(px(s().tile.radius)).bg(paint(s().tile.picture))
+}
+
+/// The buttons that change how the folders show.
+pub fn start_switch(button: Stateful<Div>, on: bool) -> Stateful<Div> {
+    let w = &s().switch;
+    let hover = paint(w.hover);
+    button.flex().items_center().justify_center().rounded(px(w.radius)).cursor_pointer().when(on, |d| d.bg(paint(w.on))).when(!on, |d| d.hover(move |d| d.bg(hover)))
+}
+
+pub fn start_switch_line() -> Div {
+    div().w(px(t().size.border)).h(px(22.)).mx(px(4.)).bg(paint(s().switch.line))
+}
+
+pub fn start_split_line() -> Div {
+    div().absolute().left_0().right_0().top(px(4.)).h(px(s().split_line)).bg(paint(s().split))
+}
+
+/// The panel beside the page, and the band with its title.
+pub fn start_panel(panel: Div) -> Div {
+    let s = s();
+    let (line, card) = (px(t().size.border), s.page_radius > 0.);
+    if card { panel.ml(px(s.page_gap)).mb(px(s.page_gap)).rounded(px(s.page_radius)).border(line).border_color(paint(s.page_line)).bg(paint(s.page)).overflow_hidden() } else { panel.border_l(line).border_color(paint(s.side_line)) }
+}
+
+pub fn start_panel_title(band: Div) -> Div {
+    let l = &s().panel;
+    band.h(px(l.title_height)).flex_none().border_b(px(t().size.border)).border_color(paint(l.title_line))
+}
+
+/// What the panel is about.
+pub fn start_panel_name<E: Styled>(name: E) -> E {
+    let l = &s().panel;
+    name.text_size(px(l.name)).font_weight(FontWeight(l.name_weight)).text_color(paint(t().bridge.text))
+}
+
+pub fn start_panel_section(section: Div) -> Div {
+    section.border_t(px(t().size.border)).border_color(paint(s().panel.line))
+}
+
+pub fn start_panel_heading<E: Styled>(heading: E) -> E {
+    let l = &s().panel;
+    heading.line_height(px(l.heading_line)).text_size(px(l.heading)).font_weight(FontWeight(l.heading_weight)).text_color(paint(l.heading_ink))
+}
+
+pub fn start_panel_value<E: Styled>(value: E) -> E {
+    let l = &s().panel;
+    value.line_height(px(20.)).text_size(px(l.value)).font_weight(FontWeight(l.value_weight)).text_color(paint(t().bridge.text))
+}

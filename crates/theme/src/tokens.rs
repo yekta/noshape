@@ -78,6 +78,7 @@ tokens! {
         keys: KeysLook,
         menu: MenuLook,
         select: SelectLook,
+        start: StartLook,
         tooltip: TooltipLook,
         view3d: View3d,
         bridge: Bridge<Color>,
@@ -410,6 +411,132 @@ tokens! {
 }
 
 tokens! { MenuOn { fill: Color, text: Color } }
+
+tokens! {
+    /// The Documents page.
+    StartLook {
+        page: Color,
+        page_line: Color,
+        page_radius: f32,
+        page_gap: f32,
+        bar: Color,
+        bar_line: Color,
+        side: Color,
+        side_line: Color,
+        caption: f32,
+        title: f32,
+        title_weight: f32,
+        quiet: Color,
+        split: Color,
+        split_line: f32,
+        nav: StartNav,
+        create: StartCreate,
+        search: StartSearch,
+        table: StartTable,
+        tile: StartTile,
+        switch: StartSwitch,
+        panel: StartPanel,
+    }
+}
+
+tokens! {
+    StartNav {
+        height: f32,
+        label_height: f32,
+        side: f32,
+        inset: f32,
+        gap: f32,
+        radius: f32,
+        text: f32,
+        label_text: f32,
+        on_weight: f32,
+        mark: f32,
+        on: Color,
+        on_text: Color,
+        hover: Color,
+    }
+}
+
+tokens! {
+    StartCreate {
+        width: f32,
+        height: f32,
+        radius: f32,
+        fill: Color,
+        hover: Color,
+        text: Color,
+        ring: Color,
+    }
+}
+
+tokens! {
+    StartSearch {
+        width: f32,
+        height: f32,
+        radius: f32,
+        fill: Color,
+        line: Color,
+        focus: Color,
+        focus_line: f32,
+        hover: Color,
+    }
+}
+
+tokens! {
+    StartTable {
+        text: f32,
+        line: Color,
+        hover: Color,
+        on: Color,
+        head_text: f32,
+        head_weight: f32,
+        head_ink: Color,
+        head_line: Color,
+        head_hover: Color,
+        divider: Color,
+        divider_width: f32,
+        sort: Color,
+        sort_other: Color,
+        sort_idle: Color,
+    }
+}
+
+tokens! {
+    StartTile {
+        radius: f32,
+        folder: Color,
+        fill: Color,
+        line: Color,
+        picture: Color,
+        shadow: Vec<ShadowLayer>,
+    }
+}
+
+tokens! {
+    /// The panel beside the page: details, properties, versions, notes.
+    StartPanel {
+        name: f32,
+        name_weight: f32,
+        heading: f32,
+        heading_line: f32,
+        heading_weight: f32,
+        heading_ink: Color,
+        value: f32,
+        value_weight: f32,
+        line: Color,
+        title_line: Color,
+        title_height: f32,
+    }
+}
+
+tokens! {
+    StartSwitch {
+        radius: f32,
+        on: Color,
+        hover: Color,
+        line: Color,
+    }
+}
 
 tokens! {
     /// A field that opens a list, in the preferences and the dialogs outside the feature dialog.
