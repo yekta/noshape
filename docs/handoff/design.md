@@ -1,7 +1,8 @@
-# design: current state (2026-12-23 13:24 UTC)
+# design: current state (2026-12-23 13:28 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md; the lead's review:
-/root/lead-scratch/design/review-design-1.md. Print at most ~40 lines per call. Worktrees: noshape-wt/design-theme (now holds
+/root/lead-scratch/design/review-design-1.md. Print at most ~40
+lines per call; end the turn at 180k tokens, unasked. Worktrees: noshape-wt/design-theme (now holds
 land 1, branch agent/design-base), design-ui (branch agent/design-ui, pushed as parked/design-ui, stacked on it), design-handoff
 (detached, only for this file). Scratch: /root/design-scratch.
 
@@ -20,9 +21,9 @@ the new look), the rollback bar; header, OK and Cancel, corners and shadow of th
 One code path: noshape-ui's functions draw from tokens, Classic's tokens hold today's values, shape tokens (`form.tabs`,
 `field.style`, `form.action.marks`, `panel.style` …) choose the drawing.
 
-- Tests of 26ae8a0990 on the Mac: all UI crates and the app, 0 failed (1393 in part-studio-ui).
-- Clippy of all UI crates clean on the Mac up to "the Part Studio's other dialogs". The tests of 29cc66b3df (assembly's dialogs too)
-  run on the Mac: mactest-ymini2.log; app-core and assembly-ui passed. **e9ef662c4b isn't compiled anywhere yet.**
+- Tests of 29cc66b3df (Part Studio's and assembly's dialogs included) on the Mac: all UI crates and the app, 0 failed.
+- **e9ef662c4b (menus, corner tools, notices, toolbar over the rail) isn't compiled anywhere yet.** `allcheck.sh ymini2`, then
+  `mactest.sh ymini2 …` for it started 13:26 in the background (allcheck.log, mactest-ymini2.log): read them first.
 - **Before it lands**: a Classic pixel compare, main's green build against this one, light and dark:
   spark `~/bin/slot bash ~/tmp/design/pxcmp.sh ~/agents/design-ui/src ~/tmp/design/noshape-old ~/agents/design-ui/target/debug/noshape
   ~/tmp/design/px [recordings]`; noshape-old there is main but for one Shell fix in the kernel. pxrep.sh repeats the ones that
@@ -33,7 +34,8 @@ One code path: noshape-ui's functions draw from tokens, Classic's tokens hold to
 - For the lead, in /root/lead-scratch/design/: part-studio-{extrude,hole}-{light,dark}.png, whole windows of 26ae8a0990.
 - `buildpics.sh spark ds-extrude ds-fillet ds-menu ds-measure ds-appearance` runs (logs appbuild-spark.log, pics.log; pictures in
   pics/<theme>/<scene>/): e9ef662c4b with the toolbar over the rail, the feature's icon in the dialog, 30 px rows, thin rollback
-  bar, menus, corner tools as a card, notices under the toolbar. Look at them, fix, copy new ones to the lead's folder.
+  bar, menus, corner tools as a card, notices under the toolbar. It waited behind
+  psui's and bool's builds at 13:28, so no picture of e9ef662c4b exists yet. Look at them, fix, copy new ones to the lead's folder.
 
 ## Open in the new look
 
