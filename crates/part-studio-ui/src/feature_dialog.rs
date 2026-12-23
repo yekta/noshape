@@ -183,6 +183,13 @@ pub struct FeatureDialog {
     /// The query field the Create variable popup left inactive: its picks stay the selection (live
     /// var45-create-from-field s9: the face still selected, no field active).
     idle_query: Option<String>,
+    /// The selection field under the pointer.
+    hovered_query: Option<String>,
+    /// The selection fields active so far, since the dialog opened.
+    activated: std::collections::HashSet<String>,
+    /// The filled field a click made active: its features' rows are drawn selected (`clicked_rows`). `true`: also once
+    /// the pointer leaves it, the field having been active before.
+    clicked_query: Option<(String, bool)>,
     /// The field a removal (a chip's ×, an entity toggled off) left without its auto-advance: refilled to its limit
     /// it keeps the focus until the user leaves it and clicks back in (live behaviours "psui (2026-10-31,
     /// PRIORITY) selection-field auto-advance", rule 6).
@@ -547,6 +554,9 @@ impl FeatureDialog {
             configurable_inputs: false,
             active_query: None,
             idle_query: None,
+            hovered_query: None,
+            activated: Default::default(),
+            clicked_query: None,
             advance_disarmed: None,
             filled_at_open,
             title_edit: None,
@@ -1143,6 +1153,7 @@ impl FeatureDialog {
     /// Returns false if no field is active.
     pub fn add_picks(&mut self, refs: impl IntoIterator<Item = Reference>, cx: &mut Context<Self>) -> bool {
         self.auto_activated = None;
+        self.clicked_query = None;
         self.plane_shows_focus = false;
         let Some((path, filter, max)) = self.active_filter() else { return false };
         // The field's mate connector button on, or a field taking only mate connectors: each pick (a face, an edge, a
@@ -1615,6 +1626,7 @@ impl FeatureDialog {
             }
         }
         self.active_query = Some(path.to_string());
+        self.clicked_query = None;
         if self.advance_disarmed.as_deref() == Some(path) {
             self.advance_disarmed = None;
         }
@@ -1656,11 +1668,37 @@ impl FeatureDialog {
         self.entry_query_pending = None;
         if self.active_query.as_deref() != Some(path) {
             self.advance_disarmed = None;
+            self.activated.extend(self.active_query.take());
+            let again = !self.activated.insert(path.to_string());
+            self.clicked_query = (self.hovered_query.as_deref() == Some(path)).then(|| (path.to_string(), again));
         }
         self.active_query = Some(path.to_string());
     }
 
+    /// Whether the active field's features have their rows drawn selected: the field was clicked while it held them (live
+    /// filled-field-row-1223: until the pointer leaves it, the first time the field is active; from then on until another
+    /// field is, or a pick).
+    pub fn clicked_rows(&self) -> bool {
+        self.clicked_query.as_ref().is_some_and(|(p, _)| self.active_query.as_ref() == Some(p))
+    }
+
+    fn query_hovered(&mut self, path: &str, over: bool, cx: &mut Context<Self>) {
+        if over {
+            self.hovered_query = Some(path.to_string());
+            return;
+        }
+        if self.hovered_query.as_deref() == Some(path) {
+            self.hovered_query = None;
+        }
+        if self.clicked_query.as_ref().is_some_and(|(p, again)| p == path && !again) {
+            self.clicked_query = None;
+            cx.emit(DialogEvent::QueryFocused);
+            cx.notify();
+        }
+    }
+
     fn advance_query_focus(&mut self, from: &str) {
+        self.activated.insert(from.to_string());
         // Onshape (getNextFocusableParameter): the next visible selection
         // field, selection-driven array or ALLOW_ARRAY_FOCUS array, filled or
         // not, other fields skipped (live qa4 r5 s7: Extrude direction picked
@@ -4329,6 +4367,10 @@ impl FeatureDialog {
                             .child(caption)
                             .children(chips)
                             .when(can_reorder, |d| d.child(self.reorder_button(path, cx)))
+                            .on_hover({
+                                let path = path.to_string();
+                                cx.listener(move |this, over: &bool, _, cx| this.query_hovered(&path, *over, cx))
+                            })
                             .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                                 this.user_focus_query(&path_s);
                                 this.plane_shows_focus = true;

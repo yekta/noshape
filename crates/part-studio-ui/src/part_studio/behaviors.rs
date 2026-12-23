@@ -1804,7 +1804,12 @@ impl PartStudioView {
         // A part's creators as before the edited feature (live ui-parity boolean-subtract: Part 1 in Targets lights up
         // Extrude 1 only, not Extrude 2 whose cut the preview shows on it).
         let display = self.edit.as_ref().and(self.ui.preview_before.as_deref()).unwrap_or(&self.display);
+        let clicked = picked.is_some() && self.edit.as_ref().is_some_and(|e| e.dialog.read(cx).clicked_rows());
         for r in picked.as_ref().unwrap_or(&self.selection).iter().chain(&taken_from) {
+            // Drawn selected instead (picked_features).
+            if clicked && matches!(r, Reference::Feature(_) | Reference::Sketch(_)) {
+                continue;
+            }
             // A dialog pick that no longer resolves lights nothing: it selects its feature's row instead (picked_features),
             // a resolving pick of the same feature still lights it (live ce438-fillet-edge-repick s26).
             if picked.is_some() && self.unresolved_pick_creator(r).is_some() {
@@ -1916,8 +1921,11 @@ impl PartStudioView {
     pub(super) fn picked_features(&self, cx: &App) -> HashSet<FeatureId> {
         let Some(e) = self.edit.as_ref() else { return HashSet::new() };
         // A Plane feature's plane selects its row too (live de49-replaceface-follows-plane s34).
-        e.dialog.read(cx).active_refs().iter().filter_map(|r| match r {
+        let d = e.dialog.read(cx);
+        let clicked = d.clicked_rows();
+        d.active_refs().iter().filter_map(|r| match r {
             Reference::FeaturePlane(f) => Some(*f),
+            Reference::Feature(f) | Reference::Sketch(f) if clicked => Some(*f),
             _ => self.unresolved_pick_creator(r),
         }).collect()
     }

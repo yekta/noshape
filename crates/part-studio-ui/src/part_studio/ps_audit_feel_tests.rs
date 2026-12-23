@@ -961,6 +961,50 @@ fn a_form_tags_flat_view_sketch_stays_active_once_picked(cx: &mut TestAppContext
     assert_eq!(got, (vec![Reference::Sketch(flat.0)], Some("flatFormSketch".to_string())), "Sketch 2 in, the field still active");
 }
 
+/// Live2 filled-field-row-1223 (hm1222-fieldrow-tag, -tag2): a Tag's Sketch for flat view holding Sketch 2, clicked
+/// while Part to add is active: Sketch 2's row is drawn selected; the pointer away, it is related. Clicked again after
+/// another field, it stays selected with the pointer away.
+#[gpui::test]
+fn a_filled_field_clicked_draws_its_features_row_selected(cx: &mut TestAppContext) {
+    let doc = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "circle": [[0, 10], [15, 10]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "10 mm", "operationType": "NEW" } },
+        { "type": "newSketch", "name": "Sketch 2", "plane": "Top", "shapes": [{ "corner_rectangle": [[60, 0], [80, 20]] }] }
+    ] });
+    let (window, view) = part_studio_from(cx, "audit-tag-filled-field", Some(doc));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.bodies.len() == 1);
+    let (part, flat) = cx.update(|cx| {
+        let v = view.read(cx);
+        let id = v.studio(cx).and_then(|s| s.features.iter().find(|f| f.name == "Sketch 2")).map(|f| f.id).expect("Sketch 2");
+        (Reference::Body(v.display.bodies[0].id.clone()), id)
+    });
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("tag", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let d = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+    cx.update(|cx| d.update(cx, |d, cx| {
+        d.set_value("tagPurpose", noshape_model::ParamValue::Enum("FORM".into()), cx);
+        d.set_value("positivePart", noshape_model::ParamValue::Query(vec![part]), cx);
+        d.set_value("flatFormSketch", noshape_model::ParamValue::Query(vec![Reference::Sketch(flat)]), cx);
+        d.active_query = Some("positivePart".into());
+    }));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let mut got = Vec::new();
+    for (field, away) in [("flatFormSketch", false), ("flatFormSketch", true), ("positivePart", false), ("flatFormSketch", false), ("flatFormSketch", true)] {
+        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+        let at = vcx.debug_bounds(if field == "positivePart" { "q-positivePart" } else { "q-flatFormSketch" }).expect(field);
+        let at = at.origin + gpui_kit::point(at.size.width - px(12.), px(8.));
+        if away {
+            vcx.simulate_mouse_move(gpui_kit::point(px(900.), px(600.)), None, gpui_kit::Modifiers::default());
+        } else {
+            vcx.simulate_mouse_move(at, None, gpui_kit::Modifiers::default());
+            vcx.simulate_click(at, gpui_kit::Modifiers::default());
+        }
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        got.push(cx.update(|cx| (view.read(cx).picked_features(cx).contains(&flat), view.read(cx).related_features(cx).contains(&flat))));
+    }
+    assert_eq!(got, [(true, false), (false, true), (false, false), (true, false), (true, false)], "Sketch 2's row (selected, related): clicked, away, Part to add, clicked again, away");
+}
+
 /// Live tg166-tag-reedit (TAG-FORM-RELATED-ROW): Tag 1 reopened with Part 1 in Part to add relates Extrude 1 and Tag 1;
 /// Part 1 taken out relates nothing; picked again it relates Tag 1 only.
 #[gpui::test]
