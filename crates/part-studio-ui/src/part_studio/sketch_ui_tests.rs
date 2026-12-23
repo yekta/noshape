@@ -8018,12 +8018,28 @@ fn two_parts_faces_give_the_two_parts_menu(cx: &mut TestAppContext) {
     // Part 1's row and Part 2's top (live appearance-1123 q3-part-plus-face-menu): the two parts' menu too.
     let part1 = cx.update(|cx| view.read(cx).display.bodies.iter().find(|b| b.face_refs.contains(&top1)).map(|b| b.id.clone()).expect("Part 1"));
     view.update(cx, |v, cx| {
-        v.selection = vec![Reference::Body(part1), top2.clone()];
+        v.selection = vec![Reference::Body(part1.clone()), top2.clone()];
         v.refresh_scene(false, cx);
     });
+    let (part1b, top2b) = (part1.clone(), top2.clone());
     let rows = menu(cx, top2);
     let wanted = ["Hide 2 parts", "Copy 2 items", "Delete 2 parts…", "Edit appearance for 2 parts…"];
     assert!(wanted.iter().all(|w| rows.iter().any(|r| r == w)), "a part row and a face: {rows:?}");
+    // Part 1's top selected, the menu on Part 2's: Check interference takes Part 1 alone (live overlap-two-parts-menu-rows s6).
+    view.update(cx, |v, cx| {
+        v.selection = vec![top1.clone()];
+        v.refresh_scene(false, cx);
+    });
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.open_context_menu(Some(noshape_scene::builder::PickTarget { reference: top2b, kind: noshape_scene::builder::PickKind::Face, anchor: None }), gpui_kit::point(px(600.), px(100.)), w, cx))).unwrap();
+    draw(cx, window);
+    let item = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("menu:Check interference…").expect("Check interference…").center();
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(item, gpui_kit::Modifiers::default());
+    draw(cx, window);
+    let (selection, analyzed) = cx.update(|cx| {
+        let v = view.read(cx);
+        (v.selection.clone(), v.ui.analysis_tool.as_ref().map(|t| t.selection.clone()))
+    });
+    assert_eq!((selection, analyzed), (vec![Reference::Body(part1b.clone())], Some(vec![Reference::Body(part1b)])));
 }
 
 /// Live appearance-1123 (qa FEEL-APPEAR-PANEL-FA-ROWS): each face appearance sits under its part in the Appearances

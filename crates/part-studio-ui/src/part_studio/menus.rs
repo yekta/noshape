@@ -647,7 +647,18 @@ impl PartStudioView {
                             Some(b) if this.frame_of_ref(&rs).is_none() => this.section_part(&b, w, cx),
                             _ => this.section_through(rs.clone(), w, cx),
                         })))
-                        .item(item("Check interference…", selecting(|this, w, cx| this.toggle_analysis_tool(super::analysis_tools::ToolKind::Interference, w, cx))))
+                        // Only the selection's parts, not the one right-clicked beside them (live overlap-two-parts-menu-rows s6).
+                        .item(item("Check interference…", Box::new(move |this, w, cx| {
+                            let mut selected: Vec<BodyId> = Vec::new();
+                            for b in this.selection.iter().filter_map(|r| this.owning_body(r)) {
+                                if !selected.contains(&b) {
+                                    selected.push(b);
+                                }
+                            }
+                            this.selection = selected.into_iter().map(Reference::Body).collect();
+                            this.hover = None;
+                            this.toggle_analysis_tool(super::analysis_tools::ToolKind::Interference, w, cx)
+                        })))
                         .separator()
                         .item(icon_item(&format!("Copy {n} items"), "menu-copy", parts(|this, b, _, cx| this.copy_parts(&b, cx))))
                         .separator()
