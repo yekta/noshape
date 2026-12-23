@@ -1,4 +1,4 @@
-# design: current state (2026-12-23 21:30 UTC)
+# design: current state (2026-12-23 21:40 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md; the lead's reviews:
 /root/lead-scratch/design/review-design-1.md and -2.md. Print at most ~40 lines per call; end the turn at 180k tokens, unasked.
@@ -7,23 +7,34 @@ parked/design-ui), design-theme (detached, only for this file). Scratch: /root/d
 
 ## Land 1 is on main (f3f939f9); look has been told
 
-## Land 2: `41379bd238` (parked/design-land2), checked out in design-handoff; not queued yet (21:10: its compare is read, six fixes to do)
+## Land 2: `b7401e6c28` (parked/design-land2), in design-handoff, rebased onto main 21:40; not queued: its checks still run
 
-- Tests of theme, ui, app-core, part-studio-ui and drawing-ui passed on ymini (1794 passed, 0 failed). It merges cleanly with main and with look's fcef60af.
-- **Second Classic compare read (21:29): 101 of 142 pictures the same, 41 different. Not ready to land: six small changes to Classic are real.**
-  Fix them in design-handoff (and carry the fix into design-ui), then compare again the 11 scenes named here, not all of them:
-  1. the form slider's filled track in dark is darker than before (extrude-symmetric.dark 01, 73x2 at 495,510);
-  2. the ✓ of a ticked checkbox is smaller, and in dark its light blue outline is gone (extrude-symmetric 02, fillet-asymmetric-toggle 02, sketch-key-m 01);
-  3. "Delete profile", disabled, has a slightly other grey, by 6 levels (prefs-shortcuts-tabs, all);
-  4. the bold tooltip ("Direction") is 2 px wider and 1 px higher (extrude-end-type-up-to-face 03);
-  5. an open or focused dropdown's blue underline is 2 px thick, was 1 (plane-mid-plane 02, 194x1 at 488,259);
-  6. the sketch dialog's foot button stands 1 px further left (sketch-key-m, at x 684).
-  Noise: docs-columns-all (the clock), appearance-part-mixer-tab 03 (the caret), view-cube-iso.light 03 (the old build differs from itself by the
-  same 15329 px). **Open: view-cube-iso 01 and measure-two-faces.dark 05**, where the old build gave the same picture twice and the new one another.
-  Pictures on spark: ~/tmp/design/px2/a (old) and b (new); enlarged pairs /root/design-scratch/pxz.png.
-- Compare good: run land.sh from design-handoff in the background with NOSHAPE_LAND_QUEUE_HOST=vibe2.
+- The six Classic differences are fixed (slider's filled track, tick and its outline, disabled buttons, tooltip, a dropdown's line, the sketch
+  dialog's foot). Also fixed, seen in no picture: Classic's disabled main, Cancel and red buttons had changed. Before the rebase this was `2ba0dcbe6f`.
+- The rebase met look's newer plane colours in light.toml and dark.toml; look's stand, nothing else conflicted.
+- **Running, all on `2ba0dcbe6f` (started 21:38; none has a result yet)**; read the logs in /root/design-scratch:
+  l2clip.log (clippy, ymini), l2test.log (tests of ui, theme, app-core, part-studio-ui, spark), clip.log (design-ui's clippy, ymini2).
+- **The small Classic compare waits for spark's slot** (~/tmp/design/small.sh, log small.log there, "exit N" at its end). It builds
+  ~/agents/design-handoff/src there, which must stay at `2ba0dcbe6f` till then (noshape-old has the same base): don't run rb.sh from
+  design-handoff on spark before it is done. Seven scenes, then old and new each twice on view-cube-iso and measure-two-faces. The lead: if the
+  old build differs from itself there, they are noise and don't hold the land.
+- All good: land.sh from design-handoff in the background, NOSHAPE_LAND_QUEUE_HOST=vibe2. Then design-ui: its own Classic compare, land,
+  tell look about `[icon] secondary-line`.
 
-## agent/design-ui `a03c6cc285` (parked/design-ui), rebased onto `41379bd238`
+## Pictures (of a03c6cc285, before look's icons): fetched to /root/design-scratch/pics; not yet given to the lead
+
+- Good: Part Studio, feature dialog, dropdown, context menu, sketch with its dimension field, hole dialog, Documents page, light and dark.
+  The user's set must come from a build with look's icons: after the rebase, run buildpics.sh on spark again (ticket.sh design-ui).
+- Found in them and fixed in design-ui (**not compiled when written, clip.log tells; not seen in a picture yet**): the slider's filled side in dark, the Documents
+  page's menus (hard white outline), Mass and section properties (filled fields, switches, beside the list instead of over it), and nine
+  other panels that open in the feature dialog's place (`form_placed`). ds-asm showed the Part Studio; its scene now starts in two-blocks.
+- ds-appearance was not taken again. The "Mass" values keep lines under them.
+- **Fade check run: 16 of 21 steps change once, five more often** (tool, rail and strip hover, opening a dialog, switch on). Probably tooltips
+  fading in over the measured place, for the switch the flip button that appears there; not proven. fades.py now saves the frames of such
+  steps (~/tmp/design/fades-<step>.png), the switch steps use Symmetric.
+- Mention with the pictures: the swatch in Classic dark is fixed for every theme.
+
+## agent/design-ui `df57814d03` (parked/design-ui), rebased onto `b7401e6c28`; what is said to be checked below was checked on `a03c6cc285`
 
 - **New: the assembly's right strip and its list's filter field** (from look's pictures) use the Part Studio's components (`strip`, `strip_cell`;
   new `search_line`, `search_box`, `search_toggle` in crates/ui/src/form.rs, with their own pointer walk). Classic keeps its measures by
@@ -34,10 +45,6 @@ parked/design-ui), design-theme (detached, only for this file). Scratch: /root/d
 - Checked: clippy of all 14 app crates 0 problems (all in). Tests of ui, theme and assembly-ui 328 passed, 0 failed, but on the tree **before**
   input_box; the guard's 2 tests pass on the commit. **All app crates pass on the commit: 2282 passed,
   0 failed, 19 ignored.**
-- **The check for fades is written, not run**: ~/tmp/design/fades.sh and fades.py on spark (counts how often the picture changes after each move
-  or click; steps in fades.txt, their places read off a picture). It runs by itself after the pictures; its lines are at the end of
-  buildpics.log, windows in fades-start.png and fades-end.png (look at them: were the clicks where they should be?).
-- The picture job on spark has this commit (resynced while it waits) and a new scene, ds-asm.
 
 - **All 13 pointer walks pass in all four themes** (ymini2, 19:46, with theme and ui: 23 passed, 0 failed). Fixed: the tabs reach the top of their bar
   (across a container the reach is 20 px, along it 12), buttons that share a border (Classic's strip) meet in its middle. The rail's and
@@ -45,10 +52,6 @@ parked/design-ui), design-theme (detached, only for this file). Scratch: /root/d
 - Clippy over all 14 app crates: no problem in our crates (ymini, 19:47).
 - Tests of drawing-ui, history-ui and app: 340 passed, 0 failed, on the tree **before** the rebase and before the icon rows below.
 - **Tests of all app crates on the rebased tree: 2304 passed, 0 failed, 19 ignored** (both Macs, before the state change below).
-- **Waiting on spark** (queued again 20:51 the same way, right after the compare; log ~/tmp/design/buildpics.log): app build and pictures into
-  ~/tmp/design/pics there, to be fetched to /root/design-scratch/pics: ds-extrude (dialog,
-  then its dropdown), ds-sketch-part (dimension field beside the bracket), ds-menu, ds-docs (its start was missing before), ds-hole, ds-measure.
-- Then: the best pictures to /root/lead-scratch/design/, one line to the lead. They have look's new icons only if that land is under them.
 - Land it like land 2, after look's fcef60af (no conflict with it as of 19:43). No Classic compare of it has run yet: it needs one too.
 - **States switch at once (user's rule, lead 19:58)**: crates/ui has no transition; the one found is the component library's checkbox tick (a
   spring, 13 checkboxes). `theme::states_at_once` (app-core, called from main.rs) sets the library's `duration_fast` and springs to zero, which
