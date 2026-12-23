@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-23 15:55)
+# QA handoff (agent qa; current state only, updated 2026-12-23 15:50)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,7 +7,7 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-23 15:55 UTC)
+## RESUME HERE (12-23 15:50 UTC)
 Waiter: `sleep 5; bash /root/qa-scratch/bin/wait4.sh` (run_in_background, timeout 7200000; re-arm after each fire; `pgrep -f 'bin/[w]ait4.sh'`: it dies with the session). Every new "qa cut" line in /tmp/lead/qa-alerts fires it. Standing OK (lead 14:0x): read each result and go on without waiting; only a NO-GO that changes the branch, and the tag, are the lead's.
 One look at everything: `bash bin/st.sh`. Results and PENDING lines: /root/qa-scratch/scores-1212.txt. agent_status right before every message_agent; >200k -> PENDING line / lead relay. A final reply doesn't always reach the lead in time: anything urgent goes by message_agent.
 
