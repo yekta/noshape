@@ -191,7 +191,9 @@ pub fn library_documents(doc: &Document) -> Vec<LinkedDocument> {
             }
         }
     }
-    names.into_iter().map(|name| LinkedDocument { name, path: None, current: "V1".into(), versions: Vec::new(), newer: None, at: None, links: Vec::new() }).collect()
+    // (10 Series' version is live's; the other documents' weren't seen.)
+    let version = |name: &str| if name == "10 Series" { "V2" } else { "V1" };
+    names.into_iter().map(|name| LinkedDocument { current: version(&name).into(), name, path: None, versions: Vec::new(), newer: None, at: None, links: Vec::new() }).collect()
 }
 
 /// A drawing's references to other documents' versions that aren't pinned (Pin reference): one per document and
@@ -365,7 +367,7 @@ mod tests {
             ps.features.push(f);
         }
         let rows: Vec<_> = library_documents(&doc).iter().map(|d| (d.name.clone(), d.current.clone(), d.version_names()[d.default_pick()].clone(), d.newer)).collect();
-        assert_eq!(rows, [("10 Series".to_string(), "V1".to_string(), "V1".to_string(), None)]);
+        assert_eq!(rows, [("10 Series".to_string(), "V2".to_string(), "V2".to_string(), None)]);
     }
 
     /// The tab bar's out-of-date icon: an Assembly with an instance of

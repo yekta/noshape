@@ -838,7 +838,8 @@ impl AssemblyView {
         let Some(m) = self.ui.ref_manager.take() else { return };
         let mut updated: Vec<(String, String)> = Vec::new();
         for (i, d) in m.docs.iter().enumerate() {
-            if m.tab == 1 && !m.checked.contains(&i) {
+            let updates = if m.tab == 1 { m.checked.contains(&i) } else { d.newer };
+            if !updates {
                 continue;
             }
             let to = d.pick_label(m.chosen.get(&i).copied().unwrap_or(0));
@@ -875,7 +876,8 @@ impl AssemblyView {
         use crate::reference_panel::{ReferenceAct, ReferencePanel, ReferenceRow};
         let m = self.ui.ref_manager.as_ref()?;
         let pick = |i: usize| m.chosen.get(&i).copied().unwrap_or(0);
-        let rows = m.docs.iter().enumerate().map(|(i, d)| ReferenceRow { name: d.name.clone(), current: d.current.clone(), to: d.pick_label(pick(i)), checked: m.checked.contains(&i), thumbnail: d.thumbnail.clone() }).collect();
+        // Update to latest lists only what has a newer version (live hm1223-refdlg).
+        let rows = m.docs.iter().enumerate().filter(|(_, d)| m.tab == 1 || d.newer).map(|(i, d)| ReferenceRow { name: d.name.clone(), current: d.current.clone(), to: d.pick_label(pick(i)), checked: m.checked.contains(&i), thumbnail: d.thumbnail.clone() }).collect();
         // This document's own row (Change to version…) isn't a newer one (live asm-menu-change-to-version).
         let panel = ReferencePanel {
             tab: m.tab,

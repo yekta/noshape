@@ -943,6 +943,11 @@ fn the_reference_manager_updates_all_or_a_picked_version(cx: &mut TestAppContext
     click(cx, "rm-update");
     assert_eq!(version(cx), "V2");
     assert_eq!(shown(cx), (true, json!(["Newer versions available for 0 documents", ["V2 ⇨ V2", false]]), false), "after the update");
+    // Live hm1223-refdlg: a ticked row that changes nothing leaves Update selected off; Update to latest lists nothing.
+    click(cx, "rm-check-0");
+    assert_eq!(shown(cx), (true, json!(["Newer versions available for 0 documents", ["V2 ⇨ V2", true]]), false), "V2 ⇨ V2 ticked");
+    click(cx, "rm-tab-latest");
+    assert_eq!(shown(cx), (false, json!(["Newer versions available for 0 documents"]), false), "nothing newer");
     VisualTestContext::from_window(w, cx).simulate_keystrokes("escape");
     assert!(ws.read_with(cx, |ws, _| ws.reference_manager.is_none()), "Escape closes the panel");
     open(cx);

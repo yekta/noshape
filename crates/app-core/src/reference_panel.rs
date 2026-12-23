@@ -46,9 +46,10 @@ pub enum ReferenceAct {
 pub type OnReference = Rc<dyn Fn(ReferenceAct, &mut Window, &mut App)>;
 
 impl ReferencePanel {
-    /// Update all needs a newer version, Update selected a ticked row (live ver-linked-selective-update).
+    /// Update all needs a newer version, Update selected a ticked row that changes (live ver-linked-selective-update;
+    /// "V2 ⇨ V2" ticked leaves it off, hm1223-refdlg).
     pub fn enabled(&self) -> bool {
-        if self.tab == 0 { self.newer > 0 } else { self.rows.iter().any(|r| r.checked) }
+        if self.tab == 0 { self.newer > 0 } else { self.rows.iter().any(|r| r.checked && r.to != r.current) }
     }
 
     fn info(&self) -> String {
