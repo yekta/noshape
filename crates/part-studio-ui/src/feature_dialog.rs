@@ -4905,8 +4905,8 @@ impl FeatureDialog {
                     row = row.child(
                         h_flex()
                             .w_full()
-                            .pr(px(4.))
-                            .child(div().w(px(88.)).flex_none().pr(px(6.)).flex().justify_end().text_size(px(12.)).text_color(gpui_kit::rgb_static(0x999999)).truncate().child(name))
+                            .pr(px(noshape_ui::level_end()))
+                            .child(noshape_ui::level_label().truncate().child(name))
                             // Named by its level too: live's runner takes Hole's "Hole type" by its label
                             // (ev1212-hole-countersink s10).
                             .child({

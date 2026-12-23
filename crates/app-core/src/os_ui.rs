@@ -503,6 +503,7 @@ pub fn message_bubble(id: impl Into<ElementId>, kind: impl Into<BubbleKind>, mes
         .py(px(4.))
         .gap(px(10.))
         .rounded(px(5.25))
+        .when(noshape_ui::floating(), noshape_ui::form_edge)
         .bg(fill)
         .border_1()
         .border_color(outline)

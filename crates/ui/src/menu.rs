@@ -19,6 +19,16 @@ pub fn menu() -> Div {
         .text_color(paint(t.text.primary))
 }
 
+/// The box of a menu that lays its rows out itself.
+pub fn menu_frame<E: Styled>(frame: E) -> E {
+    let t = t();
+    frame.p(px(t.menu.inset)).rounded(px(t.radius.popup)).bg(paint(t.surface.raised)).border_color(paint(t.border.subtle)).shadow(shadow(|s| &s.popup))
+}
+
+pub fn menu_row_corner<E: Styled>(row: E) -> E {
+    row.rounded(px(t().menu.corner))
+}
+
 /// One command of a menu, with its icon and keys. `danger` marks one that deletes.
 pub fn menu_item(id: impl Into<ElementId>, icon: Option<AnyElement>, name: impl Into<SharedString>, keys: &str, danger: bool, state: State) -> Stateful<Div> {
     let t = t();

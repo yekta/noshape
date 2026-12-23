@@ -18,11 +18,12 @@ use std::cell::Cell;
 use std::rc::Rc;
 
 /// Row height and text size (live).
-const ROW_H: f32 = 22.;
+fn menu_row_h() -> f32 {
+    noshape_ui::t().menu.row
+}
 /// Chrome's native `<select>` list shows at most 20 rows, then scrolls (live tx199-font-pick "picked": 20 of 32
 /// fonts, Open Sans the last one shown).
 const NATIVE_ROWS: usize = 20;
-const TEXT: f32 = 12.;
 /// Text inset from the menu's left edge, and the icon's.
 const TEXT_X: f32 = 36.;
 const ICON_X: f32 = 11.;
@@ -463,14 +464,14 @@ impl OsMenu {
     /// Icon-less list style (13 px text, 17 px inset), as on the documents page.
     /// A right-click menu's height (22 px rows, 1 px separators, its 1 px border), for placing it before it is drawn.
     pub fn context_height(&self) -> Pixels {
-        let (row, sep) = (self.row_height.unwrap_or(ROW_H), 1. + 2. * self.sep_margin);
+        let (row, sep) = (self.row_height.unwrap_or(menu_row_h()), 1. + 2. * self.sep_margin);
         px(self.pad() + self.items.iter().map(|i| if matches!(i, OsMenuItem::Separator) { sep } else { row }).sum::<f32>())
     }
 
     /// The row `y` below the menu's top edge (in its 1 px border) shows hovered, as a pointer resting there when it
     /// opens (live: a menu opened above the pointer has it on its last row).
     pub fn hover_at(&mut self, y: Pixels) {
-        let (row, sep) = (self.row_height.unwrap_or(ROW_H), 1. + 2. * self.sep_margin);
+        let (row, sep) = (self.row_height.unwrap_or(menu_row_h()), 1. + 2. * self.sep_margin);
         let mut top = self.pad() / 2.;
         for (ix, i) in self.items.iter().enumerate() {
             let h = if matches!(i, OsMenuItem::Separator) { sep } else { row };
@@ -484,13 +485,18 @@ impl OsMenu {
 
     /// Its rows' and separators' height inside the 1 px border (as [`OsMenu::hover_at`] lays them out).
     pub fn content_height(&self) -> f32 {
-        let (row, sep) = (self.row_height.unwrap_or(ROW_H), 1. + 2. * self.sep_margin);
+        let (row, sep) = (self.row_height.unwrap_or(menu_row_h()), 1. + 2. * self.sep_margin);
         self.pad() + self.items.iter().map(|i| if matches!(i, OsMenuItem::Separator) { sep } else { row }).sum::<f32>()
     }
 
     /// Its border above and below the rows, and the documents page's 1 px padding.
     fn pad(&self) -> f32 {
-        if self.documents { 4. } else { 2. }
+        if self.documents { 4. } else if self.framed() { 2. + 2. * noshape_ui::t().menu.inset } else { 2. }
+    }
+
+    /// Drawn as the theme's own popup, not as the system's list or a field's options.
+    fn framed(&self) -> bool {
+        noshape_ui::floating() && !self.documents && !self.native && self.select.is_none()
     }
 
     pub fn list_no_icons(mut self) -> Self {
@@ -736,17 +742,17 @@ impl Render for OsMenu {
         } else if native {
             (27., 6., 18., 10., 14.)
         } else if self.camera {
-            (ROW_H, 6., ICON, 27., 12.)
+            (menu_row_h(), 6., ICON, 27., 12.)
         } else if self.select.is_some() {
             // Selects with icons (assembly mate type) put the text after the icon.
             (26., 6., 18., if any_icon { 30. } else { 10. }, 14.)
         } else if self.toolbar {
             (26., 4., 18., 30., 13.33)
         } else if self.plain {
-            (ROW_H, ICON_X, ICON, 17., 13.)
+            (menu_row_h(), ICON_X, ICON, 17., 13.)
         } else {
             // Live: text 36 px in when an item has an icon, else 17 px.
-            (ROW_H, ICON_X, ICON, if any_icon || any_check { TEXT_X } else { 17. }, TEXT)
+            (menu_row_h(), ICON_X, ICON, if any_icon || any_check { TEXT_X } else { 17. }, noshape_ui::t().menu.text)
         };
         let row_h = self.row_height.unwrap_or(row_h);
         // A long native list opens scrolled just far enough to show its checked row, at the bottom (Chrome; live
@@ -766,7 +772,8 @@ impl Render for OsMenu {
         let truncate = self.truncate;
         let active_checked = self.active_checked;
         let window_w = window.viewport_size().width;
-        let hover_bg = gpui_kit::rgb(0xdef1fb);
+        let framed = self.framed();
+        let hover_bg = if framed { crate::theme::rgba(noshape_ui::t().row.hover) } else { gpui_kit::rgb(0xdef1fb) };
         let bounds = self.bounds.clone();
         let menu_bounds = bounds.get();
         // Top of each row inside the menu (1 px border; context menus have
@@ -833,6 +840,7 @@ impl Render for OsMenu {
                         .when(wraps, |d| d.min_h(px(row_h)).py(px(2.)).line_height(px(18.)))
                         .when(!wraps, |d| d.h(px(row_h)).whitespace_nowrap())
                         .w_full()
+                        .when(framed, noshape_ui::menu_row_corner)
                         .pl(px(text_x))
                         .pr(px(if plain_menu { 10. } else { 12. }))
                         .text_size(px(text_sz))
@@ -1020,6 +1028,7 @@ impl Render for OsMenu {
             .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
             .when(documents, |d| d.shadow(Vec::new()).py(px(1.)))
             .when(native, |d| d.shadow(Vec::new()).py(px(1.)).border_color(gpui_kit::rgb_static(if noshape_scene::palette::is_dark() { 0x858585 } else { 0x767676 })))
+            .when(framed, noshape_ui::menu_frame)
             .text_color(pal.text)
             // Live (fs-compact-snippet-menu): the compact toolbar's snippet list is a 675 px box that scrolls.
             .map(|d| match (snippets, max_height) {

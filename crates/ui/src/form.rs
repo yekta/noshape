@@ -23,6 +23,21 @@ pub fn form_place() -> Point<Pixels> {
     point(px(look.left), px(look.top))
 }
 
+/// The name in front of a dropdown of one of a table's levels, e.g. a hole's type and size.
+pub fn level_label() -> Div {
+    let t = t();
+    let label = div().w(px(88.)).flex_none().pr(px(6.));
+    if labels_above() {
+        return label.pl(px(t.space.xxs)).text_size(px(t.font.size.label)).text_color(paint(t.text.secondary));
+    }
+    label.flex().justify_end().text_size(px(12.)).text_color(paint(t.form.level))
+}
+
+/// The room after such a dropdown.
+pub fn level_end() -> f32 {
+    if labels_above() { 0. } else { t().space.xs }
+}
+
 /// The height of a dialog with this much under its header.
 pub fn form_height(body: f32) -> Pixels {
     px(t().form.header.height + body)
