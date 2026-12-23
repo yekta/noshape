@@ -163,6 +163,8 @@ void ends_with_its_faces(const TopoDS_Shape& wall, const std::vector<std::pair<T
   }
 }
 
+constexpr const char* SPENT = "more work than a Shell may take";
+
 bool point_in(const TopoDS_Face& f, gp_Pnt& p, gp_Dir& n);
 // A point inside a face, off its edges.
 bool point_in(const TopoDS_Face& f, gp_Pnt& p, gp_Dir& n)
@@ -372,6 +374,8 @@ bool fitted(Weld& w, const Kept* const K[2], const std::function<bool(double, Pt
   }
   for (int round = 0; round < 10; ++round)
   {
+    if (work_steps(2 * pts.size()))
+      return why = SPENT, false;
     if (std::getenv("NOSHAPE_SHELL_DEBUG"))
       std::fprintf(stderr, "sheets:   weld round %d: %zu points\n", round, pts.size());
     const int                          n  = (int)pts.size();
@@ -1109,6 +1113,8 @@ bool islands_of(const Kept& K, Folds& F, std::string& why)
   {
     const double                  w = b0 + step * i;
     std::vector<std::vector<Gap>> next;
+    if (work_steps(10))
+      return why = SPENT, false;
     for (const Gap& g : gaps_at(w, c0, c1))
     {
       int of = -1;
@@ -3085,6 +3091,8 @@ bool too_thick(const std::vector<TopoDS_Shape>& cavity, const TopoDS_Shape& soli
         if (!within(ends[0]) || std::any_of(ends.begin() + 1, ends.end(), within))
           continue;
         ++wall;
+        if (work_steps(20))
+          return true;
         const gp_Pnt       q(x0 + x, y, z);
         const TopoDS_Shape v     = BRepBuilderAPI_MakeVertex(q).Vertex();
         double             least = 1e300;
@@ -3640,6 +3648,7 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
     BRepTools::UVBounds(sheets[k].face, a0, a1, b0, b1);
     constexpr int N = 40;
     int           gone = 0, held = 0;
+    work_steps(50);
     for (int i = 0; i < N; ++i)
       for (int j = 0; j < N; ++j)
       {
@@ -3683,6 +3692,8 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
         const size_t f = (last_near + i) % faces_kept.size(); // (the last point's first)
         if (boxes[f].IsOut(q))
           continue;
+        if (work_steps(10))
+          return true;
         BRepExtrema_DistShapeShape dd(v, faces_kept[f].face);
         if (near_one = dd.IsDone() && dd.NbSolution() > 0 && dd.Value() < t - 5e-6; near_one)
           last_near = f;
@@ -3832,6 +3843,8 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
         const bool own = sh != sheet_of.end() && faces_kept[k].face.IsSame(sheets[(size_t)sh->second].source);
         if (boxes[k].IsOut(q) && !own)
           continue;
+        if (work_steps(10))
+          return why = SPENT, false;
         BRepExtrema_DistShapeShape dd(v, faces_kept[k].face);
         if (!dd.IsDone() || dd.NbSolution() < 1)
           return why = "a point's distance failed", false;

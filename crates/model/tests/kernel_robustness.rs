@@ -31,8 +31,25 @@ fn en(s: &str) -> ParamValue {
     ParamValue::Enum(s.into())
 }
 
+/// The kernel's own reason for a failed feature (the feature's message is Onshape's), printed with the test's output.
+struct KernelErrors;
+impl log::Log for KernelErrors {
+    fn enabled(&self, m: &log::Metadata) -> bool {
+        m.target().ends_with("regen::features::detail")
+    }
+    fn log(&self, r: &log::Record) {
+        if self.enabled(r.metadata()) {
+            println!("{}", r.args());
+        }
+    }
+    fn flush(&self) {}
+}
+
 impl T {
     fn new() -> Self {
+        if std::env::var_os("NOSHAPE_PERF").is_none() && log::set_logger(&KernelErrors).is_ok() {
+            log::set_max_level(log::LevelFilter::Debug);
+        }
         T { ps: PartStudio::new(), units: UnitPrefs::default(), reg: Regenerator::new() }
     }
     fn fork(&self) -> Self {

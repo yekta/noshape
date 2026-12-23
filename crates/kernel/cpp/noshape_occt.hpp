@@ -271,6 +271,13 @@ inline bool work_step()
     w->hit = true;
   return w->hit;
 }
+// As much work as `steps` of OCCT's checks, done by a loop that makes none (a check comes about every 30 µs on a Mac).
+inline bool work_steps(uint64_t steps)
+{
+  if (t_work != nullptr && t_work->shared == nullptr)
+    t_work->used += steps;
+  return work_step();
+}
 // A work bound for one step (its OCCT pairs serial, so every check is this thread's): `hit` once spent. The outer
 // one comes back after.
 struct ScopedWork
