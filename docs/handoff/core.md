@@ -1,35 +1,43 @@
 # Core modelling (agent "core"): current state
-NOW (12-23 20:51 UTC). Older notes, all of them: docs/handoff/archive/core.md (top = newest).
+NOW (12-23 21:31 UTC). Older notes, all of them: docs/handoff/archive/core.md (top = newest).
 
-ORDER (lead 12-23 19:42): land the half disc fillet with both impeller tickets; BRITATAP-FILL-VOLUME, then BOUNDARY-HELD-FREE-RIM once
-live2's STEPs are there; clean up what has landed. Report only lands and blockers; end the turn at 180k. A land that fails comes first.
+ORDER (lead 12-23 21:08): 1. the user's dock (three fillets), 2. WORKSHOP-PIPE-BSURF-RELAXED (measured, ticked in core-dip), 3. BOUNDARY-HELD-
+FREE-RIM, then FILL-G0-LAYOUT. BRITATAP-FILL-VOLUME stays parked. Report only lands and blockers; end the turn at 180k. Lead 21:32: every
+tool's output goes to a file, at most 40 lines of it printed. A land that fails comes first.
 
-The blend, Loft 3 and the variance test are on main (54a6c461b0, 19:48); worktree, copies and branches removed.
+The half disc fillet is on main (362d51edcd, 21:13); worktree, copies and branches removed.
 
 ## In flight
-1. HALF DISC FILLET: worktree core-i38 (parked/core-i38), QUEUED as 5875a2f9, in the queue's tests since 20:21. Closes IMPELLER-38-OLDER-SAVE
-   and IMPELLER-FILLET-ANSAUG-ERROR. ONCE LANDED: remove the worktree, its copies (core-scratch/rmwt.sh on spark vibe2 ymini ymini2) and branches.
-2. IMPELLER-47-SPEED, first step: worktree core-i47 (parked/core-i47, one commit on core-i38's old one). c2-impeller-loft's Fillet Bohrungssitz
-   Ansaugflasch 1,475 -> 1,235 ms: the rolled ball's walk (geom.cpp foot_near, walk_to_foot) stops at the surface's end, the bosses' cuts run
-   side by side (blend_section.rs). GREEN: parity 0 differences, shapes 0 over 252 documents, times 0 slower, kernel 757, model-core 165,
-   model-data 136, model 857, clippy. OPEN: g++-13 on vibe2 (.g13.sh, "build 0" = green; started 20:44).
-   THEN, with 1 on main: `git rebase --onto origin/main core-i38`-style (only its own commit), doubled tickets, land. It also closes
-   DOCK-SMOOTH-FILLET-FAILS (checked in v0.4.111 on private copies, deleted since). The ticket stays open: aim under 1 s; left are the fuse of 7
-   tools (304 ms) and the cut of 4 pockets (330 ms), the B-rep Boolean's (bool's speed work), unify 93.
-3. After both: remove tmp/core-s4 on ymini2 and ymini.
+1. THE USER'S DOCK (Rib Dip R 1, Rib Dip R Dizi, Halka Dip R, tabs A and C): worktree core-dip, one commit, NOT PUSHED, NOT QUEUED.
+   CAUSE: the three pick only the four corner faces of a groove round the block, and our rule was that picked faces' edges aren't propagated
+   (from one document, live 2202), so the straight floors were left out: "Adjoining edge not filleted." Live does propagate them (live2,
+   fillet-face-chain-1223: one corner face of a block, propagation on: whole outline, 26 faces, 7730.387 mm3; off: that same error).
+   FIX: crates/model-core/src/regen/features/detail.rs `picked_faces_chain`: on over tangent edges that share a face (cf-surface-pattern's
+   ellipse still stops, its next edges lie between other faces). Tests in crates/model/tests/features_a.rs: a_grooves_corner_faces_round_the_
+   whole_groove, a_picked_corner_face_rounds_the_whole_outline.
+   GREEN: model-core 165, model 859, clippy; private copies on vibe2 (deleted since): all 7 tabs of the dock and its AppleWatchDock copy without
+   an error, hat8, hat15, hat15b, macmini-m6, rack, rack2 the same as in v0.4.111.
+   RUNNING: .fin3.sh on ymini2 (main against the fix: parity, shapes.py, feature_times), log core-scratch/dip-fin.log.
+   NEXT: read that log (252 documents; no Ok -> Error; a changed shape only where faces alone are picked, then against live), rebase, doubled
+   tickets, land.sh, one line to the lead. Asked live2 (REQUESTS 21:13, FILLET-FACE-CHAIN 2): the same with a flat face picked.
+2. IMPELLER-47-SPEED, first step: worktree core-i47 (parked/core-i47), QUEUED as 13aaf5a9, in a batch of 3 since 21:13. Once landed: remove
+   worktree, copies (core-scratch/rmwt.sh on spark vibe2 ymini ymini2) and branches; then tmp/core-s4 on ymini and ymini2, but only when 1's run
+   is done: tmp/core-dip/q252 links into it. The ticket stays open (aim under 1 s; left: the B-rep Boolean, bool's).
+3. BOUNDARY-HELD-FREE-RIM: worktree core-rim, one commit, NOT PUSHED. A free quarter circle is a quintic with one simple knot in the middle
+   (features.cpp `arc_spans`, `third_pole` in op_coons_held): lower rim free 804.94 (live 804.913), both free 801.77 (801.715). RUNNING: kernel
+   tests, clippy and a release CLI on ymini (.k.sh, log core-scratch/rim-k.log), g++-13 on vibe2 (rim-g13.log, "build 0" = green). NEXT:
+   patches.py, v0.4.111's CLI against it, over both saves; full parity; land. STILL OPEN: only the upper rim free, 794.27 for 800.175; what is
+   known stands in the ticket (in that commit), the 15 s harness is core-scratch/rim (go.sh, x.py, n.py, r.py).
 
 ## Known
 - BRITATAP-FILL-VOLUME is parked: every order of the side's knots tried, and the tangential part at the collocation points against r.N, the
   turn of N and |D|: none is live's rule (core-scratch/bsurf/NOTE.txt, end). Inside live's band.
 - CHAMFER-FAIL-RETRIES: cli-draft-hang's Chamfer 3 now takes 225 ms (3 op_chamfer 91 ms, of it retries 59; a Boolean 53, two lofts 43). Skipping
   the retries of a too wide chamfer would save 60 ms at most and could lose one that builds: worth little.
-- The user's dock: Rib Dip R 1, Rib Dip R Dizi and Halka Dip R say "Adjoining edge not filleted." on tabs A and C, in every release since
-  v0.4.43 (tab B's build). Not known whether Onshape says so too.
+- c2-surf-workshop-pipe: Fill end's missing vertex is the smooth tip of the inner revolved face, not the Fill (asked live2, REVOLVE-POLE-VERTEX).
 
 ## Next
-1. BOUNDARY-HELD-FREE-RIM: waits for live2's STEPs (REQUESTS 12-23, BOUNDARY-FREE-RIM; none at 20:50).
-2. WORKSHOP-PIPE-BSURF-RELAXED: the INFO is in surfaces.rs (BSURF_RELAXED); measure the pipe's Top and Bottom on main with the blend, then tick.
-3. FILL-G0-LAYOUT (P2; parked/core-fillg0, core-scratch/fill/NOTES-1221.md). The older list: archive, "Next, in order".
+1. FILL-G0-LAYOUT (P2; parked/core-fillg0, core-scratch/fill/NOTES-1221.md). The older list: archive, "Next, in order".
 
 ## Waiting on others
 - c2-config-parts-standoffs Revolve 1 and c2-sm-rocker-enclosure-body: sketch translation (skasm).
