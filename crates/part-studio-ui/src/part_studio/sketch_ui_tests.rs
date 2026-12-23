@@ -9228,15 +9228,15 @@ fn a_mate_connector_picked_at_a_hovered_faces_corner(cx: &mut TestAppContext) {
         glam::DVec3::new(p[0] as f64, p[1] as f64, p[2] as f64)
     });
     // (Moved on the face: a pointer still where it came onto it takes the centroid.)
-    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
-        v.ui.hover_pick = Some(noshape_scene::builder::PickTarget { reference: top.clone(), kind: noshape_scene::builder::PickKind::Face, anchor: None });
-        let at = v.viewport.read(cx).project(corner);
-        for p in [at.map(|a| a - glam::DVec2::new(1.0, 1.0)), at] {
-            v.ui.pointer = p;
+    for off in [1.0, 0.0] {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+            v.ui.hover_pick = Some(noshape_scene::builder::PickTarget { reference: top.clone(), kind: noshape_scene::builder::PickKind::Face, anchor: None });
+            v.ui.pointer = v.viewport.read(cx).project(corner).map(|a| a - glam::DVec2::splat(off));
             v.update_inference(false, w, cx);
-        }
-    }))
-    .unwrap();
+        }))
+        .unwrap();
+        std::thread::sleep(std::time::Duration::from_millis(50));
+    }
     wait_until(cx, window, |cx| view.read(cx).inference_choice().is_some());
     let chosen = cx.update(|cx| view.read(cx).inference_choice().map(|p| p.frame.origin)).unwrap();
     assert!(chosen.distance(corner) < 1e-6, "{chosen} for the corner {corner}");

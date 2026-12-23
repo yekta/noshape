@@ -348,6 +348,28 @@ enum AxisTag {
 /// [`Viewport::label_yields`]: the label's id, the pointer (viewport-local logical px).
 pub type LabelYields = std::rc::Rc<dyn Fn(u64, DVec2, &Viewport, &App) -> bool>;
 
+/// The pointer's first move onto an entity: a face gives its middle for it, its nearest point from the next move on
+/// (live2 12-23 MC-CYL-AXIS-ENDS: rest changes nothing; a second move within the same frame still belongs to the
+/// first, one 50 ms later never does).
+pub struct PointerEntry {
+    at: DVec2,
+    frames: u64,
+    since: std::time::Instant,
+    moved: bool,
+}
+
+impl PointerEntry {
+    /// Whether the pointer, now at `pointer`, has not moved on yet.
+    pub fn holds(&mut self, pointer: DVec2, viewport: &Viewport) -> bool {
+        if self.moved || pointer == self.at {
+            return !self.moved;
+        }
+        self.moved = viewport.window_frames() != self.frames || self.since.elapsed() >= std::time::Duration::from_millis(50);
+        self.at = pointer;
+        !self.moved
+    }
+}
+
 pub struct Viewport {
     gpu: Gpu,
     target_id: u64,
@@ -1122,6 +1144,15 @@ impl Viewport {
     /// The pointer's last position over the viewport (logical px).
     pub fn pointer_position(&self) -> DVec2 {
         self.last_pos
+    }
+
+    /// The pointer comes onto an entity whose points it chooses among ([`PointerEntry`]).
+    pub fn pointer_entry(&self) -> PointerEntry {
+        PointerEntry { at: self.last_pos, frames: self.window_frames(), since: std::time::Instant::now(), moved: false }
+    }
+
+    fn window_frames(&self) -> u64 {
+        self.layouts + self.frames_presented
     }
 
     /// Whether a vertex at viewport px `q` lights with the pointer where it is ([`in_vertex_square`]).

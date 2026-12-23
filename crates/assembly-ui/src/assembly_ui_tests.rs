@@ -2160,6 +2160,9 @@ fn a_faces_connector_takes_a_dot_within_a_50_px_square_else_its_centroid(cx: &mu
             let tf = v.result.occurrences[occ].transform;
             let at = |v: &AssemblyView, p: glam::DVec3, cx: &gpui_kit::App| v.viewport.read(cx).project(tf.transform_point3(p)).unwrap();
             let corner = cands.iter().find(|c| matches!(c.reference, Reference::Implicit { inference: Inference::Vertex, .. })).expect("a corner").frame.origin;
+            // (Past the frame a second move would still belong to the first in.)
+            let a_frame_later = || std::thread::sleep(std::time::Duration::from_millis(50));
+            a_frame_later();
             v.pointer = at(v, corner, cx) + glam::DVec2::new(3.0, 3.0);
             v.update_inference(cx);
             assert!(matches!(cands[v.infer_choice.expect("a choice")].reference, Reference::Implicit { inference: Inference::Vertex, .. }), "the corner 3 px away");
@@ -2169,6 +2172,13 @@ fn a_faces_connector_takes_a_dot_within_a_50_px_square_else_its_centroid(cx: &mu
             v.hover = Some(AsmPickTarget { path: vec![id], reference: (**on).clone(), kind: PickKind::Face, occ, anchor: None });
             v.update_inference(cx);
             assert_eq!(v.infer_choice, Some(0), "entering: the centroid");
+            v.pointer.x += 1.0;
+            v.update_inference(cx);
+            assert_eq!(v.infer_choice, Some(0), "a second move in the same frame: still the centroid");
+            a_frame_later();
+            v.update_inference(cx);
+            assert_eq!(v.infer_choice, Some(0), "at rest: still the centroid");
+            v.pointer.x -= 1.0;
             v.update_inference(cx);
             assert!(matches!(cands[v.infer_choice.expect("a choice")].reference, Reference::Implicit { inference: Inference::Vertex, .. }), "the next move: the corner");
             let corner_ix = cands.iter().position(|c| c.frame.origin == corner).unwrap();

@@ -582,6 +582,8 @@ pub struct AssemblyView {
     /// Inference candidates (body coordinates) for the hovered entity, and the chosen index.
     infer: Option<InferCache>,
     infer_choice: Option<usize>,
+    /// The pointer's first move onto the hovered entity: a face's centroid.
+    infer_entry: Option<crate::viewport::PointerEntry>,
     /// The hovered vertex was reached from a face or edge: its connector glyph shows (live mc-infer-1122 reach-corner
     /// d=6..0); straight from empty space it doesn't.
     infer_vertex_glyph: bool,
@@ -856,6 +858,7 @@ impl AssemblyView {
             pointer: DVec2::ZERO,
             infer: None,
             infer_choice: None,
+            infer_entry: None,
             infer_vertex_glyph: false,
             infer_curved: false,
             mate: None,
@@ -3464,14 +3467,16 @@ impl AssemblyView {
                 self.infer_curved = matches!(h.reference, Reference::Face(_)) && o.is_some_and(|o| !noshape_model::assembly::standard::planar_face(&o.context, Some(&o.body), &h.reference));
                 self.infer = Some((key, h.occ, cands));
                 self.infer_choice = None;
+                self.infer_entry = Some(self.viewport.read(cx).pointer_entry());
                 entered = true;
             }
         }
         let Some((key, occ, cands)) = &self.infer else { return false };
         let Some(o) = self.result.occurrences.get(*occ) else { return false };
         let vp = self.viewport.read(cx);
+        let first_move = self.infer_entry.as_mut().is_some_and(|e| e.holds(self.pointer, vp)) && !locked;
         let points = cands.iter().map(|p| (&p.reference, vp.project(o.transform.transform_point3(p.frame.origin)))).collect();
-        self.infer_choice = noshape_model::assembly::inference::choose(&noshape_model::assembly::inference::OnScreen { on: &key.1, points }, self.pointer, entered);
+        self.infer_choice = noshape_model::assembly::inference::choose(&noshape_model::assembly::inference::OnScreen { on: &key.1, points }, self.pointer, first_move);
         // (Another entity with the same choice index changed too: Shift released by a move over the cylinder top,
         // qa FEEL-MC-ASM-SHIFT-RELEASE.)
         entered || old != self.infer_choice
@@ -3813,6 +3818,8 @@ impl AssemblyView {
                     self.ui.mate_spent = None;
                 }
                 self.update_capture(cx);
+                // (A move's hover can come before its PointerMove.)
+                self.pointer = at;
                 let inf = self.update_inference(cx);
                 if changed || inf {
                     self.refresh_scene(false, cx);

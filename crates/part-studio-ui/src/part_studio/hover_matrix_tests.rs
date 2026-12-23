@@ -2294,16 +2294,17 @@ fn the_mate_connector_feature_infers_as_live(cx: &mut TestAppContext) {
     // Hover (pointer, the pick under it, Shift) and what the inference chose, once its points came.
     let hover = |cx: &mut TestAppContext, at: DVec2, face: &Reference, shift: bool| {
         // (Moved on the face: a pointer still where it came onto it takes the centroid.)
-        cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| {
-            v.ui.hover_raw = Some(T { reference: face.clone(), kind: K::Face, anchor: None });
-            for p in [at + DVec2::new(1.0, 0.0), at] {
+        for p in [at + DVec2::new(1.0, 0.0), at] {
+            cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| {
+                v.ui.hover_raw = Some(T { reference: face.clone(), kind: K::Face, anchor: None });
                 v.ui.pointer = Some(p);
                 v.rehover(cx);
                 v.update_inference(shift, w, cx);
-            }
-            v.refresh_scene(false, cx);
-        }))
-        .unwrap();
+                v.refresh_scene(false, cx);
+            }))
+            .unwrap();
+            std::thread::sleep(std::time::Duration::from_millis(50));
+        }
         wait_until(cx, m.window, |cx| m.view.read(cx).inference_choice().is_some());
         cx.update(|cx| {
             let v = m.view.read(cx);
@@ -2369,8 +2370,8 @@ fn the_mate_connector_feature_infers_as_live(cx: &mut TestAppContext) {
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
-/// Live mc-infer-1122 (3.9 px/mm, iso), the Mate connector feature open. ps-cyl2, -cyl14, -cyl18, -cylL10: a cylinder's
-/// side lights with the connector at the axis midpoint, 7 px below the top rim too; its rim, the connector at that
+/// Live mc-infer-1122 (3.9 px/mm, iso), the Mate connector feature open. ps-cyl2 to -cyl18, -cylL10: a cylinder's
+/// side lights with the connector at the axis midpoint on the first move, 7 px below the top rim too; its rim, the connector at that
 /// circle's centre, only near it. ps-corner: a vertex's core is white. ps-ctop: a round cap's middle has a white mark
 /// under the connector (its rim's centre). After the pick (picked-ps) an edge midpoint, a corner and a face show nothing.
 #[gpui::test]
@@ -2393,24 +2394,57 @@ fn the_mate_connector_feature_marks_a_cylinder_a_vertex_and_a_cap_as_live(cx: &m
     cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| v.start_feature("mateConnector", w, cx))).unwrap();
     wait_until(cx, m.window, |cx| !m.view.read(cx).ui_busy());
     let mut wrong = Vec::new();
-    for (name, on, z, side) in [
-        ("cyl2", [70., 5., 2.], 0., false),
-        ("cyl14", [70., 5., 14.], 10., true),
-        ("cyl18", [70., 5., 18.], 10., true),
-        ("cylL10", [60.5, 15., 10.], 10., true),
+    // Real moves (live2 12-23 MC-CYL-AXIS-ENDS, both takes): the first onto the side gives the axis's middle, the next
+    // one the nearest of its bottom, middle and top on screen, hidden or not; off it and on again starts over.
+    let ends = [0., 10., 20.].map(|z| (z, m.exact(cx, [70., 15., z])));
+    let nearest = |at: DVec2| ends.iter().min_by(|a, b| a.1.distance(at).total_cmp(&b.1.distance(at))).unwrap().0;
+    let chosen = |cx: &mut TestAppContext| {
+        wait_until(cx, m.window, |cx| m.view.read(cx).inference_choice().is_some());
+        cx.update(|cx| {
+            let v = m.view.read(cx);
+            (v.inference_choice().map(|p| p.frame.origin * 1e3), matches!(v.hover, Some(Reference::Face(_))))
+        })
+    };
+    let mut met = Vec::new();
+    for (name, on, rim) in [
+        ("cyl2", [70., 5., 2.], Some(0.)),
+        ("cyl6", [70., 5., 6.], None),
+        ("cyl10", [70., 5., 10.], None),
+        ("cyl14", [70., 5., 14.], None),
+        ("cyl18", [70., 5., 18.], None),
+        ("cylL10", [60.5, 15., 10.], None),
+        ("cylL10 again", [60.5, 15., 10.], None),
     ] {
         m.park(cx);
         let at = m.exact(cx, on);
-        m.pointer.move_to(cx, &m.view, at + DVec2::new(2.0, 0.0));
-        m.pointer.move_to(cx, &m.view, at);
-        wait_until(cx, m.window, |cx| m.view.read(cx).inference_choice().is_some());
-        let (choice, hover) = cx.update(|cx| {
-            let v = m.view.read(cx);
-            (v.inference_choice().map(|p| p.frame.origin * 1e3), v.hover.clone())
-        });
-        if choice.is_none_or(|c| c.distance(DVec3::new(70., 15., z)) > 1e-3) || matches!(hover, Some(Reference::Face(_))) != side {
-            wrong.push(format!("{name}: connector {choice:?} (live z {z}), hover {hover:?} (live the {})", if side { "side" } else { "bottom rim" }));
+        for (step, p) in [("first", at), ("next", at + DVec2::new(1.0, 0.0)), ("back", at)] {
+            m.pointer.move_to(cx, &m.view, p);
+            let z = rim.unwrap_or(if step == "first" { 10. } else { nearest(p) });
+            let (choice, side) = chosen(cx);
+            if rim.is_none() && step != "first" && !met.contains(&(z as i32)) {
+                met.push(z as i32);
+            }
+            if choice.is_none_or(|c| c.distance(DVec3::new(70., 15., z)) > 1e-3) || side != rim.is_none() {
+                wrong.push(format!("{name}, {step} move: connector {choice:?} (live z {z}), the side lit: {side}"));
+            }
         }
+    }
+    if met.len() < 2 {
+        wrong.push(format!("the later moves only met z {met:?}"));
+    }
+    // A second move in the same frame still belongs to the first; the next one counts.
+    m.park(cx);
+    let low = m.exact(cx, [70., 5., 6.]);
+    for x in [0.0, 1.0] {
+        let win = m.pointer.window_point(cx, low + DVec2::new(x, 0.0));
+        gpui_kit::VisualTestContext::from_window(m.window, cx).simulate_mouse_move(win, None, Modifiers::default());
+    }
+    m.pointer.hover_back(cx, &m.view);
+    let quick = chosen(cx).0.map(|c| c.z.round());
+    m.pointer.move_to(cx, &m.view, low);
+    let later = chosen(cx).0.map(|c| c.z.round());
+    if (quick, later) != (Some(10.), Some(nearest(low))) {
+        wrong.push(format!("two moves at once {quick:?} (live 10), a later one {later:?} (live {})", nearest(low)));
     }
     let to = |cx: &mut TestAppContext, on: [f64; 3]| {
         m.park(cx);

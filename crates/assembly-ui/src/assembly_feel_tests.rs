@@ -1420,6 +1420,24 @@ fn a_hovered_cylinder_side_is_outlined_round_its_image(cx: &mut TestAppContext) 
         let across = glam::DVec3::new(-front.y, front.x, 0.0);
         (vp.project(c + front * r).unwrap(), vp.project(c + front * r + up).unwrap(), vp.project(c + across * r).unwrap())
     });
+    // The connector: the axis's middle on the first move onto the side, the nearest of its middle and ends from the next
+    // (live2 12-23 MC-CYL-AXIS-ENDS); off it and on again starts over.
+    let low = side + (side - top_front) * 0.8;
+    let inference = |cx: &mut TestAppContext, to: DVec2| {
+        move_to(cx, window, &view, to);
+        wait_until(cx, window, &view, |v, _| v.infer.is_some());
+        cx.update(|cx| {
+            let v = view.read(cx);
+            v.infer.as_ref().zip(v.infer_choice).map(|((_, _, c), i)| (c[i].frame.origin.z * 1e3).round())
+        })
+    };
+    for round in 0..2 {
+        move_to(cx, window, &view, side + (silhouette - side) * 3.0);
+        assert_eq!(inference(cx, low), Some(10.0), "round {round}: the first move");
+        assert_eq!(inference(cx, low + DVec2::X), Some(0.0), "round {round}: the next one");
+        assert_eq!(inference(cx, low), Some(0.0), "round {round}: back where it came on");
+    }
+    move_to(cx, window, &view, side + (silhouette - side) * 3.0);
     move_to(cx, window, &view, side);
     wait_until(cx, window, &view, |v, _| v.infer.is_some());
     settle(cx, window, &view);
@@ -1842,7 +1860,9 @@ fn a_re_hovered_second_pick_shows_plain(cx: &mut TestAppContext) {
     // one end of it.
     for mm in [[150., 10., 10.], [20., 10., 10.]] {
         let at = screen(cx, &view, mm);
-        hover_from_away(cx, at);
+        // (Its second move there: the first gives the face's middle.)
+        hover_from_away(cx, at + DVec2::X);
+        move_to(cx, window, &view, at);
         wait_until(cx, window, &view, |v, _| v.infer.is_some());
         let click = at_window(cx, &view, at);
         gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(click, Modifiers::default());

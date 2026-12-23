@@ -23,8 +23,8 @@ pub(super) struct InferenceHover {
     locked: bool,
     /// A vertex reached from a face or an edge: its connector glyph shows ([`noshape_model::assembly::inference::vertex_glyph`]).
     glyph: bool,
-    /// Where the pointer came onto the entity: while it stays there, the face's centroid.
-    entry: Option<glam::DVec2>,
+    /// The pointer's first move onto the entity: the face's centroid.
+    entry: crate::viewport::PointerEntry,
 }
 
 impl PartStudioView {
@@ -49,7 +49,8 @@ impl PartStudioView {
                 let before = self.ui.inference.take();
                 let had = before.as_ref().is_some_and(|i| i.marks.is_some());
                 let glyph = noshape_model::assembly::inference::vertex_glyph(&on, before.as_ref().map(|i| (&i.on, i.glyph)));
-                self.ui.inference = Some(InferenceHover { on: on.clone(), context: address, points: None, choice: None, marks: None, locked: false, glyph, entry: self.ui.pointer });
+                let entry = self.vp().read(cx).pointer_entry();
+                self.ui.inference = Some(InferenceHover { on: on.clone(), context: address, points: None, choice: None, marks: None, locked: false, glyph, entry });
                 let units = self.doc.read(cx).session.doc.settings.units;
                 let task = cx.background_spawn(async move { inference_candidates(&ctx, None, &on, &units) });
                 self.ui.inference_task = Some(cx.spawn_in(window, async move |this, cx| {
@@ -91,9 +92,10 @@ impl PartStudioView {
         let dragged = self.triad_ball_dragged();
         let vp = self.vp().read(cx);
         let Some(i) = self.ui.inference.as_mut() else { return false };
+        let entered = i.entry.holds(pointer, vp) && !i.locked && !dragged;
         let Some(points) = &i.points else { return false };
         let on_screen = OnScreen { on: &i.on, points: points.iter().map(|p| (&p.reference, vp.project(p.frame.origin))).collect() };
-        let choice = choose(&on_screen, pointer, !i.locked && !dragged && i.entry == Some(pointer));
+        let choice = choose(&on_screen, pointer, entered);
         if choice == i.choice && i.marks.is_some() {
             return false;
         }

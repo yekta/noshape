@@ -2333,6 +2333,10 @@ impl PartStudioView {
         if cap_changed {
             self.ui.cap_hover = cap;
         }
+        // (A move's hover can come before its PointerMove.)
+        if self.inference_applies(cx) && !self.triad_ball_dragged() {
+            self.ui.pointer = Some(vp.read(cx).pointer_position());
+        }
         let shift = window.modifiers().shift;
         if self.rehover(cx) | self.update_inference(shift, window, cx) | cap_changed {
             self.refresh_scene(false, cx);

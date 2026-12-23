@@ -19,8 +19,8 @@ pub struct OnScreen<'a> {
 
 /// The chosen point's index, as live (asm/feel-1117 reach-corner-strip, asm-feel3-1118, mc-infer-1122, mc-reach-1122):
 /// over a planar face the nearest point (the centroid too) of those within the square around the pointer, else the
-/// face's centroid (a cylinder's side at its axis
-/// midpoint at any height); over a straight edge its midpoint or the nearer of its ends, half-way between (live
+/// face's centroid; over a cylinder's side the nearest of its axis's middle and ends, hidden or not, at any distance
+/// (live2 12-23 MC-CYL-AXIS-ENDS); over a straight edge its midpoint or the nearer of its ends, half-way between (live
 /// mc-reach-1124's 1.8 s steps; mc-infer-1122's d=10 midpoint was its laggy sweep), over an arc the nearer of its
 /// centre and its midpoint. `entered`:
 /// the pointer has just come onto the entity, so the face's centroid (its points from the next move on: live2
@@ -44,7 +44,9 @@ pub fn choose(s: &OnScreen, pointer: DVec2, entered: bool) -> Option<usize> {
     if !primary || !matches!(s.on, Reference::Face(_) | Reference::Edge(_)) {
         return near.min_by(nearest).map(|(i, ..)| i);
     }
+    let axis = matches!(s.points.first(), Some((Reference::Implicit { inference: Inference::MidAxis, .. }, _)));
     let best = match s.on {
+        Reference::Face(_) if !entered && axis => near.min_by(nearest),
         Reference::Face(_) if !entered => near.filter(|(.., d)| d.x.abs().max(d.y.abs()) <= FACE_REACH_PX).min_by(nearest),
         // Along an edge its midpoint or the nearer end, switching half-way (live mc-reach-1124: the corner end, Z along
         // the edge, from 27 px of a 56 px half).
@@ -115,6 +117,18 @@ mod tests {
         let toward_mid = |d: f64| DVec2::new(-212.0, 122.5) * (1.0 - d / 245.0);
         assert_eq!(choose(&zoomed, toward_mid(56.0), false), Some(2), "4x: the midpoint 56 px off at 30 degrees");
         assert_eq!(choose(&zoomed, toward_mid(60.0), false), Some(0), "4x: the midpoint 60 px off: the centroid");
+    }
+
+    /// Live2 12-23 MC-CYL-AXIS-ENDS (r 5, h 60): the first move the middle, then the nearest at any distance.
+    #[test]
+    fn a_cylinders_side_takes_its_middle_first_then_the_nearest_of_its_axis() {
+        let side = Reference::Face(face());
+        let [m, t, b] = [Inference::MidAxis, Inference::TopAxis, Inference::BottomAxis].map(|i| implicit(&side, i));
+        let s = OnScreen { on: &side, points: vec![(&m, Some(DVec2::ZERO)), (&t, Some(DVec2::new(0.0, -200.0))), (&b, Some(DVec2::new(0.0, 200.0)))] };
+        for (y, later) in [(-190.0, 1), (-104.0, 1), (-96.0, 0), (0.0, 0), (96.0, 0), (104.0, 2)] {
+            let at = DVec2::new(30.0, y);
+            assert_eq!((choose(&s, at, true), choose(&s, at, false)), (Some(0), Some(later)), "{y} px from the middle");
+        }
     }
 
     #[test]
