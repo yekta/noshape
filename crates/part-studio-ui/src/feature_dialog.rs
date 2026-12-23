@@ -6,7 +6,7 @@
 //! Shift+Enter accepts and repeats, Esc cancels.
 
 use crate::theme::{p, with_alpha};
-use gpui_kit::component::button::{Button, ButtonVariants as _};
+use gpui_kit::component::button::Button;
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::component::{Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -3398,7 +3398,7 @@ impl FeatureDialog {
                 if prev_query && !is_query {
                     // Live (`os-param-requires-margin`): 5 px under the last
                     // field, inside its group.
-                    rows.push((div().h(px(5.)).flex_none().into_any_element(), prev_depth));
+                    rows.extend(noshape_ui::form_selection_gap().map(|g| (g, prev_depth)));
                 }
                 (prev_query, prev_depth) = (is_query, depth);
                 rows.push((row, depth));
@@ -3412,7 +3412,7 @@ impl FeatureDialog {
         // Live (dialogs/mirror, delete-part): a query field ending the
         // dialog keeps its 5 px bottom margin.
         if prev_query && prefix.is_none() {
-            rows.push((div().h(px(5.)).flex_none().into_any_element(), prev_depth));
+            rows.extend(noshape_ui::form_selection_gap().map(|g| (g, prev_depth)));
         }
         // Live (extrude-24, dom/dialog-fillet-partial `os-param-group-indent`):
         // each group level indents its params 20 px with a 1 px `#d7d7d7`
@@ -3553,6 +3553,7 @@ impl FeatureDialog {
     /// variables-1125 (1): ticked, the references follow; unticked they keep the old name).
     fn render_update_references(&mut self, window: &Window, cx: &mut Context<Self>) -> Option<AnyElement> {
         let on = self.update_references_shown()?;
+        let form = &noshape_ui::t().form;
         let focus = self.tab_stop("cb:name", cx);
         let cb = crate::ui::os_checkbox_focused(SharedString::from("var-update-refs"), div().flex_1().min_w_0().mr(px(6.)).truncate().child("Update all references"), on, focus.is_focused(window))
             .rounded(px(2.))
@@ -3570,12 +3571,13 @@ impl FeatureDialog {
                 cx.notify();
             }));
         let cb = crate::ui_script::mark(Self::tab_stop_element(cb, &focus, Focus::Box), || "checkbox:Update all references".into());
-        Some(h_flex().w_full().ml(px(-2.)).pr(px(12.)).min_h(px(self.live_h(LIVE_CHECKBOX_ROW))).child(cb).into_any_element())
+        Some(h_flex().w_full().ml(px(-form.bleed)).pr(px(form.toggle_end)).min_h(px(self.live_h(LIVE_CHECKBOX_ROW))).child(cb).into_any_element())
     }
 
     fn render_param(&mut self, row: ParamRow, window: &mut Window, cx: &mut Context<Self>) -> Option<AnyElement> {
         let ParamRow { s, path, values, companion, trailing, prefix } = row;
         let pal = p();
+        let form = &noshape_ui::t().form;
         // Onshape dialog field label: 13.33 px #666 (§3.9).
         let flips: Vec<AnyElement> = trailing
             .iter()
@@ -3625,14 +3627,8 @@ impl FeatureDialog {
                         let fp = fpath.clone();
                         move |d| crate::ui_script::mark(d, || format!("flip-icon:{fp}"))
                     })
-                    .w(px(26.))
-                    .h(px(26.))
-                    .flex()
-                    .flex_none()
-                    .items_center()
-                    .justify_center()
-                    // Live flip-buttons-1124: hovered, a #EAEAEA fill and a 1 px blue bottom line; the arrow cursor.
-                    .hover(|d| d.bg(p().panel_hover).shadow(vec![BoxShadow { color: gpui_kit::rgb(0x1651b0).into(), offset: point(px(0.), px(-1.)), blur_radius: px(0.), spread_radius: px(0.), inset: true }]))
+                    // Live flip-buttons-1124: hovered, a fill and a 1 px blue bottom line; the arrow cursor.
+                    .map(|d| noshape_ui::side_button(d, false, true))
                     // Live (dom dialog-*.txt): flip icons are 20 x 19 svgs, the sprite at 19 px.
                     .child(crate::assets::icon(icon, 19., cx))
                     .tooltip(crate::ui::tooltip(f.label))
@@ -3746,12 +3742,13 @@ impl FeatureDialog {
                     .id(SharedString::from(format!("grp-{path}")))
                     .map(|d| crate::ui_script::mark(d, || format!("group:{}", crate::i18n::spec(s.label))))
                     .w_full()
-                    .ml(px(-2.))
+                    .ml(px(-form.bleed))
                     // Live: 17.33 px line + 5 px padding each side.
                     .min_h(px(self.live_h(LIVE_CHECKBOX_ROW)))
+                    .when(noshape_ui::labels_above(), |d| d.flex_row_reverse().justify_end())
                     .cursor_pointer()
                     .child(div().w(px(20.)).flex_none().flex().justify_center().child(crate::ui::glyph(if on { "expander-down" } else { "expander-right" }, 14., if error { color } else { gpui_kit::rgb(0x555555) })))
-                    .child(div().px(px(4.)).py(px(5.)).text_size(px(13.33)).line_height(px(17.33)).text_color(color).child(crate::ui::spec_text(s.label)))
+                    .child(div().px(px(2. + form.bleed)).py(px(5.)).text_size(px(13.33)).line_height(px(17.33)).text_color(color).child(crate::ui::spec_text(s.label)))
                     .on_mouse_down(MouseButton::Left, cx.listener(|this, _: &MouseDownEvent, _, _| this.keyboard_left = true))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.set_value(&path_s, ParamValue::Bool(!on), cx)))
                     .into_any_element()
@@ -3784,6 +3781,7 @@ impl FeatureDialog {
                         .cursor_pointer()
                         .child(crate::ui::glyph(if on && !collapsed { "expander-down" } else { "expander-right" }, 14., if error { pal.error } else if on { gpui_kit::rgb(0x666666) } else { pal.border }))
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                            cx.stop_propagation();
                             if !this.collapsed_groups.remove(&path_c) {
                                 this.collapsed_groups.insert(path_c.clone());
                             }
@@ -3794,10 +3792,12 @@ impl FeatureDialog {
                 // checkbox itself is inset 4 px.
                 // Live (qa5 DER1, part-studio/400): the label clips 28 px
                 // short of the dialog's right edge (174 px of text).
+                // Where names stand above their fields, all of them start at the same place: the arrow follows the name.
+                let (chevron, after_name) = if noshape_ui::labels_above() { (None, chevron) } else { (chevron, None) };
                 let mut row = h_flex()
                     .w_full()
-                    .ml(px(-2.))
-                    .pr(px(12.))
+                    .ml(px(-form.bleed))
+                    .pr(px(form.toggle_end))
                     // Live (dom/dialog-extrude-new): 27.33 px rows (17.33 px
                     // label line + 5 px padding each side).
                     .min_h(px(self.live_h(LIVE_CHECKBOX_ROW)))
@@ -3817,7 +3817,11 @@ impl FeatureDialog {
                         let label = div().debug_selector({
                             let sel = format!("cbl-{path}");
                             move || sel
-                        }).flex_1().min_w_0().mr(px(6.)).truncate().child(crate::ui::spec_text(s.label));
+                        }).min_w_0().when(after_name.is_none(), |d| d.flex_1().mr(px(6.))).truncate().child(crate::ui::spec_text(s.label));
+                        let label = match after_name {
+                            None => label.into_any_element(),
+                            Some(arrow) => h_flex().w_full().child(label).child(arrow).into_any_element(),
+                        };
                         let cb = crate::ui::os_checkbox_focused(SharedString::from(format!("cb-{path}")), label, on, focus.is_focused(window))
                             .rounded(px(2.))
                             .flex_shrink(1.)
@@ -3891,36 +3895,17 @@ impl FeatureDialog {
                 let cur = values.enum_(s.id).to_string();
                 if s.hints.has(Hints::HORIZONTAL_ENUM) {
                     // Onshape underline tabs (Solid / Surface / Thin, New / Add / ...).
-                    let group = h_flex().w_full().flex_wrap().children(options.iter().map(|(id, label)| {
+                    let group = noshape_ui::form_tabs(options.iter().map(|(id, label)| {
                         let selected = cur == *id;
                         let path_s = path.to_string();
                         let id_s = id.to_string();
-                        // Onshape (live DOM, behaviours "ui2 (10-24 09:10)"): items
-                        // `flex: 1 0 auto` with 2 px padding, so each is its text +
-                        // 4 px plus an equal share of the slack; a row too wide
-                        // wraps, a lone item too wide ellipsizes. 12 px text, the
-                        // selected one 500 blue with a 2 px blue underline, the
-                        // others a 1 px #d7d7d7 underline.
-                        div()
+                        // Onshape's `flex: 1 0 auto`: each is its text plus an equal share of the slack; a row too wide
+                        // wraps, a lone item too wide ellipsizes.
+                        let tab = div()
                             .id(SharedString::from(format!("seg-{path}-{id}")))
                             .debug_selector(|| format!("tab:{path}:{id}"))
-                            .map(|d| crate::ui_script::mark(d, || format!("tab:{}", crate::i18n::spec(label))))
-                            .flex_grow(1.)
-                            .flex_shrink_0()
-                            .min_w_0()
-                            .max_w_full()
-                            .overflow_hidden()
-                            .px(px(2.))
-                            .h(px(26.))
-                            .relative()
-                            .flex()
-                            .items_center()
-                            .justify_center()
-                            .text_size(px(12.))
-                            .cursor_pointer()
-                            .when(selected, |d| d.text_color(pal.emphasis).font_weight(FontWeight::MEDIUM).child(div().absolute().left_0().right_0().bottom_0().h(px(2.)).bg(pal.accent)))
-                            .when(!selected, |d| d.text_color(pal.text).child(div().absolute().left_0().right_0().bottom_0().h(px(1.)).bg(pal.border)).hover(|d| d.text_color(pal.text)))
-                            .child(div().min_w_0().truncate().child(crate::ui::spec_text(label)))
+                            .map(|d| crate::ui_script::mark(d, || format!("tab:{}", crate::i18n::spec(label))));
+                        noshape_ui::form_tab(tab, selected, crate::ui::spec_text(label))
                             .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                                 // A tab takes no keyboard focus (live: the page has it after a tab click, also from a
                                 // selection field: mirror-part-remove-boss-block-ok), but the Solid / Surface / Thin row
@@ -3943,7 +3928,7 @@ impl FeatureDialog {
                                 this.set_value(&path_s, ParamValue::Enum(id_s.clone()), cx)
                             }))
                     }));
-                    h_flex().mx(px(-2.)).mb(px(2.)).child(group).children(flips).into_any_element()
+                    h_flex().mx(px(-form.bleed)).mb(px(form.bleed)).child(group).children(flips).into_any_element()
                 } else {
                     let path_s = path.to_string();
                     let items = options.iter().map(|(id, l)| (SharedString::from(*id), SharedString::from(*l))).collect();
@@ -3962,6 +3947,10 @@ impl FeatureDialog {
                     // Live's runner clicks a dropdown by its label too (fr58-corner-butt: "Default corner type" opens its list).
                     let field_name = format!("field:{}", crate::i18n::spec(s.label));
                     let dd = div().id(SharedString::from(format!("sel-{path}"))).map(|d| crate::ui_script::mark_first(d, || format!("dropdown:{cur_shown}"))).map(|d| crate::ui_script::mark_first(d, || field_name)).flex_1().min_w_0().when(icon_row, |d| d.mt(px(3.))).tooltip(crate::ui::user_tooltip(crate::i18n::spec(s.label))).child(dd);
+                    if noshape_ui::labels_above() {
+                        let name = s.hints.has(Hints::SHOW_LABEL).then(|| crate::ui::spec_text(s.label).into_any_element());
+                        return Some(noshape_ui::form_field(name, None, dd, flips).into_any_element());
+                    }
                     // Live (dom/dialog-extrude-new.txt): the select fills the dialog's
                     // first 194 px column flush with its left edge (the body has 2 px
                     // padding); flips sit in the 26 px right column.
@@ -4038,18 +4027,14 @@ impl FeatureDialog {
                     // options stay collapsed until it is clicked).
                     div()
                         .id(SharedString::from(format!("tolbtn-{path}")))
-                        // Live (extrude-01): the icon's ink 8 px under the row top.
-                        .mt(px(6. + icon_dy))
-                        .ml(px(5.))
-                        // Live (dom/dialog-extrude-new): 5 px after the toggle
-                        // before the 26 px right column.
-                        .mr(px(4.))
-                        .size(px(20.))
-                        .flex_none()
-                        .rounded(px(3.))
                         .cursor_pointer()
-                        .when(on, |d| d.bg(gpui_kit::rgb(0xeaeaea)))
-                        .when(!on, |d| d.hover(|d| d.bg(pal.panel_hover)))
+                        .map(|d| if noshape_ui::labels_above() {
+                            noshape_ui::side_button(d, on, false)
+                        } else {
+                            // Live (extrude-01): the icon's ink 8 px under the row top, 5 px after the field and before the
+                            // 26 px right column.
+                            d.mt(px(6. + icon_dy)).ml(px(5.)).mr(px(4.)).size(px(20.)).flex_none().rounded(px(3.)).when(on, |d| d.bg(gpui_kit::rgb(0xeaeaea))).when(!on, |d| d.hover(|d| d.bg(pal.panel_hover)))
+                        })
                         .child(crate::assets::icon("tolerance", 20., cx))
                         .tooltip(crate::ui::tooltip("Tolerance options"))
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| press(this, &key, cx)))
@@ -4067,9 +4052,8 @@ impl FeatureDialog {
                     div()
                         .id(SharedString::from(format!("tolexp-{path}")))
                         .w(px(20.))
-                        .h(px(26.))
                         // Live (extrude-01): the › 1 px under the row's middle.
-                        .pt(px(1. + icon_dy))
+                        .when(!noshape_ui::labels_above(), |d| d.h(px(26.)).pt(px(1. + icon_dy)))
                         .flex_none()
                         .flex()
                         .items_center()
@@ -4089,27 +4073,32 @@ impl FeatureDialog {
                 // the row starts at the dialog edge (expander, then the label
                 // with 5 px padding each side) and the field runs from the
                 // label to 1 px past the 194 px column.
-                let row = h_flex()
-                    .mr(px(-1.))
-                    .ml(px(-2.))
-                    .min_h(px(26. + 3. * icon_dy))
-                    .items_start()
-                    .children(expander)
-                    // Live (dom/dialog-hole.txt): hole sizes show a 26 px icon
-                    // instead of their label.
-                    .child(match param_icon(self.ty.id, s.id) {
-                        Some(icon) => div().flex_none().child(crate::assets::icon(icon, 26., cx)).into_any_element(),
-                        None => div().pl(px(5.)).pr(px(5.)).pt(px(6.)).max_w(px(125.)).flex_none().text_size(px(12.)).text_color(pal.text_muted).truncate().child(crate::ui::spec_text(s.label)).into_any_element(),
-                    })
-                    // Live: the value's baseline 1 px under the label's, the
-                    // underline on the row's bottom line.
-                    // (Rows are 26 px like live: tolerance rows are set by
-                    // their 26 px expander, the others by the field.)
-                    .child(div().flex_1().min_w_0().pt(px(4. + icon_dy)).child(e))
-                    .children(tol_btn)
-                    // The first column is 194 px; flips sit in the 26 px right one.
-                    .when(flips.is_empty(), |d| d.pr(px(26.)))
-                    .children(flips);
+                let row = if noshape_ui::labels_above() {
+                    let name = crate::ui::spec_text(s.label).into_any_element();
+                    noshape_ui::form_field(Some(name), expander.map(IntoElement::into_any_element), e, tol_btn.map(IntoElement::into_any_element).into_iter().chain(flips).collect())
+                } else {
+                    h_flex()
+                        .mr(px(-1.))
+                        .ml(px(-2.))
+                        .min_h(px(26. + 3. * icon_dy))
+                        .items_start()
+                        .children(expander)
+                        // Live (dom/dialog-hole.txt): hole sizes show a 26 px icon
+                        // instead of their label.
+                        .child(match param_icon(self.ty.id, s.id) {
+                            Some(icon) => div().flex_none().child(crate::assets::icon(icon, 26., cx)).into_any_element(),
+                            None => div().pl(px(5.)).pr(px(5.)).pt(px(6.)).max_w(px(125.)).flex_none().text_size(px(12.)).text_color(pal.text_muted).truncate().child(crate::ui::spec_text(s.label)).into_any_element(),
+                        })
+                        // Live: the value's baseline 1 px under the label's, the
+                        // underline on the row's bottom line.
+                        // (Rows are 26 px like live: tolerance rows are set by
+                        // their 26 px expander, the others by the field.)
+                        .child(div().flex_1().min_w_0().pt(px(4. + icon_dy)).child(e))
+                        .children(tol_btn)
+                        // The first column is 194 px; flips sit in the 26 px right one.
+                        .when(flips.is_empty(), |d| d.pr(px(26.)))
+                        .children(flips)
+                };
                 match tol {
                     Some(t) if tol_shown => v_flex().w_full().child(row).child(self.render_tolerance(&tol_key, t, diameter, window, cx)).into_any_element(),
                     _ => row.into_any_element(),
@@ -4139,6 +4128,7 @@ impl FeatureDialog {
                 if !cx.has_active_drag() && self.pick_drop.is_some() {
                     self.pick_drop = None;
                 }
+                let above = noshape_ui::labels_above();
                 let chips: Vec<AnyElement> = rows
                     .into_iter()
                     .enumerate()
@@ -4168,15 +4158,19 @@ impl FeatureDialog {
                             // Chips name entities: user text in every language, the tooltip to the chip's right (live2
                             // ours-1118 c2, qa FEEL-CHIP-TOOLTIP-PLACE; it showed under the pointer, over the next chip).
                             .map(|d| crate::ui::with_user_side_tooltip(d, tip))
-                            .w_full()
-                            .h(px(24.))
-                            .pl(px(6.))
-                            .pr(px(4.))
-                            .when(row % 2 == 1, |d| d.bg(with_alpha(gpui_kit::rgb(0xffffff), 0.35)))
-                            .text_size(px(13.33))
-                            .text_color(if missing { pal.error } else if later { gpui_kit::rgb(0xcccccc) } else if active { gpui_kit::rgb(0x555555) } else { pal.text_muted })
+                            .map(|d| if above {
+                                noshape_ui::pick_chip(d, reorder_on, missing, later)
+                            } else {
+                                d.w_full()
+                                    .h(px(24.))
+                                    .pl(px(6.))
+                                    .pr(px(4.))
+                                    .when(row % 2 == 1, |d| d.bg(with_alpha(gpui_kit::rgb(0xffffff), 0.35)))
+                                    .text_size(px(13.33))
+                                    .text_color(if missing { pal.error } else if later { gpui_kit::rgb(0xcccccc) } else if active { gpui_kit::rgb(0x555555) } else { pal.text_muted })
+                            })
                             .when(later, |d| d.italic())
-                            .child(div().flex_1().truncate().child(crate::ui::entity_text(label)))
+                            .child(div().min_w_0().when(!above || reorder_on, |d| d.flex_1()).truncate().child(crate::ui::entity_text(label)))
                             .when(reorder_on && single, |d| d.child(self.reorder_grip(path, k, &label_for_drag, false)))
                             // A mate connector made inside the feature: its icon opens its editor (live 1851).
                             .when_some(match &r { Reference::MateConnector { feature, .. } if self.feature.sub_features.iter().any(|s| s.id == *feature) => Some(*feature), _ => None }, |d, sub| d.child(
@@ -4295,13 +4289,15 @@ impl FeatureDialog {
                 // The active box stays blue, but its hover still says what is wrong (live errors-1123 */empty: "Select
                 // face or sketch region to extrude.").
                 let tip_error = if cs_open { None } else { self.query_field_error(path, &refs) };
-                let caption = div()
-                    .px(px(6.))
-                    // Live (dom/dialog-extrude-new): the empty field is 26 px
-                    // with its border (label 24 px), #555 while active, #666
-                    // otherwise (dom/dialog-circular-pattern "Axis of pattern").
-                    .when(empty, |d| d.pt(px(7.)).pb(px(4.)).text_size(px(12.)).line_height(px(13.)).text_color(gpui_kit::rgb(if active { 0x555555 } else { 0x666666 })))
-                    .when(!empty, |d| d.pt(px(7.)).text_size(px(10.)).line_height(px(9.)).text_color(pal.text_muted))
+                let caption = noshape_ui::form_label()
+                    .when(!above, |d| {
+                        d.px(px(6.))
+                        // Live (dom/dialog-extrude-new): the empty field is 26 px
+                        // with its border (label 24 px), #555 while active, #666
+                        // otherwise (dom/dialog-circular-pattern "Axis of pattern").
+                        .when(empty, |d| d.pt(px(7.)).pb(px(4.)).text_size(px(12.)).line_height(px(13.)).text_color(gpui_kit::rgb(if active { 0x555555 } else { 0x666666 })))
+                        .when(!empty, |d| d.pt(px(7.)).text_size(px(10.)).line_height(px(9.)).text_color(pal.text_muted))
+                    })
                     // Live empty-query-1211: an invalid field's label is red while it is active.
                     .when(active && tip_error.is_some(), |d| d.text_color(pal.text_invalid))
                     .truncate()
@@ -4322,8 +4318,9 @@ impl FeatureDialog {
                 h_flex()
                     .w_full()
                     .items_start()
-                    .px(px(1.))
-                    .pt(px(5.))
+                    .px(px(form.bleed / 2.))
+                    .gap(px(form.gap / 2.))
+                    .pt(px(form.selection_gap))
                     .child(
                         div()
                             .id(SharedString::from(format!("q-{path}")))
@@ -4332,23 +4329,25 @@ impl FeatureDialog {
                             .track_focus(&q_focus)
                             .flex_1()
                             .min_w_0()
-                            // Live: empty = 13.33 px label line + 6/5 px padding + border.
-                            // A filled field (its caption line) carries the same
-                            // fraction (extrude-03: the rows after it step as
-                            // after an empty one).
-                            .min_h(px({
-                                let h = self.live_h(LIVE_EMPTY_FIELD);
-                                if empty { h } else { 26. }
-                            }))
-                            // Live (feel/mirror 33, 37): filled, a field with the mate connector button beside it is
-                            // 1 px taller (43 px with its border; Entities to mirror beside nothing, 42).
-                            .when(!empty && takes_mc, |d| d.pb(px(1.)))
-                            .max_h(px(160.))
-                            .overflow_y_scroll()
-                            .rounded(px(2.))
-                            .border_1()
-                            .border_color(if error.is_some() { pal.error } else if active || cs_open { pal.accent } else { pal.border })
-                            .bg(if active { pal.query_active } else if error.is_some() { gpui_kit::rgb(0xf9ebec) } else { pal.panel })
+                            .when(!above, |d| {
+                                // Live: empty = 13.33 px label line + 6/5 px padding + border.
+                                // A filled field (its caption line) carries the same
+                                // fraction (extrude-03: the rows after it step as
+                                // after an empty one).
+                                d.min_h(px({
+                                        let h = self.live_h(LIVE_EMPTY_FIELD);
+                                        if empty { h } else { 26. }
+                                    }))
+                                // Live (feel/mirror 33, 37): filled, a field with the mate connector button beside it is
+                                // 1 px taller (43 px with its border; Entities to mirror beside nothing, 42).
+                                    .when(!empty && takes_mc, |d| d.pb(px(1.)))
+                                    .max_h(px(160.))
+                                    .overflow_y_scroll()
+                                    .rounded(px(2.))
+                                    .border_1()
+                                    .border_color(if error.is_some() { pal.error } else if active || cs_open { pal.accent } else { pal.border })
+                                    .bg(if active { pal.query_active } else if error.is_some() { gpui_kit::rgb(0xf9ebec) } else { pal.panel })
+                            })
                             // A parameter with a description shows Onshape's
                             // expanding tooltip (live Derived › Locations: the
                             // label, then "Select or create mate connectors…").
@@ -4367,7 +4366,13 @@ impl FeatureDialog {
                             .flex_col()
                             .relative()
                             .child(caption)
-                            .children(chips)
+                            .map(|d| {
+                                if !above {
+                                    return d.children(chips);
+                                }
+                                let picking = if error.is_some() { noshape_ui::Picking::Error } else if active || cs_open { noshape_ui::Picking::Active } else { noshape_ui::Picking::No };
+                                d.gap(px(noshape_ui::label_gap())).child(noshape_ui::picks_box(SharedString::from(format!("picks-{path}")), picking, chips))
+                            })
                             .when(can_reorder, |d| d.child(self.reorder_button(path, cx)))
                             .on_hover({
                                 let path = path.to_string();
@@ -4392,15 +4397,8 @@ impl FeatureDialog {
                         d.child(
                             div()
                                 .id(SharedString::from(format!("mc-{path}")))
-                                .size(px(26.))
-                                .flex_none()
-                                .flex()
-                                .items_center()
-                                .justify_center()
-                                .rounded(px(3.))
+                                .map(|d| noshape_ui::beside_picks(noshape_ui::side_button(d, on, false)))
                                 .cursor_pointer()
-                                .when(on, |d| d.bg(gpui_kit::rgb(0xeaeaea)))
-                                .hover(|d| d.bg(pal.panel_hover))
                                 .child(crate::assets::icon("mc-select", 20., cx))
                                 .map(|d| crate::ui_script::mark(d, || format!("button:Select mate connector{} (ctrl+m)", if *max_picks == Some(1) { "" } else { "s" })))
                                 // Live (dom/dialog-draft.txt, dialog-hole.txt).
@@ -4421,16 +4419,8 @@ impl FeatureDialog {
                         d.child(crate::ui_script::mark(
                             div()
                                 .id(SharedString::from(format!("cs-{path}")))
-                                .size(px(26.))
-                                .flex_none()
-                                .flex()
-                                .items_center()
-                                .justify_center()
-                                .border_b_1()
-                                .border_color(hsla(0., 0., 0., 0.))
+                                .map(|d| noshape_ui::beside_picks(noshape_ui::side_button(d, cs_open, true)))
                                 .cursor_pointer()
-                                .when(cs_open, |d| d.bg(gpui_kit::rgb(0xeaeaea)))
-                                .hover(|d| d.bg(gpui_kit::rgb(0xeaeaea)).border_color(pal.accent))
                                 .child(crate::assets::icon("create-selection", 20., cx))
                                 .child({
                                     let (map, key) = (self.cs_buttons.clone(), path.to_string());
@@ -5270,8 +5260,7 @@ impl FeatureDialog {
                         .when(!icon && item.is_none(), |d| crate::ui_script::mark(d, || self.script_field_name(s)))
                         .when_some(item, |d, n| crate::ui_script::mark(d, || self.script_item_name(s.label, path, n)))
                         .when_some(unlabelled, |d, n| crate::ui_script::mark(d, || format!("field:#{n}")))
-                        .border_b_1()
-                        .border_color(if invalid { pal.error } else { pal.border })
+                        .map(|d| noshape_ui::value_box(d, focused, invalid))
                         // A gone `#name`'s tip is a page tooltip live's recorder reads (vd469-delete-used-feature s25), not
                         // the input's native title.
                         .map(|d| if invalid && invalid_tip == VARIABLE_NOT_FOUND {
@@ -5281,18 +5270,9 @@ impl FeatureDialog {
                         })
                         // A text field: "Header:" while empty (live tg130-header-empty s14); a number as typed, "Depth: 25 mm" (tt409-dialog-field).
                         .when_some(text_tip, |d, t| d.tooltip(crate::ui::tooltip(t)))
-                        // (An invalid one stays 2 px red under the pointer: live errors-1123 count 0.)
-                        .when(!invalid, |d| d.hover(|d| d.border_color(pal.accent)))
-                        // Live (dialogs/variable-01): the focused field has a 2 px blue underline.
-                        // (A 1 px border plus a 1 px inset line above it, so
-                        // the underline thickens upward like live's inset shadow.)
-                        .when(focused && !invalid, |d| d.border_color(pal.accent).child(div().absolute().left_0().right_0().bottom_0().h(px(1.)).bg(pal.accent)))
-                        // The input stays in the tree (so clicks and Tab can
-                        // focus it); unfocused, the converted value covers it.
-                        .relative()
                         // Live (dom/caret-inputs.json): `.os-param-number` / `.os-param-text` pad 3 px
                         // at the sides (numbers end 3 px from the right edge).
-                        .child(div().when(converted.is_some(), |d| d.opacity(0.)).child(Input::new(&state).small().appearance(false).text_size(px(13.33)).px(px(3.)).when(num.is_some(), |i| i.text_align(TextAlign::Right))))
+                        .child(div().when(converted.is_some(), |d| d.opacity(0.)).child(Input::new(&state).small().appearance(false).text_size(px(13.33)).px(px(3.)).when(num.is_some() && noshape_ui::numbers_at_end(), |i| i.text_align(TextAlign::Right))))
                         .when_some(converted, |d, c| {
                             // Live: hovering shows "Depth: 32.1 mm".
                             let tip = format!("{}: {c}", s.label);
@@ -5306,7 +5286,7 @@ impl FeatureDialog {
                                     .flex()
                                     .items_center()
                                     // Onshape right-aligns numbers.
-                                    .justify_end()
+                                    .when(noshape_ui::numbers_at_end(), |d| d.justify_end())
                                     .text_size(px(13.33))
                                     .text_color(pal.text)
                                     .cursor_text()
@@ -5504,6 +5484,7 @@ impl Render for FeatureDialog {
             self.keyboard_left = false;
         }
         let pal = p();
+        let form = &noshape_ui::t().form;
         let help_focus = self.tab_stop("help", cx);
         let final_focus = self.tab_stop("final", cx);
         let params: &'static [ParamSpec] = self.ty.params.as_slice();
@@ -5546,8 +5527,6 @@ impl Render for FeatureDialog {
         // selections don't disable it (a new Loft with no profiles isn't
         // dirty yet, icons2; an Add with no merge scope is, qa5 BOOL4b).
         let blocked = self.ok_blocked();
-        // What the ✓ shows disabled (`ui::disabled_accept`: the pale green, or the accent at 20 % in a hex theme).
-        let disabled_ok: Hsla = if gpui_kit::hex_theme_active() { pal.accept.into() } else { gpui_kit::rgb(0xcce9cc).into() };
         let title_color = if invalid { pal.text_invalid } else { pal.text };
         let shown = self.shown_feature();
         let name = noshape_model::interaction::display_name_computed(&shown, &|k| self.computed.get(k).cloned().or_else(|| shown_length(&shown, k, &self.units, &self.variables)));
@@ -5580,16 +5559,11 @@ impl Render for FeatureDialog {
             }))
             .key_context("FeatureDialog")
             .track_focus(&self.focus)
-            // Onshape feature dialog frame (§3.9): 220 px, white at 95%, no
-            // border or radius, shadow 0 5px 10px rgba(0,0,0,.2).
             .relative()
-            // Live (behaviours "ui2 (10-24 09:10)"): 220 px in every language
-            // until the user drags the right edge (remembered per type).
-            .w(self.width.unwrap_or(px(220.)))
-            .max_h(px(720.))
-            .bg(pal.dialog_bg)
-            .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
-            .text_color(pal.text)
+            .map(noshape_ui::form)
+            // Live (behaviours "ui2 (10-24 09:10)"): one width in every language until the user drags the right edge
+            // (remembered per type).
+            .w(self.width.unwrap_or(px(form.width)))
             // Live registers feature dialogs with its panel layout manager:
             // moved panels snap to their edges too.
             .child(crate::ui::panel_probe("feature-dialog"))
@@ -5643,14 +5617,7 @@ impl Render for FeatureDialog {
                 }
             }))
             .child(
-                // Live: 28 px plus the 1 px bottom border.
-                h_flex()
-                    .h(px(29.))
-                    .flex_none()
-                    .pl(px(6.))
-                    .bg(pal.panel)
-                    .border_b_1()
-                    .border_color(pal.border)
+                noshape_ui::form_header()
                     .child(
                         div()
                             .id("dialog-title")
@@ -5670,8 +5637,6 @@ impl Render for FeatureDialog {
                             })
                             .flex_1()
                             .min_w_0()
-                            .text_size(px(13.))
-                            .font_weight(FontWeight::MEDIUM)
                             .text_color(title_color)
                             .truncate()
                             .map(|d| match &self.title_edit {
@@ -5683,26 +5648,11 @@ impl Render for FeatureDialog {
                     )
                     // Live (psb 10-21 g): a dialog in configure mode has only ✕.
                     .when(!self.configure_mode && !self.nested, |d| d.child(
-                        Button::new("dlg-ok")
+                        noshape_ui::form_accept("dlg-ok", || crate::assets::icon("dialog-ok", 24., cx), blocked)
                             .debug_selector(|| "dialog-ok".into())
                             // Live: the ✓ / ✕ are not Tab stops.
                             .tab_stop(false)
-                            .custom(
-                                gpui_kit::component::button::ButtonCustomVariant::new(cx)
-                                    .color(pal.accept.into())
-                                    // A disabled ✓ has no hover look (live `button-ok disabled`; OK-DISABLED-HOVER).
-                                    .hover(if blocked { disabled_ok } else { gpui_kit::rgb(0x74ce3a).into() })
-                                    .active(if blocked { disabled_ok } else { pal.accept.into() })
-                                    .shadow(false),
-                            )
-                            // Live (dom adv4-a-dialog): ✓ and ✗ are 24 px sprites centred in 28 x 24.
-                            .child(crate::assets::icon("dialog-ok", 24., cx))
                             .map(|b| crate::ui_script::mark(b, || "button:ok".into()))
-                            .w(px(28.))
-                            .h(px(28.))
-                            .p_0()
-                            .rounded(px(0.))
-                            .bg(pal.accept).when(blocked, crate::ui::disabled_accept)
                             // Live (dom/cursors.txt): ✓ and ✗ show the default arrow
                             // (`.ns-dialog-button-ok/-cancel`), enabled or not.
                             .cursor(CursorStyle::Arrow)
@@ -5727,21 +5677,15 @@ impl Render for FeatureDialog {
                             })),
                     ))
                     .child(
-                        Button::new("dlg-cancel")
+                        noshape_ui::form_cancel("dlg-cancel", || crate::assets::icon("dialog-cancel", 24., cx))
                             .debug_selector(|| "dialog-cancel".into())
                             .tab_stop(false)
-                            .custom(dialog_icon_variant(cx, false))
-                            .child(crate::assets::icon("dialog-cancel", 24., cx))
                             .map(|b| crate::ui_script::mark(b, || "button:cancel".into()))
-                            .w(px(28.))
-                            .h(px(28.))
-                            .p_0()
-                            .rounded(px(0.))
                             .cursor(CursorStyle::Arrow)
                             .on_click(cx.listener(|_, _: &ClickEvent, _, cx| cx.emit(DialogEvent::Cancel))),
                     ),
             )
-            .child(v_flex().id("dialog-body").px(px(2.)).pb(px(4.)).overflow_y_scroll().children(rows).when(self.configure_mode, |d| {
+            .child(noshape_ui::form_body("dialog-body").overflow_y_scroll().children(rows).when(self.configure_mode, |d| {
                 // Live (psb 10-21 g): configure mode ends with ☑ "Unsuppressed",
                 // so suppression can be configured too.
                 let key = noshape_model::configuration::SUPPRESSED_PARAM;
@@ -5766,13 +5710,9 @@ impl Render for FeatureDialog {
                 // (dom/dialog-extrude-new): the frame ends 24.5 px under the
                 // list (22 px slider row + 2.5): 20 px after our 4 px body
                 // padding, its controls on the same line.
-                h_flex()
-                    .h(px(if sketch { 25. } else { 20. }))
+                noshape_ui::form_foot()
+                    .when(sketch, |d| d.min_h(px(25.)))
                     .when(!sketch, |d| d.pt(px(2.)))
-                    .flex_none()
-                    .pl(px(7.))
-                    .pr(px(4.))
-                    .gap_2()
                     .text_size(px(13.33))
                     .text_color(pal.text_muted)
                     // Preview slider: before (left) to after (right) the feature.
@@ -5800,7 +5740,7 @@ impl Render for FeatureDialog {
                             .justify_center()
                             // Live: the help-button sprite (dom svg-icon-help-button),
                             // its "?" cut out.
-                            .child(crate::ui::glyph("help-dot", 13.3, crate::theme::help_dot(0xa0a0a0)))
+                            .child(crate::ui::glyph("help-dot", 13.3, noshape_ui::paint(form.foot.help)))
                             .cursor_pointer()
                             .tooltip(crate::ui::tooltip(format!("{} help", self.ty.name)))
                             // Help: the feature's description (offline help).
@@ -5918,6 +5858,7 @@ impl FeatureDialog {
 
     fn render_preview_slider(&self, cx: &mut Context<Self>) -> AnyElement {
         const W: f32 = 112.;
+        let look = &noshape_ui::t().form.foot;
         const HANDLE: f32 = 11.;
         let track = self.preview_track.clone();
         let off = self.show_final;
@@ -5942,7 +5883,7 @@ impl FeatureDialog {
             .h(px(HANDLE + 2.))
             .flex_none()
             .cursor_pointer()
-            .child(div().absolute().left_0().right_0().top(px((HANDLE + 2.) * 0.5 - 1.)).h(px(2.)).bg(gpui_kit::rgb(if off { 0xd7d7d7 } else { 0x777777 })))
+            .child(div().absolute().left_0().right_0().top(px((HANDLE + 2.) * 0.5 - 1.)).h(px(2.)).bg(noshape_ui::paint(if off { look.track_off } else { look.track })))
             .child(
                 div()
                     .absolute()
@@ -5950,9 +5891,9 @@ impl FeatureDialog {
                     .left(px(self.preview * W - HANDLE * 0.5))
                     .size(px(HANDLE))
                     .rounded_full()
-                    .bg(gpui_kit::rgb(0xffffff))
+                    .bg(noshape_ui::paint(look.knob))
                     .border_1()
-                    .border_color(gpui_kit::rgb(if off { 0xd7d7d7 } else { 0x888888 }))
+                    .border_color(noshape_ui::paint(if off { look.track_off } else { look.rim }))
                     .shadow(vec![BoxShadow { color: hsla(0., 0., 0., if off { 0.1 } else { 0.6 }), offset: point(px(0.), px(0.)), blur_radius: px(1.5), spread_radius: px(0.), inset: false }]),
             )
             .child(canvas(move |b, _, _| track.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
@@ -5971,17 +5912,6 @@ impl FeatureDialog {
             }))
             .into_any_element()
     }
-}
-
-/// Dialog side icon buttons (flip, cancel): transparent, `#eaeaea` hover (§4.1).
-fn dialog_icon_variant(cx: &App, on: bool) -> gpui_kit::component::button::ButtonCustomVariant {
-    let pal = p();
-    gpui_kit::component::button::ButtonCustomVariant::new(cx)
-        .color(if on { pal.panel_active.into() } else { gpui_kit::transparent_white() })
-        .foreground(pal.text.into())
-        .hover(pal.panel_hover.into())
-        .active(pal.panel_active.into())
-        .shadow(false)
 }
 
 /// A selection row dragged by its grip in reorder mode.

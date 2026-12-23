@@ -3,6 +3,7 @@
 
 mod button;
 mod field;
+mod form;
 mod icon;
 mod menu;
 mod panel;
@@ -13,6 +14,7 @@ mod tooltip;
 
 pub use button::{Button, Kind, State, button, icon_button, split_tool_button, tool_button, tool_caret, tool_group};
 pub use field::{chip, dropdown_field, field, field_text, labelled, selection_field};
+pub use form::*;
 pub use icon::{Glyph, glyph};
 pub use menu::{menu, menu_item, menu_separator, shortcut, tool_menu_row};
 pub use panel::{dialog, dialog_header, panel, rail_button, toolbar, toolbar_separator};
@@ -36,7 +38,11 @@ pub fn paint(c: Color) -> Hsla {
 
 /// A shadow of the theme, e.g. `shadow(|s| &s.popup)`.
 pub fn shadow(which: impl Fn(&Shadow) -> &Vec<ShadowLayer>) -> Vec<BoxShadow> {
-    which(&t().shadow)
+    layers(which(&t().shadow))
+}
+
+pub(crate) fn layers(shadow: &[ShadowLayer]) -> Vec<BoxShadow> {
+    shadow
         .iter()
         .map(|l| BoxShadow { color: paint(l.color), offset: point(px(l.x), px(l.y)), blur_radius: px(l.blur), spread_radius: px(l.spread), inset: false })
         .collect()

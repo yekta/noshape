@@ -1,0 +1,298 @@
+use crate::{Button, Glyph, field, glyph, layers, line, medium, paint, shadow, t};
+use gpui_kit::component::button::{ButtonCustomVariant, ButtonVariants as _};
+use gpui_kit::prelude::FluentBuilder as _;
+use gpui_kit::{AnyElement, BoxShadow, Div, ElementId, FontWeight, InteractiveElement as _, IntoElement, ParentElement as _, Stateful, StatefulInteractiveElement as _, Styled, div, point, px};
+use noshape_theme::{FieldLabel, FieldStyle, MarkStyle, TabStyle};
+
+/// A feature dialog's frame.
+pub fn form(frame: Stateful<Div>) -> Stateful<Div> {
+    let t = t();
+    frame.max_h(px(t.form.max_height)).rounded(px(t.form.radius)).bg(paint(t.form.fill)).text_color(paint(t.text.primary)).shadow(layers(&t.form.shadow))
+}
+
+/// The dialog's name, ✓ and ✕.
+pub fn form_header() -> Div {
+    let look = &t().form.header;
+    line(look.gap)
+        .flex_none()
+        .h(px(look.height))
+        .pl(px(look.left))
+        .pr(px(look.right))
+        .border_b(px(t().size.border))
+        .border_color(paint(look.line))
+        .bg(paint(look.fill))
+        .text_size(px(look.size))
+        .font_weight(FontWeight(look.weight))
+}
+
+/// ✓, paler and without a hover look while `blocked`.
+pub fn form_accept(id: impl Into<ElementId>, icon: impl FnOnce() -> AnyElement, blocked: bool) -> Button {
+    let look = &t().form.action;
+    let mark = paint(look.accept_mark);
+    let fills = if blocked { [look.accept_off; 3] } else { [look.accept, look.accept_hover, look.accept_pressed] };
+    form_action(id, icon, Glyph::Check, mark, fills.map(paint)).when(blocked, |b| b.opacity(look.off_opacity))
+}
+
+/// ✕.
+pub fn form_cancel(id: impl Into<ElementId>, icon: impl FnOnce() -> AnyElement) -> Button {
+    let look = &t().form.action;
+    form_action(id, icon, Glyph::Close, paint(look.cancel_mark), [look.cancel, look.cancel_hover, look.cancel_pressed].map(paint))
+}
+
+fn form_action(id: impl Into<ElementId>, icon: impl FnOnce() -> AnyElement, sign: Glyph, mark: gpui_kit::Hsla, [fill, hover, pressed]: [gpui_kit::Hsla; 3]) -> Button {
+    let t = t();
+    let look = &t.form.action;
+    Button::new(id)
+        .custom(ButtonCustomVariant::solid(fill, mark, hover, pressed, (fill, mark)))
+        .p_0()
+        .size(px(look.size))
+        .rounded(px(look.radius))
+        .child(match look.marks {
+            MarkStyle::Icons => icon(),
+            MarkStyle::Plain => glyph(sign, t.size.icon_small, mark).into_any_element(),
+        })
+}
+
+/// The settings between the header and the foot.
+pub fn form_body(id: impl Into<ElementId>) -> Stateful<Div> {
+    let look = &t().form;
+    div().id(id).flex().flex_col().px(px(look.pad)).pb(px(look.bottom)).gap(px(look.gap))
+}
+
+/// Room under the last selection field, for themes that don't keep all settings equally far apart.
+pub fn form_selection_gap() -> Option<AnyElement> {
+    let gap = t().form.selection_gap;
+    (gap > 0.).then(|| div().h(px(gap)).flex_none().into_any_element())
+}
+
+/// The choices of a [`form_tab`] row; ones that don't fit beside each other wrap.
+pub fn form_tabs(tabs: impl IntoIterator<Item = Stateful<Div>>) -> Div {
+    let t = t();
+    let row = div().flex().flex_wrap().w_full().min_w_0().children(tabs);
+    match t.form.tabs {
+        TabStyle::Underlined => row.items_center(),
+        TabStyle::Segmented => row.min_h(px(t.size.control)).p(px(t.space.xxs)).rounded(px(t.radius.control)).bg(paint(t.segment.track)),
+    }
+}
+
+/// One choice of [`form_tabs`]: its text and an equal share of the row's spare room.
+pub fn form_tab(tab: Stateful<Div>, taken: bool, name: impl IntoElement) -> Stateful<Div> {
+    let t = t();
+    let tab = tab
+        .flex()
+        .flex_grow(1.)
+        .flex_shrink_0()
+        .min_w_0()
+        .max_w_full()
+        .items_center()
+        .justify_center()
+        .overflow_hidden()
+        .cursor_pointer()
+        .text_size(px(t.font.size.label))
+        .when(taken, |d| d.font_weight(medium()));
+    let name = div().min_w_0().truncate().child(name);
+    match t.form.tabs {
+        TabStyle::Underlined => {
+            let (color, line, thick) = if taken { (t.accent.text, t.accent.fill, t.size.focus_ring) } else { (t.text.primary, t.border.subtle, t.size.border) };
+            tab.relative().px(px(t.space.xxs)).h(px(t.size.row)).text_color(paint(color)).child(div().absolute().left_0().right_0().bottom_0().h(px(thick)).bg(paint(line))).child(name)
+        }
+        TabStyle::Segmented => {
+            let hover = paint(t.state.hover);
+            tab.px(px(t.space.xs))
+                .h(px(t.size.control - 2. * t.space.xxs))
+                .rounded(px(t.radius.control - t.space.xxs))
+                .text_color(paint(if taken { t.text.primary } else { t.text.secondary }))
+                .when(taken, |d| d.bg(paint(t.segment.thumb)).shadow(shadow(|s| &s.control)))
+                .when(!taken, |d| d.font_weight(medium()).hover(move |d| d.bg(hover)))
+                .child(name)
+        }
+    }
+}
+
+/// Whether a setting's name stands above it.
+pub fn labels_above() -> bool {
+    t().field.label == FieldLabel::Stacked
+}
+
+/// A setting whose name stands above it: `after_name` (a fold arrow) beside the name, `aside` the small buttons right of
+/// the control.
+pub fn form_field(name: Option<AnyElement>, after_name: Option<AnyElement>, control: impl IntoElement, aside: Vec<AnyElement>) -> Div {
+    let t = t();
+    let named = name.is_some() || after_name.is_some();
+    div()
+        .flex()
+        .flex_col()
+        .w_full()
+        .gap(px(label_gap()))
+        .when(named, |d| d.child(line(0.).min_w_0().children(name.map(|n| form_label().child(n))).children(after_name)))
+        .child(line(t.space.xs).w_full().child(div().flex_1().min_w_0().child(control)).children(aside))
+}
+
+/// A setting's name above it.
+pub fn form_label() -> Div {
+    let t = t();
+    let name = div().min_w_0().truncate();
+    match t.field.label {
+        FieldLabel::Inline => name,
+        FieldLabel::Stacked => name.px(px(t.space.xxs)).line_height(px(label_line())).text_size(px(t.font.size.label)).font_weight(medium()).text_color(paint(t.text.faint)),
+    }
+}
+
+fn label_line() -> f32 {
+    let t = t();
+    (t.font.size.label * t.font.line.normal).round()
+}
+
+/// Between a setting's name and its control.
+pub fn label_gap() -> f32 {
+    t().space.xs
+}
+
+/// Puts a button beside a selection field level with its box, under the name.
+pub fn beside_picks<E: Styled>(button: E) -> E {
+    match t().field.label {
+        FieldLabel::Inline => button,
+        FieldLabel::Stacked => button.mt(px(label_line() + label_gap() + (t().size.control - t().form.side.size) / 2.)),
+    }
+}
+
+/// The box around what a text, number or quantity field is typed into.
+pub fn value_box(value: Stateful<Div>, focused: bool, error: bool) -> Stateful<Div> {
+    let filled = t().field.style == FieldStyle::Filled;
+    let value = field_box(value, focused, error, true);
+    value.when(filled, |d| d.flex().flex_col().justify_center().h(px(t().size.control)).px(px(t().space.sm)))
+}
+
+/// The box of a dropdown: the value and the arrow in a row. `height` is a line's in themes that underline it.
+pub fn dropdown_box(value: Stateful<Div>, height: f32, focused: bool, open: bool, hover_line: bool) -> Stateful<Div> {
+    let t = t();
+    let value = value.flex().items_center().w_full();
+    match t.field.style {
+        FieldStyle::Underlined if open => value.items_end().h(px(height)).border_b(px(t.size.focus_ring)).border_color(paint(t.accent.fill)),
+        FieldStyle::Underlined => field_box(value, focused, false, hover_line).h(px(height)).pt(px(t.space.xxs)).pl(px(t.space.sm - t.space.xxs)).pr(px(t.space.xs)),
+        FieldStyle::Filled => field_box(value, focused || open, false, true).h(px(t.size.control)).pl(px(t.space.md - t.size.border)).pr(px(t.space.sm)),
+    }
+}
+
+/// The fill and outline, or the line under it. `marks_hover` is false for one whose line stays as it is under the pointer.
+fn field_box(value: Stateful<Div>, focused: bool, error: bool, marks_hover: bool) -> Stateful<Div> {
+    let t = t();
+    let value = value.relative();
+    match t.field.style {
+        FieldStyle::Underlined => {
+            let accent = paint(t.accent.fill);
+            value
+                .border_b(px(t.size.border))
+                .border_color(if error { paint(t.danger.fill) } else if focused { accent } else { paint(t.border.subtle) })
+                .when(marks_hover && !error, |d| d.hover(move |d| d.border_color(accent)))
+                .when(focused && !error, |d| d.child(div().absolute().left_0().right_0().bottom_0().h(px(t.size.border)).bg(accent)))
+        }
+        FieldStyle::Filled => {
+            let hover = paint(t.state.hover.over(t.surface.control));
+            value
+                .rounded(px(t.radius.control))
+                .border(px(t.size.border))
+                .border_color(paint(if error { t.danger.fill } else if focused { t.border.focus } else { t.surface.control }))
+                .bg(paint(if focused { t.surface.panel } else { t.surface.control }))
+                .when(!focused, |d| d.hover(move |d| d.bg(hover)))
+        }
+    }
+}
+
+/// Where a dropdown's search is typed, standing where its value stood.
+pub fn dropdown_search(input: impl IntoElement) -> Div {
+    let t = t();
+    let inset = t.space.sm - t.space.xxs;
+    let at = div().flex_1().min_w_0().relative();
+    match t.field.style {
+        FieldStyle::Underlined => at.ml(px(-inset)).top(px(t.form.selection_gap)).child(input),
+        FieldStyle::Filled => at.ml(px(-(t.space.md - t.size.border))).child(input),
+    }
+}
+
+/// The list a dropdown opens.
+pub fn dropdown_list() -> Div {
+    let t = t();
+    div()
+        .rounded(px(t.list.radius))
+        .bg(paint(t.list.fill))
+        .border(px(t.size.border))
+        .border_color(paint(t.border.subtle))
+        .shadow(layers(&t.list.shadow))
+}
+
+/// One row of a [`dropdown_list`]; `at` is where the keyboard or pointer is.
+pub fn dropdown_row(row: Stateful<Div>, at: bool) -> Stateful<Div> {
+    let t = t();
+    row.flex()
+        .flex_none()
+        .items_center()
+        .h(px(t.list.row))
+        .mx(px(t.list.side))
+        .pl(px(t.list.inset))
+        .rounded(px(t.list.row_radius))
+        .text_color(paint(if at { t.list.on_text } else { t.list.text }))
+        .when(at, |d| d.bg(paint(t.list.on)))
+}
+
+/// Whether numbers stand at the right end of their field (beside a name) or at its start (under one).
+pub fn numbers_at_end() -> bool {
+    !labels_above()
+}
+
+/// How a selection field reads: waiting for the next pick, in error, or neither.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Picking {
+    No,
+    Active,
+    Error,
+}
+
+/// The box of a selection field in a theme whose names stand above, the picks in it as chips.
+pub fn picks_box(id: impl Into<ElementId>, picking: Picking, picks: Vec<AnyElement>) -> Stateful<Div> {
+    let t = t();
+    let empty = picks.is_empty();
+    let inner = px(t.space.xs - t.size.border);
+    field(picking == Picking::Active, picking == Picking::Error)
+        .id(id)
+        .max_h(px(t.form.max_height / 4.))
+        .overflow_y_scroll()
+        .cursor_pointer()
+        .when(!empty, |d| d.items_start().p(inner).child(div().flex().flex_wrap().w_full().min_w_0().gap(px(t.space.xs)).children(picks)))
+}
+
+/// A pick in a [`picks_box`]; `wide` ones have a line each, to be put in order.
+pub fn pick_chip(chip: Stateful<Div>, wide: bool, error: bool, later: bool) -> Stateful<Div> {
+    let t = t();
+    let (fill, text) = match (error, later) {
+        (true, _) => (t.danger.soft, t.danger.text),
+        (false, true) => (t.state.pressed, t.text.faint),
+        (false, false) => (t.accent.soft, t.text.selected),
+    };
+    chip.flex().items_center().min_w_0().max_w_full().when(wide, |d| d.w_full()).h(px(t.size.control_small)).pl(px(t.space.sm)).rounded(px(t.radius.small)).bg(paint(fill)).text_size(px(t.font.size.body)).text_color(paint(text))
+}
+
+/// A small button beside a field. `underlined` ones get a line under them while hovered, in themes that have it.
+pub fn side_button(button: Stateful<Div>, on: bool, underlined: bool) -> Stateful<Div> {
+    let look = &t().form.side;
+    let (fill, hover, under) = (paint(look.on), paint(look.hover), paint(look.line));
+    let radius = if underlined && look.line.a > 0. { 0. } else { look.radius };
+    button
+        .flex()
+        .flex_none()
+        .items_center()
+        .justify_center()
+        .size(px(look.size))
+        .rounded(px(radius))
+        .when(on, |d| d.bg(fill))
+        .hover(move |d| {
+            let d = d.bg(hover);
+            if underlined { d.shadow(vec![BoxShadow { color: under, offset: point(px(0.), px(-1.)), blur_radius: px(0.), spread_radius: px(0.), inset: true }]) } else { d }
+        })
+}
+
+/// What stands under the settings: the preview slider, buttons, help.
+pub fn form_foot() -> Div {
+    let look = &t().form.foot;
+    line(t().space.sm).flex_none().h(px(look.height)).pl(px(look.left)).pr(px(look.right))
+}

@@ -64,6 +64,9 @@ tokens! {
         panel: PanelLook,
         boolean: BooleanLook,
         field: FieldLook,
+        segment: SegmentLook,
+        list: ListLook,
+        form: FormLook,
         button: ButtonLook,
         tool: ToolLook,
         row: RowLook,
@@ -97,7 +100,102 @@ choices! {
 
 tokens! { PanelLook { style: PanelStyle } }
 tokens! { BooleanLook { style: BooleanStyle } }
-tokens! { FieldLook { label: FieldLabel } }
+choices! {
+    /// A field is a line under its value, or a filled box.
+    FieldStyle { Underlined = "underlined", Filled = "filled" }
+}
+choices! {
+    /// A row of tabs in a dialog: a line under the one shown, or segments on a track.
+    TabStyle { Underlined = "underlined", Segmented = "segmented" }
+}
+choices! {
+    /// What ✓ and ✕ are drawn with: their own coloured icons, or plain marks in the button's text colour.
+    MarkStyle { Icons = "icons", Plain = "plain" }
+}
+
+tokens! { FieldLook { style: FieldStyle, label: FieldLabel } }
+
+tokens! {
+    /// The track and the raised part of segmented tabs.
+    SegmentLook { track: Color, thumb: Color }
+}
+
+tokens! {
+    /// The list a dropdown opens; `on` is the row the keyboard or pointer is at, `side` the room beside the rows.
+    ListLook { row: f32, side: f32, top: f32, bottom: f32, inset: f32, row_radius: f32, radius: f32, fill: Color, shadow: Vec<ShadowLayer>, text: Color, on: Color, on_text: Color }
+}
+
+tokens! {
+    /// The feature dialogs.
+    FormLook {
+        width: f32,
+        max_height: f32,
+        fill: Color,
+        radius: f32,
+        shadow: Vec<ShadowLayer>,
+        tabs: TabStyle,
+        /// Room at the sides of the settings, between them, and under the last.
+        pad: f32,
+        gap: f32,
+        bottom: f32,
+        /// How far a row reaches into `pad`.
+        bleed: f32,
+        /// Room above a selection field, and under the last one before another setting.
+        selection_gap: f32,
+        /// Kept free at the right of a setting that has no button there.
+        aside: f32,
+        /// Right of a checkbox or switch.
+        toggle_end: f32,
+        header: FormHeader,
+        action: FormAction,
+        /// The small buttons beside a field: flip, mate connector, create selection.
+        side: FormSide,
+        foot: FormFoot,
+    }
+}
+
+tokens! {
+    FormHeader { height: f32, left: f32, right: f32, gap: f32, fill: Color, line: Color, size: f32, weight: f32 }
+}
+
+tokens! {
+    /// ✓ and ✕.
+    FormAction {
+        marks: MarkStyle,
+        size: f32,
+        radius: f32,
+        accept: Color,
+        accept_hover: Color,
+        accept_pressed: Color,
+        accept_mark: Color,
+        accept_off: Color,
+        /// Of the whole button while OK can't be pressed.
+        off_opacity: f32,
+        cancel: Color,
+        cancel_hover: Color,
+        cancel_pressed: Color,
+        cancel_mark: Color,
+    }
+}
+
+tokens! {
+    /// `line` is drawn under a hovered one.
+    FormSide { size: f32, radius: f32, on: Color, hover: Color, line: Color }
+}
+
+tokens! {
+    /// The preview slider and the help button.
+    FormFoot {
+        height: f32,
+        left: f32,
+        right: f32,
+        track: Color,
+        track_off: Color,
+        knob: Color,
+        rim: Color,
+        help: Color,
+    }
+}
 
 tokens! {
     /// A dialog's or page's buttons with a label.
@@ -112,6 +210,9 @@ tokens! {
         cancel: Color,
         cancel_hover: Color,
         cancel_text: Color,
+        /// Laid over `danger.fill`.
+        danger_hover: Color,
+        danger_pressed: Color,
     }
 }
 

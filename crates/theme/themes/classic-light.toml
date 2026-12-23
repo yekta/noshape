@@ -146,7 +146,83 @@ style = "docked"
 style = "checkbox"
 
 [field]
+style = "underlined"
 label = "inline"
+
+[segment]
+track = "bridge.panel-inactive"
+thumb = "surface.panel"
+
+[list]
+row = 26
+side = 0
+top = 5
+bottom = 4
+inset = 12
+row-radius = 0
+radius = 0
+fill = "surface.panel"
+shadow = []
+text = "text.secondary"
+on = "accent.fill"
+on-text = "#ffffff"
+
+[form]
+width = 220
+max-height = 720
+fill = "bridge.dialog-bg"
+radius = 0
+shadow = [{ y = 5, blur = 10, color = "#000000 / 20%" }]
+tabs = "underlined"
+pad = 2
+gap = 0
+bottom = 4
+bleed = 2
+selection-gap = 5
+aside = 26
+toggle-end = 12
+
+[form.header]
+height = 29
+left = 6
+right = 0
+gap = 0
+fill = "bridge.panel"
+line = "bridge.border"
+size = 13
+weight = 500
+
+[form.action]
+marks = "icons"
+size = 28
+radius = 0
+accept = "bridge.accept"
+accept-hover = "#74ce3a"
+accept-pressed = "bridge.accept"
+accept-mark = "#ffffff"
+accept-off = "#cce9cc"
+off-opacity = 1
+cancel = "#ffffff / 0%"
+cancel-hover = "bridge.panel-hover"
+cancel-pressed = "bridge.panel-active"
+cancel-mark = "bridge.text"
+
+[form.side]
+size = 26
+radius = 3
+on = "#eaeaea"
+hover = "bridge.panel-hover"
+line = "#1651b0"
+
+[form.foot]
+height = 20
+left = 7
+right = 4
+track = "#777777"
+track-off = "#d7d7d7"
+knob = "#ffffff"
+rim = "#888888"
+help = "#a0a0a0"
 
 [button]
 height = 34
@@ -157,6 +233,8 @@ outline = "border.control"
 cancel = "#d7d7d7"
 cancel-hover = "#eeeeee"
 cancel-text = "#333333"
+danger-hover = "#000000 / 10%"
+danger-pressed = "#000000 / 22%"
 
 [tool]
 on = "state.hover"
