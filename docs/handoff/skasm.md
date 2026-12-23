@@ -4,49 +4,34 @@ Updated 2026-12-23 11:33 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 
-## Now (12-23 12:30 UTC; this part wins over what is below)
+## Now (12-23 14:25 UTC; this part wins over what is below)
 - **Rule from the user** (DECISIONS 7cb755fa3f), vibe stays free: a script that uses a core for more than a minute runs on vibe2, a Mac or
   spark, not here. At most ~40 lines printed per call; no whole takes or logs. One Mac per test run. End the turn at 180k.
-- **Part 1 is on main** (644dc29dd4, bf8e5823b7, a23d98566e, 1f60e199e1); tickets closed in db490a648a, qa told, worktree gone.
-- **Landing order (lead): part 2, then the edge fix, then the solver change ALONE, last.** Nothing of mine is in the land queue.
+- **Part 1 is on main.** Order (lead): part 2, then the edge fix, then the solver change ALONE, last.
 
-### 1. Part 2: worktree skasm-p2, branch agent/skasm-explode, parked/skasm-p2 (a5269ca705), rebased on main of 11:55
-- Ten commits up to 628f6c04cf (what each does: `git log`), then the edge fix a5269ca705 on top.
-- Tests up to 628f6c04cf: all pass on ymini2, with the solver change on top (model-core, model, scene 639, UI lib 1,397, clippy clean in our code).
-- **Waits on spark:** tile.txt, 70 takes on app-xq (~/tmp/skasm/tile.txt.log; unit skasm-sq here), behind psui's and qa's tickets. app-xq is 628f6c04cf's
-  code (built from eba47bc802: the same scene / sketch / UI / assembly-ui / model-core), WITHOUT the edge fix and WITHOUT the solver change. So
-  rev591-line-down must still miss at s77 there, and hm1218-arcs isn't in the list.
-- **base.txt is done** (14 takes on app-next, the 12-22 build): the ten ev1213 drags miss there the same way, so none is a regression.
-- When tile.txt matches: land 628f6c04cf's ten commits, sha to the lead and qa (relay), close the tickets (SKETCH-LINE-FROM-EDGE-VERTICAL,
-  SKETCH-PATTERN-DIRECTION-ANCHOR, SKETCH-TEXT-STYLE-MEMORY, ... as far as the takes match). An ibjoin or midorg take that breaks: one short question to
-  live2 in REQUESTS (how far off the line counts as walked along it), no trying of numbers.
-- hm1220-zreach-w1280-preach-36--t2 and -w1440-preach-36--t1 (SK-INFER-SAMPLE-1222) are in tile.txt: identical takes t1 / t2 differ in ours only, so it looks
-  like timing in our replay. Look at them only if they miss again.
+### 1. Part 2: QUEUED as b43f8c90 (nine commits; worktree skasm-p2, branch agent/skasm-explode)
+- tile.txt (70 takes, app-xq): 47 match, 23 miss, none of them new: 9 miss at the same step on older builds; gsel s225, ibjoin-3 s163 and hovered-circle s18
+  miss the same on green e21c4a7e8d; vperp s211, sktools2-point s153, ptcircstep and ptcircref2 (280 deg) were listed; rev591-line-down is the edge fix's;
+  tx161-copy-paste (s36 > s40), its -follow (s36 > s58) and sketch-hover-over-d (s74 > s77, 1e-4 mm) get further; both preach-36 differ only in the start's
+  tooltip (timing); hovcomb-ps s262: live's OK click is missing (recording).
+- Taken out: "joined ends count as touching up to 0.000 mm" (sp154c still misses with it; the cause is open: Max dist before Min dist, ends equal to 1e-4 mm).
+- ex135-two-instances s16 still misses (keyboard stays in Instances after a click on a part); the same commit does fix ex135-rotation.
+- **When it's on main:** sha to the lead and qa (relay); close SKETCH-LINE-FROM-EDGE-VERTICAL, SKETCH-PATTERN-DIRECTION-ANCHOR and SKETCH-TEXT-STYLE-MEMORY as far as
+  their takes are in tile.txt's matches (patclick-a, -g, tx186-new-italic, tx187-style-memory match; bracket s211 doesn't).
 
-### 2. The edge fix a5269ca705 (rev591-line-down s77)
-- The model edge that ends at the corner under the pointer as Line starts doesn't wake while the pointer leaves it (`held_edges`, sketch_mode.rs). In
-  live's whole corpus (90+ takes) a line ending on an existing point never takes a HORIZONTAL or VERTICAL of its own.
-- Scene suite passes on ymini2 (640 + 10, the new test too). Its one compiler warning is fixed since; unit skasm-sc2 runs suite and clippy again
-  (~/tmp/skasm/sc2.out).
-- **Not replayed yet:** its five takes (rev591-line-down, rev591-line-up, sk547-line-rubber-hover-mid, hm1218-linelit--t1, hm1218-hovcomb-ps--t2) are at
-  the end of par.txt, see 3.
+### 2. The edge fix (branch keep-edge = parked/skasm-p2, one commit on top of part 2): READY
+- Scene suite and clippy clean. Its takes (app-par): rev591-line-down now matches; rev591-line-up, sk547-line-rubber-hover-mid and linelit--t1 too; hovcomb-ps--t2 misses
+  only the recording's step. Once part 2 is on main: cherry-pick it onto main in skasm-p2, land, close SKETCH-LINE-BACK-TO-ENDS.
 
-### 3. The solver change: worktree skasm-nx, branch agent/skasm-parallel, parked/skasm-parallel (1343dbd279), ONE commit on top of the edge fix
-- A distance between two LINES keeps them parallel (live hm1218-arcs s236: both picks are lines). A point-to-line one ties nothing (test
-  `a_distance_from_a_lines_end_to_a_line_ties_no_directions`); no live drag take shows that case.
-- The row is added only where nothing else keeps the lines parallel, decided before the solve: by Horizontal / Vertical / Parallel / Perpendicular
-  (`turned_together`), else by rank (`spare_parallels`), kept for the sketch's revision (`cache.spare`).
-- **Checked over the 252 documents, with and without it (same solver code, before the squash; nothing left unexplained):**
-  - Regeneration, release CLI: 4,380 features, 0 statuses changed; 1,299 sketches, 0 geometry changed. 3 differ in degrees of freedom only: c2-sm-louver
-    Sketch 2 (28 > 26) and Sketch 4 (8 > 6), cf-sheet-metal-overcut-dogbone Sketch 1 (1 > 0, now fully defined). Their lines were tied by the distance alone.
-  - Each distance changed by 10 % (556 edits): 0 statuses changed. 2 end elsewhere, both dogbone Sketch 1 #15 (0.6 and 0.7 mm): without the change its two
-    lines tilt by about 3 degrees, with it they stay parallel, which is the point of the change.
-  - The first version's finds (two over-defined edits, lora's line, 62 edits elsewhere) are gone.
-  - Drag step, release, ymini, without > with: 195 entities 0.93 > 1.6 ms (limit 8), 783 entities 5.3 > 6.6, 2,949 entities 23 > 27.5.
-- The temporary switch and parchk.rs are out of the commit (the old commits: 498ac6907c, this worktree's reflog). The private copies on ymini are deleted.
-- **Running:** unit skasm-fin on ymini (sketch, model-core, model, scene, UI lib + clippy; ~/tmp/skasm/fin.out ends "rc N"); unit skasm-sq2 on spark (builds
-  app-par from 1343dbd279, so with the edge fix, then par.txt, 67 takes; build log ~/tmp/skasm/sq2.log here, result par.txt.log on spark).
-- Lands ALONE after part 2 and the edge fix: rebase on main first.
+### 3. The solver change (skasm-nx, parked/skasm-parallel 1343dbd279, one commit): **HELD, not proven against live**
+- It makes a distance between two LINES keep them parallel. Safe over the 252 documents: 0 statuses, 0 geometry changed, 3 sketches lose degrees of freedom; 556 edits:
+  0 statuses, 2 end elsewhere (dogbone). Drag step 0.93 > 1.6 ms at 195 entities. Sketch, model-core, model, scene and UI lib suites pass.
+- **But hm1218-arcs s236 doesn't show it:** nothing moves there in live. Ours still tilts the upright (30 > 30.27; 35.04 without the change), and every constraint holds
+  in ours: the D's top end slides along its arc. No take found that shows the rule. Asked live2: DISTANCE-HOLDS-PARALLEL in REQUESTS (a: does the other line turn;
+  b: why the upright stays). Don't land it before (a) is answered. "Fully defined, so it can't be dragged" was wrong for s236 and is taken out again.
+- par.txt (67 takes, app-par): 59 match. Besides arcs (2) and hovcomb-ps: ev1211-polygon-dims-undo-redo s26, ev1214-session-sketch-heavy s61 (listed before),
+  ev1214-session-sketch-over-constrained s117, sk31-time-drags s78, ss-sketch-drag-fully-defined s82. No baseline yet: **unit skasm-ab** waits for spark's slot with the
+  same six takes on app-xq (without the change; result ~/tmp/skasm/ab.txt.log there). What matches there is caused by the change: explain it first.
 
 ### 4. After that
 - tkexp's misses are gone through: fixed in part 1 or 2, or single takes with no rule (leave): hm1218-hovcomb-ps--t1 s262 (live's OK click missing in the recording),
