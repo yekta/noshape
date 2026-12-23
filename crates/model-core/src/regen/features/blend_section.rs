@@ -6132,26 +6132,52 @@ pub(super) fn within_tools(before: &Shape, after: &Shape, op: k::BooleanOp, tool
 }
 
 /// The faces `before` has that `after` hasn't, and the other way round. A free-form part's rebuilt faces (all of them
-/// after a Boolean at the working scale) count as the same where box and number of edges are: their integrals take long
-/// (c2-impeller-loft: 0.4 to 2 s a Boolean).
+/// after a Boolean at the working scale) count as the same where kind of surface, box and length of the outline are, those
+/// it joined again out of pieces too (an import's walls and split edges): their integrals take long (c2-impeller-loft: 0.4
+/// to 2 s a Boolean).
 fn changed_faces(before: &Shape, after: &Shape) -> [Vec<Shape>; 2] {
     let only = |a: &Shape, b: &Shape| -> Vec<Shape> { a.faces().into_iter().filter(|f| b.index_of(f, ShapeType::Face).is_none()).collect() };
     let (gone, made) = (only(before, after), only(after, before));
     if gone.iter().all(plain_face) {
         return [gone, made];
     }
-    let looks = |f: &Shape| f.bounding_box(false).ok().map(|b| (b, f.count(ShapeType::Edge)));
     let tol = before.bounding_box(false).map_or(0.0, |b| b.diagonal()) * 1e-6;
-    let mut made: Vec<_> = made.into_iter().map(|f| (looks(&f), f)).collect();
-    let gone = gone
+    let apart = |a: DVec3, b: DVec3| (a - b).abs().max_element();
+    let looks = |f: &Shape| Some((f.bounding_box(false).ok()?, std::mem::discriminant(&f.face_surface().ok()?)));
+    // The outline of faces side by side: the edges only one of them has.
+    let outline = |fs: &[&Shape]| -> Option<f64> {
+        let own: Vec<Vec<Shape>> = fs.iter().map(|f| f.edges()).collect();
+        let shared = |i: usize, e: &Shape| fs.iter().enumerate().any(|(j, f)| j != i && f.index_of(e, ShapeType::Edge).is_some());
+        own.iter().enumerate().flat_map(|(i, es)| es.iter().filter(move |e| !shared(i, e))).map(|e| e.length().ok()).sum()
+    };
+    let mut gone: Vec<_> = gone.into_iter().map(|f| (looks(&f), f)).collect();
+    let made = made
         .into_iter()
         .filter(|f| {
-            let Some((b, n)) = looks(f) else { return true };
-            let twin = made.iter().position(|(l, _)| l.as_ref().is_some_and(|(m, k)| n == *k && (b.min - m.min).abs().max_element().max((b.max - m.max).abs().max_element()) < tol));
-            twin.map(|i| made.swap_remove(i)).is_none()
+            let Some((b, kind)) = looks(f) else { return true };
+            // The pieces it can be made of: those within its box, alone where one fills it.
+            let within: Vec<(usize, k::BoundingBox)> = gone
+                .iter()
+                .enumerate()
+                .filter_map(|(i, (l, _))| l.as_ref().filter(|(g, x)| *x == kind && g.min.cmpge(b.min - tol).all() && g.max.cmple(b.max + tol).all()).map(|(g, _)| (i, *g)))
+                .collect();
+            let fills = |min: DVec3, max: DVec3| apart(min, b.min) < tol && apart(max, b.max) < tol;
+            let Some(long) = (!within.is_empty()).then(|| outline(&[f])).flatten() else { return true };
+            let same = |of: &[usize]| outline(&of.iter().map(|&i| &gone[i].1).collect::<Vec<_>>()).is_some_and(|l| (l - long).abs() < 10.0 * tol);
+            let all: Vec<usize> = within.iter().map(|x| x.0).collect();
+            let of = all.iter().zip(&within).find(|(i, (_, g))| fills(g.min, g.max) && same(&[**i])).map(|(i, _)| vec![*i]).or_else(|| {
+                let (min, max) = within.iter().fold((DVec3::MAX, DVec3::MIN), |(a, z), (_, g)| (a.min(g.min), z.max(g.max)));
+                (all.len() > 1 && fills(min, max) && same(&all)).then_some(all)
+            });
+            let Some(mut of) = of else { return true };
+            of.sort_unstable();
+            for i in of.into_iter().rev() {
+                gone.swap_remove(i);
+            }
+            false
         })
         .collect();
-    [gone, made.into_iter().map(|(_, f)| f).collect()]
+    [gone.into_iter().map(|(_, f)| f).collect(), made]
 }
 
 fn plain_face(f: &Shape) -> bool {
@@ -10619,5 +10645,22 @@ mod tests {
         assert!(!near(&foot), "the foot alone");
         let tool = NamedShape::new(tool, Vec::new());
         assert!(!within_tools(&part, &foot, k::BooleanOp::Cut, std::slice::from_ref(&tool)), "a cut leaving the foot");
+    }
+
+    #[test]
+    fn a_wall_joined_out_of_pieces_is_no_changed_face() {
+        let rim = k::Segment2d::Ellipse { center: glam::DVec2::ZERO, major_radius: 20.0, minor_radius: 10.0, rotation: 0.0 };
+        let wall = |z: f64| k::extrude(&k::make_face_2d(&k::Plane::xy(), std::slice::from_ref(&rim), &[]).unwrap(), DVec3::Z * z).unwrap().shape;
+        let halfway = wall(10.0).edges().into_iter().filter(|e| e.bounding_box(true).unwrap().min.z > 9.0).collect::<Vec<_>>();
+        let joined = wall(20.0);
+        let pieces = k::imprint(&joined, &halfway).unwrap().shape;
+        assert!(joined.faces().len() < pieces.faces().len(), "{} faces of {}", joined.faces().len(), pieces.faces().len());
+        let changed = |after: &Shape| changed_faces(&pieces, after).map(|f| f.len());
+        assert_eq!(changed(&joined), [0, 0], "the wall in one piece");
+        // A hole through the wall leaves its box as it was, not its outline.
+        let bar = k::make_box_corners(DVec3::new(-30.0, -2.0, 8.0), DVec3::new(30.0, 2.0, 12.0)).unwrap();
+        let cut = k::boolean(k::BooleanOp::Cut, std::slice::from_ref(&joined), &[bar], &k::BooleanOptions::default()).unwrap().shape;
+        let [gone, made] = changed(&cut);
+        assert!(gone > 0 && made > 4, "{gone} gone, {made} made");
     }
 }
