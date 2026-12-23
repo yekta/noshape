@@ -2,24 +2,25 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-23 15:28 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-23 15:49 UTC.
 
-## RESUME HERE (12-23 15:28 UTC)
+## RESUME HERE (12-23 15:49 UTC)
 0. RULE (DECISIONS f9aa846dca): before a Boolean, fillet or volume land: tools/parity/feature_times.py over every document, v0.4.110's released CLI against the change's release build, on one quiet Mac
    (ymini2 bool-keep/s2t: R110/cli, SH2D/cli; shp/all = 191 documents; local c2/ft3.sh builds bool-twot's CLI there and runs both Shell 3s, the times and shapes.py); private documents on vibe2 only.
    ("c2/" = /root/bool-scratch/c2.)
-1. BOOL-SHELL2C = 5e7ea7b7fb (parked/bool-shell2c, worktree bool-twot, on main a587d975fe): the Windows fix, the thin wall, the bounded wall check, and a wrong result S2 brought to main (below). LAND IT when:
-   - the timing (unit bool-ft3, c2/ft3.out: 0 slower than v0.4.110, both Shell 3s level, shapes as before: core's Boundary surface and the impeller's fillet only);
-   - the spark gate (unit bool-spark-gate, c2/gate.out; started on d1a105d224, which differs by one row of a test; no SLOT_FIRST) has a PASS;
-   - the last Windows run 51364739105 (branch bool-win-fix, d1a105d224 + the trial's workflow) is green: `gh run view` from inside the repo. No watcher runs for it.
-   Then rebase, stat, touch -c, land. PAST 17:00 UTC without the gate: decide whether the fix lands alone before the 05:00 cut (lead 13:48). It is e239743467 + d8c9c46564's step counting + SHEET_WORK 2 M.
-   DONE on it: kernel tests 746 of 746 (its one new row that failed is the sleeve's, moved to 2.), g++-13/15, 211 cases against main (only 17488d26389dbcfc differs, as ruled; the sheets take 142,719
+1. WINDOWS PROOF, DONE: all four runs green. Main's own (51346793757) passes too, its sheets taking up to 20.7 s of Shell's 30: a slower runner goes over (the likely cause of the red; not seen directly, main's
+   failing run never printed its error). With the fix: 51364739105 (d1a105d224), 1 of 1 and 6 of 6, one test with a budget of 0.5 s for a 5 s way. Steps there vary from run to run, up to 1,046,802
+   (1 M would have refused a good part): SHEET_WORK is now 3,000,000 (that constant's last change, 2 M -> 3 M, wasn't run on Windows).
+   BOOL-SHELL2C = e3657b3dc1 (parked/bool-shell2c, worktree bool-twot, on main a587d975fe): the Windows fix, the thin wall, the bounded wall check, and a wrong result S2 brought to main (below). LAND IT when:
+   - the timing (unit bool-ft3, waits for ymini2's slot; c2/ft3.out: 0 slower than v0.4.110, both Shell 3s level, shapes as before: core's Boundary surface and the impeller's fillet only);
+   - the spark gate (unit bool-spark-gate, c2/gate.out; no SLOT_FIRST) has a PASS. Started on d1a105d224; the final test row and SHEET_WORK 3 M were copied into its waiting tree (c2/gate.note), the build may
+     have begun with 2 M: no gated case comes near either.
+   Then rebase, stat, touch -c, land. PAST 17:00 UTC without the gate: decide whether the fix lands alone before the 05:00 cut (lead 13:48): e239743467 + d8c9c46564's step counting + the 3 M.
+   DONE on it: kernel tests 746 pass and one new row failed (the sleeve's, moved to 2.; not run again since), g++-13/15, 211 cases (at 3e2955b8df) against main (only 17488d26389dbcfc differs, as ruled; the sheets take 142,719
    steps at most, none is cut short), every cup thickness still builds (345,751 steps at most on the Mac).
-   - WINDOWS, CAUSE: Shell's 30 s CPU budget. Main's own proof run (51346793757) passed, its sheets taking up to 20.7 s: a slow runner goes over it. With the fix (51348036820, e239743467) all 6 cup tests pass,
-     one with a budget of 0.5 s for a 5 s way. Up to 604,464 steps there: hence SHEET_WORK = 2,000,000.
    - THE CLOSED FACE (on main through S2, not in v0.4.111): the sheets route could leave a removed face closed, status Ok (live2's block with a sleeve, 0.9 mm, hole's floor + bottom: 4741.1 for live's
      4635.9 mm3). left_closed (shell_sheets.cpp) refuses it where a point of that face is clear of every kept wall; the slabs then give live's volume. Test a_holes_floor_opens_as_live.
-2. THE SLEEVE = edeac99aef (parked/bool-sleeve, worktree bool-sleeve, on 1.; P1, its own commit right after it). Every way's result is checked for a wall under each kept face, else the next way, else an error;
+2. THE SLEEVE = 34ab68b998 (parked/bool-sleeve, worktree bool-sleeve, on 1.; P1, its own commit right after it). Every way's result is checked for a wall under each kept face, else the next way, else an error;
    slabs lost two at a time are fused back; NEW: the part's tolerances are put back after a way that failed.
    - ROOT CAUSE of most of it: a way that fails (regions) leaves the part's vertices with tolerances up to 0.94 mm (OCCT widens its arguments' in place), and our Boolean then takes the wall's corner for the
      part's. With them put back 19 of live2's 20 volumes match on vibe2 (live/bool/sleeve-shell-1223, test a_sleeve_on_a_block_stays_solid_as_live); the 20th is 1.'s closed face, not run together yet:
@@ -31,22 +32,22 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-23 15:28 UT
    - Dropping slabs that lie inside another was tried: no gain, 47 ms on the frame, a wrong volume in one case. Taken out.
    - BEFORE LANDING (lead's terms): the 211 cases, all saved documents (any Ok -> Error goes to the lead FIRST: the real part is one), under 20 ms on both Shell 3s, gate. Changes shared brep: bool's gate.
 3. MAIN'S WALLS, DONE: all 127 cases that build, on main and with shell2c: only 13655d43da6b7386 misses a wall. 53877acd294246ff misses 1 of 2814 points on both sides (4.33 34.73 2.50): look at it with 2.
-4. vibe2's disk was 88 % at 14:40 (limit 82 %); 17 GB of it is the pair gate's (bool-gate-base, bool-twot-gate-gate): keep until its suite is done.
-5. THE PAIR (worktree bool-twot-gate, bool-pair = parked/bool-pair = fa39c4499a on main 49dd995942): its gate passed everything (bool, parity, heavy, knurls, saved, shells, timing, crate tests) but the
-   branch's suite, ended by a signal while vibe2 was short of memory ("no replay results for new suite"). Unit bool-pair-b (pair/b.sh: same commit, the rest cached, --no-speed) does it again: pair/b.out ends
-   "VERDICT", "== PAIR DONE". Killed again: wait until the land queue is quieter (lead).
-   - LEFT after it: the user documents on vibe2, load under 16, disk under 82 %: acc-time/sync.sh, `NOSHAPE_RB_HOST=vibe2 NOSHAPE_RB_ONLY=1 tools/tiers/rb.sh cargo build --release -p noshape-cli` from
-     bool-twot-gate-gate (the timing copy, never land it), acc-time/run.sh vibe2 (none "not opened"), delete ~/agents/bool-twot-gate-gate there at once. Then rebase, stat, touch -c, land.
+4. vibe2's SLOT IS CLOSED until the land queue is drained (lead 15:52): what waits there starts by itself, don't restart it.
+5. THE PAIR (worktree bool-twot-gate, bool-pair = parked/bool-pair = fa39c4499a on main 49dd995942): GATE PASS 15:28, its suite too (5412 cases, taken 4920 -> 4922, differing 71 -> 69, no suite run is left to do;
+   the shells and crate tests pass; pair/gate-b.log).
+   - LEFT: the user documents: unit bool-user (pair/user.sh, user.out): builds the pair's CLI on vibe2, waits for a load under 16 and the slot, then feature_times.py against v0.4.110's released CLI on
+     copies. The slot being closed, that is tonight. (acc-time/sync.sh's timers no longer fit the code.) 0 SLOW / STATUS / NOT MEASURED: delete vibe2 ~/agents/bool-twot-gate-gate and ~/tmp/bool/usr, rebase,
+     stat, touch -c, land. Lost to a signal: again in a quieter hour.
    - After the land remove both worktrees and their copies on the hosts, parked/bool-accept, bool-accept2, bool-pair, branch bool-knurl10, ymini2 bool-keep/{acc-docs.py,acc-docs2.py,acc-steps} (s2t once
-     shell2c and S3 are timed) and tmp/lora*, ymini bool-keep/{lora,gen}, /root/tmp/bool/{one,gen,samp}, vibe2 ~/tmp/bool/acc-docs.py.
+     shell2c and S3 are timed) and tmp/lora*, ymini bool-keep/{lora,gen}, /root/tmp/bool/{one,gen,samp}, vibe2 ~/tmp/bool/acc-docs.py, pair/r110.
 6. S3 (bool-shell3s = parked/bool-shell3s, one commit on c41019fd9c): the sheets route says when a kept face's offset folds; then the ways after it are skipped. Hose cup refusals 27-39 s -> 0.8-10.3 s;
    1b21da33 and bf37be35 build as before. After shell2c: rebase, the 211 cases (no ok -> err), timing, gate, land; then the sheets route's own refusal (up to 10 s).
 7. After that: SHELL-FOLD-THICKNESSES (P3, parked; causes and next steps at the end of s2/NOTES.md), T2-SPHERES-CURVED-CUT-DECLINED (P2), T2-BOOL-CORPUS-RECORDINGS (P3), T2-SCREW-THREAD-OCCT-REFERENCE
    (P3: accept OCCT's refusal, 7617d940a1); gate-host.py's SHELLS_KNOWN loses 99b55ec93fe844a6, abf39e203b00b604, e1140496de966138.
    RULE: the machine the agents run on stays free (DECISIONS 7cb755fa3f): no replays or heavy runs there.
-- CLEANUP DUE: worktrees c2/win-2c, c2/win-main (branches bool-win-2c, bool-win-main, also on origin; main's run is read, 2c's 51346735458 is only a comparison), c2/win-fix once 51364739105 is read;
-  c2/tree-* (the seam search is done), c2/brep-t (a target); vibe2 ~/agents/bool-sleeve, ~/tmp/bool/{walls,two,slv} and /root/tmp/bool/two here (private) once 1 and 2 land; parked/bool-back once v0.4.111 is
-  out; parked/bool-shell2b, bool-s1, bool-uf3.
+- CLEANUP DUE: c2/brep-t (a target); vibe2 ~/agents/bool-sleeve, ~/tmp/bool/{walls,two,slv} and /root/tmp/bool/two here (private) once 1 and 2 land; parked/bool-back once v0.4.111 is out (tagged, building
+  at 15:52); parked/bool-shell2b, bool-s1, bool-uf3; ymini2 s2t/wk-SH2D-9090. (The Windows and seam trees and branches are gone.)
+- CONTEXT: end the turn at 180k (lead 15:52: it had reached 320k).
 - LANDED: SHELL S1 04d20d23ae, S2 a26cdd56e2, the knurls 1061e08ee5, CORE-VOL 08640d929b.
 - Corpus cases of untraced origin count as private: vibe2 and local only, never spark or a Mac (56e115689e).
 - spark: `bash /root/bool-scratch/gate-spark.sh <full sha> <name>` as a unit; both sides there, never against vibe2's.
