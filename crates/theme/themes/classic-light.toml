@@ -169,6 +169,9 @@ rail-ink = "#1651b0"
 rail-button = 31
 strip-other = "bridge.strip-inactive"
 strip-line = "#aaaaaa"
+notice = 85
+list-toggle-line = "bridge.border-strong"
+list-toggle-hover = "bridge.panel-hover"
 tabs-fill = "bridge.tab-bar"
 
 [shell.tab]
@@ -222,6 +225,7 @@ bleed = 2
 selection-gap = 5
 aside = 26
 toggle-end = 12
+level = "#999999"
 
 [form.header]
 height = 29
@@ -288,6 +292,12 @@ line-margin = 0
 hover = "bridge.row-hover"
 radius = 0
 related-line = "#90cef1"
+
+[menu]
+row = 22
+text = 12
+inset = 0
+corner = 0
 
 [rollback]
 height = 7

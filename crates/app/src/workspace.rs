@@ -2252,10 +2252,20 @@ impl Workspace {
         cx.notify();
     }
 
-    /// Onshape's left document-panel rail (§3.3): 40 px `#fafafa`.
+    /// Whether a panel stands between the rail and the tab's view.
+    fn left_panel_open(&self) -> bool {
+        self.tab_manager.is_some() || self.history.is_some() || self.release_drafts.is_some() || self.doc_panel.is_some()
+    }
+
+    /// Whether the toolbar may run over the rail: the tab has one, and nothing stands between them.
+    fn toolbar_over_rail(&self) -> bool {
+        let view = self.active.and_then(|a| self.views.get(&a));
+        !self.left_panel_open() && matches!(view, Some(TabView::PartStudio(_) | TabView::Assembly(_) | TabView::Drawing(_) | TabView::FeatureStudio(_)))
+    }
+
     /// Whether a list or panel stands right beside the rail.
     fn rail_joined(&self, cx: &App) -> bool {
-        self.tab_manager.is_some() || self.history.is_some() || self.release_drafts.is_some() || self.doc_panel.is_some() || match self.active.and_then(|a| self.views.get(&a)) {
+        self.left_panel_open() || match self.active.and_then(|a| self.views.get(&a)) {
             Some(TabView::PartStudio(v)) => v.read(cx).list_open(),
             Some(TabView::Assembly(v)) => v.read(cx).list_open(),
             _ => false,
@@ -2529,6 +2539,7 @@ impl Render for Workspace {
         // in a tab re-renders the workspace but reuses them.
         let ws = self.ws_slices(cx);
         let title = ws.title.cached(StyleRefinement::default().w_full().h(px(crate::ui::navbar_h())).flex_none());
+        noshape_ui::set_toolbar_over_rail(self.toolbar_over_rail());
         let rail = ws.rail.cached(StyleRefinement::default().w(px(crate::ui::rail_w())).h_full().flex_none());
         let tabs = ws.tabs.cached(StyleRefinement::default().w_full().h(px(crate::ui::tab_bar_h())).flex_none());
         if let Some((DocPanel::Performance(panel), _)) = &self.doc_panel {
@@ -2667,7 +2678,7 @@ impl Render for Workspace {
                 h_flex()
                     .flex_1()
                     .min_h_0()
-                    .child(div().relative().h_full().flex_none().children(noshape_ui::rail_card(self.rail_joined(cx))).child(rail))
+                    .child(noshape_ui::rail_column(self.rail_joined(cx)).child(rail))
                     // One left panel at a time: the Tab manager or Versions and history.
                     .children(match &self.tab_manager {
                         Some((tm, _)) => Some(tm.clone().into_any_element()),

@@ -74,6 +74,7 @@ tokens! {
         row: RowLook,
         rollback: RollbackLook,
         keys: KeysLook,
+        menu: MenuLook,
         tooltip: TooltipLook,
         view3d: View3d,
         bridge: Bridge<Color>,
@@ -149,6 +150,11 @@ tokens! {
         /// The right strip's buttons beside the one whose panel is open, and their outline.
         strip_other: Color,
         strip_line: Color,
+        /// Where a notice stands, from the window's top.
+        notice: f32,
+        /// The button that hides or shows the list.
+        list_toggle_line: Color,
+        list_toggle_hover: Color,
         tab: ShellTab,
         tabs_fill: Color,
     }
@@ -193,6 +199,8 @@ tokens! {
         aside: f32,
         /// Right of a checkbox or switch.
         toggle_end: f32,
+        /// The names of a table's levels.
+        level: Color,
         header: FormHeader,
         action: FormAction,
         /// The small buttons beside a field: flip, mate connector, create selection.
@@ -284,6 +292,11 @@ tokens! {
         /// Under a row that belongs with the selected one.
         related_line: Color,
     }
+}
+
+tokens! {
+    /// Right-click menus and the menus of buttons; `inset` is the room around the rows, `corner` a row's radius.
+    MenuLook { row: f32, text: f32, inset: f32, corner: f32 }
 }
 
 tokens! {

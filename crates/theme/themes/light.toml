@@ -201,6 +201,9 @@ rail-ink = "icon.primary"
 rail-button = 34
 strip-other = "surface.panel"
 strip-line = "border.subtle"
+notice = 114
+list-toggle-line = "border.subtle"
+list-toggle-hover = "state.hover"
 tabs-fill = "surface.app"
 
 [shell.tab]
@@ -254,6 +257,7 @@ bleed = 0
 selection-gap = 0
 aside = 0
 toggle-end = 0
+level = "text.secondary"
 
 [form.header]
 height = 52
@@ -320,6 +324,12 @@ line-margin = 8
 hover = "state.hover"
 radius = 8
 related-line = "accent.outline"
+
+[menu]
+row = 26
+text = 13
+inset = 4
+corner = 6
 
 [rollback]
 height = 4

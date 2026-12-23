@@ -8650,7 +8650,7 @@ impl PartStudioView {
         if let Some(toasts) = crate::toasts::column(top) {
             let w = window.viewport_size().width;
             out.push(
-                deferred(anchored().position_mode(gpui_kit::AnchoredPositionMode::Window).position(point(px(0.), px(85.))).child(div().w(w).flex().justify_center().child(toasts)))
+                deferred(anchored().position_mode(gpui_kit::AnchoredPositionMode::Window).position(point(px(0.), px(noshape_ui::t().shell.notice))).child(div().w(w).flex().justify_center().child(toasts)))
                     // Over modal dialogs (drawn at 10 + their layer; live workflows-1123 19 s8: the Merge toast over them), under menus (100).
                     .with_priority(50)
                     .into_any_element(),
@@ -8667,22 +8667,11 @@ impl PartStudioView {
     /// centered: a 33x34 white button with a 1 px `#aaa` border that
     /// collapses or restores the Features and parts list.
     fn render_list_toggle(&self, cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         div()
             .id("list-toggle")
             .debug_selector(|| "list-toggle".into())
             .occlude()
-            .w(px(33.))
-            .h(px(34.))
-            .ml(px(-1.))
-            .flex()
-            .items_center()
-            .justify_center()
-            .bg(pal.panel)
-            .border_1()
-            .border_color(pal.border_strong)
-            .cursor_pointer()
-            .hover(|d| d.bg(pal.panel_hover))
+            .map(noshape_ui::list_toggle)
             // Live (part-studio/00): the glyph sits 2.5 px right of center.
             .child(div().ml(px(5.)).child(crate::assets::icon("treelist", 20., cx)))
             .tooltip(crate::ui::tooltip("Features and parts"))

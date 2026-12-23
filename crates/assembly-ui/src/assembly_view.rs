@@ -3290,22 +3290,11 @@ impl AssemblyView {
     /// Onshape's split toggle at the viewport's left edge (as the Part
     /// Studio's): collapses or restores the Instances list.
     fn render_list_toggle(&self, cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         let collapsed = self.ui.list_collapsed;
         div()
             .id("asm-list-toggle")
             .occlude()
-            .w(px(33.))
-            .h(px(34.))
-            .ml(px(-1.))
-            .flex()
-            .items_center()
-            .justify_center()
-            .bg(pal.panel)
-            .border_1()
-            .border_color(pal.border_strong)
-            .cursor_pointer()
-            .hover(|d| d.bg(pal.panel_hover))
+            .map(noshape_ui::list_toggle)
             .child(crate::assets::icon("treelist", 20., cx))
             .tooltip(crate::ui::tooltip(if collapsed { "Show the Instances list" } else { "Collapse the Instances list" }))
             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -3361,20 +3350,13 @@ impl AssemblyView {
     /// Part Studio's): Measure, Analysis tools and Mass properties, three
     /// 30x30 buttons 5 px apart on white at 75%.
     fn render_evaluation_tools(&self, cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         let btn = |id: &'static str, icon: &'static str, on: bool, cx: &App| crate::ui::icon_button(id, icon, 30., on, cx);
         // Their tooltips above them, as the Part Studio's (the parity suite clicks them by it: "button:Mass properties").
         let tip = |id: &'static str, b: Button, text: &'static str| crate::ui::with_tip(div().id(id).child(b), text, crate::ui::TipSide::Above);
         h_flex()
             .id("asm-eval-tools")
             .occlude()
-            .absolute()
-            .bottom_0()
-            .right_0()
-            .h(px(30.))
-            .px(px(5.))
-            .gap(px(5.))
-            .bg(crate::theme::with_alpha(pal.panel, 0.75))
+            .map(noshape_ui::corner_tools)
             .children(self.selection_readout(cx))
             .child(tip("asm-eval-measure-tip", btn("asm-eval-measure", "measure", self.ui.measure.is_some(), cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.toggle_measure(cx))), "Show measure details ([)"))
             // Live: Show analysis tools opens the tool list; Display mass and

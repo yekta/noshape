@@ -2,6 +2,7 @@ use crate::{layers, line, paint, shadow, t};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{Div, InteractiveElement as _, Stateful, Styled, div, px};
 use noshape_theme::PanelStyle;
+use std::cell::Cell;
 
 /// Whether panels float over the 3D view, or are docked around it.
 pub fn floating() -> bool {
@@ -18,11 +19,33 @@ pub fn toolbar_card() -> Div {
     bar.h(px(t.size.toolbar)).px(px(t.space.sm)).rounded(px(t.radius.panel)).shadow(shadow(|s| &s.panel))
 }
 
+thread_local! {
+    static OVER_RAIL: Cell<bool> = const { Cell::new(false) };
+}
+
+/// Whether the toolbar runs over the [`rail`] too, which then starts below it (nothing stands between them).
+pub fn set_toolbar_over_rail(over: bool) {
+    OVER_RAIL.with(|c| c.set(over && floating()));
+}
+
+fn toolbar_over_rail() -> bool {
+    OVER_RAIL.with(Cell::get)
+}
+
+/// The rail's column at the window's left, with the card it stands on. With `joined` a list goes on to its right.
+pub fn rail_column(joined: bool) -> Div {
+    let top = if toolbar_over_rail() { t().shell.toolbar } else { 0. };
+    div().relative().h_full().flex_none().pt(px(top)).children(rail_card(joined, top))
+}
+
 /// The room of a [`toolbar_card`]'s view at the top of a studio.
 pub fn toolbar_slot<E: Styled>(slot: E) -> E {
     let t = t();
     let slot = slot.flex_none().h(px(t.shell.toolbar));
-    if floating() { slot.mx(px(t.shell.side)) } else { slot.w_full() }
+    if !floating() {
+        return slot.w_full();
+    }
+    slot.mr(px(t.shell.side)).ml(px(if toolbar_over_rail() { t.shell.side - t.shell.rail } else { t.shell.side }))
 }
 
 /// The strip of buttons at the window's left, which open its panels.
@@ -36,11 +59,11 @@ pub fn rail() -> Div {
     rail.pt(px(t.space.xxs)).gap(px(t.space.xs)).bg(paint(t.shell.rail_fill)).border_color(paint(t.border.subtle)).border_r(border).border_t(border)
 }
 
-/// The card a floating [`rail`] stands on, down to the tab bar. With `joined` a list goes on to its right.
-pub fn rail_card(joined: bool) -> Option<Div> {
+/// The card a floating [`rail`] stands on, down to the tab bar.
+fn rail_card(joined: bool, top: f32) -> Option<Div> {
     let t = t();
     let radius = px(t.radius.panel);
-    let card = div().absolute().top_0().right_0().left(px(t.shell.side)).bottom(px(t.shell.tabs)).bg(paint(t.shell.rail_fill)).rounded_l(radius).shadow(shadow(|s| &s.panel));
+    let card = div().absolute().top(px(top)).right_0().left(px(t.shell.side)).bottom(px(t.shell.tabs)).bg(paint(t.shell.rail_fill)).rounded_l(radius).shadow(shadow(|s| &s.panel));
     floating().then(|| if joined { card } else { card.rounded_r(radius) })
 }
 
@@ -83,6 +106,28 @@ pub fn strip_cell(cell: Stateful<Div>, any: bool, on: bool) -> Stateful<Div> {
         .border(px(border))
         .border_color(paint(t.shell.strip_line))
         .when(on, |d| d.border_r_0())
+}
+
+/// The button at the graphics area's left edge that hides or shows the list.
+pub fn list_toggle(cell: Stateful<Div>) -> Stateful<Div> {
+    let t = t();
+    let hover = paint(t.shell.list_toggle_hover);
+    let cell = cell.w(px(33.)).h(px(34.)).flex().items_center().justify_center().bg(paint(t.surface.panel)).cursor_pointer().hover(move |d| d.bg(hover));
+    if floating() {
+        return cell.rounded_r(px(t.radius.control)).shadow(shadow(|s| &s.panel));
+    }
+    let border = px(t.size.border);
+    cell.ml(-border).border(border).border_color(paint(t.shell.list_toggle_line))
+}
+
+/// Measure and its neighbours at the graphics area's bottom right.
+pub fn corner_tools(bar: Stateful<Div>) -> Stateful<Div> {
+    let t = t();
+    let bar = bar.absolute().bottom_0().flex().items_center();
+    if floating() {
+        return bar.right(px(t.shell.side)).p(px(t.space.xs)).gap(px(t.space.xxs)).rounded(px(t.radius.panel)).bg(paint(t.surface.panel)).shadow(shadow(|s| &s.panel));
+    }
+    bar.right_0().h(px(30.)).px(px(5.)).gap(px(5.)).bg(paint(t.surface.panel).opacity(0.75))
 }
 
 /// The Features or instance list beside the [`rail`].

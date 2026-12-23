@@ -1666,7 +1666,6 @@ impl PartStudioView {
         // Onshape (live): a 110x30 area flush with the viewport's bottom-right
         // corner, white at 75%, holding three 30x30 buttons 5 px apart:
         // Measure, Analysis tools and Mass properties (20 px icons).
-        let pal = p();
         let (measure_on, mass_on) = (self.ui.measure_pinned, self.show_mass);
         // Live (ui-mass/07): Mass properties keeps the readout for its reference field's connector, and on its Face
         // tab for the faces (mp412-two-faces-wait: Area 1200), else none while it is open (measure-mass-1118); a
@@ -1688,14 +1687,7 @@ impl PartStudioView {
         h_flex()
             .id("eval-tools")
             .occlude()
-            .absolute()
-            .bottom_0()
-            .right_0()
-            .h(px(30.))
-            .pl(px(5.))
-            .pr(px(5.))
-            .gap(px(5.))
-            .bg(with_alpha(pal.panel, 0.75))
+            .map(noshape_ui::corner_tools)
             .children(readout)
             // Live (part-studio/22): the tooltips sit over the buttons.
             .children(self.eval_buttons("eval", true, cx))
