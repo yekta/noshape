@@ -4,19 +4,21 @@ Updated 2026-12-23 17:19 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 
-## Now (12-23 18:10 UTC; this part wins over what is below)
+## Now (12-23 18:16 UTC; this part wins over what is below)
 
 ### 0. State and order (lead 17:13: chain P1 with its own quick land, the stack, zoom s137, tangent-or-axis, live2's next sessions; SLOT_FIRST on spark, up to 15 min each, until 12-24 05:00)
 1. **The stack is on main** (33396aa10a to 52a8dd4eab), its tickets are closed (hm1218-bracket s211 is left of SKETCH-LINE-FROM-EDGE-VERTICAL).
 2. **P1, the Line chain at a model corner: QUEUED as 4f083d8b** (branch agent/skasm-chain; scene tests green on ymini). To requeue it: worktree skasm-handoff.
-3. **Follow-ups, agent/skasm-feel (worktree skasm-nx)**: 90ae0b07c0, scene tests green: a point dropped level or plumb is dragged there; a small box takes the line it starts on; the way back to a chain's end
-   is measured on the screen. 32 takes ran on them (17:33): drag-fully-defined, states (123), boxclick2, the level drops all match.
-4. **zoom s137, cause found, fix written, uncommitted in skasm-nx**: level and upright lines kept their place in a drag only in a sketch with no dimension (`drag_levels` was used only when `drag_weights` held
-   nothing). `drag_leaving_axis` now tries both holds first and keeps them where the drag still reaches the pointer. Test `an_arcs_end_dragged_beside_a_dimensioned_side_leaves_the_upright`. Unit skasm-hold runs both
-   crates' tests on ymini (/root/tmp/skasm/hold.log). It changes drags in every dimensioned sketch: replay the dragging takes (feel.txt, next.txt) before landing. Then commit and land 3 and 4 together.
-5. **The solver change** (a distance between two lines keeps them parallel; confirmed by live2 hm1223-distpar): rebased on main in worktree skasm-par (agent/skasm-par2), its tests: unit skasm-par on spark
-   (/root/tmp/skasm/par.log). Lands ALONE, last.
-6. **TANGENT-OR-AXIS: live2 records it now** (hm1223-tanaxis t1, t2), DIM-UNDER-LABEL too (hm1223-underlabel).
+3. **Follow-ups, agent/skasm-feel = parked/skasm-feel (worktree skasm-nx), three commits on the chain fix, NOT landed:**
+   - 90ae0b07c0: a point dropped level or plumb is dragged there; a small box takes the line it starts on; the way back to a chain's end is measured on the screen. 32 takes ran on it: nothing worse;
+   - the tangent from an arc's end: 6.5 px at any length, before HORIZONTAL, after VERTICAL (`ARC_TANGENT_REACH_PX`, end of the anchor block in inference.rs). **Waits for live2's clean take** (relay 18:04, 18:15);
+   - zoom s137: level and upright lines keep their place in a drag beside dimensioned ones too (`drag_leaving_axis` tries both holds first; before, one dimension anywhere switched the level hold off).
+   Tests: the drag fix green on ymini (sketch 261 + scene 647 + 10); the last run, with the corrected tangent test, is unit skasm-hold2 (/root/tmp/skasm/hold2.log).
+4. **Replays of the three:** unit skasm-b4 builds the app on spark (b4.log), then unit skasm-a4 runs a4.txt (53 takes, SLOT_FIRST) and b4.txt (88, ordinary queue): every live take that drags geometry beside a
+   dimension, and feel.txt. Results: spark ~/tmp/skasm/a4.txt.log, b4.txt.log; differ with `sd.py`. When a4 is read and nothing got worse: land 90ae0b07c0 and the drag fix (the tangent one on its own if live2's
+   take isn't there yet: it is the middle commit, reorder with a rebase).
+5. **The solver change** (a distance between two lines keeps them parallel; confirmed by live2 hm1223-distpar): rebased on main in worktree skasm-par (agent/skasm-par2), sketch tests green (70 + 264). Lands ALONE, last.
+6. DIM-UNDER-LABEL: live2 records hm1223-underlabel next.
 7. Read and closed: CHAIN-ARC-TILTED (live's two takes disagree at 9 px up and 9 px left: live varies, nothing to copy); hook s240 follows from s234; tilted s95 is a tie by a pixel (local copy zz-tilted-origin
    clicks nearer the Origin, to see what comes after); on-edges s160 is psui's TILE-DRAG-MIDDLE (100 of 105 match). live's t1 and t2 agree at every step in on-edges, zoom, hook and tilted.
 8. Left, not fitted: flange s187 (a circle and a plane: live has no "Max dist" row; core's measure.rs, P3); sp154r-handle-drag s38 (a spline handle let go level: live HORIZONTAL, ours none; old); none-f s124
