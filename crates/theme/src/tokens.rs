@@ -108,7 +108,13 @@ choices! {
 }
 
 tokens! { PanelLook { style: PanelStyle } }
-tokens! { BooleanLook { style: BooleanStyle } }
+tokens! {
+    BooleanLook {
+        style: BooleanStyle,
+        /// A checkbox's outline while it is off.
+        line: Color,
+    }
+}
 choices! {
     /// A field is a line under its value, or a filled box.
     FieldStyle { Underlined = "underlined", Filled = "filled" }
@@ -382,6 +388,7 @@ tokens! { NoticeTone { fill: Color, line: Color, text: Color, close: Color } }
 tokens! {
     /// A dialog's or page's buttons with a label.
     ButtonLook {
+        weight: f32,
         height: f32,
         padding: f32,
         /// A button beside the main one.
@@ -401,6 +408,7 @@ tokens! {
 tokens! {
     /// The toolbar's buttons.
     ToolLook {
+        weight: f32,
         /// Fill of a running tool.
         on: Color,
         pressed: ToolPressed,
