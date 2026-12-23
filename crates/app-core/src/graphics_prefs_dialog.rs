@@ -268,7 +268,7 @@ impl GraphicsPrefsDialog {
                             .pr(px(4.))
                             .gap(px(6.))
                             .child(div().flex_1().text_size(px(13.33)).text_color(pal.text_muted).child(n.label))
-                            .child(gpui_kit::base::input::input_frame(div().w(px(95.)).border_b_1().border_color(pal.border).hover(|d| d.border_color(pal.accent)).child(Input::new(&st).small().appearance(false).text_size(px(14.)).text_align(TextAlign::Right))))
+                            .child(gpui_kit::base::input::input_frame(div().w(px(95.)).border_b_1().border_color(pal.border).hover(|d| d.border_color(pal.accent)).map(noshape_ui::input_box).child(Input::new(&st).small().appearance(false).text_size(px(14.)).text_align(TextAlign::Right))))
                             .child(Self::info(n.hint)),
                     )
                     .when(n.slider, |d| d.child(self.slider(n, cx)))
@@ -349,7 +349,7 @@ impl GraphicsPrefsDialog {
                 .rounded(px(4.))
                 .child(div().text_size(px(12.)).text_color(pal.text_muted).child(c.label))
                 .child(div().flex().flex_wrap().gap(px(4.)).children(swatches))
-                .children(self.hex.as_ref().map(|(st, _)| h_flex().gap(px(6.)).child(div().text_size(px(12.)).text_color(pal.text_muted).child("Hex")).child(gpui_kit::base::input::input_frame(div().flex_1().border_b_1().border_color(pal.border).child(Input::new(st).small().appearance(false))))))
+                .children(self.hex.as_ref().map(|(st, _)| h_flex().gap(px(6.)).child(div().text_size(px(12.)).text_color(pal.text_muted).child("Hex")).child(gpui_kit::base::input::input_frame(div().flex_1().border_b_1().border_color(pal.border).map(noshape_ui::input_box).child(Input::new(st).small().appearance(false))))))
                 .into_any_element(),
         )
     }

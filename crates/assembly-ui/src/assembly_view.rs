@@ -4907,30 +4907,14 @@ impl AssemblyView {
     /// Onshape's right panel rail (§3.6): 33 x 34 white buttons with `#aaa`
     /// outlines, flush with the right edge and vertically centered.
     fn render_panel_rail(&mut self, cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         let exploded = self.explode.is_some();
         let any_open = self.panel.is_some() || exploded;
         let btn = |id: &'static str, icon: &'static str, tip: &'static str, on: bool, cx: &mut Context<Self>| {
             div()
                 .id(id)
                 .debug_selector(move || id.into())
-                .relative()
-                .w(px(33.))
-                .h(px(34.))
-                .mt(px(-1.))
-                .flex()
-                .items_center()
-                .justify_center()
-                // As the Part Studio's strip (live assembly/181-*, dk-942):
-                // with a panel open the others turn #eaeaea (dark #1c1c1c)
-                // and the open one keeps the panel colour, joining it.
-                .bg(if any_open && !on { pal.strip_inactive } else { pal.panel })
-                .hover(|d| d.bg(pal.panel_hover))
-                .cursor_pointer()
-                .border_1()
-                // Live keeps the #aaa outline in dark (dk-929).
-                .border_color(gpui_kit::rgb_static(0xaaaaaa))
-                .when(on, |d| d.border_r_0())
+                // As the Part Studio's strip (live assembly/181-*, dk-942).
+                .map(|d| noshape_ui::strip_cell(d, any_open, on))
                 .child(crate::assets::icon(icon, 20., cx))
                 .tooltip(crate::ui::tooltip(tip))
                 .map(|d| crate::ui_script::mark(d, || format!("button:{tip}")))
@@ -4942,7 +4926,22 @@ impl AssemblyView {
         // Docked pane open: the strip sits at the pane's left edge (live 181,
         // part-studio/77).
         let docked = self.pane_docked();
-        let right = if docked { 711. } else { -1. };
+        let right = if docked { 712. } else { 0. };
+        let strip = div()
+            .flex()
+            .flex_col()
+            // Its clicks and hover never reach the model, as the Part Studio's.
+            .occlude()
+            .map(noshape_ui::strip)
+            // Live strip (assembly/181-*): BOM Table, Configuration panel,
+            // Exploded views, Named positions, (Simulation: excluded),
+            // Variable table. Interference is in the top row's menu
+            // (Check interference…), Animate in the mate row's.
+            .child(btn("rail-bom", "bom", "BOM Table", self.panel == Some(SidePanel::Bom), cx).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| toggle(this, SidePanel::Bom, cx))))
+            .child(btn("rail-config", "configuration", "Configuration panel", self.panel == Some(SidePanel::Configurations), cx).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| toggle(this, SidePanel::Configurations, cx))))
+            .child(btn("rail-explode", "explode", "Exploded views", exploded || self.panel == Some(SidePanel::Explode), cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.toggle_explode_panel(cx))))
+            .child(btn("rail-named", "named-position", "Named positions", self.panel == Some(SidePanel::Positions), cx).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| toggle(this, SidePanel::Positions, cx))))
+            .child(btn("rail-variables", "variable-table", "Variable table", self.panel == Some(SidePanel::Variables), cx).mt(px(16.)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| toggle(this, SidePanel::Variables, cx))));
         div()
             // A new id when the strip moves: gpui keeps an element's tooltip
             // while it is painted, so the button that docked the pane would
@@ -4953,21 +4952,12 @@ impl AssemblyView {
             .bottom_0()
             .right(px(right))
             .flex()
-            .flex_col()
-            .justify_center()
+            .items_center()
             // Centred as live's six buttons (Simulation, excluded, is the
             // 5th), with live's 17 px gap above Variable table: centres
             // y 428 461 494 527 577 at 1080 (zz-rail-probe3).
-            .pb(px(33.))
-            // Live strip (assembly/181-*): BOM Table, Configuration panel,
-            // Exploded views, Named positions, (Simulation: excluded),
-            // Variable table. Interference is in the top row's menu
-            // (Check interference…), Animate in the mate row's.
-            .child(btn("rail-bom", "bom", "BOM Table", self.panel == Some(SidePanel::Bom), cx).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| toggle(this, SidePanel::Bom, cx))))
-            .child(btn("rail-config", "configuration", "Configuration panel", self.panel == Some(SidePanel::Configurations), cx).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| toggle(this, SidePanel::Configurations, cx))))
-            .child(btn("rail-explode", "explode", "Exploded views", exploded || self.panel == Some(SidePanel::Explode), cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.toggle_explode_panel(cx))))
-            .child(btn("rail-named", "named-position", "Named positions", self.panel == Some(SidePanel::Positions), cx).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| toggle(this, SidePanel::Positions, cx))))
-            .child(btn("rail-variables", "variable-table", "Variable table", self.panel == Some(SidePanel::Variables), cx).mt(px(16.)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| toggle(this, SidePanel::Variables, cx))))
+            .pb(px(34.))
+            .child(strip)
             .into_any_element()
     }
 

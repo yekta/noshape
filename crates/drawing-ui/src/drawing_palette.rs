@@ -786,7 +786,7 @@ impl DrawingEditor {
             let value_combo = h_flex()
                 .h(px(30.))
                 .ml(px(10.))
-                .child(div().w(px(85.)).h(px(30.)).border_1().border_color(gpui_kit::rgb(0xdddddd)).rounded_l(px(4.)).bg(crate::theme::light().panel).flex().items_center().px(px(6.)).text_color(gpui_kit::rgb(0x555555)).child(Input::new(&d.value).appearance(false).xsmall().text_size(px(14.)).text_center()))
+                .child(div().w(px(85.)).h(px(30.)).border_1().border_color(gpui_kit::rgb(0xdddddd)).rounded_l(px(4.)).bg(crate::theme::light().panel).flex().items_center().px(px(6.)).text_color(gpui_kit::rgb(0x555555)).map(noshape_ui::input_box).child(Input::new(&d.value).appearance(false).xsmall().text_size(px(14.)).text_center()))
                 .child(crate::ui_script::mark(div().id("dp-prec-tip"), { let t = format!("Precision: {prec_label}"); move || format!("button:{t}") }).tooltip(crate::ui::tooltip(format!("Precision: {prec_label}"))).child(pbutton("dp-prec", div().into_any_element(), 20., prec_items.clone(), true)));
             let tol_icon = v_flex()
                 .items_center()

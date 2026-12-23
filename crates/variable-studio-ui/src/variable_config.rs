@@ -916,7 +916,7 @@ impl VariableStudioView {
                 .h(px(28.))
                 .px(px(5.))
                 .child(div().w(px(64.)).flex_none().text_size(px(12.)).text_color(rgb(0x666666)).child(label))
-                .child(gpui_kit::base::input::input_frame(div().flex_1().min_w_0().border_b_1().border_color(rgb(0xd7d7d7)).child(Input::new(st).appearance(false).text_size(px(13.33)))))
+                .child(gpui_kit::base::input::input_frame(div().flex_1().min_w_0().border_b_1().border_color(rgb(0xd7d7d7)).map(noshape_ui::input_box).child(Input::new(st).appearance(false).text_size(px(13.33)))))
         };
         let mut body = v_flex().child(row("vci-name", "Name", &d.name));
         if d.variable {

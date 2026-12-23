@@ -1305,6 +1305,7 @@ impl Render for MateDialog {
                             .border_color(pal.border)
                             // Live E11: min above max turns both pink (#f9ebec, 2 px #bd3039).
                             .when(pink, |d| d.bg(gpui_kit::rgb(0xf9ebec)).border_b_2().border_color(gpui_kit::rgb(0xbd3039)))
+                            .map(noshape_ui::input_box)
                             .child(crate::os_ui::input_h(Input::new(st).appearance(false).text_size(px(13.33)).px(px(3.)).text_right(), 25.)),
                     )), move || target)
             };

@@ -165,6 +165,14 @@ fn corner_buttons(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn search_and_its_buttons(cx: &mut TestAppContext) {
+    walk(cx, false, 0., |log| {
+        let field = search_box(div()).child(log.cell(0).w(px(20.)).h(px(26.))).child(log.cell(1).flex_1().h_full());
+        search_line(div()).mt_0().mb_0().w(px(215.)).child(field).child(search_toggle(log.cell(2), false, sign())).into_any_element()
+    });
+}
+
+#[gpui::test]
 fn document_tabs(cx: &mut TestAppContext) {
     walk(cx, false, 0., |log| tab_bar().w_auto().children((0..3).map(|i| document_tab(log.cell(i).w(px(60.)), i == 1).child(NAMES[i]))).into_any_element());
 }

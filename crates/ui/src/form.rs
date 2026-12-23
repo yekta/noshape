@@ -231,6 +231,25 @@ pub fn value_box(value: Stateful<Div>, focused: bool, error: bool) -> Stateful<D
     value.when(filled, |d| d.flex().flex_col().justify_center().h(px(t().size.control)).px(px(t().space.sm)))
 }
 
+/// The box of an input whose outline or underline `field` already has: themes with filled fields fill it instead, and
+/// outline it only while its line has a colour (the keyboard's, an error's).
+pub fn input_box<E: Styled>(mut field: E) -> E {
+    let t = t();
+    if t.field.style == FieldStyle::Underlined {
+        return field;
+    }
+    let style = field.style();
+    let line = style.border_color.filter(|line| line.s > 0.25);
+    let tinted = line.is_some() && style.background.is_some();
+    let tight = style.padding.left.is_none();
+    let joined_right = style.corner_radii.top_left.is_some() && style.corner_radii.top_right.is_none();
+    let radius = px(t.radius.control);
+    let field = if joined_right { field.rounded_l(radius) } else { field.rounded(radius) };
+    let field = if tinted { field } else { field.bg(paint(t.surface.control)) };
+    let field = if tight { field.px(px(t.space.xs)) } else { field };
+    field.border(px(t.size.border)).border_color(line.unwrap_or_else(gpui_kit::transparent_black))
+}
+
 /// The box of a dropdown: the value and the arrow in a row. `height` is a line's in themes that underline it.
 pub fn dropdown_box(value: Stateful<Div>, height: f32, focused: bool, open: bool, hover_line: bool) -> Stateful<Div> {
     let t = t();
@@ -300,6 +319,43 @@ pub fn search_row(row: Div) -> Div {
         FieldStyle::Underlined => row,
         FieldStyle::Filled => row.rounded(px(t.radius.control)).bg(paint(t.surface.control)),
     }
+}
+
+/// A search box with buttons beside it: `line` holds the [`search_box`] and the buttons.
+pub fn search_line(line: Div) -> Div {
+    let t = t();
+    let line = line.flex().flex_none().items_center().justify_between().joined().mt(px(t.search.top)).mb(px(t.search.bottom)).gap(px(t.search.beside));
+    match t.field.style {
+        FieldStyle::Underlined => line.pl(px(t.search.left)).pr(px(t.search.right)),
+        FieldStyle::Filled => line,
+    }
+}
+
+/// The search box of a [`search_line`], holding its icon and the [`search_input`].
+pub fn search_box(field: Div) -> Div {
+    let t = t();
+    let field = field.flex().items_center().joined().h(px(t.search.height)).gap(px(t.search.gap));
+    let field = if t.search.beside_width > 0. { field.flex_none().w(px(t.search.beside_width)) } else { field.flex_1().min_w_0() };
+    match t.field.style {
+        FieldStyle::Underlined => field,
+        FieldStyle::Filled => field.pl(px(t.search.left)).pr(px(t.search.right)).rounded(px(t.radius.control)).bg(paint(t.surface.control)),
+    }
+}
+
+/// A button beside a search box, `on` while what it switches is on.
+pub fn search_toggle(cell: Stateful<Div>, on: bool, icon: impl IntoElement) -> Stateful<Div> {
+    let t = t();
+    let hover = paint(t.state.hover);
+    let cell = cell.relative().flex().flex_none().items_center().justify_center().size(px(t.search.height)).cursor_pointer().hover(move |d| d.bg(hover));
+    let cell = match t.field.style {
+        FieldStyle::Filled => cell.rounded(px(t.radius.control)).when(on, |d| d.bg(paint(t.shell.rail_on))),
+        FieldStyle::Underlined => cell.rounded(px(t.radius.small)).when(on, |d| {
+            let border = px(t.size.border);
+            let edge = div().absolute().top_0().left_0().right_0().h(border).bg(paint(t.search.toggle_edge));
+            d.bg(hover).border_l(border).border_r(border).border_color(paint(t.search.toggle_line)).child(edge)
+        }),
+    };
+    cell.child(icon)
 }
 
 /// Where the search is typed.

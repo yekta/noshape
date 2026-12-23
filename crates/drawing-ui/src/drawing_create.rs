@@ -434,6 +434,7 @@ impl CreateDrawingDialog {
                 .border_1()
                 .border_color(gpui_kit::rgb(0x888888))
                 .bg(gpui_kit::rgb(0xffffff))
+                .map(noshape_ui::input_box)
                 .cursor_pointer()
                 .text_size(px(14.))
                 .font_weight(FontWeight::SEMIBOLD)
