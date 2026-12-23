@@ -2,7 +2,7 @@
 
 use crate::GraphicsPrefs;
 use crate::palette::{lin, linear, pick, view};
-use noshape_render::{CapLook, Light, Look};
+use noshape_render::{CapLook, Light, LineSegment, Look};
 use noshape_theme::Color;
 use std::sync::LazyLock;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -18,26 +18,35 @@ pub fn set_new_look(on: bool) {
 
 static NEW: LazyLock<AtomicBool> = LazyLock::new(|| AtomicBool::new(matches!(std::env::var("NOSHAPE_THEME").as_deref(), Ok("light" | "dark"))));
 
-/// A datum plane's colours and its corners' radius, a share of its shorter side.
+/// A datum plane's colours, its corners' radius (a share of its shorter side) and its border: px and [`LineSegment`] styles.
 pub struct PlaneLook {
     pub fill: Color,
     pub outline: Color,
     pub text: Color,
     pub corner: f64,
+    pub width: f32,
+    pub style: u32,
 }
 
 pub fn plane() -> PlaneLook {
     if !new_look() {
         // Onshape: CONSTRUCTION_PLANE_AMBIENT_COLOR at CONSTRUCTION_PLANE_OPACITY, outline at 35%.
         let plane = &view().plane;
-        return PlaneLook { fill: plane.fill, outline: plane.outline, text: plane.text, corner: 0.0 };
+        return PlaneLook { fill: plane.fill, outline: plane.outline, text: plane.text, corner: 0.0, width: 2.0, style: 0 };
     }
     let color = |light, dark| Color::rgb(pick(light, dark));
-    PlaneLook { fill: color(0x7d8aa3, 0xa9b6cc).with_alpha(0.1), outline: color(0x5b6b86, 0xa9b6cc).with_alpha(pick(0.38, 0.34)), text: color(0x3c4a66, 0xc6d0e4), corner: 0.015 }
+    PlaneLook {
+        fill: color(0x7d8aa3, 0xa9b6cc).with_alpha(pick(0.065, 0.06)),
+        outline: color(0x5b6b86, 0xa9b6cc).with_alpha(pick(0.5, 0.42)),
+        text: color(0x5f6d88, 0xa3aec4),
+        corner: 0.015,
+        width: 1.25,
+        style: LineSegment::SMOOTH | LineSegment::FLUSH,
+    }
 }
 
 /// The new themes' colours of the eight default parts, in the order of `PART_COLORS`.
-const PARTS: [u32; 8] = [0xc6c8cb, 0x8d9095, 0x3f6fd1, 0xe6e6e4, 0x8cc3ee, 0xf0812f, 0x64676c, 0xf2b632];
+const PARTS: [u32; 8] = [0xd8dadd, 0x9da0a5, 0x3f6fd1, 0xe6e6e4, 0x8cc3ee, 0xf0812f, 0x64676c, 0xf2b632];
 
 /// The colour a part shows with: the theme's for one that has no appearance of its own.
 pub fn part_color(c: [f32; 4]) -> [f32; 4] {
@@ -159,11 +168,11 @@ pub fn current(g: &GraphicsPrefs) -> Look {
 
 pub fn look(dark: bool) -> Look {
     let light = match dark {
-        false => Light { sky: 0.6, ground: 0.36, key: 0.42, wrap: 0.25, fill: 0.06, rim: 0.1 },
+        false => Light { sky: 0.62, ground: 0.5, key: 0.5, wrap: 0.15, fill: 0.08, rim: 0.1 },
         true => Light { sky: 0.52, ground: 0.3, key: 0.42, wrap: 0.25, fill: 0.06, rim: 0.2 },
     };
     let [r, g, b, _] = lin(0xffcb5c);
-    Look { edge_ink: 0.72, both: [r, g, b], both_share: [1.0, 0.3], cap: CapLook { edge: 0.22, ink: 0.85, hatch: 0.55, tint: 0.3 }, light, soft_light: 1.0, ground_shadow: if dark { 0.45 } else { 0.26 }, ..Look::default() }
+    Look { edge_ink: 0.72, both: [r, g, b], both_share: [1.0, 0.3], cap: CapLook { edge: 0.22, ink: 0.85, hatch: 0.55, tint: 0.3 }, light, soft_light: 1.0, ground_shadow: if dark { 0.5 } else { 0.34 }, ..Look::default() }
 }
 
 #[cfg(test)]

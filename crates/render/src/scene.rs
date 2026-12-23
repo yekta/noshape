@@ -101,6 +101,9 @@ impl LineSegment {
     /// With CORE, lit: a used (projected) sketch curve, its band's edge 32 % toward white (live batch 12
     /// sketch-hover-used-states: #ffd8ac hovered, #ffc559 selected).
     pub const USED: u32 = 16384;
+    /// A see-through path (a datum plane's rounded border): its segments end flush, with no darker dots where they meet;
+    /// picked as Classic's 2 px border, however thin it is drawn.
+    pub const FLUSH: u32 = 32768;
 }
 
 impl LineData {

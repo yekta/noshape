@@ -1142,7 +1142,7 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
             }
             let mut border = LineData::default();
             let closed: Vec<[f32; 3]> = ring.iter().chain(&ring[..1]).copied().collect();
-            border.push_polyline(&closed, [0, 0, 0, 0], id, 2.0, LineSegment::NO_HOLD | LineSegment::DRAWN_PICK);
+            border.push_polyline(&closed, [0, 0, 0, 0], id, look.width, LineSegment::NO_HOLD | LineSegment::DRAWN_PICK | look.style);
             scene.instances.push(Instance::new(Drawable::Lines(up.upload_lines(&border))).with_color([outline[0], outline[1], outline[2], outline_alpha]).ignore_clip().pick_behind().layer(5));
             // Its name in the plane at the top-left corner, inside: over the
             // plane's fill, hidden by parts in front (live selection/02);

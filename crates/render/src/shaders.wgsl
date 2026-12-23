@@ -1153,7 +1153,8 @@ fn line_vertex(index: u32, l: LineIn, state_mask: u32, state_add: u32) -> LineOu
     let picking = g.viewport.w > 0.0;
     if (picking) {
         let held = (st & (HOVER | OUTLINE)) == HOVER && (l.style & (128u | 256u)) == 0u;
-        let least = select(select(5.0, 3.0, (l.style & 128u) != 0u), 0.0, (l.style & 256u) != 0u);
+        let drawn = select(0.0, 2.0, (l.style & 32768u) != 0u);
+        let least = select(select(5.0, 3.0, (l.style & 128u) != 0u), drawn, (l.style & 256u) != 0u);
         width = select(max(l.width * inst.extra.x, least), 11.0, held);
     }
     // A SMOOTH line (style 8192): one device px wider each side, faded across it (fs_line); a lit band one device px
@@ -1195,7 +1196,8 @@ fn line_vertex(index: u32, l: LineIn, state_mask: u32, state_add: u32) -> LineOu
     let nrm = vec2(-d.y, d.x);
 
     var c = select(ca, cb, t > 0.5);
-    let ext = select(-1.0, 1.0, t > 0.5);
+    // (FLUSH, style 32768: none, a see-through path would be darker where its segments overlap.)
+    let ext = select(select(-1.0, 1.0, t > 0.5), 0.0, (l.style & 32768u) != 0u);
     var off_px = nrm * side * side_half;
     if (len > 1e-3) {
         // The ends extend along the segment itself, depth included: a wider
