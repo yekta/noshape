@@ -3115,6 +3115,7 @@ dependencies = [
  "gpui-pre",
  "gpui-pre-collections",
  "gpui-pre-util",
+ "image",
  "itertools 0.14.0",
  "log",
  "parking_lot",
@@ -4844,6 +4845,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "noshape-gallery"
+version = "0.0.0-dev"
+dependencies = [
+ "anyhow",
+ "gpui-kit",
+ "gpui-pre",
+ "gpui-pre-wgpu",
+ "image",
+ "noshape-theme",
+ "noshape-ui",
+ "noshape-workspace-hack",
+]
+
+[[package]]
 name = "noshape-history-ui"
 version = "0.0.0-dev"
 dependencies = [
@@ -5175,6 +5190,15 @@ version = "0.0.0-dev"
 dependencies = [
  "noshape-workspace-hack",
  "toml 1.1.8+spec-1.1.0",
+]
+
+[[package]]
+name = "noshape-ui"
+version = "0.0.0-dev"
+dependencies = [
+ "gpui-kit",
+ "noshape-theme",
+ "noshape-workspace-hack",
 ]
 
 [[package]]

@@ -1,0 +1,22 @@
+[package]
+name = "noshape-gallery"
+description = "Every component of noshape-ui in every state, light and dark side by side; draws itself to pictures with --shots. A development tool, not part of the app"
+publish = false
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[features]
+# `noshape-gallery --shots <dir>`: GPUI's headless window, which only its test platform has.
+shots = ["dep:gpui", "dep:image", "dep:gpui-pre-wgpu"]
+
+[dependencies]
+noshape-theme.workspace = true
+noshape-ui.workspace = true
+gpui-kit.workspace = true
+anyhow.workspace = true
+gpui = { package = "gpui-pre", version = "=0.3.9", features = ["test-support"], optional = true }
+gpui-pre-wgpu = { version = "=0.3.9", default-features = false, features = ["test-support"], optional = true }
+image = { version = "0.25", default-features = false, features = ["png"], optional = true }

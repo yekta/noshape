@@ -1,0 +1,63 @@
+//! Noshape's components (docs/DESIGN.md). They take every colour, size, radius and shadow from the theme's tokens, and
+//! their behaviour (focus, keys, delays, hit sizes) from the callers and the wrapped library. The gallery shows them all.
+
+mod button;
+mod field;
+mod icon;
+mod menu;
+mod panel;
+mod row;
+mod segmented;
+mod toggle;
+
+pub use button::{Button, Kind, State, button, icon_button, tool_button, tool_caret, tool_group};
+pub use field::{chip, dropdown_field, field, field_text, labelled, selection_field};
+pub use icon::{Glyph, glyph};
+pub use menu::{menu, menu_item, menu_separator, shortcut, tooltip};
+pub use panel::{dialog, dialog_header, panel, rail_button, toolbar, toolbar_separator};
+pub use row::{count, divider, row, section_header};
+pub use segmented::segmented;
+pub use toggle::toggle;
+
+use gpui_kit::{BoxShadow, Div, FontWeight, Hsla, Pixels, Styled as _, div, point, px};
+use noshape_theme::{Color, Shadow, ShadowLayer, Theme};
+
+/// The theme in effect.
+pub fn t() -> &'static Theme {
+    noshape_theme::current()
+}
+
+/// A theme colour as GPUI paints it.
+pub fn paint(c: Color) -> Hsla {
+    gpui_kit::Rgba { r: f32::from(c.r) / 255., g: f32::from(c.g) / 255., b: f32::from(c.b) / 255., a: c.a }.into()
+}
+
+/// A shadow of the theme, e.g. `shadow(|s| &s.popup)`.
+pub fn shadow(which: impl Fn(&Shadow) -> &Vec<ShadowLayer>) -> Vec<BoxShadow> {
+    which(&t().shadow)
+        .iter()
+        .map(|l| BoxShadow { color: paint(l.color), offset: point(px(l.x), px(l.y)), blur_radius: px(l.blur), spread_radius: px(l.spread), inset: false })
+        .collect()
+}
+
+pub fn regular() -> FontWeight {
+    FontWeight(t().font.weight.regular)
+}
+
+pub fn medium() -> FontWeight {
+    FontWeight(t().font.weight.medium)
+}
+
+pub fn bold() -> FontWeight {
+    FontWeight(t().font.weight.bold)
+}
+
+/// A flex row with its children centred.
+pub(crate) fn line(gap: f32) -> Div {
+    div().flex().items_center().gap(px(gap))
+}
+
+/// Room between a control's outline and what it holds, so that filled and outlined controls are equally large.
+pub(crate) fn inside(space: f32) -> Pixels {
+    px(space - t().size.border)
+}

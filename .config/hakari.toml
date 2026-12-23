@@ -29,5 +29,6 @@ platforms = [
 # UI keystroke tests (docs/TESTS.md): noshape-ui-test-support turns on GPUI's
 # `test-support` and wgpu's `noop`; it is only ever a dev-dependency, and not
 # traversed here, so none of that reaches workspace-hack or normal builds.
+# noshape-gallery's `shots` feature turns on `test-support` too.
 [traversal-excludes]
-workspace-members = ["noshape-ui-test-support", "noshape-launcher"]
+workspace-members = ["noshape-ui-test-support", "noshape-launcher", "noshape-gallery", "noshape-ui"]
