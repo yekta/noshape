@@ -1,23 +1,23 @@
 {
  "scenario": "asm42-gear-typed",
- "recorded": "2026-11-30T15:17:24.580Z",
+ "recorded": "2026-12-23T11:43:45.922Z",
  "app": {
   "name": "live",
-  "version": "web runtime 0adacf98979b8345c542",
+  "version": "web runtime 4c2d0459d25659e861f8",
   "platform": "linux (Chrome over CDP, software GL)",
   "viewport": [
    1919,
    992
   ],
-  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-11-29.1"
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-16.1"
  },
  "live": {
-  "document": "060c0461ca301a2c112f155e",
-  "workspace": "96663039d748842f7c25efc6",
-  "element": "7e9387f09b0d8e77716b8b1f",
+  "document": "644517511b64134f38edd2ae",
+  "workspace": "b3f761018dee07404eee9fb0",
+  "element": "eaaea232e81bf27809ae89a4",
   "start": "two-blocks",
-  "startElement": "30e13e13ac6a0443bcc154be",
-  "runner": "live2 .nstate-uip-4.json"
+  "startElement": "676edadd6e71f3ef597cc009",
+  "runner": "live2 .nstate-uip-2.json"
  },
  "start": {
   "focus": {
@@ -177,12 +177,87 @@
     }
    },
    "ok": true,
-   "ti": 34845,
-   "tmove": 34909,
-   "moves": 1,
-   "tdown": 35227,
+   "ti": 42211,
+   "tmove": 42390,
+   "moves": 2,
+   "mt": [
+    42390,
+    42405,
+    42416,
+    42427,
+    42438,
+    42459,
+    42473,
+    42489,
+    42505,
+    42525,
+    42539,
+    42555,
+    42577,
+    42590,
+    42606,
+    42622,
+    42640,
+    42659,
+    42675,
+    42689,
+    42704,
+    42725,
+    42740,
+    42758,
+    42772,
+    42794,
+    42807,
+    42823,
+    42841,
+    42855,
+    42914,
+    42965,
+    42983,
+    43017,
+    43076,
+    43115,
+    43163,
+    43229,
+    43252,
+    43293,
+    43313,
+    43346,
+    43382,
+    43427,
+    43476,
+    43490,
+    43525,
+    43562,
+    43597,
+    43627,
+    43667,
+    43714,
+    43744,
+    43777,
+    43810,
+    43829,
+    43865,
+    43912,
+    43952,
+    43975,
+    44013,
+    44054,
+    44079,
+    44119,
+    44167,
+    44205,
+    44236,
+    44271,
+    44566
+   ],
+   "tdown": 44565,
    "at": [
     322,
+    58
+   ],
+   "atExact": [
+    321.75,
     58
    ],
    "state": {
@@ -309,7 +384,7 @@
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -451,8 +526,9 @@
     },
     "measure": null
    },
-   "t": 37768,
-   "te": 37769
+   "t": 47307,
+   "te": 47308,
+   "shot": "hm1223-asm42-gear-typed--t1-s01.png"
   },
   {
    "step": 2,
@@ -468,14 +544,148 @@
     }
    },
    "ok": true,
-   "ti": 37769,
-   "tmove": 37828,
-   "moves": 1,
+   "ti": 47731,
+   "tmove": 47819,
+   "moves": 2,
+   "mt": [
+    47819,
+    47840,
+    47869,
+    47906,
+    47950,
+    47974,
+    48014,
+    48061,
+    48092,
+    48166,
+    48258,
+    48339,
+    48382,
+    48435,
+    48491,
+    48534,
+    48563,
+    48634,
+    48745,
+    48840,
+    48936,
+    49023,
+    49111,
+    49194,
+    49283,
+    49363,
+    49450,
+    49560,
+    49666,
+    49766,
+    49877,
+    49923,
+    50093,
+    50133,
+    50248,
+    50271,
+    50289,
+    50310,
+    50328,
+    50348,
+    50368,
+    50387,
+    50405,
+    50426,
+    50444,
+    50460,
+    50478,
+    50497,
+    50517,
+    50540,
+    50560,
+    50582,
+    50602,
+    50624,
+    50644,
+    50666,
+    50688,
+    50712,
+    50734,
+    50754,
+    50774,
+    50791,
+    50808,
+    50826,
+    50844,
+    50860,
+    50879,
+    50901,
+    50923,
+    50943,
+    50964,
+    50984,
+    51002,
+    51022,
+    51040,
+    51058,
+    51077,
+    51110,
+    51137,
+    51163,
+    51275,
+    51407,
+    51535,
+    51650,
+    51673,
+    51688,
+    51705,
+    51723,
+    51742,
+    51762,
+    51781,
+    51801,
+    51818,
+    51835,
+    51852,
+    51870,
+    51887,
+    51926,
+    51944,
+    51968,
+    51998,
+    52107,
+    52144,
+    52221,
+    52327,
+    52408,
+    52492,
+    52585,
+    52694,
+    52791,
+    52919,
+    53034,
+    53115,
+    53213,
+    53308,
+    53420,
+    53458,
+    53569,
+    53602,
+    53714,
+    53744,
+    53763,
+    53782,
+    53801,
+    53820,
+    53840,
+    53859,
+    57493
+   ],
    "hover": [],
-   "tdown": 41803,
+   "tdown": 57493,
    "at": [
     1407,
     702
+   ],
+   "atExact": [
+    1406.501426495966,
+    701.690117792916
    ],
    "state": {
     "focus": {
@@ -601,14 +811,14 @@
       {
        "kind": "FEATURE",
        "owner": null,
-       "id": "MVmlTxME9aBTI6ZDq"
+       "id": "MW6T92Cu24s4mLjLM"
       }
      ]
     },
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -750,8 +960,9 @@
     },
     "measure": null
    },
-   "t": 43873,
-   "te": 43873
+   "t": 59792,
+   "te": 59792,
+   "shot": "hm1223-asm42-gear-typed--t1-s02.png"
   },
   {
    "step": 3,
@@ -767,14 +978,93 @@
     }
    },
    "ok": true,
-   "ti": 43873,
-   "tmove": 43938,
-   "moves": 1,
+   "ti": 60141,
+   "tmove": 60254,
+   "moves": 2,
+   "mt": [
+    60254,
+    60307,
+    60516,
+    60756,
+    60798,
+    60996,
+    61024,
+    61054,
+    61075,
+    61110,
+    61142,
+    61181,
+    61416,
+    61646,
+    61700,
+    61950,
+    62208,
+    62432,
+    62665,
+    62854,
+    63030,
+    63205,
+    63336,
+    63545,
+    63757,
+    63913,
+    64110,
+    64335,
+    64378,
+    64602,
+    64649,
+    64927,
+    64963,
+    64991,
+    65021,
+    65047,
+    65080,
+    65115,
+    65150,
+    65183,
+    65211,
+    65237,
+    65259,
+    65286,
+    65320,
+    65355,
+    65381,
+    65426,
+    65765,
+    65808,
+    66033,
+    66090,
+    66387,
+    66417,
+    66436,
+    66455,
+    66477,
+    66502,
+    66525,
+    66541,
+    66558,
+    66575,
+    66597,
+    66619,
+    66637,
+    66658,
+    66678,
+    66704,
+    66726,
+    66744,
+    66766,
+    66787,
+    70454
+   ],
    "hover": [],
-   "tdown": 47828,
+   "tdown": 70454,
    "at": [
     815,
     308
+   ],
+   "atExact": [
+    815.0230965275001,
+    308.0476150683876
    ],
    "state": {
     "focus": {
@@ -902,19 +1192,19 @@
       {
        "kind": "FEATURE",
        "owner": null,
-       "id": "MVmlTxME9aBTI6ZDq"
+       "id": "MW6T92Cu24s4mLjLM"
       },
       {
        "kind": "FEATURE",
        "owner": null,
-       "id": "MuRNPZSeBPWsTYqsU"
+       "id": "MeJ2kripoirBJBtsX"
       }
      ]
     },
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -1056,8 +1346,9 @@
     },
     "measure": null
    },
-   "t": 50153,
-   "te": 50153
+   "t": 73129,
+   "te": 73129,
+   "shot": "hm1223-asm42-gear-typed--t1-s03.png"
   },
   {
    "step": 4,
@@ -1066,7 +1357,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 50153,
+   "ti": 73444,
    "state": {
     "focus": {
      "kind": "none"
@@ -1193,19 +1484,19 @@
       {
        "kind": "FEATURE",
        "owner": null,
-       "id": "MVmlTxME9aBTI6ZDq"
+       "id": "MW6T92Cu24s4mLjLM"
       },
       {
        "kind": "FEATURE",
        "owner": null,
-       "id": "MuRNPZSeBPWsTYqsU"
+       "id": "MeJ2kripoirBJBtsX"
       }
      ]
     },
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -1347,8 +1638,8 @@
     },
     "measure": null
    },
-   "t": 54740,
-   "te": 54740
+   "t": 78121,
+   "te": 78121
   },
   {
    "step": 5,
@@ -1358,7 +1649,7 @@
     "ms": 1000
    },
    "ok": true,
-   "ti": 54740,
+   "ti": 78121,
    "state": {
     "focus": {
      "kind": "none"
@@ -1485,19 +1776,19 @@
       {
        "kind": "FEATURE",
        "owner": null,
-       "id": "MVmlTxME9aBTI6ZDq"
+       "id": "MW6T92Cu24s4mLjLM"
       },
       {
        "kind": "FEATURE",
        "owner": null,
-       "id": "MuRNPZSeBPWsTYqsU"
+       "id": "MeJ2kripoirBJBtsX"
       }
      ]
     },
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -1639,8 +1930,8 @@
     },
     "measure": null
    },
-   "t": 57725,
-   "te": 57725
+   "t": 81147,
+   "te": 81147
   },
   {
    "step": 6,
@@ -1651,13 +1942,76 @@
     }
    },
    "ok": true,
-   "ti": 57725,
-   "tmove": 57765,
-   "moves": 1,
-   "tdown": 58282,
+   "ti": 81148,
+   "tmove": 81237,
+   "moves": 2,
+   "mt": [
+    81237,
+    81320,
+    81541,
+    81816,
+    81854,
+    82102,
+    82149,
+    82182,
+    82214,
+    82242,
+    82487,
+    82520,
+    82540,
+    82560,
+    82584,
+    82610,
+    82637,
+    82656,
+    82881,
+    83242,
+    83303,
+    83567,
+    83752,
+    83942,
+    83975,
+    84006,
+    84034,
+    84061,
+    84093,
+    84133,
+    84179,
+    84212,
+    84255,
+    84291,
+    84321,
+    84352,
+    84419,
+    84557,
+    84649,
+    84811,
+    84825,
+    84837,
+    84870,
+    84912,
+    85153,
+    85184,
+    85241,
+    85288,
+    85351,
+    85370,
+    85445,
+    85485,
+    85533,
+    85634,
+    85740,
+    85821,
+    86143
+   ],
+   "tdown": 86143,
    "at": [
     259,
     310
+   ],
+   "atExact": [
+    259,
+    309.9375
    ],
    "state": {
     "focus": {
@@ -1788,19 +2142,19 @@
       {
        "kind": "FEATURE",
        "owner": null,
-       "id": "MVmlTxME9aBTI6ZDq"
+       "id": "MW6T92Cu24s4mLjLM"
       },
       {
        "kind": "FEATURE",
        "owner": null,
-       "id": "MuRNPZSeBPWsTYqsU"
+       "id": "MeJ2kripoirBJBtsX"
       }
      ]
     },
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -1931,9 +2285,9 @@
       6.34
      ],
      "eye_mm": [
-      53.968,
-      -4.194,
-      26.129
+      54.05,
+      -4.335,
+      26.223
      ],
      "width_mm": 108.335,
      "height_mm": 57.373,
@@ -1942,8 +2296,9 @@
     },
     "measure": null
    },
-   "t": 60291,
-   "te": 60291
+   "t": 88294,
+   "te": 88294,
+   "shot": "hm1223-asm42-gear-typed--t1-s06.png"
   },
   {
    "step": 7,
@@ -1952,7 +2307,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 60291,
+   "ti": 88638,
    "state": {
     "focus": {
      "kind": "field",
@@ -2082,19 +2437,19 @@
       {
        "kind": "FEATURE",
        "owner": null,
-       "id": "MVmlTxME9aBTI6ZDq"
+       "id": "MW6T92Cu24s4mLjLM"
       },
       {
        "kind": "FEATURE",
        "owner": null,
-       "id": "MuRNPZSeBPWsTYqsU"
+       "id": "MeJ2kripoirBJBtsX"
       }
      ]
     },
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -2225,9 +2580,9 @@
       6.34
      ],
      "eye_mm": [
-      53.968,
-      -4.194,
-      26.129
+      54.05,
+      -4.335,
+      26.223
      ],
      "width_mm": 108.335,
      "height_mm": 57.373,
@@ -2236,8 +2591,8 @@
     },
     "measure": null
    },
-   "t": 64733,
-   "te": 64733
+   "t": 93219,
+   "te": 93219
   },
   {
    "step": 8,
@@ -2247,7 +2602,7 @@
     "ms": 1000
    },
    "ok": true,
-   "ti": 64733,
+   "ti": 93219,
    "state": {
     "focus": {
      "kind": "field",
@@ -2377,19 +2732,19 @@
       {
        "kind": "FEATURE",
        "owner": null,
-       "id": "MVmlTxME9aBTI6ZDq"
+       "id": "MW6T92Cu24s4mLjLM"
       },
       {
        "kind": "FEATURE",
        "owner": null,
-       "id": "MuRNPZSeBPWsTYqsU"
+       "id": "MeJ2kripoirBJBtsX"
       }
      ]
     },
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -2520,9 +2875,9 @@
       6.34
      ],
      "eye_mm": [
-      53.968,
-      -4.194,
-      26.129
+      54.05,
+      -4.335,
+      26.223
      ],
      "width_mm": 108.335,
      "height_mm": 57.373,
@@ -2531,8 +2886,8 @@
     },
     "measure": null
    },
-   "t": 67642,
-   "te": 67642
+   "t": 96270,
+   "te": 96270
   },
   {
    "step": 9,
@@ -2543,11 +2898,46 @@
     }
    },
    "ok": true,
-   "ti": 67642,
-   "tmove": 67713,
-   "moves": 1,
-   "tdown": 68125,
+   "ti": 96270,
+   "tmove": 96366,
+   "moves": 2,
+   "mt": [
+    96366,
+    96386,
+    96444,
+    96508,
+    96655,
+    96683,
+    96759,
+    96843,
+    96867,
+    96936,
+    97011,
+    97061,
+    97081,
+    97115,
+    97199,
+    97271,
+    97304,
+    97396,
+    97607,
+    97646,
+    97886,
+    98178,
+    98230,
+    98482,
+    98551,
+    98578,
+    98619,
+    98670,
+    98958
+   ],
+   "tdown": 98958,
    "at": [
+    424,
+    93
+   ],
+   "atExact": [
     424,
     93
    ],
@@ -2566,7 +2956,7 @@
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -2714,8 +3104,9 @@
     },
     "measure": null
    },
-   "t": 70468,
-   "te": 70468
+   "t": 101600,
+   "te": 101600,
+   "shot": "hm1223-asm42-gear-typed--t1-s09.png"
   },
   {
    "step": 10,
@@ -2724,7 +3115,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 70468,
+   "ti": 101937,
    "state": {
     "focus": {
      "kind": "none"
@@ -2740,7 +3131,7 @@
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -2888,8 +3279,8 @@
     },
     "measure": null
    },
-   "t": 75059,
-   "te": 75059
+   "t": 106566,
+   "te": 106566
   },
   {
    "step": 11,
@@ -2899,7 +3290,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 75060,
+   "ti": 106567,
    "state": {
     "focus": {
      "kind": "none"
@@ -2915,7 +3306,7 @@
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -3063,8 +3454,8 @@
     },
     "measure": null
    },
-   "t": 78593,
-   "te": 78593
+   "t": 110142,
+   "te": 110142
   },
   {
    "step": 12,
@@ -3073,7 +3464,7 @@
     "key": "i"
    },
    "ok": true,
-   "ti": 78593,
+   "ti": 110142,
    "pointer": {
     "at": [
      424,
@@ -3082,7 +3473,7 @@
     "hover": [],
     "element": "canvas#canvas"
    },
-   "tdown": 78605,
+   "tdown": 110155,
    "state": {
     "focus": {
      "kind": "none"
@@ -3094,7 +3485,7 @@
       "Current document",
       "Other documents",
       "Standard content",
-      "noshape ui parity lane4-1115",
+      "noshape ui parity lane2-1127",
       "Part Studios",
       "Assemblies",
       "(Search Part Studios)",
@@ -3114,13 +3505,13 @@
       "live2 2233 case r10",
       "live2 2233 case r50",
       "Part Studio 1",
+      "Part Studio 1 Copy 1",
+      "Part Studio 1 Copy 2",
       "q flat ops",
       "Sketch audit 1969",
       "start block",
       "start block Copy 1",
-      "start block Copy 2",
-      "start block Copy 3",
-      "start block Copy 4"
+      "start block Copy 2"
      ],
      "fields": [
       {
@@ -3135,7 +3526,7 @@
      {
       "id": "assembly-insert-dialog",
       "title": "Insert parts and assemblies",
-      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / noshape ui parity lane4-1115 / Main / Part Studios / Assemblies / audit 1943 parts / audit 1990 / block 1995 / frames 1989 c1 / frames 1989 c2 / frames 1989 c3 / frames 1989 c4 / frames 1989 c5 / hole 1987 A / live2 2233 case 1 / live2 2233 case 2 / live2 2233 case 3 / live2 2233 case r6 / live2 2233 case r10 / live2 2233 case r50 / Part Studio 1 / q flat ops / Sketch audit 1969 / start block / start block Copy",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / noshape ui parity lane2-1127 / Main / Part Studios / Assemblies / audit 1943 parts / audit 1990 / block 1995 / frames 1989 c1 / frames 1989 c2 / frames 1989 c3 / frames 1989 c4 / frames 1989 c5 / hole 1987 A / live2 2233 case 1 / live2 2233 case 2 / live2 2233 case 3 / live2 2233 case r6 / live2 2233 case r10 / live2 2233 case r50 / Part Studio 1 / Part Studio 1 Copy 1 / Part Studio 1 Copy 2 / q flat ops / Sket",
       "inserted": 0,
       "inputs": [
        {
@@ -3153,7 +3544,7 @@
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -3301,8 +3692,9 @@
     },
     "measure": null
    },
-   "t": 81807,
-   "te": 81807
+   "t": 114407,
+   "te": 114407,
+   "shot": "hm1223-asm42-gear-typed--t1-s12.png"
   },
   {
    "step": 13,
@@ -3312,7 +3704,7 @@
     "ms": 4000
    },
    "ok": true,
-   "ti": 81807,
+   "ti": 114819,
    "state": {
     "focus": {
      "kind": "none"
@@ -3324,7 +3716,7 @@
       "Current document",
       "Other documents",
       "Standard content",
-      "noshape ui parity lane4-1115",
+      "noshape ui parity lane2-1127",
       "Part Studios",
       "Assemblies",
       "(Search Part Studios)",
@@ -3344,13 +3736,13 @@
       "live2 2233 case r10",
       "live2 2233 case r50",
       "Part Studio 1",
+      "Part Studio 1 Copy 1",
+      "Part Studio 1 Copy 2",
       "q flat ops",
       "Sketch audit 1969",
       "start block",
       "start block Copy 1",
-      "start block Copy 2",
-      "start block Copy 3",
-      "start block Copy 4"
+      "start block Copy 2"
      ],
      "fields": [
       {
@@ -3365,7 +3757,7 @@
      {
       "id": "assembly-insert-dialog",
       "title": "Insert parts and assemblies",
-      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / noshape ui parity lane4-1115 / Main / Part Studios / Assemblies / audit 1943 parts / audit 1990 / block 1995 / frames 1989 c1 / frames 1989 c2 / frames 1989 c3 / frames 1989 c4 / frames 1989 c5 / hole 1987 A / live2 2233 case 1 / live2 2233 case 2 / live2 2233 case 3 / live2 2233 case r6 / live2 2233 case r10 / live2 2233 case r50 / Part Studio 1 / q flat ops / Sketch audit 1969 / start block / start block Copy",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / noshape ui parity lane2-1127 / Main / Part Studios / Assemblies / audit 1943 parts / audit 1990 / block 1995 / frames 1989 c1 / frames 1989 c2 / frames 1989 c3 / frames 1989 c4 / frames 1989 c5 / hole 1987 A / live2 2233 case 1 / live2 2233 case 2 / live2 2233 case 3 / live2 2233 case r6 / live2 2233 case r10 / live2 2233 case r50 / Part Studio 1 / Part Studio 1 Copy 1 / Part Studio 1 Copy 2 / q flat ops / Sket",
       "inserted": 0,
       "inputs": [
        {
@@ -3383,7 +3775,7 @@
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -3531,8 +3923,8 @@
     },
     "measure": null
    },
-   "t": 87722,
-   "te": 87722
+   "t": 121172,
+   "te": 121172
   },
   {
    "step": 14,
@@ -3541,8 +3933,8 @@
     "name": "insert-open"
    },
    "ok": true,
-   "ti": 87722,
-   "shot": "/root/live-scratch/uipshots/asm42-gear-typed-insert-open.png",
+   "ti": 121173,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1223-asm42-gear-typed--t1-insert-open.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -3554,7 +3946,7 @@
       "Current document",
       "Other documents",
       "Standard content",
-      "noshape ui parity lane4-1115",
+      "noshape ui parity lane2-1127",
       "Part Studios",
       "Assemblies",
       "(Search Part Studios)",
@@ -3574,13 +3966,13 @@
       "live2 2233 case r10",
       "live2 2233 case r50",
       "Part Studio 1",
+      "Part Studio 1 Copy 1",
+      "Part Studio 1 Copy 2",
       "q flat ops",
       "Sketch audit 1969",
       "start block",
       "start block Copy 1",
-      "start block Copy 2",
-      "start block Copy 3",
-      "start block Copy 4"
+      "start block Copy 2"
      ],
      "fields": [
       {
@@ -3595,7 +3987,7 @@
      {
       "id": "assembly-insert-dialog",
       "title": "Insert parts and assemblies",
-      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / noshape ui parity lane4-1115 / Main / Part Studios / Assemblies / audit 1943 parts / audit 1990 / block 1995 / frames 1989 c1 / frames 1989 c2 / frames 1989 c3 / frames 1989 c4 / frames 1989 c5 / hole 1987 A / live2 2233 case 1 / live2 2233 case 2 / live2 2233 case 3 / live2 2233 case r6 / live2 2233 case r10 / live2 2233 case r50 / Part Studio 1 / q flat ops / Sketch audit 1969 / start block / start block Copy",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / noshape ui parity lane2-1127 / Main / Part Studios / Assemblies / audit 1943 parts / audit 1990 / block 1995 / frames 1989 c1 / frames 1989 c2 / frames 1989 c3 / frames 1989 c4 / frames 1989 c5 / hole 1987 A / live2 2233 case 1 / live2 2233 case 2 / live2 2233 case 3 / live2 2233 case r6 / live2 2233 case r10 / live2 2233 case r50 / Part Studio 1 / Part Studio 1 Copy 1 / Part Studio 1 Copy 2 / q flat ops / Sket",
       "inserted": 0,
       "inputs": [
        {
@@ -3613,7 +4005,7 @@
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -3761,53 +4153,8 @@
     },
     "measure": null
    },
-   "t": 89877,
-   "te": 89877,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
-      },
-      {
-       "cls": "assembly-insert-dialog ns-dialog feature-dialog-resize",
-       "text": "Insert parts and assemblies | Current document | Other documents | Standard content | noshape ui parity lane4-1115 |  Main | Part Studios | Assemblies | audit 1943 parts | audit 1990 | block 1995 | frames 1989 c1 | frames 1989 c2 | frames 1989 c3 | frames 1989 c4 | frames 1989 c5 | hole 1987 A | live2 2233 case 1 | live2 2233 case 2 | live2 2233 case 3 | live2 2233 case r6 | live2 2233 case r10 | live2 2233 case r50 | Part Studio 1 | q flat ops | Sketch audit 1969 | start block | start block Copy 1 | start block Copy 2 | start block Copy 3 | start block Copy 4 | start block-broken | start block-fillet | start boss-block | start bracket | start chamfer-fillet-block-drawing | start config-blocks | start curves | start cylinder-drawing | start frame-drawing | start frame-l | start hole-plate | start hole-sketch | start hole-types-plate | start maker-plate | start measure-ties | start overlap | start pin | start pin-block | start pin-block-holes | start plate | start plate (ui) | start plate-bend | start ridge | start sm-box | start spline-fillet-asm | start surfaces | start two-blocks | start up-to-next | start vars | start wrap-cylinder | Inserted: 0 |  Undo to remove instances",
-       "inputs": [
-        {
-         "l": "Search Part Studios",
-         "t": "text",
-         "v": ""
-        }
-       ],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      }
-     ]
-    }
-   ]
+   "t": 123718,
+   "te": 123718
   },
   {
    "step": 15,
@@ -3818,13 +4165,75 @@
     }
    },
    "ok": true,
-   "ti": 91874,
-   "tdown": 92016,
-   "tmove": 97964,
-   "moves": 1,
+   "ti": 123718,
+   "tdown": 123986,
+   "tmove": 123986,
+   "moves": 4,
+   "mt": [
+    123986,
+    124004,
+    124079,
+    124097,
+    124184,
+    124200,
+    124214,
+    124227,
+    124260,
+    124303,
+    124335,
+    124348,
+    124391,
+    124409,
+    124421,
+    124457,
+    124504,
+    128213,
+    128228,
+    128244,
+    128270,
+    128307,
+    128350,
+    128403,
+    128449,
+    128513,
+    128568,
+    128685,
+    128762,
+    128809,
+    128854,
+    128885,
+    129029,
+    131994,
+    132069,
+    132113,
+    132163,
+    132199,
+    132233,
+    132307,
+    132364,
+    132415,
+    132461,
+    132513,
+    132551,
+    132604,
+    132623,
+    132659,
+    132675,
+    132691,
+    132720,
+    132756,
+    132798,
+    132844,
+    132893,
+    133206
+   ],
    "at": [
     451,
     421
+   ],
+   "atExact": [
+    451,
+    420.59375
    ],
    "state": {
     "focus": {
@@ -3837,13 +4246,14 @@
       "Current document",
       "Other documents",
       "Standard content",
-      "noshape ui parity lane4-1115",
+      "noshape ui parity lane2-1127",
       "Part Studios",
       "Assemblies",
       "start two-blocks",
       "start two-blocks",
       "Part 1",
       "Part 2",
+      "start two-blocks-disc",
       "Inserted: 1"
      ],
      "fields": [
@@ -3859,7 +4269,7 @@
      {
       "id": "assembly-insert-dialog",
       "title": "Insert parts and assemblies",
-      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / noshape ui parity lane4-1115 / Main / Part Studios / Assemblies / start two-blocks / Part 1 / Part 2 / Inserted: 1 / Undo to remove instances",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / noshape ui parity lane2-1127 / Main / Part Studios / Assemblies / start two-blocks / Part 1 / Part 2 / start two-blocks-disc / Inserted: 1 / Undo to remove instances",
       "inserted": 1,
       "inputs": [
        {
@@ -3876,14 +4286,14 @@
       {
        "kind": "INSTANCE",
        "owner": null,
-       "id": "MRI/EOUixjixq/RRI"
+       "id": "MyfT053nM0eqO/dPa"
       }
      ]
     },
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -4062,8 +4472,9 @@
     },
     "measure": null
    },
-   "t": 100312,
-   "te": 100312
+   "t": 135672,
+   "te": 135672,
+   "shot": "hm1223-asm42-gear-typed--t1-s15.png"
   },
   {
    "step": 16,
@@ -4073,7 +4484,7 @@
     "ms": 1000
    },
    "ok": true,
-   "ti": 100313,
+   "ti": 136089,
    "state": {
     "focus": {
      "kind": "none"
@@ -4085,13 +4496,14 @@
       "Current document",
       "Other documents",
       "Standard content",
-      "noshape ui parity lane4-1115",
+      "noshape ui parity lane2-1127",
       "Part Studios",
       "Assemblies",
       "start two-blocks",
       "start two-blocks",
       "Part 1",
       "Part 2",
+      "start two-blocks-disc",
       "Inserted: 1"
      ],
      "fields": [
@@ -4107,7 +4519,7 @@
      {
       "id": "assembly-insert-dialog",
       "title": "Insert parts and assemblies",
-      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / noshape ui parity lane4-1115 / Main / Part Studios / Assemblies / start two-blocks / Part 1 / Part 2 / Inserted: 1 / Undo to remove instances",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / noshape ui parity lane2-1127 / Main / Part Studios / Assemblies / start two-blocks / Part 1 / Part 2 / start two-blocks-disc / Inserted: 1 / Undo to remove instances",
       "inserted": 1,
       "inputs": [
        {
@@ -4124,14 +4536,14 @@
       {
        "kind": "INSTANCE",
        "owner": null,
-       "id": "MRI/EOUixjixq/RRI"
+       "id": "MyfT053nM0eqO/dPa"
       }
      ]
     },
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -4310,8 +4722,8 @@
     },
     "measure": null
    },
-   "t": 103251,
-   "te": 103251
+   "t": 139205,
+   "te": 139205
   },
   {
    "step": 17,
@@ -4327,13 +4739,130 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 103251,
-   "tmove": 103295,
+   "ti": 139205,
+   "tmove": 139295,
    "moves": 1,
+   "mt": [
+    139295,
+    139308,
+    139328,
+    139341,
+    139358,
+    139377,
+    139394,
+    139409,
+    139439,
+    139453,
+    139487,
+    139576,
+    139633,
+    139719,
+    139896,
+    140185,
+    140409,
+    140606,
+    140831,
+    141029,
+    141078,
+    141319,
+    141513,
+    141704,
+    141859,
+    141894,
+    142097,
+    142292,
+    142483,
+    142683,
+    142909,
+    143179,
+    143450,
+    143686,
+    143875,
+    144051,
+    144256,
+    144428,
+    144622,
+    144843,
+    145084,
+    145365,
+    145570,
+    145763,
+    145994,
+    146175,
+    146425,
+    146716,
+    146948,
+    147152,
+    147366,
+    147522,
+    147711,
+    147865,
+    148023,
+    148215,
+    148426,
+    148665,
+    148807,
+    148948,
+    149093,
+    149269,
+    149442,
+    149620,
+    149806,
+    149955,
+    150161,
+    150341,
+    150530,
+    150794,
+    150992,
+    151229,
+    151460,
+    151698,
+    151925,
+    152130,
+    152370,
+    152650,
+    152902,
+    153157,
+    153439,
+    153694,
+    153895,
+    154123,
+    154372,
+    154639,
+    154879,
+    155164,
+    155348,
+    155548,
+    155811,
+    156049,
+    156284,
+    156535,
+    156790,
+    157011,
+    157209,
+    157431,
+    157629,
+    157844,
+    158171,
+    158430,
+    158671,
+    158901,
+    159088,
+    159324,
+    159493,
+    159685,
+    159834,
+    159982,
+    160201
+   ],
    "hover": [],
    "at": [
     1546,
     252
+   ],
+   "atExact": [
+    1545.7835838198866,
+    251.52309670810635
    ],
    "state": {
     "focus": {
@@ -4346,13 +4875,14 @@
       "Current document",
       "Other documents",
       "Standard content",
-      "noshape ui parity lane4-1115",
+      "noshape ui parity lane2-1127",
       "Part Studios",
       "Assemblies",
       "start two-blocks",
       "start two-blocks",
       "Part 1",
       "Part 2",
+      "start two-blocks-disc",
       "Inserted: 1"
      ],
      "fields": [
@@ -4368,7 +4898,7 @@
      {
       "id": "assembly-insert-dialog",
       "title": "Insert parts and assemblies",
-      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / noshape ui parity lane4-1115 / Main / Part Studios / Assemblies / start two-blocks / Part 1 / Part 2 / Inserted: 1 / Undo to remove instances",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / noshape ui parity lane2-1127 / Main / Part Studios / Assemblies / start two-blocks / Part 1 / Part 2 / start two-blocks-disc / Inserted: 1 / Undo to remove instances",
       "inserted": 1,
       "inputs": [
        {
@@ -4385,14 +4915,14 @@
       {
        "kind": "INSTANCE",
        "owner": null,
-       "id": "MRI/EOUixjixq/RRI"
+       "id": "MyfT053nM0eqO/dPa"
       }
      ]
     },
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -4571,8 +5101,9 @@
     },
     "measure": null
    },
-   "t": 109312,
-   "te": 109312
+   "t": 166589,
+   "te": 166589,
+   "shot": "hm1223-asm42-gear-typed--t1-s17.png"
   },
   {
    "step": 18,
@@ -4581,8 +5112,8 @@
     "name": "pending"
    },
    "ok": true,
-   "ti": 109312,
-   "shot": "/root/live-scratch/uipshots/asm42-gear-typed-pending.png",
+   "ti": 167018,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1223-asm42-gear-typed--t1-pending.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -4594,13 +5125,14 @@
       "Current document",
       "Other documents",
       "Standard content",
-      "noshape ui parity lane4-1115",
+      "noshape ui parity lane2-1127",
       "Part Studios",
       "Assemblies",
       "start two-blocks",
       "start two-blocks",
       "Part 1",
       "Part 2",
+      "start two-blocks-disc",
       "Inserted: 1"
      ],
      "fields": [
@@ -4616,7 +5148,7 @@
      {
       "id": "assembly-insert-dialog",
       "title": "Insert parts and assemblies",
-      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / noshape ui parity lane4-1115 / Main / Part Studios / Assemblies / start two-blocks / Part 1 / Part 2 / Inserted: 1 / Undo to remove instances",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / noshape ui parity lane2-1127 / Main / Part Studios / Assemblies / start two-blocks / Part 1 / Part 2 / start two-blocks-disc / Inserted: 1 / Undo to remove instances",
       "inserted": 1,
       "inputs": [
        {
@@ -4633,14 +5165,14 @@
       {
        "kind": "INSTANCE",
        "owner": null,
-       "id": "MRI/EOUixjixq/RRI"
+       "id": "MyfT053nM0eqO/dPa"
       }
      ]
     },
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -4819,53 +5351,8 @@
     },
     "measure": null
    },
-   "t": 111442,
-   "te": 111442,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
-      },
-      {
-       "cls": "assembly-insert-dialog ns-dialog feature-dialog-resize",
-       "text": "Insert parts and assemblies | Current document | Other documents | Standard content | noshape ui parity lane4-1115 |  Main | Part Studios | Assemblies | start two-blocks | Part 1 | Part 2 | Inserted: 1 |  Undo to remove instances",
-       "inputs": [
-        {
-         "l": "Search Part Studios",
-         "t": "text",
-         "v": "start two-blocks"
-        }
-       ],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      }
-     ]
-    }
-   ]
+   "t": 169369,
+   "te": 169369
   },
   {
    "step": 19,
@@ -4880,15 +5367,32 @@
     }
    },
    "ok": true,
-   "ti": 113363,
-   "tmove": 113409,
+   "ti": 169370,
+   "tmove": 169477,
    "moves": 2,
+   "mt": [
+    169477,
+    169497,
+    169593,
+    173518,
+    173543,
+    173607,
+    173635,
+    173804,
+    173835,
+    173978,
+    174012
+   ],
    "hover": [],
-   "tdown": 117485,
-   "tup": 117590,
+   "tdown": 174330,
+   "tup": 174451,
    "at": [
     1546,
     252
+   ],
+   "atExact": [
+    1545.7835838198866,
+    251.52309670810666
    ],
    "state": {
     "focus": {
@@ -4901,13 +5405,14 @@
       "Current document",
       "Other documents",
       "Standard content",
-      "noshape ui parity lane4-1115",
+      "noshape ui parity lane2-1127",
       "Part Studios",
       "Assemblies",
       "start two-blocks",
       "start two-blocks",
       "Part 1",
       "Part 2",
+      "start two-blocks-disc",
       "Inserted: 1"
      ],
      "fields": [
@@ -4923,7 +5428,7 @@
      {
       "id": "assembly-insert-dialog",
       "title": "Insert parts and assemblies",
-      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / noshape ui parity lane4-1115 / Main / Part Studios / Assemblies / start two-blocks / Part 1 / Part 2 / Inserted: 1 / Undo to remove instances",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / noshape ui parity lane2-1127 / Main / Part Studios / Assemblies / start two-blocks / Part 1 / Part 2 / start two-blocks-disc / Inserted: 1 / Undo to remove instances",
       "inserted": 1,
       "inputs": [
        {
@@ -4941,7 +5446,7 @@
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -5120,8 +5625,9 @@
     },
     "measure": null
    },
-   "t": 119539,
-   "te": 119539
+   "t": 176846,
+   "te": 176846,
+   "shot": "hm1223-asm42-gear-typed--t1-s19.png"
   },
   {
    "step": 20,
@@ -5130,7 +5636,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 119539,
+   "ti": 177473,
    "state": {
     "focus": {
      "kind": "none"
@@ -5142,13 +5648,14 @@
       "Current document",
       "Other documents",
       "Standard content",
-      "noshape ui parity lane4-1115",
+      "noshape ui parity lane2-1127",
       "Part Studios",
       "Assemblies",
       "start two-blocks",
       "start two-blocks",
       "Part 1",
       "Part 2",
+      "start two-blocks-disc",
       "Inserted: 1"
      ],
      "fields": [
@@ -5164,7 +5671,7 @@
      {
       "id": "assembly-insert-dialog",
       "title": "Insert parts and assemblies",
-      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / noshape ui parity lane4-1115 / Main / Part Studios / Assemblies / start two-blocks / Part 1 / Part 2 / Inserted: 1 / Undo to remove instances",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / noshape ui parity lane2-1127 / Main / Part Studios / Assemblies / start two-blocks / Part 1 / Part 2 / start two-blocks-disc / Inserted: 1 / Undo to remove instances",
       "inserted": 1,
       "inputs": [
        {
@@ -5182,7 +5689,7 @@
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -5361,8 +5868,8 @@
     },
     "measure": null
    },
-   "t": 123973,
-   "te": 123973
+   "t": 182360,
+   "te": 182360
   },
   {
    "step": 21,
@@ -5372,7 +5879,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 123973,
+   "ti": 182361,
    "state": {
     "focus": {
      "kind": "none"
@@ -5384,13 +5891,14 @@
       "Current document",
       "Other documents",
       "Standard content",
-      "noshape ui parity lane4-1115",
+      "noshape ui parity lane2-1127",
       "Part Studios",
       "Assemblies",
       "start two-blocks",
       "start two-blocks",
       "Part 1",
       "Part 2",
+      "start two-blocks-disc",
       "Inserted: 1"
      ],
      "fields": [
@@ -5406,7 +5914,7 @@
      {
       "id": "assembly-insert-dialog",
       "title": "Insert parts and assemblies",
-      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / noshape ui parity lane4-1115 / Main / Part Studios / Assemblies / start two-blocks / Part 1 / Part 2 / Inserted: 1 / Undo to remove instances",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / noshape ui parity lane2-1127 / Main / Part Studios / Assemblies / start two-blocks / Part 1 / Part 2 / start two-blocks-disc / Inserted: 1 / Undo to remove instances",
       "inserted": 1,
       "inputs": [
        {
@@ -5424,7 +5932,7 @@
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -5603,8 +6111,8 @@
     },
     "measure": null
    },
-   "t": 127392,
-   "te": 127392
+   "t": 185997,
+   "te": 185997
   },
   {
    "step": 22,
@@ -5613,8 +6121,8 @@
     "name": "dropped"
    },
    "ok": true,
-   "ti": 127392,
-   "shot": "/root/live-scratch/uipshots/asm42-gear-typed-dropped.png",
+   "ti": 185998,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1223-asm42-gear-typed--t1-dropped.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -5626,13 +6134,14 @@
       "Current document",
       "Other documents",
       "Standard content",
-      "noshape ui parity lane4-1115",
+      "noshape ui parity lane2-1127",
       "Part Studios",
       "Assemblies",
       "start two-blocks",
       "start two-blocks",
       "Part 1",
       "Part 2",
+      "start two-blocks-disc",
       "Inserted: 1"
      ],
      "fields": [
@@ -5648,7 +6157,7 @@
      {
       "id": "assembly-insert-dialog",
       "title": "Insert parts and assemblies",
-      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / noshape ui parity lane4-1115 / Main / Part Studios / Assemblies / start two-blocks / Part 1 / Part 2 / Inserted: 1 / Undo to remove instances",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / noshape ui parity lane2-1127 / Main / Part Studios / Assemblies / start two-blocks / Part 1 / Part 2 / start two-blocks-disc / Inserted: 1 / Undo to remove instances",
       "inserted": 1,
       "inputs": [
        {
@@ -5666,7 +6175,7 @@
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -5845,53 +6354,8 @@
     },
     "measure": null
    },
-   "t": 129471,
-   "te": 129471,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
-      },
-      {
-       "cls": "assembly-insert-dialog ns-dialog feature-dialog-resize",
-       "text": "Insert parts and assemblies | Current document | Other documents | Standard content | noshape ui parity lane4-1115 |  Main | Part Studios | Assemblies | start two-blocks | Part 1 | Part 2 | Inserted: 1 |  Undo to remove instances",
-       "inputs": [
-        {
-         "l": "Search Part Studios",
-         "t": "text",
-         "v": "start two-blocks"
-        }
-       ],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      }
-     ]
-    }
-   ]
+   "t": 188572,
+   "te": 188572
   },
   {
    "step": 23,
@@ -5902,11 +6366,124 @@
     }
    },
    "ok": true,
-   "ti": 131358,
-   "tmove": 131410,
-   "moves": 1,
-   "tdown": 131701,
+   "ti": 188572,
+   "tmove": 188657,
+   "moves": 2,
+   "mt": [
+    188657,
+    188682,
+    188849,
+    188865,
+    188887,
+    188910,
+    188934,
+    188973,
+    188998,
+    189023,
+    189044,
+    189076,
+    189106,
+    189219,
+    189399,
+    189421,
+    189439,
+    189456,
+    189478,
+    189497,
+    189515,
+    189544,
+    189579,
+    189700,
+    189720,
+    189737,
+    189757,
+    189841,
+    189858,
+    189879,
+    189897,
+    189909,
+    189930,
+    189954,
+    189969,
+    189983,
+    190002,
+    190043,
+    190055,
+    190068,
+    190086,
+    190106,
+    190126,
+    190143,
+    190164,
+    190179,
+    190194,
+    190223,
+    190384,
+    190401,
+    190414,
+    190428,
+    190446,
+    190461,
+    190480,
+    190493,
+    190508,
+    190524,
+    190546,
+    190556,
+    190566,
+    190585,
+    190603,
+    190621,
+    190633,
+    190650,
+    190671,
+    190687,
+    190701,
+    190725,
+    190738,
+    190751,
+    190768,
+    190786,
+    190804,
+    190819,
+    190836,
+    190852,
+    190880,
+    190904,
+    190929,
+    190949,
+    190969,
+    190987,
+    191004,
+    191020,
+    191038,
+    191069,
+    191090,
+    191109,
+    191129,
+    191144,
+    191165,
+    191181,
+    191206,
+    191230,
+    191245,
+    191260,
+    191277,
+    191300,
+    191328,
+    191344,
+    191377,
+    191411,
+    191438,
+    191568,
+    191849
+   ],
+   "tdown": 191849,
    "at": [
+    504,
+    93
+   ],
+   "atExact": [
     504,
     93
    ],
@@ -5925,7 +6502,7 @@
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -6104,8 +6681,9 @@
     },
     "measure": null
    },
-   "t": 133721,
-   "te": 133721
+   "t": 194193,
+   "te": 194193,
+   "shot": "hm1223-asm42-gear-typed--t1-s23.png"
   },
   {
    "step": 24,
@@ -6114,7 +6692,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 133721,
+   "ti": 194509,
    "state": {
     "focus": {
      "kind": "none"
@@ -6130,7 +6708,7 @@
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -6309,8 +6887,8 @@
     },
     "measure": null
    },
-   "t": 138171,
-   "te": 138171
+   "t": 199044,
+   "te": 199044
   },
   {
    "step": 25,
@@ -6320,7 +6898,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 138171,
+   "ti": 199044,
    "state": {
     "focus": {
      "kind": "none"
@@ -6336,7 +6914,7 @@
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -6515,8 +7093,8 @@
     },
     "measure": null
    },
-   "t": 141578,
-   "te": 141578
+   "t": 202535,
+   "te": 202535
   },
   {
    "step": 26,
@@ -6525,8 +7103,8 @@
     "name": "inserted"
    },
    "ok": true,
-   "ti": 141578,
-   "shot": "/root/live-scratch/uipshots/asm42-gear-typed-inserted.png",
+   "ti": 202535,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1223-asm42-gear-typed--t1-inserted.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -6542,7 +7120,7 @@
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -6721,41 +7299,8 @@
     },
     "measure": null
    },
-   "t": 143679,
-   "te": 143679,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
-      },
-      {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      }
-     ]
-    }
-   ]
+   "t": 204778,
+   "te": 204778
   },
   {
    "step": 27,
@@ -6766,12 +7311,38 @@
     }
    },
    "ok": true,
-   "ti": 145659,
-   "tmove": 145722,
-   "moves": 1,
-   "tdown": 146034,
+   "ti": 204778,
+   "tmove": 204831,
+   "moves": 2,
+   "mt": [
+    204831,
+    204841,
+    204851,
+    204867,
+    204886,
+    204903,
+    204923,
+    204939,
+    204954,
+    204978,
+    205013,
+    205052,
+    205098,
+    205199,
+    205234,
+    205279,
+    205327,
+    205368,
+    205425,
+    205720
+   ],
+   "tdown": 205720,
    "at": [
     322,
+    58
+   ],
+   "atExact": [
+    321.75,
     58
    ],
    "state": {
@@ -6898,7 +7469,7 @@
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -7086,8 +7657,9 @@
     },
     "measure": null
    },
-   "t": 148796,
-   "te": 148796
+   "t": 208261,
+   "te": 208261,
+   "shot": "hm1223-asm42-gear-typed--t1-s27.png"
   },
   {
    "step": 28,
@@ -7097,7 +7669,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 148796,
+   "ti": 208523,
    "state": {
     "focus": {
      "kind": "field",
@@ -7222,7 +7794,7 @@
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -7410,8 +7982,8 @@
     },
     "measure": null
    },
-   "t": 151896,
-   "te": 151896
+   "t": 211668,
+   "te": 211668
   },
   {
    "step": 29,
@@ -7427,14 +7999,144 @@
     }
    },
    "ok": true,
-   "ti": 151896,
-   "tmove": 151943,
-   "moves": 1,
+   "ti": 211669,
+   "tmove": 211760,
+   "moves": 2,
+   "mt": [
+    211760,
+    211782,
+    211804,
+    211841,
+    211865,
+    211921,
+    211986,
+    212065,
+    212122,
+    212177,
+    212216,
+    212288,
+    212329,
+    212360,
+    212447,
+    212483,
+    212523,
+    212566,
+    212631,
+    212747,
+    212875,
+    213000,
+    213121,
+    213253,
+    213351,
+    213461,
+    213576,
+    213692,
+    213789,
+    213871,
+    213965,
+    214054,
+    214146,
+    214259,
+    214370,
+    214474,
+    214598,
+    214703,
+    214816,
+    214965,
+    215146,
+    215284,
+    215407,
+    215526,
+    215714,
+    215754,
+    215948,
+    216160,
+    216186,
+    216210,
+    216371,
+    216394,
+    216422,
+    216450,
+    216655,
+    216689,
+    216723,
+    216747,
+    216786,
+    216826,
+    217053,
+    217111,
+    217299,
+    217333,
+    217357,
+    217385,
+    217412,
+    217584,
+    217739,
+    217938,
+    218189,
+    218352,
+    218520,
+    218710,
+    218876,
+    219060,
+    219229,
+    219377,
+    219545,
+    219732,
+    219920,
+    220134,
+    220336,
+    220540,
+    220770,
+    220936,
+    221152,
+    221325,
+    221514,
+    221738,
+    221945,
+    222222,
+    222401,
+    222540,
+    222684,
+    222816,
+    222950,
+    223114,
+    223251,
+    223382,
+    223543,
+    223696,
+    223827,
+    223949,
+    224068,
+    224243,
+    224464,
+    224647,
+    224878,
+    224932,
+    225133,
+    225328,
+    225513,
+    225536,
+    225553,
+    225579,
+    225772,
+    225813,
+    225839,
+    225863,
+    225889,
+    225914,
+    225943,
+    229639
+   ],
    "hover": [],
-   "tdown": 155777,
+   "tdown": 229639,
    "at": [
     1545,
     184
+   ],
+   "atExact": [
+    1545.0000158706391,
+    184.13077133032579
    ],
    "state": {
     "focus": {
@@ -7560,14 +8262,14 @@
       {
        "kind": "FEATURE",
        "owner": null,
-       "id": "MgqaU/X1lVfUJ0vHc"
+       "id": "MNfdA094ERyNSy5/n"
       }
      ]
     },
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -7755,8 +8457,9 @@
     },
     "measure": null
    },
-   "t": 157735,
-   "te": 157735
+   "t": 231785,
+   "te": 231785,
+   "shot": "hm1223-asm42-gear-typed--t1-s29.png"
   },
   {
    "step": 30,
@@ -7766,7 +8469,7 @@
     "ms": 800
    },
    "ok": true,
-   "ti": 157735,
+   "ti": 232093,
    "state": {
     "focus": {
      "kind": "none"
@@ -7891,14 +8594,14 @@
       {
        "kind": "FEATURE",
        "owner": null,
-       "id": "MgqaU/X1lVfUJ0vHc"
+       "id": "MNfdA094ERyNSy5/n"
       }
      ]
     },
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -8086,8 +8789,8 @@
     },
     "measure": null
    },
-   "t": 160505,
-   "te": 160505
+   "t": 235005,
+   "te": 235005
   },
   {
    "step": 31,
@@ -8103,14 +8806,79 @@
     }
    },
    "ok": true,
-   "ti": 160505,
-   "tmove": 160581,
-   "moves": 1,
+   "ti": 235005,
+   "tmove": 235109,
+   "moves": 2,
+   "mt": [
+    235110,
+    235162,
+    235381,
+    235615,
+    235660,
+    235863,
+    235896,
+    236119,
+    236145,
+    236170,
+    236206,
+    236236,
+    236549,
+    236842,
+    237078,
+    237345,
+    237564,
+    237606,
+    237870,
+    237908,
+    237944,
+    237971,
+    238319,
+    238366,
+    238717,
+    238768,
+    238809,
+    239140,
+    239401,
+    239669,
+    239914,
+    240202,
+    240422,
+    240679,
+    240846,
+    241016,
+    241182,
+    241328,
+    241474,
+    241666,
+    241715,
+    241980,
+    242029,
+    242346,
+    242585,
+    242772,
+    242807,
+    242834,
+    242853,
+    242879,
+    242908,
+    242929,
+    242946,
+    242969,
+    243005,
+    243025,
+    243042,
+    243061,
+    246689
+   ],
    "hover": [],
-   "tdown": 164687,
+   "tdown": 246689,
    "at": [
     1083,
     519
+   ],
+   "atExact": [
+    1082.5000002014967,
+    518.9999960209036
    ],
    "state": {
     "focus": {
@@ -8238,19 +9006,19 @@
       {
        "kind": "FEATURE",
        "owner": null,
-       "id": "MgqaU/X1lVfUJ0vHc"
+       "id": "MNfdA094ERyNSy5/n"
       },
       {
        "kind": "FEATURE",
        "owner": null,
-       "id": "M6pe8e5mrv+5GidAE"
+       "id": "M47VPrKtig/RW5JvR"
       }
      ]
     },
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -8438,8 +9206,9 @@
     },
     "measure": null
    },
-   "t": 167137,
-   "te": 167137
+   "t": 249104,
+   "te": 249104,
+   "shot": "hm1223-asm42-gear-typed--t1-s31.png"
   },
   {
    "step": 32,
@@ -8448,7 +9217,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 167137,
+   "ti": 249376,
    "state": {
     "focus": {
      "kind": "none"
@@ -8575,19 +9344,19 @@
       {
        "kind": "FEATURE",
        "owner": null,
-       "id": "MgqaU/X1lVfUJ0vHc"
+       "id": "MNfdA094ERyNSy5/n"
       },
       {
        "kind": "FEATURE",
        "owner": null,
-       "id": "M6pe8e5mrv+5GidAE"
+       "id": "M47VPrKtig/RW5JvR"
       }
      ]
     },
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -8775,8 +9544,8 @@
     },
     "measure": null
    },
-   "t": 171603,
-   "te": 171603
+   "t": 253886,
+   "te": 253887
   },
   {
    "step": 33,
@@ -8786,7 +9555,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 171603,
+   "ti": 253887,
    "state": {
     "focus": {
      "kind": "none"
@@ -8913,19 +9682,19 @@
       {
        "kind": "FEATURE",
        "owner": null,
-       "id": "MgqaU/X1lVfUJ0vHc"
+       "id": "MNfdA094ERyNSy5/n"
       },
       {
        "kind": "FEATURE",
        "owner": null,
-       "id": "M6pe8e5mrv+5GidAE"
+       "id": "M47VPrKtig/RW5JvR"
       }
      ]
     },
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -9113,8 +9882,8 @@
     },
     "measure": null
    },
-   "t": 175028,
-   "te": 175028
+   "t": 257262,
+   "te": 257262
   },
   {
    "step": 34,
@@ -9125,13 +9894,105 @@
     }
    },
    "ok": true,
-   "ti": 175028,
-   "tmove": 175064,
-   "moves": 1,
-   "tdown": 175546,
+   "ti": 257262,
+   "tmove": 257303,
+   "moves": 2,
+   "mt": [
+    257303,
+    257348,
+    257504,
+    257653,
+    257795,
+    257978,
+    258166,
+    258195,
+    258384,
+    258547,
+    258691,
+    258911,
+    259172,
+    259333,
+    259491,
+    259654,
+    259791,
+    259973,
+    260126,
+    260147,
+    260164,
+    260180,
+    260310,
+    260331,
+    260351,
+    260370,
+    260389,
+    260407,
+    260427,
+    260445,
+    260465,
+    260483,
+    260501,
+    260518,
+    260536,
+    260553,
+    260571,
+    260588,
+    260605,
+    260623,
+    260767,
+    260790,
+    260807,
+    260827,
+    260844,
+    260861,
+    260881,
+    260901,
+    260919,
+    260937,
+    261084,
+    261107,
+    261125,
+    261143,
+    261163,
+    261179,
+    261197,
+    261214,
+    261230,
+    261248,
+    261263,
+    261279,
+    261296,
+    261314,
+    261331,
+    261350,
+    261376,
+    261501,
+    261524,
+    261541,
+    261688,
+    261723,
+    261877,
+    262120,
+    262276,
+    262416,
+    262569,
+    262727,
+    262868,
+    262908,
+    263042,
+    263140,
+    263209,
+    263248,
+    263309,
+    263628
+   ],
+   "tdown": 263628,
    "at": [
     259,
     310
+   ],
+   "atExact": [
+    259,
+    309.9375
    ],
    "state": {
     "focus": {
@@ -9262,19 +10123,19 @@
       {
        "kind": "FEATURE",
        "owner": null,
-       "id": "MgqaU/X1lVfUJ0vHc"
+       "id": "MNfdA094ERyNSy5/n"
       },
       {
        "kind": "FEATURE",
        "owner": null,
-       "id": "M6pe8e5mrv+5GidAE"
+       "id": "M47VPrKtig/RW5JvR"
       }
      ]
     },
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -9451,9 +10312,9 @@
       6.34
      ],
      "eye_mm": [
-      56.791,
-      -9.083,
-      29.388
+      56.641,
+      -8.823,
+      29.216
      ],
      "width_mm": 108.335,
      "height_mm": 57.373,
@@ -9462,8 +10323,9 @@
     },
     "measure": null
    },
-   "t": 177520,
-   "te": 177520
+   "t": 265686,
+   "te": 265686,
+   "shot": "hm1223-asm42-gear-typed--t1-s34.png"
   },
   {
    "step": 35,
@@ -9472,7 +10334,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 177520,
+   "ti": 265958,
    "state": {
     "focus": {
      "kind": "field",
@@ -9602,19 +10464,19 @@
       {
        "kind": "FEATURE",
        "owner": null,
-       "id": "MgqaU/X1lVfUJ0vHc"
+       "id": "MNfdA094ERyNSy5/n"
       },
       {
        "kind": "FEATURE",
        "owner": null,
-       "id": "M6pe8e5mrv+5GidAE"
+       "id": "M47VPrKtig/RW5JvR"
       }
      ]
     },
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -9791,9 +10653,9 @@
       6.34
      ],
      "eye_mm": [
-      56.791,
-      -9.083,
-      29.388
+      56.641,
+      -8.823,
+      29.216
      ],
      "width_mm": 108.335,
      "height_mm": 57.373,
@@ -9802,8 +10664,8 @@
     },
     "measure": null
    },
-   "t": 182003,
-   "te": 182003
+   "t": 270421,
+   "te": 270421
   },
   {
    "step": 36,
@@ -9813,7 +10675,7 @@
     "ms": 1000
    },
    "ok": true,
-   "ti": 182003,
+   "ti": 270422,
    "state": {
     "focus": {
      "kind": "field",
@@ -9943,19 +10805,19 @@
       {
        "kind": "FEATURE",
        "owner": null,
-       "id": "MgqaU/X1lVfUJ0vHc"
+       "id": "MNfdA094ERyNSy5/n"
       },
       {
        "kind": "FEATURE",
        "owner": null,
-       "id": "M6pe8e5mrv+5GidAE"
+       "id": "M47VPrKtig/RW5JvR"
       }
      ]
     },
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -10132,9 +10994,9 @@
       6.34
      ],
      "eye_mm": [
-      56.791,
-      -9.083,
-      29.388
+      56.641,
+      -8.823,
+      29.216
      ],
      "width_mm": 108.335,
      "height_mm": 57.373,
@@ -10143,8 +11005,8 @@
     },
     "measure": null
    },
-   "t": 185074,
-   "te": 185074
+   "t": 273352,
+   "te": 273352
   },
   {
    "step": 37,
@@ -10155,11 +11017,46 @@
     }
    },
    "ok": true,
-   "ti": 185074,
-   "tmove": 185219,
-   "moves": 1,
-   "tdown": 185681,
+   "ti": 273352,
+   "tmove": 273422,
+   "moves": 2,
+   "mt": [
+    273422,
+    273432,
+    273482,
+    273535,
+    273652,
+    273695,
+    273743,
+    273795,
+    273819,
+    273854,
+    273898,
+    273936,
+    273947,
+    273983,
+    274036,
+    274095,
+    274127,
+    274180,
+    274295,
+    274334,
+    274464,
+    274607,
+    274649,
+    274775,
+    274842,
+    274870,
+    274926,
+    274959,
+    275247
+   ],
+   "tdown": 275247,
    "at": [
+    424,
+    93
+   ],
+   "atExact": [
     424,
     93
    ],
@@ -10178,7 +11075,7 @@
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -10371,8 +11268,9 @@
     },
     "measure": null
    },
-   "t": 188071,
-   "te": 188071
+   "t": 277766,
+   "te": 277766,
+   "shot": "hm1223-asm42-gear-typed--t1-s37.png"
   },
   {
    "step": 38,
@@ -10381,7 +11279,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 188071,
+   "ti": 278181,
    "state": {
     "focus": {
      "kind": "none"
@@ -10397,7 +11295,7 @@
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -10590,8 +11488,8 @@
     },
     "measure": null
    },
-   "t": 193104,
-   "te": 193105
+   "t": 282770,
+   "te": 282771
   },
   {
    "step": 39,
@@ -10601,7 +11499,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 193105,
+   "ti": 282771,
    "state": {
     "focus": {
      "kind": "none"
@@ -10617,7 +11515,7 @@
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -10810,8 +11708,8 @@
     },
     "measure": null
    },
-   "t": 196705,
-   "te": 196705
+   "t": 286439,
+   "te": 286439
   },
   {
    "step": 40,
@@ -10820,8 +11718,8 @@
     "name": "two-hinges"
    },
    "ok": true,
-   "ti": 196705,
-   "shot": "/root/live-scratch/uipshots/asm42-gear-typed-two-hinges.png",
+   "ti": 286439,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1223-asm42-gear-typed--t1-two-hinges.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -10837,7 +11735,7 @@
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -11030,41 +11928,8 @@
     },
     "measure": null
    },
-   "t": 198990,
-   "te": 198990,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
-      },
-      {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      }
-     ]
-    }
-   ]
+   "t": 288674,
+   "te": 288674
   },
   {
    "step": 41,
@@ -11075,12 +11940,68 @@
     }
    },
    "ok": true,
-   "ti": 201118,
-   "tmove": 201184,
-   "moves": 1,
-   "tdown": 201505,
+   "ti": 288675,
+   "tmove": 288761,
+   "moves": 2,
+   "mt": [
+    288761,
+    288778,
+    288794,
+    288809,
+    288821,
+    288830,
+    288846,
+    288867,
+    288885,
+    288899,
+    288916,
+    288932,
+    288946,
+    288967,
+    288981,
+    288996,
+    289014,
+    289030,
+    289048,
+    289064,
+    289080,
+    289097,
+    289114,
+    289130,
+    289162,
+    289171,
+    289196,
+    289220,
+    289242,
+    289282,
+    289314,
+    289349,
+    289380,
+    289414,
+    289448,
+    289475,
+    289517,
+    289594,
+    289637,
+    289656,
+    289692,
+    289735,
+    289777,
+    289809,
+    289852,
+    289905,
+    289938,
+    289982,
+    290017,
+    290310
+   ],
+   "tdown": 290310,
    "at": [
     912,
+    58
+   ],
+   "atExact": [
+    911.75,
     58
    ],
    "state": {
@@ -11173,7 +12094,7 @@
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -11375,8 +12296,9 @@
     },
     "measure": null
    },
-   "t": 204268,
-   "te": 204268
+   "t": 292820,
+   "te": 292820,
+   "shot": "hm1223-asm42-gear-typed--t1-s41.png"
   },
   {
    "step": 42,
@@ -11386,7 +12308,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 204268,
+   "ti": 293139,
    "state": {
     "focus": {
      "kind": "field",
@@ -11477,7 +12399,7 @@
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -11679,8 +12601,8 @@
     },
     "measure": null
    },
-   "t": 207686,
-   "te": 207686
+   "t": 296737,
+   "te": 296737
   },
   {
    "step": 43,
@@ -11691,11 +12613,104 @@
     }
    },
    "ok": true,
-   "ti": 207686,
-   "tmove": 208044,
-   "moves": 1,
-   "tdown": 208441,
+   "ti": 296737,
+   "tmove": 297127,
+   "moves": 2,
+   "mt": [
+    297127,
+    297154,
+    297199,
+    297226,
+    297296,
+    297341,
+    297373,
+    297423,
+    297439,
+    297467,
+    297480,
+    297500,
+    297514,
+    297530,
+    297547,
+    297563,
+    297583,
+    297604,
+    297617,
+    297631,
+    297646,
+    297665,
+    297679,
+    297696,
+    297716,
+    297730,
+    297747,
+    297765,
+    297781,
+    297796,
+    297812,
+    297831,
+    297848,
+    297865,
+    297887,
+    297905,
+    297922,
+    297934,
+    297955,
+    297980,
+    298002,
+    298017,
+    298035,
+    298051,
+    298063,
+    298085,
+    298100,
+    298124,
+    298161,
+    298194,
+    298244,
+    298393,
+    298440,
+    298452,
+    298467,
+    298480,
+    298499,
+    298522,
+    298538,
+    298555,
+    298572,
+    298586,
+    298603,
+    298624,
+    298641,
+    298659,
+    298675,
+    298690,
+    298706,
+    298723,
+    298738,
+    298773,
+    298801,
+    298816,
+    298879,
+    298928,
+    298943,
+    298963,
+    298976,
+    298994,
+    299006,
+    299040,
+    299081,
+    299128,
+    299199,
+    299262,
+    299602
+   ],
+   "tdown": 299602,
    "at": [
+    109,
+    339
+   ],
+   "atExact": [
     109,
     339
    ],
@@ -11792,14 +12807,14 @@
       {
        "kind": "FEATURE",
        "owner": "Revolute 1",
-       "id": "MxRyGNU6pr8dpN+vn"
+       "id": "MxnZwN78vmMEXaCLt"
       }
      ]
     },
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -12001,8 +13016,9 @@
     },
     "measure": null
    },
-   "t": 211070,
-   "te": 211070
+   "t": 303032,
+   "te": 303032,
+   "shot": "hm1223-asm42-gear-typed--t1-s43.png"
   },
   {
    "step": 44,
@@ -12011,7 +13027,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 211070,
+   "ti": 303419,
    "state": {
     "focus": {
      "kind": "field",
@@ -12105,14 +13121,14 @@
       {
        "kind": "FEATURE",
        "owner": "Revolute 1",
-       "id": "MxRyGNU6pr8dpN+vn"
+       "id": "MxnZwN78vmMEXaCLt"
       }
      ]
     },
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -12314,8 +13330,8 @@
     },
     "measure": null
    },
-   "t": 215575,
-   "te": 215575
+   "t": 307936,
+   "te": 307936
   },
   {
    "step": 45,
@@ -12325,7 +13341,7 @@
     "ms": 1000
    },
    "ok": true,
-   "ti": 215575,
+   "ti": 307936,
    "state": {
     "focus": {
      "kind": "field",
@@ -12419,14 +13435,14 @@
       {
        "kind": "FEATURE",
        "owner": "Revolute 1",
-       "id": "MxRyGNU6pr8dpN+vn"
+       "id": "MxnZwN78vmMEXaCLt"
       }
      ]
     },
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -12628,8 +13644,8 @@
     },
     "measure": null
    },
-   "t": 218490,
-   "te": 218490
+   "t": 310932,
+   "te": 310932
   },
   {
    "step": 46,
@@ -12640,11 +13656,21 @@
     }
    },
    "ok": true,
-   "ti": 218490,
-   "tmove": 218843,
-   "moves": 1,
-   "tdown": 219158,
+   "ti": 310932,
+   "tmove": 311311,
+   "moves": 2,
+   "mt": [
+    311311,
+    311323,
+    311350,
+    311644
+   ],
+   "tdown": 311644,
    "at": [
+    109,
+    365
+   ],
+   "atExact": [
     109,
     365
    ],
@@ -12743,19 +13769,19 @@
       {
        "kind": "FEATURE",
        "owner": "Revolute 1",
-       "id": "MxRyGNU6pr8dpN+vn"
+       "id": "MxnZwN78vmMEXaCLt"
       },
       {
        "kind": "FEATURE",
        "owner": "Revolute 2",
-       "id": "MuZXW6U6CCN5VEvyX"
+       "id": "M3FSPyobrHKqsY8gE"
       }
      ]
     },
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -12957,8 +13983,9 @@
     },
     "measure": null
    },
-   "t": 221794,
-   "te": 221794
+   "t": 314409,
+   "te": 314409,
+   "shot": "hm1223-asm42-gear-typed--t1-s46.png"
   },
   {
    "step": 47,
@@ -12967,7 +13994,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 221794,
+   "ti": 314826,
    "state": {
     "focus": {
      "kind": "field",
@@ -13063,19 +14090,19 @@
       {
        "kind": "FEATURE",
        "owner": "Revolute 1",
-       "id": "MxRyGNU6pr8dpN+vn"
+       "id": "MxnZwN78vmMEXaCLt"
       },
       {
        "kind": "FEATURE",
        "owner": "Revolute 2",
-       "id": "MuZXW6U6CCN5VEvyX"
+       "id": "M3FSPyobrHKqsY8gE"
       }
      ]
     },
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -13277,8 +14304,8 @@
     },
     "measure": null
    },
-   "t": 226338,
-   "te": 226338
+   "t": 319435,
+   "te": 319435
   },
   {
    "step": 48,
@@ -13288,7 +14315,7 @@
     "ms": 1000
    },
    "ok": true,
-   "ti": 226338,
+   "ti": 319435,
    "state": {
     "focus": {
      "kind": "field",
@@ -13384,19 +14411,19 @@
       {
        "kind": "FEATURE",
        "owner": "Revolute 1",
-       "id": "MxRyGNU6pr8dpN+vn"
+       "id": "MxnZwN78vmMEXaCLt"
       },
       {
        "kind": "FEATURE",
        "owner": "Revolute 2",
-       "id": "MuZXW6U6CCN5VEvyX"
+       "id": "M3FSPyobrHKqsY8gE"
       }
      ]
     },
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -13598,8 +14625,8 @@
     },
     "measure": null
    },
-   "t": 229240,
-   "te": 229240
+   "t": 322521,
+   "te": 322521
   },
   {
    "step": 49,
@@ -13608,8 +14635,8 @@
     "name": "rel-picked"
    },
    "ok": true,
-   "ti": 229240,
-   "shot": "/root/live-scratch/uipshots/asm42-gear-typed-rel-picked.png",
+   "ti": 322522,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1223-asm42-gear-typed--t1-rel-picked.png",
    "state": {
     "focus": {
      "kind": "field",
@@ -13705,19 +14732,19 @@
       {
        "kind": "FEATURE",
        "owner": "Revolute 1",
-       "id": "MxRyGNU6pr8dpN+vn"
+       "id": "MxnZwN78vmMEXaCLt"
       },
       {
        "kind": "FEATURE",
        "owner": "Revolute 2",
-       "id": "MuZXW6U6CCN5VEvyX"
+       "id": "M3FSPyobrHKqsY8gE"
       }
      ]
     },
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -13919,65 +14946,8 @@
     },
     "measure": null
    },
-   "t": 231456,
-   "te": 231456,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
-      },
-      {
-       "cls": "feature-dialog-main ns-dialog-frame",
-       "text": "Gear 1 | Gear | Mate(s) | \u27f3 - z - Revolute 1 | \u00d7 | \u27f3 - z - Revolute 2 | \u00d7 | Relation ratio | Reverse direction",
-       "inputs": [
-        {
-         "l": "Select box focus",
-         "t": "text",
-         "v": ""
-        },
-        {
-         "l": "",
-         "t": "text",
-         "v": "1"
-        },
-        {
-         "l": "Reverse direction",
-         "t": "checkbox",
-         "v": false
-        }
-       ],
-       "buttons": [
-        "Select box focus"
-       ]
-      },
-      {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      }
-     ]
-    }
-   ]
+   "t": 324909,
+   "te": 324909
   },
   {
    "step": 50,
@@ -13988,13 +14958,51 @@
     }
    },
    "ok": true,
-   "ti": 233379,
-   "tmove": 233440,
-   "moves": 1,
-   "tdown": 233926,
+   "ti": 324910,
+   "tmove": 325002,
+   "moves": 2,
+   "mt": [
+    325002,
+    325016,
+    325033,
+    325062,
+    325094,
+    325139,
+    325179,
+    325200,
+    325299,
+    325355,
+    325407,
+    325427,
+    325620,
+    325663,
+    325713,
+    325899,
+    325930,
+    325942,
+    325959,
+    325972,
+    325985,
+    325999,
+    326014,
+    326086,
+    326193,
+    326211,
+    326237,
+    326274,
+    326310,
+    326366,
+    326465,
+    326738
+   ],
+   "tdown": 326738,
    "at": [
     383,
     225
+   ],
+   "atExact": [
+    383.28125,
+    225.328125
    ],
    "state": {
     "focus": {
@@ -14097,19 +15105,19 @@
       {
        "kind": "FEATURE",
        "owner": "Revolute 1",
-       "id": "MxRyGNU6pr8dpN+vn"
+       "id": "MxnZwN78vmMEXaCLt"
       },
       {
        "kind": "FEATURE",
        "owner": "Revolute 2",
-       "id": "MuZXW6U6CCN5VEvyX"
+       "id": "M3FSPyobrHKqsY8gE"
       }
      ]
     },
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -14311,8 +15319,9 @@
     },
     "measure": null
    },
-   "t": 235990,
-   "te": 235990
+   "t": 328811,
+   "te": 328811,
+   "shot": "hm1223-asm42-gear-typed--t1-s50.png"
   },
   {
    "step": 51,
@@ -14321,7 +15330,7 @@
     "key": "mod+a"
    },
    "ok": true,
-   "ti": 235990,
+   "ti": 329118,
    "pointer": {
     "at": [
      383,
@@ -14431,19 +15440,19 @@
       {
        "kind": "FEATURE",
        "owner": "Revolute 1",
-       "id": "MxRyGNU6pr8dpN+vn"
+       "id": "MxnZwN78vmMEXaCLt"
       },
       {
        "kind": "FEATURE",
        "owner": "Revolute 2",
-       "id": "MuZXW6U6CCN5VEvyX"
+       "id": "M3FSPyobrHKqsY8gE"
       }
      ]
     },
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -14645,8 +15654,9 @@
     },
     "measure": null
    },
-   "t": 238065,
-   "te": 238065
+   "t": 331161,
+   "te": 331161,
+   "shot": "hm1223-asm42-gear-typed--t1-s51.png"
   },
   {
    "step": 52,
@@ -14655,8 +15665,8 @@
     "text": "2"
    },
    "ok": true,
-   "ti": 238065,
-   "tdown": 238065,
+   "ti": 331421,
+   "tdown": 331421,
    "state": {
     "focus": {
      "kind": "field",
@@ -14758,19 +15768,19 @@
       {
        "kind": "FEATURE",
        "owner": "Revolute 1",
-       "id": "MxRyGNU6pr8dpN+vn"
+       "id": "MxnZwN78vmMEXaCLt"
       },
       {
        "kind": "FEATURE",
        "owner": "Revolute 2",
-       "id": "MuZXW6U6CCN5VEvyX"
+       "id": "M3FSPyobrHKqsY8gE"
       }
      ]
     },
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -14972,8 +15982,9 @@
     },
     "measure": null
    },
-   "t": 240191,
-   "te": 240191
+   "t": 333482,
+   "te": 333482,
+   "shot": "hm1223-asm42-gear-typed--t1-s52.png"
   },
   {
    "step": 53,
@@ -14982,7 +15993,7 @@
     "key": "Enter"
    },
    "ok": true,
-   "ti": 240191,
+   "ti": 333717,
    "pointer": {
     "at": [
      383,
@@ -14991,7 +16002,7 @@
     "hover": [],
     "element": "input.os-param-number.dropdown-source"
    },
-   "tdown": 240202,
+   "tdown": 333725,
    "state": {
     "focus": {
      "kind": "field",
@@ -15093,19 +16104,19 @@
       {
        "kind": "FEATURE",
        "owner": "Revolute 1",
-       "id": "MxRyGNU6pr8dpN+vn"
+       "id": "MxnZwN78vmMEXaCLt"
       },
       {
        "kind": "FEATURE",
        "owner": "Revolute 2",
-       "id": "MuZXW6U6CCN5VEvyX"
+       "id": "M3FSPyobrHKqsY8gE"
       }
      ]
     },
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -15307,8 +16318,9 @@
     },
     "measure": null
    },
-   "t": 242341,
-   "te": 242341
+   "t": 335723,
+   "te": 335723,
+   "shot": "hm1223-asm42-gear-typed--t1-s53.png"
   },
   {
    "step": 54,
@@ -15317,7 +16329,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 242341,
+   "ti": 335986,
    "state": {
     "focus": {
      "kind": "field",
@@ -15419,19 +16431,19 @@
       {
        "kind": "FEATURE",
        "owner": "Revolute 1",
-       "id": "MxRyGNU6pr8dpN+vn"
+       "id": "MxnZwN78vmMEXaCLt"
       },
       {
        "kind": "FEATURE",
        "owner": "Revolute 2",
-       "id": "MuZXW6U6CCN5VEvyX"
+       "id": "M3FSPyobrHKqsY8gE"
       }
      ]
     },
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -15633,8 +16645,8 @@
     },
     "measure": null
    },
-   "t": 246858,
-   "te": 246858
+   "t": 340578,
+   "te": 340578
   },
   {
    "step": 55,
@@ -15644,7 +16656,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 246858,
+   "ti": 340578,
    "state": {
     "focus": {
      "kind": "field",
@@ -15746,19 +16758,19 @@
       {
        "kind": "FEATURE",
        "owner": "Revolute 1",
-       "id": "MxRyGNU6pr8dpN+vn"
+       "id": "MxnZwN78vmMEXaCLt"
       },
       {
        "kind": "FEATURE",
        "owner": "Revolute 2",
-       "id": "MuZXW6U6CCN5VEvyX"
+       "id": "M3FSPyobrHKqsY8gE"
       }
      ]
     },
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -15960,8 +16972,8 @@
     },
     "measure": null
    },
-   "t": 250047,
-   "te": 250047
+   "t": 343752,
+   "te": 343752
   },
   {
    "step": 56,
@@ -15970,8 +16982,8 @@
     "name": "ratio2"
    },
    "ok": true,
-   "ti": 250047,
-   "shot": "/root/live-scratch/uipshots/asm42-gear-typed-ratio2.png",
+   "ti": 343752,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1223-asm42-gear-typed--t1-ratio2.png",
    "state": {
     "focus": {
      "kind": "field",
@@ -16073,19 +17085,19 @@
       {
        "kind": "FEATURE",
        "owner": "Revolute 1",
-       "id": "MxRyGNU6pr8dpN+vn"
+       "id": "MxnZwN78vmMEXaCLt"
       },
       {
        "kind": "FEATURE",
        "owner": "Revolute 2",
-       "id": "MuZXW6U6CCN5VEvyX"
+       "id": "M3FSPyobrHKqsY8gE"
       }
      ]
     },
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -16287,65 +17299,8 @@
     },
     "measure": null
    },
-   "t": 252522,
-   "te": 252522,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
-      },
-      {
-       "cls": "feature-dialog-main ns-dialog-frame",
-       "text": "Gear 1 | Gear | Mate(s) | \u27f3 - z - Revolute 1 | \u00d7 | \u27f3 - z - Revolute 2 | \u00d7 | Relation ratio | Reverse direction",
-       "inputs": [
-        {
-         "l": "Select box focus",
-         "t": "text",
-         "v": ""
-        },
-        {
-         "l": "",
-         "t": "text",
-         "v": "2"
-        },
-        {
-         "l": "Reverse direction",
-         "t": "checkbox",
-         "v": false
-        }
-       ],
-       "buttons": [
-        "Select box focus"
-       ]
-      },
-      {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      }
-     ]
-    }
-   ]
+   "t": 345932,
+   "te": 345932
   },
   {
    "step": 57,
@@ -16356,11 +17311,32 @@
     }
    },
    "ok": true,
-   "ti": 254596,
-   "tmove": 254681,
-   "moves": 1,
-   "tdown": 255144,
+   "ti": 345932,
+   "tmove": 346000,
+   "moves": 2,
+   "mt": [
+    346000,
+    346011,
+    346054,
+    346138,
+    346198,
+    346282,
+    346356,
+    346490,
+    346553,
+    346800,
+    347059,
+    347110,
+    347132,
+    347192,
+    347492
+   ],
+   "tdown": 347492,
    "at": [
+    424,
+    93
+   ],
+   "atExact": [
     424,
     93
    ],
@@ -16379,7 +17355,7 @@
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -16581,8 +17557,9 @@
     },
     "measure": null
    },
-   "t": 257741,
-   "te": 257742
+   "t": 349973,
+   "te": 349973,
+   "shot": "hm1223-asm42-gear-typed--t1-s57.png"
   },
   {
    "step": 58,
@@ -16591,7 +17568,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 257742,
+   "ti": 350284,
    "state": {
     "focus": {
      "kind": "none"
@@ -16607,7 +17584,7 @@
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -16809,8 +17786,8 @@
     },
     "measure": null
    },
-   "t": 262442,
-   "te": 262442
+   "t": 354952,
+   "te": 354952
   },
   {
    "step": 59,
@@ -16820,7 +17797,7 @@
     "ms": 1500
    },
    "ok": true,
-   "ti": 262442,
+   "ti": 354952,
    "state": {
     "focus": {
      "kind": "none"
@@ -16836,7 +17813,7 @@
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -17038,8 +18015,8 @@
     },
     "measure": null
    },
-   "t": 265916,
-   "te": 265916
+   "t": 358634,
+   "te": 358634
   },
   {
    "step": 60,
@@ -17048,8 +18025,8 @@
     "name": "related"
    },
    "ok": true,
-   "ti": 265916,
-   "shot": "/root/live-scratch/uipshots/asm42-gear-typed-related.png",
+   "ti": 358634,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1223-asm42-gear-typed--t1-related.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -17065,7 +18042,7 @@
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -17267,431 +18244,8 @@
     },
     "measure": null
    },
-   "t": 268179,
-   "te": 268179,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
-      },
-      {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      }
-     ]
-    },
-    {
-     "read": "rowcol",
-     "result": [
-      {
-       "text": "start two-blocks asm Copy 1",
-       "title": "",
-       "cls": "os-list-item is-instance ns-user-feature",
-       "color": "rgb(51, 51, 51)",
-       "weight": "400",
-       "style": "normal",
-       "decoration": "none",
-       "bg": "rgba(0, 0, 0, 0)",
-       "icons": [
-        [
-         "os-list-item-icon os-feature-type-icon",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-svg-icon",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-icon-columns os-list-item-columns",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-icon-column ns-fix-icon ns-fix-icon-within",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ]
-       ]
-      },
-      {
-       "text": "Origin",
-       "title": "",
-       "cls": "os-list-item ns-user-feature",
-       "color": "rgb(51, 51, 51)",
-       "weight": "400",
-       "style": "normal",
-       "decoration": "none",
-       "bg": "rgba(0, 0, 0, 0)",
-       "icons": [
-        [
-         "os-svg-icon",
-         "rgb(102, 102, 102)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-list-item-icon ns-mate-icon ns-mate-icon os-show",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-svg-icon",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-icon-columns os-list-item-columns",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ]
-       ]
-      },
-      {
-       "text": "Part 1 <1>",
-       "title": "",
-       "cls": "os-list-item is-instance ns-user-feature",
-       "color": "rgb(51, 51, 51)",
-       "weight": "400",
-       "style": "normal",
-       "decoration": "none",
-       "bg": "rgba(0, 0, 0, 0)",
-       "icons": [
-        [
-         "os-svg-icon",
-         "rgb(102, 102, 102)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-list-item-icon os-feature-type-icon",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-svg-icon",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-icon-columns os-list-item-columns",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ]
-       ]
-      },
-      {
-       "text": "Part 2 <1>",
-       "title": "",
-       "cls": "os-list-item is-instance ns-user-feature",
-       "color": "rgb(51, 51, 51)",
-       "weight": "400",
-       "style": "normal",
-       "decoration": "none",
-       "bg": "rgba(0, 0, 0, 0)",
-       "icons": [
-        [
-         "os-svg-icon",
-         "rgb(102, 102, 102)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-list-item-icon os-feature-type-icon",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-svg-icon",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-icon-columns os-list-item-columns",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ]
-       ]
-      },
-      {
-       "text": "Part 2 <2>",
-       "title": "",
-       "cls": "os-list-item is-instance ns-user-feature",
-       "color": "rgb(51, 51, 51)",
-       "weight": "400",
-       "style": "normal",
-       "decoration": "none",
-       "bg": "rgba(0, 0, 0, 0)",
-       "icons": [
-        [
-         "os-svg-icon",
-         "rgb(102, 102, 102)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-list-item-icon os-feature-type-icon",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-svg-icon",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-icon-columns os-list-item-columns",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ]
-       ]
-      },
-      {
-       "text": "Simulation features (0)",
-       "title": "",
-       "cls": "os-list-item is-folder ns-user-feature",
-       "color": "rgb(51, 51, 51)",
-       "weight": "400",
-       "style": "normal",
-       "decoration": "none",
-       "bg": "rgba(0, 0, 0, 0)",
-       "icons": [
-        [
-         "os-svg-icon expanded",
-         "rgb(102, 102, 102)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-icon-columns os-list-item-columns",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ]
-       ]
-      },
-      {
-       "text": "Mate features (3)",
-       "title": "",
-       "cls": "os-list-item is-folder ns-user-feature",
-       "color": "rgb(51, 51, 51)",
-       "weight": "400",
-       "style": "normal",
-       "decoration": "none",
-       "bg": "rgba(0, 0, 0, 0)",
-       "icons": [
-        [
-         "os-svg-icon expanded",
-         "rgb(102, 102, 102)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-icon-columns os-list-item-columns",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ]
-       ]
-      },
-      {
-       "text": "Revolute 1",
-       "title": "",
-       "cls": "os-list-item ns-list-item-hidden is-mate-item ns-user-feature",
-       "color": "rgb(51, 51, 51)",
-       "weight": "400",
-       "style": "normal",
-       "decoration": "none",
-       "bg": "rgba(0, 0, 0, 0)",
-       "icons": [
-        [
-         "os-svg-icon",
-         "rgb(102, 102, 102)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-list-item-icon ns-mate-icon ns-mate-icon disable-icon-ove",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-svg-icon",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-icon-columns os-list-item-columns",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ]
-       ]
-      },
-      {
-       "text": "Revolute 2",
-       "title": "",
-       "cls": "os-list-item ns-list-item-hidden is-mate-item ns-user-feature",
-       "color": "rgb(51, 51, 51)",
-       "weight": "400",
-       "style": "normal",
-       "decoration": "none",
-       "bg": "rgba(0, 0, 0, 0)",
-       "icons": [
-        [
-         "os-svg-icon",
-         "rgb(102, 102, 102)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-list-item-icon ns-mate-icon ns-mate-icon disable-icon-ove",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-svg-icon",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-icon-columns os-list-item-columns",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ]
-       ]
-      },
-      {
-       "text": "Gear 1",
-       "title": "",
-       "cls": "os-list-item is-mate-item ns-user-feature",
-       "color": "rgb(51, 51, 51)",
-       "weight": "400",
-       "style": "normal",
-       "decoration": "none",
-       "bg": "rgba(0, 0, 0, 0)",
-       "icons": [
-        [
-         "os-svg-icon",
-         "rgb(102, 102, 102)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-list-item-icon ns-mate-icon ns-mate-icon os-show",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-svg-icon",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ],
-        [
-         "os-icon-columns os-list-item-columns",
-         "rgb(51, 51, 51)",
-         "rgb(0, 0, 0)"
-        ]
-       ]
-      }
-     ]
-    },
-    {
-     "read": "tip",
-     "result": {
-      "tips": [
-       "Assembly 1",
-       "start empty",
-       "start empty Copy 1",
-       "start block",
-       "start block Copy 4",
-       "start block Copy 3",
-       "start block Copy 2",
-       "start block Copy 1",
-       "start vars",
-       "start block-broken",
-       "start live1866",
-       "start pin-block",
-       "start pin-block asm",
-       "start pin-block-apart asm",
-       "audit 1943 FS",
-       "audit 1943 parts",
-       "audit 1943 sub",
-       "audit 1943",
-       "start two-blocks",
-       "start config-blocks",
-       "start two-blocks asm",
-       "start two-blocks asm Copy 1",
-       "Sketch audit 1969",
-       "hole 1987 A",
-       "cyl probe 1989",
-       "audit 1990",
-       "frames 1989 c1",
-       "frames 1989 c2",
-       "frames 1989 c3",
-       "frames 1989 c4",
-       "frames 1989 c5",
-       "deleted creator 1993",
-       "block 1995",
-       "start sm-sketch",
-       "start plate (ui)",
-       "start plate",
-       "start hole-plate",
-       "start overlap",
-       "start config-blocks asm",
-       "live2 2233 case 1",
-       "live2 2233 case 2",
-       "live2 2233 case 3",
-       "live2 2233 case r6",
-       "live2 2233 case r10",
-       "live2 2233 case r50",
-       "Feature Studio 1",
-       "start frame-L",
-       "start frame-drawing",
-       "start pin",
-       "start hole-sketch",
-       "start surfaces",
-       "start curves",
-       "start frame-l",
-       "start sm-box",
-       "start bracket",
-       "start plate-bend",
-       "start boss-block",
-       "Part Studio 1",
-       "start hole-types-plate",
-       "q flat ops",
-       "start chamfer-fillet-block-drawing",
-       "start cylinder-drawing",
-       "start wrap-cylinder",
-       "start loft-guides",
-       "start measure-ties",
-       "start ridge",
-       "start up-to-next",
-       "start pin-block-holes",
-       "start pin-block-holes asm",
-       "start maker-plate",
-       "start spline-fillet-asm",
-       "start spline-fillet-asm asm",
-       "CAD Imports",
-       "start block-fillet"
-      ],
-      "msgs": [],
-      "head": [],
-      "rows": [],
-      "bubbles": []
-     }
-    }
-   ]
+   "t": 361105,
+   "te": 361105
   },
   {
    "step": 61,
@@ -17701,7 +18255,7 @@
     "ms": 600
    },
    "ok": true,
-   "ti": 274143,
+   "ti": 361105,
    "state": {
     "focus": {
      "kind": "none"
@@ -17717,7 +18271,7 @@
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -17919,8 +18473,8 @@
     },
     "measure": null
    },
-   "t": 276675,
-   "te": 276675
+   "t": 363756,
+   "te": 363756
   },
   {
    "step": 62,
@@ -17943,22 +18497,104 @@
     "hold": true
    },
    "ok": true,
-   "ti": 276675,
+   "ti": 363756,
    "dragPx": [
     [
-     843.2853583572678,
-     227.0472606500033,
+     843.2853583568946,
+     227.04726065005394,
      "canvas"
     ],
     [
-     1043.2853583572678,
-     167.0472606500033
+     1043.2853583568944,
+     167.04726065005394
     ]
    ],
-   "tmove": 276734,
+   "tmove": 363828,
    "moves": 16,
-   "tdown": 277071,
+   "mt": [
+    363828,
+    363839,
+    363850,
+    363861,
+    363877,
+    363894,
+    363913,
+    363928,
+    363943,
+    363960,
+    363977,
+    363996,
+    364010,
+    364029,
+    364049,
+    364062,
+    364078,
+    364093,
+    364111,
+    364127,
+    364143,
+    364161,
+    364182,
+    364200,
+    364213,
+    364233,
+    364253,
+    364266,
+    364278,
+    364296,
+    364313,
+    364328,
+    364346,
+    364363,
+    364387,
+    364407,
+    364420,
+    364436,
+    364451,
+    364468,
+    364481,
+    364494,
+    364516,
+    364532,
+    364547,
+    365079,
+    365258,
+    365504,
+    365673,
+    365892,
+    366009,
+    366276,
+    366458,
+    366628,
+    366802,
+    366988,
+    367136,
+    367327,
+    367472,
+    367686
+   ],
+   "tdown": 364862,
    "hold": true,
+   "at": [
+    [
+     843,
+     227
+    ],
+    [
+     1043,
+     167
+    ]
+   ],
+   "atExact": [
+    [
+     843.2853583568946,
+     227.04726065005394
+    ],
+    [
+     1043.2853583568944,
+     167.04726065005394
+    ]
+   ],
    "state": {
     "focus": {
      "kind": "none"
@@ -17974,7 +18610,7 @@
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -18076,10 +18712,10 @@
         -1,
         50,
         0.197504335,
-        -0.980302014,
+        -0.980302013,
         0,
         15.977717,
-        -0.980302014,
+        -0.980302013,
         -0.197504335,
         0,
         80.596184,
@@ -18176,8 +18812,9 @@
     },
     "measure": null
    },
-   "t": 283295,
-   "te": 283295
+   "t": 370239,
+   "te": 370239,
+   "shot": "hm1223-asm42-gear-typed--t1-s62.png"
   },
   {
    "step": 63,
@@ -18187,7 +18824,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 283295,
+   "ti": 370525,
    "state": {
     "focus": {
      "kind": "none"
@@ -18203,7 +18840,7 @@
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -18305,10 +18942,10 @@
         -1,
         50,
         0.197504335,
-        -0.980302014,
+        -0.980302013,
         0,
         15.977717,
-        -0.980302014,
+        -0.980302013,
         -0.197504335,
         0,
         80.596184,
@@ -18405,8 +19042,8 @@
     },
     "measure": null
    },
-   "t": 286245,
-   "te": 286245
+   "t": 373670,
+   "te": 373670
   },
   {
    "step": 64,
@@ -18415,8 +19052,8 @@
     "name": "turn1-held"
    },
    "ok": true,
-   "ti": 286245,
-   "shot": "/root/live-scratch/uipshots/asm42-gear-typed-turn1-held.png",
+   "ti": 373670,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1223-asm42-gear-typed--t1-turn1-held.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -18432,7 +19069,7 @@
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -18534,10 +19171,10 @@
         -1,
         50,
         0.197504335,
-        -0.980302014,
+        -0.980302013,
         0,
         15.977717,
-        -0.980302014,
+        -0.980302013,
         -0.197504335,
         0,
         80.596184,
@@ -18634,41 +19271,8 @@
     },
     "measure": null
    },
-   "t": 288550,
-   "te": 288550,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
-      },
-      {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      }
-     ]
-    }
-   ]
+   "t": 375944,
+   "te": 375944
   },
   {
    "step": 65,
@@ -18676,8 +19280,8 @@
     "do": "release"
    },
    "ok": true,
-   "ti": 290847,
-   "tup": 290847,
+   "ti": 375945,
+   "tup": 375945,
    "state": {
     "focus": {
      "kind": "none"
@@ -18693,7 +19297,7 @@
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -18795,10 +19399,10 @@
         -1,
         50,
         0.197504335,
-        -0.980302014,
+        -0.980302013,
         0,
         15.977717,
-        -0.980302014,
+        -0.980302013,
         -0.197504335,
         0,
         80.596184,
@@ -18895,8 +19499,9 @@
     },
     "measure": null
    },
-   "t": 293303,
-   "te": 293303
+   "t": 378319,
+   "te": 378320,
+   "shot": "hm1223-asm42-gear-typed--t1-s65.png"
   },
   {
    "step": 66,
@@ -18905,7 +19510,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 293303,
+   "ti": 378574,
    "state": {
     "focus": {
      "kind": "none"
@@ -18921,7 +19526,7 @@
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -19023,10 +19628,10 @@
         -1,
         50,
         0.197504335,
-        -0.980302014,
+        -0.980302013,
         0,
         15.977717,
-        -0.980302014,
+        -0.980302013,
         -0.197504335,
         0,
         80.596184,
@@ -19123,8 +19728,8 @@
     },
     "measure": null
    },
-   "t": 297845,
-   "te": 297845
+   "t": 383100,
+   "te": 383100
   },
   {
    "step": 67,
@@ -19134,7 +19739,7 @@
     "ms": 1200
    },
    "ok": true,
-   "ti": 297845,
+   "ti": 383100,
    "state": {
     "focus": {
      "kind": "none"
@@ -19150,7 +19755,7 @@
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -19252,10 +19857,10 @@
         -1,
         50,
         0.197504335,
-        -0.980302014,
+        -0.980302013,
         0,
         15.977717,
-        -0.980302014,
+        -0.980302013,
         -0.197504335,
         0,
         80.596184,
@@ -19352,8 +19957,8 @@
     },
     "measure": null
    },
-   "t": 301161,
-   "te": 301161
+   "t": 386354,
+   "te": 386354
   },
   {
    "step": 68,
@@ -19362,8 +19967,8 @@
     "name": "turn1-released"
    },
    "ok": true,
-   "ti": 301162,
-   "shot": "/root/live-scratch/uipshots/asm42-gear-typed-turn1-released.png",
+   "ti": 386354,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1223-asm42-gear-typed--t1-turn1-released.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -19379,7 +19984,7 @@
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -19481,10 +20086,10 @@
         -1,
         50,
         0.197504335,
-        -0.980302014,
+        -0.980302013,
         0,
         15.977717,
-        -0.980302014,
+        -0.980302013,
         -0.197504335,
         0,
         80.596184,
@@ -19581,42 +20186,19 @@
     },
     "measure": null
    },
-   "t": 303359,
-   "te": 303359,
-   "liveRead": [
-    {
-     "read": "deep",
-     "result": [
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "flyout-toggle-button",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      },
-      {
-       "cls": "osx-flyout-toggle-button",
-       "text": "9+",
-       "inputs": [],
-       "buttons": [
-        "9+ unread notifications"
-       ]
-      },
-      {
-       "cls": "osx-flyout-notifications osx-flyout-container osx-flyout-right",
-       "text": "",
-       "inputs": [],
-       "buttons": []
-      }
-     ]
-    }
-   ]
+   "t": 388868,
+   "te": 388868
   }
  ],
- "t0_epoch_ms": 1796051810140
+ "t0_epoch_ms": 1798026184287,
+ "account": {
+  "reset": [],
+  "now": {
+   "sketchShowConstraints": false,
+   "previousSketchFont": "OpenSans-Regular.ttf",
+   "sketchShowExpressions": false,
+   "sketchShowErrors": true,
+   "sketchAutoNormalView": false
+  }
+ }
 }

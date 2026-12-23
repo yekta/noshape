@@ -1,23 +1,23 @@
 {
  "scenario": "loft-surface-thin-tabs",
- "recorded": "2026-11-27T17:32:17.944Z",
+ "recorded": "2026-12-23T11:41:32.397Z",
  "app": {
   "name": "live",
-  "version": "web runtime 0adacf98979b8345c542",
+  "version": "web runtime 4c2d0459d25659e861f8",
   "platform": "linux (Chrome over CDP, software GL)",
   "viewport": [
    1919,
    992
   ],
-  "recorder": "2026-11-14.2 dd39e3cf + live2 2026-11-18.1"
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-16.1"
  },
  "live": {
-  "document": "644517511b64134f38edd2ae",
-  "workspace": "b3f761018dee07404eee9fb0",
-  "element": "1d832a10031c148065feccb9",
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "96663039d748842f7c25efc6",
+  "element": "1c45b660f3d874aa31c44d1d",
   "start": "block",
-  "startElement": "40a0ffc6dd06ae7f02cd1191",
-  "runner": "live2 .nstate-uip-2.json"
+  "startElement": "d0643b8ab31b96fd21acb45e",
+  "runner": "live2 .nstate-uip-4.json"
  },
  "start": {
   "focus": {
@@ -104,12 +104,88 @@
     }
    },
    "ok": true,
-   "ti": 25021,
-   "tmove": 25087,
-   "moves": 1,
-   "tdown": 25416,
+   "ti": 39754,
+   "tmove": 39848,
+   "moves": 2,
+   "mt": [
+    39848,
+    39864,
+    39879,
+    39891,
+    39903,
+    39921,
+    39946,
+    39957,
+    39978,
+    39990,
+    40006,
+    40023,
+    40038,
+    40058,
+    40075,
+    40088,
+    40103,
+    40124,
+    40144,
+    40159,
+    40176,
+    40194,
+    40204,
+    40221,
+    40238,
+    40255,
+    40275,
+    40295,
+    40304,
+    40364,
+    40426,
+    40446,
+    40484,
+    40509,
+    40545,
+    40573,
+    40595,
+    40650,
+    40694,
+    40756,
+    40780,
+    40837,
+    40870,
+    40892,
+    40918,
+    40952,
+    40982,
+    40998,
+    41113,
+    41145,
+    41180,
+    41222,
+    41246,
+    41274,
+    41328,
+    41384,
+    41436,
+    41500,
+    41521,
+    41556,
+    41603,
+    41630,
+    41658,
+    41686,
+    41735,
+    41785,
+    41796,
+    41832,
+    41865,
+    42150
+   ],
+   "tdown": 42149,
    "at": [
     321,
+    58
+   ],
+   "atExact": [
+    320.515625,
     58
    ],
    "state": {
@@ -361,8 +437,9 @@
     },
     "measure": null
    },
-   "t": 28591,
-   "te": 28591
+   "t": 45304,
+   "te": 45304,
+   "shot": "hm1223-loft-surface-thin-tabs--t1-s01.png"
   },
   {
    "step": 2,
@@ -371,7 +448,7 @@
     "until": "dialog"
    },
    "ok": true,
-   "ti": 28591,
+   "ti": 45728,
    "state": {
     "focus": {
      "kind": "field",
@@ -621,8 +698,8 @@
     },
     "measure": null
    },
-   "t": 33042,
-   "te": 33042
+   "t": 50216,
+   "te": 50216
   },
   {
    "step": 3,
@@ -633,12 +710,27 @@
     }
    },
    "ok": true,
-   "ti": 33042,
-   "tmove": 33134,
-   "moves": 1,
-   "tdown": 33506,
+   "ti": 50217,
+   "tmove": 50312,
+   "moves": 2,
+   "mt": [
+    50312,
+    50324,
+    50349,
+    50374,
+    50409,
+    50508,
+    50561,
+    50617,
+    50883
+   ],
+   "tdown": 50883,
    "at": [
     358,
+    121
+   ],
+   "atExact": [
+    358.296875,
     121
    ],
    "state": {
@@ -886,8 +978,9 @@
     },
     "measure": null
    },
-   "t": 35467,
-   "te": 35467
+   "t": 53755,
+   "te": 53755,
+   "shot": "hm1223-loft-surface-thin-tabs--t1-s03.png"
   },
   {
    "step": 4,
@@ -896,7 +989,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 35467,
+   "ti": 54161,
    "state": {
     "focus": {
      "kind": "field",
@@ -1142,8 +1235,8 @@
     },
     "measure": null
    },
-   "t": 39823,
-   "te": 39823
+   "t": 58705,
+   "te": 58705
   },
   {
    "step": 5,
@@ -1154,12 +1247,27 @@
     }
    },
    "ok": true,
-   "ti": 39823,
-   "tmove": 39864,
-   "moves": 1,
-   "tdown": 40152,
+   "ti": 58705,
+   "tmove": 58794,
+   "moves": 2,
+   "mt": [
+    58794,
+    58806,
+    58824,
+    58854,
+    58866,
+    58894,
+    58908,
+    58972,
+    59237
+   ],
+   "tdown": 59237,
    "at": [
     433,
+    121
+   ],
+   "atExact": [
+    433.09375,
     121
    ],
    "state": {
@@ -1484,8 +1592,9 @@
     },
     "measure": null
    },
-   "t": 42030,
-   "te": 42030
+   "t": 62076,
+   "te": 62076,
+   "shot": "hm1223-loft-surface-thin-tabs--t1-s05.png"
   },
   {
    "step": 6,
@@ -1494,7 +1603,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 42030,
+   "ti": 62470,
    "state": {
     "focus": {
      "kind": "none"
@@ -1817,8 +1926,8 @@
     },
     "measure": null
    },
-   "t": 46361,
-   "te": 46361
+   "t": 67110,
+   "te": 67110
   },
   {
    "step": 7,
@@ -1827,7 +1936,7 @@
     "key": "Escape"
    },
    "ok": true,
-   "ti": 46361,
+   "ti": 67111,
    "pointer": {
     "at": [
      433,
@@ -1836,7 +1945,7 @@
     "hover": [],
     "element": "span"
    },
-   "tdown": 46368,
+   "tdown": 67124,
    "state": {
     "focus": {
      "kind": "none"
@@ -1912,8 +2021,9 @@
     },
     "measure": null
    },
-   "t": 49856,
-   "te": 49856
+   "t": 71015,
+   "te": 71015,
+   "shot": "hm1223-loft-surface-thin-tabs--t1-s07.png"
   },
   {
    "step": 8,
@@ -1922,7 +2032,7 @@
     "until": "regenerated"
    },
    "ok": true,
-   "ti": 49856,
+   "ti": 71431,
    "state": {
     "focus": {
      "kind": "none"
@@ -1998,9 +2108,19 @@
     },
     "measure": null
    },
-   "t": 54253,
-   "te": 54253
+   "t": 75944,
+   "te": 75944
   }
  ],
- "t0_epoch_ms": 1795800718468
+ "t0_epoch_ms": 1798026052793,
+ "account": {
+  "reset": [],
+  "now": {
+   "sketchShowConstraints": false,
+   "previousSketchFont": "OpenSans-Regular.ttf",
+   "sketchShowExpressions": false,
+   "sketchShowErrors": true,
+   "sketchAutoNormalView": false
+  }
+ }
 }

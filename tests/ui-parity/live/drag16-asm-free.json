@@ -1,23 +1,23 @@
 {
  "scenario": "drag16-asm-free",
- "recorded": "2026-11-29T08:55:12.576Z",
+ "recorded": "2026-12-23T11:40:14.299Z",
  "app": {
   "name": "live",
-  "version": "web runtime 0adacf98979b8345c542",
+  "version": "web runtime 4c2d0459d25659e861f8",
   "platform": "linux (Chrome over CDP, software GL)",
   "viewport": [
    1919,
    992
   ],
-  "recorder": "2026-11-14.2 5ca3cf24 + live2 2026-11-29.1"
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-16.1"
  },
  "live": {
-  "document": "060c0461ca301a2c112f155e",
-  "workspace": "96663039d748842f7c25efc6",
-  "element": "70bd781b94236ded71f875b8",
+  "document": "644517511b64134f38edd2ae",
+  "workspace": "b3f761018dee07404eee9fb0",
+  "element": "6baa30e3c71b0b491e1659c2",
   "start": "two-blocks",
-  "startElement": "30e13e13ac6a0443bcc154be",
-  "runner": "live2 .nstate-uip-4.json"
+  "startElement": "676edadd6e71f3ef597cc009",
+  "runner": "live2 .nstate-uip-2.json"
  },
  "start": {
   "focus": {
@@ -160,9 +160,9 @@
     -21.243,
     37.495
    ],
-   "width_mm": 93.746,
-   "height_mm": 64.287,
-   "mmPerPixel": 0.072559,
+   "width_mm": 108.335,
+   "height_mm": 57.373,
+   "mmPerPixel": 0.064755,
    "orthographic": true
   },
   "measure": null
@@ -176,7 +176,7 @@
     "ms": 600
    },
    "ok": true,
-   "ti": 31367,
+   "ti": 39139,
    "state": {
     "focus": {
      "kind": "none"
@@ -318,15 +318,15 @@
       -21.243,
       37.495
      ],
-     "width_mm": 93.746,
-     "height_mm": 64.287,
-     "mmPerPixel": 0.072559,
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 34237,
-   "te": 34237
+   "t": 41630,
+   "te": 41630
   },
   {
    "step": 2,
@@ -346,31 +346,142 @@
       -50
      ]
     },
-    "hold": true,
-    "ours_to": {
-     "rel_px": [
-      156.87,
-      -56.03
-     ]
-    }
+    "hold": true
    },
    "ok": true,
-   "ti": 36745,
+   "ti": 41631,
    "dragPx": [
     [
-     1562.1548012638323,
-     682.0416426187226,
+     1406.501426495966,
+     701.690117792916,
      "canvas"
     ],
     [
-     1702.1548012638323,
-     632.0416426187226
+     1546.501426495966,
+     651.690117792916
     ]
    ],
-   "tmove": 37009,
+   "tmove": 41683,
    "moves": 16,
-   "tdown": 37339,
+   "mt": [
+    41683,
+    41691,
+    41702,
+    41727,
+    41752,
+    41778,
+    41813,
+    41855,
+    41881,
+    41903,
+    41920,
+    41937,
+    41954,
+    41970,
+    41986,
+    42003,
+    42021,
+    42039,
+    42053,
+    42071,
+    42087,
+    42104,
+    42122,
+    42136,
+    42153,
+    42169,
+    42186,
+    42203,
+    42220,
+    42237,
+    42253,
+    42270,
+    42287,
+    42305,
+    42321,
+    42340,
+    42358,
+    42371,
+    42387,
+    42404,
+    42421,
+    42442,
+    42455,
+    42474,
+    42491,
+    42504,
+    42521,
+    42537,
+    42554,
+    42571,
+    42587,
+    42604,
+    42621,
+    42637,
+    42654,
+    42670,
+    42687,
+    42705,
+    42721,
+    42737,
+    42753,
+    42770,
+    42787,
+    42805,
+    42820,
+    42837,
+    42856,
+    42875,
+    42887,
+    42904,
+    42924,
+    42955,
+    42969,
+    42982,
+    43000,
+    43013,
+    43025,
+    43038,
+    43054,
+    43070,
+    43697,
+    43858,
+    44061,
+    44202,
+    44355,
+    44477,
+    44669,
+    44801,
+    44951,
+    45121,
+    45256,
+    45405,
+    45552,
+    45798,
+    45985
+   ],
+   "tdown": 43387,
    "hold": true,
+   "at": [
+    [
+     1407,
+     702
+    ],
+    [
+     1547,
+     652
+    ]
+   ],
+   "atExact": [
+    [
+     1406.501426495966,
+     701.690117792916
+    ],
+    [
+     1546.501426495966,
+     651.690117792916
+    ]
+   ],
    "state": {
     "focus": {
      "kind": "none"
@@ -450,15 +561,15 @@
         1,
         0,
         0,
-        0,
-        0,
-        1,
-        0,
-        0,
-        0,
+        7.041708,
         0,
         1,
         0,
+        5.934852,
+        0,
+        0,
+        1,
+        2.80398,
         0,
         0,
         0,
@@ -508,19 +619,20 @@
       6.34
      ],
      "eye_mm": [
-      66.36,
-      -25.657,
-      40.438
+      66.085,
+      -25.18,
+      40.12
      ],
-     "width_mm": 93.746,
-     "height_mm": 64.287,
-     "mmPerPixel": 0.072559,
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 42299,
-   "te": 42299
+   "t": 48639,
+   "te": 48639,
+   "shot": "hm1223-drag16-asm-free--t1-s02.png"
   },
   {
    "step": 3,
@@ -530,7 +642,7 @@
     "ms": 700
    },
    "ok": true,
-   "ti": 42299,
+   "ti": 48927,
    "state": {
     "focus": {
      "kind": "none"
@@ -610,15 +722,15 @@
         1,
         0,
         0,
-        0,
-        0,
-        1,
-        0,
-        0,
-        0,
+        7.041708,
         0,
         1,
         0,
+        5.934852,
+        0,
+        0,
+        1,
+        2.80398,
         0,
         0,
         0,
@@ -668,19 +780,19 @@
       6.34
      ],
      "eye_mm": [
-      66.36,
-      -25.657,
-      40.438
+      66.085,
+      -25.18,
+      40.12
      ],
-     "width_mm": 93.746,
-     "height_mm": 64.287,
-     "mmPerPixel": 0.072559,
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 45240,
-   "te": 45240
+   "t": 51564,
+   "te": 51564
   },
   {
    "step": 4,
@@ -689,8 +801,8 @@
     "name": "drag-held"
    },
    "ok": true,
-   "ti": 47693,
-   "shot": "/root/live-scratch/uipshots/drag16-asm-free-drag-held.png",
+   "ti": 51564,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1223-drag16-asm-free--t1-drag-held.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -770,15 +882,15 @@
         1,
         0,
         0,
-        0,
-        0,
-        1,
-        0,
-        0,
-        0,
+        7.041708,
         0,
         1,
         0,
+        5.934852,
+        0,
+        0,
+        1,
+        2.80398,
         0,
         0,
         0,
@@ -828,19 +940,19 @@
       6.34
      ],
      "eye_mm": [
-      66.36,
-      -25.657,
-      40.438
+      66.085,
+      -25.18,
+      40.12
      ],
-     "width_mm": 93.746,
-     "height_mm": 64.287,
-     "mmPerPixel": 0.072559,
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 50162,
-   "te": 50162
+   "t": 53804,
+   "te": 53804
   },
   {
    "step": 5,
@@ -848,8 +960,8 @@
     "do": "release"
    },
    "ok": true,
-   "ti": 50162,
-   "tup": 50162,
+   "ti": 53804,
+   "tup": 53804,
    "state": {
     "focus": {
      "kind": "none"
@@ -865,7 +977,7 @@
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -929,15 +1041,15 @@
         1,
         0,
         0,
-        7.890315,
+        7.041708,
         0,
         1,
         0,
-        6.650071,
+        5.934852,
         0,
         0,
         1,
-        3.141894,
+        2.80398,
         0,
         0,
         0,
@@ -987,19 +1099,20 @@
       6.34
      ],
      "eye_mm": [
-      66.36,
-      -25.657,
-      40.438
+      66.085,
+      -25.18,
+      40.12
      ],
-     "width_mm": 93.746,
-     "height_mm": 64.287,
-     "mmPerPixel": 0.072559,
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 52854,
-   "te": 52854
+   "t": 56219,
+   "te": 56219,
+   "shot": "hm1223-drag16-asm-free--t1-s05.png"
   },
   {
    "step": 6,
@@ -1009,7 +1122,7 @@
     "ms": 900
    },
    "ok": true,
-   "ti": 52854,
+   "ti": 56499,
    "state": {
     "focus": {
      "kind": "none"
@@ -1025,7 +1138,7 @@
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -1089,15 +1202,15 @@
         1,
         0,
         0,
-        7.890315,
+        7.041708,
         0,
         1,
         0,
-        6.650071,
+        5.934852,
         0,
         0,
         1,
-        3.141894,
+        2.80398,
         0,
         0,
         0,
@@ -1147,19 +1260,19 @@
       6.34
      ],
      "eye_mm": [
-      66.36,
-      -25.657,
-      40.438
+      66.085,
+      -25.18,
+      40.12
      ],
-     "width_mm": 93.746,
-     "height_mm": 64.287,
-     "mmPerPixel": 0.072559,
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 56014,
-   "te": 56014
+   "t": 59324,
+   "te": 59324
   },
   {
    "step": 7,
@@ -1168,8 +1281,8 @@
     "name": "drag"
    },
    "ok": true,
-   "ti": 58450,
-   "shot": "/root/live-scratch/uipshots/drag16-asm-free-drag.png",
+   "ti": 59324,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1223-drag16-asm-free--t1-drag.png",
    "state": {
     "focus": {
      "kind": "none"
@@ -1185,7 +1298,7 @@
     "features": {
      "rows": [
       {
-       "name": "start two-blocks asm Copy 1",
+       "name": "start two-blocks asm Copy 2",
        "state": "ok",
        "selected": false,
        "editing": false,
@@ -1249,15 +1362,15 @@
         1,
         0,
         0,
-        7.890315,
+        7.041708,
         0,
         1,
         0,
-        6.650071,
+        5.934852,
         0,
         0,
         1,
-        3.141894,
+        2.80398,
         0,
         0,
         0,
@@ -1307,21 +1420,30 @@
       6.34
      ],
      "eye_mm": [
-      66.36,
-      -25.657,
-      40.438
+      66.085,
+      -25.18,
+      40.12
      ],
-     "width_mm": 93.746,
-     "height_mm": 64.287,
-     "mmPerPixel": 0.072559,
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
      "orthographic": true
     },
     "measure": null
    },
-   "t": 61013,
-   "te": 61013
+   "t": 61476,
+   "te": 61476
   }
  ],
- "t0_epoch_ms": 1795942489901,
- "assemblyFrom": "rest"
+ "t0_epoch_ms": 1798025975531,
+ "account": {
+  "reset": [],
+  "now": {
+   "sketchShowConstraints": false,
+   "previousSketchFont": "OpenSans-Regular.ttf",
+   "sketchShowExpressions": false,
+   "sketchShowErrors": true,
+   "sketchAutoNormalView": false
+  }
+ }
 }
