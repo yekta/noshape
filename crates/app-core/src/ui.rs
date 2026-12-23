@@ -487,22 +487,6 @@ pub fn held_help(held: &HeldHelp, anchor: Bounds<Pixels>, window: &Window) -> Op
     (window.last_input_was_keyboard() && anchor.contains(&window.mouse_position())).then(|| deferred(tip).with_priority(1).into_any_element())
 }
 
-/// A measured number (Measure panel, the bottom-right readout, mass
-/// properties): Onshape's `.measurement-value` is Inconsolata 14 px / 600
-/// (the Bold face; Onshape serves only 400 and 700), on a 1 px `#d7d7d7`
-/// underline (`--os-outline-tertiary`), 3 px from the label.
-pub fn measure_value(num: impl Into<SharedString>) -> Div {
-    div()
-        .ml(px(3.))
-        .mb(px(2.))
-        .font_family(crate::theme::mono_font())
-        .text_size(px(14.))
-        .font_weight(FontWeight::BOLD)
-        .border_b_1()
-        .border_color(gpui_kit::rgb(0xd7d7d7))
-        .child(num.into())
-}
-
 /// Where an Onshape tooltip sits relative to its element (live
 /// part-studio/16-22, 95): beside list rows and left-rail buttons (Right),
 /// left of the right strip and the camera menu button (Left), over the
