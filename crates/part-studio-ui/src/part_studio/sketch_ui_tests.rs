@@ -7962,7 +7962,7 @@ fn a_vertex_menu_hides_other_and_all_parts(cx: &mut TestAppContext) {
 }
 
 /// Live multi-part-menu-1122 (qa FEEL-PS-MULTI-PART-MENU): the tops of two parts selected, the menu on either top is the
-/// two parts' (live's 26 rows less the cloud's Add comment and its separator), none greyed; on Part 1's unselected front
+/// two parts' (live's 26 rows less the cloud's Add comment and its separator, and Curve/surface analysis… since 12-11), none greyed; on Part 1's unselected front
 /// face only the face count grows.
 #[gpui::test]
 fn two_parts_faces_give_the_two_parts_menu(cx: &mut TestAppContext) {
@@ -8000,7 +8000,7 @@ fn two_parts_faces_give_the_two_parts_menu(cx: &mut TestAppContext) {
         labels
     };
     let live = |faces: usize| {
-        let s = "Hide 2 parts|Isolate…|Make transparent…|Section view…|Check interference…|———|Copy 2 items|———|Export…|———|Clear selection|Select|Select other…|———|Zoom to fit|Zoom to selection|View normal to|———|Delete 2 parts…|Delete 2 features|———|Assign material for 2 parts…|Edit appearance for 2 parts…";
+        let s = "Hide 2 parts|Curve/surface analysis…|Isolate…|Make transparent…|Section view…|Check interference…|———|Copy 2 items|———|Export…|———|Clear selection|Select|Select other…|———|Zoom to fit|Zoom to selection|View normal to|———|Delete 2 parts…|Delete 2 features|———|Assign material for 2 parts…|Edit appearance for 2 parts…";
         let mut rows: Vec<String> = s.split('|').map(String::from).collect();
         rows.push(format!("Add appearance to {faces} faces…"));
         rows

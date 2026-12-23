@@ -626,7 +626,16 @@ impl PartStudioView {
                         .item(icon_item(&format!("Hide {n} parts"), "eye-off", parts(|this, b, _, cx| {
                             this.set_visibility(&b.into_iter().map(Reference::Body).collect::<Vec<_>>(), true, cx);
                             this.hover = None;
-                        })))
+                        })));
+                    // Since live's runtime of 12-11, as a single part's menu (live overlap-two-parts-menu-rows s5).
+                    if matches!(k, PickKind::Face | PickKind::Edge) {
+                        let re = r.clone();
+                        m = m.item(item("Curve/surface analysis…", Box::new(move |this, w, cx| {
+                            this.selection = vec![re.clone()];
+                            this.curve_analysis_from_menu(w, cx);
+                        })));
+                    }
+                    m = m
                         .item(item("Isolate…", selecting(|this, w, cx| this.isolate(super::behaviors::IsolateMode::Isolate, w, cx))))
                         .item(item("Make transparent…", parts(|this, b, w, cx| {
                             let previous = std::mem::replace(&mut this.selection, b.into_iter().map(Reference::Body).collect());
