@@ -284,21 +284,17 @@ pub fn panel(selected: Vec<String>, rows: Vec<Row>, settings: MeasureSettings, d
         .occlude()
         .w(px(220.))
         .bg(pal.dialog_bg)
-        .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+        .map(noshape_ui::form_edge)
         .text_color(pal.text)
         .child(
-            h_flex().h(px(29.)).pl(px(6.)).border_b_1().border_color(pal.border).child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).child("Measure")).child(
+            noshape_ui::form_header().child(div().flex_1().child("Measure")).child(
                 // Live (part-studio/82): a thin `#999` ×, not the dialogs' red ✕.
                 div()
                     .id("measure-close")
                     .map(|d| crate::ui_script::mark(d, || "button:close:measure".into()))
-                    .size(px(28.))
-                    .flex()
-                    .items_center()
-                    .justify_center()
+                    .map(|d| noshape_ui::cancel_box(d, true))
                     .cursor(CursorStyle::Arrow)
-                    .hover(|d| d.bg(pal.panel_hover))
-                    .child(crate::ui::glyph("panel-close", 20., rgb(0x999999)))
+                    .child(noshape_ui::cancel_sign(crate::ui::glyph("panel-close", 20., rgb(0x999999))))
                     .on_click(move |_, window, cx| close(window, cx)),
             ),
         )

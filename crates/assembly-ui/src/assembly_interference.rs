@@ -204,27 +204,19 @@ impl AssemblyView {
                 .child(crate::ui::panel_probe("asm-interference"))
                 .w(px(220.))
                 .bg(pal.dialog_bg)
-                .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+                .map(noshape_ui::form_edge)
                 .text_color(pal.text)
                 .child(
-                    h_flex()
-                        .h(px(29.))
-                        .pl(px(6.))
-                        .bg(rgb(0xffffff))
-                        .border_b_1()
-                        .border_color(rgb(0xd7d7d7))
-                        .child(crate::ui::panel_title("asm-interference", div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).child("Interference detection")))
+                    noshape_ui::form_header()
+                        .child(crate::ui::panel_title("asm-interference", div().flex_1().child("Interference detection")))
                         // Live: only ✕ (btn-close, 28 px, op .5).
                         .child(
                             div()
                                 .id("aintf-close")
-                                .size(px(28.))
-                                .flex()
-                                .items_center()
-                                .justify_center()
+                                .map(|d| noshape_ui::cancel_box(d, false))
                                 .opacity(0.5)
                                 .cursor_pointer()
-                                .child(crate::os_ui::glyph(crate::os_ui::GLYPH_CLOSE, 20., pal.text))
+                                .child(noshape_ui::cancel_sign(crate::os_ui::glyph(crate::os_ui::GLYPH_CLOSE, 20., pal.text)))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_interference(cx))),
                         ),
                 )

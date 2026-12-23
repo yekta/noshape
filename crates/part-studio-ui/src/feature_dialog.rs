@@ -2800,7 +2800,7 @@ impl FeatureDialog {
             .child(
                 noshape_ui::form_header()
                     .child(div().flex_1().child("Create variable"))
-                    .child(div().id("cv-ok").map(|d| crate::ui_script::mark(d, || "button:cv-ok".into())).map(|d| noshape_ui::accept_box(d, blocked)).cursor_pointer().child(noshape_ui::accept_sign(crate::ui::glyph("check", 16., gpui_kit::rgb_static(0xffffff)))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.commit_create_variable(window, cx))))
+                    .child(div().id("cv-ok").map(|d| crate::ui_script::mark(d, || "button:cv-ok".into())).map(|d| noshape_ui::accept_box(d, blocked, false)).cursor_pointer().child(noshape_ui::accept_sign(crate::ui::glyph("check", 16., gpui_kit::rgb_static(0xffffff)))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.commit_create_variable(window, cx))))
                     .child(div().id("cv-cancel").map(|d| crate::ui_script::mark(d, || "button:cv-cancel".into())).map(|d| noshape_ui::cancel_box(d, false)).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 14., gpui_kit::rgb(0xd52b1e)))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.cancel_create_variable(window, cx)))),
             )
             .child(target)

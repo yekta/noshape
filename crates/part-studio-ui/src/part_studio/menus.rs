@@ -2511,7 +2511,7 @@ impl PartStudioView {
                             .child(
                                 div()
                                     .id("mass-ok")
-                                    .map(|d| noshape_ui::accept_box(d, !can_accept))
+                                    .map(|d| noshape_ui::accept_box(d, !can_accept, false))
                                     .cursor(gpui_kit::CursorStyle::Arrow)
                                     .child(crate::ui_script::wrap(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)).into_any_element(), || "button:ok".into()))
                                     .when(can_accept, |d| d.on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.accept_mass_dialog(cx)))),

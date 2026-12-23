@@ -436,7 +436,7 @@ impl Render for GraphicsPrefsDialog {
                     .child(
                         div()
                             .id("gp-ok")
-                            .map(|d| noshape_ui::accept_box(d, !changed))
+                            .map(|d| noshape_ui::accept_box(d, !changed, false))
                             .cursor_pointer()
                             .cursor(gpui_kit::CursorStyle::Arrow).child(crate::ui_script::wrap(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)).into_any_element(), || "button:ok".into()))
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.accept(cx))),

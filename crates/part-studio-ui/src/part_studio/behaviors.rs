@@ -2863,7 +2863,7 @@ impl PartStudioView {
                         .child(
                             div()
                                 .id("dyn-ok")
-                                .map(|d| noshape_ui::accept_box(d, false))
+                                .map(|d| noshape_ui::accept_box(d, false, false))
                                 .cursor_pointer()
                                 .child(crate::ui_script::wrap(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)).into_any_element(), || "button:ok".into()))
                                 .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.accept_dynamic_suppression(window, cx))),

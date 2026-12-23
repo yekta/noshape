@@ -271,7 +271,7 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
         .child(
             noshape_ui::form_header()
                 .child(crate::ui::panel_title(key, div().flex_1().text_color(pal.text).child("Section view")))
-                .child(crate::ui_script::mark(div().id("sec-ok").map(|d| noshape_ui::accept_box(d, false)).cursor_pointer().child(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx))).on_click(act(Action::Accept)), || "button:ok".into()))
+                .child(crate::ui_script::mark(div().id("sec-ok").map(|d| noshape_ui::accept_box(d, false, false)).cursor_pointer().child(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx))).on_click(act(Action::Accept)), || "button:ok".into()))
                 .child(crate::ui_script::mark(div().id("sec-cancel").map(|d| noshape_ui::cancel_box(d, true)).cursor_pointer().child(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx))).on_click(act(Action::Cancel)), || "button:cancel".into())),
         )
         .child(h_flex().child(tab("Standard", !props.intersection, false)).child(tab("Intersection", props.intersection, true)))

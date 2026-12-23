@@ -718,7 +718,7 @@ impl PartStudioView {
                             div()
                                 .id("mat-ok")
                                 .debug_selector(|| "mat-ok".into())
-                                .map(|d| noshape_ui::accept_box(d, !can_apply))
+                                .map(|d| noshape_ui::accept_box(d, !can_apply, false))
                                 .when(can_apply, |d| d.cursor_pointer())
                                 .cursor(gpui_kit::CursorStyle::Arrow).child(crate::ui_script::wrap(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)).into_any_element(), || "button:ok".into()))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.apply_material(cx))),

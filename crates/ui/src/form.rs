@@ -71,11 +71,11 @@ fn form_action(id: impl Into<ElementId>, icon: impl FnOnce() -> AnyElement, sign
         })
 }
 
-/// ✓ of a dialog that draws it as a box of its own, around [`accept_sign`].
-pub fn accept_box(cell: Stateful<Div>, blocked: bool) -> Stateful<Div> {
+/// ✓ of a dialog that draws it as a box of its own, around [`accept_sign`]; `lit` under the pointer.
+pub fn accept_box(cell: Stateful<Div>, blocked: bool, lit: bool) -> Stateful<Div> {
     let look = &t().form.action;
     let hover = paint(look.accept_hover);
-    action_box(cell, if blocked { look.accept_off } else { look.accept }).when(blocked, |d| d.opacity(look.off_opacity)).when(!blocked && floating(), |d| d.hover(move |d| d.bg(hover)))
+    action_box(cell, if blocked { look.accept_off } else { look.accept }).when(blocked, |d| d.opacity(look.off_opacity)).when(!blocked && (lit || floating()), |d| d.hover(move |d| d.bg(hover)))
 }
 
 /// ✕ of a dialog that draws it as a box of its own, around [`cancel_sign`]; `lit` under the pointer.
