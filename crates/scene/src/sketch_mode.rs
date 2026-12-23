@@ -6284,12 +6284,13 @@ impl SketchEditor {
                     if let Some(e) = on {
                         self.wake_curve(e);
                     }
-                    // The point the tool's first move woke sleeps again when the line starts level or plumb with the
-                    // other end of its line (live2 hm1219-wakefirst a: that end on the Origin). Not for distance: once
+                    // The point the tool's first move woke sleeps again when the line starts level with the
+                    // other end of its line (live2 hm1219-wakefirst a: that end on the Origin; not plumb with
+                    // it: live hm1218-patclick-g s21). Not for distance: once
                     // woken it stays at 66-140 px (live2 hm1220-wakekeep-e66..e140).
                     if let Some(e) = self.start_woke.take() {
                         let ends: Vec<DVec2> = sk.entities().filter(|x| matches!(sk.curve(x.id), Some(Curve2::Line { .. }))).filter_map(|x| sk.endpoints(x.id)).filter_map(|(a, b)| if a == e { sk.point(b) } else if b == e { sk.point(a) } else { None }).collect();
-                        let level = click.inference.as_ref().is_some_and(|i| i.constraints.iter().filter(|c| matches!(c, AutoConstraint::HorizontalWith(_) | AutoConstraint::VerticalWith(_))).filter_map(auto_target).filter_map(|t| if t == noshape_sketch::ORIGIN { Some(DVec2::ZERO) } else { sk.point(t) }).any(|t| ends.iter().any(|o| (*o - t).length() < 1e-9)));
+                        let level = click.inference.as_ref().is_some_and(|i| i.constraints.iter().filter(|c| matches!(c, AutoConstraint::HorizontalWith(_))).filter_map(auto_target).filter_map(|t| if t == noshape_sketch::ORIGIN { Some(DVec2::ZERO) } else { sk.point(t) }).any(|t| ends.iter().any(|o| (*o - t).length() < 1e-9)));
                         if level {
                             self.woken.retain(|x| *x != e);
                         }
@@ -16332,6 +16333,34 @@ mod tests {
                 assert!(ed.center_arc_sweep > 0.0, "{x} {y} in {steps}: {}", ed.center_arc_sweep.to_degrees());
             }
         }
+    }
+
+    /// Live hm1218-patclick-g s8-21: a line (0, 0)-(10, 0), Escape twice, `l`; the next one from under the Origin, level,
+    /// to under the first one's end is Vertical with both.
+    #[test]
+    fn a_second_line_under_the_first_lines_up_with_its_end_too() {
+        let wpp = 1.018850966218459e-2 / 36.0;
+        let (mut ed, mut d) = editor(Tool::Line);
+        ed.world_per_px = wpp;
+        ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+        let at = |x: f64, y: f64| v(x, y) * wpp;
+        let walk = |ed: &mut SketchEditor, d: &mut SketchData, a: DVec2, b: DVec2| {
+            let n = ((b - a).length() / wpp / 10.0).ceil().max(1.0) as u32;
+            for k in 1..=n {
+                ed.pointer_move(d, a.lerp(b, f64::from(k) / f64::from(n)), false, false);
+            }
+            click(ed, d, b);
+        };
+        walk(&mut ed, &mut d, at(-40.0, 60.0), at(0.0, 0.0));
+        walk(&mut ed, &mut d, at(0.0, 0.0), at(36.0, 0.0));
+        ed.cancel();
+        ed.cancel();
+        ed.set_tool(Tool::Line);
+        walk(&mut ed, &mut d, at(36.0, 0.0), at(0.0, -36.0));
+        walk(&mut ed, &mut d, at(0.0, -36.0), at(36.0, -36.0));
+        let mut got: Vec<_> = d.sketch.constraints().map(|c| format!("{:?}", c.kind)).map(|k| k.split([' ', '(']).next().unwrap_or_default().to_string()).collect();
+        got.sort();
+        assert_eq!(got, ["Coincident", "Horizontal", "Horizontal", "Vertical", "Vertical"]);
     }
 
     /// Live xf-mirror-1206 om399-mirror-across2: a circle crossing the mirror line isn't mirrored, the line unselected;
