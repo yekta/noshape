@@ -56,12 +56,12 @@ impl Rect {
         Some((t0, t1))
     }
 
-    /// Whether the segment (a, b) crosses the rectangle's border only at a corner, or not at all: live's window hides
-    /// what its border's pick finds, and a line leaving through the very corner misses the border's rows and columns.
-    fn leaves_at_corners(&self, a: DVec2, b: DVec2) -> bool {
+    /// Whether the segment (a, b) crosses the rectangle's border only at its lower right corner, or not at all: live's
+    /// window hides what its border's pick finds, and a line leaving through that very corner misses the border's rows
+    /// and columns. Not at the upper left one (live gd457-drag-wide-lr s9: a hidden edge leaving there isn't taken).
+    fn leaves_at_end_corner(&self, a: DVec2, b: DVec2) -> bool {
         let Some((t0, t1)) = self.clip(a, b) else { return true };
-        let corners = [self.lo, self.hi, DVec2::new(self.lo.x, self.hi.y), DVec2::new(self.hi.x, self.lo.y)];
-        let at_corner = |p: DVec2| corners.iter().any(|c| (p - *c).abs().max_element() <= CORNER_PX);
+        let at_corner = |p: DVec2| (p - self.hi).abs().max_element() <= CORNER_PX;
         (self.contains(a) || at_corner(a + (b - a) * t0)) && (self.contains(b) || at_corner(a + (b - a) * t1))
     }
 
@@ -80,7 +80,7 @@ impl Rect {
 
 /// Half a line's width in the pick buffer, px.
 const LINE_PICK_HALF_PX: f64 = 1.5;
-/// How near a window's corner a line may leave it and still be taken: within the corner's pixel (live2
+/// How near a window's lower right corner a line may leave it and still be taken: within the corner's pixel (live2
 /// hm1218-boxwin-corner: the end corner on a hidden edge takes it, 4 px off any way doesn't).
 const CORNER_PX: f64 = 1.0;
 
@@ -105,7 +105,7 @@ impl Shape {
             // gd457-fillet-drag s7-s13.)
             return self.triangles.is_empty()
                 && self.points.iter().any(|p| r.contains(*p))
-                && self.segments.iter().all(|(a, b)| r.leaves_at_corners(*a, *b));
+                && self.segments.iter().all(|(a, b)| r.leaves_at_end_corner(*a, *b));
         }
         // A line is picked at its drawn width, so a crossing box reaches it from that close (live fl221-two-edges-drag:
         // a 5 px box dragged from an edge takes that edge, not the face beside it).
@@ -227,6 +227,7 @@ mod tests {
         for (x, y) in [(100.0, 96.0), (100.0, 104.0), (96.0, 100.0), (104.0, 100.0)] {
             assert!(!edge.taken(&rect(0.0, 0.0, x, y), false), "corner at ({x}, {y})");
         }
+        assert!(!edge.taken(&rect(100.0, 100.0, 200.0, 200.0), false), "leaving through the upper left corner");
         let through = Shape { points: vec![v(-50.0, -50.0), v(150.0, 150.0)], segments: vec![(v(-50.0, -50.0), v(150.0, 150.0))], triangles: Vec::new() };
         assert!(!through.taken(&rect(0.0, 0.0, 100.0, 100.0), false), "through both corners, no end inside");
         let face = Shape { points: vec![v(50.0, 70.0), v(150.0, 130.0), v(50.0, 130.0)], segments: Vec::new(), triangles: vec![[v(50.0, 70.0), v(150.0, 130.0), v(50.0, 130.0)]] };
