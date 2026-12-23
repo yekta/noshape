@@ -922,7 +922,8 @@ const SMALL_BOX_PX: f64 = 45.0;
 
 /// How far outside a right-to-left box a Point or a curve is still taken, by the box's area in pixels, whatever its shape and
 /// what it crosses (live2 boxpoint.json: 100 x 100 takes a Point 2.5 px out, 3.5 not; 101 x 101 one 13.5 px out, 14.1 not, and
-/// a line or circle 1.6 px out, 2.5 not).
+/// a line or circle 1.6 px out, 2.5 not). A small one takes the line it was started on, whichever side of it the press's pixel
+/// is (ss-sketch-drag-fully-defined s82).
 fn box_reach(size: DVec2, px: f64, point: bool) -> f64 {
     const MAX_SMALL_BOX_PX2: f64 = 10_000.0;
     let big = (size.x * size.y / (px * px)).round() > MAX_SMALL_BOX_PX2;
@@ -930,7 +931,7 @@ fn box_reach(size: DVec2, px: f64, point: bool) -> f64 {
         (true, true) => 14.0,
         (true, false) => 2.0,
         (false, true) => 3.0,
-        (false, false) => 0.0,
+        (false, false) => 1.0,
     }
 }
 
@@ -3989,7 +3990,8 @@ impl SketchEditor {
             if self.tool == Tool::Line
                 && let Some(end) = self.chain_end.and_then(|e| data.sketch.point(e))
             {
-                let d = (p - end).length();
+                // On the screen: a tilted view shortens the way back (live2 hm1223-chainarc).
+                let d = metric.as_ref().map_or((p - end).length(), |m| m.len(p - end));
                 let r = self.world_per_px * 9.0;
                 if d > r * 2.5 {
                     self.left_chain_end = true;
@@ -8354,7 +8356,9 @@ impl SketchEditor {
                         merged_into = data.sketch.merge_points(from, to).is_ok().then_some(to);
                         merged_into.is_some()
                     } else if let Drop::Level(h) = drop {
-                        let _ = data.sketch.set_point(id, at);
+                        // Dragged there, so nothing else gives way (live2 hm1223-feel-zoom s137: an arc's end dropped plumb
+                        // with the Origin grows the arc, the upright at its other end stays).
+                        let _ = data.sketch.drag(&[(DragHandle::Point(id), at)]);
                         let who = level_partner(&data.sketch, id, target, h).unwrap_or(id);
                         let kind = if h { ConstraintKind::Horizontal { a: who, b: Some(target) } } else { ConstraintKind::Vertical { a: who, b: Some(target) } };
                         !data.sketch.constraints().any(|c| c.kind == kind) && data.sketch.add_constraint(kind).is_ok()
@@ -19494,6 +19498,9 @@ mod tests {
         press(&mut ed, &mut d, held, &[mm(0.0, 15.0), mm(-4.0, 16.0), mm(-8.0, 18.0)]);
         assert!(ed.selection.contains(&free) && ed.selection.contains(&held), "the box crossed both: {:?}", ed.selection);
         ed.selection.clear();
+        press(&mut ed, &mut d, held, &[mm(0.0, 25.0) - DVec2::X * 0.4 * PX, mm(-1.0, 25.0), mm(-2.0, 25.0)]);
+        assert_eq!(ed.selection, vec![held], "a flat box takes the line it starts on");
+        ed.selection.clear();
         press(&mut ed, &mut d, held, &[mm(0.0, 15.0), mm(8.0, 15.0), mm(16.0, 15.0)]);
         assert!(ed.selection.is_empty(), "nothing inside: {:?}", ed.selection);
         press(&mut ed, &mut d, held, &[mm(0.0, 15.0)]);
@@ -21546,6 +21553,19 @@ mod tests {
         assert!(!ed.tangent_mode);
     }
 
+    /// Live2 hm1223-chainarc: in a view tilted far over, 5 px above the chain's end on the screen is back on it, though 18
+    /// px away on the sketch.
+    #[test]
+    fn in_a_tilted_view_the_way_back_to_the_chain_end_is_measured_on_the_screen() {
+        let (mut ed, mut d) = editor(Tool::Line);
+        ed.screen_map = Some((DVec2::ZERO, v(PX, 0.0), v(0.0, -PX * 3.6)));
+        click(&mut ed, &mut d, v(0.011, 0.013));
+        click(&mut ed, &mut d, v(0.031, 0.013));
+        ed.pointer_move(&mut d, v(0.036, 0.02), false, false);
+        ed.pointer_move(&mut d, v(0.031, 0.013 + 18.0 * PX), false, false);
+        assert!(ed.tangent_mode);
+    }
+
     /// Live ta466-line-dragback: with a Line chain live, a press on its end dragged away and released places
     /// nothing, and the next click draws a straight line (no tangent arc).
     #[test]
@@ -22677,6 +22697,32 @@ mod tests {
         let (qa, qb) = (d.sketch.point(a).unwrap() * 1e3, d.sketch.point(b).unwrap() * 1e3);
         assert_eq!(d.sketch.constraints().count(), before, "no COINCIDENT: {qa} {qb}");
         assert!(qa.distance(v(31.291, 50.4305)) < 0.01 && qb.distance(v(32.0553, 51.466)) < 0.1, "live 31.291, 50.4305 and 32.0553, 51.466: {qa} {qb}");
+    }
+
+    /// Live2 hm1223-feel-zoom s133-s137: a half round's free end dropped plumb with the Origin: the arc grows to it, the
+    /// upright at its other end stays.
+    #[test]
+    fn an_arcs_end_dropped_plumb_with_the_origin_leaves_the_upright() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let (mut ed, mut d) = editor(Tool::Select);
+        let base = d.sketch.add_line(mm(60.42, 30.4727), mm(30.1599, 30.4727));
+        let (corner, foot) = d.sketch.endpoints(base).unwrap();
+        d.sketch.add_constraint(ConstraintKind::Fix { entity: corner }).unwrap();
+        d.sketch.add_constraint(ConstraintKind::Horizontal { a: base, b: None }).unwrap();
+        let upright = d.sketch.add_line(mm(30.1599, 30.4727), mm(30.1599, 60.1735));
+        let (low, high) = d.sketch.endpoints(upright).unwrap();
+        d.sketch.add_constraint(ConstraintKind::Coincident { a: foot, b: low }).unwrap();
+        d.sketch.add_constraint(ConstraintKind::Vertical { a: upright, b: None }).unwrap();
+        let arc = d.sketch.tangent_arc(high, mm(10.1101, 60.1735)).unwrap();
+        let end = *arc.points.last().unwrap();
+        d.sketch.add_constraint(ConstraintKind::Horizontal { a: end, b: Some(high) }).unwrap();
+        assert!(d.sketch.solve().is_solved());
+        let from = d.sketch.point(end).unwrap();
+        drag(&mut ed, &mut d, from, mm(-3.0 * PX * 1e3, 58.0372));
+        let (e, h) = (d.sketch.point(end).unwrap(), d.sketch.point(high).unwrap());
+        assert!(e.distance(mm(0.0, 58.0372)) < 1e-6, "the end plumb with the Origin: {e}");
+        assert!(d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Vertical { b: Some(_), .. })));
+        assert!((h.x - 30.1599e-3).abs() < 1e-6, "the upright stays: {h}");
     }
 
     /// Live dd458-driven-to-driving s41: a horizontal line's free end, its start on the Origin, dragged along level
