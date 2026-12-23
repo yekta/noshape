@@ -1,4 +1,4 @@
-# look: handoff (2026-12-23, 17:12 UTC)
+# look: handoff (2026-12-23, 17:20 UTC)
 
 Owns the icons, the 3D view's look and the view cube (docs/DESIGN.md; briefs in `/root/lead-scratch/design/prompt-common.txt`
 and `prompt-look.txt`). Everything shows only with `NOSHAPE_THEME=light|dark`; Classic is unchanged.
@@ -19,15 +19,22 @@ faces, cut faces. Nothing of mine is unlanded.
 - Speed (docs/VIEW3D-LOOK.md): turning at most 0.15 ms more; in a drag the shadow's making adds 0.3 to 0.7 ms. The Mac's clock moves,
   so compare rows of one run.
 
-## Running (don't start again)
+## First: a fault on main, in the new look only
 
-- **Window pictures "b2" on spark**: 48 windows, 1600x1000, before and after, light and dark. The lead put the ticket first, after
-  skasm's replays. It runs detached there (`~/tmp/look/b2.out`, last line "done"). `/root/look-scratch/fetch.sh b2` waits and copies to
-  `/root/look-scratch/win/b2/<before|after>/<light|dark>/<scene>/`; run it again if it timed out.
-- Then: `python3 draw/pair.py b2 <scene> <picture> <out.png>` (in `/root/look-scratch`) lays out before/after by light/dark. Look at them,
-  put the sheets into `/root/lead-scratch/design/`, one line to the lead. Scenes: lk-rest, lk-face, lk-both, lk-edge, lk-part, ds-hole
-  (bracket), big-plate, live-30-features, nist-mtc-crada-assembly (imported part), lk-asm, lk-asmsel, pins-assembly-1000 (assemblies);
-  numbered pictures `01.png` …, documents `0.png`.
+**A datum plane in front of a part takes the part's hover and click.** Seen in the window pictures: the click on the bracket's face
+(scenes lk-face, lk-both) selects the Front plane; before the 3D look it selected the face. Cause: `shown_as` in `scene/src/builder.rs`
+(`b270d47c0c`) makes a rounded plane's whole rectangle `pick_only`, and `render/src/renderer.rs` (about line 1369) puts pick-only meshes
+into `pick_priority`, ahead of everything. It must be picked where a see-through plane was before. design asked to leave `builder.rs`
+alone for now, so fix it in `renderer.rs` / `scene.rs`, or agree it with design. It needs a test in the new look: a pick on a part's
+face with a plane in front of it gives the face, one on the plane's bare corner the plane. My tests and pictures had no such pick.
+
+## Window pictures (run b2 is done, nothing runs)
+
+- Good, in `/root/lead-scratch/design/`: `look3d-bracket.png`, `look3d-bracket-selected.png` (before/after by light/dark).
+- To take again, after the fix: "before" of big-plate, nist and pins is black, "after" of big-plate too (`host/job.sh` takes two equal
+  black pictures for a finished window: ask for one that isn't one colour); ds-hole "after" shows big-plate's window (two jobs on one
+  display, cause not found); lk-asm and lk-asmsel run but take no picture (cause not found).
+- `/root/look-scratch/win/b2/<before|after>/<light|dark>/<scene>/`; `python3 draw/pair.py b2 <scene> <picture> <out.png>` lays out a sheet.
 - What the lead looks for: planes stay behind the part (weak fill, thin outline, small quiet names); thin crisp edges, not black in
   dark; warm amber for hover and selection; a soft contact shadow that hides nothing; clean part colours; the callout readable in dark.
 - "Before" = design's app of 16:02 without the 3D look, "after" = worktree look-window; copies in spark `~/tmp/look/bin`. "After" still
@@ -57,8 +64,8 @@ to `crates/theme/themes/*.toml` as `[view3d]` tokens, the callout's text among t
 
 ## Next
 
-1. The window pictures (above). Check in them too: cube arrows in dark, toolbar icons, constraint tiles.
-2. What they show to be wrong, then the "Ground shadow" and "Soft light" rows in the preferences.
+1. The fault above, with its test; then Classic compare, pictures again and the rest of the windows for the lead.
+2. Check in the windows: cube arrows in dark, toolbar icons, constraint tiles, the hole callout, the two preference rows.
 3. After design's land: tokens, the theme's font for cube and plane names, dimension label boxes (`dimension_label_colors`,
    `pattern_label_box`).
 4. Known: the cube has no edge targets (hit zones are Classic's), and hides the axis parts behind it that Classic shows at 30 %.
