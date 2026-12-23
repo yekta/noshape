@@ -1556,7 +1556,8 @@ fn shellhang_shell5_strip_probe() {
 
 /// The fuzz Shell corpus (SHELL_CORPUS=<dir> of <case>.brep + <case>.txt: "face <n>" lines from 0, then "shell
 /// thickness <t> outward <0|1> method <m>"): each case's volume, faces, time, path, edges, vertices and history digest,
-/// one line per case, on 4 threads (tools/bool/gate-host.py's Shell check: ours against NOSHAPE_BOOL_RUST=0).
+/// one line per case, on 4 threads (tools/bool/gate-host.py's Shell check: ours against NOSHAPE_BOOL_RUST=0). SHELL_RESULTS=<dir>
+/// also writes each result there.
 #[test]
 #[ignore = "T2: corpus probe"]
 fn shell_corpus_probe() {
@@ -1593,6 +1594,9 @@ fn shell_corpus_probe() {
                         recs.sort();
                         let mut h = std::collections::hash_map::DefaultHasher::new();
                         std::hash::Hash::hash(&recs, &mut h);
+                        if let Some(dir) = std::env::var_os("SHELL_RESULTS") {
+                            write_brep(&r.shape, &std::path::Path::new(&dir).join(format!("{name}.brep"))).unwrap();
+                        }
                         let n = |k| r.shape.count(k);
                         println!("case {name} ok {:.9e} {} {ms:.0} path {} edges {} vertices {} history {:016x}", vol(&r.shape), n(ShapeType::Face), last_shell_path(), n(ShapeType::Edge), n(ShapeType::Vertex), std::hash::Hasher::finish(&h))
                     }
@@ -2538,6 +2542,41 @@ fn a_cup_with_a_hose_too_thin_for_its_wall_has_its_pocket() {
     assert!((6219.0 - v - 267.0).abs() < 4.0, "{v}");
     let (v, _) = fold_case("fold-hose-fillet", 17, 3.5).unwrap();
     assert!((v - 6029.97).abs() < 0.5, "{v}");
+}
+
+/// A bar of a diamond section on a web twice the wall thick, in a frame of an hourglass section, shelled from one of its
+/// sloping faces: the web's two walls fill it, so the hollow ends where the web begins (it once went on to the plate,
+/// 0.02 mm from the web's side).
+#[test]
+fn a_bar_on_a_thin_web_is_hollow_down_to_the_web() {
+    set_working_scale(1000.0).unwrap();
+    let mm = 1e-3;
+    let prism = |p: &[(f64, f64)]| {
+        let p: Vec<DVec3> = p.iter().map(|p| DVec3::new(0.0, p.0, p.1) * mm).collect();
+        extrude(&make_face_from_wire(&make_polyline(&p, true).unwrap(), true).unwrap(), DVec3::new(60.0 * mm, 0.0, 0.0)).unwrap().shape
+    };
+    let block = |a: [f64; 3], b: [f64; 3]| bx(a.map(|x| x * mm), b.map(|x| x * mm));
+    let round = |y: f64, r: f64| cyl_z(20.0 * mm, y * mm, -21.0 * mm, r * mm, 42.0 * mm);
+    let (c, slope) = (30f64.to_radians().cos(), 30f64.to_radians().tan());
+    let (y, z) = (10.0 / c, (10.0 - c) * 2.0);
+    let (waist, waist_z) = (10.43, 1.93);
+    let edge = waist + (20.0 - waist_z) / slope;
+    let hourglass = prism(&[(-edge, -20.0), (edge, -20.0), (waist, -waist_z), (waist, waist_z), (edge, 20.0), (-edge, 20.0), (-waist, waist_z), (-waist, -waist_z)]);
+    let mut s = hourglass.clone();
+    for side in [-1.0, 1.0] {
+        let (a, b) = (f64::min(side, 39.0 * side), f64::max(side, 39.0 * side));
+        s = cut(&s, &block([-1.0, a, -19.0], [59.0, b, 19.0])).unwrap().shape;
+        s = fuse(&s, &common(&round(20.0 * side, 7.0), &hourglass).unwrap().shape).unwrap().shape;
+        s = cut(&s, &round(20.0 * side, 6.0)).unwrap().shape;
+    }
+    s = fuse(&s, &prism(&[(1.0, -z), (y, 0.0), (1.0, z), (-1.0, z), (-y, 0.0), (-1.0, -z)])).unwrap().shape;
+    s = unify_same_domain(&s).unwrap().shape;
+    let open = faces_where(&s, |p| p.y > 2.0 * mm && p.y < 10.0 * mm && p.z < -2.0 * mm && p.z > -17.0 * mm && p.x < 31.0 * mm && p.x > 28.0 * mm);
+    assert_eq!(open.len(), 1);
+    let r = shell_solid(&s, &open, mm, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
+    // (The section 1 mm in from its three kept sides, up to the removed one, above the web; 58 mm long.)
+    let hollow = (vol(&s) - vol(&r)) * 1e9;
+    assert!((hollow - 22886.6946).abs() < 3.0, "{hollow} by {} of {} faces {}", last_shell_path(), vol(&s) * 1e9, s.faces().len());
 }
 
 /// At 1.5 mm live has no wall. Ours leaves what the part's points at least that far from every kept face leave (within
