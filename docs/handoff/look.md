@@ -1,53 +1,56 @@
 # look: handoff (2026-12-23)
 
 Owns the icons, the 3D view's look and the view cube (docs/DESIGN.md; briefs in `/root/lead-scratch/design/prompt-common.txt`
-and `prompt-look.txt`). Everything shows only with `NOSHAPE_THEME=light|dark`; Classic is unchanged.
+and `prompt-look.txt`; review 1 in `review-look-1.md` there, worked in). Everything shows only with `NOSHAPE_THEME=light|dark`;
+Classic is unchanged.
 
 ## State
 
-Nothing has landed yet. All of it is one WIP commit on branch `agent/look-icons`, worktree `/root/projects/noshape-wt/look-icons`.
-**Neither the loader nor the cube has compiled yet**, so no test has run on them.
+Branch `agent/look-icons`, worktree `/root/projects/noshape-wt/look-icons`.
 
-- **Icons: 79 drawn** in `crates/app/assets/icons/flat/`.
-  - The 24 pattern icons, after three rounds: sketch, extrude, revolve, sweep, loft, fillet, chamfer, shell, draft, hole,
-    linear-pattern, mirror, boolean, plane, part, part-studio, assembly, folder, undo, search, settings, eye-off, measure, variable.
-  - The 37 sketch tools and 18 sketch constraints that the icons' README lists, after one round and five redraws.
-- **Loader:** `crates/app-core/src/icon_roles.rs` (role table, `new_look()`, `themed`, `inked`), used by `assets.rs`. Icons not
-  drawn yet fall back to Classic's art. Test `flat_icons_hold_roles_only`: roles only, an icon of that name exists, not empty.
-- **View cube:** `crates/render/src/overlay/solid_cube.rs`; colours in `solid_colors` in `crates/app-core/src/view_cube.rs`. One bevelled
-  body, light from the upper left in view space. The hit test and `Arrow` places are Classic's code, untouched. Three tests in the file.
-  Its look has been judged only in a Python prototype (`/root/look-scratch/draw/cube.py`, picture `out/cube1.png`), never in the app.
+- **Queued to land** (vibe2, 11:4x UTC): commits up to `c65d13f2e5` "the icon test reads pixels as clippy asks": the loader, 355 icons,
+  the solid view cube. Clippy passed. app-core's `--lib` tests passed on the Mac (133) before the last commit, which only changes how
+  the icon test reads pixels, and before land.sh's rebase; render's tests passed earlier on the same cube code.
+- **Committed on top, not queued:** `af1ffbc052`, 108 more icons (files, FeatureScript, versions, releases, table cells, text,
+  inspection), 463 in all. app-core's tests haven't run on it. Land it when the first land is through.
+- **View cube:** `crates/render/src/overlay/solid_cube.rs`, colours in `solid_colors` (`crates/app-core/src/view_cube.rs`). Seen in the app in
+  light, idle only: `/root/look-scratch/out/app1/l1.png` (good). **Not seen yet: dark, and every hover state.**
 
-## Rules settled
+## Icons
 
-In docs/DESIGN.md "Icons" on the branch: main edges on multiples of 3 units, bodies 3 to 21, 1.5 units between the tones, features
-filled, actions and sketch wires as 2-unit lines, clicked points as dots, a cube is a part, a rhombus below it its sketch or plane.
-Colours used: primary #2b2c30 / #ececee, secondary #8f929a / #7b7d84 (chosen for about 3:1; not checked by a test yet).
-
-## Contact sheets
-
-- `tools/icongen/sheet.py out.png [name …]` (on the branch) writes 2x and `out-1x.png`: 16, 20, 24, selected, disabled, light, dark.
-- Pattern icons: `/root/look-scratch/out/r3.png` and `r3-1x.png`. Sketch batch: `out/b1.png`, with its redraws in `out/b1b.png`.
-- The drawing scripts are in `/root/look-scratch/draw` (`geo.py` helpers, `r1`–`r3.py`, `b1.py`, `b1b.py`); the SVGs are the source.
+- `crates/app/assets/icons/flat/*.svg`, 24-unit grid, `var(--role)`; an icon without a flat drawing falls back to Classic's art.
+  Roles and colours: `crates/app-core/src/icon_roles.rs`. Test `flat_icons_hold_roles_only` (raise its `checked >=` with each batch).
+- The blank check asks for 1/32 of the pixels to be solid (it was 1/16, which refused chevrons, minus and the three dots).
+- `tools/icongen/sheet.py [--from folder] out.png [name …]` draws a contact sheet, plus `-1x.png`.
+- Sheets in `/root/look-scratch/out`: `review1-sheet.png` (first 80), `b2.png` + `b2b.png` (Part Studio), `b3-1115.png` (common UI),
+  `b4-1.png` + `rev-1.png` (assembly, views), `b5-111051.png` + `b5-111110.png` (drawings; ordinate-dim changed once more after),
+  `b6-111442.png` (files … inspection).
+- Drawing scripts: `/root/look-scratch/draw` (`geo.py` helpers, `b1`–`b6.py`, each imports the one before; the output folder must be new).
+- **Next batch, begun:** `conv7.py` turns the colours of the 115 hatch and weld icons into roles, geometry unchanged; output in
+  `out/b7a-111513`, not looked at. `hatch-2-18` still has a white fill; hatches keep their own opacities; the thin weld strokes will
+  fail the blank check, which needs a rule for them.
+- Left after that: hole dimensions, mate limits, axis arrows, list and tab overlays, `cfg-*`, `cm-*`, `src-*`, `sheet-metal-*`, `ui-*`,
+  `perf-*`, `tm-*`, merge cards (canvas 24×48), import tiles (150×150), empty-state pictures. A flat icon needs its original's canvas shape.
+- `aligned-rectangle` and `three-point-rectangle` differ by one dot only; `feature-folder` uses `folder`'s art.
 
 ## Found
 
-- The cube has no edge targets today, only faces, corners and arrows; in the gaps and along the outline the pointer takes the hidden
-  face. So there is no edge hover: that hidden face's rim lights instead. Adding edge targets would change behaviour.
-- The solid cube hides the axis parts behind it; Classic shows them at 30 %.
+- The cube has no edge targets (hit zones are Classic's). In gaps and along the outline the pointer takes the hidden face, whose whole
+  outer edges light; from an inner gap that light is away from the pointer.
 - The face labels still use the sketch text font; they should get the theme's font.
 
-## Running when this was written
+## Running
 
-- `cargo test -p noshape-app-core --lib icon` on vibe2, log `/root/look-scratch/t1.log`. It synced before the cube was written, so it
-  covers the loader only.
-- `cargo test -p noshape-render --lib overlay` on ymini2, log `/root/look-scratch/t2.log`.
+- A local loop waits until about 11:50 UTC for vibe2's load to fall below 24, then writes the light and dark hover pictures to
+  `/root/look-scratch/out/app2` (`h-light*.png`, `h-dark*.png`: idle, then front face, corner, top edge, outline edge, arrow, arc). If that
+  folder is missing, run it again: `~/agents/look-shot.sh <light|dark> <file> <out.png> [x y …]` on vibe2. **Look at the load first**;
+  no app runs there at 24 or more. It uses `~/agents/look-icons/target/debug/noshape`, built with 277 icons and the present cube.
 
 ## Next
 
-1. Read both logs, fix, run app-core's icon and view cube tests and render's `offscreen` tests on the present tree.
-2. See the cube and icons in the app: build it on vibe2 and run `~/agents/look-shot.sh <light|dark> <file> <out.png> [x y …]` there
-   (written, never run; it uses `~/agents/look-icons/target/debug/noshape`; source `/root/look-scratch/shot.sh`). Judge, adjust.
-3. Land icons with loader, then the cube; send the lead the sheets and the cube's pictures.
-4. The 56 Part Studio feature icons left in the README's list (thicken … custom-feature), then common UI, assembly, drawing, the rest.
-5. The 3D look, when `noshape-theme` is on main (not there at the last look); move the role table and `solid_colors` into its files.
+1. If the land fails, fix it first. Then app-core's `--lib` tests on `af1ffbc052` and land it.
+2. Judge the hover and dark pictures, adjust the cube, send the lead the paths.
+3. The 3D look, once `noshape-theme` is on main (not there at the last look): everything in `[view3d]`, light, edges, planes, ground shadow,
+   highlights, sketch graphics; at most 1 ms more GPU time per frame on the NIST assembly, measured on a Mac before and after. Move the
+   role table and `solid_colors` into the theme files.
+4. The remaining icons, a contact sheet per batch.
