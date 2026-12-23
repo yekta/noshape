@@ -59,6 +59,17 @@ pub fn count(number: usize) -> Div {
     div().text_color(paint(t().text.faint)).child(number.to_string())
 }
 
+/// The small mark on a sketch's icon while it isn't fully defined: a quiet disc with a minus at the icon's lower right
+/// corner, set off from the drawing by a line of the panel's colour.
+pub fn open_mark() -> Div {
+    let t = t();
+    let ring = px(t.size.border);
+    div().size(px(t.space.sm) + ring * 2.).rounded_full().bg(paint(t.surface.panel)).flex().items_center().justify_center().child(
+        div().size(px(t.space.sm)).rounded_full().bg(paint(t.text.faint)).flex().items_center().justify_center()
+            .child(div().w(px(t.space.xs)).h(ring).bg(paint(t.surface.panel))),
+    )
+}
+
 /// A hairline between two parts.
 pub fn divider() -> Div {
     div().flex_none().w_full().h(px(t().size.border)).bg(paint(t().border.subtle))

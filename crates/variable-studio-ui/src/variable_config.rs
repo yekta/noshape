@@ -676,7 +676,7 @@ impl VariableStudioView {
                 .border_color(border)
                 .cursor_pointer()
                 .hover(|d| d.bg(pal.panel_hover))
-                .child(crate::ui::glyph("drawing-tool-caret", 12., pal.text))
+                .child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text))
                 .on_click(move |e: &ClickEvent, window, cx| Self::kinds_menu(v.clone(), e.position(), Anchor::TopLeft, window, cx));
             v_flex()
                 .items_center()
@@ -1026,7 +1026,7 @@ impl VariableStudioView {
                         .id(SharedString::from(format!("vcfg-box-{iid}")))
                         .h(px(27.))
                         .child(label(input.name.clone()))
-                        .child(h_flex().flex_1().h(px(24.)).border_b_1().border_color(rgb(0xcccccc)).cursor_pointer().text_size(px(13.33)).text_color(pal.text).child(div().flex_1().truncate().child(shown)).child(crate::ui::glyph("drawing-tool-caret", 12., pal.text)))
+                        .child(h_flex().flex_1().h(px(24.)).border_b_1().border_color(rgb(0xcccccc)).cursor_pointer().text_size(px(13.33)).text_color(pal.text).child(div().flex_1().truncate().child(shown)).child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text)))
                         .on_click(move |e: &ClickEvent, window, cx| {
                             let (opts, v, iid, chosen) = (opts.clone(), v.clone(), iid.clone(), chosen.clone());
                             let menu = crate::os_menu::OsMenu::build(window, cx, move |mut m, _, _| {
@@ -1075,7 +1075,7 @@ impl VariableStudioView {
             .border_color(rgb(0xaaaaaa))
             .cursor_pointer()
             .child(div().px(px(4.)).child(crate::assets::icon("configuration", 18., cx)))
-            .child(div().w(px(18.)).h_full().flex().items_center().justify_center().border_l_1().border_color(rgb(0xaaaaaa)).child(crate::ui::glyph("drawing-tool-caret", 12., pal.text)))
+            .child(div().w(px(18.)).h_full().flex().items_center().justify_center().border_l_1().border_color(rgb(0xaaaaaa)).child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text)))
             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                 this.config_open = !this.config_open;
                 cx.notify();

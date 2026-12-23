@@ -182,7 +182,7 @@ impl PartStudioView {
         Some(
             crate::ui::tool_button("tb-linked-custom-features", "linked-custom-features", false, cx)
                 .w(px(crate::ui::TOOL_CELL + crate::ui::TOOL_CARET_W))
-                .child(crate::ui::glyph("tool-caret", 10., crate::theme::p().text))
+                .child(crate::ui::menu_arrow("tool-caret", 10., crate::theme::p().text))
                 .child(canvas(move |b, _, _| b2.set(b), |_, _, _, _| {}).absolute().size_full())
                 .tooltip("Linked custom features in this Part Studio")
                 .map(|d| crate::ui_script::mark(d, || "button:Linked custom features in this Part Studio".into()))

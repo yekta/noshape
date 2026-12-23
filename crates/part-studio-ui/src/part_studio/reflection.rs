@@ -176,14 +176,14 @@ impl PartStudioView {
                 .gap_2()
                 .text_size(px(13.))
                 .child(div().w(px(48.)).text_color(pal.text_muted).child(label))
-                .child(h_flex().flex_1().border_b_1().border_color(gpui_kit::rgb(0xd7d7d7)).child(div().flex_1().text_color(pal.text).child(value)).child(crate::ui::glyph("drawing-tool-caret", 12., pal.text)))
+                .child(h_flex().flex_1().border_b_1().border_color(gpui_kit::rgb(0xd7d7d7)).child(div().flex_1().text_color(pal.text).child(value)).child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text)))
         };
         let mut body = v_flex().flex_1().p(px(6.)).gap(px(6.)).child(gpui_kit::base::input::input_frame(div().border_1().border_color(gpui_kit::rgb(0xbdbdbd)).rounded(px(2.)).map(noshape_ui::input_box).child(Input::new(&search).appearance(false).small())));
         match tab {
             2 => {
                 let view = cx.entity();
                 let names: Vec<&'static str> = environment_maps::NAMES.iter().copied().filter(|n| query.is_empty() || n.to_lowercase().contains(&query)).collect();
-                let image_row = h_flex().h(px(28.)).gap_2().text_size(px(13.)).child(div().w(px(48.)).text_color(pal.text_muted).child("Image")).child(div().flex_1().border_b_1().border_color(gpui_kit::rgb(0xd7d7d7)).child(Button::new("envp-image").ghost().small().w_full().child(h_flex().w_full().child(div().flex_1().text_color(pal.text).child(choice)).child(crate::ui::glyph("drawing-tool-caret", 12., pal.text))).dropdown_menu(move |mut m, _, _| {
+                let image_row = h_flex().h(px(28.)).gap_2().text_size(px(13.)).child(div().w(px(48.)).text_color(pal.text_muted).child("Image")).child(div().flex_1().border_b_1().border_color(gpui_kit::rgb(0xd7d7d7)).child(Button::new("envp-image").ghost().small().w_full().child(h_flex().w_full().child(div().flex_1().text_color(pal.text).child(choice)).child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text))).dropdown_menu(move |mut m, _, _| {
                     for n in names.clone() {
                         let v = view.clone();
                         m = m.item(PopupMenuItem::new(n).checked(n == choice).on_click(move |_, _, cx| {

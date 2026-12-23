@@ -313,7 +313,7 @@ impl OsSelect {
             .cursor_pointer()
             .child(div().flex_1().min_w_0().text_size(px(noshape_ui::t().font.size.body)).text_color(if missing.is_some() { pal.error } else { pal.text }).when(missing.is_some(), |d| d.italic()).truncate().map(|d| if self.translated { d.child(crate::ui::user_text(label)) } else { d.child(label) }))
             // Live: the 8x4 bootstrap caret, 6 px from the end.
-            .child(crate::ui::glyph("drawing-tool-caret", 12., pal.text))
+            .child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text))
             .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.open(window, cx)))
             .into_any_element()
     }

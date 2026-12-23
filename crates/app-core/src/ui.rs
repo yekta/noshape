@@ -899,7 +899,7 @@ pub fn fit_tool_menu(menu: gpui_kit::component::menu::PopupMenu, window: &Window
 /// The drawing toolbar's caret cell: live drawing/08 shows a filled 8 x 4 px blue
 /// triangle (`#2767ae`) there instead of the Part Studio's dark chevron.
 pub fn tool_caret_blue(id: impl Into<ElementId>, _: &App) -> Button {
-    caret_cell(id, glyph("drawing-tool-caret", 12., gpui_kit::rgb(0x2767ae)))
+    caret_cell(id, menu_arrow("drawing-tool-caret", 12., gpui_kit::rgb(0x2767ae)))
 }
 
 fn caret_cell(id: impl Into<ElementId>, arrow: impl IntoElement) -> Button {
@@ -909,7 +909,7 @@ fn caret_cell(id: impl Into<ElementId>, arrow: impl IntoElement) -> Button {
 /// The 18 px dropdown caret cell next to a split tool (§3.2).
 pub fn tool_caret(id: impl Into<ElementId>, _: &App) -> Button {
     // Live: the 10 x 6 `expanded` sprite at 1:1, about 2 px thick.
-    caret_cell(id, glyph("tool-caret", 10., p().text))
+    caret_cell(id, menu_arrow("tool-caret", 10., p().text))
 }
 
 /// A toolbar dropdown's row with the tool's 20 px full-color icon. Add `.on_click` to the result.
@@ -1149,6 +1149,15 @@ pub fn tree_icon(name: &str, dim: bool, cx: &App) -> Div {
     div().w(px(20.)).flex_none().flex().items_center().justify_center().opacity(if dim { 0.5 } else { 0.8 }).child(assets::icon(name, LIST_ICON, cx))
 }
 
+/// The mark over a list icon of a sketch that isn't fully defined. Classic: Onshape's 12 px blue disc, `at` that place.
+pub fn underdefined_mark(at: gpui_kit::Point<Pixels>, cx: &App) -> Div {
+    let mark = div().absolute();
+    if noshape_ui::floating() {
+        return mark.right_0().bottom_0().child(noshape_ui::open_mark());
+    }
+    mark.left(at.x).top(at.y).child(assets::icon("list-underdefined-overlay", 12., cx))
+}
+
 /// Collapsible caret (▾/▸) in a 16 px column (§4.11).
 /// Gives an input its placeholder (set once). The input draws it itself,
 /// in gpui-base's app-wide `PlaceholderStyle` (Onshape's italic), so it
@@ -1212,6 +1221,22 @@ pub fn popup_anchor() -> Div {
 /// tinted with `color`.
 pub fn glyph(name: &str, size: f32, color: impl Into<Hsla>) -> Svg {
     svg().path(assets::icon_path(name)).size(px(size)).flex_none().text_color(color.into())
+}
+
+/// The arrow of a button that opens a menu. Classic draws `classic` in `color`; the new look has one neutral chevron
+/// for all of them, in the middle of the same `size` box.
+pub fn menu_arrow(classic: &str, size: f32, color: impl Into<Hsla>) -> Svg {
+    if noshape_ui::floating() {
+        let t = noshape_ui::t();
+        let side = t.space.sm + t.space.xxs;
+        return glyph("tool-caret", side, noshape_ui::paint(t.text.secondary)).m(px((size - side) / 2.));
+    }
+    glyph(classic, size, color)
+}
+
+/// [`menu_arrow`] where Classic draws the drawing toolbar's own blue arrow.
+pub fn tool_arrow(cx: &App) -> AnyElement {
+    if noshape_ui::floating() { menu_arrow("drawing-tool-caret", 12., p().text).into_any_element() } else { assets::icon("drawing-tool-caret", 12., cx) }
 }
 
 /// Colors of an alert (§4.9): fill, outline, text.

@@ -691,7 +691,7 @@ impl DrawingEditor {
                                     .cursor_pointer()
                                     .text_size(px(12.))
                                     .child(div().flex_1().min_w_0().truncate().child(crate::ui::user_text(studio)))
-                                    .child(crate::assets::icon("drawing-tool-caret", 12., cx))
+                                    .child(crate::ui::tool_arrow(cx))
                                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.open_composite_chooser(cx))),
                             )
                         }),

@@ -5550,7 +5550,7 @@ impl PartStudioView {
                         div()
                             .relative()
                             .child(div().opacity(0.8).child(crate::assets::icon(&feature_icon(&ty), crate::ui::LIST_ICON, cx)))
-                            .when(underdefined.contains(&fid), |d| d.child(div().absolute().left(px(8.)).top(px(8.)).child(crate::assets::icon("list-underdefined-overlay", 12., cx)))),
+                            .when(underdefined.contains(&fid), |d| d.child(crate::ui::underdefined_mark(gpui_kit::point(px(8.), px(8.)), cx))),
                     ),
                 )
                 .child(div().px(px(6.)).text_size(px(12.)).text_color(pal.text).child(n))

@@ -5114,7 +5114,7 @@ impl PartStudioView {
             .child(
                 crate::ui::tool_button("tb-custom-features", "custom-feature", false, cx)
                     .w(px(crate::ui::TOOL_CELL + crate::ui::TOOL_CARET_W))
-                    .child(crate::ui::glyph("tool-caret", 10., p().text))
+                    .child(crate::ui::menu_arrow("tool-caret", 10., p().text))
                     .child(canvas(move |b, _, _| b2.set(b), |_, _, _, _| {}).absolute().size_full())
                     .tooltip("Custom features in this workspace")
                     .map(|d| crate::ui_script::mark(d, || "button:Custom features in this workspace".into()))
@@ -10235,9 +10235,9 @@ mod listed_name_tests {
     }
 }
 
-/// The blue "−" on an under-defined sketch's row icon.
+/// The "−" on an under-defined sketch's row icon.
 fn underdefined_badge(cx: &App) -> Div {
-    div().absolute().left(px(9.5)).top(px(8.)).debug_selector(|| "underdefined-badge".into()).child(crate::assets::icon("list-underdefined-overlay", 12., cx))
+    crate::ui::underdefined_mark(gpui_kit::point(px(9.5), px(8.)), cx).debug_selector(|| "underdefined-badge".into())
 }
 
 /// Whether a feature row gets the yellow ⚠ badge on its icon: a warning, or
