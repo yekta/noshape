@@ -34,6 +34,7 @@ pub fn shipped(name: &str) -> Option<&'static Theme> {
 }
 
 static CURRENT: AtomicPtr<Theme> = AtomicPtr::new(std::ptr::null_mut());
+static LIGHT: AtomicPtr<Theme> = AtomicPtr::new(std::ptr::null_mut());
 
 thread_local! {
     static SCOPE: Cell<Option<&'static Theme>> = const { Cell::new(None) };
@@ -58,6 +59,20 @@ pub fn current() -> &'static Theme {
     }
     // SAFETY: only `set_current` stores a pointer, and it takes a `&'static Theme`.
     unsafe { CURRENT.load(Ordering::Acquire).as_ref() }.unwrap_or_else(default_theme)
+}
+
+/// The theme of what stays light in dark mode (a drawing and its dialogs): the current one's light sibling, once
+/// [`set_light_part`] has named it.
+pub fn light_part() -> &'static Theme {
+    if let Some(theme) = SCOPE.get() {
+        return theme;
+    }
+    // SAFETY: only `set_light_part` stores a pointer, and it takes a `&'static Theme`.
+    unsafe { LIGHT.load(Ordering::Acquire).as_ref() }.unwrap_or_else(current)
+}
+
+pub fn set_light_part(theme: &'static Theme) {
+    LIGHT.store(std::ptr::from_ref(theme).cast_mut(), Ordering::Release);
 }
 
 #[cold]

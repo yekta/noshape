@@ -176,6 +176,10 @@ style = "floating"
 
 [boolean]
 style = "switch"
+radius = "radius.small"
+text = "font.size.body"
+ink = "text.secondary"
+ink-hover = "text.primary"
 line = "border.control"
 
 [field]
@@ -203,6 +207,7 @@ rail-button = 34
 strip-other = "surface.panel"
 strip-line = "border.subtle"
 brand = 16
+brand-ink = "text.primary"
 name = 15
 name-weight = "font.weight.medium"
 notice = 114
@@ -305,6 +310,7 @@ knob = "surface.panel"
 rim = "border.subtle"
 track-on = "grey.700"
 track-height = 4
+track-radius = 2
 knob-size = 14
 knob-shadow = [{ y = 1, blur = 3, color = "black / 22%" }]
 knob-shadow-off = []
@@ -335,7 +341,12 @@ danger-pressed = "black / 22%"
 
 [tool]
 weight = "font.weight.medium"
+label-gap = 6
+label-left = "space.sm"
+label-right = "space.sm"
 on = "state.pressed"
+on-hover = "state.hover"
+sketch-on-hover = "state.hover"
 pressed = "flat"
 line-width = 1
 line-height = 18

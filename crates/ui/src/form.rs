@@ -445,7 +445,7 @@ pub fn foot_button(button: Stateful<Div>, on: bool) -> Stateful<Div> {
 pub fn slider(at: f32, width: f32, still: bool) -> [Div; 3] {
     let look = &t().form.foot;
     let room = slider_height();
-    let track = || div().absolute().top(px((room - look.track_height) / 2.)).left_0().h(px(look.track_height)).rounded(px(look.track_height / 2.));
+    let track = || div().absolute().top(px((room - look.track_height) / 2.)).left_0().h(px(look.track_height)).rounded(px(look.track_radius));
     let knob = div()
         .absolute()
         .top(px((room - look.knob_size) / 2.))
