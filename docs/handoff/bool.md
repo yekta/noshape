@@ -2,47 +2,43 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-23 19:28 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-23 21:02 UTC.
 
-## RESUME HERE (12-23 19:28 UTC)
+## RESUME HERE (12-23 21:02 UTC)
 0. RULE (DECISIONS f9aa846dca): before a Boolean, fillet or volume land: tools/parity/feature_times.py over every document, v0.4.110's released CLI against the change's release build, on one quiet Mac
-   (ymini2 bool-keep/s2t: R110/cli, SH2D/cli; shp/all = 191 documents; local c2/ft3.sh builds bool-twot's CLI there and runs both Shell 3s, the times and shapes.py); private documents on vibe2 only.
-   ("c2/" = /root/bool-scratch/c2.)
-1. LANDED: the pair (5904a2bd8e) and the Windows fix (f94ddf330c, limit 5 M steps); their trees, branches and host copies are gone. CI 51388541582 green on all systems, the slow-machine test in Windows Test 2
-   and macOS Test 1. MAIN'S CI on f94ddf330c = 51416140285 (started by hand): the 05:00 cut needs it green, read it when it ends. (51406212092 is the scheduled run on an older commit without the fix.)
-2. BOOL-SHELL2C = c9b1d85a65 (parked/bool-shell2c, worktree bool-twot, on main a587d975fe) = a46c986d7a + ONE CODE CHANGE: NOT GATED.
-   - FOUND 19:07: the second try of the offset sheets (mark_dead, "dead" in NOSHAPE_SHELL_DEBUG) took 1.3 s on vibe2 on a plain block with a sleeve, main's whole Shell 0.2-0.6 s. No such part is among the 191
-     documents. FIXED in c9b1d85a65 (each point reached once, all threads): the 20 cases (c2/slvd, synthetic) 197-558 -> 134-345 ms on ymini, the same volumes; 747 kernel tests pass, g++-13/15 rc 0 (c2/dead.out).
-     Not yet timed against MAIN side by side: do that (vibe2 ~/tmp/bool/walls/kbin-main on ~/tmp/bool/slv/d; one build at a time). Against main's results: 2 and 10 fail there and build here, 15 fails and
-     6 and 16 are wrong on both (the sleeve commit's), the rest the same: no regression.
-   - THE GATE NOW RUNNING (unit bool-spark-gate, c2/gate.out) IS ON d1a105d224, NOT the final commit: since then the step limit went 2 M -> 3 M, the hang guard to 300 s, and mark_dead changed. A PASS there
-     doesn't clear shell2c. It is left to finish for main's side in the cache (it only helps if the merge base stays a587d975fe).
-   - a46c986d7a also took the row blind / 1.0 / "floor bottom" (live 5063.513, ours 32406.88) out of a_holes_floor_opens_as_live without its message saying so: main gives the same wrong value; the sleeve
-     commit has the row back and passes. Say it in the commit message when rebasing.
-   - LEFT: rebase on main WITH the Windows fix (conflicts in the same lines: keep shell2c's side, 3 M steps; the 211 cases take 88,099 at most, the hose cup 1.05 M on Windows), g++-13/15 (c2/gtwot.sh), kernel
-     tests, the 211 cases, documents' times and shapes, a FRESH spark gate on the final sha, stat, touch -c, land. Unit bool-wsteps (c2/w-steps.out) counts the 191 documents' most steps (waits for ymini2).
-3. THE SLEEVE = cde8dd81f1 (parked/bool-sleeve, worktree bool-sleeve, on a46c986d7a). NOT READY: 13655d43da6b7386 (private, vibe2 and local only) goes Ok without its sleeve -> ERROR.
-   - DONE on cde8dd81f1: 748 kernel tests; 191 documents against shell2c: 0 slower, 0 status, 0 shape differences; 211 cases: besides that one and 17488d26389dbcfc only df69bc4319557774 differs (tolerances put back).
-   - THE WORKTREE HAS UNCOMMITTED WORK (copy: c2/sleeve-wip.patch): straight_edges_as_lines, the two brep fixes (at_corner; the ellipse at the seam), a cheaper wall check (keeps_its_wall looks only under the
-     kept faces that aren't whole in the result; compiled, NOT timed; every refusal of the 211 must stay) and DEBUG PRINTS TO TAKE OUT (TMP_BREP_DUMP, TMP_CHAIN, TMPD, TMPC, TMPF).
-   - WHY THE REAL ONE FAILS: our fuse of the 90 slabs declines "two edges leave a vertex in one direction", OCCT's loses 5. On a round face (r 7, whole sleeve 90/270 seam) the piece from edges 136 / 148 (slabs
-     9, 10; z 18.83 to 7.45) isn't split at vertex 377 (z 8.60770, new, tolerance 0), while edges 169 / 184 of slabs 12 and 13 on the same line are. LIKELY, NOT CHECKED: the long edge's end vertices are merged
-     ones (47 um), so its line passes further from 377 than the fuse's 8.4 um. NEXT: print seg_param's distance of 377 from edge 136 in split_params; then split overlapping collinear edges at each other's
-     points within their ends' tolerances. A brep change needs bool's gate.
-   - TOOLS: c2/dirx.sh (unit bool-dirx: builds on vibe2, runs the real part, 3 min; dumps in vibe2 walls/one/dump, log one/dir.log: TMPF = the failing face's pieces); /root/tmp/bool/fuse6 (private, 700): 1.txt = the
-     fuse cut down to 6 bodies, tocase.py makes tmp_cases.rs there (add it to lib.rs with #[path], never into the tree: rb.sh would copy it to a Mac), c2/bt.sh runs it here; it stops at faces that need OCCT's sections.
-   - After that the common may decline too: "a section without ends" and a slab OCCT makes 1.6 m wide (in_first_turn) are in parked/bool-sleeve-seams, not in the worktree (its shell.cpp patch didn't apply).
-   - TICKET SHELL-SLANTED-SLEEVE-SEAM (P2, old): on the frame Shell fails for ANY sleeve thickness with the seam at the slanted cut's end (90 / 270 degrees); c2/seam-mac.sh, bore-mac.sh.
-   - Then: both Shell 3s' wall check under 20 ms, 211 cases, all documents (Ok -> Error goes to the lead first), g++-13/15, gate, land.
-4. 53877acd294246ff misses 1 of 2814 wall points on both sides (4.33 34.73 2.50): look at it with 3.
-5. (vibe2's hold ended 18:19.) spark: the lead put the other tickets aside for shell2c's gate.
+   (ymini2 bool-keep/s2t: R110/cli, MAIN/cli = main f81dbc1b89, SH2D/cli = shell2c, SLV/cli = the sleeve; shp/all = 191 documents); private documents on vibe2 only. ("c2/" = /root/bool-scratch/c2.)
+1. LANDED: the pair (5904a2bd8e), the Windows fix (f94ddf330c). Main's CI on 33298e2a is the lead's to read. The old spark gate (d1a105d224) is stopped (19:51; it only waited for a ticket).
+2. BOOL-SHELL2C = 9423562c06 (parked/bool-shell2c, worktree bool-twot, on main f81dbc1b89). NOT GATED. LEFT: its 211 cases (running, below), then the spark gate (ordinary ticket, no SLOT_FIRST):
+   `systemd-run -q --unit bool-spark-gate ... bash /root/bool-scratch/gate-spark.sh <9423562c06 in full> <name>`; when it passes: stat, touch -c, land. The 05:00 cut goes without it.
+   - PASSED on 9423562c06: g++-13/15; 757 kernel tests (ymini, c2/m3c.out); 191 documents against v0.4.110: 0 slower, 0 status changes, both Shell 3s 0 slower x3 (c2/ft5.out); shapes: 0 of 2,904 features
+     differ from MAIN's (32 differ from v0.4.110: all are main's own, mostly core's newer blend).
+   - FOUND AND FIXED 20:35-20:51: shell2c was ~100 ms slower than main on every block with a sleeve (44 -> 128 ms; mark_dead ran in the early sheets try though nothing folded there; no such part is among the
+     191 documents). Now it runs there only after the ordinary ways. The 20 synthetic cases (c2/slvd) in turns with main: same times; 2 and 10 fail on main and build here (0.25 s); 15 fails and 6 (32406.88)
+     and 16 are wrong on both: the sleeve commit's. Its step limit is 3 M (main 5 M).
+3. THE SLEEVE = 3dfc475c79 (parked/bool-sleeve, worktree bool-sleeve, three commits on 9423562c06; the debug prints are out). THE REAL PART (13655d43da6b7386, private) SHELLS: 18620.03 mm3, every wall there
+   (before: a wall missing, 18455.32), 14.6 s of slabs, 16.5 s in all on vibe2. (Run at 20:20, before the rebase and with the debug prints; the 211 cases below repeat it.) No live value for that part.
+   - CAUSE, measured: vertex 377 lies 17.9 um off edges 136 / 148 (they reach 10.1), on 169 / 184 of the same line it was taken. FIX along_one_line (crates/brep boolean.rs): straight edges, sections and other
+     faces' edges between the same two vertices are split at the same vertices (OCCT's common block); unit test edges_along_one_line_are_split_alike. A BREP CHANGE: needs bool's gate (corpus, parity56, knurls).
+   - PASSED on 2371fec257 (the same three commits before shell2c's last fix): 758 kernel tests, brep's 77, all 20 synthetic cases build, 6 = 5063.513 (live 5063.51) (c2/k5.out). To repeat on 3dfc475c79: running.
+   - LEFT: the runs below; the wall check under 20 ms on both Shell 3s (it was 64-75 ms on the real part on vibe2); every live-refused case of the 211 still refuses; a feature Ok -> Error goes to the lead first;
+     g++-13/15 again (c2/gshell.sh passed 20:23); a spark gate on its final sha; land after shell2c.
+   - Seams 90 and 270 of the frame still fail (an error, not a wrong part): ticket SHELL-SLANTED-SLEEVE-SEAM (P2, old).
+4. IN FLIGHT at 21:02 (local systemd units; they survive a compaction, their outputs are c2/<name>.out; a unit has no two-hour limit, only my local watchers have: re-arm those, never restart a run):
+   - bool-v2c: 211 cases on vibe2, main (kbin-2cm) then shell2c; its ticket is from 20:13. Its log says "twot e6bb721688" but kbin-twot was replaced by 9423562c06's build at 20:52, before the run began.
+     Results c2/main2c.txt, new2c.txt, compared at the end of v2c.out. Expected: no ok -> err.
+   - bool-c5: the sleeve's 211 cases, built on vibe2, run after v2c, compared with shell2c's. Expected: 13655d..., 17488d26389dbcfc (as ruled), df69bc4319557774 (tolerances put back), perhaps more that build.
+   - bool-m5c (ymini): the sleeve against shell2c on the 20 cases in turns, then all kernel tests.
+   - bool-ft6 (ymini2): the sleeve's CLI, both Shell 3s and 191 documents against v0.4.110, shapes against MAIN. bool-dbg6 after it: ms of the wall check on both Shell 3s, the documents' most sheet steps
+     (the 19:31 count, bool-wsteps, was NO RESULT: shapes.py throws the CLI's stderr away; dbg6 keeps it).
+5. 53877acd294246ff misses 1 of 2814 wall points on both sides (4.33 34.73 2.50, old): look at it after 3.
 6. S3 (bool-shell3s = parked/bool-shell3s, one commit on c41019fd9c): the sheets route says when a kept face's offset folds; then the ways after it are skipped. Hose cup refusals 27-39 s -> 0.8-10.3 s;
    1b21da33 and bf37be35 build as before. After shell2c: rebase, the 211 cases (no ok -> err), timing, gate, land; then the sheets route's own refusal (up to 10 s).
 7. After that: SHELL-FOLD-THICKNESSES (P3, parked; causes and next steps at the end of s2/NOTES.md), T2-SPHERES-CURVED-CUT-DECLINED (P2), T2-BOOL-CORPUS-RECORDINGS (P3), T2-SCREW-THREAD-OCCT-REFERENCE
    (P3: accept OCCT's refusal, 7617d940a1); gate-host.py's SHELLS_KNOWN loses 99b55ec93fe844a6, abf39e203b00b604, e1140496de966138.
    RULE: the machine the agents run on stays free (DECISIONS 7cb755fa3f): no replays or heavy runs there.
-- CLEANUP DUE: c2/{brep-t,slvd}, /root/tmp/bool/fuse6, ymini agents/bool-twot/{k-before,slvd}, ymini2 s2t/st; vibe2 ~/agents/bool-sleeve, ~/tmp/bool/{walls,slv} and /root/tmp/bool/two here (private) once 2 and 3 land; ymini2 agents/bool-sleeve/dump, s2t/SLV; c2/{nos,pr,seam}; parked/bool-back once v0.4.111 is out (tagged, building
-  at 15:52); parked/bool-shell2b, bool-s1, bool-uf3; ymini2 s2t/wk-SH2D-9090. (The Windows and seam trees and branches are gone.)
+- CLEANUP DUE once 2 and 3 land: worktree bool-2cm (main f81dbc1b89, for comparing) and its copies on ymini, ymini2 and vibe2; c2/{brep-t,slvd,nos,pr,seam}, /root/tmp/bool/{fuse6,two} (private, here), vibe2
+  ~/agents/bool-sleeve and ~/tmp/bool/{walls,slv} (private), ymini agents/bool-twot/{k-before,k-2c,slvd} and agents/bool-sleeve, ymini2 agents/bool-sleeve and s2t/{MAIN,SH2D,SLV,st}; can go now:
+  parked/bool-back (v0.4.111 is out), parked/bool-shell2b, bool-s1, bool-uf3.
 - CONTEXT: end the turn at 180k (lead 15:52: it had reached 320k).
 - LANDED: SHELL S1 04d20d23ae, S2 a26cdd56e2, the knurls 1061e08ee5, CORE-VOL 08640d929b.
 - Corpus cases of untraced origin count as private: vibe2 and local only, never spark or a Mac (56e115689e).
