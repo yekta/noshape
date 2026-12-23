@@ -11,14 +11,14 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 Waiter: `sleep 5; bash /root/qa-scratch/bin/wait4.sh` (run_in_background, timeout 7200000; re-arm after each fire; `pgrep -f 'bin/[w]ait4.sh'`: it dies with the session). Every new "qa cut" line in /tmp/lead/qa-alerts fires it. Standing OK (lead 14:0x): read each result and go on without waiting; only a NO-GO that changes the branch, and the tag, are the lead's.
 One look at everything: `bash bin/st.sh`. Results and PENDING lines: /root/qa-scratch/scores-1212.txt. agent_status right before every message_agent; >200k -> PENDING line / lead relay. A final reply doesn't always reach the lead in time: anything urgent goes by message_agent.
 
-**1. v0.4.111 = 30663c7e600156bb19ac15cf4b25d4df585df498: GO sent 15:48, tagged; release.yml run 51373254150, expected out ~18:45.** The branch leaves out the faster Shell (S2) and fba3c3da7f (Boundary surface); the release notes name neither.
-- **Next: install and in-app update v0.4.110 -> v0.4.111 on the 3 OSes**: unit **qa-rel0111** (bin/rel0111.sh) does it by itself when the run ends: alert "qa cut release smoke v0.4.111", log compat/rel-0.4.111-install.log, evidence compat/rel-0.4.111-evidence. Read it, look at anything it names, report to the lead. Its second part (v0.4.111's Ok -> Error baseline on vibe2) waits until compat/hold-vibe2 is removed.
+**1. v0.4.111 = 30663c7e600156bb19ac15cf4b25d4df585df498: published 12-23 18:38 UTC; install and in-app update v0.4.110 -> v0.4.111 GO on Linux, macOS and Windows** (18:52, reported to the lead; log compat/rel-0.4.111-install.log, evidence compat/rel-0.4.111-evidence).
+- Left of it: the Linux baseline in unit **qa-rel0111**, which waits for compat/hold-vibe2 to go. compat/cut-pin is removed.
 - **ec116-reedit-swap**: done 15:58, matches 3 of 3 on both apps, no ticket; lead told, spark copies removed.
 - **All measured on it, against v0.4.110**: Shell 3s 1328 -> 1326 and 382 -> 381 ms; 253 documents, 4,288 features, none slower; Ok -> Error 0 (195 Linux, 253 macOS); MACDIFF 0 (191); A/B 9 ok; shapes 257 documents, only the impeller's Fillet 47 differs (known); knurls 7 of 7; network drive 7 of 7. Takes on 04e2763054's app: 73 of 130, 49 of the 57 misses the same on v0.4.110 (suites/cand1223/rel110.score); in TICKETS "qa 12-23 15:4x".
 - **The first candidate 04e2763054 was a NO-GO**: fba3c3da7f made c2-surf-workshop-pipe's Bottom patch 720 -> 2,402 mm2 (live 618), the solid +43 %, with every status unchanged, only in the corpus copy (import of 11-28), not in the parity copy. shapes.py now flags solids that grow over 10 % too, not only ones that shrink. core takes the change off main; it comes back with this document as a test.
 
-**2. vibe2 does only the land queue until its backlog is gone (lead 15:5x).** Start nothing there before the lead says so. Then, load under 24:
-- `rm compat/hold-vibe2` (also lets qa-rel0111's baseline and calmq.sh go); `bash bin/resume-cloop.sh` (compat loop).
+**2. vibe2: the lead calls it open again (18:5x), but at 18:53 both land slots were testing at load 115.** Unit **qa-vibe2idle** alerts "qa cut vibe2 idle" when the load is under 24 with no land tests. Then:
+- `rm compat/hold-vibe2` (also lets qa-rel0111's baseline and calmq.sh go); `bash bin/resume-cloop.sh` (compat loop; waits by itself for REL0111-DONE).
 - **qa-uflow-watch**: `systemd-run -q --unit=qa-uflow-watch -p WorkingDirectory=/root/qa-scratch -E HOME=/root -E PATH="$PATH" bash /root/qa-scratch/bin/uflow-watch.sh`.
 - the assembly runner (vibe2 pid **1398472**, SIGSTOP; the older 1196398 too): read their command lines, then `kill -CONT`; the document it was at is not measured: run it again.
 
