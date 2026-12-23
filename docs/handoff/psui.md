@@ -37,7 +37,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (2026-12-23 13:30 UTC; read this section first)
+## NOW (2026-12-23 13:45 UTC; read this section first)
 
 **0. New rule (lead, 12-23; docs/DESIGN.md, AGENTS.md, af5ea233d4).** Noshape has a look of its own, themeable; behaviour stays Onshape's.
 - No more work whose only aim is Onshape's look. Which state shows when (what is highlighted, when a tooltip or note appears, what wins a click) stays mine, P0 / P1. Closed as "own look": FEEL-DRW-CENTERLINE-GRIPS, FEEL-EDIT-BODY-TINT.
@@ -52,7 +52,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - a quick click past a lit text selects nothing: `text_lit` at the press in sketch.rs (`in_sketch_reach` said yes to every text wherever the pointer was). Test fails without it. The hm1217 "selection count 0 / 1" takes should match with it; NOT yet replayed. Why the text was still lit there isn't known: a change that made the viewport repeat its hover after a menu closed made no difference in the tests and was taken out.
 - Loft's Thin after Surface leaves no field focused (LOFT-THIN-TAB-FOCUS; live2's two retakes say it's ours).
 - the text right-click menu (was psui-text).
-- Mac tests on this tree: Part Studio 97 passed, 0 failed (/root/psui-scratch/run13.log). **The drawing palette test hasn't passed yet**: its setup was corrected three times, last run started 13:27: /root/psui-scratch/run9.log (ends "test result"); again with run9.sh. Clippy was clean before the last edits; land.sh runs it again.
+- Mac tests on this tree: Part Studio 97 passed (run13.log), drawing palette and dimension tests 42 passed (run9.log, 13:36). HEAD 5ff602827f. Clippy was clean before the last test edits; land.sh runs it again.
 - The Mac's copy: after a run that edits files there, `touch -c` the changed files before the next, else cargo keeps the old binary (cost one run).
 
 **3. Batch fix13 (26 takes) for 1 and 2 together, NOT started.** /root/psui-scratch/app12.sh builds the app on spark (waiting for cargo's lock since 12:33; its tree there was synced again at 13:26, so it's the final code), copies it to ~/tmp/psui/drwpalapp, queues fix13.list and waits. Log /root/psui-scratch/app12.log (empty until built); results spark ~/tmp/psui/fix13/ and fix13.done. If the compaction ended it: check `ps` on spark for "cargo build -p noshape" and the app's time, then run app12.sh again.
@@ -66,6 +66,6 @@ docs/DECISIONS.md (read first; it wins over anything here).
 
 **5. live2's answers of 11:42 need no code:** THINREACH-PART-2: ours keeps the face under the pointer (thin-face ruling in DECISIONS). CE438: the "Missing Entity" chip was already right in ours. Open there, P3: CUBE-SAME-FACE-EDGE, FL-FOLDER-DRAG-PILL, FL-TOP-DROP-TIP, TEXT-TILE-FROM-BELOW.
 
-**6. After that:** none of the rows of qa's sample are psui's so far. Then open tickets (`python3 /root/psui-scratch/tickets.py`); the P3 runner row for skdim18-typed-variable-expr needs no replay to start. Lead: end the turn at 180k by yourself (13:29).
+**6. After that:** none of the rows of qa's sample are psui's so far. Then open tickets (`python3 /root/psui-scratch/tickets.py`); at 13:45 every open psui row waits for fix13 or for live2 (skdim18-typed-variable-expr and DRW-VIEW-SCALE-ON-OK closed). Lead: end the turn at 180k by yourself (13:29).
 
 **Cleanup when fix13 is done, by exact name:** spark ~/tmp/psui/drwpalapp and ~/agents/psui-spark/target.
