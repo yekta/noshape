@@ -2483,7 +2483,7 @@ bool end_at_mitres(std::vector<Sheet>& sheets, const std::vector<Kept>& kept, st
       return why = "a sheet not ended at its corner", false;
     // (The part most of the face's own points are on.)
     const Kept&              K = *of(sheets[i]);
-    BRepClass_FaceClassifier in;
+    BRepTopAdaptor_FClass2d  own(K.face, 1e-9);
     ShapeIMap                parts;
     TopExp::MapShapes(sp.Shape(), TopAbs_FACE, parts);
     double u0, u1, v0, v1;
@@ -2491,16 +2491,13 @@ bool end_at_mitres(std::vector<Sheet>& sheets, const std::vector<Kept>& kept, st
     int best = 0, most = 0;
     for (int k = 1; k <= parts.Extent(); ++k)
     {
-      int n = 0;
+      BRepTopAdaptor_FClass2d in(TopoDS::Face(parts(k)), 1e-9);
+      int                     n = 0;
       for (int a = 0; a < 16; ++a)
         for (int b = 0; b < 16; ++b)
         {
           const gp_Pnt2d x(u0 + (u1 - u0) * (a + 0.5) / 16, v0 + (v1 - v0) * (b + 0.5) / 16);
-          in.Perform(K.face, K.own_of(x), 1e-9);
-          if (in.State() != TopAbs_IN)
-            continue;
-          in.Perform(TopoDS::Face(parts(k)), x, 1e-9);
-          n += in.State() == TopAbs_IN;
+          n += own.Perform(K.own_of(x)) == TopAbs_IN && in.Perform(x) == TopAbs_IN;
         }
       if (n > most)
         most = n, best = k;
@@ -4305,8 +4302,11 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
   // wall to any kept face.)
   // (`part`: of its area, what is lost; pieces that don't account for that are none: false.)
   auto gone_of = [&](size_t k, const NCollection_List<TopoDS_Shape>& left, double part, std::vector<gp_Pnt>& out) {
-    BRepClass_FaceClassifier on;
-    double                   a0, a1, b0, b1;
+    BRepTopAdaptor_FClass2d                               on(sheets[k].face, 1e-9);
+    std::vector<std::unique_ptr<BRepTopAdaptor_FClass2d>> pieces;
+    for (const TopoDS_Shape& f : left)
+      pieces.push_back(std::make_unique<BRepTopAdaptor_FClass2d>(TopoDS::Face(f), 1e-9));
+    double a0, a1, b0, b1;
     BRepTools::UVBounds(sheets[k].face, a0, a1, b0, b1);
     constexpr int N = 40;
     int           gone = 0, held = 0;
@@ -4315,15 +4315,10 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
       for (int j = 0; j < N; ++j)
       {
         const gp_Pnt2d x(a0 + (a1 - a0) * (i + 0.5) / N, b0 + (b1 - b0) * (j + 0.5) / N);
-        on.Perform(sheets[k].face, x, 1e-9);
-        if (on.State() != TopAbs_IN)
+        if (on.Perform(x) != TopAbs_IN)
           continue;
         ++held;
-        bool there = false;
-        for (const TopoDS_Shape& f : left)
-          if (!there)
-            on.Perform(TopoDS::Face(f), x, 1e-9), there = on.State() == TopAbs_IN || on.State() == TopAbs_ON;
-        if (there)
+        if (std::any_of(pieces.begin(), pieces.end(), [&](const auto& f) { return f->Perform(x) != TopAbs_OUT; }))
           continue;
         ++gone, --held;
         out.push_back(BRep_Tool::Surface(sheets[k].face)->Value(x.X(), x.Y()));
