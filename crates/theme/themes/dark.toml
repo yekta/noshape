@@ -103,6 +103,19 @@ panel = [{ y = 1, blur = 2, color = "black / 20%" }, { y = 4, blur = 16, color =
 popup = [{ y = 1, blur = 3, color = "black / 35%" }, { y = 8, blur = 24, color = "black / 40%" }]
 dialog = [{ y = 2, blur = 6, color = "black / 35%" }, { y = 16, blur = 48, color = "black / 50%" }]
 
+[segment]
+thumb = "grey.700"
+
+[list]
+shadow = [{ y = 1, blur = 3, color = "black / 35%" }, { y = 8, blur = 24, color = "black / 40%" }]
+
+[form]
+shadow = [{ y = 1, blur = 3, color = "black / 35%" }, { y = 8, blur = 24, color = "black / 40%" }]
+
+[form.action]
+cancel-hover = "grey.700"
+cancel-pressed = "grey.600"
+
 [tooltip]
 shadow = [{ y = 1, blur = 2, color = "black / 40%" }, { y = 4, blur = 12, color = "black / 40%" }]
 

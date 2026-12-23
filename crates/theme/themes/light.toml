@@ -178,7 +178,83 @@ style = "floating"
 style = "switch"
 
 [field]
+style = "filled"
 label = "stacked"
+
+[segment]
+track = "surface.app"
+thumb = "surface.panel"
+
+[list]
+row = 30
+side = 4
+top = 4
+bottom = 4
+inset = 8
+row-radius = 6
+radius = "radius.popup"
+fill = "surface.raised"
+shadow = [{ y = 1, blur = 3, color = "black / 8%" }, { y = 8, blur = 24, color = "black / 12%" }]
+text = "text.primary"
+on = "state.pressed"
+on-text = "text.primary"
+
+[form]
+width = 288
+max-height = 880
+fill = "surface.panel"
+radius = "radius.panel"
+shadow = [{ y = 1, blur = 3, color = "black / 8%" }, { y = 8, blur = 24, color = "black / 12%" }]
+tabs = "segmented"
+pad = 12
+gap = 8
+bottom = 4
+bleed = 0
+selection-gap = 0
+aside = 0
+toggle-end = 0
+
+[form.header]
+height = 52
+left = 14
+right = 12
+gap = 6
+fill = "white / 0%"
+line = "white / 0%"
+size = "font.size.title"
+weight = "font.weight.bold"
+
+[form.action]
+marks = "plain"
+size = "size.control"
+radius = "radius.control"
+accept = "action.fill"
+accept-hover = "action.hover"
+accept-pressed = "action.pressed"
+accept-mark = "action.text"
+accept-off = "action.fill"
+off-opacity = "opacity.disabled"
+cancel = "surface.control"
+cancel-hover = "grey.150"
+cancel-pressed = "grey.200"
+cancel-mark = "text.primary"
+
+[form.side]
+size = "size.control"
+radius = "radius.control"
+on = "state.pressed"
+hover = "state.hover"
+line = "white / 0%"
+
+[form.foot]
+height = 36
+left = 14
+right = 12
+track = "border.control"
+track-off = "border.subtle"
+knob = "surface.panel"
+rim = "border.control"
+help = "text.faint"
 
 [button]
 height = 32
@@ -189,6 +265,8 @@ outline = "black / 0%"
 cancel = "surface.control"
 cancel-hover = "state.pressed"
 cancel-text = "text.primary"
+danger-hover = "black / 10%"
+danger-pressed = "black / 22%"
 
 [tool]
 on = "state.pressed"

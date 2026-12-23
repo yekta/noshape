@@ -47,7 +47,7 @@ fn fills(kind: Kind) -> Fills {
         Kind::Secondary => (t.button.secondary, t.button.secondary_hover.over(t.button.secondary), t.state.pressed.over(t.button.secondary), t.text.primary),
         Kind::Cancel => (t.button.cancel, t.button.cancel_hover.over(t.button.cancel), t.button.cancel, t.button.cancel_text),
         Kind::Ghost => (panel.with_alpha(0.), t.state.hover, t.state.pressed, t.text.primary),
-        Kind::Danger => (t.danger.fill, t.danger.fill.with_alpha(t.opacity.muted).over(t.danger.text), t.danger.text, t.text.on_accent),
+        Kind::Danger => (t.danger.fill, t.button.danger_hover.over(t.danger.fill), t.button.danger_pressed.over(t.danger.fill), t.text.on_accent),
     };
     Fills { idle, hover, pressed, text }
 }
