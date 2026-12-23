@@ -8439,8 +8439,9 @@ impl SketchEditor {
                     let half = if self.screen_map.is_some() { DVec2::new(-0.5, 0.5) } else { DVec2::ZERO };
                     let mut added = Vec::new();
                     for e in data.sketch.entities() {
-                        // (Nor is the Origin: live sk28-offset-loop-drag s32, a box from it picked its two lines.)
-                        if owned.contains(&e.id) || is_origin(&data.sketch, e.id) {
+                        // (Nor is the Origin: live sk28-offset-loop-drag s32, a box from it picked its two lines; nor the model
+                        // geometry a constraint refers to: live2 hm1223-tilefast s64, s141.)
+                        if owned.contains(&e.id) || e.reference_only || is_origin(&data.sketch, e.id) {
                             continue;
                         }
                         let Some(pts) = self.screen_outline(&data.sketch, e.id) else { continue };
@@ -21950,6 +21951,24 @@ mod tests {
         let (from, to) = (ed.screen_to_plane(lo), ed.screen_to_plane(hi));
         drag(&mut ed, &mut d, from, to);
         assert!(ed.selection.contains(&l), "a screen window around it selects it");
+    }
+
+    /// Live2 hm1223-tilefast s64, s141, -tileblue s91: a box over the block's edge and corner a constraint refers to takes
+    /// the sketch's own line only.
+    #[test]
+    fn a_box_leaves_the_model_geometry_a_constraint_refers_to() {
+        let (mut ed, mut d) = editor(Tool::Select);
+        let edge = d.sketch.add_line(v(0.0, 0.0), v(0.04, 0.0));
+        let corner = d.sketch.add_point(v(0.04, 0.01));
+        for e in [edge, corner] {
+            d.sketch.set_reference_only(e, true).unwrap();
+        }
+        let l = d.sketch.add_line(v(0.0, 0.0), v(0.04, 0.0));
+        drag(&mut ed, &mut d, v(-0.005, 0.015), v(0.045, -0.005));
+        assert_eq!(ed.selection, [l], "a window");
+        ed.selection.clear();
+        drag(&mut ed, &mut d, v(0.045, 0.015), v(0.035, -0.005));
+        assert_eq!(ed.selection, [l], "a crossing box");
     }
 
     /// Live (feel/sketch.json "dimension.pointToPointType": two points 50.1165 × 30.0148 mm apart, the pointer R px

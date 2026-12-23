@@ -289,6 +289,10 @@ struct EditSession {
 pub struct DraftHistory {
     undo: Vec<Feature>,
     redo: Vec<Feature>,
+    /// The draft as the dialog opened, its sketch solved with today's values.
+    opened: Feature,
+    /// Reopened with Restore: its changes are still unsaved.
+    restored: bool,
     /// The draft as of the last checkpoint.
     last: Feature,
     /// A viewport gesture is in progress: its steps become one undo entry.
@@ -301,12 +305,13 @@ impl DraftHistory {
     const LIMIT: usize = 200;
 
     pub fn new(f: &Feature) -> Self {
-        Self { undo: Vec::new(), redo: Vec::new(), last: f.clone(), dragging: false, absorb: false }
+        Self { undo: Vec::new(), redo: Vec::new(), opened: f.clone(), restored: false, last: f.clone(), dragging: false, absorb: false }
     }
 
     /// `f` as the state the history starts from (not a step: a spline from before handle arms given them on entry).
     pub fn rebase(&mut self, f: &Feature) {
         if self.undo.is_empty() {
+            self.opened = f.clone();
             self.last = f.clone();
         }
     }
@@ -362,7 +367,8 @@ impl DraftHistory {
         // Unrecorded changes (e.g. mid-drag) are undone first.
         self.checkpoint(current);
         let prev = self.undo.pop()?;
-        self.redo.push(std::mem::replace(&mut self.last, prev.clone()));
+        let undone = std::mem::replace(&mut self.last, prev.clone());
+        self.redo.push(with_glyphs_of(undone, &prev));
         Some(prev)
     }
 
@@ -370,7 +376,8 @@ impl DraftHistory {
     /// Radius 0 mm stays, in error, and Redo stays off).
     pub fn undo_recorded(&mut self) -> Option<Feature> {
         let prev = self.undo.pop()?;
-        self.redo.push(std::mem::replace(&mut self.last, prev.clone()));
+        let undone = std::mem::replace(&mut self.last, prev.clone());
+        self.redo.push(with_glyphs_of(undone, &prev));
         Some(prev)
     }
 
@@ -387,7 +394,20 @@ impl DraftHistory {
     }
 }
 
-/// Whether `b` is `a` with only reference-only sketch entities added.
+/// `f` with its sketch's constraint tiles where `prev` has them: Undo puts a tile moved since back in its place, and Redo
+/// leaves it there (live2 hm1223-tiledrag).
+fn with_glyphs_of(mut f: Feature, prev: &Feature) -> Feature {
+    if let (Some(ParamValue::Sketch(x)), Some(ParamValue::Sketch(p))) = (f.params.get("sketch"), prev.params.get("sketch"))
+        && x.glyph_offsets != p.glyph_offsets
+    {
+        let mut d = (**x).clone();
+        d.glyph_offsets = p.glyph_offsets.clone();
+        f.params.set("sketch", ParamValue::Sketch(std::sync::Arc::new(d)));
+    }
+    f
+}
+
+/// Whether `b` is `a` with only constraint tiles moved.
 fn only_glyphs_moved(a: &Feature, b: &Feature) -> bool {
     let (Some(ParamValue::Sketch(x)), Some(ParamValue::Sketch(y))) = (a.params.get("sketch"), b.params.get("sketch")) else { return false };
     if x.glyph_offsets == y.glyph_offsets {
@@ -400,6 +420,7 @@ fn only_glyphs_moved(a: &Feature, b: &Feature) -> bool {
     g == *a
 }
 
+/// Whether `b` is `a` with only reference-only sketch entities added.
 fn only_hidden_added(a: &Feature, b: &Feature) -> bool {
     let (Some(ParamValue::Sketch(x)), Some(ParamValue::Sketch(y))) = (a.params.get("sketch"), b.params.get("sketch")) else { return false };
     let shown = |d: &noshape_model::sketch_feature::SketchData| d.sketch.entities().filter(|e| !e.reference_only).cloned().collect::<Vec<_>>();
@@ -4240,8 +4261,9 @@ impl PartStudioView {
         // Live Onshape: cancelling a sketch shows "Sketch N has been
         // canceled. Restore" (sketch/68); Restore reopens the draft. Not for
         // an existing sketch left unchanged: nothing is lost (live ui-parity
-        // edit-earlier-feature-final).
-        let changed = self.edit.as_ref().is_some_and(|e| e.is_new || self.studio(cx).and_then(|s| s.features.get(e.index)).is_none_or(|f| *f != e.dialog.read(cx).feature));
+        // edit-earlier-feature-final), nor for one only solved anew as it opened, its variable changed since (live2
+        // hm1223-userflow6 s312).
+        let changed = self.edit.as_ref().is_some_and(|e| e.is_new || e.history.restored || e.history.opened != e.dialog.read(cx).feature);
         if self.sketch.is_some()
             && changed
             && let Some(e) = &self.edit
@@ -4353,6 +4375,9 @@ impl PartStudioView {
             }
         };
         self.open_dialog(feature, index, is_new, window, cx);
+        if let Some(e) = &mut self.edit {
+            e.history.restored = true;
+        }
         cx.notify();
     }
 

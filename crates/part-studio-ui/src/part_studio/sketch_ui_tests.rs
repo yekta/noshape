@@ -1189,6 +1189,14 @@ fn the_origins_hidden_point_is_not_an_undo_step(cx: &mut TestAppContext) {
     });
     assert!(history.checkpoint(&line));
     assert_eq!(history.can(), (true, false));
+    // A constraint tile moved after the line isn't a step; Undo takes the line back and Redo leaves the tile in its place
+    // (live2 hm1223-tiledrag).
+    let moved = with(&line, &|d| {
+        d.glyph_offsets.insert("1:2".into(), [0.01, 0.0]);
+    });
+    assert!(!history.checkpoint(&moved));
+    assert_eq!(history.undo(&moved), Some(hidden));
+    assert_eq!(history.redo(), Some(line), "the line without the tile's move");
 }
 
 /// `=#len` in a Line's value box (a Variable `len` = 42 mm before the
@@ -1215,6 +1223,38 @@ fn line_value_box_takes_a_variable(cx: &mut TestAppContext) {
     click(cx, window, &view, (640., 360.));
     keys(cx, window, &["=", "#", "l", "e", "n", "enter"]);
     assert!(near(&dimensions(cx, &view), &[0.042]), "{:?}", dimensions(cx, &view));
+    // The variable changed since, the reopened sketch solves anew: ✕ says nothing, nothing is lost (live2 hm1223-userflow6
+    // s312); after a line drawn it does.
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.accept_open_dialog(w, cx))).unwrap();
+    wait_until(cx, window, |cx| view.read(cx).sketch.is_none() && !view.read(cx).ui_busy());
+    let id = cx.update(|cx| {
+        let (doc, tab) = { let v = view.read(cx); (v.doc.clone(), v.tab) };
+        doc.update(cx, |d, cx| {
+            d.edit_studio(tab, "Variable", cx, |ps| ps.features[0].params.set("lengthValue", noshape_model::ParamValue::Expr(noshape_units::ExprValue::new("60 mm"))));
+        });
+        view.read(cx).studio(cx).unwrap().features.last().unwrap().id
+    });
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let notice = |cx: &mut TestAppContext, draws: bool| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(id, w, cx))).unwrap();
+        draw(cx, window);
+        wait_until(cx, window, |cx| view.read(cx).sketch.is_some() && !view.read(cx).ui_busy());
+        if draws {
+            cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Line, w, cx))).unwrap();
+            click(cx, window, &view, (300., 200.));
+            click(cx, window, &view, (380., 260.));
+        }
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.cancel_edit(w, cx))).unwrap();
+        wait_until(cx, window, |cx| view.read(cx).sketch.is_none() && !view.read(cx).ui_busy());
+        cx.update(|cx| view.read(cx).message.as_ref().map(|(_, t)| t.clone()))
+    };
+    assert_eq!(notice(cx, false), None, "solved anew, not changed");
+    assert_eq!(notice(cx, true).as_deref(), Some("Sketch 1 has been canceled."));
+    // Restored and canceled again: its line would be lost, so it says so again.
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.restore_canceled_edit(w, cx))).unwrap();
+    wait_until(cx, window, |cx| view.read(cx).sketch.is_some() && !view.read(cx).ui_busy());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.cancel_edit(w, cx))).unwrap();
+    assert!(cx.update(|cx| view.read(cx).message.is_some()), "restored, canceled again");
 }
 
 /// OTF-FIRST-KEY: corner rectangle, `30` Enter `20` Enter: 30 × 20 (the

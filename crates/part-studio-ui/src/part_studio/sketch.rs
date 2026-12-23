@@ -2634,7 +2634,8 @@ impl PartStudioView {
                     && let Some(b) = self.ui.glyph_boxes.iter().find(|b| b.0 == cid && b.1 == e)
                 {
                     let tile = DVec2::new(f64::from(b.2), f64::from(b.3));
-                    self.ui.glyph_press_tile = Some(tile);
+                    // (From the whole pixels it is drawn on: tile 982-1001, x 1006 yes, 1007 no.)
+                    self.ui.glyph_press_tile = Some(tile.floor());
                     let at = to_plane(self, tile + 10.0, cx);
                     if let Some(ed) = &mut self.sketch {
                         ed.pressed_glyph_at = at;

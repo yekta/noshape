@@ -1981,12 +1981,14 @@ fn a_tile_goes_along_only_if_the_drags_first_move_is_on_it(cx: &mut TestAppConte
         cx.notify();
     }));
     // Presses at `from` px off the tile's middle, moves by `steps`: whether the tile moved, whether a box is drawn.
+    // (`corner`: a corner's tile, whose place is between pixels.)
+    let corner = std::cell::Cell::new(false);
     let drag = |cx: &mut TestAppContext, from: (f64, f64), steps: &[(f64, f64)]| {
         cx.update(|cx| view.update(cx, |v, cx| v.with_sketch(cx, |_, data| data.glyph_offsets.clear())));
         let park = screen(cx, 15.0, -20.0);
         pointer.move_to(cx, &view, park);
         draw(cx, window);
-        let middle = cx.update(|cx| view.read(cx).ui.glyph_boxes.first().map(|b| DVec2::new(f64::from(b.2) + 10.0, f64::from(b.3) + 10.0))).expect("the line's Horizontal shown");
+        let middle = cx.update(|cx| view.read(cx).ui.glyph_boxes.iter().find(|b| !corner.get() || b.2.fract() > 0.1).map(|b| DVec2::new(f64::from(b.2), f64::from(b.3)).floor() + 10.0)).expect("the tile shown");
         let at = middle + DVec2::new(from.0, from.1);
         pointer.move_to(cx, &view, at);
         let mut to = at;
@@ -2009,4 +2011,19 @@ fn a_tile_goes_along_only_if_the_drags_first_move_is_on_it(cx: &mut TestAppConte
     assert_eq!(drag(cx, (0.0, 7.0), &[(2.0, 3.0), (2.0, 3.0), (20.0, 20.0)]), tile, "the same way in small steps");
     assert_eq!(drag(cx, (0.0, 0.0), &[(14.0, 0.0), (30.0, 0.0)]), tile, "from the middle, 4 px past it");
     assert_eq!(drag(cx, (0.0, 0.0), &[(17.0, 0.0), (30.0, 0.0)]), boxed, "from the middle, 7 px past it");
+    // A corner's tile: its reach counts from the whole pixels it is drawn on (tile 982-1001: x 1006 yes, 1007 no).
+    let x = (0..40).map(|d| 5.0 + 0.017 * f64::from(d)).find(|x| (0.2..0.8).contains(&screen(cx, *x, 15.0).x.fract())).expect("a corner between pixels");
+    cx.update(|cx| view.update(cx, |v, cx| {
+        v.with_sketch(cx, |_, data| {
+            let a = data.sketch.add_line(DVec2::new(x, 15.0) * 1e-3, DVec2::new(x, 25.0) * 1e-3);
+            let b = data.sketch.add_line(DVec2::new(x, 15.0) * 1e-3, DVec2::new(x + 12.0, 22.0) * 1e-3);
+            let ends = [a, b].map(|l| data.sketch.entity(l).unwrap().point_refs()[0]);
+            data.sketch.add_constraint(noshape_sketch::ConstraintKind::Coincident { a: ends[0], b: ends[1] }).unwrap();
+        });
+        cx.notify();
+    }));
+    draw(cx, window);
+    corner.set(true);
+    assert_eq!(drag(cx, (0.0, 7.0), &[(14.0, 0.0), (30.0, 0.0)]), tile, "a corner's tile, 4 px past it");
+    assert_eq!(drag(cx, (0.0, 7.0), &[(15.0, 0.0), (30.0, 0.0)]), boxed, "a corner's tile, 5 px past its last pixel");
 }
