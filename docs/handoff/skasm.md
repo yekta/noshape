@@ -3,6 +3,32 @@
 Updated 2026-12-23 03:55 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
+
+## Now (12-23 04:42 UTC; this part wins over what is below)
+- **P1 letter click** (SKETCH-TEXT-CLICK-INSIDE-LETTER-BACK): agent/skasm-letter b655e75361 on main a36b28e4f5. A hovered letter
+  stood for its text's bottom line and drew that line's Horizontal tile 39 px above it, 1 px above the pointer, where it
+  took the click. Live's shots show no tile there, hovered or picked (the O's counter counts as inside). 43 text tests
+  pass, the new one fails without the fix, clippy clean. Left: replay text23-hover-select, then land.sh from a clean
+  worktree on that branch. The app has to be x86 to replay here or on vibe2.
+- **vibe2 is closed to us until the lead says so** (v0.4.110's 25 replays). The lead stopped the skasm-land app build and
+  rep.sh. Then: rep.sh again (app-nx, rp133-reedit-individual + rp133-indiv-two), and if both match land agent/skasm-rep.
+  agent/skasm-p1 in skasm-land = an older letter commit + Replicate, only for a joint build: remake it before use.
+- agent/skasm-explode cbe45d0662 (worktree skasm-nx, on agent/skasm-rim) has two new commits: Mirror keeps the Construction button
+  as it was, nothing selected too (live2 03:48; 50 scene tests pass, clippy of noshape-scene still to be read or rerun),
+  and the replayer reads a three-point spline's end derivatives alike when each fits a middle point within 2 px.
+- **SKETCH-SPLINE-END-VERTICAL** (rev591-spline-down): the 18.153 / 18.1663 is click noise (that replayer commit). Its
+  VERTICAL / PERPENDICULAR (s105, a line up from the Origin, perpendicular to the woken line at y 5) is MIDSPAN's case:
+  don't code before live2's proof (relay 04:02: PERPENDICULAR only if the first line is still lit at the new end).
+- **Spline part's drop** = P3 ASM-INSERT-DROP-ANCHOR-SPLINE-PART: 1.13 mm, not 1 m; parked, no sound fix.
+- **SKETCH-PICKS-OLD-1223** (P2, qa): sketch-hover-over-a s39, -d s66, ev1215-fillet-corner-order--t1 s41 (qa counts one
+  less) replayed locally; dumps in ~/tmp/skasm/loc, not read. The Dimension one: Construction stays lit after a centre pick.
+- EXPLODE-FLIP: live2's two takes are queued, no answer at 04:23. Code: step_from_edit, render_step_edit
+  (assembly_panels.rs), StepEdit (assembly_view.rs); the op is assembly_exploded_view.
+- Spark: units skasm-zrim, -ztip, -zexp still waited behind psui's test at 04:40; no results yet.
+- CIRCLE-OVER-SIDE and DRAGCLICK answered (relay 03:48), not coded.
+- Order: P1 replay and land; Replicate; live2's answers (Explode, MIDSPAN); SKETCH-PICKS-OLD-1223; rim and tktip.
+- Lead: at most ~40 lines printed per call; no whole takes, logs or source files.
+
 ## NOW
 
 ### STATE 2026-12-23 03:55 UTC (newest; where it differs from anything below, this one holds)
