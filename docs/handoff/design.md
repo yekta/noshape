@@ -1,4 +1,4 @@
-# design: current state (2026-12-23 20:46 UTC)
+# design: current state (2026-12-23 20:52 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md; the lead's reviews:
 /root/lead-scratch/design/review-design-1.md and -2.md. Print at most ~40 lines per call; end the turn at 180k tokens, unasked.
@@ -10,8 +10,8 @@ parked/design-ui), design-theme (detached, only for this file). Scratch: /root/d
 ## Land 2: `41379bd238` (parked/design-land2), checked out in design-handoff; not queued yet
 
 - Tests of theme, ui, app-core, part-studio-ui and drawing-ui passed on ymini (1794 passed, 0 failed). It merges cleanly with main and with look's fcef60af.
-- **Missing: the second Classic compare**, waiting for spark's slot (ticket 1798051886743022584.149436, task bft4boctz, log
-  /root/design-scratch/land2cmp.log; pictures ~/tmp/design/px2; for a summary point pxsum.sh at px2). The first had 125 of 142 pictures different, few
+- **Missing: the second Classic compare**, waiting for spark's slot (the first ticket was lost at my two-hour limit;
+  queued again 20:51 by ~/tmp/design/ticket.sh, which runs on spark by itself; log there: ~/tmp/design/land2cmp.log, ends with "exit"; pictures ~/tmp/design/px2; for a summary point pxsum.sh at px2). The first had 125 of 142 pictures different, few
   causes, all fixed in `dd58a2e4f3` and `41379bd238`. Taken for noise, to be confirmed: 3D outlines in measure-two-faces 02 and 05, view-cube-iso 03;
   the very faint 768 px in drw-bom-table.light.
 - Compare good: run land.sh from design-handoff in the background with NOSHAPE_LAND_QUEUE_HOST=vibe2.
@@ -24,7 +24,8 @@ parked/design-ui), design-theme (detached, only for this file). Scratch: /root/d
 - Clippy over all 14 app crates: no problem in our crates (ymini, 19:47).
 - Tests of drawing-ui, history-ui and app: 340 passed, 0 failed, on the tree **before** the rebase and before the icon rows below.
 - **Tests of all app crates on the rebased tree: 2304 passed, 0 failed, 19 ignored** (both Macs, before the state change below).
-- **Waiting on spark** (one ticket, fourth at 20:30; the compare is first): buildpics.sh, app build and pictures into /root/design-scratch/pics: ds-extrude (dialog,
+- **Waiting on spark** (queued again 20:51 the same way, right after the compare; log ~/tmp/design/buildpics.log): app build and pictures into
+  ~/tmp/design/pics there, to be fetched to /root/design-scratch/pics: ds-extrude (dialog,
   then its dropdown), ds-sketch-part (dimension field beside the bracket), ds-menu, ds-docs (its start was missing before), ds-hole, ds-measure.
 - Then: the best pictures to /root/lead-scratch/design/, one line to the lead. They have look's new icons only if that land is under them.
 - Land it like land 2, after look's fcef60af (no conflict with it as of 19:43). No Classic compare of it has run yet: it needs one too.
