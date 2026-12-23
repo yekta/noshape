@@ -993,7 +993,15 @@ pub enum AnnotationKind {
         #[serde(default, skip_serializing_if = "no_arms")]
         arms: [f64; 4],
     },
-    Centerline { view: ViewId, a: [f64; 2], b: [f64; 2] },
+    /// `tips`: how much further than the standard's extension the line runs past `a` and `b` (view units, negative:
+    /// shorter; its tip grips drag it, live 12-15 grip-drags).
+    Centerline {
+        view: ViewId,
+        a: [f64; 2],
+        b: [f64; 2],
+        #[serde(default, skip_serializing_if = "no_tips")]
+        tips: [f64; 2],
+    },
     /// Circular centerline (bolt circle): through three points, or (two
     /// points) center then a point on the circle. View coordinates.
     CircleCenterline { view: ViewId, points: Vec<[f64; 2]> },
@@ -4317,6 +4325,10 @@ impl LinePattern {
 
 /// Adjust linestyle › Thickness choices (mm, live order).
 pub const LINE_THICKNESSES: [f64; 19] = [0.13, 0.15, 0.18, 0.20, 0.25, 0.30, 0.35, 0.40, 0.50, 0.53, 0.60, 0.70, 0.80, 0.90, 1.00, 1.20, 1.40, 1.60, 2.00];
+
+fn no_tips(t: &[f64; 2]) -> bool {
+    *t == [0.0; 2]
+}
 
 fn no_arms(a: &[f64; 4]) -> bool {
     a.iter().all(|x| *x == 0.0)

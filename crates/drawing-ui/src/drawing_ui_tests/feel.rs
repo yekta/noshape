@@ -213,8 +213,8 @@ fn a_centerline_on_a_view_edge_gives_way_to_the_view(cx: &mut TestAppContext) {
     let (id_edge, id_inside) = cx.update(|cx| editor.update(cx, |e, cx| {
         let first = e.current_sheet().next_annotation_id();
         e.edit_sheet("Centerline", cx, |s| {
-            s.annotations.push(Annotation { id: first, kind: AnnotationKind::Centerline { view, a: on_edge.0, b: on_edge.1 }, ..Default::default() });
-            s.annotations.push(Annotation { id: first + 1, kind: AnnotationKind::Centerline { view, a: inside.0, b: inside.1 }, ..Default::default() });
+            s.annotations.push(Annotation { id: first, kind: AnnotationKind::Centerline { view, a: on_edge.0, b: on_edge.1, tips: [0.0; 2] }, ..Default::default() });
+            s.annotations.push(Annotation { id: first + 1, kind: AnnotationKind::Centerline { view, a: inside.0, b: inside.1, tips: [0.0; 2] }, ..Default::default() });
         });
         (first, first + 1)
     }));
@@ -1868,6 +1868,70 @@ fn a_single_centre_marks_grip_shortens_it_from_hover(cx: &mut TestAppContext) {
     assert!((before - after - 10.0 * mm_per_px).abs() < 0.5 * mm_per_px, "10 px inward from hover: shorter than its default ({before} -> {after})");
 }
 
+/// Live2 12-15 (centerline grip drags; DRW-CENTERLINE-END-GRIPS): a selected 2 point centerline on the view's points has
+/// a square at each tip and a blue dot on each picked point, none at its middle. A tip dragged out or in moves alone; a
+/// dot dragged onto another point attaches there, its tip going along; the middle doesn't move.
+#[gpui::test]
+fn a_selected_centerlines_tips_and_points_drag_as_live(cx: &mut TestAppContext) {
+    use noshape_model::drawing::{AnnotationKind, sheet::GripKind};
+    SUGGESTED.set(true);
+    let (window, editor) = drawing(cx, "feel-centerline-grips");
+    real_sheet(cx, window, &editor);
+    // Two corners of the first view as far apart as they come, and a third off their line.
+    let (id, third) = cx.update(|cx| editor.update(cx, |e, cx| {
+        let pl = e.built.as_ref().expect("built").placements.first().copied().expect("a view");
+        let pts: Vec<_> = e.geoms.get(&pl.id).expect("geometry").snaps.iter().filter(|s| s.point.is_some()).map(|s| noshape_scene::drawing_tools::PickedPoint { view: pl.id, p: s.p, r: s.point.clone() }).collect();
+        let d = |a: [f64; 2], b: [f64; 2]| (a[0] - b[0]).hypot(a[1] - b[1]);
+        let a = pts.iter().min_by(|x, y| (x.p[0] + x.p[1]).total_cmp(&(y.p[0] + y.p[1]))).expect("a point").clone();
+        let b = pts.iter().max_by(|x, y| d(x.p, a.p).total_cmp(&d(y.p, a.p))).expect("a second").clone();
+        let c = pts.iter().max_by(|x, y| d(x.p, a.p).min(d(x.p, b.p)).total_cmp(&d(y.p, a.p).min(d(y.p, b.p)))).expect("a third").clone();
+        let id = e.current_sheet().next_annotation_id();
+        let line = noshape_scene::drawing_tools::centerline(id, &a, &b, [0.0; 2]);
+        e.edit_sheet("Centerline", cx, |s| s.annotations.push(line));
+        e.selection = vec![Sel::Annotation(id)];
+        cx.notify();
+        (id, pl.to_sheet(c.p))
+    }));
+    draw(cx, window);
+    // Its tips and picked points, in order.
+    let grips = |cx: &mut TestAppContext| cx.update(|cx| {
+        let e = editor.read(cx);
+        let picks = e.picks_of(Sel::Annotation(id));
+        let of = |k: GripKind| e.built.as_ref().expect("built").geometry.grips.iter().filter(|g| picks.contains(&g.pick) && g.kind == k).map(|g| g.pos).collect::<Vec<_>>();
+        assert!(of(GripKind::End).is_empty() && of(GripKind::Jog).is_empty(), "no other grips");
+        (of(GripKind::Tip), of(GripKind::Origin))
+    });
+    let near = |a: [f64; 2], b: [f64; 2]| (a[0] - b[0]).hypot(a[1] - b[1]) < 0.05;
+    let (tips, points) = grips(cx);
+    assert_eq!((tips.len(), points.len()), (2, 2), "two tips, two picked points, no middle");
+    let l = (points[1][0] - points[0][0]).hypot(points[1][1] - points[0][1]);
+    let u = [(points[0][0] - points[1][0]) / l, (points[0][1] - points[1][1]) / l];
+    let along = |p: [f64; 2], t: f64| [p[0] + u[0] * t, p[1] + u[1] * t];
+    for (what, by) in [("out", 8.0), ("in, past the picked point", -16.0)] {
+        let from = grips(cx).0[0];
+        drag_sheet(cx, window, &editor, from, along(from, by), |_| {});
+        let (t, p) = grips(cx);
+        assert!(near(t[0], along(from, by)) && near(t[1], tips[1]) && near(p[0], points[0]) && near(p[1], points[1]), "tip dragged {what}: {t:?} {p:?}");
+    }
+    // The middle: nothing moves, and no edit is made.
+    let (t0, _) = grips(cx);
+    let mid = [(points[0][0] + points[1][0]) / 2.0, (points[0][1] + points[1][1]) / 2.0];
+    drag_sheet(cx, window, &editor, mid, [mid[0] + 10.0, mid[1]], |_| {});
+    cx.update(|cx| editor.update(cx, |e, cx| {
+        e.selection = vec![Sel::Annotation(id)];
+        cx.notify();
+    }));
+    draw(cx, window);
+    let (t, p) = grips(cx);
+    assert!(near(t[0], t0[0]) && near(t[1], t0[1]) && near(p[0], points[0]) && near(p[1], points[1]), "the middle dragged: {t:?} {p:?}");
+    // The first picked point's dot onto the third point: attached there, the tip along.
+    drag_sheet(cx, window, &editor, points[0], third, |_| {});
+    let (t, p) = grips(cx);
+    assert!(near(p[0], third) && near(p[1], points[1]) && !near(t[0], t0[0]), "the dot dragged onto another point: {t:?} {p:?} ({third:?})");
+    let refs = cx.update(|cx| editor.read(cx).current_sheet().annotations.iter().find(|a| a.id == id).map(|a| (a.refs.len(), matches!(a.kind, AnnotationKind::Centerline { .. }))));
+    assert_eq!(refs, Some((2, true)), "both ends on model points");
+}
+
 /// Live2 drw-leader-add-node s10: a right-click on a note's leader selects the note and its menu takes the pointer, so
 /// the leader shows selected (orange), not hovered (tan).
 #[gpui::test]
@@ -2260,7 +2324,7 @@ fn a_lit_centerline_stays_dashed(cx: &mut TestAppContext) {
     let id = cx.update(|cx| editor.update(cx, |e, cx| {
         let view = e.built.as_ref().and_then(|b| b.placements.first().copied()).expect("a view").id;
         let id = e.current_sheet().next_annotation_id();
-        e.edit_sheet("Centerline", cx, |s| s.annotations.push(Annotation { id, kind: AnnotationKind::Centerline { view, a: [-20.0, 0.0], b: [20.0, 0.0] }, ..Default::default() }));
+        e.edit_sheet("Centerline", cx, |s| s.annotations.push(Annotation { id, kind: AnnotationKind::Centerline { view, a: [-20.0, 0.0], b: [20.0, 0.0], tips: [0.0; 2] }, ..Default::default() }));
         id
     }));
     real_sheet(cx, window, &editor);
@@ -2313,7 +2377,7 @@ fn the_dimension_tool_lights_a_centerline_from_8_px(cx: &mut TestAppContext) {
     });
     let id = cx.update(|cx| editor.update(cx, |e, cx| {
         let id = e.current_sheet().next_annotation_id();
-        e.edit_sheet("Centerline", cx, |s| s.annotations.push(Annotation { id, kind: AnnotationKind::Centerline { view, a, b }, ..Default::default() }));
+        e.edit_sheet("Centerline", cx, |s| s.annotations.push(Annotation { id, kind: AnnotationKind::Centerline { view, a, b, tips: [0.0; 2] }, ..Default::default() }));
         e.set_tool(Tool::Dimension { kind: DimTool::Linear, picks: vec![] }, cx);
         id
     }));
@@ -5175,7 +5239,7 @@ fn a_clicked_centerline_under_the_pointer_reads_nothing(cx: &mut TestAppContext)
         let hi = g.edges.iter().flat_map(|x| x.points.iter()).fold([f64::MIN; 2], |m, p| [m[0].max(p[0]), m[1].max(p[1])]);
         let (y, w) = ((lo[1] + hi[1]) / 2.0, hi[0] - lo[0]);
         let id = e.current_sheet().next_annotation_id();
-        e.edit_sheet("Centerline", cx, |s| s.annotations.push(Annotation { id, kind: AnnotationKind::Centerline { view, a: [lo[0] + w * 0.2, y], b: [lo[0] + w * 0.8, y] }, ..Default::default() }));
+        e.edit_sheet("Centerline", cx, |s| s.annotations.push(Annotation { id, kind: AnnotationKind::Centerline { view, a: [lo[0] + w * 0.2, y], b: [lo[0] + w * 0.8, y], tips: [0.0; 2] }, ..Default::default() }));
         id
     }));
     real_sheet(cx, window, &editor);

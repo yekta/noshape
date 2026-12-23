@@ -37,7 +37,7 @@ fn annotated(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<Dr
         editor.update(cx, |e, cx| {
             let view = e.built.as_ref().and_then(|b| b.placements.first().copied()).expect("a view").id;
             let id = e.current_sheet().next_annotation_id();
-            e.edit_sheet("Centerline", cx, |s| s.annotations.push(Annotation { id, kind: AnnotationKind::Centerline { view, a: [-20.0, 0.0], b: [20.0, 0.0] }, ..Default::default() }));
+            e.edit_sheet("Centerline", cx, |s| s.annotations.push(Annotation { id, kind: AnnotationKind::Centerline { view, a: [-20.0, 0.0], b: [20.0, 0.0], tips: [0.0; 2] }, ..Default::default() }));
             (view, id)
         })
     });

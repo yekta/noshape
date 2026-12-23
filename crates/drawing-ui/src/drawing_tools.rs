@@ -2230,6 +2230,7 @@ impl DrawingEditor {
                 if let Some(p) = self.preview.take() {
                     let name = match drag {
                         Drag::Jog { .. } => "Move jog",
+                        Drag::Reattach { ref orig, .. } if matches!(orig.kind, AnnotationKind::Centerline { .. }) => "Re-attach centerline",
                         Drag::Reattach { .. } => "Re-attach dimension",
                         Drag::CenterlineEnd { .. } => "Resize centerline",
                         _ => "Resize centermark",
@@ -2526,6 +2527,9 @@ impl DrawingEditor {
         if let Some((orig, k, far)) = self.jog_grip_at(start) {
             return Drag::Jog { orig, k, far };
         }
+        if let Some((orig, k)) = self.centerline_grip_at(start) {
+            return Drag::CenterlineEnd { orig, k };
+        }
         if let Some((orig, k)) = self.attach_grip_at(start) {
             return Drag::Reattach { orig, k };
         }
@@ -2534,9 +2538,6 @@ impl DrawingEditor {
         }
         if let Some(arm) = self.pk().auto_centermark_grip_at(start) {
             return Drag::AutoCentermarkArm { arm, refused: false };
-        }
-        if let Some((orig, k)) = self.centerline_grip_at(start) {
-            return Drag::CenterlineEnd { orig, k };
         }
         if let Some(orig) = self.centerline_middle_at(start) {
             return Drag::MoveAnnotation { start, orig, fresh: false };

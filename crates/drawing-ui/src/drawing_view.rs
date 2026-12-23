@@ -2340,7 +2340,7 @@ impl DrawingEditor {
         }
         // Label boxes (behind the text, above the paper) and diamond grips.
         let mut boxes = MeshData::default();
-        let mut diamonds = MeshData::default();
+        let (mut diamonds, mut rims) = (MeshData::default(), MeshData::default());
         let quad = |m: &mut MeshData, c: [[f64; 2]; 4], z: f32| {
             let base = m.positions.len() as u32;
             for p in c {
@@ -2379,6 +2379,13 @@ impl DrawingEditor {
             let [x, y] = gr.pos;
             match gr.kind {
                 GripKind::Handle => quad(&mut diamonds, [[x - r, y], [x, y - r], [x + r, y], [x, y + r]], 0.6),
+                // Live (12-15 grip-drags): a 10 px square with a dark rim.
+                GripKind::Tip => {
+                    let k = 1.0 / self.zoom.max(1e-6);
+                    for (mesh, h, z) in [(&mut rims, 5.0 * k, 0.6), (&mut diamonds, 4.0 * k, 0.65)] {
+                        quad(mesh, [[x - h, y - h], [x + h, y - h], [x + h, y + h], [x - h, y + h]], z);
+                    }
+                }
                 kind => points.points.push(PointSprite { position: [x as f32, y as f32, 0.7], color: if kind == GripKind::Origin { ORIGIN } else { GRIP }, pick_id: 0, size: 9.0, style: LineSegment::ON_TOP, _pad: 0 }),
             }
         }
@@ -2391,6 +2398,9 @@ impl DrawingEditor {
         }
         if !lines.segments.is_empty() {
             scene.instances.push(Instance::new(Drawable::Lines(up.upload_lines(&lines))).per_primitive_color().unpickable().layer(20));
+        }
+        if !rims.indices.is_empty() {
+            scene.instances.push(Instance::new(Drawable::Mesh(up.upload_mesh(&rims))).with_color(crate::theme::lin(0x4d4d4d)).unlit().unpickable().layer(20));
         }
         if !diamonds.indices.is_empty() {
             scene.instances.push(Instance::new(Drawable::Mesh(up.upload_mesh(&diamonds))).with_color(crate::theme::lin(0xcc925c)).unlit().unpickable().layer(21));

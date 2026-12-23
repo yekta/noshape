@@ -866,7 +866,7 @@ impl<'a> SheetPick<'a> {
         let built = self.built?;
         let PickTarget::Annotation(id) = built.picks.get(self.hover? as usize)? else { return None };
         let a = built.resolved.annotations.iter().find(|a| a.id == *id)?;
-        let AnnotationKind::Centerline { view, a: pa, b: pb } = &a.kind else { return None };
+        let AnnotationKind::Centerline { view, a: pa, b: pb, .. } = &a.kind else { return None };
         let r = |slot: u8| a.refs.iter().find(|x| x.slot == slot).map(|x| x.point.clone());
         Some(Pick::Line { a: PickedPoint { view: *view, p: *pa, r: r(0) }, b: PickedPoint { view: *view, p: *pb, r: r(1) } })
     }
@@ -878,7 +878,7 @@ impl<'a> SheetPick<'a> {
         let built = self.built?;
         let tol = self.tol_mm(6.0);
         for a in &built.resolved.annotations {
-            if let AnnotationKind::Centerline { view, a: pa, b: pb } = &a.kind
+            if let AnnotationKind::Centerline { view, a: pa, b: pb, .. } = &a.kind
                 && let Some(pl) = self.placement(*view)
                 && views::dist_to_segment(c, pl.to_sheet(*pa), pl.to_sheet(*pb)) < tol
             {

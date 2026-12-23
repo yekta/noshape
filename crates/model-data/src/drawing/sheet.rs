@@ -780,6 +780,18 @@ pub enum GripKind {
     Handle,
     /// The two snap points of a jogged extension line (orange dots).
     Jog,
+    /// A centerline's end, past its picked point (orange square).
+    Tip,
+}
+
+/// A centerline's two ends on the sheet: past each picked point by the standard's extension (live 2230: 2.5 mm ISO,
+/// 0.09 in ANSI) and by what its tip grip added (`extra`, mm).
+pub fn centerline_tips(p: [f64; 2], q: [f64; 2], iso: bool, extra: [f64; 2]) -> [[f64; 2]; 2] {
+    let ext = if iso { 2.5 } else { 0.09 * 25.4 };
+    let l = (q[0] - p[0]).hypot(q[1] - p[1]).max(1e-12);
+    let u = [(q[0] - p[0]) / l, (q[1] - p[1]) / l];
+    let (s, e) = (ext + extra[0], ext + extra[1]);
+    [[p[0] - u[0] * s, p[1] - u[1] * s], [q[0] + u[0] * e, q[1] + u[1] * e]]
 }
 
 /// An angle turned by half turns into (-90°, 90°]: text along it reads left to right.
@@ -1831,19 +1843,17 @@ impl SheetGeometry {
                     }
                     self.grips.push(Grip { pick, pos: c, kind: GripKind::Origin });
                 }
-                AnnotationKind::Centerline { view, a: pa, b: pb } => {
+                AnnotationKind::Centerline { view, a: pa, b: pb, tips } => {
                     let p = env.to_sheet(*view, *pa);
                     let q = env.to_sheet(*view, *pb);
-                    // Past each picked point by the standard's extension (live 2230: 2.5 mm ISO, 0.09 in ANSI).
-                    let ext = if self.style.iso { 2.5 } else { 0.09 * 25.4 };
-                    let l = ((q[0] - p[0]).powi(2) + (q[1] - p[1]).powi(2)).sqrt().max(1e-12);
-                    let u = [(q[0] - p[0]) / l * ext, (q[1] - p[1]) / l * ext];
-                    self.lines.push(Polyline2 { points: vec![[p[0] - u[0], p[1] - u[1]], [q[0] + u[0], q[1] + u[1]]], style: LineStyle::Centerline, closed: false, pick });
-                    // Selected: end grips (drag to lengthen or shorten) and
-                    // the middle snap (drag to move; help A51).
-                    self.grips.push(Grip { pick, pos: p, kind: GripKind::End });
-                    self.grips.push(Grip { pick, pos: q, kind: GripKind::End });
-                    self.grips.push(Grip { pick, pos: [(p[0] + q[0]) / 2.0, (p[1] + q[1]) / 2.0], kind: GripKind::Origin });
+                    let ends = centerline_tips(p, q, self.style.iso, tips.map(|t| t * env.scale(*view)));
+                    self.lines.push(Polyline2 { points: ends.to_vec(), style: LineStyle::Centerline, closed: false, pick });
+                    // Selected: a square at each tip (drag to lengthen or shorten), a blue dot on each picked point (drag
+                    // to attach it elsewhere), nothing at the middle (live 12-15 grip-drags).
+                    for (tip, end) in ends.into_iter().zip([p, q]) {
+                        self.grips.push(Grip { pick, pos: tip, kind: GripKind::Tip });
+                        self.grips.push(Grip { pick, pos: end, kind: GripKind::Origin });
+                    }
                 }
                 AnnotationKind::CircleCenterline { view, points } => {
                     if let Some((c, r)) = AnnotationKind::circle_centerline(points) {

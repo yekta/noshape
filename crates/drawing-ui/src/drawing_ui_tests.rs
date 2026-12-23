@@ -3188,7 +3188,7 @@ fn esc_after_a_2_point_centerline_reads_it_lit_but_not_a_line_to_line_dimension(
             let view = e.current_sheet().views[0].id;
             let id = e.current_sheet().next_annotation_id();
             e.tool_start = (0, id - 1);
-            let a = Annotation { id, kind: AnnotationKind::Centerline { view, a: [0.0, 0.0], b: [0.0, 0.04] }, ..Default::default() };
+            let a = Annotation { id, kind: AnnotationKind::Centerline { view, a: [0.0, 0.0], b: [0.0, 0.04], tips: [0.0; 2] }, ..Default::default() };
             e.edit_sheet("Centerline", cx, |s| s.annotations.push(a));
             e.tool = Tool::Centerline { first: None };
             e.cancel(cx);

@@ -5182,8 +5182,8 @@ fn drawing_section_detail_views_and_annotations() {
     assert!(last(&mut ctx).ends_with(":: Centerline"));
     let ec = call(&mut ctx, "drawing_centerline", json!({ "drawing": tab, "kind": "edge_to_edge", "picks": [mid(h0), mid(h1)] }));
     assert!(last(&mut ctx).ends_with(":: Edge to edge centerline"));
-    // Its end grip shortens it (to the middle: half as long), its middle
-    // snap moves it (help A51); a 2 point one's ends stay on their points.
+    // Its tip grip shortens it (to the middle: half as long), its middle
+    // snap moves it (help A51); a 2 point one's tip moves, its ends stay on their points.
     // Drawn 2.5 mm past each end (ISO, live 2230): the bounds include that.
     let ext = 2.5;
     let eid = ec["annotation"].as_u64().unwrap();
@@ -5197,12 +5197,16 @@ fn drawing_section_detail_views_and_annotations() {
     call(&mut ctx, "drawing_annotation_edit", json!({ "drawing": tab, "annotation": eid, "action": "centerline_end", "end": 1, "point": c }));
     assert!(last(&mut ctx).ends_with(":: Resize centerline"));
     let (lo, hi) = span(&mut ctx);
-    assert!(((hi[0] - lo[0]).hypot(hi[1] - lo[1]) - (l0 / 2.0 + 2.0 * ext)).abs() < 1e-6, "{lo:?} {hi:?} {l0}");
+    assert!(((hi[0] - lo[0]).hypot(hi[1] - lo[1]) - (l0 / 2.0 + ext)).abs() < 1e-6, "{lo:?} {hi:?} {l0}");
     let m = [(lo[0] + hi[0]) / 2.0, (lo[1] + hi[1]) / 2.0];
     call(&mut ctx, "drawing_annotation_edit", json!({ "drawing": tab, "annotation": eid, "action": "move_centerline", "point": [m[0] + 3.0, m[1] + 4.0] }));
     let (lo2, hi2) = span(&mut ctx);
     assert!((lo2[0] - lo[0] - 3.0).abs() < 1e-6 && (hi2[1] - hi[1] - 4.0).abs() < 1e-6, "{lo2:?} {hi2:?}");
-    let e = try_call(&mut ctx, "drawing_annotation_edit", json!({ "drawing": tab, "annotation": c2["annotation"], "action": "centerline_end", "end": 0, "point": c })).unwrap_err();
+    call(&mut ctx, "drawing_annotation_edit", json!({ "drawing": tab, "annotation": c2["annotation"], "action": "attach_centerline", "end": 0, "point": p(h0, "b") }));
+    assert!(last(&mut ctx).ends_with(":: Re-attach centerline"));
+    call(&mut ctx, "drawing_annotation_edit", json!({ "drawing": tab, "annotation": c2["annotation"], "action": "centerline_end", "end": 0, "point": c }));
+    assert!(last(&mut ctx).ends_with(":: Resize centerline"));
+    let e = try_call(&mut ctx, "drawing_annotation_edit", json!({ "drawing": tab, "annotation": c2["annotation"], "action": "centerline_end", "end": 2, "point": c })).unwrap_err();
     assert_eq!(e.param.as_deref(), Some("end"), "{e:?}");
     // Snaps optional (help A50): a 2 point centerline from a spot inside the
     // part to 6 mm right of it; its first end is a snap point for the next.

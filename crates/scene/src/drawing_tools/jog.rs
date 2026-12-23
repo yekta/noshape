@@ -248,16 +248,23 @@ impl SheetPick<'_> {
         a
     }
 
-    /// An end grip of a selected centerline under `start`: (centerline,
-    /// end 0 / 1). Not an end that follows a model point.
+    /// A centerline's two tips on the sheet.
+    pub fn centerline_ends(&self, a: &Annotation) -> Option<[[f64; 2]; 2]> {
+        let AnnotationKind::Centerline { view, a: pa, b: pb, tips } = &a.kind else { return None };
+        let pl = self.placement(*view)?;
+        Some(noshape_model::drawing::sheet::centerline_tips(pl.to_sheet(*pa), pl.to_sheet(*pb), !self.drawing.is_ansi(), tips.map(|t| pl.len_to_sheet(t))))
+    }
+
+    /// A tip grip of a selected centerline under `start`: (centerline, end 0 / 1). Not where the picked point's own dot
+    /// is nearer.
     pub fn centerline_grip_at(&self, start: [f64; 2]) -> Option<(Annotation, usize)> {
         let tol = self.tol_mm(5.0);
         self.selection.iter().find_map(|s| {
             let Sel::Annotation(id) = s else { return None };
             let a = self.resolved_annotation(*id)?;
-            let AnnotationKind::Centerline { view, a: pa, b: pb } = &a.kind else { return None };
-            let pl = self.placement(*view)?;
-            [pl.to_sheet(*pa), pl.to_sheet(*pb)].iter().enumerate().find(|(k, p)| len(sub(start, **p)) < tol && !a.refs.iter().any(|r| r.slot as usize == *k)).map(|(k, _)| (a.clone(), k))
+            let dot = self.attach_points(&a).into_iter().map(|(_, p)| len(sub(start, p))).fold(f64::MAX, f64::min);
+            let k = self.centerline_ends(&a)?.iter().position(|p| len(sub(start, *p)) < tol.min(dot))?;
+            Some((a, k))
         })
     }
 
@@ -268,30 +275,22 @@ impl SheetPick<'_> {
         self.selection.iter().find_map(|s| {
             let Sel::Annotation(id) = s else { return None };
             let a = self.resolved_annotation(*id)?;
-            let AnnotationKind::Centerline { view, a: pa, b: pb } = &a.kind else { return None };
-            let pl = self.placement(*view)?;
-            let (p, q) = (pl.to_sheet(*pa), pl.to_sheet(*pb));
+            let [p, q] = self.centerline_ends(&a)?;
             (a.refs.is_empty() && len(sub(start, [(p[0] + q[0]) / 2.0, (p[1] + q[1]) / 2.0])) < tol).then_some(a)
         })
     }
 
-    /// The centerline `orig` with end `k` dragged to the cursor along its
-    /// line: longer or shorter than its references (help A51), at least
-    /// 1 mm on the sheet.
+    /// The centerline `orig` with tip `k` dragged to the cursor along its line: only how far it runs past its picked
+    /// point changes, inside it too (live 12-15 grip-drags), at least 1 mm of it left on the sheet.
     pub fn dragged_centerline(&self, orig: &Annotation, k: usize) -> Annotation {
         let mut a = orig.clone();
-        let AnnotationKind::Centerline { view, a: pa, b: pb } = &mut a.kind else { return a };
+        let Some(ends) = self.centerline_ends(orig) else { return a };
+        let AnnotationKind::Centerline { view, a: pa, b: pb, tips } = &mut a.kind else { return a };
         let Some(pl) = self.placement(*view) else { return a };
         let (p, q) = (pl.to_sheet(*pa), pl.to_sheet(*pb));
-        let (fixed, moved) = if k == 0 { (q, p) } else { (p, q) };
-        let u = norm(sub(moved, fixed));
-        let t = dot(sub(self.cursor, fixed), u).max(1.0);
-        let end = pl.to_view([fixed[0] + u[0] * t, fixed[1] + u[1] * t]);
-        if k == 0 {
-            *pa = end;
-        } else {
-            *pb = end;
-        }
+        let out = if k == 0 { norm(sub(p, q)) } else { norm(sub(q, p)) };
+        let to = dot(sub(self.cursor, ends[1 - k]), out).max(1.0);
+        tips[k] += (to - dot(sub(ends[k], ends[1 - k]), out)) / pl.len_to_sheet(1.0).max(1e-12);
         a
     }
 
@@ -323,6 +322,7 @@ impl SheetPick<'_> {
         let Some(pl) = a.kind.view().and_then(|v| self.placement(v)) else { return Vec::new() };
         match &a.kind {
             AnnotationKind::Centermark { center, .. } => vec![(0, pl.to_sheet(*center))],
+            AnnotationKind::Centerline { a: pa, b: pb, .. } => vec![(0, pl.to_sheet(*pa)), (1, pl.to_sheet(*pb))],
             AnnotationKind::RadialDimension { center, radius, angle, .. } => {
                 let (c, r) = (pl.to_sheet(*center), pl.len_to_sheet(*radius));
                 vec![(0, [c[0] + r * angle.cos(), c[1] + r * angle.sin()])]
@@ -413,7 +413,7 @@ impl SheetPick<'_> {
             return a;
         }
         let target = match &mut a.kind {
-            AnnotationKind::LinearDimension { a: pa, b: pb, .. } => Some(if k == 0 { pa } else { pb }),
+            AnnotationKind::LinearDimension { a: pa, b: pb, .. } | AnnotationKind::Centerline { a: pa, b: pb, .. } => Some(if k == 0 { pa } else { pb }),
             AnnotationKind::AngularDimension { vertex, a: pa, b: pb, three_point: true, .. } => Some(match k {
                 0 => vertex,
                 1 => pa,

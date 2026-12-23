@@ -103,12 +103,12 @@ fn slot_refs<'a>(v: impl IntoIterator<Item = (u8, &'a Option<PointRef>)>) -> Vec
 /// 2 point centerline from `a` to `b` (one view), placed at `position`.
 pub fn centerline(id: u64, a: &PickedPoint, b: &PickedPoint, position: [f64; 2]) -> Annotation {
     let refs = slot_refs([(0u8, &a.r), (1u8, &b.r)]);
-    Annotation { id, kind: AnnotationKind::Centerline { view: a.view, a: a.p, b: b.p }, position, refs, ..Default::default() }
+    Annotation { id, kind: AnnotationKind::Centerline { view: a.view, a: a.p, b: b.p, tips: [0.0; 2] }, position, refs, ..Default::default() }
 }
 
 /// Edge to edge centerline `p`-`q` in `view` (no point references).
 pub fn edge_centerline(id: u64, view: ViewId, p: [f64; 2], q: [f64; 2], position: [f64; 2]) -> Annotation {
-    Annotation { id, kind: AnnotationKind::Centerline { view, a: p, b: q }, position, ..Default::default() }
+    Annotation { id, kind: AnnotationKind::Centerline { view, a: p, b: q, tips: [0.0; 2] }, position, ..Default::default() }
 }
 
 /// 3 point / 2 point circle centerline through `points` (one view); None
@@ -315,7 +315,7 @@ pub fn centermark_set(picks: &[CmCircle], o: &CentermarkOpts) -> (Vec<(Annotatio
             let angle = if o.pattern { (c.center[1] - pc[1]).atan2(c.center[0] - pc[0]) } else { 0.0 };
             new.push(mark(c, angle));
             if o.radial_lines {
-                new.push((AnnotationKind::Centerline { view, a: pc, b: c.center }, vec![]));
+                new.push((AnnotationKind::Centerline { view, a: pc, b: c.center, tips: [0.0; 2] }, vec![]));
             }
         }
         if o.bolt_circle && centers.len() >= 2 {
@@ -337,7 +337,7 @@ pub fn centermark_set(picks: &[CmCircle], o: &CentermarkOpts) -> (Vec<(Annotatio
         }
         if o.connecting {
             for w in picks.windows(2) {
-                new.push((AnnotationKind::Centerline { view, a: w[0].center, b: w[1].center }, vec![]));
+                new.push((AnnotationKind::Centerline { view, a: w[0].center, b: w[1].center, tips: [0.0; 2] }, vec![]));
             }
         }
     }
@@ -1178,7 +1178,7 @@ impl SheetPick<'_> {
                 });
                 let (sa, sb) = sketch_line.or_else(|| {
                     sheet.annotations.iter().find_map(|a| {
-                        let AnnotationKind::Centerline { view, a: pa, b: pb } = &a.kind else { return None };
+                        let AnnotationKind::Centerline { view, a: pa, b: pb, .. } = &a.kind else { return None };
                         let pl = self.placement(*view)?;
                         let (sa, sb) = (pl.to_sheet(*pa), pl.to_sheet(*pb));
                         (views::dist_to_segment(c, sa, sb) < tol).then_some((sa, sb))
