@@ -3185,8 +3185,8 @@ impl PartStudioView {
                 }
                 // Near a hovered edge's midpoint the midpoint becomes (or
                 // stops being) the target without a new pick (not while
-                // Select other is open; in a sketch only with no tool on).
-                if self.sketch.as_ref().is_none_or(|s| s.tool == crate::sketch_mode::Tool::Select) && self.ui.select_other.is_none() && self.hover.is_some() && (self.ui.midpoint_armed.is_some() || self.ui.hover_pick.as_ref().is_some_and(|t| matches!(t.kind, PickKind::Edge | PickKind::SketchCurve))) && self.update_hover(cx) {
+                // Select other is open; in a sketch only with no tool or Dimension on).
+                if self.sketch.as_ref().is_none_or(|s| matches!(s.tool, crate::sketch_mode::Tool::Select | crate::sketch_mode::Tool::Dimension)) && self.ui.select_other.is_none() && self.hover.is_some() && (self.ui.midpoint_armed.is_some() || self.ui.hover_pick.as_ref().is_some_and(|t| matches!(t.kind, PickKind::Edge | PickKind::SketchCurve))) && self.update_hover(cx) {
                     self.refresh_scene(false, cx);
                 }
                 // Hovering a manipulator arrow outlines it (Onshape).
@@ -4503,7 +4503,14 @@ impl PartStudioView {
     fn on_clear_selection(&mut self, _: &ClearSelection, _: &mut Window, cx: &mut Context<Self>) {
         // With a dialog open, Space belongs to the focused control (it
         // toggles a checkbox, Onshape); the selection lives in the fields.
-        if self.edit.is_some() && self.sketch.is_none() {
+        if let Some(d) = self.edit.as_ref().filter(|_| self.sketch.is_none()).map(|e| e.dialog.clone()) {
+            // The keyboard out of the dialog, it clears the active field, which takes the keyboard back (live
+            // sel27-clear-in-dialog s10: an edge picked, an empty click, Space).
+            if d.read(cx).keyboard_left && !d.read(cx).active_refs().is_empty() {
+                self.clear_selection_from_menu(cx);
+                d.update(cx, |d, _| d.keyboard_left = false);
+                return;
+            }
             cx.propagate();
             return;
         }

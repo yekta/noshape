@@ -792,6 +792,55 @@ fn a_drag_across_a_face_keeps_the_fillet_field(cx: &mut TestAppContext) {
     assert_eq!(now, (Some("field".to_string()), Some(0)), "the drag picks nothing and the field keeps the keyboard ({picked})");
 }
 
+/// Live sel27-clear-in-dialog s10: an edge picked in a new Fillet and the keyboard out of the dialog, Space empties
+/// Entities to fillet, which takes the keyboard back.
+#[gpui::test]
+fn space_empties_the_active_field_with_the_keyboard_out_of_the_dialog(cx: &mut TestAppContext) {
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "fl-fillet-space", Some(starts["block"].clone()));
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("fillet", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().unwrap().dialog.clone());
+    let edge = cx.update(|cx| view.read(cx).display.bodies[0].edge_refs[0].clone());
+    dialog.update(cx, |d, cx| d.add_pick(edge, cx));
+    // As a click in the graphics leaves it.
+    dialog.update(cx, |d, _| d.keyboard_left = true);
+    cx.update_window(window, |_, w, cx| { let f = view.read(cx).focus.clone(); w.focus(&f, cx); }).unwrap();
+    draw(cx, window);
+    let state = |cx: &mut TestAppContext| {
+        let s = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+        (cx.update(|cx| dialog.read(cx).active_refs().len()), s["focus"]["kind"].as_str().map(str::to_string))
+    };
+    assert_eq!(state(cx), (1, Some("none".to_string())), "an edge in, the keyboard out");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("space");
+    draw(cx, window);
+    assert_eq!(state(cx), (0, Some("field".to_string())), "Space empties the field, which has the keyboard");
+}
+
+/// Live fields-helix-end-point-profiles-3 s5: a press on a computed, greyed value (Helix's Computed revolutions) takes
+/// the keyboard from the dialog's field; nothing is focused.
+#[gpui::test]
+fn a_press_on_a_computed_value_leaves_nothing_focused(cx: &mut TestAppContext) {
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "fl-helix-computed", Some(starts["block"].clone()));
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("helix", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().unwrap().dialog.clone());
+    dialog.update(cx, |d, cx| d.set_value("endType", noshape_model::params::ParamValue::Enum("END_POINT".into()), cx));
+    draw(cx, window);
+    let focus = |cx: &mut TestAppContext| cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)["focus"]["kind"].as_str().map(str::to_string)).unwrap();
+    assert_eq!(focus(cx).as_deref(), Some("field"), "a selection field has the keyboard");
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let at = vcx.debug_bounds("ro-actualRevolutions").expect("Computed revolutions shown").center();
+    vcx.simulate_click(at, Modifiers::default());
+    draw(cx, window);
+    assert_eq!(focus(cx).as_deref(), Some("none"), "nothing after a press on the computed value");
+}
+
 /// Live gd457-extrude-drag s11: a box dragged in a new Extrude that picks nothing leaves its Faces field the keyboard;
 /// one that picks the block's faces takes it away (a graphics pick).
 #[gpui::test]
