@@ -38,6 +38,9 @@ Answered today since 12:20, nothing more to do: CE438, THINREACH-PART-2, TRANSFO
 3. asm41-over-two-fastened: hm1223-asmtip t2 confirms t1 (the tooltip's values, posted 13:41).
 4. In the land queue: e70cea13, "live2: six more assembly drags recorded again …" with the earlier "three assembly drags …" (LAND_BIG_DELETE=1, on purpose: the takes replace the old ones).
 5. qa's sample has no other doubtful take open (checked 13:45). Then re-check relay and REQUESTS: "queue empty".
+- Lanes at 13:47, first and second takes queued: L4 tilebelow t1, t2. L2 asmtip t2, then var64a t1, var64b t1, var64a t2, var64b t2 (their state file: rt/st/<take> -> .nstate-uip-var64.json). Check them with `python3 c422/fails.py <take>…`; l24/c425/cmp.py NAME… compares t1, t2 and the landed recording (names without hm1223-).
+- Read so far: asmtip t1. Not read: tilebelow, var64a, var64b, asmtip t2. Everything recorded before them is read, and its dumps are deleted.
+- Print less per call: only the states a question needs (lead 13:46).
 - REST 429 at 13:40 (two scripts side by side, Retry-After 14 s): one script at a time, never two.
 - Ruling 12-23 10:20 (docs/DESIGN.md): looks are ours now. No recordings whose only aim is Onshape's look (colours, sizes, icons, shadows); which state shows when, what wins a click, wording, order and timing still count.
 - Lesson: live scales the whole sketch at its first dimension. Never compute world or px points before it; give a throw-away circle the first dimension, or draw at size without one.
