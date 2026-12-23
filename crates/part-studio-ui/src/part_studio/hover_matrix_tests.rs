@@ -2369,6 +2369,95 @@ fn the_mate_connector_feature_infers_as_live(cx: &mut TestAppContext) {
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
+/// Live mc-infer-1122 (3.9 px/mm, iso), the Mate connector feature open. ps-cyl2, -cyl14, -cyl18, -cylL10: a cylinder's
+/// side lights with the connector at the axis midpoint, 7 px below the top rim too; its rim, the connector at that
+/// circle's centre, only near it. ps-corner: a vertex's core is white. ps-ctop: a round cap's middle has a white mark
+/// under the connector (its rim's centre). After the pick (picked-ps) an edge midpoint, a corner and a face show nothing.
+#[gpui::test]
+fn the_mate_connector_feature_marks_a_cylinder_a_vertex_and_a_cap_as_live(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "20 mm", "operationType": "NEW" } },
+        { "type": "newSketch", "name": "Sketch 2", "plane": "Top", "shapes": [{ "circle": [[70, 15], [80, 15]] }] },
+        { "type": "extrude", "name": "Extrude 2", "params": { "entities": ["Sketch 2 region 0"], "endBound": "BLIND", "depth": "20 mm", "operationType": "NEW" } }
+    ] });
+    let m = matrix_studio_from(cx, "mc-cyl-side", start);
+    wait_until(cx, m.window, |cx| m.view.read(cx).display.bodies.len() == 2 && !m.view.read(cx).ui_busy());
+    cx.update(|cx| m.view.read(cx).viewport.clone()).update(cx, |vp, cx| {
+        vp.camera.target = DVec3::new(0.045, 0.015, 0.01);
+        vp.camera.distance = 0.255e-3 * vp.size().y / (2.0 * (vp.camera.fov_y * 0.5).tan());
+        vp.request_frame(cx);
+    });
+    m.park(cx);
+    cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| v.start_feature("mateConnector", w, cx))).unwrap();
+    wait_until(cx, m.window, |cx| !m.view.read(cx).ui_busy());
+    let mut wrong = Vec::new();
+    for (name, on, z, side) in [
+        ("cyl2", [70., 5., 2.], 0., false),
+        ("cyl14", [70., 5., 14.], 10., true),
+        ("cyl18", [70., 5., 18.], 10., true),
+        ("cylL10", [60.5, 15., 10.], 10., true),
+    ] {
+        m.park(cx);
+        let at = m.exact(cx, on);
+        m.pointer.move_to(cx, &m.view, at + DVec2::new(2.0, 0.0));
+        m.pointer.move_to(cx, &m.view, at);
+        wait_until(cx, m.window, |cx| m.view.read(cx).inference_choice().is_some());
+        let (choice, hover) = cx.update(|cx| {
+            let v = m.view.read(cx);
+            (v.inference_choice().map(|p| p.frame.origin * 1e3), v.hover.clone())
+        });
+        if choice.is_none_or(|c| c.distance(DVec3::new(70., 15., z)) > 1e-3) || matches!(hover, Some(Reference::Face(_))) != side {
+            wrong.push(format!("{name}: connector {choice:?} (live z {z}), hover {hover:?} (live the {})", if side { "side" } else { "bottom rim" }));
+        }
+    }
+    let to = |cx: &mut TestAppContext, on: [f64; 3]| {
+        m.park(cx);
+        let at = m.exact(cx, on);
+        m.pointer.move_to(cx, &m.view, at + DVec2::new(3.0, 0.0));
+        m.pointer.move_to(cx, &m.view, at);
+        at.round()
+    };
+    let white = |f: &(u32, u32, Vec<[u8; 3]>), at: DVec2| {
+        let px = |x: i32, y: i32| f.2[((at.y as i32 + y) as u32 * f.0 + (at.x as i32 + x) as u32) as usize];
+        (-4..=4).flat_map(|y| (-7..=7).map(move |x| (x, y))).map(|(x, y)| px(x, y)).filter(|c| c.iter().min() >= Some(&0xe0) && c.iter().max().unwrap() - c.iter().min().unwrap() <= 8).count()
+    };
+    for (name, on, least) in [("ps-corner", [40., 0., 20.], 24), ("ps-ctop", [70., 15., 20.], 8)] {
+        let at = to(cx, on);
+        wait_until(cx, m.window, |cx| m.view.read(cx).inference_marks().is_some());
+        let n = white(&m.frame(cx), at);
+        if n < least {
+            wrong.push(format!("{name}: {n} white px in its middle, at least {least} as live"));
+        }
+    }
+    // An edge midpoint's square, seen from a face (white px).
+    for (name, on, least) in [("ps-fc", [20., 15., 20.], 18), ("ps-frontc", [20., 0., 10.], 33)] {
+        to(cx, on);
+        wait_until(cx, m.window, |cx| m.view.read(cx).inference_choice().is_some());
+        let mid = m.exact(cx, [20., 0., 20.]).round();
+        let n = white(&m.frame(cx), mid);
+        if n < least {
+            wrong.push(format!("{name}: {n} white px in the edge midpoint's square, at least {least} as live"));
+        }
+    }
+    // The pick, at the block top's centroid.
+    let at = to(cx, [20., 15., 20.]);
+    wait_until(cx, m.window, |cx| m.view.read(cx).inference_choice().is_some());
+    m.pointer.click(cx, &m.view, at);
+    wait_until(cx, m.window, |cx| !m.view.read(cx).ui_busy());
+    m.park(cx);
+    let rest = m.frame(cx);
+    for (name, on) in [("an edge midpoint", [20., 0., 20.]), ("a corner", [40., 0., 20.]), ("the front face", [20., 0., 10.])] {
+        to(cx, on);
+        let changed = m.frame(cx).2.iter().zip(&rest.2).filter(|(p, q)| p.iter().zip(*q).any(|(a, b)| a.abs_diff(*b) > 8)).count();
+        if changed > 10 {
+            wrong.push(format!("after the pick, {name} hovered: {changed} px changed (live none)"));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
 /// Live sel-see-through-1122: the block's bottom face alone selected (hidden in the iso view): the fills stay as they
 /// were (no see-through amber), its boundary drawn orange over the part, so its back edge shows through the top.
 #[gpui::test]

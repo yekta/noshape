@@ -98,7 +98,7 @@ impl PartStudioView {
             return false;
         }
         i.choice = choice;
-        let marks = points.iter().map(|p| scene_builder::InferenceMark::new(p.frame.origin, p.frame.x(), p.frame.z(), &p.reference));
+        let marks = points.iter().map(|p| scene_builder::InferenceMark::new(p.frame.origin, p.frame.x(), p.frame.z(), &p.reference).doubled(p.rim_centre_too));
         // A vertex: its white corner mark; its connector glyph only reached from its face or edge (live mc-infer-1122
         // reach-ps-corner d=6..0, qa FEEL-MC-VERTEX-FROM-FACE).
         let vertex = matches!(i.on, Reference::Vertex(_));
@@ -110,6 +110,11 @@ impl PartStudioView {
     /// ps-frontc).
     pub(super) fn origin_marked(&self, cx: &App) -> bool {
         self.inference_marks().filter(|_| self.inference_applies(cx)).is_some_and(|m| m.marks_at(glam::DVec3::ZERO))
+    }
+
+    /// Whether the hovered vertex shows its white corner mark alone, no connector glyph.
+    pub(super) fn vertex_marked(&self, cx: &App) -> bool {
+        self.inference_applies(cx) && self.ui.inference.as_ref().is_some_and(|i| i.marks.is_some() && !i.glyph && matches!(i.on, Reference::Vertex(_)))
     }
 
     /// The marks to draw (with the camera's other glyphs).

@@ -4322,7 +4322,7 @@ impl AssemblyView {
             .iter()
             .map(|p| {
                 let w = t.mul(&p.frame);
-                crate::scene_builder::InferenceMark::new(w.origin, w.x(), w.z(), &p.reference)
+                crate::scene_builder::InferenceMark::new(w.origin, w.x(), w.z(), &p.reference).doubled(p.rim_centre_too)
             })
             .collect();
         let chosen = (0..marks.len()).min_by(|a, b| marks[*a].origin.distance(spot).total_cmp(&marks[*b].origin.distance(spot)))?;

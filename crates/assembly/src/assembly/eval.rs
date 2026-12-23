@@ -2059,6 +2059,8 @@ pub struct InferencePoint {
     pub align: Option<Reference>,
     /// Frame in studio coordinates.
     pub frame: Frame,
+    /// A circular edge's centre lies there too (a round cap's centroid): live marks both.
+    pub rim_centre_too: bool,
 }
 
 impl InferencePoint {
@@ -2318,11 +2320,12 @@ pub fn inference_candidates(ctx: &Arc<Context>, body: Option<&BodyId>, on: &Refe
     }
     let mut out: Vec<InferencePoint> = Vec::new();
     for (r, align) in refs {
-        if let Some(f) = resolve_connector_aligned(ctx, body, &r, align.as_ref(), units)
-            && !out.iter().any(|p| p.frame.origin.distance(f.origin) < 1e-9 && p.frame.z().dot(f.z()) > 0.9999)
-        {
-            out.push(InferencePoint { reference: r, align, frame: f });
+        let Some(f) = resolve_connector_aligned(ctx, body, &r, align.as_ref(), units) else { continue };
+        if let Some(p) = out.iter_mut().find(|p| p.frame.origin.distance(f.origin) < 1e-9 && p.frame.z().dot(f.z()) > 0.9999) {
+            p.rim_centre_too |= matches!(r, Reference::Implicit { inference: Inference::CenterRim, .. });
+            continue;
         }
+        out.push(InferencePoint { reference: r, align, frame: f, rim_centre_too: false });
     }
     out
 }

@@ -1675,11 +1675,14 @@ pub struct Highlighting<'a> {
     pub hovered_too: &'a [Reference],
     /// The sketch being edited: its selected regions take the sketch's amber fill, not a picked region's tint.
     pub editing_sketch: Option<FeatureId>,
+    /// The hovered vertex is under a mate connector field's white corner mark: its disc depth-tested, the mark over its
+    /// middle (live mc-infer-1122 ps-corner), as the assembly's `hover_vertex_open`.
+    pub vertex_marked: bool,
 }
 
 #[allow(clippy::too_many_arguments)]
 pub fn with_highlights(built: &BuiltScene, display: &StudioDisplay, selection: &[Reference], hover: Option<&Reference>, accent: &[Reference], extra: Vec<Instance>, mode: Highlighting, up: &Uploader) -> Scene {
-    let Highlighting { errors, dialog, untinted_parts, untinted_faces, regions_outlined, curves_hovered, faces_hovered, hovered_too, editing_sketch } = mode;
+    let Highlighting { errors, dialog, untinted_parts, untinted_faces, regions_outlined, curves_hovered, faces_hovered, hovered_too, editing_sketch, vertex_marked } = mode;
     let _t = noshape_render::perf::scope("s.with_highlights");
     let mut scene = Scene { instances: built.scene.instances[..built.static_instances].to_vec(), states: vec![0; built.picks.len() + 1], clip: built.scene.clip, clip_extra: built.scene.clip_extra.clone(), clip_selected: built.scene.clip_selected, clip_hovered: [false; 3], compare: built.scene.compare, preview_mix: built.scene.preview_mix, section_interference: built.scene.section_interference, hover_outline: false, hover_outline_rgb: None, body_outline: false, body_outline_rgb: None, no_occlusion: built.scene.no_occlusion };
     let mut overlay_pts = PointData::default();
@@ -1813,7 +1816,8 @@ pub fn with_highlights(built: &BuiltScene, display: &StudioDisplay, selection: &
                             overlay_pts.points.push(PointSprite { position: p, color: lin_to_u8(err_color), pick_id: 0, size: 8.0, style: LineSegment::ON_TOP, _pad: 0 });
                         } else {
                             let c = if flag == state::HOVER { hov_color } else { sel_color };
-                            overlay_pts.points.extend(vertex_disc(p, lin_to_u8(c)));
+                            let under = vertex_marked && flag == state::HOVER;
+                            overlay_pts.points.extend(vertex_disc(p, lin_to_u8(c)).map(|p| PointSprite { style: if under { p.style & !LineSegment::ON_TOP } else { p.style }, ..p }));
                         }
                     }
                 }
@@ -2540,6 +2544,9 @@ pub fn connector_glyphs(display: &StudioDisplay, lit: impl Fn(&Reference) -> Con
 /// Shared by the Part Studio (Mate connector, in-feature connectors) and the assembly (mates, snap mode).
 pub struct InferenceMarks {
     marks: Vec<InferenceMark>,
+    /// The mark of the point lying with the chosen one: over its glyph's disc, under the glyph's lines (live
+    /// mc-infer-1122 ps-ctop).
+    doubled: Option<InferenceMark>,
     glyph: ConnectorGlyphs,
 }
 
@@ -2550,10 +2557,13 @@ pub struct InferenceMark {
     pub x: DVec3,
     pub z: DVec3,
     pub shape: MarkShape,
+    /// Another point lies there (a round cap's centroid and its rim's centre): its mark shows under the chosen one's
+    /// glyph (live mc-infer-1122 ps-ctop; none on a block's face or on the rim alone).
+    pub doubled: bool,
 }
 
 /// Live (psui/hole-mc-1851/4, asm/mc-infer-1122 ps-frontc): a corner's mark is a ~12 px disc, an edge midpoint's a
-/// ~7 px square, the other points' (a cap's centre) a ~12 px disc with a grey inner ring at half its radius (asm-cylL10
+/// ~8.8 px square (fitted to ps-fc's and ps-frontc's pixels), the other points' (a cap's centre) a ~12 px disc with a grey inner ring at half its radius (asm-cylL10
 /// 13 x 7 px on the cap, qa FEEL-MC-MARKER-LOOK-ASM), all lying in the point's plane (ellipses and rhombi at an angle),
 /// white with a thin grey rim.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -2572,19 +2582,23 @@ impl InferenceMark {
             Reference::Implicit { inference: Inference::Midpoint, on } if matches!(**on, Reference::Edge(_)) => MarkShape::Midpoint,
             _ => MarkShape::Point,
         };
-        Self { origin, x, z, shape }
+        Self { origin, x, z, shape, doubled: false }
+    }
+
+    pub fn doubled(self, doubled: bool) -> Self {
+        Self { doubled, ..self }
     }
 }
 
 impl From<(DVec3, DVec3, DVec3)> for InferenceMark {
     fn from((origin, x, z): (DVec3, DVec3, DVec3)) -> Self {
-        Self { origin, x, z, shape: MarkShape::Point }
+        Self { origin, x, z, shape: MarkShape::Point, doubled: false }
     }
 }
 
 const MARK_CORNER_PX: f64 = 6.0;
 const MARK_POINT_PX: f64 = 6.0;
-const MARK_MIDPOINT_PX: f64 = 3.5;
+const MARK_MIDPOINT_PX: f64 = 4.4;
 
 impl InferenceMarks {
     /// Whether a mark sits at `p` (its white disc covers the Origin glyph there, live mc-infer-1122 r6 ps-frontc).
@@ -2596,20 +2610,22 @@ impl InferenceMarks {
     pub fn new<P: Into<InferenceMark>>(points: impl IntoIterator<Item = P>, chosen: Option<usize>) -> Arc<Self> {
         let mut marks = Vec::new();
         let mut items = Vec::new();
+        let mut doubled = None;
         for (i, m) in points.into_iter().map(Into::into).enumerate() {
             if Some(i) == chosen {
                 items.push((m.origin, m.x, m.z.cross(m.x), m.z, ConnectorLook::Hovered));
+                doubled = m.doubled.then_some(m);
             } else {
                 marks.push(m);
             }
         }
-        Arc::new(Self { marks, glyph: ConnectorGlyphs { items, picks: Vec::new(), opacity: 1.0 } })
+        Arc::new(Self { marks, doubled, glyph: ConnectorGlyphs { items, picks: Vec::new(), opacity: 1.0 } })
     }
 }
 
 impl noshape_render::camera_geometry::CameraGeometry for InferenceMarks {
     fn key(&self) -> Option<u64> {
-        Some(noshape_render::camera_geometry::key_of("InferenceMarks", &(&self.marks, &self.glyph.items, &self.glyph.picks)))
+        Some(noshape_render::camera_geometry::key_of("InferenceMarks", &(&self.marks, &self.doubled, &self.glyph.items, &self.glyph.picks)))
     }
 
     /// In a feature preview's top layer (compare::POST), with the lit edges drawn again over the preview: the glyph's
@@ -2623,14 +2639,22 @@ impl noshape_render::camera_geometry::CameraGeometry for InferenceMarks {
 impl InferenceMarks {
     fn instances(&self, view: &noshape_render::camera_geometry::View, up: &Uploader) -> Vec<Instance> {
         let mut out = noshape_render::camera_geometry::CameraGeometry::build(&self.glyph, view, up);
-        if self.marks.is_empty() {
+        out.extend(Self::discs(&self.marks, 22, view, up));
+        out.extend(Self::discs(self.doubled.as_slice(), 30, view, up));
+        out
+    }
+
+    /// The marks' white discs and grey rims.
+    fn discs(marks: &[InferenceMark], layer: i32, view: &noshape_render::camera_geometry::View, up: &Uploader) -> Vec<Instance> {
+        let mut out = Vec::new();
+        if marks.is_empty() {
             return out;
         }
         const N: usize = 24;
         let f = |p: DVec3| -> [f32; 3] { p.as_vec3().into() };
         let mut m = MeshData { positions: Vec::new(), normals: Vec::new(), pick_ids: Vec::new(), indices: Vec::new() };
         let mut rim = LineData::default();
-        for mk in &self.marks {
+        for mk in marks {
             let Some(px) = view.world_per_px(mk.origin) else { continue };
             let (z, x) = (mk.z.normalize_or_zero(), mk.x.normalize_or_zero());
             let y = z.cross(x);
@@ -2668,8 +2692,8 @@ impl InferenceMarks {
         // Also on top, under the lines: a cylinder's far cap centre shows through its side (live mc-infer-1122 cyl10/14,
         // qa FEEL-MC-CAP-MARKER-HIDDEN); a visible one over its face's boundary line as before.
         for top in [true, false] {
-            let disc = Instance::new(Drawable::Mesh(mesh.clone())).with_color([white[0], white[1], white[2], 1.0]).unlit().unpickable().pick_through().ignore_clip().layer(22);
-            let ring = Instance::new(Drawable::Lines(rim.clone())).per_primitive_color().unpickable().ignore_clip().layer(22);
+            let disc = Instance::new(Drawable::Mesh(mesh.clone())).with_color([white[0], white[1], white[2], 1.0]).unlit().unpickable().pick_through().ignore_clip().layer(layer);
+            let ring = Instance::new(Drawable::Lines(rim.clone())).per_primitive_color().unpickable().ignore_clip().layer(layer);
             out.extend(if top { [disc.on_top(), ring.on_top()] } else { [disc, ring] });
         }
         out

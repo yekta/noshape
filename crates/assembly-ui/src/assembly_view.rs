@@ -1901,7 +1901,7 @@ impl AssemblyView {
                 .iter()
                 .map(|p| {
                     let w = t.mul(&p.frame);
-                    crate::scene_builder::InferenceMark::new(w.origin, w.x(), w.z(), &p.reference)
+                    crate::scene_builder::InferenceMark::new(w.origin, w.x(), w.z(), &p.reference).doubled(p.rim_centre_too)
                 })
                 .collect();
             // A vertex's own point: its white corner mark over the vertex's hover disc, no connector glyph (live
