@@ -1,8 +1,6 @@
 //! The two-tone icons of the new look (`icons/flat/*.svg`, docs/DESIGN.md "Icons"): their files name roles
 //! (`var(--primary)`), which get a theme's colours here. Classic keeps its own art.
 
-use std::sync::LazyLock;
-
 /// A role and its colour (`0xrrggbbaa`) in the light and the dark theme.
 type Role = (&'static str, u32, u32);
 
@@ -22,11 +20,7 @@ const ICON_ROLES: [Role; 9] = [
 /// The share of an ink's strength that a secondary shape gets when the whole icon is one colour.
 const SECONDARY_ALPHA: u32 = 0x73;
 
-/// Whether the app shows the new look (`NOSHAPE_THEME=light|dark`).
-pub fn new_look() -> bool {
-    static NEW: LazyLock<bool> = LazyLock::new(|| matches!(std::env::var("NOSHAPE_THEME").as_deref(), Ok("light" | "dark")));
-    *NEW
-}
+pub use noshape_scene::view_look::new_look;
 
 /// `svg` in the light or dark theme's colours.
 pub fn themed(svg: &[u8], dark: bool) -> Vec<u8> {

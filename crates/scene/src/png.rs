@@ -9,7 +9,7 @@ use noshape_render::{Camera, RenderParams, Renderer, Scene, StandardView, Style}
 /// Studio view applies live).
 pub fn viewport_style(g: &GraphicsPrefs) -> Style {
     let s = crate::graphics_prefs::lin3(g.specular);
-    Style { specular: [s[0], s[1], s[2], g.shininess], construction_dash: g.construction, ambient_occlusion: g.ambient_occlusion, ..Style::default() }
+    Style { specular: [s[0], s[1], s[2], g.shininess], construction_dash: g.construction, ambient_occlusion: g.ambient_occlusion, look: crate::view_look::current(g), ..Style::default() }
 }
 
 /// A camera looking from `view` that frames the box tightly (projected

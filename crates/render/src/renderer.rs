@@ -52,6 +52,8 @@ const SLOTS_COMPARE_BASE: usize = 4;
 const SLOTS_COMPARE_TARGET: usize = 5;
 /// A feature preview's [`crate::scene::compare::POST`] lines over the "with" layer.
 const SLOTS_PREVIEW_POST: usize = 6;
+/// What casts the ground shadow.
+const SLOTS_GROUND: usize = 7;
 
 /// Polygon offsets as Onshape sets them (webgl bundle `setZOffset(z)` =
 /// `polygonOffset(z / 29, z)`; MAXIMUM_Z_OFFSET 29, PART_FACES_Z_OFFSET 27,
@@ -195,10 +197,10 @@ fn oct_normal(n: [f32; 3]) -> [i16; 2] {
 
 #[repr(C)]
 #[derive(Clone, Copy, Pod, Zeroable)]
-struct Globals {
-    view_proj: [[f32; 4]; 4],
-    camera_pos: [f32; 4],
-    camera_fwd: [f32; 4],
+pub(crate) struct Globals {
+    pub view_proj: [[f32; 4]; 4],
+    pub camera_pos: [f32; 4],
+    pub camera_fwd: [f32; 4],
     camera_up: [f32; 4],
     viewport: [f32; 4],
     clip: [f32; 4],
@@ -225,6 +227,7 @@ struct Globals {
     compare: [f32; 4],
     /// x its far distance, y compare on (1), z the mix alpha.
     compare2: [f32; 4],
+    pub look: crate::look::LookUniform,
 }
 
 #[repr(C)]
@@ -1534,6 +1537,15 @@ fn indexed_lines() -> bool {
     *INDEXED.get_or_init(|| std::env::var("NOSHAPE_PERF_LINES").is_ok_and(|v| v == "indexed"))
 }
 
+/// The ground shadow, right over the background.
+fn draw_ground(pass: &mut wgpu::RenderPass, ground: Option<&crate::ground_shadow::GroundQuad>, bind_color: &wgpu::BindGroup) {
+    let Some((pipeline, bind)) = ground else { return };
+    pass.set_pipeline(pipeline);
+    pass.set_bind_group(0, bind, &[]);
+    pass.draw(0..6, 0..1);
+    pass.set_bind_group(0, bind_color, &[]);
+}
+
 fn draw_lists(pass: &mut wgpu::RenderPass, lists: &DrawLists, instances: &[Instance], pipelines: &Pipelines, bind_inst: &wgpu::BindGroup, mode: DrawMode) {
     let DrawMode { pick, mask, caps, outline, hover_mask, body_mask, depth_samples, planes_write_depth } = mode;
     pass.set_bind_group(1, bind_inst, &[]);
@@ -1897,6 +1909,7 @@ fn make_globals(scene: &Scene, camera: &Camera, width: u32, height: u32, dpr: f3
         depth_unit: [onshape_depth_unit(camera, bounds, aspect, scene_radius) as f32, s.lit_line_px, pixel_angle, ortho_depth],
         compare,
         compare2,
+        look: (&s.look).into(),
     }
 }
 
@@ -2488,6 +2501,8 @@ struct Pipelines {
     /// Compare mode: a version's depth and normal; the mix of both versions
     /// over the "under" one.
     compare_dn: Lazy,
+    /// Compiled when the first ground shadow is drawn (Classic has none).
+    ground: Lazy,
     compare_mix: Lazy,
     /// Line quads drawn indexed ([`QUAD_INDEX_SLOTS`] slots) under `NOSHAPE_PERF_LINES=indexed`; `None` by default.
     quad_index: Option<wgpu::Buffer>,
@@ -2610,6 +2625,8 @@ pub struct Renderer {
     /// Globals of the visible-depth sampling pass (its own, so it can share a
     /// submission with the pick pass).
     globals_sample: wgpu::Buffer,
+    ground_shadow: Option<crate::ground_shadow::GroundShadow>,
+    bind_ground: Option<wgpu::BindGroup>,
     states: wgpu::Buffer,
     states_capacity: u64,
     inst_buffer: wgpu::Buffer,
@@ -2619,7 +2636,7 @@ pub struct Renderer {
     bind_sample: Option<wgpu::BindGroup>,
     /// Draw-order buffers ([`SLOTS_COLOR`], [`SLOTS_PICK`],
     /// [`SLOTS_SAMPLE`]) and their instance bind groups.
-    slot_buffers: [SlotBuffer; 7],
+    slot_buffers: [SlotBuffer; 8],
     /// GPU copies of the state / instance buffers (skip unchanged uploads).
     last_states: Vec<u32>,
     last_inst: Vec<u8>,
@@ -3082,6 +3099,8 @@ impl Renderer {
             globals_color,
             globals_pick,
             globals_sample,
+            ground_shadow: None,
+            bind_ground: None,
             states,
             states_capacity,
             inst_buffer,
@@ -3252,6 +3271,8 @@ impl Renderer {
         let image_opaque = lazy(LayoutKind::Image, P { label: "image", vs: "vs_image", fs: "fs_image_opaque", buffers: IMAGE_BUFFERS, format: COLOR_FORMAT, blend: premul, depth: Some((true, ge)), bias: none, samples: msaa }, PLAIN);
         let image_soft = lazy(LayoutKind::Image, P { label: "image-soft", vs: "vs_image", fs: "fs_image_soft", buffers: IMAGE_BUFFERS, format: COLOR_FORMAT, blend: premul, depth: Some((false, ge)), bias: none, samples: msaa }, PLAIN);
         let image_blend = lazy(LayoutKind::Image, P { label: "image-blend", vs: "vs_image", fs: "fs_image_blend", buffers: IMAGE_BUFFERS, format: COLOR_FORMAT, blend: premul, depth: Some((false, ge)), bias: none, samples: msaa }, PLAIN);
+        let nearest = wgpu::BlendComponent { src_factor: wgpu::BlendFactor::One, dst_factor: wgpu::BlendFactor::One, operation: wgpu::BlendOperation::Max };
+        let ground = lazy(LayoutKind::Main, P { label: "ground-shadow", vs: "vs_mesh", fs: "fs_ground", buffers: MESH_BUFFERS, format: crate::ground_shadow::FORMAT, blend: Some(wgpu::BlendState { color: nearest, alpha: nearest }), depth: None, bias: wgpu::DepthBiasState::default(), samples: 1 }, PLAIN);
         let compare_dn = lazy(LayoutKind::Main, P { label: "compare-dn", vs: "vs_mesh", fs: "fs_compare_dn", buffers: MESH_BUFFERS, format: COMPARE_DN_FORMAT, blend: None, depth: Some((true, ge)), bias: face, samples: 1 }, PLAIN);
         // The whole silhouette, depth ignored: live draws a hovered part's outline through the parts in front.
         let mesh_hover_mask = lazy(LayoutKind::Main, P { label: "hover-mask", vs: "vs_mesh", fs: "fs_hover_mask", buffers: MESH_BUFFERS, format: crate::hover_outline::MASK_FORMAT, blend: None, depth: Some((false, wgpu::CompareFunction::Always)), bias: face, samples: msaa }, PLAIN);
@@ -3302,6 +3323,7 @@ impl Renderer {
             image_soft,
             image_blend,
             compare_dn,
+            ground,
             compare_mix,
             quad_index: indexed_lines().then(|| {
                 // Slot k's six vertices are k·6 + [0, 1, 2, 0, 2, 5]: `line_vertex`'s corners 3 and 4 repeat 0 and 2,
@@ -3338,6 +3360,40 @@ impl Renderer {
         self.bind_color = Some(mk(&self.globals_color));
         self.bind_pick = Some(mk(&self.globals_pick));
         self.bind_sample = Some(mk(&self.globals_sample));
+        self.bind_ground = self.ground_shadow.as_ref().map(|s| mk(&s.globals));
+    }
+
+    /// The ground shadow behind a frame's parts, its map drawn again first when they changed.
+    fn ground_shadow(&mut self, scene: &Arc<Scene>, globals: &Globals, style: &Style, msaa: u32) -> Option<crate::ground_shadow::GroundQuad> {
+        if style.look.ground_shadow <= 0.0 || style.software || scene.compare.is_some() || scene.no_occlusion {
+            return None;
+        }
+        if self.ground_shadow.is_none() {
+            self.ground_shadow = Some(crate::ground_shadow::GroundShadow::new(&self.device));
+            self.rebuild_bind_groups();
+        }
+        let casters = self.ground_shadow.as_mut()?.changed(scene);
+        if let Some(casters) = casters {
+            let bind_inst = self.prepare_slots(SLOTS_GROUND, &casters);
+            let shadow = self.ground_shadow.as_ref()?;
+            self.queue.write_buffer(&shadow.globals, 0, bytemuck::bytes_of(&shadow.map_globals(globals)));
+            let (pipelines, bind_ground) = (self.pipelines.as_ref()?, self.bind_ground.as_ref()?);
+            let mut encoder = self.device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some("ground-shadow") });
+            shadow.encode(&mut encoder, |pass| {
+                pass.set_bind_group(0, bind_ground, &[]);
+                pass.set_bind_group(1, &bind_inst, &[]);
+                pass.set_bind_group(3, &self.compare_none, &[]);
+                pass.set_pipeline(&pipelines.ground);
+                for (slot, &i) in casters.iter().enumerate() {
+                    let Drawable::Mesh(m) = &scene.instances[i as usize].drawable else { continue };
+                    pass.set_vertex_buffer(0, m.0.vertices.slice(..));
+                    pass.set_index_buffer(m.0.indices.slice(..), m.0.index_format);
+                    pass.draw_indexed(0..m.0.index_count, 0, slot as u32..slot as u32 + 1);
+                }
+            });
+            self.queue.submit([encoder.finish()]);
+        }
+        self.ground_shadow.as_mut()?.quad(&self.device, &self.queue, globals, style.look.ground_shadow, msaa, (COLOR_FORMAT, depth_format()))
     }
 
     /// Upload a pass's draw order; the instance bind group reading it.
@@ -3722,6 +3778,7 @@ impl Renderer {
         drop(t_prep);
 
         let t_encode = perf::scope("r.encode_submit");
+        let ground = self.ground_shadow(&req.scene, &globals, &req.style, msaa);
         let Self { device, queue, pipelines, targets, bind_color, pending, ao, hover_outline, body_outline, timer, overlay_gpu, text_shading, section_caps, compare_none, .. } = self;
         let ao_on = ao_strength > 0.001 && ao.is_some() && !perf_overrides().skip_ao;
         let timer_slot = timer.as_ref().and_then(|t| t.free_slot());
@@ -3849,6 +3906,7 @@ impl Renderer {
             pass.set_bind_group(3, ts.compare.as_ref().map_or(&*compare_none, |c| &c.tint), &[]);
             pass.set_pipeline(&pipelines.background);
             pass.draw(0..3, 0..1);
+            draw_ground(&mut pass, ground.as_ref(), bind_color);
             draw_lists(&mut pass, &lists, &req.scene.instances, pipelines, &bind_inst, DrawMode { caps, outline, ..Default::default() });
         }
         if ao_strength > 0.001
@@ -3978,6 +4036,7 @@ impl Renderer {
                 pass.set_bind_group(3, &c.tint, &[]);
                 pass.set_pipeline(&pipelines.background);
                 pass.draw(0..3, 0..1);
+                draw_ground(&mut pass, ground.as_ref(), bind_color);
                 draw_lists(&mut pass, over, &req.scene.instances, pipelines, bind_over, DrawMode { outline, ..Default::default() });
             }
             if let Some(ao) = ao.as_ref().filter(|_| ao_on) {

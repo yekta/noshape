@@ -50,11 +50,20 @@ enum Row {
     Color(Color),
 }
 
+impl Row {
+    /// The ground shadow and the soft light belong to the new look.
+    fn shown(&self) -> bool {
+        noshape_scene::view_look::new_look() || !matches!(self, Row::Num(n) if ["shadow", "light"].contains(&n.key))
+    }
+}
+
 const GENERAL: &[(&str, &[Row])] = &[
     (
         "Viewport",
         &[
             Row::Num(Num { key: "ao", label: "Ambient occlusion", get: |g| g.ambient_occlusion, set: |g, v| g.ambient_occlusion = v, min: 0.0, max: 1.0, unit: "%", scale: 100.0, slider: true, hint: "Controls the intensity of ambient occlusion shading." }),
+            Row::Num(Num { key: "shadow", label: "Ground shadow", get: |g| g.ground_shadow, set: |g, v| g.ground_shadow = v, min: 0.0, max: 1.0, unit: "%", scale: 100.0, slider: true, hint: "Controls the intensity of the soft shadow under the parts." }),
+            Row::Num(Num { key: "light", label: "Soft light", get: |g| g.soft_light, set: |g, v| g.soft_light = v, min: 0.0, max: 1.0, unit: "%", scale: 100.0, slider: true, hint: "Controls how softly light wraps around the parts." }),
             Row::Num(Num { key: "fov", label: "Field of view", get: |g| g.fov_deg, set: |g, v| g.fov_deg = v, min: 20.0, max: 120.0, unit: "deg", scale: 1.0, slider: true, hint: "Controls the perspective camera field of view." }),
         ],
     ),
@@ -373,7 +382,7 @@ impl Render for GraphicsPrefsDialog {
             );
             if open {
                 let mut group = v_flex().relative().pl(px(24.)).child(div().absolute().left(px(10.)).top_0().bottom_0().w(px(1.)).bg(pal.border));
-                for row in rows.iter() {
+                for row in rows.iter().filter(|r| r.shown()) {
                     let key = match row {
                         Row::Num(n) => n.key,
                         Row::Color(c) => c.key,

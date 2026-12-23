@@ -882,6 +882,8 @@ pub struct Style {
     /// A software rasteriser draws it (llvmpipe, WARP, SwiftShader): each body at its coarsest display level (TICKETS
     /// P0 HEAVY-ASM-SOFTWARE-FRAME: a big assembly's frame took ~47 s at the finest levels).
     pub software: bool,
+    /// The theme's look.
+    pub look: crate::look::Look,
 }
 
 /// Graphics Onshape drops while the camera moves too slowly (webgl
@@ -1041,6 +1043,7 @@ impl Default for Style {
             msaa: 4,
             lit_line_px: 0.0,
             software: false,
+            look: Default::default(),
         }
     }
 }

@@ -2030,6 +2030,7 @@ impl Viewport {
         let bg = noshape_scene::palette::background();
         self.style.background_top = bg;
         self.style.background_bottom = bg;
+        self.style.look = noshape_scene::view_look::current(&crate::graphics_prefs::get(cx));
         self.style.software = self.gpu.is_software();
         // Interactive frames draw what the detail manager leaves in
         // (benchmarks can keep full detail: `NOSHAPE_PERF_DETAIL=full`).

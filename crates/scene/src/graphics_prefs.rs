@@ -13,6 +13,9 @@ use serde::{Deserialize, Serialize};
 pub struct GraphicsPrefs {
     /// Viewport: ambient occlusion intensity, 0..1.
     pub ambient_occlusion: f32,
+    /// Viewport: how much of the theme's ground shadow and soft light show, 0..1 (the new look; Classic has neither).
+    pub ground_shadow: f32,
+    pub soft_light: f32,
     /// Viewport: perspective field of view, degrees (20..120).
     pub fov_deg: f32,
     /// Shaded bodies: edge line width, px (0.1..3).
@@ -44,6 +47,8 @@ impl Default for GraphicsPrefs {
     fn default() -> Self {
         Self {
             ambient_occlusion: 0.375,
+            ground_shadow: 1.0,
+            soft_light: 1.0,
             fov_deg: 45.0,
             line_width: 1.0,
             shininess: 0.03,

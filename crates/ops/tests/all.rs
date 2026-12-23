@@ -35,3 +35,4 @@ mod smoke;
 mod spawn_guard;
 mod symmetric_mirror;
 mod twisted_vase;
+mod view_look_pictures;

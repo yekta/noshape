@@ -5,10 +5,9 @@ Every colour, width and strength comes from `[view3d]` in the theme. Pick radii 
 
 ## Rules for all of it
 
-- **Classic stays pixel for pixel.** The new shading sits behind a pipeline constant (`override new_look: bool`, as
-  `face_push` today), so Classic runs today's shader code, with no branch per pixel. A theme change makes the other
-  pipelines once (compiled ahead with the rest, `prewarm_shaders`). A test compares Classic frames with stored ones.
-- **Tokens arrive in one uniform block.** `Globals` gets the values that are constants in `shaders.wgsl` today
+- **Classic stays pixel for pixel.** The new light is one test of a uniform (`Look::light`), the same for every pixel, so a
+  theme change needs no other pipelines. Checked by comparing Classic pictures from before and after.
+- **Tokens arrive in one uniform block** (`look.rs`, `Style::look`). `Globals` gets the values that are constants in `shaders.wgsl` today
   (`FACE_SELECTED`, `BODY_SELECTED`, `FACE_PICKED`, `PICKED_OUTLINE`, `BODY_OUTLINE`, `BODY_HOVER_EDGE`, `QUERY_COLOR`,
   `EDGE_WIDTH`, `EDGE_INK`, the region tints), plus the light. About 200 bytes, written once per frame as now.
 - **Colours set on the CPU** (planes, sketches, regions, points: about 95 uses of `theme::viewport*` in `scene`,
@@ -74,14 +73,24 @@ the overlay are built. Rounded tiles use the overlay's rounded rectangles. No ne
 The limit: at most 1 ms of GPU time more per frame on a Mac for the NIST assembly, turning. Measured with
 `crates/ops/tests/frame_gpu_perf.rs` (offscreen, the file's one Part Studio of about 400 parts, the app's default settings, camera turning, 150 frames, three rounds):
 
-    NOSHAPE_PERF=1 cargo test -p noshape-ops --test all frame_gpu_perf:: -- --ignored --nocapture
+    NOSHAPE_PERF=1 NOSHAPE_PERF_PASSES=1 cargo test -p noshape-ops --test all frame_gpu_perf:: -- --ignored --nocapture
 
-Not measured yet (the run waits for its turn on the Mac).
+Before the new look (12-23, Apple M6, development build; range of the three rounds, ms a frame):
+
+| Frame | silhouettes | color | occlusion (3 passes) | all |
+|---|---|---|---|---|
+| 1600 x 1000, occlusion off | 0.74 | 2.87 | | 3.2 to 3.5 |
+| 1600 x 1000, occlusion on (default) | 0.78 | 3.02 | 4.5 to 5.3 | 8.3 to 9.0 |
+| 3200 x 2000, occlusion off | 0.76 | 4.54 | | 5.3 |
+| 3200 x 2000, occlusion on (default) | 0.5 to 0.6 | 2.7 to 3.3 | 12 to 15 | 15 to 19 |
+
+The frames without occlusion repeat within 0.3 ms, so the 1 ms is judged on them; those with it move by 1 to 4 ms as the GPU's
+clock changes. Occlusion alone costs more than everything else: the place to win back time.
 
 Expected: light 0.1 to 0.2 ms, the shadow's quad 0.1 ms, edges and planes under 0.1 ms. The shadow's making (one coarse
 draw of every body and two small blurs) counts only in the frames where parts move, and is measured on its own.
 
 ## Order
 
-1. Uniform block and `new_look` constant, Classic proven unchanged. 2. Light and material, edges. 3. Ground shadow with its
+1. Uniform block, Classic proven unchanged. 2. Light and material, edges. 3. Ground shadow with its
 switch. 4. Planes and labels. 5. Highlights. 6. Sketch graphics. Each lands with light and dark pictures and this benchmark.
