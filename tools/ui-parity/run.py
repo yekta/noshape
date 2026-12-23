@@ -431,6 +431,8 @@ def take_layout(canvas):
 # The apps this run started: stopped by their own pids however the run ends (a TERM, INT or HUP, an exception, exit),
 # so none outlives a killed run.py (qa: an app kept running after its run was stopped).
 APPS = set()
+# How far the take being played is, for a run stopped from outside: (its name, the app's log, its number of steps).
+PLAYING = None
 
 
 def spawn_app(cmd, **kw):
@@ -447,11 +449,23 @@ def stop_apps():
         APPS.discard(p)
 
 
+def step_reached(log, steps):
+    """"step 127 of 141": the last step the app's log names (pointer steps only, so it may be a few further)."""
+    try:
+        seen = re.findall(r"UI-SCRIPT step (\d+)", Path(log).read_text(encoding="utf-8", errors="replace"))
+    except OSError:
+        seen = []
+    return f"step {seen[-1] if seen else 0} of {steps}"
+
+
 def _stop_apps_and_exit(sig, _frame):
     # Only killed here: the interrupted code may hold the Popen's wait lock, so a wait() in the handler hangs for good
     # (spark's slot, 12-23). The exit unwinds that code, then atexit's stop_apps waits for them.
     for p in list(APPS):
         p.kill()
+    if PLAYING:
+        # (Not print: the interrupted code may be inside one.)
+        os.write(1, f"{PLAYING[0]}: stopped from outside ({signal.Signals(sig).name}, a time limit?), {step_reached(*PLAYING[1:])}\n".encode())
     sys.exit(128 + sig)
 
 
@@ -463,6 +477,7 @@ def guard_apps():
 
 
 def run_one(app, scenario, out, display, timeout, height=None, live=None):
+    global PLAYING
     env = dict(os.environ)
     if height:
         env["NOSHAPE_UI_WINDOW_HEIGHT"] = str(height)
@@ -528,11 +543,13 @@ def run_one(app, scenario, out, display, timeout, height=None, live=None):
     log = open(Path(config, "stderr.log"), "w+", encoding="utf-8", errors="replace")
     proc = spawn_app([app], env=env, stdout=subprocess.DEVNULL, stderr=log)
     # Past the scenario's own waits, as the app's watchdog.
+    steps = []
     try:
         steps = [x for x in json.loads(Path(scenario).read_text()).get("steps", []) if isinstance(x, dict)]
         timeout += sum(x.get("ms", 0) for x in steps) / 1000 + 3 * len(steps)
     except (OSError, ValueError, AttributeError):
         pass
+    PLAYING = (Path(scenario).stem, log.name, len(steps))
     t = time.time()
     while proc.poll() is None and time.time() - t < timeout:
         # Focus it until its first frames are up (a window not mapped yet ignores it).
@@ -548,13 +565,14 @@ def run_one(app, scenario, out, display, timeout, height=None, live=None):
         proc.kill()
         proc.wait()
     APPS.discard(proc)
+    PLAYING = None
     log.seek(0)
     err = log.read()
     log.close()
     if timed_out:
         if os.environ.get("NOSHAPE_UIP_LOGS"):
             Path(str(out) + ".stderr").write_text(err)
-        return "timed out"
+        return f"stopped at the time limit ({timeout:.0f} s), {step_reached(log.name, len(steps))}"
     # NOSHAPE_UIP_LOGS=1: the app's own log (its UI-SCRIPT lines: where each step clicked) beside the recording.
     # With NOSHAPE_UIP_DUMP=1 too, a UI-DUMP line per pointer step: the glyph tiles, the glyph and margin under the
     # resting pointer, the sketch hover, selection and inference, before the press (what a click will pick).

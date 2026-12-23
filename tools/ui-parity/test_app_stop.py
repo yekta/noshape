@@ -3,6 +3,7 @@ import os
 import signal
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -15,6 +16,8 @@ run = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(run)
 run.guard_apps()
 app = run.spawn_app(["sleep", "300"])
+if sys.argv[2] != "exit":
+    run.PLAYING = ("take", sys.argv[3], 141)
 print(app.pid, flush=True)
 if sys.argv[2] == "waiting":
     app.wait()
@@ -35,14 +38,21 @@ def gone(pid):
         return True
 
 
+# A run stopped from outside says where its take was (spark 12-23: a slow take counted as "no result").
+LOG = tempfile.NamedTemporaryFile("w", suffix=".log")
+LOG.write("UI-SCRIPT step 9 click at (1, 1)\nUI-SCRIPT step 127 click at (2, 2)\n")
+LOG.flush()
+
 for how in ("SIGTERM", "SIGINT", "SIGHUP", "waiting", "exit"):
-    run = subprocess.Popen([sys.executable, "-I", "-c", CHILD, RUN, how], stdout=subprocess.PIPE, text=True)
+    run = subprocess.Popen([sys.executable, "-I", "-c", CHILD, RUN, how, LOG.name], stdout=subprocess.PIPE, text=True)
     app = int(run.stdout.readline())
     if how == "waiting":
         time.sleep(1)  # until it is in app.wait()
     if how != "exit":
         run.send_signal(getattr(signal, "SIGTERM" if how == "waiting" else how))
     run.wait(timeout=10)
+    said = run.stdout.read()
+    assert how == "exit" or "stopped from outside" in said and "step 127 of 141" in said, f"{how}: {said!r}"
     for _ in range(50):
         if gone(app):
             break
