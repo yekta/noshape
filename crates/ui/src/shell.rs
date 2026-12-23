@@ -1,6 +1,6 @@
 use crate::{layers, line, paint, shadow, t};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{Div, InteractiveElement as _, Stateful, Styled, div, px};
+use gpui_kit::{Div, InteractiveElement as _, ParentElement, Stateful, Styled, div, px};
 use noshape_theme::PanelStyle;
 use std::cell::Cell;
 
@@ -148,7 +148,7 @@ pub fn tab_bar() -> Div {
 }
 
 /// One of the document's tabs; `on` is the one shown.
-pub fn document_tab<E: Styled + gpui_kit::ParentElement>(tab: E, on: bool) -> E {
+pub fn document_tab<E: Styled + ParentElement>(tab: E, on: bool) -> E {
     let t = t();
     let look = &t.shell.tab;
     let tab = tab.bg(paint(if on { look.on } else { look.fill })).text_color(paint(if on { look.on_text } else { look.text })).text_size(px(t.font.size.body)).shadow(layers(if on { &look.on_shadow } else { &look.shadow }));
