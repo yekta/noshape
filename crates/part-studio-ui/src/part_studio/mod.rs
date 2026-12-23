@@ -7449,6 +7449,12 @@ impl PartStudioView {
         self.display.configured_sketch_hidden.iter().find(|(s, _)| *s == f.id).map_or(f.hidden, |(_, h)| *h)
     }
 
+    /// A sketch whose plane is gone, drawn nowhere: its row doesn't read hidden (live ce438-two-level-cascade). One in
+    /// error for its constraints does (live hm1223-userflow6 s222, ue470-delete-right-redraw).
+    pub(super) fn sketch_lost_plane(&self, f: &Feature) -> bool {
+        f.type_id == "sketch" && self.display.feature_state(f.id).is_some_and(|s| s.status == FeatureStatus::Error && s.missing > 0)
+    }
+
     /// The feature as its row shows it, where that isn't the stored one.
     fn row_shown_feature(&self, f: &Feature, cx: &App) -> Option<Feature> {
         // The feature being edited shows its draft's name (live: a Hole's
@@ -7487,7 +7493,7 @@ impl PartStudioView {
         // A hidden feature's error reads "<name> did not regenerate properly: <msg> (Hidden)" (live
         // overdefined-downstream-1125), its name alone "<name> (Hidden)".
         // A sketch that lost its plane isn't (live ce438-two-level-cascade s35).
-        let lost_plane = f.type_id == "sketch" && state.is_some_and(|s| s.status == FeatureStatus::Error && s.missing > 0);
+        let lost_plane = self.sketch_lost_plane(f);
         let hidden = if self.feature_hidden(f) && !lost_plane { " (Hidden)" } else { "" };
         // A Variable's description follows its name (live vd469-description: "#d = 5 mm depth of pocket [Variable]").
         let described = match f.params.text("description").trim() {
