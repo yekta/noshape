@@ -1613,6 +1613,8 @@ fn a_reedited_replicate_without_its_scope_previews_no_copies(cx: &mut TestAppCon
     assert_eq!(count(cx), 3);
     cx.update(|cx| view.update(cx, |v, _| v.pattern.as_mut().unwrap().scope_refs.clear()));
     assert_eq!(count(cx), 2);
+    let listed = cx.update(|cx| view.read(cx).ui_state(cx)["assembly"]["instances"].as_array().map(Vec::len));
+    assert_eq!(listed, Some(2), "the script's state lists the preview's copies");
 }
 
 /// Live rp517-repick-removes s12: a face picked on the preview's copy, not yet an instance, names the copy ("Face of

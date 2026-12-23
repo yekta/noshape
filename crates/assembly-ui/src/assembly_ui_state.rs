@@ -328,11 +328,14 @@ impl AssemblyView {
         let on_pointer = |i: &noshape_model::assembly::Instance| (!self.ui.place_moved && self.placing.as_ref().is_some_and(|ids| ids.contains(&i.id))).then_some(&identity);
         // (A suppressed instance isn't among them, nor a suppressed pattern's copy: live asm43-suppress s3,
         // rp133-suppress s24.)
+        // (A pattern being edited lists the copies of its preview: live rp133-reedit-individual s26, s30.)
+        let edited = self.pattern.as_ref().and_then(|s| s.editing).zip(self.effective(cx));
+        let copy_gone = |i: &noshape_model::assembly::Instance| edited.as_ref().is_some_and(|(id, now)| asm.generated_by(i.id).is_some_and(|p| p.id == *id) && now.0.instance(i.id).is_none());
         let copy_off = |i: &noshape_model::assembly::Instance| asm.patterns.iter().any(|p| p.suppressed && p.generated.iter().any(|g| g.instance == i.id));
         let instances: Vec<Value> = asm
             .instances
             .iter()
-            .filter(|i| !i.suppressed && !copy_off(i))
+            .filter(|i| !i.suppressed && !copy_off(i) && !copy_gone(i))
             .map(|i| {
                 let at = on_pointer(i).or_else(|| placed.get(&i.id)).unwrap_or(&i.placement);
                 // Where an exploded view shows it (live ex135: a held explode drag, the step after it).
