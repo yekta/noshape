@@ -1,42 +1,37 @@
-# design: current state (2026-12-23 15:58 UTC)
+# design: current state (2026-12-23 17:16 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md; the lead's reviews:
 /root/lead-scratch/design/review-design-1.md and -2.md. Print at most ~40 lines per call; end the turn at 180k tokens, unasked.
 Worktrees: noshape-wt/design-theme (land 1, branch agent/design-base), design-ui (branch agent/design-ui, pushed as
 parked/design-ui, stacked on it), design-handoff (detached, only for this file). Scratch: /root/design-scratch.
 
-## In the land queue
+## Land 1 (the theme crate): queued 17:17 as `90acf843`
 
-- **Land 1**: agent/design-base `d462867fc9` (theme crate, guard, light and dark, noshape-ui, gallery), queued again 13:49 as
-  `fc7a285b`: look's icon colours, landed 13:45, had pushed app-core over the guard's count. The guard now leaves out `icon_roles.rs` and
-  `view_look.rs` and has three to spare per count (lower it again once landed: `LOWER_STYLE_GUARD=1`). A background wait reports the
-  result. Failures: fix in design-theme. Once on main, **tell look in one line** (id from /root/lead-scratch/roster.md): the format,
-  `[view3d]` in crates/theme/themes/*.toml, `noshape_theme::current().view3d`, planes now 6 % and 24-26 % in light and dark, and that
-  `ICON_ROLES` can move to the theme files.
+agent/design-base `90acf843b6`: theme crate, guard, light and dark, noshape-ui, gallery. It left the queue 16:37 (conflict with look's 3D look) and
+was rebased by hand: look's code stays, Classic's values come from the theme (`view_look.rs` `PlaneLook` holds theme colours; its Classic branch
+reads `theme::view()`), look's new-look values are untouched; `palette::{set_current, shipped}` for ops' view_look_pictures.rs.
+Green on ymini: theme + scene + app-core 790 tests, ops' notices 2; clippy of theme, scene, ops, app; the guard.
+A failure in the queue is fixed in design-theme, then land.sh again (NOSHAPE_LAND_QUEUE_HOST=vibe2).
+`waitland.sh` says when it's on main. Then **tell look in one line** (id from /root/lead-scratch/roster.md): it's on main; `[view3d]` in
+crates/theme/themes/*.toml, `noshape_theme::current().view3d`; look may touch view_look.rs, asm_scene.rs, builder.rs and palette.rs again, runs its
+Classic compare and moves its values and `ICON_ROLES` to the theme files, sending me the token names (the hole callout's text too).
+Until then neither of us touches those files. Afterwards lower the guard's counts (`LOWER_STYLE_GUARD=1`).
 
-## agent/design-ui (parked/design-ui, stacked on land 1, base 255c7ae7a1 with look's icons)
+## agent/design-ui (parked/design-ui), rebased on land 1's `90acf843b6`
 
-**`32d8795bfb` is what is to be queued, as one** (land 2, review 2's points, menus and lists, the Documents page, `[modal]`, the fixes for Classic).
-It needs: half a green, and the Classic compare explained picture by picture. Check it out detached in design-handoff and run land.sh there
-(design-theme's name would fold land 1), once land 1 is on main.
-- Half b: green on f253ccb511 (0 problems, 746 passed). Half a on f253ccb511 failed in the theme's own tests: the light theme named a colour
-  that doesn't exist (`text.muted`); fixed in 32d8795bfb, the only change since. `python3 /root/design-scratch/refs.py` finds such names at once:
-  run it after every edit of a theme file.
-- The first compare (4f2768959a, 142 pictures) had 130 different: bold button texts, checkbox outlines; fixed in f819d9a20e, **not confirmed by a new
-  compare yet**. Unexplained: a 768 px, very faint difference in drw-bom-table.light; view-cube-iso (the old app there, 7ff622169b, is 19 commits
-  older than our base, look's view cube among them; if needed build 255c7ae7a1 as the old app).
-
-**`e220c1cba6`** on top: the Measure panel and Mass and section properties, Part Studio and assembly (`[measure]`, crates/ui/src/measure.rs).
-**Not compiled when written**; the drawing's Measure panel (drawing_keys.rs) is still old.
+**`e4cdcd0017` is the end of land 2** (review 2's points, menus and lists, the Documents page, `[modal]`, the fixes for Classic); on top `4d91da735f`,
+the Measure panel and Mass and section properties (`[measure]`, crates/ui/src/measure.rs), goes with it if its tests are green.
+Check it out detached in design-handoff and run land.sh there (design-theme's name would fold land 1), once land 1 is on main, half a and b are
+green and the Classic compare is explained picture by picture.
+- Before the rebase: half a 1549 passed, half b 746 passed, no problems. On the rebased tip both halves run since 17:08: `check2.sh ymini a`,
+  `check2.sh ymini2 b` (check-a.log, check-b.log; the sync is at the start, so don't start an rb.sh for a host whose run is still working).
+- The first compare (4f2768959a, 142 pictures) had 130 different: bold button texts, checkbox outlines; fixed since, **not confirmed by a new compare
+  yet**: it waits for its slot on spark (~/tmp/design, pxcmp.sh; read with pxrep.sh). Unexplained: a 768 px, very faint difference in
+  drw-bom-table.light; view-cube-iso (the old app there, 7ff622169b, lacks look's view cube; build a newer old app if needed).
+- hole_callout.rs keeps look's `view_look::label()`, so `[view3d.dimension] callout` is unused for now.
+- `python3 /root/design-scratch/refs.py` after every edit of a theme file: it finds token names that don't exist.
 Left on the Documents page: the panel's fields, the history filter, columns menu, advanced search, prompts, label checklist, folders caption.
-
-rb.sh syncs at its start: don't start one for a host whose run is still compiling or testing; `resync.sh` only while it waits.
-
-**Running since 15:52**: `check2.sh ymini2 a` on 32d8795bfb (check-a.log); `quick.sh ymini theme ui app-core part-studio-ui assembly-ui` on
-e220c1cba6 (quick-ymini.log); on spark, 32d8795bfb: `appbuild.sh spark` again (appbuild-spark.log; the binary there of 15:51 is f253ccb511,
-whose light and dark don't load, Classic does) and `sparkchain.sh`, whose compare waits for its slot (pxspark.log) and then draws all scenes
-(pics.log): its pictures are only good if the new build came first. It ends by its limit about 17:20. `waitland.sh` for land 1.
-My older ticket on spark (pics-host.sh, 14:47) is ahead of it and draws five scenes to ~/tmp/design there.
+The drawing's Measure panel (drawing_keys.rs) is still old.
 
 ## Pictures
 
@@ -45,10 +40,12 @@ My older ticket on spark (pics-host.sh, 14:47) is ahead of it and draws five sce
 - Asked for by the lead (14:37), light and dark, into /root/lead-scratch/design/, one line when they're there: the Part Studio's extrude and hole
   with look's icons, a sketch with a dimension field open (`ds-sketch`), a dropdown and a context menu open (`ds-extrude`, `ds-menu`), the
   Documents page (`ds-docs`: row picked with its panel, then the row's menu). All scenes are written; ds-sketch and ds-docs never ran.
+- How: `appbuild.sh spark` (the binary there of 16:12 is the tip before the rebase), then `pics.sh spark <scenes>`; `sparkchain.sh` is over,
+  so nothing starts them by itself.
 
 ## Next
 
-Checks, compare, queue 32d8795bfb, pictures for the lead, fixes from them. Then app-core's section_dialog.rs `render` (tabs: `measure_tab`, fields:
+Land 1, tell look, checks, compare, queue land 2, pictures for the lead, fixes from them. Then app-core's section_dialog.rs `render` (tabs: `measure_tab`, fields:
 `measure_picks` fit it), the appearance editor (appearance.rs from line 772); then the assembly (assembly_panels.rs `render_insert_other`,
 `render_explode_panel`, assembly_standard.rs) and the drawing (drawing_palette.rs `render_palette`, drawing_datum.rs, drawing_gdt.rs,
 drawing_section.rs, drawing_keys.rs `render_measure`). `typed.py <n> <files>` ranks them.
