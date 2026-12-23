@@ -1,6 +1,6 @@
-use crate::{State, line, paint, shadow, t};
+use crate::{State, floating, line, paint, shadow, t};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{AnyElement, Div, ElementId, InteractiveElement as _, IntoElement, ParentElement as _, SharedString, Stateful, Styled, div, px};
+use gpui_kit::{AnyElement, BoxShadow, Div, ElementId, InteractiveElement as _, IntoElement, ParentElement as _, SharedString, Stateful, StyleRefinement, Styled, div, point, px};
 use noshape_theme::KeyStyle;
 
 /// The box a menu's items stand in.
@@ -27,6 +27,37 @@ pub fn menu_frame<E: Styled>(frame: E) -> E {
 
 pub fn menu_row_corner<E: Styled>(row: E) -> E {
     row.rounded(px(t().menu.corner))
+}
+
+/// The line between a menu's groups; `margin` is the room a docked menu leaves above and below it.
+pub fn menu_line(margin: f32) -> Div {
+    match floating() {
+        true => menu_separator(),
+        false => div().h(px(t().size.border)).w_full().my(px(margin)).bg(paint(t().menu.separator)),
+    }
+}
+
+/// The height a [`menu_line`] takes.
+pub fn menu_line_height(margin: f32) -> f32 {
+    t().size.border + 2. * if floating() { t().space.xs } else { margin }
+}
+
+/// A field that opens a list, outside the feature dialog. `flat` is one on a line.
+pub fn select_box(field: Stateful<Div>, flat: bool) -> Stateful<Div> {
+    let s = &t().select;
+    let field = field.relative().w_full().flex().items_center().cursor_pointer().text_size(px(s.text));
+    let (field, fill) = match flat {
+        false => (field.h(px(s.height)).pl(px(s.left)).pr(px(s.right)).rounded(px(s.radius)).border(px(t().size.border)).border_color(paint(s.line)).text_color(paint(t().text.primary)), s.fill),
+        true => (field.h(px(s.flat.height)).px(px(s.flat.side)).rounded(px(s.flat.radius)).border_b(px(t().size.border)).border_color(paint(s.flat.line)).text_color(paint(s.flat.text)), s.flat.fill),
+    };
+    let hover = paint(s.hover.over(fill));
+    field.bg(paint(fill)).when(s.hover.a > 0., |d| d.hover(move |d| d.bg(hover)))
+}
+
+/// The keyboard's ring around a [`select_box`].
+pub fn select_focus(style: StyleRefinement) -> StyleRefinement {
+    let s = &t().select;
+    style.border_color(paint(s.focus)).shadow(vec![BoxShadow { color: paint(s.focus_ring), offset: point(px(0.), px(0.)), blur_radius: px(0.), spread_radius: px(1.), inset: false }])
 }
 
 /// One command of a menu, with its icon and keys. `danger` marks one that deletes.

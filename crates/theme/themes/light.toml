@@ -345,10 +345,49 @@ related-line = "accent.outline"
 edited-weight = "font.weight.medium"
 
 [menu]
-row = 26
+row = 28
 text = 13
 inset = 4
 corner = 6
+hover = "state.hover"
+checked = "accent.soft"
+separator = "border.subtle"
+dropdown-text = "text.primary"
+select-text = "text.primary"
+dropdown-width = 208
+note = "text.muted"
+badge = "accent.fill"
+arrow = "text.muted"
+key-line = "border.control"
+
+[menu.select]
+fill = "state.pressed"
+text = "text.primary"
+
+[menu.native]
+fill = "state.pressed"
+text = "text.primary"
+
+[select]
+height = 30
+radius = "radius.control"
+left = 9
+right = 8
+text = 13
+fill = "surface.control"
+hover = "state.hover"
+line = "surface.control"
+arrow = "text.muted"
+focus = "border.focus"
+focus-ring = "white / 0%"
+
+[select.flat]
+height = 30
+side = 8
+radius = "radius.control"
+fill = "surface.control"
+line = "surface.control"
+text = "text.primary"
 
 [rollback]
 height = 2

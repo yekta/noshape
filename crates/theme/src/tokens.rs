@@ -77,6 +77,7 @@ tokens! {
         dimension: DimensionLook,
         keys: KeysLook,
         menu: MenuLook,
+        select: SelectLook,
         tooltip: TooltipLook,
         view3d: View3d,
         bridge: Bridge<Color>,
@@ -380,8 +381,57 @@ tokens! {
 
 tokens! {
     /// Right-click menus and the menus of buttons; `inset` is the room around the rows, `corner` a row's radius.
-    MenuLook { row: f32, text: f32, inset: f32, corner: f32 }
+    MenuLook {
+        row: f32,
+        text: f32,
+        inset: f32,
+        corner: f32,
+        hover: Color,
+        /// The row in use, in menus that mark it with a fill.
+        checked: Color,
+        separator: Color,
+        /// A button's menu: the text's colour and the least width.
+        dropdown_text: Color,
+        dropdown_width: f32,
+        /// A field's list.
+        select_text: Color,
+        /// Said beside a name.
+        note: Color,
+        /// "beta" beside a command.
+        badge: Color,
+        arrow: Color,
+        /// A shortcut's key.
+        key_line: Color,
+        /// The lists of fields: the row under the pointer or keyboard, else the one in use.
+        select: MenuOn,
+        /// The lists of the preferences and the dialogs outside the document.
+        native: MenuOn,
+    }
 }
+
+tokens! { MenuOn { fill: Color, text: Color } }
+
+tokens! {
+    /// A field that opens a list, in the preferences and the dialogs outside the feature dialog.
+    SelectLook {
+        height: f32,
+        radius: f32,
+        left: f32,
+        right: f32,
+        text: f32,
+        fill: Color,
+        hover: Color,
+        line: Color,
+        arrow: Color,
+        focus: Color,
+        /// Around the focused field, outside its line.
+        focus_ring: Color,
+        /// One without a box, on a line.
+        flat: SelectFlat,
+    }
+}
+
+tokens! { SelectFlat { height: f32, side: f32, radius: f32, fill: Color, line: Color, text: Color } }
 
 tokens! {
     /// The bar in the feature list that rolls the part back: under the pointer, and with the keyboard.
