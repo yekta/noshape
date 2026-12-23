@@ -2090,6 +2090,9 @@ impl<'a, L: Lookup> Builder<'a, L> {
                 let lb = self.line(b)?;
                 let k = crate::constraints::centerline_factor(mode);
                 self.lin(Lin::new().plm(h.sign * k, [lb[0], lb[1]], [lb[2], lb[3]], &la).cst(-v));
+                // Live2 hm1223-distpar: it holds the lines parallel too, without a PARALLEL.
+                let (da, db) = (self.dir_line(a)?, self.dir_line(b)?);
+                self.push(EqKind::Parallel, cat(&[&da, &db]));
             }
             (0, 2) if circ_ok(kb) => {
                 let p = self.pt(a)?;

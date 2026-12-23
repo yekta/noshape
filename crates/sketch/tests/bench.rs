@@ -9,8 +9,9 @@ fn v(x: f64, y: f64) -> DVec2 {
 
 /// Builds a connected sketch with `n_rect` rectangles, one circle per
 /// rectangle, link lines and a few arcs. For n_rect = 16 this is
-/// 100 curve entities and 150 constraints.
-fn build(n_rect: usize, n_arcs: usize) -> (Sketch, EntityId) {
+/// 100 curve entities and 150 constraints. `by_sides`: a distance between the two sides gives
+/// each width and keeps the second side upright.
+fn build(n_rect: usize, n_arcs: usize, by_sides: bool) -> (Sketch, EntityId) {
     let mut sk = Sketch::new();
     let mut rects = Vec::new();
     let mut circles = Vec::new();
@@ -22,8 +23,11 @@ fn build(n_rect: usize, n_arcs: usize) -> (Sketch, EntityId) {
         sk.add_constraint(ConstraintKind::Horizontal { a: l[0], b: None }).unwrap();
         sk.add_constraint(ConstraintKind::Horizontal { a: l[2], b: None }).unwrap();
         sk.add_constraint(ConstraintKind::Vertical { a: l[1], b: None }).unwrap();
-        sk.add_constraint(ConstraintKind::Vertical { a: l[3], b: None }).unwrap();
-        sk.add_constraint(ConstraintKind::Length { curve: l[0], value: 2.0 }).unwrap();
+        if !by_sides {
+            sk.add_constraint(ConstraintKind::Vertical { a: l[3], b: None }).unwrap();
+        }
+        let width = if by_sides { ConstraintKind::Distance { a: l[1], b: l[3], value: 2.0, mode: DistanceMode::Minimum } } else { ConstraintKind::Length { curve: l[0], value: 2.0 } };
+        sk.add_constraint(width).unwrap();
         let c = sk.add_circle(v(x0 + 0.4, 0.4), 0.4);
         sk.add_constraint(ConstraintKind::Tangent { a: l[0], b: c }).unwrap();
         sk.add_constraint(ConstraintKind::Tangent { a: l[3], b: c }).unwrap();
@@ -64,8 +68,8 @@ fn curve_count(sk: &Sketch) -> usize {
     sk.entities().filter(|e| e.kind() != EntityKind::Point).count()
 }
 
-fn bench(n_rect: usize, n_arcs: usize, iters: usize) {
-    let (mut sk, p) = build(n_rect, n_arcs);
+fn bench(n_rect: usize, n_arcs: usize, by_sides: bool, iters: usize) {
+    let (mut sk, p) = build(n_rect, n_arcs, by_sides);
     let start = sk.point(p).unwrap();
     let t = Instant::now();
     let mut worst = 0.0f64;
@@ -109,14 +113,16 @@ fn bench(n_rect: usize, n_arcs: usize, iters: usize) {
 #[test]
 #[ignore]
 fn bench_drag() {
-    bench(16, 5, 300);
-    bench(64, 20, 100);
-    bench(250, 50, 20);
+    for by_sides in [false, true] {
+        bench(16, 5, by_sides, 300);
+        bench(64, 20, by_sides, 100);
+        bench(250, 50, by_sides, 20);
+    }
 }
 
 #[test]
 fn bench_sketch_is_consistent() {
-    let (sk, _) = build(16, 5);
+    let (sk, _) = build(16, 5, false);
     assert_eq!(curve_count(&sk), 100);
     assert_eq!(sk.constraint_count(), 150);
 }
