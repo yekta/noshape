@@ -5601,6 +5601,7 @@ impl Render for FeatureDialog {
             }))
             .child(
                 noshape_ui::form_header()
+                    .children(noshape_ui::floating().then(|| crate::assets::icon(&crate::part_studio::feature_icon(&self.feature.type_id), noshape_ui::t().size.icon, cx)))
                     .child(
                         div()
                             .id("dialog-title")

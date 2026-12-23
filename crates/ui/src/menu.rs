@@ -1,6 +1,6 @@
 use crate::{State, line, paint, shadow, t};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{AnyElement, Div, ElementId, InteractiveElement as _, IntoElement, ParentElement as _, SharedString, Stateful, Styled as _, div, px};
+use gpui_kit::{AnyElement, Div, ElementId, InteractiveElement as _, IntoElement, ParentElement as _, SharedString, Stateful, Styled, div, px};
 use noshape_theme::KeyStyle;
 
 /// The box a menu's items stand in.
@@ -81,4 +81,10 @@ pub fn shortcut(keys: &str) -> Div {
         key.child(name)
     });
     line(if outlined { 0. } else { t.space.xxs }).flex_none().h(px(t.keys.line)).items_end().children(keys)
+}
+
+/// The fill of a key drawn by its caller, in themes that fill keys.
+pub fn key_fill<E: Styled>(key: E) -> E {
+    let t = t();
+    key.rounded(px(t.radius.small)).bg(paint(t.state.pressed))
 }
