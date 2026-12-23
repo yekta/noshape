@@ -5509,6 +5509,21 @@ impl PartStudioView {
         studio.features.iter().map(|f| f.id).filter(|f| *f == pressed || self.selected_features.contains(f) || inside.contains(f)).collect()
     }
 
+    /// A folder row's drag carries the folder with its features (live2 11-14); the folders it can't go into turn the drop
+    /// line red. Selected beside features it goes as they do ("2 items" whichever row is dragged: live2 12-23, Fillet 2
+    /// and New folder (2)).
+    pub(super) fn folder_drag(&self, id: u32, cx: &App) -> Option<FeatureDrag> {
+        let s = self.studio(cx)?;
+        let inside = s.folder_features(id);
+        let first = *inside.first()?;
+        let beside: Vec<FeatureId> = self.selected_features.iter().copied().filter(|f| !inside.contains(f)).collect();
+        if let Some(f) = beside.first().filter(|_| self.dragged_folder(cx) == Some(id)) {
+            return Some(FeatureDrag { id: *f, name: format!("{} items", beside.len() + 1).into(), folder: None, refused: Default::default() });
+        }
+        let refused = s.folders.iter().map(|f| f.id).filter(|t| !s.folder_fits_in(id, Some(*t))).collect();
+        Some(FeatureDrag { id: first, name: s.folder(id)?.name.clone().into(), folder: Some(id), refused: std::rc::Rc::new(refused) })
+    }
+
     /// The selected folder, which a feature row's drag carries whole (live fl364-folder-drag-out s16: Extrude 2 dragged
     /// out of its selected folder takes the folder below Sketch 3).
     pub(super) fn dragged_folder(&self, cx: &App) -> Option<u32> {

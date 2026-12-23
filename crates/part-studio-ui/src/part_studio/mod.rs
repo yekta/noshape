@@ -6939,13 +6939,7 @@ impl PartStudioView {
         // The bar at this folder's top after its own Roll to here (the same
         // index as a bar right above the folder, which keeps Roll to here).
         let at_top = self.ui.rollback_folder_top.is_some_and(|(f, at)| f == id && self.studio(cx).is_some_and(|s| s.rollback_index() == at));
-        // Dragging the row carries the folder with its features (live2 11-14); the folders it can't go into turn the
-        // drop line red.
-        let drag = self.studio(cx).and_then(|s| {
-            let first = *s.folder_features(id).first()?;
-            let refused: Vec<u32> = s.folders.iter().map(|f| f.id).filter(|t| !s.folder_fits_in(id, Some(*t))).collect();
-            Some(FeatureDrag { id: first, name: fd.name.clone().into(), folder: Some(id), refused: std::rc::Rc::new(refused) })
-        });
+        let drag = self.folder_drag(id, cx);
         let row = crate::ui::tree_row(SharedString::from(format!("folder-{id}")), selected)
             .mr(px(5.))
             // Live `related-highlight`: #ECF0F4 with a 1 px #90CEF1 line under it.
