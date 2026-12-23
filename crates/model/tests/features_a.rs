@@ -5538,3 +5538,28 @@ fn a_picked_corner_face_rounds_the_whole_outline() {
     let v = shape.volume().unwrap() * 1e9;
     assert!(shape.faces().len() == 26 && (v - 7730.387).abs() < 0.01, "a flat side: {} faces, {v} mm3", shape.faces().len());
 }
+
+/// The same block's flat front picked without Tangent propagation: its top and bottom edges alone, each round run out on
+/// both corners (live fillet-face-chain-1223: 12 faces, 7859.564 mm³ to its 0.02 %, the rounds 117.2151 mm² each).
+#[test]
+fn a_picked_flat_side_alone_runs_out_on_the_round_corners() {
+    let mut t = T::new();
+    t.block(0.0, 0.0, 0.04, 0.02, "10 mm");
+    let mut upright = |x: f64, y: f64| {
+        let r = t.regen().context.bodies[0].clone();
+        let at = DVec3::new(x, y, 0.005);
+        let i = r.shape.edges().iter().position(|e| e.edge_info().is_ok_and(|i| ((i.start + i.end) * 0.5 - at).length() < 1e-9)).unwrap();
+        Reference::Edge((*r.edges[i]).clone())
+    };
+    let picks = [(0.0, 0.0), (0.04, 0.0), (0.04, 0.02), (0.0, 0.02)].map(|(x, y)| upright(x, y)).to_vec();
+    t.add("fillet", &[("entities", q(picks)), ("radius", e("3 mm"))]);
+    let r = t.ok();
+    let b0 = &r.context.bodies[0];
+    let front = b0.shape.faces().iter().position(|f| f.face_plane().ok().flatten().is_some_and(|p| p.unit_normal().y < -0.9)).unwrap();
+    t.add("fillet", &[("entities", q(vec![Reference::Face((*b0.faces[front]).clone())])), ("radius", e("2 mm")), ("tangentPropagation", b(false))]);
+    let r = t.ok();
+    let shape = &r.context.bodies[0].shape;
+    let v = shape.volume().unwrap() * 1e9;
+    let rounds: Vec<f64> = shape.faces().iter().map(|f| f.area().unwrap() * 1e6).filter(|a| (a - 117.2151).abs() < 1e-3).collect();
+    assert!(shape.faces().len() == 12 && rounds.len() == 2 && (v - 7859.564).abs() < 0.02, "{} faces, {} rounds, {v} mm3", shape.faces().len(), rounds.len());
+}

@@ -1335,22 +1335,31 @@ fn face_reach(face: &Shape, p: DVec3, u: DVec3, setback: f64, scale: f64) -> FRe
 
 /// Whether an edge end continues tangentially into another edge of the body.
 fn tangent_continues(body: &Shape, at: DVec3, dir: DVec3, skip: usize) -> bool {
-    body.edges().iter().enumerate().any(|(j, e)| {
+    tangent_next(body, at, dir, skip).is_some()
+}
+
+/// The body's edge an edge's end continues into tangentially: a point a tenth along it.
+fn tangent_next(body: &Shape, at: DVec3, dir: DVec3, skip: usize) -> Option<DVec3> {
+    body.edges().iter().enumerate().find_map(|(j, e)| {
         if j == skip {
-            return false;
+            return None;
         }
-        let Ok(info) = e.edge_info() else { return false };
+        let info = e.edge_info().ok()?;
         // The curve's parameter at a point (start / end follow the edge's
         // orientation, first / last parameter the curve's).
-        let param = |q: DVec3| if e.point_at(info.first_param).is_ok_and(|x| (x - q).length() < 1e-9) { info.first_param } else { info.last_param };
-        let t = if (info.start - at).length() < 1e-9 {
-            e.tangent_at(param(info.start)).ok()
+        let first = |q: DVec3| e.point_at(info.first_param).is_ok_and(|x| (x - q).length() < 1e-9);
+        let (from, sign) = if (info.start - at).length() < 1e-9 {
+            (first(info.start), 1.0)
         } else if (info.end - at).length() < 1e-9 {
-            e.tangent_at(param(info.end)).ok().map(|v| -v)
+            (first(info.end), -1.0)
         } else {
-            None
+            return None;
         };
-        t.is_some_and(|t| t.normalize().dot(dir) > 0.9998)
+        let (t0, t1) = if from { (info.first_param, info.last_param) } else { (info.last_param, info.first_param) };
+        if e.tangent_at(t0).ok()?.normalize().dot(dir) * sign <= 0.9998 {
+            return None;
+        }
+        e.point_at(t0 + (t1 - t0) * 0.1).ok()
     })
 }
 
@@ -2475,8 +2484,15 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                 return Ok((0.0, false));
             }
             let (p, out) = if is_start { (c.start, -tangent_dir(c, true)?) } else { (c.end, tangent_dir(c, false)?) };
-            if tangent_continues(shape, p, out, c.index) {
-                return Ok((if spec.run_on && !gap { r_ext } else { 0.0 }, false));
+            if let Some(next) = tangent_next(shape, p, out, c.index) {
+                // (Between picked edges only where the part curves away from the section, which then leaves it: live
+                // fillet-face-chain-1223's block with round corners; beside a slot's ends it would run on into the part.)
+                let leaves = || -> FResult<bool> {
+                    let fr = frame_at(shape, ff, c.shape.point_at((info.first_param + info.last_param) / 2.0)?, out, scale)?;
+                    let bend = (next - p) - out * (next - p).dot(out);
+                    Ok(fr.u[0].dot(fr.m[1]) > 0.0 && bend.dot(fr.u[0] + fr.u[1]) > scale * 1e-9)
+                };
+                return Ok((if spec.run_on && (!gap || (matches!(info.curve, k::Curve::Line { .. }) && leaves()?)) { r_ext } else { 0.0 }, false));
             }
             // Past a free end there's nothing to cut: run on so the tool ends outside.
             let mid_prm = (info.first_param + info.last_param) / 2.0;
