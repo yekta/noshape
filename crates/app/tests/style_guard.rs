@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 type Counts = BTreeMap<String, usize>;
 
-const KINDS: [(&str, &str); 7] = [
+const KINDS: [(&str, &str); 8] = [
     ("colour", "a role of the theme, e.g. noshape_theme::current().text.muted, or theme::p() on a screen that still has the old look"),
     ("size", "noshape_theme::current().size, .space or .font.size"),
     ("radius", "noshape_theme::current().radius"),
@@ -14,6 +14,7 @@ const KINDS: [(&str, &str); 7] = [
     ("opacity", "noshape_theme::current().opacity, or a role that already has the right strength"),
     ("font", "noshape_theme::current().font"),
     ("dead-space", ".joined() beside the gap, or a group of noshape_ui: no room between two things to click may be dead"),
+    ("animation", "nothing, for a state: hover, pressed, selected, focused and disabled switch at once. Only what opens, closes or moves may take noshape_theme::current().motion"),
 ];
 
 fn is_word(c: u8) -> bool {
@@ -86,6 +87,13 @@ fn dead_space(lines: &[&str], at: usize) -> bool {
     clicks > 1
 }
 
+/// Whether `line` starts an animation, whatever it moves: a new one has to be allowed by hand.
+fn animated(line: &str) -> bool {
+    [".with_animation(", ".with_animations(", "transition(", "transition_with_status(", "spring(", "animate_keyframes("].iter().any(|call| {
+        line.split("//").next().unwrap_or_default().match_indices(call).any(|(at, _)| call.starts_with('.') || !line[..at].ends_with(|c: char| c == '_' || c == '.' || c.is_alphanumeric()))
+    })
+}
+
 /// The counts of one source file, without its test modules.
 fn count(source: &str, counts: &mut Counts) {
     let all: Vec<&str> = source.lines().collect();
@@ -100,6 +108,9 @@ fn count(source: &str, counts: &mut Counts) {
             continue;
         }
         typed_in(line, |kind| *counts.entry(kind.into()).or_default() += 1);
+        if animated(line) {
+            *counts.entry("animation".into()).or_default() += 1;
+        }
         if dead_space(&all, at) {
             *counts.entry("dead-space".into()).or_default() += 1;
         }
@@ -196,5 +207,8 @@ fn it_sees_what_is_typed_in() {
         let mut counts = Counts::new();
         count(&source, &mut counts);
         assert_eq!(counts.get("dead-space").copied().unwrap_or(0), dead, "{source}");
+    }
+    for (line, found) in [("d.with_animation(\"fade\", a, f)", true), ("let o = gpui_base::spring(id, 1., p, window, cx);", true), ("self.start_transition(1)", false), ("d.hover(|d| d.bg(fill))", false)] {
+        assert_eq!(animated(line), found, "{line}");
     }
 }
