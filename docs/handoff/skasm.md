@@ -4,85 +4,25 @@ Updated 2026-12-23 17:19 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 
-## Now (12-23 17:19 UTC; this part wins over what is below)
-- **Rule from the user** (DECISIONS 7cb755fa3f), vibe stays free: a script that uses a core for more than a minute runs on vibe2, a Mac or
-  spark, not here. At most ~40 lines printed per call; no whole takes or logs. One Mac per test run. End the turn at 180k.
-- **Part 1 is on main.** Order (lead): part 2, then the edge fix, then the solver change ALONE, last.
+## Now (12-23 18:10 UTC; this part wins over what is below)
 
 ### 0. State and order (lead 17:13: chain P1 with its own quick land, the stack, zoom s137, tangent-or-axis, live2's next sessions; SLOT_FIRST on spark, up to 15 min each, until 12-24 05:00)
-1. **P1, the Line chain at a model corner: FIXED, not landed.** A click on a corner counted as closing onto an existing point (`closed` in sketch_mode.rs, Tool::Line). Commit 40c98e28d0, alone on main, is branch
-   **agent/skasm-chain** (not checked out: `git checkout agent/skasm-chain` in worktree skasm-handoff, then `tools/tiers/land.sh` there, in the background). Same change on the feel branch: 0adb45f521.
-   Before landing: the scene crate's full tests, running on ymini from worktree skasm-nx (log /root/tmp/skasm/scene-ymini.log; it was second in the Mac's queue). They also cover item 3's commit.
-2. **The stack** (edge fix + six, on part 2; worktree skasm-p2, agent/skasm-land6 = e481d29d40): `land.sh` runs since 17:13, log /root/tmp/skasm/land-p2.log ("QUEUED <sha>" at the end; it was in the clippy
-   precheck). Its takes: 6 of 7 match (over-constrained, near-tangent and the rest); drag-fully-defined still misses s82, no worse than before, fixed by item 3. When it's on main: shas to lead and qa (relay),
-   close SKETCH-LINE-BACK-TO-ENDS, and the tickets named in 1.
-3. **Follow-ups, commit a7ccb70255 on agent/skasm-feel = parked/skasm-feel (worktree skasm-nx), NOT tested yet** (three new tests in it):
-   - zoom s137: a point dropped level or plumb with another is dragged there instead of set there, so an arc's other end and its upright stay;
-   - drag-fully-defined s82 (and arcsdrag s194): a small right-to-left box takes a curve up to half a pixel outside it, so the line it starts on (`box_reach`, small curves 1.0);
-   - the way back to a chain's end is measured on the screen (tilted views).
-   App with all of it: unit skasm-feelb3 builds it on spark (log /root/tmp/skasm/feelb3.log, waited for design-handoff's build) and puts it over ~/tmp/skasm/app-feel, which feel.txt (81 takes, unit skasm-feel,
-   ordinary queue) then uses too. When it's there: `SLOT_FIRST=1 ~/bin/slot bash ~/tmp/skasm/bis.sh next.txt` (copy land3.sh): 32 takes: on-edges, zoom, flange, tilted, chainarc, states, arcsdrag and the takes with
-   level drops and small boxes. Then tell psui in the relay (17:16 note there) that the app is ready: psui replays on-edges from the first UI miss.
-4. **TANGENT-OR-AXIS: waits for live2** (REQUESTS, 16:00). hook t1 and t2 are the same as hookP and bring nothing new; none of these lines continues a chain. Tangent beats HORIZONTAL in all three cases known, VERTICAL
-   beats tangent in the one case known, which is also the shortest line (54 px): order or length can't be told apart. Not fitted.
-5. **CHAIN-ARC-TILTED: read** (chainarc t1). Tilted, 9 and 15 px from the end give Tangent arc, 25 px Line, but 40 px straight up Tangent arc again; normal view 9 and 15 px Line. It fits live measuring "left the
-   end" on the sketch and "back on it" on the screen, so the tool flips with every few moves (my reading, not measured). Not copied: ours measures both on the screen, so tilted s97 and some chainarc steps stay different.
-6. Sessions are split with psui (relay 16:40): psui zoom, on-edges, hook; I flange, tilted, states. New recordings: /root/live2-scratch/l24/rt/out (states-t1 of 17:11 fits its scenario, 181 steps; on-edges t2, zoom t2 there).
-7. Flange s189: a circle and a plane: live has no "Max dist" row; it's in core's measure.rs (P3, not started).
-8. Then the solver change, alone, last (branch agent/skasm-par2 = parked/skasm-parallel; checked out nowhere).
-
-### 1. Part 2: QUEUED as b43f8c90 (nine commits; worktree skasm-p2, branch agent/skasm-explode)
-- tile.txt (70 takes, app-xq): 47 match, 23 miss, none of them new: 9 miss at the same step on older builds; gsel s225, ibjoin-3 s163 and hovered-circle s18
-  miss the same on green e21c4a7e8d; vperp s211, sktools2-point s153, ptcircstep and ptcircref2 (280 deg) were listed; rev591-line-down is the edge fix's;
-  tx161-copy-paste (s36 > s40), its -follow (s36 > s58) and sketch-hover-over-d (s74 > s77, 1e-4 mm) get further; both preach-36 differ only in the start's
-  tooltip (timing); hovcomb-ps s262: live's OK click is missing (recording).
-- Taken out: "joined ends count as touching up to 0.000 mm" (sp154c still misses with it; the cause is open: Max dist before Min dist, ends equal to 1e-4 mm).
-- ex135-two-instances s16 still misses (keyboard stays in Instances after a click on a part); the same commit does fix ex135-rotation.
-- **When it's on main:** sha to the lead and qa (relay); close SKETCH-LINE-FROM-EDGE-VERTICAL, SKETCH-PATTERN-DIRECTION-ANCHOR and SKETCH-TEXT-STYLE-MEMORY as far as
-  their takes are in tile.txt's matches (patclick-a, -g, tx186-new-italic, tx187-style-memory match; bracket s211 doesn't).
-
-### 2. The feel branch (worktree skasm-nx, agent/skasm-feel = parked/skasm-feel) on part 2
-- The edge fix c8222639f4 (READY: lands first once part 2 is on main, then close SKETCH-LINE-BACK-TO-ENDS), then, found in replays and in live2's sessions:
-  - a line drawn past a hovered circle keeps its own side (hovered-circle-then-near-tangent s18);
-  - **a drag from geometry that can't move box-selects** (live2 hm1223-defbox t1 = t2, arcsdrag s194). `held_in_place`: a point fully held, a line whose ends can't go across
-    it both ways, a circle's rim. A line from the Origin that could turn isn't held: a drag that moves nothing, no box. live2 is retaking what the first click after such a
-    box does: not coded;
-  - two concentric circles dimension the gap, never negative (flangeP s96);
-  - a dimension on a circular pattern's seed leaves its centre in place (flangeP s178, `solve_about_pattern_centres`);
-  - Dimension tool: a plane's line through a sketch region is lit and picked (flangeP s186, `dimension_plane`); geometry under another dimension's value too (hookP s234,
-    `dimensioning_geometry`; one take, more asked: DIM-UNDER-LABEL).
-  - the replayer counts the same constraint on the same entities once (DECISIONS be0bb3b0c3; our report and `constraintRefs` in live's, asked of live2; time-drags needs a retake).
-- **Lead, 16:05: land the six causes as soon as the five takes match (as far as these causes go: hookP keeps s46/s111) and the crates' full tests pass; don't wait for the open
-  one.** Part 2 first (it was in the queue's check at 16:03). Five takes: unit skasm-five, spark ~/tmp/skasm/five.txt.log, with app-feel of 16:02 (all fixes but the replayer one). For live2's
-  next small sets (up to 15 min) use `SLOT_FIRST=1 ~/bin/slot` on spark until 12-24 05:00; the longer feel.txt (81 takes) waits in the ordinary queue (unit skasm-feel).
-- The branch is e481d29d40 (= parked/skasm-feel): the edge fix, near-tangent, box, concentric, pattern centre, value over an arc, replayer, plane through a region.
-- Tests: scene 643 + 10, sketch 69 + 261, part-studio-ui 1330 sketch tests + 76 others pass, clippy ran without an error. Left: `a_planes_line_through_a_region_is_picked_for_the_dimension` failed
-  twice because it looked from a slanted view (Front is no line there); it now looks normal to the sketch, not run yet: skasm-fe9 (ymini2, fe9.log) runs it with the hover tests and clippy.
-- **The five takes, 16:21-16:28** (spark, bis/app-feel): defbox-t1 130 of 140, only the first click after a box differs (not coded, live2 retakes it: hm1223-boxclick). hookP: s234 fixed; left are s27's tooltip
-  (timing), s46/s111 (TANGENT-OR-AXIS) and s240 (an arc and the line's end it starts from: live makes a 0 mm dimension, ours says "between a curve and one of its points"; P3, not coded).
-  tiltedX: the line starts as live's now; s97 is new: 9 px up the screen (25 mm on the sketch) from a line's end live turns to Tangent arc, ours stays Line (asked, CHAIN-ARC-TILTED; our switch in
-  `pointer_move`, `left_chain_end`, measures on the sketch, not on the screen). states-t1: the recording is older than its scenario (172 of 181 steps), can't be compared; asked again.
-  pg205 s30: tile places, as before, not one of the six.
-- **The flange take, 16:51: 213 of 216 states (98 before)**: s96, s178, s186 and s205 all match. Left: s189's readout, a hole's circle and the Front plane: live says "Center dist", ours "Max dist"
-  (not looked into). arcsdrag-t1 101 of 106: s191 (the upright, ARCS-CORNER-SLIDE), and s194, the box from the top line, still misses after it (read it once s191 is settled).
-- **Still needed before landing:** skasm-fe9's test and clippy; drag-fully-defined s82, over-constrained s117 and near-tangent s18 (feel.txt, spark's ordinary queue). Then part 2 on main (not at 16:51),
-  rebase, `touch -c`, land. If a fix fails its take, take that one out and land the rest.
-
-### 3. The solver change (worktree skasm-p2, agent/skasm-par2 = parked/skasm-parallel, on the edge fix): **CONFIRMED by live2**
-- hm1223-distpar (t1 = t2): two lines with only a distance between them, one's end dragged: the other turns with it. Now a test (`a_line_a_distance_from_another_turns_with_it`);
-  the sketch suite runs as skasm-par2 (ymini, par2.log). The 252 documents, the 556 edits, the drag times and the suites were clean before (0.93 > 1.6 ms at 195 entities).
-- ab.txt is read: nothing in it is caused by the change. Rebase on main and land it ALONE, last.
-- arcs s236: live draws the upright black and moves nothing; ours counts one freedom (the arc's top end). Asked: ARCS-CORNER-SLIDE.
-
-### 3b. live2's long feel sessions: the lead's first priority
-- Recordings: /root/live2-scratch/l24/rt/out, scenarios .../rt/sc (hm1223-feel-*; copied untracked into skasm-nx's tests/ui-parity, live2 lands them). Replays on vibe2:
-  ~/tmp/skasm/fp (fp.sh, `list`; `dl.py TAKE . 60` lists where each difference starts, `sd.py TAKE STEP..` what differs there).
-- flangeP: four causes, all fixed above (s205's lost Redo comes from the box rule). hookP: s234 fixed; **s46 and s111 open**: a line from an arc's end whose tangent is about 2 deg
-  off horizontal takes TANGENT in live (6 px off it, 143 px long), HORIZONTAL in ours; s138, off vertical, takes VERTICAL in both. No rule fits yet: asked, TANGENT-OR-AXIS.
-  tiltedP: s91's click is 7 px from the Origin and from the corner alike; replayed with a clearer click as skasm-tiltedX (my own file, same live recording). 
-- par.txt's five: s117 and s82 are the box rule; polygon-dims s26 waits for live2's hm1223-polyscan; session-sketch-heavy s61 no cause found, left; time-drags s78 (live adds a
-  second identical COINCIDENT at each drop on the same edge): ours keeps one, by the lead's ruling. pg205-ipoly-q-side2 s30: our TANGENT tiles stand elsewhere than live's (relay 15:15 (e)).
-- The comparison replay (ab.txt, no solver change) shows all six misses are there without it: none is caused by the solver change.
+1. **The stack is on main** (33396aa10a to 52a8dd4eab), its tickets are closed (hm1218-bracket s211 is left of SKETCH-LINE-FROM-EDGE-VERTICAL).
+2. **P1, the Line chain at a model corner: QUEUED as 4f083d8b** (branch agent/skasm-chain; scene tests green on ymini). To requeue it: worktree skasm-handoff.
+3. **Follow-ups, agent/skasm-feel (worktree skasm-nx)**: 90ae0b07c0, scene tests green: a point dropped level or plumb is dragged there; a small box takes the line it starts on; the way back to a chain's end
+   is measured on the screen. 32 takes ran on them (17:33): drag-fully-defined, states (123), boxclick2, the level drops all match.
+4. **zoom s137, cause found, fix written, uncommitted in skasm-nx**: level and upright lines kept their place in a drag only in a sketch with no dimension (`drag_levels` was used only when `drag_weights` held
+   nothing). `drag_leaving_axis` now tries both holds first and keeps them where the drag still reaches the pointer. Test `an_arcs_end_dragged_beside_a_dimensioned_side_leaves_the_upright`. Unit skasm-hold runs both
+   crates' tests on ymini (/root/tmp/skasm/hold.log). It changes drags in every dimensioned sketch: replay the dragging takes (feel.txt, next.txt) before landing. Then commit and land 3 and 4 together.
+5. **The solver change** (a distance between two lines keeps them parallel; confirmed by live2 hm1223-distpar): rebased on main in worktree skasm-par (agent/skasm-par2), its tests: unit skasm-par on spark
+   (/root/tmp/skasm/par.log). Lands ALONE, last.
+6. **TANGENT-OR-AXIS: live2 records it now** (hm1223-tanaxis t1, t2), DIM-UNDER-LABEL too (hm1223-underlabel).
+7. Read and closed: CHAIN-ARC-TILTED (live's two takes disagree at 9 px up and 9 px left: live varies, nothing to copy); hook s240 follows from s234; tilted s95 is a tie by a pixel (local copy zz-tilted-origin
+   clicks nearer the Origin, to see what comes after); on-edges s160 is psui's TILE-DRAG-MIDDLE (100 of 105 match). live's t1 and t2 agree at every step in on-edges, zoom, hook and tilted.
+8. Left, not fitted: flange s187 (a circle and a plane: live has no "Max dist" row; core's measure.rs, P3); sp154r-handle-drag s38 (a spline handle let go level: live HORIZONTAL, ours none; old); none-f s124
+   (a point dropped on top of a circle after passing its centre: live COINCIDENT and VERTICAL, ours COINCIDENT; rare); arcsdrag s191 (ARCS-CORNER-SLIDE).
+9. Sessions are split with psui (relay 16:40): psui zoom, on-edges, hook; I flange, tilted, states. New recordings: /root/live2-scratch/l24/rt/out. App with 3's fixes: spark ~/tmp/skasm/app-feel.
+10. feel.txt (81 takes) waits in spark's ordinary queue (unit skasm-feel, watcher needed after a restart).
 
 ### 4. After that
 - tkexp's misses are gone through: fixed in part 1 or 2, or single takes with no rule (leave): hm1218-hovcomb-ps--t1 s262 (live's OK click missing in the recording),
