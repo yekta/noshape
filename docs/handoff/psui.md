@@ -37,17 +37,15 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (2026-12-23 17:19 UTC; read this section first)
+## NOW (2026-12-23 17:41 UTC; read this section first)
 
 **0. Rules.** Noshape has its own look (docs/DESIGN.md): no work whose only aim is Onshape's look; which state shows when stays mine (P0 / P1). No new typed-in colours, sizes, radii, opacities. design and look ask before editing a part-studio-ui file I have open: small worktrees, land often.
 
 **Lead's order, 15:56:** 1) the cylinder axis P0 as soon as the full tests of its crates pass on the Mac; 2) qa's v0.4.111 list (TICKETS, "qa 12-23 15:4x"), first what misses on both apps; 3) live2's sketch sessions: replay each as it lands, UI misses mine, sketch ones skasm's; 4) the open tickets, look-only ones close as "own look". **Always run the full tests of every crate touched before queuing.** End the turn at 180k. Report only lands and blockers.
 
-**1. QUEUED on vibe2 since 15:40: 292e7a3f** (psui-spark, seven commits: lost plane, value box, palette reading, quick click past a lit text, Loft's Thin, text right-click menu, the view cube's faces). Queued before the full-tests order; the tests:
-- run17 and run18: DONE, all green: app-core 133, assembly 189, assembly-ui 304, part-studio-ui 1402 (in full), render, scene, drawing-ui. In its check on vibe2 since 16:03 (a batch of 4).
-- A failure of ours: fix it and queue again from psui-spark at once (replaces the pending job); if its check has begun, tell the lead.
+**1. 292e7a3f is ON MAIN (8145420677 is its last commit).**
 
-**2. Next land: psui-spark, branch psui-fast, HEAD ba9ec08960**, all three on top of 292e7a3f: 5b988d681e a folder dragged with a selected feature, b046488b01 the P0 cylinder axis with its corrected test, ba9ec08960 a tile's right-click (live2 confirmed the 10 x 10 px from above, relay 15:56). **Its full tests are green (run17, run18); it only waits for 1 to be on main.** Then rebase, `touch -c`, /root/psui-scratch/land-anim.sh as unit psui-spark; tick FEEL-MC-CYL-SIDE-AXIS-MID (its tests).
+**2. Landing now: psui-spark, branch psui-fast, HEAD 659e21dab6**, rebased on it: the folder drag, the P0 cylinder axis, a tile's right-click. Unit psui-run24 (/root/psui-scratch/run24.log) runs the four crates in full on ymini (main changed tiles since run17) and queues the land by itself when green ("QUEUED" / "NOT-LANDED", then RUN24-EXIT). After it is on main: tick MC-CYL-AXIS-ENDS (TICKETS, "psui 12-23: reproduced: at cyl6") naming its tests, report it to the lead.
 
 **3. After that: psui-uf3, branch psui-tix, HEAD e8fa052534**, six commits on ba9ec08960, for qa's list:
 - 860ed62220 a window box doesn't take an edge leaving through its upper left corner; 1959d7d84d the Dimension tool takes a straight part edge's midpoint as a point; 8944c70c25 20 takes seeded with what live's account remembered; 5dfce96297 Space empties a dialog's active field, a press on a computed value leaves nothing focused. **These four: full part-studio-ui green (run21, 1405).** They can land right after 2, without the next two.
@@ -60,7 +58,9 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - fixc's ev1212-fillet-edit-radius-zero-undo-redo: the range rule is already in `draft_checkpoint`, so it probably matches now.
 - sketch-hover-* and dov357 / sk36 are there to contradict the Dimension midpoint: a new miss there means the rule is too wide.
 - SLOT_FIRST is allowed for small sets of sketch sessions, up to 15 minutes each, until 12-24 05:00; nothing else.
-- The first sketch sessions (feel1, 17:05): no UI miss before the first sketch miss in any of the three. **skasm 17:16 (relay): the Line chain at a block's corner is fixed (0adb45f521 on agent/skasm-feel), zoom s137 too; skasm builds an app on spark, replays on-edges first and writes its path in the relay. I take over from the first UI miss there.**
+- Sketch sessions on skasm's app-feel (17:3x): zoom t1 has no miss left, on-edges t1 one of mine: a drag from a constraint tile (TICKETS TILE-DRAG-MIDDLE), waits for live2's scan (relay). My guess: `right_press_on_tile`'s 10 px middle also decides whether a press drags the tile (`pressed_glyph`); outside it a selection box. hook, flange, tilted, states: skasm replays, I take what is UI.
+- run23a (psui-uf3, part-studio-ui in full): 1406 passed, 0 failed. run23b (model-core, custom, model) still waits on ymini2.
+- hm1219-hooksnap t1 s529: live's Redo lags a second, no ticket.
 
 **5. Who replays what (relay 16:40): psui zoom, on-edges, hook; skasm flange, tilted, states.** **live2's sketch sessions** (relay 14:36): hm1223-feel-hook, -feel-flange, -feel-tilted, -feel-states, -feel-zoom, -feel-on-edges, two takes each. Ready since 16:32: hook t1, flange t1 / t2, zoom t1, on-edges t1; tilted and states follow. skasm has replayed hook and flange (docs/handoff/skasm.md 3b) and has fixes on agent/skasm-feel: read there first. Flange s224 (which of two tiles on one spot Delete takes) isn't fixed in live either. Replay each on spark as soon as live2 says so, fix by what a user notices first: the most important work of the day.
 
