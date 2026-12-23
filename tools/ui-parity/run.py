@@ -2106,6 +2106,17 @@ def camera_compared(state):
     return dict(state, camera={"direction": r(c.get("direction")), "up": r(c.get("up")), "orthographic": c.get("orthographic")})
 
 
+def last_digit_camera(a, b):
+    """Two views within one in the third decimal of each other are one view: a right-drag's end rounds either way
+    (vw388-previous-view s3: 0.291 / 0.292), as a measure readout's last digit (shown_digit_readouts)."""
+    x, y = (a or {}).get("camera"), (b or {}).get("camera")
+    if not (isinstance(x, dict) and isinstance(y, dict)):
+        return
+    pairs = [(p, q) for k in ("direction", "up") for p, q in zip(x.get(k) or [], y.get(k) or [])]
+    if len(pairs) == 6 and all(abs(p - q) < 0.0015 for p, q in pairs):
+        y["direction"], y["up"] = x["direction"], x["up"]
+
+
 def unknown_picks(a, b):
     """A start feature's pick built over REST by a point ("edge through [...]") reads "Unknown of Extrude 1" in live's
     chips (fillet-edit-cancel-keeps); a user's pick never does: ours' "Edge of Extrude 1" is the same pick."""
@@ -2617,6 +2628,7 @@ def compare(live, ours, whole_document=True):
         b = clicked_caret(a, b, step)
         a = unknown_picks(a, b)
         a, b = camera_compared(a), camera_compared(b)
+        last_digit_camera(a, b)
         a, b = export_fields_by_label(a), export_fields_by_label(b)
         a, b = fs_version_line(a, live.get("scenario"), True), fs_version_line(b, live.get("scenario"), False)
         bl = (b or {}).get("list")

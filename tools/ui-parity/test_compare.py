@@ -311,3 +311,7 @@ _table = lambda *names: _one({"drawing": {"selection": [{"kind": "TABLE", "owner
 assert run.compare(_table(), _table("Hole table"))[2] is None
 assert run.compare(_table(), _table("BOM table"))[2] is not None
 assert run.compare(_table("Hole table"), _table())[2] is not None
+# A view whose third decimal rounds the other way is the same view; one further off isn't.
+_cam = lambda y: _one({"camera": {"direction": [0.896181, y, -0.334682], "up": [-0.053687, 0.819966, 0.569889], "orthographic": True}})
+assert run.compare(_cam(0.291286), _cam(0.291871))[2] is None
+assert run.compare(_cam(0.291286), _cam(0.293871))[2] is not None

@@ -2360,7 +2360,15 @@ impl PartStudioView {
                     };
                     // (Unit tests read it too.)
                     if crate::ui_script::active() || cfg!(test) {
-                        self.ui.mass_state = Some(mass_ui_state(&m, self.ui.mass_faces, ref_active, self.ui.mass_variance));
+                        let mut state = mass_ui_state(&m, self.ui.mass_faces, ref_active, self.ui.mass_variance);
+                        // The Override box typed into reads its own text (live mp413-override-mass s23: "1 lb").
+                        if !self.ui.mass_override_ticked
+                            && let Some(st) = self.ui.mass_override_input.as_ref().map(|(i, _)| i.read(cx))
+                        {
+                            state["fields"][4]["text"] = st.value().to_string().into();
+                            state["fields"][4]["focused"] = true.into();
+                        }
+                        self.ui.mass_state = Some(state);
                     }
                     body = body
                         // Live: 5 px between the tabs and the two fields, 8 under them.
