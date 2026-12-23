@@ -1091,6 +1091,33 @@ fn measures_close_keeps_the_selection(cx: &mut TestAppContext) {
     assert_eq!(state, (false, vec![edge]), "(Measure open, selected) after its ×");
 }
 
+/// Live msp372-pick-then-open s13 (live2 12-23, two takes more): three faces read nothing till Measure showed their sum,
+/// which then stays after Measure closes; another selection has none.
+#[gpui::test]
+fn three_faces_keep_their_sum_once_measure_showed_it(cx: &mut TestAppContext) {
+    let b = Bench::open(cx, "measure-three-kept", 1.0);
+    let faces = [[20., 15., 10.], [40., 15., 5.], [20., 0., 5.]].map(|p| b.reference(cx, E::At("faces", p)).unwrap());
+    let edges = [[20., 30., 0.], [0., 15., 0.], [20., 0., 0.]].map(|p| b.reference(cx, E::At("edges", p)).unwrap());
+    let select = |cx: &mut TestAppContext, sel: &[Reference]| cx.update(|cx| b.view.update(cx, |v, cx| { v.selection = sel.to_vec(); cx.notify(); }));
+    let pin = |cx: &mut TestAppContext, on: bool| { cx.update(|cx| b.view.update(cx, |v, cx| { v.ui.measure_pinned = on; cx.notify(); })); draw(cx, b.window); };
+    let area = |line: &str| line.strip_prefix("Area: ").and_then(|r| r.strip_suffix(" mm2")).and_then(|n| n.parse::<f64>().ok()).unwrap_or_else(|| panic!("no area: {line}"));
+    let mut sum = 0.0;
+    for f in &faces {
+        select(cx, std::slice::from_ref(f));
+        sum += area(&b.settled_readout(cx).concat());
+    }
+    select(cx, &faces);
+    assert_eq!(b.settled_readout(cx), Vec::<String>::new(), "Measure never opened");
+    pin(cx, true);
+    pin(cx, false);
+    let kept = b.settled_readout(cx);
+    assert!(kept.len() == 1 && (area(&kept[0]) - sum).abs() < 0.002, "Measure closed: {kept:?}, the faces' sum {sum:.3}");
+    select(cx, &edges);
+    assert_eq!(b.settled_readout(cx), Vec::<String>::new(), "three other picks");
+    select(cx, &faces);
+    assert_eq!(b.settled_readout(cx), Vec::<String>::new(), "the faces picked anew");
+}
+
 /// Live2 hover-dialog-1209: a feature's dialog (Fillet, Extrude) closes the Measure panel, and `[` inside it doesn't
 /// open it again; nor is it back once the dialog closes.
 #[gpui::test]

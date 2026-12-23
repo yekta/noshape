@@ -1451,6 +1451,9 @@ impl PartStudioView {
         if self.sketch.as_ref().is_some_and(|ed| ed.geometry_dragging()) {
             return None;
         }
+        if self.ui.measured_in_panel != self.selection {
+            self.ui.measured_in_panel.clear();
+        }
         let line = if let Some(o) = self.readout_connector_origin() {
             vec![("Point".to_string(), Measurement::Point(o))]
         } else if self.show_mass && self.ui.mass_ref_active {
@@ -1464,11 +1467,13 @@ impl PartStudioView {
             match self.selection_measurement(&sel, ctx, cx) {
                 Some(results) => {
                     // Live (psb 10-20 m): the first primary row, plus the distances
-                    // of a circular context on the same line; nothing for three edges.
+                    // of a circular context on the same line; nothing for three edges, but their sum once Measure
+                    // showed it (live msp372-pick-then-open s13 1900.000, twice again 12-23).
                     // Three or more sketch curves read their total Length (live cp47-copy-paste-sketch s13 140.000,
                     // used22-box-failed s54 80.172).
                     let curves = sel_count > 2 && sel.iter().all(|r| matches!(r, Reference::SketchEntity { .. }));
-                    let line = if curves { results.iter().filter(|(l, _)| l == "Length").take(1).cloned().collect() } else { measure::quick_line(&results, sel_count) };
+                    let summed = sel_count > 2 && !self.ui.measured_in_panel.is_empty();
+                    let line = if summed { results.iter().take(1).cloned().collect() } else if curves { results.iter().filter(|(l, _)| l == "Length").take(1).cloned().collect() } else { measure::quick_line(&results, sel_count) };
                     self.ui.measure_last_line = Some(line.clone());
                     line
                 }
@@ -1660,6 +1665,7 @@ impl PartStudioView {
             // (The state's readout goes with it: a dialog's OK clears the selection, live's measure is then null.) The
             // Measure panel opened, a value clicked to 5 decimals is back to 3 once it closes (live workflow 20 step 7).
             if measure_on {
+                self.ui.measured_in_panel = self.selection.clone();
                 self.ui.measure_precise.1.clear();
             }
             self.ui.measure_readout.clear();

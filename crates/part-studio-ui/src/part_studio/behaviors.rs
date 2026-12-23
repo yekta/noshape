@@ -607,6 +607,8 @@ pub struct UiState {
     pub measure_readout: Vec<serde_json::Value>,
     /// The summary's last answered line, shown while a changed selection is measured (live measure-mass-1118).
     pub measure_last_line: Option<Vec<(String, noshape_model::regen::measure::Measurement)>>,
+    /// The selection as Measure last showed it: three or more picks keep their sum in the readout once it closes.
+    pub measured_in_panel: Vec<Reference>,
     /// In a sketch, its picks measured with the model picks beside them, by the picks' geometry (`sketch_mixed_measure`).
     pub sketch_mixed_measure: Option<(super::sketch::MixedKey, Vec<(String, String)>)>,
     /// The Measure panel's rows in a sketch (`sketch_panel_measurement`).
@@ -1192,6 +1194,7 @@ impl UiState {
             mass_tab_picks: Default::default(),
             mass_tab_switched: None,
             measure_last_line: None,
+            measured_in_panel: Vec::new(),
             sketch_mixed_measure: None,
             sketch_panel_measure: None,
             measure_readout: Vec::new(),
