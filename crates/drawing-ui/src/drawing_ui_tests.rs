@@ -3077,6 +3077,47 @@ fn with_styles_open_a_selected_dimension_reads_selected(cx: &mut TestAppContext)
     assert_ne!(read(cx, true, true), json!([]), "Styles open, the pointer on it");
 }
 
+/// Live drw-dimension-text-above-below s9: a dimension's palette clicked into draws it selected, read in the view's box
+/// its text reaches into; one only open (tan) reads nothing.
+#[gpui::test]
+fn a_dimension_whose_palette_was_clicked_into_reads_selected(cx: &mut TestAppContext) {
+    use noshape_model::drawing::{build::PickTarget, AnnotationKind};
+    use noshape_scene::drawing_tools::Sel;
+    SUGGESTED.set(true);
+    DIMENSIONED.set(true);
+    let (window, editor) = drawing(cx, "dim-palette-reads");
+    DIMENSIONED.set(false);
+    real_sheet(cx, window, &editor);
+    // The dimension just under the view's geometry, its value in the frame round it.
+    let id = cx.update(|cx| editor.update(cx, |e, cx| {
+        let id = e.current_sheet().annotations.iter().find(|a| a.kind.is_dimension()).map(|a| a.id).expect("a dimension");
+        e.edit_sheet("Move annotation", cx, |s| {
+            let a = s.annotations.iter_mut().find(|a| a.id == id).unwrap();
+            a.format.prefix = "REFERENCE 1234 ".into();
+            let AnnotationKind::LinearDimension { offset, .. } = &mut a.kind else { panic!("a linear dimension") };
+            *offset = -3.0;
+        });
+        let pl = e.placement(e.current_sheet().views[0].id).expect("its view");
+        let lo = noshape_scene::drawing_tools::view_frame_box(pl.min, pl.max).0;
+        let b = e.built.as_ref().expect("built");
+        let at = b.geometry.texts.iter().find(|t| b.picks.get(t.pick as usize) == Some(&PickTarget::Annotation(id))).expect("its text").pos;
+        assert!(at[1] > lo[1] && at[1] < pl.min[1], "its text at {at:?} between the view's corner {:?} and its frame's {lo:?}", pl.min);
+        id
+    }));
+    cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_dim_palette(id, w, cx))).unwrap();
+    draw(cx, window);
+    // Selected too, as the double-click that opens the palette leaves it.
+    for selection in [Vec::new(), vec![Sel::Annotation(id)]] {
+        let read = |cx: &mut TestAppContext, touched: bool| cx.update(|cx| editor.update(cx, |e, cx| {
+            (e.selection, e.hover) = (selection.clone(), None);
+            e.palette.as_mut().expect("the palette").touched = touched;
+            e.ui_drawing_state(cx)["selection"].clone()
+        }));
+        assert_eq!(read(cx, false), json!([]), "only open, {selection:?}");
+        assert_ne!(read(cx, true), json!([]), "clicked into, {selection:?}");
+    }
+}
+
 /// Live drw-styles-radial s14: with Styles open, a dimension clicked where the runner clicks (its position) is selected
 /// and, under the resting pointer, reads.
 #[gpui::test]

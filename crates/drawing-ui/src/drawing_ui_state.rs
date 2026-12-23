@@ -664,6 +664,10 @@ impl DrawingEditor {
                 Some(PickTarget::Edge { view, .. } | PickTarget::View(view)) => *view != v && lit_view(*view),
                 _ => false,
             };
+            // A dimension is the selected orange from the first click into its open palette, selected or not (live
+            // drw-dimension-text-above-below s9: EDGE Front once Enter pushed the value down into Front's box).
+            let palette_dim = self.palette.as_ref().filter(|p| p.touched && !p.hole).map(|p| p.id);
+            let of_palette = |pick: u32| palette_dim.is_some_and(|id| b.picks.get(pick as usize) == Some(&PickTarget::Annotation(id)));
             for v in &sheet.views {
                 let Some(pl) = self.placement(v.id) else { continue };
                 let inside = |p: [f64; 2]| p[0] >= pl.min[0] && p[0] <= pl.max[0] && p[1] >= pl.min[1] && p[1] <= pl.max[1];
@@ -679,7 +683,7 @@ impl DrawingEditor {
                 // 11-14.12), not by the 11-07 or 11-12.1 ones (drw-dimension-diameter s3, drw-update-deleted-feature s4:
                 // Ø.394 under the pointer after Escape).
                 let mut hover_text = 0.0;
-                for l in b.geometry.lines.iter().filter(|l| (lit(l.pick) && !callout_lines.contains(&l.pick)) || selected_view(l.pick, v.id)) {
+                for l in b.geometry.lines.iter().filter(|l| (lit(l.pick) && !callout_lines.contains(&l.pick) && !of_palette(l.pick)) || selected_view(l.pick, v.id)) {
                     let hovered = self.hover.is_some_and(|h| self.sel_of_pick(h).is_some_and(|s| self.picks_of(s).contains(&l.pick)));
                     for w in l.points.windows(2) {
                         let n = len_in(w[0], w[1]) * self.zoom;
@@ -690,9 +694,19 @@ impl DrawingEditor {
                     }
                 }
                 // (A text's ink: about one and a half times its height a character.)
-                for t in b.geometry.texts.iter().filter(|t| lit(t.pick) && inside(t.pos)) {
+                for t in b.geometry.texts.iter().filter(|t| lit(t.pick) && !of_palette(t.pick) && inside(t.pos)) {
                     let n = t.text.chars().count() as f64 * t.height * self.zoom * 1.5;
                     if dim_pick(t.pick) && self.hover.is_some_and(|h| self.sel_of_pick(h) == self.sel_of_pick(t.pick)) { hover_text += n } else { px += n }
+                }
+                // (The palette's dimension in the view's frame, as live's reader takes it, each row by its part inside: live's
+                // REF row reaching 3 px in read nothing.)
+                let (lo, hi) = noshape_scene::drawing_tools::view_frame_box(pl.min, pl.max);
+                for l in b.geometry.lines.iter().filter(|l| of_palette(l.pick)) {
+                    px += l.points.windows(2).map(|w| clipped_len(w[0], w[1], lo, hi) * self.zoom * 2.0).sum::<f64>();
+                }
+                for t in b.geometry.texts.iter().filter(|t| of_palette(t.pick) && t.pos[0] >= lo[0] && t.pos[0] <= hi[0]) {
+                    let rows = (hi[1].min(t.pos[1] + t.height) - lo[1].max(t.pos[1])).max(0.0);
+                    px += t.text.chars().count() as f64 * rows * self.zoom * 1.5;
                 }
                 // A selected dimension's orange grips (push_annotation_look): a 9 px dot at each dimension-line end, a
                 // 12 px diamond on each flip handle (live drw-styles-radial s3: R.197's leader end and diamond in Top's
