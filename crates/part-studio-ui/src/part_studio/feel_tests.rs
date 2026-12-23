@@ -2641,6 +2641,7 @@ fn sketch_tools_take_a_part_edges_midpoint_as_a_point(cx: &mut TestAppContext) {
     });
     tool(cx, Tool::Point);
     click(cx, own);
+    let (own, _) = point(cx);
     tool(cx, Tool::Constraint(ConstraintTool::Midpoint));
     click(cx, own);
     click(cx, arc_near);

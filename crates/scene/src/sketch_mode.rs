@@ -5298,11 +5298,8 @@ impl SketchEditor {
                 if !self.picks.iter().any(|(x, _)| *x == e) {
                     self.picks.push((e, p));
                 }
-                // One-entity constraints (horizontal, vertical, fix) apply to each
-                // pick; two points make a horizontal/vertical pair.
-                let need = if matches!(c, ConstraintTool::Horizontal | ConstraintTool::Vertical) && self.picks.len() == 1 && is_point(&data.sketch, e) { 2 } else { c.arity() };
-                if self.picks.len() >= need {
-                    let ids: Vec<EntityId> = self.picks.iter().map(|x| x.0).collect();
+                let ids: Vec<EntityId> = self.picks.iter().map(|x| x.0).collect();
+                if ids.len() >= picks_needed(&data.sketch, c, &ids) {
                     self.picks.clear();
                     if already_coincident(&data.sketch, c, &ids) {
                         return EditOutcome::redraw();
@@ -5313,10 +5310,13 @@ impl SketchEditor {
                         return EditOutcome::redraw();
                     }
                     // Picks that fit but can't take the constraint: nothing is added.
-                    if let Some(kind) = make_constraint(&data.sketch, c, &ids)
-                        && !data.sketch.constraints().any(|x| x.kind == kind)
-                        && data.sketch.add_constraint(kind).is_ok()
-                    {
+                    let added = if ids.len() > c.arity() {
+                        apply_constraint(&mut data.sketch, c, &ids).is_ok_and(|n| n > 0)
+                    } else {
+                        make_constraint(&data.sketch, c, &ids)
+                            .is_some_and(|kind| !data.sketch.constraints().any(|x| x.kind == kind) && data.sketch.add_constraint(kind).is_ok())
+                    };
+                    if added {
                         // A selection the tool started with (Midpoint on two points) goes with its constraint.
                         self.selection.retain(|x| !ids.contains(x));
                         if !solve_after_constraint(&mut data.sketch, c, &ids) {
@@ -13789,13 +13789,18 @@ fn constraint_refusal(sk: &Sketch, c: ConstraintTool, ids: &[EntityId]) -> Optio
 /// A selection more picks could turn into constraint `c` (live 2270: Midpoint on two points, Symmetric on two lines
 /// start their tool with them).
 fn completes_later(sk: &Sketch, c: ConstraintTool, ids: &[EntityId]) -> bool {
+    ids.len() < picks_needed(sk, c, ids) && ids.iter().all(|e| kind_fits(sk, c, *e))
+}
+
+/// How many picks constraint `c` waits for with `ids` picked: two points make a horizontal or vertical pair, three a
+/// Midpoint (live2 hm1223-edgemid2 s98: a second point waits for the third); one line is enough for Horizontal.
+fn picks_needed(sk: &Sketch, c: ConstraintTool, ids: &[EntityId]) -> usize {
     let all_points = ids.iter().all(|e| is_point(sk, *e));
-    let need = match c {
+    match c {
         ConstraintTool::Midpoint if all_points => 3,
         ConstraintTool::Horizontal | ConstraintTool::Vertical if all_points => 2,
         _ => c.arity(),
-    };
-    ids.len() < need && ids.iter().all(|e| kind_fits(sk, c, *e))
+    }
 }
 
 /// Live's words for a selection constraint `c` can't take (live 2270; std's errorstringenum).
@@ -14661,16 +14666,12 @@ fn level_lines(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
 /// accept a pick it can't use): the full set must be applicable; earlier
 /// picks only need a kind the constraint takes.
 pub fn pick_fits(sk: &Sketch, c: ConstraintTool, picks: &[EntityId], e: EntityId) -> bool {
-    let Some(k) = sk.kind(e) else { return false };
+    if sk.kind(e).is_none() {
+        return false;
+    }
     let mut ids = picks.to_vec();
     ids.push(e);
-    let point = k == EntityKind::Point;
-    let complete = match c {
-        // One line, or two points.
-        ConstraintTool::Horizontal | ConstraintTool::Vertical => !(point && ids.len() == 1),
-        _ => ids.len() >= c.arity(),
-    };
-    if complete {
+    if ids.len() >= picks_needed(sk, c, &ids) {
         return constraint_applicable(sk, c, &ids);
     }
     kind_fits(sk, c, e)
@@ -15356,6 +15357,24 @@ mod tests {
     /// Live2 hm1219-sktools4: with a constraint tool on, a later pick that can't complete it drops the picks and the tool
     /// stays on, nothing said (Parallel: a line then a circle); both ends of one line for Coincident and two points then
     /// a circle for Symmetric say why.
+    /// Live2 hm1223-edgemid2 s98: with Midpoint a second point is a second pick, no constraint; the third point goes
+    /// midway between the two (live 2270).
+    #[test]
+    fn midpoint_waits_for_a_third_point() {
+        let (mut ed, mut d) = editor(Tool::Constraint(ConstraintTool::Midpoint));
+        let [a, b, m] = [v(0.01, 0.01), v(0.04, 0.01), v(0.03, 0.03)].map(|p| d.sketch.add_point(p));
+        let n = d.sketch.constraints().count();
+        click(&mut ed, &mut d, v(0.01, 0.01));
+        click(&mut ed, &mut d, v(0.04, 0.01));
+        assert_eq!(ed.tool_picks(), vec![a, b]);
+        assert_eq!(d.sketch.constraints().count(), n);
+        click(&mut ed, &mut d, v(0.03, 0.03));
+        assert!(ed.tool_picks().is_empty() && ed.tool == Tool::Constraint(ConstraintTool::Midpoint));
+        assert_eq!(d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Midpoint { point, .. } if point == m)).count(), 1);
+        let [a, b, m] = [a, b, m].map(|e| d.sketch.point(e).unwrap());
+        assert!(m.distance((a + b) / 2.0) < 1e-7, "{a:?} {b:?} {m:?}");
+    }
+
     #[test]
     fn a_refused_later_pick_drops_the_picks_and_the_tool_stays() {
         let (mut ed, mut d) = editor(Tool::Constraint(ConstraintTool::Parallel));
