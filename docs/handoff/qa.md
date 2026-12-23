@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-22 23:54)
+# QA handoff (agent qa; current state only, updated 2026-12-23 00:04)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,19 +7,24 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-22 23:54 UTC)
+## RESUME HERE (12-23 00:04 UTC)
 Waiter: `sleep 5; bash /root/qa-scratch/bin/wait4.sh` (run_in_background, timeout 7200000; re-arm after each fire; TaskStop before re-arming after a unit-list edit). Every new "qa cut" line in /tmp/lead/qa-alerts fires it.
 One look at everything: `bash bin/st.sh [alert lines] [log lines]`. Results and PENDING lines: /root/qa-scratch/scores-1212.txt. agent_status right before every message_agent; >200k -> PENDING line / lead relay.
 
-**1. The 05:00 candidate of 12-23 (v0.4.110)**
-- **The candidate is ce23b55d47** (picked 22:16; core's britatap fix 6a72fab1b7 and skasm's second-tile fix 0bbdc72ae2 are in; #43 is out). My reading of every list: compat/ce23b55d-reading.txt; draft of the notes: compat/ce23b55d-notes-draft.txt.
-- **Measured and clean**: CI 51184235747 on 3 systems; OKERR 0 against v0.4.109 (195 documents); shapes against v0.4.108 (0 lost, 39 features differ, all for known causes), full walks 10 of 10; MACDIFF 0 of 191; NETSTORE 7/7; seven knurls Ok (8 to 35 s, v0.4.108 79 to 388 s and one not done); ea167-delete and pg191-ellarc-delete match, 74/74 (replayed on 01bf283535, same code); 6 documents timed, none over 3 % slower.
-- **Open at 23:55: four speed timings against v0.4.109** (c2-hunting-knife, cli-suppress-stall, qa-1026-main, c2-extension-spring), queued on ymini2 (cand1223.sh) and on ymini (unit qa-abrest1223, compat/ce23b55d-abymini.txt), both behind builds. **Unit qa-autoverdict1223** takes the first result of either and then gives the verdict by itself (alert "qa cut verdict", log compat/autoverdict1223.log, pins the sha; at 04:40 without them: "NOT GIVEN"). Send the lead that line as GO / NO-GO with the notes draft at once. A document that is slow on both Macs is a NO-GO.
-- cand1223.sh goes on saying "still missing: MACDIFF" (it wants exactly 190 documents, there are 191): ignore it, stop unit qa-cand1223 after the verdict.
-- If a new candidate is needed: the newest green that holds 6a72fab1b7, CI at once (latest useful start about 02:15), then `systemd-run --unit=qa-cand1223 -E HOME=/root -E PATH=$PATH bash /root/qa-scratch/bin/cand1223.sh <full sha> <CI run id>`.
+**1. The 05:00 release of 12-23 (v0.4.110): a new candidate, its CI started by 02:15 UTC**
+- **ce23b55d47 is a NO-GO** (lead agreed 00:03): c2-hunting-knife opens and regenerates in 2.07 s, 1.06 s in v0.4.109 (ymini). Reading the parts' volumes went from 0.32 to 1.25 s; likely core's 08640d929b, no build without it timed yet. Ticket SPEED-VOLUME-READ. Everything else measured on it was clean and still counts for code that hasn't changed since (compat/ce23b55d-reading.txt).
+- **core** (P0): confirms the cause, then makes the reading fast with the same values, queued by 00:45. No way there by 00:35: 08640d929b is taken back on main and the volume line leaves the notes. No older green as a fallback (6d05edf0bc still has britatap's slow Fillet 1).
+- **Unit qa-candwait1223b** (log compat/candwait1223b.log) starts CI on the first green that holds the fix, then unit qa-cand1223 and the replay tile1223b; it stops at 02:15 with "NO CANDIDATE". **When core names its commit, write it into /root/qa-scratch/compat/fix1223** (a sha, or `subj:<subject>`); without that file only a commit saying "This reverts commit 08640d929b" counts. Not tried on a real fix yet: watch its first alert. By hand: `gh workflow run ci.yml --ref main -f commit=<full sha>`, then `systemd-run --unit=qa-cand1223 -E HOME=/root -E PATH=$PATH bash /root/qa-scratch/bin/cand1223.sh <full sha> <CI run id>`.
+- **To do, in this order**:
+  1. When core has the fix: time c2-hunting-knife, c2-impeller-loft and c2-extension-spring against v0.4.109 on ymini, 5 runs each in turns: `bin/abymini.sh <full sha> 0.4.109 corpus <doc>`. It needs that sha's macOS CLI in ymini's agents/qa-bisect/cli; `bin/abmac.sh` (same arguments, ymini2) builds it first. bin/splitms.py times regeneration and volume reading apart (before: 0.71 + 0.32 s in v0.4.109, 0.80 + 1.25 s on ce23b55d47).
+  2. When the candidate is picked: tell the lead the sha.
+  3. cand1223.sh runs Ok -> Error, shapes, speed (these three documents are in its list now), macOS and knurls. Replay the takes of whatever landed since ce23b55d47 (`git log ce23b55d47..<sha> -- crates`). Fillet #43 and the three-round corner are probably in it: the impeller's shapes will change, read them against live.
+  4. User flow 4 with the candidate on spark when its slot is free: not queued yet, the app there is 5cb14ec2fd and rest-2 is using it, so build the candidate under another name (agents/qa-parity/build.sh). qa-uflow-watch may get to it first on vibe2. It holds the cut only if it differs from 534 of 534.
+  5. Read every list, then `bin/cand1223.sh verdict <full sha>` and GO / NO-GO to the lead. No unit gives this verdict by itself. Notes draft to bring up to date: compat/ce23b55d-notes-draft.txt.
+- Under the limit on ce23b55d47 but look again: cli-suppress-stall 0.73 -> 0.87 s (Chamfer 6), qa-1026-main 0.21 -> 0.25, c2-extension-spring 0.23 -> 0.32 (uneven runs).
 - Named in the verdict: the impeller saved by plain main is slower than in v0.4.108 (5.25 / 7.01 s on ymini, accepted by the lead 20:47).
-- After the verdict: delete tmp-eye. After the cut start the compat loop: `rm compat/stop-loop; systemd-run -q --unit qa-compat-loop -p WorkingDirectory=/root/qa-scratch -E HOME=/root -E PATH=$PATH /usr/bin/bash bin/compat-loop3.sh 0.4.89`. ~/agents/qa-bisect on vibe2 was removed (23:47); the next compat check builds it again.
-- v0.4.109 is out (tag 45d5a88d12, from 72bd9719ef), GO confirmed on all 3 systems; its baseline is done (OKERR 0 against v0.4.108, 195 documents).
+- After the verdict: delete tmp-eye. After the cut start the compat loop: `rm compat/stop-loop; systemd-run -q --unit qa-compat-loop -p WorkingDirectory=/root/qa-scratch -E HOME=/root -E PATH=$PATH /usr/bin/bash bin/compat-loop3.sh 0.4.89`; then the 3-OS install and in-app update smoke.
+- v0.4.109 is out (tag 45d5a88d12, from 72bd9719ef), GO confirmed on all 3 systems.
 
 **2. Hosts**
 - **vibe2**: 30 GB, no swap. No second memory-heavy job of mine while both land slots test; nice 19; only the 05:00 checks go ahead. A run of mine that ends with SIGTERM was stopped by the memory guard: start it again. Paused there: my assembly runner rest-runs.sh (pid 1196398, SIGSTOP); when calm `kill -CONT` it, then rerun **asm-hinge-live**.
@@ -27,7 +32,7 @@ One look at everything: `bash bin/st.sh [alert lines] [log lines]`. Results and 
 - **This server** also runs live2's browser: anything of mine that can grow runs as a unit with MemoryMax and MemorySwapMax=0 (19:20: my knurl took 11.6 GB and cost live2 two takes). NOSHAPE_BOOL_FALLBACK=0 keeps OCCT out of a Boolean test.
 
 **3. Running units**
-- **qa-cand1223**, **qa-abrest1223**, **qa-autoverdict1223**: section 1.
+- **qa-candwait1223b**, later qa-cand1223 and qa-calmq-tile1223b: section 1.
 - **qa-calmq-lit1223** (its folder is suites/lit1222): 13 takes for skasm's fixes a04b011a12 and 764ab42bb4 (hinge: hm1222-userflow5 s178) on vibe2 when calm, suites/lit1222. Result to skasm; close the rows that match (SK-CONSTRAINT-WHICH-MOVES: Equal stays open on purpose; SK-INFER-SAMPLE-1222).
 - **qa-sample-spark / qa-samplerest-spark** (green 5cb14ec2fd; suites/sample-1222/sample.log = 296 sketch takes, rest.log = the 864 others). Read so far: sample-1 104 of 119, rest-1 141 of 160 (TICKETS "qa 12-22 17:40" and "19:43"). sample-2 (23:07): 141 of 164, 8194 of 8429 states, 22 takes differ and hms1215-dim-d--t2 did not run; skasm already works from its score (its handoff), **the causes and psui's share (tx178-rclick, sketch-line-menu-planes-section, sk28 is random in live) are not written up yet**. sample-3 (14 takes) is queued. rest-2 (81) runs since 23:07 for one take, hm1218-snapprio--t2 (3,893 steps); the 85-min cap ends about 00:32: cut off = not measured, then play it in chunks (bin/chunktake.py).
   **After each part**: failures by side, cause and owner to the lead, skasm, psui; look at every differing number, not only the first (the slider on a fillet looked like 0.00002 mm and was 126 mm). **After both**: SCORE main row, index row ("sample", rate ± 95 % margin, each area's margin, its green, no comparison with 12-08), land sample/sample-2026-12-22.json.
