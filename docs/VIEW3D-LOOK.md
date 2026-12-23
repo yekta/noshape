@@ -73,6 +73,8 @@ face). No cost.
 
 **7. Sketch graphics.** Line states, points, dimensions and constraint tiles: colours and radii read when the sketch scene and
 the overlay are built. Rounded tiles use the overlay's rounded rectangles. No new pass.
+What the tools draw (`view_look::sketch`) and the tiles (`view_look::tile`: a quiet tile with a thin border, amber when
+hovered or selected) take the look's values; line states and dimensions come from the theme's `[view3d.sketch]` tokens.
 
 ## Speed
 

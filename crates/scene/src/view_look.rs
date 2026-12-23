@@ -83,6 +83,72 @@ pub fn label() -> LabelLook {
     LabelLook { text: pick(0x26282c, 0xf1f1f3), rim: Some(pick(0xffffff, 0x1c1c1f)) }
 }
 
+/// What a sketch's tools draw: values and dimension lines, the geometry being drawn, a trimmed path, a readout's box.
+pub struct SketchLook {
+    pub ink: u32,
+    pub arrow: u32,
+    pub preview: u32,
+    pub path: u32,
+    pub box_fill: u32,
+    pub box_edge: u32,
+    pub box_text: u32,
+}
+
+pub fn sketch() -> SketchLook {
+    if !new_look() {
+        return SketchLook { ink: 0x000000, arrow: 0x333333, preview: 0x449ccd, path: 0x555555, box_fill: 0xffffff, box_edge: 0x788188, box_text: 0x788188 };
+    }
+    SketchLook {
+        ink: pick(0x26282c, 0xf1f1f3),
+        arrow: pick(0x3a3c40, 0xd5d7dc),
+        preview: pick(0x1f7fb8, 0x62b6e2),
+        path: pick(0x5b6068, 0xa9adb5),
+        box_fill: pick(0xffffff, 0x2a2a2e),
+        box_edge: pick(0xc9ccd2, 0x4a4a50),
+        box_text: pick(0x5b6068, 0xc3c6cc),
+    }
+}
+
+/// A constraint's tile: its fill, its icon's colour, its border and its corners' radius in px.
+#[derive(Debug, PartialEq)]
+pub struct TileLook {
+    pub fill: u32,
+    pub ink: u32,
+    pub edge: Option<u32>,
+    pub radius: f32,
+}
+
+/// Selected wins over hovered; an external reference is blue, a conflict red.
+pub fn tile(conflict: bool, external: bool, selected: bool, hovered: bool) -> TileLook {
+    if !new_look() {
+        // Live bundle tokens (live-exploration §1.9): no outline.
+        let (fill, ink) = match (conflict, external, selected, hovered) {
+            (true, _, true, _) => (0xbd3039, 0xffffff),
+            (true, _, false, true) => (0xaa252d, 0xffffff),
+            (true, _, false, false) => (0xd66e74, 0xffffff),
+            (false, true, true, _) => (0x90cef1, 0x000000),
+            (false, true, false, true) => (0xb2ddf6, 0x000000),
+            (false, true, false, false) => (0xdef1fb, 0x000000),
+            (false, false, true, _) => (0xfab601, 0x000000),
+            (false, false, false, true) => (0xfcda7f, 0x000000),
+            _ => (0xffffff, 0x000000),
+        };
+        return TileLook { fill, ink, edge: None, radius: 0.0 };
+    }
+    let (fill, ink, edge) = match (conflict, external, selected, hovered) {
+        (true, _, true, _) => (0xc9353f, 0xffffff, 0xc9353f),
+        (true, _, false, true) => (0xd9565f, 0xffffff, 0xd9565f),
+        (true, _, false, false) => pick((0xfbe4e6, 0xb3262f, 0xeeb4b9), (0x47252a, 0xff9ca3, 0x7a3a41)),
+        (false, true, true, _) => (0x7cc0ea, 0x14283a, 0x7cc0ea),
+        (false, true, false, true) => (0xb2ddf6, 0x14283a, 0xb2ddf6),
+        (false, true, false, false) => pick((0xe4f1fb, 0x1f4f78, 0xb9d8ee), (0x20323f, 0xa9d6f2, 0x35566c)),
+        (false, false, true, _) => (0xffb020, 0x2a1d00, 0xffb020),
+        (false, false, false, true) => (0xffd98a, 0x2a1d00, 0xffd98a),
+        _ => pick((0xffffff, 0x3a3c40, 0xd5d7dc), (0x2c2c30, 0xe4e5e8, 0x4a4a50)),
+    };
+    TileLook { fill, ink, edge: Some(edge), radius: 5.0 }
+}
+
 /// What the 3D view draws with now, under the user's Graphics preferences.
 pub fn current(g: &GraphicsPrefs) -> Look {
     if !new_look() {
@@ -111,5 +177,6 @@ mod tests {
             assert_eq!((part_color(c), edge(c)), (c, lin(viewport::EDGE)));
         }
         assert!(label().rim.is_none());
+        assert_eq!(tile(false, false, false, false), TileLook { fill: 0xffffff, ink: 0x000000, edge: None, radius: 0.0 });
     }
 }
