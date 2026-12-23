@@ -1,18 +1,26 @@
 use crate::{Glyph, State, glyph, line, paint, shadow, t};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{Div, ElementId, InteractiveElement as _, IntoElement, ParentElement as _, Stateful, Styled as _, div, px};
+use gpui_kit::{Div, ElementId, InteractiveElement as _, IntoElement, ParentElement as _, Stateful, Styled, div, px};
 use noshape_theme::BooleanStyle;
 
 /// A setting that is on or off: a switch at the row's end or a checkbox at its start, as the theme says.
 pub fn toggle(id: impl Into<ElementId>, label: impl IntoElement, on: bool, focused: bool, state: State) -> Stateful<Div> {
     let t = t();
-    let row = line(0.).flex_none().min_h(px(t.size.row)).px(px(t.space.xs)).text_size(px(t.font.size.body));
+    let row = line(0.).min_h(px(t.size.row)).px(px(t.space.xs)).text_size(px(t.font.size.body));
     let row = match t.boolean.style {
-        BooleanStyle::Switch => row.gap(px(t.space.sm)).text_color(paint(t.text.primary)).child(div().flex_1().min_w_0().truncate().child(label)).child(switch(on, focused, state)),
-        BooleanStyle::Checkbox => row.gap(px(t.space.xs)).text_color(paint(t.text.secondary)).child(checkbox(on, focused, state)).child(label),
+        BooleanStyle::Switch => row.w_full().min_w_0().gap(px(t.space.sm)).text_color(paint(t.text.primary)).child(div().flex_1().min_w_0().truncate().child(label)).child(switch(on, focused, state)),
+        BooleanStyle::Checkbox => row.flex_none().gap(px(t.space.xs)).text_color(paint(t.text.secondary)).child(checkbox(on, focused, state)).child(label),
     };
     let hover = paint(t.text.primary);
     row.id(id).when(state == State::Idle, |d| d.hover(move |d| d.text_color(hover))).when(state == State::Disabled, |d| d.opacity(t.opacity.disabled)).when(state != State::Disabled, |d| d.cursor_pointer())
+}
+
+/// Gives a [`toggle`] beside other things the room it needs: a switch stands at the far end of its row.
+pub fn toggle_room<E: Styled>(around: E) -> E {
+    match t().boolean.style {
+        BooleanStyle::Switch => around.flex_1(),
+        BooleanStyle::Checkbox => around,
+    }
 }
 
 /// The keyboard's ring around a mark, over its outline.

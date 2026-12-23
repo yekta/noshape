@@ -3554,8 +3554,7 @@ impl FeatureDialog {
     fn render_update_references(&mut self, window: &Window, cx: &mut Context<Self>) -> Option<AnyElement> {
         let on = self.update_references_shown()?;
         let focus = self.tab_stop("cb:name", cx);
-        let cb = crate::ui::os_checkbox_focused(SharedString::from("var-update-refs"), "", on, focus.is_focused(window))
-            .child(div().flex_1().min_w_0().ml(px(-4.)).mr(px(6.)).truncate().child("Update all references"))
+        let cb = crate::ui::os_checkbox_focused(SharedString::from("var-update-refs"), div().flex_1().min_w_0().mr(px(6.)).truncate().child("Update all references"), on, focus.is_focused(window))
             .rounded(px(2.))
             .debug_selector(|| "var-update-refs".into())
             .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
@@ -3811,20 +3810,20 @@ impl FeatureDialog {
                         let toggle = move |this: &mut Self, cx: &mut Context<Self>| this.set_value(&path_s, ParamValue::Bool(!on), cx);
                         let focus = self.tab_stop(&format!("cb:{path}"), cx);
                         let bool_unconfigure = (prefix.is_none() && self.configured.contains(s.id)).then(|| s.id.to_string());
-                        let cb = crate::ui::os_checkbox_focused(SharedString::from(format!("cb-{path}")), "", on, focus.is_focused(window))
-                            // Live (psb 10-20 l, part-studio/402): a long label stays
-                            // on one line, clipped with an ellipsis ("Preserve active
-                            // sheet meta…"); cut 26 px short of the dialog's
-                            // right edge (p1dlg-checkbox-label-widths: 174 px from x 266).
-                            .child(div().debug_selector({
-                                let sel = format!("cbl-{path}");
-                                move || sel
-                            }).flex_1().min_w_0().ml(px(-4.)).mr(px(6.)).truncate().child(crate::ui::spec_text(s.label)))
+                        // Live (psb 10-20 l, part-studio/402): a long label stays
+                        // on one line, clipped with an ellipsis ("Preserve active
+                        // sheet meta…"); cut 26 px short of the dialog's
+                        // right edge (p1dlg-checkbox-label-widths: 174 px from x 266).
+                        let label = div().debug_selector({
+                            let sel = format!("cbl-{path}");
+                            move || sel
+                        }).flex_1().min_w_0().mr(px(6.)).truncate().child(crate::ui::spec_text(s.label));
+                        let cb = crate::ui::os_checkbox_focused(SharedString::from(format!("cb-{path}")), label, on, focus.is_focused(window))
                             .rounded(px(2.))
                             .flex_shrink(1.)
                             .min_w_0()
                             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| toggle(this, cx)));
-                        div()
+                        crate::ui::toggle_room(div())
                             .id(SharedString::from(format!("cbw-{path}")))
                             .map(|d| crate::ui_script::mark(d, || format!("checkbox:{}", crate::i18n::spec(s.label))))
                             // Its label as its tooltip, over the box and the label, at once (live tip296-delete-face:
