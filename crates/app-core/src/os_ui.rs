@@ -657,12 +657,7 @@ fn select_field_inner(id: impl Into<ElementId>, options: Vec<String>, disabled: 
         .when(opts.focus.is_none(), |d| d.focusable())
         .when_some(opts.focus, |d, f| {
             d.track_focus(&f)
-                // Chrome's focus ring on a focused `<select>` (2 px #3e94ff).
-                // Dark: the ring outside the border is #90cef1 (live dk-pref-select-focused).
-                .focus(|s| {
-                    let outer = if noshape_scene::palette::is_dark() { 0x90cef1 } else { 0x3e94ff };
-                    s.border_color(gpui_kit::rgb_static(0x3e94ff)).shadow(vec![BoxShadow { color: gpui_kit::rgb_static(outer).into(), offset: point(px(0.), px(0.)), blur_radius: px(0.), spread_radius: px(1.), inset: false }])
-                })
+                .focus(noshape_ui::select_focus)
                 .on_key_down(move |ev: &KeyDownEvent, window, cx| {
                     if matches!(ev.keystroke.key.as_str(), "space" | "enter" | "down") {
                         cx.stop_propagation();
@@ -670,18 +665,10 @@ fn select_field_inner(id: impl Into<ElementId>, options: Vec<String>, disabled: 
                     }
                 })
         })
-        .relative()
-        .w_full()
-        .flex()
-        .items_center()
-        .when(!opts.flat, |d| d.h(px(34.)).pl(px(11.)).pr(px(10.)).rounded(px(5.25)).border_1().border_color(rgb(0xaaaaaa)).text_color(pal.text))
-        .when(opts.flat, |d| d.h(px(26.)).pl(px(6.)).pr(px(6.)).border_b_1().border_color(rgb(0xd7d7d7)).text_color(rgb(0x000000)))
-        .bg(rgb(0xffffff))
-        .cursor_pointer()
-        .text_size(px(14.))
+        .map(|d| noshape_ui::select_box(d, opts.flat))
         .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
         .child(div().flex_1().truncate().map(|d| if current >= user_from { d.child(crate::ui::user_text(label)) } else { d.child(label) }))
-        .child(glyph(GLYPH_CARET, 8., gpui_kit::rgb_static(0x777777))) // live assembly/181-182: `#777` (also in dark, prefs/dk-904)
+        .child(glyph(GLYPH_CARET, 8., crate::theme::rgba(noshape_ui::t().select.arrow))) // live assembly/181-182: `#777` (also in dark, prefs/dk-904)
         // A click whose press closed an open list (another select's) only closes it: Chrome swallows it (live2
         // fields-exp377-face-dxf-3 s11, Options clicked with Format's list open).
         .on_click(move |e, window, cx| {
