@@ -4,5 +4,6 @@
 mod back_face_cull;
 mod edge_looks;
 mod pattern_bench;
+mod plane_picks;
 mod silhouettes;
 mod sketch_perf;

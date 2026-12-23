@@ -61,9 +61,9 @@ section plane's own colour over it are quieter.
 stored default): the first is a neutral silver. What a document stores and exports stays Onshape's.
 
 **4. Planes with rounded corners** (`scene/builder.rs`). The visible fill becomes a rounded polygon (4 x 6 corner points,
-radius a share of the shorter side, so no work per zoom) and the outline the same path. What is picked stays the full
-rectangle: today's quad and border as `pick_only`, the rounded ones `unpickable`. Two more instances per plane; the selected
-plane's fill (`with_highlights`) uses the same polygon.
+radius a share of the shorter side, so no work per zoom) and the outline the same path. What is seen is what is picked, in
+the passes of Classic's quad and border: parts, edges and corners in front of or behind a plane win over it, and a cut-off
+corner takes nothing. The selected plane's fill (`with_highlights`) uses the same polygon.
 
 **5. Labels.** Plane names are already filled outlines sized by the shader (`pixel_sized`), so the new type is another font in
 `layout_text` and a token for size and inset. Dimension and tile text go through the overlay's glyphs: the font, no new

@@ -17,7 +17,7 @@ use noshape_scene::builder::{self, DisplayMode, GpuCache, SceneOptions};
 use noshape_units::{ExprValue, UnitPrefs};
 
 /// The live plate: a 300 × 200 rectangle on Top, extruded 3 mm.
-fn block() -> StudioDisplay {
+pub(crate) fn block() -> StudioDisplay {
     let units = UnitPrefs::default();
     let mut ps = PartStudio::new();
     let mut sk = noshape_sketch::Sketch::new();
@@ -64,7 +64,7 @@ fn top_front(display: &StudioDisplay) -> (Reference, Reference) {
     (edge, top)
 }
 
-const THICK: f32 = 0.003;
+pub(crate) const THICK: f32 = 0.003;
 
 /// A state's name and its sRGB column across the edge.
 type Profile = (&'static str, Vec<[u8; 3]>);

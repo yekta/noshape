@@ -33,7 +33,7 @@ pub fn plane() -> PlaneLook {
         return PlaneLook { fill: plane.fill, outline: plane.outline, text: plane.text, corner: 0.0 };
     }
     let color = |light, dark| Color::rgb(pick(light, dark));
-    PlaneLook { fill: color(0x7d8aa3, 0xa9b6cc).with_alpha(0.1), outline: color(0x5b6b86, 0xa9b6cc).with_alpha(pick(0.38, 0.34)), text: color(0x3c4a66, 0xc6d0e4), corner: 0.06 }
+    PlaneLook { fill: color(0x7d8aa3, 0xa9b6cc).with_alpha(0.1), outline: color(0x5b6b86, 0xa9b6cc).with_alpha(pick(0.38, 0.34)), text: color(0x3c4a66, 0xc6d0e4), corner: 0.015 }
 }
 
 /// The new themes' colours of the eight default parts, in the order of `PART_COLORS`.

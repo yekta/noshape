@@ -1130,35 +1130,20 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
         for pl in display.planes.iter().filter(|p| !p.hidden) {
             let id = picks.push(PickTarget { reference: pl.reference.clone(), kind: PickKind::Plane, anchor: Some(pl.frame.origin) });
             let f = &pl.frame;
-            let c = |u: f64, v: f64| -> [f32; 3] { pl.corner(u, v).as_vec3().into() };
-            let corners = [c(-1.0, -1.0), c(1.0, -1.0), c(1.0, 1.0), c(-1.0, 1.0)];
-            let n: [f32; 3] = f.normal.as_vec3().into();
-            let mesh = MeshData {
-                positions: corners.to_vec(),
-                normals: vec![n; 4],
-                pick_ids: vec![id; 4],
-                indices: vec![0, 1, 2, 0, 2, 3],
-            };
-            let mut border = LineData::default();
-            let mut loop_pts = corners.to_vec();
-            loop_pts.push(corners[0]);
-            border.push_polyline(&loop_pts, [0, 0, 0, 0], id, 2.0, LineSegment::NO_HOLD | LineSegment::DRAWN_PICK);
             let look = crate::view_look::plane();
-            // Picked by its whole rectangle, whatever its corners show.
-            let rounded = (look.corner > 0.0).then(|| plane_ring(pl, look.corner));
+            let ring = plane_ring(pl, look.corner);
             let (fill, outline) = (theme::linear(look.fill), theme::linear(look.outline));
             let outline_alpha = outline[3] * if opts.faint_planes { FAINT_PLANE_ALPHA } else { 1.0 };
             if !opts.faint_planes {
+                let mesh = ring_mesh(&ring, f.normal.as_vec3().into(), id);
                 let fill = Instance::new(Drawable::Mesh(up.upload_mesh(&mesh))).with_color(fill).ignore_clip().unlit().layer(5);
                 let parallel = opts.sketch_normal.is_some_and(|n| f.normal.cross(n).length() < 1e-9);
-                scene.instances.extend(shown_as(if parallel || opts.sketch_plane.as_ref() == Some(&pl.reference) { fill.pick_through() } else { fill }, rounded.as_deref().map(|r| Drawable::Mesh(up.upload_mesh(&ring_mesh(r, n))))));
+                scene.instances.push(if parallel || opts.sketch_plane.as_ref() == Some(&pl.reference) { fill.pick_through() } else { fill });
             }
-            let line = Instance::new(Drawable::Lines(up.upload_lines(&border))).with_color([outline[0], outline[1], outline[2], outline_alpha]).ignore_clip().pick_behind().layer(5);
-            scene.instances.extend(shown_as(line, rounded.as_deref().map(|r| {
-                let mut path = LineData::default();
-                path.push_polyline(&r.iter().chain(&r[..1]).copied().collect::<Vec<_>>(), [0, 0, 0, 0], 0, 2.0, LineSegment::NO_HOLD);
-                Drawable::Lines(up.upload_lines(&path))
-            })));
+            let mut border = LineData::default();
+            let closed: Vec<[f32; 3]> = ring.iter().chain(&ring[..1]).copied().collect();
+            border.push_polyline(&closed, [0, 0, 0, 0], id, 2.0, LineSegment::NO_HOLD | LineSegment::DRAWN_PICK);
+            scene.instances.push(Instance::new(Drawable::Lines(up.upload_lines(&border))).with_color([outline[0], outline[1], outline[2], outline_alpha]).ignore_clip().pick_behind().layer(5));
             // Its name in the plane at the top-left corner, inside: over the
             // plane's fill, hidden by parts in front (live selection/02);
             // Isolate takes the names away (qa5 KB3). A FeatureScript feature's
@@ -1484,9 +1469,12 @@ const PLANE_NAME_ASC_PX: f64 = 18.4;
 const PLANE_NAME_INSET_PX: f64 = 2.0;
 const PLANE_NAME_BASELINE_PX: f64 = 17.0;
 
-/// A plane's border with its corners rounded by `share` of its shorter side.
+/// A plane's border, its corners rounded by `share` of its shorter side.
 fn plane_ring(pl: &PlaneDisplay, share: f64) -> Vec<[f32; 3]> {
     const STEPS: usize = 8;
+    if share <= 0.0 {
+        return [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)].map(|(u, v)| pl.corner(u, v).as_vec3().into()).to_vec();
+    }
     let r = 2.0 * pl.half_width.min(pl.half_height) * share;
     let (ru, rv) = (r / pl.half_width.max(1e-12), r / pl.half_height.max(1e-12));
     let corner = |k: usize| [(1.0, 1.0), (-1.0, 1.0), (-1.0, -1.0), (1.0, -1.0)][k];
@@ -1501,16 +1489,9 @@ fn plane_ring(pl: &PlaneDisplay, share: f64) -> Vec<[f32; 3]> {
 }
 
 /// A convex ring filled.
-fn ring_mesh(ring: &[[f32; 3]], normal: [f32; 3]) -> MeshData {
+fn ring_mesh(ring: &[[f32; 3]], normal: [f32; 3], pick_id: u32) -> MeshData {
     let n = ring.len() as u32;
-    MeshData { positions: ring.to_vec(), normals: vec![normal; ring.len()], pick_ids: vec![0; ring.len()], indices: (1..n - 1).flat_map(|i| [0, i, i + 1]).collect() }
-}
-
-/// `instance`, or where it `looks` otherwise: itself for the pointer only, and what is seen in its place.
-fn shown_as(instance: Instance, looks: Option<Drawable>) -> Vec<Instance> {
-    let Some(drawable) = looks else { return vec![instance] };
-    let seen = Instance { drawable, ..instance.clone() }.unpickable();
-    vec![Instance { pick_only: true, ..instance }, seen]
+    MeshData { positions: ring.to_vec(), normals: vec![normal; ring.len()], pick_ids: vec![pick_id; ring.len()], indices: (1..n - 1).flat_map(|i| [0, i, i + 1]).collect() }
 }
 
 /// A plane name's glyph outlines (ascender 1), laid out once per name.
@@ -1816,13 +1797,11 @@ pub fn with_highlights(built: &BuiltScene, display: &StudioDisplay, selection: &
             && built.picks.ids_for(r).iter().any(|&id| built.picks.get(id).is_some_and(|t| t.kind == PickKind::Plane));
         if plane_lit && let Some(pl) = display.planes.iter().find(|p| !p.hidden && &p.reference == r) {
             let f = &pl.frame;
-            let c = |u: f64, v: f64| -> [f32; 3] { pl.corner(u, v).as_vec3().into() };
-            let corner = crate::view_look::plane().corner;
-            let ring = if corner > 0.0 { plane_ring(pl, corner) } else { vec![c(-1.0, -1.0), c(1.0, -1.0), c(1.0, 1.0), c(-1.0, 1.0)] };
+            let ring = plane_ring(pl, crate::view_look::plane().corner);
             if flag == state::SELECTED {
                 let n: [f32; 3] = f.normal.as_vec3().into();
                 let fill = theme::linear(if dialog { theme::view().plane.picked } else { theme::view().plane.selected });
-                overlay_regions.push((ring_mesh(&ring, n), fill, true, false, true));
+                overlay_regions.push((ring_mesh(&ring, n, 0), fill, true, false, true));
             }
             let border = if flag == state::HOVER { hov_color } else if flag == state::ERROR { err_color } else { sel_color };
             for i in 0..ring.len() {
