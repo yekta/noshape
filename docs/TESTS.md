@@ -212,6 +212,11 @@ The LOST lines come first: solids with more than 10 % of their volume gone. Expl
 measure, only every 10th feature is measured; `NOSKIP=1` measures them all (the ten slow documents, into `<dir>-full`, which diff then takes).
 `shapes.py test` checks the check itself: it plants a shrunk body, a lost body and a missing walk, and must report all three.
 
+**Patches: `tools/parity/patches.py`** (core, 12-23). A land that touches a Boundary surface or a Fill compares each patch's own area in the
+last release and in the change with live's, over the parity models saved now AND their older saves (they hold other edges):
+`patches.py <CLI A> <CLI B> <parity models> <docs new> <docs old>`, 47 s on ymini for 88 documents. No row may be WORSE, CHANGED or NOT
+MEASURED without its reason in the commit. Where live's surface itself is recorded, the largest gap to it is compared as well.
+
 **Speed, feature by feature: `tools/parity/feature_times.py`** (core, 12-23). For every cut, and before a land that touches fillets, Booleans or
 volumes: `feature_times.py <last release's CLI> <the change's CLI> <docs dir> [<k>/<n>]`, both release builds, on one machine (a Mac: 2 parts
 side by side, about 2 minutes for 189 documents). It lists each feature that is over 20 % and 0.1 s slower after three more runs in turns
