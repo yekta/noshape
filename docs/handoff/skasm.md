@@ -1,48 +1,47 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-23 01:09 UTC. Read docs/DECISIONS.md
+Updated 2026-12-23 01:50 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 ## NOW
 
-### STATE 2026-12-23 01:09 UTC (newest; where it differs from 23:04 below, this one holds)
+### STATE 2026-12-23 01:50 UTC (newest; where it differs from 23:04 below, this one holds)
 
-On main: **the far text pick, 898a7e0df4** (in the 05:00 candidate). Nothing of mine is in the land queue; the rest waits for the two replays.
+On main: the far text pick, 898a7e0df4. **In the land queue: the fillet frame d1e9818e** (worktree skasm-uf3, in check since 01:46; the lead lets it land).
 
-**To land, in this order, each on its own:**
-1. **agent/skasm-next, tip bf18b2dfa2**, on main of ~23:10 (rebase first). Suites on the tip: UI 1,373 passed, scene + model-core + solver 1,122 passed, 0 failed.
-2. **The fillet frame 8aab3904cc**, agent/skasm-frame, worktree skasm-uf3: only if its mate takes match.
-3. **The rim drag 9349d18cd0**, agent/skasm-rim (on top of skasm-next, checked out in worktree skasm-nx): UI suite 1,373 passed, 0 failed; scene suite 636 passed;
-   clippy clean. The new test wasn't run without the fix.
-4. **A selection dragged by its Point on a slot's round end, 1039cafc09** (tip of agent/skasm-rim): hooksnap s649 still differed in tknx because the take drags a selection
-   of 3 (two circles and the Point) and `place_slot_by_rim` took a lone Point only. Its new test and the lone Point's pass; the full solver, scene and UI suites and clippy
-   have NOT run on it, and neither ticket has it: replay hm1219-hooksnap--t1 / --t2 on a build with it before it counts.
-   Law (live2 rim-drag-1222.json, all 56 drags within 2e-5 mm): the drag starts at the third move; H = the rim's point nearest the pointer there;
-   T = H + (pointer - press). Radius free: centre stays, r = |T - C|. Radius held: the centre goes straight to or from T until r off it.
+**HELD by the lead (01:48): no new land from me until core's second release fix is being checked** (vibe2 ~/land/daemon.log, a new core-* batch), and the 05:00 candidate
+must not grow. I stopped skasm-land's land.sh in its precheck (nothing queued, nothing left running on vibe2). Then, in this order, each on its own:
+1. **agent/skasm-next, 84aafb5a18**, worktree **skasm-land**, clean, rebased at 01:21: run `tools/tiers/land.sh` there again. tknx is read: its own takes match live, or differ just
+   as on green, or are fixed by the later commits below. Its old tip's later commits are NOT in it.
+2. **agent/skasm-rim** (worktree skasm-nx, clean) sits on it, oldest first; hash, what, what it waits for:
+   - bd3af0f552, a9c7fb0c5b, bf18b2dfa2 of before the rebase (Min dist order; Coincident width, pattern with its direction line, elliptical arc over its centre, tangent run of
+     20 degrees; the arc's sweep over its centre): wait for tktip (sp154c, sk35-tangent-arc-*, hm1217-cpat-c, pg205-ellarc-other-way / -way2).
+   - the rim drag (was 9349d18cd0): waits for tktip (sc183-*, rims, sketch-drag-*). Its test wasn't run without the fix.
+   - bb2943fbe1, a selection dragged by its Point on a slot's round end (was 1039cafc09; the user's own session): waits for a replay of hm1219-hooksnap--t1 / --t2 on a build with it;
+     no ticket has it. **Still to do: the check that its test fails without the fix.**
+   - f83271c40e, sn152: the "both points at the last line's pixel x" VERTICAL took half a pixel; in the tilted view the ends are 0.09 mm apart and live adds none. Now 0.05 px.
+     The new case fails without the fix, scene lib suite 626 passed. The take itself hasn't been replayed with it.
+   - the tip, tools/ui-parity/run.py only: see "zreach" below.
+   Suites at f83271c40e (ymini2): solver + scene + UI 2,336 passed, 0 failed. Clippy there printed only vendor warnings in its first 20 lines (the list was cut): let the
+   precheck confirm it.
 
-**Two replays on spark, which one counts for what:**
-- **tknx** (202 takes, started 00:28, log ~/tmp/skasm/tknx.log): app-next = 692c2bd71c + the frame fix. It counts for skasm-next's commits up to 2b881fb0e3 and for
-  the frame (asm-import-step-slider-pin-on-r4-fillet-ok and the other mates' takes). It does NOT have the commits after 2b881fb0e3, the text fix or the rim drag:
-  sp154c-tangent-arcs, sk35-*, hm1217-cpat-c, pg205-ellarc-other-way2, sketch-hover-over-c may differ in it and count from tktip only.
-- **tktip** (101 takes, unit skasm-tktip, queued behind it, log ~/tmp/skasm/tktip.log): app-tip = bf18b2dfa2 + frame + text + rim. It counts for the newer commits
-  (Min dist, Coincident width, pattern with its direction line, elliptical arc over its centre, tangent run 20 degrees), the text fix (tx161-*, sketch-hover-over-c)
-  and the rim drag (sc183-*, circle and arc rims, sketch-drag-*). app-tip was built while tknx ran (00:30-00:32): rerun a tknx take of those minutes before it counts.
-- tktip.txt got two more takes (103): hm1217-recttile2-r--t1, hm1219-boxhist-n0--t2.
-- **tknx at 01:03: 18 match, 31 differ** (about a quarter through; other agents' builds ran beside it, load 35). Read, none a regression from skasm-next or the frame:
-  - same on green: zreach preach / wake-nc, recttile2-r, drag16-sk-glyph-horizontal, te150d-perp-p1, sn152 s20, asm433-rev-drag-undo (same numbers) and -animate-play.
-    asm433-rev-drag-spin has -drag-undo's numbers.
-  - the recording or listed: snap590, tx178-rclick, sk36-offset-rect s41, boxhist-n0 t2 (live's takes disagree), hooksnap t1 s529, recttile2-t2, te150e-r2b, arc-ends-on-circle-rim.
-  - hm1218-vperp2 s428: live's pointer is 8.1 px off the line, outside the 7.5 px reach; ours probably lands inside it by whole-pixel rounding (its dump not read). Listed.
-  - fixed by later commits, count from tktip: sp154c, tx161-copy-paste and -follow. sk35 is in tktip too.
-  - **to read**: sk546-drag-equal-circles-rim s44 (radius live 6.93, ours 4.09; perhaps the rim law, not in tktip), snapprio-k5 t1 s426, -k6 t1 s500,
-    ev1214-probe-sketch-mirror-construction-line s86 (its green replay gave no result line).
-  - **recttile2-r and sn152 were expected to match** with skasm-next's 22c899bb72 and the lit stack, and don't: find out why before saying they are fixed.
+**tknx is done** (202 takes; app-next = old 692c2bd71c + the frame). Assembly takes: 68 match, 20 differ. asm-import-step-slider-pin-on-r4-fillet-ok matches. 18 of the 20 give
+the same first difference on green, -rev-drag-spin has -drag-undo's numbers, -cyl-limits-axial-drag gave no line on green (its sibling -axial-down is the same). ex135-* (6) differ
+in focus / dialog steps and gave no line on green: not compared.
+- Same on green: sk35-coincident-points-ba s15, rp133-reedit-individual. Better than green: sk546 (green differs at s34, ours at s44: perhaps the rim law, not in tktip).
+- ev1214-probe-sketch-mirror s86: live keeps the Construction button lit under Mirror after it was pressed on the selected line, until Escape; ours lights Mirror only. One take; hm1221-userflow4
+  s418 says no for a construction line alone. Listed, not coded.
+- **recttile2-r still differs**: the tile rule is in the build. The script: Shift+click on the upright by a walk of (-53, -80), a jump to an empty place, right-click at (+34, -23) from
+  the click. Not explained; replay it with loc.sh (its dump has glyphs and glyphRow) on the first green with skasm-next.
+- To read: hm1218-glyphs t1 s106 (a tangent arc's end, VERTICAL missing), hm1219-pointpick-glyph t1 s67 (a HORIZONTAL too many), snapprio-k5 s426, -k6 s500: no result on green yet. All are in tktip.
+
+**tktip** (107 takes, unit skasm-tktip, waits on spark behind psui and qa, log ~/tmp/skasm/tktip.log): app-tip = old bf18b2dfa2 + frame + text + rim. Not in it: bb2943fbe1, f83271c40e.
 
 **Open rows, ours:**
-- **zreach in the 1440 and 1280 windows, a real miss** (live alike at every zoom and window): preach-36 / -53 are PERPENDICULAR in live, VERTICAL in ours; wake-in-nc / -out-nc
-  get one HORIZONTAL too many (L2's end level with L1's). The one full-size take replayed, fit-preach-36 t1, matches. Same walk, same pixels; only the place of the Origin inside its
-  pixel differs (fit 836.0, 443.5; w1440 596.5, 354.0). The app's dump: line 1 is awake at the start click in fit, not in w1440. Cause not found. A scene test that walks
-  both is in ~/tmp/skasm/dbg-preach.patch (uncommitted in skasm-mac, never land it); its run on ymini writes ~/tmp/skasm/dbgpre.log (waiting for the Mac at 01:09).
+- **zreach in the 1440 and 1280 windows: the cause is our replayer, not the sketcher.** For a graphics area narrower than usual run.py widened the feature list (right for the lane with a
+  587 px list), so the view lay 479 px further right while each walk still started at live's rest pixel: the pointer jumped off the line first. run.py now makes the window as
+  narrow when the take's height isn't 992 or 1079 (66 takes, all zreach). Replayed on green with it: w1440-preach-36 t1, -preach-53 t1, -wake-in-nc t1,
+  w1280-preach-36 t2 match in every state but the start's tooltip (live's recorder left the pointer on a link; 35/36, 45/46). Left: that start tooltip, and the other 62 takes.
 - **te150d-perp-p1 s20** (live PERPENDICULAR, ours VERTICAL): `lines_left` (sketch_mode.rs) measures CAME_FROM_MAX_DEG = 24 in the sketch plane. This view is tilted: 45
   degrees in the plane, 24.1 on screen. Measuring on screen needs a limit just over 24.1 (the live bracket is 22 to 26). Not coded or tried; p3 is alike, p2 and p4 (a hover elsewhere
   first) are VERTICAL. Live walks to the start in 2 moves, the first 10 px off the line, ours in 5, so the reach check in the same function may matter too.
@@ -55,10 +54,10 @@ On main: **the far text pick, 898a7e0df4** (in the 05:00 candidate). Nothing of 
 - qa's sample-2 is read; sample-3 and the new rest have no .score yet (spark:~/agents/qa-parity).
 - **live2**: only CIRCLE-OVER-SIDE, DRAGCLICK (e) to (i), hm1222-wakejump6, MIDSPAN, ARC-MID-SPLIT, DIM-INSIDE-LOOP are open.
 
-- **Worktrees**: skasm-mac is on a detached test stack (5cca32a88d = tip + frame + text + rim, what app-tip is); plus the uncommitted debug test; its branch agent/skasm-text has landed and can go.
-- **Scripts**: `bash ~/tmp/skasm/mt.sh <host> <log> "<cmds>"`; rimfit.py checks the rim law; loc.sh <display> <take> replays one take here on green.
-- **To clean up after landing**: worktrees skasm-nx and skasm-uf3 with their copies on ymini, ymini2 and spark, branch agent/skasm-next-pre, spark's app-next, app-tip, tk-next.sh,
-  tk-tip.sh, rp178sc, ~/tmp/skasm/s2, textfix*.patch.
+- **Worktrees**: skasm-mac (detached 5cca32a88d + the uncommitted debug test) isn't needed any more and can go with its copies; its target on ymini2 is deleted (53 GB). loc.sh runs from it:
+  use locn.sh (the same from skasm-nx).
+- **To clean up after landing**: worktrees skasm-land, skasm-nx, skasm-uf3 with their copies on ymini, ymini2, vibe2 and spark; branches agent/skasm-next-pre, agent/skasm-text; spark's app-next,
+  app-tip, tk-next.sh, tk-tip.sh, tktip.bak, rp178sc; ~/tmp/skasm/s2, textfix*.patch, dbg-preach.patch.
 
 ### STATE 2026-12-22 23:04 UTC
 
