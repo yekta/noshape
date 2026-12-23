@@ -1280,7 +1280,7 @@ pub struct SketchEditor {
     /// The next click doesn't snap onto existing points (the agent API's `apart`: the parity translator draws an end live
     /// keeps apart from a point it lies on, only coincident with a curve).
     pub no_point_snap: bool,
-    /// Lines whose midpoint a snap landed on while drawing, the newest first ([`WOKEN_MIDS`]; live align-mid-1118: it
+    /// Lines and arcs whose midpoint a snap landed on while drawing, the newest first ([`WOKEN_MIDS`]; live align-mid-1118: it
     /// gives alignment, the click making a point there, MIDPOINT on the line).
     pub woken_mids: Vec<EntityId>,
     /// The selected curve points Trim dropped when it started; under Trim a fit point among them lights nothing (live2
@@ -3350,10 +3350,7 @@ impl SketchEditor {
     /// The woken lines' midpoints, by their stand-in ids.
     fn woken_mid_points<'a>(&'a self, sk: &'a Sketch) -> impl Iterator<Item = (EntityId, DVec2)> + 'a {
         let quads = self.woken_quads.iter().zip(WOKEN_QUADS).filter_map(|((e, i), k)| Some((k, quadrants(&sk.curve(*e)?)?[*i].0)));
-        self.woken_mids.iter().zip(WOKEN_MIDS).filter_map(|(l, k)| match sk.curve(*l)? {
-            Curve2::Line { a, b } => Some((k, (a + b) * 0.5)),
-            _ => None,
-        }).chain(quads)
+        self.woken_mids.iter().zip(WOKEN_MIDS).filter(|(l, _)| wakes_mid(sk, **l)).filter_map(|(l, k)| Some((k, curve_mid(sk, *l)?))).chain(quads)
     }
 
     /// A click aligned with a woken midpoint: a point there, MIDPOINT on its line, the alignment to that point (live
@@ -4056,9 +4053,10 @@ impl SketchEditor {
             }
             self.snapped_point = snapped;
             self.origin_woke |= self.inference.as_ref().and_then(|i| i.entity).is_some_and(|e| e == noshape_sketch::ORIGIN || is_origin(&data.sketch, e));
-            // A line's midpoint snapped onto wakes too (live align-mid-1118: MIDPOINT, then HORIZONTAL with it later).
+            // A line's midpoint snapped onto wakes too (live align-mid-1118: MIDPOINT, then HORIZONTAL with it later); so
+            // does an arc's (live ev1215-sketch-line-tangent-from-outside-arc-* s26).
             let mid = self.inference.as_ref().filter(|i| i.kind == InferenceKind::Midpoint).and_then(|i| i.entity);
-            if let Some(l) = mid.filter(|l| data.sketch.kind(*l) == Some(EntityKind::Line)) {
+            if let Some(l) = mid.filter(|l| wakes_mid(&data.sketch, *l)) {
                 self.wake_mid(l);
             }
             let quad = self.inference.as_ref().filter(|i| i.kind == InferenceKind::Quadrant);
@@ -6273,7 +6271,7 @@ impl SketchEditor {
     fn place(&mut self, data: &mut SketchData, click: Click, double_click: bool) -> EditOutcome {
         self.last_line_end = None;
         // (A click on a line's midpoint wakes it, rested on or not: live sketch-line-on-line-mid-i.)
-        if let Some(l) = click.inference.as_ref().filter(|i| i.kind == InferenceKind::Midpoint).and_then(|i| i.entity).filter(|l| data.sketch.kind(*l) == Some(EntityKind::Line)) {
+        if let Some(l) = click.inference.as_ref().filter(|i| i.kind == InferenceKind::Midpoint).and_then(|i| i.entity).filter(|l| wakes_mid(&data.sketch, *l)) {
             self.wake_mid(l);
         }
         let sk = &mut data.sketch;
@@ -12878,6 +12876,11 @@ fn conic_pts(p0: DVec2, c: DVec2, p2: DVec2, rho: f64) -> Vec<DVec2> {
         .collect()
 }
 
+/// A curve whose midpoint, snapped onto, gives alignment later: a line's and an arc's.
+fn wakes_mid(sk: &Sketch, id: EntityId) -> bool {
+    matches!(sk.kind(id), Some(EntityKind::Line | EntityKind::Arc))
+}
+
 fn curve_mid(sk: &Sketch, id: EntityId) -> Option<DVec2> {
     match sk.curve(id)? {
         Curve2::Line { a, b } => Some((a + b) * 0.5),
@@ -18795,6 +18798,27 @@ mod tests {
                 assert!((e0.x - 30.5655).abs() < 0.05, "{mode}: no snap to the end's x: {e0}");
             }
         }
+    }
+
+    /// Live ev1215-sketch-line-tangent-from-outside-arc-lower s26 (0.275 mm/px): the Line tool rests on an arc's middle,
+    /// the line starts level with it, not with the Origin 0.14 mm below: a point there, MIDPOINT on the arc.
+    #[test]
+    fn a_line_starts_level_with_an_arcs_woken_middle() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let (mut ed, mut d) = editor(Tool::Line);
+        ed.world_per_px = 2.754e-4;
+        ed.screen_map = Some((DVec2::ZERO, v(2.754e-4, 0.0), v(0.0, -2.754e-4)));
+        let r = 9.9132e-3;
+        let arc = d.sketch.add_arc_angles(mm(0.0, 0.1377), r, std::f64::consts::FRAC_PI_2, 1.5 * std::f64::consts::PI);
+        ed.pointer_move(&mut d, mm(-9.95, 0.1377), false, false);
+        assert_eq!(ed.woken_mids, vec![arc], "the arc's middle woken");
+        click(&mut ed, &mut d, mm(-29.74, 0.1377));
+        click(&mut ed, &mut d, mm(-25.0, -20.0));
+        let line = d.sketch.entities().find(|e| e.kind() == EntityKind::Line).unwrap().id;
+        let start = d.sketch.point(d.sketch.endpoints(line).unwrap().0).unwrap();
+        assert!((start.y - 0.1377e-3).abs() < 1e-9, "{start}");
+        let kinds: Vec<_> = d.sketch.constraints().map(|c| c.kind.clone()).collect();
+        assert!(kinds.iter().any(|k| matches!(k, ConstraintKind::Midpoint { curve, .. } if *curve == arc)), "{kinds:?}");
     }
 
     /// Live2 ev1212-sketch-arc-ends-on-line-endpoints s18: a 3 point arc from a line's start to its end (its midpoint
