@@ -2838,6 +2838,7 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
     if named.shape.count(ShapeType::Solid) == 0 {
         named = sheet_blend(ev, &named, cuts.into_iter().chain(adds).collect(), &chain.iter().map(|c| c.shape.clone()).collect::<Vec<_>>(), scale)?;
     } else {
+        let on_free_form = || add_edges.iter().any(|&e| ef[e].iter().any(|&f| !plain_face(&faces[f as usize])));
         for (op, tools) in [(k::BooleanOp::Cut, cuts), (k::BooleanOp::Fuse, adds)] {
             if tools.is_empty() {
                 continue;
@@ -2854,12 +2855,17 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                 n = ev.name_result(&args, &res.history, &res.shape, &BTreeMap::new(), None);
                 s = res.shape;
             }
-            // (A concave chain's rounds fused at once, OCCT's fuses can lose the part where their lofts meet its walls
-            // tangentially (c2-impeller-loft's #38 round its loft side: three pieces): then one round at a time, up to the
-            // first that fails (halves of them tried again and again took c2-genesis-trunk-hanger's Fillet 1 2.1 -> 6.2 s).)
+            // (A concave chain's rounds fused at once, OCCT's fuses can lose the part where their lofts meet a free-form
+            // wall tangentially (c2-impeller-loft's #38 round its loft side: three pieces): then one round at a time, up to
+            // the first that fails. On plain walls the rounds are exact, and one at a time leaves the same open part
+            // (c2-genesis-trunk-hanger's Fillet 1: 1.1 s more to fail).)
             let mut open = s.open_edges()? > 0;
             let mut kept = open || within_tools(&named.shape, &s, op, &tools);
-            if tools.len() > 1 && (!kept || op == k::BooleanOp::Fuse && (open || s.count(ShapeType::Solid) != 1)) {
+            let apart = op == k::BooleanOp::Fuse && (open || s.count(ShapeType::Solid) != 1);
+            if apart && std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() {
+                eprintln!("section blend: {} rounds fused apart (open {open}, {} solids), on a free-form wall {}", tools.len(), s.count(ShapeType::Solid), on_free_form());
+            }
+            if tools.len() > 1 && (!kept || apart && on_free_form()) {
                 let mut acc = named.clone();
                 let mut all_kept = true;
                 for t in &tools {
