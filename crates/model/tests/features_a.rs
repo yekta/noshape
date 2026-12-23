@@ -5456,3 +5456,77 @@ fn a_boolean_or_split_that_misses_is_never_an_error() {
     let f = t.add("splitPart", &[("targets", q(vec![p1, p2])), ("tool", q(vec![Reference::Plane(DatumPlane::Right)]))]);
     check(&mut t, f, Some("Selected entity does not split selected parts."), 2, "Split by a plane that misses");
 }
+
+/// A rounded block of 40 x 30 mm with a groove 0.8 mm wide and deep round it, only the groove floor's four corner faces
+/// picked: the round runs on along the straight floors, also where its radius is half the groove's width and leaves no
+/// floor. Added: 2 (1 - pi/4) r2 along the floor's outline, moved out to that section's centroid.
+#[test]
+fn a_grooves_corner_faces_round_the_whole_groove() {
+    fn rounded(w: f64, h: f64, r: f64) -> noshape_sketch::Sketch {
+        let mut sk = noshape_sketch::Sketch::new();
+        let (x, y) = (w / 2.0 - r, h / 2.0 - r);
+        let at = |x: f64, y: f64| DVec2::new(x, y) * 1e-3;
+        for (a, b) in [((-x, -y - r), (x, -y - r)), ((x + r, -y), (x + r, y)), ((x, y + r), (-x, y + r)), ((-x - r, y), (-x - r, -y))] {
+            sk.add_line(at(a.0, a.1), at(b.0, b.1));
+        }
+        for (c, a, b) in [((x, -y), (x, -y - r), (x + r, -y)), ((x, y), (x + r, y), (x, y + r)), ((-x, y), (-x, y + r), (-x - r, y)), ((-x, -y), (-x - r, -y), (-x, -y - r))] {
+            sk.add_arc(at(c.0, c.1), at(a.0, a.1), at(b.0, b.1));
+        }
+        sk
+    }
+    let mut t = T::new();
+    for (i, (w, h, r, from, depth)) in [(40.0, 30.0, 8.0, "0 mm", "5 mm"), (38.4, 28.4, 7.2, "5 mm", "0.8 mm"), (40.0, 30.0, 8.0, "5.8 mm", "5 mm")].into_iter().enumerate() {
+        let s = t.sketch(Reference::Plane(DatumPlane::Top), rounded(w, h, r));
+        let region = t.regions(s)[0].clone();
+        let x = t.extrude(region, depth, if i == 0 { "NEW" } else { "ADD" });
+        t.set(x, "startOffset", b(true));
+        t.set(x, "startOffsetDistance", e(from));
+    }
+    let r = t.ok();
+    let body = &r.context.bodies[0];
+    let before = body.shape.volume().unwrap();
+    let corners: Vec<_> = body
+        .shape
+        .faces()
+        .iter()
+        .zip(&body.faces)
+        .filter(|(f, _)| matches!(f.face_surface(), Ok(noshape_kernel::Surface::Cylinder { radius, .. }) if (radius - 0.0072).abs() < 1e-9))
+        .map(|(_, n)| Reference::Face((**n).clone()))
+        .collect();
+    assert_eq!((r.context.bodies.len(), corners.len()), (1, 4));
+    let f = t.add("fillet", &[("entities", q(corners)), ("radius", e("0.4 mm"))]);
+    for (radius, added) in [("0.4 mm", 8.36437), ("0.3 mm", 4.69952)] {
+        t.set(f, "radius", e(radius));
+        let v = (t.ok().context.bodies[0].shape.volume().unwrap() - before) * 1e9;
+        assert!((v - added).abs() < 0.002, "{radius}: {v} mm3 added, not {added}");
+    }
+    t.set(f, "tangentPropagation", b(false));
+    let st = t.regen().display.features.pop().unwrap();
+    assert_eq!((st.status, st.message.as_deref()), (FeatureStatus::Error, Some("Adjoining edge not filleted.")));
+}
+
+/// A block of 40 x 20 x 10 mm with its upright edges rounded R3, one corner's face picked for an R2 round: with Tangent
+/// propagation on, the whole top and bottom outline, off, refused (live fillet-face-chain-1223).
+#[test]
+fn a_picked_corner_face_rounds_the_whole_outline() {
+    let mut t = T::new();
+    t.block(0.0, 0.0, 0.04, 0.02, "10 mm");
+    let mut upright = |x: f64, y: f64| {
+        let r = t.regen().context.bodies[0].clone();
+        let at = DVec3::new(x, y, 0.005);
+        let i = r.shape.edges().iter().position(|e| e.edge_info().is_ok_and(|i| ((i.start + i.end) * 0.5 - at).length() < 1e-9)).unwrap();
+        Reference::Edge((*r.edges[i]).clone())
+    };
+    let picks = [(0.0, 0.0), (0.04, 0.0), (0.04, 0.02), (0.0, 0.02)].map(|(x, y)| upright(x, y)).to_vec();
+    t.add("fillet", &[("entities", q(picks)), ("radius", e("3 mm"))]);
+    let r = t.ok();
+    let b0 = &r.context.bodies[0];
+    let corner = b0.shape.faces().iter().position(|f| matches!(f.face_surface(), Ok(noshape_kernel::Surface::Cylinder { .. }))).unwrap();
+    let f = t.add("fillet", &[("entities", q(vec![Reference::Face((*b0.faces[corner]).clone())])), ("radius", e("2 mm"))]);
+    let r = t.ok();
+    let shape = &r.context.bodies[0].shape;
+    let v = shape.volume().unwrap() * 1e9;
+    assert!(shape.faces().len() == 26 && (v - 7730.387).abs() < 0.01, "{} faces, {v} mm3", shape.faces().len());
+    t.set(f, "tangentPropagation", b(false));
+    assert_eq!(t.regen().display.features.last().unwrap().status, FeatureStatus::Error);
+}

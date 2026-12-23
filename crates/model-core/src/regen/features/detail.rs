@@ -22,24 +22,30 @@ fn by_body(items: Vec<(usize, usize)>) -> BTreeMap<usize, Vec<usize>> {
 /// (within ~1 degree) are added transitively. Shared by fillet, chamfer and
 /// face blend.
 pub fn propagate_tangent(shape: &k::Shape, edges: &[usize]) -> Vec<usize> {
-    propagate(shape, edges, true, true)
+    propagate(shape, edges, |_| ())
 }
 
 /// [`propagate_tangent`], running on over slivers unless `cut_slivers`.
 fn tangent_chain(shape: &k::Shape, edges: &[usize], cut_slivers: bool) -> Vec<usize> {
-    propagate(shape, edges, true, cut_slivers)
+    propagate(shape, edges, |links| links.cut_slivers = cut_slivers)
+}
+
+/// The chain of picked faces' edges: on to the tangent edges they share a face with (live fillet-face-chain-1223: a block's
+/// corner face rounds its whole outline; live 2202 / 2227: cf-surface-pattern's ellipse stops where the next edges run
+/// between other faces).
+fn picked_faces_chain(shape: &k::Shape, edges: &[usize], cut_slivers: bool) -> Vec<usize> {
+    propagate(shape, edges, |links| (links.cut_slivers, links.on_a_face) = (cut_slivers, true))
 }
 
 /// A fillet's chain: [`propagate_tangent`] stopping where the convexity changes, over edges between two faces only
 /// (asm-isaac-ball's Fillet 2, as live; chamfers keep running on: c2-rings-loft's Chamfer 3).
 fn fillet_chain(shape: &k::Shape, edges: &[usize]) -> Vec<usize> {
-    propagate(shape, edges, false, true)
+    propagate(shape, edges, |links| links.any_convexity = false)
 }
 
-fn propagate(shape: &k::Shape, edges: &[usize], any_convexity: bool, cut_slivers: bool) -> Vec<usize> {
+fn propagate(shape: &k::Shape, edges: &[usize], rules: impl FnOnce(&mut TangentLinks)) -> Vec<usize> {
     let Some(mut links) = TangentLinks::new(shape) else { return edges.to_vec() };
-    links.any_convexity = any_convexity;
-    links.cut_slivers = cut_slivers;
+    rules(&mut links);
     let mut set: BTreeSet<usize> = edges.iter().copied().collect();
     // Each edge with the chain's convexity so far (a smooth edge's 0 takes its neighbour's: it can't bridge a concave
     // run to a convex one).
@@ -127,6 +133,8 @@ struct TangentLinks {
     any_convexity: bool,
     /// Stopping where a face thins to nothing between a convex and a concave edge ([`TangentLinks::sliver`]).
     cut_slivers: bool,
+    /// Only on to edges with a face in common ([`picked_faces_chain`]).
+    on_a_face: bool,
 }
 
 impl TangentLinks {
@@ -141,6 +149,7 @@ impl TangentLinks {
             convexity: Default::default(),
             any_convexity: true,
             cut_slivers: true,
+            on_a_face: false,
         })
     }
 
@@ -166,10 +175,13 @@ impl TangentLinks {
         c
     }
 
+    fn share_a_face(&self, a: usize, b: usize) -> bool {
+        self.edge_faces.get(a).zip(self.edge_faces.get(b)).is_some_and(|(fa, fb)| fa.iter().any(|f| fb.contains(f)))
+    }
+
     /// A convex and a concave edge of one face: folded back on each other at a vertex, the face between them a sliver.
     fn sliver(&self, a: usize, b: usize) -> bool {
-        let shared = self.edge_faces.get(a).zip(self.edge_faces.get(b)).is_some_and(|(fa, fb)| fa.iter().any(|f| fb.contains(f)));
-        self.cut_slivers && shared && self.convexity(a) * self.convexity(b) < 0
+        self.cut_slivers && self.share_a_face(a, b) && self.convexity(a) * self.convexity(b) < 0
     }
 
     fn neighbours(&self, ei: usize) -> Vec<usize> {
@@ -203,6 +215,7 @@ impl TangentLinks {
                 if o != ei
                     && !out.contains(&o)
                     && (self.any_convexity || self.edge_faces.get(o).is_some_and(|f| f.len() >= 2))
+                    && (!self.on_a_face || self.share_a_face(ei, o))
                     && let Some(x) = self.edges.get(o)
                     && leaving(e, p).iter().any(|t1| leaving(x, p).iter().any(|t2| t1.dot(*t2) < -0.9998 || (t1.dot(*t2) > 0.9998 && !self.sliver(ei, o))))
                     && (self.any_convexity || self.convexity(ei) * self.convexity(o) >= 0)
@@ -224,11 +237,9 @@ impl TangentLinks {
 fn curved_edge_left_open(shape: &k::Shape, edges: &[usize], any_convexity: bool) -> bool {
     let Some(mut links) = TangentLinks::new(shape) else { return false };
     links.any_convexity = any_convexity;
-    let Ok(ef) = shape.edge_faces() else { return false };
-    let shares_face = |a: usize, b: usize| ef.get(a).zip(ef.get(b)).is_some_and(|(fa, fb)| fa.iter().any(|f| fb.contains(f)));
     edges.iter().any(|&e| {
         let straight = links.edges.get(e).and_then(|x| x.edge_info().ok()).is_some_and(|i| matches!(i.curve, k::Curve::Line { .. }));
-        !straight && links.neighbours(e).iter().any(|&o| !edges.contains(&o) && shares_face(e, o))
+        !straight && links.neighbours(e).iter().any(|&o| !edges.contains(&o) && links.share_a_face(e, o))
     })
 }
 
@@ -1047,8 +1058,8 @@ fn fillet_in(ev: &mut EvalCtx, mut split: Option<&mut bool>) -> FResult<()> {
     while let Some((bi, edges, cut_slivers)) = work.pop() {
         let body = ev.ctx.bodies[bi].clone();
         let propagate = ev.bool("tangentPropagation");
-        // Live 2202 / 2227: picked faces alone, their edges aren't propagated (the result doesn't depend on propagation).
-        // With edges picked too, all are (learning-center-michael's Fillet 2: seven edges and a cap face, as live).
+        // Picked faces alone run on over their edges' faces only; with edges picked too, everywhere (learning-center-michael's
+        // Fillet 2: seven edges and a cap face, as live).
         // A chain that stops where the convexity changes (fillet_chain), the faces round its ends run on to trim the
         // round, where it is a plane's concave arc round a cylinder (asm-isaac-ball's Fillet 2, as live); else the
         // tangent chain as it runs (scissor-lift's fed22d Fillet 2 fails as the shorter one).
@@ -1065,7 +1076,11 @@ fn fillet_in(ev: &mut EvalCtx, mut split: Option<&mut bool>) -> FResult<()> {
             }
         }
         let picked = edges.clone();
-        let mut chain = if propagate && !faces_only { tangent_chain(&body.shape, &edges, cut_slivers) } else { edges.clone() };
+        let mut chain = match (propagate, faces_only) {
+            (true, false) => tangent_chain(&body.shape, &edges, cut_slivers),
+            (true, true) => picked_faces_chain(&body.shape, &edges, cut_slivers),
+            (false, _) => edges.clone(),
+        };
         chain.extend(edges.iter().filter(|&&e| !chain.contains(&e)).copied().collect::<Vec<_>>());
         chain.sort_unstable();
         // The selection stops where its edges run on tangentially into edges left out.
