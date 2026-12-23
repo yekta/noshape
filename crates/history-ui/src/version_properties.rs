@@ -399,11 +399,15 @@ impl Render for ItemProperties {
         }
         // A tab: its name and type, read-only here.
         let tab = self.selected.and_then(|id| self.tabs.iter().find(|t| t.id == id));
-        // Live's reader: the name, Category's (empty) typeahead, no Description, then a picked tab's own fields; Undo
+        // Live's reader: the name, the description, Category's (empty) typeahead, then a picked tab's own fields; Undo
         // and Redo are icon buttons.
         crate::ui_script::note_dialog(|| {
             let name = tab.map(|t| t.name.clone()).unwrap_or_else(|| self.name.read(cx).value().to_string());
-            let mut fields = vec![serde_json::json!({ "label": "Name *", "kind": "input", "value": name }), serde_json::json!({ "label": "Category", "kind": "input", "value": "" })];
+            let description = tab.map(|t| t.description.clone()).unwrap_or_else(|| self.description.read(cx).value().to_string());
+            let mut fields = vec![("Name *", name), ("Description", description), ("Category", String::new())]
+                .into_iter()
+                .map(|(label, value)| serde_json::json!({ "label": label, "kind": "input", "value": value }))
+                .collect::<Vec<_>>();
             for (label, kind, value) in tab.map(|t| t.fields.as_slice()).unwrap_or_default() {
                 let value = if *kind == "checkbox" { serde_json::json!(value == "true") } else { serde_json::json!(value) };
                 fields.push(serde_json::json!({ "label": label, "kind": kind, "value": value }));
