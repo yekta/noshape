@@ -3111,7 +3111,6 @@ impl StartView {
     /// A left-nav row: 32 px, 18 px glyph, 14 px label; the current one is
     /// blue and semibold with a 4 px blue bar at the left edge.
     fn nav_item(&self, id: &'static str, glyph: &'static [u8], label: &'static str, source: Source, cx: &mut Context<Self>) -> Stateful<Div> {
-        let pal = p();
         let active = match (&self.source, &source) {
             (Source::Folder(_), Source::All) => true,
             (a, b) => a == b,
@@ -3128,7 +3127,6 @@ impl StartView {
     }
 
     fn render_sidebar(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         let view = cx.entity();
         let labels_nav = self.render_labels_nav(cx);
         // Live (dk-913b, request 1669): Create's :focus look, #769fcc with a
@@ -3972,7 +3970,6 @@ impl StartView {
     /// A table header cell: 14 px semibold, with the 2 px column divider at
     /// its right edge; sortable columns show ▲/▼; hovered, a ⋮ menu at its right end (live2 doc-feel-1119 L03).
     fn list_header_cell(&self, id: &'static str, label: &'static str, key: Option<SortKey>, col: Option<Col>, cx: &mut Context<Self>) -> Stateful<Div> {
-        let pal = p();
         // The sorted column shows its arrows, the default order's too (live2 doc-feel-1119 L03: ▼ beside Modified).
         let active = key == Some(self.sort) && !self.sort_cleared;
         let menu = col.is_some() || label == "Name";
