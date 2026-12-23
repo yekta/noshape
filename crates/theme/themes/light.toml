@@ -1,0 +1,375 @@
+# Light: Noshape's own look (docs/DESIGN.md). Neutral greys carry the interface, blue only marks what is picked or in use.
+name = "Light"
+mode = "light"
+
+[palette]
+white = "#ffffff"
+black = "#000000"
+grey.50 = "#f8f8f9"
+grey.100 = "#f3f3f4"
+grey.150 = "#ececee"
+grey.200 = "#e3e3e6"
+grey.300 = "#d3d3d8"
+grey.500 = "#86868d"
+grey.600 = "#6a6a71"
+grey.700 = "#54545a"
+grey.800 = "#3e3e43"
+grey.900 = "#29292d"
+blue.50 = "#e9eef7"
+blue.200 = "#c0d0ec"
+blue.500 = "#4474c9"
+blue.600 = "#2f5cad"
+blue.800 = "#1d3f75"
+green.50 = "#e6f4ea"
+green.200 = "#b3dcc0"
+green.600 = "#23824a"
+green.800 = "#17613a"
+amber.50 = "#fdf3df"
+amber.200 = "#f0d49a"
+amber.600 = "#b26a00"
+amber.800 = "#7d4a00"
+red.50 = "#fcebea"
+red.200 = "#f0bebb"
+red.600 = "#cf3f3a"
+red.800 = "#a12622"
+purple.600 = "#7a4bc2"
+
+[surface]
+app = "grey.100"
+panel = "white"
+raised = "white"
+control = "grey.100"
+tooltip = "surface.raised"
+backdrop = "black / opacity.backdrop"
+
+[state]
+hover = "black / 5%"
+pressed = "black / 9%"
+selected = "blue.50"
+related = "black / 3%"
+
+[text]
+primary = "grey.900"
+secondary = "grey.700"
+faint = "grey.600"
+on-accent = "white"
+selected = "blue.800"
+link = "blue.600"
+
+[icon]
+primary = "grey.900"
+secondary = "grey.500"
+accent = "blue.500"
+success = "success.fill"
+warning = "warning.fill"
+danger = "danger.fill"
+axis-x = "view3d.axis.x"
+axis-y = "view3d.axis.y"
+axis-z = "view3d.axis.z"
+
+[border]
+subtle = "grey.150"
+control = "grey.500"
+focus = "blue.500"
+
+[action]
+fill = "grey.900"
+hover = "grey.800"
+pressed = "grey.700"
+text = "white"
+
+[accent]
+fill = "blue.500"
+soft = "blue.50"
+outline = "blue.200"
+text = "blue.800"
+
+[success]
+fill = "green.600"
+soft = "green.50"
+outline = "green.200"
+text = "green.800"
+
+[warning]
+fill = "amber.600"
+soft = "amber.50"
+outline = "amber.200"
+text = "amber.800"
+
+[danger]
+fill = "red.600"
+soft = "red.50"
+outline = "red.200"
+text = "red.800"
+
+[info]
+fill = "accent.fill"
+soft = "accent.soft"
+outline = "accent.outline"
+text = "accent.text"
+
+[opacity]
+disabled = 0.4
+muted = 0.6
+ghost = 0.5
+backdrop = 0.32
+
+[font]
+ui = ["DM Sans"]
+mono = ["Inconsolata"]
+
+[font.size]
+caption = 11
+label = 12
+body = 13
+title = 14
+heading = 18
+
+[font.weight]
+regular = 400
+medium = 500
+bold = 600
+
+[font.line]
+tight = 1.2
+normal = 1.4
+
+[space]
+xxs = 2
+xs = 4
+sm = 8
+md = 12
+lg = 16
+xl = 24
+
+[radius]
+small = 5
+control = 8
+popup = 10
+panel = 13
+
+[size]
+control = 32
+control-small = 26
+row = 30
+toolbar = 46
+rail = 47
+icon-small = 14
+icon = 18
+icon-large = 24
+border = 1
+focus-ring = 2
+
+[shadow]
+control = [{ y = 1, blur = 2, color = "black / 10%" }]
+panel = [{ y = 1, blur = 2, color = "black / 4%" }, { y = 4, blur = 16, color = "black / 5%" }]
+popup = [{ y = 1, blur = 3, color = "black / 8%" }, { y = 8, blur = 24, color = "black / 12%" }]
+dialog = [{ y = 2, blur = 6, color = "black / 8%" }, { y = 16, blur = 48, color = "black / 18%" }]
+
+[motion]
+fast = 90
+normal = 150
+slow = 240
+
+[panel]
+style = "floating"
+
+[boolean]
+style = "switch"
+
+[field]
+label = "stacked"
+
+[view3d]
+background = "surface.app"
+sheet-surround = "grey.200"
+origin = "grey.800"
+
+[view3d.highlight]
+hover = "#ffc685"
+selected = "#ffa90a"
+chip = "#f2ff80"
+
+[view3d.edge]
+shaded = "#3a3c40"
+unshaded = "grey.900"
+boundary = "red.600"
+removed = "#ffc04c"
+
+[view3d.point.hover]
+disc = "#f8c488"
+ring = "#c49a6a"
+center = "#ffd8ac"
+
+[view3d.point.selected]
+disc = "#fac012"
+ring = "#c4960b"
+center = "#ffd65b"
+
+[view3d.point.hover-on-selected]
+disc = "#f8c488"
+ring = "#c49a6a"
+center = "#ffb32e"
+
+[view3d.plane]
+fill = "#8ea6d6 / 10%"
+outline = "#6f86b5 / 35%"
+text = "#5f6875"
+selected = "#ffc862 / 77%"
+picked = "#fad082 / 40%"
+
+[view3d.region]
+fill = "#9aa5af / 26.5%"
+selected = "#f9bd3f / 60%"
+picked = "#cd9d3c / 34%"
+
+[view3d.sketch]
+defined = "grey.900"
+under-defined = "#2563d9"
+conflict = "red.600"
+inactive = "#999999"
+handle = "grey.500"
+trim = "#d7bb94"
+mirror = "#f2ff80"
+
+[view3d.dimension]
+driving = "view3d.sketch.defined"
+driven = "grey.600"
+
+[view3d.tool]
+fill = "grey.800"
+failed = "red.600"
+
+[view3d.error]
+line = "red.600"
+ghost = "red.600 / 50%"
+part = "red.600 / 25%"
+
+[view3d.debug]
+line = "#ff2bc1"
+point = "#e224e3"
+
+[view3d.axis]
+x = "#d0413b"
+y = "#2c8f4e"
+z = "#2f66d0"
+
+[view3d.cube]
+face = "white"
+frame = "grey.300"
+highlight = "#ffc685"
+label = "grey.700"
+
+# Screens that still have the old look take their colours from here.
+[bridge]
+app-bg = "surface.app"
+panel = "surface.panel"
+panel-raised = "surface.raised"
+panel-hover = "surface.control"
+panel-active = "surface.control"
+tool-hover = "surface.control"
+tool-hover-group = "border.subtle"
+tool-active = "surface.control"
+rail = "surface.panel"
+focus = "border.focus"
+rollback = "text.primary"
+text-rolled-back = "text.faint"
+text-invalid = "danger.text"
+dialog-bg = "surface.panel"
+modal-bg = "surface.panel"
+modal-backdrop = "surface.backdrop"
+search-fill = "surface.control"
+info-fill = "info.soft"
+info-outline = "info.outline"
+info-text = "info.text"
+error-fill = "danger.soft"
+error-outline = "danger.outline"
+warn-fill = "warning.soft"
+warn-outline = "warning.outline"
+field-outline = "border.control"
+menu-outline = "border.subtle"
+panel-inactive = "surface.control"
+border = "border.subtle"
+border-strong = "border.control"
+text = "text.primary"
+text-muted = "text.secondary"
+text-faint = "text.faint"
+accent = "accent.fill"
+emphasis = "accent.fill"
+accent-hover = "accent.text"
+accent-soft = "accent.outline"
+row-hover = "accent.soft"
+table-header = "surface.control"
+table-header-focus = "border.subtle"
+bg-senary = "surface.panel"
+strip-inactive = "surface.control"
+button-disabled = "accent.outline"
+button-disabled-text = "surface.panel"
+link = "text.link"
+query-active = "accent.soft"
+row-related = "surface.control"
+tooltip = "surface.tooltip"
+tab-bar = "surface.app"
+tab-inactive = "surface.control"
+accept = "success.fill"
+cancel = "danger.fill"
+success = "success.fill"
+warning = "warning.fill"
+error = "danger.fill"
+info = "info.fill"
+illustration = "surface.control"
+icon-tertiary = "icon.secondary"
+overlay-shadow = "black / 20%"
+
+[bridge-hex]
+"#00007f" = "accent.text"
+"#0000d0" = "view3d.sketch.under-defined"
+"#028502" = "success.text"
+"#094174" = "accent.text"
+"#134e96" = "accent.text"
+"#1651b0" = "accent.fill"
+"#1c1c1c" = "text.primary"
+"#333333" = "text.primary"
+"#3d4647" = "icon.primary"
+"#3e94ff" = "border.focus"
+"#40aa1d" = "success.fill"
+"#467bb6" = "accent.fill"
+"#555555" = "text.secondary"
+"#666666" = "text.secondary"
+"#672f8f" = "purple.600"
+"#6a4f06" = "warning.text"
+"#777777" = "text.faint"
+"#8000ff" = "purple.600"
+"#888888" = "icon.secondary"
+"#90cef1" = "accent.outline"
+"#932229" = "danger.fill"
+"#987107" = "warning.text"
+"#999999" = "text.faint"
+"#9aa5af" = "icon.secondary"
+"#a2b9df" = "accent.outline"
+"#a2db7d" = "success.outline"
+"#aa252d" = "danger.text"
+"#aaaaaa" = "border.control"
+"#b2ddf6" = "accent.outline"
+"#bd3039" = "danger.fill"
+"#cccccc" = "border.subtle"
+"#cd0000" = "danger.text"
+"#cedbe5" = "border.subtle"
+"#d0dbe5" = "surface.tooltip"
+"#d7d7d7" = "border.subtle"
+"#dd979b" = "danger.outline"
+"#ddf6cc" = "success.soft"
+"#dee2e6" = "border.subtle"
+"#def1fb" = "accent.soft"
+"#eaeaea" = "surface.control"
+"#ecf0f4" = "surface.control"
+"#ecf5fc" = "accent.soft"
+"#eeeeee" = "surface.control"
+"#f1f5fa" = "surface.control"
+"#f5f5f5" = "surface.control"
+"#f9ebec" = "danger.soft"
+"#fab601" = "warning.fill"
+"#fafafa" = "surface.panel"
+"#fcda7f" = "warning.outline"
+"#fff8e6" = "warning.soft"
+"#ffffff" = "surface.panel"

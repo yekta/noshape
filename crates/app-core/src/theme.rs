@@ -43,6 +43,8 @@ fn shipped(name: &str) -> &'static Theme {
     noshape_theme::shipped(name).expect("the theme ships with the app")
 }
 
+static LIGHT: LazyLock<Installed> = LazyLock::new(|| Installed::new(shipped("light"), shipped("light")));
+static DARK: LazyLock<Installed> = LazyLock::new(|| Installed::new(shipped("dark"), shipped("light")));
 static CLASSIC_LIGHT: LazyLock<Installed> = LazyLock::new(|| Installed::new(shipped("classic-light"), shipped("classic-light")));
 static CLASSIC_DARK: LazyLock<Installed> = LazyLock::new(|| Installed::new(shipped("classic-dark"), shipped("classic-light")));
 
@@ -56,7 +58,7 @@ fn installed() -> &'static Installed {
 fn install(theme: &'static Theme, look: &'static Installed) {
     noshape_theme::set_current(theme);
     INSTALLED.store(std::ptr::from_ref(look).cast_mut(), Ordering::Release);
-    gpui_kit::set_hex_theme((!look.hex.is_empty()).then_some(&look.hex[..]));
+    gpui_kit::set_hex_theme((!look.hex.is_empty()).then_some(&look.hex[..]), theme.mode == noshape_theme::Mode::Dark);
 }
 
 /// The light palette, whatever the theme: what stays light in dark mode
@@ -76,7 +78,37 @@ pub fn p() -> &'static Palette {
 /// Theming › Dark mode: the dark theme, with literal hex colours mapped through its `[bridge-hex]`
 /// (the patched gpui's `rgb()` / `rgba()` hook).
 pub fn set_dark(on: bool) {
-    if on { install(shipped("classic-dark"), &CLASSIC_DARK) } else { install(shipped("classic-light"), &CLASSIC_LIGHT) }
+    match (new_look().is_some(), on) {
+        (true, true) => install(shipped("dark"), &DARK),
+        (true, false) => install(shipped("light"), &LIGHT),
+        (false, true) => install(shipped("classic-dark"), &CLASSIC_DARK),
+        (false, false) => install(shipped("classic-light"), &CLASSIC_LIGHT),
+    }
+}
+
+/// `NOSHAPE_THEME=light|dark` shows Noshape's own look before the switch-over (docs/DESIGN.md): whether it asks for dark.
+fn new_look() -> Option<bool> {
+    static ASKED: LazyLock<Option<bool>> = LazyLock::new(|| match std::env::var("NOSHAPE_THEME").ok()?.as_str() {
+        "light" => Some(false),
+        "dark" => Some(true),
+        _ => None,
+    });
+    *ASKED
+}
+
+/// The theme at startup: `NOSHAPE_THEME`, else the saved preference.
+pub fn start(dark_mode: bool) {
+    set_dark(new_look().unwrap_or(dark_mode));
+}
+
+/// The interface's font.
+pub fn ui_font() -> &'static str {
+    &noshape_theme::current().font.ui[0]
+}
+
+/// The font of measured values and code.
+pub fn mono_font() -> &'static str {
+    &noshape_theme::current().font.mono[0]
 }
 
 /// The grey disc of the dialogs' "?" help dot: the light grey measured at each

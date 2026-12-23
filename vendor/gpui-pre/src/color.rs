@@ -16,6 +16,7 @@ use std::{
 // `with_light_colors`. With none installed (the default) the only cost is one
 // relaxed atomic load.
 static HEX_THEME_ON: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+static HEX_THEME_DARK: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 static HEX_THEME_PTR: std::sync::atomic::AtomicPtr<(u32, u32)> = std::sync::atomic::AtomicPtr::new(std::ptr::null_mut());
 static HEX_THEME_LEN: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
 
@@ -23,19 +24,20 @@ thread_local! {
     static LIGHT_DEPTH: std::cell::Cell<u32> = const { std::cell::Cell::new(0) };
 }
 
-/// NOSHAPE PATCH: install (sorted by `from`) or remove the hex colour theme.
-pub fn set_hex_theme(table: Option<&'static [(u32, u32)]>) {
+/// NOSHAPE PATCH: install (sorted by `from`) or remove the hex colour theme. `dark` is what [`hex_theme_active`] says.
+pub fn set_hex_theme(table: Option<&'static [(u32, u32)]>, dark: bool) {
     debug_assert!(table.is_none_or(|t| t.windows(2).all(|w| w[0].0 < w[1].0)));
     let t = table.unwrap_or(&[]);
     HEX_THEME_LEN.store(t.len(), std::sync::atomic::Ordering::Release);
     HEX_THEME_PTR.store(t.as_ptr().cast_mut(), std::sync::atomic::Ordering::Release);
     HEX_THEME_ON.store(table.is_some(), std::sync::atomic::Ordering::Relaxed);
+    HEX_THEME_DARK.store(dark, std::sync::atomic::Ordering::Relaxed);
 }
 
-/// NOSHAPE PATCH: whether hex colours are being themed here (a table is
-/// installed and no `with_light_colors` scope is open on this thread).
+/// NOSHAPE PATCH: whether a dark theme is in effect here (one is installed
+/// and no `with_light_colors` scope is open on this thread).
 pub fn hex_theme_active() -> bool {
-    HEX_THEME_ON.load(std::sync::atomic::Ordering::Relaxed) && LIGHT_DEPTH.with(|d| d.get()) == 0
+    HEX_THEME_DARK.load(std::sync::atomic::Ordering::Relaxed) && LIGHT_DEPTH.with(|d| d.get()) == 0
 }
 
 /// NOSHAPE PATCH: run `f` with hex colours unthemed (parts that stay light,

@@ -99,3 +99,12 @@ fn themes_can_be_read() {
     }
     assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
+
+#[test]
+fn a_scope_ends_with_its_closure() {
+    let (light, dark) = (shipped("light").unwrap(), shipped("dark").unwrap());
+    scoped(light, || {
+        scoped(dark, || assert_eq!(current().name, "Dark"));
+        assert_eq!(current().name, "Light");
+    });
+}

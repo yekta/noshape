@@ -1,0 +1,146 @@
+# Dark: Noshape's own look in dark (docs/DESIGN.md): what differs from Light.
+name = "Dark"
+extends = "light"
+mode = "dark"
+
+[palette]
+grey.50 = "#fafafa"
+grey.100 = "#ededef"
+grey.150 = "#e0e0e3"
+grey.200 = "#c9c9ce"
+grey.300 = "#b4b4ba"
+grey.400 = "#9c9ca4"
+grey.500 = "#7e7e86"
+grey.600 = "#4d4d54"
+grey.700 = "#38383d"
+grey.800 = "#2c2c30"
+grey.850 = "#232326"
+grey.900 = "#161618"
+blue.200 = "#aac4f3"
+blue.400 = "#6c97e6"
+blue.700 = "#3c5a92"
+blue.900 = "#25314a"
+green.200 = "#9bd9b1"
+green.400 = "#4fb477"
+green.700 = "#2f6b47"
+green.900 = "#1c3627"
+amber.200 = "#f0ce8a"
+amber.400 = "#e0a03a"
+amber.700 = "#7a571f"
+amber.900 = "#3a2d17"
+red.200 = "#f5b3af"
+red.400 = "#ea6a64"
+red.700 = "#8a3b38"
+red.900 = "#422221"
+purple.600 = "#b392ec"
+
+[surface]
+app = "grey.900"
+panel = "grey.850"
+raised = "grey.800"
+control = "grey.800"
+
+[state]
+hover = "white / 6%"
+pressed = "white / 11%"
+selected = "blue.900"
+related = "white / 4%"
+
+[text]
+primary = "grey.100"
+secondary = "grey.300"
+faint = "grey.400"
+on-accent = "grey.900"
+selected = "blue.200"
+link = "blue.200"
+
+[icon]
+primary = "grey.100"
+secondary = "grey.500"
+accent = "blue.400"
+
+[border]
+subtle = "grey.700"
+control = "grey.500"
+focus = "blue.400"
+
+[action]
+fill = "grey.100"
+hover = "grey.200"
+pressed = "grey.300"
+text = "grey.900"
+
+[accent]
+fill = "blue.400"
+soft = "blue.900"
+outline = "blue.700"
+text = "blue.200"
+
+[success]
+fill = "green.400"
+soft = "green.900"
+outline = "green.700"
+text = "green.200"
+
+[warning]
+fill = "amber.400"
+soft = "amber.900"
+outline = "amber.700"
+text = "amber.200"
+
+[danger]
+fill = "red.400"
+soft = "red.900"
+outline = "red.700"
+text = "red.200"
+
+[opacity]
+backdrop = 0.55
+
+[shadow]
+control = [{ y = 1, blur = 2, color = "black / 30%" }]
+panel = [{ y = 1, blur = 2, color = "black / 20%" }, { y = 4, blur = 16, color = "black / 20%" }]
+popup = [{ y = 1, blur = 3, color = "black / 35%" }, { y = 8, blur = 24, color = "black / 40%" }]
+dialog = [{ y = 2, blur = 6, color = "black / 35%" }, { y = 16, blur = 48, color = "black / 50%" }]
+
+[view3d]
+sheet-surround = "grey.850"
+origin = "grey.200"
+
+[view3d.edge]
+shaded = "#2a2b2e"
+unshaded = "grey.200"
+boundary = "red.400"
+
+[view3d.plane]
+fill = "#7f9ad0 / 10%"
+outline = "#8ea6d6 / 32%"
+text = "#8b95a5"
+
+[view3d.sketch]
+defined = "grey.100"
+under-defined = "#7eaaf5"
+conflict = "red.400"
+inactive = "grey.500"
+
+[view3d.dimension]
+driven = "grey.400"
+
+[view3d.tool]
+fill = "grey.200"
+failed = "red.400"
+
+[view3d.error]
+line = "red.400"
+ghost = "red.400 / 50%"
+part = "red.400 / 25%"
+
+[view3d.axis]
+x = "#ea6a64"
+y = "#5cbf80"
+z = "#6c97e6"
+
+[view3d.cube]
+face = "#4a4a50"
+frame = "grey.900"
+label = "grey.100"

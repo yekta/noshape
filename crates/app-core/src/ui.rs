@@ -576,7 +576,7 @@ pub fn measure_value(num: impl Into<SharedString>) -> Div {
     div()
         .ml(px(3.))
         .mb(px(2.))
-        .font_family("Inconsolata")
+        .font_family(crate::theme::mono_font())
         .text_size(px(14.))
         .font_weight(FontWeight::BOLD)
         .border_b_1()

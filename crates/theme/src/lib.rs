@@ -9,6 +9,7 @@ mod contrast;
 mod parse;
 mod tokens;
 
+use std::cell::Cell;
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicPtr, Ordering};
 
@@ -18,7 +19,7 @@ pub use parse::{HexMap, Problem, ShadowLayer, ThemeError, parse};
 pub use tokens::*;
 
 /// The themes that ship with the app: name and source.
-pub const SHIPPED: [(&str, &str); 2] = [("classic-light", include_str!("../themes/classic-light.toml")), ("classic-dark", include_str!("../themes/classic-dark.toml"))];
+pub const SHIPPED: [(&str, &str); 4] = [("light", include_str!("../themes/light.toml")), ("dark", include_str!("../themes/dark.toml")), ("classic-light", include_str!("../themes/classic-light.toml")), ("classic-dark", include_str!("../themes/classic-dark.toml"))];
 
 /// A shipped theme's source, for `parse`.
 pub fn shipped_source(name: &str) -> Option<String> {
@@ -34,8 +35,27 @@ pub fn shipped(name: &str) -> Option<&'static Theme> {
 
 static CURRENT: AtomicPtr<Theme> = AtomicPtr::new(std::ptr::null_mut());
 
+thread_local! {
+    static SCOPE: Cell<Option<&'static Theme>> = const { Cell::new(None) };
+}
+
+/// Runs `f` with `theme` in effect on this thread: a drawing's sheet that stays light, the gallery's two halves.
+pub fn scoped<R>(theme: &'static Theme, f: impl FnOnce() -> R) -> R {
+    struct Restore(Option<&'static Theme>);
+    impl Drop for Restore {
+        fn drop(&mut self) {
+            SCOPE.set(self.0);
+        }
+    }
+    let _restore = Restore(SCOPE.replace(Some(theme)));
+    f()
+}
+
 /// The theme in effect; Classic light until [`set_current`].
 pub fn current() -> &'static Theme {
+    if let Some(theme) = SCOPE.get() {
+        return theme;
+    }
     // SAFETY: only `set_current` stores a pointer, and it takes a `&'static Theme`.
     unsafe { CURRENT.load(Ordering::Acquire).as_ref() }.unwrap_or_else(default_theme)
 }

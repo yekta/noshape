@@ -68,10 +68,6 @@ use gpui_kit::component::{Theme, ThemeMode};
 use gpui_kit::*;
 use std::path::PathBuf;
 
-/// Onshape's UI font is Flama (commercial); Roboto (Apache 2.0) is the
-/// closest open match. Bundled so every platform renders the same.
-const UI_FONT: &str = "Roboto";
-
 /// The app's version: the release workflow stamps the tag's (`NOSHAPE_VERSION`,
 /// "0.4.3"; "0.0.0-<sha>" for untagged runs), else the crate's.
 pub(crate) const VERSION: &str = match option_env!("NOSHAPE_VERSION") {
@@ -88,6 +84,7 @@ pub(crate) fn build_label() -> String {
     }
 }
 
+/// The themes' fonts, bundled so every platform renders the same.
 fn load_fonts(cx: &mut App) {
     let fonts: Vec<std::borrow::Cow<'static, [u8]>> = vec![
         std::borrow::Cow::Borrowed(include_bytes!("../assets/fonts/Roboto-Regular.ttf")),
@@ -95,6 +92,11 @@ fn load_fonts(cx: &mut App) {
         std::borrow::Cow::Borrowed(include_bytes!("../assets/fonts/Roboto-SemiBold.ttf")),
         std::borrow::Cow::Borrowed(include_bytes!("../assets/fonts/Roboto-Bold.ttf")),
         std::borrow::Cow::Borrowed(include_bytes!("../assets/fonts/Roboto-Italic.ttf")),
+        // Noshape's own look (tools/fonts/make-ui-font.py).
+        std::borrow::Cow::Borrowed(include_bytes!("../assets/fonts/DMSans-Regular.ttf")),
+        std::borrow::Cow::Borrowed(include_bytes!("../assets/fonts/DMSans-Medium.ttf")),
+        std::borrow::Cow::Borrowed(include_bytes!("../assets/fonts/DMSans-SemiBold.ttf")),
+        std::borrow::Cow::Borrowed(include_bytes!("../assets/fonts/DMSans-Bold.ttf")),
         // Rows edited while regeneration is paused (live: bold italic).
         std::borrow::Cow::Borrowed(include_bytes!("../assets/fonts/Roboto-BoldItalic.ttf")),
         // Placeholders (Onshape: `input::placeholder { font-style: italic; font-weight: 300 }`).
@@ -123,7 +125,7 @@ fn apply_theme(cx: &mut App) {
     {
         let prefs = crate::preferences_window::ListPrefs::load();
         crate::i18n::set_current(prefs.language.as_deref().unwrap_or(crate::i18n::DEFAULT));
-        crate::theme::set_dark(prefs.dark_mode);
+        crate::theme::start(prefs.dark_mode);
         // Company settings: drawings' revision tables follow its template.
         crate::release_settings::release_settings();
     }
@@ -169,7 +171,7 @@ fn fill_kit_theme(cx: &mut App) {
     let active_cell = if dark { gpui_kit::rgba_static(0xffffff08) } else { gpui_kit::rgb(0xdcdcdc) };
     cx.set_global(gpui_kit::base::input::CodeGutterMetrics { min_digits: 1, number_inset: px(15.), right_margin: px(0.), fold_width: px(14.), text_gap: px(4.), active_background: Some(active_cell.into()) });
     Theme::update(cx, |t| {
-        t.font_family = UI_FONT.into();
+        t.font_family = theme::ui_font().into();
         t.font_size = px(14.);
         t.radius = px(4.);
         t.radius_lg = px(5.);
