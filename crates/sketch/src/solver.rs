@@ -1600,6 +1600,25 @@ impl Sketch {
         out
     }
 
+    /// A circular pattern's centre that nothing else holds stays where it is while the rest solves, when it can: the
+    /// copies turn about it (live2 hm1223-feel-flangeP s178: a dimension moves the seed, the centre stays on the Origin).
+    fn solve_about_pattern_centres(&mut self, opts: &SolveOptions) {
+        let mut loose: Vec<EntityId> = self.constraints().filter_map(|c| if let ConstraintKind::CircularPatternLink { center, .. } = c.kind { Some(center) } else { None }).collect();
+        loose.sort();
+        loose.dedup();
+        loose.retain(|p| {
+            let held = |k: &ConstraintKind| !matches!(k, ConstraintKind::CircularPatternLink { center, .. } if center == p) && k.entities().contains(p);
+            !self.constraints().any(|c| held(&c.kind)) && !self.entity(*p).is_some_and(|e| e.external)
+        });
+        if loose.is_empty() {
+            return;
+        }
+        let mut held = self.clone();
+        if loose.into_iter().all(|entity| held.add_constraint(ConstraintKind::Fix { entity }).is_ok()) && held.solve_with(&SolveOptions { analyze: false, ..opts.clone() }).is_solved() {
+            self.restore_geometry(&held);
+        }
+    }
+
     /// Options for solving after dimension `cid` got a new value in the
     /// editor: live's least-change placement (`constructive`: with other
     /// dimensions the far side takes all of it, live probes 8 e1–e6), after
@@ -1982,6 +2001,9 @@ impl Sketch {
 
     pub fn solve_with(&mut self, opts: &SolveOptions) -> SolveReport {
         let snapshot = self.clone();
+        if opts.constructive {
+            self.solve_about_pattern_centres(opts);
+        }
         self.slide_pierced_curves();
         // The DOF analysis is the constraints', not where a least-change placement moves things: a solve without
         // `analyze` keeps reporting the one current when it started (a regeneration's placement touched the sketch,
