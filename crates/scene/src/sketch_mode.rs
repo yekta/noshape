@@ -504,6 +504,15 @@ const TANGENT_START_NEAR_PX: f64 = 19.5;
 const TANGENT_RUN_TURN_DEG: f64 = 20.0;
 /// ...or its arc sweeps within these degrees (f22: 86.3 drops, f24: 88.6 keeps; f26: 100.4 keeps, f: 102.7 drops).
 const TANGENT_START_SWEEP_DEG: (f64, f64) = (87.5, 101.5);
+/// A straight run of the pointer as a Tangent arc is drawn: its direction on screen, where it began and where it is now;
+/// `kept`: an earlier run's end keeps the start's H/V with the end already.
+#[derive(Clone, Copy, Debug)]
+struct TangentRun {
+    dir: DVec2,
+    from: DVec2,
+    end: DVec2,
+    kept: bool,
+}
 /// How near the last line's end a first click aligns with it, on screen ([`SketchEditor::last_line_end`]: 3 mm, 11 px,
 /// does, 10 mm doesn't).
 const LAST_LINE_END_PX: f64 = 15.0;
@@ -956,8 +965,8 @@ pub struct SketchEditor {
     /// Whether the Tangent arc tool's first straight run from its start left the start's H/V with the end asleep
     /// ([`TANGENT_START_NEAR_PX`], [`TANGENT_START_SWEEP_DEG`]).
     tangent_start_aside: Option<bool>,
-    /// That run: its direction on screen, its end, and whether the pointer has turned off it.
-    tangent_run: Option<(DVec2, DVec2, bool)>,
+    /// The run under way, that one or a later one.
+    tangent_run: Option<TangentRun>,
     /// Where the pointer's last move started, `None` for the tool's first move (`live_point_pick`).
     path_from: Option<DVec2>,
     moved_in_tool: bool,
@@ -3806,21 +3815,32 @@ impl SketchEditor {
         // the recorder walks in 10 px steps is one move; qa arcs-sk s78, hm1218-vperp A2: a walk straight to the end).
         if self.tool == Tool::TangentArc
             && !self.tangent_mode
-            && !self.tangent_run.is_some_and(|r| r.2)
+            && !self.tangent_run.is_some_and(|r| r.kept)
             && self.clicks.len() == 1
             && self.clicks[0].pos != p
             && let Some(from) = self.chain_end
         {
             let m = self.screen_metric().unwrap_or(noshape_sketch::ScreenMetric(glam::DMat2::IDENTITY));
             let start = data.sketch.point(from).unwrap_or(self.clicks[0].pos);
-            if let Some(dir) = (m.0 * (p - self.tangent_run.map_or(start, |r| r.1))).try_normalize() {
-                match self.tangent_run {
-                    Some((u, end, _)) if dir.dot(u) < TANGENT_RUN_TURN_DEG.to_radians().cos() => self.tangent_run = Some((u, end, true)),
-                    run => {
-                        self.tangent_run = Some((run.and_then(|_| (m.0 * (p - start)).try_normalize()).unwrap_or(dir), p, false));
-                        self.tangent_start_aside = self.tangent_start_left_aside(&data.sketch, from, p);
+            if let Some(dir) = (m.0 * (p - self.tangent_run.map_or(start, |r| r.end))).try_normalize() {
+                let first = self.tangent_run.is_none_or(|r| r.from == start);
+                self.tangent_run = Some(match self.tangent_run {
+                    // (A later run's turn wakes it too: live hm1218-glyphs s107, by the second hover, its arc 90 degrees.)
+                    Some(r) if dir.dot(r.dir) < TANGENT_RUN_TURN_DEG.to_radians().cos() => {
+                        let kept = self.tangent_start_left_aside(&data.sketch, from, r.end) == Some(false);
+                        if kept {
+                            self.tangent_start_aside = Some(false);
+                        }
+                        TangentRun { dir, from: r.end, end: p, kept }
                     }
-                }
+                    run => {
+                        if first {
+                            self.tangent_start_aside = self.tangent_start_left_aside(&data.sketch, from, p);
+                        }
+                        let origin = run.map_or(start, |r| r.from);
+                        TangentRun { dir: run.and_then(|_| (m.0 * (p - origin)).try_normalize()).unwrap_or(dir), from: origin, end: p, kept: false }
+                    }
+                });
             }
         }
         if last != Some(p) {
@@ -6241,7 +6261,10 @@ impl SketchEditor {
                         self.tool_points.retain(|t| *t != q);
                         self.woken.retain(|t| *t != q);
                     }
-                    None => self.tool_points.push(pid),
+                    // (Nor does one on nothing: hm1219-pointpick-glyph s68, five clicks level with it 14 to 25 px off; none of
+                    // ptcircref2's levels with one off the circle.)
+                    None if autos.iter().any(|a| matches!(a, AutoConstraint::CoincidentPoint(_) | AutoConstraint::OnCurve(_) | AutoConstraint::MidpointOf(_))) => self.tool_points.push(pid),
+                    None => {}
                 }
                 self.finish_create(data, &[pid]);
                 EditOutcome::changed()
@@ -7031,6 +7054,11 @@ impl SketchEditor {
         if matches!(self.tool, Tool::Dimension | Tool::Constraint(_)) && !self.picks.is_empty() { self.tool_picks() } else { self.selection.clone() }
     }
 
+    /// Whether the selection reads its curves' total length: more than two, the sketch changed under them.
+    pub fn reads_total(&self, picks: &[EntityId]) -> bool {
+        picks.len() > 2 && picks == self.remeasured
+    }
+
     pub fn selection_readout(&self, data: &SketchData, units: &UnitPrefs) -> Vec<(String, String)> {
         let sk = &data.sketch;
         // Live's readouts keep their precision ("30.000 mm", sketch-mirror-model-edge).
@@ -7042,7 +7070,7 @@ impl SketchEditor {
         // sk39-paste-free-rect s34, "Length 100.233"), turned construction with q (cq159-box-rect-q s27), a drag's drop
         // undone (hm1219-hooksnap s617: a circle and two points). Two pasted lines read as any two
         // (cp415-two-lines-coincident s41: "Perp lines angle").
-        if sel.len() > 2 && sel == self.remeasured && sel.iter().any(|e| sk.curve(*e).is_some()) {
+        if self.reads_total(&sel) && sel.iter().any(|e| sk.curve(*e).is_some()) {
             return one("Length", len(sel.iter().filter_map(|e| sk.curve(*e)).map(|c| c.length()).sum()));
         }
         match sel.as_slice() {
@@ -24478,6 +24506,29 @@ mod tests {
             let kinds: Vec<&str> = d.sketch.constraints().map(|c| c.kind.name()).collect();
             assert!(kinds.contains(&"Vertical"), "round the arc from {end:?}: {kinds:?}");
         }
+        // Two hovers before the end, in px from the start: hm1218-glyphs s107 keeps by its second (90 degrees), ta1218-vert
+        // f6 drops (102, 121 and 149 degrees).
+        for (hovers, end, keeps) in [(&[(22.0, 11.0), (28.0, 28.0)][..], 56.0, true), (&[(29.0, 36.0), (33.0, 58.0), (22.0, 80.0)][..], 73.0, false)] {
+            for walked in [false, true] {
+                let (mut ed, mut d) = editor(Tool::Select);
+                d.sketch.add_line(v(0.0, 0.0), v(108.0 * PX, 0.0));
+                ed.set_tool(Tool::TangentArc);
+                let at = |q: (f64, f64)| v((108.0 + q.0) * PX, q.1 * PX);
+                let mut from = at((0.0, 0.0));
+                click(&mut ed, &mut d, from);
+                for q in hovers.iter().copied().chain([(0.0, end)]) {
+                    if walked {
+                        walk(&mut ed, &mut d, from, at(q));
+                    } else {
+                        ed.pointer_move(&mut d, at(q), false, false);
+                    }
+                    from = at(q);
+                }
+                click(&mut ed, &mut d, from);
+                let kinds: Vec<&str> = d.sketch.constraints().map(|c| c.kind.name()).collect();
+                assert_eq!(kinds.contains(&"Vertical"), keeps, "{hovers:?}, walked {walked}: {kinds:?}");
+            }
+        }
         // Straight to the end, in one move or walked, it drops (hm1218-vperp A1, A2).
         for walked in [false, true] {
             let (mut ed, mut d) = editor(Tool::Select);
@@ -25888,6 +25939,27 @@ mod tests {
         }
         for (a, want) in live {
             assert!(got.iter().any(|g| g.0 == a && g.1 == want), "{a}°: live {want}, ours {got:?}");
+        }
+    }
+
+    /// Live hm1219-pointpick-glyph s68, s74, s77, s80: the Point tool's points on nothing, each 14 or 25 px beside the
+    /// last and level with it, take no HORIZONTAL; beside one on a circle the next does (ptcircref2, 100 degrees).
+    #[test]
+    fn a_point_the_point_tool_placed_on_nothing_levels_no_other() {
+        for on_circle in [false, true] {
+            let (mut ed, mut d) = editor(Tool::Point);
+            ed.screen_map = Some((DVec2::ZERO, v(PX, 0.0), v(0.0, -PX)));
+            if on_circle {
+                d.sketch.add_circle(v(123.0 * PX, 45.0 * PX), 50.0 * PX);
+            }
+            for x in [123.0, 137.0, 162.0] {
+                let q = v(x * PX, 95.0 * PX);
+                ed.last_move = ed.last_move.map(|(t, on)| (t - POINT_AT_START_REST, on));
+                ed.pointer_move(&mut d, q, false, false);
+                click(&mut ed, &mut d, q);
+            }
+            let level = d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Horizontal { .. })).count();
+            assert_eq!(level > 0, on_circle, "{:?}", d.sketch.constraints().map(|c| format!("{:?}", c.kind)).collect::<Vec<_>>());
         }
     }
 
