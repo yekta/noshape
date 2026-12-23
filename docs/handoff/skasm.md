@@ -1,29 +1,35 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-23 17:08 UTC. Read docs/DECISIONS.md
+Updated 2026-12-23 17:19 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 
-## Now (12-23 17:08 UTC; this part wins over what is below)
+## Now (12-23 17:19 UTC; this part wins over what is below)
 - **Rule from the user** (DECISIONS 7cb755fa3f), vibe stays free: a script that uses a core for more than a minute runs on vibe2, a Mac or
   spark, not here. At most ~40 lines printed per call; no whole takes or logs. One Mac per test run. End the turn at 180k.
 - **Part 1 is on main.** Order (lead): part 2, then the edge fix, then the solver change ALONE, last.
 
-### 0. Order after the compaction (lead, 17:10)
-1. **FIRST, P1 (psui 17:07, relay): on a block's top a Line chain breaks at a model corner.** hm1223-feel-on-edges--t1 (t2 too when there): `l`, (0.3, 0.2) on a block corner, (39.8, 0.3) on the next one: the line
-   (0,0)-(40,0) is made on both sides; the next click at (39.8, 29.7), again a corner, makes (40,0)-(40,30) with two COINCIDENTs in live (s50), NOTHING in ours. Look for what clears `chain_end` in
-   crates/scene/src/sketch_mode.rs when the end is a model vertex (not looked at yet). Write a test, tell psui in the relay which app has the fix: psui replays the rest of the take.
-2. **Land the edge fix and the six.** They are stacked on part 2 in worktree **skasm-p2, branch agent/skasm-land6 = e481d29d40** (clean, same commits as parked/skasm-feel). Lead: don't wait for part 2; when the
-   takes match, run `tools/tiers/land.sh` THERE (in the background), the queue folds part 2's older job into it. NOT started: the takes hadn't run at 17:08. They are unit skasm-land3, SLOT_FIRST on spark:
-   ~/tmp/skasm/land.txt.log ("DONE" at the end), seven takes. Needed: ss-sketch-drag-fully-defined (s82), ev1214-session-sketch-over-constrained (s117), ev1213-sketch-hovered-circle-then-near-tangent-line (s18).
-   All Mac tests and clippy of the stack are green. A fix that fails its take comes out, the rest lands. rev591-line-down / -up aren't in that list (they matched before with the edge fix).
-   feel.txt (81 takes) stays in the ordinary queue, unit skasm-feel.
-3. **P2 hm1223-feel-zoom--t1 s137** (psui): a drag let go: live leaves the upright at x 30.16 and makes the arc's radius 15.08 (end on x 0); ours moves the upright to 31.29 (radius 15.643). Not looked at.
-4. **TANGENT-OR-AXIS from the takes there are** (lead): hm1223-feel-hook--t1/--t2 and hm1223-chainarc--t1 are recorded and not read for it. Known: s46 TANGENT (6.0 px off it, 1.3 off H, 143 px long), s111
-   TANGENT + VERTICAL (1.5 / 0.2, 110 px), s138 VERTICAL + HORIZONTAL (1.8 / 0.2, 54 px), all of hookP. `/root/tmp/skasm/tanhv.py` scans takes for such lines. chainarc also answers CHAIN-ARC-TILTED.
-5. Sessions are split with psui (relay 16:40): psui replays zoom, on-edges and hook, I replay flange, tilted and states. New recordings: /root/live2-scratch/l24/rt/out. Flange s224: don't chase.
-   The first click after a held box is live's own fault that comes and goes (relay 16:32): nothing to build.
-6. Then the solver change, alone, last (branch agent/skasm-par2 = parked/skasm-parallel; it is no longer checked out anywhere).
+### 0. State and order (lead 17:13: chain P1 with its own quick land, the stack, zoom s137, tangent-or-axis, live2's next sessions; SLOT_FIRST on spark, up to 15 min each, until 12-24 05:00)
+1. **P1, the Line chain at a model corner: FIXED, not landed.** A click on a corner counted as closing onto an existing point (`closed` in sketch_mode.rs, Tool::Line). Commit 40c98e28d0, alone on main, is branch
+   **agent/skasm-chain** (not checked out: `git checkout agent/skasm-chain` in worktree skasm-handoff, then `tools/tiers/land.sh` there, in the background). Same change on the feel branch: 0adb45f521.
+   Before landing: the scene crate's full tests, running on ymini from worktree skasm-nx (log /root/tmp/skasm/scene-ymini.log; it was second in the Mac's queue). They also cover item 3's commit.
+2. **The stack** (edge fix + six, on part 2; worktree skasm-p2, agent/skasm-land6 = e481d29d40): `land.sh` runs since 17:13, log /root/tmp/skasm/land-p2.log ("QUEUED <sha>" at the end; it was in the clippy
+   precheck). Its takes: 6 of 7 match (over-constrained, near-tangent and the rest); drag-fully-defined still misses s82, no worse than before, fixed by item 3. When it's on main: shas to lead and qa (relay),
+   close SKETCH-LINE-BACK-TO-ENDS, and the tickets named in 1.
+3. **Follow-ups, commit a7ccb70255 on agent/skasm-feel = parked/skasm-feel (worktree skasm-nx), NOT tested yet** (three new tests in it):
+   - zoom s137: a point dropped level or plumb with another is dragged there instead of set there, so an arc's other end and its upright stay;
+   - drag-fully-defined s82 (and arcsdrag s194): a small right-to-left box takes a curve up to half a pixel outside it, so the line it starts on (`box_reach`, small curves 1.0);
+   - the way back to a chain's end is measured on the screen (tilted views).
+   App with all of it: unit skasm-feelb3 builds it on spark (log /root/tmp/skasm/feelb3.log, waited for design-handoff's build) and puts it over ~/tmp/skasm/app-feel, which feel.txt (81 takes, unit skasm-feel,
+   ordinary queue) then uses too. When it's there: `SLOT_FIRST=1 ~/bin/slot bash ~/tmp/skasm/bis.sh next.txt` (copy land3.sh): 32 takes: on-edges, zoom, flange, tilted, chainarc, states, arcsdrag and the takes with
+   level drops and small boxes. Then tell psui in the relay (17:16 note there) that the app is ready: psui replays on-edges from the first UI miss.
+4. **TANGENT-OR-AXIS: waits for live2** (REQUESTS, 16:00). hook t1 and t2 are the same as hookP and bring nothing new; none of these lines continues a chain. Tangent beats HORIZONTAL in all three cases known, VERTICAL
+   beats tangent in the one case known, which is also the shortest line (54 px): order or length can't be told apart. Not fitted.
+5. **CHAIN-ARC-TILTED: read** (chainarc t1). Tilted, 9 and 15 px from the end give Tangent arc, 25 px Line, but 40 px straight up Tangent arc again; normal view 9 and 15 px Line. It fits live measuring "left the
+   end" on the sketch and "back on it" on the screen, so the tool flips with every few moves (my reading, not measured). Not copied: ours measures both on the screen, so tilted s97 and some chainarc steps stay different.
+6. Sessions are split with psui (relay 16:40): psui zoom, on-edges, hook; I flange, tilted, states. New recordings: /root/live2-scratch/l24/rt/out (states-t1 of 17:11 fits its scenario, 181 steps; on-edges t2, zoom t2 there).
+7. Flange s189: a circle and a plane: live has no "Max dist" row; it's in core's measure.rs (P3, not started).
+8. Then the solver change, alone, last (branch agent/skasm-par2 = parked/skasm-parallel; checked out nowhere).
 
 ### 1. Part 2: QUEUED as b43f8c90 (nine commits; worktree skasm-p2, branch agent/skasm-explode)
 - tile.txt (70 takes, app-xq): 47 match, 23 miss, none of them new: 9 miss at the same step on older builds; gsel s225, ibjoin-3 s163 and hovered-circle s18
