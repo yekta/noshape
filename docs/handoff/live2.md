@@ -1,4 +1,4 @@
-# live2 handoff (12-23 22:19 UTC): RESUME HERE
+# live2 handoff (12-23 23:15 UTC): RESUME HERE
 
 live2 captures live Onshape for the other agents (UI takes, REST probes) and answers their questions. Everything older: docs/handoff/archive/live2.md.
 Scratch = /root/live2-scratch/l24 (`l24` below); recorder = /root/live2-scratch/uip/run.mjs + patch.js + selpx.py.
@@ -34,19 +34,19 @@ Scratch = /root/live2-scratch/l24 (`l24` below); recorder = /root/live2-scratch/
 ## Next, in order (lead 14:41 and 15:56)
 Order: 1) long natural sketch sessions, synthetic, 40 to 80 steps, two takes each (hook profile, flange, an existing sketch from a tilted view); 2) combined states (hover on a selected edge while a dimension is placed, box select over constraints, construction lines over model edges, zooming in mid-command); 3) the sample's doubtful recordings. Land each take as a scenario at once, a line to skasm and psui in the relay, what looks new into behaviours.md. Report when 1 and 2 are on main or a sign-in rule stops me; end the turn at 180k.
 - Seeds come from l24/c427 (sess.py = the class, a.py hook, b.py flange, c.py tilted, states, zoom, on-edges) and c428 (dhp, dbox, scan2, chain, edgemid). Read a take with `python3 c427/say.py <take>`, failed steps `c422/fails.py`, compare two takes `c420/cmp12.py <name>`, land with `python3 c428/put.py <take>--tN…` + commit + land.sh in the live2-cov worktree.
-- Points 1, 2 and 3 of the order are recorded and answered; every pair up to arcscorner and clickafter is on main (last: 5c726840cd, e70f8724fa), their dumps are deleted.
-- L2 at 22:19: hm1223-undermid t1, then a REST gap (l24/c430/restgap5.sh: oldtabs.js deletes the 24 old tabs core released, dome.js, the fills SA20 / SB35 / SC40; logs c430/oldtabs.log, dome.log, uv1d-S*.log), which then queues c430/L2.held: undermid t2, autosize t1. If the gap script died: do those by hand, `bash c423/q.sh 2 $(cat c430/L2.held)`.
-- L4 at 22:19: hm1223-levcirc-a to -d, t1 and t2 each, then feel-bracket t1. After those both lanes are EMPTY.
-- Landing: 5d28acde (sk31-time-drags with constraintRefs) is in the queue's tests; then tell skasm. Committed in the live2-cov worktree, not queued: "live2: a fillet on a corner's cylinder face …" (filface t1); land it with undermid.
+- Points 1, 2 and 3 of the order are recorded and answered; every pair up to arcscorner and clickafter is on main, their dumps are deleted.
+- L2 at 23:15: hm1223-autosize t1 (psui's fastener sizes), then EMPTY.
+- L4 at 23:15: hm1223-feel-bracket t1, then its t2, then EMPTY. Both are fresh takes: the first t1 missed Split at s131 (after Extend by key x the toolbar group isn't found as "Trim"; the seed now aims at Extend > Split; not confirmed yet that the group shows Extend, the new t1 tells).
+- Recorded, second takes still to read and land: levcirc-e, -f, -g t2 (rc 0). Compare with `c420/cmp12.py hm1223-levcirc-e` (f, g), then `c428/put.py` for all six; a line to skasm that they are two takes now. The answer itself is posted (23:00).
+- levcirc-a, -c, -d are recorded but the level constraint never formed in them: not landed, no need to.
+- On main: sk31-time-drags (ccaddeda71), filface t1 (fc2b39887c), levcirc-b (5aec13bf6c), undermid (b98c713f64). skasm is not yet told that sk31-time-drags is on main.
 - Open, to read when recorded:
-  1. DIM-UNDER-LABEL (skasm). Correction posted 21:58: a label's lit box is about 75 x 25 px, centred on the click that placed it; the points of underlabel, underorder and undercentre were mostly 2 to 13 px BELOW it, so "a line under a label wins with no tool" was wrong. Shown (undercentre, two takes, recorded, not landed): on the box's lowest row, no tool: label over any line, a line's END over the label; Dimension on: line or point. Read undermid with `python3 c430/umread.py` (lines through the true middle, scan over the box's edge), tell skasm, finish the entry "Geometry at a dimension's label" in behaviours.md, land undercentre and undermid.
-  2. feel-bracket t1: is it a sensible session? then t2, land both, a line to skasm and psui.
-  3. autosize (psui 21:13; seed c430/fast.py): new start hole-sizes-apart, only in L2's document (c430/mkholes.js); add it to tests/ui-parity/starts.json with the takes; t2 when t1 is good; correct the wall note in behaviours.md (about line 50696).
-  4. levcirc-a to -d (skasm 21:43, DRAG-KEEPS-LEVEL-CIRCLE; seed c430/levcirc.py): y of the circle's centre, the side's middle and the bottom before and after, with constraintRefs. Land, tell skasm.
-  5. dome.log -> core/revolve-pole-vertex-1223 (REVOLVE-POLE-VERTEX: vertex counts, has the tip a vertex); the first try failed, my spline had no point parameters.
-  6. Fills SA20 / SB35 / SC40 (Fit spline profiles) -> core/fill-uv-1d-1223: fa.py for fill.json, but it stops at a surface that isn't a spline: skip A20, B35, C40, which are exact cylinders (core told 22:08). index.md is still to write for 5 and 6.
-- Answered since 21:21: psui's greyed fields (22:14, recordings live/grey-focus-1223; Mass properties' read-only boxes take the keyboard, disabled controls don't); core's FILLET-FACE-CHAIN 2 (22:08) and the error text's second take (22:14; filface t2 isn't landed, it differs in the remembered radius).
-- Delete by exact list once landed: dumps of undercentre, undermid, sk31-time-drags, filface.
+  1. autosize t1 (psui 21:13; seed c430/fast.py): Size after each Auto-size click (rims 8.4, 10, 10.2, 10.5, 11, the wall, washer, nut, dowel). Queue t2 if t1 is good. Add the start hole-sizes-apart (only in L2's document, c430/mkholes.js) to tests/ui-parity/starts.json with the takes; correct the wall note in behaviours.md (about line 50696); tell psui. psui's a3a0c96ce9 (sc17-auto-size-hole's click aims at the top face) touches the same question.
+  2. feel-bracket t1 / t2 (seed c430/bracket.py): failed steps, compare, land both, a line to skasm and psui; what is new goes into behaviours.md.
+- Then check the relay and live/REQUESTS.md (read up to line 11941) before saying "queue empty".
+- Answered since 22:19, nothing left to do: core's spline fills SA20 / SB35 / SC40 (22:35: the exact swept sheet, d3x1, u = the profile edge's own parameter; core/fill-uv-1d-1223/index.md); REVOLVE-POLE-VERTEX (the smooth tip has a vertex, the rim has none; core/revolve-pole-vertex-1223/index.md); the 24 old tabs are deleted; DIM-UNDER-LABEL (two takes: no tool: the label wins inside its box, its last pixel goes either way; Dimension on: the line or point under it); DRAG-KEEPS-LEVEL-CIRCLE (23:00).
+- undercentre isn't landed on purpose (edge pixels only); its two recordings are in live/label-1223.
+- Dumps to delete by exact list: filface t1 and t2, undermid t1 and t2, levcirc-b now (on main); levcirc-a, -c to -g after e, f, g have landed.
 - constraintRefs is in the recorder (one [name, [ids]] per constraint).
 - Lesson: after undo live still snaps to the undone geometry: fresh geometry for every case, never the same spot.
 - Settled: DISTANCE-HOLDS-PARALLEL, DEFINED-DRAG-BOX (a) to (c), the Horizontal tile's right-click box from above (10 x 10 px). The first click after a selection box sometimes does nothing (hm1223-boxclick): no rule, nothing to build, skasm told.
