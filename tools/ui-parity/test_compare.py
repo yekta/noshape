@@ -358,3 +358,9 @@ for take in sorted((_dir / "live").glob("tab*.json")):
     if (_dir / take.name).exists():
         _dropped += run.steps_as_live(json.loads((_dir / take.name).read_text()).get("steps") or [], take) is not None
 assert _dropped, "no tab drag of the recorded takes is rewritten"
+
+# The same constraint twice on the same entities counts once; one on other entities, or of another kind, still counts.
+twice = {"sketch": {"constraints": ["COINCIDENT", "COINCIDENT", "COINCIDENT"], "constraintRefs": [["COINCIDENT", ["A", "B"]], ["COINCIDENT", ["A", "B"]], ["COINCIDENT", ["A", "C"]]]}}
+run.normalize_live(twice)
+assert twice["sketch"] == {"constraints": ["COINCIDENT", "COINCIDENT"]}, twice
+assert run.first_difference(twice, {"sketch": {"constraints": ["COINCIDENT"]}}) is not None
