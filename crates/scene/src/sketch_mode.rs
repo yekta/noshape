@@ -285,6 +285,8 @@ type DragAlong = (DVec2, DVec2, Vec<(DragHandle, DVec2, Option<usize>)>);
 #[derive(Clone, Debug)]
 pub struct DragStep {
     handle: DragHandle,
+    /// Where it was pressed.
+    from: DVec2,
     to: DVec2,
     /// The handle's own place off the pointer.
     off: DVec2,
@@ -295,6 +297,12 @@ pub struct DragStep {
     /// The drag's first step: it takes the DOF analysis once (dragging keeps it current, so every step's
     /// regeneration reuses it instead of redoing it: qa SKETCH-DRAG-BIG, 30–50 ms per step on 1000 entities).
     begins: bool,
+}
+
+/// What [`DragStep::solve`] found: the drag's origin, and whether what is pressed can't move at all.
+pub struct SolvedStep {
+    origin: Option<Arc<Sketch>>,
+    held: bool,
 }
 
 fn is_rim(sk: &Sketch, e: EntityId) -> bool {
@@ -318,8 +326,16 @@ fn rim_off(sk: &Sketch, handle: DragHandle, p: DVec2) -> DVec2 {
 impl DragStep {
     /// Live: a drag's result depends only on where it ends (drag probes 12: four paths to one pixel, the same
     /// points), so each step solves from the drag's start (a jump too far for one solve goes there in steps,
-    /// `Sketch::drag`); in a big component from the last step (`Sketch::begin_drag`). Returns the drag's origin.
-    pub fn solve(&self, sk: &mut Sketch) -> Option<Arc<Sketch>> {
+    /// `Sketch::drag`); in a big component from the last step (`Sketch::begin_drag`).
+    pub fn solve(&self, sk: &mut Sketch) -> SolvedStep {
+        if self.begins && self.with.is_empty() && held_in_place(sk, self.handle, self.to.distance(self.from)) {
+            return SolvedStep { origin: None, held: true };
+        }
+        let origin = self.solve_from_origin(sk);
+        SolvedStep { origin, held: false }
+    }
+
+    fn solve_from_origin(&self, sk: &mut Sketch) -> Option<Arc<Sketch>> {
         let handles: Vec<(DragHandle, DVec2)> = std::iter::once((self.handle, self.to + self.off)).chain(self.with.iter().copied()).collect();
         let origin = if self.begins { sk.begin_drag(&handles).then(|| Arc::new(sk.clone())) } else { self.origin.clone() };
         if let Some(o) = &origin {
@@ -7633,15 +7649,24 @@ impl SketchEditor {
                 // A point pressed alone goes onto the pointer (live drag16-sk-line-length-end: pressed 1.8 mm off its
                 // end, the end is dropped at the pointer).
                 self.drag = Some(DragState::Geometry { handle, at: None });
-                Some(DragStep { handle, to: p, off: self.drag_off(), origin: None, with: self.dragged_along(p), begins: true })
+                Some(DragStep { handle, to: p, off: self.drag_off(), origin: None, with: self.dragged_along(p), begins: true, from: start })
             }
-            DragState::Geometry { handle, at } if at != Some(p) => Some(DragStep { handle, to: p, off: self.drag_off(), origin: self.drag_origin.clone(), with: self.dragged_along(p), begins: false }),
+            DragState::Geometry { handle, at } if at != Some(p) => Some(DragStep { handle, to: p, off: self.drag_off(), origin: self.drag_origin.clone(), with: self.dragged_along(p), begins: false, from: p }),
             _ => None,
         }
     }
 
-    /// A solved [`DragStep`]: the drag moves on from it (`origin`: what [`DragStep::solve`] returned).
-    pub fn drag_stepped(&mut self, data: &SketchData, step: &DragStep, origin: Option<Arc<Sketch>>) -> EditOutcome {
+    /// A solved [`DragStep`]: the drag moves on from it (`solved`: what [`DragStep::solve`] returned).
+    pub fn drag_stepped(&mut self, data: &SketchData, step: &DragStep, solved: SolvedStep) -> EditOutcome {
+        let SolvedStep { origin, held } = solved;
+        // What can't move isn't dragged: the drag box-selects (live ss-sketch-drag-fully-defined s82: a side pressed and
+        // drawn to the left is selected; ev1214-session-sketch-over-constrained s117: a click on something else counts).
+        if held {
+            self.drag = Some(DragState::Box { start: step.from });
+            self.box_end = Some(step.to);
+            self.box_remove = false;
+            return EditOutcome::redraw();
+        }
         if step.begins {
             self.drag_origin = origin;
         }
@@ -7697,8 +7722,8 @@ impl SketchEditor {
             };
         }
         if let Some(step) = self.drag_step(&data.sketch, p) {
-            let origin = step.solve(&mut data.sketch);
-            return self.drag_stepped(data, &step, origin);
+            let solved = step.solve(&mut data.sketch);
+            return self.drag_stepped(data, &step, solved);
         }
         match self.drag.clone() {
             // A geometry drag's step was solved above; a press not yet dragged past the start, or a repeated pointer.
@@ -12744,6 +12769,45 @@ fn prune_exprs(data: &mut SketchData) {
 }
 
 /// An arc's upper end (the left one when level): where a fillet's R label hangs (live sketch/1934).
+/// Whether the pressed point, line, circle or arc can't leave its place: a point fully held; a line whose ends can't go
+/// across it both ways, though one slides along it (live ss-sketch-drag-under-defined s46: a rectangle's side from the
+/// Origin) or over a crest on one side only (live2 hm1223-arcsdrag s194); a circle's centre and radius. Not a line held
+/// at one end that could turn (live2 hm1223-defbox: from the Origin, a drag that moves nothing). `by`: how far to try.
+fn held_in_place(sk: &Sketch, handle: DragHandle, by: f64) -> bool {
+    let tries = |h: DragHandle, at: DVec2, u: DVec2, moved: &dyn Fn(&Sketch) -> f64| {
+        [by, -by].into_iter().all(|d| {
+            let mut s = sk.clone();
+            s.drag(&[(h, at + u * d)]);
+            moved(&s) > 1e-9
+        })
+    };
+    let point_held = |p: EntityId| {
+        let Some(at) = sk.point(p) else { return true };
+        let free = |u: DVec2| tries(DragHandle::Point(p), at, u, &|s| s.point(p).map_or(0.0, |q| q.distance(at)));
+        !free(DVec2::X) && !free(DVec2::Y)
+    };
+    let id = match handle {
+        DragHandle::Point(p) => return point_held(p),
+        DragHandle::Entity { id, .. } => id,
+    };
+    match sk.curve(id) {
+        Some(Curve2::Line { a, b }) => {
+            let (Some(n), Some((s, e))) = ((b - a).try_normalize().map(DVec2::perp), sk.endpoints(id)) else { return false };
+            [(s, a), (e, b)].into_iter().all(|(p, at)| !tries(DragHandle::Point(p), at, n, &|k| k.point(p).map_or(0.0, |q| (q - at).dot(n).abs())))
+        }
+        Some(Curve2::Circle { center, radius } | Curve2::Arc { center, radius, .. }) => {
+            let DragHandle::Entity { grab, .. } = handle else { return false };
+            let Some(u) = (grab - center).try_normalize() else { return false };
+            let rim = |s: &Sketch| match s.curve(id) {
+                Some(Curve2::Circle { center: c, radius: r } | Curve2::Arc { center: c, radius: r, .. }) => c.distance(center).max((r - radius).abs()),
+                _ => 0.0,
+            };
+            !tries(handle, grab, u, &rim) && !tries(handle, grab, u.perp(), &rim)
+        }
+        _ => false,
+    }
+}
+
 /// `after` is `before` with every point where it was (within a nanometre) and the same curves and constraints.
 fn moved_nothing(before: &Sketch, after: &Sketch) -> bool {
     let same_entity = |e: &noshape_sketch::Entity| {
@@ -19387,6 +19451,74 @@ mod tests {
         assert!(near(ed.xf_offset / px, v(50., 0.)), "the X arrow moves along X only: {}", ed.xf_offset / px);
         ed.drag_handle(&d.sketch.clone(), PatternHandle::Center, mm(5., 5.));
         assert!(near(ed.xf_offset / px, v(50., 0.)) && near((ed.pattern_center + ed.xf_offset) / 1e-3, v(5., 5.)), "the ring moves the triad only");
+    }
+
+    /// Live ss-sketch-drag-fully-defined s82 and ev1214-session-sketch-over-constrained s117: a line that can't move,
+    /// pressed and drawn to the left, box-selects and leaves the next click alone; one that slides square to the drag's
+    /// first move is dragged.
+    #[test]
+    fn a_drag_from_geometry_that_cant_move_box_selects() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let (mut ed, mut d) = editor(Tool::Select);
+        let held = d.sketch.add_line(mm(0.0, 0.0), mm(0.0, 30.0));
+        let (a, b) = d.sketch.endpoints(held).unwrap();
+        for entity in [a, b] {
+            d.sketch.add_constraint(ConstraintKind::Fix { entity }).unwrap();
+        }
+        let free = d.sketch.add_line(mm(-5.0, 14.0), mm(-5.0, 20.0));
+        let press = |ed: &mut SketchEditor, d: &mut SketchData, id: EntityId, path: &[DVec2]| {
+            ed.pointer_move(d, path[0], false, false);
+            ed.hover = Some(id);
+            ed.tool_down(d, path[0], Some(id), false, false);
+            for q in &path[1..] {
+                ed.tool_drag(d, *q);
+            }
+            ed.tool_up(d, path[path.len() - 1]);
+        };
+        press(&mut ed, &mut d, held, &[mm(0.0, 15.0), mm(-4.0, 16.0), mm(-8.0, 18.0)]);
+        assert!(ed.selection.contains(&free) && ed.selection.contains(&held), "the box crossed both: {:?}", ed.selection);
+        ed.selection.clear();
+        press(&mut ed, &mut d, held, &[mm(0.0, 15.0), mm(8.0, 15.0), mm(16.0, 15.0)]);
+        assert!(ed.selection.is_empty(), "nothing inside: {:?}", ed.selection);
+        press(&mut ed, &mut d, held, &[mm(0.0, 15.0)]);
+        assert_eq!(ed.selection, vec![held], "the next click counts");
+        ed.selection.clear();
+        let slider = d.sketch.add_line(mm(20.0, 0.0), mm(20.0, 10.0));
+        d.sketch.add_constraint(ConstraintKind::Vertical { a: slider, b: None }).unwrap();
+        let (low, high) = d.sketch.endpoints(slider).unwrap();
+        d.sketch.add_constraint(ConstraintKind::Fix { entity: low }).unwrap();
+        press(&mut ed, &mut d, high, &[mm(20.0, 10.0), mm(24.0, 10.0), mm(24.0, 18.0)]);
+        assert!(d.sketch.point(high).is_some_and(|p| p.distance(mm(20.0, 18.0)) < 1e-6), "{:?}", d.sketch.point(high));
+        press(&mut ed, &mut d, slider, &[mm(20.0, 9.0), mm(17.0, 8.0), mm(12.0, 7.0)]);
+        assert_eq!(ed.selection, vec![slider], "a side whose end only slides along it (ss-sketch-drag-under-defined s46)");
+    }
+
+    /// Live2 hm1223-defbox (b): a line from a held point that could turn isn't box-selected from: the drag moves
+    /// nothing, selects nothing, and takes the next click.
+    #[test]
+    fn a_drag_from_a_line_that_could_turn_draws_no_box() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let (mut ed, mut d) = editor(Tool::Select);
+        let line = d.sketch.add_line(mm(0.0, 0.0), mm(30.0, 0.0));
+        let (low, high) = d.sketch.endpoints(line).unwrap();
+        d.sketch.add_constraint(ConstraintKind::Fix { entity: low }).unwrap();
+        let press = |ed: &mut SketchEditor, d: &mut SketchData, path: &[DVec2]| {
+            ed.pointer_move(d, path[0], false, false);
+            ed.hover = Some(line);
+            ed.tool_down(d, path[0], Some(line), false, false);
+            for q in &path[1..] {
+                ed.tool_drag(d, *q);
+                assert!(!ed.box_dragging());
+            }
+            ed.tool_up(d, path[path.len() - 1]);
+        };
+        press(&mut ed, &mut d, &[mm(15.0, 0.0), mm(12.0, 5.0), mm(8.0, 9.0)]);
+        assert!(d.sketch.point(high).is_some_and(|p| p.distance(mm(30.0, 0.0)) < 1e-9), "{:?}", d.sketch.point(high));
+        assert!(ed.selection.is_empty());
+        press(&mut ed, &mut d, &[mm(15.0, 0.0)]);
+        assert!(ed.selection.is_empty(), "the next click is taken");
+        press(&mut ed, &mut d, &[mm(15.0, 0.0)]);
+        assert_eq!(ed.selection, vec![line]);
     }
 
     /// Live sk34-drag-corner-defined s60: a corner that can't move, dragged and let go, changes nothing (no Undo); a

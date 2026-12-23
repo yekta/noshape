@@ -16421,7 +16421,7 @@ fn an_edge_used_twice_lies_on_its_first_copy_and_the_sketch_stays_fine(cx: &mut 
     assert_eq!(got, (Some("ok"), None, vec!["COINCIDENT", "COINCIDENT", "PROJECTED", "PROJECTED", "PROJECTED", "PROJECTED"]), "(title, message, constraints): {}", st["sketch"]);
 }
 
-/// Live used22-hover-select-held s23-s25: a selected used line held in a drag doesn't move, its Length readout stays
+/// Live used22-hover-select-held s23-s25: a selected used line can't move, a drag from it draws a box, its Length readout stays
 /// (a drag of the sketch's own geometry hides it till the release, si451-drag-onto-selected s40).
 #[gpui::test]
 fn a_used_line_held_in_a_drag_keeps_its_readout(cx: &mut TestAppContext) {
@@ -16460,8 +16460,8 @@ fn a_used_line_held_in_a_drag_keeps_its_readout(cx: &mut TestAppContext) {
     for k in 1..=4 {
         send(cx, ViewportEvent::ToolDrag { position: at_px(10. * k as f64) });
     }
-    let held = cx.update(|cx| view.read(cx).sketch.as_ref().is_some_and(|e| e.dragged_entity().is_some()));
-    assert_eq!((held, measured(cx)), (true, serde_json::json!("Length")), "(held in a drag, readout)");
+    let held = cx.update(|cx| view.read(cx).sketch.as_ref().is_some_and(|e| e.box_dragging()));
+    assert_eq!((held, measured(cx)), (true, serde_json::json!("Length")), "(a box drawn, readout)");
     send(cx, ViewportEvent::ToolUp { position: at_px(40.), modifiers: Modifiers::default() });
 }
 
