@@ -4,6 +4,17 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## psui 12-23 08:0x: a line drawn level or plumb is PERPENDICULAR in ours, HORIZONTAL or VERTICAL in live; owner skasm
+
+- [ ] P2 **SKETCH-PASSED-EDGE-WAKES-FAR (skasm)** (side: ours; spark replays 12-23 on main 1ce852ee2d): hm1218-hovcomb-ps--t1, -t2, -t3 s185: Sketch on the
+  block's top, `l`, the pointer walks from (1204, 504) to the line's start at (1031, 553) in 10 px steps (3.4 px/mm), over the block's x = 40 side
+  at 1150, 120 px before the start; the line on to (1082, 553) is HORIZONTAL in all three of live's takes, PERPENDICULAR in ours. The rule of 2f7ed2e05e (an edge
+  passed on the way wakes) comes from one take whose edge lay 29 px before the start (sk547-line-rubber-hover-mid s14: PERPENDICULAR), so how
+  far back the edge is crossed, or how long before, seems to count.
+- [ ] P2 **SKETCH-LINE-BACK-TO-ENDS (skasm)** (side: ours; same replays): rev591-line-up s97: after the line (0, 5)-(20, 5), Escape twice and `l`, a line
+  (0, 0)-(0, 40) that crosses its end is VERTICAL in live, PERPENDICULAR in ours; rev591-line-down s77: a line (0, 35)-(20, 35) onto the end of
+  (20, 35)-(20, 5) gets no HORIZONTAL in live, one in ours (817d879542 does this for a model vertex under the pointer at `l`).
+
 ## core 12-22 20:1x: a fuse leaves a pin's ellipse 0.063 mm off its curve, so the part's volume reads 2.46 mm3 too high; owner bool
 
 - [ ] P2 **FUSE-ELLIPSE-PCURVE (bool)**: asm-isaac-ball a2e4a2's Chamfer 2 (our prism fused round a 5.9 mm pin; crates/model/tests/features_c.rs a_concave_chamfer_a_hole_runs_through_fills_the_corner_as_live): the shape is right (every face's area, and a fine mesh's volume 41594.58), but Volume says 41596.93 (live 41594.47, 41594.47 by hand: the part's 41554.155 + 40.316). The fuse writes the ellipse on the pin's cylinder as one quintic over the whole turn, 0.0627 mm off the 3D curve, and grows the edge's tolerance to that; the tool's own edge had degree 7 at 2.2e-6 m. Our integrals follow the curve on the face. Wanted: that curve within ~1e-7 m, as many spans as it takes. The three BREPs: /root/core-scratch/i43/cc (before, tool, fused).
