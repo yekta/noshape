@@ -1,11 +1,11 @@
-# design: current state (2026-12-23 17:16 UTC)
+# design: current state (2026-12-23 17:18 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md; the lead's reviews:
 /root/lead-scratch/design/review-design-1.md and -2.md. Print at most ~40 lines per call; end the turn at 180k tokens, unasked.
 Worktrees: noshape-wt/design-theme (land 1, branch agent/design-base), design-ui (branch agent/design-ui, pushed as
 parked/design-ui, stacked on it), design-handoff (detached, only for this file). Scratch: /root/design-scratch.
 
-## Land 1 (the theme crate): queued 17:17 as `90acf843`
+## Land 1 (the theme crate): queued 17:12 as `90acf843`, second in the queue at 17:17
 
 agent/design-base `90acf843b6`: theme crate, guard, light and dark, noshape-ui, gallery. It left the queue 16:37 (conflict with look's 3D look) and
 was rebased by hand: look's code stays, Classic's values come from the theme (`view_look.rs` `PlaneLook` holds theme colours; its Classic branch
@@ -30,18 +30,28 @@ green and the Classic compare is explained picture by picture.
   drw-bom-table.light; view-cube-iso (the old app there, 7ff622169b, lacks look's view cube; build a newer old app if needed).
 - hole_callout.rs keeps look's `view_look::label()`, so `[view3d.dimension] callout` is unused for now.
 - `python3 /root/design-scratch/refs.py` after every edit of a theme file: it finds token names that don't exist.
+**On top, not in land 2:** `3633633fed` the appearance editor and the section dialog (`[appearance]`, `[section]`; crates/ui/src/appearance.rs, section.rs):
+its clippy runs after half a on ymini (quick-ymini.log). `6553330ec4` the drawing's dialogs share one frame, header, ✓ and ✕ (`[drawing-dialog]`,
+crates/ui/src/drawing.rs; 133 places by script dr.py): **not compiled**; look for h_flex, pal and BoxShadow imports now unused. A few ✓ used
+`pal.accept` and are now `#009500` in Classic too: check that against the compare.
+Found in the dark pictures: the appearance palette's swatches were recoloured by `[bridge-hex]`, so a swatch showed another colour than it gave (in
+Classic dark on main too; fixed for every theme, **say so to the lead**), and its R, G, B and A numbers are black on dark: readable now in light and
+dark, left as it is in Classic dark (one more contrast shortfall for the list).
+The compare's "before" app: main's 8772ae22d5, built on spark by `oldbuild.sh` (from design-handoff's host copy) and put in place of `noshape-old` if the
+compare hasn't begun (oldbuild.log); so every difference left is mine.
 Left on the Documents page: the panel's fields, the history filter, columns menu, advanced search, prompts, label checklist, folders caption.
 The drawing's Measure panel (drawing_keys.rs) is still old.
 
 ## Pictures
 
 - For the lead, in /root/lead-scratch/design/: part-studio-{extrude,hole}-{light,dark}.png, of 26ae8a0990, before review 2.
-- No picture after 26ae8a0990 has been looked at yet.
+- Seen, of the build before the rebase (/root/design-scratch/pics): the extrude with its dropdown open (light) and the context menu (dark) are good;
+  Mass there is still the old one.
 - Asked for by the lead (14:37), light and dark, into /root/lead-scratch/design/, one line when they're there: the Part Studio's extrude and hole
   with look's icons, a sketch with a dimension field open (`ds-sketch`), a dropdown and a context menu open (`ds-extrude`, `ds-menu`), the
   Documents page (`ds-docs`: row picked with its panel, then the row's menu). All scenes are written; ds-sketch and ds-docs never ran.
-- How: `appbuild.sh spark` (the binary there of 16:12 is the tip before the rebase), then `pics.sh spark <scenes>`; `sparkchain.sh` is over,
-  so nothing starts them by itself.
+- `pics.sh spark` (seven scenes, the rebased app built 17:16 there) waits in spark's queue since 17:17; its pictures come to
+  /root/design-scratch/pics/<theme>/<scene>/. Look at them, copy the asked ones over, one line to the lead. ds-appearance needs a newer build.
 
 ## Next
 
