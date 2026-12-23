@@ -37,16 +37,16 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (2026-12-23 08:31 UTC; read this section first)
+## NOW (2026-12-23 09:26 UTC; read this section first)
 
-**1. Landings.** On main: everything up to f5e404a1 (letter edge menu, view cube, frame library versions, runner fixes) and 74313ef5. In psui-uf3 (branch psui-tix), tested on the Macs, to be queued next: 88cca5535d (Folder name field for replays, two seeds), fa30dcdbc1 (Show calculation variance after live's exact rule), one more (mate connector: white vertex core, a round cap's mark, edge midpoint squares' size).
+**1. Landings.** On main: everything up to 9acf392f31 (mate connector marks, Show calculation variance, Folder name field for replays). Landing from psui-uf3 (branch psui-tix): 62c1defd41 (a selected folder goes along with a dragged feature row, FOLDER-DRAG-SELECTED-FOLDER; tick it once on main).
 
 **2. Waiting for live2 (REQUESTS, psui 12-23):**
 - DIM-VALUE-HIT-BOX (P1, hm1217-flow s222): ours' 27 px box round a dimension's value takes a click live gives to the circle beside it. The failing test is /root/psui-scratch/rim-test.patch. Fix: the box's height and place in `sketch_dimension_overlay` (sketch.rs), once measured (angled view: 23 px, from 9.5 above to 13.5 below the value).
 - MC-CYL-AXIS-ENDS (P0, FEEL-MC-CYL-SIDE-AXIS-MID): when a cylinder's side gives an axis end. The cells cyl6 and cyl10 are in /root/psui-scratch/mc-cyl-test.patch; the rule is `choose` in crates/assembly/src/assembly/inference.rs.
 - hm1217-tdel-dt s92 (don't code it before the answer), a selected centerline's end square colours (FEEL-DRW-CENTERLINE-GRIPS, P0), ce438-sketch-plane-repick's shot.
 
-**3. Replays.** Ready on spark: ~/tmp/psui/tix4.sh with tix4a.list and tix4b.list (26 takes each, one ticket each: `~/bin/slot bash ~/tmp/psui/tix4.sh tix4a 480 470`, detached). They need ~/tmp/psui/tix4app, a release-like build of main with item 1. flowdump.sh is queued in spark's slot (confirms item 2's first point: `UI-DUMP step 222` in ~/tmp/psui/flowdump/*.stderr).
+**3. Replays.** Queued in spark's slot since 09:22, detached: tix4a and tix4b (26 takes each, app ~/tmp/psui/tix4app = main 9acf392f31) and flowdump.sh (confirms item 2's first point: `UI-DUMP step 222` in ~/tmp/psui/flowdump/*.stderr). Results: ~/tmp/psui/tix4a/*.txt, tix4b/*.txt, *.done. They decide the tickets noted "in the next ticket" (DEPTH-0157-HOLE, DEPTH-2021-PSUI, ASM-MEASURE-436, RUNNER-TARGETS, TABS-VERSIONS, TAG-216-219, EV1212-FOLDER-ROLLBACK, DRW-DIMENSION-PALETTE, FRAME-LIBRARY-DOC-VERSION, FOLDER-NAME-FIELD-CLICK). Also run mp410-variance once more.
 
 **4. After that:** qa's sample-3 rows when they come (before the P2s); open P0, P1, P2 (`tickets.py`). The land check's test phase: 334 s against 1,234-1,585 s before; the lead has the numbers.
 
