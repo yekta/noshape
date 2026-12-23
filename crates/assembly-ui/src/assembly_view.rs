@@ -3848,6 +3848,11 @@ impl AssemblyView {
                 self.ui.mini_toolbar = None;
                 self.pointer = *position;
                 self.manip_click = Some((*position, self.manipulator(cx)));
+                // The keyboard leaves the Explode step dialog's field, a click on its triad too (live ex135-two-instances
+                // s15, s16).
+                if let Some(s) = &mut self.step_edit {
+                    s.focus = StepFocus::Away;
+                }
                 // Clicking a triad handle selects it (its context menu needs that).
                 let manip = match self.overlay(*pick) {
                     Some(OverlayPick::Manip(h)) => Some(h),
@@ -3884,10 +3889,7 @@ impl AssemblyView {
                     return;
                 }
                 if self.step_edit.is_some() {
-                    // Explode step dialog: picks go to its active field, the keyboard leaves it (live ex135-two-instances s15).
-                    if let Some(s) = &mut self.step_edit {
-                        s.focus = StepFocus::Away;
-                    }
+                    // Explode step dialog: picks go to its active field.
                     if let Some(t) = self.pick(*pick) {
                         self.step_edit_pick(t, cx);
                     }

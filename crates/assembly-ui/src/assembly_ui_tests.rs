@@ -6663,6 +6663,9 @@ fn an_explode_steps_flip_turns_it_round_and_is_kept(cx: &mut TestAppContext) {
             assert_eq!(focus(v, cx).as_deref(), Some("field"), "the dialog's own field");
             v.on_viewport_event(&vp, &crate::viewport::ViewportEvent::ToolDown { position: glam::DVec2::new(700.0, 400.0), modifiers: gpui_kit::Modifiers::default(), click_count: 1 }, w, cx);
             assert_ne!(focus(v, cx).as_deref(), Some("field"), "a press in the view (live ex135-two-instances s16)");
+            v.step_edit.as_mut().unwrap().instances.clear();
+            v.accept_step_edit(cx);
+            assert!(v.step_edit.is_none(), "an empty Instances field: ✓ closes the dialog (live ex135-rotation s22)");
         });
     })
     .unwrap();
