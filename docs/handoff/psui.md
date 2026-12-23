@@ -37,30 +37,29 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (2026-12-23 16:02 UTC; read this section first)
+## NOW (2026-12-23 16:42 UTC; read this section first)
 
 **0. Rules.** Noshape has its own look (docs/DESIGN.md): no work whose only aim is Onshape's look; which state shows when stays mine (P0 / P1). No new typed-in colours, sizes, radii, opacities. design and look ask before editing a part-studio-ui file I have open: small worktrees, land often.
 
 **Lead's order, 15:56:** 1) the cylinder axis P0 as soon as the full tests of its crates pass on the Mac; 2) qa's v0.4.111 list (TICKETS, "qa 12-23 15:4x"), first what misses on both apps; 3) live2's sketch sessions: replay each as it lands, UI misses mine, sketch ones skasm's; 4) the open tickets, look-only ones close as "own look". **Always run the full tests of every crate touched before queuing.** End the turn at 180k. Report only lands and blockers.
 
 **1. QUEUED on vibe2 since 15:40: 292e7a3f** (psui-spark, seven commits: lost plane, value box, palette reading, quick click past a lit text, Loft's Thin, text right-click menu, the view cube's faces). Queued before the full-tests order; the tests:
-- run17: DONE, all green: app-core 133, assembly 189, assembly-ui 304, part-studio-ui "hover_matrix feel" 350.
-- run18 (unit psui-run18, log run18.log, ends RUN18-EXIT): render, scene, drawing-ui, part-studio-ui in full on ba9ec08960. First in ymini's slot queue at 16:01, no result yet.
+- run17 and run18: DONE, all green: app-core 133, assembly 189, assembly-ui 304, part-studio-ui 1402 (in full), render, scene, drawing-ui. In its check on vibe2 since 16:03 (a batch of 4).
 - A failure of ours: fix it and queue again from psui-spark at once (replaces the pending job); if its check has begun, tell the lead.
 
-**2. Next land: psui-spark, branch psui-fast, HEAD ba9ec08960**, all three on top of 292e7a3f: 5b988d681e a folder dragged with a selected feature, b046488b01 the P0 cylinder axis with its corrected test, ba9ec08960 a tile's right-click (live2 confirmed the 10 x 10 px from above, relay 15:56). Needs run18 green and 1 on main. Then rebase, `touch -c`, /root/psui-scratch/land-anim.sh as unit psui-spark; tick FEEL-MC-CYL-SIDE-AXIS-MID (its tests).
+**2. Next land: psui-spark, branch psui-fast, HEAD ba9ec08960**, all three on top of 292e7a3f: 5b988d681e a folder dragged with a selected feature, b046488b01 the P0 cylinder axis with its corrected test, ba9ec08960 a tile's right-click (live2 confirmed the 10 x 10 px from above, relay 15:56). **Its full tests are green (run17, run18); it only waits for 1 to be on main.** Then rebase, `touch -c`, /root/psui-scratch/land-anim.sh as unit psui-spark; tick FEEL-MC-CYL-SIDE-AXIS-MID (its tests).
 
-**3. After that: psui-uf3, branch psui-tix, HEAD a2b6b80f87**, four commits on ba9ec08960, for qa's list (only part-studio-ui and takes):
-- 860ed62220 a window box doesn't take an edge leaving through its upper left corner; 90183b3479 the Dimension tool takes a straight part edge's midpoint as a point; d72521a73c 20 takes seeded with what live's account remembered; a2b6b80f87 Space empties a dialog's active field, a press on a computed value leaves nothing focused.
-- **Not compiled yet.** run19 (unit psui-run19: "midpoint dimension origin_corner") and run20 (unit psui-run20: part-studio-ui in full) wait in ymini's slot; logs run19.log, run20.log, end RUN19-EXIT / RUN20-EXIT. Don't edit psui-uf3 on the Mac while they compile.
+**3. After that: psui-uf3, branch psui-tix, HEAD 5dfce96297**, four commits on ba9ec08960, for qa's list (only part-studio-ui and takes):
+- 860ed62220 a window box doesn't take an edge leaving through its upper left corner; 1959d7d84d the Dimension tool takes a straight part edge's midpoint as a point; 8944c70c25 20 takes seeded with what live's account remembered; 5dfce96297 Space empties a dialog's active field, a press on a computed value leaves nothing focused.
+- Full part-studio-ui run (run20): 1404 passed, 1 failed, the new Space test's own setup (the focus stayed in the dialog); fixed. run21 (unit psui-run21, log run21.log, ends RUN21-EXIT) runs everything again; green -> it can land after 2.
 - The state of qa's rows is in TICKETS (PICKS-1223, DIALOG-FIELDS-1223). Still open there: ec499-delete-chip (Edit curve: a click on a shown control point), the selected centerline clicked in a drawing (ours deselects it, live keeps it; sample one more take first), the preselect chain's order (P3).
 
-**4. Batch fix13 on spark**, waiting in the slot since 14:35, now **71 takes on a2b6b80f87** (I put the newest tree into ~/agents/psui-spark/src at 16:00 and widened fix13.list; list also in /root/psui-scratch/fix13b.list). Don't rb.sh to spark from psui-spark until it has built. Result fix13.done, build log fix13.build; `bash /root/psui-scratch/waitdone.sh fix13` prints what doesn't match. If it hits the 90 minutes, queue the takes without a .txt again.
+**4. Batch fix13 on spark**, waiting in the slot since 14:35, now **76 takes on 5dfce96297**, live2's sessions zoom, on-edges, hook, flange first (tree and takes synced into ~/agents/psui-spark/src at 16:40; list also in /root/psui-scratch/fix13c.list). Asked the lead at 16:40 for SLOT_FIRST for it. Don't rb.sh to spark from psui-spark until it has built. Result fix13.done, build log fix13.build; `bash /root/psui-scratch/waitdone.sh fix13` prints what doesn't match. If it hits the 90 minutes, queue the takes without a .txt again.
 - hm1217-flow t1, t2 -> UIP-CLICK-PIXEL-TOL and SKETCH-GLYPH-CLICK-FLOW; ce438-sketch-plane-repick -> CASCADE-438; asm-rmb-spline-face -> ASM-FACE-MENU-EXTRA-ROWS; text-above-below -> DRW-DIMENSION-PALETTE; loft-surface-thin-tabs, lf360-tab-switch (live2's retake synced) -> LOFT-THIN-TAB-FOCUS; ev1212-fl-hover-fillet-error-row-after-reorder-tooltip -> EV1212-TOP-DROP-ROW-TOOLTIP; if356-cube-right and view-cube-* -> RUNNER-TARGETS-356-413; the rest -> PICKS-1223, DIALOG-FIELDS-1223.
 - sketch-hover-* and dov357 / sk36 are there to contradict the Dimension midpoint: a new miss there means the rule is too wide.
 - Next batch: the hm1217 "-n2" takes with the tile's right-click.
 
-**5. live2's sketch sessions** (relay 14:36): hm1223-feel-hook, -feel-flange, -feel-tilted, -feel-states, -feel-zoom, -feel-on-edges, two takes each; none ready at 16:00. Replay each on spark as soon as live2 says so, fix by what a user notices first: the most important work of the day.
+**5. live2's sketch sessions** (relay 14:36): hm1223-feel-hook, -feel-flange, -feel-tilted, -feel-states, -feel-zoom, -feel-on-edges, two takes each. Ready since 16:32: hook t1, flange t1 / t2, zoom t1, on-edges t1 (in fix13, first); tilted and states follow. skasm has replayed hook and flange (docs/handoff/skasm.md 3b) and has fixes on agent/skasm-feel: read there first. Flange s224 (which of two tiles on one spot Delete takes) isn't fixed in live either. Replay each on spark as soon as live2 says so, fix by what a user notices first: the most important work of the day.
 
 **6. Asked live2** (relay 16:01, DIM-EDGE-MIDPOINT, P3): an arc edge's middle with Dimension, how far the point wins, Coincident / Midpoint on a part edge's middle. Until answered arcs stay arcs (`is_straight_edge`).
 
