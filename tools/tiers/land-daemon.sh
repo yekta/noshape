@@ -313,7 +313,7 @@ run_batch() {
       fi
       other=""
       for k in "${applied[@]}"; do
-        echo "$files" | grep -qxF -f <(sed -n '/^--$/,$p' "$LD/jobs/$k.job" | tail -n +2) && other="$other $(field name "$k") ${k##*-}"
+        grep -qxF -f <(sed -n '/^--$/,$p' "$LD/jobs/$k.job" | tail -n +2) <<< "$files" && other="$other $(field name "$k") ${k##*-}"
       done
       echo "$files" > "$d/detail"
       if [ -n "$other" ]; then reason="rebase conflict with$other, queued before it (in $(echo $files)): rebase on origin/$TARGET once that lands, then re-run land.sh"

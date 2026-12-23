@@ -52,13 +52,13 @@ echo "== tests (build)"; s=$(date +%s); out=$(cargo test $args --no-run 2>&1); r
 echo "== tests"; s=$(date +%s); out=$(python3 tools/tiers/par-test.py $args 2>&1); rc=$?; phase tests_run "$s"
 [ $rc -eq 0 ] || { show "$out" 'FAILED|panicked|^error|SIGSEGV|signal:|Caused by' 2; targets "$out"; fail "tests"; }
 # (Whole names: grep -w took noshape-brep for noshape, and every land ran T0 (11-01).)
-if echo " $pkgs " | grep -qE ' (noshape|noshape-ops|noshape-cli) '; then
+if grep -qE ' (noshape|noshape-ops|noshape-cli) ' <<< " $pkgs "; then
   echo "== T0"; s=$(date +%s); tools/tiers/t0.sh > /tmp/land-t0-$$.log 2>&1; rc=$?; phase t0 "$s"
   [ $rc -eq 0 ] || { tail -20 /tmp/land-t0-$$.log; fail "T0"; }
 fi
 # Menu labels live in the UI crates, but the test that every one has an agent API op (ops coverage) doesn't depend
 # on them, so the crate list above misses it (10-28: 19f2d38a's "Move to origin" turned main red).
-if ! echo " $pkgs " | grep -q ' noshape-ops ' && echo "$changed" | grep -qE '^crates/(app|[a-z-]+-ui)/.*\.rs$'; then
+if ! grep -q ' noshape-ops ' <<< " $pkgs " && grep -qE '^crates/(app|[a-z-]+-ui)/.*\.rs$' <<< "$changed"; then
   echo "== menu coverage"; s=$(date +%s); out=$(cargo test -p noshape-ops --test all coverage:: 2>&1); rc=$?; phase menu "$s"
   [ $rc -eq 0 ] || { echo "$out" | grep -E 'FAILED|panicked' -A8 | head -30; fail "menu coverage (add the label to crates/ops/src/coverage.rs MENUS)"; }
 fi

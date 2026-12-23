@@ -68,7 +68,8 @@ deleted=$(git diff --numstat "origin/$target...HEAD" | awk '$2 != "-" {d += $2} 
 [ "$deleted" -le 3000 ] || [ "${LAND_BIG_DELETE:-0}" = 1 ] ||
   fail "deletes $deleted lines (git diff --stat origin/$target...HEAD): a stale squash? LAND_BIG_DELETE=1 if meant"
 # Docs-only changes: push without building.
-if ! echo "$changed" | grep -qvE '^(docs/|.*\.md$)'; then
+# (<<<, not a pipe: with pipefail, a grep that quits early kills echo, and code went out as docs only, 12-23.)
+if ! grep -qvE '^(docs/|.*\.md$)' <<< "$changed"; then
   git push -q origin "HEAD:$target" && { echo "LANDED (docs only) $(git rev-parse --short HEAD)"; exit 0; } || fail "push rejected: re-run"
 fi
 # Crates touched, then the workspace crates that depend on them directly.
