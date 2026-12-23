@@ -275,7 +275,7 @@ mod tests {
             let alpha = |svg: &[u8]| {
                 let tree = renderer.parse_svg(svg).unwrap();
                 let image = renderer.render_parsed(&tree, SvgSize::ExactSize(size(DevicePixels(48), DevicePixels(48)))).unwrap();
-                image.as_bytes(0).unwrap().chunks_exact(4).map(|p| p[3]).collect::<Vec<u8>>()
+                image.as_bytes(0).unwrap().as_chunks::<4>().0.iter().map(|p| p[3]).collect::<Vec<u8>>()
             };
             if alpha(&themed).iter().filter(|a| **a == 255).count() < 48 * 48 / 32 {
                 wrong.push(format!("{file}: nearly empty"));
