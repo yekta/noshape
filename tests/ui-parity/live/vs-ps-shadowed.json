@@ -1,19 +1,23 @@
 {
  "scenario": "vs-ps-shadowed",
- "recorded": "2026-11-08T23:29:40.499Z",
+ "recorded": "2026-12-23T01:38:04.864Z",
  "app": {
   "name": "live",
-  "version": "web runtime ca5abdc1f92d5fa41125",
+  "version": "web runtime 4c2d0459d25659e861f8",
   "platform": "linux (Chrome over CDP, software GL)",
-  "recorder": "2026-11-08.5 0a4d2573 + live2 2026-11-08.2"
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-16.1"
  },
  "live": {
-  "document": "7faa26345b13ced6f48c6c3b",
-  "workspace": "b87d88aed5ecfe54eb0f414c",
-  "element": "882332a87916990370d49fae",
+  "document": "e9ed49dde153c38e64826c75",
+  "workspace": "cc2961bd2bb4e197ec967900",
+  "element": "e4186db9d50fc71671da05a4",
   "start": "vs-two",
-  "startElement": "882332a87916990370d49fae",
-  "runner": "live2 .nstate-uip-1.json"
+  "startElement": "e4186db9d50fc71671da05a4",
+  "runner": "live2 .nstate-uip-4.json"
  },
  "start": {
   "focus": {
@@ -62,6 +66,33 @@
   "tooltip": null,
   "sketch": null,
   "drawing": null,
+  "camera": {
+   "direction": [
+    -0.433013,
+    0.75,
+    -0.5
+   ],
+   "up": [
+    -0.25,
+    0.433013,
+    0.866025
+   ],
+   "target_mm": [
+    0,
+    0,
+    0
+   ],
+   "eye_mm": [
+    67.5,
+    -116.913,
+    77.942
+   ],
+   "width_mm": 460.686,
+   "height_mm": 243.974,
+   "mmPerPixel": 0.275365,
+   "orthographic": true
+  },
+  "measure": null,
   "document": {
    "workspace": "Main",
    "history": null,
@@ -106,7 +137,145 @@
     }
    },
    "ok": true,
+   "ti": 34731,
+   "tmove": 34784,
+   "moves": 2,
+   "mt": [
+    34784,
+    34793,
+    34804,
+    34829,
+    34858,
+    34882,
+    34941,
+    34998,
+    35037,
+    35072,
+    35135,
+    35190,
+    35239,
+    35277,
+    35320,
+    35336,
+    35360,
+    35370,
+    35388,
+    35406,
+    35420,
+    35439,
+    35455,
+    35474,
+    35487,
+    35504,
+    35522,
+    35536,
+    35554,
+    35570,
+    35587,
+    35604,
+    35622,
+    35637,
+    35654,
+    35671,
+    35687,
+    35704,
+    35727,
+    35738,
+    35752,
+    35771,
+    35787,
+    35804,
+    35822,
+    35839,
+    35856,
+    35871,
+    35893,
+    35904,
+    35920,
+    35936,
+    35953,
+    35970,
+    35987,
+    36004,
+    36022,
+    36039,
+    36053,
+    36070,
+    36086,
+    36104,
+    36120,
+    36137,
+    36154,
+    36170,
+    36188,
+    36206,
+    36221,
+    36236,
+    36252,
+    36270,
+    36285,
+    36302,
+    36323,
+    36336,
+    36352,
+    36369,
+    36386,
+    36403,
+    36419,
+    36437,
+    36453,
+    36469,
+    36486,
+    36502,
+    36521,
+    36538,
+    36554,
+    36569,
+    36586,
+    36604,
+    36619,
+    36636,
+    36652,
+    36670,
+    36688,
+    36704,
+    36720,
+    36736,
+    36753,
+    36770,
+    36799,
+    36819,
+    36837,
+    36854,
+    36869,
+    36888,
+    36905,
+    36921,
+    36939,
+    36956,
+    36972,
+    36989,
+    37005,
+    37024,
+    37041,
+    37065,
+    37090,
+    37107,
+    37123,
+    37140,
+    37156,
+    37174,
+    37189,
+    37207,
+    37231,
+    37499
+   ],
+   "tdown": 37498,
    "at": [
+    179,
+    976
+   ],
+   "atExact": [
     179,
     976
    ],
@@ -157,6 +326,33 @@
     "tooltip": null,
     "sketch": null,
     "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
     "document": {
      "workspace": "Main",
      "history": null,
@@ -191,7 +387,9 @@
     "variables": null,
     "featurestudio": null
    },
-   "t": 43104
+   "t": 42239,
+   "te": 42240,
+   "shot": "hm1222-vs-ps-shadowed--t1-s01.png"
   },
   {
    "step": 2,
@@ -202,9 +400,198 @@
     }
    },
    "ok": true,
+   "ti": 42868,
+   "tmove": 42946,
+   "moves": 2,
+   "mt": [
+    42946,
+    42957,
+    42985,
+    43007,
+    43036,
+    43052,
+    43069,
+    43095,
+    43119,
+    43130,
+    43141,
+    43153,
+    43168,
+    43186,
+    43203,
+    43220,
+    43235,
+    43253,
+    43269,
+    43286,
+    43303,
+    43321,
+    43336,
+    43353,
+    43373,
+    43386,
+    43402,
+    43418,
+    43435,
+    43452,
+    43469,
+    43487,
+    43503,
+    43521,
+    43535,
+    43553,
+    43569,
+    43585,
+    43603,
+    43619,
+    43635,
+    43652,
+    43668,
+    43686,
+    43702,
+    43718,
+    43735,
+    43753,
+    43770,
+    43786,
+    43803,
+    43819,
+    43837,
+    43853,
+    43871,
+    43886,
+    43902,
+    43919,
+    43936,
+    43953,
+    43970,
+    43986,
+    44002,
+    44020,
+    44035,
+    44053,
+    44068,
+    44085,
+    44105,
+    44122,
+    44136,
+    44160,
+    44174,
+    44186,
+    44202,
+    44219,
+    44236,
+    44255,
+    44270,
+    44285,
+    44303,
+    44318,
+    44335,
+    44352,
+    44369,
+    44385,
+    44402,
+    44419,
+    44435,
+    44452,
+    44470,
+    44486,
+    44506,
+    44523,
+    44535,
+    44559,
+    44577,
+    44587,
+    44602,
+    44619,
+    44638,
+    44652,
+    44670,
+    44685,
+    44706,
+    44721,
+    44738,
+    44751,
+    44768,
+    44785,
+    44802,
+    44819,
+    44836,
+    44851,
+    44868,
+    44885,
+    44903,
+    44918,
+    44936,
+    44952,
+    44968,
+    44985,
+    45003,
+    45019,
+    45036,
+    45054,
+    45068,
+    45087,
+    45104,
+    45121,
+    45140,
+    45153,
+    45183,
+    45204,
+    45221,
+    45237,
+    45260,
+    45294,
+    45306,
+    45320,
+    45336,
+    45352,
+    45371,
+    45389,
+    45404,
+    45425,
+    45437,
+    45452,
+    45471,
+    45487,
+    45506,
+    45521,
+    45537,
+    45555,
+    45573,
+    45590,
+    45611,
+    45628,
+    45648,
+    45664,
+    45676,
+    45687,
+    45720,
+    45743,
+    45756,
+    45771,
+    45786,
+    45806,
+    45820,
+    45837,
+    45863,
+    45882,
+    45895,
+    45906,
+    45921,
+    45942,
+    45961,
+    45990,
+    46272
+   ],
+   "tdown": 46272,
    "at": [
     1904,
     577
+   ],
+   "atExact": [
+    1903.5,
+    576.5
    ],
    "state": {
     "focus": {
@@ -253,6 +640,33 @@
     "tooltip": null,
     "sketch": null,
     "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 262.974,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
     "document": {
      "workspace": "Main",
      "history": null,
@@ -284,10 +698,48 @@
      "panel": null,
      "switcher": null
     },
-    "variables": null,
+    "variables": {
+     "tables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        }
+       ]
+      },
+      {
+       "title": "",
+       "collapsed": false,
+       "rows": []
+      }
+     ],
+     "configuration": null,
+     "insert_into_all": null,
+     "configuration_panel": false,
+     "help": null
+    },
     "featurestudio": null
    },
-   "t": 48081
+   "t": 48836,
+   "te": 48836,
+   "shot": "hm1222-vs-ps-shadowed--t1-s02.png"
   },
   {
    "step": 3,
@@ -298,9 +750,72 @@
     }
    },
    "ok": true,
+   "ti": 49436,
+   "tmove": 49518,
+   "moves": 2,
+   "mt": [
+    49518,
+    49534,
+    49549,
+    49561,
+    49573,
+    49586,
+    49602,
+    49624,
+    49638,
+    49653,
+    49671,
+    49687,
+    49702,
+    49722,
+    49739,
+    49759,
+    49774,
+    49788,
+    49802,
+    49822,
+    49836,
+    49853,
+    49870,
+    49889,
+    49906,
+    49920,
+    49941,
+    49954,
+    49975,
+    49987,
+    50005,
+    50021,
+    50038,
+    50053,
+    50069,
+    50094,
+    50112,
+    50123,
+    50137,
+    50157,
+    50177,
+    50189,
+    50206,
+    50222,
+    50240,
+    50254,
+    50270,
+    50289,
+    50306,
+    50320,
+    50354,
+    50391,
+    50731
+   ],
+   "tdown": 50731,
    "at": [
     1539,
     942
+   ],
+   "atExact": [
+    1539.1171875,
+    941.5
    ],
    "state": {
     "focus": {
@@ -403,6 +918,33 @@
     "tooltip": null,
     "sketch": null,
     "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 262.974,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
     "document": {
      "workspace": "Main",
      "history": null,
@@ -434,10 +976,48 @@
      "panel": null,
      "switcher": null
     },
-    "variables": null,
+    "variables": {
+     "tables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        }
+       ]
+      },
+      {
+       "title": "",
+       "collapsed": false,
+       "rows": []
+      }
+     ],
+     "configuration": null,
+     "insert_into_all": null,
+     "configuration_panel": false,
+     "help": null
+    },
     "featurestudio": null
    },
-   "t": 54363
+   "t": 54895,
+   "te": 54895,
+   "shot": "hm1222-vs-ps-shadowed--t1-s03.png"
   },
   {
    "step": 4,
@@ -448,9 +1028,149 @@
     }
    },
    "ok": true,
+   "ti": 55397,
+   "tmove": 55476,
+   "moves": 2,
+   "mt": [
+    55476,
+    55487,
+    55505,
+    55535,
+    55570,
+    55602,
+    55617,
+    55629,
+    55641,
+    55651,
+    55671,
+    55688,
+    55702,
+    55720,
+    55738,
+    55752,
+    55768,
+    55786,
+    55803,
+    55820,
+    55837,
+    55860,
+    55871,
+    55886,
+    55907,
+    55919,
+    55939,
+    55955,
+    55977,
+    56010,
+    56048,
+    56072,
+    56083,
+    56099,
+    56142,
+    56154,
+    56178,
+    56189,
+    56207,
+    56224,
+    56250,
+    56276,
+    56300,
+    56326,
+    56357,
+    56369,
+    56386,
+    56403,
+    56425,
+    56437,
+    56453,
+    56470,
+    56485,
+    56502,
+    56526,
+    56544,
+    56556,
+    56570,
+    56588,
+    56604,
+    56621,
+    56639,
+    56660,
+    56677,
+    56690,
+    56704,
+    56719,
+    56736,
+    56756,
+    56772,
+    56785,
+    56804,
+    56820,
+    56835,
+    56855,
+    56870,
+    56889,
+    56906,
+    56923,
+    56939,
+    56953,
+    57024,
+    57187,
+    57552,
+    57582,
+    57620,
+    57672,
+    57864,
+    58061,
+    58110,
+    58140,
+    58164,
+    58187,
+    58255,
+    58643,
+    59025,
+    59082,
+    59346,
+    59397,
+    59436,
+    59492,
+    59542,
+    59582,
+    59633,
+    59681,
+    59730,
+    59776,
+    59814,
+    59856,
+    59903,
+    59929,
+    59954,
+    60128,
+    60308,
+    60356,
+    60500,
+    60523,
+    60551,
+    60586,
+    60687,
+    60696,
+    60705,
+    60718,
+    60734,
+    60753,
+    60767,
+    60799,
+    60849,
+    60954,
+    61224
+   ],
+   "tdown": 61224,
    "at": [
     440,
     284
+   ],
+   "atExact": [
+    440,
+    283.59375
    ],
    "state": {
     "focus": {
@@ -558,6 +1278,33 @@
     "tooltip": null,
     "sketch": null,
     "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 262.974,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
     "document": {
      "workspace": "Main",
      "history": null,
@@ -589,10 +1336,66 @@
      "panel": null,
      "switcher": null
     },
-    "variables": null,
+    "variables": {
+     "tables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        }
+       ]
+      },
+      {
+       "title": "",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "depth",
+         "type": "Length",
+         "value": "5 mm",
+         "description": ""
+        },
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "60 mm",
+         "description": ""
+        }
+       ]
+      },
+      {
+       "title": "",
+       "collapsed": false,
+       "rows": []
+      }
+     ],
+     "configuration": null,
+     "insert_into_all": null,
+     "configuration_panel": false,
+     "help": null
+    },
     "featurestudio": null
    },
-   "t": 61947
+   "t": 64756,
+   "te": 64756,
+   "shot": "hm1222-vs-ps-shadowed--t1-s04.png"
   },
   {
    "step": 5,
@@ -603,7 +1406,39 @@
     }
    },
    "ok": true,
+   "ti": 65321,
+   "tmove": 65415,
+   "moves": 2,
+   "mt": [
+    65415,
+    65429,
+    65478,
+    65511,
+    65655,
+    65672,
+    65745,
+    65793,
+    65846,
+    65873,
+    65922,
+    66005,
+    66049,
+    66117,
+    66174,
+    66233,
+    66280,
+    66301,
+    66345,
+    66392,
+    66497,
+    66779
+   ],
+   "tdown": 66779,
    "at": [
+    504,
+    93
+   ],
+   "atExact": [
     504,
     93
    ],
@@ -654,6 +1489,33 @@
     "tooltip": null,
     "sketch": null,
     "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 262.974,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
     "document": {
      "workspace": "Main",
      "history": null,
@@ -685,10 +1547,66 @@
      "panel": null,
      "switcher": null
     },
-    "variables": null,
+    "variables": {
+     "tables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        }
+       ]
+      },
+      {
+       "title": "Variable Studio 2",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "depth",
+         "type": "Length",
+         "value": "5 mm",
+         "description": ""
+        },
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "60 mm",
+         "description": ""
+        }
+       ]
+      },
+      {
+       "title": "",
+       "collapsed": false,
+       "rows": []
+      }
+     ],
+     "configuration": null,
+     "insert_into_all": null,
+     "configuration_panel": false,
+     "help": null
+    },
     "featurestudio": null
    },
-   "t": 67924
+   "t": 69151,
+   "te": 69151,
+   "shot": "hm1222-vs-ps-shadowed--t1-s05.png"
   },
   {
    "step": 6,
@@ -700,7 +1618,95 @@
     "ms": 1500
    },
    "ok": true,
+   "ti": 69517,
+   "tmove": 69626,
+   "moves": 1,
+   "mt": [
+    69626,
+    69648,
+    69663,
+    69676,
+    69695,
+    69714,
+    69727,
+    69743,
+    69758,
+    69773,
+    69789,
+    69808,
+    69826,
+    69853,
+    69865,
+    69881,
+    69895,
+    69909,
+    69930,
+    69948,
+    69960,
+    69971,
+    69987,
+    70002,
+    70027,
+    70046,
+    70061,
+    70082,
+    70102,
+    70123,
+    70136,
+    70153,
+    70166,
+    70178,
+    70197,
+    70215,
+    70233,
+    70243,
+    70254,
+    70270,
+    70289,
+    70305,
+    70321,
+    70341,
+    70354,
+    70376,
+    70388,
+    70411,
+    70445,
+    70459,
+    70479,
+    70506,
+    70536,
+    70554,
+    70569,
+    70592,
+    70607,
+    70628,
+    70646,
+    70666,
+    70690,
+    70712,
+    70728,
+    70739,
+    70751,
+    70785,
+    70804,
+    70818,
+    70834,
+    70849,
+    70869,
+    70902,
+    70933,
+    70949,
+    70978,
+    70991,
+    71004,
+    71021,
+    71052
+   ],
    "at": [
+    1278,
+    195
+   ],
+   "atExact": [
     1278,
     195
    ],
@@ -751,6 +1757,33 @@
     "tooltip": null,
     "sketch": null,
     "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 262.974,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
     "document": {
      "workspace": "Main",
      "history": null,
@@ -782,10 +1815,77 @@
      "panel": null,
      "switcher": null
     },
-    "variables": null,
+    "variables": {
+     "tables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        }
+       ]
+      },
+      {
+       "title": "Variable Studio 2",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "depth",
+         "type": "Length",
+         "value": "5 mm",
+         "description": ""
+        },
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "60 mm",
+         "description": ""
+        }
+       ]
+      },
+      {
+       "title": "",
+       "collapsed": false,
+       "rows": []
+      }
+     ],
+     "configuration": null,
+     "insert_into_all": null,
+     "configuration_panel": false,
+     "help": null
+    },
     "featurestudio": null
    },
-   "t": 73338
+   "t": 74363,
+   "te": 74363,
+   "shot": "hm1222-vs-ps-shadowed--t1-s06.png"
   }
- ]
+ ],
+ "t0_epoch_ms": 1797989850344,
+ "account": {
+  "reset": [],
+  "now": {
+   "sketchShowConstraints": false,
+   "previousSketchFont": "OpenSans-Regular.ttf",
+   "sketchShowExpressions": false,
+   "sketchShowErrors": true,
+   "sketchAutoNormalView": false
+  }
+ }
 }
