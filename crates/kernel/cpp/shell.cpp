@@ -16045,8 +16045,16 @@ bool keeps_its_wall(const TopoDS_Shape& solid, const ShapeIMap& removed, const T
 
 // Whether the result has a closed hollow, and each a wall's thickness from every kept face all over: right though no removed
 // face opened (live hollows a block under a sleeve one wall thick, opened at the sleeve's rim: sleeve-shell-1223).
+// (A kept face's wall ends where a removed one begins: a ledge there is nearer to their edge, live shell-gate-1210 8b2df1c3.)
 bool hollow_a_wall_deep(const TopoDS_Shape& solid, const ShapeIMap& removed, const TopoDS_Shape& result, double t)
 {
+  const auto on_removed = [&](const gp_Pnt& p) {
+    const TopoDS_Vertex v = BRepBuilderAPI_MakeVertex(p);
+    for (int i = 1; i <= removed.Extent(); ++i)
+      if (const BRepExtrema_DistShapeShape d(v, removed(i)); d.IsDone() && d.Value() < 1e-3 * t)
+        return true;
+    return false;
+  };
   bool any = false;
   for (TopExp_Explorer s(result, TopAbs_SOLID); s.More(); s.Next())
   {
@@ -16080,8 +16088,11 @@ bool hollow_a_wall_deep(const TopoDS_Shape& solid, const ShapeIMap& removed, con
             if (box.IsOut(p))
               continue;
             const BRepExtrema_DistShapeShape d(at, e.Current());
-            if (d.IsDone() && d.Value() < 0.99 * t)
-              return false;
+            if (!d.IsDone() || !(d.Value() < 0.99 * t))
+              continue;
+            for (int i = 1; i <= d.NbSolution(); ++i)
+              if (!on_removed(d.PointOnShape2(i)))
+                return false;
           }
         }
       }
@@ -16178,7 +16189,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
     return false;
   };
   nothing_left(500000);
-  if (!outward && blind_hole_floor_too_thin(base, removed, thickness))
+  if (!outward && blind_hole_floor_too_thin(base, removed, thickness) && !walls_just_touch(base, deep, thickness))
     fail_op("shell failed (Parasolid can't offset a blind hole's bottom past the cavity floor: live 'core (2026-10-27 b)')");
   const double gap = outward ? std::numeric_limits<double>::infinity() : offsets_touch_gap(base, removed, thickness);
   // Walls that touch or nearly touch (within ten times OCCT's offset tolerance) merge
@@ -16202,6 +16213,15 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
   t_shell_path = "";
   t_shell_ways.clear();
   t_last_sheet_work = 0;
+  const auto as_it_was = [&] {
+    if (method != 0 || outward || deep.empty() || !walls_just_touch(base, deep, thickness))
+      return false;
+    t_shell_ways += " touch";
+    t_shell_path = "touch";
+    b            = Built();
+    b.result     = base;
+    return true;
+  };
   // method: 0 = automatic, 1 = offset only, 2 = slabs only, 3 = planes only, 4 = quadrics only, 5 = sheets only (tests).
   Tolerances tolerances;
   tolerances.note(base);
@@ -16293,7 +16313,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
                          compare_with_slabs(base, removed, thickness, sign, b);
                        return ok;
                      })) ||
-                    (simple && nothing_left(7000000)) ||
+                    (simple && nothing_left(7000000)) || (simple && as_it_was()) ||
                     ((method == 0 || method == 2) && timed("slabs", [&] {
                        t_slab_lines = t_slab_straight = no_wall = false;
                        from_unjoined = !joined.IsNull();
@@ -16306,12 +16326,13 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
                        from_unjoined = !joined.IsNull();
                        return by_slabs_retried(from_unjoined ? unjoined : base, from_unjoined ? removed_unjoined : removed, thickness, sign, b);
                      })) ||
-                    ((method == 0 || method == 5) && (sheets_left.all || sheets_left.fewer) && timed("sheets", [&] { return by_sheets(SheetTry::Late); }));
+                    ((method == 0 || method == 5) && (sheets_left.all || sheets_left.fewer) && timed("sheets", [&] { return by_sheets(SheetTry::Late); })) ||
+                    (!simple && as_it_was());
   t_slab_lines = false;
   if (!done)
     fail_op("shell failed");
   // (Not the offset sheets': they decide each cell of the cavity themselves.)
-  if (gap <= 1e-8 && !from_sheets)
+  if (gap <= 1e-8 && !from_sheets && !b.result.IsSame(base))
     fill_touch_pockets(from_unjoined ? unjoined : base, b);
   if (!joined.IsNull() && !from_unjoined)
   {
