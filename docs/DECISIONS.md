@@ -702,3 +702,9 @@ feature_times.py still apply (Booleans and blends call these sums to accept a re
 - Inwards, with nothing left to hollow: walls that meet along a surface are Ok and leave the part unchanged (plate 3 mm at 1.5, box 40 x 30 at 15, cup 2.25 at 1.125); walls that meet along a line are the error
   "Could not shell part with selections." (cube 40 at 20, box 40 x 40 at 20, cylinder d40 at 20). Any thicker is the error in both.
 - Walls that meet in a single point: the error too (live2, same file).
+
+## 12-24 18:11: the refusal of a Shell that opens nothing stays narrow (lead; narrows 15:11)
+
+- It turns a Shell down only when the finished body is the part again but for a sliver: less than 0.1 % of the part's volume taken away. A Shell that took more away is never turned down by a test for openings or hollows:
+  three right Shells were (a sleeve on a block, a countersink, cli-chamfer-hang-pre's Shell 3 with 76 cm3 hollowed out), and another way then built a wrong body.
+- Comparisons of Shells and Booleans run over all saved documents: bool's 195 and qa's 25 further ones.
