@@ -6652,7 +6652,7 @@ impl PartStudioView {
                         cx.notify();
                     }))),
             )
-            .child(div().m(px(6.)).border_1().border_color(pal.accent).map(|d| crate::ui_script::mark(d, move || format!("field:{title}"))).child(gpui_kit::component::input::Input::new(st).small().appearance(false).text_size(px(13.33)).text_color(gpui_kit::rgb(0x000000)).pl(px(6.))));
+            .child(div().m(px(6.)).border_1().border_color(pal.accent).map(|d| crate::ui_script::mark(d, move || format!("field:{title}"))).child(gpui_kit::component::input::Input::new(st).small().appearance(false).text_size(px(13.33)).text_color(noshape_ui::ink(gpui_kit::rgb(0x000000))).pl(px(6.))));
         Some(popup)
     }
 

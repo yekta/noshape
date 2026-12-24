@@ -984,7 +984,7 @@ impl DrawingEditor {
         // The reference's state: "In progress" for the workspace, else the version.
         let badge_text = pinned.map(|p| p.name).unwrap_or_else(|| "In progress".to_string());
         let workspace = if self.out_of_date && self.doc.read(cx).session.viewing.is_some() { "Main (Drawing needed update when version was created)" } else { "Main" };
-        let badge = div().ml(px(82.)).mt(px(4.)).mb(px(2.)).px(px(3.)).py(px(1.)).rounded(px(noshape_ui::t().radius.control)).bg(gpui_kit::rgb(0x90cef1)).text_size(px(12.)).text_color(gpui_kit::rgb(0x000000)).child(badge_text.clone());
+        let badge = div().ml(px(82.)).mt(px(4.)).mb(px(2.)).px(px(3.)).py(px(1.)).rounded(px(noshape_ui::t().radius.control)).bg(gpui_kit::rgb(0x90cef1)).text_size(px(12.)).text_color(gpui_kit::rgb(0x000000)).map(noshape_ui::page_badge).child(badge_text.clone());
         let mut rows: Vec<AnyElement> = if multi.is_some() {
             vec![div().pl(px(5.)).pt(px(6.)).pb(px(2.)).text_size(px(12.)).text_color(gpui_kit::rgb(0x777777)).child("Multiple views selected.").into_any_element()]
         } else {

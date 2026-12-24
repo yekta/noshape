@@ -1679,11 +1679,13 @@ impl Workspace {
         let open_name = open.and_then(|f| d.folder(f).map(|x| x.name.clone()));
         let view = cx.entity();
         let cell = |id: &'static str, cx: &App| {
+            let hover = if noshape_ui::floating() { noshape_ui::paint(noshape_ui::t().state.hover) } else { gpui_kit::rgb(0xbababa).into() };
             Button::new(id)
-                .custom(gpui_kit::component::button::ButtonCustomVariant::new(cx).color(gpui_kit::transparent_white()).hover(gpui_kit::rgb(0xbababa).into()).active(gpui_kit::rgb(0xbababa).into()).shadow(false))
+                .custom(gpui_kit::component::button::ButtonCustomVariant::new(cx).color(gpui_kit::transparent_white()).hover(hover).active(hover).shadow(false))
                 .h(px(crate::ui::tab_bar_h()))
                 .p_0()
                 .rounded(px(0.))
+                .map(noshape_ui::tab_cell)
         };
         // Onshape: the tab-search cell (continuing the left rail, `#fafafa`
         // with a 1 px right border) opens the Tab manager (Alt+T).
@@ -1693,7 +1695,9 @@ impl Workspace {
             .w(px(crate::ui::rail_w()))
             .relative()
             .when(!noshape_ui::floating(), |c| c.bg(pal.rail).border_r_1().border_color(pal.border))
-            .when(tm_open, |c| c.child(div().absolute().left_0().top_0().bottom_0().w(px(4.)).bg(pal.accent)).child(crate::ui::glyph("tab-search", 20., pal.accent)))
+            .when(tm_open && noshape_ui::floating(), |c| c.bg(noshape_ui::paint(noshape_ui::t().shell.rail_on)))
+            .when(tm_open && !noshape_ui::floating(), |c| c.child(div().absolute().left_0().top_0().bottom_0().w(px(4.)).bg(pal.accent)))
+            .when(tm_open, |c| c.child(crate::ui::glyph("tab-search", 20., pal.accent)))
             .when(!tm_open, |c| c.child(crate::assets::icon("tab-search", 20., cx)))
             .tooltip("Tab manager (alt/⌥+t)")
             .map(|d| noshape_app_core::ui_script::mark(d, || "button:Tab manager".into()))
@@ -1814,7 +1818,7 @@ impl Workspace {
                 let probe = bounds.clone();
                 // Live: 87 wide, "…" centred left of the 12 px padding and 2 px
                 // high; its dropdown opens upward from the crumb's left edge.
-                let crumb = breadcrumb("tab-crumbs", grey, Some(grey), false).w(px(87.)).pr(px(12.)).pb(px(8.)).justify_center().map(|d| noshape_app_core::ui_script::mark(d, || "crumb:…".into()));
+                let crumb = breadcrumb("tab-crumbs", grey, Some(grey), false).w(px(87.)).pr(px(12.)).when(!noshape_ui::floating(), |d| d.pb(px(8.))).justify_center().map(|d| noshape_app_core::ui_script::mark(d, || "crumb:…".into()));
                 row = row.child(crumb.child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full()).child("…").on_click(move |_, window, cx| {
                     let (crumbs, v) = (crumbs.clone(), v.clone());
                     let menu = crate::os_menu::OsMenu::build(window, cx, move |mut m, _, _| {
@@ -2212,7 +2216,7 @@ impl Workspace {
                 .flex()
                 .items_center()
                 .justify_center()
-                .when(!enabled, |d| d.opacity(0.4))
+                .when(!enabled, |d| d.opacity(noshape_ui::faded(0.4)))
                 .child(crate::ui::glyph(if left { "ui-chevron-left" } else { "ui-chevron-right" }, 22., gpui_kit::rgb(0x555555)))
                 .tip(if left { "Scroll left (RMB: to first)" } else { "Scroll right (RMB: to last)" }, TipSide::Above)
                 .on_mouse_down(MouseButton::Left, cx.listener(move |this, _: &MouseDownEvent, _, cx| this.scroll_tabs(left, false, cx)))
@@ -3689,6 +3693,9 @@ fn start_tab_drag(ws: WeakEntity<Workspace>) -> impl Fn(&TabDrag, Point<Pixels>,
 /// previous crumb's point is drawn over it 2 px left of the notch. Crumbs
 /// are 18 px apart, the `last` none.
 fn breadcrumb(id: impl Into<ElementId>, bg: Rgba, prev: Option<Rgba>, last: bool) -> Stateful<Div> {
+    if noshape_ui::floating() {
+        return noshape_ui::document_tab(h_flex().id(id).relative().flex_none().pl(px(10.)).mr(px(noshape_ui::t().shell.tab.gap)).cursor_pointer(), false);
+    }
     let pal = p();
     let shadow = || vec![BoxShadow { color: hsla(0., 0., 0., 0.247), offset: point(px(-1.), px(1.)), blur_radius: px(2.), spread_radius: px(-1.), inset: false }];
     let point_at = |color: Rgba| {

@@ -131,7 +131,7 @@ fn reference_card(name: &str, version: Option<&str>, in_progress: bool, config: 
         .gap(px(6.))
         .bg(rgb(0xcfdbe5))
         .child(div().font_weight(FontWeight::SEMIBOLD).text_color(rgb(0x333333)).child(crate::ui::user_text(name.to_string())))
-        .when(in_progress, |d| d.child(h_flex().h(px(17.)).px(px(3.)).rounded(px(3.)).bg(rgb(0x90cef1)).text_color(rgb(0x000000)).child("In progress")))
+        .when(in_progress, |d| d.child(h_flex().h(px(17.)).px(px(3.)).rounded(px(3.)).bg(rgb(0x90cef1)).text_color(rgb(0x000000)).map(noshape_ui::page_badge).child("In progress")))
         .when_some(version, |d, v| {
             d.child(h_flex().gap(px(3.)).text_color(rgb(0x333333)).child(crate::assets::icon("version", 12., cx)).child(crate::ui::user_text(v.to_string())))
         });
@@ -653,6 +653,7 @@ impl DrawingEditor {
             .text_size(px(13.))
             .text_color(pal.text)
             .bg(rgb(0xc7c7c7))
+            .when(noshape_ui::floating(), |d| d.rounded(px(noshape_ui::t().radius.control)))
             .child(crate::ui::user_text(name));
         div().absolute().top_0().left_0().size_full().child(chip).into_any_element()
     }
