@@ -23,6 +23,8 @@ pub enum SketchError {
     InvalidGeometry(String),
     #[error("operation failed: {0}")]
     OperationFailed(String),
+    #[error("the fillet's arc would touch the lines past their ends")]
+    FilletOffLines,
 }
 
 pub type Result<T, E = SketchError> = std::result::Result<T, E>;

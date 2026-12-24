@@ -919,11 +919,26 @@ impl Sketch {
 
     /// Fillet of two picked curves. Lines that cross or fall short of each other are first cut (or extended) at
     /// their crossing, each keeping the side of its pick point (live sketch-tools-1123: the fillet goes in the
-    /// quadrant of the picks, no visualSharp point).
+    /// quadrant of the picks, no visualSharp point), when the arc touches both within their old ends (live2
+    /// hm1219-sktools-fillet s240: else nothing; ev1214-sketch-fillet-separate-lines: 5 mm short of the crossing, R5).
     pub fn fillet_picked(&mut self, a: (EntityId, DVec2), b: (EntityId, DVec2), radius: f64) -> Result<EditResult> {
         let before = self.clone();
         let made = self.cut_at_crossing(a, b).and_then(|(mut res, corner)| {
+            let sharp = corner.and_then(|c| self.point(c));
             let mut r = self.fillet(a.0, b.0, radius)?;
+            let on_old = |id: EntityId| match (before.curve(id), self.curve(id), sharp) {
+                (Some(Curve2::Line { a: p, b: q }), Some(Curve2::Line { a, b }), Some(x)) => {
+                    let touch = if a.distance(x) < b.distance(x) { a } else { b };
+                    let d = q - p;
+                    let t = (touch - p).dot(d) / d.length_squared();
+                    let slack = 1e-6;
+                    (-slack..=1.0 + slack).contains(&t)
+                }
+                _ => true,
+            };
+            if !on_old(a.0) || !on_old(b.0) {
+                return Err(SketchError::FilletOffLines);
+            }
             if let Some(c) = corner.filter(|c| self.entity(*c).is_some()) {
                 let on = self.constraints_on(c);
                 r.constraints_added.retain(|x| !on.contains(x));

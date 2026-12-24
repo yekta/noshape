@@ -1098,6 +1098,21 @@ fn picked_crossing_lines_fillet_and_chamfer_in_the_picks_quadrant() {
     assert_eq!(sk.entities().count(), n, "left as it was");
 }
 
+/// Two lines short of their crossing: filleted when the arc touches both within their ends (live
+/// ev1214-sketch-fillet-separate-lines, R5), else left alone (live2 hm1219-sktools-fillet s240, R3).
+#[test]
+fn a_picked_fillet_never_lengthens_the_lines() {
+    let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+    let mut sk = Sketch::new();
+    let a = sk.add_line(mm(5.23, 5.09), mm(15.15, 5.09));
+    let b = sk.add_line(mm(20.10, 8.12), mm(20.10, 18.04));
+    let before = sk.entity_count();
+    assert!(sk.fillet_picked((a, mm(10.0, 5.09)), (b, mm(20.10, 14.0)), 3e-3).is_err(), "R3 would touch the level line 2 mm past its end");
+    assert_eq!(sk.entity_count(), before);
+    let r = sk.fillet_picked((a, mm(10.0, 5.09)), (b, mm(20.10, 14.0)), 5e-3).unwrap();
+    assert!(r.created.iter().any(|e| sk.kind(*e) == Some(EntityKind::Arc)));
+}
+
 #[test]
 fn a_circles_centre_on_a_line_is_a_trim_boundary_as_live() {
     // Live (skasm circle-trim-cons-1125): a click between the centre and the right crossing removes only that span; the

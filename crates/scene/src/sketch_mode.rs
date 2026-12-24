@@ -5513,6 +5513,13 @@ impl SketchEditor {
             ((a, Some(b)), true) => sk.chamfer_picked((a, first_at), (b, p), da, db),
             ((a, Some(b)), false) => sk.fillet_picked((a, first_at), (b, p), r),
         };
+        // Two lines too far apart for the arc to touch both stay picked with no word, and Enter makes nothing (live2
+        // hm1219-sktools-fillet s240: R3 between lines ending 5 mm from their crossing).
+        if let ((a, Some(b)), Err(noshape_sketch::SketchError::FilletOffLines)) = (target, &made) {
+            self.selection = vec![a, b];
+            self.message = None;
+            return EditOutcome::redraw();
+        }
         match made {
             Ok(res) => {
                 self.pending_corner = Some((preview, res));
@@ -23420,6 +23427,21 @@ mod tests {
             assert!(ed.cancel());
             assert_eq!((ed.tool, ed.selection.is_empty()), (Tool::Select, true));
         }
+    }
+
+    /// Live2 hm1219-sktools-fillet s234-s240, two takes: two lines ending 5 mm from where they'd cross, picked with a 3 mm
+    /// radius: both selected, and Enter makes nothing.
+    #[test]
+    fn two_lines_the_fillets_arc_would_miss_stay_picked_and_enter_makes_nothing() {
+        let (mut ed, mut d) = editor(Tool::Fillet);
+        ed.fillet_radius = 0.003;
+        let h = d.sketch.add_line(v(0.0402, -0.05494), v(0.0501, -0.05494));
+        let w = d.sketch.add_line(v(0.05507, -0.04998), v(0.05507, -0.03979));
+        click(&mut ed, &mut d, v(0.045, -0.05494));
+        click(&mut ed, &mut d, v(0.05507, -0.045));
+        assert_eq!((ed.selection.clone(), ed.message.is_none()), (vec![h, w], true));
+        assert!(!ed.commit_corner(&mut d).changed);
+        assert_eq!((count(&d, EntityKind::Arc), ed.selection.len(), ed.tool), (0, 2, Tool::Fillet), "(arcs, selected, tool)");
     }
 
     /// The arc's middle at `r` for the corner `pid` (where the arrow drags it).
