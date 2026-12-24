@@ -1617,7 +1617,7 @@ impl PartStudioView {
 
     /// A configuration variable's table (live 433): "Usages ①" over one row
     /// per use ("Extrude 1 Depth"), or the "No features are configured" note.
-    fn render_usages(&mut self, section: Div, id: &str, grid: Rgba, cx: &mut Context<Self>) -> Div {
+    fn render_usages(&mut self, section: Div, id: &str, grid: Hsla, cx: &mut Context<Self>) -> Div {
         let pal = p();
         let usages = self.variable_usages(id, cx);
         if usages.is_empty() {
@@ -1646,7 +1646,7 @@ impl PartStudioView {
         out
     }
 
-    fn render_config_input(&mut self, studio: &PartStudio, input: &ConfigInput, grid: Rgba, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+    fn render_config_input(&mut self, studio: &PartStudio, input: &ConfigInput, grid: Hsla, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
         let cfg = &studio.configuration;
         let iid = input.id.clone();
