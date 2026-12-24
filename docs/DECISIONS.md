@@ -708,3 +708,4 @@ feature_times.py still apply (Booleans and blends call these sums to accept a re
 - It turns a Shell down only when the finished body is the part again but for a sliver: less than 0.1 % of the part's volume taken away. A Shell that took more away is never turned down by a test for openings or hollows:
   three right Shells were (a sleeve on a block, a countersink, cli-chamfer-hang-pre's Shell 3 with 76 cm3 hollowed out), and another way then built a wrong body.
 - Comparisons of Shells and Booleans run over all saved documents: bool's 195 and qa's 25 further ones.
+- 12-24 18:43 **c2-config-parts-links, 1 mm Shell inwards:** v0.4.113 may ship it at up to 2.3 s (v0.4.111 1.03 s, v0.4.112 1.91 s, same body) if bool has no sure fix by the 20:30 freeze. This one Shell only; it is bool's first job for the release after that, and that release needs it back near v0.4.111's time.
