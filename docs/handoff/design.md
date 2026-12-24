@@ -18,18 +18,16 @@ the stack after it), design-theme (detached, only for this file). Scratch: /root
 ## What runs where (lead 09:16)
 
 Until about 12:30 spark is bool's release gate's: no build and no picture job there. Builds go to ymini (NOSHAPE_RB_HOST=ymini); on ymini2 only short
-tickets. No pictures on the Macs; the lead allows vibe2's slot for the few pictures of "FIRST" below. Running (all on design-next `cbeb59b1ff`):
-- `nx.sh ymini2 nxui` (tests of theme and ui, log /root/design-scratch/nxui.log), `nx.sh ymini nxcheck` (cargo check -p noshape-app, nxcheck.log; the
-  app's package is `noshape`, so if it says "no such package", run it again with `-p noshape`)
-- `near.sh ds-fillet ds-extrude ds-hold` (vibe2's slot: the gallery's pages, the app's build, then light and dark windows; near.log, results in
-  /root/design-scratch/shots/neighbours.png and /root/design-scratch/near/pics/<theme>/<scene>/).
+tickets. No pictures on the Macs; the lead allows vibe2's slot for the few pictures of "FIRST" below. Running (all on design-next `7a94e4ec49`):
+- `nx.sh ymini2 nxui` (tests of theme and ui, log /root/design-scratch/nxui.log), `nx.sh ymini nxcheck` (cargo check -p noshape, nxcheck.log)
+- `near.sh ds-fillet ds-extrude ds-hold` on vibe2: the gallery's pages and the app's build without the slot, then light and dark windows on it;
+  near.log, results in /root/design-scratch/shots/neighbours.png and /root/design-scratch/near/pics/<theme>/<scene>/.
 
 ## FIRST: "Hover shapes never touch" (the user, through the lead, 12-24; DESIGN.md has the rule), before the five points
 
-Written, NOT COMPILED YET, commit `cbeb59b1ff` of design-next; guard passes. Lands with design-next or before it, whichever is sooner.
+Written, NOT COMPILED YET, commits `cbeb59b1ff` and `7a94e4ec49` of design-next; guard passes. Lands with design-next or before it, whichever is sooner.
 - vendor/gpui-pre: `Styled::shape_inset(x, y)` draws fill, border and shadow smaller than the element; layout and hit area stay whole (style.rs).
-  vendor/gpui-component: `PopupMenu::row_inset` (toolbar dropdowns, whose rows have 1 px between them). STILL TO CALL it in app-core/src/ui.rs:896:
-  `.row_inset(noshape_ui::apart(1.))` after `.tool_list(true)`.
+  vendor/gpui-component: `PopupMenu::row_inset` (toolbar dropdowns, whose rows have 1 px between them). app-core/src/ui.rs:896 calls it.
 - Tokens `[size] item-gap` (Classic 0, light 2) and `[row] side` (0 / 4). crates/ui/src/lib.rs: `apart`, `apart_down`, `apart_across`, `apart_both` and
   `list_item` (a row of a hand-made list: inset, corner, margin). In the components: row, menu_item, menu_row_corner, dropdown_row, form_tab,
   start_nav. Rail, strip, toolbar, segments, document tabs, chips and cards already have 2 px or more between them.
