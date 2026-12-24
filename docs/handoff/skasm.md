@@ -1,31 +1,35 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-24 11:50 UTC. Read docs/DECISIONS.md
+Updated 2026-12-24 12:04 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 
-## Now (12-24 11:50 UTC; this part wins over everything below)
+## Now (12-24 12:04 UTC; this part wins over everything below)
 
-**Order (lead 11:37):** the correction 869cda004e lands on main without hurry; replay ptcircz, ptcircref2 and the pointlinger takes with it. Let the replays finish; if a take is worse because of one of the five fixes in the candidate, tell the lead AT ONCE (it changes the candidate). Differing takes with no earlier run: once with an app from before the fixes. Then the list below, the most noticeable first. On spark qa's candidate checks go first, then mine, then look's pictures. Hand off at 180k real (my own estimate runs at half).
+**Order (lead, about 12:05):** (1) db14a6ff8c is out of the candidate. Confirm the other four with the older app; if one of them made a take worse, **tell the lead by 14:30 at the latest** (another candidate). (2) Correct db14a6ff8c on main only after live2's answer about the other kinds of dimension: one rule for each kind, one test per kind. (3) 869cda004e lands as normal once its takes are replayed. (4) Context: hand off at 180k and end the turn.
 
-**Candidate 0.4.112 (15408ccc51):** has my five fixes, without the Point tool one (6a4bf89301 is reverted there, not on main).
+**Candidate 0.4.112 (8540ef5503, CI since 12:03):** without 6a4bf89301 and db14a6ff8c (both reverted there, not on main). In it: 7f463f5306, 7473db7305, fbbf34ab27, 4607b15b6b.
+
+**db14a6ff8c, very likely a regression, still on main (hm1223-feel-bracket s230, both takes):** live moves the fillet's R5 value by the drag's 12, -13 px (its shots redo-rim and drag-fillet), ours draws a box. Not proven by the older app yet. Live's value is at about (1099, 501), the press at (1092, 510), so inside live's 27 px high value box. By the code our R5 sits on the arc's centre (5, 5) = (1100, 501), box 27 px high and about 25 wide, so the press should be on OUR value too; yet it acts as one on the line. Not understood: look at how `pressed_label_by_line` gets set (sketch.rs ~2620, after LabelDown ~2407; the drag jumps to its start, so dim_line_hover may be set before the label's hover comes; nothing resets by_line at LabelDown) and whether the label is really there. Before fitting a rule per kind, find this out with a test in sketch_ui_tests.rs (press on a fillet's R5 at that pixel). Asked live2: DIM-DRAG-KINDS in REQUESTS.md.
 
 **On main (11:21):** 7f463f5306 two dimensioned lines, 7473db7305 Fix with a plane or edge, 6a4bf89301 Point tool, fbbf34ab27 Dimension beside a polygon's side (pick box 10.4 x 12.04 px, centre 0.15 right and 0.07 up of the pixel's: fits all 372 live clicks, dimbox.py), db14a6ff8c a drag from a dimension's line, 4607b15b6b a line's end on a rim. The tests of the Dimension and the rim fix were shown to fail without their fix.
 
 **In the land queue since 11:36: 869cda004e** (from worktree skasm-par, branch agent/skasm-apart): only a point placed on NOTHING levels the next one by a move beside it. At 11:41 it wasn't on main yet: `git log origin/main --grep "placed on nothing"`. The lead wanted the replay first; it was already queued and land.sh has no withdraw.
-**Its test, 9b813496cf, on top of it, NOT queued:** the circle case in 869cda004e proves nothing (it passes without the change); 9b813496cf replaces it by a point placed level with another (ptcircref2 s185). fr.log: must pass WITH and fail WITHOUT; then land it once 869cda004e is on main (land.sh rebases). Not proven yet at this writing.
+**Its test, 9b813496cf, on top of it, NOT queued:** replaces the circle case, which proved nothing, by a point placed level with another (ptcircref2 s185). Proven 11:44: passes with the correction, fails without. Land it (land.sh, unit, from skasm-par) once 869cda004e is on main; it wasn't at 12:01.
 **CORRECTION to what I told the lead at 11:38:** the Point tool fix explains hm1221-ptcircref2 only. Points placed on a circle align by an older rule (f5ebfb4f43, 12-21), which neither 6a4bf89301 nor the correction touches, so hm1220-ptcircz s54 most likely differed before (PTCIRCLE-LEVEL contradicts PTCIRC) and will still differ in p14; the base app (b16) decides. Taking 6a4bf89301 out of the candidate stays right because of ptcircref2. Tell the lead.
 
 **Runs (local units skasm-*, logs /root/tmp/skasm, each ends with an END line; results on spark ~/tmp/skasm/LIST.txt.log, states bis/APP/):**
-- b12: 109 replays, app-69 = the six fixes on the OLD base (58f500e8bd). 93 done at 11:43; the 16 left: `grep -v match ~/tmp/skasm/p12.txt.log | tail -16` on spark, the last line is DONE.
-- b14: builds skasm-par (with the correction), then p14: 72 takes, pointlinger3 to -6 and the circle takes first, then those the six fixes and psui's 10 px reach touch, then every take that differed in p12.
-- b16: builds f7dc9d87e9 (before the fixes, worktree skasm-open, branch agent/skasm-base), then p16: every take that differed in p12 or p14. Its states also show whether feel-bracket s230 was like that before.
+- b12: DONE, 109 replays, app-69 = the six fixes on the OLD base (58f500e8bd): 85 match, 24 differ.
+- **b17 runs everything else, in this order:** builds f7dc9d87e9 (before the fixes, worktree skasm-open) as app-base and runs **p15: the 24 differing takes of p12** (log b17.log, END); then b14b.sh: builds skasm-par (with 869cda004e) as app-70 and runs p14, 72 takes, pointlinger3 to -6 and the circle takes first (b14.log); then app-base over the takes that differ in p14 only, p16 (b16.log).
+- **How to judge the four fixes:** compare p15.txt.log (app-base) with the differing lines of p12.txt.log. The same step in both = there before. app-base matching, or differing later = worse. Take feel-bracket's s230 from bis/app-base/hm1223-feel-bracket--t1.json: base stops at s222, but all its states are written. My local older run (/root/tmp/skasm/o) can't decide it, its redo was already gone at s229.
 - b13: p13, 15 takes of the open differences, after b14.
 - **To read them:** one line a take, "match" or the first step that differs; a line without either means a file was missing on the host. A take counts as worse only if app-base (p16) matches there or differs later. All states of a take: bis/APP/TAKE.json (copy it, then stp.py LIVE OURS FROM TO). An app is stopped if qa needs the host: a take that ran beside a build is run again before it counts.
 
 **Differs in p12, read so far:**
 - Point tool: hm1221-ptcircref2 s185 (both takes), 869cda004e should mend it; hm1220-ptcircz s54 (both takes), likely older, see the correction above.
-- **hm1223-feel-bracket s230 (both takes), maybe from db14a6ff8c:** a drag from 6 px inside a fillet's arc (2.7, 2.6): nothing moves in either, but live makes an undo step (redo gone) and ours doesn't. If the press is on the 5 mm radius's line, our box starts where live drags the arc. The base app's state at s230 decides. (It stopped at s222 before.)
+- hm1223-feel-bracket s230: see db14a6ff8c above.
+- hm1224-edgecoin t1 s74, t2 s86 and hm1224-edgemidp s73 (both): the edge's middle 8 px along it. psui's ff634f3855 (10 px) isn't in app-69's base; p14 should match.
+- A line's end dropped 1.5, 2 and 2.5 px outside a rim matches now (4607b15b6b).
 - **hm1223-feel-states s130 (both), not fixed by db14a6ff8c:** a box from (38, 34) round the circle; the 140 degree angle's value was placed 15 px above the press. Ours still moves the angle (redo gone), live box-selects the circle. So the press counts as on the value, not on the line: look at pressed_label for an angle's arc and the value box's height (sketch.rs ~2620).
 - hm1224-fixplane s45: with two sketch picks, Shift+click on Front in the list adds the plane in live (3), not in ours (2).
 - hm1224-axisreach s24 (live VERTICAL, ours nothing), hm1224-rimtangent-edge s60 (live TANGENT to the edge's rim, our end elsewhere): new takes, never matched.
