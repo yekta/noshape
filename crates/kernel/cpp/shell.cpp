@@ -9498,7 +9498,6 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       gp_XYZ g;
       return quad::eval_grad_near(S[(size_t)j], p, g, size, false);
     };
-    auto quick_value = [&](int j, const gp_XYZ& p) { return quick_value_in(sf, j, p); };
     // The crossings: points on three surfaces.
     struct Triple
     {

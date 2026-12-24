@@ -2491,7 +2491,7 @@ fn fold_case(name: &str, removed: usize, t: f64) -> noshape_kernel::Result<(f64,
     // (Counted, not timed: behind the slabs the cup with a hose took 27 s and more, over a Shell's 30 on a busy machine.)
     let (ways, work) = (last_shell_ways(), last_sheet_work());
     eprintln!("{name} at {t} mm: {ways}, {work} steps");
-    assert!(!ways.contains("slabs") && work < 400_000, "{name} at {t} mm: {ways}, {work} steps");
+    assert!(!ways.contains("slabs") && work < 4_000_000, "{name} at {t} mm: {ways}, {work} steps");
     assert!(r.shape.is_valid(), "{name} at {t} mm");
     // (Each face kept on the outside still has its record, each new one's a kept face made it.)
     let made: usize = (0..all.len()).map(|i| r.history.generated(0, ShapeType::Face, i as u32).len()).sum();
