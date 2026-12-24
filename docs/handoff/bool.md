@@ -2,38 +2,43 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-24 12:19 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-24 13:16 UTC.
 
-## RESUME HERE (12-24 12:19 UTC)
+## RESUME HERE (12-24 13:16 UTC)
 0. RULE (DECISIONS f9aa846dca): before a Boolean, fillet or volume land: tools/parity/feature_times.py over every document, v0.4.111's released CLI against the change's release build, on one quiet Mac
    (ymini2 bool-keep/s2t: R110, R111, MAIN = before shell2c, SH2D = shell2c, STK = main's stack, LATE, ONE, FIX; shp/all = 195 documents, with cli-suppress-stall, cli-suppress-segv, cli-delete-crash and cli-draft-segv
    in it for good: their Shells caught shell2c's slowdown; `tools/turns.py <rounds> <dirs,comma> <doc> <feature>` times one feature in turns); private documents on vibe2 only. ("c2/" = /root/bool-scratch/c2.)
    Every Shell change (lead, qa): on vibe2 `~/bin/slot bash ~/keep/qa/picks/shellpicks.sh <cli>` (MMS=1 or 2 for one size a ticket); a pick near the 30 s of CPU again alone with onepick.py.
-1. P0 SHELL-LOFT-REFUSED (from qa): the wall check (cf0df0bac0) refused loftmir-loft's right Shell: OCCT's solid classifier took 21 of 100 points in the middle of its walls as outside. FIX = parked/bool-loftwall
-   (worktree bool-races; ac4db7dcc1 is the same patch): a point the classifier calls outside is asked again by rays in six directions, and only a majority of rays that say so refuses the body. In the release candidate
-   v0.4.112 (8540ef5503). GREEN: kernel 762, model 865, 195 documents' shapes 0 differ from the stack's, the 211 cases 0 differ (127 build), shellpicks 1 mm (652 picks, 0 worse) and 2 mm (787 picks) but for four picks where
-   vibe2's earlyoom ended the CLI (SIGTERM, 12:06:48-12:07:25; each alone gives v0.4.111's error).
-   LAST CHECK RUNNING since 12:18: those three documents in the full run's order, the fix and v0.4.111, one CLI for all picks and a fresh one per pick (unit bool-crash4, c2/crash4.out says ALL-DONE; vibe2
-   ~/tmp/bool/crash/{seq-fix,seq-old,fresh}.txt, look for DIED (its rc), WORSE, PICKMATRIX-DONE, and `mem` growing from pick to pick). THE LEAD'S STEPS: (a) passed: 2 mm counts as green, tell qa; a CLI that dies with -11 or -6 is a
-   P0, tell the lead at once with its stack; -15 is the machine: repeat that pick. (b) Then LAND it (rebase bool-races, unit bool-land-loft; no other gate needed), then 2. (c) Then 3, its gate by 23:00 at the latest.
-   qa's list of picks never tried comes in /root/qa-scratch/compat/15408ccc-shellgap.txt: run its NEVER TRIED lines alone with onepick.py. The lead also wants shellpicks.sh and pickmatrix.py (qa's) to print a dead CLI's exit
-   code and try a pick again once after -15, the second time NOT MEASURED: a patched client is in vibe2 ~/tmp/bool/crash/pm/nscli.py; agree on it with qa.
-2. TWO T2 TESTS = parked/bool-t2tests (directory bool-hand): the race in Shell's threads (a moved block with one free-form corner and 15 through holes, 200 Shells in a child; without the fixes a crash in every try), and the
-   crossing grooves (T2 bool_patterns::crossing_helical_grooves): ours holds the exact volume 7.779327e-5 m3 to 1e-6; OCCT's own body is 1.6e-5 off (its groove faces 0.5 % smaller, by both ways of measuring a volume), so it is
-   compared at 1e-4. Why it passed on 12-22 and 12-23 isn't known; it is NOT 008689e484, as this file said. Rebase and land after 1.
-3. P1 THE SLOW SHELLS, for the 05:00 release of 12-25 (worktree bool-sleeve, branch bool-late on bool-loftwall): shell2c's second sheet try (without the sheets that bound no cavity) costs six Shells 0.1-0.3 s.
-   parked/bool-late 11bdb972df put it last for every Shell and FAILED its gate on spark (12-24, the replay's 2,524 cases and 200 documents the same): the cup with a bent hose then has the slabs before it, 27-30 s ("shell
-   took too long"). NEW RULE: the first try says at which faces' sheets it broke; when a few points show that sheet bounds the cavity, leaving sheets out can't help, so the second try waits until after the other ways; else
-   it comes at once, and waits all the same if none of those faces' sheets turns out dead. Nothing is lost, only the order. With it "points quicker" (a615f25f27) and fold_case's count of steps and ways (no luck by a quick machine).
-   Uncommitted in bool-sleeve on top of a WIP commit; compiles with both g++. ITS FIRST BUILD AND TESTS run on ymini (unit bool-p1a, c2/p1a.out and p1a.log; bool-keep/p1: CLIs R111, STK, P1, the four documents); then `bash c2/p1b.sh`
-   there (debug laps and turns.py under tlock.py; ymini is qa's again from 14:15). fold_case's limit of 400,000 steps is a guess: set it from the steps the tests print. THEN: the six slow Shells (suppress-stall 3 and 7, suppress-segv 2 and 6, delete-crash 1 and 2,
-   draft-segv 7), the cups and the 211 cases three times each, on a busy machine too; tell the lead when the gate can start (spark, SLOT_FIRST=1, by 23:00 at the latest; spark is free of qa from about 15:00).
-   ms on ymini2 (R111 / STK / points quicker alone): stall 3 110/400/309, stall 7 162/356/341, segv 6 86/191/185, segv 2 429/494/494, delete-crash 1 416/549/517, draft-segv 7 888/976/969. delete-crash Shell 1 (an error in
-   v0.4.111 too) may stay 0.1 s slower. A step limit on the slabs is no way out: a ScopedWork makes OCCT's pairs run on one thread, slab Shells up to twice as slow.
+1. TODAY'S RELEASE (v0.4.112, 17:00; lead). FOUR COMMITS = parked/bool-rel112 253071db5b (worktree bool-races, branch bool-rel112, on 8540ef5503); the lead already put them on release/v0.4.112 (48262a88cb,
+   the kernel files the same) and CI run 51592453707 is set for it. ANYTHING RED: one line to the lead at once, so CI is stopped.
+   (a) 1b15dec0ef: the loft test's clippy error. (b) e39625860c: SHEET_WORK 3 M -> 8 M, still counted on the calling thread. With EVERY thread counted the highest total of a Shell that builds is 2,316,333 (a hose
+   cup, 2.5 mm; the same to the step in each run on a host); 15 documents and 409 picks build none from sheets, failed tries at most 147,414. The 211 cases (unit bool-swc, c2/swc.out) still wait for vibe2's slot:
+   a total over 2.67 M there means a higher limit. (c) ca0ee6c0f6: the wall check refused c2-surf-workshop-britatap's right Shell (1 mm outwards, face 133.7689 0 318.6671): the refused points printed are on the
+   fillet round the opening, half a wall out past the opening's plane. Such points are skipped now, outwards only; qa found the body right by rays of its own. (d) 253071db5b: crash957-after-del-sk4's Shell (faces
+   52.9999 10.5 -1.2697 and -13.2933 0.5 -10.2873, 1 mm outwards) ran without end on the Mac, always in ProjLib_Function (BOPAlgo_MPC, projecting a curve on a cylinder; that loop asks no time limit). SUSPECTED, not
+   proven: f220883278's straight edges as lines. They come only in a second try now, where the wall check refused the first body. On Linux that Shell ends with and without the lines.
+   RUNNING: vibe2 unit bool-swg (c2/swg.out: build, clippy, Shell tests with kbinG); ymini ticket 1798117513.67660 = unit bool-swe (its source was replaced by the four commits), then unit bool-swh
+   (c2/swh.out): the sleeve test, all Shell tests, and v0.4.111 against new for britatap, both crash957 faces and two loftmir-loft picks. crash957 must end in about v0.4.111's time (15 s in the lead's run): send
+   the lead both times. britatap must be Ok with 30 faces and 59,044.167 mm3. The sleeve test passes without the lines on Linux; the Mac isn't known. Watchers end with a compaction: read the files.
+   GREEN: tell the lead and qa (qa then runs all Shell picks on ymini2, both versions; a pick that is worse comes to me first), then land the same commits on main as they are, before 3.
+2. ON MAIN: the loft fix cf981203ea (parked/bool-loftwall) is QUEUED since 12:32, not on main at 13:15. Once it is: tell qa the sha; (a) is then on main already, so 1 lands as three commits. If it fails, its worktree
+   name is bool-races. Then the TWO T2 TESTS = parked/bool-t2tests 8da710b5aa (directory bool-hand): the race in Shell's threads and crossing grooves (ours is exact, OCCT's own body 1.6e-5 off: compared at 1e-4).
+   Rebase and land. The 2 mm Shell picks in full order were green at 12:24; the picks scripts' exit codes are done and in use by qa.
+3. TONIGHT'S GATE on spark for the 05:00 release of 12-25 (FIRST=1, start by 23:00 at the latest, tell the lead when it can start): the slow Shells, the count over all threads, core's draft fix parked/core-t2red
+   a9ea39e380 as its own commit, and patch 0042 (4). The endless loop in OCCT's projection should ask the time limit (a Mac and Windows have no signal to stop it): only if ready, in 0042 or a patch of its own.
+   THE COUNT: parked/bool-sheetwork b866b98110 (OCCT's pool threads get the caller's WorkBudget, noshape_pool_capture; ScopedWork(limit, true)); kernel tests 768 passed on vibe2. It needs a test on main that the count
+   is the same at any load. It replaces the first version in bool-sleeve (CancelIndicator's myWork, limits of 60 M).
+   THE SLOW SHELLS: worktree bool-sleeve, branch bool-late 0470cc4b76 = parked/bool-slowshells (WIP commits: squash them). Rule: the first sheet try says at which faces' sheets it broke; the second try comes at once only
+   where one of those may be dead, else after the other ways. ms on ymini, R111 / STK / new (median of 5, others on the machine): stall 3 140/587/141, stall 7 245/547/238, segv 2 632/721/736, segv 6 125/271/252,
+   delete-crash 1 587/777/729, delete-crash 2 312/501/445, draft-segv 7 1132/1451/1376. LEFT: segv 2, segv 6, delete-crash 1 (and 2), draft-segv 7: the search for sheets that bound nothing (mark_dead) costs
+   90-140 ms there; its edge loop is parallel now, not yet built. BAR: not both 20 % and 0.1 s slower than v0.4.111, the final numbers from a QUIET Mac. Next: c2/p1d.sh (builds, counts, times on ymini, prints
+   mark_dead's laps), set fold_case's limit from the counts. Then the cups, the six Shells and the 211 cases three times each, on a busy machine too; crate tests; 195 documents (shapes.py, feature_times.py); shellpicks.
+   delete-crash Shell 1 (an error in v0.4.111 too) may stay 0.1 s slower. A step limit on the slabs is no way out: a ScopedWork makes OCCT's pairs run on one thread.
 4. SHELL-HEM-HANG (P1): OCCT patch 0042 = parked/bool-hem42 5c3288a797 (local branch bool-hem42, no worktree). 211 cases 0 differ; the hem test passes with it and fails at its 60 s without. Its gate was stopped at 11:01 for the
    candidate; it may run on spark between 15:00 and 3's (ordinary ticket): `W=<worktree> OCCT_NEW=/home/noshape/keep/bool/hem42/occt42 bash /root/bool-scratch/gate-spark.sh <full sha> hem42` as a unit. The proof: the patch
    acts only on a line at most 200 ulps of its parameter long, which the search looped on for ever or stepped over; it hands over its middle, which the caller keeps when it lies within its own tolerance. Green: tell the lead,
    who installs the OCCT with the land. Never touch /opt/occt or spark's ~/occt.
+   Now part of 3's gate if ready (lead 13:14).
 5. THEN: record the corpora's gaps again (96 shfall, 2 gamma-b1, 11 cf-spur-gear, 9 gpf) from their documents or synthetic parts. THE CORPORA: ~/keep/bool/corpora on vibe2 (all, untraced too, with shellcorpus) and spark (known
    origin only: /root/bool-scratch/spark-list.txt and the recordings of 12-24), backup /root/keep-backup/corpora (700); /root/bool-scratch/restore has the manifests, have.py counts, rec-all.py records. Delete the first late gate's
    files in spark ~/agents/bool-gate/cache (keyed while the corpora were missing).
@@ -47,8 +52,8 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-24 12:19 UT
    RULE: the machine the agents run on stays free (DECISIONS 7cb755fa3f): no replays or heavy runs there.
 - LANDED 12-24: 10a2443a63 and the seven before it (both race fixes, the cheaper second try, Chamfer 6, the sleeve, the points on all threads). The first race could crash any moved part with a free-form face and holes in v0.4.90 to v0.4.111.
 - CLEANUP as things land: worktrees bool-races, bool-hand, bool-sleeve, their host copies (the three gate copies are gone, 12-24); ymini bool-keep/{hem,slow,s2o,loft,p1}; ymini2 bool-keep/rec1224,
-  s2t/{SLV,CHAM,STK,BAc,LATE,ONE,FIX,cr,st,wk-dbg} (R111, MAIN, SH2D stay until the lead says), ~/noshape-host/bool-hose.log; vibe2 ~/tmp/bool/{walls,loft,loft.sh,slv,hem42,crash,crash4.txt} (private); c2/{brep-t,slvd,nos,pr,seam,hem,slow,core,fx,res,loft},
-  /root/tmp/bool/{fuse6,two} (private, here); parked/{bool-back,bool-shell2b,bool-s1,bool-uf3,bool-hem}.
+  s2t/{SLV,CHAM,STK,BAc,LATE,ONE,FIX,cr,st,wk-dbg} (R111, MAIN, SH2D stay until the lead says), ~/noshape-host/bool-hose.log; vibe2 ~/tmp/bool/{walls,loft,loft.sh,slv,hem42,crash,crash4.txt,gate-host.py,died,sw,diedpatch.py,diedtest.sh,once5.sh} (private) and ~/keep/bool/picks-patch; ymini2 bool-keep/rel; c2/rel here; c2/{brep-t,slvd,nos,pr,seam,hem,slow,core,fx,res,loft},
+  /root/tmp/bool/{fuse6,two} (private, here); parked/{bool-back,bool-shell2b,bool-s1,bool-uf3,bool-hem}; bool-loftwall, bool-rel112, bool-sheetwork and bool-slowshells once on main.
 - CONTEXT: end the turn at 180k.
 - LANDED: SHELL S1 04d20d23ae, S2 a26cdd56e2, the knurls 1061e08ee5, CORE-VOL 08640d929b.
 - Corpus cases of untraced origin count as private: vibe2 and local only, never spark or a Mac (56e115689e).
