@@ -135,9 +135,7 @@ impl AssemblyView {
                     .gap(px(6.))
                     .rounded(px(noshape_ui::t().radius.small))
                     .cursor_pointer()
-                    .when(row == sel, |d| d.bg(noshape_ui::chosen(pal.accent_soft)))
-                    .map(|d| noshape_ui::apart_down(d, 0.))
-                    .when(row != sel, |d| d.hover(|d| d.bg(pal.row_hover)))
+                    .map(|d| noshape_ui::pane_line(d, row == sel, true, [pal.accent_soft, pal.row_hover]))
                     .on_hover(cx.listener(move |this, h: &bool, _, cx| {
                         if *h && this.ui.tool_sel != row {
                             this.ui.tool_sel = row;
@@ -244,7 +242,7 @@ impl AssemblyView {
                             .items_start()
                             .px(px(10.))
                             .py(px(14.))
-                            .child(v_flex().w(px(198.)).flex_none().gap(px(2.)).children(rows))
+                            .child(v_flex().w(px(198.)).flex_none().when(!noshape_ui::floating(), |d| d.gap(px(2.))).children(rows))
                             .child(div().w(px(1.)).ml(px(12.)).h(px(142.)).bg(rgb(0xcccccc)))
                             .children(detail),
                     )

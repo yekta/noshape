@@ -359,6 +359,7 @@ impl PartStudioView {
                 .border_1()
                 .border_color(if active { pal.accent } else { gpui_kit::rgb(0xd7d7d7) })
                 .bg(if active { crate::theme::p().query_active } else { gpui_kit::rgb(0xffffff) })
+                .map(|d| noshape_ui::pane_picks(d, active))
                 .cursor_pointer()
                 .child(div().px(px(6.)).when(empty, |d| d.py(px(6.)).text_size(px(12.))).when(!empty, |d| d.pt(px(2.)).text_size(px(10.))).text_color(pal.text_muted).child(caption))
                 .children(rows)
@@ -381,6 +382,7 @@ impl PartStudioView {
                 .justify_center()
                 .cursor_pointer()
                 .hover(|d| d.bg(gpui_kit::rgb(0xeaeaea)))
+                .map(|d| noshape_ui::pane_flip(d, false))
                 .child(crate::assets::icon("create-selection", 20., cx))
                 .tooltip(crate::ui::tooltip("Create selection"))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -408,6 +410,7 @@ impl PartStudioView {
         let mut body = v_flex()
             .p(px(4.))
             .gap(px(6.))
+            .map(|d| if noshape_ui::floating() { noshape_ui::pane_form(d).px(px(0.)).pb(px(0.)) } else { d })
             .child(h_flex().gap_1().items_start().child(field(0, "Faces to flatten", faces, cx)).child(cs_button(0, cx)))
             .child(h_flex().gap_1().items_start().child(field(1, "Rip edges", rips, cx)).child(cs_button(1, cx)))
             .child(check("fl-facets", "Show facets", facets, |s, v| s.show_facets = v, cx))

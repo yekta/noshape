@@ -243,6 +243,7 @@ impl PartStudioView {
                 .border_1()
                 .border_color(if active { pal.accent } else { gpui_kit::rgb(0xd7d7d7) })
                 .bg(if active { crate::theme::p().query_active } else { gpui_kit::rgb(0xffffff) })
+                .map(|d| noshape_ui::pane_picks(d, active))
                 .cursor_pointer()
                 .child(div().px(px(6.)).when(empty, |d| d.py(px(6.)).text_size(px(12.))).when(!empty, |d| d.pt(px(2.)).text_size(px(10.))).text_color(pal.text_muted).child(caption))
                 .children(rows)
@@ -261,6 +262,7 @@ impl PartStudioView {
                 .p(px(4.))
                 .joined()
                 .gap(px(6.))
+                .map(|d| if noshape_ui::floating() { noshape_ui::pane_form(d).px(px(0.)).pb(px(0.)) } else { d })
                 .child(
                     h_flex()
                         .gap_1()
@@ -271,6 +273,7 @@ impl PartStudioView {
                                 .cursor_pointer()
                                 .rounded(px(2.))
                                 .when(flipped, |d| d.bg(gpui_kit::rgb(0xdef1fb)))
+                                .map(|d| noshape_ui::pane_flip(d, flipped))
                                 .child(crate::assets::icon("flip-direction-opposite", 20., cx))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                     if let Some(d) = &mut this.ui.draft {
