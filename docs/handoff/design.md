@@ -1,4 +1,4 @@
-# design: current state (2026-12-24 09:15 UTC)
+# design: current state (2026-12-24 09:23 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md. At most ~40 lines per call; end the turn at
 180k tokens, unasked. Worktrees: noshape-wt/design-ui (agent/design-ui, waiting to land: leave it clean), design-handoff (agent/design-next,
@@ -18,9 +18,30 @@ the stack after it), design-theme (detached, only for this file). Scratch: /root
 ## What runs where (lead 09:16)
 
 Until about 12:30 spark is bool's release gate's: no build and no picture job there. Builds go to ymini (NOSHAPE_RB_HOST=ymini); on ymini2 only short
-tickets. Running: `nx.sh ymini nxcheck` (cargo check of six crates of design-next, log /root/design-scratch/nxcheck.log). No pictures on the Macs.
+tickets. No pictures on the Macs; the lead allows vibe2's slot for the few pictures of "FIRST" below. Running (all on design-next `cbeb59b1ff`):
+- `nx.sh ymini2 nxui` (tests of theme and ui, log /root/design-scratch/nxui.log), `nx.sh ymini nxcheck` (cargo check -p noshape-app, nxcheck.log; the
+  app's package is `noshape`, so if it says "no such package", run it again with `-p noshape`)
+- `near.sh ds-fillet ds-extrude ds-hold` (vibe2's slot: the gallery's pages, the app's build, then light and dark windows; near.log, results in
+  /root/design-scratch/shots/neighbours.png and /root/design-scratch/near/pics/<theme>/<scene>/).
 
-## design-next (parked/design-next, one WIP commit `7c55d9268d` on `3ffaf8137b`: `git rebase --onto 377f46eb6e 3ffaf8137b agent/design-next`, later onto main): the lead's five points of 08:45. NOT COMPILED YET, guard passes
+## FIRST: "Hover shapes never touch" (the user, through the lead, 12-24; DESIGN.md has the rule), before the five points
+
+Written, NOT COMPILED YET, commit `cbeb59b1ff` of design-next; guard passes. Lands with design-next or before it, whichever is sooner.
+- vendor/gpui-pre: `Styled::shape_inset(x, y)` draws fill, border and shadow smaller than the element; layout and hit area stay whole (style.rs).
+  vendor/gpui-component: `PopupMenu::row_inset` (toolbar dropdowns, whose rows have 1 px between them). STILL TO CALL it in app-core/src/ui.rs:896:
+  `.row_inset(noshape_ui::apart(1.))` after `.tool_list(true)`.
+- Tokens `[size] item-gap` (Classic 0, light 2) and `[row] side` (0 / 4). crates/ui/src/lib.rs: `apart`, `apart_down`, `apart_across`, `apart_both` and
+  `list_item` (a row of a hand-made list: inset, corner, margin). In the components: row, menu_item, menu_row_corner, dropdown_row, form_tab,
+  start_nav. Rail, strip, toolbar, segments, document tabs, chips and cards already have 2 px or more between them.
+- About 60 hand-made lists in the app crates call `list_item` or `apart_down` (list: `python3 /root/design-scratch/hovd.py <crate>` prints the hover
+  sites that do not). The app's own tree rows (`list_band`) already had 2 px: they gained the corner. Not done: `crates/preferences-ui` (look's:
+  material_libraries.rs:132; tell look the helper's name), assembly_panels 996, 3176, 3314 and assembly_view 5572 (look at them).
+- Test: crates/ui/src/joined_tests.rs walks every kind and now also checks that the drawn shapes stay item-gap apart; new kinds rows_made_by_hand
+  and sidebar_places. Gallery page "Neighbours" (hovered beside selected, every kind).
+- OWED to the lead: names in /root/lead-scratch/design/ of a light and a dark whole window with the feature list (a hovered row next to a selected
+  one) and of the gallery sheet. Look at them first; check that `list_item`'s 4 px margin does not crowd rows with little padding.
+
+## design-next (parked/design-next, WIP commit `ac6ac521f4` on `377f46eb6e`; rebase onto main once design-ui is there; reword it): the lead's five points of 08:45. NOT COMPILED YET, guard passes
 
 1. Dialog rows: a switch, a name over a field and the header start and end at the card's padding (330 to 594), no inset of their own.
 2. toolbar_card is as wide as its place (the sketch's ended after the search field).
@@ -31,7 +52,7 @@ tickets. Running: `nx.sh ymini nxcheck` (cargo check of six crates of design-nex
    lines, off the window's edge, a placeholder where the preview is empty; documents without a picture get the same calm box.
    Dark and the cards with real pictures are still to be looked at.
 - Also: every filled arrow (GLYPH_CARET, ui-caret-*) is the one chevron in the new look; the sketch dialog's diagnostics button has no frame.
-- Next: read nxcheck.log, fix, rebase, touch -c, tests on ymini in short runs (theme and ui; app-core and start-ui; part-studio-ui; assembly-ui),
+- Next: read nxcheck.log, fix, touch -c, tests on ymini in short runs (theme and ui; app-core and start-ui; part-studio-ui; assembly-ui),
   refs-land2.py and guard2/runnx.sh; after 12:30 on spark the app build, a Classic compare of three scenes against design-ui, the pictures; then land.
 
 ## Fades: settled
@@ -83,3 +104,16 @@ faint text on the four surfaces, button text in three states, danger text on its
 - Classic light and dark are exempt from the contrast rule only for the pairs listed in the test.
 - `NOSHAPE_THEME=light|dark` (on agent/design-ui) shows the new look; without it the app is Classic.
 - `[button]`, `[tool]`, `[row]`, `[keys]`, `[tooltip]` (on agent/design-ui) hold what Classic and the new look draw differently.
+
+## What is left until the whole app can switch (counted 12-24 in design-next: typed-in colours / corners / borders)
+
+Typed-in colours already follow the theme through `[bridge-hex]`; corners, borders, shadows and buttons drawn by hand do not. In DESIGN.md's order:
+- Assembly (265 / 68 / 137): Insert dialog (render_insert_other, render_insert_part), standard content, explode, named positions, tool search, BOM, mass.
+- Drawing (527 / 109 / 239, the largest): palette, datum and tolerance dialogs, drawing properties, section, sheet bar, tables, references, hatch.
+- Variable Studio (91 / 30 / 63): insert dialog, table view, configuration panel, import. Feature Studio (70 / 20 / 27): import, notices, search, bars.
+- History (87 / 24 / 49): panel, merge, compare, version properties. Release (125 / 43 / 71): release dialog, workflow, numbering, add source.
+- Preferences (62 / 22 / 35): look. Start page (66 / 30 / 32): done with design-next apart from its dialogs.
+- Part Studio's rest (511 / 126 / 251): select_item.rs, configuration panel, custom tables, inspection tools, mini toolbars, sketch extras.
+- app-core and app (317 / 102 / 144): properties, print setup, version bar, notifications, tab manager, file tabs, visibility, share-like dialogs.
+- Idea to save time: a corner bridge like bridge-hex, `rounded(px(3.))` (430 places, mostly 2, 3, 4) through one function with a table in the theme.
+- Then step 5: the new look for everyone; Classic, the bridge and the hex table go.
