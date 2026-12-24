@@ -225,7 +225,7 @@ impl PartStudioView {
                 .text_size(px(12.))
                 .when(on, |d| d.font_weight(FontWeight::MEDIUM).text_color(blue).border_b_2().border_color(blue))
                 .when(!on, |d| d.text_color(pal.text).border_b_1().border_color(gpui_kit::rgb(0xd7d7d7)))
-                .map(|d| noshape_ui::page_tab(d, on))
+                .map(|d| noshape_ui::pane_tab(d, on))
                 .child(label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                     let units = this.doc.read(cx).session.doc.settings.units;

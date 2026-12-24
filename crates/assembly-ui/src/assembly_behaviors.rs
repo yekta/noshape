@@ -2311,7 +2311,7 @@ impl AssemblyView {
                     .border_1()
                     .border_color(pal.border)
                     .map(noshape_ui::page_frame)
-                    .child(h_flex().h(px(31.)).px(px(6.)).gap(px(2.)).bg(pal.panel_hover).map(noshape_ui::page_head).font_weight(FontWeight::SEMIBOLD).child(Icon::new(IconName::ChevronDown).size(px(12.))).child(title))
+                    .child(h_flex().h(px(31.)).px(px(6.)).gap(px(2.)).bg(pal.panel_hover).map(noshape_ui::pane_head).font_weight(FontWeight::SEMIBOLD).child(Icon::new(IconName::ChevronDown).size(px(12.))).child(title))
                     .child(list)
             };
             let this = this.clone();

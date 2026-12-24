@@ -191,7 +191,7 @@ impl AssemblyView {
                         .hover(|d| d.bg(rgb(0xeaeaea)))
                         .text_size(px(12.))
                         .text_color(pal.text)
-                        .map(noshape_ui::page_button)
+                        .map(noshape_ui::pane_button)
                         .child(name)
                         .on_mouse_down(MouseButton::Left, cx.listener(move |this, _: &MouseDownEvent, window, cx| {
                             st.update(cx, |s, cx| s.set_value(name, window, cx));

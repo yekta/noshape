@@ -503,7 +503,7 @@ impl HistoryPanel {
                                     .text_color(rgb(0x999999))
                                     .when(!any_kind, |d| d.opacity(0.4))
                                     .when(any_kind, |d| d.cursor_pointer().text_color(pal.text))
-                                    .map(noshape_ui::page_button)
+                                    .map(noshape_ui::pane_button)
                                     .child("Clear")
                                     .on_click(cx.listener(|t, _: &ClickEvent, _, cx| {
                                         t.filter_edit.kinds.clear();
@@ -1278,7 +1278,7 @@ fn stale_drawings_warning(doc: &Entity<DocModel>, stale: &Rc<std::cell::RefCell<
         .border_color(rgb(0xaaaaaa))
         .bg(rgb(0xffffff))
         .cursor_pointer()
-        .map(noshape_ui::page_button)
+        .map(noshape_ui::pane_button)
         .tooltip(crate::ui::tooltip("Update drawings."))
         .child(crate::assets::icon("drawing-update", 20., cx))
         .on_click(move |_, window, cx| {
@@ -2376,7 +2376,7 @@ impl Render for HistoryPanel {
                                                     )
                                                     .when(self.filter_open, |d| d.child(deferred(div().absolute().top(px(29.)).right(px(-1.)).child(self.render_filter_panel(cx))).with_priority(2))),
                                             )
-                                            .child(div().size(px(30.)).flex().items_center().justify_center().border_1().border_l_0().border_color(rgb(0xaaaaaa)).rounded_r(noshape_ui::corner(4.)).map(noshape_ui::page_button).child(crate::assets::icon("search", 20., cx)))
+                                            .child(div().size(px(30.)).flex().items_center().justify_center().border_1().border_l_0().border_color(rgb(0xaaaaaa)).rounded_r(noshape_ui::corner(4.)).map(noshape_ui::pane_button).child(crate::assets::icon("search", 20., cx)))
                                             // Live hist-filter-1122: the box narrows from 330 to 276 px for the 43 x 28
                                             // button, 13 px right of the magnifier.
                                             .when(branch_button, |d| d.pr(px(8.)).child(self.render_branch_button(cx)))

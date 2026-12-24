@@ -91,7 +91,7 @@ impl ReferencePanel {
                 .text_size(px(12.))
                 .cursor_pointer()
                 .map(|d| if tab == ix { d.font_weight(FontWeight::MEDIUM).text_color(rgb(0x1651b0)).border_b_2().border_color(rgb(0x1651b0)) } else { d.text_color(rgb(0x333333)) })
-                .map(|d| noshape_ui::page_tab(d, tab == ix))
+                .map(|d| noshape_ui::pane_tab(d, tab == ix))
                 .child(label)
                 .on_click(on(ReferenceAct::Tab(ix)))
         };
@@ -237,7 +237,7 @@ fn row<F: Fn(&ClickEvent, &mut Window, &mut App) + 'static>(i: usize, r: Referen
                     .border_1()
                     .border_color(rgb(0xaaaaaa))
                     .cursor_pointer()
-                    .map(noshape_ui::page_button)
+                    .map(noshape_ui::pane_button)
                     .tooltip(crate::ui::tooltip("Version graph"))
                     .child(crate::ui::glyph("version-graph", 20., rgb(0x333333)))
                     .on_click(on(ReferenceAct::Graph(i))),

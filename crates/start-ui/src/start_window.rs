@@ -1017,7 +1017,7 @@ impl StartView {
             list.push(spacer(skipped));
         }
         let rows = v_flex().mt(px(6.)).border_1().border_color(rgb(0xcccccc)).rounded(noshape_ui::corner(0.)).map(noshape_ui::page_frame).children(list);
-        let button = |id: &'static str| h_flex().id(id).debug_selector(move || id.into()).h(px(32.)).px(px(10.)).gap(px(6.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(rgb(0xaaaaaa)).bg(rgb(0xffffff)).map(noshape_ui::page_button).cursor_pointer().text_size(px(14.)).text_color(pal.text).map(move |d| crate::ui_script::mark(d, move || format!("button:{}", if id == "sel-trash" { "Trash" } else { "Deselect all" })));
+        let button = |id: &'static str| h_flex().id(id).debug_selector(move || id.into()).h(px(32.)).px(px(10.)).gap(px(6.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(rgb(0xaaaaaa)).bg(rgb(0xffffff)).map(noshape_ui::pane_button).cursor_pointer().text_size(px(14.)).text_color(pal.text).map(move |d| crate::ui_script::mark(d, move || format!("button:{}", if id == "sel-trash" { "Trash" } else { "Deselect all" })));
         let (v1, v2) = (view.clone(), view.clone());
         let docs: Vec<PathBuf> = items.iter().filter(|i| !i.2).map(|i| i.0.clone()).collect();
         v_flex()
@@ -2334,7 +2334,7 @@ impl StartView {
                                 .text_color(rgb(0x999999))
                                 .when(!any_kind, |d| d.opacity(0.4))
                                 .when(any_kind, |d| d.cursor_pointer().text_color(pal.text))
-                                .map(noshape_ui::page_button)
+                                .map(noshape_ui::pane_button)
                                 .child("Clear")
                                 .on_click(cx.listener(|t, _: &ClickEvent, _, cx| {
                                     t.history_filter_edit.kinds.clear();
@@ -2548,7 +2548,7 @@ impl StartView {
                                         })),
                                 ),
                         )
-                        .child(div().size(px(30.)).flex().items_center().justify_center().border_1().border_l_0().border_color(rgb(0xaaaaaa)).rounded_r(px(noshape_ui::t().radius.popup)).map(noshape_ui::page_button).child(crate::assets::icon("search", 20., cx)))
+                        .child(div().size(px(30.)).flex().items_center().justify_center().border_1().border_l_0().border_color(rgb(0xaaaaaa)).rounded_r(px(noshape_ui::t().radius.popup)).map(noshape_ui::pane_button).child(crate::assets::icon("search", 20., cx)))
                         .when(self.history_filter_open, |d| d.child(deferred(div().absolute().top(px(31.)).right(px(0.)).child(self.render_history_filter(&d_tabs, cx))).with_priority(2))),
                 )
                 .child({

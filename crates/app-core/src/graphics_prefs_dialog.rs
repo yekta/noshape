@@ -410,7 +410,7 @@ impl Render for GraphicsPrefsDialog {
                 .cursor_pointer()
                 .when(on, |d| d.text_color(pal.emphasis).font_weight(FontWeight::MEDIUM).border_b_2().border_color(pal.accent))
                 .when(!on, |d| d.text_color(pal.text).border_b_1().border_color(pal.border))
-                .map(|d| noshape_ui::page_tab(d, on))
+                .map(|d| noshape_ui::pane_tab(d, on))
                 .child(label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     this.sketch_tab = sketch;
@@ -472,7 +472,7 @@ impl Render for GraphicsPrefsDialog {
                             .rounded(px(noshape_ui::t().radius.control))
                             .border_1()
                             .border_color(if defaults { rgb(0xdddddd) } else { rgb(0xaaaaaa) })
-                            .map(noshape_ui::page_button)
+                            .map(noshape_ui::pane_button)
                             .text_size(px(12.))
                             .text_color(if defaults { rgb(0xcccccc) } else { pal.text })
                             .when(!defaults, |d| d.cursor_pointer().hover(|d| d.bg(pal.panel_hover)))

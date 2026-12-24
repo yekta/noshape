@@ -418,7 +418,7 @@ impl DrawingEditor {
             .rounded(px(noshape_ui::t().radius.control))
             .border_1()
             .border_color(line)
-            .map(noshape_ui::page_button)
+            .map(noshape_ui::pane_button)
             .child(
                 div()
                     .id(SharedString::from(last_id.clone()))
@@ -1016,7 +1016,7 @@ impl DrawingEditor {
                         .text_size(px(13.33))
                         .cursor_pointer()
                         .map(|d| crate::ui_script::mark(d, || "button:Insert".into()))
-                        .map(noshape_ui::page_button)
+                        .map(noshape_ui::pane_button)
                         .child(crate::assets::icon("insert", 16., cx))
                         .child("Insert")
                         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.open_insert_chooser(cx))),
@@ -1108,7 +1108,7 @@ impl DrawingEditor {
                 .cursor_pointer()
                 .text_color(if on { blue } else { pal.text })
                 .when(on, |d| d.font_weight(FontWeight::MEDIUM).border_b_2().border_color(blue))
-                .map(|d| noshape_ui::page_tab(d, on))
+                .map(|d| noshape_ui::pane_tab(d, on))
                 .child(label)
         };
         let row_base = |id: SharedString, indent: f32| h_flex().id(id).min_h(px(22.)).pl(px(6. + indent)).pr(px(6.)).gap(px(6.)).cursor_pointer().map(noshape_ui::list_item).hover(|d| d.bg(pal.row_hover)).text_size(px(13.33));
@@ -1600,7 +1600,7 @@ fn chooser_square(id: &'static str, icon: &'static str, tip: &'static str, on: b
         .rounded(px(noshape_ui::t().radius.control))
         .border_1()
         .border_color(gpui_kit::rgb(0xdddddd))
-        .map(noshape_ui::page_button)
+        .map(noshape_ui::pane_button)
         .cursor_pointer()
         .when(on, |d| d.bg(gpui_kit::rgb(0xcfdbe5)))
         .child(crate::assets::icon(icon, 20., cx))

@@ -271,7 +271,7 @@ impl DrawingEditor {
                 .cursor_pointer()
                 .when(on, |d| d.font_weight(FontWeight::MEDIUM).text_color(blue).border_b_2().border_color(blue))
                 .when(!on, |d| d.text_color(ink))
-                .map(|d| noshape_ui::page_tab(d, on))
+                .map(|d| noshape_ui::pane_tab(d, on))
                 .child(label)
         };
         let n = m.docs.iter().filter(|d| d.newer).count();
@@ -325,7 +325,7 @@ impl DrawingEditor {
                                 .border_1()
                                 .border_color(gpui_kit::rgb(0xaaaaaa))
                                 .cursor_pointer()
-                                .map(noshape_ui::page_button)
+                                .map(noshape_ui::pane_button)
                                 .tooltip(crate::ui::tooltip("Version graph"))
                                 .child(crate::ui::glyph("version-graph", 20., ink))
                                 .on_click(cx.listener(move |this, ev: &ClickEvent, window, cx| {

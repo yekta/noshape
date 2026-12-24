@@ -1924,7 +1924,7 @@ impl DrawingEditor {
                 _ => None,
             })
             .collect();
-        let dwt = Button::new("dp-dwt").ghost().small().w(px(26.)).h(px(26.)).p_0().border_1().border_color(gpui_kit::rgb(0xd3d7d9)).rounded(px(0.)).map(noshape_ui::page_button).child(crate::assets::icon(&crate::assets::icon_path("dwt-template"), 20., cx)).os_dropdown_menu("dp-dwt-dd", true, move |mut m, _, _| {
+        let dwt = Button::new("dp-dwt").ghost().small().w(px(26.)).h(px(26.)).p_0().border_1().border_color(gpui_kit::rgb(0xd3d7d9)).rounded(px(0.)).map(noshape_ui::pane_button).child(crate::assets::icon(&crate::assets::icon_path("dwt-template"), 20., cx)).os_dropdown_menu("dp-dwt-dd", true, move |mut m, _, _| {
             for (name, data) in &tabs {
                 let (e, name, data) = (ed.clone(), name.clone(), data.clone());
                 m = m.item(crate::os_menu::OsMenuItem::new(name.clone()).on_click(move |_, _, cx| {
@@ -2006,7 +2006,7 @@ impl DrawingEditor {
                 .border_1()
                 .border_color(gpui_kit::rgb(if on { 0xb9c6d1 } else { 0xd7d7d7 }))
                 .bg(gpui_kit::rgb(if on { 0xcfdbe5 } else { 0xf5f5f5 }))
-                .map(noshape_ui::page_button)
+                .map(noshape_ui::pane_button)
                 .cursor_pointer()
                 .tooltip(crate::ui::tooltip(tip))
                 // Live (asb/u-930): the part + reference art on a 48 px canvas.

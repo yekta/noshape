@@ -119,7 +119,7 @@ impl DrawingEditor {
                     .border_1()
                     .border_color(gpui_kit::rgb(0xd3d7d9))
                     .when(on, |e| e.bg(gpui_kit::rgb(0xe6e6e6)).border_color(gpui_kit::rgb(0xcccccc)).child(div().absolute().left(px(-1.)).right(px(-1.)).bottom(px(-1.)).h(px(2.)).bg(pal.accent)))
-                    .map(noshape_ui::page_button)
+                    .map(noshape_ui::pane_button)
                     .child(crate::ui::glyph("table", 20., ink))
                     .child(div().absolute().size(px(4.)).rounded_full().bg(ink).when(top, |e| e.top(px(2.))).when(!top, |e| e.bottom(px(2.))).when(left, |e| e.left(px(2.))).when(!left, |e| e.right(px(2.))))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {

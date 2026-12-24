@@ -126,7 +126,7 @@ impl DrawingEditor {
                         .text_size(px(11.))
                         .text_color(rgb(0x333333))
                         .cursor_pointer()
-                        .map(noshape_ui::page_button)
+                        .map(noshape_ui::pane_button)
                         .child("± 0.1")
                         .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                             this.sketch_dim_edit = None;

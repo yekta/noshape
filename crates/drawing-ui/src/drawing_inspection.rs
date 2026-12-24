@@ -327,7 +327,7 @@ impl DrawingEditor {
                 .border_b_1()
                 .when(on, |e| e.border_b_2().border_color(pal.accent).text_color(pal.emphasis).font_weight(FontWeight::MEDIUM))
                 .when(!on, |e| e.border_color(gpui_kit::rgb(0xdddddd)).text_color(pal.text))
-                .map(|d| noshape_ui::page_tab(d, on))
+                .map(|d| noshape_ui::pane_tab(d, on))
                 .child(label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some(d) = &mut this.inspection {

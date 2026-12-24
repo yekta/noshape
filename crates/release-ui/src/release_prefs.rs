@@ -277,7 +277,7 @@ impl Render for ReleasePrefsView {
                 .cursor_pointer()
                 .when(active, |d| d.font_weight(FontWeight::SEMIBOLD).text_color(pal.emphasis).border_b_2().border_color(pal.accent))
                 .when(!active, |d| d.text_color(pal.text_muted))
-                .map(|d| noshape_ui::page_tab(d, active))
+                .map(|d| noshape_ui::pane_tab(d, active))
                 .child(t)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     this.workflow_tab = i;

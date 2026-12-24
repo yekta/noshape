@@ -87,7 +87,7 @@ pub fn render<V: 'static>(props: Props, input: &Entity<InputState>, key: &'stati
             .border_1()
             .border_color(border)
             .rounded(noshape_ui::corner(3.5))
-            .map(noshape_ui::page_button)
+            .map(noshape_ui::pane_button)
             .cursor_pointer()
             .hover(|d| d.bg(pal.panel_hover))
             .child(icon)

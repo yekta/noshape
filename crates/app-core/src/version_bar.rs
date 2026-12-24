@@ -33,7 +33,7 @@ pub fn bar_button(id: &'static str, label: impl Into<SharedString>) -> Stateful<
         .cursor_pointer()
         .hover(|d| d.bg(pal.row_hover))
         .text_size(px(12.))
-        .map(noshape_ui::page_button)
+        .map(noshape_ui::pane_button)
         .child(label)
 }
 

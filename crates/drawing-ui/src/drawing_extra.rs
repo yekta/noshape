@@ -683,7 +683,7 @@ impl DrawingEditor {
                     .border_color(pal.border_strong)
                     .cursor_pointer()
                     .hover(|d| d.bg(pal.panel_hover))
-                    .map(noshape_ui::page_button)
+                    .map(noshape_ui::pane_button)
                     .child(crate::assets::icon("sheet", 20., cx))
                     // Live's tooltip, open or not (live keys-1118 hov-sheets).
                     .tooltip(crate::ui::tooltip("Sheets (ctrl+s)"))

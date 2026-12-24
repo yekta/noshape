@@ -196,7 +196,7 @@ impl DrawingEditor {
                 .font_weight(FontWeight::MEDIUM)
                 .cursor_pointer()
                 .when(on, |d| d.border_b_2().border_color(gpui_kit::rgb(0x1651b0)).text_color(gpui_kit::rgb(0x1651b0)))
-                .map(|d| noshape_ui::page_tab(d, on))
+                .map(|d| noshape_ui::pane_tab(d, on))
                 .child(label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some(d) = &mut this.note_color {

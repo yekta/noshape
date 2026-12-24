@@ -162,7 +162,7 @@ impl PartStudioView {
                 .cursor_pointer()
                 .when(on, |d| d.text_color(pal.emphasis).font_weight(FontWeight::MEDIUM).border_b_2().border_color(pal.accent))
                 .when(!on, |d| d.text_color(pal.text).border_b_1().border_color(gpui_kit::rgb(0xd7d7d7)))
-                .map(|d| noshape_ui::page_tab(d, on))
+                .map(|d| noshape_ui::pane_tab(d, on))
                 .child(label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some(pk) = &mut this.ui.env_picker {
@@ -212,7 +212,7 @@ impl PartStudioView {
                             .border_1()
                             .border_color(gpui_kit::rgb(0xbdbdbd))
                             .rounded(px(noshape_ui::t().radius.small))
-                            .map(noshape_ui::page_button)
+                            .map(noshape_ui::pane_button)
                             .text_size(px(13.))
                             .cursor_pointer()
                             .hover(|d| d.bg(pal.panel_hover))
@@ -251,7 +251,7 @@ impl PartStudioView {
                             .border_1()
                             .border_color(gpui_kit::rgb(0xbdbdbd))
                             .rounded(px(noshape_ui::t().radius.small))
-                            .map(noshape_ui::page_button)
+                            .map(noshape_ui::pane_button)
                             .text_size(px(13.))
                             .cursor_pointer()
                             .hover(|d| d.bg(pal.panel_hover))

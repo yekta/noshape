@@ -3114,7 +3114,7 @@ impl AssemblyView {
                 .text_color(pal.text)
                 .cursor_pointer()
                 .hover(|d| d.bg(pal.panel_hover))
-                .map(noshape_ui::page_button)
+                .map(noshape_ui::pane_button)
                 .tooltip(crate::ui::tooltip("Add exploded view"))
                 .child("Add exploded view")
                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.add_exploded_view(cx)))
@@ -3768,7 +3768,7 @@ impl AssemblyView {
                     .rounded(px(noshape_ui::t().radius.small))
                     .border_1()
                     .border_color(pal.border)
-                    .map(noshape_ui::page_button)
+                    .map(noshape_ui::pane_button)
                     .text_size(px(13.33))
                     .text_color(if generate_on { pal.text } else { pal.text_faint })
                     .when(generate_on, |d| d.cursor_pointer().hover(|d| d.bg(pal.panel_hover)))
@@ -5388,7 +5388,7 @@ impl AssemblyView {
                     .cursor_pointer()
                     .when(on, |d| d.bg(rgb(0xeaeaea)))
                     .hover(|d| d.bg(pal.panel_hover))
-                    .map(noshape_ui::page_button)
+                    .map(noshape_ui::pane_button)
                     .child(crate::assets::icon(&icon_path(icon), 20., cx))
                     .tooltip(crate::ui::tooltip(tip))
             };
@@ -5501,7 +5501,7 @@ impl AssemblyView {
                     .cursor_pointer()
                     .text_color(if on { pal.accent } else { pal.text })
                     .when(on, |d| d.font_weight(FontWeight::MEDIUM).border_b_2().border_color(pal.accent))
-                    .map(|d| noshape_ui::page_tab(d, on))
+                    .map(|d| noshape_ui::pane_tab(d, on))
                     .child(label)
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         this.ui.insert_tab = ix;
@@ -5704,7 +5704,7 @@ impl AssemblyView {
                         .border_1()
                         .border_l_0()
                         .border_color(if has_text { rgb(0x90cef1) } else { rgb(0xeaeaea) })
-                        .map(noshape_ui::page_button)
+                        .map(noshape_ui::pane_button)
                         .cursor_pointer()
                         .child(crate::ui::glyph("search", 20., if has_text { blue } else { rgb(0xcccccc) }))
                         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {

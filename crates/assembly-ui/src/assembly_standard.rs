@@ -565,7 +565,7 @@ impl AssemblyView {
             .rounded(noshape_ui::corner(3.5))
             .cursor_pointer()
             .hover(|d| d.bg(gpui_kit::rgb(0xeeeeee)))
-            .map(noshape_ui::page_button);
+            .map(noshape_ui::pane_button);
         body = body.child(div().h(px(6.)));
         if let Some((number, description)) = &props_edit {
             // Live skb/800: both fields editable (white), ⟲ resets the
@@ -579,7 +579,7 @@ impl AssemblyView {
                     st.update(cx, |st, cx| st.set_value(d, window, cx));
                 }
             }));
-            let btn = |id: &'static str, label: &'static str| div().id(id).h(px(34.)).px(px(12.)).flex().items_center().bg(gpui_kit::rgb(0xffffff)).border_1().border_color(gpui_kit::rgb(0xaaaaaa)).rounded(noshape_ui::corner(5.25)).text_size(px(14.)).text_color(gpui_kit::rgb(0x333333)).map(noshape_ui::page_button).cursor_pointer().hover(|d| d.bg(gpui_kit::rgb(0xeeeeee))).child(label);
+            let btn = |id: &'static str, label: &'static str| div().id(id).h(px(34.)).px(px(12.)).flex().items_center().bg(gpui_kit::rgb(0xffffff)).border_1().border_color(gpui_kit::rgb(0xaaaaaa)).rounded(noshape_ui::corner(5.25)).text_size(px(14.)).text_color(gpui_kit::rgb(0x333333)).map(noshape_ui::pane_button).cursor_pointer().hover(|d| d.bg(gpui_kit::rgb(0xeeeeee))).child(label);
             body = body
                 .child(row("Part number", 27., field(number)))
                 .child(row("Description", 27., h_flex().child(field(description)).child(reset).into_any_element()))
@@ -630,7 +630,7 @@ impl AssemblyView {
                 .text_color(gpui_kit::rgb(0x333333))
                 .cursor_pointer()
                 .hover(|d| d.bg(gpui_kit::rgb(0xeeeeee)))
-                .map(noshape_ui::page_button)
+                .map(noshape_ui::pane_button)
                 .child("Update")
                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.std_update(cx)))
                 .into_any_element()
@@ -703,7 +703,7 @@ impl AssemblyView {
     fn std_insert_buttons(&self, cx: &mut Context<Self>) -> AnyElement {
         // The replacement picker has no selection to stack on.
         let stack_on = self.std_stack_enabled() && !self.picking_replacement();
-        let cell = |id: &'static str, w: f32| div().id(id).w(px(w)).h(px(34.)).flex().items_center().justify_center().bg(gpui_kit::rgb(0xffffff)).border_1().border_color(gpui_kit::rgb(0xaaaaaa)).map(noshape_ui::page_button);
+        let cell = |id: &'static str, w: f32| div().id(id).w(px(w)).h(px(34.)).flex().items_center().justify_center().bg(gpui_kit::rgb(0xffffff)).border_1().border_color(gpui_kit::rgb(0xaaaaaa)).map(noshape_ui::pane_button);
         let insert = cell("std-insert", 59.)
             .map(|d| crate::ui_script::mark(d, || "button:Insert".into()))
             .rounded_l(noshape_ui::corner(5.25))

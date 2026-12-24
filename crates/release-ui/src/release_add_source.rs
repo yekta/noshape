@@ -311,7 +311,7 @@ impl AddItemsDialog {
                 .cursor_pointer()
                 .when(on, |d| d.bg(gpui_kit::rgb(0xeaeaea)))
                 .hover(|d| d.bg(pal.panel_hover))
-                .map(noshape_ui::page_button)
+                .map(noshape_ui::pane_button)
                 .child(crate::assets::icon(icon, 20., cx))
                 .tooltip(crate::ui::tooltip(tip))
         };
@@ -518,7 +518,7 @@ impl AddItemsDialog {
                         .border_1()
                         .border_l_0()
                         .border_color(if has_text { gpui_kit::rgb(0x90cef1) } else { gpui_kit::rgb(0xeaeaea) })
-                        .map(noshape_ui::page_button)
+                        .map(noshape_ui::pane_button)
                         .cursor_pointer()
                         .child(crate::ui::glyph("search", 20., if has_text { blue } else { gpui_kit::rgb(0xcccccc) }))
                         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.search_documents(cx))),

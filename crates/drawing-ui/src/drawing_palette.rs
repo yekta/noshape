@@ -662,7 +662,7 @@ impl DrawingEditor {
                 .p_0()
                 .border_1()
                 .border_color(gpui_kit::rgb(0xcccccc))
-                .map(noshape_ui::page_button)
+                .map(noshape_ui::pane_button)
                 .when(right, |b| b.rounded_r(noshape_ui::corner(4.)).rounded_l(px(0.)))
                 .when(!right, |b| b.rounded(noshape_ui::corner(4.)))
                 // Live: the content and an 8 x 4 black caret.
@@ -694,7 +694,7 @@ impl DrawingEditor {
                 .border_color(gpui_kit::rgb(0xcccccc))
                 .when(on, |e| e.bg(gpui_kit::rgb(0xdfe7ee)))
                 .cursor_pointer()
-                .map(noshape_ui::page_button)
+                .map(noshape_ui::pane_button)
                 .child(content)
                 .tooltip(crate::ui::tooltip(tip))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.edit_palette(f, cx)))
@@ -852,7 +852,7 @@ impl DrawingEditor {
                 .border_color(gpui_kit::rgb(0xcccccc))
                 .when(shown, |e| e.bg(gpui_kit::rgb(0xdfe7ee)))
                 .cursor_pointer()
-                .map(noshape_ui::page_button)
+                .map(noshape_ui::pane_button)
                 .child(crate::ui::glyph("eye", 16., ink))
                 .tooltip(crate::ui::tooltip("Show/hide units"))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.edit_palette(move |d| d.cur.format.dual_fmt.show_unit = Some(!shown), cx)));
@@ -930,7 +930,7 @@ impl DrawingEditor {
         // Tolerance values / Fit options (hole callouts: under Override).
         let show_tol = !hole || opts.override_tol;
         let flip = |id: &'static str, upper: bool, cx: &mut Context<Self>| {
-            div().id(id).w(px(20.)).h(px(26.)).flex().items_center().justify_center().border_1().border_color(gpui_kit::rgb(0xcccccc)).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::page_button).cursor_pointer().text_size(px(12.)).child("±").on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
+            div().id(id).w(px(20.)).h(px(26.)).flex().items_center().justify_center().border_1().border_color(gpui_kit::rgb(0xcccccc)).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::pane_button).cursor_pointer().text_size(px(12.)).child("±").on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                 // "+" / "-": flip one value's sign (+/+ or -/- tolerances).
                 let Some(d) = &this.palette else { return };
                 let st = if upper { d.tol_a.clone() } else { d.tol_b.clone() };
@@ -1009,7 +1009,7 @@ impl DrawingEditor {
                     .cursor_pointer()
                     .text_size(px(12.))
                     .text_color(ink)
-                    .map(noshape_ui::page_button)
+                    .map(noshape_ui::pane_button)
                     .child(if hole {
                         v_flex().items_center().line_height(px(9.)).child(div().text_size(px(10.)).underline().child("XX")).child(div().text_size(px(8.)).child("xx")).into_any_element()
                     } else {

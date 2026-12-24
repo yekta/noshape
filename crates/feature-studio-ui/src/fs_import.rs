@@ -269,7 +269,7 @@ impl Render for ImportPanel {
                 .cursor_pointer()
                 .when(on, |d| d.text_color(blue).font_weight(FontWeight::MEDIUM).border_b_2().border_color(blue))
                 .when(!on, |d| d.text_color(pal.text))
-                .map(|d| noshape_ui::page_tab(d, on))
+                .map(|d| noshape_ui::pane_tab(d, on))
                 .child(div().w_full().text_center().child(label))
         };
         let square = |id: &'static str, icon: &'static str, tip: &'static str, on: bool, cx: &App| {
@@ -285,7 +285,7 @@ impl Render for ImportPanel {
                 .border_color(rgb(0xaaaaaa))
                 .cursor_pointer()
                 .when(on, |d| d.bg(rgb(0xeaeaea)))
-                .map(noshape_ui::page_button)
+                .map(noshape_ui::pane_button)
                 .tooltip(crate::ui::tooltip(tip))
                 .child(crate::assets::icon(icon, 20., cx))
         };
