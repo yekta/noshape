@@ -1,4 +1,4 @@
-# design: current state (2026-12-24 08:42 UTC)
+# design: current state (2026-12-24 09:15 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md. At most ~40 lines per call; end the turn at
 180k tokens, unasked. Worktrees: noshape-wt/design-ui (agent/design-ui, waiting to land: leave it clean), design-handoff (agent/design-next,
@@ -8,13 +8,19 @@ the stack after it), design-theme (detached, only for this file). Scratch: /root
 ## Lands
 
 - Land 1 and land 2 are on main (a41b4c7589).
-- **design-ui `3ffaf8137b`** (parked/design-ui), rebased on main without conflicts. Classic recheck on spark (uire.log): 30 same, 0 different. Before the
-  rebase all 14 app crates had 2319 passed, 0 failed; after it only the guard and the theme references ran (pass). Running since 08:33:
-  `uicheck.sh ymini2` (clippy and tests of all of them, waits in the Mac's queue, log uicheck.log) and `land.sh` (its clippy precheck, log land3.log).
-  If land3.log ends without QUEUED, run land.sh again from design-ui.
-- look has the hash (`git rebase --onto 3ffaf8137b d973508424`).
+- **design-ui `377f46eb6e`** (parked/design-ui; land.sh rebased it) is QUEUED on vibe2 since about 08:50, clippy precheck passed. Classic recheck
+  on spark before the rebase: 30 same, 0 different. My own run on ymini2 was stopped for the lead (09:16): clippy of all app crates clean, 1139
+  tests passed, 0 failed, the rest not run; the queue runs the edited crates' full tests. If it fails: fix forward, land.sh from design-ui.
+- look has that hash; look's five commits (empty pages) sit on it and land after it. Tell look (id in the roster) only if it changes.
+- look owns `crates/preferences-ui` now (rows, buttons, "No tools added"). look draws the 23 `flat/page-*.svg` icons next and lands them alone;
+  look leaves `flat/ui-caret-*` to design-next. Its empty and loading branches in start_window.rs will overlap a little with design-next.
 
-## design-next (parked/design-next, one WIP commit on `3ffaf8137b`): the lead's five points of 08:45. NOT COMPILED YET, guard passes
+## What runs where (lead 09:16)
+
+Until about 12:30 spark is bool's release gate's: no build and no picture job there. Builds go to ymini (NOSHAPE_RB_HOST=ymini); on ymini2 only short
+tickets. Running: `nx.sh ymini nxcheck` (cargo check of six crates of design-next, log /root/design-scratch/nxcheck.log). No pictures on the Macs.
+
+## design-next (parked/design-next, one WIP commit `7c55d9268d` on `3ffaf8137b`: `git rebase --onto 377f46eb6e 3ffaf8137b agent/design-next`, later onto main): the lead's five points of 08:45. NOT COMPILED YET, guard passes
 
 1. Dialog rows: a switch, a name over a field and the header start and end at the card's padding (330 to 594), no inset of their own.
 2. toolbar_card is as wide as its place (the sketch's ended after the search field).
@@ -25,8 +31,8 @@ the stack after it), design-theme (detached, only for this file). Scratch: /root
    lines, off the window's edge, a placeholder where the preview is empty; documents without a picture get the same calm box.
    Dark and the cards with real pictures are still to be looked at.
 - Also: every filled arrow (GLYPH_CARET, ui-caret-*) is the one chevron in the new look; the sketch dialog's diagnostics button has no frame.
-- Next: compile (`nx.sh spark nxbuild "..."` waits behind bool's gate build; it was started before the last edits, so run it again after a touch -c), tests
-  of theme, ui, app-core, start-ui, part-studio-ui, assembly-ui, Classic compare of three scenes against design-ui, then land.
+- Next: read nxcheck.log, fix, rebase, touch -c, tests on ymini in short runs (theme and ui; app-core and start-ui; part-studio-ui; assembly-ui),
+  refs-land2.py and guard2/runnx.sh; after 12:30 on spark the app build, a Classic compare of three scenes against design-ui, the pictures; then land.
 
 ## Fades: settled
 
