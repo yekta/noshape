@@ -65,8 +65,9 @@ fi
 # Times (-t) kept so cargo rebuilds only what changed; deleted files go too (--delete).
 # On the user's Mac transfers are capped so they never crowd out the user's own connection (user 11-22).
 bw=(); case "$host" in ymini|ymini2|mac) true;; *) false;; esac && bw=(--bwlimit=6000)
-# A worktree new to the host starts from its newest copy there, so only the differences cross the network (1.8 GB otherwise).
-ssh -o BatchMode=yes "$host" "[ -d ~/$dir/src ] || { mkdir -p ~/$dir; s=\$(ls -td ~/${dir%/*}/*/src 2>/dev/null | head -1); [ -n \"\$s\" ] && { cp -Rpc \"\$s\" ~/$dir/src.new 2>/dev/null || { rm -rf ~/$dir/src.new; cp -Rp \"\$s\" ~/$dir/src.new; }; } && mv ~/$dir/src.new ~/$dir/src; }; mkdir -p ~/$dir/src" && rsync -a "${bw[@]}" --delete --exclude=.git --exclude=/target --exclude='/target-*' -e "ssh -o BatchMode=yes" ./ "$host:$dir/src/" \
+# A worktree new to the host starts from its newest copy there, so only the differences cross the network (1.8 GB otherwise),
+# without a build folder left in it (22 GB in every new copy on spark, 12-24).
+ssh -o BatchMode=yes "$host" "[ -d ~/$dir/src ] || { mkdir -p ~/$dir; s=\$(ls -td ~/${dir%/*}/*/src 2>/dev/null | head -1); [ -n \"\$s\" ] && { cp -Rpc \"\$s\" ~/$dir/src.new 2>/dev/null || { rm -rf ~/$dir/src.new; cp -Rp \"\$s\" ~/$dir/src.new; }; } && { rm -rf ~/$dir/src.new/target; mv ~/$dir/src.new ~/$dir/src; }; }; mkdir -p ~/$dir/src" && rsync -a "${bw[@]}" --delete --exclude=.git --exclude=/target --exclude='/target-*' -e "ssh -o BatchMode=yes" ./ "$host:$dir/src/" \
   || { echo "== rb: sync to $host failed" >&2; exit 1; }
 cmd=$(printf '%q ' "$@")
 # The remote run stops when this ssh does (-tt gives it a terminal, so a killed rb.sh kills the build there too).
