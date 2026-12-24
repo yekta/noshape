@@ -295,9 +295,9 @@ impl Sketch {
         self.place_polygon(&p, to, (v2 - to).length() / (v0 - c).length())
     }
 
-    /// Two lines held by nothing but the distance between them, an end of one dragged to `to`: the first free end of the
-    /// line drawn first stays, and the other two move straight onto their lines (live2 hm1223-distpar s56, s61, s73, two
-    /// takes). The geometry replaced.
+    /// Two lines held by nothing but the distance between them, an end of one dragged to `to`: of the other three ends the
+    /// one farthest from the dragged one stays, and the other two move straight onto their lines (live2 hm1223-distpar,
+    /// hm1224-lineorder-a to -g, 48 drags). The geometry replaced.
     pub(crate) fn place_lines_apart(&mut self, handle: DragHandle, to: DVec2) -> Option<Replaced> {
         let DragHandle::Point(p) = handle else { return None };
         let mine = self.entities().find(|e| e.kind() == EntityKind::Line && e.point_refs().contains(&p))?.id;
@@ -323,7 +323,7 @@ impl Sketch {
         let apart = dir.perp_dot(at[2] - at[0]);
         let side = |k: usize| if k < 2 { 0.0 } else { apart };
         let d = ends.iter().position(|x| *x == p)?;
-        let h = (0..4).find(|k| *k != d)?;
+        let h = (0..4).filter(|k| *k != d).max_by(|i, j| at[*i].distance(at[d]).total_cmp(&at[*j].distance(at[d])))?;
         // Along the lines from the held end to the dragged one, `rise` to the left of it.
         let (run, rise) = (to - at[h], side(d) - side(h));
         let along = (run.length_squared() - rise * rise).max(0.0).sqrt();

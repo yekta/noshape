@@ -632,6 +632,31 @@ fn a_line_a_distance_from_another_turns_with_it() {
     }
 }
 
+/// Live2 hm1224-lineorder-g (t1 = t2): of the other three ends the one farthest from the dragged end stays, on whichever
+/// line it is.
+#[test]
+fn of_two_lines_a_distance_apart_the_end_farthest_from_the_dragged_one_stays() {
+    let at = [v(0.2754, 0.1377), v(30.0148, 0.1377), v(-1.3768, 15.0074), v(31.6670, 15.0074)];
+    for (k, want) in [
+        (3, [v(0.2754, 0.1377), v(29.0312, 5.4561), v(-1.3673, 14.9558), v(31.6670, 21.0654)]),
+        (2, [v(1.3403, 5.6638), v(30.0148, 0.1377), v(0.0, 21.0654), v(31.6587, 14.9642)]),
+        (1, [v(0.2690, 0.1690), v(30.0148, 6.1957), v(-1.3768, 15.0074), v(30.3640, 21.4383)]),
+        (0, [v(0.0, 6.1957), v(30.0216, 0.1714), v(-0.0978, 21.3815), v(31.6670, 15.0074)]),
+    ] {
+        let mut sk = Sketch::new();
+        let (la, lb) = (sk.add_line(at[0], at[1]), sk.add_line(at[2], at[3]));
+        sk.add_constraint(ConstraintKind::Distance { a: la, b: lb, value: 14.8697, mode: DistanceMode::Minimum }).unwrap();
+        assert!(sk.solve().is_solved());
+        let ((s, e), (o, q)) = (sk.endpoints(la).unwrap(), sk.endpoints(lb).unwrap());
+        let ends = [s, e, o, q];
+        sk.begin_drag(&[(DragHandle::Point(ends[k]), at[k])]);
+        sk.drag(&[(DragHandle::Point(ends[k]), want[k])]);
+        for (p, w) in ends.iter().zip(want) {
+            assert!(sk.point(*p).unwrap().distance(w) < 1e-3, "end {k} dragged: {:?}, live {w:?}", sk.point(*p));
+        }
+    }
+}
+
 /// A D shape, its left side held by nothing but its 10 mm from the upright axis (hm1218-arcs s236): that distance keeps
 /// the side parallel with the axis too, a drag of a corner doesn't take it off x 10.
 #[test]
