@@ -134,16 +134,16 @@ pub fn list_tip_gap() -> Pixels {
     if floating() { px(TAB + t().space.sm) } else { px(0.) }
 }
 
-/// Over the end of a list that goes on below: its last line fades into the panel. `None` where lists are simply cut.
+/// Over the end of a list that goes on below: a soft shadow on what is cut there. `None` where lists are simply cut.
 pub fn more_below(scroll: &ScrollHandle) -> Option<AnyElement> {
-    let (scroll, t) = (scroll.clone(), t());
-    let panel = paint(t.surface.panel);
-    let fade = canvas(|_, _, _| {}, move |bounds, _, window, _| {
+    let look = &t().shell;
+    let (scroll, dark) = (scroll.clone(), paint(look.more_shadow));
+    let shadow = canvas(|_, _, _| {}, move |bounds, _, window, _| {
         if scroll.max_offset().y + scroll.offset().y > px(1.) {
-            window.paint_quad(fill(bounds, linear_gradient(180., linear_color_stop(panel.opacity(0.), 0.), linear_color_stop(panel, 1.))));
+            window.paint_quad(fill(bounds, linear_gradient(180., linear_color_stop(dark.opacity(0.), 0.), linear_color_stop(dark, 1.))));
         }
     });
-    floating().then(|| fade.absolute().left_0().right_0().bottom_0().h(px(t.size.row)).into_any_element())
+    floating().then(|| shadow.absolute().left_0().right_0().bottom_0().h(px(look.more_height)).into_any_element())
 }
 
 /// Measure and its neighbours at the graphics area's bottom right.

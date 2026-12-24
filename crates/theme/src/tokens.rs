@@ -187,6 +187,9 @@ tokens! {
         /// The button that hides or shows the list.
         list_toggle_line: Color,
         list_toggle_hover: Color,
+        /// Over the end of a list that goes on below.
+        more_shadow: Color,
+        more_height: f32,
         tab: ShellTab,
         tabs_fill: Color,
     }
