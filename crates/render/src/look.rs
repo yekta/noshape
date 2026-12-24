@@ -78,6 +78,8 @@ pub struct Light {
     pub wrap: f32,
     pub fill: f32,
     pub rim: f32,
+    /// How much of the Graphics preferences' specular colour shines on a part.
+    pub gloss: f32,
 }
 
 impl Default for Look {
@@ -135,7 +137,8 @@ pub(crate) struct LookUniform {
     pub ground_reach: f32,
     solid_marks: f32,
     cap: CapLook,
-    pad: [f32; 3],
+    gloss: f32,
+    pad: [f32; 2],
 }
 
 impl LookUniform {
@@ -170,7 +173,8 @@ impl LookUniform {
             ground_reach: 1.0,
             solid_marks: f32::from(u8::from(l.solid_marks)),
             cap: l.cap,
-            pad: [0.0; 3],
+            gloss: light.gloss,
+            pad: [0.0; 2],
         }
     }
 }

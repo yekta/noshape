@@ -169,7 +169,7 @@ pub fn look() -> Look {
         marks: new_look().then(marks),
         solid_marks: solid_marks(),
         cap: CapLook { edge: section.edge, ink: section.ink, hatch: section.hatch, tint: section.tint },
-        light: Light { sky: light.sky, ground: light.ground, key: light.key, wrap: light.wrap, fill: light.fill, rim: light.rim },
+        light: Light { sky: light.sky, ground: light.ground, key: light.key, wrap: light.wrap, fill: light.fill, rim: light.rim, gloss: light.gloss },
         soft_light: light.soft,
         ground_shadow: light.shadow,
         ..Look::default()
