@@ -37,10 +37,11 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
    - **The perpendicular commit is HELD** (live2 12-24: 6.75 px, not 7.5; 6.74 yes, 7.0 no on 80 px, one take each so far): the newest fixup sets PERPENDICULAR_REACH_PX 6.75, also in spark's waiting source. Land only when
      live2's 300 and 600 px, second takes and RIM-TANGENT-REACH are in the relay and agree.
    - The image library's rename (agent/skasm-brand in skasm-par) is QUEUED to land.
-   - hm1223-feel-bracket (vibe2, main's app): 38 of 176, nearly all from four causes: the two trims, Split, and s217 (a corner drag: live keeps the arc's end on the side's piece and grows the arc). s217's rule is uncommitted in skasm-nx
-     (`on_a_line` in solver.rs drag_weights, test `an_arcs_end_on_a_sides_piece_stays_when_its_centre_is_carried_along`); tests wait on ymini (unit skasm-t3, t3.log). Commit if green, else drop it. s222 (a drag from a dimension's
+   - hm1223-feel-bracket (vibe2, main's app): 38 of 176, nearly all from four causes: the two trims, Split, and s217 (a corner drag: live keeps the arc's end on the side's piece and grows the arc). s217's rule is c65120da13
+     (`on_a_line` in solver.rs drag_weights; sketch 71 + 266, scene 654 green, with the 6.75 px too): NOT in spark's app-sol, so it needs a build and the drag takes of its own, after the solver change. s222 (a drag from a dimension's
      extension line commits nothing in live) is asked of live2 (DIM-EXTENSION-LINE-DRAG).
-   - spark's waiting app-sol has everything committed, not s217. lista/listb replay on vibe2 (units skasm-rpa, skasm-rpb).
+   - spark's waiting app-sol has everything committed, not s217. lista/listb replay on vibe2 (units skasm-rpa, skasm-rpb). So far (00:28) 9 of 11 match; to read: sketch-hover-over-d s77 on,
+     ev1213-sketch-drag-line-end-1p5-outside-circle-rim s17 (live no constraint, ours one).
    - Script: /root/tmp/skasm/cdiff.py TAKE lists the steps where live's and our constraints, tool, selection or dimensions part.
 9. Untracked in skasm-nx, not to commit: live's recordings, zz-tilted-origin, tests/ui-parity/zz-solver-base.txt.
 10. **New at 23:53:**
