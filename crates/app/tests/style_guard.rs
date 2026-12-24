@@ -136,7 +136,7 @@ fn sources(dir: &Path, files: &mut Vec<PathBuf>) {
 }
 
 /// Files that hold the new look's values until the theme files take them.
-const THEME_TABLES: [&str; 2] = ["icon_roles.rs", "view_look.rs"];
+const THEME_TABLES: [&str; 1] = ["view_look.rs"];
 
 fn today() -> BTreeMap<String, Counts> {
     let crates = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();

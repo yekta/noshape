@@ -10,16 +10,37 @@ import re
 import subprocess
 import sys
 import tempfile
+import tomllib
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
 REPO = Path(__file__).resolve().parents[2]
 ICONS = REPO / "crates/app/assets/icons/flat"
-ROLES = re.findall(r'\("([a-z-]+)", 0x(\w{6})ff, 0x(\w{6})ff\)', (REPO / "crates/app-core/src/icon_roles.rs").read_text())
+
+
+def tones(name):
+    """The `[icon]` colours of a theme file, its palette names and other tokens looked up."""
+    themes = REPO / "crates/theme/themes"
+    light, own = (tomllib.loads((themes / f"{n}.toml").read_text()) for n in ("light", name))
+
+    def find(tokens, key):
+        for part in key.split("."):
+            tokens = tokens.get(part) if isinstance(tokens, dict) else None
+        return tokens
+
+    def colour(value):
+        while not value.startswith("#"):
+            hit = find(own, value) or find(light, value) or find(own.get("palette", {}), value) or find(light.get("palette", {}), value)
+            value = hit if hit else {"white": "#ffffff", "black": "#000000"}[value]
+        return value
+
+    return {role: colour(value) for role, value in {**light["icon"], **own.get("icon", {})}.items()}
+
+
 THEMES = {
-    "light": {"bg": "#ffffff", "roles": {n: f"#{a}" for n, a, _ in ROLES}, "selected": ("#e8eef8", "#1f4287", "#6a8bc8")},
-    "dark": {"bg": "#232326", "roles": {n: f"#{b}" for n, _, b in ROLES}, "selected": ("#25304d", "#b9cdf8", "#6985c6")},
+    "light": {"bg": "#ffffff", "roles": tones("light"), "selected": ("#e8eef8", "#1f4287", "#6a8bc8")},
+    "dark": {"bg": "#232326", "roles": tones("dark"), "selected": ("#25304d", "#b9cdf8", "#6985c6")},
 }
 CELLS = ((16, "idle"), (20, "idle"), (24, "idle"), (20, "selected"), (20, "disabled"))
 ROW, COLUMN, LABEL = 32, 190, 160
