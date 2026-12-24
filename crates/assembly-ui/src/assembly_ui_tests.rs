@@ -3158,6 +3158,7 @@ fn triad_drag(v: &AssemblyView, handle: ManipHandle, value: f64, cx: &gpui_kit::
         start: Default::default(),
         ring_v0: [f.x(), f.y(), f.z()][(k + 1) % 3],
         value,
+        base: 0.0,
         grab0: f.origin,
         offset: glam::DVec3::ZERO,
         triad_preview: None,

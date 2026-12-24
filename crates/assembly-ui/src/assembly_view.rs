@@ -282,6 +282,8 @@ struct DragState {
     ring_v0: DVec3,
     /// Current displacement along the axis (m) or angle about it (rad).
     value: f64,
+    /// What `value` was at the press: an arrow dragged again counts on from its last drag.
+    base: f64,
     /// Plane drag: cursor hit on the drag plane at the press, and the
     /// current displacement in that plane.
     grab0: DVec3,
@@ -310,6 +312,17 @@ struct DragState {
     /// Esc during an arrow / ring drag (live manip-feel-1118 m9): the value box is gone; the instance stays where
     /// it is dragged and the release keeps it, with no box.
     no_box: bool,
+}
+
+/// What a click in the graphics area does after a drag of the triad (live hm1224-asm-triaddrag, -triad2, -triad3).
+#[derive(Clone, Copy, PartialEq)]
+pub enum AfterTriadDrag {
+    /// An arrow or a ring dragged: a click on what is selected changes nothing, nor does the first elsewhere.
+    Settled,
+    /// The same, after that first click: the next on empty space clears the selection.
+    Clicked,
+    /// Its ball or a plane square dragged: the first click changes nothing when it is on empty space.
+    FirstClick,
 }
 
 /// Snap mode drag: a connector of one instance dragged onto another's.
@@ -2138,7 +2151,7 @@ impl AssemblyView {
                     let vp = self.viewport.read(cx);
                     let view = vp.project(d.plane_point).map_or(DVec3::Z, |p| vp.ray(p).1);
                     let across = d.plane_normal.cross(view).try_normalize().unwrap_or(across);
-                    Some(assembly_scene::DragDim::Line { start: d.plane_point, end: d.plane_point + d.plane_normal * d.value, tick: across * tick })
+                    Some(assembly_scene::DragDim::Line { start: d.plane_point - d.plane_normal * d.base, end: d.plane_point + d.plane_normal * (d.value - d.base), tick: across * tick })
                 }
                 Some(ManipHandle::Ring(k)) => {
                     let axes = [f.x(), f.y(), f.z()];
@@ -3867,6 +3880,8 @@ impl AssemblyView {
                     self.ui.manip_selected = manip;
                     self.refresh_scene(false, cx);
                     if manip.is_some() {
+                        // (The value box keeps the keyboard: live hm1224-asm-triaddrag s20.)
+                        self.refocus_manip_value(window, cx);
                         return;
                     }
                 }
@@ -3963,7 +3978,7 @@ impl AssemblyView {
                     self.select_origin(false);
                 } else {
                     let target = self.pick(*pick);
-                    self.click_select(target, *position, modifiers.shift || modifiers.secondary(), cx);
+                    self.click_select(target, *position, modifiers.shift || modifiers.secondary(), window, cx);
                 }
                 self.refresh_scene(false, cx);
                 cx.notify();
@@ -4013,7 +4028,7 @@ impl AssemblyView {
                     };
                     let pose = self.result.solved.placement(top).map(|p| placement_to_frame(&p)).unwrap_or_default();
                     let local = pose.inverse().transform_point(f.origin);
-                    let start: HashMap<InstanceId, Placement> = ids.iter().filter_map(|id| self.result.solved.placement(*id).map(|p| (*id, p))).collect();
+                    let (start, base) = self.triad_drag_goes_on(h, axis, &ids).unwrap_or_else(|| (ids.iter().filter_map(|id| self.result.solved.placement(*id).map(|p| (*id, p))).collect(), 0.0));
                     let ring_v0 = if matches!(h, ManipHandle::Ring(_)) { self.ring_vector(*position, f.origin, axis, cx).unwrap_or(DVec3::X) } else { DVec3::ZERO };
                     // An arrow keeps its grab point on the axis (live manip-feel-1118 m9: the first update reads 0 mm).
                     let grab0 = match h {
@@ -4039,7 +4054,8 @@ impl AssemblyView {
                         ids,
                         start,
                         ring_v0,
-                        value: 0.0,
+                        value: base,
+                        base,
                         grab0,
                         offset: DVec3::ZERO,
                         triad_preview: None,
@@ -4127,6 +4143,7 @@ impl AssemblyView {
                     start,
                     ring_v0: DVec3::ZERO,
                     value: 0.0,
+                    base: 0.0,
                     grab0: grab,
                     offset: DVec3::ZERO,
                     triad_preview: None,
@@ -4158,8 +4175,11 @@ impl AssemblyView {
                         self.say_waiting(cx);
                         return;
                     }
-                    let (top, explode) = (d.top, d.explode);
+                    let (top, explode, free) = (d.top, d.explode, d.handle.is_none());
                     self.drag.as_mut().unwrap().started = true;
+                    if free {
+                        self.ui.after_triad_drag = None;
+                    }
                     // A fixed instance does not move (live 562: no-drop cursor and
                     // the fix glyph, no message).
                     if !explode && self.assembly(cx).and_then(|a| a.instance(top)).is_some_and(|i| i.fixed) {
@@ -4185,10 +4205,11 @@ impl AssemblyView {
                         let Some(v) = self.ring_vector(*position, center, axis, cx) else { return };
                         let angle = v0.cross(v).dot(axis).atan2(v0.dot(v));
                         let radius_px = self.viewport.read(cx).project(center).map_or(0.0, |c| c.distance(*position));
-                        let angle = triad_ring_value(angle, radius_px, window.modifiers().shift);
+                        let angle = triad_ring_value((d.base + angle) % std::f64::consts::TAU, radius_px, window.modifiers().shift);
                         let d = self.drag.as_mut().unwrap();
                         d.value = angle;
                         d.pending = Some(DVec3::ZERO);
+                        self.show_drag_value(window, cx);
                     }
                     Some(ManipHandle::Axis(_)) => {
                         let axis = d.plane_normal;
@@ -4202,8 +4223,9 @@ impl AssemblyView {
                         }
                         let p = d.plane_point + axis * s;
                         let d = self.drag.as_mut().unwrap();
-                        d.value = s;
+                        d.value = d.base + s;
                         d.pending = Some(p);
+                        self.show_drag_value(window, cx);
                     }
                     Some(ManipHandle::Plane(_)) => {
                         let (pp, n, g0) = (d.plane_point, d.plane_normal, d.grab0);
@@ -4261,6 +4283,7 @@ impl AssemblyView {
                     {
                         let shown = self.exploded_move(d.ids[0]).unwrap_or_default().mul(&placement_to_frame(&p));
                         self.triad = Some((d.ids.clone(), shown.inverse().mul(&f)));
+                        self.ui.after_triad_drag = Some((AfterTriadDrag::FirstClick, self.selected.clone()));
                     }
                     self.refresh_scene(false, cx);
                     cx.notify();
@@ -4285,7 +4308,7 @@ impl AssemblyView {
                 } else if d.handle.is_none() {
                     // A press on geometry that didn't drag: a click.
                     let t = self.hover.clone();
-                    self.click_select(t, d.press, modifiers.shift || modifiers.secondary(), cx);
+                    self.click_select(t, d.press, modifiers.shift || modifiers.secondary(), window, cx);
                     self.refresh_scene(false, cx);
                 }
                 cx.notify();
@@ -4470,6 +4493,7 @@ impl AssemblyView {
             start,
             ring_v0: DVec3::ZERO,
             value: 0.0,
+            base: 0.0,
             grab0: grab,
             offset: DVec3::ZERO,
             triad_preview: None,
@@ -4511,7 +4535,7 @@ impl AssemblyView {
     /// "Assembly selection model"): a double click clears the selection;
     /// clicks on faces, edges and vertices select them (additive), their
     /// instances' rows too; an empty click clears.
-    fn click_select(&mut self, target: Option<AsmPickTarget>, position: DVec2, additive: bool, cx: &mut Context<Self>) {
+    fn click_select(&mut self, target: Option<AsmPickTarget>, position: DVec2, additive: bool, window: &mut Window, cx: &mut Context<Self>) {
         // A pattern's pick in the graphics area (Instances or Direction): the keyboard leaves the dialog (live
         // asm-linear-pattern-commit steps 3 and 5).
         if self.pattern.is_some() {
@@ -4521,6 +4545,10 @@ impl AssemblyView {
         let now = std::time::Instant::now();
         let double = self.ui.last_click.is_some_and(|(t, p)| now.duration_since(t) < std::time::Duration::from_millis(500) && (p - position).length() < 4.0);
         self.ui.last_click = Some((now, position));
+        if !double && !additive && self.kept_after_triad_drag(target.as_ref()) {
+            self.refocus_manip_value(window, cx);
+            return;
+        }
         if double {
             self.clear_selection();
         } else {
@@ -4546,6 +4574,25 @@ impl AssemblyView {
         self.ui.scroll_to_selection = true;
     }
 
+    /// Whether a plain click on `target` changes nothing because the triad was dragged last: the selection, the triad and
+    /// its value box stay (live hm1224-asm-triaddrag s17, s20, s129, hm1224-asm-triad2 s21).
+    fn kept_after_triad_drag(&mut self, target: Option<&AsmPickTarget>) -> bool {
+        let Some((after, selected)) = self.ui.after_triad_drag.take() else { return false };
+        if selected != self.selected {
+            return false;
+        }
+        let next = match (after, target) {
+            (AfterTriadDrag::FirstClick, _) => return target.is_none(),
+            (after, Some(t)) if self.ui.entity_sel.iter().any(|(p, r)| *p == t.path && *r == t.reference) => after,
+            (AfterTriadDrag::Settled, None) => AfterTriadDrag::Clicked,
+            // Another part's face, the value box open (live hm1224-asm-triad4).
+            (AfterTriadDrag::Settled, Some(_)) if self.manip_value.is_some() => AfterTriadDrag::Clicked,
+            _ => return false,
+        };
+        self.ui.after_triad_drag = Some((next, selected));
+        true
+    }
+
     /// A face, edge or vertex clicked: added to the selection (a selected one
     /// stays); its instance's row is selected while it has selected entities.
     pub(super) fn select_entity(&mut self, t: AsmPickTarget) {
@@ -4555,6 +4602,7 @@ impl AssemblyView {
             self.selected_mate = None;
         }
         self.manip_value = None;
+        self.ui.after_triad_drag = None;
         let key = (t.path.clone(), t.reference.clone());
         if !self.ui.entity_sel.contains(&key) {
             self.ui.entity_sel.push(key);
@@ -4595,6 +4643,7 @@ impl AssemblyView {
         self.ui.entity_sel.clear();
         self.update_entity_measure();
         self.triad = None;
+        self.ui.after_triad_drag = None;
         self.ui.manip_selected = None;
         self.ui.inserted_selection.clear();
     }
@@ -4610,6 +4659,7 @@ impl AssemblyView {
     fn select_target(&mut self, target: Option<AsmPickTarget>, additive: bool, toggle: bool, _cx: &mut Context<Self>) {
         self.selected_mate = None;
         self.manip_value = None;
+        self.ui.after_triad_drag = None;
         match target {
             Some(t) => {
                 let top = t.path[0];
@@ -4637,13 +4687,12 @@ impl AssemblyView {
     }
 
     /// Onshape shows the triad at the point where a single instance was
-    /// clicked (axes along the world axes).
+    /// clicked, along the part's own axes (live hm1224-asm-triaddrag s104).
     fn triad_at_click(&mut self, position: DVec2, cx: &App) {
         let [top] = self.selected[..] else { return };
         let (Some(hit), Some(p)) = (self.ray_hit(position, |path| path[0] == top, cx), self.result.solved.placement(top)) else { return };
-        let world = Frame::new(hit, glam::DQuat::IDENTITY);
         let shown = self.exploded_move(top).unwrap_or_default().mul(&placement_to_frame(&p));
-        self.triad = Some((vec![top], shown.inverse().mul(&world)));
+        self.triad = Some((vec![top], Frame::new(shown.inverse().transform_point(hit), glam::DQuat::IDENTITY)));
     }
 
     /// Where the pointer's ray first meets the shown occurrences whose path passes `keep` (world).
@@ -4703,6 +4752,14 @@ impl AssemblyView {
             return;
         }
         self.edit(&format!("Move : {name}"), cx, |_| {});
+        let after = match d.handle {
+            Some(ManipHandle::Axis(_) | ManipHandle::Ring(_)) => Some(AfterTriadDrag::Settled),
+            Some(ManipHandle::Plane(_)) => Some(AfterTriadDrag::FirstClick),
+            _ => None,
+        };
+        if let Some(after) = after {
+            self.ui.after_triad_drag = Some((after, self.selected.clone()));
+        }
         if d.handle.is_some() && !d.no_box {
             self.open_manip_value(&d, window, cx);
         }
@@ -8078,8 +8135,8 @@ impl AssemblyView {
             return;
         }
         // Esc during a triad arrow / ring drag (button held): only the value box goes (live manip-feel-1118 m9).
-        if let Some(d) = self.drag.as_mut().filter(|d| d.started && !d.explode && !d.no_box && matches!(d.handle, Some(ManipHandle::Axis(_) | ManipHandle::Ring(_)))) {
-            d.no_box = true;
+        if self.drop_dragged_box() {
+            window.focus(&self.focus, cx);
             cx.notify();
             return;
         }

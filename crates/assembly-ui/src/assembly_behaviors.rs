@@ -454,6 +454,8 @@ pub struct AsmUi {
     pub insert_collapsed: HashSet<TabId>,
     /// Triad handle clicked (selected): right-clicking it opens its menu.
     pub manip_selected: Option<ManipHandle>,
+    /// The last drag was the triad's, with these instances selected.
+    pub after_triad_drag: Option<(AfterTriadDrag, Vec<InstanceId>)>,
     /// The floating mate toolbar's grip press: the pointer there (window) and the toolbar's anchor then.
     pub hud_grab: Arc<Mutex<(Point<Pixels>, glam::DVec2)>>,
     /// Insert dialog thumbnails.

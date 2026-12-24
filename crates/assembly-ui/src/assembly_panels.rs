@@ -368,12 +368,20 @@ pub struct MirrorRow {
     pub symmetric: Option<bool>,
 }
 
+/// What the triad's value box says: a distance (m) along an arrow, or an angle (rad) about a ring's axis.
+fn manip_text(handle: ManipHandle, value: f64, units: &noshape_units::UnitPrefs) -> String {
+    let q = if matches!(handle, ManipHandle::Ring(_)) { Quantity::radians(value) } else { Quantity::meters(value) };
+    noshape_units::format_quantity(q, units).replace('°', " deg")
+}
+
 pub struct ManipValue {
     pub handle: ManipHandle,
     pub axis: DVec3,
     pub center: DVec3,
     pub ids: Vec<InstanceId>,
     pub start: HashMap<InstanceId, Placement>,
+    /// How far the part went from `start`, along or about `axis` (m or rad; an angle never below zero).
+    pub value: f64,
     pub explode: bool,
     pub input: Entity<crate::quantity_field::QuantityInput>,
     _sub: Subscription,
@@ -2382,28 +2390,39 @@ impl AssemblyView {
     // ------------------------------------------------------------ typed manipulator values
 
     pub(super) fn open_manip_value(&mut self, d: &DragState, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(handle) = d.handle else { return };
+        // Plane drags and manipulator moves have no single typed value.
+        let Some(handle @ (ManipHandle::Axis(_) | ManipHandle::Ring(_))) = d.handle else { return };
         let units = self.units(cx);
-        let q = match handle {
-            ManipHandle::Axis(_) => Quantity::meters(d.value),
-            ManipHandle::Ring(_) => Quantity::radians(d.value),
-            // Plane drags and manipulator moves have no single typed value.
-            ManipHandle::Plane(_) | ManipHandle::Center => return,
-        };
+        // A ring turned the negative way: the same angle about the other direction (live hm1224-asm-triaddrag s72).
+        let (axis, value) = if matches!(handle, ManipHandle::Ring(_)) && d.value < 0.0 { (-d.plane_normal, -d.value) } else { (d.plane_normal, d.value) };
+        let text = manip_text(handle, value, &units);
+        // The drag goes on: its box follows, all selected.
+        if let Some(mv) = &mut self.manip_value {
+            (mv.axis, mv.value) = (axis, value);
+            let input = mv.input.clone();
+            // (A number typed while the handle is held stays in the box, the part following the pointer: live hm1224-asm-triad3.)
+            let typed = input.read(cx).state().read(cx).value() != input.read(cx).text();
+            if !typed && input.read(cx).text() != text {
+                Self::fill_manip_box(&input, text, window, cx);
+            }
+            return;
+        }
         use crate::quantity_field::{CommitVia, QuantityEvent, QuantityInput, QuantitySpec};
-        let text = noshape_units::format_quantity(q, &units).replace('°', " deg");
         // Live (behaviours "qa4 (10-23 a) (4)"): Onshape's canvas number box,
         // focused with the text selected; Enter / ↑ / ↓ move the part (from
         // where the drag started) and keep it open; a click on the canvas
         // discards the text.
-        let dim = if matches!(handle, ManipHandle::Axis(_)) { Dim::LENGTH } else { Dim::ANGLE };
-        let input = cx.new(|cx| QuantityInput::new(text, QuantitySpec::quantity(dim).canvas(), units, window, cx));
+        let spec = if matches!(handle, ManipHandle::Axis(_)) { QuantitySpec::quantity(Dim::LENGTH) } else { QuantitySpec::quantity(Dim::ANGLE).range(Some(0.0), Some(std::f64::consts::TAU)) };
+        let input = cx.new(|cx| QuantityInput::new(text, spec.canvas(), units, window, cx));
         let sub = cx.subscribe_in(&input, window, |this: &mut Self, _, ev: &QuantityEvent, window, cx| {
             match ev {
                 QuantityEvent::Committed(CommitVia::Enter | CommitVia::Step) => this.apply_manip_value(window, cx),
                 // Esc: the text reverts to the last committed value and the
-                // box blurs; it stays shown (live).
-                QuantityEvent::Escape => window.focus(&this.focus, cx),
+                // box blurs; it stays shown (live). With the handle still held the box goes.
+                QuantityEvent::Escape => {
+                    this.drop_dragged_box();
+                    window.focus(&this.focus, cx);
+                }
                 _ => {}
             }
         });
@@ -2412,11 +2431,64 @@ impl AssemblyView {
             s.focus(window, cx);
             s.select_all(window, cx);
         });
-        self.manip_value = Some(ManipValue { handle, axis: d.plane_normal, center: d.plane_point, ids: d.ids.clone(), start: d.start.clone(), explode: d.explode, input, _sub: sub });
+        self.manip_value = Some(ManipValue { handle, axis, center: d.plane_point, ids: d.ids.clone(), start: d.start.clone(), value, explode: d.explode, input, _sub: sub });
+        cx.notify();
+    }
+
+    fn fill_manip_box(input: &Entity<crate::quantity_field::QuantityInput>, text: String, window: &mut Window, cx: &mut Context<Self>) {
+        input.update(cx, |i, cx| i.set_text(text, window, cx));
+        let state = input.read(cx).state().clone();
+        state.update(cx, |s, cx| s.select_all(window, cx));
+    }
+
+    /// The value box of the arrow or ring being dragged: there from the first move, focused, all selected (live
+    /// hm1224-asm-triaddrag s8). A mate dialog keeps the keyboard, a fixed part has no box.
+    pub(super) fn show_drag_value(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.mate.is_some() || self.ui.fixed_drag.is_some() {
+            return;
+        }
+        let Some(d) = self.drag.take() else { return };
+        if !d.explode && !d.no_box {
+            self.open_manip_value(&d, window, cx);
+        }
+        self.drag = Some(d);
+    }
+
+    /// Esc while an arrow or ring is held: only its value box goes (live manip-feel-1118 m9). False when none is held
+    /// or its box is gone already.
+    pub(super) fn drop_dragged_box(&mut self) -> bool {
+        let Some(d) = self.drag.as_mut().filter(|d| d.started && !d.explode && !d.no_box && matches!(d.handle, Some(ManipHandle::Axis(_) | ManipHandle::Ring(_)))) else { return false };
+        d.no_box = true;
+        self.manip_value = None;
+        true
+    }
+
+    /// Where the drag of an arrow or a ring counts from: the last drag's start while its value box is open and the part is
+    /// where the box says (live hm1224-asm-triaddrag s24: 5.4 mm, then 1.2 mm back reads 4.2 mm; -triad5: 55 deg, then
+    /// back past the start reads 17.699 deg). An angle below zero turned against `axis`.
+    pub(super) fn triad_drag_goes_on(&self, handle: ManipHandle, axis: DVec3, ids: &[InstanceId]) -> Option<(HashMap<InstanceId, Placement>, f64)> {
+        let mv = self.manip_value.as_ref().filter(|mv| matches!(handle, ManipHandle::Axis(_) | ManipHandle::Ring(_)) && mv.handle == handle && mv.ids == ids && !mv.explode && !self.explode_edit)?;
+        let there = Self::manip_targets_for(handle, mv.axis, mv.center, mv.value, &mv.start).iter().all(|(id, p)| {
+            self.result.solved.placement(*id).is_some_and(|now| DVec3::from(now.translation).abs_diff_eq(DVec3::from(p.translation), 1e-9) && glam::DQuat::from_array(now.rotation).dot(glam::DQuat::from_array(p.rotation)).abs() > 1.0 - 1e-12)
+        });
+        there.then(|| (mv.start.clone(), if mv.axis.dot(axis) < 0.0 { -mv.value } else { mv.value }))
+    }
+
+    /// A click that changed nothing: the value box has the keyboard again, what was typed discarded.
+    pub(super) fn refocus_manip_value(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(mv) = &self.manip_value else { return };
+        let (input, text) = (mv.input.clone(), manip_text(mv.handle, mv.value, &self.units(cx)));
+        let state = input.read(cx).state().clone();
+        state.update(cx, |s, cx| s.focus(window, cx));
+        Self::fill_manip_box(&input, text, window, cx);
         cx.notify();
     }
 
     fn apply_manip_value(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        // The held handle says where the part goes: its value is back in the box (live hm1224-asm-triad3).
+        if self.drag.is_some() {
+            return self.refocus_manip_value(window, cx);
+        }
         let Some(mv) = &self.manip_value else { return };
         // Invalid: the box is pink and nothing moves (live).
         let Some(v) = mv.input.read(cx).value() else { return };
@@ -2450,20 +2522,21 @@ impl AssemblyView {
             if let Some((id, p0)) = first
                 && let Some(p) = self.result.solved.placement(id)
             {
-                let q = match handle {
-                    ManipHandle::Axis(_) => Some(Quantity::meters((DVec3::from(p.translation) - DVec3::from(p0.translation)).dot(axis))),
+                let went = match handle {
+                    ManipHandle::Axis(_) => Some((DVec3::from(p.translation) - DVec3::from(p0.translation)).dot(axis)),
                     ManipHandle::Ring(_) => {
                         let d = glam::DQuat::from_array(p.rotation) * glam::DQuat::from_array(p0.rotation).inverse();
                         let d = if d.w < 0.0 { -d } else { d };
-                        Some(Quantity::radians(2.0 * DVec3::new(d.x, d.y, d.z).dot(axis).atan2(d.w)))
+                        let turn = 2.0 * DVec3::new(d.x, d.y, d.z).dot(axis).atan2(d.w);
+                        Some(if turn < -1e-9 { turn + std::f64::consts::TAU } else { turn.max(0.0) })
                     }
                     ManipHandle::Plane(_) | ManipHandle::Center => None,
                 };
-                if let Some(q) = q {
-                    let text = noshape_units::format_quantity(q, &self.units(cx)).replace('°', " deg");
-                    input.update(cx, |i, cx| i.set_text(text, window, cx));
-                    let state = input.read(cx).state().clone();
-                    state.update(cx, |s, cx| s.select_all(window, cx));
+                if let Some(went) = went {
+                    if let Some(mv) = &mut self.manip_value {
+                        mv.value = went;
+                    }
+                    Self::fill_manip_box(&input, manip_text(handle, went, &self.units(cx)), window, cx);
                 }
             }
         }
@@ -2471,12 +2544,11 @@ impl AssemblyView {
         cx.notify();
     }
 
-    /// The box's text during a triad arrow or ring drag (live: the box is there from the start): the dragged distance
-    /// / angle, not yet editable.
+    /// The box's text during a triad arrow or ring drag: the dragged distance / angle.
     pub(super) fn manip_drag_text(&self, cx: &App) -> Option<String> {
         let d = self.drag.as_ref().filter(|d| d.started && !d.no_box && matches!(d.handle, Some(ManipHandle::Axis(_) | ManipHandle::Ring(_))))?;
-        let q = if matches!(d.handle, Some(ManipHandle::Axis(_))) { Quantity::meters(d.value) } else { Quantity::radians(d.value) };
-        Some(noshape_units::format_quantity(q, &self.units(cx)).replace('°', " deg"))
+        let value = if matches!(d.handle, Some(ManipHandle::Ring(_))) && !d.explode { d.value.abs() } else { d.value };
+        Some(manip_text(d.handle?, value, &self.units(cx)))
     }
 
     pub(super) fn render_manip_value(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {

@@ -2,7 +2,7 @@
 //! asm-feel 11-17): what lights and what a click or a box takes. They run under the GPU lock, and skip (saying so)
 //! where there is no adapter or its pick doesn't come back.
 
-use super::{AssemblyView, OverlayPick, SidePanel};
+use super::{AfterTriadDrag, AsmPickTarget, AssemblyView, OverlayPick, PickKind, SidePanel};
 use crate::doc_model::DocModel;
 use crate::gpu::Gpu;
 use glam::DVec2;
@@ -2610,15 +2610,13 @@ fn the_triads_ball_snaps_over_a_face_and_the_release_leaves_it_on_the_point(cx: 
 }
 
 /// Part 2 <1> clicked at its top face's centre in live's view of triad-click-1120 (Trimetric at 17.0 px/mm: Part 2's
-/// 20 mm along X 305 px, its 10 mm height 148 px), pressed at live's press point off the triad's centre and dragged
-/// 30 px right in steps: the handle hovered at the press, the box's texts during the drag and after it, the triad's
-/// centre and the part's transform before and after.
-fn triad_drag_as_live(cx: &mut TestAppContext, name: &str, press: DVec2, handle: crate::assembly_scene::ManipHandle) -> (Vec<String>, String, glam::DVec3, glam::DMat4, glam::DMat4) {
+/// 20 mm along X 305 px, its 10 mm height 148 px): the part and the point clicked.
+fn part_2_picked_as_live(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<AssemblyView>, InstanceId, DVec2) {
     let path = document(cx, name, |ctx| {
         call(ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 1" }));
         call(ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 2" }));
     });
-    let (window, view) = open_from_top(cx, &path, 2);
+    let (window, view) = open_from_top_on(cx, &path, true, |v| v.result.occurrences.len() == 2);
     let part = cx.update(|cx| view.read(cx).assembly(cx).and_then(|a| a.instances.iter().find(|i| i.name == "Part 2 <1>")).unwrap().id);
     let (lo, hi) = cx.update(|cx| view.read(cx).result.instance_bounds(part).unwrap());
     let top = glam::DVec3::new((lo.x + hi.x) * 0.5, (lo.y + hi.y) * 0.5, hi.z);
@@ -2643,6 +2641,14 @@ fn triad_drag_as_live(cx: &mut TestAppContext, name: &str, press: DVec2, handle:
     gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(w, Modifiers::default());
     wait_until(cx, window, &view, |v, _| !v.ui.entity_sel.is_empty());
     settle(cx, window, &view);
+    (window, view, part, c)
+}
+
+/// [`part_2_picked_as_live`], its triad pressed at live's press point off its centre and dragged
+/// 30 px right in steps: the handle hovered at the press, the box's texts during the drag and after it, the triad's
+/// centre and the part's transform before and after.
+fn triad_drag_as_live(cx: &mut TestAppContext, name: &str, press: DVec2, handle: crate::assembly_scene::ManipHandle) -> (Vec<String>, String, glam::DVec3, glam::DMat4, glam::DMat4) {
+    let (window, view, part, _) = part_2_picked_as_live(cx, name);
     let pose = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).result.occurrences.iter().find(|o| o.top() == part).unwrap().transform);
     let before = pose(cx);
     let centre = cx.update(|cx| view.read(cx).manipulator(cx).expect("a triad").origin);
@@ -2697,6 +2703,178 @@ fn the_triads_z_ring_turns_as_live(cx: &mut TestAppContext) {
     let (s, c) = 15f64.to_radians().sin_cos();
     assert!(turn.transform_vector3(glam::DVec3::Z).abs_diff_eq(glam::DVec3::new(s, 0.0, c), 1e-9) && turn.transform_vector3(glam::DVec3::Y).abs_diff_eq(glam::DVec3::Y, 1e-9), "15° about world Y: {turn:?}");
     assert!(turn.transform_point3(centre).abs_diff_eq(centre, 1e-9), "about the triad's centre {centre:?}: {turn:?}");
+}
+
+/// The triad's value box: its text and whether it has the keyboard with all of it selected.
+fn triad_box(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<AssemblyView>) -> Option<(String, bool)> {
+    cx.update_window(window, |_, window, cx| {
+        let state = view.read(cx).manip_value.as_ref()?.input.read(cx).state().clone();
+        let s = state.read(cx);
+        let all = s.selected_range() == (0..s.value().len());
+        Some((s.value().to_string(), all && gpui_kit::Focusable::focus_handle(s, cx).is_focused(window)))
+    })
+    .unwrap()
+}
+
+/// Part 2's triad handle pressed `press` px off the triad's centre and dragged by `by`; what the box says while held.
+fn drag_handle(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<AssemblyView>, handle: crate::assembly_scene::ManipHandle, press: DVec2, by: DVec2) -> Option<(String, bool)> {
+    let from = press + cx.update(|cx| view.read(cx).viewport.read(cx).project(view.read(cx).manipulator(cx).expect("a triad").origin).unwrap());
+    move_to(cx, window, view, from);
+    wait_until(cx, window, view, |v, _| v.manip_hover == Some(handle));
+    assert_eq!(cx.update(|cx| view.read(cx).manip_hover), Some(handle), "the handle under the press");
+    let mut held = None;
+    drag_with(cx, window, view, from, from + by, Modifiers::default(), |cx| held = triad_box(cx, window, view));
+    held
+}
+
+fn click_at(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<AssemblyView>, at: DVec2) {
+    move_to(cx, window, view, at);
+    cx.update(|cx| view.update(cx, |v, _| v.ui.last_click = None));
+    let w = at_window(cx, view, at);
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(w, Modifiers::default());
+    settle(cx, window, view);
+}
+
+/// Live hm1224-asm-triaddrag, -triad2 (two takes each), -triad3: the arrow's box has the keyboard, all selected, while
+/// held and after the release; the first click on empty space changes nothing; the same arrow dragged back counts on from
+/// the first drag; a number typed then is the distance from where the part was before both. Esc while held takes the box
+/// away, the selection stays at the next empty click and goes at the second.
+#[gpui::test]
+fn the_triads_box_keeps_the_keyboard_and_counts_on(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let (window, view, part, _) = part_2_picked_as_live(cx, "triad-box");
+    let (x, grab, empty) = (crate::assembly_scene::ManipHandle::Axis(0), DVec2::new(50.2, 14.5), DVec2::new(40.0, 40.0));
+    let place = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).result.occurrences.iter().find(|o| o.top() == part).unwrap().transform.w_axis.x);
+    let picked = |cx: &mut TestAppContext| cx.update(|cx| (view.read(cx).selected.len(), view.read(cx).ui.entity_sel.len()));
+    let before = place(cx);
+    let went = |cx: &mut TestAppContext| format!("{} mm", ((place(cx) - before) * 1e4).round() / 10.0);
+    let first = Some(("1.9 mm".to_string(), true));
+    assert_eq!(drag_handle(cx, window, &view, x, grab, DVec2::new(30.0, 0.0)), first, "while held");
+    assert_eq!(triad_box(cx, window, &view), first, "after the release");
+    let triad = cx.update(|cx| view.read(cx).manipulator(cx).unwrap().origin);
+    click_at(cx, window, &view, empty);
+    assert_eq!((picked(cx), triad_box(cx, window, &view)), ((1, 1), first.clone()), "an empty click changes nothing");
+    // Neither does a click on the triad itself (s20).
+    let ball = cx.update(|cx| view.read(cx).viewport.read(cx).project(triad).unwrap());
+    click_at(cx, window, &view, ball);
+    assert!(cx.update(|cx| view.read(cx).ui.manip_selected).is_some(), "the triad under the click");
+    assert_eq!((picked(cx), triad_box(cx, window, &view)), ((1, 1), first.clone()), "a click on the triad changes nothing");
+    let other = cx.update(|cx| {
+        let v = view.read(cx);
+        let (path, reference) = v.ui.entity_sel[0].clone();
+        let part_1 = v.assembly(cx).unwrap().instances.iter().find(|i| i.name == "Part 1 <1>").unwrap().id;
+        AsmPickTarget { path: vec![part_1; path.len()], reference, kind: PickKind::Face, occ: 0, anchor: None }
+    });
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        let selected = v.selected.clone();
+        v.ui.after_triad_drag = Some((AfterTriadDrag::Settled, selected));
+        v.ui.last_click = None;
+        v.click_select(Some(other), empty, false, w, cx);
+    }))
+    .unwrap();
+    settle(cx, window, &view);
+    assert_eq!((picked(cx), triad_box(cx, window, &view)), ((1, 1), first), "nor does one on the other part's face (live hm1224-asm-triad4)");
+    assert_eq!(cx.update(|cx| view.read(cx).manipulator(cx).unwrap().origin), triad);
+
+    let held = drag_handle(cx, window, &view, x, grab, DVec2::new(-10.0, 0.0));
+    let left = went(cx);
+    assert!(place(cx) > before && left != "1.9 mm", "part of the way back: {left}");
+    assert_eq!((held, triad_box(cx, window, &view)), (Some((left.clone(), true)), Some((left, true))), "the whole way, not the last drag's");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_input("12");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("enter");
+    settle(cx, window, &view);
+    assert_eq!((went(cx), triad_box(cx, window, &view)), ("12 mm".into(), Some(("12 mm".into(), true))), "typed: from where it was before both drags");
+
+    let from = grab + cx.update(|cx| view.read(cx).viewport.read(cx).project(view.read(cx).manipulator(cx).unwrap().origin).unwrap());
+    move_to(cx, window, &view, from);
+    wait_until(cx, window, &view, |v, _| v.manip_hover == Some(x));
+    drag_with(cx, window, &view, from, from - DVec2::new(30.0, 0.0), Modifiers::default(), |cx| {
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("escape");
+        assert!(cx.update(|cx| view.read(cx).manip_value.is_none() && view.read(cx).drag.is_some()), "Esc: the box goes, the drag doesn't");
+    });
+    assert_eq!((picked(cx), triad_box(cx, window, &view)), ((1, 1), None));
+    click_at(cx, window, &view, empty);
+    assert_eq!(picked(cx), (1, 1), "nor does an empty click after Esc");
+    click_at(cx, window, &view, empty);
+    assert_eq!(picked(cx), (0, 0), "the second one clears the selection");
+}
+
+/// Live hm1224-asm-triad3 (two takes): 7 typed while an arrow is held stays in its box, the part going on with the
+/// pointer and staying where it's let go; Enter while held puts the drag's value back, the part unmoved by it.
+#[gpui::test]
+fn a_number_typed_while_an_arrow_is_held_is_never_applied(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let (window, view, part, _) = part_2_picked_as_live(cx, "triad-held-typing");
+    let (x, grab) = (crate::assembly_scene::ManipHandle::Axis(0), DVec2::new(50.2, 14.5));
+    let place = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).result.occurrences.iter().find(|o| o.top() == part).unwrap().transform.w_axis.x);
+    for enter in [false, true] {
+        let from = grab + cx.update(|cx| view.read(cx).viewport.read(cx).project(view.read(cx).manipulator(cx).unwrap().origin).unwrap());
+        move_to(cx, window, &view, from);
+        wait_until(cx, window, &view, |v, _| v.manip_hover == Some(x));
+        let mut at_typing = f64::NAN;
+        drag_with(cx, window, &view, from, from + DVec2::new(30.0, 0.0), Modifiers::default(), |cx| {
+            let dragged = triad_box(cx, window, &view);
+            at_typing = place(cx);
+            gpui_kit::VisualTestContext::from_window(window, cx).simulate_input("7");
+            assert_eq!(triad_box(cx, window, &view).map(|b| b.0).as_deref(), Some("7"));
+            if enter {
+                gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("enter");
+                frames(cx, window, &view);
+                assert_eq!(triad_box(cx, window, &view), dragged, "Enter: the drag's value again");
+            }
+            assert_eq!(place(cx), at_typing, "typing moves nothing");
+            let on = at_window(cx, &view, from + DVec2::new(40.0, 0.0));
+            gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(on, Some(MouseButton::Left), Modifiers::default());
+            frames(cx, window, &view);
+            assert!(place(cx) > at_typing, "the part goes on with the pointer");
+            let text = triad_box(cx, window, &view).unwrap().0;
+            assert_eq!(text == "7", !enter, "{text}");
+        });
+        assert!(place(cx) >= at_typing - 1e-9, "the part stays where it was let go");
+        assert_eq!(triad_box(cx, window, &view).unwrap().0 == "7", !enter, "after the release");
+    }
+}
+
+/// Live hm1224-asm-triaddrag s72, s104 (two takes), -triad5: a ring turned the negative way shows its angle without a
+/// minus, turned again it counts on from the first drag's start, a typed angle keeps the side it stands on, and the turned part picked again has its triad along its own axes.
+#[gpui::test]
+fn a_ring_shows_no_minus_and_a_picked_parts_triad_lies_on_its_axes(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let (window, view, part, c) = part_2_picked_as_live(cx, "triad-turned");
+    let turned = Some(("20 deg".to_string(), true));
+    let held = drag_handle(cx, window, &view, crate::assembly_scene::ManipHandle::Ring(2), DVec2::new(0.0, -91.3), DVec2::new(-30.0, 0.0));
+    assert_eq!((held, triad_box(cx, window, &view)), (turned.clone(), turned));
+    let x = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).result.occurrences.iter().find(|o| o.top() == part).unwrap().transform.x_axis.truncate());
+    let (s, k) = (-20f64).to_radians().sin_cos();
+    assert!(x(cx).abs_diff_eq(glam::DVec3::new(k, 0.0, -s), 1e-9), "-20° about world Y: {:?}", x(cx));
+
+    // The ring went with the part: held where the Z arrow's tip is now and turned part of the way back, then 30 typed.
+    let turn = |cx: &mut TestAppContext| -x(cx).z.atan2(x(cx).x).to_degrees();
+    let tip = cx.update(|cx| {
+        let v = view.read(cx);
+        let m = v.manipulator(cx).unwrap();
+        let on = |z: glam::DVec3| v.viewport.read(cx).project(m.origin + z * 1e-3).unwrap() - v.viewport.read(cx).project(m.origin).unwrap();
+        on(m.z()) * (91.3 / on(glam::DVec3::Z).length())
+    });
+    let held = drag_handle(cx, window, &view, crate::assembly_scene::ManipHandle::Ring(2), tip, DVec2::new(15.0, 0.0));
+    let left = turn(cx);
+    assert!(left < -2.0 && left > -18.0, "part of the way back: {left}");
+    assert_eq!(held, Some((format!("{} deg", (left.abs() * 1e3).round() / 1e3), true)), "the whole turn from the start");
+    for typed in [30.0, 20.0] {
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_input(&typed.to_string());
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("enter");
+        settle(cx, window, &view);
+        assert!((turn(cx) + typed).abs() < 1e-6, "{typed} typed, on the side it stands on: {}", turn(cx));
+    }
+    cx.update_window(window, |_, _, cx| view.update(cx, |v, cx| {
+        v.clear_selection();
+        v.refresh_scene(false, cx);
+    }))
+    .unwrap();
+    settle(cx, window, &view);
+    click_at(cx, window, &view, c);
+    let triad = cx.update(|cx| view.read(cx).manipulator(cx).expect("a triad"));
+    assert!(triad.x().abs_diff_eq(x(cx), 1e-9), "along the part's X: {:?} for {:?}", triad.x(), x(cx));
 }
 
 /// Qa EXPLODE-DRAG-NO-STEP-DIALOG / FEEL-EXPLODE-PICKED-INSTANCE-LOOK (live workflow 24 s03-s10): editing an exploded
