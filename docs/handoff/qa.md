@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-24 12:15)
+# QA handoff (agent qa; current state only, updated 2026-12-24 13:02)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,31 +7,26 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-24 12:15 UTC)
-Waiter: `bash /root/qa-scratch/bin/wait5.sh` (run_in_background, timeout 7200000; re-arm after each fire): every new "qa cut" line in /tmp/lead/qa-alerts fires it. Results and PENDING lines: /root/qa-scratch/scores-1212.txt. agent_status right before every message.
-**The candidate is release/v0.4.112 = 8540ef55032f52542d309c83c25d0b9f36cd0b2d, CI 51580978095** (lead 12:04). It is 15408ccc516fc59bfb2fcf736d34903cc0d8d5fd without skasm's db14a6ff8c (compared: crates/scene/src/sketch_mode.rs, one line in part-studio-ui's sketch.rs, one in the release notes), so every CLI result of 15408ccc counts and isn't repeated; only the old look and the clicks come from 8540ef55. CI 51576835062 was cancelled, not red.
-**Wanted: status to the lead at 14:30 (done, running, missing), verdict by about 14:45 so that 17:00 holds. Anything red goes to the lead at once.**
-Paths below are under /root/qa-scratch; "slot" = vibe2's.
-| check | state 12:15 | where |
+## RESUME HERE (12-24 13:02 UTC)
+Waiter: `bash /root/qa-scratch/bin/wait5.sh` (run_in_background, timeout 7200000; re-arm after each fire): every new "qa cut" line in /tmp/lead/qa-alerts fires it. Results and PENDING lines: /root/qa-scratch/scores-1212.txt. agent_status right before every message; ids only from the roster.
+**8540ef55 (= 15408ccc without db14a6ff8c) is WITHDRAWN** (lead 12:5x), by two Shells only the Mac shows: P0 SHELL-BRITATAP-REFUSED (v0.4.111's body is right, checked point by point; the wall check has to change) and P1 SHELL-CRASH957-ENDLESS. The next sha, expected about 15:15, holds bool's fixes: the loft fix, a higher step limit for Shells of offset sheets, crash957, the wall check. 17:00 depends on it ("rather late than ship a refused Shell").
+**No more Shell checks on 15408ccc.** What runs no Shell counts for the next sha (lead). Paths below are under /root/qa-scratch.
+| check on 15408ccc | state 13:02 | where |
 |---|---|---|
-| Ok -> Error, 253 documents | **done: 0** | compat/featspeed/15408ccc-okerr.txt |
-| feature times, 253 documents | **done**: slower only stall Shell 3 and 7, delete-crash Shell 1 and 2 (exempt) and those two totals | compat/featspeed/15408ccc.txt |
-| timing alone, 12 fixed rows | **done** (ymini 12:06 to 12:11:04, before bool's build there at 12:13): 10 ok; HOLD cli-suppress-stall 0.77 -> 1.25 s and cli-delete-crash 0.88 -> 1.13 s = only the exempt Shells | compat/abmac-rest-15408ccc.txt.tmp |
-| timing, confirm rows | to come, after the 195 documents (ymini2) | same file, then without .tmp |
-| loftmir-loft's Shell (P0) | **done: Ok 3 of 3 at 30 s and at 100 s**, v0.4.111's body (CLI of bool's ac4db7dcc1) | compat/ac4db7dc-boolfix.txt |
-| Shell picks 1 mm | **done (bool)**: 652 picks, 0 worse, 0 not measured | bool's message; vibe2 ~/tmp/shellpicks.GCgqbm |
-| Shell picks 2 mm, then 211 cases (runloft.sh) | running in the slot / next; bool sends both results | vibe2 ~/tmp/bool/walls |
-| private documents | **done on 3ce99c93**: only dock and AppleWatchDock differ, their rib fillets build now (wanted); not run on the candidate itself | compat/3ce99c93-priv.txt |
-| clicks through a plane | **done on 8540ef55: 18 of 18** | spark ~/agents/qa-parity/oldlook-8540ef55/host.log |
-| old look | running on spark since 12:09 (168 takes) | same, then suites/oldlook/8540ef55.txt, alert |
-| single fillets, fillet picks (3 lists) | slot, behind bool's two | compat/15408ccc-fil1.txt, -picks.txt |
-| 195 documents (compat), MACDIFF's Linux half, private shapes, reopened patterns | slot, behind bool's two | compat/15408ccc.txt, compat/mac/, -reopen.txt |
-| shapes, knurls, Boundary surfaces | ymini2 (first there until about 14:50) | compat/15408ccc-shapes-final.txt, -knurls.txt, -patches.txt |
-| Shell picks never tried (18 documents where v0.4.111's kept run stopped at 150 s, about 150 picks) | slot, last; unit qa-shellgap | compat/15408ccc-shellgap.txt |
-| CI on 3 systems | 5 jobs green, 12 running | gh run view 51580978095 |
-- vibe2's slot: the lead's script puts every ticket but bool's two into ~/.slot-aside-bool and brings them back when both are done (or after 100 min). Mine look gone from ~/.slot-q meanwhile: that is right. **If runloft.sh hasn't started by 12:45, tell the lead**, who then puts mine first.
-- After qa-shellgap: tell bool (b94ca62b…, id from the roster) whether NEVER TRIED lines are left; bool runs those with onepick.py by 14:30. Then merge its v0.4.111 results (vibe2 ~/keep/qa/picks/gap-0.4.111-15408ccc.json, field "old") into old-0.4.111.json, second copy here; until then shellpicks.sh says NOT green for those documents.
-- **Verdict**: read each list, then `bin/candalias.sh 15408ccc516fc59bfb2fcf736d34903cc0d8d5fd 8540ef55032f52542d309c83c25d0b9f36cd0b2d` (copies the results to the new sha's names, not tried yet), `bin/cand1225.sh verdict 8540ef55032f52542d309c83c25d0b9f36cd0b2d`, GO or NO-GO to the lead with what isn't measured. cand1225.sh itself (unit qa-cand1225, log compat/cand1223-15408ccc.log) never says clean: it looks at the cancelled CI and at 15408ccc's old look. compat/cut-pin holds 15408ccc until the verdict form sets it.
+| Ok -> Error, 253 documents; feature times | done: 0; slower only the exempt Shells | compat/featspeed/15408ccc-okerr.txt, .txt |
+| timing alone, 12 fixed rows | done: 10 ok, 2 HOLD = only the exempt Shells | compat/abmac-rest-15408ccc.txt.tmp |
+| fillet picks 1653, single fillets 42 | done: 2 worse = the two known RAIL-EDGE P2s; never tried: 6 edges of c2-config-parts-screws, 2 of c2-loft-paths-guides | compat/15408ccc-picks.txt, -fil1.txt |
+| knurls, clicks through a plane, 195 documents | done: 7 of 7; 18 of 18; ALL-SAME | compat/15408ccc-knurls.txt, compat/15408ccc.txt |
+| reopened patterns | done: 6 differ, the same six as c41700a5's (5 surfaces on purpose, KNIFE-KEPT-EDGE); the app part waits for a green with it (unit qa-reopen-15408ccc) | compat/15408ccc-reopen.txt |
+| private shapes, private Boundary surfaces, MACDIFF | running / queued in vibe2's slot | compat/walks-15408ccc.log, -patches.txt, mac/ |
+| old look, 168 takes | replaying its differences on spark since 12:4x, already more "REAL" rows than c41700a5's 8 | spark ~/agents/qa-parity/oldlook-8540ef55/host.log, then suites/oldlook/8540ef55.txt |
+| bool's Shell picks (1 and 2 mm) and 211 cases | 0 worse on vibe2, but vibe2's 30 s CPU limit hides Shells the Macs build: 172 picks fail there after 20 s or more in v0.4.111 | |
+**Shell picks on ymini2 (lead 12:58)**: bin/macpicks.py (there ~/noshape-host/agents/qa-cut/qa-shells), 3 lanes, nice 19, outside the build slot, never beside a timing run; load over 12: tell the lead. Order in macpicks/jobs.json: the 172 near the limit and britatap, the 20 documents of the never-tried picks, then the rest, 55 documents x 16 picks x 2 sizes. v0.4.111's half runs since 12:59 (old.log, old-0.4.111.jsonl; unit qa-macpicks-old copies it to macpicks/ and alerts; the same command goes on where it stopped):
+  `cd ~/noshape-host/agents/qa-cut/qa-shells; RAYON_NUM_THREADS=4 nohup nice -n 19 python3 -u macpicks.py run ../cli/<full sha> docs jobs.json <name>.jsonl 3 > <old|new>.log 2>&1 & echo $! > <old|new>.pid` with <name> = old-0.4.111 or new-<sha8>; then unit `bin/macpicks-watch.sh <name>` (compares: WORSE, DIFFERS, OUT OF TIME = an error at 24 s or more, never green; HANG).
+**First task on waking: one script for the next sha**, so that it starts at once: macOS CLI (as abmac.sh / maclin-early.sh build it), then macpicks new; vibe2: boolfix.sh (loftmir-loft at 30 and 100 s, Shell picks 1 and 2 mm), bool's 211 cases (vibe2 ~/tmp/bool/walls/runloft.sh), featspeed.sh on the documents with a Shell (its Shell rows), Ok -> Error, private documents (dock has Shells), then britatap and crash957 alone (onepick.py works on macOS now). candalias.sh carries the rest to the new sha's names (not tried yet), then `bin/cand1225.sh verdict <sha>`; compat/cut-pin holds 15408ccc until then.
+- **Old look, when it ends** (lead): report only differences that replay, and say for each whether v0.4.111 has it too; earlier list to compare with: suites/oldlook/c41700a5.txt (8 real, 7 partly).
+- bool's new pick scripts are in use since 12:32 (a CLI ended by -15 / -9 is tried once more, then NOT MEASURED): vibe2 ~/keep/qa/picks, bin, store/sig.py; before: keep-copy/picks-old1224. earlyoom on vibe2 ended 4 CLIs at 12:06 to 12:07: look at `sudo -n journalctl -u earlyoom` before a verdict.
+- compat/picks/gap-0.4.111-15408ccc-mac.json is from the Mac and lacks 7 documents (copied without their -wal): don't merge it into vibe2's old-0.4.111.json.
 **Accepted for this cut**: slower Shells (DECISIONS 9e7d43d781): cli-suppress-stall 3 and 7, cli-suppress-segv 6, cli-delete-crash 1 and 2; also cli-suppress-stall Chamfer 6 and the dock (P2 DOCK-RIB-ROUND-SPEED). RAIL-EDGE-FILLET-ALONE (P2): two 1 mm edges without propagation, linear-rail -91.0196 and cli-draft-segv -20, Ok -> Error: they don't hold the release, but show as "worse" in the picks and single fillets.
 **Stopped today**: qa-compat-loop (11:11, for bool's build; start it again after the release: `systemd-run -q --unit qa-compat-loop -p WorkingDirectory=/root/qa-scratch -E HOME=/root -E PATH=$PATH /usr/bin/bash bin/compat-loop3.sh`), qa-sparkold and the picks on spark (they run on vibe2).
 **Closed today**: P0 SHELL-LOFT-REFUSED's cause = the wall check of cf0df0bac0 (OCCT's classifier wrong in the middle of a loft's wall), fixed by ac4db7dcc1; the ticket is bool's to close when it lands on main. Core's P0 of the fillets (c61c010a56). Open P2s only in TICKETS: SHELL-LOFT-NEAR-CPU-LIMIT (bool), FILLET-REFUSAL-MINUTES (core).
