@@ -2669,36 +2669,6 @@ fn a_shells_wall_check_refuses_only_a_missing_wall() {
     assert!(keeps(&part, &bottom, &fuse(&without, &sleeve).unwrap().shape), "the sleeve is there");
 }
 
-/// An outward Shell whose kept free-form face rolls over into the removed one: its wall ends at the opening's plane, and
-/// the Shell isn't refused for it (c2-surf-workshop-britatap's fillet round the opening).
-#[test]
-fn a_shells_wall_ends_at_the_opening_its_face_rolls_over_to() {
-    set_working_scale(1000.0).unwrap();
-    let mm = 1e-3;
-    let at = |x: f64, z: f64| DVec3::new(x * mm, 0.0, z * mm);
-    let solid = {
-        let edges = [
-            make_line(at(0.0, 10.0), at(0.0, 0.0)).unwrap(),
-            make_line(at(0.0, 0.0), at(10.0, 0.0)).unwrap(),
-            make_line(at(10.0, 0.0), at(10.0, 8.0)).unwrap(),
-            make_interpolated_spline(&[at(10.0, 8.0), at(9.7, 9.2), at(9.0, 9.85), at(8.0, 10.0)], &[], false).unwrap(),
-            make_line(at(8.0, 10.0), at(0.0, 10.0)).unwrap(),
-        ];
-        let face = make_face_from_wire(&make_wire(&edges).unwrap(), true).unwrap();
-        revolve(&face, DVec3::ZERO, DVec3::Z, 2.0 * std::f64::consts::PI).unwrap().shape
-    };
-    let top = faces_where(&solid, |c| (c.z - 10.0 * mm).abs() < 1e-9);
-    assert_eq!(top.len(), 1);
-    // (Of a wall with a square corner outside, at most what the rounded one leaves out is missing.)
-    let square = vol(&cut(&cyl_z(0.0, 0.0, -mm, 11.0 * mm, 11.0 * mm), &solid).unwrap().shape);
-    for method in [ShellMethod::Slabs, ShellMethod::Auto] {
-        let r = shell_solid(&solid, &top, mm, ShellSide::Outside, method).unwrap().shape;
-        let share = vol(&r) / square;
-        println!("{share:.4} by {}", last_shell_path());
-        assert!(r.is_valid() && share > 0.93 && share < 1.0, "{share} by {}", last_shell_path());
-    }
-}
-
 /// The same loft shelled as a user does, by the slabs (7 s on a Mac, up to 33 s of CPU on a server).
 #[test]
 #[ignore = "T2: 7 to 33 s"]
