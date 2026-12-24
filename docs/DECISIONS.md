@@ -688,3 +688,11 @@ feature_times.py still apply (Booleans and blends call these sums to accept a re
   20 mm walls and builds at 19.9 mm). Ours says the same, from the release after v0.4.112. This is the one allowed Ok -> Error of a Shell: nothing is lost, the part was never hollowed.
 - Still Ok: a closed hollow behind a rim that stays whole (a sleeve on a block), any opening however narrow, and several removed faces of which only some open.
 - The gate lists every case, public document and private document that changes, by name; each must be a Shell that hollowed nothing. In a saved document the features after it must come out as before.
+
+## 12-24 15:58: two last Shell questions of v0.4.112 (lead; qa's GO on 9dae17cfa8)
+
+- c2-config-parts-links, Shell 1 mm at (2.0187, 3.0002, 1.8098): 0.75 -> 1.56 s, same body. Over the 20 % / 0.1 s rule, exempt for this one cut: it is one of 1,688 test picks, in no saved document,
+  and none of 253 documents is slower but for the Shells exempted at 10:52. bool brings it back with them for the next release: P1.
+- motor-mount-jack, Shell 1 mm inwards at (0, 0, 113.494): an error in v0.4.111, now Ok with its opening whole. Not a wrong body: the removed cone face is nowhere more than 0.71 mm from a face that stays, so
+  1 mm walls cover all of it, and the rest is hollow with full walls. It is the closed hollow behind a whole rim that live makes of the sleeve on a block. Live hasn't been asked for this shape itself.
+  The refusal of Shells that open nothing must let it through.
