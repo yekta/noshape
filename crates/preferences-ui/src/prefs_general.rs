@@ -90,7 +90,7 @@ fn labelled_with(label: &str, control: impl IntoElement, beside: Option<AnyEleme
     let name = crate::ui_script::in_section(label);
     // The mark on the control alone (a row's child is as wide as its content).
     let row = h_flex().gap(px(5.)).child(crate::ui_script::mark(div().child(control), || format!("field:{name}"))).children(beside);
-    v_flex().gap(px(9.)).child(div().text_size(px(14.)).text_color(p().text).child(tr(label))).child(row)
+    v_flex().gap(px(9.)).child(div().text_size(px(14.)).text_color(p().text).map(noshape_ui::page_label).child(tr(label))).child(row)
 }
 
 /// A 250 × 34 browser select, or its greyed look when `enabled` is false.
@@ -114,6 +114,7 @@ fn select(id: &'static str, options: Vec<String>, at: usize, enabled: bool, w: f
         .bg(rgb(0xeaeaea))
         .text_size(px(14.))
         .text_color(pal.text)
+        .map(noshape_ui::page_select_off)
         .child(div().flex_1().truncate().child(options.get(at).cloned().unwrap_or_default()))
         .child(os::glyph(os::GLYPH_CARET, 8., gpui_kit::rgb_static(0x777777)))
         .into_any_element()
@@ -189,6 +190,9 @@ impl Default for ThemingPrefsView {
 fn radio(on: bool) -> Div {
     let dark = noshape_scene::palette::is_dark();
     let d = div().size(px(14.)).flex_none().rounded_full().flex().items_center().justify_center();
+    if noshape_ui::floating() {
+        return noshape_ui::page_radio(d, on);
+    }
     if on {
         // Bootstrap's checked radio, both themes: a #0d6efd disc, white dot.
         d.bg(gpui_kit::rgb_static(0x0d6efd)).child(div().size(px(6.)).rounded_full().bg(gpui_kit::rgb_static(0xffffff)))
@@ -217,6 +221,7 @@ impl Render for ThemingPrefsView {
                         .cursor_pointer()
                         .text_size(px(14.))
                         .text_color(pal.text)
+                        .map(noshape_ui::page_label)
                         .child(radio(edited == dark))
                         .child(tr(label))
                         .children(extra)
@@ -225,12 +230,12 @@ impl Render for ThemingPrefsView {
                             cx.notify();
                         })),
                 )
-                .child(div().pl(px(22.)).pt(px(2.)).text_size(px(12.)).text_color(gpui_kit::rgb_static(if noshape_scene::palette::is_dark() { 0xbbbbbb } else { 0x777777 })).child(tr(note)))
+                .child(div().pl(px(22.)).pt(px(2.)).text_size(px(12.)).text_color(gpui_kit::rgb_static(if noshape_scene::palette::is_dark() { 0xbbbbbb } else { 0x777777 })).map(noshape_ui::page_note).child(tr(note)))
         };
         // Live dk-900: a blue "beta" pill and a (?) after "Dark mode".
         let beta = h_flex()
             .gap(px(6.))
-            .child(div().px(px(5.)).h(px(16.)).flex().items_center().rounded(px(8.)).bg(gpui_kit::rgb_static(0x1651b0)).text_size(px(10.)).font_weight(FontWeight::BOLD).text_color(gpui_kit::rgb_static(0xffffff)).child("beta"))
+            .child(div().px(px(5.)).h(px(16.)).flex().items_center().rounded(px(8.)).bg(gpui_kit::rgb_static(0x1651b0)).text_size(px(10.)).font_weight(FontWeight::BOLD).text_color(gpui_kit::rgb_static(0xffffff)).map(noshape_ui::page_badge).child("beta"))
             .child(help("pref-dark-help", "Dark mode is a limited feature and is currently not available in Drawings, PCB Studio and any external apps.", cx))
             .into_any_element();
         section(
@@ -515,7 +520,7 @@ impl Render for LabsPrefsView {
         let check_row = |id: &'static str, checked: bool, label: SharedString| h_flex().id(id).map(|d| {
             let name = crate::ui_script::note_control(&label, "checkbox", serde_json::json!(checked));
             crate::ui_script::mark(d, || format!("checkbox:{name}"))
-        }).h(px(21.)).gap(px(3.)).text_size(px(13.33)).text_color(pal.text).cursor_pointer().child(PreferencesView::checkbox_box(checked)).child(label);
+        }).h(px(21.)).gap(px(3.)).text_size(px(13.33)).text_color(pal.text).map(noshape_ui::page_label).cursor_pointer().child(PreferencesView::checkbox_box(checked)).child(label);
         // (A guide section: noshape links to its offline guide, not Onshape's help.)
         let external = |id: &'static str, label: &'static str, help: &'static str, cx: &App| {
             div()
@@ -536,7 +541,7 @@ impl Render for LabsPrefsView {
             v_flex()
                 .child(
                     check_row("pref-labs", on, tr("Enable users to access experimental, proof of concept features."))
-                        .child(div().id("pref-labs-learn").ml(px(4.)).font_weight(FontWeight::BOLD).text_color(rgb(0x1651b0)).underline().child(tr("Learn more.")).on_click(|_, _, cx| {
+                        .child(div().id("pref-labs-learn").ml(px(4.)).font_weight(FontWeight::BOLD).text_color(rgb(0x1651b0)).map(noshape_ui::page_link).underline().child(tr("Learn more.")).on_click(|_, _, cx| {
                             cx.stop_propagation();
                             noshape_app_core::help::open("Noshape Labs", cx);
                         }))
@@ -600,6 +605,7 @@ impl Render for UpdatesPrefsView {
                         .gap(px(3.))
                         .text_size(px(13.33))
                         .text_color(pal.text)
+                        .map(noshape_ui::page_label)
                         .cursor_pointer()
                         .child(PreferencesView::checkbox_box(on))
                         .child(tr("Check for updates and download them in the background"))
@@ -610,7 +616,7 @@ impl Render for UpdatesPrefsView {
                             cx.notify();
                         })),
                 )
-                .child(div().pl(px(16.)).pt(px(2.)).text_size(px(12.)).text_color(gpui_kit::rgb_static(if noshape_scene::palette::is_dark() { 0xbbbbbb } else { 0x777777 })).child(tr("A banner says when an update is ready; it is installed when you restart Noshape."))),
+                .child(div().pl(px(16.)).pt(px(2.)).text_size(px(12.)).text_color(gpui_kit::rgb_static(if noshape_scene::palette::is_dark() { 0xbbbbbb } else { 0x777777 })).map(noshape_ui::page_note).child(tr("A banner says when an update is ready; it is installed when you restart Noshape."))),
         )
     }
 }

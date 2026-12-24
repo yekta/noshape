@@ -19,7 +19,7 @@ impl MaterialLibrariesView {
 /// rule from the content edge, the section's content 15 px in (live prefs/04–05).
 fn heading(title: &'static str) -> Div {
     let pal = p();
-    v_flex().pl(px(15.)).child(h_flex().ml(px(-15.)).h(px(32.)).pl(px(15.)).border_b_1().border_color(pal.text).child(div().text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child(title)))
+    v_flex().pl(px(15.)).child(h_flex().ml(px(-15.)).h(px(32.)).pl(px(15.)).border_b_1().border_color(pal.text).map(noshape_ui::page_section).child(div().text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).map(noshape_ui::page_section_name).child(title)))
 }
 
 /// Material libraries table: three 425 px columns (cells 22 px in; they
@@ -52,18 +52,22 @@ impl Render for MaterialLibrariesView {
                 .id(id)
                 .map(|d| crate::ui_script::mark(d, || format!("button:{name}")))
                 .mr(px(15.))
-                .h(px(26.))
-                .px(px(8.))
                 .flex_none()
-                .flex()
-                .items_center()
-                .rounded(px(3.5))
-                // #1651b0 in both themes (live dk-pref-toolbar-sketch-hover).
-                .bg(gpui_kit::rgb_static(0x1651b0))
-                .text_size(px(12.))
-                .text_color(gpui_kit::rgb_static(0xffffff))
-                .cursor_pointer()
-                .hover(|d| d.bg(p().accent_hover))
+                .map(|d| match noshape_ui::floating() {
+                    true => noshape_ui::page_row_button(d),
+                    false => d
+                        .h(px(26.))
+                        .px(px(8.))
+                        .flex()
+                        .items_center()
+                        .rounded(px(3.5))
+                        // #1651b0 in both themes (live dk-pref-toolbar-sketch-hover).
+                        .bg(gpui_kit::rgb_static(0x1651b0))
+                        .text_size(px(12.))
+                        .text_color(gpui_kit::rgb_static(0xffffff))
+                        .cursor_pointer()
+                        .hover(|d| d.bg(p().accent_hover)),
+                })
                 .child("Remove")
                 .on_click(cx.listener(move |_, _: &ClickEvent, _, cx| {
                     f();
@@ -75,7 +79,7 @@ impl Render for MaterialLibrariesView {
         // the cells line up with their titles at every width.
         let action = || h_flex().flex_none().w(px(90.));
         // Live (prefs/1919): rows 42 px, the text 43 px under the header's.
-        let row = |name: String, document: String, owner: String, button: Stateful<Div>| h_flex().h(px(42.)).text_size(px(14.)).text_color(pal.text).child(cell(name)).child(cell(document)).child(cell(owner)).child(div().flex_1()).child(action().justify_end().child(button));
+        let row = |name: String, document: String, owner: String, button: Stateful<Div>| h_flex().h(px(42.)).text_size(px(14.)).text_color(pal.text).map(noshape_ui::page_label).child(cell(name)).child(cell(document)).child(cell(owner)).child(div().flex_1()).child(action().justify_end().child(button));
         let mut lib_rows: Vec<AnyElement> = Vec::new();
         if crate::material_libraries::onshape_listed() {
             let b = remove("matlib-remove-onshape".into(), "Noshape Material Library", cx, Box::new(|| crate::material_libraries::set_onshape_listed(false)));
@@ -106,7 +110,7 @@ impl Render for MaterialLibrariesView {
                             .mt(px(19.))
                             // Live: the table stops 15 px before the rule's end.
                             .mr(px(15.))
-                            .child(h_flex().h(px(44.)).border_b_1().border_color(gpui_kit::rgb_static(if noshape_scene::palette::is_dark() { 0x555555 } else { LIB_RULE })).text_size(px(14.)).font_weight(FontWeight::BOLD).text_color(pal.text).child(cell("Library".into())).child(cell("Document".into())).child(cell("Owner".into())).child(div().flex_1()).child(action()))
+                            .child(h_flex().h(px(44.)).border_b_1().border_color(gpui_kit::rgb_static(if noshape_scene::palette::is_dark() { 0x555555 } else { LIB_RULE })).text_size(px(14.)).font_weight(FontWeight::BOLD).text_color(pal.text).map(noshape_ui::page_head).child(cell("Library".into())).child(cell("Document".into())).child(cell("Owner".into())).child(div().flex_1()).child(action()))
                             .children(lib_rows),
                     )
                     // Live (prefs/05): [Add material library…] under the table

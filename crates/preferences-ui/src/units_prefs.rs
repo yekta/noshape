@@ -121,6 +121,7 @@ impl UnitsPrefsView {
             .cursor_pointer()
             .text_size(px(14.))
             .text_color(pal.text)
+            .map(|d| noshape_ui::page_select(d, width, open))
             .child(div().flex_1().min_w_0().truncate().child(label))
             // Chrome's select arrow: an 8 × 5 `#777` triangle (live prefs/01).
             .child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., gpui_kit::rgb_static(0x777777)))
@@ -172,7 +173,7 @@ impl Render for UnitsPrefsView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let pal = p();
         let changed = self.edited != self.saved;
-        let label = |t: String| div().h(px(21.)).text_size(px(14.)).line_height(px(21.)).text_color(pal.text).child(t);
+        let label = |t: String| div().h(px(21.)).text_size(px(14.)).line_height(px(21.)).text_color(pal.text).map(noshape_ui::page_label).child(t);
         let mut rows: Vec<AnyElement> = Vec::new();
         for (i, (name, unit, dec)) in self.rows().into_iter().enumerate() {
             let (unit, dec) = (self.select(unit, format!("Units › {name}"), cx), self.select(dec, format!("Units › {name} › Display decimals"), cx));
@@ -200,7 +201,8 @@ impl Render for UnitsPrefsView {
                     .pl(px(15.))
                     .border_b_1()
                     .border_color(pal.text)
-                    .child(div().text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child("Units")),
+                    .map(noshape_ui::page_section)
+                    .child(div().text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).map(noshape_ui::page_section_name).child("Units")),
             )
             .child(
                 v_flex()
@@ -234,15 +236,19 @@ impl Render for UnitsPrefsView {
                                     crate::ui_script::note_field(|| serde_json::json!({ "label": "Units › Save changes", "kind": "button", "value": changed }));
                                     crate::ui_script::mark(d, || "button:Units › Save changes".into())
                                 })
-                                .h(px(34.))
-                                .px(px(10.5))
-                                .flex()
-                                .items_center()
-                                .rounded(px(5.25))
-                                .bg(gpui_kit::rgb_static(0x1651b0))
-                                .text_size(px(14.))
-                                .text_color(gpui_kit::rgb_static(0xffffff))
-                                .when(!changed, |d| d.opacity(0.4))
+                                .map(|d| match noshape_ui::floating() {
+                                    true => noshape_ui::page_button(d, changed),
+                                    false => d
+                                        .h(px(34.))
+                                        .px(px(10.5))
+                                        .flex()
+                                        .items_center()
+                                        .rounded(px(5.25))
+                                        .bg(gpui_kit::rgb_static(0x1651b0))
+                                        .text_size(px(14.))
+                                        .text_color(gpui_kit::rgb_static(0xffffff))
+                                        .when(!changed, |d| d.opacity(0.4)),
+                                })
                                 .when(changed, |d| {
                                     d.cursor_pointer().on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                                         // The Decimal format section saves its own field.
@@ -290,7 +296,8 @@ impl Render for DecimalPrefsView {
                     .pl(px(15.))
                     .border_b_1()
                     .border_color(pal.text)
-                    .child(div().text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child("Decimal format")),
+                    .map(noshape_ui::page_section)
+                    .child(div().text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).map(noshape_ui::page_section_name).child("Decimal format")),
             )
             .child(
                 v_flex()
@@ -309,19 +316,8 @@ impl Render for DecimalPrefsView {
                             .cursor_pointer()
                             .text_size(px(14.))
                             .text_color(pal.text)
-                            .child(
-                                div()
-                                    .size(px(13.))
-                                    .flex_none()
-                                    .flex()
-                                    .items_center()
-                                    .justify_center()
-                                    .rounded(px(2.))
-                                    .border_1()
-                                    .border_color(if on { rgb(0x0075ff) } else { rgb(0x767676) })
-                                    .bg(if on { rgb(0x0075ff) } else { rgb(0xffffff) })
-                                    .when(on, |d| d.child(gpui_kit::component::Icon::new(gpui_kit::component::IconName::Check).size(px(11.)).text_color(gpui_kit::rgb_static(0xffffff)))),
-                            )
+                            .map(noshape_ui::page_label)
+                            .child(crate::os_ui::checkbox_box(on))
                             .child("Use comma as decimal separator")
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                 this.edited = !this.edited;
@@ -336,15 +332,19 @@ impl Render for DecimalPrefsView {
                                     crate::ui_script::note_field(|| serde_json::json!({ "label": "Decimal format › Save decimal format", "kind": "button", "value": changed }));
                                     crate::ui_script::mark(d, || "button:Decimal format › Save decimal format".into())
                                 })
-                                .h(px(34.))
-                                .px(px(10.5))
-                                .flex()
-                                .items_center()
-                                .rounded(px(5.25))
-                                .bg(gpui_kit::rgb_static(0x1651b0))
-                                .text_size(px(14.))
-                                .text_color(gpui_kit::rgb_static(0xffffff))
-                                .when(!changed, |d| d.opacity(0.4))
+                                .map(|d| match noshape_ui::floating() {
+                                    true => noshape_ui::page_button(d, changed),
+                                    false => d
+                                        .h(px(34.))
+                                        .px(px(10.5))
+                                        .flex()
+                                        .items_center()
+                                        .rounded(px(5.25))
+                                        .bg(gpui_kit::rgb_static(0x1651b0))
+                                        .text_size(px(14.))
+                                        .text_color(gpui_kit::rgb_static(0xffffff))
+                                        .when(!changed, |d| d.opacity(0.4)),
+                                })
                                 .when(changed, |d| {
                                     d.cursor_pointer().on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                                         let mut u = current();

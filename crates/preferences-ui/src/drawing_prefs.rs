@@ -72,6 +72,7 @@ impl DrawingPrefsView {
             .cursor_pointer()
             .text_size(px(14.))
             .text_color(pal.text)
+            .map(|d| noshape_ui::page_select(d, SELECT_W, self.open.is_some()))
             .child(div().flex_1().min_w_0().truncate().child(label))
             .child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., gpui_kit::rgb_static(0x777777)))
             .child(canvas(move |b, _, _| bounds.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
@@ -120,13 +121,14 @@ impl Render for DrawingPrefsView {
                     .pl(px(15.))
                     .border_b_1()
                     .border_color(pal.text)
-                    .child(div().text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child("Drawings")),
+                    .map(noshape_ui::page_section)
+                    .child(div().text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).map(noshape_ui::page_section_name).child("Drawings")),
             )
             .child(
                 v_flex()
                     .pl(px(15.))
                     .pt(px(16.))
-                    .child(div().h(px(21.)).text_size(px(14.)).line_height(px(21.)).text_color(pal.text).child("Background color of model space (imported DWG and DXF files)"))
+                    .child(div().h(px(21.)).text_size(px(14.)).line_height(px(21.)).text_color(pal.text).map(noshape_ui::page_label).child("Background color of model space (imported DWG and DXF files)"))
                     .child(div().mt(px(9.)).child(select))
                     .child(
                         h_flex().mt(px(24.)).child(
@@ -136,15 +138,19 @@ impl Render for DrawingPrefsView {
                                     let name = crate::ui_script::note_control("Save drawing settings", "button", serde_json::json!(changed));
                                     crate::ui_script::mark(d, || format!("button:{name}"))
                                 })
-                                .h(px(33.))
-                                .px(px(11.))
-                                .flex()
-                                .items_center()
-                                .rounded(px(3.))
-                                .bg(gpui_kit::rgb_static(0x1651b0))
-                                .text_size(px(14.))
-                                .text_color(gpui_kit::rgb_static(0xffffff))
-                                .when(!changed, |d| d.opacity(0.4))
+                                .map(|d| match noshape_ui::floating() {
+                                    true => noshape_ui::page_button(d, changed),
+                                    false => d
+                                        .h(px(33.))
+                                        .px(px(11.))
+                                        .flex()
+                                        .items_center()
+                                        .rounded(px(3.))
+                                        .bg(gpui_kit::rgb_static(0x1651b0))
+                                        .text_size(px(14.))
+                                        .text_color(gpui_kit::rgb_static(0xffffff))
+                                        .when(!changed, |d| d.opacity(0.4)),
+                                })
                                 .when(changed, |d| d.cursor_pointer().on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.save(cx))))
                                 .child("Save drawing settings"),
                         ),

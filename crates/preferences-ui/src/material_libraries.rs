@@ -34,6 +34,9 @@ pub fn materials_of(lib: &AddedLibrary) -> MaterialLibrary {
     .unwrap_or_default()
 }
 
+/// The new look's icons of the [`FILTERS`].
+const ICONS: [&str; 6] = ["material-library", "src-owned", "src-recent", "src-created", "src-shared", "src-public"];
+
 /// Filters of the left list, in Onshape's order.
 const FILTERS: [&str; 6] = ["Noshape", "Owned by me", "Recently opened", "Created by me", "Shared with me", "Public"];
 
@@ -106,8 +109,12 @@ impl Render for AddLibraryDialog {
                 .px(px(6.))
                 .gap(px(6.))
                 .cursor_pointer()
-                .child(os::glyph([GLYPH_ONSHAPE, os::GLYPH_OWNED, os::GLYPH_RECENT, os::GLYPH_CREATED, GLYPH_SHARED, GLYPH_PUBLIC][i], 20., if on { pal.accent } else { pal.text }))
-                .child(div().text_size(px(14.67)).when(on, |d| d.font_weight(FontWeight::SEMIBOLD).text_color(pal.accent)).when(!on, |d| d.text_color(pal.text)).child(*label))
+                .when(noshape_ui::floating(), |d| noshape_ui::page_pick(d, on))
+                .child(match noshape_ui::floating() {
+                    true => crate::assets::icon(ICONS[i], 20., cx),
+                    false => os::glyph([GLYPH_ONSHAPE, os::GLYPH_OWNED, os::GLYPH_RECENT, os::GLYPH_CREATED, GLYPH_SHARED, GLYPH_PUBLIC][i], 20., if on { pal.accent } else { pal.text }).into_any_element(),
+                })
+                .child(div().text_size(px(14.67)).when(on, |d| d.font_weight(FontWeight::SEMIBOLD).text_color(pal.accent)).when(!on, |d| d.text_color(pal.text)).map(noshape_ui::page_label).child(*label))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     this.filter = i;
                     this.selected = None;
@@ -125,11 +132,11 @@ impl Render for AddLibraryDialog {
             h_flex()
                 .id(SharedString::from(format!("matlib-row-{i}")))
                 .h(px(30.))
-                .text_size(px(14.))
-                .text_color(pal.text)
                 .cursor_pointer()
-                .when(on, |d| d.bg(gpui_kit::rgb(0xb5dcf5)))
-                .when(!on, |d| d.hover(|d| d.bg(pal.row_hover)))
+                .map(|d| match noshape_ui::floating() {
+                    true => noshape_ui::page_pick(d, on),
+                    false => d.text_size(px(14.)).text_color(pal.text).when(on, |d| d.bg(gpui_kit::rgb(0xb5dcf5))).when(!on, |d| d.hover(|d| d.bg(pal.row_hover))),
+                })
                 .child(cell(lib))
                 .child(cell(doc))
                 .child(cell(owner))
@@ -145,14 +152,14 @@ impl Render for AddLibraryDialog {
                 h_flex()
                     .h(px(271.))
                     .items_start()
-                    .child(v_flex().w(px(195.)).h_full().pt(px(5.)).border_r_1().border_color(gpui_kit::rgb(0xd0dbe5)).children(nav))
+                    .child(v_flex().w(px(195.)).h_full().pt(px(5.)).border_r_1().border_color(gpui_kit::rgb(0xd0dbe5)).map(noshape_ui::page_line).children(nav))
                     .child(
                         v_flex()
                             .flex_1()
                             .pl(px(20.))
                             .pr(px(10.))
                             .pt(px(9.))
-                            .child(h_flex().h(px(30.)).text_size(px(14.)).font_weight(FontWeight::BOLD).text_color(pal.text).child(cell("Library".into())).child(cell("Document".into())).child(cell("Owner".into())))
+                            .child(h_flex().h(px(30.)).text_size(px(14.)).font_weight(FontWeight::BOLD).text_color(pal.text).map(noshape_ui::page_head).child(cell("Library".into())).child(cell("Document".into())).child(cell("Owner".into())))
                             .child(div().id("matlib-rows").max_h(px(187.)).overflow_y_scroll().children(table_rows)),
                     ),
             )
@@ -163,12 +170,14 @@ impl Render for AddLibraryDialog {
                     .gap(px(8.))
                     .border_t_1()
                     .border_color(gpui_kit::rgb(0xdee2e6))
+                    .map(noshape_ui::page_line)
                     .child(
                         div()
                             .id("matlib-manage")
                             .flex_1()
                             .text_size(px(14.))
                             .text_color(gpui_kit::rgb(0x094174))
+                            .map(noshape_ui::page_link)
                             .cursor_pointer()
                             .hover(|d| d.underline())
                             .child("Manage my material libraries in account preferences")

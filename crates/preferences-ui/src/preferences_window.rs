@@ -496,6 +496,7 @@ impl PreferencesView {
             .border_b_1()
             .border_color(rgb(RULE))
             .text_size(px(24.))
+            .map(noshape_ui::page_bar)
             .child(div().font_weight(FontWeight::MEDIUM).text_color(pal.emphasis).child("My account"))
             .child(div().text_color(pal.text_muted).child(match self.page {
                 Page::Profile => crate::ui::spec_text("Profile"),
@@ -511,6 +512,13 @@ impl PreferencesView {
     fn render_nav(&self, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
         let item = |id: &'static str, label: &'static str, page: Page, active: bool, cx: &mut Context<Self>| {
+            if noshape_ui::floating() {
+                return noshape_ui::start_nav(div().id(id), active, false)
+                    .px(px(noshape_ui::t().start.nav.inset))
+                    .child(label)
+                    .map(|d| crate::ui_script::mark(d, move || format!("nav:{label}")))
+                    .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.go_to(page, cx)));
+            }
             div()
                 .id(id)
                 .h(px(27.))
@@ -535,6 +543,7 @@ impl PreferencesView {
             .pt(px(10.))
             .border_r_1()
             .border_color(rgb(RULE))
+            .map(noshape_ui::page_side)
             .child(item("nav-profile", "Profile", Page::Profile, on_profile, cx))
             .child(item("nav-preferences", "Preferences", Page::Preferences, !on_profile, cx))
             .into_any_element()
@@ -552,7 +561,8 @@ impl PreferencesView {
                 .gap(px(6.))
                 .border_b_1()
                 .border_color(pal.text)
-                .child(div().text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child(title))
+                .map(noshape_ui::page_section)
+                .child(div().text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).map(noshape_ui::page_section_name).child(title))
                 .children(extra),
         )
     }
@@ -579,19 +589,8 @@ impl PreferencesView {
             .cursor_pointer()
             .text_size(px(13.33))
             .text_color(pal.text)
-            .child(
-                div()
-                    .size(px(13.))
-                    .flex_none()
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    .rounded(px(2.))
-                    .border_1()
-                    .border_color(if on { rgb(0x0075ff) } else { rgb(0x767676) })
-                    .bg(if on { rgb(0x0075ff) } else { rgb(0xffffff) })
-                    .when(on, |d| d.child(Icon::new(IconName::Check).size(px(11.)).text_color(gpui_kit::rgb_static(0xffffff)))),
-            )
+            .map(noshape_ui::page_label)
+            .child(Self::checkbox_box(on))
             .child(label)
     }
 
@@ -600,9 +599,11 @@ impl PreferencesView {
         let pal = p();
         let label: SharedString = label.into();
         let name = crate::ui_script::note_control(&label, "button", serde_json::json!(enabled));
-        div()
-            .id(id)
-            .map(|d| crate::ui_script::mark(d, || format!("button:{name}")))
+        let button = div().id(id).map(|d| crate::ui_script::mark(d, || format!("button:{name}")));
+        if noshape_ui::floating() {
+            return noshape_ui::page_button(button, enabled).child(label);
+        }
+        button
             .h(px(34.))
             .px(px(11.))
             .flex()
@@ -660,18 +661,21 @@ impl PreferencesView {
         crate::ui_script::note_control("Tab", "select", serde_json::json!(self.tab.label()));
         let tabs: Vec<AnyElement> = Tab::CUSTOMIZE.iter().map(|&t| {
             let on = t == self.tab;
-            div()
-                .id(SharedString::from(format!("kb-tab-{}", t.label())))
-                .map(|d| crate::ui_script::mark(d, || format!("button:{}", crate::ui_script::in_section(t.label()))))
-                .h_full()
-                .px(px(5.))
-                .flex()
-                .items_center()
-                .cursor_pointer()
-                .text_size(px(14.7))
-                .text_color(if on { pal.accent } else { pal.text })
-                .when(on, |d| d.font_weight(FontWeight::MEDIUM).border_b_3().pt(px(3.)).border_color(pal.accent))
-                .when(!on, |d| d.hover(|d| d.text_color(pal.accent)))
+            let tab = div().id(SharedString::from(format!("kb-tab-{}", t.label()))).map(|d| crate::ui_script::mark(d, || format!("button:{}", crate::ui_script::in_section(t.label()))));
+            let tab = match noshape_ui::floating() {
+                true => noshape_ui::page_tab(tab, on),
+                false => tab
+                    .h_full()
+                    .px(px(5.))
+                    .flex()
+                    .items_center()
+                    .cursor_pointer()
+                    .text_size(px(14.7))
+                    .text_color(if on { pal.accent } else { pal.text })
+                    .when(on, |d| d.font_weight(FontWeight::MEDIUM).border_b_3().pt(px(3.)).border_color(pal.accent))
+                    .when(!on, |d| d.hover(|d| d.text_color(pal.accent))),
+            };
+            tab
                 .child(t.label())
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     this.tab = t;
@@ -691,6 +695,7 @@ impl PreferencesView {
             .h(px(LIST_H))
             .border_1()
             .border_color(pal.border)
+            .map(noshape_ui::page_box)
             .overflow_y_scroll()
             .track_scroll(&self.list_scroll)
             .child(v_flex().pt(px(6.)).pb(px(6.)).children(rows))
@@ -698,7 +703,7 @@ impl PreferencesView {
         let left = v_flex()
             .w(px(LIST_W))
             .flex_none()
-            .child(h_flex().h(px(35.)).gap(px(15.)).items_end().border_b_1().border_color(pal.border).children(tabs))
+            .child(h_flex().h(px(35.)).gap(px(15.)).items_end().border_b_1().border_color(pal.border).map(noshape_ui::page_line).children(tabs))
             .child(list);
         let right = v_flex()
             .ml(px(20.))
@@ -718,7 +723,7 @@ impl PreferencesView {
     /// Customized / Onshape default / Disabled / Has conflict / *.
     fn legend(cx: &App) -> AnyElement {
         let pal = p();
-        let row = |chip: AnyElement, label: &'static str| h_flex().gap(px(5.)).child(chip).child(div().text_size(px(13.33)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child(label));
+        let row = |chip: AnyElement, label: &'static str| h_flex().gap(px(5.)).child(chip).child(div().text_size(px(13.33)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).map(noshape_ui::page_label).child(label));
         v_flex()
             .mt(px(20.))
             .w(px(210.))
@@ -729,6 +734,7 @@ impl PreferencesView {
             .border_1()
             .border_color(pal.text)
             .rounded(px(4.))
+            .map(noshape_ui::page_box)
             .child(row(key_chip("example", KeyStyle::Customized).into_any_element(), "Customized"))
             .child(row(key_chip("example", KeyStyle::Default).into_any_element(), "Noshape default"))
             .child(row(key_chip("example", KeyStyle::Disabled).into_any_element(), "Disabled"))
@@ -826,10 +832,12 @@ impl PreferencesView {
             .flex()
             .items_center()
             .justify_center()
-            .bg(rgb(0x009400))
-            .when(!changed, |d| d.opacity(0.2))
+            .map(|d| match noshape_ui::floating() {
+                true => noshape_ui::accept_box(d, !changed, true),
+                false => d.bg(rgb(0x009400)).when(!changed, |d| d.opacity(0.2)),
+            })
             .when(changed, |d| d.cursor_pointer())
-            .child(Icon::new(IconName::Check).size(px(18.)).text_color(gpui_kit::rgb_static(0xffffff)))
+            .child(noshape_ui::accept_sign(Icon::new(IconName::Check).size(px(18.)).text_color(gpui_kit::rgb_static(0xffffff))))
             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.confirm_edit(cx)));
         let close = div()
             .id("kb-edit-cancel")
@@ -839,7 +847,11 @@ impl PreferencesView {
             .items_center()
             .justify_center()
             .cursor_pointer()
-            .child(os::glyph(CROSS, 14., rgb(0xbd3039)))
+            .when(noshape_ui::floating(), |d| noshape_ui::cancel_box(d, true))
+            .child(match noshape_ui::floating() {
+                true => noshape_ui::cancel_sign(div()),
+                false => os::glyph(CROSS, 14., rgb(0xbd3039)).into_any_element(),
+            })
             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_edit(cx)));
         let field = div()
             .w(px(196.))
@@ -884,6 +896,7 @@ impl PreferencesView {
                 .border_1()
                 .border_color(rgb(0xfcda7f))
                 .rounded(px(3.))
+                .map(noshape_ui::page_warning)
                 .child(div().pt(px(2.)).child(crate::assets::icon("warning", 18., cx)))
                 .child(
                     div()
@@ -937,6 +950,7 @@ impl PreferencesView {
                 .border_1()
                 .border_color(rgb(0xd2d2d2))
                 .shadow_lg()
+                .map(noshape_ui::page_popup)
                 .occlude()
                 .on_mouse_down_out(cx.listener(|this, _: &MouseDownEvent, _, cx| this.close_edit(cx)))
                 .child(h_flex().absolute().top(px(10.)).right(px(14.)).gap(px(8.)).child(ok).child(close))
@@ -1031,7 +1045,8 @@ impl PreferencesView {
             .border_1()
             .border_color(pal.border)
             .shadow_sm()
-            .when(preview_icons.is_empty(), |d| d.child(div().px(px(6.)).py(px(8.)).text_size(px(13.)).italic().text_color(rgb(0x999999)).child("No tools added")))
+            .map(noshape_ui::page_box)
+            .when(preview_icons.is_empty(), |d| d.child(div().px(px(6.)).py(px(8.)).text_size(px(13.)).italic().text_color(rgb(0x999999)).map(noshape_ui::empty_line).child("No tools added")))
             .child(v_flex().children(preview_icons.chunks(5).map(|row| h_flex().children(row.iter().map(|icon| div().size(px(34.)).flex().items_center().justify_center().child(crate::assets::icon(icon, 20., cx))).collect::<Vec<_>>()))));
         Self::heading("Shortcut toolbars", None)
             .mt(px(38.))
@@ -1041,7 +1056,7 @@ impl PreferencesView {
                     .mt(px(6.))
                     .pl(px(15.))
                     .items_start()
-                    .child(div().id("tb-list").w(px(327.)).h(px(205.)).border_1().border_color(pal.border).overflow_y_scroll().child(v_flex().py(px(4.)).children(rows)))
+                    .child(div().id("tb-list").w(px(327.)).h(px(205.)).border_1().border_color(pal.border).map(noshape_ui::page_box).overflow_y_scroll().child(v_flex().py(px(4.)).children(rows)))
                     .child(preview),
             )
             .child(h_flex().mt(px(10.)).pl(px(15.)).child(Self::save_button("tb-save", "Save shortcut toolbar settings", changed).when(changed, |b| {
@@ -1113,7 +1128,7 @@ impl PreferencesView {
                     .gap(px(6.))
                     .child(os::field_label("Name"))
                     .child(os::input_h(Input::new(&self.name), 32.).text_size(px(14.)))
-                    .child(div().text_size(px(12.)).text_color(pal.text_muted).child(format!("Shown as the author in Versions and history. Leave empty to use your account name ({os_name})."))),
+                    .child(div().text_size(px(12.)).text_color(pal.text_muted).map(noshape_ui::page_note).child(format!("Shown as the author in Versions and history. Leave empty to use your account name ({os_name})."))),
             )
             .child(h_flex().mt(px(25.)).pl(px(15.)).child(Self::save_button("profile-save", "Save", changed).when(changed, |b| {
                 b.on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
@@ -1155,7 +1170,7 @@ fn bold_names(name: &str) -> Vec<(std::ops::Range<usize>, HighlightStyle)> {
 fn invalid_keys_popover(cx: &App) -> AnyElement {
     let pal = p();
     let chip = |t: &str| key_chip(t.to_string(), KeyStyle::Default).into_any_element();
-    let menu = div().h(px(26.)).px(px(5.)).flex().items_center().border_1().border_b_2().border_color(rgb(CHIP_BORDER)).rounded(px(2.)).child(os::glyph(MENU_KEY, 16., pal.text)).into_any_element();
+    let menu = div().h(px(26.)).px(px(5.)).flex().items_center().border_1().border_b_2().border_color(rgb(CHIP_BORDER)).rounded(px(2.)).map(|d| noshape_ui::page_key(d, false, false)).child(os::glyph(MENU_KEY, 16., pal.text)).into_any_element();
     let cell = |c: AnyElement| div().w(px(118.)).flex().justify_center().child(c);
     let pairs: Vec<(AnyElement, AnyElement)> = vec![(chip("Win"), chip("num lock")), (chip("backspace"), chip("← ↑ → ↓")), (chip("caps lock"), chip("scroll lock")), (chip("f1-12"), menu)];
     let _ = cx;
@@ -1170,6 +1185,7 @@ fn invalid_keys_popover(cx: &App) -> AnyElement {
         .border_color(rgb(0xcccccc))
         .rounded(px(4.))
         .shadow_md()
+            .map(noshape_ui::page_popup)
         .child(div().px(px(14.)).text_size(px(13.33)).text_color(pal.text).child("The following keys are not valid entries:"))
         .child(v_flex().mt(px(6.)).gap(px(8.)).children(pairs.into_iter().map(|(a, b)| h_flex().child(cell(a)).child(cell(b)))))
         .into_any_element()
@@ -1196,6 +1212,7 @@ pub fn key_chip(text: impl Into<SharedString>, style: KeyStyle) -> Div {
         .text_size(px(14.))
         .text_color(if style == KeyStyle::Disabled { pal.text_faint } else { pal.text })
         .when(style == KeyStyle::Disabled, |d| d.line_through())
+        .map(|d| noshape_ui::page_key(d, style == KeyStyle::Customized, style == KeyStyle::Disabled))
         .child(text.into())
 }
 
@@ -1255,6 +1272,7 @@ impl Render for PreferencesView {
         v_flex()
             .size_full()
             .bg(rgb(0xffffff))
+            .map(noshape_ui::page_ground)
             .text_color(pal.text)
             .key_context(CONTEXT)
             .track_focus(&self.focus)
@@ -1267,6 +1285,7 @@ impl Render for PreferencesView {
                     .flex_1()
                     .min_h_0()
                     .items_start()
+                    .map(noshape_ui::page_room)
                     .child(self.render_nav(cx))
                     .child(
                         div()
@@ -1279,6 +1298,7 @@ impl Render for PreferencesView {
                             .pl(px(CONTENT_PAD))
                             .pr(px(55.))
                             .pt(px(34.))
+                            .map(noshape_ui::page_sheet)
                             .overflow_y_scroll()
                             .track_scroll(&self.scroll)
                             .children(content)
@@ -1298,6 +1318,7 @@ pub fn export_rules_link(id: &'static str) -> Stateful<Div> {
         .pb(px(1.))
         .text_size(px(12.))
         .text_color(rgb(0x094174))
+        .map(noshape_ui::page_link)
         .cursor_pointer()
         .hover(|d| d.underline())
         .child("View export rules")

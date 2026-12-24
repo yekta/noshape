@@ -1,0 +1,196 @@
+use crate::{floating, paint, select_box, shadow, t};
+use gpui_kit::prelude::FluentBuilder as _;
+use gpui_kit::{Div, FontWeight, InteractiveElement as _, Stateful, Styled, px};
+
+// A page of settings ("My account"): Classic gets each part back as it was.
+
+/// The window behind the page.
+pub fn page_ground<E: Styled>(page: E) -> E {
+    if floating() { page.bg(paint(t().start.bar)) } else { page }
+}
+
+/// The line over the page that says where one is.
+pub fn page_bar<E: Styled>(bar: E) -> E {
+    if !floating() {
+        return bar;
+    }
+    let s = &t().start;
+    bar.h(px(s.nav.height + t().space.lg)).pl(px(s.nav.side + s.nav.inset)).gap(px(t().space.xs)).border_b(px(0.)).text_size(px(s.title))
+}
+
+/// The places at the page's left.
+pub fn page_side<E: Styled>(side: E) -> E {
+    if floating() { side.pt(px(0.)).gap(px(t().space.xxs)).border_r(px(0.)) } else { side }
+}
+
+/// The sheet the settings stand on.
+pub fn page_sheet<E: Styled>(sheet: E) -> E {
+    if !floating() {
+        return sheet;
+    }
+    let s = &t().start;
+    sheet.pt(px(t().space.lg)).bg(paint(s.page)).rounded(px(s.page_radius)).border(px(t().size.border)).border_color(paint(s.page_line))
+}
+
+/// The room between the sheet and the window's edge.
+pub fn page_room<E: Styled>(around: E) -> E {
+    if floating() { around.pr(px(t().start.page_gap)).pb(px(t().start.page_gap)) } else { around }
+}
+
+/// The line of a section's name.
+pub fn page_section<E: Styled>(line: E) -> E {
+    if floating() { line.border_b(px(0.)) } else { line }
+}
+
+/// A section's name.
+pub fn page_section_name<E: Styled>(name: E) -> E {
+    if !floating() {
+        return name;
+    }
+    name.text_size(px(t().start.title)).font_weight(FontWeight(t().start.title_weight)).text_color(paint(t().text.primary))
+}
+
+/// The page's main button, e.g. "Save … settings".
+pub fn page_button(button: Stateful<Div>, enabled: bool) -> Stateful<Div> {
+    let t = t();
+    let hover = paint(t.action.hover);
+    let button = button.h(px(t.button.height)).px(px(t.button.padding)).flex().items_center().rounded(px(t.radius.control)).text_size(px(t.font.size.body)).font_weight(FontWeight(t.button.weight));
+    if enabled {
+        return button.cursor_pointer().bg(paint(t.action.fill)).text_color(paint(t.action.text)).hover(move |d| d.bg(hover));
+    }
+    button.bg(paint(t.button.off.over(t.surface.panel))).text_color(paint(t.button.off_text))
+}
+
+/// A small button in a row of the page ("Edit", "Remove").
+pub fn page_row_button(button: Stateful<Div>) -> Stateful<Div> {
+    let t = t();
+    let hover = paint(t.button.secondary_hover);
+    button
+        .h(px(t.size.row))
+        .px(px(t.space.sm))
+        .flex()
+        .items_center()
+        .rounded(px(t.radius.control))
+        .cursor_pointer()
+        .bg(paint(t.button.secondary))
+        .text_size(px(t.font.size.label))
+        .font_weight(FontWeight(t.button.weight))
+        .text_color(paint(t.text.primary))
+        .hover(move |d| d.bg(hover))
+}
+
+/// A field that opens a list. It keeps its width.
+pub fn page_select(field: Stateful<Div>, width: f32, open: bool) -> Stateful<Div> {
+    if !floating() {
+        return field;
+    }
+    select_box(field, false).w(px(width)).when(open, |d| d.border_color(paint(t().select.focus)))
+}
+
+/// A framed list, box or table on the page.
+pub fn page_box<E: Styled>(list: E) -> E {
+    if floating() { list.border_color(paint(t().border.subtle)).rounded(px(t().radius.control)) } else { list }
+}
+
+/// The lines of a table on the page.
+pub fn page_line<E: Styled>(row: E) -> E {
+    if floating() { row.border_color(paint(t().border.subtle)) } else { row }
+}
+
+/// A tab over one of the page's lists.
+pub fn page_tab(tab: Stateful<Div>, on: bool) -> Stateful<Div> {
+    let t = t();
+    let hover = paint(t.text.primary);
+    let tab = tab.h_full().px(px(t.space.xs)).flex().items_center().cursor_pointer().text_size(px(t.font.size.body)).font_weight(FontWeight(t.font.weight.medium)).border_b(px(t.space.xxs));
+    if on {
+        return tab.border_color(paint(t.text.primary)).text_color(paint(t.text.primary));
+    }
+    tab.border_color(paint(t.surface.panel)).text_color(paint(t.text.secondary)).hover(move |d| d.text_color(hover))
+}
+
+/// A key's cap. `own` is one the user set, `off` one that is switched off.
+pub fn page_key(cap: Div, own: bool, off: bool) -> Div {
+    if !floating() {
+        return cap;
+    }
+    let t = t();
+    let side = t.size.control_small - t.space.xxs;
+    cap.h(px(side))
+        .min_w(px(side))
+        .px(px(t.space.xs))
+        .border(px(t.size.border))
+        .border_color(paint(if own { t.border.focus } else { t.border.subtle }))
+        .rounded(px(t.radius.small))
+        .bg(paint(t.surface.control))
+        .text_size(px(t.font.size.label))
+        .text_color(paint(if off { t.text.faint } else { t.text.primary }))
+}
+
+/// The mark of a choice, `dot` already round and as large as it is.
+pub fn page_radio(dot: Div, on: bool) -> Div {
+    let look = &t().modal;
+    let (line, width) = if on { (look.check_on, t().space.xs) } else { (look.check_line, t().size.border) };
+    dot.bg(paint(look.check_fill)).border(px(width)).border_color(paint(line))
+}
+
+/// The name of a setting over its field, or the text of one.
+pub fn page_label<E: Styled>(name: E) -> E {
+    if floating() { name.text_size(px(t().font.size.body)).text_color(paint(t().text.primary)) } else { name }
+}
+
+/// A line that explains a setting.
+pub fn page_note<E: Styled>(note: E) -> E {
+    if floating() { note.text_size(px(t().font.size.label)).text_color(paint(t().text.secondary)) } else { note }
+}
+
+/// A word that marks a setting ("beta").
+pub fn page_badge<E: Styled>(badge: E) -> E {
+    if floating() { badge.bg(paint(t().accent.soft)).text_color(paint(t().text.link)) } else { badge }
+}
+
+/// A small dialog that stands on the page.
+pub fn page_popup<E: Styled>(frame: E) -> E {
+    if !floating() {
+        return frame;
+    }
+    let frame = frame.bg(paint(t().surface.raised)).rounded(px(t().modal.radius)).border_color(paint(t().modal.line));
+    frame.shadow(shadow(|s| &s.popup))
+}
+
+/// A warning on the page.
+pub fn page_warning<E: Styled>(card: E) -> E {
+    if !floating() {
+        return card;
+    }
+    let tone = &t().notice.warning;
+    card.bg(paint(tone.fill)).border_color(paint(tone.line)).rounded(px(t().radius.control))
+}
+
+/// A link in the page's text.
+pub fn page_link<E: Styled>(link: E) -> E {
+    if floating() { link.text_color(paint(t().text.link)) } else { link }
+}
+
+/// A [`page_select`] that can't be opened.
+pub fn page_select_off<E: Styled>(field: E) -> E {
+    if !floating() {
+        return field;
+    }
+    let s = &t().select;
+    field.h(px(s.height)).rounded(px(s.radius)).border_color(paint(s.line)).bg(paint(s.fill)).text_size(px(s.text)).text_color(paint(t().text.faint))
+}
+
+/// The names over a table's columns.
+pub fn page_head<E: Styled>(row: E) -> E {
+    if !floating() {
+        return row;
+    }
+    row.border_color(paint(t().border.subtle)).text_size(px(t().font.size.label)).font_weight(FontWeight(t().font.weight.medium)).text_color(paint(t().text.secondary))
+}
+
+/// A line of a list one picks from.
+pub fn page_pick(row: Stateful<Div>, on: bool) -> Stateful<Div> {
+    let hover = paint(t().state.hover);
+    let row = row.rounded(px(t().radius.small)).text_size(px(t().font.size.body)).text_color(paint(t().text.primary));
+    row.when(on, |d| d.bg(paint(t().state.pressed))).when(!on, |d| d.hover(move |d| d.bg(hover)))
+}

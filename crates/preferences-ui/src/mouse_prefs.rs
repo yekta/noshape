@@ -5,8 +5,9 @@
 //! The settings drive `navigation.rs`.
 
 use crate::navigation::{MouseControls, Preset};
+use crate::preferences_window::PreferencesView;
 use crate::theme::p;
-use gpui_kit::component::{Icon, IconName, h_flex, v_flex};
+use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use std::cell::Cell;
@@ -72,19 +73,8 @@ impl MousePrefsView {
             .text_size(px(14.))
             .line_height(px(21.))
             .text_color(pal.text)
-            .child(
-                div()
-                    .size(px(13.))
-                    .flex_none()
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    .rounded(px(2.))
-                    .border_1()
-                    .border_color(if on { rgb(0x0075ff) } else { rgb(0x767676) })
-                    .bg(if on { rgb(0x0075ff) } else { rgb(0xffffff) })
-                    .when(on, |d| d.child(Icon::new(IconName::Check).size(px(11.)).text_color(gpui_kit::rgb_static(0xffffff)))),
-            )
+            .map(noshape_ui::page_label)
+            .child(PreferencesView::checkbox_box(on))
             .child(label)
     }
 
@@ -116,6 +106,7 @@ impl MousePrefsView {
             .cursor_pointer()
             .text_size(px(14.))
             .text_color(pal.text)
+            .map(|d| noshape_ui::page_select(d, SELECT_W, self.open.is_some()))
             .child(div().flex_1().min_w_0().truncate().child(current.label()))
             .child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., gpui_kit::rgb_static(0x777777)))
             .child(canvas(move |b, _, _| bounds.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
@@ -155,6 +146,7 @@ impl MousePrefsView {
                 .justify_center()
                 .border_b_1()
                 .border_color(rgb(HEADER_RULE))
+                .map(noshape_ui::page_line)
                 .text_size(px(16.))
                 .font_weight(FontWeight::BOLD)
                 .line_height(px(16.))
@@ -214,13 +206,14 @@ impl Render for MousePrefsView {
                     .pl(px(15.))
                     .border_b_1()
                     .border_color(pal.text)
-                    .child(div().text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child("Mouse controls")),
+                    .map(noshape_ui::page_section)
+                    .child(div().text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).map(noshape_ui::page_section_name).child("Mouse controls")),
             )
             .child(
                 v_flex()
                     .pl(px(15.))
                     .pt(px(15.))
-                    .child(div().h(px(21.)).text_size(px(14.)).line_height(px(21.)).text_color(pal.text).child("View settings"))
+                    .child(div().h(px(21.)).text_size(px(14.)).line_height(px(21.)).text_color(pal.text).map(noshape_ui::page_label).child("View settings"))
                     .child(div().mt(px(10.)).child(select))
                     .child(div().mt(px(25.)).child(self.table()))
                     .child(
@@ -238,15 +231,19 @@ impl Render for MousePrefsView {
                                     let name = crate::ui_script::note_control("Save mouse controls", "button", serde_json::json!(changed));
                                     crate::ui_script::mark(d, || format!("button:{name}"))
                                 })
-                                .h(px(34.))
-                                .px(px(10.5))
-                                .flex()
-                                .items_center()
-                                .rounded(px(5.25))
-                                .bg(gpui_kit::rgb_static(0x1651b0))
-                                .text_size(px(14.))
-                                .text_color(gpui_kit::rgb_static(0xffffff))
-                                .when(!changed, |d| d.opacity(0.4))
+                                .map(|d| match noshape_ui::floating() {
+                                    true => noshape_ui::page_button(d, changed),
+                                    false => d
+                                        .h(px(34.))
+                                        .px(px(10.5))
+                                        .flex()
+                                        .items_center()
+                                        .rounded(px(5.25))
+                                        .bg(gpui_kit::rgb_static(0x1651b0))
+                                        .text_size(px(14.))
+                                        .text_color(gpui_kit::rgb_static(0xffffff))
+                                        .when(!changed, |d| d.opacity(0.4)),
+                                })
                                 .when(changed, |d| d.cursor_pointer().on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.save(cx))))
                                 .child("Save mouse controls"),
                         ),
