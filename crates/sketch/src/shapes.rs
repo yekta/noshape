@@ -806,19 +806,23 @@ impl Sketch {
         self.add_circle(center, radius)
     }
 
-    /// Ellipse through center, major axis end point and a point giving the minor radius.
+    /// Ellipse by its centre, its major axis' end and a point on it (live2 hm1224-rare-snap s127: a click a third of the way
+    /// along the axis, 18.46 mm across, makes a 19.58 mm minor radius; rare-level s55: beyond the axis' end, refused).
     pub fn ellipse_3pt(&mut self, center: DVec2, major_end: DVec2, minor_point: DVec2) -> Result<EntityId> {
         let m = major_end - center;
         if m.length() < 1e-12 {
             return Err(SketchError::InvalidGeometry("degenerate ellipse".into()));
         }
-        let b = m.normalize().perp().dot(minor_point - center).abs();
-        if b < 1e-12 {
-            return Err(SketchError::InvalidGeometry("degenerate ellipse".into()));
-        }
+        let b = ellipse_minor_through(m, minor_point - center).ok_or_else(|| SketchError::InvalidGeometry("no ellipse through the point".into()))?;
         Ok(self.add_ellipse(center, m, b))
     }
 
+}
+
+/// The other radius of the ellipse of half axis `major` through `p`, both from its centre: none past the axis' ends or on it.
+pub fn ellipse_minor_through(major: DVec2, p: DVec2) -> Option<f64> {
+    let (u, across) = (p.dot(major) / major.length_squared(), p.perp_dot(major).abs() / major.length());
+    (across > 1e-12 && u.abs() < 1.0).then(|| across / (1.0 - u * u).sqrt())
 }
 
 /// The geometry an edit replaced, to put back.

@@ -2014,6 +2014,7 @@ fn joins(sk: &Sketch, c: EntityId, curves: &[EntityId]) -> bool {
     curves.iter().filter(|x| **x != c).any(|x| ends(*x).iter().any(|q| mine.iter().any(|m| m.distance(*q) < 1e-9)))
 }
 pub const CIRCLE_REFUSED: &str = "The circle could not be created with selected points.";
+pub const ELLIPSE_REFUSED: &str = "The ellipse could not be created with selected points.";
 pub const DIM_NOT_NEGATIVE: &str = "This dimension can't be negative";
 /// Live's warning when the picked items can't be dimensioned.
 pub const DIMENSION_FAILED: &str = "A dimension cannot be created between these items.";
@@ -2598,7 +2599,7 @@ impl SketchEditor {
             Tool::Mirror => Some(MIRROR_LINE_PROMPT.into()),
             // Live sketch-slot-on-circle s10: Esc leaves the slot refusal's toast up; a fillet's, chamfer's or 3 point circle's too,
             // and an Intersection's miss (pi160-int-parallel).
-            _ => self.message.take().filter(|m| [USE_FACE_PARTLY, USE_NOT_PROJECTED, SLOT_REFUSED, FILLET_REFUSED, FILLET_INVALID, CHAMFER_REFUSED, CIRCLE_REFUSED, INTERSECT_MISSES].contains(&m.as_str())),
+            _ => self.message.take().filter(|m| [USE_FACE_PARTLY, USE_NOT_PROJECTED, SLOT_REFUSED, FILLET_REFUSED, FILLET_INVALID, CHAMFER_REFUSED, CIRCLE_REFUSED, ELLIPSE_REFUSED, INTERSECT_MISSES].contains(&m.as_str())),
         };
     }
 
@@ -7028,7 +7029,10 @@ impl SketchEditor {
                         self.set_otf(data, ellipse_fields(&data.sketch, id, w));
                         EditOutcome::changed()
                     }
-                    Err(_) => EditOutcome::redraw(),
+                    Err(_) => {
+                        self.message = Some(ELLIPSE_REFUSED.into());
+                        EditOutcome::redraw()
+                    }
                 }
             }
             Tool::EllipticalArc => {
@@ -10692,7 +10696,8 @@ impl SketchEditor {
                     out.push((anchors[0] + major * 0.5, dia(major.length() * 2.0)));
                 }
                 let u = major.try_normalize().unwrap_or(DVec2::X);
-                let minor = (c - anchors[0]).dot(u.perp());
+                let across = (c - anchors[0]).dot(u.perp());
+                let minor = noshape_sketch::ellipse_minor_through(major, c - anchors[0]).unwrap_or(0.0) * across.signum();
                 if anchors.len() == 2 && valid(minor.abs()) {
                     out.push((anchors[0] + u.perp() * minor * 0.5, dia(minor.abs() * 2.0)));
                 }
@@ -10997,14 +11002,16 @@ impl SketchEditor {
                     let major = anchors.get(1).map_or(c - ctr, |m| *m - ctr);
                     let u = major.try_normalize().unwrap_or(DVec2::X);
                     let minor = match anchors.get(1) {
-                        Some(m) if !self.rests_on(*m, c) => (c - ctr).dot(u.perp()).abs().max(1e-9),
-                        _ => major.length() * 0.5,
+                        Some(m) if !self.rests_on(*m, c) => noshape_sketch::ellipse_minor_through(major, c - ctr),
+                        _ => Some(major.length() * 0.5),
                     };
-                    let pts: Vec<DVec2> = (0..=72).map(|i| {
-                        let t = i as f64 / 72.0 * TAU;
-                        ctr + major * t.cos() + u.perp() * minor * t.sin()
-                    }).collect();
-                    poly(&pts, preview_color, false);
+                    if let Some(minor) = minor {
+                        let pts: Vec<DVec2> = (0..=72).map(|i| {
+                            let t = i as f64 / 72.0 * TAU;
+                            ctr + major * t.cos() + u.perp() * minor * t.sin()
+                        }).collect();
+                        poly(&pts, preview_color, false);
+                    }
                 }
                 Tool::Spline => {
                     // Each placed point keeps its dot (live s6-spline-esc s6-9).
@@ -16613,6 +16620,28 @@ mod tests {
         assert!(ed.construction_shown(&d), "still lit");
         ed.selection.clear();
         assert!(!ed.construction_shown(&d), "off with nothing selected");
+    }
+
+    /// Live2 hm1224-rare-snap s127, rare-level s55 (mm from the centre): an ellipse goes through its third click, and one
+    /// clicked beyond the major axis' end is refused.
+    #[test]
+    fn an_ellipse_goes_through_its_third_click_or_is_refused() {
+        for (major, third, minor) in [(v(17.0726, 27.5365), v(-9.913, 19.0), Some(19.58)), (v(23.96, 0.0), v(25.33, 18.17), None)] {
+            let (mut ed, mut d) = editor(Tool::Ellipse);
+            for p in [v(0.0, 0.0), major * 1e-3, third * 1e-3] {
+                click(&mut ed, &mut d, p);
+            }
+            let made = d.sketch.entities().find_map(|e| match d.sketch.curve(e.id)? {
+                Curve2::Ellipse { minor, .. } => Some(minor * 1e3),
+                _ => None,
+            });
+            assert!(match (made, minor) {
+                (Some(m), Some(want)) => (m - want).abs() < 0.03,
+                (None, None) => ed.message.as_deref() == Some(ELLIPSE_REFUSED),
+                _ => false,
+            }, "{made:?}, want {minor:?}: {:?}", ed.message);
+            assert_eq!(ed.tool, Tool::Ellipse);
+        }
     }
 
     /// Live dt157-3pt-circle-collinear: three points on a line make no circle and say so, through Escape.
