@@ -793,7 +793,7 @@ pub fn gray_box(text: String, caret: bool) -> Div {
 }
 
 fn text_field(st: &Entity<InputState>) -> AnyElement {
-    Input::new(st).h(px(34.)).text_size(px(14.)).into_any_element()
+    noshape_ui::page_input(Input::new(st).h(px(34.)).text_size(px(14.)), false).into_any_element()
 }
 
 /// A tab's Properties fields after Name, Description and Category, in the modal's order, as (label, kind, value) with kind
@@ -1090,7 +1090,7 @@ impl Render for MetaForm {
                             window.focus_prev(cx);
                             cx.stop_propagation();
                         })
-                        .child(edited_corner(Textarea::new(&self.description).h(px(56.)).text_size(px(14.)), self.is_edited("Description")).map(|d| crate::ui_script::mark(d, || "field:Description".into())))
+                        .child(edited_corner(noshape_ui::page_input(Textarea::new(&self.description).h(px(56.)).text_size(px(14.)), false), self.is_edited("Description")).map(|d| crate::ui_script::mark(d, || "field:Description".into())))
                         .into_any_element()
                 },
             ))
@@ -1228,7 +1228,8 @@ impl Render for MetaForm {
                                     .h(px(34.))
                                     .text_size(px(14.))
                                     .when(joined, |i| i.rounded_r(px(0.)))
-                                    .when(!mass_on, |i| i.bg(rgb(0xeeeeee)).border_color(rgb(0xcccccc)));
+                                    .when(!mass_on, |i| i.bg(rgb(0xeeeeee)).border_color(rgb(0xcccccc)))
+                                    .map(|i| noshape_ui::page_input(i, false));
                                 div().flex_1().child(input)
                             })
                             .when(!self.mass_computed, |d| d.child(
@@ -1520,6 +1521,7 @@ pub fn bootstrap_modal(dialog: gpui_kit::component::dialog::Dialog, title: &'sta
         .gap_0()
         .rounded(px(6.))
         .border_color(rgb(0xdee2e6))
+        .map(noshape_ui::page_modal)
         .title(modal_header(title, width))
 }
 
@@ -1782,7 +1784,7 @@ pub fn open_instance_properties(instance: String, designator: String, on_save: i
                                 .px(px(16.))
                                 .gap(px(5.))
                                 .child(div().text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(rgb(0x333333)).child("Reference designator"))
-                                .child(Input::new(&st).h(px(34.)).text_size(px(14.))),
+                                .child(noshape_ui::page_input(Input::new(&st).h(px(34.)).text_size(px(14.)), false)),
                         ),
                 )
                 .child(

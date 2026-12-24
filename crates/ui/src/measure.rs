@@ -22,9 +22,9 @@ pub fn measure_side(own: f32) -> Pixels {
     px(if m().side > 0. { m().side } else { own })
 }
 
-/// Around a setting that is on or off, which has its own room at its sides.
+/// Around a setting that is on or off.
 pub fn measure_toggle(row: Div) -> Div {
-    row.px(px((m().side - t().space.xs).max(0.)))
+    row.px(px(m().side))
 }
 
 /// A row's height, `n` in Classic.

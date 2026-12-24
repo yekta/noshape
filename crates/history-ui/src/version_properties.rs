@@ -428,7 +428,7 @@ impl Render for ItemProperties {
             None => v_flex()
                 .w_full()
                 .gap(px(15.))
-                .child(group(label("Name", true), crate::os_ui::input_h(Input::new(&self.name), 34.).text_size(px(14.)).into_any_element()))
+                .child(group(label("Name", true), noshape_ui::page_input(crate::os_ui::input_h(Input::new(&self.name), 34.).text_size(px(14.)), false).into_any_element()))
                 .child(group(label("Description", false), Textarea::new(&self.description).h(px(56.)).text_size(px(14.)).into_any_element()))
                 .child(group(label("Category", false), gray_box(category.to_string(), true).into_any_element())),
         };

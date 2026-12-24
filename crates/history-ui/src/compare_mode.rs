@@ -602,6 +602,7 @@ pub fn render_panel(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<AnyE
             // The base row points the way it moved, the target row back.
             let moved_glyph = r.moved.map(|m| if m.down == m.at_base { GLYPH_MOVED_DOWN } else { GLYPH_MOVED_UP });
             // Live cp-922: base icon at x 6, "≠" centred at 181, target icon at 204.
+            let (ink, faint) = if noshape_ui::floating() { (pal.text, pal.text_muted) } else { (rgb(0x000000).into(), rgb(0xaaaaaa).into()) };
             let name = |show: bool, w: Option<f32>| {
                 let c = h_flex().gap(px(4.)).min_w_0();
                 let c = match w {
@@ -611,7 +612,7 @@ pub fn render_panel(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<AnyE
                 c.when(show, |c| {
                     // The feature list's own colour icons (live workflows-1123 18 s24).
                     c.child(crate::assets::icon(&crate::history_hooks::feature_icon(&r.type_id), 16., cx))
-                        .child(div().min_w_0().truncate().text_color(if shown { rgb(0x000000) } else { rgb(0xaaaaaa) }).child(crate::ui::user_text(r.name.clone())))
+                        .child(div().min_w_0().truncate().text_color(if shown { ink } else { faint }).child(crate::ui::user_text(r.name.clone())))
                 })
             };
             // A moved feature has two rows: ids per row.

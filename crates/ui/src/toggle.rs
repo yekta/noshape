@@ -32,7 +32,7 @@ fn toggle_with(id: impl Into<ElementId>, label: impl IntoElement, on: bool, focu
 /// A [`toggle`] that stands in a line with other things: as wide as it is.
 pub fn toggle_inline(row: Stateful<Div>) -> Stateful<Div> {
     match t().boolean.style {
-        BooleanStyle::Switch => row.w_auto().flex_none(),
+        BooleanStyle::Switch => row.w_auto().flex_none().pl(px(t().space.xs)),
         BooleanStyle::Checkbox => row,
     }
 }

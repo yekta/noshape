@@ -81,6 +81,11 @@ fn column_box(name: &str, caps: bool) -> Div {
         .text_size(px(14.))
         .font_weight(FontWeight::SEMIBOLD)
         .text_color(p().text)
+        // Each a filled box; the line in the panel's colour keeps them apart.
+        .when(noshape_ui::floating(), |d| {
+            let t = noshape_ui::t();
+            d.bg(noshape_ui::paint(t.surface.control)).border_color(noshape_ui::paint(t.surface.panel)).rounded(px(t.radius.control)).font_weight(noshape_ui::medium())
+        })
         .child(div().min_w_0().truncate().child(crate::ui::user_text(text)))
 }
 

@@ -335,7 +335,7 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
                 .border_color(if on { rgb(BLUE).into() } else { gpui_kit::transparent_white() })
                 .map(|d| noshape_ui::page_tile(d, on))
                 .child(svg().path(crate::assets::icon_path(icon)).w(px(24.)).h(px(48.)).flex_none().text_color(color))
-                .child(v_flex().text_size(px(13.)).line_height(px(20.)).text_color(color).child(first).child(div().italic().child(count)).children(link))
+                .child(v_flex().when(noshape_ui::floating(), |d| d.flex_1().min_w_0().pr(px(noshape_ui::t().space.sm))).text_size(px(13.)).line_height(px(20.)).text_color(color).child(first).child(div().italic().child(count)).children(link))
                 .on_click(move |_, window, _| {
                     let mut st = state.borrow_mut();
                     st.overall = s;

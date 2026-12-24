@@ -111,7 +111,7 @@ impl CustomPropsView {
         let f = self.form.as_ref()?;
         let pal = p();
         let row = |label: &'static str, field: AnyElement| h_flex().gap(px(10.)).child(div().w(px(130.)).text_size(px(14.)).child(label)).child(div().w(px(320.)).child(field));
-        let field = |st: &Entity<InputState>| Input::new(st).h(px(30.)).text_size(px(14.)).into_any_element();
+        let field = |st: &Entity<InputState>| noshape_ui::page_input(Input::new(st).h(px(30.)).text_size(px(14.)), false).into_any_element();
         let kinds: Vec<String> = KINDS.iter().map(|s| s.to_string()).collect();
         let states: Vec<String> = CustomState::ALL.iter().map(|s| s.label().to_string()).collect();
         let state_at = CustomState::ALL.iter().position(|s| *s == f.state).unwrap_or(1);
