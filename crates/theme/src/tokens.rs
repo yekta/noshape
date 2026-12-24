@@ -291,6 +291,7 @@ tokens! {
         track: Color,
         track_off: Color,
         knob: Color,
+        knob_off: Color,
         rim: Color,
         track_on: Color,
         track_height: f32,

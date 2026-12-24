@@ -533,7 +533,7 @@ pub fn slider(at: f32, width: f32, still: bool) -> [Div; 3] {
         .left(px(at * width - look.knob_size / 2.))
         .size(px(look.knob_size))
         .rounded_full()
-        .bg(paint(look.knob))
+        .bg(paint(if still { look.knob_off } else { look.knob }))
         .border(px(t().size.border))
         .border_color(paint(if still { look.track_off } else { look.rim }))
         .shadow(layers(if still { &look.knob_shadow_off } else { &look.knob_shadow }));
