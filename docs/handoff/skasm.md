@@ -1,16 +1,20 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-24 12:04 UTC. Read docs/DECISIONS.md
+Updated 2026-12-24 12:18 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 
-## Now (12-24 12:04 UTC; this part wins over everything below)
+## Now (12-24 12:18 UTC; this part wins over everything below)
 
-**Order (lead, about 12:05):** (1) db14a6ff8c is out of the candidate. Confirm the other four with the older app; if one of them made a take worse, **tell the lead by 14:30 at the latest** (another candidate). (2) Correct db14a6ff8c on main only after live2's answer about the other kinds of dimension: one rule for each kind, one test per kind. (3) 869cda004e lands as normal once its takes are replayed. (4) Context: hand off at 180k and end the turn.
+**Order (lead, about 12:20):** (1) **by 14:30, one line to the lead:** did one of the four fixes in the candidate (7f463f5306, 7473db7305, fbbf34ab27, 4607b15b6b) make a take worse? Decide from the replay's log (what was lit at the press, the distance), not from a picture. (2) Then the differing takes, sketch feel first. (3) How near a curve beats a value is settled for the NEXT release from live2's takes, not before. (4) 869cda004e lands as normal. Three apps at a time on spark; keep `skasm-open` or `/skasm/` in the command's text, or the lead's script sets the ticket aside. End the turn at 180k.
 
 **Candidate 0.4.112 (8540ef5503, CI since 12:03):** without 6a4bf89301 and db14a6ff8c (both reverted there, not on main). In it: 7f463f5306, 7473db7305, fbbf34ab27, 4607b15b6b.
 
-**db14a6ff8c, very likely a regression, still on main (hm1223-feel-bracket s230, both takes):** live moves the fillet's R5 value by the drag's 12, -13 px (its shots redo-rim and drag-fillet), ours draws a box. Not proven by the older app yet. Live's value is at about (1099, 501), the press at (1092, 510), so inside live's 27 px high value box. By the code our R5 sits on the arc's centre (5, 5) = (1100, 501), box 27 px high and about 25 wide, so the press should be on OUR value too; yet it acts as one on the line. Not understood: look at how `pressed_label_by_line` gets set (sketch.rs ~2620, after LabelDown ~2407; the drag jumps to its start, so dim_line_hover may be set before the label's hover comes; nothing resets by_line at LabelDown) and whether the label is really there. Before fitting a rule per kind, find this out with a test in sketch_ui_tests.rs (press on a fillet's R5 at that pixel). Asked live2: DIM-DRAG-KINDS in REQUESTS.md.
+**db14a6ff8c is right and stays on main (ships with the next release). I had blamed it wrongly for hm1223-feel-bracket s230:** the log (UI-DUMP step 230 drag) has the fillet's arc lit (sketchHover 26, litConstraint null, labelHover false), and that commit acts only when a dimension's line is lit.
+
+**What s230 really is (open, for the next release):** the press is on the R5 value and 5.5 px from the fillet's own arc. Our value gives way to a curve within 6 px seen past its plate (`dim_label_yields`, REACH_PX, sketch.rs ~6194; 80f246b85a, new in v0.4.112, from live2's lines 3 to 4 px away); live's value moved. The lead's idea: live may never give a value way to the curve it dimensions. Asked live2, FIRST in DIM-DRAG-KINDS (REQUESTS.md): own curve and another curve at 4, 5, 5.5, 6, 7 px. Don't fit before that.
+
+**The replay's pixels are exact:** 4,951 of 4,964 sketch hovers, clicks and drags are on live's own pixel (/root/tmp/skasm/pxsame.py); the rest are nine clicks in two hole17 takes (381 px left) and four drags in dxf485-insert-fix. Our viewport's origin is (246, 76), so window px = UI-DUMP `at` + that. A click at pixel (x, y) is at ((x - 1082.5), (519 - y)) / 3.63154 mm; the formula with 1082.0 and 519.5 is only for pixels of a picture. Don't mix them again.
 
 **On main (11:21):** 7f463f5306 two dimensioned lines, 7473db7305 Fix with a plane or edge, 6a4bf89301 Point tool, fbbf34ab27 Dimension beside a polygon's side (pick box 10.4 x 12.04 px, centre 0.15 right and 0.07 up of the pixel's: fits all 372 live clicks, dimbox.py), db14a6ff8c a drag from a dimension's line, 4607b15b6b a line's end on a rim. The tests of the Dimension and the rim fix were shown to fail without their fix.
 
@@ -20,18 +24,19 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 
 **Runs (local units skasm-*, logs /root/tmp/skasm, each ends with an END line; results on spark ~/tmp/skasm/LIST.txt.log, states bis/APP/):**
 - b12: DONE, 109 replays, app-69 = the six fixes on the OLD base (58f500e8bd): 85 match, 24 differ.
-- **b17 runs everything else, in this order:** builds f7dc9d87e9 (before the fixes, worktree skasm-open) as app-base and runs **p15: the 24 differing takes of p12** (log b17.log, END); then b14b.sh: builds skasm-par (with 869cda004e) as app-70 and runs p14, 72 takes, pointlinger3 to -6 and the circle takes first (b14.log); then app-base over the takes that differ in p14 only, p16 (b16.log).
-- **How to judge the four fixes:** compare p15.txt.log (app-base) with the differing lines of p12.txt.log. The same step in both = there before. app-base matching, or differing later = worse. Take feel-bracket's s230 from bis/app-base/hm1223-feel-bracket--t1.json: base stops at s222, but all its states are written. My local older run (/root/tmp/skasm/o) can't decide it, its redo was already gone at s229.
+- **b18 (local unit skasm-b18) runs everything else, in this order:** p15a, the 12 takes that decide the four fixes, then p15b, the other 12, both with app-base = **v0.4.111** (qa's base111, 30663c7e60; no build needed); then b14b.sh: builds skasm-par (with 869cda004e) as app-70 and runs p14, 72 takes (b14.log); then app-base over the takes that differ in p14 only, p16 (b16.log). At 12:17 p15a waited for qa's old-look run (its limit ends 13:34). b13 (15 open takes) follows b14.
+- **To read for 14:30:** /root/tmp/skasm/b18.log (`A-DONE` = p15a finished, `END` = p15b too), then on spark `cut -c1-190 ~/tmp/skasm/p15a.txt.log`. What was lit: `grep "UI-DUMP step N " ~/tmp/skasm/bis/APP/TAKE.json.stderr` (print at most 1000 characters).
+- **How to judge the four fixes:** the same first step in p12.txt.log (app-69, with the fixes) and in p15a = there before. app-base matching or differing later = suspect, but v0.4.111 also lacks everything else landed since, such as 80f246b85a and ff634f3855: check in the log that the fix's own code acted at that step before blaming it. If p15a isn't done by 14:15, tell the lead that at 14:30 at the latest.
 - b13: p13, 15 takes of the open differences, after b14.
 - **To read them:** one line a take, "match" or the first step that differs; a line without either means a file was missing on the host. A take counts as worse only if app-base (p16) matches there or differs later. All states of a take: bis/APP/TAKE.json (copy it, then stp.py LIVE OURS FROM TO). An app is stopped if qa needs the host: a take that ran beside a build is run again before it counts.
 
 **Differs in p12, read so far:**
 - Point tool: hm1221-ptcircref2 s185 (both takes), 869cda004e should mend it; hm1220-ptcircz s54 (both takes), likely older, see the correction above.
-- hm1223-feel-bracket s230: see db14a6ff8c above.
+- hm1223-feel-bracket s230: see above.
 - hm1224-edgecoin t1 s74, t2 s86 and hm1224-edgemidp s73 (both): the edge's middle 8 px along it. psui's ff634f3855 (10 px) isn't in app-69's base; p14 should match.
 - A line's end dropped 1.5, 2 and 2.5 px outside a rim matches now (4607b15b6b).
-- **hm1223-feel-states s130 (both), not fixed by db14a6ff8c:** a box from (38, 34) round the circle; the 140 degree angle's value was placed 15 px above the press. Ours still moves the angle (redo gone), live box-selects the circle. So the press counts as on the value, not on the line: look at pressed_label for an angle's arc and the value box's height (sketch.rs ~2620).
-- hm1224-fixplane s45: with two sketch picks, Shift+click on Front in the list adds the plane in live (3), not in ours (2).
+- **hm1223-feel-states s130 (both):** at the press ours has the 140 degree value lit (labelHover true). The press is 15 px below the click that placed the value: past the 40 x 26 px plate, inside the 52 x 38 px that light. Live draws a box. Likely rule: the 6 px round the plate light and take a click, but don't drag. Asked: (b), (c), (g) in DIM-DRAG-KINDS; don't fit before the answer.
+- **hm1224-fixplane s45 (both), next to do:** no tool, two sketch curves picked, Shift+click on Front in the list: live adds the plane (3 picked), ours leaves 2. The row's click handler is part_studio/mod.rs ~5455: with a sketch open it skips the Shift range and goes to `pick(list_target(..))` (behaviors.rs ~1957), where the sketch's own dialog probably takes or refuses the plane. Not read further. Check in live's recordings what a plain click on a plane row does in a sketch before changing it.
 - hm1224-axisreach s24 (live VERTICAL, ours nothing), hm1224-rimtangent-edge s60 (live TANGENT to the edge's rim, our end elsewhere): new takes, never matched.
 - hole17-sketch-three-points-ok: s7 is right now; s13 the Hole's size text. dxf485-insert-fix s15 (circle / arc order). ev1214-hole-tab-walk-after-point-pick s50 (focus after Tab). sketch-hover-over-d s77 (a spline end 0.0001 mm off, there before the step). hooksnap t1 s529 varies in live.
 
