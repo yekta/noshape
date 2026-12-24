@@ -313,7 +313,7 @@ impl DrawingEditor {
                         .mt(px(8.))
                         .w(px(96.))
                         .items_center()
-                        .child(div().size(px(80.)).border_1().border_color(gpui_kit::rgb(0xdddddd)).bg(pal.panel).child(crate::ui::glyph("part", 40., grey)).flex().items_center().justify_center())
+                        .child(div().size(px(80.)).border_1().border_color(gpui_kit::rgb(0xdddddd)).map(noshape_ui::page_frame).bg(pal.panel).child(crate::ui::glyph("part", 40., grey)).flex().items_center().justify_center())
                         .child(div().pt(px(4.)).text_size(px(11.)).child(part)),
                 )
                 .into_any_element(),

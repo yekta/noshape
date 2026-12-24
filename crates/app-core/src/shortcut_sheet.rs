@@ -153,6 +153,7 @@ impl Render for ShortcutSheet {
             .border_1()
             .border_color(pal.text)
             .rounded(px(noshape_ui::t().radius.control))
+            .map(noshape_ui::page_frame)
             .text_size(px(14.))
             .text_color(pal.text)
             .child(chip(KeyStyle::Customized))

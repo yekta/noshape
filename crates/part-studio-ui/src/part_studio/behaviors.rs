@@ -4488,6 +4488,7 @@ impl PartStudioView {
                         .border_1()
                         .border_color(pal.border)
                         .rounded(px(2.))
+                        .map(noshape_ui::page_frame)
                         .child(v_flex().id("so-rows").size_full().overflow_y_scroll().track_scroll(&so.scroll).children(rows)),
                 )
                 // Live: 6 px under the list, the help row: its "?" 14 px, 4 px from the right.

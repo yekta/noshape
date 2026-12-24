@@ -673,7 +673,7 @@ impl VisibilityDialog {
                 d.child(div().id(SharedString::from(format!("vis-warn-{id}"))).ml(px(5.)).child(crate::assets::icon("performance-warning", 15., cx)).tooltip(crate::ui::tooltip("Some options do not have an option rule. They will always be hidden.")))
             })
             .when(!expanded, |d| d.child(div().ml(px(10.)).flex_1().min_w_0().truncate().text_size(px(14.)).text_color(pal.text_muted).child(summary)));
-        let mut section = v_flex().w_full().mt(px(15.)).border_1().border_color(gpui_kit::rgb(BORDER)).rounded(noshape_ui::corner(5.)).child(header);
+        let mut section = v_flex().w_full().mt(px(15.)).border_1().border_color(gpui_kit::rgb(BORDER)).rounded(noshape_ui::corner(5.)).map(noshape_ui::page_frame).child(header);
         if !expanded {
             return section.into_any_element();
         }
@@ -846,7 +846,7 @@ impl VisibilityDialog {
         header = header.child(div().flex_1()).child(self.close_x(SharedString::from(format!("vis-rx-{key}")), Rc::new(move |this: &mut Self| this.change(k, |v| {
             v.option_rules.remove(r);
         })), cx));
-        let mut stmt = v_flex().w(relative(0.97)).border_1().border_color(gpui_kit::rgb(BORDER)).rounded(noshape_ui::corner(5.)).child(header);
+        let mut stmt = v_flex().w(relative(0.97)).border_1().border_color(gpui_kit::rgb(BORDER)).rounded(noshape_ui::corner(5.)).map(noshape_ui::page_frame).child(header);
         if expanded {
             let unset = matches!(rule.show, ShownOptions::Unset);
             let n = if rule.always { 1 } else { rule.conditions.len() };

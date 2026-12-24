@@ -1339,6 +1339,7 @@ impl PartStudioView {
                     .rounded(px(noshape_ui::t().radius.small))
                     .border_1()
                     .border_color(gpui_kit::rgb(0xd7d7d7))
+                    .map(noshape_ui::page_frame)
                     .child(div().pt(px(6.)).px(px(6.)).pb(px(2.)).text_size(px(12.)).line_height(px(13.33)).text_color(gpui_kit::rgb(0x666666)).child("Interferences"));
                 if rows.is_empty() && !t.selection.is_empty() && t.result.is_some() {
                     list = list.child(row("at-intf-none".into(), "No interferences".into()));
