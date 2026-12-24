@@ -1,14 +1,14 @@
-# design: current state (2026-12-24 16:53 UTC)
+# design: current state (2026-12-24 16:56 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md. At most ~40 lines per call; end the turn at
 180k tokens, unasked. Worktrees: noshape-wt/design-ui (agent/design-corners, the next stack), design-handoff
 (agent/classic-land), design-theme (detached, only for this file). Scratch: /root/design-scratch. spark's ~/agents was deleted by mistake at 08:32
 (first builds are full); ~/tmp/design is still there; data to keep goes to ~/keep/design.
 
-## FIRST NOW (16:53): Classic on its way to main, before 22:30 for the 05:00 release
+## FIRST NOW (16:56): Classic on its way to main, before 22:30 for the 05:00 release
 
-`3d4fb912db` (branch agent/classic-land, `parked/classic-land`, worktree design-handoff): `2cf9de085e` (the Classic fix with corners) rebased onto main
-`1ffeb6e596`, 20 commits; guard 2 passed, refs without a broken name. **Its clippy and tests were still running at 16:53, and it is not landed yet.**
+`d1b795e36a` (branch agent/classic-land, `parked/classic-land`, worktree design-handoff): `2cf9de085e` (the Classic fix with corners) rebased onto main
+`1ffeb6e596`, 21 commits; guard 2 passed, refs without a broken name. **Its clippy and tests were still running at 16:56, and it is not landed yet.**
 
 The 48 pictures of `2cf9de085e`, all explained (qa's list by place: /root/qa-scratch/suites/oldlook/2cf9de08-where.txt):
 - 34 of the 48 are drawing takes: #009400 drawn as #009500. Mended, one token each.
@@ -17,21 +17,25 @@ The 48 pictures of `2cf9de085e`, all explained (qa's list by place: /root/qa-scr
 - `ver-restore-keep-cards.dark` 08.png: the disabled Restore's text is paler in ours. By the code not a difference a user sees: the picture tool turns dark
   on (`ui_script.rs` apply_view) after the app filled the kit's theme, so v0.4.111 drew the light theme's #666 there, and the app itself #ccc as ours.
   Read in the code, not tried in a real dark app. It stays in every compare of this take.
-- `ver-filter-types`: the rest is the clock (…32 AM / …33 AM). Help's system check, the profile's total and Insert image: expected.
+- `ver-filter-types`: the rest is the clock (…32 AM / …33 AM). Help's system check and the profile's total: expected.
+- `sketch-tool-insert-image`: "Noshape images" is expected; in dark (04, 06, 08) also the open sketch's name in the 3D view, #90cef1 instead of #def1fb.
+  Mended in classic-dark.toml. Classic's table held the wrong value: a role that replaces a mapped `rgb(…)` needs the mapped colour in dark.
 
 | Unit | Host | What | Log |
 |---|---|---|---|
-| ck3 | ymini | clippy of everything, theme and ui tests of `3d4fb912db` | ck3.out, ck3.log |
-| land1 | here | `landgreen.sh`: waits for ck3; green: land.sh once, else writes NOT LANDED and why | land1.out |
-| c28app | spark | builds the app of `3d4fb912db` into design-handoff's target there (waits for other builds) | c28app.log |
-| c27own | spark, queued | was the compare of `f8602829c2`; I made its ticket serve the new commit: its list is now 8 takes (fix9.list), its app is that same target file | /root/qa-scratch/suites/oldlook/**f8602829-classic.txt (the name is wrong: it holds `3d4fb912db`)** |
+| ck3 | ymini | clippy of everything, theme and ui tests of `d1b795e36a` | ck3.out, ck3.log |
+| land2 | here | `landgreen.sh`: waits for ck3; green: land.sh once, else writes NOT LANDED and why | land1.out |
+| c28app | spark | builds the app of `d1b795e36a` into design-handoff's target there (waits for other builds) | c28app.log |
+| c27own | spark, queued | was the compare of `f8602829c2`; I made its ticket serve the new commit: its list is now 9 takes (fix9.list), its app is that same target file | /root/qa-scratch/suites/oldlook/**f8602829-classic.txt (the name is wrong: it holds `d1b795e36a`)** |
 | survey | spark, queued | 43 scenes, light and dark, app of `2cf9de085e` | survey2.log; pictures to svl/ and svd/ |
 
 1. Read land1.out. NOT LANDED: mend what it names, then ck2.sh (it writes ck3) and land.sh again. land.sh queued is not landed: see `land.sh --status` once.
-2. c27own: it only counts if c28app ended with BUILT before the compare began (compare the app file's time on spark with host.log's). Otherwise run the 8 takes
+2. c27own: it only counts if c28app ended with BUILT before the compare began (compare the app file's time on spark with host.log's). Otherwise run the 9 takes
    again with the new app. Expected left over: `ver-filter-types` (clock) and `ver-restore-keep-cards.dark` 08. The app is newer than v0.4.111 by all of
    main, so another agent's change can show too.
-3. The three commits above it are rebased: branch agent/design-corners (worktree design-ui), HEAD `bf8d669225`, `parked/design-corners`. The 11 crates'
+   The fix of the sketch's name was copied into both waiting trees (ymini, spark) after their runs were queued and before they built: check that the app
+   has it (sketch-tool-insert-image dark 04 without the name's difference).
+3. The three commits above it are rebased: branch agent/design-corners (worktree design-ui), HEAD `ca6ece4e0f`, `parked/design-corners`. The 11 crates'
    tests were green on ymini before the rebase (`6fbf55cfd4`, 16:46, 0 problems); after it only guard 2 ran. To do: clippy and tests, their own compare
    (`classic27.sh <HEAD>` as a unit), then land.
    - `53fd331a89`: tolerance rows, `page_swatch`, small boxes, `.joined()` on 45 groups (only hit areas change in Classic). `rgb_hex` was `hex`.
