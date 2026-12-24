@@ -1070,6 +1070,93 @@ bool walls_fill_part(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
   return false;
 }
 
+// Whether a point `t` under a kept face is no nearer to another one, nor past a removed one: walls so thick leave something,
+// if only where they touch.
+bool walls_leave_a_point(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t)
+{
+  ShapeIMap       rm;
+  TopoDS_Compound opened;
+  BRep_Builder    bb;
+  bb.MakeCompound(opened);
+  for (const TopoDS_Shape& f : removed)
+  {
+    rm.Add(f);
+    bb.Add(opened, f);
+  }
+  std::vector<std::pair<TopoDS_Face, Bnd_Box>> kept;
+  std::vector<NearestPoint::Sample>            points;
+  for (TopExp_Explorer x(solid, TopAbs_FACE); x.More(); x.Next())
+  {
+    if (rm.Contains(x.Current()))
+      continue;
+    const TopoDS_Face& f = TopoDS::Face(x.Current());
+    Bnd_Box            box;
+    BRepBndLib::Add(f, box);
+    kept.push_back({f, box});
+  }
+  // (To pass over most points at once: as many of them as there may be, the nearer the more.)
+  bool enough = false;
+  for (double step = t / 2; !enough && step < 1000 * t; step *= 2)
+  {
+    points.clear();
+    enough = std::all_of(kept.begin(), kept.end(), [&](const auto& g) { return face_samples(g.first, step, 100000 - std::min((size_t)100000, points.size()), points); });
+  }
+  if (!enough)
+    return false;
+  const NearestPoint             samples(std::move(points));
+  const double                   least = t * (1 - 1e-5);
+  IntCurvesFace_ShapeIntersector through;
+  through.Load(opened, 1e-7 * t);
+  int looked = 0;
+  for (const auto& [f, of_f] : kept)
+  {
+    const BRepAdaptor_Surface s(f);
+    BRepTopAdaptor_FClass2d   in(f, 1e-9);
+    double                    u0, u1, v0, v1;
+    BRepTools::UVBounds(f, u0, u1, v0, v1);
+    // (Off the middles, where walls that meet in a line only would seem to touch.)
+    constexpr int n = 16;
+    for (int k = 0; k < n * n; ++k)
+    {
+      const gp_Pnt2d q(u0 + (u1 - u0) * (k % n + 0.4731) / n, v0 + (v1 - v0) * (k / n + 0.3819) / n);
+      gp_Pnt         p;
+      gp_Vec         du, dv;
+      s.D1(q.X(), q.Y(), p, du, dv);
+      const gp_Vec out = du.Crossed(dv);
+      if (!(out.Magnitude() > 1e-12 * du.Magnitude() * dv.Magnitude()) || in.Perform(q) != TopAbs_IN)
+        continue;
+      const gp_Dir way(f.Orientation() == TopAbs_REVERSED ? out : -out);
+      const gp_Pnt at = p.Translated(gp_Vec(way) * t);
+      if (samples.at(at.XYZ(), least).first >= 0)
+        continue;
+      if (++looked > 1000)
+        return false;
+      const TopoDS_Vertex v = BRepBuilderAPI_MakeVertex(at);
+      if (std::any_of(kept.begin(), kept.end(), [&](const auto& g) {
+            Bnd_Box wide = g.second;
+            wide.Enlarge(t);
+            if (wide.IsOut(at))
+              return false;
+            const BRepExtrema_DistShapeShape d(v, g.first);
+            return !d.IsDone() || d.Value() < least;
+          }))
+        continue;
+      through.Perform(gp_Lin(p, way), 1e-5 * t, least);
+      if (through.NbPnt() == 0)
+        return true;
+    }
+  }
+  return false;
+}
+
+// Whether an inward shell's walls touch all over what they'd leave: live keeps the part as it is, and fails when they are
+// any thicker (a 3 mm plate opened at its front, 1.5 mm and 1.51: shell-walls-fill-1224); a cube at half its width, where they
+// meet in a line only, fails too (live 1765).
+bool walls_just_touch(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t)
+{
+  return walls_leave_a_point(solid, removed, t) && !walls_leave_a_point(solid, removed, 1.001 * t);
+}
+
 // Whether all its faces are planes, cylinders, cones, spheres, tori, or lines and conics extruded or turned.
 bool simple_faces(const TopoDS_Shape& solid)
 {
@@ -16120,7 +16207,8 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
       tolerances.put_back();
     }
     // (Nothing hollowed: the part back whole, or less a sliver elsewhere, motor-mount-jack at 2 mm, its walls thinner than two of the Shell's.)
-    if (ok && !outward && !removed.empty() && !opens_somewhere(base, removed_set, b.result, thickness) && !hollow_a_wall_deep(base, removed_set, b.result, thickness))
+    if (ok && !outward && !removed.empty() && !opens_somewhere(base, removed_set, b.result, thickness) && !hollow_a_wall_deep(base, removed_set, b.result, thickness) &&
+        !walls_just_touch(base, deep, thickness))
     {
       if (dbg)
         std::fprintf(stderr, "shell: %s opened none of the removed faces and hollowed nothing\n", what);
