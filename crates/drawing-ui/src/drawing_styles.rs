@@ -294,8 +294,8 @@ impl DrawingEditor {
                 .border_1()
                 .border_color(gpui_kit::rgb(0xbce8f1))
                 .bg(gpui_kit::rgb(0xd9edf7))
-                .map(noshape_ui::page_notice)
                 .text_color(gpui_kit::rgb(0x31708f))
+                .map(noshape_ui::pane_hint)
                 .line_height(px(20.))
                 .child(div().text_size(px(14.)).font_weight(noshape_ui::bold()).child("Select a dimension or annotation or hatch region to change its style"))
                 .child(div().text_size(px(13.)).child("Select any dimension or annotation or hatch region to apply a different style from the drawing property."));

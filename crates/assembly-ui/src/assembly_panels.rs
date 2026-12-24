@@ -3210,6 +3210,7 @@ impl AssemblyView {
                 .text_size(px(13.33))
                 .font_weight(FontWeight::MEDIUM)
                 .text_color(blue)
+                .map(noshape_ui::pane_name)
                 .child("Exploded views"),
         );
         let mut pane = crate::ui::right_resizable(v_flex().id("ex-pane").relative(), 0.).w(px(crate::ui::right_panel_w())).h_full().occlude().bg(rgb(0xffffff)).text_color(rgb(0x333333)).child(title);
