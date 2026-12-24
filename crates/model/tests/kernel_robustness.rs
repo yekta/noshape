@@ -4448,12 +4448,13 @@ fn shell_walls_past_half_the_part_as_live() {
     assert!(report.is_empty(), "{report}");
 }
 
-/// An inward wall overlapping another fails with Faces to remove blamed: at least as thick as the part below its
-/// removed face (live mistake-shell-too-thick s6: a 10 mm block's top at 16 mm; errors-1123 at 20 mm) or side walls
+/// An inward wall overlapping another fails with Faces to remove blamed: thicker than the part below its removed face
+/// (live mistake-shell-too-thick s6: a 10 mm block's top at 16 mm; errors-1123 at 20 mm; as thick is Ok, the part as it
+/// was: live shell-walls-fill-1224) or side walls
 /// over half the part's width (live mistakes-1125: a 40 x 30 x 20 block's bottom at 16 mm); thinner, the field stays ok.
 #[test]
 fn shell_walls_overlapping_blame_the_faces_to_remove() {
-    for (h, th, blamed) in [(10.0, "16 mm", true), (10.0, "10 mm", true), (10.0, "20 mm", true), (10.0, "9.9 mm", false), (20.0, "16 mm", true)] {
+    for (h, th, blamed) in [(10.0, "16 mm", true), (10.0, "10 mm", false), (10.0, "20 mm", true), (10.0, "9.9 mm", false), (20.0, "16 mm", true)] {
         let mut t = T::new();
         t.block(40.0, 30.0, h);
         let top = t.faces_where(|c| c.z > h - 1e-3);
