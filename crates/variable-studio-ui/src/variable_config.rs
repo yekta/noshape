@@ -919,7 +919,7 @@ impl VariableStudioView {
             h_flex()
                 .id(id)
                 .h(px(28.))
-                .px(px(5.))
+                .px(noshape_ui::inset(5.))
                 .child(div().w(px(64.)).flex_none().text_size(px(12.)).text_color(rgb(0x666666)).child(label))
                 .child(gpui_kit::base::input::input_frame(div().flex_1().min_w_0().border_b_1().border_color(rgb(0xd7d7d7)).map(noshape_ui::input_box).child(Input::new(st).appearance(false).text_size(px(13.33)))))
         };
@@ -962,7 +962,7 @@ impl VariableStudioView {
             body = body.child(tabs).child(row("vci-default", "Default", &d.values[0])).when(!text, |b| b.child(row("vci-min", "Minimum", &d.values[1])).child(row("vci-max", "Maximum", &d.values[2])));
         } else {
             let on = d.default_on;
-            body = body.child(crate::os_ui::checkbox("vci-default-on", "Default", on).pl(px(6.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+            body = body.child(crate::os_ui::checkbox("vci-default-on", "Default", on).pl(noshape_ui::inset(6.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                 if let Some(d) = &mut this.cfg_dialog {
                     d.default_on = !d.default_on;
                 }
@@ -976,9 +976,9 @@ impl VariableStudioView {
                 .absolute()
                 .top(px(3.))
                 .right(px(10.))
-                .w(px(220.))
                 .bg(crate::theme::p().panel)
-                .shadow_md().when(noshape_ui::floating(), noshape_ui::form_edge)
+                .shadow_md()
+                .map(|d| noshape_ui::narrow_popup(d, 220.))
                 .text_color(pal.text)
                 .on_key_down(cx.listener(|this, e: &KeyDownEvent, _, cx| {
                     if e.keystroke.key == "enter" {
@@ -987,7 +987,7 @@ impl VariableStudioView {
                     }
                 }))
                 .child(
-                    noshape_ui::form_header()
+                    noshape_ui::narrow_header()
                         // Red until it has a name (live vs-913).
                         .child(div().flex_1().when(!ok, |d| d.text_color(rgb(0xaa252d))).child(title))
                         .child(div().id("vci-ok").map(|d| crate::ui_script::mark(d, || "button:ok".into())).map(|d| noshape_ui::accept_box(d, !ok, false)).cursor_pointer().child(noshape_ui::accept_sign(crate::ui::glyph("check", 16., gpui_kit::white()))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {

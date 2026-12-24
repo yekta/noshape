@@ -291,6 +291,11 @@ pub fn corner_tools(bar: Stateful<Div>) -> Stateful<Div> {
     bar.right_0().h(px(30.)).px(px(5.)).gap(px(5.)).bg(paint(t.surface.panel).opacity(0.75))
 }
 
+/// The [`corner_tools`] of a view with a single button there.
+pub fn corner_tool(cell: Stateful<Div>) -> Stateful<Div> {
+    if floating() { corner_tools(cell) } else { cell.absolute().right_0().bottom_0() }
+}
+
 /// The measured values that lead the [`corner_tools`].
 pub fn corner_values(values: Div) -> Div {
     if !floating() {

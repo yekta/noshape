@@ -28,6 +28,27 @@ pub fn narrow_form<E: Styled>(frame: E, width: f32) -> E {
     frame.w(px(width + 2. * look.pad)).px(px(look.pad)).pb(px(look.bottom))
 }
 
+/// [`form_edge`] for a panel of rows that run to its edges.
+pub fn list_form<E: Styled>(frame: E) -> E {
+    let frame = form_edge(frame);
+    if floating() { frame.pb(px(t().form.gap)) } else { frame }
+}
+
+/// The ✕ of a [`list_header`]; `own` is its room in Classic.
+pub fn list_close(cell: Stateful<Div>, own: f32) -> Stateful<Div> {
+    if floating() { cancel_box(cell, false) } else { cell.px(px(own)) }
+}
+
+/// A framed list in a dialog without room beside its rows.
+pub fn framed_inset<E: Styled>(list: E) -> E {
+    if floating() { list.mx(px(t().form.pad)) } else { list }
+}
+
+/// A [`narrow_form`] that opens over a screen with a shadow of its own.
+pub fn narrow_popup<E: Styled>(frame: E, width: f32) -> E {
+    if floating() { narrow_form(frame, width) } else { frame.w(px(width)) }
+}
+
 /// The [`form_header`] of a [`narrow_form`], from edge to edge.
 pub fn narrow_header() -> Div {
     let header = form_header();
@@ -41,12 +62,16 @@ pub fn select_height(own: f32) -> Pixels {
 
 /// A [`narrow_form`]'s header that has its own height and text: themes with one header for all dialogs give it theirs.
 pub fn own_header(header: Div) -> Div {
+    if floating() { list_header(header).mx(px(-t().form.pad)) } else { header }
+}
+
+/// [`own_header`] for a [`list_form`].
+pub fn list_header(header: Div) -> Div {
     if !floating() {
         return header;
     }
-    let (look, pad) = (&t().form.header, t().form.pad);
+    let look = &t().form.header;
     header
-        .mx(px(-pad))
         .h(px(look.height))
         .pl(px(look.left))
         .pr(px(look.right))
@@ -76,6 +101,12 @@ pub fn form_place() -> Point<Pixels> {
 pub fn form_placed<E: Styled>(frame: E, left: f32, top: f32) -> E {
     let at = if floating() { form_place() } else { point(px(left), px(top)) };
     frame.absolute().left(at.x).top(at.y)
+}
+
+/// The left edge of a panel beside the feature dialog, `own` where that dialog is 220 px wide at the area's left.
+pub fn beside_form(own: f32) -> Pixels {
+    let t = t();
+    px(if floating() { own - 220. + t.form.left + t.form.width + t.space.sm } else { own })
 }
 
 /// A dropdown of one of a table's levels, e.g. a hole's type and size, with its name.

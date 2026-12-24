@@ -4496,6 +4496,7 @@ impl PartStudioView {
                         .border_color(pal.border)
                         .rounded(px(2.))
                         .map(noshape_ui::page_frame)
+                        .map(noshape_ui::framed_inset)
                         .child(v_flex().id("so-rows").size_full().overflow_y_scroll().track_scroll(&so.scroll).children(rows)),
                 )
                 // Live: 6 px under the list, the help row: its "?" 14 px, 4 px from the right.
@@ -5643,7 +5644,7 @@ impl PartStudioView {
                 .map(|d| noshape_ui::form_placed(d, 0., 0.))
                 .w(px(300.))
                 .bg(pal.dialog_bg)
-                .map(noshape_ui::form_edge)
+                .map(noshape_ui::list_form)
                 .child(
                     h_flex()
                         .h(px(29.))
@@ -5651,8 +5652,9 @@ impl PartStudioView {
                         .justify_between()
                         .border_b_1()
                         .border_color(pal.border)
-                        .child(div().text_size(px(13.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child(format!("Dependencies of {name}")))
-                        .child(div().id("dep-close").px_1().cursor_pointer().child(crate::ui::glyph("close", 21., gpui_kit::rgb(0x333333))).opacity(noshape_ui::whole(0.86)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        .map(noshape_ui::list_header)
+                        .child(div().when(!noshape_ui::floating(), |d| d.text_size(px(13.)).font_weight(FontWeight::MEDIUM)).text_color(pal.text).child(format!("Dependencies of {name}")))
+                        .child(div().id("dep-close").map(|d| noshape_ui::list_close(d, 4.)).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 21., gpui_kit::rgb(0x333333)))).opacity(noshape_ui::whole(0.86)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.ui.dependencies = None;
                             this.ui.list_hover = None;
                             this.refresh_scene(false, cx);
@@ -5701,7 +5703,7 @@ impl PartStudioView {
                 .map(|d| noshape_ui::form_placed(d, 0., 0.))
                 .w(px(300.))
                 .bg(pal.dialog_bg)
-                .map(noshape_ui::form_edge)
+                .map(noshape_ui::list_form)
                 .child(
                     h_flex()
                         .h(px(29.))
@@ -5709,8 +5711,9 @@ impl PartStudioView {
                         .justify_between()
                         .border_b_1()
                         .border_color(pal.border)
-                        .child(div().text_size(px(13.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child(format!("Dependencies of {name}")))
-                        .child(div().id("pdep-close").px_1().cursor_pointer().child(crate::ui::glyph("close", 21., gpui_kit::rgb(0x333333))).opacity(noshape_ui::whole(0.86)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        .map(noshape_ui::list_header)
+                        .child(div().when(!noshape_ui::floating(), |d| d.text_size(px(13.)).font_weight(FontWeight::MEDIUM)).text_color(pal.text).child(format!("Dependencies of {name}")))
+                        .child(div().id("pdep-close").map(|d| noshape_ui::list_close(d, 4.)).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 21., gpui_kit::rgb(0x333333)))).opacity(noshape_ui::whole(0.86)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.ui.plane_dependencies = None;
                             this.ui.list_hover = None;
                             this.refresh_scene(false, cx);
