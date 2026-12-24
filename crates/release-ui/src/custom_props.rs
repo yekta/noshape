@@ -252,7 +252,8 @@ impl Render for CustomPropsView {
                     .gap(px(12.))
                     .border_b_1()
                     .border_color(pal.text)
-                    .child(div().text_size(px(18.)).font_weight(FontWeight::MEDIUM).child("Custom properties"))
+                    .map(noshape_ui::page_section)
+                    .child(div().text_size(px(18.)).font_weight(FontWeight::MEDIUM).map(noshape_ui::page_section_name).child("Custom properties"))
                     .child(div().flex_1())
                     .when(self.form.is_none(), |e| e.child(button("cp-create", "Create custom property", true).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.open_form(None, window, cx))))),
             )
