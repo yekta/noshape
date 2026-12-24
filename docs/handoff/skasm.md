@@ -1,28 +1,28 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-24 16:44 UTC. Read docs/DECISIONS.md
+Updated 2026-12-24 18:29 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 
-## Now (12-24 17:15 UTC; this part wins over everything below)
+## Now (12-24 18:29 UTC; this part wins over everything below)
 
-**The lead's order (16:46):** batch 3 and the replays run by themselves, read their results as they come; beside them the open sketch and mate differences by priority, those that change what a click or a drag does first. live2 is on DIM-DRAG-KINDS. **Sha list for the 05:00 release to the lead by 22:30.** At most 40 lines per command, end the turn at 180k; waits go in the background, never a sleep loop in the foreground.
+**The lead's order (17:5x):** 1) land agent/skasm-all by 22:00 for the 05:00 release; 2) the player's run over the 3,002 takes, listed by cause, the biggest first; 3) answer psui on edgemid* if it asks (not asked yet); 4) open sketch and mate differences by priority. Updated sha list to the lead by 22:30 (message_agent). Waits in the background, 40 lines a command, end at 180k.
 
 **1. Sha list, all on main:** a70c9cf680, b2f04cb83c, 3bbc1d5e79 (Undo and Redo while a part is dragged, a drag with a mate dialog open, the box replay; landed about 17:40), 442b36cb1d (a plane's row joins the picks), 5ff56264b4 (plumb 8 px left to 6 right), ff3253cc5a (tangent backwards), e893d264a5 (the rim drag), 8d62248891 (level line across an upright one), e3d8669e58 (named model edge), 22709095e0 (a mate's quarter turn), b095b83b9a (spline handle's tip), 426c0b09ad (a value gives way to a line's end). Add the ones below once landed.
 
-**2. Written, not landed: agent/skasm-all** (worktree skasm-par), five commits, one fix each; land in this order once tp.log is green, for the 05:00 release if on main by 22:00 (lead):
-- fc75b1f40a the take player (tools/ui-parity/play.py, its line is in tests/ui-parity/README.md, for psui and qa); 35a3eafd0b run.py: constraints that name no entities compare.
-- 27c4f12acd a level line drawn toward a woken upright one drawn downward is Perpendicular (hm1224-ses-slotplate s58).
-- dfcce230f2 the Point tool lets its earlier points go once the pointer is on no snap (hm1220-ptcircz s54). Played: the 65 takes that place three points or more, with and without it: only ptcircz t1 and t2 change, both match now.
-- 4adad002fb a curve 6.5 px (live's D = 7) from a pointer on a dimension's value lights, the drag still takes the value (hm1224-dimown-radius, two takes). Touches app-core too: run noshape-app-core's tests as well. The hover's edge past D = 7 is asked of live2 (REQUESTS).
-- **Tests NOT RUN yet.** Unit skasm-tp (tp.log, "END n") waits for vibe2's build slot: noshape-sketch, noshape-scene, noshape-part-studio-ui, on the synced source with all five commits. The GPU part of the value test may skip there.
+**2. agent/skasm-all** (worktree skasm-par, NOT to be edited until autoland.log ends), eleven commits, one fix each: the take player (tools/ui-parity/play.py, line in tests/ui-parity/README.md); run.py: constraints without entities compare, and each counts; a level line toward a woken upright one is Perpendicular; the Point tool lets its points go on no snap; a value gives way to a curve that lights there (hover 6.6 px, press 6.0; a level line only as far as the select square); the player leaves the canvas for a panel, and reads ctrl+z; no snap along an arc's radius (sn187-arc-end, the October guess that d32d41a1c7 widened); Concentric and Normal keep a second pick plumb or level with the Origin (sktools4); a lone sketch point on a circle's centre is picked before the centre (pointpick, boxhist-pp).
+- First run of the tests (three crates): one failure, the value test, mended by the select square; all else green.
+- Unit skasm-t3 (tp3.log): the full tests of app-core, sketch, scene, part-studio-ui; waits for vibe2's one build slot. Unit skasm-p3 (p3.log): the same binary plays the about 490 takes the rules can touch (all3.res). Unit skasm-autoland (autoland.log): lands when the tests are green and no take that matched before differs. "END land 0" = queued. Red: mend it first.
+- Tell qa and psui (relay) that the player exists once it lands.
 
-**3. The take player's run over all 3002 takes** (vibe2, no slot, five processes at nice 19):
-- Unit skasm-all: first pass, results vibe2 ~/tmp/skasm/all1 (about 700 done at 17:44, 60 a minute), all.log "END". It has the OLD player and both rules on.
-- Unit skasm-after: when tp.log and all.log have ended, it copies the new player and plays again every take that didn't match (all2), compares, brings all1.res and all2.res to /root/tmp/skasm; after.log "END". The new player knows the older takes' wide side panel (canvas at 627 px) and skips takes without a camera; most of the "COINCIDENT / HORIZONTAL at step 5" ones are that.
-- Then `python3 /root/tmp/skasm/news.py | head -30` (reads all1.res: point it at all2.res) lists what differs beside the app's last result; `sd.py TAKE STEP` (run in skasm-par) shows live and ours side by side. A difference counts only once the app shows it too. The first 122: 99 match.
-- **First suspect:** ac476-arc-end-origin-1 and -3 s18: a centre point arc's end clicked on the Origin off its circle becomes COINCIDENT, live HORIZONTAL (closed 12-13 by ce23bb2ded, its T1 still passes): replay in the app. Then ev1214-sketch-trim-hovered-left-part-11-click s31, hm1219-patseed-d1 s61, sk28-fillet-value-box s30, el466-major-end-4 s29.
-- Known gaps of the player: a part's faces and edges, a dialog's ok, dimension values. pb.log / skasm-pb (the spark build) is no longer needed.
+**3. The 3,002 takes, played: 2,762 match, 240 differ** (list by cause with every take: /root/skasm-scratch/takes-by-cause.txt; again with `final.py RES OUTDIR 60` on vibe2 in ~/agents/skasm-par/src). 96 of the 240 are set apart (~): 34 where live's recording reads a step late, 20 with an open ticket, 14 waiting for live2, 13 ties, 12 trims that did nothing in live (DECISIONS 4a21e974ae), 3 not ours. The rest, biggest first:
+- 18 sk28-* at ctrl+z: the player didn't know the key (mended in the branch); play them again (all3 or a new run).
+- 17 geometry under 0.5 px: not visible, leave.
+- **10 ev1215-line2-midpoint-wake-2px, -3px, -along-8px s27, real (the app too):** before Line's first click, a stop within 3 px of a line, at its middle or 8 px along, wakes the line; the new line's end is then level with its END. c8f758308b had it (MID_WAKE_PX 3.0), 3f2c38428d took it out for extra points in four replays. Next: put it back (its ends and midpoint; not with the pointer on a point), play ALL takes with and without, keep what the takes show.
+- 10 tool (live none): 6 are the point on a circle's centre (mended); keysel t1, t2 s177 still to look at.
+- 5 Line entities.length (cc184-parallel-line-ellipse s28, hm1224-ses-slotplate s180), 5 Line constraints.length, 5 Sketch fillet Enter (sktools-fillet s240, skfillet-boxclick s308), 4 cd458 / cd463: a fillet's arc end dragged and HELD doesn't move on release (the app matched them until 12-24 06:00: regression or player), 4 pastes (player, mended), 4 rim590-touch (live shows the circle after its first click), 3 ac476 s18 (arc end on the Origin), 3 sketch-dimension-escape s9, 4 constraint tools with picks made first (cc192-symmetric-arcs s58, cn163-sym-lines s54, sp154c, sp202: the tool stays on in ours).
+- The app's word on 83 of them: unit skasm-pq (pq.log; results vibe2 ~/tmp/skasm/pq-00.log, -01, -02; app-71). It waits for a load under 24 on vibe2.
+- Tools (/root/tmp/skasm): sd.py TAKE STEP [BACK], grp.py TAKE A B (what each click changed, live and ours), cause.py, t12b.py (recordings that disagree).
 - Listed, not fitted: ptcircref2 s185, ptcircref s127, ptcircstep s138 (one exact tie at 280 degrees); sktools2-point s153; sk36-trim-dimensioned-line s16 (a passed midpoint woken or not: live's older recording and its sibling takes wake it); te150e-r1b s32 (live's Trim did nothing); hm1223-polydim s46 (live takes the construction circle with the side nearer); ev1213-sketch-chain-slanted-then-perpendicular-exact s11.
 
 **4. Replays going on (logs in /root/tmp/skasm):**
@@ -31,12 +31,9 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 - **skasm-b18** (b14.log): p14x-aa is read (nothing new but the listed ones); the other p14 lists and p16 follow on spark, app-70. The pointlinger3 to 6 takes had no scenario file there: run them again, or play them. fixplane is past s45 now; s48 is only the tooltip's longer text coming early.
 - **skasm-sn** (sn.log): SNAP-PRIORITY-CROWDED (P1), waiting for the slot. The player can take snapprio's chunks too.
 
-**5. After that:** what the 3002 played takes show, the most noticeable first; then p14 and p17/p18. hm1223-feel-bracket s230 pressed the value's leader, not the value: waits for live2's hm1224-dimfil. Not fitted, small: pg164-ell-drag-rim s27, ea167-drag-rim s30, onto-circle-rim s23, sketch-hover-over-d s77. Not ours or settled: dxf485-insert-fix s15, hole17 s13, ev1214-hole-tab-walk s50 (psui's), hm1218-arcs s288, undermid s418 (own look), arcscorner s204, sk31-time-drags s78, tanh s333, sk28-offset-loop-drag s22, hooksnap--t1 s529 (live's takes vary).
-
-**Waiting for live2 (REQUESTS.md 11976 on):** DIM-DRAG-KINDS' second takes (3 and 4.5 px, diameters) and the hover's edge, CROSS-DRAWN-WAY, PERP-PLUMB-NO-ORIGIN (then 7b09cbedd2 on agent/skasm-perplevel).
+**Waiting for live2:** ARC-END-RADIAL (does live snap along an arc's radius at all), hm1224-dimreach (hover's edge at 7.5 to 10), CROSS-DRAWN-WAY, PERP-PLUMB-NO-ORIGIN (then redo 7b09cbedd2), hm1224-dimfil (feel-bracket s230), third takes of patseed-d, -d3, chainarc, rare-drag, us201-tangent-circle, tr171-default-jsdrag-again, feel-flange, ibjoin-3 s163: fit nothing to those before. DIM-DRAG-KINDS is settled, radius and diameter alike: D = 3, 4 the value; 4.5 to 6 the curve lights and moves; 7 the curve lights, the value moves. Play hm1224-dimown4, -dimown-radius, -dimown-diameter once they are on main: 4 against 4.5 is our plate's edge, not checked. ses-slotplate2, hooksnap, splhandle, cp465, snapprio s1914 need no third take.
 
 **Tickets to add or close once replayed:** POINT-TOOL-LINGER, LINES-APART-ORDER, FIX-WITH-PLANE, DIM-EXTENSION-LINE-DRAG, ASM-MATE-DRAG-433 (its takes are in v18). Landed shas to qa / psui through the relay. **Clean up:** skasm-open's copies on ymini, vibe2 and spark (landed, local worktree removed), branches agent/skasm-l1, -l2, -l3, -rim, -mate; app-69, app-70, app-base on spark after sn2 and p16; vibe2 ~/tmp/skasm after v18.
-Don't switch a worktree's branch while rb.sh still copies it. A replay's scenario AND its live/ file must be on the host first. Scripts (/root/tmp/skasm): last.py SINCE (each take's last result that differs), lv.py TAKE FROM TO, dd.py (instances and undo per step), level.py (level lines beside upright ones in live), pcmp.py, two.py, dj.py.
 
 ### 0. State and order (lead 21:41: box and tangent fixes, then the solver change ALONE, then live2's new pairs; ordinary slot tickets, no SLOT_FIRST)
 1. **On main:** the stack (to 52a8dd4eab), effdd1f2 (Line chain), b71984447a, 76450ebb94 (dragged ends and level lines), c348edaf69 (a filleted corner takes no MIDPOINT on its own arc), 561083edc8 (the box fix).
