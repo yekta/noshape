@@ -5657,3 +5657,30 @@ fn a_corner_left_out_between_two_picked_sides_is_rounded() {
     let v = shape.volume().unwrap() * 1e9;
     assert!(shape.faces().len() == 13 && (v - 30640.598287).abs() < 0.1, "a boss's two edges: {} faces, {v} mm3", shape.faces().len());
 }
+
+/// A 20 x 1.5 x 10 mm plate with half-round ends, one flat side picked for an R1 round with Tangent propagation: run on round
+/// the whole outline the two sides' rounds would overlap, so only the side's own edges are rounded, as without propagation.
+#[test]
+fn a_picked_face_whose_tangent_edges_cant_be_rounded_rounds_its_own() {
+    let mut t = T::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    let at = |x: f64, y: f64| DVec2::new(x, y) * 1e-3;
+    sk.add_line(at(-10.0, -0.75), at(10.0, -0.75));
+    sk.add_arc(at(10.0, 0.0), at(10.0, -0.75), at(10.0, 0.75));
+    sk.add_line(at(10.0, 0.75), at(-10.0, 0.75));
+    sk.add_arc(at(-10.0, 0.0), at(-10.0, 0.75), at(-10.0, -0.75));
+    let s = t.sketch(Reference::Plane(DatumPlane::Top), sk);
+    let region = t.regions(s)[0].clone();
+    t.extrude(region, "10 mm", "NEW");
+    let b0 = t.ok().context.bodies[0].clone();
+    let side = b0.shape.faces().iter().position(|f| f.centroid().is_ok_and(|c| (c - DVec3::new(0.0, -0.00075, 0.005)).length() < 1e-9)).unwrap();
+    let f = t.add("fillet", &[("entities", q(vec![Reference::Face((*b0.faces[side]).clone())])), ("radius", e("1 mm"))]);
+    for (radius, on, faces, volume) in [("0.7 mm", true, 14, 308.4746), ("0.7 mm", false, 8, 313.2956), ("1 mm", true, 8, 308.6897), ("1 mm", false, 8, 308.6897)] {
+        t.set(f, "radius", e(radius));
+        t.set(f, "tangentPropagation", b(on));
+        let r = t.ok();
+        let shape = &r.context.bodies[0].shape;
+        let v = shape.volume().unwrap() * 1e9;
+        assert!(shape.faces().len() == faces && (v - volume).abs() < 0.001, "{radius}, propagation {on}: {} faces, {v} mm3", shape.faces().len());
+    }
+}

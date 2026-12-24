@@ -866,15 +866,54 @@ fn in_onshape_words(r: FResult<()>, message: &str) -> FResult<()> {
     r.map_err(|e| if e.message.starts_with(crate::regen::eval::KERNEL_FAILURE) { blend_failed(message, e.message) } else { e })
 }
 
+/// How a try at the fillet goes about its picks.
+#[derive(Clone, Copy)]
+struct FilletTry {
+    /// Bosses may be built apart from the other picks.
+    bosses_apart: bool,
+    /// Picked faces' edges run on along their tangent edges ([`picked_faces_chain`]).
+    faces_run_on: bool,
+}
+
+/// What a try did of what it may.
+#[derive(Default)]
+struct FilletDid {
+    bosses_apart: bool,
+    faces_run_on: bool,
+}
+
 pub fn fillet(ev: &mut EvalCtx) -> FResult<()> {
     ev.flush_aliases();
-    let (before, mut split) = (ev.ctx.clone(), false);
-    let mut r = in_onshape_words(fillet_in(ev, Some(&mut split)), "Failed to fillet selections.");
-    // (Bosses built apart from the other picks, and those fail: all of them together on the part as it was.)
-    if r.is_err() && split {
-        ev.ctx = before;
+    let before = ev.ctx.clone();
+    let once = |ev: &mut EvalCtx, how: FilletTry| {
+        let mut did = FilletDid::default();
+        (in_onshape_words(fillet_in(ev, how, &mut did), "Failed to fillet selections."), did)
+    };
+    let again = |ev: &mut EvalCtx, how: FilletTry| {
+        ev.ctx = before.clone();
         ev.error_refs.clear();
-        r = in_onshape_words(fillet_in(ev, None), "Failed to fillet selections.");
+        once(ev, how)
+    };
+    // (Bosses built apart from the other picks, and those fail: all of them together on the part as it was.)
+    let tried = |ev: &mut EvalCtx, faces_run_on: bool, first: bool| {
+        let how = FilletTry { bosses_apart: true, faces_run_on };
+        let (r, did) = if first { once(ev, how) } else { again(ev, how) };
+        if r.is_err() && did.bosses_apart {
+            let (r, whole) = again(ev, FilletTry { bosses_apart: false, ..how });
+            return (r, whole.faces_run_on);
+        }
+        (r, did.faces_run_on)
+    };
+    let (mut r, ran_on) = tried(ev, true, true);
+    // Where the edges picked faces run on to can't be rounded, the faces' own edges alone (c2-duct-multipart's face at
+    // 1 mm); the first try's error where those fail too.
+    if r.is_err() && ran_on {
+        let (failed, refs) = (ev.ctx.clone(), ev.error_refs.clone());
+        if tried(ev, false, false).0.is_ok() {
+            r = Ok(());
+        } else {
+            (ev.ctx, ev.error_refs) = (failed, refs);
+        }
     }
     // Studios saved before ScopeRule 24 test smooth picks alone again after any failure, on the part as the round left it.
     if let Err(e) = &mut r
@@ -999,8 +1038,7 @@ fn attempted_round(ev: &mut EvalCtx) {
     }
 }
 
-/// `split`: picked bosses built apart from the other picks ([`super::blend_section::cliff_bosses_first`]), and whether any were.
-fn fillet_in(ev: &mut EvalCtx, mut split: Option<&mut bool>) -> FResult<()> {
+fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<()> {
     if ev.is("filletType", "FULL_ROUND") {
         // A round that fails on its faces blames all three fields (live ev1212-fillet-full-round-undo-redo s80-83: the
         // block's top face to round between its sides turns First side face, Second side face and Faces to round red).
@@ -1101,7 +1139,12 @@ fn fillet_in(ev: &mut EvalCtx, mut split: Option<&mut bool>) -> FResult<()> {
         let biggest = special.as_ref().map_or(radius, |s| s.r1.max(s.r2));
         let mut chain = match (propagate, faces_only) {
             (true, false) => tangent_chain(&body.shape, &edges, cut_slivers),
-            (true, true) => picked_faces_chain(&body.shape, &edges, cut_slivers),
+            (true, true) if how.faces_run_on => {
+                let chain = picked_faces_chain(&body.shape, &edges, cut_slivers);
+                did.faces_run_on |= chain.iter().any(|e| !edges.contains(e));
+                chain
+            }
+            (true, true) => edges.clone(),
             (false, _) if width || special.as_ref().is_some_and(|s| s.partial.is_some()) => edges.clone(),
             (false, _) => [edges.clone(), corners_between(&body.shape, &edges, biggest)].concat(),
         };
@@ -1204,10 +1247,10 @@ fn fillet_in(ev: &mut EvalCtx, mut split: Option<&mut bool>) -> FResult<()> {
         // (Picked with other edges: those next, on the part with the bosses' rounds.)
         if !ev.bool("allowEdgeOverflow")
             && !width
-            && let Some(split) = split.as_deref_mut()
+            && how.bosses_apart
             && let Ok(Some(others)) = super::blend_section::cliff_bosses_first(ev, bi, &edges, radius, |shape, rest| ring_rims(shape, rest, radius))
         {
-            *split = true;
+            did.bosses_apart = true;
             if !others.is_empty() {
                 work.push((bi, others, cut_slivers));
             }
