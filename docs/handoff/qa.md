@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-24 15:58)
+# QA handoff (agent qa; current state only, updated 2026-12-24 16:42)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,13 +7,18 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-24 15:58 UTC)
-**VERDICT GIVEN 15:54: GO for v0.4.112 = 9dae17cfa8310dffa931bb6aa8d1f563504c1853**, on condition that CI 51610371931 (the lead watches) and bool's 211 cases are green. compat/cut-pin = 9dae17cfa8. Paths under /root/qa-scratch.
-- **Read, green:** 1,688 Mac Shell picks (0 worse, 0 other bodies, 5 newly Ok as allowed; changed-9dae17cf.txt, bodies shellbody/chg2-9dae17cf.txt: chg-9dae17cf.txt checked nothing, ymini2's connection dropped); the 8 picks out of time only in the candidate repeated in both versions, all the same error (macpicks/late-9dae17cf.txt and ymini2 alone/spr.out, spr2.out); 12 timing rows (2 HOLD = exempt); 253 documents 0 Ok -> Error, slower only the exempt Shells; britatap alone 4.33 -> 4.31 s; app reopen check 11 of 12, the other 1 px as v0.4.111.
-- **Still running on 9dae17cfa8 (not measured, told the lead; red = message at once):** qa-clis (vibe2, builds since 15:53) -> compat/maincli-9dae17cf.log; then qa-priv -> compat/9dae17cf-priv.txt (green: only dock and AppleWatchDock, Rib Dip R 1, Rib Dip R Dizi, Halka Dip R Error -> Ok) and MACDIFF in qa-mac -> compat/mac/<sha>.txt (0); qa-shapes -> compat/9dae17cf-shapes-final.txt (0 lost, the 12 known); qa-takes4 (spark slot) -> compat/67168fa1-takes4.txt: hm1224-fixplane s45 (skasm) and hm1223-edgemid s178 (psui), the same in v0.4.111 = ticket only.
-- **After the tag:** qa-rel0112 waits for v0.4.112's release run: 3-OS install and update from v0.4.111, compat/rel-0.4.112-install.log. Then qa-compat-loop again (`systemd-run -q --unit qa-compat-loop -p WorkingDirectory=/root/qa-scratch -E HOME=/root -E PATH=$PATH /usr/bin/bash bin/compat-loop3.sh`) and my cleanup.
-- **Tonight's gate (05:00):** the refusal cd23d398b3 needs the full Shell picks with bodies (last112.sh's parts; bin/latepicks.sh repeats the picks out of time); design's CLASSIC-LOOK-1224 needs the old look again. A body check that made fewer picks than asked now ends "NOT MEASURED".
-- **Body check:** bin/shellmesh.py (Mac) then bin/bodycheck.py <dir> [points]; change list: bin/changed.py.
+## RESUME HERE (12-24 16:42 UTC)
+**v0.4.112 is tagged (16:41) on 9dae17cfa8310dffa931bb6aa8d1f563504c1853**, CI green on three systems, qa's GO complete. Release build: run 51626943507, published about 19:30. Paths under /root/qa-scratch.
+- **Owed to the lead:** install and in-app update (0.4.111 -> 0.4.112) result PER SYSTEM with evidence. Unit qa-rel0112 follows the run by itself -> compat/rel-0.4.112-install.log, compat/rel-0.4.112-evidence/ (job logs, screenshots), alert "qa cut release smoke"; then it makes the release's baseline on vibe2 (~/qa-rel/0.4.112, rel-0.4.112-status.jsonl, okerr).
+- **Still running on 9dae17cfa8, red = message at once even after the tag:** MACDIFF (Mac half done, Linux half in vibe2's slot; compat/mac/<sha>.txt, green "MACDIFF 0"), public and private shapes (compat/9dae17cf-shapes-final.txt, 0 lost, the 12 known). vibe2 is slow: the land queue's tests.
+- **Read, green:** 1,688 Mac Shell picks, bodies, times, features, private documents (only dock's and AppleWatchDock's grooves). Four takes: tickets EDGEMID-S178 (psui), FIXPLANE-S45 (fixed on main).
+- **05:00 release (the lead sends the sha lists by 22:30: the new look's code with today's look unchanged, psui's six drag and box fixes, skasm's sketch and mate fixes, bool's Shell work: a Shell that opens nothing becomes an error).** Baseline = v0.4.112:
+  - Shell picks: macpicks/old-0.4.112.jsonl (here and ymini2 qa-shells/); last113.sh <sha> runs all parts, latepicks.sh repeats the picks out of time by itself, a body check with missing picks ends NOT MEASURED. motor-mount-jack 1 mm (0, 0, 113.494) is a closed hollow and right.
+  - Old look: app spark ~/keep/qa/apps/base112 (unit qa-base112, waits for spark's build turn); oldlook.sh, reopenspark.sh and cand1225.sh use it (BASE= takes another).
+  - Fillet picks: unit qa-base0112 -> spark ~/keep/qa/picks/old-0.4.112-spark.json.
+  - cand1225.sh <sha> <CI run> starts the rest; it reads the last release from GitHub, so only after 0.4.112 is published. c2-config-parts-links' speed (P1, bool) is exempt for 0.4.112 only.
+- **Mac slots (lead 16:14): normal tickets, no yhold.sh.** If it is ever used, the hold ends with its last Mac run (maccand.sh does that now).
+- **After the smoke:** qa-compat-loop again (`systemd-run -q --unit qa-compat-loop -p WorkingDirectory=/root/qa-scratch -E HOME=/root -E PATH=$PATH /usr/bin/bash bin/compat-loop3.sh`) and my cleanup.
 - Waiter: `bash /root/qa-scratch/bin/wait5.sh` (run_in_background, timeout 7200000; re-arm after each fire).
 
 **Results on 15408ccc that carry over where no Shell or look is involved** (it and 8540ef55 are withdrawn; TICKETS SHELL-BRITATAP-REFUSED P0, SHELL-CRASH957-ENDLESS P1; both fixed in the candidate):
