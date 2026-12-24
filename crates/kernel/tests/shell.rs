@@ -2655,7 +2655,7 @@ fn a_shells_wall_check_refuses_only_a_missing_wall() {
     let (loft, top, shelled) = lofted_and_shelled();
     assert!((vol(&shelled) * 1e9 - 1548.3638).abs() < 1e-3);
     assert!(keeps(&loft, &top, &shelled), "the loft's Shell is right");
-    let holed = cut(&shelled, &bx([5.0 * mm, -1.0 * mm, 6.0 * mm], [14.0 * mm, 4.0 * mm, 15.0 * mm])).unwrap().shape;
+    let holed = cut(&shelled, &bx([5.0 * mm, -mm, 6.0 * mm], [14.0 * mm, 4.0 * mm, 15.0 * mm])).unwrap().shape;
     assert!(vol(&holed) < vol(&shelled) - 50e-9);
     assert!(!keeps(&loft, &top, &holed), "a piece of the loft's wall is missing");
 
