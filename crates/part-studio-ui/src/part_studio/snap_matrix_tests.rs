@@ -189,7 +189,8 @@ fn rows() -> Vec<Row> {
         band_row("reach/horizontal/above", &[], S, C(-20., -130.), (0., 1.), &["HORIZONTAL"]),
         band_row("reach/horizontal/below", &[], S, C(-20., -130.), (0., -1.), &["HORIZONTAL"]),
         band_row("reach/vertical/right", &[], S, C(-170., 20.), (1., 0.), &["VERTICAL"]),
-        band_row("reach/vertical/left", &[], S, C(-170., 20.), (-1., 0.), &["VERTICAL"]),
+        // (8 px to the left, 9 not: live2 hm1224-axisreach.)
+        Row { snaps: 7.5, not_from: Some(9.5), ..band_row("reach/vertical/left", &[], S, C(-170., 20.), (-1., 0.), &["VERTICAL"]) },
         // Shift: no snapping (catalogue: 3 px off a line's end lands 3 px off, nothing made).
         Row { shift: true, not: &["COINCIDENT"], ..row("shift/line-end/none", Tool::Line, VERTICAL_LINE, Some(S), (C(0., 80.), (1., 0.)), (3., None), &[]) },
         // Waking. A sketch line snapped onto gives PARALLEL through the start (and PERPENDICULAR): 150 px long, 6 px

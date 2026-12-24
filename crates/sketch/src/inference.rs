@@ -741,7 +741,11 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
             // distance on screen, not an angle.
             let (reach_h, reach_v) = (ra_h, ra_v);
             let (to_h, to_v) = (off_y(d), off_x(d));
-            let near_axis = |horizontal: bool| if horizontal { in_h(d, reach_h) && to_h < to_v } else { to_v <= reach_v && to_v <= to_h };
+            // The vertical's band stands a pixel left of the start where it's plumb on screen: 8 px left of it takes it,
+            // 9 doesn't, 6 px right does, 7 doesn't (live2 hm1224-axisreach s13-s134, hm1223-tanv s164).
+            let in_v = ctx.screen.map(|m| (m.0 * d, m.0 * DVec2::Y)).filter(|(_, up)| up.x.abs() <= 1e-9 * up.length());
+            let in_v = in_v.map_or(to_v, |(w, _)| (w.x + r / SNAP_RADIUS_PX).abs()) <= reach_v;
+            let near_axis = |horizontal: bool| if horizontal { in_h(d, reach_h) && to_h < to_v } else { in_v && to_v <= to_h };
             // A horizontal / vertical line ending on another curve takes both (live feel/sketch.json, interaction-feel.md
             // "Two at once"): where the line through the start meets a curve within a point's reach of the pointer.
             let axis_hits = |horizontal: bool| -> Vec<(EntityId, DVec2)> {
@@ -1617,8 +1621,13 @@ mod tests {
         for len in [150.0, 300.0] {
             assert_eq!(kind(&sk, v(len, 7.0)), Some(InferenceKind::Horizontal), "{len}: 7 px off level");
             assert_eq!(kind(&sk, v(len, 8.0)), None, "{len}: 8 px off level");
-            assert_eq!(kind(&sk, v(7.0, len)), Some(InferenceKind::Vertical), "{len}: 7 px off plumb");
-            assert_eq!(kind(&sk, v(8.0, len)), None, "{len}: 8 px off plumb");
+            // (live2 hm1224-axisreach: 8 px to the left, 6 to the right, drawn up and down alike.)
+            for y in [len, -len] {
+                assert_eq!(kind(&sk, v(-8.0, y)), Some(InferenceKind::Vertical), "{y}: 8 px left of plumb");
+                assert_eq!(kind(&sk, v(-9.0, y)), None, "{y}: 9 px left of plumb");
+                assert_eq!(kind(&sk, v(6.0, y)), Some(InferenceKind::Vertical), "{y}: 6 px right of plumb");
+                assert_eq!(kind(&sk, v(7.0, y)), None, "{y}: 7 px right of plumb");
+            }
         }
         // (A line's end, as measured; a lone Point reaches further: `a_lone_point_reaches_9_px_a_lines_end_7p5`.)
         let l = sk.add_line(v(100.0, 60.0), v(160.0, -80.0));
