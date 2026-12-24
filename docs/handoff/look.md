@@ -1,4 +1,4 @@
-# look: handoff (2026-12-24, 07:41 UTC)
+# look: handoff (2026-12-24, 08:05 UTC)
 
 Owns the icons, the 3D view's look and the view cube (docs/DESIGN.md; briefs in `/root/lead-scratch/design/prompt-common.txt`
 and `prompt-look.txt`). Everything shows only with `NOSHAPE_THEME=light|dark`; Classic is unchanged.
@@ -14,20 +14,19 @@ vertex or plane under the pointer (behaviours.md, "Hover / select look matrix"; 
    states in `look-cube-light.png`, `look-cube-dark.png`. With the edge, sketch line, constraint tile and cube corner rows. The cube has no edge to pick, as in live: its outline
    stands for the hidden face ("Cube, hidden Left"). Point 4: live shows no difference for a selected face, point or plane under the pointer; an edge and a
    shown sketch line only add the midpoint mark; ours does the same. Preferences' two icon rows and the value labels were looked at too: good (that page's buttons are still the old ones, design's).
-2. **Two landings.** The region's amber and the whole midpoint ring (branch `agent/look-font`, worktree look-handoff) are in the land queue since 07:37. Branch `agent/look-ink`
-   (worktree look-notes, one commit): a sketch pattern's dimension lines and the fillet's radius leader were black on dark, now the theme's tool ink. Unit `look-s6`: clippy and
-   scene's tests on ymini2 (`t6.finished`), the app on spark (`bin/s6`) with `lk-spat`, `lk-cpat`, `lk-fil`, `lk-pol`, `lk-cha`, light and dark (`s6.finished`). Look at them, then land.
+2. Landed since: the region's amber, the whole midpoint ring, and the tools' dimension lines (pattern, fillet leader) in the theme's ink. Looked at in the app, light and dark.
 3. **Empty pages, spinner, loading states and the icons' tones from the theme**, worktree look-empty, branch `agent/look-empty`, pushed as `parked/look-empty`
    (`50a7decf41`), five commits on design's `d973508424`. Tests, style guard, pictures and the Classic compare are done; the icons with the theme's tones have not been looked at in a picture.
    It waits for design's new hash (the lead, 24 Dec 07:3x: don't rebase onto a guess; the lead itself is stopped by the user), then `git rebase --onto <new> d973508424`, check, land.
    Not done: preferences' "No tools added" (that crate has no noshape-ui); the panels' "Learn more" links keep their mapped colour.
    The gallery's pictures on a Mac: `gal.sh <name>` with line 515 of `vendor/gpui-pre-wgpu/src/wgpu_context.rs` patched to include `METAL`, as `g4.sh` does; never commit that.
-4. **GitHub performance.** Both macOS jobs are green (branch run 51463304602). Linux and Windows never reached the benchmark there. Unit `look-gh-main` writes
-   `gh-main.finished` with the first run on main after the 05:00 UTC release: read it. Red: the next cause.
+4. **GitHub performance.** Both macOS jobs are green (branch run 51463304602). Linux and Windows never reached the benchmark there. There was no 05:00 release on
+   24 Dec, and v0.4.111 is older than the fixes: unit `look-gh-main` writes `gh-main.finished` with the first run on main after the next release. Red: the next cause.
 
-Known, left as it is: the contact shadow darkens lit lines too (in Classic as well).
+Known, left as it is: the contact shadow darkens lit lines too (in Classic as well). A label that appears under a resting pointer (a circular pattern's
+count, right after the click) keeps its resting text colour until the pointer moves: GPUI switches a hover's text only then.
 
-To clean up when item 2 is done: `bin/s6` and `noshape-green`, `noshape-lit`, `s3.ready` in vibe2 `~/tmp/look/`; `bin/{gbase,ge3,s4}` and their `.ready` files on spark.
+To clean up: `bin/s6` and `s6.ready` on spark (`~/tmp/look/bin`), once no more pictures are wanted.
 
 ## The look's values
 
@@ -43,7 +42,7 @@ To clean up when item 2 is done: `bin/s6` and `noshape-green`, `noshape-lit`, `s
 
 ## Worktrees
 
-- `look-handoff` (item 2; the pictures test runs from it), `look-empty` (item 3) and `look-notes` (this file, detached; for pictures check out `agent/look-pics`). Commit this file by name, never `-a`: `f81dbc1b89` put
+- `look-handoff` (all landed; the pictures test runs from it), `look-empty` (item 3) and `look-notes` (this file, detached; for pictures check out `agent/look-pics`). Commit this file by name, never `-a`: `f81dbc1b89` put
   design's handoff back to an older version that way.
 - `agent/look-window` stays in git for its pictures-only commits (the shadow, the `NOSHAPE_PICTURES` switch); never to land.
 - `agent/look-revert` (`1211020d21`) takes back the first 21 commits; only for a failure that can't be fixed.
