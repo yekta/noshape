@@ -7,22 +7,24 @@ Lead 15:1x: rail edge (shapes, times, land), then the tight corner, then FILL-G0
 builds on spark or ymini, nothing heavy on vibe. A finding of qa on the release comes before everything.
 
 ## Runs going on by themselves (local background tasks: after a restart check them with ps here and on the host)
-- ymini: core-tight5 .t1y.sh, queued behind qa, /tmp/core-ti.log. The same test has run on spark (/tmp/core-tis.log), so its result is known.
+- vibe2: core-dockland .why.sh (waits for the one build slot), /tmp/core-why.log: tab C's rounds with the checks on and off, "TT" lines name each
+  face that every_face_stays misses (type, area, how much of its rim is picked, r).
+- ymini2: core-dockland .gone.sh, /tmp/core-gone.log: which kernel tests fail without every_face_stays, and all faces it misses in them.
+- ymini: core-tight5 .t1y.sh, /tmp/core-ti.log; the same on spark, /tmp/core-tis.log (the tight corner's new tool, first build).
 - ymini2 from 16:31: core-dockland .ft2.sh, /tmp/core-ft2.log. It times the guarded code (DK): good for "no other document slower", not for the dock.
 - ymini2 from 16:34: core-gaparc .chk.sh GP, /tmp/core-chk.log, then .pick.sh GP 0/2 and 1/2, /tmp/core-pick0.log and /tmp/core-pick1.log.
-- Nothing of mine runs on vibe2 or spark.
 
 ## In flight (three worktrees)
-0. NEW 15:55, before anything of 1 or 2 lands: with the final, guarded code the private dock's tab C is slow again (vibe2, busy, v0.4.111 -> ours):
-   Rib Round 1 197-256 -> 1,507-1,712 ms, Rib Round Dizi 256-312 -> 2,073-2,485 ms; tab A 234-336 -> 417-492 and 272-469 -> 548-664 ms.
-   The first form, without the guards, had tab C at 290-340 / 403-448 ms. So a guard (chains_end_square or every_face_stays, features.cpp) most
-   likely turns the fast route away on tab C: find which one, and let that case through safely (core-scratch/dk/vb-1224.log; vibe2 only). Then
-   parity, shapes and times again. Core-dockspeed and core-tight5 contain the same guards.
-   The two checks stand before and after fillet_by_tools(mode 4) in op_fillet: chains_end_square (before: the edges' chains run smoothly and end
-   only on flat faces square to them) and every_face_stays (after: the result is dropped if a face of the part is gone). What each costs on tab C
-   is NOT MEASURED: only both together were timed. First step: both features on tab C with one check off at a time, medians of 4 in turns.
-   Tight corner (spark, 15:35): the three cases without propagation end in "Failed to fillet selections." (before: Ok, 14 faces): not landable
-   as it is; the corner needs its own piece (a ball of the corner's radius rolled inside the two rounds). GCC 13 of core-dockspeed: build 0.
+0. FOUND 16:22, before anything of 1 or 2 lands: the check that turns the fast way away on the private dock's tab C is every_face_stays. The kernel
+   profile of the guarded release CLI (vibe2): blend.exact_first 181 ms for Rib Round 1 and 191 ms for Rib Round Dizi, so chains_end_square passes and
+   the round is built, then dropped because a face of the part is gone. After it OCCT's retries take 897 / 1,383 ms, and in the end the same tools
+   build the round anyway (blend.slivers.by_tools, 149 / 256 ms), which has no such check. Whether the two results are the same is NOT CHECKED.
+   The check came for the kernel test chamfer_then_fillets_shell_like_onshape (shell.rs), where OCCT's later retries are right and the tools are not.
+   Next: read the two logs above. Guess, not proven: on the ribs the lost face is one the rounds of its own picked edges eat up (a rib as wide as
+   two radii, a full round); then allow only such a face (its rim picked, its width within the rounds' reach) and keep dropping the rest. Then compare
+   the early result with the one the retries end in (faces, volume) on tabs A and C, then kernel tests, parity, shapes, times again.
+   core-dockland's features.cpp holds the UNCOMMITTED diagnosis (prints and NOSHAPE_T_* switches; copy: core-scratch/dk/why-diag.patch): never commit
+   it, `git checkout crates/kernel/cpp/features.cpp` first. Core-dockspeed and core-tight5 contain the same check.
 1. DOCK-RIB-ROUND-SPEED alone: core-dockland (parked/core-dockland, one WIP commit on 7cca160432, merges cleanly with main). No bool gate.
    Green: GCC 13; parity equal to main; shapes 0 of 3118 features differ (195 documents); feature times half 0/2 (98 documents, 0 slower but
    c2-lora-enclosure-ribs' Ribs once, scatter); all kernel, model-core and model tests (run on core-gaparc, whose C++ is the same).
@@ -42,15 +44,17 @@ builds on spark or ymini, nothing heavy on vibe. A finding of qa on the release 
    c. FILLET-REFUSAL-MINUTES (P2): the tools' Boolean ran in OCCT without a limit. blend_section.rs TOOLS_WORK is still u64::MAX / 2: choose it well
       above the largest accepted "work: fillet.tools" of .chk.sh, time core-scratch/ref/v2.sh's two cases and ref/syn.py's thread (live: Error after
       0.5 s at 1 mm, Ok at 0.02 mm with 8 faces). It may land after a and b.
-3. core-tight5 (parked/core-tight5 = 8fa6c39609, on core-dockspeed): FILLET-TIGHT-CORNER without propagation. detail.rs corners_between no longer
-   leaves out a corner tighter than the round; the test a_round_wider_than_its_corners_runs_round_them has live's three cases without propagation
-   (16, 16, 13 faces) and prints "TT" lines instead of failing. Not run yet: .t1y.sh waits on ymini (/tmp/core-ti.log), .t1.sh on spark
-   (/tmp/core-tis.log). If they come out as live: take the prints and the `continue` out; else see which route builds them.
+3. core-tight5 (parked/core-tight5, on core-dockspeed): FILLET-TIGHT-CORNER without propagation. NOT BUILT OR TESTED YET. OCCT itself builds the tight
+   corner when the whole rim is rounded (that is why propagation matches live); it only can't end the rounds where they run out. So the new
+   blend_section/tight.rs (tight_corners_blend, called in detail.rs before section_blend) rounds a plain block with the same edges, made 2 r longer, and
+   cuts what the round took from it out of the part. The test a_round_wider_than_its_corners_runs_round_them prints "TT" lines and `continue`s
+   instead of failing (live without propagation: 16, 16, 13 faces; 27407.000, 26833.852, 26827.322 mm3): take both out once it matches.
 The draft fix is parked/core-t2red = a9ea39e380: the lead puts that commit into bool's gate; don't rebase or push to it (worktree and copies gone).
 
 ## Next
 1. FILL-G0-LAYOUT (P2; core-scratch/fill/NOTES-1221.md, end): live's plane isn't the rim's least-squares plane (D60 0.327 -> 0.111 mm with another
-   one), and the shift isn't a quadratic form of the heights. Asked live2 for FILL-UV-STEP (one arch at 2.5, 5, 15, 20 mm).
+   one), and the shift isn't a quadratic form of the heights. FILL-UV-STEP is in: the drift is smooth in the height, but at 5 and
+   20 mm the axes are the mirror image of those at 2.5, 10, 15: mirror the cases into one frame, then try the quadratic form again (uv/j8.py).
 2. FILLET-FACE-CHAIN-VERTEX (P2): live rounds the whole chain of the duct's lip (20 faces, live/core/fillet-face-chain-duct-1224).
 3. RAIL-EDGE-FILLET-SMALL, KNIFE-KEPT-EDGE, REVOLVE-POLE-VERTEX, BOUNDARY-HELD-FREE-RIM's rest (P3). MOVE-FACE-EXTEND, IMPELLER-47-SPEED.
 
