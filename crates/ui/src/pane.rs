@@ -231,6 +231,15 @@ pub fn page_notice<E: Styled>(mut note: E) -> E {
     if note.style().padding.left.is_none() { note.px(px(t.space.sm)) } else { note }.rounded(px(t.radius.control)).border_color(gpui_kit::transparent_black())
 }
 
+/// What went wrong, in a line of a list or form.
+pub fn pane_error<E: Styled>(line: E) -> E {
+    if !floating() {
+        return line;
+    }
+    let t = t();
+    line.px(px(t.space.sm)).py(px(t.space.xs)).rounded(px(t.radius.control)).bg(paint(t.danger.soft)).text_size(px(t.font.size.body)).text_color(paint(t.danger.text))
+}
+
 /// A key named in a screen's text.
 pub fn key_chip<E: Styled>(key: E) -> E {
     if floating() { key_fill(key).border_color(gpui_kit::transparent_black()) } else { key }

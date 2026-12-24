@@ -2212,7 +2212,7 @@ impl Render for HistoryPanel {
         if results && placed.is_empty() {
             // Live's recorder reads this notice row as a version's (its name style).
             drawn.push(serde_json::json!({ "name": "No changes found", "kind": "version", "selected": false }));
-            list.push(div().id("hist-none").h(px(ROW_H)).flex_none().pl(px(GRAPH_W + 5.)).pt(px(5.)).text_size(px(14.)).italic().text_color(pal.text_muted).child("No changes found").into_any_element());
+            list.push(noshape_ui::empty_line(div().id("hist-none").h(px(ROW_H)).flex_none().pl(px(GRAPH_W + 5.)).pt(px(5.)).text_size(px(14.)).italic().text_color(pal.text_muted)).child("No changes found").into_any_element());
         }
         *self.ui_drawn.borrow_mut() = drawn;
 

@@ -668,7 +668,7 @@ pub fn render_panel(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<AnyE
         })
         .collect();
     let params: AnyElement = match &selected {
-        None => div().pt(px(12.)).w_full().flex().justify_center().text_size(px(13.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child("Select a feature to compare its parameters.").into_any_element(),
+        None => noshape_ui::empty_line(div().pt(px(12.)).w_full().flex().justify_center().text_size(px(13.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text)).child("Select a feature to compare its parameters.").into_any_element(),
         // Two read-only feature dialogs side by side, base | target (live cp-921).
         Some(f) => h_flex()
             .items_start()

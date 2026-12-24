@@ -176,7 +176,7 @@ impl CustomPropsView {
                     .into_any_element(),
                 ))
                 .child(row("Default value", field(&f.default)))
-                .children(f.error.clone().map(|e| div().text_size(px(13.)).text_color(rgb(0xaa252d)).child(e)))
+                .children(f.error.clone().map(|e| noshape_ui::pane_error(div().text_size(px(13.)).text_color(rgb(0xaa252d))).child(e)))
                 .child(
                     h_flex()
                         .joined()

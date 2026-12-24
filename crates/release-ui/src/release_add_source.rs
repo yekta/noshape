@@ -522,7 +522,7 @@ impl AddItemsDialog {
                 ),
         );
         if let Some(e) = &self.error {
-            col = col.child(div().px(px(10.)).py(px(4.)).text_size(px(12.)).text_color(gpui_kit::rgb(0xbd3039)).child(e.clone()));
+            col = col.child(noshape_ui::pane_error(div().px(px(10.)).py(px(4.)).text_size(px(12.)).text_color(gpui_kit::rgb(0xbd3039))).child(e.clone()));
         }
         let Some((filter, query)) = self.browse.query.clone().map(|q| (None, Some(q))).or_else(|| self.browse.filter.map(|c| (Some(c), None))) else {
             for (i, (label, icon)) in FILTERS.iter().enumerate() {
