@@ -2744,8 +2744,8 @@ impl FeatureDialog {
             h_flex()
                 .id(SharedString::from(format!("cv-row-{label}")))
                 .h(px(26.))
-                .w(px(194.))
-                .child(div().flex_none().pl(px(5.)).pr(px(5.)).text_size(px(12.)).text_color(gpui_kit::rgb(0x666666)).child(label))
+                .w(noshape_ui::row_width(194.))
+                .child(div().flex_none().pl(noshape_ui::inset(5.)).pr(px(5.)).text_size(px(12.)).text_color(gpui_kit::rgb(0x666666)).child(label))
                 .child(gpui_kit::base::input::input_frame(
                     div()
                         .flex_1()
@@ -2776,9 +2776,9 @@ impl FeatureDialog {
             .id("create-variable")
             .debug_selector(|| "create-variable".into())
             .occlude()
-            .w(px(220.))
             .bg(gpui_kit::rgb(0xffffff))
-            .shadow_md().when(noshape_ui::floating(), noshape_ui::form_edge)
+            .shadow_md()
+            .map(|d| noshape_ui::narrow_popup(d, 220.))
             .text_color(pal.text)
             // Esc closes the popup only, the field's text selected (live vs45-errors s47: the Esc key's Cancel never
             // reaches the feature dialog).
@@ -2803,7 +2803,7 @@ impl FeatureDialog {
                 _ => {}
             }))
             .child(
-                noshape_ui::form_header()
+                noshape_ui::narrow_header()
                     .child(div().flex_1().child("Create variable"))
                     .child(div().id("cv-ok").map(|d| crate::ui_script::mark(d, || "button:cv-ok".into())).map(|d| noshape_ui::accept_box(d, blocked, false)).cursor_pointer().child(noshape_ui::accept_sign(crate::ui::glyph("check", 16., gpui_kit::rgb_static(0xffffff)))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.commit_create_variable(window, cx))))
                     .child(div().id("cv-cancel").map(|d| crate::ui_script::mark(d, || "button:cv-cancel".into())).map(|d| noshape_ui::cancel_box(d, false)).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 14., gpui_kit::rgb(0xd52b1e)))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.cancel_create_variable(window, cx)))),

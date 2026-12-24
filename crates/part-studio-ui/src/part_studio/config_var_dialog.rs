@@ -248,7 +248,7 @@ impl PartStudioView {
                 .id(id)
                 .map(|d| crate::ui_script::mark(d, move || format!("field:{label}")))
                 .h(px(28.))
-                .px(px(5.))
+                .px(noshape_ui::inset(5.))
                 .child(div().w(px(64.)).flex_none().text_size(px(12.)).text_color(gpui_kit::rgb(0x666666)).child(label))
                 .child(gpui_kit::base::input::input_frame(
                     div()
@@ -300,9 +300,9 @@ impl PartStudioView {
                 .absolute()
                 .top(px(3.))
                 .right(px(0.))
-                .w(px(220.))
                 .bg(gpui_kit::rgb(0xffffff))
-                .shadow_md().when(noshape_ui::floating(), noshape_ui::form_edge)
+                .shadow_md()
+                .map(|d| noshape_ui::narrow_popup(d, 220.))
                 .text_color(pal.text)
                 // Enter commits; Esc leaves the dialog open (live).
                 // Esc closes it, also from its fields (live ui-parity config-variable-edit-definition).
@@ -326,7 +326,7 @@ impl PartStudioView {
                     _ => {}
                 }))
                 .child(
-                    noshape_ui::form_header()
+                    noshape_ui::narrow_header()
                         .child(div().flex_1().when(!ok, |d| d.text_color(gpui_kit::rgb(0xaa252d))).child(title))
                         .child(div().id("vi-ok").map(|d| crate::ui_script::mark(d, || "button:ok".into())).map(|d| noshape_ui::accept_box(d, !ok, false)).cursor_pointer().child(noshape_ui::accept_sign(crate::ui::glyph("check", 16., gpui_kit::rgb_static(0xffffff)))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.commit_variable_input(cx))))
                         .child(div().id("vi-cancel").map(|d| crate::ui_script::mark(d, || "button:cancel".into())).map(|d| noshape_ui::cancel_box(d, false)).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 14., gpui_kit::rgb(0xd52b1e)))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -337,7 +337,7 @@ impl PartStudioView {
                 .when(d.editing.is_none(), |c| c.child(row("vi-name", "Name", &d.name, name_missing.then_some(""))))
                 .child(kinds)
                 .when_some(checkbox, |c, on| {
-                    c.child(div().h(px(28.)).px(px(5.)).flex().items_center().child(gpui_kit::component::checkbox::Checkbox::new("vi-checkbox-default").label("Default").checked(on).on_click(cx.listener(|this, v: &bool, _, cx| {
+                    c.child(div().h(px(28.)).px(noshape_ui::inset(5.)).flex().items_center().child(gpui_kit::component::checkbox::Checkbox::new("vi-checkbox-default").label("Default").checked(on).on_click(cx.listener(|this, v: &bool, _, cx| {
                         if let Some(d) = &mut this.ui.var_input {
                             d.checkbox = Some(*v);
                         }

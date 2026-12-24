@@ -344,13 +344,12 @@ fn diag_dialog(id: &'static str, title: &'static str, on_close: impl Fn(&ClickEv
     v_flex()
         .id(id)
         .absolute()
-        .w(px(220.))
         .occlude()
         .bg(gpui_kit::rgba(0xfffffff2))
-        .map(noshape_ui::form_edge)
+        .map(|d| noshape_ui::narrow_form(d, 220.))
         .text_color(gpui_kit::rgb(0x333333))
         .child(
-            noshape_ui::form_header()
+            noshape_ui::narrow_header()
                 .child(div().flex_1().child(title))
                 .child(div().id(SharedString::from(format!("{id}-close"))).map(|d| noshape_ui::cancel_box(d, false)).cursor_pointer().child(noshape_ui::cancel_sign(icon_px("close", 13.0, gpui_kit::rgb(0x777777)))).on_click(on_close)),
         )
@@ -5072,7 +5071,7 @@ impl PartStudioView {
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.cm_update(cx, |c| f(c))))
         };
         let heading = |t: &'static str| div().pt(px(4.)).text_size(px(13.33)).font_weight(FontWeight::SEMIBOLD).child(t);
-        let mut body = v_flex().px(px(5.)).joined().gap(px(2.));
+        let mut body = v_flex().px(noshape_ui::inset(5.)).joined().gap(px(2.));
         let collapsed = cm.collapsed;
         body = body.child(
             h_flex()
@@ -5246,7 +5245,7 @@ impl PartStudioView {
             ),
         );
         // Live: right of the Sketch dialog, level with its top.
-        Some(diag_dialog("cm-dialog", "Constraint manager", cx.listener(|this, _: &ClickEvent, _, cx| this.toggle_constraint_manager(cx))).top(px(3.)).left(px(221.)).child(body).child(diag_help()).into_any_element())
+        Some(diag_dialog("cm-dialog", "Constraint manager", cx.listener(|this, _: &ClickEvent, _, cx| this.toggle_constraint_manager(cx))).top(px(3.)).left(noshape_ui::beside_form(221.)).child(body).child(diag_help()).into_any_element())
     }
 
     /// Live (1715): a 220 px dialog under the Sketch dialog's diagnostics
@@ -5287,11 +5286,12 @@ impl PartStudioView {
         };
         let button = |id: &'static str, label: &'static str| crate::os_ui::primary_button(id, label).disabled(n == 0).when(n == 0 && !noshape_ui::floating(), |b| b.opacity(0.45)).h(px(28.)).px(px(8.));
         let body = v_flex()
-            .p(px(5.))
+            .py(px(5.))
+            .px(noshape_ui::inset(5.))
             .gap(px(6.))
             .child(crate::os_ui::query_box("pi-list", "Loose ends", false, rows))
             .child(h_flex().justify_end().gap(px(4.)).child(button("pi-prev", "Previous").on_click(cx.listener(step(-1)))).child(button("pi-next", "Next").on_click(cx.listener(step(1)))));
-        Some(diag_dialog("pi-dialog", "Profile inspector", cx.listener(|this, _: &ClickEvent, _, cx| this.toggle_profile_inspector(cx))).top(px(217.)).left(px(172.)).child(body).child(diag_help()).into_any_element())
+        Some(diag_dialog("pi-dialog", "Profile inspector", cx.listener(|this, _: &ClickEvent, _, cx| this.toggle_profile_inspector(cx))).top(px(217.)).left(noshape_ui::beside_form(172.)).child(body).child(diag_help()).into_any_element())
     }
 
     // ------------------------------------------------------------ offset distance box

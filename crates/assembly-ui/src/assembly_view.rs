@@ -7279,7 +7279,7 @@ impl AssemblyView {
         // Left column: insert panel / mate dialog / relation dialog / animation.
         // Live (dom dialog-assembly-insert, dialog-mate-*, dialog-animate): the
         // dialogs sit flush at the viewport's top left (x 246, y 79).
-        let mut left = v_flex().id("asm-left-dialogs").occlude().absolute().top(px(3.)).left(px(1.)).gap_2();
+        let mut left = v_flex().id("asm-left-dialogs").occlude().map(|d| noshape_ui::form_placed(d, 1., 3.)).gap_2();
         let mut any_left = false;
         if self.insert_open {
             left = left.child(self.render_insert_panel(cx));

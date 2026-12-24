@@ -6603,9 +6603,9 @@ impl PartStudioView {
         let popup = v_flex()
             .id("folder-prompt")
             .occlude()
-            .w(px(220.))
             .bg(gpui_kit::rgb(0xffffff))
-            .shadow_md().when(noshape_ui::floating(), noshape_ui::form_edge)
+            .shadow_md()
+            .map(|d| noshape_ui::narrow_popup(d, 220.))
             .on_key_down(cx.listener(|this, e: &KeyDownEvent, window, cx| {
                 if e.keystroke.key == "escape" {
                     cx.stop_propagation();
@@ -6616,7 +6616,7 @@ impl PartStudioView {
                 }
             }))
             .child(
-                noshape_ui::form_header()
+                noshape_ui::narrow_header()
                     .child(div().flex_1().text_color(pal.text).child(title))
                     .child(div().id("folder-ok").map(|d| noshape_ui::accept_box(d, false, false)).cursor_pointer().child(noshape_ui::accept_sign(crate::ui::glyph("check", 16., gpui_kit::rgb_static(0xffffff)))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.commit_folder_prompt(window, cx))))
                     .child(div().id("folder-cancel").map(|d| noshape_ui::cancel_box(d, false)).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 14., gpui_kit::rgb(0xd52b1e)))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
@@ -6626,7 +6626,7 @@ impl PartStudioView {
                         cx.notify();
                     }))),
             )
-            .child(div().m(px(6.)).border_1().border_color(pal.accent).map(|d| crate::ui_script::mark(d, move || format!("field:{title}"))).child(gpui_kit::component::input::Input::new(st).small().appearance(false).text_size(px(13.33)).text_color(noshape_ui::ink(gpui_kit::rgb(0x000000))).pl(px(6.))));
+            .child(div().my(px(6.)).mx(noshape_ui::inset(6.)).border_1().border_color(pal.accent).map(|d| crate::ui_script::mark(d, move || format!("field:{title}"))).child(gpui_kit::component::input::Input::new(st).small().appearance(false).text_size(px(13.33)).text_color(noshape_ui::ink(gpui_kit::rgb(0x000000))).pl(px(6.))));
         Some(popup)
     }
 
