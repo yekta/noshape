@@ -1965,6 +1965,9 @@ impl PartStudioView {
         }
         if let Some(dialog) = self.picking_dialog() {
             let Some((_, filter, _)) = dialog.read(cx).active_filter() else {
+                if self.sketch_takes_row(&target, cx) {
+                    return;
+                }
                 self.flash_info("Click a selection field in the dialog first.".into(), cx);
                 return;
             };
@@ -2001,6 +2004,24 @@ impl PartStudioView {
         }
         self.refresh_scene(false, cx);
         cx.notify();
+    }
+
+    /// A plane's or the Origin's row clicked in an open sketch with no tool joins the sketch's picks, or leaves them, as
+    /// a click on it in the graphics area does (live2 hm1224-fixplane s45).
+    fn sketch_takes_row(&mut self, target: &PickTarget, cx: &mut Context<Self>) -> bool {
+        if !matches!(target.kind, PickKind::Plane | PickKind::Origin) {
+            return false;
+        }
+        let Some(ed) = self.sketch.as_mut().filter(|ed| ed.tool == crate::sketch_mode::Tool::Select) else { return false };
+        if let Some(i) = ed.model_selection.iter().position(|r| *r == target.reference) {
+            ed.model_selection.remove(i);
+        } else {
+            ed.note_pick(crate::sketch_mode::PickList::Model);
+            ed.model_selection.push(target.reference.clone());
+        }
+        self.refresh_scene(false, cx);
+        cx.notify();
+        true
     }
 
     /// A sheet metal part's thin side face (not a wall's broad face): its longest edge, along the joint or rim the face

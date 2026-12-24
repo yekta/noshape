@@ -16353,6 +16353,34 @@ fn fix_with_a_plane_or_a_model_edge_picked_too_adds_nothing(cx: &mut TestAppCont
     assert_eq!(fix(cx, vec![], vec![face]), (2, 0, None), "a face");
 }
 
+/// Live2 hm1224-fixplane s45 (t1 = t2): two line ends picked, then Shift and a click on Front's row: the plane joins the
+/// picks, and a second click takes it out again.
+#[gpui::test]
+fn a_planes_row_clicked_in_a_sketch_joins_its_picks(cx: &mut TestAppContext) {
+    let (window, view, _, _, _, _) = sketch_on_top_face(cx, "sketch-plane-row", Tool::Select);
+    cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            let line = v.with_sketch(cx, |_, d| d.sketch.add_line(DVec2::new(-0.07, -0.04), DVec2::new(-0.04, -0.05))).unwrap();
+            let (a, b) = v.sketch_data(cx).unwrap().sketch.endpoints(line).unwrap();
+            v.sketch.as_mut().unwrap().selection = vec![a, b];
+        })
+    });
+    let mut click = |shift: bool| {
+        draw(cx, window);
+        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+        let at = vcx.debug_bounds("feature:Front").expect("Front's row").center();
+        vcx.simulate_click(at, Modifiers { shift, ..Default::default() });
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        cx.update(|cx| {
+            let v = view.read(cx);
+            let ed = v.sketch.as_ref().unwrap();
+            (ed.selection.len(), ed.model_selection.clone(), v.selection.len(), v.message.as_ref().map(|m| m.1.clone()))
+        })
+    };
+    assert_eq!(click(true), (2, vec![Reference::Plane(DatumPlane::Front)], 0, None));
+    assert_eq!(click(false), (2, vec![], 0, None));
+}
+
 /// Live 1571 (qa sketch Use with a preselection): an edge of the model selected in the sketch, then u: it is projected
 /// at once (a line), the selection clears and the Use tool doesn't stay on.
 #[gpui::test]

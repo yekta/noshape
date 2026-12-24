@@ -5361,7 +5361,7 @@ impl PartStudioView {
                 continue;
             }
             dg_gap = false;
-            let selected = self.selection.contains(&r);
+            let selected = self.selection.contains(&r) || self.sketch.as_ref().is_some_and(|ed| ed.model_selection.contains(&r));
             // Grey when hidden only: Isolate leaves the lists as they are (live2 ps-feel2-1118 b1, b3).
             let dimmed = hidden;
             let r2 = r.clone();
