@@ -426,11 +426,12 @@ struct PoolContext
   Deadline*                deadline;
   std::atomic<bool>*       spent;
   double                   cpu0, wall0;
+  double                   left; // CPU seconds until the launcher's budget would jump (-1: it has none)
   const PoolContext*       clock;
   uint32_t                 settings;
   WorkBudget*              work; // (a bound that counts all threads; when put back, the thread's own)
 };
-thread_local PoolContext        t_pool_context{nullptr, nullptr, nullptr, 0, 0, nullptr, 0, nullptr};
+thread_local PoolContext        t_pool_context{nullptr, nullptr, nullptr, 0, 0, -1, nullptr, 0, nullptr};
 thread_local const PoolContext* t_pool_clock = nullptr; // the job this thread is running a part of
 } // namespace
 
@@ -440,7 +441,12 @@ extern "C" void* noshape_pool_capture()
   WorkBudget* const work     = t_work != nullptr && t_work->all_threads ? t_work : nullptr;
   if (t_cancel == nullptr && t_deadline == nullptr && t_spent == nullptr && settings == 0 && work == nullptr)
     return nullptr;
-  t_pool_context = {t_cancel, t_deadline, t_spent, t_deadline != nullptr ? deadline_now(*t_deadline) : 0, steady_seconds(), nullptr, settings, work};
+  double            left     = -1;
+#ifdef __linux__
+  if (budget_jmp != nullptr)
+    left = std::max(0.0, budget_limit - thread_cpu_seconds());
+#endif
+  t_pool_context = {t_cancel, t_deadline, t_spent, t_deadline != nullptr ? deadline_now(*t_deadline) : 0, steady_seconds(), left, nullptr, settings, work};
   return &t_pool_context;
 }
 
@@ -449,7 +455,7 @@ extern "C" void* noshape_pool_enter(void* context)
   if (context == nullptr)
     return nullptr;
   const PoolContext* c  = static_cast<const PoolContext*>(context);
-  PoolContext* previous = new PoolContext{t_cancel, t_deadline, t_spent, 0, 0, t_pool_clock, set_brep_thread_settings(c->settings), t_work};
+  PoolContext* previous = new PoolContext{t_cancel, t_deadline, t_spent, 0, 0, -1, t_pool_clock, set_brep_thread_settings(c->settings), t_work};
   t_cancel              = c->cancel;
   t_deadline            = c->deadline;
   t_spent               = c->spent;
@@ -457,6 +463,27 @@ extern "C" void* noshape_pool_enter(void* context)
   if (c->work != nullptr)
     t_work = c->work;
   return previous;
+}
+
+// One thread's share of the job it entered (OCCT patch 0045).
+extern "C" void noshape_pool_share(void (*share)(void*), void* arg)
+{
+#ifdef __linux__
+  if (t_pool_clock != nullptr && t_pool_clock->left >= 0)
+  {
+    const int reason = run_pool_share(t_pool_clock->left, [&] { share(arg); });
+    if (reason == 0)
+      return;
+    if (reason == 1)
+    {
+      if (t_deadline != nullptr)
+        t_deadline->hit.store(true);
+      mark_spent();
+    }
+    throw Standard_ProgramError(reason == 1 ? "a budget ran out in a parallel loop" : "cancelled in a parallel loop");
+  }
+#endif
+  share(arg);
 }
 
 extern "C" void noshape_pool_leave(void* previous)
