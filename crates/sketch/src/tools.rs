@@ -326,10 +326,11 @@ impl Sketch {
                 continue;
             }
             let users = self.users_of_point(*s);
-            if users.iter().any(|u| !res.created.contains(u)) {
+            // (A trimmed middle's far piece takes the end over, its corner too: the pieces are related as a whole, live2
+            // hm1223-feel-bracket s54.)
+            if !users.is_empty() && !users.iter().any(|u| res.created.contains(u)) {
                 self.add_c(res, ConstraintKind::Coincident { a: *s, b: id });
             }
-            // (A trimmed middle's far piece takes the end over: the pieces are related as a whole.)
             if !users.is_empty() {
                 continue;
             }
@@ -469,6 +470,7 @@ impl Sketch {
             let p_lo = self.point_at_cut(&lo, &mut res);
             let t1 = if lo.t > hi.t { lo.t } else { lo.t + period };
             self.apply_interval(id, hi.t, t1, p_hi, p_lo, &mut res)?;
+            self.drop_own_end_coincidents(id, &mut res);
             return Ok(res);
         }
         let eps = 1e-9 * (b - a);

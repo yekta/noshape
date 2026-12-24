@@ -15776,6 +15776,38 @@ mod tests {
     /// on the top side right of the line it takes 20..30 of the top, the right side staying, its end on the top; Offset
     /// of the top side alone, a click in space above it, copies just that side 5 mm up.
     #[test]
+    fn a_trim_between_a_line_and_a_circle_centred_on_the_corner_as_live2_hm1223_feel_bracket() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let wpp = 1e-3 / 3.6;
+        let (mut ed, mut d) = editor(Tool::CornerRect);
+        ed.world_per_px = wpp;
+        ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+        click(&mut ed, &mut d, mm(0.0, 0.0));
+        click(&mut ed, &mut d, mm(90.3, 60.4));
+        ed.cancel();
+        ed.set_tool(Tool::CornerRect);
+        click(&mut ed, &mut d, mm(60.6, 40.3));
+        click(&mut ed, &mut d, mm(120.6, 85.0));
+        ed.cancel();
+        ed.set_tool(Tool::Circle);
+        click(&mut ed, &mut d, mm(90.3, 60.4));
+        click(&mut ed, &mut d, mm(104.5, 65.0));
+        ed.cancel();
+        let coincident = |d: &SketchData| d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Coincident { .. })).count();
+        let c0 = coincident(&d);
+        ed.set_tool(Tool::Trim);
+        ed.pointer_move(&mut d, mm(70.0, 60.0), false, false);
+        click(&mut ed, &mut d, mm(70.0, 60.0));
+        assert_eq!(d.sketch.entities().filter(|e| e.kind() == EntityKind::Line).count(), 9, "the top in two pieces");
+        assert_eq!(coincident(&d) - c0, 3, "the new ends on the left side and the circle, the two pieces on one line");
+        // The circle's part up right goes: its ends are the piece's new end and one on the right side.
+        ed.pointer_move(&mut d, mm(97.0, 73.6), false, false);
+        click(&mut ed, &mut d, mm(97.0, 73.6));
+        assert!(d.sketch.entities().any(|e| e.kind() == EntityKind::Arc), "the circle is an arc");
+        assert_eq!(coincident(&d) - c0, 3, "one end on the piece's own, one on the right side");
+    }
+
+    #[test]
     fn trim_and_offset_on_a_rectangles_top_as_live2_479565c6() {
         let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
         let wpp = 1e-3 / 3.6;
