@@ -1219,6 +1219,7 @@ impl PartStudioView {
                 .border_1()
                 .border_color(if active { pal.accent } else { gpui_kit::rgb(0xd7d7d7) })
                 .when(active, |d| d.bg(crate::theme::p().query_active))
+                .map(|d| noshape_ui::pane_picks(d, active))
                 .cursor_pointer()
                 .child(div().pt(px(6.)).px(px(6.)).pb(px(if empty { 5. } else { 2. })).text_size(px(12.)).line_height(px(13.33)).text_color(gpui_kit::rgb(if active { 0x555555 } else { 0x666666 })).child(caption))
                 .children(rows)
@@ -1232,7 +1233,7 @@ impl PartStudioView {
         // Live 10-27 (dom/psui-dihedral-panel.json): Dihedral's rows touch, the field 5 px under the header, Units 5 px
         // under the field; the panel 226 high when empty.
         let dihedral = kind == ToolKind::Dihedral;
-        let mut body = if dihedral { v_flex().px(px(3.)).pt(px(5.)).pb(px(5.)) } else { v_flex().p(px(4.)).gap(px(6.)) };
+        let mut body = if dihedral { v_flex().px(px(3.)).pt(px(5.)).pb(px(5.)) } else { v_flex().p(px(4.)).gap(px(6.)) }.map(noshape_ui::pane_form);
         if kind == ToolKind::Deviation {
             // Curve | Surface tabs.
             let tab = |label: &'static str, surface: bool, on: bool, cx: &mut Context<Self>| {
@@ -1247,6 +1248,7 @@ impl PartStudioView {
                     .cursor_pointer()
                     .when(on, |d| d.text_color(pal.accent).font_weight(FontWeight::MEDIUM).border_b_1().border_color(pal.accent))
                     .when(!on, |d| d.text_color(pal.text).border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7))))
+                    .map(|d| noshape_ui::pane_tab(d, on))
                     .child(label)
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         if let Some(t) = &mut this.ui.analysis_tool
@@ -1262,7 +1264,7 @@ impl PartStudioView {
             };
             let (c1, c2) = if o.surface { ("Source", "To measure") } else { ("Chain 1", "Chain 2") };
             body = body
-                .child(h_flex().child(tab("Curve", false, !o.surface, cx)).child(tab("Surface", true, o.surface, cx)))
+                .child(h_flex().map(noshape_ui::page_tabs).child(tab("Curve", false, !o.surface, cx)).child(tab("Surface", true, o.surface, cx)))
                 .child(field("at-sel", c1, &t.selection, false, !t.second_active, cx))
                 .child(field("at-sel2", c2, &t.selection2, true, t.second_active, cx));
             // Live (qdev/b): read-only Max / Min, the label left, the value right on an underline; Surface adds two
@@ -1445,6 +1447,7 @@ impl PartStudioView {
                         .border_1()
                         .rounded(px(noshape_ui::t().radius.small))
                         .border_color(if picking { pal.accent } else { gpui_kit::rgb(0xbdbdbd) })
+                        .map(noshape_ui::input_box)
                         .cursor_pointer()
                         .child(crate::assets::icon("image", 16., cx))
                         .child(div().flex_1().truncate().text_size(px(13.)).text_color(if r.image.is_some() { pal.text } else { pal.text_muted }).child(r.image.as_ref().map_or("Select image…".to_string(), |i| i.name().to_string())))
@@ -1464,6 +1467,7 @@ impl PartStudioView {
                                     .cursor_pointer()
                                     .rounded(px(2.))
                                     .when(r.opposite, |d| d.bg(gpui_kit::rgb(0xdef1fb)))
+                                    .map(|d| noshape_ui::pane_flip(d, r.opposite))
                                     .child(crate::assets::icon("flip-circular-opposite", 18., cx))
                                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                         if let Some(t) = &mut this.ui.analysis_tool {
@@ -1575,7 +1579,8 @@ impl PartStudioView {
                                 .justify_center()
                                 .cursor_pointer()
                                 .bg(gpui_kit::rgb(0x2b9d3a))
-                                .child(crate::ui_script::wrap(crate::assets::icon("dialog-ok", 24., cx).into_any_element(), || "button:ok".into()))
+                                .map(|d| noshape_ui::page_accept_box(d, false))
+                                .child(crate::ui_script::wrap(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)), || "button:ok".into()))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                     this.accept_view_tool(cx);
                                 })),
@@ -1588,7 +1593,7 @@ impl PartStudioView {
                             .cursor_pointer()
                             // Live (Dihedral, 10-27): the dialog's grey ✕, #333 at 0.5.
                             .when(kind == ToolKind::Dihedral, |d| d.opacity(0.5).child(noshape_ui::cancel_sign(crate::ui::glyph("close", 21., gpui_kit::rgb(0x333333)))))
-                            .when(kind != ToolKind::Dihedral, |d| d.child(crate::assets::icon("dialog-cancel", 24., cx)))
+                            .when(kind != ToolKind::Dihedral, |d| d.child(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx))))
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                 this.close_analysis_tool(cx);
                             })),

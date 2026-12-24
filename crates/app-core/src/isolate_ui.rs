@@ -104,7 +104,7 @@ pub struct IsoDialog<V> {
 /// The dialog (placed by the caller).
 pub fn dialog<V: 'static>(d: IsoDialog<V>, cx: &mut Context<V>) -> AnyElement {
     let pal = crate::theme::p();
-    let section = |t: &'static str| div().pl(px(3.)).h(px(15.)).mt(px(10.)).mb(px(10.)).text_size(px(14.)).font_weight(FontWeight::MEDIUM).text_color(rgb(0x666666)).child(t);
+    let section = |t: &'static str| div().pl(px(if noshape_ui::floating() { 0. } else { 3. })).h(px(15.)).mt(px(10.)).mb(px(10.)).text_size(px(14.)).font_weight(FontWeight::MEDIUM).text_color(rgb(0x666666)).child(t);
     let (close, toggle, toggle_internal) = (d.close, d.toggle_select, d.toggle_internal);
     // Isolate (live asm/isolate-1122 ps-panel): 28 px checkbox rows, the knob on a plain line 7 px under them, "Adjust
     // opacity"; Make transparent: the legend track (live ui/iso-907, a `#777` stub then blue to white).
@@ -112,29 +112,8 @@ pub fn dialog<V: 'static>(d: IsoDialog<V>, cx: &mut Context<V>) -> AnyElement {
     let (tip, track, slider_mt) = if isolate { ("Adjust opacity", Track::Line, 7.) } else { ("Show/hide internal geometry", Track::Legend, 6.) };
     let row_h = if isolate { 28. } else { 27. };
     let pick = d.pick_expand.clone();
-    v_flex()
-        .id(SharedString::from(format!("{}-dialog", d.key)))
-        .debug_selector(move || format!("{}-dialog", d.key))
-        .occlude()
-        .child(crate::ui::panel_probe(d.key))
-        .w(px(220.))
-        .bg(crate::theme::with_alpha(rgb(0xffffff), 0.95))
-        .map(noshape_ui::form_edge)
-        .text_color(pal.text)
-        .child(
-            noshape_ui::form_header()
-                .child(crate::ui::panel_title(d.key, div().flex_1().child(d.title)))
-                .child(
-                    div()
-                        .id(SharedString::from(format!("{}-close", d.key)))
-                        .map(|d| noshape_ui::cancel_box(d, false))
-                        .cursor_pointer()
-                        // Live (ns-dialog close, as dom dialog-animate): an 11 px × at .5.
-                        .opacity(0.86)
-                        .child(noshape_ui::cancel_sign(crate::ui::glyph("close", 21., gpui_kit::rgb(0x333333))))
-                        .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| close(this, window, cx))),
-                ),
-        )
+    let body = v_flex()
+        .map(|b| if noshape_ui::floating() { noshape_ui::pane_form(b).gap(px(0.)) } else { b })
         .child(section("Transparency controls"))
         .when_some(d.show_internal, |el, on| {
             el.child(
@@ -160,7 +139,8 @@ pub fn dialog<V: 'static>(d: IsoDialog<V>, cx: &mut Context<V>) -> AnyElement {
                 .rounded(px(0.))
                 .border_0()
                 .border_b_1()
-                .border_color(noshape_ui::rule(rgb(0xd7d7d7)))
+                .border_color(rgb(0xd7d7d7))
+                .map(noshape_ui::input_box)
                 .text_size(px(13.33)),
         )
         .child(
@@ -173,7 +153,31 @@ pub fn dialog<V: 'static>(d: IsoDialog<V>, cx: &mut Context<V>) -> AnyElement {
                 .items_start()
                 .child(div().flex_1().pt(px(3.)).child(slider(Slider { key: d.key, name: "expand", t: d.expand, tip: d.expand_tip, track: Track::Line }, d.drag, d.set_expand, cx)))
                 .child(div().mt(px(5.)).mr(px(4.)).size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(11.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0xaaaaaa)))),
+        );
+    v_flex()
+        .id(SharedString::from(format!("{}-dialog", d.key)))
+        .debug_selector(move || format!("{}-dialog", d.key))
+        .occlude()
+        .child(crate::ui::panel_probe(d.key))
+        .w(px(220.))
+        .bg(crate::theme::with_alpha(rgb(0xffffff), 0.95))
+        .map(noshape_ui::form_edge)
+        .text_color(pal.text)
+        .child(
+            noshape_ui::form_header()
+                .child(crate::ui::panel_title(d.key, div().flex_1().child(d.title)))
+                .child(
+                    div()
+                        .id(SharedString::from(format!("{}-close", d.key)))
+                        .map(|d| noshape_ui::cancel_box(d, false))
+                        .cursor_pointer()
+                        // Live (ns-dialog close, as dom dialog-animate): an 11 px × at .5.
+                        .opacity(0.86)
+                        .child(noshape_ui::cancel_sign(crate::ui::glyph("close", 21., gpui_kit::rgb(0x333333))))
+                        .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| close(this, window, cx))),
+                ),
         )
+        .child(body)
         .into_any_element()
 }
 
@@ -195,6 +199,9 @@ enum Track {
     Line,
 }
 
+/// Half a knob at each end, so that it stays within the panel's room.
+const SLIDER_ROOM: f32 = 6.;
+
 /// One slider: its track and an 11 px white knob (1 px `#888`, a 3 px dark
 /// glow). Only a press that started on it drags it (a box select or a
 /// dialog drag passing over must not), so the view keeps the dragged slider
@@ -212,6 +219,7 @@ fn slider<V: 'static>(spec: Slider, drag: SliderDrag<V>, set: SetT<V>, cx: &mut 
         .h(px(15.))
         .ml(px(11.))
         .w(px(183.))
+        .when(noshape_ui::floating(), |d| d.mx(px(SLIDER_ROOM)).w_auto())
         .cursor_pointer()
         .tooltip(crate::ui::tooltip(tip))
         .child(match track_kind {

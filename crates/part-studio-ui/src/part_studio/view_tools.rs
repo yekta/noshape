@@ -162,9 +162,7 @@ impl PartStudioView {
                     .gap(px(6.))
                     .rounded(px(noshape_ui::t().radius.small))
                     .cursor_pointer()
-                    .when(i == sel, |d| d.bg(pal.accent_soft))
-                    .map(|d| noshape_ui::apart_down(d, 0.))
-                    .when(i != sel, |d| d.hover(|d| d.bg(pal.row_hover)))
+                    .map(|d| noshape_ui::pane_line(d, i == sel, true, [pal.accent_soft, pal.row_hover]))
                     .on_hover(cx.listener(move |this, h: &bool, _, cx| {
                         if *h && this.ui.palette_sel != i {
                             this.ui.palette_sel = i;
@@ -290,7 +288,7 @@ impl PartStudioView {
                             v_flex()
                                 .w(px(198.))
                                 .flex_none()
-                                .gap(px(2.))
+                                .when(!noshape_ui::floating(), |d| d.gap(px(2.)))
                                 // Live 10-27: a bold "Recently used" centred over the rows.
                                 .when(recents, |d| d.child(div().debug_selector(|| "tool-search-recent".into()).h(px(22.)).flex_none().flex().items_center().justify_center().text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Recently used")))
                                 .children(rows),

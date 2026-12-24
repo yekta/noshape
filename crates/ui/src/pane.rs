@@ -1,6 +1,6 @@
 //! Pieces of a studio's side panes that a screen lays out itself: laid over its own look, they leave Classic as it is.
 
-use crate::{apart_across, floating, form_edge, key_fill, medium, menu_frame, modal, paint, shadow, t};
+use crate::{apart_across, floating, form_edge, group_box, side_button, key_fill, medium, menu_frame, modal, paint, shadow, t};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{Div, Hsla, InteractiveElement, Stateful, Styled, px, relative};
 use noshape_theme::{FieldStyle, TabStyle};
@@ -114,6 +114,22 @@ pub fn page_option(option: Stateful<Div>, on: bool, fill: impl Into<Hsla>, text:
     let t = t();
     let hover = paint(t.state.hover);
     option.when(on, |d| d.bg(paint(t.state.selected)).text_color(paint(t.text.selected))).when(!on, |d| d.hover(move |d| d.bg(hover)))
+}
+
+/// The settings of a small panel under its header, as far apart as a dialog's.
+pub fn pane_form<E: Styled>(body: E) -> E {
+    let look = &t().form;
+    if floating() { body.p(px(0.)).px(px(look.pad)).pb(px(look.bottom)).gap(px(look.gap)) } else { body }
+}
+
+/// A selection field a panel draws itself, `active` while it takes the next pick.
+pub fn pane_picks(field: Stateful<Div>, active: bool) -> Stateful<Div> {
+    if floating() { group_box(field, active, active, false) } else { field }
+}
+
+/// The small switch beside a panel's field, such as Opposite direction.
+pub fn pane_flip(button: Stateful<Div>, on: bool) -> Stateful<Div> {
+    if floating() { side_button(button, on, false) } else { button }
 }
 
 /// A line of a list a screen draws itself, chosen (`on`) or under the pointer (`free` while nothing else fills it), in
