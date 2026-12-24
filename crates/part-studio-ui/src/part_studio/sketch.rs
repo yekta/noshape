@@ -8174,11 +8174,12 @@ impl PartStudioView {
         // 470 / 56, Modify 298 / 56, Dimension 38, Constraints 480 / 56, after
         // Undo / Redo 70 and Extrude / Revolve 72 (that set collapses only
         // under 568 px), plus "Search tools…" 173 and 7; room = window − 40.
-        let sets: [(f32, f32); 4] = [(470., 56.), (298., 56.), (38., 38.), (480., 56.)];
-        let fixed = 70. + 72. + 173. + 7.;
+        let wider = noshape_ui::toolbar_set_gap() - 4.;
+        let sets = [(470., 56.), (298., 56.), (38., 38.), (480., 56.)].map(|(open, shut): (f32, f32)| (open + wider, shut + wider));
+        let fixed = 70. + 72. + wider + 173. + 7.;
         let k = (0..=sets.len())
             .rev()
-            .find(|&k| fixed + sets[..k].iter().map(|w| w.0).sum::<f32>() + sets[k..].iter().map(|w| w.1).sum::<f32>() <= viewport_w - 40.)
+            .find(|&k| fixed + sets[..k].iter().map(|w| w.0).sum::<f32>() + sets[k..].iter().map(|w| w.1).sum::<f32>() <= noshape_ui::toolbar_room(viewport_w))
             .unwrap_or(0);
         if k == 0 {
             let draw: Vec<Tool> = DRAW_TOOLS.iter().chain(USE_TOOLS).flat_map(|g| g.iter().copied()).collect();

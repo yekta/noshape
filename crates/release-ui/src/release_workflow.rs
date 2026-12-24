@@ -9,6 +9,7 @@
 //! Drawn as SVG (the edge labels follow their edges, rotated) and rendered
 //! with resvg in Roboto.
 
+use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use std::fmt::Write as _;
 use std::sync::Arc;
@@ -354,6 +355,7 @@ impl super::ReleaseDialog {
             .h(px(ch))
             .p(px(25.))
             .bg(gpui_kit::rgb(0xffffff))
+            .map(noshape_ui::page_modal)
             .cursor_default()
             // A click inside does not close the lightbox.
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
@@ -427,7 +429,7 @@ impl super::ReleaseDialog {
                     .flex()
                     .items_center()
                     .justify_center()
-                    .bg(hsla(0., 0., 1., 0.3))
+                    .when(!noshape_ui::floating(), |d| d.bg(hsla(0., 0., 1., 0.3)))
                     .text_size(px(14.))
                     .font_family("Arial")
                     .text_color(noshape_ui::ink(gpui_kit::rgb(0x000000)))
@@ -448,7 +450,7 @@ impl super::ReleaseDialog {
                         .flex()
                         .items_center()
                         .justify_center()
-                        .bg(gpui_kit::rgb(0x333333))
+                        .bg(if noshape_ui::floating() { noshape_ui::paint(noshape_ui::t().surface.app) } else { gpui_kit::rgb(0x333333).into() })
                         .cursor_pointer()
                         .on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| {
                             if ev.keystroke.key == "escape" {
