@@ -1771,10 +1771,12 @@ pub fn with_highlights(built: &BuiltScene, display: &StudioDisplay, selection: &
                     m.distance(p + (q - p) * t) < tol
                 })
             };
+            // Classic: a part's edge along it shows through.
+            let outline_style = if crate::view_look::solid_marks() { LineSegment::SMOOTH | LineSegment::LIFTED } else { 0 };
             for &(a, b) in outline.iter().filter(|&&(a, b)| !on_picked(a, b)) {
                 // Live (dialogs/extrude-02, 03): 3 rows of colour on a 30°
                 // edge (~2.6 px), hovered or picked.
-                overlay_lines.segments.push(LineSegment { a: flat(a), b: flat(b), color: lin_to_u8(c), pick_id: 0, width: 3.0, style: 0, dash_from: 0.0 });
+                overlay_lines.segments.push(LineSegment { a: flat(a), b: flat(b), color: lin_to_u8(c), pick_id: 0, width: 3.0, style: outline_style, dash_from: 0.0 });
             }
             // Live part-studio/2028: a picked region shows its corners as
             // small grey dots.
@@ -1817,10 +1819,11 @@ pub fn with_highlights(built: &BuiltScene, display: &StudioDisplay, selection: &
                 lit_names.extend(plane_name(up, pl, theme::view().plane.selected_text));
             }
             let border = if flag == state::HOVER { hov_color } else if flag == state::ERROR { err_color } else { sel_color };
+            let border_style = LineSegment::ON_TOP | if crate::view_look::solid_marks() { LineSegment::SMOOTH } else { 0 };
             for i in 0..ring.len() {
                 // Over the parts in front of it, hovered or selected (live box-drag-plane-border-1123; at rest the
                 // plain border and the selected fill stay hidden by them).
-                overlay_lines.segments.push(LineSegment { a: ring[i], b: ring[(i + 1) % ring.len()], color: lin_to_u8(border), pick_id: 0, width: 3.0, style: LineSegment::ON_TOP, dash_from: 0.0 });
+                overlay_lines.segments.push(LineSegment { a: ring[i], b: ring[(i + 1) % ring.len()], color: lin_to_u8(border), pick_id: 0, width: 3.0, style: border_style, dash_from: 0.0 });
             }
         }
         for &id in built.picks.ids_for(r) {
