@@ -3095,53 +3095,87 @@ struct Cloud
   {
     size_t operator()(const std::array<int, 3>& c) const { return ((size_t)c[0] * 73856093u) ^ ((size_t)c[1] * 19349663u) ^ ((size_t)c[2] * 83492791u); }
   };
-  double                                                                            size;
-  std::unordered_map<std::array<int, 3>, std::vector<std::pair<gp_XYZ, int>>, Mix> cubes; // (the points beside their numbers: read in a row)
-  std::vector<gp_Pnt>                                                               at;
+  struct Cube
+  {
+    std::array<int, 3>                  at;
+    std::vector<std::pair<gp_XYZ, int>> in;          // (the points beside their numbers: read in a row)
+    std::array<int, 27>                 around = {}; // (the cubes beside it, own first, -1 none; once `looked`)
+    bool                                looked = false;
+  };
+  double                                       size;
+  std::unordered_map<std::array<int, 3>, int, Mix> which; // (a cube's place in `cubes`)
+  std::vector<Cube>                            cubes;
+  std::vector<gp_Pnt>                          at;
+
+  explicit Cloud(double s)
+      : size(s)
+  {
+  }
 
   std::array<int, 3> cube(const gp_Pnt& p) const { return {(int)std::floor(p.X() / size), (int)std::floor(p.Y() / size), (int)std::floor(p.Z() / size)}; }
-  void               add(const gp_Pnt& p) { cubes[cube(p)].emplace_back(p.XYZ(), (int)at.size()), at.push_back(p); }
-  // The cube beside p's (0..26, p's own first), unless all of it is a cube's size away.
-  std::optional<std::array<int, 3>> beside(const gp_Pnt& p, int i) const
+  int                find(const std::array<int, 3>& c) const
   {
-    i                          = (i + 13) % 27;
-    const std::array<int, 3> c = cube(p), d = {i % 3 - 1, i / 3 % 3 - 1, i / 9 - 1};
-    double                   off = 0;
+    const auto x = which.find(c);
+    return x == which.end() ? -1 : x->second;
+  }
+  void add(const gp_Pnt& p)
+  {
+    const auto [x, fresh] = which.try_emplace(cube(p), (int)cubes.size());
+    if (fresh)
+      cubes.push_back({x->first, {}});
+    cubes[(size_t)x->second].in.emplace_back(p.XYZ(), (int)at.size()), at.push_back(p);
+  }
+  // The way to a cube's i-th neighbour (0..26, itself first).
+  static std::array<int, 3> way(int i) { return i = (i + 13) % 27, std::array<int, 3>{i % 3 - 1, i / 3 % 3 - 1, i / 9 - 1}; }
+  // Whether any of the cube that way from p's, c, is within a cube's size of p.
+  bool reaches(const gp_Pnt& p, const std::array<int, 3>& c, const std::array<int, 3>& d) const
+  {
+    double off = 0;
     for (int k = 0; k < 3; ++k)
       if (const double in = p.Coord(k + 1) - c[(size_t)k] * size; d[(size_t)k] != 0)
         off += d[(size_t)k] < 0 ? in * in : (size - in) * (size - in);
-    if (off >= size * size)
-      return std::nullopt;
-    return std::array<int, 3>{c[0] + d[0], c[1] + d[1], c[2] + d[2]};
+    return off < size * size;
   }
   // Whether a point lies within a cube's size of p.
   bool any(const gp_Pnt& p) const
   {
+    const std::array<int, 3> c = cube(p);
     for (int i = 0; i < 27; ++i)
-      if (const auto c = beside(p, i))
-        if (const auto in = cubes.find(*c); in != cubes.end())
-          for (const auto& x : in->second)
+      if (const std::array<int, 3> d = way(i); reaches(p, c, d))
+        if (const int k = find({c[0] + d[0], c[1] + d[1], c[2] + d[2]}); k >= 0)
+          for (const auto& x : cubes[(size_t)k].in)
             if ((x.first - p.XYZ()).SquareModulus() < size * size)
               return true;
     return false;
   }
-  // Takes the points within a cube's size of p out of the cubes, into `out`.
-  void move_near(const gp_Pnt& p, std::vector<int>& out)
+  // Takes the points within a cube's size of point i out of the cubes, into `out`.
+  void move_near(int i, std::vector<int>& out)
   {
-    for (int i = 0; i < 27; ++i)
-      if (const auto c = beside(p, i))
-        if (const auto in = cubes.find(*c); in != cubes.end())
-          for (size_t j = 0; j < in->second.size();)
-          {
-            if ((in->second[j].first - p.XYZ()).SquareModulus() >= size * size)
-            {
-              ++j;
-              continue;
-            }
-            out.push_back(in->second[j].second);
-            in->second[j] = in->second.back();
-            in->second.pop_back();
-          }
+    const gp_Pnt p    = at[(size_t)i];
+    Cube&        mine = cubes[(size_t)find(cube(p))];
+    for (int k = 0; k < 27 && !mine.looked; ++k)
+      if (const std::array<int, 3> d = way(k); true)
+        mine.around[(size_t)k] = find({mine.at[0] + d[0], mine.at[1] + d[1], mine.at[2] + d[2]});
+    mine.looked = true;
+    for (int k = 0; k < 27; ++k)
+    {
+      if (mine.around[(size_t)k] < 0)
+        continue;
+      std::vector<std::pair<gp_XYZ, int>>& in = cubes[(size_t)mine.around[(size_t)k]].in;
+      if (in.empty() || !reaches(p, mine.at, way(k)))
+        continue;
+      for (size_t j = 0; j < in.size();)
+      {
+        if ((in[j].first - p.XYZ()).SquareModulus() >= size * size)
+        {
+          ++j;
+          continue;
+        }
+        out.push_back(in[j].second);
+        in[j] = in.back();
+        in.pop_back();
+      }
+    }
   }
 };
 
@@ -3272,7 +3306,7 @@ void mark_dead(std::vector<Kept>& kept, const std::vector<TopoDS_Shape>& removed
       out[r.face].insert(out[r.face].end(), r.at.begin(), r.at.end());
     return out;
   };
-  Cloud                            faces{0.999 * t, {}, {}}, open{t, {}, {}}, sides{0.5 * t, {}, {}};
+  Cloud                            faces(0.999 * t), open(t), sides(0.5 * t);
   std::vector<std::vector<gp_Pnt>> off(kept.size());
   std::vector<TopoDS_Face>         walls, away;
   for (const Kept& K : kept)
@@ -3286,14 +3320,17 @@ void mark_dead(std::vector<Kept>& kept, const std::vector<TopoDS_Shape>& removed
   for (const auto& ps : net(away))
     for (const auto& x : ps)
       open.add(x.first);
-  OSD_Parallel::For(0, (int)kept.size(), [&](int k) {
-    std::vector<gp_Pnt>& o = off[(size_t)k];
-    o.erase(std::remove_if(o.begin(), o.end(), [&](const gp_Pnt& p) { return faces.any(p); }), o.end());
-  });
-  std::vector<size_t> of;
+  // (Each point apart, not each face: one large one holds a third of them.)
+  std::vector<std::pair<size_t, gp_Pnt>> asked;
   for (size_t k = 0; k < kept.size(); ++k)
     for (const gp_Pnt& p : off[k])
-      sides.add(p), of.push_back(k);
+      asked.emplace_back(k, p);
+  std::vector<char> inside(asked.size(), 0);
+  OSD_Parallel::For(0, (int)asked.size(), [&](int i) { inside[(size_t)i] = faces.any(asked[(size_t)i].second); });
+  std::vector<size_t> of;
+  for (size_t i = 0; i < asked.size(); ++i)
+    if (!inside[i])
+      sides.add(asked[i].second), of.push_back(asked[i].first);
   // (Between two faces' offsets by an inward edge the cavity goes round it, in the end by their mitre: points of that way too.)
   TopTools_IndexedDataMapOfShapeListOfShape by_edge;
   for (const Kept& K : kept)
@@ -3351,7 +3388,7 @@ void mark_dead(std::vector<Kept>& kept, const std::vector<TopoDS_Shape>& removed
     next.pop_back();
     if (of[(size_t)i] < kept.size() && kept[of[(size_t)i]].dead)
       kept[of[(size_t)i]].dead = false, --dead;
-    sides.move_near(sides.at[(size_t)i], next);
+    sides.move_near(i, next);
   }
 }
 
