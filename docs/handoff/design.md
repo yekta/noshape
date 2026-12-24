@@ -1,17 +1,16 @@
 # design: current state (2026-12-24 10:28 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md. At most ~40 lines per call; end the turn at
-180k tokens, unasked. Worktrees: noshape-wt/design-ui (agent/design-ui, waiting to land: leave it clean), design-handoff (agent/design-next,
+180k tokens, unasked. Worktrees: noshape-wt/design-ui (landed, free), design-handoff (agent/design-next,
 the stack after it), design-theme (detached, only for this file). Scratch: /root/design-scratch. spark's ~/agents was deleted by mistake at 08:32
 (first builds are full); ~/tmp/design is still there; data to keep goes to ~/keep/design.
 
 ## Lands
 
 - Land 1 and land 2 are on main (a41b4c7589).
-- **design-ui `377f46eb6e`** (parked/design-ui; land.sh rebased it) is QUEUED on vibe2 since about 08:50, clippy precheck passed. Classic recheck
-  on spark before the rebase: 30 same, 0 different. My own run on ymini2 was stopped for the lead (09:16): clippy of all app crates clean, 1139
-  tests passed, 0 failed, the rest not run; the queue runs the edited crates' full tests. If it fails: fix forward, land.sh from design-ui.
-- look has that hash; look's five commits (empty pages) sit on it and land after it. Tell look (id in the roster) only if it changes.
+- **design-ui is on main: `e232b38473`** (landed 09:53; queued as 377f46eb6e). Its worktree is free for the next screens.
+- look's five commits (empty pages) sit on 377f46eb6e: look rebases onto main (git skips my commits there). Not told yet: look was at 302k tokens.
+  design-next: `git rebase --onto origin/main 377f46eb6e agent/design-next` once the running builds are done.
 - look owns `crates/preferences-ui` now (rows, buttons, "No tools added"). look draws the 23 `flat/page-*.svg` icons next and lands them alone;
   look leaves `flat/ui-caret-*` to design-next. Its empty and loading branches in start_window.rs will overlap a little with design-next.
 
