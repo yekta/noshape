@@ -37,19 +37,35 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-24 21:19)
+## NOW (12-24 22:27)
 
-- **spark is closed to our jobs** (DECISIONS 12-24 21:12): start and retry nothing there. Tests on ymini2; replays under 20 min in vibe2's slot, the
-  release checks first.
-- **psui-uf3, branch psui-ctrlbox, four commits, NOT queued:** the Ctrl box (now faces only: an edge, part, mate and connector go as on main), the
-  leader's bend, sc17's reader in run.py, and the triad (new). The full assembly-ui tests of all four run on ymini2 since 21:18:
-  /root/psui-scratch/tri.sh, output tri.out, ends with END. If the run died, start it again; fix what it says (first run of the new code).
-- **Then:** app build of psui-uf3 on vibe2 through rb.sh (copy the binary to ~/tmp/psui/app), then /root/psui-scratch/v2rep.sh there, one slot ticket of
-  at most 20 min: box3, emptydrag2, leaderdrag2, two takes each. A second ticket: hm1224-asm-triaddrag and -triad2, two takes each.
-- **Land:** the Ctrl box, leader and run.py commits once the lead has named the 05:00 candidate (about midnight); the triad in the next release, too.
-  After the land: tick TAKE-ASM-EMPTYDRAG-CTRL, TAKE-ASM-BOX-CTRL (faces), TAKE-DRW-LEADER-SELECT, TAKE-ASM-TRIAD-FIELD; rows in the feel matrix.
-- sc17, multidrag4, dialogdrag: closed 21:12 (no fault; sc17's extra mate is live's too, its old recorder missed it). The five TAKE-* against v0.4.112:
-  compare when qa's takes-rel112 (vibe2 ~/agents/qa-parity) has run; tell the lead only if one is worse.
+- **spark is open again** for crate tests and replays (DECISIONS 12-24 22:19): one at a time through its queue, nothing heavy.
+- **Windows CI test (lead, for 05:00, land by about 00:00, send the lead the sha):** fbde6ad9b0 on branch psui-turn in psui-spark. In tests a `cx.update` ends
+  with a redraw and the viewport's clock is real time: a redraw over 500 ms ended the turn before the next read. Both tests that `expect("the turn")` now
+  move the clock themselves (`test_clock`, `end_turn`). Every other reader of `animation()` was checked: own clock already (nav_feel_tests, 5488), or falls back to
+  the camera, which is the same once the turn is over (16846, 18241), or waits for none. On spark `~/tmp/psui/turn-sp.out`: [full] part-studio-ui,
+  [slow-new] both with a 600 ms late redraw put in (must pass), [slow-old] the same without the test clock (must fail). Unit `psui-turnland` lands it by itself
+  when [full] and [slow-new] are green: /root/psui-scratch/turnland.log, ends TURNLAND-END.
+- **psui-uf3, branch psui-ctrlbox, four commits, NOT queued** (37fa454760, f37c5e7aa5, b17c076091, 5d10e7110d). The Ctrl box now takes off PARTS only: a selected
+  face, edge, mate or connector stays under every Ctrl box (live2 22:20: hm1224-asm-ctrlbox and -ctrlbox2, one take each, agree with each other; their second
+  takes run tonight). Test `a_ctrl_box_takes_off_parts_only`. First run ever of this code and the triad's: spark `~/tmp/psui/tri-sp.out` (full assembly-ui,
+  starts after turn-sp, ends TRI-DONE). If green, crepwait.sh there builds the app and replays box3, emptydrag2, leaderdrag2, triaddrag, triad2 (two
+  takes each) in one slot ticket: `~/tmp/psui/crep.out`, ends CREP-DONE, results `~/tmp/psui/s-crep/*.txt`. If red: fix, sync with
+  `NOSHAPE_RB_HOST=spark tools/tiers/rb.sh true`, start tri-sp.sh and crepwait.sh again (both in /root/psui-scratch).
+- **Land** those four only once the lead has named the 05:00 candidate. Then tick TAKE-ASM-EMPTYDRAG-CTRL, TAKE-ASM-BOX-CTRL, TAKE-DRW-LEADER-SELECT,
+  TAKE-ASM-TRIAD-FIELD; rows in the feel matrix with their takes.
+- **Small, new (live2 22:20, both ctrlbox takes):** a click on empty canvas clears a selected mate and part, but NOT a selected mate connector (Space clears
+  all). Ours clears it: `click_select`, `None if !additive => clear_selection()`. After the second takes, next release.
+- **Edge reach (flange, FLANGE-EDIT-HISTORY-ERROR, next release):** measured, hm1224-reach2-hole (t1 = t2 in all 48 cells) and -over (t1; t2 was
+  recording at 22:24): a square everywhere, over the background and over another part's face too; hover = click. /root/psui-scratch/reachfit2.py fits our
+  rule to the 61 rim cells: the circle we use there misses 10; the square we use over an edge's own face 7; that square reaching 4 px up
+  and 6 to 6.5 px down (5.5 each side from the pixel's middle, across as now) 2. So: `pick_reaching_exact`'s `square_of` for every edge (drop `under.is_some()
+  && !other_body`), and the square's centre and height in `PickRules::pick`. Check the own-face cases against the same up/down (6.31 px up: face; 6.10 down: face; both fit).
+  A corner: one pixel further, square, lit at (6, 6), not at (7, 6). Replay every pick / reach take before and after; none that matches may stop.
+- **spark's uf lists** (uf5 6 of 18, uf10 6 of 9, uf6, uf9, uf8 none): `rm ~/tmp/psui/sq.stop`, then sq90.sh detached with uf5 uf10 uf6 uf9 uf8, but only after crep is
+  done (one at a time). App there: 16:18's, without the edge-middle fix.
+- sc17, multidrag4, dialogdrag: closed. The five TAKE-* against v0.4.112: compare when qa's takes-rel112 (vibe2 ~/agents/qa-parity) has run; tell the lead only if
+  one is worse.
 - **TAKE-ASM-TRIAD-FIELD, coded** (assembly_panels.rs `show_drag_value`, `arrow_drag_goes_on`, `refocus_manip_value`; assembly_view.rs `AfterTriadDrag`,
   `kept_after_triad_drag`, `triad_at_click`; two new tests in assembly_feel_tests.rs). What it does, from two takes each:
   - The box opens at the first move, focused, all selected, and keeps that after the release. Esc while held: only the box goes.
@@ -65,18 +81,8 @@ docs/DECISIONS.md (read first; it wins over anything here).
 
 **Answered to the lead (20:3x):** none of qa's five takes is worse than v0.4.112, nothing comes out of the 05:00 list. Read from the code and the recorded states. When qa's spark ticket `takes-v112` has run (spark ~/agents/qa-parity/takes-v112/run.log; a background wait, buydcji1l, may be gone), compare and tell the lead only if one is worse after all.
 
-**In flight: branch psui-ctrlbox in psui-uf3, three commits off origin/main, NOT queued. For the release AFTER 12-25 05:00 (lead), so don't land before that one is cut unless the lead says so.**
-1. Ctrl box in an assembly (TAKE-ASM-EMPTYDRAG-CTRL and skasm's TAKE-ASM-BOX-CTRL; skasm told in relay/skasm-1221-1253.md): the app took off a selected face with its part's box; now a face or edge stays. Our runner also let go of the button without the drag's keys, so the replay played a plain box; live's holds them until after the release. Test `a_ctrl_box_leaves_a_selected_face`.
-2. A note's leader pressed on its level landing beside the text moves the bend sideways, nothing selected after (rest of TAKE-DRW-LEADER-SELECT). Test `a_leader_dragged_by_its_landing_moves_the_bend_sideways`.
-3. run.py: a mate live's 11-29 recorder missed is read from live's list; both sc17 takes then match (16 of 16). sc17 was never a fault of ours: live makes Fastened 1 too.
-- Tests: unit psui-cb on ymini2 (assembly-ui and drawing-ui in full, ui_script), `/root/psui-scratch/cb.out`, ends CB-END; nothing has passed yet. After green: replay box3, emptydrag2, leaderdrag2 (both takes each) with a build of the branch, and the other takes with `mods` on a held drag (list /root/psui-scratch/ctrltakes.txt).
-- Still open on the Ctrl box (lead's list: face, edge, part, mate, mate connector; box over empty canvas and over other parts): only the face is recorded, plus a part taken off by a window over it (sel-gestures-1122, one take). The rest is asked of live2 as request 4 at the end of relay/live2-c153-0750.md. Ours clears a selected mate on any box: unconfirmed.
-- Part Studio and sketch have their own code and keep live's Ctrl rule (takes it off): `feel_tests` ~412, live ev1214-session-ps-selection-modifiers s100 (5 stay 5), sv382-sk-box-add s47 (2 to 1).
-
 **Next, in this order.**
-1. **TAKE-ASM-TRIAD-FIELD (lead, next release):** hm1224-asm-triaddrag, both takes: while an arrow is held live has the value field in focus, ours nothing (s8); after the release live 4.2 mm, ours -1.2 (s27); ring 20 / -20 deg (s75), s107 0.8138 / 0.8861. Find in the takes: does a number typed straight away go into the field, does the field keep the focus after the release, and the same for the ring's angle. Known (behaviours.md ~55180): the box opens with the focus while held; after the release it keeps it, Ctrl+Z then doesn't take the move back.
 2. psui-flange3 (psui-handoff, the sweep test alone, passes): full part-studio-ui tests, then queue.
-3. **Edge reach (flange, FLANGE-EDIT-HISTORY-ERROR):** live2 measures it next. No edge is missing: over the background ours reaches in a 5 px circle, over the part's own face by the 11 x 11 px pick square; the click is 6.6 px off at a slant. Probable fix: the square over the background too. Before landing replay every recorded pick and reach take before and after; none that matches now may stop matching.
 4. The rest of spark's lists, then the oldest open P1 / P2 of mine in TICKETS: PICKS-1223 (needs userflow6), DIALOG-FIELDS-1223 (needs uf6), BSURF-ONE-U-ONE-V s3 / s16 (coded; replay bs146-presel, -suppress, -u-v-one-each, -reedit-escape), EV1212-TOP-DROP-ROW-TOOLTIP (needs a second live take).
 5. Unchecked in ours: a drawing dimension dragged by its text (behaviours.md 55201: a 5 px drag moves nothing, no undo step; from its lines nothing moves); the view cube's left edge does nothing (55061) against `cube_hit`.
 
