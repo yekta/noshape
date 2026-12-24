@@ -10888,12 +10888,30 @@ fn a_right_clicked_line_joins_the_selection_only_for_rows_acting_on_it(cx: &mut 
     assert!(after.is_empty(), "after Select other…: {after:?}");
 }
 
+/// The viewport's clock from here on, moved only by the test: a turn read after a slow redraw still runs (Windows CI).
+fn test_clock(cx: &mut TestAppContext, view: &Entity<PartStudioView>) -> std::rc::Rc<std::cell::Cell<std::time::Instant>> {
+    let clock = std::rc::Rc::new(std::cell::Cell::new(std::time::Instant::now()));
+    let c = clock.clone();
+    cx.update(|cx| view.read(cx).viewport.clone().update(cx, |vp, _| vp.set_clock(move || c.get())));
+    clock
+}
+
+/// The running turn ends: a second on both clocks, then a frame.
+fn end_turn(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>, clock: &std::cell::Cell<std::time::Instant>) {
+    let second = std::time::Duration::from_secs(1);
+    clock.set(clock.get() + second);
+    cx.executor().advance_clock(second);
+    draw(cx, window);
+    assert!(cx.update(|cx| view.read(cx).viewport.read(cx).animation().is_none()), "the turn ended");
+}
+
 /// The menu's View normal to sketch plane: in an empty sketch on a face it turns about the right-clicked point (live2
 /// sketch-face-edge-menu-rows: the edge's (10, 0, 10) keeps its place on screen); with lines it centres on their box
 /// (live2 sketch-background-menu-normal-confirm: x 22.511, y 7.71, turned to the back when already normal).
 #[gpui::test]
 fn view_normal_from_the_menu_keeps_the_right_clicked_point_or_centres_the_outline(cx: &mut TestAppContext) {
     let (window, view) = sketch_with(cx, "sketch-menu-normal", Tool::Select);
+    let clock = test_clock(cx, &view);
     let iso = |cx: &mut TestAppContext| {
         cx.update(|cx| view.read(cx).viewport.clone()).update(cx, |vp, _| {
             vp.camera.rotation = noshape_render::Camera::look_rotation(glam::DVec3::new(-0.433013, 0.75, -0.5), glam::DVec3::new(-0.25, 0.433013, 0.866025));
@@ -10921,7 +10939,7 @@ fn view_normal_from_the_menu_keeps_the_right_clicked_point_or_centres_the_outlin
     let offset = |c: &noshape_render::Camera| DVec2::new((p - c.target).dot(c.right()), (p - c.target).dot(c.up()));
     assert!((offset(&to) - offset(&before)).length() < 1e-9, "{:?} -> {:?}", offset(&before), offset(&to));
     assert!(to.forward().dot(glam::DVec3::NEG_Z) > 0.999);
-    frames_for(cx, window, 1000);
+    end_turn(cx, window, &view, &clock);
     cx.update(|cx| view.update(cx, |v, cx| v.set_tool(Tool::Line, cx)));
     click(cx, window, &view, (500., 400.));
     click(cx, window, &view, (640., 360.));
@@ -10942,6 +10960,7 @@ fn view_normal_from_the_menu_keeps_the_right_clicked_point_or_centres_the_outlin
 #[gpui::test]
 fn n_in_a_sketch_centres_on_its_outline_and_keeps_the_target_when_empty(cx: &mut TestAppContext) {
     let (window, view) = sketch_with(cx, "sketch-key-normal", Tool::Select);
+    let clock = test_clock(cx, &view);
     let iso = |cx: &mut TestAppContext| {
         cx.update(|cx| view.read(cx).viewport.clone()).update(cx, |vp, _| {
             vp.camera.rotation = noshape_render::Camera::look_rotation(glam::DVec3::new(-0.433013, 0.75, -0.5), glam::DVec3::new(-0.25, 0.433013, 0.866025));
@@ -10954,7 +10973,7 @@ fn n_in_a_sketch_centres_on_its_outline_and_keeps_the_target_when_empty(cx: &mut
     iso(cx);
     let before = cx.update(|cx| view.read(cx).viewport.read(cx).camera.target);
     assert!((key_n(cx).target - before).length() < 1e-9, "empty: the target stays");
-    frames_for(cx, window, 1000);
+    end_turn(cx, window, &view, &clock);
     cx.update(|cx| view.update(cx, |v, cx| v.set_tool(Tool::Line, cx)));
     click(cx, window, &view, (500., 400.));
     click(cx, window, &view, (640., 360.));
