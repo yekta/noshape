@@ -1,37 +1,35 @@
-# look: handoff (2026-12-24, 02:20 UTC)
+# look: handoff (2026-12-24, 04:25 UTC)
 
 Owns the icons, the 3D view's look and the view cube (docs/DESIGN.md; briefs in `/root/lead-scratch/design/prompt-common.txt`
 and `prompt-look.txt`). Everything shows only with `NOSHAPE_THEME=light|dark`; Classic is unchanged.
 
 **On main:** the click fix, the 3D icons, thin lines, the 3D look from the theme files, the lead's picture notes (`10cafa07`), the performance
 fixes (`11a078b208`, `bf7aee12ae`), DM Sans in the 3D view and the dimension and pattern label boxes (`0ecae8e6eb`, `0c654e038e`; the boxes
-have not been looked at in the app yet, light and dark).
+have not been looked at in the app yet, light and dark), a selected plane's name (`251c113279`), the lead's six points on the state sheets
+(`9d2e92d182`, `2488170aca`: `Look::solid_marks`, regions one amber, filled plane handles). Point 4: live shows no difference for a selected face,
+vertex or plane under the pointer (behaviours.md, "Hover / select look matrix"; an edge adds its midpoint mark), so our brighter amber is gone.
 
-## In flight (systemd units on vibe; each writes `/root/look-scratch/<name>.finished`)
+## In flight (systemd units on vibe; each writes `/root/look-scratch/<name>.finished`; `wake.sh <name>...` waits for the first)
 
-1. **A selected plane's name stays readable, `33e187ff33`** (was `093ae3734e`; worktree look-handoff, branch `agent/look-font`, on main of 02:15).
-   Its first check (`p1`) did not compile, a slip of mine in builder.rs; fixed, **not compiled since**. Unit `look-p2` (ymini): clippy, tests, pictures.
-   Then: look at `shots/p2/live-30-features-plane-{light,dark}.png` (new), Classic must equal `f1` (`draw/count.py shots/f1 shots/p2`), land.
-2. **Empty pages and loading states, `982239f3e9`** (worktree look-empty, branch `agent/look-empty`, on design's `d973508424`). **Neither compiled nor
-   seen yet.** Unit `look-e1` (ymini2, waits for the slot): clippy, unit tests, the style guard; log `mac-e1/`.
-   - design left these to me: `crates/ui/src/{empty,progress}.rs` (new), app-core `display_cache.rs` and `notifications.rs`, part_studio `pending.rs` and
-     `thickness.rs`, the empty and loading branches of `start_window.rs`, the panels' "No ..." lines; tables `[empty]` and `[progress]`.
-   - Done: one shared spinner (`noshape_ui::spinner`), the loading page, the ring over the 3D view, the update's bar, the import steps' colours, the
-     Documents page's sign per place, one size and ink for the panels' pictures, the "No ..." lines, a gallery page "Empty and loading".
-   - Not done: `thickness.rs`; preferences' "No tools added" (that crate has no noshape-ui); the panels' "Learn more" links keep their mapped colour.
-   - Next: `gal.sh g1` (the gallery's pictures, ymini2) only after e1 has ended (same tree), look at them, then the app in light and dark. Classic is the
-     same by calculation only: compare it. design sends its new hash when it rebases: `git rebase --onto <new> d973508424`. It lands after design-ui.
-3. **Pictures `s2` on vibe2**, unit `look-s2` (`~/tmp/look/s2.out`, waits for the slot behind psui's build; starts only at a load under 24): the edge and the
-   sketch line away from their midpoints, the cube's corner, edge and arrows under the pointer, the bracket (lk-rest) and the hole callout (lk-hole),
-   light and dark, app = green `45a23067b8` (no contact shadow, no DM Sans in the 3D view). They come to `win/s2/states/<theme>/<scene>`. Then
-   `draw/states.py s1 s2 states2` makes the full sheets (`look-states-*.png`, `look-cube-*.png` in `/root/lead-scratch/design/` are the ones without them).
-4. **`n1` on spark is to be withdrawn once s2 has delivered** (lead): end my `run4.sh n1` there (pid 2829243, its slot 2829244: check with `ps` that they still are)
-   and see that its ticket `~/.slot-q/1798073525419235663.2829244` is gone.
-5. **The lead's points on the state sheets** come in `/root/lead-scratch/design/review-look-states.md`: read it first.
-6. **GitHub performance run 51463304602** (branch `agent/look-perf`, bench jobs only): at 02:15 still in "Build (macOS, from source)" since 23:26, limit 240 min.
-   Unit `look-gh-perf` writes `gh-perf.finished`. Green: say how long it took, delete `agent/look-perf` on origin and `~/noshape-host/look-perf` on both
-   Macs. The first run on main is the one after the 05:00 UTC release: read it too. Red: the next cause (the fix: a pattern's instances share one mesh again
-   after a reopen; `perf/fixed.log`).
+1. **New state sheets, run `s3`** on vibe2 (unit `look-s3`, in the slot's line; app `9d2e92d182` in `~/tmp/look/noshape-lit`, `s3.ready` there): every scene
+   again with edge, sketch line, constraint tile (`lk-tile`, new: shots 3 to 7 are line hovered, tile hovered, click, line hovered, tile hovered; not tried yet)
+   and cube corner, bracket and callout. Pictures come to `win/s3/states/<theme>/<scene>`. Then `draw/states.py s3 s3 states3` (add the tile row),
+   look at crops, full sheets to `/root/lead-scratch/design/look-states-{light,dark}.png` (still the old ones there), paths to the lead: they go to the user.
+   Plane handles and the region's amber have been seen in no picture yet: look at those first. The app lacks `2488170aca`.
+2. **Empty pages and loading states**, worktree look-empty, branch `agent/look-empty`, three commits on design's `d973508424`, last `699332d051`. Clippy, all unit
+   tests of the ten crates and the style guard pass; the gallery page has been looked at, light and dark (`/root/lead-scratch/design/look-empty-gallery.png`).
+   - Unit `look-ge1`: the app built on spark (behind the nightly deep tests, up to 09:00 UTC; from the tree before `699332d051`), then `look-ge1-pics`: 13 scenes
+     with empty pages, light and dark, to `win/ge1/empty/<theme>/<scene>`. Look at them.
+   - Classic is the same by calculation only: compare it in the app before landing.
+   - Not done: preferences' "No tools added" (that crate has no noshape-ui); the panels' "Learn more" links keep their mapped colour.
+   - design sends its new hash when it rebases (its land 2 was queued again at 04:20): `git rebase --onto <new> d973508424`. It lands after design-ui.
+   - The gallery's pictures on a Mac: `gal.sh <name>` with line 515 of `vendor/gpui-pre-wgpu/src/wgpu_context.rs` patched to include `METAL`, as `g4.sh` does
+     for its run; never commit that.
+3. **GitHub performance.** The branch run 51463304602: both macOS jobs green (38 and 39 min, big models included), the ones that had wedged. Linux and Windows never
+   reached the benchmark (the build from source was killed, and over 90 min); normal runs download the release. The branch and the Macs' folders are deleted.
+   Unit `look-gh-main` writes `gh-main.finished` with the first run on main after the 05:00 UTC release: read it. Red: the next cause.
+
+Known, left as it is: the contact shadow darkens lit lines too (in Classic as well).
 
 ## Waiting on others
 
@@ -53,7 +51,7 @@ have not been looked at in the app yet, light and dark).
 
 ## Worktrees
 
-- `look-handoff` (item 1), `look-empty` (item 2) and `look-notes` (this file, detached; for pictures check out `agent/look-pics`). Commit this file by name, never `-a`: `f81dbc1b89` put
+- `look-handoff` (all landed; the pictures test runs from it), `look-empty` (item 2) and `look-notes` (this file, detached; for pictures check out `agent/look-pics`). Commit this file by name, never `-a`: `f81dbc1b89` put
   design's handoff back to an older version that way.
 - `agent/look-window` stays in git for its pictures-only commits (the shadow, the `NOSHAPE_PICTURES` switch); never to land.
 - `agent/look-revert` (`1211020d21`) takes back the first 21 commits; only for a failure that can't be fixed.
