@@ -1,4 +1,4 @@
-# design: current state (2026-12-24 14:27 UTC)
+# design: current state (2026-12-24 15:09 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md. At most ~40 lines per call; end the turn at
 180k tokens, unasked. Worktrees: noshape-wt/design-ui (agent/design-corners, the next stack), design-handoff
@@ -24,27 +24,27 @@ Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the pl
 - design-corners comes behind it and touches the same files: rebase, run `table.py` and look at each new row before committing the table, and keep
   its new `check_*`, `tip_*` and `page_*` helpers from bringing the differences back.
 
-## Runs under way (12-24 14:27): systemd units, they survive a session's end
+## Runs under way (12-24 15:09): systemd units, they survive a session's end
 
-`systemctl is-active design-<unit>`; logs in /root/design-scratch. The Classic fix's other crates are green (cvcheck.log: theme, app-core,
-part-studio-ui, release-ui, gallery; clippy clean); ui's two failing tests were the tests' own fault, fixed in `f8602829c2`.
+`systemctl is-active design-<unit>`; logs in /root/design-scratch.
+- Classic fix `f8602829c2`: ALL its tests green (theme 11, ui 23 at 14:56 on ymini2; the other crates and clippy before). Only the compare is left.
+- design-corners `2cf9de085e`: green on ymini at 14:54 (clippy, 11 crates' tests, the host's files checked against the commit). Only the compare is left.
 
 | Unit | Host | What | Log |
 |---|---|---|---|
-| c27own | spark | app of `f8602829c2` in ~/agents/design-handoff, then qa's 27 Classic takes with it; behind qa's v0.4.112 checks. The same compare as qa's repaired `classic27.sh f8602829c2`: start that only if this one fails | c27app.log, c27.log; /root/qa-scratch/suites/oldlook/f8602829-classic.txt |
-| cvui2 | ymini2 | theme and ui tests of `f8602829c2` (was on vibe2, moved) | cvui.log |
-| cx | ymini | design-corners `2cf9de085e`: clippy, 11 crates' tests; started at e6068d5228, its waiting copy got the two newer commits by rsync. If its slot came before a sync, a test of the older code may be mixed in: look at the first lines | cxcheck.log |
+| c27own | spark | app of `f8602829c2` in ~/agents/design-handoff, then qa's Classic takes with it; waits behind qa's v0.4.112 checks. Start qa's repaired `classic27.sh f8602829c2` only if this one fails | c27app.log, c27.log; /root/qa-scratch/suites/oldlook/f8602829-classic.txt |
+| c27corners | spark | qa's `classic27.sh 2cf9de085e` (since 14:55) | c27corners.log; /root/qa-scratch/suites/oldlook/2cf9de08-classic.txt |
 
 What follows:
-1. cvui2 green and c27own with only its three expected differences (doc-help-menu-system-check, fs-profile-total-badge, sketch-tool-insert-image;
+1. c27own with only its three expected differences (doc-help-menu-system-check, fs-profile-total-badge, sketch-tool-insert-image;
    perhaps drw-* greens one step off): land from noshape-wt/design-handoff (`agent/classic-values`, `f8602829c2`):
    `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` in the background. A new Classic colour role on main fails the table's test:
    `cv/table.py <tree>` writes the row; check its value against v0.4.111 first.
-2. cx green: rebase design-corners on that, guard, refs, `/root/qa-scratch/bin/classic27.sh <commit>`, land.
+2. c27corners with only those: rebase design-corners on the landed fix, guard, refs, land (a rebase that brings look changes: compare again).
 3. Pictures are look's now (lead, 14:21; app on vibe2 of main 6c79cf9bee): ds-rows first, then ds-docs and the rest; look copies the best to
    /root/lead-scratch/design/show-gap-*.png and removes that app afterwards. No app build of ours; design-v2 was stopped.
 
-## design-corners now: `2cf9de085e` (`parked/design-corners`), 15 commits on the Classic fix, guard 2 passed; the last two not compiled yet
+## design-corners now: `2cf9de085e` (`parked/design-corners`), 15 commits on the Classic fix, guard 2 passed, tests green
 
 - 14:26: `QuantityInput` is a filled box in the new look (it was underlined in every assembly dialog: `hover_line(now, own)`, `fields_underlined()`),
   its box 1 px inside its 26 px row; mate dialog (small tools round, axis dropdown filled, picked rows as `list_item` in `os::query_row`), the merge
