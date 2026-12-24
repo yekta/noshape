@@ -2510,6 +2510,24 @@ fn a_shell_thicker_than_its_fillets_drops_what_folds() {
     }
 }
 
+/// The sheets' steps are counted on every thread: as many on a busy machine as on an idle one, so that no load can bring a
+/// Shell nearer to its limit.
+#[test]
+fn a_shells_steps_are_the_same_at_any_load() {
+    let steps = || fold_case("fold-box", 4, 2.5).map(|_| last_sheet_work()).unwrap();
+    let idle = steps();
+    let done = std::sync::atomic::AtomicBool::new(false);
+    let busy: Vec<u64> = std::thread::scope(|s| {
+        for _ in 0..2 * std::thread::available_parallelism().map_or(4, |n| n.get()) {
+            s.spawn(|| while !done.load(std::sync::atomic::Ordering::Relaxed) { std::hint::spin_loop() });
+        }
+        let busy = std::panic::catch_unwind(|| (0..3).map(|_| steps()).collect());
+        done.store(true, std::sync::atomic::Ordering::Relaxed);
+        busy.unwrap_or_else(|e| std::panic::resume_unwind(e))
+    });
+    assert!(idle > 0 && busy.iter().all(|&n| n == idle), "{idle} steps idle, {busy:?} busy");
+}
+
 /// USER-FLOW-3's lower half with its fillet and without: a cup with a hose bent tighter than the wall. Live's volumes of
 /// this import.
 #[test]
