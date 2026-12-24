@@ -2230,13 +2230,10 @@ fn a_single_centermark_over_an_automatic_one_stays_after_escape(cx: &mut TestApp
     assert!(autos(cx) < auto_before, "in place of the automatic mark");
 }
 
-/// Live2 manual-4: ☰ › Print… in a drawing opens the drawing's PDF (live, pop-ups allowed: "<drawing>.pdf" in a new
-/// tab ~1 s after the click), with no export banner; the bubble live shows when the browser blocks pop-ups is the
-/// browser's.
-#[gpui::test]
-fn print_in_a_drawing_opens_its_pdf_without_a_banner(cx: &mut TestAppContext) {
+/// ☰ › Print…: the PDF it opens, and what it wrote there.
+fn printed(cx: &mut TestAppContext, name: &str) -> (String, Vec<u8>) {
     SUGGESTED.set(true);
-    let (window, editor) = drawing(cx, "print");
+    let (window, editor) = drawing(cx, name);
     real_sheet(cx, window, &editor);
     cx.update(|cx| editor.update(cx, |e, cx| e.print(cx)));
     assert!(cx.update(|cx| editor.read(cx).toast.is_none()), "no banner");
@@ -2249,9 +2246,32 @@ fn print_in_a_drawing_opens_its_pdf_without_a_banner(cx: &mut TestAppContext) {
     }
     let url = cx.opened_url().expect("the PDF opened");
     let path = url.strip_prefix("file://").expect("a file");
+    (path.to_string(), std::fs::read(path).expect("written"))
+}
+
+/// Live2 manual-4: ☰ › Print… in a drawing opens the drawing's PDF (live, pop-ups allowed: "<drawing>.pdf" in a new
+/// tab ~1 s after the click), with no export banner; the bubble live shows when the browser blocks pop-ups is the
+/// browser's.
+#[gpui::test]
+fn print_in_a_drawing_opens_its_pdf_without_a_banner(cx: &mut TestAppContext) {
+    let (path, bytes) = printed(cx, "print");
     assert!(path.ends_with("Drawing 1.pdf"), "{path}");
-    let bytes = std::fs::read(path).expect("written");
     assert!(bytes.starts_with(b"%PDF"), "a PDF");
+}
+
+/// A drawing's paper is light in every theme, and so is its printed page: the same file in Classic, light and dark.
+#[gpui::test]
+fn a_drawing_prints_the_same_in_every_theme(cx: &mut TestAppContext) {
+    use std::hash::{Hash as _, Hasher as _};
+    let runs = noshape_ui_test_support::run_in_each_theme(module_path!(), "a_drawing_prints_the_same_in_every_theme", crate::theme::set_dark);
+    let (_, bytes) = printed(cx, "print-themes");
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    bytes.hash(&mut h);
+    let page = format!("printed {} bytes, {:x}", bytes.len(), h.finish());
+    let Some(runs) = runs else { return println!("{page}") };
+    for (theme, said) in ["light", "dark"].iter().zip(&runs) {
+        assert!(said.contains(&page), "{theme} prints another page than Classic's ({page}): {said}");
+    }
 }
 
 /// Interaction feel (pointer reach, click, drag): its own file.

@@ -121,3 +121,10 @@ fn a_scope_ends_with_its_closure() {
         assert_eq!(current().name, "Light");
     });
 }
+
+/// A drawing's shaded views show the parts as the theme colours them, on paper that is light in every theme.
+#[test]
+fn parts_have_the_same_colours_in_dark() {
+    let part = |name| format!("{:?}", shipped(name).unwrap().view3d.part);
+    assert_eq!(part("light"), part("dark"));
+}
