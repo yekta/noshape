@@ -2,31 +2,33 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-24 08:36 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-24 08:47 UTC.
 
-## RESUME HERE (12-24 08:36 UTC)
+## RESUME HERE (12-24 08:47 UTC)
 0. RULE (DECISIONS f9aa846dca): before a Boolean, fillet or volume land: tools/parity/feature_times.py over every document, v0.4.111's released CLI against the change's release build, on one quiet Mac
    (ymini2 bool-keep/s2t: R110, R111, MAIN = main before shell2c, SH2D = shell2c, STK = the stack of 1, LATE = 2; shp/all = 195 documents, with cli-suppress-stall, cli-suppress-segv, cli-delete-crash and cli-draft-segv
    in it for good: their Shells caught shell2c's slowdown; `tools/turns.py <rounds> <dirs,comma> <doc> <feature>` times one feature in turns); private documents on vibe2 only. ("c2/" = /root/bool-scratch/c2.)
    The user's stop is over (lead, 08:28). The 17:00 release comes from main.
-00. VIBE2'S ~/agents WAS EMPTIED between ~08:13 and 08:33:15 (who or what: unknown, the lead told 08:36): bool-corpora (with the 211 Shell cases), bool-gate, bool-keep, all build copies. The Shell corpus has a full local copy:
-   /root/core-scratch/shellcorpus/cases (422 files; private: vibe2 and local only). Not checked: whether the other corpora and bool-keep have one. A run there that says "cases 0" is void.
+00. ~/agents on vibe2 AND spark was deleted at 08:32:52 (core's cleanup script). THE CORPORA NOW LIVE in ~/keep/bool/corpora on vibe2 (all of them, untraced ones too, with shellcorpus) and spark (known origin only: the
+   names in /root/bool-scratch/spark-list.txt and the new recordings), backup here: /root/keep-backup/corpora (private, 700). Back: 1,696 of the 3,421 cases of 12-05 (/root/bool-scratch/restore: manifest.tsv, cov2.tsv,
+   have.py <dir> counts them) and parity56 recorded anew (2,374+ Booleans, the stack's CLI over ymini2's 195 documents: restore/rec-all.py, one minute's work each 50 documents, every Part Studio tab; no document failed).
+   Lost for good unless a copy turns up: most of corpus3-6 (untraced), shfall's 96, gamma-b1, 11 gears, 9 gpf. bool-keep of vibe2 and spark is gone too (timing builds are on the Macs).
 1. THE STACK, parked/bool-stack-1224 (gated as 6a67ce66bc, 07:38, rebased to 8a2d822a5e, the same change; worktree bool-2cm): on the lead's word to land: the first land.sh failed at
-   clippy (its folder on vibe2 went away under it), sent again 08:35: read /root/bool-scratch/land-stk.out to QUEUED, then see it land.
+   QUEUED 08:39 (second try; the first lost its folder to the deletion). See it land.
    Both race fixes, the cheaper second try, Chamfer 6, the sleeve, the points on all threads.
 2. THE SECOND SHEET TRY LAST = parked/bool-late 11bdb972df (worktree bool-sleeve, two commits on 8a2d822a5e: the points quicker, and the order). Shell2c's second sheet try (without the sheets that bound nothing) now
    comes after the other ways. 211 cases 0 differ; 195 documents' shapes 0 differ; 761 kernel tests and the model's 14 Shell tests pass. ymini2, ms (v0.4.111 / stack / this): suppress-stall Shell 3 95 / 374 / 97,
    Shell 7 156 / 343 / 158, suppress-segv Shell 6 82 / 181 / 83, delete-crash Shell 1 411 / 548 / 515, Shell 2 219 / 353 / 223, draft-segv Shell 7 884 / 973 / 966. vibe2: 9488beaf16edb737 240 before shell2c / 400 / 238.
-   ITS GATE RUNS on spark since 08:33 (unit bool-lategate, c2/lategate.out, SLOT_FIRST on the lead's word; main's side isn't cached, the last one took 199 min; rc 3 "Shell corpus isn't on this host" = passed with the 211
-   cases). Beside it unit bool-crates11 = the crate tests on ymini2 (c2/crates11.out). Once passed: land AT ONCE after 1 (the lead wants it on main by ~12:15, candidate 12:30). delete-crash Shell 1's +104 ms (an error in
+   ITS GATE RUNS on spark since 08:33 (unit bool-lategate, c2/lategate.out, SLOT_FIRST on the lead's word; main's side isn't cached, the last one took 199 min; its corpora were put back at 08:39-08:46, before its replay; its cache key was made without them: DELETE this run's files in spark ~/agents/bool-gate/cache afterwards; rc 3 "Shell corpus isn't on this host" = passed with the 211
+   cases). Beside it unit bool-crates11 = the crate tests on ymini2 (c2/crates11.out), and unit bool-replaylate = every surviving case on vibe2, the stack's build against this one's (c2/replaylate.out: the untraced ones may not go to spark). Once passed: land AT ONCE after 1 (the lead wants it on main by ~12:15, candidate 12:30). delete-crash Shell 1's +104 ms (an error in
    v0.4.111 too) is accepted by the lead; shortening that failing try is a later P3. RULE (lead): a number a hair over a rule: start the gate and tell the lead, don't wait for the answer.
 3. THE FIRST RACE CRASHES (shell.cpp, surface_of in drop_far_edges, every release since v0.4.90; "no crash" before was wrong): corpus cases 342b72b0a94ce72b and 34128ac8edc70e58 in one run on vibe2, 5 at a time: segfault
-   in 3 of 160 runs on main before shell2c, 2 of 60 with shell2c, 0 of 320 with the fixes; two core dumps, both in GeomAdaptor_TransformedSurface::initTransformedCache (c2/core, private). NEXT (lead's 3, after the gate has
-   started): a T2 test that crashes without the fix, from synthetic parts (these two are untraced: private, never in the repo); and a list of the other OCCT surface or curve adaptors that threads share, without fixing them.
+   in 3 of 160 runs on main before shell2c, 2 of 60 with shell2c, 0 of 320 with the fixes; two core dumps, both in GeomAdaptor_TransformedSurface::initTransformedCache (c2/core, private). NOW: a T2 test that
+   crashes without the fix, from synthetic parts (these two are untraced: never in the repo): race_probe in worktree bool-races (uncommitted: fix switched off by RACE_NOFIX, counts by RACE_SAY; unit bool-raceb builds it on ymini). THE LIST of adaptors threads share: all 55 parallel loops of the kernel's C++, the Rust threads and our OCCT patches' loops read: only the two fixed ones (drop_far_edges, the sheets' Spread) shared one; quad::Surf's (sas, nearest, hint) is shared by march_edge's loop, which never reads those three: safe today, a trap for a change.
 4. SHELL-HEM-HANG (P1): OCCT patch 0042 = parked/bool-hem a855b33b98 (worktree bool-races: the patch, its test, the two race fixes, which drop out once 1 is on main). IntersectionWithAnArc searched a line of no length for
    ever; now it gives the line's one point and the caller's own tolerance takes it or not (in the document those lie 0.05-0.18 mm off: no touch). PASSED on ymini with a private OCCT (only that file compiled anew): kernel
-   758 (no such line met in them), the new ops test a_shell_whose_fuse_meets_a_line_of_no_length_ends 0.3 s. RUNNING: the same test on the host's own OCCT, must fail at its 60 s (c2/hemtest.out). The 211 cases on vibe2
-   against c2/new2c.txt: TO REPEAT from the local corpus (first run hit the race of 3, the second found no corpus; kbin-hem on vibe2 has the patch and the race fixes). LEFT: the proof about the point, written down for the lead; its own gate after 2's. The lead installs the OCCT with the land: never touch /opt/occt.
+   758 (no such line met in them), the new ops test a_shell_whose_fuse_meets_a_line_of_no_length_ends 0.3 s. Without the patch it fails at its 60 s; it left its process looping, so it now runs in a child that is killed. The 211 cases on vibe2
+   against c2/new2c.txt: unit bool-hem211b, c2/hem211b.out. LEFT: the proof about the point, written down for the lead; its own gate after 2's. The lead installs the OCCT with the land: never touch /opt/occt.
    AFTER 0042's proof (lead): T2 bool_patterns::crossing_helical_grooves was red on spark on ae3521c04: find out why.
 5. T2 ON SPARK (12-23's run was on a11280a05): after the gates measure cli_shell_gpf_shell3_on_the_merged_cylinder there: spark had 53629.43 mm3, the new pin is 53628.55 +- 0.5 (ymini 53628.55): correct the pin if it
    still differs. a_96_slab_fuzz_...: "0 steps" in the full run = its first slab attempt built, the retry it counts never ran; alone it passes (1.50 M steps); why isn't known. The other four are known tickets.
@@ -62,7 +64,7 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-24 08:36 UT
   stale branches are deleted. Close TICKETS SHELL-LIP-BEHIND-REMOVED-FACES.
 - RULE (lead 12-21): before queuing any Shell/Boolean change, the 211-case shell corpus with the change and its
   parent (sorted, all but time) + live-refused cases still refuse. Recipe: worktree .all.sh/.corp.sh (bool-twot):
-  vibe2 ~/agents/bool-corpora/shellcorpus/cases, debug kernel test binary, shell::shell_corpus_probe, parent by
+  vibe2 ~/keep/bool/corpora/shellcorpus/cases, debug kernel test binary, shell::shell_corpus_probe, parent by
   swapping in `git show HEAD^:crates/kernel/cpp/shell.cpp`; vibe2's one slot is often free when vibex9's two are not.
 - PARKED: 2dce92b4 (live seals a void at the exactly-t tie: keep our refusal; bool-lip X_EXACTT slabs 48 f 18607.785 vs
   live 49 f 18607.42). 4f39/5929 (lead 23:0x): live keeps the void AS IS inside the wall (4f39-faces.txt); bool-lip
@@ -127,7 +129,7 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-24 08:36 UT
 - Later: SHELL-TWO-VALENT-VERTEX, SHELL-LIP-BEHIND-REMOVED-FACES, SLAB-REDO-NEAR-EMPTY; cleanup worktrees bool-bench,
   Mac bool-keep dirs, vibex9 ~/tmp/bool (perf1.data), /root/bool-scratch/t31, vibe2 ~/tmp/bool c1-05/c1-01.
 - TOOLS: Mac NOSHAPE_RB_HOST=ymini2 /root/bool-scratch/rb-ymini.sh bash <script> from bool-mt (write only under
-  ~/noshape-host). Shell corpus: vibe2 ~/agents/bool-corpora/shellcorpus/cases (face numbers from 0).
+  ~/noshape-host). Shell corpus: vibe2 ~/keep/bool/corpora/shellcorpus/cases (face numbers from 0).
 
 ## NEXT (lead 12-11 00:0x): live-vs-ours Shell/Boolean doc diffs, real documents first
 - 12-11 01:04 pdiff.out on main: first differences unchanged (fan-blade/gamma/wire-clip Boolean 2 = held P3s
@@ -194,7 +196,7 @@ and OCCT takes >= 0.5 s there, time-boxed. Survey: the decline ranking above, or
   bool_replay::probe_b26 -- --ignored --nocapture; prints path, decline, counts, volume, ours vs OCCT). Run through
   `NOSHAPE_RB_HOST=vibex8 tools/tiers/rb.sh bash /home/ngyekta/agents/bool-keep/<script>` (remote paths: rb.sh drops
   env prefixes, use `rb.sh env A=b bash <script>`) inside a systemd-run unit.
-- Corpora: vibex8 ~/agents/bool-corpora/<corpus>/<hash>.brep + .txt (op, counts, volume, OCCT ms, path).
+- Corpora: vibe2 and spark ~/keep/bool/corpora/<corpus>/<hash>.brep + .txt (op, counts, volume, OCCT ms, path).
 - Gate: a copy of the tree's tools/bool/gate.sh run with `<sha> --host vibe2` (env GATE_HERE=<wt>/tools/bool) as a
   systemd-run unit bool-gate-<topic> -> /root/bool-scratch/gate-<topic>.out ("GATE DONE rc N"; rc 3 = VERDICT CHECK,
   knurls not run, accepted). One gate at a time. Exceptions: tools/bool/gate-host.py REPLAY_EXCEPTIONS (case hash -> reason citing a live capture; lead

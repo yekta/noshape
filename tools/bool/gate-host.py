@@ -16,7 +16,8 @@ import argparse, hashlib, json, os, re, shutil, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 
 HOME = os.path.expanduser("~")
-CORPORA = f"{HOME}/agents/bool-corpora"
+# (Kept data lives outside ~/agents, which a cleanup may empty: DECISIONS 12-24.)
+CORPORA = f"{HOME}/keep/bool/corpora"
 # (The gate passes its run's snapshot of the models (DECISIONS 11-16): the 10-min sync can rewrite them mid-run.)
 MODELS = os.environ.get("NOSHAPE_GATE_MODELS") or f"{HOME}/parity/models"
 CACHE = f"{HOME}/agents/bool-gate/cache"
