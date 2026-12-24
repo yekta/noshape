@@ -6069,14 +6069,14 @@ impl AssemblyView {
     pub(super) fn render_section_value(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let (tip, _) = self.section_tip(cx)?;
         let s = self.viewport.read(cx).project(tip)?;
-        let at = div().absolute().left(px(s.x as f32 + 40.)).top(px(s.y as f32 - 35.)).w(px(75.)).h(px(26.));
+        let at = div().absolute().left(px(s.x as f32 + 40.)).top(px(s.y as f32 - 35.));
         if let Some(d) = self.ui.section_drag.as_ref().filter(|d| d.moved && d.handle != SectionHandle::Base) {
             let text = self.section_value_text(d.handle, d.value, cx);
             let pal = p();
-            return Some(at.px(px(3.)).flex().items_center().justify_end().border_1().border_color(pal.accent).bg(rgb(0xffffff)).text_size(px(13.33)).text_color(pal.text).child(text).into_any_element());
+            return Some(noshape_ui::handle_box(at).px(px(3.)).flex().items_center().justify_end().text_size(px(13.33)).text_color(pal.text).child(text).into_any_element());
         }
         let sv = self.ui.section_value.as_ref()?;
-        Some(at.id("asm-section-value").occlude().child(sv.input.clone()).into_any_element())
+        Some(at.w(px(75.)).h(px(26.)).id("asm-section-value").occlude().child(sv.input.clone()).into_any_element())
     }
 
     /// The open Section view dialog's contents.

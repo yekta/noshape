@@ -589,7 +589,7 @@ impl PartStudioView {
         }
         let (handle, text) = self.triad_box_text(cx)?;
         let at = self.triad_box_corner(handle, cx)?;
-        let frame = div().absolute().left(px(at.x as f32)).top(px(at.y as f32)).w(px(75.)).h(px(26.)).border_1().border_color(gpui_kit::rgb(0x1651b0)).bg(gpui_kit::rgb(0xffffff));
+        let frame = noshape_ui::handle_box(div().absolute().left(px(at.x as f32)).top(px(at.y as f32)));
         let input = self.ui.triad_box.as_ref().filter(|_| self.ui.triad_drag.is_none()).and_then(|b| b.input.as_ref()).map(|i| i.0.clone());
         let Some(input) = input else {
             return Some(frame.flex().items_center().justify_end().px(px(3.)).text_size(px(13.33)).text_color(crate::theme::p().text).child(text).into_any_element());

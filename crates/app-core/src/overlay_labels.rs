@@ -119,8 +119,16 @@ pub fn value_box(window: &Window, cx: &App, b: &ValueBox, anchor: glam::DVec3) -
     let text_h = (f32::from(line_height) * scale).round();
     // Border and padding on both sides of the leaf.
     let (w, h) = (2.0 * text_x + text_w, edge * 2.0 + text_h);
-    let mut rects = vec![([0.0, 0.0, w, h], rgba(b.background))];
-    if let Some(c) = b.border {
+    let floating = noshape_ui::floating();
+    let quads = Vec::from_iter(floating.then(|| Quad {
+        bounds: [0.0, 0.0, w, h],
+        corner_radius: noshape_ui::t().radius.control * scale,
+        background: rgba(b.background),
+        border_width: edge,
+        border_color: b.border.map(rgba).unwrap_or([0.0; 4]),
+    }));
+    let mut rects = if floating { Vec::new() } else { vec![([0.0, 0.0, w, h], rgba(b.background))] };
+    if let Some(c) = b.border.filter(|_| !floating) {
         let c = rgba(c);
         rects.push(([0.0, 0.0, w, edge], c));
         rects.push(([0.0, h - edge, w, h], c));
@@ -131,7 +139,7 @@ pub fn value_box(window: &Window, cx: &App, b: &ValueBox, anchor: glam::DVec3) -
     // px from the box's corner, which sits on a whole device pixel).
     let origin = point(px(text_x / scale), px(edge / scale));
     let (mask, at) = raster(window, b.text, font, size, line_height, b.text_color, origin)?;
-    Some(Label { anchor, offset: b.offset, rects, masks: vec![(mask, at, rgba(b.text_color))], ..Default::default() })
+    Some(Label { anchor, offset: b.offset, quads, rects, masks: vec![(mask, at, rgba(b.text_color))], ..Default::default() })
 }
 
 /// Bold text with a light halo and no box (live's Dihedral "Max: 90 deg").

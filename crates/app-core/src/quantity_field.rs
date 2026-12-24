@@ -526,7 +526,7 @@ impl gpui_kit::Render for QuantityInput {
         // The canvas box: the field framed on all sides instead of underlined.
         let field = if canvas {
             // Live: 75 x 26 px with the border.
-            field.h(px(26.)).flex().items_center().border_1().border_color(if focused { pal.accent } else { pal.border })
+            noshape_ui::handle_field(field, focused, invalid).h(px(26.)).flex().items_center()
         } else {
             field
         };

@@ -71,6 +71,34 @@ pub fn drawing_field(frame: Stateful<Div>, shadow: impl FnOnce(Stateful<Div>) ->
     if floating() { frame.rounded(px(t().radius.control)).overflow_hidden().shadow(layers(&look.shadow)) } else { shadow(frame) }
 }
 
+/// The box beside a handle of the 3D view with the handle's value, drawn or typed into.
+pub fn handle_box(frame: Div) -> Div {
+    let look = &t().dimension;
+    let frame = frame.w(px(75.)).h(px(26.)).bg(paint(look.fill)).border(px(t().size.border)).border_color(paint(look.drawing));
+    if floating() { frame.rounded(px(t().radius.control)).shadow(layers(&look.shadow)) } else { frame }
+}
+
+/// The field of a [`handle_box`] that draws its own frame.
+pub fn handle_field(field: Stateful<Div>, focused: bool, invalid: bool) -> Stateful<Div> {
+    let look = &t().dimension;
+    let edge = if focused { look.drawing } else { t().border.subtle };
+    let field = field.border(px(t().size.border)).border_color(paint(edge));
+    if !floating() {
+        return field;
+    }
+    field.when(!invalid, |d| d.bg(paint(look.fill))).rounded(px(t().radius.control)).shadow(layers(&look.shadow))
+}
+
+/// The field of an offset typed beside the sketch's lines.
+pub fn offset_field(field: Stateful<Div>) -> Stateful<Div> {
+    let look = &t().dimension;
+    let field = field.bg(paint(look.fill)).border(px(t().size.border));
+    if !floating() {
+        return field.border_color(paint(look.line));
+    }
+    field.border_color(paint(look.drawing)).rounded(px(t().radius.control)).shadow(layers(&look.shadow))
+}
+
 /// The small button after the field, for tolerance and precision.
 pub fn dimension_tool(cell: Stateful<Div>, offered: bool) -> Stateful<Div> {
     let look = &t().dimension;

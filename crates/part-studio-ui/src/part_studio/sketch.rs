@@ -6601,20 +6601,12 @@ impl PartStudioView {
             if transform {
                 let text = transform_value_text(h, d, &units);
                 out.push(
-                    div()
+                    noshape_ui::handle_box(div().absolute().left(px(x - 37.5)).top(px(y - 13.)))
                         .id(SharedString::from(format!("sk-xf-{h:?}")))
-                        .absolute()
-                        .left(px(x - 37.5))
-                        .top(px(y - 13.))
-                        .w(px(75.))
-                        .h(px(26.))
                         .px(px(6.))
                         .flex()
                         .items_center()
                         .justify_end()
-                        .bg(rgb(0xffffff))
-                        .border_1()
-                        .border_color(p().accent)
                         .text_size(px(13.33))
                         .text_color(rgb(0x333333))
                         .cursor_text()
@@ -7638,18 +7630,46 @@ impl PartStudioView {
                 let focused = st.read(cx).focus_handle(cx).is_focused(window);
                 let invalid = otf_error.is_some();
                 let line = if invalid { rgb(0xbd3039) } else { rgb(0x1651b0) };
+                let floating = noshape_ui::floating();
                 let field = div()
                     .relative()
                     .w(px(100.))
                     .h(px(if rho_box { 24. } else { 26. }))
-                    .border_b_1()
+                    .when(!floating, |d| d.border_b_1())
                     .border_color(if focused && !invalid { line } else { rgb(0xd7d7d7) })
                     .when(invalid, |d| d.bg(rgb(0xf9ebec)))
                     .child(Input::new(st).xsmall().appearance(false).text_size(px(13.33)).text_align(TextAlign::Right).px(px(3.)).h(px(if rho_box { 23. } else { 25. })))
-                    .when(focused || invalid, |d| d.child(div().absolute().left_0().right_0().bottom_0().h(px(1.)).bg(line)));
+                    .when(!floating && (focused || invalid), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(px(1.)).bg(line)));
                 // A conic's Rho opens in a dimension's panel without its chevron and tolerance (live
                 // hm1219-sktools3-conic click-control: 159 × 47 px, its left 90 px left of the label, its top 13 above).
-                let frame = if rho_box {
+                let frame = if rho_box && floating {
+                    let commit = st.clone();
+                    div()
+                        .id("sketch-otf-box")
+                        .absolute()
+                        .left(px(x - 86.0))
+                        .top(px(y - 26.0))
+                        .map(|d| noshape_ui::dimension_box(d, false))
+                        .w(px(172.))
+                        .occlude()
+                        .child(noshape_ui::dimension_grip(div().id("sketch-otf-grip")))
+                        .child(
+                            noshape_ui::dimension_row(false, div)
+                                .child(crate::quantity_field::invalid_field(noshape_ui::dimension_field(div().id("sketch-otf-field"), focused, false).child(field), invalid))
+                                .child(
+                                    noshape_ui::dimension_accept(div().id("sketch-otf-ok").debug_selector(|| "sketch-otf-ok".into()), invalid, div())
+                                        .ml(px(noshape_ui::t().space.sm))
+                                        .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
+                                            let text = commit.read(cx).value().to_string();
+                                            this.commit_otf_input(&text, window, cx);
+                                        })),
+                                )
+                                .child(
+                                    noshape_ui::dimension_cancel(div().id("sketch-otf-cancel").debug_selector(|| "sketch-otf-cancel".into()), div())
+                                        .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.cancel_otf(window, cx))),
+                                ),
+                        )
+                } else if rho_box {
                     let edge = gpui_kit::rgb_static(0xcccccc);
                     let commit = st.clone();
                     div()
@@ -7911,11 +7931,9 @@ impl PartStudioView {
                             .id("sk-offset-field")
                             .debug_selector(|| "sk-offset-field".into())
                             .relative()
-                            .bg(rgb(0xffffff))
-                            .border_1()
-                            .border_color(gpui_kit::rgb_static(0xcccccc))
+                            .map(noshape_ui::offset_field)
                             .child(Input::new(&st).xsmall().appearance(false).text_size(px(13.33)).text_align(TextAlign::Right).px(px(3.)).h(px(24.)))
-                            .child(div().absolute().left_0().right_0().bottom_0().h(px(1.)).bg(p().accent)),
+                            .when(!noshape_ui::floating(), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(px(1.)).bg(p().accent))),
                         offset_invalid,
                     )))
                     .into_any_element(),

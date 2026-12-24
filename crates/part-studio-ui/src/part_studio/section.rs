@@ -753,10 +753,10 @@ impl PartStudioView {
 }
 
 /// The value box (live asm/2370–2371: an `os-canvas-text-edit` 75×26 with a
-/// 1 px #1651b0 border, the value right-aligned), its corner `off` from the
+/// 1 px border, the value right-aligned), its corner `off` from the
 /// anchor (`section_box_anchor`).
 fn section_box(anchor: glam::DVec2, off: [f32; 2]) -> Div {
-    div().absolute().left(px(anchor.x as f32 + off[0])).top(px(anchor.y as f32 + off[1])).w(px(75.)).h(px(26.)).border_1().border_color(gpui_kit::rgb(0x1651b0)).bg(gpui_kit::rgb(0xffffff))
+    noshape_ui::handle_box(div().absolute().left(px(anchor.x as f32 + off[0])).top(px(anchor.y as f32 + off[1])))
 }
 
 /// Parameter name marking the section arrow among the manipulators.
