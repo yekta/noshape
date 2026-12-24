@@ -1557,7 +1557,7 @@ impl PartStudioView {
             .collect();
         self.ui.measure_readout = readout;
         let l = |x: f64| self.measure_fmt(Quantity::new(x, Dim::LENGTH), cx);
-        let mut row = h_flex().gap(px(12.)).pr(px(6.)).text_size(px(13.)).text_color(pal.text_muted).whitespace_nowrap();
+        let mut row = h_flex().gap(px(12.)).pr(px(6.)).text_size(px(13.)).text_color(pal.text_muted).whitespace_nowrap().map(noshape_ui::corner_values);
         for (label, m) in line {
             let item = h_flex().gap(px(4.)).child(format!("{label}:"));
             row = row.child(match m {

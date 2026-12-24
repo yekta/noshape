@@ -161,6 +161,23 @@ pub fn corner_tools(bar: Stateful<Div>) -> Stateful<Div> {
     bar.right_0().h(px(30.)).px(px(5.)).gap(px(5.)).bg(paint(t.surface.panel).opacity(0.75))
 }
 
+/// The measured values that lead the [`corner_tools`].
+pub fn corner_values(values: Div) -> Div {
+    if !floating() {
+        return values;
+    }
+    values.pl(px(t().space.sm))
+}
+
+/// Measured values standing by themselves left of the [`corner_tools`].
+pub fn corner_values_alone(values: Div) -> Div {
+    if !floating() {
+        return values;
+    }
+    let t = t();
+    values.h(px(30. + 2. * t.space.xs)).right(px(120. + t.space.xs)).px(px(t.space.md)).rounded(px(t.radius.panel)).bg(paint(t.surface.panel)).shadow(shadow(|s| &s.panel))
+}
+
 /// The Features or instance list beside the [`rail`].
 pub fn list_panel() -> Div {
     let t = t();
