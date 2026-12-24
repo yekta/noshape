@@ -1,9 +1,10 @@
 # core: state
 
-Rewritten 22:55 UTC, 12-24.
+Rewritten 22:57 UTC, 12-24.
 08:32:52: I emptied ~/agents on vibe2 and spark by mistake (rmwt.sh without a name). The lead runs the recovery; restore nothing yourself, and
 leave vibe2's ~/recovered-agents-1224 to qa. core-scratch/rmwt.sh takes <host> <core-name>, one host a call. Kept data: ~/keep/core on the hosts.
-Lead 21:0x: spark is closed until the lead says so, start and retry nothing there. The stack's tests and checks on ymini (ymini2 after qa's timings).
+Lead 22:5x: NO rb.sh run of mine on vibe2 until qa's verdict on the 05:00 release (DECISIONS 22:40), GCC 13 checks wait for it too. ymini for everything (ymini2 after qa's
+timings); spark only for small tests, one at a time (DECISIONS; if it stops answering, start nothing there and tell the lead).
 Order: the fillet stack with the one-edge corner, full checks, land AFTER THE LEAD HAS NAMED THE 05:00 CANDIDATE (about midnight); then RAIL-EDGE-FILLET-ALONE,
 FILL-G0-LAYOUT. If a saved document changes shape, name it and say which shape is right. A finding of qa on the release comes before everything.
 **parked/core-t2red = a9ea39e380 (the draft fix): bool's gate tests that exact commit; don't rebase it or push to it.** The dock landed (479a8b793f, on the 05:00 list).
@@ -31,7 +32,7 @@ accepted fillet has one: `grep -l "volume Ok(-" ~/noshape-host/tmp/core-s4/negk/
 - `core-chain2` (duct/chain2.sh, /tmp/core-chain2.log, /tmp/core-job2.log): core-gentle's .t2.sh (kernel, model-core, model tests, builds tmp/core-s4/GF, parity) -> core-gaparc's
   .hang.sh (builds 93d38c9760 as tmp/core-s4/TC, .meas.sh: each corner try's steps, "ok" and "no", in tmp/core-s4/meas/sum; then the nine slow picks of .hang.list, DB against TC,
   420 s at most) -> core-gentle's .chkg.sh GF (patches.py, shapes, times).
-- clippy of 93d38c9760 on vibe2: /tmp/core-cc.log (.cc.sh in core-gaparc). If it doesn't compile, fix it in core-gaparc before core-chain2 gets to .hang.sh.
+- `core-cc`: clippy of 93d38c9760 on spark (.cs.sh in core-gaparc; the run on vibe2 was stopped, nothing of mine is left there): /tmp/core-cc.log. NOT COMPILED before this. If it doesn't compile, fix it in core-gaparc before core-chain2 gets to .hang.sh.
 DB (main 7cca160432) is older than the dock 479a8b793f: a difference in rib rounds or their times can be the dock's.
 Then: fold, rebase, doubled ticket rows, .m6.sh on the rebased branch, land.sh from core-gaparc (after the 05:00 candidate is named). Then remove core-tight5, core-gaparc, their
 host copies, branches core-tightcorner, core-runon, core-tight5, core-fil3 and their parked copies, vibe2 ~/tmp/core/ref, ymini tmp/core-s4/{hang,hangq,meas,negk,TC}.
@@ -42,7 +43,7 @@ A Fill of position-only edges no steeper than 45 degrees bends as live's (|D3|^2
 synthetic triangles of 100 mm (C++, test a_gentle_g0_fill_bends_as_live), 0.4 to 3.4 in a Python model of today's fill. Two or more edges only, and not round a near conic
 (off_conic > 0.04): there a bowl costs that bending nothing and the height doesn't settle (live's closed spline 0.4 to 6.6 mm off with the mesh and the rim's weight, an octagon
 moves by 0.3; core-scratch/fill/uv/r2-r5.py). Those and steep rims keep today's fill; the ticket says so and stays open.
-g++-13 build 0. An earlier version (without the conic rule) passed all kernel, model-core and model tests but the closed spline's case, since taken out. Left: core-chain2's steps, then an own land after the stack.
+g++-13 build 0 (e413eebaac's C++). An earlier version (without the conic rule) passed all kernel, model-core and model tests but the closed spline's case, since taken out. Left: core-chain2's steps, then an own land after the stack.
 
 ## 3. Next
 - FILLET-REFUSAL-MINUTES: TOOLS_WORK (blend_section.rs, still u64::MAX / 2) from .chk0.sh's "tools work" list, well above the largest accepted, with core-scratch/ref/v2.sh and ref/syn.py; the
