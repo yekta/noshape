@@ -240,7 +240,7 @@ fn button(id: &'static str, label: &'static str, primary: bool, enabled: bool) -
         .text_size(px(14.67))
         .when(primary, |d| d.bg(gpui_kit::rgb(0x1651b0)).text_color(gpui_kit::rgb_static(0xffffff)))
         .when(!primary, |d| d.bg(gpui_kit::rgb(0xffffff)).border_1().border_color(gpui_kit::rgb(0xaaaaaa)).text_color(gpui_kit::rgb(0x333333)))
-        .when(!enabled, |d| d.opacity(0.25))
+        .when(!enabled, |d| d.opacity(noshape_ui::faded(0.25)))
         .when(enabled, |d| d.cursor_pointer())
         .map(|d| if primary { noshape_ui::page_primary(d, enabled, None) } else { noshape_ui::pane_button(d) })
         .child(label)
@@ -306,7 +306,7 @@ pub fn panel<V: 'static>(
                 .w(px(186.))
                 .h(px(34.))
                 .gap(px(4.))
-                .when(in_bar, |d| d.opacity(0.4))
+                .when(in_bar, |d| d.opacity(noshape_ui::faded(0.4)))
                 .when(!in_bar, |d| {
                     d.cursor(CursorStyle::Move).on_drag(ToolDrag { ids, icon: t.icon.clone() }, |d, _, _, cx| {
                         DRAGGED.with(|g| g.set(Some((d.ids, false))));

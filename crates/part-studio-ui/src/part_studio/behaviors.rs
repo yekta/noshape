@@ -2973,7 +2973,7 @@ impl PartStudioView {
                 .items_center()
                 .justify_center()
                 .child(crate::assets::icon(icon, size, cx))
-                .when(dialog_open, |d| d.opacity(0.5))
+                .when(dialog_open, |d| d.opacity(noshape_ui::faded(0.5)))
                 .when(!dialog_open, |d| {
                     d.cursor_pointer().tooltip(crate::ui::tooltip(tip)).on_click(cx.listener(move |this, _: &ClickEvent, w, cx| this.paused_action(action, w, cx)))
                 })
@@ -2984,7 +2984,7 @@ impl PartStudioView {
             .flex_none()
             .mr(px(19.))
             .child(crate::assets::icon("regen-play", 18., cx))
-            .when(!pending, |d| d.opacity(0.4))
+            .when(!pending, |d| d.opacity(noshape_ui::faded(0.4)))
             .when(pending, |d| {
                 d.cursor_pointer().tooltip(crate::ui::tooltip("Regenerate Part Studio")).on_click(cx.listener(|this, _: &ClickEvent, w, cx| this.paused_action(0, w, cx)))
             });
@@ -5632,7 +5632,7 @@ impl PartStudioView {
                         .border_b_1()
                         .border_color(pal.border)
                         .child(div().text_size(px(13.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child(format!("Dependencies of {name}")))
-                        .child(div().id("dep-close").px_1().cursor_pointer().child(crate::ui::glyph("close", 21., gpui_kit::rgb(0x333333))).opacity(0.86).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        .child(div().id("dep-close").px_1().cursor_pointer().child(crate::ui::glyph("close", 21., gpui_kit::rgb(0x333333))).opacity(noshape_ui::whole(0.86)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.ui.dependencies = None;
                             this.ui.list_hover = None;
                             this.refresh_scene(false, cx);
@@ -5690,7 +5690,7 @@ impl PartStudioView {
                         .border_b_1()
                         .border_color(pal.border)
                         .child(div().text_size(px(13.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child(format!("Dependencies of {name}")))
-                        .child(div().id("pdep-close").px_1().cursor_pointer().child(crate::ui::glyph("close", 21., gpui_kit::rgb(0x333333))).opacity(0.86).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        .child(div().id("pdep-close").px_1().cursor_pointer().child(crate::ui::glyph("close", 21., gpui_kit::rgb(0x333333))).opacity(noshape_ui::whole(0.86)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.ui.plane_dependencies = None;
                             this.ui.list_hover = None;
                             this.refresh_scene(false, cx);

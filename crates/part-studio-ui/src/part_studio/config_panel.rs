@@ -501,8 +501,9 @@ impl PartStudioView {
                     .bg(pal.panel)
                     .border_l_1()
                     .border_color(pal.border)
+                    .map(noshape_ui::pane_side)
                     .pl(px(5.))
-                    .child(div().h(px(1.)).ml(px(-5.)).flex_none().bg(gpui_kit::rgb(0xcccccc)))
+                    .when(!noshape_ui::floating(), |d| d.child(div().h(px(1.)).ml(px(-5.)).flex_none().bg(gpui_kit::rgb(0xcccccc))))
                     .child(div().flex_1().min_h_0().child(body))
                     .into_any_element(),
             );
@@ -523,8 +524,9 @@ impl PartStudioView {
                 .bg(pal.panel)
                 .border_l_1()
                 .border_color(pal.border)
+                .map(noshape_ui::pane_side)
                 .pl(px(5.))
-                .child(div().h(px(1.)).ml(px(-5.)).flex_none().bg(gpui_kit::rgb(0xcccccc)))
+                .when(!noshape_ui::floating(), |d| d.child(div().h(px(1.)).ml(px(-5.)).flex_none().bg(gpui_kit::rgb(0xcccccc))))
                 .child(
                     div().h(px(30.)).flex_none().pt(px(4.)).relative().child(if configured {
                         // Configured Part Studio (live 182): two tabs.
@@ -559,6 +561,7 @@ impl PartStudioView {
                             .justify_center()
                             .border_b_2()
                             .border_color(pal.accent)
+                            .map(noshape_ui::page_title)
                             .text_size(px(13.33))
                             .font_weight(FontWeight::MEDIUM)
                             .text_color(pal.emphasis)
@@ -1725,7 +1728,7 @@ impl PartStudioView {
                         .gap(px(2.))
                         .bg(pal.panel)
                         // Live (psb 10-21 g): the button greys out (0.4) in the mode.
-                        .when(picking, |d| d.opacity(0.4))
+                        .when(picking, |d| d.opacity(noshape_ui::faded(0.4)))
                         .border_1()
                         .border_color(grid)
                         .rounded(noshape_ui::corner(3.5))

@@ -217,6 +217,28 @@ fn a_screens_own_buttons_take_the_look() {
 }
 
 /// What follows the pointer keeps the screen's own colour in Classic, and is filled and shaped as the look's own in the others.
+/// What fades keeps its own strength in Classic; the new look has one for what can't be used and one for what stands back.
+#[test]
+fn one_strength_for_what_fades() {
+    themes(|_| assert_eq!([faded(0.25), muted(0.5), whole(0.86)], [0.25, 0.5, 0.86]));
+    for theme in ["light", "dark"] {
+        noshape_theme::scoped(noshape_theme::shipped(theme).unwrap(), || {
+            assert_eq!([faded(0.25), whole(0.86)], [faded(0.5), 1.]);
+            assert!(faded(0.25) < muted(0.5) && muted(0.5) < whole(0.86));
+        });
+    }
+}
+
+/// Picks and side panels: untouched in Classic.
+#[test]
+fn picks_and_side_panels_keep_classics_look() {
+    themes(|_| {
+        assert!(pane_pick(div()).style().background.is_none() && pane_pick(div()).style().corner_radii.top_left.is_none());
+        assert!(pane_side(div()).style().background.is_none());
+    });
+    noshape_theme::scoped(noshape_theme::shipped("light").unwrap(), || assert!(pane_pick(div()).style().background.is_some()));
+}
+
 /// A split button's halves: untouched in Classic, their outer ends round in the new look, the ends that meet square.
 #[test]
 fn split_buttons_end_round() {

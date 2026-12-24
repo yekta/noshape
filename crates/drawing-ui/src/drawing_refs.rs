@@ -308,7 +308,7 @@ impl DrawingEditor {
                             .min_w_0()
                             .pl(px(4.))
                             .child(div().text_size(px(14.67)).font_weight(FontWeight::MEDIUM).text_color(ink).truncate().child(crate::ui::user_text(d.name.clone())))
-                            .child(div().text_size(px(12.)).opacity(0.5).text_color(ink).truncate().child(format!("{} ⇨ {to}", d.current))),
+                            .child(div().text_size(px(12.)).opacity(noshape_ui::muted(0.5)).text_color(ink).truncate().child(format!("{} ⇨ {to}", d.current))),
                     )
                     .when(tab == 1, |r| {
                         r.child(

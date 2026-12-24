@@ -5912,9 +5912,9 @@ impl PartStudioView {
                     // feature dialog is open.
                     header_btn("new-folder-btn", "new-folder", false, cx)
                         .debug_selector(|| "button:New folder".into())
-                        .when(dialog_open, |d| d.opacity(0.4).cursor_default())
+                        .when(dialog_open, |d| d.opacity(noshape_ui::faded(0.4)).cursor_default())
                         // Live2 (11-14): a fifth folder level is refused, the button at 0.5, no message.
-                        .when(!dialog_open && !folder_fits, |d| d.opacity(0.5).cursor_default())
+                        .when(!dialog_open && !folder_fits, |d| d.opacity(noshape_ui::faded(0.5)).cursor_default())
                         // Live (585–590): "New folder", always enabled; the
                         // "Folder name" popup comes first.
                         .tooltip(crate::ui::tooltip("New folder"))
@@ -5934,7 +5934,7 @@ impl PartStudioView {
                 // stays at 0.5 (live 10-27).
                 .when(!viewing_version, |d| d.child(
                     header_btn("pause-regen-btn", "pause-regen", false, cx)
-                        .when(dialog_open || paused, |d| d.opacity(if paused { 0.5 } else { 0.4 }).cursor_default())
+                        .when(dialog_open || paused, |d| d.opacity(noshape_ui::faded(if paused { 0.5 } else { 0.4 })).cursor_default())
                         .when(!paused, |d| d.tooltip(crate::ui::tooltip("Enter paused regeneration mode")))
                         .on_click(cx.listener(|this, _: &ClickEvent, w, cx| {
                             if this.edit.is_none() && this.ui.regen_paused.is_none() {
@@ -7725,7 +7725,7 @@ impl PartStudioView {
                     })
                     // A custom feature's row shows its initials box (live qa5 FS4, custom-feature-row-icon-1123).
                     .child(match features::get(&f.type_id).filter(|_| noshape_model::custom::is_custom(&f.type_id)) {
-                        Some(t) => crate::ui::initials_row_icon(t.name, status == FeatureStatus::Error && !rolled_back, selected || editing).when(rolled_back || suppressed || hidden, |d| d.opacity(0.5)),
+                        Some(t) => crate::ui::initials_row_icon(t.name, status == FeatureStatus::Error && !rolled_back, selected || editing).when(rolled_back || suppressed || hidden, |d| d.opacity(noshape_ui::faded(0.5))),
                         None => crate::ui::tree_icon(&feature_icon(&f.type_id), rolled_back || suppressed || hidden, cx),
                     })
                     // Onshape list badges: under-defined sketch (12 px blue circle,
@@ -8604,7 +8604,7 @@ impl PartStudioView {
             .left(left)
             .top(top)
             .child(e.dialog.clone())
-            .when(greyed, |d| d.opacity(0.4).child(div().id("dialog-greyed").absolute().inset_0().occlude()))
+            .when(greyed, |d| d.opacity(noshape_ui::faded(0.4)).child(div().id("dialog-greyed").absolute().inset_0().occlude()))
             .child(canvas(move |b, _, _| size.set(b.size), |_, _, _, _| {}).absolute().inset_0());
         // An in-feature mate connector's editor sits right of it, level with it (live 1851: 467 vs the Hole's 246).
         let nested = self.ui.sub_dialog.as_ref().map(|(n, _)| div().absolute().left(left + px(noshape_ui::t().form.width + noshape_ui::t().size.border)).top(top).child(n.clone()));

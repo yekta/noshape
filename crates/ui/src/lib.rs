@@ -151,6 +151,21 @@ pub fn corner(own: f32) -> Pixels {
     px(own.max(t().radius.least))
 }
 
+/// The opacity of something that can't be used, faded to `own` in Classic.
+pub fn faded(own: f32) -> f32 {
+    if floating() { t().opacity.disabled } else { own }
+}
+
+/// The opacity of a mark or note that stands back, faded to `own` in Classic.
+pub fn muted(own: f32) -> f32 {
+    if floating() { t().opacity.muted } else { own }
+}
+
+/// The opacity of a mark that only Classic fades, to `own`.
+pub fn whole(own: f32) -> f32 {
+    if floating() { 1. } else { own }
+}
+
 /// A flex row with its children centred.
 pub(crate) fn line(gap: f32) -> Div {
     div().flex().items_center().gap(px(gap))

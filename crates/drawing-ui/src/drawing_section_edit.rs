@@ -529,6 +529,7 @@ impl DrawingEditor {
                                 .px(px(4.))
                                 .gap(px(4.))
                                 .bg(gpui_kit::rgb(0xe6e6e6))
+                                .map(noshape_ui::pane_pick)
                                 .text_size(px(12.))
                                 .child(div().flex_1().child(name.clone()))
                                 .child(

@@ -443,7 +443,7 @@ impl DrawingEditor {
                 .when(off, |d| if shape == i as u8 { d.bg(gpui_kit::rgb(0xeff3f6)).border_color(gpui_kit::rgb(0xe1e4e7)) } else { d.bg(gpui_kit::rgb(0xf6f6f6)).border_color(gpui_kit::rgb(0xf7f7f7)) })
                 .when(!on && !off, |d| d.border_color(gpui_kit::transparent_black()).hover(|d| d.bg(gpui_kit::rgb(0xe6ebef))))
                 .map(|d| noshape_ui::page_toggle(d, on))
-                .child(div().when(off, |d| d.opacity(0.35)).child(crate::assets::icon(icon, 20., cx)))
+                .child(div().when(off, |d| d.opacity(noshape_ui::faded(0.35))).child(crate::assets::icon(icon, 20., cx)))
                 .tooltip(crate::ui::tooltip(*tip));
             if off {
                 tools = tools.child(btn);
@@ -581,14 +581,14 @@ impl DrawingEditor {
                         .border_1()
                         .border_color(gpui_kit::rgb(0x1b5faa))
                         .rounded(px(noshape_ui::t().radius.small))
-                        .map(noshape_ui::page_notice)
+                        .map(|d| noshape_ui::pane_picks(d, !chip))
                         .text_size(px(12.))
                         .text_color(gpui_kit::rgb(0x616b73))
                         .when(!chip, |f| f.h(px(26.)).flex().items_center().child(field_text))
                         .when(chip, |f| {
                             f.py(px(3.)).child(div().child(field_text)).child(
                                 h_flex()
-                                    .h(px(22.))
+                                    .h(px(22.)).map(noshape_ui::pane_pick)
                                     .child(div().flex_1().text_size(px(14.)).text_color(pal.text).child("Profile"))
                                     // × drops the profile: the field asks for a closed profile to pick, no shape pressed
                                     // (live2 drw-detail-id-profile-tips s16: "Select closed profile", no tool).

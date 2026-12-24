@@ -398,8 +398,8 @@ impl DrawingEditor {
                 .cursor_pointer()
                 .border_1()
                 .border_color(gpui_kit::rgb(0xd3d7d9))
-                .when(on, |e| e.bg(gpui_kit::rgb(0xe6e6e6)).border_color(gpui_kit::rgb(0xcccccc)).child(div().absolute().left(px(-1.)).right(px(-1.)).bottom(px(-1.)).h(px(2.)).bg(pal.accent)))
-                .map(noshape_ui::pane_button)
+                .map(|e| noshape_ui::page_tile(e, on))
+                .when(on && !noshape_ui::floating(), |e| e.bg(gpui_kit::rgb(0xe6e6e6)).border_color(gpui_kit::rgb(0xcccccc)).child(div().absolute().left(px(-1.)).right(px(-1.)).bottom(px(-1.)).h(px(2.)).bg(pal.accent)))
                 .child(crate::ui::glyph("table", 20., ink))
                 .child(div().absolute().size(px(4.)).rounded_full().bg(ink).when(top, |e| e.top(px(2.))).when(!top, |e| e.bottom(px(2.))).when(left, |e| e.left(px(2.))).when(!left, |e| e.right(px(2.))))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -487,7 +487,7 @@ impl DrawingEditor {
                             div()
                                 .id("hole-table-ok")
                                 .map(|d| noshape_ui::drawing_apply(d, false))
-                                .when(!origin, |d| d.opacity(0.3))
+                                .when(!origin, |d| d.opacity(noshape_ui::faded(0.3)))
                                 .child(crate::drawing_chrome::ok_check(16.))
                                 .when(editing.is_some(), |d| d.cursor_pointer().on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_hole_table_props(true, cx))))
                                 // Inserting (live 2131): ✓ closes the panel; the table follows the

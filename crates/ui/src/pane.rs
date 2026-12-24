@@ -134,6 +134,15 @@ pub fn pane_picks<E: Styled>(field: E, active: bool) -> E {
     if floating() { group_box(field, active, active, false) } else { field }
 }
 
+/// A pick listed in a [`pane_picks`].
+pub fn pane_pick<E: Styled>(pick: E) -> E {
+    if !floating() {
+        return pick;
+    }
+    let t = t();
+    pick.px(px(t.space.sm)).rounded(px(t.radius.small)).bg(paint(t.accent.soft)).text_color(paint(t.text.selected))
+}
+
 /// The small switch beside a panel's field, such as Opposite direction.
 pub fn pane_flip(button: Stateful<Div>, on: bool) -> Stateful<Div> {
     if floating() { side_button(button, on, false) } else { button }
@@ -286,6 +295,11 @@ pub fn pane_head<E: Styled>(bar: E) -> E {
     }
     let line = px(t().size.border);
     bar.bg(gpui_kit::transparent_black()).border(px(0.)).border_b(line).border_color(paint(t().border.subtle))
+}
+
+/// A panel along the window's right edge.
+pub fn pane_side<E: Styled>(panel: E) -> E {
+    if floating() { panel.bg(paint(t().surface.panel)).border_color(paint(t().border.subtle)) } else { panel }
 }
 
 /// A pane's name standing alone: no underline, as there is no other tab beside it.

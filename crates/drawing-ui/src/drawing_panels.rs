@@ -522,6 +522,7 @@ impl DrawingEditor {
                 .bg(gpui_kit::rgb(0xfafafa))
                 .border_l_1()
                 .border_color(pal.border)
+                .map(noshape_ui::pane_side)
                 .text_color(pal.text)
                 .occlude()
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
@@ -536,6 +537,7 @@ impl DrawingEditor {
                         .flex_none()
                         .border_b(px(2.))
                         .border_color(gpui_kit::rgb(0x1b5faa))
+                        .map(noshape_ui::page_title)
                         .child(div().flex_1().text_center().text_size(px(18.67)).font_weight(FontWeight::MEDIUM).text_color(gpui_kit::rgb(0x1b5faa)).child(title)),
                 )
                 .child(div().flex_1().min_h_0().child(body))

@@ -580,6 +580,7 @@ impl DrawingEditor {
                 .py(px(4.))
                 .when(overflow, |e| e.pr(px(gpui_kit::component::menu::NATIVE_SCROLLBAR_WIDTH)))
                 .when(d.rows.is_empty(), |e| e.bg(gpui_kit::rgb(0xd9eef9)))
+                .map(|e| noshape_ui::pane_picks(e, d.rows.is_empty()))
                 .child(div().text_size(px(if d.rows.is_empty() { 12. } else { 10. })).text_color(gpui_kit::rgb(0x5c6670)).child("Targets"));
             for (k, r) in d.rows.iter().enumerate() {
                 let open = d.open == Some(k);

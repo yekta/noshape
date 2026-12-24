@@ -503,7 +503,7 @@ impl AssemblyView {
                 let on = value == standard::CHECKED;
                 crate::os_ui::checkbox(id, "", on)
                     .pl(px(0.))
-                    .when(locked, |d| d.opacity(0.5))
+                    .when(locked, |d| d.opacity(noshape_ui::faded(0.5)))
                     .when(!locked, |d| d.on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.std_edit_spec(cx, |s| {
                         s.params.insert(label.clone(), if on { standard::UNCHECKED } else { standard::CHECKED }.into());
                     }))))
@@ -723,7 +723,7 @@ impl AssemblyView {
             cell(id, 42.)
                 .ml(px(-1.))
                 .when(last, |d| d.rounded_r(noshape_ui::corner(5.25)))
-                .child(div().when(!stack_on, |d| d.opacity(0.4)).child(crate::assets::icon(&icon_path(icon), 20., cx)))
+                .child(div().when(!stack_on, |d| d.opacity(noshape_ui::faded(0.4))).child(crate::assets::icon(&icon_path(icon), 20., cx)))
                 .when(stack_on, |d| d.cursor_pointer().hover(|d| d.bg(gpui_kit::rgb(0xeeeeee))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.std_insert(mode, cx))))
         };
         let closest = crate::ui::with_rich_tooltip("std-closest-tip", "Insert closest to selection", "Pre-select planar faces that contains holes or standard content and click 'Insert closest to selection'", stack("std-closest", "stack-closest", Stack::Closest, false, cx));

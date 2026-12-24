@@ -207,7 +207,7 @@ impl DrawingEditor {
                 .items_center()
                 .justify_center()
                 .rounded(px(noshape_ui::t().radius.small))
-                .opacity(0.95)
+                .opacity(noshape_ui::whole(0.95))
                 .cursor_pointer()
                 // Live 1140: pressed = #cfdbe5 with a 1 px #9aa5af border.
                 .border_1()
@@ -227,7 +227,7 @@ impl DrawingEditor {
                 .flex()
                 .items_center()
                 .rounded(px(noshape_ui::t().radius.small))
-                .opacity(if enabled { 0.95 } else { 0.3 })
+                .opacity(if enabled { noshape_ui::whole(0.95) } else { noshape_ui::faded(0.3) })
                 .when(enabled, |d| d.cursor_pointer().hover(|d| d.bg(pal.row_hover)))
                 .tooltip(crate::ui::tooltip(tip))
                 .child(div().size(px(28.)).flex().items_center().justify_center().child(crate::assets::icon(icon, 20., cx)))
@@ -326,7 +326,7 @@ impl DrawingEditor {
             .pl(px(1.))
             .gap(px(2.))
             .child(if shx {
-                button("note-b", "note-bold", "Bold", false, cx).opacity(0.4)
+                button("note-b", "note-bold", "Bold", false, cx).opacity(noshape_ui::faded(0.4))
             } else {
                 toggle("note-b", "note-bold", "Bold", bold, |s| {
                     let f = font_mut(s);
@@ -334,7 +334,7 @@ impl DrawingEditor {
                 }, cx)
             })
             .child(if shx {
-                button("note-i", "note-italic", "Italic", false, cx).opacity(0.4)
+                button("note-i", "note-italic", "Italic", false, cx).opacity(noshape_ui::faded(0.4))
             } else {
                 toggle("note-i", "note-italic", "Italic", italic, |s| {
                     let f = font_mut(s);
@@ -393,7 +393,7 @@ impl DrawingEditor {
             .flex()
             .items_center()
             .rounded(px(noshape_ui::t().radius.small))
-            .opacity(0.95)
+            .opacity(noshape_ui::whole(0.95))
             .cursor_pointer()
             .hover(|d| d.bg(pal.row_hover))
             .tooltip(crate::ui::tooltip("Insert symbol"))
@@ -549,7 +549,7 @@ impl DrawingEditor {
                 .map(noshape_ui::input_box)
                 .text_size(px(13.33))
                 .text_color(gpui_kit::rgb(0x555555))
-                .opacity(if flag_on { 1.0 } else { 0.5 })
+                .opacity(if flag_on { 1.0 } else { noshape_ui::faded(0.5) })
                 .when(flag_on, |d| d.cursor_pointer())
                 .child(div().flex_1().whitespace_nowrap().child(label))
                 .child(crate::ui::glyph("ui-select-caret", 8., gpui_kit::rgb(0x777777)))
@@ -570,7 +570,7 @@ impl DrawingEditor {
         let size_sel = flag_select("note-flag-size", 105., size_name(st.flag_chars));
         let row4 = h_flex()
             .h(px(28.))
-            .child(div().w(px(85.)).pl(px(4.)).text_size(px(12.)).when(item.is_none(), |d| d.opacity(0.5)).child(flag_box))
+            .child(div().w(px(85.)).pl(px(4.)).text_size(px(12.)).when(item.is_none(), |d| d.opacity(noshape_ui::faded(0.5))).child(flag_box))
             .child(div().w(px(14.)))
             .child(with_menu(shape_sel, "note-flag-shape", flag_on, true, shapes))
             .child(div().w(px(15.)))

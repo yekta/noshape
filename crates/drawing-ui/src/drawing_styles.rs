@@ -564,7 +564,7 @@ impl DrawingEditor {
         // Help styles (drawing.md A64): an entity the panel can't style in
         // the selection (a view, table, sketch entity…) disables it.
         if self.selection.iter().any(|s| !matches!(s, Sel::Annotation(_))) {
-            let off = div().relative().child(body.opacity(0.45)).child(div().absolute().inset_0().occlude());
+            let off = div().relative().child(body.opacity(noshape_ui::faded(0.45))).child(div().absolute().inset_0().occlude());
             return Self::styles_with_footer(off.into_any_element(), "st-revert", |_, _, _| {}, cx);
         }
         let revert = cx.listener(|this, _: &ClickEvent, _, cx| this.edit_styles(std::rc::Rc::new(|a: &mut Annotation| a.style = None), cx));

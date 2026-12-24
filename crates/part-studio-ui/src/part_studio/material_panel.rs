@@ -677,7 +677,7 @@ impl PartStudioView {
                             }))
                             .child(div().text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).child(StyledText::new(name).with_highlights(bold)))
                             // Live: <small> 11.67 px #555 at opacity .65.
-                            .child(div().text_size(px(11.67)).text_color(gpui_kit::rgb(0x555555)).opacity(0.65).child(format!("Density: {dens}")))
+                            .child(div().text_size(px(11.67)).text_color(gpui_kit::rgb(0x555555)).opacity(noshape_ui::muted(0.65)).child(format!("Density: {dens}")))
                             .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.pick_material_row(e.clone(), window, cx)))
                             .into_any_element()
                     })
