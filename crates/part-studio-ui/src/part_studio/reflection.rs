@@ -184,7 +184,7 @@ impl PartStudioView {
             2 => {
                 let view = cx.entity();
                 let names: Vec<&'static str> = environment_maps::NAMES.iter().copied().filter(|n| query.is_empty() || n.to_lowercase().contains(&query)).collect();
-                let image_row = h_flex().h(px(28.)).gap_2().text_size(px(13.)).child(div().w(px(48.)).text_color(pal.text_muted).child("Image")).child(div().flex_1().border_b_1().border_color(gpui_kit::rgb(0xd7d7d7)).child(Button::new("envp-image").ghost().small().w_full().child(h_flex().w_full().child(div().flex_1().text_color(pal.text).child(choice)).child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text))).dropdown_menu(move |mut m, _, _| {
+                let image_row = h_flex().h(px(28.)).gap_2().text_size(px(13.)).child(div().w(px(48.)).text_color(pal.text_muted).child("Image")).child(div().flex_1().border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7))).child(Button::new("envp-image").ghost().small().w_full().child(h_flex().w_full().child(div().flex_1().text_color(pal.text).child(choice)).child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text))).dropdown_menu(move |mut m, _, _| {
                     for n in names.clone() {
                         let v = view.clone();
                         m = m.item(PopupMenuItem::new(n).checked(n == choice).on_click(move |_, _, cx| {

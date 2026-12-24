@@ -160,7 +160,7 @@ pub fn dialog<V: 'static>(d: IsoDialog<V>, cx: &mut Context<V>) -> AnyElement {
                 .rounded(px(0.))
                 .border_0()
                 .border_b_1()
-                .border_color(rgb(0xd7d7d7))
+                .border_color(noshape_ui::rule(rgb(0xd7d7d7)))
                 .text_size(px(13.33)),
         )
         .child(

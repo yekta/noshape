@@ -62,7 +62,7 @@ impl Render for MateFlyout {
                     .flex()
                     .items_center()
                     .border_b_1()
-                    .border_color(gpui_kit::rgb(0xdddddd))
+                    .border_color(noshape_ui::rule(gpui_kit::rgb(0xdddddd)))
                     .text_size(px(13.))
                     .text_color(gpui_kit::rgb(0x999999))
                     .child(crate::ui::user_text(t.clone()))

@@ -567,7 +567,7 @@ impl DrawingEditor {
                     h_flex()
                         .size_full()
                         .child(div().flex_1().min_w_0().flex().justify_center().child(label))
-                        .child(div().w(px(20.)).h_full().flex_none().flex().items_center().justify_center().border_l_1().border_color(gpui_kit::rgb(0xcccccc)).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., gpui_kit::rgb(0x000000)))),
+                        .child(div().w(px(20.)).h_full().flex_none().flex().items_center().justify_center().border_l_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xcccccc))).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., gpui_kit::rgb(0x000000)))),
                 )
                 .os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
                 // As wide as the button, or as the longest row (a browser

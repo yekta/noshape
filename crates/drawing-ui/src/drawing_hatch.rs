@@ -504,7 +504,7 @@ impl DrawingEditor {
                 .w(px(188.))
                 .rounded(px(0.))
                 .border_b_1()
-                .border_color(gpui_kit::rgb(RULE))
+                .border_color(noshape_ui::rule(gpui_kit::rgb(RULE)))
                 .dropdown_caret(true)
                 .child(div().text_size(px(12.)).text_color(ink).child(pat))
                 .os_dropdown_menu("hd-pattern-dd", true, move |mut m, _, _| {
@@ -542,7 +542,7 @@ impl DrawingEditor {
                 .w(px(188.))
                 .relative()
                 .border_b_1()
-                .border_color(gpui_kit::rgb(RULE))
+                .border_color(noshape_ui::rule(gpui_kit::rgb(RULE)))
                 .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
                 .map(noshape_ui::input_box)
                 .child(div().flex_1().child(Input::new(input).text_size(px(13.33)).text_color(gpui_kit::rgb(0x333333)).appearance(false).xsmall()))
@@ -697,7 +697,7 @@ impl DrawingEditor {
                     e.child(tabs)
                         .child(div().px(px(9.)).child(row("Pattern", pattern_btn)))
                         .when(!general && !none, |e| e.child(div().px(px(9.)).child(row("Scale", combo("hd-scale", "Scale", &d.scale, scales)))).child(div().px(px(9.)).child(row("Angle", combo("hd-angle", "Angle", &d.angle, angles)))))
-                        .when(!none, |e| e.child(div().px(px(9.)).border_b_1().border_color(gpui_kit::rgb(0xe0e0e0)).child(color)))
+                        .when(!none, |e| e.child(div().px(px(9.)).border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xe0e0e0))).child(color)))
                         .child(div().pt(px(4.)).child(preview))
                 })
                 .into_any_element(),

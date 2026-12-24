@@ -432,7 +432,7 @@ impl DrawingEditor {
         let select = |id: &'static str, label: String, items: Vec<(String, bool, Set)>| {
             let ed = ed.clone();
             let mark = format!("dropdown:{label}");
-            Button::new(id).child(div().min_w_0().truncate().text_size(px(13.33)).child(label)).map(move |b| crate::ui_script::mark(b, move || mark.clone())).ghost().xsmall().w_full().dropdown_caret(true).border_b_1().border_color(gpui_kit::rgb(0xdddddd)).rounded(px(0.)).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
+            Button::new(id).child(div().min_w_0().truncate().text_size(px(13.33)).child(label)).map(move |b| crate::ui_script::mark(b, move || mark.clone())).ghost().xsmall().w_full().dropdown_caret(true).border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xdddddd))).rounded(px(0.)).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
                 for (l, on, f) in &items {
                     let (e, f) = (ed.clone(), f.clone());
                     m = m.item(crate::os_menu::OsMenuItem::new(l.clone()).checked(*on).on_click(move |_, _, cx| e.update(cx, |t, cx| f(t, cx))));
@@ -765,7 +765,7 @@ impl DrawingEditor {
                     .h(px(30.))
                     .pl(px(8.))
                     .border_b_1()
-                    .border_color(gpui_kit::rgb(0xdddddd))
+                    .border_color(noshape_ui::rule(gpui_kit::rgb(0xdddddd)))
                     .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).child(title))
                     .child(div().id("ct-pick-close").w(px(28.)).h(px(28.)).flex().items_center().justify_center().opacity(0.5).cursor_pointer().child(crate::ui::glyph("close", 14., ink)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         if let Some(d) = &mut this.custom_tables.dlg {

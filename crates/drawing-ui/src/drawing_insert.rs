@@ -270,7 +270,7 @@ impl DrawingEditor {
                 .w_full()
                 .dropdown_caret(true)
                 .border_b_1()
-                .border_color(gpui_kit::rgb(0xd7d7d7))
+                .border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7)))
                 .rounded(px(0.))
                 .os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut menu, _, _| {
                     for (i, (label, checked, f)) in items.iter().enumerate() {

@@ -210,7 +210,7 @@ impl Render for MaterialLibraryView {
             };
             h_flex()
                 .border_t_1()
-                .border_color(rgb(0xdddddd))
+                .border_color(noshape_ui::rule(rgb(0xdddddd)))
                 .child(td(Some(64.), (i + 1).to_string()))
                 .child(td(Some(130.), m.category.clone()))
                 .child(td(None, m.name.clone()))
@@ -219,6 +219,7 @@ impl Render for MaterialLibraryView {
         let table = v_flex()
             .border_1()
             .border_color(rgb(0xaaaaaa))
+            .map(noshape_ui::page_frame)
             .child(
                 h_flex()
                     .h(px(36.))

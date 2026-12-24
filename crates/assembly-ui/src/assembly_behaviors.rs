@@ -2310,7 +2310,8 @@ impl AssemblyView {
                 v_flex()
                     .border_1()
                     .border_color(pal.border)
-                    .child(h_flex().h(px(31.)).px(px(6.)).gap(px(2.)).bg(pal.panel_hover).font_weight(FontWeight::SEMIBOLD).child(Icon::new(IconName::ChevronDown).size(px(12.))).child(title))
+                    .map(noshape_ui::page_frame)
+                    .child(h_flex().h(px(31.)).px(px(6.)).gap(px(2.)).bg(pal.panel_hover).map(noshape_ui::page_head).font_weight(FontWeight::SEMIBOLD).child(Icon::new(IconName::ChevronDown).size(px(12.))).child(title))
                     .child(list)
             };
             let this = this.clone();
@@ -4822,7 +4823,7 @@ impl AssemblyView {
                         .child(div().flex_1().pl(px(3.)).child("Select other"))
                         .child(div().id("so-close").map(|d| noshape_ui::cancel_box(d, false)).child(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx))).on_click(close)),
                 )
-                .child(div().id("so-list").h(px(list_h)).flex_none().border_1().border_color(pal.border).rounded(px(noshape_ui::t().radius.small)).hover(|d| d.border_color(gpui_kit::rgb(0x1651b0))).child(v_flex().id("so-rows").size_full().overflow_y_scroll().children(rows)))
+                .child(div().id("so-list").h(px(list_h)).flex_none().border_1().border_color(pal.border).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::page_frame).hover(|d| d.border_color(noshape_ui::hover_line(pal.border, gpui_kit::rgb(0x1651b0)))).child(v_flex().id("so-rows").size_full().overflow_y_scroll().children(rows)))
                 // Live: the help row, its "?" 14 px, 4 px from the right.
                 .child(h_flex().h(px(28.)).flex_none().items_start().justify_end().pt(px(10.)).pr(px(4.)).child(crate::ui::glyph("help-dot", 14., crate::theme::help_dot(0xa0a0a0))))
                 .into_any_element(),

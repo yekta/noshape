@@ -31,7 +31,7 @@ fn panel_header(title: &'static str) -> Div {
         .gap(px(10.))
         .border_t_1()
         .border_b_1()
-        .border_color(gpui_kit::rgb(0xd7d7d7))
+        .border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7)))
         .child(div().flex_1().text_size(px(14.)).line_height(px(21.)).font_weight(noshape_ui::bold()).text_color(pal.text).child(title))
 }
 
@@ -55,7 +55,7 @@ fn panel_footer(help: &'static str, cx: &App) -> Div {
         .bg(gpui_kit::rgb(0xeeeeee))
         .border_t_1()
         .border_b_1()
-        .border_color(gpui_kit::rgb(0xcccccc))
+        .border_color(noshape_ui::rule(gpui_kit::rgb(0xcccccc)))
         .child(
             div()
                 .id("panel-help")
@@ -392,7 +392,7 @@ impl PerformancePanel {
                     .border_r_0()
                     .border_color(line)
                     .text_color(pal.text)
-                    .child(h_flex().h(px(35.)).bg(gpui_kit::rgb(0xf5f5f5)).border_b_1().border_color(line).child(head_cell(name_id, head, 149., true, cx)).child(head_cell(count_id, "Count", 100., false, cx)))
+                    .child(h_flex().h(px(35.)).bg(noshape_ui::head_fill(gpui_kit::rgb(0xf5f5f5))).border_b_1().border_color(line).child(head_cell(name_id, head, 149., true, cx)).child(head_cell(count_id, "Count", 100., false, cx)))
                     .children(rows.into_iter().enumerate().map(|(i, (name, n))| {
                         let cell = |w: f32, text: String| div().w(px(w)).h(px(26.)).px(px(6.)).py(px(2.)).border_r_1().border_color(line).text_size(px(12.)).line_height(px(21.6)).child(text);
                         h_flex().when(i % 2 == 0, |d| d.bg(gpui_kit::rgba(0x00000005))).child(cell(149., name)).child(cell(100., n.to_string()))

@@ -1206,7 +1206,7 @@ impl SelectItemPanel {
             .relative()
             .child(search_box)
             .child(col)
-            .child(h_flex().flex_none().justify_center().p(px(8.)).border_t_1().border_color(gpui_kit::rgb(0xd7d7d7)).child(select_button))
+            .child(h_flex().flex_none().justify_center().p(px(8.)).border_t_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7))).child(select_button))
             .children(results)
             .into_any_element()
     }
@@ -1397,7 +1397,7 @@ impl SelectItemPanel {
             .relative()
             .child(search_box)
             .child(col)
-            .child(h_flex().flex_none().justify_center().p(px(8.)).border_t_1().border_color(gpui_kit::rgb(0xd7d7d7)).child(select_button))
+            .child(h_flex().flex_none().justify_center().p(px(8.)).border_t_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7))).child(select_button))
             .children(results)
             .into_any_element()
     }
@@ -2499,7 +2499,7 @@ fn library_select_button(pale: bool) -> Stateful<Div> {
 
 /// The Libraries tab's footer: Select centred under a rule.
 fn library_footer(select: Stateful<Div>) -> Div {
-    h_flex().flex_none().justify_center().p(px(8.)).border_t_1().border_color(gpui_kit::rgb(0xd7d7d7)).child(select)
+    h_flex().flex_none().justify_center().p(px(8.)).border_t_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7))).child(select)
 }
 
 /// A Libraries tab row: its label and select; a value too long beside the label puts the label above (live 2497 16:

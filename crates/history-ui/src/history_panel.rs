@@ -2227,7 +2227,7 @@ impl Render for HistoryPanel {
                         .flex_none()
                         .gap(px(6.))
                         .border_b_1()
-                        .border_color(rgb(0xcccccc))
+                        .border_color(noshape_ui::rule(rgb(0xcccccc)))
                         .child(crate::assets::icon("document", 30., cx))
                         .child(div().text_size(px(24.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child(crate::ui::user_text(title))),
                 )

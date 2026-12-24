@@ -195,7 +195,7 @@ impl DrawingEditor {
         let cell = |text: SharedString, w: f32, grey: bool| div().w(px(w)).h(px(34.)).flex_none().px(px(3.)).flex().items_center().overflow_hidden().whitespace_nowrap().text_ellipsis().border_r_1().border_color(rule).when(grey, |d| d.bg(gpui_kit::rgb(0xf6f6f6))).child(text);
         let sheet_name = |n: usize| format!("{} ({n})", self.drawing.sheets.get(n - 1).map(|s| s.name.as_str()).unwrap_or(""));
         let table = |rows: &[noshape_model::drawing::inspection::InspectionRow], key: &'static str, cx: &mut Context<Self>| -> AnyElement {
-            let mut header = h_flex().h(px(34.)).bg(gpui_kit::rgb(0xebebeb)).border_b_1().border_color(gpui_kit::rgb(0xdddddd)).text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(ink);
+            let mut header = h_flex().h(px(34.)).bg(gpui_kit::rgb(0xebebeb)).border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xdddddd))).text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(ink);
             for (c, w) in COLS {
                 header = header.child(cell(c.into(), w, false));
             }
@@ -344,7 +344,7 @@ impl DrawingEditor {
                     .min_h_0()
                     .overflow_y_scroll()
                     .border_b_1()
-                    .border_color(gpui_kit::rgb(0xcccccc))
+                    .border_color(noshape_ui::rule(gpui_kit::rgb(0xcccccc)))
                     .child(section("it-datums", "Datums", dc, cx))
                     .when(!dc, |e| e.child(datums_body))
                     .child(section("it-chars", "Characteristics", cc, cx))
@@ -404,7 +404,7 @@ impl DrawingEditor {
         let rows = self.mbd_status_rows(current, current.checked_sub(2).and_then(|k| model_tabs.get(k).copied()), cx);
         let missing: Vec<&noshape_model::drawing::mbd::MbdRow> = rows.iter().filter(|r| !r.visible).collect();
         let header = |cells: &[&'static str]| {
-            h_flex().h(px(30.)).bg(gpui_kit::rgb(0xf5f5f5)).border_b_1().border_color(gpui_kit::rgb(0xdddddd)).children(cells.iter().map(|c| div().w(px(140.)).px(px(3.)).text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(gpui_kit::rgb(0x333333)).child(*c)))
+            h_flex().h(px(30.)).bg(gpui_kit::rgb(0xf5f5f5)).border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xdddddd))).children(cells.iter().map(|c| div().w(px(140.)).px(px(3.)).text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(gpui_kit::rgb(0x333333)).child(*c)))
         };
         // Missing datums in Datums (Name), missing dimensions in
         // Characteristics (Type, Nominal Value, Tolerance, Upper / Lower

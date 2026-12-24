@@ -5606,7 +5606,7 @@ impl PartStudioView {
                 .bg(gpui_kit::rgb(0xeeeeee))
                 .border_t_1()
                 .border_b_1()
-                .border_color(gpui_kit::rgb(0xd7d7d7))
+                .border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7)))
                 .text_size(px(10.))
                 .text_color(with_alpha(pal.text, 0.5))
                 .child(if up { "▲" } else { "▼" })
@@ -5697,7 +5697,7 @@ impl PartStudioView {
                         }))),
                 )
                 .child(me)
-                .child(div().h(px(23.)).flex().items_center().justify_center().bg(gpui_kit::rgb(0xeeeeee)).border_t_1().border_b_1().border_color(gpui_kit::rgb(0xd7d7d7)).text_size(px(10.)).text_color(with_alpha(pal.text, 0.5)).child("▼"))
+                .child(div().h(px(23.)).flex().items_center().justify_center().bg(gpui_kit::rgb(0xeeeeee)).border_t_1().border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7))).text_size(px(10.)).text_color(with_alpha(pal.text, 0.5)).child("▼"))
                 .children(rows)
                 .into_any_element(),
         )

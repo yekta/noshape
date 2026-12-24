@@ -980,7 +980,7 @@ impl DrawingEditor {
                         .flex_1()
                         .h(px(22.))
                         .px(px(4.))
-                        .map(|d| if focused { d.border_b_2().border_color(gpui_kit::rgb(0x1651b0)) } else { d.border_b_1().border_color(gpui_kit::rgb(0xd7d7d7)) })
+                        .map(|d| if focused { d.border_b_2().border_color(gpui_kit::rgb(0x1651b0)) } else { d.border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7))) })
                         .text_size(px(12.))
                         .text_color(gpui_kit::rgb(0xaaaaaa))
                         .child(div().flex_1().child(value))
@@ -1322,7 +1322,7 @@ impl DrawingEditor {
                     .rounded(px(2.))
                     .cursor_pointer()
                     .hover(|d| d.bg(gpui_kit::rgb(0xeaeaea)))
-                    .when(on, |d| d.bg(gpui_kit::rgb(0xeaeaea)).border_l_1().border_r_1().border_color(gpui_kit::rgb(0xe4e4e4)).child(div().absolute().top_0().left_0().right_0().h(px(1.)).bg(gpui_kit::rgb(0xb6b6b6))))
+                    .when(on, |d| d.bg(gpui_kit::rgb(0xeaeaea)).border_l_1().border_r_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xe4e4e4))).child(div().absolute().top_0().left_0().right_0().h(px(1.)).bg(gpui_kit::rgb(0xb6b6b6))))
                     .child(crate::assets::icon(icon, 20., cx))
                     .tooltip(crate::ui::tooltip(*tip))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {

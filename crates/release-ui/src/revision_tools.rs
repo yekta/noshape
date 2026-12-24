@@ -117,7 +117,7 @@ impl Render for RevisionToolsView {
         // A part number with no revisions: no table, no message, no Reset button (live revtools-1121).
         let table = self.found.as_ref().filter(|(_, _, rows)| !rows.is_empty()).map(|(number, kind, rows)| {
             let cell = |w: f32, t: SharedString| div().w(px(w)).flex_none().px(px(6.)).truncate().child(t);
-            let header = h_flex().h(px(38.)).border_b_1().border_color(rgb(TABLE_RULE)).font_weight(noshape_ui::bold()).children(COLS.iter().map(|(t, w)| cell(*w, (*t).into())));
+            let header = h_flex().h(px(38.)).border_b_1().border_color(noshape_ui::rule(rgb(TABLE_RULE))).font_weight(noshape_ui::bold()).children(COLS.iter().map(|(t, w)| cell(*w, (*t).into())));
             let yes_no = |b: bool| SharedString::from(if b { "Yes" } else { "No" });
             let body = rows.iter().map(|r| {
                 let v = &r.revision;
@@ -132,7 +132,7 @@ impl Render for RevisionToolsView {
                     yes_no(v.re_releasable),
                     yes_no(v.re_releasable),
                 ];
-                h_flex().h(px(33.)).border_b_1().border_color(rgb(TABLE_RULE)).children(COLS.iter().zip(texts).map(|((_, w), t)| cell(*w, t)))
+                h_flex().h(px(33.)).border_b_1().border_color(noshape_ui::rule(rgb(TABLE_RULE))).children(COLS.iter().zip(texts).map(|((_, w), t)| cell(*w, t)))
             });
             let can_reset = rows.iter().any(|r| !r.revision.re_releasable);
             v_flex()

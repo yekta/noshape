@@ -262,7 +262,7 @@ impl Render for ShortcutSheet {
                                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close(cx))),
                             ),
                     )
-                    .child(h_flex().flex_none().w(px(599.)).mx_auto().border_b_1().border_color(gpui_kit::rgb(0xd7d7d7)).gap(px(17.)).pt(px(16.)).children(tabs))
+                    .child(h_flex().flex_none().w(px(599.)).mx_auto().border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7))).gap(px(17.)).pt(px(16.)).children(tabs))
                     .child(
                         div()
                             .flex_1()

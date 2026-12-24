@@ -759,7 +759,7 @@ impl PartStudioView {
                         .flex_none()
                         .pl(px(6.))
                         .border_b_1()
-                        .border_color(rgb(0xd7d7d7))
+                        .border_color(noshape_ui::rule(rgb(0xd7d7d7)))
                         .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).text_color(rgb(0x333333)).child("Hide/show context instances"))
                         .child(div().id("hs-close").size(px(28.)).flex().items_center().justify_center().opacity(0.5).cursor_pointer().child(crate::assets::icon("panel-close", 20., cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             if let Some(c) = &mut this.ui.in_context {

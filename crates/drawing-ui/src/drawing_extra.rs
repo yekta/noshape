@@ -137,7 +137,7 @@ fn reference_card(name: &str, version: Option<&str>, in_progress: bool, config: 
         });
     let labels = v_flex().children(config.iter().map(|(k, _)| h_flex().h(px(26.)).child(crate::ui::user_text(k.clone()))));
     let values = v_flex().flex_1().min_w(px(62.)).children(config.iter().enumerate().map(|(i, (_, v))| {
-        h_flex().h(px(26.)).border_b_1().border_color(rgb(0xcccccc)).debug_selector(move || format!("ref-card-value-{i}")).child(crate::ui::user_text(v.clone()))
+        h_flex().h(px(26.)).border_b_1().border_color(noshape_ui::rule(rgb(0xcccccc))).debug_selector(move || format!("ref-card-value-{i}")).child(crate::ui::user_text(v.clone()))
     }));
     v_flex()
         .debug_selector(|| "ref-card".into())
@@ -1052,7 +1052,7 @@ impl DrawingEditor {
             .w(px(W))
             .bg(rgb(0xfafafa))
             .border_r_1()
-            .border_color(rgb(0xd1d1d1))
+            .border_color(noshape_ui::rule(rgb(0xd1d1d1)))
             .text_size(px(13.))
             .child(
                 h_flex()
@@ -1083,7 +1083,7 @@ impl DrawingEditor {
                     ),
             )
             .child(div().h(px(2.)).flex_none().bg(blue))
-            .child(h_flex().h(px(29.)).flex_none().bg(rgb(0xffffff)).border_b_1().border_color(rgb(0xdbdbdb)).child(tab("dr-sort-sheet", "Sort by sheet", !by_ref, cx)).child(tab("dr-sort-ref", "Sort by reference", by_ref, cx)))
+            .child(h_flex().h(px(29.)).flex_none().bg(rgb(0xffffff)).border_b_1().border_color(noshape_ui::rule(rgb(0xdbdbdb))).child(tab("dr-sort-sheet", "Sort by sheet", !by_ref, cx)).child(tab("dr-sort-ref", "Sort by reference", by_ref, cx)))
             .child(div().relative().flex().flex_col().flex_1().min_h_0().child(list).child(strip));
         // Over the canvas's left: the sheet stays where it is (live2 shortcuts-1118 Ctrl+S).
         panel.into_any_element()
@@ -2214,7 +2214,7 @@ impl DrawingEditor {
                     .h(px(28.))
                     .pl(px(11.))
                     .border_b_1()
-                    .border_color(rgb(0xd3d7d9))
+                    .border_color(noshape_ui::rule(rgb(0xd3d7d9)))
                     .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).child("Rename"))
                     .child(div().id("row-rename-ok").w(px(28.)).h(px(27.)).flex().items_center().justify_center().bg(rgb(0x009500)).cursor_pointer().child(crate::drawing_chrome::ok_check(18.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.apply_row_rename(true, cx))))
                     .child(div().id("row-rename-cancel").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.apply_row_rename(false, cx)))),

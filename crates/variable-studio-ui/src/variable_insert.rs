@@ -837,7 +837,7 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
             .flex_none()
             .bg(crate::theme::p().panel)
             .border_b_1()
-            .border_color(rgb(0xd7d7d7))
+            .border_color(noshape_ui::rule(rgb(0xd7d7d7)))
             .child(
                 // Red until a studio is picked (live: "… did not regenerate properly").
                 div()

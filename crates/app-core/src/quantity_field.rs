@@ -488,17 +488,19 @@ impl gpui_kit::Render for QuantityInput {
         // Live: an unfocused box shows its name and value, "Offset Z distance: 0 mm" (hm1222-userflow5 s75).
         let tip = self.spec.label.as_ref().filter(|_| !focused && !invalid).map(|l| format!("{l}: {}", shown.as_deref().unwrap_or(&self.committed)).trim_end().to_string());
         let shift = StepMods { shift: true, ctrl: false };
+        let companion = !invalid && self.companion_focused(window);
+        let line = if invalid { pal.error } else if focused || companion { pal.accent } else { pal.border };
         let field = div()
             .id("qty-field")
             .w_full()
             .relative()
             .border_b_1()
             .border_color(if invalid { pal.error } else { pal.border })
-            .hover(|d| d.border_color(pal.accent))
-            .when(!invalid && self.companion_focused(window), |d| d.border_color(pal.accent))
+            .hover(|d| d.border_color(noshape_ui::hover_line(line, pal.accent)))
+            .when(companion, |d| d.border_color(pal.accent))
             // Live: the focused field has a 2 px blue underline (a 1 px
             // border plus a 1 px line above it).
-            .when(focused && !invalid && !self.spec.canvas, |d| d.border_color(pal.accent).child(div().absolute().left_0().right_0().bottom_0().h(px(1.)).bg(pal.accent)))
+            .when(focused && !invalid && !self.spec.canvas, |d| d.border_color(pal.accent).when(noshape_ui::fields_underlined(), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(px(1.)).bg(pal.accent))))
             .child(div().w_full().when(shown.is_some(), |d| d.opacity(0.)).child(Input::new(&self.state).small().appearance(false).text_size(tsize).px(px(3.)).text_align(TextAlign::Right)))
             .when_some(shown, |d, c| {
                 d.child(
@@ -520,7 +522,11 @@ impl gpui_kit::Render for QuantityInput {
         let canvas = self.spec.canvas;
         let field = match invalid_tip.filter(|_| invalid) {
             Some(_) if canvas => field.relative().bg(pal.error_fill),
-            Some(tip) => field.relative().bg(pal.error_fill).child(div().absolute().left_0().right_0().bottom_0().h(px(1.)).bg(pal.error)).tooltip(crate::ui::tooltip(tip)),
+            Some(tip) => field
+                .relative()
+                .bg(pal.error_fill)
+                .when(noshape_ui::fields_underlined(), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(px(1.)).bg(pal.error)))
+                .tooltip(crate::ui::tooltip(tip)),
             None => field.when_some(tip, |d, t| d.debug_selector(|| format!("value {t}")).tooltip(crate::ui::tooltip(t))),
         };
         // The canvas box: the field framed on all sides instead of underlined.
@@ -528,7 +534,7 @@ impl gpui_kit::Render for QuantityInput {
             // Live: 75 x 26 px with the border.
             noshape_ui::handle_field(field, focused, invalid).h(px(26.)).flex().items_center()
         } else {
-            field
+            field.px(px(0.)).shape_inset(px(0.), noshape_ui::apart(0.)).map(noshape_ui::input_box)
         };
         div()
             .id("qty")

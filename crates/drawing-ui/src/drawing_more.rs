@@ -691,7 +691,7 @@ impl DrawingEditor {
             .w_full()
             .dropdown_caret(true)
             .border_b_1()
-            .border_color(gpui_kit::rgb(0xdddddd))
+            .border_color(noshape_ui::rule(gpui_kit::rgb(0xdddddd)))
             .os_dropdown_menu("dr-bo-mode-dd", true, move |mut m, _, _| {
                 for (label, v) in [("Up to entity", true), ("Blind", false)] {
                     let e = ed.clone();

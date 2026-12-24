@@ -333,6 +333,7 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
                 .cursor_pointer()
                 .border_b(px(3.))
                 .border_color(if on { rgb(BLUE).into() } else { gpui_kit::transparent_white() })
+                .map(|d| noshape_ui::page_tile(d, on))
                 .child(svg().path(crate::assets::icon_path(icon)).w(px(24.)).h(px(48.)).flex_none().text_color(color))
                 .child(v_flex().text_size(px(13.)).line_height(px(20.)).text_color(color).child(first).child(div().italic().child(count)).children(link))
                 .on_click(move |_, window, _| {
@@ -346,7 +347,7 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
             .items_start()
             .pt(px(9.))
             .child(div().w(px(171.)).flex_none().pt(px(2.)).text_size(px(18.)).line_height(px(27.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child(if plan.restore { "Overall restore strategy" } else { "Overall merge strategy" }))
-            .child(h_flex().w(px(656.)).h(px(80.)).border_1().border_color(rgb(0xcccccc)).children(cards.iter().map(|s| card(*s))));
+            .child(h_flex().w(px(656.)).h(px(80.)).border_1().border_color(rgb(0xcccccc)).map(noshape_ui::page_tiles).children(cards.iter().map(|s| card(*s))));
         // The table.
         let change_cell = |c: Change, kept: Option<bool>, id: String, last: &Option<(String, i64)>| {
             let cell = h_flex().id(SharedString::from(id)).w(px(COL_CHANGE)).flex_none().gap(px(4.)).text_size(px(13.)).text_color(pal.text);
@@ -472,7 +473,7 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
             .h(px(36.))
             .pl(px(18.))
             .border_t_1()
-            .border_color(rgb(RULE))
+            .border_color(noshape_ui::rule(rgb(RULE)))
             .text_size(px(16.))
             .font_weight(FontWeight::SEMIBOLD)
             .text_color(pal.text)
@@ -491,7 +492,7 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
             .gap(px(4.))
             .border_t_1()
             .border_b_1()
-            .border_color(rgb(RULE))
+            .border_color(noshape_ui::rule(rgb(RULE)))
             .text_size(px(16.))
             .font_weight(FontWeight::SEMIBOLD)
             .text_color(pal.text)

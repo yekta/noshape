@@ -424,7 +424,7 @@ impl PartStudioView {
         let can_apply = if variable { false } else if custom { !custom_fields[0].read(cx).value().trim().is_empty() } else { picked.is_some() };
         let label = |t: &str| div().flex_none().whitespace_nowrap().pl(px(5.)).pt(px(7.)).text_size(px(12.)).line_height(px(16.)).text_color(gpui_kit::rgb(0x666666)).child(t.to_string());
         // Live (assign-material-05): the name left, the numbers right-aligned.
-        let ro_value = |v: String, right: bool| div().flex_1().h(px(26.)).pt(px(5.)).px(px(3.)).flex().when(right, |d| d.justify_end()).text_size(px(13.33)).text_color(gpui_kit::rgb(0x666666)).border_b_1().border_color(gpui_kit::rgb(0xd7d7d7)).child(v);
+        let ro_value = |v: String, right: bool| div().flex_1().h(px(26.)).pt(px(5.)).px(px(3.)).flex().when(right, |d| d.justify_end()).text_size(px(13.33)).text_color(gpui_kit::rgb(0x666666)).border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7))).child(v);
         // 0 Library, 1 Custom, 2 Variable (live: 93 x 32 each).
         let tab = |id: &'static str, on: bool, which: u8, cx: &mut Context<Self>| {
             let name = ["Library", "Custom", "Variable"][usize::from(which)];
@@ -463,7 +463,7 @@ impl PartStudioView {
                 // (`{"field": "Name"}`, `{"field": "Density (lb/in³)"}`: live material-custom-name-density.)
                 let f = units.label(i);
                 let row = h_flex().pr(px(5.)).child(label(&f));
-                let input = crate::ui_script::mark(div().flex_1().border_b_1().border_color(gpui_kit::rgb(0xd7d7d7)), move || format!("field:{f}"));
+                let input = crate::ui_script::mark(div().flex_1().border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7))), move || format!("field:{f}"));
                 body = body.child(row.child(gpui_kit::base::input::input_frame(input.child(Input::new(st).text_size(px(13.33)).appearance(false)))));
             }
         } else {

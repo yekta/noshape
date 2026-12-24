@@ -656,7 +656,7 @@ impl DrawingEditor {
             .pr(px(if matches!(f.kind, FieldKind::Text) { 6. } else { 20. }))
             .bg(gpui_kit::rgb(0xffffff))
             .border_b_1()
-            .border_color(gpui_kit::rgb(0xdddddd))
+            .border_color(noshape_ui::rule(gpui_kit::rgb(0xdddddd)))
             // Focused (live 1731): a 2 px #1b5ea9 line instead.
             .when(self.drawing_props.focused == Some(i) || self.drawing_props.wt_list == Some(i), |d| d.border_b_2().border_color(gpui_kit::rgb(0x1b5ea9)))
             .text_size(px(13.33))
@@ -1004,7 +1004,7 @@ impl DrawingEditor {
         };
         let section = |title: &'static str| {
             rec_text(title);
-            div().h(px(30.)).flex_none().pl(px(14.)).flex().items_center().bg(gpui_kit::rgb(0xefefef)).border_t_1().border_color(gpui_kit::rgb(0xdddddd)).text_size(px(13.33)).font_weight(FontWeight::MEDIUM).text_color(gpui_kit::rgb(0x333333)).mt(px(4.)).mb(px(8.)).child(title).into_any_element()
+            div().h(px(30.)).flex_none().pl(px(14.)).flex().items_center().bg(gpui_kit::rgb(0xefefef)).border_t_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xdddddd))).text_size(px(13.33)).font_weight(FontWeight::MEDIUM).text_color(gpui_kit::rgb(0x333333)).mt(px(4.)).mb(px(8.)).child(title).into_any_element()
         };
         let precision_items = |cur: Option<u8>, max: usize, set: fn(&mut DrawingProps, Option<u8>)| -> Vec<(String, bool, Act)> {
             (0..=max).map(|k| (precision_label(k), cur == Some(k as u8), std::rc::Rc::new(move |p: &mut DrawingProps| set(p, Some(k as u8))) as Act)).collect()
@@ -1745,7 +1745,7 @@ impl DrawingEditor {
                     .justify_center()
                     .border_t_1()
                     .border_r_1()
-                    .border_color(gpui_kit::rgb(0xadadad))
+                    .border_color(noshape_ui::rule(gpui_kit::rgb(0xadadad)))
                     .cursor_pointer()
                     .when(on, |d| d.bg(crate::theme::light().panel))
                     .when(!on, |d| d.bg(gpui_kit::rgb(0xf4f5f6)).border_b_1().hover(|d| d.bg(gpui_kit::rgb(0xe8e9ea))))
@@ -1773,7 +1773,7 @@ impl DrawingEditor {
                 // Live 1710: a #d1d1d1 line at the left, #dbdbdb at the right
                 // (drawn in the 1 px right padding).
                 .border_l_1()
-                .border_color(gpui_kit::rgb(0xd1d1d1))
+                .border_color(noshape_ui::rule(gpui_kit::rgb(0xd1d1d1)))
                 .pr(px(1.))
                 .child(div().absolute().top_0().bottom_0().right_0().w(px(1.)).bg(gpui_kit::rgb(0xdbdbdb)))
                 .text_color(pal.text)
@@ -1948,7 +1948,7 @@ impl DrawingEditor {
         v_flex()
             .flex_none()
             .border_t_1()
-            .border_color(gpui_kit::rgb(0xdddddd))
+            .border_color(noshape_ui::rule(gpui_kit::rgb(0xdddddd)))
             // Live drawing/160, 1710: an input-like row 4 px under the rule
             // (13.33 px italic, its ink 15 px in, a #ddd underline up to the
             // 26 px DWT button 8 px from the panel's edge), then a 41 px row with the
@@ -1969,7 +1969,7 @@ impl DrawingEditor {
                             .flex_1()
                             .child(div().ml(px(8.)).w(px(301.)).h(px(27.)).px(px(8.)).flex().items_center().rounded(noshape_ui::corner(4.)).bg(gpui_kit::rgb(0xeeeeee)).border_1().border_color(gpui_kit::rgb(0xcccccc)).map(noshape_ui::input_box).text_size(px(14.)).text_color(gpui_kit::rgb(0x555555)).child(div().truncate().child(name.clone())))
                             .into_any_element(),
-                        None => div().flex_1().h(px(26.)).pl(px(14.)).flex().items_center().border_b_1().border_color(gpui_kit::rgb(0xdddddd)).text_size(px(13.33)).italic().text_color(gpui_kit::rgb(0x666666)).child("Update properties from a template...").into_any_element(),
+                        None => div().flex_1().h(px(26.)).pl(px(14.)).flex().items_center().border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xdddddd))).text_size(px(13.33)).italic().text_color(gpui_kit::rgb(0x666666)).child("Update properties from a template...").into_any_element(),
                     })
                     .child(div().id("dp-dwt-tip").tooltip(crate::ui::tooltip("Select a DWT")).child(dwt)),
             )

@@ -558,7 +558,7 @@ impl DrawingEditor {
                         .joined()
                         .gap(px(6.))
                         .border_b_1()
-                        .border_color(gpui_kit::rgb(0xdddddd))
+                        .border_color(noshape_ui::rule(gpui_kit::rgb(0xdddddd)))
                         // Up to 5 frames (help).
                         .child(Button::new("gdt-add").child(div().text_size(px(20.)).child("+")).ghost().small().w(px(50.)).h(px(30.)).text_size(px(20.)).border_1().border_color(gpui_kit::rgb(0xcccccc)).rounded(noshape_ui::corner(4.)).map(noshape_ui::page_button).tooltip("Add frame").disabled(frames >= 5).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                             let row = this.gdt_row(None, &[], "", "", window, cx);

@@ -285,7 +285,7 @@ pub fn panel(on_close: impl Fn(&mut Window, &mut App) + 'static, cx: &App) -> An
                 .px(px(10.))
                 .gap(px(8.))
                 .border_b_1()
-                .border_color(gpui_kit::rgb(0xd7d7d7))
+                .border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7)))
                 .child(div().flex_1().text_size(px(16.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child("Notifications"))
                 .child(
                     h_flex()

@@ -561,7 +561,7 @@ impl Render for AdvancedSearch {
         let at_field = select("adv-at", RESULTS_AT[at].into(), false, &anchors[4])
             .on_click(move |_: &ClickEvent, window, cx| AdvancedSearch::pick_from(RESULTS_AT.iter().map(|s| s.to_string()).collect(), Some(at), under(&a4), v5.clone(), |t, i, _, _| t.results_at = i, window, cx))
             .into_any_element();
-        let group = || v_flex().mx(px(6.)).pt(px(10.)).border_t_1().border_color(rgb(0xcccccc));
+        let group = || v_flex().mx(px(6.)).pt(px(10.)).border_t_1().border_color(noshape_ui::rule(rgb(0xcccccc)));
         let mut added = v_flex();
         for (i, (c, st, on)) in self.extra.iter().enumerate() {
             let c: &'static str = c;

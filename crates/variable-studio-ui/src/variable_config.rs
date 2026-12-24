@@ -451,7 +451,7 @@ impl VariableStudioView {
                         crate::os_menu::open(e.position(), menu, window, cx);
                     }),
             );
-        let mut section = v_flex().border_1().border_color(rgb(GRID)).child(header);
+        let mut section = v_flex().border_1().border_color(noshape_ui::rule(rgb(GRID))).child(header);
         if folded {
             return section.into_any_element();
         }
@@ -485,10 +485,10 @@ impl VariableStudioView {
             return section.when(columns.is_empty(), |d| d.child(notice(false))).into_any_element();
         }
         let shown = cfg.value_of(&cfg.active, &iid).unwrap_or_default();
-        let cell = |w: f32| h_flex().w(px(w)).flex_none().h(px(ROW_H)).px(px(6.)).border_r_1().border_b_1().border_color(rgb(GRID));
+        let cell = |w: f32| h_flex().w(px(w)).flex_none().h(px(ROW_H)).px(px(6.)).border_r_1().border_b_1().border_color(noshape_ui::rule(rgb(GRID)));
         // Header: "Name" over both rows, each column "#L1" over "Value" /
         // "Description" (help config-configured-values-01).
-        let head_cell = |w: f32, h: f32| h_flex().w(px(w)).h(px(h)).flex_none().px(px(6.)).justify_center().bg(rgb(0xeaeaea)).border_r_1().border_b_1().border_color(rgb(GRID)).text_size(px(13.33)).font_weight(noshape_ui::bold()).text_color(pal.text);
+        let head_cell = |w: f32, h: f32| h_flex().w(px(w)).h(px(h)).flex_none().px(px(6.)).justify_center().bg(noshape_ui::head_fill(rgb(0xeaeaea))).border_r_1().border_b_1().border_color(noshape_ui::rule(rgb(GRID))).text_size(px(13.33)).font_weight(noshape_ui::bold()).text_color(pal.text);
         let head_h = if columns.is_empty() { ROW_H } else { 2. * ROW_H };
         let head = h_flex().child(head_cell(NAME_W, head_h).child(if checkbox { "Value" } else { "Name" })).children(columns.iter().map(|c| {
             v_flex().child(head_cell(COL_W, ROW_H).child(format!("#{}", c.variable))).child(head_cell(COL_W, ROW_H).child(if c.field == VsField::Value { "Value" } else { "Description" }))
@@ -823,7 +823,7 @@ impl VariableStudioView {
             .flex_none()
             .bg(crate::theme::p().panel)
             .border_l_1()
-            .border_color(rgb(0xcccccc))
+            .border_color(noshape_ui::rule(rgb(0xcccccc)))
             .child(header)
             .child(div().flex_1().min_h_0().child(body))
             .child(footer)
@@ -1066,7 +1066,7 @@ impl VariableStudioView {
                     };
                     let value = self.cfg_text(format!("box-{iid}"), chosen.clone(), (13.33, FontWeight::NORMAL, pal.text.into()), commit, cx);
                     // Right-aligned (live vs-914 "1 mm").
-                    h_flex().h(px(27.)).child(label(input.name.clone())).child(div().flex_1().flex().text_right().border_b_1().border_color(rgb(0xcccccc)).child(value)).into_any_element()
+                    h_flex().h(px(27.)).child(label(input.name.clone())).child(div().flex_1().flex().text_right().border_b_1().border_color(noshape_ui::rule(rgb(0xcccccc))).child(value)).into_any_element()
                 }
             };
             col = col.child(row);
@@ -1094,7 +1094,7 @@ impl VariableStudioView {
                 .flex_none()
                 .bg(crate::theme::p().panel)
                 .border_r_1()
-                .border_color(rgb(0xd7d7d7))
+                .border_color(noshape_ui::rule(rgb(0xd7d7d7)))
                 .child(h_flex().h(px(36.)).px(px(4.)).child(div().flex_1().text_size(px(13.33)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child("Configurations")).child(tab))
                 .child(col)
                 .into_any_element(),
@@ -1181,7 +1181,7 @@ impl Render for IdsDialog {
             serde_json::json!({ "kind": "modal", "title": title, "fields": fields, "buttons": [ok, "Cancel"] })
         });
         let cell = |w: f32| h_flex().w(px(w)).h(px(34.)).flex_none().px(px(4.)).border_r_1().border_b_1().border_color(grid).text_size(px(14.)).text_color(pal.text);
-        let head = |w: f32, t: &str| cell(w).bg(rgb(0xeaeaea)).justify_center().font_weight(noshape_ui::bold()).child(t.to_string());
+        let head = |w: f32, t: &str| cell(w).bg(noshape_ui::head_fill(rgb(0xeaeaea))).justify_center().font_weight(noshape_ui::bold()).child(t.to_string());
         // Invalid: pink (the Input ID's cell also says why on hover).
         let id_cell = |st: &Entity<InputState>, tip: bool, cx: &App| {
             let err = vsc::id_error(&st.read(cx).value());
@@ -1192,7 +1192,7 @@ impl Render for IdsDialog {
         let table = |title: &str, name_head: &str, rows: Vec<(String, AnyElement)>| {
             let mut t = v_flex().border_l_1().border_t_1().border_color(grid).child(h_flex().child(head(200., name_head)).child(head(366., "Internal ID")));
             for (name, editor) in rows {
-                t = t.child(h_flex().child(cell(200.).bg(rgb(0xf5f5f5)).text_color(pal.text_muted).child(crate::ui::user_text(name))).child(editor));
+                t = t.child(h_flex().child(cell(200.).bg(noshape_ui::head_fill(rgb(0xf5f5f5))).text_color(pal.text_muted).child(crate::ui::user_text(name))).child(editor));
             }
             v_flex().gap(px(4.)).when(multiple, |d| d.child(div().text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(rgb(0x1651b0)).child(title.to_string()))).child(t)
         };
