@@ -2991,7 +2991,12 @@ impl SketchEditor {
         // Never the circle's own centre (live ev1212-bool-union-then-pocket-across-seam s101: the radius click 6 px
         // off it at 0.275 mm/px draws an r1.9 circle).
         let own_centre = self.radius_point().then(|| self.clicks[0].pos);
-        let not_own_centre = |i: &Inference| own_centre.is_none_or(|c| i.position.distance(c) > 1e-9);
+        // (Nor, for a centre point arc's end, a point off its circle or another than the Origin, as above.)
+        let arc = (self.tool == Tool::CenterArc && self.clicks.len() == 2).then(|| (self.clicks[0].pos, self.clicks[0].pos.distance(self.clicks[1].pos)));
+        let not_own_centre = |i: &Inference| {
+            own_centre.is_none_or(|c| i.position.distance(c) > 1e-9)
+                && arc.is_none_or(|(c, r)| on_origin(i) && (i.position.distance(c) - r).abs() <= self.world_per_px * 1e-3)
+        };
         if self.radius_point() {
             all.retain(|i| matches!(i.kind, InferenceKind::Endpoint | InferenceKind::Center) && not_own_centre(i));
             all.extend(self.circle_tangents(sk, p));
@@ -20504,6 +20509,7 @@ mod tests {
     #[test]
     fn a_centre_point_arc_end_on_the_origin_off_its_circle_is_not_coincident() {
         let (mut ed, mut d) = editor(Tool::CenterArc);
+        ed.screen_map = Some((DVec2::ZERO, v(PX, 0.0), v(0.0, -PX)));
         let px = ed.world_per_px;
         let (c, r) = (v(0.01 + px, 0.0), 0.01);
         click(&mut ed, &mut d, c);
@@ -20526,6 +20532,7 @@ mod tests {
     #[test]
     fn a_centre_point_arc_end_on_the_origin_off_its_circle_is_level_with_it() {
         let (mut ed, mut d) = editor(Tool::CenterArc);
+        ed.screen_map = Some((DVec2::ZERO, v(PX, 0.0), v(0.0, -PX)));
         let (c, r) = (v(0.010, 0.005), 0.0099);
         click(&mut ed, &mut d, c);
         click(&mut ed, &mut d, c + v(r, 0.0));
