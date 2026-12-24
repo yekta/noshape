@@ -1181,7 +1181,8 @@ impl FeatureStudioView {
             let c = cell.clone();
             canvas(move |b, _, _| c.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full()
         };
-        let cell = |id: SharedString| h_flex().id(id).relative().flex_none().h(px(32.)).px(px(6.)).gap(px(2.)).rounded(px(noshape_ui::t().radius.control)).cursor_pointer().hover(|d| d.bg(pal.border));
+        let tool = |id: SharedString, on: bool| h_flex().id(id).relative().flex_none().h(px(32.)).px(px(6.)).gap(px(2.)).rounded(px(noshape_ui::t().radius.control)).cursor_pointer().map(|d| noshape_ui::pane_tool(d, on, pal.border));
+        let cell = |id: SharedString| tool(id, false);
         let pos = self.editor.read(cx).cursor_position();
         let symbols = outline_of(self.editor.read(cx));
         let current = symbols.iter().rev().find(|s| s.from <= pos.line as usize + 1).map(Symbol::label);
@@ -1193,10 +1194,9 @@ impl FeatureStudioView {
             .flex_none()
             .child(
                 // Live workflow 26: 149 px for "Module outline", growing with a symbol's name to ~204 px, then truncated.
-                cell("fs-outline-btn".into())
+                tool("fs-outline-btn".into(), self.outline.is_some())
                     .min_w(px(149.))
                     .max_w(px(204.))
-                    .when(self.outline.is_some(), |d| d.bg(pal.border))
                     .tooltip(crate::ui::tooltip("Module outline (cmd+shift+O / ctrl+shift+O)")).map(|d| crate::ui_script::mark(d, || "button:Module outline".into()))
                     .child(os::page_icon(os::GLYPH_OUTLINE, 20., pal.text, cx))
                     .child(div().flex_grow(1.).flex_shrink(1.).min_w_0().truncate().text_size(px(14.)).text_color(pal.text).child(current.unwrap_or_else(|| "Module outline".into())))
@@ -2108,7 +2108,8 @@ impl FeatureStudioView {
             canvas(move |b, _, _| c.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full()
         };
         // Toolbar cells: 32 px, transparent, `#d7d7d7` hover (live toolbar tooltips list).
-        let cell = |id: SharedString| h_flex().id(id).relative().flex_none().h(px(32.)).px(px(6.)).gap(px(2.)).rounded(px(noshape_ui::t().radius.control)).cursor_pointer().hover(|d| d.bg(pal.border));
+        let tool = |id: SharedString, on: bool| h_flex().id(id).relative().flex_none().h(px(32.)).px(px(6.)).gap(px(2.)).rounded(px(noshape_ui::t().radius.control)).cursor_pointer().map(|d| noshape_ui::pane_tool(d, on, pal.border));
+        let cell = |id: SharedString| tool(id, false);
         let tools_anchor: Rc<std::cell::Cell<Bounds<Pixels>>> = Default::default();
         // Fit-to-width stage, re-picked from the last frame's layout; the toolbar is a cached slice: it is the one
         // to draw again (notifying this view alone left the first frame's stage on).
@@ -2170,9 +2171,8 @@ impl FeatureStudioView {
             }
             area.child(crate::ui::tool_separator())
                 .child(
-                    cell("fs-import".into())
+                    tool("fs-import".into(), self.import_panel.is_some())
                         .w(px(32.))
-                        .when(self.import_panel.is_some(), |d| d.bg(pal.border))
                         .tooltip(crate::ui::tooltip("Import")).map(|d| crate::ui_script::mark(d, || "button:Import".into()))
                         .child(os::page_icon(os::GLYPH_FS_IMPORT, 20., pal.text, cx))
                         .child(probe(&self.import_anchor))
@@ -2218,9 +2218,8 @@ impl FeatureStudioView {
                 .child(
                     crate::ui::tool_group(
                         "fs-import-group",
-                        cell("fs-import".into())
+                        tool("fs-import".into(), self.import_panel.is_some())
                             .w(px(32.))
-                            .when(self.import_panel.is_some(), |d| d.bg(pal.border))
                             .tooltip(crate::ui::tooltip("Import")).map(|d| crate::ui_script::mark(d, || "button:Import".into()))
                             .child(os::page_icon(os::GLYPH_FS_IMPORT, 20., pal.text, cx))
                             .child(probe(&self.import_anchor))

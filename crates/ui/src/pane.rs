@@ -116,6 +116,13 @@ pub fn page_option(option: Stateful<Div>, on: bool, fill: impl Into<Hsla>, text:
     option.when(on, |d| d.bg(paint(t.state.selected)).text_color(paint(t.text.selected))).when(!on, |d| d.hover(move |d| d.bg(hover)))
 }
 
+/// A tool of a bar a screen draws itself, `on` while what it opens is there; `own` is either fill in Classic.
+pub fn pane_tool(cell: Stateful<Div>, on: bool, own: impl Into<Hsla>) -> Stateful<Div> {
+    let own = own.into();
+    let [lit, hover] = if floating() { [t().shell.rail_on, t().state.hover].map(paint) } else { [own; 2] };
+    apart_across(cell, 0.).when(on, |d| d.bg(lit)).when(!on || !floating(), |d| d.hover(move |d| d.bg(hover)))
+}
+
 /// The settings of a small panel under its header, as far apart as a dialog's.
 pub fn pane_form<E: Styled>(body: E) -> E {
     let look = &t().form;
