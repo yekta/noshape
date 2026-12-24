@@ -2853,7 +2853,7 @@ impl PartStudioView {
             })
         });
         let field = gpui_kit::component::input::Input::new(st).appearance(false).text_size(px(13.33)).h(px(25.));
-        let help = div().size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(11.)).font_weight(FontWeight::BOLD).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x888888)));
+        let help = div().size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(11.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x888888)));
         Some(
             v_flex()
                 .id("dyn-suppression")
@@ -3053,7 +3053,7 @@ impl PartStudioView {
                 .border_r_1()
                 .border_color(line)
                 .cursor_pointer()
-                .child(div().flex_1().px(px(6.)).text_size(px(12.)).font_weight(FontWeight::BOLD).child(label))
+                .child(div().flex_1().px(px(6.)).text_size(px(12.)).font_weight(noshape_ui::bold()).child(label))
                 .child(div().size(px(30.)).flex().items_center().justify_center().children(icon.map(|i| crate::ui::glyph(i, 20., pal.text))))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     let (c, d) = this.ui.regen_sort;
@@ -3125,9 +3125,10 @@ impl PartStudioView {
                     .h(px(31.))
                     .px(px(6.))
                     .bg(gpui_kit::rgb(0xeeeeee))
+                    .map(noshape_ui::page_foot)
                     .text_size(px(11.))
                     .child("Total regen time: ")
-                    .child(div().font_weight(FontWeight::BOLD).child(crate::ui::regen_time_text(total))),
+                    .child(div().font_weight(noshape_ui::bold()).child(crate::ui::regen_time_text(total))),
             )
             .into_any_element()
     }
@@ -4424,7 +4425,7 @@ impl PartStudioView {
                     .pl(px(6.))
                     .pr(px(20.))
                     .when(i % 2 == 1, |d| d.bg(gpui_kit::rgba(0xffffff59)))
-                    .child(div().truncate().text_size(px(13.33)).text_color(pal.text).when(so.index == Some(i), |d| d.font_weight(FontWeight::BOLD)).child(labeler(r)))
+                    .child(div().truncate().text_size(px(13.33)).text_color(pal.text).when(so.index == Some(i), |d| d.font_weight(noshape_ui::bold())).child(labeler(r)))
                     // Hovering a row pre-highlights its entity (Onshape
                     // onMouseEnteredSelection); the bold row stays.
                     .on_hover(cx.listener(move |this, h: &bool, _, cx| {

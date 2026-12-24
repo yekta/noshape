@@ -181,7 +181,7 @@ impl DrawingEditor {
                 .border_color(rule)
                 .cursor_pointer()
                 .child(crate::ui::glyph(if closed { "expander-right" } else { "expander-down" }, 12., ink))
-                .child(div().text_size(px(16.)).font_weight(FontWeight::BOLD).text_color(ink).child(label))
+                .child(div().text_size(px(16.)).font_weight(noshape_ui::bold()).text_color(ink).child(label))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if id == "it-datums" {
                         this.insp_table.datums_closed = !this.insp_table.datums_closed;
@@ -195,7 +195,7 @@ impl DrawingEditor {
         let cell = |text: SharedString, w: f32, grey: bool| div().w(px(w)).h(px(34.)).flex_none().px(px(3.)).flex().items_center().overflow_hidden().whitespace_nowrap().text_ellipsis().border_r_1().border_color(rule).when(grey, |d| d.bg(gpui_kit::rgb(0xf6f6f6))).child(text);
         let sheet_name = |n: usize| format!("{} ({n})", self.drawing.sheets.get(n - 1).map(|s| s.name.as_str()).unwrap_or(""));
         let table = |rows: &[noshape_model::drawing::inspection::InspectionRow], key: &'static str, cx: &mut Context<Self>| -> AnyElement {
-            let mut header = h_flex().h(px(34.)).bg(gpui_kit::rgb(0xebebeb)).border_b_1().border_color(gpui_kit::rgb(0xdddddd)).text_size(px(14.)).font_weight(FontWeight::BOLD).text_color(ink);
+            let mut header = h_flex().h(px(34.)).bg(gpui_kit::rgb(0xebebeb)).border_b_1().border_color(gpui_kit::rgb(0xdddddd)).text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(ink);
             for (c, w) in COLS {
                 header = header.child(cell(c.into(), w, false));
             }
@@ -217,7 +217,7 @@ impl DrawingEditor {
                         cell(if empty { "--".into() } else { number.clone().into() }, COLS[0].1, false)
                             .id((key, i))
                             .map(|d| crate::ui_script::mark(d, move || format!("panel_row:{nominal}")))
-                            .font_weight(FontWeight::BOLD)
+                            .font_weight(noshape_ui::bold())
                             .on_click(cx.listener(move |this, e: &ClickEvent, w, cx| {
                                 if e.click_count() >= 2 && !n2.is_empty() && !n2.contains('.') {
                                     this.edit_table_number(rk, n2.clone(), w, cx);
@@ -284,7 +284,7 @@ impl DrawingEditor {
             .text_size(px(14.))
             .line_height(px(20.))
             .text_color(gpui_kit::rgb(0x31708f))
-            .child(div().font_weight(FontWeight::BOLD).child(DATUMS_EMPTY.0))
+            .child(div().font_weight(noshape_ui::bold()).child(DATUMS_EMPTY.0))
             .child(div().child(DATUMS_EMPTY.1));
         let chars_info = v_flex()
             .m(px(5.))
@@ -298,7 +298,7 @@ impl DrawingEditor {
             .text_size(px(14.))
             .line_height(px(20.))
             .text_color(gpui_kit::rgb(0x31708f))
-            .child(div().font_weight(FontWeight::BOLD).child(CHARS_EMPTY.0))
+            .child(div().font_weight(noshape_ui::bold()).child(CHARS_EMPTY.0))
             .child(div().child(CHARS_EMPTY.1));
         let (dc, cc) = (self.insp_table.datums_closed, self.insp_table.chars_closed);
         // The panel's texts in reading order for the ui-parity runner (live2 drw-inspection-table-*; its 8 columns all
@@ -367,7 +367,7 @@ impl DrawingEditor {
                 .border_y_1()
                 .border_color(gpui_kit::hsla(0., 0., 0., 0.1))
                 .child(crate::ui::glyph("expander-down", 12., gpui_kit::rgb(0x333333)))
-                .child(div().text_size(px(16.)).font_weight(FontWeight::BOLD).text_color(gpui_kit::rgb(0x333333)).child(label))
+                .child(div().text_size(px(16.)).font_weight(noshape_ui::bold()).text_color(gpui_kit::rgb(0x333333)).child(label))
         };
         let mut models: Vec<String> = vec!["Current sheet".into(), "All models".into()];
         // The source tab behind each entry after the two fixed ones.
@@ -404,7 +404,7 @@ impl DrawingEditor {
         let rows = self.mbd_status_rows(current, current.checked_sub(2).and_then(|k| model_tabs.get(k).copied()), cx);
         let missing: Vec<&noshape_model::drawing::mbd::MbdRow> = rows.iter().filter(|r| !r.visible).collect();
         let header = |cells: &[&'static str]| {
-            h_flex().h(px(30.)).bg(gpui_kit::rgb(0xf5f5f5)).border_b_1().border_color(gpui_kit::rgb(0xdddddd)).children(cells.iter().map(|c| div().w(px(140.)).px(px(3.)).text_size(px(14.)).font_weight(FontWeight::BOLD).text_color(gpui_kit::rgb(0x333333)).child(*c)))
+            h_flex().h(px(30.)).bg(gpui_kit::rgb(0xf5f5f5)).border_b_1().border_color(gpui_kit::rgb(0xdddddd)).children(cells.iter().map(|c| div().w(px(140.)).px(px(3.)).text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(gpui_kit::rgb(0x333333)).child(*c)))
         };
         // Missing datums in Datums (Name), missing dimensions in
         // Characteristics (Type, Nominal Value, Tolerance, Upper / Lower
@@ -491,7 +491,7 @@ impl DrawingEditor {
                     .text_size(px(14.))
                     .line_height(px(20.))
                     .text_color(gpui_kit::rgb(0x31708f))
-                    .child(div().font_weight(FontWeight::BOLD).child(headline))
+                    .child(div().font_weight(noshape_ui::bold()).child(headline))
                     .children(message.1.map(|t| div().child(t))),
             )
             .into_any_element()

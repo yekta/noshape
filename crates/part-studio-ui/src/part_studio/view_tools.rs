@@ -203,7 +203,7 @@ impl PartStudioView {
                 // Live menus/tool-search-export.png: 24 px down to the results.
                 .pb(px(24.))
                 .gap(px(10.))
-                .child(div().text_size(px(14.)).font_weight(FontWeight::BOLD).text_color(pal.text).child("Did you mean:"))
+                .child(div().text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Did you mean:"))
                 .children(suggested.into_iter().enumerate().map(|(i, tool)| {
                     let name = tool.trim();
                     div()
@@ -275,7 +275,7 @@ impl PartStudioView {
                         ),
                 )
                 .when(recents && nothing, |d| {
-                    d.child(div().debug_selector(|| "tool-search-start".into()).h(px(42.)).flex().items_center().justify_center().text_size(px(14.)).font_weight(FontWeight::BOLD).text_color(pal.text).child("Start typing to search tools"))
+                    d.child(div().debug_selector(|| "tool-search-start".into()).h(px(42.)).flex().items_center().justify_center().text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Start typing to search tools"))
                 })
                 .children(suggestions.filter(|_| !self.palette_query.trim().is_empty()))
                 .when(!self.palette_query.trim().is_empty() && nothing, |d| {
@@ -292,7 +292,7 @@ impl PartStudioView {
                                 .flex_none()
                                 .gap(px(2.))
                                 // Live 10-27: a bold "Recently used" centred over the rows.
-                                .when(recents, |d| d.child(div().debug_selector(|| "tool-search-recent".into()).h(px(22.)).flex_none().flex().items_center().justify_center().text_size(px(14.)).font_weight(FontWeight::BOLD).text_color(pal.text).child("Recently used")))
+                                .when(recents, |d| d.child(div().debug_selector(|| "tool-search-recent".into()).h(px(22.)).flex_none().flex().items_center().justify_center().text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Recently used")))
                                 .children(rows),
                         )
                         .child(div().w(px(1.)).ml(px(12.)).h(px(142.)).bg(gpui_kit::rgb(0xcccccc)))
@@ -317,7 +317,7 @@ impl PartStudioView {
                             this.ui.palette_no_highlight = !this.ui.palette_no_highlight;
                             cx.notify();
                         })))
-                        .child(div().size(px(14.)).ml(px(6.)).rounded_full().flex().items_center().justify_center().text_size(px(11.)).font_weight(FontWeight::BOLD).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0xaaaaaa)))),
+                        .child(div().size(px(14.)).ml(px(6.)).rounded_full().flex().items_center().justify_center().text_size(px(11.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0xaaaaaa)))),
                 );
         Some(
             div()

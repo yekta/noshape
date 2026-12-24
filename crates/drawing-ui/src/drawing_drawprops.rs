@@ -143,6 +143,7 @@ fn select_field(id: &'static str, current: String, w: f32) -> Stateful<Div> {
         .bg(gpui_kit::rgb(0xffffff))
         .border_b_1()
         .border_color(gpui_kit::rgb(0xdddddd))
+        .map(noshape_ui::input_box)
         .text_size(px(13.33))
         .text_color(gpui_kit::rgb(0x555555))
         .cursor_pointer()
@@ -1843,7 +1844,7 @@ impl DrawingEditor {
                 .justify_center()
                 .bg(gpui_kit::rgb(if on { 0xcfdbe5 } else { 0xf5f5f5 }))
                 .when(on, |d| d.child(div().absolute().top(px(1.)).left(px(1.)).right(px(1.)).bottom(px(1.)).border_1().border_color(gpui_kit::rgb(0x1b5faa))))
-                .child(div().text_size(px(22.)).font_weight(FontWeight::BOLD).when(italic, |d| d.italic()).text_color(gpui_kit::rgb(0x333333)).child(glyph))
+                .child(div().text_size(px(22.)).font_weight(noshape_ui::bold()).when(italic, |d| d.italic()).text_color(gpui_kit::rgb(0x333333)).child(glyph))
                 .when(shx, |d| d.opacity(0.4))
                 .when(!shx, |d| {
                     d.cursor_pointer().on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -1877,7 +1878,7 @@ impl DrawingEditor {
                 .cursor_pointer()
                 .bg(gpui_kit::rgb(if on { 0xcfdbe5 } else { 0xf5f5f5 }))
                 .when(on, |d| d.child(div().absolute().top(px(1.)).left(px(1.)).right(px(1.)).bottom(px(1.)).border_1().border_color(gpui_kit::rgb(0x1b5faa))))
-                .child(div().text_size(px(22.)).font_weight(FontWeight::BOLD).when(italic, |d| d.italic()).text_color(gpui_kit::rgb(0x333333)).child(glyph))
+                .child(div().text_size(px(22.)).font_weight(noshape_ui::bold()).when(italic, |d| d.italic()).text_color(gpui_kit::rgb(0x333333)).child(glyph))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     this.set_drawing_prop(&move |p| {
                         let r = row_text_mut(p, k, header);

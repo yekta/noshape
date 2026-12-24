@@ -493,7 +493,7 @@ impl AssemblyView {
         let dof_key = |m: &MateId, ix: &u8| format!("{m:?}-{ix}");
         let dof_w: Vec<f32> = drivers.iter().map(|(m, ix)| crate::ui::col_w(T, &dof_key(m, ix), 140.)).collect();
         // Header: Name (spanning both levels) + mate name over DOF label.
-        let mut head = h_flex().items_start().border_l_1().border_color(border).bg(head_bg).font_weight(FontWeight::BOLD);
+        let mut head = h_flex().items_start().border_l_1().border_color(border).bg(head_bg).font_weight(noshape_ui::bold());
         // Live 155 (qa5 NP2): with drivers, "Name" sits in the lower row of a
         // #eaeaea cell; the mate and degree-of-freedom cells are #d7d7d7.
         let driver_bg = rgb(0xd7d7d7);
@@ -630,7 +630,7 @@ impl AssemblyView {
                                 .text_color(pal.text_muted)
                                 .debug_selector(|| "np-empty".into())
                                 .child(div().text_center().child("Add named positions to precisely locate parts and subassemblies. Create multiple positional variations of an assembly to capture mate positions and subassembly positions."))
-                                .child(div().id("np-learn").debug_selector(|| "np-learn".into()).mt(px(4.)).font_weight(FontWeight::BOLD).text_color(rgb(0x094174)).underline().cursor_pointer().child("Learn more about assembly named positions.").on_click(|_, _, cx| noshape_app_core::help::open("Named positions", cx))),
+                                .child(div().id("np-learn").debug_selector(|| "np-learn".into()).mt(px(4.)).font_weight(noshape_ui::bold()).text_color(rgb(0x094174)).underline().cursor_pointer().child("Learn more about assembly named positions.").on_click(|_, _, cx| noshape_app_core::help::open("Named positions", cx))),
                         )
                     })
                     .when(drivers.is_empty() && asm.position_subs.is_empty() && !asm.named_positions.is_empty(), |d| {
@@ -647,7 +647,7 @@ impl AssemblyView {
                                 .border_color(pal.info_outline)
                                 .text_size(px(14.))
                                 .text_color(pal.info_text)
-                                .child(div().font_weight(FontWeight::BOLD).child("Capture variants of the assembly as named positions"))
+                                .child(div().font_weight(noshape_ui::bold()).child("Capture variants of the assembly as named positions"))
                                 .child("Position instances in the graphics area and define driving mates."),
                         )
                     }),
@@ -660,6 +660,7 @@ impl AssemblyView {
                     .border_t_1()
                     .border_l_1()
                     .border_color(rgb(0xcccccc))
+                    .map(noshape_ui::page_foot)
                     .child(
                         h_flex().flex_1().justify_center().child(
                             div()
@@ -685,7 +686,7 @@ impl AssemblyView {
                                 .map(|d| crate::ui_script::mark(d, || "button:Add a new named position for this assembly".into())),
                         ),
                     )
-                    .child(div().pr(px(10.)).child(div().size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(11.)).font_weight(FontWeight::BOLD).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0xaaaaaa))))),
+                    .child(div().pr(px(10.)).child(div().size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(11.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0xaaaaaa))))),
             )
             .into_any_element()
     }
@@ -835,7 +836,7 @@ impl AssemblyView {
                             .child(list),
                     ),
                 )
-                .child(h_flex().h(px(22.)).justify_end().pr(px(4.)).child(div().size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(11.)).font_weight(FontWeight::BOLD).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x888888)))))
+                .child(h_flex().h(px(22.)).justify_end().pr(px(4.)).child(div().size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(11.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x888888)))))
                 .into_any_element(),
         )
     }

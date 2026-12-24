@@ -541,7 +541,7 @@ pub fn message_bubble(id: impl Into<ElementId>, kind: impl Into<BubbleKind>, mes
                 .items_center()
                 .cursor_pointer()
                 .text_size(px(21.))
-                .font_weight(FontWeight::BOLD)
+                .font_weight(noshape_ui::bold())
                 .text_color(noshape_ui::paint(tone.close))
                 .child("×")
                 .on_click(on_close),

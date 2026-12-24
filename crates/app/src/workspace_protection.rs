@@ -110,7 +110,7 @@ pub fn open_dialog(doc: Entity<DocModel>, branch: BranchId, window: &mut Window,
                             .border_color(pal.info_outline)
                             .line_height(px(21.))
                             .text_color(info)
-                            .child(div().font_weight(FontWeight::BOLD).child("Workspace protection restrictions"))
+                            .child(div().font_weight(noshape_ui::bold()).child("Workspace protection restrictions"))
                             .child(div().child("Workspace protection applies restrictions to how a workspace can be edited. This option currently restricts the following actions in a workspace:"))
                             .child(bullets(&["Restrict geometry changes to merges only", "Restrict drawings changes to merges only", "Restrict metadata changes to merges only", "Restrict adding new tabs to merges only"]))
                             .child(div().mt(px(14.)).child("Actions that are allowed in this workspace:"))
@@ -120,7 +120,7 @@ pub fn open_dialog(doc: Entity<DocModel>, branch: BranchId, window: &mut Window,
                                     .id("ws-protect-learn")
                                     .map(|d| noshape_app_core::ui_script::mark(d, || "button:Learn more about workspace protection".into()))
                                     .mt(px(14.))
-                                    .font_weight(FontWeight::BOLD)
+                                    .font_weight(noshape_ui::bold())
                                     .underline()
                                     .cursor_pointer()
                                     .child("Learn more about workspace protection")
@@ -167,7 +167,7 @@ pub fn render_banner(doc: &Entity<DocModel>, part_studio: bool, cx: &App) -> Opt
         return None;
     }
     let pal = p();
-    let help = div().size(px(18.)).flex_none().rounded_full().flex().items_center().justify_center().text_size(px(12.)).font_weight(FontWeight::BOLD).child(crate::ui::glyph("help-dot", 20.0, crate::theme::help_dot(0x999999)));
+    let help = div().size(px(18.)).flex_none().rounded_full().flex().items_center().justify_center().text_size(px(12.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 20.0, crate::theme::help_dot(0x999999)));
     let bar = h_flex().id("protected-banner").h(px(32.)).px(px(20.)).gap(px(10.)).bg(rgb(0xffffff)).border_1().border_t_0().border_color(rgb(0xcccccc)).rounded_b(px(6.)).text_size(px(14.)).font_weight(FontWeight::SEMIBOLD).text_color(rgb(0x333333));
     Some(if part_studio {
         let d = doc.clone();

@@ -654,6 +654,7 @@ impl VisibilityDialog {
             .bg(gpui_kit::rgb(HEADER_FILL))
             .border_b_1()
             .border_color(gpui_kit::rgb(BORDER))
+            .map(noshape_ui::page_head)
             .when(!expanded, |d| d.rounded_b(noshape_ui::corner(5.)))
             .child(
                 div()
@@ -685,7 +686,7 @@ impl VisibilityDialog {
                         .py(px(12.))
                         .px(px(14.))
                         .text_size(px(14.))
-                        .child(div().font_weight(FontWeight::BOLD).child("No conditions created. Input is always shown."))
+                        .child(div().font_weight(noshape_ui::bold()).child("No conditions created. Input is always shown."))
                         .child(div().ml(px(10.)).child(self.add_button(SharedString::from(format!("vis-addc-{id}")), "Add condition", "Add a visibility condition for this configuration input", can_add, Rc::new(move |this: &mut Self| this.change(k, |v| v.conditions.push(blank()))), cx))),
                 ),
             );
@@ -704,7 +705,7 @@ impl VisibilityDialog {
                             .py(px(12.))
                             .px(px(14.))
                             .text_size(px(14.))
-                            .child(div().font_weight(FontWeight::BOLD).child("No option rules created. All options are always shown."))
+                            .child(div().font_weight(noshape_ui::bold()).child("No option rules created. All options are always shown."))
                             .child(div().ml(px(10.)).child(self.add_button(SharedString::from(format!("vis-addr-{id}")), "Add option rule", "Add a visibility rule for the options of this configuration input", can_rule, Rc::new(move |this: &mut Self| this.add_rule(k)), cx))),
                     ),
                 );
@@ -868,7 +869,7 @@ impl VisibilityDialog {
         // Incomplete conditions don't count yet (Onshape disables the preview
         // until every condition is valid).
         let (vis, eff) = self.complete_only().visibility(&self.preview);
-        let mut col = v_flex().p(px(25.)).gap(px(2.)).child(div().mb(px(10.)).text_size(px(14.)).font_weight(FontWeight::BOLD).text_color(pal.text).child("Configurations"));
+        let mut col = v_flex().p(px(25.)).gap(px(2.)).child(div().mb(px(10.)).text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Configurations"));
         for (k, (input, v)) in self.cfg.inputs.iter().zip(&vis).enumerate() {
             if !v.visible && !self.show_hidden {
                 continue;
@@ -911,6 +912,7 @@ impl VisibilityDialog {
                         .justify_between()
                         .border_b_1()
                         .border_color(gpui_kit::rgb(if open { TITLE } else { 0xd7d7d7 }))
+                        .map(noshape_ui::input_box)
                         .when(!v.visible, |d| d.opacity(0.75))
                         .child(div().truncate().child(crate::ui::user_text(name)))
                         .child(crate::ui::glyph("ui-caret-down", 9., pal.text))
@@ -1092,6 +1094,7 @@ impl Render for VisibilityDialog {
                     .bg(gpui_kit::rgb(HEADER_FILL))
                     .border_1()
                     .border_color(gpui_kit::rgb(BORDER))
+                    .map(noshape_ui::page_head)
                     .rounded_b(noshape_ui::corner(5.))
                     .child(div().ml(px(5.)).text_size(px(16.)).text_color(pal.text).truncate().child(names))
                     .child(div().id("vis-always-info").child(crate::assets::icon("performance-info", 15., cx)).tooltip(crate::ui::tooltip("These configuration inputs will always be visible"))),

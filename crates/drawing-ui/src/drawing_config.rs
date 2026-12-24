@@ -232,6 +232,7 @@ impl DrawingEditor {
                         .border_b_1()
                         .border_color(gpui_kit::rgb(0xdddddd))
                         .rounded(px(0.))
+                        .map(noshape_ui::input_box)
                         .os_dropdown_menu(SharedString::from(format!("change-config-dd-{i}")), true, move |mut m, _, _| {
                             for (oid, name) in &opts {
                                 let (e, iid, oid) = (ed.clone(), iid.clone(), oid.clone());

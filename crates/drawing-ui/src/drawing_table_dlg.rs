@@ -689,6 +689,7 @@ impl DrawingEditor {
                                     .px(px(4.))
                                     .border_b_1()
                                     .border_color(gpui_kit::rgb(0xdddddd))
+                                    .map(noshape_ui::input_box)
                                     .cursor_pointer()
                                     .text_size(px(12.))
                                     .child(div().flex_1().min_w_0().truncate().child(crate::ui::user_text(studio)))
@@ -737,7 +738,7 @@ impl DrawingEditor {
                     if names.len() == 1 {
                         return v.child(row("Sheet", div().text_size(px(12.)).child(name).into_any_element()));
                     }
-                    let sheet = Button::new("table-dlg-sheet").accessibility_label(name.clone()).child(div().text_size(px(13.33)).child(name)).ghost().small().w(px(208.)).h(px(25.)).text_color(gpui_kit::rgb(0x333333)).dropdown_caret(true).border_b_1().border_color(gpui_kit::rgb(0xdddddd)).rounded(px(0.)).os_dropdown_menu("table-dlg-sheet-dd", true, move |mut m, _, _| {
+                    let sheet = Button::new("table-dlg-sheet").accessibility_label(name.clone()).child(div().text_size(px(13.33)).child(name)).ghost().small().w(px(208.)).h(px(25.)).text_color(gpui_kit::rgb(0x333333)).dropdown_caret(true).border_b_1().border_color(gpui_kit::rgb(0xdddddd)).rounded(px(0.)).map(noshape_ui::input_box).os_dropdown_menu("table-dlg-sheet-dd", true, move |mut m, _, _| {
                         for (i, n) in names.iter().enumerate() {
                             let e = ed.clone();
                             m = m.item(crate::os_menu::OsMenuItem::new(n.clone()).checked(i == cur).on_click(move |_, _, cx| {

@@ -360,6 +360,7 @@ impl VariableStudioView {
             .bg(rgb(0xeaeaea))
             .border_b_1()
             .border_color(rgb(GRID))
+            .map(noshape_ui::page_head)
             .child(
                 div()
                     .id(SharedString::from(format!("vcfg-fold-{iid}")))
@@ -474,7 +475,7 @@ impl VariableStudioView {
                 .border_color(pal.info_outline)
                 .text_size(px(14.))
                 .text_color(pal.info_text)
-                .child(div().font_weight(FontWeight::BOLD).child("No variables are configured"))
+                .child(div().font_weight(noshape_ui::bold()).child("No variables are configured"))
                 .when(second, |d| d.child("Right click a variable value or description to configure them."))
                 .map(|d| crate::ui_script::mark_note(d, || if second { "No variables are configured Right click a variable value or description to configure them.".into() } else { "No variables are configured".into() }))
         };
@@ -487,7 +488,7 @@ impl VariableStudioView {
         let cell = |w: f32| h_flex().w(px(w)).flex_none().h(px(ROW_H)).px(px(6.)).border_r_1().border_b_1().border_color(rgb(GRID));
         // Header: "Name" over both rows, each column "#L1" over "Value" /
         // "Description" (help config-configured-values-01).
-        let head_cell = |w: f32, h: f32| h_flex().w(px(w)).h(px(h)).flex_none().px(px(6.)).justify_center().bg(rgb(0xeaeaea)).border_r_1().border_b_1().border_color(rgb(GRID)).text_size(px(13.33)).font_weight(FontWeight::BOLD).text_color(pal.text);
+        let head_cell = |w: f32, h: f32| h_flex().w(px(w)).h(px(h)).flex_none().px(px(6.)).justify_center().bg(rgb(0xeaeaea)).border_r_1().border_b_1().border_color(rgb(GRID)).text_size(px(13.33)).font_weight(noshape_ui::bold()).text_color(pal.text);
         let head_h = if columns.is_empty() { ROW_H } else { 2. * ROW_H };
         let head = h_flex().child(head_cell(NAME_W, head_h).child(if checkbox { "Value" } else { "Name" })).children(columns.iter().map(|c| {
             v_flex().child(head_cell(COL_W, ROW_H).child(format!("#{}", c.variable))).child(head_cell(COL_W, ROW_H).child(if c.field == VsField::Value { "Value" } else { "Description" }))
@@ -608,7 +609,7 @@ impl VariableStudioView {
         let link = |id: &'static str, t: &'static str| {
             div()
                 .id(id)
-                .font_weight(FontWeight::BOLD)
+                .font_weight(noshape_ui::bold())
                 .text_color(rgb(0x094174))
                 .underline()
                 .cursor_pointer()
@@ -646,7 +647,7 @@ impl VariableStudioView {
                         .border_color(pal.info_outline)
                         .text_size(px(14.))
                         .text_color(pal.info_text)
-                        .child(div().font_weight(FontWeight::BOLD).child("This Variable Studio is automatically referenced in this workspace"))
+                        .child(div().font_weight(noshape_ui::bold()).child("This Variable Studio is automatically referenced in this workspace"))
                         .child("To add configurations, first disable the \"Insert into all Part Studios and Assemblies\" option. This may affect regeneration.")
                         .map(|d| crate::ui_script::mark_message(d, || "This Variable Studio is automatically referenced in this workspace To add configurations, first disable the \"Insert into all Part Studios and Assemblies\" option. This may affect regeneration.".into())),
                 )
@@ -811,10 +812,11 @@ impl VariableStudioView {
             .bg(rgb(0xf5f5f5))
             .border_t_1()
             .border_color(rgb(0xd7d7d7))
+            .map(noshape_ui::page_foot)
             .child(div().flex_1())
             .children(add)
             .child(div().flex_1())
-            .child(div().size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(10.)).font_weight(FontWeight::BOLD).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x999999))));
+            .child(div().size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(10.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x999999))));
         v_flex()
             .w(px(PANEL_W))
             .h_full()
@@ -1030,7 +1032,7 @@ impl VariableStudioView {
                         .id(SharedString::from(format!("vcfg-box-{iid}")))
                         .h(px(27.))
                         .child(label(input.name.clone()))
-                        .child(h_flex().flex_1().h(px(24.)).border_b_1().border_color(rgb(0xcccccc)).cursor_pointer().text_size(px(13.33)).text_color(pal.text).child(div().flex_1().truncate().child(shown)).child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text)))
+                        .child(h_flex().flex_1().h(px(24.)).border_b_1().border_color(rgb(0xcccccc)).map(noshape_ui::input_box).cursor_pointer().text_size(px(13.33)).text_color(pal.text).child(div().flex_1().truncate().child(shown)).child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text)))
                         .on_click(move |e: &ClickEvent, window, cx| {
                             let (opts, v, iid, chosen) = (opts.clone(), v.clone(), iid.clone(), chosen.clone());
                             let menu = crate::os_menu::OsMenu::build(window, cx, move |mut m, _, _| {
@@ -1179,7 +1181,7 @@ impl Render for IdsDialog {
             serde_json::json!({ "kind": "modal", "title": title, "fields": fields, "buttons": [ok, "Cancel"] })
         });
         let cell = |w: f32| h_flex().w(px(w)).h(px(34.)).flex_none().px(px(4.)).border_r_1().border_b_1().border_color(grid).text_size(px(14.)).text_color(pal.text);
-        let head = |w: f32, t: &str| cell(w).bg(rgb(0xeaeaea)).justify_center().font_weight(FontWeight::BOLD).child(t.to_string());
+        let head = |w: f32, t: &str| cell(w).bg(rgb(0xeaeaea)).justify_center().font_weight(noshape_ui::bold()).child(t.to_string());
         // Invalid: pink (the Input ID's cell also says why on hover).
         let id_cell = |st: &Entity<InputState>, tip: bool, cx: &App| {
             let err = vsc::id_error(&st.read(cx).value());
@@ -1192,7 +1194,7 @@ impl Render for IdsDialog {
             for (name, editor) in rows {
                 t = t.child(h_flex().child(cell(200.).bg(rgb(0xf5f5f5)).text_color(pal.text_muted).child(crate::ui::user_text(name))).child(editor));
             }
-            v_flex().gap(px(4.)).when(multiple, |d| d.child(div().text_size(px(14.)).font_weight(FontWeight::BOLD).text_color(rgb(0x1651b0)).child(title.to_string()))).child(t)
+            v_flex().gap(px(4.)).when(multiple, |d| d.child(div().text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(rgb(0x1651b0)).child(title.to_string()))).child(t)
         };
         let id_rows = vec![(self.input_name.clone(), id_cell(&self.id, true, cx).into_any_element())];
         let option_rows: Vec<(String, AnyElement)> = self.rows.iter().map(|(_, name, st)| (name.clone(), id_cell(st, false, cx).into_any_element())).collect();

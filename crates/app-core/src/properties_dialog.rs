@@ -1778,7 +1778,7 @@ pub fn open_instance_properties(instance: String, designator: String, on_save: i
                             v_flex()
                                 .px(px(16.))
                                 .gap(px(5.))
-                                .child(div().text_size(px(14.)).font_weight(FontWeight::BOLD).text_color(rgb(0x333333)).child("Reference designator"))
+                                .child(div().text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(rgb(0x333333)).child("Reference designator"))
                                 .child(Input::new(&st).h(px(34.)).text_size(px(14.))),
                         ),
                 )

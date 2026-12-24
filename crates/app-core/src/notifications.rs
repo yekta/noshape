@@ -175,7 +175,7 @@ pub fn bell_button(open: bool, toggle: impl Fn(&mut Window, &mut App) + 'static,
         .tooltip(crate::ui::tooltip("Notifications"))
         .child(crate::assets::icon("bell", 20., cx))
         .children(badge(count).map(|b| {
-            div().absolute().top(px(2.)).right(px(0.)).min_w(px(15.)).h(px(15.)).px(px(3.)).rounded_full().bg(gpui_kit::rgb(0x1651b0)).flex().items_center().justify_center().text_size(px(10.)).font_weight(FontWeight::BOLD).text_color(gpui_kit::rgb_static(0xffffff)).child(b)
+            div().absolute().top(px(2.)).right(px(0.)).min_w(px(15.)).h(px(15.)).px(px(3.)).rounded_full().bg(gpui_kit::rgb(0x1651b0)).flex().items_center().justify_center().text_size(px(10.)).font_weight(noshape_ui::bold()).text_color(gpui_kit::rgb_static(0xffffff)).child(b)
         }))
         .on_click(move |_, window, cx| toggle(window, cx))
         .into_any_element()
@@ -211,14 +211,14 @@ pub fn panel(on_close: impl Fn(&mut Window, &mut App) + 'static, cx: &App) -> An
                         .gap(px(6.))
                         .child(div().size(px(7.)).flex_none().rounded_full().when(n.unread, |d| d.bg(blue)))
                         .child(crate::ui::glyph(if n.open { "ui-caret-down" } else { "ui-caret-right" }, 9., pal.text))
-                        .when(n.failed, |d| d.child(div().size(px(14.)).flex_none().rounded_full().bg(gpui_kit::rgb(0xd9534f)).flex().items_center().justify_center().text_size(px(10.)).font_weight(FontWeight::BOLD).text_color(gpui_kit::rgb_static(0xffffff)).child("i")))
-                        .child(div().flex_1().min_w_0().truncate().text_size(px(13.)).font_weight(FontWeight::BOLD).text_color(pal.text).child(crate::ui::user_text(n.title.clone())))
+                        .when(n.failed, |d| d.child(div().size(px(14.)).flex_none().rounded_full().bg(gpui_kit::rgb(0xd9534f)).flex().items_center().justify_center().text_size(px(10.)).font_weight(noshape_ui::bold()).text_color(gpui_kit::rgb_static(0xffffff)).child("i")))
+                        .child(div().flex_1().min_w_0().truncate().text_size(px(13.)).font_weight(noshape_ui::bold()).text_color(pal.text).child(crate::ui::user_text(n.title.clone())))
                         .child(div().flex_none().text_size(px(11.)).text_color(pal.text_muted).child(time_label(n.time, now))),
                 )
                 // A job's steps: done ✓ green, running "…" grey, failed ✕ red; the link row last (live).
                 .when(n.open && !n.steps.is_empty(), |d| {
                     // A long step (a failure's reason) wraps.
-                    let step_row = |glyph: &'static str, color: noshape_theme::Color, text: String| h_flex().items_start().pl(px(28.)).gap(px(6.)).text_size(px(13.)).text_color(pal.text).child(div().w(px(10.)).flex_none().text_color(noshape_ui::paint(color)).font_weight(FontWeight::BOLD).child(glyph)).child(div().flex_1().min_w_0().child(crate::ui::user_text(text)));
+                    let step_row = |glyph: &'static str, color: noshape_theme::Color, text: String| h_flex().items_start().pl(px(28.)).gap(px(6.)).text_size(px(13.)).text_color(pal.text).child(div().w(px(10.)).flex_none().text_color(noshape_ui::paint(color)).font_weight(noshape_ui::bold()).child(glyph)).child(div().flex_1().min_w_0().child(crate::ui::user_text(text)));
                     d.children(n.steps.iter().map(|s| match s.state {
                         StepState::Done => step_row("✓", look.done, s.text.clone()),
                         StepState::Running => step_row("…", look.waiting, s.text.clone()).text_color(pal.text_muted),
@@ -231,7 +231,7 @@ pub fn panel(on_close: impl Fn(&mut Window, &mut App) + 'static, cx: &App) -> An
                                 .pl(px(28.))
                                 .gap(px(6.))
                                 .text_size(px(13.))
-                                .child(div().w(px(10.)).flex_none().text_color(noshape_ui::paint(look.done)).font_weight(FontWeight::BOLD).child("✓"))
+                                .child(div().w(px(10.)).flex_none().text_color(noshape_ui::paint(look.done)).font_weight(noshape_ui::bold()).child("✓"))
                                 .child(
                                     div()
                                         .id(SharedString::from(format!("notification-link-{id}")))
@@ -253,7 +253,7 @@ pub fn panel(on_close: impl Fn(&mut Window, &mut App) + 'static, cx: &App) -> An
                 // An import's steps (" · " apart) are rows with a green ✓ (live).
                 .when(n.open && n.steps.is_empty() && n.body.contains(" · "), |d| {
                     d.children(n.body.split(" · ").map(|step| {
-                        h_flex().pl(px(28.)).gap(px(6.)).text_size(px(13.)).text_color(pal.text).child(div().text_color(noshape_ui::paint(look.done)).font_weight(FontWeight::BOLD).child("✓")).child(crate::ui::user_text(step.to_string()))
+                        h_flex().pl(px(28.)).gap(px(6.)).text_size(px(13.)).text_color(pal.text).child(div().text_color(noshape_ui::paint(look.done)).font_weight(noshape_ui::bold()).child("✓")).child(crate::ui::user_text(step.to_string()))
                     }))
                 })
                 .when(n.open && n.steps.is_empty() && !n.body.contains(" · "), |d| d.child(div().pl(px(28.)).text_size(px(13.)).text_color(pal.text).child(crate::ui::user_text(n.body.clone()))))

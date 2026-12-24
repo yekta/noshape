@@ -103,7 +103,7 @@ impl DrawingEditor {
             let ed = ed.clone();
             // (Found by the shown value, as live's runner names a select: `dropdown: Solid`.)
             let shown = label.clone();
-            Button::new(id).label(label).map(move |b| crate::ui_script::mark(b, move || format!("dropdown:{shown}"))).ghost().xsmall().w(px(w)).dropdown_caret(true).border_b_1().border_color(gpui_kit::rgb(0xdddddd)).rounded(px(0.)).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
+            Button::new(id).label(label).map(move |b| crate::ui_script::mark(b, move || format!("dropdown:{shown}"))).ghost().xsmall().w(px(w)).dropdown_caret(true).border_b_1().border_color(gpui_kit::rgb(0xdddddd)).rounded(px(0.)).map(noshape_ui::input_box).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
                 for (l, on, f) in &items {
                     let (e, f) = (ed.clone(), f.clone());
                     m = m.item(crate::os_menu::OsMenuItem::new(l.clone()).checked(*on).on_click(move |_, _, cx| {

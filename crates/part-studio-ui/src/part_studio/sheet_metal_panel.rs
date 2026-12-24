@@ -900,7 +900,7 @@ impl PartStudioView {
                 // the row from its "#" (after the grid lines: their grey had taken the outline's colour).
                 .when(at.is_some_and(|a| selected == Some(a) && a.2 > 0), |d| d.border_2().border_color(gpui_kit::rgb(0x1651b0)))
                 .bg(fill)
-                .when(bold, |d| d.font_weight(FontWeight::BOLD))
+                .when(bold, |d| d.font_weight(noshape_ui::bold()))
                 .child(div().truncate().child(text))
         };
         let head = pal.table_header;

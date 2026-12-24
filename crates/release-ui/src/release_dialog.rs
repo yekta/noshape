@@ -1307,7 +1307,7 @@ impl ReleaseDialog {
             v_flex()
                 .items_center()
                 .gap(px(8.))
-                .child(div().h(px(18.)).text_size(px(13.)).font_weight(FontWeight::BOLD).text_color(gpui_kit::rgb(0x333333)).children(c.labels[n].as_ref().map(|r| format!("Revision {r}"))))
+                .child(div().h(px(18.)).text_size(px(13.)).font_weight(noshape_ui::bold()).text_color(gpui_kit::rgb(0x333333)).children(c.labels[n].as_ref().map(|r| format!("Revision {r}"))))
                 .child(
                     div()
                         .id(SharedString::from(format!("rel-compare-{}-{i}", ["a", "b"][n])))
@@ -3280,7 +3280,7 @@ pub fn open_revision_history(doc: Entity<DocModel>, part_number: String, window:
             let pkg2 = pkg.clone();
             let author = version.as_ref().map(|v| v.author.clone()).filter(|a| !a.is_empty()).unwrap_or_else(noshape_store::local_user_name);
             let version_name = version.as_ref().map(|v| v.name.clone()).unwrap_or_else(|| pkg.name.clone());
-            let field = |label: &'static str, value: String| h_flex().gap_1().child(div().font_weight(FontWeight::BOLD).child(label)).child(value);
+            let field = |label: &'static str, value: String| h_flex().gap_1().child(div().font_weight(noshape_ui::bold()).child(label)).child(value);
             // Live: ▲ released (black), the obsolete and auto-obsolete icons.
             let mark: AnyElement = match (e.obsoleted_by.is_some(), auto) {
                 (true, _) => crate::assets::icon("release-obsolete", 20., cx).into_any_element(),
@@ -3351,7 +3351,7 @@ pub fn open_revision_history(doc: Entity<DocModel>, part_number: String, window:
                             .gap(px(6.))
                             .text_size(px(14.))
                             .text_color(pal.text)
-                            .child(div().text_size(px(22.)).font_weight(FontWeight::BOLD).child(e.revision.clone()))
+                            .child(div().text_size(px(22.)).font_weight(noshape_ui::bold()).child(e.revision.clone()))
                             .child(div().text_size(px(17.)).child(crate::ui::user_text(author)))
                             .child(div().text_size(px(18.)).font_weight(FontWeight::SEMIBOLD).child(crate::ui::user_text(pkg.name.clone())))
                             .child(div().child(crate::start_library::format_onshape_time(pkg.created)))

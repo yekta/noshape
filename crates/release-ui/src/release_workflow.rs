@@ -411,7 +411,7 @@ impl super::ReleaseDialog {
                     .font_family("Arial")
                     .text_color(noshape_ui::ink(gpui_kit::rgb(0x000000)))
                     .cursor_pointer()
-                    .hover(move |d| d.bg(close_hover).font_weight(FontWeight::BOLD))
+                    .hover(move |d| d.bg(close_hover).font_weight(noshape_ui::bold()))
                     .child("✕")
                     .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.toggle_workflow(window, cx))),
             );

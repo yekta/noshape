@@ -517,6 +517,7 @@ impl DrawingEditor {
                         .flex_1()
                         .border_b_1()
                         .border_color(blue)
+                        .map(noshape_ui::input_box)
                         .when(empty, |e| e.border_b_2().border_color(gpui_kit::rgb(sheet_marks().dangling.hex())).bg(gpui_kit::rgba(crate::drawing_wt::INVALID_BG)))
                         .child(Input::new(&d.label).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).appearance(false).xsmall()),
                 ),
@@ -549,8 +550,8 @@ impl DrawingEditor {
                                 this.edit_datum(|d| d.area_size = v, cx)
                             })))
                         })
-                        .when(area_size && sized, |e| e.child(div().text_size(px(13.)).child(if d.area == 2 { "∅" } else { "" })).child(div().w(px(80.)).border_b_1().border_color(gpui_kit::rgb(0xcccccc)).child(Input::new(&d.size_a).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).appearance(false).xsmall())))
-                        .when(area_size && d.area == 3, |e| e.child(div().w(px(80.)).border_b_1().border_color(gpui_kit::rgb(0xcccccc)).child(Input::new(&d.size_b).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).appearance(false).xsmall())))
+                        .when(area_size && sized, |e| e.child(div().text_size(px(13.)).child(if d.area == 2 { "∅" } else { "" })).child(div().w(px(80.)).border_b_1().border_color(gpui_kit::rgb(0xcccccc)).map(noshape_ui::input_box).child(Input::new(&d.size_a).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).appearance(false).xsmall())))
+                        .when(area_size && d.area == 3, |e| e.child(div().w(px(80.)).border_b_1().border_color(gpui_kit::rgb(0xcccccc)).map(noshape_ui::input_box).child(Input::new(&d.size_b).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).appearance(false).xsmall())))
                         .when(area_size && sized, |e| {
                             // Its precision ▾ (help datum: "Area size … with precision").
                             let cur = d.size_precision;
@@ -685,7 +686,7 @@ impl DrawingEditor {
                     };
                     // An emptied Label is red; the header's tooltip says why (live2 drw-datum-target-panel-tips s24-25).
                     let empty = r.label.read(cx).value().trim().is_empty();
-                    let label_row = h_flex().h(px(26.)).gap(px(6.)).child(div().text_size(px(12.)).child("Label")).child(div().flex_1().border_b_1().border_color(if empty { gpui_kit::rgb(0xd9534f) } else { blue }).child(Input::new(&r.label).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).appearance(false).xsmall()));
+                    let label_row = h_flex().h(px(26.)).gap(px(6.)).child(div().text_size(px(12.)).child("Label")).child(div().flex_1().border_b_1().border_color(if empty { gpui_kit::rgb(0xd9534f) } else { blue }).map(noshape_ui::input_box).child(Input::new(&r.label).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).appearance(false).xsmall()));
                     // A Custom area's row is its Label only: no origin, no
                     // positions (live 1699 (e)).
                     if matches!(r.ann.kind, AnnotationKind::DatumTarget { area: DatumTargetArea::Custom, .. }) {
@@ -811,6 +812,7 @@ impl DrawingEditor {
                                                     .border_b_1()
                                                     .border_color(gpui_kit::rgb(0xcccccc))
                                                     .px(px(4.))
+                                                    .map(noshape_ui::input_box)
                                                     .child(Input::new(&r.count).text_size(px(13.33)).text_color(gpui_kit::rgb(if has_origin { 0x555555 } else { 0xaaaaaa })).appearance(false).xsmall().disabled(!has_origin)),
                                             )
                                             .child(

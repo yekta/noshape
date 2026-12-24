@@ -177,7 +177,7 @@ impl PartStudioView {
                 .gap_2()
                 .text_size(px(13.))
                 .child(div().w(px(48.)).text_color(pal.text_muted).child(label))
-                .child(h_flex().flex_1().border_b_1().border_color(gpui_kit::rgb(0xd7d7d7)).child(div().flex_1().text_color(pal.text).child(value)).child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text)))
+                .child(h_flex().flex_1().border_b_1().border_color(gpui_kit::rgb(0xd7d7d7)).map(noshape_ui::input_box).child(div().flex_1().text_color(pal.text).child(value)).child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text)))
         };
         let mut body = v_flex().flex_1().p(px(6.)).gap(px(6.)).child(gpui_kit::base::input::input_frame(div().border_1().border_color(gpui_kit::rgb(0xbdbdbd)).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::input_box).child(Input::new(&search).appearance(false).small())));
         match tab {

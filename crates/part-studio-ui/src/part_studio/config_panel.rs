@@ -580,8 +580,9 @@ impl PartStudioView {
                         .bg(gpui_kit::rgb(0xeeeeee))
                         .border_t_1()
                         .border_color(gpui_kit::rgb(0xcccccc))
+                        .map(noshape_ui::page_foot)
                         .child(div().flex_1().flex().justify_center().children((panel == RightPanel::Variables).then(|| self.variable_panel_footer(cx))).children(if panel == RightPanel::CustomTables { self.custom_tables_footer(cx) } else { None }).children(configured.then(|| self.render_add_config_input(cx))))
-                        .child(div().size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(11.)).font_weight(FontWeight::BOLD).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0xaaaaaa)))),
+                        .child(div().size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(11.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0xaaaaaa)))),
                 )
                 // Add custom tables flyout over the panel's top right (live 639).
                 .relative()
@@ -660,7 +661,7 @@ impl PartStudioView {
                 .border_color(grid)
                 .text_size(px(13.33))
                 .text_color(pal.text)
-                .when(bold, |d| d.justify_center().font_weight(FontWeight::BOLD))
+                .when(bold, |d| d.justify_center().font_weight(noshape_ui::bold()))
                 .when(!bold, |d| d.bg(pal.bg_senary))
                 .truncate()
                 .child(text)
@@ -675,6 +676,7 @@ impl PartStudioView {
             .bg(crate::theme::p().table_header)
             .border_1()
             .border_color(grid)
+            .map(noshape_ui::page_head)
             // ⌄ folds the table; ⋯ = Copy table only (live part-studio/562).
             .child(
                 div()
@@ -958,7 +960,7 @@ impl PartStudioView {
                     .child(self.pvar_cell(key.clone(), shown.into_any_element(), window, cx))
                     // While edited: its value in a chip over the row above (or the header), as a Variable Studio's.
                     .when_some(badge, |d, v| {
-                        d.child(div().debug_selector(|| "pvar-old-value".into()).absolute().top(px(-30.)).right(px(45.)).h(px(26.)).px(px(5.)).flex().items_center().bg(pal.tooltip).text_color(pal.text).text_size(px(11.)).font_weight(FontWeight::BOLD).whitespace_nowrap().child(v))
+                        d.child(div().debug_selector(|| "pvar-old-value".into()).absolute().top(px(-30.)).right(px(45.)).h(px(26.)).px(px(5.)).flex().items_center().bg(pal.tooltip).text_color(pal.text).text_size(px(11.)).font_weight(noshape_ui::bold()).whitespace_nowrap().child(v))
                     })
                     .when(failed, |d| d.tooltip(crate::ui::tooltip("Error regenerating.")));
                 self.with_cell_completion(cell, &key, &scope, cx).into_any_element()
@@ -1252,7 +1254,7 @@ impl PartStudioView {
                                             div()
                                                 .id("vt-help")
                                                 .map(|d| crate::ui_script::mark(d, || "button:Learn more about variable tables".into()))
-                                                .font_weight(FontWeight::BOLD)
+                                                .font_weight(noshape_ui::bold())
                                                 .text_color(gpui_kit::rgb(0x094174))
                                                 .underline()
                                                 .cursor_pointer()
@@ -1399,7 +1401,7 @@ impl PartStudioView {
                 let link = |id: &'static str, t: &'static str| {
                     div()
                         .id(id)
-                        .font_weight(FontWeight::BOLD)
+                        .font_weight(noshape_ui::bold())
                         .text_color(gpui_kit::rgb(0x094174))
                         .underline()
                         .cursor_pointer()
@@ -1631,13 +1633,13 @@ impl PartStudioView {
                         .text_size(px(14.))
                         .line_height(px(21.))
                         .text_color(pal.info_text)
-                        .child(div().font_weight(FontWeight::BOLD).child("No features are configured")),
+                        .child(div().font_weight(noshape_ui::bold()).child("No features are configured")),
                 ),
             );
         }
         let cell = || div().w(px(140.)).h(px(34.)).flex_none().px(px(3.)).flex().items_center().border_r_1().border_b_1().border_color(grid).text_size(px(14.));
-        let badge = div().size(px(16.)).rounded_full().bg(gpui_kit::rgb(0x999999)).flex().items_center().justify_center().text_size(px(11.)).font_weight(FontWeight::BOLD).text_color(gpui_kit::rgb_static(0xffffff)).child(usages.len().to_string());
-        let mut out = section.child(h_flex().border_l_1().border_color(grid).child(cell().bg(crate::theme::p().table_header).justify_center().gap(px(4.)).font_weight(FontWeight::BOLD).child("Usages").child(badge)));
+        let badge = div().size(px(16.)).rounded_full().bg(gpui_kit::rgb(0x999999)).flex().items_center().justify_center().text_size(px(11.)).font_weight(noshape_ui::bold()).text_color(gpui_kit::rgb_static(0xffffff)).child(usages.len().to_string());
+        let mut out = section.child(h_flex().border_l_1().border_color(grid).child(cell().bg(crate::theme::p().table_header).justify_center().gap(px(4.)).font_weight(noshape_ui::bold()).child("Usages").child(badge)));
         for u in usages {
             out = out.child(h_flex().border_l_1().border_color(grid).child(cell().child(div().truncate().child(u))));
         }
@@ -1679,6 +1681,7 @@ impl PartStudioView {
             .border_b_1()
             .border_l_1()
             .border_color(grid)
+            .map(noshape_ui::page_head)
             .child(
                 div()
                     .id(SharedString::from(format!("cfg-fold-{iid}")))
@@ -1855,7 +1858,7 @@ impl PartStudioView {
         const COL_W: f32 = 140.;
         const ROW_H: f32 = 34.;
         let cell = |w: f32| div().w(px(w)).h(px(ROW_H)).flex_none().px(px(3.)).flex().items_center().border_r_1().border_b_1().border_color(grid).text_size(px(14.));
-        let head = |w: f32| cell(w).bg(pal.table_header).justify_center().font_weight(FontWeight::BOLD);
+        let head = |w: f32| cell(w).bg(pal.table_header).justify_center().font_weight(noshape_ui::bold());
         // Column widths: live's grips (`ui::col_grip`), per input table (live:
         // widening Size's Name left Shape's alone).
         let table = format!("config-{iid}");
@@ -1915,7 +1918,7 @@ impl PartStudioView {
                         h_flex()
                             .border_l_1()
                             .border_color(grid)
-                            .child(div().w(px(name_w)).h(px(ROW_H * 2.)).relative().flex_none().flex().items_center().justify_center().border_r_1().border_b_1().border_color(grid).bg(crate::theme::p().table_header).font_weight(FontWeight::BOLD).text_size(px(14.)).child(first).child(crate::ui::col_grip(&table, "name", NAME_W)))
+                            .child(div().w(px(name_w)).h(px(ROW_H * 2.)).relative().flex_none().flex().items_center().justify_center().border_r_1().border_b_1().border_color(grid).bg(crate::theme::p().table_header).font_weight(noshape_ui::bold()).text_size(px(14.)).child(first).child(crate::ui::col_grip(&table, "name", NAME_W)))
                             .child(v_flex().child(groups).child(params)),
                     );
                 }
@@ -2022,7 +2025,7 @@ impl PartStudioView {
                     for (q, (ci, c)) in columns.iter().enumerate() {
                         // The active configuration's values are bold (live2 config.json cellColours).
                         let value = self.configured_value_cell(*ci, c, rk, active, window, cx);
-                        row = row.child(cell(col_ws[q]).map(|d| config_cell_mark(d, &input_name, rname, &col_names[q])).when(active, |d| d.font_weight(FontWeight::BOLD)).child(value));
+                        row = row.child(cell(col_ws[q]).map(|d| config_cell_mark(d, &input_name, rname, &col_names[q])).when(active, |d| d.font_weight(noshape_ui::bold())).child(value));
                     }
                     section = section.child(row);
                 }
@@ -2088,7 +2091,7 @@ impl PartStudioView {
                                 .text_size(px(14.))
                                 .line_height(px(21.))
                                 .text_color(pal.info_text)
-                                .child(div().font_weight(FontWeight::BOLD).child(NO_FEATURES_CONFIGURED))
+                                .child(div().font_weight(noshape_ui::bold()).child(NO_FEATURES_CONFIGURED))
                                 .when(list, |d| d.child("Right click sketch dimensions, features, or feature parameters to configure them.")),
                         ),
                     );
@@ -2574,6 +2577,7 @@ impl PartStudioView {
             .bg(crate::theme::p().table_header)
             .border_1()
             .border_color(gpui_kit::rgb(0xcccccc))
+            .map(noshape_ui::page_head)
             .child(h_flex().flex_1().min_w_0().gap(px(4.)).text_size(px(16.)).font_weight(FontWeight::MEDIUM).child(div().text_color(pal.text).child("Properties for")).child(part_menu))
             .child(add_menu)
             .children(more);
@@ -2591,7 +2595,7 @@ impl PartStudioView {
                 .text_size(px(14.))
                 .text_color(pal.info_text)
                 .child(crate::assets::icon("configuration-exclude-properties", 20., cx))
-                .child(div().flex_1().child("Some configuration inputs are marked as not affecting configured properties. ").child(div().font_weight(FontWeight::BOLD).underline().child("Learn more")))
+                .child(div().flex_1().child("Some configuration inputs are marked as not affecting configured properties. ").child(div().font_weight(noshape_ui::bold()).underline().child("Learn more")))
         });
         let Some(table) = table else {
             // Live 600: the empty state.
@@ -2611,7 +2615,7 @@ impl PartStudioView {
                         .border_color(pal.info_outline)
                         .text_size(px(14.))
                         .text_color(pal.info_text)
-                        .child(div().font_weight(FontWeight::BOLD).child(format!("{part_name} has no configured part properties.")))
+                        .child(div().font_weight(noshape_ui::bold()).child(format!("{part_name} has no configured part properties.")))
                         .child("Properties which are different in different configurations should be set here. Properties shared by all configurations should be set by right-clicking the part and assigning properties, material, or appearance."),
                 )
                 .into_any_element();
@@ -2646,11 +2650,11 @@ impl PartStudioView {
         };
         let mut head = h_flex().border_l_1().border_color(grid);
         for i in &inputs {
-            head = head.child(cell().justify_center().bg(crate::theme::p().table_header).font_weight(FontWeight::BOLD).child(div().truncate().child(crate::ui::user_text(i.name.clone()))));
+            head = head.child(cell().justify_center().bg(crate::theme::p().table_header).font_weight(noshape_ui::bold()).child(div().truncate().child(crate::ui::user_text(i.name.clone()))));
         }
         for prop in &props {
             let prop = *prop;
-            let h = cell().id(SharedString::from(format!("cp-head-{prop}"))).map(|d| crate::ui_script::mark(d, move || format!("cp_header:{prop}"))).justify_center().gap(px(3.)).bg(crate::theme::p().table_header).font_weight(FontWeight::BOLD).child(div().truncate().child(prop))
+            let h = cell().id(SharedString::from(format!("cp-head-{prop}"))).map(|d| crate::ui_script::mark(d, move || format!("cp_header:{prop}"))).justify_center().gap(px(3.)).bg(crate::theme::p().table_header).font_weight(noshape_ui::bold()).child(div().truncate().child(prop))
                 // Live 637: "Mass ƒ", the value is otherwise computed.
                 .when(prop == "Mass", |d| d.child(div().italic().font_weight(FontWeight::NORMAL).child("ƒ")));
             head = head.child(delete_column(h, prop));
@@ -2962,7 +2966,7 @@ impl PartStudioView {
             .pt(px(6.))
             .h(px(36.))
             .justify_between()
-            .child(div().debug_selector(|| "cfgbox-title".into()).text_size(px(14.)).font_weight(FontWeight::BOLD).text_color(pal.text).child("Configurations"))
+            .child(div().debug_selector(|| "cfgbox-title".into()).text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Configurations"))
             .child(div().debug_selector(|| "cfgbox-split".into()).child(split));
         // Live cfglabel-1120: the inputs are a pane under the title, rows 2 px in and 5 px short of the pane's right
         // edge, Chrome's scrollbar there once they overflow (rows x 42..220, the panel at x 40..245).
@@ -3159,13 +3163,13 @@ impl PartStudioView {
         for (i, l) in lines.iter().enumerate() {
             if i + 1 == lines.len() {
                 text = text.child(
-                    h_flex().child(format!("{l}\u{a0}")).child(div().id("panel-help-1").font_weight(FontWeight::BOLD).text_color(gpui_kit::rgb(0x094174)).underline().cursor_pointer().child(link.0).on_click(move |_, _, cx| noshape_app_core::help::open(help, cx))),
+                    h_flex().child(format!("{l}\u{a0}")).child(div().id("panel-help-1").font_weight(noshape_ui::bold()).text_color(gpui_kit::rgb(0x094174)).underline().cursor_pointer().child(link.0).on_click(move |_, _, cx| noshape_app_core::help::open(help, cx))),
                 );
             } else {
                 text = text.child(*l);
             }
         }
-        text = text.child(div().id("panel-help-2").font_weight(FontWeight::BOLD).text_color(gpui_kit::rgb(0x094174)).underline().cursor_pointer().child(link.1).on_click(move |_, _, cx| noshape_app_core::help::open(help, cx)));
+        text = text.child(div().id("panel-help-2").font_weight(noshape_ui::bold()).text_color(gpui_kit::rgb(0x094174)).underline().cursor_pointer().child(link.1).on_click(move |_, _, cx| noshape_app_core::help::open(help, cx)));
         v_flex().items_center().child(crate::ui::empty_art(illustration, crate::assets::icon(illustration, size, cx))).child(text)
     }
 
@@ -3312,6 +3316,7 @@ impl PartStudioView {
                 .bg(crate::theme::p().table_header)
                 .border_1()
                 .border_color(gpui_kit::rgb(0xcccccc))
+                .map(noshape_ui::page_head)
                 .child(crate::ui::glyph("ui-chevron-down", 10., pal.text))
                 .child(div().text_size(px(16.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child(title))
                 .child(div().text_size(px(14.)).text_color(gpui_kit::rgb(0x999999)).child(format!("({shown}/{count})")))
@@ -3324,10 +3329,11 @@ impl PartStudioView {
                 .bg(crate::theme::p().table_header)
                 .border_1()
                 .border_color(gpui_kit::rgb(0xcccccc))
+                .map(noshape_ui::page_head)
                 .child(crate::ui::glyph("ui-chevron-down", 10., pal.text))
                 .child(div().text_size(px(16.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child(title))
         };
-        let cell = |t: String, bold: bool| div().w(px(140.)).h(px(34.)).flex_none().flex().items_center().justify_center().border_r_1().border_b_1().border_color(grid).text_size(px(14.)).text_color(pal.text).when(bold, |d| d.font_weight(FontWeight::BOLD).bg(crate::theme::p().table_header)).child(t);
+        let cell = |t: String, bold: bool| div().w(px(140.)).h(px(34.)).flex_none().flex().items_center().justify_center().border_r_1().border_b_1().border_color(grid).text_size(px(14.)).text_color(pal.text).when(bold, |d| d.font_weight(noshape_ui::bold()).bg(crate::theme::p().table_header)).child(t);
         let n = letters.len();
         let units = self.doc.read(cx).session.doc.settings.units;
         // Types ▾ (live 599-click-types): nothing ticked shows every row;
@@ -3344,7 +3350,7 @@ impl PartStudioView {
                     .gap(px(12.))
                     .text_size(px(13.33))
                     .child(div().text_color(pal.text).child("Model"))
-                    .child(h_flex().w(px(170.)).h(px(26.)).px(px(4.)).justify_between().border_b_1().border_color(grid).child(div().text_color(pal.text).child(part)).child(crate::ui::glyph("ui-caret-down", 8., gpui_kit::rgb(0x666666))))
+                    .child(h_flex().w(px(170.)).h(px(26.)).px(px(4.)).justify_between().border_b_1().border_color(grid).map(noshape_ui::input_box).child(div().text_color(pal.text).child(part)).child(crate::ui::glyph("ui-caret-down", 8., gpui_kit::rgb(0x666666))))
                     .child(self.render_insp_model_tools(part_id, cx))
                     .child(div().flex_1())
                     .child(div().id("insp-more").child(crate::assets::icon("more", 20., cx))),
@@ -3372,7 +3378,7 @@ impl PartStudioView {
                 h_flex().border_l_1().border_color(grid).children([c.kind.to_string(), nominal, tol, upper, lower].into_iter().enumerate().map(|(col, text)| {
                     cell(text, false)
                         .id(SharedString::from(format!("insp-cell-{row}-{col}")))
-                        .when(col == 0, |d| d.font_weight(FontWeight::BOLD).when(hover.is_some_and(|(r, _)| r == row), |d| d.bg(gpui_kit::rgb(0xd5d5d5))))
+                        .when(col == 0, |d| d.font_weight(noshape_ui::bold()).when(hover.is_some_and(|(r, _)| r == row), |d| d.bg(gpui_kit::rgb(0xd5d5d5))))
                         .when(col == 1 && rolled_back, |d| d.bg(gpui_kit::rgb(0xf9ebec)))
                         // Click: a 2 px blue focus border, nothing selected.
                         .when(focus == Some((row, col)), |d| d.border_2().border_color(pal.accent))

@@ -98,7 +98,7 @@ impl DrawingEditor {
                 .justify_center()
                 .bg(if ok { rgb(0x2e9e44) } else { rgb(0xd9342b) })
                 .text_size(px(9.))
-                .font_weight(FontWeight::BOLD)
+                .font_weight(noshape_ui::bold())
                 .text_color(rgb(0xffffff))
                 .child(if ok { "✓" } else { "!" })
                 .into_any_element(),

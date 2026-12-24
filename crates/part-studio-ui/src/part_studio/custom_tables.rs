@@ -308,7 +308,7 @@ impl PartStudioView {
         let widths: Vec<f32> = t.columns.iter().map(|c| crate::ui::col_w(&key, &c.id, 140.)).collect();
         let cell = |w: f32, content: AnyElement| div().w(px(w)).h_full().flex_none().border_r_1().border_b_1().border_color(grid).child(content);
         let head = h_flex().h(px(34.)).bg(gpui_kit::rgb(0xeaeaea)).border_l_1().border_color(grid).children(t.columns.iter().zip(&widths).map(|(c, w)| {
-            cell(*w, div().size_full().flex().items_center().justify_center().px(px(3.)).text_size(px(14.)).font_weight(FontWeight::BOLD).text_color(pal.text).child(div().truncate().child(crate::ui::user_text(c.name.clone()))).into_any_element())
+            cell(*w, div().size_full().flex().items_center().justify_center().px(px(3.)).text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child(div().truncate().child(crate::ui::user_text(c.name.clone()))).into_any_element())
                 .relative()
                 .child(crate::ui::col_grip(&key, &c.id, 140.))
         }));
@@ -501,7 +501,7 @@ impl PartStudioView {
         let shown = if other { add.doc.as_ref() } else { add.current.as_ref() };
         let body: AnyElement = match shown {
             None if other => self.render_categories(cx),
-            None => noshape_ui::empty_line(div().p(px(10.)).text_size(px(11.)).font_weight(FontWeight::BOLD)).child("No tables available.").into_any_element(),
+            None => noshape_ui::empty_line(div().p(px(10.)).text_size(px(11.)).font_weight(noshape_ui::bold())).child("No tables available.").into_any_element(),
             Some(d) => self.render_doc_tables(d, other, cx),
         };
         Some(
@@ -542,7 +542,7 @@ impl PartStudioView {
                         .border_t_1()
                         .border_color(noshape_ui::rule(gpui_kit::rgb(0xeeeeee)))
                         .child(div().id("cta-learn").flex_1().text_size(px(13.)).text_color(gpui_kit::rgb(0x094174)).cursor_pointer().child("Learn about FeatureScript").on_click(|_, _, cx| noshape_app_core::help::open("Custom tables", cx)))
-                        .child(div().size(px(12.)).rounded_full().bg(gpui_kit::rgb(GRID)).flex().items_center().justify_center().text_size(px(9.)).font_weight(FontWeight::BOLD).text_color(gpui_kit::white()).child("?")),
+                        .child(div().size(px(12.)).rounded_full().bg(gpui_kit::rgb(GRID)).flex().items_center().justify_center().text_size(px(9.)).font_weight(noshape_ui::bold()).text_color(gpui_kit::white()).child("?")),
                 )
                 .into_any_element(),
         )
@@ -607,7 +607,7 @@ impl PartStudioView {
                 // nothing is shared, public or a sample here.
                 let docs = if matches!(c, 1..=3) { crate::part_studio_hooks::other_documents(&self.doc.read(cx).session.path) } else { Vec::new() };
                 if docs.is_empty() {
-                    list = list.child(noshape_ui::empty_line(div().p(px(10.)).text_size(px(11.)).font_weight(FontWeight::BOLD)).child("No documents available."));
+                    list = list.child(noshape_ui::empty_line(div().p(px(10.)).text_size(px(11.)).font_weight(noshape_ui::bold())).child("No documents available."));
                 }
                 for (i, path) in docs.into_iter().enumerate() {
                     let name = path.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
@@ -805,7 +805,7 @@ impl PartStudioView {
             }
         }
         if !any && d.tables.is_some() {
-            rows = rows.child(noshape_ui::empty_line(div().p(px(10.)).text_size(px(11.)).font_weight(FontWeight::BOLD)).child("No tables available."));
+            rows = rows.child(noshape_ui::empty_line(div().p(px(10.)).text_size(px(11.)).font_weight(noshape_ui::bold())).child("No tables available."));
         }
         col.child(rows).into_any_element()
     }

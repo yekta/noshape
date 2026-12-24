@@ -81,7 +81,7 @@ impl Render for MateFlyout {
             .text_size(px(12.))
             .text_color(ink)
             .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(1.)), blur_radius: px(2.), spread_radius: px(0.), inset: false }])
-            .child(div().min_h(px(HEAD_H)).py(px((HEAD_H - HEAD_LINE) / 2.)).px(px(PAD)).flex().items_center().whitespace_normal().bg(gpui_kit::rgb(0xd0dbe5)).font_weight(FontWeight::BOLD).line_height(px(HEAD_LINE)).child(crate::ui::user_text(self.head.clone())))
+            .child(div().min_h(px(HEAD_H)).py(px((HEAD_H - HEAD_LINE) / 2.)).px(px(PAD)).flex().items_center().whitespace_normal().bg(gpui_kit::rgb(0xd0dbe5)).font_weight(noshape_ui::bold()).line_height(px(HEAD_LINE)).child(crate::ui::user_text(self.head.clone())))
             .children(body)
             .with_animation("mate-flyout-fade", Animation::new(FADE), |c, t| c.opacity(t));
         // (Bold runs ~6 % wider than the regular face text_width measures.)

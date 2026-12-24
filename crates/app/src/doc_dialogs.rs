@@ -95,7 +95,7 @@ pub fn restore_deleted_workspaces(doc: Entity<DocModel>, window: &mut Window, cx
         } else {
             let by = doc.read(cx).session.store.author().to_string();
             let line = |r: gpui_kit::Div| r.h(px(36.)).flex_none().items_center().border_b_1().border_color(pal.border).text_size(px(14.)).text_color(pal.text);
-            let head = line(h_flex()).debug_selector(|| "restore-ws-head".into()).font_weight(FontWeight::BOLD).child(div().w(px(34.)).flex_none()).child(div().w(px(183.)).flex_none().child("Name")).child(div().w(px(183.)).flex_none().child("Deleted by")).child(div().flex_1().child("Deleted at"));
+            let head = line(h_flex()).debug_selector(|| "restore-ws-head".into()).font_weight(noshape_ui::bold()).child(div().w(px(34.)).flex_none()).child(div().w(px(183.)).flex_none().child("Name")).child(div().w(px(183.)).flex_none().child("Deleted by")).child(div().flex_1().child("Deleted at"));
             let mut rows = vec![os::info_box("Workspaces can be restored within 30 days of deletion.").into_any_element(), head.into_any_element()];
             rows.extend(deleted.into_iter().map(|b| {
                 let (picked, id) = (picked.clone(), b.id);
@@ -310,6 +310,7 @@ impl WorkspaceUnits {
             .map(|d| noshape_app_core::ui_script::mark(d, || format!("field:{label}")))
             .border_b_1()
             .border_color(rgb(0xd7d7d7))
+            .map(noshape_ui::input_box)
             .child(
                 Button::new(id)
                     .custom(plain)

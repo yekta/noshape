@@ -351,7 +351,7 @@ fn render_not_comparable(reason: String) -> AnyElement {
         .gap(px(14.))
         .bg(rgb(0xffffff))
         .text_size(px(14.))
-        .font_weight(FontWeight::BOLD)
+        .font_weight(noshape_ui::bold())
         .text_color(rgb(0x333333))
         .child("NOT COMPARABLE")
         .child(reason)
@@ -382,7 +382,7 @@ pub fn content_override(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<
 pub fn render_bar(doc: &Entity<DocModel>, cx: &App) -> Option<AnyElement> {
     let s = session(doc, cx)?;
     let pal = p();
-    let word = |t: String, c: u32| div().text_size(px(14.)).font_weight(FontWeight::BOLD).text_color(rgb(c)).child(t);
+    let word = |t: String, c: u32| div().text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(rgb(c)).child(t);
     // The names are links (live dom ui2-compare: "Go to 'Main'").
     let link = |id: &'static str, t: String, side: Side| {
         let d = doc.clone();
@@ -463,7 +463,7 @@ pub fn render_slider(doc: &Entity<DocModel>, cx: &App) -> Option<AnyElement> {
                     .px(px(6.))
                     .justify_between()
                     .text_size(px(14.))
-                    .font_weight(FontWeight::BOLD)
+                    .font_weight(noshape_ui::bold())
                     .child(div().text_color(rgb(BASE_BLUE)).child(s.base_label.clone()))
                     .child(div().text_color(rgb(TARGET_RED)).child(s.target_label.clone())),
             )
@@ -637,7 +637,7 @@ pub fn render_panel(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<AnyE
                         .flex_none()
                         .flex()
                         .justify_center()
-                        .font_weight(FontWeight::BOLD)
+                        .font_weight(noshape_ui::bold())
                         // Live workflows-1123 18 s24: the ">" 11 px tall beside 13 px names.
                         .text_size(px(22.))
                         .children(mark.map(|(m, c)| div().text_color(rgb(c)).child(m)))
@@ -761,7 +761,7 @@ fn config_section(doc: &Entity<DocModel>, a: &noshape_model::partstudio::PartStu
                     .gap(px(6.))
                     .text_size(px(12.))
                     .child(div().flex_none().text_color(pal.text_muted).child(crate::ui::user_text(input.name.clone())))
-                    .child(h_flex().w(px(110.)).h(px(24.)).border_b_1().border_color(rgb(0xcccccc)).cursor_pointer().text_size(px(13.)).text_color(pal.text).child(div().flex_1().truncate().child(label)).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 7., rgb(0x666666))))
+                    .child(h_flex().w(px(110.)).h(px(24.)).border_b_1().border_color(rgb(0xcccccc)).map(noshape_ui::input_box).cursor_pointer().text_size(px(13.)).text_color(pal.text).child(div().flex_1().truncate().child(label)).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 7., rgb(0x666666))))
                     .on_click(move |e: &ClickEvent, window, cx| {
                         let (d, iid, opts, chosen) = (d.clone(), iid.clone(), opts.clone(), chosen.clone());
                         let menu = crate::os_menu::OsMenu::build(window, cx, move |mut m, _, _| {

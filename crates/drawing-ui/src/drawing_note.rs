@@ -546,6 +546,7 @@ impl DrawingEditor {
                 .bg(crate::theme::light().panel)
                 .border_b_1()
                 .border_color(gpui_kit::rgb(0xdddddd))
+                .map(noshape_ui::input_box)
                 .text_size(px(13.33))
                 .text_color(gpui_kit::rgb(0x555555))
                 .opacity(if flag_on { 1.0 } else { 0.5 })

@@ -1350,7 +1350,7 @@ impl PartStudioView {
                     list = list.child(
                         row(SharedString::from(format!("at-intf-{k}")), format!("{a} and {b}"))
                             .cursor_pointer()
-                            .when(picked == Some(k), |d| d.font_weight(FontWeight::BOLD))
+                            .when(picked == Some(k), |d| d.font_weight(noshape_ui::bold()))
                             .tooltip(crate::ui::tooltip(dims))
                             .on_hover(cx.listener(move |this, h: &bool, _, cx| {
                                 let new = if *h { Some(k) } else { None };
@@ -1520,7 +1520,7 @@ impl PartStudioView {
         // Live (Dihedral, 10-27): "Scale" on its own row over the slider.
         if kind == ToolKind::Dihedral {
             // Live: "Scale" 23 px high (5 px padded), the 195 × 18 slider 7 px under it with the help ? at its right.
-            let help = div().size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(10.)).font_weight(FontWeight::BOLD).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0xa0a0a0)));
+            let help = div().size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(10.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0xa0a0a0)));
             body = body
                 .child(div().mt(px(1.)).h(px(23.)).pt(px(5.)).px(px(2.)).text_size(px(13.33)).text_color(gpui_kit::rgb(0x666666)).child("Scale"))
                 .child(h_flex().mt(px(7.)).h(px(18.)).pl(px(2.)).child(div().w(px(195.)).flex_none().child(Slider::new(&t.slider))).child(div().flex_1()).child(help));
@@ -1625,7 +1625,7 @@ impl PartStudioView {
                         )
                     })
                     .child(div().flex_1())
-                    .child(div().size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(10.)).font_weight(FontWeight::BOLD).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0xa0a0a0)))),
+                    .child(div().size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(10.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0xa0a0a0)))),
             ))
             .into_any_element();
         let mut out = vec![dialog];
@@ -1664,7 +1664,7 @@ impl PartStudioView {
             let text = gpui_kit::rgb(0x333333);
             let cell = |w: f32, s: String, bold: bool, color: gpui_kit::Rgba| {
                 let d = div().w(px(w)).py(px(1.)).text_color(color).child(s);
-                if bold { d.font_weight(FontWeight::BOLD) } else { d }
+                if bold { d.font_weight(noshape_ui::bold()) } else { d }
             };
             let mut table = v_flex().text_size(px(14.));
             if sp.v.is_some() {

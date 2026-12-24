@@ -623,7 +623,7 @@ impl PartStudioView {
                 );
             }
         }
-        let help = div().size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(11.)).font_weight(FontWeight::BOLD).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x888888)));
+        let help = div().size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(11.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x888888)));
         Some(
             v_flex()
                 .id("insert-go")
@@ -1070,7 +1070,7 @@ impl PartStudioView {
                         .pl(px(4.))
                         .gap(px(5.))
                         .text_size(px(13.))
-                        .font_weight(FontWeight::BOLD)
+                        .font_weight(noshape_ui::bold())
                         .text_color(pal.text)
                         .child("Assembly contexts")
                         .when(any_stale, |d| d.child(div().id("ctx-stale-dot").size(px(6.)).rounded_full().bg(rgb(0x769fcc)).tooltip(crate::ui::tooltip("Update available for a context.")))),

@@ -450,7 +450,7 @@ impl DrawingEditor {
                 text.extend(["Number:".into(), v]);
             }
             // Text height · Border shape · Border size, each underlined with its caret (live: 74 / 166 / 166 px).
-            let cell = |w: f32, child: AnyElement| div().w(px(w)).h(px(24.)).flex().items_center().border_b_1().border_color(gpui_kit::rgb(0xdddddd)).child(child);
+            let cell = |w: f32, child: AnyElement| div().w(px(w)).h(px(24.)).flex().items_center().border_b_1().border_color(gpui_kit::rgb(0xdddddd)).map(noshape_ui::input_box).child(child);
             let mut opts = h_flex().joined().px(px(1.)).gap(px(3.)).h(px(28.));
             if let Some(h) = height.as_ref() {
                 let field = h_flex().w(px(72.)).pl(px(1.)).pr(px(4.)).child(div().flex_1().child(Input::new(h).appearance(false).text_size(px(13.33)).text_color(gpui_kit::rgb(0x333333)).xsmall())).child(crate::ui::glyph("ui-select-caret", 8., gpui_kit::rgb(0x555555)));
