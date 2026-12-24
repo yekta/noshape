@@ -620,9 +620,6 @@ pub struct Highlights {
     /// Instances hovered as a whole (their row in the list): outlined in hover orange, no tint, their edges as at
     /// rest (live asm/feel-1117 c-a-rowhover; the Part Studio's hovered part).
     pub hover_tops: Vec<noshape_model::assembly::InstanceId>,
-    /// Instances a crossing box touches while dragged: outlined in #FFC20E, as a hovered part (live psui/sel-gestures-1122
-    /// asm box crossing mid, qa FEEL-ASM-CROSSING-OUTLINE).
-    pub crossing_tops: Vec<noshape_model::assembly::InstanceId>,
     /// The part whose own mate connector is hovered or selected: banded as a mate pick's part (live hover-matrix-1121
     /// as2-mc-*: #dab46b..#e9c177, qa FEEL-ASM-MC-LOOK), not the #ffa033 instance band a selected face gives it.
     pub mc_owner: Option<InstancePath>,
@@ -1386,7 +1383,7 @@ pub fn with_highlights(built: &AsmBuilt, result: &AssemblyResult, h: &Highlights
     // top rim's front arc left dark (live mc-infer-1122 asm-cyl10, qa FEEL-MC-ASM-CYL-SIDE-OUTLINE). Its boundary lines
     // when the hover band already outlines a part (one mask) or the face is selected.
     let banded = |(p, r): &(InstancePath, Reference), scene: &Scene| {
-        h.hover_outline_image && !scene.hover_outline && h.hover_part.is_none() && h.crossing_tops.is_empty() && !built.picks.ids_for(p, r).any(|id| scene.states.get(id as usize).is_some_and(|s| s & state::SELECTED != 0))
+        h.hover_outline_image && !scene.hover_outline && h.hover_part.is_none() && !built.picks.ids_for(p, r).any(|id| scene.states.get(id as usize).is_some_and(|s| s & state::SELECTED != 0))
     };
     let face_band = h.hover_outline.as_ref().is_some_and(|e| banded(e, &scene));
     if let Some(e @ (p, r)) = h.hover_outline.as_ref().filter(|_| face_band) {
@@ -1408,8 +1405,7 @@ pub fn with_highlights(built: &AsmBuilt, result: &AssemblyResult, h: &Highlights
         }
     }
     // The silhouette in #FFC20E, the hovered face's edges in the hover colour (live2 asm-feel2 (c)).
-    let crossing: Vec<InstancePath> = h.crossing_tops.iter().map(|t| vec![*t]).collect();
-    for p in h.hover_part.iter().chain(&crossing) {
+    if let Some(p) = &h.hover_part {
         for id in built.picks.faces_at(p) {
             scene.add_flag(id, state::HOVER | state::OUTLINE);
             scene.hover_outline = true;

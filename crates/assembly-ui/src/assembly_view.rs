@@ -1650,7 +1650,6 @@ impl AssemblyView {
         if let Some(top) = self.ui.list_hover {
             h.hover_tops.push(top);
         }
-        h.crossing_tops.extend(self.ui.box_touched.iter().copied());
         h.selected_tops.extend(self.ui.step_hover.iter().copied());
         if let Some(m) = &self.ui.measure {
             h.selected_entities.extend(m.iter().cloned());
@@ -3480,12 +3479,10 @@ impl AssemblyView {
         // A press on a part drags it before its hover arrived too (asm-drag-free-part).
         let below = (free && !self.explode_edit && self.snap.is_none()).then(|| self.built.as_ref().map(assembly_scene::overlay_base)).flatten();
         let probe = below.map(|_| self.capture_probe());
-        let boxes_select = self.pick_mode(cx).is_none() && self.placing.is_none();
         self.viewport.update(cx, |vp, _| {
             vp.tool_captures_left = capture;
             // (Ctrl over a part: its context menu on the click, not a part drag: live sel-gestures-1122 asm-06.)
             vp.ctrl_boxes = selection_drag || (free && !self.explode_edit && self.hover.is_some() && self.manip_hover.is_none());
-            vp.box_preview = boxes_select;
             vp.capture_picks_below = below;
             vp.capture_probe = probe;
         });
@@ -4273,18 +4270,7 @@ impl AssemblyView {
                 }
                 cx.notify();
             }
-            ViewportEvent::BoxTouched { ids } => {
-                let mut tops: Vec<InstanceId> = ids.iter().filter_map(|id| self.pick(Some(*id))).map(|t| t.path[0]).collect();
-                tops.sort_unstable();
-                tops.dedup();
-                if tops != self.ui.box_touched {
-                    self.ui.box_touched = tops;
-                    self.refresh_scene(false, cx);
-                    cx.notify();
-                }
-            }
             ViewportEvent::BoxSelect { ids, modifiers, crossing, rect } => {
-                self.ui.box_touched.clear();
                 // Live ("nav2 selection" (7), 10-25; ui-asmbox 10-26): a box
                 // (with nothing selected; otherwise the drag moves the
                 // selection) selects whole part occurrences: a crossing box

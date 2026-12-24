@@ -327,20 +327,17 @@ fn a_box_takes_whole_instances_as_live(cx: &mut TestAppContext) {
     drag(cx, window, &view, DVec2::new(lo.x - 30.0, above), DVec2::new(hi.x + 20.0, below));
     assert_eq!(selected(cx), vec!["Part 1 <1>".to_string()], "a window around the part takes the instance");
     clear(cx);
-    // Live sel-gestures-1122: the instance a crossing box touches is outlined as hovered while it is dragged.
+    // Live hm1224-asm-box: nothing lights while a crossing box is dragged, the release selects.
     drag_with(cx, window, &view, DVec2::new(mid, below), DVec2::new(lo.x - 30.0, above), Modifiers::default(), |cx| {
-        wait_until(cx, window, &view, |v, _| !v.ui.box_touched.is_empty());
-        let outlined = cx.update(|cx| {
+        cx.run_until_parked();
+        let (hover, outlined) = cx.update(|cx| {
             let v = view.read(cx);
-            v.ui.box_touched.iter().map(|id| v.assembly(cx).unwrap().instances.iter().find(|i| i.id == *id).unwrap().name.clone()).collect::<Vec<_>>()
+            (v.hover.is_some(), v.viewport.read(cx).scene().hover_outline)
         });
-        assert_eq!(outlined, vec!["Part 1 <1>".to_string()], "the touched instance outlined while the crossing box is dragged");
-        // (#FFC20E, its hover silhouette's: qa fu-asm-crossing-mid, ours was the row hover's peach.)
-        let rgb = cx.update(|cx| view.read(cx).viewport.read(cx).scene().hover_outline_rgb);
-        assert_eq!(rgb, Some([0xff, 0xc2, 0x0e]), "outlined in #FFC20E");
+        assert!(!hover && !outlined, "the touched instance stays as at rest while the crossing box is dragged");
+        assert!(selected(cx).is_empty(), "nothing selected before the release");
     });
     assert_eq!(selected(cx), vec!["Part 1 <1>".to_string()], "a crossing box over half a part takes the whole instance");
-    assert!(cx.update(|cx| view.read(cx).ui.box_touched.is_empty()), "no outline once the box is released");
     let faces = cx.update(|cx| view.read(cx).hover.is_some() || view.read(cx).selected_mate.is_some());
     assert!(!faces, "no face or mate taken by a box");
 

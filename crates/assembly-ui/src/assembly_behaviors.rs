@@ -304,8 +304,6 @@ pub struct AsmUi {
     /// The instance or mate row under the pointer, and the row light still to come with its timer.
     pub list_pointer: Option<ListRow>,
     pub list_light_next: Option<(ListRow, Task<()>)>,
-    /// Instances a crossing box touches while it is dragged: outlined as hovered (live sel-gestures-1122).
-    pub box_touched: Vec<InstanceId>,
     /// The instance row a dragged row would land above (its insertion line).
     /// The row a dragged instance would land by, and whether below it (the pointer past the row's middle).
     pub list_drop: Option<(InstanceId, bool)>,
