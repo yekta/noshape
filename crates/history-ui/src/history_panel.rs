@@ -1188,9 +1188,9 @@ fn open_publish_dialog(doc: Entity<DocModel>, id: Option<noshape_store::VersionI
         let pal = p();
         let rows = checks.iter().map(|(text, ok)| {
             let mark = if *ok {
-                div().size(px(16.)).flex_none().text_color(rgb(0x009400)).child(gpui_kit::component::Icon::empty().data(os::GLYPH_CHECK_BOLD).size(px(16.)))
+                div().size(px(16.)).flex_none().text_color(rgb(0x009400)).child(gpui_kit::component::Icon::empty().data(os::plain(os::GLYPH_CHECK_BOLD, 16.)).size(px(16.)))
             } else {
-                div().size(px(16.)).flex_none().flex().items_center().justify_center().text_color(rgb(0xbd3039)).child(gpui_kit::component::Icon::empty().data(os::GLYPH_CROSS_BOLD).size(px(10.)))
+                div().size(px(16.)).flex_none().flex().items_center().justify_center().text_color(rgb(0xbd3039)).child(gpui_kit::component::Icon::empty().data(os::plain(os::GLYPH_CROSS_BOLD, 10.)).size(px(10.)))
             };
             h_flex().h(px(22.)).gap(px(4.)).child(mark).child(div().child(*text))
         });

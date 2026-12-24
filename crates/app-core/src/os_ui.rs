@@ -50,6 +50,12 @@ pub const GLYPH_SEARCH: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" view
 pub const GLYPH_CARET: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" fill="currentColor"><path d="M0 2h8L4 6z"/></svg>"#;
 pub const GLYPH_CARET_UP: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" fill="currentColor"><path d="M0 6h8L4 2z"/></svg>"#;
 // The new look's arrows in place of the two filled ones.
+/// The new look's glyphs from 14 points up: the icons' line and round ends (docs/DESIGN.md "Icons").
+const PLAIN_CHEVRON_DOWN: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4.4 7.3 5.6 5.2 5.6-5.2"/></svg>"#;
+const PLAIN_CHEVRON_RIGHT: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m7.3 4.4 5.2 5.6-5.2 5.6"/></svg>"#;
+const PLAIN_CHECK: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.75L9.5 18.25L20 6.5"/></svg>"#;
+const PLAIN_CROSS: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 5.5L18.5 18.5M18.5 5.5L5.5 18.5"/></svg>"#;
+const PLAIN_CROSS_SMALL: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M4 4L20 20M20 4L4 20"/></svg>"#;
 const ARROW_DOWN: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8L12 16.5L21 8"/></svg>"#;
 const ARROW_UP: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16L12 7.5L21 16"/></svg>"#;
 pub const GLYPH_CHEVRON_DOWN: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8"><path d="m4.4 7.3 5.6 5.2 5.6-5.2"/></svg>"#;
@@ -81,12 +87,25 @@ pub fn input_h(input: gpui_kit::component::input::Input, h: f32) -> gpui_kit::co
     Styled::h(input, px(h))
 }
 
-pub fn glyph(data: &'static [u8], size: f32, color: impl Into<Hsla>) -> Icon {
-    let data = match data {
-        GLYPH_CARET if noshape_ui::floating() => ARROW_DOWN,
-        GLYPH_CARET_UP if noshape_ui::floating() => ARROW_UP,
+/// The new look's drawing of an arrow, check or cross shown `size` points wide; Classic's own in Classic.
+pub fn plain(data: &'static [u8], size: f32) -> &'static [u8] {
+    if !noshape_ui::floating() {
+        return data;
+    }
+    match data {
+        GLYPH_CARET => ARROW_DOWN,
+        GLYPH_CARET_UP => ARROW_UP,
+        GLYPH_CHEVRON_DOWN if size >= 14. => PLAIN_CHEVRON_DOWN,
+        GLYPH_CHEVRON_RIGHT if size >= 14. => PLAIN_CHEVRON_RIGHT,
+        GLYPH_CHECK_BOLD if size >= 14. => PLAIN_CHECK,
+        GLYPH_MODAL_CLOSE => PLAIN_CROSS,
+        GLYPH_CROSS_BOLD => PLAIN_CROSS_SMALL,
         _ => data,
-    };
+    }
+}
+
+pub fn glyph(data: &'static [u8], size: f32, color: impl Into<Hsla>) -> Icon {
+    let data = plain(data, size);
     Icon::empty().data(data).size(px(size)).text_color(color.into())
 }
 
@@ -240,7 +259,7 @@ fn modal_with(dialog: Dialog, title: impl Into<SharedString>, width: f32, page: 
             .child(div().flex_1())
             .when(help, |d| d.child(div().flex_none().mr(px(5.)).child(crate::ui::glyph("help-dot", 16., crate::theme::help_dot(0x888888)))))
             .child(div().flex_none().child(DialogClose::new().child(
-                noshape_ui::modal_close(div().id("modal-close").map(|d| crate::ui_script::mark(d, || "button:close".into()))).child(Icon::empty().data(GLYPH_MODAL_CLOSE).size(px(16.))),
+                noshape_ui::modal_close(div().id("modal-close").map(|d| crate::ui_script::mark(d, || "button:close".into()))).child(Icon::empty().data(plain(GLYPH_MODAL_CLOSE, 16.)).size(px(16.))),
             ))),
     )
 }

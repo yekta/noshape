@@ -784,7 +784,7 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
             .border_b_1()
             .border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7)))
             .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child(title))
-            .child(div().flex_none().child(gpui_kit::component::dialog::DialogClose::new().child(div().id("pick-close").size(px(20.)).flex().items_center().justify_center().cursor_pointer().text_color(pal.text_faint).hover(|d| d.text_color(pal.text_muted)).child(gpui_kit::component::Icon::empty().data(crate::os_ui::GLYPH_MODAL_CLOSE).size(px(14.))))));
+            .child(div().flex_none().child(gpui_kit::component::dialog::DialogClose::new().child(div().id("pick-close").size(px(20.)).flex().items_center().justify_center().cursor_pointer().text_color(pal.text_faint).hover(|d| d.text_color(pal.text_muted)).child(gpui_kit::component::Icon::empty().data(crate::os_ui::plain(crate::os_ui::GLYPH_MODAL_CLOSE, 14.)).size(px(14.))))));
         let (doc_name, branch) = {
             let d = doc.read(cx);
             (d.name(), d.session.store.branch(d.session.branch).map(|b| b.name).unwrap_or_else(|_| "Main".into()))
