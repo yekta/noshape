@@ -4,6 +4,9 @@ use noshape_model::configuration::ConfigValues;
 use noshape_model::display::FeatureStatus;
 use noshape_model::document::TabContent;
 use noshape_model::regen::{RegenOptions, Regenerator};
+use noshape_ops::registry;
+use noshape_ops::Ctx;
+use serde_json::{Value, json};
 
 /// qa's ticket CUT1214-SHELL4-BOP-GPF, bop-pairs-gpf-5267's Shell 4 on Part 6: its slabs' one fuse was flagged as
 /// short of a piece of a slab and redone two at a time, which came back as one slab, and the Shell failed. A fuse
@@ -52,4 +55,36 @@ fn a_shell_taking_only_slivers_fails_through_a_working_cut() {
     let status = r.display.features.last().map(|f| (f.status, f.message.clone()));
     assert_eq!(status.as_ref().map(|s| s.0), Some(FeatureStatus::Error), "Shell 2: {status:?}");
     assert_eq!(status.and_then(|s| s.1).as_deref(), Some("Could not shell part with selections."));
+}
+
+/// qa's ticket SHELL-HEM-HANG, cf-sheet-metal-hem's sheet metal part shelled 1 mm outwards: in its slabs' fuse OCCT
+/// searched a line of no length for ever (patch 0042). Built well under a second; the minute is a hang guard.
+#[test]
+fn a_shell_whose_fuse_meets_a_line_of_no_length_ends() {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/cf-sheet-metal-hem.noshape");
+    let tmp = std::env::temp_dir().join(format!("noshape-shell-hem-{}", std::process::id()));
+    std::fs::create_dir_all(&tmp).unwrap();
+    let copy = tmp.join("cf-sheet-metal-hem.noshape");
+    std::fs::copy(&path, &copy).unwrap();
+    let (send, got) = std::sync::mpsc::channel();
+    std::thread::Builder::new().stack_size(64 << 20).spawn(move || {
+        let mut ctx = Ctx::new();
+        let mut call = |tool: &str, args: Value| {
+            let op = registry::by_tool_name(tool).unwrap();
+            registry::run(&mut ctx, op, &args).map(|o| o.value).unwrap_or_else(|e| panic!("{tool}: {}", e.to_json()))
+        };
+        call("document_open", json!({ "path": copy }));
+        let tab = "Derived source 0c79ad99a48b2ad4f5e01a78";
+        let faces = call("query_entities", json!({ "tab": tab, "kind": "faces", "near": [-29.355726, -40.637985, 3.633802], "limit": 9 }));
+        let bend = faces["faces"].as_array().unwrap().iter().find(|f| (f["area"].as_f64().unwrap() - 1256.637).abs() < 0.01).unwrap_or_else(|| panic!("{faces}"))["id"].clone();
+        let shell = call("feature_add", json!({ "tab": tab, "type": "shell", "params": { "entities": [bend], "thickness": "1 mm", "oppositeDirection": true } }));
+        let parts = call("query_parts", json!({ "tab": tab, "check": true }));
+        let _ = send.send((shell["feature_status"]["status"].clone(), parts["parts"][0].clone()));
+    }).unwrap();
+    let ended = got.recv_timeout(std::time::Duration::from_secs(60));
+    let _ = std::fs::remove_dir_all(&tmp);
+    let (status, part) = ended.expect("the Shell ends");
+    assert_eq!(status, "Ok");
+    assert_eq!(part["valid"], true, "{part}");
+    assert!((part["volume"].as_f64().unwrap() - 84539.02).abs() < 0.05 && part["faces"] == 66, "{part}");
 }
