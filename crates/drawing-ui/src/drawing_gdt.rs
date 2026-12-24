@@ -334,7 +334,7 @@ impl DrawingEditor {
                 .h(px(24.))
                 .border_b_1()
                 .border_color(noshape_ui::rule(gpui_kit::rgb(0x999999)))
-                .map(noshape_ui::input_box)
+                .map(|slot_box| noshape_ui::tolerance_slot(slot_box, focus == (row, slot)))
                 .text_size(px(16.))
                 .on_mouse_down(
                     MouseButton::Left,
@@ -348,7 +348,7 @@ impl DrawingEditor {
                 .child(Input::new(input).text_size(px(21.)).appearance(false).small().text_color(gpui_kit::rgb(0x555555)).px(px(0.)))
         };
         // A 69 x 34 cell: 1 px `#ccc`, radius 4, the slot 6 px in.
-        let cell = |row: usize, slot: usize, input: &Entity<InputState>, cx: &mut Context<Self>| div().w(px(69.)).h(px(34.)).flex_none().px(px(6.)).pt(px(2.)).border_1().border_color(gpui_kit::rgb(0xcccccc)).rounded(noshape_ui::corner(4.)).bg(crate::theme::light().panel).map(noshape_ui::input_box).child(slot_box(row, slot, input, 55., cx));
+        let cell = |row: usize, slot: usize, input: &Entity<InputState>, cx: &mut Context<Self>| div().w(px(69.)).h(px(34.)).flex_none().px(px(6.)).pt(px(2.)).border_1().border_color(gpui_kit::rgb(0xcccccc)).rounded(noshape_ui::corner(4.)).bg(crate::theme::light().panel).map(noshape_ui::tolerance_frame).child(slot_box(row, slot, input, 55., cx));
         // Label columns as live: Prefix 87, Type 67, Tolerance 239, Datums 245, Suffix.
         let label_row = h_flex().h(px(20.)).mt(px(3.)).text_size(px(14.)).child(div().w(px(87.)).child("Prefix")).child(div().w(px(67.)).child("Type")).child(div().w(px(239.)).child("Tolerance")).child(div().w(px(245.)).child("Datums")).child(div().child("Suffix"));
         let sep = || div().w(px(1.)).h(px(34.)).mx(px(8.)).flex_none().bg(gpui_kit::rgb(0xdddddd));
@@ -445,6 +445,7 @@ impl DrawingEditor {
                             .bg(crate::theme::light().panel)
                             .when(active, |d| d.border_2().border_color(gpui_kit::rgb(0xabcbff)))
                             .when(!active, |d| d.border_1().border_color(gpui_kit::rgb(0xcccccc)))
+                            .map(noshape_ui::tolerance_frame)
                             .child(slot_box(ri, BEFORE, &inputs[BEFORE], 69., cx))
                             .child(div().w(px(6.)))
                             .child(slot_box(ri, VALUE, &inputs[VALUE], 49., cx))
@@ -506,7 +507,7 @@ impl DrawingEditor {
                 .relative()
                 .h(px(28.))
                 .border_b_1()
-                .border_color(noshape_ui::rule(gpui_kit::rgb(0x999999)))
+                .border_color(noshape_ui::hover_line(if focus == (usize::MAX, which) { pal.accent } else { ink }, gpui_kit::rgb(0x999999)))
                 .map(noshape_ui::input_box)
                 .text_size(px(14.))
                 .on_mouse_down(

@@ -1079,7 +1079,7 @@ impl AssemblyView {
             };
             let kinds = [("cfg-filter-list", "list"), ("cfg-filter-checkbox", "checkbox"), ("cfg-filter-variable", "configuration variable")];
             // (44 px with a 30 px box, as the Part Studio's: live workflow 24 s20.)
-            let mut row = h_flex().h(px(44.)).gap(px(6.)).px(px(4.)).child(crate::ui::glyph("filter", 16., pal.text)).child(filter_el);
+            let mut row = h_flex().joined().h(px(44.)).gap(px(6.)).px(px(4.)).child(crate::ui::glyph("filter", 16., pal.text)).child(filter_el);
             for (k, (icon, what)) in kinds.into_iter().enumerate() {
                 let only = self.ui.cfg_only_kinds[k];
                 row = row.child(

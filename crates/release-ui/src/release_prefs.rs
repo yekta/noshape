@@ -363,6 +363,7 @@ impl Render for ReleasePrefsView {
                 .child(
                     h_flex()
                         .pt(px(10.))
+                        .joined()
                         .gap(px(4.))
                         .child(os::primary_button("rm-scheme-file", "Select file").on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.select_revision_file(window, cx))))
                         .child(os::primary_button("rm-scheme-save", "Save revision scheme").disabled(!can_save).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.save_new_scheme(cx)))),

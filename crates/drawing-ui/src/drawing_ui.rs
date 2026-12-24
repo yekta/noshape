@@ -141,6 +141,7 @@ impl DrawingEditor {
                 .children(rows)
                 .when(!checkmark, |v| v.child(
                     h_flex()
+                        .joined()
                         .gap_2()
                         .justify_end()
                         .child(Button::new("dr-panel-cancel").label("Cancel").ghost().small().on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.cancel_panel(cx))))

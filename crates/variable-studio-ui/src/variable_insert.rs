@@ -808,6 +808,7 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
             .flex_none()
             .pl(px(6.))
             .pr(px(5.))
+            .joined()
             .gap(px(6.))
             .border_b_1()
             .border_color(noshape_ui::rule(rgb(0xeeeeee)))

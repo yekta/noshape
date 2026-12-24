@@ -726,7 +726,7 @@ impl DrawingEditor {
                             // Flip and Rotate (live 1699).
                             .when(!opts.angular, |e| {
                                 e
-                                .child(h_flex().pt(px(3.)).pb(px(1.)).gap(px(4.)).child(crate::ui::caret(true)).child(div().text_size(px(12.)).child("X position")))
+                                .child(h_flex().pt(px(3.)).pb(px(1.)).joined().gap(px(4.)).child(crate::ui::caret(true)).child(div().text_size(px(12.)).child("X position")))
                                 .when(opts.x_dir.is_none() || !r.dir_y, |e| {
                                     e.child(field_box(("dt-xdir", k), "X direction", opts.x_dir.filter(|_| !r.dir_y).map(|_| "Edge".to_string()), d.picking_dir == Some((k, false))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                         if let Some(d) = &mut this.datum_dlg {

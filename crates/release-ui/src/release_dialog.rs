@@ -707,6 +707,7 @@ impl Render for AddItemsDialog {
                 h_flex()
                     .h(px(61.))
                     .px(px(12.))
+                    .joined()
                     .gap_2()
                     .justify_end()
                     .child(os::primary_button("add-ok", "Add").tooltip(if self.obsolete { "Add selected items to Obsoletion" } else { "Add selected items to Release" }).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
@@ -2617,7 +2618,7 @@ impl Render for ReleaseDialog {
                 .child(crate::assets::icon(icon, 18., cx))
                 .tooltip(crate::ui::tooltip(tip))
         };
-        let mut left = h_flex().gap_1();
+        let mut left = h_flex().joined().gap_1();
         if self.mode == Mode::Release {
             left = left
                 .child(undo_btn("rel-undo", "undo", "Undo", can_undo, cx).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.undo(false, window, cx))))
@@ -2673,7 +2674,7 @@ impl Render for ReleaseDialog {
                 );
             }
         }
-        let mut footer = h_flex().gap_2().justify_end().children(status);
+        let mut footer = h_flex().joined().gap_2().justify_end().children(status);
         match self.mode {
             Mode::Release => {
                 footer = footer
@@ -3290,6 +3291,7 @@ pub fn open_revision_history(doc: Entity<DocModel>, part_number: String, window:
                 _ => div().text_size(px(20.)).text_color(gpui_kit::rgb(0x333333)).child("▲").into_any_element(),
             };
             let buttons = v_flex()
+                .joined()
                 .gap(px(14.))
                 .items_end()
                 .child(os::secondary_button(SharedString::from(format!("rh-view-{k}")), "View release", cx).on_click(move |_, window, cx| {

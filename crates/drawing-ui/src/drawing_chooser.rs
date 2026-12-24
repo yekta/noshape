@@ -1304,7 +1304,7 @@ impl DrawingEditor {
         // Live (drawing/1394, dom/d2-picker-current): 30 px `os-button os-clear`
         // toggles 35 px apart; on = `os-active` (#eaeaea pressed in under a
         // #b6b6b6 top edge, as the assembly list's ≡).
-        let mut filters = h_flex().h(px(34.)).pl(px(7.)).pr(px(6.)).gap(px(5.));
+        let mut filters = h_flex().h(px(34.)).pl(px(7.)).pr(px(6.)).joined().gap(px(5.));
         for (i, (tip, icon)) in FILTERS.iter().enumerate() {
             if present & (1 << i) == 0 {
                 continue;

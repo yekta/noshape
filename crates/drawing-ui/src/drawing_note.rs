@@ -294,10 +294,10 @@ impl DrawingEditor {
         // Vertical alignment, Note order.
         let toggle = |id: &'static str, icon: &'static str, tip: &'static str, on: bool, f: fn(&mut NoteStyle), cx: &mut Context<Self>| crate::ui_script::mark(button(id, icon, tip, on, cx), move || format!("toggle:{tip}")).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.note_style(&f, cx)));
         let swatch = match st.color {
-            Some([r, g, b]) => gpui_kit::rgb(((r as u32) << 16) | ((g as u32) << 8) | b as u32),
-            None => gpui_kit::rgb(0x000000),
+            Some(c) => crate::drawing_color::rgb_hex(c),
+            None => 0,
         };
-        let color = crate::ui_script::mark(div().id("note-color").size(px(23.)).mx(px(1.)).bg(swatch).cursor_pointer().tooltip(crate::ui::tooltip("Color")), || "button:Color".into());
+        let color = crate::ui_script::mark(div().id("note-color").size(px(23.)).mx(px(1.)).bg(gpui_kit::rgb(swatch)).map(|d| noshape_ui::page_swatch(d, swatch)).cursor_pointer().tooltip(crate::ui::tooltip("Color")), || "button:Color".into());
         let mut spacing: Vec<Entry> = SPACINGS.iter().map(|&v| entry(&format!("{v:.1}"), None, (st.line_spacing - v).abs() < 1e-9, std::rc::Rc::new(move |s: &mut NoteStyle| s.line_spacing = v))).collect();
         spacing.push(None);
         spacing.push(entry(if st.space_before { "Remove space before paragraph" } else { "Add space before paragraph" }, None, false, std::rc::Rc::new(|s: &mut NoteStyle| s.space_before = !s.space_before)));

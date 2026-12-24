@@ -556,6 +556,7 @@ impl Render for FileTabView {
                     .child(div().text_size(px(12.)).child(uploaded_label(f.uploaded)))
                     .child(
                         gpui_kit::component::h_flex()
+                            .joined()
                             .gap(px(10.))
                             .child(Button::new("file-update").label("Update…").outline().small().on_click(move |_, w, cx| update(&doc, tab, w, cx)))
                             .child(Button::new("file-download").label("Download").outline().small().on_click(move |_, w, cx| download(&doc2, tab, w, cx))),

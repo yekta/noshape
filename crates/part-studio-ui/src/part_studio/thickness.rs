@@ -439,7 +439,7 @@ impl PartStudioView {
             table[palette.min(table.len() - 1)].0.to_string(),
             table.iter().enumerate().map(|(i, (name, _))| (name.to_string(), i == palette, Box::new(move |this: &mut Self, cx: &mut Context<Self>| this.set_bar(bar, cx, |b| b.palette = i)) as Box<dyn Fn(&mut Self, &mut Context<Self>)>)).collect(),
         );
-        let mut controls = h_flex().gap(px(14.)).text_size(px(12.)).child(h_flex().gap_1().child(div().text_color(pal.text_muted).child("Colors")).child(colors_menu));
+        let mut controls = h_flex().joined().gap(px(14.)).text_size(px(12.)).child(h_flex().gap_1().child(div().text_color(pal.text_muted).child("Colors")).child(colors_menu));
         match bar {
             Bar::Thickness => {
                 let method = self.ui.thickness.as_ref().map_or(ThicknessMethod::RollingBall, |t| t.method);

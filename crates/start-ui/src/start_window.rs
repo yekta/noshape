@@ -2057,7 +2057,7 @@ impl StartView {
         let pal = p();
         let labels = labels.clone();
         let query = search.read(cx).value().trim().to_lowercase();
-        let mut col = v_flex().gap(px(2.)).child(
+        let mut col = v_flex().joined().gap(px(2.)).child(
             // Live documents/24: the field 20 px into the box, italic placeholder.
             div()
                 .mx(px(15.))
@@ -2281,7 +2281,7 @@ impl StartView {
             });
             crate::os_menu::open(e.position(), menu, window, cx);
         });
-        let mut types = h_flex().w(px(148.)).flex_wrap().gap(px(6.)).pl(px(3.)).pt(px(4.));
+        let mut types = h_flex().w(px(148.)).flex_wrap().joined().gap(px(6.)).pl(px(3.)).pt(px(4.));
         for (kind, icon, tip) in KINDS {
             let on = edit.kinds.contains(&kind);
             types = types.child(crate::ui::icon_button(SharedString::from(format!("vh-f-kind-{kind}")), icon, 30., on, cx).tooltip(tip).on_click(cx.listener(move |t, _: &ClickEvent, _, cx| {
@@ -2349,6 +2349,7 @@ impl StartView {
             .child(
                 h_flex()
                     .justify_end()
+                    .joined()
                     .gap(px(4.))
                     .pt(px(14.))
                     .pb(px(10.))
@@ -3424,7 +3425,7 @@ impl StartView {
         let list_view = self.view == ViewMode::List;
         let folder_rows = if list_view && !tiles_list.is_empty() { Some(self.render_folder_rows(&tiles_list, cx)) } else { None };
         let has_tiles = !tiles_list.is_empty();
-        let mut tiles = div().flex().flex_wrap().gap(px(12.)).pl(px(18.)).pr(px(10.));
+        let mut tiles = div().flex().flex_wrap().joined().gap(px(12.)).pl(px(18.)).pr(px(10.));
         let sel = self.selection_set();
         for (i, (f, trash_id)) in tiles_list.into_iter().enumerate() {
             let view = cx.entity();
@@ -3713,7 +3714,7 @@ impl StartView {
         }
         recent.sort_by_key(|d| d.recent_rank);
         let open = self.recent_open;
-        let mut tiles = div().h(px(80.)).overflow_hidden().flex().flex_wrap().gap(px(12.)).pl(px(18.)).pr(px(10.));
+        let mut tiles = div().h(px(80.)).overflow_hidden().flex().flex_wrap().joined().gap(px(12.)).pl(px(18.)).pr(px(10.));
         for (i, d) in recent.into_iter().take(8).enumerate() {
             let selected = self.selected.as_ref() == Some(&d.path);
             let (d1, d2, v) = (d.clone(), d.clone(), cx.entity());
@@ -5318,7 +5319,7 @@ impl Location {
         let chosen = self.chosen.borrow().clone();
         let at_root = chosen == self.root;
         let children = self.children(&chosen);
-        let mut list = v_flex().p(px(6.)).gap(px(2.));
+        let mut list = v_flex().p(px(6.)).joined().gap(px(2.));
         let naming = self.new_folder.as_ref().and_then(|n| n.borrow().clone());
         if children.is_empty() && naming.is_none() {
             list = list.items_center().pt(px(15.)).child(os::info_box("No additional folders"));
@@ -5386,6 +5387,7 @@ impl Location {
                     .h(px(40.))
                     .flex_none()
                     .px(px(8.))
+                    .joined()
                     .gap(px(12.))
                     .border_b_1()
                     .border_color(os::modal_rule())

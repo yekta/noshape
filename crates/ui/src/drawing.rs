@@ -1,5 +1,5 @@
-use crate::{accept_box, cancel_box, floating, form_header, layers, paint, t};
-use gpui_kit::{Div, FontWeight, IntoElement, ParentElement as _, Stateful, Styled, div, px};
+use crate::{accept_box, cancel_box, fields_underlined, floating, form_header, input_box, layers, paint, t};
+use gpui_kit::{Div, FontWeight, IntoElement, ParentElement as _, Stateful, Styled, div, px, transparent_black};
 use noshape_theme::Color;
 
 /// The edge of a drawing's floating dialog.
@@ -82,4 +82,18 @@ pub fn drawing_pick(name: impl IntoElement, remove: Stateful<Div>) -> Div {
 pub fn drawing_setting() -> Div {
     let look = &t().drawing_dialog;
     div().flex().items_center().h(px(26.)).border_b(px(t().size.border)).border_color(paint(look.picks.rule)).text_size(px(look.text - 1.))
+}
+
+/// The frame around a tolerance's values. Themes with filled fields fill each value ([`tolerance_slot`]) instead.
+pub fn tolerance_frame(frame: Div) -> Div {
+    if fields_underlined() { frame } else { frame.p_0().border(px(0.)).bg(transparent_black()) }
+}
+
+/// One value of a tolerance, underlined by the screen or filled as other fields.
+pub fn tolerance_slot(slot: Div, focused: bool) -> Div {
+    if fields_underlined() {
+        return slot;
+    }
+    let slot = if focused { slot.border_color(paint(t().border.focus)) } else { slot };
+    input_box(slot).h_full().flex_1().flex().flex_col().justify_center()
 }

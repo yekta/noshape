@@ -117,7 +117,7 @@ impl CustomPropsView {
         let state_at = CustomState::ALL.iter().position(|s| *s == f.state).unwrap_or(1);
         let view = cx.entity();
         let (v1, v2) = (view.clone(), view.clone());
-        let applies = h_flex().gap(px(14.)).children(CustomTarget::ALL.iter().map(|&t| {
+        let applies = h_flex().joined().gap(px(14.)).children(CustomTarget::ALL.iter().map(|&t| {
             let on = f.applies.contains(&t);
             h_flex()
                 .id(SharedString::from(format!("cp-applies-{}", t.label())))
@@ -179,6 +179,7 @@ impl CustomPropsView {
                 .children(f.error.clone().map(|e| div().text_size(px(13.)).text_color(rgb(0xaa252d)).child(e)))
                 .child(
                     h_flex()
+                        .joined()
                         .gap(px(8.))
                         .child(button("cp-save", if f.row.is_some() { "Save" } else { "Create" }, true).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.save_form(cx))))
                         .child(button("cp-cancel", "Cancel", false).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -222,6 +223,7 @@ impl Render for CustomPropsView {
                     .id(("cp-row", i))
                     .h(px(32.))
                     .px(px(8.))
+                    .joined()
                     .gap(px(8.))
                     .border_b_1()
                     .border_color(noshape_ui::rule(rgb(0xeeeeee)))
