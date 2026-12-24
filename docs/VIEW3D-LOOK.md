@@ -81,6 +81,10 @@ the overlay are built. Rounded tiles use the overlay's rounded rectangles. No ne
 What the tools draw (`view_look::sketch`) and the tiles (`view_look::tile`: a quiet tile with a thin border, amber when
 hovered or selected) take the look's values; line states and dimensions come from the theme's `[view3d.sketch]` tokens.
 
+What one drags (arrows, rings, the move triad, a section's handles) goes through `view_look::handle`: Classic gets its own
+colours back, the new look reads `[view3d.handle]` (idle, quiet, hovered, dragged). Mate signs read `[view3d.mate]`, and what is
+hovered, picked or drawn on a drawing's sheet `[view3d.sheet]`: plain values, since the paper is white in the dark theme too.
+
 ## Speed
 
 The limit: at most 1 ms of GPU time more per frame on a Mac for the NIST assembly, turning. Measured with

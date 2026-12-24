@@ -6,6 +6,7 @@
 use std::hash::{Hash as _, Hasher as _};
 use crate::builder::{PickKind, MESH_LINE_COLOR};
 use crate::palette as theme;
+use crate::view_look::{self, Handle};
 use glam::{DMat4, DVec3, Mat4};
 use noshape_model::assembly::eval::{AssemblyResult, InstancePath, PartOccurrence};
 use noshape_model::assembly::solver::Frame;
@@ -320,7 +321,7 @@ pub fn build(result: &AssemblyResult, opts: &AsmSceneOptions, cache: &mut AsmGpu
         pick_time += tp.elapsed();
         let t = to_mat4(&o.transform);
         let first_instance = scene.instances.len();
-        let mut color = crate::view_look::part_color(o.color);
+        let mut color = view_look::part_color(o.color);
         let ghost = opts.ghost_tops.contains(&o.top()) || noshape_model::assembly::occurrence_in(&opts.ghost_paths, &o.path);
         let dimmed = opts.isolate.as_ref().is_some_and(|s| !noshape_model::assembly::occurrence_in(s, &o.path)) || ghost;
         if ghost {
@@ -346,7 +347,7 @@ pub fn build(result: &AssemblyResult, opts: &AsmSceneOptions, cache: &mut AsmGpu
         // Isolate's knob at the far left: the others aren't drawn (live asm/isolate-1122 ps-01-off-0).
         let gone = dimmed && !ghost && color[3] <= 0.0;
         let front = opts.front_internal && opts.isolate.is_some() && !dimmed && !sketch;
-        let edge_color = if sketch { theme::lin(0x999999) } else if previewed { theme::lin(0xf7c171) } else { crate::view_look::edge(color) };
+        let edge_color = if sketch { theme::lin(0x999999) } else if previewed { theme::lin(0xf7c171) } else { view_look::edge(color) };
         let mut finest_cached = None;
         for (li, mesh) in levels.iter().enumerate() {
             let is_finest = li + 1 == levels.len();
@@ -1074,9 +1075,6 @@ impl GlyphPen<'_> {
     }
 }
 
-/// The glyphs' light blue (live2 mate-glyphs: rgb(152,204,234)).
-const GLYPH_BLUE: [u8; 4] = [0x98, 0xcc, 0xea, 255];
-
 impl MateGlyphs {
     fn geometry(&self, view: &noshape_render::camera_geometry::View) -> (LineData, PointData, Vec<MeshData>) {
         use noshape_model::assembly::MateType;
@@ -1087,7 +1085,7 @@ impl MateGlyphs {
             let (u, v, n) = (f.x(), f.y(), f.z());
             let lift = n * (half * 0.02);
             let at = |a: f64, b: f64| -> [f32; 3] { (f.origin + lift + u * (a * half) + v * (b * half)).as_vec3().into() };
-            let blue = if *st == MateGlyphState::Inactive { [0xc8, 0xc8, 0xc8, 255] } else { GLYPH_BLUE };
+            let blue = if *st == MateGlyphState::Inactive { theme::view().mate.inactive.rgb8() } else { theme::view().mate.fill.rgb8() };
             let ink = if *st == MateGlyphState::Error { theme::view().error.line.rgb8() } else { DARK };
             let mut pen = GlyphPen { lines: &mut ol, points: &mut pts, at: &at, blue, ink };
             const WHITE: [u8; 4] = [255, 255, 255, 255];
@@ -1097,8 +1095,8 @@ impl MateGlyphs {
                 let h = 16.0 / MATE_GLYPH_UNIT_PX;
                 let q = [(-h, -h), (h, -h), (h, h), (-h, h)];
                 let square = match hl {
-                    MateGlyphLit::Selected => [0xd8, 0xd7, 0xc1, 255],
-                    MateGlyphLit::SelectedHovered => [0xe2, 0xce, 0x8a, 255],
+                    MateGlyphLit::Selected => theme::view().mate.selected.rgb8(),
+                    MateGlyphLit::SelectedHovered => theme::view().mate.hover_on_selected.rgb8(),
                     _ => [255, 255, 255, 115],
                 };
                 pen.fill(q, square);
@@ -1245,9 +1243,11 @@ pub enum OriginLook {
 
 impl OriginLook {
     fn disc_ring(self) -> ([u8; 4], [u8; 4]) {
-        let hover = &theme::view().point.hover;
+        let point = &theme::view().point;
+        let (hover, selected) = (&point.hover, &point.selected);
         let (disc, ring) = match self {
             OriginLook::Hovered => (hover.disc.hex(), hover.ring.hex()),
+            _ if view_look::new_look() => (selected.disc.hex(), selected.ring.hex()),
             OriginLook::Selected => (0xffac12, 0xb2780c),
             OriginLook::Picked => (0xffc417, 0xb2890e),
         };
@@ -1259,7 +1259,7 @@ fn push_triad(lines: &mut LineData, f: &Frame, size: f64, width: f32, pick: u32,
     let o: [f32; 3] = f.origin.as_vec3().into();
     for (k, axis) in [f.x(), f.y(), f.z()].into_iter().enumerate() {
         let tip: [f32; 3] = (f.origin + axis * size).as_vec3().into();
-        let c = if highlight { HANDLE_HL } else { axis_colors()[k] };
+        let c = if highlight { view_look::lit(HANDLE_HL) } else { axis_colors()[k] };
         lines.segments.push(LineSegment { a: o, b: tip, color: c, pick_id: pick, width, style: LineSegment::ON_TOP, dash_from: 0.0 });
     }
 }
@@ -1432,7 +1432,7 @@ pub fn with_highlights(built: &AsmBuilt, result: &AssemblyResult, h: &Highlights
     }
     for arc in &h.value_arcs {
         let (f, r) = (&arc.frame, arc.radius);
-        let blue = [26, 53, 184, 255];
+        let (blue, _) = view_look::handle(Handle::Dragged, ([26, 53, 184, 255], [26, 53, 184, 255]));
         let at = |a: f64| f.origin + f.rotation * DVec3::new(a.cos() * r, a.sin() * r, 0.0);
         let n = ((arc.sweep / std::f64::consts::TAU * 64.0).ceil() as usize).max(1);
         let in_gap = |a: f64| arc.gap.is_some_and(|(c, w)| (a - c).abs() < w);
@@ -1458,7 +1458,7 @@ pub fn with_highlights(built: &AsmBuilt, result: &AssemblyResult, h: &Highlights
         }
     }
     if let Some(dim) = h.drag_dim {
-        let blue = [26, 53, 184, 255];
+        let (blue, _) = view_look::handle(Handle::Dragged, ([26, 53, 184, 255], [26, 53, 184, 255]));
         let seg = |lines: &mut LineData, a: DVec3, b: DVec3| lines.segments.push(LineSegment { a: a.as_vec3().into(), b: b.as_vec3().into(), color: blue, pick_id: 0, width: 2.0, style: LineSegment::ON_TOP, dash_from: 0.0 });
         match dim {
             DragDim::Line { start, end, tick } => {
@@ -1476,7 +1476,7 @@ pub fn with_highlights(built: &AsmBuilt, result: &AssemblyResult, h: &Highlights
         }
     }
     for l in &h.value_lines {
-        let blue = [26, 53, 184, 255];
+        let (blue, _) = view_look::handle(Handle::Dragged, ([26, 53, 184, 255], [26, 53, 184, 255]));
         let at = |t: f64| l.a + (l.b - l.a) * t;
         let pieces = match l.gap {
             Some((g0, g1)) => vec![(0.0, g0.max(0.0)), (g1.min(1.0), 1.0)],
@@ -1526,11 +1526,11 @@ pub fn with_highlights(built: &AsmBuilt, result: &AssemblyResult, h: &Highlights
         }
         if h.origin_triad {
             push_triad(&mut ol, &Frame::default(), size, 1.5, id, hl);
-            op.points.push(PointSprite { position: [0.0; 3], color: if hl { HANDLE_HL } else { DARK }, pick_id: id, size: 9.0, style: LineSegment::ON_TOP, _pad: 0 });
+            op.points.push(PointSprite { position: [0.0; 3], color: if hl { view_look::lit(HANDLE_HL) } else { DARK }, pick_id: id, size: 9.0, style: LineSegment::ON_TOP, _pad: 0 });
         } else {
             // Live keys-1118: the assembly's origin is the Part Studio's 11 px ring with a centre dot (point style 4).
             let color = match lit {
-                _ if hl => HANDLE_HL,
+                _ if hl => view_look::lit(HANDLE_HL),
                 Some((_, (_, ring))) => ring,
                 None => theme::view().origin.rgb8(),
             };
@@ -1555,10 +1555,8 @@ pub fn with_highlights(built: &AsmBuilt, result: &AssemblyResult, h: &Highlights
         // center. The hovered handle turns blue, the same shaded stroke (`MANIP_HOVER`).
         const EDGE: [u8; 4] = [0x96, 0x9d, 0xa3, 255];
         const CORE: [u8; 4] = [0xf7, 0xf7, 0xf8, 255];
-        const HOVER: [u8; 4] = MANIP_HOVER.0;
-        const HOVER_CORE: [u8; 4] = MANIP_HOVER.1;
-        const CENTER_HOVER: [u8; 4] = [0x3a, 0x6b, 0xa8, 255];
-        const CENTER_HOVER_FLAT: [u8; 4] = [0x60, 0x87, 0xbd, 255];
+        let hovered_stroke = view_look::handle(Handle::Hovered, MANIP_HOVER);
+        let (center_hover, center_hover_flat) = view_look::handle(Handle::Hovered, ([0x3a, 0x6b, 0xa8, 255], [0x60, 0x87, 0xbd, 255]));
         const EXPLODE_CORE: [u8; 4] = [0xcd, 0xd0, 0xd3, 255];
         // A hovered explode handle keeps its hollow stroke, slate edged with a blue core (live workflow 24 s04).
         const EXPLODE_HOVER: ([u8; 4], [u8; 4]) = ([92, 114, 131, 255], [117, 152, 200, 255]);
@@ -1566,13 +1564,13 @@ pub fn with_highlights(built: &AsmBuilt, result: &AssemblyResult, h: &Highlights
         const FAINT: u8 = 60;
         let size = *size;
         // Explode mode (live 802): a 2 px #cdd0d3 core between the grey edges.
-        let (core, core_w) = if h.explode_triad { (EXPLODE_CORE, 2.0) } else { (CORE, 1.6) };
-        let (edge, core) = if h.manip_dragging { ([EDGE[0], EDGE[1], EDGE[2], FAINT], [core[0], core[1], core[2], FAINT]) } else { (EDGE, core) };
+        let ((edge, core), core_w) = if h.explode_triad { (view_look::handle(Handle::Quiet, (EDGE, EXPLODE_CORE)), 2.0) } else { (view_look::handle(Handle::Idle, (EDGE, CORE)), 1.6) };
+        let (edge, core) = if h.manip_dragging { ([edge[0], edge[1], edge[2], FAINT], [core[0], core[1], core[2], FAINT]) } else { (edge, core) };
         let p3 = |p: DVec3| -> [f32; 3] { p.as_vec3().into() };
         let stroke = |ol: &mut LineData, pts: &[DVec3], closed: bool, id: u32, hl: bool| {
             let n = pts.len();
             let segs = if closed { n } else { n.saturating_sub(1) };
-            let (hover_edge, hover_core) = if h.explode_triad { EXPLODE_HOVER } else { (HOVER, HOVER_CORE) };
+            let (hover_edge, hover_core) = if h.explode_triad { view_look::handle(Handle::Hovered, EXPLODE_HOVER) } else { hovered_stroke };
             for (w, c) in [(4.0, if hl { hover_edge } else { edge }), (core_w, if hl { hover_core } else { core })] {
                 for i in 0..segs {
                     ol.segments.push(LineSegment { a: p3(pts[i]), b: p3(pts[(i + 1) % n]), color: c, pick_id: id, width: w, style: LineSegment::ON_TOP, dash_from: 0.0 });
@@ -1617,7 +1615,7 @@ pub fn with_highlights(built: &AsmBuilt, result: &AssemblyResult, h: &Highlights
             let (a0, a1) = (size * 0.2, size * 0.36);
             let q = |x: f64, y: f64| f.origin + u * x + v * y;
             stroke(&mut ol, &[q(a0, a0), q(a1, a0), q(a1, a1), q(a0, a1)], true, pid, phl);
-            let fill = if phl { [HOVER_CORE[0], HOVER_CORE[1], HOVER_CORE[2], 40] } else if h.manip_dragging { [0xf7, 0xf7, 0xf8, 15] } else { [0xf7, 0xf7, 0xf8, 40] };
+            let fill = if phl { [hovered_stroke.1[0], hovered_stroke.1[1], hovered_stroke.1[2], 40] } else if h.manip_dragging { [0xf7, 0xf7, 0xf8, 15] } else { [0xf7, 0xf7, 0xf8, 40] };
             for i in 1..6 {
                 let y = a0 + (a1 - a0) * i as f64 / 6.0;
                 ol.segments.push(LineSegment { a: p3(q(a0, y)), b: p3(q(a1, y)), color: fill, pick_id: pid, width: 4.0, style: LineSegment::ON_TOP, dash_from: 0.0 });
@@ -1636,8 +1634,8 @@ pub fn with_highlights(built: &AsmBuilt, result: &AssemblyResult, h: &Highlights
             matches!(look, crate::builder::ConnectorLook::Selected | crate::builder::ConnectorLook::Hovered) && c.origin.distance(f.origin) < 1e-9
         });
         let (color, style, ring_px) = match (chl, on_connector) {
-            (true, true) => (CENTER_HOVER_FLAT, PointSprite::STROKE_RING | PointSprite::FLAT_RING, 18.0),
-            (true, false) => (CENTER_HOVER, PointSprite::STROKE_RING | PointSprite::SOFT_CORE, 20.0),
+            (true, true) => (center_hover_flat, PointSprite::STROKE_RING | PointSprite::FLAT_RING, 18.0),
+            (true, false) => (center_hover, PointSprite::STROKE_RING | PointSprite::SOFT_CORE, 20.0),
             _ => (edge, PointSprite::STROKE_RING, 18.0),
         };
         op.points.push(PointSprite { position: o, color, pick_id: cid, size: ring_px, style: LineSegment::ON_TOP | style, _pad: 0 });
@@ -1653,13 +1651,12 @@ pub fn with_highlights(built: &AsmBuilt, result: &AssemblyResult, h: &Highlights
         && let Some(d) = dir.try_normalize()
     {
         // The explode triad's hollow stroke (grey edge, #cdd0d3 core), unpickable.
-        const EDGE: [u8; 4] = [0x96, 0x9d, 0xa3, 255];
-        const CORE: [u8; 4] = [0xcd, 0xd0, 0xd3, 255];
+        let (edge, core) = view_look::handle(Handle::Quiet, ([0x96, 0x9d, 0xa3, 255], [0xcd, 0xd0, 0xd3, 255]));
         let p3 = |p: DVec3| -> [f32; 3] { p.as_vec3().into() };
         let mut stroke = |pts: &[DVec3], closed: bool| {
             let n = pts.len();
             let segs = if closed { n } else { n.saturating_sub(1) };
-            for (w, c) in [(4.0, EDGE), (2.0, CORE)] {
+            for (w, c) in [(4.0, edge), (2.0, core)] {
                 for i in 0..segs {
                     ol.segments.push(LineSegment { a: p3(pts[i]), b: p3(pts[(i + 1) % n]), color: c, pick_id: 0, width: w, style: LineSegment::ON_TOP, dash_from: 0.0 });
                 }
@@ -1765,10 +1762,9 @@ pub fn push_connector_glyph(lines: &mut LineData, f: &Frame, r: f64) {
 /// viewer; the shaft and hollow head; two small rings at the tip, each with
 /// its axis line (ring 0 about the plane's Y, ring 1 about its X).
 fn push_section_glyph(ol: &mut LineData, built: &AsmBuilt, g: &SectionGlyph, d: DVec3) {
-    const CORE: [u8; 4] = [230, 232, 233, 255];
-    const EDGE: [u8; 4] = [194, 199, 203, 255];
-    const HOVER: [u8; 4] = [70, 123, 177, 255];
-    const DRAG: [u8; 4] = [40, 97, 182, 255];
+    let (edge, core) = view_look::handle(Handle::Idle, ([194, 199, 203, 255], [230, 232, 233, 255]));
+    let (hover, _) = view_look::handle(Handle::Hovered, ([70, 123, 177, 255], [70, 123, 177, 255]));
+    let (drag, _) = view_look::handle(Handle::Dragged, ([40, 97, 182, 255], [40, 97, 182, 255]));
     let p3 = |p: DVec3| -> [f32; 3] { p.as_vec3().into() };
     let w = g.wpp;
     let side = d.cross(g.view).try_normalize().unwrap_or_else(|| d.any_orthonormal_vector());
@@ -1778,11 +1774,11 @@ fn push_section_glyph(ol: &mut LineData, built: &AsmBuilt, g: &SectionGlyph, d: 
         let n = pts.len();
         let segs = if closed { n } else { n.saturating_sub(1) };
         let styles: &[([u8; 4], f32)] = if g.dragging == Some(handle) {
-            &[(DRAG, 2.5)]
+            &[(drag, 2.5)]
         } else if g.hovered == Some(handle) {
-            &[(HOVER, 2.5)]
+            &[(hover, 2.5)]
         } else {
-            &[(EDGE, 3.0), (CORE, 1.5)]
+            &[(edge, 3.0), (core, 1.5)]
         };
         for (c, wd) in styles {
             for i in 0..segs {

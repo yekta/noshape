@@ -23,6 +23,37 @@ pub fn label(text: &str) -> noshape_sketch::text::TextLayout {
 
 static NEW: LazyLock<AtomicBool> = LazyLock::new(|| AtomicBool::new(matches!(std::env::var("NOSHAPE_THEME").as_deref(), Ok("light" | "dark"))));
 
+/// A drag handle's stroke: its outline and its middle.
+pub type Stroke = ([u8; 4], [u8; 4]);
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Handle {
+    Idle,
+    Quiet,
+    Hovered,
+    Dragged,
+}
+
+/// How a drag handle is drawn: in Classic as that handle always was, else as the theme's.
+pub fn handle(state: Handle, classic: Stroke) -> Stroke {
+    if !new_look() {
+        return classic;
+    }
+    let all = &view().handle;
+    let s = match state {
+        Handle::Idle => &all.idle,
+        Handle::Quiet => &all.quiet,
+        Handle::Hovered => &all.hovered,
+        Handle::Dragged => &all.dragged,
+    };
+    (s.outline.rgb8(), s.middle.rgb8())
+}
+
+/// A picked dot, ring or line that Classic draws in `classic`.
+pub fn lit(classic: [u8; 4]) -> [u8; 4] {
+    if new_look() { view().highlight.selected.rgb8() } else { classic }
+}
+
 /// The [`LineSegment`] style of a datum plane's border.
 pub fn plane_border() -> u32 {
     if view().plane.corner > 0.0 { LineSegment::SMOOTH | LineSegment::FLUSH } else { 0 }

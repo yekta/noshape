@@ -19,6 +19,8 @@ use noshape_model::reference::Reference;
 use noshape_render::{Drawable, Instance, LineData, LineSegment};
 use noshape_scene::builder::PickKind;
 
+/// A dragged handle of the section (Classic).
+const DRAG_BLUE: [u8; 4] = crate::theme::rgb8(0x2861b6);
 /// Ring geometry (screen px; live qa4-r5-s9-5b / 5f: the rings ≈14 px across, touching the arrow's
 /// apex, their axis lines ≈40 px long crossing there): the ring radius, its centre past the apex, and each axis
 /// line's half length.
@@ -629,14 +631,16 @@ pub(super) fn section_glyph(s: &SectionManip, hover: Option<SectionHandle>, drag
     }
     let mut back = LineData::default();
     let mut front = LineData::default();
+    use noshape_scene::view_look::{Handle, handle};
+    let (grabbed, _) = handle(Handle::Dragged, (DRAG_BLUE, DRAG_BLUE));
     let colors = |h: SectionHandle| {
         if dragging == Some(h) {
-            (crate::theme::rgb8(0x2861b6), crate::theme::rgb8(0x2861b6))
+            (grabbed, grabbed)
         } else if hover == Some(h) {
-            (crate::theme::rgb8(0x467bb1), crate::theme::rgb8(0x467bb1))
+            handle(Handle::Hovered, (crate::theme::rgb8(0x467bb1), crate::theme::rgb8(0x467bb1)))
         } else {
             // Live qa4-r5-s9-5f: grey edges ≈ (147,155,160), the core ≈ (246,247,247).
-            (crate::theme::rgb8(0x939ba0), crate::theme::rgb8(0xf6f7f7))
+            handle(Handle::Idle, (crate::theme::rgb8(0x939ba0), crate::theme::rgb8(0xf6f7f7)))
         }
     };
     let mut draw = |pts: &[DVec3], h: SectionHandle| {
@@ -657,10 +661,9 @@ pub(super) fn section_glyph(s: &SectionManip, hover: Option<SectionHandle>, drag
         && let Some(sw) = view.world_per_px(st)
         && st.distance(s.arrow.base) > 1e-9
     {
-        let c = crate::theme::rgb8(0x2861b6);
         let across = (st - s.arrow.base).cross(view.direction()).try_normalize().unwrap_or_else(|| s.axes[0]) * 15.0 * sw;
-        front.push_polyline(&[f(s.arrow.base), f(st)], c, 0, 2.0, LineSegment::ON_TOP);
-        front.push_polyline(&[f(st - across), f(st + across)], c, 0, 2.0, LineSegment::ON_TOP);
+        front.push_polyline(&[f(s.arrow.base), f(st)], grabbed, 0, 2.0, LineSegment::ON_TOP);
+        front.push_polyline(&[f(st - across), f(st + across)], grabbed, 0, 2.0, LineSegment::ON_TOP);
     }
     [(disc, 39), (back, 40), (front, 41)]
         .into_iter()

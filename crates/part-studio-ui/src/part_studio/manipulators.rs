@@ -3,6 +3,7 @@
 //! Revolve angle arc (also Move face: offset/translate arrow, rotate arc).
 
 use super::PartStudioView;
+use noshape_scene::view_look::{self, Handle};
 use crate::viewport::{MANIP_REACH_ACROSS_PX, ViewportEvent};
 use glam::{DVec2, DVec3};
 use noshape_model::params::ParamValue;
@@ -1489,6 +1490,22 @@ const ARROW_DEAD_PX: f64 = 4.1;
 const ARROW_ARM_PX: f64 = 2.5;
 
 fn handle_style(hover: bool, dragging: bool) -> ([u8; 4], [u8; 4], f32, f32) {
+    let (outline, core, outline_px, core_px) = classic_handle(hover, dragging);
+    let (outline, core) = view_look::handle(handle_state(hover, dragging), (outline, core));
+    (outline, core, outline_px, core_px)
+}
+
+fn handle_state(hover: bool, dragging: bool) -> Handle {
+    if dragging {
+        Handle::Dragged
+    } else if hover {
+        Handle::Hovered
+    } else {
+        Handle::Idle
+    }
+}
+
+fn classic_handle(hover: bool, dragging: bool) -> ([u8; 4], [u8; 4], f32, f32) {
     // Idle: live "psui (2026-10-27, P2) interaction 6.2" measured the halo
     // at #6A767D 0.75 (145–158 over white, darker than a face over one); hovered
     // live's manipulator hover tokens, outline #134e96 round a #a2b9df line, 4 px across (live workflow 02 step 29);
@@ -1550,11 +1567,13 @@ const TANGENT_HEAD_FROM_PX: f64 = 24.;
 /// Its stroke (live flange-handle-1120): at rest a white core in a soft grey edge; hovered (ring or either head alike) a
 /// light-blue core in a dark-blue outline; dragged a deeper blue.
 fn tangent_style(hover: bool, dragging: bool) -> ([u8; 4], [u8; 4], f32, f32) {
-    match (hover, dragging) {
+    let (outline, core, outline_px, core_px) = match (hover, dragging) {
         (_, true) => ([23, 70, 130, 255], [27, 84, 154, 255], 4.5, 2.0),
         (true, false) => ([30, 76, 129, 255], [92, 133, 187, 255], 4.5, 2.0),
         _ => ([0x6a, 0x76, 0x7d, 140], [246, 247, 247, 255], 4.5, 2.0),
-    }
+    };
+    let (outline, core) = view_look::handle(handle_state(hover, dragging), (outline, core));
+    (outline, core, outline_px, core_px)
 }
 
 /// An angle handle (Revolve, Move face, Draft; live psb 10-24 rev-1, rev-10
@@ -1582,7 +1601,7 @@ fn arc_glyph(h: &ArcHandle, hover: bool, dragging: bool, view: &noshape_render::
     let arc: Vec<[f32; 3]> = (0..=n).map(|i| f(h.point(h.angle * i as f64 / n as f64))).collect();
     // Transform's idle arc #89A3B4 and radius lines #A8B2B8 (live #A4AEB4..#ACB5BB; qa hm7-rot-radius: ours white).
     let plain = h.grey && !hover && !dragging;
-    let (arc_core, radius_core) = if plain { (crate::theme::rgb8(0x89a3b4), crate::theme::rgb8(0xa8b2b8)) } else { (core, core) };
+    let (arc_core, radius_core) = if plain { view_look::handle(Handle::Quiet, (crate::theme::rgb8(0x89a3b4), crate::theme::rgb8(0xa8b2b8))) } else { (core, core) };
     let mut back_lines = LineData::default();
     let mut front = LineData::default();
     for (data, front_side, color, w) in [(&mut back_lines, false, outline, outline_px), (&mut front, true, core, core_px)] {

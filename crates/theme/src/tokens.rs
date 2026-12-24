@@ -1035,6 +1035,8 @@ tokens! {
         sketch: SketchLines,
         dimension: Dimension,
         tool: ToolBody,
+        handle: Handles,
+        mate: MateSign,
         sheet: SheetMarks,
         error: ErrorLook,
         debug: Debug3d,
@@ -1147,6 +1149,24 @@ tokens! {
 }
 
 tokens! { Dimension { driving: Color, driven: Color, callout: Color } }
+
+tokens! {
+    /// What one drags in the 3D view: arrows, rings, the move triad, a section's handles.
+    Handles {
+        idle: Stroke,
+        /// The same where it stands back: the explode triad, a rotation's idle ring.
+        quiet: Stroke,
+        hovered: Stroke,
+        dragged: Stroke,
+    }
+}
+
+tokens! { Stroke { outline: Color, middle: Color } }
+
+tokens! {
+    /// A mate's sign: its coloured part, that of an inactive mate, and the square behind a selected one.
+    MateSign { fill: Color, inactive: Color, selected: Color, hover_on_selected: Color }
+}
 
 tokens! {
     /// What is hovered, picked or drawn on a drawing's sheet, which is white paper in every theme.

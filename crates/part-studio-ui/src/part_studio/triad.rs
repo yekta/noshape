@@ -781,6 +781,9 @@ pub(super) fn triad_glyph(t: &Triad, hover: Option<usize>, dragging: bool, turn:
     } else {
         (crate::theme::rgb8(0xa8adb2), crate::theme::rgb8(0xffffff), crate::theme::rgb8(0x3f6fac), crate::theme::rgb8(0x97b1d9), 4.5, 1.4)
     };
+    use noshape_scene::view_look::{Handle, handle};
+    let (gray, white) = handle(if t.full { Handle::Quiet } else { Handle::Idle }, (gray, white));
+    let (blue, blue_inner) = handle(Handle::Hovered, (blue, blue_inner));
     // While dragging, the other handles go translucent (part-studio/445).
     let fade = |c: [u8; 4], on: bool| if dragging && !on { [c[0], c[1], c[2], 70] } else { c };
     let mut stroke = |pts: &[DVec3], on: bool| {

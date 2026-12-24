@@ -187,8 +187,10 @@ impl PartStudioView {
         let side = pull.any_orthonormal_vector() * size * 0.04;
         let f = |v: DVec3| [v.x as f32, v.y as f32, v.z as f32];
         let mut lines = LineData::default();
-        lines.push_polyline(&[f(start), f(tip)], [120, 120, 120, 255], 0, 2.0, LineSegment::ON_TOP);
-        lines.push_polyline(&[f(tip - pull * size * 0.06 + side), f(tip), f(tip - pull * size * 0.06 - side), f(tip - pull * size * 0.06 + side)], [120, 120, 120, 255], 0, 2.0, LineSegment::ON_TOP);
+        let grey = [120, 120, 120, 255];
+        let (ink, _) = noshape_scene::view_look::handle(noshape_scene::view_look::Handle::Idle, (grey, grey));
+        lines.push_polyline(&[f(start), f(tip)], ink, 0, 2.0, LineSegment::ON_TOP);
+        lines.push_polyline(&[f(tip - pull * size * 0.06 + side), f(tip), f(tip - pull * size * 0.06 - side), f(tip - pull * size * 0.06 + side)], ink, 0, 2.0, LineSegment::ON_TOP);
         vec![Instance::new(Drawable::Lines(self.gpu.uploader().upload_lines(&lines))).per_primitive_color().unpickable().ignore_clip().layer(35)]
     }
 

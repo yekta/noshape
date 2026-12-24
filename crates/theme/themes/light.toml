@@ -843,6 +843,28 @@ callout = "view3d.sketch.defined"
 fill = "grey.800"
 failed = "red.600"
 
+[view3d.handle.idle]
+outline = "#70757f"
+middle = "#ffffff"
+
+[view3d.handle.quiet]
+outline = "#8d929b"
+middle = "#d5d8dd"
+
+[view3d.handle.hovered]
+outline = "#2a5fc4"
+middle = "#a9c4f7"
+
+[view3d.handle.dragged]
+outline = "#2a5fc4"
+middle = "#2a5fc4"
+
+[view3d.mate]
+fill = "#a9c4f7"
+inactive = "#c9c9ce"
+selected = "#ffd591"
+hover-on-selected = "#ffc562"
+
 # The paper is white in the dark theme too, so these name no ramp: a dark theme would change it.
 [view3d.sheet]
 hover = "#f4b560"
