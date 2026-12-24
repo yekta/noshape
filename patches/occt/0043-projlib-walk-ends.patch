@@ -1,0 +1,66 @@
+--- a/src/ModelingData/TKGeomBase/ProjLib/ProjLib_ComputeApprox.cxx
++++ b/src/ModelingData/TKGeomBase/ProjLib/ProjLib_ComputeApprox.cxx
+@@ -43,6 +43,23 @@
+ #include <Geom2d_BezierCurve.hxx>
+ #include <GCPnts_AbscissaPoint.hxx>
+ 
++// noshape (patch 0043): whether the caller's budget or cancel says stop (noshape's kernel, boolean.cpp; weak default as
++// 0008).
++extern "C" int noshape_should_break();
++#if defined(__GNUC__)
++extern "C" __attribute__((weak)) int noshape_should_break()
++{
++  return 0;
++}
++#endif
++
++// Whether a walk along the curve goes on from `par`: a step of nothing never would end, one of a tiny part of the curve
++// takes up to 2^31, so every 1024th asks.
++static bool noshape_walks_on(const double par, const double Step, unsigned& theCount)
++{
++  return par + Step > par && ((++theCount & 1023) != 0 || noshape_should_break() == 0);
++}
++
+ #ifdef OCCT_DEBUG
+ // static bool AffichValue = false;
+ #endif
+@@ -353,7 +370,8 @@
+           //
+           bool isclandper = (!(myCurve->IsClosed()) && !(myCurve->IsPeriodic()));
+           bool isFirst    = true;
+-          for (double par = W1 + Step; par <= W2; par += Step)
++          unsigned aNbWalked = 0;
++          for (double par = W1 + Step; par <= W2 && noshape_walks_on(par, Step, aNbWalked); par += Step)
+           {
+             if (!isclandper)
+             {
+@@ -530,7 +548,8 @@
+         myU1        = U1;
+         myU2        = U1;
+         double pmin = W1, pmax = W1, plim = W2 + .1 * Step;
+-        for (double par = W1 + Step; par <= plim; par += Step)
++        unsigned aNbWalked = 0;
++        for (double par = W1 + Step; par <= plim && noshape_walks_on(par, Step, aNbWalked); par += Step)
+         {
+           P = myCurve->Value(par);
+           ElSLib::Parameters(Cylinder, P, U, V);
+@@ -823,7 +842,8 @@
+         myU1        = U1;
+         myU2        = U1;
+         double pmin = W1, pmax = W1, plim = W2 + .1 * Step;
+-        for (double par = W1 + Step; par <= plim; par += Step)
++        unsigned aNbWalked = 0;
++        for (double par = W1 + Step; par <= plim && noshape_walks_on(par, Step, aNbWalked); par += Step)
+         {
+           P = myCurve->Value(par);
+           ElSLib::Parameters(SP, P, U, V);
+@@ -900,7 +920,8 @@
+       myV1         = V1;
+       myV2         = V1;
+       double pminU = W1, pmaxU = W1, pminV = W1, pmaxV = W1, plim = W2 + .1 * Step;
+-      for (double par = W1 + Step; par <= plim; par += Step)
++      unsigned aNbWalked = 0;
++      for (double par = W1 + Step; par <= plim && noshape_walks_on(par, Step, aNbWalked); par += Step)
+       {
+         P = myCurve->Value(par);
+         ElSLib::Parameters(TR, P, U, V);
