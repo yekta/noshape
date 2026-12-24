@@ -668,3 +668,7 @@ feature_times.py still apply (Booleans and blends call these sums to accept a re
 - 12-24 00:44: Shell's shell2c (483fa7016d) lands for v0.4.112 although two of the 211 Shell cases break the gate's speed rule (9488beaf16edb737 +0.2 s
   and 0b0f65ef84ee7747 +0.15 s by the clock, same results): no feature of 191 documents is slower, all cases together are faster, and cli-shell-gpf's
   Shell 3 goes from 3.10 back to 2.12 s. bool takes the cost of the second try out in its next gate.
+- 12-24 08:29: **Work never waits for the user** (user, 12-24: "DO NOT HOLD WORK. Fix the bugs if there are. You are supposed to work autonomously"). A declined tool
+  call skips that one call, not the job; bugs get fixed, releases go out once green and qa's GO is there, agents always have a next task.
+- 12-24 08:29: v0.4.112 is cut from main for 17:00, not from release/v0.4.112: it needs FILLET-FACE-PROPAGATION-DUCT (core), both Shell race fixes and bool-late's Shell times
+  (within 0.1 s of v0.4.111). If bool-late's gate fails, the release branch keeps v0.4.111's Shell plus the first race fix (682dedcc15).
