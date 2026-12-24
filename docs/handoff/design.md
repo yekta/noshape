@@ -1,4 +1,4 @@
-# design: current state (2026-12-24 10:28 UTC)
+# design: current state (2026-12-24 10:31 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md. At most ~40 lines per call; end the turn at
 180k tokens, unasked. Worktrees: noshape-wt/design-ui (landed, free), design-handoff (agent/design-next,
@@ -36,10 +36,14 @@ Written, compile errors of theme, ui, gallery and start-ui fixed as they came, f
   material_libraries.rs:132; tell look the helper's name), assembly_panels 996, 3176, 3314 and assembly_view 5572 (look at them).
 - Test: crates/ui/src/joined_tests.rs walks every kind and now also checks that the drawn shapes stay item-gap apart; new kinds rows_made_by_hand
   and sidebar_places. Gallery page "Neighbours" (hovered beside selected, every kind).
-- OWED to the lead: names in /root/lead-scratch/design/ of a light and a dark whole window with the feature list (a hovered row next to a selected
-  one) and of the gallery sheet. Look at them first; check that `list_item`'s 4 px margin does not crowd rows with little padding.
+- State 10:31: no full compile, no test result and NO PICTURES yet; all three runs above wait in their queues (background, 2 h limit from 10:29).
+- OWED to the lead, under these names in /root/lead-scratch/design/ (none exists yet): `near-features-light.png`, `near-features-dark.png` (whole
+  1600x1000 windows from near/pics, feature list with a hovered row next to a selected one: check that a scene of ds-fillet, ds-extrude or ds-hold
+  shows that, else add one) and `near-gallery.png` (shots/neighbours.png; page height 1500, raise it in gallery/src/pages.rs if it is cut off).
+  Look at them first; check that `list_item`'s 4 px margin does not crowd rows with little padding.
+- Then: squash, rebase onto main, refs-land2.py, guard2/runnx.sh, the edited crates' tests, land.
 
-## design-next (parked/design-next, WIP commit `ac6ac521f4` on `377f46eb6e`; rebase onto main once design-ui is there; reword it): the lead's five points of 08:45. NOT COMPILED YET, guard passes
+## design-next (parked/design-next, WIP commit `ac6ac521f4` on `377f46eb6e`; reword it): the lead's five points of 08:45. NO FULL COMPILE YET, guard passes
 
 1. Dialog rows: a switch, a name over a field and the header start and end at the card's padding (330 to 594), no inset of their own.
 2. toolbar_card is as wide as its place (the sketch's ended after the search field).
