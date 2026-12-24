@@ -938,12 +938,18 @@ impl FeatureStudioView {
         if self.snippet_boxes.as_ref().is_some_and(|(_, s)| *s == stops) || (self.snippet_boxes.is_none() && stops.is_empty()) {
             return;
         }
+        let (fill, frame) = if noshape_ui::floating() {
+            let accent = &noshape_ui::t().accent;
+            (noshape_ui::paint(accent.soft), noshape_ui::paint(accent.outline))
+        } else {
+            (gpui_kit::rgb(0xf6f2f8).into(), gpui_kit::rgb(0xd1c0dd).into())
+        };
         let boxes: Vec<RangeDecoration> = stops
             .iter()
             .flat_map(|r| {
                 [
-                    RangeDecoration::new(r.clone()).with_style(RangeDecorationStyle::Fill).with_color(gpui_kit::rgb(0xf6f2f8).into()),
-                    RangeDecoration::new(r.clone()).with_style(RangeDecorationStyle::Frame).with_color(gpui_kit::rgb(0xd1c0dd).into()),
+                    RangeDecoration::new(r.clone()).with_style(RangeDecorationStyle::Fill).with_color(fill),
+                    RangeDecoration::new(r.clone()).with_style(RangeDecorationStyle::Frame).with_color(frame),
                 ]
             })
             .collect();
@@ -2765,6 +2771,7 @@ impl InputHighlighter for ScriptHighlighter {
         if marks.is_empty() {
             return out;
         }
+        let found = if noshape_ui::floating() { noshape_ui::paint(noshape_ui::t().warning.soft) } else { rgb(0xfff1a8).into() };
         let mut split = Vec::with_capacity(out.len());
         for (r, st) in out {
             let mut at = r.start;
@@ -2774,7 +2781,7 @@ impl InputHighlighter for ScriptHighlighter {
                     split.push((at..s, st));
                 }
                 let mut hl = st;
-                hl.background_color = Some(rgb(0xfff1a8).into());
+                hl.background_color = Some(found);
                 split.push((s..e, hl));
                 at = e;
             }
