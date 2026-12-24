@@ -5684,3 +5684,30 @@ fn a_picked_face_whose_tangent_edges_cant_be_rounded_rounds_its_own() {
         assert!(shape.faces().len() == faces && (v - volume).abs() < 0.001, "{radius}, propagation {on}: {} faces, {v} mm3", shape.faces().len());
     }
 }
+
+/// A round wider than the corners it runs round, with tangent propagation: as live (fillet-tight-corner-1224), the sharp
+/// block's round and then the corner's edge with the corner's own radius.
+#[test]
+fn a_round_wider_than_its_corners_runs_round_them() {
+    let cases = [("4.5 mm", true, 26, 26642.3434), ("6 mm", true, 26, 25508.365865), ("8.5 mm", false, 18, 25544.959769)];
+    for (radius, faces_picked, faces, volume) in cases {
+        let mut t = T::new();
+        t.block(0.0, 0.0, 0.06, 0.034, "14 mm");
+        for (x, y, r) in [(0.0, 0.0, "5 mm"), (0.06, 0.0, "4 mm"), (0.06, 0.034, "8 mm"), (0.0, 0.034, "6 mm")] {
+            let b = t.regen().context.bodies[0].clone();
+            t.add("fillet", &[("entities", q(vec![edge_near(&b, DVec3::new(x, y, 0.007))])), ("radius", e(r))]);
+        }
+        let b0 = t.ok().context.bodies[0].clone();
+        let picks = if faces_picked {
+            vec![face_with_normal(&b0, DVec3::NEG_Y), face_with_normal(&b0, DVec3::X)]
+        } else {
+            [DVec3::new(0.0305, 0.0, 0.014), DVec3::new(0.06, 0.015, 0.014)].map(|at| edge_near(&b0, at)).to_vec()
+        };
+        t.add("fillet", &[("entities", q(picks)), ("radius", e(radius)), ("tangentPropagation", b(true))]);
+        let r = t.ok();
+        let shape = &r.context.bodies[0].shape;
+        let v = shape.volume().unwrap() * 1e9;
+        assert_eq!(shape.faces().len(), faces, "{radius}");
+        assert!((v - volume).abs() < 4e-6 * volume, "{radius}: {v}");
+    }
+}

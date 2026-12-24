@@ -7831,11 +7831,11 @@ static TopoDS_Shape repaired(const TopoDS_Shape& input, const TopoDS_Shape& r, H
 // the result and its history relative to `input`.
 std::pair<TopoDS_Shape, HHist> checked_blend(const TopoDS_Shape& input, const BlendBuild& build,
                                              bool checked, double size, const char* what, bool failed_already = false,
-                                             const std::function<bool()>& hopeless = {})
+                                             const std::function<bool(bool)>& hopeless = {})
 {
   TopoDS_Shape r;
   HHist        h;
-  bool         ok = false;
+  bool         ok = false, retry_built = false;
   try
   {
     const KernelTimer timer("blend.checked.first");
@@ -7864,7 +7864,7 @@ std::pair<TopoDS_Shape, HHist> checked_blend(const TopoDS_Shape& input, const Bl
     fail_op(std::string(what) + " failed: out of work");
   // A round overlapping an unfilleted edge fails at the retries' scales too (c2-impeller-loft's flange fillets on its
   // tube's arcs: 1.0 s of them).
-  if (!ok && hopeless && hopeless())
+  if (!ok && hopeless && hopeless(false))
     fail_op(std::string(what) + " failed");
   if (!blend_retries())
     fail_op(std::string(what) + (ok ? " gave an invalid solid" : " failed"));
@@ -7881,7 +7881,7 @@ std::pair<TopoDS_Shape, HHist> checked_blend(const TopoDS_Shape& input, const Bl
   {
     // (Built but invalid and overlapping an unfilleted edge: the first step alone, which can make it (CRASH-3151's
     // corner); the others didn't (c2-impeller-loft's Fillet Flansch zum Stroemungskanal: 212 ms).)
-    if (eps > 1e-7 && hopeless && hopeless())
+    if (eps > 1e-7 && hopeless && hopeless(!ok && !retry_built))
       fail_op(std::string(what) + " failed");
     const KernelTimer timer("blend.checked.retry");
     try
@@ -7890,6 +7890,7 @@ std::pair<TopoDS_Shape, HHist> checked_blend(const TopoDS_Shape& input, const Bl
       HHist        h2;
       if (build(1.0 - eps, r2, h2))
       {
+        retry_built        = true;
         const double width = std::max(size * eps * 50, 1e-9);
         HHist        h3    = h2;
         TopoDS_Shape r3    = without_slivers(input, r2, width, h3);
@@ -9828,7 +9829,7 @@ static bool build_fillet_bounded(BRepFilletAPI_MakeFillet& mk)
 }
 
 OpOut scaled_blend(const TopoDS_Shape& input, bool checked, double size, const char* what,
-                   const MakeBuild& make, bool step_beside = false, const std::function<bool()>& hopeless = {})
+                   const MakeBuild& make, bool step_beside = false, const std::function<bool(bool)>& hopeless = {})
 {
   bool as_is_failed = false;
   // (Where the as-is round wouldn't be kept, its build is skipped: the working scale's is the result either way.)
@@ -10723,6 +10724,7 @@ std::optional<std::pair<TopoDS_Shape, HHist>> fillet_by_tools(const TopoDS_Shape
   // mode 0: only with a mitre's ball; 1: OCCT's round had slivers (a tangent chain's); 2: before OCCT, a tangent chain
   // whose arcs change support (OCCT's round of it has slivers there); 3: OCCT failed outright, mitres as mode 0's
   // with or without a ball.
+  // 4: as 1, but only where the direct build makes them (before OCCT's retries: a Boolean could cost more than those).
   const bool need_ball = mode == 0 || mode == 3;
   const double r = rs.front();
   for (double x : rs)
@@ -11128,6 +11130,8 @@ std::optional<std::pair<TopoDS_Shape, HHist>> fillet_by_tools(const TopoDS_Shape
       {
         // (OCCT's failures too: Standard_Failure is one.)
       }
+    if (mode == 4 && !direct)
+      return std::nullopt;
     if (!need_ball && !direct)
     {
       const KernelTimer                             t_glued("blend.by_tools.glued");
@@ -12300,6 +12304,157 @@ void set_fillet_overflow_deferred(bool on) { t_overflow_deferred = on; }
 
 bool fillet_deferred_overflows() { return std::exchange(t_overflow_pending, false); }
 
+// The edges' chains run smoothly and end only on flat faces square to them: a round ending on anything else, or beside
+// an edge running on, has more to it than its tool.
+static bool chains_end_square(const ShapeAncMap& ef, const TopoDS_Shape& in, const std::vector<TopoDS_Edge>& es)
+{
+  ShapeIMap picked, corners;
+  for (const TopoDS_Edge& e : es)
+  {
+    picked.Add(e);
+    TopExp::MapShapes(e, TopAbs_VERTEX, corners);
+  }
+  ShapeAncMap ve, vf;
+  TopExp::MapShapesAndUniqueAncestors(in, TopAbs_VERTEX, TopAbs_EDGE, ve);
+  TopExp::MapShapesAndUniqueAncestors(in, TopAbs_VERTEX, TopAbs_FACE, vf);
+  const auto inward = [](const TopoDS_Edge& e, const TopoDS_Vertex& v) {
+    const BRepAdaptor_Curve c(e);
+    const double            t = BRep_Tool::Parameter(v, e);
+    gp_Pnt                  p;
+    gp_Vec                  d;
+    c.D1(t, p, d);
+    return t > (c.FirstParameter() + c.LastParameter()) / 2 ? d.Reversed() : d;
+  };
+  for (int i = 1; i <= corners.Extent(); ++i)
+  {
+    const TopoDS_Vertex      v = TopoDS::Vertex(corners(i));
+    std::vector<TopoDS_Edge> at;
+    for (ShapeList::Iterator it(ve.FindFromKey(v)); it.More(); it.Next())
+      if (picked.Contains(it.Value()))
+        at.push_back(TopoDS::Edge(it.Value()));
+    if (at.empty() || at.size() > 2)
+      return false;
+    if (at.size() == 1 && TopExp::FirstVertex(at[0]).IsSame(TopExp::LastVertex(at[0])))
+      continue;
+    const gp_Vec d = inward(at[0], v);
+    if (d.Magnitude() < gp::Resolution())
+      return false;
+    if (at.size() == 2)
+    {
+      if (!d.IsOpposite(inward(at[1], v), 1e-4))
+        return false;
+      continue;
+    }
+    const ShapeList& own = ef.FindFromKey(at[0]);
+    for (ShapeList::Iterator f(vf.FindFromKey(v)); f.More(); f.Next())
+    {
+      if (std::any_of(own.cbegin(), own.cend(), [&f](const TopoDS_Shape& o) { return o.IsSame(f.Value()); }))
+        continue;
+      const BRepAdaptor_Surface a(TopoDS::Face(f.Value()), false);
+      if (a.GetType() != GeomAbs_Plane || !gp_Vec(a.Plane().Axis().Direction()).IsParallel(d, 1e-6))
+        return false;
+    }
+  }
+  return true;
+}
+
+// Whether flat face `f` is no narrower than the rounds of radii `r` on its edges take of it: straight across it from
+// each of them, both sides' setbacks fit before the next edge.
+static bool rounds_fit(const TopoDS_Face& f, const ShapeAncMap& ef, const std::function<double(const TopoDS_Shape&)>& r)
+{
+  if (BRepAdaptor_Surface(f, false).GetType() != GeomAbs_Plane)
+    return false;
+  const auto outward = [](const TopoDS_Edge& e, const TopoDS_Face& g, double t) {
+    double                          a, b;
+    const occ::handle<Geom2d_Curve> c = BRep_Tool::CurveOnSurface(e, g, a, b);
+    if (c.IsNull())
+      return gp_Vec();
+    const gp_Pnt2d uv = c->Value(t);
+    gp_Pnt         p;
+    gp_Vec         u, v;
+    BRepAdaptor_Surface(g, false).D1(uv.X(), uv.Y(), p, u, v);
+    return g.Orientation() == TopAbs_REVERSED ? v.Crossed(u) : u.Crossed(v);
+  };
+  // What the round on `e` takes of `f`; no number where it can't tell.
+  const auto setback = [&](const TopoDS_Edge& e, double t) {
+    const double radius = r(e);
+    if (radius == 0)
+      return 0.0;
+    for (ShapeList::Iterator g(ef.FindFromKey(e)); g.More(); g.Next())
+    {
+      if (g.Value().IsSame(f))
+        continue;
+      const gp_Vec n = outward(e, f, t), m = outward(e, TopoDS::Face(g.Value()), t);
+      if (n.Magnitude() > gp::Resolution() && m.Magnitude() > gp::Resolution())
+        return radius * std::tan(n.Angle(m) / 2);
+    }
+    return std::numeric_limits<double>::quiet_NaN();
+  };
+  Bnd_Box box;
+  BRepBndLib::Add(f, box);
+  const double size = std::sqrt(box.SquareExtent());
+  bool         any  = false;
+  for (TopExp_Explorer x(f, TopAbs_EDGE); x.More(); x.Next())
+  {
+    const TopoDS_Edge& e = TopoDS::Edge(x.Current());
+    const double       radius = r(e);
+    if (radius == 0)
+      continue;
+    const BRepAdaptor_Curve c(e);
+    for (const double s : {0.05, 0.5, 0.95})
+    {
+      const double t = c.FirstParameter() + s * (c.LastParameter() - c.FirstParameter());
+      gp_Pnt       p;
+      gp_Vec       d;
+      c.D1(t, p, d);
+      gp_Vec in = outward(e, f, t).Crossed(e.Orientation() == TopAbs_REVERSED ? d.Reversed() : d);
+      if (in.Magnitude() < gp::Resolution())
+        return false;
+      in.Normalize();
+      const TopoDS_Edge ray = BRepBuilderAPI_MakeEdge(p.Translated(in * (1e-3 * radius)), p.Translated(in * (size + radius))).Edge();
+      double            width = std::numeric_limits<double>::infinity(), across = 0;
+      for (TopExp_Explorer y(f, TopAbs_EDGE); y.More(); y.Next())
+      {
+        const TopoDS_Edge&         o = TopoDS::Edge(y.Current());
+        BRepExtrema_DistShapeShape hit(ray, o);
+        if (!hit.IsDone() || hit.NbSolution() == 0 || hit.Value() > Precision::Confusion())
+          continue;
+        const double at = hit.PointOnShape1(1).Distance(p);
+        if (at >= width)
+          continue;
+        double u = BRepAdaptor_Curve(o).FirstParameter();
+        if (hit.SupportTypeShape2(1) == BRepExtrema_IsOnEdge)
+          hit.ParOnEdgeS2(1, u);
+        else if (hit.SupportTypeShape2(1) == BRepExtrema_IsVertex)
+          u = BRep_Tool::Parameter(TopoDS::Vertex(hit.SupportOnShape2(1)), o);
+        width  = at;
+        across = setback(o, u);
+      }
+      const double own = setback(e, t);
+      if (!std::isfinite(width) || !(own + across <= width + 1e-5 * radius))
+        return false;
+      any = any || own > 1e-5 * radius;
+    }
+  }
+  return any;
+}
+
+// Every face of the part that is gone in `r` was taken up by its own rounds, no wider than it (wider or crossing rounds: OCCT's own retries tell).
+static bool lost_faces_fit(const TopoDS_Shape& in, const ShapeAncMap& ef, const std::vector<TopoDS_Edge>& es, const std::vector<double>& rs,
+                             const std::pair<TopoDS_Shape, HHist>& r)
+{
+  const auto radius = [&](const TopoDS_Shape& e) {
+    const auto k = std::find_if(es.begin(), es.end(), [&e](const TopoDS_Edge& p) { return p.IsSame(e); });
+    return k == es.end() ? 0.0 : rs[k - es.begin()];
+  };
+  ShapeIMap out;
+  TopExp::MapShapes(r.first, TopAbs_FACE, out);
+  for (TopExp_Explorer f(in, TopAbs_FACE); f.More(); f.Next())
+    if (!out.Contains(f.Current()) && r.second->Modified(f.Current()).IsEmpty() && !rounds_fit(TopoDS::Face(f.Current()), ef, radius))
+      return false;
+  return true;
+}
+
 static OpOut op_fillet_unbudgeted(const OcShape& s, const OcShapeList& edges, rust::Slice<const double> radii,
                 bool checked)
 {
@@ -12452,16 +12607,14 @@ static OpOut op_fillet_unbudgeted(const OcShape& s, const OcShapeList& edges, ru
     }
     return *overflow_verdict;
   };
-  try
-  {
-    OpOut out = scaled_blend(in, checked, rmax, "fillet", [&](const Scaled& sc) { return fillet_build(sc, es, rs); }, checked && short_step_beside(in, es, rmax), overflows_once);
-    // OCCT's round of a tangent chain crossing from one support to the next with a sliver face at the joint (cf-snap-hook's
-    // Fillet 6: six 0.1 mm slivers where its lip's arcs meet; live 84 faces): the chain's rounds built exact instead.
-    // (Only where fillet_by_tools could build the rounds: lines and arcs, or edges between two cylinders (a mitre's
-    // ball); each new face's area took 77 ms of c2-hunting-knife's fillets on its free-form edges.)
-    ShapeAncMap ef;
+  // OCCT's round of a tangent chain crossing from one support to the next with a sliver face at the joint (cf-snap-hook's
+  // Fillet 6: six 0.1 mm slivers where its lip's arcs meet; live 84 faces): the chain's rounds built exact instead.
+  // (Only where fillet_by_tools could build the rounds: lines and arcs, or edges between two cylinders (a mitre's
+  // ball); each new face's area took 77 ms of c2-hunting-knife's fillets on its free-form edges.)
+  ShapeAncMap ef;
+  const auto tools_take = [&] {
     TopExp::MapShapesAndUniqueAncestors(in, TopAbs_EDGE, TopAbs_FACE, ef);
-    const bool as_tools = std::all_of(es.begin(), es.end(), [&ef](const TopoDS_Edge& e) {
+    return std::all_of(es.begin(), es.end(), [&ef](const TopoDS_Edge& e) {
       const GeomAbs_CurveType t = BRepAdaptor_Curve(e).GetType();
       if (t == GeomAbs_Line || t == GeomAbs_Circle)
         return true;
@@ -12473,7 +12626,30 @@ static OpOut op_fillet_unbudgeted(const OcShape& s, const OcShapeList& edges, ru
           return false;
       return true;
     });
-    if (checked && !legacy_blend_finish() && as_tools && blend_slivers(in, out.shape->shape, rmax))
+  };
+  const bool as_tools = checked && !legacy_blend_finish() && tools_take();
+  // The same rounds where OCCT and its first retry (`failed_twice`) build none, before its other retries (1.4 s of a
+  // user's ribs' 54 edges, whose slivers then had the rounds built exact all the same).
+  std::optional<std::pair<TopoDS_Shape, HHist>> exact;
+  bool exact_tried = false;
+  const auto retries_hopeless = [&](bool failed_twice) {
+    if (overflows_once())
+      return true;
+    if (failed_twice && as_tools && !exact_tried)
+    {
+      const KernelTimer timer("blend.exact_first");
+      exact_tried = true;
+      if (chains_end_square(ef, in, es))
+        exact = fillet_by_tools(in, es, rs, 4);
+      if (exact && !lost_faces_fit(in, ef, es, rs, *exact))
+        exact.reset();
+    }
+    return exact.has_value();
+  };
+  try
+  {
+    OpOut out = scaled_blend(in, checked, rmax, "fillet", [&](const Scaled& sc) { return fillet_build(sc, es, rs); }, checked && short_step_beside(in, es, rmax), retries_hopeless);
+    if (as_tools && blend_slivers(in, out.shape->shape, rmax))
     {
       const KernelTimer timer("blend.slivers.by_tools");
       if (std::optional<std::pair<TopoDS_Shape, HHist>> by = fillet_by_tools(in, es, rs, 1))
@@ -12488,6 +12664,11 @@ static OpOut op_fillet_unbudgeted(const OcShape& s, const OcShapeList& edges, ru
   {
     if (!checked)
       throw;
+    if (exact)
+    {
+      tighten_new_tolerances(in, exact->first, accurate(in));
+      return make_result({in}, exact->first, exact->second.get());
+    }
     // Blends overflowing an unfilleted edge: no fallback ever made such a fillet (none of 43 across the corpus; the
     // impeller's flange spent 1.6 s in them), so it fails at once.
     const bool overflows = overflows_once();

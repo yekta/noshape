@@ -53,6 +53,35 @@ fn blend_over_smaller_fillets_at_metre_scale() {
     assert!(e.to_string().contains("chamfer distance too large"), "{e}");
 }
 
+/// A groove round an island, its floor's edges rounded, then both rims at once: at each corner four rounds about one axis
+/// (tori that don't meet). The volumes by Pappus.
+#[test]
+fn rims_over_a_grooves_floor_rounds_are_exact() {
+    setup();
+    let loop_prism = |w: f64, h: f64, r: f64| {
+        let b = bx([-w / 2.0, -h / 2.0, 7.0], [w / 2.0, h / 2.0, 10.0]);
+        let v = edges_where(&b, |i| (i.start.z - i.end.z).abs() > 1e-9);
+        fillet_checked(&b, &v, &[r * MM]).unwrap().shape
+    };
+    let ring = cut(&loop_prism(50.0, 30.0, 6.0), &loop_prism(46.0, 26.0, 4.0)).unwrap().shape;
+    let part = cut(&bx([-30.0, -20.0, 0.0], [30.0, 20.0, 10.0]), &ring).unwrap().shape;
+    let in_groove = |i: &EdgeInfo, z: f64| [i.start, i.end].iter().all(|p| (p.z - z * MM).abs() < 1e-8 && p.x.abs() < 25.1 * MM && p.y.abs() < 15.1 * MM);
+    // (A round's section and its middle's distance from the corner; each loop's straight part is 112 mm.)
+    let area = |r: f64| r * r * (1.0 - std::f64::consts::FRAC_PI_4);
+    let mid = |r: f64| r * (5.0 / 6.0 - std::f64::consts::FRAC_PI_4) / (1.0 - std::f64::consts::FRAC_PI_4);
+    let along = |r: f64| 112.0 + std::f64::consts::TAU * r;
+    let floor = fillet_checked(&part, &edges_where(&part, |i| in_groove(i, 7.0)), &[0.5 * MM]).unwrap().shape;
+    let mut want = vol_mm3(&part) + area(0.5) * (along(6.0 - mid(0.5)) + along(4.0 + mid(0.5)));
+    assert!((vol_mm3(&floor) - want).abs() < 1e-3, "floor {} for {want}", vol_mm3(&floor));
+    let rims = edges_where(&floor, |i| in_groove(i, 10.0));
+    assert_eq!(rims.len(), 16);
+    let res = fillet_checked(&floor, &rims, &[0.4 * MM]).unwrap().shape;
+    want -= area(0.4) * (along(6.0 + mid(0.4)) + along(4.0 - mid(0.4)));
+    assert!(res.is_valid());
+    assert_eq!(res.faces().len(), 56);
+    assert!((vol_mm3(&res) - want).abs() < 1e-3, "rims {} for {want}", vol_mm3(&res));
+}
+
 /// A top-loop fillet R over vertical corner fillets Rc < R: Parasolid's corner
 /// face is a rolling ball of radius Rc between the two R cylinders (G24/G25).
 /// Onshape's corner face areas match to 1e-7. Volumes: `exact` is this

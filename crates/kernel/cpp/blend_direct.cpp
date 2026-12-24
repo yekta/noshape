@@ -116,6 +116,22 @@ bool tangent_along_shared_circle(const TopoDS_Face& a, const TopoDS_Face& b, dou
   return false;
 }
 
+// Whether two tori about one axis (the rounds round one corner of a part) don't meet: their circles in a plane through it
+// lie apart or one inside the other (IntSS: 50-75 ms each for a user's ribs).
+bool coaxial_tori_apart(const TopoDS_Face& a, const TopoDS_Face& b, double tol)
+{
+  const BRepAdaptor_Surface sa(a, false), sb(b, false);
+  if (sa.GetType() != GeomAbs_Torus || sb.GetType() != GeomAbs_Torus)
+    return false;
+  const gp_Torus ta = sa.Torus(), tb = sb.Torus();
+  if (!ta.Axis().IsParallel(tb.Axis(), 1e-9) || gp_Lin(ta.Axis()).Distance(tb.Location()) > 0.1 * tol ||
+      ta.MajorRadius() <= ta.MinorRadius() || tb.MajorRadius() <= tb.MinorRadius())
+    return false;
+  const double up = gp_Vec(ta.Location(), tb.Location()).Dot(gp_Vec(ta.Axis().Direction()));
+  const double d  = std::hypot(up, ta.MajorRadius() - tb.MajorRadius());
+  return d > ta.MinorRadius() + tb.MinorRadius() + tol || d < std::abs(ta.MinorRadius() - tb.MinorRadius()) - tol;
+}
+
 // Whether two blend faces end on one curve (a conic round's pieces end to end, c2-surf-workshop-knifehandle's Fillet 2:
 // the long rounds and the ones carried on past the tip share their conic end section): their section is that curve.
 bool share_end_curve(const TopoDS_Face& a, const TopoDS_Face& b, double tol)
@@ -1659,6 +1675,8 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
   };
   auto section = [&](const TopoDS_Face& a, const TopoDS_Face& bface, std::vector<Cut>& on_a, std::vector<Cut>& on_b,
                      const std::vector<TopoDS_Vertex>* run_to) {
+    if (coaxial_tori_apart(a, bface, tol))
+      return true;
     // The surfaces' intersection within the faces' parameter boxes (each curve then trimmed to both faces).
     auto bounded = [](const TopoDS_Face& f) {
       double u0, u1, v0, v1;
@@ -1924,7 +1942,10 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
       Pair& pr = pairs[(size_t)n];
       try
       {
-        pr.ok = section(TopoDS::Face(pfaces(pr.j)), all_blends[pr.k], pr.on_a, pr.on_b, nullptr);
+        // (Rounds about one axis, one ending where the other does: IntSS took 150-210 ms for each such pair.)
+        const TopoDS_Face& g = TopoDS::Face(pfaces(pr.j));
+        const bool         tori = BRepAdaptor_Surface(g, false).GetType() == GeomAbs_Torus && BRepAdaptor_Surface(all_blends[pr.k], false).GetType() == GeomAbs_Torus;
+        pr.ok = (tori && tangent_along_shared_circle(g, all_blends[pr.k], tol)) || section(g, all_blends[pr.k], pr.on_a, pr.on_b, nullptr);
       }
       catch (...)
       {
