@@ -223,7 +223,10 @@ impl Player {
             // (Zooms and turns: live's camera is taken after each step.)
             "wheel" => self.pointer = pair(&live["atExact"]).or_else(|| pair(&live["at"])).or(self.pointer),
             "hover" if ["tool", "button", "field", "feature", "tab", "menu", "dropdown"].iter().any(|k| on.get(k).is_some()) => {
-                self.pointer = pair(&live["at"]).or(self.pointer);
+                // (Off the canvas the pointer is still somewhere: a paste goes there, cp465p-as-is s60.)
+                if let Some(at) = pair(&live["at"]) {
+                    self.glide(cx, at, at, Some(1), &[0.0], Modifiers::default());
+                }
                 self.wait(cx, s["ms"].as_u64().unwrap_or(1500));
             }
             "hover" | "click" | "dblclick" | "rclick" => {
