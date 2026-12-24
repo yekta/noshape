@@ -668,9 +668,11 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                     // A used (projected) line: Vertical when started on its midpoint or off it within its span (live
                     // us172-line-snap, us172-trim-top), Perpendicular from past its end, however far (live
                     // us201-mirror-the-used: 10 mm past it, 15 mm below).
-                    if sk.entity(w).is_some_and(|e| e.external) {
-                        if on_inside(w, la, lb) {
-                            return true;
+                    // One that only stands for a model edge a constraint names: from past its end, Vertical (live2 hm1218-vperp
+                    // s211, s245, s387).
+                    if let Some(e) = sk.entity(w).filter(|e| e.external) {
+                        if on_inside(w, la, lb) || e.reference_only {
+                            return on_inside(w, la, lb);
                         }
                         let along = (a - la).dot(t);
                         let slack = 1e-9 * (1.0 + a.length());
@@ -1535,6 +1537,20 @@ mod tests {
             let ctx = InferenceContext { tool: SketchTool::Line, anchor: Some(start), snap_radius: 7.5 / 3.63154, ..Default::default() };
             let got = infer(&sk, end, &ctx).into_iter().find(|i| matches!(i.kind, InferenceKind::Perpendicular | InferenceKind::Horizontal)).expect("lit");
             assert_eq!(got.kind, want, "{from} to {to}, drawn from {start}");
+        }
+    }
+
+    /// Live2 hm1218-vperp s211, s387 (t1 = t2), us201-mirror-the-used (mm): an upright line begun past the end of a level
+    /// used line is Perpendicular to it, past the end of a model edge that a constraint names, Vertical.
+    #[test]
+    fn an_upright_line_past_a_named_model_edge_is_vertical_past_a_used_line_perpendicular() {
+        for (named, want) in [(false, InferenceKind::Perpendicular), (true, InferenceKind::Vertical)] {
+            let mut sk = Sketch::new();
+            let l = sk.add_line(v(0.0, 40.0), v(60.0, 40.0));
+            sk.set_external(l, true).unwrap();
+            sk.set_reference_only(l, named).unwrap();
+            let ctx = InferenceContext { tool: SketchTool::Line, anchor: Some(v(92.67, 12.99)), snap_radius: 7.5 / 3.63154, ..Default::default() };
+            assert_eq!(infer(&sk, v(92.67, 21.24), &ctx)[0].kind, want, "named {named}");
         }
     }
 
