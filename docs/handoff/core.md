@@ -1,6 +1,6 @@
 # core: state
 
-Rewritten 23:08 UTC, 12-24.
+Rewritten 23:33 UTC, 12-24.
 08:32:52: I emptied ~/agents on vibe2 and spark by mistake (rmwt.sh without a name). The lead runs the recovery; restore nothing yourself, and
 leave vibe2's ~/recovered-agents-1224 to qa. core-scratch/rmwt.sh takes <host> <core-name>, one host a call. Kept data: ~/keep/core on the hosts.
 Lead 22:5x: NO rb.sh run of mine on vibe2 until qa's verdict on the 05:00 release (DECISIONS 22:40), GCC 13 checks wait for it too. ymini for everything (ymini2 after qa's
@@ -26,14 +26,15 @@ accepted try, REMOVE the eprintln "work: corner" in concave_first and put the do
 features_a, parity and both pick halves. Also possible: refuse a lofted tool of negative volume before its Boolean (c2-loft-paths-guides' first tool, -2.7e-4 mm3); whether an
 accepted fillet has one: `grep -l "volume Ok(-" ~/noshape-host/tmp/core-s4/negk/t.*` on ymini after .chk0.sh's walk (/tmp/core-keep.log here says "patched" when the traces are kept).
 
-93d38c9760 compiles, clippy clean (spark).
+93d38c9760 did NOT compile (with_work_counted wasn't exported; .cs.sh hid the error behind C++ warnings, now it prints clippy's exit code). Fixed in 377e0ef72d (head, a third WIP commit to fold),
+put into .hang.sh's copy on ymini before its build. Clippy again on spark: /tmp/core-cc.log, read "clippy rc".
 **Runs on ymini:**
 - `core-chain2` (systemd unit; duct/chain2.sh, /tmp/core-chain2.log, the step going on: /tmp/core-job2.log): core-gentle's .t2.sh (tests passed, its parity ran at 23:08) ->
   core-gaparc's .hang.sh (builds 93d38c9760 as tmp/core-s4/TC, .meas.sh: each corner try's steps, "ok" and "no", in tmp/core-s4/meas/sum; then the nine slow picks of .hang.list,
   DB against TC, 420 s at most) -> core-gentle's .chkg.sh GF (patches.py, shapes, times). Don't edit core-gaparc before .hang.sh has started there (rb.sh copies it then).
 - `core-chain` was STOPPED before .chk0.sh: its checks would have been of 4114f58ffb, out of date once the budget is set. After CORNER_WORK is set: .tb.sh, .pick0.sh 0/2 and 1/2,
   .chk0.sh once, on the final code (the scripts are in core-tight5: copy them to core-gaparc).
-- core-tight5 is now branch core-leftout (parked/core-leftout, 2b6fcf9d35 = the stack + a trace): .lo.sh (/tmp/core-lo.log, a Bash task: start it again if the session restarted) counts
+- core-tight5 is now branch core-leftout (parked/core-leftout, cbe53febe5 = the stack + a trace): .lo.sh (/tmp/core-lo.log, a Bash task: start it again if the session restarted) counts
   the fillets that come out Ok with a picked edge still there ("left out: pick ..."), over the 195 documents' own fillets and qa's picks. See LEFT-OUT below.
 DB (main 7cca160432) is older than the dock 479a8b793f: a difference in rib rounds or their times can be the dock's.
 Then: fold, rebase, doubled ticket rows, .m6.sh on the rebased branch, land.sh from core-gaparc (after the 05:00 candidate is named). Then remove core-tight5, core-gaparc, their
