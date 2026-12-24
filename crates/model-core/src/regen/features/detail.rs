@@ -245,21 +245,17 @@ fn curved_edge_left_open(shape: &k::Shape, edges: &[usize], any_convexity: bool)
 
 /// The round corners left out between two picked straight edges: live rounds them too without tangent propagation, from
 /// edges as from faces (fillet-gap-arc-1224). A half circle between two parallel edges stays out: their rounds run out
-/// past it without meeting. So does, for now, a corner tighter than the round (FILLET-TIGHT-CORNER).
-fn corners_between(shape: &k::Shape, edges: &[usize], r: f64) -> Vec<usize> {
+/// past it without meeting.
+fn corners_between(shape: &k::Shape, edges: &[usize]) -> Vec<usize> {
     let Some(links) = TangentLinks::new(shape) else { return vec![] };
     let info = |e: usize| links.edges.get(e).and_then(|x| x.edge_info().ok());
     let picked_line = |e: usize| edges.contains(&e) && info(e).is_some_and(|i| matches!(i.curve, k::Curve::Line { .. }));
     let corner = |e: usize| {
         let Some(i) = info(e) else { return false };
-        let k::Curve::Circle { center, radius, .. } = i.curve else { return false };
-        // The round lies over the planar face: on the arc's inner side it needs the room of its own radius.
-        let inside = i.start + (center - i.start) * 1e-3;
-        let tight = radius < r * (1.0 - 1e-9)
-            && links.edge_faces[e].iter().filter_map(|&f| links.faces.get(f as usize)).any(|f| {
-                matches!(f.face_surface(), Ok(k::Surface::Plane(_))) && f.contains_point(inside, radius * 1e-6).unwrap_or(false)
-            });
-        (i.last_param - i.first_param).abs() < std::f64::consts::PI - 1e-6 && !tight
+        if !matches!(i.curve, k::Curve::Circle { .. }) {
+            return false;
+        }
+        (i.last_param - i.first_param).abs() < std::f64::consts::PI - 1e-6
     };
     let left_out = (0..links.edges.len()).filter(|e| !edges.contains(e) && corner(*e));
     left_out.filter(|&e| links.neighbours(e).into_iter().filter(|&n| picked_line(n)).count() == 2).collect()
@@ -1146,7 +1142,7 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
             }
             (true, true) => edges.clone(),
             (false, _) if width || special.as_ref().is_some_and(|s| s.partial.is_some()) => edges.clone(),
-            (false, _) => [edges.clone(), corners_between(&body.shape, &edges, biggest)].concat(),
+            (false, _) => [edges.clone(), corners_between(&body.shape, &edges)].concat(),
         };
         chain.extend(edges.iter().filter(|&&e| !chain.contains(&e)).copied().collect::<Vec<_>>());
         chain.sort_unstable();
@@ -1188,6 +1184,9 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
             // OCCT always runs a fillet on along tangent edges; Onshape stops at the
             // selection (the blend runs straight on into the tangent neighbour).
             if !width && super::blend_section::run_on_rim_blend(ev, bi, &chain, radius)? {
+                continue;
+            }
+            if !width && super::blend_section::tight_corners_blend(ev, bi, &chain, radius)? {
                 continue;
             }
             super::blend_section::section_blend(ev, bi, &chain, &unpropagated(radius))?;

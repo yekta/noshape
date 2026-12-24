@@ -5719,12 +5719,19 @@ fn a_rim_edge_beside_a_hole_is_rounded_past_the_hole() {
     }
 }
 
-/// A round wider than the corners it runs round, with tangent propagation: as live (fillet-tight-corner-1224), the sharp
+/// A round wider than the corners it runs round: as live (fillet-tight-corner-1224), the sharp
 /// block's round and then the corner's edge with the corner's own radius.
 #[test]
 fn a_round_wider_than_its_corners_runs_round_them() {
-    let cases = [("4.5 mm", true, 26, 26642.3434), ("6 mm", true, 26, 25508.365865), ("8.5 mm", false, 18, 25544.959769)];
-    for (radius, faces_picked, faces, volume) in cases {
+    let cases = [
+        ("4.5 mm", true, true, 26, 26642.3434),
+        ("6 mm", true, true, 26, 25508.365865),
+        ("8.5 mm", true, false, 18, 25544.959769),
+        ("4.5 mm", false, true, 16, 27407.000032),
+        ("6 mm", false, true, 16, 26833.852273),
+        ("8.5 mm", false, false, 13, 26827.322074),
+    ];
+    for (radius, propagate, faces_picked, faces, volume) in cases {
         let mut t = T::new();
         t.block(0.0, 0.0, 0.06, 0.034, "14 mm");
         for (x, y, r) in [(0.0, 0.0, "5 mm"), (0.06, 0.0, "4 mm"), (0.06, 0.034, "8 mm"), (0.0, 0.034, "6 mm")] {
@@ -5737,11 +5744,13 @@ fn a_round_wider_than_its_corners_runs_round_them() {
         } else {
             [DVec3::new(0.0305, 0.0, 0.014), DVec3::new(0.06, 0.015, 0.014)].map(|at| edge_near(&b0, at)).to_vec()
         };
-        t.add("fillet", &[("entities", q(picks)), ("radius", e(radius)), ("tangentPropagation", b(true))]);
+        t.add("fillet", &[("entities", q(picks)), ("radius", e(radius)), ("tangentPropagation", b(propagate))]);
         let r = t.ok();
         let shape = &r.context.bodies[0].shape;
         let v = shape.volume().unwrap() * 1e9;
         assert_eq!(shape.faces().len(), faces, "{radius}");
-        assert!((v - volume).abs() < 4e-6 * volume, "{radius}: {v}");
+        // (Live's figure for 4.5 mm without propagation is 0.2 mm³ less than its own exported solid holds.)
+        assert!(shape.is_valid());
+        assert!((v - volume).abs() < 1e-5 * volume, "{radius}: {v}");
     }
 }
