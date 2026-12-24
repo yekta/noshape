@@ -495,7 +495,7 @@ impl PartStudioView {
                     h_flex()
                         .w_full()
                         .border_b_1()
-                        .border_color(gpui_kit::rgb(0xeeeeee))
+                        .border_color(noshape_ui::rule(gpui_kit::rgb(0xeeeeee)))
                         .child(tab("Faces", !edges, false, cx))
                         .child(tab("Edges", edges, true, cx)),
                 )
@@ -531,7 +531,7 @@ impl PartStudioView {
                 .flex()
                 .items_center()
                 .text_size(px(13.33))
-                .text_color(gpui_kit::rgb(0x000000))
+                .text_color(noshape_ui::ink(gpui_kit::rgb(0x000000)))
                 .when(on, |d| d.bg(highlight).text_color(gpui_kit::rgb_static(0xffffff)))
                 .map(noshape_ui::list_item)
                 .hover(|d| d.bg(highlight).text_color(gpui_kit::rgb_static(0xffffff)))
@@ -559,7 +559,7 @@ impl PartStudioView {
                     .border_b_1()
                     .border_color(gpui_kit::rgb(0xd7d7d7))
                     .cursor_pointer()
-                    .child(div().flex_1().text_size(px(13.33)).text_color(gpui_kit::rgb(0x000000)).child(kind_label(current)))
+                    .child(div().flex_1().text_size(px(13.33)).text_color(noshape_ui::ink(gpui_kit::rgb(0x000000))).child(kind_label(current)))
                     // Live 54b: an 8 x 5 px #777 caret, its right end 6 px in from the select's.
                     .child(crate::ui::glyph("ui-caret-down", 20., gpui_kit::rgb(0x777777)))
                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {

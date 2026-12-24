@@ -591,7 +591,7 @@ impl VariableStudioView {
     /// The Configuration panel (help config-panel-02, config-*-01).
     pub(super) fn render_config_panel(&mut self, studio: &VariableStudio, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
-        let border = rgb(0xaaaaaa);
+        let border = noshape_ui::rule(rgb(0xaaaaaa));
         let view = cx.entity();
         let header = div()
             .h(px(30.))
@@ -684,7 +684,7 @@ impl VariableStudioView {
             v_flex()
                 .items_center()
                 .pt(px(8.))
-                .child(h_flex().rounded(px(5.25)).border_1().border_color(border).bg(crate::theme::p().panel).child(main).child(caret))
+                .child(h_flex().rounded(px(5.25)).border_1().border_color(border).bg(crate::theme::p().panel).map(noshape_ui::page_button).child(main).child(caret))
                 .child(empty_art)
                 .into_any_element()
         } else {
@@ -802,7 +802,7 @@ impl VariableStudioView {
                 .hover(|d| d.bg(pal.panel_hover))
                 .child(crate::ui::glyph("ui-caret-up", 10., pal.text))
                 .on_click(move |e: &ClickEvent, window, cx| Self::kinds_menu(v.clone(), e.position(), Anchor::BottomLeft, window, cx));
-            h_flex().rounded(px(noshape_ui::t().radius.control)).border_1().border_color(border).bg(pal.panel).child(main).child(caret)
+            h_flex().rounded(px(noshape_ui::t().radius.control)).border_1().border_color(border).bg(pal.panel).map(noshape_ui::page_button).child(main).child(caret)
         });
         let footer = h_flex()
             .h(px(40.))
@@ -1080,7 +1080,7 @@ impl VariableStudioView {
             .cursor_pointer()
             .map(noshape_ui::page_button)
             .child(div().px(px(4.)).child(crate::assets::icon("configuration", 18., cx)))
-            .child(div().w(px(18.)).h_full().flex().items_center().justify_center().border_l_1().border_color(rgb(0xaaaaaa)).child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text)))
+            .child(div().w(px(18.)).h_full().flex().items_center().justify_center().border_l_1().border_color(noshape_ui::rule(rgb(0xaaaaaa))).child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text)))
             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                 this.config_open = !this.config_open;
                 cx.notify();
@@ -1159,7 +1159,7 @@ impl IdsDialog {
 impl Render for IdsDialog {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let pal = p();
-        let grid = rgb(0xaaaaaa);
+        let grid = noshape_ui::rule(rgb(0xaaaaaa));
         let multiple = !self.rows.is_empty();
         let new_id = self.id.read(cx).value().to_string();
         let renames = self.renames(cx);
@@ -1205,9 +1205,9 @@ impl Render for IdsDialog {
         } else {
             None
         };
-        let warning = warning_text.map(|text| h_flex().gap(px(12.)).px(px(16.)).py(px(14.)).rounded(noshape_ui::corner(4.)).bg(pal.warn_fill).border_1().border_color(pal.warn_outline).text_size(px(13.)).text_color(pal.text).child(crate::assets::icon("warning", 24., cx)).child(div().flex_1().min_w_0().child(text)));
+        let warning = warning_text.map(|text| h_flex().gap(px(12.)).px(px(16.)).py(px(14.)).rounded(noshape_ui::corner(4.)).bg(pal.warn_fill).border_1().border_color(pal.warn_outline).map(noshape_ui::page_notice).text_size(px(13.)).text_color(pal.text).child(crate::assets::icon("warning", 24., cx)).child(div().flex_1().min_w_0().child(text)));
         // Live ei-907: duplicates in a red box.
-        let dup_box = duplicate.map(|d| div().px(px(16.)).py(px(12.)).rounded(noshape_ui::corner(4.)).bg(rgb(0xf8d7da)).border_1().border_color(rgb(0xf5c2c7)).text_size(px(13.)).text_color(rgb(0x842029)).child(format!("IDs must be unique. Cannot use duplicate ID \"{d}\".")));
+        let dup_box = duplicate.map(|d| div().px(px(16.)).py(px(12.)).rounded(noshape_ui::corner(4.)).bg(rgb(0xf8d7da)).border_1().border_color(rgb(0xf5c2c7)).map(noshape_ui::page_notice).text_size(px(13.)).text_color(rgb(0x842029)).child(format!("IDs must be unique. Cannot use duplicate ID \"{d}\".")));
         let (view, input_id) = (self.view.clone(), self.input_id.clone());
         v_flex()
             .w_full()

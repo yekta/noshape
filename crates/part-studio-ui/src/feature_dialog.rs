@@ -5059,7 +5059,7 @@ impl FeatureDialog {
             let id = s.id;
             // No Tab stop, but Tab goes on from it after a press (live edit-curve-details-degree-points-spans s29).
             let from = self.tab_stops.entry(format!("ro:{path}")).or_insert_with(|| cx.focus_handle().tab_stop(false)).clone();
-            return Some(crate::ui_script::mark(div(), || self.script_field_name(s)).id(SharedString::from(format!("ro-{path}"))).track_focus(&from).debug_selector(|| format!("ro-{id}")).w_full().h(px(26.)).flex().items_center().justify_end().pr(px(4.)).border_b_1().border_color(gpui_kit::rgb(0xeeeeee)).text_size(px(13.33)).text_color(pal.text_faint).child(text)
+            return Some(crate::ui_script::mark(div(), || self.script_field_name(s)).id(SharedString::from(format!("ro-{path}"))).track_focus(&from).debug_selector(|| format!("ro-{id}")).w_full().h(px(26.)).flex().items_center().justify_end().pr(px(4.)).border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xeeeeee))).text_size(px(13.33)).text_color(pal.text_faint).child(text)
                 // A press on it takes the keyboard from the dialog's field (live fields-helix-end-point-profiles-3 s5).
                 .on_mouse_down(MouseButton::Left, cx.listener(|this, _: &MouseDownEvent, _, _| this.keyboard_left = true))
                 .into_any_element());

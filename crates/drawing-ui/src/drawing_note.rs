@@ -212,6 +212,7 @@ impl DrawingEditor {
                 // Live 1140: pressed = #cfdbe5 with a 1 px #9aa5af border.
                 .border_1()
                 .border_color(if on { Hsla::from(gpui_kit::rgb(0x9aa5af)) } else { gpui_kit::transparent_black() })
+                .map(noshape_ui::page_button)
                 .when(on, |d| d.bg(gpui_kit::rgb(0xcfdbe5)))
                 .when(!on, |d| d.hover(|d| d.bg(pal.row_hover)))
                 .tooltip(crate::ui::tooltip(tip))
@@ -268,7 +269,7 @@ impl DrawingEditor {
         }
         let font_names: Vec<String> = fonts.iter().flatten().map(|e| e.0.clone()).collect();
         let font_value = font_label.clone();
-        let field = |w: f32| div().w(px(w)).h(px(24.)).bg(crate::theme::light().panel).border_1().border_color(gpui_kit::rgb(0xd3d7d9)).rounded(px(noshape_ui::t().radius.small));
+        let field = |w: f32| div().w(px(w)).h(px(24.)).bg(crate::theme::light().panel).border_1().border_color(gpui_kit::rgb(0xd3d7d9)).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::input_box);
         // (Found by its value, as live's select: live2 drw-note-panel-dropdowns.)
         let font_box = crate::ui_script::mark(field(238.), { let v = font_label.clone(); move || format!("dropdown:{v}") })
             .id("note-font")

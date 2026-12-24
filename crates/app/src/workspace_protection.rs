@@ -68,6 +68,7 @@ pub fn open_dialog(doc: Entity<DocModel>, branch: BranchId, window: &mut Window,
                                 .border_1()
                                 .border_color(rgb(0xfcda7f))
                                 .bg(rgb(0xfff8e6))
+                                .map(noshape_ui::page_notice)
                                 .child("These tabs should be updated:")
                                 .child(div().text_color(rgb(0x094174)).child(stale.join(", ")))
                                 // An alert of its own for live's recorder (ver-protection-drawings-notice: "These tabs should

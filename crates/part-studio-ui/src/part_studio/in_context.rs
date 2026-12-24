@@ -695,7 +695,7 @@ impl PartStudioView {
                 .gap(px(4.))
                 .text_size(px(13.33))
                 .text_color(rgb(if hidden { 0x999999 } else { 0x333333 }))
-                .when(selected, |d| d.bg(rgb(0xb2ddf6)))
+                .when(selected, |d| d.bg(noshape_ui::chosen(rgb(0xb2ddf6))))
                 .map(noshape_ui::list_item)
                 .when(!selected, |d| d.hover(|d| d.bg(rgb(0xdef1fb))))
                 .child(crate::assets::icon(icon, 16., cx))

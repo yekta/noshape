@@ -7413,7 +7413,7 @@ impl PartStudioView {
                         .flex()
                         .items_center()
                         .justify_center()
-                        .child(div().size(px(9.)).rounded_full().border_2().border_color(rgb(0x000000)).bg(rgb(0xffffff)))
+                        .child(div().size(px(9.)).rounded_full().border_2().border_color(noshape_ui::ink(rgb(0x000000))).bg(rgb(0xffffff)))
                         .into_any_element(),
                 );
                 continue;
@@ -7457,7 +7457,7 @@ impl PartStudioView {
                             .justify_center()
                             .map(|t| match (ring, hovered || selected) {
                                 (false, _) => t.map(|t| tile_box(t, &look)).child(icon_px(g.icon, 18.0, gpui_kit::rgb_static(look.ink))),
-                                (true, false) => t.child(div().size(px(9.)).rounded_full().border_2().border_color(rgb(0x000000)).bg(rgb(0xffffff))),
+                                (true, false) => t.child(div().size(px(9.)).rounded_full().border_2().border_color(noshape_ui::ink(rgb(0x000000))).bg(rgb(0xffffff))),
                                 (true, true) => t.child(div().size(px(12.)).rounded_full().bg(rgb(if selected { 0xfab601 } else { 0xffc685 }))),
                             })
                             // On the tile itself the glyph takes back a hover its clear margin gave way.

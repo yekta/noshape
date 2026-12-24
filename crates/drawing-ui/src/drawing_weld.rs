@@ -247,7 +247,7 @@ impl DrawingEditor {
         // A 50 × 30 dropdown showing an icon (joints, spacers) or a name.
         let dropdown = |id: SharedString, icon: Option<String>, label: String, items: Vec<(Option<String>, String, bool, SetSpec)>| {
             let ed = ed.clone();
-            let btn = Button::new(id.clone()).ghost().xsmall().w(px(BOX)).h(px(30.)).dropdown_caret(true).border_1().border_color(gpui_kit::rgb(0xcccccc)).rounded(px(noshape_ui::t().radius.control));
+            let btn = Button::new(id.clone()).ghost().xsmall().w(px(BOX)).h(px(30.)).dropdown_caret(true).border_1().border_color(gpui_kit::rgb(0xcccccc)).rounded(px(noshape_ui::t().radius.control)).map(noshape_ui::input_box);
             let btn = match icon {
                 // Live (icons2, weld-joint-*-raw): the icon 10 px from the box's
                 // left and the caret at +34 (10 px in from both sides).

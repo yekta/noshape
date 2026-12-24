@@ -686,7 +686,7 @@ impl Render for TabManager {
                     None => crate::assets::icon(icon, 130., cx),
                 }))
         });
-        let key = |t: &'static str| div().px(px(3.)).border_1().border_color(rgb(0xaaaaaa)).rounded(px(noshape_ui::t().radius.small)).bg(rgb(0xffffff)).child(t);
+        let key = |t: &'static str| div().px(px(3.)).border_1().border_color(rgb(0xaaaaaa)).rounded(px(noshape_ui::t().radius.small)).bg(rgb(0xffffff)).map(noshape_ui::key_chip).child(t);
         let any_filter = !self.kinds.is_empty();
         v_flex()
             .id("tab-manager")
@@ -727,7 +727,7 @@ impl Render for TabManager {
                         div()
                             .relative()
                             .mr(px(6.))
-                            .child(tm_toggle("tm-sort", "tm-sort", false, cx).when(self.sort_open, |b| b.bg(rgb(0xb2ddf6))).tooltip(crate::ui::tooltip("Sort tabs")).map(|d| noshape_app_core::ui_script::mark(d, || "button:Sort tabs".into())).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
+                            .child(tm_toggle("tm-sort", "tm-sort", false, cx).when(self.sort_open, |b| b.bg(noshape_ui::chosen(rgb(0xb2ddf6)))).tooltip(crate::ui::tooltip("Sort tabs")).map(|d| noshape_app_core::ui_script::mark(d, || "button:Sort tabs".into())).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                                 this.set_sort_open(!this.sort_open, cx);
                                 if this.sort_open {
                                     window.focus(&this.sort_focus, cx);
@@ -773,6 +773,7 @@ impl Render for TabManager {
                             .rounded(px(noshape_ui::t().radius.control))
                             .border_1()
                             .border_color(pal.border)
+                            .map(noshape_ui::page_button)
                             .text_size(px(12.))
                             .text_color(if any_filter { pal.text } else { pal.text_faint })
                             .when(any_filter, |d| d.cursor_pointer().hover(|d| d.bg(pal.panel_hover)))
@@ -868,7 +869,7 @@ impl TabManager {
                     .text_size(px(12.))
                     .cursor_pointer()
                     .text_color(if cur { pal.text } else { rgb(0x555555) })
-                    .when(cur, |d| d.bg(rgb(0xb2ddf6)).font_weight(FontWeight::BOLD))
+                    .when(cur, |d| d.bg(noshape_ui::chosen(rgb(0xb2ddf6))).font_weight(FontWeight::BOLD))
                     .map(noshape_ui::list_item)
                     .when(!cur, |d| d.hover(|d| d.bg(pal.row_hover)))
                     .child(s.label())

@@ -441,7 +441,7 @@ impl AddItemsDialog {
                 .text_size(px(11.))
                 .text_color(pal.text)
                 .border_b_1()
-                .border_color(gpui_kit::rgb(0xeeeeee))
+                .border_color(noshape_ui::rule(gpui_kit::rgb(0xeeeeee)))
                 .child(div().size(px(9.)).rounded_full().border_1().border_color(pal.text))
                 .child("Workspace")
                 .child(div().ml(px(4.)).size(px(7.)).rounded_full().bg(pal.text))
@@ -455,7 +455,7 @@ impl AddItemsDialog {
                 .h(px(36.))
                 .map(noshape_ui::list_item)
                 .when(this_doc, |d| d.cursor_pointer().hover(|d| d.bg(pal.panel_hover)))
-                .when(this_doc && on_main, |d| d.bg(gpui_kit::rgb(0xb2ddf6)))
+                .when(this_doc && on_main, |d| d.bg(noshape_ui::chosen(gpui_kit::rgb(0xb2ddf6))))
                 .child(node(true, s.versions.is_empty()))
                 .child(div().flex_1().text_size(px(13.33)).italic().text_color(gpui_kit::rgb(0x999999)).child("Main"))
                 .when(this_doc, |d| {
@@ -475,7 +475,7 @@ impl AddItemsDialog {
                     .id(SharedString::from(format!("add-graph-v-{i}")))
                     .h(px(36.))
                     .cursor_pointer()
-                    .when(on, |r| r.bg(gpui_kit::rgb(0xb2ddf6)))
+                    .when(on, |r| r.bg(noshape_ui::chosen(gpui_kit::rgb(0xb2ddf6))))
                     .map(noshape_ui::list_item)
                     .when(!on, |r| r.hover(|r| r.bg(pal.panel_hover)))
                     .child(node(false, i + 1 == n))
@@ -518,6 +518,7 @@ impl AddItemsDialog {
                         .border_1()
                         .border_l_0()
                         .border_color(if has_text { gpui_kit::rgb(0x90cef1) } else { gpui_kit::rgb(0xeaeaea) })
+                        .map(noshape_ui::page_button)
                         .cursor_pointer()
                         .child(crate::ui::glyph("search", 20., if has_text { blue } else { gpui_kit::rgb(0xcccccc) }))
                         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.search_documents(cx))),
@@ -558,7 +559,7 @@ impl AddItemsDialog {
                 .gap(px(4.))
                 .cursor_pointer()
                 .border_b_1()
-                .border_color(gpui_kit::rgb(0xeeeeee))
+                .border_color(noshape_ui::rule(gpui_kit::rgb(0xeeeeee)))
                 .child(crate::ui::glyph("chevron-left", 14., pal.text))
                 .child(div().text_size(px(14.67)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child(match (filter, &query) {
                     (Some(c), _) => FILTERS[c].0.to_string(),

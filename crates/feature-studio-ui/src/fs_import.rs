@@ -296,14 +296,14 @@ impl Render for ImportPanel {
             .pl(px(5.))
             .pr(px(6.))
             .border_b_1()
-            .border_color(rgb(LINE))
+            .border_color(noshape_ui::rule(rgb(LINE)))
             .child(div().flex_1().text_size(px(12.)).font_weight(FontWeight::BOLD).text_color(pal.text).child("Import"))
             .child(div().id("fsimp-close").map(|d| crate::ui_script::mark(d, || "button:Close import".into())).cursor_pointer().child(os::glyph(os::GLYPH_CLOSE, 14., pal.text_faint)).on_click(cx.listener(|_, _: &ClickEvent, _, cx| cx.emit(ImportEvent::Close))));
         let sources = h_flex()
             .h(px(28.))
             .flex_none()
             .border_b_1()
-            .border_color(rgb(LINE))
+            .border_color(noshape_ui::rule(rgb(LINE)))
             .map(noshape_ui::page_tabs).child(tab("fsimp-current", "Current document", !self.other, 150., 28.).on_click(cx.listener(|t, _: &ClickEvent, _, cx| {
                 t.other = false;
                 t.graph = false;
@@ -361,7 +361,7 @@ impl Render for ImportPanel {
             .joined()
             .gap(px(6.))
             .border_b_1()
-            .border_color(rgb(LINE))
+            .border_color(noshape_ui::rule(rgb(LINE)))
             .when(self.other, |d| {
                 d.child(div().id("fsimp-back").cursor_pointer().child(os::page_icon(os::GLYPH_BACK, 16., pal.text, cx)).on_click(cx.listener(|t, _: &ClickEvent, _, cx| {
                     t.other_doc = None;
@@ -428,7 +428,7 @@ impl Render for ImportPanel {
             return body.child(list).into_any_element();
         }
 
-        let kinds = Kind::ALL.iter().enumerate().fold(h_flex().h(px(46.)).flex_none().border_b_1().border_color(rgb(LINE)), |row, (i, k)| {
+        let kinds = Kind::ALL.iter().enumerate().fold(h_flex().h(px(46.)).flex_none().border_b_1().border_color(noshape_ui::rule(rgb(LINE))), |row, (i, k)| {
             let k = *k;
             row.child(tab(["fsimp-k0", "fsimp-k1", "fsimp-k2", "fsimp-k3"][i], k.label(), self.kind == k, 75., 46.).on_click(cx.listener(move |t, _: &ClickEvent, window, cx| t.set_kind(k, window, cx))))
         });

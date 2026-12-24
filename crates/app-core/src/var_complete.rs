@@ -426,6 +426,7 @@ impl VarCompletion {
                     .border_1()
                     .border_color(rgb(0xd7d7d7))
                     .rounded(px(MENU_RADIUS))
+                    .map(noshape_ui::page_menu)
                     .child(
                         v_flex()
                             .id("var-complete-rows")

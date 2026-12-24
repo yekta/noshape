@@ -302,7 +302,7 @@ impl PerformancePanel {
         let open = !self.folded.contains(key);
         v_flex()
             .border_b_1()
-            .border_color(gpui_kit::rgb(0xaaaaaa))
+            .border_color(noshape_ui::rule(gpui_kit::rgb(0xaaaaaa)))
             .child(
                 h_flex()
                     .id(key)
@@ -361,7 +361,7 @@ impl PerformancePanel {
             let o = if by_name { a.0.cmp(&b.0) } else { a.1.cmp(&b.1).then_with(|| b.0.cmp(&a.0)) };
             if desc { o.reverse() } else { o }
         });
-        let line = gpui_kit::rgb(0xaaaaaa);
+        let line = noshape_ui::rule(gpui_kit::rgb(0xaaaaaa));
         let head_cell = |id: &'static str, label: &'static str, w: f32, name_col: bool, cx: &mut Context<Self>| {
             let icon = (by_name == name_col).then_some(if desc { "sort-desc" } else { "sort-asc" });
             h_flex()

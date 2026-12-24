@@ -2312,7 +2312,7 @@ impl FeatureStudioView {
                     .tooltip(crate::ui::user_tooltip(monitor_name.clone()))
                     .child(os::page_icon(os::GLYPH_PULSE, 18., pal.text, cx))
                     .child(div().min_w_0().pr(px(4.)).truncate().text_size(px(14.)).text_color(pal.text).child(monitor_name))
-                    .child(div().w(px(14.)).flex_none().h_full().flex().items_center().justify_center().border_l_1().border_color(rgb(0xaaaaaa)).child(os::glyph(os::GLYPH_CARET, 8., pal.text)))
+                    .child(div().w(px(14.)).flex_none().h_full().flex().items_center().justify_center().border_l_1().border_color(noshape_ui::rule(rgb(0xaaaaaa))).child(os::glyph(os::GLYPH_CARET, 8., pal.text)))
                     .child(probe(&mon_anchor))
                     .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                         let b = ma.get();

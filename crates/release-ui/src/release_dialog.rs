@@ -230,6 +230,7 @@ impl AddItemsDialog {
                     .border_1()
                     .border_color(gpui_kit::rgb(0xcccccc))
                     .bg(gpui_kit::rgb(0xffffff))
+                    .map(noshape_ui::page_menu)
                     .child(item("cfg-last", "Set to last viewed configuration").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         if let Some(v) = last_viewed_config(tab) {
                             this.pending.insert(tab, v);
@@ -1741,6 +1742,7 @@ impl ReleaseDialog {
                     .border_1()
                     .rounded(px(noshape_ui::t().radius.control))
                     .border_color(gpui_kit::rgb(0xcccccc))
+                    .map(noshape_ui::input_box)
                     .children(chips)
                     .when(!read_only, |d| d.child(div().px(px(4.)).text_size(px(13.)).italic().text_color(pal.text_muted).child("Search users or teams")))
                     .when(!read_only, |d| {
@@ -2740,6 +2742,7 @@ impl Render for ReleaseDialog {
                                         .border_1()
                                         .border_color(gpui_kit::rgb(0xcccccc))
                                         .rounded(px(noshape_ui::t().radius.popup))
+                                        .map(noshape_ui::page_menu)
                                         .child(item("rel-menu-reject", "Reject").on_click(move |_, window, cx| {
                                             reject_view.update(cx, |t, _| t.draft_menu = false);
                                             confirm_reject_override(reject_view.clone(), window, cx);

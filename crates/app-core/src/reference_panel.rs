@@ -117,7 +117,7 @@ impl ReferencePanel {
                             .h(px(30.))
                             .px(px(3.))
                             .border_b_1()
-                            .border_color(rgb(0xeaeaea))
+                            .border_color(noshape_ui::rule(rgb(0xeaeaea)))
                             // Live dialog-reference-manager: the two-tone 20 px icon, text right after it.
                             .child(crate::assets::icon("inserted-version-update", 20., cx))
                             .child(div().text_size(px(12.)).text_color(rgb(0x333333)).child(info)),
@@ -155,14 +155,14 @@ impl ReferencePanel {
                 h_flex()
                     .bg(rgb(0xffffff))
                     .border_b_1()
-                    .border_color(rgb(0xeeeeee))
+                    .border_color(noshape_ui::rule(rgb(0xeeeeee)))
                     .map(noshape_ui::page_tabs)
                     .child(tab_button("rm-tab-latest", "Update to latest", 0))
                     .child(tab_button("rm-tab-selective", "Selective update", 1)),
             )
             .child(body)
             .child(
-                h_flex().h(px(46.)).px(px(5.)).justify_end().border_t_1().border_b_1().border_color(rgb(0xeaeaea)).child(
+                h_flex().h(px(46.)).px(px(5.)).justify_end().border_t_1().border_b_1().border_color(noshape_ui::rule(rgb(0xeaeaea))).child(
                     div()
                         .id("rm-update")
                         .debug_selector(|| "rm-update".into())

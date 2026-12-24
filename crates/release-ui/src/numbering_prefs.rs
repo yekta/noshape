@@ -144,7 +144,7 @@ fn select(id: &'static str, value: &str, open: bool, width: f32, options: Vec<St
                 .child(crate::ui::glyph("ui-caret-down", 10., pal.text))
                 .on_click(toggle),
         )
-        .when(open, |d| d.child(v_flex().border_1().border_color(rgb(0x767676)).bg(rgb(0xffffff)).children(options)))
+        .when(open, |d| d.child(v_flex().border_1().border_color(rgb(0x767676)).bg(rgb(0xffffff)).map(noshape_ui::page_menu).children(options)))
 }
 
 fn option(id: SharedString, text: &'static str) -> Stateful<Div> {
@@ -153,7 +153,7 @@ fn option(id: SharedString, text: &'static str) -> Stateful<Div> {
 
 /// A 34 px bordered box of the flow chart (inputs and previews).
 fn chart_box(w: f32) -> Div {
-    div().w(px(w)).h(px(34.)).flex().items_center().px(px(8.)).border_1().rounded(px(noshape_ui::t().radius.small)).border_color(rgb(0xcccccc)).bg(rgb(0xffffff)).text_size(px(14.))
+    div().w(px(w)).h(px(34.)).flex().items_center().px(px(8.)).border_1().rounded(px(noshape_ui::t().radius.small)).border_color(rgb(0xcccccc)).bg(rgb(0xffffff)).map(noshape_ui::input_box).text_size(px(14.))
 }
 
 impl Render for NumberingPrefsView {

@@ -335,7 +335,7 @@ impl ItemProperties {
             .pr(px(8.))
             .border_b_1()
             .border_color(rgb(0xdddddd))
-            .when(selected, |d| d.bg(rgb(0xb2ddf6)))
+            .when(selected, |d| d.bg(noshape_ui::chosen(rgb(0xb2ddf6))))
             .when(!selected, |d| d.hover(|d| d.bg(rgb(0xe5f3fb))))
             .child(div().id("chev").w(px(12.)).h_full().flex_none().flex().items_center().when_some(chevron, |d, (open, toggle)| {
                 d.cursor_pointer()

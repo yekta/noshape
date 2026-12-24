@@ -529,6 +529,7 @@ impl PartStudioView {
                             .rounded(noshape_ui::corner(3.5))
                             .border_1()
                             .border_color(gpui_kit::rgb(0xaaaaaa))
+                            .map(noshape_ui::page_button)
                             .cursor_pointer()
                             // Live (dom/dialog-assign-material): svg-icon-add-button, a 12 px "+" (2 px, #333).
                             .map(noshape_ui::page_button)
@@ -538,7 +539,7 @@ impl PartStudioView {
                     ),
             );
             if lib_open {
-                body = body.child(v_flex().mx(px(3.)).border_1().border_color(gpui_kit::rgb(0x767676)).bg(gpui_kit::rgb(0xffffff)).children(lib_items));
+                body = body.child(v_flex().mx(px(3.)).border_1().border_color(gpui_kit::rgb(0x767676)).bg(gpui_kit::rgb(0xffffff)).map(noshape_ui::page_menu).children(lib_items));
             }
             // The picker: "- None -" or the material, a caret. Open, it becomes
             // the search field (live assign-material-03: 34 px, blue border).
@@ -667,7 +668,7 @@ impl PartStudioView {
                             .justify_center()
                             .px(px(20.))
                             .cursor_pointer()
-                            .when(i == active, |d| d.bg(gpui_kit::rgb(0xb2ddf6)))
+                            .when(i == active, |d| d.bg(noshape_ui::chosen(gpui_kit::rgb(0xb2ddf6))))
                             .on_hover(cx.listener(move |this, h: &bool, _, cx| {
                                 if let Some(m) = this.ui.material_panel.as_mut().filter(|m| *h && m.active != i) {
                                     m.active = i;
@@ -741,7 +742,7 @@ impl PartStudioView {
                                 })),
                         ),
                 )
-                .child(h_flex().border_b_1().border_color(gpui_kit::rgb(0xeeeeee)).child(tab("mat-tab-lib", !custom && !variable, 0, cx)).child(tab("mat-tab-custom", custom, 1, cx)).child(tab("mat-tab-var", variable, 2, cx)))
+                .child(h_flex().border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xeeeeee))).child(tab("mat-tab-lib", !custom && !variable, 0, cx)).child(tab("mat-tab-custom", custom, 1, cx)).child(tab("mat-tab-var", variable, 2, cx)))
                 .child(div().id("mat-body").flex_1().min_h_0().overflow_y_scroll().child(body))
                 // The dialog's help button at the bottom right (live 14 px, 4 px in).
                 .child(div().absolute().right(px(4.)).bottom(px(4.)).size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(11.)).font_weight(FontWeight::BOLD).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0xaaaaaa))))

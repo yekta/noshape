@@ -722,6 +722,7 @@ impl DrawingEditor {
             .text_xs()
             .border_1()
             .border_color(gpui_kit::rgb(0xd3d7d9))
+            .map(noshape_ui::input_box)
             .when(!picked, |d| d.text_color(pal.text_faint).child("Depth of section cut"))
             .when(picked, |d| {
                 d.child(
@@ -792,7 +793,7 @@ impl DrawingEditor {
             .child(Self::broken_out_mode(up, true, cx))
             .when(up, |d| d.child(Self::broken_out_depth_field(false, cx)).child(crate::drawing_chrome::DrCheckbox::new("dr-bo-start-offset").label("Offset").checked(false)))
             // Blind: its Depth box, filled once the profile closes.
-            .when(!up, |d| d.child(div().h(px(24.)).px(px(6.)).flex().items_center().text_xs().border_1().border_color(gpui_kit::rgb(0xd3d7d9)).text_color(pal.text_faint).child("Depth")))
+            .when(!up, |d| d.child(div().h(px(24.)).px(px(6.)).flex().items_center().text_xs().border_1().border_color(gpui_kit::rgb(0xd3d7d9)).map(noshape_ui::input_box).text_color(pal.text_faint).child("Depth")))
             .into_any_element()
     }
 

@@ -655,6 +655,7 @@ impl DrawingEditor {
                             .justify_center()
                             .border_1()
                             .border_color(line)
+                            .map(noshape_ui::page_button)
                             .when(on, |e| e.bg(gpui_kit::rgb(0xcfdbe5)))
                             .cursor_pointer()
                             .child(crate::assets::icon("flip-direction", 18., cx))

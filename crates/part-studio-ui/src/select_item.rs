@@ -753,7 +753,7 @@ impl SelectItemPanel {
                 .h(px(40.))
                 .flex_none()
                 .pl(px(indent))
-                .when(on, |d| d.bg(gpui_kit::rgb(0xb2ddf6)))
+                .when(on, |d| d.bg(noshape_ui::chosen(gpui_kit::rgb(0xb2ddf6))))
                 // Live 407: a hovered row is pale blue (with the name as a tooltip).
                 .map(noshape_ui::list_item)
                 .when(!on, |d| d.hover(|d| d.bg(gpui_kit::rgb(0xdef1fb))))
@@ -835,6 +835,7 @@ impl SelectItemPanel {
                         .rounded(px(noshape_ui::t().radius.control))
                         .border_1()
                         .border_color(gpui_kit::rgb(0xaaaaaa))
+                        .map(noshape_ui::page_button)
                         .child(
                             div()
                                 .id(SharedString::from(format!("sel-cfg-last-{}", s.tab)))
@@ -844,7 +845,7 @@ impl SelectItemPanel {
                                 .items_center()
                                 .justify_center()
                                 .border_r_1()
-                                .border_color(gpui_kit::rgb(0xaaaaaa))
+                                .border_color(noshape_ui::rule(gpui_kit::rgb(0xaaaaaa)))
                                 .tooltip(crate::ui::tooltip("Set to last viewed configuration"))
                                 .child(crate::assets::icon("configuration", 20., cx))
                                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -959,7 +960,7 @@ impl SelectItemPanel {
                 })
                 .when(self.mode == PanelMode::CustomFeatures, |d| d.on_click(cx.listener(move |_, _: &ClickEvent, _, cx| cx.emit(SelectItemEvent::PickedAll(all.clone())))))
                 // Live (lead 11-09): the studio's row stays light blue too while one of its features is added.
-                .when(self.mode == PanelMode::CustomFeatures && features.iter().any(|(t, _)| self.added.contains(t)), |d| d.bg(gpui_kit::rgb(0xb2ddf6)))
+                .when(self.mode == PanelMode::CustomFeatures && features.iter().any(|(t, _)| self.added.contains(t)), |d| d.bg(noshape_ui::chosen(gpui_kit::rgb(0xb2ddf6))))
                 .into_any_element(),
         ];
         if !open {
@@ -978,7 +979,7 @@ impl SelectItemPanel {
                     .pl(px(80.))
                     .gap(px(14.))
                     .cursor_pointer()
-                    .when(on, |d| d.bg(gpui_kit::rgb(0xb2ddf6)))
+                    .when(on, |d| d.bg(noshape_ui::chosen(gpui_kit::rgb(0xb2ddf6))))
                     .map(noshape_ui::list_item)
                     .when(!on, |d| d.hover(|d| d.bg(gpui_kit::rgb(0xdef1fb))))
                     .tooltip(crate::ui::user_tooltip(name.clone()))
@@ -1446,6 +1447,7 @@ impl SelectItemPanel {
                 .rounded(px(noshape_ui::t().radius.control))
                 .border_1()
                 .border_color(gpui_kit::rgb(0xcccccc))
+                .map(noshape_ui::input_box)
                 .text_size(px(12.))
                 .child(div().flex_1().truncate().child(value))
                 .child(crate::ui::glyph("expander-down", 8., pal.text))
@@ -2062,7 +2064,7 @@ impl SelectItemPanel {
             .joined()
             .gap(px(6.))
             .border_t_1()
-            .border_color(gpui_kit::rgb(0xeeeeee))
+            .border_color(noshape_ui::rule(gpui_kit::rgb(0xeeeeee)))
             // A picked studio shown alone: ‹ goes back to the whole list.
             .when(!other && self.focused.is_some(), |d| {
                 d.pl(px(2.)).child(nav("sel-focus-back", "ui-chevron-left", "Back".into()).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -2139,7 +2141,7 @@ impl SelectItemPanel {
                 .gap(px(4.))
                 .text_size(px(12.))
                 .border_b_1()
-                .border_color(gpui_kit::rgb(0xeeeeee))
+                .border_color(noshape_ui::rule(gpui_kit::rgb(0xeeeeee)))
                 .child(v_flex().items_center().child(div().size(px(9.)).rounded_full().border_2().border_color(pal.text)).child(div().w(px(2.)).h(px(5.)).bg(pal.text)))
                 .child("Workspace")
                 .child(div().ml(px(6.)).w(px(8.)).h(px(14.)).relative().flex().items_center().justify_center().child(div().absolute().left(px(3.)).top_0().bottom_0().w(px(2.)).bg(pal.text)).child(div().size(px(7.)).rounded_full().bg(pal.text)))
@@ -2153,7 +2155,7 @@ impl SelectItemPanel {
                 .id("sel-v-main")
                 .h(px(36.))
                 .flex_none()
-                .when(main_on && main_pickable, |r| r.bg(gpui_kit::rgb(0xb2ddf6)))
+                .when(main_on && main_pickable, |r| r.bg(noshape_ui::chosen(gpui_kit::rgb(0xb2ddf6))))
                 .when(main_pickable, |r| r.cursor_pointer())
                 .child(node(true, true, n == 0))
                 .child(div().flex_1().text_size(px(14.)).when(!main_pickable, |d| d.italic().text_color(gpui_kit::rgb(0x999999))).child("Main"))
@@ -2177,7 +2179,7 @@ impl SelectItemPanel {
                     .h(px(36.))
                     .flex_none()
                     .cursor_pointer()
-                    .when(on, |r| r.bg(gpui_kit::rgb(0xb2ddf6)))
+                    .when(on, |r| r.bg(noshape_ui::chosen(gpui_kit::rgb(0xb2ddf6))))
                     .map(noshape_ui::list_item)
                     .when(!on, |r| r.hover(|r| r.bg(pal.panel_hover)))
                     .child(node(false, false, i + 1 == n))
@@ -2294,7 +2296,7 @@ impl SelectItemPanel {
                 .joined()
                 .gap(px(3.))
                 .border_t_1()
-                .border_color(gpui_kit::rgb(0xeeeeee))
+                .border_color(noshape_ui::rule(gpui_kit::rgb(0xeeeeee)))
                 .child(nav("sel-docs-home", "home", "Go to document filters".into()).on_click(cx.listener(home)))
                 .child(nav("sel-docs-back", "ui-chevron-left", "Filters".into()).on_click(cx.listener(home)))
                 .child(div().pl(px(3.)).text_size(px(14.67)).font_weight(FontWeight::MEDIUM).truncate().child(title)),
@@ -2556,7 +2558,7 @@ impl Render for SelectItemPanel {
         let import_file = matches!(mode, PanelMode::Reference(ReferenceKind::Csv | ReferenceKind::Image | ReferenceKind::Drawing2d));
         let ok = self.ok;
         let blue = gpui_kit::rgb(BLUE);
-        let line = gpui_kit::rgb(0xeeeeee);
+        let line = noshape_ui::rule(gpui_kit::rgb(0xeeeeee));
         let tab_w = if self.libraries { 100. } else { 150. };
         let three = self.libraries;
         let tab = |id: &'static str, label: &'static str, on: bool, cx: &mut Context<Self>| {

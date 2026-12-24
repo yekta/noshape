@@ -511,7 +511,7 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
         // Notices (help merge-dialog-no-changes-02, protections-4.1-no-merge-01).
         let notice = if plan.protected_with_changes {
             // Live wp-937.
-            Some(div().mx(px(10.)).mt(px(10.)).px(px(14.)).py(px(15.)).rounded(px(noshape_ui::t().radius.control)).bg(rgb(0xfff8e6)).border_1().border_color(rgb(0xf5df9e)).text_size(px(14.)).text_color(pal.text).child(PROTECTED_NOTICE).map(|d| crate::ui_script::mark_message(d, || PROTECTED_NOTICE.into())))
+            Some(div().mx(px(10.)).mt(px(10.)).px(px(14.)).py(px(15.)).rounded(px(noshape_ui::t().radius.control)).bg(rgb(0xfff8e6)).border_1().border_color(rgb(0xf5df9e)).map(noshape_ui::page_notice).text_size(px(14.)).text_color(pal.text).child(PROTECTED_NOTICE).map(|d| crate::ui_script::mark_message(d, || PROTECTED_NOTICE.into())))
         // A restore whose strategies change nothing says so too (live ver-restore-keep-cards: Keep Main; a merge with
         // Keep says nothing, ver-merge-keep).
         } else if plan.up_to_date || (plan.restore && !updates) {

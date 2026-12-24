@@ -3042,7 +3042,7 @@ impl PartStudioView {
             };
             if desc { o.reverse() } else { o }
         });
-        let line = gpui_kit::rgb(0xaaaaaa);
+        let line = noshape_ui::rule(gpui_kit::rgb(0xaaaaaa));
         const COLS: [f32; 3] = [49., 199., 99.];
         let head = |i: u8, label: &'static str, cx: &mut Context<Self>| {
             let icon = (col == i).then_some(if desc { "sort-desc" } else { "sort-asc" });

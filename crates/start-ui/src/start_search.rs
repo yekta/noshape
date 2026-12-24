@@ -456,7 +456,7 @@ impl AdvancedSearch {
 
 /// 30 px field, 1 px `#ccc` border, radius 3, italic gray placeholder.
 fn field_box(id: impl Into<ElementId>) -> Stateful<Div> {
-    h_flex().id(id).w(px(238.)).h(px(30.)).px(px(4.)).border_1().border_color(rgb(0xcccccc)).rounded(px(noshape_ui::t().radius.control)).bg(rgb(0xffffff)).text_size(px(12.))
+    h_flex().id(id).w(px(238.)).h(px(30.)).px(px(4.)).border_1().border_color(rgb(0xcccccc)).rounded(px(noshape_ui::t().radius.control)).bg(rgb(0xffffff)).map(noshape_ui::input_box).text_size(px(12.))
 }
 
 impl Render for AdvancedSearch {

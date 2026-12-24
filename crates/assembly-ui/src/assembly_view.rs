@@ -6364,6 +6364,7 @@ impl AssemblyView {
                 .border_1()
                 .border_color(border)
                 .bg(pal.dialog_bg)
+                .map(noshape_ui::page_button)
                 .cursor_pointer()
                 .hover(|d| d.bg(pal.panel_hover))
                 .tooltip(crate::ui::tooltip(tip))

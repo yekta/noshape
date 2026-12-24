@@ -178,7 +178,8 @@ impl PartStudioView {
             .gap(px(4.))
             .rounded(px(noshape_ui::t().radius.control))
             .border_1()
-            .border_color(gpui_kit::rgb(GRID))
+            .border_color(noshape_ui::rule(gpui_kit::rgb(GRID)))
+            .map(noshape_ui::page_button)
             .cursor_pointer()
             .child(ct::badge(&shown.display))
             .child(div().flex_1().min_w_0().truncate().text_size(px(14.)).text_color(pal.text).child(shown.display.clone()))
@@ -200,7 +201,8 @@ impl PartStudioView {
             .justify_center()
             .rounded(noshape_ui::corner(3.5))
             .border_1()
-            .border_color(gpui_kit::rgb(GRID))
+            .border_color(noshape_ui::rule(gpui_kit::rgb(GRID)))
+            .map(noshape_ui::page_button)
             .cursor_pointer()
             .child(crate::os_ui::glyph(crate::os_ui::GLYPH_OVERFLOW, 20., pal.text))
             .on_click(move |e: &ClickEvent, window, cx| {
@@ -263,7 +265,7 @@ impl PartStudioView {
             .border_t_1()
             .border_b_1()
             .border_l_1()
-            .border_color(gpui_kit::rgb(GRID))
+            .border_color(noshape_ui::rule(gpui_kit::rgb(GRID)))
             .cursor_pointer()
             .child(crate::os_ui::glyph(if open { crate::os_ui::GLYPH_EXPANDED } else { crate::os_ui::GLYPH_COLLAPSED }, 10., pal.text))
             .child(div().flex_1().min_w_0().truncate().text_size(px(16.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child(t.title.clone()).children(t.title_suffix.clone().map(|s| format!(" {s}"))))
@@ -299,7 +301,7 @@ impl PartStudioView {
             return section.into_any_element();
         }
         let mut body = v_flex();
-        let grid = gpui_kit::rgb(GRID);
+        let grid = noshape_ui::rule(gpui_kit::rgb(GRID));
         // Live: 140 px columns + their 1 px right border, a 1 px left border per row.
         // Column widths: live's grips (`ui::col_grip`, 140 px until dragged), per table.
         let key = format!("custom-table-{}", t.title);
@@ -411,7 +413,8 @@ impl PartStudioView {
             .rounded(noshape_ui::corner(5.25))
             .bg(crate::theme::p().panel)
             .border_1()
-            .border_color(gpui_kit::rgb(GRID))
+            .border_color(noshape_ui::rule(gpui_kit::rgb(GRID)))
+            .map(noshape_ui::page_button)
             .cursor_pointer()
             .hover(|d| d.bg(pal.panel_hover))
             .child(crate::assets::icon("add-custom-table", 20., cx))
@@ -537,7 +540,7 @@ impl PartStudioView {
                         .flex_none()
                         .px(px(4.))
                         .border_t_1()
-                        .border_color(gpui_kit::rgb(0xeeeeee))
+                        .border_color(noshape_ui::rule(gpui_kit::rgb(0xeeeeee)))
                         .child(div().id("cta-learn").flex_1().text_size(px(13.)).text_color(gpui_kit::rgb(0x094174)).cursor_pointer().child("Learn about FeatureScript").on_click(|_, _, cx| noshape_app_core::help::open("Custom tables", cx)))
                         .child(div().size(px(12.)).rounded_full().bg(gpui_kit::rgb(GRID)).flex().items_center().justify_center().text_size(px(9.)).font_weight(FontWeight::BOLD).text_color(gpui_kit::white()).child("?")),
                 )
@@ -652,7 +655,8 @@ impl PartStudioView {
                 .justify_center()
                 .rounded(px(noshape_ui::t().radius.control))
                 .border_1()
-                .border_color(gpui_kit::rgb(GRID))
+                .border_color(noshape_ui::rule(gpui_kit::rgb(GRID)))
+                .map(noshape_ui::page_button)
                 .cursor_pointer()
                 .when(on, |d| d.bg(gpui_kit::rgb(0xeaeaea)))
                 .tooltip(crate::ui::tooltip(tip))
@@ -666,7 +670,7 @@ impl PartStudioView {
             .joined()
             .gap(px(6.))
             .border_t_1()
-            .border_color(gpui_kit::rgb(0xeeeeee))
+            .border_color(noshape_ui::rule(gpui_kit::rgb(0xeeeeee)))
             .when(other, |h| {
                 h.child(div().id("cta-home").size(px(30.)).flex().items_center().justify_center().cursor_pointer().child(crate::os_ui::page_icon(crate::os_ui::GLYPH_HOME, 20., pal.text, cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                     if let Some(a) = this.ui.ct.add.as_mut() {

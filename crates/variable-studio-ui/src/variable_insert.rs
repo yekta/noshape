@@ -232,6 +232,7 @@ fn studio_rows(ctx: &Rows, src: &noshape_model::Document, external: Option<vars:
                             .border_1()
                             .border_color(rgb(0xaaaaaa))
                             .bg(crate::theme::p().panel)
+                            .map(noshape_ui::page_button)
                             // ▦ "Set to last viewed configuration" (live vs-insert-config-expand).
                             .child(div().id(SharedString::from(format!("ivs-cfg-open-{id}"))).map(|d| crate::ui_script::mark(d, || open_mark)).px(px(5.)).h_full().flex().items_center().tooltip(crate::ui::tooltip("Set to last viewed configuration")).child(crate::assets::icon("configuration", 18., cx)).on_click({
                                 let (st, key, cfg, doc) = (st.clone(), key.clone(), cfg.clone(), doc.clone());
@@ -242,7 +243,7 @@ fn studio_rows(ctx: &Rows, src: &noshape_model::Document, external: Option<vars:
                                 }
                             }))
                             // Live vs-926: Set to last viewed / Reset to default.
-                            .child(div().id(SharedString::from(format!("ivs-cfg-more-{id}"))).map(|d| crate::ui_script::mark(d, || more_mark)).w(px(20.)).h_full().flex().items_center().justify_center().border_l_1().border_color(rgb(0xaaaaaa)).child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text)).on_click({
+                            .child(div().id(SharedString::from(format!("ivs-cfg-more-{id}"))).map(|d| crate::ui_script::mark(d, || more_mark)).w(px(20.)).h_full().flex().items_center().justify_center().border_l_1().border_color(noshape_ui::rule(rgb(0xaaaaaa))).child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text)).on_click({
                                 let (st, key, cfg, doc) = (st.clone(), key.clone(), cfg.clone(), doc.clone());
                                 move |e: &ClickEvent, window, cx| {
                                     cx.stop_propagation();
@@ -808,7 +809,7 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
             .pr(px(5.))
             .gap(px(6.))
             .border_b_1()
-            .border_color(rgb(0xeeeeee))
+            .border_color(noshape_ui::rule(rgb(0xeeeeee)))
             // Drilled into a studio: ‹ back to the list (live 4-step4).
             .when(drilled, |d| {
                 d.child(div().id("ivs-drill-back").map(|d| crate::ui_script::mark(d, || "button:Back".into())).flex_none().cursor_pointer().child(crate::ui::glyph("ui-chevron-left", 14., pal.text)).on_click(move |_, window, _| {
@@ -939,7 +940,7 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
                 v_flex()
                     .h(px(581.))
                     .child(header)
-                    .child(h_flex().flex_none().border_b_1().border_color(rgb(0xeeeeee)).child(tab("ivs-current", "Current document", !other, state.clone())).child(tab("ivs-other", "Other documents", other, state.clone())))
+                    .child(h_flex().flex_none().border_b_1().border_color(noshape_ui::rule(rgb(0xeeeeee))).child(tab("ivs-current", "Current document", !other, state.clone())).child(tab("ivs-other", "Other documents", other, state.clone())))
                     .when(!other, |d| d.child(document_row).child(search_row))
                     .when(other && state.borrow().document.is_none(), |d| d.child(url_row))
                     .child(
@@ -954,7 +955,7 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
                     )
                     // Live: a 22 px footer under a #eaeaea rule with the ? at the right.
                     .child(
-                        h_flex().h(px(22.)).flex_none().border_t_1().border_color(rgb(0xeaeaea)).justify_end().pr(px(4.)).child(
+                        h_flex().h(px(22.)).flex_none().border_t_1().border_color(noshape_ui::rule(rgb(0xeaeaea))).justify_end().pr(px(4.)).child(
                             // Live: opens help "Variable Studios" (same from every tab).
                             div().id("ivs-help").map(|d| crate::ui_script::mark(d, || "button:Insert Variable Studio help".into())).cursor_pointer().child(crate::assets::icon("help-faint", 14., cx)).on_click(|_, _, cx| noshape_app_core::help::open("Variable Studios", cx)),
                         ),
@@ -1020,7 +1021,7 @@ fn version_rows(state: &Rc<RefCell<DialogState>>, path: &std::path::Path, rows: 
             .text_size(px(14.))
             .text_color(pal.text)
             .cursor_pointer()
-            .when(on, |d| d.bg(rgb(0xb2ddf6)))
+            .when(on, |d| d.bg(noshape_ui::chosen(rgb(0xb2ddf6))))
             .map(noshape_ui::list_item)
             .hover(|d| d.bg(rgb(0xdef1fb)))
             .child(label)
@@ -1078,6 +1079,7 @@ pub fn panel_footer(doc: Entity<DocModel>, element: TabId, cx: &App) -> AnyEleme
                 .rounded_r(px(0.))
                 .border_1()
                 .border_color(rgb(0xaaaaaa))
+                .map(noshape_ui::page_button)
                 .child(h_flex().gap(px(3.)).child(crate::assets::icon(icon, 20., cx)).child(div().text_size(px(14.)).child(label)))
                 .on_click(move |_, window, cx| if any_studio { open(d1.clone(), InsertTarget::Element(element), window, cx) } else { create_studio(&d1, element, cx) }),
         )
@@ -1092,6 +1094,7 @@ pub fn panel_footer(doc: Entity<DocModel>, element: TabId, cx: &App) -> AnyEleme
                 .border_1()
                 .border_l_0()
                 .border_color(rgb(0xaaaaaa))
+                .map(noshape_ui::page_button)
                 .child(os::glyph(os::GLYPH_CARET_UP, 7., pal.text))
                 .on_click(move |e, window, cx| {
                     let (d2, d3) = (doc.clone(), doc.clone());
@@ -1131,7 +1134,7 @@ pub fn readonly_table(doc: &Entity<DocModel>, target: InsertTarget, r: &StudioRe
     let units = here.settings.units;
     // The Part Studio Variable table's widths (shared, live 11-02).
     let ws = crate::ui::var_col_widths();
-    let cell = |c: usize| div().w(px(ws[c])).h(px(34.)).flex_none().flex().items_center().px(px(7.)).border_r_1().border_b_1().border_color(rgb(RULE)).truncate();
+    let cell = |c: usize| div().w(px(ws[c])).h(px(34.)).flex_none().flex().items_center().px(px(7.)).border_r_1().border_b_1().border_color(noshape_ui::rule(rgb(RULE))).truncate();
     let rows: Vec<AnyElement> = studio
         .variables
         .iter()
@@ -1147,7 +1150,7 @@ pub fn readonly_table(doc: &Entity<DocModel>, target: InsertTarget, r: &StudioRe
             };
             h_flex()
                 .border_l_1()
-                .border_color(rgb(RULE))
+                .border_color(noshape_ui::rule(rgb(RULE)))
                 .bg(rgb(0xffffff))
                 .text_size(px(14.))
                 .text_color(pal.text_muted)
@@ -1199,7 +1202,7 @@ pub fn readonly_table(doc: &Entity<DocModel>, target: InsertTarget, r: &StudioRe
                     .gap(px(3.))
                     .bg(rgb(HEAD_BG))
                     .border_1()
-                    .border_color(rgb(RULE))
+                    .border_color(noshape_ui::rule(rgb(RULE)))
                     .child(crate::ui::glyph("ui-chevron-down", 11., pal.text))
                     .child(div().text_size(px(16.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child(title))
                     .child(div().flex_1())
@@ -1208,7 +1211,7 @@ pub fn readonly_table(doc: &Entity<DocModel>, target: InsertTarget, r: &StudioRe
             .child(
                 h_flex()
                     .border_l_1()
-                    .border_color(rgb(RULE))
+                    .border_color(noshape_ui::rule(rgb(RULE)))
                     .bg(rgb(HEAD_BG))
                     .text_size(px(14.))
                     .font_weight(FontWeight::BOLD)

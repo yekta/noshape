@@ -824,7 +824,7 @@ impl PartStudioView {
         let units = self.doc.read(cx).session.doc.settings.units;
         let unit = units.length.symbol();
         let len = |x: f64| plain(x / units.si_factor(noshape_units::Dim::LENGTH));
-        let grid = gpui_kit::rgb(0xaaaaaa);
+        let grid = noshape_ui::rule(gpui_kit::rgb(0xaaaaaa));
         // An os-table cell: 34 px with the 1 px right / bottom grid lines;
         // `fill` its background, centred 14 px text. `at`: (table, row,
         // column) of a body cell, which reports the pointer over it.
@@ -1351,7 +1351,7 @@ pub(super) fn h_scrollbar(handle: &ScrollHandle, height: f32, tall: f32, cx: &mu
             .hover(move |s| s.h(px(tall)))
             .bg(gpui_kit::rgb(0xfafafa))
             .border_l_1()
-            .border_color(gpui_kit::rgb(0xaaaaaa))
+            .border_color(noshape_ui::rule(gpui_kit::rgb(0xaaaaaa)))
             .child(step("sm-scroll-left", "ui-caret-left", -40.))
             .child(
                 div()

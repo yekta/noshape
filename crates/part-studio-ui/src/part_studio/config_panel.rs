@@ -643,7 +643,7 @@ impl PartStudioView {
     fn render_variables(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
         let tab_name = self.doc.read(cx).session.doc.tabs.iter().find(|t| t.id == self.tab).map(|t| t.name.clone()).unwrap_or_default();
-        let grid = gpui_kit::rgb(0xaaaaaa);
+        let grid = noshape_ui::rule(gpui_kit::rgb(0xaaaaaa));
         // Live (part-studio/77): 140 px columns, 34 px rows, like a Variable
         // Studio table; a header's right edge resizes its column (live 11-02).
         let ws = crate::ui::var_col_widths();
@@ -1196,7 +1196,7 @@ impl PartStudioView {
         // Live (164): the tables run flush with the pane (the body has 5 px
         // padding), the first header 2 px under the title's underline, and
         // every table ends with the italic "Name" row.
-        let guide = self.ui.var_col_drag.map(|(_, x)| div().absolute().top(px(35.)).bottom_0().left(px(x)).w(px(1.)).bg(gpui_kit::rgb(0x000000)));
+        let guide = self.ui.var_col_drag.map(|(_, x)| div().absolute().top(px(35.)).bottom_0().left(px(x)).w(px(1.)).bg(noshape_ui::ink(gpui_kit::rgb(0x000000))));
         let own = v_flex()
             .id("var-own-table")
             .relative()
@@ -1314,7 +1314,7 @@ impl PartStudioView {
     /// illustration and the help text.
     fn render_configurations_empty(&mut self, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
-        let border = gpui_kit::rgb(0xaaaaaa);
+        let border = noshape_ui::rule(gpui_kit::rgb(0xaaaaaa));
         let view = cx.entity();
         // The split button's bounds: its menu drops from its bottom-left.
         let button: std::rc::Rc<std::cell::Cell<Bounds<Pixels>>> = Default::default();
@@ -1384,6 +1384,7 @@ impl PartStudioView {
                     .border_1()
                     .border_color(border)
                     .bg(pal.panel)
+                    .map(noshape_ui::page_button)
                     .child(main)
                     .child(caret)
                     .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full()),
@@ -1441,7 +1442,7 @@ impl PartStudioView {
         if self.ui.cfg_properties_tab {
             return self.render_configured_properties(window, cx);
         }
-        let grid = gpui_kit::rgb(0xaaaaaa);
+        let grid = noshape_ui::rule(gpui_kit::rgb(0xaaaaaa));
         let filter = match &self.ui.cfg_filter {
             Some(f) => f.clone(),
             None => {
@@ -1725,6 +1726,7 @@ impl PartStudioView {
                         .border_1()
                         .border_color(grid)
                         .rounded(noshape_ui::corner(3.5))
+                        .map(noshape_ui::page_button)
                         .cursor_pointer()
                         .hover(|d| d.bg(pal.panel_hover))
                         .child(crate::ui::glyph("plus", 14., pal.text))
@@ -2460,7 +2462,7 @@ impl PartStudioView {
     fn render_configured_properties(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         use noshape_model::configured_properties as cp;
         let pal = p();
-        let grid = gpui_kit::rgb(0xaaaaaa);
+        let grid = noshape_ui::rule(gpui_kit::rgb(0xaaaaaa));
         let Some(studio) = self.studio(cx).cloned() else { return div().into_any_element() };
         let parts: Vec<(noshape_model::BodyId, String)> = self.display.bodies.iter().filter(|b| b.kind == noshape_model::display::BodyKind::Solid).map(|b| (b.id.clone(), b.name.clone())).collect();
         let part = self.ui.cp_part.clone().filter(|p| parts.iter().any(|(id, _)| id == p)).or_else(|| parts.first().map(|(id, _)| id.clone()));
@@ -2863,7 +2865,7 @@ impl PartStudioView {
             .px(px(5.))
             .border_r_1()
             .border_b_1()
-            .border_color(gpui_kit::rgb(0xaaaaaa))
+            .border_color(noshape_ui::rule(gpui_kit::rgb(0xaaaaaa)))
             .when(is_sel, |d| d.border_2().border_color(pal.accent))
             .child(
                 div()
@@ -2895,12 +2897,13 @@ impl PartStudioView {
         if cfg.inputs.is_empty() {
             return None;
         }
-        let border = gpui_kit::rgb(0xaaaaaa);
+        let border = noshape_ui::rule(gpui_kit::rgb(0xaaaaaa));
         let view = cx.entity();
         let split = h_flex()
             .rounded(px(noshape_ui::t().radius.control))
             .border_1()
             .border_color(border)
+            .map(noshape_ui::page_button)
             .child(
                 // Live (dom/panel-configuration-left-box): 35 x 28 and 20 x 28
                 // halves in a 1 px `#aaa` box, white even while the panel is open.
@@ -3297,7 +3300,7 @@ impl PartStudioView {
     /// table header.
     fn render_inspection_filled(&mut self, letters: Vec<String>, chars: Vec<noshape_model::annotations::Characteristic>, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
-        let grid = gpui_kit::rgb(0xaaaaaa);
+        let grid = noshape_ui::rule(gpui_kit::rgb(0xaaaaaa));
         let solid = self.display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid);
         let part = solid.map(|b| b.name.clone()).unwrap_or_default();
         let part_id = solid.map(|b| b.id.clone());
@@ -3488,7 +3491,7 @@ impl PartStudioView {
     /// Bottom bar of the configured panel: "[▦ Add configuration input][▲]".
     fn render_add_config_input(&mut self, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
-        let border = gpui_kit::rgb(0xaaaaaa);
+        let border = noshape_ui::rule(gpui_kit::rgb(0xaaaaaa));
         let view = cx.entity();
         let main = div()
             .id("cfg-add-input")
@@ -3544,7 +3547,7 @@ impl PartStudioView {
                 // Upward and leftward from the ▾ at the panel's right edge (to the right it ran off the window).
                 crate::os_menu::open_anchored(e.position(), Anchor::BottomRight, menu, window, cx);
             });
-        h_flex().rounded(px(noshape_ui::t().radius.control)).border_1().border_color(border).bg(pal.panel).child(main).child(caret).into_any_element()
+        h_flex().rounded(px(noshape_ui::t().radius.control)).border_1().border_color(border).bg(pal.panel).map(noshape_ui::page_button).child(main).child(caret).into_any_element()
     }
 
     /// The parameters of `feature` that are configured, and whether the

@@ -2625,7 +2625,7 @@ impl AssemblyView {
                         .p(px(3.))
                         .gap(px(5.))
                         .child(div().text_size(px(12.)).text_color(pal.text_muted).child("Assembly to mirror"))
-                        .child(h_flex().h(px(27.)).px(px(4.)).gap(px(4.)).border_1().border_color(pal.border).rounded(px(noshape_ui::t().radius.small)).child(crate::assets::icon("tab-assembly", 16., cx)).child(div().text_size(px(13.33)).truncate().child(source)))
+                        .child(h_flex().h(px(27.)).px(px(4.)).gap(px(4.)).border_1().border_color(pal.border).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::input_box).child(crate::assets::icon("tab-assembly", 16., cx)).child(div().text_size(px(13.33)).truncate().child(source)))
                         .child(
                             h_flex()
                                 .id("dm-strategy")
@@ -2661,7 +2661,7 @@ impl AssemblyView {
         use noshape_model::assembly::MirrorPlacement;
         let StrategyRowSpec { key: k, name, studio, sub, row, indent, open, hover, set, toggle } = spec;
         let pal = p();
-        let grid = rgb(0xaaaaaa);
+        let grid = noshape_ui::rule(rgb(0xaaaaaa));
         let cell = |k: usize, readonly: bool| div().w(px(STRATEGY_WIDTHS[k])).h_full().flex_none().flex().items_center().px(px(6.)).border_r_1().border_color(grid).when(readonly, |d| d.bg(rgb(0xf5f5f5))).when(!readonly, |d| d.bg(rgb(0xffffff)));
         let view = cx.entity().downgrade();
         let action = os::select_field_flat(SharedString::from(format!("ms-act-{k}")), vec!["Transform".into(), "Derived".into()], Vec::new(), usize::MAX, usize::from(row.derived), {
@@ -2805,7 +2805,7 @@ impl AssemblyView {
         let rows = self.strategy_rows(host)?.clone();
         let pal = p();
         let doc = &self.doc.read(cx).session.doc;
-        let grid = rgb(0xaaaaaa);
+        let grid = noshape_ui::rule(rgb(0xaaaaaa));
         const WIDTHS: [f32; 6] = STRATEGY_WIDTHS;
         // Live 65: a 34 px header and 35 px rows, the lines included.
         let header = h_flex().h(px(34.)).bg(rgb(0xeaeaea)).border_b_1().border_color(grid).children(
@@ -3140,7 +3140,7 @@ impl AssemblyView {
                 v_flex()
                     .flex_1()
                     .items_center()
-                    .child(h_flex().mt(px(2.)).w_full().h(px(34.)).justify_center().bg(rgb(0xeaeaea)).border_l_1().border_b_1().border_color(rgb(0xaaaaaa)).child(add_button("ex-add-top", cx)))
+                    .child(h_flex().mt(px(2.)).w_full().h(px(34.)).justify_center().bg(rgb(0xeaeaea)).border_l_1().border_b_1().border_color(noshape_ui::rule(rgb(0xaaaaaa))).child(add_button("ex-add-top", cx)))
                     // Live assembly/800: the illustration is 148x149 px of ink at 1489,243.
                     .child(div().mt(px(noshape_ui::empty_top(92.))).child(crate::ui::empty_art("exploded-views-empty", crate::assets::icon("exploded-views-empty", 170., cx))))
                     .child(
@@ -3763,6 +3763,7 @@ impl AssemblyView {
                     .rounded(px(noshape_ui::t().radius.small))
                     .border_1()
                     .border_color(pal.border)
+                    .map(noshape_ui::page_button)
                     .text_size(px(13.33))
                     .text_color(if generate_on { pal.text } else { pal.text_faint })
                     .when(generate_on, |d| d.cursor_pointer().hover(|d| d.bg(pal.panel_hover)))
@@ -3957,6 +3958,7 @@ impl AssemblyView {
             .rounded(px(noshape_ui::t().radius.small))
             .border_1()
             .border_color(if missing { red } else { pal.border })
+            .map(noshape_ui::input_box)
             .when(missing, |d| d.bg(gpui_kit::rgb(0xf9ebec)))
             .cursor_pointer()
             .child(div().opacity(if replacement.is_some() { 1.0 } else { 0.4 }).child(crate::assets::icon("part", 20., cx)))
@@ -5134,7 +5136,7 @@ impl AssemblyView {
                     .text_size(px(14.))
                     .text_color(rgb(0x555555))
                     .cursor_pointer()
-                    .when(on, |d| d.bg(rgb(0xb2ddf6)))
+                    .when(on, |d| d.bg(noshape_ui::chosen(rgb(0xb2ddf6))))
                     .map(noshape_ui::list_item)
                     .when(!on, |d| d.hover(|d| d.bg(pal.row_hover)))
                     .child(div().w(px(28.)).flex_none().flex().justify_center().children(on.then(|| crate::assets::icon(&icon_path("menu-check"), 14., cx))))
@@ -5391,7 +5393,7 @@ impl AssemblyView {
                     .pr(px(5.))
                     .joined().gap(px(3.))
                     .border_b_1()
-                    .border_color(rgb(0xeeeeee))
+                    .border_color(noshape_ui::rule(rgb(0xeeeeee)))
                     .child(header_btn("ins-other-home", "home", "Go to document filters".into()).on_click(cx.listener(|this, _: &ClickEvent, w, cx| this.other_docs_back(true, w, cx))))
                     .child(header_btn("ins-other-back", "ui-chevron-left", back_tip.into()).on_click(cx.listener(|this, _: &ClickEvent, w, cx| this.other_docs_back(false, w, cx))))
                     .child(
@@ -5429,7 +5431,7 @@ impl AssemblyView {
                 // a 2 px line, the first version's dot over a root tick.
                 let legend_row = |a: (&'static str, &'static str), b: (&'static str, &'static str), cx: &App| {
                     let item = |(icon, label): (&'static str, &'static str), cx: &App| h_flex().gap(px(2.)).child(crate::assets::icon(&icon_path(icon), 16., cx)).child(label);
-                    h_flex().h(px(40.)).pl(px(4.)).gap(px(4.)).text_size(px(11.)).text_color(pal.text).border_b_1().border_color(rgb(0xeeeeee)).child(item(a, cx)).child(item(b, cx))
+                    h_flex().h(px(40.)).pl(px(4.)).gap(px(4.)).text_size(px(11.)).text_color(pal.text).border_b_1().border_color(noshape_ui::rule(rgb(0xeeeeee))).child(item(a, cx)).child(item(b, cx))
                 };
                 col = col
                     .child(legend_row(("legend-workspace", "Workspace"), ("legend-version", "Version"), cx))
@@ -5461,7 +5463,7 @@ impl AssemblyView {
                             .id(SharedString::from(format!("ins-other-v-{i}")))
                             .h(px(36.))
                             .cursor_pointer()
-                            .when(on, |r| r.bg(rgb(0xb2ddf6)))
+                            .when(on, |r| r.bg(noshape_ui::chosen(rgb(0xb2ddf6))))
                             .map(noshape_ui::list_item)
                             .when(!on, |r| r.hover(|r| r.bg(pal.panel_hover)))
                             .debug_selector(move || format!("ins-other-v-{i}"))
@@ -5500,7 +5502,7 @@ impl AssemblyView {
                         cx.notify();
                     }))
             };
-            col = col.child(h_flex().h(px(32.)).border_b_1().border_color(rgb(0xeeeeee)).map(noshape_ui::page_tabs).child(dtab("ins-other-ps", "Part Studios", 0, cx)).child(dtab("ins-other-asm", "Assemblies", 1, cx)));
+            col = col.child(h_flex().h(px(32.)).border_b_1().border_color(noshape_ui::rule(rgb(0xeeeeee))).map(noshape_ui::page_tabs).child(dtab("ins-other-ps", "Part Studios", 0, cx)).child(dtab("ins-other-asm", "Assemblies", 1, cx)));
             if let Some(b) = self.insert_search_box(cx) {
                 col = col.child(b);
             }
@@ -5680,6 +5682,7 @@ impl AssemblyView {
                         .rounded_l(px(noshape_ui::t().radius.control))
                         .border_1()
                         .border_color(rgb(0xcccccc))
+                        .map(noshape_ui::input_box)
                         .relative()
                         .children(self.ui.insert_url.clone().map(|st| crate::ui_script::mark(div().child(crate::ui::input_with_placeholder(&st, self.ui.insert_url_ph.clone(), cx).appearance(false).cleanable(true).text_size(px(13.33)).h(px(28.)).pl(px(7.))), || "field:Search or paste URL".to_string()))),
                 )
@@ -5695,6 +5698,7 @@ impl AssemblyView {
                         .border_1()
                         .border_l_0()
                         .border_color(if has_text { rgb(0x90cef1) } else { rgb(0xeaeaea) })
+                        .map(noshape_ui::page_button)
                         .cursor_pointer()
                         .child(crate::ui::glyph("search", 20., if has_text { blue } else { rgb(0xcccccc) }))
                         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -5744,7 +5748,7 @@ impl AssemblyView {
                     .joined()
                     .gap(px(3.))
                     .border_b_1()
-                    .border_color(rgb(0xeeeeee))
+                    .border_color(noshape_ui::rule(rgb(0xeeeeee)))
                     .child(header_btn("ins-other-home", "home", "Go to document filters".into()).on_click(cx.listener(|this, _: &ClickEvent, w, cx| this.other_docs_back(true, w, cx))))
                     .child(header_btn("ins-other-back", "ui-chevron-left", "Filters".into()).on_click(cx.listener(|this, _: &ClickEvent, w, cx| this.other_docs_back(false, w, cx))))
                     .child(div().pl(px(3.)).text_size(px(14.67)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child(match (&self.ui.insert_other_dir, c) {

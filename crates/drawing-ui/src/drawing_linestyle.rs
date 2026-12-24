@@ -202,6 +202,7 @@ impl DrawingEditor {
                         .gap(px(4.))
                         .border_1()
                         .border_color(gpui_kit::rgb(0xabcbff))
+                        .map(noshape_ui::input_box)
                         .when(empty, |b| b.child(div().text_size(px(12.)).italic().text_color(pal.text_muted).child("Select edges in a view to change linestyle")))
                         .children(chips),
                         ),

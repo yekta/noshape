@@ -248,7 +248,7 @@ impl AssemblyView {
     /// The docked BOM Table pane.
     pub(super) fn render_bom_panel(&mut self, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
-        let border = rgb(0xaaaaaa);
+        let border = noshape_ui::rule(rgb(0xaaaaaa));
         // Header, toolbar strip and Item column: `#eaeaea`, dark `#555`
         // (live dark/dk-942).
         let head_bg = pal.table_header;
@@ -296,6 +296,7 @@ impl AssemblyView {
                     .border_1()
                     .border_color(border)
                     .bg(rgb(0xffffff))
+                    .map(noshape_ui::page_button)
                     .text_size(px(13.))
                     .cursor_pointer()
                     .tooltip(crate::ui::tooltip("Add columns to the BOM table"))

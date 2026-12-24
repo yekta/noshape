@@ -840,7 +840,7 @@ fn invalid_name(typed: &str) -> bool {
 }
 
 fn cell_div(c: usize) -> Div {
-    div().w(px(col_w(c))).h(px(ROW_H)).flex_none().flex().items_center().bg(p().bg_senary).border_r_1().border_b_1().border_color(rgb(RULE))
+    div().w(px(col_w(c))).h(px(ROW_H)).flex_none().flex().items_center().bg(p().bg_senary).border_r_1().border_b_1().border_color(noshape_ui::rule(rgb(RULE)))
 }
 
 /// A variable table's "Variable type" cell: the type 7 px in, a ▾ in the text
@@ -986,7 +986,8 @@ impl VariableStudioView {
                     .rounded_r(px(0.))
                     .bg(rgb(0xffffff))
                     .border_1()
-                    .border_color(rgb(RULE))
+                    .border_color(noshape_ui::rule(rgb(RULE)))
+                    .map(noshape_ui::page_button)
                     .child(h_flex().gap(px(4.)).child(check).child(div().text_size(px(14.)).child("Insert into all Part Studios and Assemblies")))
                     // A configured studio can't be inserted everywhere (live vs-905: greyed).
                     .when(configured, |b| gpui_kit::component::Disableable::disabled(b, true).opacity(0.5))
@@ -1057,6 +1058,7 @@ impl VariableStudioView {
                     .border_1()
                     .border_color(rgb(0xd7d7d7))
                     .rounded(noshape_ui::corner(5.25))
+                    .map(noshape_ui::page_card)
                     .on_mouse_down_out(cx.listener(|this, ev: &MouseDownEvent, _, cx| {
                         if this.help_bounds.get().contains(&ev.position) {
                             return;
@@ -1182,7 +1184,7 @@ impl VariableStudioView {
             rows.push(
                 h_flex()
                     .border_l_1()
-                    .border_color(rgb(RULE))
+                    .border_color(noshape_ui::rule(rgb(RULE)))
                     .bg(rgb(0xffffff))
                     .text_size(px(14.))
                     .text_color(pal.text_muted)
@@ -1404,7 +1406,7 @@ impl VariableStudioView {
                     // Live vs-rowdrag-1122: a row drags from 6 px, as a pill with its name.
                     .when(draggable, |d| d.drag_threshold(5.5).on_drag(VsRowDrag { from: i, name: row_name, offset: Point::default() }, |d, offset, _, cx| cx.new(|_| VsRowDrag { offset, ..d.clone() })))
                     .border_l_1()
-                    .border_color(rgb(RULE))
+                    .border_color(noshape_ui::rule(rgb(RULE)))
                     .bg(rgb(0xffffff))
                     .text_size(px(14.))
                     .text_color(pal.text)
@@ -1606,7 +1608,7 @@ impl VariableStudioView {
                     .px(px(6.))
                     .bg(pal.table_header)
                     .border_1()
-                    .border_color(rgb(RULE))
+                    .border_color(noshape_ui::rule(rgb(RULE)))
                     .child(
                         h_flex()
                             .id("vs-collapse")
@@ -1718,7 +1720,7 @@ impl VariableStudioView {
                 t.child(
                     h_flex()
                         .border_l_1()
-                        .border_color(rgb(RULE))
+                        .border_color(noshape_ui::rule(rgb(RULE)))
                         .bg(pal.table_header)
                         .text_size(px(14.))
                         .font_weight(FontWeight::BOLD)
@@ -1768,7 +1770,7 @@ impl VariableStudioView {
                             cx.notify();
                         })),
                 )
-                .children(self.col_drag.map(|(_, x)| div().absolute().top(px(35.)).bottom_0().left(px(x)).w(px(1.)).bg(rgb(0x000000))))
+                .children(self.col_drag.map(|(_, x)| div().absolute().top(px(35.)).bottom_0().left(px(x)).w(px(1.)).bg(noshape_ui::ink(rgb(0x000000)))))
                 .child(probe)
                 .on_drag_move(cx.listener(|this, e: &DragMoveEvent<VsRowDrag>, _, cx| {
                     let (Some(clip), Some(n)) = (this.rows_clip.get(), this.studio(cx).map(|s| s.variables.len())) else { return };
@@ -1831,7 +1833,8 @@ impl VariableStudioView {
             .px(px(10.5))
             .rounded(noshape_ui::corner(5.25))
             .border_1()
-            .border_color(rgb(RULE))
+            .border_color(noshape_ui::rule(rgb(RULE)))
+            .map(noshape_ui::page_button)
             .child(h_flex().gap(px(3.)).child(crate::assets::icon("insert-variable", 20., cx)).child(div().text_size(px(14.)).child("Insert Variable Studio")))
             .tooltip("Insert Variable Studio")
             .on_click(move |_, window, cx| crate::variable_insert::open(doc.clone(), crate::variable_insert::InsertTarget::Studio(me), window, cx));

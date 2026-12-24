@@ -1017,7 +1017,7 @@ impl StartView {
             list.push(spacer(skipped));
         }
         let rows = v_flex().mt(px(6.)).border_1().border_color(rgb(0xcccccc)).children(list);
-        let button = |id: &'static str| h_flex().id(id).debug_selector(move || id.into()).h(px(32.)).px(px(10.)).gap(px(6.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(rgb(0xaaaaaa)).bg(rgb(0xffffff)).cursor_pointer().text_size(px(14.)).text_color(pal.text).map(move |d| crate::ui_script::mark(d, move || format!("button:{}", if id == "sel-trash" { "Trash" } else { "Deselect all" })));
+        let button = |id: &'static str| h_flex().id(id).debug_selector(move || id.into()).h(px(32.)).px(px(10.)).gap(px(6.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(rgb(0xaaaaaa)).bg(rgb(0xffffff)).map(noshape_ui::page_button).cursor_pointer().text_size(px(14.)).text_color(pal.text).map(move |d| crate::ui_script::mark(d, move || format!("button:{}", if id == "sel-trash" { "Trash" } else { "Deselect all" })));
         let (v1, v2) = (view.clone(), view.clone());
         let docs: Vec<PathBuf> = items.iter().filter(|i| !i.2).map(|i| i.0.clone()).collect();
         v_flex()
@@ -1033,7 +1033,7 @@ impl StartView {
                     .child(button("sel-deselect").child("Deselect all").on_click(move |_, _, cx| v2.update(cx, |t, cx| t.deselect_all(cx)))),
             )
             .child(div().mt(px(20.)).child(heading("Labels".into())))
-            .child(div().mt(px(8.)).rounded(px(noshape_ui::t().radius.small)).border_1().border_color(rgb(0xcccccc)).child(Self::label_checklist(&view, &docs, &self.label_search, &self.labels, cx)))
+            .child(div().mt(px(8.)).rounded(px(noshape_ui::t().radius.small)).border_1().border_color(rgb(0xcccccc)).map(noshape_ui::page_menu).child(Self::label_checklist(&view, &docs, &self.label_search, &self.labels, cx)))
             .into_any_element()
     }
 
@@ -2236,7 +2236,7 @@ impl StartView {
                 .pl(px(8.))
                 .pr(px(6.))
                 .border_b_1()
-                .border_color(rgb(0xeaeaea))
+                .border_color(noshape_ui::rule(rgb(0xeaeaea)))
                 .cursor_pointer()
                 .text_size(px(14.))
                 .child(div().flex_1().min_w_0().truncate().child(text))
@@ -2295,7 +2295,7 @@ impl StartView {
             })));
         }
         let any_kind = !edit.kinds.is_empty();
-        let date = |f: &Entity<crate::date_time_field::DateTimeField>, tip: &'static str| div().id(tip).w(px(148.)).h(px(34.)).pl(px(4.)).border_b_1().border_color(rgb(0xeaeaea)).flex().items_center().tooltip(crate::ui::tooltip(tip)).child(f.clone());
+        let date = |f: &Entity<crate::date_time_field::DateTimeField>, tip: &'static str| div().id(tip).w(px(148.)).h(px(34.)).pl(px(4.)).border_b_1().border_color(noshape_ui::rule(rgb(0xeaeaea))).flex().items_center().tooltip(crate::ui::tooltip(tip)).child(f.clone());
         // Live: Search is off while a date is partly typed.
         let dates_ok = self.history_dates.iter().all(|d| !d.read(cx).is_partial());
         v_flex()
@@ -2548,7 +2548,7 @@ impl StartView {
                                         })),
                                 ),
                         )
-                        .child(div().size(px(30.)).flex().items_center().justify_center().border_1().border_l_0().border_color(rgb(0xaaaaaa)).rounded_r(px(noshape_ui::t().radius.popup)).child(crate::assets::icon("search", 20., cx)))
+                        .child(div().size(px(30.)).flex().items_center().justify_center().border_1().border_l_0().border_color(rgb(0xaaaaaa)).rounded_r(px(noshape_ui::t().radius.popup)).map(noshape_ui::page_button).child(crate::assets::icon("search", 20., cx)))
                         .when(self.history_filter_open, |d| d.child(deferred(div().absolute().top(px(31.)).right(px(0.)).child(self.render_history_filter(&d_tabs, cx))).with_priority(2))),
                 )
                 .child({
@@ -2587,7 +2587,7 @@ impl StartView {
                         .text_size(px(14.))
                         .font_weight(FontWeight::SEMIBOLD)
                         .border_b_1()
-                        .border_color(rgb(0xd0dbe5))
+                        .border_color(noshape_ui::rule(rgb(0xd0dbe5)))
                         .child(div().w(px(100.)).flex_none())
                         .child(div().w(px(120.)).flex_none().child("Name"))
                         .child(div().child("Modified")),
@@ -2694,7 +2694,7 @@ impl StartView {
                             .items_stretch()
                             .text_size(px(14.))
                             .text_color(pal.text_muted)
-                            .when(selected, |d| d.bg(rgb(0xb2ddf6)))
+                            .when(selected, |d| d.bg(noshape_ui::chosen(rgb(0xb2ddf6))))
                             .tooltip(crate::ui::tooltip(tip))
                             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                 this.history_sel = Some((p2.clone(), i));
@@ -4901,7 +4901,7 @@ impl Render for DocsDrag {
                 .px(px(18.))
                 .gap(px(10.))
                 .rounded_full()
-                .bg(rgb(0xb2ddf6))
+                .bg(noshape_ui::chosen(rgb(0xb2ddf6)))
                 .shadow_md()
                 .text_size(px(14.))
                 .font_weight(FontWeight::BOLD)
@@ -5500,7 +5500,8 @@ impl LabelPick {
             .rounded(px(noshape_ui::t().radius.control))
             .border_1()
             .border_color(if focused { rgb(0x3e94ff) } else { rgb(0xcccccc) })
-            .bg(if none { rgb(0xeeeeee) } else { rgb(0xffffff) });
+            .bg(if none { rgb(0xeeeeee) } else { rgb(0xffffff) })
+            .map(noshape_ui::input_box);
         for (k, l) in chosen.iter().enumerate() {
             let (c, l2) = (self.chosen.clone(), l.clone());
             field = field.child(

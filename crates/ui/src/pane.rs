@@ -1,6 +1,6 @@
 //! Pieces of a studio's side panes that a screen lays out itself: laid over its own look, they leave Classic as it is.
 
-use crate::{apart_across, floating, form_edge, medium, menu_frame, modal, paint, shadow, t};
+use crate::{apart_across, floating, form_edge, key_fill, medium, menu_frame, modal, paint, shadow, t};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{Div, InteractiveElement, Stateful, Styled, px, relative};
 use noshape_theme::{FieldStyle, TabStyle};
@@ -87,4 +87,18 @@ pub fn page_dialog<E: Styled>(frame: E) -> E {
 /// A dialog in the middle of the window.
 pub fn page_modal<E: Styled>(frame: E) -> E {
     if floating() { modal(frame).shadow(shadow(|s| &s.dialog)) } else { frame }
+}
+
+/// A coloured note in a screen: the soft fill says enough, so themes with filled fields drop its outline.
+pub fn page_notice<E: Styled>(mut note: E) -> E {
+    let t = t();
+    if t.field.style == FieldStyle::Underlined {
+        return note;
+    }
+    if note.style().padding.left.is_none() { note.px(px(t.space.sm)) } else { note }.rounded(px(t.radius.control)).border_color(gpui_kit::transparent_black())
+}
+
+/// A key named in a screen's text.
+pub fn key_chip<E: Styled>(key: E) -> E {
+    if floating() { key_fill(key).border_color(gpui_kit::transparent_black()) } else { key }
 }

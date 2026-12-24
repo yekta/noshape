@@ -4895,6 +4895,7 @@ impl AssemblyView {
                 .border_1()
                 .border_color(rgb(0xaaaaaa))
                 .bg(rgb(0xffffff))
+                .map(noshape_ui::input_box)
                 .on_hover(cx.listener(move |this, on: &bool, _, cx| {
                     let v = on.then_some(studio);
                     if this.ui.insert_cfg_btn_hover != v {
@@ -4911,7 +4912,7 @@ impl AssemblyView {
                         .items_center()
                         .justify_center()
                         .border_r_1()
-                        .border_color(rgb(0xaaaaaa))
+                        .border_color(noshape_ui::rule(rgb(0xaaaaaa)))
                         .cursor_pointer()
                         .hover(|d| d.bg(rgb(0xeaeaea)))
                         .tooltip(crate::ui::tooltip("Set to last viewed configuration"))

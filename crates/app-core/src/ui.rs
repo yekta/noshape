@@ -1275,7 +1275,7 @@ pub enum AlertKind {
 /// An alert box (top-center toasts), without positioning (§4.9).
 pub fn alert(kind: AlertKind) -> Div {
     let (fill, outline, text) = alert_colors(kind);
-    h_flex().gap(px(7.)).px(px(10.)).py(px(6.)).rounded(noshape_ui::corner(4.)).bg(fill).border_1().border_color(outline).text_size(px(13.)).text_color(text)
+    h_flex().gap(px(7.)).px(px(10.)).py(px(6.)).rounded(noshape_ui::corner(4.)).bg(fill).border_1().border_color(outline).map(noshape_ui::page_notice).text_size(px(13.)).text_color(text)
 }
 
 /// A button on a side rail: full width x 31 px, 20 px icon (§3.3, §3.6).
