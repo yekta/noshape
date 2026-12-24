@@ -247,9 +247,12 @@ inline void mark_spent()
 // serially makes as many on any machine, at any load). Past `limit` they say stop.
 struct WorkBudget
 {
-  uint64_t limit = 0;
-  uint64_t used  = 0;
-  bool     hit   = false;
+  uint64_t              limit = 0;
+  std::atomic<uint64_t> used{0};
+  std::atomic<bool>     hit{false};
+  // Counts the steps of OCCT's parallel loops on the pool's threads too (noshape_pool_capture): else only this
+  // thread's, a share that grows with the machine's load.
+  bool all_threads = false;
   // A worker's share of its caller's bound (fuse_tree's pairs): the steps of all of them, and a stop once one failed.
   std::atomic<uint64_t>*   shared = nullptr;
   const std::atomic<bool>* stop   = nullptr;
@@ -267,7 +270,12 @@ inline bool work_step()
       w->hit = true;
     return w->hit;
   }
-  if (++w->used > w->limit)
+  uint64_t n = 1;
+  if (w->all_threads)
+    n += w->used.fetch_add(1, std::memory_order_relaxed);
+  else
+    w->used.store(n += w->used.load(std::memory_order_relaxed), std::memory_order_relaxed);
+  if (n > w->limit)
     w->hit = true;
   return w->hit;
 }
@@ -285,10 +293,11 @@ struct ScopedWork
   WorkBudget        w;
   WorkBudget* const outer;
   const int         pairs;
-  explicit ScopedWork(uint64_t limit) : outer(t_work), pairs(noshape_bop_set_pairs_parallel_here(0))
+  explicit ScopedWork(uint64_t limit, bool all_threads = false) : outer(t_work), pairs(noshape_bop_set_pairs_parallel_here(0))
   {
-    w.limit = limit;
-    t_work  = &w;
+    w.limit       = limit;
+    w.all_threads = all_threads;
+    t_work        = &w;
   }
   ~ScopedWork()
   {
