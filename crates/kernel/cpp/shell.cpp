@@ -16369,8 +16369,10 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
       b                                = Built();
       tolerances.put_back();
     }
-    // (Nothing hollowed: the part back whole, or less a sliver elsewhere, motor-mount-jack at 2 mm, its walls thinner than two of the Shell's.)
-    if (ok && !outward && !removed.empty() && !opens_somewhere(base, removed_set, b.result, thickness) && !hollow_a_wall_deep(base, removed_set, b.result, thickness))
+    // (Nothing hollowed: the part back whole, or less a sliver elsewhere, motor-mount-jack at 2 mm, its walls thinner than two of the Shell's.
+    // Never where 1% of it went: cli-chamfer-hang-pre's Shell 3 is closed in live too, its walls thinner behind shallow recesses.)
+    if (ok && !outward && !removed.empty() && !opens_somewhere(base, removed_set, b.result, thickness) && volume_of(b.result) > 0.99 * volume_of(base) &&
+        !hollow_a_wall_deep(base, removed_set, b.result, thickness))
     {
       if (dbg)
         std::fprintf(stderr, "shell: %s opened none of the removed faces and hollowed nothing\n", what);

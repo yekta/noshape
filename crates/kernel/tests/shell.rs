@@ -2831,6 +2831,17 @@ fn a_lofts_shell_isnt_refused_for_its_wall() {
     assert!(r.is_valid() && (vol(&r) * 1e9 - 1548.3638).abs() < 0.01, "{} mm3 by {}", vol(&r) * 1e9, last_shell_path());
 }
 
+/// qa's cli-chamfer-hang-pre, its Shell 3: a cavity closed all round, as live's (31 faces, 106127.199 mm³), its walls
+/// thinner behind recesses 3 and 0.1 mm deep. Refused as hollowing nothing, the slabs' opened body came instead.
+#[test]
+fn a_closed_cavity_behind_shallow_recesses_is_kept() {
+    set_working_scale(1000.0).unwrap();
+    let part = read_brep(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell/chamfer-hang-pre-shell3-input.brep")).unwrap();
+    let r = shell_solid(&part, &[part.faces()[22].clone()], 5e-3, ShellSide::Inside, ShellMethod::Auto).unwrap();
+    assert_eq!(r.shape.faces().len(), 31, "by {}", last_shell_path());
+    assert!((vol(&r.shape) * 1e9 - 106127.199).abs() < 0.01, "{} mm³ by {}", vol(&r.shape) * 1e9, last_shell_path());
+}
+
 /// A block with a sleeve on it, its hole ending on the block or going through: the sleeve stays solid where it is one
 /// wall thick as where it is thicker (live's volumes: live/bool/sleeve-shell-1223).
 #[test]
