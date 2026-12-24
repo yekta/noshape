@@ -1,52 +1,59 @@
 # core: state
 
-Rewritten 11:04 UTC, 12-24 (replaces the handoff of 10:33).
+Rewritten 12:13 UTC, 12-24.
 08:32:52: I emptied ~/agents on vibe2 and spark by mistake (rmwt.sh without a name). The lead runs the recovery; restore nothing yourself, and
 leave vibe2's ~/recovered-agents-1224 to qa. core-scratch/rmwt.sh takes <host> <core-name>, one host a call. Kept data: ~/keep/core on the hosts.
+Hosts (lead 11:46): vibe2, spark and ymini are the release candidate's first until about 14:45; ymini2 is free for my runs.
 
 ## Landed today
-c61c010a56 (10:32) FILLET-FACE-PROPAGATION-DUCT (P0), in the v0.4.112 candidate. If qa's check of 253 documents and 55 pick lists finds a new
-Ok -> Error, that comes before everything else.
+c61c010a56 (10:32) FILLET-FACE-PROPAGATION-DUCT (P0), in the v0.4.112 candidate. A finding of qa on the release comes before everything else.
 
 ## In flight (two worktrees)
-1. DOCK-RIB-ROUND-SPEED: core-gaparc, branch core-dockspeed (parked/core-dockspeed, WIP commit; not for today's release). What I found, in the
-   dock's third tab, the fillets at places 42 and 43 (0-based; 27 and 54 edges; private: vibe2 ~/tmp/core/dk, mode 700, only there):
-   - v0.4.111 rounded fewer edges there (8 and 32 selections missing, now 4 and 24), so its times aren't for the same work.
-   - 1.07 of 1.55 s: OCCT's first try and its 1e-7 retry build nothing, the 1e-6 and 1e-5 ones do, with slivers; then fillet_by_tools(mode 1)
-     builds the rounds exact and all that is thrown away. Change (features.cpp, retries_hopeless / mode 4, direct build only): the exact build
-     goes first where OCCT and its first retry both built nothing. Measured with an earlier form (before the first retry): 1930 -> 626 and
-     2853 -> 925 ms a run at load ~40, same faces and volumes (102, 134); but two other fillets got 94 and 102 faces for 86 and 86, their
-     first retry builds: hence "and its first retry". The form in the commit is NOT measured yet.
-   - The rest is blend_direct's sections: torus x torus 50-210 ms each (8 and 16 of them), all about one axis. Change (blend_direct.cpp):
-     coaxial_tori_apart (no section) and tangent_along_shared_circle for part face x blend. NOT measured yet.
-   - The kernel test's binary builds on vibe2 (.kt.sh -> ~/tmp/core/dk/kt, log /tmp/core-kt.log); then core-scratch/dk/core-dk10.sh runs the
-     dumped fillets 5-24 (take DBG_NEW out: the route is on; the old faces and volumes: 5: 86, 6: 86, 7: 102, 8: 134, 10: 168, 11: 184,
-     17: 219, 19: 30), core-dk11.sh sums the sections' times. qa holds vibe2's slot for long; these runs take seconds.
-   - Then: a synthetic test (coaxial rounds at a box's corners, ribs), g13, parity, shapes, feature_times over all documents, kernel + model
-     tests. features.cpp + blend_direct.cpp only, so no bool gate.
-   The same commit holds the FILLET-TIGHT-CORNER test (features_a.rs a_round_wider_than_its_corners_runs_round_them, not run yet) and its ticket
-   (P3 now: only the case without propagation is left).
-2. The draft fix: core-t2red, ef0c909de7 (parked/core-t2red), one commit, on 7cca160432. Knots removed within 5e-8 only where the 64-span fit is
-   within 1e-6 m, else 1e-7. T2 all green on ymini (kernel 41, model 22, ops 5), GCC 13 green. LEFT: .nine.sh on ymini2 (main's build is kept
-   in tmp/core-s4/DB; parity, shapes, times; log /tmp/core-nine.log), queued again behind bool's P0 at 11:0x by the lead's order, no rush. Check
-   the kinked document's Draft 1 / Draft 2 / Split 3 (main 98/87/83 ms), run patches.py DB/cli DN/cli, and check the A1-A4 volumes against the
-   ticket's text. Then tell bool and the lead that it's ready for the gate.
-3. FILLET-REFUSAL-MINUTES (P2): a profile is queued on ymini (tmp/core/ref/run.sh, log /tmp/core-ref.log: kernel profile, work trace and `sample`
-   of screws and loft-paths-guides). Each op_fillet has 30 s of CPU; with_exact_arcs, the by-groups fallbacks and the callers each start anew.
-   When done, delete ymini tmp/core/ref.
+1. core-gaparc, branch core-dockspeed (parked/core-dockspeed, WIP commits, on 7cca160432; squash before landing). It holds three things:
+   a. DOCK-RIB-ROUND-SPEED (features.cpp, blend_direct.cpp; no bool gate). Cause: on the dock's two fillets (third tab, places 42 and 43,
+      0-based; private, vibe2 ~/tmp/core/dk only) OCCT and its 1e-7 retry build nothing, the slower retries build slivers, and the rounds are
+      then built exact anyway; and the exact build intersected tori about one axis (50-210 ms each). Change: the exact build right after the
+      first failed retry (retries_hopeless, mode 4), and no section for coaxial tori that can't meet (coaxial_tori_apart) or that touch along
+      a shared circle. MEASURED on the dumped fillets, a run each, vibe2 at load ~40-70: 965 -> 257 and 1,427 -> 340 ms; all ten dumps
+      valid, faces as before where I had them (5: 86, 6: 86, 7: 102, 8: 134, 10: 168, 11: 184, 17: 219, 19: 30). v0.4.111 rounded fewer edges
+      there (8 and 32 selections missing, now 4 and 24): its 192 / 232 ms aren't for the same work.
+      Not measured: the features themselves against v0.4.111 (.vb.sh, starts by itself on vibe2 when its cargo slot is idle, log
+      /tmp/core-vb.log). New kernel test rims_over_a_grooves_floor_rounds_are_exact (not run yet; it may not reach the direct build).
+   b. FILLET-TIGHT-CORNER's test (features_a.rs a_round_wider_than_its_corners_runs_round_them, not run yet) and its ticket (P3: only the case
+      without propagation is left).
+   c. FILLET-REFUSAL-MINUTES (P2). Cause, profiled with v0.4.111 on vibe2: OCCT's fillet gives up in 2-5 s, then the Boolean of the
+      section / rolling-ball tools (blend_section.rs, sections()) runs in OCCT without a limit: 140 of 145 s (c2-loft-paths-guides), 165 of
+      169 s (c2-config-parts-screws), nearly all edge-face intersections. Change: tools_boolean() under k::with_work, TOOLS_WORK still
+      u64::MAX / 2 (no limit). To choose it: .ten.sh prints the largest "work: fillet.tools" steps over all documents; then a bound well above
+      the largest that ends Ok, and the two cases timed again (core-scratch/ref/v2.sh). with_work runs OCCT's pairs serial: look at the
+      feature times. Not compiled yet when this was written. live2 can't open these documents in live (synthetic only).
+   Checks: .t3.sh (kernel, model-core, model tests; queued on ymini2, log /tmp/core-t3.log), then start .ten.sh there (parity, shapes, work,
+   feature times against DB; NOSHAPE_RB_HOST=ymini2 tools/tiers/rb.sh bash .ten.sh > /tmp/core-ten.log, in the background), feature_times
+   against v0.4.111 (r111cli), g13. Copies of the scripts: core-scratch/dk. Delete vibe2 ~/tmp/core/dk and ~/tmp/core/ref when done.
+2. The draft fix: core-t2red, ef0c909de7 (parked/core-t2red), one commit, on 7cca160432. DONE: T2 green, GCC 13 green, and on ymini2 (12:05)
+   parity the same (only the custom features' random ids differ), shapes 0 differ over 195 documents, times 0 slower, 0 status changes.
+   LEFT: .dr.sh, running on ymini2 (log /tmp/core-dr.log): the A1-A4 volumes against live (the ticket's text says +2e-6 is left: correct it if
+   not) and patches.py. Then tell bool and the lead that it's ready for bool's next gate.
 
 ## Next
-1. RAIL-EDGE-FILLET-ALONE (P2, right after the dock): live2 has the question (REQUESTS.md, 10:38, a synthetic groove across a chamfered hole);
-   then do what live does.
+1. RAIL-EDGE-FILLET-ALONE (P2, right after the dock). Live's answer (live/core/rail-edge-fillet-1224): the synthetic edge builds without a
+   message at 1 mm and 0.1 mm, propagation on or off alike: ONE new face, 10 -> 11 faces, -0.1075 and -0.0055 mm3. Ours: Ok but 14 / 12 faces,
+   -0.0215 / -0.0007 mm3 (v0.4.111 without propagation: 11 faces, nothing removed).
+   The rule, checked on live's coordinates: the plain rolling ball between the picked edge's two faces (groove and cone), the cone's surface
+   carried on past the edge's ends all along the groove, trimmed by the hole wall and the underside. No ball on the hole wall.
+   Our rolling-ball tool should do this (blend_section.rs ball_tools, "Past a free end the ball rolls on"): it says rolls on true true, but at
+   1 mm its loft has only 9 sections and 0.0225 mm3, so the run-on stops after a step or two. Next: see why (probably `off`: a section whose
+   corners and middle are outside the part counts as off it, and past the hole's rim the cone's contact lies in the hole's air), then why the
+   result has 14 faces. Script: core-scratch/rail/rail.py <cli> (needs tools/parity/shapes.py beside it; ymini2 tmp/core, 10 s; rail1.py with
+   shapesE.py keeps the CLI's stderr for NOSHAPE_BLEND_DEBUG=1).
 2. FILL-G0-LAYOUT (P2; core-scratch/fill/NOTES-1221.md, end). Next idea: the shift's quadratic form edge by edge.
 3. FILLET-FACE-CHAIN-VERTEX (P2): live rounds the whole chain of the duct's lip (20 faces, live/core/fillet-face-chain-duct-1224).
 4. KNIFE-KEPT-EDGE, REVOLVE-POLE-VERTEX, BOUNDARY-HELD-FREE-RIM's rest (794.27 for 800.175) (P3). MOVE-FACE-EXTEND, IMPELLER-47-SPEED.
-Tonight's T2 (ae3521c04): nothing new of mine; the failed fillet and the sheet metal test are fixed since (6d37780acd), the two drafts by 2.
 
 ## Check set on ymini2 (tmp/core-s4)
-q252 holds 195 documents (57 of the older 252 not traced). LN = 3ce99c93bb, DB = main of 7cca160432 (cli, par), DN = the draft fix, r111cli =
-v0.4.111; pk + pkdocs: qa's picks (fil1.py). Copies of my scripts: core-scratch/duct/wt, core-scratch/dk.
-Never load env.sh over plain ssh while my own job holds the slot.
+q252 holds 195 documents (57 of the older 252 not traced). DB = main of 7cca160432 (cli, par), DN = the draft fix, DK = the dock branch,
+LN = 3ce99c93bb, r111cli = v0.4.111; pk + pkdocs: qa's picks (fil1.py). Never load env.sh over plain ssh while my own job holds the slot.
+ymini tmp/core/ref can go.
 
 ## Known
 - BRITATAP-FILL-VOLUME is parked, inside live's band (core-scratch/bsurf/NOTE.txt, end).
