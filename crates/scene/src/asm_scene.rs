@@ -1312,7 +1312,7 @@ pub fn with_highlights(built: &AsmBuilt, result: &AssemblyResult, h: &Highlights
     let sel = theme::linear(theme::view().highlight.selected);
     let hov = theme::linear(theme::view().highlight.hover);
     // A mate dialog's picked corner (live asm-hover-matrix-1128 s3b: #fbc116).
-    let picked = theme::lin(0xfbc116);
+    let picked = if view_look::new_look() { sel } else { theme::lin(0xfbc116) };
     let mark = |path: &InstancePath, r: &Reference, flag: u32, scene: &mut Scene, pts: &mut PointData, sel_pts: &mut PointData| {
         for id in built.picks.ids_for(path, r) {
             scene.add_flag(id, flag);
@@ -1727,8 +1727,11 @@ fn lin_to_u8(c: [f32; 4]) -> [u8; 4] {
 /// disc in the connector's XY plane with a notch between +X and +Y, a dark
 /// rim, and a small triad (Z up from the centre, X and Y outside the disc).
 pub fn push_connector_glyph(lines: &mut LineData, f: &Frame, r: f64) {
-    const FILL: [u8; 4] = [187, 190, 134, 255];
-    const RIM: [u8; 4] = [42, 81, 105, 255];
+    let (fill, rim, [red, green, blue]) = if view_look::new_look() {
+        ([255; 4], theme::view().edge.shaded.rgb8(), axis_colors())
+    } else {
+        ([187, 190, 134, 255], [42, 81, 105, 255], [[208, 24, 24, 255], [24, 168, 24, 255], [0, 0, 208, 255]])
+    };
     let (u, v, n) = (f.x(), f.y(), f.z());
     let at = |rad: f64, a: f64| -> [f32; 3] { (f.origin + u * (rad * a.cos()) + v * (rad * a.sin())).as_vec3().into() };
     let (gap0, gap1) = (15f64.to_radians(), 75f64.to_radians());
@@ -1743,17 +1746,17 @@ pub fn push_connector_glyph(lines: &mut LineData, f: &Frame, r: f64) {
     // Filled with concentric strokes (meshes can't draw over the parts).
     let rings = 6;
     for k in 1..=rings {
-        arc(lines, r * k as f64 / rings as f64 * 0.95, FILL, 3.0);
+        arc(lines, r * k as f64 / rings as f64 * 0.95, fill, 3.0);
     }
-    arc(lines, r, RIM, 1.5);
+    arc(lines, r, rim, 1.5);
     for a in [gap0, gap1] {
-        lines.segments.push(LineSegment { a: at(0.0, a), b: at(r, a), color: RIM, pick_id: 0, width: 1.5, style: LineSegment::ON_TOP, dash_from: 0.0 });
+        lines.segments.push(LineSegment { a: at(0.0, a), b: at(r, a), color: rim, pick_id: 0, width: 1.5, style: LineSegment::ON_TOP, dash_from: 0.0 });
     }
     let o = f.origin;
     let seg = |lines: &mut LineData, a: DVec3, b: DVec3, color: [u8; 4]| lines.segments.push(LineSegment { a: a.as_vec3().into(), b: b.as_vec3().into(), color, pick_id: 0, width: 2.5, style: LineSegment::ON_TOP, dash_from: 0.0 });
-    seg(lines, o, o + n * (r * 1.3), [0, 0, 208, 255]);
-    seg(lines, o + u * (r * 1.25), o + u * (r * 1.9), [208, 24, 24, 255]);
-    seg(lines, o + v * (r * 1.25), o + v * (r * 1.9), [24, 168, 24, 255]);
+    seg(lines, o, o + n * (r * 1.3), blue);
+    seg(lines, o + u * (r * 1.25), o + u * (r * 1.9), red);
+    seg(lines, o + v * (r * 1.25), o + v * (r * 1.9), green);
 }
 
 /// Live's section manipulator (assembly/2368–2370): idle strokes light grey

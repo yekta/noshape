@@ -243,18 +243,24 @@ impl PartStudioView {
             out.push(Instance::new(Drawable::Mesh(mesh)).per_primitive_color().with_color([1.0, 1.0, 1.0, 1.0]).unpickable().layer(7));
         }
         let mut lines = LineData::default();
+        // The flat pattern lies beside the part, on the background.
+        let (outline, facet) = if noshape_scene::view_look::new_look() {
+            (crate::theme::view().edge.unshaded.rgb8(), crate::theme::view().sketch.inactive.rgb8())
+        } else {
+            ([30, 30, 30, 255], [70, 70, 70, 255])
+        };
         if s.show_facets {
             for t in f.indices.as_chunks::<3>().0 {
                 for (a, b) in [(t[0], t[1]), (t[1], t[2]), (t[2], t[0])] {
                     if s.show_flattened {
-                        lines.push_polyline(&[f32v(placed[a as usize]), f32v(placed[b as usize])], [70, 70, 70, 255], 0, 0.5, 0);
+                        lines.push_polyline(&[f32v(placed[a as usize]), f32v(placed[b as usize])], facet, 0, 0.5, 0);
                     }
                     lines.push_polyline(&[f32v(f.positions[a as usize]), f32v(f.positions[b as usize])], [70, 70, 70, 255], 0, 0.5, 0);
                 }
             }
         } else if s.show_edges && s.show_flattened {
             for [a, b] in f.outline(true) {
-                lines.push_polyline(&[f32v(placed[a as usize]), f32v(placed[b as usize])], [30, 30, 30, 255], 0, 1.0, 0);
+                lines.push_polyline(&[f32v(placed[a as usize]), f32v(placed[b as usize])], outline, 0, 1.0, 0);
             }
         }
         if !lines.segments.is_empty() {

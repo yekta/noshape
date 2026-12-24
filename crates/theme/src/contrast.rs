@@ -59,6 +59,8 @@ pub fn shortfalls(t: &Theme) -> Vec<Shortfall> {
         ("view3d.sketch.conflict", v.sketch.conflict),
         ("view3d.dimension.driving", v.dimension.driving),
         ("view3d.dimension.driven", v.dimension.driven),
+        ("view3d.dimension.hover", v.dimension.hover),
+        ("view3d.dimension.selected", v.dimension.selected),
     ] {
         check(name, line, "view3d.background", bg, GRAPHIC);
     }

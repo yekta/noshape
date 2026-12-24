@@ -11634,12 +11634,12 @@ impl SketchEditor {
             let hovered = self.hover_constraint == Some(g.constraint);
             // Onshape dimension colors: black driving, gray driven, gold hover/selection;
             // dark (live dk-932, the dark --os-dimension-* tokens): white, #ccc, #fcda7f / #dba517.
-            use crate::palette::{pick, rgb8, view};
+            use crate::palette::{rgb8, view};
             let look = view();
             let mut color = rgb8(if selected {
-                pick(0x6f5610, 0xdba517)
+                look.dimension.selected.hex()
             } else if hovered && g.driving {
-                pick(0x9c7611, 0xfcda7f)
+                look.dimension.hover.hex()
             } else if hovered {
                 look.dimension.driven.hex()
             } else if self.conflicting.contains(&g.constraint) {

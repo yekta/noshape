@@ -50,6 +50,21 @@ const LABEL_GAP_PX: f64 = 4.0;
 const HOVER_INK: u32 = 0x94803a;
 const HOVER_BOX: u32 = 0xaa9c85;
 
+/// A dimension's lines, its label's text and the box behind that.
+fn colors(hovered: bool) -> (u32, u32, u32) {
+    use noshape_scene::{palette, view_look};
+    if !view_look::new_look() {
+        let black = 0x000000;
+        return (if hovered { HOVER_INK } else { black }, black, HOVER_BOX);
+    }
+    if hovered {
+        let tile = view_look::tile(false, false, false, true);
+        return (palette::view().dimension.hover.hex(), tile.ink, tile.fill);
+    }
+    let ink = palette::view().dimension.driving.hex();
+    (ink, ink, HOVER_BOX)
+}
+
 impl PartStudioView {
     /// Show the dimensions of `sketch` (a sketch feature).
     pub(super) fn show_dimensions(&mut self, sketch: FeatureId, of: Option<FeatureId>, window: &mut Window, cx: &mut Context<Self>) {
@@ -154,11 +169,11 @@ impl PartStudioView {
                 let (px, py) = (0.45 * l.asc, 0.3 * l.asc);
                 let (lo, hi) = (-py, DIGIT_H * l.asc + py);
                 let quad = vec![l.origin + l.x * -px + l.y * lo, l.origin + l.x * (l.width + px) + l.y * lo, l.origin + l.x * (l.width + px) + l.y * hi, l.origin + l.x * -px + l.y * hi];
-                out.push(noshape_render::overlay::WorldFill { contours: std::sync::Arc::new(vec![quad]), color: rgba(HOVER_BOX) });
+                out.push(noshape_render::overlay::WorldFill { contours: std::sync::Arc::new(vec![quad]), color: rgba(colors(true).2) });
             }
             let layout = super::plane_text(&l.text);
             let contours: Vec<Vec<DVec3>> = layout.polylines.iter().filter(|c| c.len() >= 3).map(|c| c.iter().map(|q| l.origin + l.x * (q.x * l.asc) + l.y * (q.y * l.asc)).collect()).collect();
-            out.push(noshape_render::overlay::WorldFill { contours: std::sync::Arc::new(contours), color: rgba(0x000000) });
+            out.push(noshape_render::overlay::WorldFill { contours: std::sync::Arc::new(contours), color: rgba(colors(hovered).1) });
         }
         out
     }
@@ -168,11 +183,11 @@ impl PartStudioView {
         let Some((_, segments)) = self.shown_dims_geometry(cx) else { return Vec::new() };
         let hover = self.ui.shown_dims.and_then(|s| s.hover);
         let f = |v: DVec3| -> [f32; 3] { [v.x as f32, v.y as f32, v.z as f32] };
-        let gold = [(HOVER_INK >> 16) as u8, (HOVER_INK >> 8) as u8, HOVER_INK as u8, 255];
+        let (lit, plain) = (crate::theme::rgb8(colors(true).0), crate::theme::rgb8(colors(false).0));
         let mut lines = LineData::default();
         for (cid, [a, b]) in segments {
             // Live: ~1.1 px of ink, as in the sketch (width − 0.4 px with our AA).
-            lines.push_polyline(&[f(a), f(b)], if hover == Some(cid) { gold } else { [0, 0, 0, 255] }, 0, 1.5, LineSegment::ON_TOP);
+            lines.push_polyline(&[f(a), f(b)], if hover == Some(cid) { lit } else { plain }, 0, 1.5, LineSegment::ON_TOP);
         }
         vec![Instance::new(Drawable::Lines(self.gpu.uploader().upload_lines(&lines))).per_primitive_color().unpickable().ignore_clip().layer(30)]
     }

@@ -249,7 +249,7 @@ impl DrawingEditor {
         let Some(pl) = self.placement(e.parent) else { return };
         // The points it passes through: filled orange dots (live workflows-1123 08 s7-9).
         for p in &e.cuts {
-            overlay.dots.push((pl.to_sheet(*p), [0xcc, 0x92, 0x5c, 255]));
+            overlay.dots.push((pl.to_sheet(*p), sheet_marks().selected.rgb8()));
         }
         if let Some(s) = self.snap_at(self.cursor).filter(|s| s.view == e.parent) {
             let mut sheet = self.current_sheet().clone();

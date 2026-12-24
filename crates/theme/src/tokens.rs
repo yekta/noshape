@@ -1151,7 +1151,10 @@ tokens! {
     }
 }
 
-tokens! { Dimension { driving: Color, driven: Color, callout: Color } }
+tokens! { Dimension { driving: Color, driven: Color,
+            /// The lines of the one under the pointer, and of a picked one.
+            hover: Color,
+            selected: Color, callout: Color } }
 
 tokens! {
     /// What one drags in the 3D view: arrows, rings, the move triad, a section's handles.

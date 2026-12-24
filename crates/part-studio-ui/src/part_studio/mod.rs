@@ -1803,6 +1803,7 @@ impl PartStudioView {
         {
             extra.extend(scene_builder::debug_geometry(&st.debug, self.gpu.uploader()));
         }
+        use noshape_scene::view_look::point_ring as ring;
         // Live (p1audit skip-02..04): the instance points on top, 12 px
         // white discs ringed #606a72, the hovered one #134e96, a skipped
         // one #a2b9df; the seed's a 4 px white dot.
@@ -1814,11 +1815,11 @@ impl PartStudioView {
                     let (color, size, style) = if t.seed {
                         ([255, 255, 255, 255], 4.0, LineSegment::ON_TOP)
                     } else if self.ui.toggle_hover == Some(t.index) {
-                        ([0x13, 0x4e, 0x96, 255], TOGGLE_POINT_PX, LineSegment::ON_TOP | PointSprite::HOLLOW | PointSprite::THICK)
+                        (ring(true, false, [0x13, 0x4e, 0x96, 255]), TOGGLE_POINT_PX, LineSegment::ON_TOP | PointSprite::HOLLOW | PointSprite::THICK)
                     } else if t.selected {
-                        ([0xa2, 0xb9, 0xdf, 255], TOGGLE_POINT_PX, LineSegment::ON_TOP | PointSprite::HOLLOW | PointSprite::THICK)
+                        (ring(false, true, [0xa2, 0xb9, 0xdf, 255]), TOGGLE_POINT_PX, LineSegment::ON_TOP | PointSprite::HOLLOW | PointSprite::THICK)
                     } else {
-                        ([0x60, 0x6a, 0x72, 255], TOGGLE_POINT_PX, LineSegment::ON_TOP | PointSprite::HOLLOW | PointSprite::THICK)
+                        (ring(false, false, [0x60, 0x6a, 0x72, 255]), TOGGLE_POINT_PX, LineSegment::ON_TOP | PointSprite::HOLLOW | PointSprite::THICK)
                     };
                     PointSprite { position: glam::DVec3::from_array(t.pos).as_vec3().into(), color, pick_id: 0, size, style, _pad: 0 }
                 })
@@ -1836,11 +1837,11 @@ impl PartStudioView {
                 .into_iter()
                 .map(|(k, p)| {
                     let color = if self.ui.routing_point_hover == Some(k) {
-                        [0x13, 0x4e, 0x96, 255]
+                        ring(true, false, [0x13, 0x4e, 0x96, 255])
                     } else if selected.contains(&k) {
-                        [0xa2, 0xb9, 0xdf, 255]
+                        ring(false, true, [0xa2, 0xb9, 0xdf, 255])
                     } else {
-                        [0x60, 0x6a, 0x72, 255]
+                        ring(false, false, [0x60, 0x6a, 0x72, 255])
                     };
                     PointSprite { position: p.as_vec3().into(), color, pick_id: 0, size: ROUTING_POINT_PX, style: LineSegment::ON_TOP | PointSprite::HOLLOW | PointSprite::THICK, _pad: 0 }
                 })
@@ -1863,11 +1864,11 @@ impl PartStudioView {
                 .enumerate()
                 .map(|(i, p)| {
                     let color = if self.ui.std_point_hover == Some(i) {
-                        [0x13, 0x4e, 0x96, 255]
+                        ring(true, false, [0x13, 0x4e, 0x96, 255])
                     } else if chosen.contains(&i) {
-                        [0x8c, 0xb8, 0xf0, 255]
+                        ring(false, true, [0x8c, 0xb8, 0xf0, 255])
                     } else {
-                        [0x8a, 0x8a, 0x8a, 255]
+                        ring(false, false, [0x8a, 0x8a, 0x8a, 255])
                     };
                     PointSprite { position: p.as_vec3().into(), color, pick_id: 0, size: STD_POINT_PX, style, _pad: 0 }
                 })

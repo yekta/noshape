@@ -176,9 +176,9 @@ impl DrawingEditor {
         let mut grips = PointData::default();
         for gr in b.geometry.grips.iter().filter(|g| picks.contains(&g.pick) || (dots.contains(&g.pick) && g.kind == GripKind::Origin)) {
             let (color, size) = match gr.kind {
-                GripKind::Origin if dots.contains(&gr.pick) => ([0xcc, 0x92, 0x5c, 255], 11.0),
+                GripKind::Origin if dots.contains(&gr.pick) => (sheet_marks().selected.rgb8(), 11.0),
                 GripKind::Origin => (sheet_marks().related.rgb8(), 11.0),
-                _ => ([0xcc, 0x92, 0x5c, 255], 10.0),
+                _ => (sheet_marks().selected.rgb8(), 10.0),
             };
             grips.points.push(PointSprite { position: [gr.pos[0] as f32, gr.pos[1] as f32, 0.74], color, pick_id: 0, size, style: LineSegment::ON_TOP, _pad: 0 });
         }
@@ -232,7 +232,7 @@ impl DrawingEditor {
         picks.extend(b.picks.iter().enumerate().filter(|(_, t)| matches!(t, PickTarget::DetailCircle(v) if details.contains(v))).map(|(i, _)| i as u32));
         let up = self.gpu.uploader();
         let mut data = LineData::default();
-        for (style, piece) in self.tinted_pieces(b, &picks, 0x90cef1) {
+        for (style, piece) in self.tinted_pieces(b, &picks, sheet_marks().related.hex()) {
             let width = drawing_scene::px_width(style, self.zoom).max(LIT_LINE_PX);
             for w in piece.windows(2) {
                 data.segments.push(LineSegment { a: [w[0][0] as f32, w[0][1] as f32, 0.6], b: [w[1][0] as f32, w[1][1] as f32, 0.6], color: sheet_marks().related.rgb8(), pick_id: 0, width, style: LineSegment::ON_TOP, dash_from: 0.0 });

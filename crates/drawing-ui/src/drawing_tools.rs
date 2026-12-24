@@ -897,7 +897,6 @@ impl DrawingEditor {
                     overlay.tinted.push((vec![[p[0] - h, p[1] + h], [p[0] + h, p[1] + h], [p[0] - h, p[1] - h], [p[0] + h, p[1] - h], [p[0] - h, p[1] + h]], sheet_marks().on_line.rgb8(), 1.5));
                 }
                 // Picked points keep the snap disc, picked edges the selection orange (live2 drw-tools-1119: p2p, dimg).
-                const PICKED: [u8; 4] = [0xcc, 0x92, 0x5c, 255];
                 let lit = LIT_LINE_PX;
                 if picks.is_empty() {
                     overlay.marks.extend(self.dim_kept_points.iter().filter_map(|a| self.pick_sheet(a)).map(|p| (p, crate::drawing_scene::SnapMark::Disc, 0.0)));
@@ -907,7 +906,7 @@ impl DrawingEditor {
                         Pick::Point(a) => overlay.marks.extend(self.pick_sheet(a).map(|p| (p, crate::drawing_scene::SnapMark::Disc, 0.0))),
                         Pick::Line { a, b } => {
                             if let (Some(sa), Some(sb)) = (self.pick_sheet(a), self.pick_sheet(b)) {
-                                overlay.tinted.push((vec![sa, sb], PICKED, lit));
+                                overlay.tinted.push((vec![sa, sb], sheet_marks().selected.rgb8(), lit));
                             }
                         }
                         // A picked arc shows as itself, not its whole circle
@@ -924,7 +923,7 @@ impl DrawingEditor {
                                     let t = t0 + sweep * i as f64 / 48.0;
                                     [c[0] + r * t.cos(), c[1] + r * t.sin()]
                                 });
-                                overlay.tinted.push((pts.collect(), PICKED, lit));
+                                overlay.tinted.push((pts.collect(), sheet_marks().selected.rgb8(), lit));
                             }
                         }
                         Pick::Circle { view, center, radius, .. } | Pick::CircleAt { view, center, radius, .. } => {
@@ -934,7 +933,7 @@ impl DrawingEditor {
                                     let t = i as f64 / 72.0 * std::f64::consts::TAU;
                                     [c[0] + r * t.cos(), c[1] + r * t.sin()]
                                 });
-                                overlay.tinted.push((pts.collect(), PICKED, lit));
+                                overlay.tinted.push((pts.collect(), sheet_marks().selected.rgb8(), lit));
                             }
                         }
                     }

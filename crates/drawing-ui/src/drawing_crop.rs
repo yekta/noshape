@@ -35,10 +35,6 @@ const SHAPES: [(&str, &str); 3] = [("Circle", "circle"), ("Spline", "spline"), (
 /// profile", live2 drw-crop-add-spline-point).
 pub const NO_SHAPE: u8 = 3;
 
-/// The pending profile's colour and its points' (help crop-view-spline-01:
-/// tan, light blue dots).
-const PROFILE: [u8; 4] = [0xcc, 0x92, 0x5c, 255];
-
 /// The tool drawing shape `shape` (in view `parent` when set).
 fn shape_tool(shape: u8, parent: Option<ViewId>) -> Tool {
     match shape {
@@ -186,7 +182,7 @@ impl DrawingEditor {
             if let Some(&first) = outline.first() {
                 outline.push(first);
             }
-            overlay.tinted.push((outline, PROFILE, 2.0));
+            overlay.tinted.push((outline, sheet_marks().selected.rgb8(), 2.0));
         }
     }
 
@@ -198,14 +194,14 @@ impl DrawingEditor {
                 let c = pl.to_sheet(*center);
                 let r = radius * pl.scale * 1000.0;
                 let ring: Vec<[f64; 2]> = (0..=64).map(|i| i as f64 / 64.0 * std::f64::consts::TAU).map(|t| [c[0] + r * t.cos(), c[1] + r * t.sin()]).collect();
-                overlay.tinted.push((ring, PROFILE, 2.0));
+                overlay.tinted.push((ring, sheet_marks().selected.rgb8(), 2.0));
                 overlay.dots.push((c, sheet_marks().related.rgb8()));
             }
             Crop::Spline(pts) | Crop::Polygon(pts) => {
                 let spline = matches!(crop, Crop::Spline(_)).then_some(noshape_model::drawing::cad_objects::SplineKnots::ChordLength);
                 let mut closed = pts.clone();
                 closed.push(pts[0]);
-                overlay.tinted.push((self.profile_on_sheet(*view, &closed, spline), PROFILE, 2.0));
+                overlay.tinted.push((self.profile_on_sheet(*view, &closed, spline), sheet_marks().selected.rgb8(), 2.0));
                 overlay.dots.extend(pts.iter().map(|p| (pl.to_sheet(*p), sheet_marks().related.rgb8())));
             }
         }

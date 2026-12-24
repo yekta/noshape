@@ -2492,7 +2492,7 @@ impl noshape_render::camera_geometry::CameraGeometry for ConnectorGlyphs {
             // wedge's two sides up to the inner circle (through the ring they drew a navy square at its front; live
             // hover-matrix-recheck-1123 cells 5, 9: the front rows dark / lit / dark).
             let fade = |[r, g, b, a]: [u8; 4]| [r, g, b, (f32::from(a) * self.opacity).round() as u8];
-            let rim = fade(if crate::view_look::new_look() { theme::view().tool.fill.rgb8() } else { MC_RIM });
+            let rim = fade(if crate::view_look::new_look() { theme::view().edge.shaded.rgb8() } else { MC_RIM });
             let mut l = LineData::default();
             let outer: Vec<[f32; 3]> = (0..=n).map(|k| f(at(ro, ang(k)))).collect();
             let inner: Vec<[f32; 3]> = (n / 4..=n).map(|k| f(at(ri, ang(k)))).collect();

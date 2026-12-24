@@ -91,6 +91,14 @@ fn shown(c: Color) -> Option<u32> {
     (c.a > 0.0).then(|| c.hex())
 }
 
+/// The ring of a point a feature is set by (a pattern's instance, a route's point): Classic's colour, or the handles'.
+pub fn point_ring(hovered: bool, chosen: bool, classic: [u8; 4]) -> [u8; 4] {
+    if chosen && !hovered {
+        return handle(Handle::Hovered, (classic, classic)).1;
+    }
+    handle(if hovered { Handle::Hovered } else { Handle::Idle }, (classic, classic)).0
+}
+
 /// The colour of the edges behind a part (Hidden edges visible).
 pub fn hidden_edge(mode: DisplayMode) -> [f32; 4] {
     let edge = &view().edge;

@@ -2332,7 +2332,7 @@ impl DrawingEditor {
         use noshape_model::drawing::sheet::GripKind;
         use noshape_render::{LineData, LineSegment, MeshData, PointData, PointSprite};
         let ink = [(colour >> 16) as u8, (colour >> 8) as u8, colour as u8, 255];
-        const GRIP: [u8; 4] = [0xcc, 0x92, 0x5c, 255];
+        let grip = sheet_marks().selected.rgb8();
         let g = &built.geometry;
         let mut lines = LineData::default();
         for (style, piece) in self.tinted_pieces(built, picks, colour) {
@@ -2389,7 +2389,7 @@ impl DrawingEditor {
                         quad(mesh, [[x - h, y - h], [x + h, y - h], [x + h, y + h], [x - h, y + h]], z);
                     }
                 }
-                kind => points.points.push(PointSprite { position: [x as f32, y as f32, 0.7], color: if kind == GripKind::Origin { sheet_marks().related.rgb8() } else { GRIP }, pick_id: 0, size: 9.0, style: LineSegment::ON_TOP, _pad: 0 }),
+                kind => points.points.push(PointSprite { position: [x as f32, y as f32, 0.7], color: if kind == GripKind::Origin { sheet_marks().related.rgb8() } else { grip }, pick_id: 0, size: 9.0, style: LineSegment::ON_TOP, _pad: 0 }),
             }
         }
         let up = self.gpu.uploader();

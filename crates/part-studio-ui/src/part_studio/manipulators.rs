@@ -3,7 +3,7 @@
 //! Revolve angle arc (also Move face: offset/translate arrow, rotate arc).
 
 use super::PartStudioView;
-use noshape_scene::view_look::{self, Handle};
+use noshape_scene::view_look;
 use crate::viewport::{MANIP_REACH_ACROSS_PX, ViewportEvent};
 use glam::{DVec2, DVec3};
 use noshape_model::params::ParamValue;
@@ -1495,13 +1495,13 @@ fn handle_style(hover: bool, dragging: bool) -> ([u8; 4], [u8; 4], f32, f32) {
     (outline, core, outline_px, core_px)
 }
 
-fn handle_state(hover: bool, dragging: bool) -> Handle {
+fn handle_state(hover: bool, dragging: bool) -> view_look::Handle {
     if dragging {
-        Handle::Dragged
+        view_look::Handle::Dragged
     } else if hover {
-        Handle::Hovered
+        view_look::Handle::Hovered
     } else {
-        Handle::Idle
+        view_look::Handle::Idle
     }
 }
 
@@ -1601,7 +1601,7 @@ fn arc_glyph(h: &ArcHandle, hover: bool, dragging: bool, view: &noshape_render::
     let arc: Vec<[f32; 3]> = (0..=n).map(|i| f(h.point(h.angle * i as f64 / n as f64))).collect();
     // Transform's idle arc #89A3B4 and radius lines #A8B2B8 (live #A4AEB4..#ACB5BB; qa hm7-rot-radius: ours white).
     let plain = h.grey && !hover && !dragging;
-    let (arc_core, radius_core) = if plain { view_look::handle(Handle::Quiet, (crate::theme::rgb8(0x89a3b4), crate::theme::rgb8(0xa8b2b8))) } else { (core, core) };
+    let (arc_core, radius_core) = if plain { view_look::handle(view_look::Handle::Quiet, (crate::theme::rgb8(0x89a3b4), crate::theme::rgb8(0xa8b2b8))) } else { (core, core) };
     let mut back_lines = LineData::default();
     let mut front = LineData::default();
     for (data, front_side, color, w) in [(&mut back_lines, false, outline, outline_px), (&mut front, true, core, core_px)] {
