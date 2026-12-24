@@ -5685,6 +5685,40 @@ fn a_picked_face_whose_tangent_edges_cant_be_rounded_rounds_its_own() {
     }
 }
 
+/// One edge of a groove's rim where it crosses a chamfered hole, picked alone: as live (rail-edge-fillet-1224), its round
+/// runs on along the groove past the hole's wall and the rim's other edge, one face down to the underside.
+#[test]
+fn a_rim_edge_beside_a_hole_is_rounded_past_the_hole() {
+    // (Live's new face in mm²; the volume from the same geometry integrated by hand: live's own, some 0.003 mm³ off in 4738,
+    // is too coarse for it.)
+    let (radius, area, change) = ("1 mm", 2.1372, -0.10855);
+    for propagation in [false, true] {
+        let mut t = T::new();
+        t.block(-0.02, -0.01, 0.02, 0.01, "6 mm");
+        let hole = t.sketch(Reference::Plane(DatumPlane::Top), circle(DVec2::ZERO, 0.00175));
+        let region = t.regions(hole)[0].clone();
+        let cut = t.extrude(region, "50 mm", "REMOVE");
+        t.set(cut, "symmetric", b(true));
+        let rim = edge_near(&t.ok().context.bodies[0], DVec3::new(0.00175, 0.0, 0.0));
+        t.add("chamfer", &[("entities", q(vec![rim])), ("width", e("0.15 mm"))]);
+        let groove = t.sketch(Reference::Plane(DatumPlane::Right), circle(DVec2::new(-0.001804, -0.00031), 0.000508));
+        let region = t.regions(groove)[0].clone();
+        let cut = t.extrude(region, "90 mm", "REMOVE");
+        t.set(cut, "symmetric", b(true));
+        let body = t.ok().context.bodies[0].clone();
+        let volume = |b: &Body| b.shape.volume().unwrap() * 1e9;
+        let (faces, before) = (body.shape.faces().len(), volume(&body));
+        let edge = edge_near(&body, DVec3::new(-0.001015, -0.001495, 0.000093));
+        t.add("fillet", &[("entities", q(vec![edge])), ("radius", e(radius)), ("tangentPropagation", b(propagation))]);
+        let r = t.ok();
+        let round = &r.context.bodies[0];
+        let less = volume(round) - before;
+        let areas: Vec<f64> = round.shape.faces().iter().map(|f| f.area().unwrap() * 1e6).collect();
+        let fits = areas.iter().any(|a| (a - area).abs() < area * 2e-3);
+        assert!(areas.len() == faces + 1 && fits && (less - change).abs() < 1e-3 * change.abs(), "{radius}, propagation {propagation}: {faces} faces, now {areas:.4?} mm2, {less} mm3");
+    }
+}
+
 /// A round wider than the corners it runs round, with tangent propagation: as live (fillet-tight-corner-1224), the sharp
 /// block's round and then the corner's edge with the corner's own radius.
 #[test]
