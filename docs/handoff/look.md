@@ -12,6 +12,12 @@ vertex or plane under the pointer (behaviours.md, "Hover / select look matrix"; 
 
 The lead's order of 08:33: 1 the two red T2 tests, 2 the parked empty pages, 3 constraint tiles and preference rows, then docs/DESIGN.md's order, 4 the `show-*.png` pictures.
 
+0. **First: icons for the Documents page** (design's order, the lead wants that page in the new look; nothing drawn yet). Flat icons `crates/app/assets/icons/flat/<name>.svg`, role colours, 20 pt grid like
+   the feature list's, two tones, no blue inside; shown at 20 (rows, sidebar), 18 and 16 (buttons), so they must read at 16:
+   page-owned (person), page-recent (clock), page-folder, page-folder-library, page-folder-list (all folders), page-label, page-label-add, page-trash, page-document, page-sort, page-list, page-grid,
+   page-tiles (the third view), page-workspace (branch), page-created, page-open, page-home, page-back, page-search, page-plus, page-grip, page-help, page-user.
+   design wires them by these names (a missing file shows today's glyph), so land them alone, on main, as soon as they are ready. Classic keeps its glyphs. design restyles `start_window.rs`
+   (rows, sidebar, tiles, Details); its empty and loading branches stay mine.
 1. **The two T2 tests** (`view_look_pictures`, `frame_gpu_perf`): neither spark nor the look. They are tools run by hand that need `NOSHAPE_TEST_OUT` and
    `NOSHAPE_PERF`, wrongly marked "T2", so the nightly ran them without. They have no bar; their `#[ignore]` reason now says so. `e9d02080dc`, being checked by the land queue since 08:38.
 2. **Empty pages, spinner, icon tones:** worktree look-empty, `agent/look-empty` = `parked/look-empty`, five commits on design's `377f46eb6e` (design confirmed that hash;
