@@ -2419,11 +2419,12 @@ impl Render for FeatureStudioView {
             .on_action(cx.listener(|this, _: &SelectOrFindPrevious, _, cx| this.select_or_find(true, cx)))
             .on_action(cx.listener(|this, _: &ForwardReference, window, cx| this.navigate(1, window, cx)))
             .bg(rgb(0xffffff))
+            .when(noshape_ui::floating(), |d| d.bg(noshape_ui::paint(noshape_ui::t().surface.app)))
             .child(match self.doc.read(cx).session.viewing_version() {
                 Some(version) => self.render_version_bar(&version, cx),
                 None => toolbar.into_any_element(),
             })
-            .child(
+            .child(noshape_ui::studio_sheet(div().flex().flex_col().flex_1().min_h_0()).child(
                 div()
                     .id("fs-code")
                     .flex_1()
@@ -2475,7 +2476,7 @@ impl Render for FeatureStudioView {
                         let at = e.position;
                         cx.defer_in(window, move |this, window, cx| this.symbol_menu(at, window, cx));
                     })),
-            )
+            ))
             .children(outline)
             .children(self.render_diagnostic_tooltip(cx))
             .children(self.render_ctrl_link(cx))

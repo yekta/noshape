@@ -424,6 +424,8 @@ impl Render for FsNoticesPanel {
             .bg(rgb(0xffffff))
             .border_t_1()
             .border_color(noshape_ui::rule(rgb(0xeaeaea)))
+            // (The window's margin under its card too.)
+            .when(noshape_ui::floating(), |d| noshape_ui::studio_sheet(d.border_t_0()).mb(px(noshape_ui::t().shell.side)))
             .child(
                 h_flex()
                     .h(px(41.))

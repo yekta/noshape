@@ -22,7 +22,7 @@ pub enum Section {
 }
 
 impl Section {
-    const ALL: [Section; 4] = [Section::CustomProperties, Section::NumberingSchemes, Section::ReleaseManagement, Section::RevisionTools];
+    pub(crate) const ALL: [Section; 4] = [Section::CustomProperties, Section::NumberingSchemes, Section::ReleaseManagement, Section::RevisionTools];
 
     fn label(self) -> &'static str {
         match self {
@@ -209,6 +209,7 @@ impl Render for CompanySettingsView {
                 h_flex().flex_1().min_h_0().items_start().map(noshape_ui::page_room).child(self.render_nav(cx)).child(
                     div()
                         .id("company-content")
+                        .debug_selector(|| "company-page".into())
                         .flex_1()
                         .min_w_0()
                         .h_full()

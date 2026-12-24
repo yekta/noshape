@@ -178,6 +178,7 @@ impl Render for NotesPanel {
         v_flex()
             .size_full()
             .bg(panel_bg())
+            .map(noshape_ui::side_body)
             .child(header)
             .child(v_flex().id("notes-body").flex_1().min_h_0().overflow_y_scroll().child(body))
             .child(panel_footer("Document notes", cx))
@@ -500,6 +501,7 @@ impl Render for PerformancePanel {
         v_flex()
             .size_full()
             .bg(panel_bg())
+            .map(noshape_ui::side_body)
             .text_color(pal.text)
             .child(panel_header("Performance").child(header_icon("perf-close", "close", "Close").on_click(cx.listener(|_, _, _, cx| cx.emit(ClosePanel)))))
             .child(v_flex().id("perf-body").flex_1().min_h_0().overflow_y_scroll().pr(px(15.)).children(sections))
@@ -585,6 +587,6 @@ impl Render for WhereUsedPanel {
                     .on_click(cx.listener(move |_, _, _, cx| cx.emit(OpenTab(id)))),
             );
         }
-        v_flex().size_full().bg(pal.panel).child(panel_header("Where used").child(close)).child(body)
+        v_flex().size_full().bg(pal.panel).map(noshape_ui::side_body).child(panel_header("Where used").child(close)).child(body)
     }
 }

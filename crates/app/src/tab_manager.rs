@@ -692,6 +692,7 @@ impl Render for TabManager {
             .id("tab-manager")
             .size_full()
             .bg(pal.panel)
+            .map(noshape_ui::side_body)
             .on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| match ev.keystroke.key.as_str() {
                 // Live2 (tabManager.escapeCancels): Esc during a row drag cancels it.
                 "escape" if cx.has_active_drag() => {

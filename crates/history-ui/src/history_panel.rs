@@ -2231,6 +2231,7 @@ impl Render for HistoryPanel {
         v_flex()
             .size_full()
             .bg(if paged { pal.app_bg } else { pal.panel })
+            .when(!paged, noshape_ui::side_body)
             .when(paged, |d| d.px(px(105.)))
             .when_some(page_title, |d, title| {
                 d.child(
