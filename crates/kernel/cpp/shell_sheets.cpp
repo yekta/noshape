@@ -3251,6 +3251,14 @@ std::vector<gp_Pnt2d> net_in(const TopoDS_Face& f, int nu, int nv, const std::ve
 // wall to some kept face, or in a hollow sealed off from them, which stays solid. (On points a tenth of the wall apart.)
 void mark_dead(std::vector<Kept>& kept, const std::vector<TopoDS_Shape>& removed, double t)
 {
+  const bool dbg  = std::getenv("NOSHAPE_SHELL_DEBUG") != nullptr;
+  auto       from = std::chrono::steady_clock::now();
+  const auto lap  = [&](const char* what) {
+    const auto now = std::chrono::steady_clock::now();
+    if (dbg)
+      std::fprintf(stderr, "sheets:   dead: %s %.1f ms\n", what, std::chrono::duration<double, std::milli>(now - from).count());
+    from = now;
+  };
   // (Each face's points on all threads, its steps counted first.)
   const auto net = [t](const std::vector<TopoDS_Face>& of) {
     std::vector<std::vector<std::pair<gp_Pnt, gp_Vec>>> out(of.size());
@@ -3314,12 +3322,14 @@ void mark_dead(std::vector<Kept>& kept, const std::vector<TopoDS_Shape>& removed
   for (const TopoDS_Shape& f : removed)
     away.push_back(TopoDS::Face(f));
   const auto on_walls = net(walls);
+  lap("net");
   for (size_t k = 0; k < kept.size(); ++k)
     for (const auto& [p, n] : on_walls[k])
       faces.add(p), off[k].push_back(p.Translated(n * t));
   for (const auto& ps : net(away))
     for (const auto& x : ps)
       open.add(x.first);
+  lap("cubes");
   // (Each point apart, not each face: one large one holds a third of them.)
   std::vector<std::pair<size_t, gp_Pnt>> asked;
   for (size_t k = 0; k < kept.size(); ++k)
@@ -3331,31 +3341,39 @@ void mark_dead(std::vector<Kept>& kept, const std::vector<TopoDS_Shape>& removed
   for (size_t i = 0; i < asked.size(); ++i)
     if (!inside[i])
       sides.add(asked[i].second), of.push_back(asked[i].first);
+  lap("inside");
   // (Between two faces' offsets by an inward edge the cavity goes round it, in the end by their mitre: points of that way too.)
   TopTools_IndexedDataMapOfShapeListOfShape by_edge;
   for (const Kept& K : kept)
     TopExp::MapShapesAndAncestors(K.face, TopAbs_EDGE, TopAbs_FACE, by_edge);
-  const auto into = [](const TopoDS_Edge& e, const TopoDS_Face& f, double w, gp_Vec& n) {
-    double                          a, b;
-    const occ::handle<Geom2d_Curve> pc = BRep_Tool::CurveOnSurface(e, f, a, b);
-    if (pc.IsNull())
-      return false;
-    const gp_Pnt2d q = pc->Value(a + (b - a) * w);
-    gp_Pnt         p;
-    gp_Vec         du, dv;
-    BRepAdaptor_Surface(f, false).D1(q.X(), q.Y(), p, du, dv);
-    n = du.Crossed(dv);
-    if (n.Magnitude() < 1e-20)
-      return false;
-    n = n.Normalized() * (f.Orientation() == TopAbs_REVERSED ? 1 : -1);
-    return true;
-  };
-  for (int i = 1; i <= by_edge.Extent(); ++i)
+  struct Side
   {
-    const TopoDS_Edge& e = TopoDS::Edge(by_edge.FindKey(i));
-    if (by_edge.FindFromIndex(i).Extent() != 2 || BRep_Tool::Degenerated(e))
-      continue;
-    const TopoDS_Face       fa = TopoDS::Face(by_edge.FindFromIndex(i).First()), fb = TopoDS::Face(by_edge.FindFromIndex(i).Last());
+    double                    a = 0, b = 0;
+    const TopoDS_Face         f;
+    const BRepAdaptor_Surface on;
+    occ::handle<Geom2d_Curve> pc;
+    Side(const TopoDS_Edge& e, const TopoDS_Face& f_) : f(f_), on(f_, false), pc(BRep_Tool::CurveOnSurface(e, f_, a, b)) {}
+    bool into(double w, gp_Vec& n) const
+    {
+      if (pc.IsNull())
+        return false;
+      const gp_Pnt2d q = pc->Value(a + (b - a) * w);
+      gp_Pnt         p;
+      gp_Vec         du, dv;
+      on.D1(q.X(), q.Y(), p, du, dv);
+      n = du.Crossed(dv);
+      if (n.Magnitude() < 1e-20)
+        return false;
+      n = n.Normalized() * (f.Orientation() == TopAbs_REVERSED ? 1 : -1);
+      return true;
+    }
+  };
+  std::vector<std::vector<gp_Pnt>> mitres((size_t)by_edge.Extent());
+  OSD_Parallel::For(0, by_edge.Extent(), [&](int i) {
+    const TopoDS_Edge& e = TopoDS::Edge(by_edge.FindKey(i + 1));
+    if (by_edge.FindFromIndex(i + 1).Extent() != 2 || BRep_Tool::Degenerated(e))
+      return;
+    const Side              fa(e, TopoDS::Face(by_edge.FindFromIndex(i + 1).First())), fb(e, TopoDS::Face(by_edge.FindFromIndex(i + 1).Last()));
     const BRepAdaptor_Curve c(e);
     const double            first = c.FirstParameter(), last = c.LastParameter();
     const int               n = (int)std::clamp(GCPnts_AbscissaPoint::Length(c) / (0.2 * t), 2.0, 500.0);
@@ -3363,14 +3381,18 @@ void mark_dead(std::vector<Kept>& kept, const std::vector<TopoDS_Shape>& removed
     {
       const double w = (k + 0.5) / n;
       gp_Vec       na, nb;
-      if (!into(e, fa, w, na) || !into(e, fb, w, nb) || na.Dot(nb) < -0.99)
+      if (!fa.into(w, na) || !fb.into(w, nb) || na.Dot(nb) < -0.99)
         continue;
       const gp_Pnt p = c.Value(first + (last - first) * w);
       for (int m = 0; m <= 8; ++m)
         if (const gp_Pnt r = p.Translated((na * (8 - m) + nb * m).Normalized() * t); !faces.any(r))
-          sides.add(r), of.push_back(kept.size());
+          mitres[(size_t)i].push_back(r);
     }
-  }
+  });
+  for (const auto& ps : mitres)
+    for (const gp_Pnt& p : ps)
+      sides.add(p), of.push_back(kept.size());
+  lap("mitres");
   // (From the opening on, over sides near one another: by a fold the cavity's side is a straight piece no face's offset is.)
   // (A point reached leaves its cube: none is asked about twice; done once every face is reached.)
   std::vector<char> starts(of.size(), 0);
@@ -3382,6 +3404,7 @@ void mark_dead(std::vector<Kept>& kept, const std::vector<TopoDS_Shape>& removed
   size_t dead = kept.size();
   for (Kept& K : kept)
     K.dead = true;
+  lap("starts");
   while (!next.empty() && dead > 0)
   {
     const int i = next.back();
@@ -3390,6 +3413,9 @@ void mark_dead(std::vector<Kept>& kept, const std::vector<TopoDS_Shape>& removed
       kept[of[(size_t)i]].dead = false, --dead;
     sides.move_near(i, next);
   }
+  lap("reached");
+  if (dbg)
+    std::fprintf(stderr, "sheets:   dead: %zu points, %zu sides, %zu cubes\n", asked.size(), of.size(), faces.cubes.size());
 }
 
 // Whether a removed face none of the `openings` lies on has a point further than the wall from every kept face (but by an

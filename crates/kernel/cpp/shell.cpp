@@ -2380,7 +2380,7 @@ constexpr uint64_t SLAB_WORK = 4500000;
 
 // The offset sheets' work bound (op_shell_solid_unbudgeted): a hose cup's 2.6 mm, the most of those that build, takes
 // 0.35 M steps on a Mac, 0.6-1.05 M on Windows.
-constexpr uint64_t SHEET_WORK = 3000000;
+constexpr uint64_t SHEET_WORK = 60000000;
 
 // While one lives a time budget running on this thread waits `more` seconds longer, and what the work took isn't on it.
 struct OwnTime
@@ -9490,7 +9490,6 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       gp_XYZ g;
       return quad::eval_grad_near(S[(size_t)j], p, g, size, false);
     };
-    auto quick_value = [&](int j, const gp_XYZ& p) { return quick_value_in(sf, j, p); };
     // The crossings: points on three surfaces.
     struct Triple
     {
@@ -15742,7 +15741,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
     std::string                                        why;
     // (Bounded by its steps, the same on any machine: a free-form tube's Shell takes 11 s on a Mac, over the budget's 30
     // on a slow one, main's CI on Windows; its time is its own, 300 s only a hang guard.)
-    const ScopedWork work(SHEET_WORK);
+    const ScopedWork work(SHEET_WORK, true);
     const OwnTime    own(300);
     const bool       ok = !outward && !removed.empty() && shell_by_sheets(base, removed, thickness, b.result, b.history, from, why, which, sheets_left);
     if (work.w.hit)

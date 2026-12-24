@@ -279,7 +279,7 @@ public:
   }
   bool UserBreak() override
   {
-    if (work_step() || budget_spent() || cancelled(myFlag) || myOver)
+    if ((t_work == nullptr && myWork != nullptr ? step_of(myWork) : work_step()) || budget_spent() || cancelled(myFlag) || myOver)
       return true;
     const auto now = std::chrono::steady_clock::now();
     // (A CPU clock is a system call: every 5 ms.)
@@ -326,6 +326,8 @@ private:
   }
 
   const std::atomic<bool>*              myFlag;
+  // (A worker's steps count towards the bound this build began under.)
+  WorkBudget* const                     myWork     = t_work != nullptr && t_work->all_threads ? t_work : nullptr;
   Deadline*                             myDeadline = t_deadline;
   size_t                                myStart;
   size_t                                myPeak = 0;
