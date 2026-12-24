@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-24 02:03)
+# QA handoff (agent qa; current state only, updated 2026-12-24 04:22)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -10,6 +10,18 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 ## RESUME HERE (12-24 02:03 UTC)
 Waiter: `sleep 5; bash /root/qa-scratch/bin/wait4.sh` (run_in_background, timeout 7200000; re-arm after each fire; `pgrep -f 'bin/[w]ait4.sh'`: it dies with the session). Every new "qa cut" line in /tmp/lead/qa-alerts fires it. Standing OK (lead 14:0x): read each result and go on without waiting; only a NO-GO that changes the branch, and the tag, are the lead's.
 One look at everything: `bash bin/st.sh`. Results and PENDING lines: /root/qa-scratch/scores-1212.txt. agent_status right before every message_agent; >200k -> PENDING line / lead relay. A final reply doesn't always reach the lead in time: anything urgent goes by message_agent.
+
+**STATE 12-24 04:22 (newest; the NOW block below is how it was at 02:03).** The user stopped the lead at 02:15; it waits for the user's "go on" or "hold the release". Don't message the lead (a message starts it): results go in the final reply. The cut is no longer c41700a5 but release/v0.4.112 = befd361d81 (c41700a564 with v0.4.111's Shell, CI 51489817710); nothing of mine ran on it: wait for the lead's order.
+**Verdict so far: NO-GO for both** (P0 FILLET-FACE-PROPAGATION-DUCT, core: a picked face's fillet with propagation Ok -> Error; the fillet code is the same in both). c41700a5 also on speed: Shells only (cli-suppress-stall 3 and 7, cli-suppress-segv 6, cli-delete-crash 1 and 2, cli-draft-segv 7).
+| Check of c41700a5 | Result |
+|---|---|
+| CI, clicks through a plane, old look | green on 3 OSes; 18 of 18; 1743 the same, every other one read, fine |
+| Linux compat, MACDIFF, Ok to Error | same but the dock (6 fillets Error -> Ok, wanted); 0 of 191; 0 in 253 documents |
+| Speed | 9 slower rows, all Shell; nine A/B rows 9 ok; the dock 6.6 -> 12.6 s (P2 DOCK-RIB-ROUND-SPEED) |
+| Shapes, knurls, Boundary surfaces | 257 of 257, 0 lost; 7 of 7; 16 in 252 public documents, 0 to look at |
+| Patterns reopened (CLI) | 88 of 94 same; 5 = new surfaces on purpose; c2-hunting-knife = older fault (P3 KNIFE-KEPT-EDGE) |
+| Open on vibe2 | units qa-picks-, qa-reopenapp2-, qa-patchpriv-c41700a5 -> compat/c41700a5-picks.txt, -reopenapp.txt, -patches-priv.txt |
+Core (past 200k, compaction due) hasn't been told: P0 FILLET-FACE-PROPAGATION-DUCT, P1 RAIL-EDGE-FILLET-ALONE, P2, P3 (TICKETS b09fee231f, ce856b445d). For the next build run bin/pickmatrix.sh again: it found the P0. Clean up after: vibe2 ~/tmp/qa/reopen.
 
 **NOW (12-24 02:03 UTC): v0.4.112's candidate is c41700a56417bf1f18e1e4ed12f13cb279a7d2c0, CI 51481059610, started 01:18. Verdict GO / NO-GO to the lead by 04:30 (message_agent), with what wasn't measured.** Everything runs by itself; each end writes a "qa cut" line in /tmp/lead/qa-alerts. All OPEN at this time, nothing read. Paths under /root/qa-scratch.
 | check | unit | result | clean when |
