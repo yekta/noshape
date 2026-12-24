@@ -775,8 +775,8 @@ origin = "grey.800"
 unshaded-face = "#f3f3f4"
 
 [view3d.highlight]
-hover = "#b9780a"
-selected = "#ad5200"
+hover = "#c47000"
+selected = "#a84a00"
 chip = "#7c8500"
 hover-fill = "#ffc685"
 selected-fill = "#ffa90a"
@@ -798,17 +798,17 @@ dark-part-share = 0.06
 
 [view3d.point.hover]
 disc = "view3d.highlight.hover"
-ring = "#8a5804"
-center = "#cf9230"
+ring = "#8a4e00"
+center = "#d98f2e"
 
 [view3d.point.selected]
 disc = "view3d.highlight.selected"
-ring = "#7d3a00"
-center = "#c56a1c"
+ring = "#762f00"
+center = "#c2661f"
 
 [view3d.point.hover-on-selected]
 disc = "view3d.highlight.hover"
-ring = "#8a5804"
+ring = "#8a4e00"
 center = "view3d.highlight.selected"
 
 [view3d.plane]
@@ -845,7 +845,7 @@ name = "#2f5cad"
 conflict = "red.600"
 inactive = "#999999"
 handle = "grey.500"
-trim = "#8a5804"
+trim = "#8a4e00"
 mirror = "view3d.highlight.chip"
 
 [view3d.dimension]
@@ -883,8 +883,8 @@ hover-on-selected = "#ffc562"
 
 # The paper is white in the dark theme too, so these name no ramp: a dark theme would change it.
 [view3d.sheet]
-hover = "#b9780a"
-selected = "#ad5200"
+hover = "#c47000"
+selected = "#a84a00"
 related = "#628fe2"
 center = "#2f5cad"
 group = "#f7d774"
