@@ -1,4 +1,4 @@
-# look: handoff (2026-12-24, 08:46 UTC)
+# look: handoff (2026-12-24, 09:16 UTC)
 
 Owns the icons, the 3D view's look and the view cube (docs/DESIGN.md; briefs in `/root/lead-scratch/design/prompt-common.txt`
 and `prompt-look.txt`). Everything shows only with `NOSHAPE_THEME=light|dark`; Classic is unchanged.
@@ -10,6 +10,10 @@ vertex or plane under the pointer (behaviours.md, "Hover / select look matrix"; 
 
 ## In flight (systemd units on vibe; each writes `/root/look-scratch/<name>.finished`; `wake.sh <name>...` waits for the first)
 
+**What runs where at 09:16:** `look-ct1` (ymini2, render's tests, waiting), `look-e2b` (ymini2, look-empty's tests, waiting), `look-u1` (spark, the app's build, compiling; then its pictures after 12:30),
+`look-gh-main` (watches GitHub). No harness waker is needed: read the `.finished` files.
+**Next, in order:** item 0 (icons), read ct1 and e2t, compile and test `54cb061235` on ymini, land item 3, land item 2 once design-ui is on main, item 6, and after 12:30 the pictures of item 4.
+
 The lead's order of 08:33: 1 the two red T2 tests, 2 the parked empty pages, 3 constraint tiles and preference rows, then docs/DESIGN.md's order, 4 the `show-*.png` pictures.
 
 0. **First: icons for the Documents page** (design's order, the lead wants that page in the new look; nothing drawn yet). Flat icons `crates/app/assets/icons/flat/<name>.svg`, role colours, 20 pt grid like
@@ -18,14 +22,13 @@ The lead's order of 08:33: 1 the two red T2 tests, 2 the parked empty pages, 3 c
    page-tiles (the third view), page-workspace (branch), page-created, page-open, page-home, page-back, page-search, page-plus, page-grip, page-help, page-user.
    design wires them by these names (a missing file shows today's glyph), so land them alone, on main, as soon as they are ready. Classic keeps its glyphs. design restyles `start_window.rs`
    (rows, sidebar, tiles, Details); its empty and loading branches stay mine.
-1. **The two T2 tests** (`view_look_pictures`, `frame_gpu_perf`): neither spark nor the look. They are tools run by hand that need `NOSHAPE_TEST_OUT` and
-   `NOSHAPE_PERF`, wrongly marked "T2", so the nightly ran them without. They have no bar; their `#[ignore]` reason now says so. `e9d02080dc`, being checked by the land queue since 08:38.
+1. **The two red T2 tests: done, on main** (`11ee023a90`). They were tools run by hand, wrongly marked "T2"; neither spark nor the look was the reason, and they have no bar.
 2. **Empty pages, spinner, icon tones:** worktree look-empty, `agent/look-empty` = `parked/look-empty`, five commits on design's `377f46eb6e` (design confirmed that hash;
    design-ui is in its precheck). On top, only for the pictures' build: `10a0375379` (the same change as in 3; leave it out when landing).
    Unit `look-e2b` -> `e2t.finished`: clippy and tests of its crates on ymini2. Then: look at the icon tones (run u1), and land once design-ui is on main.
 3. **Worktree look-handoff, `agent/look-cube-text` = `parked/look-cube-text`,** two commits on main, new look only:
    - `a65577b9a0` the cube's labels by exact pixel coverage (`crates/render/src/overlay/coverage.rs`); unit `look-ct1` -> `ct1.finished`: clippy and tests of render (it runs the tree before the next commit).
-     Its cost per frame is not measured: do it (labels are filled every frame of a turn) before landing.
+     Its time per frame is not measured: do it (labels are filled every frame of a turn) before landing.
    - `54cb061235` in the dark theme Offset's distance was black on dark, the polygon's readout a white chip, the ƒ mark too dark. **Not compiled yet.** Test part-studio-ui, then
      look at `lk-off`, `lk-pol2` (in `v2/`, not on spark yet).
 4. **Pictures.** Unit `look-u1` -> `u1.finished`: builds the app from look-empty on spark (`~/tmp/look/bin/u1`; waits behind bool's gate), then `jobs-u1.txt`, into `win/u1/`:
