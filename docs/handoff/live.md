@@ -9,15 +9,15 @@ DIM-DRAG-KINDS, then CROSS-DRAWN-WAY and PERP-PLUMB-NO-ORIGIN (skasm waits for a
 Shell walls that touch are settled (bool and the lead told; bool/shell-walls-touch-1224): along a sheet OK and unchanged; along a line or in one point an error.
 
 ## Next (both lanes record by themselves; order in l24/c420/L2.q and L4.q; l24 = /root/live2-scratch/l24)
-- **L4 (16:20):** hm1224-ses-editlate4 t1 (running), second takes of asm-triaddrag, asm-dialogdrag, drw-dimdrag, then drw-sectiondrag / -detaildrag /
-  -tabledrag (two each), drw-dimdrag t1, ses-editlate4 t2.
+- **L4 (16:20):** hm1224-asm-triaddrag t2 (running), ses-editlate5 t1, second takes of asm-dialogdrag, drw-dimdrag, then drw-sectiondrag / -detaildrag /
+  -tabledrag (two each), drw-dimdrag t1, ses-editlate5 t2.
 - **L2 (16:20):** hm1224-dimown4 t1 (running), -dimown-radius t2, -dimown-diameter t2, -crossway and -perppoint t1 + t2, rare-edit, rare-onto, rare-poly, asm-dialoghover (two each), dimown4 t2.
   dimkinds0 t1 (the layout) is in: all 8 dimensions placed, no failed step.
 - **dimown (skasm 12:17; not told yet):** radius t1 and diameter t1 read alike: curve 5, 5.5, 6 px below the pointer: the curve moves; 7 px: the VALUE moves, although the hover lights the
   curve; own or other curve makes no difference. Diameter own 4 px: the circle moved, but that case has no value. OTHER curve at 4 px: the value is lit and moves, in both kinds, always in
   the cell at px (1550, 285): may be the cell. Own 4 px is void in both t1 (the pick lay under the sketch dialog, x < 475). hm1224-dimown4 (c431/dk2.py) repeats 3, 4, 4.5, 5 px in other cells and
   settles it; radius t2 has own4 again as own4b. Read with c431/dchk.py (layout from the 'drawn' shot, first) and c431/down.py. Known against it: feel-bracket s230 (R5, own arc 5.5 px: the value moved).
-- **ses-editlate4 replaces editlate3** (deleted): there the 40 mm label had moved about 9 mm after the first change, so the double-click missed; editlate4 changes the 40 first.
+- **ses-editlate5 replaces editlate3 and 4:** at (75,-9) the vertical constraint's icon lies over the 40 and takes the hover and the double-click; editlate5 places it at (85,-14).
 - **After dimkinds0 (layout):** write DIM-DRAG-KINDS (a), (b), (c), (g), then (d) to (f), then (h)'s straight line (skasm 12:04 to 12:15).
 - **skasm 12:32, 13:15:** crossway = CROSS-DRAWN-WAY; perppoint = PERP-PLUMB-NO-ORIGIN with its three questions (cases a, b, c in the shots' names). c431/ses3.py.
 - Then new two-take recordings: balloons, mate connector and slider / pin slot / parallel limits under a drag, break lines.
