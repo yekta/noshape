@@ -14764,9 +14764,19 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
   };
   // (The union's tolerances before a widened vertex was put back: restored where the common needs them.)
   std::vector<std::pair<TopoDS_Shape, double>> put_back;
+  // (OCCT's union of slabs among free-form faces' serves the second round too, unless the first one's unify broke it in
+  // place: motor-mount-jack at 1 mm fused its 30 twice, 13 s each, and ran into the time limit on a busy Mac.)
+  std::optional<std::pair<TopoDS_Shape, HHist>> occts;
   for (const QuickWhich which : {QuickWhich::Either, QuickWhich::Occt})
   {
-    if (!pocket && tools.Extent() == 1)
+    if (occts && valid_solid(occts->first))
+    {
+      union_ = occts->first;
+      hu     = occts->second;
+      if (dbg)
+        std::fprintf(stderr, "slabs: the first round's union again\n");
+    }
+    else if (!pocket && tools.Extent() == 1)
       union_ = tools.First();
     else if (!pocket)
     {
@@ -15058,6 +15068,8 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
     }
     lap("fuse");
     t_slab_fused = !pocket;
+    if (!pocket && t_slab_free_form && tools.Extent() > 1)
+      occts = {union_, hu};
     if (dbg)
       std::fprintf(stderr, "slabs: %d tools, union volume %.6g\n", tools.Extent(), volume_of(union_));
     if (!pocket && sign < 0)
