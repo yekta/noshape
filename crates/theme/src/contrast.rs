@@ -95,6 +95,7 @@ pub fn shortfalls(t: &Theme) -> Vec<Shortfall> {
     }
     let sheet = &v.sheet;
     for (name, mark) in [
+        ("hover", sheet.hover),
         ("selected", sheet.selected),
         ("related", sheet.related),
         ("center", sheet.center),
