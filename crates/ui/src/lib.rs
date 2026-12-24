@@ -44,12 +44,12 @@ pub use panel::{dialog, dialog_header, panel, rail_button, toolbar, toolbar_sepa
 pub use progress::*;
 pub use row::{count, divider, open_mark, related_line, rollback_line, row, section_header};
 pub use section::*;
-pub use pane::{key_chip, page_button, page_card, page_dialog, page_foot, page_head, page_menu, page_modal, page_notice, page_tab, page_tabs, page_toggle};
+pub use pane::*;
 pub use segmented::{segment, segment_track, segmented};
 pub use shell::*;
 pub use start::*;
-pub use toggle::{modal_toggle, switches, toggle, toggle_inline, toggle_room};
-pub use tooltip::{tip, tip_body, tip_line, tip_name, tip_title, tooltip};
+pub use toggle::*;
+pub use tooltip::*;
 
 use gpui_kit::{BoxShadow, Div, FontWeight, Hsla, Pixels, Styled, div, point, px};
 use noshape_theme::{Color, Shadow, ShadowLayer, Theme};
