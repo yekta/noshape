@@ -87,7 +87,7 @@ impl Render for TmDrag {
     /// bold, below and right of the pointer.
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
         div().pl(self.offset.x + px(TM_GHOST_DX)).pt(self.offset.y + px(TM_GHOST_DY)).child(
-            div().px(px(12.)).h(px(24.)).flex().items_center().rounded_full().bg(rgb(TM_DROP_LINE)).text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(rgb(0xffffff)).child(crate::ui::user_text(self.label.clone())),
+            div().px(px(12.)).h(px(24.)).flex().items_center().rounded_full().bg(rgb(TM_DROP_LINE)).text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(rgb(0xffffff)).map(noshape_ui::drag_pill).child(crate::ui::user_text(self.label.clone())),
         )
     }
 }

@@ -1654,7 +1654,8 @@ pub fn name_pill_on(name: SharedString, offset: Point<Pixels>, bg: Rgba) -> Div 
                 .bg(bg)
                 .text_size(px(14.))
                 .font_weight(noshape_ui::bold())
-                .text_color(noshape_ui::on_accent(gpui_kit::rgb_static(0xffffff)))
+                .text_color(gpui_kit::rgb_static(0xffffff))
+                .map(noshape_ui::drag_pill)
                 .child(name),
         )
         .child(canvas(|_, _, _| {}, |_, _, window, _| window.set_window_cursor_style(CursorStyle::ClosedHand)).absolute().size_0())

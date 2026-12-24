@@ -5285,7 +5285,7 @@ impl PartStudioView {
                 cx.notify();
             }
         };
-        let button = |id: &'static str, label: &'static str| crate::os_ui::primary_button(id, label).disabled(n == 0).when(n == 0, |b| b.opacity(0.45)).h(px(28.)).px(px(8.));
+        let button = |id: &'static str, label: &'static str| crate::os_ui::primary_button(id, label).disabled(n == 0).when(n == 0 && !noshape_ui::floating(), |b| b.opacity(0.45)).h(px(28.)).px(px(8.));
         let body = v_flex()
             .p(px(5.))
             .gap(px(6.))

@@ -297,6 +297,16 @@ pub fn document_tab(tab: Stateful<Div>, on: bool) -> Stateful<Div> {
     if on { tab.child(div().absolute().left_0().right_0().bottom_0().h(px(t.size.focus_ring)).bg(paint(look.on_line))) } else { tab }
 }
 
+/// A document tab that follows the pointer along the bar.
+pub fn tab_ghost(ghost: Div) -> Div {
+    if !floating() {
+        return ghost;
+    }
+    let t = t();
+    let look = &t.shell.tab;
+    ghost.h(px(look.height)).mt(px(look.top)).rounded(px(look.radius)).bg(paint(look.on)).text_color(paint(look.on_text)).shadow(shadow(|s| &s.popup))
+}
+
 /// The app's name in the bar at the top.
 pub fn brand() -> Div {
     div().text_size(px(t().shell.brand)).text_color(paint(t().shell.brand_ink))

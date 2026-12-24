@@ -4903,7 +4903,8 @@ impl Render for DocsDrag {
                 .text_size(px(14.))
                 .font_weight(noshape_ui::bold())
                 .text_color(pal.text)
-                .child(os::glyph(if self.over.get() { GLYPH_DRAG_MOVE } else { GLYPH_DRAG_NO }, 18., pal.text))
+                .map(noshape_ui::drag_pill)
+                .child(os::glyph(if self.over.get() { GLYPH_DRAG_MOVE } else { GLYPH_DRAG_NO }, 18., noshape_ui::on_accent(pal.text)))
                 .child(crate::ui::user_text(label)),
         )
     }

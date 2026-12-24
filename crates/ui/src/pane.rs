@@ -163,6 +163,15 @@ pub fn on_accent(own: impl Into<Hsla>) -> Hsla {
     if floating() { paint(t().text.on_accent) } else { own.into() }
 }
 
+/// The name that follows the pointer while something is dragged.
+pub fn drag_pill(pill: Div) -> Div {
+    if !floating() {
+        return pill;
+    }
+    let t = t();
+    pill.rounded(px(t.radius.control)).bg(paint(t.action.fill)).text_color(paint(t.text.on_accent)).font_weight(bold()).border_color(gpui_kit::transparent_black()).shadow(shadow(|s| &s.popup))
+}
+
 /// A colour to choose or to change, `hex` as the drawing or the part gets it: Classic dark shows some in a colour of
 /// its own. An outline stays only where it means something (the chosen colour's).
 pub fn page_swatch<E: Styled>(mut swatch: E, hex: u32) -> E {
