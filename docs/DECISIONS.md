@@ -732,3 +732,7 @@ Two 1 mm Shells on this one part end in the same error as in v0.4.112, but take 
 No Shell that worked is touched, so bool's stack ships as it was checked. The fix is bool's first job for the next release, before the links
 Shell. Widened at 23:0x, qa's
 list complete: two more picks of the same spring (2.7 s) and two of rust-mirror-min (0.2 s instead of 0.1 s), all refusals too. Another part whose Shell takes 0.1 s and 20 % longer is reported to the lead before the cut.
+
+## 2026-12-24 23:37, the v0.4.113 candidate is fb6ed5490a (lead)
+Release branch release/v0.4.113. Main is open again for the release after it, land as usual; the land queue runs on vibe2, all other work stays off
+vibe2 until qa's verdict. SHELL-PATTERN-SOMETIMES-REFUSED is in v0.4.112 too and doesn't hold this release; it is bool's first job for the next one.
