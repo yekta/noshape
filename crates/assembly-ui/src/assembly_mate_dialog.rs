@@ -1180,7 +1180,7 @@ impl MateDialog {
                         .cursor_pointer()
                         // Live: `os-param-query-list-reorder-button`, the 20 px
                         // reorder-items icon at opacity 0.5, "Reorder items".
-                        .opacity(0.5)
+                        .opacity(noshape_ui::muted(0.5))
                         .tooltip(crate::ui::tooltip("Reorder items"))
                         .child(crate::assets::icon("reorder-items-button", 20., cx))
                         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {

@@ -480,7 +480,7 @@ impl CreateDrawingDialog {
                 .when(!on, |d| d.border_1().border_color(gpui_kit::rgb(0xaaaaaa)).text_color(gpui_kit::rgb(0x333333)))
                 .map(|d| noshape_ui::page_tile(d, on))
                 .cursor_pointer()
-                .child(div().when(!on, |d| d.opacity(0.6)).child(crate::assets::icon(&crate::assets::icon_path(icon), 64., cx)))
+                .child(div().when(!on, |d| d.opacity(noshape_ui::muted(0.6))).child(crate::assets::icon(&crate::assets::icon_path(icon), 64., cx)))
                 .child(text)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     this.ct.first_angle = first;
@@ -575,7 +575,7 @@ impl Render for CreateDrawingDialog {
                 .when(on, |d| d.border_b_2().border_color(pal.accent).font_weight(FontWeight::SEMIBOLD).text_color(pal.emphasis))
                 .when(!on, |d| d.border_1().border_color(gpui_kit::rgb(0xcccccc)))
                 .map(|d| noshape_ui::page_tile(d, on))
-                .when(!enabled, |d| d.opacity(0.5))
+                .when(!enabled, |d| d.opacity(noshape_ui::faded(0.5)))
                 // Live drawing/01: the 55x40 tile art is drawn at 1.2x (66 px), centred on a square canvas.
                 // Live dom/dialog-create-drawing: the 55x40 art at 1.15 px/unit (65x46 box).
                 .child(div().mb(px(-3.)).child(crate::assets::icon(&crate::assets::icon_path(icon), 63.25, cx)))

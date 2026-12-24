@@ -341,7 +341,7 @@ impl VisibilityDialog {
             .map(noshape_ui::input_box)
             .text_size(px(14.))
             .text_color(if invalid { gpui_kit::rgb(ERROR) } else { pal.text })
-            .when(!enabled, |d| d.opacity(0.5).cursor_not_allowed())
+            .when(!enabled, |d| d.opacity(noshape_ui::faded(0.5)).cursor_not_allowed())
             .when(enabled, |d| d.cursor_pointer())
             .child(div().flex_1().min_w_0().truncate().child(label))
             .child(crate::ui::glyph("ui-caret-down", 9., pal.text))
@@ -438,7 +438,7 @@ impl VisibilityDialog {
             .map(noshape_ui::pane_button)
             .text_size(px(13.))
             .text_color(pal.text)
-            .when(!enabled, |d| d.opacity(0.5).cursor_not_allowed())
+            .when(!enabled, |d| d.opacity(noshape_ui::faded(0.5)).cursor_not_allowed())
             .when(enabled, |d| {
                 d.cursor_pointer().hover(|d| d.bg(gpui_kit::rgb(0xeaeaea))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     act(this);
@@ -850,7 +850,7 @@ impl VisibilityDialog {
         if expanded {
             let unset = matches!(rule.show, ShownOptions::Unset);
             let n = if rule.always { 1 } else { rule.conditions.len() };
-            let mut body = v_flex().pb(px(10.)).pl(px(10.)).when(unset, |d| d.opacity(0.5));
+            let mut body = v_flex().pb(px(10.)).pl(px(10.)).when(unset, |d| d.opacity(noshape_ui::muted(0.5)));
             for c in 0..n {
                 body = body.child(self.render_condition(At { input: k, rule: Some(r), cond: c }, rule.always, cx));
             }
@@ -913,7 +913,7 @@ impl VisibilityDialog {
                         .border_b_1()
                         .border_color(gpui_kit::rgb(if open { TITLE } else { 0xd7d7d7 }))
                         .map(noshape_ui::input_box)
-                        .when(!v.visible, |d| d.opacity(0.75))
+                        .when(!v.visible, |d| d.opacity(noshape_ui::muted(0.75)))
                         .child(div().truncate().child(crate::ui::user_text(name)))
                         .child(crate::ui::glyph("ui-caret-down", 9., pal.text))
                         .when(shown, |d| {
@@ -1124,7 +1124,7 @@ impl Render for VisibilityDialog {
                 .items_center()
                 .justify_center()
                 .rounded(px(noshape_ui::t().radius.control))
-                .when(!on, |d| d.opacity(0.4))
+                .when(!on, |d| d.opacity(noshape_ui::faded(0.4)))
                 .when(on, |d| d.cursor_pointer().hover(|d| d.bg(pal.panel_hover)))
                 .child(crate::assets::icon(icon, 20., cx))
                 .tooltip(crate::ui::tooltip(tip))

@@ -514,7 +514,7 @@ impl VariableStudioView {
             } else {
                 // A checkbox row: its state as a greyed box (live vs-914).
                 let box_ = if key == "true" {
-                    div().opacity(0.5).child(crate::assets::icon("checked-checkbox", 14., cx)).into_any_element()
+                    div().opacity(noshape_ui::faded(0.5)).child(crate::assets::icon("checked-checkbox", 14., cx)).into_any_element()
                 } else {
                     div().size(px(12.)).rounded(px(2.)).bg(rgb(0xb0b0b0)).into_any_element()
                 };

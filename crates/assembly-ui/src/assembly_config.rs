@@ -543,7 +543,7 @@ impl AssemblyView {
                         .rounded(noshape_ui::corner(3.5))
                         .map(noshape_ui::pane_button)
                         .cursor_pointer()
-                        .when(picking, |d| d.opacity(0.5))
+                        .when(picking, |d| d.opacity(noshape_ui::faded(0.5)))
                         .hover(|d| d.bg(pal.panel_hover))
                         .tooltip(crate::ui::tooltip("Choose instances and mate parameters to be driven by this configuration input"))
                         .child(crate::ui::glyph("plus", 14., pal.text))

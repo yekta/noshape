@@ -242,7 +242,7 @@ impl DrawingEditor {
         let set = weld_set;
         let ink = gpui_kit::rgb(0x333333);
         let check = |id: &'static str, label: &'static str, on: bool, enabled: bool, f: fn(&mut WeldSpec), cx: &mut Context<Self>| {
-            div().when(!enabled, |d| d.opacity(0.45)).child(crate::drawing_chrome::DrCheckbox::new(id).label(label).checked(on).when(enabled, |c| c.on_click(set(std::rc::Rc::new(f), cx))))
+            div().when(!enabled, |d| d.opacity(noshape_ui::faded(0.45))).child(crate::drawing_chrome::DrCheckbox::new(id).label(label).checked(on).when(enabled, |c| c.on_click(set(std::rc::Rc::new(f), cx))))
         };
         // A 50 × 30 dropdown showing an icon (joints, spacers) or a name.
         let dropdown = |id: SharedString, icon: Option<String>, label: String, items: Vec<(Option<String>, String, bool, SetSpec)>| {

@@ -475,7 +475,7 @@ impl DrawingEditor {
                     .border_1()
                     .border_color(gpui_kit::rgb(if on { 0xc8c8c8 } else { 0xd3d7d9 }))
                     .map(|d| noshape_ui::page_tile(d, on))
-                    .when(on, |e| e.bg(gpui_kit::rgb(0xe6e6e6)).child(div().absolute().left_0().right_0().bottom_0().h(px(2.)).bg(pal.accent)))
+                    .when(on && !noshape_ui::floating(), |e| e.bg(gpui_kit::rgb(0xe6e6e6)).child(div().absolute().left_0().right_0().bottom_0().h(px(2.)).bg(pal.accent)))
                     .child(crate::ui::glyph("table", 20., ink))
                     .child(div().absolute().size(px(4.)).rounded_full().bg(ink).when(top, |e| e.top(px(1.))).when(!top, |e| e.bottom(px(1.))).when(left, |e| e.left(px(1.))).when(!left, |e| e.right(px(1.))))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -509,10 +509,11 @@ impl DrawingEditor {
                 .border_color(gpui_kit::rgb(0xcccccc))
                 .bg(crate::theme::light().panel)
                 .text_size(px(14.))
-                .when(!enabled, |b| b.opacity(0.4))
+                .when(!enabled, |b| b.opacity(noshape_ui::faded(0.4)))
                 .when(enabled, |b| b.cursor_pointer().hover(|b| b.bg(p().panel_hover)))
-                .when(pressed, |b| b.bg(gpui_kit::rgb(0xe6e6e6)).child(div().absolute().left_0().right_0().bottom_0().h(px(2.)).bg(p().accent)))
+                .when(pressed && !noshape_ui::floating(), |b| b.bg(gpui_kit::rgb(0xe6e6e6)).child(div().absolute().left_0().right_0().bottom_0().h(px(2.)).bg(p().accent)))
                 .map(noshape_ui::pane_button)
+            .map(|b| noshape_ui::page_toggle(b, pressed))
                 .child(crate::ui::glyph(icon, 18., ink))
                 .child(label)
                 .when(enabled, |b| {

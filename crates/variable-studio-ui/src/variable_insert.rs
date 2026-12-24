@@ -438,7 +438,7 @@ fn config_box(ctx: &Rows, id: TabId, key: &(Option<std::path::PathBuf>, TabId), 
         div().pt(px(4.)).child(
             div()
                 .id(SharedString::from(format!("ivs-generate-{id}")))
-                .when(!changed, |d| d.opacity(0.5))
+                .when(!changed, |d| d.opacity(noshape_ui::faded(0.5)))
                 .h(px(30.))
                 .px(px(10.))
                 .flex()
@@ -824,7 +824,7 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
                     .flex_1()
                     .min_w_0()
                     .child(div().truncate().text_size(px(14.67)).font_weight(FontWeight::MEDIUM).line_height(px(19.)).text_color(pal.text).child(doc_name))
-                    .child(h_flex().gap_1().opacity(0.5).text_size(px(12.)).line_height(px(15.6)).text_color(pal.text).child(crate::ui::glyph("branch", 10., pal.text)).child(own_label)),
+                    .child(h_flex().gap_1().opacity(noshape_ui::muted(0.5)).text_size(px(12.)).line_height(px(15.6)).text_color(pal.text).child(crate::ui::glyph("branch", 10., pal.text)).child(own_label)),
             )
             .child(square("ivs-create-version", "version", "Create version…", false).map(|d| crate::ui_script::mark(d, || "button:Create version…".into())).on_click(move |_, window, cx| crate::variable_hooks::create_version(doc_v.clone(), window, cx)))
             .child(square("ivs-version-graph", "version-graph", "Version graph", graph).map(|d| crate::ui_script::mark(d, || "button:Version graph".into())).on_click(move |_, window, _| {

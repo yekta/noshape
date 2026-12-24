@@ -4948,7 +4948,7 @@ impl AssemblyView {
                             "Update all references to latest versions",
                             "update-all-button",
                             // Disabled: faded to 0.4 (live 607 vs 621).
-                            gpui_kit::component::Disableable::disabled(crate::ui::tool_button("tb-update-refs", "update-all-button", false, cx), !enabled).when(!enabled, |b| b.opacity(0.4)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.open_reference_manager(None, cx))),
+                            gpui_kit::component::Disableable::disabled(crate::ui::tool_button("tb-update-refs", "update-all-button", false, cx), !enabled).when(!enabled, |b| b.opacity(noshape_ui::faded(0.4))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.open_reference_manager(None, cx))),
                         )
                         .into_any_element()
                     }
@@ -5002,7 +5002,7 @@ impl AssemblyView {
         match cfg_banner {
             Some(banner) => div()
                 .relative()
-                .child(div().opacity(0.4).child(bar))
+                .child(div().opacity(noshape_ui::faded(0.4)).child(bar))
                 .child(div().id("tb-cfg-block").occlude().absolute().top_0().left_0().size_full())
                 .child(div().absolute().top(px(0.)).left_0().right_0().flex().justify_center().child(banner))
                 .into_any_element(),
@@ -5568,7 +5568,7 @@ impl AssemblyView {
                 div()
                     .flex_none()
                     .relative()
-                    .when(dim, |d| d.opacity(0.5))
+                    .when(dim, |d| d.opacity(noshape_ui::muted(0.5)))
                     .child(crate::assets::icon(&icon, 14., cx))
                     .when(!ok && !inactive, |d| d.child(div().absolute().right(px(-4.)).bottom(px(-4.)).child(crate::assets::icon(&icon_path("error"), 10., cx)))),
             )
@@ -6421,7 +6421,7 @@ impl AssemblyView {
                     .child(if plain_close {
                         // Live (dom dialog-animate): an 11 px #333 × at opacity .5; the icon
                         // itself carries .58, so .86 here.
-                        Button::new(id).ghost().child(crate::ui::glyph("close", 21., gpui_kit::rgb(0x333333))).opacity(0.86).w(px(28.)).h(px(28.)).p_0().rounded(px(0.)).on_click(close)
+                        Button::new(id).ghost().child(crate::ui::glyph("close", 21., gpui_kit::rgb(0x333333))).opacity(noshape_ui::whole(0.86)).w(px(28.)).h(px(28.)).p_0().rounded(px(0.)).on_click(close)
                     } else {
                         Button::new(id).ghost().child(svg().path(icon_path("dialog-cancel")).size(px(24.)).text_color(pal.cancel)).w(px(28.)).h(px(28.)).p_0().rounded(px(0.)).on_click(close)
                     }),
@@ -6835,7 +6835,7 @@ impl AssemblyView {
                                 .flex_1()
                                 .min_w_0()
                                 .child(div().truncate().text_size(px(14.67)).font_weight(FontWeight::MEDIUM).line_height(px(19.)).child(crate::ui::user_text(doc_name)))
-                                .child(h_flex().gap_1().opacity(0.5).text_size(px(12.)).line_height(px(16.)).child(crate::ui::glyph("branch", 10., pal.text)).child("Main")),
+                                .child(h_flex().gap_1().opacity(noshape_ui::muted(0.5)).text_size(px(12.)).line_height(px(16.)).child(crate::ui::glyph("branch", 10., pal.text)).child("Main")),
                         )
                         // Live ver-insert-create-version: the Insert dialog closes for Create version's (Cancel leaves neither).
                         .child(square("ins-create-version", "version", "Create version…", cx).on_click(cx.listener(|this, _: &ClickEvent, w, cx| {

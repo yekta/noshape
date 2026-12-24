@@ -1060,7 +1060,7 @@ pub fn undo_redo_actions(state: (bool, bool), cx: &App) -> AnyElement {
         with_tooltip(
             SharedString::from(format!("tt-{id}")),
             SharedString::from(tip),
-            crate::ui_script::mark(tool_button(SharedString::from(format!("tb-{id}")), icon, false, cx), move || name.into()).w(px(TOOL_CELL)).h(px(TOOL_CELL)).opacity(if enabled { 1.0 } else { 0.4 }).when(!enabled, |b| b.cursor(CursorStyle::OperationNotAllowed)).on_click(move |_, window, cx| {
+            crate::ui_script::mark(tool_button(SharedString::from(format!("tb-{id}")), icon, false, cx), move || name.into()).w(px(TOOL_CELL)).h(px(TOOL_CELL)).opacity(if enabled { 1.0 } else { noshape_ui::faded(0.4) }).when(!enabled, |b| b.cursor(CursorStyle::OperationNotAllowed)).on_click(move |_, window, cx| {
                 if enabled {
                     window.dispatch_action(action.boxed_clone(), cx);
                 }
@@ -1091,7 +1091,7 @@ pub fn undo_redo_with(doc: &Entity<crate::doc_model::DocModel>, cell: f32, tips:
         .child(with_tooltip(
             "tt-undo",
             undo_tip,
-            crate::ui_script::mark(tool_button("tb-undo", "undo", false, cx), || "button:Undo".into()).w(px(cell)).h(px(cell)).opacity(if can_undo { 1.0 } else { 0.4 }).when(!can_undo, |b| b.cursor(CursorStyle::OperationNotAllowed)).on_click(move |_, _, cx| {
+            crate::ui_script::mark(tool_button("tb-undo", "undo", false, cx), || "button:Undo".into()).w(px(cell)).h(px(cell)).opacity(if can_undo { 1.0 } else { noshape_ui::faded(0.4) }).when(!can_undo, |b| b.cursor(CursorStyle::OperationNotAllowed)).on_click(move |_, _, cx| {
                 if can_undo {
                     d1.update(cx, |d, cx| d.undo(cx));
                 }
@@ -1100,7 +1100,7 @@ pub fn undo_redo_with(doc: &Entity<crate::doc_model::DocModel>, cell: f32, tips:
         .child(with_tooltip(
             "tt-redo",
             redo_tip,
-            crate::ui_script::mark(tool_button("tb-redo", "redo", false, cx), || "button:Redo".into()).w(px(cell)).h(px(cell)).opacity(if can_redo { 1.0 } else { 0.4 }).when(!can_redo, |b| b.cursor(CursorStyle::OperationNotAllowed)).on_click(move |_, _, cx| {
+            crate::ui_script::mark(tool_button("tb-redo", "redo", false, cx), || "button:Redo".into()).w(px(cell)).h(px(cell)).opacity(if can_redo { 1.0 } else { noshape_ui::faded(0.4) }).when(!can_redo, |b| b.cursor(CursorStyle::OperationNotAllowed)).on_click(move |_, _, cx| {
                 if can_redo {
                     d2.update(cx, |d, cx| d.redo(cx));
                 }
@@ -1158,7 +1158,7 @@ pub fn tree_row(id: impl Into<ElementId>, selected: bool) -> Stateful<Div> {
 /// A tree icon: 17 px at 0.8 opacity in a 20 px cell (§3.4).
 pub fn tree_icon(name: &str, dim: bool, cx: &App) -> Div {
     // Live (part-studio/495): dimmed (hidden) rows' icons at 0.5.
-    div().w(px(20.)).flex_none().flex().items_center().justify_center().opacity(if dim { 0.5 } else { 0.8 }).child(assets::icon(name, LIST_ICON, cx))
+    div().w(px(20.)).flex_none().flex().items_center().justify_center().opacity(if dim { noshape_ui::faded(0.5) } else { 0.8 }).child(assets::icon(name, LIST_ICON, cx))
 }
 
 /// The mark over a list icon of a sketch that isn't fully defined. Classic: Onshape's 12 px blue disc, `at` that place.
@@ -1220,7 +1220,7 @@ pub fn caret(open: bool) -> Div {
 /// (dialogs/*-01-open, dark/dk-978). GPUI applies opacity per primitive, which
 /// would tint the light ✓, so light uses the blended colour instead.
 pub fn disabled_accept<E: Styled>(e: E) -> E {
-    if gpui_kit::hex_theme_active() { e.opacity(0.2) } else { e.bg(gpui_kit::rgb(0xcce9cc)) }
+    if gpui_kit::hex_theme_active() { e.opacity(noshape_ui::faded(0.2)) } else { e.bg(gpui_kit::rgb(0xcce9cc)) }
 }
 
 /// The box a popup list hangs from: its parent's bottom edge, out of the flow, so opening the list moves nothing.

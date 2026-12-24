@@ -4362,7 +4362,7 @@ impl AssemblyView {
                 .justify_center()
                 .rounded(px(noshape_ui::t().radius.control))
                 .when(enabled, |d| d.cursor_pointer().hover(|d| d.bg(p().panel_hover)))
-                .child(div().opacity(if enabled { 1. } else { 0.4 }).child(crate::assets::icon(icon, 20., cx)))
+                .child(div().opacity(if enabled { 1. } else { noshape_ui::faded(0.4) }).child(crate::assets::icon(icon, 20., cx)))
                 .tooltip(crate::ui::tooltip(tip))
         };
         let mut body = v_flex().p(px(6.)).gap(px(4.));

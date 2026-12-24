@@ -221,7 +221,7 @@ fn row<F: Fn(&ClickEvent, &mut Window, &mut App) + 'static>(i: usize, r: Referen
                 .min_w_0()
                 .pl(px(4.))
                 .child(div().text_size(px(14.67)).font_weight(FontWeight::MEDIUM).text_color(rgb(0x333333)).truncate().child(crate::ui::user_text(r.name)))
-                .child(div().text_size(px(12.)).opacity(0.5).text_color(rgb(0x333333)).truncate().child(format!("{} ⇨ {}", r.current, r.to))),
+                .child(div().text_size(px(12.)).opacity(noshape_ui::muted(0.5)).text_color(rgb(0x333333)).truncate().child(format!("{} ⇨ {}", r.current, r.to))),
         )
         .when(selective, |d| {
             d.child(

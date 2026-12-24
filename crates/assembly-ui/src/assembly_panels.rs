@@ -1837,7 +1837,7 @@ impl AssemblyView {
         let chip = |id: SharedString, label: String, connector: bool, at: (&'static str, usize), cx: &mut Context<Self>, remove: Box<dyn Fn(&mut Self)>| -> AnyElement {
             os::query_row(id.clone(), label.clone())
                 .tooltip(crate::ui::tooltip(label.clone()))
-                .when(connector, |d| d.child(div().flex_none().opacity(0.6).child(crate::assets::icon("mc-select", 16., cx))))
+                .when(connector, |d| d.child(div().flex_none().opacity(noshape_ui::muted(0.6)).child(crate::assets::icon("mc-select", 16., cx))))
                 .child(
                     div()
                         .id(SharedString::from(format!("{id}-x")))
@@ -3015,7 +3015,7 @@ impl AssemblyView {
                                 .bg(pal.accent)
                                 .text_color(rgb(0xffffff))
                                 .text_size(px(14.))
-                                .when(pending == 0, |d| d.opacity(0.42))
+                                .when(pending == 0, |d| d.opacity(noshape_ui::faded(0.42)))
                                 .when(pending > 0, |d| d.cursor_pointer())
                                 .map(|d| noshape_ui::page_primary(d, pending > 0, None))
                                 .child("Update")
@@ -3805,7 +3805,7 @@ impl AssemblyView {
                         .flex_1()
                         .min_w_0()
                         .child(div().truncate().text_size(px(14.67)).font_weight(FontWeight::MEDIUM).line_height(px(19.)).child(crate::ui::user_text(doc_name)))
-                        .child(h_flex().gap_1().opacity(0.5).text_size(px(12.)).line_height(px(16.)).child(crate::ui::glyph("branch", 10., pal.text)).child("Main")),
+                        .child(h_flex().gap_1().opacity(noshape_ui::muted(0.5)).text_size(px(12.)).line_height(px(16.)).child(crate::ui::glyph("branch", 10., pal.text)).child("Main")),
                 ),
         );
         if let Some(e) = &entry {
@@ -5488,7 +5488,7 @@ impl AssemblyView {
                             .flex_1()
                             .min_w_0()
                             .child(div().truncate().text_size(px(14.67)).font_weight(FontWeight::MEDIUM).line_height(px(19.)).text_color(pal.text).child(crate::ui::user_text(d.name.clone())))
-                            .child(h_flex().gap_1().opacity(0.5).text_size(px(12.)).line_height(px(16.)).child(crate::ui::glyph("branch", 10., pal.text)).child(crate::ui::user_text(version))),
+                            .child(h_flex().gap_1().opacity(noshape_ui::muted(0.5)).text_size(px(12.)).line_height(px(16.)).child(crate::ui::glyph("branch", 10., pal.text)).child(crate::ui::user_text(version))),
                     )
                     .child(square("ins-other-released", "legend-release", "View released items", d.released_view, cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         if let Some(d) = &mut this.ui.insert_other_doc {
@@ -5997,7 +5997,7 @@ impl AssemblyView {
                             .flex_1()
                             .min_w_0()
                             .child(div().truncate().text_size(px(14.67)).font_weight(FontWeight::MEDIUM).line_height(px(19.)).text_color(pal.text).child(name_el))
-                            .children(version.map(|v| div().opacity(0.5).text_size(px(12.)).line_height(px(16.)).text_color(pal.text).child(v))),
+                            .children(version.map(|v| div().opacity(noshape_ui::muted(0.5)).text_size(px(12.)).line_height(px(16.)).text_color(pal.text).child(v))),
                     )
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.pick_other_document(path.clone(), cx))),
                 move || format!("list_row:{row_name}"),

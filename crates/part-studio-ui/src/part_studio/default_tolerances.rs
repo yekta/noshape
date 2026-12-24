@@ -262,7 +262,7 @@ impl PartStudioView {
             .flex()
             .items_center()
             .justify_center()
-            .when(!filtered, |d| d.opacity(0.4))
+            .when(!filtered, |d| d.opacity(noshape_ui::faded(0.4)))
             .when(filtered, |d| d.cursor_pointer().hover(|d| d.bg(pal.row_hover)))
             .child(crate::assets::icon("reset-default", 20., cx))
             .tooltip(crate::ui::tooltip("Reset filters"))

@@ -688,7 +688,7 @@ impl PartStudioView {
                     cx.notify();
                 })))
             })
-            .child(v_flex().flex_1().min_w_0().child(div().truncate().text_size(px(14.67)).font_weight(FontWeight::MEDIUM).child(crate::ui::user_text(d.name.clone()))).child(h_flex().gap_1().opacity(0.5).text_size(px(12.)).child(crate::ui::glyph("branch", 10., pal.text)).child(version)))
+            .child(v_flex().flex_1().min_w_0().child(div().truncate().text_size(px(14.67)).font_weight(FontWeight::MEDIUM).child(crate::ui::user_text(d.name.clone()))).child(h_flex().gap_1().opacity(noshape_ui::muted(0.5)).text_size(px(12.)).child(crate::ui::glyph("branch", 10., pal.text)).child(version)))
             .child(square("cta-create-version", "version", "Create version…", false).on_click(|_, window, cx| window.dispatch_action(Box::new(crate::actions::CreateVersion), cx)))
             .child(square("cta-version-graph", "version-graph", "Version graph", graph).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                 if let Some(a) = this.ui.ct.add.as_mut() {
@@ -790,7 +790,7 @@ impl PartStudioView {
                         .cursor_pointer()
                         .map(noshape_ui::list_item)
                         .hover(|r| r.bg(gpui_kit::rgb(0xdef1fb)))
-                        .when(added, |r| r.opacity(0.5))
+                        .when(added, |r| r.opacity(noshape_ui::faded(0.5)))
                         .tooltip(crate::ui::tooltip(display.clone()))
                         .child(ct::badge(&t.display))
                         .child(div().text_size(px(13.33)).child(display))

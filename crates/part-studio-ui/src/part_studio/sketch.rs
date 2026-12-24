@@ -8170,7 +8170,7 @@ impl PartStudioView {
         let (can_undo, can_redo) = self.draft_history_state();
         let can_undo = can_undo || self.doc_edited_in_dialog(cx);
         let history_btn = |id: &'static str, icon: &'static str, tip: &'static str, action: Box<dyn Action>, enabled: bool, cx: &mut Context<Self>| {
-            let button = crate::ui::tool_button(id, icon, false, cx).opacity(if enabled { 1.0 } else { 0.4 }).when(!enabled, |b| b.cursor(CursorStyle::OperationNotAllowed));
+            let button = crate::ui::tool_button(id, icon, false, cx).opacity(if enabled { 1.0 } else { noshape_ui::faded(0.4) }).when(!enabled, |b| b.cursor(CursorStyle::OperationNotAllowed));
             crate::ui::with_tool_tooltip(SharedString::from(format!("{id}-tt")), tip, button.on_click(move |_, window, cx| {
                 if enabled {
                     window.dispatch_action(action.boxed_clone(), cx);
@@ -8262,7 +8262,7 @@ impl PartStudioView {
             .child(bar)
             .child(crate::ui::search_tools_toggle("sk-search", self.palette.is_some()).ml(px(10.)).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.toggle_palette(window, cx))));
         if disabled {
-            return div().relative().child(toolbar.opacity(0.25)).child(div().id("sk-toolbar-off").absolute().inset_0().occlude()).into_any_element();
+            return div().relative().child(toolbar.opacity(noshape_ui::faded(0.25))).child(div().id("sk-toolbar-off").absolute().inset_0().occlude()).into_any_element();
         }
         toolbar.into_any_element()
     }

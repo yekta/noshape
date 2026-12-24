@@ -289,7 +289,7 @@ impl PartStudioView {
                                 .justify_center()
                                 .cursor_pointer()
                                 // Live (analysis/11): the ns-dialog × (11 px, #333 at .5).
-                                .opacity(0.86)
+                                .opacity(noshape_ui::whole(0.86))
                                 .child(crate::ui::glyph("close", 21., gpui_kit::rgb(0x333333)))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                     this.ui.env_picker = None;

@@ -392,7 +392,7 @@ impl DrawingEditor {
                 .items_center()
                 .justify_center()
                 .bg(gpui_kit::rgb(0xf0f0f0))
-                .opacity(0.5)
+                .opacity(noshape_ui::faded(0.5))
                 .child(crate::assets::icon(&crate::assets::icon_path("link"), 16., cx))
                 .into_any_element(),
             Some((tab, _)) => Button::new("sp-ref-link")
@@ -484,7 +484,7 @@ impl DrawingEditor {
                 // An imported model space (live drawing/970): only its Size,
                 // "Letter (8.50 x 11.00 Inches)", greyed and read-only.
                 .when(sheet.imported.as_ref().is_some_and(|m| m.model), |d| {
-                    d.child(v_flex().p(px(3.)).child(row("Size", div().opacity(0.5).px(px(8.)).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).child("Letter (8.50 x 11.00 Inches)").into_any_element(), None)))
+                    d.child(v_flex().p(px(3.)).child(row("Size", div().opacity(noshape_ui::muted(0.5)).px(px(8.)).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).child("Letter (8.50 x 11.00 Inches)").into_any_element(), None)))
                 })
                 .when(!sheet.imported.as_ref().is_some_and(|m| m.model), |d| d.child(
                     v_flex()

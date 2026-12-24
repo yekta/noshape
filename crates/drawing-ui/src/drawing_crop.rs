@@ -296,11 +296,11 @@ impl DrawingEditor {
                 );
             }
         }
-        let field = div().mx(px(3.)).mt(px(1.)).mb(px(3.)).px(px(7.)).bg(gpui_kit::rgb(0xdbf1fa)).border_1().border_color(gpui_kit::rgb(0x1b5faa)).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::page_notice).text_size(px(12.)).text_color(gpui_kit::rgb(0x616b73));
+        let field = div().mx(px(3.)).mt(px(1.)).mb(px(3.)).px(px(7.)).bg(gpui_kit::rgb(0xdbf1fa)).border_1().border_color(gpui_kit::rgb(0x1b5faa)).rounded(px(noshape_ui::t().radius.small)).map(|d| noshape_ui::pane_picks(d, !pending)).text_size(px(12.)).text_color(gpui_kit::rgb(0x616b73));
         let field = if pending {
             field.py(px(3.)).child(div().child("Edit closed profile")).child(
                 h_flex()
-                    .h(px(22.))
+                    .h(px(22.)).map(noshape_ui::pane_pick)
                     .child(div().flex_1().text_size(px(14.)).text_color(pal.text).child("Profile"))
                     .child(div().id("crop-profile-clear").px(px(4.)).cursor_pointer().text_color(gpui_kit::rgb(0x999999)).child("×").on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         if let Some(d) = &mut this.crop_dlg {

@@ -257,7 +257,7 @@ impl DrawingEditor {
         let prop = |id: &'static str, icon: AnyElement, tip: &'static str, enabled: bool, items: Vec<(&'static str, String)>| {
             let ed = ed.clone();
             let btn = Button::new(id).ghost().xsmall().w(px(45.)).h(px(30.)).dropdown_caret(true).child(icon).tooltip(tip);
-            let btn = btn.when(!enabled, |b| b.opacity(0.4));
+            let btn = btn.when(!enabled, |b| b.opacity(noshape_ui::faded(0.4)));
             if !enabled {
                 return btn.into_any_element();
             }

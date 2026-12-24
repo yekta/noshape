@@ -836,7 +836,7 @@ pub fn tab_fields(spec: &MetaSpec) -> Vec<(&'static str, &'static str, String)> 
 /// A read-only checkbox row (a version's Properties tree).
 pub fn readonly_check(text: impl Into<SharedString>, on: bool) -> AnyElement {
     let text: SharedString = text.into();
-    check_row(SharedString::from(format!("ro-check-{text}")), text, on).cursor_default().opacity(0.6).into_any_element()
+    check_row(SharedString::from(format!("ro-check-{text}")), text, on).cursor_default().opacity(noshape_ui::muted(0.6)).into_any_element()
 }
 
 /// A configured field: disabled, grey, with the hover note (live psb
@@ -1019,7 +1019,7 @@ pub fn footer_button(id: &'static str, text: &'static str, primary: bool, enable
         .when(primary, |d| d.bg(rgb(0x1651b0)).text_color(gpui_kit::rgb_static(0xffffff)))
         // Close stays light in the dark theme (live dark/dk-999).
         .when(!primary, |d| d.bg(gpui_kit::rgb_static(0xd7d7d7)).text_color(gpui_kit::rgb_static(0x333333)))
-        .when(!enabled, |d| d.opacity(0.4))
+        .when(!enabled, |d| d.opacity(noshape_ui::faded(0.4)))
         .when(enabled, |d| d.cursor_pointer())
         .map(|d| if primary { noshape_ui::page_primary(d, enabled, None) } else { noshape_ui::page_second(d) })
         .child(text)
@@ -1328,7 +1328,7 @@ impl Render for MetaForm {
                 .items_center()
                 .justify_center()
                 .rounded(px(noshape_ui::t().radius.control))
-                .when(!on, |d| d.opacity(0.25))
+                .when(!on, |d| d.opacity(noshape_ui::faded(0.25)))
                 .when(on, |d| d.cursor_pointer().hover(|d| d.bg(rgb(0xeeeeee))))
                 .tooltip(crate::ui::tooltip(tip))
                 .child(svg().path(crate::assets::icon_path(icon)).size(px(20.)).text_color(rgb(0x333333)))

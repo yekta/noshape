@@ -83,7 +83,7 @@ impl TbTool {
                 None => crate::ui::tool_button(self.id, self.icon, false, cx).w(px(CELL)).h(px(CELL)).tooltip(self.tip).tooltip_show_delay(crate::drawing_help::TIP_DELAY).into_any_element(),
                 Some((caret, _)) => split(SharedString::from(format!("drg-{}", self.id)), crate::ui::split_tool_button(self.id, self.icon, false, cx).tooltip(self.tip).tooltip_show_delay(crate::drawing_help::TIP_DELAY), crate::ui::tool_caret_blue(caret, cx).tooltip(self.tip).tooltip_show_delay(crate::drawing_help::TIP_DELAY)).into_any_element(),
             };
-            return div().opacity(0.3).child(b).into_any_element();
+            return div().opacity(noshape_ui::faded(0.3)).child(b).into_any_element();
         }
         let run = self.run.clone();
         let click = cx.listener(move |this, _: &ClickEvent, window, cx| run(this, window, cx));
@@ -129,7 +129,7 @@ fn collapsed(gi: usize, group: Vec<TbTool>, ed: &Entity<DrawingEditor>, cx: &mut
     let mut seen = std::collections::HashSet::new();
     let items: Vec<MenuEntry> = group.iter().filter(|t| !t.disabled).flat_map(|t| t.menu_rows()).filter(|m| !matches!(m, MenuEntry::Item { label, .. } if !seen.insert(label.clone()))).collect();
     if all_disabled {
-        return Some(div().opacity(0.3).child(split(SharedString::from(format!("drg-c{gi}")), crate::ui::split_tool_button(SharedString::from(format!("dr-c{gi}")), icon, false, cx).tooltip(tip).tooltip_show_delay(crate::drawing_help::TIP_DELAY), crate::ui::tool_caret_blue(SharedString::from(format!("dr-c{gi}-more")), cx).tooltip(tip).tooltip_show_delay(crate::drawing_help::TIP_DELAY))).into_any_element());
+        return Some(div().opacity(noshape_ui::faded(0.3)).child(split(SharedString::from(format!("drg-c{gi}")), crate::ui::split_tool_button(SharedString::from(format!("dr-c{gi}")), icon, false, cx).tooltip(tip).tooltip_show_delay(crate::drawing_help::TIP_DELAY), crate::ui::tool_caret_blue(SharedString::from(format!("dr-c{gi}-more")), cx).tooltip(tip).tooltip_show_delay(crate::drawing_help::TIP_DELAY))).into_any_element());
     }
     let run = run?;
     let ed = ed.clone();
@@ -325,7 +325,7 @@ impl DrawingEditor {
                     .w(px(CELL))
                     .h(px(CELL))
                     .when(out_of_date, |b| b.bg(gpui_kit::rgb(0xfcda7f)).border_2().border_color(gpui_kit::rgb(0xfab601)))
-                    .opacity(if imported { 0.3 } else if up_to_date { 0.4 } else { 1.0 })
+                    .opacity(if imported { noshape_ui::faded(0.3) } else if up_to_date { noshape_ui::faded(0.4) } else { 1.0 })
                     .when(help != Some("Update from this workspace (ctrl+q)"), |b| b.tooltip("Update from this workspace (ctrl+q)").tooltip_show_delay(crate::drawing_help::TIP_DELAY))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         if !up_to_date {

@@ -225,7 +225,7 @@ impl DrawingEditor {
                 .border_1()
                 .border_color(gpui_kit::rgb(if active { 0x1b5faa } else { 0xdddddd }))
                 .bg(gpui_kit::rgb(if active { 0xdbf1fa } else { 0xffffff }))
-                .map(noshape_ui::input_box)
+                .map(|e| noshape_ui::pane_picks(e, active))
                 .when(!done, |e| e.child(div().text_size(px(12.)).text_color(caption).child(title)))
                 .when(done, |e| {
                     e.child(div().text_size(px(10.)).text_color(caption).child(title))

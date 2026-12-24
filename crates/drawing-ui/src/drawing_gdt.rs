@@ -493,7 +493,7 @@ impl DrawingEditor {
                         .map(noshape_ui::pane_button)
                         .text_size(px(14.))
                         .tooltip(crate::ui::tooltip(*tip))
-                        .when(!enabled, |d| d.opacity(0.3))
+                        .when(!enabled, |d| d.opacity(noshape_ui::faded(0.3)))
                         .when(enabled, |d| d.cursor_pointer().on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.gdt_insert(sym, window, cx))))
                         .child(*sym),
                 );

@@ -1480,7 +1480,7 @@ impl FeatureDialog {
                     .text_size(px(11.))
                     .line_height(px(9.9))
                     .text_color(pal.text)
-                    .opacity(0.5)
+                    .opacity(noshape_ui::muted(0.5))
                     .children(lines.iter().map(|l| div().child(*l)));
                 col = col.child(h_flex().h(px(22.)).child(label).child(div().flex_1().min_w_0().child(sel)));
             }
@@ -3838,7 +3838,7 @@ impl FeatureDialog {
                             .tooltip(crate::ui::tooltip(crate::i18n::spec(s.label)))
                             .tooltip_show_delay(crate::ui::ROW_TIP_DELAY)
                             .min_w_0()
-                            .when(self.read_only, |d| d.opacity(0.5))
+                            .when(self.read_only, |d| d.opacity(noshape_ui::faded(0.5)))
                             .child(Self::tab_stop_element(cb, &focus, Focus::Box))
                             // Right-click > Convert to expression (e.g. `#Length > 3`),
                             // and Unconfigure when configured (live psb 10-21 g).

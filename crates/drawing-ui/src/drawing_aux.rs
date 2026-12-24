@@ -212,6 +212,7 @@ impl DrawingEditor {
                                     .gap(px(6.))
                                     .text_size(px(12.))
                                     .bg(gpui_kit::rgb(0xe8f1fb))
+                                    .map(noshape_ui::pane_pick)
                                     .child("Edge")
                                     .child(div().id("auxe-edge-x").cursor_pointer().child("×").on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                         if let Some((_, d)) = &mut this.aux_edit {
@@ -357,6 +358,7 @@ impl DrawingEditor {
                                     .gap(px(6.))
                                     .text_size(px(12.))
                                     .bg(gpui_kit::rgb(0xe8f1fb))
+                                    .map(noshape_ui::pane_pick)
                                     .child("Edge")
                                     .child(
                                         div().id("aux-edge-x").cursor_pointer().child("×").on_click(cx.listener(|this, _: &ClickEvent, _, cx| {

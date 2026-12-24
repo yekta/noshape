@@ -2855,8 +2855,8 @@ impl StartView {
                 .joined()
                 .gap(px(3.))
                 .justify_end()
-                .child(div().id("props-undo-w").when(!changed_any, |d| d.opacity(0.25)).map(|d| crate::ui_script::mark(d, || "button:Properties › Undo".into())).child(crate::ui::icon_button("props-undo", "undo", 30., false, cx)).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.props_undo(false, window, cx))))
-                .child(div().id("props-redo-w").when(!can_redo, |d| d.opacity(0.25)).map(|d| crate::ui_script::mark(d, || "button:Properties › Redo".into())).child(crate::ui::icon_button("props-redo", "redo", 30., false, cx)).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.props_undo(true, window, cx))))
+                .child(div().id("props-undo-w").when(!changed_any, |d| d.opacity(noshape_ui::faded(0.25))).map(|d| crate::ui_script::mark(d, || "button:Properties › Undo".into())).child(crate::ui::icon_button("props-undo", "undo", 30., false, cx)).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.props_undo(false, window, cx))))
+                .child(div().id("props-redo-w").when(!can_redo, |d| d.opacity(noshape_ui::faded(0.25))).map(|d| crate::ui_script::mark(d, || "button:Properties › Redo".into())).child(crate::ui::icon_button("props-redo", "redo", 30., false, cx)).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.props_undo(true, window, cx))))
                 .child(os::primary_button("props-apply", "Apply").map(|d| crate::ui_script::mark(d, || "button:Properties › Apply".into())).map(|b| noshape_ui::off_button(b, !changed, 0.5)).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                     if changed {
                         this.apply_props(window, cx);
@@ -4123,7 +4123,7 @@ impl StartView {
                                 let name = c.label();
                                 crate::ui_script::mark(d, move || format!("col_grip:{name}"))
                             })
-                            .opacity(0.7)
+                            .opacity(noshape_ui::muted(0.7))
                             .cursor_grab()
                             .child(os::page_icon(os::GLYPH_GRIP, 16., pal.text, cx))
                             .on_drag(ColDrag(i, c.label().into()), |d, _, _, cx| cx.new(|_| d.clone())),
