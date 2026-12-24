@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-24 13:12)
+# QA handoff (agent qa; current state only, updated 2026-12-24 13:26)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,7 +7,16 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-24 13:12 UTC)
+## RESUME HERE (12-24 13:26 UTC)
+**THE CANDIDATE is release/v0.4.112 = 67168fa1ddbeb351b874e0f068f1ed350dd9421c, CI 51594380303** (lead 13:2x): fecf95b9f7 (without the new design work) plus bool's four Shell commits 32c3ddf6c9, df1d690c21, be931ef92c, 67168fa1dd.
+**START NOTHING before the lead's go: bool's tests on the Mac come first.** On the go: `/root/qa-scratch/bin/next112.sh 67168fa1ddbeb351b874e0f068f1ed350dd9421c`. It starts five units at once; the order inside each:
+1. **feat** (ymini): macOS CLI is built and copied to ymini2; the six Shell documents timed alone; then 253 documents, Ok -> Error and feature times.
+2. **mac** (ymini2, once that CLI is there): britatap, loftmir-loft and crash957's two faces alone, twice each; then all Shell picks in macpicks/jobs.json's order (172 near the limit, the never-tried ones, the rest), compared with old-0.4.111.
+3. **linux** (vibe2): CLI; loftmir-loft at 30 and 100 s; Shell picks 1 and 2 mm (slot); private documents (slot).
+4. **look** (spark): app; plane clicks and the 31 takes that differed; then the other 137.
+5. **shapes**: 252 public documents (ymini2's slot), the five private ones (vibe2's slot).
+Not in it: bool's 211 cases (he was asked to run them on the sha), the dozen ui-parity takes (still to pick, list below). Afterwards `bin/candalias.sh 15408ccc516fc59bfb2fcf736d34903cc0d8d5fd <sha>` for what carries over, read every list, then `bin/cand1225.sh verdict <sha>`.
+Finished on 15408ccc since the table below: shapes 257 documents, 0 lost, the 82 differences identical to c41700a5's (explained); Boundary surfaces clean, 16. The Mac's v0.4.111 half had 377 of about 1760 picks at 13:26. qa-look-parttest (one take, tries the split old look) waits for spark's slot.
 Waiter: `bash /root/qa-scratch/bin/wait5.sh` (run_in_background, timeout 7200000; re-arm after each fire): every new "qa cut" line in /tmp/lead/qa-alerts fires it. Results and PENDING lines: /root/qa-scratch/scores-1212.txt. agent_status right before every message; ids only from the roster.
 **8540ef55 (= 15408ccc without db14a6ff8c) is WITHDRAWN** (lead 12:5x), by two Shells only the Mac shows: P0 SHELL-BRITATAP-REFUSED (v0.4.111's body is right, checked point by point; the wall check has to change) and P1 SHELL-CRASH957-ENDLESS. The next sha, expected about 15:15, holds bool's fixes: the loft fix, a higher step limit for Shells of offset sheets, crash957, the wall check. 17:00 depends on it ("rather late than ship a refused Shell").
 **No more Shell checks on 15408ccc.** What runs no Shell counts for the next sha (lead). Paths below are under /root/qa-scratch.
