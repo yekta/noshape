@@ -8181,9 +8181,13 @@ impl SketchEditor {
                         _ => c.closest(at).1,
                     };
                     let d = seen(q - at);
-                    // (A rim to the pointer's left 1.5 px less: live2 4c55fbd4 an end dropped 2 mm right of a rim, 7.2 px.)
-                    let rim_left = matches!(c, Curve2::Circle { .. } | Curve2::Arc { .. }) && metric.as_ref().is_some_and(|m| (m.0 * (q - at)).x <= -left);
-                    (d <= r && !rim_left).then_some((e.id, q, d))
+                    // (A rim as a drawn end takes it: live2 ev1213-sketch-drag-line-end-{1p5,2}-outside-circle-rim s23, an
+                    // end dropped 6 px right of one lands on it, 8 px not; 4c55fbd4 7.2 px not.)
+                    let on = match c {
+                        Curve2::Circle { .. } | Curve2::Arc { .. } => noshape_sketch::inference::curve_in_reach(&c, at, metric.as_ref(), r),
+                        _ => d <= r,
+                    };
+                    on.then_some((e.id, q, d))
                 };
                 near(pos).or_else(|| near(pointer?))
             })
@@ -18545,11 +18549,13 @@ mod tests {
         let line_end = |d: &SketchData, from: DVec2| d.sketch.entities().filter_map(|e| d.sketch.curve(e.id)).find_map(|c| match c { Curve2::Line { a, b } if a.distance(from) < 1e-9 => Some(b), _ => None });
         let k = std::f64::consts::FRAC_1_SQRT_2;
         type DragCase = (&'static str, bool, DVec2, fn(DVec2) -> bool);
-        let cases: [DragCase; 7] = [
+        let cases: [DragCase; 8] = [
             ("middle 2", false, v(20.0 + 2.0 * k, 5.0 + 2.0 * k), |b| b.distance(v(20.0e-3, 5.0e-3)) < 1e-9),
             ("middle 2.5", false, v(20.0 + 2.5 * k, 5.0 + 2.5 * k), |b| b.distance(v(20.0e-3, 5.0e-3)) > 1e-4 && (b.y - 5.0e-3).abs() < 1e-9),
             ("interior 1.5", false, v(25.0, 6.5), |b| (b.y - 5.0e-3).abs() < 1e-9),
             ("rim 1.5 out", true, v(26.5, 15.0), |b| (b.distance(v(20.0e-3, 15.0e-3)) - 5.0e-3).abs() < 1e-9),
+            // (6.05 px, as ev1213-sketch-drag-line-end-1p5-outside-circle-rim s23's pointer from the rim it drew.)
+            ("rim 6 px out", true, v(26.681, 15.0), |b| (b.distance(v(20.0e-3, 15.0e-3)) - 5.0e-3).abs() < 1e-9),
             ("rim 2 out", true, v(27.0, 15.0), |b| (b.distance(v(20.0e-3, 15.0e-3)) - 5.0e-3).abs() > 1e-4),
             ("rim 2.5 out", true, v(27.5, 15.0), |b| (b.distance(v(20.0e-3, 15.0e-3)) - 5.0e-3).abs() > 1e-4),
             ("centre 2", true, v(20.0 + 2.0 * k, 15.0 + 2.0 * k), |b| b.distance(v(20.0e-3, 15.0e-3)) < 1e-9),
