@@ -4397,6 +4397,7 @@ fn drag_the_pin(cx: &mut TestAppContext, dialog: bool) -> (f64, f64) {
         draw(cx, window);
     }
     let w_of = |cx: &mut TestAppContext| cx.update(|cx| { let v = view.read(cx); v.result.solved.placement(instance(v, "Part 2 <1>", cx)).unwrap().rotation[3].abs() });
+    let held_before = w_of(cx);
     let to = cx
         .update_window(window, |_, w, cx| {
             view.update(cx, |v, cx| {
@@ -4432,6 +4433,16 @@ fn drag_the_pin(cx: &mut TestAppContext, dialog: bool) -> (f64, f64) {
     if dialog {
         assert!(cx.update(|cx| view.read(cx).mate.is_some()), "the dialog stays open");
         assert!(cx.update(|cx| view.read(cx).ui.mate_field_focus), "its field keeps the focus (live s13)");
+        // The drag is the dialog's own Undo step (live s16, hm1224-asm-dialogdrag s7), and Undo puts the pin back.
+        let history = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).history_state(cx));
+        assert_eq!(history(cx), (true, false));
+        for (redo, after, w) in [(false, (false, true), held_before), (true, (true, false), released)] {
+            cx.update_window(window, |_, win, cx| view.update(cx, |v, cx| v.mate_undo(redo, win, cx))).unwrap();
+            cx.executor().advance_clock(std::time::Duration::from_millis(600));
+            cx.run_until_parked();
+            assert_eq!(history(cx), after);
+            assert!((w_of(cx) - w).abs() < 1e-6, "redo {redo}: the pin's turn {} for {w}", w_of(cx));
+        }
         // Esc: the dialog closes and the pin is back where it was (live s19).
         cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.close_mate(w, cx))).unwrap();
         cx.executor().advance_clock(std::time::Duration::from_millis(1500));

@@ -12,7 +12,7 @@ use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use noshape_model::assembly::eval::{limit_keys, offset_axes};
-use noshape_model::assembly::{Limits, Mate, MateConnectorRef, MateId, MateType};
+use noshape_model::assembly::{InstanceId, Limits, Mate, MateConnectorRef, MateId, MateType, Placement};
 use noshape_model::reference::Reference;
 use noshape_units::ExprValue;
 use std::collections::HashMap;
@@ -195,6 +195,8 @@ struct PickState {
     /// The offsets' then the limits' texts as applied: a value committed is an Undo step too (live
     /// asm40-*-offset-edit-later: Enter on a new value turns Undo on in a reopened mate).
     values: Vec<String>,
+    /// Where the instances stood, when the step is a drag of one with the dialog open.
+    placed: Option<HashMap<InstanceId, Placement>>,
 }
 
 /// A mate's error with both connectors on one instance (live).
@@ -418,6 +420,7 @@ impl MateDialog {
             checks: [self.tangent_propagation, self.use_offset, self.use_limits],
             flip: (self.flip_primary, self.reorient),
             values: self.offset_applied.iter().cloned().chain(limits).collect(),
+            placed: None,
         }
     }
 
@@ -439,12 +442,28 @@ impl MateDialog {
         self.touched = true;
     }
 
+    /// A part was dragged from `from` with the dialog open: an Undo step (live hm1224-asm-dialogdrag s7,
+    /// asm453-hud-commit-then-drag s16).
+    pub fn note_drag(&mut self, from: HashMap<InstanceId, Placement>) {
+        self.note_change();
+        if let Some(step) = self.picks_undo.last_mut() {
+            step.placed = Some(from);
+        }
+    }
+
+    /// The placements the next Undo (or Redo) goes back to, when that step is a drag; `now` takes their place for the way back.
+    pub fn swap_drag(&mut self, redo: bool, now: HashMap<InstanceId, Placement>) -> Option<HashMap<InstanceId, Placement>> {
+        let step = if redo { self.picks_redo.last_mut() } else { self.picks_undo.last_mut() }?;
+        step.placed.as_ref()?;
+        step.placed.replace(now)
+    }
+
     /// Undo (`redo` false) or redo a connector pick (live 1962: Ctrl+Z or the
     /// toolbar Undo in the open dialog removes the newest pick; the dialog
     /// stays). False when there is nothing to take back.
     pub fn undo_pick(&mut self, redo: bool, window: &mut Window, cx: &mut Context<Self>) -> bool {
         let Some(state) = (if redo { self.picks_redo.pop() } else { self.picks_undo.pop() }) else { return false };
-        let now = self.pick_state();
+        let now = PickState { placed: state.placed.clone(), ..self.pick_state() };
         if redo { self.picks_undo.push(now) } else { self.picks_redo.push(now) }
         let [a, b, c, d] = state.slots;
         (self.a, self.b, self.c, self.d) = (a, b, c, d);

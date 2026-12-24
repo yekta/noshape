@@ -2903,7 +2903,20 @@ impl AssemblyView {
     fn mate_undo(&mut self, redo: bool, window: &mut Window, cx: &mut Context<Self>) -> bool {
         let Some(d) = self.mate.as_ref().map(|m| m.dialog.clone()) else { return false };
         let before = d.read(cx).slots();
-        d.update(cx, |d, cx| d.undo_pick(redo, window, cx));
+        let stand: HashMap<InstanceId, Placement> = self.result.solved.placements.iter().cloned().collect();
+        let back = d.update(cx, |d, cx| {
+            let back = d.swap_drag(redo, stand);
+            d.undo_pick(redo, window, cx);
+            back
+        });
+        if let Some(back) = back {
+            for (id, p) in &mut Arc::make_mut(&mut self.result).solved.placements {
+                if let Some(q) = back.get(id) {
+                    *p = *q;
+                }
+            }
+            self.apply_display(cx);
+        }
         // Live 2023: the part a pick was undone on offers nothing (no inference, no pick) until the pointer leaves it.
         if !redo {
             let after = d.read(cx).slots();
@@ -4670,7 +4683,12 @@ impl AssemblyView {
         }
         // A drag with a mate dialog open is the dialog's: its ✓ keeps it, Esc puts the part back (live
         // asm453-hud-commit-then-drag s19).
-        if self.mate.is_some() {
+        if let Some(m) = &self.mate {
+            m.dialog.update(cx, |dialog, cx| {
+                dialog.note_drag(d.origin);
+                cx.notify();
+            });
+            cx.notify();
             return;
         }
         self.edit(&format!("Move : {name}"), cx, |_| {});
