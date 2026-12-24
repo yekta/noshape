@@ -455,6 +455,7 @@ pub fn fill_mesh(contours: &[Vec<DVec2>], to_world: impl Fn(DVec2) -> DVec3, nor
     Some(crate::scene::MeshData { positions, normals: vec![n; len], pick_ids: vec![0; len], indices: buf.indices })
 }
 
+mod coverage;
 pub mod solid_cube;
 
 /// Onshape's view cube: geometry shared by the drawing ([`Overlay`]) and
