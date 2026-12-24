@@ -67,11 +67,14 @@ pub struct BooleanOptions {
     /// cut comes back as it is, neither tried again nor an error.
     #[serde(default)]
     pub takes_open: bool,
+    /// The caller judges a cut itself ([`right_cut`]): it comes back as it is, neither tried again nor an error.
+    #[serde(default)]
+    pub unjudged: bool,
 }
 
 impl Default for BooleanOptions {
     fn default() -> Self {
-        BooleanOptions { fuzzy: 0.0, glue: Glue::Off, unify: false, parallel: true, obb: false, scaled: false, tools_touch: false, takes_open: false }
+        BooleanOptions { fuzzy: 0.0, glue: Glue::Off, unify: false, parallel: true, obb: false, scaled: false, tools_touch: false, takes_open: false, unjudged: false }
     }
 }
 
@@ -294,7 +297,7 @@ fn boolean_once(op: BooleanOp, objects: &[Shape], tools: &[Shape], opts: &Boolea
         Some(dir) => crate::bool_corpus::record(&dir, op, objects, tools, opts, run),
         None => run(),
     }?;
-    if op == BooleanOp::Cut {
+    if op == BooleanOp::Cut && !opts.unjudged {
         // A cut that can't be right (core's fillet setbacks of user flow 3: OCCT's results took nothing, or 53 mm³ where
         // the tool met 9.5, all valid to its checker): ours again by OCCT's, then either again with a fuzzy tolerance,
         // else an error. OCCT's also along sampled lines.
@@ -436,6 +439,11 @@ pub fn impossible_cut(objects: &[Shape], tools: &[Shape], res: &OpResult) -> Opt
         return None;
     }
     area.is_some_and(|area| change.abs() + error < 1e-7 * area).then_some("the cut has a tool's face but took nothing away")
+}
+
+/// Whether nothing speaks against a cut of `objects` by `tools`, as [`boolean`] judges one by OCCT.
+pub fn right_cut(objects: &[Shape], tools: &[Shape], res: &OpResult) -> bool {
+    impossible_cut(objects, tools, res).is_none() && !cut_differs(objects, tools, &res.shape, 16) && !wrong_cut(objects, tools, &res.shape)
 }
 
 const LEFT_OPEN: &str = "the cut left an open edge";
