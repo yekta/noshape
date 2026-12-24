@@ -2,18 +2,22 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-24 12:14 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-24 12:19 UTC.
 
-## RESUME HERE (12-24 12:14 UTC)
+## RESUME HERE (12-24 12:19 UTC)
 0. RULE (DECISIONS f9aa846dca): before a Boolean, fillet or volume land: tools/parity/feature_times.py over every document, v0.4.111's released CLI against the change's release build, on one quiet Mac
    (ymini2 bool-keep/s2t: R110, R111, MAIN = before shell2c, SH2D = shell2c, STK = main's stack, LATE, ONE, FIX; shp/all = 195 documents, with cli-suppress-stall, cli-suppress-segv, cli-delete-crash and cli-draft-segv
    in it for good: their Shells caught shell2c's slowdown; `tools/turns.py <rounds> <dirs,comma> <doc> <feature>` times one feature in turns); private documents on vibe2 only. ("c2/" = /root/bool-scratch/c2.)
    Every Shell change (lead, qa): on vibe2 `~/bin/slot bash ~/keep/qa/picks/shellpicks.sh <cli>` (MMS=1 or 2 for one size a ticket); a pick near the 30 s of CPU again alone with onepick.py.
 1. P0 SHELL-LOFT-REFUSED (from qa): the wall check (cf0df0bac0) refused loftmir-loft's right Shell: OCCT's solid classifier took 21 of 100 points in the middle of its walls as outside. FIX = parked/bool-loftwall
    (worktree bool-races; ac4db7dcc1 is the same patch): a point the classifier calls outside is asked again by rays in six directions, and only a majority of rays that say so refuses the body. In the release candidate
-   v0.4.112 (8540ef5503). Passed: kernel 762, model 865, 195 documents' shapes 0 differ from the stack's, shellpicks 1 mm (652 picks, 0 worse). RUNNING on vibe2 (unit bool-loftv, c2/loftv.out, loftpicks.txt):
-   shellpicks 2 mm, then the 211 cases (loft211.txt against stk2.txt with /root/bool-scratch/shccmp.py). Send both to the lead and qa, then LAND it (unit bool-land-loft), then 2. qa's list of picks never tried comes in
-   /root/qa-scratch/compat/15408ccc-shellgap.txt: run its NEVER TRIED lines alone.
+   v0.4.112 (8540ef5503). GREEN: kernel 762, model 865, 195 documents' shapes 0 differ from the stack's, the 211 cases 0 differ (127 build), shellpicks 1 mm (652 picks, 0 worse) and 2 mm (787 picks) but for four picks where
+   vibe2's earlyoom ended the CLI (SIGTERM, 12:06:48-12:07:25; each alone gives v0.4.111's error).
+   LAST CHECK RUNNING since 12:18: those three documents in the full run's order, the fix and v0.4.111, one CLI for all picks and a fresh one per pick (unit bool-crash4, c2/crash4.out says ALL-DONE; vibe2
+   ~/tmp/bool/crash/{seq-fix,seq-old,fresh}.txt, look for DIED (its rc), WORSE, PICKMATRIX-DONE, and `mem` growing from pick to pick). THE LEAD'S STEPS: (a) passed: 2 mm counts as green, tell qa; a CLI that dies with -11 or -6 is a
+   P0, tell the lead at once with its stack; -15 is the machine: repeat that pick. (b) Then LAND it (rebase bool-races, unit bool-land-loft; no other gate needed), then 2. (c) Then 3, its gate by 23:00 at the latest.
+   qa's list of picks never tried comes in /root/qa-scratch/compat/15408ccc-shellgap.txt: run its NEVER TRIED lines alone with onepick.py. The lead also wants shellpicks.sh and pickmatrix.py (qa's) to print a dead CLI's exit
+   code and try a pick again once after -15, the second time NOT MEASURED: a patched client is in vibe2 ~/tmp/bool/crash/pm/nscli.py; agree on it with qa.
 2. TWO T2 TESTS = parked/bool-t2tests (directory bool-hand): the race in Shell's threads (a moved block with one free-form corner and 15 through holes, 200 Shells in a child; without the fixes a crash in every try), and the
    crossing grooves (T2 bool_patterns::crossing_helical_grooves): ours holds the exact volume 7.779327e-5 m3 to 1e-6; OCCT's own body is 1.6e-5 off (its groove faces 0.5 % smaller, by both ways of measuring a volume), so it is
    compared at 1e-4. Why it passed on 12-22 and 12-23 isn't known; it is NOT 008689e484, as this file said. Rebase and land after 1.
@@ -21,7 +25,8 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-24 12:14 UT
    parked/bool-late 11bdb972df put it last for every Shell and FAILED its gate on spark (12-24, the replay's 2,524 cases and 200 documents the same): the cup with a bent hose then has the slabs before it, 27-30 s ("shell
    took too long"). NEW RULE: the first try says at which faces' sheets it broke; when a few points show that sheet bounds the cavity, leaving sheets out can't help, so the second try waits until after the other ways; else
    it comes at once, and waits all the same if none of those faces' sheets turns out dead. Nothing is lost, only the order. With it "points quicker" (a615f25f27) and fold_case's count of steps and ways (no luck by a quick machine).
-   Compiles; ITS FIRST BUILD AND TESTS run on ymini (unit bool-p1a, c2/p1a.out; bool-keep/p1: CLIs R111, STK, P1, the four documents). THEN: the six slow Shells (suppress-stall 3 and 7, suppress-segv 2 and 6, delete-crash 1 and 2,
+   Uncommitted in bool-sleeve on top of a WIP commit; compiles with both g++. ITS FIRST BUILD AND TESTS run on ymini (unit bool-p1a, c2/p1a.out and p1a.log; bool-keep/p1: CLIs R111, STK, P1, the four documents); then `bash c2/p1b.sh`
+   there (debug laps and turns.py under tlock.py; ymini is qa's again from 14:15). fold_case's limit of 400,000 steps is a guess: set it from the steps the tests print. THEN: the six slow Shells (suppress-stall 3 and 7, suppress-segv 2 and 6, delete-crash 1 and 2,
    draft-segv 7), the cups and the 211 cases three times each, on a busy machine too; tell the lead when the gate can start (spark, SLOT_FIRST=1, by 23:00 at the latest; spark is free of qa from about 15:00).
    ms on ymini2 (R111 / STK / points quicker alone): stall 3 110/400/309, stall 7 162/356/341, segv 6 86/191/185, segv 2 429/494/494, delete-crash 1 416/549/517, draft-segv 7 888/976/969. delete-crash Shell 1 (an error in
    v0.4.111 too) may stay 0.1 s slower. A step limit on the slabs is no way out: a ScopedWork makes OCCT's pairs run on one thread, slab Shells up to twice as slow.
@@ -41,8 +46,8 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-24 12:14 UT
    e1140496de966138. core's draft fix goes into a gate as its own commit when core says it's ready.
    RULE: the machine the agents run on stays free (DECISIONS 7cb755fa3f): no replays or heavy runs there.
 - LANDED 12-24: 10a2443a63 and the seven before it (both race fixes, the cheaper second try, Chamfer 6, the sleeve, the points on all threads). The first race could crash any moved part with a free-form face and holes in v0.4.90 to v0.4.111.
-- CLEANUP as things land: worktrees bool-races, bool-hand, bool-sleeve, the gate copies (bool-gate-base-spark, bool-races-gate-spark, bool-sleeve-gate-spark) and their host copies; ymini bool-keep/{hem,slow,s2o,loft,p1}; ymini2 bool-keep/rec1224,
-  s2t/{SLV,CHAM,STK,BAc,LATE,ONE,FIX,cr,st,wk-dbg} (R111, MAIN, SH2D stay until the lead says), ~/noshape-host/bool-hose.log; vibe2 ~/tmp/bool/{walls,loft,loft.sh,slv,hem42} (private); c2/{brep-t,slvd,nos,pr,seam,hem,slow,core,fx,res,loft},
+- CLEANUP as things land: worktrees bool-races, bool-hand, bool-sleeve, their host copies (the three gate copies are gone, 12-24); ymini bool-keep/{hem,slow,s2o,loft,p1}; ymini2 bool-keep/rec1224,
+  s2t/{SLV,CHAM,STK,BAc,LATE,ONE,FIX,cr,st,wk-dbg} (R111, MAIN, SH2D stay until the lead says), ~/noshape-host/bool-hose.log; vibe2 ~/tmp/bool/{walls,loft,loft.sh,slv,hem42,crash,crash4.txt} (private); c2/{brep-t,slvd,nos,pr,seam,hem,slow,core,fx,res,loft},
   /root/tmp/bool/{fuse6,two} (private, here); parked/{bool-back,bool-shell2b,bool-s1,bool-uf3,bool-hem}.
 - CONTEXT: end the turn at 180k.
 - LANDED: SHELL S1 04d20d23ae, S2 a26cdd56e2, the knurls 1061e08ee5, CORE-VOL 08640d929b.
