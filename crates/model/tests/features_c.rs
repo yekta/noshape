@@ -2066,6 +2066,25 @@ fn move_face_rotate_keeps_the_tilted_faces_edge_directions() {
     }
 }
 
+/// Move face Rotate that turns a side past the face it's turned about (100 degrees about its bottom edge) is an error, as
+/// live's (mf132-rotate-100): the plane is the one 80 degrees the other way gives, with the part on its wrong side.
+#[test]
+fn move_face_rotated_past_its_neighbour_is_an_error() {
+    for angle in ["100 deg", "-100 deg", "260 deg"] {
+        let mut s = block();
+        let r = s.ok();
+        let left = face_at(&r, 0, DVec3::new(0.0, mm(25.0), mm(12.5)));
+        let axis = edge_mid(&r, DVec3::new(0.0, mm(25.0), 0.0));
+        s.add("moveFace", move |p| {
+            p.set("moveFaces", q(left));
+            p.set("moveFaceType", en("ROTATE"));
+            p.set("axis", q(axis));
+            p.set("angle", expr(angle));
+        });
+        assert_eq!(s.last_status(), (FeatureStatus::Error, "Could not transform selected faces as requested.".to_string()), "{angle}");
+    }
+}
+
 /// Live c2-genesis-trunk-hanger Split 4: the straight edges a plane splits into faces run toward the + side of their
 /// largest component, whichever way the face looks (its edges along y run +y on faces tilted either way).
 #[test]

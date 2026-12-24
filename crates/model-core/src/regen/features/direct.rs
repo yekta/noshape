@@ -535,12 +535,24 @@ pub fn move_face(ev: &mut EvalCtx) -> FResult<()> {
             if shapes.iter().all(|f| f.is_planar()) {
                 // Tilt planar faces: replace each with its rotated plane.
                 let extent = ev.model_extent();
+                let mut tilted = Vec::new();
                 for (f, &fi) in shapes.iter().zip(&faces) {
                     let Some(pl) = f.face_plane()? else { continue };
                     let rp = k::Plane::new(m.transform_point3(pl.origin), m.transform_vector3(pl.unit_normal()), m.transform_vector3(pl.unit_x()));
                     let template = k::make_plane_face(&rp, -extent, extent, -extent, extent)?;
                     let name = body.faces[fi].clone();
                     replace_with(ev, bi, &name, &template, 1.0).map_err(|_| fe(failed_msg))?;
+                    tilted.push(rp);
+                }
+                // Turned past a neighbour (a side 100° about its top edge), the face would have the part on its other side:
+                // an error, as live (mf132-rotate-100).
+                let faces_against = |shape: &k::Shape, t: &k::Plane| {
+                    let n = t.unit_normal();
+                    let planes = shape.faces().into_iter().filter_map(|f| f.face_plane().ok()?);
+                    planes.filter(|p| p.unit_normal().dot(n) < -1.0 + 1e-9 && (p.origin - t.origin).dot(n).abs() < 1e-7).count()
+                };
+                if tilted.iter().any(|t| faces_against(&ev.ctx.bodies[bi].shape, t) > faces_against(&body.shape, t)) {
+                    return err(failed_msg);
                 }
                 keep_edge_senses(ev, bi, &body)?;
             } else if !tweak(ev, bi, &faces, &m) {
