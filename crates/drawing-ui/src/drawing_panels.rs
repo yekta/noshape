@@ -89,7 +89,7 @@ impl DrawingEditor {
                 .cursor_pointer()
                 .border_1()
                 .border_color(pal.border_strong)
-                .map(noshape_ui::pane_button)
+                .map(|d| noshape_ui::edge_cell(d, on))
                 .child(crate::assets::icon(icon, 20., cx))
                 .tooltip(crate::ui::tooltip(tip))
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
@@ -98,7 +98,6 @@ impl DrawingEditor {
         };
         let rp = self.right_panel;
         v_flex()
-            .id("dr-panel-strip")
             .absolute()
             // Live drawing/95: centred on the canvas (icons at y 511 / 545 /
             // 578 / 612 between the toolbar and the tab bar): 4 × 34 px rows
@@ -106,6 +105,8 @@ impl DrawingEditor {
             .top(relative(0.5))
             .mt(px(-66.))
             .right(px(if open { PANEL_W - 1. } else { -1. }))
+            .map(|d| noshape_ui::edge_strip(d, 4, if open { PANEL_W } else { 0. }))
+            .id("dr-panel-strip")
             .occlude()
             // Live order (drawing/09).
             .child(btn("drp-insp", "inspection-table", "Inspection table", Some(RightPanel::InspectionTable), rp == Some(RightPanel::InspectionTable), cx))

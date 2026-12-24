@@ -852,7 +852,7 @@ impl AssemblyView {
         use noshape_model::assembly::config::param as cp;
         let body = v_flex()
             .pb(px(1.))
-            .child(div().id("mcd-origin-type-tt").w(noshape_ui::row_width(194.)).h(px(28.)).tooltip(crate::ui::tooltip("Origin type")).child(s.origin_sel.clone()))
+            .child(div().id("mcd-origin-type-tt").w(noshape_ui::row_width(194.)).h(noshape_ui::select_height(28.)).tooltip(crate::ui::tooltip("Origin type")).child(s.origin_sel.clone()))
             .child(origin)
             .children(between_field)
             .child(div().h(px(5.)))
@@ -885,7 +885,7 @@ impl AssemblyView {
                 d.child(cfg("mcd-cfg-x", axis_row("xyz-along-x", &s.inputs[0], 0, cx).into_any_element(), cp::TRANSLATION[0], Some(s.inputs[0].read(cx).state().clone())))
                     .child(cfg("mcd-cfg-y", axis_row("xyz-along-y", &s.inputs[1], 1, cx).into_any_element(), cp::TRANSLATION[1], Some(s.inputs[1].read(cx).state().clone())))
                     .child(cfg("mcd-cfg-z", axis_row("xyz-along-z", &s.inputs[2], 2, cx).into_any_element(), cp::TRANSLATION[2], Some(s.inputs[2].read(cx).state().clone())))
-                    .child(cfg("mcd-cfg-axis", div().id("mcd-rot-axis-tt").w(noshape_ui::row_width(194.)).h(px(28.)).tooltip(crate::ui::tooltip("Rotation axis")).child(s.axis_sel.clone()).into_any_element(), cp::ROTATION_AXIS, None))
+                    .child(cfg("mcd-cfg-axis", div().id("mcd-rot-axis-tt").w(noshape_ui::row_width(194.)).h(noshape_ui::select_height(28.)).tooltip(crate::ui::tooltip("Rotation axis")).child(s.axis_sel.clone()).into_any_element(), cp::ROTATION_AXIS, None))
                     .child(cfg("mcd-cfg-rot", value_row("Rotation angle", &s.inputs[3]).into_any_element(), cp::ROTATION, Some(s.inputs[3].read(cx).state().clone())))
             })
             .child(
