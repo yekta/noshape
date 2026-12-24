@@ -89,7 +89,7 @@ fn extending_a_missing_theme_or_in_a_circle() {
 fn themes_can_be_read() {
     let known: [(&str, &[&str]); 2] = [
         ("classic-light", &["text.faint on surface.app", "text.faint on surface.panel", "text.faint on surface.raised", "text.faint on surface.control", "border.control on surface.panel", "action.text on action.hover", "success.text on success.soft", "warning.fill on surface.panel", "dimension.configured on view3d.background"]),
-        ("classic-dark", &["text.faint on surface.app", "text.faint on surface.panel", "text.faint on surface.raised", "text.faint on surface.control", "action.text on action.fill", "action.text on action.hover", "action.text on action.pressed", "danger.text on danger.soft"]),
+        ("classic-dark", &["text.faint on surface.app", "text.faint on surface.panel", "text.faint on surface.raised", "text.faint on surface.control", "action.text on action.hover", "danger.text on danger.soft"]),
     ];
     let mut bad = Vec::new();
     for (name, _) in SHIPPED {
@@ -98,6 +98,19 @@ fn themes_can_be_read() {
         bad.extend(new.map(|s| format!("{name}: {} is {:.2}:1, needs {}:1", s.pair, s.ratio, s.needed)));
     }
     assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
+/// `classic.txt` holds what v0.4.111 drew for every colour of a screen: role, light, dark (`#rrggbbaa`). A role that is
+/// new, or drawn by another screen from now on, gets the colour that screen had in v0.4.111, on both sides: a typed-in
+/// `rgb(..)` went through `[bridge-hex]` in dark, an `rgb_static(..)` and a role of `[bridge]` did not.
+#[test]
+fn classic_draws_v0_4_111s_colours() {
+    let (light, dark) = (parse::colors("classic-light"), parse::colors("classic-dark"));
+    let shown = |c: Option<&Color>| c.map_or("-".to_string(), |c| format!("#{:06x}{:02x}", c.hex(), (c.a * 255.0).round() as u8));
+    let ours: std::collections::BTreeSet<String> = light.keys().chain(dark.keys()).map(|k| format!("{k} {} {}", shown(light.get(k)), shown(dark.get(k)))).collect();
+    let theirs: std::collections::BTreeSet<String> = include_str!("classic.txt").lines().map(str::to_string).collect();
+    let wrong: Vec<String> = ours.difference(&theirs).map(|l| format!("+ {l}")).chain(theirs.difference(&ours).map(|l| format!("- {l}"))).collect();
+    assert!(wrong.is_empty(), "Classic no longer draws v0.4.111's colours (+ now, - v0.4.111):\n{}", wrong.join("\n"));
 }
 
 #[test]

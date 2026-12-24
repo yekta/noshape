@@ -10,6 +10,11 @@ pub fn modal<E: Styled>(dialog: E) -> E {
     dialog.rounded(px(look.radius)).border_color(paint(look.line))
 }
 
+/// A [`modal`] that draws its own title row, such as a release candidate.
+pub fn modal_form<E: Styled>(dialog: E) -> E {
+    modal(dialog).border_color(paint(t().modal.form_line))
+}
+
 /// How wide a dialog is whose body was laid out for `width`: roomier edges make it wider, not its body narrower.
 pub fn modal_width(width: f32) -> Pixels {
     px(width + 2. * (t().modal.pad - 10.))

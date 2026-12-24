@@ -110,6 +110,11 @@ pub fn strip_cell(cell: Stateful<Div>, any: bool, on: bool) -> Stateful<Div> {
         .when(on, |d| d.border_r_0())
 }
 
+/// The [`strip_cell`] that only closes what is open (the Repair panel's wrench).
+pub fn strip_close(cell: Stateful<Div>) -> Stateful<Div> {
+    strip_cell(cell, true, true).border_color(paint(t().bridge.border_strong))
+}
+
 /// The width of the floating look's tab for the list.
 const TAB: f32 = 10.;
 

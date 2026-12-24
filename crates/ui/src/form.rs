@@ -292,7 +292,7 @@ fn field_box(value: Stateful<Div>, focused: bool, error: bool, marks_hover: bool
             let accent = paint(t.accent.fill);
             value
                 .border_b(px(t.size.border))
-                .border_color(if error { paint(t.danger.fill) } else if focused { accent } else { paint(t.border.subtle) })
+                .border_color(if error { paint(t.form.error) } else if focused { accent } else { paint(t.border.subtle) })
                 .when(marks_hover && !error, |d| d.hover(move |d| d.border_color(accent)))
                 .when(focused && !error, |d| d.child(div().absolute().left_0().right_0().bottom_0().h(px(t.size.border)).bg(accent)))
         }
@@ -301,7 +301,7 @@ fn field_box(value: Stateful<Div>, focused: bool, error: bool, marks_hover: bool
             value
                 .rounded(px(t.radius.control))
                 .border(px(t.size.border))
-                .border_color(paint(if error { t.danger.fill } else if focused { t.border.focus } else { t.surface.control }))
+                .border_color(paint(if error { t.form.error } else if focused { t.border.focus } else { t.surface.control }))
                 .bg(paint(if focused { t.surface.panel } else { t.surface.control }))
                 .when(!focused, |d| d.hover(move |d| d.bg(hover)))
         }
@@ -447,7 +447,7 @@ pub fn group_box<E: Styled>(group: E, picks: bool, focused: bool, error: bool) -
     let t = t();
     let filled = t.field.style == FieldStyle::Filled;
     let (outline, fill) = if error {
-        (t.danger.fill, if picks { t.field.picking } else { t.danger.soft })
+        (t.form.error, if picks { t.field.picking } else { t.danger.soft })
     } else if focused {
         (if filled { t.border.focus } else { t.accent.fill }, if picks { t.field.picking } else { t.surface.panel })
     } else {

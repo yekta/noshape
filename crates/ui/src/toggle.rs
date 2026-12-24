@@ -5,11 +5,22 @@ use noshape_theme::BooleanStyle;
 
 /// A setting that is on or off: a switch at the row's end or a checkbox at its start, as the theme says.
 pub fn toggle(id: impl Into<ElementId>, label: impl IntoElement, on: bool, focused: bool, state: State) -> Stateful<Div> {
+    // Half a point under the middle of an odd row, on a whole one.
+    toggle_with(id, label, on, focused, state, t().size.border)
+}
+
+/// [`toggle`] of a dialog: a checkbox in the middle of its row.
+pub fn modal_toggle(id: impl Into<ElementId>, label: impl IntoElement, on: bool) -> Stateful<Div> {
+    toggle_with(id, label, on, false, State::Idle, 0.)
+}
+
+/// `drop`: how far under the middle the checkbox stands.
+fn toggle_with(id: impl Into<ElementId>, label: impl IntoElement, on: bool, focused: bool, state: State, drop: f32) -> Stateful<Div> {
     let t = t();
     let row = line(0.).min_h(px(t.size.row)).text_size(px(t.font.size.body));
     let row = match t.boolean.style {
         BooleanStyle::Switch => row.w_full().min_w_0().gap(px(t.space.sm)).text_color(paint(t.text.primary)).child(div().flex_1().min_w_0().truncate().child(label)).child(switch(on, focused, state)),
-        BooleanStyle::Checkbox => row.flex_none().px(px(t.space.xs)).gap(px(t.space.xs)).text_size(px(t.boolean.text)).text_color(paint(t.boolean.ink)).child(checkbox(on, focused, state)).child(label),
+        BooleanStyle::Checkbox => row.flex_none().px(px(t.space.xs)).gap(px(t.space.xs)).text_size(px(t.boolean.text)).text_color(paint(t.boolean.ink)).child(checkbox(on, focused, state).mt(px(drop))).child(label),
     };
     let hover = paint(match t.boolean.style {
         BooleanStyle::Switch => t.text.primary,
@@ -85,8 +96,6 @@ fn checkbox(on: bool, focused: bool, state: State) -> Div {
         .items_center()
         .justify_center()
         .relative()
-        // Half a point under the middle of an odd row, on a whole one.
-        .mt(px(t.size.border))
         .size(px(t.size.icon_small))
         .rounded(px(t.boolean.radius))
         .border(px(t.size.border))

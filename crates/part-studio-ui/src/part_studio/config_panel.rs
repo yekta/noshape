@@ -3735,7 +3735,7 @@ impl PartStudioView {
                 d.child(
                     div()
                         .id("panel-repair")
-                        .map(|d| noshape_ui::strip_cell(d, true, true))
+                        .map(noshape_ui::strip_close)
                         .child(crate::assets::icon("repair", 20., cx))
                         .map(|d| crate::ui_script::mark(d, || "button:Repair panel".into()))
                         .tip("Repair panel", crate::ui::TipSide::Left)
