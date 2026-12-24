@@ -6761,6 +6761,7 @@ impl PartStudioView {
                     .text_size(px(13.))
                     .text_color(pal.text_muted)
                     .whitespace_nowrap()
+                    .map(noshape_ui::corner_values_alone)
                     .child(h_flex().items_center().children(icon).children(first))
                     .children(items)
                     .into_any_element(),
