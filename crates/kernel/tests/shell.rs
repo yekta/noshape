@@ -2633,6 +2633,52 @@ fn sleeves_one_wall_thick_stay_whole() {
     }
 }
 
+/// A square lofted to a circle, and its Shell with the circle's face removed (loft-mirror-shelled.brep: right, of v0.4.111's
+/// volume).
+fn lofted_and_shelled() -> (Shape, Vec<Shape>, Shape) {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell");
+    let read = |name: &str| read_brep(&dir.join(name)).unwrap();
+    let part = read("loft-mirror.brep");
+    let top = faces_where(&part, |c| (c - DVec3::new(8e-3, 10e-3, 20e-3)).length() < 1e-6);
+    assert_eq!(top.len(), 1);
+    (part, top, read("loft-mirror-shelled.brep"))
+}
+
+/// Shell's check for a wall under each kept face lets a right body through and refuses one without a wall, on free-form
+/// faces (OCCT's classifier took the middle of the loft's wall for outside, and Shell gave an error) and on a sleeve
+/// (which once vanished).
+#[test]
+fn a_shells_wall_check_refuses_only_a_missing_wall() {
+    set_working_scale(1000.0).unwrap();
+    let mm = 1e-3;
+    let keeps = |part: &Shape, removed: &[Shape], result: &Shape| shell_keeps_its_wall(part, removed, result, mm, ShellSide::Inside).unwrap();
+    let (loft, top, shelled) = lofted_and_shelled();
+    assert!((vol(&shelled) * 1e9 - 1548.3638).abs() < 1e-3);
+    assert!(keeps(&loft, &top, &shelled), "the loft's Shell is right");
+    let holed = cut(&shelled, &bx([5.0 * mm, -1.0 * mm, 6.0 * mm], [14.0 * mm, 4.0 * mm, 15.0 * mm])).unwrap().shape;
+    assert!(vol(&holed) < vol(&shelled) - 50e-9);
+    assert!(!keeps(&loft, &top, &holed), "a piece of the loft's wall is missing");
+
+    let block = |a: f64, z: [f64; 2]| bx([-a * mm, -a * mm, z[0] * mm], [a * mm, a * mm, z[1] * mm]);
+    let sleeve = cut(&cyl_z(0.0, 0.0, 19.0 * mm, 7.0 * mm, 16.0 * mm), &cyl_z(0.0, 0.0, 20.0 * mm, 6.0 * mm, 16.0 * mm)).unwrap().shape;
+    let part = fuse(&block(20.0, [0.0, 20.0]), &sleeve).unwrap().shape;
+    let bottom = faces_where(&part, |c| c.z.abs() < 1e-9);
+    assert_eq!(bottom.len(), 1);
+    let without = cut(&block(20.0, [0.0, 20.0]), &block(19.0, [-1.0, 19.0])).unwrap().shape;
+    assert!(!keeps(&part, &bottom, &without), "the sleeve is missing");
+    assert!(keeps(&part, &bottom, &fuse(&without, &sleeve).unwrap().shape), "the sleeve is there");
+}
+
+/// The same loft shelled as a user does, by the slabs (7 s on a Mac, up to 33 s of CPU on a server).
+#[test]
+#[ignore = "T2: 7 to 33 s"]
+fn a_lofts_shell_isnt_refused_for_its_wall() {
+    set_working_scale(1000.0).unwrap();
+    let (loft, top, _) = lofted_and_shelled();
+    let r = with_blend_budget(200.0, || shell_solid(&loft, &top, 1e-3, ShellSide::Inside, ShellMethod::Auto)).unwrap().shape;
+    assert!(r.is_valid() && (vol(&r) * 1e9 - 1548.3638).abs() < 0.01, "{} mm3 by {}", vol(&r) * 1e9, last_shell_path());
+}
+
 /// A block with a sleeve on it, its hole ending on the block or going through: the sleeve stays solid where it is one
 /// wall thick as where it is thicker (live's volumes: live/bool/sleeve-shell-1223).
 #[test]
