@@ -1493,6 +1493,9 @@ impl Workspace {
                             let msg = match written {
                                 Ok(p) if store => {
                                     let name = crate::part_studio::export::store_written(&doc, id, &p, cx);
+                                    if options == 2 {
+                                        noshape_ops::export::remove_store_scratch(&p);
+                                    }
                                     DocEvent::Info(format!("Stored {name}"))
                                 }
                                 Ok(p) => DocEvent::Info(format!("Exported {}", p.display())),
@@ -1506,12 +1509,10 @@ impl Workspace {
             };
             // Options › Store file in a new tab: no download.
             if options == 2 {
-                let dir = std::env::temp_dir().join(format!("noshape-store-{}", std::process::id()));
-                if let Err(e) = std::fs::create_dir_all(&dir) {
-                    doc.update(cx, |_, cx| cx.emit(DocEvent::Error(format!("Export failed: {e}"))));
-                    return;
+                match noshape_ops::export::store_scratch(&file) {
+                    Ok(path) => run(path, true, cx),
+                    Err(e) => doc.update(cx, |_, cx| cx.emit(DocEvent::Error(format!("Export failed: {e}")))),
                 }
-                run(dir.join(&file), true, cx);
                 return;
             }
             crate::files::request_save_path("Export", file, ext, window, cx, move |path, cx| run(path, options == 1, cx));

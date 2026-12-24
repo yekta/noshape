@@ -251,11 +251,11 @@ fn write_out_named(od: &mut crate::OpenDoc, tab: noshape_model::document::TabId,
     let (download, store) = options_arg(a)?;
     let mut file = match a.opt_str("file")? {
         Some(f) => std::path::PathBuf::from(f),
-        None if !download => store_dir()?.join(tab_name),
+        None if !download => store_scratch(tab_name)?,
         None => return Err(OpError::param("file", "required (or options \"store\")")),
     };
     if !download && a.opt_str("file")?.is_some() {
-        file = store_dir()?.join(file.file_name().unwrap_or_default());
+        file = store_scratch(file.file_name().unwrap_or_default())?;
     }
     if file.extension().is_none() {
         file.set_extension(format.ext());
@@ -272,7 +272,7 @@ fn write_out_named(od: &mut crate::OpenDoc, tab: noshape_model::document::TabId,
     if download {
         reply["file"] = json!(out.display().to_string());
     } else {
-        let _ = std::fs::remove_file(&out);
+        crate::export::remove_store_scratch(&out);
     }
     Ok(reply.into())
 }
@@ -288,10 +288,8 @@ pub(super) fn options_arg(a: &Args) -> Result<(bool, bool), OpError> {
 }
 
 /// Where a stored-only export is written before it becomes a file tab.
-pub(super) fn store_dir() -> Result<std::path::PathBuf, OpError> {
-    let d = std::env::temp_dir().join(format!("noshape-store-{}", std::process::id()));
-    std::fs::create_dir_all(&d).map_err(|e| OpError::new("io", format!("{}: {e}", d.display())))?;
-    Ok(d)
+pub(super) fn store_scratch(file: impl AsRef<std::path::Path>) -> Result<std::path::PathBuf, OpError> {
+    crate::export::store_scratch(file).map_err(|e| OpError::new("io", format!("Export failed: {e}")))
 }
 
 /// Keep the exported file `path` as a file tab right after `tab` ("Store <file>").

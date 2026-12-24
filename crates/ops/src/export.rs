@@ -1436,6 +1436,24 @@ fn crc32(data: &[u8]) -> u32 {
     !crc
 }
 
+/// Options › Store file in a new tab: where an export is written before it is kept as a tab, a folder of its own per
+/// export (two of one name at once would otherwise read and delete each other's file).
+pub fn store_scratch(file: impl AsRef<std::path::Path>) -> std::io::Result<std::path::PathBuf> {
+    static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let dir = std::env::temp_dir().join(format!("noshape-store-{}-{n}", std::process::id()));
+    std::fs::create_dir_all(&dir)?;
+    Ok(dir.join(file))
+}
+
+/// Remove an export written to a [`store_scratch`] path, with its folder.
+pub fn remove_store_scratch(written: &std::path::Path) {
+    let _ = std::fs::remove_file(written);
+    if let Some(dir) = written.parent() {
+        let _ = std::fs::remove_dir(dir);
+    }
+}
+
 /// Export Options › "Store file in a new tab" (and "Download and store"):
 /// the exported file becomes a file tab directly after the exported tab
 /// (live: "Part 1 Drawing 1.dwt" right after the drawing; the exported tab
@@ -1718,6 +1736,17 @@ impl Look {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn two_stored_exports_of_one_name_keep_apart() {
+        let (a, b) = (super::store_scratch("Part 1.pdf").unwrap(), super::store_scratch("Part 1.pdf").unwrap());
+        std::fs::write(&a, "a").unwrap();
+        std::fs::write(&b, "b").unwrap();
+        super::remove_store_scratch(&a);
+        assert!(!a.parent().unwrap().exists());
+        assert_eq!(std::fs::read(&b).unwrap(), b"b");
+        super::remove_store_scratch(&b);
+    }
+
     #[test]
     fn crc32_matches_reference() {
         assert_eq!(super::crc32(b"123456789"), 0xcbf4_3926);

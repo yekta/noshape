@@ -1332,15 +1332,15 @@ fn export(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let ext = if zip { "zip" } else { format.ext() };
     let path = match a.opt_str("file")? {
         Some(f) if download => std::path::PathBuf::from(f),
-        Some(f) => super::export::store_dir()?.join(std::path::Path::new(f).file_name().unwrap_or_default()),
-        None if !download => super::export::store_dir()?.join(format!("{name}.{ext}")),
+        Some(f) => super::export::store_scratch(std::path::Path::new(f).file_name().unwrap_or_default())?,
+        None if !download => super::export::store_scratch(format!("{name}.{ext}"))?,
         None => return Err(OpError::param("file", "required (or options \"store\")")),
     };
     let path = path.as_path();
     std::fs::write(path, &bytes).map_err(|e| OpError::new("io", format!("writing {}: {e}", path.display())).with_param("file"))?;
     let stored = if store { Some(super::export::store_tab(od, tab, path)?) } else { None };
     if !download {
-        let _ = std::fs::remove_file(path);
+        crate::export::remove_store_scratch(path);
     }
     let mut reply = json!({ "bytes": bytes.len(), "sheets": sheets.len(), "zip": zip });
     if download {

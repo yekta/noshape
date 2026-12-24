@@ -4,23 +4,17 @@
 use crate::doc_model::DocModel;
 use gpui_kit::{App, AppContext as _, Entity};
 use noshape_model::document::TabId;
+use noshape_ops::export::{remove_store_scratch, store_scratch};
 use std::path::{Path, PathBuf};
-
-/// Options › Store file in a new tab: the scratch path an export is written to before it is kept as a tab.
-fn scratch(file: &str) -> std::io::Result<PathBuf> {
-    let dir = std::env::temp_dir().join(format!("noshape-store-{}", std::process::id()));
-    std::fs::create_dir_all(&dir)?;
-    Ok(dir.join(file))
-}
 
 /// Options › Store file in a new tab: write the export to a temporary file
 /// (`write` returns the file written: a .zip for individual files) and keep
 /// it as a file tab after `tab` (shared with the agent API:
 /// `noshape_ops::export::store_file_tab`). Returns the stored file's name.
 pub fn store_export(doc: &Entity<DocModel>, tab: TabId, file: &str, write: impl FnOnce(&Path) -> anyhow::Result<PathBuf>, cx: &mut App) -> anyhow::Result<String> {
-    let written = write(&scratch(file)?)?;
+    let written = write(&store_scratch(file)?)?;
     let name = store_written(doc, tab, &written, cx);
-    let _ = std::fs::remove_file(&written);
+    remove_store_scratch(&written);
     Ok(name)
 }
 
@@ -61,7 +55,7 @@ pub fn export_in_background(doc: Entity<DocModel>, tab: TabId, job: ExportJob, w
     let ExportJob { name, file, options, download } = job;
     let store = download.is_none() || options == 1;
     let scratch_file = download.is_none();
-    let target = match download.map_or_else(|| scratch(&file), Ok) {
+    let target = match download.map_or_else(|| store_scratch(&file), Ok) {
         Ok(p) => p,
         Err(e) => return notify_export(&name, Err(e.into()), cx),
     };
@@ -74,7 +68,7 @@ pub fn export_in_background(doc: Entity<DocModel>, tab: TabId, job: ExportJob, w
                     store_written(&doc, tab, &written, cx);
                 }
                 if scratch_file {
-                    let _ = std::fs::remove_file(&written);
+                    remove_store_scratch(&written);
                 }
             });
             notify_export(&name, done, cx);
