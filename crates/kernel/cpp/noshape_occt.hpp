@@ -1145,6 +1145,7 @@ uint64_t                 last_slab_work();
 bool                     shell_keeps_its_wall(const OcShape& solid, const OcShapeList& removed, const OcShape& result, double thickness, bool outward);
 rust::String             last_shell_ways();
 uint64_t                 last_sheet_work();
+bool                     shell_opens_somewhere(const OcShape& solid, const OcShapeList& removed, const OcShape& result, double thickness);
 OpOut                    op_unify_whole(const OcShape& s);
 OpOut                    op_unify_precise(const OcShape& s);
 rust::String             last_boolean_path();

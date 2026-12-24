@@ -855,6 +855,8 @@ pub(crate) mod ffi {
         /// The ways this thread's last op_shell_solid tried, in order, and the steps its offset sheets took.
         fn last_shell_ways() -> String;
         fn last_sheet_work() -> u64;
+        /// Whether `result` is open right behind one of the removed faces of `solid` (a Shell's own check).
+        fn shell_opens_somewhere(solid: &OcShape, removed: &OcShapeList, result: &OcShape, thickness: f64) -> Result<bool>;
         fn op_unify_whole(s: &OcShape) -> Result<OpOut>;
         fn op_unify_precise(s: &OcShape) -> Result<OpOut>;
         /// NOSHAPE_KERNEL_PROFILE: prints the calls since the last mark under `label` and starts again (an empty
