@@ -3725,6 +3725,8 @@ fn parting_line_draft_on_curves_as_live() {
         let v = volume(&r, 0) * 1e9;
         eprintln!("{case}: {v:.7} mm³ (live {volume_mm3})");
         assert_eq!(b.shape.faces().len(), n_faces, "{case}");
+        // The drafted faces are B-splines (live: SPLINE).
+        let drafted: Vec<k::Shape> = b.shape.faces().into_iter().filter(|f| matches!(f.face_surface(), Ok(k::Surface::BSpline { .. }))).collect();
         // Live's samples within the part lie on our drafted faces (some are
         // beyond the trimmed face), where the normal is 5° (10°) off the
         // plane perpendicular to the pull.
@@ -3735,24 +3737,14 @@ fn parting_line_draft_on_curves_as_live() {
             if pt.z < lo + mm(0.5) || pt.z > hi - mm(0.5) {
                 continue;
             }
-            // Our surface along the sample's radial line at its height.
-            let rl = (p[0] * p[0] + p[1] * p[1]).sqrt();
-            let dir = DVec3::new(p[0] / rl, p[1] / rl, 0.0);
-            let (mut lo_r, mut hi_r) = (rl - 0.5, rl + 0.5);
-            for _ in 0..50 {
-                let m = 0.5 * (lo_r + hi_r);
-                let q = DVec3::new(mm(dir.x * m), mm(dir.y * m), pt.z);
-                if b.shape.classify_point(q, 1e-12).unwrap() == k::PointClass::Inside { lo_r = m } else { hi_r = m }
-            }
             // Exact where the curve is level; ~1.3e-5 mm where it slopes:
             // live's surface is Parasolid's fit within its 1e-5 mm precision.
-            assert!((lo_r - rl).abs() < 5e-5, "{case}: live sample {p:?}: radius {rl} vs ours {lo_r}");
+            let off = drafted.iter().map(|f| f.project_point(pt).unwrap().distance).fold(f64::MAX, f64::min);
+            assert!(off < mm(5e-5), "{case}: live sample {p:?} is {off} m off our faces");
             checked += 1;
         }
         assert!(checked >= 3, "{case}: {checked} samples inside");
-        // The drafted faces: B-splines (live: SPLINE) whose normals are all
-        // 5° (A4: 5° and 10°) off the plane perpendicular to the pull.
-        let drafted: Vec<k::Shape> = b.shape.faces().into_iter().filter(|f| matches!(f.face_surface(), Ok(k::Surface::BSpline { .. }))).collect();
+        // Their normals are all 5° (A4: 5° and 10°) off the plane perpendicular to the pull.
         assert_eq!(drafted.len(), if matches!(case, "A3" | "A4") { 2 } else { 1 }, "{case}");
         for f in &drafted {
             let bb = f.uv_bounds().unwrap();
