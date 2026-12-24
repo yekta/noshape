@@ -8527,6 +8527,13 @@ impl SketchEditor {
                         // Keep the fixed/external point when merging.
                         let ext = data.sketch.entity(target).is_some_and(|e| e.external);
                         let (from, to) = if ext || !data.sketch.entity(id).is_some_and(|e| e.external) { (id, target) } else { (target, id) };
+                        // The dragged geometry goes onto the point, whose own stays (live2 hms1215-none-g-line_end s65: a
+                        // level line's end let go by an arc's centre, the line there as it was, the arc unmoved).
+                        let mut onto = data.sketch.clone();
+                        let _ = onto.drag(&[(DragHandle::Point(id), at)]);
+                        if to == target && [id, target].iter().all(|e| onto.point(*e).is_some_and(|q| q.distance(at) < 1e-9)) {
+                            data.sketch = onto;
+                        }
                         merged_into = data.sketch.merge_points(from, to).is_ok().then_some(to);
                         merged_into.is_some()
                     } else if let Drop::Level(h) = drop {
@@ -21786,6 +21793,30 @@ mod tests {
         let q = data.sketch.add_point(v(0.03, 0.01));
         drag(&mut ed, &mut data, v(0.03, 0.01), v(0.032, PX));
         assert!(data.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Coincident { a, b } if a == q && b == l)));
+    }
+
+    /// Live2 hms1215-none-g-line_end s65 (t1 to t3): a level line of a set length, its end let go 0.1 mm from an arc's centre: it lands
+    /// on it as long as it was, the arc unmoved.
+    #[test]
+    fn a_lines_end_dropped_on_an_arcs_centre_leaves_the_arc_as_live2_none_g() {
+        let (mut ed, mut d) = editor(Tool::Select);
+        ed.world_per_px = 0.275365e-3;
+        let c = v(-39.7903e-3, -33.3421e-3);
+        let arc = d.sketch.add_arc(c, v(-21.7538e-3, -21.8915e-3), v(-57.8267e-3, -21.8915e-3));
+        let l = d.sketch.add_line(v(-59.7542e-3, 20.2393e-3), v(-19.8263e-3, 20.2393e-3));
+        d.sketch.add_constraint(ConstraintKind::Horizontal { a: l, b: None }).unwrap();
+        d.sketch.add_constraint(ConstraintKind::Length { curve: l, value: 39.9279e-3 }).unwrap();
+        let end = d.sketch.endpoints(l).unwrap().1;
+        let from = d.sketch.point(end).unwrap();
+        ed.pointer_move(&mut d, from, false, false);
+        ed.tool_down(&mut d, from, Some(end), false, false);
+        for k in 1..=20 {
+            ed.tool_drag(&mut d, from.lerp(c + v(-0.04e-3, 0.08e-3), f64::from(k) / 20.0));
+        }
+        ed.tool_up(&mut d, c + v(-0.04e-3, 0.08e-3));
+        let centre = d.sketch.entity(arc).map(|e| e.geometry.clone()).and_then(|g| match g { noshape_sketch::Geometry::Arc { center, .. } => d.sketch.point(center), _ => None }).unwrap();
+        let (a, b) = line_of(&d.sketch, l).unwrap();
+        assert!(centre.distance(c) < 1e-7 && b.distance(c) < 1e-7 && a.distance(v(-79.7182e-3, -33.3421e-3)) < 1e-7, "{centre} {a} {b}");
     }
 
     /// Live2 (hms1215-none-g-point s65): a point dropped by an arc's midpoint takes MIDPOINT, not COINCIDENT on the arc;
