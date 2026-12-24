@@ -8279,8 +8279,9 @@ impl SketchEditor {
                     .filter_map(|(other, q)| {
                         let off = |p: DVec2, h: bool| seen(if h { DVec2::new(0.0, p.y - q.y) } else { DVec2::new(p.x - q.x + right, 0.0) });
                         let bottom_edge = |p: DVec2, h: bool| {
-                            let up = metric.as_ref().map_or(q.y - p.y, |m| (m.0 * DVec2::new(0.0, q.y - p.y)).y);
-                            handle_tip && h && up > 0.0 && off(p, h) >= r * (1.0 - 1e-9)
+                            // (The screen's y runs down.)
+                            let below = metric.as_ref().map_or(q.y - p.y, |m| (m.0 * DVec2::new(0.0, p.y - q.y)).y);
+                            handle_tip && h && below > 0.0 && off(p, h) >= r * (1.0 - 1e-9)
                         };
                         let within = |p: DVec2, h: bool| off(p, h) <= r * (1.0 + 1e-9) && !bottom_edge(p, h);
                         // Not where the drag found them level already (drag16-sk-arc-end: a semicircle's ends held on
@@ -15389,9 +15390,11 @@ mod tests {
             ((own_end.0 + 3.0, 127.5), false, (own_end.0 + 3.0, 127.5)),
             ((164.0, own_end.1 + 1.0), false, (164.0, own_end.1 + 1.0)),
         ];
-        for (to, woken, lands) in cases {
+        for ((to, woken, lands), viewed) in cases.into_iter().flat_map(|c| [(c, false), (c, true)]) {
             let (mut ed, mut d) = editor(Tool::Select);
-            ed.world_per_px = mm_per_px * 1e-3;
+            let wpp = mm_per_px * 1e-3;
+            ed.world_per_px = wpp;
+            ed.screen_map = viewed.then_some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
             d.sketch.add_point(at(point));
             let s = d.sketch.add_fit_spline_with_handles(&[(-10.0, 15.0), (5.0, 25.0), (20.0, 13.0)].map(|(x, y)| v(x, y) * 1e-3)).unwrap();
             let (_, tip) = d.sketch.entity(s).unwrap().spline_handles().unwrap();
@@ -15409,8 +15412,8 @@ mod tests {
             }
             ed.tool_up(&mut d, at(to));
             let q = d.sketch.point(tip).unwrap();
-            assert!((q - at(lands)).length() < 1e-9, "{to:?} woken {woken}: {:?}", q / (mm_per_px * 1e-3));
-            assert_eq!(d.sketch.constraints().count() - n, (to != lands) as usize, "{to:?} woken {woken}");
+            assert!((q - at(lands)).length() < 1e-9, "{to:?} woken {woken} viewed {viewed}: {:?}", q / (mm_per_px * 1e-3));
+            assert_eq!(d.sketch.constraints().count() - n, (to != lands) as usize, "{to:?} woken {woken} viewed {viewed}");
         }
     }
 
