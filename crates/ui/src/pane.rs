@@ -31,6 +31,11 @@ pub fn pane_choice(tab: Stateful<Div>, on: bool) -> Stateful<Div> {
     if floating() { pane_tab(tab, on).mr_0().flex_none().px(px(t().space.md)) } else { tab }
 }
 
+/// The row of [`pane_choice`]s that Classic sets apart, as wide as they are.
+pub fn choices(row: Div) -> Div {
+    if floating() { row.joined().w_auto().mt(px(t().space.sm)).p(px(t().space.xxs)).gap_0().border_0().rounded(px(t().radius.control)).bg(paint(t().segment.track)) } else { row }
+}
+
 /// The size of a letter that stands for a style: B, I.
 pub fn letter_size(own: f32) -> Pixels {
     px(if floating() { t().font.size.title } else { own })
@@ -336,6 +341,20 @@ pub fn pane_side<E: Styled>(panel: E) -> E {
 /// A pane's name standing alone: no underline, as there is no other tab beside it.
 pub fn page_title<E: Styled>(title: E) -> E {
     if floating() { title.border_color(gpui_kit::transparent_black()).text_color(paint(t().text.primary)) } else { title }
+}
+
+/// The name of a list that Classic sets larger than the other panels'.
+pub fn centred_title(name: Div) -> Div {
+    if floating() { name.text_size(px(t().font.size.title)).text_color(paint(t().text.primary)) } else { name }
+}
+
+/// A tool in the corner of a panel's title, which Classic draws as a small card by `own`.
+pub fn pane_card_tool(cell: Stateful<Div>, own: impl FnOnce(Stateful<Div>) -> Stateful<Div>) -> Stateful<Div> {
+    if !floating() {
+        return own(cell);
+    }
+    let hover = paint(t().state.hover);
+    cell.rounded(px(t().radius.control)).hover(move |d| d.bg(hover))
 }
 
 /// [`page_title`] of a pane that centres it in Classic: at the left like the other panes' names.

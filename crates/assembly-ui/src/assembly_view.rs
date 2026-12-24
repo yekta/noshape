@@ -7236,6 +7236,7 @@ impl AssemblyView {
                         .text_size(px(13.33))
                         .font_weight(FontWeight::MEDIUM)
                         .text_color(pal.emphasis)
+                        .map(noshape_ui::page_title)
                         .child("Variable table"),
                 ),
             )

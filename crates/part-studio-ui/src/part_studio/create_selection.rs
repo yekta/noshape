@@ -326,8 +326,10 @@ impl PartStudioView {
                 .justify_center()
                 .text_size(px(12.))
                 .cursor_pointer()
-                .when(on, |d| d.text_color(pal.accent).font_weight(FontWeight::MEDIUM).child(div().absolute().left_0().right_0().bottom_0().h(px(2.)).bg(pal.accent)))
+                .when(on, |d| d.text_color(pal.accent).font_weight(FontWeight::MEDIUM))
+                .when(on && !noshape_ui::floating(), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(px(2.)).bg(pal.accent)))
                 .when(!on, |d| d.text_color(pal.text))
+                .map(|d| noshape_ui::pane_tab(d, on))
                 .child(label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some(cs) = &mut this.ui.create_selection {
@@ -496,6 +498,7 @@ impl PartStudioView {
                         .w_full()
                         .border_b_1()
                         .border_color(noshape_ui::rule(gpui_kit::rgb(0xeeeeee)))
+                        .map(|d| noshape_ui::tabs_at(d, 0.))
                         .child(tab("Faces", !edges, false, cx))
                         .child(tab("Edges", edges, true, cx)),
                 )

@@ -437,8 +437,10 @@ impl PartStudioView {
                 .justify_center()
                 .text_size(px(12.))
                 .cursor_pointer()
-                .when(on, |d| d.text_color(pal.accent).font_weight(FontWeight::MEDIUM).child(div().absolute().left_0().right_0().bottom_0().h(px(2.)).bg(pal.accent)))
+                .when(on, |d| d.text_color(pal.accent).font_weight(FontWeight::MEDIUM))
+                .when(on && !noshape_ui::floating(), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(px(2.)).bg(pal.accent)))
                 .when(!on, |d| d.text_color(pal.text))
+                .map(|d| noshape_ui::pane_tab(d, on))
                 .child(name)
                 .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                     if let Some(m) = &mut this.ui.material_panel {
@@ -712,14 +714,14 @@ impl PartStudioView {
                 // state, flush with the bottom of the graphics area.
                 .left(px(40.))
                 .bottom_0()
-                .w(px(280.))
+                .map(|d| noshape_ui::padded(d, 280., 5.))
                 .h(noshape_ui::form_height(339.))
                 .pb(px(12.))
                 .bg(pal.dialog_bg)
                 .map(noshape_ui::form_edge)
                 .text_color(pal.text)
                 .child(
-                    noshape_ui::form_header()
+                    noshape_ui::padded_header(noshape_ui::form_header(), 5.)
                         .child(crate::ui::panel_title("ps-material", div().flex_1().child("Material")))
                         .child(
                             div()
@@ -742,7 +744,7 @@ impl PartStudioView {
                                 })),
                         ),
                 )
-                .child(h_flex().border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xeeeeee))).child(tab("mat-tab-lib", !custom && !variable, 0, cx)).child(tab("mat-tab-custom", custom, 1, cx)).child(tab("mat-tab-var", variable, 2, cx)))
+                .child(h_flex().border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xeeeeee))).map(|d| noshape_ui::tabs_at(d, 5.)).child(tab("mat-tab-lib", !custom && !variable, 0, cx)).child(tab("mat-tab-custom", custom, 1, cx)).child(tab("mat-tab-var", variable, 2, cx)))
                 .child(div().id("mat-body").flex_1().min_h_0().overflow_y_scroll().child(body))
                 // The dialog's help button at the bottom right (live 14 px, 4 px in).
                 .child(div().absolute().right(px(4.)).bottom(px(4.)).size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(11.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0xaaaaaa))))

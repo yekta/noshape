@@ -1044,6 +1044,7 @@ impl AssemblyView {
                 .text_size(px(13.33))
                 .font_weight(FontWeight::MEDIUM)
                 .text_color(rgb(0x1651b0))
+                .map(noshape_ui::page_title)
                 .child("Configurations")
                 .into_any_element()
         } else {
