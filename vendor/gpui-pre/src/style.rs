@@ -293,6 +293,7 @@ pub struct Style {
 
     /// NOSHAPE PATCH (agent design): how far inside the element's bounds its fill, border and shadow are drawn, left and
     /// right (`width`), above and below (`height`). Layout and hit area stay whole.
+    #[refineable]
     pub shape_inset: Size<Pixels>,
 
     /// The text style of this element

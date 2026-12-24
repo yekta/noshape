@@ -35,8 +35,8 @@ pub trait Styled: Sized {
 
     /// NOSHAPE PATCH (agent design): draws the fill, border and shadow `x` further in on the left and right and `y` above
     /// and below; layout and hit area stay whole.
-    fn shape_inset(mut self, x: Pixels, y: Pixels) -> Self {
-        self.style().shape_inset = Some(crate::size(x, y));
+    fn shape_inset(mut self, x: crate::Pixels, y: crate::Pixels) -> Self {
+        self.style().shape_inset = crate::SizeRefinement { width: Some(x), height: Some(y) };
         self
     }
 
