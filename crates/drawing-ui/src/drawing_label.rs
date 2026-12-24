@@ -19,8 +19,6 @@ fn sub2(a: [f64; 2], b: [f64; 2]) -> [f64; 2] {
     [a[0] - b[0], a[1] - b[1]]
 }
 
-/// Live's label highlight (u-941: rgb 204,146,92).
-const ORANGE: [u8; 4] = [0xcc, 0x92, 0x5c, 255];
 const WHITE: [u8; 4] = [255, 255, 255, 255];
 
 impl DrawingEditor {
@@ -116,8 +114,8 @@ impl DrawingEditor {
         let mut boxes = MeshData::default();
         let mut points = PointData::default();
         let mut grip = |p: [f64; 2], fill: [u8; 4]| {
-            points.points.push(PointSprite { position: [p[0] as f32, p[1] as f32, 0.7], color: ORANGE, pick_id: 0, size: 9.0, style: LineSegment::ON_TOP, _pad: 0 });
-            if fill != ORANGE {
+            points.points.push(PointSprite { position: [p[0] as f32, p[1] as f32, 0.7], color: sheet_marks().selected.rgb8(), pick_id: 0, size: 9.0, style: LineSegment::ON_TOP, _pad: 0 });
+            if fill != sheet_marks().selected.rgb8() {
                 points.points.push(PointSprite { position: [p[0] as f32, p[1] as f32, 0.71], color: fill, pick_id: 0, size: 6.0, style: LineSegment::ON_TOP, _pad: 0 });
             }
         };
@@ -136,7 +134,7 @@ impl DrawingEditor {
             };
             let ends = [[b[0] + back[0], mid + back[1]], [b[2] + back[0], mid + back[1]]];
             for e in ends {
-                grip(e, if on { WHITE } else { ORANGE });
+                grip(e, if on { WHITE } else { sheet_marks().selected.rgb8() });
             }
             if on {
                 let base = boxes.positions.len() as u32;
@@ -150,7 +148,7 @@ impl DrawingEditor {
         }
         let up = self.gpu.uploader();
         if !boxes.indices.is_empty() {
-            scene.instances.push(Instance::new(Drawable::Mesh(up.upload_mesh(&boxes))).with_color(crate::theme::lin(0xcc925c)).unlit().unpickable().layer(-4));
+            scene.instances.push(Instance::new(Drawable::Mesh(up.upload_mesh(&boxes))).with_color(crate::theme::linear(sheet_marks().selected)).unlit().unpickable().layer(-4));
         }
         if !points.points.is_empty() {
             scene.instances.push(Instance::new(Drawable::Points(up.upload_points(&points))).per_primitive_color().unpickable().layer(22));
@@ -197,7 +195,7 @@ impl DrawingEditor {
         }
         if !boxes.indices.is_empty() {
             let mesh = self.gpu.uploader().upload_mesh(&boxes);
-            scene.instances.push(Instance::new(Drawable::Mesh(mesh)).with_color(crate::theme::lin(0xcc925c)).unlit().unpickable().layer(-4));
+            scene.instances.push(Instance::new(Drawable::Mesh(mesh)).with_color(crate::theme::linear(sheet_marks().selected)).unlit().unpickable().layer(-4));
         }
     }
 }

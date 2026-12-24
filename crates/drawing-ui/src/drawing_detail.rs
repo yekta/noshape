@@ -269,10 +269,6 @@ impl DrawingEditor {
     }
 
     pub fn detail_circle_overlay(&self, o: &mut crate::drawing_scene::Overlay) {
-        const BLUE: [u8; 4] = [144, 206, 241, 255];
-        const TAN: [u8; 4] = [204, 178, 146, 255];
-        const ORANGE: [u8; 4] = [204, 146, 92, 255];
-        const CENTRE: [u8; 4] = [0, 136, 204, 255];
         // The circle itself hovered or picked: its grips (live asbv-7/8); the view picked by its body: light blue, no grips.
         let hovered = self.detail_circle_of(self.hover);
         for v in self.current_sheet().views.iter().filter(|v| matches!(v.kind, noshape_model::drawing::ViewKind::Detail { .. })) {
@@ -281,7 +277,7 @@ impl DrawingEditor {
                 continue;
             }
             let Some((c, r, g)) = self.detail_grip(v.id) else { continue };
-            let color = if selected { BLUE } else { TAN };
+            let color = if selected { sheet_marks().related.rgb8() } else { sheet_marks().hover.rgb8() };
             let at = |a: f64| [c[0] + r * a.cos(), c[1] + r * a.sin()];
             let n = 64;
             // Live draws the circle itself dashed: the gaps hide the solid one.
@@ -299,15 +295,15 @@ impl DrawingEditor {
                 let w = [-d[1] * 0.35, d[0] * 0.35];
                 o.tinted.push((vec![tip, [back[0] + w[0], back[1] + w[1]], [back[0] - w[0], back[1] - w[1]], tip], color, 1.5));
             }
-            o.dots.push((g, ORANGE));
-            o.dots.push((c, CENTRE));
+            o.dots.push((g, sheet_marks().selected.rgb8()));
+            o.dots.push((c, sheet_marks().center.rgb8()));
         }
         // Edit detail…: the profile circle's centre and quadrant handles, light blue (qa wf23-09 step 22).
         if let Some(id) = self.detail_editing()
             && let Some((c, r, _)) = self.detail_grip(id)
         {
-            o.dots.push((c, BLUE));
-            o.dots.extend([[r, 0.], [0., r], [-r, 0.], [0., -r]].map(|d| ([c[0] + d[0], c[1] + d[1]], BLUE)));
+            o.dots.push((c, sheet_marks().related.rgb8()));
+            o.dots.extend([[r, 0.], [0., r], [-r, 0.], [0., -r]].map(|d| ([c[0] + d[0], c[1] + d[1]], sheet_marks().related.rgb8())));
         }
     }
 

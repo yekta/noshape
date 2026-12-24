@@ -515,7 +515,7 @@ impl DrawingEditor {
                         .flex_1()
                         .border_b_1()
                         .border_color(blue)
-                        .when(empty, |e| e.border_b_2().border_color(gpui_kit::rgb(crate::drawing_scene::DANGLING_RGB)).bg(gpui_kit::rgba(crate::drawing_wt::INVALID_BG)))
+                        .when(empty, |e| e.border_b_2().border_color(gpui_kit::rgb(sheet_marks().dangling.hex())).bg(gpui_kit::rgba(crate::drawing_wt::INVALID_BG)))
                         .child(Input::new(&d.label).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).appearance(false).xsmall()),
                 ),
             );
@@ -930,7 +930,7 @@ impl DrawingEditor {
                         // An emptied Label: the title red, its tooltip the error, a target's naming it (live
                         // drw-datum-empty-field s7-8: "This field cannot be empty"; live2 explore: "A1: This field cannot be
                         // empty").
-                        .child(div().id("dt-title").debug_selector(|| "dt-title".into()).flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).when_some(invalid_title, |e, t| e.text_color(gpui_kit::rgb(crate::drawing_scene::DANGLING_RGB)).tooltip(crate::ui::tooltip(t))).child("Datum"))
+                        .child(div().id("dt-title").debug_selector(|| "dt-title".into()).flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).when_some(invalid_title, |e, t| e.text_color(gpui_kit::rgb(sheet_marks().dangling.hex())).tooltip(crate::ui::tooltip(t))).child("Datum"))
                         .child(div().id("dt-ok").map(|d| noshape_ui::drawing_accept(d, !can_accept)).cursor_pointer().child(crate::drawing_chrome::ok_check(18.)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             if can_accept {
                                 this.close_datum_dlg(true, cx)
@@ -945,11 +945,6 @@ impl DrawingEditor {
     }
 }
 
-/// The point of segment `a`-`b` nearest `p`.
-/// A selected datum's fill (live drawing/1073: rgb 204,146,92).
-const DATUM_SEL: [u8; 4] = [0xcc, 0x92, 0x5c, 255];
-/// Its attached edge and anchor dot (live drawing/1073: rgb 144,206,241).
-const DATUM_EDGE: [u8; 4] = [0x90, 0xce, 0xf1, 255];
 
 impl DrawingEditor {
     /// The selected datums: annotation id, its pick ids and its anchor.
@@ -1006,7 +1001,7 @@ impl DrawingEditor {
             for l in &own {
                 let width = crate::drawing_scene::px_width(l.style, self.zoom).max(1.5);
                 for w in l.points.windows(2) {
-                    lines.segments.push(LineSegment { a: [w[0][0] as f32, w[0][1] as f32, 0.4], b: [w[1][0] as f32, w[1][1] as f32, 0.4], color: DATUM_SEL, pick_id: 0, width, style: LineSegment::ON_TOP, dash_from: 0.0 });
+                    lines.segments.push(LineSegment { a: [w[0][0] as f32, w[0][1] as f32, 0.4], b: [w[1][0] as f32, w[1][1] as f32, 0.4], color: sheet_marks().selected.rgb8(), pick_id: 0, width, style: LineSegment::ON_TOP, dash_from: 0.0 });
                 }
             }
             // The box: the datum's closed outline.
@@ -1033,16 +1028,16 @@ impl DrawingEditor {
                 if l.points.windows(2).any(|w| dist_to_segment(*anchor, w[0], w[1]) < 0.05) {
                     let width = crate::drawing_scene::px_width(l.style, self.zoom).max(3.0);
                     for w in l.points.windows(2) {
-                        edges.segments.push(LineSegment { a: [w[0][0] as f32, w[0][1] as f32, 0.3], b: [w[1][0] as f32, w[1][1] as f32, 0.3], color: DATUM_EDGE, pick_id: 0, width, style: LineSegment::ON_TOP, dash_from: 0.0 });
+                        edges.segments.push(LineSegment { a: [w[0][0] as f32, w[0][1] as f32, 0.3], b: [w[1][0] as f32, w[1][1] as f32, 0.3], color: sheet_marks().related.rgb8(), pick_id: 0, width, style: LineSegment::ON_TOP, dash_from: 0.0 });
                     }
                 }
             }
             let at = [anchor[0] as f32, anchor[1] as f32, 0.7];
             dots.points.push(PointSprite { position: at, color: [255, 255, 255, 255], pick_id: 0, size: 13.0, style: LineSegment::ON_TOP, _pad: 0 });
-            dots.points.push(PointSprite { position: [at[0], at[1], 0.71], color: DATUM_EDGE, pick_id: 0, size: 11.0, style: LineSegment::ON_TOP, _pad: 0 });
+            dots.points.push(PointSprite { position: [at[0], at[1], 0.71], color: sheet_marks().related.rgb8(), pick_id: 0, size: 11.0, style: LineSegment::ON_TOP, _pad: 0 });
         }
         let up = self.gpu.uploader();
-        let color = crate::theme::lin(0xcc925c);
+        let color = crate::theme::linear(sheet_marks().selected);
         scene.instances.push(Instance::new(Drawable::Lines(up.upload_lines(&edges))).per_primitive_color().unpickable().layer(17));
         if !fill.indices.is_empty() {
             scene.instances.push(Instance::new(Drawable::Mesh(up.upload_mesh(&fill))).with_color(color).unlit().unpickable().layer(-4));

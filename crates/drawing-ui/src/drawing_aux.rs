@@ -490,8 +490,6 @@ impl DrawingEditor {
         use noshape_model::drawing::build::PickTarget;
         use noshape_model::drawing::font;
         use noshape_render::{Drawable, Instance, LineData, LineSegment, MeshData, PointData, PointSprite};
-        const ORANGE: [u8; 4] = [0xcc, 0x92, 0x5c, 255];
-        const BLUE: [u8; 4] = [0x90, 0xce, 0xf1, 255];
         let Some(b) = &self.built else { return };
         let sheet = self.current_sheet();
         let mut lines = LineData::default();
@@ -525,7 +523,7 @@ impl DrawingEditor {
                     let is_ind = |p: u32| matches!(b.picks.get(p as usize), Some(PickTarget::AuxIndicator(x)) if x == v);
                     for l in b.geometry.lines.iter().filter(|l| is_ind(l.pick)) {
                         for w in l.points.windows(2) {
-                            seg(&mut lines, w[0], w[1], BLUE, crate::drawing_scene::px_width(l.style, self.zoom).max(1.5));
+                            seg(&mut lines, w[0], w[1], sheet_marks().related.rgb8(), crate::drawing_scene::px_width(l.style, self.zoom).max(1.5));
                         }
                     }
                     // Arrowheads (fills carry no pick): those at the indicator's tips.
@@ -540,16 +538,16 @@ impl DrawingEditor {
                         tri(&mut blue, &pts, &idx);
                     }
                     for (a, c) in self.aux_parent_edge(*v) {
-                        dot(&mut points, a, BLUE);
-                        dot(&mut points, c, BLUE);
+                        dot(&mut points, a, sheet_marks().related.rgb8());
+                        dot(&mut points, c, sheet_marks().related.rgb8());
                     }
                 }
                 Sel::AuxIndicator(v) => {
-                    frame(&mut lines, *v, BLUE, &mut seg);
+                    frame(&mut lines, *v, sheet_marks().related.rgb8(), &mut seg);
                     for (a, c) in self.aux_parent_edge(*v) {
-                        seg(&mut lines, a, c, ORANGE, width);
-                        dot(&mut points, a, BLUE);
-                        dot(&mut points, c, BLUE);
+                        seg(&mut lines, a, c, sheet_marks().selected.rgb8(), width);
+                        dot(&mut points, a, sheet_marks().related.rgb8());
+                        dot(&mut points, c, sheet_marks().related.rgb8());
                     }
                 }
                 _ => {}
@@ -558,13 +556,13 @@ impl DrawingEditor {
         if !matches!(self.drag, Drag::AuxIndicator { .. }) {
             for v in self.aux_dot_views().into_iter().filter(|v| sheet.view(*v).is_some()) {
                 for (_, p) in self.aux_dots(v) {
-                    dot(&mut points, p, ORANGE);
+                    dot(&mut points, p, sheet_marks().selected.rgb8());
                 }
             }
         }
         let up = self.gpu.uploader();
         if !blue.indices.is_empty() {
-            scene.instances.push(Instance::new(Drawable::Mesh(up.upload_mesh(&blue))).with_color(crate::theme::lin(0x90cef1)).unlit().unpickable().layer(19));
+            scene.instances.push(Instance::new(Drawable::Mesh(up.upload_mesh(&blue))).with_color(crate::theme::linear(sheet_marks().related)).unlit().unpickable().layer(19));
         }
         if !lines.segments.is_empty() {
             scene.instances.push(Instance::new(Drawable::Lines(up.upload_lines(&lines))).per_primitive_color().unpickable().layer(20));

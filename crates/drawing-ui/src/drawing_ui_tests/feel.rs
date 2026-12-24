@@ -828,9 +828,9 @@ fn a_projected_views_preview_is_grey_in_a_thin_frame(cx: &mut TestAppContext) {
         let b = e.built.as_ref().expect("built");
         let ghost = crate::drawing_view::ghost_picks(b, id);
         assert!(b.geometry.lines.iter().any(|l| ghost.contains(&l.pick)), "the preview has geometry");
-        let lines = crate::drawing_scene::sheet_lines(b, e.zoom, &Default::default(), &[], (&ghost, crate::drawing_scene::GHOST_INK), false);
-        let grey = lines.segments.iter().filter(|s| s.color == crate::drawing_scene::GHOST_INK).count();
-        let ink = lines.segments.iter().filter(|s| s.color != crate::drawing_scene::GHOST_INK).count();
+        let lines = crate::drawing_scene::sheet_lines(b, e.zoom, &Default::default(), &[], (&ghost, [159, 159, 159, 255]), false);
+        let grey = lines.segments.iter().filter(|s| s.color == [159, 159, 159, 255]).count();
+        let ink = lines.segments.iter().filter(|s| s.color != [159, 159, 159, 255]).count();
         assert!(grey > 0 && ink > 0, "the preview grey ({grey}), the other views as they are ({ink})");
     });
     cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(Tool::Select, cx)));

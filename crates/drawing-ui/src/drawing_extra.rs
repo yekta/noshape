@@ -1222,8 +1222,8 @@ impl DrawingEditor {
             Tool::Datum { anchor: None } => {
                 if let Some((p, _)) = self.datum_attach_at(self.cursor) {
                     let r = self.tol_mm(7.0);
-                    overlay.tinted.push((vec![[p[0] - r, p[1]], [p[0] + r, p[1]]], [0xdc, 0x28, 0x28, 255], 1.5));
-                    overlay.tinted.push((vec![[p[0], p[1] - r], [p[0], p[1] + r]], [0xdc, 0x28, 0x28, 255], 1.5));
+                    overlay.tinted.push((vec![[p[0] - r, p[1]], [p[0] + r, p[1]]], sheet_marks().error.rgb8(), 1.5));
+                    overlay.tinted.push((vec![[p[0], p[1] - r], [p[0], p[1] + r]], sheet_marks().error.rgb8(), 1.5));
                 }
             }
             Tool::RevisionCallout { .. } => {
@@ -1470,9 +1470,8 @@ impl DrawingEditor {
         let d = sheet.and_then(|s| s.format_edit(*k)).and_then(|e| e.offset).unwrap_or([0.0, 0.0]);
         let (a, b) = ([k[0] as f64 / 100.0 + d[0], k[1] as f64 / 100.0 + d[1]], [k[2] as f64 / 100.0 + d[0], k[3] as f64 / 100.0 + d[1]]);
         let h = 4.0 / self.zoom.max(1e-6);
-        const TAN: [u8; 4] = [0xcc, 0x92, 0x5c, 255];
         for p in [a, b, [(a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0]] {
-            o.tinted.push((vec![[p[0] - h, p[1]], [p[0] + h, p[1]]], TAN, 8.0));
+            o.tinted.push((vec![[p[0] - h, p[1]], [p[0] + h, p[1]]], sheet_marks().selected.rgb8(), 8.0));
         }
     }
 
@@ -1509,8 +1508,6 @@ impl DrawingEditor {
         };
         let Some((id, grips)) = self.note_grips().or_else(hovered) else { return };
         let k = 1.0 / self.zoom.max(1e-6);
-        const TAN: [u8; 4] = [0xcc, 0x92, 0x5c, 255];
-        const EDGE: [u8; 4] = [0xe6, 0xc9, 0xae, 255];
         let ring = |c: [f64; 2], r: f64| -> Vec<[f64; 2]> {
             (0..=24).map(|i| {
                 let t = i as f64 / 24.0 * std::f64::consts::TAU;
@@ -1521,19 +1518,19 @@ impl DrawingEditor {
             match g {
                 0 | 1 => {
                     let h = 5.0 * k;
-                    o.tinted.push((vec![[p[0] - h, p[1]], [p[0] + h, p[1]]], TAN, 10.0));
-                    o.tinted.push((vec![[p[0] - h, p[1] - h], [p[0] + h, p[1] - h], [p[0] + h, p[1] + h], [p[0] - h, p[1] + h], [p[0] - h, p[1] - h]], EDGE, 1.0));
+                    o.tinted.push((vec![[p[0] - h, p[1]], [p[0] + h, p[1]]], sheet_marks().selected.rgb8(), 10.0));
+                    o.tinted.push((vec![[p[0] - h, p[1] - h], [p[0] + h, p[1] - h], [p[0] + h, p[1] + h], [p[0] - h, p[1] + h], [p[0] - h, p[1] - h]], sheet_marks().grip_edge.rgb8(), 1.0));
                 }
                 _ => {
                     // The rotate circle (r 6 px), a small solid arrowhead clear of it on each side, 2 px below its
                     // centre, and the 2 x 4 px stem under it (live drwm-3 n1).
-                    o.tinted.push((ring(*p, 6.0 * k), TAN, 1.5));
+                    o.tinted.push((ring(*p, 6.0 * k), sheet_marks().selected.rgb8(), 1.5));
                     for s in [-1.0, 1.0] {
                         let (x0, x1, y) = (p[0] + s * 8.0 * k, p[0] + s * 11.0 * k, p[1] - 2.0 * k);
-                        o.tinted.push((vec![[x0, y], [x1, y]], TAN, 3.0));
-                        o.tinted.push((vec![[x1, y], [x1 + s * 1.0 * k, y]], TAN, 1.0));
+                        o.tinted.push((vec![[x0, y], [x1, y]], sheet_marks().selected.rgb8(), 3.0));
+                        o.tinted.push((vec![[x1, y], [x1 + s * 1.0 * k, y]], sheet_marks().selected.rgb8(), 1.0));
                     }
-                    o.tinted.push((vec![[p[0], p[1] - 12.0 * k], [p[0], p[1] - 16.0 * k]], TAN, 2.0));
+                    o.tinted.push((vec![[p[0], p[1] - 12.0 * k], [p[0], p[1] - 16.0 * k]], sheet_marks().selected.rgb8(), 2.0));
                 }
             }
         }
@@ -1543,7 +1540,7 @@ impl DrawingEditor {
             && let Some((b, _)) = note_box(a)
         {
             let c = [(b[0] + b[2]) / 2.0, b[1]];
-            o.tinted.push((vec![[c[0] - 2.5 * k, c[1]], [c[0] + 2.5 * k, c[1]]], TAN, 9.0));
+            o.tinted.push((vec![[c[0] - 2.5 * k, c[1]], [c[0] + 2.5 * k, c[1]]], sheet_marks().selected.rgb8(), 9.0));
             o.tinted.push((ring(c, 5.0 * k), [255, 255, 255, 255], 1.2));
         }
     }
@@ -1699,7 +1696,6 @@ impl DrawingEditor {
         }
         let Some(b) = self.built.as_ref() else { return };
         let k = 1.0 / self.zoom.max(1e-6);
-        const TAN: [u8; 4] = [0xcc, 0x92, 0x5c, 255];
         let hovered = self.hovered_table();
         // A hovered table shows them too (live drw-hover-1122 h-tablecell).
         let extra = hovered.filter(|h| !self.selection.contains(&Sel::Table(*h))).map(Sel::Table);
@@ -1712,12 +1708,12 @@ impl DrawingEditor {
             let (Some(t), Some(l)) = (self.current_sheet().table(*id), b.table_layout(*id)) else { continue };
             let fixed = l.fixed_corner(t.corner);
             for c in l.corners() {
-                o.dots.push((c, if c == fixed { [0, 0, 0, 255] } else { TAN }));
+                o.dots.push((c, if c == fixed { [0, 0, 0, 255] } else { sheet_marks().selected.rgb8() }));
             }
             // The middle grips are 10 x 10 px squares (qa DRW-TABLE-MID-HANDLES, workflow 10 s6-8).
             for g in l.resize_grips(t.corner) {
                 let h = 5.0 * k;
-                o.tinted.push((vec![[g[0] - h, g[1]], [g[0] + h, g[1]]], TAN, 10.0));
+                o.tinted.push((vec![[g[0] - h, g[1]], [g[0] + h, g[1]]], sheet_marks().selected.rgb8(), 10.0));
             }
         }
         if let Drag::MoveTable { id, .. } = &self.drag
@@ -1727,10 +1723,9 @@ impl DrawingEditor {
             for f in [[x0, y1], [x1, y1], [x0, y0], [x1, y0]] {
                 if l.corners().iter().any(|c| len(sub(*c, f)) < 1e-6) {
                     let h = 5.0 * k;
-                    const RED: [u8; 4] = [0xdc, 0x28, 0x28, 255];
-                    o.tinted.push((vec![[f[0] - h, f[1] - h], [f[0] + h, f[1] - h], [f[0] + h, f[1] + h], [f[0] - h, f[1] + h], [f[0] - h, f[1] - h]], RED, 1.5));
-                    o.tinted.push((vec![[f[0] - h, f[1]], [f[0] + h, f[1]]], RED, 1.5));
-                    o.tinted.push((vec![[f[0], f[1] - h], [f[0], f[1] + h]], RED, 1.5));
+                    o.tinted.push((vec![[f[0] - h, f[1] - h], [f[0] + h, f[1] - h], [f[0] + h, f[1] + h], [f[0] - h, f[1] + h], [f[0] - h, f[1] - h]], sheet_marks().error.rgb8(), 1.5));
+                    o.tinted.push((vec![[f[0] - h, f[1]], [f[0] + h, f[1]]], sheet_marks().error.rgb8(), 1.5));
+                    o.tinted.push((vec![[f[0], f[1] - h], [f[0], f[1] + h]], sheet_marks().error.rgb8(), 1.5));
                 }
             }
         }

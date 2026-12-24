@@ -258,7 +258,7 @@ impl DrawingEditor {
             if sheet.set_section_cuts(e.view, cuts)
                 && let Some(line) = sheet.section_points(e.view)
             {
-                overlay.tinted.push((line.iter().map(|p| pl.to_sheet(*p)).collect(), [255, 140, 0, 255], 1.5));
+                overlay.tinted.push((line.iter().map(|p| pl.to_sheet(*p)).collect(), sheet_marks().mark.rgb8(), 1.5));
             }
         }
     }

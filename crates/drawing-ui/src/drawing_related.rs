@@ -13,9 +13,6 @@ use noshape_model::drawing::build::PickTarget;
 use noshape_model::drawing::views::ModelEdge;
 use noshape_render::{Drawable, Instance, LineData, LineSegment, PointData, PointSprite, Scene, state};
 
-/// The reference highlight color (live drawing/400–437: #90CEF1, about
-/// 2 px wide, on hover and while selected).
-const REFERENCE_BLUE: [u8; 4] = [0x90, 0xce, 0xf1, 255];
 
 /// Whether model edge `me` is the edge point reference `r` lies on
 /// (vertices are shown as points instead).
@@ -170,7 +167,7 @@ impl DrawingEditor {
         let mut lines = LineData::default();
         for l in b.geometry.lines.iter().filter(|l| circles.contains(&l.pick)) {
             for w in l.points.windows(2) {
-                lines.segments.push(LineSegment { a: [w[0][0] as f32, w[0][1] as f32, 0.6], b: [w[1][0] as f32, w[1][1] as f32, 0.6], color: REFERENCE_BLUE, pick_id: 0, width: LIT_LINE_PX, style: LineSegment::ON_TOP, dash_from: 0.0 });
+                lines.segments.push(LineSegment { a: [w[0][0] as f32, w[0][1] as f32, 0.6], b: [w[1][0] as f32, w[1][1] as f32, 0.6], color: sheet_marks().related.rgb8(), pick_id: 0, width: LIT_LINE_PX, style: LineSegment::ON_TOP, dash_from: 0.0 });
             }
         }
         if !lines.segments.is_empty() {
@@ -180,7 +177,7 @@ impl DrawingEditor {
         for gr in b.geometry.grips.iter().filter(|g| picks.contains(&g.pick) || (dots.contains(&g.pick) && g.kind == GripKind::Origin)) {
             let (color, size) = match gr.kind {
                 GripKind::Origin if dots.contains(&gr.pick) => ([0xcc, 0x92, 0x5c, 255], 11.0),
-                GripKind::Origin => (REFERENCE_BLUE, 11.0),
+                GripKind::Origin => (sheet_marks().related.rgb8(), 11.0),
                 _ => ([0xcc, 0x92, 0x5c, 255], 10.0),
             };
             grips.points.push(PointSprite { position: [gr.pos[0] as f32, gr.pos[1] as f32, 0.74], color, pick_id: 0, size, style: LineSegment::ON_TOP, _pad: 0 });
@@ -204,7 +201,7 @@ impl DrawingEditor {
         let mut lines = LineData::default();
         for l in b.geometry.lines.iter().filter(|l| picks.contains(&l.pick)) {
             for w in l.points.windows(2) {
-                lines.segments.push(LineSegment { a: [w[0][0] as f32, w[0][1] as f32, 0.6], b: [w[1][0] as f32, w[1][1] as f32, 0.6], color: REFERENCE_BLUE, pick_id: 0, width: LIT_LINE_PX, style: LineSegment::ON_TOP, dash_from: 0.0 });
+                lines.segments.push(LineSegment { a: [w[0][0] as f32, w[0][1] as f32, 0.6], b: [w[1][0] as f32, w[1][1] as f32, 0.6], color: sheet_marks().related.rgb8(), pick_id: 0, width: LIT_LINE_PX, style: LineSegment::ON_TOP, dash_from: 0.0 });
             }
         }
         if !lines.segments.is_empty() {
@@ -221,7 +218,7 @@ impl DrawingEditor {
             boxes.indices.extend_from_slice(&[base, base + 1, base + 2, base, base + 2, base + 3]);
         }
         if !boxes.indices.is_empty() {
-            scene.instances.push(Instance::new(Drawable::Mesh(up.upload_mesh(&boxes))).with_color(crate::theme::lin(0x90cef1)).unlit().unpickable().layer(-4));
+            scene.instances.push(Instance::new(Drawable::Mesh(up.upload_mesh(&boxes))).with_color(crate::theme::linear(sheet_marks().related)).unlit().unpickable().layer(-4));
         }
     }
 
@@ -238,14 +235,14 @@ impl DrawingEditor {
         for (style, piece) in self.tinted_pieces(b, &picks, 0x90cef1) {
             let width = drawing_scene::px_width(style, self.zoom).max(LIT_LINE_PX);
             for w in piece.windows(2) {
-                data.segments.push(LineSegment { a: [w[0][0] as f32, w[0][1] as f32, 0.6], b: [w[1][0] as f32, w[1][1] as f32, 0.6], color: REFERENCE_BLUE, pick_id: 0, width, style: LineSegment::ON_TOP, dash_from: 0.0 });
+                data.segments.push(LineSegment { a: [w[0][0] as f32, w[0][1] as f32, 0.6], b: [w[1][0] as f32, w[1][1] as f32, 0.6], color: sheet_marks().related.rgb8(), pick_id: 0, width, style: LineSegment::ON_TOP, dash_from: 0.0 });
             }
         }
         if !data.segments.is_empty() {
             scene.instances.push(Instance::new(Drawable::Lines(up.upload_lines(&data))).per_primitive_color().unpickable().layer(18));
         }
         if !ink.indices.is_empty() {
-            scene.instances.push(Instance::new(Drawable::Mesh(up.upload_mesh(ink))).with_color(crate::theme::lin(0x90cef1)).unlit().unpickable().layer(19));
+            scene.instances.push(Instance::new(Drawable::Mesh(up.upload_mesh(ink))).with_color(crate::theme::linear(sheet_marks().related)).unlit().unpickable().layer(19));
         }
     }
 
@@ -287,10 +284,8 @@ impl DrawingEditor {
             }
         }
         if !outlines.is_empty() {
-            const CORE: [u8; 4] = [235, 235, 146, 255];
-            const HALO: [u8; 4] = [245, 245, 201, 255];
             let mut lines = LineData::default();
-            for (color, width) in [(HALO, 6.0), (CORE, 2.0)] {
+            for (color, width) in [(sheet_marks().group_halo.rgb8(), 6.0), (sheet_marks().group.rgb8(), 2.0)] {
                 for l in &outlines {
                     for w in l.windows(2) {
                         lines.segments.push(LineSegment { a: [w[0][0] as f32, w[0][1] as f32, 0.6], b: [w[1][0] as f32, w[1][1] as f32, 0.6], color, pick_id: 0, width, style: LineSegment::ON_TOP, dash_from: 0.0 });
@@ -306,7 +301,7 @@ impl DrawingEditor {
             let mut lines = LineData::default();
             let width = drawing_scene::px_width(noshape_model::drawing::sheet::LineStyle::Visible, self.zoom).max(LIT_LINE_PX);
             for (a, c) in aux {
-                lines.segments.push(LineSegment { a: [a[0] as f32, a[1] as f32, 0.6], b: [c[0] as f32, c[1] as f32, 0.6], color: REFERENCE_BLUE, pick_id: 0, width, style: LineSegment::ON_TOP, dash_from: 0.0 });
+                lines.segments.push(LineSegment { a: [a[0] as f32, a[1] as f32, 0.6], b: [c[0] as f32, c[1] as f32, 0.6], color: sheet_marks().related.rgb8(), pick_id: 0, width, style: LineSegment::ON_TOP, dash_from: 0.0 });
             }
             let up = self.gpu.uploader();
             scene.instances.push(Instance::new(Drawable::Lines(up.upload_lines(&lines))).per_primitive_color().unpickable().layer(18));
@@ -328,12 +323,11 @@ impl DrawingEditor {
         // ... and its part's edges in the views tan (live drawing/421; a cut
         // list row's members, live 1647; a hole table row's circles).
         if !row_geometry.is_empty() {
-            const TAN: [u8; 4] = [0xcc, 0xb2, 0x92, 255];
             let mut lines = LineData::default();
             for l in b.geometry.lines.iter().filter(|l| row_geometry.contains(&l.pick)) {
                 let width = drawing_scene::px_width(l.style, self.zoom).max(LIT_LINE_PX);
                 for w in l.points.windows(2) {
-                    lines.segments.push(LineSegment { a: [w[0][0] as f32, w[0][1] as f32, 0.6], b: [w[1][0] as f32, w[1][1] as f32, 0.6], color: TAN, pick_id: 0, width, style: LineSegment::ON_TOP, dash_from: 0.0 });
+                    lines.segments.push(LineSegment { a: [w[0][0] as f32, w[0][1] as f32, 0.6], b: [w[1][0] as f32, w[1][1] as f32, 0.6], color: sheet_marks().hover.rgb8(), pick_id: 0, width, style: LineSegment::ON_TOP, dash_from: 0.0 });
                 }
             }
             if !lines.segments.is_empty() {
@@ -346,7 +340,7 @@ impl DrawingEditor {
             for l in b.geometry.lines.iter().filter(|l| edges.contains(&l.pick)) {
                 let width = drawing_scene::px_width(l.style, self.zoom).max(LIT_LINE_PX);
                 for w in l.points.windows(2) {
-                    lines.segments.push(LineSegment { a: [w[0][0] as f32, w[0][1] as f32, 0.6], b: [w[1][0] as f32, w[1][1] as f32, 0.6], color: REFERENCE_BLUE, pick_id: 0, width, style: LineSegment::ON_TOP, dash_from: 0.0 });
+                    lines.segments.push(LineSegment { a: [w[0][0] as f32, w[0][1] as f32, 0.6], b: [w[1][0] as f32, w[1][1] as f32, 0.6], color: sheet_marks().related.rgb8(), pick_id: 0, width, style: LineSegment::ON_TOP, dash_from: 0.0 });
                 }
             }
             if !lines.segments.is_empty() {
@@ -359,7 +353,7 @@ impl DrawingEditor {
         if !points.is_empty() {
             let mut data = PointData::default();
             for p in points {
-                data.points.push(PointSprite { position: [p[0] as f32, p[1] as f32, 0.65], color: REFERENCE_BLUE, pick_id: 0, size: 9.0, style: LineSegment::ON_TOP, _pad: 0 });
+                data.points.push(PointSprite { position: [p[0] as f32, p[1] as f32, 0.65], color: sheet_marks().related.rgb8(), pick_id: 0, size: 9.0, style: LineSegment::ON_TOP, _pad: 0 });
             }
             let up = self.gpu.uploader();
             scene.instances.push(Instance::new(Drawable::Points(up.upload_points(&data))).per_primitive_color().unpickable().layer(18));

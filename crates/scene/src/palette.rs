@@ -2,7 +2,7 @@
 
 use noshape_theme::{Color, Mode, View3d};
 
-pub use noshape_theme::{set_current, shipped};
+pub use noshape_theme::{set_current, shipped, SheetMarks};
 
 /// The `[view3d]` tokens of the theme in effect.
 pub fn view() -> &'static View3d {

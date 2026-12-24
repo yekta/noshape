@@ -4,6 +4,7 @@
 //! and arrowheads as filled triangles. Sheet millimeters are world units on
 //! the z = 0 plane, seen by an orthographic top camera.
 
+use crate::drawing_view::sheet_marks;
 use noshape_model::drawing::build::BuiltSheet;
 use noshape_model::drawing::font;
 use noshape_model::drawing::sheet::{LineStyle, dash};
@@ -15,20 +16,7 @@ const INK: [u8; 4] = [0, 0, 0, 255];
 /// The paper's outline in the editor (live: about rgb 89 on the 1 px edge).
 const PAPER_EDGE: [u8; 4] = [89, 89, 89, 255];
 const TANGENT_INK: [u8; 4] = [70, 70, 78, 255];
-/// A dangling annotation's ink: live's orange-red #DD5228 (qa4 round 5 s1,
-/// drawing/qa4-r5-s1-c-dim-2x).
-pub const DANGLING_RGB: u32 = 0xdd5228;
-const DANGLING_INK: [u8; 4] = [(DANGLING_RGB >> 16) as u8, (DANGLING_RGB >> 8) as u8, DANGLING_RGB as u8, 255];
 
-/// Pixel width of a line style at a zoom (pixels per mm). Onshape's lines
-/// are hairlines at the fitted zoom (1 px for visible edges, frame and
-/// dimensions on a 4.3 px/mm A sheet) and thicken as you zoom in.
-/// A projected view's preview geometry while it is placed (live2 place-1118: rgb(159,159,159)).
-pub const GHOST_INK: [u8; 4] = [159, 159, 159, 255];
-/// A detail view's, lighter (rgb(164,164,164)).
-pub const GHOST_DETAIL_INK: [u8; 4] = [164, 164, 164, 255];
-/// Its box's 1 px frame (rgb(154,165,175)).
-pub const GHOST_FRAME: [u8; 4] = [154, 165, 175, 255];
 
 pub fn px_width(style: LineStyle, zoom: f64) -> f32 {
     pen_px(style, style.width_mm(), zoom)
@@ -90,7 +78,7 @@ pub fn sheet_lines(built: &BuiltSheet, zoom: f64, dangling_picks: &HashSet<u32>,
     // Texts with symbols the filled font lacks (GD&T) stay stroked, and SHX
     // shape fonts are single strokes.
     for (ti, t) in g.texts.iter().enumerate().filter(|(ti, t)| font::text_is_stroked(t, g.text_font(*ti))) {
-        let color = if dangling_picks.contains(&t.pick) { DANGLING_INK } else { g.text_color(ti).map(|c| [c[0], c[1], c[2], 255]).unwrap_or(INK) };
+        let color = if dangling_picks.contains(&t.pick) { sheet_marks().dangling.rgb8() } else { g.text_color(ti).map(|c| [c[0], c[1], c[2], 255]).unwrap_or(INK) };
         let width = (t.height * 0.07 * zoom).clamp(1.0, 4.0) as f32;
         for s in font::text_strokes_font(t, g.text_font(ti)) {
             push(&mut lines, &s, color, t.pick, width);
@@ -114,7 +102,7 @@ fn push_sheet_line(lines: &mut LineData, built: &BuiltSheet, li: usize, zoom: f6
     let color = if let Some(ink) = ghost {
         ink
     } else if dangling_picks.contains(&l.pick) {
-        DANGLING_INK
+        sheet_marks().dangling.rgb8()
     } else if let Some(c) = g.line_color(li) {
         [c[0], c[1], c[2], 255]
     } else if matches!(l.style, LineStyle::Tangent | LineStyle::Phantom) {
@@ -287,7 +275,7 @@ pub fn quad(x0: f64, y0: f64, x1: f64, y1: f64, z: f32) -> MeshData {
 }
 
 // The tool overlay is GUI-free (shared with the agent API).
-pub use noshape_scene::drawing_tools::{Overlay, SnapMark, SNAP_DISC_PX, SNAP_DISC_RGB};
+pub use noshape_scene::drawing_tools::{Overlay, SnapMark, SNAP_DISC_PX};
 
 #[cfg(test)]
 mod tests {
@@ -313,6 +301,6 @@ mod tests {
 mod dangling_tests {
     #[::core::prelude::v1::test]
     fn dangling_annotations_are_live_orange_red() {
-        assert_eq!(super::DANGLING_INK, [0xdd, 0x52, 0x28, 255]);
+        assert_eq!(super::sheet_marks().dangling.rgb8(), [0xdd, 0x52, 0x28, 255]);
     }
 }

@@ -46,12 +46,6 @@ pub enum SnapMark {
 
 /// A snap point's disc (live D21).
 pub const SNAP_DISC_PX: f32 = 10.0;
-pub const VIVID_DISC_RGB: [u8; 4] = [255, 110, 32, 255];
-pub const VIVID_RIM_RGB: [u8; 4] = [255, 234, 223, 255];
-pub const SNAP_DISC_RGB: [u8; 4] = [216, 165, 102, 255];
-pub const PICKED_DISC_RGB: [u8; 4] = [0xcc, 0x92, 0x5c, 255];
-const NOTE_BOX_RGB: [u8; 4] = [255, 130, 63, 255];
-const HOURGLASS_RGB: [u8; 4] = [255, 89, 0, 255];
 
 impl Overlay {
     pub fn is_empty(&self) -> bool {
@@ -69,6 +63,7 @@ impl Overlay {
     }
 
     pub fn to_render(&self, color: [u8; 4]) -> (LineData, PointData) {
+        let look = &crate::palette::view().sheet;
         let mut l = LineData::default();
         for (pts, dashed) in &self.lines {
             for w in pts.windows(2) {
@@ -98,25 +93,24 @@ impl Overlay {
             } else {
                 (*a, *b)
             };
-            l.segments.push(LineSegment { a: [a[0] as f32, a[1] as f32, 0.5], b: [b[0] as f32, b[1] as f32, 0.5], color: [255, 198, 255, 255], pick_id: 0, width: 2.0, style: LineSegment::ON_TOP | LineSegment::DASHED, dash_from: 0.0 });
+            l.segments.push(LineSegment { a: [a[0] as f32, a[1] as f32, 0.5], b: [b[0] as f32, b[1] as f32, 0.5], color: look.guide.rgb8(), pick_id: 0, width: 2.0, style: LineSegment::ON_TOP | LineSegment::DASHED, dash_from: 0.0 });
         }
         for &(c, h) in &self.crosses {
             for (p, q) in [([c[0] - h, c[1] - h], [c[0] + h, c[1] + h]), ([c[0] - h, c[1] + h], [c[0] + h, c[1] - h])] {
-                l.segments.push(LineSegment { a: [p[0] as f32, p[1] as f32, 0.5], b: [q[0] as f32, q[1] as f32, 0.5], color: [255, 0, 0, 255], pick_id: 0, width: 1.5, style: LineSegment::ON_TOP, dash_from: 0.0 });
+                l.segments.push(LineSegment { a: [p[0] as f32, p[1] as f32, 0.5], b: [q[0] as f32, q[1] as f32, 0.5], color: look.guide_cross.rgb8(), pick_id: 0, width: 1.5, style: LineSegment::ON_TOP, dash_from: 0.0 });
             }
         }
-        const ORANGE: [u8; 4] = [255, 140, 0, 255];
         let mut discs = Vec::new();
         let mut vivid = Vec::new();
         for &(c, kind, s) in &self.marks {
             let h = s * 0.5;
             let pts: Vec<[f64; 2]> = match kind {
                 SnapMark::Disc => {
-                    discs.push((c, SNAP_DISC_RGB));
+                    discs.push((c, look.snap.rgb8()));
                     continue;
                 }
                 SnapMark::PickedDisc => {
-                    discs.push((c, PICKED_DISC_RGB));
+                    discs.push((c, look.selected.rgb8()));
                     continue;
                 }
                 SnapMark::VividDisc => {
@@ -126,14 +120,14 @@ impl Overlay {
                 SnapMark::Hourglass => {
                     let g = [[c[0] - h, c[1] + h], [c[0] + h, c[1] + h], [c[0] - h, c[1] - h], [c[0] + h, c[1] - h], [c[0] - h, c[1] + h]];
                     for w in g.windows(2) {
-                        l.segments.push(LineSegment { a: [w[0][0] as f32, w[0][1] as f32, 0.5], b: [w[1][0] as f32, w[1][1] as f32, 0.5], color: HOURGLASS_RGB, pick_id: 0, width: 1.5, style: LineSegment::ON_TOP, dash_from: 0.0 });
+                        l.segments.push(LineSegment { a: [w[0][0] as f32, w[0][1] as f32, 0.5], b: [w[1][0] as f32, w[1][1] as f32, 0.5], color: look.on_line.rgb8(), pick_id: 0, width: 1.5, style: LineSegment::ON_TOP, dash_from: 0.0 });
                     }
                     continue;
                 }
                 SnapMark::Box => {
                     let sq = [[c[0] - h, c[1] - h], [c[0] + h, c[1] - h], [c[0] + h, c[1] + h], [c[0] - h, c[1] + h], [c[0] - h, c[1] - h]];
                     for w in sq.windows(2) {
-                        l.segments.push(LineSegment { a: [w[0][0] as f32, w[0][1] as f32, 0.5], b: [w[1][0] as f32, w[1][1] as f32, 0.5], color: NOTE_BOX_RGB, pick_id: 0, width: 2.0, style: LineSegment::ON_TOP, dash_from: 0.0 });
+                        l.segments.push(LineSegment { a: [w[0][0] as f32, w[0][1] as f32, 0.5], b: [w[1][0] as f32, w[1][1] as f32, 0.5], color: look.anchor.rgb8(), pick_id: 0, width: 2.0, style: LineSegment::ON_TOP, dash_from: 0.0 });
                     }
                     continue;
                 }
@@ -146,7 +140,7 @@ impl Overlay {
                 }).collect(),
             };
             for w in pts.windows(2) {
-                l.segments.push(LineSegment { a: [w[0][0] as f32, w[0][1] as f32, 0.5], b: [w[1][0] as f32, w[1][1] as f32, 0.5], color: ORANGE, pick_id: 0, width: 2.0, style: LineSegment::ON_TOP, dash_from: 0.0 });
+                l.segments.push(LineSegment { a: [w[0][0] as f32, w[0][1] as f32, 0.5], b: [w[1][0] as f32, w[1][1] as f32, 0.5], color: look.mark.rgb8(), pick_id: 0, width: 2.0, style: LineSegment::ON_TOP, dash_from: 0.0 });
             }
         }
         let mut p = PointData::default();
@@ -154,11 +148,11 @@ impl Overlay {
             p.points.push(PointSprite { position: [c[0] as f32, c[1] as f32, 0.5], color, pick_id: 0, size: SNAP_DISC_PX, style: 2, _pad: 0 });
         }
         for c in vivid {
-            p.points.push(PointSprite { position: [c[0] as f32, c[1] as f32, 0.5], color: VIVID_RIM_RGB, pick_id: 0, size: SNAP_DISC_PX + 4.0, style: 2, _pad: 0 });
-            p.points.push(PointSprite { position: [c[0] as f32, c[1] as f32, 0.5], color: VIVID_DISC_RGB, pick_id: 0, size: SNAP_DISC_PX, style: 2, _pad: 0 });
+            p.points.push(PointSprite { position: [c[0] as f32, c[1] as f32, 0.5], color: look.point_rim.rgb8(), pick_id: 0, size: SNAP_DISC_PX + 4.0, style: 2, _pad: 0 });
+            p.points.push(PointSprite { position: [c[0] as f32, c[1] as f32, 0.5], color: look.point.rgb8(), pick_id: 0, size: SNAP_DISC_PX, style: 2, _pad: 0 });
         }
         for q in &self.points {
-            p.points.push(PointSprite { position: [q[0] as f32, q[1] as f32, 0.5], color: [255, 140, 0, 255], pick_id: 0, size: 9.0, style: 2, _pad: 0 });
+            p.points.push(PointSprite { position: [q[0] as f32, q[1] as f32, 0.5], color: look.mark.rgb8(), pick_id: 0, size: 9.0, style: 2, _pad: 0 });
         }
         for (q, color) in &self.dots {
             p.points.push(PointSprite { position: [q[0] as f32, q[1] as f32, 0.5], color: *color, pick_id: 0, size: 9.0, style: 2, _pad: 0 });
@@ -177,7 +171,7 @@ mod vivid_tests {
         let o = Overlay { marks: vec![([1.0, 2.0], SnapMark::VividDisc, 0.0), ([3.0, 4.0], SnapMark::Disc, 0.0), ([5.0, 6.0], SnapMark::PickedDisc, 0.0)], ..Default::default() };
         let (_, p) = o.to_render([0, 0, 0, 255]);
         let colours: Vec<([u8; 4], f32)> = p.points.iter().map(|q| (q.color, q.size)).collect();
-        assert!(colours.contains(&(SNAP_DISC_RGB, SNAP_DISC_PX)) && colours.contains(&(PICKED_DISC_RGB, 10.0)), "{colours:?}");
-        assert!(colours.contains(&(VIVID_DISC_RGB, SNAP_DISC_PX)) && colours.iter().any(|(c, s)| *c == VIVID_RIM_RGB && *s > SNAP_DISC_PX), "{colours:?}");
+        assert!(colours.contains(&([216, 165, 102, 255], SNAP_DISC_PX)) && colours.contains(&([0xcc, 0x92, 0x5c, 255], 10.0)), "{colours:?}");
+        assert!(colours.contains(&([255, 110, 32, 255], SNAP_DISC_PX)) && colours.iter().any(|(c, s)| *c == [255, 234, 223, 255] && *s > SNAP_DISC_PX), "{colours:?}");
     }
 }

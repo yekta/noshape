@@ -29,9 +29,6 @@ pub enum ReplicateDlg {
     Place { view: ViewId, at: Option<[f64; 2]> },
 }
 
-/// The rectangle's dashed outline (live #CC925C) and grips (#90CEF1).
-const RECT_ORANGE: [u8; 4] = [0xcc, 0x92, 0x5c, 255];
-const GRIP_BLUE: [u8; 4] = [0x90, 0xce, 0xf1, 255];
 
 impl DrawingEditor {
     /// The view menu's replication items (live: after Paste as table).
@@ -170,9 +167,9 @@ impl DrawingEditor {
         };
         let black = [0, 0, 0, 255];
         let finished = |l: &mut LineData, g: &mut PointData, r: [[f64; 2]; 2]| {
-            rect(l, r, RECT_ORANGE, 2.0, LineSegment::DASHED);
+            rect(l, r, sheet_marks().selected.rgb8(), 2.0, LineSegment::DASHED);
             for p in [r[0], [r[1][0], r[0][1]], r[1], [r[0][0], r[1][1]]] {
-                g.points.push(PointSprite { position: [p[0] as f32, p[1] as f32, 0.65], color: GRIP_BLUE, pick_id: 0, size: 9.0, style: LineSegment::ON_TOP, _pad: 0 });
+                g.points.push(PointSprite { position: [p[0] as f32, p[1] as f32, 0.65], color: sheet_marks().related.rgb8(), pick_id: 0, size: 9.0, style: LineSegment::ON_TOP, _pad: 0 });
             }
         };
         match d {

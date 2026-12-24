@@ -24,7 +24,7 @@ pub mod replicate;
 pub mod view_edit;
 
 pub use commit::*;
-pub use overlay::{Overlay, SnapMark, SNAP_DISC_PX, SNAP_DISC_RGB};
+pub use overlay::{Overlay, SnapMark, SNAP_DISC_PX};
 pub use jog::{AutoArm, CentermarkArms, seg_dist};
 pub use measure::{MEASURE_UNITS, MeasurePick, Measured, measure_pick_names, measure_rows};
 pub use annotation_edit::LeaderHit;

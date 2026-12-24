@@ -1035,6 +1035,7 @@ tokens! {
         sketch: SketchLines,
         dimension: Dimension,
         tool: ToolBody,
+        sheet: SheetMarks,
         error: ErrorLook,
         debug: Debug3d,
         axis: Axes,
@@ -1146,6 +1147,49 @@ tokens! {
 }
 
 tokens! { Dimension { driving: Color, driven: Color, callout: Color } }
+
+tokens! {
+    /// What is hovered, picked or drawn on a drawing's sheet, which is white paper in every theme.
+    SheetMarks {
+        hover: Color,
+        selected: Color,
+        /// What belongs to the hovered or selected thing: a section's cut line, a view's origin, a table's grips.
+        related: Color,
+        /// The middle of a circle being moved.
+        center: Color,
+        /// The other members of a group of annotations, and the glow round them.
+        group: Color,
+        group_halo: Color,
+        /// The rim of a selected annotation's diamonds.
+        rim: Color,
+        /// The edge of a selected note's grips.
+        grip_edge: Color,
+        /// A tool's own lines while it is used.
+        drawn: Color,
+        /// The points and jogs of a tool's outline.
+        mark: Color,
+        /// The point under the pointer, and for the tools that only take points, with a rim.
+        snap: Color,
+        point: Color,
+        point_rim: Color,
+        /// Where a note's leader takes hold: a point, or somewhere on a line.
+        anchor: Color,
+        on_line: Color,
+        /// The line that the pointer keeps to, and the cross on it.
+        guide: Color,
+        guide_cross: Color,
+        /// A view being placed: its lines, a detail's, and its frame.
+        ghost: Color,
+        ghost_detail: Color,
+        ghost_frame: Color,
+        /// The cells of a table: while dragging over them, and selected.
+        cells_dragged: Color,
+        cells: Color,
+        /// What can't be done here, and an annotation that has lost its reference.
+        error: Color,
+        dangling: Color,
+    }
+}
 
 tokens! {
     /// The preview of a body that a Remove or Intersect cuts with.

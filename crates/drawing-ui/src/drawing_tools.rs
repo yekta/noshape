@@ -851,7 +851,7 @@ impl DrawingEditor {
         if let Some(Pick::Line { a, b }) = self.pk().thread_line_near(self.hover)
             && let Some(pl) = self.placement(a.view)
         {
-            overlay.tinted.push((vec![pl.to_sheet(a.p), pl.to_sheet(b.p)], [0xcc, 0xb2, 0x92, 255], 3.0));
+            overlay.tinted.push((vec![pl.to_sheet(a.p), pl.to_sheet(b.p)], sheet_marks().hover.rgb8(), 3.0));
         }
         if matches!(self.tool, Tool::Dimension { .. }) {
             let marks: Vec<[f64; 2]> = self.woken_plus.iter().copied().chain(self.dimension_pick_marks()).collect();
@@ -893,9 +893,8 @@ impl DrawingEditor {
                 }
                 // A circle's pick spot: a red-orange hourglass, 13 px (live2 drw-tools-1119 rad-note r-picked).
                 if let Some(p) = self.dim_circle_spot.filter(|_| picks.iter().any(|p| matches!(p, Pick::Circle { .. } | Pick::CircleAt { .. }))) {
-                    const HOURGLASS: [u8; 4] = [255, 89, 0, 255];
                     let h = self.tol_mm(6.5);
-                    overlay.tinted.push((vec![[p[0] - h, p[1] + h], [p[0] + h, p[1] + h], [p[0] - h, p[1] - h], [p[0] + h, p[1] - h], [p[0] - h, p[1] + h]], HOURGLASS, 1.5));
+                    overlay.tinted.push((vec![[p[0] - h, p[1] + h], [p[0] + h, p[1] + h], [p[0] - h, p[1] - h], [p[0] + h, p[1] - h], [p[0] - h, p[1] + h]], sheet_marks().on_line.rgb8(), 1.5));
                 }
                 // Picked points keep the snap disc, picked edges the selection orange (live2 drw-tools-1119: p2p, dimg).
                 const PICKED: [u8; 4] = [0xcc, 0x92, 0x5c, 255];
@@ -964,7 +963,7 @@ impl DrawingEditor {
             // The first edge stays lit tan, no centerline previewed (live2 drw-tools-1119 hc.png).
             Tool::EdgeCenterline { first: Some((a, b)) } => {
                 if let (Some(sa), Some(sb)) = (self.pick_sheet(a), self.pick_sheet(b)) {
-                    overlay.tinted.push((vec![sa, sb], [0xcc, 0xb2, 0x92, 255], LIT_LINE_PX));
+                    overlay.tinted.push((vec![sa, sb], sheet_marks().hover.rgb8(), LIT_LINE_PX));
                 }
             }
             Tool::VirtualSharp { first: Some((a, b, _)) } => {
@@ -2057,12 +2056,11 @@ impl DrawingEditor {
 
     /// Orange + marks, about 11 px tall, a red centre (live 1662 (b)).
     fn plus_marks(&self, overlay: &mut Overlay, marks: &[[f64; 2]]) {
-        const ORANGE: [u8; 4] = [255, 130, 63, 255];
         let h = self.tol_mm(5.5);
         for p in marks {
-            overlay.tinted.push((vec![[p[0] - h * 0.7, p[1]], [p[0] + h * 0.7, p[1]]], ORANGE, 2.0));
-            overlay.tinted.push((vec![[p[0], p[1] - h], [p[0], p[1] + h]], ORANGE, 2.0));
-            overlay.tinted.push((vec![[p[0] - h * 0.1, p[1]], [p[0] + h * 0.1, p[1]]], [255, 0, 0, 255], 2.0));
+            overlay.tinted.push((vec![[p[0] - h * 0.7, p[1]], [p[0] + h * 0.7, p[1]]], sheet_marks().anchor.rgb8(), 2.0));
+            overlay.tinted.push((vec![[p[0], p[1] - h], [p[0], p[1] + h]], sheet_marks().anchor.rgb8(), 2.0));
+            overlay.tinted.push((vec![[p[0] - h * 0.1, p[1]], [p[0] + h * 0.1, p[1]]], sheet_marks().guide_cross.rgb8(), 2.0));
         }
     }
 

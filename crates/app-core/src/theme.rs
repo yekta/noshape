@@ -10,7 +10,7 @@ use noshape_theme::{Color, Theme};
 pub type Palette = noshape_theme::Bridge<Rgba>;
 
 /// The 3D view's colours (shared with the headless scene builder).
-pub use noshape_scene::palette::{linear, pick, view};
+pub use noshape_scene::palette::{linear, pick, view, SheetMarks};
 
 pub const fn rgb_const(hex: u32) -> Rgba {
     Rgba {

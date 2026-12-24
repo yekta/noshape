@@ -24,8 +24,12 @@ use noshape_model::drawing::sheet_sketch::HatchRegion;
 
 /// A closed profile: outer boundary and holes (sheet mm).
 pub type Profile = (Vec<[f64; 2]>, Vec<Vec<[f64; 2]>>);
-/// The hatch preview on the sheet while the dialog is open (live: tan).
-const PREVIEW_TAN: [u8; 3] = [0xcc, 0xb2, 0x92];
+/// The previewed hatch's ink: what the pointer is over.
+fn hatch_preview() -> [u8; 3] {
+    let [r, g, b, _] = sheet_marks().hover.rgb8();
+    [r, g, b]
+}
+
 /// Dialog ink and the field rules.
 const INK: u32 = 0x333333;
 const RULE: u32 = 0xc9c9c9;
@@ -208,8 +212,8 @@ impl DrawingEditor {
             let Some(v) = dr.sheets.get_mut(self.sheet).and_then(|s| s.view_mut(view)) else { continue };
             // The preview shows the default hatch tan too.
             let st = match (&style, tint) {
-                (Some(h), true) => Some(noshape_model::drawing::SectionHatch { color: Some(PREVIEW_TAN), ..h.clone() }),
-                (None, true) => Some(noshape_model::drawing::SectionHatch { at, standard: 0, pattern: Some(hatch_pat::default_pattern(0)), scale: 1.0, angle: 0.0, color: Some(PREVIEW_TAN) }),
+                (Some(h), true) => Some(noshape_model::drawing::SectionHatch { color: Some(hatch_preview()), ..h.clone() }),
+                (None, true) => Some(noshape_model::drawing::SectionHatch { at, standard: 0, pattern: Some(hatch_pat::default_pattern(0)), scale: 1.0, angle: 0.0, color: Some(hatch_preview()) }),
                 (s, false) => s.clone(),
             };
             noshape_scene::drawing_tools::set_section_hatch(v, &geo, at, st);
@@ -266,7 +270,7 @@ impl DrawingEditor {
         let first = self.hatch_first_id();
         let mut regions = d.regions(first, cx);
         for r in &mut regions {
-            r.color = Some(PREVIEW_TAN);
+            r.color = Some(hatch_preview());
         }
         let mut dr = self.drawing.clone();
         let hs = &mut dr.sheets[self.sheet].sketch.hatches;

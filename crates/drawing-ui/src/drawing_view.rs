@@ -114,10 +114,16 @@ pub enum Panel {
     ImageProps { rows: Vec<(&'static str, String)>, tab: Option<TabId> },
 }
 
-/// A drawing's hover and selection colours (live feel/drawing.json "colours": tan rgb(204,178,146), orange
-/// rgb(204,146,92)).
+/// Live's hover tan and selected orange, which Classic draws (live feel/drawing.json "colours").
+#[cfg(test)]
 pub(crate) const DRAWING_HOVER: u32 = 0xccb292;
+#[cfg(test)]
 pub(crate) const DRAWING_SELECTED: u32 = 0xcc925c;
+
+/// The colours of what is hovered, picked or drawn on a sheet.
+pub(crate) fn sheet_marks() -> &'static crate::theme::SheetMarks {
+    &crate::theme::view().sheet
+}
 /// A highlighted line's width, px: live's 2 px solid with an antialiased pixel each side.
 pub(crate) const LIT_LINE_PX: f32 = 3.0;
 
@@ -1594,7 +1600,7 @@ impl DrawingEditor {
         let paper = self.model_bg.is_none();
         let ghost = self.placing_view().map(|id| ghost_picks(&built, id)).unwrap_or_default();
         // A detail's preview is a lighter grey than a projected or section view's (live2 place-1118: 164 / 159).
-        let ghost_ink = if matches!(self.tool, Tool::Detail { .. }) { drawing_scene::GHOST_DETAIL_INK } else { drawing_scene::GHOST_INK };
+        let ghost_ink = if matches!(self.tool, Tool::Detail { .. }) { sheet_marks().ghost_detail.rgb8() } else { sheet_marks().ghost.rgb8() };
         let mut hidden = self.hidden_lines(&built);
         if self.section_in_parent() {
             hidden.extend(built.geometry.lines.iter().enumerate().filter(|(_, l)| ghost.contains(&l.pick)).map(|(i, _)| i..i + 1));
@@ -1651,7 +1657,7 @@ impl DrawingEditor {
                     AnnotationKind::RadialDimension { view, center, .. } => pk.placement(*view).map(|pl| pl.to_sheet(*center)),
                     _ => pk.attach_points(a).into_iter().find(|(k, _)| *k == *slot as usize).map(|(_, p)| p),
                 };
-                at.map(|p| (p, [0xdd, 0x52, 0x28, 255]))
+                at.map(|p| (p, sheet_marks().dangling.rgb8()))
             })
             .collect()
     }
@@ -1672,19 +1678,19 @@ impl DrawingEditor {
                 [c[0] + r * t.cos(), c[1] + r * t.sin()]
             }).collect();
             let d = r * std::f64::consts::FRAC_1_SQRT_2;
-            overlay.tinted.push((ring, [0xdc, 0x28, 0x28, 255], 2.0));
-            overlay.tinted.push((vec![[c[0] - d, c[1] + d], [c[0] + d, c[1] - d]], [0xdc, 0x28, 0x28, 255], 2.0));
+            overlay.tinted.push((ring, sheet_marks().error.rgb8(), 2.0));
+            overlay.tinted.push((vec![[c[0] - d, c[1] + d], [c[0] + d, c[1] - d]], sheet_marks().error.rgb8(), 2.0));
         }
         // A centermark arm snapped onto an edge: a red diamond (live A55).
         if let Drag::CentermarkArm { snap: Some(p), .. } = &self.drag {
             let r = 8.0 / self.zoom.max(1e-6);
-            overlay.tinted.push((vec![[p[0] - r, p[1]], [p[0], p[1] - r], [p[0] + r, p[1]], [p[0], p[1] + r], [p[0] - r, p[1]]], [0xdc, 0x28, 0x28, 255], 1.5));
+            overlay.tinted.push((vec![[p[0] - r, p[1]], [p[0], p[1] - r], [p[0] + r, p[1]], [p[0], p[1] + r], [p[0] - r, p[1]]], sheet_marks().error.rgb8(), 1.5));
         }
         if overlay.is_empty() {
             self.overlay_handles = None;
             return;
         }
-        let (l, pts) = overlay.to_render([139, 124, 255, 255]);
+        let (l, pts) = overlay.to_render(sheet_marks().drawn.rgb8());
         let up = self.gpu.uploader();
         self.overlay_handles = Some((up.upload_lines(&l), up.upload_points(&pts)));
     }
@@ -1747,7 +1753,7 @@ impl DrawingEditor {
             scene.instances.push(Instance::new(Drawable::Lines(l.clone())).per_primitive_color());
         }
         scene.instances.extend(self.shaded_edge_instances());
-        for (m, color) in self.texts.iter().zip([[0.0, 0.0, 0.0, 1.0], crate::theme::lin(drawing_scene::DANGLING_RGB)]) {
+        for (m, color) in self.texts.iter().zip([[0.0, 0.0, 0.0, 1.0], crate::theme::linear(sheet_marks().dangling)]) {
             if let Some(m) = m {
                 scene.instances.push(Instance::new(Drawable::Mesh(m.clone())).with_color(color).unlit());
             }
@@ -1821,7 +1827,7 @@ impl DrawingEditor {
                     Some(Sel::Edge(..)) if matches!(self.drag, Drag::LeaderEnd { .. }) => scene.add_flag(h, state::SELECTED),
                     // Onshape (drawing/14): a hovered annotation turns tan with
                     // a tan label box and its grips, drawn on top below.
-                    Some(s @ Sel::Annotation(_)) if !single => self.push_annotation_look(&mut scene, b, &self.picks_of(s), DRAWING_HOVER),
+                    Some(s @ Sel::Annotation(_)) if !single => self.push_annotation_look(&mut scene, b, &self.picks_of(s), sheet_marks().hover.hex()),
                     // A hovered view keeps its edges and gets the tan frame (push_view_frames).
                     Some(Sel::View(_) | Sel::Edge(..)) if matches!(self.tool, Tool::Select | Tool::Projected { parent: Some(_) }) => {}
                     // Hovered labels and indicators show their dots only.
@@ -1850,14 +1856,14 @@ impl DrawingEditor {
             // is the selected orange from the first click into the palette (live2 hm1222-paltxt).
             let palette_dim = self.palette.as_ref().filter(|p| !p.hole).map(|p| Sel::Annotation(p.id));
             for d in dims.iter().filter(|d| hovered_dim != Some(**d) && palette_dim != Some(**d)) {
-                self.push_annotation_look(&mut scene, b, &self.picks_of(*d), DRAWING_SELECTED);
+                self.push_annotation_look(&mut scene, b, &self.picks_of(*d), sheet_marks().selected.hex());
             }
             if let Some(d) = palette_dim.filter(|d| self.tool_picks_edges() || hover.and_then(|h| self.sel_of_pick(h)) != Some(*d)) {
-                let colour = if self.palette.as_ref().is_some_and(|p| p.touched) { DRAWING_SELECTED } else { DRAWING_HOVER };
+                let colour = if self.palette.as_ref().is_some_and(|p| p.touched) { sheet_marks().selected.hex() } else { sheet_marks().hover.hex() };
                 self.push_annotation_look(&mut scene, b, &self.picks_of(d), colour);
             }
             if let Some(id) = self.placed_callout_lit() {
-                self.push_annotation_look(&mut scene, b, &self.picks_of(Sel::Annotation(id)), DRAWING_SELECTED);
+                self.push_annotation_look(&mut scene, b, &self.picks_of(Sel::Annotation(id)), sheet_marks().selected.hex());
             }
             self.push_view_frames(&mut scene);
             self.push_cut_line_hover(&mut scene);
@@ -1903,11 +1909,11 @@ impl DrawingEditor {
         // Drawings use their own (behaviours 1480, asb/u-906/907): hover #CCB292, selected #CC925C; a tool's hovered
         // edge orange too (live drw/dact-aa-d3); highlighted lines 2 px solid, antialiased (live dh0, dsel3, d-sel-view).
         style.hover_color = crate::theme::lin(self.edge_hover_colour());
-        style.select_color = crate::theme::lin(DRAWING_SELECTED);
+        style.select_color = crate::theme::linear(sheet_marks().selected);
         style.lit_line_px = LIT_LINE_PX;
         // Other members of a hovered / selected annotation group (live
         // drawing/423: #EBEB92).
-        style.accent_color = crate::theme::lin(0xebeb92);
+        style.accent_color = crate::theme::linear(sheet_marks().group);
         style.show_edges = false;
         style
     }
@@ -1919,10 +1925,10 @@ impl DrawingEditor {
     pub(crate) fn edge_hover_colour(&self) -> u32 {
         use noshape_scene::drawing_tools::DimTool;
         match self.tool {
-            Tool::Dimension { kind: DimTool::Angle | DimTool::PointLine | DimTool::LineLine | DimTool::Radius, .. } => DRAWING_HOVER,
-            Tool::HoleCallout { .. } | Tool::Gdt => DRAWING_SELECTED,
-            _ if self.tool_picks_edges() => DRAWING_SELECTED,
-            _ => DRAWING_HOVER,
+            Tool::Dimension { kind: DimTool::Angle | DimTool::PointLine | DimTool::LineLine | DimTool::Radius, .. } => sheet_marks().hover.hex(),
+            Tool::HoleCallout { .. } | Tool::Gdt => sheet_marks().selected.hex(),
+            _ if self.tool_picks_edges() => sheet_marks().selected.hex(),
+            _ => sheet_marks().hover.hex(),
         }
     }
 
@@ -1991,7 +1997,7 @@ impl DrawingEditor {
         let q = [[a[0], a[1]], [c[0], a[1]], [c[0], c[1]], [a[0], c[1]], [a[0], a[1]]];
         let mut lines = LineData::default();
         for w in q.windows(2) {
-            lines.segments.push(LineSegment { a: [w[0][0] as f32, w[0][1] as f32, 0.6], b: [w[1][0] as f32, w[1][1] as f32, 0.6], color: drawing_scene::GHOST_FRAME, pick_id: 0, width: 1.0, style: LineSegment::ON_TOP, dash_from: 0.0 });
+            lines.segments.push(LineSegment { a: [w[0][0] as f32, w[0][1] as f32, 0.6], b: [w[1][0] as f32, w[1][1] as f32, 0.6], color: sheet_marks().ghost_frame.rgb8(), pick_id: 0, width: 1.0, style: LineSegment::ON_TOP, dash_from: 0.0 });
         }
         let up = self.gpu.uploader();
         scene.instances.push(Instance::new(Drawable::Lines(up.upload_lines(&lines))).per_primitive_color().unpickable().layer(18));
@@ -2008,7 +2014,6 @@ impl DrawingEditor {
     /// The cutting lines' looks in Select (see [`CutLineLooks`]).
     pub(crate) fn cut_line_looks(&self) -> CutLineLooks {
         use noshape_model::drawing::font;
-        const TAN: [u8; 4] = [0xcc, 0x92, 0x5c, 255];
         let mut lit = Vec::new();
         let mut grips = Vec::new();
         let mut ink = noshape_render::MeshData::default();
@@ -2070,8 +2075,8 @@ impl DrawingEditor {
                 let reach = (l - 1.1 * t.height).max(0.0);
                 let tip = [end[0] + sight[0] * reach, end[1] + sight[1] * reach];
                 if look != CutLook::Related {
-                    dot(end, TAN);
-                    dot(tip, TAN);
+                    dot(end, sheet_marks().hover.rgb8());
+                    dot(tip, sheet_marks().hover.rgb8());
                 }
                 let near = |p: &[f64; 2]| views::dist_to_segment(*p, end, tip) <= reach * 0.3;
                 for f in b.geometry.fills.iter().filter(|f| tint && f.points.len() >= 3 && f.points.iter().all(near)) {
@@ -2084,7 +2089,7 @@ impl DrawingEditor {
                 && let Some(pl) = drawn.parent_of(v).and_then(|p| self.placement(p))
                 && let Some((_, at)) = drawn.view(v).and_then(|w| w.cut_anchor.as_ref())
             {
-                dot(pl.to_sheet(*at), [0x90, 0xce, 0xf1, 255]);
+                dot(pl.to_sheet(*at), sheet_marks().related.rgb8());
             }
         }
         CutLineLooks { lit, grips, ink, related, blue }
@@ -2135,7 +2140,7 @@ impl DrawingEditor {
         let grips = PointData { points: marks.iter().map(|(p, color)| PointSprite { position: [p[0] as f32, p[1] as f32, 0.75], color: *color, pick_id: 0, size: if color[2] == 0xf1 { 11.0 } else { 10.0 }, style: LineSegment::ON_TOP, _pad: 0 }).collect() };
         let up = self.gpu.uploader();
         if !ink.indices.is_empty() {
-            scene.instances.push(Instance::new(Drawable::Mesh(up.upload_mesh(&ink))).with_color(crate::theme::lin(DRAWING_HOVER)).unlit().unpickable().layer(19));
+            scene.instances.push(Instance::new(Drawable::Mesh(up.upload_mesh(&ink))).with_color(crate::theme::linear(sheet_marks().hover)).unlit().unpickable().layer(19));
         }
         scene.instances.push(Instance::new(Drawable::Points(up.upload_points(&grips))).per_primitive_color().unpickable().layer(23));
     }
@@ -2160,25 +2165,25 @@ impl DrawingEditor {
             _ => None,
         });
         // A hovered cutting line frames its section view light blue (live2 drw-tools-1119 sl.png).
-        let colour = if select && self.hovered_cut_line().is_some() { 0x90cef1 } else { DRAWING_HOVER };
+        let colour = if select && self.hovered_cut_line().is_some() { sheet_marks().related.hex() } else { sheet_marks().hover.hex() };
         // A dragged view: the selected look's frame (live drw-drag-feel-1122 V).
         let dragged = self.dragged_view();
         let hovered = hovered.filter(|v| dragged != Some(*v));
-        let mut frames: Vec<(ViewId, u32)> = hovered.map(|v| (v, colour)).into_iter().chain(dragged.map(|v| (v, DRAWING_SELECTED))).collect();
+        let mut frames: Vec<(ViewId, u32)> = hovered.map(|v| (v, colour)).into_iter().chain(dragged.map(|v| (v, sheet_marks().selected.hex()))).collect();
         let boxed = self.box_preview.iter().filter(|_| matches!(self.drag, Drag::SelectBox { .. }));
         for s in self.selection.iter().chain(boxed).chain(lit.map(Sel::View).iter()) {
             if let Sel::View(v) = s
                 && Some(*v) != hovered
                 && !frames.iter().any(|f| f.0 == *v)
             {
-                frames.push((*v, DRAWING_SELECTED));
+                frames.push((*v, sheet_marks().selected.hex()));
             }
         }
         // Edit section… open: the section framed orange (live workflows-1123 08 s7-9).
         if let Some(v) = self.section_edit.as_ref().map(|e| e.view)
             && !frames.iter().any(|f| f.0 == v)
         {
-            frames.push((v, DRAWING_SELECTED));
+            frames.push((v, sheet_marks().selected.hex()));
         }
         frames
     }
@@ -2244,7 +2249,6 @@ impl DrawingEditor {
         };
         let (mut rows, mut header, mut lit) = (MeshData::default(), MeshData::default(), MeshData::default());
         let mut frame = LineData::default();
-        const TAN: [u8; 4] = [0xcc, 0xb2, 0x92, 255];
         let hovered = self.hovered_table();
         for (id, cell) in tables {
             let (Some(t), Some(l)) = (self.current_sheet().table(id), b.table_layout(id)) else { continue };
@@ -2283,7 +2287,7 @@ impl DrawingEditor {
             let (lo, hi) = (l.min(), l.max());
             let q = [[lo[0], lo[1]], [hi[0], lo[1]], [hi[0], hi[1]], [lo[0], hi[1]], [lo[0], lo[1]]];
             for w in q.windows(2) {
-                frame.segments.push(LineSegment { a: [w[0][0] as f32, w[0][1] as f32, 0.6], b: [w[1][0] as f32, w[1][1] as f32, 0.6], color: TAN, pick_id: 0, width: LIT_LINE_PX, style: LineSegment::ON_TOP, dash_from: 0.0 });
+                frame.segments.push(LineSegment { a: [w[0][0] as f32, w[0][1] as f32, 0.6], b: [w[1][0] as f32, w[1][1] as f32, 0.6], color: sheet_marks().hover.rgb8(), pick_id: 0, width: LIT_LINE_PX, style: LineSegment::ON_TOP, dash_from: 0.0 });
             }
         }
         let up = self.gpu.uploader();
@@ -2310,7 +2314,7 @@ impl DrawingEditor {
         });
         let leaders: Vec<&[[f64; 2]]> = match balloon {
             // Hovered or selected, its leaders keep their ink (live workflow 23 s24, workflows-1123 10 s20-22).
-            Some(a) if colour == DRAWING_HOVER || colour == DRAWING_SELECTED => g.leader_paths.iter().filter(|(id, ..)| *id == a.id).map(|(_, _, p)| p.points.as_slice()).collect(),
+            Some(a) if colour == sheet_marks().hover.hex() || colour == sheet_marks().selected.hex() => g.leader_paths.iter().filter(|(id, ..)| *id == a.id).map(|(_, _, p)| p.points.as_slice()).collect(),
             _ => Vec::new(),
         };
         g.lines.iter().enumerate().filter(|(_, l)| picks.contains(&l.pick) && !leaders.contains(&l.points.as_slice())).collect()
@@ -2329,7 +2333,6 @@ impl DrawingEditor {
         use noshape_render::{LineData, LineSegment, MeshData, PointData, PointSprite};
         let ink = [(colour >> 16) as u8, (colour >> 8) as u8, colour as u8, 255];
         const GRIP: [u8; 4] = [0xcc, 0x92, 0x5c, 255];
-        const ORIGIN: [u8; 4] = [0x90, 0xce, 0xf1, 255];
         let g = &built.geometry;
         let mut lines = LineData::default();
         for (style, piece) in self.tinted_pieces(built, picks, colour) {
@@ -2353,7 +2356,7 @@ impl DrawingEditor {
         // A hovered note with a leader keeps its text plain: only the leader lights (live drw-drag-feel-1122 N).
         let sheet = self.current_sheet();
         let led = |s: Sel| matches!(s, Sel::Annotation(id) if sheet.annotations.iter().any(|a| a.id == id && matches!(&a.kind, AnnotationKind::Note { style, .. } if !style.leaders.is_empty())));
-        let plain_text = colour == DRAWING_HOVER && picks.first().and_then(|p| self.sel_of_pick(*p)).is_some_and(led);
+        let plain_text = colour == sheet_marks().hover.hex() && picks.first().and_then(|p| self.sel_of_pick(*p)).is_some_and(led);
         for t in g.texts.iter().filter(|t| !plain_text && picks.contains(&t.pick)) {
             quad(&mut boxes, hover_box(t), -0.5);
         }
@@ -2386,7 +2389,7 @@ impl DrawingEditor {
                         quad(mesh, [[x - h, y - h], [x + h, y - h], [x + h, y + h], [x - h, y + h]], z);
                     }
                 }
-                kind => points.points.push(PointSprite { position: [x as f32, y as f32, 0.7], color: if kind == GripKind::Origin { ORIGIN } else { GRIP }, pick_id: 0, size: 9.0, style: LineSegment::ON_TOP, _pad: 0 }),
+                kind => points.points.push(PointSprite { position: [x as f32, y as f32, 0.7], color: if kind == GripKind::Origin { sheet_marks().related.rgb8() } else { GRIP }, pick_id: 0, size: 9.0, style: LineSegment::ON_TOP, _pad: 0 }),
             }
         }
         let up = self.gpu.uploader();
@@ -2400,10 +2403,10 @@ impl DrawingEditor {
             scene.instances.push(Instance::new(Drawable::Lines(up.upload_lines(&lines))).per_primitive_color().unpickable().layer(20));
         }
         if !rims.indices.is_empty() {
-            scene.instances.push(Instance::new(Drawable::Mesh(up.upload_mesh(&rims))).with_color(crate::theme::lin(0x4d4d4d)).unlit().unpickable().layer(20));
+            scene.instances.push(Instance::new(Drawable::Mesh(up.upload_mesh(&rims))).with_color(crate::theme::linear(sheet_marks().rim)).unlit().unpickable().layer(20));
         }
         if !diamonds.indices.is_empty() {
-            scene.instances.push(Instance::new(Drawable::Mesh(up.upload_mesh(&diamonds))).with_color(crate::theme::lin(0xcc925c)).unlit().unpickable().layer(21));
+            scene.instances.push(Instance::new(Drawable::Mesh(up.upload_mesh(&diamonds))).with_color(crate::theme::linear(sheet_marks().selected)).unlit().unpickable().layer(21));
         }
         if !points.points.is_empty() {
             scene.instances.push(Instance::new(Drawable::Points(up.upload_points(&points))).per_primitive_color().unpickable().layer(22));

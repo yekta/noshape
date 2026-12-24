@@ -116,9 +116,9 @@ impl DrawingEditor {
         // block (blue, 2 px; help images table-select-cells-01, table-copy-01).
         let rect = |a: [f64; 2], b: [f64; 2]| vec![a, [b[0], a[1]], b, [a[0], b[1]], a];
         if let Drag::SelectCells { start, .. } = self.drag {
-            overlay.tinted.push((rect(start, self.cursor), [249, 229, 193, 255], 2.0));
+            overlay.tinted.push((rect(start, self.cursor), sheet_marks().cells_dragged.rgb8(), 2.0));
         } else if let Some((a, b)) = self.cell_sel_rect() {
-            overlay.tinted.push((rect(a, b), [33, 96, 168, 255], 2.0));
+            overlay.tinted.push((rect(a, b), sheet_marks().cells.rgb8(), 2.0));
         }
         let c = self.hover_snap.unwrap_or(self.cursor);
         // Paste as table: live's placeholder grid, 4 × 3 cells of about

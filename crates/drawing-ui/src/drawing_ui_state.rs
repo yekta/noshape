@@ -446,7 +446,7 @@ impl DrawingEditor {
                 Sel::View(id) => {
                     let name = self.ui_view_name(*id);
                     let derived = sheet.view(*id).is_some_and(|v| matches!(v.kind, ViewKind::Section { .. } | ViewKind::Auxiliary { .. } | ViewKind::Detail { .. }));
-                    if derived || self.view_frames().iter().any(|(v, c)| v == id && *c != crate::drawing_view::DRAWING_SELECTED) {
+                    if derived || self.view_frames().iter().any(|(v, c)| v == id && *c != crate::drawing_view::sheet_marks().selected.hex()) {
                         light.push(name.clone());
                     }
                     selection.push(("VIEW".into(), name));

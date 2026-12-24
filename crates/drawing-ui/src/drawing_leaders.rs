@@ -283,20 +283,18 @@ impl DrawingEditor {
     /// The selected leader (live (1)): amber, every node and the bend an
     /// amber dot, the anchor an amber ring with a blue centre.
     pub fn leader_overlay(&self, o: &mut crate::drawing_scene::Overlay) {
-        const AMBER: [u8; 4] = [204, 146, 92, 255];
-        const BLUE: [u8; 4] = [0, 136, 204, 255];
         let Some((id, leader)) = self.leader_sel else { return };
         if !self.selection.contains(&Sel::Annotation(id)) {
             return;
         }
         let Some(a) = self.current_sheet().annotations.iter().find(|a| a.id == id) else { return };
         let Some((_, path)) = self.leader_paths_of(a).into_iter().find(|(i, _)| *i == leader) else { return };
-        o.tinted.push((path.points.clone(), AMBER, 1.5));
+        o.tinted.push((path.points.clone(), sheet_marks().selected.rgb8(), 1.5));
         let n = path.points.len();
         // A callout's leader starts on its border, not at a bend.
         let first = if matches!(a.kind, AnnotationKind::Balloon { .. }) { 1 } else { path.head - 1 };
         for p in &path.points[first..n - 1] {
-            o.dots.push((*p, AMBER));
+            o.dots.push((*p, sheet_marks().selected.rgb8()));
         }
         let t = path.points[n - 1];
         // Outside the blue centre dot.
@@ -305,8 +303,8 @@ impl DrawingEditor {
             let a = i as f64 / 24.0 * std::f64::consts::TAU;
             [t[0] + r * a.cos(), t[1] + r * a.sin()]
         }).collect();
-        o.tinted.push((ring, AMBER, 1.5));
-        o.dots.push((t, BLUE));
+        o.tinted.push((ring, sheet_marks().selected.rgb8(), 1.5));
+        o.dots.push((t, sheet_marks().center.rgb8()));
     }
 
     /// The Add leader rubber band's arrowhead at `to`, pointing away from `from`.
