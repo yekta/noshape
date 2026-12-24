@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-24 11:02)
+# QA handoff (agent qa; current state only, updated 2026-12-24 12:15)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,34 +7,35 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-24 11:02 UTC)
+## RESUME HERE (12-24 12:15 UTC)
 Waiter: `bash /root/qa-scratch/bin/wait5.sh` (run_in_background, timeout 7200000; re-arm after each fire): every new "qa cut" line in /tmp/lead/qa-alerts fires it. Results and PENDING lines: /root/qa-scratch/scores-1212.txt. agent_status right before every message.
-**Orders (lead 11:0x)**: v0.4.112 comes from MAIN, without bool-late (DECISIONS 9e7d43d781). Main isn't cut until P0 SHELL-LOFT-REFUSED is fixed; bool aims at the land queue by about 12:15. Candidate about 13:00, my verdict by about 16:00.
-Order of the candidate's checks: 1) Shell and fillet picks in all 55 documents, 2) Ok -> Error over the 253 documents, 3) old look and plane clicks on spark, 4) timing alone on a quiet Mac.
-**1. bool's fix, BEFORE it lands**: when bool sends the sha (or it is in the land queue; its commit is in the shared repository): `systemd-run -q --unit qa-maincli3 -p MemoryMax=2G -p MemorySwapMax=0 -E HOME=/root -E PATH=$PATH /usr/bin/bash /root/qa-scratch/bin/maincli.sh <sha>` (vibe2, ~10 min, ~/keep/qa/clis/<sha8>), then
-- the loft, 2 to 3 times each at the normal limit and with NOSHAPE_BLEND_BUDGET=100 (vibe2 ~/keep/qa/picks): `echo "loftmir-loft shell faces 8.0 10.0 20.0 0 1" | python3 onepick.py docs 3 100 old=$HOME/qa-rel/0.4.111/noshape-cli new=$HOME/keep/qa/clis/<sha8>`; right = Ok, 37 faces, 1548.364;
-- `bin/afterbuild.sh <full sha> 0.4.111` (single fillets and all pick lists), `bin/shell2.sh <sha8> 0.4.111 2` (Shells of 2 mm). Tell the lead by about 12:45 whether it holds.
-**2. The candidate**: `bash bin/depcheck.sh` (must say 0 missing), then `systemd-run -q --unit qa-cand1225 -p MemoryMax=4G -p MemorySwapMax=0 -E HOME=/root -E PATH=$PATH /usr/bin/bash /root/qa-scratch/bin/cand1225.sh <full sha> <CI run id>`; ask the lead for first place in both Macs' queues and vibe2's and spark's slot. Log compat/cand1223-<sha8>.log ("still missing: ..."), 2 h 45 limit.
-- It starts everything at once: vibe2 = compat (195 documents), MACDIFF's Linux half, private shapes and Boundary surfaces, reopened patterns; ymini = features and Ok -> Error (253), macOS half; ymini2 = A/B, shapes, knurls, Boundary surfaces; **spark = app build, old look, clicks, and now picks + single fillets (bin/sparkpicks.sh; this script has not had a full run yet)**. If it fails there: afterbuild.sh on vibe2.
-- It never says clean by itself while the slower Shells below are there: read the lists, then `bin/cand1225.sh verdict <sha>`, then GO / NO-GO to the lead with what isn't measured.
-**Accepted for this cut**: slower Shells of the four crash documents: cli-suppress-stall Shell 3 (95 -> 374 ms) and 7 (156 -> 343), cli-suppress-segv Shell 6 (82 -> 181), cli-delete-crash Shell 1 (411 -> 548) and 2 (219 -> 353); cli-suppress-stall Chamfer 6; the dock (P2 DOCK-RIB-ROUND-SPEED). RAIL-EDGE-FILLET-ALONE (P2): two 1 mm edges without propagation, linear-rail -91.0196 and cli-draft-segv -20: Ok -> Error, don't hold the release (lead). So picks and single fillets each end with 1 to 2 "worse" even when all is well.
-**What runs where**
-| unit | host | what | state at 11:02 |
-|---|---|---|---|
-| qa-feat-3ce99c93 | ymini | times and Ok -> Error of the 253 documents with core's fix + bool's stack | four crash documents done, the rest running; alert "qa cut features 3ce99c93" |
-| qa-priv-3ce99c93 | vibe2 slot | the five private documents against v0.4.111 (bin/privcheck.sh) | queued; compat/3ce99c93-priv.txt |
-| qa-shell2-3ce99c93 | vibe2 slot | single-face Shells of 2 mm, both versions; fills old-0.4.111-shell2.json | queued; alert "qa cut Shells of 2 mm" |
-| qa-sparkold | spark | v0.4.111's CLI built there (an earlier start of mine waits in the build queue too: harmless, same folder), then its own picks into old-0.4.111-spark.json | waits behind look's build; alert "qa cut picks, the release on spark" |
-| qa-main58f5 | Macs | main 58f500e8's A/B on ymini2 (rest done) | HOLD for cli-delete-crash = known Shells; c2-impeller-loft slow once, being repeated; stop it when the candidate comes |
-| qa-mainwatch | here | alert "qa cut main: <commit>" per modelling commit, until 13:00 | running |
-| qa-compat-loop, qa-nightly, qa-index-daily, qa-depq, qa-tabwatch, timers qa-cut-* | here | as always | running |
-**Found today**
-- **P0 SHELL-LOFT-REFUSED (bool)**: since bool's Shell stack (2ccc079b70..10a2443a63, 09:18) loftmir-loft's 1 mm Shell without face (8, 10, 20) is refused, v0.4.111 and f95cabde build it. I first called it no regression (the 30 s CPU limit); that limit is a separate P2, SHELL-LOFT-NEAR-CPU-LIMIT: v0.4.111 needs 33 s of CPU.
-- Core's P0 fillet fix (c61c010a56, tested as 3ce99c93bb, same modelling code) passes: 42 single fillets, 2305 picks in 55 documents; ticket closed.
-- bool's stack otherwise: two Shells of c2-sm-tablet-stand build that were refused; nothing worse in 53 documents.
-- Main 58f500e8 (before both): 0 Ok -> Error in 253 documents, knurls 7 of 7, Boundary surfaces clean, public shapes 0 lost, all differences in c41700a5's list too.
-- P2 FILLET-REFUSAL-MINUTES (core), old: a fillet of c2-config-parts-screws takes 244 s to an error. bool and core know the P0; the P2s only stand in TICKETS.
-**Not checked on main: the old look and the clicks through a plane** (look and design landed about 20 commits marked new look only): first thing on spark with the candidate.
+**The candidate is release/v0.4.112 = 8540ef55032f52542d309c83c25d0b9f36cd0b2d, CI 51580978095** (lead 12:04). It is 15408ccc516fc59bfb2fcf736d34903cc0d8d5fd without skasm's db14a6ff8c (compared: crates/scene/src/sketch_mode.rs, one line in part-studio-ui's sketch.rs, one in the release notes), so every CLI result of 15408ccc counts and isn't repeated; only the old look and the clicks come from 8540ef55. CI 51576835062 was cancelled, not red.
+**Wanted: status to the lead at 14:30 (done, running, missing), verdict by about 14:45 so that 17:00 holds. Anything red goes to the lead at once.**
+Paths below are under /root/qa-scratch; "slot" = vibe2's.
+| check | state 12:15 | where |
+|---|---|---|
+| Ok -> Error, 253 documents | **done: 0** | compat/featspeed/15408ccc-okerr.txt |
+| feature times, 253 documents | **done**: slower only stall Shell 3 and 7, delete-crash Shell 1 and 2 (exempt) and those two totals | compat/featspeed/15408ccc.txt |
+| timing alone, 12 fixed rows | **done** (ymini 12:06 to 12:11:04, before bool's build there at 12:13): 10 ok; HOLD cli-suppress-stall 0.77 -> 1.25 s and cli-delete-crash 0.88 -> 1.13 s = only the exempt Shells | compat/abmac-rest-15408ccc.txt.tmp |
+| timing, confirm rows | to come, after the 195 documents (ymini2) | same file, then without .tmp |
+| loftmir-loft's Shell (P0) | **done: Ok 3 of 3 at 30 s and at 100 s**, v0.4.111's body (CLI of bool's ac4db7dcc1) | compat/ac4db7dc-boolfix.txt |
+| Shell picks 1 mm | **done (bool)**: 652 picks, 0 worse, 0 not measured | bool's message; vibe2 ~/tmp/shellpicks.GCgqbm |
+| Shell picks 2 mm, then 211 cases (runloft.sh) | running in the slot / next; bool sends both results | vibe2 ~/tmp/bool/walls |
+| private documents | **done on 3ce99c93**: only dock and AppleWatchDock differ, their rib fillets build now (wanted); not run on the candidate itself | compat/3ce99c93-priv.txt |
+| clicks through a plane | **done on 8540ef55: 18 of 18** | spark ~/agents/qa-parity/oldlook-8540ef55/host.log |
+| old look | running on spark since 12:09 (168 takes) | same, then suites/oldlook/8540ef55.txt, alert |
+| single fillets, fillet picks (3 lists) | slot, behind bool's two | compat/15408ccc-fil1.txt, -picks.txt |
+| 195 documents (compat), MACDIFF's Linux half, private shapes, reopened patterns | slot, behind bool's two | compat/15408ccc.txt, compat/mac/, -reopen.txt |
+| shapes, knurls, Boundary surfaces | ymini2 (first there until about 14:50) | compat/15408ccc-shapes-final.txt, -knurls.txt, -patches.txt |
+| Shell picks never tried (18 documents where v0.4.111's kept run stopped at 150 s, about 150 picks) | slot, last; unit qa-shellgap | compat/15408ccc-shellgap.txt |
+| CI on 3 systems | 5 jobs green, 12 running | gh run view 51580978095 |
+- vibe2's slot: the lead's script puts every ticket but bool's two into ~/.slot-aside-bool and brings them back when both are done (or after 100 min). Mine look gone from ~/.slot-q meanwhile: that is right. **If runloft.sh hasn't started by 12:45, tell the lead**, who then puts mine first.
+- After qa-shellgap: tell bool (b94ca62b…, id from the roster) whether NEVER TRIED lines are left; bool runs those with onepick.py by 14:30. Then merge its v0.4.111 results (vibe2 ~/keep/qa/picks/gap-0.4.111-15408ccc.json, field "old") into old-0.4.111.json, second copy here; until then shellpicks.sh says NOT green for those documents.
+- **Verdict**: read each list, then `bin/candalias.sh 15408ccc516fc59bfb2fcf736d34903cc0d8d5fd 8540ef55032f52542d309c83c25d0b9f36cd0b2d` (copies the results to the new sha's names, not tried yet), `bin/cand1225.sh verdict 8540ef55032f52542d309c83c25d0b9f36cd0b2d`, GO or NO-GO to the lead with what isn't measured. cand1225.sh itself (unit qa-cand1225, log compat/cand1223-15408ccc.log) never says clean: it looks at the cancelled CI and at 15408ccc's old look. compat/cut-pin holds 15408ccc until the verdict form sets it.
+**Accepted for this cut**: slower Shells (DECISIONS 9e7d43d781): cli-suppress-stall 3 and 7, cli-suppress-segv 6, cli-delete-crash 1 and 2; also cli-suppress-stall Chamfer 6 and the dock (P2 DOCK-RIB-ROUND-SPEED). RAIL-EDGE-FILLET-ALONE (P2): two 1 mm edges without propagation, linear-rail -91.0196 and cli-draft-segv -20, Ok -> Error: they don't hold the release, but show as "worse" in the picks and single fillets.
+**Stopped today**: qa-compat-loop (11:11, for bool's build; start it again after the release: `systemd-run -q --unit qa-compat-loop -p WorkingDirectory=/root/qa-scratch -E HOME=/root -E PATH=$PATH /usr/bin/bash bin/compat-loop3.sh`), qa-sparkold and the picks on spark (they run on vibe2).
+**Closed today**: P0 SHELL-LOFT-REFUSED's cause = the wall check of cf0df0bac0 (OCCT's classifier wrong in the middle of a loft's wall), fixed by ac4db7dcc1; the ticket is bool's to close when it lands on main. Core's P0 of the fillets (c61c010a56). Open P2s only in TICKETS: SHELL-LOFT-NEAR-CPU-LIMIT (bool), FILLET-REFUSAL-MINUTES (core).
+**Changed today**: pickmatrix.py names picks nobody tried (NEVER TRIED, CAP=<seconds>), shellpicks.sh ends "SHELLPICKS-DONE green / NOT green" and takes MMS=1 or 2; boolfix.sh, abhalf.sh (A/B rows on ymini beside ymini2), shellgap.sh, candalias.sh are new.
 **Scripts new today**: depcheck.sh (every kept input on its host), onepick.py (one pick, n times, CPU time), shellpicks.sh (bool's one command for Shell picks, vibe2 ~/keep/qa/picks), shell2.sh, privcheck.sh, maincli.sh, afterbuild.sh, sparkpicks.sh, fil1sum.sh, rel0112.sh. pickmatrix.py: with kept results it runs exactly their picks, up to 400 s a document, 120 s a pick; 4 picks the release needed over 60 s for are left out by name; MM= and TYPES=. pickmatrix.sh's sum of NOT MEASURED read the wrong column until 09:44 (always 0).
 **Kept data (~/agents was deleted at 08:32:52, DECISIONS 08:35)**: **~/keep/qa** on vibe2 (picks, reopen, compat-v0443, clis) and spark (apps, picks); second copies here: /root/qa-scratch/keep-copy/{picks,reopen}, /root/tmp/qa-macdocs. Also vibe2 ~/qa, ~/qa-rel, ~/qa-speed, ~/lead-private; ymini qa-keep.
 **After the release**: bin/rel0112.sh as a unit (install and update smoke on 3 OSes, baseline); cleanup: vibe2 ~/tmp/qa/reopen (now in ~/keep/qa/reopen), old CLIs in ~/keep/qa/clis, spark ~/agents/qa-parity/oldlook-*.
