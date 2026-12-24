@@ -9,12 +9,12 @@ use std::f64::consts::TAU;
 use std::time::Instant;
 
 /// Cuts (or fuses) `tools` from `object` both ways; prints and compares.
-fn bench(name: &str, op: k::BooleanOp, object: &k::Shape, tools: &[k::Shape], opts: &k::BooleanOptions) {
-    bench_within(name, op, object, tools, opts, 1e-9);
+fn bench(name: &str, op: k::BooleanOp, object: &k::Shape, tools: &[k::Shape], opts: &k::BooleanOptions) -> f64 {
+    bench_within(name, op, object, tools, opts, 1e-9)
 }
 
-/// `bench`, the volumes the same to `volume_tol` relative.
-fn bench_within(name: &str, op: k::BooleanOp, object: &k::Shape, tools: &[k::Shape], opts: &k::BooleanOptions, volume_tol: f64) {
+/// `bench`, the volumes the same to `volume_tol` relative. Our volume.
+fn bench_within(name: &str, op: k::BooleanOp, object: &k::Shape, tools: &[k::Shape], opts: &k::BooleanOptions, volume_tol: f64) -> f64 {
     let run = |rust: Option<bool>| {
         k::set_rust_boolean(rust);
         let t = Instant::now();
@@ -32,17 +32,18 @@ fn bench_within(name: &str, op: k::BooleanOp, object: &k::Shape, tools: &[k::Sha
     // (NOSHAPE_PATTERNS_OURS=1: noshape's way alone, not compared.)
     if std::env::var_os("NOSHAPE_PATTERNS_OURS").is_some() {
         eprintln!("pattern {name}: {:.1} ms ({}); {:.6e} m³, {} faces, valid {}", ours.0, ours.1, ours.2, ours.3, ours.4);
-        return;
+        return ours.2;
     }
     let occt = run(Some(false));
     k::kernel_profile_mark(&format!("{name} (OCCT)"));
-    eprintln!("pattern {name}: {:.1} ms ({}), OCCT {:.1} ms ({:.1}x); {:.6e} m³, {} faces, valid {}; {} tools (OCCT's: {:.6e} m³, {} faces, valid {})", ours.0, ours.1, occt.0, occt.0 / ours.0, ours.2, ours.3, ours.4, tools.len(), occt.2, occt.3, occt.4);
+    eprintln!("pattern {name}: {:.1} ms ({}), OCCT {:.1} ms ({}, {:.1}x); {:.6e} m³, {} faces, valid {}; {} tools (OCCT's: {:.6e} m³, {} faces, valid {})", ours.0, ours.1, occt.0, occt.1, occt.0 / ours.0, ours.2, ours.3, ours.4, tools.len(), occt.2, occt.3, occt.4);
     // (Where OCCT's result isn't valid, ours must be: not the same as it.)
     assert!(ours.4 || !occt.4, "{name}: not valid");
     if occt.4 {
         assert_eq!(ours.3, occt.3, "{name}: faces");
-        assert!((ours.2 - occt.2).abs() <= volume_tol * occt.2.abs(), "{name}: volume {} against OCCT's {}", ours.2, occt.2);
+        assert!((ours.2 - occt.2).abs() <= volume_tol * occt.2.abs(), "{name}: volume {} against OCCT's {} ({})", ours.2, occt.2, occt.1);
     }
+    ours.2
 }
 
 fn rotated(tool: &k::Shape, axis_origin: DVec3, axis: DVec3, n: usize) -> Vec<k::Shape> {
@@ -143,7 +144,10 @@ fn helical_grooves() {
 #[ignore = "T2: timed pattern Booleans"]
 fn crossing_helical_grooves() {
     let (cyl, tools) = helical(16, true);
-    bench("crossing helical grooves", k::BooleanOp::Cut, &cyl, &tools, &k::BooleanOptions::default());
+    // (OCCT's groove faces are 0.5 % small, its body 1.6e-5 off.)
+    let v = bench_within("crossing helical grooves", k::BooleanOp::Cut, &cyl, &tools, &k::BooleanOptions::default(), 1e-4);
+    // (Integrated from the grooves' cross-section turning with the height.)
+    assert!((v - 7.779327e-5).abs() < 1e-6 * v, "{v} m³");
 }
 
 /// The B94.6 diamond knurl's cut as the Feature Studio feature makes it (core's
