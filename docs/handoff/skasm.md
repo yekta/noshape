@@ -1,14 +1,15 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-24 22:34 UTC. Read docs/DECISIONS.md first; history is in docs/handoff/archive/skasm.md (read it only
+Updated 2026-12-24 22:45 UTC. Read docs/DECISIONS.md first; history is in docs/handoff/archive/skasm.md (read it only
 when a line here points there).
 
-## Now (12-24 22:34 UTC)
+## Now (12-24 22:45 UTC)
 
 **The lead's order (21:08):** 1) the line-waking stack: the player over all 3,002 takes, five of the 23 in the app (short
 ticket on vibe2), tests; land after the lead has named the 05:00 candidate (around midnight). 2) qa's three sketch tickets.
-3) b095b83b9a (answered: 89e928bbdc, the screen's y was the wrong way round with a view). 4) the rest of the 144, biggest cause first. **spark is away: start and retry nothing
-there until the lead says so, also when it answers again.** vibe2's slot is short: only what must be seen in the app.
+3) b095b83b9a (answered: 89e928bbdc, the screen's y was the wrong way round with a view). 4) the rest of the 144, biggest cause first. **Newest (22:40): vibe2 is kept for the release until qa's
+verdict on the 05:00 candidate: nothing of mine runs there.** Builds, tests and replays go to spark (open since 22:20, one at a time,
+through ~/bin/slot; NOSHAPE_RB_HOST=spark); ymini's slot is fine for tests. If spark stops answering: start nothing there, tell the lead.
 p17v-ac, pr-00 and pq-01 are out of the queue (units skasm-a72, -pq, -pq3, -v18 stopped); the Macs stay with the release.
 
 **1. The stack: agent/skasm-next = c0d750a46c (worktree /root/projects/noshape-wt/skasm-next), 19 commits on 69c7a51044, one fix
@@ -36,27 +37,30 @@ docs/TICKETS.md still names older hashes: put the landed ones there.
 - c0d750a46c skasm: under Trim a selected construction curve stays selected as the pointer crosses it, so a click on it only unselects it (live cq173-trim-construction s46-47)
 - Open beside them: Parallel on three lines (live keeps the third, one take only: not fitted).
 
-**2. Running (units on this server, scripts pN.sh and logs pN.log in /root/tmp/skasm, each ends with END):**
-- **skasm-p5**: the player over all 3,022 takes with the first stack (results all5.res). WORSE there: some takes fail only on the
-  loaded host; play each again alone with `few.sh BIN OUT TAKE...` (at most 4) before it counts.
-- **skasm-p6**: the app of a stack two changes older (vibe2 ~/tmp/skasm/app-73), noshape's ui_script tests (APPTESTS, p6t.log),
-  then about 40 takes in the app, eight line2-midpoint-wake of the 23 among them. hm1224-perppoint may differ at s164 there.
-- **skasm-p9**: once p6 has printed APPTESTS: skasm-par reset to the tip, clippy, the player's binary play7, full tests of sketch,
-  scene, part-studio-ui (p9t.log; TESTS 0 is green).
-- **skasm-p8**: after p5 and p9: the player over all takes with play7 (all6.res), each worse take again alone ("again").
-- **skasm-p10**: after p9: a debug build (dbg.py patches skasm-par, taken back after) that plays hm1218-snapprio and prints which snap
-  takes the block's corner from 8 to 9 px at 0.0889 mm/px (s2505, s2523; live stops below 8 px). Never commit that patch.
+**2. Running and still to run (scripts and logs in /root/tmp/skasm; units skasm-p5, -p6, -p8, -p9, -p10 are stopped, nothing left on vibe2):**
+- **skasm-s1 (s1.sh, s1.log; on spark, one step after the other):** build of c0d750a46c (BUILD, s1b.log; player ~/tmp/skasm/play7),
+  the 188 takes of first.lst (FIRST; first7.res), full tests of sketch, scene, part-studio-ui (TESTS, 0 is green; s1t.log), then all
+  takes of sel5.lst (all7.res), END. NEW and WORSE are against all1 to all4.res.
+- **Played already, not to be played again:** play5 (the stack before its corrections) over 2,916 of 3,022 takes on vibe2: all5.res,
+  2,667 match, 45 new, 82 worse (worse5.lst), 106 not played (missing5.lst). first.lst is those 82 and 106. Some of the 82 failed
+  only from vibe2's load (four did, and matched alone), some from the 0.9 px midpoint limit, now 0.4 px (hm1223-levcirc-b s41).
+- **The app: none of the 40 takes was played** (p6 was still waiting in vibe2's queue). noshape's ui_script tests passed there (22:36).
+  To do on spark, after skasm-s1: build the app of c0d750a46c, then the list in p6.sh (three apps at a time, `/skasm/` in the
+  command): eight line2-midpoint-wake of the 23, crossway, perplevel, perppoint, sp154r, te150-split-arc, sktools2-split and the
+  rest. The lead wants five of the 23 seen in the app before the stack lands. app-73 on vibe2 is x86 and two changes older.
+- **The debug build** (p10.sh, written for vibe2: set the host to spark first; dbg.py patches skasm-par and takes it back; never
+  commit it): prints which snap takes the block's corner from 8 to 9 px at 0.0889 mm/px in hm1218-snapprio (s2505, s2523; live
+  stops below 8 px).
 - live2 (relay, 22:20): ELLIPSE-CLICKS first take: an ellipse's 2nd and 3rd click take only a line's end or a Point (QUADRANT, then
   COINCIDENT), never a midpoint or a line; an elliptical arc's start beyond the long axis' end is not refused (minor = half the
   major). Code it when hm1224-ellclick has its second take. Asked at 22:21: RIM-AT-LINE-END, LINE-UP-FROM-RIM.
 - Read and left: ta1218-vert-f26 (our rule covers it, the player differs), sn152-on-line (0.36 mm in a turned view),
   te150g-p2 (one take against the measured reach), sketch-mirror-box-select (its sibling take disagrees).
-- **Worktree skasm-par** (/root/projects/noshape-wt/skasm-par, branch agent/skasm-midwake) belongs to p6, p9 and p10: don't edit
-  or reset it while they run. If p5 fails: stop skasm-p6, fix in skasm-next, reset skasm-par to it, `bash clip.sh` (clippy,
-  needs no build slot), start both again (systemd-run lines as in "How to run").
-- Background watchers wait on p5's TESTS and END lines; they die at 2 h, the units don't.
+- **Worktree skasm-par** (/root/projects/noshape-wt/skasm-par, branch agent/skasm-midwake) belongs to skasm-s1: don't edit
+  or reset it while they run. If its tests fail: stop skasm-s1, fix in skasm-next, reset
+  skasm-par to it, start it again (systemd-run line as in "How to run").
 
-**What comes next:** read p5, then NEW / WORSE: fix or drop a commit that makes a take worse. Read p6: the eight line takes and
+**What comes next:** read s1.log: fix or drop a commit that makes a take worse. Then the app: the eight line takes and
 the fixed takes must match in the app. Then wait for the lead to name the 05:00 candidate (around midnight), rebase on main,
 land.sh in a unit, tick off the tickets, remove worktree skasm-next. Meanwhile section 4.
 
