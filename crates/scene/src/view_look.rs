@@ -32,6 +32,8 @@ pub enum Handle {
     Quiet,
     Hovered,
     Dragged,
+    /// The others while one is dragged.
+    Faded,
 }
 
 /// How a drag handle is drawn: in Classic as that handle always was, else as the theme's.
@@ -41,12 +43,14 @@ pub fn handle(state: Handle, classic: Stroke) -> Stroke {
     }
     let all = &view().handle;
     let s = match state {
-        Handle::Idle => &all.idle,
+        Handle::Idle | Handle::Faded => &all.idle,
         Handle::Quiet => &all.quiet,
         Handle::Hovered => &all.hovered,
         Handle::Dragged => &all.dragged,
     };
-    (s.outline.rgb8(), s.middle.rgb8())
+    let ([r, g, b, _], [r2, g2, b2, _]) = (s.outline.rgb8(), s.middle.rgb8());
+    let a = if state == Handle::Faded { 70 } else { 255 };
+    ([r, g, b, a], [r2, g2, b2, a])
 }
 
 /// A picked dot, ring or line that Classic draws in `classic`.

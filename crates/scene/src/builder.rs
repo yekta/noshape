@@ -2478,7 +2478,12 @@ impl noshape_render::camera_geometry::CameraGeometry for ConnectorGlyphs {
                 ConnectorLook::Selected => MC_FILL_SELECTED,
                 ConnectorLook::Placed => MC_FILL_PLACED,
             };
-            let c = theme::lin(u32::from(rgb[0]) << 16 | u32::from(rgb[1]) << 8 | u32::from(rgb[2]));
+            let lit = &theme::view().highlight;
+            let c = match look {
+                ConnectorLook::Hovered if crate::view_look::new_look() => theme::linear(lit.hover),
+                ConnectorLook::Selected if crate::view_look::new_look() => theme::linear(lit.selected),
+                _ => theme::lin(u32::from(rgb[0]) << 16 | u32::from(rgb[1]) << 8 | u32::from(rgb[2])),
+            };
             out.push(Instance::new(Drawable::Mesh(up.upload_mesh(&m))).with_color([c[0], c[1], c[2], alpha * self.opacity]).unlit().unpickable().pick_through().ignore_clip().on_top().layer(30));
             if let Some(&pick) = self.picks.get(i).filter(|p| **p != 0) {
                 out.push(Instance::new(Drawable::Mesh(up.upload_mesh(&pick_disc(o, x, y, z, ro, pick)))).pick_only().ignore_clip().on_top().layer(30));
@@ -2487,7 +2492,7 @@ impl noshape_render::camera_geometry::CameraGeometry for ConnectorGlyphs {
             // wedge's two sides up to the inner circle (through the ring they drew a navy square at its front; live
             // hover-matrix-recheck-1123 cells 5, 9: the front rows dark / lit / dark).
             let fade = |[r, g, b, a]: [u8; 4]| [r, g, b, (f32::from(a) * self.opacity).round() as u8];
-            let rim = fade(MC_RIM);
+            let rim = fade(if crate::view_look::new_look() { theme::view().tool.fill.rgb8() } else { MC_RIM });
             let mut l = LineData::default();
             let outer: Vec<[f32; 3]> = (0..=n).map(|k| f(at(ro, ang(k)))).collect();
             let inner: Vec<[f32; 3]> = (n / 4..=n).map(|k| f(at(ri, ang(k)))).collect();
@@ -2744,7 +2749,7 @@ pub fn owner_secondary(display: &StudioDisplay, body: &noshape_model::BodyId, up
 /// A lit mate connector's origin vertex: a secondary yellow-green disc ~10 px across under the glyph (live hover-matrix
 /// b3/ps-mc-*: #F1FE81 round the block's corner, hovered and selected).
 pub fn connector_origin_lit(at: DVec3, up: &Uploader) -> Instance {
-    let dot = PointSprite { position: at.as_vec3().into(), color: [0xf2, 0xff, 0x80, 255], pick_id: 0, size: 10.0, style: 1, _pad: 0 };
+    let dot = PointSprite { position: at.as_vec3().into(), color: theme::view().highlight.chip.rgb8(), pick_id: 0, size: 10.0, style: 1, _pad: 0 };
     Instance::new(Drawable::Points(up.upload_points(&PointData { points: vec![dot] }))).per_primitive_color().unpickable().ignore_clip().layer(12)
 }
 

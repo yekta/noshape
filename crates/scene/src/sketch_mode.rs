@@ -20,6 +20,7 @@ use noshape_sketch::{AutoConstraint, ConstraintId, ConstraintKind, Curve2, Dista
 use noshape_units::{Dim, ExprValue, Quantity, UnitPrefs};
 
 use crate::dimension_labels::LabelPlaces;
+use crate::view_look::{Handle, handle};
 use std::f64::consts::{FRAC_PI_2, PI, TAU};
 use std::sync::Arc;
 
@@ -1610,6 +1611,10 @@ const MANIPULATOR_HOVER: ([u8; 4], [u8; 4]) = ([0x46, 0x74, 0xaf, 255], [0x9b, 0
 const OFFSET_ARROW_HEAD_PX: f64 = 31.0;
 const OFFSET_ARROW_HEAD_W_PX: f64 = 23.0;
 const MANIPULATOR_OUTLINE: [u8; 4] = [0x98, 0x9f, 0xa3, 255];
+
+fn manipulator_rest() -> crate::view_look::Stroke {
+    handle(Handle::Idle, (MANIPULATOR_OUTLINE, [0xff, 0xff, 0xff, 0xff]))
+}
 /// The fillet radius manipulator's stem (live sketch/1934: the arrow starts
 /// at the preview arc's midpoint and points at its centre).
 const FILLET_ARROW_STEM_PX: f64 = 28.0;
@@ -1746,7 +1751,8 @@ fn push_hollow_arrow(wide: &mut Vec<(Vec<DVec2>, [u8; 4], f32)>, start: DVec2, d
     let apex = base + dir * px * OFFSET_ARROW_HEAD_PX;
     let half = dir.perp() * px * OFFSET_ARROW_HEAD_W_PX * 0.5;
     // A #989fa3 3 px outline under a white core (as the Part Studio manipulators).
-    for (color, width) in [(MANIPULATOR_OUTLINE, 3.0), ([0xff, 0xff, 0xff, 0xff], 1.2)] {
+    let (outline, core) = manipulator_rest();
+    for (color, width) in [(outline, 3.0), (core, 1.2)] {
         wide.push((vec![start, base], color, width));
         wide.push((vec![base + half, apex, base - half, base + half], color, width));
     }
@@ -1816,7 +1822,8 @@ fn tool_ink(classic: [u8; 4]) -> [u8; 4] {
 fn push_hollow_square(wide: &mut Vec<(Vec<DVec2>, [u8; 4], f32)>, q: DVec2, px: f64, side: f64) {
     let h = px * side * 0.5;
     let pts = vec![q + DVec2::new(-h, -h), q + DVec2::new(h, -h), q + DVec2::new(h, h), q + DVec2::new(-h, h), q + DVec2::new(-h, -h)];
-    for (color, width) in [(MANIPULATOR_OUTLINE, 3.0), ([0xff, 0xff, 0xff, 0xff], 1.2)] {
+    let (outline, core) = manipulator_rest();
+    for (color, width) in [(outline, 3.0), (core, 1.2)] {
         wide.push((pts.clone(), color, width));
     }
 }
@@ -11057,7 +11064,7 @@ impl SketchEditor {
                 // white line; hovered blue (live offset-look-1121).
                 let d = (apex - start).try_normalize().unwrap_or(DVec2::X);
                 let hovered = self.cursor.is_some_and(|c| self.offset_arrow_at(&data.sketch, c));
-                let (outline, core) = if hovered { MANIPULATOR_HOVER } else { (MANIPULATOR_OUTLINE, [0xff, 0xff, 0xff, 0xff]) };
+                let (outline, core) = if hovered { handle(Handle::Hovered, MANIPULATOR_HOVER) } else { manipulator_rest() };
                 push_hollow_arrow_across(&mut wide, self.snap_to_pixel(start), d * self.world_per_px, OFFSET_ARROW_STEM_PX, self.screen_across(d), outline, core);
             }
             // Its dimension: a black line across the gap, a small filled arrowhead on each curve, run on past the
@@ -11280,10 +11287,10 @@ impl SketchEditor {
             let sel_c = self.linear_anchor(&data.sketch);
             let lit = if active.is_none() { self.cursor.and_then(|c| self.handle_at(&data.sketch, c)) } else { None };
             let xf = |h: PatternHandle| match active {
-                Some(a) if a == h => XF_HELD,
-                Some(_) => XF_GHOST,
-                None if lit == Some(h) => XF_HOVER,
-                None => XF_REST,
+                Some(a) if a == h => handle(Handle::Dragged, XF_HELD),
+                Some(_) => handle(Handle::Faded, XF_GHOST),
+                None if lit == Some(h) => handle(Handle::Hovered, XF_HOVER),
+                None => handle(Handle::Idle, XF_REST),
             };
             for (h, q) in self.pattern_handles(&data.sketch) {
                 match h {
