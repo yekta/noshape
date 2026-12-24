@@ -979,14 +979,14 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
                         // Onshape's hidden edge pass: through the part, the edge color mixed 85 % toward the
                         // background (HIDDEN_LINE_FADE_AMOUNT), solid (live 11-02: light grey, white over faces).
                         for pl in &gmesh.edges {
-                            l.push_polyline(pl, [217, 217, 217, 255], 0, 1.0, 0);
+                            l.push_polyline(pl, [0, 0, 0, 255], 0, 1.0, 0);
                         }
                         let h = up.upload_lines(&l);
                         cache.hidden_edges.insert(key, (Arc::downgrade(gmesh), h.clone()));
                         h
                     }
                 };
-                scene.instances.push(Instance::new(Drawable::Lines(handle)).per_primitive_color().unpickable().hidden_only().layer(1));
+                scene.instances.push(Instance::new(Drawable::Lines(handle)).with_color(crate::view_look::hidden_edge(opts.display_mode)).unpickable().hidden_only().layer(1));
             }
             if opts.highlight_boundary && b.kind != BodyKind::Wire {
                 let lines = match cache.boundary.get(&key) {

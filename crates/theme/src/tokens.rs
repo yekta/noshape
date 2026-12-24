@@ -1070,6 +1070,9 @@ tokens! {
         shaded: Color,
         /// In the hidden-line and wireframe modes.
         unshaded: Color,
+            /// The edges behind a part, shaded and unshaded.
+            hidden: Color,
+            hidden_unshaded: Color,
         /// "Highlight boundary edges": a surface's open edges.
         boundary: Color,
         /// Around a part that a feature removes.

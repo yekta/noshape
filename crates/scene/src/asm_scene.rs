@@ -459,14 +459,14 @@ pub fn build(result: &AssemblyResult, opts: &AsmSceneOptions, cache: &mut AsmGpu
                         None => {
                             let mut l = LineData::default();
                             for pl in &mesh.edges {
-                                l.push_polyline(pl, [217, 217, 217, 255], 0, 1.0, 0);
+                                l.push_polyline(pl, [0, 0, 0, 255], 0, 1.0, 0);
                             }
                             let h = up.upload_lines(&l);
                             cache.hidden_edges.insert(key, (Arc::downgrade(mesh), h.clone()));
                             h
                         }
                     };
-                    scene.instances.push(Instance::new(Drawable::Lines(h)).per_primitive_color().with_transform(t).unpickable().hidden_only().layer(1));
+                    scene.instances.push(Instance::new(Drawable::Lines(h)).with_color(view_look::hidden_edge(mode)).with_transform(t).unpickable().hidden_only().layer(1));
                 }
                 // A mesh part's triangle lines, as in the Part Studio (not in plain Shaded).
                 if let Some(lines) = cached.mesh_lines.clone().filter(|_| mode != DisplayMode::Shaded) {
@@ -1811,7 +1811,7 @@ fn push_section_glyph(ol: &mut LineData, built: &AsmBuilt, g: &SectionGlyph, d: 
     // The drag's start: "⊥" at the start base with a leader to the base
     // now; "⊢" the start direction from the base.
     if let Some((s, rotation)) = g.start {
-        let mut mark = |a: DVec3, b: DVec3| ol.segments.push(LineSegment { a: p3(a), b: p3(b), color: DRAG, pick_id: 0, width: 1.5, style: LineSegment::ON_TOP, dash_from: 0.0 });
+        let mut mark = |a: DVec3, b: DVec3| ol.segments.push(LineSegment { a: p3(a), b: p3(b), color: drag, pick_id: 0, width: 1.5, style: LineSegment::ON_TOP, dash_from: 0.0 });
         if rotation {
             let e = g.base + s * SECTION_HEAD_PX * w;
             let t = s.cross(g.view).try_normalize().unwrap_or(side) * 10.0 * w;

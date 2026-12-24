@@ -1,6 +1,7 @@
 //! What the 3D view's `[view3d]` tokens mean for the scene (docs/VIEW3D-LOOK.md).
 
 use crate::GraphicsPrefs;
+use crate::builder::DisplayMode;
 use crate::palette::{linear, view};
 use noshape_render::{CapLook, Light, LineSegment, Look};
 use noshape_theme::{Color, Mark, Tile};
@@ -88,6 +89,12 @@ pub fn edge(part: [f32; 4]) -> [f32; 4] {
 /// `c`, or none where the theme leaves it transparent.
 fn shown(c: Color) -> Option<u32> {
     (c.a > 0.0).then(|| c.hex())
+}
+
+/// The colour of the edges behind a part (Hidden edges visible).
+pub fn hidden_edge(mode: DisplayMode) -> [f32; 4] {
+    let edge = &view().edge;
+    linear(if mode == DisplayMode::HiddenLine { edge.hidden_unshaded } else { edge.hidden })
 }
 
 /// The rim round a label that lies on a part or beside it.
