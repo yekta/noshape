@@ -1009,6 +1009,9 @@ impl FeatureStudioView {
         let Some(profile) = crate::fs_profile::result(&self.doc, cx) else { return Vec::new() };
         let stale = self.uncommitted(cx);
         let grey: Hsla = rgb(0xd0d0d0).into();
+        // (The heat's colours are the same in every theme, so is what is written on them; old times lie on the theme's grey.)
+        let on_heat = noshape_ui::floating() && !stale;
+        let [ink, soft]: [Hsla; 2] = [0x333333, 0x666666].map(|c| if on_heat { gpui_kit::rgb_static(c) } else { rgb(c) }.into());
         let editor = self.editor.read(cx);
         let line_h = editor.line_height().unwrap_or(px(16.));
         let scroll = editor.scroll_offset();
@@ -1039,7 +1042,7 @@ impl FeatureStudioView {
                                 .bg(bg)
                                 .overflow_hidden()
                                 .group_hover("fs-prof-line", |d| d.w(px(40.)))
-                                .child(div().invisible().group_hover("fs-prof-line", |d| d.visible()).px(px(2.)).text_size(px(11.2)).font_weight(noshape_ui::bold()).text_color(rgb(0x333333)).whitespace_nowrap().child(label)),
+                                .child(div().invisible().group_hover("fs-prof-line", |d| d.visible()).px(px(2.)).text_size(px(11.2)).font_weight(noshape_ui::bold()).text_color(ink).whitespace_nowrap().child(label)),
                         )
                         .into_any_element(),
                 );
@@ -1074,10 +1077,10 @@ impl FeatureStudioView {
                                 .px(px(4.))
                                 .gap(px(4.))
                                 .child(crate::assets::icon("regen-timer", 14., cx))
-                                .child(div().text_size(px(12.)).text_color(rgb(0x333333)).child(total.clone()))
-                                .when(self.badge_hover, |d| d.child(div().text_size(px(12.)).text_color(rgb(0x333333)).whitespace_nowrap().child(long.trim_start_matches(&total).to_string()))),
+                                .child(div().text_size(px(12.)).text_color(ink).child(total.clone()))
+                                .when(self.badge_hover, |d| d.child(div().text_size(px(12.)).text_color(ink).whitespace_nowrap().child(long.trim_start_matches(&total).to_string()))),
                         )
-                        .when(self.badge_hover, |d| d.child(div().px(px(6.)).pb(px(4.)).text_size(px(12.)).text_color(rgb(0x666666)).child("Longest execution steps in this Feature Studio:"))),
+                        .when(self.badge_hover, |d| d.child(div().px(px(6.)).pb(px(4.)).text_size(px(12.)).text_color(soft).child("Longest execution steps in this Feature Studio:"))),
                 )
                 .into_any_element(),
         );
