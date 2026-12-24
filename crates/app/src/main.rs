@@ -245,6 +245,16 @@ fn fill_kit_theme(cx: &mut App) {
         code.style.editor_active_line = Some(gpui_kit::rgba_static(active).into());
         code.style.editor_line_number = Some(gpui_kit::rgba_static(number).into());
         code.style.editor_active_line_number = Some(gpui_kit::rgba_static(number).into());
+        if noshape_ui::floating() {
+            // The code on the same sheet as its toolbar.
+            let look = noshape_ui::t();
+            let sheet = Some(noshape_ui::paint(look.surface.panel));
+            code.style.editor_background = sheet;
+            code.style.editor_gutter_background = sheet;
+            code.style.editor_active_line = Some(noshape_ui::paint(look.state.hover));
+            code.style.editor_line_number = Some(noshape_ui::paint(look.text.secondary));
+            code.style.editor_active_line_number = Some(noshape_ui::paint(look.text.primary));
+        }
         t.highlight_theme = std::sync::Arc::new(code);
     });
 }
