@@ -3436,11 +3436,18 @@ impl Sketch {
         // An arc's free end (on no other curve, held by nothing but a Horizontal or Vertical) stays while its centre and radius take a drag that reaches it (live
         // sk35-tangent-arc-drag-line-start: the line's start lifted 10 mm, the tangent arc's far end kept, r10 -> 5.09).
         let curves_on = |p: EntityId| self.entities().filter(|e| e.kind() != EntityKind::Point && !e.external && e.point_refs().contains(&p)).count();
+        // (So does one it shares with a line it isn't tangent to, not dragged either: live2 hm1223-feel-bracket s217, a
+        // circle trimmed at a side's piece, its centre on the dragged corner, r15.1 -> 22.6.)
+        let on_a_line = |p: EntityId| {
+            let on: Vec<_> = self.entities().filter(|e| e.kind() != EntityKind::Point && !e.external && e.point_refs().contains(&p)).collect();
+            on.len() == 2 && on.iter().filter(|e| e.kind() == EntityKind::Line && !dragged.contains(&e.id)).count() == 1
+                && !self.constraints().any(|k| matches!(k.kind, ConstraintKind::Tangent { .. }) && on.iter().all(|e| k.kind.entities().contains(&e.id)))
+        };
         let arc_ends: Vec<EntityId> = self.entities().filter_map(|e| match e.geometry {
             Geometry::Arc { start, end, center } if ![e.id, start, end, center].iter().any(|x| dragged.contains(x)) => Some([start, end]),
             _ => None,
         }).flatten().filter(|p| {
-            curves_on(*p) == 1 && !self.constraints().any(|k| k.driving && k.kind.entities().contains(p) && !matches!(k.kind, ConstraintKind::Horizontal { .. } | ConstraintKind::Vertical { .. }))
+            (curves_on(*p) == 1 || on_a_line(*p)) && !self.constraints().any(|k| k.driving && k.kind.entities().contains(p) && !matches!(k.kind, ConstraintKind::Horizontal { .. } | ConstraintKind::Vertical { .. }))
         }).collect();
         if sized.is_empty() && centres.is_empty() && arc_ends.is_empty() {
             return (Vec::new(), Vec::new());

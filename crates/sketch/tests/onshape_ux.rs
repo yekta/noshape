@@ -1656,6 +1656,39 @@ fn what_is_level_with_a_sides_middle_stays_when_a_corner_is_dragged() {
     }
 }
 
+/// Live2 hm1223-feel-bracket s217 (both takes): a circle on a rectangle's corner, the side and then the circle trimmed at
+/// each other; a line 30.29 mm from the rectangle's right side dragged 7.43 mm: the corner goes along, the end the side's
+/// piece and the arc share stays, the arc grows from r15.15 to r22.58.
+#[test]
+fn an_arcs_end_on_a_sides_piece_stays_when_its_centre_is_carried_along() {
+    let mm = |x: f64, y: f64| DVec2::new(x, y) * 1e-3;
+    let mut sk = Sketch::new();
+    let r = sk.corner_rectangle(mm(0.0, 0.0), mm(90.32, 60.44));
+    let side = |sk: &Sketch, m: DVec2| *r.curves.iter().find(|c| sk.curve(**c).is_some_and(|l| ((l.start_point() + l.end_point()) * 0.5 - m).length() < 1e-9)).unwrap();
+    let (top, right) = (side(&sk, mm(45.16, 60.44)), side(&sk, mm(90.32, 30.22)));
+    sk.add_line(mm(60.58, 40.0), mm(60.58, 85.0));
+    let circle = sk.add_circle_at(r.points[2], 15.15e-3).unwrap();
+    let far = sk.add_line(mm(120.61, 40.34), mm(120.61, 84.95));
+    sk.add_constraint(ConstraintKind::Vertical { a: far, b: None }).unwrap();
+    sk.add_constraint(ConstraintKind::Distance { a: right, b: far, value: 30.29e-3, mode: DistanceMode::Center }).unwrap();
+    sk.trim(top, mm(70.0, 60.44)).unwrap();
+    sk.trim(circle, mm(97.0, 74.0)).unwrap();
+    assert!(sk.solve().is_solved());
+    let Some(Geometry::Arc { center, start, end }) = sk.entity(circle).map(|e| e.geometry.clone()) else { panic!("an arc") };
+    let Some(Geometry::Line { end: grip, .. }) = sk.entity(far).map(|e| e.geometry.clone()) else { panic!("a line") };
+    let was = sk.clone();
+    let from = sk.point(grip).unwrap();
+    sk.begin_drag(&[(DragHandle::Point(grip), from)]);
+    for k in 1..=4 {
+        sk.restore_geometry(&was);
+        assert!(sk.drag(&[(DragHandle::Point(grip), from + mm(7.43, 7.16) * (k as f64 / 4.0))]).drag_solved);
+    }
+    let at = |p: EntityId| sk.point(p).unwrap() * 1e3;
+    for (p, want) in [(center, (97.75, 60.44)), (start, (75.17, 60.44)), (end, (97.75, 37.86))] {
+        assert!((at(p) - DVec2::new(want.0, want.1)).length() < 2e-2, "{:?} for {want:?}", at(p));
+    }
+}
+
 /// Live drag16-sk-arc-end s12-16: a semicircle 3 point arc on the X axis (its ends Horizontal to the Origin, its centre
 /// their midpoint), its end dragged off the axis to (45, 10): the centre stays, the ends slide out along the axis
 /// (radius 20); its centre dragged off the axis (drag16-sk-arc-center): nothing moves.
