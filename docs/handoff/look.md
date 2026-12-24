@@ -1,4 +1,4 @@
-# look: handoff (2026-12-24, 11:13 UTC)
+# look: handoff (2026-12-24, 11:58 UTC)
 
 Owns the icons, the 3D view's look and the view cube (docs/DESIGN.md; briefs in `/root/lead-scratch/design/prompt-common.txt`
 and `prompt-look.txt`). Everything shows only with `NOSHAPE_THEME=light|dark`; Classic is unchanged.
@@ -10,37 +10,33 @@ vertex or plane under the pointer (behaviours.md, "Hover / select look matrix"; 
 
 ## In flight (systemd units on vibe; each writes `/root/look-scratch/<name>.finished`; `wake.sh <name>...` waits for the first)
 
-**Order (lead, 11:10):** this file's order is right. Both Macs are bool's until about 12:45, so my Mac runs wait in the queue; spark's build slot comes after skasm's replays. Read the pictures as they
-come, write the next icons and 3D states, check contrast in both themes against docs/DESIGN.md. GitHub: read the release candidate's CI (about 13:00), the first run with my performance fixes; don't wait for 17:00.
+**Order (lead, 11:56):** (1) in light, lines, edges and points that are hovered or picked have at least 3:1 on the background and the sketch plane, a darker amber (faces' fill stays soft, dark stays; hover and
+picked told apart from each other, error red and warning), both in the contrast test, state sheets again; (2) look-sheet green on ymini2, land it, pictures after; (3) spark is qa's until about 14:45, then the
+user's show set; (4) the candidate's numbers for Linux and Windows.
 
-1. **On main:** the 23 Documents page icons (`26a6abd482`), the view cube's labels (`23e71ccd2b`), the sketch's dark fixes (`6596d7ea6f`). **In the land queue:** empty pages, spinner and icon tones
-   (`f8ac29b7`, checking since 10:32). Red: the next task.
-2. **Pictures: unit `look-u3` -> `u3.finished`** (log `u3.log`, `u3.built` when the app is built). Its app build waits in spark's build queue behind skasm's replays (source copied 10:46), then the pictures of
-   `jobs-u3.txt` go into `win/u3/` after skasm's first list (`/root/tmp/skasm/b12.log` END). The app is branch `pics/u3` (= `parked/look-pics`, never lands): Preferences, cube labels, empty pages, page icons and
-   design-next as of 581fbd4c80. It compiles (`chk3`). In it:
-   - `show/*/lk-show`, `showx2`: the user's set (part `look-flange`; shot 04 = edge selected and face hovered, 05 = pointer away; planes and the cube must show). Look first, fix, copy to
+1. **On main:** the 23 Documents page icons, the view cube's labels, the sketch's dark fixes, empty pages, spinner and icon tones (`001dc8137a`).
+2. **The theme's colours for the 3D view's and the drawings' marks: branch `agent/look-marks`** (worktree look-marks, nine commits): drawing sheet marks, drag handles, mate signs, hidden edges, shown dimensions,
+   selection boxes, inference lines, contrast of all of them. Tests passed in `sh6` (six crates), clippy fixed since. **Landing: unit `look-land-mk` -> `land-mk.finished`** (vibe2's queue). Red: the next task.
+3. **The darker amber: `agent/look-sheet` = `parked/look-sheet`** (worktree look-handoff, four commits on top of item 2): `[view3d.highlight] hover #c47000, selected #a84a00, chip #7c8500` for lines, edges and
+   points (3.1 to 5.2:1 on the background and on a plane), `hover-fill, selected-fill, chip-fill` keep the soft ambers for faces, parts and regions; `Look::marks` hands them to the shader (None in Classic
+   and in drawings: `Style`'s colours). Points, Trim's and Mirror's lines, and hovered and picked lines on a drawing's paper follow. Dark names its old values, except that a hovered or picked whole part's
+   outline takes the theme's hover and picked colours there too. `contrast.rs` checks every one.
+   No colour of 3:1 on light grey in this hue is far from the warning's `#b26a00`; no line in the 3D view has the warning's colour, and warnings in panels carry their sign.
+   **Unit `look-am1` -> `am1.finished`** (ymini2, waits behind four runs of others): clippy and tests of theme, render, scene, app-core, drawing-ui, assembly-ui, part-studio-ui (source as of the first two
+   commits). Green: rebase onto main and land.
+4. **Preferences: `agent/look-prefs` = `parked/look-prefs`** on top of item 3; clippy and tests passed before the rebase (`pn1`), not seen on screen. After its pictures: fix, run preferences-ui and ui again, land.
+5. **Pictures: unit `look-u4` -> `u4.finished`** (log `u4.log`): sleeps until 14:45, then builds `pics/u4` (items 2 to 4 and main; worktree look-notes must be on that branch at 14:45) on spark, then
+   `jobs-u4.txt` into `win/u4/`:
+   - `show/*/lk-show`, `showx2`: the user's set (part `look-flange`; shot 04 = edge picked and face hovered, 05 = pointer away; planes and the cube must show). Look first, fix, copy to
      `/root/lead-scratch/design/show-{light,dark}-*.png` (whole window), tell the lead the paths. A small fillet's edge is dashed at 1x in spark's software renderer: take 2x.
-   - `show/*/docs-nav-places`, `docs-labels`: the Documents page with the new icons. `lk-prefs`, `lk-prefs2`: Preferences; `clu1` against `clu2`: Classic before and after, the changed pages must be the same.
-   - `lk-tiles`, `lk-off`, `lk-pol2` (Offset, polygon in dark). `tools/*`: 14 scenes of 3D tools. `sheet/*`: drawings, with the OLD sheet colours (item 4 is not in this build).
+   - `states/*/lk-states`, `lk-sk`, `lk-lines`: the state sheets (`draw/states6.py u4 u4 <new folder>`), copy to `/root/lead-scratch/design/look-states-{light,dark}.png`.
+   - `docs-nav-places`, `docs-labels`: the Documents page. `lk-prefs`, `lk-prefs2`: Preferences; `clu1` against `clu2`: Classic before and after must be the same on changed pages.
+   - `lk-tiles`, `lk-off`, `lk-pol2`, `tools/*` (3D tools), `sheet/*` (drawings). Still to add: shown dimensions, flat pattern, hidden edges, an inference line, a crossing box.
    Remove `bin/u1` and `bin/u2` on spark when done.
-3. **Preferences: `agent/look-prefs` = `parked/look-prefs`** (`6963c6fb19`, on `agent/look-empty`): clippy and tests pass (`pn1`), not seen on screen yet. Before landing: look at the pictures, fix, rebase onto main
-   once the empty pages and design-next are there, and cherry-pick `80c12a3675` from `pics/u3` (`page_pick` uses design's `list_item`, 2 px between rows).
-4. **The old fixed colours in the 3D view and on drawings, and contrast: `agent/look-sheet` = `parked/look-sheet`** (worktree look-handoff, eight commits on main, not landed, not seen on screen):
-   the drawing sheet's marks, drag handles, mate signs, connector discs (as before), and new since 11:05:
-   - contrast (light and dark; the theme's test now checks these pairs): a drawing's snap, guide and related marks, the quiet handle's rim, the dark cube's fully lit face (its label was 4.28:1);
-   - in dark: hidden edges were as strong as the visible ones; a feature's shown dimensions, annotations and the flat pattern's outline were black on black; Extend's line, the inspector's red;
-   - in light: the inference dashes and squares, related geometry (was a pale yellow at 1.02:1, now blue), the crossing and zoom boxes, the open sketch's frame and name;
-   - picked drawing lines and grips, pattern, route and FeatureScript points, the circular pattern's arc: tokens instead of Onshape's colours. Classic's token values are the old constants.
-   New tokens: `[view3d.select-box]`, `[view3d.sketch] frame, name`, `[view3d.sketch-tool] inference, related`, `[view3d.dimension] hover, selected`, `[view3d.edge] hidden, hidden-unshaded` (docs/VIEW3D-LOOK.md).
-   **Unit `look-sh6` -> `sh6.finished`** (ymini, waits for its slot) runs clippy and tests of theme, scene, app-core, drawing-ui, assembly-ui, part-studio-ui for all eight. No full run has passed yet: `sh3` and `sh4`
-   failed on two compile errors, since fixed. Then pictures (`sheet` and `tools` lines of `jobs-u3.txt`, light and dark; add: shown dimensions, flat pattern, hidden edges, an inference line, a
-   crossing box), look, land. The style guard passes.
-   Left as it is: hovered and picked amber is under 3:1 on the light background (1.4 to 1.7); it lies wider than the line, mostly on parts. `/root/look-scratch/contrast/c.py` lists every pair.
-5. Assembly and drawing toolbars' icons were looked at beside the fillet family: none need redrawing. Every Classic icon but the kept nine has a new one.
-6. Worktrees: look-notes (`pics/u3`), look-handoff (`agent/look-sheet`), look-empty (`agent/look-empty`; remove with its host copies once landed).
-7. For the lead's review: `/root/lead-scratch/design/look-states-{light,dark}.png`, `look-cube-{light,dark}.png`.
-8. **GitHub performance.** Read the release candidate's CI run (about 13:00). Unit `look-gh-main` also writes `gh-main.finished` with the first run on main after the release. Linux and Windows are still unproven.
-   Red: the next cause.
+6. Every Classic icon but the kept nine has a new one; assembly and drawing toolbars' icons were looked at beside the fillet family: none need redrawing.
+7. Worktrees: look-notes (`pics/u4`, and this file), look-handoff (item 3), look-marks (item 2; remove with its host copies once landed).
+8. **GitHub performance.** The candidate's CI (51576835062) holds only builds and tests: `perf.yml` runs when the Release workflow completes, and Linux and Windows can only measure a released build. Unit
+   `look-gh-main` writes `gh-main.finished` with that run, unit `look-ci` writes `ci.finished` with the candidate's jobs. Before my fixes both failed (51463304602: Linux failed, Windows hit the 90 min limit). Red: the next cause.
 
 After editing files while a run of that worktree waits or compiles, `touch -c` them before the next run (cargo skipped `scene` in `sh2`).
 
@@ -65,8 +61,7 @@ In a start of ui-parity, an Extrude REMOVE without `oppositeDirection` cuts the 
 
 ## Worktrees
 
-- `look-handoff` (item 1), `look-empty` (item 2), `look-notes` (item 3, and this file: `git checkout --detach origin/main` first, back to `agent/look-prefs` after).
-  `agent/look-pics` = `parked/look-pics` is a scratch commit, never to land. Commit this file by name, never `-a`: `f81dbc1b89` put design's handoff back to an older version that way.
+- See item 7. This file: `git checkout --detach origin/main` in look-notes, commit it by name (never `-a`: `f81dbc1b89` put design's handoff back to an older version that way), land, back to `pics/u4`.
 - `agent/look-window` stays in git for its pictures-only commits (the shadow, the `NOSHAPE_PICTURES` switch); never to land.
 - `agent/look-revert` (`1211020d21`) takes back the first 21 commits; only for a failure that can't be fixed.
 
