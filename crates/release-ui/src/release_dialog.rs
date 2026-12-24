@@ -2578,7 +2578,7 @@ impl Render for ReleaseDialog {
             h_flex()
                 .gap(px(4.))
                 .child(div().text_size(px(14.)).text_color(pal.text).child("A field required by one or more actions is empty"))
-                .child(div().id("rel-required-help").child(crate::ui::glyph("help-outline", 20., gpui_kit::rgb(0x6ba5da))).when(self.approvers.is_empty(), |d| d.tooltip(crate::ui::bold_tooltip(SUBMIT_REQUIRES_APPROVERS, SUBMIT_REQUIRES_BOLD))))
+                .child(div().id("rel-required-help").child(crate::ui::glyph("help-outline", 20., if noshape_ui::floating() { noshape_ui::paint(noshape_ui::t().accent.fill) } else { gpui_kit::rgb(0x6ba5da).into() })).when(self.approvers.is_empty(), |d| d.tooltip(crate::ui::bold_tooltip(SUBMIT_REQUIRES_APPROVERS, SUBMIT_REQUIRES_BOLD))))
         });
         let button = |id: &'static str, text: &'static str, bg: u32, enabled: bool| {
             div()

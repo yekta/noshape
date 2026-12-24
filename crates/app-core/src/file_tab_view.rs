@@ -277,14 +277,25 @@ impl FileTabView {
         }
     }
 
+    /// The PDF viewer's page ground, bar, page box, line, hovered button and picked page, and the ink on them: Chrome's,
+    /// or the theme's.
+    fn pdf_colours() -> [Hsla; 7] {
+        if !noshape_ui::floating() {
+            let [ground, bar, field, line, hovered, picked] = [0x282828, 0x3c3c3c, 0x191919, 0x6b6b6b, 0x505050, 0x8ab4f8].map(|c| gpui_kit::rgb(c).into());
+            return [ground, bar, field, line, hovered, picked, gpui_kit::rgb_static(0xffffff).into()];
+        }
+        let t = noshape_ui::t();
+        [t.surface.app, t.surface.panel, t.surface.control, t.border.subtle, t.state.hover, t.accent.fill, t.text.primary].map(noshape_ui::paint)
+    }
+
     /// A PDF as Chrome's viewer shows it in live's tab (dark theme): a bar
     /// with ☰, the title, the page box "1 / 2" and − 100 % +; the pages'
     /// thumbnails at the left (the current one outlined, a click goes to
     /// it); the pages one under the other.
     fn pdf_view(&self, f: &FileTab, pages: &Option<Result<PdfPages, String>>, cx: &mut Context<Self>) -> AnyElement {
-        let white = gpui_kit::rgb_static(0xffffff);
-        let body = || div().flex_1().min_h_0().bg(gpui_kit::rgb(0x282828));
-        let note = |t: String| body().flex().items_center().justify_center().text_size(px(14.)).text_color(white).child(t).into_any_element();
+        let [ground, bar_fill, box_fill, line, hovered, picked, ink] = Self::pdf_colours();
+        let body = || div().flex_1().min_h_0().bg(ground);
+        let note = |t: String| body().flex().items_center().justify_center().text_size(px(14.)).text_color(ink).child(t).into_any_element();
         let pdf = match pages {
             None => return note("Rendering…".into()),
             Some(Err(e)) => return note(format!("This PDF can't be shown: {e}. Download it to open it.")),
@@ -301,21 +312,21 @@ impl FileTabView {
         let top = -f32::from(self.pdf_scroll.offset().y);
         let current = self.pdf_jump.unwrap_or_else(|| tops.iter().zip(&pdf.pages).position(|(t, (_, s))| t + s[1] * px_per_pt + gap > top + 1.0).unwrap_or(0));
         let title = f.file_name.rsplit_once('.').map_or(f.file_name.clone(), |(t, _)| t.to_string());
-        let round = |id: &'static str| div().id(id).size(px(32.)).flex().items_center().justify_center().rounded_full().cursor_pointer().hover(|d| d.bg(gpui_kit::rgb(0x505050)));
+        let round = |id: &'static str| div().id(id).size(px(32.)).flex().items_center().justify_center().rounded_full().cursor_pointer().hover(move |d| d.bg(hovered));
         let zoom_button = |id: &'static str, label: &'static str, step: isize| {
             round(id).text_size(px(20.)).child(label).on_click(cx.listener(move |v, _, _, cx| {
                 v.pdf_zoom = v.pdf_zoom.saturating_add_signed(step).min(PDF_ZOOMS.len() - 1);
                 cx.notify();
             }))
         };
-        let field = |t: String| div().px(px(6.)).py(px(2.)).bg(gpui_kit::rgb(0x191919)).child(t);
+        let field = |t: String| div().px(px(6.)).py(px(2.)).rounded(px(if noshape_ui::floating() { noshape_ui::t().radius.control } else { 0. })).bg(box_fill).child(t);
         let bar = h_flex()
             .h(px(56.))
             .flex_none()
             .px(px(16.))
             .gap(px(10.))
-            .bg(gpui_kit::rgb(0x3c3c3c))
-            .text_color(white)
+            .bg(bar_fill)
+            .text_color(ink)
             .text_size(px(14.))
             .child(round("pdf-thumbnails").text_size(px(18.)).child("☰").on_click(cx.listener(|v, _, _, cx| {
                 v.pdf_thumbnails = !v.pdf_thumbnails;
@@ -324,7 +335,7 @@ impl FileTabView {
             .child(div().flex_1().min_w_0().truncate().font_weight(FontWeight::MEDIUM).child(crate::ui::user_text(title)))
             .child(field(format!("{}", current + 1)))
             .child(format!("/  {}", pdf.total))
-            .child(div().w(px(1.)).h(px(24.)).mx(px(6.)).bg(gpui_kit::rgb(0x6b6b6b)))
+            .child(div().w(px(1.)).h(px(24.)).mx(px(6.)).bg(line))
             .child(zoom_button("pdf-zoom-out", "−", -1))
             .child(field(format!("{}%", (zoom * 100.0).round())))
             .child(zoom_button("pdf-zoom-in", "+", 1))
@@ -337,7 +348,7 @@ impl FileTabView {
                 .h_full()
                 .overflow_y_scroll()
                 .border_r_1()
-                .border_color(gpui_kit::rgb(0x5f6368))
+                .border_color(noshape_ui::rule(gpui_kit::rgb(0x5f6368)))
                 .child(v_flex().items_center().gap(px(16.)).py(px(18.)).children(pdf.pages.iter().enumerate().map(|(k, (i, s))| {
                     let y = tops[k];
                     v_flex()
@@ -346,8 +357,8 @@ impl FileTabView {
                         .gap(px(6.))
                         .cursor_pointer()
                         .text_size(px(13.))
-                        .text_color(white)
-                        .child(div().p(px(4.)).when(k == current, |d| d.bg(gpui_kit::rgb(0x8ab4f8))).child(img(i.clone()).flex_none().w(px(112.)).h(px(112. * s[1] / s[0].max(1.)))))
+                        .text_color(ink)
+                        .child(div().p(px(4.)).when(k == current, |d| d.bg(picked)).child(img(i.clone()).flex_none().w(px(112.)).h(px(112. * s[1] / s[0].max(1.)))))
                         .child((k + 1).to_string())
                         .on_click(cx.listener(move |v, _, _, cx| {
                             v.pdf_scroll.set_offset(point(px(0.), px(-(y - gap))));
@@ -374,7 +385,7 @@ impl FileTabView {
                     .gap(px(gap))
                     .py(px(gap))
                     .children(pdf.pages.iter().map(|(i, s)| img(i.clone()).flex_none().w(px(s[0] * px_per_pt)).h(px(s[1] * px_per_pt))))
-                    .when(pdf.total > pdf.pages.len(), |d| d.child(div().text_size(px(13.)).text_color(white).child(format!("… {} more pages (Download for the whole file)", pdf.total - pdf.pages.len())))),
+                    .when(pdf.total > pdf.pages.len(), |d| d.child(div().text_size(px(13.)).text_color(ink).child(format!("… {} more pages (Download for the whole file)", pdf.total - pdf.pages.len())))),
             );
         v_flex().size_full().child(bar).child(body().flex().children(thumbnails).child(list)).into_any_element()
     }
