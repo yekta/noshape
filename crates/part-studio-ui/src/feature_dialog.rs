@@ -341,6 +341,9 @@ pub struct FeatureDialog {
     /// Tab or Shift+Tab took the keyboard out of the dialog (live dialogs-1118: Esc then does nothing until a click
     /// on the graphics or the dialog).
     pub tabbed_out: bool,
+    /// Tab went past the page's last button: the next Tab comes to the dialog's first control (live
+    /// ev1214-hole-tab-walk-after-point-pick s49, after the browser's own controls).
+    pub page_walked: bool,
     /// The field Enter just applied: the input's change event for the last typed key can arrive after the commit
     /// rewrote the text ("15" → "15 mm") and must not open a list for it.
     just_applied: Option<String>,
@@ -624,6 +627,7 @@ impl FeatureDialog {
             keyboard_left: false,
             plane_shows_focus: false,
             tabbed_out: false,
+            page_walked: false,
             create_var: None,
             external_field: None,
             extra: None,
@@ -5550,8 +5554,11 @@ impl Render for FeatureDialog {
             // either end the focus leaves the dialog (live psb 10-19 h).
             .on_action(cx.listener(|this, _: &crate::actions::DialogTab, window, cx| {
                 if this.keyboard_left && this.feature.type_id != "sketch" && this.focus.is_focused(window) {
-                    cx.emit(DialogEvent::TabFromPage);
-                    return;
+                    if !std::mem::take(&mut this.page_walked) {
+                        cx.emit(DialogEvent::TabFromPage);
+                        return;
+                    }
+                    this.keyboard_left = false;
                 }
                 window.focus_next(cx);
                 if !this.focus.contains_focused(window, cx) {

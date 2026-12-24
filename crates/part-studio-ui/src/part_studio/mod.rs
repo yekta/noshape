@@ -2730,6 +2730,7 @@ impl PartStudioView {
             e.dialog.update(cx, |d, _| {
                 d.keyboard_left = true;
                 d.tabbed_out = false;
+                d.page_walked = false;
             });
         }
         if press && let Some(sd) = &mut self.ui.section_dialog {
@@ -3974,7 +3975,8 @@ impl PartStudioView {
                 }
             }
             // Live ev1213-extrude-face-picked-tab-twice s9, ev1214-hole-tab-walk-after-point-pick s29: from the page
-            // (<body>) the first Tab lands on the bottom-right Mass properties button, the next leaves the window.
+            // (<body>) the first Tab lands on the bottom-right Mass properties button, the next leaves it, one more enters
+            // the dialog.
             DialogEvent::TabFromPage => {
                 let stops = this.eval_stops(cx);
                 if let Some(last) = stops.last() {

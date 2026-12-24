@@ -1795,9 +1795,13 @@ impl PartStudioView {
         let at = stops.iter().position(|h| h.is_focused(window));
         match (at, forward) {
             (None, true) if self.focus.is_focused(window) => window.focus(&stops[0], cx),
-            // With a feature dialog open, the page's walk ends at the last button: the next Tab leaves the window
-            // (live ev1214-hole-tab-walk-after-point-pick s32-38: nothing focused, Tab after Tab).
-            (Some(_), true) if self.edit.is_some() => window.blur(cx),
+            // With a feature dialog open, the page's walk ends at the last button: nothing focused after the next Tab,
+            // then the dialog's fields (live ev1214-hole-tab-walk-after-point-pick s32-50).
+            (Some(_), true) if self.edit.is_some() => {
+                let Some(dialog) = self.edit.as_ref().map(|e| e.dialog.clone()) else { return false };
+                dialog.update(cx, |d, _| (d.keyboard_left, d.page_walked) = (true, true));
+                window.focus(&dialog.focus_handle(cx), cx);
+            }
             (Some(i), true) if i + 1 < stops.len() => window.focus(&stops[i + 1], cx),
             (Some(_), true) => {
                 // The workspace takes it to the top bar; alone (a test window) the focus leaves.
