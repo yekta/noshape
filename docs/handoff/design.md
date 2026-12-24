@@ -1,14 +1,14 @@
-# design: current state (2026-12-24 16:56 UTC)
+# design: current state (2026-12-24 17:04 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md. At most ~40 lines per call; end the turn at
 180k tokens, unasked. Worktrees: noshape-wt/design-ui (agent/design-corners, the next stack), design-handoff
 (agent/classic-land), design-theme (detached, only for this file). Scratch: /root/design-scratch. spark's ~/agents was deleted by mistake at 08:32
 (first builds are full); ~/tmp/design is still there; data to keep goes to ~/keep/design.
 
-## FIRST NOW (16:56): Classic on its way to main, before 22:30 for the 05:00 release
+## FIRST NOW (17:04): Classic on its way to main, before 22:30 for the 05:00 release
 
-`87b7faab28` (branch agent/classic-land, `parked/classic-land`, worktree design-handoff): `2cf9de085e` (the Classic fix with corners) rebased onto main
-`9e77eb365d`, 22 commits; guard 2 passed, refs without a broken name. **Its clippy and tests were still running at 16:56, and it is not landed yet.**
+`730523acfb` (branch agent/classic-land, `parked/classic-land`, worktree design-handoff): `2cf9de085e` (the Classic fix with corners) rebased onto main
+`9e77eb365d`, 23 commits; guard 2 passed, refs without a broken name. **Its clippy and tests were still running at 17:04, and it is not landed yet.**
 
 The 48 pictures of `2cf9de085e`, all explained (qa's list by place: /root/qa-scratch/suites/oldlook/2cf9de08-where.txt):
 - 34 of the 48 are drawing takes: #009400 drawn as #009500. Mended, one token each.
@@ -23,10 +23,10 @@ The 48 pictures of `2cf9de085e`, all explained (qa's list by place: /root/qa-scr
 
 | Unit | Host | What | Log |
 |---|---|---|---|
-| ck3 | ymini | clippy of everything, theme and ui tests of `87b7faab28` | ck3.out, ck3.log |
-| land3 | here | `landgreen.sh`: waits for ck3; green: land.sh once, else writes NOT LANDED and why | land1.out |
-| c28app | spark | builds the app of `87b7faab28` into design-handoff's target there (waits for other builds) | c28app.log |
-| c27own | spark, queued | was the compare of `f8602829c2`; I made its ticket serve the new commit: its list is now 9 takes (fix9.list), its app is that same target file | /root/qa-scratch/suites/oldlook/**f8602829-classic.txt (the name is wrong: it holds `87b7faab28`)** |
+| ck3b | ymini | clippy of everything, theme and ui tests of `730523acfb` | ck3.out, ck3.log |
+| land4 | here | `landgreen.sh`: waits for ck3; green: land.sh once, else writes NOT LANDED and why | land1.out |
+| c29app | spark | builds the app of `730523acfb` into design-handoff's target there (waits for other builds) | c28app.log |
+| c27own | spark, queued | was the compare of `f8602829c2`; I made its ticket serve the new commit: its list is now 9 takes (fix9.list), its app is that same target file | /root/qa-scratch/suites/oldlook/**f8602829-classic.txt (the name is wrong: it holds `730523acfb`)** |
 | survey | spark, queued | 43 scenes, light and dark, app of `2cf9de085e` | survey2.log; pictures to svl/ and svd/ |
 
 1. Read land1.out. NOT LANDED: mend what it names, then ck2.sh (it writes ck3) and land.sh again. land.sh queued is not landed: see `land.sh --status` once.
@@ -35,7 +35,9 @@ The 48 pictures of `2cf9de085e`, all explained (qa's list by place: /root/qa-scr
    main, so another agent's change can show too.
    The fix of the sketch's name was copied into both waiting trees (ymini, spark) after their runs were queued and before they built: check that the app
    has it (sketch-tool-insert-image dark 04 without the name's difference).
-3. The three commits above it are rebased (onto the state before `87b7faab28`: rebase again): branch agent/design-corners (worktree design-ui), HEAD `ca6ece4e0f`, `parked/design-corners`. The 11 crates'
+   17:01: the rebase was clean for git but didn't compile: look's new `ui/src/page.rs` has `page_button`, `page_tab` and `page_head` too. Mine (pane.rs) are now
+   `pane_button`, `pane_tab`, `pane_head`: after rebasing design-corners run `/root/design-scratch/rename3.sh <tree>`, then clippy before anything else.
+3. The three commits above it are rebased (onto the state before `730523acfb`: rebase again): branch agent/design-corners (worktree design-ui), HEAD `ca6ece4e0f`, `parked/design-corners`. The 11 crates'
    tests were green on ymini before the rebase (`6fbf55cfd4`, 16:46, 0 problems); after it only guard 2 ran. To do: clippy and tests, their own compare
    (`classic27.sh <HEAD>` as a unit), then land.
    - `53fd331a89`: tolerance rows, `page_swatch`, small boxes, `.joined()` on 45 groups (only hit areas change in Classic). `rgb_hex` was `hex`.
