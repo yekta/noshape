@@ -1,10 +1,10 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-24 18:29 UTC. Read docs/DECISIONS.md
+Updated 2026-12-24 18:45 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 
-## Now (12-24 18:29 UTC; this part wins over everything below)
+## Now (12-24 18:45 UTC; this part wins over everything below)
 
 **The lead's order (17:5x):** 1) land agent/skasm-all by 22:00 for the 05:00 release; 2) the player's run over the 3,002 takes, listed by cause, the biggest first; 3) answer psui on edgemid* if it asks (not asked yet); 4) open sketch and mate differences by priority. Updated sha list to the lead by 22:30 (message_agent). Waits in the background, 40 lines a command, end at 180k.
 
@@ -14,6 +14,12 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 - First run of the tests (three crates): one failure, the value test, mended by the select square; all else green.
 - Unit skasm-t3 (tp3.log): the full tests of app-core, sketch, scene, part-studio-ui; waits for vibe2's one build slot. Unit skasm-p3 (p3.log): the same binary plays the about 490 takes the rules can touch (all3.res). Unit skasm-autoland (autoland.log): lands when the tests are green and no take that matched before differs. "END land 0" = queued. Red: mend it first.
 - Tell qa and psui (relay) that the player exists once it lands.
+
+**What waits where (18:45):**
+- vibe2 build slot: skasm-t3 has it since about 18:35, compiling, then the four crates' tests (about 30 min under load); skasm-p3 starts by itself after the build; skasm-autoland after both. Watcher: `tail -n 1 /root/tmp/skasm/autoland.log`. If it isn't queued by about 21:15, look at tp3.log and p3.log and land by hand (land.sh from skasm-par in a unit), so that it is on main by 22:00.
+- vibe2 suite: skasm-pq (83 suspects in the app) and skasm-v18 (p17v-ab on) wait for a load under 24.
+- spark slot: skasm-sn (SKETCH-SNAP-PRIORITY-CROWDED, waiting since 16:14) and skasm-b18 (p14x-ab on), ordinary tickets.
+- **Concentric and Normal in reverse order:** hm1219-sktools4-concentric and -normal, t1, t2 and v, all s160 (six takes): the free circle picked first, then the circle or line whose point is plumb with the Origin. Live keeps the second pick and moves the first; ours moved the second. Fix 1388d61f5e (`what_moves` in crates/scene/src/sketch_mode.rs), with a test for Concentric only. All six must match in all3.res (sel3 plays them); if Normal still differs, mend it before the land or take that commit out. autoland only checks that nothing got worse, not this.
 
 **3. The 3,002 takes, played: 2,762 match, 240 differ** (list by cause with every take: /root/skasm-scratch/takes-by-cause.txt; again with `final.py RES OUTDIR 60` on vibe2 in ~/agents/skasm-par/src). 96 of the 240 are set apart (~): 34 where live's recording reads a step late, 20 with an open ticket, 14 waiting for live2, 13 ties, 12 trims that did nothing in live (DECISIONS 4a21e974ae), 3 not ours. The rest, biggest first:
 - 18 sk28-* at ctrl+z: the player didn't know the key (mended in the branch); play them again (all3 or a new run).
