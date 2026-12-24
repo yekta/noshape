@@ -433,6 +433,12 @@ pub fn shell_keeps_its_wall(solid: &Shape, removed: &[Shape], result: &Shape, th
     Ok(ffi::shell_keeps_its_wall(solid.raw(), &vec_to_list(removed), result.raw(), thickness, side == ShellSide::Outside)?)
 }
 
+/// Whether `result` is open right behind one of the `removed` faces of `solid`: a Shell's own check (tests).
+#[doc(hidden)]
+pub fn shell_opens_somewhere(solid: &Shape, removed: &[Shape], result: &Shape, thickness: f64) -> Result<bool> {
+    Ok(ffi::shell_opens_somewhere(solid.raw(), &vec_to_list(removed), result.raw(), thickness)?)
+}
+
 /// The steps of work this thread's last slab route (the "slabs" path) took, counted the same on every machine.
 pub fn last_slab_work() -> u64 {
     ffi::last_slab_work()
