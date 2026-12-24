@@ -2691,6 +2691,136 @@ fn a_shells_wall_check_refuses_only_a_missing_wall() {
     assert!(keeps(&part, &bottom, &fuse(&without, &sleeve).unwrap().shape), "the sleeve is there");
 }
 
+/// A plate and a cup thinner than two of the Shell's walls, opened at a face the walls meet behind: an error, not the part
+/// back (motor-mount-jack at 2 mm came back less a sliver). The check behind it sees the narrowest opening, on a plane and
+/// on a cylinder.
+#[test]
+fn a_shell_that_opens_nothing_is_an_error() {
+    set_working_scale(1000.0).unwrap();
+    let mm = 1e-3;
+    let b = |a: [f64; 3], b: [f64; 3]| bx(a.map(|x| x * mm), b.map(|x| x * mm));
+    let c = |z: f64, r: f64, h: f64| cyl_z(0.0, 0.0, z * mm, r * mm, h * mm);
+    let plate = b([0.0; 3], [60.0, 40.0, 3.0]);
+    let front = faces_where(&plate, |c| c.y.abs() < 1e-9);
+    let cup = cut(&c(0.0, 14.35, 40.0), &c(2.25, 12.1, 40.0)).unwrap().shape;
+    let rim = faces_where(&cup, |c| (c.z - 40.0 * mm).abs() < 1e-9);
+    for (name, part, open) in [("plate", &plate, &front), ("cup", &cup, &rim)] {
+        assert_eq!(open.len(), 1, "{name}");
+        let r = shell_solid(part, open, 2.0 * mm, ShellSide::Inside, ShellMethod::Auto);
+        let ways = last_shell_ways();
+        assert!(r.as_ref().is_err_and(|e| e.to_string().contains("the walls fill the part") || name == "cup" && e.to_string().contains("blind hole")), "{name}: {:?} mm3 of {} by {ways}", r.map(|r| vol(&r.shape) * 1e9), vol(part) * 1e9);
+        assert!(!ways.contains("slabs"), "{name}: seen only after {ways}");
+        assert!(!shell_opens_somewhere(part, open, part, 2.0 * mm).unwrap(), "{name}: the part itself");
+    }
+    let (cube, square, oblong, rod) = (b([0.0; 3], [40.0; 3]), b([0.0; 3], [40.0, 40.0, 60.0]), b([0.0; 3], [40.0, 30.0, 60.0]), c(0.0, 20.0, 60.0));
+    let top = |s: &Shape, h: f64| faces_where(s, |c| (c.z - h * mm).abs() < 1e-9);
+    let plate_top = top(&plate, 3.0);
+    let (cube_top, square_top, oblong_top, rod_top) = (top(&cube, 40.0), top(&square, 60.0), top(&oblong, 60.0), top(&rod, 60.0));
+    // (Walls that just touch along a sheet: the part as it was; along a line, or any thicker, an error. Live
+    // shell-walls-fill-1224 and shell-walls-touch-1224.)
+    for (name, part, open, t, ok) in [
+        ("plate", &plate, &front, 1.5, true), ("plate", &plate, &front, 1.51, false), ("plate", &plate, &front, 4.0, false),
+        ("plate from its top", &plate, &plate_top, 3.0, true), ("plate from its top", &plate, &plate_top, 4.0, false),
+        ("cup", &cup, &rim, 1.125, true), ("cup", &cup, &rim, 1.14, false),
+        ("box 40 x 30", &oblong, &oblong_top, 15.0, true), ("box 40 x 30", &oblong, &oblong_top, 15.01, false),
+        ("cube", &cube, &cube_top, 20.0, false), ("box 40 x 40", &square, &square_top, 20.0, false), ("cylinder", &rod, &rod_top, 20.0, false),
+    ] {
+        let r = shell_solid(part, open, t * mm, ShellSide::Inside, ShellMethod::Auto);
+        let got = r.as_ref().map(|r| (r.shape.faces().len(), (vol(&r.shape) - vol(part)).abs() * 1e9 < 1e-3)).ok();
+        assert_eq!(got, ok.then_some((part.faces().len(), true)), "{name} {t} mm by {}", last_shell_ways());
+    }
+    for (name, part, open, hollow) in [("cube", &cube, &cube_top, 0.008), ("box 40 x 40", &square, &square_top, 0.016), ("cylinder", &rod, &rod_top, 0.01257)] {
+        let r = shell_solid(part, open, 19.99 * mm, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
+        let got = (vol(part) - vol(&r)) * 1e9;
+        assert!((got - hollow).abs() < 1e-3, "{name} 19.99 mm: {got} by {}", last_shell_ways());
+    }
+    // (Thicker than two walls by a little: a hollow as narrow.)
+    for gap in [0.02, 0.5] {
+        let plate = b([0.0; 3], [60.0, 40.0, 4.0 + gap]);
+        let front = faces_where(&plate, |c| c.y.abs() < 1e-9);
+        let r = shell_solid(&plate, &front, 2.0 * mm, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
+        let hollow = (vol(&plate) - vol(&r)) * 1e9;
+        assert!((hollow - 56.0 * 38.0 * gap).abs() < 1e-3, "{gap}: {hollow}");
+    }
+    let elsewhere = cut(&plate, &b([10.0, 10.0, 1.4], [20.0, 30.0, 1.6])).unwrap().shape;
+    assert!(!shell_opens_somewhere(&plate, &front, &elsewhere, 2.0 * mm).unwrap(), "a hollow that isn't at the opening");
+    let slit = cut(&plate, &b([7.0, -1.0, 1.4], [7.3, 30.0, 1.41])).unwrap().shape;
+    assert!(shell_opens_somewhere(&plate, &front, &slit, 2.0 * mm).unwrap(), "a slit in the front");
+    let side = faces_where(&cup, |c| (c.z - 20.0 * mm).abs() < 1e-9);
+    assert_eq!(side.len(), 1);
+    assert!(!shell_opens_somewhere(&cup, &side, &cup, 2.0 * mm).unwrap(), "the cup's side");
+    let hole = cut(&cup, &b([14.0, 0.1, 7.0], [15.0, 0.2, 7.1])).unwrap().shape;
+    assert!(shell_opens_somewhere(&cup, &side, &hole, 2.0 * mm).unwrap(), "a hole in the cup's side");
+    assert!(shell_opens_somewhere(&plate, &[&faces_where(&plate, |c| (c.y - 40.0 * mm).abs() < 1e-9)[..], &front].concat(), &slit, 2.0 * mm).unwrap(), "one of two faces");
+}
+
+/// Walls that meet in a single point only are an error, as along a line (live
+/// shell-walls-touch-1224: cones and a half ball opened at their flat base).
+#[test]
+fn a_shell_whose_walls_meet_in_a_point_is_an_error() {
+    set_working_scale(1000.0).unwrap();
+    let mm = 1e-3;
+    let cone = |r: f64, h: f64| make_cone(&Plane::from_normal(DVec3::ZERO, DVec3::Z), r * mm, 0.0, h * mm, std::f64::consts::TAU).unwrap();
+    let ball = make_sphere(&Plane::from_normal(DVec3::ZERO, DVec3::Z), 20.0 * mm, std::f64::consts::TAU).unwrap();
+    let half = cut(&ball, &bx([-30.0 * mm, -30.0 * mm, -30.0 * mm], [30.0 * mm, 30.0 * mm, 0.0])).unwrap().shape;
+    for (name, part, touch) in [("cone 40 x 40", cone(20.0, 40.0), 40.0 / 5f64.sqrt()), ("cone 60 x 40", cone(30.0, 40.0), 24.0), ("half ball", half, 20.0)] {
+        let base = faces_where(&part, |c| c.z.abs() < 1e-9);
+        assert_eq!(base.len(), 1, "{name}");
+        let r = shell_solid(&part, &base, touch * mm, ShellSide::Inside, ShellMethod::Auto);
+        assert!(r.is_err(), "{name} {touch} mm by {}", last_shell_ways());
+    }
+}
+
+/// A face so narrow that the walls beside it cover it all: what lies deeper is hollow, though that face doesn't open
+/// (motor-mount-jack at 1 mm, opened at a cone 0.7 mm wide; the block under a sleeve is the same).
+#[test]
+fn a_shell_opened_at_a_narrow_chamfer_is_hollow_and_closed() {
+    set_working_scale(1000.0).unwrap();
+    let mm = 1e-3;
+    let block = bx([-20.0 * mm, -20.0 * mm, 0.0], [20.0 * mm, 20.0 * mm, 20.0 * mm]);
+    let bored = cut(&block, &cyl_z(0.0, 0.0, -mm, 3.0 * mm, 22.0 * mm)).unwrap().shape;
+    let sink = make_cone(&Plane::from_normal(DVec3::new(0.0, 0.0, 19.3 * mm), DVec3::Z), 3.0 * mm, 3.7 * mm, 0.7 * mm, std::f64::consts::TAU).unwrap();
+    let part = cut(&bored, &sink).unwrap().shape;
+    let cone: Vec<Shape> = part.faces().into_iter().filter(|f| matches!(f.face_surface(), Ok(Surface::Cone { .. }))).collect();
+    assert_eq!(cone.len(), 1);
+    let r = shell_solid(&part, &cone, 1.0 * mm, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
+    let hollow = (vol(&part) - vol(&r)) * 1e9;
+    let right = 18.0 * (38.0 * 38.0 - std::f64::consts::PI * 16.0);
+    assert!((hollow - right).abs() < 1e-3, "{hollow} mm3 of {right} by {}", last_shell_ways());
+    assert!(!shell_opens_somewhere(&part, &cone, &r, 1.0 * mm).unwrap());
+}
+
+/// The check behind it sees a ring a hundredth of a wall wide in a plane, a cylinder, a cone and a loft's face, between the
+/// points it looks at, and none where the ring is filled.
+#[test]
+fn a_shells_opening_check_sees_a_thin_ring() {
+    set_working_scale(1000.0).unwrap();
+    let mm = 1e-3;
+    let block = bx([-20.0 * mm, -20.0 * mm, 0.0], [20.0 * mm, 20.0 * mm, 20.0 * mm]);
+    let rod = cyl_z(0.0, 0.0, 0.0, 10.0 * mm, 30.0 * mm);
+    let cone = make_cone(&Plane::from_normal(DVec3::ZERO, DVec3::Z), 10.0 * mm, 5.0 * mm, 30.0 * mm, std::f64::consts::TAU).unwrap();
+    let (loft, top, _) = lofted_and_shelled();
+    let ring = |z: f64, h: f64, r: f64, w: f64| cut(&cyl_z(0.0, 0.0, z * mm, (r + w) * mm, h * mm), &cyl_z(0.0, 0.0, (z - 1.0) * mm, r * mm, (h + 2.0) * mm)).unwrap().shape;
+    let side = |s: &Shape| faces_where(s, |c| c.z > 1.0 * mm && c.z < 29.0 * mm && c.x.abs() < 1e-6 && c.y.abs() < 1e-6);
+    let (flat, round, slanted) = (faces_where(&block, |c| (c.z - 20.0 * mm).abs() < 1e-9), side(&rod), side(&cone));
+    // (Of the loft: its four sides, a slit across them.)
+    let sides: Vec<Shape> = loft.faces().into_iter().filter(|f| !matches!(f.face_surface(), Ok(Surface::Plane(_)))).collect();
+    let across = bx([-50.0 * mm, -50.0 * mm, 11.3 * mm], [50.0 * mm, 50.0 * mm, 11.31 * mm]);
+    let inner = make_cylinder(&Plane::from_normal(DVec3::new(8.0 * mm, 10.0 * mm, 0.0), DVec3::Z), 2.0 * mm, 20.0 * mm, std::f64::consts::TAU).unwrap();
+    for (name, part, open, tool) in [
+        ("plane", &block, &flat, ring(15.0, 10.0, 7.3, 0.01)),
+        ("cylinder", &rod, &round, ring(11.3, 0.01, 8.0, 5.0)),
+        ("cone", &cone, &slanted, ring(11.3, 0.01, 4.0, 9.0)),
+        ("loft", &loft, &sides, cut(&across, &inner).unwrap().shape),
+    ] {
+        assert!(!open.is_empty() && top.len() == 1, "{name}");
+        let r = cut(part, &tool).unwrap().shape;
+        assert!(vol(&r) < vol(part), "{name}");
+        assert!(shell_opens_somewhere(part, open, &r, mm).unwrap(), "{name}: a ring");
+        assert!(!shell_opens_somewhere(part, open, part, mm).unwrap(), "{name}: the part");
+    }
+}
+
 /// The same loft shelled as a user does, by the slabs (7 s on a Mac, up to 33 s of CPU on a server).
 #[test]
 #[ignore = "T2: 7 to 33 s"]
@@ -2699,6 +2829,32 @@ fn a_lofts_shell_isnt_refused_for_its_wall() {
     let (loft, top, _) = lofted_and_shelled();
     let r = with_blend_budget(200.0, || shell_solid(&loft, &top, 1e-3, ShellSide::Inside, ShellMethod::Auto)).unwrap().shape;
     assert!(r.is_valid() && (vol(&r) * 1e9 - 1548.3638).abs() < 0.01, "{} mm3 by {}", vol(&r) * 1e9, last_shell_path());
+}
+
+/// qa's cli-chamfer-hang-pre, its Shell 3: a cavity closed all round, as live's (31 faces, 106127.199 mm³), its walls
+/// thinner behind recesses 3 and 0.1 mm deep. Refused as hollowing nothing, the slabs' opened body came instead.
+#[test]
+fn a_closed_cavity_behind_shallow_recesses_is_kept() {
+    set_working_scale(1000.0).unwrap();
+    let part = read_brep(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell/chamfer-hang-pre-shell3-input.brep")).unwrap();
+    let r = shell_solid(&part, &[part.faces()[22].clone()], 5e-3, ShellSide::Inside, ShellMethod::Auto).unwrap();
+    assert_eq!(r.shape.faces().len(), 31, "by {}", last_shell_path());
+    assert!((vol(&r.shape) * 1e9 - 106127.199).abs() < 0.01, "{} mm³ by {}", vol(&r.shape) * 1e9, last_shell_path());
+}
+
+/// A shallow recess counts as no wall before anything is built: a cavity may pass it by, so only what was built tells. A
+/// block as thin without one is told at once.
+#[test]
+fn a_shallow_recess_is_no_proof_that_the_walls_fill_the_part() {
+    set_working_scale(1000.0).unwrap();
+    let b = |a: [f64; 3], b: [f64; 3]| bx(a.map(|x| x * 1e-3), b.map(|x| x * 1e-3));
+    let recessed = cut(&b([0.0; 3], [60.0, 40.0, 12.0]), &b([2.0, 2.0, 9.0], [58.0, 38.0, 50.0])).unwrap().shape;
+    for (name, part, told) in [("plain", b([0.0; 3], [60.0, 40.0, 9.0]), true), ("recess 3 deep", recessed, false)] {
+        let front = faces_where(&part, |c| c.y.abs() < 1e-9);
+        assert_eq!(front.len(), 1, "{name}");
+        let r = shell_solid(&part, &front, 5e-3, ShellSide::Inside, ShellMethod::Auto);
+        assert_eq!(r.as_ref().is_err_and(|e| e.to_string().contains("the walls fill the part")), told, "{name}: {:?}", r.map(|r| vol(&r.shape) * 1e9));
+    }
 }
 
 /// A block with a sleeve on it, its hole ending on the block or going through: the sleeve stays solid where it is one

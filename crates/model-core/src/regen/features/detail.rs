@@ -2596,6 +2596,10 @@ fn single_chain(shape: &k::Shape, es: &[usize]) -> bool {
 pub fn shell_part(part: &k::Shape, removed: &[k::Shape], t: f64, side: k::ShellSide) -> Result<k::OpResult, crate::regen::eval::FeatureError> {
     let failed = || crate::regen::eval::FeatureError::new("Could not shell part with selections.");
     let res = k::shell_solid(part, removed, t, side, k::ShellMethod::Auto).map_err(|e| blend_failed("Could not shell part with selections.", e))?;
+    // (Walls that just touch along a sheet: the part as it is, live shell-walls-touch-1224.)
+    if k::last_shell_path() == "touch" {
+        return Ok(res);
+    }
     if res.shape.count(ShapeType::Solid) > part.count(ShapeType::Solid).max(1) || !shell_is_whole(part, removed, &res.shape, t) {
         return Err(failed());
     }
