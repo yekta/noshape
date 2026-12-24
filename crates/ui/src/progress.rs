@@ -1,4 +1,4 @@
-use crate::{layers, paint, t};
+use crate::{floating, layers, paint, t};
 use gpui_kit::{Animation, AnimationExt as _, Div, Hsla, IntoElement, ParentElement as _, PathBuilder, Pixels, Point, SharedString, Styled as _, Window, canvas, div, fill, point, px, size};
 use noshape_theme::ArcEnds;
 use std::f32::consts::TAU;
@@ -75,6 +75,15 @@ pub fn view_spinner() -> Div {
         .bg(paint(look.pill))
         .shadow(layers(&look.pill_shadow))
         .child(spinner(look.view))
+}
+
+/// What is being computed, in a row over the 3D view. Classic keeps the row's own ground.
+pub fn progress_note(row: Div) -> Div {
+    if !floating() {
+        return row;
+    }
+    let look = &t().progress;
+    row.rounded(px(look.pill_radius)).bg(paint(look.pill)).shadow(layers(&look.pill_shadow)).text_color(paint(look.ink))
 }
 
 /// A page or view that is loading: the large spinner and what it is doing.
