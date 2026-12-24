@@ -1,5 +1,7 @@
 #pragma once
 // A Shell's wall from its faces' offset sheets (shell_sheets.cpp).
+#include <gp_Pnt.hxx>
+#include <TopoDS_Face.hxx>
 #include <string>
 #include <vector>
 
@@ -13,4 +15,7 @@ namespace noshape {
 // offset folds or a kept face is a free-form tube.
 bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t, TopoDS_Shape& result,
                      occ::handle<BRepTools_History>& history, std::vector<std::pair<TopoDS_Shape, TopoDS_Shape>>& faces, std::string& why, bool folding);
+
+// How far the points are from a face as a Shell's check of its wall measures it, on all threads or this one (tests).
+std::vector<double> sheet_distances(const TopoDS_Face& face, const std::vector<gp_Pnt>& points, bool threads);
 } // namespace noshape

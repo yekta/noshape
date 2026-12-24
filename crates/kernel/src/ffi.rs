@@ -847,6 +847,7 @@ pub(crate) mod ffi {
         fn last_unify_path() -> String;
         /// Which way this thread's last op_shell_solid built its shell: "regions", "offset", "slabs".
         fn last_shell_path() -> String;
+        fn shell_wall_distances(face: &OcShape, points: &[f64], threads: bool) -> Result<Vec<f64>>;
         /// The steps of work this thread's last slab route took (its bound: shell.cpp SLAB_WORK).
         fn last_slab_work() -> u64;
         fn op_unify_whole(s: &OcShape) -> Result<OpOut>;

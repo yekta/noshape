@@ -2516,6 +2516,26 @@ fn a_cup_with_a_bent_hose_shells_as_live() {
     }
 }
 
+/// The wall's check measures a hose's free-form faces the same on all threads as on one (they shared one adaptor, whose
+/// span one changed under another: 3 % of the distances were wrong, by up to 0.26 mm).
+#[test]
+fn a_walls_check_measures_the_same_on_all_threads() {
+    let s = read_brep(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell/fold-hose.brep")).unwrap();
+    let mut measured = 0;
+    for f in s.faces().iter().filter(|f| matches!(f.face_surface(), Ok(Surface::BSpline { .. }))) {
+        let bb = f.bounding_box(false).unwrap();
+        let (lo, size) = (bb.min - DVec3::splat(1e-3), bb.max - bb.min + DVec3::splat(2e-3));
+        // (In no order: points next to one another read the same span.)
+        let at = |i: usize| lo + size * DVec3::new(i as f64 * 0.754_877_666 % 1.0, i as f64 * 0.569_840_291 % 1.0, i as f64 * 0.438_579_145 % 1.0);
+        let points: Vec<DVec3> = (0..5_000).map(at).collect();
+        let (one, all) = (shell_wall_distances(f, &points, false).unwrap(), shell_wall_distances(f, &points, true).unwrap());
+        let off = one.iter().zip(&all).filter(|(a, b)| (*a - *b).abs() > 1e-9).count();
+        assert_eq!(off, 0, "of {} distances, the first {} m", one.len(), one[0]);
+        measured += 1;
+    }
+    assert!(measured > 0);
+}
+
 /// On a machine too slow for the blends' time budget it shells all the same (main's CI on Windows ran out of its 30 s): the
 /// sheets are bounded by their work, and their time isn't on the budget.
 #[test]
