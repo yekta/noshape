@@ -266,7 +266,7 @@ impl PartStudioView {
         let text = KINDS[d.kind].1 == VariableKind::Text;
         let mut kinds = h_flex();
         if d.editing.is_none() && checkbox.is_none() {
-            kinds = noshape_ui::page_tabs(kinds);
+            kinds = noshape_ui::tabs_at(kinds, 0.);
             for (i, (label, _)) in KINDS.iter().enumerate() {
                 kinds = kinds.child(tab(i, label, d.kind == i, cx));
             }

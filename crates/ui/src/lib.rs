@@ -136,6 +136,11 @@ pub fn head_fill(own: impl Into<Hsla>) -> Hsla {
     if floating() { gpui_kit::transparent_black() } else { own.into() }
 }
 
+/// The line between two parts of a dialog that keeps room between them where nothing is docked.
+pub fn seam(own: impl Into<Hsla>) -> Hsla {
+    if floating() { gpui_kit::transparent_black() } else { own.into() }
+}
+
 /// The fill of a chosen row whose colour is typed into the screen.
 pub fn chosen(own: impl Into<Hsla>) -> Hsla {
     if floating() { paint(t().state.selected) } else { own.into() }
