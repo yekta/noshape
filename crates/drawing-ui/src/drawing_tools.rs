@@ -1772,16 +1772,8 @@ impl DrawingEditor {
                 self.set_preview(Some(dr), cx);
             }
             Drag::SelectCells { .. } => self.update_preview(cx),
-            // What the box would pick is lit while it is dragged (live fc-1121 (5)); Shift+drag picks none.
-            Drag::SelectBox { start } => {
-                let picks = if e.modifiers.shift { Vec::new() } else { self.box_picks(start, self.cursor) };
-                if picks != self.box_preview {
-                    self.box_preview = picks;
-                    self.redraw(cx);
-                } else {
-                    cx.notify();
-                }
-            }
+            // Nothing the box would pick is lit before the release (live fc-1121's own shots, hm1224-drw-box s23-77).
+            Drag::SelectBox { .. } => cx.notify(),
             Drag::MoveTable { .. } | Drag::MoveFormatLine { .. } | Drag::ResizeTable { .. } | Drag::TableDivider { .. } | Drag::MoveBreak { .. } | Drag::MoveSectionLine { .. } | Drag::MoveDetailCircle { .. } | Drag::ResizeDetailCircle { .. } | Drag::MoveDetailLabel { .. } | Drag::MoveSectionPoint { .. } | Drag::AuxIndicator { .. } | Drag::NoteGrip { .. } | Drag::MoveViewLabel { .. } => {
                 let drag = self.drag.clone();
                 self.extra_drag_move(&drag, cx);
@@ -2244,7 +2236,7 @@ impl DrawingEditor {
             Drag::SelectCells { id, start } => self.select_cells_in(id, start, self.cursor, cx),
             // A box adds to the selection; Shift+drag makes none (live2 feel/drawing.json F3).
             Drag::SelectBox { start } if !e.modifiers.shift => self.select_in_box(start, self.cursor, true, cx),
-            Drag::SelectBox { .. } => self.box_preview.clear(),
+            Drag::SelectBox { .. } => {}
             Drag::MoveTable { .. } | Drag::MoveFormatLine { .. } | Drag::ResizeTable { .. } | Drag::TableDivider { .. } | Drag::MoveBreak { .. } | Drag::MoveSectionLine { .. } | Drag::MoveDetailCircle { .. } | Drag::ResizeDetailCircle { .. } | Drag::MoveDetailLabel { .. } | Drag::MoveSectionPoint { .. } | Drag::AuxIndicator { .. } | Drag::NoteGrip { .. } | Drag::MoveViewLabel { .. } | Drag::LeaderBend { .. } | Drag::LeaderEnd { .. } | Drag::LeaderNode { .. } => {
                 let name = match drag {
                     Drag::MoveFormatLine { .. } => "Move",

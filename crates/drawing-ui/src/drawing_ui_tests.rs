@@ -328,10 +328,10 @@ fn a_box_takes_a_view_by_a_whole_edge_or_by_crossing_its_frame(cx: &mut TestAppC
     }
 }
 
-/// Live fc-1121 (5): while a box select is dragged, what it would pick is already drawn selected (a crossing box past a
-/// view's corner: the view's orange frame); the release selects it.
+/// Live fc-1121's shots, drawing-feel-1118 F and hm1224-drw-box s32: while a box select is dragged nothing it would pick
+/// is lit (a crossing box past a view's corner); the release selects it.
 #[gpui::test]
-fn a_dragged_box_shows_what_it_picks_before_the_release(cx: &mut TestAppContext) {
+fn a_dragged_box_lights_nothing_before_the_release(cx: &mut TestAppContext) {
     use crate::drawing_view::Drag;
     use gpui_kit::{MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent};
     use noshape_scene::drawing_tools::Sel;
@@ -361,11 +361,9 @@ fn a_dragged_box_shows_what_it_picks_before_the_release(cx: &mut TestAppContext)
         }
         assert!(matches!(e.drag, Drag::SelectBox { .. }), "a box");
         assert!(e.selection.is_empty(), "nothing selected yet");
-        assert_eq!(e.box_preview, vec![Sel::View(pl.id)], "the view it crosses, previewed");
-        assert!(e.view_frames().contains(&(pl.id, crate::drawing_view::DRAWING_SELECTED)), "drawn in the selected orange");
+        assert!(!e.view_frames().iter().any(|f| f.0 == pl.id), "the view it crosses has no frame yet");
         e.on_mouse_up(&MouseUpEvent { button: MouseButton::Left, position: to, modifiers: Modifiers::default(), click_count: 1 }, w, cx);
         assert_eq!(e.selection, vec![Sel::View(pl.id)]);
-        assert!(e.box_preview.is_empty());
     }))
     .unwrap();
 }

@@ -95,13 +95,12 @@ impl DrawingEditor {
                 self.selection.push(s);
             }
         }
-        self.box_preview.clear();
         self.cell_sel = None;
         self.redraw(cx);
     }
 
-    /// What a box select from `a` to `b` picks (select_in_box), also drawn while it is dragged (live fc-1121 (5)).
-    pub(crate) fn box_picks(&self, a: [f64; 2], b: [f64; 2]) -> Vec<Sel> {
+    /// What a box select from `a` to `b` picks (select_in_box).
+    fn box_picks(&self, a: [f64; 2], b: [f64; 2]) -> Vec<Sel> {
         use noshape_model::drawing::font::text_box;
         let (lo, hi) = ([a[0].min(b[0]), a[1].min(b[1])], [a[0].max(b[0]), a[1].max(b[1])]);
         let crossing = b[0] < a[0];
