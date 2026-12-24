@@ -1039,7 +1039,7 @@ impl AssemblyView {
                 .child(
                     div().p(px(3.)).child(
                         v_flex()
-                            .rounded(px(2.))
+                            .rounded(px(noshape_ui::t().radius.small))
                             .border_1()
                             .border_color(rgb(0x1651b0))
                             .bg(rgb(0xdef1fb))

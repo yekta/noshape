@@ -1961,7 +1961,7 @@ impl DrawingEditor {
                     .child(match &template {
                         Some(name) => h_flex()
                             .flex_1()
-                            .child(div().ml(px(8.)).w(px(301.)).h(px(27.)).px(px(8.)).flex().items_center().rounded(px(4.)).bg(gpui_kit::rgb(0xeeeeee)).border_1().border_color(gpui_kit::rgb(0xcccccc)).text_size(px(14.)).text_color(gpui_kit::rgb(0x555555)).child(div().truncate().child(name.clone())))
+                            .child(div().ml(px(8.)).w(px(301.)).h(px(27.)).px(px(8.)).flex().items_center().rounded(noshape_ui::corner(4.)).bg(gpui_kit::rgb(0xeeeeee)).border_1().border_color(gpui_kit::rgb(0xcccccc)).text_size(px(14.)).text_color(gpui_kit::rgb(0x555555)).child(div().truncate().child(name.clone())))
                             .into_any_element(),
                         None => div().flex_1().h(px(26.)).pl(px(14.)).flex().items_center().border_b_1().border_color(gpui_kit::rgb(0xdddddd)).text_size(px(13.33)).italic().text_color(gpui_kit::rgb(0x666666)).child("Update properties from a template...").into_any_element(),
                     })
@@ -1996,7 +1996,7 @@ impl DrawingEditor {
                 .flex()
                 .items_center()
                 .justify_center()
-                .rounded(px(3.))
+                .rounded(px(noshape_ui::t().radius.control))
                 .border_1()
                 .border_color(gpui_kit::rgb(if on { 0xb9c6d1 } else { 0xd7d7d7 }))
                 .bg(gpui_kit::rgb(if on { 0xcfdbe5 } else { 0xf5f5f5 }))

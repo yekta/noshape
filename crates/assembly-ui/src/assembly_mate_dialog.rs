@@ -1528,7 +1528,7 @@ impl Render for MateDialog {
                                     .bg(gpui_kit::rgb(0xffffff))
                                     .border_1()
                                     .border_color(gpui_kit::rgb(0xaaaaaa))
-                                    .rounded(px(3.5))
+                                    .rounded(noshape_ui::corner(3.5))
                                     .text_size(px(12.25))
                                     .text_color(crate::theme::p().text)
                                     .cursor_pointer()

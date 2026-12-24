@@ -288,7 +288,7 @@ impl DrawingEditor {
                 .bg(gpui_kit::rgb(0xffffff))
                 .border_1()
                 .border_color(gpui_kit::rgb(if focused == Some(i) { 0x1b5faa } else { 0xdddddd }))
-                .rounded(px(4.))
+                .rounded(noshape_ui::corner(4.))
                 .text_size(px(13.33))
                 .on_mouse_down(
                     MouseButton::Left,

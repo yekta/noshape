@@ -896,7 +896,7 @@ impl DrawingEditor {
                         .flex()
                         .items_center()
                         .gap(px(4.))
-                        .child(div().px(px(4.)).rounded(px(3.)).bg(rgb(0x9ccef0)).text_size(px(11.)).text_color(rgb(0x333333)).child("In progress"))
+                        .child(div().px(px(4.)).rounded(px(noshape_ui::t().radius.control)).bg(rgb(0x9ccef0)).text_size(px(11.)).text_color(rgb(0x333333)).child("In progress"))
                         .child(match newer {
                             true => div()
                                 .id(SharedString::from(format!("{mark}-update")))
@@ -912,7 +912,7 @@ impl DrawingEditor {
                         })
                         .child(div().text_size(px(11.)).child(label)),
                     (Some(v), None) => div().ml(px(8.)).flex().items_center().gap(px(3.)).child(crate::ui::glyph("pin", 11., rgb(0x666666))).child(div().text_size(px(11.)).child(v)),
-                    (None, None) => div().ml(px(8.)).px(px(4.)).rounded(px(3.)).bg(rgb(0x9ccef0)).text_size(px(11.)).text_color(rgb(0x333333)).child("In progress"),
+                    (None, None) => div().ml(px(8.)).px(px(4.)).rounded(px(noshape_ui::t().radius.control)).bg(rgb(0x9ccef0)).text_size(px(11.)).text_color(rgb(0x333333)).child("In progress"),
                 })
                 .child(div().flex_1())
         };
@@ -1071,7 +1071,7 @@ impl DrawingEditor {
                             .flex()
                             .items_center()
                             .justify_center()
-                            .rounded(px(4.))
+                            .rounded(px(noshape_ui::t().radius.popup))
                             .bg(rgb(0xffffff))
                             .shadow_sm()
                             .cursor_pointer()

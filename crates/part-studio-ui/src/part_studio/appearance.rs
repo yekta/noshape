@@ -822,7 +822,7 @@ impl PartStudioView {
                 .h(px(162.))
                 .w(px(218.))
                 .p(px(5.))
-                .rounded(px(5.))
+                .rounded(noshape_ui::corner(5.))
                 .bg(noshape_ui::appearance_frame())
                 .child(crate::color_mixer::mixer(&mix, |v: &mut Self| v.ui.appearance_edit.as_mut().map(|e| &mut e.mix), |v: &mut Self, c, w, cx| v.set_edit_color(c, w, cx), cx))
                 .into_any_element()
@@ -968,7 +968,7 @@ impl PartStudioView {
                                 .min_h(px(26.))
                                 .px(px(6.))
                                 .pb(px(4.))
-                                .rounded(px(2.))
+                                .rounded(px(noshape_ui::t().radius.small))
                                 .border_1()
                                 .border_color(pal.accent)
                                 .bg(pal.row_hover)
@@ -1057,7 +1057,7 @@ impl PartStudioView {
                 .border_color(grid)
                 .child(
                     // Translucent colors show over a checkerboard (live `checkerboard-background`).
-                    div().size_full().rounded(px(4.)).border_1().border_color(grid).bg(rgb_u32(0xffffff)).child(div().size_full().rounded(px(3.)).bg(c)).when(c.a < 0.99, |d| {
+                    div().size_full().rounded(noshape_ui::corner(4.)).border_1().border_color(grid).bg(rgb_u32(0xffffff)).child(div().size_full().rounded(noshape_ui::corner(3.)).bg(c)).when(c.a < 0.99, |d| {
                         d.child(
                             canvas(
                                 |_, _, _| {},
@@ -1151,7 +1151,7 @@ impl PartStudioView {
                         .border_color(grid)
                         .child(struck(div().w(px(228.)).h(px(27.)).flex().items_center().pl(px(4.)).border_1().border_color(rgb_u32(0xd7d7d7)).text_size(px(13.33))).when(off, |d| d.opacity(0.5)).child(selections(count)))
                         .child(
-                            div().w(px(111.)).h(px(27.)).rounded(px(4.)).border_1().border_color(grid).bg(rgb_u32(0xffffff)).when(off, |d| d.opacity(0.5)).child(div().size_full().rounded(px(3.)).bg(c)).when(off, |d| {
+                            div().w(px(111.)).h(px(27.)).rounded(noshape_ui::corner(4.)).border_1().border_color(grid).bg(rgb_u32(0xffffff)).when(off, |d| d.opacity(0.5)).child(div().size_full().rounded(px(noshape_ui::t().radius.control)).bg(c)).when(off, |d| {
                                 d.relative().child(
                                     canvas(
                                         |_, _, _| {},
@@ -1427,7 +1427,7 @@ impl PartStudioView {
             .flex()
             .items_center()
             .justify_center()
-            .rounded(px(3.))
+            .rounded(px(noshape_ui::t().radius.control))
             .cursor_pointer()
             .hover(|d| d.bg(p().panel_hover))
             .child(crate::assets::icon("add-appearance", 20., cx))

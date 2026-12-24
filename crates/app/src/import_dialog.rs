@@ -171,7 +171,7 @@ fn show(paths: Vec<PathBuf>, page: bool, join: bool, on_ok: OnOk, window: &mut W
                 .w(px(180.))
                 .h(px(230.))
                 .flex_none()
-                .rounded(px(5.))
+                .rounded(noshape_ui::corner(5.))
                 .border_2()
                 .border_color(rgb(if selected { 0xb2ddf6 } else { 0xcccccc }))
                 .when(selected, |d| d.bg(rgb(0xeaeaea)))

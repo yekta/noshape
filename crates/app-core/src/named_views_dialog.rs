@@ -86,7 +86,7 @@ pub fn render<V: 'static>(props: Props, input: &Entity<InputState>, key: &'stati
             .bg(gpui_kit::rgb(0xffffff))
             .border_1()
             .border_color(border)
-            .rounded(px(if floating { noshape_ui::t().radius.control } else { 3.5 }))
+            .rounded(noshape_ui::corner(3.5))
             .cursor_pointer()
             .hover(|d| d.bg(pal.panel_hover))
             .child(icon)
@@ -170,7 +170,7 @@ pub fn render<V: 'static>(props: Props, input: &Entity<InputState>, key: &'stati
                     .bg(gpui_kit::rgb(0xf9ebec))
                     .border_1()
                     .border_color(gpui_kit::rgb(0xdd979b))
-                    .rounded(px(5.25))
+                    .rounded(noshape_ui::corner(5.25))
                     .text_size(px(12.))
                     .text_color(gpui_kit::rgb(0xaa252d))
                     .child(NAME_IN_USE),

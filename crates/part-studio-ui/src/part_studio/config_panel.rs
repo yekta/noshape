@@ -1379,7 +1379,7 @@ impl PartStudioView {
             .child(
                 h_flex()
                     .relative()
-                    .rounded(px(3.))
+                    .rounded(noshape_ui::corner(3.))
                     .border_1()
                     .border_color(border)
                     .bg(pal.panel)
@@ -1471,7 +1471,7 @@ impl PartStudioView {
                     .flex()
                     .items_center()
                     .justify_center()
-                    .rounded(px(3.))
+                    .rounded(px(noshape_ui::t().radius.control))
                     .cursor_pointer()
                     .when(only, |d| d.bg(pal.panel_active))
                     .hover(|d| d.bg(pal.panel_hover))
@@ -1526,7 +1526,7 @@ impl PartStudioView {
                         .h(px(30.))
                         .border_1()
                         .border_color(pal.border_strong)
-                        .rounded(px(2.))
+                        .rounded(px(noshape_ui::t().radius.small))
                         .flex()
                         .items_center()
                         .map(noshape_ui::input_box)
@@ -1622,7 +1622,7 @@ impl PartStudioView {
                 div().pt(px(5.)).pr(px(5.)).child(
                     v_flex()
                         .p(px(14.))
-                        .rounded(px(5.25))
+                        .rounded(noshape_ui::corner(5.25))
                         .bg(pal.info_fill)
                         .border_1()
                         .border_color(pal.info_outline)
@@ -1723,7 +1723,7 @@ impl PartStudioView {
                         .when(picking, |d| d.opacity(0.4))
                         .border_1()
                         .border_color(grid)
-                        .rounded(px(3.5))
+                        .rounded(noshape_ui::corner(3.5))
                         .cursor_pointer()
                         .hover(|d| d.bg(pal.panel_hover))
                         .child(crate::ui::glyph("plus", 14., pal.text))
@@ -2078,7 +2078,7 @@ impl PartStudioView {
                         div().pt(px(5.)).pr(px(5.)).child(
                             v_flex()
                                 .p(px(14.))
-                                .rounded(px(5.25))
+                                .rounded(noshape_ui::corner(5.25))
                                 .bg(pal.info_fill)
                                 .border_1()
                                 .border_color(pal.info_outline)
@@ -2514,7 +2514,7 @@ impl PartStudioView {
                 .bg(gpui_kit::rgb(0xffffff))
                 .border_1()
                 .border_color(gpui_kit::rgb(0xbbbbbb))
-                .rounded(px(3.))
+                .rounded(px(noshape_ui::t().radius.control))
                 .map(noshape_ui::input_box)
                 .cursor_pointer()
                 .text_size(px(13.33))
@@ -2581,7 +2581,7 @@ impl PartStudioView {
                 .px(px(10.))
                 .py(px(10.))
                 .gap(px(6.))
-                .rounded(px(3.))
+                .rounded(px(noshape_ui::t().radius.control))
                 .bg(pal.info_fill)
                 .border_1()
                 .border_color(pal.info_outline)
@@ -2602,7 +2602,7 @@ impl PartStudioView {
                         .px(px(14.))
                         .py(px(12.))
                         .gap(px(4.))
-                        .rounded(px(3.))
+                        .rounded(px(noshape_ui::t().radius.control))
                         .bg(pal.info_fill)
                         .border_1()
                         .border_color(pal.info_outline)
@@ -2897,7 +2897,7 @@ impl PartStudioView {
         let border = gpui_kit::rgb(0xaaaaaa);
         let view = cx.entity();
         let split = h_flex()
-            .rounded(px(3.))
+            .rounded(px(noshape_ui::t().radius.control))
             .border_1()
             .border_color(border)
             .child(
@@ -3407,7 +3407,7 @@ impl PartStudioView {
                 .flex()
                 .items_center()
                 .justify_center()
-                .rounded(px(3.))
+                .rounded(px(noshape_ui::t().radius.control))
                 .cursor_pointer()
                 .when(pressed == Some(id), |d| d.bg(pal.accent_soft))
                 .hover(|d| d.bg(pal.row_hover))
@@ -3541,7 +3541,7 @@ impl PartStudioView {
                 // Upward and leftward from the ▾ at the panel's right edge (to the right it ran off the window).
                 crate::os_menu::open_anchored(e.position(), Anchor::BottomRight, menu, window, cx);
             });
-        h_flex().rounded(px(3.)).border_1().border_color(border).bg(pal.panel).child(main).child(caret).into_any_element()
+        h_flex().rounded(px(noshape_ui::t().radius.control)).border_1().border_color(border).bg(pal.panel).child(main).child(caret).into_any_element()
     }
 
     /// The parameters of `feature` that are configured, and whether the

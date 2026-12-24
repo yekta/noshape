@@ -176,7 +176,7 @@ fn chip(name: &str, lane: usize, size: f32) -> Div {
         let mix = |v: f32| v + (1. - v) * 0.7;
         Rgba { r: mix(c.r), g: mix(c.g), b: mix(c.b), a: 1. }
     };
-    div().px(px(3.)).rounded(px(3.)).border_1().border_color(rgb(border)).bg(fill).text_size(px(size)).font_weight(FontWeight::MEDIUM).text_color(rgb(0x333333)).child(crate::ui::user_text(name.to_string()))
+    div().px(px(3.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(rgb(border)).bg(fill).text_size(px(size)).font_weight(FontWeight::MEDIUM).text_color(rgb(0x333333)).child(crate::ui::user_text(name.to_string()))
 }
 
 /// The source's name: a workspace's chip, a version's name plain and bold (live workflows-1123 18 s20: "Rev B").
@@ -395,7 +395,7 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
                 .cursor_pointer()
                 // Live: no border, on the row's stripe (workflows-1123 18 s20); a tab whose strategy differs from
                 // the overall one gets a yellow corner (mg-908).
-                .rounded(px(3.))
+                .rounded(px(noshape_ui::t().radius.control))
                 // Greyed while a protected target refuses the merge (live wp-937).
                 .when(plan.protected_with_changes, |d| d.opacity(0.5))
                 .when(differs, |d| {
@@ -511,7 +511,7 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
         // Notices (help merge-dialog-no-changes-02, protections-4.1-no-merge-01).
         let notice = if plan.protected_with_changes {
             // Live wp-937.
-            Some(div().mx(px(10.)).mt(px(10.)).px(px(14.)).py(px(15.)).rounded(px(3.)).bg(rgb(0xfff8e6)).border_1().border_color(rgb(0xf5df9e)).text_size(px(14.)).text_color(pal.text).child(PROTECTED_NOTICE).map(|d| crate::ui_script::mark_message(d, || PROTECTED_NOTICE.into())))
+            Some(div().mx(px(10.)).mt(px(10.)).px(px(14.)).py(px(15.)).rounded(px(noshape_ui::t().radius.control)).bg(rgb(0xfff8e6)).border_1().border_color(rgb(0xf5df9e)).text_size(px(14.)).text_color(pal.text).child(PROTECTED_NOTICE).map(|d| crate::ui_script::mark_message(d, || PROTECTED_NOTICE.into())))
         // A restore whose strategies change nothing says so too (live ver-restore-keep-cards: Keep Main; a merge with
         // Keep says nothing, ver-merge-keep).
         } else if plan.up_to_date || (plan.restore && !updates) {

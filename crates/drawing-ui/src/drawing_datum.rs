@@ -406,7 +406,7 @@ impl DrawingEditor {
                     .items_center()
                     .border_1()
                     .border_color(gpui_kit::rgb(0xcccccc))
-                    .rounded_l(px(2.))
+                    .rounded_l(px(noshape_ui::t().radius.small))
                     .px(px(4.))
                     .child(Input::new(st).text_size(px(12.)).text_color(gpui_kit::rgb(0x555555)).appearance(false).xsmall().text_center()),
             )
@@ -417,7 +417,7 @@ impl DrawingEditor {
     /// Live (uip drw-datum-target-panel-lists s22-24): beside an empty field the ▾ opens no list.
     fn target_precision(&self, row: usize, i: usize, cur: Option<u8>, empty: bool, cx: &mut Context<Self>) -> AnyElement {
         let ed = cx.entity();
-        let button = Button::new(SharedString::from(format!("dt-prec-{row}-{i}"))).ghost().w(px(20.)).h(px(25.)).border_1().border_l_0().border_color(gpui_kit::rgb(0xcccccc)).rounded_r(px(2.)).rounded_l(px(0.)).bg(gpui_kit::rgb(0xffffff)).p_0().child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., gpui_kit::rgb(0x000000)));
+        let button = Button::new(SharedString::from(format!("dt-prec-{row}-{i}"))).ghost().w(px(20.)).h(px(25.)).border_1().border_l_0().border_color(gpui_kit::rgb(0xcccccc)).rounded_r(px(noshape_ui::t().radius.small)).rounded_l(px(0.)).bg(gpui_kit::rgb(0xffffff)).p_0().child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., gpui_kit::rgb(0x000000)));
         if empty {
             return div().id(SharedString::from(format!("dt-prec-tip-{row}-{i}"))).debug_selector(move || format!("dt-prec-{row}-{i}")).tooltip(crate::ui::tooltip("Precision")).child(button).into_any_element();
         }
@@ -493,7 +493,7 @@ impl DrawingEditor {
         type OnToggle = Box<dyn Fn(&mut DrawingEditor, &mut Window, &mut Context<DrawingEditor>)>;
         let icon_menu = |id: &'static str, glyph: String, items: Vec<(String, String, bool, Act)>| -> AnyElement {
             let ed = ed.clone();
-            Button::new(id).ghost().small().w(px(50.)).h(px(30.)).border_1().border_color(gpui_kit::rgb(0xcccccc)).rounded(px(4.)).dropdown_caret(true).child(div().text_size(px(16.)).child(glyph)).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
+            Button::new(id).ghost().small().w(px(50.)).h(px(30.)).border_1().border_color(gpui_kit::rgb(0xcccccc)).rounded(noshape_ui::corner(4.)).dropdown_caret(true).child(div().text_size(px(16.)).child(glyph)).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
                 for (g, l, on, f) in &items {
                     let (e, f) = (ed.clone(), f.clone());
                     m = m.item(crate::os_menu::OsMenuItem::new(l.clone()).glyph(g).checked(*on).on_click(move |_, _, cx| e.update(cx, |t, cx| t.edit_datum(|d| f(d), cx))));
@@ -555,7 +555,7 @@ impl DrawingEditor {
                             let items: Vec<(String, String, bool, Act)> = PRECISIONS.iter().map(|&(l, p)| (String::new(), l.to_string(), cur == p, std::rc::Rc::new(move |d: &mut DatumDlg| d.size_precision = p) as Act)).collect();
                             let label = PRECISIONS.iter().find(|x| x.1 == cur).map(|x| x.0).unwrap_or("(Drawing)").to_string();
                             let ed = ed.clone();
-                            e.child(Button::new("dt-size-prec").ghost().w(px(96.)).h(px(30.)).border_1().border_color(gpui_kit::rgb(0xcccccc)).rounded(px(4.)).dropdown_caret(true).child(div().text_size(px(12.)).child(label)).os_dropdown_menu("dt-size-prec-dd", true, move |mut m, _, _| {
+                            e.child(Button::new("dt-size-prec").ghost().w(px(96.)).h(px(30.)).border_1().border_color(gpui_kit::rgb(0xcccccc)).rounded(noshape_ui::corner(4.)).dropdown_caret(true).child(div().text_size(px(12.)).child(label)).os_dropdown_menu("dt-size-prec-dd", true, move |mut m, _, _| {
                                 for (_, l, on, f) in &items {
                                     let (e, f) = (ed.clone(), f.clone());
                                     m = m.item(crate::os_menu::OsMenuItem::new(l.clone()).checked(*on).on_click(move |_, _, cx| e.update(cx, |t, cx| t.edit_datum(|d| f(d), cx))));
@@ -655,7 +655,7 @@ impl DrawingEditor {
                             .px(px(6.))
                             .py(px(3.))
                             .min_h(px(24.))
-                            .rounded(px(2.))
+                            .rounded(px(noshape_ui::t().radius.small))
                             .border_1()
                             .border_color(gpui_kit::rgb(if active { 0x1b5faa } else { 0xdddddd }))
                             .when(active, |e| e.bg(gpui_kit::rgb(0xd9eef9)))
@@ -665,7 +665,7 @@ impl DrawingEditor {
                     };
                     let flip = |id: (&'static str, usize), label: &'static str, on: bool, x: bool, cx: &mut Context<Self>| {
                         v_flex().w(px(25.)).items_center().child(div().text_size(px(10.)).whitespace_nowrap().child(label)).child(
-                            div().id(id).tooltip(crate::ui::tooltip("Opposite direction")).size(px(20.)).flex().items_center().justify_center().rounded(px(2.)).border_1().border_color(gpui_kit::rgb(0xcccccc)).bg(gpui_kit::rgb(if on { 0xdfe7ee } else { 0xffffff })).cursor_pointer().child(crate::assets::icon_inked("flip-direction", 16., 0x616b73, cx)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                            div().id(id).tooltip(crate::ui::tooltip("Opposite direction")).size(px(20.)).flex().items_center().justify_center().rounded(px(noshape_ui::t().radius.small)).border_1().border_color(gpui_kit::rgb(0xcccccc)).bg(gpui_kit::rgb(if on { 0xdfe7ee } else { 0xffffff })).cursor_pointer().child(crate::assets::icon_inked("flip-direction", 16., 0x616b73, cx)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                 if let Some(d) = &mut this.datum_dlg
                                     && let Some(r) = d.rows.get_mut(k)
                                 {
@@ -764,7 +764,7 @@ impl DrawingEditor {
                                             .flex()
                                             .items_center()
                                             .justify_center()
-                                            .rounded(px(2.))
+                                            .rounded(px(noshape_ui::t().radius.small))
                                             .border_1()
                                             .border_color(gpui_kit::rgb(if has_origin { 0xcccccc } else { 0xe0e0e0 }))
                                             .bg(gpui_kit::rgb(if on { 0xdfe7ee } else { 0xffffff }))
@@ -817,7 +817,7 @@ impl DrawingEditor {
                                                     .flex()
                                                     .items_center()
                                                     .justify_center()
-                                                    .rounded(px(2.))
+                                                    .rounded(px(noshape_ui::t().radius.small))
                                                     .border_1()
                                                     .border_color(gpui_kit::rgb(0xcccccc))
                                                     .bg(gpui_kit::rgb(if !rev_on { 0xf0f0f0 } else if opts.instances_reverse { 0xdfe7ee } else { 0xffffff }))

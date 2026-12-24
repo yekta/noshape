@@ -3692,7 +3692,7 @@ impl FeatureDialog {
                         .flex()
                         .items_center()
                         .justify_center()
-                        .rounded(px(5.25))
+                        .rounded(noshape_ui::corner(5.25))
                         .border_1()
                         .border_color(gpui_kit::rgb(0xaaaaaa))
                         .bg(pal.panel)
@@ -4034,7 +4034,7 @@ impl FeatureDialog {
                         } else {
                             // Live (extrude-01): the icon's ink 8 px under the row top, 5 px after the field and before the
                             // 26 px right column.
-                            d.mt(px(6. + icon_dy)).ml(px(5.)).mr(px(4.)).size(px(20.)).flex_none().rounded(px(3.)).when(on, |d| d.bg(gpui_kit::rgb(0xeaeaea))).when(!on, |d| d.hover(|d| d.bg(pal.panel_hover)))
+                            d.mt(px(6. + icon_dy)).ml(px(5.)).mr(px(4.)).size(px(20.)).flex_none().rounded(px(noshape_ui::t().radius.control)).when(on, |d| d.bg(gpui_kit::rgb(0xeaeaea))).when(!on, |d| d.hover(|d| d.bg(pal.panel_hover)))
                         })
                         .child(crate::assets::icon("tolerance", 20., cx))
                         .tooltip(crate::ui::tooltip("Tolerance options"))

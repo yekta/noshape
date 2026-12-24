@@ -113,7 +113,7 @@ impl Render for ShortcutsPage {
             .py(px(6.))
             .border_1()
             .border_color(pal.text)
-            .rounded(px(3.))
+            .rounded(px(noshape_ui::t().radius.control))
             .text_size(px(14.))
             .text_color(pal.text)
             .child(chip(KeyStyle::Customized))

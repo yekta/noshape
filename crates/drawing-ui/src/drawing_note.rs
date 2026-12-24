@@ -206,7 +206,7 @@ impl DrawingEditor {
                 .flex()
                 .items_center()
                 .justify_center()
-                .rounded(px(2.))
+                .rounded(px(noshape_ui::t().radius.small))
                 .opacity(0.95)
                 .cursor_pointer()
                 // Live 1140: pressed = #cfdbe5 with a 1 px #9aa5af border.
@@ -225,7 +225,7 @@ impl DrawingEditor {
                 .p(px(1.))
                 .flex()
                 .items_center()
-                .rounded(px(2.))
+                .rounded(px(noshape_ui::t().radius.small))
                 .opacity(if enabled { 0.95 } else { 0.3 })
                 .when(enabled, |d| d.cursor_pointer().hover(|d| d.bg(pal.row_hover)))
                 .tooltip(crate::ui::tooltip(tip))
@@ -268,7 +268,7 @@ impl DrawingEditor {
         }
         let font_names: Vec<String> = fonts.iter().flatten().map(|e| e.0.clone()).collect();
         let font_value = font_label.clone();
-        let field = |w: f32| div().w(px(w)).h(px(24.)).bg(crate::theme::light().panel).border_1().border_color(gpui_kit::rgb(0xd3d7d9)).rounded(px(2.));
+        let field = |w: f32| div().w(px(w)).h(px(24.)).bg(crate::theme::light().panel).border_1().border_color(gpui_kit::rgb(0xd3d7d9)).rounded(px(noshape_ui::t().radius.small));
         // (Found by its value, as live's select: live2 drw-note-panel-dropdowns.)
         let font_box = crate::ui_script::mark(field(238.), { let v = font_label.clone(); move || format!("dropdown:{v}") })
             .id("note-font")
@@ -391,7 +391,7 @@ impl DrawingEditor {
             .p(px(1.))
             .flex()
             .items_center()
-            .rounded(px(2.))
+            .rounded(px(noshape_ui::t().radius.small))
             .opacity(0.95)
             .cursor_pointer()
             .hover(|d| d.bg(pal.row_hover))

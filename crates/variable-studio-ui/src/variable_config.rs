@@ -467,7 +467,7 @@ impl VariableStudioView {
                 .m(px(6.))
                 .px(px(14.))
                 .py(px(10.))
-                .rounded(px(3.))
+                .rounded(px(noshape_ui::t().radius.control))
                 .bg(pal.info_fill)
                 .border_1()
                 .border_color(pal.info_outline)
@@ -639,7 +639,7 @@ impl VariableStudioView {
                         .px(px(14.))
                         .py(px(12.))
                         .gap(px(12.))
-                        .rounded(px(3.))
+                        .rounded(px(noshape_ui::t().radius.control))
                         .bg(pal.info_fill)
                         .border_1()
                         .border_color(pal.info_outline)
@@ -698,7 +698,7 @@ impl VariableStudioView {
                     .flex()
                     .items_center()
                     .justify_center()
-                    .rounded(px(3.))
+                    .rounded(px(noshape_ui::t().radius.control))
                     .cursor_pointer()
                     .when(on, |d| d.bg(rgb(0xeaeaea)))
                     .hover(|d| d.bg(pal.panel_hover))
@@ -801,7 +801,7 @@ impl VariableStudioView {
                 .hover(|d| d.bg(pal.panel_hover))
                 .child(crate::ui::glyph("ui-caret-up", 10., pal.text))
                 .on_click(move |e: &ClickEvent, window, cx| Self::kinds_menu(v.clone(), e.position(), Anchor::BottomLeft, window, cx));
-            h_flex().rounded(px(3.)).border_1().border_color(border).bg(pal.panel).child(main).child(caret)
+            h_flex().rounded(px(noshape_ui::t().radius.control)).border_1().border_color(border).bg(pal.panel).child(main).child(caret)
         });
         let footer = h_flex()
             .h(px(40.))
@@ -1072,7 +1072,7 @@ impl VariableStudioView {
             .h(px(26.))
             .flex()
             .items_center()
-            .rounded(px(3.))
+            .rounded(px(noshape_ui::t().radius.control))
             .border_1()
             .border_color(rgb(0xaaaaaa))
             .cursor_pointer()
@@ -1133,7 +1133,7 @@ impl VariableStudioView {
         let others = cfg.inputs.iter().filter(|i| i.id != input).map(|i| i.id.clone()).collect();
         let view = cx.entity().downgrade();
         let dialog = cx.new(|_| IdsDialog { view, studio_name, input_name: inp.name.clone(), input_id: inp.id.clone(), default_display, others, id, rows });
-        window.open_dialog(cx, move |d, _, _| d.w(px(598.)).margin_top(px(80.)).close_button(false).p_0().gap_0().rounded(px(4.)).child(dialog.clone()));
+        window.open_dialog(cx, move |d, _, _| d.w(px(598.)).margin_top(px(80.)).close_button(false).p_0().gap_0().rounded(px(noshape_ui::t().radius.popup)).child(dialog.clone()));
     }
 }
 
@@ -1202,9 +1202,9 @@ impl Render for IdsDialog {
         } else {
             None
         };
-        let warning = warning_text.map(|text| h_flex().gap(px(12.)).px(px(16.)).py(px(14.)).rounded(px(4.)).bg(pal.warn_fill).border_1().border_color(pal.warn_outline).text_size(px(13.)).text_color(pal.text).child(crate::assets::icon("warning", 24., cx)).child(div().flex_1().min_w_0().child(text)));
+        let warning = warning_text.map(|text| h_flex().gap(px(12.)).px(px(16.)).py(px(14.)).rounded(noshape_ui::corner(4.)).bg(pal.warn_fill).border_1().border_color(pal.warn_outline).text_size(px(13.)).text_color(pal.text).child(crate::assets::icon("warning", 24., cx)).child(div().flex_1().min_w_0().child(text)));
         // Live ei-907: duplicates in a red box.
-        let dup_box = duplicate.map(|d| div().px(px(16.)).py(px(12.)).rounded(px(4.)).bg(rgb(0xf8d7da)).border_1().border_color(rgb(0xf5c2c7)).text_size(px(13.)).text_color(rgb(0x842029)).child(format!("IDs must be unique. Cannot use duplicate ID \"{d}\".")));
+        let dup_box = duplicate.map(|d| div().px(px(16.)).py(px(12.)).rounded(noshape_ui::corner(4.)).bg(rgb(0xf8d7da)).border_1().border_color(rgb(0xf5c2c7)).text_size(px(13.)).text_color(rgb(0x842029)).child(format!("IDs must be unique. Cannot use duplicate ID \"{d}\".")));
         let (view, input_id) = (self.view.clone(), self.input_id.clone());
         v_flex()
             .w_full()

@@ -417,7 +417,7 @@ pub fn render_bar(doc: &Entity<DocModel>, cx: &App) -> Option<AnyElement> {
                     .px(px(8.))
                     .flex()
                     .items_center()
-                    .rounded(px(3.5))
+                    .rounded(noshape_ui::corner(3.5))
                     .bg(rgb(BASE_BLUE))
                     .text_size(px(13.))
                     .text_color(gpui_kit::rgb_static(0xffffff))
@@ -825,7 +825,7 @@ fn dialog_column(f: &FeatureCompare, base: bool, cx: &App) -> AnyElement {
             .px(px(5.))
             .border_1()
             .border_color(if changed { rgb(CHANGED) } else { rgb(0xcccccc) })
-            .rounded(px(2.))
+            .rounded(px(noshape_ui::t().radius.small))
             .text_size(px(13.))
             .text_color(rgb(0x393939))
             .child(div().min_w_0().truncate().child(text));
@@ -846,7 +846,7 @@ fn dialog_column(f: &FeatureCompare, base: bool, cx: &App) -> AnyElement {
             (false, false) => "flip-direction-opposite",
             (false, true) => "flip-direction",
         };
-        Some(div().flex_none().p(px(2.)).rounded(px(2.)).when(next.differs(), |d| d.border_1().border_color(rgb(CHANGED))).child(crate::assets::icon(icon, 20., cx)))
+        Some(div().flex_none().p(px(2.)).rounded(px(noshape_ui::t().radius.small)).when(next.differs(), |d| d.border_1().border_color(rgb(CHANGED))).child(crate::assets::icon(icon, 20., cx)))
     };
     let rows = params.iter().copied().enumerate().filter_map(|(k, p)| {
         let v = side(p)?;

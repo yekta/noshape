@@ -970,7 +970,7 @@ impl DrawingEditor {
         let field = |input: &Entity<InputState>| h_flex().h(px(25.)).border_b_1().border_color(line).text_color(field_ink).map(noshape_ui::input_box).child(div().flex_1().child(Input::new(input).appearance(false).xsmall().text_size(px(13.33)))).into_any_element();
         // Multi-line (Enter starts a new line): a view label's Prefix / Suffix.
         // Prefix / Suffix: a boxed field three lines high (live workflows-1123 08 s16).
-        let area_field = |input: &Entity<TextareaState>| div().min_h(px(50.)).px(px(3.)).border_1().rounded(px(2.)).border_color(line).text_color(field_ink).map(noshape_ui::input_box).child(Textarea::new(input).appearance(false).xsmall().text_size(px(13.33))).into_any_element();
+        let area_field = |input: &Entity<TextareaState>| div().min_h(px(50.)).px(px(3.)).border_1().rounded(px(noshape_ui::t().radius.small)).border_color(line).text_color(field_ink).map(noshape_ui::input_box).child(Textarea::new(input).appearance(false).xsmall().text_size(px(13.33))).into_any_element();
         // Reference block.
         let reference = h_flex()
             .gap(px(3.))
@@ -984,7 +984,7 @@ impl DrawingEditor {
         // The reference's state: "In progress" for the workspace, else the version.
         let badge_text = pinned.map(|p| p.name).unwrap_or_else(|| "In progress".to_string());
         let workspace = if self.out_of_date && self.doc.read(cx).session.viewing.is_some() { "Main (Drawing needed update when version was created)" } else { "Main" };
-        let badge = div().ml(px(82.)).mt(px(4.)).mb(px(2.)).px(px(3.)).py(px(1.)).rounded(px(3.)).bg(gpui_kit::rgb(0x90cef1)).text_size(px(12.)).text_color(gpui_kit::rgb(0x000000)).child(badge_text.clone());
+        let badge = div().ml(px(82.)).mt(px(4.)).mb(px(2.)).px(px(3.)).py(px(1.)).rounded(px(noshape_ui::t().radius.control)).bg(gpui_kit::rgb(0x90cef1)).text_size(px(12.)).text_color(gpui_kit::rgb(0x000000)).child(badge_text.clone());
         let mut rows: Vec<AnyElement> = if multi.is_some() {
             vec![div().pl(px(5.)).pt(px(6.)).pb(px(2.)).text_size(px(12.)).text_color(gpui_kit::rgb(0x777777)).child("Multiple views selected.").into_any_element()]
         } else {

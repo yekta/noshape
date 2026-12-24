@@ -120,7 +120,7 @@ pub fn badge(name: &str) -> Div {
         .flex()
         .items_center()
         .justify_center()
-        .rounded(px(3.))
+        .rounded(px(noshape_ui::t().radius.control))
         .border_1()
         .border_color(gpui_kit::rgb(0x999999))
         .text_size(px(11.))

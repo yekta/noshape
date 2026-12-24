@@ -247,7 +247,7 @@ impl DrawingEditor {
         // A 50 × 30 dropdown showing an icon (joints, spacers) or a name.
         let dropdown = |id: SharedString, icon: Option<String>, label: String, items: Vec<(Option<String>, String, bool, SetSpec)>| {
             let ed = ed.clone();
-            let btn = Button::new(id.clone()).ghost().xsmall().w(px(BOX)).h(px(30.)).dropdown_caret(true).border_1().border_color(gpui_kit::rgb(0xcccccc)).rounded(px(3.));
+            let btn = Button::new(id.clone()).ghost().xsmall().w(px(BOX)).h(px(30.)).dropdown_caret(true).border_1().border_color(gpui_kit::rgb(0xcccccc)).rounded(px(noshape_ui::t().radius.control));
             let btn = match icon {
                 // Live (icons2, weld-joint-*-raw): the icon 10 px from the box's
                 // left and the caret at +34 (10 px in from both sides).
@@ -334,7 +334,7 @@ impl DrawingEditor {
                 .items_center()
                 .justify_center()
                 .cursor_pointer()
-                .rounded(px(2.))
+                .rounded(px(noshape_ui::t().radius.small))
                 .when(on, |d| d.bg(gpui_kit::rgb(0xcfdbe5)))
                 .tooltip(crate::ui::tooltip(if f == WeldFlag::Up { "Upper flag symbol" } else { "Lower flag symbol" }))
                 .child(crate::ui::glyph(if f == WeldFlag::Up { "weld-flag-up" } else { "weld-flag-down" }, 16., ink))

@@ -1056,7 +1056,7 @@ impl Workspace {
                             // border kept transparent otherwise, offset so the
                             // logo doesn't move).
                             .ml(px(-2.))
-                            .rounded(px(3.))
+                            .rounded(px(noshape_ui::t().radius.control))
                             .border_2()
                             .border_color(transparent_black())
                             .focus(|s| s.border_color(gpui_kit::rgb(0x1651b0)))
@@ -2158,7 +2158,7 @@ impl Workspace {
                 .h(px(27.))
                 .px(px(10.))
                 .gap(px(3.))
-                .rounded_b(px(5.))
+                .rounded_b(noshape_ui::corner(5.))
                 .bg(gpui_kit::rgb(0xeaeaea))
                 .when(g.into.is_some(), |d| d.opacity(GHOST_OVER_FOLDER_OPACITY))
                 .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
@@ -3023,7 +3023,7 @@ impl Workspace {
                 }))
                 .h(px(32.))
                 .px(px(6.))
-                .rounded(px(3.))
+                .rounded(px(noshape_ui::t().radius.control))
                 .cursor_pointer()
                 .hover(|d| d.bg(p().border))
                 .when(self.fs_notices.is_some(), |d| d.bg(p().border))

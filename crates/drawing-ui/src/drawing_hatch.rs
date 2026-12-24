@@ -449,7 +449,7 @@ impl DrawingEditor {
             .px(px(6.))
             .py(px(4.))
             .min_h(px(46.))
-            .rounded(px(2.))
+            .rounded(px(noshape_ui::t().radius.small))
             .border_1()
             .border_color(gpui_kit::rgb(0x5da7dd))
             .bg(gpui_kit::rgb(0xd9eef9))

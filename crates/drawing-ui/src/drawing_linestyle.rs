@@ -134,7 +134,7 @@ impl DrawingEditor {
         let c = d.color.unwrap_or([0, 0, 0]);
         let swatch = div().size(px(18.)).border_1().border_color(gpui_kit::rgb(0x999999)).bg(gpui_kit::rgb(((c[0] as u32) << 16) | ((c[1] as u32) << 8) | c[2] as u32));
         let chips: Vec<AnyElement> = d.edges.iter().enumerate().map(|(i, _)| {
-            h_flex().id(("ls-edge", i)).h(px(22.)).px(px(4.)).gap(px(4.)).bg(gpui_kit::rgb(0xeeeeee)).rounded(px(2.)).text_size(px(12.))
+            h_flex().id(("ls-edge", i)).h(px(22.)).px(px(4.)).gap(px(4.)).bg(gpui_kit::rgb(0xeeeeee)).rounded(px(noshape_ui::t().radius.small)).text_size(px(12.))
                 .child(format!("{view_name} : entity"))
                 .child(div().id(("ls-edge-x", i)).cursor_pointer().child("×").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some(d) = &mut this.linestyle && i < d.edges.len() {

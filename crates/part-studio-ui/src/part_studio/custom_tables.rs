@@ -176,7 +176,7 @@ impl PartStudioView {
             .h(px(33.))
             .px(px(5.))
             .gap(px(4.))
-            .rounded(px(3.))
+            .rounded(px(noshape_ui::t().radius.control))
             .border_1()
             .border_color(gpui_kit::rgb(GRID))
             .cursor_pointer()
@@ -198,7 +198,7 @@ impl PartStudioView {
             .flex()
             .items_center()
             .justify_center()
-            .rounded(px(3.5))
+            .rounded(noshape_ui::corner(3.5))
             .border_1()
             .border_color(gpui_kit::rgb(GRID))
             .cursor_pointer()
@@ -408,7 +408,7 @@ impl PartStudioView {
             .h(px(33.))
             .px(px(10.))
             .gap(px(3.))
-            .rounded(px(5.25))
+            .rounded(noshape_ui::corner(5.25))
             .bg(crate::theme::p().panel)
             .border_1()
             .border_color(gpui_kit::rgb(GRID))
@@ -559,7 +559,7 @@ impl PartStudioView {
                         .px(px(6.))
                         .gap(px(4.))
                         .child(crate::ui::glyph("filter", 20., gpui_kit::rgb(0x094174)))
-                        .child(gpui_kit::base::input::input_frame(div().flex_1().h(px(28.)).rounded(px(3.)).border_1().border_color(gpui_kit::rgb(0xcccccc)).map(noshape_ui::input_box).child(Input::new(&add.url).appearance(false).text_size(px(12.)).h(px(26.))))),
+                        .child(gpui_kit::base::input::input_frame(div().flex_1().h(px(28.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(gpui_kit::rgb(0xcccccc)).map(noshape_ui::input_box).child(Input::new(&add.url).appearance(false).text_size(px(12.)).h(px(26.))))),
                 );
                 for (i, (label, icon)) in CATEGORIES.iter().enumerate() {
                     list = list.child(
@@ -649,7 +649,7 @@ impl PartStudioView {
                 .flex_none()
                 .items_center()
                 .justify_center()
-                .rounded(px(3.))
+                .rounded(px(noshape_ui::t().radius.control))
                 .border_1()
                 .border_color(gpui_kit::rgb(GRID))
                 .cursor_pointer()
@@ -723,7 +723,7 @@ impl PartStudioView {
             return col.into_any_element();
         }
         let query = add.search.read(cx).value().trim().to_lowercase();
-        col = col.child(h_flex().h(px(38.)).flex_none().px(px(6.)).child(gpui_kit::base::input::input_frame(div().flex_1().h(px(28.)).rounded(px(3.)).border_1().border_color(gpui_kit::rgb(0xcccccc)).map(noshape_ui::input_box).child(Input::new(&add.search).appearance(false).cleanable(true).text_size(px(12.)).h(px(26.))))));
+        col = col.child(h_flex().h(px(38.)).flex_none().px(px(6.)).child(gpui_kit::base::input::input_frame(div().flex_1().h(px(28.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(gpui_kit::rgb(0xcccccc)).map(noshape_ui::input_box).child(Input::new(&add.search).appearance(false).cleanable(true).text_size(px(12.)).h(px(26.))))));
         let mut rows = v_flex().id("cta-list").flex_1().min_h_0().overflow_y_scroll();
         if d.changes > 0 {
             let n = d.changes;
@@ -731,7 +731,7 @@ impl PartStudioView {
                 v_flex()
                     .m(px(4.))
                     .p(px(4.))
-                    .rounded(px(5.25))
+                    .rounded(noshape_ui::corner(5.25))
                     .border_1()
                     .border_color(gpui_kit::rgb(0xb2ddf6))
                     .bg(gpui_kit::rgb(0xdef1fb))

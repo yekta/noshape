@@ -231,7 +231,7 @@ impl FeatureDialog {
                     .h(px(27.))
                     .p(px(2.))
                     .gap(px(4.))
-                    .rounded(px(2.))
+                    .rounded(px(noshape_ui::t().radius.small))
                     .border_1()
                     .border_color(if error.is_some() { pal.error } else { gpui_kit::rgb(if open { BLUE } else { 0xd7d7d7 }) })
                     .when(error.is_some(), |d| d.bg(gpui_kit::rgb(0xf9ebec)))

@@ -482,7 +482,7 @@ impl AssemblyView {
             .flex()
             .items_center()
             .justify_center()
-            .rounded(px(5.25))
+            .rounded(noshape_ui::corner(5.25))
             .cursor_pointer()
             .when(self.ui.std.auto_size, |d| d.bg(gpui_kit::rgb(0xd9e5f5)))
             .hover(|d| d.bg(gpui_kit::rgb(0xeeeeee)))
@@ -559,7 +559,7 @@ impl AssemblyView {
             .bg(gpui_kit::rgb(0xffffff))
             .border_1()
             .border_color(gpui_kit::rgb(0xaaaaaa))
-            .rounded(px(3.5))
+            .rounded(noshape_ui::corner(3.5))
             .cursor_pointer()
             .hover(|d| d.bg(gpui_kit::rgb(0xeeeeee)));
         body = body.child(div().h(px(6.)));
@@ -575,11 +575,11 @@ impl AssemblyView {
                     st.update(cx, |st, cx| st.set_value(d, window, cx));
                 }
             }));
-            let btn = |id: &'static str, label: &'static str| div().id(id).h(px(34.)).px(px(12.)).flex().items_center().bg(gpui_kit::rgb(0xffffff)).border_1().border_color(gpui_kit::rgb(0xaaaaaa)).rounded(px(5.25)).text_size(px(14.)).text_color(gpui_kit::rgb(0x333333)).cursor_pointer().hover(|d| d.bg(gpui_kit::rgb(0xeeeeee))).child(label);
+            let btn = |id: &'static str, label: &'static str| div().id(id).h(px(34.)).px(px(12.)).flex().items_center().bg(gpui_kit::rgb(0xffffff)).border_1().border_color(gpui_kit::rgb(0xaaaaaa)).rounded(noshape_ui::corner(5.25)).text_size(px(14.)).text_color(gpui_kit::rgb(0x333333)).cursor_pointer().hover(|d| d.bg(gpui_kit::rgb(0xeeeeee))).child(label);
             body = body
                 .child(row("Part number", 27., field(number)))
                 .child(row("Description", 27., h_flex().child(field(description)).child(reset).into_any_element()))
-                .child(div().mx(px(7.)).mt(px(6.)).py(px(6.)).flex().justify_center().bg(gpui_kit::rgb(0xd9edf7)).border_1().border_color(gpui_kit::rgb(0xbce8f1)).rounded(px(3.)).text_size(px(12.)).text_color(gpui_kit::rgb(0x1651b0)).child("Property changes apply company/user wide."))
+                .child(div().mx(px(7.)).mt(px(6.)).py(px(6.)).flex().justify_center().bg(gpui_kit::rgb(0xd9edf7)).border_1().border_color(gpui_kit::rgb(0xbce8f1)).rounded(px(noshape_ui::t().radius.control)).text_size(px(12.)).text_color(gpui_kit::rgb(0x1651b0)).child("Property changes apply company/user wide."))
                 .child(
                     h_flex()
                         .justify_center()
@@ -621,7 +621,7 @@ impl AssemblyView {
                 .bg(gpui_kit::rgb(0xffffff))
                 .border_1()
                 .border_color(gpui_kit::rgb(0xaaaaaa))
-                .rounded(px(5.25))
+                .rounded(noshape_ui::corner(5.25))
                 .text_size(px(14.))
                 .text_color(gpui_kit::rgb(0x333333))
                 .cursor_pointer()
@@ -701,7 +701,7 @@ impl AssemblyView {
         let cell = |id: &'static str, w: f32| div().id(id).w(px(w)).h(px(34.)).flex().items_center().justify_center().bg(gpui_kit::rgb(0xffffff)).border_1().border_color(gpui_kit::rgb(0xaaaaaa));
         let insert = cell("std-insert", 59.)
             .map(|d| crate::ui_script::mark(d, || "button:Insert".into()))
-            .rounded_l(px(5.25))
+            .rounded_l(noshape_ui::corner(5.25))
             .text_size(px(14.))
             .text_color(gpui_kit::rgb(0x333333))
             .cursor_pointer()
@@ -717,7 +717,7 @@ impl AssemblyView {
         let stack = |id: &'static str, icon: &'static str, mode: Stack, last: bool, cx: &mut Context<Self>| {
             cell(id, 42.)
                 .ml(px(-1.))
-                .when(last, |d| d.rounded_r(px(5.25)))
+                .when(last, |d| d.rounded_r(noshape_ui::corner(5.25)))
                 .child(div().when(!stack_on, |d| d.opacity(0.4)).child(crate::assets::icon(&icon_path(icon), 20., cx)))
                 .when(stack_on, |d| d.cursor_pointer().hover(|d| d.bg(gpui_kit::rgb(0xeeeeee))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.std_insert(mode, cx))))
         };

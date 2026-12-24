@@ -78,7 +78,7 @@ fn page_more(r: &Row, version_id: Option<noshape_store::VersionId>, open: PageOp
                 .debug_selector(move || selector)
                 .map(|d| crate::ui_script::mark(d, || "button:More".into()))
                 .px(px(4.))
-                .rounded(px(3.))
+                .rounded(px(noshape_ui::t().radius.control))
                 .cursor_pointer()
                 .text_size(px(14.))
                 .font_weight(FontWeight::BOLD)
@@ -161,7 +161,7 @@ fn filter_toggle(id: &'static str, icon: &'static str, on: bool, cx: &App) -> St
         .flex()
         .items_center()
         .justify_center()
-        .rounded(px(3.))
+        .rounded(px(noshape_ui::t().radius.control))
         .cursor_pointer()
         .when(on, |d| d.bg(rgb(0xeaeaea)).shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.247), offset: point(px(0.), px(1.)), blur_radius: px(1.), spread_radius: px(0.), inset: true }]))
         .when(!on, |d| d.hover(|d| d.bg(rgb(0xeaeaea))))
@@ -467,7 +467,7 @@ impl HistoryPanel {
             .bg(pal.panel)
             .border_1()
             .border_color(rgb(0xd7d7d7))
-            .rounded(px(4.))
+            .rounded(px(noshape_ui::t().radius.popup))
             .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(6.)), blur_radius: px(12.), spread_radius: px(0.), inset: false }])
             .px(px(5.))
             .text_color(pal.text)
@@ -494,7 +494,7 @@ impl HistoryPanel {
                                     .px(px(7.))
                                     .flex()
                                     .items_center()
-                                    .rounded(px(3.5))
+                                    .rounded(noshape_ui::corner(3.5))
                                     .border_1()
                                     .border_color(rgb(0xaaaaaa))
                                     .text_size(px(12.25))
@@ -568,7 +568,7 @@ impl HistoryPanel {
             .items_center()
             .justify_center()
             .gap(px(3.))
-            .rounded(px(3.))
+            .rounded(px(noshape_ui::t().radius.control))
             .border_1()
             .border_color(if open { pal.accent } else { rgba(0x00000000) })
             .cursor_pointer()
@@ -607,7 +607,7 @@ impl HistoryPanel {
             .bg(pal.panel)
             .border_1()
             .border_color(rgb(0xd7d7d7))
-            .rounded(px(4.))
+            .rounded(px(noshape_ui::t().radius.popup))
             .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(6.)), blur_radius: px(12.), spread_radius: px(0.), inset: false }])
             .on_mouse_down_out(cx.listener(|t, _: &MouseDownEvent, _, cx| {
                 t.close_branch_menu();
@@ -1269,7 +1269,7 @@ fn stale_drawings_warning(doc: &Entity<DocModel>, stale: &Rc<std::cell::RefCell<
         .flex()
         .items_center()
         .justify_center()
-        .rounded(px(3.))
+        .rounded(px(noshape_ui::t().radius.control))
         .border_1()
         .border_color(rgb(0xaaaaaa))
         .bg(rgb(0xffffff))
@@ -1301,7 +1301,7 @@ fn stale_drawings_warning(doc: &Entity<DocModel>, stale: &Rc<std::cell::RefCell<
             .p(px(14.))
             .gap(px(8.))
             .items_center()
-            .rounded(px(5.25))
+            .rounded(noshape_ui::corner(5.25))
             .border_1()
             .border_color(rgb(0xfcda7f))
             .bg(rgb(0xfff8e6))
@@ -1882,7 +1882,7 @@ impl Render for HistoryPanel {
                         h_flex()
                             .gap(px(2.))
                             .px(px(3.))
-                            .rounded(px(3.))
+                            .rounded(px(noshape_ui::t().radius.control))
                             .border_1()
                             .border_color(rgb(LANES[r.lane % LANES.len()]))
                             .bg(if r.lane == 0 { rgb(0xd0dbe5) } else { rgb(0xfff4d6) })
@@ -2204,7 +2204,7 @@ impl Render for HistoryPanel {
         let legend_item = |icon: AnyElement, label: &'static str, faint: bool| {
             let text = div().text_size(px(14.)).font_weight(if faint { FontWeight::NORMAL } else { FontWeight::SEMIBOLD }).text_color(if faint { rgb(0x888888) } else { pal.text }).child(label);
             // The workspace label sits in the workspace chip.
-            let text = if label == "Workspace" { text.px(px(3.)).rounded(px(3.)).border_1().border_color(pal.accent).bg(rgb(0xd0dbe5)) } else { text };
+            let text = if label == "Workspace" { text.px(px(3.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(pal.accent).bg(rgb(0xd0dbe5)) } else { text };
             h_flex().gap(px(4.)).child(icon).child(text)
         };
         // The page (live 2435 q2435-vh-30s): 105 px margins, the document's icon and name (24 px, 500) over a rule.
@@ -2272,10 +2272,10 @@ impl Render for HistoryPanel {
             ))
             // Live cmp2-901: "Select two history entries to compare."
             .when(crate::compare_mode::picking(&self.doc, cx), |d| {
-                d.child(div().mx(px(10.)).mt(px(6.)).px(px(15.)).py(px(7.)).rounded(px(3.)).bg(pal.info_fill).border_1().border_color(pal.info_outline).text_size(px(14.)).text_color(pal.info_text).child("Select two history entries to compare.").map(|d| crate::ui_script::mark_message(d, || "Select two history entries to compare.".into())))
+                d.child(div().mx(px(10.)).mt(px(6.)).px(px(15.)).py(px(7.)).rounded(px(noshape_ui::t().radius.control)).bg(pal.info_fill).border_1().border_color(pal.info_outline).text_size(px(14.)).text_color(pal.info_text).child("Select two history entries to compare.").map(|d| crate::ui_script::mark_message(d, || "Select two history entries to compare.".into())))
             })
             .when(repair_picking, |d| {
-                d.child(div().mx(px(10.)).mt(px(6.)).px(px(15.)).py(px(7.)).rounded(px(3.)).bg(pal.info_fill).border_1().border_color(pal.info_outline).text_size(px(14.)).text_color(pal.info_text).child("Select a history entry to repair this Part Studio.").map(|d| crate::ui_script::mark_message(d, || "Select a history entry to repair this Part Studio.".into())))
+                d.child(div().mx(px(10.)).mt(px(6.)).px(px(15.)).py(px(7.)).rounded(px(noshape_ui::t().radius.control)).bg(pal.info_fill).border_1().border_color(pal.info_outline).text_size(px(14.)).text_color(pal.info_text).child("Select a history entry to repair this Part Studio.").map(|d| crate::ui_script::mark_message(d, || "Select a history entry to repair this Part Studio.".into())))
             })
             .child({
                 // Live history-feel-1117: everything but the Name | Modified header scrolls as one (search, toggles,
@@ -2345,7 +2345,7 @@ impl Render for HistoryPanel {
                                                     .items_center()
                                                     .border_1()
                                                     .border_color(rgb(0xaaaaaa))
-                                                    .rounded_l(px(4.))
+                                                    .rounded_l(px(noshape_ui::t().radius.popup))
                                                     .map(noshape_ui::input_box)
                                                     .child(div().flex_1().map(|d| crate::ui_script::mark(d, || "field:Search history".into())).child(Input::new(&self.search).appearance(false).text_size(px(14.)).pl(px(12.))))
                                                     .child(
@@ -2370,7 +2370,7 @@ impl Render for HistoryPanel {
                                                     )
                                                     .when(self.filter_open, |d| d.child(deferred(div().absolute().top(px(29.)).right(px(-1.)).child(self.render_filter_panel(cx))).with_priority(2))),
                                             )
-                                            .child(div().size(px(30.)).flex().items_center().justify_center().border_1().border_l_0().border_color(rgb(0xaaaaaa)).rounded_r(px(4.)).child(crate::assets::icon("search", 20., cx)))
+                                            .child(div().size(px(30.)).flex().items_center().justify_center().border_1().border_l_0().border_color(rgb(0xaaaaaa)).rounded_r(noshape_ui::corner(4.)).child(crate::assets::icon("search", 20., cx)))
                                             // Live hist-filter-1122: the box narrows from 330 to 276 px for the 43 x 28
                                             // button, 13 px right of the magnifier.
                                             .when(branch_button, |d| d.pr(px(8.)).child(self.render_branch_button(cx)))

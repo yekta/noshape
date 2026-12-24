@@ -473,7 +473,7 @@ impl CreateDrawingDialog {
                 .items_center()
                 .justify_center()
                 .gap_1()
-                .rounded(px(4.))
+                .rounded(px(noshape_ui::t().radius.popup))
                 .text_size(px(12.))
                 .bg(if on { gpui_kit::rgb(0x90cef1) } else { pal.panel })
                 .when(on, |d| d.border_b(px(3.)).border_color(pal.accent).font_weight(FontWeight::SEMIBOLD).text_color(pal.accent))
@@ -566,7 +566,7 @@ impl Render for CreateDrawingDialog {
                 .items_center()
                 .justify_center()
                 .gap_1()
-                .rounded(px(4.))
+                .rounded(px(noshape_ui::t().radius.popup))
                 .text_size(px(12.))
                 // Live drawing/01: the chosen tile `#9ccef0` with a 2 px blue bottom edge,
                 // the other white with a 1 px `#ccc` outline.
@@ -637,7 +637,7 @@ impl Render for CreateDrawingDialog {
                     .w(px(908.))
                     .h(px(597.))
                     .bg(pal.modal_bg)
-                    .rounded(px(4.))
+                    .rounded(px(noshape_ui::t().radius.popup))
                     .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.25), offset: point(px(0.), px(6.)), blur_radius: px(18.), spread_radius: px(0.), inset: false }])
                     .text_color(pal.text)
                     .child(

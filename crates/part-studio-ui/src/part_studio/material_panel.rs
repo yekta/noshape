@@ -526,7 +526,7 @@ impl PartStudioView {
                             .flex()
                             .items_center()
                             .justify_center()
-                            .rounded(px(3.5))
+                            .rounded(noshape_ui::corner(3.5))
                             .border_1()
                             .border_color(gpui_kit::rgb(0xaaaaaa))
                             .cursor_pointer()
@@ -682,7 +682,7 @@ impl PartStudioView {
                     .collect();
                 // The list fits its rows, up to 200 px (live assign-material-04).
                 let h = (n as f32 * 44. + 8.).min(200.);
-                body = body.child(div().pl(px(3.)).pr(px(3.)).child(div().id("mat-list").h(px(h)).py(px(4.)).rounded(px(5.)).border_1().border_color(gpui_kit::rgb(0xd7d7d7)).bg(gpui_kit::rgb(0xffffff)).overflow_y_scroll().children(rows)));
+                body = body.child(div().pl(px(3.)).pr(px(3.)).child(div().id("mat-list").h(px(h)).py(px(4.)).rounded(noshape_ui::corner(5.)).border_1().border_color(gpui_kit::rgb(0xd7d7d7)).bg(gpui_kit::rgb(0xffffff)).overflow_y_scroll().children(rows)));
             }
             match &picked {
                 // Live (assign-material-03): hidden while the list is open.

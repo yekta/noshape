@@ -49,7 +49,7 @@ pub fn open(window: &mut Window, cx: &mut App) {
             .close_button(false)
             .p_0()
             .gap_0()
-            .rounded(px(5.))
+            .rounded(noshape_ui::corner(5.))
             .child(
                 div()
                     .relative()

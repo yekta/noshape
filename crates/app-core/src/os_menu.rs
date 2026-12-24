@@ -821,7 +821,7 @@ impl Render for OsMenu {
                     match label.split_once('\t') {
                         Some((text, badge)) => h_flex()
                             .child(text.to_string())
-                            .child(div().ml(px(15.)).px(px(6.)).h(px(20.)).flex().items_center().rounded(px(3.)).bg(crate::theme::rgba(looks.badge)).text_color(gpui_kit::rgb_static(0xffffff)).text_size(px(12.)).child(badge.to_string()))
+                            .child(div().ml(px(15.)).px(px(6.)).h(px(20.)).flex().items_center().rounded(px(noshape_ui::t().radius.control)).bg(crate::theme::rgba(looks.badge)).text_color(gpui_kit::rgb_static(0xffffff)).text_size(px(12.)).child(badge.to_string()))
                             .into_any_element(),
                         None if truncate => div().min_w_0().truncate().child(label.clone()).into_any_element(),
                         None => label.clone().into_any_element(),
@@ -904,9 +904,9 @@ impl Render for OsMenu {
                         // stays on one line, cut with "…"; fixed labels wrap.
                         .child(div().when(wraps || truncate, |d| d.flex_1().min_w_0()).when(wraps && (*user || crate::i18n::names_an_entity(label)), |d| d.truncate()).child(label_el(label, *user)))
                         .when_some(note.clone(), |d, n| d.child(div().ml(px(6.)).italic().text_color(crate::theme::rgba(looks.note)).child(crate::ui::user_text(n))))
-                        .when_some(badge.clone(), |d, (b, c)| d.child(div().ml(px(4.)).px(px(3.)).h(px(16.)).flex().items_center().rounded(px(2.)).bg(gpui_kit::rgb(c)).text_size(px(11.)).text_color(gpui_kit::rgb_static(0xffffff)).child(b)))
+                        .when_some(badge.clone(), |d, (b, c)| d.child(div().ml(px(4.)).px(px(3.)).h(px(16.)).flex().items_center().rounded(px(noshape_ui::t().radius.small)).bg(gpui_kit::rgb(c)).text_size(px(11.)).text_color(gpui_kit::rgb_static(0xffffff)).child(b)))
                         .when(!keys.is_empty(), |d| {
-                            let chip = |k: &SharedString| div().px(px(3.)).h(px(18.)).flex().items_center().rounded(px(2.)).border_1().border_color(crate::theme::rgba(looks.key_line)).text_size(px(12.)).text_color(pal.text).child(k.clone());
+                            let chip = |k: &SharedString| div().px(px(3.)).h(px(18.)).flex().items_center().rounded(px(noshape_ui::t().radius.small)).border_1().border_color(crate::theme::rgba(looks.key_line)).text_size(px(12.)).text_color(pal.text).child(k.clone());
                             d.child(div().flex_1().min_w(px(16.))).child(h_flex().gap(px(2.)).children(keys.iter().map(chip)))
                         })
                         .when(!*disabled, |d| {
@@ -1304,10 +1304,10 @@ fn render_host(window: &Window, cx: &App) -> Vec<AnyElement> {
         // Dark (live dk-pref-select-open): a 1 px #3e94ff border with 1 px
         // #90cef1 outside it.
         let (ring, at) = if noshape_scene::palette::is_dark() {
-            let inner = div().size_full().rounded(px(4.)).border_1().border_color(gpui_kit::rgb_static(0x3e94ff));
-            (div().w(b.size.width + px(2.)).h(b.size.height + px(2.)).rounded(px(5.)).border_1().border_color(gpui_kit::rgb_static(0x90cef1)).child(inner), b.origin - point(px(1.), px(1.)))
+            let inner = div().size_full().rounded(noshape_ui::corner(4.)).border_1().border_color(gpui_kit::rgb_static(0x3e94ff));
+            (div().w(b.size.width + px(2.)).h(b.size.height + px(2.)).rounded(noshape_ui::corner(5.)).border_1().border_color(gpui_kit::rgb_static(0x90cef1)).child(inner), b.origin - point(px(1.), px(1.)))
         } else {
-            (div().w(b.size.width).h(b.size.height).rounded(px(5.25)).border_2().border_color(gpui_kit::rgb(0x3e94ff)), b.origin)
+            (div().w(b.size.width).h(b.size.height).rounded(noshape_ui::corner(5.25)).border_2().border_color(gpui_kit::rgb(0x3e94ff)), b.origin)
         };
         out.push(deferred(anchored().position(at).child(ring)).with_priority(POPUP_PRIORITY).into_any_element());
     }

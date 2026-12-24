@@ -239,7 +239,7 @@ impl PartStudioView {
                 .id(SharedString::from(format!("dr-field-{idx}")))
                 .flex_1()
                 .min_h(px(28.))
-                .rounded(px(2.))
+                .rounded(px(noshape_ui::t().radius.small))
                 .border_1()
                 .border_color(if active { pal.accent } else { gpui_kit::rgb(0xd7d7d7) })
                 .bg(if active { crate::theme::p().query_active } else { gpui_kit::rgb(0xffffff) })

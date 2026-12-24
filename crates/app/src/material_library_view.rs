@@ -138,7 +138,7 @@ impl Render for MaterialLibraryView {
             .px(px(14.))
             .pt(px(12.))
             .pb(px(14.))
-            .rounded(px(3.))
+            .rounded(px(noshape_ui::t().radius.control))
             .bg(pal.info_fill)
             .border_1()
             .border_color(pal.info_outline)

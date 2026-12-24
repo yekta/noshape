@@ -385,7 +385,7 @@ impl Render for FsSearchPane {
             });
         }
         let pal = p();
-        let primary = |id: &'static str, label: &'static str| Button::new(id).primary().h(px(30.)).px(px(10.5)).rounded(px(5.25)).child(div().text_size(px(14.)).child(label));
+        let primary = |id: &'static str, label: &'static str| Button::new(id).primary().h(px(30.)).px(px(10.5)).rounded(noshape_ui::corner(5.25)).child(div().text_size(px(14.)).child(label));
         let field = |st: &Entity<InputState>| crate::os_ui::input_h(Input::new(st), 30.).text_size(px(14.));
         let check = |id: &'static str, label: &'static str, on: bool| os::checkbox(id, label, on).flex_none().cursor_pointer();
         let mode_anchor: std::rc::Rc<std::cell::Cell<Bounds<Pixels>>> = Default::default();
@@ -402,7 +402,7 @@ impl Render for FsSearchPane {
             .h(px(30.))
             .px(px(8.))
             .gap(px(4.))
-            .rounded(px(5.25))
+            .rounded(noshape_ui::corner(5.25))
             .border_1()
             .border_color(rgb(0xaaaaaa))
             .cursor_pointer()
@@ -420,7 +420,7 @@ impl Render for FsSearchPane {
                 .px(px(10.))
                 .flex()
                 .items_center()
-                .rounded(px(5.25))
+                .rounded(noshape_ui::corner(5.25))
                 .bg(rgb(0xeeeeee))
                 .text_size(px(14.))
                 .text_color(pal.text)

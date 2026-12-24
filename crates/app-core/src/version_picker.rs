@@ -29,7 +29,7 @@ pub fn version_picker(name: &str, rows: &[String], picked: usize, on_back: impl 
                 .flex()
                 .items_center()
                 .justify_center()
-                .rounded(px(3.))
+                .rounded(px(noshape_ui::t().radius.control))
                 .cursor_pointer()
                 .hover(|d| d.bg(rgb(0xeeeeee)))
                 .text_size(px(18.))

@@ -491,7 +491,7 @@ pub fn high_quality_bar(on_disable: impl Fn(&ClickEvent, &mut Window, &mut App) 
                 .bg(rgb(0xffffff))
                 .border_1()
                 .border_color(rgb(0xaaaaaa))
-                .rounded(px(3.))
+                .rounded(px(noshape_ui::t().radius.control))
                 .cursor_pointer()
                 .child(div().relative().top(px(-1.)).child("Disable"))
                 .on_click(on_disable),
