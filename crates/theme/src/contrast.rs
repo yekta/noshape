@@ -50,6 +50,11 @@ pub fn shortfalls(t: &Theme) -> Vec<Shortfall> {
         check(&format!("{name}.text"), tone.text, "surface.panel", panel, TEXT);
         check(&format!("{name}.fill"), tone.fill, "surface.panel", panel, GRAPHIC);
     }
+    let foot = &t.form.foot;
+    check("form.foot.track-on", foot.track_on, "surface.panel", panel, GRAPHIC);
+    for (on, fill) in [("form.foot.button.fill", foot.button.fill), ("form.foot.button.on", foot.button.on)] {
+        check("form.foot.button.text", foot.button.text, on, fill.over(panel), TEXT);
+    }
     let (v, bg) = (&t.view3d, t.view3d.background);
     for (name, line) in [
         ("view3d.edge.unshaded", v.edge.unshaded),
