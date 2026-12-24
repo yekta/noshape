@@ -511,10 +511,6 @@ pub struct GlyphInfo {
 /// vertical. Live draws its inferences 15 px wide (woolsthorpe INFERENCE_POINT_SIZE_PX / INFERENCE_LINE_WIDTH_PX) and
 /// picks the pointer's pixel (INFERENCE_PICK_RADIUS_PX 0).
 const INFERENCE_PX: f64 = 7.5;
-/// The reach within which a dragged spline handle's tip lands level with the Origin or a woken point (live: 6.5 px, not
-/// 7.5). Plumb it's [`INFERENCE_PX`] from one pixel right of the tip (live2 splhandle-plumb: 6 px right of the point and
-/// 8 px left of it, not 7 and 9).
-const HANDLE_TIP_LEVEL_PX: f64 = 6.75;
 /// A Tangent arc's start keeps its H/V with the end when the tool's first move from it stays this near (live2
 /// ta1218-vert f20: 17.9 px keeps, f21: 20.9 px drops)...
 const TANGENT_START_NEAR_PX: f64 = 19.5;
@@ -8219,9 +8215,11 @@ impl SketchEditor {
                     noshape_sketch::Geometry::Arc { start, end, .. } if end == id => Some(start),
                     _ => None,
                 });
-                // A spline's handle tip never with its own end, and from a little nearer (live2 splhandle-plumb).
+                // A spline's handle tip never with its own end. Plumb from one pixel right of it: 6 px right of the point
+                // and 8 px left of it, not 7 and 9. Level as a drawn line's end: 7.5 px above, not 7.5 px below (live2
+                // splhandle-plumb; live sp154r-handle-drag s38).
                 let handle_tip = sk.entities().any(|e| matches!(e.geometry, noshape_sketch::Geometry::FitSpline { handles: Some((h0, h1)), .. } if h0 == id || h1 == id));
-                let (r_level, right) = if handle_tip { (self.world_per_px * HANDLE_TIP_LEVEL_PX, self.world_per_px * metric.as_ref().map_or(1.0, |m| (m.0 * DVec2::X).x.signum())) } else { (r, 0.0) };
+                let right = if handle_tip { self.world_per_px * metric.as_ref().map_or(1.0, |m| (m.0 * DVec2::X).x.signum()) } else { 0.0 };
                 let woken = self.woken.iter().copied().filter(|w| *w != id && !siblings.contains(w)).filter_map(|w| Some((w, sk.point(w)?)));
                 // The sketch origin always, as when drawing (live spline-image-1125: a Bezier control point dragged
                 // level with it takes HORIZONTAL, a spline's handle swung plumb above it VERTICAL).
@@ -8236,15 +8234,19 @@ impl SketchEditor {
                     .chain(origin)
                     .filter_map(|(other, q)| {
                         let off = |p: DVec2, h: bool| seen(if h { DVec2::new(0.0, p.y - q.y) } else { DVec2::new(p.x - q.x + right, 0.0) });
-                        let reach = |h: bool| if h { r_level } else { r };
+                        let bottom_edge = |p: DVec2, h: bool| {
+                            let up = metric.as_ref().map_or(q.y - p.y, |m| (m.0 * DVec2::new(0.0, q.y - p.y)).y);
+                            handle_tip && h && up > 0.0 && off(p, h) >= r * (1.0 - 1e-9)
+                        };
+                        let within = |p: DVec2, h: bool| off(p, h) <= r * (1.0 + 1e-9) && !bottom_edge(p, h);
                         // Not where the drag found them level already (drag16-sk-arc-end: a semicircle's ends held on
                         // the axis took a HORIZONTAL between them).
                         let was = self.drag_origin.as_ref().and_then(|o| Some((o.point(id)?, o.point(other)?)));
                         let level_before = |h: bool| was.is_some_and(|(a, b)| if h { (a.y - b.y).abs() < 1e-12 } else { (a.x - b.x).abs() < 1e-12 });
                         // With the Origin, the pointer level too: a split point held on its line, the pointer off it,
                         // takes nothing (live sk28-split-point-drag, sk36-split-rect-bottom-then-drag).
-                        let pointer_level = |h: bool| other != noshape_sketch::ORIGIN || self.cursor.is_none_or(|c| off(c, h) <= reach(h));
-                        [(off(pos, true), DVec2::new(pos.x, q.y), true), (off(pos, false), DVec2::new(q.x, pos.y), false)].into_iter().filter(|(d, _, h)| *d <= reach(*h) && pointer_level(*h) && (other == noshape_sketch::ORIGIN || !level_before(*h)) && level_partner(sk, id, other, *h).is_some()).min_by(|a, b| a.0.total_cmp(&b.0)).map(|(d, at, h)| (d, other, at, h))
+                        let pointer_level = |h: bool| other != noshape_sketch::ORIGIN || self.cursor.is_none_or(|c| within(c, h));
+                        [(off(pos, true), DVec2::new(pos.x, q.y), true), (off(pos, false), DVec2::new(q.x, pos.y), false)].into_iter().filter(|(_, _, h)| within(pos, *h) && pointer_level(*h) && (other == noshape_sketch::ORIGIN || !level_before(*h)) && level_partner(sk, id, other, *h).is_some()).min_by(|a, b| a.0.total_cmp(&b.0)).map(|(d, at, h)| (d, other, at, h))
                     })
                     .min_by(|a, b| a.0.total_cmp(&b.0))
                     .map(|(_, other, at, h)| (other, at, Drop::Level(h)))
@@ -15295,8 +15297,8 @@ mod tests {
         assert_eq!([0, 2, 3].iter().map(|i| d.sketch.point(ctrl[*i]).unwrap()).collect::<Vec<_>>(), others, "the other control points stay");
     }
 
-    /// Live2 splhandle-plumb (px from the Origin, x right, y down): a spline's end handle dropped up to 6.5 px off plumb or
-    /// level with the Origin lands on it, from 7 px it stays; with a free point only once the pointer passed over it;
+    /// Live2 splhandle-plumb, live sp154r-handle-drag s38 (px from the Origin, x right, y down): a spline's end handle
+    /// dropped 8 px left to 6 px right of the Origin's vertical, or 7.5 px above to 6.5 px below its level, lands on it; with a free point only once the pointer passed over it;
     /// never plumb or level with its own end.
     #[test]
     fn a_splines_handle_tip_lands_plumb_or_level_with_the_origin_not_with_its_end() {
@@ -15315,7 +15317,9 @@ mod tests {
             ((10.0, 109.5), false, (10.0, 109.5)),
             ((164.0, -6.5), false, (164.0, 0.0)),
             ((164.0, 6.5), false, (164.0, 0.0)),
-            ((164.0, -7.5), false, (164.0, -7.5)),
+            ((164.0, -7.5), false, (164.0, 0.0)),
+            ((164.0, -8.5), false, (164.0, -8.5)),
+            ((164.0, 7.5), false, (164.0, 7.5)),
             ((150.0, 109.5), false, (150.0, 109.5)),
             ((150.0, 109.5), true, (146.0, 109.5)),
             ((152.0, 109.5), true, (146.0, 109.5)),
