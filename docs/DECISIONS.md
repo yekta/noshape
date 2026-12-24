@@ -711,7 +711,7 @@ feature_times.py still apply (Booleans and blends call these sums to accept a re
 - 12-24 18:43 **c2-config-parts-links, 1 mm Shell inwards:** v0.4.113 may ship it at up to 2.3 s (v0.4.111 1.03 s, v0.4.112 1.91 s, same body) if bool has no sure fix by the 20:30 freeze. This one Shell only; it is bool's first job for the release after that, and that release needs it back near v0.4.111's time.
 
 ## 2026-12-24 21:12, spark is closed to our jobs (lead)
-spark, the user's production machine, restarted at about 08:18 and stopped answering at 21:04, both times with the Boolean gate queued or
-running on it; image generation was out each time. Until the lead reopens it: no build, slot ticket, replay, sync or retry goes there, also
+spark, the user's production machine, restarted at about 08:18 and stopped answering at 21:04; image generation was out each time. The cause
+isn't known: at 08:18 none of our logs shows a job of ours running there (the gate had ended at 07:38), at 21:04 an app build had just started. Until the lead reopens it: no build, slot ticket, replay, sync or retry goes there, also
 when it answers again. The Boolean gate never runs on spark again. Its work goes to vibe2 (x86, private docs, app pictures) and the Macs.
 An agent that sees a host restart by itself tells the lead at once.
