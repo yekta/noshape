@@ -1,0 +1,120 @@
+//! Classic draws what v0.4.111 drew. `noshape-theme`'s table of colours holds the roles; these are the places where a
+//! component takes one of two roles, or stands a pixel higher.
+
+use crate::*;
+use gpui::TestAppContext;
+use gpui_kit::prelude::*;
+use gpui_kit::{AnyElement, Background, Bounds, Context, Modifiers, Pixels, Render, VisualTestContext, Window, WindowBounds, WindowOptions, div, point, px, size};
+
+struct Stage(fn() -> AnyElement);
+
+impl Render for Stage {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div().size_full().flex().flex_col().items_start().child(div().debug_selector(|| "it".into()).child((self.0)()))
+    }
+}
+
+/// Draws an element at the window's corner in Classic light and dark, and calls `check` with the window and whether it is dark.
+fn in_classic(cx: &mut TestAppContext, element: fn() -> AnyElement, check: impl Fn(&mut VisualTestContext, bool)) {
+    cx.update(gpui_kit::init);
+    for (theme, dark) in [("classic-light", false), ("classic-dark", true)] {
+        noshape_theme::scoped(noshape_theme::shipped(theme).unwrap(), || {
+            let bounds = Bounds { origin: point(px(0.), px(0.)), size: size(px(400.), px(200.)) };
+            let window = cx.update(|cx| cx.open_window(WindowOptions { window_bounds: Some(WindowBounds::Windowed(bounds)), ..Default::default() }, |_, cx| cx.new(|_| Stage(element))).unwrap());
+            let mut cx = VisualTestContext::from_window(window.into(), cx);
+            cx.run_until_parked();
+            check(&mut cx, dark);
+        });
+    }
+}
+
+fn hex(colour: u32) -> Background {
+    paint(Color::rgb(colour)).into()
+}
+
+/// The fills drawn at rest, or with the pointer on the middle of the element.
+fn fills(cx: &mut VisualTestContext, hovered: bool) -> Vec<Background> {
+    let middle = cx.debug_bounds("it").unwrap().center();
+    cx.simulate_mouse_move(if hovered { middle } else { point(px(390.), px(190.)) }, None, Modifiers::default());
+    cx.run_until_parked();
+    cx.filled_shapes().into_iter().map(|(_, fill)| fill).collect()
+}
+
+fn outline(of: &mut impl Styled) -> Option<Hsla> {
+    of.style().border_color
+}
+
+fn themes(check: impl Fn(bool)) {
+    for (theme, dark) in [("classic-light", false), ("classic-dark", true)] {
+        noshape_theme::scoped(noshape_theme::shipped(theme).unwrap(), || check(dark));
+    }
+}
+
+#[gpui::test]
+fn a_dialogs_main_button_is_the_same_blue_in_dark(cx: &mut TestAppContext) {
+    in_classic(cx, || button("ok", "OK", Kind::Primary, State::Idle).into_any_element(), |cx, dark| {
+        assert_eq!(fills(cx, false), [hex(0x1651b0)], "dark: {dark}");
+        assert_eq!(fills(cx, true), [hex(0x769fcc)], "hovered, dark: {dark}");
+    });
+}
+
+/// 15 % of the blue over whatever is behind it: a dialog may stay light in dark.
+#[gpui::test]
+fn a_disabled_main_button_lets_the_dialog_through(cx: &mut TestAppContext) {
+    in_classic(cx, || button("ok", "OK", Kind::Primary, State::Disabled).into_any_element(), |cx, dark| {
+        assert_eq!(fills(cx, false), [Background::from(paint(Color::rgb(0x1651b0).with_alpha(0.15)))], "dark: {dark}");
+    });
+}
+
+#[gpui::test]
+fn an_icon_button_that_is_on_keeps_the_hover_of_the_others(cx: &mut TestAppContext) {
+    in_classic(cx, || icon_button("filter", div(), Kind::Ghost, State::On).into_any_element(), |cx, dark| {
+        assert_eq!(fills(cx, false), [hex(if dark { 0x555555 } else { 0xeaeaea })], "dark: {dark}");
+        assert_eq!(fills(cx, true), [hex(if dark { 0x666666 } else { 0xeaeaea })], "hovered, dark: {dark}");
+    });
+    in_classic(cx, || tool_button("tool", div(), None, State::On).into_any_element(), |cx, dark| {
+        assert_eq!(fills(cx, true), [hex(0xdfdfdf)], "a running tool hovered, dark: {dark}");
+    });
+}
+
+#[test]
+fn outlines_that_differ_from_their_neighbours() {
+    themes(|dark| {
+        let pick = |light: u32, in_dark: u32| Some(paint(Color::rgb(if dark { in_dark } else { light })));
+        assert_eq!(outline(&mut group_box(div(), false, false, true)), pick(0xbd3039, 0xbd3039), "a group in error, dark: {dark}");
+        assert_eq!(outline(&mut value_box(div().id("value"), false, true)), pick(0xbd3039, 0xbd3039), "a value in error, dark: {dark}");
+        assert_eq!(outline(&mut modal(div())), pick(0xdee2e6, 0x3c3c3c), "a dialog, dark: {dark}");
+        assert_eq!(outline(&mut modal_form(div())), pick(0xdee2e6, 0x495057), "a release candidate, dark: {dark}");
+        assert_eq!(outline(&mut strip_cell(div().id("table"), true, true)), pick(0xaaaaaa, 0xaaaaaa), "a table's button, dark: {dark}");
+        assert_eq!(outline(&mut strip_close(div().id("repair"))), pick(0xaaaaaa, 0x888888), "Repair's button, dark: {dark}");
+    });
+}
+
+#[test]
+fn an_appearances_yellow_is_darker_in_dark() {
+    themes(|dark| {
+        assert_eq!(appearance::swatch_colour(0xfab601), Color::rgb(if dark { 0xdba517 } else { 0xfab601 }), "dark: {dark}");
+        assert_eq!(appearance::swatch_colour(0x123456), Color::rgb(0x123456), "dark: {dark}");
+    });
+}
+
+fn top(cx: &mut VisualTestContext, side: f32) -> Pixels {
+    cx.filled_shapes().iter().find(|(b, _)| b.size == size(px(side), px(side))).expect("the box is drawn").0.top()
+}
+
+/// 27 px rows: a dialog's box in the middle, drawn at 7; a feature dialog's at 8.
+#[gpui::test]
+fn a_dialogs_checkbox_stands_a_pixel_higher(cx: &mut TestAppContext) {
+    in_classic(cx, || modal_toggle("realign", "Realign", false).min_h(px(27.)).into_any_element(), |cx, dark| assert!(top(cx, 12.) < px(8.), "{} dark: {dark}", top(cx, 12.)));
+    in_classic(cx, || toggle("merge", "Merge", false, false, State::Idle).min_h(px(27.)).into_any_element(), |cx, dark| assert_eq!(top(cx, 12.), px(8.), "dark: {dark}"));
+}
+
+/// The one line of a title that opens: 12 px text on the usual line, in the middle of 26 px.
+#[gpui::test]
+fn an_opening_tooltips_title_stands_in_the_middle_of_its_band(cx: &mut TestAppContext) {
+    in_classic(cx, || tip().child(tip_title(false).child(div().debug_selector(|| "title".into()).child("Filter inputs"))).into_any_element(), |cx, dark| {
+        let (band, title) = (cx.debug_bounds("it").unwrap(), cx.debug_bounds("title").unwrap());
+        assert_eq!(band.size.height, px(26.), "dark: {dark}");
+        assert!((title.size.height - px(12. * 1.618)).abs() < px(0.6) && (title.top() - px(3.3)).abs() < px(0.5), "{title:?} dark: {dark}");
+    });
+}

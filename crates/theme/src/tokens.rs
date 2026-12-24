@@ -225,6 +225,8 @@ tokens! {
         width: f32,
         max_height: f32,
         fill: Color,
+        /// The outline of a value or a group that is wrong.
+        error: Color,
         radius: f32,
         shadow: Vec<ShadowLayer>,
         tabs: TabStyle,
@@ -321,6 +323,8 @@ tokens! {
     ModalLook {
         radius: f32,
         line: Color,
+        /// The outline of one that draws its own title row (a release candidate).
+        form_line: Color,
         /// Under its header and over its buttons.
         rule: Color,
         header: f32,

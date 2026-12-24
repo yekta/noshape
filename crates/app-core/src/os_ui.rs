@@ -211,7 +211,7 @@ fn modal_with(dialog: Dialog, title: impl Into<SharedString>, width: f32, page: 
     )
 }
 
-pub use noshape_ui::{modal as modal_frame, modal_body, modal_footer};
+pub use noshape_ui::{modal_form as modal_frame, modal_body, modal_footer};
 
 /// A footer button that confirms the dialog (runs its `on_ok`).
 pub fn modal_ok(button: impl IntoElement) -> Div {
@@ -310,7 +310,7 @@ pub fn user_checkbox(id: impl Into<ElementId>, label: impl Into<SharedString>, o
 fn checkbox_with(id: impl Into<ElementId>, label: AnyElement, on: bool) -> Stateful<Div> {
     let id: ElementId = id.into();
     let selector = id.clone();
-    noshape_ui::toggle(id, label, on, false, noshape_ui::State::Idle)
+    noshape_ui::modal_toggle(id, label, on)
         .debug_selector(move || selector.to_string())
         // A click gives it the keyboard, as a browser's checkbox (live ver-branch-no-open); in a dialog Enter and Esc
         // stay the dialog's (its key context is above).

@@ -54,7 +54,7 @@ fn fills(kind: Kind) -> Fills {
 
 /// The library's button in one of our looks.
 fn base(id: impl Into<ElementId>, kind: Kind, state: State) -> Button {
-    base_with(id, kind, state, t().tool.on_hover)
+    base_with(id, kind, state, t().state.hover)
 }
 
 /// `on_hover` is the fill of a running tool under the pointer.
@@ -69,7 +69,7 @@ fn base_with(id: impl Into<ElementId>, kind: Kind, state: State, on_hover: Color
     let sunken = kind == Kind::Ghost && t().tool.pressed == ToolPressed::Sunken;
     let (look, faded) = (&t().button, t().opacity.disabled);
     let (off, off_text) = match kind {
-        Kind::Primary => (paint(look.off.over(t().surface.panel)), paint(look.off_text)),
+        Kind::Primary => (paint(look.off), paint(look.off_text)),
         Kind::Danger => (paint(fills.idle.with_alpha(faded).over(t().surface.panel)), paint(look.danger_off_text)),
         Kind::Secondary => (paint(fills.idle), paint(look.secondary_off_text)),
         Kind::Cancel => (paint(fills.idle), paint(look.cancel_off_text)),

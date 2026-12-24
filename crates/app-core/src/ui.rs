@@ -321,7 +321,7 @@ impl Render for RichTooltip {
         // Placed in window coordinates (`anchored`), so gpui's pointer-based
         // tooltip origin doesn't matter. Tooltips are drawn outside the
         // window's element tree, so the UI font is set here.
-        let title = noshape_ui::tip_name(!self.expanded).whitespace_nowrap().child(self.title.clone());
+        let title = noshape_ui::tip_title(!self.expanded).whitespace_nowrap().child(self.title.clone());
         let body = self.expanded.then(|| {
             noshape_ui::tip_body().map(|d| match &self.body {
                 Some(body) => d.child(body()),

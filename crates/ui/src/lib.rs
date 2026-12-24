@@ -3,6 +3,8 @@
 
 mod appearance;
 mod button;
+#[cfg(test)]
+mod classic_tests;
 mod dimension;
 mod drawing;
 mod empty;
@@ -42,8 +44,8 @@ pub use section::*;
 pub use segmented::{segment, segment_track, segmented};
 pub use shell::*;
 pub use start::*;
-pub use toggle::{switches, toggle, toggle_inline, toggle_room};
-pub use tooltip::{tip, tip_body, tip_line, tip_name, tooltip};
+pub use toggle::{modal_toggle, switches, toggle, toggle_inline, toggle_room};
+pub use tooltip::{tip, tip_body, tip_line, tip_name, tip_title, tooltip};
 
 use gpui_kit::{BoxShadow, Div, FontWeight, Hsla, Pixels, Styled, div, point, px};
 use noshape_theme::{Color, Shadow, ShadowLayer, Theme};

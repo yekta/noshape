@@ -1,6 +1,6 @@
 use crate::{line, medium, paint, shadow, shortcut, t};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{Div, ParentElement as _, SharedString, Styled as _, div, px};
+use gpui_kit::{Div, ParentElement as _, SharedString, Styled as _, div, phi, px};
 
 /// A tooltip's box: a [`tip_name`] and, once the pointer has rested, a [`tip_body`] under it.
 pub fn tip() -> Div {
@@ -20,6 +20,11 @@ pub fn tip() -> Div {
 /// The line a tooltip's text stands on.
 pub fn tip_line() -> f32 {
     t().font.size.label * 1.5
+}
+
+/// [`tip_name`] of one that opens to a description: one line in the middle of the band.
+pub fn tip_title(alone: bool) -> Div {
+    tip_name(alone).flex().items_center().h(px(t().tooltip.height)).py_0().line_height(phi())
 }
 
 /// The band with the name. `alone`: nothing follows under it.

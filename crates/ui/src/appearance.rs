@@ -1,7 +1,7 @@
-use crate::{form_tab, form_tabs, medium, paint, t};
+use crate::{floating, form_tab, form_tabs, medium, paint, t};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{Div, Hsla, IntoElement, ParentElement as _, Pixels, Stateful, Styled, div, px};
-use noshape_theme::{AppearanceLook, FieldStyle, TabStyle};
+use noshape_theme::{AppearanceLook, Color, FieldStyle, TabStyle};
 
 fn a() -> &'static AppearanceLook {
     &t().appearance
@@ -21,11 +21,17 @@ pub fn appearance_corner() -> Pixels {
     px(a().swatch_radius)
 }
 
-/// One colour to choose: `colour` as it is in every theme, in its frame.
-pub fn appearance_swatch(cell: Stateful<Div>, colour: impl Into<Hsla>, taken: Option<impl IntoElement>) -> Stateful<Div> {
+/// One colour to choose, in its frame.
+pub fn appearance_swatch(cell: Stateful<Div>, hex: u32, taken: Option<impl IntoElement>) -> Stateful<Div> {
     let a = a();
-    let fill = div().size(px(16.)).flex().items_center().justify_center().bg(colour.into()).rounded((px(a.swatch_radius - 1.)).max(px(0.)));
+    let fill = div().size(px(16.)).flex().items_center().justify_center().bg(paint(swatch_colour(hex))).rounded((px(a.swatch_radius - 1.)).max(px(0.)));
     cell.size(px(18.)).p(px(1.)).bg(paint(a.frame)).child(fill.when_some(taken, |d, mark| d.shadow(vec![glow()]).child(mark)))
+}
+
+/// The colour the part gets. Classic dark shows some in a colour of its own, as it always has.
+pub(crate) fn swatch_colour(hex: u32) -> Color {
+    let map = if floating() { &[][..] } else { &t().bridge_hex.0[..] };
+    Color::rgb(map.binary_search_by_key(&hex, |m| m.0).map_or(hex, |i| map[i].1))
 }
 
 fn glow() -> gpui_kit::BoxShadow {
