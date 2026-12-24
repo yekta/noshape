@@ -7,8 +7,8 @@ Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the pl
 
 ## FIRST NOW (16:56): Classic on its way to main, before 22:30 for the 05:00 release
 
-`d1b795e36a` (branch agent/classic-land, `parked/classic-land`, worktree design-handoff): `2cf9de085e` (the Classic fix with corners) rebased onto main
-`1ffeb6e596`, 21 commits; guard 2 passed, refs without a broken name. **Its clippy and tests were still running at 16:56, and it is not landed yet.**
+`87b7faab28` (branch agent/classic-land, `parked/classic-land`, worktree design-handoff): `2cf9de085e` (the Classic fix with corners) rebased onto main
+`9e77eb365d`, 22 commits; guard 2 passed, refs without a broken name. **Its clippy and tests were still running at 16:56, and it is not landed yet.**
 
 The 48 pictures of `2cf9de085e`, all explained (qa's list by place: /root/qa-scratch/suites/oldlook/2cf9de08-where.txt):
 - 34 of the 48 are drawing takes: #009400 drawn as #009500. Mended, one token each.
@@ -23,10 +23,10 @@ The 48 pictures of `2cf9de085e`, all explained (qa's list by place: /root/qa-scr
 
 | Unit | Host | What | Log |
 |---|---|---|---|
-| ck3 | ymini | clippy of everything, theme and ui tests of `d1b795e36a` | ck3.out, ck3.log |
-| land2 | here | `landgreen.sh`: waits for ck3; green: land.sh once, else writes NOT LANDED and why | land1.out |
-| c28app | spark | builds the app of `d1b795e36a` into design-handoff's target there (waits for other builds) | c28app.log |
-| c27own | spark, queued | was the compare of `f8602829c2`; I made its ticket serve the new commit: its list is now 9 takes (fix9.list), its app is that same target file | /root/qa-scratch/suites/oldlook/**f8602829-classic.txt (the name is wrong: it holds `d1b795e36a`)** |
+| ck3 | ymini | clippy of everything, theme and ui tests of `87b7faab28` | ck3.out, ck3.log |
+| land3 | here | `landgreen.sh`: waits for ck3; green: land.sh once, else writes NOT LANDED and why | land1.out |
+| c28app | spark | builds the app of `87b7faab28` into design-handoff's target there (waits for other builds) | c28app.log |
+| c27own | spark, queued | was the compare of `f8602829c2`; I made its ticket serve the new commit: its list is now 9 takes (fix9.list), its app is that same target file | /root/qa-scratch/suites/oldlook/**f8602829-classic.txt (the name is wrong: it holds `87b7faab28`)** |
 | survey | spark, queued | 43 scenes, light and dark, app of `2cf9de085e` | survey2.log; pictures to svl/ and svd/ |
 
 1. Read land1.out. NOT LANDED: mend what it names, then ck2.sh (it writes ck3) and land.sh again. land.sh queued is not landed: see `land.sh --status` once.
@@ -35,7 +35,7 @@ The 48 pictures of `2cf9de085e`, all explained (qa's list by place: /root/qa-scr
    main, so another agent's change can show too.
    The fix of the sketch's name was copied into both waiting trees (ymini, spark) after their runs were queued and before they built: check that the app
    has it (sketch-tool-insert-image dark 04 without the name's difference).
-3. The three commits above it are rebased: branch agent/design-corners (worktree design-ui), HEAD `ca6ece4e0f`, `parked/design-corners`. The 11 crates'
+3. The three commits above it are rebased (onto the state before `87b7faab28`: rebase again): branch agent/design-corners (worktree design-ui), HEAD `ca6ece4e0f`, `parked/design-corners`. The 11 crates'
    tests were green on ymini before the rebase (`6fbf55cfd4`, 16:46, 0 problems); after it only guard 2 ran. To do: clippy and tests, their own compare
    (`classic27.sh <HEAD>` as a unit), then land.
    - `53fd331a89`: tolerance rows, `page_swatch`, small boxes, `.joined()` on 45 groups (only hit areas change in Classic). `rgb_hex` was `hex`.
@@ -48,6 +48,8 @@ The 48 pictures of `2cf9de085e`, all explained (qa's list by place: /root/qa-scr
 4. Pictures looked at so far, look's, in /root/lead-scratch/design/: show-extrude in light and dark; show-part, show-menu and show-prefs-dialog only in light;
    show-rows and show-prefs only in dark. Not looked at: the other themes of those, and show-prefs-keys. All are older than the fixes of point 3. When the survey ends: look at each picture, fix, copy the good ones as
    show-<screen>-light/dark.png and tell the lead the names.
+   look lands `[form.foot]` in dark.toml (the preview slider) and `os::dimmed(button, off)`: when rebasing `d2c4eef12d` take look's section and drop mine;
+   then put `os::dimmed` where ~10 dialogs of mine still dim their main button with `opacity(0.4)`. Preferences in the new look is on main.
 5. Tell look: preferences-ui's own ticks (mouse_prefs 86, units_prefs 323, preferences_window 593) take `noshape_ui::check_ink`, its blue main buttons
    (`rgb_static(0x1651b0)` in drawing, mouse, units and material prefs) `page_primary`; a new Classic role needs a row in classic.txt.
 6. spark: ~/tmp/design/app is a hard link to qa's main2cf9de08; ~/tmp/design/tree is a copy of the scripts. Delete both by name when the survey is done.
