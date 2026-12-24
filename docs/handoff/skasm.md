@@ -1,25 +1,25 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-24 05:31 UTC. Read docs/DECISIONS.md
+Updated 2026-12-24 06:13 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 
-## Now (12-24 05:31 UTC; this part wins over everything below)
+## Now (12-24 06:13 UTC; this part wins over everything below)
 
 **Order (lead):** the tangent, then the solver change ALONE, then the rest; all for the 17:00 release. No SLOT_FIRST on spark, one Mac per run.
 
-**LANDING: 89522b134e** (branch agent/skasm-reach, worktree skasm-par, on main aa2d80585d; unit skasm-land, /root/tmp/skasm/land.log): a tangent, a perpendicular and a rim's tangent through the start reach 7.5 px from the middle of the pointer's pixel.
-Crate tests green (sketch, scene, UI sketch, snap 21), tanr, perpreach2 and preach match. Don't touch skasm-par until the log says END 0 (QUEUED).
+**ON MAIN: d32d41a1c7** (06:00): a tangent, a perpendicular and a rim's tangent through the start reach 7.5 px from the middle of the pointer's pixel.
+**IN TESTS: the Trim fix alone** (ceb52b4ddf on main; branch agent/skasm-trim, worktree skasm-par): unit skasm-trim runs sketch, scene and sketch UI, queues it by itself when all pass (/root/tmp/skasm/trim.done says which). Don't touch skasm-par until then.
+**IN REPLAY: 25044a4e24** (skasm-nx, unit skasm-b10, spark ~/tmp/skasm/p10.txt.log): arcsdrag s197. The app already leaves an arc whose centre and radius can't change, but not when something else is selected too (the top side, from s194); now also then. Tests green (scene 656, sketch UI 1344). Lands on its own when arcsdrag matches.
 
 **Replays of the whole stack (app-69 = skasm-nx 33ff517c69, spark ~/tmp/skasm/p7.txt.log and p8.txt.log): 83 of 104 match.** Next landings, by cherry-pick in skasm-par, in this order:
-1. **ceb52b4ddf** (Trim ends on the side's midpoint point), on its own: arcs gets past s236, arcscorner past s196, arcsdrag past s191.
-2. **2bd012a9d6 + e594148b97 squashed** (the solver change), ALONE: distpar t1, t2 match. BEFORE it, find out arcsdrag s197: the arc's middle dragged from (40,10) to (43,12) moves nothing in live; ours grows the arc (its end 30,20 -> 33.05,19.52) and lowers the top side.
-   Suspects: c65120da13 (the arc grows) or the solver change; a scene test without c65120da13 tells.
+1. **ceb52b4ddf** (Trim ends on the side's midpoint point): in tests, see above.
+2. **2bd012a9d6 + e594148b97 squashed** (the solver change), ALONE: distpar t1, t2 match; nothing blocks it (arcsdrag s197 was the app's selection rule, not the solver).
 3. **8d03875870** (level circle): levcirc-b, -e, -f, -g all match, both takes.
 4. **907b72e43a + 6659325e41** (Dimension on a polygon's side): ev1211-polygon-dims matches, polyscan past s89; new s121: Dimension on, click at (1195,454) picks 1 in live, 0 in ours.
 5. **7d1f9674b3 + 9a85f7a39b** (length beside a conflict): sketch-hover-over-b matches.
 6. **50371fab35** (rim as Line starts): -1p5-outside-circle-rim gets from s17 to s23 (live 1 constraint, ours 0; not explained); -2 and -2p5 match.
-7. **23f9bc086c, 800bf139de** (trim Coincidents, Split drops the selection): feel-bracket past s132, now s222 (redo: live true, ours false; known). c65120da13 only after arcsdrag s197. 1731c79b9e: its own four takes (ev1215-sketch-line-tangent-from-outside-arc-*) were not in the list. bafc1ef8b4 tests.
+7. **23f9bc086c, 800bf139de** (trim Coincidents, Split drops the selection): feel-bracket past s132, now s222 (redo: live true, ours false; known). c65120da13 with them (every other arc-drag take matches). 1731c79b9e: its four takes (ev1215-sketch-line-tangent-from-outside-arc-*) match, ready. bafc1ef8b4 tests.
 
 **Differs on main's app too, same step (so not from the stack):** hm1218-vperp--t1 s211, s245, s387 (same upright line, live VERTICAL, ours PERPENDICULAR; the lit start edge decides, hm1218-vperp2); ev1214-sketch-trim-tool-hover-segments-of-a-cross s19 (a level line clicked across an upright's middle:
 live PERPENDICULAR, ours HORIZONTAL and the upright's MIDPOINT); hm1223-undermid--t1 s418 (a click at 890,431 picks nothing in live, 1 in ours); ev1215-sketch-line2-midpoint-wake-2px-150/300/600ms, -3px-300ms s27.
