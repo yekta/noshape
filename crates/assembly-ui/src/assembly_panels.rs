@@ -951,7 +951,8 @@ impl AssemblyView {
                     .justify_center()
                     .opacity(0.5)
                     .cursor_pointer()
-                    .child(os::glyph(os::GLYPH_CLOSE, 20., rgb(0x000000)))
+                    .map(noshape_ui::page_cancel_box)
+                    .child(noshape_ui::cancel_sign(os::glyph(os::GLYPH_CLOSE, 20., rgb(0x000000))))
                     .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.close_mc(window, cx))),
             )
         } else {
