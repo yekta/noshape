@@ -1,31 +1,30 @@
 # core: state
 
-Rewritten 00:48 UTC, 12-24 (replaces the handoff of 23:55). KEEP ymini2's tmp/core-s4/q252 and old252 (the 252 check documents, older saves).
+Rewritten 01:20 UTC, 12-24 (replaces the handoff of 00:48). KEEP ymini2's tmp/core-s4/q252 and old252 (the 252 check documents, older saves).
 
 ## In flight (three worktrees; logs in core-scratch)
-1. core-runout (parked/core-runout; for the 17:00 release): FILLET OF SEPARATE EDGES, PROPAGATION OFF: a block's flat side as live (12 faces,
-   7859.564 mm3). ALL CHECKS GREEN (ymini2): parity the same on 189 documents, shapes 0 of 4380 features differ over 252 documents, f197 the
-   same, 0 slower than main. Against v0.4.111 four rows are slower on main too (Shells and Chamfer 6, bool has them). In land.sh since
-   00:45 (land-ro.log). Once on main: remove the worktree, its copies (ymini2, vibe2; rmwt.sh), both branches.
-2. core-t2tests (9b563ce0d9): two T2 tests corrected (std_sheet_metal within one of the last digit; ops regen_profile's failed fillet
-   removed). Pass on main without the kernel change. In land.sh since 00:48 (land-t2t.log). Then the same cleanup.
-3. core-t2red (6ab2e64e67, parked/core-t2red; stacked on 2; ONE commit): the draft from a curved parting line, a real fault since v0.4.76:
-   shell.cpp op_draft_parting_curve and features_c::parting_line_draft_on_curves_as_live, which fails without it (normals 1.2e-6 off), as does
-   kernel level_parting_line_matches_occt. With it all green on ymini2 00:47 (kernel 5, model 41, .t2s.sh), GCC 13 build green.
-   TO DO: rebase once shell2c (bool, 483fa7016d or its landed sha) is on main, same file. Then full Mac parity, patches.py on both saves,
-   shapes.py and feature_times.py (.fin5.sh in core-runout is the pattern; copied to core-scratch/scripts), GCC 13 again,
-   c2-parting-line-draft-parting-line's Split 3 as fast as main (0.3 s); tick PLDRAFT-VOLUME and the T2 rows; tell bool and the lead: it
-   goes into bool's next gate, after the release, as one commit.
+1. core-runout: FILLET OF SEPARATE EDGES, PROPAGATION OFF is on main (c41700a564). In land.sh since 01:21 (land-ro2.log): b6eed1e295, a test
+   of live2's second block (corners R5, R4, R8, R6: front R3, right R3, front R4.5, all as live, 12 faces) and ticket FILLET-GAP-ARC. Then
+   remove the worktree, its copies (ymini2, vibe2; rmwt.sh), branches core-runout and parked/core-runout.
+2. core-t2tests (9b563ce0d9): two T2 tests corrected, in the land queue's tests since 01:17. Then the same cleanup.
+3. core-t2red (parked/core-t2red, cbd4cb8e8b; stacked on 2; ONE commit): the draft from a curved parting line, a real fault since v0.4.76
+   (shell.cpp op_draft_parting_curve + features_c::parting_line_draft_on_curves_as_live). Rebased 01:20 on main with shell2c. Running:
+   ymini2 (.all6.sh: parity, shapes, times against v0.4.111 and main, then the T2 tests with and without the fix; t2red-all6.out, on the
+   Mac tmp/core/fin6.log and t2s6.log) and vibe2 (GCC 13; t2red-g13b.out). Then patches.py on q252 and old252,
+   c2-parting-line-draft-parting-line's Split 3 as fast as main (0.3 s), tick PLDRAFT-VOLUME and the T2 rows, tell bool and the lead: it
+   goes into bool's next gate, first in the stack, after the release.
 
 ## Next
-1. FILL-G0-LAYOUT (P2; parked/core-fillg0, core-scratch/fill/NOTES-1221.md, end). live2's spline profiles SA20, SB35, SC40 came back as exact
-   sweeps (relay 22:35), no layout in them. Tonight on T3arc +10: the corners really stay put (the knots are in mm); the shift is close to
-   z times a smooth field (a foot-point step from a flat quadratic start, 4 numbers, leaves 0.27 of 2.09; live's own noise is 0.01). Next:
-   the same form on T3arc +5 and +35, C2 and E; D (one closed edge) has no shift, so corners start it.
-2. live2's flat-side case with other radii (coming): check core-runout's rule against it.
-3. REVOLVE-POLE-VERTEX (live2, relay 23:00): a smooth dome's tip has a vertex, from a full revolve and a half one mirrored; the rim circle none.
-4. BOUNDARY-HELD-FREE-RIM's rest (P3): only the upper rim free, 794.27 for 800.175 (the ticket; harness core-scratch/rim).
-5. MOVE-FACE-EXTEND, after the Fill. IMPELLER-47-SPEED (aim under 1 s; the rest is bool's Boolean).
+1. In the morning: /tmp/lead/t2-status against my list of red T2 tests; what isn't on it is new (lead 00:56).
+2. FILLET-GAP-ARC (P2): two flat sides picked, propagation off: live also rounds the round corner between them (front + right R3: 16 faces,
+   27814.513 mm3), ours runs both out on it (14 faces, 27820.738). live2 is asked for the rule (REQUESTS 12-24: edges for faces, a radius over
+   the corner's, a slot's and a boss's two straight edges).
+3. FILL-G0-LAYOUT (P2; parked/core-fillg0, core-scratch/fill/NOTES-1221.md, end): WAITS for live2's FILL-UV-ONE (one edge arched at a time).
+   Known: the layout is scale-invariant and doesn't care where edges are cut (C2split = C2 to 0.04 of 0.91). RULED OUT tonight: foot points
+   on a smoothed fit of the boundary; it explains T3arc at all four heights (0.12 left), but not C2 (0.89) nor D60 (0.95).
+4. REVOLVE-POLE-VERTEX (P3; live2, relay 23:00): a smooth dome's tip has a vertex, from a full revolve and a half one mirrored; the rim none.
+5. BOUNDARY-HELD-FREE-RIM's rest (P3): only the upper rim free, 794.27 for 800.175 (the ticket; harness core-scratch/rim).
+6. MOVE-FACE-EXTEND, after the Fill. IMPELLER-47-SPEED (aim under 1 s; the rest is bool's Boolean).
 
 ## Known
 - BRITATAP-FILL-VOLUME is parked, inside live's band (core-scratch/bsurf/NOTE.txt, end).
