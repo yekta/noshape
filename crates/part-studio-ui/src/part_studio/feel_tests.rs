@@ -2599,10 +2599,12 @@ fn sketch_tools_take_a_part_edges_midpoint_as_a_point(cx: &mut TestAppContext) {
     let line_mid = DVec2::new(0.030, 0.0);
     let per_px = cx.update(|cx| view.read(cx).viewport.read(cx).camera.world_per_pixel(view.read(cx).viewport.read(cx).size().y));
     let (line_near, line_far) = (line_mid + DVec2::X * 6.0 * per_px, DVec2::new(0.036, 0.0));
+    // The middle's reach along the edge (live2 hm1223-edgemid, hm1224-edgemidp).
+    let (line_last, line_past) = (line_mid + DVec2::X * 10.0 * per_px, line_mid + DVec2::X * 11.0 * per_px);
     let tools = [Tool::Dimension, Tool::Constraint(ConstraintTool::Coincident), Tool::Constraint(ConstraintTool::Midpoint)];
     // The edge first: picked once, it leaves its middle to the next tool (live2 hm1223-edgemid s392: 6 px from it).
     let edge_first = tools.map(|t| [(t, line_far, None), (t, line_near, Some(line_mid))]);
-    let each = tools.map(|t| [(t, line_mid, Some(line_mid)), (t, line_far, None), (t, arc_mid, Some(arc_mid)), (t, arc_near, Some(arc_mid)), (t, arc_far, None)]);
+    let each = tools.map(|t| [(t, line_mid, Some(line_mid)), (t, line_last, Some(line_mid)), (t, line_past, None), (t, line_far, None), (t, arc_mid, Some(arc_mid)), (t, arc_near, Some(arc_mid)), (t, arc_far, None)]);
     for (tool, q, point) in edge_first.into_iter().flatten().chain(each.into_iter().flatten()) {
         cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(tool, w, cx))).unwrap();
         draw(cx, window);
