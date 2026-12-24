@@ -4195,9 +4195,19 @@ bool hollowed(const TopoDS_Shape& solid, const TopoDS_Shape& cavity, const std::
   return true;
 }
 
-// `less`: without the sheets that bound no cavity; `settled`: trying without them is no use (some fold and all were made) or not yet its turn.
+// What a try of the sheets found out for the next: `settled`, one without the sheets that bound no cavity is no use (some fold
+// and all were made, or the faces' own offsets fail); `waits`, none folds, so not its turn yet; `fault`, the faces any of whose
+// sheets it broke at (empty: not known); `dead`, which kept faces' sheets bound no cavity, once looked for.
+struct Tried
+{
+  bool                     settled = false, waits = false;
+  std::vector<TopoDS_Face> fault;
+  std::vector<char>        dead;
+};
+
+// `less`: without the sheets that bound no cavity.
 static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t, TopoDS_Shape& result, occ::handle<BRepTools_History>& history,
-                      std::vector<std::pair<TopoDS_Shape, TopoDS_Shape>>& faces, std::string& why, bool folding, bool less, bool& settled, bool& waits)
+                      std::vector<std::pair<TopoDS_Shape, TopoDS_Shape>>& faces, std::string& why, bool folding, bool less, Tried& tried)
 {
   const bool dbg  = std::getenv("NOSHAPE_SHELL_DEBUG") != nullptr;
   auto       last = std::chrono::steady_clock::now();
@@ -4225,7 +4235,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       faces_kept.emplace_back();
       Kept& K = faces_kept.back();
       if (!kept_of(f, t, run, K, why))
-        return false;
+        return tried.settled = true, false;
       if (auto b = occ::down_cast<Geom_BSplineSurface>(K.base); dbg && K.opened >= 0 && !b.IsNull())
         std::fprintf(stderr, "sheets:   opened: %d u spans, %d v spans, C%d C%d\n", b->NbUKnots() - 1, b->NbVKnots() - 1, b->IsCNu(1) ? (b->IsCNu(2) ? 2 : 1) : 0, b->IsCNv(1) ? (b->IsCNv(2) ? 2 : 1) : 0);
       if (dbg)
@@ -4233,7 +4243,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       continue;
     }
     if (BRepAdaptor_Surface(f).GetType() != GeomAbs_Plane)
-      return why = "a removed face not planar", false;
+      return tried.settled = true, why = "a removed face not planar", false;
     double u0, u1, v0, v1;
     BRepTools::UVBounds(f, u0, u1, v0, v1);
     BRepBuilderAPI_MakeFace mf(BRep_Tool::Surface(f), u0 - run, u1 + run, v0 - run, v1 + run, 1e-9);
@@ -4241,14 +4251,36 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
   }
   if (less)
   {
-    mark_dead(faces_kept, removed, t);
+    if (tried.dead.empty())
+    {
+      mark_dead(faces_kept, removed, t);
+      for (const Kept& K : faces_kept)
+        tried.dead.push_back(K.dead);
+    }
+    for (size_t k = 0; k < faces_kept.size(); ++k)
+      faces_kept[k].dead = tried.dead[k];
     if (std::none_of(faces_kept.begin(), faces_kept.end(), [](const Kept& K) { return K.dead; }))
-      return false;
+      return tried.settled = true, false;
+    // (Broken again where it was with all of them: after the other ways.)
+    if (folding && !tried.fault.empty() && std::none_of(faces_kept.begin(), faces_kept.end(), [&](const Kept& K) {
+          return K.dead && std::any_of(tried.fault.begin(), tried.fault.end(), [&](const TopoDS_Face& f) { return K.face.IsSame(f); });
+        }))
+    {
+      if (dbg)
+        std::fprintf(stderr, "sheets: none it broke at bounds no cavity: after the other ways\n");
+      return tried.waits = true, false;
+    }
     for (size_t k = 0; dbg && k < faces_kept.size(); ++k)
       if (faces_kept[k].dead)
         std::fprintf(stderr, "sheets:   face %zu's offset bounds no cavity\n", k);
     lap("dead");
   }
+  const auto broke_at = [&](std::initializer_list<const Kept*> by) {
+    tried.fault.clear();
+    for (const Kept* K : by)
+      tried.fault.push_back(K->face);
+    return false;
+  };
   // (Rings between two faces closed round them: their sheets end on one common edge where the faces run into each other
   // within 8 degrees anywhere.)
   std::vector<std::vector<Cut2d>>           cuts(faces_kept.size());
@@ -4307,7 +4339,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
           continue;
         Folds F;
         if (!folds_of(B, F, why))
-          return false;
+          return broke_at({&B});
         if (F.islands.empty())
           continue;
         double                          s0, s1;
@@ -4334,7 +4366,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       }
     }
     if (!open_at_fold(K, why, false, clear))
-      return false;
+      return broke_at({&K});
   }
   // (Closed faces that go on smoothly from one another are opened on one line.)
   for (bool more = true; more;)
@@ -4363,14 +4395,14 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       const int                       c = B.closed[0] ? 0 : 1;
       const occ::handle<Geom2d_Curve> pc = BRep_Tool::CurveOnSurface(e, B.face, s0, s1);
       if (!open_at(B, c, pc->Value(at).Coord(c + 1), why))
-        return false;
+        return broke_at({&B});
       more = true;
     }
     for (size_t k = 0; k < faces_kept.size() && !more; ++k)
       if (Kept& K = faces_kept[k]; !K.dead && (K.closed[0] || K.closed[1]))
       {
         if (!open_at_fold(K, why, true))
-          return false;
+          return broke_at({&K});
         more = K.opened >= 0;
       }
   }
@@ -4378,14 +4410,14 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
   {
     Folds F;
     if (!K.dead && !folds_of(K, F, why))
-      return false;
+      return broke_at({&K});
     K.folds = K.dead || F.any;
   }
   const bool plain = std::none_of(faces_kept.begin(), faces_kept.end(), [](const Kept& K) {
     return K.folds || ((K.closed[0] || K.closed[1] || K.opened >= 0) && BRepAdaptor_Surface(K.face, false).GetType() > GeomAbs_Torus);
   });
   if (folding && plain)
-    return settled = waits = true, why = "no face's offset folds, none is a free-form tube", false;
+    return tried.settled = tried.waits = true, why = "no face's offset folds, none is a free-form tube", false;
   for (Kept& K : faces_kept)
     if (!K.dead)
       end_at_corners(K, run, [&](const TopoDS_Edge& e) {
@@ -4476,7 +4508,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
         const occ::handle<Geom_Curve>   l   = line_on(KA->off, c[0], s0, s1);
         const occ::handle<Geom2d_Curve> pc[2] = {line_in(KA->off, c[0], s0, s1), line_in(KB->off, beside, s0, s1)};
         if (l.IsNull() || pc[0].IsNull() || pc[1].IsNull())
-          return why = "an offsets' common line not fitted", false;
+          return why = "an offsets' common line not fitted", broke_at({KA, KB});
         TopoDS_Edge one;
         bld.MakeEdge(one, l, off);
         bld.Range(one, s0, s1);
@@ -4532,7 +4564,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
               return true;
             },
             s0 - more, s1 + more, -run, t, wall.face))
-        return why = "a wall from a smooth edge failed", false;
+        return why = "a wall from a smooth edge failed", broke_at({&K});
       // (Its way out: off the removed face.)
       {
         const TopoDS_Face R = TopoDS::Face(at[0] >= 0 ? ef.FindFromIndex(i).Last() : ef.FindFromIndex(i).First());
@@ -4583,7 +4615,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
         if (double x; opened_on(e, *K, x))
           breaks.push_back(x);
       if (first == N && (breaks.empty() || std::abs(breaks.front() - breaks.back()) > 1e-6 * whole))
-        return why = "a closed face folds off its smooth end", false;
+        return why = "a closed face folds off its smooth end", broke_at({&A, &B});
       auto edge_of = [&](double in, double out) {
         for (int k = 0; k < 60; ++k)
           (regular(0.5 * (in + out)) ? in : out) = 0.5 * (in + out);
@@ -4633,7 +4665,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
           met                   = weld_of(e, A, B, w, why, inner);
         }
         if (!met)
-          return false;
+          return broke_at({&A, &B});
         if (dbg)
           std::fprintf(stderr, "sheets:   ring part solved, %.4f short\n", less);
         if (dbg)
@@ -4658,9 +4690,9 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     welds.emplace_back();
     Weld& w = welds.back();
     if (!weld_of(e, A, B, w, why))
-      return false;
+      return broke_at({&A, &B});
     if (!cut_weld(w, A, B))
-      return why = "a smooth ring not round its faces", false;
+      return why = "a smooth ring not round its faces", broke_at({&A, &B});
     for (int k = 0; k < 2; ++k)
     {
       const Kept&  K = k == 0 ? A : B;
@@ -4675,10 +4707,10 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     if (faces_kept[k].dead)
       continue;
     else if (rims[k][0] != nullptr || rims[k][1] != nullptr ? !halves_of(faces_kept[k], rims[k].data(), rim_side[k].data(), sheets, why) : !sheets_of(faces_kept[k], cuts[k], run, sheets, why))
-      return false;
+      return broke_at({&faces_kept[k]});
   meet_at_corners(sheets, 0.03 * t);
   if (!end_at_mitres(sheets, faces_kept, why))
-    return false;
+    return broke_at({});
   on_their_own(sheets, faces_kept);
   // (Coplanar faces' offsets: one sheet over them all.)
   auto out_of = [](const Sheet& q) {
@@ -4716,7 +4748,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       sheets.erase(sheets.begin() + (long)j);
     }
   lap("made");
-  settled = !plain;
+  tried.settled = !plain;
   NCollection_List<TopoDS_Shape> args;
   for (const Sheet& s : sheets)
     args.Append(s.face);
@@ -5298,16 +5330,90 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
   return true;
 }
 
+// Whether the face's offset may bound no cavity: every one of a few points over it lies nearer than the wall to a kept face.
+// (A sheet that bounds one says so by its first points, where looking for them all takes a tenth of a second.)
+static bool may_be_dead(const TopoDS_Face& f, const std::vector<std::pair<TopoDS_Face, Bnd_Box>>& kept, Spreads& spread, double t)
+{
+  const auto near_to = [&](const gp_Pnt& p, size_t k) {
+    if (kept[k].second.Distance(Bnd_Box(p, p)) >= t)
+      return false;
+    if (!spread[k])
+      spread[k] = std::make_unique<Spread>(kept[k].first);
+    if (spread[k]->at_least(p) >= 0.999 * t)
+      return false;
+    work_steps(10);
+    if (!spread[k]->at.empty())
+      return spread[k]->from(p) < 0.999 * t;
+    const BRepExtrema_DistShapeShape d(BRepBuilderAPI_MakeVertex(p).Vertex(), kept[k].first);
+    return d.IsDone() && d.Value() < 0.999 * t;
+  };
+  const BRepAdaptor_Surface on(f);
+  BRepTopAdaptor_FClass2d   in(f, 1e-9);
+  double                    u0, u1, v0, v1;
+  BRepTools::UVBounds(f, u0, u1, v0, v1);
+  size_t last = 0;
+  for (int i = 0; i < 81; ++i)
+  {
+    // (Its middle first.)
+    const int      m = (i + 40) % 81;
+    const gp_Pnt2d q(u0 + (u1 - u0) * (m % 9 + 0.5) / 9, v0 + (v1 - v0) * (m / 9 + 0.5) / 9);
+    gp_Pnt         p;
+    gp_Vec         du, dv;
+    if (in.Perform(q) == TopAbs_OUT)
+      continue;
+    on.D1(q.X(), q.Y(), p, du, dv);
+    const gp_Vec n = du.Crossed(dv);
+    if (n.Magnitude() < 1e-20)
+      continue;
+    p.Translate(n.Normalized() * (f.Orientation() == TopAbs_REVERSED ? t : -t));
+    bool covered = near_to(p, last);
+    for (size_t k = 0; k < kept.size() && !covered; ++k)
+      if (k != last && near_to(p, k))
+        covered = true, last = k;
+    if (!covered)
+      return false;
+  }
+  return true;
+}
+
 bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t, TopoDS_Shape& result,
-                     occ::handle<BRepTools_History>& history, std::vector<std::pair<TopoDS_Shape, TopoDS_Shape>>& faces, std::string& why, bool folding, bool& waits)
+                     occ::handle<BRepTools_History>& history, std::vector<std::pair<TopoDS_Shape, TopoDS_Shape>>& faces, std::string& why, SheetTry which, SheetTries& left)
 {
   // (A sheet that can't be made may be one the cavity never comes to. All of them first: a sheet run on past its face can
   // bound the cavity where the face's own offset doesn't. Where nothing folds the ordinary ways, a tenth of a second
   // quicker, come first; after them the second try is made even with all the sheets there.)
-  bool settled = false;
-  waits        = false;
-  return by_sheets(solid, removed, t, result, history, faces, why, folding, false, settled, waits) ||
-         (!settled && by_sheets(solid, removed, t, result, history, faces, why, folding, true, settled, waits));
+  const bool folding = which == SheetTry::Folding;
+  Tried      tried;
+  if (folding || left.all)
+  {
+    if (by_sheets(solid, removed, t, result, history, faces, why, folding, false, tried))
+      return true;
+    left = {tried.waits, tried.waits || !tried.settled, {}};
+    if (tried.waits || tried.settled)
+      return false;
+  }
+  tried.dead = left.dead;
+  if (folding && !tried.fault.empty())
+  {
+    // (Before the other ways only if the sheet it broke at may be one to leave out; else the same would break again.)
+    ShapeIMap rm;
+    for (const TopoDS_Shape& f : removed)
+      rm.Add(f);
+    std::vector<std::pair<TopoDS_Face, Bnd_Box>> kept;
+    for (TopExp_Explorer x(solid, TopAbs_FACE); x.More(); x.Next())
+      if (!rm.Contains(x.Current()))
+        kept.emplace_back(TopoDS::Face(x.Current()), Bnd_Box()), BRepBndLib::Add(x.Current(), kept.back().second);
+    Spreads spread(kept.size());
+    if (std::none_of(tried.fault.begin(), tried.fault.end(), [&](const TopoDS_Face& f) { return may_be_dead(f, kept, spread, t); }))
+    {
+      if (std::getenv("NOSHAPE_SHELL_DEBUG"))
+        std::fprintf(stderr, "sheets: the sheet it broke at bounds the cavity: after the other ways\n");
+      return false;
+    }
+  }
+  const bool ok = by_sheets(solid, removed, t, result, history, faces, why, folding, true, tried);
+  left          = {false, tried.waits, tried.dead};
+  return ok;
 }
 
 std::vector<double> sheet_distances(const TopoDS_Face& face, const std::vector<gp_Pnt>& points, bool threads)
