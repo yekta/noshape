@@ -15495,6 +15495,34 @@ bool outside_by_rays(IntCurvesFace_ShapeIntersector& faces, const gp_Pnt& p)
   return votes > 0;
 }
 
+// Whether `q`, half a wall outside a kept face's point `p`, is past the plane of a removed face near it (within a wall `t`)
+// where `p` isn't: a kept face that leans over the opening (a fillet round it) has its wall cut there.
+bool past_the_opening(const ShapeIMap& removed, const gp_Pnt& p, const gp_Pnt& q, double t)
+{
+  const TopoDS_Vertex at = BRepBuilderAPI_MakeVertex(q);
+  for (int i = 1; i <= removed.Extent(); ++i)
+  {
+    const TopoDS_Face&         f = TopoDS::Face(removed(i));
+    BRepExtrema_DistShapeShape near_it(at, f);
+    if (!near_it.IsDone() || near_it.NbSolution() < 1 || near_it.Value() > t)
+      continue;
+    const gp_Pnt        x = near_it.PointOnShape2(1);
+    BRepAdaptor_Surface s(f, false);
+    ShapeAnalysis_Surface sa(BRep_Tool::Surface(f));
+    const gp_Pnt2d      uv = sa.ValueOfUV(x, 1e-7);
+    gp_Pnt              o;
+    gp_Vec              du, dv;
+    s.D1(uv.X(), uv.Y(), o, du, dv);
+    gp_Vec n = du.Crossed(dv);
+    if (n.Magnitude() < 1e-20)
+      continue;
+    n = n.Normalized() * (f.Orientation() == TopAbs_REVERSED ? -1 : 1);
+    if (gp_Vec(x, q).Dot(n) > 1e-7 && gp_Vec(x, p).Dot(n) < 1e-7)
+      return true;
+  }
+  return false;
+}
+
 // Whether the result has material under every kept face, half a wall deep (a point the part has too thin a wall for is in
 // it or not by the part itself). Where the result still has the kept face, whole or that part of it, facing the same way,
 // it bounds material there: only the other points are looked at, a solid's classifier being slow. A point it finds outside
@@ -15588,10 +15616,10 @@ bool keeps_its_wall(const TopoDS_Shape& solid, const ShapeIMap& removed, const T
           continue;
         if (!through_result)
           through_result.emplace().Load(result, 1e-7);
-        if (outside_by_rays(*through_result, p))
-          missing = true;
-        else
+        if (!outside_by_rays(*through_result, p))
           ++inside_after_all;
+        else if (!(sign > 0 && past_the_opening(removed, p.Translated(-wall), p, t)))
+          missing = true;
       }
     }
   });
