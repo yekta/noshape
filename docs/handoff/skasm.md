@@ -1,10 +1,10 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-23 23:53 UTC. Read docs/DECISIONS.md
+Updated 2026-12-24 00:26 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 
-## Now (12-23 23:53 UTC; this part wins over what is below)
+## Now (12-24 00:26 UTC; this part wins over what is below)
 
 ### 0. State and order (lead 21:41: box and tangent fixes, then the solver change ALONE, then live2's new pairs; ordinary slot tickets, no SLOT_FIRST)
 1. **On main:** the stack (to 52a8dd4eab), effdd1f2 (Line chain), b71984447a, 76450ebb94 (dragged ends and level lines), c348edaf69 (a filleted corner takes no MIDPOINT on its own arc), 561083edc8 (the box fix).
@@ -31,6 +31,15 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
    shifts the outline by 2 mm); tilted s95; POINT-TOOL-JUMP-SNAP (P3). The take's own gaps: sk28-offset-loop-drag s22 (the click never arrived), offset-pick-hexagon s127 (both retakes match).
 8. Sessions are split with psui (relay 16:40): psui zoom, on-edges, hook; I flange, tilted, states. Scripts in /root/tmp/skasm: grow.py TAKE FROM TO (live's sketch as it grows), gd.py and tri.py (live beside ours; first copy the
    replay's json from spark ~/tmp/skasm/bis/APP to /root/tmp/skasm/o).
+11. **12-24 00:26, wins over 10:**
+   - agent/skasm-par2 now ends: 0ece7b6966 (fixup of the perpendicular 43166b0f2a: the matrix row wake/circle/tangent-line had "not at 6 px" without a live source; asked the lead whether the client's 15 px constant
+     is enough, and live2 for the number, RIM-TANGENT-REACH), 23f9bc086c (trim keeps one Coincident fewer), 800bf139de (Split drops the selection). All tests of sketch and scene green, the snap matrix green.
+   - The image library's rename (agent/skasm-brand in skasm-par) is QUEUED to land.
+   - hm1223-feel-bracket (vibe2, main's app): 38 of 176, nearly all from four causes: the two trims, Split, and s217 (a corner drag: live keeps the arc's end on the side's piece and grows the arc). s217's rule is uncommitted in skasm-nx
+     (`on_a_line` in solver.rs drag_weights, test `an_arcs_end_on_a_sides_piece_stays_when_its_centre_is_carried_along`); tests wait on ymini (unit skasm-t3, t3.log). Commit if green, else drop it. s222 (a drag from a dimension's
+     extension line commits nothing in live) is asked of live2 (DIM-EXTENSION-LINE-DRAG).
+   - spark's waiting app-sol has everything committed, not s217. lista/listb replay on vibe2 (units skasm-rpa, skasm-rpb).
+   - Script: /root/tmp/skasm/cdiff.py TAKE lists the steps where live's and our constraints, tool, selection or dimensions part.
 9. Untracked in skasm-nx, not to commit: live's recordings, zz-tilted-origin, tests/ui-parity/zz-solver-base.txt.
 10. **New at 23:53:**
    - The level circle is committed (8d03875870, sketch 71 + 265 green). All crate tests of HEAD run on ymini (perp.log); app-core and assembly-ui are green (brand.log).
