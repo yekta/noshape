@@ -136,7 +136,7 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
             .px(px(6.))
             .text_size(px(12.))
             .text_color(pal.text)
-            .when(bold, |d| d.font_weight(FontWeight::BOLD))
+            .when(bold, |d| d.font_weight(noshape_ui::bold()))
             .child(div().flex_1().min_w_0().truncate().child(label))
             .child(
                 div()

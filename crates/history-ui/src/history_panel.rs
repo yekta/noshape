@@ -81,7 +81,7 @@ fn page_more(r: &Row, version_id: Option<noshape_store::VersionId>, open: PageOp
                 .rounded(px(noshape_ui::t().radius.control))
                 .cursor_pointer()
                 .text_size(px(14.))
-                .font_weight(FontWeight::BOLD)
+                .font_weight(noshape_ui::bold())
                 .text_color(p().text)
                 .hover(|d| d.bg(rgb(0xd7d7d7)))
                 .child("•••")
@@ -633,7 +633,7 @@ impl HistoryPanel {
                     .text_size(px(11.))
                     .text_color(pal.text)
                     .cursor_pointer()
-                    .when(f == current, |d| d.font_weight(FontWeight::BOLD).bg(crate::theme::themed(0xb2ddf6, 0x092046)))
+                    .when(f == current, |d| d.font_weight(noshape_ui::bold()).bg(crate::theme::themed(0xb2ddf6, 0x092046)))
                     .map(noshape_ui::list_item)
                     .when(f != current, |d| d.hover(|d| d.bg(crate::theme::themed(0xdef1fb, 0x666666))))
                     .child(label)
@@ -1162,7 +1162,7 @@ fn publish_row(on: Rc<std::cell::Cell<bool>>, cx: &App) -> AnyElement {
         .border_color(noshape_ui::rule(rgb(0xeaeaea)))
         .cursor_pointer()
         .child(os::checkbox("publish-fs-box", "", checked))
-        .child(div().text_size(px(14.)).font_weight(FontWeight::BOLD).text_color(pal.text).child("Publish custom features and tables"))
+        .child(div().text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Publish custom features and tables"))
         .child(div().flex_1().text_size(px(14.)).italic().text_color(pal.text).child("Allow searches for published FeatureScript to find custom features and tables defined in this version"))
         .child(div().id("publish-fs-help").size(px(16.)).flex_none().tooltip(crate::ui::tooltip("Published custom features and tables can be found with the advanced search's Published FeatureScript criterion")).child(crate::assets::icon("help-faint", 16., cx)))
         .on_click(move |_, window, _| {
@@ -1205,7 +1205,7 @@ fn open_publish_dialog(doc: Entity<DocModel>, id: Option<noshape_store::VersionI
                     .line_height(px(21.))
                     .text_color(pal.text)
                     .child(div().child("Allow searches for published FeatureScript to find custom features and tables defined in this version"))
-                    .child(v_flex().mt(px(9.)).pl(px(7.)).child(div().h(px(22.)).pl(px(3.)).font_weight(FontWeight::BOLD).child("Requirements to publish:")).children(rows)),
+                    .child(v_flex().mt(px(9.)).pl(px(7.)).child(div().h(px(22.)).pl(px(3.)).font_weight(noshape_ui::bold()).child("Requirements to publish:")).children(rows)),
             )
             .footer(
                 os::modal_footer()
@@ -2239,7 +2239,7 @@ impl Render for HistoryPanel {
                     .pl(px(5.))
                     .pr(px(6.))
                     .joined().gap(px(4.))
-                    .child(div().flex_1().text_size(px(14.)).font_weight(FontWeight::BOLD).text_color(pal.text).child("Versions and history"))
+                    .child(div().flex_1().text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Versions and history"))
                     // Live order (document/22): release, create version, compare, ×.
                     // Release management: a candidate with the active tab's objects
                     // (Release__typical_release_workflow).
@@ -2454,6 +2454,7 @@ impl Render for HistoryPanel {
                     .bg(rgb(0xeeeeee))
                     .border_t_1()
                     .border_color(rgb(0xcccccc))
+                    .map(noshape_ui::page_foot)
                     .child(div().flex_1().text_size(px(12.)).text_color(pal.text_muted).child("Right-click on a row to perform actions"))
                     .child(crate::assets::icon("help-faint", 16., cx)),
             ))

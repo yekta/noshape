@@ -362,7 +362,7 @@ fn sort_by_name<T>(mut items: Vec<T>, name: impl Fn(&T) -> &String, desc: bool) 
 }
 
 fn insert_no_match(text: &'static str) -> Div {
-    div().debug_selector(|| "ins-no-match".into()).px(px(12.)).py(px(14.)).text_size(px(12.)).font_weight(gpui_kit::FontWeight::BOLD).text_color(gpui_kit::rgb(0x333333)).child(text)
+    div().debug_selector(|| "ins-no-match".into()).px(px(12.)).py(px(14.)).text_size(px(12.)).font_weight(noshape_ui::bold()).text_color(gpui_kit::rgb(0x333333)).child(text)
 }
 
 /// The amber warning on a fixed (or grounded) icon's lower right while more than one part is fixed (live2 errors-1119
@@ -6137,7 +6137,7 @@ impl AssemblyView {
             let tail = if hidden { " (Hidden)" } else { "" };
             let tooltip = Some(if err { format!("{} has error: {SAME_GROUP}{tail}", g.name) } else { format!("{}{tail}", g.name) });
             let row = self.feature_row(FeatureRow { id: g.id, open: editing, icon: icon_path("group"), name: g.name.clone(), ok: !err, inactive: g.suppressed, suppressed: g.suppressed, message: err.then(|| SAME_GROUP.to_string()), has_limits: false, hidden: Some(hidden), tooltip, flyout: None, implicit: vec![] }, cx);
-            let row = if editing { div().font_weight(FontWeight::BOLD).child(row).into_any_element() } else { row };
+            let row = if editing { div().font_weight(noshape_ui::bold()).child(row).into_any_element() } else { row };
             // Live's runner finds a group's row as an instance list row too (asm418-group-row-menu s14).
             let row = crate::ui_script::wrap_row(row, || format!("mate:{}", g.name));
             items.push((g.id, crate::ui_script::wrap_row(row, || format!("instance:{}", g.name))));
@@ -6152,7 +6152,7 @@ impl AssemblyView {
                 crate::ui::related_line(crate::ui::tree_row("rel-new", true))
                     .child(div().w(px(12.)))
                     .child(crate::assets::icon(&icon_path(relation_icon(kind)), 14., cx))
-                    .child(div().flex_1().truncate().font_weight(FontWeight::BOLD).child(crate::ui::user_text(name)))
+                    .child(div().flex_1().truncate().font_weight(noshape_ui::bold()).child(crate::ui::user_text(name)))
                     .into_any_element(),
             );
             mate_ids.push(MateId(u64::MAX));
@@ -6189,13 +6189,13 @@ impl AssemblyView {
             let row = if err {
                 let tooltip = Some(format!("{name} has error: {SAME_GROUP}"));
                 let row = self.feature_row(FeatureRow { id: MateId(u64::MAX), open: true, icon: icon_path("group"), name, ok: false, inactive: false, suppressed: false, message: Some(SAME_GROUP.to_string()), has_limits: false, hidden: None, tooltip, flyout: None, implicit: vec![] }, cx);
-                div().debug_selector(|| "group-new error".into()).font_weight(FontWeight::BOLD).child(row).into_any_element()
+                div().debug_selector(|| "group-new error".into()).font_weight(noshape_ui::bold()).child(row).into_any_element()
             } else {
                 // No line under it, unlike a new mate's; red until the first pick (live2 hm1222-grprow).
                 crate::ui::tree_row("group-new", true)
                     .debug_selector(|| if members.is_empty() { "group-new empty".into() } else { "group-new".into() })
                     .text_color(if members.is_empty() { pal.text_invalid } else { pal.text_faint })
-                    .font_weight(FontWeight::BOLD)
+                    .font_weight(noshape_ui::bold())
                     .child(div().w(px(12.)))
                     .child(crate::assets::icon(&icon_path("group"), 14., cx))
                     .child(div().flex_1().truncate().child(crate::ui::user_text(name)))
@@ -6387,6 +6387,7 @@ impl AssemblyView {
             .rounded(px(0.))
             .border_b_1()
             .border_color(gpui_kit::rgb(0xd7d7d7))
+            .map(noshape_ui::input_box)
             .tooltip("Mate type")
             .child(h_flex().w_full().child(div().flex_1().text_size(px(14.)).text_color(pal.text).child(t.name())).child(crate::ui::glyph("ui-caret-down", 8., pal.text)))
             .os_dropdown_menu("mate-hud-type-dd", true, move |mut menu, _, _| {
@@ -7049,7 +7050,7 @@ impl AssemblyView {
                 // The clicked checkbox keeps the keyboard (live asm-linear-relation-reverse).
                 this.ui.checkbox_focus = Some("Reverse direction");
                 cx.notify();
-            }))).child(div().flex_1()).child(div().mr(px(4.)).mb(px(3.)).child(div().size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(10.)).font_weight(FontWeight::BOLD).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x999999))))));
+            }))).child(div().flex_1()).child(div().mr(px(4.)).mb(px(3.)).child(div().size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(10.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x999999))))));
         v_flex()
             .id("relation-dialog")
             .w(px(220.))
@@ -7190,8 +7191,9 @@ impl AssemblyView {
                     .bg(gpui_kit::rgb(0xeeeeee))
                     .border_t_1()
                     .border_color(gpui_kit::rgb(0xcccccc))
+                    .map(noshape_ui::page_foot)
                     .child(div().flex_1().flex().justify_center().child(crate::assembly_hooks::variable_panel_footer(self.doc.clone(), self.tab, cx)))
-                    .child(div().size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(11.)).font_weight(FontWeight::BOLD).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0xaaaaaa)))),
+                    .child(div().size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(11.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0xaaaaaa)))),
             )
             .into_any_element()
     }

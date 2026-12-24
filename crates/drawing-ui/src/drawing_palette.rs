@@ -807,7 +807,7 @@ impl DrawingEditor {
                 // Live drawing-hole-callout-panel: "Tolerance: <type>".
                 .child(crate::ui_script::mark(div().ml(px(3.)).id("dp-tol-tip").debug_selector(|| "dp-tol-tip".into()), { let t = format!("Tolerance: {tol}"); move || format!("button:{t}") }).tooltip(crate::ui::tooltip(format!("Tolerance: {tol}"))).child(pbutton("dp-tol", tol_icon, 45., tol_items.clone(), false)))
                 .children(limit_word(d.tol).map(|w| div().debug_selector(|| "dp-limit-word".into()).w(px(33.)).pl(px(5.)).text_size(px(12.)).text_color(gpui_kit::rgb(0x333333)).child(w)))
-                .child(crate::ui_script::mark(crate::ui_script::mark(div().ml(px(4.)).debug_selector(|| "dp-units".into()).id("dp-units-tip"), || "button:Dimension units".into()), || "dropdown:Units".into()).tooltip(crate::ui::tooltip("Dimension units")).child(pbutton("dp-units", div().text_size(px(14.)).font_weight(FontWeight::BOLD).text_color(ink).child(unit_label).into_any_element(), 60., unit_items, false)))
+                .child(crate::ui_script::mark(crate::ui_script::mark(div().ml(px(4.)).debug_selector(|| "dp-units".into()).id("dp-units-tip"), || "button:Dimension units".into()), || "dropdown:Units".into()).tooltip(crate::ui::tooltip("Dimension units")).child(pbutton("dp-units", div().text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(ink).child(unit_label).into_any_element(), 60., unit_items, false)))
                 .child(crate::ui_script::mark(div().ml(px(4.)).child(field(&d.suffix, Some(80.), 30.)), || "field:Suffix".into()))
         };
         // The dual row (live asbdd-9, a dimension showing its dual): "[ 0.39 ▾
@@ -871,7 +871,7 @@ impl DrawingEditor {
                             .when(!hole, |e| e.child(pbutton("dp-dual-prec", div().into_any_element(), 20., prec_items, true))),
                     )
                     .child(div().w(px(50.)))
-                    .child(pbutton("dp-dual-unit", div().text_size(px(14.)).font_weight(FontWeight::BOLD).text_color(ink).child(unit_label).into_any_element(), 60., unit_items, false))
+                    .child(pbutton("dp-dual-unit", div().text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(ink).child(unit_label).into_any_element(), 60., unit_items, false))
                     .child(eye)
                     .child(bracket("]"))
                     .into_any_element(),

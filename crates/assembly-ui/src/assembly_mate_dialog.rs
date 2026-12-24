@@ -1113,7 +1113,7 @@ impl MateDialog {
                             cx.emit(MateDialogEvent::HoverField);
                         }
                     }))
-                    .when(bold, |d| d.font_weight(FontWeight::BOLD))
+                    .when(bold, |d| d.font_weight(noshape_ui::bold()))
                     .when(lost.is_some() || unresolved, |d| d.text_color(pal.text_invalid))
                     .when(self.dimmed.contains(&field), |d| d.text_color(gpui_kit::rgb(0x999999)))
                     .hover(|d| d.bg(pal.row_hover))
@@ -1550,7 +1550,7 @@ impl Render for MateDialog {
                                     .items_center()
                                     .justify_center()
                                     .text_size(px(10.))
-                                    .font_weight(FontWeight::BOLD)
+                                    .font_weight(noshape_ui::bold())
                                     
                                     .child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x999999))),
                             ),

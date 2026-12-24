@@ -205,7 +205,7 @@ impl DrawingEditor {
             if dragging_off && dragged == Some(i) {
                 continue;
             }
-            ruler = ruler.child(div().absolute().left(px_of(t.pos) - px(4.)).top(px(5.)).w(px(9.)).flex().justify_center().text_size(px(11.)).font_weight(FontWeight::BOLD).text_color(ink).child(glyph(t.kind)));
+            ruler = ruler.child(div().absolute().left(px_of(t.pos) - px(4.)).top(px(5.)).w(px(9.)).flex().justify_center().text_size(px(11.)).font_weight(noshape_ui::bold()).text_color(ink).child(glyph(t.kind)));
         }
         // Bounds, and the drag's mouse moves / release anywhere in the window.
         let bounds = self.ruler.bounds.clone();
@@ -265,7 +265,7 @@ impl DrawingEditor {
                     .border_1()
                     .border_color(noshape_ui::ink(gpui_kit::rgb(0x000000)))
                     .text_size(px(12.))
-                    .font_weight(FontWeight::BOLD)
+                    .font_weight(noshape_ui::bold())
                     .cursor_pointer()
                     .tooltip(crate::ui::tooltip(format!("Tab stop alignment: {}", kind.name())))
                     .child(glyph(kind))

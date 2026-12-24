@@ -4841,7 +4841,7 @@ impl PartStudioView {
         row = row
             // Live (dom dialog-sketch-text): a 25 px bold "B" and italic "I" in
             // #1651b0 (33 / 30 x 30 buttons), then the two flip icons (20 px, #1651b0 too).
-            .when(has_bold, |r| r.child(slot("sk-text-bold").child(crate::ui_script::mark(Button::new("sk-text-bold").child(div().text_size(px(25.)).font_weight(FontWeight::BOLD).text_color(gpui_kit::rgb(0x1651b0)).child("B")).ghost().w(px(33.)).h(px(30.)).selected(bold).tooltip("Bold").on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.set_text_style(TextStyle::Bold, cx))), || "button:Bold".into()))))
+            .when(has_bold, |r| r.child(slot("sk-text-bold").child(crate::ui_script::mark(Button::new("sk-text-bold").child(div().text_size(px(25.)).font_weight(noshape_ui::bold()).text_color(gpui_kit::rgb(0x1651b0)).child("B")).ghost().w(px(33.)).h(px(30.)).selected(bold).tooltip("Bold").on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.set_text_style(TextStyle::Bold, cx))), || "button:Bold".into()))))
             .when(has_italic, |r| r.child(slot("sk-text-italic").child(crate::ui_script::mark(Button::new("sk-text-italic").child(div().text_size(px(25.)).italic().text_color(gpui_kit::rgb(0x1651b0)).child("I")).ghost().w(px(30.)).h(px(30.)).selected(italic).tooltip("Italic").on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.set_text_style(TextStyle::Italic, cx))), || "button:Italic".into()))));
         if let Some((fh, fv)) = flips {
             row = row
@@ -5458,7 +5458,7 @@ impl PartStudioView {
                                 .text_size(px(18.))
                                 .text_color(gpui_kit::rgb(0x545454))
                                 .when_some(family.clone(), |d, f| d.font_family(f))
-                                .when(bold, |d| d.font_weight(FontWeight::BOLD))
+                                .when(bold, |d| d.font_weight(noshape_ui::bold()))
                                 .when(italic, |d| d.italic())
                                 .overflow_hidden()
                                 .child(preview),
@@ -5474,7 +5474,7 @@ impl PartStudioView {
                                 .border_color(gpui_kit::rgb(0x1651b0))
                                 .bg(crate::theme::p().panel)
                                 .when_some(family, |d, f| d.font_family(f))
-                                .when(bold, |d| d.font_weight(FontWeight::BOLD))
+                                .when(bold, |d| d.font_weight(noshape_ui::bold()))
                                 .when(italic, |d| d.italic())
                                 .flex()
                                 .flex_col()
@@ -5511,7 +5511,7 @@ impl PartStudioView {
                                 .pr(px(4.))
                                 .text_size(px(12.))
                                 .child(div().flex_1().text_color(if count > 250 { gpui_kit::rgb(0xaa252d) } else { gpui_kit::rgb(0x333333) }).child(format!("{count}/250 characters")))
-                                .child(div().size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(10.)).font_weight(FontWeight::BOLD).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x999999)))),
+                                .child(div().size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(10.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x999999)))),
                         )
                         .when_some(error, |this, error| this.child(div().px(px(4.)).text_size(px(12.)).text_color(gpui_kit::rgb(0xaa252d)).child(error))),
                 )

@@ -328,7 +328,7 @@ impl Render for PropagationDialog {
         let mut head = h_flex().bg(gpui_kit::rgb(0xeaeaea)).child(
             cell(298.)
                 .justify_center()
-                .font_weight(FontWeight::BOLD)
+                .font_weight(noshape_ui::bold())
                 .relative()
                 .child("References")
                 .child(div().absolute().right(px(8.)).child(crate::ui::os_checkbox("prop-all-refs", "", self.all(&*everything)).on_click(Self::toggler(everything.clone(), cx)))),
@@ -338,7 +338,7 @@ impl Render for PropagationDialog {
             head = head.child(
                 cell(298.)
                     .justify_center()
-                    .font_weight(FontWeight::BOLD)
+                    .font_weight(noshape_ui::bold())
                     .relative()
                     .child(div().absolute().left(px(8.)).child(crate::ui::os_checkbox(("prop-col", k), "", self.all(&*column)).on_click(Self::toggler(column.clone(), cx))))
                     .child(crate::ui::user_text(name.clone())),

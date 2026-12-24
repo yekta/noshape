@@ -487,7 +487,7 @@ fn open_modal((base, title): (String, SharedString), assembly: bool, parts_only:
                     .child(crate::os_ui::field_label("File name"))
                     .child(crate::part_studio_hooks::export_rules_link("ex-rules"))
                     .child(div().flex_1())
-                    .child(div().size(px(16.)).rounded_full().bg(gpui_kit::rgb(0x555555)).flex().items_center().justify_center().text_size(px(12.)).font_weight(FontWeight::BOLD).text_color(gpui_kit::rgb_static(0xffffff)).child("?")),
+                    .child(div().size(px(16.)).rounded_full().bg(gpui_kit::rgb(0x555555)).flex().items_center().justify_center().text_size(px(12.)).font_weight(noshape_ui::bold()).text_color(gpui_kit::rgb_static(0xffffff)).child("?")),
             )
             .child(crate::ui_script::mark(
                 div()

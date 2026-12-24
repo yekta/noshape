@@ -144,7 +144,7 @@ fn sled_look(d: Div) -> Div {
         .items_center()
         .justify_center()
         .text_size(px(10.))
-        .font_weight(FontWeight::BOLD)
+        .font_weight(noshape_ui::bold())
         .line_height(px(10.))
         .text_color(gpui_kit::rgb(0x333333))
         .child("•••")
@@ -325,7 +325,7 @@ pub fn panel<V: 'static>(
             .items_center()
             .text_size(px(14.))
             .line_height(px(21.))
-            .child(div().font_weight(FontWeight::BOLD).child("All items are already in the toolbar"))
+            .child(div().font_weight(noshape_ui::bold()).child("All items are already in the toolbar"))
             .child("Drop items here to remove them from the toolbar")
             .into_any_element()
     } else {
@@ -344,7 +344,7 @@ pub fn panel<V: 'static>(
                 .px(px(3.))
                 .bg(gpui_kit::rgb(0xffffff))
                 .shadow(shadow(0., 1.))
-                .child(div().flex_1().p(px(5.)).text_size(px(14.)).font_weight(FontWeight::BOLD).line_height(px(21.)).child("Tools"))
+                .child(div().flex_1().p(px(5.)).text_size(px(14.)).font_weight(noshape_ui::bold()).line_height(px(21.)).child("Tools"))
                 .child(div().w(px(198.)).mt(px(1.)).mr(px(3.)).child(Input::new(&c.search).small().h(px(30.)).text_size(px(14.)).pl(px(5.)))),
         )
         .child(body)

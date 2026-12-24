@@ -395,6 +395,7 @@ fn config_box(ctx: &Rows, id: TabId, key: &(Option<std::path::PathBuf>, TabId), 
                             .h(px(26.))
                             .border_b_1()
                             .border_color(rgb(0xcccccc))
+                            .map(noshape_ui::input_box)
                             .cursor_pointer()
                             .child(div().flex_1().text_size(px(14.)).child(label))
                             .child(crate::ui::glyph("ui-caret-down", 10., pal.text)),
@@ -1203,6 +1204,7 @@ pub fn readonly_table(doc: &Entity<DocModel>, target: InsertTarget, r: &StudioRe
                     .bg(rgb(HEAD_BG))
                     .border_1()
                     .border_color(noshape_ui::rule(rgb(RULE)))
+                    .map(noshape_ui::page_head)
                     .child(crate::ui::glyph("ui-chevron-down", 11., pal.text))
                     .child(div().text_size(px(16.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child(title))
                     .child(div().flex_1())
@@ -1214,7 +1216,7 @@ pub fn readonly_table(doc: &Entity<DocModel>, target: InsertTarget, r: &StudioRe
                     .border_color(noshape_ui::rule(rgb(RULE)))
                     .bg(rgb(HEAD_BG))
                     .text_size(px(14.))
-                    .font_weight(FontWeight::BOLD)
+                    .font_weight(noshape_ui::bold())
                     .text_color(pal.text)
                     .children(["Name", "Variable type", "Value", "Description"].into_iter().enumerate().map(|(c, h)| cell(c).justify_center().child(h))),
             )

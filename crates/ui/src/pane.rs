@@ -102,3 +102,21 @@ pub fn page_notice<E: Styled>(mut note: E) -> E {
 pub fn key_chip<E: Styled>(key: E) -> E {
     if floating() { key_fill(key).border_color(gpui_kit::transparent_black()) } else { key }
 }
+
+/// The bar over a pane's table or section: its name and its buttons.
+pub fn page_head<E: Styled>(bar: E) -> E {
+    if !floating() {
+        return bar;
+    }
+    let line = px(t().size.border);
+    bar.bg(gpui_kit::transparent_black()).border(px(0.)).border_b(line).border_color(paint(t().border.subtle))
+}
+
+/// The bar of buttons at a pane's bottom.
+pub fn page_foot<E: Styled>(bar: E) -> E {
+    if !floating() {
+        return bar;
+    }
+    let line = px(t().size.border);
+    bar.bg(gpui_kit::transparent_black()).border(px(0.)).border_t(line).border_color(paint(t().border.subtle))
+}

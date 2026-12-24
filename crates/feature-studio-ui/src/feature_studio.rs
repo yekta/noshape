@@ -1039,7 +1039,7 @@ impl FeatureStudioView {
                                 .bg(bg)
                                 .overflow_hidden()
                                 .group_hover("fs-prof-line", |d| d.w(px(40.)))
-                                .child(div().invisible().group_hover("fs-prof-line", |d| d.visible()).px(px(2.)).text_size(px(11.2)).font_weight(FontWeight::BOLD).text_color(rgb(0x333333)).whitespace_nowrap().child(label)),
+                                .child(div().invisible().group_hover("fs-prof-line", |d| d.visible()).px(px(2.)).text_size(px(11.2)).font_weight(noshape_ui::bold()).text_color(rgb(0x333333)).whitespace_nowrap().child(label)),
                         )
                         .into_any_element(),
                 );

@@ -1280,7 +1280,7 @@ impl DrawingEditor {
         // A search that matches nothing (live2 errors-1119-asmdrw: bold 12 px #333).
         let searched = self.chooser.search.as_ref().is_some_and(|s| !s.read(cx).value().trim().is_empty());
         if !any && has_tabs && tab == 0 && searched {
-            list = list.child(div().id("dr-ch-no-match").debug_selector(|| "dr-ch-no-match".into()).p_2().text_size(px(12.)).font_weight(FontWeight::BOLD).text_color(gpui_kit::rgb(0x333333)).child(NO_SEARCH_MATCH));
+            list = list.child(div().id("dr-ch-no-match").debug_selector(|| "dr-ch-no-match".into()).p_2().text_size(px(12.)).font_weight(noshape_ui::bold()).text_color(gpui_kit::rgb(0x333333)).child(NO_SEARCH_MATCH));
         }
         // Only the kinds the document has (live: Part Studios and Parts always).
         let mut present = F_STUDIOS | F_PARTS;

@@ -345,7 +345,7 @@ impl FsSearchPane {
                         parts = parts.child(h.text[at..s].to_string());
                     }
                     if m.end > s {
-                        parts = parts.child(div().font_weight(FontWeight::BOLD).child(h.text[s..m.end].to_string()));
+                        parts = parts.child(div().font_weight(noshape_ui::bold()).child(h.text[s..m.end].to_string()));
                     }
                     at = m.end.max(at);
                 }

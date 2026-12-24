@@ -97,7 +97,7 @@ pub fn template_list(t: &RevisionTemplate, on_saved: OnSaved, cx: &App) -> AnyEl
     let label = h_flex()
         .items_end()
         .gap(px(4.))
-        .child(div().text_size(px(14.)).font_weight(FontWeight::BOLD).text_color(pal.text).child("Revision table template"))
+        .child(div().text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Revision table template"))
         .child(div().id("rt-template-help").child(crate::assets::icon("help-gray", 20., cx)).tooltip(crate::ui::tooltip("Edit the template for the revision table in a Drawing.")));
     // Bootstrap row: col-3 | col-7 | col-1 of the 1000 px list, 20 px in.
     let (name_w, cols_w) = (240., 560.);
@@ -107,7 +107,7 @@ pub fn template_list(t: &RevisionTemplate, on_saved: OnSaved, cx: &App) -> AnyEl
         .border_b_1()
         .border_color(rgb(0xdddddd))
         .text_size(px(14.))
-        .font_weight(FontWeight::BOLD)
+        .font_weight(noshape_ui::bold())
         .text_color(pal.text)
         .child(div().w(px(name_w)).child("Name"))
         .child(div().w(px(cols_w)).child("Columns"));

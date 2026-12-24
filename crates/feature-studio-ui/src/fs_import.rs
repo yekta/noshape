@@ -297,7 +297,7 @@ impl Render for ImportPanel {
             .pr(px(6.))
             .border_b_1()
             .border_color(noshape_ui::rule(rgb(LINE)))
-            .child(div().flex_1().text_size(px(12.)).font_weight(FontWeight::BOLD).text_color(pal.text).child("Import"))
+            .child(div().flex_1().text_size(px(12.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Import"))
             .child(div().id("fsimp-close").map(|d| crate::ui_script::mark(d, || "button:Close import".into())).cursor_pointer().child(os::glyph(os::GLYPH_CLOSE, 14., pal.text_faint)).on_click(cx.listener(|_, _: &ClickEvent, _, cx| cx.emit(ImportEvent::Close))));
         let sources = h_flex()
             .h(px(28.))
@@ -438,7 +438,7 @@ impl Render for ImportPanel {
         let rows = self.rows(cx);
         let mut list = v_flex().id("fsimp-rows").flex_1().min_h_0().overflow_y_scroll();
         if rows.is_empty() {
-            list = list.child(div().px(px(10.)).py(px(8.)).text_size(px(12.)).font_weight(FontWeight::BOLD).text_color(pal.text).child(format!("No {} available.", self.kind.label().to_lowercase())));
+            list = list.child(div().px(px(10.)).py(px(8.)).text_size(px(12.)).font_weight(noshape_ui::bold()).text_color(pal.text).child(format!("No {} available.", self.kind.label().to_lowercase())));
         }
         // As live's recorder reads the panel (the Insert Variable Studio picker's): the document tabs, then the kinds;
         // the search box by its placeholder, a row per element.

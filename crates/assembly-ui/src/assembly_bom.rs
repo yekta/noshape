@@ -280,6 +280,7 @@ impl AssemblyView {
             .bg(head_bg)
             .border_1()
             .border_color(border)
+            .map(noshape_ui::page_head)
             .text_size(px(14.))
             .text_color(rgb(0x333333))
             .child(div().pr(px(10.)).child("BOM type:"))
@@ -348,7 +349,7 @@ impl AssemblyView {
         };
         // Selected cell: its column header and its row's Item go #d7d7d7.
         let sel_col = selected.map(|(_, c)| c);
-        let mut head = h_flex().items_start().border_l_1().border_color(border).bg(head_bg).font_weight(FontWeight::BOLD);
+        let mut head = h_flex().items_start().border_l_1().border_color(border).bg(head_bg).font_weight(noshape_ui::bold());
         for c in &s.columns {
             let menu = self.bom_header_menu(*c, &s, view.clone());
             let label = div().truncate().child(c.label());
@@ -382,12 +383,12 @@ impl AssemblyView {
                 let mut el = cell(col_w(c))
                     .id(SharedString::from(format!("bom-{r}-{c:?}")))
                     .relative()
-                    .when(frozen, |d| d.bg(if selected.is_some_and(|(sr, _)| sr == r) { rgb(0xd7d7d7) } else { head_bg }).font_weight(FontWeight::BOLD))
+                    .when(frozen, |d| d.bg(if selected.is_some_and(|(sr, _)| sr == r) { rgb(0xd7d7d7) } else { head_bg }).font_weight(noshape_ui::bold()))
                     .when(!frozen && !can_edit, |d| d.bg(rgb(0xf5f5f5)))
                     // Editable cells: white, dark `#1c1c1c` (live dark/dk-942).
                     .when(!frozen && can_edit, |d| d.bg(pal.bg_senary))
                     .when(missing, |d| d.bg(rgb(0xf9ebec)))
-                    .when(line.top_level, |d| d.font_weight(FontWeight::BOLD))
+                    .when(line.top_level, |d| d.font_weight(noshape_ui::bold()))
                     .when(is_sel, |d| d.border_2().border_color(rgb(0x1651b0)));
                 if let Some((_, _, st)) = editing.as_ref().filter(|(er, ec, _)| *er == r && ec == c) {
                     rows_cell_input(&mut el, st);
@@ -512,8 +513,9 @@ impl AssemblyView {
                     .border_t_1()
                     .border_l_1()
                     .border_color(rgb(0xcccccc))
+                    .map(noshape_ui::page_foot)
                     .child(div().flex_1())
-                    .child(div().pr(px(10.)).child(div().size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(11.)).font_weight(FontWeight::BOLD).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0xaaaaaa))))),
+                    .child(div().pr(px(10.)).child(div().size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(11.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0xaaaaaa))))),
             )
             .text_color(pal.text)
             .into_any_element()

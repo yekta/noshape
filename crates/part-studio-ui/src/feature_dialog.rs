@@ -1544,7 +1544,7 @@ impl FeatureDialog {
             .cursor_pointer()
             .tooltip(crate::ui::tooltip(if on { "Done reordering" } else { "Reorder items" }))
             .child(if on {
-                div().text_size(px(11.)).font_weight(FontWeight::BOLD).text_color(gpui_kit::rgb(0xaaaaaa)).child("DONE").into_any_element()
+                div().text_size(px(11.)).font_weight(noshape_ui::bold()).text_color(gpui_kit::rgb(0xaaaaaa)).child("DONE").into_any_element()
             } else {
                 crate::ui::glyph("reorder-items-button", 16., gpui_kit::rgb(0x888888)).into_any_element()
             })
@@ -4734,7 +4734,7 @@ impl FeatureDialog {
                                         .debug_selector(|| format!("clear-{path}"))
                                         .px(px(4.))
                                         .text_size(px(11.))
-                                        .font_weight(FontWeight::BOLD)
+                                        .font_weight(noshape_ui::bold())
                                         .text_color(gpui_kit::rgb(0x555555))
                                         .cursor_pointer()
                                         .tooltip(crate::ui::tooltip("Clear all items"))

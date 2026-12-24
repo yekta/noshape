@@ -334,6 +334,7 @@ impl DrawingEditor {
                 .h(px(24.))
                 .border_b_1()
                 .border_color(noshape_ui::rule(gpui_kit::rgb(0x999999)))
+                .map(noshape_ui::input_box)
                 .text_size(px(16.))
                 .on_mouse_down(
                     MouseButton::Left,
@@ -506,6 +507,7 @@ impl DrawingEditor {
                 .h(px(28.))
                 .border_b_1()
                 .border_color(noshape_ui::rule(gpui_kit::rgb(0x999999)))
+                .map(noshape_ui::input_box)
                 .text_size(px(14.))
                 .on_mouse_down(
                     MouseButton::Left,

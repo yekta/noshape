@@ -1128,7 +1128,7 @@ impl StartView {
                 .gap(px(14.))
                 .bg(rgb(0xf0f0f0))
                 .text_size(px(14.))
-                .child(div().font_weight(FontWeight::BOLD).text_color(pal.text).child(format!("{} items will be moved.", items.len())))
+                .child(div().font_weight(noshape_ui::bold()).text_color(pal.text).child(format!("{} items will be moved.", items.len())))
                 .child(div().id("move-details").cursor_pointer().text_color(pal.info_text).hover(|d| d.underline()).child(if shown.get() { "Hide details" } else { "Show details" }).on_click(move |_, window, _| {
                     s2.set(!s2.get());
                     window.refresh();
@@ -1642,7 +1642,7 @@ impl StartView {
                             h_flex()
                                 .gap(px(10.))
                                 .text_size(px(14.))
-                                .child(div().font_weight(FontWeight::BOLD).text_color(pal.text).child(count))
+                                .child(div().font_weight(noshape_ui::bold()).text_color(pal.text).child(count))
                                 .child(
                                     div()
                                         .id("trash-details")
@@ -1732,7 +1732,7 @@ impl StartView {
             os::modal_doc_page(dialog, "Delete forever?", 598.)
                 .child(
                     os::modal_body()
-                        .child(div().text_size(px(14.)).font_weight(FontWeight::BOLD).text_color(pal.text).child("1 selection will be permanently deleted from your trash; you can't undo this action."))
+                        .child(div().text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("1 selection will be permanently deleted from your trash; you can't undo this action."))
                         .child(Self::selection_box(&[(PathBuf::new(), item.name.clone(), item.folder)], cx)),
                 )
                 .footer(os::modal_footer().child(os::modal_ok(os::danger_button("ok", "Delete forever", cx))).child(os::modal_cancel(os::cancel_button("cancel", "Cancel", cx))))
@@ -1762,7 +1762,7 @@ impl StartView {
             let pal = p();
             let view = view.clone();
             os::modal_doc_page(dialog, "Empty trash?", 598.)
-                .child(os::modal_body().child(div().text_size(px(14.)).font_weight(FontWeight::BOLD).text_color(pal.text).child("This will permanently delete all items from your trash; you can't undo this action.")))
+                .child(os::modal_body().child(div().text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("This will permanently delete all items from your trash; you can't undo this action.")))
                 .footer(os::modal_footer().child(os::modal_ok(os::danger_button("ok", "Empty trash", cx))).child(os::modal_cancel(os::cancel_button("cancel", "Cancel", cx))))
                 .on_ok(move |_, window, cx| {
                     view.update(cx, |this, cx| {
@@ -4223,7 +4223,7 @@ impl StartView {
                     Some(at) if h.name.is_char_boundary(at) && h.name.is_char_boundary(at + needle.len()) => h_flex()
                         .min_w_0()
                         .child(div().flex_none().child(h.name[..at].to_string()))
-                        .child(div().flex_none().font_weight(FontWeight::BOLD).child(h.name[at..at + needle.len()].to_string()))
+                        .child(div().flex_none().font_weight(noshape_ui::bold()).child(h.name[at..at + needle.len()].to_string()))
                         .child(div().min_w_0().truncate().child(h.name[at + needle.len()..].to_string())),
                     _ => h_flex().min_w_0().child(div().min_w_0().truncate().child(h.name.clone())),
                 };
@@ -4599,7 +4599,7 @@ impl StartView {
                             div()
                                 .id("learning-center")
                                 .cursor_pointer()
-                                .font_weight(FontWeight::BOLD)
+                                .font_weight(noshape_ui::bold())
                                 .underline()
                                 .child("Learning Center.")
                                 .on_click(|_, _, cx| noshape_app_core::help::open("noshape help", cx)),
@@ -4904,7 +4904,7 @@ impl Render for DocsDrag {
                 .bg(noshape_ui::chosen(rgb(0xb2ddf6)))
                 .shadow_md()
                 .text_size(px(14.))
-                .font_weight(FontWeight::BOLD)
+                .font_weight(noshape_ui::bold())
                 .text_color(pal.text)
                 .child(os::glyph(if self.over.get() { GLYPH_DRAG_MOVE } else { GLYPH_DRAG_NO }, 18., pal.text))
                 .child(crate::ui::user_text(label)),

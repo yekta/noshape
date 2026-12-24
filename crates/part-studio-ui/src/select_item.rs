@@ -1334,7 +1334,7 @@ impl SelectItemPanel {
                             v_flex()
                                 .flex_1()
                                 .min_w_0()
-                                .child(h_flex().text_size(px(14.)).child(a).child(div().font_weight(FontWeight::BOLD).child(m)).child(b))
+                                .child(h_flex().text_size(px(14.)).child(a).child(div().font_weight(noshape_ui::bold()).child(m)).child(b))
                                 .child(div().truncate().italic().text_size(px(13.)).text_color(gpui_kit::rgb(0x999999)).child(format!("{} - {s}", frame_library::LIBRARY))),
                         )
                         .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.jump_frame(s, p, window, cx))),
@@ -2438,7 +2438,7 @@ fn library_results(id: &'static str, query: &str, rows: Vec<LibraryRow>, (at, to
                         v_flex()
                             .flex_1()
                             .min_w_0()
-                            .child(h_flex().text_size(px(14.)).text_color(ink).child(a).child(div().font_weight(FontWeight::BOLD).child(m)).child(b))
+                            .child(h_flex().text_size(px(14.)).text_color(ink).child(a).child(div().font_weight(noshape_ui::bold()).child(m)).child(b))
                             .child(h_flex().gap(px(4.)).italic().text_size(px(14.)).text_color(ink).opacity(0.5).whitespace_nowrap().overflow_hidden().child(div().flex_none().child(hit.root.clone())).child(div().flex_none().child(crumbs))),
                     )
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| pick(this, i, cx))),

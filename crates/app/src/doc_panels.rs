@@ -32,7 +32,7 @@ fn panel_header(title: &'static str) -> Div {
         .border_t_1()
         .border_b_1()
         .border_color(gpui_kit::rgb(0xd7d7d7))
-        .child(div().flex_1().text_size(px(14.)).line_height(px(21.)).font_weight(FontWeight::BOLD).text_color(pal.text).child(title))
+        .child(div().flex_1().text_size(px(14.)).line_height(px(21.)).font_weight(noshape_ui::bold()).text_color(pal.text).child(title))
 }
 
 /// A 20 px header icon with a tooltip.
@@ -207,7 +207,7 @@ pub(crate) fn markdown(src: &str) -> Div {
             out = flush(out, &mut para);
         } else if let Some((m, size)) = heading {
             out = flush(out, &mut para);
-            out = out.child(div().text_size(px(size)).font_weight(FontWeight::BOLD).child(inline(&t[m.len()..])));
+            out = out.child(div().text_size(px(size)).font_weight(noshape_ui::bold()).child(inline(&t[m.len()..])));
         } else if let Some(rest) = bullet {
             out = flush(out, &mut para);
             out = out.child(h_flex().items_start().gap(px(8.)).pl(px(10.)).text_size(px(14.)).line_height(px(21.)).child("•").child(div().flex_1().min_w_0().child(inline(rest))));
@@ -371,7 +371,7 @@ impl PerformancePanel {
                 .border_r_1()
                 .border_color(line)
                 .cursor_pointer()
-                .child(div().flex_1().px(px(6.)).text_size(px(12.)).font_weight(FontWeight::BOLD).child(label))
+                .child(div().flex_1().px(px(6.)).text_size(px(12.)).font_weight(noshape_ui::bold()).child(label))
                 .child(div().size(px(30.)).flex().items_center().justify_center().children(icon.map(|i| crate::ui::glyph(i, 20., pal.text))))
                 .on_click(cx.listener(move |this, _, _, cx| {
                     let (n, d) = this.sort.get(key).copied().unwrap_or((false, true));

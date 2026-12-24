@@ -975,6 +975,7 @@ impl VariableStudioView {
             .bg(rgb(0xeeeeee))
             .border_t_1()
             .border_color(rgb(0xcccccc))
+            .map(noshape_ui::page_foot)
             .child(
                 Button::new("vs-insert-all")
                     .map(|d| crate::ui_script::mark(d, || "checkbox:Insert into all Part Studios and Assemblies".into()))
@@ -1076,7 +1077,7 @@ impl VariableStudioView {
                             .rounded(noshape_ui::corner(5.25))
                             .text_size(px(14.))
                             .text_color(pal.info_text)
-                            .child(div().font_weight(FontWeight::BOLD).child(title))
+                            .child(div().font_weight(noshape_ui::bold()).child(title))
                             .child(div().child(body))
                             .map(|d| crate::ui_script::mark_message(d, || format!("{title} {body} Learn more about Variable Studios")))
                             .child(
@@ -1340,7 +1341,7 @@ impl VariableStudioView {
                             .child(cell_input(&expr))
                             // (26 px, 2 px above the cell, its right 46 px in from the cell's: live vs2-hash; light #d0dbe5, dark #4b5761: fv-1121 dark.)
                             .when(!old_value.is_empty(), |d| {
-                                d.child(div().debug_selector(|| "vs-old-value".into()).absolute().top(px(-30.)).right(px(45.)).h(px(26.)).px(px(5.)).flex().items_center().bg(pal.tooltip).text_color(pal.text).text_size(px(11.)).font_weight(FontWeight::BOLD).whitespace_nowrap().child(old_value.clone()))
+                                d.child(div().debug_selector(|| "vs-old-value".into()).absolute().top(px(-30.)).right(px(45.)).h(px(26.)).px(px(5.)).flex().items_center().bg(pal.tooltip).text_color(pal.text).text_size(px(11.)).font_weight(noshape_ui::bold()).whitespace_nowrap().child(old_value.clone()))
                             })
                             .children(list),
                     )
@@ -1609,6 +1610,7 @@ impl VariableStudioView {
                     .bg(pal.table_header)
                     .border_1()
                     .border_color(noshape_ui::rule(rgb(RULE)))
+                    .map(noshape_ui::page_head)
                     .child(
                         h_flex()
                             .id("vs-collapse")
@@ -1723,7 +1725,7 @@ impl VariableStudioView {
                         .border_color(noshape_ui::rule(rgb(RULE)))
                         .bg(pal.table_header)
                         .text_size(px(14.))
-                        .font_weight(FontWeight::BOLD)
+                        .font_weight(noshape_ui::bold())
                         .text_color(pal.text)
                         .children(["Name", "Variable type", "Value", "Description"].into_iter().enumerate().map(|(c, h)| {
                             let dragging = self.col_drag.is_some_and(|d| d.0 == c);

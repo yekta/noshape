@@ -355,6 +355,7 @@ impl PartStudioView {
                         .justify_between()
                         .border_b_1()
                         .border_color(rgb(0xcccccc))
+                        .map(noshape_ui::input_box)
                         .cursor_pointer()
                         .text_size(px(13.33))
                         .relative()

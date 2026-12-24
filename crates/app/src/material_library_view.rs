@@ -92,7 +92,7 @@ fn confirm(doc: Entity<DocModel>, tab: TabId, lib: MaterialLibrary, window: &mut
     window.open_dialog(cx, move |dialog, _, cx| {
         let pal = p();
         let header: Vec<String> = ["Category", "Name", "Density [kg/m^3]"].iter().map(|s| s.to_string()).chain(lib.extra_columns.iter().cloned()).collect();
-        let cell = |t: String, bold: bool| div().w(px(110.)).flex_none().px(px(5.)).py(px(4.)).text_size(px(14.)).text_color(pal.text).when(bold, |d| d.font_weight(FontWeight::BOLD)).child(t);
+        let cell = |t: String, bold: bool| div().w(px(110.)).flex_none().px(px(5.)).py(px(4.)).text_size(px(14.)).text_color(pal.text).when(bold, |d| d.font_weight(noshape_ui::bold())).child(t);
         let head = h_flex().items_end().children(header.into_iter().map(|h| cell(h, true)));
         let rows = lib.materials.iter().map(|m| {
             h_flex().items_start().child(cell(m.category.clone(), false)).child(cell(m.name.clone(), false)).child(cell(format!("{}", m.density), false)).children(m.extra.iter().map(|e| cell(e.clone(), false)))
@@ -224,6 +224,7 @@ impl Render for MaterialLibraryView {
                     .h(px(36.))
                     .px(px(6.))
                     .bg(rgb(0xeaeaea))
+                    .map(noshape_ui::page_head)
                     .child(div().flex_1().text_size(px(16.)).text_color(pal.text).child(crate::ui::user_text(name)))
                     .child(div().w(px(170.)).child(Input::new(&self.filter).h(px(26.)).text_size(px(14.)))),
             )

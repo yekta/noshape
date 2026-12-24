@@ -90,7 +90,7 @@ impl Render for InstanceDrag {
     /// (asm-feel3-1118).
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
         div().pl(self.offset.x + px(30.)).pt(self.offset.y + px(5.)).child(
-            div().px(px(12.)).h(px(24.)).flex().items_center().rounded_full().bg(rgb(LIST_DROP)).text_size(px(14.)).font_weight(FontWeight::BOLD).text_color(rgb(0xffffff)).child(crate::ui::user_text(self.label.clone())),
+            div().px(px(12.)).h(px(24.)).flex().items_center().rounded_full().bg(rgb(LIST_DROP)).text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(rgb(0xffffff)).child(crate::ui::user_text(self.label.clone())),
         )
     }
 }
@@ -4219,7 +4219,7 @@ impl AssemblyView {
                     .h(px(28.))
                     .mx(px(-3.))
                     .child(div().w(px(84.)).flex_none().pl(px(5.)).whitespace_nowrap().text_size(px(12.)).text_color(pal.text_muted).child("Playback type"))
-                    .child(div().id("anim-playback-field").w(px(110.)).flex_none().border_b_1().border_color(gpui_kit::rgb(0xd7d7d7)).tooltip(crate::ui::tooltip("Playback type")).child(playback))
+                    .child(div().id("anim-playback-field").w(px(110.)).flex_none().border_b_1().border_color(gpui_kit::rgb(0xd7d7d7)).map(noshape_ui::input_box).tooltip(crate::ui::tooltip("Playback type")).child(playback))
                     // Live2 (REQUESTS 18:30): an icon button, its tooltip "Reverse playback".
                     .child(icon_btn("anim-reverse", "flip-circular-opposite", "Reverse playback", reversed).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         if let Some(a) = &mut this.anim {
@@ -4247,7 +4247,7 @@ impl AssemblyView {
                         }
                     })))
                     .child(div().flex_1())
-                    .child(div().size(px(14.)).mr(px(4.)).rounded_full().flex().items_center().justify_center().text_size(px(10.)).font_weight(FontWeight::BOLD).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x999999)))),
+                    .child(div().size(px(14.)).mr(px(4.)).rounded_full().flex().items_center().justify_center().text_size(px(10.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x999999)))),
             );
         // Live dom dialog-animate: 220 px, the plain grey ×.
         Self::panel_frame_with("Animate mate", body, cx.listener(|this, _: &ClickEvent, window, cx| this.close_animation(window, cx)), "anim-close", true).w(px(220.)).into_any_element()
@@ -4620,7 +4620,7 @@ impl AssemblyView {
             .pb(px(2.))
             // The Instances field is active while the dialog is open.
             .child(div().px(px(3.)).pt(px(5.)).child(crate::os_ui::query_box("grp-instances", "Instances", true, rows)))
-            .child(h_flex().justify_end().px(px(4.)).pt(px(4.)).pb(px(2.)).child(div().size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(10.)).font_weight(FontWeight::BOLD).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x999999)))));
+            .child(h_flex().justify_end().px(px(4.)).pt(px(4.)).pb(px(2.)).child(div().size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(10.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x999999)))));
         v_flex()
             .id("group-dialog")
             .w(px(220.))
@@ -4774,7 +4774,7 @@ impl AssemblyView {
                     .pr(px(20.))
                     .cursor_pointer()
                     .when(k % 2 == 1, |d| d.bg(gpui_kit::rgba(0xffffff59)))
-                    .child(div().truncate().text_size(px(13.33)).text_color(pal.text).when(k == ix, |d| d.font_weight(FontWeight::BOLD)).child(labels[k].clone()))
+                    .child(div().truncate().text_size(px(13.33)).text_color(pal.text).when(k == ix, |d| d.font_weight(noshape_ui::bold())).child(labels[k].clone()))
                     // Hovering a row pre-highlights its entity or instance.
                     .on_hover(cx.listener(move |this, h: &bool, _, cx| {
                         match &hover_row {
@@ -6528,7 +6528,7 @@ fn filter_help() -> AnyElement {
         .text_color(pal.text)
         .child("Search with filters or a partial name.")
         .children(ROWS.iter().map(|(token, what)| {
-            h_flex().child(div().font_weight(FontWeight::BOLD).child(*token)).child(div().pl(px(4.)).italic().child("name")).child(div().child(format!(":\u{a0}{what}")))
+            h_flex().child(div().font_weight(noshape_ui::bold()).child(*token)).child(div().pl(px(4.)).italic().child("name")).child(div().child(format!(":\u{a0}{what}")))
         }))
         .child(div().pt(px(4.)).child("To perform an exact search, use quotation marks, such as :part \"Part 1 <1>\". Filters may be combined. For example, :part :hidden will search for only parts which are hidden."))
         .into_any_element()

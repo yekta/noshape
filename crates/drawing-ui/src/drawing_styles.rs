@@ -72,6 +72,7 @@ impl DrawingEditor {
             .h(px(26.))
             .border_b_1()
             .border_color(gpui_kit::rgb(0xdddddd))
+            .map(noshape_ui::input_box)
             .children(input.map(|g| crate::ui_script::mark(div(), move || format!("field:{}", ["Text gap", "Geometry gap", "Extension past line"][k.min(2)])).flex_1().child(Input::new(&g).appearance(false).small())))
             .child(v_flex().child(stepper(("st-up", k), "▲", step, cx)).child(stepper(("st-down", k), "▼", -step, cx)))
             .into_any_element()
@@ -108,7 +109,7 @@ impl DrawingEditor {
         let ed = cx.entity();
         let select = |id: &'static str, label: String, icons: bool, items: Vec<(String, bool, HatchEdit, Option<String>)>| -> AnyElement {
             let ed = ed.clone();
-            Button::new(id).label(label).ghost().small().w(px(160.)).dropdown_caret(true).border_b_1().border_color(gpui_kit::rgb(0xdddddd)).rounded(px(0.)).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
+            Button::new(id).label(label).ghost().small().w(px(160.)).dropdown_caret(true).border_b_1().border_color(gpui_kit::rgb(0xdddddd)).rounded(px(0.)).map(noshape_ui::input_box).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
                 if icons {
                     m = m.select_list(160.);
                 }
@@ -204,7 +205,7 @@ impl DrawingEditor {
         let cur = self.current_sheet().sketch.style(noshape_sketch::EntityId(first));
         let select = |id: &'static str, label: String, items: Vec<(String, bool, SkEdit)>| -> AnyElement {
             let ed = ed.clone();
-            Button::new(id).label(label).ghost().small().w(px(160.)).dropdown_caret(true).border_b_1().border_color(gpui_kit::rgb(0xdddddd)).rounded(px(0.)).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
+            Button::new(id).label(label).ghost().small().w(px(160.)).dropdown_caret(true).border_b_1().border_color(gpui_kit::rgb(0xdddddd)).rounded(px(0.)).map(noshape_ui::input_box).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
                 for (l, on, f) in &items {
                     let (e, f) = (ed.clone(), f.clone());
                     m = m.item(crate::os_menu::OsMenuItem::new(l.clone()).checked(*on).on_click(move |_, _, cx| e.update(cx, |t, cx| t.edit_sketch_styles(f.clone(), cx))));
@@ -296,7 +297,7 @@ impl DrawingEditor {
                 .map(noshape_ui::page_notice)
                 .text_color(gpui_kit::rgb(0x31708f))
                 .line_height(px(20.))
-                .child(div().text_size(px(14.)).font_weight(FontWeight::BOLD).child("Select a dimension or annotation or hatch region to change its style"))
+                .child(div().text_size(px(14.)).font_weight(noshape_ui::bold()).child("Select a dimension or annotation or hatch region to change its style"))
                 .child(div().text_size(px(13.)).child("Select any dimension or annotation or hatch region to apply a different style from the drawing property."));
             // (Live's reading: live2 drw-styles-panel.)
             crate::ui_script::note_dialog(|| {
@@ -316,7 +317,7 @@ impl DrawingEditor {
         let select = |id: &'static str, label: String, w: f32, items: Vec<(String, bool, Edit)>| -> AnyElement {
             let ed = ed.clone();
             let name = format!("dropdown:{label}");
-            let button = Button::new(id).label(label).ghost().small().w(px(w)).dropdown_caret(true).border_b_1().border_color(gpui_kit::rgb(0xdddddd)).rounded(px(0.)).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
+            let button = Button::new(id).label(label).ghost().small().w(px(w)).dropdown_caret(true).border_b_1().border_color(gpui_kit::rgb(0xdddddd)).rounded(px(0.)).map(noshape_ui::input_box).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
                 for (l, on, f) in &items {
                     let (e, f) = (ed.clone(), f.clone());
                     m = m.item(crate::os_menu::OsMenuItem::new(l.clone()).checked(*on).on_click(move |_, _, cx| e.update(cx, |t, cx| t.edit_styles(f.clone(), cx))));

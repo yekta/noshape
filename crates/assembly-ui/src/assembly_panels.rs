@@ -994,6 +994,7 @@ impl AssemblyView {
             // Origin of new Part Studio's pick: the row selected (live in-context-*).
             .when(origin_picked || self.ui.origin_selected, |d| d.bg(pal.accent_soft))
             .when(!origin_picked && !self.ui.origin_selected, |d| d.hover(|d| d.bg(pal.row_hover)))
+            .map(noshape_ui::list_item)
             .child(crate::ui::tree_icon("origin", self.ui.origin_hidden, cx))
             .on_hover(cx.listener(|this, h: &bool, _, cx| {
                 if this.ui.origin_row_hover != *h {
@@ -1184,7 +1185,7 @@ impl AssemblyView {
                 .pr_1()
                 .gap_1p5()
                 .text_sm()
-                .font_weight(FontWeight::BOLD)
+                .font_weight(noshape_ui::bold())
                 .text_color(if failing { pal.error } else { pal.text })
                 .bg(pal.accent_soft)
                 .child(div().w(px(12.)))
@@ -1229,7 +1230,7 @@ impl AssemblyView {
                 move || format!("pattern-row {name}")
             })
             .w_full()
-            .when(edited, |d| d.font_weight(FontWeight::BOLD))
+            .when(edited, |d| d.font_weight(noshape_ui::bold()))
             .h(px(24.))
             .pl(px(6.))
             .pr_1()
@@ -2285,7 +2286,7 @@ impl AssemblyView {
         // dom/dialog-asm-*): over the last row when that is a checkbox,
         // else under an os-help-button-row-spacer (22 px with our 2 px pb).
         let help_over_last = matches!(kind, PatternDialogKind::Circular) || (kind == PatternDialogKind::Linear && !s.second);
-        body = body.relative().when(!help_over_last, |d| d.child(div().h(px(20.)))).child(div().absolute().right(px(4.)).bottom(px(4.)).child(div().size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(10.)).font_weight(FontWeight::BOLD).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x999999)))));
+        body = body.relative().when(!help_over_last, |d| d.child(div().h(px(20.)))).child(div().absolute().right(px(4.)).bottom(px(4.)).child(div().size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(10.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x999999)))));
         let close = |this: &mut Self, cx: &mut Context<Self>| {
             if this.pattern.take().is_some_and(|p| !p.cfg_pending.is_empty()) {
                 // Its Configure goes with it, and the toast that said so (live asm-pattern-field-configure).
@@ -3153,7 +3154,7 @@ impl AssemblyView {
                                 .text_color(pal.text_muted),
                         )
                             .child(div().text_center().child("Add exploded views to visualize how components fit together in an assembly by moving instances from their mated positions."))
-                            .child(div().id("ex-learn").mt(px(4.)).font_weight(FontWeight::BOLD).text_color(rgb(0x094174)).underline().cursor_pointer().child("Learn more about exploded views.").on_click(|_, _, cx| noshape_app_core::help::open("Exploded views", cx))),
+                            .child(div().id("ex-learn").mt(px(4.)).font_weight(noshape_ui::bold()).text_color(rgb(0x094174)).underline().cursor_pointer().child("Learn more about exploded views.").on_click(|_, _, cx| noshape_app_core::help::open("Exploded views", cx))),
                     ),
             );
         } else {
@@ -3179,6 +3180,7 @@ impl AssemblyView {
                         // Live 819: the view in explode mode shows only blue text and the bar.
                         .when(row_sel && !active, |d| d.bg(pal.accent_soft))
                         .when(!row_sel && !active, |d| d.hover(|d| d.bg(pal.row_hover)))
+                        .map(noshape_ui::list_item)
                         .child(
                             div()
                                 .id(SharedString::from(format!("ex-exp-{i}")))
@@ -3288,7 +3290,7 @@ impl AssemblyView {
                         .items_center()
                         .cursor_grab()
                         .tooltip(crate::ui::tooltip("Rollback bar"))
-                        .child(div().w_full().h(px(7.)).bg(rgb(0xb8b8b8)))
+                        .child(noshape_ui::rollback_line(pal.rollback))
                         .on_drag(ExplodeRollbackDrag { view: i, grab: Point::default() }, |d, grab, _, cx| cx.new(|_| ExplodeRollbackDrag { grab, ..d.clone() }))
                         .into_any_element()
                 };
@@ -3317,6 +3319,7 @@ impl AssemblyView {
                             .pl(px(5. + 20. + 15.))
                             .when(step_sel, |d| d.bg(pal.accent_soft))
                             .when(!step_sel, |d| d.hover(|d| d.bg(pal.row_hover)))
+                            .map(noshape_ui::list_item)
                             .tooltip(crate::ui::tooltip(label.clone()))
                             .on_hover({
                                 let ids = ids.clone();
@@ -3443,7 +3446,7 @@ impl AssemblyView {
                     // info tokens #def1fb / #b2ddf6; the text on one line.
                     div().ml(px(20.)).mr(px(5.)).mt(px(9.)).mb(px(14.)).pt(px(15.)).px(px(15.)).pb(px(31.)).rounded(noshape_ui::corner(4.)).border_1().border_color(rgb(0xb2ddf6)).bg(rgb(0xdef1fb)).text_size(px(13.33)).text_color(rgb(0x094174)).child(
                         v_flex()
-                            .child(div().font_weight(FontWeight::BOLD).child("Build steps by dragging components"))
+                            .child(div().font_weight(noshape_ui::bold()).child("Build steps by dragging components"))
                             // Live 801: the body line at 12 px (one line in the panel).
                             .child(div().text_size(px(12.)).child("Select components in the graphics area or the instance list, then drag or rotate them using the triad manipulator.")),
                     ),
@@ -3460,6 +3463,7 @@ impl AssemblyView {
                 .border_t_1()
                 .border_color(pal.border)
                 .bg(rgb(0xf5f5f5))
+                .map(noshape_ui::page_foot)
                 .child(div().flex_1())
                 .when(!views.is_empty(), |d| d.child(add_button("ex-add", cx)))
                 .child(h_flex().flex_1().justify_end().pr(px(14.)).child(super::props::help_dot())),
@@ -3831,7 +3835,7 @@ impl AssemblyView {
                     ),
             )
             .child(list)
-            .child(h_flex().h(px(26.)).flex_none().justify_end().px(px(6.)).bg(pal.panel).border_t_1().border_color(pal.border).child(div().id("cfg-help").track_focus(&help_focus).focus(|s| s.shadow(vec![BoxShadow { color: gpui_kit::rgb(0x1651b0).into(), offset: point(px(0.), px(0.)), blur_radius: px(0.), spread_radius: px(1.5), inset: false }])).size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(10.)).font_weight(FontWeight::BOLD).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x999999)))))
+            .child(h_flex().h(px(26.)).flex_none().justify_end().px(px(6.)).bg(pal.panel).border_t_1().border_color(pal.border).child(div().id("cfg-help").track_focus(&help_focus).focus(|s| s.shadow(vec![BoxShadow { color: gpui_kit::rgb(0x1651b0).into(), offset: point(px(0.), px(0.)), blur_radius: px(0.), spread_radius: px(1.5), inset: false }])).size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(10.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x999999)))))
             .into_any_element()
     }
 

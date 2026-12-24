@@ -118,7 +118,7 @@ impl Render for FsIdsDialog {
         // A duplicate only disables the button (live 10-20 n: no message).
         let can_confirm = self.duplicate(cx).is_none() && (id_change || option_change) && !errors;
         let cell = |w: f32| h_flex().w(px(w)).h(px(34.)).flex_none().px(px(4.)).border_r_1().border_b_1().border_color(grid).text_size(px(14.)).text_color(pal.text);
-        let head = |w: f32, t: &str| cell(w).bg(gpui_kit::rgb(0xeaeaea)).justify_center().font_weight(FontWeight::BOLD).child(t.to_string());
+        let head = |w: f32, t: &str| cell(w).bg(gpui_kit::rgb(0xeaeaea)).justify_center().font_weight(noshape_ui::bold()).child(t.to_string());
         // An id cell: editable; while invalid only its tooltip says why (live
         // 10-20 n: no red text or border).
         // The focused cell has a blue outline (live 524).
@@ -135,7 +135,7 @@ impl Render for FsIdsDialog {
             for (name, editor) in rows {
                 t = t.child(h_flex().child(cell(200.).bg(gpui_kit::rgb(0xf5f5f5)).child(crate::ui::user_text(name))).child(editor));
             }
-            v_flex().gap(px(4.)).when(multiple, |d| d.child(div().text_size(px(14.)).font_weight(FontWeight::BOLD).text_color(gpui_kit::rgb(0x1651b0)).child(title.to_string()))).child(t)
+            v_flex().gap(px(4.)).when(multiple, |d| d.child(div().text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(gpui_kit::rgb(0x1651b0)).child(title.to_string()))).child(t)
         };
         let id_rows = vec![(self.input_name.clone(), id_cell(&self.id, cx).into_any_element())];
         let option_rows: Vec<(String, AnyElement)> = self.options.iter().map(|(_, name, st)| (name.clone(), id_cell(st, cx).into_any_element())).collect();

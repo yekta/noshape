@@ -1653,7 +1653,7 @@ pub fn name_pill_on(name: SharedString, offset: Point<Pixels>, bg: Rgba) -> Div 
                 .rounded(px(15.5))
                 .bg(bg)
                 .text_size(px(14.))
-                .font_weight(FontWeight::BOLD)
+                .font_weight(noshape_ui::bold())
                 .text_color(gpui_kit::rgb_static(0xffffff))
                 .child(name),
         )

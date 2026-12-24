@@ -309,7 +309,7 @@ impl AssemblyView {
                 .child("Override")
         };
         // Live 737: a grey letter (14 px) with the axis-coloured arrow.
-        let axis = |l: &'static str, c: u32, glyph: &'static str| h_flex().w(px(30.)).pl(px(5.)).gap(px(1.)).child(div().text_size(px(14.)).text_color(rgb(0x999999)).child(l)).child(div().text_size(px(12.)).font_weight(FontWeight::BOLD).text_color(rgb(c)).child(glyph));
+        let axis = |l: &'static str, c: u32, glyph: &'static str| h_flex().w(px(30.)).pl(px(5.)).gap(px(1.)).child(div().text_size(px(14.)).text_color(rgb(0x999999)).child(l)).child(div().text_size(px(12.)).font_weight(noshape_ui::bold()).text_color(rgb(c)).child(glyph));
         let reference_names: Vec<String> = reference.iter().map(|r| format!("Mate connector of {}", self.result.node(&std::iter::once(r.instance).chain(r.path.iter().copied()).collect::<Vec<_>>()).map(|n| n.name.clone()).unwrap_or_default())).collect();
         // As live's recorder reads the dialog (ui-parity mass-properties-asm-two-instances).
         let mut state_fields = vec![

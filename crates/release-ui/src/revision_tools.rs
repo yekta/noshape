@@ -103,7 +103,7 @@ const TABLE_RULE: u32 = 0xdee2e6;
 impl Render for RevisionToolsView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let pal = p();
-        let label = |t: &'static str| div().pt(px(16.)).pb(px(6.)).text_size(px(14.)).font_weight(FontWeight::BOLD).text_color(pal.text).child(t);
+        let label = |t: &'static str| div().pt(px(16.)).pb(px(6.)).text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child(t);
         let can_find = self.kind.is_some() && !self.part_number.read(cx).value().trim().is_empty();
         let kinds: Vec<String> = std::iter::once(String::new()).chain(KINDS.iter().map(|k| kind_label(*k).to_string())).collect();
         let view = cx.entity();
@@ -117,7 +117,7 @@ impl Render for RevisionToolsView {
         // A part number with no revisions: no table, no message, no Reset button (live revtools-1121).
         let table = self.found.as_ref().filter(|(_, _, rows)| !rows.is_empty()).map(|(number, kind, rows)| {
             let cell = |w: f32, t: SharedString| div().w(px(w)).flex_none().px(px(6.)).truncate().child(t);
-            let header = h_flex().h(px(38.)).border_b_1().border_color(rgb(TABLE_RULE)).font_weight(FontWeight::BOLD).children(COLS.iter().map(|(t, w)| cell(*w, (*t).into())));
+            let header = h_flex().h(px(38.)).border_b_1().border_color(rgb(TABLE_RULE)).font_weight(noshape_ui::bold()).children(COLS.iter().map(|(t, w)| cell(*w, (*t).into())));
             let yes_no = |b: bool| SharedString::from(if b { "Yes" } else { "No" });
             let body = rows.iter().map(|r| {
                 let v = &r.revision;

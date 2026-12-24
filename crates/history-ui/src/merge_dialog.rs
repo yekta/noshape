@@ -184,7 +184,7 @@ fn source_chip(plan: &Plan, size: f32) -> Div {
     if plan.from_branch.is_some() {
         return chip(&plan.source, plan.source_lane, size);
     }
-    div().text_size(px(size)).font_weight(FontWeight::BOLD).text_color(rgb(0x333333)).child(crate::ui::user_text(plan.source.clone()))
+    div().text_size(px(size)).font_weight(noshape_ui::bold()).text_color(rgb(0x333333)).child(crate::ui::user_text(plan.source.clone()))
 }
 
 /// A strategy's icon for a row (icons2 from live: Keep shows the discard ×
@@ -358,7 +358,7 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
             match (c, kept) {
                 (Change::None, _) => cell.pl(px(20.)).child(div().italic().child("No changes")),
                 // The tab won't exist after the merge.
-                (_, None) => cell.child(div().w(px(16.)).flex().justify_center().font_weight(FontWeight::BOLD).text_color(rgb(0xd88c00)).child("!")).child(c.label()),
+                (_, None) => cell.child(div().w(px(16.)).flex().justify_center().font_weight(noshape_ui::bold()).text_color(rgb(0xd88c00)).child("!")).child(c.label()),
                 (_, Some(true)) => cell.child(os::glyph(os::GLYPH_CHECK_BOLD, 14., rgb(GREEN))).child(c.label()),
                 (_, Some(false)) => cell.child(os::glyph(os::GLYPH_CROSS_BOLD, 12., rgb(RED))).child(c.label()),
             }
@@ -543,7 +543,7 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
             .justify_center()
             .cursor_pointer()
             .text_size(px(13.))
-            .font_weight(FontWeight::BOLD)
+            .font_weight(noshape_ui::bold())
             .child(crate::ui::glyph("help-dot", 20.0, crate::theme::help_dot(0x999999)))
             .on_click(|_, _, cx| noshape_app_core::help::open("Merging", cx));
         let (doc, plan2, state2) = (doc.clone(), plan.clone(), state.clone());

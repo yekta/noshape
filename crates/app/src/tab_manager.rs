@@ -87,7 +87,7 @@ impl Render for TmDrag {
     /// bold, below and right of the pointer.
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
         div().pl(self.offset.x + px(TM_GHOST_DX)).pt(self.offset.y + px(TM_GHOST_DY)).child(
-            div().px(px(12.)).h(px(24.)).flex().items_center().rounded_full().bg(rgb(TM_DROP_LINE)).text_size(px(14.)).font_weight(FontWeight::BOLD).text_color(rgb(0xffffff)).child(crate::ui::user_text(self.label.clone())),
+            div().px(px(12.)).h(px(24.)).flex().items_center().rounded_full().bg(rgb(TM_DROP_LINE)).text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(rgb(0xffffff)).child(crate::ui::user_text(self.label.clone())),
         )
     }
 }
@@ -594,7 +594,7 @@ impl Render for TabManager {
                     .cursor_pointer()
                     .when(sel, |d| d.bg(pal.accent_soft).border_1().border_color(pal.accent).child(div().absolute().left_0().top_0().bottom_0().w(px(if compact { 2. } else { 6. })).bg(pal.accent)))
                     .when(!sel, |d| d.hover(|d| d.bg(pal.panel_hover)))
-                    .when(compact, |d| d.gap(px(6.)).text_size(px(14.)).text_color(pal.text).child(crate::assets::icon(icon, 20., cx)).child(div().truncate().when(sel, |d| d.font_weight(FontWeight::BOLD)).child(crate::ui::user_text(name.clone()))))
+                    .when(compact, |d| d.gap(px(6.)).text_size(px(14.)).text_color(pal.text).child(crate::assets::icon(icon, 20., cx)).child(div().truncate().when(sel, |d| d.font_weight(noshape_ui::bold())).child(crate::ui::user_text(name.clone()))))
                     .when(!compact, |d| {
                         d.child(div().w(px(70.)).h(px(40.)).flex_none().flex().items_center().justify_center().child(match self.thumbs.images.get(&id) {
                             Some(img) => gpui_kit::img(img.clone()).w(px(70.)).h(px(40.)).object_fit(ObjectFit::Contain).into_any_element(),
@@ -605,7 +605,7 @@ impl Render for TabManager {
                                 .pl(px(7.))
                                 .flex_1()
                                 .min_w_0()
-                                .child(h_flex().h(px(21.)).gap(px(4.)).text_size(px(14.)).text_color(pal.text).child(crate::assets::icon(icon, 20., cx)).child(div().truncate().when(sel, |d| d.font_weight(FontWeight::BOLD)).child(crate::ui::user_text(name.clone()))))
+                                .child(h_flex().h(px(21.)).gap(px(4.)).text_size(px(14.)).text_color(pal.text).child(crate::assets::icon(icon, 20., cx)).child(div().truncate().when(sel, |d| d.font_weight(noshape_ui::bold())).child(crate::ui::user_text(name.clone()))))
                                 .child(div().h(px(19.)).text_size(px(12.6)).line_height(px(18.9)).italic().text_color(pal.text_muted).child(label)),
                         )
                     })
@@ -714,7 +714,7 @@ impl Render for TabManager {
                     .border_t_1()
                     .border_b_1()
                     .border_color(rgb(0xd7d7d7))
-                    .child(div().flex_1().text_size(px(14.)).font_weight(FontWeight::BOLD).text_color(pal.text).child("Tabs"))
+                    .child(div().flex_1().text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Tabs"))
                     // Live dom/panel-tab-manager-header: 30x30 search / Sort tabs / Filter tabs
                     // 6 px apart, then the bare 20 px List view / Detail view pair (inactive at
                     // 0.2), then the 20 px ×, 5 px from the edge.
@@ -869,7 +869,7 @@ impl TabManager {
                     .text_size(px(12.))
                     .cursor_pointer()
                     .text_color(if cur { pal.text } else { rgb(0x555555) })
-                    .when(cur, |d| d.bg(noshape_ui::chosen(rgb(0xb2ddf6))).font_weight(FontWeight::BOLD))
+                    .when(cur, |d| d.bg(noshape_ui::chosen(rgb(0xb2ddf6))).font_weight(noshape_ui::bold()))
                     .map(noshape_ui::list_item)
                     .when(!cur, |d| d.hover(|d| d.bg(pal.row_hover)))
                     .child(s.label())

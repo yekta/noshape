@@ -5353,7 +5353,7 @@ impl PartStudioView {
         // Default geometry. Filtered, the rows the query keeps stay and each
         // run of the others is one "..." row (live 10-27: ":hidden" lists
         // Top, Front and Right).
-        let dg_ellipsis = || div().h(px(crate::ui::row_h())).flex_none().pl(px(23.)).flex().items_center().text_size(px(crate::ui::ROW_TEXT)).font_weight(FontWeight::BOLD).text_color(pal.text).child("...").into_any_element();
+        let dg_ellipsis = || div().h(px(crate::ui::row_h())).flex_none().pl(px(23.)).flex().items_center().text_size(px(crate::ui::ROW_TEXT)).font_weight(noshape_ui::bold()).text_color(pal.text).child("...").into_any_element();
         let mut dg_gap = false;
         for (label, r) in DEFAULT_GEOMETRY {
             let hidden = hidden_defaults.contains(&r);
@@ -5530,7 +5530,7 @@ impl PartStudioView {
             }
         }
 
-        let ellipsis = || div().h(px(crate::ui::row_h())).flex_none().pl(px(5.)).flex().items_center().text_size(px(crate::ui::ROW_TEXT)).font_weight(FontWeight::BOLD).text_color(pal.text).child("...").into_any_element();
+        let ellipsis = || div().h(px(crate::ui::row_h())).flex_none().pl(px(5.)).flex().items_center().text_size(px(crate::ui::ROW_TEXT)).font_weight(noshape_ui::bold()).text_color(pal.text).child("...").into_any_element();
         // Live (qa4 r5 s8 (6), ui 10-25 c): rows in a folder are indented
         // 19 px per level, with a 1 px #d7d7d7 guide under each enclosing
         // folder's chevron (9 px in from its row).
@@ -5681,7 +5681,7 @@ impl PartStudioView {
                 for b in &bodies {
                     if noshape_model::interaction::filter_row(&self.ui.filter_query, &b.name, b.hidden) == Some(false) {
                         if !std::mem::replace(&mut gap, true) {
-                            rows.push(div().h(px(crate::ui::row_h())).flex_none().pl(px(23.)).flex().items_center().text_size(px(crate::ui::ROW_TEXT)).font_weight(FontWeight::BOLD).text_color(pal.text).child("…").into_any_element());
+                            rows.push(div().h(px(crate::ui::row_h())).flex_none().pl(px(23.)).flex().items_center().text_size(px(crate::ui::ROW_TEXT)).font_weight(noshape_ui::bold()).text_color(pal.text).child("…").into_any_element());
                         }
                         continue;
                     }
@@ -6235,7 +6235,7 @@ impl PartStudioView {
                     .when(!show_props, |d| d.flex_1())
                     .when(show_props, |d| d.min_w_0().flex_shrink(1.))
                     .truncate()
-                    .when(new, |d| d.font_weight(FontWeight::BOLD))
+                    .when(new, |d| d.font_weight(noshape_ui::bold()))
                     .child(crate::ui::user_text(b.name.clone()))
                     .into_any_element(),
             })
@@ -7690,7 +7690,7 @@ impl PartStudioView {
             .when(related, crate::ui::related_line)
             .when(editing, |d| d.font_weight(crate::ui::edited_weight()))
             // Live 10-27 (`pending-regen`): edited while regeneration is paused.
-            .when(self.row_ctx.pending.contains(&f.id), |d| d.font_weight(FontWeight::BOLD).italic())
+            .when(self.row_ctx.pending.contains(&f.id), |d| d.font_weight(noshape_ui::bold()).italic())
             // Live (qa5 derived, 1580–1582): a Derived feature that brought
             // sketches has a ▸ before its icon; it lists them.
             .when(self.display.derived_sketches.iter().any(|(d, _)| *d == f.id) || self.display.planes.iter().any(|p| matches!(p.reference, Reference::ConstructionPlane { feature, .. } if feature == f.id)), |d| {

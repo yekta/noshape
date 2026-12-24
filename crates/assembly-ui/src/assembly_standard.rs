@@ -351,6 +351,7 @@ impl AssemblyView {
             .bg(gpui_kit::rgb(if disabled { 0xeeeeee } else { 0xffffff }))
             .border_b_1()
             .border_color(gpui_kit::rgb(0xd7d7d7))
+            .map(noshape_ui::input_box)
             .text_size(px(12.))
             .text_color(if disabled { pal.text_faint } else { pal.text })
             .child(div().flex_1().min_w_0().truncate().child(current.clone()))
@@ -382,12 +383,13 @@ impl AssemblyView {
         if let Some((input, _)) = &self.ui.std.length_edit {
             // Focused: the bottom border rgb(22, 81, 176).
             let field = gpui_kit::component::input::Input::new(input).xsmall().appearance(false).text_size(px(12.));
-            return base.border_color(gpui_kit::rgb(0x1651b0)).bg(gpui_kit::rgb(0xffffff)).child(gpui_kit::base::input::input_frame(div().w_full().child(field))).into_any_element();
+            return base.border_color(gpui_kit::rgb(0x1651b0)).bg(gpui_kit::rgb(0xffffff)).map(noshape_ui::input_box).child(gpui_kit::base::input::input_frame(div().w_full().child(field))).into_any_element();
         }
         let shown = self.ui.std.length_text.clone().unwrap_or(current);
         let el = base
             .border_color(gpui_kit::rgb(0xd7d7d7))
             .bg(gpui_kit::rgb(if disabled { 0xeeeeee } else { 0xffffff }))
+            .map(noshape_ui::input_box)
             .text_color(if disabled { pal.text_faint } else { pal.text })
             .child(div().flex_1().min_w_0().truncate().child(shown.clone()));
         if disabled {
@@ -485,6 +487,7 @@ impl AssemblyView {
             .rounded(noshape_ui::corner(5.25))
             .cursor_pointer()
             .when(self.ui.std.auto_size, |d| d.bg(gpui_kit::rgb(0xd9e5f5)))
+            .map(|d| noshape_ui::page_toggle(d, self.ui.std.auto_size))
             .hover(|d| d.bg(gpui_kit::rgb(0xeeeeee)))
             .child(crate::assets::icon(&icon_path("auto-size"), 20., cx))
             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.std_toggle_auto_size(cx)));
@@ -547,7 +550,7 @@ impl AssemblyView {
         params = params.child(row("Finish", 27., Self::std_select("std-finish", 146., spec.finish().to_string(), finishes, locked, |t, v, cx| t.std_edit_spec(cx, |s| s.finish = Some(v.to_string())), cx)));
         body = body.child(div().relative().child(params).child(Self::std_scrollbar("std-param-sb", &self.ui.std.param_scroll, 114., cx))).child(div().mt(px(5.)).child(rule()));
         // Part number / Description: read-only, 161 px, #eee on a #ccc underline.
-        let readonly = |text: String| div().w(px(161.)).h(px(26.)).flex_none().flex().items_center().px(px(2.)).bg(gpui_kit::rgb(0xeeeeee)).border_b_1().border_color(gpui_kit::rgb(0xcccccc)).text_size(px(12.)).text_color(gpui_kit::rgb(0x666666)).overflow_hidden().whitespace_nowrap().child(text);
+        let readonly = |text: String| div().w(px(161.)).h(px(26.)).flex_none().flex().items_center().px(px(2.)).bg(gpui_kit::rgb(0xeeeeee)).border_b_1().border_color(gpui_kit::rgb(0xcccccc)).map(noshape_ui::input_box).text_size(px(12.)).text_color(gpui_kit::rgb(0x666666)).overflow_hidden().whitespace_nowrap().child(text);
         let small_button = |id: &'static str| div()
             .id(id)
             .w(px(32.))
@@ -700,7 +703,7 @@ impl AssemblyView {
     fn std_insert_buttons(&self, cx: &mut Context<Self>) -> AnyElement {
         // The replacement picker has no selection to stack on.
         let stack_on = self.std_stack_enabled() && !self.picking_replacement();
-        let cell = |id: &'static str, w: f32| div().id(id).w(px(w)).h(px(34.)).flex().items_center().justify_center().bg(gpui_kit::rgb(0xffffff)).border_1().border_color(gpui_kit::rgb(0xaaaaaa)).map(noshape_ui::input_box);
+        let cell = |id: &'static str, w: f32| div().id(id).w(px(w)).h(px(34.)).flex().items_center().justify_center().bg(gpui_kit::rgb(0xffffff)).border_1().border_color(gpui_kit::rgb(0xaaaaaa)).map(noshape_ui::page_button);
         let insert = cell("std-insert", 59.)
             .map(|d| crate::ui_script::mark(d, || "button:Insert".into()))
             .rounded_l(noshape_ui::corner(5.25))
