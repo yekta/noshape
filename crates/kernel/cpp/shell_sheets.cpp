@@ -3017,13 +3017,16 @@ bool traced(const TopoDS_Face& sheet, BOPAlgo_Builder& gf, NCollection_List<Topo
 // Points all over a freeform face: where a distance to it starts from (OCCT's own search passes over the nearest spot).
 struct Spread
 {
+  TopoDS_Face                              face;
   BRepAdaptor_Surface                      on;
   std::unique_ptr<BRepTopAdaptor_FClass2d> in;
   std::vector<std::pair<gp_Pnt, gp_Pnt2d>> at;
 
   explicit Spread(const TopoDS_Face& f)
+      : face(f)
   {
     on.Initialize(f);
+    at_least(gp_Pnt()); // (a moved face's adaptor makes its moved surface on its first read, no lock: before the threads share it)
     if (on.GetType() != GeomAbs_BSplineSurface && on.GetType() != GeomAbs_BezierSurface && on.GetType() != GeomAbs_OffsetSurface && on.GetType() != GeomAbs_OtherSurface
         && on.GetType() != GeomAbs_SurfaceOfExtrusion && on.GetType() != GeomAbs_SurfaceOfRevolution)
       return;
@@ -3070,8 +3073,10 @@ struct Spread
     const auto by = std::min_element(at.begin(), at.end(), [&](const auto& a, const auto& b) { return a.first.SquareDistance(p) < b.first.SquareDistance(p); });
     if (by == at.end())
       return 1e300;
-    double                 least = by->first.Distance(p);
-    Extrema_GenLocateExtPS foot(on);
+    double least = by->first.Distance(p);
+    // (Its own adaptor: a free-form one keeps the span it last read, which the threads would overwrite for one another.)
+    const BRepAdaptor_Surface own(face);
+    Extrema_GenLocateExtPS    foot(own);
     foot.Perform(p, by->second.X(), by->second.Y(), true);
     if (!foot.IsDone())
       return least;
@@ -5167,5 +5172,13 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
   // quicker, come first; after them the second try is made even with all the sheets there.)
   bool settled = false;
   return by_sheets(solid, removed, t, result, history, faces, why, folding, false, settled) || (!settled && by_sheets(solid, removed, t, result, history, faces, why, folding, true, settled));
+}
+
+std::vector<double> sheet_distances(const TopoDS_Face& face, const std::vector<gp_Pnt>& points, bool threads)
+{
+  const Spread        spread(face);
+  std::vector<double> out(points.size());
+  OSD_Parallel::For(0, (int)points.size(), [&](int i) { out[(size_t)i] = std::max(spread.at_least(points[(size_t)i]), spread.at.empty() ? 0.0 : spread.from(points[(size_t)i])); }, !threads);
+  return out;
 }
 } // namespace noshape

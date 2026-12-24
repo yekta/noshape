@@ -200,6 +200,17 @@ namespace noshape {
 // The way this thread's last shell was built ("regions", "offset", "slabs").
 thread_local const char* t_shell_path = "";
 rust::String             last_shell_path() { return rust::String(t_shell_path); }
+
+rust::Vec<double> shell_wall_distances(const OcShape& face, rust::Slice<const double> points, bool threads)
+{
+  std::vector<gp_Pnt> at;
+  for (size_t i = 0; i + 2 < points.size(); i += 3)
+    at.emplace_back(points[i], points[i + 1], points[i + 2]);
+  rust::Vec<double> out;
+  for (const double d : sheet_distances(as_face(face.shape, "face"), at, threads))
+    out.push_back(d);
+  return out;
+}
 // The steps of work this thread's last slab route took (by_slabs_retried).
 thread_local uint64_t t_last_slab_work = 0;
 uint64_t              last_slab_work() { return t_last_slab_work; }
