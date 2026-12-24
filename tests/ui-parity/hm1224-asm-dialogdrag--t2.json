@@ -1,0 +1,253 @@
+{
+ "name": "hm1224-asm-dialogdrag--t2",
+ "about": "Assembly: a part dragged while the Fastened mate's dialog is open: before a pick, after one pick, after both; Escape",
+ "source": "live2 (lead 12-23 14:4x): natural sketch sessions, synthetic",
+ "area": "assembly",
+ "start": "two-blocks",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fastened mate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "drag",
+   "from": {
+    "face": [
+     70,
+     0,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "to": {
+    "rel_px": [
+     80,
+     -20
+    ]
+   },
+   "moves": 20,
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "before-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "before"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     70,
+     0,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     70,
+     0,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "one"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "face": [
+     80,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "to": {
+    "rel_px": [
+     60,
+     -30
+    ]
+   },
+   "moves": 20,
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "after-one-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "after-one"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     20,
+     20,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     20,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "two"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "face": [
+     70,
+     0,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "to": {
+    "rel_px": [
+     60,
+     -30
+    ]
+   },
+   "moves": 20,
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "after-two-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "after-two"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "escaped"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "undone"
+  }
+ ]
+}
