@@ -262,7 +262,7 @@ impl AssemblyView {
                 .child(h_flex().flex_1().border_b_1().border_color(rgb(0xd7d7d7)).map(noshape_ui::input_box).child(div().flex_1().text_color(pal.text).child(value)).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., pal.text)))
         };
         let button = |id: &'static str, label: &'static str| div().id(id).px(px(12.)).py(px(4.)).border_1().border_color(rgb(0xbdbdbd)).rounded(px(noshape_ui::t().radius.small)).text_size(px(13.)).cursor_pointer().hover(|d| d.bg(pal.panel_hover)).map(noshape_ui::pane_button).child(label);
-        let mut body = v_flex().flex_1().p(px(6.)).gap(px(6.)).child(gpui_kit::base::input::input_frame(div().border_1().border_color(rgb(0xbdbdbd)).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::input_box).child(Input::new(&search).appearance(false).small())));
+        let mut body = v_flex().flex_1().p(px(noshape_ui::side_room(6.))).gap(px(6.)).child(gpui_kit::base::input::input_frame(div().border_1().border_color(rgb(0xbdbdbd)).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::input_box).child(Input::new(&search).appearance(false).small())));
         match tab {
             2 => {
                 let view = cx.entity();
@@ -335,7 +335,8 @@ impl AssemblyView {
                     h_flex()
                         .h(px(29.))
                         .pl(px(6.))
-                        .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child("Select image"))
+                        .map(noshape_ui::list_header)
+                        .child(noshape_ui::header_name(div(), 0., 13., FontWeight::MEDIUM).text_color(pal.text).child("Select image"))
                         .child(
                             div()
                                 .id("arefl-picker-close")
@@ -355,7 +356,7 @@ impl AssemblyView {
                                 })),
                         ),
                 )
-                .child(h_flex().map(noshape_ui::page_tabs).child(tab_btn("Current document", 0, cx)).child(tab_btn("Other documents", 1, cx)).child(tab_btn("Libraries", 2, cx)))
+                .child(h_flex().map(|d| noshape_ui::tabs_at(d, noshape_ui::side_room(0.))).child(tab_btn("Current document", 0, cx)).child(tab_btn("Other documents", 1, cx)).child(tab_btn("Libraries", 2, cx)))
                 .child(body)
                 .into_any_element(),
         )

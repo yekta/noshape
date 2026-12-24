@@ -255,12 +255,12 @@ impl PartStudioView {
                 .left(px(40.))
                 .top_0()
                 .bottom_0()
-                .w(px(380.))
+                .map(|d| noshape_ui::padded(d, 380., 4.))
                 .bg(pal.dialog_bg)
                 .map(noshape_ui::form_edge)
                 .text_color(pal.text)
                 .child(
-                    noshape_ui::form_header()
+                    noshape_ui::padded_header(noshape_ui::form_header(), 4.)
                         .child(div().flex_1().pl(px(2.)).child("Where used"))
                         .child(
                             div()

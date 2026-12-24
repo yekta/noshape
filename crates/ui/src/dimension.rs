@@ -23,9 +23,17 @@ pub fn dimension_grip(cell: Stateful<Div>) -> Stateful<Div> {
     let look = &t().dimension;
     let cell = cell.h(px(look.grip)).flex().items_center().justify_center();
     if floating() {
-        return cell.child(div().w(px(24.)).h(px(3.)).rounded(px(1.5)).bg(paint(t().border.control)));
+        return grip(cell);
     }
     cell.bg(paint(look.fill)).border(px(t().size.border)).border_color(paint(look.line)).text_size(px(9.33)).text_color(paint(t().text.primary)).child("◻◻◻")
+}
+
+/// The handle a small toolbar over the graphics is moved by, drawn into the bar at its top.
+pub fn grip<E: Styled + ParentElement>(bar: E) -> E {
+    if floating() {
+        return bar.border_0().child(div().w(px(24.)).h(px(3.)).rounded(px(1.5)).bg(paint(t().border.control)));
+    }
+    bar.child("◻◻◻")
 }
 
 /// The field's row; `lead` stands before it where the look has room for it.

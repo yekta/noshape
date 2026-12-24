@@ -435,7 +435,8 @@ impl Render for WorkspaceUnits {
                     .bg(rgb(0xffffff))
                     .border_b_1()
                     .border_color(noshape_ui::rule(rgb(0xd7d7d7)))
-                    .child(div().flex_1().pl(px(6.)).text_size(px(13.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child("Workspace units"))
+                    .map(noshape_ui::list_header)
+                    .child(noshape_ui::header_name(div(), 6., 13., FontWeight::MEDIUM).text_color(pal.text).child("Workspace units"))
                     .child(
                         div()
                             .id("wu-ok")

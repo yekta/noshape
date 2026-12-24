@@ -1365,7 +1365,7 @@ impl DrawingEditor {
                 noshape_ui::drawing_bar(30., 4.)
                     .border_b_1().border_color(noshape_ui::paint(noshape_ui::t().drawing_dialog.line))
                     .child(noshape_ui::drawing_title(self.chooser_title()))
-                    .child(div().id("dr-chooser-close").debug_selector(|| "dr-chooser-close".into()).relative().top(px(1.)).left(px(-1.)).w(px(28.)).h(px(27.)).flex().items_center().justify_center().cursor_pointer().child(crate::ui::glyph("panel-close", 24., gpui_kit::rgb(0x999999))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    .child(div().id("dr-chooser-close").debug_selector(|| "dr-chooser-close".into()).map(|d| if noshape_ui::floating() { noshape_ui::drawing_cancel(d) } else { d.relative().top(px(1.)).left(px(-1.)).w(px(28.)).h(px(27.)).flex().items_center().justify_center() }).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("panel-close", 24., gpui_kit::rgb(0x999999)))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         (this.chooser.composite, this.chooser.bom) = (false, false);
                         this.close_studio_chooser();
                         this.insert.chooser = None;

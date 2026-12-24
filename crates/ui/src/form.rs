@@ -55,6 +55,29 @@ pub fn narrow_header() -> Div {
     if floating() { header.mx(px(-t().form.pad)) } else { header }
 }
 
+/// A dialog of `width` whose rows keep `own` px beside them: themes with more room beside the settings add the rest.
+/// Its header goes from edge to edge by [`padded_header`].
+pub fn padded<E: Styled>(frame: E, width: f32, own: f32) -> E {
+    let more = side_room(own) - own;
+    let frame = frame.w(px(width + 2. * more));
+    if floating() { frame.px(px(more)) } else { frame }
+}
+
+/// The header of a [`padded`] dialog with the same `own`.
+pub fn padded_header(header: Div, own: f32) -> Div {
+    if floating() { header.mx(px(own - side_room(own))) } else { header }
+}
+
+/// The name in a [`list_header`]; Classic sets it `left` px in, at `size` and `weight`.
+pub fn header_name(name: Div, left: f32, size: f32, weight: FontWeight) -> Div {
+    if floating() { name.flex_1() } else { name.flex_1().pl(px(left)).text_size(px(size)).font_weight(weight) }
+}
+
+/// [`list_header`] in a dialog that keeps `side` px around everything it holds.
+pub fn inner_header(header: Div, side: f32) -> Div {
+    if floating() { list_header(header).mx(px(-side)).mt(px(-side)) } else { header }
+}
+
 /// The height of a [`narrow_form`]'s row that holds a dropdown.
 pub fn select_height(own: f32) -> Pixels {
     px(if floating() { t().size.control } else { own })

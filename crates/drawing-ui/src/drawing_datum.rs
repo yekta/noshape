@@ -460,7 +460,7 @@ impl DrawingEditor {
         let tab = d.tab;
         // The other tab greys while a pick is pending (live drw-dims-1123 datum.md).
         let pending = matches!(self.tool, Tool::Datum { anchor: Some(_) } | Tool::DatumTarget { anchor: Some(_) });
-        let tabs = h_flex().border_b_1().border_color(gpui_kit::rgb(0xe0e0e0)).map(noshape_ui::page_tabs).children([(0u8, "Datum"), (1, "Datum target")].into_iter().map(|(t, name)| {
+        let tabs = h_flex().border_b_1().border_color(gpui_kit::rgb(0xe0e0e0)).map(|d| noshape_ui::tabs_at(d, 8.)).children([(0u8, "Datum"), (1, "Datum target")].into_iter().map(|(t, name)| {
             let on = t == tab;
             let greyed = pending && !on;
             div()
@@ -924,7 +924,7 @@ impl DrawingEditor {
                 .absolute()
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
-                .w(px(265.))
+                .map(|d| noshape_ui::padded(d, 265., 8.))
                 .pb(px(6.))
                 .bg(pal.dialog_bg)
                 .map(noshape_ui::drawing_card)
@@ -936,10 +936,12 @@ impl DrawingEditor {
                     h_flex()
                         .h(px(30.))
                         .pl(px(11.))
+                        .map(noshape_ui::list_header)
+                        .map(|d| noshape_ui::padded_header(d, 8.))
                         // An emptied Label: the title red, its tooltip the error, a target's naming it (live
                         // drw-datum-empty-field s7-8: "This field cannot be empty"; live2 explore: "A1: This field cannot be
                         // empty").
-                        .child(div().id("dt-title").debug_selector(|| "dt-title".into()).flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).when_some(invalid_title, |e, t| e.text_color(gpui_kit::rgb(sheet_marks().dangling.hex())).tooltip(crate::ui::tooltip(t))).child("Datum"))
+                        .child(div().id("dt-title").debug_selector(|| "dt-title".into()).flex_1().when(!noshape_ui::floating(), |d| d.text_size(px(13.)).font_weight(FontWeight::MEDIUM)).when_some(invalid_title, |e, t| e.text_color(gpui_kit::rgb(sheet_marks().dangling.hex())).tooltip(crate::ui::tooltip(t))).child("Datum"))
                         .child(div().id("dt-ok").map(|d| noshape_ui::drawing_apply(d, !can_accept)).cursor_pointer().child(crate::drawing_chrome::ok_check(18.)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             if can_accept {
                                 this.close_datum_dlg(true, cx)

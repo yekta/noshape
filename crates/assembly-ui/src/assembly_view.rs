@@ -6412,7 +6412,7 @@ impl AssemblyView {
                     .child(div().flex_1().truncate().child(title.to_string()))
                     // Live (dom dialog-animate): an 11 px #333 × at opacity .5; the icon
                     // itself carries .58, so .86 here.
-                    .child(Button::new(id).ghost().child(crate::ui::glyph("close", 21., gpui_kit::rgb(0x333333))).opacity(noshape_ui::whole(0.86)).w(px(28.)).h(px(28.)).p_0().rounded(px(0.)).on_click(close)),
+                    .child(Button::new(id).ghost().child(crate::ui::glyph("close", 21., gpui_kit::rgb(0x333333))).opacity(noshape_ui::whole(0.86)).w(px(28.)).h(px(28.)).p_0().rounded(noshape_ui::corner(0.)).on_click(close)),
             )
             .child(body)
     }
@@ -6515,7 +6515,7 @@ impl AssemblyView {
                     .text_size(px(9.33))
                     .line_height(px(11.))
                     .text_color(pal.text)
-                    .child("◻◻◻")
+                    .map(noshape_ui::grip)
                     // The anchor of the toolbar where it stands (inside the graphics), so it moves at once.
                     .on_mouse_down(MouseButton::Left, move |e, _, _| *press.lock() = (e.position, DVec2::new(x - 12., y - 14.)))
                     .on_drag(HudDrag(grab), |_, _, _, cx| cx.new(|_| HudDragGhost)),
@@ -6581,9 +6581,10 @@ impl AssemblyView {
                             .border_color(gpui_kit::rgb(0xaaaaaa))
                             .bg(crate::theme::p().panel)
                             .cursor_pointer()
-                            .map(noshape_ui::pane_button)
+                            .map(noshape_ui::page_cancel_box)
+                            .when(noshape_ui::floating(), |d| d.border_0())
                             .tooltip(crate::ui::tooltip("Cancel"))
-                            .cursor(gpui_kit::CursorStyle::Arrow).child(crate::assets::icon("dialog-cancel", 24., cx))
+                            .cursor(gpui_kit::CursorStyle::Arrow).child(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx)))
                             .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.close_mate(window, cx))),
                     ),
             )

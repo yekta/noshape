@@ -660,8 +660,9 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
                 .justify_center()
                 .text_size(px(12.))
                 .cursor_pointer()
-                .when(on, |d| d.text_color(gpui_kit::rgb(0x1651b0)).font_weight(FontWeight::MEDIUM).child(div().absolute().left_0().right_0().bottom_0().h(px(2.)).bg(gpui_kit::rgb(0x1651b0))))
+                .when(on, |d| d.text_color(gpui_kit::rgb(0x1651b0)).font_weight(FontWeight::MEDIUM).when(!noshape_ui::floating(), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(px(2.)).bg(gpui_kit::rgb(0x1651b0)))))
                 .when(!on, |d| d.text_color(pal.text))
+                .map(|d| noshape_ui::pane_tab(d, on))
                 .child(label)
                 .on_click(move |_, _, cx| {
                     let here = state.clone();
@@ -683,7 +684,7 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
                     }
                 })
         };
-        let tabs = h_flex().flex_none().border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xeeeeee))).child(tab("pick-tab-current", "Current document", !other, false)).child(tab("pick-tab-other", "Other documents", other, true));
+        let tabs = h_flex().flex_none().border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xeeeeee))).map(|d| noshape_ui::tabs_at(d, noshape_ui::side_room(0.))).child(tab("pick-tab-current", "Current document", !other, false)).child(tab("pick-tab-other", "Other documents", other, true));
         let mut list = v_flex().id("pick-file-list").flex_1().min_h_0().overflow_y_scroll();
         let row = |id: SharedString| h_flex().id(id).h(px(32.)).px(px(8.)).gap(px(8.)).text_size(px(13.)).cursor_pointer().map(noshape_ui::list_item).hover(|d| d.bg(gpui_kit::rgb(0xdef1fb)));
         let files: Vec<(TabId, String, FileTab)> = if other {
@@ -794,8 +795,9 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
             .pr(px(6.))
             .border_b_1()
             .border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7)))
-            .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child(title))
-            .child(div().flex_none().child(gpui_kit::component::dialog::DialogClose::new().child(div().id("pick-close").size(px(20.)).flex().items_center().justify_center().cursor_pointer().text_color(pal.text_faint).hover(|d| d.text_color(pal.text_muted)).child(gpui_kit::component::Icon::empty().data(crate::os_ui::plain(crate::os_ui::GLYPH_MODAL_CLOSE, 14.)).size(px(14.))))));
+            .map(noshape_ui::list_header)
+            .child(noshape_ui::header_name(div(), 0., 13., FontWeight::MEDIUM).text_color(pal.text).child(title))
+            .child(div().flex_none().child(gpui_kit::component::dialog::DialogClose::new().child(div().id("pick-close").map(|d| if noshape_ui::floating() { noshape_ui::page_cancel_box(d) } else { d.size(px(20.)).flex().items_center().justify_center().text_color(pal.text_faint).hover(|d| d.text_color(pal.text_muted)) }).cursor_pointer().child(noshape_ui::cancel_sign(gpui_kit::component::Icon::empty().data(crate::os_ui::plain(crate::os_ui::GLYPH_MODAL_CLOSE, 14.)).size(px(14.)))))));
         let (doc_name, branch) = {
             let d = doc.read(cx);
             (d.name(), d.session.store.branch(d.session.branch).map(|b| b.name).unwrap_or_else(|_| "Main".into()))
@@ -809,14 +811,14 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
         if !flyout {
             crate::ui_script::note_dialog(|| serde_json::json!({ "kind": "drawing-panel", "title": title, "text": texts }));
         }
-        let document_row = h_flex().h(px(40.)).flex_none().px(px(6.)).child(
+        let document_row = h_flex().h(px(40.)).flex_none().px(px(noshape_ui::side_room(6.))).child(
             v_flex()
                 .flex_1()
                 .min_w_0()
                 .child(div().truncate().text_size(px(14.67)).font_weight(FontWeight::MEDIUM).line_height(px(19.)).text_color(pal.text).child(crate::ui::user_text(doc_name)))
                 .child(h_flex().gap_1().opacity(noshape_ui::muted(0.5)).text_size(px(12.)).line_height(px(15.6)).text_color(pal.text).child(crate::ui::glyph("branch", 10., pal.text)).child(branch)),
         );
-        let search_row = div().flex_none().p(px(6.)).child(Input::new(&search).h(px(30.)).text_size(px(13.)));
+        let search_row = div().flex_none().px(px(noshape_ui::side_room(6.))).py(px(6.)).child(Input::new(&search).h(px(30.)).text_size(px(13.)));
         dialog
             .w(px(300.))
             .margin_left(px(290.))
@@ -829,6 +831,7 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
             .border_0()
             .bg(pal.panel)
             .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+            .map(noshape_ui::page_dialog)
             .child(
                 v_flex()
                     .h(px(584.))
@@ -842,7 +845,7 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
                             .id("pick-import")
                             .h(px(24.))
                             .flex_none()
-                            .px(px(6.))
+                            .px(px(noshape_ui::side_room(6.)))
                             .gap(px(6.))
                             .border_t_1()
                             .border_color(noshape_ui::rule(gpui_kit::rgb(0xeaeaea)))
