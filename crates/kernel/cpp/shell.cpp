@@ -16399,7 +16399,13 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
   // the slabs, by steps: 500,000 take about 20 ms, motor-mount-jack 5.5 million.)
   const bool simple       = !outward && !deep.empty() && simple_faces(base) && !may_have_a_shallow_dent(base, deep, thickness);
   const auto nothing_left = [&](size_t steps) {
-    if (!outward && !deep.empty() && walls_fill_part(base, deep, simple ? thickness : thickness / 2, steps))
+    if (outward || deep.empty())
+      return false;
+    const auto from   = std::chrono::steady_clock::now();
+    const bool filled = walls_fill_part(base, deep, simple ? thickness : thickness / 2, steps);
+    if (std::getenv("NOSHAPE_SHELL_DEBUG"))
+      std::fprintf(stderr, "shell: whether the walls fill the part asked in %.1f ms\n", std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - from).count());
+    if (filled)
       fail_op("shell failed (the walls fill the part: nothing left to hollow)");
     return false;
   };
