@@ -2561,6 +2561,63 @@ fn a_refused_corner_gives_the_edge_whose_far_end_is_nearest(cx: &mut TestAppCont
     }
 }
 
+/// Live2 hm1223-edgemid s208 to s283: a part edge whose middle lies on the sketch's Origin: the tools take the edge's
+/// middle there, not the Origin (the readout is the distance in space, the edge's feature lights).
+#[gpui::test]
+fn a_part_edges_midpoint_over_the_origin_is_taken_before_the_origin(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[-20, 0], [20, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "10 mm", "operationType": "NEW" } },
+    ] });
+    let (window, view) = part_studio_from(cx, "edge-midpoint-origin", Some(start));
+    wait_until(cx, window, |cx| view.read(cx).display.bodies.iter().any(|b| b.kind == noshape_model::display::BodyKind::Solid) && !view.read(cx).ui_busy());
+    let vp = cx.update(|cx| view.read(cx).viewport.clone());
+    vp.update(cx, |vp, cx| {
+        let size = vp.size();
+        vp.camera.set_view(noshape_render::StandardView::Top);
+        vp.camera.fit_sphere(glam::DVec3::new(0.0, 0.015, 0.005), 0.030, size.x / size.y);
+        vp.request_frame(cx);
+    });
+    draw(cx, window);
+    let pointer = Pointer::new(cx, window, &view);
+    let at = |cx: &mut TestAppContext, x: f64, y: f64| cx.update(|cx| view.read(cx).viewport.read(cx).project(glam::DVec3::new(x, y, 0.010)).unwrap());
+    let middle = at(cx, 0.0, 0.015);
+    pointer.move_to(cx, &view, middle);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        v.selection = v.hover.clone().into_iter().collect();
+        v.start_feature("sketch", w, cx);
+    })).unwrap();
+    draw(cx, window);
+    wait_until(cx, window, |cx| view.read(cx).sketch.is_some() && !view.read(cx).ui_busy());
+    use crate::sketch_mode::{ConstraintTool, Tool};
+    let px = cx.update(|cx| view.read(cx).viewport.read(cx).camera.world_per_pixel(view.read(cx).viewport.read(cx).size().y));
+    let mut wrong = Vec::new();
+    // Off the middle first (the edge's unseen copy is there from then on), then 0 to 9 px from it.
+    for tool in [Tool::Dimension, Tool::Constraint(ConstraintTool::Coincident), Tool::Constraint(ConstraintTool::Midpoint)] {
+        for (x, middle) in [(0.0, true), (0.010, false), (0.0, true), (3.0 * px, true), (5.0 * px, true), (9.0 * px, true)] {
+            cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(tool, w, cx))).unwrap();
+            draw(cx, window);
+            let p = at(cx, x, 0.0);
+            pointer.move_to(cx, &view, p);
+            pointer.click(cx, &view, p);
+            let (picks, lit) = cx.update(|cx| {
+                let v = view.read(cx);
+                let d = v.sketch_data(cx).unwrap();
+                let picks: Vec<_> = v.sketch.as_ref().unwrap().tool_picks().iter().map(|e| d.external_refs.get(&e.0).map(|r| matches!(r, Reference::Implicit { .. }))).collect();
+                (picks, v.related_features(cx).len())
+            });
+            if (picks.as_slice(), lit) != (&[Some(middle)], 1) {
+                wrong.push(format!("{tool:?} {:.0} px off: {picks:?}, {lit} lit", x / px));
+            }
+            gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("escape");
+            draw(cx, window);
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
 /// Live hm1223-userflow6 s189, live2 hm1223-edgemid: in a sketch the Dimension, Coincident and Midpoint tools on a part
 /// edge, straight or an arc, take its midpoint as a point up to 9 px from it, the edge itself elsewhere.
 #[gpui::test]
