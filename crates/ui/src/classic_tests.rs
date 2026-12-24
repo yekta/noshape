@@ -215,3 +215,21 @@ fn a_screens_own_buttons_take_the_look() {
         });
     }
 }
+
+/// What follows the pointer keeps the screen's own colour in Classic, and is filled and shaped as the look's own in the others.
+#[test]
+fn what_is_dragged_takes_the_look() {
+    let drawn = || div().bg(gpui_kit::rgb_static(0x1651b0));
+    themes(|_| {
+        for mut ghost in [drag_pill(drawn()), tab_ghost(drawn())] {
+            assert_eq!(fill(&mut ghost), Some(hex(0x1651b0)));
+            assert!(ghost.style().corner_radii.top_left.is_none());
+        }
+    });
+    for theme in ["light", "dark"] {
+        noshape_theme::scoped(noshape_theme::shipped(theme).unwrap(), || {
+            assert_eq!(fill(&mut drag_pill(drawn())), Some(paint(t().action.fill).into()));
+            assert_eq!(fill(&mut tab_ghost(drawn())), Some(paint(t().shell.tab.on).into()));
+        });
+    }
+}

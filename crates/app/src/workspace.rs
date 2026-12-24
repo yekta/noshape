@@ -2165,6 +2165,7 @@ impl Workspace {
                 .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
                 .text_size(px(14.))
                 .text_color(pal.text)
+                .map(noshape_ui::tab_ghost)
                 .child(div().flex_none().child(match g.icon {
                     Some(i) => crate::assets::icon(i, 20., cx),
                     None => os::page_icon(os::GLYPH_FOLDER, 20., pal.text, cx),
