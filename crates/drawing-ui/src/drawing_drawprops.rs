@@ -1843,7 +1843,8 @@ impl DrawingEditor {
                 .items_center()
                 .justify_center()
                 .bg(gpui_kit::rgb(if on { 0xcfdbe5 } else { 0xf5f5f5 }))
-                .when(on, |d| d.child(div().absolute().top(px(1.)).left(px(1.)).right(px(1.)).bottom(px(1.)).border_1().border_color(gpui_kit::rgb(0x1b5faa))))
+                .map(|d| noshape_ui::page_toggle(d, on))
+                .when(on && !noshape_ui::floating(), |d| d.child(div().absolute().top(px(1.)).left(px(1.)).right(px(1.)).bottom(px(1.)).border_1().border_color(gpui_kit::rgb(0x1b5faa))))
                 .child(div().text_size(px(22.)).font_weight(noshape_ui::bold()).when(italic, |d| d.italic()).text_color(gpui_kit::rgb(0x333333)).child(glyph))
                 .when(shx, |d| d.opacity(0.4))
                 .when(!shx, |d| {
@@ -1877,7 +1878,8 @@ impl DrawingEditor {
                 .justify_center()
                 .cursor_pointer()
                 .bg(gpui_kit::rgb(if on { 0xcfdbe5 } else { 0xf5f5f5 }))
-                .when(on, |d| d.child(div().absolute().top(px(1.)).left(px(1.)).right(px(1.)).bottom(px(1.)).border_1().border_color(gpui_kit::rgb(0x1b5faa))))
+                .map(|d| noshape_ui::page_toggle(d, on))
+                .when(on && !noshape_ui::floating(), |d| d.child(div().absolute().top(px(1.)).left(px(1.)).right(px(1.)).bottom(px(1.)).border_1().border_color(gpui_kit::rgb(0x1b5faa))))
                 .child(div().text_size(px(22.)).font_weight(noshape_ui::bold()).when(italic, |d| d.italic()).text_color(gpui_kit::rgb(0x333333)).child(glyph))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     this.set_drawing_prop(&move |p| {

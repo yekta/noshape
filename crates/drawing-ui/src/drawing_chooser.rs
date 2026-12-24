@@ -1025,7 +1025,7 @@ impl DrawingEditor {
             .child(row("View orientation", "Front", false))
             .child(row("View scale", "", true))
             .child(row("View simplification", "Auto", false))
-            .child(h_flex().h(px(26.)).px(px(6.)).gap(px(6.)).text_size(px(12.)).child(div().size(px(12.)).border_1().border_color(gpui_kit::rgb(0xbbbbbb)).rounded(px(2.))).child("Show sketch appearances"))
+            .child(h_flex().h(px(26.)).px(px(6.)).gap(px(6.)).text_size(px(12.)).child(noshape_ui::check_frame(div().size(px(12.)).border_1().border_color(gpui_kit::rgb(0xbbbbbb)).rounded(px(2.)), false)).child("Show sketch appearances"))
             .into_any_element()
     }
 

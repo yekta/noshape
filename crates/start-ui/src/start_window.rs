@@ -264,7 +264,7 @@ struct ColDrag(usize, SharedString);
 impl Render for ColDrag {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
         let pal = p();
-        div().px(px(8.)).py(px(4.)).bg(pal.panel).border_1().border_color(rgb(0xeeeeee)).shadow_sm().text_size(px(14.)).text_color(pal.text).child(self.1.clone())
+        div().px(px(8.)).py(px(4.)).bg(pal.panel).border_1().border_color(rgb(0xeeeeee)).shadow_sm().map(noshape_ui::page_card).text_size(px(14.)).text_color(pal.text).child(self.1.clone())
     }
 }
 
@@ -1016,7 +1016,7 @@ impl StartView {
         if skipped > 0 {
             list.push(spacer(skipped));
         }
-        let rows = v_flex().mt(px(6.)).border_1().border_color(rgb(0xcccccc)).children(list);
+        let rows = v_flex().mt(px(6.)).border_1().border_color(rgb(0xcccccc)).rounded(noshape_ui::corner(0.)).children(list);
         let button = |id: &'static str| h_flex().id(id).debug_selector(move || id.into()).h(px(32.)).px(px(10.)).gap(px(6.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(rgb(0xaaaaaa)).bg(rgb(0xffffff)).map(noshape_ui::page_button).cursor_pointer().text_size(px(14.)).text_color(pal.text).map(move |d| crate::ui_script::mark(d, move || format!("button:{}", if id == "sel-trash" { "Trash" } else { "Deselect all" })));
         let (v1, v2) = (view.clone(), view.clone());
         let docs: Vec<PathBuf> = items.iter().filter(|i| !i.2).map(|i| i.0.clone()).collect();
@@ -1608,7 +1608,7 @@ impl StartView {
     /// documents/70): 1 px `#ccc`, one row per item with its icon.
     fn selection_box(items: &[(PathBuf, String, bool)], cx: &App) -> Div {
         let pal = p();
-        div().mt(px(14.)).ml(px(10.)).py(px(6.)).px(px(22.)).border_1().border_color(rgb(0xcccccc)).children(items.iter().map(|(_, name, folder)| {
+        div().mt(px(14.)).ml(px(10.)).py(px(6.)).px(px(22.)).border_1().border_color(rgb(0xcccccc)).rounded(noshape_ui::corner(0.)).children(items.iter().map(|(_, name, folder)| {
             h_flex()
                 .gap(px(8.))
                 .text_size(px(14.))
@@ -2434,7 +2434,7 @@ impl StartView {
             (Some(_), Some(d)) if panel == DocPanel::Properties => match &self.props {
                 Some(pe) => {
                     let label = |t: &'static str, required: bool| h_flex().h(px(26.)).items_end().pb(px(4.)).text_size(px(14.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child(t).when(required, |d| d.child(div().ml(px(4.)).text_color(rgb(0xaa252d)).child("*")));
-                    let boxed = |el: AnyElement, h: f32| div().h(px(h)).border_1().border_color(rgb(0xaaaaaa)).rounded(px(noshape_ui::t().radius.control)).px(px(10.)).flex().items_center().child(el);
+                    let boxed = |el: AnyElement, h: f32| div().h(px(h)).border_1().border_color(rgb(0xaaaaaa)).rounded(px(noshape_ui::t().radius.control)).px(px(10.)).map(noshape_ui::input_box).flex().items_center().child(el);
                     // Live documents/113: 32 px fields, 21 px between a field and the next label.
                     let gap = || div().h(px(9.));
                     v_flex()

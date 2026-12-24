@@ -2826,6 +2826,7 @@ impl Workspace {
                                 .border_1()
                                 .border_color(if on { gpui_kit::rgb(0x999999) } else { gpui_kit::transparent_white().into() })
                                 .when(on, |d| d.bg(crate::theme::themed(0xcedbe5, 0x4b5761)))
+                                .map(|d| noshape_ui::page_tile(d, on))
                                 .child(picture)
                                 .on_hover(cx.listener(move |this, h: &bool, _, cx| {
                                     if let Some((_, i)) = this.switcher.as_mut().filter(|_| *h) {

@@ -4150,6 +4150,7 @@ impl AssemblyView {
                 .border_1()
                 .border_color(gpui_kit::rgb(0xd7d7d7))
                 .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(3.)), blur_radius: px(4.), spread_radius: px(0.), inset: false }])
+                .map(noshape_ui::page_card)
                 .child(div().px(px(6.)).py(px(4.)).text_size(px(12.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child("Select degree of freedom"));
             for ix in dofs {
                 list = list.child(

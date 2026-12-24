@@ -6491,9 +6491,10 @@ impl AssemblyView {
                             .justify_center()
                             .rounded(noshape_ui::corner(4.))
                             .bg(gpui_kit::rgb(0x009400))
+                            .map(noshape_ui::page_accept)
                             .cursor_pointer()
                             .tooltip(crate::ui::tooltip("Commit current mate and start a new mate"))
-                            .child(crate::ui::glyph("check", 18., gpui_kit::white()))
+                            .child(crate::ui::glyph("check", 18., noshape_ui::accept_ink(gpui_kit::white())))
                             .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.accept_mate_and_new(window, cx)))
                             .map(|d| crate::ui_script::mark(d, || "button:Commit current mate and start a new mate".into())),
                     )

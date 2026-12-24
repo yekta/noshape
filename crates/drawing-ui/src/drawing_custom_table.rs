@@ -474,6 +474,7 @@ impl DrawingEditor {
                     .cursor_pointer()
                     .border_1()
                     .border_color(gpui_kit::rgb(if on { 0xc8c8c8 } else { 0xd3d7d9 }))
+                    .map(|d| noshape_ui::page_tile(d, on))
                     .when(on, |e| e.bg(gpui_kit::rgb(0xe6e6e6)).child(div().absolute().left_0().right_0().bottom_0().h(px(2.)).bg(pal.accent)))
                     .child(crate::ui::glyph("table", 20., ink))
                     .child(div().absolute().size(px(4.)).rounded_full().bg(ink).when(top, |e| e.top(px(1.))).when(!top, |e| e.bottom(px(1.))).when(left, |e| e.left(px(1.))).when(!left, |e| e.right(px(1.))))

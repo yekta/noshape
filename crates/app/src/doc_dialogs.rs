@@ -445,8 +445,9 @@ impl Render for WorkspaceUnits {
                             .items_center()
                             .justify_center()
                             .bg(rgb(0x009400))
+                            .map(noshape_ui::page_accept)
                             .cursor_pointer()
-                            .child(crate::ui::glyph("check", 18., gpui_kit::rgb_static(0xffffff)))
+                            .child(crate::ui::glyph("check", 18., noshape_ui::accept_ink(gpui_kit::rgb_static(0xffffff))))
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.apply(cx))),
                     )
                     .child(

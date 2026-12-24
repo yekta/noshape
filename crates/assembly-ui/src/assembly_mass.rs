@@ -305,7 +305,7 @@ impl AssemblyView {
                 .text_size(noshape_ui::measure_text())
                 .text_color(pal.text_muted)
                 .when(!enabled, |d| d.tooltip(crate::ui::tooltip("Override")))
-                .child(div().size(px(12.)).rounded(px(3.)).when(enabled, |d| d.bg(rgb(0xffffff)).border_1().border_color(rgb(0x888888))).when(!enabled, |d| d.bg(rgb(0x999999))))
+                .child(div().size(px(12.)).rounded(px(3.)).when(enabled, |d| d.bg(rgb(0xffffff)).border_1().border_color(rgb(0x888888))).when(!enabled, |d| d.bg(rgb(0x999999))).map(|d| if enabled { noshape_ui::check_frame(d, false) } else { d }))
                 .child("Override")
         };
         // Live 737: a grey letter (14 px) with the axis-coloured arrow.

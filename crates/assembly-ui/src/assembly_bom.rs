@@ -361,7 +361,7 @@ impl AssemblyView {
                     .relative()
                     .child(crate::ui::col_grip("bom", &format!("{c:?}"), COL_W))
                     .justify_center()
-                    .when(sel_col == Some(*c), |d| d.bg(rgb(0xd7d7d7)))
+                    .when(sel_col == Some(*c), |d| d.bg(noshape_ui::chosen(rgb(0xd7d7d7))))
                     .tooltip(crate::ui::tooltip(c.label()))
                     .child(label)
                     .os_context_menu(menu),
@@ -383,7 +383,7 @@ impl AssemblyView {
                 let mut el = cell(col_w(c))
                     .id(SharedString::from(format!("bom-{r}-{c:?}")))
                     .relative()
-                    .when(frozen, |d| d.bg(if selected.is_some_and(|(sr, _)| sr == r) { rgb(0xd7d7d7) } else { head_bg }).font_weight(noshape_ui::bold()))
+                    .when(frozen, |d| d.bg(if selected.is_some_and(|(sr, _)| sr == r) { noshape_ui::chosen(rgb(0xd7d7d7)) } else { head_bg.into() }).font_weight(noshape_ui::bold()))
                     .when(!frozen && !can_edit, |d| d.bg(rgb(0xf5f5f5)))
                     // Editable cells: white, dark `#1c1c1c` (live dark/dk-942).
                     .when(!frozen && can_edit, |d| d.bg(pal.bg_senary))
@@ -496,6 +496,7 @@ impl AssemblyView {
                         .justify_center()
                         .border_b_2()
                         .border_color(rgb(0x1651b0))
+                        .map(noshape_ui::page_title)
                         .text_size(px(13.33))
                         .font_weight(FontWeight::MEDIUM)
                         .text_color(pal.emphasis)

@@ -728,7 +728,8 @@ pub fn render_panel(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<AnyE
                             .border_1()
                             .border_color(if only { rgb(0x0075ff) } else { rgb(0x767676) })
                             .bg(if only { rgb(0x0075ff) } else { rgb(0xffffff) })
-                            .when(only, |d| d.child(gpui_kit::component::Icon::new(gpui_kit::component::IconName::Check).size(px(11.)).text_color(gpui_kit::rgb_static(0xffffff)))),
+                            .when(only, |d| d.child(gpui_kit::component::Icon::new(gpui_kit::component::IconName::Check).size(px(11.)).text_color(gpui_kit::rgb_static(0xffffff))))
+                            .map(|d| noshape_ui::check_frame(d, only)),
                     )
                     .child("Only show differences")
                     .on_click(move |_, _, cx| update(&d, cx, |s| s.only_differences = !s.only_differences)),

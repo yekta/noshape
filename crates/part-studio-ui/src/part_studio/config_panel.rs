@@ -2881,7 +2881,8 @@ impl PartStudioView {
                     .flex()
                     .items_center()
                     .justify_center()
-                    .when(on, |d| d.child(gpui_kit::component::Icon::new(gpui_kit::component::IconName::Check).with_size(px(10.)).text_color(pal.text))),
+                    .when(on, |d| d.child(gpui_kit::component::Icon::new(gpui_kit::component::IconName::Check).with_size(px(10.)).text_color(noshape_ui::check_ink(pal.text))))
+                    .map(|d| noshape_ui::check_frame(d, on)),
             )
             .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                 this.ui.cp_selected = Some((row, key2.clone()));

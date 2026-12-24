@@ -420,7 +420,8 @@ impl PartStudioView {
                     .flex()
                     .items_center()
                     .justify_center()
-                    .when(patterns, |d| d.child(Icon::new(IconName::Check).with_size(px(10.)).text_color(gpui_kit::rgb_static(0xffffff)))),
+                    .when(patterns, |d| d.child(Icon::new(IconName::Check).with_size(px(10.)).text_color(gpui_kit::rgb_static(0xffffff))))
+                    .map(|d| noshape_ui::check_frame(d, patterns)),
             )
             .child(div().text_size(px(13.33)).text_color(gpui_kit::rgb(0x666666)).child("Select patterns"))
             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
