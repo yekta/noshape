@@ -3428,7 +3428,22 @@ void mark_dead(std::vector<Kept>& kept, const std::vector<TopoDS_Shape>& removed
       sides.move_near((int)i, next);
     }
     lap("reached");
-    if (dead == 0)
+    if (dead == 0 || &more != &asked[0])
+      break;
+    // (The faces not reached: dead for good where the walls cover their other points too, whatever the other faces' do.)
+    if (std::any_of(clear.begin(), clear.end(), [&](const Off& x) { return x.face < kept.size() && kept[x.face].dead; }))
+      continue;
+    std::vector<int> unsure;
+    for (size_t i = 0; i < asked[1].size(); ++i)
+      if (kept[asked[1][i].face].dead)
+        unsure.push_back((int)i);
+    std::atomic<bool> covered{true};
+    OSD_Parallel::For(0, (int)unsure.size(), [&](int i) {
+      if (covered && !faces.any(asked[1][(size_t)unsure[(size_t)i]].p))
+        covered = false;
+    });
+    lap("covered");
+    if (covered)
       break;
   }
   if (dbg)
@@ -4873,7 +4888,12 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
           continue;
         ++held;
         if (std::any_of(pieces.begin(), pieces.end(), [&](const auto& f) { return f->Perform(x) != TopAbs_OUT; }))
+        {
+          // (Too few lost, were all the others.)
+          if ((double)(N * N - held) / (N * N) < 0.5 * part - 0.02)
+            return false;
           continue;
+        }
         ++gone, --held;
         out.push_back(BRep_Tool::Surface(sheets[k].face)->Value(x.X(), x.Y()));
       }
