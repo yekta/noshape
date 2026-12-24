@@ -285,10 +285,6 @@ pub const ORIGIN_SCREEN_REACH: f64 = 5.5 / 7.5;
 pub const HORIZONTAL_REACH: f64 = 1.0;
 pub const VERTICAL_REACH: f64 = 1.0;
 
-/// Perpendicular and tangent take a line within this many px² over its length in px of the exact direction, at the
-/// pointer: 6 px at 60 px long, 2.4 at 150, 1.2 at 300 (live2 "feel (sketch)" (1): from an arc's end 6 / 2–4 / 1–2 px
-/// at 60 / 100 / 200 px, square to a line 4 / 2–3 / 1–2 at 80 / 150 / 300), at most the snap radius.
-pub const DIRECTION_REACH_PX2: f64 = 360.0;
 /// Square to the chain's last line: the new line's end within this many px of the perpendicular, whatever its length
 /// (live2 zz-line-perp-reach-jump-L200 / -L100: 8 px off snaps at 200 and 100 px, 10, 13 and 16 px off at 200 don't).
 const CHAIN_PERPENDICULAR_REACH_PX: f64 = 9.0;
@@ -604,20 +600,18 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
         let len = d.length();
         if len > 1e-15 {
             let ang = d.y.atan2(d.x);
-            // On screen, live's reach for a direction shrinks with the line's length (`DIRECTION_REACH_PX2`); the
-            // headless editor keeps its angle.
-            let tol = match ctx.screen {
-                Some(_) => {
-                    let len_px = seen(d) / (r / SNAP_RADIUS_PX);
-                    (DIRECTION_REACH_PX2 / len_px).min(SNAP_RADIUS_PX) / len_px.max(1.0)
-                }
-                None => ctx.angle_tolerance,
-            };
             let near_within = |x: f64, target: f64, tol: f64| {
                 let diff = (x - target).rem_euclid(PI);
                 diff.min(PI - diff) <= tol
             };
-            let near = |x: f64, target: f64| near_within(x, target, tol);
+            // A perpendicular or tangent through the start takes the end within the snap radius of it, whatever the line's
+            // length, measured from the pixel's middle as a curve beside the pointer is (`curve_in_reach`; live2
+            // hm1223-perpreach2, 80 to 600 px long, hm1223-tanr, 60 to 300: 7.49 px yes, 7.58 no); the headless editor
+            // keeps its angle.
+            let along = |dir: DVec2| match ctx.screen {
+                Some(m) => m.off_line(d + m.0.inverse() * DVec2::splat(0.5 * r / SNAP_RADIUS_PX), dir) <= r,
+                None => near_within(ang, dir.y.atan2(dir.x), ctx.angle_tolerance),
+            };
             let parallel_to = |dir: DVec2| match ctx.screen {
                 Some(m) => parallel_in_reach(d, dir, &m, r),
                 None => near_within(ang, dir.y.atan2(dir.x), ctx.angle_tolerance),
@@ -836,7 +830,7 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                         let (base, off) = (to_c.y.atan2(to_c.x), (radius / dist).asin());
                         let own = if matches!(sk.curve(w), Some(Curve2::Circle { .. })) { passes_by(center, radius) } else { None };
                         let u = own.unwrap_or_else(|| DVec2::from_angle(base + off));
-                        if d.dot(u) > 0.0 && (near(ang, base + off) || near(ang, base - off)) {
+                        if d.dot(u) > 0.0 && [base + off, base - off].iter().any(|&t| along(DVec2::from_angle(t))) {
                             push(&mut out, InferenceKind::Tangent, a + u * d.dot(u), Some(w), Some(a), vec![AutoConstraint::TangentTo(w)], 2);
                             // Ending level with a woken point takes both, as a chain's tangent does (live
                             // ev1214-session-sketch-heavy s47: TANGENT to the woken arc + HORIZONTAL with a midpoint;
@@ -875,7 +869,7 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                 }
                 let proj_on = |u: DVec2| a + u * d.dot(u);
                 let perp = dir.perp();
-                if near(ang, perp.y.atan2(perp.x)) {
+                if along(perp) {
                     let u = if d.dot(perp) < 0.0 { -perp } else { perp };
                     push(&mut out, InferenceKind::Perpendicular, proj_on(u), Some(w), Some(a), vec![AutoConstraint::PerpendicularTo(w)], 2);
                 } else if parallel_to(dir) && !starts_on(w) {
@@ -894,6 +888,8 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                 }
             }
             if let Some(ap) = ctx.anchor_point {
+                // Arcs from whose end the line leaves along a slanted tangent.
+                let mut slanted: Vec<EntityId> = Vec::new();
                 for e in sk.entities() {
                     if excluded(sk, ctx, e.id) {
                         continue;
@@ -926,8 +922,11 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                             }
                         }
                         k if k.is_circular() || k.is_spline() || k.is_elliptical() => {
-                            let tangent = near(ang, dir.y.atan2(dir.x));
+                            let tangent = along(dir);
                             if tangent {
+                                if k.is_circular() && dir.x.abs() > AXIS_SLOP && dir.y.abs() > AXIS_SLOP {
+                                    slanted.push(e.id);
+                                }
                                 push(&mut out, InferenceKind::Tangent, proj_on(dir), Some(e.id), Some(a), vec![AutoConstraint::TangentTo(e.id)], 2);
                             }
                             // Ending in line with a woken point takes both, as a horizontal line does, within a point's
@@ -951,12 +950,25 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                             }
                             if !tangent && k.is_circular() {
                                 let perp = dir.perp();
-                                if near(ang, perp.y.atan2(perp.x)) {
+                                if along(perp) {
                                     push(&mut out, InferenceKind::Perpendicular, proj_on(perp), Some(e.id), Some(a), vec![], 6);
                                 }
                             }
                         }
                         _ => {}
+                    }
+                }
+                // Where the line could be level or upright too, upright wins over the tangent and the tangent over level,
+                // whichever is nearer (live2 hm1223-tanh, -tanv, an arc's tangent 2 degrees off the axis, the pointer 55 px off
+                // straight along it: TANGENT by the level one, VERTICAL by the upright one; hm1223-feel-hookP s46, s111, s138).
+                if ctx.screen.is_some() && !slanted.is_empty() {
+                    let along = |i: &Inference| i.constraints.iter().any(|c| matches!(c, AutoConstraint::TangentTo(e) if slanted.contains(e)));
+                    if out.iter().any(|i| i.constraints.contains(&AutoConstraint::VerticalLine)) {
+                        out.retain(|i| !along(i));
+                    } else {
+                        // (Level with its own start is level: hm1223-feel-hook s111, the end plumb over another point too.)
+                        let own_level = ctx.anchor_point.map(AutoConstraint::HorizontalWith);
+                        out.retain(|i| !i.constraints.iter().any(|c| *c == AutoConstraint::HorizontalLine || Some(*c) == own_level));
                     }
                 }
             }
@@ -1409,6 +1421,47 @@ mod tests {
         let t = r.iter().find(|x| x.kind == InferenceKind::Tangent).expect("tangent hint");
         assert_eq!(t.constraints, vec![AutoConstraint::TangentTo(a)]);
         assert!((t.position - v(-2.0, 1.0)).length() < 1e-9);
+    }
+
+    /// Live2 hm1223-tanh, -tanv, -tanr and hm1223-feel-hookP (s46, s111, s138): a line from an arc's end, its tangent 2 degrees off the
+    /// axis: TANGENT where it could be level too, VERTICAL where it could be upright; the tangent reaches 7.5 px
+    /// from the middle of the pointer's pixel at any length. (px here: 1.)
+    #[test]
+    fn a_line_off_an_arcs_end_is_upright_before_tangent_and_tangent_before_level() {
+        let screen = Some(crate::geom::ScreenMetric(glam::DMat2::from_diagonal(v(1.0, -1.0))));
+        for (degrees, axis) in [(88.0f64, v(1.0, 0.0)), (-2.0, v(0.0, 1.0))] {
+            let mut sk = Sketch::new();
+            let at = |d: f64| DVec2::from_angle(d.to_radians()) * 90.0;
+            let arc = sk.add_arc(v(0.0, 0.0), at(degrees), at(degrees + 100.0));
+            let (end, _) = sk.endpoints(arc).unwrap();
+            let start = sk.point(end).unwrap();
+            let ctx = InferenceContext { tool: SketchTool::Line, anchor: Some(start), anchor_point: Some(end), snap_radius: 7.5, screen, ..Default::default() };
+            let upright = axis.y > 0.0;
+            let along = start.perp().normalize() * if upright { 1.0 } else { -1.0 };
+            let first = |q: DVec2| infer(&sk, q, &ctx).first().map(|i| i.constraints.clone());
+            let (tangent, plumb) = (Some(vec![AutoConstraint::TangentTo(arc)]), Some(vec![AutoConstraint::VerticalLine]));
+            for len in [55.0, 110.0] {
+                assert_eq!(first(start + axis * len), if upright { plumb.clone() } else { tangent.clone() }, "{len} px straight along the axis, upright {upright}");
+            }
+            if !upright {
+                // The start and a point plumb under the end awake, the pointer 1 px under level (hm1223-feel-hook s111).
+                let mut with = sk.clone();
+                let under = with.add_point(start + v(109.0, -77.0));
+                let ctx = InferenceContext { woken: vec![end, under], ..ctx.clone() };
+                let all = infer(&with, start + v(110.0, -1.0), &ctx);
+                assert!(all.iter().any(|i| i.constraints == [AutoConstraint::TangentTo(arc)]), "{all:?}");
+                assert!(!all.iter().any(|i| i.constraints.iter().any(|c| matches!(c, AutoConstraint::HorizontalLine | AutoConstraint::HorizontalWith(_)))), "{all:?}");
+            }
+            for len in [145.0, 300.0] {
+                let middle = v(0.5, -0.5);
+                for side in [-1.0, 1.0] {
+                    let far = |px: f64| start + along * len + along.perp() * side * px - middle;
+                    let tangent_at = |px: f64| first(far(px)) == tangent;
+                    assert!(tangent_at(7.4) || (upright && side > 0.0), "7.4 px off at {len} px, upright {upright}, side {side}");
+                    assert!(!tangent_at(7.6), "7.6 px off at {len} px, upright {upright}, side {side}");
+                }
+            }
+        }
     }
 
     /// Live2 feel (sketch) (1): a line ending on a circle within 6 px along it of the true tangent point from the line's

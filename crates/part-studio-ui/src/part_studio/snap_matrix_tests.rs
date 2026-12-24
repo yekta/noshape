@@ -211,8 +211,9 @@ fn rows() -> Vec<Row> {
         // px further right than asked, so 5 here is 5.5 px.)
         Row { rest: &[Pt::SlantMid], rest_lit: Lit::Slant, not: &["PARALLEL"], ..row("wake/model-edge/no-parallel", Tool::Line, &[], Some(S), (Pt::SlantAlong(150.), (1., 0.)), (2., None), &[]) },
         Row { rest: &[Pt::SlantMid], rest_lit: Lit::Slant, ..row("wake/model-edge/end-alignment", Tool::Line, &[], Some(S), (Pt::SlantEndUp(90.), (1., 0.)), (5., Some(6.5)), &["VERTICAL"]) },
-        // A circle snapped onto gives the two tangent lines from the start (here 120 px along one, 2 px off it).
-        Row { rest: &[C(130., 0.)], ..row("wake/circle/tangent-line", Tool::Line, CIRCLE, Some(C(-60., -120.)), (C(-60. + 120. * 0.5548, -120. + 120. * 0.8320), (0.8320, -0.5548)), (2., Some(6.)), &["TANGENT"]) },
+        // A circle snapped onto gives the two tangent lines from the start (here 120 px along one), 7.5 px
+        // from the pixel's middle, as every direction (live2 RIM-TANGENT-REACH).
+        Row { rest: &[C(130., 0.)], ..row("wake/circle/tangent-line", Tool::Line, CIRCLE, Some(C(-60., -120.)), (C(-60. + 120. * 0.5548, -120. + 120. * 0.8320), (0.8320, -0.5548)), (6.6, Some(7.1)), &["TANGENT"]) },
         // Per tool: a circle's radius point takes coincident points and tangent points only: no midpoint, no curve.
         Row { not: &["MIDPOINT", "COINCIDENT"], ..row("tool/circle-radius/no-midpoint", Tool::Circle, VERTICAL_LINE, Some(C(-100., 0.)), (C(0., 0.), (1., 0.)), (3., None), &[]) },
         // A rectangle's second corner: the full set but no horizontal / vertical through its first corner (3 px off
@@ -241,13 +242,15 @@ fn rows() -> Vec<Row> {
         // Combinations and priority (live2 "feel (sketch)", the catalogue's priority classes).
         // A circle's centre onto a circle's centre: COINCIDENT, not CONCENTRIC (catalogue: 7 px, not 8).
         Row { on_target: true, far: Far::OffTarget, then: Some(C(80., 20.)), not: &["CONCENTRIC"], ..row("circle-centre/centre/coincident", Tool::Circle, CIRCLE, None, (C(80., 0.), (0., -1.)), (6.5, Some(8.5)), &["COINCIDENT"]) },
-        // A line from an arc's end along its tangent: 100 px long snaps 2 px off it, not from 4; 200 px long 1, not 2.
-        row("line/arc-end/tangent/100", Tool::Line, ARC, Some(C(0., 0.)), (C(28., -96.), (0.96, 0.28)), (2., Some(4.)), &["TANGENT"]),
-        row("line/arc-end/tangent/200", Tool::Line, ARC, Some(C(0., 0.)), (C(56., -192.), (0.96, 0.28)), (1., Some(2.)), &["TANGENT"]),
-        // A line from inside a line, square to it: 150 px long snaps 2 px off, not from 3; 300 px 1, not 2 (a slanted
-        // line: no horizontal or vertical on the way).
-        row("line/from-a-line/perpendicular/150", Tool::Line, SLANTED_LINE, Some(C(20., 0.)), (C(20. + 150. * 0.9701, -150. * 0.2425), (0.2425, 0.9701)), (2., Some(3.)), &["PERPENDICULAR"]),
-        row("line/from-a-line/perpendicular/300", Tool::Line, SLANTED_LINE, Some(C(20., 0.)), (C(20. + 300. * 0.9701, -300. * 0.2425), (0.2425, 0.9701)), (1., Some(2.)), &["PERPENDICULAR"]),
+        // A line from an arc's end along its tangent, the same at both lengths (live2 hm1223-tanr: 7.5 px from the pixel's middle; the
+        // 11-12 probe's "2, not 4" and "1, not 2" are degrees: 3.5 px yes).
+        row("line/arc-end/tangent/100", Tool::Line, ARC, Some(C(0., 0.)), (C(28., -96.), (0.96, 0.28)), (6., Some(8.)), &["TANGENT"]),
+        row("line/arc-end/tangent/200", Tool::Line, ARC, Some(C(0., 0.)), (C(56., -192.), (0.96, 0.28)), (6., Some(8.)), &["TANGENT"]),
+        // A line from inside a line, square to it: 7.5 px from the pixel's middle, 7.86 from its corner on this side, at 80 to 600 px long (live2
+        // hm1223-perpreach2; a slanted line: no horizontal or vertical on the way).
+        row("line/from-a-line/perpendicular/80", Tool::Line, SLANTED_LINE, Some(C(20., 0.)), (C(20. + 80. * 0.9701, -80. * 0.2425), (0.2425, 0.9701)), (7.5, Some(8.1)), &["PERPENDICULAR"]),
+        row("line/from-a-line/perpendicular/150", Tool::Line, SLANTED_LINE, Some(C(20., 0.)), (C(20. + 150. * 0.9701, -150. * 0.2425), (0.2425, 0.9701)), (7.5, Some(8.1)), &["PERPENDICULAR"]),
+        row("line/from-a-line/perpendicular/300", Tool::Line, SLANTED_LINE, Some(C(20., 0.)), (C(20. + 300. * 0.9701, -300. * 0.2425), (0.2425, 0.9701)), (7.5, Some(8.1)), &["PERPENDICULAR"]),
         // A line ending on a circle at its tangent point (from (-60, -120), touching at (38.5, 27.7)): 6 px on along
         // it, not 10 (there the end is on the circle only).
         row("line-end/circle/tangent", Tool::Line, CIRCLE, Some(C(-60., -120.)), (C(-60. + 177.5 * 0.5548, -120. + 177.5 * 0.8320), (0.5548, 0.8320)), (6., Some(10.)), &["TANGENT"]),
