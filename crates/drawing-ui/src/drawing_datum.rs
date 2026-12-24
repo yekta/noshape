@@ -939,7 +939,7 @@ impl DrawingEditor {
                         // drw-datum-empty-field s7-8: "This field cannot be empty"; live2 explore: "A1: This field cannot be
                         // empty").
                         .child(div().id("dt-title").debug_selector(|| "dt-title".into()).flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).when_some(invalid_title, |e, t| e.text_color(gpui_kit::rgb(sheet_marks().dangling.hex())).tooltip(crate::ui::tooltip(t))).child("Datum"))
-                        .child(div().id("dt-ok").map(|d| noshape_ui::drawing_accept(d, !can_accept)).cursor_pointer().child(crate::drawing_chrome::ok_check(18.)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                        .child(div().id("dt-ok").map(|d| noshape_ui::drawing_apply(d, !can_accept)).cursor_pointer().child(crate::drawing_chrome::ok_check(18.)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             if can_accept {
                                 this.close_datum_dlg(true, cx)
                             }

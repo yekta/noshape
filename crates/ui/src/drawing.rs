@@ -1,5 +1,6 @@
 use crate::{accept_box, cancel_box, floating, form_header, layers, paint, t};
 use gpui_kit::{Div, FontWeight, IntoElement, ParentElement as _, Stateful, Styled, div, px};
+use noshape_theme::Color;
 
 /// The edge of a drawing's floating dialog.
 pub fn drawing_card<E: Styled>(card: E) -> E {
@@ -29,12 +30,21 @@ pub fn drawing_title(name: impl IntoElement) -> Div {
     if floating() { name } else { name.text_size(px(t().drawing_dialog.text)).font_weight(FontWeight::MEDIUM) }
 }
 
+/// ✓ of a view's or an annotation's dialog.
 pub fn drawing_accept(cell: Stateful<Div>, blocked: bool) -> Stateful<Div> {
+    accept_cell(cell, blocked, t().drawing_dialog.accept)
+}
+
+/// ✓ of a table's, a sheet's or a line style's dialog.
+pub fn drawing_apply(cell: Stateful<Div>, blocked: bool) -> Stateful<Div> {
+    accept_cell(cell, blocked, t().drawing_dialog.apply)
+}
+
+fn accept_cell(cell: Stateful<Div>, blocked: bool, fill: Color) -> Stateful<Div> {
     if floating() {
         return accept_box(cell, blocked, false);
     }
-    let look = &t().drawing_dialog;
-    sign_cell(cell).bg(paint(if blocked { look.accept_off } else { look.accept }))
+    sign_cell(cell).bg(paint(if blocked { t().drawing_dialog.accept_off } else { fill }))
 }
 
 pub fn drawing_cancel(cell: Stateful<Div>) -> Stateful<Div> {

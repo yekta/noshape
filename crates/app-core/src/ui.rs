@@ -877,7 +877,7 @@ pub fn row_name_tip(text: SharedString, anchor: Bounds<Pixels>, cx: &mut App) ->
 /// A square icon button with no fill at rest (§4.1):
 /// panel headers, the viewport's quick tools. `on` draws the toggled fill.
 pub fn icon_button(id: impl Into<ElementId>, icon: &str, size: f32, on: bool, cx: &App) -> Button {
-    noshape_ui::icon_button(id, assets::icon(icon, TOOL_ICON, cx), noshape_ui::Kind::Ghost, tool_state(on)).size(px(size))
+    noshape_ui::page_icon_button(id, assets::icon(icon, TOOL_ICON, cx), on, size)
 }
 
 /// A toolbar button with an icon and a label, like Onshape's "Sketch" (§3.2).
