@@ -16112,9 +16112,14 @@ bool keeps_its_wall(const TopoDS_Shape& solid, const ShapeIMap& removed, const T
 {
   ShapeIMap whole;
   TopExp::MapShapes(result, TopAbs_FACE, whole);
+  // (Facing away from its wall it bounds none: outwards, the part itself has every kept face.)
+  const auto bounds_its_wall = [&](const TopoDS_Shape& f) {
+    const int i = whole.FindIndex(f);
+    return i > 0 && (whole(i).Orientation() == f.Orientation()) == (sign < 0);
+  };
   std::vector<TopoDS_Face> kept;
   for (TopExp_Explorer e(solid, TopAbs_FACE); e.More(); e.Next())
-    if (!removed.Contains(e.Current()) && !whole.Contains(e.Current()))
+    if (!removed.Contains(e.Current()) && !bounds_its_wall(e.Current()))
       kept.push_back(TopoDS::Face(e.Current()));
   if (kept.empty())
     return true;
