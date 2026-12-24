@@ -37,13 +37,20 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-24 11:20 UTC)
+## NOW (12-24 11:41 UTC)
 
 **Rules in force.** Own look (docs/DESIGN.md): no work whose only aim is Onshape's look; which state shows when stays mine (P0 / P1). design and look ask before editing a part-studio-ui file I have open. Full tests of every touched crate before queuing. End the turn at 180k: check the context with agent_status on my own thread (my own guess was 100k too low at 23:2x). Report only lands and blockers, at most 40 lines per command. SLOT_FIRST only for live2's sketch sessions, up to 15 min, until 12-24 05:00.
 
 **1. Landed today:** ff634f3855 (Dimension, Coincident and Midpoint take a part edge's middle up to 10 px, the edge from 11 px); 2602161b57 (a fastener inserted on a selected hole counts as inserted: Undo on, the cross takes it away).
 
-**Queued to land** (for the 17:00 release, candidate 12:30): 09e9ce6b from psui-uf3: the Delete note for a sketch region, the Origin test, the TILE-DRAG-MIDDLE tick. Don't edit psui-uf3 until it is reported.
+**Lead 11:52, in force:** spark is the release candidate's until about 14:45. Until then: open tickets (hover, snap, selection, drags first, then dialogs) and live2's assembly and drawing drags; tests on ymini2; two or three fixes at once, one commit each, land what is green. All of 09e9ce6b is on main (11:21) and in the candidate. psui-uf3 (branch psui-tix) is clean on origin/main of 11:40.
+
+**live2's drags (first takes only at 11:40: the scripts of the second takes lie in /root/live2-scratch/l24/rt/sc, their recordings aren't there yet; change nothing before they agree).** Read against our code, not replayed:
+- hm1224-drw-viewdrag: `dragged_view_positions` (crates/drawing/src/drawing/moves.rs) already takes the parent along across its axis, and Escape in a held drag cancels. OURS DIFFERS in s58 to s61: Front and Isometric selected and Isometric dragged: live moves both by the same amount, Right follows Front in y and Top in x; `Drag::MoveViews` holds one view only (drawing_tools.rs about 1760 and 2201). Fix: every selected view as a seed first, then the views that follow.
+- hm1224-asm-multidrag: a free part dragged takes every other selected free part along, by the same vector, also when the dragged one itself isn't selected (s52); a selected fixed one stays (s8). Still to check in ours: assembly_view.rs about 4011 and 4096 (the press on a part), `start_selection_drag` 4419.
+- hm1224-asm-dialogdrag: parts can be dragged with the Fastened dialog open, before a pick (s3) and after one (s13), not after both (s24); Escape puts the part back at its place before the dialog (s30). Ours still to check.
+- hm1224-asm-treedrag: a row dragged onto the other swaps the order only downwards (s10); a row dragged into the graphics area does nothing (s17). Ours still to check.
+- Reader: `python3 /root/psui-scratch/asmr.py <take>` (from a worktree's root) prints an assembly take's steps with parts, selection and undo.
 
 **Replays run on spark now** (lead 11:04: never on vibe2 by day; 3 apps at a time). Scripts in spark ~/keep/psui (copies in /root/psui-scratch): sbuild.sh builds psui-spark's tree into ~/tmp/psui/sapp, with its source in ~/tmp/psui/ssrc (sapp.ready says READY or BUILD-FAILED); sq.sh and sq789.sh then queue the tickets; sruns.sh `<list> <s a take> <display> [timeout]` writes one line a take to ~/tmp/psui/s-<list>/ and s-<list>.done.
 - The app holds main 6596d7ea6f, the Delete note and a TEMPORARY pick dump (NOSHAPE_PICK_DUMP=1 prints the ids round the pointer; last commit of psui-fast, never land it).
