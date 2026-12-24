@@ -15711,7 +15711,8 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
     const auto t1 = std::chrono::steady_clock::now();
     if (const int widened = ok ? 0 : tolerances.put_back(); dbg && widened > 0)
       std::fprintf(stderr, "shell: %s widened %d of the part's tolerances: put back\n", what, widened);
-    if (ok && !keeps_its_wall(base, removed_set, b.result, thickness, sign))
+    // (Outwards not asked: a fillet round the opening rightly has no wall past it, and a right body was refused.)
+    if (ok && !outward && !keeps_its_wall(base, removed_set, b.result, thickness, sign))
     {
       if (dbg)
         std::fprintf(stderr, "shell: %s left a kept face without its wall\n", what);
