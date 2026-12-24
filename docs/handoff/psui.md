@@ -37,28 +37,28 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-24 21:12)
+## NOW (12-24 21:19)
 
-- **spark is away since 21:04. The lead (21:09): start and retry nothing there until told, also when it answers again.** Tests on ymini2; replays under
-  20 min in vibe2's slot. Left there by me: sbuild.sh (app build of psui-ctrlbox, started 21:03) and sq90.sh (`touch ~/tmp/psui/sq.stop` ends it).
-- **psui-ctrlbox tests green** (20:48, ymini2): assembly-ui 309, drawing-ui 254, ui_script 9, test_compare ok. Left: app build and the replays (box3,
-  emptydrag2, leaderdrag2, two takes each; /root/psui-scratch/ctrltakes.txt) in vibe2's slot; land only once the lead has named the 05:00 candidate.
-- sc17, multidrag4, dialogdrag: no fault (lead told 21:09). The five TAKE-* against v0.4.112: compare when qa's takes-v112 has run (0 of 11 so far).
-- **TAKE-ASM-TRIAD-FIELD: read, not coded yet.** Work in psui-uf3 (branch psui-ctrlbox or one stacked on it). Live (hm1224-asm-triaddrag, -triad2, two
-  takes each; behaviours.md 55180-55187, 49141):
-  - The box opens at the drag's first move, focused, all selected, its text rewritten on each move; it keeps the focus after the release, so a number
-    typed goes straight in (counted from before the drag). Same for a ring. Escape while held: the box goes, the drag and its undo step stay.
-  - After a triad drag a click on empty canvas, or on the part's selected face, changes nothing: selection, triad, box and its focus stay (also when
-    Escape had taken the box). After a free drag, or with no drag, an empty click clears as today.
-  - The same arrow dragged again with the box open: 5.4, then -1.2, shows 4.2 mm (ours -1.2). A ring's text has no minus (20 deg, ours -20).
-  - A triad placed by a face click lies along the PART's axes (s104 turns about the part's own y; s88 and s134 miss the world positions), ours along
-    the world's (`triad_at_click`, a 10-18 guess).
-  - Plan: assembly_view.rs: ToolDown keeps the old ManipValue's start and value when handle and ids are the same; ToolDrag opens or updates the box
-    (`open_manip_value` takes the text live; not for an explode drag or with a mate dialog open); finish_drag sets `ui.triad_dragged`, cleared by a
-    changed selection or a free drag; click_select keeps all when it is set and refocuses the box; the box's Escape while held = `no_box`; a negative
-    ring flips the axis instead of the sign; `triad_at_click` = Frame(local hit, identity). Tests by the existing `triad_drag_as_live` in
-    assembly_feel_tests.rs (~2600); check assembly_ui_tests.rs 3137-3240 and ASM-TRIAD-VALUE-STAYS. Scripts: triad.py, triad2.py, selc.py.
-  - Asked of live2 (relay, request 5): x-y-x drags, a ring back and forth, when the selection does go, typing while held, axes for a row selection.
+- **spark is closed to our jobs** (DECISIONS 12-24 21:12): start and retry nothing there. Tests on ymini2; replays under 20 min in vibe2's slot, the
+  release checks first.
+- **psui-uf3, branch psui-ctrlbox, four commits, NOT queued:** the Ctrl box (now faces only: an edge, part, mate and connector go as on main), the
+  leader's bend, sc17's reader in run.py, and the triad (new). The full assembly-ui tests of all four run on ymini2 since 21:18:
+  /root/psui-scratch/tri.sh, output tri.out, ends with END. If the run died, start it again; fix what it says (first run of the new code).
+- **Then:** app build of psui-uf3 on vibe2 through rb.sh (copy the binary to ~/tmp/psui/app), then /root/psui-scratch/v2rep.sh there, one slot ticket of
+  at most 20 min: box3, emptydrag2, leaderdrag2, two takes each. A second ticket: hm1224-asm-triaddrag and -triad2, two takes each.
+- **Land:** the Ctrl box, leader and run.py commits once the lead has named the 05:00 candidate (about midnight); the triad in the next release, too.
+  After the land: tick TAKE-ASM-EMPTYDRAG-CTRL, TAKE-ASM-BOX-CTRL (faces), TAKE-DRW-LEADER-SELECT, TAKE-ASM-TRIAD-FIELD; rows in the feel matrix.
+- sc17, multidrag4, dialogdrag: closed 21:12 (no fault; sc17's extra mate is live's too, its old recorder missed it). The five TAKE-* against v0.4.112:
+  compare when qa's takes-rel112 (vibe2 ~/agents/qa-parity) has run; tell the lead only if one is worse.
+- **TAKE-ASM-TRIAD-FIELD, coded** (assembly_panels.rs `show_drag_value`, `arrow_drag_goes_on`, `refocus_manip_value`; assembly_view.rs `AfterTriadDrag`,
+  `kept_after_triad_drag`, `triad_at_click`; two new tests in assembly_feel_tests.rs). What it does, from two takes each:
+  - The box opens at the first move, focused, all selected, and keeps that after the release. Esc while held: only the box goes.
+  - The same arrow again with the box open and the part where the box says: 5.4, then -1.2, reads 4.2 mm. Rings start anew (asked of live2).
+  - After an arrow or ring drag, clicks on empty space or on what is selected change nothing, every time (triaddrag s17 and s20). After the ball's drag
+    only the first click (s129; s132 then loses the selection). After a plane square's drag: as before (asked). A double click clears as before.
+  - A ring's angle has no minus: the axis turns round instead; typed angles outside 0 to 360 deg are refused (behaviours.md 49140).
+  - A triad placed by a click lies along the part's axes, also while an exploded view is edited (no take shows that case).
+  - Asked of live2 (relay, request 5, cases 1 to 8): more drags in a row, typing while held, a second empty click, another part's face, plane squares.
 
 ### Before 21:00 (still true unless said above)
 **Rules in force.** Own look (docs/DESIGN.md): no work whose only aim is Onshape's look; which state shows when stays mine (P0 / P1). Full tests of every touched crate before queuing. End the turn at 180k (agent_status on my own thread every ten calls), handoff landed first. Report only lands and blockers. At most 40 lines of output a command, waits in the background, never on vibe itself.
