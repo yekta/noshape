@@ -4,6 +4,11 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## qa 12-24 03:41: c41700a564 against v0.4.111 (picks, reopened documents, the dock per feature)
+- [ ] P1 **RAIL-EDGE-FILLET-ALONE (core)** (side: ours; Ok -> Error): c2-config-parts-linear-rail, a 1 mm Fillet without tangent propagation on the edge at (-91.0196, -1.4909, 0.0869): v0.4.111 says Ok but the volume stays 4882.533016 (62 faces), c41700a564 "Failed to fillet selections."; its mirror edge at (-8.9804, -1.4909, 0.0869) builds in c41700a564 (65 faces, 4882.475257; v0.4.111 Ok with nothing changed). Probably since c41700a564 or 10997edb35, not bisected. What live says: not asked yet. Repeat: qa-scratch/bin/pickmatrix.py.
+- [ ] P2 **DOCK-RIB-ROUND-SPEED (core)** (side: ours, speed): the user's dock, where the six groove fillets build since 10997edb35: the two features after them, Ok in both, take longer on the body with those rounds: tab C features 43 and 44 192 -> 1,218 and 232 -> 1,759 ms, tab A 182 -> 450 and 231 -> 597 ms (vibe2, medians of 5 in turns); the six fillets 165-604 ms each; whole document 6.6 -> 12.6 s; no other feature slower. Private document: vibe2 only.
+- [ ] P3 **KNIFE-KEPT-EDGE (core)** (side: ours, older: v0.4.111 the same): c2-hunting-knife's Part 3 has 16 faces, 36 edges, 22 vertices when built, 35 edges and 21 vertices when reopened from the kept results (NOSHAPE_RESULT_STORE), the same volume. Picks saved by edge could move. Repeat: qa-scratch/bin/reopen.py.
+
 ## qa 12-23 15:4x: v0.4.111's 130 open takes, replayed on 04e2763054 (suites/cand1223): 73 match
 
 57 don't. The same 57 on v0.4.110's app: 49 differ at the same step, 7 at another one, 1 matches there (ec116-reedit-swap: replayed 12-23 15:58, matches 3 of 3 on both apps, no ticket). Those without a ticket so far, sides not looked at one by one unless said:
