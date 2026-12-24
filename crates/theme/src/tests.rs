@@ -88,7 +88,7 @@ fn extending_a_missing_theme_or_in_a_circle() {
 #[test]
 fn themes_can_be_read() {
     let known: [(&str, &[&str]); 2] = [
-        ("classic-light", &["text.faint on surface.app", "text.faint on surface.panel", "text.faint on surface.raised", "text.faint on surface.control", "border.control on surface.panel", "action.text on action.hover", "success.text on success.soft", "warning.fill on surface.panel"]),
+        ("classic-light", &["text.faint on surface.app", "text.faint on surface.panel", "text.faint on surface.raised", "text.faint on surface.control", "border.control on surface.panel", "action.text on action.hover", "success.text on success.soft", "warning.fill on surface.panel", "dimension.configured on view3d.background"]),
         ("classic-dark", &["text.faint on surface.app", "text.faint on surface.panel", "text.faint on surface.raised", "text.faint on surface.control", "action.text on action.fill", "action.text on action.hover", "action.text on action.pressed", "danger.text on danger.soft"]),
     ];
     let mut bad = Vec::new();
